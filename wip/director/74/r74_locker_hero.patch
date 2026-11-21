@@ -1,0 +1,61 @@
+diff --git a/rb/rb.js b/rb/rb.js
+index 936d9e4..c7ce08b 100644
+--- a/rb/rb.js
++++ b/rb/rb.js
+@@ -130,7 +130,14 @@
+   // code), so it always matches the Wearing tile; a woman's version when the player's character is a woman. Not a portrait: the face and hair
+   // are the photo's. While the recolour runs (or if it fails) the tier scene shows.
+   const meFem = () => isFemModel(save.look || {}, save.name || '');
++  /* doc 74 (Director, 22 Nov): under v3 the Locker hero is the player's OWN figure (V.heroShot of save.look: his base, hair, skin, cap, glasses and
++     shirt colour, so the Mia player sees Mia) standing at the Kauri Arms locker (lk_plate.jpg: the same locker with the photo's person taken out).
++     No recolour, no masks, no fixed man/woman photo. If the render isn't ready yet, the tier's venue shows, as before. TOPS_LK74=0 = the photos. */
++  const v3Lk = () => window.TOPS_V3FLAG === true && window.TOPS_LK74 !== 0 && typeof V !== 'undefined' && !!V.heroShot;   /* V is a script-level const, not on window */
++  const v3LockerBg = (tier, scene) => { let u = ''; try { u = V.heroShot(save.look, save.name || 'You', tier | 0, save.flight) || ''; } catch (e) { u = ''; }
++    return u ? `url(${u}) right 5% top 0/auto 132% no-repeat,url(${IMG}lk_plate.jpg) 80% 30%/cover no-repeat,${scene}` : scene; };
+   const lockerHeroBg = tier => { const scene = `url(${sceneImg(tier)}) 50% 40%/cover no-repeat`; const hex = (save.look && save.look.shirt) || '#1c1c1c';
++    if (v3Lk()) return v3LockerBg(tier, scene);
+     if (window.TOPS_S3FLAG && !(window.TOPS_S3_HAVE || []).includes('assets/rb/lk_m_mask.png')) return `url(${IMG}${meFem() ? 'lk_f' : 'lk_m'}.jpg) 80% 30%/cover no-repeat,${scene}`;   /* S3: recolour only once the Vinyl Locker has its shirt masks (s3-art has them); otherwise the plain redo or placeholder */
+     const u = recolour(meFem() ? 'lk_f' : 'lk_m', hex, '', url => { const e = $id('rbLkHero'); if (e && url) e.style.background = `url(${url}) 80% 30%/cover no-repeat,${scene}`; });
+     return u ? `url(${u}) 80% 30%/cover no-repeat,${scene}` : scene; };
+@@ -460,14 +467,15 @@
+   // player (in a shirt that often didn't match). They now show the generated shirt photo in the unlocked colour (the same recolour as the new
+   // Result), and the card's top figure becomes the player's Locker photo in his own shirt. Only the reward overlay and the poster are watched
+   // (a body childList observer, no subtree), so nothing runs during play.
+-  const swapShirt = (ri, L) => { if (!ri || ri.dataset.rb == L) return true; const img = ri.querySelector('img'); if (!img) return false;   // not drawn yet: try again on the next change
++  const swapShirt = (ri, L) => { if (v3Lk()) return true;   /* doc 74: under v3 the reward tile keeps career3's own render (the figure in the reward shirt) */
++    if (!ri || ri.dataset.rb == L) return true; const img = ri.querySelector('img'); if (!img) return false;   // not drawn yet: try again on the next change
+     const r = (window.C3 && C3.rewardAt && L) ? C3.rewardAt(L) : null; ri.dataset.rb = L; if (!r || r.k !== 'shirt') return true; img.style.visibility = 'hidden';
+     const put = url => { if (!url) return; img.src = url; ri.classList.add('rb-ri-photo'); if (ri.closest('#lvFirst')) ri.classList.add('rb-lv-photo'); img.removeAttribute('style'); };
+     const u = recolour('w_rw_shirt', r.v, `${IMG}w_rw_trophy.jpg`, put); if (u) put(u); return true; };
+   let lvMO = null, lvEl = null; const lvStop = () => { if (lvMO) lvMO.disconnect(); lvMO = null; lvEl = null; };
+   const fixReward = () => { try {
+     const ov = $id('c3rw'); if (ov) { const unl = $id('c3rwUnl'); const m = unl && unl.textContent.match(/Level (\d+)/); if (m) swapShirt(unl.querySelector('.ri.ri-hero'), +m[1]);
+-      const h = ov.querySelector('img.rwhero:not([data-rb])'); if (h) { h.dataset.rb = 1; const base = meFem() ? 'lk_f' : 'lk_m', hex = (save.look && save.look.shirt) || '#1c1c1c';
++      const h = ov.querySelector('img.rwhero:not([data-rb])'); if (h && !v3Lk()) {   /* doc 74: under v3 the reward hero stays the player's own render */ h.dataset.rb = 1; const base = meFem() ? 'lk_f' : 'lk_m', hex = (save.look && save.look.shirt) || '#1c1c1c';
+         const fb = (() => { try { return sceneImg(career().tier); } catch (e) { return sceneImg(0); } })();   // ChatGPT P2: the venue, never an empty top
+         const put = url => { if (url) { h.src = url; h.classList.add('rb-rwphoto'); h.style.visibility = ''; } }; const u = recolour(base, hex, fb, put); if (u) put(u); else h.style.visibility = 'hidden'; } }
+     // the first-level-up poster clones the reward tile; it may be filled after it is added, so it is watched until its photo is in (ChatGPT P1)
+diff --git a/s3/have.json b/s3/have.json
+index f63a8c8..ddbd73c 100644
+--- a/s3/have.json
++++ b/s3/have.json
+@@ -126,6 +126,7 @@
+ "assets/rb/backroom.jpg",
+ "assets/rb/lk_f.jpg",
+ "assets/rb/lk_f_mask.png",
++"assets/rb/lk_plate.jpg",
+ "assets/rb/lk_m.jpg",
+ "assets/rb/lk_m_mask.png",
+ "assets/rb/opp_bigmal.jpg",
+diff --git a/s3/manifest.json b/s3/manifest.json
+index 767f338..6edf902 100644
+--- a/s3/manifest.json
++++ b/s3/manifest.json
+@@ -127,6 +127,7 @@
+   "s3/assets/rb/backroom.jpg",
+   "s3/assets/rb/lk_f.jpg",
+   "s3/assets/rb/lk_f_mask.png",
++  "s3/assets/rb/lk_plate.jpg",
+   "s3/assets/rb/lk_m.jpg",
+   "s3/assets/rb/lk_m_mask.png",
+   "s3/assets/rb/opp_bigmal.jpg",
