@@ -60,7 +60,7 @@ index 114540b..fde1265 100644
   // aim a bone so the direction to its child matches dirWorld, preserving the rest roll
   const _tq=new T.Quaternion(),_tq2=new T.Quaternion(),_tv=new T.Vector3(),_tv2=new T.Vector3();
 diff --git a/tc/prestige.js b/tc/prestige.js
-index 46e4093..e9e94cb 100644
+index 46e4093..c6adfc7 100644
 --- a/tc/prestige.js
 +++ b/tc/prestige.js
 @@ -21,7 +21,7 @@
@@ -72,7 +72,7 @@ index 46e4093..e9e94cb 100644
      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
      if (id === 'pub') {   // warm rimu wood with the pub's name, the Kauri Arms colours
        x.fillStyle = '#7a4a22'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(${i % 2 ? '40,20,8' : '160,100,50'},.28)`; x.lineWidth = 3 + (i % 3); x.beginPath(); x.moveTo(-20, i * 11); x.bezierCurveTo(80, i * 11 + 14, 170, i * 11 - 12, 280, i * 11 + 6); x.stroke(); }
-@@ -42,6 +42,70 @@
+@@ -42,6 +42,78 @@
        x.fillStyle = '#111'; x.font = `800 34px ${FONT}`; x.textAlign = 'center'; x.save(); x.translate(110, 110); x.rotate(-Math.PI / 4); x.fillText('WORLD', 0, -4); x.fillText('CHAMPION', 0, 28); x.restore(); }
      else return null;
      return c; }
@@ -116,16 +116,24 @@ index 46e4093..e9e94cb 100644
 +      mark(x) { pint(x, 202, 166, 84, '#f0dfb2', '#b8641e'); } },
 +    dpnz: {  // DPNZ: black with one big white fern across the wing, 20% larger in 75b so it reads when flights overlap (black + white)
 +      base(x) { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 256, 256); }, mark(x) { frond(x, 1, '#eef1f3'); } },
-+    tt: {    // Trans-Tasman (75b): one big motif both flags share, the Southern Cross in gold on green, a thin NZ-black root band (green + gold)
-+      base(x) { x.fillStyle = '#12844a'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#0c0d0f'; x.fillRect(0, 236, 256, 20); },
-+      mark(x) { const G = '#f6c52c'; star(x, 204, 146, 25, 5, G); star(x, 160, 184, 20, 5, G); star(x, 234, 184, 21, 5, G); star(x, 196, 222, 27, 5, G); star(x, 218, 204, 10, 5, G); } },
++    tt: {    // Trans-Tasman (75c): the split reads AU v NZ on the outer panel itself, so both survive overlapping darts. Split along the wing:
++             // the outer edge Aussie green with the gold Southern Cross, the root side NZ black with a silver fern lying along it, a gold seam
++      base(x) { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 256, 256); },
++      mark(x) { const L = [[-10, 240], [262, 168]];   // the split, root-front to outer-back
++        x.fillStyle = '#12844a'; x.beginPath(); x.moveTo(L[0][0], L[0][1]); x.lineTo(L[1][0], L[1][1]); x.lineTo(262, 60); x.lineTo(-10, 60); x.closePath(); x.fill();
++        const G = '#f6c52c'; star(x, 202, 134, 14, 5, G); star(x, 174, 156, 12, 5, G); star(x, 232, 144, 12, 5, G); star(x, 210, 162, 14, 5, G); star(x, 228, 160, 5, 5, G);
++        x.save(); x.beginPath(); x.moveTo(L[0][0], L[0][1] + 7); x.lineTo(L[1][0], L[1][1] + 7); x.lineTo(262, 262); x.lineTo(-10, 262); x.closePath(); x.clip();
++        x.translate(168, 224); x.rotate(.3); x.scale(.82, .82); x.translate(-154, -181); frond(x, 1, '#e9edf0'); x.restore();
++        x.strokeStyle = '#f4c62e'; x.lineWidth = 7; x.beginPath(); x.moveTo(L[0][0], L[0][1]); x.lineTo(L[1][0], L[1][1]); x.stroke(); } },
 +    card: {  // Tour Card (75b): tour blue with your signature as a big metallic silver mark on the outer panel and a silver swoosh (blue + silver)
 +      base(x) { x.fillStyle = '#1d3b78'; x.fillRect(0, 0, 256, 256); },
 +      mark(x, m, nm) { const g = x.createLinearGradient(0, 120, 0, 230); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#c9d0d6'); g.addColorStop(.6, '#f4f6f8'); g.addColorStop(1, '#8e979f');
 +        x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#0d1a36'; x.lineWidth = 15; x.beginPath(); x.moveTo(104, 246); x.bezierCurveTo(166, 240, 222, 214, 254, 168); x.stroke();
 +        x.strokeStyle = g; x.lineWidth = 10; x.stroke();
-+        let fs = 64; x.font = `italic 700 ${fs}px ${SIG}`; const tw = x.measureText(nm).width; if (tw > 124) { fs = Math.max(30, fs * 124 / tw); x.font = `italic 700 ${fs}px ${SIG}`; } x.textAlign = 'center'; x.textBaseline = 'middle';
-+        x.save(); x.translate(186, 180); if (m) x.scale(-1, 1); x.rotate(m ? .3 : -.3); x.lineWidth = 5; x.strokeStyle = '#0d1a36'; x.strokeText(nm, 0, 0); x.fillStyle = g; x.fillText(nm, 0, 0); x.restore(); } },
++        const MW = 106; let sig = nm, fs = 62; const fit = t => { x.font = `italic 700 62px ${SIG}`; const tw = x.measureText(t).width; return tw > MW ? 62 * MW / tw : 62; };
++        fs = fit(sig); if (fs < 38 && sig.indexOf(' ') > 0) { sig = sig.split(' ')[0]; fs = fit(sig); }   // a long full name signs with the first name, so it stays big
++        fs = Math.max(30, fs); x.font = `italic 700 ${fs}px ${SIG}`; x.textAlign = 'center'; x.textBaseline = 'middle';
++        x.save(); x.translate(180, 188); if (m) x.scale(-1, 1); x.rotate(m ? .3 : -.3); x.lineWidth = 5; x.strokeStyle = '#0d1a36'; x.strokeText(sig, 0, 0); x.fillStyle = g; x.fillText(sig, 0, 0); x.restore(); } },
 +    worlds: { // Worlds (75b): gold leaf with a heavier, bigger black crown on the outer panel and a black root band (gold + black)
 +      base(x) { const g = x.createLinearGradient(0, 100, 0, 256); g.addColorStop(0, '#f6da84'); g.addColorStop(.55, '#dcae45'); g.addColorStop(1, '#a87d26'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
 +        x.fillStyle = '#111111'; x.fillRect(0, 238, 256, 18); },
@@ -143,7 +151,7 @@ index 46e4093..e9e94cb 100644
    const PARTS = {   // shaft colour and barrel finish per edition (the flight is painted above)
      pub:    {},
      dpnz:   { shaft: 0x0d0e10, barrel: { col: 0x2a2d31, met: .9, rough: .28, band: 0xd8dde2 } },
-@@ -53,6 +117,7 @@
+@@ -53,6 +125,7 @@
    // which edition your darts wear: TOPS_GEAR_PREVIEW (captures) or the equipped one on the career
    function equipped() { try { if (window.TOPS_GEAR_PREVIEW) return window.TOPS_GEAR_PREVIEW; const c = career(), g = c && c.prestige; return g && g.eq && g.eq.darts || null; } catch (e) { return null; } }
    window.TOPS_GEAR = function () { const id = equipped(); if (!id || !PARTS[id]) return null; const nm = (typeof save !== 'undefined' && save.name) || 'You';
