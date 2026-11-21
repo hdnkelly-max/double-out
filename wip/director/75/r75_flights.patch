@@ -1,5 +1,5 @@
 diff --git a/game4.js b/game4.js
-index 114540b..e08d6a8 100644
+index 114540b..fde1265 100644
 --- a/game4.js
 +++ b/game4.js
 @@ -539,6 +539,7 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
@@ -24,11 +24,11 @@ index 114540b..e08d6a8 100644
     else if(sh.id!=='carbon'&&sh.id!=='long')for(let k=0;k<4;k++)add(bl/2+.003+k*.0022,.00235,.0009);
     if(sh.id==='long'){const top=new T.Mesh(new T.CylinderGeometry(.0024,.0024,.003,14),new T.MeshStandardMaterial({color:0xdfe6ea,metalness:.8,roughness:.3}));top.rotation.x=Math.PI/2;top.position.z=bl/2+.0015;g.add(top);}}
 -  const useSet=!setup.custom&&BFLY[br.id];const fm=new T.MeshStandardMaterial({map:GR&&GR.flight?gearTex(GR):useSet?setFlightTex(br.id):flightTex(color,br.brand||'TOPS'),side:T.DoubleSide,roughness:.45});const s=new T.Shape();
-+  const useSet=!setup.custom&&BFLY[br.id];const fm=new T.MeshStandardMaterial({map:GR&&GR.flight?gearTex(GR):useSet?setFlightTex(br.id):flightTex(color,br.brand||'TOPS'),side:T.DoubleSide,roughness:GR&&GR.flightB?+(window.TOPS_FLT75R||.85):.45});/* doc 75: edition flights are matte, so a dark flight stays dark at the grazing end-on angle */const s=new T.Shape();
++  const useSet=!setup.custom&&BFLY[br.id];const fm=new T.MeshStandardMaterial({map:GR&&GR.flight?gearTex(GR):useSet?setFlightTex(br.id):flightTex(color,br.brand||'TOPS'),side:T.DoubleSide,roughness:(GR&&GR.flightB)||(window.TOPS_V3FLAG===true&&window.TOPS_FLT75!==false&&window.TOPS_FLT75!==0)?+(window.TOPS_FLT75R||.85):.45});/* doc 75: edition flights are matte, so a dark flight stays dark at the grazing end-on angle; under v3 every flight is (the set reds stay red end-on). v2's own flights keep .45 */const s=new T.Shape();
    const SETSHAPE={assassin:'std',neutron:'std',corexl:'std',supergrip:'pear',razor:'std',vapor8:'vapor',zen:'shot',mvg:'std',asp:'std',ga:'ar',littler:'std',power:'vapor',iceman:'std'};
    const shp=fl.id!=='standard'?fl.id:(SETSHAPE[br.id]||'std');
    // outlines in metres: x along the dart (0 = front of flight), y out from the shaft
-@@ -620,7 +621,7 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
+@@ -620,10 +621,11 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
    else if(shp==='tenx'){s.moveTo(0,0);s.lineTo(.02,.011);s.lineTo(.029,.012);s.lineTo(.034,.003);s.lineTo(.031,-.003);s.lineTo(.02,-.005);}
    else{s.moveTo(0,0);s.lineTo(.018,.0145);s.quadraticCurveTo(.0305,.0155,.0315,.008);s.lineTo(.031,-.003);s.lineTo(.02,-.005);}
    s.lineTo(0,0);const fz=bl/2+sh.len-.028;
@@ -37,6 +37,28 @@ index 114540b..e08d6a8 100644
    const edgeG=new T.BufferGeometry().setFromPoints(s.getPoints(12).map(p=>new T.Vector3(p.x,p.y,0)));const edgeM=new T.LineBasicMaterial({color:0x000000,transparent:true,opacity:.55});
    for(let k=0;k<4;k++){const w=new T.Group();w.rotation.z=k*Math.PI/2;const f2=new T.Mesh(sg,fm);f2.rotation.y=-Math.PI/2;f2.position.z=fz;w.add(f2);const eL=new T.LineLoop(edgeG,edgeM);eL.rotation.y=-Math.PI/2;eL.position.z=fz;w.add(eL);const f3=new T.Mesh(sg,fmB);f3.rotation.y=-Math.PI/2;f3.position.z=fz;w.add(f3);g.add(w);}
    g.userData.tipZ=z0-pt.len;return g;}
++ function spareDart(mine,name){/* doc 76: your two spare darts (the left hand: walk-on, oche, cards) are yours too, so the walk-on shows three matching darts. Under v3 always; under v2 only with an edition on (v2 without one stays byte-identical). TOPS_FLT75=0: the old opponent spares */let own=false;if(mine&&window.TOPS_FLT75!==false&&window.TOPS_FLT75!==0){if(window.TOPS_V3FLAG===true)own=true;else try{own=!!(window.TOPS_GEAR&&TOPS_GEAR());}catch(e){}}return own?myDart(save.flight):oppDart(name);}
+  function myDart(color){const p=setupParts();return makeDart(color,{shaft:p.shaft,fl:p.fl,pt:p.pt,barrel:barrel(),custom:!!save.flightCustom||!!(window.TOPS_flightReward&&TOPS_flightReward()),mine:true});}
+  function oppDart(name){const h=hash(name||'x');return makeDart(0x6fa8d6,{shaft:SHAFTS[h%3],fl:FSHAPES[(h>>>4)%4],pt:POINTS[(h>>>8)%2],barrel:BARRELS[(h>>>12)%BARRELS.length]});}
+  // --- first person arm (camera space)
+@@ -2037,7 +2039,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
+   try{s3Dress(fig,B,L);}catch(e){console.warn('s3 dress',e);}
+   if(!B.RightEye&&B.Head){fig.updateMatrixWorld(true);[['RightEye',-1],['LeftEye',1]].forEach(([n,sx])=>{const e=new T.Object3D();e.name=ck+'_'+n;B.Head.add(e);e.position.set(sx*.032,.1,.085);B[n]=e;});}
+   const dt=meFig?myDart(save.flight):oppDart(name);fig.add(dt);dt.matrixAutoUpdate=true;
+-  const v2s=fig.userData.s3v2;[0,1].forEach(k=>{const d=oppDart(name);d.scale.setScalar(v2s?S3_DART*V2DARTK:1/1.78*3.78*.85*S3_DART);/* v2: the same size as the dart in the throwing hand (the v1 spares were drawn 1.8x, 37 cm on the toy) */
++  const v2s=fig.userData.s3v2;[0,1].forEach(k=>{const d=spareDart(meFig,name);d.scale.setScalar(v2s?S3_DART*V2DARTK:1/1.78*3.78*.85*S3_DART);/* v2: the same size as the dart in the throwing hand (the v1 spares were drawn 1.8x, 37 cm on the toy) */
+    if(v2s){/* P1 4.05 (Hayden: 'the darts are in his arm'): the v1 spares lay along the hand toward the wrist and ran up the toy forearm. In v2 they
+       sit across the closed fist (V2SPARE, hand-bone space): barrels in the curled fingers, points out past the little finger, flights out past
+       the thumb, square to the forearm in every pose; v2Grip keeps the fingers closed round them */const q=V2SPARE;d.position.set(q.p[0],q.p[1]+k*q.gap[1],q.p[2]+k*q.gap[2]);d.rotation.set(q.rot[0],q.rot[1]+k*q.fan,q.rot[2]);}
+@@ -2061,7 +2063,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
+   fig.scale.set(wide,1,wide*.98);
+   // dart in the right hand (placed in world space each frame), spares in the left
+   const dt=(name&&save.name&&name.toUpperCase()===String(save.name).toUpperCase())?myDart(save.flight):oppDart(name);fig.add(dt);dt.matrixAutoUpdate=true;
+-  [0,1].forEach(k=>{const d=oppDart(name);d.scale.setScalar(1/1.78*3.78*.85);d.position.set(-.01+k*.03,.09,.0);d.rotation.set(1.6,0,0);d.userData.spare=1;B.LeftHand.add(d);});
++  [0,1].forEach(k=>{const d=spareDart((name&&save.name&&name.toUpperCase()===String(save.name).toUpperCase()),name);d.scale.setScalar(1/1.78*3.78*.85);d.position.set(-.01+k*.03,.09,.0);d.rotation.set(1.6,0,0);d.userData.spare=1;B.LeftHand.add(d);});
+   fig.userData={rigged:true,B,dt,hand:B.RightHand,hips:[],ck,stand:isRemy,noSp:!!(NV&&NV.girth)};if(window.TOPS_S3FLAG&&!isRemy)try{vinylFig(fig,B);}catch(e){console.warn('s3 vinyl',e);}/* wider build: the left arm rests further out and the spares poke into the oche view, so none are shown */return fig;}
+  // aim a bone so the direction to its child matches dirWorld, preserving the rest roll
+  const _tq=new T.Quaternion(),_tq2=new T.Quaternion(),_tv=new T.Vector3(),_tv2=new T.Vector3();
 diff --git a/tc/prestige.js b/tc/prestige.js
 index 46e4093..ace0c2a 100644
 --- a/tc/prestige.js

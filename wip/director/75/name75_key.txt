@@ -1,0 +1,20 @@
+Doc 75 blind naming check: answer key
+Each tile: your three darts in T20 at 1x (390 px pane), doc 75 flights, v3 (?v3=1).
+The six options to give ChatGPT: Default (set flight), Kauri Arms, DPNZ fern, Trans-Tasman, Tour Card signature, Worlds gold.
+The two sheets use different orders.
+
+name75_end_blind.jpg (end-on):
+  A = Trans-Tasman
+  B = Default (set flight)
+  C = Worlds gold
+  D = DPNZ fern
+  E = Kauri Arms
+  F = Tour Card signature
+
+name75_q34_blind.jpg (three-quarter):
+  A = Tour Card signature
+  B = DPNZ fern
+  C = Kauri Arms
+  D = Worlds gold
+  E = Default (set flight)
+  F = Trans-Tasman

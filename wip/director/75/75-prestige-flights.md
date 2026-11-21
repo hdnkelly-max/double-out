@@ -2,7 +2,7 @@
 
 Director (art), Sun 22 Nov. Producer: a short close-up of your three darts on every 180, the match-winning double and any 9-darter (about 1.2 s, tap to skip), plus darts in hand on the walk-on. The editions have to read at 1x when the flights fill about a third of a 390 pane, end-on and 3/4.
 
-**Patch:** `r75_flights.patch` against **car-prestige @ 8203f97**. It touches `tc/prestige.js` and `game4.js` (3 lines) and applies clean.
+**Patch:** `r75_flights.patch` against **car-prestige @ 8203f97**. It touches `tc/prestige.js` and `game4.js` (5 lines) and applies clean on 8203f97, and on rel-v3-r8 168b507 with car-prestige merged in.
 
 ## The count: six flights, not seven
 
@@ -50,6 +50,10 @@ All six dominant colours are different: red, brown, black, green, white, gold. N
    - `TOPS_GEAR()` now returns `flightB` too.
    - game4's new `gearTexB` reads it with the same mirror the cloned back map used.
 3. **Edition flights are matte** (roughness .85, was .45). At the grazing end-on angle, the old sheen turned the black DPNZ grey-brown and the gold pale. Knob: `TOPS_FLT75R`.
+4. **Under v3, every flight is matte** (Producer, 07:49), so the default Harrows red stays red end-on. **v2's own flights keep .45**, so v2 without an edition is byte-identical.
+5. **Your spare darts are yours** (added with doc 76). The two darts in your left hand (walk-on, oche, cards) were always built as the *opponent's* darts. So the walk-on showed one edition dart and two strangers. `spareDart()` now builds them as yours:
+   - under v3, always;
+   - under v2, only when an edition is on (so v2 without one stays byte-identical).
 
 **Fix found on the way:** the edition **barrel finish never showed on set barrels**. The painted lathe (`BSPEC`) forces the colour to white and uses its vertex colours, so a new career's Harrows barrel stayed gold under DPNZ (gunmetal), Tour Card (silver) and Worlds. Under `TOPS_FLT75`, the edition's finish now wins.
 
@@ -60,8 +64,9 @@ All at **1x CSS px**, three darts in T20.
 | Sheet | What |
 |---|---|
 | `sheet75_1x.jpg` | Each edition: first-pass art (end-on, 3/4) vs doc 75 at 390 and at 360 |
-| `name75_end.jpg` | **The naming check, end-on.** The 6 shuffled, letters only, with the key upside down at the bottom |
-| `name75_q34.jpg` | The naming check, 3/4 |
+| `doc75/name75_end_blind.jpg` | **The blind naming check, end-on**, under v3: the 6 shuffled, letters only, no key |
+| `doc75/name75_q34_blind.jpg` | The same at 3/4, in a different order |
+| `doc75/name75_key.txt` | The answer key (keep it away from ChatGPT) |
 | `flights75.jpg` | The textures: front canvas, back canvas, and the shop swatch, per edition |
 
 **Camera** (`close75.js`):
@@ -90,7 +95,7 @@ Career owns the real close-up camera. If it sits further back, the colours still
 
 | Test | Result |
 |---|---|
-| `tests/dart-free.js` | **Couldn't run here.** It times out waiting for `V._qa.rigReady` on **plain 8203f97 too**, so it's my local setup, not the patch. Please run it in your normal setup, plus once with `TOPS_GEAR_PREVIEW='dpnz'` |
+| `tests/dart-free.js` | **Couldn't run here.** It loads the game from `file://`, where the rig never loads locally (it times out on **plain 8203f97 too**), so it's my setup, not the patch. Please run it in your normal setup, plus once with `TOPS_GEAR_PREVIEW='dpnz'` |
 | My stand-in for it: the edition flight textures (front and back) are never disposed through 5 clear-and-restick cycles, DPNZ, Tour Card and Worlds | **PASS**, 0 freed |
 | Page errors in the close-up harness (12 runs) | 0 |
 | Off-state (`TOPS_FLT75=0`) | The `old` column in `sheet75_1x.jpg` is that run |
@@ -98,8 +103,7 @@ Career owns the real close-up camera. If it sits further back, the colours still
 
 ## Not done here
 
-- **ChatGPT's read** on the naming check: hand them `name75_end.jpg` and `name75_q34.jpg` without the key.
-- **Default set flights at grazing angles:** they keep the .45 sheen, so the Harrows red goes salmon end-on. If you want the same matte on every flight, it's one number in `makeDart`; it's not in this patch because it changes every dart in the game.
+- **ChatGPT's blind read**: Producer runs it with the two blind sheets.
 
 ## Files
 
@@ -109,6 +113,8 @@ Artifact `5CBKFELN6mp6WBMRPXCuSG`, path `doc75/`:
 - `flights/flt75_<id>_front|back|swatch.png` (reference renders; the game paints them at runtime)
 - this doc
 
-Sheets: `sheet75_1x.jpg`, `name75_end.jpg`, `name75_q34.jpg`, `flights75.jpg`.
+- `name75_end_blind.jpg`, `name75_q34_blind.jpg`, `name75_key.txt`
+
+Sheets: `sheet75_1x.jpg`, `flights75.jpg`.
 
 Local `director-wip`: `wip/director/75/`.
