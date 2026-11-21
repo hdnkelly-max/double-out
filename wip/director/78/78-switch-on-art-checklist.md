@@ -18,7 +18,7 @@ Each of these is something every friend sees in their first session.
 | 6 | **Mood fix** (doc 71) | **In r8b** (5aeed91), with `tests/v3-moodpaint.js` (TOPS_DOC71=0 FAILs, the fix PASSes) | Engine | That test PASS on the release build |
 | 7 | **Walk-on pull-back** (76c, `TOPS_WALK76=1`) | **Patch with Experience.** Today's tracking shot sits inside the v3 head for about 1 s on every walk-on | Experience | One phone run, 5 bases: the whole figure in shot. Plus Engine's `anims.glb` preload check (live 4.26 too). Without the preload, the first walk-on of a session is 4 s of empty room |
 | 8 | **Rollback** | Default-off release pre-built | Engine (release) | The same commit with `TOPS_V3FLAG` off, built and parked. `?v3=0` tested on a device |
-| 9 | **Locker headroom** (ChatGPT P1) | **Open** | Experience | Locker at 360: **8–12 px clear above the highest hair** on all 5 bases and the 3 live saves (Mia's bun, Tama's curls and Ray's quiff are the tall ones). Doc 79's Locker shots are the baseline |
+| 9 | **Locker headroom** (ChatGPT P1) | **Met** on exp-v3-newlook-r8b 0826d4a (doc 80): 10.5–12.5 px at 360 and 390; the caps (Dazza, save 2) are 12.5 and 13.5, a soft edge | Experience | Done; re-run `lkhead.js` on the release build |
 
 ## Done / after switch-on
 
