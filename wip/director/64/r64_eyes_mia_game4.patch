@@ -1,0 +1,71 @@
+--- a/game4.js	2026-11-22 01:42:40.157877889 +1300
++++ b/game4.js	2026-11-22 01:42:40.159566280 +1300
+@@ -1180,14 +1180,37 @@
+   return [rx*BK[0]*1.045,(rz+(t.belly+BK[2])*gs(v,0.3,0.16)+0.034*gs(v,0.68,0.13))*BK[1]*1.045];}/* x1.045: the shell is a superellipse (p 2.3), up to 4.5% outside the ellipse on the diagonals */
+  /* the locked v3 face sheet (vinyl3.js faceTex, r5/r6: poster eyes, thick soft-arched brows, narrower smile with one row of teeth,
+     rounded upper-lip frame); sk = the canvas skin colour (the squint lid) */
+- function v3FaceSheet(L,sk){const c=document.createElement('canvas');c.width=1024;c.height=640;const x=c.getContext('2d'),W=1024,H=640,Fp=v3FaceOf(L),E=V3EYE;
++ /* doc 64 (Director; ChatGPT r8A: the eyes are the #1 blocker): the poster eye. A big dark iris mass with brown warmth low inside it, a heavy dark
++    top lid (thickest over the middle and out to a short wing at the outer corner), little white (only a sliver at the sides and below), and a
++    small soft catchlight that adds gloss without washing the iris out. Drawn on the same face sheet; Fp.squint lowers the lid the same way. */
++ function v3Eye64(x,i,RX,RY,Fp,sk){const P=Object.assign({ik:1,dark:1,lid:1,cl:1},window.TOPS_EYE64P||{}),s=i?-1:1,o=-s,SQ=Fp.squint||0,ytop=-RY+2.2*RY*SQ;
++  x.save();x.beginPath();x.ellipse(0,0,RX,RY,0,0,7);x.clip();
++  let g=x.createLinearGradient(0,-RY,0,RY);g.addColorStop(0,'#c9b9ad');g.addColorStop(0.32,'#efe6dc');g.addColorStop(1,'#f8f3ec');x.fillStyle=g;x.fillRect(-RX-2,-RY-2,2*RX+4,2*RY+4);/* off-white, shaded under the lid */
++  const ix=s*4,iy=4,irx=RX*0.9*P.ik,iry=RY*0.98*P.ik;
++  g=x.createRadialGradient(ix,iy+iry*0.5,4,ix,iy,iry*1.02);g.addColorStop(0,'#5e3519');g.addColorStop(0.28,'#3a2011');g.addColorStop(0.55,'#1d0f08');g.addColorStop(0.82,'#0f0704');g.addColorStop(1,'#070302');x.fillStyle=g;x.beginPath();x.ellipse(ix,iy,irx,iry,0,0,7);x.fill();
++  g=x.createRadialGradient(ix,iy-6,2,ix,iy-6,irx*0.52);g.addColorStop(0,'rgba(7,4,2,1)');g.addColorStop(0.7,'rgba(9,5,3,0.94)');g.addColorStop(1,'rgba(9,5,3,0)');x.fillStyle=g;x.beginPath();x.ellipse(ix,iy-6,irx*0.52,iry*0.52,0,0,7);x.fill();/* the pupil: a soft dark centre */
++  g=x.createRadialGradient(ix,iy+iry*0.62,2,ix,iy+iry*0.62,irx*0.62);g.addColorStop(0,'rgba(150,86,40,0.5)');g.addColorStop(1,'rgba(150,86,40,0)');x.fillStyle=g;x.beginPath();x.ellipse(ix,iy+iry*0.6,irx*0.62,iry*0.32,0,0,7);x.fill();/* brown warmth low in the iris */
++  if(P.dark!==1){x.fillStyle=`rgba(0,0,0,${Math.max(0,P.dark-1)})`;x.beginPath();x.ellipse(ix,iy,irx,iry,0,0,7);x.fill();}
++  if(SQ>0){x.fillStyle=sk;x.fillRect(-RX-4,-RY-4,2*RX+8,ytop+RY+4);}
++  g=x.createLinearGradient(0,ytop,0,ytop+RY*0.4);g.addColorStop(0,'rgba(18,9,5,0.7)');g.addColorStop(1,'rgba(18,9,5,0)');x.fillStyle=g;x.fillRect(-RX-2,ytop,2*RX+4,RY*0.4);/* the lid's shadow on the eye */
++  const cl=(px,py,r,a)=>{const gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,`rgba(255,255,255,${a})`);gg.addColorStop(0.62,`rgba(255,255,255,${a*0.95})`);gg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gg;x.beginPath();x.ellipse(px,py,r,r*1.1,0,0,7);x.fill();};
++  cl(ix-irx*0.3,Math.max(iy-iry*0.34,ytop+26),23*P.cl,0.97);cl(ix+irx*0.32,iy+iry*0.38,8*P.cl,0.55);/* catchlights: one small soft main light, one faint low glint */
++  x.restore();
++  /* the top lid: a heavy dark tapered stroke over the eye's top arc, cut by the squint, with a short wing at the outer corner */
++  const N=28,top=[],bot=[];for(let k=0;k<=N;k++){const t=k/N,a=Math.PI*(1.02+0.96*t);let px=RX*1.01*Math.cos(a),py=RY*1.01*Math.sin(a);if(py<ytop)py=ytop-3*Math.sin(Math.PI*t);
++   const ws=(o>0?t:1-t),w=P.lid*2.5*(6+13*Math.pow(Math.sin(Math.PI*Math.min(1,0.15+0.85*t)),0.6)+6*Math.pow(ws,3));top.push([px,py-w*0.62]);bot.push([px,py+w*0.38]);}
++  const wingE=o>0?top[N]:top[0],wx=wingE[0]+o*RX*0.2,wy=wingE[1]-RY*0.13;
++  x.fillStyle='#120804';x.beginPath();x.moveTo(top[0][0],top[0][1]);for(const q of top)x.lineTo(q[0],q[1]);if(o>0)x.lineTo(wx,wy);for(let k=bot.length-1;k>=0;k--){x.lineTo(bot[k][0],bot[k][1]);if(o<0&&k===0)x.lineTo(wx,wy);}x.closePath();x.fill();
++  x.strokeStyle='rgba(40,20,12,0.55)';x.lineWidth=4;x.lineCap='round';x.beginPath();x.ellipse(0,0,RX*1.0,RY*1.0,0,Math.PI*0.12,Math.PI*0.88);x.stroke();/* a soft lower lid line */
++  x.strokeStyle='rgba(20,10,6,0.8)';x.lineWidth=6;x.beginPath();x.ellipse(0,0,RX,RY,0,Math.PI*0.88,Math.PI*1.04);x.stroke();x.beginPath();x.ellipse(0,0,RX,RY,0,-Math.PI*0.04,Math.PI*0.12);x.stroke();}
++ function v3FaceSheet(L,sk){const E64=window.TOPS_V3FLAG===true&&window.TOPS_EYE64!==0;/* doc 64: the eye redesign */const c=document.createElement('canvas');c.width=1024;c.height=640;const x=c.getContext('2d'),W=1024,H=640,Fp=v3FaceOf(L),E=V3EYE;
+   const ex=[W*0.5-E.dx,W*0.5+E.dx],ey=H*E.v;const RX=E.rx,RY=E.ry*1.05*(1-Fp.squint);const eyeC=Fp.eyeC||'#24170F';
+   if(window.TOPS_BLUSH18!==0){/* r18 (doc 50, poster): rosy cheek apples, a touch higher and further out; colour and strength follow the skin's brightness (deeper rose on darker
+      skin so it still reads); TOPS_BLUSH scales cheeks and nose together (set by the skin three-way) */const sl=new T.Color(sk);const lum=0.3*sl.r+0.59*sl.g+0.11*sl.b;const BK=(window.TOPS_BLUSH!=null?window.TOPS_BLUSH:1)*(Fp.blush||1);
+    const col=lum>0.6?[236,96,92]:[196,62,66],a0=(lum>0.6?0.44:0.5)*BK;
+    [ex[0]-34,ex[1]+34].forEach(cx=>{const cyb=ey+118-(Fp.cheekUp||0)*200;const r_=96*Fp.cheek;const g=x.createRadialGradient(cx,cyb,0,cx,cyb,r_);g.addColorStop(0,`rgba(${col},${a0})`);g.addColorStop(0.55,`rgba(${col},${a0*0.55})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.save();x.translate(cx,cyb);x.scale(1.15,0.85);x.translate(-cx,-cyb);x.fillRect(cx-r_,cyb-r_,r_*2,r_*2);x.restore();});}
+   else [ex[0]-26,ex[1]+26].forEach(cx=>{const cyb=ey+130-(Fp.cheekUp||0)*200;const g=x.createRadialGradient(cx,cyb,0,cx,cyb,92*Fp.cheek);g.addColorStop(0,'rgba(240,110,100,.32)');g.addColorStop(1,'rgba(240,110,100,0)');x.fillStyle=g;x.fillRect(cx-110,cyb-110,220,220);});
+-  ex.forEach((cx,i)=>{x.save();x.translate(cx,ey);x.fillStyle='#ffffff';x.beginPath();x.ellipse(0,0,RX,RY,0,0,7);x.fill();x.save();x.beginPath();x.ellipse(0,0,RX,RY,0,0,7);x.clip();
++  ex.forEach((cx,i)=>{x.save();x.translate(cx,ey);if(E64){v3Eye64(x,i,RX,RY,Fp,sk);x.strokeStyle='#1a0f0a';x.lineCap='round';}else{x.fillStyle='#ffffff';x.beginPath();x.ellipse(0,0,RX,RY,0,0,7);x.fill();x.save();x.beginPath();x.ellipse(0,0,RX,RY,0,0,7);x.clip();
+    if(window.TOPS_EYE17!==0){/* r17 (doc 49): warm brown radial iris (#5a3a24 low and centre -> #221410 rim), iris +8%, soft dark pupil; both highlights kept */
+     const IK=window.TOPS_IRIS||1.08,ox=i?-6:6,oy=12;const g=x.createRadialGradient(ox,oy+RY*0.32,6,ox,oy+4,RX*0.97*IK);if((window.TOPS_V3FLAG===true&&window.TOPS_EYE8!==0)){/* round 8A (ChatGPT r7: the eyes wash out): dark core #241510 at the pupil, a warm-brown OUTER iris, then a near-black outline ring */g.addColorStop(0,'#241510');g.addColorStop(0.42,'#3a2216');g.addColorStop(0.72,'#6e4228');g.addColorStop(0.86,'#5a3420');g.addColorStop(0.93,'#160c07');g.addColorStop(1,'#0d0704');}else{g.addColorStop(0,'#5a3a24');g.addColorStop(0.45,'#43291a');g.addColorStop(0.75,'#2a1a12');g.addColorStop(1,'#221410');}x.fillStyle=g;
+     x.beginPath();x.ellipse(ox,oy,RX*0.97*IK,92*IK,0,0,7);x.fill();const gp=x.createRadialGradient(ox,oy+4,RX*0.18,ox,oy+4,RX*0.5);gp.addColorStop(0,'rgba(14,8,5,0.95)');gp.addColorStop(1,'rgba(14,8,5,0)');x.fillStyle=gp;x.beginPath();x.ellipse(ox,oy+4,RX*0.5,56,0,0,7);x.fill();}
+@@ -1195,7 +1218,7 @@
+    x.beginPath();x.ellipse(i?-6:6,12,RX*0.97,92,0,0,7);x.fill();x.fillStyle='#0a0604';x.beginPath();x.ellipse(i?-6:6,16,RX*0.52,52,0,0,7);x.fill();}
+    x.fillStyle='#ffffff';{const C8=(window.TOPS_V3FLAG===true&&window.TOPS_EYE8!==0)?1.22:1;/* round 8A: one strong white catchlight (+22%) */x.beginPath();x.ellipse(i?-30:-18,-24,30*C8,34*C8,0,0,7);x.fill();}x.beginPath();x.ellipse(i?18:30,40,12,13,0,0,7);x.fill();x.globalAlpha=0.6;x.beginPath();x.ellipse(i?-2:10,-40,8,8,0,0,7);x.fill();x.globalAlpha=1;
+    if(Fp.squint){x.fillStyle=sk;x.fillRect(-RX-4,-RY-4,RX*2+8,RY*Fp.squint*2.2);}x.restore();
+-   x.strokeStyle='#1a0f0a';x.lineWidth=8;x.lineCap='round';x.beginPath();x.ellipse(0,0,RX,RY,0,Math.PI*1.06,Math.PI*1.94);x.stroke();
++   x.strokeStyle='#1a0f0a';x.lineWidth=8;x.lineCap='round';x.beginPath();x.ellipse(0,0,RX,RY,0,Math.PI*1.06,Math.PI*1.94);x.stroke();}
+    if(L.lash||(window.TOPS_EYE17!==0&&/tama/i.test(String(L.base||L.name||'')))){/* r17: lashes on Tama too */x.lineWidth=8;[[-50,-40,-72,-62],[-32,-56,-48,-84],[i?44:-12,-62,i?58:-14,-92]].forEach(([a,b,c2,d])=>{const s=i?-1:1;x.beginPath();x.moveTo(a*s,b);x.lineTo(c2*s,d);x.stroke();});if(Fp.flick21&&(window.TOPS_V3FLAG===true&&window.TOPS_SIG21!==0&&window.TOPS_SIG_MIA!==0)){/* r21b (doc 57) Mia signature: one bold upswept outer lash flick per eye (poster), a tapered filled stroke */const s=i?-1:1,F=Fp.flick21;x.fillStyle='#1a0f0a';x.beginPath();x.moveTo(-RX*0.7*s,-RY*0.62);x.quadraticCurveTo(-RX*1.08*s,-RY*0.62,-RX*(1.18+0.1*F)*s,-RY*(0.98+0.12*F));x.quadraticCurveTo(-RX*1.0*s,-RY*0.8,-RX*0.66*s,-RY*0.8);x.closePath();x.fill();}}x.restore();});
+   if(window.TOPS_BROW18!==0){/* r18 (doc 50, poster): arched STROKE brows tapering from a rounded inner end to a fine outer tip, set a little higher.
+      Per character (FACE.b18): T thickness px, A arch, U lift, I inner drop, O outer drop, C colour, tp taper; TOPS_BROW18P overrides */
+@@ -1456,8 +1479,8 @@
+ function V2MIALIM(y,z){const G=V2MIAGRID;if(!V2MIAGF){const ny=G.rows.length;V2MIAGF=new Float32Array(ny*G.nz);for(let i=0;i<ny;i++)for(let j=0;j<G.nz;j++){const c=G.rows[i].substr(j*2,2);V2MIAGF[i*G.nz+j]=c==='..'?0.6:parseInt(c,36)/1000;}}
+  const ny=G.rows.length,fy=(y-G.y0)/G.d,fz=(z-G.z0)/G.d;if(fy<0||fz<0||fy>ny-1||fz>G.nz-1)return 0.6;const i=Math.min(ny-2,Math.floor(fy)),j=Math.min(G.nz-2,Math.floor(fz)),a=fy-i,b=fz-j,F=V2MIAGF,n=G.nz;
+  return (F[i*n+j]*(1-b)+F[i*n+j+1]*b)*(1-a)+(F[(i+1)*n+j]*(1-b)+F[(i+1)*n+j+1]*b)*a;}
+-function V2MIACLEAR(d,r,sk){if(d.x>=0)return r;const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};const SW=window.MIA_SWELL!=null?window.MIA_SWELL:0.1;
+- const lim=V2MIALIM(d.y*r,d.z*r);if(lim>=0.55)return r;let rr=r;if(sk&&SW)rr=r+SW*sm(0.54,0.44,lim)*Math.max(0,r-sk);/* swell where the limit is loose: the side still frames the face */
++function V2MIACLEAR(d,r,sk,m){if(d.x>=0)return r;const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};const SW=window.MIA_SWELL!=null?window.MIA_SWELL:0.1;
++ const lim=V2MIALIM(d.y*r,d.z*r)-(m||0);if(lim>=0.55)return r;/* doc 64: m = an extra keep-out margin (Mia doc 63) */let rr=r;if(sk&&SW)rr=r+SW*sm(0.54,0.44,lim)*Math.max(0,r-sk);/* swell where the limit is loose: the side still frames the face */
+  const ax=-d.x*rr;if(ax<=lim-0.02)return rr;const k=0.004,smn=-k*Math.log(Math.exp(-ax/k)+Math.exp(-lim/k));return rr*smn/ax;}
+ const V2BAKE=new Map();window.TOPS_V2BAKE=V2BAKE;
+ const V2HAIRHC={value:new T.Vector3(1,0.05,0.25)};window.TOPS_V2HAIRHC=V2HAIRHC;
+@@ -1626,7 +1649,7 @@
+    const hs=K.HL([[-0.12,0.93],[0.15,1.0],[0.35,1.1],[0.6,1.16],[-0.5,0.95],[0.85,1.14],[-0.82,1.04],[1.12,1.24],[-1.12,1.24],[1.4,1.3],[-1.4,1.3],[1.62,1.3],[-1.62,1.3],[1.85,1.5],[-1.85,1.5],[2.3,1.95],[-2.3,1.95],[2.75,2.2],[-2.75,2.2],[Math.PI-0.01,2.25]]);
+    const hl=ph=>{const a=Math.abs(K.wrap(ph));return hs(ph)+(2.44-hs(ph))*sm(1.0,1.3,a);};/* the long-hair edge drops to the tips beside and behind the face */
+    const R20=V3H20(),cols=L.hairC!=null&&L.hairC!==0xf0c040?K.colsFrom(L.hairC):(R20?(M63?{base:0xE3921B,shadow:0x9A4E0C,hi:0xF8D872}/* doc 63's 'highlight a step deeper', applied to the r20 gold */:{base:0xE6961E,shadow:0x9A4E0C,hi:0xFFE27A}):(M63?{base:0xC9861F,shadow:0x7A4512,hi:0xEDBA52}:{base:0xCC8A22,shadow:0x7A4512,hi:0xF4C45A}));/* r20: warmer gold */
+-   G.groove(h,L,K,M,GL,cols,hl,{h20:R20,r20:[.36,.3],hlSmooth:0.3,scallop:0.09,scallopMask:(ph,t)=>1-sm(1.2,1.6,t),valley:M63?0.016:0.021,valley2:M63?0.021:0.036,hiVar:M63?0.6:0,hiDrop:M63?0.45:0,seam:M63?0.74:undefined,floor:M63?0.3:undefined,seamD:M63?0.15:undefined,/* doc 63: shallower valleys, lighter seams (r20's seam darkening halved for Mia), uneven highlights */clip:window.MIA_CLEAR===0?null:V2MIACLEAR,
++   G.groove(h,L,K,M,GL,cols,hl,{h20:R20,r20:[.36,.3],hlSmooth:0.3,scallop:0.09,scallopMask:(ph,t)=>1-sm(1.2,1.6,t),valley:M63?(window.MIA63_V1!=null?window.MIA63_V1:0.016):0.021,valley2:M63?(window.MIA63_V2!=null?window.MIA63_V2:0.021):0.036,hiVar:M63?0.6:0,hiDrop:M63?0.45:0,seam:M63?0.74:undefined,floor:M63?0.3:undefined,seamD:M63?0.15:undefined,/* doc 63: shallower valleys, lighter seams (r20's seam darkening halved for Mia), uneven highlights */clip:window.MIA_CLEAR===0?null:(M63?(d,r,sk)=>V2MIACLEAR(d,r,sk,window.MIA63_CLRM!=null?window.MIA63_CLRM:0.002):V2MIACLEAR),/* doc 64: doc 63's softer side valleys keep their look; the keep-out pulls 2 mm further in on the throwing side instead */
+     envMod:d=>{const SW=window.MIA_SW!=null?window.MIA_SW:(B16?0.36:0.3),Y0=window.MIA_SWY||[-0.15,-0.42],SL=window.MIA_SWL!=null?window.MIA_SWL:(B16?0.19:0.14);const BC=B16?(window.MIA_BUNCREASE!=null?window.MIA_BUNCREASE:0.24):0,ang=BC?d.angleTo(ax):9;return (1-sm(Y0[0],Y0[1],d.y)*(SW*sm(-0.1,0.35,d.z)+SL*sm(0.3,0.62,Math.abs(d.x))))*(1-BC*Math.exp(-(((ang-(window.MIA_BUNCR||0.42))/0.07)**2)));},/* r15: the long side waves pulled in at shoulder level; the cheek swell above is untouched */push:0.012,pushMask:d=>1-0.85*Math.exp(-(((d.angleTo(ax))/0.3)**2)),wk:M63?(window.MIA63_WK||1.15):1.0,/* doc 63: every lock 15% broader */U:96,V:50,/* r15c */hi:0.35,tone:0.95,lip:[0.08,2]});
+    h.children.forEach(c=>{if(c.userData.ear)c.visible=false;});
+    if(L.earring){const em=v2M(L.earring,'trim');em.metalness=0.85;em.roughness=0.25;for(const s of [1,-1]){const e=new T.Mesh(new T.TorusGeometry(0.042,0.0095,8,22),em);e.position.set(s*0.335,-0.205,0.06);e.rotation.set(0,s*1.1,0);e.userData.hair=true;e.castShadow=false;h.add(e);}}},
