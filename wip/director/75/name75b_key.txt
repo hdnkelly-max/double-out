@@ -1,0 +1,19 @@
+Doc 75b blind naming check: answer key
+Each tile: your three darts in T20 at 1x (390 px pane), doc 75b flights, v3 (?v3=1). New shuffle (different from doc 75).
+The six options: Default (set flight), Kauri Arms, DPNZ fern, Trans-Tasman, Tour Card signature, Worlds gold.
+
+name75b_end_blind.jpg (end-on):
+  A = Tour Card signature
+  B = Worlds gold
+  C = Default (set flight)
+  D = Kauri Arms
+  E = Trans-Tasman
+  F = DPNZ fern
+
+name75b_q34_blind.jpg (three-quarter):
+  A = Kauri Arms
+  B = Trans-Tasman
+  C = Tour Card signature
+  D = DPNZ fern
+  E = Worlds gold
+  F = Default (set flight)

@@ -60,7 +60,7 @@ index 114540b..fde1265 100644
   // aim a bone so the direction to its child matches dirWorld, preserving the rest roll
   const _tq=new T.Quaternion(),_tq2=new T.Quaternion(),_tv=new T.Vector3(),_tv2=new T.Vector3();
 diff --git a/tc/prestige.js b/tc/prestige.js
-index 46e4093..ace0c2a 100644
+index 46e4093..e9e94cb 100644
 --- a/tc/prestige.js
 +++ b/tc/prestige.js
 @@ -21,7 +21,7 @@
@@ -72,7 +72,7 @@ index 46e4093..ace0c2a 100644
      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
      if (id === 'pub') {   // warm rimu wood with the pub's name, the Kauri Arms colours
        x.fillStyle = '#7a4a22'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(${i % 2 ? '40,20,8' : '160,100,50'},.28)`; x.lineWidth = 3 + (i % 3); x.beginPath(); x.moveTo(-20, i * 11); x.bezierCurveTo(80, i * 11 + 14, 170, i * 11 - 12, 280, i * 11 + 6); x.stroke(); }
-@@ -42,6 +42,60 @@
+@@ -42,6 +42,70 @@
        x.fillStyle = '#111'; x.font = `800 34px ${FONT}`; x.textAlign = 'center'; x.save(); x.translate(110, 110); x.rotate(-Math.PI / 4); x.fillText('WORLD', 0, -4); x.fillText('CHAMPION', 0, 28); x.restore(); }
      else return null;
      return c; }
@@ -89,37 +89,47 @@ index 46e4093..ace0c2a 100644
 +  function word(x, m, t, cx, cy, rot) { x.save(); x.translate(cx, cy); if (m) x.scale(-1, 1); x.rotate(m ? -rot : rot); x.fillText(t, 0, 0); x.restore(); }
 +  function frond(x, s, col) {   // a bold silver fern: a curved stem from the wing root to the tall back tip, 13 long leaflet pairs leaning to the tip, a solid silhouette
 +    x.fillStyle = col; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round';
-+    const P = t => { const u = 1 - t; return [u * u * 70 + 2 * u * t * 150 + t * t * 238, u * u * 236 + 2 * u * t * 206 + t * t * 132]; };
-+    x.lineWidth = 7 * s; x.beginPath(); for (let i = 0; i <= 24; i++) { const [a, b] = P(i / 24); i ? x.lineTo(a, b) : x.moveTo(a, b); } x.stroke();
-+    for (let i = 0; i < 13; i++) { const t = .1 + i * .068, [a, b] = P(t), [a2, b2] = P(Math.min(1, t + .03)), ang = Math.atan2(b2 - b, a2 - a), L = (1 - t * .8) * 52 * s, W = 8 * s;
++    const P = t => { const u = 1 - t; return [u * u * 62 + 2 * u * t * 150 + t * t * 246, u * u * 240 + 2 * u * t * 206 + t * t * 122]; };
++    x.lineWidth = 8.5 * s; x.beginPath(); for (let i = 0; i <= 24; i++) { const [a, b] = P(i / 24); i ? x.lineTo(a, b) : x.moveTo(a, b); } x.stroke();
++    for (let i = 0; i < 13; i++) { const t = .1 + i * .068, [a, b] = P(t), [a2, b2] = P(Math.min(1, t + .03)), ang = Math.atan2(b2 - b, a2 - a), L = (1 - t * .72) * 62 * s, W = 9.6 * s;
 +      for (const d of [-1, 1]) { const n = ang + d * .78, ex = a + Math.cos(n) * L, ey = b + Math.sin(n) * L, mx = a + Math.cos(n) * L * .5, my = b + Math.sin(n) * L * .5, px = -Math.sin(n) * W * d, py = Math.cos(n) * W * d;
 +        x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(mx + px, my + py, ex, ey); x.quadraticCurveTo(mx - px * .6 + (a2 - a) * .6, my - py * .6 + (b2 - b) * .6, a2, b2); x.closePath(); x.fill(); } } }
-+  function crown(x, cx, cy, w, col) {   // a five-point crown with ball tips and a band
-+    const h = w * .62; x.fillStyle = col; x.beginPath(); x.moveTo(cx - w / 2, cy + h / 2);
-+    const pts = [[-.5, -.18], [-.32, .1], [-.25, -.5], [-.1, .02], [0, -.62], [.1, .02], [.25, -.5], [.32, .1], [.5, -.18]];
++  function crown(x, cx, cy, w, col) {   // a five-point crown, heavy: wide spikes, big ball tips, a deep band (75b: +25% weight on the outer panel)
++    const h = w * .66; x.fillStyle = col; x.beginPath(); x.moveTo(cx - w / 2, cy + h / 2);
++    const pts = [[-.52, -.22], [-.36, .14], [-.27, -.5], [-.13, .08], [0, -.62], [.13, .08], [.27, -.5], [.36, .14], [.52, -.22]];
 +    pts.forEach(([u, v]) => x.lineTo(cx + u * w, cy + v * h)); x.lineTo(cx + w / 2, cy + h / 2); x.closePath(); x.fill();
-+    [[-.5, -.18], [-.25, -.5], [0, -.62], [.25, -.5], [.5, -.18]].forEach(([u, v]) => { x.beginPath(); x.arc(cx + u * w, cy + v * h - w * .03, w * .065, 0, 7); x.fill(); });
-+    x.fillRect(cx - w / 2, cy + h / 2 + w * .06, w, w * .12); }
++    [[-.52, -.22], [-.27, -.5], [0, -.62], [.27, -.5], [.52, -.22]].forEach(([u, v]) => { x.beginPath(); x.arc(cx + u * w, cy + v * h - w * .035, w * .085, 0, 7); x.fill(); });
++    x.fillRect(cx - w / 2, cy + h / 2 + w * .05, w, w * .17); }
++  function star(x, cx, cy, r, n, col) { x.fillStyle = col; x.beginPath(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
++  function pint(x, cx, cy, h, glass, beer) {   // a pint glass: cream glass, amber beer, a cream head
++    const wT = h * .66, wB = h * .5, top = cy - h / 2, bot = cy + h / 2;
++    const side = (y) => wB / 2 + (wT / 2 - wB / 2) * (bot - y) / h;
++    x.fillStyle = glass; x.beginPath(); x.moveTo(cx - wT / 2 - 3, top); x.lineTo(cx + wT / 2 + 3, top); x.lineTo(cx + wB / 2 + 3, bot + 3); x.lineTo(cx - wB / 2 - 3, bot + 3); x.closePath(); x.fill();
++    const yb = top + h * .24; x.fillStyle = beer; x.beginPath(); x.moveTo(cx - side(yb) + 3, yb); x.lineTo(cx + side(yb) - 3, yb); x.lineTo(cx + wB / 2 - 3, bot - 3); x.lineTo(cx - wB / 2 + 3, bot - 3); x.closePath(); x.fill();
++    x.fillStyle = glass; x.beginPath(); x.ellipse(cx, top + 2, wT / 2 + 4, h * .1, 0, 0, 7); x.fill(); }
 +  // one edition = a base (the dominant colour, laid over the whole canvas) + a mark (drawn for the front face; mirrored onto the back canvas)
 +  const D75 = {
-+    pub: {   // Kauri Arms: amber rimu wood with one thick cream plank band across the middle of the wing and a cream pinstripe (wood + cream)
++    pub: {   // Kauri Arms (75b): amber rimu wood, a cream root band and pinstripe, and the pub's mark on the outer panel: a big cream pint with amber beer (wood + cream)
 +      base(x) { x.fillStyle = '#86461c'; x.fillRect(0, 0, 256, 256);
 +        for (let i = 0; i < 30; i++) { x.strokeStyle = i % 2 ? 'rgba(30,12,4,.35)' : 'rgba(170,96,44,.35)'; x.lineWidth = 2 + (i % 3); x.beginPath(); const y = i * 9; x.moveTo(-10, y); x.bezierCurveTo(70, y + 7, 170, y - 6, 266, y + 4); x.stroke(); }
-+        x.fillStyle = '#f0dfb2'; x.fillRect(0, 172, 256, 30); x.fillRect(0, 226, 256, 9); } },
-+    dpnz: {  // DPNZ: black with one big white fern across the wing (black + white)
++        x.fillStyle = '#f0dfb2'; x.fillRect(0, 222, 256, 34); x.fillRect(0, 206, 256, 7); },
++      mark(x) { pint(x, 202, 166, 84, '#f0dfb2', '#b8641e'); } },
++    dpnz: {  // DPNZ: black with one big white fern across the wing, 20% larger in 75b so it reads when flights overlap (black + white)
 +      base(x) { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 256, 256); }, mark(x) { frond(x, 1, '#eef1f3'); } },
-+    tt: {    // Trans-Tasman: green outer half | black root half, a gold seam on the split (green + black)
-+      base(x) { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 256, 256); },
-+      mark(x) { x.fillStyle = '#12844a'; x.beginPath(); x.moveTo(-4, 0); x.lineTo(260, 0); x.lineTo(260, 150); x.lineTo(-4, 262); x.closePath(); x.fill();
-+        x.strokeStyle = '#f4c62e'; x.lineWidth = 10; x.beginPath(); x.moveTo(-4, 262); x.lineTo(260, 150); x.stroke(); } },
-+    card: {  // Tour Card: tour white, your signature in thick black ink and a big underline swoosh (white + black)
-+      base(x) { x.fillStyle = '#f5f5f2'; x.fillRect(0, 0, 256, 256); },
-+      mark(x, m, nm) { x.fillStyle = '#111214'; x.font = `italic 700 ${Math.max(30, 54 - nm.length * 2)}px ${SIG}`; x.textAlign = 'center'; x.textBaseline = 'middle'; word(x, m, nm, 192, 198, -.34);
-+        x.strokeStyle = '#111214'; x.lineCap = 'round'; x.lineWidth = 8; x.beginPath(); x.moveTo(110, 248); x.bezierCurveTo(170, 244, 226, 216, 252, 174); x.stroke(); } },
-+    worlds: { // Worlds: gold leaf with a big black crown on the tall end and a black root band (gold + black)
++    tt: {    // Trans-Tasman (75b): one big motif both flags share, the Southern Cross in gold on green, a thin NZ-black root band (green + gold)
++      base(x) { x.fillStyle = '#12844a'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#0c0d0f'; x.fillRect(0, 236, 256, 20); },
++      mark(x) { const G = '#f6c52c'; star(x, 204, 146, 25, 5, G); star(x, 160, 184, 20, 5, G); star(x, 234, 184, 21, 5, G); star(x, 196, 222, 27, 5, G); star(x, 218, 204, 10, 5, G); } },
++    card: {  // Tour Card (75b): tour blue with your signature as a big metallic silver mark on the outer panel and a silver swoosh (blue + silver)
++      base(x) { x.fillStyle = '#1d3b78'; x.fillRect(0, 0, 256, 256); },
++      mark(x, m, nm) { const g = x.createLinearGradient(0, 120, 0, 230); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#c9d0d6'); g.addColorStop(.6, '#f4f6f8'); g.addColorStop(1, '#8e979f');
++        x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#0d1a36'; x.lineWidth = 15; x.beginPath(); x.moveTo(104, 246); x.bezierCurveTo(166, 240, 222, 214, 254, 168); x.stroke();
++        x.strokeStyle = g; x.lineWidth = 10; x.stroke();
++        let fs = 64; x.font = `italic 700 ${fs}px ${SIG}`; const tw = x.measureText(nm).width; if (tw > 124) { fs = Math.max(30, fs * 124 / tw); x.font = `italic 700 ${fs}px ${SIG}`; } x.textAlign = 'center'; x.textBaseline = 'middle';
++        x.save(); x.translate(186, 180); if (m) x.scale(-1, 1); x.rotate(m ? .3 : -.3); x.lineWidth = 5; x.strokeStyle = '#0d1a36'; x.strokeText(nm, 0, 0); x.fillStyle = g; x.fillText(nm, 0, 0); x.restore(); } },
++    worlds: { // Worlds (75b): gold leaf with a heavier, bigger black crown on the outer panel and a black root band (gold + black)
 +      base(x) { const g = x.createLinearGradient(0, 100, 0, 256); g.addColorStop(0, '#f6da84'); g.addColorStop(.55, '#dcae45'); g.addColorStop(1, '#a87d26'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
 +        x.fillStyle = '#111111'; x.fillRect(0, 238, 256, 18); },
-+      mark(x) { crown(x, 196, 186, 76, '#111111'); } }
++      mark(x) { crown(x, 200, 176, 92, '#111111'); } }
 +  };
 +  // back = the canvas for the back of each wing (game4 reads it mirrored), so the mark is laid out mirrored and its text flipped back
 +  function paint75(id, name, back) { const E = D75[id]; if (!E) return null; const nm = (name || 'You').slice(0, 12);
@@ -133,7 +143,7 @@ index 46e4093..ace0c2a 100644
    const PARTS = {   // shaft colour and barrel finish per edition (the flight is painted above)
      pub:    {},
      dpnz:   { shaft: 0x0d0e10, barrel: { col: 0x2a2d31, met: .9, rough: .28, band: 0xd8dde2 } },
-@@ -53,6 +107,7 @@
+@@ -53,6 +117,7 @@
    // which edition your darts wear: TOPS_GEAR_PREVIEW (captures) or the equipped one on the career
    function equipped() { try { if (window.TOPS_GEAR_PREVIEW) return window.TOPS_GEAR_PREVIEW; const c = career(), g = c && c.prestige; return g && g.eq && g.eq.darts || null; } catch (e) { return null; } }
    window.TOPS_GEAR = function () { const id = equipped(); if (!id || !PARTS[id]) return null; const nm = (typeof save !== 'undefined' && save.name) || 'You';
