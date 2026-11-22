@@ -1,6 +1,6 @@
-# 78 · Switch-on art checklist (replaces doc 73) · rev 2
+# 78 · Switch-on art checklist (replaces doc 73) · rev 3
 
-Director (art), Sun 22 Nov. **Rev 2 (10:18):** Locker headroom moved to the blockers (ChatGPT P1). #3–#6 updated from rel-v3-r8c @ 6368772 (doc 79). Every art item between today and switching the new models on for everyone. This is the go/no-go list.
+Director (art), Sun 22 Nov. **Rev 3 (13:40):** #11 insert off for switch-on, #12 Trans-Tasman 75d, #17 closed. **Rev 2 (10:18):** Locker headroom moved to the blockers (ChatGPT P1). #3–#6 updated from rel-v3-r8c @ 6368772 (doc 79). Every art item between today and switching the new models on for everyone. This is the go/no-go list.
 
 **B** = blocker. **A** = after switch-on.
 
@@ -26,13 +26,13 @@ Each of these is something every friend sees in their first session.
 |---|---|---|---|---|
 | 9 | **Pro cards** | **Done.** r8c, ChatGPT 8.8; doc 71 poses; shipping flags (`s3pros` off) | Engine | The cards in the release build's v3 layer, the same as the r8c sheet |
 | 10 | **Locker contact shadow** | **A** (the headroom is now #9) | Experience | A soft floor shadow under the figure at 390 |
-| 11 | **Darts-in-hand insert** (76c `=2`) | **A**, opt-in | Experience | Phone A/B, then ChatGPT. Needs `spareDart` (#13) |
-| 12 | **Prestige flights** (75c) | **A**, not tied to the models | Career | Career's real post-180 close-up at 390 → Director → ChatGPT |
+| 11 | **Darts-in-hand insert** (76d `=2`) | **A**, **off for switch-on** (Producer, 13:24: reads as one flight on a stick over a big fist). `TOPS_WALK76=1` is the default. Revisit direction: three darts fanned in a V at a 3/4 angle, barrels and flights both reading, the fist small at the frame edge | Experience / Director | A new sheet in that direction, then ChatGPT. Needs `spareDart` (#13) |
+| 12 | **Prestige flights** (75c, Trans-Tasman 75d) | **A**, not tied to the models. ChatGPT 8.8 on the real close-up; the Trans-Tasman P2 is fixed in 75d | Career | Career re-captures Trans-Tasman with `r75d_flights.patch` → ChatGPT |
 | 13 | **Own spare darts** (`spareDart`, in r75) | **A**, rides with #12 | Career / Engine | The walk-on and oche show three matching darts |
 | 14 | **Matte flights under v3** (r75) | **A**, rides with #12 | Career | Close-up end-on: default red stays red |
 | 15 | **Mia face-framing curls** (doc 72) | **A**: an A/B, off by default. Dart clearance is 17.9 mm either way (Engine) | Engine / ChatGPT | The A/B result |
 | 16 | **v2 cap peak** (doc 77) | **A** for the switch (it's v2, the rollback look), but it's **a live 4.26 P1** | Engine | Face cam and hero of v2 Dazza with a visible front peak, eyes clear |
-| 17 | **Darts-in-hand insert for Tama** | **A** | Experience | Retune on a phone (his hand turns in) |
+| 17 | ~~Darts-in-hand insert for Tama~~ | **Closed** by 76d (the raise frames all five the same way) | n/a | n/a |
 | 18 | **"Tama" card vs player Tama** | **A** | Hayden | Decision |
 | 19 | **Level-up shirt image** (doc 61 #6) | **A**, closed under v3 by doc 74 (career3's own render) | Experience | Level-up reward under `?v3=1` shows the figure in the shirt |
 
