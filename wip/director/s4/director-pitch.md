@@ -32,6 +32,51 @@ So every concept below changes **what a career is about**, not just how long it 
 
 TOPS already has the best-looking darts players on a phone. Season 4 should give them a story.
 
+## What changes after the research (round 2)
+
+From the Producer's research on `s4-plan` (`research-darts.md`, `research-sports.md`, `tops-state.md`).
+
+**1. Pixel Darts (Jul 2026) already did "pub origin + rival bosses". The Comeback beats it like this:**
+
+| Pixel Darts | The Comeback |
+|---|---|
+| You inherit your late dad's pub | **No inheritance.** You start at the top and fall: the Palace cold open and the bounce-out. Nobody else opens a darts game at the World final |
+| The Garrison family as three boss matches | **One rival, and he's one of your mates' looks.** No family, no "boss" framing |
+| Bosses are "beat this harder opponent" | **Every key match has an objective** (Fight Night), and **losses branch** instead of blocking |
+| 2D pixel art | 3D Vinyl figures, your walk-on, your venue plates, on a phone |
+
+Two things we drop to stay clear of it: a pub you own, and a family of rivals.
+
+**2. Things the research adds**
+
+- **Pick why you stopped.** After the cold open, choose one: the yips, an injury, or "life got in the way". It changes Chapter 1's scene and one line from the rival all season. This is EA FC's Origin Stories, and it's cheap: three panel sets.
+- **Chapter 1 is the welcome-back flow** (Hearthstone's returning-player model). Shaz re-teaches the throw over three short legs, says what's new, and gives you a quick win. This is Lee's way back in.
+- **The rival lives when you don't play.** A weekly "on the telly" post with his result and a sledge, so opening the app always has news (Braking Point episodes, FM press).
+- **A caller who grows with you.** A casual pub chalker at the Kauri Arms, the club ref by Regionals, the full rising "one hundred and eighty" at the Palace. It's the darts research's top idea, and today S3 has one formal voice everywhere. We write our own lines, with no Sid Waddell impersonation.
+- **Pressure on the big darts, without touching the throw.** Crowd hush, the heartbeat and a tighter camera on match darts in story chapters. Reviewers said darts games make doubles feel like any other dart.
+
+**3. Things to avoid (from reviews of other games)**
+
+- **Repeated or unskippable cutscenes** (NBA 2K18, FC, the Pro Tour MC). Panels are tap-through, skippable, and never shown twice.
+- **Story that ignores your result** (the Braking Point criticism). Every post-match panel has a win and a loss version, and quotes a real stat from the match ("three 180s and still lost").
+- **Too many words** (Sports Story). 3 to 6 panels per beat, and the whole story is 4 to 6 hours. Fight Night's 3 to 4 hours is the right scale.
+- **Practice that buys a bigger window.** Out, under the throw rule. Scouting info is fine ("he's weak on D16").
+
+**4. Things `tops-state.md` changes in the build**
+
+- **The rival is new build, not reuse.** Deano and the rival code aren't in S3, so the cast system is new work. **Size goes from L to L+.**
+- **Act 3 runs through Q-School, so the Tour Card level needs a real entry path** (it's unreachable today). Career's lane, and a dependency for us.
+- **The story fills S3's biggest thin spot:** it ends at the Pub door, with no texts and no rival. The four faces per level become the cast.
+- **The finale doubles as Champion's Year,** which is one tap today. A win leads to an epilogue chapter: defend the title vs the rival's comeback.
+- **The page reloads between matches,** so story state lives in the save and the panels play after the reload, before the hub.
+- **Prerequisite, not headline:** kit still adds stats against the S3 rule, so it has to come off before S4. Otherwise "losses branch, throw untouched" isn't true.
+- **Folds in:**
+  - the hidden S3 trophy shelf (chapter medals);
+  - the prestige shop, which can't sell today: the comeback kit you buy along the way, and the walk-on production as a story unlock;
+  - the pro look-alikes (16 cameos, needs `pros.json` shipped).
+
+**Net:** The Comeback is still my pick, and the research makes it stronger. The pick-why-you-stopped choice, the welcome-back Chapter 1 and the growing caller are now part of it.
+
 ---
 
 ## Concept 1 · **THE COMEBACK** ★ my pick
@@ -100,7 +145,7 @@ You've seen the Palace, the fall, the pub and your rival before the first match 
 | Golf Story | A comeback with funny locals |
 | PGA 2K | The press voice you pick and keep |
 
-**Rough size: L.**
+**Rough size: L+** (raised in round 2: the rival is new build and the Tour Card needs an entry path).
 - A chapter and objective system on top of the existing match code (objective checker, branch table, replay gate).
 - A story-panel viewer.
 - About 24 chapters of writing.
