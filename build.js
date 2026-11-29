@@ -57,7 +57,8 @@ const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css'
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
 const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4s1;
+const s4s2=fs.existsSync('tc/s4set2.js')?`<style>${fs.readFileSync('tc/s4set2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set2.js','utf8')}</script>\n`:'';
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4s1+s4s2;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
