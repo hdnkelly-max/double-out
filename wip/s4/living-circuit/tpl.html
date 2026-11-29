@@ -1,0 +1,251 @@
+<title>TOPS Living Circuit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,800;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+/* Living circuit · studio graphics in the game shell; the Back Page alone gets newsprint (cream paper, serif) so it reads as the local rag */
+:root{--bg:#0d0f12;--panel:#161a1f;--panel2:#1d2228;--rule:#272c34;--fg:#f4f5f7;--mute:#9aa2ad;--dim:#6f7782;--red:#e1262c;--red2:#b81d22;--gold:#e0b552;--good:#6fd896;--paper:#f3eee3;--ink:#1b1a17;--ink2:#5a554c;--nem:#8c2a36;--vic:#2f6b47;--sha:#4b5a78;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#050607;color:var(--fg);font:14px/1.4 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.switch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.switch button{padding:8px 12px;border:1px solid #333a44;border-radius:999px;color:#c9ced6;font-size:12px;font-weight:600}.switch button.on{background:#f4f5f7;color:#0d0f12;border-color:#f4f5f7}
+.phone{width:100%;max-width:390px;height:min(844px,calc(100dvh - 120px));min-height:600px;background:var(--bg);border-radius:22px;overflow:hidden;position:relative;border:1px solid #23272e;display:flex;flex-direction:column}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;display:flex;flex-direction:column}
+.nav{display:flex;gap:8px;padding:8px 14px;border-top:1px solid #1a1e23;background:#0a0b0d}
+.nav button{flex:1;border:1px solid #2f343c;border-radius:10px;padding:8px;font-weight:600;text-align:center;color:#c9ced6}.nav span{flex:2;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.logo{font:italic 800 24px/1 'Barlow Condensed'}.who{border-left:1px solid var(--rule);padding-left:10px;font-weight:600;font-size:13px}.who small{color:var(--mute);margin-left:4px}.bank{margin-left:auto;font-weight:700}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}.tabs span{flex:1;padding:12px 0 11px;font:700 12px/1 Inter;letter-spacing:.5px;color:var(--mute);text-transform:uppercase;border-bottom:2px solid transparent;text-align:center}.tabs span.on{color:var(--fg);border-color:var(--fg)}
+.pad{padding:12px 14px 22px;display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;align-items:baseline;justify-content:space-between}.sh h3{margin:0;font:700 12px/1 Inter;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.sh span{font-size:12px;color:var(--dim)}
+.kick{font:700 12px/1 Inter;letter-spacing:1.4px;text-transform:uppercase;color:#d7dce3}
+.big{font:italic 800 44px/.95 'Barlow Condensed';text-transform:uppercase}
+.lead{font-size:15px;color:#d9dde3}
+.primary{width:100%;background:var(--red);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.primary b{font:800 22px/1 'Barlow Condensed';letter-spacing:.6px;text-transform:uppercase}.primary small{font-size:12px;opacity:.9}
+.ghost{display:block;width:100%;border:1.5px solid #3a414b;border-radius:12px;padding:12px;font-weight:600;text-align:center}
+.card{background:var(--panel);border-radius:14px;overflow:hidden}
+.full{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:#000 center/cover no-repeat;min-height:100%}
+.full:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.86) 76%,#000 100%)}.full>*{position:relative}
+.fx{padding:0 18px 20px;display:flex;flex-direction:column;gap:10px}
+.timer{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:5;font:800 11px/1 Inter;letter-spacing:.6px;background:rgba(0,0,0,.65);border:1px solid #333;border-radius:999px;padding:6px 9px;color:#fff}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+/* ---------- the Back Page: newsprint ---------- */
+.paper{background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden}
+.mast{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px 8px;border-bottom:3px double var(--ink)}
+.mast b{font:800 22px/1 'Source Serif 4',Georgia,serif;letter-spacing:-.3px}.mast span{font:600 11px/1 Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.8px}
+.ph{background:#000 center/cover no-repeat;aspect-ratio:3/2;max-width:100%}
+.cap{font:italic 500 12px/1.35 'Source Serif 4',Georgia,serif;color:var(--ink2);padding:6px 14px 0}
+.hl{font:800 27px/1.05 'Source Serif 4',Georgia,serif;letter-spacing:-.4px;padding:8px 14px 0;text-wrap:balance}
+.sf{font:500 14px/1.4 'Source Serif 4',Georgia,serif;color:#3a372f;padding:6px 14px 12px}
+.sec{font:800 10px/1 Inter;letter-spacing:1.2px;text-transform:uppercase;color:#9a2a2a;padding:10px 14px 0}
+.st{display:grid;grid-template-columns:1fr 84px;gap:10px;padding:10px 14px;border-top:1px solid #d6cfbf;align-items:center;width:100%}
+.st b{display:block;font:800 16px/1.15 'Source Serif 4',Georgia,serif}.st small{display:block;font:500 12px/1.3 'Source Serif 4',Georgia,serif;color:var(--ink2);margin-top:3px}
+.st i{height:60px;border-radius:4px;background:#000 center/cover}
+.tag{display:inline-block;font:800 9px/1 Inter;letter-spacing:1px;text-transform:uppercase;padding:3px 5px;border-radius:3px;color:#fff;margin-bottom:4px}
+.tag.up{background:#9a2a2a}.tag.riv{background:var(--nem)}.tag.res{background:#3a372f}.tag.form{background:var(--vic)}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 14px;border-top:1px solid #d6cfbf}
+.fm{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:600 12px/1.2 Inter}
+.fm img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #d6cfbf}.fm b{font:800 18px/1 'Barlow Condensed'}.fm small{font-size:11px;color:var(--ink2)}
+.fm .ar{font:800 11px/1 Inter;color:#2f6b47}.fm .ar.d{color:#9a2a2a}
+.ticker{display:flex;gap:14px;overflow-x:auto;padding:9px 14px;background:#1b1a17;color:#f3eee3;font:600 12px/1 Inter;white-space:nowrap;scrollbar-width:none}
+.art p{font:500 15px/1.55 'Source Serif 4',Georgia,serif;margin:0;padding:0 14px 10px;color:#2a2824}
+.by{font:600 11px/1 Inter;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);padding:2px 14px 10px}
+.pull{margin:2px 14px 12px;padding:10px 12px;border-left:4px solid #9a2a2a;font:italic 600 17px/1.3 'Source Serif 4',Georgia,serif;display:flex;gap:10px;align-items:center}
+.pull img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+/* ---------- rivals ---------- */
+.rb{display:inline-flex;align-items:center;gap:5px;font:800 10px/1 Inter;letter-spacing:.9px;text-transform:uppercase;padding:4px 7px 4px 5px;border-radius:5px;color:#fff}
+.rb svg{width:12px;height:12px}
+.rb.nem{background:var(--nem)}.rb.vic{background:var(--vic)}.rb.sha{background:var(--sha)}
+.rcard{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px;width:100%}
+.rcard img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.rcard b{display:block;font:800 20px/1 'Barlow Condensed';text-transform:uppercase;margin-top:5px}.rcard small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.rcard .h2h{text-align:right}.rcard .h2h b{font:800 28px/1 'Barlow Condensed'}.rcard .h2h small{font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.draw{background:var(--panel);border-radius:14px;padding:6px 0}
+.dr{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--rule)}.dr:first-child{border-top:0}
+.dr img{width:28px;height:28px;border-radius:50%;object-fit:cover}.dr b{font:700 14px/1.1 Inter}.dr .s{font:800 16px/1 'Barlow Condensed';color:var(--mute)}
+.dr.me{background:#20252c}.dr.me b{color:var(--gold)}
+.match{font:700 10px/1 Inter;letter-spacing:.8px;color:var(--mute);text-transform:uppercase;padding:10px 12px 4px}
+.chalk{background:#1b2a21;border:4px solid #6b4a2a;border-radius:8px;padding:12px 14px;color:#eef3ea;font-family:'Barlow Condensed'}
+.chalk .k{font:600 15px/1 'Barlow Condensed';opacity:.85;display:flex;justify-content:space-between;align-items:center}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:10px;text-align:center}
+.vs img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #eef3ea;display:block;margin:0 auto 6px}
+.vs b{display:block;font:800 22px/1 'Barlow Condensed';text-transform:uppercase}.vs small{font:600 14px/1 'Barlow Condensed';opacity:.8}.vs .v{font:italic 800 34px/1 'Barlow Condensed';color:#f2c14e}
+.h2hbar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:10px}.h2hbar i{display:block}
+.sledge{position:relative;background:#f7f3ea;color:#1b1c20;border-radius:14px;padding:10px 12px;font:700 15px/1.3 Inter;margin-left:40px}
+.sledge:after{content:"";position:absolute;right:30px;top:-8px;border:8px solid transparent;border-bottom-color:#f7f3ea;border-top:0}
+.sledge small{display:block;font:600 11px/1 Inter;color:#6b6e75;margin-top:4px}
+.meet{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--rule);font-size:13px}
+.meet .r{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font:800 11px/1 Inter}.meet .r.w{background:#2f6b47}.meet .r.l{background:#5a2a30}
+.meet small{color:var(--mute);display:block;font-size:11px}.meet b{font:800 16px/1 'Barlow Condensed'}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:var(--panel2);border-radius:12px;padding:10px 12px}.kv small{display:block;font:700 10px/1 Inter;letter-spacing:.8px;color:var(--mute);text-transform:uppercase}.kv b{font:800 24px/1.1 'Barlow Condensed'}
+/* ---------- hall of fame ---------- */
+.wall{position:relative;background:#0b1410 center/cover no-repeat;border-radius:14px;overflow:hidden;padding:14px 10px 12px}
+.wall:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,8,.45),rgba(6,10,8,.25) 40%,rgba(6,10,8,.75))}.wall>*{position:relative}
+.wall h2{margin:0 4px 10px;font:italic 800 30px/1 'Barlow Condensed';text-transform:uppercase;color:#f0dfb8;text-shadow:0 2px 10px #000}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fr{background:linear-gradient(180deg,#5a3a1f,#3a2412);padding:5px;border-radius:4px;box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 1px #8a6236;text-align:center;width:100%}
+.fr img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #1a120a}
+.fr .pl{display:block;background:linear-gradient(180deg,#d9b25e,#b48a3a);color:#2a1c0a;margin-top:5px;border-radius:2px;padding:4px 2px}
+.fr .pl b{display:block;font:800 15px/1 'Barlow Condensed';text-transform:uppercase}.fr .pl small{display:block;font:700 10px/1.2 Inter}
+.fr .wc{position:absolute;top:2px;right:2px}
+.stb{display:flex;gap:6px}.stb button{flex:1;padding:8px 0;border-radius:8px;background:var(--panel2);font:700 12px/1 Inter;text-align:center;color:var(--mute)}.stb button.on{background:#f0dfb8;color:#1b1a17}
+.rec{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--rule)}.rec:first-child{border-top:0}
+.rec img{width:40px;height:40px;border-radius:50%;object-fit:cover}.rec small{display:block;font:700 10px/1 Inter;letter-spacing:.8px;color:var(--mute);text-transform:uppercase}.rec b{font:700 14px/1.2 Inter}.rec .v{font:800 26px/1 'Barlow Condensed';color:#f0dfb8}
+.seas{width:100%;border-collapse:collapse;font:600 13px/1 Inter;font-variant-numeric:tabular-nums}.seas th{font:700 10px/1 Inter;letter-spacing:.8px;color:var(--mute);text-align:right;padding:0 6px 8px}.seas th:first-child,.seas td:first-child{text-align:left}
+.seas td{padding:9px 6px;border-top:1px solid var(--rule);text-align:right}.seas td b{color:#f0dfb8}
+.shelf{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;padding:10px 8px 0;border-bottom:5px solid #6a4a2c;background:linear-gradient(180deg,#2c1c11,#1a110a);border-radius:12px 12px 2px 2px}.shelf img{height:56px;object-fit:contain}
+/* ---------- first night back ---------- */
+.plaque{background:linear-gradient(180deg,#d9b25e,#a87d2e);color:#2a1c0a;border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:drop .8s cubic-bezier(.2,.9,.3,1.2)}
+.plaque img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #2a1c0a}.plaque small{display:block;font:800 10px/1 Inter;letter-spacing:1px;text-transform:uppercase}.plaque b{display:block;font:800 22px/1.05 'Barlow Condensed';text-transform:uppercase}.plaque span{font:600 12px/1.3 Inter}
+@keyframes drop{from{transform:translateY(-30px) rotate(-4deg);opacity:0}}
+.coach{position:absolute;left:16px;right:16px;z-index:4;background:#f4f5f7;color:#0d0f12;border-radius:14px;padding:12px 14px;font:600 14px/1.35 Inter;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.coach:after{content:"";position:absolute;left:60px;top:-8px;border:8px solid transparent;border-bottom-color:#f4f5f7;border-top:0}
+.coach b{display:block;font:800 18px/1.1 'Barlow Condensed';text-transform:uppercase;margin-bottom:2px}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;z-index:4}
+.dock .sq{width:62px;border-radius:14px;background:rgba(17,18,22,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 11px/1 Inter;gap:4px}
+.dock .go{flex:1;background:var(--red);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;animation:pulse 1.6s ease-in-out infinite}
+.dock .go b{display:block;font:800 20px/1 'Barlow Condensed';text-transform:uppercase}.dock .go span{font-size:12px;opacity:.9}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(225,38,44,.3)}}
+.ttag{position:absolute;z-index:3;background:rgba(17,18,22,.88);border:1px solid rgba(225,38,45,.6);border-radius:10px;padding:6px 9px;font:800 9px/1 Inter;letter-spacing:.9px;color:#ff8a8e;text-transform:uppercase}.ttag b{display:block;color:#fff;font:800 14px/1 'Barlow Condensed';letter-spacing:.3px;margin-top:3px}
+.opp{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:2px solid #fff;border-radius:14px;padding:12px}
+.opp img{width:64px;height:64px;border-radius:50%;object-fit:cover}.opp b{display:block;font:800 22px/1 'Barlow Condensed';text-transform:uppercase}.opp small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.fade{animation:fin .4s ease}@keyframes fin{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.plaque,.dock .go,.fade{animation:none}}
+</style>
+<div class="stage">
+  <div class="switch" id="switch"></div>
+  <div class="phone"><div class="scr" id="scr"></div><div class="nav"><button id="back">‹ Back</button><span id="step"></span><button id="fwd">Next ›</button></div></div>
+</div>
+<script>
+{
+const A = __ASSETS__;
+const $ = s => document.querySelector(s);
+const I = k => A[k] || '';
+const ICON = { nem: '<svg viewBox="0 0 12 12"><path d="M2 10L10 2M7 2h3v3M10 10L2 2M2 5V2h3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>', vic: '<svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.5L10 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>', sha: '<svg viewBox="0 0 12 12"><circle cx="4.5" cy="6" r="3" fill="#fff" opacity=".55"/><circle cx="7.5" cy="6" r="3" fill="#fff"/></svg>' };
+const RB = (t) => `<span class="rb ${t}">${ICON[t]}${{ nem: 'Nemesis', vic: 'Victim', sha: 'Shadow' }[t]}</span>`;
+const shell = (body, tab = 'circuit', o = {}) => `<div class="top"><span class="logo">TOPS</span><span class="who">${o.name || 'Leemo'}<small>Lv ${o.lv || 6}</small></span><span class="bank">${o.bank || '$215'}</span></div>
+  <div class="tabs">${['circuit', 'money', 'shop', 'locker', 'practice'].map(t => `<span class="${t === tab ? 'on' : ''}">${t}</span>`).join('')}</div><div class="pad fade">${body}</div>`;
+/* ================= THE BACK PAGE ================= */
+const BACK = [
+  () => shell(`<div class="sh"><h3>The Back Page</h3><span>Friday · week 4</span></div>
+    <div class="paper"><div class="mast"><b>Tūī Downs Gazette</b><span>Sport</span></div>
+      <div class="ph" style="background-image:url(${I('p_lead')})"></div><div class="cap">Leemo after the winning double on Thursday. Photo: Bev Tapsell</div>
+      <div class="hl">Plumber flushed: Leemo sinks Kev in Cup thriller</div><div class="sf">Down 0–2, the Henderson upstart won three straight legs to reach the Kauri Cup final.</div>
+      <div class="sec">Also on the back page</div>
+      <button class="st" data-go><span><span class="tag up">Upset</span><b>Big Mal, 46 avg, knocks out Shazza</b><small>“I just shut my eyes,” says the Fridge.</small></span><i style="background-image:url(${I('p_bigmal')})"></i></button>
+      <button class="st" data-go><span><span class="tag riv">Rivals</span><b>Deano: “The kid’s had his fun”</b><small>Kev’s brother wants Leemo next Friday.</small></span><i style="background-image:url(${I('p_tl_rival')})"></i></button>
+      <div class="sec">Who’s on form · last 5 visits</div>
+      <div class="form"><div class="fm"><img alt="" src="${I('h_phil')}"><b>66.4</b><small>Phil</small><span class="ar">▲ 3.1</span></div><div class="fm"><img alt="" src="${I('h_me')}"><b>61.8</b><small>You</small><span class="ar">▲ 4.6</span></div><div class="fm"><img alt="" src="${I('h_kev')}"><b>54.0</b><small>Kev</small><span class="ar d">▼ 2.2</span></div></div>
+      <div class="ticker"><span>KAURI CUP SF · Leemo 3–2 Kev</span><span>SF · Big Mal 3–1 Shazza</span><span>RSA · Phil 3–0 Jonno</span><span>LEAGUE · Pete 6–6 Deano</span></div></div>
+    <button class="primary" data-go><b>Kauri Cup final · Big Mal</b><small>Thursday · Kauri Arms</small></button>`),
+  () => shell(`<div class="paper art"><div class="mast"><b>Tūī Downs Gazette</b><span>Sport</span></div>
+      <div class="ph" style="background-image:url(${I('p_lead')})"></div><div class="cap">Three straight legs. The bar went quiet at 0–2 and loud at 3–2.</div>
+      <div class="hl">Plumber flushed: Leemo sinks Kev in Cup thriller</div><div class="by">By Bev Tapsell · Kauri Arms</div>
+      <p>Kev Marsh had the Kauri Cup semi-final in his toolbox at 2–0 up. Then the new lad from Henderson found his range.</p>
+      <p>Leemo, 6 weeks into his career, threw a 140 to break throw and finished the decider on double 8. His average: 61.8, the best of the night.</p>
+      <div class="pull"><img alt="" src="${I('h_kev')}">“He got lucky. Tell him I’ll see him at league night.”</div>
+      <p>That makes it 3–5 in their head-to-head. Kev still leads. Next up for Leemo: Big Mal in Thursday’s final.</p></div>
+    <button class="ghost" data-go>Next story · Big Mal’s upset</button>`),
+  () => shell(`<div class="paper art"><div class="mast"><b>Tūī Downs Gazette</b><span>Sport</span></div>
+      <div class="ph" style="background-image:url(${I('p_bigmal')})"></div><div class="cap">Big Mal at the bar after the upset. 58 and not done yet.</div>
+      <div class="hl">Fridge freezes Lady Luck</div><div class="by">By Bev Tapsell · Kauri Arms</div>
+      <p>Big Mal Tuilagi, 58, has thrown at the Kauri Arms every Friday since 1998. On Thursday he beat the league leader 3–1 with a 46 average.</p>
+      <p>“I just shut my eyes,” he said. Shazza did not comment, which regulars say is a first.</p>
+      <div class="pull"><img alt="" src="${I('h_bigmal')}">“Leemo’s good. I’m still here.”</div></div>
+    <span class="kick" style="color:var(--mute);text-align:center;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px">Every story comes from real results: yours, the locals’ and your mates’.</span>`)
+];
+/* ================= RIVALS ================= */
+const RIV = [
+  () => shell(`<div class="sh"><h3>Your rivals</h3><span>from your results</span></div>
+    <button class="rcard" data-go><img alt="" src="${I('h_kev')}"><span>${RB('nem')}<b>Kev Marsh</b><small>Beats you more than anyone</small></span><span class="h2h"><b>3–5</b><small>you–him</small></span></button>
+    <button class="rcard"><img alt="" src="${I('h_bigmal')}"><span>${RB('vic')}<b>Big Mal</b><small>You’ve won every meeting</small></span><span class="h2h"><b>6–0</b><small>you–him</small></span></button>
+    <button class="rcard"><img alt="" src="${I('h_jonno')}"><span>${RB('sha')}<b>Jonno Bell</b><small>In your draw 4 events running</small></span><span class="h2h"><b>2–2</b><small>you–him</small></span></button>
+    <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d9dde3"><span class="kick" style="color:var(--mute)">How rivals happen</span>
+      <span>${RB('nem')} has beaten you most, from 3 meetings.</span><span>${RB('vic')} you’ve beaten most, from 3 meetings.</span><span>${RB('sha')} drawn with you most, from 3 events.</span><span style="color:var(--mute)">Nothing is scripted. Win 3 in a row and a nemesis stops being one.</span></div>`, 'locker'),
+  () => shell(`<div class="sh"><h3>Kauri Cup · the draw</h3><span>16 players</span></div>
+    <div class="draw"><div class="match">Semi-final · Thursday 7pm</div>
+      <div class="dr me"><img alt="" src="${I('h_me')}"><b>You</b><span></span><span class="s">61.8</span></div>
+      <div class="dr"><img alt="" src="${I('h_kev')}"><b>Kev Marsh</b>${RB('nem')}<span class="s">54.0</span></div>
+      <div class="match">Semi-final · Thursday 8pm</div>
+      <div class="dr"><img alt="" src="${I('h_bigmal')}"><b>Big Mal</b>${RB('vic')}<span class="s">46.2</span></div>
+      <div class="dr"><img alt="" src="${I('h_shazza')}"><b>Shazza Pearce</b><span></span><span class="s">64.0</span></div>
+      <div class="match">Plate · if you lose</div>
+      <div class="dr"><img alt="" src="${I('h_jonno')}"><b>Jonno Bell</b>${RB('sha')}<span class="s">63.1</span></div></div>
+    <span style="font-size:12px;color:var(--mute);text-align:center">Badges only appear on players who are already your rivals.</span>
+    <button class="primary" data-go><b>Play the semi · Kev</b><small>Best of 5 legs</small></button>`),
+  () => `<div class="full" style="background-image:url(${I('pubwalk')});background-position:50% 30%"><div class="fx">
+      <div class="sledge">You again? Bring a bucket for the tears, Leemo.<small>Kev Marsh, at the oche</small></div>
+      <div class="chalk"><div class="k"><span>Kauri Cup · semi-final</span>${RB('nem')}</div>
+        <div class="vs"><div><img alt="" src="${I('h_me')}"><b>You</b><small>61.8 avg</small></div><span class="v">v</span><div><img alt="" src="${I('h_kev')}"><b>Kev</b><small>54.0 avg</small></div></div>
+        <div style="text-align:center;font:700 16px/1 'Barlow Condensed';margin-top:10px">Kev leads 5–2 · won the last 2</div>
+        <div class="h2hbar"><i style="width:28.6%;background:#eef3ea"></i><i style="width:71.4%;background:#8c2a36"></i></div></div>
+      <button class="primary" data-go><b>Step up to the oche</b></button></div></div>`,
+  () => shell(`<div style="display:flex;gap:12px;align-items:center"><img class="av" style="width:64px;height:64px" alt="" src="${I('h_kev')}"><span>${RB('nem')}<b style="display:block;font:800 26px/1 'Barlow Condensed';text-transform:uppercase;margin-top:5px">Kev ‘The Plumber’ Marsh</b><small style="color:var(--mute)">Rivalry began: league night, week 1</small></span></div>
+    <div class="kv"><div><small>Head to head</small><b>3–5</b></div><div><small>Legs</small><b>14–17</b></div><div><small>Your best avg v him</small><b>61.8</b></div><div><small>His best v you</small><b>63.0</b></div></div>
+    <div class="card"><div class="match">Last 5 meetings · newest first</div>
+      <div class="meet"><span class="r w">W</span><span>Kauri Cup semi<small>came from 0–2</small></span><b>3–2</b></div>
+      <div class="meet"><span class="r l">L</span><span>League night 3<small>missed 4 at double 16</small></span><b>1–2</b></div>
+      <div class="meet"><span class="r l">L</span><span>Money match<small>$20 lost</small></span><b>0–1</b></div>
+      <div class="meet"><span class="r w">W</span><span>League night 2</span><b>2–1</b></div>
+      <div class="meet"><span class="r l">L</span><span>League night 1<small>where it started</small></span><b>0–2</b></div></div>
+    <div class="card" style="padding:12px 14px;font-size:13px;color:#d9dde3">Win the next 2 against Kev and he’s no longer your nemesis.</div>`, 'locker')
+];
+/* ================= HALL OF FAME ================= */
+const MATES = [['m_david', 'David', '4 titles · Worlds 2nd', 1], ['m_hayden', 'Hayden', '9 titles · Club', 0], ['m_joel', 'Joel', '3 titles · best leg 14', 0], ['m_phil', 'Phil', '2 titles', 0], ['m_sam', 'Sam', '1 title', 0], ['h_me', 'You', 'Season 4 · 2 titles so far', 0]];
+const WC = '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#1b1a17"/><path d="M8 6h8v4a4 4 0 0 1-8 0zM11 14h2v3h-2zM8.5 17h7v1.6h-7z" fill="#f2c14e"/></svg>';
+const HALL = [
+  () => shell(`<div class="wall" style="background-image:url(${I('hof')})"><h2>Hall of Fame</h2>
+      <div class="stb" style="margin-bottom:12px"><button>S1</button><button>S2</button><button>S3</button><button>S4</button><button class="on">All</button></div>
+      <div class="frames">${MATES.map(([h, n, l, w]) => `<button class="fr" style="position:relative" data-go>${w ? `<span class="wc">${WC}</span>` : ''}<img alt="" src="${I(h)}"><span class="pl"><b>${n}</b><small>${l}</small></span></button>`).join('')}</div></div>
+    <span style="font-size:12px;color:var(--mute);text-align:center">In the Arena concourse. A copy hangs in your flat from day one.</span>
+    <button class="ghost" data-go>All-time records</button>`, 'circuit', { lv: 6 }),
+  () => shell(`<div class="sh"><h3>All-time records</h3><span>every mate, every season</span></div>
+    <div class="card"><div class="rec"><img alt="" src="${I('m_david')}"><span><small>Best leg</small><b>David · Season 3</b></span><span class="v">11</span></div>
+      <div class="rec"><img alt="" src="${I('m_hayden')}"><span><small>Most titles</small><b>Hayden · S1–S3</b></span><span class="v">9</span></div>
+      <div class="rec"><img alt="" src="${I('m_joel')}"><span><small>Highest checkout</small><b>Joel · Waitākere Open</b></span><span class="v">164</span></div>
+      <div class="rec"><img alt="" src="${I('m_david')}"><span><small>Furthest at the Worlds</small><b>David · Season 3</b></span><span class="v" style="font-size:18px">Final</span></div>
+      <div class="rec"><img alt="" src="${I('m_phil')}"><span><small>Most 180s in a season</small><b>Phil · Season 2</b></span><span class="v">41</span></div></div>
+    <div class="card" style="padding:12px 14px;display:flex;gap:10px;align-items:center"><span>${WC}</span><span style="font-size:13px;color:#d9dde3">World champions: <b>none yet</b>. The first mate to win the Worlds gets a gold frame.</span></div>`),
+  () => shell(`<div style="display:flex;gap:12px;align-items:center"><img class="av" style="width:64px;height:64px;border:3px solid #d9b25e" alt="" src="${I('m_david')}"><span><span class="kick" style="color:#f0dfb8">Hall of Fame</span><b style="display:block;font:800 30px/1 'Barlow Condensed';text-transform:uppercase">David</b><small style="color:var(--mute)">3 seasons · 4 titles · best leg 11</small></span></div>
+    <div class="shelf"><img alt="" src="${I('t_kauri_league')}"><img alt="" src="${I('t_kauri_cup')}"><img alt="" src="${I('t_rsa_shield')}"><img alt="" src="${I('t_dpnz')}" style="height:70px"></div>
+    <div class="card" style="padding:12px 12px 4px"><table class="seas"><thead><tr><th>Season</th><th>Reached</th><th>Titles</th><th>Best leg</th></tr></thead><tbody>
+      <tr><td>S1</td><td>Club</td><td>1</td><td>19</td></tr><tr><td>S2</td><td>Opens</td><td>1</td><td>15</td></tr><tr><td>S3</td><td><b>Worlds final</b></td><td>2</td><td><b>11</b></td></tr></tbody></table></div>
+    <div class="card" style="padding:12px 14px;font-size:13px;color:#d9dde3">“The best night of my darts life, and I lost.” David, after the Season 3 final.</div>`)
+];
+/* ================= FIRST NIGHT BACK ================= */
+const FIRST = [
+  () => `<div class="full" style="background-image:url(${I('arena')})"><span class="timer">0:00</span><div class="fx">
+      <span class="kick">Season 4</span><span class="big">Legends</span><span class="lead">Welcome back, Hayden. Your Season 3 goes on the wall.</span>
+      <div class="plaque"><img alt="" src="${I('m_hayden')}"><span><small>Hall of Fame · Season 3</small><b>Hayden · Club level</b><span>2 titles · best leg 15 · 23 × 180</span></span></div>
+      <button class="primary" data-go><b>Into Tūī Downs</b><small>Same look, same darts. Everyone starts at the pub.</small></button></div></div>`,
+  () => `<div class="full" style="background-image:url(${I('street')});background-position:50% 0"><span class="timer">0:12</span>
+      <span class="ttag" style="left:22px;top:178px">● On tonight<b>Kauri Arms</b></span>
+      <div class="coach" style="top:232px"><b>This is Tūī Downs</b>Your career lives here now. Tonight there’s league night at the Kauri Arms.</div>
+      <div class="dock"><span class="sq">☰<span>Circuit</span></span><button class="go" data-go><span><b>Play league night</b><span>Tonight · Kauri Arms</span></span></button></div></div>`,
+  () => shell(`<span class="timer" style="position:static;align-self:flex-end">0:20</span>
+    <div class="sh"><h3>Kauri Arms · league night</h3><span>pick who you play</span></div>
+    <div class="opp"><img alt="" src="${I('h_bigmal')}"><span><b>Big Mal</b><small>46 avg · a friendly first match</small></span><span class="kick" style="font-size:10px;color:var(--gold)">Suggested</span></div>
+    <div style="display:flex;gap:8px"><div class="card" style="flex:1;padding:10px;display:flex;gap:8px;align-items:center"><img class="av" style="width:34px;height:34px" alt="" src="${I('h_shazza')}"><span style="font-size:13px">Shazza · 49</span></div><div class="card" style="flex:1;padding:10px;display:flex;gap:8px;align-items:center"><img class="av" style="width:34px;height:34px" alt="" src="${I('h_kev')}"><span style="font-size:13px">Kev · 52</span></div></div>
+    <button class="primary" data-go><b>Play Big Mal</b><small>501 · best of 3 legs</small></button>
+    <span style="font-size:12px;color:var(--mute);text-align:center">What’s new in Season 4 is on the Back Page after this match, not in front of it.</span>`, 'circuit', { name: 'Hayden', lv: 1, bank: '$60' }),
+  () => `<div class="full" style="background-image:url(${I('pubwalk')});background-position:50% 30%"><span class="timer">0:30</span><div class="fx">
+      <div class="sledge">Back again, Hayden? Season 4, same old Fridge.<small>Big Mal, at the oche</small></div>
+      <div class="chalk"><div class="k"><span>Kauri Arms · league night</span><span>Season 4 · match 1</span></div>
+        <div class="vs"><div><img alt="" src="${I('m_hayden')}"><b>Hayden</b><small>Lv 1 · S3 Club</small></div><span class="v">v</span><div><img alt="" src="${I('h_bigmal')}"><b>Big Mal</b><small>46 avg</small></div></div></div>
+      <button class="primary" data-go><b>Step up to the oche</b><small>About 35 seconds from opening the game</small></button></div></div>`
+];
+const FLOWS = { back: ['The Back Page', BACK, ['Back Page', 'Lead story', 'Upset story']], riv: ['Rivals', RIV, ['Your rivals', 'On the draw', 'Walk-on + sledge', 'Rival profile']], hall: ['Hall of Fame', HALL, ['The wall', 'Records', 'A mate’s plaque']], first: ['First night back', FIRST, ['0:00 Season 4', '0:12 The town', '0:20 First match', '0:30 Walk-on']] };
+let fk = 'first', i = 0;
+function render() { const [, f, L] = FLOWS[fk]; i = Math.max(0, Math.min(f.length - 1, i));
+  $('#switch').innerHTML = Object.entries(FLOWS).map(([k, v]) => `<button data-flow="${k}" class="${k === fk ? 'on' : ''}">${v[0]}</button>`).join('');
+  $('#scr').innerHTML = f[i](); $('#scr').scrollTop = 0; $('#step').textContent = `${i + 1} / ${f.length} · ${L[i]}`;
+  $('#back').style.opacity = i ? 1 : .35; $('#fwd').style.opacity = i < f.length - 1 ? 1 : .35; }
+document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.flow) { fk = t.dataset.flow; i = 0; render(); return; }
+  if (t.id === 'back') { i--; render(); return; } if (t.id === 'fwd' || t.hasAttribute('data-go')) { i++; render(); } });
+render();
+}
+</script>
