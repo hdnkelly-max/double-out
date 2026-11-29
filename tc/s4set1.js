@@ -1,0 +1,91 @@
+/* S4 older screens, set 1 (Experience wip/s4/redesign/set1, ChatGPT 9.3): Title, Login, Play online, Menu, built in by Engine behind the
+   S4 test flag (?s4=1). The look only: every button is the game's own element (moved or restyled), so data, actions and flows are unchanged.
+   Title: the Palace walkway with your own figure, logo and tagline, one red button, three art tiles, a footer (lesson, sign in, credits).
+   Login: the pub walkway, the headline, three perks, the Google button. Play online: an art band, a name row, Create / Join. Menu: a bottom
+   sheet with your profile, the Sound and Caller switches, and four rows; the dev 'Test:' rows only with ?dev=1 or on localhost. */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG) return;
+  const $id = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const asset = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+  const DEV = (() => { try { return /[?&]dev=1/.test(location.search) || /^(localhost|127\.)/.test(location.hostname); } catch (e) { return false; } })();
+  const SVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IC = { sound: SVG('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'), mute: SVG('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),
+    mic: SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), micoff: SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>'),
+    play: SVG('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'), cloud: SVG('<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/>'),
+    star: SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), home: SVG('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
+    dev: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), devices: SVG('<rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="10" rx="1"/><path d="M7 19h6"/>'),
+    trophy: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'), back: SVG('<path d="M15 5l-7 7 7 7"/>') };
+  const lvName = () => { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return { n: v.level.n, wk: v.week, lv: v.level.i + 1 }; } catch (e) {} return null; };
+  const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && save.uid); } catch (e) { return true; } };
+
+  /* ---------- Title ---------- */
+  function title() { const t = $id('title'); if (!t) return; t.classList.add('s4r');
+    const bg = $id('titleBg'); if (bg && bg.dataset.s4 !== '1') { bg.dataset.s4 = '1'; bg.src = asset('s3/plates/palace_walk.webp'); } if (bg) bg.hidden = false;
+    if (!t.querySelector('.s4r-fade')) { const f = document.createElement('div'); f.className = 's4r-fade'; (bg && bg.nextSibling ? bg.parentNode.insertBefore(f, bg.nextSibling) : t.prepend(f)); }
+    // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
+    const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
+    // Sound and Caller: icon buttons that press the game's own (hidden) ones, so the flags and the save are the game's
+    if (!t.querySelector('.s4r-top')) { const top = document.createElement('div'); top.className = 's4r-top'; top.innerHTML = '<button type="button" class="s4r-ib" data-k="btnTSound"></button><button type="button" class="s4r-ib" data-k="btnTCaller"></button>';
+      top.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const o = $id(b.dataset.k); if (o) o.click(); setTimeout(icons, 0); }); t.appendChild(top); }
+    icons();
+    // the low block: the one red button, the three tiles, the footer, the version line (the game's own elements, moved once)
+    // (every time: other layers put their pieces back in their own places on each showTitle)
+    let low = t.querySelector('.s4r-low'); if (!low) { low = document.createElement('div'); low.className = 's4r-low'; low.innerHTML = '<div class="s4r-foot"></div>'; t.appendChild(low); }
+    const foot = low.querySelector('.s4r-foot');
+    ['btnContinue', 'btnNewCareer', 'mmTiles'].forEach(id => { const e = $id(id); if (e) low.insertBefore(e, foot); });
+    ['btnLesson', 'tlAuth', 'btnCredits'].forEach(id => { const e = $id(id); if (e) foot.appendChild(e); });
+    const ver = $id('tlVer'); if (ver) low.appendChild(ver);
+    const L = lvName();
+    const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
+    sub('btnNewCareer', 'Start at the Kauri Arms · Season 4'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
+    const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
+    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', '3 lives, a card a win'], mmThrow: ['Have a throw', 'Practice and drills'] };
+    for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
+      if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
+    const a = $id('tlAuth'); if (a) { const g = guest(), inl = $id('tlIn'); a.classList.toggle('s4r-guest', g);
+      if (g && inl && a.contains(inl) && a.textContent.trim() !== 'Guest · sign in to save') { [...a.childNodes].forEach(n => { if (n !== inl) n.remove(); }); a.prepend('Guest · '); inl.textContent = 'sign in to save'; } }
+  }
+  function icons() { const t = $id('title'); if (!t) return; t.querySelectorAll('.s4r-ib').forEach(b => { const o = $id(b.dataset.k), on = !o || o.getAttribute('aria-pressed') !== 'false', snd = b.dataset.k === 'btnTSound';
+    b.innerHTML = snd ? (on ? IC.sound : IC.mute) : (on ? IC.mic : IC.micoff); b.setAttribute('aria-label', (snd ? 'Sound ' : 'Caller ') + (on ? 'on' : 'off')); b.classList.toggle('off', !on); }); }
+  if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { title(); } catch (e) { console.warn('s4 set1 title', e); } return r; }; }
+
+  /* ---------- Login ---------- */
+  function login() { const l = $id('login'); if (!l || l.classList.contains('s4r')) return; l.classList.add('s4r');
+    const bg = $id('loginBg'); if (bg) { bg.src = asset('s3/plates/pub_walk.webp'); bg.hidden = false; }
+    const k = l.querySelector('.lgn-kick'); if (k) k.outerHTML = '<h2 class="s4r-h">Start at the local.<br>Aim for the Palace.</h2><p class="s4r-p">A darts career from the Kauri Arms to the Palace.</p>';
+    const g = $id('btnGoogle'); if (g && !g.querySelector('.s4r-g,img,svg')) g.insertAdjacentHTML('afterbegin', '<span class="s4r-g" aria-hidden="true"></span>');
+    const st = l.querySelector('.lgn-stack'); if (st && !l.querySelector('.s4r-perks')) st.insertAdjacentHTML('beforebegin', `<div class="s4r-perks"><div>${IC.cloud}<span>Saves to the cloud</span></div><div>${IC.devices}<span>Any device</span></div><div>${IC.trophy}<span>Records with your mates</span></div></div>`);
+    l.querySelectorAll('.lgn-help').forEach((p, i) => { if (i === 0) p.remove(); else p.textContent = 'Season 4. Your career follows you to any device.'; }); }
+  if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { login(); } catch (e) { console.warn('s4 set1 login', e); } return r; }; }
+
+  /* ---------- Play online ---------- */
+  function online() { const f = $id('friends'); if (!f) return; f.classList.add('s4r');
+    const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset('s3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
+      const bk = $id('btnFriendsBack'); if (bk) { bk.innerHTML = IC.back; bk.setAttribute('aria-label', 'Back'); } } }
+  if (typeof openMultiplayer === 'function') { const _om = openMultiplayer; openMultiplayer = function () { const r = _om.apply(this, arguments); try { online(); } catch (e) { console.warn('s4 set1 online', e); } return r; }; }
+
+  /* ---------- Menu (the ☰ in the menus' header): rb.js makes #rbMenuSheet on each tap; this dresses it as a bottom sheet ---------- */
+  function sheet() { const d = $id('rbMenuSheet'); if (!d || d.dataset.s4) return; d.dataset.s4 = '1'; d.classList.add('s4r-sheet');
+    const own = [...d.querySelectorAll('button[data-m]')], test = [...d.children].filter(e => !e.matches('button[data-m]')); const look = own.find(b => b.dataset.m === 'look'), main = own.find(b => b.dataset.m === 'title');
+    const L = lvName(); let av = ''; try { av = V.portrait(save.look, save.name, typeof tierOf === 'function' ? tierOf() : 0, 0) || ''; } catch (e) {}
+    const sw = k => { const o = $id(k), on = !o || o.getAttribute('aria-pressed') !== 'false'; return { on, k }; }, s1 = sw('btnTSound'), s2 = sw('btnTCaller');
+    const row = (a, ic, b, sm) => `<button type="button" class="s4r-row" data-s4m="${a}"><span class="ic">${ic}</span><span class="tx"><b>${b}</b><small>${sm}</small></span><span class="ch">›</span></button>`;
+    const wrap = document.createElement('div'); wrap.className = 's4r-in';
+    wrap.innerHTML = `<i class="s4r-grab" aria-hidden="true"></i><div class="s4r-prof">${av ? `<img alt="" src="${av}">` : '<span class="av"></span>'}<div><b>${esc(save.name || 'You')}</b><small>${L ? `Level ${L.lv} · ${esc(L.n)} · Week ${L.wk}` : ''}</small></div></div>
+      <div class="s4r-sw">${[[s1, IC.sound, 'Sound'], [s2, IC.mic, 'Caller']].map(([s, ic, n]) => `<button type="button" class="s4r-tg" data-s4k="${s.k}" role="switch" aria-checked="${s.on}">${ic}<b>${n}</b><small>${s.on ? 'On' : 'Off'}</small><i></i></button>`).join('')}</div>
+      <div class="s4r-rows">${row('lesson', IC.play, 'How to throw', 'Replay the 1-minute lesson')}${guest() ? row('google', IC.cloud, 'Sign in with Google', 'Save your career to the cloud') : ''}${row('credits', IC.star, 'Credits', 'Who made TOPS')}</div>`;
+    d.prepend(wrap);
+    if (look) { look.className = 's4r-edit'; look.textContent = 'Edit look'; wrap.querySelector('.s4r-prof').appendChild(look); }
+    if (main) { main.className = 's4r-row'; main.innerHTML = `<span class="ic">${IC.home}</span><span class="tx"><b>Main menu</b><small>Back to the title screen</small></span><span class="ch">›</span>`; wrap.querySelector('.s4r-rows').appendChild(main); }
+    test.forEach(e => { if (e === wrap) return; e.classList.add('s4r-dev'); if (!DEV) e.hidden = true; });
+    d.addEventListener('click', e => { const t = e.target.closest('[data-s4k],[data-s4m]'); if (!t) return; e.stopPropagation();
+      if (t.dataset.s4k) { const o = $id(t.dataset.s4k); if (o) o.click(); const on = !o || o.getAttribute('aria-pressed') !== 'false'; t.setAttribute('aria-checked', on); t.querySelector('small').textContent = on ? 'On' : 'Off'; return; }
+      const go = { lesson: 'btnLesson', credits: 'btnCredits', google: 'tlIn' }[t.dataset.s4m]; d.remove(); const b = $id(go); if (b) b.click(); else if (t.dataset.s4m === 'google') { const g = $id('btnGoogle'); if (g) g.click(); } }); }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbMenu')) setTimeout(() => { try { sheet(); } catch (x) { console.warn('s4 set1 menu', x); } }, 0); }, true);
+  // a page that opens on one of these screens
+  setTimeout(() => { try { const t = $id('title'); if (t && !t.hidden) title(); const l = $id('login'); if (l && !l.hidden) login(); } catch (e) {} }, 0);
+  window.TOPS_S4SET1 = { title, login, online, sheet };
+})();
