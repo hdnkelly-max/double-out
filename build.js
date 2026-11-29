@@ -43,7 +43,7 @@ const s3walk=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(
 const s3man=[...new Set(s3walk('s3').filter(f=>/\.(jpe?g|png|webp)$/i.test(f)&&!/^s3\/town\//.test(f))/* s3/town is the S4 town's own art, not redos */.map(f=>f.slice(3)).concat(fs.existsSync('s3/have.json')?JSON.parse(fs.readFileSync('s3/have.json','utf8')):[]))].sort();
 const s3=fs.existsSync('rb/s3.js')?`<style>${fs.existsSync('rb/s3.css')?fs.readFileSync('rb/s3.css','utf8'):''}</style>\n<script>window.TOPS_S3_HAVE=${JSON.stringify(s3man)};\n${fs.readFileSync('rb/s3.js','utf8')}</script>\n`:'';
 const rb=s3+(fs.existsSync('rb/rb.js')?`<style>${fs.existsSync('rb/rb-lime.css')?fs.readFileSync('rb/rb-lime.css','utf8'):''}${fs.readFileSync('rb/rb.css','utf8')}</style>\n<script>${fs.readFileSync('rb/rb.js','utf8')}</script>\n`:'');
-/* S4 LEGENDS (Engine, Slice 1): finals ceremonies; installs nothing unless ?s4=1 (tops_s4). Last, so its wrappers sit outside everyone's */
+/* S4 LEGENDS (Engine, Slice 1): finals ceremonies; on for everyone, own switch tops_s4cer (?s4cer=0 turns it off). Last, so its wrappers sit outside everyone's */
 const s4=fs.existsSync('tc/s4.js')?`<script>${fs.readFileSync('tc/s4.js','utf8')}</script>\n`:'';
 /* Music (Engine): the six venue tracks on the menus, for everyone; own switch tops_music (?music=0 = Lee's old two-track loop) */
 const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','utf8')}</script>\n`:'';

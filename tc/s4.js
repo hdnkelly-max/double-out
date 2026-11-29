@@ -1,17 +1,19 @@
-// Season 4 LEGENDS (Engine). Everything here is off unless ?s4=1 (sticks in tops_s4; ?s4=0 turns it off).
-// SLICE 1: the final ceremony. Win a Circuit final and, after the last dart, the caller calls the championship, the camera
+// Season 4 LEGENDS (Engine). SLICE 1: the final ceremony. ON for everyone; it has its own switch, tops_s4cer ('0' = off; ?s4cer=0
+// turns it off on this device, ?s4cer=1 back on). It doesn't read or write the shared S4 test flag (tops_s4), which is only for
+// S4 work still in testing.
+// Win a Circuit final and, after the last dart, the caller calls the championship, the camera
 // comes round to you, you lift the trophy. The Pub (Kauri Cup): a pint in the other hand, a photo flash, and the photo hangs on the
 // Kauri Arms wall from then on. The Palace (Sid Waddell Trophy): a two-handed lift, confetti, pyro. Every other final: the lift and
 // confetti scaled to the level. Tap to skip at any point. During a final the trophy stands beside the oche, in the player pane.
 // Money, points, the result and the save are decided before any of this starts (it runs after endMatch); it only holds the result
 // screen back. Nothing runs on a throw frame: the in-match trophy is built once at match start
 // (static: 5 draw calls at the Pub = table 1, cup 2, pint 2; 4 elsewhere = plinth 2, trophy 2; measured by tests/s4-final.js).
-window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search).get('s4cer'); if (q === '1' || q === '0') localStorage.setItem('tops_s4cer', q); return localStorage.getItem('tops_s4cer') !== '0'; } catch (e) { return true; } })();
 (function () {
   'use strict';
-  const API = { _calls: [], on: () => !!window.TOPS_S4FLAG, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
+  const API = { _calls: [], on: () => !!window.TOPS_S4CER, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
   window.TOPS_S4 = API;
-  if (!window.TOPS_S4FLAG) return;
+  if (!window.TOPS_S4CER) return;
   const T = window.THREE; if (!T) return;
   const OZ = 2.37;   // the oche line (game4 OCHE_Z)
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
