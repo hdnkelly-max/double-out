@@ -1,0 +1,89 @@
+<meta charset="utf-8"><title>Match Screen Redesign</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@600;700;800&display=swap">
+<style>
+:root{--hd:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--gold:#f2c14e;--ink:#f4f2ee;--mut:#9fa1a8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:var(--ink);font-family:var(--hb)}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+/* one phone = the real 3D frame (board pane + camera pane, captured live) + the new information layer */
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:#000 0 0/390px 844px no-repeat;flex:none}
+/* top strip: event + format only (the score lives in one place) */
+.st{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;background:linear-gradient(#0c0d10,#0c0d10ee)}
+.st .lg{font:italic 800 21px/1 var(--hd);letter-spacing:.2px}.st .lg i{color:var(--red);font-style:italic}
+.st .ev{flex:1;min-width:0;border-left:1px solid #2b2d34;padding-left:10px}
+.st .ev b{display:block;font:800 13px/1.05 var(--hd);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .ev span{display:block;font:700 10px/1.2 var(--hb);letter-spacing:.4px;color:var(--mut);white-space:nowrap}
+.st .mn{width:44px;height:40px;border-radius:9px;border:1px solid #2f3239;display:grid;place-items:center}.st .mn i{display:block;width:16px;height:2px;background:#fff;box-shadow:0 5px 0 #fff,0 -5px 0 #fff}
+/* the old furniture is gone from the board pane: no HR chip, no route chip, nothing near the board */
+/* scoreboard: one broadcast graphic, bottom of the screen (same band as today, a little taller into the dead strip) */
+.sb{position:absolute;left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom,0px));background:rgba(13,14,18,.96);border:1px solid #262830;border-radius:14px;overflow:hidden;box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+.sb .hd{padding:5px 10px 2px;font:800 10px/1 var(--hb);letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.sb .hd b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 38px 38px 84px;align-items:center}
+.cols.nosets{grid-template-columns:1fr 38px 84px}
+.colh{font:800 9px/1 var(--hb);letter-spacing:1px;text-transform:uppercase;color:#6c6f77}.colh>span{text-align:center}.colh>span:first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.colh>span:first-child b{color:var(--ink)}.colh span:last-child{text-align:right}
+.row{position:relative;padding:2px 10px;border-top:1px solid #23252b}
+.row .nm{display:flex;align-items:center;gap:7px;min-width:0}
+.row .nm img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;background:#2a2c33}
+.row .nm .nl{display:flex;align-items:center;min-width:0}.row .nm b{font:800 18px/1 var(--hd);letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;margin-top:1px;font:700 11px/1.2 var(--hb);color:var(--mut);white-space:nowrap}
+.lvp{display:inline-flex;flex:none;align-items:baseline;gap:4px;margin-left:6px;padding:2px 5px;border-radius:5px;background:#2a2c33;font:700 8.5px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}.row .nm .lvp b{font:800 14px/1 var(--hd);color:#fff;letter-spacing:.3px;overflow:visible}.row .nm small em{font-style:normal;color:#ff9aa0}
+.row .n{font:800 24px/1 var(--hd);text-align:center;font-variant-numeric:tabular-nums;color:#cfd1d6}
+.row .sc{font:800 41px/.86 var(--hd);text-align:right;font-variant-numeric:tabular-nums;color:#b4b6bd}
+.row.on{background:linear-gradient(90deg,rgba(225,38,45,.18),rgba(225,38,45,0) 60%)}
+.row.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.row.on .sc{color:#fff}.row.on .n{color:#fff}
+/* the turn bar: whose throw, darts left (slots fill as you throw), the route for the darts you have */
+.tb{display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:38px;border-top:1px solid #23252b;background:#111216}
+.tb .who small,.tb .tag small{display:block;margin-top:3px;font:700 9px/1 var(--hb);font-style:normal;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}.tb .who{font:800 14px/1 var(--hd);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.tb .who.me{color:#fff}.tb.op .slots i.nx{border-color:#6c6f77}.tb.op .slots i.nx:after{background:#8e9098}.tb.op .slots i.d{background:#3a3d45;color:#cfd1d6}.tb .who.op{color:#cfd1d6}
+.slots{display:flex;gap:4px}.slots i{width:32px;height:22px;border-radius:6px;background:#22242a;border:1px dashed #3a3d45;display:grid;place-items:center;font:800 13px/1 var(--hd);font-style:normal;color:var(--ink)}
+.slots i{opacity:.45}.slots i.d{opacity:1;border:0;background:#383b43}.slots i.nx{opacity:1;border:2px solid var(--red);background:#1a1b20}.slots i.nx:after{content:'';width:6px;height:6px;border-radius:50%;background:var(--red)}
+.ph .tb.press .route i{font-size:20px;padding:5px 10px}
+.route{margin-left:auto;display:flex;gap:4px;align-items:center}.route i{font:800 17px/1 var(--hd);font-style:normal;background:#f4f2ee;color:#111;border-radius:5px;padding:4px 7px}.route i.dbl{background:var(--gold)}
+.route .rb{padding:9px 8px!important;margin:-4px 0;font:800 10px/1 var(--hb);letter-spacing:.6px;text-transform:uppercase;border:1px solid #3a3d45;border-radius:6px;padding:5px 6px;color:#dcdde2}
+.last{margin-left:auto;font:700 11px/1.1 var(--hb);color:var(--mut);text-align:right}.last b{display:inline;margin-left:5px;font:800 18px/1 var(--hd);color:#fff}
+/* pressure: the turn bar turns gold only when one dart wins the set or match */
+.ph .tb.press{background:linear-gradient(90deg,#f2c14e,#e0a92a);color:#111}.tb.press .who{color:#111}.tb.press .slots i{opacity:1;background:rgba(0,0,0,.08);border:1.5px solid rgba(0,0,0,.45);color:#111}.tb.press .slots i.nx{background:rgba(0,0,0,.2);border:2px solid #111}.tb.press .slots i.nx:after{background:#111}.ph .tb.press .tag small{color:#4a3607}
+.tb.press .route i{background:#111;color:var(--gold)}.tb.press .tag{font:italic 800 18px/1 var(--hd);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.tb.legd .tag{font:italic 800 15px/1 var(--hd);text-transform:uppercase;color:#f4f2ee}
+/* camera pane: clean. One small line only when it matters (their finish / a sledge between visits) */
+.cl{position:absolute;left:8px;top:410px;z-index:2;font:800 11px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;background:rgba(10,10,12,.82);border-left:3px solid var(--red);border-radius:4px;padding:6px 8px}
+.bt{position:absolute;left:8px;right:60px;top:412px;z-index:2;display:flex;gap:8px;align-items:baseline;background:rgba(10,10,12,.8);border-radius:6px;padding:6px 9px;font:600 12px/1.25 var(--hb);color:#e9e7e2}.bt b{font:800 12px/1 var(--hd);letter-spacing:.6px;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.hrm.hot{color:#ff5a60;border:1px solid #ff5a60;border-radius:4px;padding:0 4px}
+.hrm{display:inline-flex;align-items:center;gap:3px;font:800 11px/1 var(--hb);color:#ff9aa0}.hrm:before{content:"♥";font-size:10px}
+/* tier skins */
+.pub .sb{background:rgba(24,18,14,.96);border-color:#3a2a1c}.pub .row.on{background:linear-gradient(90deg,rgba(242,193,78,.14),rgba(242,193,78,0) 60%)}.pub .row.on:before{background:#f2c14e}.pub .tb{background:#1d1611}.pub .slots i.nx{border-color:#f2c14e}
+.pal .sb{border-color:#5b4a1f;box-shadow:0 0 0 1px rgba(242,193,78,.25),0 -8px 24px rgba(0,0,0,.45)}.pal .st{border-bottom:2px solid #c9a43a}
+.cap{width:390px;font:700 12px/1.3 var(--hb);color:#aeb2ba;margin-top:4px}
+</style>
+<div class="grid" id="g"></div>
+<script>
+const A=__ASSETS__;
+const H={hayden:'h_me',jonno:'h_jonno',phil:'h_phil',bigmal:'h_bigmal'};
+const T={pub:{skin:'pub',ev:'Pub league',fmt:'Kauri Arms · league night',opp:['Big Mal','bigmal'],short:'Mal',sets:0,legsTo:2},dpnz:{skin:'dpnz',ev:'DPNZ ProTour',fmt:'Hamilton · last 16',opp:['Jonno Bell','jonno'],short:'Jonno',sets:0,legsTo:3},pal:{skin:'pal',ev:'World Championship',fmt:'The Palace · London',opp:['Phil Hona','phil'],short:'Phil',sets:3,legsTo:3}};
+// states (the same numbers the 'before' captures were forced to, so it's like for like)
+const ST={
+ mid:{me:261,op:301,mine:1,lm:1,lo:0,sm:1,so:0,avgm:'+',darts:['T20'],route:null,last:{who:'op',tot:85,rem:301}},
+ opp:{me:40,op:56,mine:0,lm:1,lo:1,sm:1,so:1,darts:['20'],route:null,needs:'56 · T16 D4'},
+ checkout:{me:96,op:140,mine:1,lm:1,lo:1,sm:1,so:1,darts:[],route:['T20','D18'],last:{who:'op',tot:121,rem:140}},
+ match:{me:40,op:56,mine:1,lm:'m',lo:'m',sm:'m',so:'m',darts:[],route:['D20'],press:true,last:{who:'op',tot:105,rem:56}}};
+function phone(tk,sk,rawKey,cap){const t=T[tk],s=ST[sk],me=s.mine===1,sets=t.sets>0;
+  const L=v=>v==='m'?t.legsTo-1:v,Sx=v=>v==='m'?t.sets-1:v;
+  const avg={pub:{mid:['50.0','53.0'],opp:['53.0','52.0'],checkout:['52.0','49.0'],match:['53.0','52.0']},dpnz:{mid:['83.0','86.0'],opp:['86.0','85.0'],checkout:['85.0','82.0'],match:['86.0','85.0']},pal:{mid:['99.0','102.0'],opp:['102.0','101.0'],checkout:['101.0','98.0'],match:['102.0','101.0']}}[tk][sk];
+  const onePress=s.press&&s.route&&s.route.length===1, tag=onePress?(sets?'Match dart':'Match dart'):null;
+  const row=(nm,h,lg,st,sc,on,av,hr,extra)=>`<div class="row cols${sets?'':' nosets'}${on?' on':''}"><span class="nm"><img alt="" src="${A[h]||''}"><span style="min-width:0"><span class="nl"><b>${nm}</b>${extra||''}</span><small>avg ${av} · <span class="hrm${hr>=110?' hot':''}">${hr}</span></small></span></span>${sets?`<span class="n">${st}</span>`:''}<span class="n">${lg}</span><span class="sc">${sc}</span></div>`;
+  const slots=(d)=>`<span class="slots">${[0,1,2].map(i=>`<i class="${d[i]?'d':i===d.length?'nx':''}">${d[i]||''}</i>`).join('')}</span>`;
+  let tb;
+  if(!me)tb=`<div class="tb op"><span class="who op">${t.short} throwing<small>${3-s.darts.length} left</small></span>${slots(s.darts)}<span class="last">needs<b>${s.needs}</b></span></div>`;
+  else if(s.press)tb=`<div class="tb press"><span class="tag">${tag}<small>Your throw · ${3-s.darts.length} left</small></span>${slots(s.darts)}<span class="route">${s.route.map(r=>`<i>${r}</i>`).join('')}</span></div>`;
+  else tb=`<div class="tb"><span class="who me">Your throw<small>${3-s.darts.length} dart${3-s.darts.length>1?'s':''} left</small></span>${slots(s.darts)}${s.route?`<span class="route">${s.route.map((r,i)=>`<i class="${i===s.route.length-1?'dbl':''}">${r}</i>`).join('')}<span class="rb">Routes</span></span>`:''}</div>`;
+  const hd=`<div class="colh cols${sets?'':' nosets'} hd"><span><b>${sets?'Set '+(Sx(s.sm)+Sx(s.so)+1):'Leg '+(L(s.lm)+L(s.lo)+1)}</b> · ${sets?'first to '+t.sets+' sets':'first to '+t.legsTo}</span>${sets?'<span>Sets</span>':''}<span>Legs</span><span>Left</span></div>`;
+  const colh='';
+  const rows=row('Hayden','h_me',L(s.lm),Sx(s.sm),s.me,me,avg[0],{pub:[75,87,79,83],dpnz:[84,104,87,96],pal:[98,121,102,111]}[tk][['mid','opp','checkout','match'].indexOf(sk)])+row(t.opp[0],H[t.opp[1]],L(s.lo),Sx(s.so),s.op,!me,avg[1],{pub:[70,70,70,70],dpnz:[91,94,90,90],pal:[90,94,90,90]}[tk][['mid','opp','checkout','match'].indexOf(sk)],me&&s.last?`<span class="lvp">last <b>${s.last.tot}</b></span>`:'');
+  const BT={pub:'Someone\'s been practising behind my back.',dpnz:'Jonno\'s gone quiet. He knows.',pal:'The Palace is on its feet for Hayden.'};const BN={pub:'Mal',dpnz:'Jonno',pal:'Caller'};
+  const cl=me&&sk==='mid'?`<div class="bt"><b>${BN[tk]}</b><span>${BT[tk]}</span></div>`:'';
+  return `<div><div class="ph ${t.skin}" style="background-image:url(${A[rawKey]})"><div class="st"><span class="lg">T<i>O</i>PS</span><span class="ev"><b>${t.ev}</b><span>${t.fmt}</span></span><span class="mn"><i></i></span></div>${cl}<div class="sb">${hd}${colh}${rows}${tb}</div></div><div class="cap">${cap}</div></div>`}
+const out=[];
+for(const [tk,rk] of [['pub','pub'],['dpnz','dpnz'],['pal','palace']])for(const [sk,rs] of [['mid','mid'],['opp','opp'],['checkout','checkout'],['match','matchdart']])out.push(phone(tk,sk,`raw_${rk}_${rs}`,`${tk} · ${sk}`));
+document.getElementById('g').innerHTML=out.join('');
+</script>
