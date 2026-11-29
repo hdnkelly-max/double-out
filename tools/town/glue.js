@@ -41,7 +41,7 @@
     const lock = (need, name) => `Opens at ${name} level`;
     return {
       week: v.week, level: lv, levelName: v.level.n, levelShort: ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'][lv] || v.level.n, bank: v.bank, pts: v.level.pts, need: next,
-      nextName: levels[lv + 1] || null, home: 1 /* the shack until the home ladder (slice 3) */, tonight,
+      nextName: levels[lv + 1] || null, home: homeCard() ? homeCard().tier + 1 : 1, car: homeCard() ? String(homeCard().carProp || '').replace(/^car_/, '') : null, tonight,
       venues: { pub: { open: true }, rsa: lv >= 1 ? { open: true } : { open: false, lock: lock(75, 'Club'), why: `Club night is members only. You need Club level: ${v.level.pts} of ${v.level.need} pts.` },
         arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
     };
@@ -127,7 +127,16 @@
     const offers = SPONSORS.filter(s => s.tier === c.tier && !(c.declined || []).includes(s.id) && (!cur || cur.tier < s.tier)), next = SPONSORS.filter(s => s.tier > c.tier && (!cur || cur.tier < s.tier)).sort((a, b) => a.tier - b.tier)[0];
     return { cur: cur && { brand: cur.brand, per: cur.perMatch }, offer: offers[0] && { brand: offers[0].brand, n: offers.length }, next: next && { brand: next.brand, lvl: LVN[next.tier] || 'the next level' } }; } catch (e) { return null; } }
   function sponsorTalk(back) { try { const c = career(); close('sponsor'); offerSponsors(() => { try { if (typeof showHub === 'function') showHub(); } catch (e) {} setTimeout(() => open('sponsor', back), 400); }); } catch (e) { console.warn('town sponsor', e); } }
-  window.TOPS_TOWN = { week, door, go, back, form, betQuote, placeBet, tips, honours, sponsorState, _venueOf: venueOf, _stats: stats, _settleLate: settleLate };
+  // ---------- the home ladder (slice 3): Career's tc/home.js (TOPS_HOME, pure functions over the career) does every rule and price ----------
+  const HAPI = () => window.TOPS_HOME || null;
+  function homeCard() { try { const H = HAPI(), c = career(); return H && c ? H.card(c) : null; } catch (e) { return null; } }
+  function homeView() { try { const H = HAPI(), c = career(); if (!H || !c) return null; const v = H.view(c); v.card = H.card(c); v.trophies = titles().length; return v; } catch (e) { return null; } }
+  function titles() { try { const k = TOPS_S3._circ(); return (k && k.titles) || []; } catch (e) { return []; } }
+  const after = r => { if (r && r.ok) { try { persist(); } catch (e) {} try { if (window.TOPS_RB && app() && !app().hidden) TOPS_RB.render(); } catch (e) {} LOG('home_buy', { what: r.home || r.item, price: r.price }); } return r; };
+  function moveIn(id) { const H = HAPI(), c = career(); if (!H || !c) return { ok: false, why: 'Not ready' }; return after(H.buyHome(c, id)); }
+  function fit(cat) { const H = HAPI(), c = career(); if (!H || !c) return { ok: false, why: 'Not ready' }; return after(H.buyItem(c, cat)); }
+
+  window.TOPS_TOWN = { homeView, moveIn, fit, titles, week, door, go, back, form, betQuote, placeBet, tips, honours, sponsorState, _venueOf: venueOf, _stats: stats, _settleLate: settleLate };
 
   // ---------- open / close ----------
   let T = null, HOST = null;
@@ -146,6 +155,8 @@
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
       me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
       T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: week, book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
+      practice: () => { close('menus'); try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} },
+      reopen: at => { close('home'); setTimeout(() => open('home', at), 0); },
       seen: () => { try { localStorage.setItem(SEENK, '1'); } catch (e) {} }, log: LOG,
       ready: () => LOG('town_ready', { ms: Math.round(performance.now() - t0) }) };
     const t0 = performance.now(); setTimeout(() => { try { if (HOST) HOST.classList.add('ready'); } catch (e) {} }, 4000);

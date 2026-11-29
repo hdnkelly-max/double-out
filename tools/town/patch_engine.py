@@ -15,7 +15,7 @@ Experience file can't half-apply):
     opponent, Step up (the Circuit's own walk-on). The rest of the doors get their card and a line; their actions
     are slice 2 (and the home ladder slice 3).
 """
-import re, json, base64
+import os, re, json, base64
 
 ENGINE_A = r"""
 /* ---------- town experience (Experience S4 design) on the real Circuit (Engine, slice 1) ---------- */
@@ -42,7 +42,7 @@ const act=(a,ic,b,s,cls)=>`<button class="act ${cls||''}" data-a="${a}"><span cl
 const isTonight=id=>HOT&&HV===id;
 const LADDER=['Pub','Club','Opens','Arena'];
 /* one card per building. Tonight's venue: the night and one red action. Locked: the Circuit's own reason. The rest: a line (their actions come in slice 2) */
-function doorCard(id,res){G.near=id;const t=ST.tonight,vn=ST.venues[id]||{open:true};let h='';
+function doorCard(id,res){if(id==='flat'&&API.T.homeView&&API.T.homeView()){home(res);return}G.near=id;const t=ST.tonight,vn=ST.venues[id]||{open:true};let h='';
   const resH=res?`<div class="res">${esc(res)}</div>`:'';
   if(isTonight(id)){const live=t.state==='live';
     h=`${art(id,live?'You’re in':'On tonight')}<div class="vb">${resH}${res?'':`<p class="vl">${live?`${esc(t.t)}. ${esc(t.round||'Next round')} is up.`:`${esc(t.t)} is on. Entry ${money(t.cost)}.`}</p>`}<div class="acts">
@@ -104,6 +104,11 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
   else if(a==='circuit')API.menus();
   else if(a==='skip'){if(path.length){const e=path[path.length-1];player.position.set(e.x,0,e.z);camPos.set(e.x+camOff.x,camOff.y,e.z+camOff.z);path=[];navEnd=null}}
   else if(a==='oche'){b.disabled=true;API.play()}
+  else if(a==='hpan'){const e=$('hHero');homePan(e&&e.dataset.at==='t'?'b':'t')}
+  else if(a==='hpractice')API.practice();
+  else if(a==='movein')moveIn(b.dataset.h);
+  else if(a==='hgo')API.reopen('flat');
+  else if(a==='fit'){const c=b.dataset.c,r=API.T.fit(c);if(!r.ok){toast(r.why);return}toast(`${r.item} · ${money(r.price)}`);ST=API.week2()||ST;setHud();if(c==='car')API.reopen('flat');else home()}
   else if(a==='bets')bets();
   else if(a==='stake'){G.stake=+b.dataset.s;bets()}
   else if(a==='bet'){const r=API.T.placeBet(G.stake);if(!r.ok){toast(r.why);return}toast(`$${r.bet.stake} on yourself. Pays $${r.bet.pays} if you beat ${r.bet.opp}.`);ST=API.week2()||ST;setHud();refreshBcn();doorCard('tab')}
@@ -123,9 +128,85 @@ $('title').addEventListener('click',()=>toast(ST.need?`${ST.pts} of ${ST.need} p
 $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[HV];setGoal([...(p.via||[]),p.trig],HV)});
 """
 
+HOME_UI = r"""/* ---------- the home ladder (slice 3): your place, the next place, what's inside. Career's tc/home.js (via API.T) does every rule and
+   price; Director's home art: the interior of the home you live in (board + TV, pan to the trophies), the exterior of the next one, the
+   upgrade props. Looks only: nothing here touches a throw. Moving in, or a new car in the drive, rebuilds the street (the facade is baked). */
+const HSHORT={shack:'Shack',flat:'Flat',villa:'Villa',bungalow:'Bungalow',lifestyle:'Block',beach:'Beach',mansion:'Mansion'};
+const CATN={board:'Board',lighting:'Lighting',cabinet:'Trophies',car:'In the drive'};
+const kmoney=n=>n>=1000?'$'+(n%1000?(n/1000).toFixed(1):n/1000)+'k':'$'+n;
+function propImg(id,sz){const p=HART.props[id];if(!p)return '';const[x,y,w,h]=p.px,A=HART.atlas;return `<span class="pp" style="width:${sz}px;height:${sz}px"><i style="background-image:url(${AU('art/home/home_props.webp')});width:${Math.round(sz*Math.min(1,p.aspect))}px;height:${Math.round(sz/Math.max(1,p.aspect))}px;background-size:${A[0]/w*100}% ${A[1]/h*100}%;background-position:${x/(A[0]-w)*100}% ${y/(A[1]-h)*100}%"></i></span>`}
+function homeHero(v){const t=HART.tiers[v.tier],H=340,iw=Math.round(H*t.int.size[0]/t.int.size[1]),cups=Math.min(v.trophies,v.card.display);
+  // the player's real titles on the painted shelves, as many as the cabinet holds, bottom shelf first
+  const R=t.int.trophy_rects.slice().sort((a,b)=>b[1]-a[1]),per=Math.max(1,Math.ceil(cups/Math.max(1,R.length)));let k=0,cu='';
+  for(const r of R){for(let j=0;j<per&&k<cups;j++,k++){cu+=`<span class="cup" style="left:${(r[0]+r[2]*(j+.5)/per)*100}%;top:${(r[1]+r[3])*100}%">${ICON['trophy']}</span>`}}
+  return `<div class="hint2" id="hHero" data-iw="${iw}" data-fb="${t.int.focus.board_tv}" data-ft="${t.int.focus.trophies}"><div class="hin" style="width:${iw}px;background-image:url(${AU('art/home/home_int_'+v.home.id+'.webp')})">${cu}</div>
+    <span class="ch g">Home</span><span class="nm">${esc(v.home.n)}</span>
+    <button class="pan" data-a="hpan" aria-label="Look at the trophies">${ICON['trophy']}<span>${v.trophies?v.trophies+(v.trophies>cups?' · room for '+cups:''):'Trophies'}</span></button></div>`}
+function homePan(to){const e=$('hHero');if(!e)return;const iw=+e.dataset.iw,vw=e.clientWidth||360,f=+(to==='t'?e.dataset.ft:e.dataset.fb);const x=Math.max(0,Math.min(iw-vw,f*iw-vw/2));e.firstElementChild.style.transform=`translateX(${-x}px)`;e.dataset.at=to}
+function home(res){const v=API.T.homeView();if(!v){doorCard('dairy');return}G.near='flat';const nx=v.homes.find(h=>h.state==='next');
+  const lad=v.homes.map((h,i)=>`<div class="hl ${h.state}"><b>${i+1}</b><span>${HSHORT[h.id]||esc(h.n)}</span><small>${h.state==='home'?'Home':h.state==='owned'?'✓':h.price?kmoney(h.price):'Free'}</small></div>`).join('');
+  const sv=nx&&nx.price?Math.max(0,Math.min(1,v.spendable/nx.price)):0;
+  const nxH=nx?`<div class="lbl"><span>Saving for</span><span>${esc(nx.n)} · ${money(nx.price)}</span></div>
+    <div class="hnx"><div class="hext" style="background-image:url(${AU('art/home/home_ext_'+nx.id+'.webp')})"></div><div><p class="vl">${esc(nx.s)}.</p>
+    <div class="sav"><i style="width:${Math.round(sv*100)}%"></i></div><small class="svl">${nx.canBuy?`${money(v.bank)} in the bank · ${money(v.bank-nx.price)} after · tour money kept`:esc(nx.why||'')}</small></div></div>
+    ${nx.canBuy?`<div class="foot"><button class="btn2" data-a="movein" data-h="${nx.id}">Move in · ${money(nx.price)}<small>${money(v.bank)} → ${money(v.bank-nx.price)} · looks only, every dart throws the same</small></button></div>`:''}`
+    :`<p class="vl">The top of the ladder. Nowhere bigger to go.</p>`;
+  const ups=v.items.map(it=>{const n=it.next;return `<div class="up"><span class="upi">${propImg(it.prop,44)}</span><span class="upt"><small>${CATN[it.cat]||it.cat}</small><b>${esc(it.now)}</b>${n?`<span class="upn">Next: ${esc(n.n)}</span>`:'<span class="upn">The best there is</span>'}</span>
+    ${n?(n.canBuy?`<button class="fit" data-a="fit" data-c="${it.cat}">${money(n.price)}</button>`:`<span class="nb">${v.homes.findIndex(h=>h.n===n.needsHome)>v.tier?'Needs the '+esc(HSHORT[(v.homes.find(h=>h.n===n.needsHome)||{}).id]||n.needsHome):!n.price?'With the house':money(n.price)}</span>`):''}</div>`}).join('');
+  show(`${homeHero(v)}<div class="vb">${res?`<div class="res">${esc(res)}</div>`:''}
+    <div class="acts">${act('hpractice','board','Practice','The board · your drills')}${act('form','people','Form guide','The TV · your numbers')}</div>
+    <div class="hlad">${lad}</div>${nxH}
+    <div class="lbl" style="margin-top:14px"><span>Inside</span><span>looks only · moves house with you</span></div><div class="ups">${ups}</div>
+    <div class="note">${ICON['info']}Money from the Circuit. Your tour money (${money(v.reserve)}, two trips) always stays in the bank.</div><button class="gh" data-a="close">Back to the street</button></div>`,'door:flat');
+  requestAnimationFrame(()=>homePan('b'))}
+/* the move-in moment: the whole house in a gold frame, your face and the key; then the street is rebuilt with your new place on it */
+function moveIn(id){const r=API.T.moveIn(id);if(!r.ok){toast(r.why);return}const t=HART.tiers.find(x=>x.id===id),me=API.me();
+  show(`<div class="movein"><div class="mif" style="background-image:url(${AU('art/home/home_ext_'+id+'.webp')})"></div>
+    <div class="mik">${me?`<img alt="" src="${me}">`:''}<span class="key">${ICON['home']}</span></div><p class="mit">Welcome home</p><h3>${esc(r.home)}</h3>
+    <p class="vl">${money(r.price)} paid. ${money(r.bank)} left in the bank.</p><div class="foot"><button class="btn2" data-a="hgo">Go inside<small>Your new place on the street</small></button></div></div>`,'movein')}
+"""
+
+# Director doc 91 s2 massing presets: low (shack, flat) / pitched (villa, bungalow) / wide and low (lifestyle) / tall and articulated
+# (beach, mansion). Height and depth scale per tier (MZ); a pitched roof or an upper storey joins the same merged lit mesh (no draw call).
+MASS = r"""if(o.id==='flat'&&ART){const hid=HOMES[HTIER-1].id;
+  if(hid==='villa'||hid==='bungalow'){const r=d/1.732;let g=new T.CylinderGeometry(r,r,w+.12,3,1);g.rotateX(-PI/2);g.rotateY(PI/2);g.scale(1,.42,1);g=g.toNonIndexed();g.computeVertexNormals();put(LIT,g,o.roof||0x7a6a5a,L(0,h+.5*r*.42,0))}
+  else if(hid==='beach'||hid==='mansion'){put(LIT,rbox(w*.56,h*.46,d*.72,.2),o.wall,L(-w*.16,h+h*.23,-d*.08));put(LIT,rbox(w*.6,.12,d*.78,.05),o.roof||0x555555,L(-w*.16,h+h*.46+.06,-d*.08))}
+  else if(hid==='lifestyle'){const r=d*.36/1.732;let g=new T.CylinderGeometry(r,r,w*.42,3,1);g.rotateX(-PI/2);g.rotateY(PI/2);g.scale(1,.55,1);g=g.toNonIndexed();g.computeVertexNormals();put(LIT,rbox(w*.42,h*.9,d*.36,.15),o.roof||0x8a3a2a,L(w*.24,h*.45,-d*.62));put(LIT,g,0x5a5048,L(w*.24,h*.9+.5*r*.55,-d*.62))}}"""
+
+HOME_CSS = r"""
+.hint2{position:relative;height:340px;flex:none;overflow:hidden;background:#101114}
+.hint2 .hin{position:absolute;left:0;top:0;bottom:0;background-size:100% 100%;transition:transform .5s ease}
+.hint2::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(rgba(16,17,20,0),rgba(16,17,20,.92));pointer-events:none}
+.hint2 .cup{position:absolute;width:18px;height:18px;margin:-18px 0 0 -9px;color:#e9c46a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}.hint2 .cup svg{width:100%;height:100%}
+.hint2 .ch{position:absolute;left:12px;top:12px;z-index:2;font:800 11px/1 var(--hb);letter-spacing:.9px;text-transform:uppercase;padding:6px 8px;border-radius:6px;background:rgba(10,10,12,.7);color:#fff}
+.hint2 .nm{position:absolute;left:16px;right:128px;bottom:12px;z-index:2;font:italic 800 28px/.95 var(--hd);text-transform:uppercase;color:#fff}
+.hint2 .pan{position:absolute;right:10px;bottom:12px;z-index:2;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,12,.72);color:#f4f1ea;font:700 12px/1 var(--hb);cursor:pointer}.hint2 .pan svg{width:16px;height:16px;color:#e9c46a}
+.hlad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:10px;background:#1e2026;border:1.5px solid transparent;min-width:0}
+.hl b{font:800 15px/1 var(--hd);color:#a9a7a2}.hl span{font:700 9.5px/1.1 var(--hb);color:#cfcdc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hl small{font:700 10px/1 var(--hb);color:#a9a7a2;white-space:nowrap}
+.hl.home{border-color:#f4f1ea;background:#2a2c33}.hl.home b,.hl.home small{color:#fff}.hl.owned b{color:#7fd69a}.hl.next{border-color:var(--gold)}.hl.next small{color:var(--gold)}.hl.locked{opacity:.55}
+.hnx{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.hnx .vl{margin:0 0 8px;font-size:13px}
+.hext{height:80px;border-radius:10px;background:#1e2026 center/contain no-repeat}
+.sav{height:8px;border-radius:4px;background:#2a2c33;overflow:hidden}.sav i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.svl{display:block;margin-top:6px;font:600 12px/1.3 var(--hb);color:#a9a7a2}
+.ups{display:flex;flex-direction:column;gap:8px}
+.up{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#1e2026}
+.upi{width:52px;height:52px;border-radius:10px;background:#2a2c33;display:grid;place-items:center}
+.pp{display:grid;place-items:center}.pp i{display:block;background-repeat:no-repeat}
+.upt{display:flex;flex-direction:column;gap:2px;min-width:0}.upt small{font:800 10px/1 var(--hb);letter-spacing:.9px;text-transform:uppercase;color:#a9a7a2}.upt b{font:800 16px/1.05 var(--hd);text-transform:uppercase}.upn{font:600 12px/1.25 var(--hb);color:#a9a7a2}
+.fit{min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--gold);background:none;color:var(--gold);font:800 15px/1 var(--hd);cursor:pointer;white-space:nowrap}
+.nb{font:700 11px/1.2 var(--hb);color:#a9a7a2;text-align:right;max-width:96px}
+.movein{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 4px 4px}
+.mif{width:100%;height:190px;border-radius:14px;border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(242,193,78,.18),0 10px 30px rgba(0,0,0,.5);background:#1b1c20 center/contain no-repeat}
+.mik{position:relative;margin-top:-34px;display:flex;align-items:flex-end}.mik img{width:64px;height:64px;border-radius:50%;border:3px solid var(--gold);background:#2a2c33;object-fit:cover}
+.mik .key{width:30px;height:30px;margin-left:-14px;border-radius:50%;background:var(--gold);color:#14151a;display:grid;place-items:center}.mik .key svg{width:18px;height:18px}
+.mit{margin:4px 0 0;font:800 12px/1 var(--hb);letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}.movein h3{margin:0;font:italic 800 32px/1 var(--hd);text-transform:uppercase}.movein .foot{width:100%}
+"""
+
 BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
   if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
-  if(id==='flat')return `<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`;
+  if(id==='flat'){let mv=null;try{const v=API.T.homeView&&API.T.homeView();mv=v&&v.homes.find(h=>h.state==='next'&&h.canBuy)}catch(e){}
+    return mv?`<button class="bcn new" data-b="flat" aria-label="Your place: you can move to the ${esc(mv.n)}"><span class="o">${ICON['home']}</span><span class="t">Move in</span></button>`:`<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`}
   const lk=!(ST.venues[id]||{open:true}).open,ic={pub:'people',rsa:'board',tab:'ticket',chip:'food',arena:'star'}[id]||'lock';
   return `<button class="bcn ${lk?'lock':''}" data-b="${id}" aria-label="${VN[id]}${lk?' (locked)':''}"><span class="o">${ICON[lk?'lock':ic]}</span><span class="t">${SHORT[id]}</span></button>`}"""
 
@@ -177,7 +258,7 @@ def make(h, assets):
            '\n@media (min-width:720px){#dock{left:50%;right:auto;width:560px;margin-left:-280px}}'
            '\n@media (min-width:900px){#sheet .card{max-width:540px;font-size:16px}#sheet .card .vl{font-size:16px}}'
            '\n.res{background:#1e2026;border-left:3px solid var(--gold);border-radius:10px;padding:9px 12px;margin:0 0 10px;font:700 14px/1.3 var(--hb);color:#f4f1ea}'
-           '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}')
+           '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}' + HOME_CSS)
 
     # ---- body: the prototype's after-match and move-in screens go (the real match has its own; the home ladder is slice 3) ----
     body = re.sub(r'<div id="go">.*?</div></div>\n', '', body, count=1, flags=re.S)
@@ -199,10 +280,16 @@ def make(h, assets):
     if clash: raise SystemExit(f'patch_engine: ids that differ only in case (quirks mode makes them one): {clash}')
 
     # ---- script ----
+    # Director's home art data (doc 91): interiors (focus stops, painted trophy shelves), the props atlas; baked in, it's small
+    ha = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'art', 'home', 'home_art.json')))
+    HART = json.dumps({'tiers': [{'id': t['id'], 'int': {k: t['int'][k] for k in ('size', 'focus', 'trophy_rects')}} for t in ha['tiers']],
+                       'props': {k: {'px': v['px'], 'aspect': v['aspect']} for k, v in ha['props'].items()}, 'atlas': ha['props_atlas']['size']}, separators=(',', ':'))
     js = R(js, "(function(){\n'use strict';\n",
            "function mount(ROOT,API){\n'use strict';\nROOT.innerHTML='<style>'+CSS+'</style>'+HTML;\n"
            "let ALIVE=true;const W={};const QS=(API.qs||'').replace(/(^|[?&])(week|back|home|car)=[^&]*/g,'');\n"
            "const AU=u=>API.asset('s3/town/'+u);\n"
+           "const MZ={shack:[.85,1],flat:[.9,1],villa:[1,1],bungalow:[.95,1],lifestyle:[.82,1.3],beach:[1.15,1],mansion:[1.2,1.1]};\n"
+           "const HART=" + HART + ";\n"
            "const AGL=API.week.level>=2?1:.55;   /* the Arena glows less until it's your level: the far goal, not tonight's door */\n", what='iife head')
     js = R(js, 'const T=THREE,V3=T.Vector3,PI=Math.PI;\n',
            'const T=THREE,V3=T.Vector3,PI=Math.PI;\n'
@@ -228,7 +315,8 @@ def make(h, assets):
     # the Experience block: state, cards, click handler, hint -> Engine's real-data version
     a0 = js.index('const T0=performance.now();')
     b1 = js.index('/* beacons:')
-    js = js[:a0] + ENGINE_A + js[b1:]          # buildHome (prototype boxes) goes too: Director's per-tier facade is the house
+    js = js[:a0] + ENGINE_A + js[b1:]
+    js = R(js, "/* the TAB's back-yourself sheet", HOME_UI + "/* the TAB's back-yourself sheet", what='home ui')          # buildHome (prototype boxes) goes too: Director's per-tier facade is the house
     js = re.sub(r'function bcnHtml\(id\)\{.*?\n  return `<button class="bcn \$\{lk\?\'lock\':\'\'\}"[^\n]*\n', BCN + '\n', js, count=1, flags=re.S)
     if 'ST.rival' in js or 'nextHome' in js: raise SystemExit('patch_engine: prototype bcnHtml still there')
     js = R(js, "{const p=PLACES[ST.tonight.v];ring.position.set(p.trig.x,.06,p.trig.z)}scene.add(ring);",
@@ -252,6 +340,12 @@ def make(h, assets):
     # leaks onto window become locals (TOWN_NAV stays: the walk test drives it; close() clears it)
     js = re.sub(r'window\.(__\w+|TOWN_(?!NAV\b)\w+)', r'W.\1', js)
     js = R(js, 'location.search', 'QS', js.count('location.search'))
+    # the car in the drive comes from the save (Career's home upgrades), not the query string
+    js = R(js, "cq=(QS.match(/car=(\\w+)/)||[])[1]||DEFCAR[tid]", "cq=API.week.car||DEFCAR[tid]", what='car')
+    # Director doc 91 section 2 (ChatGPT P2): the box behind the facade changes shape with the tier, inside the one merged draw call
+    js = R(js, "o.para=.01}", "o.para=.01}if(o.id==='flat'&&ART){const mz=MZ[HOMES[HTIER-1].id];if(mz){o.h*=mz[0];o.d*=mz[1]}}", what='massing size')
+    js = R(js, "put(LIT,rbox(w+.18,.38,d+.18,.14),o.base||0x5d5149,L(0,.19,0));",
+           "put(LIT,rbox(w+.18,.38,d+.18,.14),o.base||0x5d5149,L(0,.19,0));" + MASS, what='massing')
     if 'document.body' in js or 'document.getElementById' in js or 'document.addEventListener' in js:
         raise SystemExit('patch_engine: the town still reaches the page outside its root')
     # frame loop stops on close; the tail adds the after-match door, the first frame and close()
