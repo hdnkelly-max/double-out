@@ -126,7 +126,7 @@
   const W = { tok: 0, p: null, card: null, t0: 0, max: 14000, fb: false };
   function walkCSS() {
     if (document.getElementById('s4MusicCss')) return; const st = document.createElement('style'); st.id = 's4MusicCss'; st.textContent = `
-    #s4Walk{position:fixed;left:12px;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:2147482000;width:212px;padding:6px 6px 9px;background:rgba(10,15,16,.94);border:1px solid var(--ah-line,#34413F);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);color:var(--ah-text,#EDECE5);font:600 12px/1.25 Manrope,system-ui,sans-serif;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.2,1);pointer-events:none;visibility:visible!important}
+    #s4Walk{position:fixed;left:12px;bottom:calc(186px + env(safe-area-inset-bottom,0px));z-index:2147482000;width:212px;padding:6px 6px 9px;background:rgba(10,15,16,.94);border:1px solid var(--ah-line,#34413F);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);color:var(--ah-text,#EDECE5);font:600 12px/1.25 Manrope,system-ui,sans-serif;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.2,1);pointer-events:none;visibility:visible!important}
     #s4Walk.on{opacity:1;transform:none;pointer-events:auto}#s4Walk .yt{width:200px;height:200px;border-radius:8px;overflow:hidden;background:#000}#s4Walk .yt iframe{width:200px;height:200px;border:0;display:block}
     #s4Walk small{display:block;margin:7px 2px 0;font:700 11px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--acc,#e8382c)}#s4Walk b{display:block;margin:3px 2px 0;font:800 17px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s4Walk i{display:block;margin:2px 2px 0;font-style:normal;color:var(--ah-muted,#9AA7A5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #s4Walk.house .yt{display:none}#s4Walk.house{width:auto;min-width:190px;max-width:240px;padding:10px 16px 12px 14px;border-left:3px solid var(--acc,#e8382c)}#s4Walk.house small{margin-top:0}
@@ -164,7 +164,7 @@
         .catch(e => fail(e.message));
     } else { houseCard(card, v, who); requestAnimationFrame(() => card.classList.add('on')); walkHouse(v); }
   }
-  function houseCard(card, v, who) { card.className = 'house' + (card.classList.contains('on') ? ' on' : ''); card.innerHTML = `<small>${EQ}${esc(labelFor(null, who))}</small><b>${esc(TRACKS[v].n)}</b><i>Venue house track</i>`; }
+  function houseCard(card, v, who) { try { const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + TRACKS[v].n; } catch (e) {} card.className = 'house' + (card.classList.contains('on') ? ' on' : ''); card.innerHTML = `<small>${EQ}${esc(labelFor(null, who))}</small><b>${esc(TRACKS[v].n)}</b><i>Venue house track</i>`; }
   // the stand-in: your venue's track from its big section, on the menu's audio element (already started by a tap, so a phone lets it play)
   function walkHouse(v) {
     W.fb = true; const a = el(), u = url(v); MP.mode = 'walk'; a.volume = 0; MP.walkVol = 0;
@@ -195,7 +195,7 @@
   setInterval(() => { try { if (!W.card) return; const t = performance.now() - W.t0, pull = typeof S !== 'undefined' && S && S.pulling && S.cur === 0; if (pull || (typeof S !== 'undefined' && S && S.done) || t > W.max) walkStop(pull ? 1200 : 2000, pull ? 'pull' : t > W.max ? 'max' : 'done'); } catch (e) {} }, 200);
   if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { try { stopPrev(); } catch (e) {} if (W.card || W.p) walkStop(300, 'hub'); const r = _sh.apply(this, arguments); try { if (myPick()) setTimeout(() => ytApi().catch(() => {}), 1500); } catch (e) {} return r; }; }
   // the walk-on banner (tc/core.js) names the song
-  new MutationObserver(() => { try { const ban = document.querySelector('#tcWalk .tc-wk-ban'); if (!ban || ban.querySelector('span') || ban.dataset.s4) return; ban.dataset.s4 = '1'; const pk = myPick(); const t = pk ? pk.title : save.walkon === 'venue' ? TRACKS[venue()].n : null; if (t) { const sp = document.createElement('span'); sp.textContent = '♪ ' + t; ban.appendChild(sp); } } catch (e) {} }).observe(document.body, { childList: true });
+  new MutationObserver(() => { try { const ban = document.querySelector('#tcWalk .tc-wk-ban'); if (!ban || ban.querySelector('span') || ban.dataset.s4) return; ban.dataset.s4 = '1'; const pk = myPick(); const t = W.fb || !pk ? (save.walkon === 'venue' || pk ? TRACKS[venue()].n : null) : pk.title; if (t) { const sp = document.createElement('span'); sp.dataset.s4 = '1'; sp.textContent = '♪ ' + t; ban.appendChild(sp); } } catch (e) {} }).observe(document.body, { childList: true });
   // online: your song goes out with your seat ('yt:<id>:<start>'; a game without ?s4=1 ignores it, as v08 finds no such track),
   // and a mate's song plays on your screen as they step up for the bull
   if (typeof mpMeta === 'function') { const _mm = mpMeta; mpMeta = function () { const m = _mm.apply(this, arguments); try { const pk = myPick(); if (m && pk) m.walk = 'yt:' + pk.id + ':' + (pk.t | 0); } catch (e) {} return m; }; }
@@ -252,7 +252,7 @@
     #walkSec .s4w-now{margin-top:8px}#walkSec .s4w-now b{white-space:normal;font-size:19px}#walkSec .s4w-now i{white-space:normal}
     #cxSteps button{white-space:nowrap;letter-spacing:.08em;padding-left:2px;padding-right:2px}
     /* the Walk-on step on a phone: a shorter character preview (it doesn't help pick a song), Save always in reach */
-    @media (max-width:900px){#creator.s4-walk .cx-main{grid-template-rows:96px minmax(0,1fr)!important}#creator.s4-walk .cx-hint{display:none}#creator.s4-walk .cx-foot{position:sticky;bottom:0;z-index:3;margin:0 -2px;padding:16px 2px max(4px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(5,7,10,0),rgba(5,7,10,.97) 28%)}}`; document.head.appendChild(st);
+    @media (max-width:900px){#creator.s4-walk .cx-main{grid-template-rows:96px minmax(0,1fr)!important}#creator.s4-walk .cx-hint{display:none}#creator.s4-walk .s4w{padding-bottom:12px}#creator.s4-walk .cx-foot{position:sticky;bottom:0;z-index:3;margin:0 -2px;padding:16px 2px max(4px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(5,7,10,0),rgba(5,7,10,.97) 28%)}}`; document.head.appendChild(st);
   }
   function current() { if (save.walkon === 'yt' && save.walkYT) return { kind: 'yt', ...save.walkYT }; const l = LADS.find(x => x[0] === save.walkon); if (l) return { kind: 'lads', id: l[0], title: l[1], artist: l[2] }; return { kind: 'venue', title: TRACKS[venue()].n, artist: 'Venue house track' }; }
   // Your walk-on: the one place you manage what's picked (preview, start time); the catalogue below is only for choosing
@@ -267,7 +267,7 @@
     const list = C.mood === 'lads' ? [] : SONGS.filter(s => all || s.mood === C.mood);
     const row = (attrs, on, title, sub, cls) => `<button type="button" ${attrs}${cls ? ` class="${cls}"` : ''} aria-pressed="${on}"><b>${esc(title)}</b><i>${esc(sub)}</i><em aria-hidden="true">✓</em></button>`;
     let rows = row('data-house="1"', cur.kind === 'venue', 'Venue house track', TRACKS[venue()].n + ', changes as you move up', 'pin')
-      + `<button type="button" class="own pin" data-act="own" aria-expanded="${!!C.own}"><b>Use your own YouTube link</b><i>Any song on YouTube</i><em aria-hidden="true">${C.own ? '–' : '+'}</em></button>`
+      + `<button type="button" class="own pin" data-act="own" aria-expanded="${!!C.own}"><b>Use your own YouTube link</b><i>Add a YouTube video link</i><em aria-hidden="true">${C.own ? '–' : '+'}</em></button>`
       + (C.own ? `<div class="s4w-own"><div class="s4w-link"><input type="url" inputmode="url" id="s4wLink" aria-label="YouTube link" placeholder="youtube.com/watch?v=… or youtu.be/…" autocomplete="off" enterkeyhint="go"><button type="button" class="s4w-btn pri" data-act="link">Add track</button></div><div class="s4w-err" id="s4wErr" role="alert">${esc(C.err)}</div><p class="s4w-help">In YouTube, tap Share, then Copy link, and paste it here.</p></div>` : '');
     if (C.mood === 'lads') rows += LADS.map(([id, t, a]) => row(`data-lads="${id}"`, save.walkon === id, t, a)).join('');
     else rows += list.map(s => row(`data-song="${s.id}"`, cur.kind === 'yt' && cur.id === s.id, s.title, s.artist)).join('');

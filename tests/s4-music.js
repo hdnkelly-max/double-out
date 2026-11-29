@@ -79,12 +79,14 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.tier = await p.evaluate(() => S.tier && S.tier.id != null ? S.tier.id : (S.tierN != null ? S.tierN : null));
     o.t0 = await p.evaluate(() => TOPS_MUSIC_API.state()); await p.waitForTimeout(700);
     o.banner = await p.evaluate(() => { const s = document.querySelector('#tcWalk .tc-wk-ban span'), c = document.getElementById('s4Walk'); return { song: s && s.textContent, cardVis: !!c && getComputedStyle(c).visibility === 'visible', walking: document.body.classList.contains('tc-walking') }; });
-    if (o.banner.walking && (o.banner.song !== '♪ Mr. Brightside' || !o.banner.cardVis)) fail.push('W: walk-on banner/card ' + JSON.stringify(o.banner));
+    if (o.banner.walking && (!['♪ Mr. Brightside', '♪ Club night'].includes(o.banner.song) || !o.banner.cardVis)) fail.push('W: walk-on banner/card ' + JSON.stringify(o.banner));
     if (!o.t0.walk) fail.push('W: no walk-on card at the start of a Club match: ' + JSON.stringify(o.t0));
     // the API load fails at once offline (or the 3 s guard fires): the house track takes over; waited for up to 9 s (ends by 14 s)
     for (let i = 0; i < 60; i++) { const r = await p.evaluate(() => { const st = TOPS_MUSIC_API.state(), a = TOPS_MUSIC_API._el(); return { ms: st.ms || 0, ok: st.mode === 'walk' && !!a && !a.paused && a.volume > .05 }; }); if (r.ok || r.ms > 9000) break; await p.waitForTimeout(200); }
     o.t1 = await p.evaluate(() => { const s = TOPS_MUSIC_API.state(), a = document.querySelector('#s4Walk'); return Object.assign(s, { card: a && a.textContent, vis: a && getComputedStyle(a).visibility, ifr: !!(a && a.querySelector('iframe')) }); });
     o.audio = await p.evaluate(() => { const a = TOPS_MUSIC_API._el && TOPS_MUSIC_API._el(); return a ? { t: +a.currentTime.toFixed(1), paused: a.paused, vol: +a.volume.toFixed(2), src: a.src.replace(/^.*\/s3\//, 's3/') } : null; });
+    o.banner2 = await p.evaluate(() => { const s = document.querySelector('#tcWalk .tc-wk-ban span'); return s && s.textContent; });
+    if (o.banner2 && o.banner2 !== '♪ Club night') fail.push('W: the walk-on banner still names the song while the house track plays: ' + o.banner2);
     if (!o.t1.walk || !/house/.test(o.t1.walkClass || '') || o.t1.mode !== 'walk' || o.t1.ifr) fail.push('W: no house-track fallback: ' + JSON.stringify(o.t1));
     if (!o.audio || o.audio.paused || !/s3\/music\/club\.mp3/.test(o.audio.src) || o.audio.t < 27.7 || o.audio.vol < .05) fail.push('W: house track not playing from its hook: ' + JSON.stringify(o.audio));
     await p.evaluate(() => { S.pulling = true; }); await p.waitForTimeout(2600); await p.evaluate(() => { S.pulling = false; });
