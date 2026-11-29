@@ -6,7 +6,7 @@
 //    - markers: none overlap each other or the HUD, at 360, 390 and 430 wide
 //    - walking (Experience's car fix): 30 thumb taps, 30 world spots, every door: always arrives, never stuck, never in a solid
 //    - the dock's Circuit button shows the menus; the Town button in the menus' header brings the street back
-//    - a locked door (the RSA at Pub level) gives the Circuit's reason and has no action
+//    - a locked door (the RSA at Pub level) gives the Circuit's reason; its one action is the honours board (slice 2)
 //    - taps from the street to the oche: Tonight, Enter, Step up = 3 (4 or fewer)
 //    - Enter is the Circuit's own booking (bank 60 -> 55, the same event live as booking from the Circuit tab); the walk-in shows the
 //      Circuit's own opponent for the round; Step up starts the real match with that event and that opponent
@@ -96,7 +96,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await tap(p, '[data-b="rsa"]'); await p.waitForTimeout(400); await tap(p, '[data-a="skip"]').catch(() => {});
     for (let i = 0; i < 30 && !(await p.evaluate(() => TOWN.state().sheet === 'door:rsa')); i++) await p.waitForTimeout(300);
     o.rsa = await p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, c = sr.getElementById('card'); return { sheet: TOWN.state().sheet, text: c.textContent.replace(/\s+/g, ' ').trim(), acts: c.querySelectorAll('.act').length }; });
-    if (o.rsa.sheet !== 'door:rsa' || !/Club level/.test(o.rsa.text) || !/0 of 75 pts/.test(o.rsa.text) || o.rsa.acts) fail.push('ON: the locked RSA door is wrong ' + JSON.stringify(o.rsa));
+    if (o.rsa.sheet !== 'door:rsa' || !/Club level/.test(o.rsa.text) || !/0 of 75 pts/.test(o.rsa.text) || o.rsa.acts !== 1 || !/Honours board/.test(o.rsa.text)) fail.push('ON: the locked RSA door is wrong ' + JSON.stringify(o.rsa));
     await tap(p, '[data-a="close"]'); await p.waitForTimeout(400);
     // tonight: 3 taps to the oche
     const bank0 = await p.evaluate(() => career().bank);
