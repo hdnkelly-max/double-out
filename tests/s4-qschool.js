@@ -7,7 +7,7 @@
 //   5 Q-School at the Trans-Tasman level the same way; it never takes the Trans-Tasman slot
 //   6 opponents: Q-School's field sits below the Pro Tour's (first round 83, final 95), fixed by round, never the player
 //   7 qsNext: the week, cost and place for the level card; null for card holders and other levels
-//   8 the 4.32 engine (origin/src before this change) can't get from the DPNZ Tour to the Tour Card level in this grid; this one can
+//   8 the 4.32 engine (c1ef5ab, before this change) can't get from the DPNZ Tour to the Tour Card level in this grid; this one can
 //   9 page: the DPNZ level card names the Q-School week; in its week the poster reads 'Tour Card on the line'; the book button books it
 //     from the DPNZ Tour (TOPS_S3.book allows it); Play (playNext) never auto-books Q-School
 // usage: node tests/s4-qschool.js [dir]
@@ -30,7 +30,7 @@ const ids = c => E.calendar(c).map(e => e.id);
   play(c, 'qschool', 0); if (c.bank !== b0 - 3700) f.push('2 no place: paid 3,700 ' + (b0 - c.bank));
   const c2 = atDpnz({ qsOffer: true }), b2 = c2.bank; const q2 = E.calendar(c2).find(e => e.id === 'qschool'); if (q2.cost !== 0 || !q2.funded || !q2.canAfford) f.push('2 place: paid ' + JSON.stringify(q2));
   const k = E.book(c2, 'qschool'); if (!k.ok || c2.bank !== b2 || c2.qsOffer || c2.qsUsed !== 1) f.push('2 booking uses the place ' + JSON.stringify({ k, bank: c2.bank - b2, qs: c2.qsOffer }));
-  const c3 = atDpnz({ bank: 50, qsOffer: true }); if (E.broke(c3) !== false) f.push('2 a paid place is something you can play');
+  const c3 = atDpnz({ bank: 50, qsOffer: true }); { const o = E.recoveryOffer(c3); if (E.broke(c3) !== true || !o || o.id === 'qschool') f.push('2 a paid place never hides the recovery entry (S4 pacesim dead end) ' + JSON.stringify(o)); }
   const c4 = atDpnz({ bank: 3000 }); const q4 = E.calendar(c4).find(e => e.id === 'qschool'); if (q4.canAfford) f.push('2 3,000 cannot afford 3,700'); }
 // 3 card
 for (const [wins, fin] of [[5, 'SF'], [6, 'F'], [7, 'W']]) { const c = atDpnz(), pts = c.pts.dpnz, ev = c.dpnzEv; const r = play(c, 'qschool', wins);
@@ -66,7 +66,7 @@ function reach(Eng) { let hit = 0; for (let w = 1; w <= 120; w++) { const c = En
     const q = cal.find(e => e.id === 'qschool'), e = q || cal[0]; Eng.book(c, e.id); for (let i = 0; i < 9; i++) { const r = Eng.result(c, q ? i < 5 : false); if (r && r.done) break; } }
   if (c.level === 5 && c.card) hit++; } return hit; }
 out.reach = reach(E); if (out.reach < 1) f.push('8 Tour Card reachable from the DPNZ Tour (' + out.reach + ' of 120 start weeks)');
-try { const src = execSync('git show origin/src:tc/circuit.js', { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); out.reachBefore = reach(load(src)); if (out.reachBefore !== 0) f.push('8 the 4.32 engine should not reach it (' + out.reachBefore + ')'); } catch (e) { out.reachBefore = 'n/a'; }
+try { const src = execSync('git show c1ef5ab:tc/circuit.js', { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); out.reachBefore = reach(load(src)); if (out.reachBefore !== 0) f.push('8 the 4.32 engine should not reach it (' + out.reachBefore + ')'); } catch (e) { out.reachBefore = 'n/a'; }
 (async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
