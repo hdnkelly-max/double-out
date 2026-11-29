@@ -56,14 +56,27 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
   // Enter tonight, then the TAB
   await tap(p, '#goTonight'); await p.waitForTimeout(500); await tap(p, '[data-a="enter"]'); await p.waitForTimeout(800); await tap(p, '[data-a="walkback"]'); await p.waitForTimeout(500);
-  o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
-  if (!o.q || o.q.max !== 5 || o.q.mult !== 1.8 || !o.q.opp) fail.push('TAB: quote after Enter ' + JSON.stringify(o.q));   // bank 55 -> 10 % = 5; no form yet = even chance less 10 %
-  o.tab1 = await at('tab'); await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card();
-  if (o.bets.sheet !== 'bets' || !/×1.8/.test(o.bets.text) || !/Place \$5/.test(o.bets.text) || !/you get \$9 back in total/.test(o.bets.text)) fail.push('TAB: bets sheet ' + o.bets.text);
-  await tap(p, '[data-a="bet"]'); await p.waitForTimeout(400); o.after1 = await p.evaluate(() => ({ bank: career().bank, bet: TOPS_TOWN.betQuote().open, again: TOPS_TOWN.placeBet(5) }));
-  if (o.after1.bank !== o.bank1 - 5 || !o.after1.bet || o.after1.bet.pays !== 9 || o.after1.again.ok) fail.push('TAB: placing the bet ' + JSON.stringify(o.after1));
-  o.tab2 = await card(); if (!/\$5 on you to beat/.test(o.tab2.text)) fail.push('TAB: card does not show the open bet ' + o.tab2.text);
-  await tap(p, '[data-a="form"]'); await p.waitForTimeout(300); o.form = await card(); if (!/first meeting/.test(o.form.text) || !/Your form shows after three Circuit matches/.test(o.form.text)) fail.push('TAB: form guide ' + o.form.text);
+  o.CM = await p.evaluate(() => TOPS_TOWN.by === 'career');   // Career's tc/towncareer.js + tc/tab.js in the build: their TAB rules, this card
+  if (o.CM) {
+    o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
+    if (!o.q || !o.q.markets || !o.q.markets.some(m => m.id === 'match') || !o.q.stake.can) fail.push('TAB (Career): quote after Enter ' + JSON.stringify(o.q).slice(0, 300));
+    o.tab1 = await at('tab'); if (!/prices/.test(o.tab1.text)) fail.push('TAB (Career): door card ' + o.tab1.text);
+    await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card();
+    if (o.bets.sheet !== 'bets' || !/Win tonight/.test(o.bets.text) || !/Return/.test(o.bets.text) || !/Place \$/.test(o.bets.text)) fail.push('TAB (Career): bets sheet ' + o.bets.text);
+    o.stake = await p.evaluate(() => TOPS_TOWN.betQuote().stake.chips[0]);
+    await tap(p, '[data-a="bet"]'); await p.waitForTimeout(400); o.after1 = await p.evaluate(() => ({ bank: career().bank, open: TOPS_TAB.open() }));
+    if (o.after1.bank !== o.bank1 - o.stake || o.after1.open.length !== 1) fail.push('TAB (Career): placing the bet ' + JSON.stringify(o.after1).slice(0, 300));
+    o.tab2 = await card(); if (!/Your slips/.test(o.tab2.text)) fail.push('TAB (Career): card does not show the open slip ' + o.tab2.text);
+  } else {
+    o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
+    if (!o.q || o.q.max !== 5 || o.q.mult !== 1.8 || !o.q.opp) fail.push('TAB: quote after Enter ' + JSON.stringify(o.q));   // bank 55 -> 10 % = 5; no form yet = even chance less 10 %
+    o.tab1 = await at('tab'); await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card();
+    if (o.bets.sheet !== 'bets' || !/×1.8/.test(o.bets.text) || !/Place \$5/.test(o.bets.text) || !/you get \$9 back in total/.test(o.bets.text)) fail.push('TAB: bets sheet ' + o.bets.text);
+    await tap(p, '[data-a="bet"]'); await p.waitForTimeout(400); o.after1 = await p.evaluate(() => ({ bank: career().bank, bet: TOPS_TOWN.betQuote().open, again: TOPS_TOWN.placeBet(5) }));
+    if (o.after1.bank !== o.bank1 - 5 || !o.after1.bet || o.after1.bet.pays !== 9 || o.after1.again.ok) fail.push('TAB: placing the bet ' + JSON.stringify(o.after1));
+    o.tab2 = await card(); if (!/\$5 on you to beat/.test(o.tab2.text)) fail.push('TAB: card does not show the open bet ' + o.tab2.text);
+    await tap(p, '[data-a="form"]'); await p.waitForTimeout(300); o.form = await card(); if (!/first meeting/.test(o.form.text) || !/Your form shows after three Circuit matches/.test(o.form.text)) fail.push('TAB: form guide ' + o.form.text);
+  }
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
   // play it (we win: one-dart checkouts), back at the door
   await tap(p, '#goTonight'); await p.waitForTimeout(500); await tap(p, '[data-a="enter"]'); await p.waitForTimeout(800); await tap(p, '[data-a="oche"]');
@@ -73,8 +86,13 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       if (S.cur === 0 && !S.busy && !S.p[0].ai && S.view !== 1) { S.busy = true; S.p[0].score = 40; land(0, -166); } return 'play'; } catch (e) { return 'ERR ' + e.message; } }).catch(() => 'nav');
     if (s !== 'play') break; await p.waitForTimeout(80); }
   o.m = await p.evaluate(() => ({ won: S.won, log: S.log.filter(d => d.player === S.p[0].name).slice(-3).map(d => [d.scoreBefore, d.hit]), stats: JSON.parse(localStorage.getItem('tops_town_stats') || 'null'), bet: localStorage.getItem('tops_town_bet'), bank: career().bank })).catch(e => ({ err: e.message }));
-  if (!o.m.stats || !o.m.stats.d || !o.m.stats.d.D20 || !(o.m.stats.d.D20[1] >= 1) || o.m.stats.m.length !== 1) fail.push('darts not recorded at the end of the match ' + JSON.stringify(o.m).slice(0, 300));
-  if (o.m.won && (o.m.bet || o.m.bank !== o.after1.bank + 9)) fail.push('the bet did not settle on the win ' + JSON.stringify({ bet: o.m.bet, bank: o.m.bank, before: o.after1.bank }));
+  if (o.CM) { o.m.cdbl = await p.evaluate(() => (career().circuit || {}).dbl || null).catch(() => null); o.m.copen = await p.evaluate(() => TOPS_TAB.open().length).catch(() => -1);
+    if (!o.m.cdbl || !o.m.cdbl.D20 || !(o.m.cdbl.D20[1] >= 1)) fail.push('darts not recorded in the career save (Career) ' + JSON.stringify(o.m).slice(0, 300));
+    if (o.m.won && o.m.copen !== 0) fail.push('the slip did not settle on the win (Career) ' + JSON.stringify(o.m).slice(0, 300)); }
+  else {
+    if (!o.m.stats || !o.m.stats.d || !o.m.stats.d.D20 || !(o.m.stats.d.D20[1] >= 1) || o.m.stats.m.length !== 1) fail.push('darts not recorded at the end of the match ' + JSON.stringify(o.m).slice(0, 300));
+    if (o.m.won && (o.m.bet || o.m.bank !== o.after1.bank + 9)) fail.push('the bet did not settle on the win ' + JSON.stringify({ bet: o.m.bet, bank: o.m.bank, before: o.after1.bank }));
+  }
   let back = false;
   for (let i = 0; i < 120 && !back; i++) { await p.waitForTimeout(700);
     back = await p.evaluate(() => { if (window.TOPS_TOWNVIEW && TOPS_TOWNVIEW.isOpen() && window.TOWN && TOWN.state().sheet === 'door:pub') return true;
@@ -82,11 +100,11 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       for (const s of ['.tcpk__later', '.tc-x']) { const e = document.querySelector(s); if (e && e.offsetParent) { e.click(); return false; } }
       for (const id of ['btnPerkLater', 'btnResultNext', 'c3rwGo', 'rbResNext']) { const e = document.getElementById(id); if (e && e.offsetParent) { e.click(); return false; } } return false; }).catch(() => false); }
   o.door = back ? await card() : null;
-  if (!o.door || !/Your \$5 on yourself paid \$9\./.test(o.door.text)) fail.push('the door after the match does not say the bet paid ' + JSON.stringify(o.door));
+  if (!o.door || !(o.CM ? /paid \$/.test(o.door.text) : /Your \$5 on yourself paid \$9\./.test(o.door.text))) fail.push('the door after the match does not say the bet paid ' + JSON.stringify(o.door));
   await p.screenshot({ path: path.join(require('os').tmpdir(), 's4_doors_after_390.png') }).catch(() => {});
   o.pe = pe.slice(0, 3); if (pe.length) fail.push('page errors ' + pe.slice(0, 2).join(' | '));
   await ctx.close(); await b.close(); srv.close();
   console.log(JSON.stringify(out).slice(0, 2500));
-  console.log(fail.length ? 's4-town-doors FAIL: ' + fail.join('; ') : `s4-town-doors PASS (bet $5 at x1.8 paid $9 on the win; ${Object.keys(o.m.stats.d).length} doubles recorded)`);
+  console.log(fail.length ? 's4-town-doors FAIL: ' + fail.join('; ') : (o.CM ? `s4-town-doors PASS (Career's TAB: slip $${o.stake} placed and settled on the win; doubles in the career save)` : `s4-town-doors PASS (bet $5 at x1.8 paid $9 on the win; ${Object.keys(o.m.stats.d).length} doubles recorded)`));
   process.exit(fail.length ? 1 : 0);
 })();
