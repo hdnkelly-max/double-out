@@ -1,0 +1,260 @@
+<title>TOPS Legends Nights</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion inside a work tool: the big nights of a darts career · IDEA a TV darts broadcast that only follows you
+   PICTURE the game's own Vinyl art carries every screen · COLOUR graphite, white, one red action, gold only for trophies
+   TYPE Barlow Condensed + Inter · LAYOUT one phone, tap through */
+:root{--bg:#0d0f12;--panel:#161a1f;--panel2:#1d2228;--rule:#272c34;--fg:#f4f5f7;--mute:#9aa2ad;--dim:#6f7782;--red:#e1262c;--red2:#b81d22;--gold:#e0b552;--good:#6fd896;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#050607;color:var(--fg);font:14px/1.4 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.switch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.switch button{padding:8px 12px;border:1px solid #333a44;border-radius:999px;color:#c9ced6;font-size:12px;font-weight:600}
+.switch button.on{background:#f4f5f7;color:#0d0f12;border-color:#f4f5f7}
+.phone{width:100%;max-width:390px;height:min(844px,calc(100dvh - 120px));min-height:600px;background:var(--bg);border-radius:22px;overflow:hidden;position:relative;border:1px solid #23272e;display:flex;flex-direction:column}
+.step{font-size:12px;color:var(--mute)}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;display:flex;flex-direction:column}
+.full{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:#000 center/cover no-repeat;min-height:100%}
+.full:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 78%,#000 100%)}
+.full>*{position:relative}
+.fx{padding:0 18px 22px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.logo{font:italic 800 24px/1 'Barlow Condensed';letter-spacing:.5px}
+.who{border-left:1px solid var(--rule);padding-left:10px;font-weight:600;font-size:13px}.who small{color:var(--mute);font-weight:500;margin-left:4px}
+.bank{margin-left:auto;font-weight:700}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tabs span{flex:1;padding:13px 0 12px;font:700 12px/1 Inter;letter-spacing:.5px;color:var(--mute);text-transform:uppercase;border-bottom:2px solid transparent;text-align:center}
+.tabs span.on{color:var(--fg);border-color:var(--fg)}
+.pad{padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
+.sh h3{margin:0;font:700 12px/1 Inter;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.sh span{font-size:12px;color:var(--dim)}
+.kick{font:700 12px/1 Inter;letter-spacing:1.4px;text-transform:uppercase;color:#d7dce3}
+.big{font:italic 800 44px/.95 'Barlow Condensed';text-transform:uppercase}
+.mid{font:800 28px/1 'Barlow Condensed';text-transform:uppercase}
+.lead{font-size:15px;color:#d9dde3}
+.primary{width:100%;background:var(--red);border-radius:11px;padding:13px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.primary b{font:800 22px/1 'Barlow Condensed';letter-spacing:.6px;text-transform:uppercase}.primary small{font-size:12px;opacity:.88}
+.ghost{display:block;width:100%;border:1px solid #3a414b;border-radius:10px;padding:11px 12px;font-weight:600;text-align:center}
+.card{background:var(--panel);border-radius:14px;overflow:hidden}
+.cpad{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid #39404a;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:600;color:#d8dde4}
+.chip.on{background:#f4f5f7;color:#0d0f12;border-color:#f4f5f7}
+.song{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--rule);width:100%}.song:first-child{border-top:0}
+.song i{width:30px;height:30px;border-radius:50%;background:#262c33;display:grid;place-items:center;font-style:normal;font-size:11px}
+.song.on i{background:var(--fg);color:#0d0f12}.song b{flex:1;font-weight:600}.song small{color:var(--mute)}
+/* broadcast graphics */
+.namecard{background:linear-gradient(90deg,#111 0%,#1a1d22 100%);border-left:4px solid var(--red);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.namecard .nm{font:italic 800 30px/1 'Barlow Condensed';text-transform:uppercase}
+.namecard .nn{font:700 15px/1 'Barlow Condensed';letter-spacing:1px;color:var(--gold);text-transform:uppercase}
+.namecard .st{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:4px}.namecard .st b{color:var(--fg)}
+.chalk{background:#1c2a22;border:3px solid #6b4a2a;border-radius:6px;padding:12px 14px;font-family:'Barlow Condensed';color:#eef3ea}
+.chalk .nm{font:700 30px/1 'Barlow Condensed'}.chalk small{font-size:15px;opacity:.85}
+.tape{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;text-align:center;font-size:13px}
+.tape .v{font:800 24px/1 'Barlow Condensed'}.tape .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.tape .hd{font:800 20px/1 'Barlow Condensed';text-transform:uppercase}
+.score{display:grid;grid-template-columns:1fr auto auto auto;gap:0;background:rgba(10,12,14,.92);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums}
+.score div{padding:7px 10px;border-top:1px solid #2a2f36}.score .h{border-top:0;font-size:10px;color:var(--mute);letter-spacing:.8px}.score .n{font-weight:700}.score .t{background:#22262c;text-align:center;font-weight:800}.score .on{color:var(--gold)}
+.banner{background:var(--red);color:#fff;font:italic 800 26px/1 'Barlow Condensed';text-transform:uppercase;padding:10px 14px;letter-spacing:.5px;text-align:center}
+.route{display:flex;gap:6px;align-items:center;font:700 14px/1 Inter}.route span{background:#f4f5f7;color:#0d0f12;border-radius:5px;padding:6px 9px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;animation:fall 2.6s linear infinite}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.confetti i{animation:none;display:none}}
+.photo{aspect-ratio:1/1;background:#000 center/cover no-repeat;position:relative;border-radius:12px;overflow:hidden}
+.photo .strap{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.9) 40%)}
+.photo .strap b{display:block;font:italic 800 28px/1 'Barlow Condensed';text-transform:uppercase}.photo .strap span{font-size:12px;color:#d9dde3}
+.photo .tag{position:absolute;left:12px;top:12px;font:italic 800 18px/1 'Barlow Condensed';background:#000;padding:4px 8px;border-radius:4px}
+/* home tiles */
+.tonight{background:var(--panel);border-radius:14px;overflow:hidden}
+.tonight .art{height:96px;background-size:cover;background-position:50% 40%;position:relative}
+.tonight .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,26,31,0) 30%,rgba(22,26,31,.96) 100%)}
+.tonight .art span{position:absolute;left:14px;bottom:8px;z-index:2;font:italic 800 26px/1 'Barlow Condensed';text-transform:uppercase}
+.shelf{background:linear-gradient(180deg,#1b1713,#120f0c);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;border:1px solid #2c241b}
+.cups{display:flex;gap:10px;align-items:flex-end;min-height:76px;border-bottom:3px solid #3a2c1f;padding-bottom:6px;overflow-x:auto}
+.cup{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:70px;font-size:10px;color:#cdb892;text-align:center}
+.cup svg{width:44px;height:52px}.cup.new{animation:glow 1.6s ease-in-out 2}
+@keyframes glow{50%{filter:drop-shadow(0 0 10px #f3c552)}}
+.cup.empty{opacity:.35}
+.news{display:flex;flex-direction:column;background:var(--panel);border-radius:14px}
+.news .it{padding:11px 14px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:3px}.news .it:first-child{border-top:0}
+.news .it b{font:800 18px/1.1 'Barlow Condensed';text-transform:uppercase}.news .it small{color:var(--mute);font-size:12px}
+.post{display:flex;gap:10px;padding:12px 14px;background:var(--panel);border-radius:14px;align-items:flex-start}
+.post .av{width:44px;height:44px;border-radius:50%;background:#333 center/cover;flex:none}
+.post b{font-weight:700}.post small{color:var(--mute)}.post p{margin:3px 0 0}
+.oom{background:var(--panel);border-radius:14px;padding:6px 0}
+.oom div{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;padding:7px 14px;font-size:13px;align-items:center}
+.oom .me{background:#232830;font-weight:700}.oom .up{color:var(--good);font-size:11px}.oom .dn{color:#f08a72;font-size:11px}
+.wire{background:var(--panel);border-radius:14px;padding:4px 0}
+.wire div{padding:9px 14px;border-top:1px solid var(--rule);font-size:13px;color:#d9dde3}.wire div:first-child{border-top:0}.wire small{color:var(--mute)}
+.nav{display:flex;gap:8px;padding:8px 14px;border-top:1px solid #1a1e23;background:#0a0b0d;opacity:.72}.nav:hover{opacity:1}
+.nav .ghost{flex:1;padding:9px}.nav .step{flex:2;display:flex;align-items:center;justify-content:center}
+.tag2{display:inline-block;font:700 11px/1 Inter;letter-spacing:.8px;text-transform:uppercase;padding:5px 7px;border-radius:5px;background:var(--red);color:#fff}
+.entrance{position:relative;border-radius:16px;overflow:hidden;background:#000 center 18%/cover no-repeat;min-height:228px;display:flex;flex-direction:column;justify-content:flex-end}
+.entrance:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.92) 82%)}.entrance>*{position:relative}
+.entrance .ey{padding:0 14px 12px;display:flex;flex-direction:column;gap:2px}.entrance .ey small{font:700 11px/1 Inter;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
+.entrance .ey b{font:italic 800 38px/.95 'Barlow Condensed';text-transform:uppercase}.entrance .ey span{font-size:13px;color:#d9dde3}
+.pick{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.pick .chip{flex:none}
+.vibes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vibe{border-radius:12px;padding:10px 12px;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;color:#fff;filter:saturate(.55)}.vibe.on{filter:none}
+.vibe b{font:800 18px/1 'Barlow Condensed';text-transform:uppercase}.vibe small{font-size:11px;opacity:.85}.vibe.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.cabinet{position:relative;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 62px,rgba(0,0,0,.25) 62px 64px),linear-gradient(180deg,#3a2414,#20130a 60%,#140c06);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #3a2c1f}
+.cabinet:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 58%,rgba(255,206,130,.28),rgba(0,0,0,0) 70%),linear-gradient(180deg,rgba(10,7,4,.15),rgba(10,7,4,.35) 45%,rgba(10,7,4,.9))}.cabinet>*{position:relative}
+.cabinet .hd{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline}
+.cabinet .hd b{font:italic 800 24px/1 'Barlow Condensed';text-transform:uppercase}.cabinet .hd span{font-size:12px;color:#e7d3a8}
+.cabinet .cups{border-bottom:4px solid #5a4128;margin:0 12px;padding:0 4px 6px;min-height:0}
+.cabinet .cup{width:62px;font-size:10.5px;color:#f0dfb8}.cabinet .cup svg{width:46px;height:56px}.cabinet .cups{gap:6px;justify-content:space-between}
+.cabinet .last{padding:10px 14px 12px;font-size:12px;color:#e7d3a8}
+.rival{background:var(--panel);border-left:3px solid #7a2a33;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.rival .av{width:52px;height:52px;border-radius:50%;background:#333 center/cover;flex:none;border:2px solid #7a2a33}
+.rival .q{font:700 16px/1.2 'Barlow Condensed';font-style:italic}.rival small{color:#c98a90;font-size:11px;letter-spacing:.8px;text-transform:uppercase;font-weight:700}
+.ladder{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.ladder .pos{font:800 40px/1 'Barlow Condensed'}.ladder .gap{font-size:13px;color:#d9dde3}.ladder .gap b{color:#fff}.ladder .mv{font:700 13px/1 Inter;color:var(--good)}
+.ticker{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0;font-size:12px;color:var(--mute)}.ticker div:before{content:"● ";color:var(--dim)}
+.headline{background:#f4f1ea;color:#111;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.headline small{font:800 11px/1 Inter;letter-spacing:1.2px;color:var(--red2);text-transform:uppercase}.headline b{font:800 24px/1 'Barlow Condensed';text-transform:uppercase}.headline span{font-size:12px;color:#444}
+.champ .top{box-shadow:inset 0 -2px 0 var(--gold)}.champ .tabs span.on{border-color:var(--gold)}
+.d16{font:italic 800 84px/.9 'Barlow Condensed';color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.7);text-align:center}
+.shelf2{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:0 10px;padding:0 4px;border-bottom:5px solid #6a4a2c;box-shadow:0 6px 10px -4px rgba(0,0,0,.8)}
+.tr{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0}.tr img{display:block;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.tr.lock img{filter:brightness(0) opacity(.38)}.tr.hero img{filter:drop-shadow(0 0 16px rgba(255,205,110,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.trl{display:flex;justify-content:center;gap:4px;margin:4px 10px 0}.trl span{flex:1 1 0;font-size:10px;color:#e8d6ae;text-align:center;line-height:1.15}.trl span.lock{color:#8c7b5d}
+.versus{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:100%}.versus>div{background:#000 center 30%/cover no-repeat}
+.versus .vs{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:italic 800 56px/1 'Barlow Condensed';color:#fff;text-shadow:0 4px 18px #000}
+.polaroid{background:#f4f1ea;padding:10px 10px 12px;border-radius:6px;transform:rotate(-1.5deg);box-shadow:0 10px 30px rgba(0,0,0,.6);color:#111}
+.polaroid .ph{aspect-ratio:4/5;background:#000 50% 22%/150% no-repeat}.polaroid b{display:block;font:italic 800 26px/1 'Barlow Condensed';text-transform:uppercase;margin-top:8px}
+.polaroid .row{display:flex;justify-content:space-between;font:600 12px/1.3 Inter;color:#333;margin-top:4px}
+.hl{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center}.hl i{height:84px;border-radius:8px;background:#000 center 20%/cover}
+.res{display:flex;gap:6px;justify-content:center}.res span{font-size:11px;color:#8b939e;align-self:center}
+.fade{animation:fin .45s ease}@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+</style>
+
+<div class="stage">
+  <div class="switch" role="tablist" aria-label="Prototype flows">
+    <button data-flow="night" class="on">First night back</button><button data-flow="final">Palace final</button><button data-flow="home">Career home</button>
+  </div>
+  <div class="res" id="res"><span>Debut result:</span><button class="chip on" data-res="win" style="padding:6px 11px;font-size:12px">Won</button><button class="chip" data-res="loss" style="padding:6px 11px;font-size:12px">Lost</button></div>
+  <div class="phone"><div class="scr" id="scr"></div><div class="nav"><button class="ghost" id="back">‹ Back</button><span class="step" id="step"></span><button class="ghost" id="fwd">Next ›</button></div></div>
+</div>
+
+<script>
+{
+const A = __ASSETS__;
+const $ = s => document.querySelector(s);
+const CUP = (c = '#e0b552') => `<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M12 4h20v10a10 10 0 0 1-20 0z" fill="${c}"/><path d="M12 7H5a6 6 0 0 0 7 8M32 7h7a6 6 0 0 1-7 8" fill="none" stroke="${c}" stroke-width="2.5"/><rect x="19" y="24" width="6" height="10" fill="${c}"/><rect x="12" y="34" width="20" height="6" rx="1" fill="${c}"/><rect x="9" y="40" width="26" height="8" rx="1" fill="#3a2a1c"/></svg>`;
+const SHIELD = c => `<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 3 L40 9 V24 C40 36 31 44 22 48 C13 44 4 36 4 24 V9 Z" fill="${c}"/><path d="M22 9 L34 13 V24 C34 32 28 38 22 41" fill="none" stroke="#fff" stroke-opacity=".35"/></svg>`;
+const shell = (body, o = {}) => { const { bank = '$95', lv = 2, champ = false } = o; return `<div class="${champ ? 'champ' : ''}"><div class="top"><span class="logo">TOPS</span><span class="who">Lee<small>Lv ${lv}${champ ? ' · World Champion' : ''}</small></span><span class="bank">${bank}</span></div>
+  <div class="tabs">${['circuit', 'money', 'shop', 'locker', 'practice'].map(t => `<span class="${t === 'circuit' ? 'on' : ''}">${t}</span>`).join('')}</div><div class="pad fade">${body}</div></div>`; };
+const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#e0b552', '#fff', '#e1262c', '#f3d27a'][i % 4]};animation-delay:${(i * .17) % 2.6}s;animation-duration:${2.2 + (i % 5) * .3}s"></i>`).join('')}</div>`;
+const LOOKS = { Kai: 'hero', Ray: 'hero', Tama: 'hero', Mia: 'hero', Dazza: 'hero' };
+const SONGS = [['Mr. Brightside', 'Big singalong', '#7a1f2a,#2a0d12'], ['Seven Nation Army', 'Stadium chant', '#1f3b7a,#0d152a'], ['Walk-On Energy', 'Lee’s own track', '#7a5a1f,#2a1d0d'], ['Late-night Lounge', 'Cool and smooth', '#1f6a5a,#0d2a24']];
+let nick = 'Leemo', song = 'Mr. Brightside', look = 'Kai', res = 'win';
+const H = { kauri_league: .36, kauri_cup: .27, rsa_shield: .38, waitakere_open: .28, dpnz: .55, sid_waddell: .95 };
+const TN = { kauri_league: 'League night', kauri_cup: 'Kauri Cup', rsa_shield: 'RSA Club', waitakere_open: 'Waitākere Open', dpnz: 'DPNZ Tour', sid_waddell: 'World title' };
+/* ---------- FIRST NIGHT BACK ---------- */
+const NIGHT = [
+  () => `<div class="full" style="background-image:url(${A.arena})"><div class="fx"><span class="kick">Season 4</span><span class="big">Legends</span>
+      <span class="lead">Everyone starts again at the Kauri Arms. Every final and every rival from here is yours.</span>
+      <div class="card cpad" style="background:rgba(22,26,31,.85)"><span class="kick" style="color:var(--gold)">Hall of Fame · Season 3</span><span>David reached the Worlds · best leg 9 darts</span></div>
+      <button class="primary" data-go><b>Start your career</b><small>Build your entrance, then your first night</small></button></div></div>`,
+  () => shell(`<div class="entrance" style="background-image:url(${A[LOOKS[look]]})"><div class="ey"><small>Tonight you walk on as</small><b>Lee “${nick}”</b><span>♪ ${song}</span></div></div>
+      <div class="pick" aria-label="Look">${Object.keys(LOOKS).map(x => `<button class="chip ${x === look ? 'on' : ''}" data-look="${x}">${x}</button>`).join('')}</div>
+      <div class="sh"><h3>Nickname</h3><span>The MC shouts it</span></div>
+      <div class="pick">${['Leemo', 'The Westie Wizard', 'The Lid', 'Your own…'].map(x => `<button class="chip ${x === nick ? 'on' : ''}" data-nick="${x}">${x}</button>`).join('')}</div>
+      <div class="sh"><h3>Walk-on song</h3><span>Tap to hear it</span></div>
+      <div class="vibes">${SONGS.map(([n, d, g]) => `<button class="vibe ${n === song ? 'on' : ''}" data-song="${n}" style="background:linear-gradient(135deg,${g})"><b>${n}</b><small>▶ ${d}</small></button>`).join('')}</div>
+      <button class="primary" data-go><b>That’s my entrance</b><small>Change it any time in the Locker</small></button>`),
+  () => `<div class="full" style="background-image:url(${A.bigmal});background-position:50% 25%"><div class="fx"><span class="kick">Kauri Arms · side room</span><span class="big" style="font-size:38px">Loosen up with Big Mal</span>
+      <span class="lead">“Been a while, eh? Hold, let it come back, let go when it feels right.”</span>
+      <div style="display:flex;gap:8px">${[['Ton!', 'best visit'], ['60', 'best visit'], ['81', 'best visit']].map(([v, l], i) => `<div class="card" style="flex:1;background:rgba(22,26,31,.88)"><div class="cpad" style="align-items:center;gap:2px"><span class="step">Leg ${i + 1}</span><b style="font:800 28px 'Barlow Condensed';color:${i ? '#fff' : 'var(--gold)'}">${v}</b></div></div>`).join('')}</div>
+      <button class="primary" data-go><b>Into the league night</b><small>8 players · best of 3</small></button><button class="ghost" data-go style="border-color:#555b63">Skip the warm-up</button></div></div>`,
+  () => `<div class="full" style="background-image:url(${A.pubwalk});background-position:50% 30%"><div class="fx">
+      <div class="chalk"><small>Kauri Arms league night · debut</small><div class="nm">LEE “${nick.toUpperCase()}”</div><small>♪ ${song} · Henderson</small></div>
+      <span class="lead">“Making his debut tonight… Leeeee ${nick}!”</span>
+      <button class="primary" data-go><b>Walk on</b><small>Tap to skip any walk-on</small></button></div></div>`,
+  () => `<div class="versus"><div style="background-image:url(${A.hero})"></div><div style="background-image:url(${A.bigmal});background-position:76% 28%"></div><span class="vs">v</span>
+      <div class="fx" style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0),#000 30%);padding-top:60px">
+      <div class="chalk"><small>Kauri Arms · round 1 of 3</small><div class="tape" style="margin-top:8px"><span class="hd">${nick}</span><span></span><span class="hd">Big Mal</span>
+        <span class="v">debut</span><span class="l">Average</span><span class="v">52</span><span class="v">0</span><span class="l">Wins here</span><span class="v">212</span></div></div>
+      <button class="primary" data-go><b>Game on</b><small>Best of 3 legs · Big Mal throws first</small></button></div></div>`,
+  () => res === 'loss' ? `<div class="full" style="background-image:url(${A.pub});background-position:50% 40%"><div class="fx"><span class="tag2" style="align-self:flex-start;background:#3a414b">Debut · Kauri Arms</span><span class="big">Out in<br>the semis</span>
+      <span class="lead">Big Mal edged it 2–1. One night in, plenty to come.</span>
+      <div class="card cpad" style="background:rgba(22,26,31,.88)"><div style="display:flex;justify-content:space-between"><span>Prize</span><b>$10</b></div><div style="display:flex;justify-content:space-between"><span>Pub ranking</span><b>5th · up 7</b></div><div style="display:flex;justify-content:space-between"><span>Best visit</span><b>100</b></div></div>
+      <button class="primary" data-go><b>See your career</b><small>Kauri Cup is Thursday</small></button></div></div>` : `<div class="full" style="background-image:url(${A.pubwin});background-position:50% 30%">${confetti()}<div class="fx"><span class="tag2" style="align-self:flex-start">Debut · Kauri Arms</span><span class="big">First night.<br>First win.</span>
+      <span class="lead">Your name goes on the chalkboard. Night one of your career.</span>
+      <div class="card cpad" style="background:rgba(22,26,31,.88)"><div style="display:flex;justify-content:space-between"><span>Prize</span><b>$40</b></div><div style="display:flex;justify-content:space-between"><span>Pub ranking</span><b>2nd · up 10</b></div><div style="display:flex;justify-content:space-between"><span>Best visit</span><b>140</b></div></div>
+      <button class="primary" data-go><b>Put it in your cabinet</b><small>Your first title</small></button></div></div>`,
+  () => res === 'loss' ? homeLoss() : homePub(true)
+];
+const cabinet = (won, hero, title, n, last, tall) => { const ids = Object.keys(H); const px = id => Math.round((tall ? 175 : 150) * (.42 + .58 * H[id] / .95) * (id === hero ? 1.12 : 1));
+  return `<div class="cabinet" style="min-height:${tall ? 300 : 250}px"><div class="hd"><b ${title !== 'Your cabinet' ? 'style="color:var(--gold)"' : ''}>${title}</b><span>${n}</span></div>
+    <div class="shelf2">${ids.map(id => `<div class="tr ${won.includes(id) ? (id === hero ? 'hero' : '') : 'lock'}"><img alt="${TN[id]}${won.includes(id) ? '' : ' (not won yet)'}" src="${A['t_' + id]}" style="height:${px(id)}px"></div>`).join('')}</div>
+    <div class="trl">${ids.map(id => `<span class="${won.includes(id) ? '' : 'lock'}">${TN[id]}</span>`).join('')}</div><div class="last">${last}</div></div>`; };
+function homePub(fresh) { return shell(`<div class="tonight"><div class="art" style="background-image:url(${A.pubbar})"><span>Kauri Cup · Thursday</span></div><div class="cpad"><span class="lead">16 players. Win it and you go up to the Club.</span><span class="step">You’re 2nd in the pub · 15 pts behind Shazza <b style="color:var(--good)">▲10</b></span>
+      <button class="primary" data-toast="Booked: Kauri Cup"><b>Book it · $10</b><small>Leaves $85</small></button></div></div>
+    ${cabinet(['kauri_league'], fresh ? 'kauri_league' : '', 'Your cabinet', '1 title', 'Latest: League night · Kauri Arms · on debut')}
+    <div class="rival"><div class="av" style="background-image:url(${A.bigmal})"></div><div><small>Your rival · Big Mal</small><div class="q">“Lucky double 8. See you Thursday, ${nick}.”</div></div></div>
+    <div class="headline"><small>The Back Page</small><b>${nick} wins on debut</b><span>A 140 and a 2–1 over Big Mal in the final</span></div>
+    <div class="ticker"><div>Hayden reached the Club last night</div><div>Luke Littler wins in Leicester</div></div>`); }
+function homeLoss() { return shell(`<div class="tonight"><div class="art" style="background-image:url(${A.pubbar})"><span>Kauri Cup · Thursday</span></div><div class="cpad"><span class="lead">16 players. Win it and you go up to the Club.</span><span class="step">You’re 5th in the pub · 30 pts behind Shazza <b style="color:var(--good)">▲7</b></span>
+      <button class="primary" data-toast="Booked: Kauri Cup"><b>Book it · $10</b><small>Leaves $55</small></button></div></div>
+    ${cabinet([], '', 'Your cabinet', 'empty for now', 'Your first title is waiting. The Kauri Cup is Thursday.')}
+    <div class="rival"><div class="av" style="background-image:url(${A.bigmal})"></div><div><small>Your rival · Big Mal</small><div class="q">“Unlucky, ${nick}. Same again Thursday?”</div></div></div>
+    <div class="headline"><small>The Back Page</small><b>Big Mal spoils the debut</b><span>${nick} goes out 2–1 in the semis, with a 100 to remember</span></div>
+    <div class="ticker"><div>Hayden reached the Club last night</div><div>Luke Littler wins in Leicester</div></div>`, { bank: '$65' }); }
+function homeChamp() { const W = ['kauri_league', 'kauri_cup', 'rsa_shield', 'waitakere_open', 'dpnz', 'sid_waddell'];
+  return shell(`<span class="kick" style="color:var(--gold);text-align:center">The morning after · Tonight goes back on top next week</span>
+    ${cabinet(W, 'sid_waddell', 'World Champion', '9 titles', 'Latest: The Sid Waddell Trophy · 7–5 v Littler · D16', true)}
+    <div class="tonight"><div class="art" style="background-image:url(${A.palace})"><span>Champion’s week off</span></div><div class="cpad"><span class="step">2nd on the Order of Merit · $0.5m behind Littler <b style="color:var(--good)">▲29</b></span><button class="primary" data-toast="Messages: 3 invites"><b>See your invites</b><small>Premier League · Grand Slam · NZ Masters</small></button></div></div>
+    <div class="rival"><div class="av" style="background-image:url(${A.nuke})"></div><div><small>Your rival · Luke Littler</small><div class="q">“Fair play. Rematch at the Premier League.”</div></div></div>
+    <div class="headline hl"><div style="display:flex;flex-direction:column;gap:4px"><small>The Back Page</small><b>Pub to Palace in one season</b><span>${nick} beats Littler 7–5 · 104.2 average</span></div><i style="background-image:url(${A.lift})"></i></div>
+    <div class="ticker"><div>Hall of Fame: first mate to win the Worlds</div><div>Hayden reached the Club</div></div>`, { bank: '$1,120,400', lv: 41, champ: true }); }
+/* ---------- THE PALACE FINAL ---------- */
+const FINAL = [
+  () => `<div class="versus"><div style="background-image:url(${A.hero})"></div><div style="background-image:url(${A.nuke})"></div><div class="fx" style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0),#000 32%);padding-top:70px"><span class="kick" style="color:var(--gold)">World final · Sunday</span><span class="big">You v Littler</span>
+      <span class="lead">The biggest night in TOPS. First to 7 sets.</span>
+      <div class="card cpad" style="background:rgba(22,26,31,.88)"><div class="tape"><span class="hd">You</span><span></span><span class="hd">Littler</span><span class="v">101.8</span><span class="l">Average</span><span class="v">104.9</span><span class="v">1</span><span class="l">Wins v him</span><span class="v">2</span></div></div>
+      <button class="primary" data-go><b>To the Palace</b><small>The Back Page: “Can anyone stop the Nuke?”</small></button></div></div>`,
+  () => `<div class="full" style="background-image:url(${A.trophy})"><div class="fx"><span class="kick" style="color:var(--gold)">Alexandra Palace</span><span class="big">The final</span>
+      <span class="lead">The Sid Waddell Trophy.</span><button class="primary" data-go><b>Bring them on</b><small>Tap to skip</small></button></div></div>`,
+  () => `<div class="full" style="background-image:url(${A.palacewalk});background-position:50% 30%"><div class="fx">
+      <div class="namecard"><span class="nn">“${nick}”</span><span class="nm">Lee</span><div class="st"><span>Henderson, NZ</span><span>Average <b>101.8</b></span><span>♪ ${song}</span></div></div>
+      <span class="lead">“From Henderson, New Zealand… ${nick.toUpperCase()}!”</span>
+      <button class="primary" data-go><b>Game on</b><small>Littler throws first</small></button></div></div>`,
+  () => `<div class="full" style="background-image:url(${A.palace});background-position:50% 30%"><div style="position:absolute;top:12px;left:12px;right:12px">
+      <div class="score"><div class="h">WORLD FINAL</div><div class="h t">SETS</div><div class="h t">LEGS</div><div class="h t">LEFT</div>
+        <div class="n">${nick}</div><div class="t">6</div><div class="t">2</div><div class="t on">32</div><div class="n">Littler</div><div class="t">6</div><div class="t">2</div><div class="t">40</div></div></div>
+      <div class="fx"><span class="kick" style="text-align:center;color:var(--gold)">Match dart</span><div class="d16">D16</div>
+      <button class="primary" data-go><b>Throw</b><small>For the world title</small></button></div></div>`,
+  () => `<div class="full" style="background:radial-gradient(55% 40% at 50% 34%,rgba(255,214,140,.35),rgba(0,0,0,0) 70%),url(${A.palacewalk}) 50% 40%/cover">${confetti()}<img src="${A.t_sid_waddell}" alt="The Sid Waddell Trophy" style="position:absolute;left:50%;top:7%;height:44%;transform:translateX(-50%);filter:drop-shadow(0 0 30px rgba(255,210,120,.6))"><div class="fx"><span class="tag2" style="align-self:flex-start;background:var(--gold);color:#111">7–5 · double 16</span><span class="big" style="font-size:54px">World<br>Champion</span>
+      <div class="card cpad" style="background:rgba(22,26,31,.88)"><div style="display:flex;justify-content:space-between"><span>Prize</span><b>$1,000,000</b></div><div style="display:flex;justify-content:space-between"><span>Final average</span><b>104.2</b></div></div>
+      <button class="primary" data-go><b>Lift the trophy</b></button></div></div>`,
+  () => `<div class="full" style="background-image:url(${A.lift});background-position:50% 20%">${confetti()}<div class="fx" style="align-items:center;text-align:center"><span class="big" style="font-size:40px">The Sid Waddell Trophy</span>
+      <button class="primary" data-go><b>Into your cabinet</b></button></div></div>`,
+  () => shell(`${cabinet(['kauri_league', 'kauri_cup', 'rsa_shield', 'waitakere_open', 'dpnz', 'sid_waddell'], 'sid_waddell', 'Your cabinet', '9 titles', 'New: The Sid Waddell Trophy · Season 4 · 7–5 v Luke Littler', true)}
+      <span class="lead" style="text-align:center">It stays there for good.</span>
+      <button class="primary" data-go><b>Your champion’s photo</b><small>Save it or send it to the group</small></button>`, { bank: '$1,120,400', lv: 41, champ: true }),
+  () => shell(`<div class="polaroid"><div class="ph" style="background-image:url(${A.lift})"></div><b>Lee “${nick}” · World Champion</b><div class="row"><span>7–5 v Luke Littler</span><span>Won on D16</span></div><div class="row"><span>104.2 average · six 180s</span><span>Season 4 · TOPS</span></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="ghost" data-toast="Saved to your photos">Save</button><button class="ghost" data-toast="Share sheet opens">Share</button></div>
+      <button class="primary" data-go><b>Back to your career</b></button>`, { bank: '$1,120,400', lv: 41, champ: true }),
+  () => homeChamp()
+];
+const FLOWS = { night: NIGHT, final: FINAL, home: [() => homePub(false), () => homeChamp()] };
+const LABEL = { night: ['Splash', 'Your entrance', 'Warm-up', 'Walk-on', 'Tale of the tape', 'First win', 'Career home'], final: ['Final week', 'The final', 'Walk-on', 'Match dart', 'Champion', 'Trophy lift', 'Cabinet', 'Photo', 'Career home'], home: ['After night 1', 'As champion'] };
+let flow = 'night', i = 0;
+function render() { const f = FLOWS[flow]; $('#res').hidden = flow !== 'night'; i = Math.max(0, Math.min(f.length - 1, i)); $('#scr').innerHTML = f[i](); $('#scr').scrollTop = 0;
+  $('#step').textContent = `${i + 1} / ${f.length} · ${LABEL[flow][i]}`; $('#back').disabled = i === 0; $('#fwd').disabled = i === f.length - 1; $('#back').style.opacity = i === 0 ? .35 : 1; $('#fwd').style.opacity = i === f.length - 1 ? .35 : 1; }
+function toast(t) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:absolute;left:14px;right:14px;bottom:70px;z-index:9;background:#f4f5f7;color:#0d0f12;border-radius:12px;padding:12px 14px;font-weight:600'; $('.phone').appendChild(el); }
+  el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2000); }
+document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.flow) { flow = d.flow; i = 0; document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === t)); render(); return; }
+  if (t.id === 'back') { i--; render(); return; } if (t.id === 'fwd' || t.hasAttribute('data-go')) { i++; render(); return; }
+  if (d.look) { look = d.look; render(); return; } if (d.nick) { nick = d.nick === 'Your own…' ? 'Leemo' : d.nick; render(); return; } if (d.song) { song = d.song; render(); toast('♪ ' + song + ' (preview)'); return; }
+  if (d.res) { res = d.res; document.querySelectorAll('[data-res]').forEach(b => b.classList.toggle('on', b === t)); render(); return; }
+  if (d.toast) toast(d.toast); });
+render();
+}
+</script>
