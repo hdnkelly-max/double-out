@@ -1,7 +1,7 @@
 @font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
-   Everything is under body.s4m, which only tc/s4match.js sets, and only in a one-on-one match against the computer.
+   Everything is under body.s4m, which only tc/s4bug.js sets, and only in a one-on-one match against the computer.
    Rule zero: nothing on the board pane, nothing animating while aiming, and nothing that takes a touch except the Routes button. */
 body.s4m{--s4mhd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--s4mhb:Inter,Barlow,system-ui,-apple-system,sans-serif}
 /* the old pieces the bug replaces: scoreboard, HR chip and route bar on the board, the event block in the top strip, the corner brackets */

@@ -1,4 +1,4 @@
-// S4 match screen (tc/s4match.js): the TV score bug, behind the S4 flag. node tests/s4-match.js [dir]  -> PASS/FAIL
+// S4 match screen (tc/s4bug.js): the TV score bug, behind the S4 flag. node tests/s4-bug.js [dir]  -> PASS/FAIL
 // OFF: nothing changes (no body.s4m, no bug). ON, at 390, 360 and 430, in a career match against the computer:
 //   the bug shows both players, legs and score left exactly as the game state has them; the board pane carries no text (HR chip and
 //   route bar gone); nothing in the bug is wider than the screen or clipped; the opponent's turn never shows my route; the accent-filled
@@ -61,7 +61,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
     o.aimWrites = await p.evaluate(() => { window.__mo.disconnect(); return window.__mut; }); if (o.aimWrites) fail.push(`ON ${W}: aiming wrote to the bug/page ${o.aimWrites} times`);
     // rendering draws no random numbers and changes no game state
     o.pure = await p.evaluate(() => { const snap = () => JSON.stringify({ p: S.p.map(x => [x.score, x.legs, x.darts, x.pts, x.t180]), cur: S.cur, dart: S.dart, visit: S.visit, plan: S.plan, aim: S.aim, sway: S.sway, hr: S.hr, ro: !!(window.LOOK && LOOK.routesOpen), pref: save.prefDbl });
-      const R = Math.random; let n = 0; Math.random = function () { n++; return R.apply(this, arguments); }; const a = snap(); for (let i = 0; i < 5; i++) TOPS_S4MATCH.render(); const b2 = snap(); Math.random = R; return { rand: n, same: a === b2 }; });
+      const R = Math.random; let n = 0; Math.random = function () { n++; return R.apply(this, arguments); }; const a = snap(); for (let i = 0; i < 5; i++) TOPS_S4BUG.render(); const b2 = snap(); Math.random = R; return { rand: n, same: a === b2 }; });
     if (o.pure.rand || !o.pure.same) fail.push(`ON ${W}: rendering touched the game ${JSON.stringify(o.pure)}`);
     // on a finish: my route with the double last, and Routes opens the sheet above the bug
     s = { a: 96, b: 140, la: 1, lb: 1, lt: 121 }; await set(p, s); r = await read(p); o.checkout = { ft: r.ftTxt, rtbHit: r.rtbHit };
@@ -93,6 +93,6 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
   }
   await b.close(); srv.close();
   console.log(JSON.stringify(out).slice(0, 2500));
-  console.log(fail.length ? 's4-match FAIL: ' + fail.join('; ') : 's4-match PASS (bug, board pane clear, no clipping 360/390/430, routes, match-dart gold rule, opponent never shows my route, pure render, no writes while aiming, real visits)');
+  console.log(fail.length ? 's4-bug FAIL: ' + fail.join('; ') : 's4-bug PASS (bug, board pane clear, no clipping 360/390/430, routes, match-dart gold rule, opponent never shows my route, pure render, no writes while aiming, real visits)');
   process.exit(fail.length ? 1 : 0);
 })();

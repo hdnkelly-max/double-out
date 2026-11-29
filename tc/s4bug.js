@@ -94,5 +94,5 @@
   }
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
-  window.TOPS_S4MATCH = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
+  window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
 })();
