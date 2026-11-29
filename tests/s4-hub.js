@@ -69,7 +69,19 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       o.book = await p.evaluate(() => ({ bank: career().bank, live: TOPS_S3._circ().live && TOPS_S3._circ().live.id, match: typeof S !== 'undefined' && !!S && !!S.p }));
       const ev = await p.evaluate(id => TOPS_CIRCUIT.eventOf(id), id).catch(() => null);
       if (o.book.live !== id && !o.book.match) fail.push('ON: Book it did not book the event ' + JSON.stringify(o.book));
+      // piece 2: Money and Practice in the new skin (fresh career: no history yet)
+      await p.evaluate(() => document.querySelector('#rbTabs [data-t="money"]').click()); await p.waitForTimeout(600);
+      o.money = await p.evaluate(() => ({ huge: (document.querySelector('.s4h-huge') || {}).textContent, tix: document.querySelectorAll('.s4h-tix i').length, on: document.querySelectorAll('.s4h-tix i.on').length, tiles: document.querySelectorAll('.s4h-mt').length, rows: document.querySelectorAll('.s4h-tl li').length, go: !!document.querySelector('.s4h-io [data-go="circuit"]'), liveLine: /You're in/.test((document.querySelector('.s4h-io') || {}).textContent || ''), bank: career().bank, hist: (TOPS_S3._circ().history || []).length }));
+      if (o.money.huge !== '$' + o.money.bank || o.money.tix !== 10 || o.money.tiles !== 3 || o.money.rows !== Math.min(30, o.money.hist) || (!o.money.hist && !o.money.go && !o.money.liveLine)) fail.push('ON: Money tab ' + JSON.stringify(o.money));
+      await p.evaluate(() => document.querySelector('#rbTabs [data-t="practice"]').click()); await p.waitForTimeout(600);
+      o.prac = await p.evaluate(() => ({ drills: document.querySelectorAll('.s4h-drill[data-drill]').length, old: document.querySelectorAll('button.rb-row[data-drill]').length, ids: [...document.querySelectorAll('.s4h-drill[data-drill]')].map(b => b.dataset.drill).join(',') }));
+      if (!o.prac.drills || o.prac.old) fail.push('ON: Practice rows ' + JSON.stringify(o.prac));
       for (const t of ['money', 'shop', 'locker', 'practice']) { await p.evaluate(t => { const b = document.querySelector(`#rbTabs [data-t="${t}"]`); if (b) b.click(); }, t).catch(() => {}); await p.waitForTimeout(500); await shot(p, 'hub_' + t + '_390'); }
+      // a reshaped drill row still starts its drill (rb.js's own handler on the same button)
+      await p.evaluate(() => document.querySelector('#rbTabs [data-t="practice"]').click()); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('.s4h-drill[data-drill]').click()); await p.waitForTimeout(2500);
+      o.drill = await p.evaluate(() => ({ drill: !!(typeof S !== 'undefined' && S && S.drill), rb: !document.getElementById('rbApp').hidden }));
+      if (!o.drill.drill) fail.push('ON: tapping a drill row did not start the drill ' + JSON.stringify(o.drill));
     }
     o.pe = pe.slice(0, 3); if (pe.length) fail.push(`ON ${W}: page errors ` + pe.slice(0, 2).join(' | '));
     await ctx.close();

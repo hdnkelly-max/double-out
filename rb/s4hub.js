@@ -1,5 +1,6 @@
 /* S4 hub redesign (Experience's wip/s4/hub, ChatGPT 9.4), built in by Engine behind the S4 test flag (?s4=1, kept in tops_s4).
    Piece 1: the top bar, the tab bar at the bottom, and the Circuit tab (career card with the level ladder, event posters, Results).
+   Piece 2: Money (the same numbers in the new skin) and Practice (rb.js's drill rows reshaped in place). Shop and Locker wait for kit looks-only.
    It keeps every rule, number and action of the menus it dresses: the Circuit's own HTML (rb/s3.js) is reshaped before it goes on the
    page, every button keeps its data-s3* attribute, and rb/s3.js's wire() hooks them up exactly as before. Flag off: nothing installs. */
 (function () {
@@ -93,8 +94,43 @@
     try { posters(f, c, C); } catch (e) { console.warn('s4 hub posters', e); }
     return t.innerHTML;
   }
+  /* ---------- the Money tab (piece 2): the same numbers as rb/s3.js moneyTab(), in the new skin ---------- */
+  const TICKET = SVG('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>');
+  function moneyView() {
+    const C = CI(), c = ST(); if (!C || !c) return null;
+    const L = C.LEVELS[c.level], avg = L.events.reduce((t, e) => t + C.cost(e), 0) / L.events.length, run = avg ? c.bank / avg : 0, trips = Math.max(0, Math.floor(run));
+    const hs = (c.history || []).slice().reverse().slice(0, 30), tin = hs.reduce((t, h) => t + (h.prize || 0), 0), tout = hs.reduce((t, h) => t + (h.cost || 0), 0);
+    let next = null; try { const cal = C.calendar(c), r = recommend(c, C, cal); next = cal.find(e => e.id === r) || null; } catch (e) {}
+    const tix = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.min(10, trips) ? 'on' : ''}"></i>`).join('');
+    const tiles = [[TICKET, 'Pay to play', 'Entry and travel come out when you book'], [ICON.cup, 'Win it back', 'Prize money grows the further you go'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'A new level pays a one-off travel grant']]
+      .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
+    const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
+    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
+      <div class="s4h-tix" aria-hidden="true">${tix}</div>
+      <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level (costs vary)</span><span>Avg trip <b>${money(avg)}</b></span></div>
+      ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
+      ${next ? `<div class="s4h-next"><span>Next entry · ${esc(next.n)}</span><b>${next.funded && !next.cost ? 'Paid' : money(next.cost)}</b></div>` : ''}</section>
+      <span class="s4h-k s4h-sec">Every dollar has a job</span><div class="s4h-mts">${tiles}</div>
+      <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">In and out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
+        ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its money shows here when it's done.</p></div>` : `<div class="s4h-empty"><p>Nothing yet. Your first event shows here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
+  }
   const _view = UI.view;
-  UI.view = function (tab) { const h = _view.apply(this, arguments); if (tab !== 'circuit') return h; try { return reshapeCircuit(h); } catch (e) { console.warn('s4 hub', e); return h; } };
+  UI.view = function (tab) { const h = _view.apply(this, arguments);
+    try { if (tab === 'circuit') return reshapeCircuit(h); if (tab === 'money') return moneyView() || h; } catch (e) { console.warn('s4 hub', e); }
+    return h; };
+  /* ---------- the Practice tab (piece 2): rb.js draws it; reshape its rows in place (their click handlers stay on the same buttons) ---------- */
+  const DICON = { Finishing: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/><path d="M20 8a12 12 0 0 1 11.3 8" fill="none" stroke="#e1262d" stroke-width="3" stroke-linecap="round"/></svg>',
+    Scoring: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><path d="M20 9l3 5h-6z" fill="#fff"/><circle cx="20" cy="22" r="2" fill="rgba(255,255,255,.5)"/></svg>',
+    Consistency: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 21h8l3-6 4 12 3-6h10" fill="none" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+  const PLAY = '<span class="s4h-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>';
+  function practice() { const scr = document.querySelector('#rbMain .rb-scr'); if (!scr) return; const rows = [...scr.querySelectorAll('button.rb-row[data-drill]')]; if (!rows.length || scr.dataset.s4h) return; scr.dataset.s4h = '1';
+    const hero = scr.querySelector('.rb-hero'); if (hero) { hero.classList.add('s4h-dhero'); const k = hero.querySelector('.rb-kick'); if (k) k.remove(); }
+    const darts = rows.map(b => (b.querySelector('small') || {}).textContent || '').map(t => (t.match(/(\d+) darts/) || [])[1]).filter(Boolean);
+    if (darts.length === rows.length && darts.every(d => d === darts[0])) { const k = document.createElement('span'); k.className = 's4h-k s4h-sec'; k.textContent = darts[0] + ' darts each'; rows[0].before(k); }
+    const xp = !!(hero && /earns XP/i.test(hero.textContent));
+    rows.forEach((b, i) => { const sm = b.querySelector('small'), kick = sm ? sm.textContent.split('·')[0].trim() : '', n = (b.querySelector('.rb-t2') || {}).textContent || '', line = (b.querySelector('.rb-sub') || {}).textContent || '',
+        chips = b.querySelector('.rb-chips'), best = chips ? [...chips.children].map(x => x.textContent.trim()).join(' · ') : '';
+      b.className = 's4h-drill' + (xp && i === 0 ? ' xp' : ''); b.innerHTML = `<span class="s4h-dic">${DICON[kick] || DICON.Finishing}</span><span class="s4h-dtx"><span class="s4h-k">${esc(kick)}</span><b>${esc(n)}</b><span>${esc(line.replace(/^\d+ darts\.\s*/, ''))}</span>${best ? `<em>${esc(best)}</em>` : ''}</span>${PLAY}`; }); }
 
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');
@@ -104,8 +140,9 @@
       rg.innerHTML = `<span class="s4h-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acc,#fff)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C2 * p / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${lv}</b></span>`; rg.setAttribute('aria-label', 'Level ' + lv + ', ' + Math.round(p) + '% to the next'); }
     const b = $id('rbBank'); if (b && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', '<i aria-hidden="true"></i>');
     document.querySelectorAll('#rbTabs button[data-t]').forEach(x => { if (!x.querySelector('svg')) x.insertAdjacentHTML('afterbegin', ICON[x.dataset.t] || ''); });
-    a.style.setProperty('--acc', ACC[c ? c.level : 0] || '#f2f2f2'); }
+    a.style.setProperty('--acc', ACC[c ? c.level : 0] || '#f2f2f2');
+    try { const sel = document.querySelector('#rbTabs [aria-selected="true"]'); if (sel && sel.dataset.t === 'practice') practice(); } catch (e) { console.warn('s4 hub practice', e); } }
   const _wire = UI.wire;
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
-  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend };
+  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice };
 })();
