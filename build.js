@@ -2,7 +2,8 @@ const fs=require('fs');
 const eng=fs.readFileSync('engine.js','utf8');let g4=fs.readFileSync('game4.js','utf8');
 /* S4 LAUNCH (Career): the launch's three-line change to game4.js (protected) is applied here ONLY for test/staging builds (TOPS_GAME4_LAUNCH=1);
    for real it's Hayden's edit (wip/s4/game4_launch.patch). Once applied in game4.js, this is a no-op. */
-if(process.env.TOPS_GAME4_LAUNCH==='1')g4=require('./tools/launch/game4_launch.js').apply(g4);
+/* the maintenance build (TOPS_MAINT=1) carries the same edit: it plays the archive on its own slot */
+if(process.env.TOPS_GAME4_LAUNCH==='1'||process.env.TOPS_MAINT==='1')g4=require('./tools/launch/game4_launch.js').apply(g4);
 const g=g4.replace('ENGINE',()=>eng);
 const head=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 const BUILD=String(Date.now());
@@ -69,7 +70,7 @@ const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','ut
    Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
 let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
 /* fail closed (ChatGPT impl r1 P1-6): tools/launch/game4_launch.js gate() */
-if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1');
+if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1'&&process.env.TOPS_MAINT!=='1',process.env.TOPS_MAINT==='1');
 const s4lh=launchSrc?`<script>${launchSrc}</script>\n`:'';
 const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */

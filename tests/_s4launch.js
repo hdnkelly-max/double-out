@@ -1,5 +1,6 @@
 // Shared harness for the S4 launch page tests (s4-launch-flag, -conflict, -hof, -e2e). Not a test itself (CI skips files starting with _).
-// - pages: the normal build, a STAGING page (the game4 launch edit + ?s4launch) and a PRODUCTION page (LAUNCH_ON true, no staging), derived
+// - pages: the normal build, a STAGING page (the game4 launch edit + ?s4launch), a PRODUCTION page (LAUNCH_ON true, no staging) and the
+//   MAINTENANCE page (MAINT on), derived
 //   from index.html next to it so assets resolve, removed on exit
 // - db(): a throwaway database on a LOCAL Postgres (never Supabase) with the Season 3 objects as live, fixtures, migrations B and A, the switch
 // - fake(p): the page's Supabase client runs every call through Postgres as the signed-in player (role authenticated + JWT sub), resolving
@@ -8,6 +9,7 @@ const path = require('path'), fs = require('fs');
 function need(name) { try { return require(name); } catch (e) { try { return require(path.join(process.env.PG_MODULE || '/home/claude/pgtest/node_modules', name)); } catch (e2) { return null; } } }
 const U = { u1: '11111111-1111-4111-8111-111111111111', u2: '22222222-2222-4222-8222-222222222222', u3: '33333333-3333-4333-8333-333333333333', u4: '44444444-4444-4444-8444-444444444444',
   u5: '55555555-5555-4555-8555-555555555555', u6: '66666666-6666-4666-8666-666666666666' };
+let H_MAINT_OK = false;
 module.exports = async function harness(dir, tag) {
   const f = [], allPages = [], ctxs = [], files = [];
   const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
@@ -15,12 +17,15 @@ module.exports = async function harness(dir, tag) {
   if (G.status(html) === 'none') html = G.apply(html);
   const stg = html.replace('const STAGING = false;', 'const STAGING = true;'), prod = stg.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;');
   if (G.status(stg) !== 'applied' || !stg.includes('const STAGING = true;') || !prod.includes('const LAUNCH_ON = true;')) throw new Error('could not make the staging/production pages');
-  const PAGES = { normal: 'index.html', staging: 'index_s4launch_' + tag + process.pid + '_s.html', prod: 'index_s4launch_' + tag + process.pid + '_p.html' };
-  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); files.push(PAGES.staging, PAGES.prod);
+  // the MAINTENANCE build (TOPS_MAINT=1): the edit + MAINT on, never staging
+  const maint = prod.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;').replace('const MAINT = false;', 'const MAINT = true;');
+  H_MAINT_OK = maint.includes('const MAINT = true;');   // checked by the test that opens it
+  const PAGES = { normal: 'index.html', staging: 'index_s4launch_' + tag + process.pid + '_s.html', prod: 'index_s4launch_' + tag + process.pid + '_p.html', maint: 'index_s4launch_' + tag + process.pid + '_m.html' };
+  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maint); files.push(PAGES.staging, PAGES.prod, PAGES.maint);
   process.on('exit', () => files.forEach(x => { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }));
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;
-  const H = { f, ok, U, b, PAGES, own: () => own, url: () => url };
+  const H = { f, ok, U, b, PAGES, own: () => own, url: () => url, maintOk: () => H_MAINT_OK };
   // ---------- the database ----------
   H.db = async ({ s3saves = [], s3players = [], preseason = true, launch = true } = {}) => {
     pg = need('pg'); const ADMIN = process.env.TOPS_PG || 'postgres://postgres@%2Ftmp:54329/postgres';
@@ -59,6 +64,7 @@ module.exports = async function harness(dir, tag) {
     await p.addInitScript(init => { try { localStorage.setItem('tops_s3_welcome', '1'); for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch (e) {} }, init || {});
     await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 });
     await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); return p; };
+  H.goto = async (p, page, qs) => { await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TOPS_LAUNCH !== undefined, null, { timeout: 180000 }); await p.waitForTimeout(800); };
   H.reload = async p => { await p.reload({ timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); };
   H.fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__drop = {}; window.__calls = [];
     const call = async (kind, name, a) => { window.__calls.push(name); if (window.__fail[name] > 0) { window.__fail[name]--; throw new Error('net down'); }

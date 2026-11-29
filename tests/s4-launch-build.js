@@ -4,6 +4,7 @@
 //   3 the launch on + the edit -> builds; the launch off + no edit -> builds (today)
 //   4 the staging override (?s4launch=1) is compiled in only for staging builds
 //   5 the patch file for Hayden is exactly apply() (git apply --check against game4.js)
+//   6 the maintenance build (TOPS_MAINT=1) needs the edit, is never also a staging build, and only it has MAINT on
 // usage: node tests/s4-launch-build.js [dir]
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const G = require(path.join(dir, 'tools/launch/game4_launch.js'));
@@ -16,6 +17,10 @@ if (!throws(() => G.gate(launch, half, false)) || !throws(() => G.gate(on, half,
 if (throws(() => G.gate(on, patched, false)) || throws(() => G.gate(launch, g4, false)) || throws(() => G.gate(launch, patched, false))) f.push('3 the good combinations build');
 const prod = G.gate(launch, g4, false), stg = G.gate(launch, g4, true);
 if (!/const STAGING = false;/.test(prod) || !/const STAGING = true;/.test(stg)) f.push('4 staging only in staging builds');
+// 6 the maintenance build: needs the game4 edit, never staging too, compiles MAINT in only for it
+if (!throws(() => G.gate(launch, g4, false, true)) && G.status(g4) !== 'applied') f.push('6 a maintenance build without the game4 edit must not build');
+if (!throws(() => G.gate(launch, patched, true, true))) f.push('6 maintenance + staging must not build');
+const mt = G.gate(launch, patched, false, true); if (!/const MAINT = true;/.test(mt) || !/const STAGING = false;/.test(mt) || /const MAINT = true;/.test(G.gate(launch, patched, false)) || /const MAINT = true;/.test(stg)) f.push('6 MAINT only in the maintenance build');
 if (G.status(g4) === 'applied') { /* already applied in game4.js: the patch is history */ }
 else { const r = require('child_process').spawnSync('git', ['apply', '--check', path.join(dir, 'wip/s4/game4_launch.patch')], { cwd: dir, encoding: 'utf8' });
   if (r.status !== 0) f.push('5 the patch applies to game4.js: ' + r.stderr); }

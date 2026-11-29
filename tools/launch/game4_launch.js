@@ -17,10 +17,15 @@ function apply(src) {
   return src; }
 // the build's launch gate (build.js): fail closed. A half-patched game4.js never builds; LAUNCH_ON true needs the game4 edit; the staging
 // override (?s4launch=1) is compiled in only for staging builds. Returns tc/launch.js as it ships.
-function gate(launchSrc, g4src, staging) {
+function gate(launchSrc, g4src, staging, maint) {
   const st = status(g4src);
   if (st === 'partial') throw new Error('build: game4.js is partly patched for the S4 launch');
   if (/const LAUNCH_ON = true/.test(launchSrc) && st !== 'applied') throw new Error('build: tc/launch.js LAUNCH_ON is true but game4.js lacks the launch edit (wip/s4/game4_launch.patch)');
-  if (!/const LAUNCH_ON = (true|false);/.test(launchSrc) || !/const STAGING = false;/.test(launchSrc)) throw new Error('build: tc/launch.js switches not found');
-  return staging ? launchSrc.replace('const STAGING = false;', 'const STAGING = true;') : launchSrc; }
+  if (!/const LAUNCH_ON = (true|false);/.test(launchSrc) || !/const STAGING = false;/.test(launchSrc) || !/const MAINT = false;/.test(launchSrc)) throw new Error('build: tc/launch.js switches not found');
+  // the maintenance build (TOPS_MAINT=1): needs the game4 edit (it plays the archive on its own slot), never a staging build
+  if (maint && st !== 'applied') throw new Error('build: the maintenance build needs the game4 launch edit (wip/s4/game4_launch.patch)');
+  if (maint && staging) throw new Error('build: a build is maintenance or staging, not both');
+  let out = staging ? launchSrc.replace('const STAGING = false;', 'const STAGING = true;') : launchSrc;
+  if (maint) out = out.replace('const MAINT = false;', 'const MAINT = true;');
+  return out; }
 module.exports = { apply, status, gate, EDITS };
