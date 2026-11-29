@@ -32,7 +32,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
         Object.keys(ex).forEach(key => { if (l[key] !== ex[key]) f.push(`1 match ${i + 1} ${key}: ${JSON.stringify(l[key])} (expected ${JSON.stringify(ex[key])})`); });
         if (l.lg[0] !== (x.won ? m.need : x.ml) || l.lg[1] !== (x.won ? x.ol : m.need)) f.push(`1 match ${i + 1} legs ${l.lg}`); }); }
     if (out.after.week !== 4 || !out.after.gaz || out.after.gaz.length !== 1 || out.after.gnew !== 3 || !out.after.latest || out.after.latest.lead.src.rd !== 'F') f.push('2 the night ends -> one edition for week 3 (a singles week), lead = the final ' + JSON.stringify({ week: out.after.week, n: out.after.gaz && out.after.gaz.length, gnew: out.after.gnew, lead: out.after.latest && out.after.latest.lead }));
-    if (!out.after.rivals || Object.keys(out.after.rivals).join() !== 'nemesis,banker,shadow') f.push('3 rival state read from the log ' + JSON.stringify(out.after.rivals));
+    if (!out.after.rivals || Object.keys(out.after.rivals).join() !== 'nemesis,banker,shadow,emerging') f.push('3 rival state read from the log ' + JSON.stringify(out.after.rivals));
     if (!out.c.first || !out.c.first.show || !out.c.sum || out.c.sum.level !== 0) f.push('4 an S3 player (history) sees the first night back; summary from the save ' + JSON.stringify(out.c));
     out.first2 = await p.evaluate(() => { TOPS_LIVING.markFirst(); return { now: TOPS_LIVING.first(), saved: JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key) || '{}').s4 }; });
     if (out.first2.now.show || !out.first2.saved || !out.first2.saved.firstNightSeen) f.push('4 shown once: the flag is in the saved save ' + JSON.stringify(out.first2));
