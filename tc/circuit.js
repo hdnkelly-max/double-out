@@ -29,8 +29,8 @@
       events: [
         { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2, format: { kind: 'x01', legs: 2, pairs: 'even' } }, /* S4: a pub league: pairs nights on even weeks (singles on odd weeks, so the first night stays singles) */
         /* S4 (?s4=1, Producer 29 Nov): Pub nights in other formats. Money, XP and a trophy; no ranking points and they don't count toward moving up (noRank) */
-        { id: 'pub_killer', n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
-        { id: 'pub_cricket', n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
+        { id: 'pub_killer', off: true, n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
+        { id: 'pub_cricket', off: true, n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
         { id: 'kauri_cup', n: 'The Kauri Cup', where: 'The Kauri Arms', kind: 'ko', size: 16, entry: 10, travel: 0, purse: 600, pts: 150, every: 4, jump: true, field: 2 }
       ] },
     { id: 'club', n: 'Club', s: 'RSA club nights, interclub and the association Open', avg: 65, legs: 3, need: 150, minEv: 2,
@@ -89,6 +89,9 @@
         { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } }
       ] }
   ];
+  // events marked off (S4 Killer / Cricket nights, Hayden 30 Nov) leave every level's list, so no cost, budget, reserve or calendar reads them;
+  // eventOf still finds them for an old save that booked one
+  const INERT = {}; LEVELS.forEach((L, i) => { L.events = L.events.filter(e => { if (!e.off) return true; INERT[e.id] = Object.assign({ level: i }, e); return false; }); });
   // Pro Tour and Trans-Tasman pay prize money into the Order of Merit (two-year, real PDC style), not points
   const OOM_BY_MONEY = { card: true, tt: true };
 
@@ -98,7 +101,7 @@
     const L = LEVELS[level], k = rounds <= 1 ? 1 : round / (rounds - 1); // 0..1
     return Math.round(L.avg + (field || 0) - 6 + 12 * k);
   }
-  const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return null; };
+  const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return INERT[id] ? Object.assign({}, INERT[id]) : null; };
   const cost = e => e.entry + e.travel;
   const shareTotal = size => { let t = 0; ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128'].forEach((f, i) => { const cnt = i === 0 ? 1 : Math.pow(2, i - 1); if (Math.pow(2, i) <= size) t += PURSE_SPLIT[f] * cnt; }); return t; };
   const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (PURSE_SPLIT[fin] || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
@@ -118,7 +121,9 @@
   const cardWon = fin => (S4 ? CARD_FINS_S4 : CARD_FINS).includes(fin);
   const cardBar = () => S4 ? { round: 'L16', short: 'last 16', phrase: 'a last-16 finish' } : { round: 'SF', short: 'semi-final', phrase: 'a semi-final' };
   const atOf = e => S4 && e.s4at != null ? e.s4at : (e.at || 0);   // the week of the year a yearly event is on (the Worlds 0 = weeks 52, 104 ...)
-  const live4 = e => !e.s4 || S4;
+  /* Hayden 30 Nov (Producer 10:12): no Killer and no Cricket in Season 4, 501 only (pairs and sets of 501 are fine). The two pub nights
+     carry off: true and are never on the calendar; their format code stays in the game, inert. */
+  const live4 = e => !e.off && (!e.s4 || S4);
   // is this event on this week? yearly events on their week once per edition; a span event (Premier League nights) every N weeks inside its
   // weeks of the year; everything else: every N weeks, open that week and the next
   const onWeek = (c, e, w) => { w = w == null ? c.week : w; if (!live4(e)) return false;

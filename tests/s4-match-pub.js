@@ -7,6 +7,7 @@
 //   3 Killer, you go out: the night ends for you at once as a loss (one result)
 //   4 the events only exist with ?s4=1, and Killer and Cricket nights never count toward moving up
 // usage: node tests/s4-match-pub.js [dir]
+if (!process.env.TOPS_KILLER_CRICKET) { console.log('PASS (skipped): Killer and Cricket are off in Season 4 (Hayden, 30 Nov): the events are not on any calendar, their code stays inert. tests/s4-no-killer-cricket.js checks they stay off.'); process.exit(0); }
 const path = require('path'); const fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const out = {};
 const load = file => { const m = { exports: {} }; new Function('module', 'exports', fs.readFileSync(path.join(dir, file), 'utf8'))(m, m.exports); return m.exports; };
 (async () => {

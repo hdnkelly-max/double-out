@@ -10,7 +10,9 @@
 //   7 ?s4=0: no board at all
 // usage: node tests/s4-boards.js [dir] [format,format,...|off]   (CI: tests/s4-boards-a/b/c.js run them in three parts)
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const only = process.argv[3] ? process.argv[3].split(',') : null; const f = []; const out = {};
-const CASES = [['pairs', 'pub_night', 2, 0, 'pairs'], ['killer', 'pub_killer', 1, 0, 'killer'], ['cricket', 'pub_cricket', 3, 0, 'cricket'], ['legs', 'pl_night', 6, 6, 'legs'], ['wcpairs', 'wc_pairs', 23, 6, 'pairs'], ['sets', 'worlds', 52, 6, 'sets']].filter(c => !only || only.includes(c[0]));
+const CASES0 = [['pairs', 'pub_night', 2, 0, 'pairs'], ['killer', 'pub_killer', 1, 0, 'killer'], ['cricket', 'pub_cricket', 3, 0, 'cricket'], ['legs', 'pl_night', 6, 6, 'legs'], ['wcpairs', 'wc_pairs', 23, 6, 'pairs'], ['sets', 'worlds', 52, 6, 'sets']].filter(c => !only || only.includes(c[0]));
+// Hayden 30 Nov: no Killer or Cricket in Season 4 (the events are off, their boards inert): those two cases aren't bookable any more
+const CASES = CASES0.filter(c => c[0] !== 'killer' && c[0] !== 'cricket');
 (async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const page = async s4 => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

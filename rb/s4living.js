@@ -80,7 +80,7 @@
       ${have.map(([k, n]) => { const r = R[k], w = r.h2h.w, l = r.h2h.l; return `<button type="button" class="s4l-rc" data-s4l="profile" data-a="${k}">${head(r.oppId, 'lg')}<span class="tx"><span class="rb ${k}">${n}</span><b>${esc(r.oppId)}</b><small>${since(r)}</small></span><span class="h2h"><b>${w}–${l}</b><small>you–them</small></span>
         <span class="chev" aria-hidden="true">›</span><span class="wide">${bar(w, l)}</span><span class="wide last">${r.last5.map(m => `<i class="${m.res}">${m.res}</i>`).join('')}<span>Last ${r.last5.length}, newest first</span></span></button>`; }).join('')}
       ${none.length ? `<div class="s4l-box">${none.map(([k, n]) => `<div class="lrow"><span class="rb ${k} dim">${n}</span><span><b>Nobody yet</b><small>${esc(T[k] || '')}</small></span></div>`).join('')}</div>` : ''}
-      <p class="s4l-foot">One of each at most. The draw is never changed to make or feed a rivalry. Pairs and killer nights don’t count.</p>`; }
+      <p class="s4l-foot">One of each at most. The draw is never changed to make or feed a rivalry. Pairs nights don’t count.</p>`; }
   function profile(k) { const r = (L().rivals() || {})[k]; if (!r) return rivals();
     // the line they'll use next time you walk on (worked out on a copy: looking never uses it up)
     let sl = null; try { sl = L().sledgeFor(JSON.parse(JSON.stringify(r)), L().log()); } catch (e) {}
