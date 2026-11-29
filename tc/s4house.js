@@ -64,7 +64,7 @@
   function phoneHead() {
     const m = npc(), latest = (() => { try { return window.TOPS_LIVING && !TOPS_LIVING.off && TOPS_LIVING.latest(); } catch (e) { return null; } })();
     return `<div class="s4ph"><div class="s4ph-hd"><span class="s4ph-ic">${IC.phone}</span><b>My Phone</b></div>
-      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>TAB${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">Back Page${latest ? '' : '<small>Soon</small>'}</button></div>
+      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>Bets${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">Back Page${latest ? '' : '<small>Soon</small>'}</button></div>
       ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
   }
   /* ---------- the house ---------- */
@@ -155,9 +155,9 @@
   const TB = { pick: null, stake: 0 };
   function tabBody() {
     const T = window.TOPS_TOWN, q = T && T.betQuote ? T.betQuote() : null, open = (window.TOPS_TAB && TOPS_TAB.open ? TOPS_TAB.open() : []), last = window.TOPS_TAB && TOPS_TAB.history ? TOPS_TAB.history().slice(-1)[0] : null;
-    const slips = open.length ? `<span class="k">Your slips</span><ul class="rv">${open.map(b => `<li><b>${esc(String(b.line || '').replace(/Win tonight/, MKN.match))}</b><span>$${b.stake} → ${money(b.pays)}${b.inplay ? ' · in play' : ''}</span></li>`).join('')}</ul>` : '';
+    const slips = open.length ? `<span class="k">Your slips</span><ul class="rv">${open.map(b => `<li><b>${esc(String(b.line || '').replace(/Win tonight/, MKN.match))}</b><span>$${b.stake} staked · ${money(b.pays)} potential return · ${b.inplay ? 'In play' : 'Pending'}</span></li>`).join('')}</ul>` : '';
     const prev = last ? `<p class="nt">Last slip: ${esc(String(last.line || ''))} · ${last.won ? 'won ' + money(last.pays) : last.void ? 'stake back' : 'lost'}</p>` : '';
-    if (!q) return `<p>Enter tonight first, then back yourself. Bets close when the match starts.</p>${slips}${prev}`;
+    if (!q) return `<p>Match bets open once you’ve entered tonight’s event. They close when the match starts.</p>${slips}${prev}`;
     if (!q.markets || !q.markets.length) return `<p>No prices on this night.</p>${slips}${prev}`;
     if (!q.stake.can) return `<p>${q.stake.max <= 0 ? 'Keep your entry and travel: nothing spare to bet.' : 'The smallest bet here is $' + q.stake.min + '.'}</p>${slips}${prev}`;
     const ORD = ['match', 'event', 'whitewash', '180', 'co100'], ms = q.markets.slice().sort((a, b) => ORD.indexOf(a.id) - ORD.indexOf(b.id)), free = ms.filter(m => !m.taken);
@@ -168,16 +168,16 @@
     if (!sl.ok && sl.maxStake >= q.stake.min && TB.stake > sl.maxStake) { TB.stake = chips.filter(x => x >= q.stake.min && x <= sl.maxStake).pop() || sl.maxStake; sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); }
     const chipsShown = chips.indexOf(TB.stake) >= 0 ? chips : chips.filter(x => x < TB.stake).concat([TB.stake], chips.filter(x => x > TB.stake));
     const nm = m => m.id === 'whitewash' && /set/.test(m.label || '') ? 'Win without losing a set' : MKN[m.id] || m.label;
-    return `${slips}<div class="tb-m">${ms.map(m => `<button type="button" class="${m.id === TB.pick ? 'on' : ''}" data-tb="pick" data-m="${esc(m.id)}"${m.taken ? ' disabled' : ''}><b>${esc(nm(m))}</b><span>×${(+m.mult).toFixed(2)}</span></button>`).join('')}</div>
+    return `${slips}<div class="tb-m">${ms.map(m => `<button type="button" class="${m.id === TB.pick ? 'on' : ''}" data-tb="pick" data-m="${esc(m.id)}"${m.taken ? ' disabled' : ''}><b>${esc(nm(m))}${m.taken ? `<small>${m.id === 'event' ? 'You’re already on this event' : 'One slip a match: you’re on tonight'}</small>` : ''}</b><span>×${(+m.mult).toFixed(2)}</span></button>`).join('')}</div>
       <span class="k">Stake · max $${(sl.maxStake || q.stake.max).toLocaleString('en-NZ')} · ${money(q.stake.reserve)} kept for travel</span><div class="tb-s">${chipsShown.map(x => `<button type="button" class="${TB.stake === x ? 'on' : ''}" data-tb="stake" data-s="${x}"${x > (sl.maxStake || q.stake.max) ? ' disabled' : ''}>$${x.toLocaleString('en-NZ')}</button>`).join('')}</div>
       ${sl.ok ? `<dl><div><dt>Return</dt><dd>${money(sl.pays)}</dd></div><div><dt>Profit</dt><dd>${money(sl.profit)}</dd></div></dl>${sl.home && sl.home.closer > 0 ? `<p class="nt">A win gets you ${money(sl.home.closer)} closer to your next renovation.</p>` : ''}<button type="button" class="ok" data-tb="place">Place $${TB.stake.toLocaleString('en-NZ')}</button>` : `<p>${esc(sl.why || 'Not on')}</p>`}
-      <p class="nt">Game money only. Prices from your recent form against his; the TAB keeps its cut. The Circuit’s result settles it.</p>`;
+      ${chipsShown.some(x => x > (sl.maxStake || q.stake.max)) ? `<p class="nt">Greyed stakes are over this slip’s limit (your open slips and travel money count).</p>` : ''}<p class="nt">Prices come from your recent form against his, with the house’s cut. The Circuit’s result settles it.</p>`;
   }
   function tabSheet() {
-    const d = sheet(`<span class="k">My Phone · the TAB</span><h3>Back yourself</h3><div class="tb">${tabBody()}</div><button type="button" class="no" data-x>Back</button>`, () => {}); if (!d) return; d.classList.add('s4hh-tab');
+    const d = sheet(`<span class="k">My Phone · Match bets</span><h3>Match bets</h3><p class="disc">Simulated betting · game money only</p><div class="tb">${tabBody()}</div><button type="button" class="no" data-x>Back</button>`, () => {}); if (!d) return; d.classList.add('s4hh-tab');
     d.addEventListener('click', ev => { const b = ev.target.closest('[data-tb]'); if (!b || b.disabled) return; ev.stopPropagation(); const a = b.dataset.tb;
       if (a === 'pick') TB.pick = b.dataset.m; else if (a === 'stake') TB.stake = +b.dataset.s;
-      else if (a === 'place') { b.disabled = true; const r = window.TOPS_TOWN.placeBet([TB.pick], TB.stake); if (!r || !r.ok) { toast((r && r.why) || 'Not placed'); } else { toast(`$${r.bet.stake} placed. Pays ${money(r.bet.pays)} if it lands.`); try { TOPS_RB.render(); } catch (e) {} } }
+      else if (a === 'place') { b.disabled = true; const r = window.TOPS_TOWN.placeBet([TB.pick], TB.stake); if (!r || !r.ok) { toast((r && r.why) || 'Not placed'); } else { toast(`$${r.bet.stake} staked. Potential return ${money(r.bet.pays)}.`); try { TOPS_RB.render(); } catch (e) {} } }
       const box = d.querySelector('.tb'); if (box) box.innerHTML = tabBody(); });
   }
   function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
@@ -194,7 +194,7 @@
       else if (a === 'renovate') renovate();
       else if (a === 'int' || a === 'ext') { if (IO !== a) { IO = a; render(); } }
       else if (a === 'ph-events') { const e = document.querySelector('#rbMain .s4h-post, #rbMain [data-s3book]'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-      else if (a === 'ph-tab') { if (window.TOPS_TAB_SHUT) toast('The TAB opens in an update soon'); else tabSheet(); }
+      else if (a === 'ph-tab') { if (window.TOPS_TAB_SHUT) toast('Match bets open in an update soon'); else tabSheet(); }
       else if (a === 'ph-rivals') { const L = window.TOPS_LIVING, rs = L && !L.off && L.rivals ? L.rivals() : null, list = rs ? (Array.isArray(rs) ? rs : Object.values(rs)) : [];
         mini('Rivals', list.length ? `<ul class="rv">${list.slice(0, 6).map(r => `<li><b>${esc(r.name || r.n || '')}</b><span>${r.won || 0}–${r.lost || 0}</span></li>`).join('')}</ul>` : '<p>Play the same player twice and they go on this list, with your head-to-head.</p>'); }
       else if (a === 'ph-back') { const L = window.TOPS_LIVING, ed = L && !L.off && L.latest ? L.latest() : null;
