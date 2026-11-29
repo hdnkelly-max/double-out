@@ -179,7 +179,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  // CAR-OPP (Producer 22:21; C2 02:05): Circuit matches only (shift's 3rd argument, set by TOPS_S3's playNow) use the Circuit's own
  // field centres (TOPS_CIRCUIT.FIELD_CEN, fixed by level and round, never the player). Money matches, local nights, Season 2 and the Run
  // keep CEN exactly as on 4.22. Same band width and spread, only the centre moves.
- const cenFor=(k,circ)=>{if(circ)try{const C3=window.TOPS_CIRCUIT,c=window.TOPS_S3FLAG&&C3&&C3.FIELD_CEN&&career();if(c&&c.circuit&&!c.run&&isFinite(C3.FIELD_CEN[k]))return C3.FIELD_CEN[k];}catch(e){}return CEN[k];};
+ const cenFor=(k,circ)=>{if(circ)try{const C3=window.TOPS_CIRCUIT,c=window.TOPS_S3FLAG&&C3&&C3.FIELD_CEN&&career();const F=window.TOPS_S4FLAG&&C3&&C3.FIELD_CEN_S4?C3.FIELD_CEN_S4:C3&&C3.FIELD_CEN;/* S4 (?s4=1): the Palace field at 100 */if(c&&c.circuit&&!c.run&&F&&isFinite(F[k]))return F[k];}catch(e){}return CEN[k];};
  const shift=(v,t,circ)=>{const k=tierOf(t),[lo,hi]=BAND[k],cen=cenFor(k,circ),adj=cen-(lo+hi)/2,lv='club'; /* one setting for everyone (Hayden 21:52): Club, the default under option A */
   const rel=Math.max(-10,Math.min(10,v-TIERS[k].avg))*.5;                         // keep the field's spread (deciders, Deano, table) at half strength
   const tgt=cen+rel+LVO[lv];

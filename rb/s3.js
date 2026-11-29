@@ -234,7 +234,7 @@
     const left = c.bank - e.cost;
     return `<article class="s3-post">
       <div class="s3-part" style="background:url(${lvArt(e.level)}) 50% 35%/cover no-repeat,${GRAD[e.level]}">${e.jump ? '<span class="s3-tag">Win it to move up</span>' : e.card ? '<span class="s3-tag">Tour Card on the line</span>' : ''}<h3>${esc(e.n)}</h3></div>
-      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
+      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), C.isS4 && C.isS4() && e.tier != null ? e.tier : e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
         <div class="s3-kv">${e.card ? `<div><b>Tour Card</b><span>semi-final or better</span></div><div><b>Once</b><span>a year</span></div>` : `<div><b>${money(win)}</b><span>to the winner</span></div><div><b>${pts || 'OOM'}</b><span>${pts ? 'points to the winner' : 'prize money counts'}</span></div>`}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? (e.card ? 'your earned place' : 'qualifier’s trip') : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
         ${e.canAfford ? `<button class="rb-primary" type="button" data-s3book="${esc(e.id)}"><b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>Leaves ${money(left)} in the tour budget</small></button>`
           : noNeed ? '' : `<button class="rb-primary s3-off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}
@@ -247,7 +247,7 @@
     const winNow = C.prizeFor(e, 'W'), safe = C.prizeFor(e, lv.rounds[lv.round]);   /* losing this round finishes the event at this round */
     let h = `<div class="rb-card s3-live"><span class="rb-kick">Playing now · ${esc(e.where)}</span><span class="rb-t1">${esc(e.n)}</span>
       <ol class="s3-draw" aria-label="The draw">${cells}</ol>
-      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, c.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
+      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, o.tier != null ? o.tier : c.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
         <div style="text-align:right"><span class="s3-lab">${esc(rn)}</span>${e.card ? `<b class="s3-mid">Tour Card</b><span class="rb-sub">${o.round === 'SF' || o.round === 'F' ? 'already yours' : 'for a semi-final'}</span>` : `<b class="s3-mid">${money(winNow)}</b><span class="rb-sub">to the winner</span>`}</div></div>
       ${safe ? `<span class="rb-sub">Lose now and you still take ${money(safe)}</span>` : ''}
       <button class="rb-primary" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button>`;
@@ -341,7 +341,7 @@
     if (p.kind === 'round') {
       seenSet(p.now); const o = C.nextOpp(c); if (!o) return;
       const nm = o.round === 'G' ? 'next group match' : roundName(o.round);
-      toast(`<b>Through</b><span>${esc(nm)} next · opponent avg ${PLAYS(o.avg, c.level)}</span>`); return;
+      toast(`<b>Through</b><span>${esc(nm)} next · opponent avg ${PLAYS(o.avg, o.tier != null ? o.tier : c.level)}</span>`); return;
     }
     if (p.kind === 'done') {
       const r = p.rec, won = r.fin === 'W', L = C.LEVELS[r.level];
@@ -551,7 +551,7 @@
         cashVal = '+' + money(r.prize || 0); }
       else if (k.live) { const o = C.nextOpp(k), lv = k.live, gp = o.round === 'G'; let nm = ''; try { const v = API().view(); nm = v && v.live && v.live.opp ? v.live.opp.name : ''; } catch (x) {}
         head = gp ? `Group: ${lv.g ? lv.g.w + ' won, ' + (lv.g.p - lv.g.w) + ' lost' : ''} · next group match` : `${esc(roundName(o.round))} next`;
-        sub = `Next: ${nm ? esc(nm) + ' · ' : ''}avg ${PLAYS(o.avg, k.level)}`; const bank = C.prizeFor(e, o.round); cashLab = 'Banked so far'; cashVal = money(bank); sub += ` · ${money(C.prizeFor(e, 'W'))} if you win it`; }
+        sub = `Next: ${nm ? esc(nm) + ' · ' : ''}avg ${PLAYS(o.avg, o.tier != null ? o.tier : k.level)}`; const bank = C.prizeFor(e, o.round); cashLab = 'Banked so far'; cashVal = money(bank); sub += ` · ${money(C.prizeFor(e, 'W'))} if you win it`; }
       let bar = '';
       if (L.need) { const now = Math.max(0, (k.pts && k.pts[L.id]) || 0), before = done ? Math.max(0, now - (r.pts || 0)) : now, pot = done ? now : Math.min(L.need, now + C.pointsFor(e, 'W'));
         const pc = v => Math.min(100, 100 * v / L.need), up = r.up && r.up.to > e.level;
