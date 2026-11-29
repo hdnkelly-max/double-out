@@ -5,7 +5,8 @@ This covers how a match looks and sounds as you climb, from the Pub to Club, Ope
 - Storyboard: https://claude.ai/artifact/WqT9wkLvsEAns3Vtd4vK34
 - Board: https://claude.ai/artifact/B5shsWJcgkKpmWxi1tyV5w
 - Shots: `shots/*.jpg`
-- ChatGPT scored round 1 **8.7** (progression 9.4, respects the throw 9.2, visual-first 8.8, buildable 7.4). It estimated 9.4 after fixes. The round-1 P2s/P3s are applied; P1 is the build rules below.
+- ChatGPT scored round 1 **8.7** and round 2 **9.2 (APPROVE)**: progression 9.6, visual-first 9.3, respects the throw 9.7, buildable 8.3.
+- The only open P1 is proof: Engine must show input isolation and no frame cost on a real iPhone before release.
 
 ## The rule above all
 **Nothing new on or near the board while anyone aims.** That means no change to aim, sway or timing, and no new frame cost on a throw.
@@ -37,7 +38,9 @@ This covers how a match looks and sounds as you climb, from the Pub to Club, Ope
   - **Decisive:** leg/set/match dart (hush → roar).
   - **Historic:** nine-darter.
   - A routine ton never fires the same response as a deciding checkout.
-- **Lengths:** reactions run 1–2 s, a replay 3 s at ×0.25. All are skippable with a tap, following the swallow rule above.
+- **Lengths:** reactions run 1–2 s, a replay 3 s at ×0.25. **Replays are only for set/match finishes and historic moments (a nine-darter, a 170 out), not every leg.**
+- **The sides meter** is information only. It never touches performance.
+- **Nine-darter celebration:** the player and the crowd erupt. Trophy lifts are kept for titles. All are skippable with a tap, following the swallow rule above.
 - **Nine-darter:** show "Nine-darter on" in the camera pane only while a legal 9-dart finish is still possible. That's 501 after 6 darts at 141 or less, through 180+180 or any combination that still allows it; take the check from the checkout table, not hard-coded 180s. Don't announce it before dart 4.
 
 ## Build order (ChatGPT's, agreed)
