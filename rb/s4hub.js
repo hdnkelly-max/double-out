@@ -56,11 +56,13 @@
   function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
     let form = null; try { const f = window.TOPS_TOWN && TOPS_TOWN.form && TOPS_TOWN.form(); form = f && f.avg; } catch (e) {}
     const jump = ok.find(e => e.jump && form != null && form > PLAYS(C.LEVELS[e.level].avg + (e.field || 0), e.level)); if (jump) return jump.id;
+    const big = ok.find(e => e.every >= 52 || e.span); if (big) return big.id;   // a big night (a Premier League night, a major) on this week leads it
     // a ranking night first (it earns points to move up); a novelty night (Killer, Cricket, no points) only when nothing else is affordable
     const rank = ok.filter(e => !e.noRank && C.pointsFor(e, 'W') > 0 && !(e.format && /killer|cricket/.test(e.format.kind)));
     return (rank.length ? rank : ok).slice().sort((a, b) => a.cost - b.cost || a.size - b.size)[0].id; }
   function reason(c, C, e, rec, cal, form) {
     if (e.card) return 'Semi-final or better earns your Tour Card.';
+    if (e.id === rec && (e.every >= 52 || e.span)) return e.span ? 'Premier League night: this week’s big night.' : 'This week’s big night. Once a year.';
     if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level + 1)].n)}.`;
     const others = cal.filter(x => x.id !== e.id && !x.invite);
     if (e.id === rec) { const cheaper = others.every(x => e.cost <= x.cost), smaller = others.every(x => e.size <= x.size);
@@ -91,8 +93,63 @@
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
     // the recommended event goes first, so its Book button is on the first screen however many events the week has
+    try { const sk = skipButton(c, C, cal), host = (arts.find(a => a.classList.contains('rec')) || arts[0]).querySelector('.s4h-pin'); if (sk && host) host.insertAdjacentHTML('beforeend', sk); } catch (e) { console.warn('s4 hub skip', e); }
     const r0 = arts.find(a => a.classList.contains('rec')); if (r0 && r0 !== arts[0] && arts[0].parentNode) arts[0].parentNode.insertBefore(r0, arts[0]);
   }
+  /* ---------- the Palace's "Skip to {next big night}" (Experience wip/s4/palace-season; Career's skipPlan / skipTo own the rules) ----------
+     At the top level, on a week with only routine tour events: one quiet button under the hero's Book, to the next big night (a Premier
+     League night, the World Cup, the Grand Slam, the Worlds). The plan says if it can (else its reason shows on the disabled button) and
+     what it passes; a skip that passes a big night or a play-off chance asks first, a routine-only one goes. Rest weeks only: nothing is
+     booked, played or paid on the way (Career). */
+  const BIGN = { pl_night: 'Premier League', wc_pairs: 'World Cup', grand_slam: 'Grand Slam', worlds: 'Worlds' };
+  const SN = { pl_night: 'the next Premier League night', wc_pairs: 'the World Cup', grand_slam: 'the Grand Slam', worlds: 'the Worlds' };
+  const sName = e => SN[e.id] || 'the ' + bigName(e);
+  const isBig = e => e.every >= 52 || !!e.span, wk = w => (w - 1) % 52 + 1, bigName = e => BIGN[e.id] || String(e.n || '').split(' · ')[0];
+  function skipTarget(c, C, cal) {
+    if (!C.skipPlan || c.live || c.level !== C.LEVELS.length - 1 || (cal || C.calendar(c)).some(isBig)) return null;
+    for (let w = c.week + 1; w <= c.week + 52; w++) { const x = C.calendar(Object.assign({}, c, { week: w })).find(isBig); if (x) return { e: x, plan: C.skipPlan(c, x.id) }; }
+    return null;
+  }
+  const plural = (n, a) => n + ' ' + a + (n === 1 ? '' : 's');
+  function missLine(m) { const b = []; if (m.premierLeague) b.push(plural(m.premierLeague, 'Premier League night')); (m.majors || []).forEach(x => b.push(bigName(x)));
+    if (m.playoffs === 'qualified') b.push('your play-off place'); else if (m.playoffs === 'possible') b.push('the play-offs'); return b; }
+  function skipButton(c, C, cal) {
+    const t = skipTarget(c, C, cal); if (!t) return '';
+    const p = t.plan, lab = `Skip to ${esc(bigName(t.e))}${p.to ? ' · week ' + wk(p.to) : ''}`;
+    if (!p.ok) return `<button type="button" class="s4h-skip off" disabled aria-describedby="s4hSkipWhy"><b>${lab}</b><small id="s4hSkipWhy">${esc(p.why || '')}</small></button>`;
+    const ms = missLine(p.missed || {});
+    return `<button type="button" class="s4h-skip" data-s4skip="${esc(t.e.id)}"><b>${lab}</b><small>${plural(p.weeks, 'rest week')}, nothing to pay${ms.length ? ' · passes ' + esc(ms.join(', ')) : ''}</small></button>`;
+  }
+  function skipToast(msg) { const app = document.getElementById('rbApp'); if (!app) return; const old = app.querySelector('.s4h-sktoast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 's4h-sktoast'; t.setAttribute('role', 'status'); t.textContent = msg; app.appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 2800); }
+  function doSkip(id) {
+    const C = CI(), c = ST(); if (!C || !c) return; const e = C.eventOf(id), r = C.skipTo(c, id);   // skipTo re-checks the plan at the tap
+    if (!r.ok) skipToast(r.why || 'Can’t skip right now'); else { try { persist(); } catch (x) {} { const n = sName(e).replace(/^the next /, 'the '); skipToast(`Week ${wk(r.to)}. ${n[0].toUpperCase() + n.slice(1)} ${e.id === 'worlds' ? 'are' : 'is'} on.`); } }
+    try { TOPS_RB.render(); } catch (x) {}
+    if (r.ok) setTimeout(() => { try { const rp = document.querySelector('#rbMain .s4h-post.rec'); if (rp) rp.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (x) {} }, 60);
+  }
+  function skipAsk(id, p) {
+    const C = CI(), c = ST(), e = C.eventOf(id), app = document.getElementById('rbApp'); if (!app || !e) return;
+    const rows = []; if (p.missed.premierLeague) rows.push([plural(p.missed.premierLeague, 'Premier League night'), 'played without you, no points']);
+    (p.missed.majors || []).forEach(x => rows.push([String(x.n).split(' · ')[0], 'week ' + x.week]));
+    if (p.missed.playoffs === 'qualified') rows.push(['Your play-off place', 'given up']); else if (p.missed.playoffs === 'possible') rows.push(['The play-offs', 'decided without you']);
+    if (p.missed.routine) rows.push([plural(p.missed.routine, 'tour week'), 'rested']);
+    const prevFocus = document.activeElement, d = document.createElement('div'); d.className = 's4h-skc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4hSkcH');
+    d.innerHTML = `<div class="s4h-skbox"><span class="s4h-k">Skip ahead · week ${wk(c.week)} to ${wk(p.to)}</span><h3 id="s4hSkcH">Skip to ${esc(sName(e))}?</h3>
+      <p>You rest until week ${wk(p.to)}. Nothing is booked, played or paid on the way.</p><span class="s4h-k">You’d pass</span>
+      <ul>${rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>
+      <button type="button" class="s4h-skgo"><b>Skip to week ${wk(p.to)}</b></button><button type="button" class="s4h-skno">Stay in week ${wk(c.week)}</button></div>`;
+    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (x) {} };
+    const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
+    d.addEventListener('click', ev => { if (ev.target === d) close(); });
+    d.querySelector('.s4h-skno').onclick = close; d.querySelector('.s4h-skgo').onclick = () => { close(); doSkip(id); };
+    app.appendChild(d); document.addEventListener('keydown', key, true); d.querySelector('.s4h-skgo').focus();
+  }
+  document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-s4skip]'); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation();
+    const C = CI(), c = ST(); if (!C || !c) return; const p = C.skipPlan(c, b.dataset.s4skip);
+    if (!p.ok) { skipToast(p.why || 'Can’t skip right now'); try { TOPS_RB.render(); } catch (x) {} return; }
+    if (p.warn) skipAsk(b.dataset.s4skip, p); else doSkip(b.dataset.s4skip); }, true);
   function reshapeCircuit(html) {
     const C = CI(), c = ST(); if (!C || !c || !html) return html;
     const t = document.createElement('template'); t.innerHTML = html; const f = t.content;
@@ -177,5 +234,5 @@
       if (t === 'practice') practice(); else if (t === 'shop') shopShape(); else if (t === 'locker') lockerShape(); } catch (e) { console.warn('s4 hub ' , e); } }
   const _wire = UI.wire;
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
-  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice };
+  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget };
 })();
