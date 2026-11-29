@@ -153,7 +153,7 @@ const LOOKS = { Kai: 'hero', Ray: 'hero', Tama: 'hero', Mia: 'hero', Dazza: 'her
 const SONGS = [['Mr. Brightside', 'Big singalong', '#7a1f2a,#2a0d12'], ['Seven Nation Army', 'Stadium chant', '#1f3b7a,#0d152a'], ['Walk-On Energy', 'Lee’s own track', '#7a5a1f,#2a1d0d'], ['Late-night Lounge', 'Cool and smooth', '#1f6a5a,#0d2a24']];
 let nick = 'Leemo', song = 'Mr. Brightside', look = 'Kai', res = 'win';
 const H = { kauri_league: .36, kauri_cup: .27, rsa_shield: .38, waitakere_open: .28, dpnz: .55, sid_waddell: .95 };
-const TN = { kauri_league: 'League night', kauri_cup: 'Kauri Cup', rsa_shield: 'RSA Club', waitakere_open: 'Waitākere Open', dpnz: 'DPNZ Tour', sid_waddell: 'World title' };
+const TN = { kauri_league: 'League night', kauri_cup: 'Kauri Cup', rsa_shield: 'RSA Club', waitakere_open: 'Tūī Downs Open', dpnz: 'DPNZ Tour', sid_waddell: 'World title' };
 /* ---------- FIRST NIGHT BACK ---------- */
 const NIGHT = [
   () => `<div class="full" style="background-image:url(${A.arena})"><div class="fx"><span class="kick">Season 4</span><span class="big">Legends</span>
@@ -172,7 +172,7 @@ const NIGHT = [
       <div style="display:flex;gap:8px">${[['Ton!', 'best visit'], ['60', 'best visit'], ['81', 'best visit']].map(([v, l], i) => `<div class="card" style="flex:1;background:rgba(22,26,31,.88)"><div class="cpad" style="align-items:center;gap:2px"><span class="step">Leg ${i + 1}</span><b style="font:800 28px 'Barlow Condensed';color:${i ? '#fff' : 'var(--gold)'}">${v}</b></div></div>`).join('')}</div>
       <button class="primary" data-go><b>Into the league night</b><small>8 players · best of 3</small></button><button class="ghost" data-go style="border-color:#555b63">Skip the warm-up</button></div></div>`,
   () => `<div class="full" style="background-image:url(${A.pubwalk});background-position:50% 30%"><div class="fx">
-      <div class="chalk"><small>Kauri Arms league night · debut</small><div class="nm">LEE “${nick.toUpperCase()}”</div><small>♪ ${song} · Henderson</small></div>
+      <div class="chalk"><small>Kauri Arms league night · debut</small><div class="nm">LEE “${nick.toUpperCase()}”</div><small>♪ ${song} · Tūī Downs</small></div>
       <span class="lead">“Making his debut tonight… Leeeee ${nick}!”</span>
       <button class="primary" data-go><b>Walk on</b><small>Tap to skip any walk-on</small></button></div></div>`,
   () => `<div class="versus"><div style="background-image:url(${A.hero})"></div><div style="background-image:url(${A.bigmal});background-position:76% 28%"></div><span class="vs">v</span>
@@ -221,8 +221,8 @@ const FINAL = [
   () => `<div class="full" style="background-image:url(${A.trophy})"><div class="fx"><span class="kick" style="color:var(--gold)">Alexandra Palace</span><span class="big">The final</span>
       <span class="lead">The Sid Waddell Trophy.</span><button class="primary" data-go><b>Bring them on</b><small>Tap to skip</small></button></div></div>`,
   () => `<div class="full" style="background-image:url(${A.palacewalk});background-position:50% 30%"><div class="fx">
-      <div class="namecard"><span class="nn">“${nick}”</span><span class="nm">Lee</span><div class="st"><span>Henderson, NZ</span><span>Average <b>101.8</b></span><span>♪ ${song}</span></div></div>
-      <span class="lead">“From Henderson, New Zealand… ${nick.toUpperCase()}!”</span>
+      <div class="namecard"><span class="nn">“${nick}”</span><span class="nm">Lee</span><div class="st"><span>Tūī Downs, NZ</span><span>Average <b>101.8</b></span><span>♪ ${song}</span></div></div>
+      <span class="lead">“From Tūī Downs, New Zealand… ${nick.toUpperCase()}!”</span>
       <button class="primary" data-go><b>Game on</b><small>Littler throws first</small></button></div></div>`,
   () => `<div class="full" style="background-image:url(${A.palace});background-position:50% 30%"><div style="position:absolute;top:12px;left:12px;right:12px">
       <div class="score"><div class="h">WORLD FINAL</div><div class="h t">SETS</div><div class="h t">LEGS</div><div class="h t">LEFT</div>

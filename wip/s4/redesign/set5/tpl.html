@@ -62,7 +62,7 @@ const bar=(lv,wk,bank,lname)=>topBar().replace('Pub · Week 1',`${lname} · Week
 const LV=['Pub','Club','Opens','DPNZ','Trans-Tasman','Tour Card','Palace'];
 const ladder=now=>`<div class="lad">${LV.map((n,i)=>`<div class="${i<now?'done':i===now?'now':''}"><i></i>${n}</div>`).join('')}</div>`;
 /* 1 promotion card (C.LEVELS[1] + grant from promo(): [0,60,450,900,850,0,3000]) */
-const promo=()=>`<div class="ph fb"><div class="bg" style="background-image:url(${A.venue_t1});background-position:50% 40%"></div>
+const promo=()=>`<div class="ph fb"><div class="bg" style="background-image:url(${A.v1});background-position:50% 40%"></div>
  <div class="low"><span class="tagp">Promoted</span><h1>UP TO<br><em>THE CLUB.</em></h1><p>RSA club nights, interclub and the association Open.</p>
  ${ladder(1)}
  <div class="cells"><div class="gold"><small>Travel grant</small><b>+$60</b><span>in your bank now</span></div><div><small>Field avg</small><b>65</b><span>up from 52</span></div><div><small>Matches</small><b>BEST OF 3</b><span>legs</span></div></div>

@@ -27,7 +27,7 @@ These are the four gaps Q&D's inventory couldn't capture. I captured the befores
 | 5 | Exhibition invite | Occasional |
 
 ## 1 Promotion card (`TOPS_S3` → `promo(c, up)`)
-- Full-bleed `lvArt(up.to)`. Red `PROMOTED` tag, then `UP TO / THE CLUB.` (second line red, Bebas 60).
+- Full-bleed level art **without readable place names**. Use the hub `v1` club room: `venue_t1.jpg` has a "WAITAKERE CLUB CHAMPIONSHIP" banner, which is a real local place. Red `PROMOTED` tag, then `UP TO / THE CLUB.` (second line red, Bebas 60).
 - Under it: `LEVELS[to].blurb`, then the **level ladder**: 7 steps. Done steps are grey, and the new step is bigger, red and glowing.
 - Three cells:
   - `Travel grant +$60` (gold; the `promo()` grant table `[0,60,450,900,850,0,3000]`, shown only when granted);
