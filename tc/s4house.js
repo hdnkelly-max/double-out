@@ -163,10 +163,13 @@
     const ORD = ['match', 'event', 'whitewash', '180', 'co100'], ms = q.markets.slice().sort((a, b) => ORD.indexOf(a.id) - ORD.indexOf(b.id)), free = ms.filter(m => !m.taken);
     if (!free.length) return `<p>You’re on tonight already.</p>${slips}${prev}`;
     if (!free.find(m => m.id === TB.pick)) TB.pick = free[0].id; const chips = q.stake.chips; if (!(TB.stake >= q.stake.min && TB.stake <= q.stake.max)) TB.stake = chips[0];
-    let sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); if (!sl.ok && sl.maxStake >= q.stake.min && TB.stake > sl.maxStake) { TB.stake = sl.maxStake; sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); }
+    let sl = window.TOPS_TOWN.bet([TB.pick], TB.stake);
+    /* over this slip's max (e.g. after a bet): the biggest chip that fits, else the max itself, shown as its own chip so a chip always matches the button */
+    if (!sl.ok && sl.maxStake >= q.stake.min && TB.stake > sl.maxStake) { TB.stake = chips.filter(x => x >= q.stake.min && x <= sl.maxStake).pop() || sl.maxStake; sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); }
+    const chipsShown = chips.indexOf(TB.stake) >= 0 ? chips : chips.filter(x => x < TB.stake).concat([TB.stake], chips.filter(x => x > TB.stake));
     const nm = m => m.id === 'whitewash' && /set/.test(m.label || '') ? 'Win without losing a set' : MKN[m.id] || m.label;
     return `${slips}<div class="tb-m">${ms.map(m => `<button type="button" class="${m.id === TB.pick ? 'on' : ''}" data-tb="pick" data-m="${esc(m.id)}"${m.taken ? ' disabled' : ''}><b>${esc(nm(m))}</b><span>×${(+m.mult).toFixed(2)}</span></button>`).join('')}</div>
-      <span class="k">Stake · max $${(sl.maxStake || q.stake.max).toLocaleString('en-NZ')} · ${money(q.stake.reserve)} kept for travel</span><div class="tb-s">${chips.map(x => `<button type="button" class="${TB.stake === x ? 'on' : ''}" data-tb="stake" data-s="${x}"${x > (sl.maxStake || q.stake.max) ? ' disabled' : ''}>$${x.toLocaleString('en-NZ')}</button>`).join('')}</div>
+      <span class="k">Stake · max $${(sl.maxStake || q.stake.max).toLocaleString('en-NZ')} · ${money(q.stake.reserve)} kept for travel</span><div class="tb-s">${chipsShown.map(x => `<button type="button" class="${TB.stake === x ? 'on' : ''}" data-tb="stake" data-s="${x}"${x > (sl.maxStake || q.stake.max) ? ' disabled' : ''}>$${x.toLocaleString('en-NZ')}</button>`).join('')}</div>
       ${sl.ok ? `<dl><div><dt>Return</dt><dd>${money(sl.pays)}</dd></div><div><dt>Profit</dt><dd>${money(sl.profit)}</dd></div></dl>${sl.home && sl.home.closer > 0 ? `<p class="nt">A win gets you ${money(sl.home.closer)} closer to your next renovation.</p>` : ''}<button type="button" class="ok" data-tb="place">Place $${TB.stake.toLocaleString('en-NZ')}</button>` : `<p>${esc(sl.why || 'Not on')}</p>`}
       <p class="nt">Game money only. Prices from your recent form against his; the TAB keeps its cut. The Circuit’s result settles it.</p>`;
   }
