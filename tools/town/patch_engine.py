@@ -366,7 +366,7 @@ def make(h, assets):
     # coach mark: follows tonight's venue, and is only shown until you get there once
     js = R(js, 'if(hintOn&&PLACES.pub&&Math.hypot(player.position.x-PLACES.pub.trig.x,player.position.z-PLACES.pub.trig.z)<1.6)',
            'if(hintOn&&PLACES[HV]&&Math.hypot(player.position.x-PLACES[HV].trig.x,player.position.z-PLACES[HV].trig.z)<1.6)')
-    js = R(js, 'if(hintOn&&PLACES.pub){const d=PLACES.pub.door;', 'if(hintOn&&PLACES[HV]){const d=PLACES[HV].door;')
+    js = R(js, 'if(hintOn&&PLACES.pub){const d=PLACES.pub.door;', 'if(hintOn&&PLACES[HV]){const d=PLACES[HV].door||PLACES[HV].trig;')
     js = R(js, "hintOn=false;$('hint').style.opacity=0;", "hintOn=false;API.seen();$('hint').style.opacity=0;")
     # Experience's moving car (walking fix): 11 meshes -> 1 draw call (vertex colours), same shapes and fade
     m = re.search(r'function mkCar\(c\)\{.*?scene\.add\(g\);return g\}', js, re.S)
