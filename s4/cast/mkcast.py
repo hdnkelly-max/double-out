@@ -89,6 +89,10 @@ FIX3={ # round 3: ChatGPT R2 look-alike splits
  'nikau':dict(hairC='#7d7a76'),'darcy':dict(hair='short',face='stubble',beardC='#141010'),
  'raj':dict(face='goatee'),'daz_au':dict(hair='buzz',hairC='#e9d39a'),'trev':dict(face='goatee',beardC='#8a8a8a',glasses=True,band=False),
 }
+FIX4={ # round 4 (doc 92, ChatGPT 64 px check): the two remaining look-alike pairs
+ 'nate':dict(hair='quiff',hairC='#8f6326',glasses=False),   # was Dale's twin (brown swept hair + round glasses)
+ 'greta':dict(hair='bun',glasses=True,band=False),          # was Deano's twin (golden hair, ponytail); golden bun + glasses is unique in the cast
+}
 NICK={'ricky':'The Architect','shaz_au':'The Sting','wiremu':'The Last Laugh','sione':'The Lock'}
 NAME={'shaz_au':'Kerry Doyle'}
 LINE={'ricky':'Owns the dumpling shop on the main street and finishes 121 without blinking.'}
@@ -96,7 +100,7 @@ TIER={'dpnz':['#1c1c1c','#1d2b55','#1c1c1c','#2a2b33'],'tt':['#e0a21c','#1f6b3a'
 k={}
 for o in out:
   if o['v3card']: continue
-  o['look'].update(FIX.get(o['id'],{})); o['look'].update(FIX3.get(o['id'],{}))
+  o['look'].update(FIX.get(o['id'],{})); o['look'].update(FIX3.get(o['id'],{})); o['look'].update(FIX4.get(o['id'],{}))
   o['nick']=NICK.get(o['id'],o['nick']);o['line']=LINE.get(o['id'],o['line']); o['name']=NAME.get(o['id'],o['name'])
   if o['look'].get('hair')=='bald': pass
   t=TIER.get(o['level'])

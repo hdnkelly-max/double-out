@@ -13,7 +13,7 @@ Director, Sun 29 Nov. For Engine, behind `?s4=1`. This adds three knobs to the b
 | # | Ask | Status |
 |---|---|---|
 | 1 | Builder spec: face shapes, resting expressions, kit branding | **Done in doc 89** (ChatGPT 9.0) |
-| 1 | Builder spec: brows, age lines, facial hair density | **New, this doc.** Cast mock-up re-rendered: ChatGPT 7.8 > 8.7 > **9.1, locked** |
+| 1 | Builder spec: brows, age lines, facial hair density | **New, this doc.** Cast mock-up re-rendered: ChatGPT 7.8 > 8.7 > **9.1**; 64 px check **9.2, locked** |
 | 2 | Vinyl Littler | **Done in doc 90** (8.5). `s4/pros/` |
 | 3 | Five shop dart photos | **Done in doc 90** (8.7, four at 9.0–9.4). `s4/shop/` |
 | 4 | Town: building sides, one sign shape per venue | **Done in doc 90** (town 9.1 locked) |
@@ -31,9 +31,15 @@ Director, Sun 29 Nov. For Engine, behind `?s4=1`. This adds three knobs to the b
 
 ChatGPT's verdict: "Lock the feature set."
 
-What is still left is small, and no change is needed. It is a QA watch item:
-- a few short-dark-hair men still sit close together;
-- age 1 and age 2 sometimes compress.
+**64 px acceptance test (shuffled, no names, front and 3/4): 9.0, then 9.2 after two recipe fixes. All 50 are locked.**
+
+| Fix | Change |
+|---|---|
+| Age 1 vs age 2 | Age 1 is now light crow's feet only; under-eye creases and nasolabial folds start at age 2 |
+| Nate looked like Dale | Brown quiff, no glasses (`mkcast.py` FIX4) |
+| Greta looked like Deano | Golden bun with glasses, a combination no one else has. Platinum was tried first and twinned her with Ellie |
+
+The sheet is `s4/cast/sheets/cast92-64px-check.jpg`. ChatGPT: "no new obvious twins; further recipe changes: none".
 
 ## 2. The three knobs
 
@@ -62,8 +68,8 @@ Age lines are painted on the face sheet after the brows. They use a 50% darker s
 | Age | Lines |
 |---|---|
 | 0 | None: a clean face |
-| 1 | Crow's feet (2 rays), under-eye crease, light nasolabial folds |
-| 2 | Adds forehead lines, a third crow's-foot ray and stronger folds |
+| 1 | Light crow's feet only (2 rays) |
+| 2 | Adds the under-eye crease, nasolabial folds, forehead lines and a third crow's-foot ray |
 | 3 | Broader and stronger strokes (+3 px, +0.1–0.12 alpha), plus a frown pair between the brows |
 
 ### Facial hair density (`facialHairDensity`)

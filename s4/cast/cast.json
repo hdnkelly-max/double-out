@@ -156,7 +156,7 @@
   "style": "steady",
   "line": "Has played Thursdays since before you were born and still beats the young ones.",
   "sponsor": "Rua's Dairy",
-  "walkon": "M\u0101ori showband classic",
+  "walkon": "Māori showband classic",
   "look": {
    "body": "female",
    "skin": "#a8693f",
@@ -862,7 +862,7 @@
   "name": "Frank Vailima",
   "nick": "Uncle Frank",
   "level": "opens",
-  "home": "Manawat\u016b",
+  "home": "Manawatū",
   "style": "grinder",
   "line": "Older than the oche, tougher than the board.",
   "sponsor": "Vailima Freight",
@@ -1473,11 +1473,11 @@
   "look": {
    "body": "female",
    "skin": "#f0c3a0",
-   "hair": "ponytail",
+   "hair": "bun",
    "hairC": "#e0b84a",
    "face": "clean",
    "shirt": "#1d2b55",
-   "glasses": false,
+   "glasses": true,
    "band": false,
    "cap": false
   },
@@ -1717,11 +1717,11 @@
   "look": {
    "body": "standard",
    "skin": "#f0c3a0",
-   "hair": "swept",
-   "hairC": "#5a3a22",
+   "hair": "quiff",
+   "hairC": "#8f6326",
    "face": "clean",
    "shirt": "#1f6b3a",
-   "glasses": true,
+   "glasses": false,
    "band": false,
    "cap": false
   },
