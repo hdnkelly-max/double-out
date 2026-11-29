@@ -1,0 +1,1857 @@
+{
+ "version": "s4-screens r1 (doc 96)",
+ "events": {
+  "pub_night": {
+   "file": "events/pub_night.webp",
+   "name": "Kauri Arms league night",
+   "level": 1,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 102,
+   "focal": [
+    0.62,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     568,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.12,
+     "busy": 0.003,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.13,
+     "busy": 0.004,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.21,
+     "busy": 0.013,
+     "scrim": false
+    }
+   }
+  },
+  "kauri_cup": {
+   "file": "events/kauri_cup.webp",
+   "name": "Kauri Cup",
+   "level": 1,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 104,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.13,
+     "busy": 0.005,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.15,
+     "busy": 0.006,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.12,
+     "busy": 0.007,
+     "scrim": false
+    }
+   }
+  },
+  "club_night": {
+   "file": "events/club_night.webp",
+   "name": "Club night",
+   "level": 2,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 98,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.22,
+     "busy": 0.009,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.24,
+     "busy": 0.012,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.29,
+     "busy": 0.013,
+     "scrim": false
+    }
+   }
+  },
+  "interclub": {
+   "file": "events/interclub.webp",
+   "name": "Interclub",
+   "level": 2,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 124,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.12,
+     "busy": 0.007,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.14,
+     "busy": 0.012,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.13,
+     "busy": 0.006,
+     "scrim": false
+    }
+   }
+  },
+  "assoc_open": {
+   "file": "events/assoc_open.webp",
+   "name": "Waitākere Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 115,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.2,
+     "busy": 0.009,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.22,
+     "busy": 0.011,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.19,
+     "busy": 0.009,
+     "scrim": false
+    }
+   }
+  },
+  "northland": {
+   "file": "events/northland.webp",
+   "name": "Northland Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 148,
+   "focal": [
+    0.44,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     292,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.17,
+     "busy": 0.008,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.19,
+     "busy": 0.011,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.16,
+     "busy": 0.008,
+     "scrim": false
+    }
+   }
+  },
+  "waikato": {
+   "file": "events/waikato.webp",
+   "name": "Waikato Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 173,
+   "focal": [
+    0.58,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     507,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.53,
+     "busy": 0.01,
+     "scrim": true
+    },
+    "2x1": {
+     "lum": 0.55,
+     "busy": 0.014,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.52,
+     "busy": 0.008,
+     "scrim": true
+    }
+   }
+  },
+  "bop": {
+   "file": "events/bop.webp",
+   "name": "Bay of Plenty Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 129,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.42,
+     "busy": 0.003,
+     "scrim": true
+    },
+    "2x1": {
+     "lum": 0.47,
+     "busy": 0.005,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.28,
+     "busy": 0.001,
+     "scrim": false
+    }
+   }
+  },
+  "manawatu": {
+   "file": "events/manawatu.webp",
+   "name": "Manawatū Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 141,
+   "focal": [
+    0.56,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     476,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.24,
+     "busy": 0.006,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.26,
+     "busy": 0.009,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.24,
+     "busy": 0.005,
+     "scrim": false
+    }
+   }
+  },
+  "hb": {
+   "file": "events/hb.webp",
+   "name": "Hawke's Bay Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 112,
+   "focal": [
+    0.48,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     353,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.46,
+     "busy": 0.004,
+     "scrim": true
+    },
+    "2x1": {
+     "lum": 0.49,
+     "busy": 0.005,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.35,
+     "busy": 0.003,
+     "scrim": false
+    }
+   }
+  },
+  "akl_open": {
+   "file": "events/akl_open.webp",
+   "name": "Auckland Open",
+   "level": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 147,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.25,
+     "busy": 0.02,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.27,
+     "busy": 0.027,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.19,
+     "busy": 0.01,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_wlg": {
+   "file": "events/dpnz_wlg.webp",
+   "name": "DPNZ Wellington",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 123,
+   "focal": [
+    0.62,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     568,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.26,
+     "busy": 0.007,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.29,
+     "busy": 0.008,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.22,
+     "busy": 0.016,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_ham": {
+   "file": "events/dpnz_ham.webp",
+   "name": "DPNZ Hamilton",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 141,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.15,
+     "busy": 0.015,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.16,
+     "busy": 0.018,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.18,
+     "busy": 0.018,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_akl": {
+   "file": "events/dpnz_akl.webp",
+   "name": "DPNZ Auckland",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 130,
+   "focal": [
+    0.62,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     568,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.09,
+     "busy": 0.001,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.09,
+     "busy": 0.001,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.12,
+     "busy": 0.002,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_rot": {
+   "file": "events/dpnz_rot.webp",
+   "name": "DPNZ Rotorua",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 151,
+   "focal": [
+    0.58,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     507,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.19,
+     "busy": 0.005,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.22,
+     "busy": 0.008,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.19,
+     "busy": 0.009,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_chc": {
+   "file": "events/dpnz_chc.webp",
+   "name": "DPNZ Christchurch",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 233,
+   "focal": [
+    0.55,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     461,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.36,
+     "busy": 0.011,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.39,
+     "busy": 0.016,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.33,
+     "busy": 0.029,
+     "scrim": false
+    }
+   }
+  },
+  "dpnz_dun": {
+   "file": "events/dpnz_dun.webp",
+   "name": "DPNZ Dunedin",
+   "level": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 141,
+   "focal": [
+    0.58,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     507,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.28,
+     "busy": 0.003,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.29,
+     "busy": 0.005,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.27,
+     "busy": 0.002,
+     "scrim": false
+    }
+   }
+  },
+  "tt_bne": {
+   "file": "events/tt_bne.webp",
+   "name": "Trans-Tasman, Brisbane",
+   "level": 5,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 159,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.16,
+     "busy": 0.019,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.19,
+     "busy": 0.027,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.14,
+     "busy": 0.021,
+     "scrim": false
+    }
+   }
+  },
+  "qschool": {
+   "file": "events/qschool.webp",
+   "name": "Q-School",
+   "level": 6,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 99,
+   "focal": [
+    0.6,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     538,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.13,
+     "busy": 0.004,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.15,
+     "busy": 0.005,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.25,
+     "busy": 0.011,
+     "scrim": false
+    }
+   }
+  },
+  "pc": {
+   "file": "events/pc.webp",
+   "name": "Players Championship",
+   "level": 6,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 127,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.3,
+     "busy": 0.021,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.36,
+     "busy": 0.027,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.15,
+     "busy": 0.012,
+     "scrim": false
+    }
+   }
+  },
+  "premier_league": {
+   "file": "events/premier_league.webp",
+   "name": "Premier League",
+   "level": 7,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 131,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.26,
+     "busy": 0.028,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.27,
+     "busy": 0.032,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.27,
+     "busy": 0.036,
+     "scrim": true
+    }
+   }
+  },
+  "world_cup": {
+   "file": "events/world_cup.webp",
+   "name": "World Cup",
+   "level": 7,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 128,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.13,
+     "busy": 0.004,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.15,
+     "busy": 0.006,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.11,
+     "busy": 0.003,
+     "scrim": false
+    }
+   }
+  },
+  "grand_slam": {
+   "file": "events/grand_slam.webp",
+   "name": "Grand Slam",
+   "level": 7,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 119,
+   "focal": [
+    0.58,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     507,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.08,
+     "busy": 0.001,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.08,
+     "busy": 0.001,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.19,
+     "busy": 0.013,
+     "scrim": false
+    }
+   }
+  },
+  "worlds": {
+   "file": "events/worlds.webp",
+   "name": "World Championship",
+   "level": 7,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 161,
+   "focal": [
+    0.5,
+    0.55
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     131,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     179,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.18,
+     "busy": 0.022,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.21,
+     "busy": 0.029,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.17,
+     "busy": 0.016,
+     "scrim": false
+    }
+   }
+  }
+ },
+ "heroes": {
+  "h_pub": {
+   "file": "heroes/h_pub.webp",
+   "level": "Pub",
+   "tier": 1,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 158,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.26,
+     "busy": 0.004,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.31,
+     "busy": 0.01,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.18,
+     "busy": 0.004,
+     "scrim": false
+    }
+   }
+  },
+  "h_club": {
+   "file": "heroes/h_club.webp",
+   "level": "Club",
+   "tier": 2,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 147,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.24,
+     "busy": 0.02,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.24,
+     "busy": 0.03,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.26,
+     "busy": 0.007,
+     "scrim": false
+    }
+   }
+  },
+  "h_opens": {
+   "file": "heroes/h_opens.webp",
+   "level": "Opens",
+   "tier": 3,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 173,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.43,
+     "busy": 0.039,
+     "scrim": true
+    },
+    "2x1": {
+     "lum": 0.36,
+     "busy": 0.05,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.59,
+     "busy": 0.01,
+     "scrim": true
+    }
+   }
+  },
+  "h_dpnz": {
+   "file": "heroes/h_dpnz.webp",
+   "level": "DPNZ",
+   "tier": 4,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 153,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.17,
+     "busy": 0.004,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.2,
+     "busy": 0.008,
+     "scrim": false
+    },
+    "3x4": {
+     "lum": 0.12,
+     "busy": 0.002,
+     "scrim": false
+    }
+   }
+  },
+  "h_tt": {
+   "file": "heroes/h_tt.webp",
+   "level": "Trans-Tasman",
+   "tier": 5,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 147,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.28,
+     "busy": 0.031,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.31,
+     "busy": 0.044,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.19,
+     "busy": 0.009,
+     "scrim": false
+    }
+   }
+  },
+  "h_card": {
+   "file": "heroes/h_card.webp",
+   "level": "Tour Card",
+   "tier": 6,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 184,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.36,
+     "busy": 0.032,
+     "scrim": false
+    },
+    "2x1": {
+     "lum": 0.35,
+     "busy": 0.044,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.39,
+     "busy": 0.01,
+     "scrim": false
+    }
+   }
+  },
+  "h_palace": {
+   "file": "heroes/h_palace.webp",
+   "level": "Palace",
+   "tier": 7,
+   "size": [
+    1536,
+    1024
+   ],
+   "kb": 277,
+   "focal": [
+    0.5,
+    0.6
+   ],
+   "crops": {
+    "16x9": [
+     0,
+     160,
+     1536,
+     864
+    ],
+    "2x1": [
+     0,
+     230,
+     1536,
+     768
+    ],
+    "3x4": [
+     384,
+     0,
+     768,
+     1024
+    ]
+   },
+   "title_safe": [
+    0,
+    0,
+    0.4,
+    0.3
+   ],
+   "title_scrim": {
+    "16x9": {
+     "lum": 0.29,
+     "busy": 0.042,
+     "scrim": true
+    },
+    "2x1": {
+     "lum": 0.31,
+     "busy": 0.042,
+     "scrim": true
+    },
+    "3x4": {
+     "lum": 0.24,
+     "busy": 0.064,
+     "scrim": true
+    }
+   }
+  }
+ },
+ "moments": {
+  "m_win": {
+   "file": "moments/m_win.webp",
+   "use": "Result: win",
+   "size": [
+    1024,
+    1536
+   ],
+   "kb": 64,
+   "text_safe": [
+    0.08,
+    0.33,
+    0.92,
+    0.66
+   ],
+   "text_zone": {
+    "lum": 0.68,
+    "busy": 0.002
+   },
+   "text_colour": "dark (#1a0c0e) with light glow"
+  },
+  "m_loss": {
+   "file": "moments/m_loss.webp",
+   "use": "Result: loss",
+   "size": [
+    1024,
+    1536
+   ],
+   "kb": 73,
+   "text_safe": [
+    0.08,
+    0.33,
+    0.92,
+    0.66
+   ],
+   "text_zone": {
+    "lum": 0.36,
+    "busy": 0.002
+   },
+   "text_colour": "white with soft shadow"
+  },
+  "m_levelup": {
+   "file": "moments/m_levelup.webp",
+   "use": "Level up",
+   "size": [
+    1024,
+    1536
+   ],
+   "kb": 73,
+   "text_safe": [
+    0.08,
+    0.33,
+    0.92,
+    0.66
+   ],
+   "text_zone": {
+    "lum": 0.61,
+    "busy": 0.003
+   },
+   "text_colour": "dark (#1a0c0e) with light glow"
+  },
+  "m_promo": {
+   "file": "moments/m_promo.webp",
+   "use": "Promotion",
+   "size": [
+    1024,
+    1536
+   ],
+   "kb": 82,
+   "text_safe": [
+    0.08,
+    0.33,
+    0.92,
+    0.66
+   ],
+   "text_zone": {
+    "lum": 0.42,
+    "busy": 0.003
+   },
+   "text_colour": "white with soft shadow"
+  }
+ },
+ "title_rule": "Titles sit top-left in the title_safe rect. Where title_scrim.scrim is true, put a gradient behind the title: rgba(10,6,8,.62) at the corner fading to 0 by 55% across and 45% down. Where false, a 1px text shadow is enough."
+}
