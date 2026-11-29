@@ -134,8 +134,8 @@ revoke all on function public.tops_s4_seed_ok(jsonb, uuid) from public, anon, au
 create or replace function public.tops_s4_circuit_bad(k jsonb) returns text language plpgsql immutable set search_path = '' as $$
 begin
   if k is null or jsonb_typeof(k) <> 'object' then return 'no circuit'; end if;
-  if jsonb_typeof(k -> 'level') is distinct from 'number' or (k ->> 'level')::numeric not between 0 and 6 then return 'circuit.level'; end if;
-  if jsonb_typeof(k -> 'week') is distinct from 'number' or (k ->> 'week')::numeric < 1 then return 'circuit.week'; end if;
+  if jsonb_typeof(k -> 'level') is distinct from 'number' or (k ->> 'level')::numeric not between 0 and 6 or (k ->> 'level')::numeric <> trunc((k ->> 'level')::numeric) then return 'circuit.level'; end if;
+  if jsonb_typeof(k -> 'week') is distinct from 'number' or (k ->> 'week')::numeric < 1 or (k ->> 'week')::numeric <> trunc((k ->> 'week')::numeric) then return 'circuit.week'; end if;
   if jsonb_typeof(k -> 'bank') is distinct from 'number' then return 'circuit.bank'; end if;
   if jsonb_typeof(k -> 'history') is distinct from 'array' then return 'circuit.history'; end if;
   return null;
