@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ic .g{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 12px;align-items:center;font:600 12px/1 Inter;color:var(--mut)}
 .ic .g b{font:800 28px/1 'Barlow Condensed';color:var(--ink)}
 .ic .btn{background:var(--red);border-radius:12px;padding:13px;font:800 18px/1 'Barlow Condensed';letter-spacing:.5px;text-transform:uppercase;color:#fff}
-.setrow{display:flex;justify-content:center;gap:6px}.setrow i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 15px/1 'Barlow Condensed';font-style:normal;background:#24262c;color:var(--dim)}.setrow i.w{background:#f4f2ee;color:#111}.setrow i.l{background:#3a3c44;color:#cfd1d6}
+.setrow{display:flex;justify-content:center;gap:6px}.setrow i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 15px/1 'Barlow Condensed';font-style:normal;background:#24262c;color:var(--dim)}.setrow i.w{background:#f4f2ee;color:#111}.setrow i.l{background:transparent;border:2px solid #8e9098;color:#cfd1d6}
 /* killer */
 .kl{display:flex;flex-direction:column}
 .kr{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);position:relative}
@@ -68,15 +68,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .kr .db{font:800 16px/1 'Barlow Condensed';background:#2a2c33;border-radius:6px;padding:5px 7px;min-width:38px;text-align:center}
 .kr .lv{display:flex;gap:3px}.kr .lv i{width:10px;height:10px;border-radius:50%;background:var(--ink)}.kr .lv i.x{background:#33353c}
 .kb{font:800 10px/1 Inter;letter-spacing:.6px;background:var(--red);color:#fff;border-radius:4px;padding:3px 5px}
-.kr.out{opacity:.38}.kr.out .n{text-decoration:line-through}
+.kr.out{opacity:.5}.ko{font:800 10px/1 Inter;letter-spacing:.6px;background:#3a3c44;color:#fff;border-radius:4px;padding:3px 5px}
 .kr.tgt .db{background:#fff;color:#111}
 /* cricket */
 .ck{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center}
 .ck .r{display:contents}
-.ck .m{height:26px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line)}
-.ck .num{font:800 17px/1 'Barlow Condensed';border-top:1px solid var(--line);height:26px;display:flex;align-items:center;justify-content:center;background:#17181c}
-.ck .dead{opacity:.3}
-.ck svg{width:18px;height:18px}
+.ck .m{height:30px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line)}
+.ck .num{font:800 19px/1 'Barlow Condensed';border-top:1px solid var(--line);height:30px;display:flex;align-items:center;justify-content:center;gap:4px;background:#17181c}.ck .num.mine{background:#1f4a33;color:#e4ffe9}.ck .num.his{background:#4a2326;color:#ffd9db}.ck .num em{font:800 8px/1 Inter;letter-spacing:.6px;font-style:normal;opacity:.85}
+.ck .dead{opacity:.55}.ck .num.dead{color:#7d8088}
+.ck svg{width:24px;height:24px}.cktip{padding:8px 12px;border-top:1px solid var(--line);font:600 13px/1.3 Inter;color:var(--ink);display:flex;gap:8px;align-items:center}.cktip i{width:10px;height:10px;border-radius:3px;background:#1f4a33;flex:none}
 .ckhd{display:grid;grid-template-columns:1fr 64px 1fr;align-items:end;padding:8px 12px 6px}
 .ckhd .s{font:800 40px/.9 'Barlow Condensed'}.ckhd .r{text-align:right}
 /* tables */
@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .rot2 .o{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font:700 11px/1 Inter;color:var(--mut);position:relative}
 .rot2 .o img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid transparent}
 .rot2 .o small{font:800 9px/1 Inter;letter-spacing:.8px;text-transform:uppercase;height:9px}
-.rot2 .o.on{color:#fff}.rot2 .o.on img{border-color:var(--red)}.rot2 .o.on small{color:#ff8a8e}.rot2 .o.nx small{color:var(--ink)}
+.rot2 .o.on{color:#fff}.rot2 .o.on img{border-color:var(--red);border-width:3px;box-shadow:0 0 0 3px rgba(225,38,45,.25)}.rot2 .o.on small{color:#ff8a8e}.rot2 .o.nx small{color:var(--ink)}
 .rot2 .o+.o:before{content:"›";position:absolute;left:-4px;top:14px;color:var(--dim);font-size:14px}
 .visit{display:flex;align-items:center;gap:12px;background:rgba(12,13,16,.94);border:1px solid #30333a;border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .visit img{width:40px;height:40px;border-radius:50%;object-fit:cover}.visit small{display:block;font:700 10px/1 Inter;letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
@@ -128,21 +128,22 @@ const pips = (n, of, cls) => `<span class="pips">${Array.from({ length: of }, (_
 /* ---------------- PAIRS ---------------- */
 function pairs(st) {
   const order = [['me', 'You'], ['kev', 'Kev'], ['tama', 'Tama'], ['shazza', 'Shazza']];
-  const cur = { you: 0, partner: 2, check: 0, won: 0 }[st];
+  const cur = { you: 0, partner: 2, bust: 2, check: 0, won: 0 }[st];
   const onA = cur === 0 || cur === 2;
-  const sA = { you: 261, partner: 140, check: 40, won: 0 }[st], sB = { you: 301, partner: 197, check: 97, won: 97 }[st];
+  const sA = { you: 261, partner: 140, bust: 120, check: 40, won: 0 }[st], sB = { you: 301, partner: 197, bust: 197, check: 97, won: 97 }[st];
   let flag = '';
+  if (st === 'bust') flag = `<div class="flag" style="bottom:282px"><div class="visit">${H('tama')}<span><small>Your partner · Tama</small><span class="d">T20 · T20 · 1</span></span><b style="font-size:24px">BUST<small style="text-align:right">no score</small></b></div></div>`;
   if (st === 'partner') flag = `<div class="flag" style="bottom:282px"><div class="visit">${H('tama')}<span><small>Your partner · Tama</small><span class="d">T20 · 20 · T20</span></span><b>140</b></div></div>`;
   if (st === 'check') flag = `<div class="flag" style="bottom:282px"><span class="cream">Leg dart<span class="route"><i>D20</i></span></span></div>`;
   const inter = st === 'won' ? `<div class="inter"><div class="ic"><span class="k">Leg 2 · pairs</span><span class="h">Leg to you and Tama</span>
       <div class="g"><span>You</span><span></span><span>Tama</span><b>64.2</b><small>avg</small><b>58.9</b></div><div class="setrow">${['w', 'w', '', '', ''].map((c, i) => `<i class="${c}">${i + 1}</i>`).join('')}</div><span class="k">2–0 in legs · first to 3</span><button class="btn">Next leg · Kev throws first</button></div></div>` : '';
   return strip('Pairs · Leg 2', 'Kauri Arms pairs night · first to 3 legs') + `<div class="bgimg" style="background-image:url(${A.bg})"></div>${flag}
   <div class="pan"><div class="sides">
-    <div class="side${onA ? ' on' : ''}"><span class="tm"><span class="hs">${cur === 2 ? H('tama') + H('me') : H('me') + H('tama')}</span><span class="nm2">You + Tama</span></span><span class="sc">${sA}</span><span class="meta"><span>avg <b>61.6</b></span></span></div>
+    <div class="side${onA ? ' on' : ''}"><span class="tm"><span class="hs">${cur === 2 ? H('tama') + H('me') : H('me') + H('tama')}</span><span class="nm2">You + Tama</span></span><span class="sc">${sA}</span><span class="meta"><span>team avg <b>61.6</b></span></span></div>
     <div class="mid"><small>Legs</small><span class="big">${st === 'won' ? '2–0' : '1–0'}</span>${pips(st === 'won' ? 2 : 1, 3, 'a')}<small style="text-transform:none;letter-spacing:0">first to 3</small></div>
-    <div class="side r${!onA ? ' on' : ''}"><span class="tm"><span class="hs">${H('kev') + H('shazza')}</span><span class="nm2">Kev + Shazza</span></span><span class="sc">${sB}</span><span class="meta"><span>avg <b>55.3</b></span></span></div></div>
+    <div class="side r${!onA ? ' on' : ''}"><span class="tm"><span class="hs">${H('kev') + H('shazza')}</span><span class="nm2">Kev + Shazza</span></span><span class="sc">${sB}</span><span class="meta"><span>team avg <b>55.3</b></span></span></div></div>
     <div class="rot2">${order.map(([k, n], i) => `<span class="o${i === cur ? ' on' : ''}${i === (cur + 1) % 4 ? ' nx' : ''}">${H(k)}${n}<small>${i === cur ? 'Throwing' : i === (cur + 1) % 4 ? 'Next' : ''}</small></span>`).join('')}</div>
-    <div class="foot">${darts(st === 'you' ? ['T20', '20'] : st === 'partner' ? ['T20', '20', 'T20'] : [])}<span class="tx">${st === 'partner' ? '<b>Tama</b> threw 140 · Kev and Shazza next' : st === 'check' ? '<b>You</b> · 40 left, D20' : '<b>Your throw</b> · dart 3'}</span></div>
+    <div class="foot">${darts(st === 'you' ? ['T20', '20'] : st === 'partner' ? ['T20', '20', 'T20'] : st === 'bust' ? ['T20', 'T20', '1'] : [])}<span class="tx">${st === 'partner' ? '<b>Tama</b> threw 140 · Kev and Shazza next' : st === 'bust' ? '<b>Bust</b> · back to 120 · Shazza next' : st === 'check' ? '<b>You</b> · 40 left, D20' : '<b>Your throw</b> · dart 3'}</span></div>
   </div>${inter}`;
 }
 /* ---------------- SETS & LEGS ---------------- */
@@ -168,22 +169,23 @@ function sets(st) {
 function killer(st) {
   const P = [['me', 'You', 7], ['kev', 'Kev', 12], ['shazza', 'Shazza', 3], ['bigmal', 'Big Mal', 19], ['tama', 'Tama', 16]];
   const S = { start: { lives: [0, 0, 0, 0, 0], k: [], out: [], cur: 0, tgt: [] }, killer: { lives: [3, 2, 3, 1, 3], k: [0, 2], out: [], cur: 0, tgt: [1, 3, 4] }, out: { lives: [3, 2, 2, 0, 3], k: [0, 2, 4], out: [3], cur: 2, tgt: [] } }[st];
-  const flag = st === 'out' ? `<div class="flag" style="bottom:320px"><span class="red">Big Mal is out</span></div>` : st === 'killer' ? `<div class="flag" style="bottom:320px"><span class="dark">You’re a killer · hit D12 to take Kev’s life</span></div>` : '';
+  const flag = st === 'out' ? `<div class="flag" style="bottom:320px"><span class="dark">Big Mal is out</span></div>` : st === 'killer' ? `<div class="flag" style="bottom:320px"><span class="dark">You’re a killer · white doubles are your targets</span></div>` : '';
   return strip('Killer · 5 players', 'RSA club night · 3 lives · hit your double 3 times to become a killer') + `<div class="bgimg" style="background-image:url(${A.bg})"></div>${flag}
   <div class="pan"><div class="kl">${P.map(([h, n, d], i) => { const lv = S.lives[i], isK = S.k.includes(i);
-    return `<div class="kr${i === S.cur ? ' on' : ''}${S.out.includes(i) ? ' out' : ''}${S.tgt.includes(i) ? ' tgt' : ''}">${H(h)}<span class="n">${n}${isK ? '<span class="kb">KILLER</span>' : ''}</span><span class="db">D${d}</span><span class="lv">${st === 'start' ? `<small style="font:600 11px Inter;color:var(--mut)">${i ? '' : '1 of 3 to arm'}</small>` : [0, 1, 2].map(j => `<i class="${j < lv ? '' : 'x'}"></i>`).join('')}</span></div>`; }).join('')}</div>
-  <div class="foot">${darts(st === 'start' ? ['D7', '–'] : st === 'killer' ? ['D12'] : [])}<span class="tx">${st === 'start' ? '<b>Your throw</b> · D7 twice more to arm' : st === 'killer' ? '<b>Your throw</b> · white = you can hit them' : '<b>Shazza</b> is throwing'}</span></div></div>`;
+    return `<div class="kr${i === S.cur ? ' on' : ''}${S.out.includes(i) ? ' out' : ''}${S.tgt.includes(i) ? ' tgt' : ''}">${H(h)}<span class="n">${n}${S.out.includes(i) ? '<span class="ko">OUT</span>' : isK ? '<span class="kb">KILLER</span>' : ''}</span><span class="db">D${d}</span><span class="lv">${st === 'start' ? `<small style="font:600 11px Inter;color:${i ? 'var(--dim)' : 'var(--ink)'}">${i ? '0 of 3' : '1 of 3 · arming'}</small>` : [0, 1, 2].map(j => `<i class="${j < lv ? '' : 'x'}"></i>`).join('')}</span></div>`; }).join('')}</div>
+  <div class="foot">${darts(st === 'start' ? ['D7', '–'] : st === 'killer' ? ['D12'] : [])}<span class="tx">${st === 'start' ? '<b>Your throw</b> · hit D7 twice more to become a killer' : st === 'killer' ? '<b>Your throw</b> · hit any white double to take a life' : '<b>Shazza</b> is throwing'}</span></div></div>`;
 }
 /* ---------------- CRICKET ---------------- */
-const MK = n => n === 0 ? '' : n === 1 ? '<svg viewBox="0 0 20 20"><path d="M5 16L15 4" stroke="#f4f2ee" stroke-width="2.6" stroke-linecap="round"/></svg>' : n === 2 ? '<svg viewBox="0 0 20 20"><path d="M5 16L15 4M5 4l10 12" stroke="#f4f2ee" stroke-width="2.6" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#f4f2ee" stroke-width="2.2"/><path d="M6 14L14 6M6 6l8 8" stroke="#f4f2ee" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const MK = n => n === 0 ? '' : n === 1 ? '<svg viewBox="0 0 20 20"><path d="M5 16L15 4" stroke="#f4f2ee" stroke-width="3.2" stroke-linecap="round"/></svg>' : n === 2 ? '<svg viewBox="0 0 20 20"><path d="M5 16L15 4M5 4l10 12" stroke="#f4f2ee" stroke-width="3.2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#f4f2ee" stroke-width="2.2"/><path d="M6 14L14 6M6 6l8 8" stroke="#f4f2ee" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function cricket(st) {
   const N = ['20', '19', '18', '17', '16', '15', 'Bull'];
   const D = { early: { a: [3, 1, 0, 0, 0, 0, 0], b: [2, 0, 0, 0, 0, 0, 0], sa: 40, sb: 0 }, mid: { a: [3, 3, 3, 2, 0, 1, 0], b: [3, 3, 1, 3, 3, 0, 0], sa: 117, sb: 85 }, end: { a: [3, 3, 3, 3, 3, 3, 2], b: [3, 3, 3, 3, 3, 1, 1], sa: 177, sb: 163 } }[st];
-  const flag = st === 'end' ? `<div class="flag" style="bottom:392px"><span>Bull to win</span></div>` : '';
+  const flag = st === 'end' ? `<div class="flag" style="bottom:440px"><span>Bull wins it</span></div>` : '';
   return strip('Cricket', 'Kauri Arms · 15 to 20 and the bull · close them, then score on them') + `<div class="bgimg" style="background-image:url(${A.bg})"></div>${flag}
   <div class="pan"><div class="ckhd"><span><span class="who"><span class="hs">${H('me')}</span>You</span><span class="s">${D.sa}</span></span><span style="text-align:center"><small style="font:700 10px Inter;color:var(--mut);letter-spacing:1px">POINTS</small></span><span class="r"><span class="who" style="justify-content:flex-end">Kev<span class="hs">${H('kev')}</span></span><span class="s" style="color:#8e9098">${D.sb}</span></span></div>
-  <div class="ck">${N.map((n, i) => { const dead = D.a[i] >= 3 && D.b[i] >= 3; return `<span class="m${dead ? ' dead' : ''}">${MK(Math.min(3, D.a[i]))}</span><span class="num${dead ? ' dead' : ''}">${n}</span><span class="m${dead ? ' dead' : ''}">${MK(Math.min(3, D.b[i]))}</span>`; }).join('')}</div>
-  <div class="foot">${darts(st === 'early' ? ['T20', '19'] : st === 'mid' ? ['17'] : [])}<span class="tx"><b>Your throw</b> · ${st === 'mid' ? 'Kev hasn’t closed 18: score there' : st === 'end' ? 'ahead on points, close the bull' : 'treble 20 closes it in one'}</span></div></div>`;
+  <div class="ck">${N.map((n, i) => { const dead = D.a[i] >= 3 && D.b[i] >= 3; return `<span class="m${dead ? ' dead' : ''}">${MK(Math.min(3, D.a[i]))}</span><span class="num${dead ? ' dead' : D.a[i] >= 3 && D.b[i] < 3 ? ' mine' : D.b[i] >= 3 && D.a[i] < 3 ? ' his' : ''}">${n}${!dead && D.a[i] >= 3 && D.b[i] < 3 ? '<em>YOU SCORE</em>' : !dead && D.b[i] >= 3 && D.a[i] < 3 ? '<em>KEV SCORES</em>' : ''}</span><span class="m${dead ? ' dead' : ''}">${MK(Math.min(3, D.b[i]))}</span>`; }).join('')}</div>
+  <div class="cktip"><i></i>${st === 'mid' ? 'Green numbers score for you: 18 is open for you only.' : st === 'end' ? 'You’re 14 ahead. One more bull closes the board and wins.' : 'Hit a number 3 times to close it. Then it scores for you until Kev closes it.'}</div>
+  <div class="foot">${darts(st === 'early' ? ['T20', '19'] : st === 'mid' ? ['17'] : [])}<span class="tx"><b>Your throw</b> · dart ${st === 'mid' ? 2 : st === 'end' ? 1 : 3}</span></div></div>`;
 }
 /* ---------------- GROUP TABLE ---------------- */
 function group(st) {
@@ -212,7 +214,7 @@ function league(st) {
   <button class="cta">${fin ? 'Semi-final · you v Kev' : 'Night 4 · you v Shazza'}</button></div>`;
 }
 const F = {
-  pairs: { n: 'Pairs', st: { you: 'Your throw', partner: 'Partner throwing', check: 'Leg dart', won: 'Leg won' }, f: pairs, note: 'You and an AI partner alternate visits on one team score. The order strip shows who throws next; the active thrower’s head lifts out of the pair.' },
+  pairs: { n: 'Pairs', st: { you: 'Your throw', partner: 'Partner throwing', bust: 'Partner bust', check: 'Leg dart', won: 'Leg won' }, f: pairs, note: 'You and an AI partner alternate visits on one team score. The order strip shows who throws next; the active thrower’s head lifts out of the pair.' },
   killer: { n: 'Killer', st: { start: 'Arming', killer: 'You’re a killer', out: 'Player out' }, f: killer, note: 'Each player owns a double. Hit it three times to become a killer, then take lives off the others. White doubles are the ones you can hit.' },
   cricket: { n: 'Cricket', st: { early: 'Early', mid: 'Scoring', end: 'Bull to win' }, f: cricket, note: 'One slash, an X, then a closed circle. A number dims once both players close it.' },
   group: { n: 'Group table', st: { before: 'Before round 3', after: 'Group done' }, f: group, note: 'Between matches. Top 2 go through, the dashed line is the cut, your row is gold.' },

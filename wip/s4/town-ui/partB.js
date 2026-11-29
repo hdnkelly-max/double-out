@@ -19,7 +19,7 @@ const form=f=>`<span class="f wl">${[...f].map(c=>`<i class="${c==='W'?'w':''}">
 const heads=ids=>`<div class="heads">${ids.map(id=>`<span class="hd"><img alt="" src="${im(P[id].h)}"><span>${P[id].n}</span>${P[id].a?`<b>${P[id].a}</b>`:''}</span>`).join('')}</div>`;
 
 /* ---------- this week strip ---------- */
-$('week').innerHTML=WEEK.slice(0,STRIP).map((w,i)=>`<button class="wk pill${w.on?' on':''}" data-a="circuit"><i></i><span><small>${w.d}</small>${w.t}${w.lock?' 🔒':''}</span></button>`).join('')+`<button class="wk pill" data-a="circuit" aria-label="All this week"><span><small>Week 3</small>+${WEEK.length-STRIP} more</span></button>`;
+$('week').innerHTML=WEEK.slice(0,STRIP).map((w,i)=>`<button class="wk pill${w.on?' on':''}" data-a="circuit"><i></i><span><small>${w.d}</small>${w.t}${w.lock?' 🔒':''}</span></button>`).join('')+`<button class="wk pill" data-a="circuit" aria-label="All this week"><span><small>+${WEEK.length-STRIP}</small>All ›</span></button>`;
 
 /* ---------- sheets ---------- */
 function show(html,state){card.innerHTML='<button class="x" data-a="close" aria-label="Close">×</button>'+html;sheet.classList.add('on');sheet.dataset.state=state;card.scrollTop=0;dock.classList.add('off')}
@@ -27,13 +27,13 @@ function hideSheet(){sheet.classList.remove('on');sheet.dataset.state='';dock.cl
 const art=(k,chip,cls)=>`<div class="art" style="background-image:url(${im(ART[k])})">${chip?`<span class="chip ${cls||''}">${chip}</span>`:''}<span class="nm">${VN[k]}</span></div>`;
 function doorCard(id){G.near=id;let h='';
   if(id==='pub')h=`${art('pub','Tonight 7pm')}<div class="body"><div class="line">League night. Best of 3, double out.</div><div class="lbl"><span>At the board</span><span>avg</span></div>${heads(WHO.pub)}<button class="btn" data-a="enter">Go in</button></div>`;
-  else if(id==='rsa')h=`${art('rsa','Club · locked','lock')}<div class="body"><div class="line">Club night, Fridays. Reach Club level to play.</div><div><div class="lbl" style="margin-bottom:7px"><span>To Club level</span><span>12 of 75 pts</span></div><div class="prog"><i style="width:16%"></i></div></div><div class="lbl"><span>Regulars</span><span>avg</span></div>${heads(WHO.rsa)}<button class="ghost" data-a="enter">Have a look</button></div>`;
-  else if(id==='tab')h=`${art('tab','Form guide','grey')}<div class="body"><div class="line">Who’s in form. Just for fun: odds never change your matches.</div><div class="lbl"><span>League night</span><span>last 4 · odds</span></div>
+  else if(id==='rsa')h=`${art('rsa','Club · locked','lock')}<div class="body"><div class="line">Club night, Fridays. Reach Club level to play.</div><div><div class="lbl" style="margin-bottom:7px"><span>To Club level</span><span>12 of 75 pts</span></div><div class="prog"><i style="width:16%"></i></div></div><div class="lbl"><span>Regulars</span><span>avg</span></div>${heads(WHO.rsa)}<button class="ghost" data-a="enter">Meet the regulars</button></div>`;
+  else if(id==='tab')h=`${art('tab','Form guide','grey')}<div class="body"><div class="line">Form guide only. No bets, and odds never change your matches.</div><div class="lbl"><span>League night</span><span>last 4, newest right · odds</span></div>
     <div class="odds"><span>Kev</span>${form('WWLW')}<b>7/4</b><span>Shazza</span>${form('WLWW')}<b>2/1</b><span class="me">You</span>${form('WL')}<b class="me">9/2</b><span>Big Mal</span>${form('LLWL')}<b>6/1</b></div>
     <div class="quote"><img alt="" src="${im('h_pete')}"><p>“Kev’s been backed in from 3/1.”<small>Pete, the board man</small></p></div><button class="ghost" data-a="close">Back to the street</button></div>`;
   else if(id==='chip')h=`${art('chip','Open till 9','grey')}<div class="body">
     <div class="quote"><img alt="" src="${im('h_tama')}"><p>“Phil’s averaging 66 at club night.”<small>Tama, in the queue</small></p></div>
-    <div class="quote" style="border-left:3px solid var(--gold)"><img alt="" src="${im('h_anika')}"><p>Top the league after night 8: $40 a week and Golden Fry on your sleeve.<small>Sponsor offer · from Anika</small></p></div>
+    <div class="quote" style="border-left:3px solid var(--gold)"><img alt="" src="${im('h_anika')}"><p>Top the league after night 8: $40 a week for 8 weeks and Golden Fry on your sleeve.<small>Sponsor offer · you sign at the counter once you’ve won it</small></p></div>
     <button class="ghost" data-a="feed">Grab a feed · $8 <small style="display:block;font-size:11px;color:var(--mut);margin-top:3px">Just for fun. No effect on your darts.</small></button></div>`;
   else if(id==='flat')h=`${art('flat','Home','grey')}<div class="body"><div class="lbl"><span>Your cabinet</span><span>1 title</span></div>
     <div class="shelf">${['t_kauri_league','t_kauri_cup','t_rsa_shield','t_waitakere_open','t_dpnz','t_sid_waddell'].map((t,i)=>`<img alt="" class="${i?'lock':''}" src="${im(t)}" style="height:${[46,40,48,40,58,74][i]}px">`).join('')}</div>
@@ -64,7 +64,7 @@ function walkIn(money){const o=P[G.sel];hideSheet();fade.classList.remove('on');
   $('walkIn').innerHTML=`<div class="chalk"><div class="k">Kauri Arms · ${money?'money match':'league night · round 1'}</div>
     <div class="vs"><div><img alt="" src="${im('h_me')}"><b>You</b><small>Lv 1 · debut</small></div><span class="v">v</span><div><img alt="" src="${im(o.h)}"><b>${o.n}</b><small>${o.a} avg</small></div></div></div>
     <div class="fmt"><span>501</span><span>${money?'1 leg':'Best of 3 legs'}</span><span>Double out</span><span>${o.n} throws first</span>${money?'<span>$20 on it</span>':''}</div>
-    <button class="btn" data-a="oche">Step up to the oche<small>Full walk-in on your first visit. After that, a 1-second sting.</small></button><button class="ghost" data-a="walkback" style="border-color:#55575f">Back to the street</button>`;
+    <button class="btn" data-a="oche">Step up to the oche</button><button class="ghost" data-a="walkback" style="border-color:#55575f">Back to the street</button>`;
   walk.classList.add('on');dock.classList.add('off')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close'){if(G.inside)leave();else{G.dismissed=G.near;hideSheet()}}
@@ -92,9 +92,9 @@ let hintOn=true;function hideHint(){if(hintOn){hintOn=false;$('hint').style.opac
 const TAGS=[['pub',4.9,'hot','On tonight','3 at the board',1],['rsa',4.7,'','Locked','12 of 75 pts'],['tab',4.5,'','Form guide','League odds'],['chip',4.4,'gold','Sponsor offer','Ask Anika'],['flat',3.2,'','Home','1 title'],['arena',2.2,'','Road closed','Reach the Opens']];
 $('tags').innerHTML=TAGS.map(([id,,cls,tl,dt,hd])=>`<button class="tag ${cls}" data-tag="${id}"><span class="tl">${cls==='hot'?'<i class="dot"></i>':''}${tl}</span><b>${VN[id].replace('The Arena road','Arena road').replace('Tūī Downs RSA','RSA')}</b><span class="dt">${hd?`<span class="st">${WHO[id].map(k=>`<img alt="" src="${im(P[k].h)}">`).join('')}</span>`:''}${dt}</span></button>`).join('');
 $('tags').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t||G.inside)return;const p=PLACES[t.dataset.tag];setGoal([...(p.via||[]),p.trig],t.dataset.tag)});
-const tagEls=[...document.querySelectorAll('.tag')],tv=new V3();
-(function tagLoop(){requestAnimationFrame(tagLoop);
+const tagEls=[...document.querySelectorAll('.tag')],tv=new V3(),boxes=[];
+(function tagLoop(){requestAnimationFrame(tagLoop);boxes.length=0;
   TAGS.forEach(([id,y],i)=>{const p=PLACES[id],el=tagEls[i];if(!p)return;tv.set(p.trig.x*(id==='flat'||id==='arena'?1:1.25),y,p.trig.z);tv.project(cam);
     const sx=(tv.x*.5+.5)*innerWidth,sy=(-tv.y*.5+.5)*innerHeight,d=Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z);
     const vis=tv.z<1&&sy>150&&sy<innerHeight-110&&sx>20&&sx<innerWidth-20&&d<26&&!G.inside&&G.near!==id;
-    el.classList.toggle('far',!vis);el.classList.toggle('xp',vis&&(TAGS[i][2]==='hot'||d<10));if(vis)el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`})})();
+    const xp=vis&&(TAGS[i][2]==='hot'||d<10),w=xp?130:80,h=xp?52:26,bx={l:sx-w/2,r:sx+w/2,t:sy-h,b:sy};const hit=vis&&boxes.some(o=>bx.l<o.r&&bx.r>o.l&&bx.t<o.b&&bx.b>o.t);if(vis&&!hit)boxes.push(bx);el.classList.toggle('far',!vis||hit);el.classList.toggle('xp',xp);if(vis&&!hit)el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`})})();
