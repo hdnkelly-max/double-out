@@ -63,7 +63,7 @@ jobs:
     defaults: { run: { shell: bash } }   # the Playwright image's default shell is sh
     # S4 launch (Career): the database tests run against a throwaway Postgres 16 here (never Supabase); they FAIL, not skip, without it
     services:
-      postgres: { image: 'postgres:16', env: { POSTGRES_HOST_AUTH_METHOD: trust }, options: '--health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12' }
+      postgres: { image: 'postgres:17', env: { POSTGRES_HOST_AUTH_METHOD: trust }, options: '--health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12' }
     env: { TOPS_PG: 'postgres://postgres@postgres:5432/postgres' }
     steps:
       - uses: actions/checkout@v4
