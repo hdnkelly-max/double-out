@@ -103,14 +103,15 @@
 #rbApp.s4h .s4h-tix{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
 #rbApp.s4h .s4h-tix i{height:24px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid var(--s4line);position:relative}
 #rbApp.s4h .s4h-tix i.on{background:linear-gradient(180deg,#f2f2f2,#cfd1d6);border-color:#fff}
-#rbApp.s4h .s4h-tix i::after{content:"";position:absolute;right:6px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:rgba(0,0,0,.35)}
+#rbApp.s4h .s4h-tixk{display:block;margin:2px 0 6px}
+#rbApp.s4h .s4h-tix i::before,#rbApp.s4h .s4h-tix i::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--s4card)}#rbApp.s4h .s4h-tix i::before{left:-4px}#rbApp.s4h .s4h-tix i::after{right:-4px}
 #rbApp.s4h .s4h-run{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:500 12.5px/1.3 var(--s4hb);color:var(--s4mut)}#rbApp.s4h .s4h-run b{color:#fff;font-weight:700}
 #rbApp.s4h .s4h-next{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--s4line);font:500 13px/1.3 var(--s4hb);color:#d4d6da}#rbApp.s4h .s4h-next b{color:#fff}
 #rbApp.s4h .s4h-debt{margin:8px 0 0;font:600 12.5px/1.3 var(--s4hb);color:#ffb3b3}
 #rbApp.s4h .s4h-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #rbApp.s4h .s4h-mt{background:var(--s4card);border:1px solid var(--s4line);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 #rbApp.s4h .s4h-mt svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#rbApp.s4h .s4h-mt b{font:400 22px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-mt span{font:500 11.5px/1.3 var(--s4hb);color:var(--s4mut)}
+#rbApp.s4h .s4h-mt b{font:400 22px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-mt span{font:500 12px/1.4 var(--s4hb);color:#b5b5bc}
 #rbApp.s4h .s4h-io{background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:12px 14px}
 #rbApp.s4h .s4h-iohd{display:flex;justify-content:space-between;gap:8px}#rbApp.s4h .s4h-io em{font-style:normal}#rbApp.s4h .pos{color:#7fd69a}#rbApp.s4h .neg{color:#ff8a8a}
 #rbApp.s4h .s4h-tl{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:2px dashed rgba(255,255,255,.14)}
@@ -118,7 +119,7 @@
 #rbApp.s4h .s4h-tl li>i{position:absolute;left:-20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff}
 #rbApp.s4h .s4h-tl span{flex:1;min-width:0}#rbApp.s4h .s4h-tl b{display:block;font:700 13px/1.2 var(--s4hb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rbApp.s4h .s4h-tl small{font:500 11.5px/1.2 var(--s4hb);color:var(--s4mut)}
 #rbApp.s4h .s4h-tl em{font:400 20px/1 var(--s4hd);font-style:normal;min-width:44px;text-align:right}
-#rbApp.s4h .s4h-empty p{margin:10px 0;font:500 13px/1.3 var(--s4hb);color:#d4d6da}#rbApp.s4h .s4h-empty .s4h-book{width:100%}
+#rbApp.s4h .s4h-empty{padding:16px 2px 4px}#rbApp.s4h .s4h-empty>b{display:block;font:400 20px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-empty p{margin:6px 0 10px;font:500 13px/1.3 var(--s4hb);color:#d4d6da}#rbApp.s4h .s4h-empty .s4h-book{width:100%}
 /* ---- Practice (piece 2) ---- */
 #rbApp.s4h .s4h-dhero{border-radius:16px;overflow:hidden;height:150px!important}
 #rbApp.s4h .s4h-dhero .rb-big{font:400 50px/.95 var(--s4hd)!important;letter-spacing:.02em;text-transform:uppercase}
@@ -129,6 +130,8 @@
 #rbApp.s4h .s4h-dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #rbApp.s4h .s4h-dtx b{font:400 26px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-dtx>span:not(.s4h-k){font:500 12.5px/1.3 var(--s4hb);color:#c9cbd0}
 #rbApp.s4h .s4h-dtx em{font:700 11px/1.2 var(--s4hb);font-style:normal;color:var(--s4gold);letter-spacing:.04em}
-#rbApp.s4h .s4h-play{flex:0 0 44px;height:44px;border-radius:50%;background:#3a3d45;color:#fff;display:grid;place-items:center}#rbApp.s4h .s4h-play svg{width:18px;height:18px}
-#rbApp.s4h .s4h-drill.xp .s4h-play{background:var(--s4red)}
+#rbApp.s4h .s4h-play{flex:0 0 44px;height:44px;border-radius:50%;background:#4b4f59;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}#rbApp.s4h .s4h-play svg{width:18px;height:18px}
+#rbApp.s4h .s4h-drill.xp .s4h-play{background:var(--s4red);box-shadow:none}
+#rbApp.s4h .s4h-xpk{font-style:normal;margin-left:8px;padding:2px 5px;border-radius:4px;background:#e9c46a;color:#1a1406;letter-spacing:.1em}
+#rbApp.s4h .s4h-dhero .rb-im{background-size:150% auto!important;background-position:16% 34%!important}
 @media (max-width:370px){#rbApp.s4h .s4h-huge{font-size:76px}#rbApp.s4h .s4h-mt b{font-size:19px}#rbApp.s4h .s4h-dtx b{font-size:23px}}

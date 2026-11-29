@@ -83,6 +83,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       o.drill = await p.evaluate(() => ({ drill: !!(typeof S !== 'undefined' && S && S.drill), rb: !document.getElementById('rbApp').hidden }));
       if (!o.drill.drill) fail.push('ON: tapping a drill row did not start the drill ' + JSON.stringify(o.drill));
     }
+    if (W !== 390) for (const t of ['money', 'practice']) { // the piece 2 tabs at the narrow and wide sizes: nothing clipped, text not shrunk below 12 px in the money tiles
+      await p.evaluate(t => { const b = document.querySelector(`#rbTabs [data-t="${t}"]`); if (b) b.click(); }, t); await p.waitForTimeout(500); await shot(p, 'hub_' + t + '_' + W);
+      const r = await p.evaluate(() => ({ wide: [...document.querySelectorAll('#rbApp *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1) && getComputedStyle(e).position !== 'fixed'; }).slice(0, 4).map(e => e.className || e.tagName),
+        cut: [...document.querySelectorAll('.s4h-mt b, .s4h-dtx b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), cap: Math.min(99, ...[...document.querySelectorAll('.s4h-mt span')].map(e => parseFloat(getComputedStyle(e).fontSize))) }));
+      if (r.wide.length || r.cut.length || r.cap < 12) fail.push(`ON ${W} ${t}: ` + JSON.stringify(r));
+    }
     o.pe = pe.slice(0, 3); if (pe.length) fail.push(`ON ${W}: page errors ` + pe.slice(0, 2).join(' | '));
     await ctx.close();
   }

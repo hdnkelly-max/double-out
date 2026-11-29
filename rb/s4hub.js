@@ -102,17 +102,17 @@
     const hs = (c.history || []).slice().reverse().slice(0, 30), tin = hs.reduce((t, h) => t + (h.prize || 0), 0), tout = hs.reduce((t, h) => t + (h.cost || 0), 0);
     let next = null; try { const cal = C.calendar(c), r = recommend(c, C, cal); next = cal.find(e => e.id === r) || null; } catch (e) {}
     const tix = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.min(10, trips) ? 'on' : ''}"></i>`).join('');
-    const tiles = [[TICKET, 'Pay to play', 'Entry and travel come out when you book'], [ICON.cup, 'Win it back', 'Prize money grows the further you go'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'A new level pays a one-off travel grant']]
+    const tiles = [[TICKET, 'Pay to play', 'Pay entry and travel when you book.'], [ICON.cup, 'Win it back', 'Prizes grow the further you go.'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'Get a travel grant at each new level.']]
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
     const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
     return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
-      <div class="s4h-tix" aria-hidden="true">${tix}</div>
+      <span class="s4h-k s4h-tixk">Trips you can afford</span><div class="s4h-tix" aria-hidden="true">${tix}</div>
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level (costs vary)</span><span>Avg trip <b>${money(avg)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
       ${next ? `<div class="s4h-next"><span>Next entry · ${esc(next.n)}</span><b>${next.funded && !next.cost ? 'Paid' : money(next.cost)}</b></div>` : ''}</section>
       <span class="s4h-k s4h-sec">Every dollar has a job</span><div class="s4h-mts">${tiles}</div>
-      <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">In and out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
-        ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its money shows here when it's done.</p></div>` : `<div class="s4h-empty"><p>Nothing yet. Your first event shows here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
+      <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">Money in &amp; out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
+        ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
   }
   const _view = UI.view;
   UI.view = function (tab) { const h = _view.apply(this, arguments);
@@ -130,7 +130,7 @@
     const xp = !!(hero && /earns XP/i.test(hero.textContent));
     rows.forEach((b, i) => { const sm = b.querySelector('small'), kick = sm ? sm.textContent.split('·')[0].trim() : '', n = (b.querySelector('.rb-t2') || {}).textContent || '', line = (b.querySelector('.rb-sub') || {}).textContent || '',
         chips = b.querySelector('.rb-chips'), best = chips ? [...chips.children].map(x => x.textContent.trim()).join(' · ') : '';
-      b.className = 's4h-drill' + (xp && i === 0 ? ' xp' : ''); b.innerHTML = `<span class="s4h-dic">${DICON[kick] || DICON.Finishing}</span><span class="s4h-dtx"><span class="s4h-k">${esc(kick)}</span><b>${esc(n)}</b><span>${esc(line.replace(/^\d+ darts\.\s*/, ''))}</span>${best ? `<em>${esc(best)}</em>` : ''}</span>${PLAY}`; }); }
+      b.className = 's4h-drill' + (xp && i === 0 ? ' xp' : ''); b.innerHTML = `<span class="s4h-dic">${DICON[kick] || DICON.Finishing}</span><span class="s4h-dtx"><span class="s4h-k">${esc(kick)}${xp && i === 0 ? '<i class="s4h-xpk">Earns XP</i>' : ''}</span><b>${esc(n)}</b><span>${esc(line.replace(/^\d+ darts\.\s*/, ''))}</span>${best ? `<em>${esc(best)}</em>` : ''}</span>${PLAY}`; }); }
 
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');
