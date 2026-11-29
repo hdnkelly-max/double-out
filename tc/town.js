@@ -681,7 +681,8 @@ $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[HV];se
 const BC=[['pub',5.4],['rsa',5.2],['tab',4.8],['chip',4.7],['flat',3.8],['arena',2.6]];
 const SHORT={pub:'Kauri Arms',rsa:'RSA',tab:'TAB',chip:'Golden Fry',flat:'Home',arena:'Arena'};
 function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
-  if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
+  if(id==='tab'&&(ST.venues.tab||{}).open===false){}
+  else if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   else   if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   if(id==='flat'){let mv=null;try{const v=API.T.homeView&&API.T.homeView();mv=v&&v.homes.find(h=>h.state==='next'&&h.canBuy)}catch(e){}
     return mv?`<button class="bcn new" data-b="flat" aria-label="Your place: you can move to the ${esc(mv.n)}"><span class="o">${ICON['home']}</span><span class="t">Move in</span></button>`:`<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`}
@@ -862,7 +863,7 @@ window.TOPS_TOWN_SCENE={mount};
       week: v.week, level: lv, levelName: v.level.n, levelShort: ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'][lv] || v.level.n, bank: v.bank, pts: v.level.pts, need: next,
       nextName: levels[lv + 1] || null, tonight,
       venues: { pub: { open: true }, rsa: lv >= 1 ? { open: true } : { open: false, lock: lock(75, 'Club'), why: `Club night is members only. You need Club level: ${v.level.pts} of ${v.level.need} pts.` },
-        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
+        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: window.TOPS_TAB_SHUT ? { open: false, lock: 'Opens soon', why: 'The TAB is shut for now. It opens in a later update.' } : { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
     };
   }
   function door(id) { const w = week(); if (!w) return null; return { id, venue: w.venues[id] || { open: true }, tonight: w.tonight.v === id ? w.tonight : null }; }
@@ -916,7 +917,7 @@ window.TOPS_TOWN_SCENE={mount};
   function betQuote() { const w = week(); if (!w || w.tonight.state !== 'live' || !w.tonight.opp) return null; const t = w.tonight, f = form(), oa = Math.round(t.opp.avg);
     const p = f.avg == null ? .5 : Math.max(.15, Math.min(.85, 1 / (1 + Math.exp(-(f.avg - oa) / 6)))), mult = Math.max(1.05, Math.round(.9 / p * 20) / 20), max = Math.max(0, Math.min(20, Math.floor(w.bank * .1)));
     const k = TOPS_S3._circ(); return { key: t.id + '|' + w.week + '|' + (k.live ? k.live.round : 0), id: t.id, round: k.live ? k.live.round : 0, wk: w.week, opp: oppOf(t), oa, me: f.avg, p, mult, max, open: rd(BETK) }; }
-  function placeBet(stake) { settleLate(); const q = betQuote(); if (!q) return { ok: false, why: 'Enter tonight first' }; stake = Math.floor(+stake || 0);
+  function placeBet(stake) { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; settleLate(); const q = betQuote(); if (!q) return { ok: false, why: 'Enter tonight first' }; stake = Math.floor(+stake || 0);
     if (q.open) return { ok: false, why: q.open.key === q.key ? 'You’re already on' : 'Your last bet hasn’t settled' };
     if (!(stake >= 1 && stake <= q.max)) return { ok: false, why: q.max < 1 ? 'Bank too low to bet' : `Stake $1 to $${q.max}` };
     const c = career(); c.bank -= stake; persist(); const b = { key: q.key, id: q.id, round: q.round, wk: q.wk, stake, mult: q.mult, pays: Math.round(stake * q.mult), opp: q.opp ? q.opp.n : '' }; wr(BETK, b);

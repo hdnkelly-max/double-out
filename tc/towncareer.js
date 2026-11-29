@@ -36,7 +36,7 @@
     let homeTier = 1; try { const H = window.TOPS_HOME && TOPS_HOME.view(career()); if (H) homeTier = H.tier; } catch (e) {}
     return { week: v.week, level: lv, levelName: v.level.n, levelShort: LVN[lv] || v.level.n, bank: v.bank, pts: v.level.pts, need: next, nextName: levels[lv + 1] || null, home: homeTier, tonight,
       venues: { pub: { open: true }, rsa: lv >= 1 ? { open: true } : { open: false, lock: lock(75, 'Club'), why: `Club night is members only. You need Club level: ${v.level.pts} of ${v.level.need} pts.` },
-        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } } }; }
+        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: window.TOPS_TAB_SHUT ? { open: false, lock: 'Opens soon', why: 'The TAB is shut for now. It opens in a later update.' } : { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } } }; }
   function door(id) { const w = week(); if (!w) return null; return { id, venue: w.venues[id] || { open: true }, tonight: w.tonight.v === id ? w.tonight : null }; }
   function oppOf(t) { if (!t || !t.opp) return null; const o = t.opp, lv = (view() || { level: { i: 0 } }).level.i;
     return { n: o.name.replace(/\s*'.*'\s*/, ' ').trim().split(' ')[0] || o.name, f: o.name, a: Math.round(o.avg), img: oppPortrait(o.name, o.raw || o.avg, lv), fmt: '501 · best of ' + o.legs + ' legs', round: t.round || '' }; }
@@ -92,7 +92,7 @@
   const betQuote = () => { try { return window.TOPS_TAB && TOPS_TAB.quote ? TOPS_TAB.quote() : null; } catch (e) { return null; } };
   // bet(picks, stake) -> the slip's price (dry run, for the card); placeBet(picks, stake) -> places it. picks: ['match'] or e.g. ['match', '180']
   const bet = (picks, stake) => window.TOPS_TAB ? TOPS_TAB.slip(picks, stake) : { ok: false, why: 'Not yet' };
-  const placeBet = (picks, stake) => { if (!window.TOPS_TAB) return { ok: false, why: 'Not yet' }; if (typeof picks === 'number') { stake = picks; picks = ['match']; } return TOPS_TAB.place(picks, stake); };
+  const placeBet = (picks, stake) => { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; if (!window.TOPS_TAB) return { ok: false, why: 'Not yet' }; if (typeof picks === 'number') { stake = picks; picks = ['match']; } return TOPS_TAB.place(picks, stake); };
 
   window.TOPS_TOWN = { week, door, go, back, form, betQuote, bet, placeBet, tips, honours, sponsorState, records: () => ({ dbl: Object.assign({}, (K() || {}).dbl || {}) }), _venueOf: venueOf, _record: record, by: 'career' };
 })();
