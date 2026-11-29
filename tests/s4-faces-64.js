@@ -23,6 +23,7 @@ await p.goto(url(1));await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&
 await p.evaluate(()=>{V.loadAnims();});await p.waitForFunction(()=>V._qa.animNames().length>0,null,{timeout:180000});
 const ids=await p.evaluate(()=>{const K=window.TOPS_FACEKIT;if(!K)return null;window.__FK0=JSON.parse(JSON.stringify(K));return Object.entries(K.cast).map(([n,v])=>({name:n,id:v.id,pro:!!v.pro}));});
 if(!ids){console.log('FAIL: TOPS_FACEKIT missing with ?s4=1');process.exit(1);}
+if(process.env.S4F_ONLY){const re=new RegExp(process.env.S4F_ONLY);ids.splice(0,ids.length,...ids.filter(h=>re.test(h.id)||(re.test('pros')&&h.pro)));}   // S4F_ONLY=pros (or an id regex): a quick pass over a subset
 const res={};
 for(const which of ['old','new'])for(const sp of ids){const r=await p.evaluate(async([sp,which,C,mode])=>{const Q=V._qa,T=Q.T,R0=Q.renderer;
   const K=JSON.parse(JSON.stringify(window.__FK0));
