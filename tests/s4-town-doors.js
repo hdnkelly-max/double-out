@@ -61,12 +61,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
     if (!o.q || !o.q.markets || !o.q.markets.some(m => m.id === 'match') || !o.q.stake.can) fail.push('TAB (Career): quote after Enter ' + JSON.stringify(o.q).slice(0, 300));
     o.tab1 = await at('tab'); if (!/prices/.test(o.tab1.text)) fail.push('TAB (Career): door card ' + o.tab1.text);
-    await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card();
+    await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card(); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, 'tab_bets.png') });
     if (o.bets.sheet !== 'bets' || !/Win tonight/.test(o.bets.text) || !/Return/.test(o.bets.text) || !/Place \$/.test(o.bets.text)) fail.push('TAB (Career): bets sheet ' + o.bets.text);
     o.stake = await p.evaluate(() => TOPS_TOWN.betQuote().stake.chips[0]);
     await tap(p, '[data-a="bet"]'); await p.waitForTimeout(400); o.after1 = await p.evaluate(() => ({ bank: career().bank, open: TOPS_TAB.open() }));
     if (o.after1.bank !== o.bank1 - o.stake || o.after1.open.length !== 1) fail.push('TAB (Career): placing the bet ' + JSON.stringify(o.after1).slice(0, 300));
-    o.tab2 = await card(); if (!/Your slips/.test(o.tab2.text)) fail.push('TAB (Career): card does not show the open slip ' + o.tab2.text);
+    o.tab2 = await card(); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, 'tab_door.png') }); if (!/Your slips/.test(o.tab2.text)) fail.push('TAB (Career): card does not show the open slip ' + o.tab2.text);
   } else {
     o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
     if (!o.q || o.q.max !== 5 || o.q.mult !== 1.8 || !o.q.opp) fail.push('TAB: quote after Enter ' + JSON.stringify(o.q));   // bank 55 -> 10 % = 5; no form yet = even chance less 10 %
