@@ -14,7 +14,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
   p.on('pageerror', e => pe.push(e.message)); p.on('request', q => { const m = q.url().match(/\/s3\/town\/art\/home\/(home_[a-z_]+)\.webp/); if (m) art.push(m[1]); });
   await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
   await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
-  await p.goto(base + '?s3=1&s4=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3 && window.TOPS_S3 && window.TOPS_HOME, null, { timeout: 240000 }); await p.waitForTimeout(1200);
+  await p.goto(base + '?s3=1&s4=1&town=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3 && window.TOPS_S3 && window.TOPS_HOME, null, { timeout: 240000 }); await p.waitForTimeout(1200);
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; save.totThrows = 500; newCareer(); save.tcWelSeen = 1; persist(); const l = $('login'); if (l) l.hidden = true;
     try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('circuit'); });
   const shot = async n => { if (SH) await p.screenshot({ path: path.join(SH, n + '.png') }); };

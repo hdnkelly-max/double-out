@@ -48,7 +48,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (pe.length) fail.push('OFF: page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // ON
-  const { ctx, p, pe } = await boot('?s3=1&s4=1');
+  const { ctx, p, pe } = await boot('?s3=1&s4=1&town=1');
   const o = out.on = {};
   o.landed = await waitOpen(p, true, 12000); await p.waitForTimeout(2500);
   if (!o.landed) fail.push('ON: the street did not open when the menus first showed');

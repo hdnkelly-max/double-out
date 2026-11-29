@@ -1,0 +1,157 @@
+/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
+   spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
+   still in it, four labelled hotspots, and tonight's match one tap away.
+   1 Home tab (the first tab): the room (~45-50% of the screen) and the Tonight card (always above the fold at 360 x 640: the room shrinks first).
+     Tonight: PLAY TONIGHT · $entry, 'Bank after entry: $x'. One tap books tonight's event (the Circuit's own booking and payment) and plays
+     it (the game's own Play next: the walk-on); the button disables on the tap; a confirm sheet only when the entry is over half the bank.
+     Once booked it reads PLAY MATCH / CONTINUE EVENT. 'Change event' opens the Circuit (your Phone).
+   2 Hotspots: Phone (the Circuit, with a My Phone header, shortcuts and at most one message from something real that happened), Dartboard
+     (Practice), Trophy shelf (your real trophies drawn in; the cabinet), Card wall (3-6 of your cards; the binder).
+   3 Renovate: the same plot in 7 stages (Director's 7 tiers, Career's home-ladder prices and rules, tc/home.js buyHome: the tour reserve
+     stays). RENOVATE with progress to the next stage, a confirm sheet (now, next, cost, bank, bank after), a short before/after reveal.
+     Trophies and cards carry over. No gameplay bonus (nothing here is read by a throw).
+   4 Inside / Outside (the stage's exterior render). Bottom nav: Home, Phone, Money, Shop, Locker. The street is behind ?town=1.
+   Perf: one plate (the current stage only, ~120-210 KB), HTML hotspots; card art loads after the room; the hub is hidden in a match. */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const UI = window.TOPS_S3UI; if (!FLAG || !UI || !window.TOPS_HOME) return;
+  const $id = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-NZ');
+  const asset = u => { try { return window.TOPS_S3_IMG ? TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
+  const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
+  const H = window.TOPS_HOME, CI = () => window.TOPS_CIRCUIT, K = () => { try { const c = career(); return c && c.circuit; } catch (e) { return null; } };
+  const STAGE = ['Run-down shack', 'Patched up', 'The do-up', 'Renovated', 'Extended', 'The showhome', 'The mansion'];
+  // where each hotspot sits on a stage's plate (% of the 3:2 picture). Placeholder interiors for now (Director's same-plot set replaces them)
+  const SPOTS = { shack: { board: [38, 33], shelf: [85, 33], cards: [61, 17], phone: [13, 70] }, flat: { board: [37, 30], shelf: [81, 31], cards: [59, 15], phone: [10, 62] },
+    villa: { board: [33, 36], shelf: [79, 40], cards: [54, 20], phone: [12, 78] }, bungalow: { board: [36, 34], shelf: [89, 34], cards: [22, 32], phone: [64, 58] } };
+  const spotsFor = id => SPOTS[id] || SPOTS.bungalow;
+  const IC = { phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+    board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+    shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="1.5"/><path d="M9 4h9.5A1.5 1.5 0 0120 5.5V17"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+    hammer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 003 3L14 10"/></svg>' };
+  UI.home = true;
+  UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
+  const _owns = UI.owns; UI.owns = t => t === 'home' || _owns(t);
+  const _view = UI.view; UI.view = function (t) { if (t === 'home') { try { return house(); } catch (e) { console.warn('s4 house', e); return '<p class="rb-sub">Your house is on its way.</p>'; } } const h = _view.apply(this, arguments); if (t === 'circuit') { try { return phoneHead() + h; } catch (e) {} } return h; };
+
+  /* ---------- tonight ---------- */
+  function tonight() {
+    const S3 = window.TOPS_S3, C = CI(), k = K(); if (!S3 || !C || !k) return null; const v = S3.view(); if (!v) return null;
+    if (v.live) { const L = v.live, mid = (L.results || []).length > 0; return { live: true, label: mid ? 'Continue event' : 'Play match', ev: L.n, where: L.where, line: `${L.roundName} v ${L.opp.name}`, bank: v.bank }; }
+    let id = null; try { id = window.TOPS_S4HUB && TOPS_S4HUB.recommend ? TOPS_S4HUB.recommend(k, C, C.calendar(k)) : null; } catch (e) {}
+    const e = id ? v.calendar.find(x => x.id === id) : v.calendar.find(x => x.canAfford && !x.invite);
+    if (!e) return { none: true, bank: v.bank, week: v.week };
+    return { id: e.id, ev: e.n, where: e.where, cost: e.cost, bank: v.bank, after: v.bank - e.cost, size: e.size, week: v.week };
+  }
+  /* ---------- the phone's one message: only from something that really happened in your career ---------- */
+  function npc() {
+    try { const L = window.TOPS_LIVING; const t = tonight();
+      if (L && !L.off && t && t.live) { const nm = (t.line.split(' v ')[1] || '').trim(), r = nm && L.rivalFor && L.rivalFor(nm); if (r && r.met) return { from: 'Back Page', t: `You and ${nm} again: ${r.won || 0}–${r.lost || 0} so far.` }; }
+      if (L && !L.off && L.latest) { const ed = L.latest(); if (ed && ed.lead && K() && K().gazetteNew) return { from: 'Back Page', t: String(ed.lead.h || ed.lead.t || ed.lead).slice(0, 110) }; }
+      const k = K(); if (k && !(k.history || []).length && !k.live) return { from: 'Jonno', t: 'We’re one short at the Kauri tonight. 501, knockout. You in? First beer’s on me.' };
+    } catch (e) {}
+    return null; }
+  function phoneHead() {
+    const m = npc(), latest = (() => { try { return window.TOPS_LIVING && !TOPS_LIVING.off && TOPS_LIVING.latest(); } catch (e) { return null; } })();
+    return `<div class="s4ph"><div class="s4ph-hd"><span class="s4ph-ic">${IC.phone}</span><b>My Phone</b></div>
+      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>TAB${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">Back Page${latest ? '' : '<small>Soon</small>'}</button></div>
+      ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
+  }
+  /* ---------- the house ---------- */
+  function trophiesHtml() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-3);
+      return won.length ? won.map(x => `<img alt="" src="${asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
+  function cardsOwned() { try { const t = TC_API.st(), D = TC_API.D; const own = Object.keys(t.own || {}).filter(id => t.own[id] > 0); const ids = own.slice(-6);
+      return ids.map(id => { const c = D.CARDS.find(x => (x.id || x[0]) === id); return { id, r: c ? (c.rarity || c[4] || 'common') : 'common' }; }); } catch (e) { return []; } }
+  let IO = 'int';
+  function house() {
+    const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = spotsFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
+    const pl = asset(`s3/town/art/home/home_${IO === 'ext' ? 'ext' : 'int'}_${id}.webp`);
+    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), save.flight) || ''; } catch (e) {}
+    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), save.flight), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
+    const cards = cardsOwned(), tro = trophiesHtml(), msg = npc();
+    const spot = (k, lab, extra) => { const [x, y] = sp[k]; return `<button type="button" class="s4hh-sp s4hh-${k}" data-hh="${k}" style="left:${x}%;top:${y}%">${extra || ''}<span class="lb">${IC[k]}<b>${lab}</b></span></button>`; };
+    const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
+    const ren = !nx ? `<div class="s4hh-ren done"><b>Fully renovated</b></div>`
+      : `<button type="button" class="s4hh-ren${nx.canBuy ? ' can' : ''}" data-hh="renovate" aria-label="Renovate to ${esc(STAGE[tier + 1])}, ${money(nx.price)}${nx.canBuy ? '' : ': ' + esc(nx.why || '')}"><span class="t">${IC.hammer}<b>${nx.canBuy ? 'Renovate' : 'Next stage'}</b><em>${money(nx.price)}</em></span><i style="--p:${(pct * 100).toFixed(0)}%"></i></button>`;
+    const inside = IO !== 'ext';
+    const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week}</span><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
+      : t.live ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
+      : `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week} · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
+    return `<div class="s4hh" data-stage="${tier}">
+      <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">
+        ${inside ? `${spot('board', 'Practice')}${spot('shelf', 'Trophies', tro ? `<span class="tro">${tro}</span>` : '')}${spot('cards', 'Cards', cards.length ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}${spot('phone', 'Phone', msg ? '<em class="dot" aria-label="1 message"></em>' : '')}` : ''}
+        <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}></div>
+        <div class="s4hh-top"><span class="s4hh-stg"><small>Stage ${tier + 1} of 7</small><b>${esc(STAGE[tier])}</b></span>
+          <span class="s4hh-io" role="group" aria-label="View"><button type="button" data-hh="int" aria-pressed="${inside}">Inside</button><button type="button" data-hh="ext" aria-pressed="${!inside}">Outside</button></span></div>
+        ${ren}</div>${tn}</div>`;
+  }
+  // the room crops the picture to fit the phone: a hotspot whose label would leave the room slides back in (it still points at its prop)
+  function fitSpots() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const R = room.getBoundingClientRect();
+    room.querySelectorAll('.s4hh-sp').forEach(sp => { sp.style.marginLeft = ''; sp.style.marginTop = ''; const r = sp.getBoundingClientRect(); let dx = 0, dy = 0;
+      if (r.left < R.left + 8) dx = R.left + 8 - r.left; else if (r.right > R.right - 8) dx = R.right - 8 - r.right;
+      if (r.top < R.top + 52) dy = R.top + 52 - r.top; else if (r.bottom > R.bottom - 60) dy = R.bottom - 60 - r.bottom;
+      if (dx) sp.style.marginLeft = dx + 'px'; if (dy) sp.style.marginTop = dy + 'px'; }); }
+  addEventListener('resize', () => { try { fitSpots(); } catch (e) {} });
+  // the card wall's art loads after the room (the first paint stays one plate)
+  function cardArt() { document.querySelectorAll('.s4hh-sp .cw i[data-card]:not([style])').forEach(i => { i.style.backgroundImage = `url(${asset('assets/cards/art/' + i.dataset.card + '.webp')})`; }); }
+  /* ---------- actions ---------- */
+  function sheet(html, onGo) { const app = $id('rbApp'); if (!app) return; const d = document.createElement('div'); d.className = 's4hh-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="bx">${html}</div>`; app.appendChild(d); const prev = document.activeElement;
+    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { prev && prev.focus && prev.focus(); } catch (e) {} };
+    const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
+    document.addEventListener('keydown', key, true); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-x]')) close(); const g = ev.target.closest('[data-ok]'); if (g) { close(); onGo(); } });
+    try { d.querySelector('[data-x]').focus(); } catch (e) {} return d; }
+  function render() { try { TOPS_RB.render(); } catch (e) {} }
+  function book(btn) {
+    const t = tonight(); if (!t || !t.id) return; const go = () => { if (btn) btn.disabled = true; LOG('s4hh_play', { id: t.id, cost: t.cost });
+      const r = TOPS_S3.book(t.id); if (!r || !r.ok) { if (btn) btn.disabled = false; toast((r && r.why) || 'Could not enter'); render(); return; }
+      try { persist(); } catch (e) {} setTimeout(() => { try { TOPS_S3.play(); } catch (e) { console.warn('s4 house play', e); render(); } }, 0); };
+    if (t.cost > t.bank * .5) { sheet(`<span class="k">Tonight</span><h3>${esc(t.ev)}</h3><p>The entry is more than half your bank.</p><dl><div><dt>Entry and travel</dt><dd>${money(t.cost)}</dd></div><div><dt>Bank now</dt><dd>${money(t.bank)}</dd></div><div><dt>Bank after entry</dt><dd>${money(t.after)}</dd></div></dl><button type="button" class="ok" data-ok>Play tonight · ${money(t.cost)}</button><button type="button" class="no" data-x>Not tonight</button>`, go); return; }
+    go();
+  }
+  function renovate() {
+    const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
+    if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
+    sheet(`<span class="k">Renovate · stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
+      <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
+      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div><div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div><div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div></dl>
+      <p class="nt">Looks only: your trophies and cards come with you. Your tour money (${money(hv.reserve)}) always stays in the bank.</p>
+      <button type="button" class="ok" data-ok>Renovate · ${money(nx.price)}</button><button type="button" class="no" data-x>Not yet</button>`, () => {
+      const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), r = H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
+      try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]); });
+  }
+  function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');
+    d.innerHTML = `<span class="a" style="background-image:url(${a})"></span><span class="b" style="background-image:url(${b})"></span><b>Renovated<small>${esc(name)}</small></b>`; room.appendChild(d);
+    setTimeout(() => d.classList.add('go'), 60); setTimeout(() => d.classList.add('out'), 2100); setTimeout(() => d.remove(), 2600); }
+  function toast(m) { const app = $id('rbApp'); if (!app) return; const o = app.querySelector('.s4hh-toast'); if (o) o.remove(); const t = document.createElement('div'); t.className = 's4hh-toast'; t.setAttribute('role', 'status'); t.textContent = m; app.appendChild(t); setTimeout(() => t.remove(), 2600); }
+  function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; const a = b.dataset.hh; LOG('s4hh_' + a, {});
+    try {
+      if (a === 'book') book(b);
+      else if (a === 'play' || a === 'next') { b.disabled = true; setTimeout(() => { try { if (a === 'play') TOPS_S3.play(); else window.playNext(); } catch (e) { b.disabled = false; } }, 0); }
+      else if (a === 'change' || a === 'phone') TOPS_RB.open('circuit');
+      else if (a === 'board') TOPS_RB.open('practice');
+      else if (a === 'shelf') TC_API.cabinet();
+      else if (a === 'cards') TC_API.binder();
+      else if (a === 'renovate') renovate();
+      else if (a === 'int' || a === 'ext') { if (IO !== a) { IO = a; render(); } }
+      else if (a === 'ph-events') { const e = document.querySelector('#rbMain .s4h-post, #rbMain [data-s3book]'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      else if (a === 'ph-tab') { if (window.TOPS_TAB_SHUT) toast('The TAB opens in an update soon'); else if (window.TOPS_TAB && TOPS_TAB.open) TOPS_TAB.open(); }
+      else if (a === 'ph-rivals') { const L = window.TOPS_LIVING, rs = L && !L.off && L.rivals ? L.rivals() : null, list = rs ? (Array.isArray(rs) ? rs : Object.values(rs)) : [];
+        mini('Rivals', list.length ? `<ul class="rv">${list.slice(0, 6).map(r => `<li><b>${esc(r.name || r.n || '')}</b><span>${r.won || 0}–${r.lost || 0}</span></li>`).join('')}</ul>` : '<p>Play the same player twice and they go on this list, with your head-to-head.</p>'); }
+      else if (a === 'ph-back') { const L = window.TOPS_LIVING, ed = L && !L.off && L.latest ? L.latest() : null;
+        mini('The Back Page', ed ? `<p class="bp">${esc(String((ed.lead && (ed.lead.h || ed.lead.t)) || ed.lead || ''))}</p>${(ed.stories || []).slice(0, 3).map(s => `<p>${esc(String(s.h || s.t || s))}</p>`).join('')}` : '<p>The first edition prints at the end of your first week.</p>'); }
+    } catch (e) { console.warn('s4 house', e); } }, true);
+  // after each draw: the Home and Phone icons in the bottom nav, the card art
+  const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try {
+      const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
+      const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
+      if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
+      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitSpots(); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
+    } catch (e) {} return r; };
+  window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+})();

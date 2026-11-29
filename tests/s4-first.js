@@ -1,8 +1,7 @@
 // S4 first run (Experience wip/s4/first-run): four taps to the first match, the town seen first. usage: node tests/s4-first.js [dir]
 //  A new player on a fresh device (signed in, no career): the welcome reads EVERY CAREER STARTS AT THE PUB with Played before? Sign in;
-//  Start your career -> the creator with the step chip; That's me -> the street (not Jonno's chat screen) with Jonno's toast, which
-//  becomes a pill while the Start here pin gets the ring and 'Tap the Kauri Arms'; the pin opens the Kauri Arms card (Pete the Plumber,
-//  first to 2 legs, Play your first match); Play starts the match. The League night dock opens the same card.
+//  Start your career -> the creator with the step chip; That's me -> the house hub (not Jonno's chat screen; his message is on the phone);
+//  PLAY TONIGHT starts the match: three taps.
 //  A returning player (darts thrown) keeps the Season 4 welcome. ?s4=0: Jonno's chat screen as before.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -23,17 +22,12 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => document.getElementById('s3WelGo').click());
     o.cr = await until(p, () => { const c = document.getElementById('creator'); return c && !c.hidden && !!c.querySelector('.s4fr-steps'); }, 15000); if (!o.cr) fail.push('creator step chip');
     await p.evaluate(() => document.getElementById('btnCreate').click());
-    o.town = await until(p, () => { const h = document.getElementById('s4Town'); return !!(h && h.shadowRoot && h.shadowRoot.querySelector('.s4fr-jon')); }, 15000);
+    // the house hub is the landing (the street is behind ?town=1): That's me goes home, Jonno is on the phone, PLAY TONIGHT is the next tap
+    o.home = await until(p, () => !!document.querySelector('#rbApp:not([hidden]) .s4hh .s4hh-go'), 15000);
     o.msg = await p.evaluate(() => { const m = document.getElementById('msg'); return !!(m && !m.hidden); });
-    o.jon = await sr(p, '.s4fr-jon'); if (!o.town || o.msg || !/one short at the Kauri/.test((o.jon || {}).t || '')) fail.push('town first ' + JSON.stringify(o));
-    o.b2 = await until(p, () => { const s = TOPS_S4FIRST.state(); return s && s.b2; }, 8000); o.pill = await sr(p, '.s4fr-jon'); o.ring = await sr(p, '#hint');
-    if (!/pill/.test((o.pill || {}).cls || '') || !/s4fr-ring/.test((o.ring || {}).cls || '') || !/Tap the Kauri Arms/.test((o.ring || {}).t || '')) fail.push('beat 2 ' + JSON.stringify([o.pill, o.ring]));
-    await p.evaluate(() => document.getElementById('s4Town').shadowRoot.querySelector('[data-a="tonight"]').click()); await p.waitForTimeout(500);
-    o.card = await sr(p, '.s4fr-card'); if (!o.card || !/The Kauri Arms/i.test(o.card.t) || !/first to 2 legs/.test(o.card.t) || !/Play your first match/i.test(o.card.t)) fail.push('card from the dock ' + JSON.stringify(o.card));
-    await p.evaluate(() => document.getElementById('s4Town').shadowRoot.querySelector('.s4fr-card .x').click()); await p.waitForTimeout(300);
-    await p.evaluate(() => document.getElementById('s4Town').shadowRoot.getElementById('hint').click()); await p.waitForTimeout(500);
-    o.card2 = !!(await sr(p, '.s4fr-card')); if (!o.card2) fail.push('card from the pin');
-    await p.evaluate(() => document.getElementById('s4Town').shadowRoot.querySelector('.s4fr-card .go').click());
+    o.dot = await p.evaluate(() => !!document.querySelector('.s4hh-phone .dot') && !document.getElementById('s4Town'));
+    if (!o.home || o.msg || !o.dot) fail.push('house first ' + JSON.stringify(o));
+    await p.evaluate(() => document.querySelector('.s4hh-go').click());
     o.match = await until(p, () => typeof S !== 'undefined' && S && !S.done && !document.getElementById('s4Town'), 25000);
     o.opp = await p.evaluate(() => typeof S !== 'undefined' && S && S.p && S.p[1] && S.p[1].name);
     if (!o.match) fail.push('Play did not start the match ' + JSON.stringify(o.opp));

@@ -86,7 +86,7 @@
   const JON = { full: 'We’re one short at the Kauri tonight. 501, knockout. You in? First beer’s on me.', pill: 'You in? Kauri Arms, tonight', card: 'Fill in for us? Eight of us, knockout. First beer’s on me.' };
   let FR = null;   // the first run in progress: { root, w, done, timers }
   function firstTown(done) {
-    const TV = window.TOPS_TOWNVIEW; if (!TV || !window.TOPS_TOWN) return false;
+    const TV = window.TOPS_TOWNVIEW; if (!TV || !TV.on || !window.TOPS_TOWN) return false;   /* the street only with its flag (the house hub is the landing) */
     try { localStorage.removeItem('tops_town_seen'); sessionStorage.removeItem('tops_town_back'); } catch (e) {}   // the Start here pin is the first-visit pin
     if (TV.isOpen()) TV.close('first');
     if (!TV.open('first')) return false;
@@ -133,7 +133,10 @@
   function hook() {
     if (typeof window.showMsg !== 'function' || typeof STORY === 'undefined') return false; if (window.showMsg.__s4fr) return true;
     const orig = window.showMsg;
-    const f = function (story, done) { if (story && story === STORY.intro && !window.TOPS_RESETTING) { try { if (firstTown(done)) return; } catch (e) { console.warn('s4 first town', e); } } return orig.apply(this, arguments); };
+    const f = function (story, done) { if (story && story === STORY.intro && !window.TOPS_RESETTING) { try { if (firstTown(done)) return; } catch (e) { console.warn('s4 first town', e); }
+        /* the house hub (the S4 landing): That's me goes home, Jonno's message is on the phone and PLAY TONIGHT is the next tap */
+        try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.on) { LOG('s4fr_house', {}); showHub(); return; } } catch (e) { console.warn('s4 first house', e); } }
+      return orig.apply(this, arguments); };
     Object.keys(orig).forEach(k => { f[k] = orig[k]; }); f.__s4fr = 1; window.showMsg = f; return true;
   }
   // after tc/s4ftp.js's own wrapper (it re-wraps until it's in): ours goes outside it

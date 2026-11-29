@@ -34,7 +34,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     return { n: m.length, ids: m.map(x => x.id), bad }; });
 
 
-  const { ctx, p, pe } = await boot('?s3=1&s4=1'); const o = out;
+  const { ctx, p, pe } = await boot('?s3=1&s4=1&town=1'); const o = out;
   o.landed = await waitOpen(p, true, 12000); await p.waitForTimeout(2000);
   const card = () => p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, c = sr.getElementById('card'); return { sheet: TOWN.state().sheet, text: c.textContent.replace(/\s+/g, ' ').trim(), acts: [...c.querySelectorAll('[data-a]')].map(b => b.dataset.a) }; });
   const toast = () => p.evaluate(() => document.getElementById('s4Town').shadowRoot.getElementById('toast').textContent);
