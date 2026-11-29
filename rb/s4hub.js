@@ -113,10 +113,12 @@
   const plural = (n, a) => n + ' ' + a + (n === 1 ? '' : 's');
   function missLine(m) { const b = []; if (m.premierLeague) b.push(plural(m.premierLeague, 'Premier League night')); (m.majors || []).forEach(x => b.push(bigName(x)));
     if (m.playoffs === 'qualified') b.push('your play-off place'); else if (m.playoffs === 'possible') b.push('the play-offs'); return b; }
+  // Career's reason, shorter where it's the Worlds-budget guard (else as Career wrote it)
+  const whyShort = w => { const m = /^Play on: the Worlds trip is (\$[\d,]+) and the tour budget is (\$[\d,]+)/.exec(w || ''); return m ? `Keep ${m[1]} for the Worlds trip. Your budget: ${m[2]}.` : (w || ''); };
   function skipButton(c, C, cal) {
     const t = skipTarget(c, C, cal); if (!t) return '';
     const p = t.plan, lab = `Skip to ${esc(bigName(t.e))}${p.to ? ' · week ' + wk(p.to) : ''}`;
-    if (!p.ok) return `<button type="button" class="s4h-skip off" disabled aria-describedby="s4hSkipWhy"><b>${lab}</b><small id="s4hSkipWhy">${esc(p.why || '')}</small></button>`;
+    if (!p.ok) return `<button type="button" class="s4h-skip off" disabled aria-describedby="s4hSkipWhy"><b>${lab}</b><small id="s4hSkipWhy">${esc(whyShort(p.why))}</small></button>`;
     const ms = missLine(p.missed || {});
     return `<button type="button" class="s4h-skip" data-s4skip="${esc(t.e.id)}"><b>${lab}</b><small>${plural(p.weeks, 'rest week')}, nothing to pay${ms.length ? ' · passes ' + esc(ms.join(', ')) : ''}</small></button>`;
   }
@@ -134,22 +136,22 @@
     const rows = []; if (p.missed.premierLeague) rows.push([plural(p.missed.premierLeague, 'Premier League night'), 'played without you, no points']);
     (p.missed.majors || []).forEach(x => rows.push([String(x.n).split(' · ')[0], 'week ' + x.week]));
     if (p.missed.playoffs === 'qualified') rows.push(['Your play-off place', 'given up']); else if (p.missed.playoffs === 'possible') rows.push(['The play-offs', 'decided without you']);
-    if (p.missed.routine) rows.push([plural(p.missed.routine, 'tour week'), 'rested']);
+    if (p.missed.routine) rows.push(['Tour weeks skipped', String(p.missed.routine)]); rows.push(['Cost', '$0']);
     const prevFocus = document.activeElement, d = document.createElement('div'); d.className = 's4h-skc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4hSkcH');
     d.innerHTML = `<div class="s4h-skbox"><span class="s4h-k">Skip ahead · week ${wk(c.week)} to ${wk(p.to)}</span><h3 id="s4hSkcH">Skip to ${esc(sName(e))}?</h3>
-      <p>You rest until week ${wk(p.to)}. Nothing is booked, played or paid on the way.</p><span class="s4h-k">You’d pass</span>
+      <p>${p.warn ? `Rest until week ${wk(p.to)}.` : `Rest for ${plural(p.weeks, 'week')}.`} No events played or money spent.</p><span class="s4h-k">${p.warn ? 'You’ll miss' : 'The skip'}</span>
       <ul>${rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>
       <button type="button" class="s4h-skgo"><b>Skip to week ${wk(p.to)}</b></button><button type="button" class="s4h-skno">Stay in week ${wk(c.week)}</button></div>`;
     const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (x) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
     d.addEventListener('click', ev => { if (ev.target === d) close(); });
     d.querySelector('.s4h-skno').onclick = close; d.querySelector('.s4h-skgo').onclick = () => { close(); doSkip(id); };
-    app.appendChild(d); document.addEventListener('keydown', key, true); d.querySelector('.s4h-skgo').focus();
+    app.appendChild(d); document.addEventListener('keydown', key, true); d.querySelector('.s4h-skno').focus();   // the safe choice has the focus: Enter never advances the season
   }
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-s4skip]'); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation();
     const C = CI(), c = ST(); if (!C || !c) return; const p = C.skipPlan(c, b.dataset.s4skip);
     if (!p.ok) { skipToast(p.why || 'Can’t skip right now'); try { TOPS_RB.render(); } catch (x) {} return; }
-    if (p.warn) skipAsk(b.dataset.s4skip, p); else doSkip(b.dataset.s4skip); }, true);
+    skipAsk(b.dataset.s4skip, p); }, true);   // every skip asks (ChatGPT: weeks are irreversible even when nothing big is missed)
   function reshapeCircuit(html) {
     const C = CI(), c = ST(); if (!C || !c || !html) return html;
     const t = document.createElement('template'); t.innerHTML = html; const f = t.content;

@@ -1,6 +1,6 @@
 // The Palace's "Skip to {next big night}" on the Circuit tab (?s4=1; Career's TOPS_CIRCUIT.skipPlan / skipTo own the rules). usage: node tests/s4-skip-button.js [dir]
 //  Palace, week 1, a full tour budget: the hero poster has Skip to Premier League · week 6 (5 rest weeks, nothing to pay); a routine-only skip
-//  goes at once: week 6, bank and history unchanged, nothing booked, a toast, and the Premier League night leads the week.
+//  asks too (5 tour weeks skipped, cost $0; Stay has the focus); Skip: week 6, bank and history unchanged, nothing booked, a toast, the PL night leads.
 //  Week 22: the skip to the World Cup passes the play-offs, so it asks first; Escape keeps week 22; Skip goes to week 23 with the World Cup first.
 //  A tour budget under the Worlds trip: the button is off and says why. A week with a big night on, a lower level, or ?s4=0: no button.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -19,18 +19,22 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   { const { p, ctx } = await open('?s4=1');
     await at(p, 1, 300000, 6); const a = out.w1 = { btn: await btn(p), before: await st(p) };
     if (!a.btn || a.btn.id !== 'pl_night' || a.btn.off || !/Skip to Premier League · week 6/.test(a.btn.t) || !/5 rest weeks, nothing to pay/.test(a.btn.t) || !a.btn.inRec) fail.push('week 1 button ' + JSON.stringify(a.btn));
-    await p.evaluate(() => document.querySelector('[data-s4skip]').click()); await p.waitForTimeout(700); a.after = await st(p);
+    await p.evaluate(() => document.querySelector('[data-s4skip]').click()); await p.waitForTimeout(500);
+    a.ask = await p.evaluate(() => { const d = document.querySelector('.s4h-skc'); return d ? { rows: [...d.querySelectorAll('li')].map(x => x.textContent), focus: document.activeElement && document.activeElement.className } : null; });
+    if (!a.ask || !a.ask.rows.some(r => /Tour weeks skipped\s*5/.test(r)) || !a.ask.rows.some(r => /Cost\s*\$0/.test(r)) || a.ask.focus !== 's4h-skno') fail.push('week 1 asks ' + JSON.stringify(a.ask));
+    await p.keyboard.press('Enter'); await p.waitForTimeout(300); a.enter = await st(p); if (a.enter.week !== 1 || a.enter.dlg) fail.push('Enter on Stay keeps week 1 ' + JSON.stringify(a.enter));
+    await p.evaluate(() => document.querySelector('[data-s4skip]').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.s4h-skgo').click()); await p.waitForTimeout(700); a.after = await st(p);
     if (a.after.dlg || a.after.week !== 6 || a.after.bank !== a.before.bank || a.after.cbank !== a.before.cbank || a.after.h !== a.before.h || a.after.booked || a.after.live || !/Week 6/.test(a.after.toast || '') || !/Premier League/i.test(a.after.rec || '')) fail.push('week 1 skip ' + JSON.stringify(a));
     out.w6 = await btn(p); if (out.w6) fail.push('a big night is on: no skip ' + JSON.stringify(out.w6));
     await at(p, 22, 300000, 6); const c = out.w22 = { btn: await btn(p) };
     if (!c.btn || c.btn.id !== 'wc_pairs' || !/week 23/.test(c.btn.t) || !/passes the play-offs/.test(c.btn.t)) fail.push('week 22 button ' + JSON.stringify(c.btn));
     await p.evaluate(() => document.querySelector('[data-s4skip]').click()); await p.waitForTimeout(500);
     c.ask = await p.evaluate(() => { const d = document.querySelector('.s4h-skc'); return d ? { h: d.querySelector('h3').textContent, rows: [...d.querySelectorAll('li')].map(x => x.textContent), focus: document.activeElement && document.activeElement.className, modal: d.getAttribute('aria-modal') } : null; });
-    if (!c.ask || !/Skip to the World Cup\?/.test(c.ask.h) || !c.ask.rows.some(r => /play-offs/i.test(r)) || c.ask.focus !== 's4h-skgo' || c.ask.modal !== 'true') fail.push('week 22 asks ' + JSON.stringify(c.ask));
+    if (!c.ask || !/Skip to the World Cup\?/.test(c.ask.h) || !c.ask.rows.some(r => /play-offs/i.test(r)) || c.ask.focus !== 's4h-skno' || c.ask.modal !== 'true') fail.push('week 22 asks ' + JSON.stringify(c.ask));
     await p.keyboard.press('Escape'); await p.waitForTimeout(300); c.esc = await st(p); if (c.esc.dlg || c.esc.week !== 22) fail.push('Escape keeps week 22 ' + JSON.stringify(c.esc));
     await p.evaluate(() => document.querySelector('[data-s4skip]').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.s4h-skgo').click()); await p.waitForTimeout(700);
     c.after = await st(p); if (c.after.dlg || c.after.week !== 23 || !/World Cup/.test(c.after.rec || '') || !/Week 23\. The World Cup is on/.test(c.after.toast || '')) fail.push('week 22 skip ' + JSON.stringify(c.after));
-    await at(p, 3, 300, 6); out.low = await btn(p); if (!out.low || !out.low.off || !/Worlds trip/.test(out.low.t)) fail.push('low budget: off with why ' + JSON.stringify(out.low));
+    await at(p, 3, 300, 6); out.low = await btn(p); if (!out.low || !out.low.off || !/Keep \$3,000 for the Worlds trip\. Your budget: \$300\./.test(out.low.t)) fail.push('low budget: off with why ' + JSON.stringify(out.low));
     await at(p, 3, 300000, 3); out.lower = await btn(p); if (out.lower) fail.push('lower level: no skip ' + JSON.stringify(out.lower));
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await open('?s4=0'); await at(p, 1, 300000, 6); out.off = await btn(p); if (out.off) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }
