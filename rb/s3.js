@@ -226,7 +226,7 @@
   }
   /* S4 (c): when Q-School is next, on the DPNZ Tour and the Trans-Tasman level card (no card yet) */
   function qsLine(c, C) { const q = C.qsNext ? C.qsNext(c) : null; if (!q) return '';
-    return `<span class="rb-sub s3-qsl"><b>Q-School</b> · ${q.inWeeks ? 'week ' + q.week + ' (in ' + q.inWeeks + ' week' + (q.inWeeks === 1 ? '' : 's') + ')' : 'on this week'} · ${q.paid ? 'your place is paid' : money(q.cost) + ' with travel'} · a semi-final wins a Tour Card</span>`; }
+    return `<span class="rb-sub s3-qsl"><b>Q-School</b> · ${q.inWeeks ? 'week ' + q.week + ' (in ' + q.inWeeks + ' week' + (q.inWeeks === 1 ? '' : 's') + ')' : 'on this week'} · ${q.paid ? 'your place is paid' : money(q.cost) + ' with travel'} · a semi-final wins a Tour Card · played at your level</span>`; }
   function poster(c, e, noNeed) {
     const C = CI(), L = C.LEVELS[e.level];
     const fmt = e.kind === 'groupko' ? `Group of 4, then ${e.size / 2}-player knockout` : `${e.size}-player knockout`;
@@ -234,7 +234,7 @@
     const left = c.bank - e.cost;
     return `<article class="s3-post">
       <div class="s3-part" style="background:url(${lvArt(e.level)}) 50% 35%/cover no-repeat,${GRAD[e.level]}">${e.jump ? '<span class="s3-tag">Win it to move up</span>' : e.card ? '<span class="s3-tag">Tour Card on the line</span>' : ''}<h3>${esc(e.n)}</h3></div>
-      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
         <div class="s3-kv">${e.card ? `<div><b>Tour Card</b><span>semi-final or better</span></div><div><b>Once</b><span>a year</span></div>` : `<div><b>${money(win)}</b><span>to the winner</span></div><div><b>${pts || 'OOM'}</b><span>${pts ? 'points to the winner' : 'prize money counts'}</span></div>`}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? (e.card ? 'your earned place' : 'qualifier’s trip') : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
         ${e.canAfford ? `<button class="rb-primary" type="button" data-s3book="${esc(e.id)}"><b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>Leaves ${money(left)} in the tour budget</small></button>`
           : noNeed ? '' : `<button class="rb-primary s3-off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}
