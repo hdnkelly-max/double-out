@@ -41,3 +41,23 @@ A small chip sits under the game's scoreboard:
 - **Pairs match:** "Tama Ngata to throw · Dave Hurring next".
 
 The leg intro says "Set N · Leg M" and "Sets a–b · legs c–d".
+
+## Cricket and Killer in the live match
+
+`TOPS_S4MATCH.view()` returns a different shape for these two Pub nights.
+
+**Cricket** (`format: 'cricket'`) gives the same fields as `cricketView`:
+- `numbers`
+- `sides[i]`: `{ name, points, marks[7], legs, on, mpr }`
+- `open[k]`: `{ mine, theirs, dead }`
+- `legsToWin`, `on`, `over`
+
+**Killer** (`format: 'killer'`) gives:
+- `lives`
+- `players[i]`: `{ name, number, lives, killer, out, on, target }`
+- `flag`: `killer` or `out`
+- `on`, `over`
+
+The game's own scoreboard number is the format's own: cricket points, or killer lives. Checkout hints are hidden. Until the Cricket and Killer boards land, the chip shows one line for each:
+- Cricket: "Cricket · You 40 – 20 Kev · closed 3/7 · scoring on 20"
+- Killer: "Killer · you're 11, 3 lives · KILLER · Kev 2 · …"

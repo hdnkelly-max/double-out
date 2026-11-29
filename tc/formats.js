@@ -92,6 +92,13 @@
   function crReset(m) { m.marks = [{}, {}]; CR.forEach(n => { m.marks[0][n] = 0; m.marks[1][n] = 0; }); m.points = [0, 0]; m.marksThrown = [0, 0]; m.dartsThrown = [0, 0]; }
   const crClosed = (m, sd) => CR.every(n => m.marks[sd][n] >= 3);
   function crTurn(m) { if (m.over) return null; const sd = m.turn.side, p = m.next[sd]; return { side: sd, player: p, name: m.spec.sides[sd].players[p] }; }
+  /* one dart for side sd, without moving the turn (the real match: the game owns turns and visits; tc/s4match.js feeds darts one by one).
+     Same rules as crVisit. Returns { won, marks, scored, closed }. crNewLeg starts the next leg's marks (legs counted by the caller). */
+  function crDart(m, sd, d) { const op = 1 - sd; let marks = 0, scored = 0, closed = false;
+    if (ok(d) && CR.includes(d.s) && d.m > 0) { const n = d.s, have = m.marks[sd][n], add = d.m, keep = Math.max(0, Math.min(3, have + add) - have), extra = add - keep;
+      m.marks[sd][n] = have + add; marks = add; m.marksThrown[sd] += add; closed = have < 3 && have + add >= 3; if (extra > 0 && m.marks[op][n] < 3) { m.points[sd] += extra * n; scored = extra * n; } }
+    m.dartsThrown[sd]++; return { won: crClosed(m, sd) && m.points[sd] >= m.points[op], marks, scored, closed }; }
+  const crNewLeg = m => { crReset(m); };
   function crVisit(m, darts) {
     if (m.over) return { error: 'over' };
     if (!Array.isArray(darts) || darts.length < 1 || darts.length > 3 || !darts.every(ok)) return { error: 'darts' };
@@ -131,6 +138,12 @@
     return m; }
   const kAlive = m => m.players.filter(p => !p.out);
   function kTurn(m) { if (m.over) return null; const p = m.players[m.turn]; return { player: m.turn, name: p.name, number: p.number, killer: p.killer, lives: p.lives }; }
+  /* one dart for player i, without moving the turn (the real match). Same rules as kVisit. Returns { events, won (i is the last one in) } */
+  function kDart(m, i, d) { const P = m.players[i], ev = []; if (m.over || P.out || !ok(d) || !d.s || d.s === BULL || d.m === 1) return { events: ev, won: false };
+    const hit = d.m === 2 ? 1 : (m.spec.trebles ? 2 : 0); const tgt = m.players.findIndex(p => p.number === d.s && !p.out);
+    if (hit && tgt >= 0) { if (tgt === i) { if (!P.killer) { if (d.m === 2) { P.killer = true; ev.push({ type: 'killer', player: i }); } } else if (m.spec.selfHit) lose(m, i, hit, ev); } else if (P.killer) lose(m, tgt, hit, ev); }
+    const alive = kAlive(m); if (alive.length === 1) { m.over = true; m.winner = m.players.indexOf(alive[0]); }
+    return { events: ev, won: m.over && m.winner === i }; }
   function kVisit(m, darts) {
     if (m.over) return { error: 'over' };
     if (!Array.isArray(darts) || darts.length < 1 || darts.length > 3 || !darts.every(ok)) return { error: 'darts' };
@@ -248,6 +261,6 @@
     return { format: 'group', strip: { title: o.title || 'Group', sub: 'Top ' + g.spec.advance + ' go through' }, done, round: Math.min(g.round + 1, g.rounds.length),
       rows: t.map(r => ({ pos: r.pos, name: r.name, p: r.p, w: r.w, l: r.l, diff: (r.diff > 0 ? '+' : '') + r.diff, pts: r.pts, through: r.through, cut: r.cut })), next: groupNext(g).map(x => x.names) }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crMpr, crBoard, killer, kTurn, kVisit, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, x01View, cricketView, killerView, groupView };
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, x01View, cricketView, killerView, groupView };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_FORMATS = API;   // the page: only with ?s4=1 (v09 sets the flag before this loads)
 })(this);

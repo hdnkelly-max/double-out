@@ -31,6 +31,11 @@
     const z = opts && opts.circuit && opts.mode === 'career' ? fmtOf() : null;
     if (!z) return _bm.apply(this, arguments);
     const { e, f, k } = z, o = Object.assign({}, opts), s4 = { id: e.id, format: f };
+    if (f.kind === 'cricket') { o.legs = 2 * (f.legs || 1) - 1; s4.cr = F.cricket({ legs: f.legs || 1, sides: [{ name: opts.p0 }, { name: opts.oppName }] }); }
+    if (f.kind === 'killer') { o.legs = 1; const pool = (typeof AINAMES !== 'undefined' && AINAMES[Math.min(AINAMES.length - 1, k.level)]) || [], names = [opts.p0, opts.oppName];
+      for (let i = 2; i < (f.players || 4); i++) { const left = pool.filter(n => !names.includes(n)); names.push(left.length ? left[(k.week * 7 + i * 3) % left.length] : 'Local ' + i); }   // the locals at the board tonight, the same on a reload
+      let sd = k.week * 9301 + 49297; const rng = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;   // numbers drawn per night, the same on a reload
+      s4.k = F.killer({ players: names, lives: f.lives || 3, rng }); s4.kAvg = names.map((_, i) => i === 0 ? null : opts.oppAvg + [0, 0, 2, -2, 1, -1, 3, -3][i]); }   // the locals: fixed spread around the night's field
     if (f.sets) { s4.sets = { toWin: f.sets, legs: f.legs, won: [0, 0], total: [0, 0], prev: [0, 0], setNo: 1, legInSet: 1, starter: 0, log: [] }; o.legs = 99; }
     else if (f.legs) o.legs = 2 * f.legs - 1;
     if (f.pairs) { const pt = partnerFor(e, k), pool = (typeof AINAMES !== 'undefined' && AINAMES[Math.min(AINAMES.length - 1, k.level)]) || [];
@@ -39,7 +44,12 @@
       Object.assign(o, { pairs: true, mateName: pt.name, mateAvg: pt.avg, oppName: a, oppAvg: avgA, myTeam: e.id === 'wc_pairs' ? 'New Zealand' : 'Kauri Arms', oppTeam: e.id === 'wc_pairs' ? 'The opposition' : 'The RSA' });
       s4.pair = { names: [a, b], avgs: [avgA, avgB], partner: pt }; }
     const r = _bm.call(this, o);
-    try { if (S) { S.s4 = s4; if (s4.pair) { const p1 = S.p[1]; s4.pair.looks = [p1.look, Object.assign({}, typeof lookFor === 'function' ? lookFor(s4.pair.names[1]) : p1.look)];
+    try { if (S) { S.s4 = s4;
+      if (s4.cr) { S.p.forEach(p => { p.score = 0; }); document.body.classList.add('s4-cricket'); }
+      if (s4.k) { const K = s4.k; for (let i = 2; i < K.players.length; i++) { const nm = K.players[i].name, np = newPlayer(nm, true, sigmaFor(s4.kAvg[i]), lookFor(nm)); np.disp = nm; S.p.push(np); }
+        S.p.forEach((p, i) => { p.score = K.players[i].lives; p.disp = (p.disp || p.name) + ' · ' + K.players[i].number; }); document.body.classList.add('s4-killer'); }
+      if (!s4.cr) document.body.classList.remove('s4-cricket'); if (!s4.k) document.body.classList.remove('s4-killer');
+      if (s4.pair) { const p1 = S.p[1]; s4.pair.looks = [p1.look, Object.assign({}, typeof lookFor === 'function' ? lookFor(s4.pair.names[1]) : p1.look)];
       s4.pair.sig = [p1.sigma, typeof sigmaFor === 'function' ? sigmaFor(s4.pair.avgs[1]) : p1.sigma]; p1.disp = s4.pair.names.join(' & '); } } } catch (x) {}
     emit(); return r; };
 
@@ -74,8 +84,44 @@
       if (v) v.textContent = `Sets ${z.won[0]}–${z.won[1]} · legs ${legs[0]}–${legs[1]}`;
       if (f) f.textContent = `${newSet ? 'New set · ' : ''}${S.p[S.cur].name} to throw first · tap to continue`; } catch (x) {} }
 
+  /* CRICKET and KILLER in the real match. The game still owns aiming, throwing, visits and turns; its x01 rule (applyDart) is swapped for the
+     format's rule dart by dart (tc/formats.js crDart / kDart). The number on each player's scoreboard is the format's own: cricket points,
+     killer lives. Checkout hints stay hidden (body class). */
+  if (typeof applyDart === 'function') { const _ad = applyDart; applyDart = function (score, hit) {
+    const z = S && S.s4; if (!z || (!z.cr && !z.k) || S.done) return _ad.apply(this, arguments);
+    const d = { s: hit.n || 0, m: hit.n ? hit.m : 0 };
+    if (z.cr) { const r = F.crDart(z.cr, S.cur, d); S.p.forEach((p, i) => { if (i !== S.cur) p.score = z.cr.points[i]; }); return { score: z.cr.points[S.cur], bust: false, won: r.won }; }
+    const r = F.kDart(z.k, S.cur, d); z.k.last = r.events; S.p.forEach((p, i) => { if (i !== S.cur) p.score = z.k.players[i].lives; });
+    if (z.k.players[0].out && !r.won && !z.k.endNow) z.k.endNow = 1;   // you're out: the night ends for you (the locals don't play on)
+    return { score: z.k.players[S.cur].lives, bust: false, won: r.won }; }; }
+  if (typeof aimFor === 'function') { const _af = aimFor; aimFor = function (sc, d) {
+    const z = S && S.s4; if (!z || (!z.cr && !z.k) || S.done) return _af.apply(this, arguments);
+    if (z.cr) { const m = z.cr, me = S.cur > 1 ? 1 : S.cur, op = 1 - me, N = [20, 19, 18, 17, 16, 15, 25], lbl = n => n === 25 ? 'BULL' : 'T' + n;
+      const open = N.find(n => m.marks[me][n] < 3); const score = N.find(n => m.marks[me][n] >= 3 && m.marks[op][n] < 3);
+      if (m.points[me] < m.points[op] && score != null) return lbl(score); return open != null ? lbl(open) : score != null ? lbl(score) : 'T20'; }
+    const K = z.k, me = K.players[S.cur]; if (!me || me.out) return 'T20'; if (!me.killer) return 'D' + me.number;
+    const t = K.players.filter((p, i) => i !== S.cur && !p.out).sort((a, b) => a.lives - b.lives || K.players.indexOf(a) - K.players.indexOf(b))[0]; return t ? 'D' + t.number : 'D' + me.number; }; }
+  { const _st2 = startTurn; startTurn = function () {
+    const K = S && S.s4 && S.s4.k;
+    if (K && !S.done) {
+      if (K.endNow === 1) { K.endNow = 2; const w = K.players.map((p, i) => ({ i, l: p.out ? -1 : p.lives })).filter(x => x.i !== 0).sort((a, b) => b.l - a.l || a.i - b.i)[0]; S.p[w.i].legs = Math.ceil(S.bestOf / 2); try { S.lastLegWinner = { name: S.p[w.i].name, out: 0, darts: 0 }; } catch (x) {} return endLeg(); }
+      if (K.players[S.cur] && K.players[S.cur].out) { S.cur = (S.cur + 1) % S.p.length; return startTurn(); }   // the outs don't throw
+      try { if (S.cur !== 0 && V && V.setOpponentLook) V.setOpponentLook(S.p[S.cur].look, S.p[S.cur].name, ui.tier); } catch (x) {} }
+    return _st2.apply(this, arguments); }; }
+  { const _el2 = endLeg; endLeg = function () { const z = S && S.s4; if (z && z.cr && !S.done) { F.crNewLeg(z.cr); S.p.forEach(p => { p.score = 0; }); } const r = _el2.apply(this, arguments);
+      try { if (z && z.cr && !S.done) S.p.forEach(p => { p.score = 0; }); } catch (x) {} return r; }; }
+  // checkout hints mean nothing in cricket or killer
+  try { const st = document.createElement('style'); st.textContent = 'body.s4-cricket #routes,body.s4-killer #routes{display:none!important}'; document.head.appendChild(st); } catch (x) {}
+
   // live scoreboard model (the x01View shape) + an event the scoreboard listens to
   function view() {
+    if (S && S.s4 && S.s4.cr) { const m = S.s4.cr, N = [20, 19, 18, 17, 16, 15, 25];
+      return { format: 'cricket', id: S.s4.id, numbers: N.map(n => n === 25 ? 'Bull' : String(n)), sides: [0, 1].map(i => ({ name: S.p[i].name, points: m.points[i], marks: N.map(n => Math.min(3, m.marks[i][n])), legs: S.p[i].legs, on: S.cur === i && !S.done, mpr: F.crMpr(m, i) })),
+        open: N.map(n => ({ n, mine: m.marks[0][n] >= 3 && m.marks[1][n] < 3, theirs: m.marks[1][n] >= 3 && m.marks[0][n] < 3, dead: m.marks[0][n] >= 3 && m.marks[1][n] >= 3 })), legsToWin: Math.ceil(S.bestOf / 2), on: S.done ? null : S.p[S.cur].name, over: !!S.done }; }
+    if (S && S.s4 && S.s4.k) { const K = S.s4.k, me = K.players[S.cur];
+      return { format: 'killer', id: S.s4.id, lives: K.spec.lives, players: K.players.map((p, i) => ({ name: p.name, number: p.number, lives: p.lives, killer: p.killer, out: p.out, on: S.cur === i && !S.done, target: !!(me && me.killer && !p.out && i !== S.cur) })),
+        flag: (K.last || []).some(e => e.type === 'out') ? { kind: 'out', who: K.players[K.last.filter(e => e.type === 'out').pop().player].name } : (K.last || []).some(e => e.type === 'killer') ? { kind: 'killer', who: K.players[K.last.find(e => e.type === 'killer').player].name } : null,
+        on: S.done ? null : S.p[S.cur].name, over: !!S.done }; }
     if (!S || !S.s4) return null; const z = S.s4, sets = z.sets, me = S.p[0], op = S.p[1], pair = z.pair;
     const on = S.done ? null : S.cur === 0 ? (S.mateTurn ? me.mate.name : me.name) : op.name;
     const sideAvg = p => p.darts ? +(p.pts / p.darts * 3).toFixed(2) : 0;
@@ -94,11 +140,14 @@
   /* until Experience's scoreboards land: one small chip so a sets match shows the set score (and a pairs match who's throwing). Fixed, top
      centre, under the game's own scoreboard; gone outside an S4 format match */
   function chip(v) { try { let el = document.getElementById('s4Chip');
-      if (!v || v.over || (v.format !== 'sets' && v.format !== 'pairs')) { if (el) el.hidden = true; return; }
+      if (!v || v.over || !['sets', 'pairs', 'cricket', 'killer'].includes(v.format)) { if (el) el.hidden = true; return; }
       if (!el) { el = document.createElement('div'); el.id = 's4Chip'; el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;pointer-events:none;background:rgba(16,17,21,.88);color:#f4f2ee;border:1px solid #2b2d34;border-radius:999px;padding:5px 12px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap';
         document.body.appendChild(el); }
       el.hidden = false;
+      if (v.format === 'cricket') { const a = v.sides[0], b = v.sides[1], o = v.open.filter(x => x.mine).map(x => x.n === 25 ? 'Bull' : x.n);
+        el.textContent = `Cricket · You ${a.points} – ${b.points} ${b.name} · closed ${a.marks.filter(x => x >= 3).length}/7` + (o.length ? ` · scoring on ${o.join(', ')}` : ''); return; }
+      if (v.format === 'killer') { const me = v.players[0]; el.textContent = `Killer · you're ${me.number}, ${me.lives} ${me.lives === 1 ? 'life' : 'lives'}${me.killer ? ' · KILLER' : ' · hit D' + me.number}` + ' · ' + v.players.slice(1).filter(p => !p.out).map(p => p.name.split(' ')[0] + ' ' + p.lives).join(' · '); return; }
       el.textContent = v.format === 'sets' ? `Set ${v.setNo} · Sets ${v.sides[0].sets}–${v.sides[1].sets} · first to ${v.setsToWin}` : (v.on ? `${v.on} to throw` + (v.rotation && v.rotation[1] ? ` · ${v.rotation[1].name} next` : '') : ''); } catch (x) {} }
   window.TOPS_S4MATCH = { view, PARTNER_WC: WC_PARTNER, installs: (window.TOPS_S4MATCH && window.TOPS_S4MATCH.installs || 0) + 1 };
 })();
