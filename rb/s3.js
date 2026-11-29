@@ -1,3 +1,6 @@
+/* Season 4 screens (Experience, 29 Nov): behind ?s4=1 until launch (per device; ?s4=0 or localStorage tops_s4='0' turns it off).
+   Another lane may define TOPS_S4FLAG first; this only fills it in when nobody has. */
+if (typeof window !== 'undefined' && typeof window.TOPS_S4FLAG !== 'boolean') window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
 // TOPS Season 3 · Experience (EXP-S3C). Everything here is behind the Season 3 flag; with the flag off this file installs nothing
 // except the hidden tester switch on the title screen.
 //
@@ -129,8 +132,83 @@
 
   /* ---------- Circuit tab ---------- */
   let sub = 'week';   // week | oom | results
+  /* ---------- S4 (behind ?s4=1): the Circuit page redesign (ChatGPT rounds 1-3: 5.5 -> 9.3/10, prototype BDQATqHRnuBJFheKUxckKB).
+     One recommended event with the reason, the other events as rows with the same facts in the same order, a detail sheet with the real
+     prize and points for every round you reach, your level's progress always at the top, the season's other pages as tiles. Same data and
+     the same booking as the Season 3 posters (data-s3book), only the layout and words change. Rest, broke and live weeks keep the S3 screens. */
+  const S4 = () => window.TOPS_S4FLAG === true;
+  let s4sheet = '';   // the event (id) or page ('ladder', 'leg') whose sheet is open
+  const S4KEY = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'];
+  const s4myAvg = () => { try { const v = typeof recentAvg === 'function' ? recentAvg(career()) : 0; return v > 0 ? Math.round(v) : 0; } catch (e) { return 0; } };
+  const s4field = e => PLAYS(CI().LEVELS[e.level].avg + (e.field || 0), e.level);
+  function s4chance(e) { const me = s4myAvg(), f = s4field(e); if (!me) return { w: 'First night', c: 's4-even', me, f };
+    const g = f - me; return g <= -2 ? { w: 'Good chance', c: 's4-good', me, f } : g <= 3 ? { w: 'Even match-up', c: 's4-even', me, f } : { w: 'Tough', c: 's4-tough', me, f }; }
+  const s4chip = e => { const k = s4chance(e); return `<div class="s4-chance"><span class="s4-word ${k.c}">${k.w}</span><span>${k.me ? `You <b>${k.me}</b> · ` : ''}Field <b>${k.f}</b></span></div>`; };
+  /* the event's own picture: the level's venue for club nights, the Tonight scene for the busier events, the walk-on stage for the one that moves you up */
+  function s4art(e, i) { const lv = e.level; return e.jump ? `s3/plates/${S4KEY[lv]}_walk.webp` : i % 2 ? `${IMG}tn_t${lv}.jpg` : lvArt(lv); }
+  const s4cost = e => e.funded && !e.cost ? 0 : e.cost;
+  const s4costTxt = e => e.funded && !e.cost ? 'Trip paid' : money(e.cost) + ' total';
+  const s4fmt = e => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
+  /* recommended: the jump event when it's an even match-up or better, else the affordable event with the best chance, then the most points */
+  function s4pick(cal) { const ok = cal.filter(e => e.canAfford); if (!ok.length) return null; const me = s4myAvg();
+    const gap = e => me ? s4field(e) - me : 0, jump = ok.find(e => e.jump && gap(e) <= 3); if (jump) return jump;
+    return ok.slice().sort((a, b) => gap(a) - gap(b) || CI().pointsFor(b, 'W') - CI().pointsFor(a, 'W'))[0]; }
+  function s4why(e, cal) { const C = CI(), nx = C.LEVELS[e.level + 1]; if (e.jump) return `Win it and you go straight up to ${nx ? esc(nx.n) : 'the next level'}.`;
+    const small = cal.every(x => x === e || x.size >= e.size), k = s4chance(e);
+    return small && k.w !== 'Tough' ? 'Small field with closely matched opponents.' : k.w === 'Tough' ? 'A tough field, but the most points on offer this week.' : 'Closely matched opponents and good points.'; }
+  function s4short(e, rec) { const C = CI(); if (e.jump) return 'Win it, you move up'; const p = C.pointsFor(e, 'W'), rp = C.pointsFor(rec, 'W'), f = s4field(e), rf = s4field(rec);
+    return (p > rp ? 'Bigger points' : p < rp ? 'Fewer points' : 'Same points') + (f > rf + 1 ? ', tougher' : f < rf - 1 ? ', easier' : ''); }
+  function s4proj(c, L, e) { const C = CI(), res = ((c.res || {})[L.id] || []).concat(C.pointsFor(e, 'W')); return Math.min(L.need || 1e9, res.sort((a, b) => b - a).slice(0, C.BEST_N[L.id] || 99).reduce((s, x) => s + x, 0)); }
+  function s4head(c, rec) { const C = CI(), L = C.LEVELS[c.level], have = c.pts[L.id] || 0, need = L.need, nx = C.LEVELS[c.level + 1], best = C.BEST_N[L.id];
+    const win = rec && need ? s4proj(c, L, rec) : 0;
+    const crest = `<svg class="s4-crest" viewBox="0 0 44 50" aria-hidden="true"><path d="M22 2 L41 9 V25 C41 37 32 45 22 48 C12 45 3 37 3 25 V9 Z" fill="#1d2228" stroke="#c9a35a" stroke-width="2"/><path d="M22 7 L36 12 V25 C36 34 30 40 22 43 C14 40 8 34 8 25 V12 Z" fill="none" stroke="#c9a35a" stroke-opacity=".4"/><text x="22" y="31" text-anchor="middle" font-weight="800" font-size="19" fill="#f4f5f7">${c.level + 1}</text></svg>`;
+    const hint = [best && best < 50 ? `Your best ${best} ${L.id === 'opens' || L.id === 'dpnz' ? 'events' : 'nights'} count` : need ? 'Every result counts' : esc(L.s || ''), win > have ? `a win here takes you to <b>${win}</b>` : '', nx ? `next: <b>${esc(nx.n)}</b>` : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="s4-prog" data-s4sheet="ladder">${crest}<span class="s4-pg"><span class="s4-row"><span class="s4-lvn">${esc(L.n)}</span><span class="s4-lvof">Level ${c.level + 1} of 7 · week ${c.week}</span>${need ? `<span class="s4-num">${have}<small> / ${need} pts</small></span>` : ''}</span>
+      ${need ? `<span class="s4-bar"><i class="s4-win" style="width:${Math.min(100, 100 * win / need)}%"></i><i class="s4-now" style="width:${Math.min(100, 100 * have / need)}%"></i></span>` : ''}<span class="s4-hint">${hint}</span></span><span class="s4-go" aria-hidden="true">›</span></button>`; }
+  function s4facts(e) { const C = CI(), pts = C.pointsFor(e, 'W');
+    return `<div class="s4-facts"><div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded && !e.cost ? 'qualifier’s trip' : 'total to enter'}</span></div><div><b>${money(C.prizeFor(e, 'W'))}</b><span>if you win it</span></div><div><b>${pts ? '+' + pts : 'OOM'}</b><span>${pts ? 'points if you win' : 'prize money counts'}</span></div></div>`; }
+  const s4book = (c, e) => e.canAfford ? `<button class="rb-primary s4-book" type="button" data-s3book="${esc(e.id)}"><b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>Leaves ${money(c.bank - e.cost)} in your budget</small></button>`
+    : `<div class="s4-cant"><b>${money(e.cost - c.bank)} short</b><span>You have ${money(c.bank)}. A money match in the back room pays.</span></div>`;
+  function s4evSheet(c, e, cal, i) { const C = CI(), L = C.LEVELS[e.level], rounds = e.kind === 'groupko' ? ['G'].concat(C.roundsFor(e.size / 2)) : C.roundsFor(e.size);
+    const rows = ['W'].concat(rounds.slice().reverse()).map((f, k) => { const name = f === 'W' ? 'Win it' + (e.jump ? ' · you move up' : '') : f === 'F' ? 'Runner-up' : k === rounds.length ? (f === 'G' ? 'Out in the group' : 'Lose your first match') : (C.FIN_NAME[f] || f);
+      const p = C.pointsFor(e, f); return `<div class="${f === 'W' ? 's4-top1' : ''}">${name}</div><div class="s4-v">${money(C.prizeFor(e, f))}</div><div class="s4-v">${p ? '+' + p : '–'}</div>`; }).join('');
+    return `<div class="s4-veil" data-s4close><div class="s4-sheet" role="dialog" aria-label="${esc(e.n)}"><div class="s4-sart" style="background-image:url(${s4art(e, i)})"><button type="button" class="s4-x" data-s4close aria-label="Close">×</button><span class="s4-sttl">${esc(e.n)}</span></div>
+      <div class="s4-sbody"><span class="s4-why">${s4why(e, cal)}</span>${s4chip(e)}
+        <div class="s4-pay"><div class="s4-h">How far you go</div><div class="s4-h s4-v">Prize</div><div class="s4-h s4-v">Points</div>${rows}</div>
+        <div class="s4-rows"><div><span>Format</span><b>${s4fmt(e)} · best of ${L.legs} · win ${rounds.length} matches to take the title</b></div><div><span>Where</span><b>${esc(e.where)}</b></div>
+          <div><span>Cost</span><b>${e.funded && !e.cost ? 'Your trip is paid' : `${money(e.cost)} total${e.travel ? `: ${money(e.entry)} entry + ${money(e.travel)} travel` : ''}`}</b></div></div>
+        ${s4book(c, e)}</div></div></div>`; }
+  function s4ladder(c) { const C = CI(), L = C.LEVELS[c.level], ladder = C.LEVELS.map((x, i) => `<li class="${i < c.level ? 's3-done' : i === c.level ? 's3-now' : ''}"><i></i><span>${SHORT[i]}</span></li>`).join('');
+    return `<div class="s4-veil" data-s4close><div class="s4-sheet" role="dialog" aria-label="The seven levels"><div class="s4-shd"><span class="s4-kick">Your career</span><button type="button" class="s4-x" data-s4close aria-label="Close">×</button></div>
+      <div class="s4-sbody"><span class="s4-why">${esc(L.n)} · level ${c.level + 1} of 7</span><span class="rb-sub">${esc(L.up)}</span><ol class="s3-ladder" aria-label="The seven levels">${ladder}</ol>
+      ${c.debt ? `<span class="s3-warn">You owe ${money(c.debt)} · half of each prize until it's clear</span>` : ''}</div></div></div>`; }
+  function s4tiles(c) { const C = CI(), L = C.LEVELS[c.level], d = shelfData(c, C), n = (c.history || []).length;
+    const tile = (attr, ico, t, s) => `<button type="button" class="s4-mv" ${attr}><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg>${t}<small>${s}</small></button>`;
+    return `<div class="s4-sh"><h3>Your season</h3></div><div class="s4-moves">
+      ${tile('data-s4sub="results"', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Results', n + (n === 1 ? ' event' : ' events'))}
+      ${L.id === 'dpnz' ? tile('data-s4sub="oom"', '<path d="M5 4h14M5 9h14M5 14h14M5 19h9"/>', 'Order of Merit', 'event ' + (c.dpnzEv || 0) + ' of 8') : tile('data-s4sheet="ladder"', '<path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/>', 'Ladder', (c.level + 1) + ' of 7')}
+      ${tile('data-s4sheet="leg"', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', 'Best leg', (save.career && save.career.best && save.career.best.leg < 99 ? save.career.best.leg + ' darts' : 'none yet'))}
+      ${tile('data-s3="troph"', '<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>', 'Trophies', d.empty ? 'none yet' : (d.titles || 0) + ' won')}</div>`; }
+  function s4circuit(c) {
+    const C = CI(); let body = '';
+    if (sub === 'results' || sub === 'oom') body = `<button type="button" class="s4-back" data-s4sub="week">‹ This week</button>` + (sub === 'oom' ? oom(c) : results(c));
+    else if (c.live) body = live(c);
+    else { const cal = C.calendar(c); if (!cal.length || C.broke(c)) body = week(c);
+      else { const rec = s4pick(cal) || cal[0], rest = cal.filter(e => e !== rec), idx = e => cal.indexOf(e);
+        body = `<div class="s4-sh"><h3>This week · pick one</h3></div>
+        <div class="s4-rec"><button type="button" class="s4-art" data-s4sheet="${esc(rec.id)}" style="background-image:url(${s4art(rec, idx(rec))})" aria-label="${esc(rec.n)} details"><span class="s4-badge">Recommended</span><span class="s4-ttl">${esc(rec.n)}</span><span class="s4-det">Details ›</span></button>
+          <div class="s4-body"><span class="s4-fmt">${s4fmt(rec)} · best of ${C.LEVELS[rec.level].legs} · ${esc(rec.where)}</span><span class="s4-why">${s4why(rec, cal)}</span>${s4chip(rec)}${s4facts(rec)}${s4book(c, rec)}</div></div>
+        ${rest.length ? `<div class="s4-sh"><h3>Or play</h3></div>` + rest.map(e => { const k = s4chance(e), pts = C.pointsFor(e, 'W'); return `<button type="button" class="s4-ev" data-s4sheet="${esc(e.id)}"><span class="s4-eart" style="background-image:url(${s4art(e, idx(e))})"></span>
+          <span class="s4-etx"><span class="s4-enm">${esc(e.n)}</span><span class="s4-epl">${s4short(e, rec)} · ${s4fmt(e)}</span><span class="s4-nums"><span><b>${s4costTxt(e)}</b></span><span>Win: <b>${money(C.prizeFor(e, 'W'))}</b>${pts ? ` · <b>+${pts}</b> pts` : ''}</span></span>
+          <span class="s4-chance s4-sm"><span class="s4-word ${k.c}">${k.w}</span><span>Field <b>${k.f}</b></span></span></span><span class="s4-go" aria-hidden="true">›</span></button>`; }).join('') : ''}`;
+        const ev = cal.find(e => e.id === s4sheet); if (ev) body += s4evSheet(c, ev, cal, idx(ev)); } }
+    if (s4sheet === 'ladder') body += s4ladder(c);
+    if (s4sheet === 'leg') body += `<div class="s4-veil" data-s4close><div class="s4-sheet" role="dialog" aria-label="Best leg"><div class="s4-shd"><span class="s4-kick">Best leg</span><button type="button" class="s4-x" data-s4close aria-label="Close">×</button></div><div class="s4-sbody">${records(c)}</div></div></div>`;
+    return s4head(c, (() => { try { const cal = c.live ? [] : C.calendar(c); return cal.length ? s4pick(cal) : null; } catch (e) { return null; } })()) + `<div class="s4-pad">${body}${sub === 'week' && !c.live ? s4tiles(c) : ''}</div>`;
+  }
   function circuit() {
     const C = CI(), c = D.st(); if (!C || !c) return `<div class="rb-card"><span class="rb-t2">The Circuit is loading</span></div>`;
+    if (S4()) return s4circuit(c);
     const L = C.LEVELS[c.level], have = c.pts[L.id] || 0, need = L.need;
     const best = C.BEST_N[L.id], bestTxt = best && best < 50 ? `best ${best} count` : 'every result counts';
     const ladder = C.LEVELS.map((x, i) => `<li class="${i < c.level ? 's3-done' : i === c.level ? 's3-now' : ''}"><i></i><span>${SHORT[i]}</span></li>`).join('');
@@ -476,7 +554,11 @@
       if ('IntersectionObserver' in window) { wire.cxIO = new IntersectionObserver(es => es.forEach(en => { const x = document.querySelector('#rbApp .s3-ctx'); if (x) x.classList.toggle('on', !en.isIntersecting); }), { root: scr, threshold: 0 }); wire.cxIO.observe(lvc); } }
     if (app.querySelector('.s3-tr b')) { fitNames(app); if (!wire.fitRs) { wire.fitRs = 1; let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const a = $id('rbApp'); if (a) fitNames(a); }, 120); }); } }
     app.querySelectorAll('[data-s3sub]').forEach(b => b.onclick = () => { sub = b.dataset.s3sub; render(); }); cabWire();
-    app.querySelectorAll('[data-s3book]').forEach(b => b.onclick = () => { if (b.dataset.busy) return; b.dataset.busy = 1; let r = null; try { r = D.book(b.dataset.s3book); } catch (e) { console.warn('s3 book', e); }
+    /* S4: sheets and season tiles (the Book buttons inside the sheets are data-s3book, so the booking below is the same code) */
+    app.querySelectorAll('[data-s4sheet]').forEach(b => b.onclick = () => { s4sheet = b.dataset.s4sheet; render(); });
+    app.querySelectorAll('[data-s4close]').forEach(b => b.onclick = ev => { if (ev.target !== b) return; s4sheet = ''; render(); });
+    app.querySelectorAll('[data-s4sub]').forEach(b => b.onclick = () => { sub = b.dataset.s4sub; s4sheet = ''; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; });
+    app.querySelectorAll('[data-s3book]').forEach(b => b.onclick = () => { if (b.dataset.busy) return; b.dataset.busy = 1; s4sheet = ''; let r = null; try { r = D.book(b.dataset.s3book); } catch (e) { console.warn('s3 book', e); }
       if (r && r.ok === false) toast(`<b>Not booked</b><span>${esc(r.why || '')}</span>`); else { const c = D.st(); if (c) seenSet(snap(c)); } render(); });
     const go = $id('s3Go'); if (go) go.onclick = () => { if (go.dataset.busy) return; go.dataset.busy = 1; setTimeout(() => { delete go.dataset.busy; }, 800); try { D.play(); } catch (e) { console.warn('s3 play', e); } };
     app.querySelectorAll('[data-s3dev]').forEach(b => b.onclick = () => { D.devResult(b.dataset.s3dev === '1'); render(); });
