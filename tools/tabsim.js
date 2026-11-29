@@ -17,7 +17,7 @@ const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k)
 const ROOT = path.resolve(__dirname, '..'), N = +opt('careers', 150), WEEKS = +opt('weeks', 156);
 const load = src => { const m = { exports: {} }; new Function('module', 'exports', src)(m, m.exports); return m.exports; };
 const E = load(fs.readFileSync(path.join(ROOT, 'tc/circuit.js'), 'utf8')); if (E.setS4) E.setS4(process.env.TOPS_S4 !== '0');
-const T = require(path.join(ROOT, 'tc/tab.js'));
+const T = require(path.join(ROOT, 'tc/tab.js')), GS = require('./groupsim.js');
 let sd = 1; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 // the harness's own models (tools/pacesim.js + pacesim-s4-model.js)
@@ -33,7 +33,7 @@ function play(a, b, fmt) { const need = fmt.legs; let sets = [0, 0], t180 = 0, c
   // finishes realistically, so the specials are checked against the data, and the match result against the harness)
   const leg = () => { const r = winLeg(a, b, first); first = !first; for (let i = 0; i < r.nv; i++) if (rnd() < T.r180(a)) t180++; if (r.me && rnd() < T.coShare(a)) co = 1; return r.me; };
   if (fmt.sets) { while (sets[0] < fmt.sets && sets[1] < fmt.sets) { let w = 0, l = 0; while (w < need && l < need) { if (leg()) w++; else { l++; } } if (w === need) sets[0]++; else sets[1]++; } return { won: sets[0] === fmt.sets, t180, co, ww: sets[1] === 0 }; }
-  let w = 0, l = 0; while (w < need && l < need) { if (leg()) w++; else l++; } return { won: w === need, t180, co, ww: l === 0 }; }
+  let w = 0, l = 0; while (w < need && l < need) { if (leg()) w++; else l++; } return { won: w === need, t180, co, ww: l === 0, w, l }; }
 const PROFILES = [{ name: 'casual', avg0: 50, cap: 85, tau: 100 }, { name: 'average', avg0: 60, cap: 95, tau: 90 }, { name: 'good', avg0: 70, cap: 102, tau: 80 }];
 const HOMES = [['villa', 700], ['bungalow', 2500], ['lifestyle', 20000], ['beach', 100000]];
 // The Premier League play-offs (week 22, $150k purse) are only for the top four of the league table (tc/s4league.js). Without the page
@@ -56,7 +56,7 @@ function career(p, strat) {
       if (!e) { if (cal.length) { const ro = E.recoveryOffer && E.recoveryOffer(c); if (ro) { const r = E.recoveryEntry(c, ro.id); if (r && r.ok) continue; } const a = E.advance(c); if (a && a.ok) continue; dead = 'broke'; break; }
         const w0 = c.week; E.restWeek(c); if (c.week === w0) c.week++; continue; }
       if (!E.book(c, e.id).ok) { dead = 'book'; break; } }
-    const o = E.nextOpp(c); if (!o) { dead = 'no opp'; break; } const lv = c.level, ev = E.eventOf(c.live.id), tier = o.tier != null ? o.tier : lv;
+    let o = E.nextOpp(c); if (!o) { dead = 'no opp'; break; } const gO = GS.opp(E, c, o); if (gO) o = Object.assign({}, o, { avg: gO.avg });   /* an S4 group: your fixture; the page's table decides (tools/groupsim.js) */ const lv = c.level, ev = E.eventOf(c.live.id), tier = o.tier != null ? o.tier : lv;
     const trueMe = p.avg0 + (p.cap - p.avg0) * (1 - Math.exp(-m / p.tau)), tank = strat === 'tank' && m % 8 < 5, meNow = trueMe + 6 * gauss() - (tank ? 15 : 0), opp = shift(o.avg, tier) + 4 * gauss(), fmt = fmtOf(ev, o.legs);
     // the bet, priced exactly as the game does from the form shown so far
     let slip = null; if (strat !== 'none' && !(ev.format && (ev.format.kind === 'killer' || ev.format.kind === 'cricket' || ev.format.pairs === true || (ev.format.pairs === 'even' && c.week % 2 === 0)))) {
@@ -69,6 +69,7 @@ function career(p, strat) {
       if (picks && q.stake.can) { const s0 = T.slip(q, picks, q.stake.min), s = T.slip(q, picks, s0.maxStake || 0); if (s.ok) { c.bank -= s.stake; staked += s.stake; slip = s; if (picks[0] === 'event') { eventBet = { ev: lvR.id, wk: c.week, pays: s.pays, stake: s.stake }; slip = null; } } } }
     const res = play(meNow, opp, fmt); m++; forms.push(meNow);
     if (slip) { const ok = slip.picks.every(pk => pk === 'match' ? res.won : pk === '180' ? res.t180 >= 1 : pk === 'co100' ? !!res.co : pk === 'whitewash' ? res.won && res.ww : false); if (ok) { c.bank += slip.pays; paid += slip.pays; } net += (ok ? slip.pays : 0) - slip.stake; }
+    if (gO && res.w != null) GS.record(E, c, res.w, res.l, (a, b) => winLeg(shift(a, tier) + 4 * gauss(), shift(b, tier) + 4 * gauss(), rnd() < .5).me);
     const wB = c.week, rr = E.result(c, res.won);
     if (rr && rr.done && ev.id === 'pl_night') { const se = Math.floor((wB - 1) / 52), n = Math.floor(((wB - 1) % 52 + 1 - 6) / 2); (plFin[se] = plFin[se] || {})[n] = rr.fin; }
     if (rr && rr.done && ev.id === 'pl_playoffs') plTimes++;
