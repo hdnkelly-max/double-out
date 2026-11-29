@@ -40,5 +40,33 @@
     // buttons bound to the old function keep working through the offer
     try { document.querySelectorAll('button').forEach(b => { if (b.onclick === prev) b.onclick = moneyMatch; }); } catch (e) {} }
 
-  window.TOPS_S4SET5 = { offer, mmData };
+
+  /* ---------- 2 dart compare (Shop → Darts → a dart that isn't yours): yours v this, at the same scale, and a spec table.
+     Looks only (TOPS_KIT_NEUTRAL): no stat bars; the rows are the dart's own facts from BARRELS. Buy reads 'Buy & equip' (it does both). ---------- */
+  const B = () => (typeof BARRELS !== 'undefined' ? BARRELS : []);
+  const parts = x => { const wt = (x.n.match(/(\d+)g$/) || [])[1], nm = x.n.replace(/ \d+g$/, '').replace(new RegExp('^' + (x.brand || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''); return { wt: wt ? wt + ' g' : '–', nm }; };
+  function compareShape() {
+    const scr = document.querySelector('#rbMain .rb-scr'), th = scr && scr.querySelector('#rbThumbs'), hero = scr && scr.querySelector('.s4h-shero'); if (!th || !hero || hero.dataset.s5) return;
+    const selB = th.querySelector('[data-bid][aria-pressed="true"]'), selId = selB && selB.dataset.bid, mine = save.barrel || (B()[0] || {}).id; hero.dataset.s5 = '1';
+    const bu = document.getElementById('rbBuy'); if (bu) { const b = bu.querySelector('b'), sm = bu.querySelector('small'); const m = sm && sm.textContent.match(/→\s*(\$[\d,]+)/);
+      if (b) b.textContent = b.textContent.replace(/^Buy\b/, 'Buy & equip'); if (sm && m) sm.textContent = `Leaves ${m[1]} in the bank`; }
+    if (!selId || selId === mine) return;
+    const a = B().find(x => x.id === mine), t = B().find(x => x.id === selId); if (!a || !t) return;
+    const img = id => { const e = th.querySelector(`[data-bid="${id}"] .rb-im`); return e ? e.style.backgroundImage : ''; };
+    const pa = parts(a), pt = parts(t), price = id => { const e = th.querySelector(`[data-bid="${id}"] small`); return e ? e.textContent.replace(/^[●✓]\s*/, '').trim() : ''; };
+    const rows = [['Maker', a.brand, t.brand], ['Weight', pa.wt, pt.wt], ['About', a.s, t.s], ['Price', price(mine) || 'Yours', price(selId)]];
+    const el = document.createElement('div'); el.className = 'rb-card s5cmp';
+    el.innerHTML = `<div class="s5k">Compare · yours v this</div><div class="s5v"><div class="r"><small>Yours</small><span class="d" data-img="mine"></span><b>${esc(pa.nm)}</b></div>`
+      + `<div class="r this"><small>This</small><span class="d" data-img="this"></span><b>${esc(pt.nm)}</b></div><div class="scale" aria-hidden="true"></div></div>`
+      + `<table class="s5spec"><thead><tr><th></th><th>${esc(pa.nm)}</th><th>${esc(pt.nm)}</th></tr></thead><tbody>${rows.map(([k, x, y]) => `<tr><td>${k}</td><td>${esc(x)}</td><td class="${k !== 'Price' && x !== y ? 'ch' : ''}">${esc(y)}</td></tr>`).join('')}</tbody></table>`;
+    const act = document.getElementById('rbBuy') || document.getElementById('rbEquip') || [...scr.children].find(e => e.querySelector && e.querySelector('.rb-lock'));
+    el.querySelector('[data-img="mine"]').style.backgroundImage = img(mine); el.querySelector('[data-img="this"]').style.backgroundImage = img(selId);
+    // after the action (Buy & equip, Equip or the lock card) so the action stays in the first view
+    const actCard = act && (act.closest('.rb-card') && act.closest('.rb-card').parentElement === scr ? act.closest('.rb-card') : act);
+    (actCard && actCard.parentElement === scr ? actCard : hero).after(el); }
+  try { const go = () => { try { compareShape(); } catch (e) { console.warn('s4 set5 compare', e); } };
+    const watch = () => { const m = document.getElementById('rbMain'); if (!m || m.dataset.s5w) return; m.dataset.s5w = '1'; new MutationObserver(() => requestAnimationFrame(go)).observe(m, { childList: true, subtree: true }); go(); };
+    setInterval(watch, 600); } catch (e) {}
+
+  window.TOPS_S4SET5 = { offer, mmData, compareShape };
 })();
