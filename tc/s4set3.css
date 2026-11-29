@@ -113,3 +113,21 @@
 .tc-sheet.s4k3 .tc-cabinfo>.tc-dim{margin:0;font:600 12.5px/1.45 var(--z-hb);color:#c9b8a3}
 .tc-sheet.s4k3 .tc-cabinfo{background:none;padding:0}
 .tc-sheet.s4k3 .tc-cabdet:not(:empty){margin-top:10px;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(233,196,106,.25)}
+/* r1 (ChatGPT 8.9) polish */
+#rbApp .s4c3-pack{min-height:0;padding:12px 14px 12px 4px}
+#rbApp .s4c3-fan{flex-basis:118px;height:136px}
+#rbApp .s4c3-fan i{left:26px;width:72px;height:106px}
+#rbApp .s4c3-px>span:not(.s4c3-k){font-size:12px;line-height:1.3}
+#rbApp .s4c3-slot{border-color:rgba(255,255,255,.24)}
+#rbApp .s4c3-slot small{font-size:10px;letter-spacing:.04em;color:#a5a5af}
+.s4b3 .s4b3-sets small{font-size:11px}
+.s4b3 .s4b3-sets i{background:linear-gradient(90deg,#f2f2f2 var(--p),#3a3d45 0)}
+.tc-sheet.s4b3 .tc-grid .tc.is-locked{filter:brightness(.78);box-shadow:0 0 0 1px rgba(255,255,255,.08);border-radius:10px}
+.tc-sheet.s4b3 .tc-grid .tc-lockno,.tc-sheet.s4b3 .tc-grid .tc-lockno em{color:#92929c!important}
+.tc-sheet.s4b3 .tc-chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#rbApp .s4t3 .s4t3-hero .rb-im{background-position:88% 45%!important;background-size:cover}
+#rbApp .s4t3-tr{filter:grayscale(1) brightness(.22)}
+#rbApp .s4t3-x small{font-size:11px}
+.s4k3 .s4k3-t img{filter:grayscale(1) brightness(.24)}
+.s4k3 .s4k3-t:not(.won):not(.next) small{color:#a8957f}
+@media (max-width:370px){#rbApp .s4c3-fan{flex-basis:106px}#rbApp .s4c3-fan i{left:18px;width:64px;height:94px}}

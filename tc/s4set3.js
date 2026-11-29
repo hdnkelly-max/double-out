@@ -80,7 +80,7 @@
     const m = document.createElement('div'); m.className = 's4b3-meter';
     // the first three sets (the pub's own: Regulars, Venues, Big Moments) as bars; the rest are counted, and listed under the grid as before
     m.innerHTML = `<div class="s4b3-mt"><b>${own}</b><span>/ ${all.length}</span></div><div class="s4b3-sets">${sets.slice(0, 3).map(s => { const cs = all.filter(c => c.set === s.id), h = cs.filter(c => t.own[c.id]).length;
-        return `<div><b>${esc(setShort(s.name))}</b><small>${h} / ${cs.length}</small><i style="--p:${(h / cs.length * 100).toFixed(1)}%"></i></div>`; }).join('')}</div>${sets.length > 3 ? `<p class="s4b3-more">${sets.length - 3} more sets · all of them under your cards</p>` : ''}`;
+        return `<div><b>${esc(setShort(s.name))}</b><small>${h} / ${cs.length}</small><i style="--p:${(h / cs.length * 100).toFixed(1)}%"></i></div>`; }).join('')}</div>${sets.length > 3 ? `<p class="s4b3-more">${sets.length - 3} more sets listed below your cards</p>` : ''}`;
     const what = inn.querySelector('#tcWhat'); if (what) m.querySelector('.s4b3-mt').appendChild(what);
     const prog = inn.querySelector('.tc-prog'); if (prog) prog.replaceWith(m); else inn.querySelector('.tc-h').after(m);
     const bar = inn.querySelector('.tc-progbar'); if (bar) bar.remove();
