@@ -50,6 +50,9 @@
   }
   function icons() { const t = $id('title'); if (!t) return; t.querySelectorAll('.s4r-ib').forEach(b => { const o = $id(b.dataset.k), on = !o || o.getAttribute('aria-pressed') !== 'false', snd = b.dataset.k === 'btnTSound';
     b.innerHTML = snd ? (on ? IC.sound : IC.mute) : (on ? IC.mic : IC.micoff); b.setAttribute('aria-label', (snd ? 'Sound ' : 'Caller ') + (on ? 'on' : 'off')); b.classList.toggle('off', !on); }); }
+  // the mode tiles are made by an older layer on its own 700 ms tick after the title shows (later on a slow phone): when they turn up
+  // outside the low block, shape again (only while the title is up)
+  setInterval(() => { try { const t = $id('title'), mt = $id('mmTiles'); if (t && !t.hidden && mt && t.classList.contains('s4r') && !mt.closest('.s4r-low')) title(); } catch (e) {} }, 500);
   if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { title(); } catch (e) { console.warn('s4 set1 title', e); } return r; }; }
 
   /* ---------- Login ---------- */

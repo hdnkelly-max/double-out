@@ -18,6 +18,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await p.evaluate(() => { try { showLogin(); } catch (e) {} }); await p.waitForTimeout(600);
     o.login = await p.evaluate(() => ({ s4r: !!document.querySelector('.s4r'), h: !!document.querySelector('#login .s4r-h'), perks: document.querySelectorAll('#login .s4r-perks > div').length, g: !!document.getElementById('btnGoogle') }));
     await p.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; const l = $('login'); if (l) l.hidden = true; try { showTitle(); } catch (e) {} }); await p.waitForTimeout(1200);
+    for (let i = 0; i < 20 && qs.includes('s4=1') && !(await p.evaluate(() => document.querySelectorAll('#title .s4r-tile').length === 3)); i++) await p.waitForTimeout(300);   /* the tiles come on an older layer's 700 ms tick (slower on CI) */
     o.title = await p.evaluate(() => { const t = document.getElementById('title'), low = t.querySelector('.s4r-low');
       return { s4r: t.classList.contains('s4r'), plate: /palace_walk/.test((document.getElementById('titleBg') || {}).src || ''), inLow: ['btnNewCareer', 'mmTiles', 'btnLesson', 'btnCredits', 'tlAuth'].filter(id => low && low.contains(document.getElementById(id))).length,
         tiles: document.querySelectorAll('#title .s4r-tile').length, wide: [...t.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).display !== 'none' && (r.right > innerWidth + 1 || r.left < -1) && !e.matches('#titleBg,.s4r-fade'); }).map(e => e.id || e.className).slice(0, 4),

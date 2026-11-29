@@ -241,3 +241,5 @@
 .s4tr .s4tr-ct span:first-child b{color:#a3a6ad}
 .s4tr .s4tr-ct span.go b{color:var(--q-ink)}
 .s4tr .s4tr-ct span.go{color:#c7c7cf}
+/* tiers r2 (ChatGPT 9.3) optional: the B / S / G letters sit under their own pips */
+.s4tr .s4tr-pl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:-6px;font:800 9.5px/1 var(--q-hb);letter-spacing:.08em;color:#8f929a;text-align:center}

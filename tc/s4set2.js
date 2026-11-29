@@ -190,7 +190,7 @@
     const card = r => { const p = r.done ? 1 : Math.max(0, Math.min(1, r.n / r.nxt)), live = r.lv > 0 || r.n > 0, art = TR_ART[r.T.id];
       const pips = [0, 1, 2].map(i => i < r.lv ? `<i class="on m-${TR_MET[i]}"></i>` : i === r.lv ? `<i class="cur m-${TR_MET[i]}" style="--p:${(p * 100).toFixed(1)}%"></i>` : '<i></i>').join('');
       return `<div class="s4tr-c${r.done ? ' done' : ''}"><div class="s4tr-top"><span class="s4tr-em${live ? '' : ' off'}"${art ? ` style="background-image:url(assets/ui/bd_${art}.webp)"` : ''}></span><div><b>${esc(r.T.n)}</b><small>${r.done ? 'All three tiers' : `${esc(D.TIER_NAMES[r.lv])} · ${esc(r.T.d(r.nxt))}`}</small></div></div>`
-        + `<div class="s4tr-pips" role="img" aria-label="${r.lv} of 3 tiers">${pips}</div><div class="s4tr-ct"><span${r.n > 0 ? ' class="go"' : ''}><b>${r.n}</b>${r.done ? '' : ` / ${r.nxt}`}</span><span>B · S · G</span></div></div>`; };
+        + `<div class="s4tr-pips" role="img" aria-label="${r.lv} of 3 tiers">${pips}</div><div class="s4tr-pl" aria-hidden="true"><span>B</span><span>S</span><span>G</span></div><div class="s4tr-ct"><span${r.n > 0 ? ' class="go"' : ''}><b>${r.n}</b>${r.done ? '' : ` / ${r.nxt}`}</span></div></div>`; };
     inn.innerHTML = `<div class="s4tr-hd"><span class="s4tr-k">Achievements</span><h2>Tiers</h2></div>`
       + `<div class="s4tr-sum">${TR_MET.map((m, i) => `<div><span class="s4tr-med m-${m}"></span><b>${tot[i]}</b><small>${m}</small></div>`).join('')}</div>`
       + `<div class="s4tr-line">Every tier earns a card pick</div><div class="s4tr-g">${rows.map(card).join('')}</div>`;
