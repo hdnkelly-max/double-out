@@ -8,13 +8,15 @@ tools/town/src/art/home/home_int_<id>.hot.json (fractions 0..1). usage: python3 
 import json, sys, os
 src = json.load(open(sys.argv[1]))
 OUT = os.path.join(os.path.dirname(__file__), 'src/art/home')
+OFF = {'board': (-0.02, -0.01)}   # the Practice marker stands off the board's rim (Director P2)
 CORNER = {'board': (0, 1), 'cards': (2, 1), 'shelf': (0, 3), 'phone': (2, 1)}   # (x index, y index) into box [x0,y0,x1,y1]
 for st in src['stages']:
     spots = {}
     for k, v in st['spots'].items():
         b, c, g, pin = v['box'], v['c'], v['glow'], v['pin']
         xi, yi = CORNER[k]
-        o = {'x': round(b[xi] / 100, 4), 'y': round(b[yi] / 100, 4), 'c': [round(c[0] / 100, 4), round(c[1] / 100, 4)],
+        dx, dy = OFF.get(k, (0, 0))
+        o = {'x': round(b[xi] / 100 + dx, 4), 'y': round(b[yi] / 100 + dy, 4), 'c': [round(c[0] / 100, 4), round(c[1] / 100, 4)],
              'gr': [round(g[0] / 100, 4), round(g[1] / 100, 4)], 'box': [round(x / 100, 4) for x in b]}
         if k == 'cards': o['at'] = [round(c[0] / 100, 4), round(c[1] / 100, 4)]
         if k == 'shelf': o['at'] = [round(pin[0] / 100, 4), round(c[1] / 100, 4)]

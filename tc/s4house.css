@@ -87,3 +87,7 @@
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh.newmsg .s4hh-phone .rg{animation:none}#rbApp .s4hh-mk .rg,#rbApp .s4hh-mk .tg{transition:none}#rbApp .s4hh-mk.tap .rg{transform:none}}
 /* Director's per-object glow (s4/house/spots.json): a soft static ellipse centred on the object, under the markers, never animated */
 #rbApp .s4hh-glow{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,227,171,.2),rgba(255,227,171,.1) 55%,rgba(255,227,171,0))}
+/* quality pass (Director P2s): the rings hold their edge on the bright stages; a tall room shows the player a little smaller, so his cap
+   stays clear of the trophy marker */
+#rbApp .s4hh-mk .rg{box-shadow:0 0 0 2px rgba(10,11,14,.45),0 3px 10px rgba(0,0,0,.45)}
+@container (min-height:330px){#rbApp .s4hh-room.in .s4hh-me{height:57%}}

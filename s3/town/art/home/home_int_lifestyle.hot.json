@@ -5,8 +5,8 @@
  "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
  "spots": {
   "board": {
-   "x": 0.375,
-   "y": 0.25,
+   "x": 0.355,
+   "y": 0.24,
    "c": [
     0.43,
     0.33
