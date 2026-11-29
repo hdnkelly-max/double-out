@@ -80,3 +80,32 @@ Win % entering → leaving each level, S4 (game-band opponents, average profile 
   - the recovery fix.
 - **Updated:** `tests/s4-qschool.js` (the paid place no longer hides the recovery entry; the "before" engine is pinned to 4.32).
 - **Also pass:** circuit, s3-pace, s3-card, s3-opp, s3-worlds, s4-kit, s4-ttqs-save, s3-screens, s3-match, checkouts, s3-welcome.
+
+## ChatGPT: 8/10, approved for the test flag
+
+**P1-1: the recovery fix ships to everyone, so it needs a page test.** Done in `tests/s4-recover.js` (page, S4 off and on). The flow it checks:
+
+1. You're broke with a free, earned Q-School place on the calendar.
+2. A Tour-stop recovery entry is offered.
+3. It books on debt.
+4. A reload mid-event keeps the event, the debt and the place.
+5. Half the prize repays the debt.
+6. The place is still free afterwards.
+
+On 4.35 it fails: `recover: null`.
+
+**P1-2: the new formats must complete in the career engine.** `tests/s4-top.js` case 7 covers this:
+
+- **Grand Slam:** one group loss doesn't knock you out, two do, and two wins take you to the last 16.
+- **World Cup pairs and Premier League nights:** they finish, pay, log history and move the week on.
+- **Not yet:** match-by-match pairs and sets play comes when `tc/formats.js` is wired in.
+
+**P1-3: Worlds drift.** I ran the harness three ways, with `GROWTH=` in `tools/pacesim-s4-model.js`. Worlds match win % (4.35 → S4):
+
+| Growth | average | good | david |
+|---|---|---|---|
+| Harness curve | 25 → 29 | 39 → 50 | 58 → 72 |
+| Frozen at the Palace | 21 → 17 | 31 → 25 | 51 → 46 |
+| A third of the rate at the Palace | 20 → 22 | 34 → 38 | 54 → 66 |
+
+The calendar itself makes the Worlds harder: the S4 Palace field is 100. All the rise comes from the extra improvement over about 30 Palace matches. In game terms that improvement is XP levels, and the Palace window (0.6) and field are what keep it in check. I'll watch it in S4 data rather than cap growth.

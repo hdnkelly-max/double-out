@@ -6,6 +6,7 @@
 //     the last 16 of 128 win a Tour Card
 //   4 Pro Tour floor events play in the tier 5 band (nextOpp tier 5); every other Palace event at the player's level (6)
 //   5 S4 off: none of it (the Season 3 calendar, Q-School week 52, card for a semi-final, TT quarter-final earns nothing)
+//   7 Grand Slam groups (a group loss doesn't knock you out; two do), World Cup pairs and Premier League nights finish, pay, log and move the week
 //   6 everyone (S4 on and off): a free earned Q-School place no longer hides the recovery entry when you're broke (Q&D pacesim: 1/300 dead ends)
 // usage: node tests/s4-top.js [dir]
 const path = require('path'); const fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
@@ -50,5 +51,16 @@ t('6 a free Q-School place never hides the recovery entry (S4 on and off)', () =
   for (const on of [true, false]) { const F = load(); F.setS4(on); const w = on ? 26 : 52; const c = F.newCareer({ level: 3, week: w, bank: 20, qsOffer: true, pts: { dpnz: 100 }, grants: { 3: 1 } });
     assert(F.calendar(c).some(e => e.id === 'qschool' && e.canAfford), 'the place is free'); assert.strictEqual(F.broke(c), true, 'still broke for the Tour');
     const o = F.recoveryOffer(c); assert(o && o.id !== 'qschool', 'recovery offers a Tour stop ' + JSON.stringify(o)); assert(F.recoveryEntry(c, o.id).ok); }
+});
+t('7 the new formats complete in the career engine: Grand Slam groups, World Cup pairs, Premier League night; prize, history, week', () => {
+  const gs = () => E.newCareer({ level: 6, week: 45, bank: 1e6, grants: { 6: 1 } });
+  let c = gs(), b0 = c.bank; E.book(c, 'grand_slam'); assert.deepStrictEqual(c.live.rounds, ['G', 'L16', 'QF', 'SF', 'F']);
+  let r = E.result(c, false); assert(!r.done && r.group && r.group.p === 1, 'one group loss: still in'); r = E.result(c, true); assert(!r.done, '1-1: still in'); r = E.result(c, true); assert(r.next && c.live.round === 1, '2 wins: through to the last 16');
+  r = E.result(c, false); assert(r.done && r.fin === 'L16'); assert.strictEqual(c.week, 46); assert.strictEqual(c.level, 6); assert(c.history.some(h => h.id === 'grand_slam' && h.fin === 'L16'));
+  c = gs(); E.book(c, 'grand_slam'); E.result(c, false); r = E.result(c, false); assert(r.done && r.fin === 'G', 'two group losses: out in the groups'); assert(!ids(c).includes('grand_slam'), 'once a year');
+  c = E.newCareer({ level: 6, week: 23, bank: 1e6, grants: { 6: 1 } }); b0 = c.bank; E.book(c, 'wc_pairs'); assert.strictEqual(c.live.rounds.length, 5); r = null; for (let i = 0; i < 5; i++) r = E.result(c, true);
+  assert(r.done && r.fin === 'W'); assert(c.bank - b0 > 0, 'World Cup title pays'); assert.strictEqual(c.week, 24); assert.strictEqual(c.level, 6);
+  c = E.newCareer({ level: 6, week: 8, bank: 1e6, grants: { 6: 1 } }); E.book(c, 'pl_night'); assert.deepStrictEqual(c.live.rounds, ['QF', 'SF', 'F']); r = E.result(c, false); assert(r.done && r.fin === 'QF' && c.level === 6);
+  assert(E.nextEventWeek(c) === c.week, 'the next Palace event is this week');
 });
 console.log('PASS: s4-top (' + n + ' checks): Palace season every week, only the Worlds moves you, Q-School week 26 + TT QF place + last 16 card, Pro Tour band, S4 off = Season 3, no broke dead end');
