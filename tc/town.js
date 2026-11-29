@@ -999,10 +999,11 @@ window.TOPS_TOWN_SCENE={mount};
   /* Q&D first-time-player test (Producer 30 Nov): Walk on reloads the page (the every-match reset) and the fresh page makes the held start once
      the figures are in (up to 6 s). The street used to open over the menus in that gap, so it looked like Walk on had only reloaded the town and
      it was pressed again. Now, while a held start is on its way, the street stays shut and the loading screen stays up ('Walking on…') until
-     the match begins; 12 s at most, then the menus as before. */
+     the match begins. The cap (20 s) is past the reset's own worst case (9 s to the hub + 6 s for the figures), so the held start has run or
+     failed by then and nothing can start twice; then the menus as before. */
   let held = false, heldT = 0;
   function heldEnd(why) { if (!held) return; held = false; clearTimeout(heldT); try { const l = document.getElementById('loading'); if (l) l.classList.add('gone'); } catch (e) {} LOG('town_held_end', { why }); }
-  try { const f = window.TOPS_RESETTING; if (f && f.launch && Date.now() - f.t < 120000) { held = true; heldT = setTimeout(() => heldEnd('cap'), 12000);
+  try { const f = window.TOPS_RESETTING; if (f && f.launch && Date.now() - f.t < 120000) { held = true; heldT = setTimeout(() => heldEnd('cap'), 20000);
       const keep = () => { if (!held) return; try { const l = document.getElementById('loading'); if (l && l.classList.contains('gone')) { l.classList.remove('gone', 'ld-done'); if (window.TOPS_LOAD) TOPS_LOAD.set(.9, 'Walking on…'); } } catch (e) {} };
       const iv = setInterval(() => { if (!held) { clearInterval(iv); return; } keep(); }, 100); } } catch (e) {}
   // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.
