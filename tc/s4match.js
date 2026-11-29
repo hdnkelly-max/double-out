@@ -91,9 +91,12 @@
     const z = S && S.s4; if (!z || (!z.cr && !z.k) || S.done) return _ad.apply(this, arguments);
     const d = { s: hit.n || 0, m: hit.n ? hit.m : 0 };
     if (z.cr) { const r = F.crDart(z.cr, S.cur, d); S.p.forEach((p, i) => { if (i !== S.cur) p.score = z.cr.points[i]; }); return { score: z.cr.points[S.cur], bust: false, won: r.won }; }
-    const r = F.kDart(z.k, S.cur, d); z.k.last = r.events; S.p.forEach((p, i) => { if (i !== S.cur) p.score = z.k.players[i].lives; });
-    if (z.k.players[0].out && !r.won && !z.k.endNow) z.k.endNow = 1;   // you're out: the night ends for you (the locals don't play on)
-    return { score: z.k.players[S.cur].lives, bust: false, won: r.won }; }; }
+    const K = z.k, r = F.kDart(K, S.cur, d); K.last = r.events; S.p.forEach((p, i) => { if (i !== S.cur) p.score = K.players[i].lives; });
+    if (K.players[0].out && !r.won && !K.endNow) K.endNow = 1;   // you're out: the night ends for you (the locals don't play on)
+    /* the visit stops the moment the thrower is out (a killer's own double, last life) or the night is decided by someone else's dart
+       (the last local standing against you knocks themselves out: you win). The next turn settles it (startTurn below). */
+    if (!r.won && (K.players[S.cur].out || K.over || K.endNow === 1)) S.dart = 3;
+    return { score: K.players[S.cur].lives, bust: false, won: r.won }; }; }
   if (typeof aimFor === 'function') { const _af = aimFor; aimFor = function (sc, d) {
     const z = S && S.s4; if (!z || (!z.cr && !z.k) || S.done) return _af.apply(this, arguments);
     if (z.cr) { const m = z.cr, me = S.cur > 1 ? 1 : S.cur, op = 1 - me, N = [20, 19, 18, 17, 16, 15, 25], lbl = n => n === 25 ? 'BULL' : 'T' + n;
@@ -104,12 +107,40 @@
   { const _st2 = startTurn; startTurn = function () {
     const K = S && S.s4 && S.s4.k;
     if (K && !S.done) {
-      if (K.endNow === 1) { K.endNow = 2; const w = K.players.map((p, i) => ({ i, l: p.out ? -1 : p.lives })).filter(x => x.i !== 0).sort((a, b) => b.l - a.l || a.i - b.i)[0]; S.p[w.i].legs = Math.ceil(S.bestOf / 2); try { S.lastLegWinner = { name: S.p[w.i].name, out: 0, darts: 0 }; } catch (x) {} return endLeg(); }
+      S.p.forEach((p, i) => { p.score = K.players[i].lives; });   // the scoreboard number is lives, whoever threw last
+      /* the night is decided outside a winning dart: you went out (a loss: the local with the most lives takes it), or the last local
+         left against you knocked themselves out (K.over, you win). One endLeg, one result. */
+      if ((K.endNow === 1 || K.over) && K.endNow !== 2) { K.endNow = 2;
+        const w = K.over && K.winner != null ? K.winner : K.players.map((p, i) => ({ i, l: p.out ? -1 : p.lives })).filter(x => x.i !== 0).sort((a, b) => b.l - a.l || a.i - b.i)[0].i;
+        S.p[w].legs = Math.ceil(S.bestOf / 2); try { S.lastLegWinner = { name: S.p[w].name, out: 0, darts: 0 }; } catch (x) {} S.cur = w; return endLeg(); }
+      if (K.endNow === 2) return;
       if (K.players[S.cur] && K.players[S.cur].out) { S.cur = (S.cur + 1) % S.p.length; return startTurn(); }   // the outs don't throw
       try { if (S.cur !== 0 && V && V.setOpponentLook) V.setOpponentLook(S.p[S.cur].look, S.p[S.cur].name, ui.tier); } catch (x) {} }
     return _st2.apply(this, arguments); }; }
   { const _el2 = endLeg; endLeg = function () { const z = S && S.s4; if (z && z.cr && !S.done) { F.crNewLeg(z.cr); S.p.forEach(p => { p.score = 0; }); } const r = _el2.apply(this, arguments);
       try { if (z && z.cr && !S.done) S.p.forEach(p => { p.score = 0; }); } catch (x) {} return r; }; }
+  /* x01 STATISTICS STAY x01 (ChatGPT P1-1). A cricket or killer dart goes through the game's landCore, which keeps 501 bookkeeping: the
+     3-dart average (pts/darts), 180s, tons, best visit, checkout attempts and %, highest checkout, best leg and the nine-darter. None of
+     that means anything here, so every x01 counter on every seat is put back after each dart; the x01 form meter (v09: form fills raise
+     attributes) is off for these darts; achievements and feats are x01 achievements and don't fire (the ant swat aside, it's not darts);
+     the career's bests and recent-average list are not touched by a Pub format night. XP, prize money, the result and trophies stay. */
+  const alt = () => !!(S && S.s4 && (S.s4.cr || S.s4.k));
+  const X01 = ['pts', 'darts', 'f9pts', 'f9darts', 't180', 'coAtt', 'coHit', 'hf', 'legDarts', 'busts', 'bestVisit', 'bestLeg', 'tons'];
+  if (typeof land === 'function') { const _ld = land; land = function () {
+    if (!alt() || S.bull) return _ld.apply(this, arguments);
+    const snap = S.p.map(p => X01.map(k => p[k])), lg = S.p.map(p => [(p.vlog || []).length, (p.olog || []).length]), c = (typeof career === 'function' && career()) || null,
+      cs = c ? [c.t180, c.respect, c.bullOuts, c.dblBull] : null, fd = window.TOPS_formDart, fa = window.TOPS_formAfter;
+    window.TOPS_formDart = null; window.TOPS_formAfter = null;
+    try { return _ld.apply(this, arguments); }
+    finally { window.TOPS_formDart = fd; window.TOPS_formAfter = fa;
+      S.p.forEach((p, i) => { if (!snap[i]) return; X01.forEach((k, j) => { p[k] = snap[i][j]; }); if (p.vlog) p.vlog.length = lg[i][0]; if (p.olog) p.olog.length = lg[i][1]; });
+      if (c && cs) ['t180', 'respect', 'bullOuts', 'dblBull'].forEach((k, j) => { if (cs[j] === undefined) delete c[k]; else c[k] = cs[j]; }); } }; }
+  if (typeof achUnlock === 'function') { const _au = achUnlock; achUnlock = function (id) { if (alt() && id !== 'fly') return; return _au.apply(this, arguments); }; }
+  if (typeof achMatch === 'function') { const _am = achMatch; achMatch = function (S0) { if (S0 && S0.s4 && (S0.s4.cr || S0.s4.k)) return; return _am.apply(this, arguments); }; }
+  if (typeof checkFeats === 'function') { const _cf = checkFeats; checkFeats = function () { if (alt()) { S.featsNew = []; return []; } return _cf.apply(this, arguments); }; }
+  if (typeof recordBests === 'function') { const _rb = recordBests; recordBests = function () { if (!alt()) return _rb.apply(this, arguments);
+    const c = career(); if (c && !S.practice) c.streak = S.won ? (c.streak || 0) + 1 : 0; }; }   // the win streak counts; bests and the recent x01 average don't
+
   // checkout hints mean nothing in cricket or killer
   try { const st = document.createElement('style'); st.textContent = 'body.s4-cricket #routes,body.s4-killer #routes{display:none!important}'; document.head.appendChild(st); } catch (x) {}
 
@@ -140,14 +171,37 @@
   /* until Experience's scoreboards land: one small chip so a sets match shows the set score (and a pairs match who's throwing). Fixed, top
      centre, under the game's own scoreboard; gone outside an S4 format match */
   function chip(v) { try { let el = document.getElementById('s4Chip');
+      if (!v || v.over || !['cricket', 'killer'].includes(v.format)) board(null);
       if (!v || v.over || !['sets', 'pairs', 'cricket', 'killer'].includes(v.format)) { if (el) el.hidden = true; return; }
       if (!el) { el = document.createElement('div'); el.id = 's4Chip'; el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;pointer-events:none;background:rgba(16,17,21,.88);color:#f4f2ee;border:1px solid #2b2d34;border-radius:999px;padding:5px 12px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap';
         document.body.appendChild(el); }
       el.hidden = false;
-      if (v.format === 'cricket') { const a = v.sides[0], b = v.sides[1], o = v.open.filter(x => x.mine).map(x => x.n === 25 ? 'Bull' : x.n);
-        el.textContent = `Cricket · You ${a.points} – ${b.points} ${b.name} · closed ${a.marks.filter(x => x >= 3).length}/7` + (o.length ? ` · scoring on ${o.join(', ')}` : ''); return; }
-      if (v.format === 'killer') { const me = v.players[0]; el.textContent = `Killer · you're ${me.number}, ${me.lives} ${me.lives === 1 ? 'life' : 'lives'}${me.killer ? ' · KILLER' : ' · hit D' + me.number}` + ' · ' + v.players.slice(1).filter(p => !p.out).map(p => p.name.split(' ')[0] + ' ' + p.lives).join(' · '); return; }
+      if (v.format === 'cricket' || v.format === 'killer') { el.hidden = true; board(v); return; }
       el.textContent = v.format === 'sets' ? `Set ${v.setNo} · Sets ${v.sides[0].sets}–${v.sides[1].sets} · first to ${v.setsToWin}` : (v.on ? `${v.on} to throw` + (v.rotation && v.rotation[1] ? ` · ${v.rotation[1].name} next` : '') : ''); } catch (x) {} }
-  window.TOPS_S4MATCH = { view, PARTNER_WC: WC_PARTNER, installs: (window.TOPS_S4MATCH && window.TOPS_S4MATCH.installs || 0) + 1 };
+  /* a temporary format board for Cricket and Killer (ChatGPT P1-4: you can't play cricket without seeing what the other side has closed, or
+     killer without everyone's double, lives and killer status). Experience's scoreboards replace it; it reads only view(). */
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MK = ['·', '/', '×', '⊗'];
+  function board(v) { try { let el = document.getElementById('s4Board');
+      if (!v) { if (el) el.hidden = true; return; }
+      if (!el) { el = document.createElement('div'); el.id = 's4Board'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        const st = document.createElement('style'); st.textContent = '#s4Board{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:30;pointer-events:none;background:rgba(16,17,21,.9);color:#f4f2ee;border:1px solid #2b2d34;border-radius:10px;padding:5px 8px;font:600 12px/1.25 Inter,system-ui,sans-serif;max-width:calc(100vw - 16px);box-sizing:border-box}'
+          + '#s4Board table{border-collapse:collapse}#s4Board td{padding:1px 4px;text-align:center;white-space:nowrap}#s4Board .b4nm{text-align:left;max-width:64px;overflow:hidden;text-overflow:ellipsis;font-weight:700}#s4Board .b4s4pt{font-weight:800;font-variant-numeric:tabular-nums}'
+          + '#s4Board .b4n td{color:#9aa0a8;font-weight:700}#s4Board .b4dead{opacity:.35;text-decoration:line-through}#s4Board .b4mine{color:#c8f05a}#s4Board .b4on .b4nm{color:#c8f05a}#s4Board .b4ft{color:#9aa0a8;font-size:11px;text-align:center;margin-top:2px}'
+          + '#s4Board .b4kp{display:flex;gap:6px}#s4Board .b4kp>div{min-width:58px;text-align:center;padding:2px 3px;border-radius:6px}#s4Board .b4kp .b4on{outline:1px solid #c8f05a}#s4Board .b4kp .b4out{opacity:.4}#s4Board .b4kp b{display:block;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#s4Board .b4tag{font-size:10px;letter-spacing:.4px}#s4Board .b4K{color:#ff6a4d}#s4Board .b4tgt{background:rgba(255,106,77,.16)}';
+        document.head.appendChild(st); document.body.appendChild(el); }
+      el.hidden = false;
+      /* off the dartboard: just under the board pane (below the heart-rate chip), over the pub scene, where it never hides a bed you aim at */
+      try { const hr = document.getElementById('hr'), r = hr && hr.getBoundingClientRect(); el.style.top = r && r.bottom > 0 ? Math.round(r.bottom + 14) + 'px' : ''; } catch (x) {}
+      if (v.format === 'cricket') { const [a, b] = v.sides, row = (sd, i) => `<tr class="${sd.on ? 'b4on' : ''}"><td class="b4nm">${esc(i ? sd.name.split(' ')[0] : 'You')}</td><td class="b4s4pt">${sd.points}</td>` + sd.marks.map((m, j) => `<td class="${v.open[j].dead ? 'b4dead' : (i ? v.open[j].theirs : v.open[j].mine) ? 'b4mine' : ''}">${MK[m]}</td>`).join('') + `<td>${sd.legs}</td></tr>`;
+        const sc = v.open.filter(x => x.mine).map(x => x.n === 25 ? 'Bull' : x.n), th = v.open.filter(x => x.theirs).map(x => x.n === 25 ? 'Bull' : x.n);
+        el.innerHTML = `<table>${row(a, 0)}<tr class="b4n"><td>Cricket</td><td>pts</td>${v.numbers.map(n => `<td>${n === 'Bull' ? 'B' : n}</td>`).join('')}<td>legs</td></tr>${row(b, 1)}</table>`
+          + `<div class="b4ft">First to ${v.legsToWin}` + (sc.length ? ` · you score on ${sc.join(', ')}` : '') + (th.length ? ` · ${esc(b.name.split(' ')[0])} scores on ${th.join(', ')}` : '') + '</div>'; return; }
+      const left = v.players.filter(p => !p.out).length;
+      el.innerHTML = `<div class="b4kp">` + v.players.map((p, i) => `<div class="${p.on ? 'b4on' : ''} ${p.out ? 'b4out' : ''} ${p.target ? 'b4tgt' : ''}"><b>${esc(i ? p.name.split(' ')[0] : 'You')}</b>D${p.number}<br>${p.out ? 'OUT' : '♥'.repeat(p.lives) + '<span style="opacity:.3">' + '♥'.repeat(Math.max(0, v.lives - p.lives)) + '</span>'}<br><span class="b4tag ${p.killer && !p.out ? 'b4K' : ''}">${p.out ? '' : p.killer ? 'KILLER' : 'hit D' + p.number}</span></div>`).join('') + '</div>'
+        + `<div class="b4ft">Killer · ${left} left` + (v.flag ? ` · ${esc(v.flag.who.split(' ')[0])} ${v.flag.kind === 'out' ? 'is out' : 'is a killer'}` : '') + '</div>'; } catch (x) {} }
+  // any menu screen over the match (after-match, quit to the hub) hides the board and the chip
+  if (typeof showScreen === 'function') { const _ss = showScreen; showScreen = function (id) { const r = _ss.apply(this, arguments); if (id) { try { board(null); const c = document.getElementById('s4Chip'); if (c) c.hidden = true; } catch (x) {} } return r; }; }
+  window.TOPS_S4MATCH = { view, board, PARTNER_WC: WC_PARTNER, installs: (window.TOPS_S4MATCH && window.TOPS_S4MATCH.installs || 0) + 1 };
 })();
