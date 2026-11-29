@@ -2,7 +2,7 @@
 //  OFF ?s4=0: the menus are today's (no .s4h, tabs on top, the Circuit's own level card and posters)
 //  ON  ?s4=1: tabs sit under the content with an icon each; the same five tab ids; the career card has the 7-step ladder (you, locked, Palace);
 //      one poster per Circuit event with the same Book button (data-s3book); exactly one RECOMMENDED when you can afford something, and it's the
-//      cheapest; at 390x844 its Book button is inside the first screen; Book it books the same event and money as the Circuit's own button;
+//      cheapest ranking night (points to move up; Killer/Cricket only if nothing else); at 390x844 its Book button is inside the first screen; Book it books the same event and money as the Circuit's own button;
 //      nothing wider than the screen at 360, 390 and 430; Results still lists the history. SHOTS=<dir> also saves screenshots.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
@@ -39,7 +39,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     return { s4h: a.classList.contains('s4h'), tabsBelow: r(tabs).top >= r(main).bottom - 1, icons: [...tabs.querySelectorAll('button')].filter(b => b.querySelector('svg')).length, ids: [...tabs.querySelectorAll('button')].map(b => b.dataset.t).join(','),
       steps: document.querySelectorAll('.s4h-st').length, you: document.querySelectorAll('.s4h-st.you').length, locked: document.querySelectorAll('.s4h-st.lk').length, pal: document.querySelectorAll('.s4h-st.pal').length,
       posts: document.querySelectorAll('.s4h-post').length, oldPosts: document.querySelectorAll('.s3-post').length, cal: cal.length, recs: [...document.querySelectorAll('.s4h-post.rec [data-s3book]')].map(b => b.dataset.s3book),
-      cheapest: cal.filter(e => e.canAfford && !e.invite).sort((a, b) => a.cost - b.cost || a.size - b.size).map(e => e.id)[0] || null,
+      cheapest: (() => { const C = TOPS_CIRCUIT, ok = cal.filter(e => e.canAfford && !e.invite), rk = ok.filter(e => !e.noRank && C.pointsFor(e, 'W') > 0 && !(e.format && /killer|cricket/.test(e.format.kind))); return (rk.length ? rk : ok).sort((a, b) => a.cost - b.cost || a.size - b.size).map(e => e.id)[0] || null; })(),
       recBtn: (() => { const b = document.querySelector('.s4h-post.rec [data-s3book]'); return b ? Math.round(b.getBoundingClientRect().bottom) : null; })(), vh: innerHeight,
       wide: [...document.querySelectorAll('#rbApp *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1) && getComputedStyle(e).position !== 'fixed'; }).slice(0, 4).map(e => e.className || e.tagName),
       bank: career().bank }; });
@@ -54,7 +54,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (!o.s4h || !o.tabsBelow || o.icons !== 5 || o.ids !== 'circuit,money,shop,locker,practice') fail.push(`ON ${W}: shell ` + JSON.stringify(o));
     if (o.steps !== 7 || o.you !== 1 || o.locked !== 6 || o.pal !== 1) fail.push(`ON ${W}: ladder ` + JSON.stringify([o.steps, o.you, o.locked, o.pal]));
     if (o.posts !== o.cal || o.oldPosts) fail.push(`ON ${W}: ${o.posts} posters for ${o.cal} events`);
-    if (o.recs.length !== 1 || o.recs[0] !== o.cheapest) fail.push(`ON ${W}: recommended ${JSON.stringify(o.recs)} (want the cheapest you can afford: ${o.cheapest})`);
+    if (o.recs.length !== 1 || o.recs[0] !== o.cheapest) fail.push(`ON ${W}: recommended ${JSON.stringify(o.recs)} (want the cheapest ranking night you can afford: ${o.cheapest})`);
     if (W === 390 && !(o.recBtn && o.recBtn <= o.vh - 70)) fail.push(`ON 390: the recommended Book button (bottom ${o.recBtn}) is not inside the first screen above the tabs`);
     if (o.wide.length) fail.push(`ON ${W}: wider than the screen: ${o.wide.join(', ')}`);
     await shot(p, 'hub_circuit_' + W);

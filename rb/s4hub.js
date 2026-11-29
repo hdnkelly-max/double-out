@@ -45,12 +45,20 @@
       <div class="s4h-rule"><b>${esc(L.up)}</b>${best && best < 50 ? `<span>Your best ${best === 6 ? 'six' : best} nights count.</span>` : '<span>Every result counts.</span>'}${extras}</div>
     </section>`;
   }
+  // what kind of night it is, in one line: Killer and Cricket by their rules, pairs and sets by theirs, the rest by field and legs
+  const META = (e, L) => { const f = e.format || {};
+    if (f.kind === 'killer') return `Killer · ${f.players || e.size} players · ${f.lives || 3} lives`;
+    if (f.kind === 'cricket') return `Cricket · first to ${f.legs || 2} legs`;
+    const lg = f.sets ? `first to ${f.sets} sets of ${f.legs} legs` : f.legs ? `first to ${f.legs} legs` : `best of ${L.legs}`;
+    return `${f.pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
   const FMT = (e) => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
   // the recommended event: the cheapest you can afford this week, unless a move-up event is affordable and your form beats its field
   function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
     let form = null; try { const f = window.TOPS_TOWN && TOPS_TOWN.form && TOPS_TOWN.form(); form = f && f.avg; } catch (e) {}
     const jump = ok.find(e => e.jump && form != null && form > PLAYS(C.LEVELS[e.level].avg + (e.field || 0), e.level)); if (jump) return jump.id;
-    return ok.slice().sort((a, b) => a.cost - b.cost || a.size - b.size)[0].id; }
+    // a ranking night first (it earns points to move up); a novelty night (Killer, Cricket, no points) only when nothing else is affordable
+    const rank = ok.filter(e => !e.noRank && C.pointsFor(e, 'W') > 0 && !(e.format && /killer|cricket/.test(e.format.kind)));
+    return (rank.length ? rank : ok).slice().sort((a, b) => a.cost - b.cost || a.size - b.size)[0].id; }
   function reason(c, C, e, rec, cal, form) {
     if (e.card) return 'Semi-final or better earns your Tour Card.';
     if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level + 1)].n)}.`;
@@ -70,7 +78,7 @@
       const tags = [isRec ? '<span class="s4h-tag w">Recommended</span>' : '', e.jump ? '<span class="s4h-tag g">Win it to move up</span>' : '', e.card ? '<span class="s4h-tag g">Tour Card on the line</span>' : '', e.invite ? '<span class="s4h-tag">Invitation</span>' : ''].join('');
       const why = reason(c, C, e, rec, cal, form);
       const cells = e.card ? `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>Entry</span></div><div><b>SF+</b><span>Tour Card</span></div><div><b>Once</b><span>a year</span></div>`
-        : `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.travel ? 'Entry + travel' : 'Entry'}</span></div><div><b>${money(win)}</b><span>Winner</span></div><div><b>${pts ? '+' + pts : 'OOM'}</b><span>${pts ? 'Win pts' : 'Prize money'}</span></div>`;
+        : `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.travel ? 'Entry + travel' : 'Entry'}</span></div><div><b>${money(win)}</b><span>Winner</span></div><div><b>${pts ? '+' + pts : e.noRank ? '–' : 'OOM'}</b><span>${pts ? 'Win pts' : e.noRank ? 'No points' : 'Ranking'}</span></div>`;
       let b = '';
       if (btn) { btn.removeAttribute('class'); btn.className = isRec ? 's4h-book main' : btn.disabled ? 's4h-book off' : 's4h-book';
         btn.innerHTML = btn.disabled ? `<b>Need ${money(e.cost)}</b><small>you have ${money(c.bank)}</small>` : isRec ? `<b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>leaves ${money(c.bank - e.cost)}</small>` : `<b>Book · ${e.funded && !e.cost ? 'paid' : money(e.cost)}</b>`;
@@ -79,9 +87,11 @@
       a.className = 's4h-post' + (isRec ? ' rec' : '');
       a.innerHTML = `<div class="s4h-pbg" style="${esc(bg)}"></div><div class="s4h-psh"></div><div class="s4h-pin">
         <div class="s4h-tags">${tags}</div><h3>${esc(e.n)}</h3>
-        <span class="s4h-meta">${esc(FMT(e))} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        <span class="s4h-meta">${esc(META(e, L))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
+    // the recommended event goes first, so its Book button is on the first screen however many events the week has
+    const r0 = arts.find(a => a.classList.contains('rec')); if (r0 && r0 !== arts[0] && arts[0].parentNode) arts[0].parentNode.insertBefore(r0, arts[0]);
   }
   function reshapeCircuit(html) {
     const C = CI(), c = ST(); if (!C || !c || !html) return html;
