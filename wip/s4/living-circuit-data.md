@@ -10,7 +10,7 @@ This answers Experience's handoff (`wip/s4/living-circuit/HANDOFF.md`, branch `w
 
 | Where | What it is |
 |---|---|
-| `career().circuit.mlog` | **Match log.** One line per Circuit match, written after the match. The last 400 are kept. |
+| `career().circuit.mlog` | **Match log.** One line per Circuit match, written after the match. The last 300 are kept (about two seasons; ~80 KB of save with 8 editions). Each line has a stable `id` and a match id `mid`, so a repeated callback or a reload logs a match once. |
 | `career().circuit.rivals` | Rival state, `{nemesis, banker, shadow}`. Updated after every match. |
 | `career().circuit.gazette` | The last 8 Back Page editions. One is printed when a week ends with at least one match. |
 | `career().circuit.gazetteNew` | The week of an unread edition. Drives the "new edition" marker. |
@@ -28,14 +28,14 @@ A match log line looks like this:
 
 | Call | Returns |
 |---|---|
-| `latest()` / `editions()` | The newest edition, or all editions. Shape: `{week, lead, stories[0..3], form[3], ticker[4..8]}`. |
+| `latest()` / `editions()` | The newest edition, or all editions. Shape: `{id:'s4w<week>', season:4, week, lead, stories[0..3], form[3], ticker[4..8]}`. |
 | `seenEdition()` | Clears the "new edition" marker. |
 | `rivals()` | `{nemesis, banker, shadow}`. Each is `{oppId, kind, since:{event,week}, h2h:{w,l}, legs:{w,l}, bestAvgMe, bestAvgThem, last5:[{event,res,score,note}]}` or null. |
 | `rivalFor(name)` | The rival record for that opponent, or null. Use it for the badge on draws and the head-to-head bar. |
 | `sledge(name)` | `{text, key, who}` for a rival's walk-on, or null if they aren't a rival. It rotates lines and never repeats one within 5 meetings. |
 | `hof()` | Async. Returns `{mates[], records[], missing[]}`. See the Hall of Fame section below. |
 | `summary()` | The Season 3 plaque: `{name, level, levelName, titles, bestLeg, n180, worldsFurthest, worldsName, events}`. |
-| `first()` / `markFirst()` | `{show, played}`. Show the first night back once per account. `markFirst` saves `save.s4.firstNightSeen`. |
+| `first()` / `markFirst()` | `{show, played}`. Show the first night back once per account. Call `markFirst()` when the player taps "Into Tūī Downs", not when the card opens, so a crash mid-card shows it again. It saves `save.s4.firstNightSeen`. |
 
 A `tops:living` window event fires after every logged match. Its detail is `{week, edition, rivals}`.
 
