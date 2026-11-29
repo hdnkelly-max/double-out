@@ -1,0 +1,16 @@
+/* The Big Stage voice line (tc/s4stage.js): one caption at the top of the camera pane, the same slot as the opponent's banter.
+   Role in the level's accent, the words in white, 13.5 px Inter 600, wraps inside 330 px. Never on the board pane; never takes a touch. */
+.s4vl{display:none}
+body.s4m .s4vl{display:flex;position:fixed;left:8px;top:var(--s4mbt,446px);z-index:5;max-width:min(330px,calc(100vw - 68px));gap:8px;align-items:baseline;
+  background:rgba(10,10,12,.84);color:#f4f2ee;border-radius:6px;padding:6px 10px 7px;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.s4m .s4vl.show{opacity:1}
+body.s4m .s4vl.gone{transition:none}
+body.s4m .s4vl b{flex:none;font:400 14px/1.15 var(--s4mhd,'Bebas Neue',Impact,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--s4vlA,#e8e8e8);white-space:nowrap}
+body.s4m .s4vl span{font:600 13.5px/1.3 var(--s4mhb,Inter,system-ui,sans-serif);min-width:0}
+body.s4m.s4m-L2 .s4vl{--s4vlA:#d6a873}
+body.s4m.s4m-L3 .s4vl{--s4vlA:#ff6b72}
+body.s4m.s4m-L4 .s4vl{--s4vlA:#d6dbe2}
+body.s4m.s4m-L5 .s4vl{--s4vlA:#ff6b74}
+body.s4m.s4m-L6 .s4vl{--s4vlA:#e9cf7a}
+#intro.show~.s4vl,body.s4-board .s4vl{opacity:0!important}
+@media (prefers-reduced-motion:reduce){body.s4m .s4vl{transition:none}}
