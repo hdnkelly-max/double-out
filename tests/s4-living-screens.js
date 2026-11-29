@@ -84,10 +84,12 @@ const HIST = [{ who: 'David Fraser', season: 2, tier: 6, title: 'World Champions
     await click(p, '#rbMain [data-s4l="rivals"]'); await p.evaluate(() => { const t = document.querySelector('#rbTabs [data-t="money"]'); t && t.click(); }); await p.waitForTimeout(500);
     if (await p.evaluate(() => { const x = document.querySelector('#rbApp .s4l-pane'); return x && !x.hidden; })) fail.push('another tab closes the pane');
     await p.evaluate(() => { const t = document.querySelector('#rbTabs [data-t="circuit"]'); t && t.click(); }); await p.waitForTimeout(400);
-    // 6 walk-on: the card written before the reset gets the rival line and one sledge (saved)
-    out.wo = await p.evaluate(() => { const k = career().circuit, n0 = (k.rivals.nemesis.sledged || []).length; sessionStorage.setItem('tops_s4load', JSON.stringify({ t: Date.now(), op: { n: 'Kev Marsh' }, me: { n: 'Hayden' } }));
-      window.dispatchEvent(new Event('pagehide')); const d = JSON.parse(sessionStorage.getItem('tops_s4load')); sessionStorage.removeItem('tops_s4load'); return { rv: d.rv, n0, n1: (career().circuit.rivals.nemesis.sledged || []).length }; });
-    if (!out.wo.rv || out.wo.rv.kind !== 'nemesis' || out.wo.rv.w !== N.h2h.w || !out.wo.rv.sl || out.wo.n1 !== out.wo.n0 + 1) fail.push('6 walk-on rival line ' + JSON.stringify(out.wo));
+    // 6 walk-on: prepared on the hub while the match is booked, once per match (the sledge rotates and is saved then, never at page exit)
+    out.wo = await p.evaluate(() => { const k = career().circuit, n0 = (k.rivals.nemesis.sledged || []).length; sessionStorage.removeItem('tops_s4rv');
+      const a = TOPS_S4LIVING.prep('6·club·1·Kev Marsh', 'Kev Marsh'), a2 = TOPS_S4LIVING.prep('6·club·1·Kev Marsh', 'Kev Marsh'), n1 = (career().circuit.rivals.nemesis.sledged || []).length;
+      const b = TOPS_S4LIVING.prep('6·club·2·Kev Marsh', 'Kev Marsh'), n2 = (career().circuit.rivals.nemesis.sledged || []).length, none = TOPS_S4LIVING.prep('6·club·3·Ana', 'Ana');
+      const left = sessionStorage.getItem('tops_s4rv'); window.dispatchEvent(new Event('pagehide')); return { rv: a && a.rv, same: JSON.stringify(a) === JSON.stringify(a2), n0, n1, n2, none, left, nextKey: b && b.key }; });
+    if (!out.wo.rv || out.wo.rv.kind !== 'nemesis' || out.wo.rv.w !== N.h2h.w || !out.wo.rv.sl || !out.wo.same || out.wo.n1 !== out.wo.n0 + 1 || out.wo.n2 !== out.wo.n0 + 2 || out.wo.none !== null || out.wo.left !== null) fail.push('6 walk-on rival line, once per match ' + JSON.stringify(out.wo));
     // a live event: no entries
     out.live = await p.evaluate(() => { const r = TOPS_S3.book(TOPS_CIRCUIT.calendar(career().circuit)[0].id); TOPS_RB.open('circuit'); return { ok: r && r.ok, ent: !!document.querySelector('#rbMain .s4l-ent') }; });
     if (out.live.ok && out.live.ent) fail.push('a live event: no living entries');

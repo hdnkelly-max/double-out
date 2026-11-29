@@ -124,3 +124,14 @@
 #s4Ld .s4l-wo .rb.nemesis{background:#8c2a36}#s4Ld .s4l-wo .rb.banker{background:#2f6b47}#s4Ld .s4l-wo .rb.emerging{background:#7a5a1e}
 #s4Ld .s4l-wo .s4l-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#2a2d35}#s4Ld .s4l-wo .s4l-bar i{display:block}
 #rbApp.s4h .s4l-scr:focus{outline:none}
+/* r1 (ChatGPT 8.7): the generic silhouette until a real look exists, edition nav, chevrons, plaque sizes, gold subtitle contrast */
+#rbApp.s4h .hd.sil{position:relative;overflow:hidden;background:#2a2d35}
+#rbApp.s4h .hd.sil svg{position:absolute;inset:12% 12% 0;width:76%;height:88%;fill:#4a4e58}
+#rbApp.s4h .hd.sil em{position:absolute;left:0;right:0;bottom:6%;font:400 .5em/1 var(--s4hd);font-style:normal;letter-spacing:.06em;color:#cfd0d4;text-align:center}
+#rbApp.s4h .fr .hd.sil em{font-size:22px;bottom:8%}#rbApp.s4h .s4l-paper .fm .hd.sil{background:#e4ddcd}#rbApp.s4h .s4l-paper .fm .hd.sil svg{fill:#c9c0ac}#rbApp.s4h .s4l-paper .fm .hd.sil em{color:#5a554c}
+#rbApp.s4h .s4l-first .plaque .hd.sil{background:#c6ccd2}#rbApp.s4h .s4l-first .plaque .hd.sil svg{fill:#8d949c}#rbApp.s4h .s4l-first .plaque .hd.sil em{color:#16181c}
+#rbApp.s4h .s4l-eds{margin-top:-4px}#rbApp.s4h .s4l-gh.sm{min-height:44px;font-size:17px}
+#rbApp.s4h .s4l-rc{position:relative}#rbApp.s4h .s4l-rc .chev{position:absolute;right:12px;top:10px;font:400 22px/1 var(--s4hb);color:var(--s4mut)}#rbApp.s4h .s4l-rc .h2h{margin-right:14px}
+#rbApp.s4h .frames.two{grid-template-columns:repeat(2,minmax(0,120px));justify-content:center;padding:0}
+#rbApp.s4h .fr.gold .pl small{color:#3a2806}#rbApp.s4h .fr.silver .pl small{color:#2a2d33}
+#rbApp.s4h .seas td{white-space:nowrap}
