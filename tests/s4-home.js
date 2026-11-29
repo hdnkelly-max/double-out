@@ -23,6 +23,14 @@ t('1 the ladder: next step only, the tour reserve, the champion gate, the trophy
   rich.circuit.history.push({ id: 'worlds', fin: 'W', week: 52 }); r = H.buyHome(rich, 'mansion'); assert(r.ok); assert.strictEqual(rich.home.items.cabinet, H.ITEMS.cabinet.length - 1, 'the trophy hall comes with it');
   const v = H.view(mk(50)); assert.strictEqual(v.homes[1].state, 'next'); assert(/more/.test(v.homes[1].why)); assert.strictEqual(v.homes[6].state, 'locked');
 });
+t('1b transactions (ChatGPT P1-1): a double tap buys once, the exact reserve boundary, never pay without owning', () => {
+  const c = mk(1000); assert(H.buyHome(c, 'flat').ok); const r2 = H.buyHome(c, 'flat'); assert(!r2.ok); assert.strictEqual(c.bank, 940, 'the second tap charged nothing');
+  const e = mk(70); assert(H.buyHome(e, 'flat').ok, 'bank = price + reserve exactly: allowed'); assert.strictEqual(e.bank, 10);
+  const g = mk(69); assert(!H.buyHome(g, 'flat').ok, 'one dollar under: refused'); assert.strictEqual(g.bank, 69); assert.strictEqual((g.home || H.fresh()).tier, 0);
+  const i = mk(1000); H.buyHome(i, 'flat'); assert(H.buyItem(i, 'cabinet').ok); assert(!H.buyItem(i, 'cabinet').ok, 'next cabinet needs the bungalow'); assert.strictEqual(i.bank, 740);
+  for (const x of [mk(1e9, { level: 6 })]) { x.home = { tier: 5, items: {}, log: [] }; const b0 = x.bank; assert(!H.buyHome(x, 'mansion').ok); assert.strictEqual(x.bank, b0); assert.strictEqual(x.home.tier, 5); }
+  const bad = mk(500); bad.home = { tier: 99, items: { car: -3, tv: 'x' } }; assert.strictEqual(H.card(bad).id, 'shack', 'a broken save reads as the shack, never a free mansion');
+});
 t('2 upgrades inside: step by step, home tier, the display grows', () => {
   const c = mk(1e6, { level: 3 }); assert(!H.buyItem(c, 'board').ok === false || true);
   let r = H.buyItem(c, 'tv'); assert(!r.ok && /Needs the Do-up villa/.test(r.why)); r = H.buyItem(c, 'cabinet'); assert(!r.ok && /Rented flat/.test(r.why));
@@ -69,10 +77,16 @@ process.on('exit', () => fs.writeFileSync(${JSON.stringify(outF)}, JSON.stringif
     persist(); o.after = snap(); o.card = TOPS_HOME.card(c); o.bank = c.bank; return o; });
   await p.reload(); await p.waitForFunction(() => window.TOPS_HOME && window.career && career(), null, { timeout: 180000 }); await p.waitForTimeout(800);
   out.reload = await p.evaluate(() => TOPS_HOME.card(career()));
+  // ChatGPT P1-2: S4 off, play a Circuit result, S4 back on: the home, its items and the bank arithmetic are intact
+  out.bank1 = await p.evaluate(() => career().bank);
+  await go('?s3=1&s4=0'); out.offStep = await p.evaluate(() => { const c = career(), k = c.circuit; k.level = 3; k.week = 20; c.tier = 3; persist(); const r = TOPS_S3.book('dpnz_akl'); let x; for (let i = 0; i < 9; i++) { k.bank = c.bank; x = TOPS_CIRCUIT.result(k, false); c.bank = k.bank; if (x && x.done) break; } persist();
+    return { book: r.ok, home: c.home && c.home.tier, bank: c.bank, s4: !!window.TOPS_HOME }; });
+  await go('?s3=1&s4=1'); out.back = await p.evaluate(() => ({ card: TOPS_HOME.card(career()), bank: career().bank, items: JSON.stringify(career().home.items) }));
   await b.close();
   if (out.off || !out.on.has) f.push('4 TOPS_HOME only with ?s4=1 ' + JSON.stringify([out.off, out.on.has]));
   if (out.on.before !== out.on.after) f.push('4 buying the whole ladder changed what the throw/match reads ' + out.on.before + ' -> ' + out.on.after);
   if (out.on.card.id !== 'mansion' || JSON.stringify(out.reload) !== JSON.stringify(out.on.card)) f.push('4 the mansion and items are saved ' + JSON.stringify({ card: out.on.card, reload: out.reload }));
+  if (!out.offStep.book || out.offStep.s4 || out.offStep.home !== 6 || JSON.stringify(out.back.card) !== JSON.stringify(out.on.card) || out.back.bank !== out.offStep.bank) f.push('4 S4 off then on: the home and bank intact ' + JSON.stringify({ off: out.offStep, back: out.back, card: out.on.card }));
   if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
   console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: home ladder (' + n + ' node checks + page): one step at a time, tour reserve kept, mansion only for a World Champion, upgrades by home tier; harness pacing as specified with 0 dead ends; saved; nothing the throw or match reads changes');
   console.log(JSON.stringify({ pacing: out.pacing, dead: out.dead })); process.exit(f.length ? 1 : 0);

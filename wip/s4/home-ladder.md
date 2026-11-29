@@ -79,3 +79,18 @@ Plus the car in the drive (5) and an interior strip for the Home screen (board, 
 
 - No selling and no rent: homes only go up.
 - The mates sync needs a decision on which existing cloud row carries the card.
+
+## ChatGPT: 8.5/10, approved for the test flag
+
+**P1s, now tested** (`tests/s4-home.js` case 1b and page case 4):
+- **Transactions.** A double tap buys once and charges once. Exactly at the reserve, the purchase is allowed; one dollar under, it's refused. You can't skip a tier, and items need their home. The mansion without a title charges nothing. A broken save reads as the shack, never a free mansion.
+- **Flag and save.** The test buys on S4, plays a Circuit result with S4 off, then turns S4 back on. The home, its items and the bank arithmetic are intact.
+- **Not covered:** purchases on two devices at once. That depends on the save-merge work in CAR-TABS, which is parked.
+
+**P2s, open:**
+1. **The mansion arrives about 2 weeks after a David-level title.** ChatGPT says it should be a Champion's Year ambition instead. Options: a higher price, or Champion's Year goals inside it (the cinema room and supercar are mansion-only).
+2. **Mates cloud sync** isn't built yet.
+3. **The average player waits about 30 weeks between the flat and the villa.** Interior upgrades fill that gap, and the Home screen should point at them.
+4. **The Home screen** should say purchases are permanent.
+5. **The trophy display** should put major titles first.
+6. **More buying policies** to test in the harness: home first, upgrades first, a saver.
