@@ -144,7 +144,7 @@
 #rbApp.s4h .s4h-note p{margin:0;font:500 13px/1.4 var(--s4hb);color:#d4d6da}
 #rbApp.s4h .s4h-dcard{padding:12px!important}
 #rbApp.s4h .s4h-dcard .rb-sh h3,#rbApp.s4h .s4h-game .rb-sh h3{font:400 24px/1 var(--s4hd);letter-spacing:.04em;text-transform:uppercase}
-#rbApp.s4h .s4h-dgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible!important}
+#rbApp.s4h .s4h-dgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important}
 #rbApp.s4h .s4h-dgrid .rb-th{flex:none!important;min-width:0;background:var(--s4card2);border-color:var(--s4line);border-radius:12px;padding:8px 8px 10px;gap:6px}
 #rbApp.s4h .s4h-dgrid .rb-th[aria-pressed="true"]{border:2px solid var(--acc,#fff);padding:7px 7px 9px}
 #rbApp.s4h .s4h-dn{display:flex;flex-direction:column;gap:2px;min-width:0}
