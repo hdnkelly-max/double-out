@@ -35,12 +35,23 @@ function play(a, b, fmt) { const need = fmt.legs; let sets = [0, 0], t180 = 0, c
   if (fmt.sets) { while (sets[0] < fmt.sets && sets[1] < fmt.sets) { let w = 0, l = 0; while (w < need && l < need) { if (leg()) w++; else { l++; } } if (w === need) sets[0]++; else sets[1]++; } return { won: sets[0] === fmt.sets, t180, co, ww: sets[1] === 0 }; }
   let w = 0, l = 0; while (w < need && l < need) { if (leg()) w++; else l++; } return { won: w === need, t180, co, ww: l === 0 }; }
 const PROFILES = [{ name: 'casual', avg0: 50, cap: 85, tau: 100 }, { name: 'average', avg0: 60, cap: 95, tau: 90 }, { name: 'good', avg0: 70, cap: 102, tau: 80 }];
-const HOMES = [['villa', 700], ['bungalow', 2500], ['lifestyle', 20000]];
+const HOMES = [['villa', 700], ['bungalow', 2500], ['lifestyle', 20000], ['beach', 100000]];
+// The Premier League play-offs (week 22, $150k purse) are only for the top four of the league table (tc/s4league.js). Without the page
+// the harness has no table, so: TOPS_PL=top4 = an upper bound (every Palace season counts you as top four); TOPS_PL=table = the table
+// modelled: your eight night finishes as the harness plays them (a skipped night = a quarter-final, 0), the other seven sharing the
+// night's other finishes at random (their averages sit together around the field), 5/3/2/0 points, top four on points (ties split by lot)
+const PL = process.env.TOPS_PL || '', PL_PTS = { W: 5, F: 3, SF: 2, QF: 0 };
+function plTop4(fins) { let mine = 0; const oth = [0, 0, 0, 0, 0, 0, 0];
+  for (let n = 0; n < 8; n++) { const f = fins[n] || 'QF', pool = ['W', 'F', 'SF', 'SF', 'QF', 'QF', 'QF', 'QF']; pool.splice(pool.indexOf(f), 1); mine += PL_PTS[f];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } pool.forEach((x, i) => { oth[i] += PL_PTS[x]; }); }
+  const above = oth.filter(x => x > mine).length, tied = oth.filter(x => x === mine).length; let pos = above; for (let t = 0; t < tied; t++) if (rnd() < .5) pos++; return pos < 4; }
 const fmtOf = (e, bestOf) => e && e.format && e.format.sets ? { sets: e.format.sets, legs: e.format.legs } : e && e.format && e.format.legs ? { legs: e.format.legs } : { legs: Math.ceil((bestOf || 3) / 2) };
 function career(p, strat) {
-  const c = E.newCareer({}); let m = 0, net = 0, netLv = 0; const forms = []; const reach = {}, homeWk = {}; let staked = 0, paid = 0, dead = null, eventBet = null;
+  const c = E.newCareer({}); let m = 0, net = 0, netLv = 0; const forms = []; const reach = {}, homeWk = {}; let staked = 0, paid = 0, dead = null, eventBet = null; const plFin = {}; let plTimes = 0;
   for (let guard = 0; guard < 20000 && c.week < WEEKS; guard++) {
     HOMES.forEach(([h, pr]) => { if (homeWk[h] == null && c.bank >= pr) homeWk[h] = c.week; });
+    if (PL && c.level === 6) { const se = Math.floor((c.week - 1) / 52), wk = (c.week - 1) % 52 + 1;
+      if (PL === 'top4') c.pl = { top4: true, season: se }; else if (wk >= 22 && !(c.pl && c.pl.season === se)) c.pl = { top4: plTop4(plFin[se] || {}), season: se }; }
     if (!c.live) { const cal = E.calendar(c); const e = cal.find(x => x.canAfford && !x.invite);
       if (!e) { if (cal.length) { const ro = E.recoveryOffer && E.recoveryOffer(c); if (ro) { const r = E.recoveryEntry(c, ro.id); if (r && r.ok) continue; } const a = E.advance(c); if (a && a.ok) continue; dead = 'broke'; break; }
         const w0 = c.week; E.restWeek(c); if (c.week === w0) c.week++; continue; }
@@ -58,20 +69,22 @@ function career(p, strat) {
       if (picks && q.stake.can) { const s0 = T.slip(q, picks, q.stake.min), s = T.slip(q, picks, s0.maxStake || 0); if (s.ok) { c.bank -= s.stake; staked += s.stake; slip = s; if (picks[0] === 'event') { eventBet = { ev: lvR.id, wk: c.week, pays: s.pays, stake: s.stake }; slip = null; } } } }
     const res = play(meNow, opp, fmt); m++; forms.push(meNow);
     if (slip) { const ok = slip.picks.every(pk => pk === 'match' ? res.won : pk === '180' ? res.t180 >= 1 : pk === 'co100' ? !!res.co : pk === 'whitewash' ? res.won && res.ww : false); if (ok) { c.bank += slip.pays; paid += slip.pays; } net += (ok ? slip.pays : 0) - slip.stake; }
-    const rr = E.result(c, res.won);
+    const wB = c.week, rr = E.result(c, res.won);
+    if (rr && rr.done && ev.id === 'pl_night') { const se = Math.floor((wB - 1) / 52), n = Math.floor(((wB - 1) % 52 + 1 - 6) / 2); (plFin[se] = plFin[se] || {})[n] = rr.fin; }
+    if (rr && rr.done && ev.id === 'pl_playoffs') plTimes++;
     if (eventBet && (!res.won || (rr && rr.done))) { if (rr && rr.done && rr.fin === 'W') { c.bank += eventBet.pays; paid += eventBet.pays; net += eventBet.pays; } net -= eventBet.stake || 0; eventBet = null; }
     if (c.level !== lv && reach[c.level] == null) reach[c.level] = { week: c.week, bank: c.bank };
   }
-  return { reach, homeWk, staked, paid, dead, bank: c.bank, level: c.level };
+  return { reach, homeWk, staked, paid, dead, bank: c.bank, level: c.level, plTimes };
 }
 const q = (a, f) => { if (!a.length) return '-'; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(f * s.length))]; };
 console.log(`TOPS tabsim · ${N} careers x ${WEEKS} weeks · bets priced by tc/tab.js, results by the harness's own 501 model`);
 for (const p of PROFILES) { console.log(`\n${p.name} (avg ${p.avg0} -> ${p.cap})`);
-  for (const st of ['none', 'match', 'event', 'value', 'tank']) { sd = 4242 + p.avg0; const runs = []; for (let i = 0; i < N; i++) runs.push(career(p, st));
+  for (const st of opt('strats', 'none,match,event,value,tank').split(',')) { sd = 4242 + p.avg0; const runs = []; for (let i = 0; i < N; i++) runs.push(career(p, st));
     const take = runs.reduce((a, r) => a + r.staked - r.paid, 0), stk = runs.reduce((a, r) => a + r.staked, 0);
     // the week a home becomes affordable: the median over EVERY career (one that never gets there counts as never), so a lucky few can't
     // pull the figure forward; p10 = how early the luckiest tenth gets it
     const hw = h => { const w = runs.map(r => r.homeWk[h] != null ? r.homeWk[h] : 9999); const m = q(w, .5), lo = q(w, .1); return `${m >= 9999 ? 'never' : m} p10 ${lo >= 9999 ? 'never' : lo} (${w.filter(x => x < 9999).length}/${N})`; };
     const bk = l => { const b = runs.filter(r => r.reach[l]).map(r => Math.round(r.reach[l].bank)); return b.length ? q(b, .5) : '-'; };
     const lvW = l => { const b = runs.filter(r => r.reach[l]).map(r => r.reach[l].week); return b.length ? q(b, .5) : '-'; };
-    console.log(`  ${st.padEnd(6)} TAB take ${stk ? Math.round(take / stk * 100) + '% of $' + Math.round(stk / N) + '/career' : '-'} · villa wk ${hw('villa')} · bungalow wk ${hw('bungalow')} · lifestyle wk ${hw('lifestyle')} · DPNZ wk ${lvW(3)} bank $${bk(3)} · Palace wk ${lvW(6)} bank $${bk(6)} · broke ${runs.filter(r => r.dead).length}/${N}`); } }
+    console.log(`  ${st.padEnd(6)} TAB take ${stk ? Math.round(take / stk * 100) + '% of $' + Math.round(stk / N) + '/career' : '-'} · villa wk ${hw('villa')} · bungalow wk ${hw('bungalow')} · lifestyle wk ${hw('lifestyle')} · beach wk ${hw('beach')} · DPNZ wk ${lvW(3)} bank $${bk(3)} · Palace wk ${lvW(6)} bank $${bk(6)} · broke ${runs.filter(r => r.dead).length}/${N}${PL ? ` · PL play-offs ${runs.reduce((a, r) => a + r.plTimes, 0)} in ${N} careers` : ""}`); } }

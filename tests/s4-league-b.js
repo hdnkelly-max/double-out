@@ -7,6 +7,12 @@
 //     champion; skip the play-offs (week 22 goes by) -> they finish without you; the next year: a fresh league, last year's champion kept
 // usage: node tests/s4-league-b.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const out = {};
+// 0 (Node) fourth and fifth level on points: nights won, then legs, then the seed decide who plays off, the same on every sort
+{ const F = require(path.join(dir, 'tc/formats.js')); const mk = () => { const L = F.league({ players: 'ABCDEFGH'.split(''), nights: 8, playoff: 4 }); return L; };
+  const L = mk(); L.pts = [30, 28, 26, 20, 20, 10, 6, 4]; L.wins = [3, 3, 2, 1, 2, 0, 0, 0]; L.legs = [60, 55, 50, 40, 30, 20, 10, 5];
+  const t1 = F.leagueTable(L).map(r => r.i); if (t1[3] !== 4 || t1[4] !== 3) f.push('0 level on points: more nights won plays off ' + t1);
+  L.wins[3] = 2; const t2 = F.leagueTable(L).map(r => r.i); if (t2[3] !== 3) f.push('0 level on points and nights: more legs plays off ' + t2);
+  L.legs[4] = 40; const t3 = F.leagueTable(L).map(r => r.i), t4 = F.leagueTable(L).map(r => r.i); if (t3[3] !== 3 || t3.join() !== t4.join()) f.push('0 all level: the seed plays off, every time ' + t3); }
 (async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -33,16 +39,23 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   if (b2.night !== 8 || b2.pts.reduce((x, y) => x + y, 0) !== 96 || b2.champ == null) f.push('2 the season: 8 nights, 96 points, a champion ' + JSON.stringify({ night: b2.night, sum: b2.pts.reduce((x, y) => x + y, 0), champ: b2.champ }));
   // 3 the play-offs, qualified: boost your points before the last night, win it, then each route
   const toPlayoffs = async () => { await fresh(20); await p.evaluate(() => { const P = TOPS_S4LEAGUE.league(); P.L.pts[0] += 40; }); await play(1); await play(1); await play(1); const s = await st(); return s; };
-  for (const route of ['loseSF', 'loseF', 'skip']) { await load(); const s0 = await toPlayoffs(); if (!s0.top4) { f.push('3 ' + route + ': not in the top four ' + JSON.stringify(s0.pts)); continue; }
+  for (const route of ['win', 'loseSF', 'loseF', 'skip']) { await load(); const s0 = await toPlayoffs(); if (!s0.top4) { f.push('3 ' + route + ': not in the top four ' + JSON.stringify(s0.pts)); continue; }
     let s = null; if (route === 'skip') { await p.evaluate(() => { const c = career(); c.circuit.week = 23; persist(); TOPS_S3.view(); }); s = await st(); if (s.champ == null || s.champ === 0) f.push('3 skipped: the play-offs finish without you ' + JSON.stringify(s.champ)); }
-    else { await p.evaluate(() => { const c = career(); c.circuit.week = 22; persist(); TOPS_S3.book('pl_playoffs'); }); const r1 = await play(route === 'loseF'); let r2 = null; if (route === 'loseF') r2 = await play(0); s = await st();
+    else { const b0 = await p.evaluate(() => { const c = career(); c.circuit.week = 22; persist(); TOPS_S3.book('pl_playoffs'); return { bank: c.circuit.bank != null ? c.circuit.bank : c.bank, h: (c.circuit.history || []).length }; });
+      const r1 = await play(route !== 'loseSF'); let r2 = null; if (route !== 'loseSF') r2 = await play(route === 'win'); s = await st();
+      if (route === 'win') { const a = await p.evaluate(() => { const c = career(), k = c.circuit, W = TOPS_CIRCUIT.prizeFor(TOPS_CIRCUIT.eventOf('pl_playoffs'), 'W');
+          const titles = (k.history || []).filter(h => h.id === 'pl_playoffs' && h.fin === 'W').length; const bank = k.bank != null ? k.bank : c.bank;
+          TOPS_S3.view(); TOPS_S4LEAGUE.league(); const bank2 = k.bank != null ? k.bank : c.bank;   // a second look pays nothing more
+          k.week = 23; persist(); const cal = TOPS_S3.view().calendar.map(e => e.id); return { W, titles, bank, bank2, cal, live: !!k.live, h: (k.history || []).length }; });
+        if (s.champ !== 0 || a.titles !== 1 || a.bank2 !== a.bank || a.live || a.cal.includes('pl_playoffs') || a.h !== b0.h + 1) f.push('3 win the play-offs: one title, one payout, nothing stale after week 22 ' + JSON.stringify({ champ: s.champ, a, b0 }));
+        const paid = a.bank - b0.bank; if (Math.abs(paid - a.W) > 1) f.push('3 the winner is paid the winner\'s prize once (net of travel, booked before) ' + JSON.stringify({ paid, W: a.W })); }
       if (route === 'loseSF' && (s.champ == null || s.champ === 0 || r1.rd !== 'SF')) f.push('3 lose the semi: a champion who isn\'t you ' + JSON.stringify({ champ: s.champ, r1 }));
       if (route === 'loseF' && (s.champ == null || s.players[s.champ] !== r2.opp)) f.push('3 lose the final: your final opponent is champion ' + JSON.stringify({ champ: s.champ, players: s.players, r2 })); }
     out[route] = { champ: s && s.players[s.champ] };
     if (route === 'skip') { await p.evaluate(() => { const c = career(); c.circuit.week = 52 + 6; persist(); TOPS_S3.book('pl_night'); }); const ny = await st(); const old = s.players[s.champ];
       if (!ny || ny.night !== 0 || !ny.hist.length || ny.hist[ny.hist.length - 1].champion !== old) f.push('3 next year: a fresh league, last year\'s champion kept ' + JSON.stringify({ ny: ny && { night: ny.night, hist: ny.hist }, old })); } }
   await b.close(); if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
-  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: decided matches never change across reloads, seven matches a night, lose the final = 3 points and your opponent wins the night; a quarter-final exit = 0, reprocessing changes nothing, the season holds 96 points; play-offs: lose the semi / lose the final / skip all crown the right champion; next year a fresh league keeps last year\'s champion');
+  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: fourth and fifth level on points split by nights won, legs, then seed; decided matches never change across reloads, seven matches a night, lose the final = 3 points and your opponent wins the night; a quarter-final exit = 0, reprocessing changes nothing, the season holds 96 points; play-offs: win = one title, one payout, nothing stale after week 22; lose the semi / lose the final / skip all crown the right champion; next year a fresh league keeps last year\'s champion');
   console.log(JSON.stringify(out));
   process.exit(f.length ? 1 : 0);
 })().catch(e => { console.log('FAIL', e); process.exit(1); });
