@@ -42,7 +42,7 @@
     try { const k = K(), s0 = typeof S !== 'undefined' ? S : null; if (s0 && s0.s3 && !s0.practice && inGroup(k) && !s0._grpRec) { s0._grpRec = 1; const G = group(k), oi = myFixture(G);
         if (oi != null) { const la = s0.p[0].legs | 0, lb = s0.p[1].legs | 0, n = G.legs; F.groupResult(G.g, 0, oi, s0.won ? n : Math.min(la, n - 1), s0.won ? Math.min(lb, n - 1) : n);   // the winner has n
           (G.g.rounds.find(r => r.some(([a, b]) => (a === 0 && b === oi) || (a === oi && b === 0))) || []).forEach(([a, b]) => { if (a === 0 || b === 0) return; if (G.g.results.some(q => (q.a === a && q.b === b) || (q.a === b && q.b === a))) return;
-            const [x, y] = simFixture(G, a, b, k.live.id + '|' + k.week + '|' + a + 'v' + b); F.groupResult(G.g, a, b, x, y); });
+            const [x, y] = API._sim(G, a, b, k.live.id + '|' + k.week + '|' + a + 'v' + b); F.groupResult(G.g, a, b, x, y); });
           if (G.g.round >= G.g.rounds.length) { const t = F.groupTable(G.g); k.live.gThrough = t.findIndex(r => r.i === 0) < 2; G.done = true; G.through = k.live.gThrough; } } } } catch (e) { console.warn('s4 group', e); }
     const k0 = K(), G0 = k0 && k0.live && k0.live.grp;
     const r = _cam.apply(this, arguments);
@@ -54,5 +54,5 @@
   // the board's view: the table now (or the last group's final table while you're in the knockouts of the same event)
   function view() { const k = K(); const G = k && ((k.live && k.live.grp) || k.grpLast); if (!G) return null; const v = F.groupView(G.g, { title: G.title + ' · Group' });
     v.strip.sub = 'Top 2 go through · first to ' + G.legs + ' legs'; v.me = G.players[0]; return v; }
-  window.TOPS_S4GROUP = { view, group: () => group(K()), _sim: simFixture };
+  const API = window.TOPS_S4GROUP = { view, group: () => group(K()), _sim: simFixture };   // _sim: tests may replace it to stage a table
 })();

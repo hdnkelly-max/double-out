@@ -8,7 +8,9 @@
    - Your matches: the game's own, against the opponent the night's bracket gives you (the Circuit's name is swapped for it).
    - Everyone else's: decided as your night reaches them (seeded per night and pair; legs by tc/tab.js's leg model from the averages),
      so the bracket is always complete and the same on a reload. A night you miss is played without you (you score 0 that night).
-   - The play-offs: if you're in them, you play them (Circuit event); if not, they're decided when the last league night ends.
+   - The play-offs: if you're in them, you play them (Circuit event); if not, they're decided when the last league night ends; if you're
+     in them and don't play (week 22 goes by), they go on without you (your semi is a walkover). A new year starts a fresh league and
+     keeps the old one's champion and your place in k.plHistory.
    TOPS_S4LEAGUE.view() = the 'league' board's view (tc/boards.js leagueView), with ▲▼ moves against the table before the last night. */
 (function () {
   'use strict';
@@ -22,7 +24,8 @@
   const seasonOf = wk => Math.floor((wk - 1) / 52), nightOf = wk => Math.floor(((wk - 1) % 52 + 1 - FIRST) / 2);
   const me = () => (typeof save !== 'undefined' && save.name) || 'You';
   function league(k, make) {
-    const s = seasonOf(k.week); if (k.pl && k.pl.season === s) return k.pl; if (!make) return null;
+    const s = seasonOf(k.week); if (k.pl && k.pl.season === s) { catchUp(k, k.pl); resolveLate(k, k.pl); return k.pl; }   // nights gone by are played; a missed play-off goes on
+    if (k.pl && k.pl.season !== s) { finishSeason(k, k.pl); } if (!make) return null;
     const rnd = rngOf('pl|' + s + '|' + k.week), pool = []; for (const lv of [6, 5, 4]) ((typeof AINAMES !== 'undefined' && AINAMES[lv]) || []).forEach(n => { if (n !== me() && !pool.includes(n)) pool.push(n); });
     while (pool.length < 7) pool.push('Pro ' + (pool.length + 1));
     const names = pool.slice(0, 4); const rest = pool.slice(4); while (names.length < 7) names.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
@@ -58,7 +61,12 @@
     P.prev = F.leagueTable(P.L).map(r => ({ i: r.i, pos: r.pos })); const r = F.leagueNight(P.L, fin, legs); B.done = true; B.fin = fin;
     if (P.L.playoff) { P.top4 = P.L.playoff.semis.some(sf => sf.includes(0)); if (!P.top4) playoffsWithout(P); }
     return r; }
-  function playoffsWithout(P) { if (P.L.champion != null || !P.L.playoff) return; const sw = P.L.playoff.semis.map((sf, i) => play(P, 'po', sf[0], sf[1], 'po' + i)[2]); const f = play(P, 'po', sw[0], sw[1], 'pof'); F.leaguePlayoff(P.L, sw, f[2]); }
+  // a top-four player who doesn't play the play-offs (week 22 gone by): the play-offs go on without them (their semi is a walkover)
+  function resolveLate(k, P) { if (!P.L.playoff || P.L.champion != null) return; const wk = (k.week - 1) % 52 + 1; if (wk <= 22 && seasonOf(k.week) === P.season) return; if (k.live && k.live.id === 'pl_playoffs') return; playoffsWithout(P); }
+  // a new year: the old league's final word goes into the history (the champion, your place), then a fresh league
+  function finishSeason(k, P) { try { catchUpAll(P); resolveLate(k, P); if (P.L.champion == null) playoffsWithout(P); const t = F.leagueTable(P.L); k.plHistory = (k.plHistory || []).concat({ season: P.season, champion: P.players[P.L.champion], you: t.findIndex(r => r.i === 0) + 1, pts: P.L.pts[0] }).slice(-10); } catch (e) {} }
+  function catchUpAll(P) { for (let i = 0; i < NIGHTS; i++) if (!(P.night[i] && P.night[i].done)) finishNight(P, i, null); }
+  function playoffsWithout(P) { if (P.L.champion != null || !P.L.playoff) return; const sw = P.L.playoff.semis.map((sf, i) => sf.includes(0) ? sf.find(x => x !== 0) : (i === P.L.playoff.semis.findIndex(x => !x.includes(0)) && P.poOther ? P.poOther[2] : play(P, 'po', sf[0], sf[1], 'po' + i)[2])); const f = play(P, 'po', sw[0], sw[1], 'pof'); F.leaguePlayoff(P.L, sw, f[2]); }
   // nights whose window has passed without you are played without you
   function catchUp(k, P) { const n = nightOf(k.week); for (let i = 0; i < Math.min(n, NIGHTS); i++) if (!(P.night[i] && P.night[i].done)) finishNight(P, i, null); }
   const live = k => k && k.live && (k.live.id === 'pl_night' || k.live.id === 'pl_playoffs');
@@ -85,5 +93,5 @@
   // the Circuit's opponent shown on screens is the bracket's
   if (window.TOPS_S3 && TOPS_S3.view) { const _v = TOPS_S3.view; TOPS_S3.view = function () { const v = _v.apply(this, arguments); try { const k = K(); if (v && v.live && v.live.opp && k && k.live && k.live.id === 'pl_night') { const P = league(k, true); catchUp(k, P); const oi = oppFor(P, nightOf(k.week), k.live.rounds[k.live.round]); if (oi != null) v.live.opp = Object.assign({}, v.live.opp, { name: P.players[oi], avg: P.avgs[oi] }); } } catch (e) {} return v; }; }
   function view() { const k = K(); const P = k && league(k, false); if (!P) return null; const v = TOPS_BOARDS && TOPS_BOARDS.leagueView ? TOPS_BOARDS.leagueView(P.L, F, P.prev, { title: 'Premier League', sub: P.L.night >= NIGHTS ? (P.L.champion != null ? 'Season over' : 'Play-offs · week 22 · top 4') : 'Night ' + Math.min(P.L.night + 1, NIGHTS) + ' of ' + NIGHTS + ' · top 4 play off' }) : null; if (v) v.me = P.players[0]; return v; }
-  window.TOPS_S4LEAGUE = { view, league: () => { const k = K(); return k ? league(k, false) : null; }, _finishNight: finishNight, _nightOf: nightOf, NIGHTS };
+  window.TOPS_S4LEAGUE = { view, league: () => { const k = K(); return k ? league(k, live(k)) : null; }, history: () => ((K() || {}).plHistory || []).slice(), _finishNight: finishNight, _nightOf: nightOf, NIGHTS };
 })();
