@@ -50,7 +50,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
 
   const P = out.pairs0, V = out.pairs.vis.map(v => v.who);
   if (!P.ok || !P.pairs || !P.mate || P.bestOf !== 3 || !P.s4 || !P.s4.pair) f.push('1 pairs night set up ' + JSON.stringify(P));
-  else { const [A, B] = P.s4.pair.names, want = ['me', 'opp:' + A, 'mate:' + P.mate, 'opp:' + B, 'me', 'opp:' + A, 'mate:' + P.mate, 'opp:' + B];
+  else { const [A, B] = P.s4.pair.names, want = V[0] === 'me' ? ['me', 'opp:' + A, 'mate:' + P.mate, 'opp:' + B, 'me', 'opp:' + A, 'mate:' + P.mate, 'opp:' + B] : ['opp:' + A, 'me', 'opp:' + B, 'mate:' + P.mate, 'opp:' + A, 'me', 'opp:' + B, 'mate:' + P.mate];   // the game picks who starts leg 1; each side's first player leads
     if (JSON.stringify(V.slice(0, 8)) !== JSON.stringify(want)) f.push('1 pairs order ' + JSON.stringify(V.slice(0, 8)) + ' want ' + JSON.stringify(want));
     const m = out.pairs.vis; const mateIdx = m.findIndex(v => v.who.startsWith('mate')); if (mateIdx < 0 || !(m[mateIdx + 1] && m[mateIdx + 1].team[0] <= m[mateIdx].team[0])) f.push('1 the partner throws off the team score ' + JSON.stringify(m.slice(0, 5)));
     if (!out.pairs.chip || !/ to throw · .+ next$/.test(out.pairs.chip)) f.push('1 pairs chip ' + out.pairs.chip);

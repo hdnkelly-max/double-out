@@ -31,7 +31,7 @@
     const z = opts && opts.circuit && opts.mode === 'career' ? fmtOf() : null;
     if (!z) return _bm.apply(this, arguments);
     const { e, f, k } = z, o = Object.assign({}, opts), s4 = { id: e.id, format: f };
-    if (f.sets) { s4.sets = { toWin: f.sets, legs: f.legs, won: [0, 0], setNo: 1, legInSet: 1, starter: 0, log: [] }; o.legs = 99; }
+    if (f.sets) { s4.sets = { toWin: f.sets, legs: f.legs, won: [0, 0], total: [0, 0], prev: [0, 0], setNo: 1, legInSet: 1, starter: 0, log: [] }; o.legs = 99; }
     else if (f.legs) o.legs = 2 * f.legs - 1;
     if (f.pairs) { const pt = partnerFor(e, k), pool = (typeof AINAMES !== 'undefined' && AINAMES[Math.min(AINAMES.length - 1, k.level)]) || [];
       const a = opts.oppName, b = pick(pool, e.id + '|' + k.week + '|' + (k.live && k.live.round), a);
@@ -53,13 +53,21 @@
   // sets on top of the game's legs
   const _el = endLeg;
   endLeg = function () {
+    // pairs, an explicit rule (ChatGPT P1-2): every leg starts with each side's first player (You before your partner, A before B), so
+    // leg 1 is You, A, partner, B and leg 2 (the other side starts) is A, You, B, partner, whoever checked out the last leg
+    if (S && S.s4 && S.s4.pair && !S.done) { S.sideVisit = 0; S.oppVisit = 0; }
     const z = S && S.s4 && S.s4.sets; if (!z || S.done) { const r = _el.apply(this, arguments); emit(); return r; }
+    const now = S.p.map(p => p.legs), lw = now.findIndex((x, i) => x > z.prev[i]); if (lw >= 0) z.total[lw]++; z.prev = now;   // legs in the whole match, per side
     const w = S.p.findIndex(p => p.legs >= z.legs);
-    if (w >= 0) { z.won[w]++; z.log.push({ set: z.setNo, winner: w });
-      if (z.won[w] >= z.toWin) { S.p[w].legs = Math.ceil(S.bestOf / 2); const r = _el.apply(this, arguments); emit(); return r; }
+    if (w >= 0) { z.prev = [0, 0]; z.won[w]++; z.log.push({ set: z.setNo, winner: w, legs: S.p.map(p => p.legs) });
+      /* the match: hand the game a normal best-of-(2 x sets - 1) with the SETS as its legs, so its own result, prize, career step, history and
+         achievements see "3-2", never the best-of-99 workaround (ChatGPT P1-1) */
+      if (z.won[w] >= z.toWin) { S.bestOf = 2 * z.toWin - 1; S.p.forEach((p, i) => { p.legs = z.won[i]; }); if (S.p[0].mate) S.p[0].mate.legs = z.won[0]; const r = _el.apply(this, arguments); emit(); return r; }
       S.p.forEach(p => { p.legs = 0; }); if (S.p[0].mate) S.p[0].mate.legs = 0; z.setNo++; z.legInSet = 1; z.starter = 1 - z.starter;
       const r = _el.apply(this, arguments); S.legStarter = z.starter; S.cur = z.starter; label(true); emit(); return r; }
     z.legInSet++; const r = _el.apply(this, arguments); label(false); emit(); return r; };
+  // the opposing pair's identity at the end is the team (ChatGPT P1-3): results, history and the after-match screens say "A & B"
+  if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { try { if (S && S.s4 && S.s4.pair) { const p1 = S.p[1], P = S.s4.pair; p1.name = P.names.join(' & '); p1.disp = p1.name; if (P.looks[0]) p1.look = P.looks[0]; p1.sigma = P.sig[0]; } } catch (x) {} return _em.apply(this, arguments); }; }
   function label(newSet) { try { const z = S.s4.sets; const t = document.getElementById('introTier'), v = document.getElementById('introVenue'), f = document.getElementById('introFmt');
       const legs = S.p.map(p => p.legs), dec = z.won.every(x => x === z.toWin - 1) && legs.every(x => x === z.legs - 1);
       if (t) t.textContent = `Set ${z.setNo} · Leg ${z.legInSet}${dec ? ' · deciding leg of the deciding set' : ''}`;
@@ -92,5 +100,5 @@
         document.body.appendChild(el); }
       el.hidden = false;
       el.textContent = v.format === 'sets' ? `Set ${v.setNo} · Sets ${v.sides[0].sets}–${v.sides[1].sets} · first to ${v.setsToWin}` : (v.on ? `${v.on} to throw` + (v.rotation && v.rotation[1] ? ` · ${v.rotation[1].name} next` : '') : ''); } catch (x) {} }
-  window.TOPS_S4MATCH = { view, PARTNER_WC: WC_PARTNER };
+  window.TOPS_S4MATCH = { view, PARTNER_WC: WC_PARTNER, installs: (window.TOPS_S4MATCH && window.TOPS_S4MATCH.installs || 0) + 1 };
 })();
