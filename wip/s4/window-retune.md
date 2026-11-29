@@ -105,3 +105,20 @@ The sim runs a few points low on average, so its win rates are, if anything, gen
 - **Low player:** stalls at the Club to the DPNZ (40-55%). That's where the climb should start to bite for a low-timing player.
 - **Noise:** about ±6 points at 300 matches (95% interval). Cells were not seeded the same, so read trends, not single cells.
 - **Still open:** the phone feel check (ChatGPT §5) and nerves sensitivity. Composure lost with the coaches is still not modelled.
+
+## ChatGPT round 2: 8.5/10, APPROVE for the test flag (no balance P1s)
+
+**Scores by level:** Pub 9, Club 9, Opens 8, DPNZ 7 (slightly easy), Trans-Tasman 8, Tour Card 7 (possible wall), Palace 9.
+
+**Before S4 goes on by default,** three blockers:
+
+1. A phone feel check (7.7 ms at the Opens).
+2. Flag and save isolation: switching S4 on and off can't corrupt progression or touch S3 players through cloud saves.
+3. Career viability, measured as events to advance each level, not only match wins. This is the next sim.
+
+**P2s:**
+- Tour Card low-skill exit is 23%: measure events to qualify.
+- DPNZ mid entry is 65%: accept for now.
+- Seeded sims.
+- Define profiles by timing, not by player.
+- Nerves sensitivity.
