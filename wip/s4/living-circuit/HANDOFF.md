@@ -1,80 +1,69 @@
-# Living circuit: handoff to Engine and Career (Experience, S4)
+# Living circuit v2: Engine + Career handoff (Experience, S4 item 13, behind `?s4=1`)
 
-This covers four screens: the Back Page, Rivals, the Hall of Fame and First night back.
+The Back Page, Rivals, the Hall of Fame and First night back are rebuilt in the Season 4 hub frame and **wired to Career's real data** (`car-s4-living`, `tc/living.js`, `window.TOPS_LIVING`). v1 (invented data, old shell) is kept as `HANDOFF_v1.md`.
 
-ChatGPT approved round 1 and round 2 polish is in `tpl.html` (4e14697): Back Page 9.2, First night back 9.0, Rivals 8.7, Hall of Fame 8.5.
+**How the screens were made.** I built `car-s4-living` and played 14 weeks of real matches headless through the game's own result path (`TOPS_S3.book` → `endLeg` → `careerAfterMatch`). That's 37 matches across the Pub, Club, Opens, DPNZ and Trans-Tasman. Every word and number on these screens comes from what `TOPS_LIVING` returned. The Hall of Fame runs Career's own `hallOfFame()` on the real `tops_history` rows (Season 1–2 for the actual mates) plus your Season 3 summary. The scripts are in `tools/` (`capliving.js`, `hof.js`, `portraits.js`). `hof.js` expects `hrows.json` = `select who,season,tier,title,best_leg,matches from tops_history`.
 
-- Prototype: https://claude.ai/artifact/XHx92XSzwPT3YFSfQsP7Jx
-- Board: https://claude.ai/artifact/DYJpRnsQiv9JnARh5S35c9
+**Review (ChatGPT):** round 1 8.8 → round 2 **9.2, approved, no design blockers**. Scores: First night 9.3, Back Page 9.4, story 9.2, Rivals 9.2, rival profile 9.2, walk-on 9.1, Hall of Fame 9.0, plaque 9.3.
 
-**Rule for all four:** everything shown comes from real saves and results. Nothing is staged, nothing rigs a draw, and nothing changes a throw. New S4 screens stay behind `?s4=1`.
+**Files:** `sheet_living.jpg` (all 8 frames), `screens/v2/*.png` (390 and `_360`), `tpl_v2.html`, `tools/`.
 
-## Who owns what
-| Piece | Career (data + rules) | Engine (screens + wiring) |
+## Build order (priority)
+| # | Screen | Data call | Owner |
+|---|---|---|---|
+| 1 | **First night back** (once per account) | `first()`, `summary()`, `markFirst()` on "Into Tūī Downs" | Engine |
+| 2 | **The Back Page** (Circuit tab card + the dairy marker in town) | `latest()`, `editions()`, `seenEdition()`, `gazetteNew` | Engine |
+| 3 | **Story page** | `latest().lead` / `.stories[i]` | Engine |
+| 4 | **Rivals** (Locker → Rivals) + **rival profile** | `rivals()`, `RULE_TEXT` | Engine |
+| 5 | **Walk-on v a rival** (the Set 4 loading screen + sledge + h2h bar) | `rivalFor(name)`, `sledge(name)` | Engine |
+| 6 | **Hall of Fame** wall (Arena + shelf in your flat) + **mate's plaque** | `hof()` | Engine + Career (data P1s below) |
+
+## Screen specs
+- **Frame:** the hub top bar and bottom tabs from `wip/s4/hub`. The Back Page and story sit under **Circuit**, Rivals under **Locker** (segment Loadout · Stats · **Rivals** · Trophies), and the Hall of Fame under **Circuit**.
+- **First night back:** full-bleed Arena art, `SEASON 4` tag.
+  - Heading: `Welcome back, {name}` / `YOUR SEASON 3 / GOES ON THE WALL.`
+  - Silver plaque: `Hall of Fame · Season 3 · {NAME} · {levelName}`. The stat line is built from what exists: titles, best leg, 180s, events. Leave out any null.
+  - Line: `Same look, same darts. Everyone starts again at the pub.`
+  - Red `INTO TŪĪ DOWNS / League night at the Kauri Arms`. It calls `markFirst()`.
+- **Back Page:**
+  - Header: `THE BACK PAGE` + `Week {n} · {editions} editions · earlier ›`.
+  - The newsprint card: masthead `Tūī Downs Gazette · Sport · Week n`, then the lead photo.
+  - The lead photo uses **the event level's venue art** (hub `v0`–`v6`), since Career's `photo` keys only cover the pub.
+  - Then the headline and standfirst, "Also on the back page" (2 stories, deduped), "Who's on form · last 5 matches" (3 heads, average, ▲/▼/same/new; you in red) and a 3-line W/L ticker.
+  - Red `BACK TO THE CIRCUIT`.
+- **Story:** the photo, a 30 px serif headline, byline `Tūī Downs Gazette · Week n`, the standfirst in bold, the body lines, then a pull quote with `quote.who`. Buttons: `‹ THE GAZETTE` / `NEXT STORY ›`.
+- **Rivals:**
+  - Established rivals get a big card: head, kind badge, name, `Since the {event} · week {n}`, h2h, a win/loss bar and last-5 W/L chips.
+  - Empty kinds collapse into compact rows: badge + `Nobody yet` + the rule (`RULE_TEXT`).
+  - Footer: `One of each at most. The draw is never changed to make or feed a rivalry. Pairs and killer nights don't count.`
+- **Rival profile:** back, head, badge, name, since. A kv grid (head to head, legs, your best average v him, his best v you). Last 5 meetings (W/L chip, event, note, score). `What he'll say at the oche` (the sledge).
+- **Walk-on v a rival:** the event's venue plate, logo, the sledge bubble (`{who} · at the oche`), and a card with `Next up · {event} · {round}` + the kind badge.
+  - Heads with `Best v him` / `Best v you`, then `YOU LEAD w–l · LEGS w–l` and the h2h bar.
+  - Red `STEP UP TO THE OCHE`. `sledge()` is called once here; it rotates and persists.
+- **Hall of Fame:** the `gen_hof.png` wall, filters S1 · S2 · S3 · S4 · All, and a 3-across frame grid.
+  - Frames are gold, silver, bronze or live. A `YOU` tag goes on yours. The plate shows first name + the latest title (or `World champion`, or the level reached).
+  - Below: the records card (holder head, label, `First · Season n`, value), then the frame rule line.
+- **Mate's plaque:** the frame, name, `n seasons · n titles`.
+  - **World champions get a gold `WORLD CHAMPION · SEASON n` banner.**
+  - Trophy shelf, then the season table (Season, Reached, Title, Best, Matches).
+- **Portraits:** opponents with no card art use the game's own `V.portrait(look, name, tier)`. Initials are the fallback only. Mates' Vinyl heads come from their saved looks.
+
+## Career: what the real data exposed (fix before release)
+| P | Issue (seen in the 14-week run) | Fix |
 |---|---|---|
-| First night back | Season 4 reset (everyone starts at the Pub, look and darts kept), S3 plaque data | Intro card → town coach mark → first match. Target: first dart under 30 s |
-| The Back Page | Story generator from the week's results | Gazette screen, story pages, ticker, "earlier editions" |
-| Rivals | Rival detection + head-to-head store | Rivals list, badges on draws, walk-on sledge, rival profile |
-| Hall of Fame | Mates' career records (all seasons) | Wall in the Arena + copy in your flat, records, plaque |
+| **P1** | **No rival formed in 14 weeks.** You climb a level every 2–4 weeks, so you rarely meet anyone 4 times. Most players would never see a rival. | Add an **emerging** rival after 2 meaningful meetings (a final/semi, or a decider), confirmed by the current rules. **Carry rivalries across levels** (a rival can follow you up). Never touch the draw (keep the identical-draw test). |
+| **P1** | **World champion isn't gold.** David Fraser won the Season 2 World Championship (`tops_history.title`). `hallOfFame()` gives him silver, and no Worlds record shows. | Treat `title === 'World Championship'` as `worlds: 'won'`, which makes the frame gold and adds the "Furthest at the Worlds" record. (The screens show the intended gold.) |
+| **P1** | **Repeated stories in an edition.** Week 12 had "Hayden beaten at the Northland Open" twice; week 13 had "Best night yet: 59.6" and "Best night yet: 59.2". | Dedupe by match id and by angle. Only one "best night" per edition (the best), and one result story per opponent. |
+| P2 | `Most 180s in a season: 0` is returned as a record. | Hide records whose value is 0 or null. (The screens hide them.) |
+| P2 | Pairs headline grammar: "Champion: Hayden and Tama takes …". | Use the plural verb for pairs. |
+| P2 | Rival `last5` entries have no week, so five rows reading "Northland Open" look the same. | Add `wk` (and round) to each `last5` entry. The profile shows `Northland Open · wk 13 · L16`. |
+| P2 | `photo` keys are pub art only (`p_lead`, `p_tl_rival`, `p_bigmal`). | Add the event level, or let Engine map the level → venue art (as the screens do). |
 
-## 1. First night back (S3 → S4 players)
-- **Card 1, at 0:00:**
-  - It reads "Season 4 · Legends · Welcome back, {name}. Your Season 3 goes on the wall."
-  - It shows a plaque with the S3 level, titles, best leg and number of 180s. Career supplies the `s3Summary` below.
-  - The button reads "Into Tūī Downs". The small line under it reads "Same look, same darts. Everyone starts at the pub."
-- **Card 2, at 0:12:** the town opens with the coach mark on tonight's venue (town-experience patch). There's no other tutorial.
-- **Card 3, at 0:20:** the pick screen pre-selects the softest local ("Suggested"). It takes one tap to play.
-- **Card 4, at 0:30:** the walk-on has a sledge that knows you're back ("Back again, {name}?").
-- **Shown once per account.** Store `s4.firstNightSeen=true` in the save.
-- Career supplies `s3Summary`: `{level, titles, bestLeg, n180, worldsFurthest}`, read from the existing S3 save.
+## Engine polish (ChatGPT P2)
+- Don't reuse the same lead photo in consecutive editions. Rotate venue art crops or alternate with the winner's portrait.
+- Mates' portraits: render from their saved Vinyl look. Initials are only a fallback until that lands.
 
-## 2. The Back Page (Tūī Downs Gazette, one edition per career week)
-- **Career generates** `edition = {week, lead, stories[2..3], form[3], ticker[4..8]}`.
-  - `lead` and each story are `{kind: 'win'|'upset'|'rival'|'record', headline, standfirst, body[2..3], quote:{who, text}, photo, players[]}`.
-  - Story picking, in priority order:
-    1. the player's own result in a final or semi
-    2. an upset (an average gap of 8+ and the lower average won)
-    3. a rival line (only from an existing rivalry)
-    4. a record broken
-  - Headlines come from templates with name and nickname slots. Every number in the copy comes from the match log (score, average, checkout double, head-to-head).
-  - `form` is the top 3 by the average of their last 5 visits, with a ▲/▼ change. It includes you if you qualify.
-  - Keep the last 8 editions. The screen shows "earlier ›".
-- **Engine builds** the Gazette screen and story pages to match `tpl.html` (BACK[0..2]).
-  - Entry points: a Circuit tab card, plus a "new edition" amber marker on the dairy in the town.
-  - The primary button at the bottom is always your next fixture.
-- **Photos:** use the venue/player art keys already in `assets.json` (`p_lead`, `p_bigmal`, `p_tl_rival`). Director owns any new ones.
-
-## 3. Rivals (made from results, never assigned)
-- **Career detects** three kinds, with at most one of each:
-  - **Nemesis:** at least 4 meetings and they lead the head-to-head by 2 or more.
-  - **Banker:** at least 4 meetings and you've won 80% or more.
-  - **Shadow:** in your draw or group in 4+ consecutive events.
-  - Each rival is stored as `{oppId, kind, since:{event, week}, h2h:{w,l}, legs:{w,l}, bestAvgMe, bestAvgThem, last5:[{event, res, score, note}]}`.
-  - A rivalry ends when its rule stops being true for 6 meetings. Shadow ends after 4 events apart.
-- **Draws are never altered to create or feed a rivalry.** Q&D should test this: a seeded draw is identical with rivals on and off.
-- **Engine builds:**
-  - The Rivals list (Locker tab).
-  - A badge next to a rival's name on draws. The badge shows only for existing rivals.
-  - The walk-on sledge plus the head-to-head bar for rival matches.
-  - The rival profile (the kv grid plus the last 5 meetings).
-- **Town tie-ins:**
-  - Your top rival's face is the street marker wherever they "hang out" that week (Career picks the venue).
-  - Their lines at the Golden Fry come from the rival record.
-- **Sledge pool:** Career owns the line pool, keyed by `kind` and recent result (won last / lost last / streak). Rotate lines and don't repeat one within 5 meetings.
-
-## 4. Hall of Fame (every mate, every season)
-- **Career supplies** `mates[] = {id, name, head, seasons:[{s, level, titles, bestLeg, n180, hiCheckout, worldsFurthest}], frame: 'bronze'|'silver'|'gold'|'live'}`.
-  - Frame rules: bronze for every finished career. Silver for a record or a Worlds final. Gold for a world champion. Live for your current season.
-  - Records: best leg, most titles, highest checkout, furthest at the Worlds, most 180s in a season. Each record shows the holder and the season.
-  - Source: the shared mates' saves that S3 already reads. No new personal data.
-- **Engine builds:**
-  - The wall in the Arena, with season filters S1–S4 / All.
-  - A copy on the shelf in your flat from day one. The town's "Hall of Fame" tile on Your place opens it.
-  - The records card and the mate's plaque (trophy shelf plus per-season table).
-- **Art:** the wall background is `gen_hof.png` (ChatGPT Vinyl). The trophy renders come from `s4/trophies.js`.
-
-## Tests to add (Engine/Career, with Q&D)
-- `s4-firstnight.js`: an S3 save shows card 1 once, the plaque numbers match the save, and the first dart happens in under 30 s headless.
-- `s4-gazette.js`: a seeded week produces the expected lead story, and every number in the copy matches the match log.
-- `s4-rivals.js`: the detection rules fire at the right thresholds, and a draw with rivals on is identical to the same draw with rivals off.
-- `s4-hof.js`: frame rules and records are computed from mates' saves, and the shelf copy in the flat matches the Arena wall.
+## Tests (Q&D)
+- `tests/s4-living-page.js` (Career's) already passes on `car-s4-living`.
+- Add a screen test: render each screen from a seeded save and check that every number on screen equals `TOPS_LIVING` output. `tools/capliving.js` shows how to drive a season.
+- Add a Career test: a 14-week seeded run produces at least one emerging rival, and no edition repeats a story angle.

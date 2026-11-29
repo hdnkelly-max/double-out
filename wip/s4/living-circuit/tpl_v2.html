@@ -1,0 +1,158 @@
+<meta charset="utf-8"><title>Living Circuit S4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,700;0,8..60,800;1,8..60,500;1,8..60,600&display=swap">
+<style>
+__FRAMECSS__
+.scr>*{flex:none}
+.sh2{display:flex;align-items:baseline;justify-content:space-between}.sh2 b{font:400 30px/.9 var(--hd);letter-spacing:.04em}.sh2 span{font:700 11px/1 var(--hb);color:var(--mut)}
+.go2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border-radius:14px;background:var(--red);font:400 26px/1 var(--hd);letter-spacing:.06em;box-shadow:0 8px 22px rgba(225,38,45,.28)}.go2 small{font:700 11px/1 var(--hb);opacity:.88;letter-spacing:.02em}
+.box{border-radius:16px;background:var(--card);overflow:hidden}
+.hd{width:40px;height:40px;border-radius:50%;flex:none;background:#2a2d35 center 18%/cover no-repeat;display:grid;place-items:center;font:400 17px/1 var(--hd);color:#cfd0d4;letter-spacing:.04em}
+/* the Back Page: newsprint inside the S4 frame */
+:root{--paper:#f3eee3;--pink:#1b1a17;--ink2:#5a554c;--rag:#9a2a2a;--se:'Source Serif 4',Georgia,serif}
+.paper{background:var(--paper);color:var(--pink);border-radius:14px;overflow:hidden}
+.mast{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px 8px;border-bottom:3px double var(--pink)}.mast b{font:800 22px/1 var(--se);letter-spacing:-.3px}.mast span{font:700 10px/1 var(--hb);color:var(--ink2);text-transform:uppercase;letter-spacing:.1em}
+.photo{background:#000 center 30%/cover no-repeat;height:112px}
+.hl{font:800 26px/1.05 var(--se);letter-spacing:-.4px;padding:10px 14px 0;text-wrap:balance}
+.sf{font:500 14px/1.4 var(--se);color:#3a372f;padding:6px 14px 12px}
+.sec{font:800 10px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--rag);padding:10px 14px 2px}
+.st{display:grid;grid-template-columns:1fr 58px;gap:10px;padding:7px 14px;border-top:1px solid #d6cfbf;align-items:center}
+.st b{display:block;font:700 15px/1.15 var(--se)}.st small{display:block;font:500 12.5px/1.3 var(--se);color:var(--ink2);margin-top:3px}.st i{height:44px;border-radius:4px;background:#000 center 30%/cover}
+.tag{display:inline-block;font:800 9px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;padding:3px 5px;border-radius:3px;color:#fff;margin-bottom:4px;background:#3a372f}.tag.rival{background:#8c2a36}.tag.upset{background:var(--rag)}.tag.record{background:#2f6b47}.tag.final,.tag.semi{background:#1f3b66}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 12px}
+.fm{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.fm .hd{width:44px;height:44px;border:2px solid #d6cfbf;color:#5a554c;background-color:#e4ddcd}
+.fm b{font:400 22px/1 var(--hd)}.fm small{font:600 11px/1.15 var(--hb);color:var(--ink2)}.fm em{font:800 10px/1 var(--hb);font-style:normal;color:#2f6b47}.fm em.down{color:var(--rag)}.fm em.same,.fm em.new{color:var(--ink2)}
+.fm.you b{color:var(--rag)}
+.ticker{display:flex;flex-direction:column;gap:6px;padding:10px 14px;background:#1b1a17;color:#f3eee3;font:600 11.5px/1.25 var(--hb)}.ticker span{display:flex;gap:8px}.ticker i{font-style:normal;font-weight:800;width:14px;color:#9fd98b}.ticker i.l{color:#ff8d8d}
+.art p{font:500 15px/1.55 var(--se);margin:0;padding:0 14px 10px;color:#2a2824}
+.by{font:700 10px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);padding:6px 14px 12px}
+.pull{margin:2px 14px 14px;padding:8px 12px;border-left:4px solid var(--rag);font:italic 600 17px/1.3 var(--se)}.pull small{display:block;font:700 10px/1 var(--hb);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-top:6px}
+.chip{display:inline-flex;gap:6px;align-items:baseline;margin:0 14px 14px;padding:6px 10px;border-radius:8px;background:#1b1a17;color:#f3eee3;font:700 11px/1 var(--hb);letter-spacing:.08em;text-transform:uppercase}.chip b{font:400 20px/1 var(--hd);letter-spacing:.04em;color:#fff}
+/* rivals */
+.rb{display:inline-flex;align-items:center;gap:5px;font:800 9.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:5px;color:#fff}.rb.nemesis{background:#8c2a36}.rb.banker{background:#2f6b47}.rb.shadow{background:#4b5a78}
+.rc{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card)}
+.rc .hd{width:58px;height:58px;font-size:24px}.rc b{display:block;font:400 26px/.95 var(--hd);letter-spacing:.04em;margin-top:6px}.rc small{display:block;font:600 11.5px/1.3 var(--hb);color:var(--mut);margin-top:2px}
+.rc .h2h{text-align:right}.rc .h2h b{font:400 36px/1 var(--hd);margin:0}.rc .h2h small{font:800 9px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase}
+.rc.empty{background:transparent;border:1.5px dashed #2f323a}.rc.empty .hd{background:#15171c;border:1.5px dashed #2f323a}.rc.empty b{color:#a3a6ad}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:var(--card);border-radius:12px;padding:10px 12px}.kv small{display:block;font:800 9.5px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}.kv b{display:block;font:400 32px/1 var(--hd);margin-top:6px}
+.meet{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font:600 13px/1.2 var(--hb)}.meet:first-child{border-top:0}
+.meet .r{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 11px/1 var(--hb)}.meet .r.W{background:#2f6b47}.meet .r.L{background:#6a2a32}.meet small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.meet b{font:400 22px/1 var(--hd)}
+.sled{background:#f4f1ea;color:#16181c;border-radius:14px;padding:12px 14px;font:700 16px/1.3 var(--hb);position:relative}.sled small{display:block;font:700 10px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#6b6e75;margin-top:6px}
+.sled:after{content:"";position:absolute;right:56px;bottom:-8px;border:8px solid transparent;border-top-color:#f4f1ea;border-bottom:0}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden}.bar i{display:block}
+.rc.big{grid-template-columns:72px 1fr auto;row-gap:10px}.rc.big .hd{width:72px;height:72px}.rc.big b{font-size:30px}
+.last{display:flex;gap:4px;align-items:center}.last i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:800 10px/1 var(--hb);font-style:normal}.last i.W{background:#2f6b47}.last i.L{background:#6a2a32}.last span{margin-left:6px;font:600 11.5px/1.3 var(--hb);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow2{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid var(--line)}.lrow2:first-child{border-top:0}.lrow2 .rb{justify-self:start}.lrow2 b{display:block;font:700 14px/1.2 var(--hb);color:#c9ccd2}.lrow2 small{display:block;font:600 11.5px/1.3 var(--hb);color:var(--mut);margin-top:2px}
+/* full-bleed */
+.fb .bg{position:absolute;inset:0;background:center 30%/cover no-repeat}
+.fb .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.35),rgba(10,11,14,.05) 28%,rgba(10,11,14,.82) 55%,#0a0b0e 70%)}
+.fb .low{position:absolute;left:16px;right:16px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:12px}
+.fb h1{margin:0;font:400 56px/.86 var(--hd);letter-spacing:.03em}.fb h1 em{font-style:normal;color:var(--red)}.fb p{margin:0;font:600 14px/1.4 var(--hb);color:#d6d7db}
+.tag4{position:absolute;left:16px;top:16px;z-index:2;font:800 10px/1 var(--hb);letter-spacing:.14em;background:var(--red);color:#fff;padding:6px 8px;border-radius:5px}
+.plaque{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:linear-gradient(180deg,#e2e5e8,#a9b0b7);color:#16181c;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.6)}
+.plaque .hd{width:62px;height:62px;border:2px solid #16181c}.plaque small{display:block;font:800 9.5px/1 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:#3a3d45}.plaque b{display:block;font:400 30px/.95 var(--hd);letter-spacing:.04em;margin-top:3px}.plaque span{display:block;font:700 12px/1.3 var(--hb);margin-top:3px}
+/* hall of fame */
+.wall{position:relative;border-radius:16px;overflow:hidden;padding:14px 10px 12px;background:#0b1410 center/cover no-repeat}
+.wall:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,8,.55),rgba(6,10,8,.3) 40%,rgba(6,10,8,.8))}.wall>*{position:relative}
+.wall h2{margin:0 4px 10px;font:400 34px/1 var(--hd);letter-spacing:.05em;color:#f0dfb8;text-shadow:0 2px 10px #000}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fr{position:relative;background:linear-gradient(180deg,#6a4626,#3a2412);padding:5px;border-radius:4px;box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 1px #8a6236;text-align:center}
+.fr .hd{width:100%;height:auto;aspect-ratio:1;border-radius:2px;border:2px solid #1a120a;font-size:30px}
+.fr .pl{display:block;background:linear-gradient(180deg,#c49464,#8a6038);color:#2a1c0a;margin-top:5px;border-radius:2px;padding:4px 2px 5px}.fr .pl b{display:block;font:400 17px/1 var(--hd);letter-spacing:.05em}.fr .pl small{display:block;font:700 9.5px/1.2 var(--hb)}
+.fr.silver{background:linear-gradient(180deg,#d7dbe0,#8d949c);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 1px #eef0f2}.fr.silver .pl{background:linear-gradient(180deg,#eef0f2,#b4bac1)}
+.fr.gold{background:linear-gradient(180deg,#f3d77a,#a67a1c);box-shadow:0 0 18px rgba(233,196,106,.45),inset 0 0 0 1px #fff3c4}.fr.gold .pl{background:linear-gradient(180deg,#f6e3a0,#c99a2e)}
+.fr .you{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font:800 8.5px/1 var(--hb);letter-spacing:.12em;background:var(--red);color:#fff;padding:4px 6px;border-radius:4px}
+.hofseg span{color:#e6d6b0!important}.hofseg span.on{background:#f0dfb8!important;color:#1b1a17!important}.rec{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.rec:first-child{border-top:0}
+.rec small{display:block;font:800 9.5px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}.rec b{display:block;font:700 14px/1.2 var(--hb);margin-top:3px}.rec .v{font:400 30px/1 var(--hd);color:#f0dfb8;text-align:right}.rec .v small{display:inline;font-size:10px;margin-left:3px}
+.seas{width:100%;border-collapse:collapse;font:600 13px/1 var(--hb);font-variant-numeric:tabular-nums}.seas th{font:800 9.5px/1 var(--hb);letter-spacing:.1em;color:var(--mut);text-align:right;padding:0 6px 8px}.seas th:first-child,.seas td:first-child{text-align:left}.seas td{padding:10px 6px;border-top:1px solid var(--line);text-align:right}.seas td b{color:#f0dfb8;font-weight:800}
+</style>
+<div class="grid" id="g"></div>
+<script>
+const A=__ASSETS__, D=__LIV__;
+__FRAMEJS__
+let TAB='circuit';
+const tabs2=()=>tabs().replace(/class="on"/g,'').replace(new RegExp('<a class="">(<svg viewBox="0 0 24 24">'+ICON[TAB].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')'),'<a class="on">$1');
+const LV=['Pub','Club','Opens','DPNZ','Trans-Tasman','Tour','Palace'];
+const bar=()=>topBar().replace('Pub · Week 1',`${LV[D.level]||'Pub'} · Week ${D.week}`).replace('<b>1<','<b>'+(D.level+1)+'<').replace('$60','$'+D.bank);
+const HEAD={'Hayden':'h_me','Shazza':'h_shazza','Kev Marsh':'h_kev','Big Mal':'h_bigmal','Tama Rewiri':'h_tama','Pete the Plumber':'h_pete','Jonno Bell':'h_jonno','Deano':'h_deano',
+ 'David Fraser':'m_david','Hayden Kelly':'h_me','Joel P':'m_joel','Phillip Callard':'m_phil'};
+const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const head=(n,st)=>{if(D.por&&D.por[n]&&!HEAD[n])return `<span class="hd" style="background-image:url(${D.por[n]});background-size:cover;background-position:50% 30%;${st||''}"></span>`;const k=HEAD[n];return k&&A[k]?`<span class="hd" style="background-image:url(${A[k]});${st||''}"></span>`:`<span class="hd" style="${st||''}">${ini(n)}</span>`};
+const first=n=>n.split(' ')[0];
+const E=D.latest, uniq=(a,f)=>{const s=new Set();return a.filter(x=>{const k=f(x);if(s.has(k))return 0;s.add(k);return 1})};
+const STORIES=uniq(E.stories.filter(s=>s.headline!==E.lead.headline),s=>s.headline+s.standfirst).slice(0,3);
+const tick=t=>{const m=t.match(/^(.*?): ([WL]) (.*)$/);return m?`<span><i class="${m[2]==='L'?'l':''}">${m[2]}</i>${m[1]} · ${m[3]}</span>`:`<span>${t}</span>`};
+const sub={rival:'Rivals',upset:'Upset',record:'Record',final:'Final',semi:'Semi-final',result:'Result',win:'Win'};
+const mv=f=>f.move==='up'?'<em>▲ up</em>':f.move==='down'?'<em class="down">▼ down</em>':f.move==='new'?'<em class="new">new</em>':'<em class="same">same</em>';
+/* 1 first night back */
+const firstNight=()=>{const s=D.summary;const bits=[s.titles+' title'+(s.titles===1?'':'s'),s.bestLeg?'best leg '+s.bestLeg:null,s.n180?s.n180+' × 180':null,s.events+' events'].filter(Boolean).join(' · ');
+ return `<div class="ph fb"><div class="bg" style="background-image:url(${A.arena})"></div><span class="tag4">SEASON 4</span>
+ <div class="low"><span class="kick" style="color:#e6e7ea">Welcome back, ${s.name}</span><h1>YOUR SEASON 3<br><em>GOES ON THE WALL.</em></h1>
+ <div class="plaque">${head(s.name)}<div><small>Hall of Fame · Season 3</small><b>${s.name.toUpperCase()} · ${s.levelName.toUpperCase()}</b><span>${bits}</span></div></div>
+ <p>Same look, same darts. Everyone starts again at the pub.</p>
+ <div class="go2">INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></div></div></div>`};
+/* 2 the Back Page */
+const gazette=()=>{TAB='circuit';return `<div class="ph">${bar()}<div class="scr"><div class="sh2"><b>THE BACK PAGE</b><span>Week ${E.week} · ${D.editions.length} editions · earlier ›</span></div>
+ <div class="paper"><div class="mast"><b>Tūī Downs Gazette</b><span>Sport · Week ${E.week}</span></div>
+  <div class="photo" style="background-image:url(${A[D.leadVenue]||A[E.lead.photo]})"></div>
+  <div class="hl">${E.lead.headline}</div><div class="sf" style="padding-bottom:8px">${E.lead.standfirst}</div>
+  ${STORIES.length?`<div class="sec">Also on the back page</div>${STORIES.slice(0,2).map(s=>`<div class="st"><span><span class="tag ${s.sub}">${sub[s.sub]||s.sub}</span><b>${s.headline}</b><small>${s.standfirst}</small></span><i style="background-image:url(${A[s.photo]||A.p_lead})"></i></div>`).join('')}`:''}
+  <div class="sec">Who's on form · last 5 matches</div>
+  <div class="form">${E.form.map(f=>`<div class="fm${f.you?' you':''}">${head(f.name)}<b>${f.avg.toFixed(1)}</b><small>${f.you?'You':f.name}</small>${mv(f)}</div>`).join('')}</div>
+  <div class="ticker">${E.ticker.slice(0,3).map(tick).join('')}</div></div>
+ <div class="go2">BACK TO THE CIRCUIT<small>Book this week's event</small></div></div>${tabs2()}</div>`};
+/* 3 a story */
+const story=()=>{const s=E.lead;TAB='circuit';return `<div class="ph">${bar()}<div class="scr"><div class="paper art"><div class="mast"><b>Tūī Downs Gazette</b><span>${sub[s.sub]||s.sub}</span></div>
+ <div class="photo" style="height:170px;background-position:55% 40%;background-image:url(${A[D.leadVenue]||A[s.photo]})"></div>
+ <div class="hl" style="font-size:30px">${s.headline}</div><div class="by">Tūī Downs Gazette · Week ${s.src.wk}</div>
+ <p><b>${s.standfirst}</b></p>${s.body.map(b=>`<p>${b}</p>`).join('')}
+ <div class="pull">“${s.quote.text}”<small>${s.quote.who}</small></div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="ghost">‹ THE GAZETTE</div><div class="ghost">NEXT STORY ›</div></div></div>${tabs2()}</div>`};
+/* 4 rivals list */
+const KIND=[['nemesis','Nemesis'],['banker','Banker'],['shadow','Shadow']];
+const RULE={nemesis:'4+ meetings and they lead by 2+',banker:'4+ meetings and you win 80%+',shadow:'In your draw 4 events in a row'};
+const rivals=()=>{TAB='locker';const R=D.rivals;/* list shows the seeded banker; empty slots explain the rule */return `<div class="ph">${bar()}<div class="scr"><div class="seg" style="grid-template-columns:repeat(4,1fr)"><span>Loadout</span><span>Stats</span><span class="on">Rivals</span><span>Trophies</span></div>
+ <div class="sh2"><b>YOUR RIVALS</b><span>Made from your results</span></div>
+ ${KIND.filter(([k])=>R[k]).map(([k,n])=>{const r=R[k],w=r.h2h.w,l=r.h2h.l;return `<div class="rc big">${head(r.oppId)}<div><span class="rb ${k}">${n}</span><b>${r.oppId.toUpperCase()}</b><small>Since the ${r.since.event} · week ${r.since.week}</small></div><div class="h2h"><b>${w}–${l}</b><small>you–them</small></div>
+   <div class="bar" style="grid-column:1/-1"><i style="width:${w/(w+l)*100}%;background:#f2f2f2"></i><i style="width:${l/(w+l)*100}%;background:#2f6b47"></i></div><div class="last" style="grid-column:1/-1">${r.last5.map(m=>`<i class="${m.res}">${m.res}</i>`).join('')}<span>Last 5 meetings, newest first</span></div></div>`}).join('')}
+ <div class="box">${KIND.filter(([k])=>!R[k]).map(([k,n])=>`<div class="lrow2"><span class="rb ${k}" style="opacity:.6">${n}</span><span><b>Nobody yet</b><small>${RULE[k]}</small></span></div>`).join('')}</div>
+ <div style="font:600 12px/1.45 var(--hb);color:var(--mut);text-align:center;padding:0 8px">One of each at most. The draw is never changed to make or feed a rivalry. Pairs and killer nights don't count.</div></div>${tabs2()}</div>`};
+/* 5 rival profile */
+const profile=()=>{TAB='locker';const k=KIND.find(([k])=>D.rivals[k])[0],r=D.rivals[k];
+ return `<div class="ph">${bar()}<div class="scr"><div style="display:flex;align-items:center;gap:10px"><span class="ib">${svg('chev').replace('M9 5l7 7-7 7','M15 5l-7 7 7 7')}</span><span class="kick">Rivals</span></div>
+ <div style="display:flex;gap:12px;align-items:center">${head(r.oppId,'width:72px;height:72px;font-size:28px')}<div><span class="rb ${k}">${k}</span><b style="display:block;font:400 34px/.9 var(--hd);letter-spacing:.04em;margin-top:6px">${r.oppId.toUpperCase()}</b><small style="font:600 12px/1.3 var(--hb);color:var(--mut)">Since the ${r.since.event} · week ${r.since.week}</small></div></div>
+ <div class="kv"><div><small>Head to head</small><b>${r.h2h.w}–${r.h2h.l}</b></div><div><small>Legs</small><b>${r.legs.w}–${r.legs.l}</b></div><div><small>Your best avg v him</small><b>${r.bestAvgMe.toFixed(1)}</b></div><div><small>His best v you</small><b>${r.bestAvgThem.toFixed(1)}</b></div></div>
+ <div class="box"><div style="padding:10px 12px 4px" class="kick">Last 5 meetings · newest first</div>${r.last5.map(m=>`<div class="meet"><span class="r ${m.res}">${m.res}</span><span>${m.event}<small>${m.note}</small></span><b>${m.score}</b></div>`).join('')}</div>
+ <div class="box" style="padding:12px 14px"><span class="kick">What he'll say at the oche</span><div style="font:700 15px/1.35 var(--hb);margin-top:6px">“${D.sledge[k].text}”</div></div></div>${tabs2()}</div>`};
+/* 6 walk-on v a rival (the Set 4 loading screen, rival edition) */
+const walkon=()=>{const k=KIND.find(([k])=>D.rivals[k])[0],r=D.rivals[k],sl=D.sledge[k],w=r.h2h.w,l=r.h2h.l;
+ return `<div class="ph fb"><div class="bg" style="background-image:url(${A.v2});background-size:auto 70%;background-position:72% 0;background-color:#2a0a0c"></div><img src="${A.logo}" style="position:absolute;left:50%;top:34px;transform:translateX(-50%);width:180px;z-index:2" alt="">
+ <div class="low"><div class="sled">“${sl.text}”<small>${sl.who} · at the oche</small></div>
+  <div class="box" style="padding:14px;background:rgba(20,22,27,.92);border:1px solid var(--line)">
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="kick" style="color:var(--gold)">Next up · Northland Open · last 16</span><span class="rb ${k}">${k}</span></div>
+   <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:12px;text-align:center">
+    <div>${head('Hayden','width:76px;height:76px;margin:0 auto 6px;border:3px solid #f2f2f2')}<b style="font:400 26px/1 var(--hd)">HAYDEN</b><small style="display:block;font:600 11px/1.2 var(--hb);color:var(--mut)">Best v him ${r.bestAvgMe.toFixed(1)}</small></div>
+    <span style="font:400 44px/1 var(--hd);color:var(--red)">VS</span>
+    <div>${head(r.oppId,'width:76px;height:76px;margin:0 auto 6px;border:3px solid #f2f2f2;font-size:28px')}<b style="font:400 26px/1 var(--hd)">${first(r.oppId).toUpperCase()}</b><small style="display:block;font:600 11px/1.2 var(--hb);color:var(--mut)">Best v you ${r.bestAvgThem.toFixed(1)}</small></div></div>
+   <div style="text-align:center;font:400 20px/1 var(--hd);letter-spacing:.05em;margin:12px 0 8px">YOU LEAD ${w}–${l} · LEGS ${r.legs.w}–${r.legs.l}</div>
+   <div class="bar"><i style="width:${w/(w+l)*100}%;background:#f2f2f2"></i><i style="width:${l/(w+l)*100}%;background:#2f6b47"></i></div></div>
+  <div class="go2">STEP UP TO THE OCHE</div></div></div>`};
+/* 7 Hall of Fame wall */
+const H=D.hof, lab=['Pub','Club','Opens','DPNZ','Trans-Tasman','Tour','Palace'];
+const bestTitle=m=>{const t=m.seasons.map(s=>s.title).filter(Boolean);return t.length?t[t.length-1]:null};
+const hall=()=>{TAB='circuit';const ms=H.mates.slice().sort((a,b)=>({gold:0,silver:1,bronze:2,live:3}[a.frame]-{gold:0,silver:1,bronze:2,live:3}[b.frame])||(b.seasons.length-a.seasons.length));
+ return `<div class="ph">${bar()}<div class="scr"><div class="wall" style="background-image:url(${A.hof})"><h2>HALL OF FAME</h2>
+ <div class="seg hofseg" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px;background:rgba(0,0,0,.55)"><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span class="on">All</span></div>
+ <div class="frames">${ms.map(m=>{const top=Math.max(...m.seasons.map(s=>s.level??0));const t=bestTitle(m);return `<div class="fr ${m.frame}">${m.you?'<span class="you">YOU</span>':''}${head(m.name)}<span class="pl"><b>${first(m.name).toUpperCase()}</b><small>${m.frame==='gold'?'World champion':t?t:lab[top]}</small></span></div>`}).join('')}</div></div>
+ <div class="box">${H.records.slice(0,4).map(r=>`<div class="rec">${head(r.holder)}<span><small>${r.label}</small><b>${first(r.holder)} · Season ${r.season}</b></span><span class="v">${r.value}</span></div>`).join('')}</div>
+ <div style="font:600 12px/1.45 var(--hb);color:var(--mut);text-align:center">Bronze for every career. Silver for a record or a Worlds final. Gold for a world champion.</div></div>${tabs2()}</div>`};
+/* 8 a mate's plaque */
+const plaque=()=>{TAB='circuit';const m=H.mates.find(x=>x.frame==='gold')||H.mates[0];
+ return `<div class="ph">${bar()}<div class="scr"><div style="display:flex;align-items:center;gap:10px"><span class="ib">${svg('chev').replace('M9 5l7 7-7 7','M15 5l-7 7 7 7')}</span><span class="kick" style="color:#f0dfb8">Hall of Fame</span></div>
+ <div style="display:flex;gap:14px;align-items:center"><div class="fr ${m.frame}" style="width:110px">${head(m.name)}<span class="pl"><b>${first(m.name).toUpperCase()}</b><small>${m.frame==='gold'?'World champion':''}</small></span></div>
+  <div>${m.frame==='gold'?`<span style="display:inline-block;font:800 10px/1 var(--hb);letter-spacing:.14em;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:6px 8px;border-radius:4px;margin-bottom:8px">WORLD CHAMPION · SEASON ${(m.seasons.find(s=>s.title==='World Championship')||{}).s}</span>`:''}<b style="display:block;font:400 38px/.9 var(--hd);letter-spacing:.04em">${m.name.toUpperCase()}</b><small style="font:600 12px/1.4 var(--hb);color:var(--mut)">${m.seasons.length} seasons · ${m.seasons.reduce((a,s)=>a+(s.title?1:0),0)} title${m.seasons.filter(s=>s.title).length===1?'':'s'}</small></div></div>
+ <div style="display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:10px 8px 0;border-bottom:5px solid #6a4a2c;background:linear-gradient(180deg,#2c1c11,#1a110a);border-radius:12px 12px 2px 2px"><img src="${A.t_dpnz}" style="height:64px"><img src="${A.t_sid_waddell}" style="height:96px"></div>
+ <div class="box" style="padding:12px 12px 4px"><table class="seas"><thead><tr><th>Season</th><th>Reached</th><th>Title</th><th>Best</th><th>Matches</th></tr></thead><tbody>
+ ${m.seasons.map(s=>{const row=(D.hrows.find(r=>r.who===m.name&&r.season===s.s)||{});return `<tr><td>S${s.s}</td><td>${s.level===6?'<b>Palace</b>':lab[s.level]}</td><td>${s.title?'<b>'+s.title+'</b>':'–'}</td><td>${s.bestLeg===9?'<b>9</b>':s.bestLeg??'–'}</td><td>${row.matches??'–'}</td></tr>`}).join('')}</tbody></table></div></div>${tabs2()}</div>`};
+const S=[['first',firstNight],['gazette',gazette],['story',story],['rivals',rivals],['profile',profile],['walkon',walkon],['hall',hall],['plaque',plaque]];
+document.getElementById('g').innerHTML=S.map(([k,f])=>`<div>${f().replace('class="ph','data-k="'+k+'" class="ph')}<div class="cap">${k}</div></div>`).join('');
+</script>
