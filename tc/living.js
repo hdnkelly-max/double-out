@@ -4,7 +4,7 @@
    Rule for all four: everything shown comes from real saves and results. Nothing is staged, nothing rigs a draw, nothing changes a throw.
    This file never touches the Circuit's calendar, draw, opponents or the throw: it only reads results after a match is over.
 
-   1 MATCH LOG (the source of every number): one compact line per Circuit match, appended after the match (k.mlog, last 400 kept):
+   1 MATCH LOG (the source of every number): one compact line per Circuit match, appended after the match (k.mlog, last 300 kept):
        { wk, ev, evn, lvl, rd, opp, oa, ma, lg:[me, them], won, hc, co, bl, t180, fmt, fin, sets?, mate? }
        (pairs: opp is "A & B", mate your partner, the averages your side's and theirs)
        wk = Circuit week the match was played in; rd = round code (G, L16, QF, SF, F ...); oa / ma = their / your 3-dart average (x01 only,
@@ -30,7 +30,7 @@
   const FIN_NAME = { W: 'Winner', F: 'Runner-up', SF: 'Semi-final', QF: 'Quarter-final', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128', G: 'Group stage' };
   const RD_NAME = { F: 'final', SF: 'semi-final', QF: 'quarter-final', L16: 'last 16', L32: 'last 32', L64: 'last 64', L128: 'last 128', G: 'group game' };
   const LEVEL_NAME = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'];
-  const LOG_MAX = 400, ED_MAX = 8;
+  const LOG_MAX = 300, ED_MAX = 8;   // ~200 bytes a line: 300 lines (about two seasons) + 8 editions is ~80 KB of save
   const H2H_FMT = { x01: 1, sets: 1, legs: 1, cricket: 1 };
   const r1 = x => x == null || !isFinite(x) ? null : Math.round(x * 10) / 10;
   const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1);
@@ -48,6 +48,9 @@
     if (!k || !m) return null;
     const line = { wk: m.wk | 0, ev: m.ev, evn: m.evn || m.ev, lvl: m.lvl | 0, rd: m.rd || '', opp: m.opp || 'Opponent', oa: r1(m.oa), ma: r1(m.ma), lg: [m.lg[0] | 0, m.lg[1] | 0], won: m.won ? 1 : 0,
       hc: m.hc > 0 ? m.hc | 0 : 0, co: m.co > 0 ? m.co | 0 : 0, bl: m.bl > 0 && m.bl < 99 ? m.bl | 0 : 0, t180: m.t180 | 0, fmt: m.fmt || 'x01' };
+    line.id = line.wk + ':' + line.ev + ':' + line.rd + ':' + (k.mlog || []).filter(x => x.wk === line.wk && x.ev === line.ev && x.rd === line.rd).length;   // a stable result id (group games repeat a round)
+    if (m.mid && (k.mlog || []).some(x => x.mid === m.mid)) return null;   // the same match logged twice (a repeated callback, a reload): once only
+    if (m.mid) line.mid = m.mid;
     if (m.fin) line.fin = m.fin; if (m.sets) line.sets = [m.sets[0] | 0, m.sets[1] | 0]; if (m.mate) line.mate = m.mate;
     k.mlog = (k.mlog || []).concat(line).slice(-LOG_MAX); return line;
   }
@@ -153,6 +156,9 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       H = { bl: ['A {rv}-dart leg for {meNick}', 'Career best: {rv} darts'], hc: ['{rv} out! {meNick}’s best finish yet', 'A {rv} checkout to remember'], t180: ['{rv} maximums in one match', 'One hundred and eighty, {rv} times'], ma: ['{meNick} averages {rv}, a career best', 'Best night yet: {rv} average'] }[r.k];
       SF = { bl: '{me} won a leg in {rv} darts against {opp} at the {ev}, beating a best of {rp}.', hc: '{me} checked out {rv} against {opp} at the {ev}, a new best (was {rp}).', t180: '{me} hit {rv} 180s against {opp} at the {ev}, a new match best (was {rp}).', ma: '{me} averaged {rv} against {opp} at the {ev}, beating a best of {rp}.' }[r.k];
       if (r.prev == null || r.prev === 0) SF = SF.replace(/, beating a best of \{rp\}\.|, a new best \(was \{rp\}\)\.|, a new match best \(was \{rp\}\)\./, ', a first.'); qk = 'record'; }
+    else if (l.fmt === 'killer') { H = l.won ? ['{meNick} last one standing at {ev}', '{meNick} wins {ev}', 'Nobody left: {meNick} takes {ev}'] : ['{meNick} knocked out at {ev}', 'Out early for {meNick} at {ev}', 'No lives left for {meNick}'];
+      SF = l.won ? '{me} won {ev}: everyone else out, {me} still standing.' : '{me} went out at {ev}.'; qk = l.won ? 'win' : 'loss';
+      return { kind: 'win', sub: 'killer', headline: fill(pick(H, seed + '|h'), v), standfirst: fill(SF, v), body: [l.won ? 'Last one standing takes the pot.' : 'The night ends the moment your last life goes.', 'Killer: hit your own double to become a killer, then take everyone else\u2019s lives.'], quote: quote(qk, seed, []), photo, players: [ctx.name || 'You'], src: { wk: l.wk, ev: l.ev, rd: l.rd } }; }
     else { H = l.won ? ['{meNick} through at the {ev}', '{meNick} beats {oppNick}', 'Win for {meNick} at the {ev}'] : ['{oppNick} too good for {meNick}', '{meNick} beaten at the {ev}', 'Loss at the {ev}']; SF = l.won ? '{me} beat {opp} {s} in the {rd} of the {ev}.' : '{opp} beat {me} {s2} in the {rd} of the {ev}.'; v.s2 = l.lg.slice().reverse().join('–'); qk = l.won ? 'win' : 'loss'; }
     const body = [], s2 = l.lg.slice().reverse().join('–'), sc = l.sets ? ' in sets' : l.fmt === 'cricket' ? ' at cricket' : '';
     const avs = l.ma != null && l.oa != null; v.s2 = s2;
@@ -167,7 +173,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     ctx = ctx || {}; const log = (k && k.mlog) || []; const wkL = log.filter(l => l.wk === week); if (!wkL.length) return null;
     const before = log.filter(l => l.wk < week), rv = ctx.rivals || updateRivals(null, log.filter(l => l.wk <= week)), used = new Set(), cand = [];
     const add = (kind, l, extra) => { const id = log.indexOf(l); if (used.has(id + '|' + kind)) return; cand.push({ kind, l, extra }); };
-    wkL.filter(l => l.rd === 'F' || l.rd === 'SF').forEach(l => add(l.rd === 'F' ? 'final' : 'semi', l));
+    wkL.filter(l => (l.rd === 'F' || l.rd === 'SF') && l.fmt !== 'killer').forEach(l => add(l.rd === 'F' ? 'final' : 'semi', l));
     wkL.filter(l => l.ma != null && l.oa != null && Math.abs(l.ma - l.oa) >= 8 && (l.won ? l.ma < l.oa : l.ma > l.oa)).forEach(l => add('upset', l));
     wkL.forEach(l => { const r = rivalOf(rv, l.opp); if (r && isH2H(l)) add('rival', l, { rival: r }); });
     { let b = bests(before); wkL.forEach(l => { const recs = [];
@@ -186,13 +192,13 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     const form = Object.entries(avgs).map(([name, a]) => { const t = a.slice(-5); return { name, avg: r1(t.reduce((s, x) => s + x, 0) / t.length), n: t.length, you: name === (ctx.name || 'You') }; })
       .sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.avg - a.avg || b.n - a.n || (a.name < b.name ? -1 : 1)).slice(0, 3).map((f, i) => Object.assign(f, { move: prevRank[f.name] == null ? 'new' : prevRank[f.name] > i ? 'up' : prevRank[f.name] < i ? 'down' : 'same' }));
     // ticker: the week's results, your rivals' head-to-heads, season lines from the log, the next fixture
-    const tk = wkL.map(l => `${l.evn} ${RD_NAME[l.rd] || ''}: ${l.won ? 'W' : 'L'} ${score(l)} v ${l.opp}${l.ma != null ? ' (avg ' + f1(l.ma) + ')' : ''}`.replace(/\s+:/, ':'));
+    const tk = wkL.map(l => l.fmt === 'killer' ? `${l.evn}: ${l.won ? 'last one standing' : 'out'}` : `${l.evn} ${RD_NAME[l.rd] || ''}: ${l.won ? 'W' : 'L'} ${score(l)}${l.sets ? ' sets' : ''} v ${l.opp}${l.ma != null ? ' (avg ' + f1(l.ma) + ')' : ''}`.replace(/\s+:/, ':'));
     ['nemesis', 'banker', 'shadow'].forEach(kd => { const r = rv[kd]; if (r) tk.push(`${kd === 'nemesis' ? 'Nemesis' : kd === 'banker' ? 'Banker' : 'Shadow'}: ${r.oppId} · ${r.h2h.w}–${r.h2h.l}`); });
     const upto = log.filter(l => l.wk <= week), w = upto.filter(l => l.won).length, bb = bests(upto);
     tk.push(`Season so far: ${w} win${w === 1 ? '' : 's'} from ${upto.length}`); if (bb.bl) tk.push(`Best leg so far: ${bb.bl} darts`); if (bb.hc) tk.push(`Highest checkout so far: ${bb.hc}`);
     if (ctx.next) tk.unshift('Next up: ' + ctx.next);
     const ticker = tk.slice(0, 8);
-    return { week, lead: stories[0], stories: stories.slice(1, 4), form, ticker }; }
+    return { id: 's4w' + week, season: 4, week, lead: stories[0], stories: stories.slice(1, 4), form, ticker }; }
   // keep the last 8 editions (newest last); one per week
   function pushEdition(k, ed) { if (!k || !ed) return null; k.gazette = (k.gazette || []).filter(e => e.week !== ed.week).concat(ed).slice(-ED_MAX); k.gazetteNew = ed.week; return ed; }
 
@@ -241,12 +247,12 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const k0 = () => { try { const c = career(); return c && c.circuit ? c.circuit : null; } catch (e) { return null; } };
   // after every Circuit match: log it (week read before the result moves it on), update rivals, and when the week moved on, print the edition
   if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () {
-    const k = k0(), s0 = (typeof S !== 'undefined') ? S : null; const ok = !!(k && s0 && s0.s3 && !s0.practice && !s0.online && !s0.drill);
+    const k = k0(), s0 = (typeof S !== 'undefined') ? S : null; const ok = !!(k && s0 && s0.s3 && !s0.practice && !s0.online && !s0.drill && !s0._livLogged);   // one log line per match, however many times the callback runs
     const wk = ok ? k.week : null, live = ok && k.live ? { id: k.live.id, rd: k.live.rounds[k.live.round] } : null;
     const r = _cam.apply(this, arguments);
-    try { if (ok && live) { const me = s0.p[0], op = s0.p[1], z = s0.s4 || {}; const ev = (window.TOPS_CIRCUIT && TOPS_CIRCUIT.eventOf(live.id)) || {};
+    try { if (ok && live) { s0._livLogged = 1; const me = s0.p[0], op = s0.p[1], z = s0.s4 || {}; const ev = (window.TOPS_CIRCUIT && TOPS_CIRCUIT.eventOf(live.id)) || {};
         const x01 = !z.cr && !z.k, av = p => p && p.darts ? p.pts / p.darts * 3 : null, ll = s0.lastLegWinner;
-        logMatch(k, { wk, ev: live.id, evn: ev.n || live.id, lvl: ev.level, rd: live.rd, opp: z.k ? 'Killer night' : (op && (op.disp || op.name)), oa: x01 ? av(op) : null, ma: x01 ? av(me) : null,
+        logMatch(k, { mid: wk + ':' + live.id + ':' + live.rd + ':' + Math.round(s0.t0 || 0), wk, ev: live.id, evn: ev.n || live.id, lvl: ev.level, rd: live.rd, opp: z.k ? 'Killer night' : (op && (op.disp || op.name)), oa: x01 ? av(op) : null, ma: x01 ? av(me) : null,
           lg: [me.legs, op ? op.legs : 0], won: !!s0.won, hc: x01 ? me.hf : 0, co: x01 && s0.won && ll && ll.name === (me.disp || me.name) ? ll.out : 0, bl: x01 ? me.bestLeg : 0, t180: x01 ? me.t180 : 0,
           fmt: z.k ? 'killer' : z.cr ? 'cricket' : z.pair ? 'pairs' : z.sets ? 'sets' : 'x01', fin: s0.s3res && s0.s3res.done ? s0.s3res.fin : null, sets: z.sets ? z.sets.won : null, mate: z.pair && me.mate ? me.mate.name : null });
         k.rivals = updateRivals(k.rivals, k.mlog);

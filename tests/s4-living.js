@@ -106,6 +106,11 @@ const R = kk => (kk.rivals = L.updateRivals(kk.rivals, kk.mlog));
 { const g = { mlog: [] }; L.logMatch(g, { wk: 1, ev: 'wc_pairs', evn: 'World Cup of Darts', rd: 'F', opp: 'Big Mal & Dave Hurring', mate: 'Tama Rewiri', won: 1, lg: [4, 2], ma: 60.1, oa: 55.0, fmt: 'pairs' });
   const e = L.buildEdition(g, 1, { name: 'Hayden' }); const t = e.lead.headline + ' ' + e.lead.standfirst + ' ' + e.lead.body.join(' ');
   if (!/Hayden and Tama/.test(t) || !/Big Mal and Davo|Big Mal & Dave Hurring/.test(t) || /\bBig (?!Mal)/.test(t)) f.push('3 pairs copy names both pairs ' + t); }
+// killer: its own story (no final framing, no score against a pretend opponent); a repeated log of the same match is dropped
+{ const g = { mlog: [] }; L.logMatch(g, { wk: 1, ev: 'pub_killer', evn: 'Killer night at the Kauri Arms', rd: 'F', opp: 'Killer night', won: 1, lg: [1, 0], fmt: 'killer', mid: 'm1' });
+  const again = L.logMatch(g, { wk: 1, ev: 'pub_killer', evn: 'Killer night at the Kauri Arms', rd: 'F', opp: 'Killer night', won: 1, lg: [1, 0], fmt: 'killer', mid: 'm1' });
+  const e = L.buildEdition(g, 1, { name: 'Hayden' }); if (e.lead.sub !== 'killer' || /beat Killer night|1–0/.test(e.lead.standfirst + e.lead.body.join(' '))) f.push('3 killer reads as killer ' + JSON.stringify(e.lead));
+  if (again !== null || g.mlog.length !== 1 || e.id !== 's4w1') f.push('3 a repeated callback logs once; editions have a stable id ' + JSON.stringify({ n: g.mlog.length, id: e.id })); }
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: rivals at their thresholds (nemesis 4/+2, banker 4/80%, shadow 4 events; ends after 6 false meetings / 4 events apart; one of each, one per opponent; no pairs/killer; sledges never repeat inside 5); draws identical with the living circuit; the Back Page leads with your final, then the semi and the upset, every number from the log, form top 3 + arrows, 4-8 ticker lines, deterministic, 8 kept, no opponent quoted; Hall of Fame records, ties and frames; Season 3 summary; first night once');
 if (typeof out3 !== 'undefined') console.log(JSON.stringify({ lead: out3.lead.headline + ' | ' + out3.lead.standfirst, stories: out3.stories.map(s => s.headline), ticker: out3.ticker, form: out3.form }));
 process.exit(f.length ? 1 : 0);
