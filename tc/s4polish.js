@@ -29,9 +29,9 @@
   .vart.s4p-dairy{background-position:center 30%}
   .hl span{font-size:10.5px!important;line-height:1.1}
   .hl small{font-size:10.5px!important}
-  #card.s4p-more::after{content:'More  ⌄';position:sticky;bottom:10px;display:block;width:max-content;margin:-30px auto 0;padding:8px 14px;border-radius:999px;
-    font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f4f1ea;pointer-events:none;
-    background:rgba(30,32,38,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.55)}
+  #card.s4p-more::after{content:'More  ↓';position:sticky;bottom:10px;display:block;width:max-content;margin:-32px auto 0;padding:9px 15px;border-radius:999px;
+    font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#14151a;pointer-events:none;
+    background:#f4f1ea;box-shadow:0 0 0 6px rgba(20,21,26,.55),0 8px 22px rgba(0,0,0,.6)}
   .s4p-lock{display:flex;flex-direction:column;gap:8px}
   .s4p-lock b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#f4f1ea}
   .s4p-lock p{margin:0;font:600 14px/1.35 Inter,system-ui,sans-serif;color:#dcd9d2}
