@@ -45,7 +45,7 @@ body.s4m #s4bug{display:block}
 .s4bug .bnm .bnl{display:flex;align-items:center;gap:6px;min-width:0}
 .s4bug .bnm b{font:400 23px/1 var(--s4mhd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .s4bug .bnm small{font:600 11px/1.15 var(--s4mhb);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.s4bug .bhr{color:#ff8a90}.s4bug .bhr.hot{color:#ff5a60;border:1px solid #ff5a60;border-radius:4px;padding:0 3px}
+.s4bug .bhr{color:#ff8a90}.s4bug .bhr.hot{color:#ff5a60;border:1px solid #ff5a60;border-radius:4px;padding:0 5px;margin-left:1px}
 .s4bug .blv{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:2px 5px;border-radius:4px;background:transparent;border:1px solid var(--line);font:700 9px/1 var(--s4mhb);letter-spacing:.1em;color:var(--mut)}
 .s4bug .blv b{font:400 14px/1 var(--s4mhd);letter-spacing:.04em;color:var(--ink)}
 .s4bug .blv.bust{border-color:#ff5a60;color:#ff8a90}.s4bug .blv.bust b{color:#ff5a60}
