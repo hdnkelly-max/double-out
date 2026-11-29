@@ -42,3 +42,8 @@ body.s4m .top #btnMenu::before{content:"";position:absolute;left:50%;top:50%;wid
 @keyframes s4pspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#creator.s4cr .s4cr-nm .s4p-spin.go svg{animation:none}}
 #creator.s4cr .s4cr-nm .s4cr-nf{max-width:calc(100% - 96px)}
+/* set 5 · money match in play: the strip and the bug say cash is on the line (gold purse chip, gold rule, a tab on the bug) */
+body.s4m.s4m-money .top{box-shadow:inset 0 -2px 0 #d4af37}
+body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4mhd,'Bebas Neue');font-style:normal;letter-spacing:.04em;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:5px 8px 3px;border-radius:6px}
+.s4bug.mm{overflow:visible!important}
+.s4bug .bmm{position:absolute;left:10px;top:-21px;z-index:2;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:6px 8px 5px;border-radius:6px 6px 0 0}

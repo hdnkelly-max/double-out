@@ -25,6 +25,8 @@
   function active() {
     try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
+  const money = () => { try { return typeof S_money !== 'undefined' && !!S_money && !!S && !S.s3; } catch (e) { return false; } };
+  const purse = () => { try { return S.purse || 0; } catch (e) { return 0; } };
   function level() { try { const i = TIERS.indexOf(S.tier); return TRIM[i < 0 ? 0 : i] || 1; } catch (e) { return 1; } }
   // what the match is called: the Circuit event (short) or the tier's competition; where it is; which round
   function names() {
@@ -36,6 +38,8 @@
     // Producer 30 Nov: Tūī Downs is fictional, so the local club is the Tūī Downs RSA (Career's data still says Henderson RSA; the strip shows the rule)
     where = where.replace(/\bHenderson RSA\b/g, 'Tūī Downs RSA');
     if (!where || where.toLowerCase() === comp.toLowerCase()) where = 'Match play';
+    // Experience set 5: a money match says so (it used to read 'Pub league'): the back room, the purse, no round
+    if (money()) { comp = 'Money match'; where = 'Money match · back room'; round = ''; }
     return { comp, where, round };
   }
   function avgOf(p, i) {
@@ -73,7 +77,8 @@
     }
     const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
     const hdr = `<div class="bg bhdr"><span class="bt">${esc(nm.comp)} · <b>${z ? 'Set ' + (z.setNo || 1) : 'Leg ' + legNo}</b></span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
-    return { L, nm, need, z, body: `${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
+    const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to the winner</span>` : '';
+    return { L, nm, need, z, mm: !!mm, body: `${mm}${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
   }
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
@@ -88,9 +93,9 @@
     if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
     if (!ensure()) return;
     let h; try { h = html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
-    const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}`; if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
+    const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}${h.mm ? ' mm' : ''}`; b.classList.toggle('s4m-money', !!h.mm); if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
-    const evh = `<b>${esc(h.nm.where)}</b><span>${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
+    const evh = `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
     if (!b.classList.contains('s4m')) { b.classList.add('s4m'); }
     const lv = 's4m-L' + h.L; if (!b.classList.contains(lv)) { b.classList.remove('s4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6'); b.classList.add(lv); }
     // "Hold here to throw" only on a player's first three visits ever
