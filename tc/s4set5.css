@@ -85,3 +85,24 @@
 #rbApp .s5qs-bar{height:6px;border-radius:3px;background:#24272e;overflow:hidden;margin:0 14px}#rbApp .s5qs-bar i{display:block;height:100%;background:#e9c46a}
 #rbApp .s3-restback.s5qs>button{margin:0 14px!important;width:auto!important}
 @media (max-height:760px){#rbApp .s4h-post[data-s5] .s4h-meta{display:none}#rbApp .s5sell{font-size:21px}}
+
+/* review round (set 5): compare above the buy, hero as a strip; Q-School button in the first view; TT on its own oche; the regular's silhouette */
+#rbApp .s4h-shero.s5sm .rb-slot,#rbApp .s4h-shero.s5sm .rb-im{height:76px!important;min-height:0!important}
+#rbApp .s4h-shero.s5sm .rb-big{font-size:34px!important}
+#rbApp .s5cmp{gap:8px;padding:10px 12px}
+#rbApp .s5cmp .d{height:42px}
+#rbApp .s5cmp .s5spec td,#rbApp .s5cmp .s5spec th{padding-top:5px!important;padding-bottom:5px!important}
+@media (max-height:760px){#rbApp .s4h-shero.s5sm .rb-slot,#rbApp .s4h-shero.s5sm .rb-im{height:56px!important}#rbApp .s5cmp .d{height:34px}#rbApp .s5cmp .s5spec tr:nth-child(3){display:none}}
+#rbApp .s5qart{height:100px;gap:6px;padding:10px 14px}
+#rbApp .s5qart h4{font-size:32px;line-height:.9}
+#rbApp .s3-restback.s5qs{gap:10px}
+#rbApp .s5qc>div{padding:8px 10px}#rbApp .s5qc b{font-size:20px;margin-top:4px}#rbApp .s5qc span{display:none}
+#rbApp .s5ql{font-size:12px;color:#9a9da5}
+@media (max-height:760px){#rbApp .s5qart{height:84px}#rbApp .s5qart h4{font-size:28px}#rbApp .s3-restback.s5qs{gap:8px}}
+#rbApp .s4h-pbg.s5tt{background-position:50% 40%!important;background-size:cover!important}
+.s4s5 .mmv .hd.q svg{width:100%;height:100%;fill:#3a3e47}
+.s4s5 .mmv .hd.q{border-style:solid;border-color:#5c6069;place-items:end center}
+/* short phones, waiting for Q-School: the Tour Card rule (top 32 of the Order of Merit) is for after Q-School, so it steps aside and the card's button reaches the first view */
+@media (max-height:760px){#rbMain .rb-scr:has(.s5qs) .s4h-car .s4h-rule{display:none}}
+#rbApp .s5qc b{white-space:nowrap}
+@media (max-width:370px){#rbApp .s5qc b{font-size:18px}#rbApp .s5qc>div{padding:8px}}

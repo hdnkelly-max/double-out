@@ -23,7 +23,7 @@
       <div class="low"><span class="tagp g">Money match · back room</span>
         <div class="pot" id="s4mmH">${cash(d.purse)}<small>to the winner</small></div>
         <div class="mmv"><div><span class="hd">${face ? `<img alt="" src="${face}">` : ''}</span><b>${esc((save.name || 'You').split(' ')[0])}</b><small>You</small></div><span class="v">VS</span>
-          <div><span class="hd q">?</span><b>A regular</b><small>Avg about ${d.lo}–${d.hi}</small></div></div>
+          <div><span class="hd q"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="33" r="15"/><path d="M14 84c2-17 13-27 28-27s26 10 28 27z"/></svg></span><b>A regular</b><small>Avg about ${d.lo}–${d.hi}</small></div></div>
         <div class="cells two"><div class="gold"><small>Win</small><b>+${cash(d.purse)}</b><span>bank goes to ${cash(d.bank + d.purse)}</span></div><div><small>Lose</small><b>$0</b><span>no entry fee · bank stays ${cash(d.bank)}</span></div></div>
         <p class="ln">Best of 3 legs. No points, no promotion: just the cash.</p>
         <button type="button" class="go2" data-a="play">Play money match<small>Free to play · ${cash(d.purse)} to the winner</small></button>
@@ -59,11 +59,10 @@
     el.innerHTML = `<div class="s5k">Compare · yours v this</div><div class="s5v"><div class="r"><small>Yours</small><span class="d" data-img="mine"></span><b>${esc(pa.nm)}</b></div>`
       + `<div class="r this"><small>This</small><span class="d" data-img="this"></span><b>${esc(pt.nm)}</b></div><div class="scale" aria-hidden="true"></div></div>`
       + `<table class="s5spec"><thead><tr><th></th><th>${esc(pa.nm)}</th><th>${esc(pt.nm)}</th></tr></thead><tbody>${rows.map(([k, x, y]) => `<tr><td>${k}</td><td>${esc(x)}</td><td class="${k !== 'Price' && x !== y ? 'ch' : ''}">${esc(y)}</td></tr>`).join('')}</tbody></table>`;
-    const act = document.getElementById('rbBuy') || document.getElementById('rbEquip') || [...scr.children].find(e => e.querySelector && e.querySelector('.rb-lock'));
-    el.querySelector('[data-img="mine"]').style.backgroundImage = img(mine); el.querySelector('[data-img="this"]').style.backgroundImage = img(selId);
-    // after the action (Buy & equip, Equip or the lock card) so the action stays in the first view
-    const actCard = act && (act.closest('.rb-card') && act.closest('.rb-card').parentElement === scr ? act.closest('.rb-card') : act);
-    (actCard && actCard.parentElement === scr ? actCard : hero).after(el); }
+        el.querySelector('[data-img="mine"]').style.backgroundImage = img(mine); el.querySelector('[data-img="this"]').style.backgroundImage = img(selId);
+    // the differences come before the spend (review round, set 5): the hero shrinks to a strip and the compare sits between it and
+    // the action (Buy & equip, Equip or the lock card), so the dart, the compare and the button still share the first view
+    hero.classList.add('s5sm'); hero.after(el); }
 
   /* ---------- 4+5 the two once-a-year nights on the Circuit, in the poster voice (set 5). In place, on the game's own cards:
      Trans-Tasman: a gold ONCE A YEAR · BRISBANE tag and the selling line under the title (the card's own numbers and Book stay).
@@ -73,16 +72,18 @@
     const scr = document.querySelector('#rbMain .rb-scr'); if (!scr) return; const C = window.TOPS_CIRCUIT; let c = null; try { c = career(); } catch (e) {}
     scr.querySelectorAll('.s4h-post').forEach(p => { const h = p.querySelector('h3'); if (!h || p.dataset.s5 || !/^Trans-Tasman Championship$/i.test(h.textContent.trim())) return; p.dataset.s5 = '1';
       const tg = p.querySelector('.s4h-tags'); if (tg) tg.insertAdjacentHTML('afterbegin', '<span class="s4h-tag s5gold">Once a year · Brisbane</span>');
-      h.insertAdjacentHTML('afterend', '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>'); const wy = p.querySelector('.s4h-why'); if (wy) wy.hidden = true; });
+      h.insertAdjacentHTML('afterend', '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>'); const wy = p.querySelector('.s4h-why'); if (wy) wy.hidden = true;
+      /* its own night: the green-and-gold Brisbane oche (s3/plates/tt_oche) instead of the generic TOPS stage, framed below the banner */
+      const pb = p.querySelector('.s4h-pbg'); if (pb) { pb.style.backgroundImage = 'url(s3/plates/tt_oche.webp)'; pb.classList.add('s5tt'); } });
     const rc = scr.querySelector('.s3-restback'); if (rc && !rc.dataset.s5 && /Q-School is in week (\d+)/.test(rc.textContent) && C) { rc.dataset.s5 = '1';
       const wk = +RegExp.$1, ev = C.eventOf && C.eventOf('qschool'), k = c && c.circuit, now = (k && k.week) || 0, bank = (c && c.bank) || 0;
       const cost = ev ? (ev.entry || 0) + (ev.travel || 0) : 0, togo = Math.max(0, cost - bank), pc = cost ? Math.min(100, bank / cost * 100) : 0, btn = rc.querySelector('button');
       const keep = btn ? btn : null; rc.classList.add('s5qs');
       rc.innerHTML = `<div class="s5qart" style="background-image:url(assets/cards/art/rd_qschool.webp)"><span class="tagp k">Week ${wk}${wk > now ? ' · in ' + (wk - now) + ' week' + (wk - now === 1 ? '' : 's') : ''}</span><h4>Q-School<br><em>One Tour Card.</em></h4></div>`
-        + `<p class="s5ql">Optional. Reach the semi-finals${ev && ev.where ? ' in ' + esc(ev.where) : ''} and you're on the Pro Tour from a UK base. The DPNZ Tour runs every week while you wait.</p>`
-        + `<div class="s5qc"><div class="red"><small>Semi-final</small><b>TOUR CARD</b><span>Pro Tour, UK</span></div><div><small>Played at</small><b>YOUR LEVEL</b><span>field to match</span></div>${cost ? `<div class="gold"><small>Cost</small><b>${cash(cost)}</b><span>with travel</span></div>` : ''}</div>`
+                + `<div class="s5qc"><div class="red"><small>Semi-final</small><b>TOUR CARD</b><span>Pro Tour, UK</span></div><div><small>Played at</small><b>YOUR LEVEL</b><span>field to match</span></div>${cost ? `<div class="gold"><small>Trip cost</small><b>${cash(cost)}</b><span>with travel</span></div>` : ''}</div>`
         + (cost ? `<div class="s5qs-sv"><span>You have ${cash(bank)} in the tour budget</span><b>${togo ? cash(togo) + ' to go' : 'Covered'}</b></div><div class="s5qs-bar"><i style="width:${pc.toFixed(0)}%"></i></div>` : '');
-      if (keep) rc.appendChild(keep); }
+      if (keep) rc.appendChild(keep);
+      rc.insertAdjacentHTML('beforeend', `<p class="s5ql">Optional. Reach the semi-finals${ev && ev.where ? ' in ' + esc(ev.where) : ''} and you're on the Pro Tour from a UK base. The DPNZ Tour runs every week while you wait.</p>`); }
   }
   try { const go = () => { try { compareShape(); } catch (e) { console.warn('s4 set5 compare', e); } try { postersShape(); } catch (e) { console.warn('s4 set5 posters', e); } };
     const watch = () => { const m = document.getElementById('rbMain'); if (!m || m.dataset.s5w) return; m.dataset.s5w = '1'; new MutationObserver(() => requestAnimationFrame(go)).observe(m, { childList: true, subtree: true }); go(); };
