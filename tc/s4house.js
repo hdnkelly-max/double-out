@@ -25,13 +25,15 @@
   const STAGE = ['Run-down shack', 'Patched up', 'The do-up', 'Renovated', 'Extended', 'The showhome', 'The mansion'];
   // where each hotspot sits on a stage's plate (% of the 3:2 picture). Placeholder interiors for now (Director's same-plot set replaces them)
   const SPOTS = { shack: { board: [38, 33], shelf: [85, 33], cards: [61, 17], phone: [13, 70] }, flat: { board: [37, 30], shelf: [81, 31], cards: [59, 15], phone: [10, 62] },
-    villa: { board: [33, 36], shelf: [79, 40], cards: [54, 20], phone: [12, 78] }, bungalow: { board: [36, 34], shelf: [89, 34], cards: [22, 32], phone: [64, 58] } };
+    villa: { board: [33, 36], shelf: [79, 40], cards: [54, 20], phone: [12, 78] }, bungalow: { board: [36, 34], shelf: [89, 34], cards: [22, 32], phone: [13, 74] } };
   const spotsFor = id => SPOTS[id] || SPOTS.bungalow;
   const IC = { phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
     board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
     shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="1.5"/><path d="M9 4h9.5A1.5 1.5 0 0120 5.5V17"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><rect x="10" y="14" width="4" height="6"/><path d="M15 12.5h2"/></svg>',
+    inn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v-5a2 2 0 012-2h12a2 2 0 012 2v5"/><path d="M3 18h18M6 11V8a2 2 0 012-2h8a2 2 0 012 2v3M5 18v2M19 18v2"/></svg>',
     hammer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 003 3L14 10"/></svg>' };
   UI.home = true;
   UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
@@ -66,14 +68,18 @@
       return won.length ? won.map(x => `<img alt="" src="${asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
   function cardsOwned() { try { const t = TC_API.st(), D = TC_API.D; const own = Object.keys(t.own || {}).filter(id => t.own[id] > 0); const ids = own.slice(-6);
       return ids.map(id => { const c = D.CARDS.find(x => (x.id || x[0]) === id); return { id, r: c ? (c.rarity || c[4] || 'common') : 'common' }; }); } catch (e) { return []; } }
-  let IO = 'int';
+  let IO = 'int', VIS = 0;
+  // home visits (one per page load): the hotspot names show on the first two
+  function visits() { if (!VIS) { let n = 0; try { n = (+localStorage.getItem('tops_s4hh_v') || 0) + 1; localStorage.setItem('tops_s4hh_v', String(n)); } catch (e) { n = 1; } VIS = n; } return VIS; }
   function house() {
     const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = spotsFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
     const pl = asset(`s3/town/art/home/home_${IO === 'ext' ? 'ext' : 'int'}_${id}.webp`);
     let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), save.flight) || ''; } catch (e) {}
     if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), save.flight), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc();
-    const spot = (k, lab, extra) => { const [x, y] = sp[k]; return `<button type="button" class="s4hh-sp s4hh-${k}" data-hh="${k}" style="left:${x}%;top:${y}%">${extra || ''}<span class="lb">${IC[k]}<b>${lab}</b></span></button>`; };
+    // Hayden: not text heavy, nothing over the art. A hotspot is a small icon ring on its object; its name shows on your first two
+    // visits only (or while you hold it)
+    const spot = (k, lab, extra) => { const [x, y] = sp[k]; return `<button type="button" class="s4hh-sp s4hh-${k}" data-hh="${k}" aria-label="${lab}" style="left:${x}%;top:${y}%">${extra || ''}<span class="rg" aria-hidden="true">${IC[k]}</span><span class="lb" aria-hidden="true">${lab}</span></button>`; };
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const ren = !nx ? `<div class="s4hh-ren done"><b>Fully renovated</b></div>`
       : `<button type="button" class="s4hh-ren${nx.canBuy ? ' can' : ''}" data-hh="renovate" aria-label="Renovate to ${esc(STAGE[tier + 1])}, ${money(nx.price)}${nx.canBuy ? '' : ': ' + esc(nx.why || '')}"><span class="t">${IC.hammer}<b>${nx.canBuy ? 'Renovate' : 'Next stage'}</b><em>${money(nx.price)}</em></span><i style="--p:${(pct * 100).toFixed(0)}%"></i></button>`;
@@ -81,12 +87,12 @@
     const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week}</span><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
       : `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week} · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
-    return `<div class="s4hh" data-stage="${tier}">
+    return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}" data-stage="${tier}">
       <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">
         ${inside ? `${spot('board', 'Practice')}${spot('shelf', 'Trophies', tro ? `<span class="tro">${tro}</span>` : '')}${spot('cards', 'Cards', cards.length ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}${spot('phone', 'Phone', msg ? '<em class="dot" aria-label="1 message"></em>' : '')}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}></div>
         <div class="s4hh-top"><span class="s4hh-stg"><small>Stage ${tier + 1} of 7</small><b>${esc(STAGE[tier])}</b></span>
-          <span class="s4hh-io" role="group" aria-label="View"><button type="button" data-hh="int" aria-pressed="${inside}">Inside</button><button type="button" data-hh="ext" aria-pressed="${!inside}">Outside</button></span></div>
+          <button type="button" class="s4hh-io" data-hh="${inside ? 'ext' : 'int'}" aria-label="${inside ? 'See the outside' : 'Back inside'}">${inside ? IC.out : IC.inn}</button></div>
         ${ren}</div>${tn}</div>`;
   }
   // the room crops the picture to fit the phone: a hotspot whose label would leave the room slides back in (it still points at its prop)
@@ -129,7 +135,7 @@
     setTimeout(() => d.classList.add('go'), 60); setTimeout(() => d.classList.add('out'), 2100); setTimeout(() => d.remove(), 2600); }
   function toast(m) { const app = $id('rbApp'); if (!app) return; const o = app.querySelector('.s4hh-toast'); if (o) o.remove(); const t = document.createElement('div'); t.className = 's4hh-toast'; t.setAttribute('role', 'status'); t.textContent = m; app.appendChild(t); setTimeout(() => t.remove(), 2600); }
   function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; const a = b.dataset.hh; LOG('s4hh_' + a, {});
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; if (HELD && HELD === b) { HELD = null; ev.preventDefault(); return; } HELD = null; const a = b.dataset.hh; LOG('s4hh_' + a, {});
     try {
       if (a === 'book') book(b);
       else if (a === 'play' || a === 'next') { b.disabled = true; setTimeout(() => { try { if (a === 'play') TOPS_S3.play(); else window.playNext(); } catch (e) { b.disabled = false; } }, 0); }
@@ -146,6 +152,9 @@
       else if (a === 'ph-back') { const L = window.TOPS_LIVING, ed = L && !L.off && L.latest ? L.latest() : null;
         mini('The Back Page', ed ? `<p class="bp">${esc(String((ed.lead && (ed.lead.h || ed.lead.t)) || ed.lead || ''))}</p>${(ed.stories || []).slice(0, 3).map(s => `<p>${esc(String(s.h || s.t || s))}</p>`).join('')}` : '<p>The first edition prints at the end of your first week.</p>'); }
     } catch (e) { console.warn('s4 house', e); } }, true);
+  // hold a hotspot: its name shows (the first two visits show them all)
+  let holdT = 0, HELD = null; document.addEventListener('pointerdown', ev => { const sp = ev.target.closest && ev.target.closest('#rbApp .s4hh-sp'); if (!sp) return; clearTimeout(holdT); holdT = setTimeout(() => { HELD = sp; sp.classList.add('show'); setTimeout(() => sp.classList.remove('show'), 1800); }, 420); }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(holdT), true));
   // after each draw: the Home and Phone icons in the bottom nav, the card art
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try {
       const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);

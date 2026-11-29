@@ -3,25 +3,26 @@
 #rbApp.s4hh-on .rb-scr{padding-top:0!important;display:flex;flex-direction:column}#rbApp.s4hh-on .rb-scr>.s4hh{flex:1 0 auto}
 #rbApp .s4hh-room{position:relative;flex:1 1 auto;height:min(48vh,calc(100vh - 330px));min-height:190px;max-height:60vh;margin:0 -16px;overflow:hidden;background:#141518;container-type:size}
 #rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(-50%,-50%)}
+#rbApp .s4hh-room.out .s4hh-me{left:80%;height:56%}
 #rbApp .s4hh-room.out .s4hh-stage{aspect-ratio:1.62/1;width:max(100cqw,162cqh)}
 #rbApp .s4hh-pl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #rbApp .s4hh-room::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(10,11,14,0),rgba(10,11,14,.85));pointer-events:none}
 #rbApp .s4hh-me{position:absolute;left:66%;bottom:-3%;height:64%;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));pointer-events:none;z-index:1}
-#rbApp .s4hh-sp{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer}
-#rbApp .s4hh-sp .lb{display:inline-flex;align-items:center;gap:5px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
-#rbApp .s4hh-sp .lb svg{width:15px;height:15px}#rbApp .s4hh-sp .lb b{font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-#rbApp .s4hh-sp:focus-visible .lb{outline:2px solid #fff;outline-offset:2px}
-#rbApp .s4hh-sp .dot{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:#e1262d;border:2px solid #0b0c0f;z-index:1}
-#rbApp .s4hh-phone .dot{top:auto;bottom:22px;right:-2px}
+#rbApp .s4hh-sp{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+#rbApp .s4hh-sp .rg{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(10,11,14,.55);border:2px solid rgba(255,255,255,.88);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.5)}
+#rbApp .s4hh-sp .rg svg{width:16px;height:16px}
+#rbApp .s4hh-sp .lb{display:none;padding:3px 7px;border-radius:999px;background:rgba(10,11,14,.85);font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+#rbApp .s4hh.lbl .s4hh-sp .lb,#rbApp .s4hh-sp.show .lb{display:block}
+#rbApp .s4hh-sp:focus-visible .rg{outline:2px solid #fff;outline-offset:3px}
+#rbApp .s4hh-sp .dot{position:absolute;right:2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#e1262d;border:2px solid #0b0c0f;z-index:1}
 #rbApp .s4hh-sp .tro{display:flex;align-items:flex-end;gap:2px;margin-bottom:-2px}#rbApp .s4hh-sp .tro img{width:24px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 #rbApp .s4hh-sp .cw{display:flex;gap:3px}#rbApp .s4hh-sp .cw i{display:block;width:20px;height:30px;border-radius:2px;background:#2a2c33 center/cover;border:1.5px solid #aeb7b5;box-shadow:0 3px 6px rgba(0,0,0,.5);transform:rotate(-4deg)}
 #rbApp .s4hh-sp .cw i:nth-child(2n){transform:rotate(3deg)}#rbApp .s4hh-sp .cw i[data-r="rare"]{border-color:#b9b4d8}#rbApp .s4hh-sp .cw i[data-r="epic"]{border-color:#e9c46a}#rbApp .s4hh-sp .cw i[data-r="legendary"]{border-color:#e2c27e}#rbApp .s4hh-sp .cw i[data-r="uncommon"]{border-color:#c08a5b}
 #rbApp .s4hh-top{position:absolute;left:12px;right:12px;top:10px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 #rbApp .s4hh-stg{display:flex;flex-direction:column;padding:6px 10px;border-radius:10px;background:rgba(10,11,14,.78);border:1px solid rgba(255,255,255,.14)}
 #rbApp .s4hh-stg small{font:800 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#b9b6ae;margin-bottom:3px}#rbApp .s4hh-stg b{font:400 18px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-#rbApp .s4hh-io{display:flex;padding:3px;border-radius:999px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.14);pointer-events:auto}
-#rbApp .s4hh-io button{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:#cfccc5;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-#rbApp .s4hh-io button[aria-pressed="true"]{background:#f4f1ea;color:#121317}
+#rbApp .s4hh-io{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(10,11,14,.78);border:1px solid rgba(255,255,255,.18);color:#f4f1ea;cursor:pointer;pointer-events:auto}
+#rbApp .s4hh-io svg{width:20px;height:20px}#rbApp .s4hh-io:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #rbApp .s4hh-ren{position:absolute;right:12px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:5px;min-width:150px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,11,14,.84);color:#f4f1ea;cursor:pointer;text-align:left}
 #rbApp .s4hh-ren .t{display:flex;align-items:center;gap:6px}#rbApp .s4hh-ren svg{width:16px;height:16px}#rbApp .s4hh-ren b{font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #rbApp .s4hh-ren em{margin-left:auto;font:400 18px/1 'Bebas Neue',Impact,sans-serif;font-style:normal;letter-spacing:.03em;color:#f2c14e}
@@ -69,3 +70,6 @@
 #rbApp .s4ph-msg .av{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e1262d;color:#fff;font:800 13px/1 Inter,system-ui,sans-serif}
 #rbApp .s4ph-msg small{display:block;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6f76;margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh-rv .b,#rbApp .s4hh-rv b{transition:none}}
+
+#rbApp .s4hh-board .rg{transform:translate(28px,26px)}   /* on the board's rim, not over its face */
+#rbApp .s4hh-board .lb{transform:translate(28px,26px)}

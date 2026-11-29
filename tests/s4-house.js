@@ -45,7 +45,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await clk(p, '.s4hh-sh [data-ok]'); await p.waitForTimeout(400);
     o.after = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank, rv: !!document.querySelector('.s4hh-rv'), stg: (document.querySelector('.s4hh-stg') || {}).textContent }));
     if (o.after.tier !== 1 || o.after.bank !== 940 || !o.after.rv || !/Stage 2 of 7/.test(o.after.stg || '')) fail.push('renovated ' + JSON.stringify(o.after));
-    await clk(p, '[data-hh="ext"]'); await p.waitForTimeout(300); o.ext = await p.evaluate(() => (document.querySelector('.s4hh-pl') || {}).src || ''); if (!/home_ext_flat/.test(o.ext)) fail.push('outside ' + o.ext);
+    await clk(p, '.s4hh-io'); await p.waitForTimeout(300); o.ext = await p.evaluate(() => (document.querySelector('.s4hh-pl') || {}).src || ''); if (!/home_ext_flat/.test(o.ext)) fail.push('outside ' + o.ext);
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await page('?s4=0'); out.off = await p.evaluate(() => ({ hh: !!document.querySelector('.s4hh'), tabs: [...document.querySelectorAll('#rbTabs button')].map(x => x.textContent.trim()).join(',') })); if (out.off.hh || /Home/.test(out.off.tabs)) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close();
