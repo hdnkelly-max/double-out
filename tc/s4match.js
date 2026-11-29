@@ -145,32 +145,63 @@
   try { const st = document.createElement('style'); st.textContent = 'body.s4-cricket #routes,body.s4-killer #routes{display:none!important}'; document.head.appendChild(st); } catch (x) {}
 
   // live scoreboard model (the x01View shape) + an event the scoreboard listens to
+  /* the live scoreboard model, in the exact shape Experience's boards draw (tc/boards.js; the same fields as tc/formats.js x01View /
+     cricketView / killerView): strip, sides / players, flag (bust, leg / set / match dart with the game's own checkout route), foot (this
+     visit's darts, who's throwing, their last visit), over, winner. Every number is the game's live state. */
+  const evName = () => { try { const k = career().circuit, e = k && k.live && CI().eventOf(k.live.id); return e ? e.n : ''; } catch (x) { return ''; } };
+  const nameOf = i => { const p = S.p[i]; if (!p) return ''; if (i === 0) return p.name || 'You'; return p.name; };
+  const visitDarts = () => (S.visit || []).map(d => d.label);
+  const legNo = () => S.p.reduce((a, p) => a + (p.legs || 0), 0) + 1;
+  function footOf(who, last) { return { darts: visitDarts(), who, lastScored: last != null ? last : null }; }
   function view() {
-    if (S && S.s4 && S.s4.cr) { const m = S.s4.cr, N = [20, 19, 18, 17, 16, 15, 25];
-      return { format: 'cricket', id: S.s4.id, numbers: N.map(n => n === 25 ? 'Bull' : String(n)), sides: [0, 1].map(i => ({ name: S.p[i].name, points: m.points[i], marks: N.map(n => Math.min(3, m.marks[i][n])), legs: S.p[i].legs, on: S.cur === i && !S.done, mpr: F.crMpr(m, i) })),
-        open: N.map(n => ({ n, mine: m.marks[0][n] >= 3 && m.marks[1][n] < 3, theirs: m.marks[1][n] >= 3 && m.marks[0][n] < 3, dead: m.marks[0][n] >= 3 && m.marks[1][n] >= 3 })), legsToWin: Math.ceil(S.bestOf / 2), on: S.done ? null : S.p[S.cur].name, over: !!S.done }; }
-    if (S && S.s4 && S.s4.k) { const K = S.s4.k, me = K.players[S.cur];
-      return { format: 'killer', id: S.s4.id, lives: K.spec.lives, players: K.players.map((p, i) => ({ name: p.name, number: p.number, lives: p.lives, killer: p.killer, out: p.out, on: S.cur === i && !S.done, target: !!(me && me.killer && !p.out && i !== S.cur) })),
-        flag: (K.last || []).some(e => e.type === 'out') ? { kind: 'out', who: K.players[K.last.filter(e => e.type === 'out').pop().player].name } : (K.last || []).some(e => e.type === 'killer') ? { kind: 'killer', who: K.players[K.last.find(e => e.type === 'killer').player].name } : null,
-        on: S.done ? null : S.p[S.cur].name, over: !!S.done }; }
-    if (!S || !S.s4) return null; const z = S.s4, sets = z.sets, me = S.p[0], op = S.p[1], pair = z.pair;
-    const on = S.done ? null : S.cur === 0 ? (S.mateTurn ? me.mate.name : me.name) : op.name;
-    const sideAvg = p => p.darts ? +(p.pts / p.darts * 3).toFixed(2) : 0;
+    if (!S || !S.s4) return null; const z = S.s4, ev = evName();
+    const on = S.done ? null : S.cur === 0 ? (S.mateTurn && S.p[0].mate ? S.p[0].mate.name : nameOf(0)) : S.p[S.cur].name;
+    const lastBust = (S.visit || []).length && S.visit[S.visit.length - 1].bust;
+    if (z.cr) { const m = z.cr, N = [20, 19, 18, 17, 16, 15, 25];
+      return { format: 'cricket', id: z.id, strip: { title: 'Cricket · Leg ' + legNo(), sub: ev + ' · first to ' + Math.ceil(S.bestOf / 2) + ' legs' }, numbers: N.map(n => n === 25 ? 'Bull' : String(n)),
+        sides: [0, 1].map(i => ({ name: nameOf(i), points: m.points[i], marks: N.map(n => Math.min(3, m.marks[i][n])), legs: S.p[i].legs, on: S.cur === i && !S.done, mpr: F.crMpr(m, i) })),
+        open: N.map(n => ({ n, mine: m.marks[0][n] >= 3 && m.marks[1][n] < 3, theirs: m.marks[1][n] >= 3 && m.marks[0][n] < 3, dead: m.marks[0][n] >= 3 && m.marks[1][n] >= 3 })),
+        legsToWin: Math.ceil(S.bestOf / 2), foot: footOf(on, null), on, over: !!S.done, winner: S.done ? nameOf(S.won ? 0 : 1) : null }; }
+    if (z.k) { const K = z.k, me = K.players[S.cur], wi = K.over ? K.winner : (S.done ? (S.won ? 0 : null) : null);
+      return { format: 'killer', id: z.id, lives: K.spec.lives, strip: { title: 'Killer · ' + K.players.length + ' players', sub: K.spec.lives + ' lives · hit your own double to become a killer' },
+        players: K.players.map((p, i) => ({ name: i === 0 ? nameOf(0) : p.name, number: p.number, lives: p.lives, killer: p.killer, out: p.out, on: S.cur === i && !S.done, target: !!(me && me.killer && !p.out && i !== S.cur) })),
+        flag: (K.last || []).some(e => e.type === 'out') ? { kind: 'out', who: K.players[K.last.filter(e => e.type === 'out').pop().player].name } : (K.last || []).some(e => e.type === 'killer') ? { kind: 'killer', who: (x => x === 0 ? nameOf(0) : K.players[x].name)(K.last.find(e => e.type === 'killer').player) } : null,
+        foot: footOf(on, null), on, over: !!S.done, winner: wi != null ? (wi === 0 ? nameOf(0) : K.players[wi].name) : (S.done ? 'Opponent' : null) }; }
+    const sets = z.sets, me = S.p[0], op = S.p[1], pair = z.pair, st = z.stat || {};
+    const sideAvg = p => p.darts ? +(p.pts / p.darts * 3).toFixed(2) : 0, pAvg = n => st[n] && st[n].d ? +(st[n].p / st[n].d * 3).toFixed(2) : 0;
     const winsSet = i => sets ? S.p[i].legs === sets.legs - 1 : false, winsMatch = i => sets ? winsSet(i) && sets.won[i] === sets.toWin - 1 : S.p[i].legs === Math.ceil(S.bestOf / 2) - 1;
-    const rem = S.p[S.cur] ? S.p[S.cur].score : 0, outable = rem >= 2 && rem <= 170 && ![169, 168, 166, 165, 163, 162, 159].includes(rem);
+    const rem = S.p[S.cur] ? S.p[S.cur].score : 0, left = 4 - (S.dart || 1), outable = rem >= 2 && rem <= 170 && ![169, 168, 166, 165, 163, 162, 159].includes(rem);
     let rot = null; if (pair) { const youNext = ((S.sideVisit || 0) % 2 === 0), oppI = pair.on == null ? 0 : pair.on, mine = [me.name, me.mate.name], theirs = pair.names;
       const a = S.cur === 0 ? (S.mateTurn ? 1 : 0) : (youNext ? 0 : 1), b = S.cur === 1 ? oppI : ((S.oppVisit || 0) % 2 === 0 ? 0 : 1);
       rot = S.cur === 0 ? [mine[a], theirs[b], mine[1 - a], theirs[1 - b]] : [theirs[b], mine[a], theirs[1 - b], mine[1 - a]];
-      rot = rot.map((n, i) => ({ name: n, on: i === 0, next: i === 1 })); }
-    return { format: pair ? 'pairs' : sets ? 'sets' : 'legs', id: z.id,
-      sides: [0, 1].map(i => ({ name: i === 0 ? (pair ? me.name + ' + ' + me.mate.name : me.name) : (pair ? pair.names.join(' + ') : op.name), score: S.p[i].score, avg: sideAvg(S.p[i]), legs: S.p[i].legs, sets: sets ? sets.won[i] : 0, on: S.cur === i && !S.done })),
-      legsToWin: sets ? sets.legs : Math.ceil(S.bestOf / 2), setsToWin: sets ? sets.toWin : 0, setNo: sets ? sets.setNo : 0, rotation: rot,
-      flag: !S.done && outable ? { kind: winsMatch(S.cur) ? 'match' : winsSet(S.cur) ? 'set' : 'leg', who: on, remaining: rem, route: null } : null,
-      on, over: !!S.done }; }
+      rot = S.done ? [] : rot.map((n, i) => ({ side: (S.cur + i) % 2, name: n, on: i === 0, next: i === 1 })); }
+    let flag = null;
+    if (!S.done && lastBust) flag = { kind: 'bust', who: on, darts: visitDarts() };
+    else if (!S.done && outable) { let r = null; try { r = typeof route === 'function' ? route(rem, left) : null; } catch (x) {} flag = { kind: winsMatch(S.cur) ? 'match' : winsSet(S.cur) ? 'set' : 'leg', who: on, remaining: rem, route: r && r.length ? r : null }; }
+    const sideName = i => i === 0 ? (pair ? me.name + ' + ' + me.mate.name : me.name) : (pair ? pair.names.join(' + ') : op.name);
+    const title = pair ? 'Pairs · Leg ' + legNo() : sets ? 'Set ' + sets.setNo + ' · Leg ' + sets.legInSet : 'Leg ' + legNo();
+    const sub = ev + (sets ? ' · first to ' + sets.toWin + ' sets · ' + sets.legs + ' legs a set' : ' · first to ' + Math.ceil(S.bestOf / 2) + ' legs');
+    return { format: pair ? 'pairs' : sets ? 'sets' : 'legs', id: z.id, strip: { title, sub },
+      sides: [0, 1].map(i => ({ name: sideName(i), team: i === 0 ? (pair ? 'You' : me.name) : (pair ? pair.names.join(' & ') : op.name), players: pair ? (i === 0 ? [me.name, me.mate.name] : pair.names.slice()) : [i === 0 ? me.name : op.name],
+        score: S.p[i].score, avg: sideAvg(S.p[i]), legs: S.p[i].legs, sets: sets ? sets.won[i] : 0, on: S.cur === i && !S.done,
+        playerAvgs: pair ? (i === 0 ? [pAvg(me.name), pAvg(me.mate.name)] : pair.names.map(pAvg)) : null })),
+      legsToWin: sets ? sets.legs : Math.ceil(S.bestOf / 2), setsToWin: sets ? sets.toWin : 0, setNo: sets ? sets.setNo : 0, rotation: rot, flag,
+      foot: footOf(on, S.p[S.cur] && S.p[S.cur].lastVisit != null ? S.p[S.cur].lastVisit : null), on, over: !!S.done,
+      winner: S.done ? sideName(S.won ? 0 : 1) : null }; }
+  // pairs: each player's own average (the game keeps one per side). A visit is credited to its thrower when the next visit starts.
+  { const _st3 = startTurn; startTurn = function () {
+      try { const z = S && S.s4; if (z && z.pair) { const w = z._who; if (w && z._vis) { const st = z.stat = z.stat || {}; const v = z._vis; const t = st[w] = st[w] || { p: 0, d: 0 };
+            t.d += v.length; t.p += v.some(d => d.bust) ? 0 : v.reduce((a, d) => a + (d.v || 0), 0); } } } catch (x) {}
+      const r = _st3.apply(this, arguments);
+      try { const z = S && S.s4; if (z && z.pair && !S.done) { z._who = S.cur === 0 ? (S.mateTurn ? S.p[0].mate.name : S.p[0].name) : S.p[1].name; z._vis = S.visit; } } catch (x) {}
+      return r; }; }
+  // the board redraws after every dart too (bust and checkout flags change mid-visit)
+  if (typeof land === 'function') { const _ld2 = land; land = function () { const r = _ld2.apply(this, arguments); try { if (S && S.s4) emit(); } catch (x) {} return r; }; }
   function emit() { let v = null; try { v = view(); window.dispatchEvent(new CustomEvent('tops:s4board', { detail: v })); } catch (x) {} chip(v); }
   /* until Experience's scoreboards land: one small chip so a sets match shows the set score (and a pairs match who's throwing). Fixed, top
      centre, under the game's own scoreboard; gone outside an S4 format match */
-  function chip(v) { try { let el = document.getElementById('s4Chip');
+  function chip(v) { try { if (window.TOPS_S4BOARDS) { board(null); const c0 = document.getElementById('s4Chip'); if (c0) c0.hidden = true; return; }   // Experience's boards are up (tc/s4boards.js): no stand-in
+      let el = document.getElementById('s4Chip');
       if (!v || v.over || !['cricket', 'killer'].includes(v.format)) board(null);
       if (!v || v.over || !['sets', 'pairs', 'cricket', 'killer'].includes(v.format)) { if (el) el.hidden = true; return; }
       if (!el) { el = document.createElement('div'); el.id = 's4Chip'; el.setAttribute('role', 'status');

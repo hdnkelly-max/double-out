@@ -238,7 +238,8 @@ TAB_CSS = r"""
 """
 
 BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
-  if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
+  if(id==='tab'&&(ST.venues.tab||{}).open===false){}
+  else if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   else   if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   if(id==='flat'){let mv=null;try{const v=API.T.homeView&&API.T.homeView();mv=v&&v.homes.find(h=>h.state==='next'&&h.canBuy)}catch(e){}
     return mv?`<button class="bcn new" data-b="flat" aria-label="Your place: you can move to the ${esc(mv.n)}"><span class="o">${ICON['home']}</span><span class="t">Move in</span></button>`:`<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`}

@@ -681,7 +681,8 @@ $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[HV];se
 const BC=[['pub',5.4],['rsa',5.2],['tab',4.8],['chip',4.7],['flat',3.8],['arena',2.6]];
 const SHORT={pub:'Kauri Arms',rsa:'RSA',tab:'TAB',chip:'Golden Fry',flat:'Home',arena:'Arena'};
 function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
-  if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
+  if(id==='tab'&&(ST.venues.tab||{}).open===false){}
+  else if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   else   if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   if(id==='flat'){let mv=null;try{const v=API.T.homeView&&API.T.homeView();mv=v&&v.homes.find(h=>h.state==='next'&&h.canBuy)}catch(e){}
     return mv?`<button class="bcn new" data-b="flat" aria-label="Your place: you can move to the ${esc(mv.n)}"><span class="o">${ICON['home']}</span><span class="t">Move in</span></button>`:`<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`}
@@ -862,7 +863,7 @@ window.TOPS_TOWN_SCENE={mount};
       week: v.week, level: lv, levelName: v.level.n, levelShort: ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'][lv] || v.level.n, bank: v.bank, pts: v.level.pts, need: next,
       nextName: levels[lv + 1] || null, tonight,
       venues: { pub: { open: true }, rsa: lv >= 1 ? { open: true } : { open: false, lock: lock(75, 'Club'), why: `Club night is members only. You need Club level: ${v.level.pts} of ${v.level.need} pts.` },
-        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
+        arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: window.TOPS_TAB_SHUT ? { open: false, lock: 'Opens soon', why: 'The TAB is shut for now. It opens in a later update.' } : { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
     };
   }
   function door(id) { const w = week(); if (!w) return null; return { id, venue: w.venues[id] || { open: true }, tonight: w.tonight.v === id ? w.tonight : null }; }
@@ -916,7 +917,7 @@ window.TOPS_TOWN_SCENE={mount};
   function betQuote() { const w = week(); if (!w || w.tonight.state !== 'live' || !w.tonight.opp) return null; const t = w.tonight, f = form(), oa = Math.round(t.opp.avg);
     const p = f.avg == null ? .5 : Math.max(.15, Math.min(.85, 1 / (1 + Math.exp(-(f.avg - oa) / 6)))), mult = Math.max(1.05, Math.round(.9 / p * 20) / 20), max = Math.max(0, Math.min(20, Math.floor(w.bank * .1)));
     const k = TOPS_S3._circ(); return { key: t.id + '|' + w.week + '|' + (k.live ? k.live.round : 0), id: t.id, round: k.live ? k.live.round : 0, wk: w.week, opp: oppOf(t), oa, me: f.avg, p, mult, max, open: rd(BETK) }; }
-  function placeBet(stake) { settleLate(); const q = betQuote(); if (!q) return { ok: false, why: 'Enter tonight first' }; stake = Math.floor(+stake || 0);
+  function placeBet(stake) { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; settleLate(); const q = betQuote(); if (!q) return { ok: false, why: 'Enter tonight first' }; stake = Math.floor(+stake || 0);
     if (q.open) return { ok: false, why: q.open.key === q.key ? 'You’re already on' : 'Your last bet hasn’t settled' };
     if (!(stake >= 1 && stake <= q.max)) return { ok: false, why: q.max < 1 ? 'Bank too low to bet' : `Stake $1 to $${q.max}` };
     const c = career(); c.bank -= stake; persist(); const b = { key: q.key, id: q.id, round: q.round, wk: q.wk, stake, mult: q.mult, pays: Math.round(stake * q.mult), opp: q.opp ? q.opp.n : '' }; wr(BETK, b);
@@ -995,7 +996,17 @@ window.TOPS_TOWN_SCENE={mount};
   // the end of a Circuit match: record your darts, settle a bet on it (after the game's own endMatch, so S.won is set)
   if (typeof endMatch === 'function' && !CAREER) { const _em = endMatch; endMatch = function () { const r = _em.apply(this, arguments); try { record(); const b = rd(BETK); if (b && S && S.s3 && S.s3.id === b.id && !S.online) settle(!!S.won, 'match'); } catch (e) { console.warn('town end', e); } return r; }; }
   // a match always starts without the town
-  if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { close('match'); return _bm.apply(this, arguments); }; }
+  if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { heldEnd('match'); close('match'); return _bm.apply(this, arguments); }; }
+  /* Q&D first-time-player test (Producer 30 Nov): Walk on reloads the page (the every-match reset) and the fresh page makes the held start once
+     the figures are in (up to 6 s). The street used to open over the menus in that gap, so it looked like Walk on had only reloaded the town and
+     it was pressed again. Now, while a held start is on its way, the street stays shut and the loading screen stays up ('Walking on…') until
+     the match begins. The cap (20 s) is past the reset's own worst case (9 s to the hub + 6 s for the figures), so the held start has run or
+     failed by then and nothing can start twice; then the menus as before. */
+  let held = false, heldT = 0;
+  function heldEnd(why) { if (!held) return; held = false; clearTimeout(heldT); try { const l = document.getElementById('loading'); if (l) l.classList.add('gone'); } catch (e) {} LOG('town_held_end', { why }); }
+  try { const f = window.TOPS_RESETTING; if (f && f.launch && Date.now() - f.t < 120000) { held = true; heldT = setTimeout(() => heldEnd('cap'), 20000);
+      const keep = () => { if (!held) return; try { const l = document.getElementById('loading'); if (l && l.classList.contains('gone')) { l.classList.remove('gone', 'ld-done'); if (window.TOPS_LOAD) TOPS_LOAD.set(.9, 'Walking on…'); } } catch (e) {} };
+      const iv = setInterval(() => { if (!held) { clearInterval(iv); return; } keep(); }, 100); } } catch (e) {}
   // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.
   // After that the menus are yours (Store and back, Locker and back don't bring the street back); the Town tab does. A match played
   // without the page reset (reset off) lands you back on the street too: the door you left is waiting in sessionStorage.
@@ -1003,6 +1014,7 @@ window.TOPS_TOWN_SCENE={mount};
   const backDue = () => { try { return !!sessionStorage.getItem(BACKK); } catch (e) { return false; } };
   let wasOpen = false, landed = false;
   setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
+    if (held) return;   /* a held start is on its way: the match, not the street */
     if (vis && !wasOpen && !T && (!landed || backDue())) { if (open('landing')) landed = true; else if (open.w) return; }
     wasOpen = vis; } catch (e) {} }, 250);
   // the way back to the street from the menus: a Town button at the front of the menus' header (a sixth tab doesn't fit a phone)

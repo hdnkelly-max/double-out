@@ -29,8 +29,8 @@
       events: [
         { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2, format: { kind: 'x01', legs: 2, pairs: 'even' } }, /* S4: a pub league: pairs nights on even weeks (singles on odd weeks, so the first night stays singles) */
         /* S4 (?s4=1, Producer 29 Nov): Pub nights in other formats. Money, XP and a trophy; no ranking points and they don't count toward moving up (noRank) */
-        { id: 'pub_killer', n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
-        { id: 'pub_cricket', n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
+        { id: 'pub_killer', off: true, n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
+        { id: 'pub_cricket', off: true, n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
         { id: 'kauri_cup', n: 'The Kauri Cup', where: 'The Kauri Arms', kind: 'ko', size: 16, entry: 10, travel: 0, purse: 600, pts: 150, every: 4, jump: true, field: 2 }
       ] },
     { id: 'club', n: 'Club', s: 'RSA club nights, interclub and the association Open', avg: 65, legs: 3, need: 150, minEv: 2,
@@ -80,12 +80,18 @@
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
         { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        /* S4: the Premier League play-offs (one night, week 22): the league table's top four after the last league night (tc/s4league.js
+           sets c.pl.top4 for you). Semis and a final, first to 10. Not on the calendar for anyone outside the top four. */
+        { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
         { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
         { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
         { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 4, field: -5, tier: 5, s4: true },
         { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } }
       ] }
   ];
+  // events marked off (S4 Killer / Cricket nights, Hayden 30 Nov) leave every level's list, so no cost, budget, reserve or calendar reads them;
+  // eventOf still finds them for an old save that booked one
+  const INERT = {}; LEVELS.forEach((L, i) => { L.events = L.events.filter(e => { if (!e.off) return true; INERT[e.id] = Object.assign({ level: i }, e); return false; }); });
   // Pro Tour and Trans-Tasman pay prize money into the Order of Merit (two-year, real PDC style), not points
   const OOM_BY_MONEY = { card: true, tt: true };
 
@@ -95,7 +101,7 @@
     const L = LEVELS[level], k = rounds <= 1 ? 1 : round / (rounds - 1); // 0..1
     return Math.round(L.avg + (field || 0) - 6 + 12 * k);
   }
-  const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return null; };
+  const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return INERT[id] ? Object.assign({}, INERT[id]) : null; };
   const cost = e => e.entry + e.travel;
   const shareTotal = size => { let t = 0; ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128'].forEach((f, i) => { const cnt = i === 0 ? 1 : Math.pow(2, i - 1); if (Math.pow(2, i) <= size) t += PURSE_SPLIT[f] * cnt; }); return t; };
   const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (PURSE_SPLIT[fin] || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
@@ -115,7 +121,9 @@
   const cardWon = fin => (S4 ? CARD_FINS_S4 : CARD_FINS).includes(fin);
   const cardBar = () => S4 ? { round: 'L16', short: 'last 16', phrase: 'a last-16 finish' } : { round: 'SF', short: 'semi-final', phrase: 'a semi-final' };
   const atOf = e => S4 && e.s4at != null ? e.s4at : (e.at || 0);   // the week of the year a yearly event is on (the Worlds 0 = weeks 52, 104 ...)
-  const live4 = e => !e.s4 || S4;
+  /* Hayden 30 Nov (Producer 10:12): no Killer and no Cricket in Season 4, 501 only (pairs and sets of 501 are fine). The two pub nights
+     carry off: true and are never on the calendar; their format code stays in the game, inert. */
+  const live4 = e => !e.off && (!e.s4 || S4);
   // is this event on this week? yearly events on their week once per edition; a span event (Premier League nights) every N weeks inside its
   // weeks of the year; everything else: every N weeks, open that week and the next
   const onWeek = (c, e, w) => { w = w == null ? c.week : w; if (!live4(e)) return false;
@@ -129,7 +137,7 @@
     // events every 2-6 weeks are open for two weeks (the week and the one after); a yearly event (every 52: the Worlds, Q-School) runs on
     // ONE week a year; finishing any event moves the week on, so it can't be entered twice (Q&D P1: on weeks 52 and 53 a World Champion could book and win the Worlds again straight away)
     return L.events.filter(e => onWeek(c, e)
-      && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card))
+      && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card) && !(e.needPl && !(c.pl && c.pl.top4 && c.pl.season === Math.floor((c.week - 1) / 52))))
       .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}))
       .concat(qsInvite(c));
   }
@@ -171,6 +179,11 @@
     const r = lv.rounds[lv.round];
     if (r === 'G') {
       lv.g = lv.g || { w: 0, p: 0 }; lv.g.p++; if (won) lv.g.w++; lv.results.push({ r, won });
+      /* S4 (?s4=1): a real round robin. All three group games are played and the TABLE decides who goes through (the top 2 of 4, on
+         points, then leg difference: tc/formats.js group). The page fills lv.gThrough from the table before the third result
+         (tc/s4groups.js); without it (the pacing harness) 2 wins of 3 go through, as before. */
+      if (S4) { if (lv.g.p < 3) return { next: true, group: lv.g }; const through = lv.gThrough != null ? !!lv.gThrough : lv.g.w >= 2; delete lv.gThrough;
+        if (through) { lv.round++; return { next: true, group: lv.g, through: true }; } return finish(c, 'G'); }
       if (lv.g.w >= 2) { lv.round++; return { next: true }; }
       if (lv.g.p - lv.g.w >= 2) return finish(c, 'G');
       return { next: true, group: lv.g };
@@ -323,6 +336,40 @@
       return { ok: true, from: c.week, to: c.week, skipped: 0, fallback: true, fromLevel: 5, qsWeek: to, up }; }
     const from = c.week; c.week = to; return { ok: true, from, to, skipped: to - from };
   }
+  /* S4 Palace season screen: "Skip to {next big night}" (Experience's wip/s4/palace-season; Engine wires the button). Rest weeks straight to
+     a chosen event's week at your level, playing nothing in between. Guards (Experience/ChatGPT asked Career for them):
+     - never past the Worlds: a skip can land ON the Worlds week, never beyond it, so the Worlds can't be skipped by a skip;
+     - no money moves: nothing is booked, played or paid on the way (bank, history and points unchanged); a Premier League night skipped
+       is played without you by tc/s4league.js (0 points), exactly like any missed night;
+     - the Worlds stay affordable: no skip while the tour budget is below the Worlds trip (entry + travel; play the tour to earn it);
+     - nothing live, and only to an event that is really on later this season at your level.
+     skipPlan(c, id) = the button's state {ok, to, weeks, why} before the tap; skipTo(c, id) does it. */
+  function skipPlan(c, id) {
+    if (!S4) return { ok: false, why: 'Season 4 only' };
+    if (c.live) return { ok: false, why: 'Finish the event you are in first' };
+    if ((c.bets || []).length) return { ok: false, why: 'A TAB bet is still open' };   // bets are only on a live event, so this is a backstop
+    const e = eventOf(id), L = LEVELS[c.level]; const atL = x => L.events.some(y => y.id === x); if (!e || !atL(id)) return { ok: false, why: 'Not an event at your level' };
+    const on = w => calendar(Object.assign({}, c, { week: w })).some(x => x.id === id);
+    let to = null; for (let w = c.week + 1; w <= c.week + 52; w++) if (on(w)) { to = w; break; }
+    if (to == null) return { ok: false, why: e.n + ' is not on again this season' };
+    const wd = eventOf('worlds'); if (wd && atL('worlds') && id !== 'worlds') { let ww = null; for (let w = c.week; w <= c.week + 52; w++) if (onWeek(c, wd, w)) { ww = w; break; }
+      if (ww != null && to > ww) return { ok: false, to, why: 'The Worlds come first (week ' + ((ww - 1) % 52 + 1) + ')' }; }
+    if (wd && atL('worlds')) { const need = costFor(c, wd); if (c.bank < need) return { ok: false, to, why: 'Play on: the Worlds trip is $' + need.toLocaleString() + ' and the tour budget is $' + Math.round(c.bank).toLocaleString() }; }
+    // what the skip passes (ChatGPT: Career owns the calendar, so the plan says what you'd miss, not Engine): the big nights in the weeks
+    // skipped (yearly events and Premier League nights, a two-week PL window counted once), the routine tour weeks, and the play-offs:
+    // 'qualified' = you're in them and the skip forfeits your place; 'possible' = the league isn't decided yet and the skip passes week 22.
+    // warn = show a confirm (a big night or a play-off place is passed); a routine-only skip needs none.
+    const passes = []; let routine = 0;
+    for (let w = c.week; w < to; w++) { const cw = calendar(Object.assign({}, c, { week: w })); let big = false;
+      cw.forEach(x => { if (x.every >= 52 || x.span) { big = true; if (!passes.some(q => q.id === x.id && q.w >= w - 1)) passes.push({ id: x.id, n: x.n, week: (w - 1) % 52 + 1, w }); } });
+      if (!big && cw.length) routine++; }
+    const se = Math.floor((c.week - 1) / 52), pw = eventOf('pl_playoffs'); let playoffs = null;
+    if (pw && atL('pl_playoffs')) { if (passes.some(q => q.id === 'pl_playoffs')) playoffs = 'qualified';
+      else { const at = se * 52 + atOf(pw), decided = !!(c.pl && c.pl.season === se && c.pl.L && c.pl.L.playoff); if (c.week <= at && to > at && !decided) playoffs = 'possible'; } }
+    const missed = { premierLeague: passes.filter(q => q.id === 'pl_night').length, majors: passes.filter(q => q.id !== 'pl_night').map(q => ({ id: q.id, n: q.n, week: q.week })), routine, playoffs };
+    return { ok: true, to, weeks: to - c.week, why: null, passes: passes.map(q => ({ id: q.id, n: q.n, week: q.week })), missed, warn: !!(passes.length || playoffs) };
+  }
+  function skipTo(c, id) { const p = skipPlan(c, id); if (!p.ok) return p; const from = c.week; c.booked = null; c.week = p.to; return { ok: true, from, to: p.to, skipped: p.to - from }; }
   // Broke and nothing affordable on: a recovery entry books one eligible event this week with no cash up front, capped at the cheapest
   // event on (entry + travel). It goes on the same debt as the hardship advance (half of each prize pays it back), normal prize and points,
   // and it stays available after a loss, so being broke is never a new dead end. The cap is per entry (that one cheapest trip); the total
@@ -337,6 +384,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
