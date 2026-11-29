@@ -331,6 +331,26 @@
       return { ok: true, from: c.week, to: c.week, skipped: 0, fallback: true, fromLevel: 5, qsWeek: to, up }; }
     const from = c.week; c.week = to; return { ok: true, from, to, skipped: to - from };
   }
+  /* S4 Palace season screen: "Skip to {next big night}" (Experience's wip/s4/palace-season; Engine wires the button). Rest weeks straight to
+     a chosen event's week at your level, playing nothing in between. Guards (Experience/ChatGPT asked Career for them):
+     - never past the Worlds: a skip can land ON the Worlds week, never beyond it, so the Worlds can't be skipped by a skip;
+     - no money moves: nothing is booked, played or paid on the way (bank, history and points unchanged); a Premier League night skipped
+       is played without you by tc/s4league.js (0 points), exactly like any missed night;
+     - the Worlds stay affordable: no skip while the tour budget is below the Worlds trip (entry + travel; play the tour to earn it);
+     - nothing live, and only to an event that is really on later this season at your level.
+     skipPlan(c, id) = the button's state {ok, to, weeks, why} before the tap; skipTo(c, id) does it. */
+  function skipPlan(c, id) {
+    if (c.live) return { ok: false, why: 'Finish the event you are in first' };
+    const e = eventOf(id), L = LEVELS[c.level]; const atL = x => L.events.some(y => y.id === x); if (!e || !atL(id)) return { ok: false, why: 'Not an event at your level' };
+    const on = w => calendar(Object.assign({}, c, { week: w })).some(x => x.id === id);
+    let to = null; for (let w = c.week + 1; w <= c.week + 52; w++) if (on(w)) { to = w; break; }
+    if (to == null) return { ok: false, why: e.n + ' is not on again this season' };
+    const wd = eventOf('worlds'); if (wd && atL('worlds') && id !== 'worlds') { let ww = null; for (let w = c.week; w <= c.week + 52; w++) if (onWeek(c, wd, w)) { ww = w; break; }
+      if (ww != null && to > ww) return { ok: false, to, why: 'The Worlds come first (week ' + ((ww - 1) % 52 + 1) + ')' }; }
+    if (wd && atL('worlds')) { const need = costFor(c, wd); if (c.bank < need) return { ok: false, to, why: 'Play on: the Worlds trip is $' + need.toLocaleString() + ' and the tour budget is $' + Math.round(c.bank).toLocaleString() }; }
+    return { ok: true, to, weeks: to - c.week };
+  }
+  function skipTo(c, id) { const p = skipPlan(c, id); if (!p.ok) return p; const from = c.week; c.booked = null; c.week = p.to; return { ok: true, from, to: p.to, skipped: p.to - from }; }
   // Broke and nothing affordable on: a recovery entry books one eligible event this week with no cash up front, capped at the cheapest
   // event on (entry + travel). It goes on the same debt as the hardship advance (half of each prize pays it back), normal prize and points,
   // and it stays available after a loss, so being broke is never a new dead end. The cap is per entry (that one cheapest trip); the total
@@ -345,6 +365,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
