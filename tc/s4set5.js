@@ -64,7 +64,27 @@
     // after the action (Buy & equip, Equip or the lock card) so the action stays in the first view
     const actCard = act && (act.closest('.rb-card') && act.closest('.rb-card').parentElement === scr ? act.closest('.rb-card') : act);
     (actCard && actCard.parentElement === scr ? actCard : hero).after(el); }
-  try { const go = () => { try { compareShape(); } catch (e) { console.warn('s4 set5 compare', e); } };
+
+  /* ---------- 4+5 the two once-a-year nights on the Circuit, in the poster voice (set 5). In place, on the game's own cards:
+     Trans-Tasman: a gold ONCE A YEAR · BRISBANE tag and the selling line under the title (the card's own numbers and Book stay).
+     Q-School (waiting for it): the rest card becomes a Q-School poster card: art, WEEK n · IN n WEEKS, ONE TOUR CARD, the facts from
+     the event (semi-final = Tour Card, played at your level, entry + travel), what you have against the cost, and the game's own button. ---------- */
+  function postersShape() {
+    const scr = document.querySelector('#rbMain .rb-scr'); if (!scr) return; const C = window.TOPS_CIRCUIT; let c = null; try { c = career(); } catch (e) {}
+    scr.querySelectorAll('.s4h-post').forEach(p => { const h = p.querySelector('h3'); if (!h || p.dataset.s5 || !/^Trans-Tasman Championship$/i.test(h.textContent.trim())) return; p.dataset.s5 = '1';
+      const tg = p.querySelector('.s4h-tags'); if (tg) tg.insertAdjacentHTML('afterbegin', '<span class="s4h-tag s5gold">Once a year · Brisbane</span>');
+      h.insertAdjacentHTML('afterend', '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>'); const wy = p.querySelector('.s4h-why'); if (wy) wy.hidden = true; });
+    const rc = scr.querySelector('.s3-restback'); if (rc && !rc.dataset.s5 && /Q-School is in week (\d+)/.test(rc.textContent) && C) { rc.dataset.s5 = '1';
+      const wk = +RegExp.$1, ev = C.eventOf && C.eventOf('qschool'), k = c && c.circuit, now = (k && k.week) || 0, bank = (c && c.bank) || 0;
+      const cost = ev ? (ev.entry || 0) + (ev.travel || 0) : 0, togo = Math.max(0, cost - bank), pc = cost ? Math.min(100, bank / cost * 100) : 0, btn = rc.querySelector('button');
+      const keep = btn ? btn : null; rc.classList.add('s5qs');
+      rc.innerHTML = `<div class="s5qart" style="background-image:url(assets/cards/art/rd_qschool.webp)"><span class="tagp k">Week ${wk}${wk > now ? ' · in ' + (wk - now) + ' week' + (wk - now === 1 ? '' : 's') : ''}</span><h4>Q-School<br><em>One Tour Card.</em></h4></div>`
+        + `<p class="s5ql">Optional. Reach the semi-finals${ev && ev.where ? ' in ' + esc(ev.where) : ''} and you're on the Pro Tour from a UK base. The DPNZ Tour runs every week while you wait.</p>`
+        + `<div class="s5qc"><div class="red"><small>Semi-final</small><b>TOUR CARD</b><span>Pro Tour, UK</span></div><div><small>Played at</small><b>YOUR LEVEL</b><span>field to match</span></div>${cost ? `<div class="gold"><small>Cost</small><b>${cash(cost)}</b><span>with travel</span></div>` : ''}</div>`
+        + (cost ? `<div class="s5qs-sv"><span>You have ${cash(bank)} in the tour budget</span><b>${togo ? cash(togo) + ' to go' : 'Covered'}</b></div><div class="s5qs-bar"><i style="width:${pc.toFixed(0)}%"></i></div>` : '');
+      if (keep) rc.appendChild(keep); }
+  }
+  try { const go = () => { try { compareShape(); } catch (e) { console.warn('s4 set5 compare', e); } try { postersShape(); } catch (e) { console.warn('s4 set5 posters', e); } };
     const watch = () => { const m = document.getElementById('rbMain'); if (!m || m.dataset.s5w) return; m.dataset.s5w = '1'; new MutationObserver(() => requestAnimationFrame(go)).observe(m, { childList: true, subtree: true }); go(); };
     setInterval(watch, 600); } catch (e) {}
 

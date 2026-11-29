@@ -62,3 +62,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
 #login .s4p-iab .k{display:inline-block;padding:2px 7px;border-radius:6px;background:#2a2c33;font-weight:800;color:#fff}
 #login .s4p-iab .s4p-copy{min-height:48px;border-radius:12px;border:0;background:#fff;color:#14151a;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 #login .s4p-iab .s4p-copy.ok{background:#2b8a3e;color:#fff}
+/* top bar: a long level name ('Trans-Tasman · Week 2') pushed the level ring under TOWN. The ring keeps its 42 px; the line ellipses */
+#rbApp.s4h .rb-me{grid-template-columns:42px minmax(0,1fr)!important}
+#rbApp.s4h .rb-me #s4hSub{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:370px){#rbApp.s4h #rbBank{font-size:21px!important;padding:0 9px;gap:5px}#rbApp.s4h #rbBank::before{width:13px;height:13px}#rbApp.s4h .rb-hd{gap:7px}#rbApp.s4h .rb-hd #s4TownBtn{width:42px}}
