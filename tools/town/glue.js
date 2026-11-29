@@ -176,7 +176,17 @@
   // the end of a Circuit match: record your darts, settle a bet on it (after the game's own endMatch, so S.won is set)
   if (typeof endMatch === 'function' && !CAREER) { const _em = endMatch; endMatch = function () { const r = _em.apply(this, arguments); try { record(); const b = rd(BETK); if (b && S && S.s3 && S.s3.id === b.id && !S.online) settle(!!S.won, 'match'); } catch (e) { console.warn('town end', e); } return r; }; }
   // a match always starts without the town
-  if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { close('match'); return _bm.apply(this, arguments); }; }
+  if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { heldEnd('match'); close('match'); return _bm.apply(this, arguments); }; }
+  /* Q&D first-time-player test (Producer 30 Nov): Walk on reloads the page (the every-match reset) and the fresh page makes the held start once
+     the figures are in (up to 6 s). The street used to open over the menus in that gap, so it looked like Walk on had only reloaded the town and
+     it was pressed again. Now, while a held start is on its way, the street stays shut and the loading screen stays up ('Walking on…') until
+     the match begins. The cap (20 s) is past the reset's own worst case (9 s to the hub + 6 s for the figures), so the held start has run or
+     failed by then and nothing can start twice; then the menus as before. */
+  let held = false, heldT = 0;
+  function heldEnd(why) { if (!held) return; held = false; clearTimeout(heldT); try { const l = document.getElementById('loading'); if (l) l.classList.add('gone'); } catch (e) {} LOG('town_held_end', { why }); }
+  try { const f = window.TOPS_RESETTING; if (f && f.launch && Date.now() - f.t < 120000) { held = true; heldT = setTimeout(() => heldEnd('cap'), 20000);
+      const keep = () => { if (!held) return; try { const l = document.getElementById('loading'); if (l && l.classList.contains('gone')) { l.classList.remove('gone', 'ld-done'); if (window.TOPS_LOAD) TOPS_LOAD.set(.9, 'Walking on…'); } } catch (e) {} };
+      const iv = setInterval(() => { if (!held) { clearInterval(iv); return; } keep(); }, 100); } } catch (e) {}
   // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.
   // After that the menus are yours (Store and back, Locker and back don't bring the street back); the Town tab does. A match played
   // without the page reset (reset off) lands you back on the street too: the door you left is waiting in sessionStorage.
@@ -184,6 +194,7 @@
   const backDue = () => { try { return !!sessionStorage.getItem(BACKK); } catch (e) { return false; } };
   let wasOpen = false, landed = false;
   setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
+    if (held) return;   /* a held start is on its way: the match, not the street */
     if (vis && !wasOpen && !T && (!landed || backDue())) { if (open('landing')) landed = true; else if (open.w) return; }
     wasOpen = vis; } catch (e) {} }, 250);
   // the way back to the street from the menus: a Town button at the front of the menus' header (a sixth tab doesn't fit a phone)

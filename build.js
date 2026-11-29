@@ -33,7 +33,7 @@ const s3c=fs.existsSync('tc/s3.js')?`<script>${fs.readFileSync('tc/circuit.js','
 /* S4 HOME LADDER (Career): pure functions over career().home; window.TOPS_HOME only with ?s4=1, inert without it */
 const s4h=fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'';/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
 /* S4 EVERY FORMAT (Career, Producer 29 Nov: in the branch, Q&D releases it): the match-rules engine, pure functions; it only sets window.TOPS_FORMATS when ?s4=1 is on, so without the flag it is inert */
-const s4f=fs.existsSync('tc/formats.js')?`<script>${fs.readFileSync('tc/formats.js','utf8')}\n${fs.existsSync('tc/s4match.js')?fs.readFileSync('tc/s4match.js','utf8'):''}\n${fs.existsSync('tc/living.js')?fs.readFileSync('tc/living.js','utf8'):''}</script>\n`:'';   /* + tc/s4match.js: the formats in the real match, also ?s4=1 only *//* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
+const s4f=fs.existsSync('tc/formats.js')?`<script>${fs.readFileSync('tc/formats.js','utf8')}\n${fs.existsSync('tc/s4match.js')?fs.readFileSync('tc/s4match.js','utf8'):''}\n${['tc/boards.js','tc/s4boards.js'].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n')}\n${['tc/living.js','tc/s4groups.js','tc/s4league.js','tc/tab.js','tc/towncareer.js'].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n')}</script>\n`:'';   /* + tc/s4match.js: the formats in the real match, also ?s4=1 only *//* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
 const dg=fs.existsSync('dartgeo.json')?`<script>window.TOPS_DG_RAW=${fs.readFileSync('dartgeo.json','utf8')}</script>\n`:'';
 // collectibles (cards, packs, cabinet, exhibitions): tc/
 const tcf=n=>fs.existsSync('tc/'+n)?fs.readFileSync('tc/'+n,'utf8'):'';
@@ -57,7 +57,13 @@ const s4bg=fs.existsSync('tc/s4bug.js')?`<style>${fs.readFileSync('tc/s4bug.css'
 const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4bg;
+/* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
+const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
+const s4s3=fs.existsSync('tc/s4set3.js')?`<style>${fs.readFileSync('tc/s4set3.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set3.js','utf8')}</script>\n`:'';
+const s4s4=fs.existsSync('tc/s4set4.js')?`<style>${fs.readFileSync('tc/s4set4.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set4.js','utf8')}</script>\n`:'';
+const s4ftp=fs.existsSync('tc/s4ftp.js')?`<script>${fs.readFileSync('tc/s4ftp.js','utf8')}</script>\n`:'';
+const s4s2=fs.existsSync('tc/s4set2.js')?`<style>${fs.readFileSync('tc/s4set2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set2.js','utf8')}</script>\n`:'';
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

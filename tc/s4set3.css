@@ -1,0 +1,133 @@
+/* S4 older screens, set 3 (Locker Cards, Binder, Locker Trophies, Cabinet), behind the S4 flag: only under classes tc/s4set3.js sets. */
+#rbApp .s4c3,#rbApp .s4t3,.tc-sheet.s4b3,.tc-sheet.s4k3{--z-card:#14161b;--z-card2:#1b1e24;--z-line:rgba(255,255,255,.08);--z-ink:#f2f2f2;--z-mut:#8f929a;--z-sub:#a3a6ad;--z-red:#e1262d;--z-gold:#e9c46a;
+  --z-hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--z-hb:Inter,Barlow,system-ui,-apple-system,sans-serif}
+#rbApp .s4c3-gone,.tc-sheet .s4k3-gone{display:none!important}
+/* ---- 1 Locker > Cards ---- */
+#rbApp .s4c3-pack{position:relative;display:flex;gap:14px;align-items:center;min-height:180px;padding:16px 14px 16px 6px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(90% 120% at 18% 50%,#2a1a20,var(--z-card) 60%);border:1px solid var(--z-line)}
+#rbApp .s4c3-fan{position:relative;flex:0 0 132px;height:150px;overflow:visible}
+#rbApp .s4c3-fan i{position:absolute;left:30px;top:8px;width:80px;height:118px;border-radius:9px;background:#0c2e22 url(assets/cards/back.webp) center/cover;box-shadow:0 10px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12)}
+#rbApp .s4c3-fan i:nth-child(1){transform:rotate(-14deg) translate(-16px,8px)}#rbApp .s4c3-fan i:nth-child(2){transform:rotate(-3deg)}#rbApp .s4c3-fan i:nth-child(3){transform:rotate(9deg) translate(16px,6px)}
+#rbApp .s4c3-px{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#rbApp .s4c3-k,#rbApp .s4t3-k{display:block;font:800 10.5px/1.1 var(--z-hb);letter-spacing:.14em;text-transform:uppercase;color:var(--z-sub)}
+#rbApp .s4c3-px>b{font:400 34px/.9 var(--z-hd);letter-spacing:.03em;text-transform:uppercase;color:var(--z-ink)}
+#rbApp .s4c3-px>span:not(.s4c3-k){font:600 12.5px/1.35 var(--z-hb);color:#b5b7bd}
+#rbApp .s4c3-pa{margin-top:6px}
+#rbApp .s4c3-pa .s4c3-open{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--z-red);box-shadow:0 8px 20px rgba(225,38,45,.3);color:#fff;font:400 21px/1 var(--z-hd);letter-spacing:.06em;text-transform:uppercase;clip-path:none}
+#rbApp .s4c3-pa .s4c3-open b{font:inherit}
+#rbApp .s4c3-ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(10,11,14,.55);border:1.5px solid rgba(255,255,255,.55);color:#fff;font:400 18px/1 var(--z-hd);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#rbApp .s4c3-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rbApp .s4c3-tile{position:relative;display:flex;align-items:flex-start;min-height:104px;padding:12px;border-radius:14px;background:var(--z-card);border:1px solid var(--z-line);overflow:hidden;text-align:left;color:var(--z-ink);cursor:pointer}
+#rbApp .s4c3-tile>span{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;min-width:0;max-width:72%}
+#rbApp .s4c3-tile b{font:400 25px/.95 var(--z-hd);letter-spacing:.04em;text-transform:uppercase}
+#rbApp .s4c3-tile small{font:600 12px/1.3 var(--z-hb);color:#b5b7bd}
+#rbApp .s4c3-ta{position:absolute;right:-10px;bottom:-14px;width:62px;height:90px;border-radius:8px;background:#111 center/cover no-repeat;transform:rotate(12deg);box-shadow:0 8px 16px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12)}
+#rbApp .s4c3-ta.s4c3-back{background-image:url(assets/cards/back.webp)}
+#rbApp .s4c3-lab{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 8px;font:800 10.5px/1.2 var(--z-hb);letter-spacing:.14em;text-transform:uppercase;color:var(--z-sub)}
+#rbApp .s4c3-lab em{font-style:normal;color:var(--z-ink)}
+#rbApp .s4c3-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#rbApp .s4c3-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 4px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:#d6d7db;text-align:center;cursor:pointer}
+#rbApp .s4c3-slot b{font:400 20px/.95 var(--z-hd);letter-spacing:.04em;text-transform:uppercase}
+#rbApp .s4c3-slot small{font:800 9.5px/1.2 var(--z-hb);letter-spacing:.08em;text-transform:uppercase;color:var(--z-mut)}
+#rbApp .s4c3-slot.on{border-style:solid;border-color:rgba(255,255,255,.3);background:var(--z-card2)}
+#rbApp .s4c3-slot.on small{color:var(--z-gold);text-transform:none;letter-spacing:.01em;font-size:11px}
+#rbApp .s4c3-note{margin:10px 0 0;font:600 12px/1.4 var(--z-hb);color:var(--z-sub)}
+/* ---- 3 Locker > Trophies ---- */
+#rbApp .s4t3 .s4t3-hero{height:auto!important;min-height:180px;border-radius:16px;overflow:hidden}
+#rbApp .s4t3 .s4t3-hero .rb-tx{position:absolute;left:16px;right:16px;bottom:auto;top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#rbApp .s4t3 .s4t3-hero .rb-sh2{background:linear-gradient(90deg,rgba(10,11,14,.9) 0,rgba(10,11,14,.55) 55%,rgba(10,11,14,.15) 100%)!important}
+#rbApp .s4t3-h{font:400 46px/.9 var(--z-hd);letter-spacing:.03em;text-transform:uppercase;color:#fff}
+#rbApp .s4t3-h em{font-style:normal;color:var(--z-gold)}
+#rbApp .s4t3-open{margin-top:14px}
+#rbApp .s4t3-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto 14px;align-items:center;gap:10px;width:100%;min-height:96px;padding:8px 12px 8px 10px;border-radius:14px;background:var(--z-card);border:1.5px solid transparent;color:var(--z-ink);text-align:left;cursor:pointer}
+#rbApp .s4t3-tr{width:64px;height:80px;background:center/contain no-repeat;filter:brightness(0) opacity(.85)}
+#rbApp .s4t3-row.cur{border-color:var(--z-gold);background:linear-gradient(90deg,rgba(233,196,106,.12),var(--z-card) 60%)}
+#rbApp .s4t3-row.cur .s4t3-tr,#rbApp .s4t3-row.won .s4t3-tr{filter:none}
+#rbApp .s4t3-x{display:flex;flex-direction:column;gap:2px;min-width:0}
+#rbApp .s4t3-x small{font:800 10.5px/1.2 var(--z-hb);letter-spacing:.12em;text-transform:uppercase;color:var(--z-mut)}
+#rbApp .s4t3-row.cur .s4t3-x small,#rbApp .s4t3-row.won .s4t3-x small{color:var(--z-gold)}
+#rbApp .s4t3-x b{font:400 24px/.95 var(--z-hd);letter-spacing:.03em;text-transform:uppercase}
+#rbApp .s4t3-row.off .s4t3-x b{color:#cfd0d4}
+#rbApp .s4t3-x .s4t3-sub{font:600 11.5px/1.3 var(--z-hb);letter-spacing:0;text-transform:none;color:var(--z-sub)}
+#rbApp .s4t3-lv{font:400 17px/1 var(--z-hd);letter-spacing:.06em;text-transform:uppercase;color:var(--z-mut);text-align:right;max-width:64px}
+#rbApp .s4t3-ch{font:400 22px/1 var(--z-hb);color:var(--z-mut)}
+/* ---- 2 Binder ---- */
+.tc-sheet.s4b3{background:#0a0b0e;color:var(--z-ink);font-family:var(--z-hb)}
+.tc-sheet.s4b3 .tc-sh-in{padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.tc-sheet.s4b3 .tc-x,.tc-sheet.s4k3 .tc-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--z-line);background:rgba(20,22,27,.92);font-size:16px;color:#eee}
+.tc-sheet.s4b3 .tcpk__kicker{font:800 10.5px/1 var(--z-hb);letter-spacing:.16em;text-transform:uppercase;color:var(--z-mut)}
+.tc-sheet.s4b3 .tc-h{margin:6px 56px 12px 0;font:400 44px/.9 var(--z-hd);letter-spacing:.04em;text-transform:uppercase;color:var(--z-ink)}
+.s4b3 .s4b3-meter{padding:14px;border-radius:14px;background:var(--z-card);border:1px solid var(--z-line);margin-bottom:12px}
+.s4b3 .s4b3-mt{display:flex;align-items:baseline;gap:6px}
+.s4b3 .s4b3-mt>b{font:400 54px/.85 var(--z-hd);color:var(--z-ink)}
+.s4b3 .s4b3-mt>span{font:400 26px/1 var(--z-hd);color:var(--z-mut)}
+.s4b3 .s4b3-mt .tc-whatbtn{margin:0 0 0 auto;align-self:center;background:none;border:0;padding:6px 0;color:#ff8d92;font:700 13px/1 var(--z-hb)}
+.s4b3 .s4b3-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.s4b3 .s4b3-sets>div{min-width:0}
+.s4b3 .s4b3-sets b{display:block;font:400 17px/1 var(--z-hd);letter-spacing:.04em;text-transform:uppercase;color:var(--z-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s4b3 .s4b3-sets small{display:block;margin:3px 0 5px;font:600 11.5px/1 var(--z-hb);color:var(--z-sub)}
+.s4b3 .s4b3-sets i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,#f2f2f2 var(--p),#2a2d35 0)}
+.tc-sheet.s4b3 .tc-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}
+.tc-sheet.s4b3 .tc-chips::-webkit-scrollbar{display:none}
+.tc-sheet.s4b3 .tc-chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--z-card2);color:#d6d7db;font:700 13px/1 var(--z-hb);white-space:nowrap}
+.tc-sheet.s4b3 .tc-chips button[aria-pressed="true"]{background:var(--z-ink);color:#111}
+.tc-sheet.s4b3 .tc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;--card-w:min(calc((100vw - 44px) / 3),140px);padding-top:4px}
+.tc-sheet.s4b3 .tc-grid .tc.is-locked{filter:brightness(.6)}
+.tc-sheet.s4b3 .tc-grid .tc-lockno{font:400 18px/1 var(--z-hd)!important;letter-spacing:.04em;color:#8f929a}
+.tc-sheet.s4b3 .tc-grid .tc-lockno em{font:800 9px/1.2 var(--z-hb)!important;letter-spacing:.08em;color:#6c6f77}
+.tc-sheet.s4b3 .tc-tradebtn{margin:0 0 12px}
+/* ---- 4 Cabinet ---- */
+.tc-sheet.s4k3{background:radial-gradient(120% 60% at 50% 0,#2a1b10,#0c0806 70%);color:var(--z-ink)}
+.tc-sheet.s4k3 .tc-sh-in{padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.s4k3 .s4k3-hd{display:flex;align-items:flex-start;gap:10px;margin-right:56px}
+.s4k3 .s4k3-hd>div{flex:1;min-width:0}
+.s4k3 .s4k3-k{display:block;font:800 10.5px/1 var(--z-hb);letter-spacing:.16em;text-transform:uppercase;color:#b59c7e}
+.s4k3 .s4k3-hd h2{margin:6px 0 0;font:400 44px/.9 var(--z-hd);letter-spacing:.04em;text-transform:uppercase;color:#fff}
+.s4k3 .s4k3-n{margin-top:12px;font:400 32px/1 var(--z-hd);color:#9b8a76}
+.s4k3 .s4k3-n em{font-style:normal;color:var(--z-gold)}
+.s4k3 .s4k3-case{margin-top:14px;padding:10px 10px 4px;border-radius:10px;background:linear-gradient(180deg,#3a2414,#1f130a);box-shadow:inset 0 0 0 6px #6b4528,inset 0 0 0 8px #2a190d,inset 0 0 40px rgba(0,0,0,.8),0 18px 30px rgba(0,0,0,.6)}
+.s4k3 .s4k3-shelf{position:relative;display:flex;justify-content:center;gap:4px;padding:4px 4px 12px;margin-bottom:8px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.1) 70%)}
+.s4k3 .s4k3-shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:2px;background:linear-gradient(180deg,#8a5d38,#4a2f19);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.s4k3 .s4k3-t{position:relative;flex:0 0 calc((100% - 8px)/3);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:150px;padding:0 0 8px;border:0;background:none;color:inherit;cursor:default}
+.s4k3 .s4k3-t.won{cursor:pointer}
+.s4k3 .s4k3-spot{position:absolute;left:8%;right:8%;top:0;bottom:6px;background:radial-gradient(60% 55% at 50% 30%,rgba(255,214,150,.16),transparent 70%);pointer-events:none}
+.s4k3 .s4k3-t img{position:relative;max-width:90%;max-height:112px;object-fit:contain;filter:brightness(0) opacity(.7)}
+.s4k3 .s4k3-t.won img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.s4k3 .s4k3-t.next img{filter:brightness(.62) saturate(.9) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.s4k3 .s4k3-t.next .s4k3-spot,.s4k3 .s4k3-t.won .s4k3-spot{background:radial-gradient(60% 55% at 50% 30%,rgba(255,214,150,.32),transparent 72%)}
+.s4k3 .s4k3-t em{position:relative;margin-top:4px;padding:2px 6px;border-radius:4px;background:var(--z-gold);color:#1a1408;font:800 9.5px/1.2 var(--z-hb);font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.s4k3 .s4k3-t em.n{position:absolute;top:6px;right:8px;background:rgba(0,0,0,.6);color:var(--z-gold)}
+.s4k3 .s4k3-t small{position:relative;margin-top:3px;font:400 15px/1 var(--z-hd);letter-spacing:.06em;text-transform:uppercase;color:#cdb9a0}
+.s4k3 .s4k3-t:not(.won):not(.next) small{color:#8a7a68}
+.s4k3 .s4k3-t.sel{outline:2px solid var(--z-gold);outline-offset:-2px;border-radius:8px}
+.s4k3 .s4k3-stand{margin-top:14px}
+.s4k3 .s4k3-cards{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:none}
+.s4k3 .s4k3-cards{--card-w:84px}
+.s4k3 .s4k3-cards .tc{position:relative!important;flex:none;transform:none!important;left:auto!important;top:auto!important}
+.tc-sheet.s4k3 .tc-cabinfo{margin-top:12px}
+.tc-sheet.s4k3 .tc-cabinfo .tcpk__kicker{color:#b59c7e}
+@media (max-width:370px){.s4k3 .s4k3-t{height:132px}.s4k3 .s4k3-t img{max-height:96px}#rbApp .s4c3-fan{flex-basis:112px}#rbApp .s4c3-fan i{left:20px;width:70px;height:104px}#rbApp .s4c3-px>b{font-size:30px}#rbApp .s4t3-row{grid-template-columns:54px minmax(0,1fr) auto 12px;gap:8px}#rbApp .s4t3-tr{width:54px;height:70px}#rbApp .s4t3-x b{font-size:22px}}
+.s4b3 .s4b3-more{margin:10px 0 0;font:600 11.5px/1.3 var(--z-hb);color:var(--z-mut)}
+/* the game's own cabinet title block: the header above says it; keep its one line (won count, or how trophies get there) as the footer */
+.tc-sheet.s4k3 .tc-cabinfo>.tcpk__kicker:first-child,.tc-sheet.s4k3 .tc-cabinfo>.tc-h{display:none}
+.tc-sheet.s4k3 .tc-cabinfo>.tc-dim{margin:0;font:600 12.5px/1.45 var(--z-hb);color:#c9b8a3}
+.tc-sheet.s4k3 .tc-cabinfo{background:none;padding:0}
+.tc-sheet.s4k3 .tc-cabdet:not(:empty){margin-top:10px;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(233,196,106,.25)}
+/* r1 (ChatGPT 8.9) polish */
+#rbApp .s4c3-pack{min-height:0;padding:12px 14px 12px 4px}
+#rbApp .s4c3-fan{flex-basis:118px;height:136px}
+#rbApp .s4c3-fan i{left:26px;width:72px;height:106px}
+#rbApp .s4c3-px>span:not(.s4c3-k){font-size:12px;line-height:1.3}
+#rbApp .s4c3-slot{border-color:rgba(255,255,255,.24)}
+#rbApp .s4c3-slot small{font-size:10px;letter-spacing:.04em;color:#a5a5af}
+.s4b3 .s4b3-sets small{font-size:11px}
+.s4b3 .s4b3-sets i{background:linear-gradient(90deg,#f2f2f2 var(--p),#3a3d45 0)}
+.tc-sheet.s4b3 .tc-grid .tc.is-locked{filter:brightness(.78);box-shadow:0 0 0 1px rgba(255,255,255,.08);border-radius:10px}
+.tc-sheet.s4b3 .tc-grid .tc-lockno,.tc-sheet.s4b3 .tc-grid .tc-lockno em{color:#92929c!important}
+.tc-sheet.s4b3 .tc-chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#rbApp .s4t3 .s4t3-hero .rb-im{background-position:88% 45%!important;background-size:cover}
+#rbApp .s4t3-tr{filter:grayscale(1) brightness(.22)}
+#rbApp .s4t3-x small{font-size:11px}
+.s4k3 .s4k3-t img{filter:grayscale(1) brightness(.24)}
+.s4k3 .s4k3-t:not(.won):not(.next) small{color:#a8957f}
+@media (max-width:370px){#rbApp .s4c3-fan{flex-basis:106px}#rbApp .s4c3-fan i{left:18px;width:64px;height:94px}}

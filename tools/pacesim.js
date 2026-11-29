@@ -49,6 +49,8 @@ const M = {
 };
 if (opt('model', null)) Object.assign(M, require(path.resolve(opt('model'))));
 if (typeof opt('players', null) === 'string') M.profiles = opt('players').split(',').map(s => { const [name, a0, cap, tau] = s.split(':'); return { name, avg0: +a0, cap: +cap, tau: +tau }; });
+const winMatchL = (a, b, legs) => { const need = Math.ceil(legs / 2); let w = 0, l = 0, first = rnd() < .5; while (w < need && l < need) { const me = M.winLeg(a, b, first, rnd); if (me) w++; else l++; first = !first; } return { won: w === need, w, l }; };
+const GS = require('./groupsim.js'), grpStat = { n: 0, differ: 0 };
 const winMatch = (a, b, legs) => { const need = Math.ceil(legs / 2); let w = 0, l = 0, first = rnd() < .5; while (w < need && l < need) { const me = M.winLeg(a, b, first, rnd); if (me) w++; else l++; first = !first; } return w === need; };
 
 function career(p) {
@@ -67,7 +69,9 @@ function career(p) {
     if (c.week - lastMatchW > 1) gaps.push({ from: lastMatchW, to: c.week, level: lv }); lastMatchW = c.week;
     if (ev === 'worlds' && worldsAt == null) worldsAt = c.week;
     if (ev === 'worlds' && (!wcur || wcur.done)) { wcur = { week: c.week, won: 0, done: false }; worlds.push(wcur); }
-    const won = winMatch(M.playerAvg(p, st), M.oppAvg(o, c), o.legs || 5); st.matches++; lvRec(lv).push(won ? 1 : 0);
+    const gO = GS.opp(E, c, o);   // an S4 group: your fixture's average, and the table (tools/groupsim.js) decides who goes through
+    const mr = winMatchL(M.playerAvg(p, st), M.oppAvg(gO ? Object.assign({}, o, { avg: gO.avg }) : o, c), o.legs || 5), won = mr.won; st.matches++; lvRec(lv).push(won ? 1 : 0);
+    if (gO) { GS.record(E, c, mr.w, mr.l, (a, b) => M.winLeg(M.oppAvg({ avg: a }, c), M.oppAvg({ avg: b }, c), rnd() < .5, rnd)); const G = c.live._hg; if (G && G.stat) { grpStat.n++; if (G.stat.through !== (G.stat.wins >= 2)) grpStat.differ++; } }
     const rr = E.result(c, won); if (ev === 'worlds') { if (won) wcur.won++; if (!c.live || (rr && rr.done)) wcur.done = true; }
     if (c.level !== lv && reach[c.level] == null) reach[c.level] = { week: c.week, matches: st.matches };
     if (c.level === 6 && palaceAt == null) palaceAt = c.week;
@@ -102,3 +106,4 @@ for (const [n, r] of Object.entries(out.profiles)) {
   console.log(`\n${n} (avg ${r.model.avg0} -> ${r.model.cap}, tau ${r.model.tau}) · Palace wait ${r.palaceWaitWeeks} · longest idle ${r.longestIdleWeeks} · dead ends ${r.deadEnds}${r.deadWhy.length ? ' [' + r.deadWhy.join('; ') + ']' : ''} · ended at: ${r.endLevels} · Q-School entries ${r.qschoolTaken}${r.worlds ? '\n  Worlds: ' + r.worlds : ''}`);
   for (const [l, o] of Object.entries(r.levels)) console.log(`  ${l.padEnd(13)} reached ${String(o.reached || '-').padEnd(8)} week ${String(o.week || '-').padEnd(16)} matches ${String(o.matches == null ? '-' : o.matches).padEnd(5)} win entering ${String(o.winEntering || '-').padEnd(5)} leaving ${o.winLeaving || '-'}`);
 }
+if (grpStat.n) console.log(`\ngroups (S4, the table as the page: tools/groupsim.js): ${grpStat.n} groups played, the table differs from "2 wins of 3" in ${grpStat.differ} (${Math.round(grpStat.differ / grpStat.n * 1000) / 10} %)`);
