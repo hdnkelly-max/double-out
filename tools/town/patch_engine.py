@@ -49,6 +49,7 @@ function doorCard(id,res){if(id==='flat'&&API.T.homeView&&API.T.homeView()){home
       ${act('enter','dart',live?esc(t.round||'Next round'):`Enter · ${money(t.cost)}`,live?'Walk on · you’re entered':`${esc(t.t)} · bank ${money(ST.bank)} · play now`,'main')}${act('circuit','list','The Circuit','Every event this week')}</div></div>`}
   else if(!vn.open){h=`${art(id,'Locked',true)}<div class="vb">${resH}<p class="vl">${esc(vn.why)}</p>
     ${id==='rsa'?`<div class="acts">${act('honours','board','Honours board','Every club champion')}</div>`:''}${id==='arena'?`<div class="steps">${LADDER.map((s,i)=>`${i?`<i class="${Math.min(ST.level,3)>=i?'on':''}"></i>`:''}<span class="${i===Math.min(ST.level,3)?'you':''}">${s}</span>`).join('')}</div>`:''}<button class="gh" data-a="close">OK</button></div>`}
+  else if(id==='tab'&&TABNEW()){h=tabDoor(resH)}
   else if(id==='tab'){const q=API.T.betQuote(),F=API.T.form(),o=q&&q.open;
     h=`${art('tab','Game money only',true)}<div class="vb">${resH}<p class="vl">Back yourself, read the form. Game money only, never needed to move up.</p>
     ${o?`<div class="lbl"><span>Your bet</span><span>settles after the match</span></div><div class="mine"><div><span>$${o.stake} on you to beat ${esc(o.opp)}</span><b>pays $${o.pays}</b></div></div>`:''}
@@ -62,8 +63,29 @@ function doorCard(id,res){if(id==='flat'&&API.T.homeView&&API.T.homeView()){home
       arena:'The big nights.',flat:'Home. The shack, for now.'}[id]||'';
     h=`${VART[id]?art(id,id==='flat'?'Home':'Open',true):''}<div class="vb"${VART[id]?'':' style="padding-top:18px"'}>${resH}<p class="vl">${L}</p>${id==='rsa'?`<div class="acts">${act('honours','board','Honours board','Every club champion')}</div>`:''}<button class="gh" data-a="close">OK</button></div>`}
   show(h,'door:'+id)}
+/* ---------- the TAB, Career's rules (tc/tab.js, Hayden 19:58): five markets on your next round, stakes from the level's minimum up to half
+   the bank above your entry-and-travel floor, one slip a match (an event bet can sit beside it), the slip shows the return, the profit and
+   how much closer a win gets you to the next home. Prices and settling are Career's; this only draws the card and asks. ---------- */
+const TABNEW=()=>API.T&&API.T.by==='career';
+function tabSlips(){try{const t=API.tab&&API.tab();return t&&t.open?t.open():[]}catch(e){return[]}}
+function tabDoor(resH){const q=API.T.betQuote(),F=API.T.form(),sl=tabSlips(),on=q&&q.markets&&q.markets.length;
+  return `${art('tab','Game money only',true)}<div class="vb">${resH}<p class="vl">Back yourself on tonight’s match or the whole event. Game money only, never needed to move up.</p>
+  ${sl.length?`<div class="lbl"><span>Your slips</span><span>settle on the Circuit’s result</span></div>${sl.map(b=>`<div class="mine"><div><span>${esc(b.line||'Your bet')} · $${b.stake}</span><b>pays ${money(b.pays)}</b></div></div>`).join('')}`:''}
+  <div class="acts">${act('bets','ticket','Back yourself',!q?'Enter tonight first':on?`${q.markets.length} prices · $${q.stake.min} to $${q.stake.max.toLocaleString()}`:'No prices on this night')}${act('form','people','Form guide',F.n?`Your last ${Math.min(5,F.n)} · ${F.avg==null?'3 to go':F.avg+' avg'}`:'After your first match')}</div></div>`}
+function betsNew(){const q=API.T.betQuote();if(!q){toast('Enter tonight first, then back yourself');return}if(!q.markets||!q.markets.length){toast('No prices on this night');return}
+  if(!q.stake.can){toast(q.stake.max<=0?'Keep your entry and travel: nothing spare to bet':`The smallest bet here is $${q.stake.min}`);return}
+  const ms=q.markets.filter(m=>!m.taken);if(!ms.length){toast('You’re on tonight already');doorCard('tab');return}
+  if(!ms.find(m=>m.id===G.pick))G.pick=ms[0].id;const chips=q.stake.chips;if(!(G.stake>=q.stake.min&&G.stake<=q.stake.max))G.stake=chips[0];
+  let sl=API.T.bet([G.pick],G.stake);if(!sl.ok&&sl.maxStake>=q.stake.min&&G.stake>sl.maxStake){G.stake=sl.maxStake;sl=API.T.bet([G.pick],G.stake)}
+  const opp=ST.tonight.opp||{},me=API.me();
+  show(`${art('tab','Game money only',true)}<div class="vb"><div class="lbl"><span>${esc(ST.tonight.t)}${ST.tonight.round?' · '+esc(ST.tonight.round):''}</span><span>${q.field?'no form yet: priced on the field':`your form ${Math.round(q.me)} v his ${Math.round(q.opp)}`}</span></div>
+  <div class="mkts">${q.markets.map(m=>`<button class="mk${m.id===G.pick?' sel':''}${m.taken?' off':''}" data-a="pick" data-m="${m.id}"${m.taken?' disabled':''}>${m.id==='match'||m.id==='event'||m.id==='whitewash'?`<img alt="" src="${me||im('h_me')}">`:`<span class="mkic">${ICON[m.id==='180'?'dart':'star']}</span>`}<span><b>${esc(m.label)}</b><small>${m.taken?'Already on':m.id==='event'?'every round left':m.id==='match'?'v '+esc(opp.name||'tonight’s man'):'tonight’s match'}</small></span><span class="od">×${m.mult}</span></button>`).join('')}</div>
+  <div class="lbl"><span>Stake</span><span>Bank ${money(ST.bank)} · ${money(q.stake.reserve)} kept for travel</span></div><div class="stakes">${chips.map(x=>`<button class="${G.stake===x?'on':''}" data-a="stake" data-s="${x}">$${x.toLocaleString()}</button>`).join('')}</div>
+  ${sl.ok?`<div class="slip"><div><span>Return</span><b>${money(sl.pays)}</b></div><div><span>Profit</span><b>${money(sl.profit)}</b></div>${sl.home&&sl.home.closer>0?`<p>A win gets you ${money(sl.home.closer)} closer to the ${esc(sl.home.name)}.</p>`:''}</div>
+    <div class="foot"><button class="btn2" data-a="bet">Place $${G.stake.toLocaleString()}<small>${esc(sl.line)} · lose: the $${G.stake.toLocaleString()} is gone</small></button></div>`:`<div class="slip"><p>${esc(sl.why||'Not on')}</p></div>`}
+  <div class="note">${ICON['info']}Prices from your recent Circuit form against his; the TAB keeps its cut. One slip a match, plus one on the event. ${q.stake.limited?'You’re limited to the minimum until you move up a level. ':''}Game money only. The Circuit’s result settles it.</div><button class="gh" data-a="back">Back</button></div>`,'bets')}
 /* the TAB's back-yourself sheet: the price, a stake, place it */
-function bets(){const q=API.T.betQuote();if(!q){toast('Enter tonight first, then back yourself');return}if(q.open){doorCard('tab');return}if(q.max<1){toast('Bank too low to bet');return}
+function bets(){if(TABNEW()){betsNew();return}const q=API.T.betQuote();if(!q){toast('Enter tonight first, then back yourself');return}if(q.open){doorCard('tab');return}if(q.max<1){toast('Bank too low to bet');return}
   const ss=[2,5,10,20].filter(x=>x<=q.max);if(!ss.includes(q.max))ss.push(q.max);if(!ss.includes(G.stake))G.stake=ss.includes(5)?5:ss[0];const me=API.me();
   show(`${art('tab','Game money only',true)}<div class="vb"><div class="lbl"><span>Back yourself</span><span>${q.me==null?'price: an even chance':`your form ${q.me} v his ${q.oa}`}</span></div>
   <button class="mk sel" data-a="bets"><img alt="" src="${me||im('h_me')}"><span><b>You to beat ${esc(q.opp.n)}</b><small>${esc(ST.tonight.t)}${q.opp.round?' · '+esc(q.opp.round):''}</small></span><span class="od">×${q.mult}</span></button>
@@ -111,6 +133,8 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
   else if(a==='fit'){const c=b.dataset.c,r=API.T.fit(c);if(!r.ok){toast(r.why);return}toast(`${r.item} · ${money(r.price)}`);ST=API.week2()||ST;setHud();if(c==='car')API.reopen('flat');else home()}
   else if(a==='bets')bets();
   else if(a==='stake'){G.stake=+b.dataset.s;bets()}
+  else if(a==='pick'){G.pick=b.dataset.m;bets()}
+  else if(a==='bet'&&TABNEW()){const r=API.T.placeBet([G.pick],G.stake);if(!r.ok){toast(r.why);return}toast(`$${r.bet.stake} placed. Pays ${money(r.bet.pays)} if it lands.`);ST=API.week2()||ST;setHud();refreshBcn();doorCard('tab')}
   else if(a==='bet'){const r=API.T.placeBet(G.stake);if(!r.ok){toast(r.why);return}toast(`$${r.bet.stake} on yourself. Pays $${r.bet.pays} if you beat ${r.bet.opp}.`);ST=API.week2()||ST;setHud();refreshBcn();doorCard('tab')}
   else if(a==='form')formGuide();
   else if(a==='honours')honours();
@@ -204,8 +228,14 @@ HOME_CSS = r"""
 .mit{margin:4px 0 0;font:800 12px/1 var(--hb);letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}.movein h3{margin:0;font:italic 800 32px/1 var(--hd);text-transform:uppercase}.movein .foot{width:100%}
 """
 
+TAB_CSS = r"""
+.mkts{display:flex;flex-direction:column;gap:6px}.mk.off{opacity:.5}.mkic{width:40px;height:40px;border-radius:50%;background:#2a2c33;display:grid;place-items:center}.mkic svg{width:22px;height:22px}
+.slip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-radius:14px;background:#1e2026}.slip>div{display:flex;flex-direction:column;gap:3px}.slip span{font:700 11px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;color:#a9a7a2}.slip b{font:800 24px/1 var(--hd)}.slip p{grid-column:1/-1;margin:0;font:600 13px/1.35 var(--hb);color:#f2c14e}
+"""
+
 BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
-  if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
+  if(id==='tab'&&TABNEW()){const q=API.T.betQuote();if(q&&q.markets&&q.markets.some(m=>!m.taken)&&q.stake.can)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
+  else   if(id==='tab'){const q=API.T.betQuote();if(q&&!q.open&&q.max>=1)return `<button class="bcn new" data-b="tab" aria-label="TAB: back yourself tonight"><span class="o">${ICON['ticket']}</span><span class="t">Bet</span></button>`}
   if(id==='flat'){let mv=null;try{const v=API.T.homeView&&API.T.homeView();mv=v&&v.homes.find(h=>h.state==='next'&&h.canBuy)}catch(e){}
     return mv?`<button class="bcn new" data-b="flat" aria-label="Your place: you can move to the ${esc(mv.n)}"><span class="o">${ICON['home']}</span><span class="t">Move in</span></button>`:`<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`}
   const lk=!(ST.venues[id]||{open:true}).open,ic={pub:'people',rsa:'board',tab:'ticket',chip:'food',arena:'star'}[id]||'lock';
@@ -259,7 +289,7 @@ def make(h, assets):
            '\n@media (min-width:720px){#dock{left:50%;right:auto;width:560px;margin-left:-280px}}'
            '\n@media (min-width:900px){#sheet .card{max-width:540px;font-size:16px}#sheet .card .vl{font-size:16px}}'
            '\n.res{background:#1e2026;border-left:3px solid var(--gold);border-radius:10px;padding:9px 12px;margin:0 0 10px;font:700 14px/1.3 var(--hb);color:#f4f1ea}'
-           '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}' + HOME_CSS)
+           '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}' + HOME_CSS + TAB_CSS)
 
     # ---- body: the prototype's after-match and move-in screens go (the real match has its own; the home ladder is slice 3) ----
     body = re.sub(r'<div id="go">.*?</div></div>\n', '', body, count=1, flags=re.S)
