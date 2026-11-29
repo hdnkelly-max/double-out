@@ -11,6 +11,12 @@ This is a single list of every Experience handoff. Each line points to the folde
 
 Already shipped by Engine and not repeated here: the hub pieces 1–3 and the town, both in v4.45 (from `wip/s4/hub` and `wip/s4/town-experience`). The match screen TV bug (`wip/s4/match-screen`) is item 7's wiring.
 
+## Tier 0: the first run (Q&D's first-time-player test on 4.46)
+| # | Build | Folder | ChatGPT |
+|---|---|---|---|
+| 0a | First run: welcome → creator (That's me pinned) → town (Jonno toast, Kauri Arms) → league night card → 2 pane-only throw prompts. 4 taps, under 30 s | `first-run` | 9.3 |
+| 0b | One reward screen after a result (win + loss), replacing the forced level-up picks and the card queue. Card intro after 3 matches. **Needs Career's 3 rules** | `first-run` | 9.5 / 9.3 |
+
 ## Tier 1: kit is looks only (rule live in v4.44, the screens must say so)
 | # | Build | Folder | ChatGPT |
 |---|---|---|---|
