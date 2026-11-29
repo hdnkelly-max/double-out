@@ -1,0 +1,630 @@
+{
+ "_note": "House hub slot manifest. All numbers are fractions of the 3:2 plate (x,w of plate width; y,h of plate height). Anchors: board/ring = centre; wall_above = bottom-centre of the fixture; ceiling = top-centre; oche/rug = centre; plants = bottom-centre (pot base); cards = cell centres; trophy = bottom-centre of the unit (shelf line); deco = centre. The bare plate has every slot item removed; defaults rebuild each stage look.",
+ "version": 1,
+ "plate": [
+  1280,
+  853
+ ],
+ "px_per_m_H": 0.35,
+ "z": {
+  "rug": 10,
+  "oche": 20,
+  "surround": 30,
+  "board": 31,
+  "light": 35,
+  "cards": 30,
+  "trophy": 30,
+  "deco": 30,
+  "plant_shelf": 40,
+  "plant_floor": 60,
+  "player": 100
+ },
+ "shadow": {
+  "wall": {
+   "dx": 0.004,
+   "dy": 0.008,
+   "blur": 0.005,
+   "a": 0.42
+  },
+  "wall_small": {
+   "dx": 0.003,
+   "dy": 0.006,
+   "blur": 0.004,
+   "a": 0.38
+  },
+  "floor": "contact ellipse 1.0x item width, 0.14 aspect, blur 6%, alpha .35-.5"
+ },
+ "paints": {
+  "linen_white": [
+   236,
+   228,
+   214
+  ],
+  "heritage_sage": [
+   150,
+   166,
+   132
+  ],
+  "midnight_navy": [
+   46,
+   58,
+   86
+  ],
+  "graphite": [
+   70,
+   72,
+   76
+  ],
+  "tops_red": [
+   176,
+   40,
+   36
+  ]
+ },
+ "stages": [
+  {
+   "stage": 1,
+   "id": "shack",
+   "name": "Run-down shack",
+   "bare": "bare/home_bare_shack.webp",
+   "paint_mask": "paint_shack.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.11
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.715,
+    "w": 0.22
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.69,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.468,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   },
+   "grade": [
+    0.99,
+    0.76,
+    0.599
+   ]
+  },
+  {
+   "stage": 2,
+   "id": "flat",
+   "name": "Patched up",
+   "bare": "bare/home_bare_flat.webp",
+   "paint_mask": "paint_flat.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.15
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.778,
+    "w": 0.22
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.76,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.508,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   },
+   "grade": [
+    1.008,
+    0.945,
+    0.778
+   ]
+  },
+  {
+   "stage": 3,
+   "id": "villa",
+   "name": "The do-up",
+   "bare": "bare/home_bare_villa.webp",
+   "paint_mask": "paint_villa.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.155
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.778,
+    "w": 0.22
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.765,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.51,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   },
+   "grade": [
+    1.067,
+    0.969,
+    0.879
+   ]
+  },
+  {
+   "stage": 4,
+   "id": "bungalow",
+   "name": "Renovated",
+   "bare": "bare/home_bare_bungalow.webp",
+   "paint_mask": "paint_bungalow.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.155
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.778,
+    "w": 0.22
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.76,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.51,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   },
+   "grade": [
+    0.838,
+    0.822,
+    0.719
+   ]
+  },
+  {
+   "stage": 5,
+   "id": "lifestyle",
+   "name": "Extended",
+   "bare": "bare/home_bare_lifestyle.webp",
+   "paint_mask": "paint_lifestyle.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.17
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.778,
+    "w": 0.22
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.767,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.523,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   },
+   "grade": [
+    0.912,
+    0.725,
+    0.599
+   ]
+  },
+  {
+   "stage": 6,
+   "id": "beach",
+   "name": "The showhome",
+   "bare": "bare/home_bare_beach.webp",
+   "paint_mask": "paint_beach.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.14
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.778,
+    "w": 0.19
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.755,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.527,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   }
+  },
+  {
+   "stage": 7,
+   "id": "mansion",
+   "name": "The mansion",
+   "bare": "bare/home_bare_mansion.webp",
+   "paint_mask": "paint_mansion.png",
+   "board": {
+    "x": 0.43,
+    "y": 0.33,
+    "d": 0.105
+   },
+   "light": {
+    "wall_above": {
+     "x": 0.43,
+     "y": 0.248
+    },
+    "ring": {
+     "x": 0.43,
+     "y": 0.33
+    },
+    "ceiling": {
+     "x": 0.43,
+     "y": 0.13
+    }
+   },
+   "oche": {
+    "x": 0.44,
+    "y": 0.78,
+    "w": 0.19
+   },
+   "rug": {
+    "x": 0.52,
+    "y": 0.9,
+    "w": 0.62
+   },
+   "plant_floor": {
+    "x": 0.555,
+    "y": 0.77,
+    "max_h": 0.33
+   },
+   "plant_shelf": {
+    "x": 0.225,
+    "y": 0.535,
+    "max_h": 0.17
+   },
+   "cards": {
+    "cols": [
+     0.565,
+     0.625
+    ],
+    "rows": [
+     0.205,
+     0.31,
+     0.415
+    ],
+    "w": 0.052,
+    "aspect": 0.75
+   },
+   "trophy": {
+    "x": 0.735,
+    "y": 0.4,
+    "w": 0.135
+   },
+   "deco": {
+    "x": 0.735,
+    "y": 0.2,
+    "w": 0.09
+   },
+   "phone": {
+    "box": [
+     0.22,
+     0.54,
+     0.29,
+     0.61
+    ]
+   }
+  }
+ ]
+}

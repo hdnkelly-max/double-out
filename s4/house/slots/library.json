@@ -1,0 +1,70 @@
+{
+ "board_old_faithful": {
+  "file": "lib/board_old_faithful.webp",
+  "slot": "board"
+ },
+ "board_club_bristle": {
+  "file": "lib/board_club_bristle.webp",
+  "slot": "board"
+ },
+ "board_pro_blade": {
+  "file": "lib/board_pro_blade_v1.webp",
+  "slot": "board"
+ },
+ "board_championship": {
+  "file": "lib/board_championship.webp",
+  "slot": "board"
+ },
+ "surround_basic_backing": {
+  "file": "lib/surround_basic_backing.webp",
+  "slot": "surround"
+ },
+ "surround_black_rubber": {
+  "file": "lib/surround_black_rubber.webp",
+  "slot": "surround"
+ },
+ "surround_heritage_oak": {
+  "file": "lib/surround_heritage_oak.webp",
+  "slot": "surround"
+ },
+ "surround_black_walnut": {
+  "file": "lib/surround_black_walnut.webp",
+  "slot": "surround"
+ },
+ "oche_floor_line": {
+  "file": "lib/oche_floor_line.webp",
+  "slot": "oche"
+ },
+ "oche_rubber_mat": {
+  "file": "lib/oche_rubber_mat.webp",
+  "slot": "oche"
+ },
+ "oche_raised": {
+  "file": "lib/oche_raised_oche.webp",
+  "slot": "oche"
+ },
+ "oche_pro_mat": {
+  "file": "lib/oche_pro_mat.webp",
+  "slot": "oche"
+ },
+ "plant_fern": {
+  "file": "lib/plant_fern.webp",
+  "slot": "plant_shelf",
+  "h_m": 0.45
+ },
+ "plant_snake": {
+  "file": "lib/plant_snake_plant.webp",
+  "slot": "plant_floor",
+  "h_m": 0.7
+ },
+ "plant_monstera": {
+  "file": "lib/plant_monstera.webp",
+  "slot": "plant_floor",
+  "h_m": 0.9
+ },
+ "plant_palm": {
+  "file": "lib/plant_statement_palm.webp",
+  "slot": "plant_floor",
+  "h_m": 1.5
+ }
+}

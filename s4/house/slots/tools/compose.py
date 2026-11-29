@@ -1,0 +1,110 @@
+# House hub slot compositor: bare plate + library overlays placed by slots.json. Used for previews and as the
+# reference implementation for Engine (same maths: fractions of the 3:2 plate, anchors, shadows, grade).
+import json, sys, os
+import numpy as np
+from PIL import Image, ImageFilter, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+W, H = 1280, 853
+
+def load(p): return Image.open(p).convert('RGBA')
+
+def disc_of(sprite):
+    """centre and radius (sprite px) of the empty charcoal board disc in a surround sprite"""
+    a = np.asarray(sprite).astype(np.int16)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    m = (al > 200) & (abs(r - g) < 14) & (abs(g - b) < 14) & (r > 35) & (r < 95)
+    from scipy import ndimage
+    lab, n = ndimage.label(m)
+    if not n: return None
+    sz = ndimage.sum(m, lab, range(1, n + 1)); i = int(np.argmax(sz)) + 1
+    ys, xs = np.nonzero(lab == i)
+    return ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min() + ys.max() - ys.min()) / 4)
+
+def shadow(sprite, blur, alpha):
+    a = sprite.split()[3].filter(ImageFilter.GaussianBlur(blur))
+    sh = Image.new('RGBA', sprite.size, (20, 12, 6, 0)); sh.putalpha(a.point(lambda v: int(v * alpha)))
+    return sh
+
+def grade(sprite, g):
+    if not g: return sprite
+    r, gg, b, a = sprite.split()
+    k = [min(1.6, max(0.4, x)) for x in g]
+    r = r.point(lambda v: min(255, int(v * k[0]))); gg = gg.point(lambda v: min(255, int(v * k[1]))); b = b.point(lambda v: min(255, int(v * k[2])))
+    return Image.merge('RGBA', (r, gg, b, a))
+
+def place(canvas, sprite, x0, y0, sh=None, g=None):
+    sprite = grade(sprite, g)
+    if sh:
+        s = shadow(sprite, sh['blur'] * W, sh['a'])
+        pad = int(sh['blur'] * W * 3)
+        big = Image.new('RGBA', (s.width + 2 * pad, s.height + 2 * pad), (0, 0, 0, 0)); big.paste(s, (pad, pad))
+        big = big.filter(ImageFilter.GaussianBlur(sh['blur'] * W))
+        canvas.alpha_composite(big, (int(x0 + sh['dx'] * W - pad), int(y0 + sh['dy'] * H - pad)))
+    canvas.alpha_composite(sprite, (int(round(x0)), int(round(y0))))
+
+def contact(canvas, cx, by, w, a=0.45):
+    """soft floor contact shadow ellipse centred under a floor item, plate px"""
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.ellipse([cx - w / 2, by - w * 0.07, cx + w / 2, by + w * 0.07], fill=(15, 8, 4, int(255 * a)))
+    canvas.alpha_composite(lay.filter(ImageFilter.GaussianBlur(w * 0.06)))
+
+def compose(stage_id, pick, slots, lib, paint=None):
+    st = slots['stages'][stage_id]
+    base = Image.open(os.path.join(HERE, st['bare'])).convert('RGBA').resize((W, H))
+    if paint and paint != 'original':
+        base = apply_paint(base, os.path.join(HERE, st['paint_mask']), slots['paints'][paint], st['wall_ref_luma'])
+    g = st.get('grade')
+    S = slots['shadow']
+    # floor layer first (rug, oche), then wall items, then floor plant
+    order = sorted(pick.items(), key=lambda kv: slots['z'][kv[0]])
+    for slot, item in order:
+        if not item: continue
+        info = lib[item]; spr = load(os.path.join(HERE, info['file']))
+        if slot == 'board':
+            c = st['board']; d = c['d'] * W
+            s = spr.resize((int(d), int(d * spr.height / spr.width)), Image.LANCZOS)
+            place(base, s, c['x'] * W - s.width / 2, c['y'] * H - s.height / 2, S['wall_small'], g)
+        elif slot == 'surround':
+            c = st['board']; dc = disc_of(spr); k = (c['d'] * W * 1.04) / (2 * dc[2])
+            s = spr.resize((int(spr.width * k), int(spr.height * k)), Image.LANCZOS)
+            place(base, s, c['x'] * W - dc[0] * k, c['y'] * H - dc[1] * k, S['wall'], g)
+        elif slot == 'light':
+            kind = info['mount']; a = st['light'][kind]
+            w = info['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            if kind == 'ring': place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, S['wall_small'], None)
+            elif kind == 'ceiling': place(base, s, a['x'] * W - s.width / 2, a['y'] * H, None, g)
+            else: place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'], g)
+            glow(base, st['board'], info.get('glow', 0.5))
+        elif slot in ('oche', 'rug'):
+            a = st[slot]; w = a['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            contact(base, a['x'] * W, a['y'] * H + s.height / 2, w * 1.02, 0.35)
+            place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, None, g)
+        elif slot in ('plant_floor', 'plant_shelf'):
+            a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
+            s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
+            if slot == 'plant_floor': contact(base, a['x'] * W, a['y'] * H, s.width * 0.55, 0.5)
+            place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'] if slot == 'plant_shelf' else None, g)
+    return base
+
+def glow(canvas, c, strength):
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    r = c['d'] * W * 0.95; x = c['x'] * W; y = c['y'] * H
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 214, 150, int(90 * strength)))
+    lay = lay.filter(ImageFilter.GaussianBlur(r * 0.45))
+    canvas.alpha_composite(lay)
+
+def apply_paint(base, mask_path, rgb, ref):
+    """tint the paintable wall: keep the plate's own light and grain (luminance ratio), swap the hue"""
+    m = np.asarray(Image.open(mask_path).convert('L').resize((W, H))).astype(np.float32) / 255
+    p = np.asarray(base).astype(np.float32)
+    L = (0.299 * p[..., 0] + 0.587 * p[..., 1] + 0.114 * p[..., 2])
+    rel = (L / max(ref, 1))[..., None]
+    col = np.array(rgb, np.float32)[None, None, :] * rel
+    out = p.copy(); out[..., :3] = p[..., :3] * (1 - m[..., None]) + np.clip(col, 0, 255) * m[..., None]
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')
+
+if __name__ == '__main__':
+    slots = json.load(open(os.path.join(HERE, 'slots.json'))); lib = json.load(open(os.path.join(HERE, 'library.json')))
+    sid = int(sys.argv[1]); pick = json.loads(sys.argv[2]); out = sys.argv[3]; paint = sys.argv[4] if len(sys.argv) > 4 else None
+    compose(sid, pick, slots, lib, paint).convert('RGB').save(out, quality=88)
