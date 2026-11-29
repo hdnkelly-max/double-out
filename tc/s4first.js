@@ -138,5 +138,45 @@
   }
   // after tc/s4ftp.js's own wrapper (it re-wraps until it's in): ours goes outside it
   (function wait(n) { if (window.showMsg && window.showMsg.__s4ftp && hook()) return; if (n < 60) setTimeout(() => wait(n + 1), 250); else hook(); })(0);
+  /* ---------- 5 the first throw: two prompts, only in the camera pane, never on the board ----------
+     Shown while save.totThrows < 2, on your own aim (your turn, nothing in flight). Dart 1: '↑ Drag the board to aim' at the top of the
+     pane, a ring on your player (the pull pad) and the coach line (it stands in for the pad's own 'Aim on the board · then hold here').
+     Touching the board fades the chip; touching the pad fades the lot. Dart 2: aim higher for the big scores, until any touch.
+     No throw code is touched: a light check (5 a second) runs only until your second dart has gone, then stops for good. */
+  const FT = { el: null, n: -1, faded: {} };
+  const PIC = { hand: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 013 0V12m0-1.5v-5a1.5 1.5 0 013 0V12m0-4.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4.6 14a1.5 1.5 0 012.5-1.7L8 13.5"/></svg>',
+    board: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#141518" stroke="#f4f1ea" stroke-width="1.5"/><circle cx="20" cy="20" r="15" fill="#e9e4d6"/><path d="M20 20 L17.2 5.3 A15 15 0 0 1 22.8 5.3 Z" fill="#141518"/><path d="M17.6 7.9 A12.2 12.2 0 0 1 22.4 7.9 L21.9 10.4 A9.6 9.6 0 0 0 18.1 10.4 Z" fill="#e1262d"/><circle cx="20" cy="20" r="2.6" fill="#2a9d55"/><circle cx="20" cy="20" r="1.1" fill="#e1262d"/><path d="M20 26v-7M17.5 21.5 20 19l2.5 2.5" stroke="#e1262d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>' };
+  function ftOn() { try { return typeof S !== 'undefined' && S && !S.done && !S.online && !S.practice && S.view === 0 && S.cur === 0 && !S.busy && document.body.classList.contains('lk-match'); } catch (e) { return false; } }
+  function ftDraw(n) {
+    const pa = $id('pullArea'), r = pa && pa.getBoundingClientRect(); if (!r || r.height < 120) { if (FT.el && FT.el.className) { FT.el.className = ''; document.body.classList.remove('s4ft-on'); FT.n = -1; } return; }
+    if (!FT.el) { FT.el = document.createElement('div'); FT.el.id = 's4Ft'; FT.el.setAttribute('aria-live', 'polite'); document.body.appendChild(FT.el); }
+    const e = FT.el; e.style.left = r.left + 'px'; e.style.top = r.top + 'px'; e.style.width = r.width + 'px'; e.style.height = r.height + 'px';
+    if (FT.n === n) return; FT.n = n; FT.faded = {};
+    e.innerHTML = n === 0
+      ? `<span class="ch">↑ Drag the board to aim</span><i class="rg" aria-hidden="true"></i><div class="co"><span class="ic r">${PIC.hand}</span><span><b>Hold your player to pull back</b><small>Let go to throw · pull straight for straight</small></span></div>`
+      : `<div class="co"><span class="ic b">${PIC.board}</span><span><b>Aim higher for the big scores</b><small>Drag up until the cross sits in the red band at 20</small></span></div>`;
+    e.className = 'on n' + n; document.body.classList.add('s4ft-on');
+  }
+  function ftHide(done) { if (FT.el) { FT.el.className = ''; if (done) { FT.el.remove(); FT.el = null; } } document.body.classList.remove('s4ft-on'); if (done) FT.n = -1; }
+  const ftIv = setInterval(() => { try {
+    const n = (typeof save !== 'undefined' && save && save.totThrows) || 0; if (n >= 2 && FT.n !== -2) { if (FT.el || FT.n >= 0) ftHide(true); if (n >= 2) { FT.n = -2; clearInterval(ftIv); } return; }
+    if (!ftOn()) { if (FT.el && FT.el.className) { FT.el.className = ''; document.body.classList.remove('s4ft-on'); FT.n = -1; } return; }
+    ftDraw(n);
+  } catch (e) {} }, 200);
+  document.addEventListener('pointerdown', ev => { if (!FT.el || !FT.el.className) return; const onPad = !!(ev.target.closest && ev.target.closest('#pullArea'));
+    if (FT.n === 0 && !onPad) { FT.el.classList.add('f-ch'); return; } FT.el.classList.add('f-all'); document.body.classList.remove('s4ft-on'); }, true);
+  const ftCss = document.createElement('style');
+  ftCss.textContent = `#s4Ft{position:fixed;z-index:30;pointer-events:none;display:none;font-family:Inter,system-ui,sans-serif}#s4Ft.on{display:block}
+  #s4Ft .ch{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.16);color:#fff;font:700 13.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;transition:opacity .3s}
+  #s4Ft .rg{position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.92);box-shadow:0 0 0 6px rgba(255,255,255,.14);animation:s4ftP 1.8s ease-in-out infinite;transition:opacity .3s}
+  @keyframes s4ftP{50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(255,255,255,.06)}}
+  #s4Ft .co{position:absolute;left:12px;right:12px;bottom:16px;display:flex;align-items:center;gap:12px;max-width:380px;margin:0 auto;padding:11px 14px;border-radius:14px;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:opacity .3s}
+  #s4Ft .co b{display:block;font:800 15px/1.2 Inter,system-ui,sans-serif}#s4Ft .co small{display:block;margin-top:3px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#c9c6bf}
+  #s4Ft .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}#s4Ft .ic.r{background:#e1262d}#s4Ft .ic svg{width:22px;height:22px}#s4Ft .ic.b svg{width:40px;height:40px}
+  #s4Ft.f-ch .ch{opacity:0}#s4Ft.f-all .ch,#s4Ft.f-all .rg,#s4Ft.f-all .co{opacity:0}
+  body.s4ft-on #paLabel{visibility:hidden}
+  @media (prefers-reduced-motion:reduce){#s4Ft .rg{animation:none}}`;
+  document.head.appendChild(ftCss);
+
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
