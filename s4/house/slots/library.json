@@ -8,7 +8,7 @@
   "slot": "board"
  },
  "board_pro_blade": {
-  "file": "lib/board_pro_blade_v1.webp",
+  "file": "lib/board_pro_blade.webp",
   "slot": "board"
  },
  "board_championship": {
@@ -66,5 +66,33 @@
   "file": "lib/plant_statement_palm.webp",
   "slot": "plant_floor",
   "h_m": 1.5
+ },
+ "light_warm_spot": {
+  "file": "lib/light_warm_spot.webp",
+  "slot": "light",
+  "mount": "wall_above",
+  "w": 0.085,
+  "glow": 0.8
+ },
+ "light_led_ring": {
+  "file": "lib/light_led_ring.webp",
+  "slot": "light",
+  "mount": "ring",
+  "w": 0.142,
+  "glow": 1.0
+ },
+ "light_studio_bar": {
+  "file": "lib/light_studio_bar.webp",
+  "slot": "light",
+  "mount": "ceiling",
+  "w": 0.15,
+  "glow": 0.9
+ },
+ "light_brass_picture": {
+  "file": "lib/light_brass_picture.webp",
+  "slot": "light",
+  "mount": "wall_above",
+  "w": 0.11,
+  "glow": 0.6
  }
 }

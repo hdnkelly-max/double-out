@@ -1,5 +1,5 @@
 {
- "_note": "House hub slot manifest. All numbers are fractions of the 3:2 plate (x,w of plate width; y,h of plate height). Anchors: board/ring = centre; wall_above = bottom-centre of the fixture; ceiling = top-centre; oche/rug = centre; plants = bottom-centre (pot base); cards = cell centres; trophy = bottom-centre of the unit (shelf line); deco = centre. The bare plate has every slot item removed; defaults rebuild each stage look.",
+ "_note": "House hub slot manifest. All numbers are fractions of the 3:2 plate (x,w of plate width; y,h of plate height). Anchors: board/ring = centre; wall_above = bottom-centre of the fixture; ceiling = top-centre; oche/rug = centre; plants = bottom-centre (pot base); cards = cell centres; trophy = bottom-centre of the unit (shelf line); deco = centre. The bare plate has every slot item removed; defaults rebuild each stage look. Paint: out = mix(plate, paintRGB * luma(plate)/wall_ref_luma, mask) on the BARE plate before overlays. Grade: multiply overlay RGB by stage.grade. Shadows per shadow{} (wall items: offset blurred alpha; floor items: contact ellipse).",
  "version": 1,
  "plate": [
   1280,
@@ -67,7 +67,7 @@
    "id": "shack",
    "name": "Run-down shack",
    "bare": "bare/home_bare_shack.webp",
-   "paint_mask": "paint_shack.png",
+   "paint_mask": "paint/paint_shack.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -142,14 +142,20 @@
     0.99,
     0.76,
     0.599
-   ]
+   ],
+   "wall_ref_luma": 109.0,
+   "default": {
+    "board": "board_old_faithful",
+    "surround": "surround_basic_backing",
+    "oche": "oche_floor_line"
+   }
   },
   {
    "stage": 2,
    "id": "flat",
    "name": "Patched up",
    "bare": "bare/home_bare_flat.webp",
-   "paint_mask": "paint_flat.png",
+   "paint_mask": "paint/paint_flat.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -224,14 +230,21 @@
     1.008,
     0.945,
     0.778
-   ]
+   ],
+   "wall_ref_luma": 136.7,
+   "default": {
+    "board": "board_club_bristle",
+    "surround": "surround_black_rubber",
+    "oche": "oche_floor_line",
+    "plant_shelf": "plant_fern"
+   }
   },
   {
    "stage": 3,
    "id": "villa",
    "name": "The do-up",
    "bare": "bare/home_bare_villa.webp",
-   "paint_mask": "paint_villa.png",
+   "paint_mask": "paint/paint_villa.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -306,14 +319,21 @@
     1.067,
     0.969,
     0.879
-   ]
+   ],
+   "wall_ref_luma": 190.8,
+   "default": {
+    "board": "board_club_bristle",
+    "surround": "surround_heritage_oak",
+    "oche": "oche_floor_line",
+    "plant_shelf": "plant_fern"
+   }
   },
   {
    "stage": 4,
    "id": "bungalow",
    "name": "Renovated",
    "bare": "bare/home_bare_bungalow.webp",
-   "paint_mask": "paint_bungalow.png",
+   "paint_mask": "paint/paint_bungalow.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -388,14 +408,23 @@
     0.838,
     0.822,
     0.719
-   ]
+   ],
+   "wall_ref_luma": 51.9,
+   "default": {
+    "board": "board_pro_blade",
+    "surround": "surround_black_walnut",
+    "oche": "oche_rubber_mat",
+    "light": "light_brass_picture",
+    "plant_shelf": "plant_fern",
+    "plant_floor": "plant_palm"
+   }
   },
   {
    "stage": 5,
    "id": "lifestyle",
    "name": "Extended",
    "bare": "bare/home_bare_lifestyle.webp",
-   "paint_mask": "paint_lifestyle.png",
+   "paint_mask": "paint/paint_lifestyle.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -470,14 +499,23 @@
     0.912,
     0.725,
     0.599
-   ]
+   ],
+   "wall_ref_luma": 80.5,
+   "default": {
+    "board": "board_pro_blade",
+    "surround": "surround_black_walnut",
+    "oche": "oche_raised",
+    "light": "light_warm_spot",
+    "plant_shelf": "plant_fern",
+    "plant_floor": "plant_monstera"
+   }
   },
   {
    "stage": 6,
    "id": "beach",
    "name": "The showhome",
    "bare": "bare/home_bare_beach.webp",
-   "paint_mask": "paint_beach.png",
+   "paint_mask": "paint/paint_beach.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -547,6 +585,15 @@
      0.29,
      0.61
     ]
+   },
+   "wall_ref_luma": 167.9,
+   "default": {
+    "board": "board_championship",
+    "surround": "surround_black_walnut",
+    "oche": "oche_pro_mat",
+    "light": "light_led_ring",
+    "plant_shelf": "plant_fern",
+    "plant_floor": "plant_palm"
    }
   },
   {
@@ -554,7 +601,7 @@
    "id": "mansion",
    "name": "The mansion",
    "bare": "bare/home_bare_mansion.webp",
-   "paint_mask": "paint_mansion.png",
+   "paint_mask": "paint/paint_mansion.png",
    "board": {
     "x": 0.43,
     "y": 0.33,
@@ -624,6 +671,15 @@
      0.29,
      0.61
     ]
+   },
+   "wall_ref_luma": 38.1,
+   "default": {
+    "board": "board_championship",
+    "surround": "surround_black_walnut",
+    "oche": "oche_pro_mat",
+    "light": "light_studio_bar",
+    "plant_shelf": "plant_fern",
+    "plant_floor": "plant_palm"
    }
   }
  ]
