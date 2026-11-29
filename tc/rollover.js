@@ -105,6 +105,8 @@
     return false;
   }
   function stop(why) { st.stopped = true; try { if (typeof beginMatch === 'function' && !beginMatch.__s4stop) { const bm = beginMatch; beginMatch = function () { if (st.stopped) { say('Saving has stopped', 'Matches are paused on this phone until your progress is safe.'); return; } return bm.apply(this, arguments); }; beginMatch.__s4stop = 1; } } catch (e) {}
+    // and money can't move: home purchases (tc/home.js) too
+    try { const H = window.TOPS_HOME; if (H && !H.__s4stop) { ['buyHome', 'buyItem'].forEach(k => { const f = H[k]; if (typeof f === 'function') H[k] = function () { if (st.stopped) return { ok: false, why: 'Saving has stopped' }; return f.apply(this, arguments); }; }); H.__s4stop = 1; } } catch (e) {}
     try { if (window.TOPS_TAB && TOPS_TAB.place && !TOPS_TAB.place.__s4stop) { const pl = TOPS_TAB.place; TOPS_TAB.place = function () { if (st.stopped) return { ok: false, why: 'Saving has stopped' }; return pl.apply(this, arguments); }; TOPS_TAB.place.__s4stop = 1; } } catch (e) {} say('Saving stopped', 'This device couldn’t keep its own session safely, so nothing was replaced. Keep the app open and check your connection.'); ev('s4_stopped', { why }); }
   const same = (a, b) => sig(a) === sig(b);
   function reconcile(serverData, serverSv) {   // another device is ahead
