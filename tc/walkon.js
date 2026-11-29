@@ -99,7 +99,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   function entCSS() {
     if (document.getElementById('s4EntCss')) return; const st = document.createElement('style'); st.id = 's4EntCss'; st.textContent = `
     #s4Ent{position:fixed;z-index:2147482000;left:50%;top:calc(52px + env(safe-area-inset-top,0px));width:min(calc(100vw - 24px),440px);transform:translate(-50%,-14px) scale(.97);opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.2,1);visibility:visible!important;font-family:var(--body,Manrope,sans-serif);color:var(--ah-text,#EDECE5)}
-    #s4Ent.on{opacity:1;transform:translate(-50%,0) scale(1)}#s4Ent.out{opacity:0;transform:translate(-50%,-8px) scale(.985);transition-duration:.6s}
+    #s4Ent.on{opacity:1;transform:translate(-50%,0) scale(1)}#s4Ent.s4-out{opacity:0;transform:translate(-50%,-8px) scale(.985);transition-duration:.6s}
     #s4Ent .bz{position:relative;padding:7px;border-radius:14px;background:linear-gradient(#15191b,#0b0e0f);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
     #s4Ent .bz::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;border-radius:2px;background:var(--acc,#e8382c);box-shadow:0 0 14px var(--acc,#e8382c)}
     #s4Ent .scr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;border-radius:8px;overflow:hidden;background:#000}#s4Ent .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -160,7 +160,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   setInterval(() => { try { const a = MP.el; if (!a) return; const tgt = AU.on ? (MP.want || 0) : 0; a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(tgt - a.volume) * Math.min(.06, Math.abs(tgt - a.volume)))); if (!tgt && a.volume <= 0 && !a.paused) a.pause(); } catch (e) {} }, 80);
   function walkStop(ms, why) {
     const e = W.el, p = W.p; if (!e && !p) return; W.tok++; W.el = null; W.p = null; W.why = why || 'stop'; MP.want = 0; const f = ms == null ? 1500 : ms;
-    if (e) { e.classList.add('out'); setTimeout(() => e.remove(), Math.max(400, f)); }
+    if (e) { e.classList.add('s4-out');   /* not 'out': the game hides body.lk-match .out at once */ setTimeout(() => e.remove(), Math.max(400, f)); }
     if (p) { let k = 0; const n = Math.max(1, f / 100 | 0); const iv = setInterval(() => { k++; try { p.setVolume(Math.max(0, 85 * (1 - k / n))); } catch (x) {} if (k >= n) { clearInterval(iv); try { p.destroy(); } catch (x) {} } }, 100); }
     setTimeout(() => { if (!W.el) window.TOPS_MUSIC_HOLD = false; }, f + 200);
   }

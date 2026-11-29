@@ -92,7 +92,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.st = await p.evaluate(() => Object.assign(TOPS_WALKON_API.state(), { text: (document.getElementById('s4Ent') || {}).textContent }));
     if (o.st.mode !== 'house' || o.st.paused || !/s3\/music\/club\.mp3/.test(o.st.src || '') || o.st.t < 27.7 || !/Club night/.test(o.st.text || '')) fail.push('H: house track walk-on ' + JSON.stringify(o.st));
     // Skip (only if it's still up: a slow machine can reach the 14 s end first)
-    o.skipped = await p.evaluate(() => { const b = document.querySelector('#s4Ent:not(.out) .sk'); if (!b) return false; b.click(); return true; }); await p.waitForTimeout(900);
+    o.skipped = await p.evaluate(() => { const b = document.querySelector('#s4Ent:not(.s4-out) .sk'); if (!b) return false; b.click(); return true; }); await p.waitForTimeout(900);
     o.skip = await p.evaluate(() => TOPS_WALKON_API.state()); if (o.skip.on || (o.skipped && o.skip.why !== 'skip')) fail.push('H: Skip did not end it: ' + JSON.stringify(o.skip));
     o.pe = p.pe.slice(0, 3); if (p.pe.length) fail.push('H: page errors ' + p.pe.slice(0, 2).join(' | '));
     await ctx.close(); }
