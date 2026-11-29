@@ -33,7 +33,7 @@
     const L = C.LEVELS[c.level], have = c.pts[L.id] || 0, need = L.need, best = C.BEST_N[L.id];
     const nextN = C.LEVELS[c.level + 1] ? SHORT[c.level + 1] : null, pct = need ? Math.max(0, Math.min(1, have / need)) : 1;
     const acc = ACC[c.level] || '#f2f2f2';
-    const steps = C.LEVELS.map((x, i) => { const h = 40 + Math.round((128 - 40) * i / 6), you = i === c.level, lk = i > c.level, pal = i === 6;
+    const steps = C.LEVELS.map((x, i) => { const h = 38 + Math.round((112 - 38) * i / 6), you = i === c.level, lk = i > c.level, pal = i === 6;
       return `<li class="s4h-st${you ? ' you' : ''}${lk ? ' lk' : ''}${i < c.level ? ' done' : ''}${pal ? ' pal' : ''}" style="--h:${h}px;--f:${you ? Math.round(pct * 100) : 0}%"><i style="background-image:url(${art(i)})">${you ? '<em>You</em>' : lk && !pal ? ICON.lock : pal ? ICON.cup : ''}</i><span>${esc(SHORT[i])}</span></li>`; }).join('');
     const extras = ['.s3-qs', '.s3-warn', '.s3-trchip'].map(s => { const e = old && old.querySelector(s); return e ? e.outerHTML : ''; }).join('');
     return `<section class="s4h-car" style="--acc:${acc}">

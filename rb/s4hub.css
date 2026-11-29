@@ -19,7 +19,7 @@
 #rbApp.s4h .rb-me #rbName{grid-column:2;grid-row:1;align-self:end}
 #rbApp.s4h .rb-me #s4hSub{grid-column:2;grid-row:2;align-self:start;font:700 10px/1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;color:var(--s4mut);white-space:nowrap}
 #rbApp.s4h #rbBank{display:flex;align-items:center;gap:7px;height:42px;padding:0 12px;border-radius:12px;background:var(--s4card);border:1px solid var(--s4line);font:400 25px/1 var(--s4hd)!important;letter-spacing:.03em;flex:none}
-#rbApp.s4h #rbBank i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#c9971f);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);flex:none}
+#rbApp.s4h #rbBank i{display:none}#rbApp.s4h #rbBank::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#c9971f);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);flex:none}
 #rbApp.s4h #rbMenu{width:42px;height:42px;border-radius:12px;background:var(--s4card);border:1px solid var(--s4line);flex:none;display:grid;place-items:center}
 /* ---- tabs at the bottom: icons, labels, a red notch on the live one ---- */
 #rbApp.s4h #rbMain{order:2}
@@ -34,7 +34,7 @@
 #rbApp.s4h .rb-seg{background:var(--s4card);border:1px solid var(--s4line);border-radius:10px;padding:2px;flex:none}
 #rbApp.s4h .rb-seg button{white-space:nowrap;padding:8px 12px;border-radius:8px;font:700 11px/1 var(--s4hb);letter-spacing:.06em;text-transform:uppercase;color:var(--s4mut)}
 #rbApp.s4h .rb-seg button[aria-selected="true"]{background:#2a2d35;color:var(--s4ink)}
-#rbApp.s4h .s4h-secrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+#rbApp.s4h .s4h-secrow .s4h-k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#rbApp.s4h .s4h-secrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
 #rbApp.s4h .rb-card{background:var(--s4card);border:1px solid var(--s4line);border-radius:14px}
 #rbApp.s4h .rb-sh h3{font:400 24px/1 var(--s4hd);letter-spacing:.04em}
 /* ---- career card + ladder ---- */
@@ -44,8 +44,8 @@
 #rbApp.s4h .s4h-pts{text-align:right;min-width:118px}
 #rbApp.s4h .s4h-pts b{display:block;font:400 40px/1 var(--s4hd);margin-top:4px}#rbApp.s4h .s4h-pts b small{font-size:24px;color:var(--s4mut)}
 #rbApp.s4h .s4h-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}#rbApp.s4h .s4h-bar i{display:block;height:100%;background:var(--s4red);min-width:4px}
-#rbApp.s4h .s4h-where{margin:8px 0 0;font:600 13px/1.3 var(--s4hb);color:#d8d9dc;max-width:58%}
-#rbApp.s4h .s4h-lad{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr) 1.45fr;gap:4px;align-items:end}
+#rbApp.s4h .s4h-where{margin:8px 0 0;font:600 13px/1.3 var(--s4hb);color:#d8d9dc;max-width:46%;position:relative;z-index:1}
+#rbApp.s4h .s4h-lad{list-style:none;margin:-40px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr) 1.45fr;gap:4px;align-items:end}
 #rbApp.s4h .s4h-st{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
 #rbApp.s4h .s4h-st i{position:relative;display:grid;place-items:center;height:var(--h);border-radius:6px;background:#22252c center/cover no-repeat;overflow:hidden;font-style:normal}
 #rbApp.s4h .s4h-st i::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
