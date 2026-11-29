@@ -118,9 +118,12 @@
      Pub first night 65-88% (four timing profiles at starter levels), Club 53% (mid, entering) / 71% (David), DPNZ 68% (David), Palace 53% at 99.5
      average (with the field at 100). Opens stays above target for David (~88% at x0.45): narrower than ~8 ms is the "darts fly off" feel David
      complained about, so the floor is held there (wip/s4/window-retune.md). tops_tune rows are Season 3's live values, so S4 ignores them. */
-  const TUNE_S4=Object.freeze({win:Object.freeze([1,.7,.45,.45,.5,.5,.6]),ramp:TUNE_BAKED.ramp});
+  /* Round 2 (ChatGPT 7.5, P1: don't cut forgiveness twice): the near-miss ramp has its own scale (rs) and never goes under .7, so a slightly late
+     release costs a little, not a lot; Tour Card .6 like the Palace (it was a wall at .5: a mid player 28-31%). Entry/exit grid, 3 timing skills
+     x 7 levels: wip/s4/window-retune.md. */
+  const TUNE_S4=Object.freeze({win:Object.freeze([1,.7,.45,.45,.5,.6,.6]),rs:Object.freeze([1,.7,.7,.7,.7,.7,.7]),ramp:TUNE_BAKED.ramp});
   const S4=!!window.TOPS_S4FLAG,TB=S4?TUNE_S4:TUNE_BAKED;
-  const TUNE={win:TB.win.slice(),ramp:TB.ramp.slice(),src:S4?'s4':'baked',at:null,rows:0};
+  const TUNE={win:TB.win.slice(),ramp:TB.ramp.slice(),rs:S4&&TUNE_S4.rs?TUNE_S4.rs.slice():null,src:S4?'s4':'baked',at:null,rows:0};
   /* ChatGPT P2-1: only real numbers (or numeric strings, as PostgREST sends numeric) count; null, '', booleans and duplicate tiers are refused */
   const num=v=>(typeof v==='number')?v:(typeof v==='string'&&v.trim()!==''&&!isNaN(v))?Number(v):NaN;
   const okW=v=>Number.isFinite(v)&&v>=.5&&v<=1.5,okR=v=>Number.isFinite(v)&&v>=0&&v<=120;
@@ -134,7 +137,7 @@
       if(!n)throw new Error('no rows');TUNE.win=w;TUNE.ramp=r;TUNE.src='db';TUNE.at=last;TUNE.rows=n;L('tune_load',{win:w,ramp:r,at:last});
     }catch(e){L('tune_fail',{m:String(e&&e.message||e).slice(0,80)});}}
   const tierIx=t=>{t=Number(t);return Number.isInteger(t)&&t>=0&&t<=6?t:0;};
-  window.TOPS_TUNE={snap(t){t=tierIx(t);return Object.freeze({tier:t,win:TUNE.win[t],ramp:TUNE.ramp[t]*TUNE.win[t],src:TUNE.src,at:TUNE.at});},state:()=>JSON.parse(JSON.stringify(TUNE)),baked:TUNE_BAKED,load:tuneLoad};
+  window.TOPS_TUNE={snap(t){t=tierIx(t);return Object.freeze({tier:t,win:TUNE.win[t],ramp:TUNE.ramp[t]*(TUNE.rs?TUNE.rs[t]:TUNE.win[t]),src:TUNE.src,at:TUNE.at});},state:()=>JSON.parse(JSON.stringify(TUNE)),baked:TUNE_BAKED,load:tuneLoad};
   if(on()&&!S4)tuneLoad();
   /* ChatGPT P1-1: the snapshot is taken before the game builds the match (from the match's own tier), then attached as soon as S exists;
      throw parameters are first computed at the first press (startPull), after this. Every career entry (Circuit, hub, money match) passes mode 'career'. */
