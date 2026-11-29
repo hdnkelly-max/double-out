@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1795943412219";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1795944335608";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15295,7 +15295,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.40';
+window.TOPS_VER='4.41';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -23787,20 +23787,22 @@ if(flag&&Date.now()-flag.t<120000){
 }
 })();
 </script>
-<script>// Season 4 LEGENDS (Engine). Everything here is off unless ?s4=1 (sticks in tops_s4; ?s4=0 turns it off).
-// SLICE 1: the final ceremony. Win a Circuit final and, after the last dart, the caller calls the championship, the camera
+<script>// Season 4 LEGENDS (Engine). SLICE 1: the final ceremony. ON for everyone; it has its own switch, tops_s4cer ('0' = off; ?s4cer=0
+// turns it off on this device, ?s4cer=1 back on). It doesn't read or write the shared S4 test flag (tops_s4), which is only for
+// S4 work still in testing.
+// Win a Circuit final and, after the last dart, the caller calls the championship, the camera
 // comes round to you, you lift the trophy. The Pub (Kauri Cup): a pint in the other hand, a photo flash, and the photo hangs on the
 // Kauri Arms wall from then on. The Palace (Sid Waddell Trophy): a two-handed lift, confetti, pyro. Every other final: the lift and
 // confetti scaled to the level. Tap to skip at any point. During a final the trophy stands beside the oche, in the player pane.
 // Money, points, the result and the save are decided before any of this starts (it runs after endMatch); it only holds the result
 // screen back. Nothing runs on a throw frame: the in-match trophy is built once at match start
 // (static: 5 draw calls at the Pub = table 1, cup 2, pint 2; 4 elsewhere = plinth 2, trophy 2; measured by tests/s4-final.js).
-window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search).get('s4cer'); if (q === '1' || q === '0') localStorage.setItem('tops_s4cer', q); return localStorage.getItem('tops_s4cer') !== '0'; } catch (e) { return true; } })();
 (function () {
   'use strict';
-  const API = { _calls: [], on: () => !!window.TOPS_S4FLAG, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
+  const API = { _calls: [], on: () => !!window.TOPS_S4CER, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
   window.TOPS_S4 = API;
-  if (!window.TOPS_S4FLAG) return;
+  if (!window.TOPS_S4CER) return;
   const T = window.THREE; if (!T) return;
   const OZ = 2.37;   // the oche line (game4 OCHE_Z)
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
