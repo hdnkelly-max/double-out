@@ -101,3 +101,4 @@
 2026-11-29T09:10:46Z live version=4.40 tag=rel-4.40 tree=fcc8ae186575ae5b83e3501ef8563f92bda267b6 commit=8cfb2ec5e5f98713627120c9a5557617549020b7 risk=R3 by=qa run=46245996594 item=HOTFIX creator player switch builds one figure (faster)
 2026-11-29T09:26:29Z live version=4.41 tag=rel-4.41 tree=40332d3deac7d2344a9c14f96535a469aafa05c4 commit=288025c8bed456aae92694ed66cee64eaea48144 risk=R3 by=qa run=46247292590 item=S4 finals ceremonies ON for everyone (own switch tops_s4cer)
 2026-11-29T09:42:02Z live version=4.42 tag=rel-4.42 tree=a51ba2b60ca2e653ce4d0e4ff2912af5b4bc5fe2 commit=b3e59f1bc83c46aa395bd48103a711f966b62f9b risk=R3 by=qa run=46248593513 item=S4 top season, Q-School week 26, broke floor (behind ?s4=1)
+2026-11-29T10:27:46Z prepared version=4.43 tag=rel-4.43 tree=d3910c1c2c4110760a84f284be61383f23465b75 commit=c28d91a28c845d135aa70cf34b4330826b671c6c risk=R0 by=qa run=46252328722 item=HOTFIX loading screen duplicate dartboard
