@@ -2,8 +2,8 @@
    Hayden (via Producer, 29 Nov 16:48): "Your house should now become something you can upgrade with your money, from a run down shack to a
    mansion in the end." The money sink the economy needs: money buys prestige and looks, never stats. Nothing here is read by the throw,
    the timing window, the opponents or any win chance (tests/s4-home.js checks it).
-   Seven homes, each a purchase from the tour budget, plus upgrades inside each (dartboard set-up, lighting, trophy display, TV, the car in
-   the drive). Prices are set against the pacing harness's real earnings (tools/pacesim.js, 300 careers x 208 weeks, wip/s4/home-ladder.md):
+   Seven homes, each a purchase from the tour budget, plus upgrades inside each (dartboard set-up, lighting, trophy display, the car in the
+   drive), one picture per step from Director's art. Prices are set against the pacing harness's real earnings (tools/pacesim.js, 300 careers x 208 weeks, wip/s4/home-ladder.md):
    the first move comes in the first weeks at the Pub, the middle of the ladder around the DPNZ Tour / Trans-Tasman, and the mansion only
    for a World Champion (Champion's Year), whatever the bank says before that.
    A purchase never takes the tour budget below a reserve (two of the cheapest trips at your level), so a house can't strand a career.
@@ -21,14 +21,16 @@
   ];
   const TIER = id => HOMES.findIndex(h => h.id === id);
   // upgrades inside: each category is a ladder; a step needs a home tier (index) and costs money. Cosmetic only.
-  const ITEMS = {
-    board: [{ n: 'Board on the door', price: 0, tier: 0 }, { n: 'Bristle board and a throw line', price: 40, tier: 1 }, { n: 'LED ring and a proper surround', price: 400, tier: 2 },
-      { n: 'Pro set-up: raised oche, LED ring, scorer screen', price: 3000, tier: 4 }, { n: 'Stage replica: walk-on, lights, a crowd mic', price: 25000, tier: 5 }],
-    lighting: [{ n: 'A bare bulb', price: 0, tier: 0 }, { n: 'Downlights', price: 150, tier: 2 }, { n: 'Bar lighting', price: 1500, tier: 3 }, { n: 'Stage lighting rig', price: 12000, tier: 5 }],
-    cabinet: [{ n: 'A shelf', price: 0, tier: 0, holds: 3 }, { n: 'Trophy cabinet', price: 200, tier: 1, holds: 8 }, { n: 'Glass cabinet, lit', price: 2000, tier: 3, holds: 20 },
-      { n: 'Trophy wall', price: 15000, tier: 5, holds: 50 }, { n: 'Trophy hall', price: 0, tier: 6, holds: 999 }],
-    tv: [{ n: 'Old telly', price: 0, tier: 0 }, { n: 'Flat screen', price: 300, tier: 2 }, { n: 'Big screen with the darts channel', price: 2500, tier: 3 }, { n: 'Cinema room', price: 30000, tier: 6 }],
-    car: [{ n: 'Push bike', price: 0, tier: 0 }, { n: 'Old ute', price: 500, tier: 1 }, { n: 'Tidy ute with a canopy', price: 4000, tier: 3 }, { n: 'Lifted 4x4', price: 20000, tier: 4 }, { n: 'Supercar', price: 150000, tier: 6 }]
+  const ITEMS = {   // prop: Director's art (dir-s4-art s4/home/home_art.json props atlas), one picture per step
+    board: [{ n: 'Board nailed to the door', price: 0, tier: 0, prop: 'board_nail' }, { n: 'Board in a cabinet, proper throw line', price: 40, tier: 1, prop: 'board_cabinet' },
+      { n: 'LED ring and a surround', price: 400, tier: 2, prop: 'board_ring' }, { n: 'Stage oche: walk-on, lights, a crowd mic', price: 25000, tier: 5, prop: 'board_stage' }],
+    lighting: [{ n: 'A bare bulb', price: 0, tier: 0, prop: 'light_bulb' }, { n: 'Clamp lamp on the board', price: 150, tier: 1, prop: 'light_clamp' },
+      { n: 'Arm lights over the oche', price: 1500, tier: 3, prop: 'light_arm' }, { n: 'Stage lighting truss', price: 12000, tier: 5, prop: 'light_truss' }],
+    cabinet: [{ n: 'A plank shelf', price: 0, tier: 0, holds: 3, prop: 'cab_plank' }, { n: 'Trophy shelf', price: 200, tier: 1, holds: 8, prop: 'cab_shelf' },
+      { n: 'Glass cabinet, lit', price: 2000, tier: 3, holds: 20, prop: 'cab_glass' }, { n: 'Trophy wall', price: 15000, tier: 5, holds: 50, prop: 'cab_wall' },
+      { n: 'Trophy hall', price: 0, tier: 6, holds: 999, prop: 'cab_wall' }],
+    car: [{ n: 'Old ute', price: 0, tier: 0, prop: 'car_ute' }, { n: 'Station wagon', price: 1500, tier: 1, prop: 'car_wagon' }, { n: 'Double-cab ute', price: 6000, tier: 3, prop: 'car_dualcab' },
+      { n: 'Lifted 4x4', price: 20000, tier: 4, prop: 'car_4wd' }, { n: 'Electric SUV', price: 60000, tier: 5, prop: 'car_ev' }, { n: 'Sports car', price: 150000, tier: 6, prop: 'car_sports' }]
   };
   const CATS = Object.keys(ITEMS);
   const fresh = () => ({ tier: 0, items: Object.fromEntries(CATS.map(k => [k, 0])), log: [] });
@@ -45,8 +47,8 @@
   function view(c) { const h = stateOf(c), k = c.circuit, rs = reserve(k), spend = Math.max(0, bankOf(c) - rs);
     const homes = HOMES.map((x, i) => { const why = i <= h.tier ? null : i > h.tier + 1 ? 'Move up one step at a time' : x.needs === 'champion' && !champion(k) ? 'Only a World Champion lives here. Win the Worlds' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more (your tour money stays: ' + money(rs) + ')' : null;
       return { id: x.id, n: x.n, s: x.s, price: x.price, state: i < h.tier ? 'owned' : i === h.tier ? 'home' : i === h.tier + 1 ? 'next' : 'locked', canBuy: i === h.tier + 1 && !why, why: i === h.tier + 1 ? why : (i > h.tier + 1 ? why : null), street: x.street }; });
-    const items = CATS.map(cat => { const L = ITEMS[cat], at = h.items[cat], nx = L[at + 1];
-      return { cat, now: L[at].n, next: nx ? { n: nx.n, price: nx.price, needsHome: HOMES[nx.tier].n, canBuy: nx.tier <= h.tier && spend >= nx.price && !(nx.price === 0) } : null, holds: cat === 'cabinet' ? L[at].holds : undefined }; });
+    const items = CATS.map(cat => { const L = ITEMS[cat], at = effIdx(c, cat), nx = L[at + 1];
+      return { cat, now: L[at].n, next: nx ? { n: nx.n, price: nx.price, needsHome: HOMES[nx.tier].n, canBuy: nx.tier <= h.tier && spend >= nx.price && !(nx.price === 0) } : null, holds: cat === 'cabinet' ? L[at].holds : undefined, prop: L[at].prop }; });
     return { home: HOMES[h.tier], tier: h.tier, homes, items, spendable: spend, reserve: rs, bank: bankOf(c), value: worth(h), log: h.log.slice(-10) }; }
   const money = n => '$' + Math.round(n).toLocaleString('en-NZ');
   const worth = h => HOMES.slice(1, h.tier + 1).reduce((s, x) => s + x.price, 0) + CATS.reduce((s, cat) => s + ITEMS[cat].slice(1, h.items[cat] + 1).reduce((a, x) => a + x.price, 0), 0);
@@ -60,14 +62,23 @@
     h.log.push({ week: k ? k.week : null, what: x.n, price: x.price }); return { ok: true, home: x.n, price: x.price, bank: c.bank }; }
   // buy the next step of an upgrade inside (only the next one; needs the home tier)
   function buyItem(c, cat) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
-    const nx = L[h.items[cat] + 1]; if (!nx) return { ok: false, why: 'That\'s the best there is' };
+    const at = effIdx(c, cat), nx = L[at + 1]; if (!nx) return { ok: false, why: 'That\'s the best there is' };
     if (nx.tier > h.tier) return { ok: false, why: 'Needs the ' + HOMES[nx.tier].n };
     if (nx.price === 0) return { ok: false, why: 'Comes with the ' + HOMES[nx.tier].n };
     const rs = reserve(c.circuit), spend = bankOf(c) - rs; if (spend < nx.price) return { ok: false, why: 'You need ' + money(nx.price - Math.max(0, spend)) + ' more and your tour money stays' };
-    c.bank -= nx.price; h.items[cat]++; h.log.push({ week: c.circuit ? c.circuit.week : null, what: nx.n, price: nx.price }); return { ok: true, item: nx.n, price: nx.price, bank: c.bank }; }
+    c.bank -= nx.price; h.items[cat] = at + 1; h.log.push({ week: c.circuit ? c.circuit.week : null, what: nx.n, price: nx.price }); return { ok: true, item: nx.n, price: nx.price, bank: c.bank }; }
+  /* what the house shows (town, Home screen): the steps you bought. Upgrades are yours and move house with you (Experience's town design).
+     Director's art gives each home a default prop set (home_art.json default_props); that set is the PREVIEW of a home you don't own yet
+     (the ladder hero), never a free upgrade, so every step is a real purchase. Art keys follow the home id: home_ext_<id>, home_int_<id> */
+  const DEFAULTS = { shack: ['board_nail', 'cab_plank', 'light_bulb', 'car_ute'], flat: ['board_nail', 'cab_shelf', 'light_clamp', 'car_wagon'], villa: ['board_cabinet', 'cab_shelf', 'light_clamp', 'car_wagon'],
+    bungalow: ['board_ring', 'cab_glass', 'light_arm', 'car_dualcab'], lifestyle: ['board_ring', 'cab_glass', 'light_arm', 'car_4wd'], beach: ['board_ring', 'cab_wall', 'light_arm', 'car_ev'], mansion: ['board_stage', 'cab_wall', 'light_truss', 'car_sports'] };
+  function effIdx(c, cat) { return stateOf(c).items[cat]; }
+  function props(c) { return Object.fromEntries(CATS.map(cat => [cat, ITEMS[cat][effIdx(c, cat)].prop])); }
+  const preview = id => { const d = DEFAULTS[id] || DEFAULTS.shack; return Object.fromEntries(CATS.map(cat => [cat, (ITEMS[cat].find(x => d.includes(x.prop)) || ITEMS[cat][0]).prop])); };
+  const art = id => ({ ext: 'home_ext_' + id + '.webp', int: 'home_int_' + id + '.webp' });
   // the short card other screens and mates show (town house, career card, mates list): no prices, nothing about stats
-  function card(c) { const h = stateOf(c), x = HOMES[h.tier]; return { tier: h.tier, id: x.id, n: x.n, street: x.street, car: ITEMS.car[h.items.car].n, display: ITEMS.cabinet[h.items.cabinet].holds }; }
+  function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, card, reserve, champion, useCircuit };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, card, props, preview, art, reserve, champion, useCircuit };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);

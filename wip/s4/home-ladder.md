@@ -34,17 +34,18 @@ It's the money sink the economy needs. Money buys prestige and looks, never stat
 
 ## Upgrades inside (optional, cosmetic)
 
-Each upgrade is a ladder. Every step needs a home tier and costs money.
+Each step uses one of Director's props (dir-s4-art, `s4/home/home_art.json`). Each step needs a home tier and costs money. Upgrades are yours and move house with you.
 
 | Upgrade | Steps (price, home needed) |
 |---|---|
-| Dartboard set-up | Board on the door → bristle board and throw line ($40, flat) → LED ring and surround ($400, villa) → pro set-up: raised oche, LED ring, scorer screen ($3,000, lifestyle) → stage replica ($25,000, beach) |
-| Lighting | Bare bulb → downlights ($150, villa) → bar lighting ($1,500, bungalow) → stage rig ($12,000, beach) |
-| Trophy display | Shelf, holds 3 → cabinet, holds 8 ($200, flat) → lit glass cabinet, holds 20 ($2,000, bungalow) → trophy wall, holds 50 ($15,000, beach) → trophy hall, holds all (comes with the mansion) |
-| TV | Old telly → flat screen ($300, villa) → big screen with the darts channel ($2,500, bungalow) → cinema room ($30,000, mansion) |
-| Car in the drive | Push bike → old ute ($500, flat) → tidy ute with a canopy ($4,000, bungalow) → lifted 4x4 ($20,000, lifestyle) → supercar ($150,000, mansion) |
+| Dartboard | Board nailed to the door → board in a cabinet, proper throw line ($40, flat) → LED ring and surround ($400, villa) → stage oche ($25,000, beach) |
+| Lighting | Bare bulb → clamp lamp ($150, flat) → arm lights ($1,500, bungalow) → stage lighting truss ($12,000, beach) |
+| Trophy display | Plank shelf, holds 3 → trophy shelf, holds 8 ($200, flat) → lit glass cabinet, holds 20 ($2,000, bungalow) → trophy wall, holds 50 ($15,000, beach) → trophy hall, holds all (comes with the mansion) |
+| Car in the drive | Old ute → station wagon ($1,500, flat) → double-cab ute ($6,000, bungalow) → lifted 4x4 ($20,000, lifestyle) → electric SUV ($60,000, beach) → sports car ($150,000, mansion) |
 
-The trophy display is the one upgrade with a link to the career. It sets how many of your real trophies stand on show; the rest go "in storage". It reads the trophy shelf, never the other way round.
+There's no TV ladder: Director drew no TV props, so it waits on art.
+
+Each home in the art has a default prop set. That set is the preview of a home you don't own yet; it never gives you a free step.
 
 ## Pricing evidence
 
@@ -74,6 +75,20 @@ Plus the car in the drive (5) and an interior strip for the Home screen (board, 
 - **Career card.** A "Lives in: Beach house" line with the thumbnail.
 - **Mates list.** The same line. Sending the card to the cloud is not built yet: it's one field on the existing profile or best-leg row, Q&D's call.
 - **Town.** Your plot shows `card().street`.
+
+## Wired to Experience's town and Director's art
+
+- **Town.** `wip/s4/town-experience/patch_home.py` runs after Experience's `patch_town.py`. It swaps the placeholder `HOME` (4 homes, $250 / $1,500 / $20,000) and `UPG` (board, cabinet, kit wall) for Career's tables, generated from tc/home.js and tc/circuit.js. It also applies the rules:
+  - the next home only;
+  - the tour reserve per level (Pub $10);
+  - the mansion only for a World Champion (`ST.champion`);
+  - "Needs the <home>" on upgrade steps.
+
+  Every anchor must match once, or the script stops. Tested in `tests/s4-home-town.js`.
+- **Art.** Exteriors and interiors are `home_ext_<id>.webp` and `home_int_<id>.webp` (`TOPS_HOME.art(id)`, `card().art`). Props per step are `TOPS_HOME.props(career())`, and a home's preview is `TOPS_HOME.preview(id)`. A test checks these against `home_art.json`: every step's prop is in the atlas, every home has its files, and the previews match the art defaults.
+- **Experience's side:**
+  - The ladder row now has 7 rungs, so check it at 360 px.
+  - The town's upgrade images still use the prototype's `upg_*` pictures until the props atlas is in `town_assets.json`.
 
 ## Not yet / open
 
