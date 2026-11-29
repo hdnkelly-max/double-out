@@ -1,0 +1,121 @@
+<meta charset="utf-8"><title>First Run S4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+__FRAMECSS__
+.scr>*{flex:none}
+.box{border-radius:16px;background:var(--card);overflow:hidden}
+.go2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:14px;background:var(--red);font:400 28px/1 var(--hd);letter-spacing:.06em;box-shadow:0 8px 22px rgba(225,38,45,.3)}.go2 small{font:700 11px/1 var(--hb);opacity:.88;letter-spacing:.02em}
+.ghost2{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;border:1.5px solid #3a3d45;font:400 19px/1 var(--hd);letter-spacing:.06em;color:#e6e7ea}
+.fb .bg{position:absolute;inset:0;background:center 30%/cover no-repeat}
+.fb .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.35),rgba(10,11,14,.05) 26%,rgba(10,11,14,.82) 50%,#0a0b0e 62%)}
+.fb .low{position:absolute;left:16px;right:16px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:12px}
+.fb h1{margin:0;font:400 58px/.86 var(--hd);letter-spacing:.03em}.fb h1 em{font-style:normal;color:var(--red)}
+.fb p{margin:0;font:600 14px/1.4 var(--hb);color:#d6d7db}
+.tagp{display:inline-flex;align-self:flex-start;font:800 10.5px/1 var(--hb);letter-spacing:.14em;padding:6px 8px;border-radius:5px;background:var(--red);color:#fff;text-transform:uppercase}
+/* a screen shown over a real capture */
+.shot{background:0 0/100% 100% no-repeat}
+/* step chip: where you are in the first run */
+.step{position:absolute;z-index:6;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;font:800 9.5px/1 var(--hb);letter-spacing:.12em;color:#e6e7ea;text-transform:uppercase;background:rgba(10,11,14,.82);border:1px solid var(--line);padding:6px 9px;border-radius:999px}
+.step i{width:16px;height:4px;border-radius:2px;background:#3a3d45}.step i.on{background:var(--red)}.step i.done{background:#8f929a}
+/* toast: a mate's text, never blocks */
+.toast{position:absolute;z-index:6;left:12px;right:12px;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(244,241,234,.97);color:#16181c;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.toast .hd{width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:400 20px/1 var(--hd);color:#fff}
+.toast b{display:block;font:800 10.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#6b6e75}.toast span{display:block;font:700 14px/1.3 var(--hb);margin-top:3px}
+.ring{position:absolute;z-index:5;border-radius:16px;box-shadow:0 0 0 3px var(--red),0 0 0 9px rgba(225,38,45,.25),0 0 28px rgba(225,38,45,.6)}
+/* door card */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;border-radius:22px 22px 0 0;background:#0f1014;border-top:1px solid var(--line);padding:0 16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -20px 50px rgba(0,0,0,.6)}
+.sheet .art{margin:0 -16px;height:170px;border-radius:22px 22px 0 0;background:center 45%/cover no-repeat;position:relative}
+.sheet .art:after{content:"";position:absolute;inset:0;border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(15,16,20,0) 40%,#0f1014)}
+.scrim{position:absolute;inset:0;z-index:6;background:rgba(5,6,8,.55)}
+.vs2{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card)}
+.vs2 .hd{width:52px;height:52px;border-radius:50%;background:#1b1e24 center 20%/cover no-repeat;border:2px solid #f2f2f2}
+.vs2 b{display:block;font:400 26px/.95 var(--hd);letter-spacing:.04em}.vs2 small{display:block;font:600 11.5px/1.3 var(--hb);color:var(--mut);margin-top:2px}
+.chat{font:600 13.5px/1.4 var(--hb);color:#d6d7db;border-left:3px solid var(--red);padding:2px 0 2px 10px}.chat b{display:block;font:800 10px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+/* guided first throw: lives in the camera pane only */
+.coach{position:absolute;z-index:6;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(10,11,14,.88);border:1px solid rgba(255,255,255,.16);font:700 14px/1.3 var(--hb);color:#fff;white-space:nowrap}
+.coach small{display:block;font:600 11px/1.2 var(--hb);color:#9fa1a8;margin-top:2px}
+.hand{width:34px;height:34px;flex:none}
+.drag{position:absolute;z-index:6;left:50%;width:4px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.85));transform:translateX(-50%)}
+.cover{position:absolute;z-index:5;left:0;width:390px;background:#2a1a10}
+.t20{position:absolute;z-index:5;border:2.5px dashed rgba(255,255,255,.9);border-radius:6px}
+/* reward screen */
+.rw .bg:after{background:linear-gradient(180deg,rgba(10,11,14,.55),rgba(10,11,14,.2) 18%,rgba(10,11,14,.9) 36%,#0a0b0e 46%)}
+.lvl{display:flex;align-items:center;gap:14px}
+.lvl .rg{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--red) 0 78%,#24272e 78% 100%);position:relative}
+.lvl .rg:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#0a0b0e}
+.lvl .rg b{position:relative;z-index:1;font:400 46px/1 var(--hd)}
+.lvl .tx small{display:block;font:800 10px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}.lvl .tx b{display:block;font:400 40px/.9 var(--hd);letter-spacing:.03em;margin-top:4px}.lvl .tx span{display:block;font:600 12px/1.3 var(--hb);color:#9fa1a8;margin-top:4px}
+.rwl{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border-top:1px solid var(--line)}.rwl:first-child{border-top:0}
+.rwl .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:400 22px/1 var(--hd);background:#1b1e24}
+.rwl b{display:block;font:400 21px/1 var(--hd);letter-spacing:.04em}.rwl small{display:block;font:600 11.5px/1.3 var(--hb);color:var(--mut);margin-top:3px}
+.rwl .act{font:800 10px/1 var(--hb);letter-spacing:.1em;color:#9fa1a8;text-transform:uppercase}
+.rwl .later{font:800 9.5px/1 var(--hb);letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px}.money div{border-radius:12px;background:var(--card);padding:10px 12px}.money small{display:block;font:800 9.5px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}.money b{display:block;font:400 30px/1 var(--hd);margin-top:5px}
+</style>
+<div class="grid" id="g"></div>
+<script>
+const A=__ASSETS__;
+__FRAMEJS__
+const step=(n,top)=>`<span class="step" style="top:${top||10}px">${[1,2,3].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}<span style="margin-left:4px">${['Your player','Tūī Downs','First throw'][n-1]}</span></span>`;
+const HAND='<svg class="hand" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#e1262d"/><path d="M13 23v-9a2 2 0 014 0v4l5 1a2 2 0 011.6 2.3L23 25H15z" fill="#fff"/></svg>';
+/* 1 new player welcome */
+const welcome=()=>`<div class="ph fb"><div class="bg" style="background-image:url(${A.pubwalk})"></div>
+ <div class="low"><span class="tagp">Season 4</span><h1>EVERY CAREER<br><em>STARTS AT THE PUB.</em></h1>
+ <p>Make your player, walk into the Kauri Arms and throw your first dart. About 30 seconds.</p>
+ <div class="go2">START YOUR CAREER<small>Pub to the Palace · 7 levels</small></div>
+ <div style="text-align:center;font:600 12.5px/1 var(--hb);color:#9fa1a8">Played before? <b style="color:#fff">Sign in</b></div></div></div>`;
+/* 2 creator: the approved Set 2 creator, with That's me pinned to the bottom at every size */
+const creator=()=>`<div class="ph shot" style="background-image:url(${A.creator})">${step(1,58)}</div>`;
+/* 3 town: first arrival. Camera starts at the Kauri Arms. Jonno's text is a toast, not a screen. */
+const town=()=>`<div class="ph shot" style="background-image:url(${A.town})">${step(2,62)}
+ <div class="toast" style="top:96px"><span class="hd">J</span><div><b>Jonno · just now</b><span>We're one short at the Kauri tonight. 501, knockout. You in? First beer's on me.</span></div></div></div>`;
+const town2=()=>`<div class="ph shot" style="background-image:url(${A.town})">${step(2,62)}
+ <div class="toast" style="top:96px;left:auto;right:12px;grid-template-columns:28px auto;padding:7px 12px 7px 8px;border-radius:999px"><span class="hd" style="width:28px;height:28px;font-size:15px">J</span><div><span style="margin:0;font-size:12.5px">You in? Kauri Arms, tonight</span></div></div>
+ <span class="ring" style="left:22px;top:328px;width:150px;height:68px"></span>
+ <div class="coach" style="top:410px;left:200px;transform:none;padding:8px 12px;font-size:13px">◀ Tap the Kauri Arms</div></div>`;
+/* 4 the Kauri Arms door: one card, one button */
+const door=()=>`<div class="ph shot" style="background-image:url(${A.town})"><div class="scrim"></div>
+ <div class="sheet"><div class="art" style="background-image:url(${A.pubwalk})"></div>
+ <div style="margin-top:-46px;position:relative;z-index:1"><span class="tagp">League night · tonight</span><div style="font:400 40px/.9 var(--hd);letter-spacing:.03em;margin-top:8px">THE KAURI ARMS</div></div>
+ <div class="chat"><b>Jonno</b>Fill in for us? Eight of us, knockout. First beer's on me.</div>
+ <div class="vs2"><span class="hd" style="background-image:url(${A.h_pete})"></span><div><small style="margin:0 0 3px">Quarter-final · first to 2 legs · 501</small><b>PETE THE PLUMBER</b><small>Averages about 51</small></div><span style="font:800 10px/1 var(--hb);letter-spacing:.1em;color:var(--mut)">YOU NEXT</span></div>
+ <div class="go2">PLAY YOUR FIRST MATCH<small>Quarter-final · starts now</small></div></div></div>`;
+/* 5 + 6 guided first throw: two prompts in the camera pane, the board is never covered, any touch hides them */
+const throw1=()=>`<div class="ph shot" style="background-image:url(${A.m1})">${step(3,50)}
+ <div class="coach" style="top:412px;padding:7px 12px;font-size:12.5px">↑ Drag the board to aim</div>
+ <span style="position:absolute;z-index:6;left:155px;top:520px;width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 10px rgba(255,255,255,.18)"></span>
+ <div class="coach" style="top:612px">${HAND}<span>Hold your player to pull back<small>Let go to throw · pull straight for straight</small></span></div></div>`;
+const MINI='<svg viewBox="0 0 60 60" width="44" height="44"><circle cx="30" cy="30" r="28" fill="#1b1a17" stroke="#555"/><circle cx="30" cy="30" r="20" fill="#e8e0cc"/><path d="M30 30 L26.5 9.5 A21 21 0 0 1 33.5 9.5 Z" fill="#e1262d"/><path d="M30 30 L27.6 16 A14 14 0 0 1 32.4 16 Z" fill="#e1262d" stroke="#fff" stroke-width="1.2"/><circle cx="30" cy="30" r="3" fill="#2a8a3c"/></svg>';
+const throw2=()=>`<div class="ph shot" style="background-image:url(${A.m2})">${step(3,50)}
+ <div class="coach" style="top:600px">${MINI}<span>Aim higher for the big scores<small>Drag up until the cross sits in the red band at 20</small></span></div></div>`;
+/* 7 the one reward screen after the first result (replaces 2 level-up picks + cards intro + 3 card picks + claimed) */
+const reward=()=>`<div class="ph fb rw"><div class="bg" style="background-image:url(${A.v0});background-position:50% 30%"></div>
+ <div class="low" style="top:70px;bottom:18px">
+ <div><span class="kick" style="color:#e6e7ea">Kauri Arms league night · quarter-final</span><div style="font:400 44px/.9 var(--hd);letter-spacing:.03em;margin-top:4px">NIGHT ONE: <span style="color:var(--red)">THROUGH</span></div></div>
+ <div class="lvl"><span class="rg"><b>3</b></span><div class="tx"><small>Level up · 1 → 3</small><b>+550 XP</b><span>2 skill points banked. Spend them in Locker whenever you like.</span></div></div>
+ <div class="box">
+  <div class="rwl"><span class="ic" style="color:var(--gold)">+2</span><div><b>SKILL POINTS</b><small>Scoring, finishing, control, rhythm, composure</small></div><span class="act">Spend ›</span></div>
+  <div class="rwl"><span class="ic" style="background:#2a1214;color:#ff6b6b">✦</span><div><b>BLACKOUT FLIGHTS</b><small>Unlocked · fit them in Shop</small></div><span class="act">Fit ›</span></div>
+  <div class="rwl"><span class="ic" style="background:#2a2410;color:var(--gold)">3</span><div><b>CARD PICKS</b><small>Open after your third match, win or lose</small></div><span class="later">Later</span></div></div>
+ <div class="money"><div><small>Prize money</small><b>PAID AT THE END</b></div><div><small>Winner takes</small><b style="color:var(--gold)">$35</b></div></div>
+ <div class="vs2"><span class="hd" style="background-image:url(${A.h_shazza})"></span><div><small style="margin:0 0 3px">Semi-final · next · first to 2 legs</small><b>SHAZZA</b><small>Averages about 54</small></div><span style="font:800 10px/1 var(--hb);letter-spacing:.1em;color:var(--mut)">UP NEXT</span></div>
+ <div style="flex:1"></div>
+ <div class="go2" style="height:64px;font-size:30px">NEXT: SEMI-FINAL v SHAZZA<small>Kauri Arms · first to 2 legs · starts now</small></div><div style="text-align:center;font:700 12.5px/1 var(--hb);color:#9fa1a8;padding:4px 0">Back to town</div></div></div>`;
+const rewardLoss=()=>`<div class="ph fb rw"><div class="bg" style="background-image:url(${A.v0});background-position:50% 30%"></div>
+ <div class="low" style="top:70px;bottom:18px">
+ <div><span class="kick" style="color:#e6e7ea">Kauri Arms league night · quarter-final</span><div style="font:400 44px/.9 var(--hd);letter-spacing:.03em;margin-top:4px">NIGHT ONE: <span style="color:#9fa1a8">OUT, 1–2</span></div></div>
+ <div style="font:600 13.5px/1.4 var(--hb);color:#d6d7db">You took a leg off Pete on your first night. The league runs every week.</div>
+ <div class="lvl"><span class="rg" style="background:conic-gradient(var(--red) 0 46%,#24272e 46% 100%)"><b>2</b></span><div class="tx"><small>Level up · 1 → 2</small><b>XP FOR THE NIGHT</b><span>1 skill point banked. Spend it in Locker whenever you like.</span></div></div>
+ <div class="box">
+  <div class="rwl"><span class="ic" style="color:var(--gold)">+1</span><div><b>SKILL POINT</b><small>Scoring, finishing, control, rhythm, composure</small></div><span class="act">Spend ›</span></div>
+  <div class="rwl"><span class="ic" style="background:#2a2410;color:var(--gold)">2</span><div><b>MATCHES TO CARDS</b><small>Card picks open after your third match, win or lose</small></div><span class="later">Soon</span></div></div>
+ <div style="flex:1"></div>
+ <div class="go2" style="height:64px;font-size:30px">NEXT LEAGUE NIGHT<small>Kauri Arms · next week</small></div><div style="text-align:center;font:700 12.5px/1 var(--hb);color:#9fa1a8;padding:4px 0">Practise the throw first</div></div></div>`;
+/* 8 the card intro, moved: after match three, its own moment */
+const cards=()=>`<div class="ph fb"><div class="bg" style="background-image:url(${A.v0});background-position:50% 30%"></div>
+ <div class="low"><span class="tagp" style="background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307">After three matches · win or lose</span><h1>CARDS<br><em>ARE HERE.</em></h1>
+ <p>You've earned 3 picks. Each pick shows three cards; keep one. Cards unlock looks and celebrations, never better darts.</p>
+ <div class="go2">OPEN 3 PICKS<small>Takes about 20 seconds</small></div><div class="ghost2">LATER · THEY'LL WAIT IN LOCKER</div></div></div>`;
+const S=[['welcome',welcome],['creator',creator],['town',town],['town2',town2],['door',door],['throw1',throw1],['throw2',throw2],['reward',reward],['rewardloss',rewardLoss],['cards',cards]];
+document.getElementById('g').innerHTML=S.map(([k,f])=>`<div>${f().replace('class="ph','data-k="'+k+'" class="ph')}<div class="cap">${k}</div></div>`).join('');
+</script>

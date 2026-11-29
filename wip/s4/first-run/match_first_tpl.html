@@ -1,0 +1,139 @@
+<meta charset="utf-8"><title>Match Screen Broadcast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600&family=Barlow+Condensed:ital,wght@0,800;1,800&family=Inter:wght@600;700;800&display=swap">
+<style>
+:root{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:#f4f2ee;font-family:var(--hb)}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:#000 0 0/390px 844px no-repeat;flex:none}
+/* top strip: event + venue only */
+.st{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0c0d10}
+.st .lg{font:italic 800 21px/1 'Barlow Condensed',Impact,sans-serif}.st .lg i{color:#e1262d}
+.st .ev{flex:1;min-width:0;border-left:1px solid #2b2d34;padding-left:10px}
+.st .ev b{display:block;font:800 13px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .ev span{display:block;font:700 10px/1.2 var(--hb);letter-spacing:.4px;color:#9fa1a8;white-space:nowrap}
+.st .mn{width:44px;height:40px;border-radius:9px;border:1px solid #2f3239;display:grid;place-items:center}.st .mn i{display:block;width:16px;height:2px;background:#fff;box-shadow:0 5px 0 #fff,0 -5px 0 #fff}
+.L6 .st{border-bottom:2px solid #c9a43a}
+/* banter between visits, gone on first touch */
+.bt{position:absolute;left:8px;right:60px;top:412px;display:flex;gap:8px;align-items:baseline;background:rgba(10,10,12,.8);border-radius:6px;padding:6px 9px;font:600 12px/1.25 var(--hb);color:#e9e7e2}.bt b{font:400 14px/1 var(--hd);letter-spacing:.06em;color:var(--acc2,#f2c14e);white-space:nowrap}
+
+/* ===== the score bug: one component, one layout, six trims ===== */
+.bug{--bg:#16171a;--ink:#f2f2f2;--mut:#8f929a;--line:rgba(255,255,255,.08);--acc:#f2f2f2;--accI:#111;--cell:rgba(255,255,255,.05);--dim:#d3d5da;--accS:#f2f2f2;
+ position:relative;width:100%;background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+.ph .bug{position:absolute;left:6px;right:6px;width:auto;bottom:6px}
+.bug .g{display:grid;grid-template-columns:16px 1fr 36px 36px 92px;align-items:stretch}
+.bug.nosets .g{grid-template-columns:16px 1fr 36px 92px}
+/* title bar: event name left, column labels right */
+.bug .hdr{height:20px;align-items:center;border-bottom:1px solid var(--line)}
+.bug .hdr .t{grid-column:1/3;padding-left:10px;font:800 10px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.bug .hdr .t b{color:var(--ink)}
+.bug .hdr .c{font:700 8px/1 var(--hb);letter-spacing:.14em;text-align:center;color:var(--mut)}
+/* player rows */
+.bug .row{height:44px}
+.bug .row+.row{border-top:1px solid var(--line)}
+.bug .mk{display:flex;align-items:center;justify-content:center}
+.bug .row.on .mk i{width:0;height:0;border-left:7px solid var(--accS);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.bug .nm{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-right:6px}
+.bug .nm .nl{display:flex;align-items:center;gap:6px;min-width:0}
+.bug .nm b{font:400 23px/1 var(--hd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bug .nm small{font:600 11px/1.15 var(--hb);color:var(--mut);white-space:nowrap;margin-top:1px}
+.bug .hr{color:#ff8a90}.bug .hr.hot{color:#ff5a60;border:1px solid #ff5a60;border-radius:4px;padding:0 3px}
+.bug .lv{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:2px 5px;border-radius:4px;background:var(--cell);border:1px solid var(--line);font:700 8.5px/1 var(--hb);letter-spacing:.1em;color:var(--mut)}.bug .lv b{font:400 15px/1 var(--hd);letter-spacing:.04em;color:var(--ink)}
+.bug .n{display:flex;align-items:center;justify-content:center;font:400 26px/1 var(--hd);border-left:1px solid var(--line)}
+.bug .n.s{color:var(--setc,var(--ink))}
+.bug .sc{display:flex;align-items:center;justify-content:center;font:400 38px/1 var(--hd);letter-spacing:.02em;background:var(--cell);color:var(--dim);border-left:1px solid var(--line)}
+.bug .row.on .sc{background:var(--acc);color:var(--accI)}
+/* foot: darts left, checkout route, format */
+.bug .ft{display:flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 10px;border-top:1px solid var(--line)}
+.bug .ft .lb{font:800 9.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.bug .ft .lb b{font:400 17px/1 var(--hd);letter-spacing:.04em;color:var(--ink);margin-left:3px}
+.bug .ft .who{font:400 17px/1 var(--hd);letter-spacing:.06em;white-space:nowrap;color:var(--ink)}.bug .ft .who small{display:block;margin-top:1px;font:800 8.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.bug .ft.pr .who,.bug .ft.pr .who small{color:var(--accI)}.bug .ft.pr .who small{opacity:.75}
+.bug .ft.opt .sl i.nx{border-color:var(--mut)}.bug .ft.opt .sl i.nx:after{background:var(--mut)}
+.bug .ft .fmt{margin-left:auto;font:800 9.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.sl{display:flex;gap:3px}.sl i{min-width:20px;padding:0 3px;height:20px;border-radius:4px;border:1px dashed var(--mut);display:grid;place-items:center;font:400 13px/1 var(--hd);font-style:normal;opacity:.75}
+.sl i.d{opacity:1;border:0;background:var(--cell);color:var(--ink)}.sl i.nx{opacity:1;border:1.5px solid var(--accS)}.sl i.nx:after{content:'';width:5px;height:5px;border-radius:50%;background:var(--accS)}
+.co{display:flex;gap:4px}.co b{font:400 17px/1 var(--hd);letter-spacing:.05em;padding:3px 6px 2px;border-radius:3px;background:var(--ink);color:var(--bgS,#111)}
+.co b.db{background:var(--acc);color:var(--accI)}
+.co.op b{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.rb{font:800 9px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:9px 6px;margin:-4px 0}
+/* one dart wins it for you: the foot fills with the level's accent */
+.bug .ft.pr{background:var(--acc);color:var(--accI);border-top-color:transparent}
+.bug .ft.pr .lb{color:var(--accI);font:400 19px/1 var(--hd);letter-spacing:.06em}
+.bug .ft.pr .fmt{color:var(--accI);opacity:.75}
+.bug .ft.pr .sl i{border-color:var(--accI);opacity:.55}.bug .ft.pr .sl i.nx{opacity:1;border-color:var(--accI)}.bug .ft.pr .sl i.nx:after{background:var(--accI)}
+.bug .ft.pr .co b{background:var(--accI);color:var(--acc);font-size:19px}
+/* opponent's match dart: dark foot, accent edge */
+.bug .ft.op{box-shadow:inset 3px 0 0 var(--acc)}
+
+/* ---- level trims: same layout, more colour and trim as you climb ---- */
+/* 1 Pub: plain charcoal, white thrower cell, no trim */
+.L1{--bg:#17181b;--acc:#f2f2f2;--accI:#111;--acc2:#e8e8e8}
+/* 2 Club: brass */
+.L2{--accS:#a7784a;--bg:#18140f;--mut:#9c8b74;--acc:#8a6238;--accI:#f6e9d6;--line:rgba(167,120,74,.2);--acc2:#c39462}.L2 .co b.db{color:#f6e9d6}.L2.bug{box-shadow:inset 0 1px 0 #6e5030,0 -6px 22px rgba(0,0,0,.45)}
+/* 3 Regional / DPNZ: navy and TOPS red, red slash on the title */
+.L3{--accS:#e1262d;--bg:#0e1524;--mut:#8f9bb3;--acc:#e1262d;--accI:#fff;--line:rgba(255,255,255,.09);--acc2:#ff6b72}
+.L5 .hdr{border-bottom:1px solid #aab1bb}.L5.bug{box-shadow:inset 0 1px 0 #aab1bb,0 -6px 22px rgba(0,0,0,.45)}.L5 .hdr .t{padding-left:12px!important;background:none!important;clip-path:none!important;box-shadow:inset 4px 0 0 #d81e2a}.L5 .hdr .t,.L5 .hdr .t b{color:#fff}
+.L3 .hdr .t,.L5 .hdr .t{justify-self:start;align-self:stretch;display:block;line-height:20px;padding-right:16px;max-width:100%;background:var(--slash);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}.L3{--slash:#e1262d}.L5{--slash:#d81e2a}.L3 .hdr .t,.L3 .hdr .t b{color:#fff}
+/* 4 Trans-Tasman: black and silver */
+.L4 .hdr{background:linear-gradient(180deg,#eef1f5,#a9b1bb);border-bottom:0}.L4 .hdr .t,.L4 .hdr .t b,.L4 .hdr .c{color:#16181c}.L4{--accS:#d6dbe2;--bg:#0c0c0e;--mut:#9aa0a8;--acc:linear-gradient(180deg,#eef1f5,#aab1bb);--accI:#0c0c0e;--acc2:#d6dbe2}.L4.bug{box-shadow:inset 0 1px 0 #aab1bb,0 -6px 22px rgba(0,0,0,.45)}
+.L4 .sl i.nx{border-color:#d6dbe2}.L4 .sl i.nx:after,.L4 .row.on .mk i{border-left-color:#d6dbe2;background:#d6dbe2}.L4 .row.on .mk i{background:none}
+/* 5 Tour: navy, red header slash, red thrower cell */
+.L5{--accS:#e8323d;--bgS:#060b1c;--bg:linear-gradient(180deg,#0e1a3d,#060b1c);--mut:#a3b0cf;--line:rgba(196,204,218,.16);--acc:linear-gradient(180deg,#e8323d,#b5141f);--accI:#fff;--acc2:#ff6b74}
+.L5 .hdr .t,.L5 .hdr .t b{color:#fff}
+.L5 .sl i.nx{border-color:#e8323d}.L5 .sl i.nx:after{background:#e8323d}.L5 .row.on .mk i{border-left-color:#e8323d}.L5 .co b.db{color:#fff}
+/* 6 Palace: black and gold, Cinzel title, gold rules, slow sheen */
+.L6{--accS:#d4af37;--bg:linear-gradient(180deg,#15110a,#070604);--ink:#f4ecd6;--mut:#a8916a;--line:rgba(212,175,55,.22);--acc:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--accI:#1a1307;--cell:rgba(255,255,255,.035);--dim:#efe6cf;--setc:#e9cf7a;--acc2:#e9cf7a}
+.L6.bug{box-shadow:inset 0 1px 0 #d4af37,inset 0 -1px 0 #7a5f1c,0 -6px 22px rgba(0,0,0,.5)}
+.L6.bug:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.08) 48%,transparent 56%);pointer-events:none}
+.L6 .hdr .t{font:600 9.5px/1 Cinzel,serif;letter-spacing:.05em;color:#e9cf7a}.L6 .hdr .t b{color:#f3d77a}
+.L6 .sl i.nx{border-color:#d4af37}.L6 .sl i.nx:after{background:#d4af37}.L6 .row.on .mk i{border-left-color:#d4af37;filter:drop-shadow(0 0 4px #d4af37)}
+.L6 .co b{background:transparent;color:#f3d77a;border:1px solid #d4af37}.L6 .co b.db{background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307;border:0}
+.L6 .ft.pr .co b{background:#1a1307;color:#f3d77a;border:0}
+.L4 .co b.db{color:#0c0c0e}
+.L2 .sl i.nx{border-color:#c99b52}.L2 .sl i.nx:after{background:#c99b52}
+.cap{width:390px;font:700 12px/1.3 var(--hb);color:#aeb2ba;margin-top:4px}
+/* ladder sheet */
+.lad{display:grid;grid-template-columns:repeat(2,378px);gap:14px 14px;padding:12px;background:#0a0a0c}.lad .it>b{display:block;font:800 11px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:#9fa1a8;margin:0 0 6px}
+</style>
+<div class="grid" id="g"></div>
+<div class="lad" id="lad"></div>
+<script>
+const A=__ASSETS__;
+const H={hayden:'h_me',jonno:'h_jonno',phil:'h_phil',bigmal:'h_bigmal'};
+const T={
+ pub:{lv:1,st:['Kauri Arms','Tui Downs'],title:'<b>Pub League</b>',opp:['Big Mal','bigmal'],short:'Mal',sets:0,legsTo:2,t80:[0,1],bt:['Mal','Someone\'s been practising behind my back.']},
+ club:{lv:2,title:'<b>RSA Club Night</b> · Singles',opp:['Deano','bigmal'],short:'Deano',sets:0,legsTo:3,t80:[1,0]},
+ dpnz:{lv:3,st:['Hamilton Workingmen\'s Club','Last 16'],title:'<b>DPNZ ProTour</b>',opp:['Jonno Bell','jonno'],short:'Jonno',sets:0,legsTo:3,t80:[2,1],bt:['Jonno','Jonno\'s gone quiet. He knows.']},
+ tt:{lv:4,title:'<b>Trans-Tasman Test</b>',opp:['Dazza','jonno'],short:'Dazza',sets:0,legsTo:6,t80:[3,2]},
+ tour:{lv:5,title:'<b>TOPS Tour</b> · Final',opp:['The Colonel','phil'],short:'Colonel',sets:3,legsTo:3,t80:[3,2]},
+ pal:{lv:6,st:['The Palace','London'],title:'<b>World Championship</b>',opp:['Phil Hona','phil'],short:'Phil',sets:3,legsTo:3,t80:[4,3],bt:['Caller','The Palace is on its feet for Hayden.']}};
+T.first={lv:1,st:['Kauri Arms','Tūī Downs'],title:'<b>Pub League</b> · Quarter-final',opp:['Pete the Plumber','pete'],short:'Pete',sets:0,legsTo:2,t80:[0,0],bt:['','']};
+const ST={
+ mid:{me:261,op:301,mine:1,lm:1,lo:0,sm:1,so:0,darts:['T20'],route:null,last:85},
+ opp:{me:40,op:56,mine:0,lm:1,lo:1,sm:1,so:1,darts:['20'],needs:['T16','D4']},
+ checkout:{me:96,op:140,mine:1,lm:1,lo:1,sm:1,so:1,darts:[],route:['T20','D18'],last:121},
+ match:{me:40,op:56,mine:1,lm:'m',lo:'m',sm:'m',so:'m',darts:[],route:['D20'],press:1,last:105}};
+ST.f0={me:501,op:501,mine:1,lm:0,lo:0,sm:0,so:0,darts:[],route:null};ST.f1={me:496,op:501,mine:1,lm:0,lo:0,sm:0,so:0,darts:['5'],route:null};
+const AV={pub:{mid:['50.0','53.0'],opp:['53.0','52.0'],checkout:['52.0','49.0'],match:['53.0','52.0']},dpnz:{mid:['83.0','86.0'],opp:['86.0','85.0'],checkout:['85.0','82.0'],match:['86.0','85.0']},pal:{mid:['99.0','102.0'],opp:['102.0','101.0'],checkout:['101.0','98.0'],match:['102.0','101.0']}};
+AV.first={f0:['–','–'],f1:['–','–']};
+const HR={pub:[75,87,79,83],dpnz:[84,104,87,96],pal:[98,121,102,111]};
+const SK=['mid','opp','checkout','match','f0','f1'];HR.first=[72,72,72,72,72,74];
+function bug(tk,sk){const t=T[tk],s=ST[sk],me=s.mine===1,sets=t.sets>0,i=SK.indexOf(sk);
+ const L=v=>v==='m'?t.legsTo-1:v,Sx=v=>v==='m'?t.sets-1:v;
+ const av=(AV[tk]||AV.dpnz)[sk],hr=(HR[tk]||HR.dpnz)[i];
+ const row=(nm,lg,st,sc,on,a,x,extra,hrv)=>`<div class="g row${on?' on':''}"><span class="mk"><i></i></span><span class="nm"><span class="nl"><b>${nm}</b>${extra||''}</span><small>Avg ${a} · 180s ${x}${hrv?` · <span class="hr${hrv>=110?' hot':''}">♥ ${hrv}</span>`:''}</small></span>${sets?`<span class="n s">${st}</span>`:''}<span class="n">${lg}</span><span class="sc">${sc}</span></div>`;
+ const sl=d=>`<span class="sl">${[0,1,2].map(k=>`<i class="${d[k]?'d':k===d.length?'nx':''}">${d[k]||''}</i>`).join('')}</span>`;
+ const fmt=sets?`First to ${t.sets} sets`:`First to ${t.legsTo}`;
+ let ft;
+ const left=n=>`${n} dart${n>1?'s':''} left`;
+ if(!me)ft=`<div class="ft opt"><span class="who">${t.short} throwing<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="lb" style="margin-left:auto">needs<b>${s.op}</b></span><span class="co op">${s.needs.map(r=>`<b>${r}</b>`).join('')}</span></div>`;
+ else if(s.press)ft=`<div class="ft pr"><span class="who">Match dart<small>Your throw · ${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="co" style="margin-left:auto">${s.route.map(r=>`<b>${r}</b>`).join('')}</span></div>`;
+ else if(s.route)ft=`<div class="ft"><span class="who">Your throw<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="co" style="margin-left:auto">${s.route.map((r,k)=>`<b class="${k===s.route.length-1?'db':''}">${r}</b>`).join('')}</span><span class="rb">Routes</span></div>`;
+ else ft=`<div class="ft"><span class="who">Your throw<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="fmt">${t.opp[0].split(' ')[0]==='The'?'':''}</span></div>`;
+ const n=sets?`Set ${Sx(s.sm)+Sx(s.so)+1}`:`Leg ${L(s.lm)+L(s.lo)+1}`;
+ const hdr=`<div class="g hdr"><span class="t">${t.title} · <b>${n}</b></span>${sets?'<span class="c">SETS</span>':''}<span class="c">LEGS</span><span class="c" style="text-align:right;padding-right:8px">LEFT</span></div>`;
+ return `<div class="bug L${t.lv}${sets?'':' nosets'}">${hdr}${row('Hayden',L(s.lm),Sx(s.sm),s.me,me,av[0],t.t80[0],'',hr)}${row(t.opp[0],L(s.lo),Sx(s.so),s.op,!me,av[1],t.t80[1],me&&s.last?`<span class="lv">LAST <b>${s.last}</b></span>`:'',0)}${ft}</div>`}
+function phone(tk,sk,raw){const t=T[tk],me=ST[sk].mine===1;
+ const bt=me&&sk==='mid'?`<div class="bt"><b>${t.bt[0]}</b><span>${t.bt[1]}</span></div>`:'';
+ return `<div><div class="ph L${t.lv}" style="background-image:url(${A[raw]})"><div class="st"><span class="lg">T<i>O</i>PS</span><span class="ev"><b>${t.st[0]}</b><span>${t.st[1]} · ${t.sets?`first to ${t.sets} sets, ${t.legsTo} legs a set`:`first to ${t.legsTo} legs`}</span></span><span class="mn"><i></i></span></div>${bt}${bug(tk,sk)}</div><div class="cap">${tk} · ${sk}</div></div>`}
+document.getElementById('g').innerHTML=[phone('first','f0','raw_pub_mid'),phone('first','f1','raw_pub_mid')].join('');
+</script>
