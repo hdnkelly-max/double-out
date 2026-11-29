@@ -29,7 +29,7 @@
         <button type="button" class="go2" data-a="play">Play money match<small>Free to play · ${cash(d.purse)} to the winner</small></button>
         <button type="button" class="ghost2" data-a="no">Not tonight</button></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
-    const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 250); };
+    const close = () => { el.id = ''; el.style.pointerEvents = 'none'; el.classList.remove('on'); setTimeout(() => el.remove(), 250); };
     el.querySelector('.xbtn').onclick = () => { LOG('s4_mm_offer', { a: 'close' }); close(); };
     el.querySelector('[data-a="no"]').onclick = () => { LOG('s4_mm_offer', { a: 'no' }); close(); };
     el.querySelector('[data-a="play"]').onclick = ev => { const b = ev.currentTarget; if (b.dataset.busy) return; b.dataset.busy = '1'; LOG('s4_mm_offer', { a: 'play', purse: d.purse }); el.remove(); go(); };
