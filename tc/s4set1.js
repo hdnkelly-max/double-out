@@ -37,12 +37,12 @@
     const foot = low.querySelector('.s4r-foot');
     ['btnContinue', 'btnNewCareer', 'mmTiles'].forEach(id => { const e = $id(id); if (e) low.insertBefore(e, foot); });
     ['btnLesson', 'tlAuth', 'btnCredits'].forEach(id => { const e = $id(id); if (e) foot.appendChild(e); });
-    const ver = $id('tlVer'); if (ver) low.appendChild(ver);
+    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season 4'); }   /* Experience punch list #2: the S4 build says Season 4 */
     const L = lvName();
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
     sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
-    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', '3 lives, a card a win'], mmThrow: ['Have a throw', 'Practice and drills'] };
+    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Have a throw', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
       if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
     const a = $id('tlAuth'); if (a) { const g = guest(), inl = $id('tlIn'); a.classList.toggle('s4r-guest', g);
@@ -53,6 +53,10 @@
   // the mode tiles are made by an older layer on its own 700 ms tick after the title shows (later on a slow phone): when they turn up
   // outside the low block, shape again (only while the title is up)
   setInterval(() => { try { const t = $id('title'), mt = $id('mmTiles'); if (t && !t.hidden && mt && t.classList.contains('s4r') && !mt.closest('.s4r-low')) title(); } catch (e) {} }, 500);
+  /* Experience punch list #4: v10 adds the mode tiles on its own 700 ms tick, so they used to sit at the top over the logo for up to a second
+     (and the big button jumped when they moved). Catch them the moment they land, before the next paint. */
+  try { const chk = () => { try { const t = $id('title'), mt = $id('mmTiles'); if (t && !t.hidden && mt && t.classList.contains('s4r') && !mt.closest('.s4r-low')) title(); } catch (e) {} };
+    const t0 = $id('title'); if (t0) new MutationObserver(chk).observe(t0, { childList: true, subtree: true }); } catch (e) {}
   if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { title(); } catch (e) { console.warn('s4 set1 title', e); } return r; }; }
 
   /* ---------- Login ---------- */

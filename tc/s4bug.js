@@ -18,8 +18,9 @@
   const oneDart = s => s === 50 || (s >= 2 && s <= 40 && s % 2 === 0);
   const dbl = s => s === 50 ? 'BULL' : 'D' + s / 2;
   const nameOf = p => p.disp || p.name || '';
-  const short = p => { const n = nameOf(p), w = n.split(' '); return w.length > 1 && n.length > 13 ? w[w.length - 1] : n; };
   const first = p => { const w = nameOf(p).split(' '); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[1] : w[0]) || ''; };
+  // the display name as it is up to 16 characters (PETE THE PLUMBER fits at 360); longer, the first real name (never the last word: 'PLUMBER')
+  const short = p => { const n = nameOf(p); return n.length <= 16 ? n : first(p); };
 
   function active() {
     try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match')); } catch (e) { return false; }
