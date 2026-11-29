@@ -82,6 +82,27 @@ Apply the patches on top of the Director's `s4/town/ref/town-art.html` (branch d
 - **Career supplies:** `s3Summary` and the once-per-account flag (see living-circuit HANDOFF.md).
 - ChatGPT scored it **9.4 in round 1 and 9.5 in round 2 (approved, freeze)**. Shot: `shots/first_night_back.jpg`.
 
+## Walking: never stuck (Hayden's playtest, 29 Nov)
+Hayden said: "I would get stuck behind cars, it should auto walk around them". This is fixed in the prototype. The code is in `nav_block.py`, which is applied inside `patch_town.py`.
+1. **Path-finding.** Every tap, and every building or door, path-finds with A* on a 0.25 m grid built from the same solids as `blocked()` (buildings, parked cars, posts, signs, trees, fences).
+   - The path is smoothed to its corners.
+   - Footpaths and the zebra cost less than walking down the road.
+2. **Moving traffic gives way.** There is 1 car in week 3 and 2 in week 7, compacts on the centre line made from the same shapes as the parked cars.
+   - A car brakes for you when you're on the road, crossing it, or about to cross it, and stops about 3 m short.
+   - It waits about 0.6 s after you're clear, then carries on.
+   - The player never waits on a car. Cars turn off before the arena barrier.
+3. **Taps on something solid** (a car, a building, a fenced yard) walk to the nearest reachable spot.
+   - If a car was sitting on the spot when you tapped, you finish the walk once it moves.
+4. **No standing still pushing.** After 0.5 s with no progress the player re-paths from where they are (up to 3 times), then glides past for 0.6 s.
+
+**Test: `node walktest.js town2`.** It runs 50 random screen taps through the real tap handler, 50 random world spots (including inside buildings and cars) and every door twice. It does this for morning, golden hour, night, week 7 traffic and first night back.
+- **Result: 570 walks, 0 fails.** The longest pause was 0.25 s, and the player was never inside a solid.
+- Road crossings in front of a car, from 5 m and 9 m, in both directions: the car stops 4.2 m or more away, with no overlap.
+- `flow.js` (4 taps) and `back.js` (4 taps) still pass.
+- Hooks: `window.TOWN_NAV.sim(seconds)` steps the walk and traffic at a fixed rate for tests. `window.TOWN_NAV.state()`, `tapWorld(x,z)` and `findPath()` are also exposed.
+
+**Engine:** take `walkTick` / `trafficTick` / `findPath` as they are. Rebuild the nav grid (`navBuild()`) if the Director's art changes any solids. Keep `walktest.js` in CI.
+
 ## Handoffs
 - **Career:**
   - Real tier prices; the ones in `HOME` are placeholders. Keep enough money for entry fees after buying.
