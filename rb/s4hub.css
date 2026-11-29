@@ -93,7 +93,8 @@
 #rbApp.s4h .rb-primary{background:var(--s4red);border-radius:12px}
 #rbApp.s4h .rb-primary b{font-family:var(--s4hd);font-weight:400;font-size:26px;letter-spacing:.04em}
 #rbApp.s4h .s3-res li b{font-family:var(--s4hb)}
-@media (max-width:370px){#rbApp.s4h .s4h-lvn{font-size:44px}#rbApp.s4h .s4h-post h3{font-size:34px}#rbApp.s4h .s4h-cells b{font-size:24px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:21px}#rbApp.s4h .s4h-book b{font-size:22px}#rbApp.s4h .s4h-st span{font-size:9px}#rbApp.s4h .rb-tabs button{font-size:10px}#rbApp.s4h #rbName{max-width:36vw}}
+#rbApp.s4h .s4h-cv{font-style:normal}#rbApp.s4h .s4h-run>span:last-child{white-space:nowrap}
+@media (max-width:370px){#rbApp.s4h .s4h-cv{display:none}#rbApp.s4h .s4h-lvn{font-size:44px}#rbApp.s4h .s4h-post h3{font-size:34px}#rbApp.s4h .s4h-cells b{font-size:24px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:21px}#rbApp.s4h .s4h-book b{font-size:22px}#rbApp.s4h .s4h-st span{font-size:9px}#rbApp.s4h .rb-tabs button{font-size:10px}#rbApp.s4h #rbName{max-width:36vw}}
 
 #rbApp.s4h .rb-card .rb-t2{font:400 22px/1.05 var(--s4hd);letter-spacing:.04em;text-transform:uppercase}
 /* ---- Money (piece 2) ---- */

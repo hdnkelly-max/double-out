@@ -107,7 +107,7 @@
     const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
     return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
       <span class="s4h-k s4h-tixk">Trips you can afford</span><div class="s4h-tix" aria-hidden="true">${tix}</div>
-      <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level (costs vary)</span><span>Avg trip <b>${money(avg)}</b></span></div>
+      <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
       ${next ? `<div class="s4h-next"><span>Next entry · ${esc(next.n)}</span><b>${next.funded && !next.cost ? 'Paid' : money(next.cost)}</b></div>` : ''}</section>
       <span class="s4h-k s4h-sec">Every dollar has a job</span><div class="s4h-mts">${tiles}</div>
@@ -124,7 +124,7 @@
     Consistency: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 21h8l3-6 4 12 3-6h10" fill="none" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
   const PLAY = '<span class="s4h-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>';
   function practice() { const scr = document.querySelector('#rbMain .rb-scr'); if (!scr) return; const rows = [...scr.querySelectorAll('button.rb-row[data-drill]')]; if (!rows.length || scr.dataset.s4h) return; scr.dataset.s4h = '1';
-    const hero = scr.querySelector('.rb-hero'); if (hero) { hero.classList.add('s4h-dhero'); const k = hero.querySelector('.rb-kick'); if (k) k.remove(); }
+    const hero = scr.querySelector('.rb-hero'); if (hero) { hero.classList.add('s4h-dhero'); const k = hero.querySelector('.rb-kick'); if (k) k.remove(); hero.querySelectorAll('.rb-chips span').forEach(x => { if (/earns XP/i.test(x.textContent)) x.textContent = 'One drill earns XP this week'; }); }
     const darts = rows.map(b => (b.querySelector('small') || {}).textContent || '').map(t => (t.match(/(\d+) darts/) || [])[1]).filter(Boolean);
     if (darts.length === rows.length && darts.every(d => d === darts[0])) { const k = document.createElement('span'); k.className = 's4h-k s4h-sec'; k.textContent = darts[0] + ' darts each'; rows[0].before(k); }
     const xp = !!(hero && /earns XP/i.test(hero.textContent));
