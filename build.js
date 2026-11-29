@@ -1,6 +1,9 @@
 const fs=require('fs');
 const eng=fs.readFileSync('engine.js','utf8'),g=fs.readFileSync('game4.js','utf8').replace('ENGINE',()=>eng);
-const head=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
+const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
+/* S4 first open (Experience): the flag and the Season 4 loader/hold go in before the loader markup, so the first frame is already Season 4 */
+const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
+const head=s4boot&&head0.indexOf('<div id="loading"')>0?head0.replace('<div id="loading"',s4boot+'<div id="loading"'):head0;
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
 // between-match reset. It now reads version.json (a few bytes, written by this build, so it always matches TOPS_BUILD), 3 s after the page

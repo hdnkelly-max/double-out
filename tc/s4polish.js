@@ -9,7 +9,7 @@
      #16 TAB tiles stop wrapping at 360 (follows from #5) */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG) return;
   const asset = u => { try { return typeof window.TOPS_ASSET === 'function' ? window.TOPS_ASSET(u) : u; } catch (e) { return u; } };
   const DAIRY = '__S4P_DAIRY__';   /* build.js inlines tc/polish/v_dairy.jpg (the dairy facade from Director's town art) */
@@ -74,11 +74,37 @@
   setInterval(() => { try { const t = document.getElementById('s4Town'); if (t && t.shadowRoot && !t.shadowRoot.getElementById('s4pStyle')) { root = null; attach(t.shadowRoot); } } catch (e) {} }, 400);
 
 
-  /* #9 Login: the pub art holds (a later layer put the old splash back), the design's lines */
+  /* #9 + first open (Producer 30 Nov): the signed-out sign-in in the Season 4 system, light on words. The pub art holds (the game's
+     showLogin puts the old splash back each time), a SEASON 4 tag, the logo, the hook, the Google button, one line. Inside an app's
+     own browser (Instagram, Facebook, Messenger, the Google app, TikTok…) Google refuses to sign in, so the button is replaced by an
+     'Open in Safari' card with the steps and Copy link; anywhere else, if a tap leaves us here for 7 s, the same hint appears. */
+  const UA = navigator.userAgent || '';
+  const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const inApp = () => { try { if (/[?&]inapp=1/.test(location.search)) return true;
+      if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/.test(UA)) return true;
+      if (IOS && !/Safari\//.test(UA) && !navigator.standalone && !/CriOS|FxiOS|EdgiOS/.test(UA)) return true; } catch (e) {} return false; };
+  const browserName = () => /Android/.test(UA) ? 'Chrome' : 'Safari';
+  function hintHTML(why) { const b = browserName();
+    return `<div class="s4p-iab" role="status"><b>Open in ${b} to sign in</b><p>${why === 'slow' ? 'Still here? ' : ''}Google doesn't allow sign-in inside other apps' browsers.</p>
+      <ol><li>Tap <span class="k">•••</span> or <span class="k">⇪</span> in this app</li><li>Choose <span class="k">Open in ${b}</span></li></ol>
+      <button type="button" class="s4p-copy">Copy link</button></div>`; }
+  function showHint(l, why) { if (l.querySelector('.s4p-iab')) return; const st = l.querySelector('.lgn-stack'); if (!st) return; st.insertAdjacentHTML('afterbegin', hintHTML(why)); l.classList.add('s4p-iabon');
+    const c = l.querySelector('.s4p-copy'); if (c) c.onclick = () => { const u = location.origin + location.pathname + '?s4=1'; const done = () => { c.textContent = 'Link copied'; c.classList.add('ok'); };
+      try { navigator.clipboard.writeText(u).then(done, () => { prompt('Copy this link', u); }); } catch (e) { try { prompt('Copy this link', u); } catch (x) {} } };
+    const s = document.getElementById('loginStatus'); if (s) s.textContent = ''; }
   function loginFix() { const l = document.getElementById('login'); if (!l || l.hidden || !l.classList.contains('s4r')) return;
     const bg = document.getElementById('loginBg'), want = 's3/plates/pub_walk.webp'; if (bg && (bg.getAttribute('src') || '').indexOf(want) < 0) { bg.src = asset2(want); bg.hidden = false; }
-    const p = l.querySelector('.s4r-p'); if (p && p.textContent !== 'A darts career from the Kauri Arms to the Palace.') p.textContent = 'A darts career from the Kauri Arms to the Palace.';
-    l.querySelectorAll('.lgn-help').forEach(h => { if (!h.hidden && h.textContent !== 'Season 4. Your career follows you to any device.') h.textContent = 'Season 4. Your career follows you to any device.'; }); }
+    if (!l.dataset.s4p) { l.dataset.s4p = '1'; l.classList.add('s4p-lgn');
+      const w = l.querySelector('.lgn-wrap'); if (w && !l.querySelector('.s4p-tag')) l.insertAdjacentHTML('afterbegin', '<span class="s4p-tag">Season 4</span>');
+      const p = l.querySelector('.s4r-p'); if (p) p.remove(); const pk = l.querySelector('.s4r-perks'); if (pk) pk.remove(); const v = l.querySelector('.lgn-venue'); if (v) v.hidden = true;
+      const h = l.querySelector('.s4r-h'); if (h && !h.querySelector('em')) h.innerHTML = 'Start at the local.<br><em>Aim for the Palace.</em>';
+      const g = document.getElementById('btnGoogle'); if (g) { if (inApp()) showHint(l, 'iab');
+        g.addEventListener('click', () => { if (inApp()) return; clearTimeout(l._s4pT); l._s4pT = setTimeout(() => { if (!l.hidden && document.visibilityState === 'visible') showHint(l, 'slow'); }, 7000); }, true); } }
+    l.querySelectorAll('.lgn-help').forEach(x => { if (!x.hidden && x.textContent !== 'Your career saves to the cloud and follows you to any device.') x.textContent = 'Your career saves to the cloud and follows you to any device.'; });
+    const st = document.getElementById('loginStatus'); if (st && /Opening Google/.test(st.textContent) && inApp()) { st.textContent = ''; showHint(l, 'iab'); } }
+  // the old splash comes back on every showLogin: put the pub art straight back, before it can paint
+  try { const lb = document.getElementById('loginBg'); if (lb) new MutationObserver(() => { try { loginFix(); } catch (e) {} }).observe(lb, { attributes: true, attributeFilter: ['src'] });
+    const l1 = document.getElementById('login'); if (l1) new MutationObserver(() => { try { loginFix(); } catch (e) {} }).observe(l1, { attributes: true, attributeFilter: ['hidden', 'class'] }); } catch (e) {}
   const asset2 = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
 
   /* #10 Play online: the name as one row (YOUR NAME · HAYDEN · Edit), Create with its line inside, 'or', JOIN A MATE with Join inside the code field.
@@ -121,5 +147,5 @@
       const when = d.toDateString() === new Date().toDateString() ? 'today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
       el.insertAdjacentHTML('beforeend', `<small class="s4p-stale">Offline · the table as of ${when}</small>`); } catch (e) {} }, 500); })();
 
-  window.TOPS_S4POLISH = { shapeCard, v: 1 };
+  window.TOPS_S4POLISH = { shapeCard, inApp, v: 1 };
 })();

@@ -47,3 +47,18 @@ body.s4m.s4m-money .top{box-shadow:inset 0 -2px 0 #d4af37}
 body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4mhd,'Bebas Neue');font-style:normal;letter-spacing:.04em;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:5px 8px 3px;border-radius:6px}
 .s4bug.mm{overflow:visible!important}
 .s4bug .bmm{position:absolute;left:10px;top:-21px;z-index:2;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:6px 8px 5px;border-radius:6px 6px 0 0}
+/* first-open sign-in (signed out): Season 4, light on words; the in-app-browser card */
+#login.s4r.s4p-lgn .s4p-tag{position:absolute;left:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:3;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:#e1262d;padding:7px 9px 6px;border-radius:5px}
+#login.s4r.s4p-lgn .lgn-wrap{gap:18px;bottom:calc(36px + env(safe-area-inset-bottom,0px))!important}
+#login.s4r.s4p-lgn .lgn-wm img{width:210px!important}
+#login.s4r.s4p-lgn .s4r-h{font-size:clamp(36px,11.8vw,48px)}#login.s4r.s4p-lgn .s4r-h em{font-style:normal;color:#e1262d}
+#login.s4r.s4p-lgn .lgn-stack{gap:12px}
+#login.s4r.s4p-lgn .lgn-status{min-height:0;font:600 12.5px/1.35 Inter,system-ui,sans-serif;color:#cfd0d4;text-align:center}
+#login.s4r.s4p-iabon #btnGoogle{display:none!important}
+#login .s4p-iab{text-align:left;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(20,22,27,.94);border:1px solid rgba(255,255,255,.12);border-left:3px solid #e1262d}
+#login .s4p-iab b{font:400 28px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+#login .s4p-iab p{margin:0;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#cfd0d4}
+#login .s4p-iab ol{margin:0;padding:0 0 0 20px;text-align:left;display:flex;flex-direction:column;gap:6px;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#e6e7ea}
+#login .s4p-iab .k{display:inline-block;padding:2px 7px;border-radius:6px;background:#2a2c33;font-weight:800;color:#fff}
+#login .s4p-iab .s4p-copy{min-height:48px;border-radius:12px;border:0;background:#fff;color:#14151a;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#login .s4p-iab .s4p-copy.ok{background:#2b8a3e;color:#fff}

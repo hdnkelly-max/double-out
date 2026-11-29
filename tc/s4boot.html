@@ -1,0 +1,38 @@
+<script>/* S4 first open (Experience, Producer 30 Nov, Hayden on his iPhone saw the old Season 3 loader, welcome and sign-in under ?s4=1).
+ Why: the Season 4 dress came from the last scripts on the page, so on a phone the old static screens painted first (and the S3 welcome,
+ made mid-page, was never dressed at all). Now the S4 flag is read here, before anything paints: the URL wins (so ?s4=1 works even where
+ storage is blocked, e.g. some in-app browsers), then the saved flag. html.s4 gives the loader its Season 4 look from the first frame and keeps
+ any screen that isn't dressed yet out of sight (see the style below); a safety release shows them anyway if a dress never arrives. */
+(function(){var d=document.documentElement,on=false;try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
+ else{try{on=localStorage.getItem('tops_s4')==='1';}catch(e){}if(!on)try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}
+ if(!on)return;d.classList.add('s4');window.TOPS_S4BOOT=1;
+ /* a dress that never arrives (a script error) must not leave a blank screen: 2.5 s after the page has parsed, show what's there */
+ function safety(){setTimeout(function(){d.classList.add('s4-undressed-ok');},2500);}
+ if(document.readyState!=='loading')safety();else document.addEventListener('DOMContentLoaded',safety);})();</script>
+<style>
+@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* screens that are still in the old look stay hidden until their Season 4 dress is on (or the safety release) */
+html.s4:not(.s4-undressed-ok) #login:not(.s4r),html.s4:not(.s4-undressed-ok) #s3Wel:not(.s4w),html.s4:not(.s4-undressed-ok) #title:not(.s4r){visibility:hidden!important}
+/* the first-open loader in the Season 4 system: the cream TOPS mark, a SEASON 4 tag, and a TV-bug strip with the real progress.
+   (The between-matches card, #loading.s4ld-on, is set 4's and is left alone.) */
+html.s4 #loading:not(.s4ld-on){background:#0a0b0e!important;justify-content:center!important;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 28px)!important}
+html.s4 #loading:not(.s4ld-on) .ld-bg{background:#0a0b0e url(s3/plates/palace_walk.webp) 50% 38%/cover no-repeat!important;filter:brightness(.42) saturate(.9)!important;opacity:1!important}
+html.s4 #loading:not(.s4ld-on)::before{background:linear-gradient(180deg,rgba(10,11,14,.55) 0%,rgba(10,11,14,.15) 30%,rgba(10,11,14,.55) 62%,#0a0b0e 88%)!important}
+html.s4 #loading:not(.s4ld-on) .ld-streak{display:none!important}
+html.s4 #loading:not(.s4ld-on) .ld-mid{flex:1;justify-content:center;gap:16px;margin-top:-6vh}
+html.s4 #loading:not(.s4ld-on) .ld-logo,html.s4 #loading:not(.s4ld-on) .ld-tag{display:none!important}
+html.s4 #loading:not(.s4ld-on) .ld-mid::before{content:"";display:block;width:min(64vw,250px);aspect-ratio:1.9;background:url(__S4LOGO__) center/contain no-repeat;filter:drop-shadow(0 10px 28px rgba(0,0,0,.7))}
+html.s4 #loading:not(.s4ld-on) .ld-mid::after{content:"Season 4";font:800 11px/1 Inter,system-ui,-apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:#e1262d;padding:7px 10px 6px;border-radius:5px}
+html.s4 #loading:not(.s4ld-on) .ld-next{border-radius:10px;clip-path:none;border:1px solid rgba(255,255,255,.1);border-left:3px solid #e1262d;background:rgba(20,22,27,.88)}
+html.s4 #loading:not(.s4ld-on) .ld-next small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#e1262d}
+html.s4 #loading:not(.s4ld-on) .ld-next b{font:400 30px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;font-style:normal;letter-spacing:.04em}
+html.s4 #loading:not(.s4ld-on) .ld-next span{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#a9acb3}
+/* the strip: a slim score-bug panel, slash tab LOADING, the game's own tip, the real %, the red fill along the bottom edge */
+html.s4 #loading:not(.s4ld-on) .ld-foot{position:relative;max-width:420px;gap:0;background:#16171a;border-radius:10px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05)}
+html.s4 #loading:not(.s4ld-on) .ld-row{align-items:center;height:44px;gap:10px;padding-right:12px}
+html.s4 #loading:not(.s4ld-on) .ld-row::before{content:"Loading";align-self:stretch;display:flex;align-items:center;padding:0 16px 0 12px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#e1262d;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+html.s4 #loading:not(.s4ld-on) .ld-row small{flex:1;min-width:0;font:600 13px/1.2 Inter,system-ui,sans-serif!important;color:#d8dce0!important;letter-spacing:0!important}
+html.s4 #loading:not(.s4ld-on) .ld-row em{font:400 24px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif!important;font-style:normal!important;letter-spacing:.04em;color:#fff}
+html.s4 #loading:not(.s4ld-on) .ld-bar{height:3px;background:rgba(255,255,255,.08);clip-path:none}
+html.s4 #loading:not(.s4ld-on) .ld-bar b{background:#e1262d;box-shadow:none}
+</style>

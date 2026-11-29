@@ -5,7 +5,7 @@
    sheet with your profile, the Sound and Caller switches, and four rows; the dev 'Test:' rows only with ?dev=1 or on localhost. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -66,6 +66,8 @@
     const g = $id('btnGoogle'); if (g && !g.querySelector('.s4r-g,img,svg')) g.insertAdjacentHTML('afterbegin', '<span class="s4r-g" aria-hidden="true"></span>');
     const st = l.querySelector('.lgn-stack'); if (st && !l.querySelector('.s4r-perks')) st.insertAdjacentHTML('beforebegin', `<div class="s4r-perks"><div>${IC.cloud}<span>Saves to the cloud</span></div><div>${IC.devices}<span>Any device</span></div><div>${IC.trophy}<span>Records with your mates</span></div></div>`);
     l.querySelectorAll('.lgn-help').forEach((p, i) => { if (i === 0) p.remove(); else p.textContent = 'Sign in to save your career.'; }); }
+  /* the boot path can show #login with the original showLogin before this file has wrapped it: dress it whenever it becomes visible */
+  try { const l0 = $id('login'); if (l0) new MutationObserver(() => { try { if (!l0.hidden) login(); } catch (e) {} }).observe(l0, { attributes: true, attributeFilter: ['hidden'] }); if (l0 && !l0.hidden) login(); } catch (e) {}
   if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { login(); } catch (e) { console.warn('s4 set1 login', e); } return r; }; }
 
   /* ---------- Play online ---------- */

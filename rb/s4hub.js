@@ -5,7 +5,7 @@
    page, every button keeps its data-s3* attribute, and rb/s3.js's wire() hooks them up exactly as before. Flag off: nothing installs. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   const UI = window.TOPS_S3UI; if (!FLAG || !UI) return;
   window.TOPS_S4FLAG = true;
   const $id = id => document.getElementById(id);

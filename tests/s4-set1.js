@@ -16,7 +16,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }); await p.waitForTimeout(1500);
     const k = (qs.includes('s4=1') ? 'on' : 'off') + W, o = out[k] = {};
     await p.evaluate(() => { try { showLogin(); } catch (e) {} }); await p.waitForTimeout(600);
-    o.login = await p.evaluate(() => ({ s4r: !!document.querySelector('.s4r'), h: !!document.querySelector('#login .s4r-h'), perks: document.querySelectorAll('#login .s4r-perks > div').length, g: !!document.getElementById('btnGoogle') }));
+    o.login = await p.evaluate(() => ({ s4r: !!document.querySelector('.s4r'), h: !!document.querySelector('#login .s4r-h'), perks: document.querySelectorAll('#login .s4r-perks > div').length, lgn: !!document.querySelector('#login.s4p-lgn'), g: !!document.getElementById('btnGoogle') }));
     await p.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; const l = $('login'); if (l) l.hidden = true; try { showTitle(); } catch (e) {} }); await p.waitForTimeout(1200);
     for (let i = 0; i < 20 && qs.includes('s4=1') && !(await p.evaluate(() => document.querySelectorAll('#title .s4r-tile').length === 3)); i++) await p.waitForTimeout(300);   /* the tiles come on an older layer's 700 ms tick (slower on CI) */
     o.title = await p.evaluate(() => { const t = document.getElementById('title'), low = t.querySelector('.s4r-low');
@@ -34,7 +34,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       await p.evaluate(() => { [...document.querySelectorAll('#rbMenuSheet .s4r-row')].find(x => /Main menu/.test(x.textContent)).click(); }); await p.waitForTimeout(900);
       o.main = await p.evaluate(() => !document.getElementById('title').hidden);
       const bad = [];
-      if (!o.login.h || o.login.perks !== 3) bad.push('login ' + JSON.stringify(o.login));
+      if (!o.login.h || (o.login.perks !== 3 && !o.login.lgn)) bad.push('login ' + JSON.stringify(o.login));
       if (!o.title.s4r || !o.title.plate || o.title.inLow !== 5 || o.title.tiles !== 3 || o.title.wide.length || o.title.calib) bad.push('title ' + JSON.stringify(o.title));
       if (o.snd[0] === o.snd[1] || o.snd[3] !== o.snd[0] || !/^Sound (on|off)$/.test(o.snd[2])) bad.push('sound icon ' + JSON.stringify(o.snd));
       if (!o.online.band || !/Play online/i.test(o.online.h1 || '')) bad.push('online ' + JSON.stringify(o.online));
