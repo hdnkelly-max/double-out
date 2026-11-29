@@ -22,7 +22,7 @@
   const first = p => { const w = nameOf(p).split(' '); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[1] : w[0]) || ''; };
 
   function active() {
-    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && document.body.classList.contains('lk-match')); } catch (e) { return false; }
+    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
   function level() { try { const i = TIERS.indexOf(S.tier); return TRIM[i < 0 ? 0 : i] || 1; } catch (e) { return 1; } }
   // what the match is called: the Circuit event (short) or the tier's competition; where it is; which round
@@ -32,6 +32,7 @@
       comp = parts[0]; if (w && comp.toLowerCase().indexOf(w.toLowerCase()) === 0) { comp = comp.slice(w.length).trim(); comp = comp.charAt(0).toUpperCase() + comp.slice(1); }
       where = e.where || parts[1] || where; if (parts[1] && where.indexOf(parts[1]) < 0) where += ' · ' + parts[1]; }
       round = ROUND[S.s3.round] || ''; } } catch (e) {}
+    if (!where || where.toLowerCase() === comp.toLowerCase()) where = 'Match play';
     return { comp, where, round };
   }
   function avgOf(p, i) {
@@ -41,12 +42,14 @@
     return ((p.pts + live) / p.darts * 3).toFixed(1);
   }
   function html() {
-    const need = Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], mine = S.cur === 0 && !S.bull, L = level(), nm = names();
+    const z = S.s4 && S.s4.sets, need = z ? z.legs : Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], mine = S.cur === 0 && !S.bull, L = level(), nm = names();
+    // a one-dart chance that wins the leg wins the set (sets) and maybe the match: Career's tc/formats.js counts sets in S.s4.sets
+    const winsSet = i => S.p[i].legs === need - 1, winsMatch = i => winsSet(i) && (!z || z.won[i] === z.toWin - 1), stake = i => winsMatch(i) ? 'match' : z && winsSet(i) ? 'set' : '';
     const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
     const lr = S.lastRec, lastPill = mine && lr && lr.who === nameOf(op) && !lr.won ? `<span class="blv${lr.bust ? ' bust' : ''}">LAST <b>${lr.bust ? 'BUST' : lr.tot}</b></span>` : '';
     const hr = Math.round(S.hr || 0);
     const row = (p, i, extra) => `<div class="bg brow${!S.bull && S.cur === i ? ' on' : ''}"><span class="bmk"><i></i></span><span class="bnm"><span class="bnl"><b>${esc(short(p))}</b>${extra || ''}</span>`
-      + `<small>Avg ${avgOf(p, i)} · 180s ${p.t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}</small></span><span class="bn">${p.legs || 0}</span><span class="bsc">${p.score}</span></div>`;
+      + `<small>Avg ${avgOf(p, i)} · 180s ${p.t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}</small></span>${z ? `<span class="bn s">${z.won[i] || 0}</span>` : ''}<span class="bn">${p.legs || 0}</span><span class="bsc">${p.score}</span></div>`;
     const slots = S.bull ? '' : `<span class="bsl">${[0, 1, 2].map(k => { const v = S.visit[k]; return v ? `<i class="d${v.bust ? ' bu' : ''}">${v.bust ? 'BUST' : esc(v.label === 'BULL' ? 'BULL' : v.label)}</i>` : `<i class="${!over && k === S.visit.length ? 'nx' : ''}"></i>`; }).join('')}</span>`;
     const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
     const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
@@ -57,17 +60,17 @@
       const rt = opened && s <= 170 && left ? ((S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null)) : null;
       const routes = !!document.querySelector('#routes .rt');
       const tog = routes ? `<button type="button" class="brtb" data-s4rt aria-expanded="${!!(window.LOOK && LOOK.routesOpen)}">Routes</button>` : '';
-      if (opened && left && me.legs === need - 1 && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">Match dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
+      if (opened && left && stake(0) && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">${stake(0) === 'set' ? 'Set' : 'Match'} dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
       else if (rt && rt.length) ft = `<div class="bft"><span class="bwho">Your throw<small>${small}</small></span>${slots}<span class="br"><span class="bco">${rt.map((r, k) => `<b class="${k === rt.length - 1 ? 'db' : ''}">${esc(r)}</b>`).join('')}</span>${tog}</span></div>`;
       else ft = `<div class="bft"><span class="bwho">Your throw<small>${small}</small></span>${slots}<span class="br">${tog}</span></div>`;
     } else {
-      const s = op.score, md = op.legs === need - 1 && oneDart(s), n = left || 3, rt = s <= 170 && typeof route === 'function' ? route(s, n) : null;
-      ft = `<div class="bft opt${md ? ' op' : ''}"><span class="bwho">${esc(first(op))} ${md ? 'for the match' : 'throwing'}<small>${small}</small></span>${slots}`
+      const s = op.score, md = stake(1) && oneDart(s) ? stake(1) : '', n = left || 3, rt = s <= 170 && typeof route === 'function' ? route(s, n) : null;
+      ft = `<div class="bft opt${md ? ' op' : ''}"><span class="bwho">${esc(first(op))} ${md ? 'for the ' + md : 'throwing'}<small>${small}</small></span>${slots}`
         + (rt && rt.length && !over ? `<span class="br"><span class="blb">needs<b>${s}</b></span><span class="bco op">${rt.map(r => `<b>${esc(r)}</b>`).join('')}</span></span>` : '') + `</div>`;
     }
     const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
-    const hdr = `<div class="bg bhdr"><span class="bt">${esc(nm.comp)} · <b>Leg ${legNo}</b></span><span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
-    return { L, nm, need, body: `${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
+    const hdr = `<div class="bg bhdr"><span class="bt">${esc(nm.comp)} · <b>${z ? 'Set ' + (z.setNo || 1) : 'Leg ' + legNo}</b></span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
+    return { L, nm, need, z, body: `${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
   }
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
@@ -82,9 +85,9 @@
     if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
     if (!ensure()) return;
     let h; try { h = html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
-    const cls = `s4bug L${h.L}`; if (cls !== lastCls) { bug.className = cls + ' nosets'; lastCls = cls; }
+    const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}`; if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
-    const evh = `<b>${esc(h.nm.where)}</b><span>${h.nm.round ? esc(h.nm.round) + ' · ' : ''}first to ${h.need} leg${h.need === 1 ? '' : 's'}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
+    const evh = `<b>${esc(h.nm.where)}</b><span>${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
     if (!b.classList.contains('s4m')) { b.classList.add('s4m'); }
     const lv = 's4m-L' + h.L; if (!b.classList.contains(lv)) { b.classList.remove('s4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6'); b.classList.add(lv); }
     // "Hold here to throw" only on a player's first three visits ever

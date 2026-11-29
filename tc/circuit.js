@@ -27,7 +27,10 @@
     { id: 'pub', n: 'Pub', s: 'Thursday nights at the Kauri Arms', avg: 52, legs: 3, need: 75, minEv: 1, /* pace package (Hayden 15:10): 150 -> 75 */
       up: 'Reach 75 Kauri points, or win the Kauri Cup',
       events: [
-        { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2 },
+        { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2, format: { kind: 'x01', legs: 2, pairs: 'even' } }, /* S4: a pub league: pairs nights on even weeks (singles on odd weeks, so the first night stays singles) */
+        /* S4 (?s4=1, Producer 29 Nov): Pub nights in other formats. Money, XP and a trophy; no ranking points and they don't count toward moving up (noRank) */
+        { id: 'pub_killer', n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
+        { id: 'pub_cricket', n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
         { id: 'kauri_cup', n: 'The Kauri Cup', where: 'The Kauri Arms', kind: 'ko', size: 16, entry: 10, travel: 0, purse: 600, pts: 150, every: 4, jump: true, field: 2 }
       ] },
     { id: 'club', n: 'Club', s: 'RSA club nights, interclub and the association Open', avg: 65, legs: 3, need: 150, minEv: 2,
@@ -65,7 +68,7 @@
     { id: 'card', n: 'Tour Card', s: 'Optional: Q-School, then the Pro Tour from a UK base', avg: 95, legs: 7, need: 0, minEv: 4, oom: true,
       up: 'Finish in the top 32 of the Pro Tour Order of Merit for a seeded Palace place',
       events: [
-        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6 }, /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
+        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6, s4at: 26 }, /* S4: mid-year (week 26 of each year), Producer 29 Nov */ /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
         { id: 'pc_wigan', n: 'Players Championship · Wigan', where: 'Wigan', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_mk', n: 'Players Championship · Milton Keynes', where: 'Milton Keynes', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_hild', n: 'Players Championship · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 64, entry: 120, travel: 900, purse: 40000, pts: 0, every: 2, needCard: true }
@@ -73,7 +76,14 @@
     { id: 'palace', n: 'The Palace', s: 'The World Championship: seven rounds, lose once and it’s over', avg: 101, legs: 9, need: 0, minEv: 1,
       up: 'Win it for Champion’s Year',
       events: [
-        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52 }
+        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
+        /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
+           Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
+        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
+        { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
+        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 4, field: -5, tier: 5, s4: true },
+        { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } }
       ] }
   ];
   // Pro Tour and Trans-Tasman pay prize money into the Order of Merit (two-year, real PDC style), not points
@@ -96,13 +106,29 @@
   function newCareer(o) {
     return Object.assign({ level: 0, week: 1, bank: 60, pts: {}, oom: {}, card: false, history: [], booked: null, live: null, seen: {} }, o || {});
   }
+  /* S4 switch: ?s4=1 in the page (window.TOPS_S4FLAG, set by v09), TOPS_S4=1 in node (tools/pacesim.js), or setS4(). Off = Season 3 exactly:
+     every event marked s4 is hidden and s4at offsets are ignored. */
+  let S4 = false; try { S4 = !!((typeof window !== 'undefined' && window.TOPS_S4FLAG) || (typeof process !== 'undefined' && process.env && process.env.TOPS_S4 === '1')); } catch (e) {}
+  const setS4 = v => { S4 = !!v; return S4; };
+  // the Q-School finish that wins a Tour Card: a semi-final; S4 the last 16 of 128 (12.5%; the real Q-School is ~8-10% of entrants)
+  const CARD_FINS = ['W', 'F', 'SF'], CARD_FINS_S4 = ['W', 'F', 'SF', 'QF', 'L16'];
+  const cardWon = fin => (S4 ? CARD_FINS_S4 : CARD_FINS).includes(fin);
+  const cardBar = () => S4 ? { round: 'L16', short: 'last 16', phrase: 'a last-16 finish' } : { round: 'SF', short: 'semi-final', phrase: 'a semi-final' };
+  const atOf = e => S4 && e.s4at != null ? e.s4at : (e.at || 0);   // the week of the year a yearly event is on (the Worlds 0 = weeks 52, 104 ...)
+  const live4 = e => !e.s4 || S4;
+  // is this event on this week? yearly events on their week once per edition; a span event (Premier League nights) every N weeks inside its
+  // weeks of the year; everything else: every N weeks, open that week and the next
+  const onWeek = (c, e, w) => { w = w == null ? c.week : w; if (!live4(e)) return false;
+    if (e.every >= 52) return w % e.every === atOf(e) % e.every && !playedEdition(Object.assign({}, c, { week: w }), e);
+    if (e.span && S4) { const y = w % 52; if (y < e.span[0] || y > e.span[1]) return false; const k = (y - e.span[0]) % e.every; return k === 0 || k === 1; }
+    const wk = S4 && e.at ? w - e.at : w;   // S4: a weekly-cycle event can sit off week 0 of its cycle (the Pub's Killer and Cricket nights)
+    return wk % e.every === 0 || e.every === 1 || (e.every > 1 && wk % e.every === 1); };
   // what's on this week at your level (and the next level's events you've been invited to)
   function calendar(c) {
     const L = LEVELS[c.level];
     // events every 2-6 weeks are open for two weeks (the week and the one after); a yearly event (every 52: the Worlds, Q-School) runs on
     // ONE week a year; finishing any event moves the week on, so it can't be entered twice (Q&D P1: on weeks 52 and 53 a World Champion could book and win the Worlds again straight away)
-    return L.events.filter(e => (e.every >= 52 ? c.week % e.every === 0 && !playedEdition(c, e)
-        : (c.week % e.every === 0 || e.every === 1 || (e.every > 1 && c.week % e.every === 1)))
+    return L.events.filter(e => onWeek(c, e)
       && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card))
       .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}))
       .concat(qsInvite(c));
@@ -115,13 +141,13 @@
   const QS_FROM = { 3: 1, 4: 1 };
   function qsInvite(c) {
     if (!QS_FROM[c.level] || c.card || c.live) return [];
-    const e = eventOf('qschool'); if (!(c.week % e.every === 0) || playedEdition(c, e)) return [];
+    const e = eventOf('qschool'); if (!onWeek(c, e)) return [];
     const k = costFor(c, e); return [Object.assign({ cost: k, canAfford: c.bank >= k, invite: true }, e, c.qsOffer ? { funded: true } : {})];
   }
   // the next Q-School week for a player who could take it (DPNZ Tour or Trans-Tasman, no card yet), for the level card; null otherwise
   function qsNext(c) {
     if (!QS_FROM[c.level] || c.card || (c.live && c.live.id === 'qschool')) return null; const e = eventOf('qschool');
-    let w = Math.ceil(c.week / e.every) * e.every; if (w === c.week && playedEdition(c, e)) w += e.every; if (w < e.every) w = e.every;
+    const a = atOf(e) % e.every; let w = Math.ceil((c.week - a) / e.every) * e.every + a; if (w === c.week && playedEdition(c, e)) w += e.every; if (w < e.every && a === 0) w = e.every;
     return { week: w, inWeeks: w - c.week, cost: c.qsOffer ? 0 : cost(e), paid: !!c.qsOffer };
   }
   // book an event: pay entry + travel up front
@@ -137,7 +163,7 @@
   // the next opponent for the live event: static by level and round
   function nextOpp(c) {
     const lv = c.live; if (!lv) return null; const e = eventOf(lv.id);
-    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round, lv.rounds.length, e.field), legs: LEVELS[e.level].legs };
+    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round, lv.rounds.length, e.field), legs: LEVELS[e.level].legs, tier: S4 && e.tier != null ? e.tier : c.level };   // tier: the band and window the match plays at (your level; S4 Pro Tour floor events at the Pro Tour's)
   }
   // report a match result for the live event. A group stage needs 2 wins from 3.
   function result(c, won) {
@@ -162,7 +188,7 @@
     c.res = c.res || {}; (c.res[L.id] = c.res[L.id] || []).push(pts);
     c.pts[L.id] = c.res[L.id].slice().sort((a, b) => b - a).slice(0, BEST_N[L.id] || 99).reduce((s, x) => s + x, 0);
     if (OOM_BY_MONEY[L.id]) c.oom[L.id] = (c.oom[L.id] || 0) + prize;
-    if (e.card && (fin === 'W' || fin === 'F' || fin === 'SF')) c.card = true;
+    if (e.card && cardWon(fin)) c.card = true;
     const rec = { week: c.week, id: e.id, n: e.n, level: e.level, fin, prize, pts, cost: lv.paid != null ? lv.paid : cost(e) }; if (lv.funded) rec.funded = 1; if (e.every >= 52) rec.ed = edition(e, c.week);
     c.history.push(rec); c.live = null; c.booked = null; c.week++;
     const up = checkUp(c, e, fin);
@@ -170,12 +196,13 @@
   }
   // how you move up: a points threshold (with a minimum number of events), or a jump event won, or a route to the Palace
   function checkUp(c, e, fin) {
-    const L = LEVELS[c.level], played = c.history.filter(h => h.level === c.level).length;
+    if (e.noRank) return null;   // S4 Killer / Cricket nights: money, XP and a trophy only
+    const L = LEVELS[c.level], played = c.history.filter(h => h.level === c.level && !(eventOf(h.id) || {}).noRank).length;
     // S4 (c): Q-School taken from the DPNZ Tour or the Trans-Tasman (at the Tour Card level it keeps its own rules below)
     if (e.id === 'qschool' && c.level !== 5) {
       if (c.card) return promote(c, 5, 'Tour Card won at Q-School (' + FIN_NAME[fin].toLowerCase() + '): the Pro Tour from a UK base. The top 32 on the Pro Tour Order of Merit go to the Palace');
       return { to: c.level, n: L.n, msg: 'No Tour Card this time (' + FIN_NAME[fin].toLowerCase() + '). Still on the ' + L.n + ': your points and season are as you left them. Q-School is on again next year', fromQs: fin }; }
-    if (L.id === 'tt') { if (fin === 'W' || fin === 'F' || fin === 'SF') { if (fin === 'SF') c.qsOffer = true; return promote(c, 6, (fin === 'W' ? 'Trans-Tasman champion' : fin === 'F' ? 'Trans-Tasman finalist' : 'Trans-Tasman semi-finalist') + ': you’re going to the Palace'); } /* pace package: the semi-final qualifies too */ if (fin === 'SF') c.qsOffer = true; newDpnzSeason(c); return promote(c, 3, 'Back to the DPNZ Tour for a new season' + (c.qsOffer ? '. A funded Q-School place is yours if you want it' : '')); }
+    if (L.id === 'tt') { if (fin === 'W' || fin === 'F' || fin === 'SF') { if (fin === 'SF') c.qsOffer = true; return promote(c, 6, (fin === 'W' ? 'Trans-Tasman champion' : fin === 'F' ? 'Trans-Tasman finalist' : 'Trans-Tasman semi-finalist') + ': you’re going to the Palace'); } /* pace package: the semi-final qualifies too */ if (fin === 'SF' || (S4 && fin === 'QF')) c.qsOffer = true; /* S4: a Trans-Tasman quarter-final earns the paid Q-School place too */ newDpnzSeason(c); return promote(c, 3, 'Back to the DPNZ Tour for a new season' + (c.qsOffer ? '. A funded Q-School place is yours if you want it' : '')); }
     if (L.id === 'card') { if (c.card && (c.oom.card || 0) >= 30000) return promote(c, 6, 'Top 32 on the Pro Tour: seeded at the Palace');
       // CAR-CARD: Q-School without a card sends you back to the DPNZ Tour (new season, 40% carried); the Q-School place (qsOffer) is kept
       // for next year, the same way back as the Trans-Tasman and a lost Worlds
@@ -203,6 +230,7 @@
       newDpnzSeason(c); return { to: 3, n: 'DPNZ Tour', msg: 'Finished #' + r + '. A new DPNZ season: 40% of your points roll over' }; }
     // CAR-WEAK 3 (1): a lost Worlds sends you back to the DPNZ Tour for a new season (40% of your DPNZ points carried, as after the
     // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace through the Trans-Tasman (S4: the only NZ way in).
+    if (L.id === 'palace' && e.id !== 'worlds') return null;   // S4: the Palace season's other events pay and rank, only the Worlds moves you
     if (L.id === 'palace') { if (fin === 'W') return { champion: true, msg: 'World Champion. Champion’s Year starts next season' };
       newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. The top 10 go to the Trans-Tasman, and its semi-finals go to the Palace');
       r.fromWorlds = fin; return r; }
@@ -213,13 +241,16 @@
   // CEN. Fixed by level and round, never the player. Pub fitted to the weak profile (Hayden's timing) at ~25-30% entering, Club and Opens to
   // the mid profile at ~50-55%; DPNZ, Trans-Tasman, Tour Card, Palace unchanged (76/84/91/97). Fitted by tests/pace-lever-sim.js.
   const FIELD_CEN = [54.5, 65.5, 70, 76, 84, 91, 97]; // was CEN [58, 63, 69, ...]: weak enters the Pub at 25%, mid the Club at 52% and the Opens at 49% (500 careers)
+  /* S4 Slice 2 (behind ?s4=1, sim tests/sim-player.js S4=1 CIRC=1, wip/s4/window-retune.md): the Palace field plays 3 harder (97 -> 100), so
+     a 100 average at the Worlds is about a coin flip (David's Season 3 timing, kit off, Palace window x0.6: 99.5 average, 53% wins). Every other level as Season 3, except the Opens (round 2 below). */
+  const FIELD_CEN_S4 = [54.5, 65.5, 74, 76, 84, 91, 100]; // round 2: the Opens 70 -> 74 (a mid player 52% entering, 74% leaving; at 70 they entered at 70%)
   const TT_CUT = 10; // top 10 on the DPNZ OOM go to the Trans-Tasman
   const DPNZ_ROUTE = 400, DPNZ_ROUTE_EV = 2; const routeGate = c => (c.dpnzF || 0) + (c.dpnzSF || 0) >= 1; // pace package: 400 DPNZ points (best 6) after at least 2 events this season = the Palace
   const DPNZ_SEASON = 8; // events per DPNZ season (6 weekends x 2 in real life, 8 picks in TOPS)
   // Championship-year identity (Hayden 15:10, doc 46): a yearly event (every 52: the Worlds, Q-School) has one edition per cycle,
   // edition = floor(week / 52). Each history record carries its edition, and an edition already played can't be entered again,
   // so weeks 52 and 53 (or any repeat) can never be two claimable titles.
-  const edition = (e, week) => e.every >= 52 ? Math.floor(week / e.every) : null;
+  const edition = (e, week) => e.every >= 52 ? Math.floor((week - atOf(e) % e.every) / e.every) : null; // S4: a yearly event off week 0 (Q-School 26) counts its year from its own week
   const playedEdition = (c, e) => (c.history || []).some(h => h.id === e.id && (h.ed != null ? h.ed : edition(e, h.week)) === edition(e, c.week));
   // carry into a new DPNZ season: 40%, capped below the Palace route so a new season always needs new results (doc 46)
   const DPNZ_CARRY = .4, DPNZ_CARRY_CAP = 300;
@@ -251,7 +282,10 @@
   const dpnzRank = c => dpnzTable(c).findIndex(r => r.you) + 1;
 
   // broke: the way back is money matches and hardship entry (today's systems), so the career never dead-ends
-  const broke = c => calendar(c).every(e => !e.canAfford);
+  /* S4 (Q&D pacesim: 1 in 300 careers broke at the DPNZ Tour): an earned, paid Q-School place made broke() false (it costs nothing), so no recovery
+     entry was offered, Play never books Q-School, and the advance was already used: a dead end. The invite is a choice, not a way to play
+     this week, so broke() and the recovery offer look at the level's own events only. */
+  const broke = c => calendar(c).filter(e => !e.invite).every(e => !e.canAfford);
 
   // CAR-DEADWK (Producer 13:40, 20 Nov): the week only moves when an event finishes, so a week with nothing on at your level (the Opens run
   // every 3 weeks, the Worlds once a year) stopped the career. The calendar stays the source of truth: a rest week jumps straight to the next
@@ -293,7 +327,7 @@
   // event on (entry + travel). It goes on the same debt as the hardship advance (half of each prize pays it back), normal prize and points,
   // and it stays available after a loss, so being broke is never a new dead end. The cap is per entry (that one cheapest trip); the total
   // owed is not capped on purpose, since any total cap would bring the dead end back (Producer's call, flagged).
-  function recoveryOffer(c) { if (c.live || !broke(c)) return null; const cal = calendar(c); if (!cal.length) return null; const e = cal.slice().sort((a, b) => a.cost - b.cost)[0]; return { id: e.id, n: e.n, cost: e.cost }; }
+  function recoveryOffer(c) { if (c.live || !broke(c)) return null; const cal = calendar(c).filter(e => !e.invite); if (!cal.length) return null; const e = cal.slice().sort((a, b) => a.cost - b.cost)[0]; return { id: e.id, n: e.n, cost: e.cost }; }
   function recoveryEntry(c, id) {
     const o = recoveryOffer(c); if (!o) return { ok: false, why: c.live ? 'Finish the event you are in first' : 'You can afford an event this week' };
     const e = calendar(c).find(x => x.id === (id || o.id)); if (!e) return { ok: false, why: 'Not on this week' };
@@ -303,6 +337,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
