@@ -14,6 +14,14 @@ Item 8 on the S4 priority list. These are the four oldest-looking screens in the
 - `sheet_set1.jpg`: contact sheet.
 - `tpl.html`: the template.
 
+## Build order (priority)
+| # | Screen | Why first |
+|---|---|---|
+| 1 | Menu (`#rbMenu` sheet) | Every session; Sound/Caller switches used often |
+| 2 | Title (`showTitle`) | First thing every player sees |
+| 3 | Play online (`openMultiplayer`) | One code field fixes the main join confusion |
+| 4 | Login (`showLogin`) | Seen once per device |
+
 ## Title (`#title`, `showTitle`)
 - **Background:** `s3/plates/palace_walk.webp`, full bleed, with a dark fade into the bottom third.
 - **Figure:** the player's own v3 figure (`V.heroShot`), 250 px wide and centred on the walkway. Until the render is ready, the walkway shows alone.

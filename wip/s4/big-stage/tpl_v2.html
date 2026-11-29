@@ -1,0 +1,1916 @@
+<meta charset="utf-8"><title>Match Screen Broadcast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600&family=Barlow+Condensed:ital,wght@0,800;1,800&family=Inter:wght@600;700;800&display=swap">
+<style>
+:root{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:#f4f2ee;font-family:var(--hb)}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:#000 0 0/390px 844px no-repeat;flex:none}
+/* top strip: event + venue only */
+.st{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0c0d10}
+.st .lg{font:italic 800 21px/1 'Barlow Condensed',Impact,sans-serif}.st .lg i{color:#e1262d}
+.st .ev{flex:1;min-width:0;border-left:1px solid #2b2d34;padding-left:10px}
+.st .ev b{display:block;font:800 13px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .ev span{display:block;font:700 10px/1.2 var(--hb);letter-spacing:.4px;color:#9fa1a8;white-space:nowrap}
+.st .mn{width:44px;height:40px;border-radius:9px;border:1px solid #2f3239;display:grid;place-items:center}.st .mn i{display:block;width:16px;height:2px;background:#fff;box-shadow:0 5px 0 #fff,0 -5px 0 #fff}
+.L6 .st{border-bottom:2px solid #c9a43a}
+/* banter between visits, gone on first touch */
+.bt{position:absolute;left:8px;right:60px;top:412px;display:flex;gap:8px;align-items:baseline;background:rgba(10,10,12,.8);border-radius:6px;padding:6px 9px;font:600 12px/1.25 var(--hb);color:#e9e7e2}.bt b{font:400 14px/1 var(--hd);letter-spacing:.06em;color:var(--acc2,#f2c14e);white-space:nowrap}
+
+/* ===== the score bug: one component, one layout, six trims ===== */
+.bug{--bg:#16171a;--ink:#f2f2f2;--mut:#8f929a;--line:rgba(255,255,255,.08);--acc:#f2f2f2;--accI:#111;--cell:rgba(255,255,255,.05);--dim:#d3d5da;--accS:#f2f2f2;
+ position:relative;width:100%;background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+.ph .bug{position:absolute;left:6px;right:6px;width:auto;bottom:6px}
+.bug .g{display:grid;grid-template-columns:16px 1fr 36px 36px 92px;align-items:stretch}
+.bug.nosets .g{grid-template-columns:16px 1fr 36px 92px}
+/* title bar: event name left, column labels right */
+.bug .hdr{height:20px;align-items:center;border-bottom:1px solid var(--line)}
+.bug .hdr .t{grid-column:1/3;padding-left:10px;font:800 10px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.bug .hdr .t b{color:var(--ink)}
+.bug .hdr .c{font:700 8px/1 var(--hb);letter-spacing:.14em;text-align:center;color:var(--mut)}
+/* player rows */
+.bug .row{height:44px}
+.bug .row+.row{border-top:1px solid var(--line)}
+.bug .mk{display:flex;align-items:center;justify-content:center}
+.bug .row.on .mk i{width:0;height:0;border-left:7px solid var(--accS);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.bug .nm{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-right:6px}
+.bug .nm .nl{display:flex;align-items:center;gap:6px;min-width:0}
+.bug .nm b{font:400 23px/1 var(--hd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bug .nm small{font:600 11px/1.15 var(--hb);color:var(--mut);white-space:nowrap;margin-top:1px}
+.bug .hr{color:#ff8a90}.bug .hr.hot{color:#ff5a60;border:1px solid #ff5a60;border-radius:4px;padding:0 3px}
+.bug .lv{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:2px 5px;border-radius:4px;background:var(--cell);border:1px solid var(--line);font:700 8.5px/1 var(--hb);letter-spacing:.1em;color:var(--mut)}.bug .lv b{font:400 15px/1 var(--hd);letter-spacing:.04em;color:var(--ink)}
+.bug .n{display:flex;align-items:center;justify-content:center;font:400 26px/1 var(--hd);border-left:1px solid var(--line)}
+.bug .n.s{color:var(--setc,var(--ink))}
+.bug .sc{display:flex;align-items:center;justify-content:center;font:400 38px/1 var(--hd);letter-spacing:.02em;background:var(--cell);color:var(--dim);border-left:1px solid var(--line)}
+.bug .row.on .sc{background:var(--acc);color:var(--accI)}
+/* foot: darts left, checkout route, format */
+.bug .ft{display:flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 10px;border-top:1px solid var(--line)}
+.bug .ft .lb{font:800 9.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.bug .ft .lb b{font:400 17px/1 var(--hd);letter-spacing:.04em;color:var(--ink);margin-left:3px}
+.bug .ft .who{font:400 17px/1 var(--hd);letter-spacing:.06em;white-space:nowrap;color:var(--ink)}.bug .ft .who small{display:block;margin-top:1px;font:800 8.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.bug .ft.pr .who,.bug .ft.pr .who small{color:var(--accI)}.bug .ft.pr .who small{opacity:.75}
+.bug .ft.opt .sl i.nx{border-color:var(--mut)}.bug .ft.opt .sl i.nx:after{background:var(--mut)}
+.bug .ft .fmt{margin-left:auto;font:800 9.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.sl{display:flex;gap:3px}.sl i{min-width:20px;padding:0 3px;height:20px;border-radius:4px;border:1px dashed var(--mut);display:grid;place-items:center;font:400 13px/1 var(--hd);font-style:normal;opacity:.75}
+.sl i.d{opacity:1;border:0;background:var(--cell);color:var(--ink)}.sl i.nx{opacity:1;border:1.5px solid var(--accS)}.sl i.nx:after{content:'';width:5px;height:5px;border-radius:50%;background:var(--accS)}
+.co{display:flex;gap:4px}.co b{font:400 17px/1 var(--hd);letter-spacing:.05em;padding:3px 6px 2px;border-radius:3px;background:var(--ink);color:var(--bgS,#111)}
+.co b.db{background:var(--acc);color:var(--accI)}
+.co.op b{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.rb{font:800 9px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:9px 6px;margin:-4px 0}
+/* one dart wins it for you: the foot fills with the level's accent */
+.bug .ft.pr{background:var(--acc);color:var(--accI);border-top-color:transparent}
+.bug .ft.pr .lb{color:var(--accI);font:400 19px/1 var(--hd);letter-spacing:.06em}
+.bug .ft.pr .fmt{color:var(--accI);opacity:.75}
+.bug .ft.pr .sl i{border-color:var(--accI);opacity:.55}.bug .ft.pr .sl i.nx{opacity:1;border-color:var(--accI)}.bug .ft.pr .sl i.nx:after{background:var(--accI)}
+.bug .ft.pr .co b{background:var(--accI);color:var(--acc);font-size:19px}
+/* opponent's match dart: dark foot, accent edge */
+.bug .ft.op{box-shadow:inset 3px 0 0 var(--acc)}
+
+/* ---- level trims: same layout, more colour and trim as you climb ---- */
+/* 1 Pub: plain charcoal, white thrower cell, no trim */
+.L1{--bg:#17181b;--acc:#f2f2f2;--accI:#111;--acc2:#e8e8e8}
+/* 2 Club: brass */
+.L2{--accS:#a7784a;--bg:#18140f;--mut:#9c8b74;--acc:#8a6238;--accI:#f6e9d6;--line:rgba(167,120,74,.2);--acc2:#c39462}.L2 .co b.db{color:#f6e9d6}.L2.bug{box-shadow:inset 0 1px 0 #6e5030,0 -6px 22px rgba(0,0,0,.45)}
+/* 3 Regional / DPNZ: navy and TOPS red, red slash on the title */
+.L3{--accS:#e1262d;--bg:#0e1524;--mut:#8f9bb3;--acc:#e1262d;--accI:#fff;--line:rgba(255,255,255,.09);--acc2:#ff6b72}
+.L5 .hdr{border-bottom:1px solid #aab1bb}.L5.bug{box-shadow:inset 0 1px 0 #aab1bb,0 -6px 22px rgba(0,0,0,.45)}.L5 .hdr .t{padding-left:12px!important;background:none!important;clip-path:none!important;box-shadow:inset 4px 0 0 #d81e2a}.L5 .hdr .t,.L5 .hdr .t b{color:#fff}
+.L3 .hdr .t,.L5 .hdr .t{justify-self:start;align-self:stretch;display:block;line-height:20px;padding-right:16px;max-width:100%;background:var(--slash);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}.L3{--slash:#e1262d}.L5{--slash:#d81e2a}.L3 .hdr .t,.L3 .hdr .t b{color:#fff}
+/* 4 Trans-Tasman: black and silver */
+.L4 .hdr{background:linear-gradient(180deg,#eef1f5,#a9b1bb);border-bottom:0}.L4 .hdr .t,.L4 .hdr .t b,.L4 .hdr .c{color:#16181c}.L4{--accS:#d6dbe2;--bg:#0c0c0e;--mut:#9aa0a8;--acc:linear-gradient(180deg,#eef1f5,#aab1bb);--accI:#0c0c0e;--acc2:#d6dbe2}.L4.bug{box-shadow:inset 0 1px 0 #aab1bb,0 -6px 22px rgba(0,0,0,.45)}
+.L4 .sl i.nx{border-color:#d6dbe2}.L4 .sl i.nx:after,.L4 .row.on .mk i{border-left-color:#d6dbe2;background:#d6dbe2}.L4 .row.on .mk i{background:none}
+/* 5 Tour: navy, red header slash, red thrower cell */
+.L5{--accS:#e8323d;--bgS:#060b1c;--bg:linear-gradient(180deg,#0e1a3d,#060b1c);--mut:#a3b0cf;--line:rgba(196,204,218,.16);--acc:linear-gradient(180deg,#e8323d,#b5141f);--accI:#fff;--acc2:#ff6b74}
+.L5 .hdr .t,.L5 .hdr .t b{color:#fff}
+.L5 .sl i.nx{border-color:#e8323d}.L5 .sl i.nx:after{background:#e8323d}.L5 .row.on .mk i{border-left-color:#e8323d}.L5 .co b.db{color:#fff}
+/* 6 Palace: black and gold, Cinzel title, gold rules, slow sheen */
+.L6{--accS:#d4af37;--bg:linear-gradient(180deg,#15110a,#070604);--ink:#f4ecd6;--mut:#a8916a;--line:rgba(212,175,55,.22);--acc:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--accI:#1a1307;--cell:rgba(255,255,255,.035);--dim:#efe6cf;--setc:#e9cf7a;--acc2:#e9cf7a}
+.L6.bug{box-shadow:inset 0 1px 0 #d4af37,inset 0 -1px 0 #7a5f1c,0 -6px 22px rgba(0,0,0,.5)}
+.L6.bug:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.08) 48%,transparent 56%);pointer-events:none}
+.L6 .hdr .t{font:600 9.5px/1 Cinzel,serif;letter-spacing:.05em;color:#e9cf7a}.L6 .hdr .t b{color:#f3d77a}
+.L6 .sl i.nx{border-color:#d4af37}.L6 .sl i.nx:after{background:#d4af37}.L6 .row.on .mk i{border-left-color:#d4af37;filter:drop-shadow(0 0 4px #d4af37)}
+.L6 .co b{background:transparent;color:#f3d77a;border:1px solid #d4af37}.L6 .co b.db{background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307;border:0}
+.L6 .ft.pr .co b{background:#1a1307;color:#f3d77a;border:0}
+.L4 .co b.db{color:#0c0c0e}
+.L2 .sl i.nx{border-color:#c99b52}.L2 .sl i.nx:after{background:#c99b52}
+.cap{width:390px;font:700 12px/1.3 var(--hb);color:#aeb2ba;margin-top:4px}
+/* ladder sheet */
+.lad{display:grid;grid-template-columns:repeat(2,378px);gap:14px 14px;padding:12px;background:#0a0a0c}.lad .it>b{display:block;font:800 11px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:#9fa1a8;margin:0 0 6px}
+</style>
+<script>/* TOPS S4 Big Stage: crowd composer (reference implementation, Experience).
+ * Draws one crowd shot for the camera pane from Director's atlases (doc 93,
+ * s4/stage/art/crowd_*.webp + crowd_art.json). Pure 2D canvas so Engine can
+ * port it to instanced quads 1:1: every sprite it places is returned in
+ * `placed[]` with atlas px, x, y, h, layer, tint and blur.
+ *
+ *   TOPS_CROWD.compose(ctx, {w, h, level, moment, seed, art, img})
+ *     level : 'pub'|'club'|'regional'|'tasman'|'tour'|'palace'
+ *     moment: 'routine' | 'big' | 'yourleg' | 'yourmiss'
+ *     art   : crowd_art.json   img: {atlasId: HTMLImageElement}
+ *
+ * Rules (Director doc 93 "Draw rules", all enforced here):
+ *  1 one atlas per row, 1-2 atlases per level
+ *  2 never the same sprite within 3 neighbours in a row; size and baseline jitter +/-6%
+ *  3 routine: 75% calm poses; big moments: loud poses, ease back over ~2 s (Engine side)
+ *  4 back rows scale .52, tint toward venue ambient, slight blur; Palace adds distant bands
+ *  5 Trans-Tasman: NZ left half, AUS right half, never mixed; AUS boos your misses
+ *  6 crowd only ever in the camera pane (caller decides when this shot is cut to)
+ */
+(function (root) {
+  const CALM = { sit: 1, clap: 1, flag: 1, sign: 1, sway: 1, boo: 1 };
+  const LOUD = { cheer: 1, card: 1, wild: 1, sign: 1, flag: 1 };
+  // rows back -> front. n = figures, h = px height at front scale, b = baseline (fraction of pane), layer
+  // spots: hand-placed figures [x, baseline, height] in pane fractions/px (the pub's regulars sit at tables)
+  // gap: chance a seat is empty, so small rooms read as small
+  const LEVELS = {
+    pub:      { amb: '#3a2414', top: '#6b4524', spots: [[.12, 1.02, 128], [.33, .86, 92], [.58, .66, 62], [.7, .9, 100], [.9, 1.04, 134]] },
+    club:     { amb: '#3c2a14', top: '#6e5228', rows: [{ n: 9, h: 84, b: .62, L: 'mid', a: 1, gap: .25 }, { n: 7, h: 122, b: 1.04, L: 'front', gap: .2 }] },
+    regional: { amb: '#16233d', top: '#3c5378', rows: [{ n: 15, h: 56, b: .52, L: 'back', a: 1, gap: .1 }, { n: 13, h: 74, b: .72, L: 'mid' }, { n: 10, h: 102, b: 1.04, L: 'front' }] },
+    tasman:   { amb: '#15201a', top: '#2e3f2c', split: 1, rows: [{ n: 17, h: 56, b: .52, L: 'back' }, { n: 14, h: 74, b: .72, L: 'mid' }, { n: 11, h: 102, b: 1.04, L: 'front' }] },
+    tour:     { amb: '#0d1a44', top: '#22397a', led: 1, rows: [{ n: 18, h: 50, b: .56, L: 'back', a: 1 }, { n: 16, h: 64, b: .7, L: 'back' }, { n: 13, h: 84, b: .86, L: 'mid' }, { n: 10, h: 110, b: 1.05, L: 'front' }] },
+    palace:   { amb: '#3e140c', top: '#8a3a1c', far: 1, rows: [{ n: 20, h: 44, b: .58, L: 'back', a: 1 }, { n: 17, h: 58, b: .71, L: 'back' }, { n: 14, h: 78, b: .86, L: 'mid' }, { n: 10, h: 108, b: 1.05, L: 'front' }] }
+  };
+  function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function pools(art, level) {
+    const lv = art.levels.find(l => l.id === level), ats = lv.atlases;
+    const by = id => Object.entries(art.sprites).filter(([, s]) => s.atlas === id).map(([k, s]) => ({ k, ...s }));
+    return { main: by(ats[0]), alt: ats[1] ? by(ats[1]) : by(ats[0]) };
+  }
+  function want(moment, team, r) { // returns 'loud'|'calm'|'boo'
+    if (moment === 'routine') return r() < .75 ? 'calm' : 'loud';
+    if (moment === 'yourmiss') return team === 'aus' ? (r() < .6 ? 'boo' : 'loud') : 'calm';
+    if (moment === 'yourleg') return team === 'aus' ? (r() < .5 ? 'boo' : 'calm') : (r() < .85 ? 'loud' : 'calm');
+    return r() < .82 ? 'loud' : 'calm'; // big
+  }
+  function pick(pool, mood, recent, r, team, allowWide) {
+    let c = pool.filter(s => (team ? s.team === team : true) && (allowWide || s.width_people === 1));
+    const m = c.filter(s => mood === 'boo' ? s.pose === 'boo' : mood === 'loud' ? LOUD[s.pose] && s.pose !== 'boo' : CALM[s.pose] && s.pose !== 'boo');
+    if (m.length) c = m;
+    const fresh = c.filter(s => !recent.includes(s.k));
+    const list = fresh.length ? fresh : c;
+    return list[Math.floor(r() * list.length)];
+  }
+  const tintCache = new Map();
+  function tinted(img, s, amb, t, blur) {
+    const key = s.k + amb + t + blur; if (tintCache.has(key)) return tintCache.get(key);
+    const [x, y, w, h] = s.px, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    if (t < 1) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - t; g.fillStyle = amb; g.fillRect(0, 0, w, h); }
+    let out = c;
+    if (blur) { const d = document.createElement('canvas'); d.width = w; d.height = h; const q = d.getContext('2d'); q.filter = `blur(${blur * 2}px)`; q.drawImage(c, 0, 0); out = d; }
+    tintCache.set(key, out); return out;
+  }
+  function compose(ctx, o) {
+    const { w, h, level, moment = 'routine', seed = 7, art, img, bg } = o, cfg = LEVELS[level], r = rng(seed), P = pools(art, level);
+    const placed = [];
+    // venue backdrop: ambient + a soft top light
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, cfg.top); g.addColorStop(.7, cfg.amb); g.addColorStop(1, cfg.amb);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    if (bg) bg(ctx); // optional venue plate behind the rows (pub, palace)
+    if (level === 'club') { // timber panelling + an honours board
+      for (let x = 0; x < w; x += 26) { ctx.fillStyle = x / 26 % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.04)'; ctx.fillRect(x, 0, 26, h * .6); }
+      ctx.fillStyle = '#2b1a0c'; ctx.fillRect(w * .36, h * .06, w * .28, h * .26); ctx.strokeStyle = '#b08a4a'; ctx.lineWidth = 2; ctx.strokeRect(w * .36, h * .06, w * .28, h * .26);
+      ctx.fillStyle = 'rgba(232,200,140,.75)'; for (let i = 0; i < 6; i++) ctx.fillRect(w * .39, h * (.12 + i * .032), w * (.16 + (i * 7 % 5) * .01), 2);
+      ctx.font = `400 ${Math.round(h * .045)}px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#e8c88c'; ctx.fillText('CLUB CHAMPIONS', w * .5, h * .1); }
+    if (level === 'regional' || level === 'tasman') { // lighting truss + cans
+      ctx.fillStyle = 'rgba(10,12,18,.8)'; ctx.fillRect(0, h * .05, w, 5); for (let x = 20; x < w; x += 52) { ctx.fillStyle = '#1a1d24'; ctx.fillRect(x, h * .05 + 5, 10, 9);
+        const b = ctx.createLinearGradient(x + 5, h * .08, x + 5, h * .5); b.addColorStop(0, 'rgba(255,240,210,.22)'); b.addColorStop(1, 'rgba(255,240,210,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + 2, h * .08); ctx.lineTo(x + 8, h * .08); ctx.lineTo(x + 30, h * .5); ctx.lineTo(x - 20, h * .5); ctx.fill(); } }
+    if (cfg.split) { const s = ctx.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,.4)'); s.addColorStop(.42, 'rgba(0,0,0,.25)'); s.addColorStop(.58, 'rgba(40,120,55,.25)'); s.addColorStop(1, 'rgba(40,120,55,.4)'); ctx.fillStyle = s; ctx.fillRect(0, 0, w, h); }
+    if (cfg.led) { ctx.fillStyle = '#0a1f7a'; ctx.fillRect(w * .1, h * .17, w * .8, h * .14); ctx.strokeStyle = '#4a7bff'; ctx.lineWidth = 1.5; ctx.strokeRect(w * .1, h * .17, w * .8, h * .14);
+      ctx.fillStyle = '#e8eeff'; ctx.font = `400 ${Math.round(h * .11)}px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(moment === 'routine' ? 'TOPS TOUR' : '180', w / 2, h * .245); }
+    if (cfg.far) { // two distant bands of thousands: tiny, 68% toward ambient
+      [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { const s0 = []; for (let x = -10; x < w + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
+        const im = tinted(img[s.atlas], s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; ctx.drawImage(im, x, b * h + hh * .6 - sh, sw, sh); } });
+    }
+    if (cfg.spots) cfg.spots.forEach(([fx, fb, fh], i) => { const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
+      const sh = fh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: fx * w - sw / 2, y: fb * h - sh, w: sw, h: sh, layer: fh < 80 ? 'mid' : 'front', tint: fh < 80 ? .82 : 1, blur: 0, row: fh < 80 ? 0 : 1 }); });
+    (cfg.rows || []).forEach((row, ri) => {
+      const L = art.layers[row.L], recent = [], n = row.n;
+      const sx = w / n; let x = -sx * .35 + (ri % 2 ? sx * .5 : 0);
+      const pool = row.a ? P.alt : P.main;
+      const slots = []; for (let i = 0; i < n + 1; i++) slots.push(x + i * sx);
+      const order = slots.map((v, i) => i).sort(() => r() - .5);
+      order.forEach(i => {
+        if (row.gap && r() < row.gap) return;
+        const cx = slots[i], team = cfg.split ? (cx + sx / 2 < w / 2 ? 'nz' : 'aus') : null;
+        const wide = level === 'palace' && row.L !== 'back' && moment === 'routine' && r() < .25;
+        const s = pick(pool.some(p => p.team) && !team ? P.main : pool, want(moment, team, r), recent, r, team, wide);
+        recent.push(s.k); if (recent.length > 3) recent.shift();
+        const j = 1 + (r() - .5) * .12, sh = row.h * j, sw = sh * s.px[2] / s.px[3];
+        const by = row.b * h + (r() - .5) * .12 * row.h * .5;
+        const tint = L.tint, blur = L.blur || 0;
+        let dx = cx - sw / 2 + sx / 2; if (team === 'nz') dx = Math.min(dx, w / 2 - sw * .55); if (team === 'aus') dx = Math.max(dx, w / 2 - sw * .45);
+        placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: dx, y: by - sh, w: sw, h: sh, layer: row.L, tint, blur, row: ri });
+      });
+    });
+    // draw back to front, within a row by baseline
+    placed.sort((a, b) => a.row - b.row || (a.y + a.h) - (b.y + b.h));
+    for (const p of placed) ctx.drawImage(tinted(img[p.atlas], { k: p.k, px: p.px }, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
+    // floor shadow so the waist cut reads as "behind a barrier"
+    const f = ctx.createLinearGradient(0, h * .82, 0, h); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = f; ctx.fillRect(0, h * .82, w, h * .18);
+    return placed;
+  }
+  root.TOPS_CROWD = { compose, LEVELS };
+})(window);
+</script><div class="grid" id="g"></div>
+
+<script>
+const A=__ASSETS__;
+const H={hayden:'h_me',jonno:'h_jonno',phil:'h_phil',bigmal:'h_bigmal'};
+const T={
+ pub:{lv:1,st:['Kauri Arms','Tui Downs'],title:'<b>Pub League</b>',opp:['Big Mal','bigmal'],short:'Mal',sets:0,legsTo:2,t80:[0,1],bt:['Mal','Someone\'s been practising behind my back.']},
+ club:{lv:2,title:'<b>RSA Club Night</b> · Singles',opp:['Deano','bigmal'],short:'Deano',sets:0,legsTo:3,t80:[1,0]},
+ dpnz:{lv:3,st:['Hamilton Workingmen\'s Club','Last 16'],title:'<b>DPNZ ProTour</b>',opp:['Jonno Bell','jonno'],short:'Jonno',sets:0,legsTo:3,t80:[2,1],bt:['Jonno','Jonno\'s gone quiet. He knows.']},
+ tt:{lv:4,title:'<b>Trans-Tasman Test</b>',opp:['Dazza','jonno'],short:'Dazza',sets:0,legsTo:6,t80:[3,2]},
+ tour:{lv:5,title:'<b>TOPS Tour</b> · Final',opp:['The Colonel','phil'],short:'Colonel',sets:3,legsTo:3,t80:[3,2]},
+ pal:{lv:6,st:['The Palace','London'],title:'<b>World Championship</b>',opp:['Phil Hona','phil'],short:'Phil',sets:3,legsTo:3,t80:[4,3],bt:['Caller','The Palace is on its feet for Hayden.']}};
+const ST={
+ mid:{me:261,op:301,mine:1,lm:1,lo:0,sm:1,so:0,darts:['T20'],route:null,last:85},
+ opp:{me:40,op:56,mine:0,lm:1,lo:1,sm:1,so:1,darts:['20'],needs:['T16','D4']},
+ checkout:{me:96,op:140,mine:1,lm:1,lo:1,sm:1,so:1,darts:[],route:['T20','D18'],last:121},
+ match:{me:40,op:56,mine:1,lm:'m',lo:'m',sm:'m',so:'m',darts:[],route:['D20'],press:1,last:105}};
+const AV={pub:{mid:['50.0','53.0'],opp:['53.0','52.0'],checkout:['52.0','49.0'],match:['53.0','52.0']},dpnz:{mid:['83.0','86.0'],opp:['86.0','85.0'],checkout:['85.0','82.0'],match:['86.0','85.0']},pal:{mid:['99.0','102.0'],opp:['102.0','101.0'],checkout:['101.0','98.0'],match:['102.0','101.0']}};
+const HR={pub:[75,87,79,83],dpnz:[84,104,87,96],pal:[98,121,102,111]};
+const SK=['mid','opp','checkout','match'];
+function bug(tk,sk){const t=T[tk],s=ST[sk],me=s.mine===1,sets=t.sets>0,i=SK.indexOf(sk);
+ const L=v=>v==='m'?t.legsTo-1:v,Sx=v=>v==='m'?t.sets-1:v;
+ const av=(AV[tk]||AV.dpnz)[sk],hr=(HR[tk]||HR.dpnz)[i];
+ const row=(nm,lg,st,sc,on,a,x,extra,hrv)=>`<div class="g row${on?' on':''}"><span class="mk"><i></i></span><span class="nm"><span class="nl"><b>${nm}</b>${extra||''}</span><small>Avg ${a} · 180s ${x}${hrv?` · <span class="hr${hrv>=110?' hot':''}">♥ ${hrv}</span>`:''}</small></span>${sets?`<span class="n s">${st}</span>`:''}<span class="n">${lg}</span><span class="sc">${sc}</span></div>`;
+ const sl=d=>`<span class="sl">${[0,1,2].map(k=>`<i class="${d[k]?'d':k===d.length?'nx':''}">${d[k]||''}</i>`).join('')}</span>`;
+ const fmt=sets?`First to ${t.sets} sets`:`First to ${t.legsTo}`;
+ let ft;
+ const left=n=>`${n} dart${n>1?'s':''} left`;
+ if(!me)ft=`<div class="ft opt"><span class="who">${t.short} throwing<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="lb" style="margin-left:auto">needs<b>${s.op}</b></span><span class="co op">${s.needs.map(r=>`<b>${r}</b>`).join('')}</span></div>`;
+ else if(s.press)ft=`<div class="ft pr"><span class="who">Match dart<small>Your throw · ${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="co" style="margin-left:auto">${s.route.map(r=>`<b>${r}</b>`).join('')}</span></div>`;
+ else if(s.route)ft=`<div class="ft"><span class="who">Your throw<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="co" style="margin-left:auto">${s.route.map((r,k)=>`<b class="${k===s.route.length-1?'db':''}">${r}</b>`).join('')}</span><span class="rb">Routes</span></div>`;
+ else ft=`<div class="ft"><span class="who">Your throw<small>${left(3-s.darts.length)}</small></span>${sl(s.darts)}<span class="fmt">${t.opp[0].split(' ')[0]==='The'?'':''}</span></div>`;
+ const n=sets?`Set ${Sx(s.sm)+Sx(s.so)+1}`:`Leg ${L(s.lm)+L(s.lo)+1}`;
+ const hdr=`<div class="g hdr"><span class="t">${t.title} · <b>${n}</b></span>${sets?'<span class="c">SETS</span>':''}<span class="c">LEGS</span><span class="c" style="text-align:right;padding-right:8px">LEFT</span></div>`;
+ return `<div class="bug L${t.lv}${sets?'':' nosets'}">${hdr}${row('Hayden',L(s.lm),Sx(s.sm),s.me,me,av[0],t.t80[0],'',hr)}${row(t.opp[0],L(s.lo),Sx(s.so),s.op,!me,av[1],t.t80[1],me&&s.last?`<span class="lv">LAST <b>${s.last}</b></span>`:'',0)}${ft}</div>`}
+function phone(tk,sk,raw){const t=T[tk],me=ST[sk].mine===1;
+ const bt=me&&sk==='mid'?`<div class="bt"><b>${t.bt[0]}</b><span>${t.bt[1]}</span></div>`:'';
+ return `<div><div class="ph L${t.lv}" style="background-image:url(${A[raw]})"><div class="st"><span class="lg">T<i>O</i>PS</span><span class="ev"><b>${t.st[0]}</b><span>${t.st[1]} · ${t.sets?`first to ${t.sets} sets, ${t.legsTo} legs a set`:`first to ${t.legsTo} legs`}</span></span><span class="mn"><i></i></span></div>${bt}${bug(tk,sk)}</div><div class="cap">${tk} · ${sk}</div></div>`}
+
+T.club.st=['RSA Club','Henderson'];T.tt.st=['Trans-Tasman Test','Auckland v Sydney'];T.tour.st=['TOPS Tour Finals','Wellington'];T.dpnz.st=['DPNZ Regionals','Hamilton'];
+const CA={
+ "atlases": {
+  "pub": {
+   "file": "crowd_pub.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "club": {
+   "file": "crowd_club.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "regional": {
+   "file": "crowd_regional.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "tasman": {
+   "file": "crowd_tasman.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "tour": {
+   "file": "crowd_tour.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "palace": {
+   "file": "crowd_palace.webp",
+   "size": [
+    1024,
+    512
+   ]
+  }
+ },
+ "sprites": {
+  "pub_cheer_1": {
+   "atlas": "pub",
+   "px": [
+    0,
+    0,
+    192,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.1875,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_2": {
+   "atlas": "pub",
+   "px": [
+    196,
+    0,
+    186,
+    168
+   ],
+   "uv": [
+    0.19141,
+    0.67188,
+    0.18164,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_3": {
+   "atlas": "pub",
+   "px": [
+    386,
+    0,
+    185,
+    168
+   ],
+   "uv": [
+    0.37695,
+    0.67188,
+    0.18066,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_4": {
+   "atlas": "pub",
+   "px": [
+    575,
+    0,
+    208,
+    168
+   ],
+   "uv": [
+    0.56152,
+    0.67188,
+    0.20312,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_1": {
+   "atlas": "pub",
+   "px": [
+    787,
+    0,
+    149,
+    168
+   ],
+   "uv": [
+    0.76855,
+    0.67188,
+    0.14551,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_2": {
+   "atlas": "pub",
+   "px": [
+    0,
+    172,
+    159,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.15527,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_3": {
+   "atlas": "pub",
+   "px": [
+    163,
+    172,
+    152,
+    168
+   ],
+   "uv": [
+    0.15918,
+    0.33594,
+    0.14844,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_4": {
+   "atlas": "pub",
+   "px": [
+    319,
+    172,
+    131,
+    168
+   ],
+   "uv": [
+    0.31152,
+    0.33594,
+    0.12793,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_1": {
+   "atlas": "pub",
+   "px": [
+    454,
+    172,
+    179,
+    168
+   ],
+   "uv": [
+    0.44336,
+    0.33594,
+    0.1748,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_2": {
+   "atlas": "pub",
+   "px": [
+    637,
+    172,
+    169,
+    168
+   ],
+   "uv": [
+    0.62207,
+    0.33594,
+    0.16504,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_3": {
+   "atlas": "pub",
+   "px": [
+    810,
+    172,
+    159,
+    168
+   ],
+   "uv": [
+    0.79102,
+    0.33594,
+    0.15527,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_4": {
+   "atlas": "pub",
+   "px": [
+    0,
+    344,
+    176,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.17188,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_1": {
+   "atlas": "club",
+   "px": [
+    0,
+    0,
+    205,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.2002,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_2": {
+   "atlas": "club",
+   "px": [
+    209,
+    0,
+    192,
+    168
+   ],
+   "uv": [
+    0.2041,
+    0.67188,
+    0.1875,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_3": {
+   "atlas": "club",
+   "px": [
+    405,
+    0,
+    198,
+    168
+   ],
+   "uv": [
+    0.39551,
+    0.67188,
+    0.19336,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_4": {
+   "atlas": "club",
+   "px": [
+    607,
+    0,
+    189,
+    168
+   ],
+   "uv": [
+    0.59277,
+    0.67188,
+    0.18457,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_1": {
+   "atlas": "club",
+   "px": [
+    800,
+    0,
+    159,
+    168
+   ],
+   "uv": [
+    0.78125,
+    0.67188,
+    0.15527,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_2": {
+   "atlas": "club",
+   "px": [
+    0,
+    172,
+    161,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.15723,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_3": {
+   "atlas": "club",
+   "px": [
+    165,
+    172,
+    161,
+    168
+   ],
+   "uv": [
+    0.16113,
+    0.33594,
+    0.15723,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_4": {
+   "atlas": "club",
+   "px": [
+    330,
+    172,
+    156,
+    168
+   ],
+   "uv": [
+    0.32227,
+    0.33594,
+    0.15234,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_1": {
+   "atlas": "club",
+   "px": [
+    490,
+    172,
+    173,
+    168
+   ],
+   "uv": [
+    0.47852,
+    0.33594,
+    0.16895,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_2": {
+   "atlas": "club",
+   "px": [
+    667,
+    172,
+    167,
+    168
+   ],
+   "uv": [
+    0.65137,
+    0.33594,
+    0.16309,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_3": {
+   "atlas": "club",
+   "px": [
+    838,
+    172,
+    165,
+    168
+   ],
+   "uv": [
+    0.81836,
+    0.33594,
+    0.16113,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_4": {
+   "atlas": "club",
+   "px": [
+    0,
+    344,
+    170,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.16602,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_1": {
+   "atlas": "regional",
+   "px": [
+    0,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_2": {
+   "atlas": "regional",
+   "px": [
+    205,
+    0,
+    171,
+    168
+   ],
+   "uv": [
+    0.2002,
+    0.67188,
+    0.16699,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_3": {
+   "atlas": "regional",
+   "px": [
+    380,
+    0,
+    212,
+    168
+   ],
+   "uv": [
+    0.37109,
+    0.67188,
+    0.20703,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_4": {
+   "atlas": "regional",
+   "px": [
+    596,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.58203,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_1": {
+   "atlas": "regional",
+   "px": [
+    801,
+    0,
+    147,
+    168
+   ],
+   "uv": [
+    0.78223,
+    0.67188,
+    0.14355,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_2": {
+   "atlas": "regional",
+   "px": [
+    0,
+    172,
+    145,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.1416,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_3": {
+   "atlas": "regional",
+   "px": [
+    149,
+    172,
+    165,
+    168
+   ],
+   "uv": [
+    0.14551,
+    0.33594,
+    0.16113,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_4": {
+   "atlas": "regional",
+   "px": [
+    318,
+    172,
+    151,
+    168
+   ],
+   "uv": [
+    0.31055,
+    0.33594,
+    0.14746,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_1": {
+   "atlas": "regional",
+   "px": [
+    473,
+    172,
+    191,
+    168
+   ],
+   "uv": [
+    0.46191,
+    0.33594,
+    0.18652,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_2": {
+   "atlas": "regional",
+   "px": [
+    668,
+    172,
+    198,
+    168
+   ],
+   "uv": [
+    0.65234,
+    0.33594,
+    0.19336,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_3": {
+   "atlas": "regional",
+   "px": [
+    0,
+    344,
+    196,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.19141,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_4": {
+   "atlas": "regional",
+   "px": [
+    200,
+    344,
+    198,
+    168
+   ],
+   "uv": [
+    0.19531,
+    0.0,
+    0.19336,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "au_boo_1": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    0,
+    165,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.16113,
+    0.32812
+   ],
+   "pose": "boo",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_boo_2": {
+   "atlas": "tasman",
+   "px": [
+    169,
+    0,
+    165,
+    168
+   ],
+   "uv": [
+    0.16504,
+    0.67188,
+    0.16113,
+    0.32812
+   ],
+   "pose": "boo",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_cheer_1": {
+   "atlas": "tasman",
+   "px": [
+    338,
+    0,
+    204,
+    168
+   ],
+   "uv": [
+    0.33008,
+    0.67188,
+    0.19922,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_clap_1": {
+   "atlas": "tasman",
+   "px": [
+    546,
+    0,
+    170,
+    168
+   ],
+   "uv": [
+    0.5332,
+    0.67188,
+    0.16602,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_flag_1": {
+   "atlas": "tasman",
+   "px": [
+    720,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.70312,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_flag_2": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    172,
+    212,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.20703,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "aus",
+   "width_people": 1
+  },
+  "nz_cheer_1": {
+   "atlas": "tasman",
+   "px": [
+    216,
+    172,
+    190,
+    168
+   ],
+   "uv": [
+    0.21094,
+    0.33594,
+    0.18555,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_cheer_2": {
+   "atlas": "tasman",
+   "px": [
+    410,
+    172,
+    180,
+    168
+   ],
+   "uv": [
+    0.40039,
+    0.33594,
+    0.17578,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_clap_1": {
+   "atlas": "tasman",
+   "px": [
+    594,
+    172,
+    157,
+    168
+   ],
+   "uv": [
+    0.58008,
+    0.33594,
+    0.15332,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_clap_2": {
+   "atlas": "tasman",
+   "px": [
+    755,
+    172,
+    152,
+    168
+   ],
+   "uv": [
+    0.7373,
+    0.33594,
+    0.14844,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_flag_1": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    344,
+    187,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.18262,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_flag_2": {
+   "atlas": "tasman",
+   "px": [
+    191,
+    344,
+    202,
+    168
+   ],
+   "uv": [
+    0.18652,
+    0.0,
+    0.19727,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "nz",
+   "width_people": 1
+  },
+  "tour_card_1": {
+   "atlas": "tour",
+   "px": [
+    0,
+    0,
+    148,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.14453,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_2": {
+   "atlas": "tour",
+   "px": [
+    152,
+    0,
+    142,
+    168
+   ],
+   "uv": [
+    0.14844,
+    0.67188,
+    0.13867,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_3": {
+   "atlas": "tour",
+   "px": [
+    298,
+    0,
+    145,
+    168
+   ],
+   "uv": [
+    0.29102,
+    0.67188,
+    0.1416,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_4": {
+   "atlas": "tour",
+   "px": [
+    447,
+    0,
+    146,
+    168
+   ],
+   "uv": [
+    0.43652,
+    0.67188,
+    0.14258,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_1": {
+   "atlas": "tour",
+   "px": [
+    597,
+    0,
+    194,
+    168
+   ],
+   "uv": [
+    0.58301,
+    0.67188,
+    0.18945,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_2": {
+   "atlas": "tour",
+   "px": [
+    795,
+    0,
+    185,
+    168
+   ],
+   "uv": [
+    0.77637,
+    0.67188,
+    0.18066,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_3": {
+   "atlas": "tour",
+   "px": [
+    0,
+    172,
+    178,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.17383,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_4": {
+   "atlas": "tour",
+   "px": [
+    182,
+    172,
+    183,
+    168
+   ],
+   "uv": [
+    0.17773,
+    0.33594,
+    0.17871,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_1": {
+   "atlas": "tour",
+   "px": [
+    369,
+    172,
+    172,
+    168
+   ],
+   "uv": [
+    0.36035,
+    0.33594,
+    0.16797,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_2": {
+   "atlas": "tour",
+   "px": [
+    545,
+    172,
+    166,
+    168
+   ],
+   "uv": [
+    0.53223,
+    0.33594,
+    0.16211,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_3": {
+   "atlas": "tour",
+   "px": [
+    715,
+    172,
+    167,
+    168
+   ],
+   "uv": [
+    0.69824,
+    0.33594,
+    0.16309,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_4": {
+   "atlas": "tour",
+   "px": [
+    0,
+    344,
+    164,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.16016,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_banana": {
+   "atlas": "palace",
+   "px": [
+    0,
+    0,
+    135,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.13184,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_elf": {
+   "atlas": "palace",
+   "px": [
+    139,
+    0,
+    146,
+    168
+   ],
+   "uv": [
+    0.13574,
+    0.67188,
+    0.14258,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_santa": {
+   "atlas": "palace",
+   "px": [
+    289,
+    0,
+    143,
+    168
+   ],
+   "uv": [
+    0.28223,
+    0.67188,
+    0.13965,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_sheep": {
+   "atlas": "palace",
+   "px": [
+    436,
+    0,
+    144,
+    168
+   ],
+   "uv": [
+    0.42578,
+    0.67188,
+    0.14062,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_sway_row": {
+   "atlas": "palace",
+   "px": [
+    0,
+    172,
+    806,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.78711,
+    0.32812
+   ],
+   "pose": "sway",
+   "team": null,
+   "width_people": 4
+  },
+  "palace_wild_astronaut": {
+   "atlas": "palace",
+   "px": [
+    810,
+    172,
+    192,
+    168
+   ],
+   "uv": [
+    0.79102,
+    0.33594,
+    0.1875,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_flamingo": {
+   "atlas": "palace",
+   "px": [
+    0,
+    344,
+    200,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.19531,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_hotdog": {
+   "atlas": "palace",
+   "px": [
+    204,
+    344,
+    174,
+    168
+   ],
+   "uv": [
+    0.19922,
+    0.0,
+    0.16992,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_kiwi": {
+   "atlas": "palace",
+   "px": [
+    382,
+    344,
+    188,
+    168
+   ],
+   "uv": [
+    0.37305,
+    0.0,
+    0.18359,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  }
+ },
+ "levels": [
+  {
+   "id": "pub",
+   "venue": "Kauri Arms",
+   "atlases": [
+    "pub"
+   ],
+   "visible": [
+    5,
+    8
+   ],
+   "rows": 1,
+   "layout": "tables",
+   "react": "sparse claps, one cheer on a 100+"
+  },
+  {
+   "id": "club",
+   "venue": "RSA club",
+   "atlases": [
+    "club",
+    "pub"
+   ],
+   "visible": [
+    12,
+    18
+   ],
+   "rows": 2,
+   "layout": "chairs",
+   "react": "claps on a leg, signs up on a 180"
+  },
+  {
+   "id": "regional",
+   "venue": "Town hall (Regionals / DPNZ)",
+   "atlases": [
+    "regional",
+    "club"
+   ],
+   "visible": [
+    24,
+    36
+   ],
+   "rows": 3,
+   "layout": "stands",
+   "react": "flags wave on your leg"
+  },
+  {
+   "id": "tasman",
+   "venue": "Trans-Tasman test",
+   "atlases": [
+    "tasman"
+   ],
+   "visible": [
+    30,
+    44
+   ],
+   "rows": 3,
+   "layout": "stands split",
+   "react": "NZ half cheers you, AUS half boos your misses and cheers theirs"
+  },
+  {
+   "id": "tour",
+   "venue": "Tour arena",
+   "atlases": [
+    "tour",
+    "regional"
+   ],
+   "visible": [
+    36,
+    54
+   ],
+   "rows": 4,
+   "layout": "stands + LED",
+   "react": "cards up on 180s, glow sticks at night sessions"
+  },
+  {
+   "id": "palace",
+   "venue": "The Palace (Worlds)",
+   "atlases": [
+    "palace",
+    "tour"
+   ],
+   "visible": [
+    44,
+    64
+   ],
+   "rows": 4,
+   "layout": "stands, fancy dress",
+   "react": "cards up, sway row sings between legs, roar on 180s and checkouts"
+  }
+ ],
+ "layers": {
+  "front": {
+   "scale": 1.0,
+   "tint": 1.0,
+   "blur": 0
+  },
+  "mid": {
+   "scale": 0.72,
+   "tint": 0.78,
+   "blur": 0
+  },
+  "back": {
+   "scale": 0.52,
+   "tint": 0.55,
+   "blur": 0.6,
+   "note": "back rows can be silhouettes: tint toward the venue ambient colour"
+  }
+ }
+}, SA={
+ "plates": {
+  "walkon_pub": {
+   "file": "walkon_pub.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.62
+    ]
+   ],
+   "regulars": [
+    [
+     0.16,
+     0.72
+    ],
+    [
+     0.69,
+     0.68
+    ],
+    [
+     0.8,
+     0.76
+    ],
+    [
+     0.06,
+     1.0
+    ],
+    [
+     0.92,
+     1.0
+    ]
+   ],
+   "board": [
+    0.46,
+    0.29
+   ]
+  },
+  "walkway_palace": {
+   "file": "walkway_palace.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.62,
+     0.6
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "stands_left": [
+    [
+     0,
+     0.42
+    ],
+    [
+     0.34,
+     0.58
+    ]
+   ],
+   "stands_right": [
+    [
+     0.66,
+     0.42
+    ],
+    [
+     1,
+     0.58
+    ]
+   ],
+   "barrier_top": 0.55,
+   "tunnel": [
+    0.62,
+    0.52
+   ]
+  },
+  "stage_palace": {
+   "file": "stage_palace.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "mc_spot": [
+    0.64,
+    0.69
+   ],
+   "oche": [
+    0.47,
+    0.66
+   ],
+   "board": [
+    0.35,
+    0.41
+   ],
+   "front_rows_y": 1.0
+  }
+ },
+ "mc": {
+  "atlas": "mc.webp",
+  "size": [
+   1024,
+   512
+  ],
+  "poses": {
+   "mc_announce": {
+    "px": [
+     0,
+     0,
+     222,
+     360
+    ],
+    "uv": [
+     0.0,
+     0.29688,
+     0.1084,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_introduce": {
+    "px": [
+     228,
+     0,
+     270,
+     360
+    ],
+    "uv": [
+     0.11133,
+     0.29688,
+     0.13184,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_card": {
+    "px": [
+     504,
+     0,
+     165,
+     360
+    ],
+    "uv": [
+     0.24609,
+     0.29688,
+     0.08057,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_celebrate": {
+    "px": [
+     675,
+     0,
+     239,
+     360
+    ],
+    "uv": [
+     0.32959,
+     0.29688,
+     0.1167,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   }
+  },
+  "use": {
+   "mc_announce": "opening line, \"Ladies and gentlemen\"",
+   "mc_introduce": "player name call as the walk-on starts",
+   "mc_card": "reads the match format",
+   "mc_celebrate": "winner announcement"
+  },
+  "levels": [
+   "regional",
+   "tasman",
+   "tour",
+   "palace"
+  ],
+  "note": "Pub and club have no MC: the barman or club secretary line is text only"
+ }
+};
+const PY=402,PH=292,W=390;
+const img={};
+function load(){const ids=['pub','club','regional','tasman','tour','palace'];const ps=ids.map(id=>new Promise(r=>{const i=new Image();i.onload=r;i.src=A['crowd_'+id];img[id]=i}));
+ for(const k of ['mc','stage_palace','walkon_pub','walkway_palace','raw_palace_matchdart']){ps.push(new Promise(r=>{const i=new Image();i.onload=r;i.src=A[k];img[k]=i}))}
+ return Promise.all(ps).then(()=>Promise.all([document.fonts.load("20px 'Bebas Neue'"),document.fonts.load("600 12px Inter")]))}
+function plate(ctx,k,fx,fy,zoom){const im=img[k],s=Math.max(W/im.width,PH/im.height)*(zoom||1),dw=im.width*s,dh=im.height*s;
+ let dx=W/2-fx*dw,dy=PH/2-fy*dh;dx=Math.min(0,Math.max(W-dw,dx));dy=Math.min(0,Math.max(PH-dh,dy));ctx.drawImage(im,dx,dy,dw,dh);return {s,dx,dy,dw,dh}}
+function mc(ctx,pose,x,feet,hh){const p=SA.mc.poses[pose],[sx,sy,sw,sh]=p.px,dh=hh,dw=dh*sw/sh;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(x,feet-2,dw*.42,7,0,0,7);ctx.fill();ctx.restore();
+ ctx.drawImage(img.mc,sx,sy,sw,sh,x-dw/2,feet-dh,dw,dh)}
+function stage(ctx,x,y){const g=ctx.createLinearGradient(0,y,0,PH);g.addColorStop(0,'#2a2320');g.addColorStop(1,'#0b0908');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-150,PH);ctx.lineTo(x-120,y);ctx.lineTo(x+120,y);ctx.lineTo(x+150,PH);ctx.fill();
+ ctx.fillStyle='rgba(243,215,122,.7)';ctx.fillRect(x-120,y,240,2);const s=ctx.createRadialGradient(x,y,4,x,y,120);s.addColorStop(0,'rgba(255,236,190,.35)');s.addColorStop(1,'rgba(255,236,190,0)');ctx.fillStyle=s;ctx.fillRect(x-130,y-90,260,120)}
+function grade(ctx,c1,a){const g=ctx.createLinearGradient(0,0,0,PH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c1||'rgba(0,0,0,.5)');ctx.fillStyle=g;ctx.fillRect(0,PH*(a||.6),W,PH)}
+const BG={pub:c=>{plate(c,'walkon_pub',.5,.42);c.fillStyle='rgba(20,10,4,.35)';c.fillRect(0,0,W,PH)},palace:c=>{plate(c,'walkway_palace',.5,.45,1.15);c.fillStyle='rgba(30,8,4,.3)';c.fillRect(0,0,W,PH)}};
+const SHOTS={
+ crowd:(ctx,f)=>TOPS_CROWD.compose(ctx,{w:W,h:PH,level:f.crowd,moment:f.moment,seed:f.seed,art:CA,img,bg:BG[f.crowd]&&(c=>BG[f.crowd](c))}),
+ pubIntro:(ctx)=>{plate(ctx,'walkon_pub',.5,.5);grade(ctx)},
+ mcCrowd:(ctx,f)=>{TOPS_CROWD.compose(ctx,{w:W,h:PH,level:f.crowd,moment:'routine',seed:f.seed,art:CA,img});ctx.fillStyle='rgba(8,10,16,.35)';ctx.fillRect(0,0,W,PH);
+   const sp=ctx.createRadialGradient(W*.7,PH*.55,10,W*.7,PH*.55,170);sp.addColorStop(0,'rgba(255,240,210,.28)');sp.addColorStop(1,'rgba(255,240,210,0)');ctx.fillStyle=sp;ctx.fillRect(0,0,W,PH);
+   stage(ctx,W*.72,PH-40);mc(ctx,f.pose,W*.72,PH-32,PH*.84)},
+ mcStage:(ctx,f)=>{const m=SA.plates.stage_palace,P=plate(ctx,'stage_palace',m.mc_spot[0]-.08,.55,1.0);grade(ctx,'rgba(0,0,0,.35)',.7);
+   mc(ctx,f.pose,Math.min(W-70,P.dx+m.mc_spot[0]*P.dw),Math.min(PH+6,P.dy+m.mc_spot[1]*P.dh+60),PH*.86)},
+ winner:(ctx,f)=>{TOPS_CROWD.compose(ctx,{w:W,h:PH,level:'palace',moment:'big',seed:f.seed,art:CA,img,bg:BG.palace});ctx.fillStyle='rgba(30,10,4,.25)';ctx.fillRect(0,0,W,PH);
+   for(let i=0;i<70;i++){const r=(i*97%101)/101,q=(i*61%89)/89;ctx.fillStyle=['#f3d77a','#e1262d','#fff','#c99a2e'][i%4];ctx.save();ctx.translate(r*W,q*PH*.7);ctx.rotate(i);ctx.fillRect(-3,-1.5,6,3);ctx.restore()}
+   stage(ctx,W*.73,PH-40);mc(ctx,'mc_celebrate',W*.73,PH-32,PH*.84)},
+ replay:(ctx)=>{const im=img.raw_palace_matchdart;// zoom the real board pane on the double 20
+   const k=im.naturalWidth/780;ctx.drawImage(im,240*k,224*k,300*k,225*k,0,0,W,PH);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,0,W,PH);
+   const tx=W*.5,ty=PH*.5;[[-150,110,.18],[-100,74,.32],[-52,38,.55]].forEach(([dx,dy,a])=>{ctx.globalAlpha=a;dart(ctx,tx+dx,ty+dy);ctx.globalAlpha=1});dart(ctx,tx,ty);
+   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,20,0,7);ctx.stroke();
+   const v=ctx.createRadialGradient(W/2,PH/2,PH*.3,W/2,PH/2,PH*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=v;ctx.fillRect(0,0,W,PH)}
+};
+function dart(ctx,x,y){ctx.save();ctx.translate(x,y);ctx.rotate(-.62);ctx.fillStyle='#d6d7db';ctx.fillRect(0,-1.2,14,2.4);ctx.fillStyle='#b08a4a';ctx.fillRect(14,-4,34,8);ctx.fillStyle='#e8e8ea';ctx.fillRect(48,-1.6,22,3.2);
+ ctx.fillStyle='#e1262d';ctx.beginPath();ctx.moveTo(68,0);ctx.lineTo(92,-14);ctx.lineTo(98,0);ctx.lineTo(92,14);ctx.closePath();ctx.fill();ctx.restore()}
+/* frames: tk = level key for strip + bug, raw = base capture (board pane + strip), shot, crowd, moment, who/line = the voice, tag = shot + length */
+const F=[
+ {id:'pub_intro',tk:'pub',raw:'raw_pub_mid',sk:'mid',shot:'pubIntro',who:'Barman',line:'Rings the bell. "You\'re up, Hayden!"',tag:'Intro · plate · 2 s',cap:'Pub · before the first dart',note:'No MC at the pub. The barman line is text, the bell is sound.'},
+ {id:'pub_180',tk:'pub',raw:'raw_pub_opp',sk:'cut',shot:'crowd',crowd:'pub',moment:'big',seed:3,who:'Mate',line:'"Ton-eighty! Get in!"',tag:'Crowd cut · 1.5 s',cap:'Pub · your 180',note:'6 regulars. One cheer, then back to the pints.'},
+ {id:'club_leg',tk:'club',raw:'raw_dpnz_opp',sk:'cut',shot:'crowd',crowd:'club',moment:'yourleg',seed:11,who:'Club ref',line:'"Game shot, first leg, Hayden."',tag:'Crowd cut · 1.5 s',cap:'Club · you win a leg',note:'15 members, two rows. Polite claps, a sign or two.'},
+ {id:'reg_mc',tk:'dpnz',raw:'raw_dpnz_mid',sk:'mid',shot:'mcCrowd',crowd:'regional',pose:'mc_introduce',seed:21,who:'MC',line:'"From Tūī Downs… Hayden Kelly!"',tag:'MC · walk-on start · 3 s',cap:'Regionals · the MC arrives',note:'The MC first appears here. Original character, invented lines.'},
+ {id:'reg_180',tk:'dpnz',raw:'raw_dpnz_opp',sk:'cut',shot:'crowd',crowd:'regional',moment:'big',seed:5,who:'Pro caller',line:'"One hundred and eighty!"',tag:'Crowd cut · 1.5 s',cap:'Regionals · your 180',note:'30 across three rows. Flags up on the big one.'},
+ {id:'tt_miss',tk:'tt',raw:'raw_dpnz_mid',sk:'mid',shot:'crowd',crowd:'tasman',moment:'yourmiss',seed:9,who:'Pro caller',line:'"Twenty-six."',tag:'Crowd cut · 1 s',cap:'Trans-Tasman · you miss a double',note:'NZ left, AUS right, never mixed. The AUS end boos.'},
+ {id:'tt_leg',tk:'tt',raw:'raw_dpnz_opp',sk:'cut',shot:'crowd',crowd:'tasman',moment:'yourleg',seed:14,who:'Pro caller',line:'"Game shot, and the leg!"',tag:'Crowd cut · 1.5 s',cap:'Trans-Tasman · your leg',note:'The NZ end goes up. The AUS end sulks.'},
+ {id:'tour_180',tk:'tour',raw:'raw_dpnz_opp',sk:'cut',shot:'crowd',crowd:'tour',moment:'big',seed:2,who:'Pro caller',line:'"One hundred and eightyyy!"',tag:'Crowd cut · 1.5 s',cap:'Tour · your 180',note:'45 across four rows. Cards up, the LED band flashes 180.'},
+ {id:'pal_mc',tk:'pal',raw:'raw_palace_mid',sk:'mid',shot:'mcStage',pose:'mc_announce',who:'MC',line:'"Ladies and gentlemen… welcome to the Palace!"',tag:'MC · stage · 3 s',cap:'Palace · the opening line',note:'Stage plate + MC. Before the walk-on, never during play.'},
+ {id:'pal_break',tk:'pal',raw:'raw_palace_opp',sk:'cut',shot:'crowd',crowd:'palace',moment:'routine',seed:8,who:'Crowd',line:'The sway row sings between legs.',tag:'Crowd cut · set break · 2 s',cap:'Palace · between legs',note:'75% calm poses in routine play. Distant tiers suggest thousands.'},
+ {id:'pal_replay',tk:'pal',raw:'raw_palace_matchdart',sk:'match',shot:'replay',who:'Referee',line:'"Game shot, and the match!"',tag:'Replay · ×0.25 · 3 s',cap:'Palace · the winning dart',note:'Replays the stored dart, never re-simulated. Set or match finishes only.'},
+ {id:'pal_win',tk:'pal',raw:'raw_palace_matchdart',sk:'match',shot:'winner',seed:4,who:'MC',line:'"Your world champion… Hayden Kelly!"',tag:'MC · winner · 4 s',cap:'Palace · champion',note:'MC celebrates, crowd wild, confetti. After the match only.'}
+];
+const css=`.pane{position:absolute;left:0;top:${PY}px;width:${W}px;height:${PH}px;overflow:hidden;background:#000}.pane canvas{display:block}
+.vo{position:absolute;left:8px;top:${PY+8}px;max-width:330px;display:flex;gap:8px;align-items:baseline;background:rgba(10,10,12,.82);border-radius:6px;padding:6px 9px;font:600 13.5px/1.3 var(--hb);color:#fff;z-index:3}.vo b{font:400 16px/1 var(--hd);letter-spacing:.06em;color:var(--acc2,#f2c14e);white-space:nowrap}
+.sh{position:absolute;right:8px;top:${PY+PH-26}px;font:800 8.5px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:#cfd0d4;background:rgba(10,10,12,.7);border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:5px 6px;z-index:3}
+.rp{position:absolute;left:8px;top:${PY+44}px;z-index:3;display:flex;gap:6px;align-items:center;font:400 20px/1 var(--hd);letter-spacing:.06em}.rp i{font-style:normal;background:#e1262d;color:#fff;padding:4px 6px 3px;border-radius:4px}
+.cap2{width:390px;margin-top:6px}.cap2 b{display:block;font:400 22px/1 var(--hd);letter-spacing:.05em;color:#f4f2ee}.cap2 em{display:block;font:800 9px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#6f727a;margin-top:6px}.cap2 span{display:block;font:600 12px/1.35 var(--hb);color:#9fa1a8;margin-top:3px}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+const PLACED={};ST.cut=Object.assign({},ST.opp,{darts:[]});for(const k in AV)AV[k].cut=AV[k].opp;
+load().then(()=>{
+ const g=document.getElementById('g');
+ g.innerHTML=F.map(f=>{const t=T[f.tk];return `<div><div data-k="${f.id}" class="ph L${t.lv}" style="background-image:url(${A[f.raw]})"><div class="st"><span class="lg">T<i>O</i>PS</span><span class="ev"><b>${t.st[0]}</b><span>${t.st[1]} · ${t.sets?`first to ${t.sets} sets, ${t.legsTo} legs a set`:`first to ${t.legsTo} legs`}</span></span><span class="mn"><i></i></span></div>
+ <div class="pane"><canvas id="c_${f.id}" width="${W*2}" height="${PH*2}" style="width:${W}px;height:${PH}px"></canvas></div>
+ <div class="vo"><b>${f.who}</b><span>${f.line}</span></div>${f.shot==='replay'?'<div class="rp"><i>REPLAY</i>×0.25</div>':''}${bug(f.tk,f.sk)}</div>
+ <div class="cap2"><b>${f.cap}</b><span>${f.note}</span><em>${f.tag}</em></div></div>`}).join('');
+ for(const f of F){const c=document.getElementById('c_'+f.id),ctx=c.getContext('2d');ctx.scale(2,2);PLACED[f.id]=SHOTS[f.shot](ctx,f)||null}
+ window.__ready=1;
+});
+</script>

@@ -14,6 +14,14 @@ Item 8. Same Season 4 system as Set 1, the hub and the match screen. The data an
 
 **Files:** `screens/before_*.png`, `screens/after_*.png` (390 and `_360`), `sheet_set2.jpg`, `tpl.html`.
 
+## Build order (priority)
+| # | Screen | Why first |
+|---|---|---|
+| 1 | Match result (`TOPS_RB.showResult`) | After every match |
+| 2 | Creator (`showCreator`) | Fixes the live cropped-head preview bug (item 1) |
+| 3 | Level-up reward (`C3.showReward`) | Every level-up |
+| 4 | Achievement tiers (`TC_API.tiersView`) | Opened from Locker |
+
 ## Creator (`#creator`, `showCreator`)
 **Fixes the live bug:** the preview crops the player's head.
 

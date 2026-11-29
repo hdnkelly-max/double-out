@@ -13,6 +13,14 @@ Item 8. Same Season 4 system. The two Locker tabs use the hub frame from `wip/s4
 
 **Files:** `screens/before_*.png`, `screens/after_*.png` (390 and `_360`), `sheet_set3.jpg`, `tpl.html`.
 
+## Build order (priority)
+| # | Screen | Why first |
+|---|---|---|
+| 1 | Locker > Cards | Locker tab, item 9 looks-only copy |
+| 2 | Card binder (`TC_API.binder`) | Collection |
+| 3 | Locker > Trophies | Locker tab |
+| 4 | Trophy cabinet (`TC_API.cabinet`) | Opened from Trophies |
+
 ## Binder (`TC_API.binder`)
 - **Header:** `CARDS · COLLECTION / YOUR CARDS` and a close button.
 - **Collection meter card:**

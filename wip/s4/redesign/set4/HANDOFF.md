@@ -14,6 +14,14 @@ Item 8. Same Season 4 system as Sets 1–3. Setup & gear and Shafts use the hub 
 
 **Files:** `screens/before_*.png` (Q&D's live captures), `screens/after_*.png` (390 and `_360`), `sheet_set4.jpg`, `tpl.html` + `frame.css` / `frame.js` (the template inlines them).
 
+## Build order (priority)
+| # | Screen | Why first |
+|---|---|---|
+| 1 | Setup & gear + parts lists | Item 9: removes stat bars and sway claims. Ship with Career's kit-neutral change |
+| 2 | Match loading | Before every match |
+| 3 | Season 4 welcome | Once, at S4 launch (item 15) |
+| 4 | New look card | Once, at S4 launch |
+
 ## Setup & gear (Shop > Setup & gear)
 - **Remove the stat bars** (Scoring / Finishing / Control / Rhythm / Composure). Kit is stat-neutral (item 9).
 - **Hero:** your current dart render, `YOUR SETUP` kicker, the dart name (`CLUB BRASS`) in Bebas.
@@ -48,3 +56,8 @@ Item 8. Same Season 4 system as Sets 1–3. Setup & gear and Shafts use the hub 
 - **Stakes cells:** `PRIZE $35 to the winner` · `POINTS +50 to the winner` · `ENTRY $5 already paid` (entry greyed). Hide cells that don't apply (practice, friendlies).
 - Progress bar (red) with `Getting the players ready` and the %.
 - No tips, no invented stats.
+
+## Rules
+- No change to data, rules or flows, except item 9: kit is looks only, so stat bars and performance claims go.
+- Behind `?s4=1`.
+- Tested at 360 and 390.
