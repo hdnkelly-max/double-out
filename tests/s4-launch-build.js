@@ -17,6 +17,11 @@ if (!throws(() => G.gate(launch, half, false)) || !throws(() => G.gate(on, half,
 if (throws(() => G.gate(on, patched, false)) || throws(() => G.gate(launch, g4, false)) || throws(() => G.gate(launch, patched, false))) f.push('3 the good combinations build');
 const prod = G.gate(launch, g4, false), stg = G.gate(launch, g4, true);
 if (!/const STAGING = false;/.test(prod) || !/const STAGING = true;/.test(stg)) f.push('4 staging only in staging builds');
+// 7 exact-once: a doubled edit or a doubled switch never builds; the build itself refuses maintenance + staging and a missing safety layer
+const dbl = patched + '\n' + G.EDITS[0][1]; if (G.status(dbl) !== 'partial' || !throws(() => G.gate(launch, dbl, false))) f.push('7 a doubled game4 edit must not build');
+if (!throws(() => G.gate(launch + '\nconst MAINT = false;', patched, false, true))) f.push('7 a doubled switch must not build');
+{ const cp = require('child_process'); const r = cp.spawnSync(process.execPath, ['-e', "process.chdir(" + JSON.stringify(dir) + ");process.env.TOPS_MAINT='1';process.env.TOPS_GAME4_LAUNCH='1';const fs=require('fs');const w=fs.writeFileSync;fs.writeFileSync=()=>{};require('./build.js')"], { encoding: 'utf8', timeout: 120000 });
+  if (r.status === 0 || !/maintenance or staging/.test(r.stderr)) f.push('7 build.js refuses TOPS_MAINT=1 with TOPS_GAME4_LAUNCH=1: ' + (r.stderr || '').slice(-200)); }
 // 6 the maintenance build: needs the game4 edit, never staging too, compiles MAINT in only for it
 if (!throws(() => G.gate(launch, g4, false, true)) && G.status(g4) !== 'applied') f.push('6 a maintenance build without the game4 edit must not build');
 if (!throws(() => G.gate(launch, patched, true, true))) f.push('6 maintenance + staging must not build');

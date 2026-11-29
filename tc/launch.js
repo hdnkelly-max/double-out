@@ -41,6 +41,11 @@
   if (MAINT) { const show = () => { if (document.getElementById('s4Maint')) return; const d = document.createElement('div'); d.id = 's4Maint'; d.setAttribute('role', 'status');
       d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#14151a;color:#fff;border-bottom:2px solid #e1262d;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;font:600 14px/1.35 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center';
       d.innerHTML = '<div style="flex:1"><b style="display:block;font-size:15px">Season 4 is paused for a short fix</b><span style="color:#c9ccd2">Your career is safe. Practise on the Season 3 archive meanwhile: nothing here saves to Season 4.</span></div><button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font:700 13px Inter,system-ui,sans-serif">Check again</button>';
-      d.querySelector('button').onclick = () => { try { location.reload(); } catch (e) {} }; document.body.appendChild(d); };
+      d.querySelector('button').onclick = () => { try { location.reload(); } catch (e) {} }; document.body.appendChild(d);
+      // it never hides the game for long: after 8 s (or a tap on the text) it folds into a slim strip under the safe area, so the game's
+      // own top bar stays usable; tapping the strip opens it again (ChatGPT maint r1 P2)
+      const fold = on => { d.dataset.fold = on ? '1' : ''; const t = d.firstElementChild; t.querySelector('span').style.display = on ? 'none' : ''; d.querySelector('button').style.display = on ? 'none' : '';
+        d.style.padding = on ? 'calc(2px + env(safe-area-inset-top,0px)) 12px 2px' : 'calc(10px + env(safe-area-inset-top,0px)) 16px 10px'; t.querySelector('b').style.fontSize = on ? '11px' : '15px'; d.style.opacity = on ? '.92' : '1'; };
+      d.firstElementChild.onclick = () => fold(!d.dataset.fold); setTimeout(() => fold(true), 8000); window.TOPS_MAINT_FOLD = fold; };
     if (document.body) show(); else document.addEventListener('DOMContentLoaded', show); }
 })();

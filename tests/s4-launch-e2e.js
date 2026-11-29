@@ -18,7 +18,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       return { bk, bet, bank: career().bank, live: career().circuit.live && career().circuit.live.id }; });
     ok(out.start.bk && out.start.bk.ok && out.start.bet && out.start.bet.ok && out.start.live === 'pub_night', '2 booked tonight and placed a TAB bet', out.start);
     // play the match through the game's own end (a win)
-    out.play = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); TOPS_S3._playNow(); for (let i = 0; i < 80 && !(window.S && S.p); i++) await W(100); for (let i = 0; i < 40 && !(S && S.bull !== undefined); i++) await W(50); if (S.bull) { S.bull = null; S.cur = 0; startTurn(); }
+    out.play = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); TOPS_S3._playNow(); for (let i = 0; i < 80 && !(typeof S !== 'undefined' && S && S.p); i++) await W(100); if (S.bull) { S.bull = null; S.cur = 0; startTurn(); }
       const me = S.p[0], op = S.p[1], need = Math.ceil(S.bestOf / 2); Object.assign(me, { pts: 600, darts: 36, hf: 40, bestLeg: 18, t180: 0 }); Object.assign(op, { pts: 500, darts: 36 });
       S.log.push({ player: me.name, scoreBefore: 32, hit: 'D16', score: 32 }); me.legs = need; op.legs = 0; S.lastLegWinner = { name: me.disp || me.name, out: 32, darts: 18 }; endLeg(); await W(1500);
       const k = career().circuit; return { hist: k.history.length, live: k.live ? k.live.round : null, mlog: (k.mlog || []).length, bank: career().bank, bets: JSON.stringify(career().tab || k.tab || null).slice(0, 300) }; });

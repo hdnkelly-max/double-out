@@ -21,7 +21,9 @@ module.exports = async function harness(dir, tag) {
   const maint = prod.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;').replace('const MAINT = false;', 'const MAINT = true;');
   H_MAINT_OK = maint.includes('const MAINT = true;');   // checked by the test that opens it
   const PAGES = { normal: 'index.html', staging: 'index_s4launch_' + tag + process.pid + '_s.html', prod: 'index_s4launch_' + tag + process.pid + '_p.html', maint: 'index_s4launch_' + tag + process.pid + '_m.html' };
-  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maint); files.push(PAGES.staging, PAGES.prod, PAGES.maint);
+  // the real artifact when given (TOPS_MAINT_ARTIFACT = a TOPS_MAINT=1 build's index.html), else derived the same way
+  const maintSrc = process.env.TOPS_MAINT_ARTIFACT ? fs.readFileSync(process.env.TOPS_MAINT_ARTIFACT, 'utf8') : maint; if (process.env.TOPS_MAINT_ARTIFACT) H_MAINT_OK = /const MAINT = true;/.test(maintSrc);
+  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); files.push(PAGES.staging, PAGES.prod, PAGES.maint);
   process.on('exit', () => files.forEach(x => { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }));
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;

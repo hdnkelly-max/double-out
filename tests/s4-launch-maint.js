@@ -27,12 +27,33 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       out['m' + qs] = v;
       ok(v.L.maint && v.L.archive && !v.L.s4 && !v.L.staging && v.key === 'tops_s3_archive_play' && v.ro && !v.s4flag, 'maintenance' + (qs || ' (no param)') + ': the Season 3 archive, read-only, Season 4 off', v);
       ok(v.note && /Season 4 is paused/.test(v.note) && /career is safe/i.test(v.note) && v.top && v.top.vis && v.top.y === 0, 'maintenance' + (qs || '') + ': the paused notice is on top', v.note); }
-    // signing in and playing in the maintenance build never touches Season 4 or writes Season 3
-    await p.evaluate(() => { window.__calls = []; });
+    // sentinels: a second account's Season 4 slot and the guest slot too; every touch of a protected key is recorded (ChatGPT maint r1 P1)
+    await p.evaluate(([k, o]) => { localStorage.setItem('doubleout_s4:' + o, 'SENTINEL-OTHER'); localStorage.setItem('doubleout_s4:guest', 'SENTINEL-GUEST'); window.__touch = [];
+      const prot = x => /^doubleout_s4/.test(x) || x === 'doubleout_s3' || /^tops_s4_(pending|conflict)/.test(x);
+      const g = Storage.prototype.getItem, st = Storage.prototype.setItem, rm = Storage.prototype.removeItem;
+      Storage.prototype.getItem = function (x) { if (prot(x)) window.__touch.push('get ' + x); return g.call(this, x); };
+      Storage.prototype.setItem = function (x, v) { if (prot(x)) window.__touch.push('set ' + x); return st.call(this, x, v); };
+      Storage.prototype.removeItem = function (x) { if (prot(x)) window.__touch.push('rm ' + x); return rm.call(this, x); }; }, [pre.key, U.u2]);
+    const sent = await p.evaluate(() => ({ o: localStorage.getItem('doubleout_s4:22222222-2222-4222-8222-222222222222'), g: localStorage.getItem('doubleout_s4:guest') }));
+    await p.evaluate(() => { window.__calls = []; window.__touch = []; });
     await p.evaluate(async uid => { await netSignedIn({ id: uid, user_metadata: { full_name: 'Test' } }); await new Promise(r => setTimeout(r, 1500)); }, U.u1);
     await p.evaluate(() => { try { if (!career()) newCareer(); career().bank = (career().bank || 0) + 5; persist(); } catch (e) {} });
+    // a real match to the end in the archive (the game's own endLeg): the leaderboard upload, card awards and saves all stay off
+    out.match = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); try { save.authSeen = true; save.lessonDone = true; V.walkOn = () => {}; } catch (e) {}
+      try { const c = career(); c.bank = 500; const cal = TOPS_CIRCUIT.calendar(c.circuit); const bk = TOPS_S3.book(cal[0].id); if (!bk || !bk.ok) return { err: 'book', bk }; TOPS_S3._playNow(); } catch (e) { return { err: e.message }; }
+      const has = () => typeof S !== 'undefined' && S && S.p; for (let i = 0; i < 80 && !has(); i++) await W(100); if (!has()) return { err: 'no match' }; if (S.bull) { S.bull = null; S.cur = 0; startTurn(); }
+      const me = S.p[0], op = S.p[1], need = Math.ceil(S.bestOf / 2); Object.assign(me, { pts: 600, darts: 36, hf: 40, bestLeg: 18, t180: 1 }); Object.assign(op, { pts: 500, darts: 36 });
+      S.log.push({ player: me.name, scoreBefore: 32, hit: 'D16', score: 32 }); me.legs = need; op.legs = 0; S.lastLegWinner = { name: me.disp || me.name, out: 32, darts: 18 }; endLeg(); await W(2500); return { done: !!S.done }; });
     await p.waitForTimeout(1500);
-    const m = out.during = await p.evaluate(k => ({ calls: window.__calls.slice(), s4: localStorage.getItem(k), s3: localStorage.getItem('doubleout_s3'), arch: !!localStorage.getItem('tops_s3_archive_play') }), pre.key);
+    const m = out.during = await p.evaluate(k => { const t = window.__touch.slice(); return { calls: window.__calls.slice(), touch: t, s4: localStorage.getItem(k), s3: localStorage.getItem('doubleout_s3'), arch: !!localStorage.getItem('tops_s3_archive_play'),
+      o: localStorage.getItem('doubleout_s4:22222222-2222-4222-8222-222222222222'), g: localStorage.getItem('doubleout_s4:guest') }; }, pre.key);
+    ok(out.match && out.match.done, 'maintenance: a real match played to the end', out.match);
+    ok(!m.touch.some(x => /^(set|rm) /.test(x)) && !m.touch.some(x => /doubleout_s4/.test(x)), 'maintenance: no Season 4 slot read, written or removed; the Season 3 local save never written', m.touch);
+    ok(m.o === sent.o && m.g === sent.g && m.o === 'SENTINEL-OTHER', 'maintenance: other accounts\' and the guest Season 4 slots untouched');
+    ok(!m.calls.some(c => /tc_award|tc_grant|tc_choose|tc_import/.test(c)), 'maintenance: no card awards or other season writes reach the server', m.calls);
+    // the banner folds out of the way (the game's top bar stays usable) and opens again on a tap
+    const fold = out.fold = await p.evaluate(async () => { window.TOPS_MAINT_FOLD(true); await new Promise(r => setTimeout(r, 100)); const n = document.getElementById('s4Maint'); const h1 = n.getBoundingClientRect().height; n.firstElementChild.click(); await new Promise(r => setTimeout(r, 100)); return { folded: h1, open: n.getBoundingClientRect().height, txt: n.innerText }; });
+    ok(fold.folded <= 26 && fold.open > 40 && /paused/.test(fold.txt), 'maintenance: the banner folds to a slim strip and opens again', fold);
     ok(!m.calls.some(c => /tops_save4_put|tops_init4|tops_s4_conflict_put|tops_upsert4/.test(c)), 'maintenance: nothing Season 4 is called', m.calls);
     ok(!m.calls.some(c => /tops_save3_put|tops_upsert3/.test(c)), 'maintenance: Season 3 is never written', m.calls);
     ok(m.s4 === pre.s4, 'maintenance: the device\'s Season 4 slot is byte-identical (the unsent progress waits)');

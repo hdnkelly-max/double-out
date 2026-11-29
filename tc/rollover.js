@@ -36,9 +36,20 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
 
-  if (L.archive) {   // Season 3 archive: never write to the server
+  if (L.archive) {   // Season 3 archive (?s4=0 and the maintenance build): never write a season to the server
     let told = false;
     cloudPush = function () { if (told) return; told = true; say('Season 3 archive', 'Plays on this device only. Season 3 is closed on the server.'); };
+    try { lbPost = async function () {}; } catch (e) {}   // the leaderboard upload (game4.js) has its own route: off too
+    // every server call goes through one gate: the season and card writes are refused on the client (the server refuses them anyway);
+    // reads, telemetry and friends-mode play pass (ChatGPT maint r1 P1)
+    const BLOCK_RPC = /^(tops_save3_put|tops_upsert3|tops_save4_put|tops_upsert4|tops_init4|tops_s4_conflict_put|tc_award|tc_grant|tc_choose|tc_import)$/;
+    const OK_TABLE = /^(tops_log|tops_perf|tops_darts|tops_mp_results)$/;
+    const refused = name => { ev('s4_archive_block', { name }); return Promise.resolve({ data: null, error: { message: 'archive: ' + name + ' is off' } }); };
+    const gate = sb => { if (!sb || sb.__archiveGate) return sb; const g = Object.create(sb); g.__archiveGate = true;
+      g.rpc = (name, args, o) => (BLOCK_RPC.test(String(name)) || /put|upsert|insert|grant|award/.test(String(name)) && !/^tops_ref_/.test(String(name))) ? refused(String(name)) : sb.rpc(name, args, o);
+      g.from = t => { const q = sb.from(t); if (OK_TABLE.test(String(t))) return q; const w = Object.create(q); ['insert', 'upsert', 'update', 'delete'].forEach(m => { w[m] = () => { const r = refused(t + '.' + m); const ch = { select: () => ch, eq: () => ch, single: () => r, maybeSingle: () => r, then: (a, b) => r.then(a, b) }; return ch; }; }); return w; };
+      return g; };
+    try { let cur = gate(NET.sb); Object.defineProperty(NET, 'sb', { configurable: true, enumerable: true, get: () => cur, set: v => { cur = gate(v); } }); } catch (e) {}
     window.TOPS_S4SAVE = { active: () => false, state: () => ({ archive: true }) };
     return;
   }

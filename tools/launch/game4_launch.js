@@ -10,7 +10,8 @@ const EDITS = [
   ["window.TOPS_SAVE_NS=TOPS_S3FLAG?{key:'doubleout_s3'", "window.TOPS_SAVE_NS=window.TOPS_LAUNCH?TOPS_LAUNCH.ns:TOPS_S3FLAG?{key:'doubleout_s3'"],
   ["k!=='doubleout_s3')localStorage.removeItem(k)", "k!=='doubleout_s3'&&!/^doubleout_s4/.test(k))localStorage.removeItem(k)"]];
 // 'applied' (all three), 'none', or 'partial' (a half-patched game4.js: never shippable)
-function status(src) { const n = EDITS.filter(([a, b]) => src.includes(b)).length; return n === EDITS.length ? 'applied' : n === 0 ? 'none' : 'partial'; }
+function status(src) { const cnt = b => src.split(b).length - 1; if (EDITS.some(([a, b]) => cnt(b) > 1)) return 'partial';   // an edit twice is as wrong as half an edit
+  const n = EDITS.filter(([a, b]) => cnt(b) === 1).length; return n === EDITS.length ? 'applied' : n === 0 ? 'none' : 'partial'; }
 function apply(src) {
   const st = status(src); if (st === 'applied') return src; if (st === 'partial') throw new Error('game4_launch: game4.js is partly patched');
   for (const [a, b] of EDITS) { const n = src.split(a).length - 1; if (n !== 1) throw new Error('game4_launch: anchor found ' + n + ' times: ' + a); src = src.replace(a, () => b); }
@@ -21,7 +22,8 @@ function gate(launchSrc, g4src, staging, maint) {
   const st = status(g4src);
   if (st === 'partial') throw new Error('build: game4.js is partly patched for the S4 launch');
   if (/const LAUNCH_ON = true/.test(launchSrc) && st !== 'applied') throw new Error('build: tc/launch.js LAUNCH_ON is true but game4.js lacks the launch edit (wip/s4/game4_launch.patch)');
-  if (!/const LAUNCH_ON = (true|false);/.test(launchSrc) || !/const STAGING = false;/.test(launchSrc) || !/const MAINT = false;/.test(launchSrc)) throw new Error('build: tc/launch.js switches not found');
+  const once = re => (launchSrc.match(re) || []).length === 1;
+  if (!once(/const LAUNCH_ON = (true|false);/g) || !once(/const STAGING = false;/g) || !once(/const MAINT = false;/g)) throw new Error('build: tc/launch.js switches not found exactly once');
   // the maintenance build (TOPS_MAINT=1): needs the game4 edit (it plays the archive on its own slot), never a staging build
   if (maint && st !== 'applied') throw new Error('build: the maintenance build needs the game4 launch edit (wip/s4/game4_launch.patch)');
   if (maint && staging) throw new Error('build: a build is maintenance or staging, not both');
