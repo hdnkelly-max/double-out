@@ -102,5 +102,16 @@
   if (typeof openMultiplayer === 'function') { const _om = openMultiplayer; openMultiplayer = function () { const r = _om.apply(this, arguments); try { onlineFix(); } catch (e) {} return r; }; }
   if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { loginFix(); } catch (e) {} return r; }; }
 
+
+  /* Best leg on the Circuit tab: offline it used to drop the whole table for 'Can't load the table right now'. Keep the last table this device
+     saw and show it with when it's from; with nothing saved, the game's own line stays. Data unchanged: the same rows Career's view returned. */
+  (function bestLegCache() { const B = window.TOPS_BESTLEG; if (!B || typeof B.table !== 'function' || B._s4p) return; const K = 'tops_s4p_bestleg', t0 = B.table.bind(B);
+    B.table = async function () { try { const r = await t0(); try { localStorage.setItem(K, JSON.stringify({ at: Date.now(), rows: r })); } catch (e) {} window.__s4pBlStale = 0; return r; }
+      catch (e) { let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (x) {} if (c && Array.isArray(c.rows) && c.rows.length) { window.__s4pBlStale = c.at; return c.rows; } throw e; } };
+    B._s4p = 1;
+    setInterval(() => { try { const el = document.getElementById('s3Bl'); if (!el || !window.__s4pBlStale || el.querySelector('.s4p-stale')) return; const d = new Date(window.__s4pBlStale);
+      const when = d.toDateString() === new Date().toDateString() ? 'today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+      el.insertAdjacentHTML('beforeend', `<small class="s4p-stale">Offline · the table as of ${when}</small>`); } catch (e) {} }, 500); })();
+
   window.TOPS_S4POLISH = { shapeCard, v: 1 };
 })();

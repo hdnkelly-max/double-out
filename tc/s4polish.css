@@ -17,3 +17,15 @@
 #friends.s4r .on-join.s4p-join input{flex:1 1 auto;width:auto!important;min-width:0;border:0!important;background:transparent!important;font:400 28px/1 var(--r-hd)!important;letter-spacing:.3em!important;text-transform:uppercase;padding:10px 12px!important;height:auto!important;box-shadow:none!important}
 #friends.s4r .on-join.s4p-join input::placeholder{font:600 15px/1 var(--r-hb);letter-spacing:.02em;text-transform:none;color:#6c7079}
 #friends.s4r .on-join.s4p-join #btnOnJoin{flex:none;width:auto!important;min-width:84px;min-height:48px;margin:0!important;border-radius:11px!important;font:400 22px/1 var(--r-hd)!important;letter-spacing:.06em!important;border:1px solid rgba(255,255,255,.18)!important;background:#1c1e24!important}
+/* #11 Circuit on a short phone (≤760 tall, e.g. 360×740): the recommended event's BOOK IT in the first view. Ladder thumbs 68 %, card padding 10 */
+@media (max-height:760px){
+  #rbApp.s4h .s4h-car{padding:10px 12px 9px}
+  #rbApp.s4h .s4h-st i{height:calc(var(--h) * .68)}
+  #rbApp.s4h .s4h-lad{margin-top:-24px}
+  #rbApp.s4h .s4h-lvn{font-size:44px}
+  #rbApp.s4h .s4h-post{min-height:236px}
+  #rbApp.s4h .s4h-rule{margin-top:4px;padding-top:7px}
+  #rbApp.s4h .s4h-sec{margin:0 2px -8px}
+  #rbApp.s4h .s4h-post.rec .s4h-pin{padding-top:10px}
+}
+#s3Bl .s4p-stale{display:block;margin-top:8px;font:600 11.5px/1.3 Inter,system-ui,sans-serif;color:#9a9da5}
