@@ -70,7 +70,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     if (dc !== 'done' || out.c1.won !== true || out.c1.legs.join() !== '2,1') f.push('1 cricket 2-1 to you ' + JSON.stringify({ dc, won: out.c1.won, legs: out.c1.legs }));
     if (out.c1.recs !== 1 || out.c1.cam !== 1) f.push('1 one result ' + JSON.stringify({ recs: out.c1.recs, cam: out.c1.cam }));
     if (out.s1 !== out.s0) f.push('4 cricket: x01 stats untouched ' + JSON.stringify({ before: out.s0, after: out.s1 }));
-    if (!out.cb.shown || !/Cricket/.test(out.cb.text) || !/20.*19.*18.*17.*16.*15.*B/.test(out.cb.text) || (out.cb.html.match(/<tr/g) || []).length !== 3) f.push('6 cricket board: both sides, every number ' + JSON.stringify(out.cb)); }
+    if (!out.cb.shown || !/Cricket/.test(out.cb.text) || !/20.*19.*18.*17.*16.*15.*B/.test(out.cb.text) || (out.cb.mode === 'dock' && (out.cb.html.match(/<tr/g) || []).length !== 3) || (out.cb.mode === 'full' && !/YOU/i.test(out.cb.text)))   /* docked (your visit): the compact 3-row grid; full (theirs, CI timing): the designed board */ f.push('6 cricket board: both sides, every number ' + JSON.stringify(out.cb)); }
   // the AI's cricket aim when it has closed everything but is behind: a number it owns (or any it can score on), never a dead one
   out.ai = await p.evaluate(() => { const R = TOPS_FORMATS.cricket({ legs: 1, sides: [{ name: 'a' }, { name: 'b' }] }); S = S || {}; const s0 = S.s4, c0 = S.cur, d0 = S.done;
     [20, 19, 18, 17, 16, 15, 25].forEach(n => { R.marks[1][n] = 3; R.marks[0][n] = n === 20 ? 1 : 3; }); R.points = [90, 30]; S.s4 = { cr: R }; S.cur = 1; S.done = false;
