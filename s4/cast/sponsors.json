@@ -1,0 +1,90 @@
+{
+ "sponsors": [
+  {
+   "tier": "club",
+   "id": "golden_fry",
+   "name": "Golden Fry",
+   "pays": "Name on the menu board + $15 a week + sleeve patch",
+   "target": "Win 2 of your next 4 league nights",
+   "notes": "Main street chippy. Offered by the owner in the queue."
+  },
+  {
+   "tier": "club",
+   "id": "kauri_savings",
+   "name": "Kauri Savings",
+   "pays": "Chest patch + $20 a week",
+   "target": "3-dart average 45+ across the month",
+   "notes": "Local credit union. Raewyn at the RSA bar."
+  },
+  {
+   "tier": "club",
+   "id": "ruas_dairy",
+   "name": "Rua's Dairy",
+   "pays": "Free pie after every win + sleeve patch",
+   "target": "Reach the Kauri Cup final",
+   "notes": "Aunty Rua backs a local."
+  },
+  {
+   "tier": "club",
+   "id": "tui_autos",
+   "name": "Tui Downs Autos",
+   "pays": "Back print + $25 a week",
+   "target": "No 3-match losing run this month",
+   "notes": "Mo's garage."
+  },
+  {
+   "tier": "opens",
+   "id": "ridgeline_utes",
+   "name": "Ridgeline Utes",
+   "pays": "Full shirt colourway + $60 a week + walk-on banner",
+   "target": "Quarter-final or better in 2 of the next 3 Opens",
+   "notes": "Regional brand: first proper shirt deal."
+  },
+  {
+   "tier": "opens",
+   "id": "manuka_mile",
+   "name": "Manuka Mile Honey",
+   "pays": "Flights colourway + $40 a week",
+   "target": "Average 55+ across an Open",
+   "notes": "Regional brand."
+  },
+  {
+   "tier": "opens",
+   "id": "paddock_boots",
+   "name": "Paddock Boots",
+   "pays": "Sleeve + back + $45 a week",
+   "target": "Win one Regional Open this season",
+   "notes": "Regional brand."
+  },
+  {
+   "tier": "dpnz",
+   "id": "longcloud",
+   "name": "Longcloud Mobile",
+   "pays": "Full kit + walk-on graphic + $150 a week",
+   "target": "Top 8 on the DPNZ Order of Merit at mid-season",
+   "notes": "Tour-level deal."
+  },
+  {
+   "tier": "dpnz",
+   "id": "kowhai_freight",
+   "name": "Kowhai Freight",
+   "pays": "Chest + dart case + $120 a week",
+   "target": "Reach 2 DPNZ semi-finals this season",
+   "notes": "Tour-level deal."
+  },
+  {
+   "tier": "tt",
+   "id": "ironsand",
+   "name": "Ironsand Steel",
+   "pays": "Trans-Tasman kit + $200 a week",
+   "target": "Win a match on Australian soil",
+   "notes": "Trans-Tasman deal."
+  }
+ ],
+ "rules": {
+  "missTwice": "Miss the target in two review windows in a row and the sponsor drops you (polite letter, cosmetics locked, cash stops).",
+  "window": "Each sponsor reviews at the end of its target window (4 league nights, a month, or an event).",
+  "max": "Max 1 sponsor at Club, 2 at Opens, 3 at DPNZ and above. A new offer can replace one.",
+  "cosmetics": "Patches and colourways come from the Vinyl shirt canvas texture; this is also the per-player shirt branding ChatGPT asked for on the cast."
+ }
+}

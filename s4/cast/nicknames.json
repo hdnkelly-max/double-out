@@ -1,0 +1,94 @@
+{
+ "nicknames": [
+  {
+   "id": "cannon",
+   "nick": "The Cannon",
+   "trigger": "180s>=10 (career)",
+   "copy": "Ten maximums. The Kauri Arms has started calling you The Cannon."
+  },
+  {
+   "id": "maximum",
+   "nick": "Mr Maximum / Ms Maximum",
+   "trigger": "180s>=3 in one match",
+   "copy": "Three 180s in one night. Someone wrote it on the chalkboard."
+  },
+  {
+   "id": "locksmith",
+   "nick": "The Locksmith",
+   "trigger": "checkouts>=100, count>=5",
+   "copy": "Five ton-plus checkouts. You open doubles like doors."
+  },
+  {
+   "id": "coolhands",
+   "nick": "Cool Hands",
+   "trigger": "won a deciding leg on a 2-dart finish x3",
+   "copy": "Three deciders, ice cold every time."
+  },
+  {
+   "id": "houdini",
+   "nick": "Houdini",
+   "trigger": "won from 2+ legs down x3",
+   "copy": "Down and out, then not. Three times now."
+  },
+  {
+   "id": "bullseye",
+   "nick": "Bullseye",
+   "trigger": "bull finishes>=3",
+   "copy": "Three bull finishes. The RSA has a new party trick to talk about."
+  },
+  {
+   "id": "express",
+   "nick": "The Express",
+   "trigger": "legs in <=15 darts x5",
+   "copy": "Five legs in 15 darts or fewer. Blink and it is over."
+  },
+  {
+   "id": "doubletrouble",
+   "nick": "Double Trouble",
+   "trigger": "double % >=45 over 20 legs",
+   "copy": "Nearly half your darts at a double go in. The locals have noticed."
+  },
+  {
+   "id": "metronome",
+   "nick": "The Metronome",
+   "trigger": "3-dart avg variance lowest in league over a month",
+   "copy": "Same score, every visit. Tick, tock."
+  },
+  {
+   "id": "tonup",
+   "nick": "Ton-Up",
+   "trigger": "100+ visits>=50 (career)",
+   "copy": "Fifty ton-plus visits. Ton-Up it is."
+  },
+  {
+   "id": "hustler",
+   "nick": "The Hustler",
+   "trigger": "money matches won>=5",
+   "copy": "Five money matches, five wins. Keep an eye on your wallet."
+  },
+  {
+   "id": "pride",
+   "nick": "The Pride of Tui Downs",
+   "trigger": "won any title while home venue = Kauri Arms",
+   "copy": "Local hero. They put your photo up behind the bar."
+  },
+  {
+   "id": "kauriKid",
+   "nick": "The Kauri Kid",
+   "trigger": "won League Night before week 6 of season 1",
+   "copy": "New in town and already top of the board."
+  },
+  {
+   "id": "giantkiller",
+   "nick": "Giant Killer",
+   "trigger": "beat a player 2+ tiers above",
+   "copy": "You beat someone way out of your league. Word gets around."
+  },
+  {
+   "id": "ironman",
+   "nick": "Iron",
+   "trigger": "played 30 matches without a 3-match losing run",
+   "copy": "Never two bad nights in a row."
+  }
+ ]
+}
