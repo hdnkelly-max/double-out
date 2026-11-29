@@ -1,5 +1,5 @@
---- town2/orig.html	2026-11-29 15:34:48.320302657 +1300
-+++ town2/index.html	2026-11-29 18:10:22.000567270 +1300
+--- orig.html	2026-11-29 15:34:48.320302657 +1300
++++ index.html	2026-11-29 18:58:26.253692808 +1300
 @@ -5,7 +5,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -282,12 +282,12 @@
 +  hemi.color.setHex(t.hemi[0]);hemi.groundColor.setHex(t.hemi[1]);hemi.intensity=t.hemi[2];sun.color.setHex(t.sun[0]);sun.intensity=t.sun[1];
 +  scene.fog.color.setHex(t.fog);scene.background.setHex(t.bg);
 +  if(ART_M.fac)ART_M.fac.color.setHex(t.fac);
-+  if(ART_M.arenaM){ART_M.arenaM.color.setHex(t.fac).multiplyScalar(1+.18*t.glow).lerp(new T.Color(t.fog),.25);}
-+  if(ART_M.arenaGlowM)ART_M.arenaGlowM.opacity=.12+.88*t.glow;
++  if(ART_M.arenaM){ART_M.arenaM.color.setHex(t.fac).multiplyScalar(1+.18*t.glow*(tod==='golden'?.6:1)).lerp(new T.Color(t.fog),.25);}
++  if(ART_M.arenaGlowM)ART_M.arenaGlowM.opacity=(.12+.88*t.glow)*(tod==='golden'?.72:1);
 +  if(ART_M.prop)ART_M.prop.emissive.setHex(t.glow>.9?0x3a2c1c:t.glow>.6?0x1a120a:0x000000);
-+  if(window.__playerMat)window.__playerMat.emissive.setHex(t.glow>.9?0x2c241e:0x000000);
-+  if(ART_M.porch)ART_M.porch.material.opacity=.15+.75*t.glow;
-+  if(ART_M.ground)ART_M.ground.forEach(g=>g.material.emissive&&g.material.emissive.setHex(t.glow>.9?0x15151c:0));if(ART_M.beamM)ART_M.beamM.opacity=Math.max(0,t.glow-.3)*.55;if(ART_M.glow){ART_M.glow.opacity=Math.max(0,t.glow-.15)*1.1;ART_M.glowMesh.visible=ART_M.glow.opacity>.02}
++  if(window.__playerMat)window.__playerMat.emissive.setHex(t.glow>.9?0x382c22:0x000000);
++  if(ART_M.porch)ART_M.porch.material.opacity=.15+.75*t.glow;if(ART_M.pool)ART_M.pool.material.opacity=Math.max(0,t.glow-.6)*2.5*.575;
++  if(ART_M.ground)ART_M.ground.forEach(g=>g.material.emissive&&g.material.emissive.setHex(t.glow>.9?0x15151c:0));if(ART_M.beamM)ART_M.beamM.opacity=Math.max(0,t.glow-.3)*.55*(tod==='golden'?.82:1);if(ART_M.glow){ART_M.glow.opacity=Math.max(0,t.glow-.15)*1.1;ART_M.glowMesh.visible=ART_M.glow.opacity>.02}
 +  if(ART_M.sky&&ART_M.skyImg){if(ART_M.sky.material.map)ART_M.sky.material.map.dispose();ART_M.sky.material.map=bandTex(ART_M.skyImg,t.band*256+2,252,[3,1]);ART_M.sky.material.needsUpdate=true}
 +  if(window.__glowPts)window.__glowPts.material.opacity=.25+.6*t.glow;
 +  if(window.__sky)window.__sky.visible=!ART;}
@@ -304,16 +304,18 @@
  // pub sign glow: pulses
  const pubGlow=new T.Sprite(new T.SpriteMaterial({map:GT,color:0xffc35a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6}));
  pubGlow.position.set(-3.25,3.75,6.2);pubGlow.scale.set(6.5,3,1);scene.add(pubGlow);
-@@ -336,7 +468,7 @@
+@@ -336,7 +468,9 @@
    for(const s of[-1,1]){put(P,sph(.055,8,6),0x15161a,M(s*.13,1.86,.33));put(P,capsule(.13,.3,8),shirt,M(s*.52,1.06,0,0,0,s*.28));put(P,sph(.13,8,6),skin,M(s*.6,.78,0))}
    put(P,new T.TorusGeometry(.09,.025,6,10,PI),0x6b2b25,M(0,1.71,.33,0,0,PI));
    const m=new T.Mesh(merge(P,false),worldMat);const grp=new T.Group();grp.add(m);scene.add(grp);return grp}
 -const player=figure(0xd8282e,0xe8b48a,0x2a1d16,0x23283a);player.position.set(-1.2,0,8.2);player.rotation.y=PI*.85;
-+const player=figure(0xd8282e,0xe8b48a,0x2a1d16,0x23283a);if(ART){const pm=worldMat.clone();player.children[0].material=pm;window.__playerMat=pm;const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(PORCH.flat(),3));ART_M.porch=new T.Points(pg,new T.PointsMaterial({size:2.2,map:GT,color:0xffc27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}));scene.add(ART_M.porch);applyTod();}player.position.set(-1.2,0,8.2);player.rotation.y=PI*.85;
++const player=figure(0xd8282e,0xe8b48a,0x2a1d16,0x23283a);if(ART){const pm=worldMat.clone();player.children[0].material=pm;window.__playerMat=pm;const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(PORCH.flat(),3));{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.3,'rgba(255,198,130,.62)');gr.addColorStop(.62,'rgba(255,180,110,.2)');gr.addColorStop(1,'rgba(255,170,100,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
++   ART_M.pool=new T.Mesh(new T.PlaneGeometry(4.2,4.2).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,fog:false}));ART_M.pool.renderOrder=3;scene.add(ART_M.pool);}
++  ART_M.porch=new T.Points(pg,new T.PointsMaterial({size:2.2,map:GT,color:0xffc27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}));scene.add(ART_M.porch);applyTod();}player.position.set(-1.2,0,8.2);player.rotation.y=PI*.85;
  const NPCS=[{g:figure(0x2f8a63,0xc98d66,0xd8d2c6,0x3a3428),side:-1,speed:1.5,name:'Big Mal'},{g:figure(0x3a63b8,0xf0c29e,0x5c3a22,0x22222a,true),side:1,speed:1.8,name:'Shazza'}];
  NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);
  const FIGS=[player,...NPCS.map(n=>n.g)];
-@@ -384,13 +516,13 @@
+@@ -384,13 +518,13 @@
  /* ---------- game state + cards ---------- */
  const G={bank:60,pts:12,inside:null,near:null,dismissed:null,sel:0,trophies:1};
  const PUB=[
@@ -333,7 +335,7 @@
  const DOOR={
    pub:{k:'The Kauri Arms · Pub',t:'Kauri Arms',p:'Pub league night tonight. 3 locals at the board.',b:'Go in'},
    rsa:{k:'Tūī Downs RSA · Club',t:'Tūī Downs RSA',p:'Club night Thursday. Members only until you reach Club level.',b:'Have a look'},
-@@ -413,14 +545,14 @@
+@@ -413,14 +547,14 @@
      <div class="talk" style="border-color:var(--red)">Deano Marsh is propping up the bar. "You the new one? Don't get comfy, mate."<em>Your rival</em></div>
      <button class="btn" data-a="challenge">Challenge ${esc(nick(PUB[G.sel]))}</button><button class="btn ghost" data-a="money">Money match $20</button><button class="btn ghost" data-a="leave">Leave</button>`,'in:pub')}
    else if(id==='rsa'){show(`<span class="board"></span><div class="kick">Inside · Tūī Downs RSA</div><h2>Club night regulars</h2>${rows(RSA)}
@@ -353,7 +355,7 @@
      <div class="talk" style="border-color:var(--red)">The owner backs the pub team. "Win league night and your name goes on the menu board."<em>Local sponsor</em></div>
      <button class="btn" data-a="leave">Back outside</button>`,'in:chip')}
    else if(id==='flat'){const cup=(c,lock)=>`<svg viewBox="0 0 60 70"><path d="M14 6h32v14c0 12-7 20-16 20S14 32 14 20z" fill="${c}"/><path d="M14 10H6c0 9 4 14 10 15M46 10h8c0 9-4 14-10 15" fill="none" stroke="${c}" stroke-width="4"/><rect x="26" y="39" width="8" height="12" fill="${c}"/><rect x="17" y="51" width="26" height="8" rx="2" fill="${lock?'#555':'#3a281c'}"/><rect x="21" y="53" width="18" height="3" fill="${lock?'#777':'#c9a24a'}"/></svg>`;
-@@ -450,7 +582,7 @@
+@@ -450,7 +584,7 @@
  let hintOn=true;function hideHint(){if(hintOn){hintOn=false;$('hint').style.opacity=0}}
  
  /* ---------- ambient chatter ---------- */
@@ -362,16 +364,17 @@
  const bub=$('bubble');let bubT=6,bubNPC=null,bubLeft=0,ci=0;
  
  /* ---------- fps / perf ---------- */
-@@ -493,6 +625,8 @@
+@@ -493,6 +627,9 @@
      if(nearId&&!moving&&!path.length&&G.dismissed!==nearId&&sheet.dataset.state!=='door:'+nearId)doorCard(nearId);
      if(!nearId){if(sheet.dataset.state&&sheet.dataset.state.startsWith('door:'))hideSheet();G.near=null;G.dismissed=null}}
    // ambient
++  if(ART_M.pool){ART_M.pool.position.set(player.position.x,.09,player.position.z);}
 +  if(ART_M.beams)ART_M.beams.forEach((b,i)=>b.rotation.z=Math.sin(tAll*.45)*.05);
 +  if(ART_M.flyer){const u=(tAll*.045)%1,z=14-u*70;ART_M.flyer.position.set(2.2+Math.sin(tAll*.9)*1.6,6.4+Math.sin(tAll*3.1)*.35,z);ART_M.flyer.material.rotation=Math.sin(tAll*3.1)*.12}
    pubGlow.material.opacity=.45+.2*Math.sin(tAll*2.2)+.06*Math.sin(tAll*13.7);
    arenaGlow.material.opacity=.45+.12*Math.sin(tAll*1.3);
    bubT-=dt;if(bubT<0&&!G.inside){let best=null,bd=11;for(const n of NPCS){const d=n.g.position.distanceTo(player.position);if(d<bd){bd=d;best=n}}
-@@ -501,8 +635,8 @@
+@@ -501,8 +638,8 @@
      if(bubLeft<0||tmpV.z>1||G.inside){bub.classList.remove('on');if(bubLeft<-.4)bubNPC=null}
      else bub.style.transform=`translate(${(tmpV.x*.5+.5)*innerWidth}px,${(-tmpV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}
    // camera: 3/4 follow

@@ -336,3 +336,17 @@ R10("put(fc.home?HOMEFAC:FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));",
 R10("if(HOMEFAC.length){","if(CARQ.length){const ct=TL.load('art/home/home_props.webp');ART_M.carM=new T.MeshBasicMaterial({map:ct,vertexColors:true,alphaTest:.45});ART_M.car=new T.Mesh(merge(CARQ,true),ART_M.carM);scene.add(ART_M.car)}\n  if(HOMEFAC.length){")
 R10("if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);","if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);if(ART_M.carM)ART_M.carM.color.setHex(t.fac);")
 open('index.html','w').write(s);print('ok10f')
+s=open('index.html').read()
+def R11(a,b):
+  global s
+  assert a in s,'MISSING11 '+a[:70]; s=s.replace(a,b,1)
+# round 4 (Producer 18:37): Arena bloom down 18% at golden hour (it out-shouted the street); beams follow
+R11("ART_M.arenaGlowM.opacity=.12+.88*t.glow;","ART_M.arenaGlowM.opacity=(.12+.88*t.glow)*(tod==='golden'?.72:1);")
+R11("ART_M.beamM.opacity=Math.max(0,t.glow-.3)*.55;","ART_M.beamM.opacity=Math.max(0,t.glow-.3)*.55*(tod==='golden'?.82:1);")
+R11("ART_M.arenaM.color.setHex(t.fac).multiplyScalar(1+.18*t.glow)","ART_M.arenaM.color.setHex(t.fac).multiplyScalar(1+.18*t.glow*(tod==='golden'?.6:1))")
+# night: a warm pool of light that walks with the player (one additive ground quad, 1 draw call), plus a soft rim on the figure
+R11("if(ART_M.porch)ART_M.porch.material.opacity=.15+.75*t.glow;","if(ART_M.porch)ART_M.porch.material.opacity=.15+.75*t.glow;if(ART_M.pool)ART_M.pool.material.opacity=Math.max(0,t.glow-.6)*2.5*.575;")
+R11("  // ambient\n","  // ambient\n  if(ART_M.pool){ART_M.pool.position.set(player.position.x,.09,player.position.z);}\n")
+R11("ART_M.porch=new T.Points(pg,","{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.3,'rgba(255,198,130,.62)');gr.addColorStop(.62,'rgba(255,180,110,.2)');gr.addColorStop(1,'rgba(255,170,100,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);\n   ART_M.pool=new T.Mesh(new T.PlaneGeometry(4.2,4.2).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,fog:false}));ART_M.pool.renderOrder=3;scene.add(ART_M.pool);}\n  ART_M.porch=new T.Points(pg,")
+R11("window.__playerMat.emissive.setHex(t.glow>.9?0x2c241e:0x000000);","window.__playerMat.emissive.setHex(t.glow>.9?0x382c22:0x000000);")
+open('index.html','w').write(s);print('ok11')

@@ -86,5 +86,58 @@
    ],
    "bU": 1
   }
+ },
+ "brows": {
+  "soft": {
+   "T": 12,
+   "A": 22,
+   "tp": 0.85,
+   "U": 10
+  },
+  "straight": {
+   "T": 26,
+   "A": -2,
+   "tp": 0.25,
+   "U": 0,
+   "I": 6,
+   "O": -2
+  },
+  "heavy": {
+   "T": 48,
+   "A": 8,
+   "tp": 0.2,
+   "U": -8,
+   "I": 8
+  },
+  "arched": {
+   "T": 16,
+   "A": 52,
+   "tp": 0.9,
+   "U": 12,
+   "O": 10
+  }
+ },
+ "brows_rules": {
+  "female_thickness": 0.78,
+  "grey_brow_colour": "#8d8984",
+  "grey_when": "hair grey and age>=2"
+ },
+ "age": {
+  "0": "none",
+  "1": "crow's feet, under-eye crease, light nasolabial",
+  "2": "+ forehead lines, stronger folds",
+  "3": "broad and strong + frown pair"
+ },
+ "facialHairDensity": {
+  "stubble": {
+   "light": 0.22,
+   "medium": 1.0,
+   "heavy": 2.0
+  },
+  "full": {
+   "trim": 0.5,
+   "full": 1.0,
+   "bushy": 1.85
+  }
  }
 }

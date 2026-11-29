@@ -24,7 +24,10 @@
   },
   "expression": "determined",
   "faceShape": "full",
-  "kit": null
+  "kit": null,
+  "age": 2,
+  "brows": "straight",
+  "facialHairDensity": "trim"
  },
  {
   "v3card": true,
@@ -50,7 +53,9 @@
   },
   "expression": "unflappable",
   "faceShape": "round",
-  "kit": null
+  "kit": null,
+  "age": 2,
+  "brows": "straight"
  },
  {
   "v3card": true,
@@ -77,7 +82,10 @@
   },
   "expression": "friendly",
   "faceShape": "square",
-  "kit": null
+  "kit": null,
+  "age": 2,
+  "brows": "arched",
+  "facialHairDensity": "full"
  },
  {
   "v3card": true,
@@ -104,7 +112,9 @@
   },
   "expression": "cheeky",
   "faceShape": "base",
-  "kit": null
+  "kit": null,
+  "age": 3,
+  "brows": "heavy"
  },
  {
   "v3card": true,
@@ -131,7 +141,10 @@
   },
   "expression": "cheeky",
   "faceShape": "narrow",
-  "kit": null
+  "kit": null,
+  "age": 0,
+  "brows": "soft",
+  "facialHairDensity": "light"
  },
  {
   "v3card": false,
@@ -143,7 +156,7 @@
   "style": "steady",
   "line": "Has played Thursdays since before you were born and still beats the young ones.",
   "sponsor": "Rua's Dairy",
-  "walkon": "Māori showband classic",
+  "walkon": "M\u0101ori showband classic",
   "look": {
    "body": "female",
    "skin": "#a8693f",
@@ -157,7 +170,9 @@
   },
   "expression": "friendly",
   "faceShape": "full",
-  "kit": null
+  "kit": null,
+  "age": 3,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -184,7 +199,10 @@
   },
   "expression": "friendly",
   "faceShape": "round",
-  "kit": null
+  "kit": null,
+  "age": 0,
+  "brows": "soft",
+  "facialHairDensity": "medium"
  },
  {
   "v3card": false,
@@ -211,7 +229,10 @@
   },
   "expression": "friendly",
   "faceShape": "square",
-  "kit": null
+  "kit": null,
+  "age": 2,
+  "brows": "heavy",
+  "facialHairDensity": "bushy"
  },
  {
   "v3card": false,
@@ -237,7 +258,9 @@
   },
   "expression": "unflappable",
   "faceShape": "base",
-  "kit": null
+  "kit": null,
+  "age": 1,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -264,7 +287,10 @@
   },
   "expression": "determined",
   "faceShape": "narrow",
-  "kit": null
+  "kit": null,
+  "age": 1,
+  "brows": "heavy",
+  "facialHairDensity": "trim"
  },
  {
   "v3card": false,
@@ -291,7 +317,9 @@
   },
   "expression": "cheeky",
   "faceShape": "full",
-  "kit": null
+  "kit": null,
+  "age": 2,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -329,7 +357,10 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 1,
+  "brows": "heavy",
+  "facialHairDensity": "heavy"
  },
  {
   "v3card": false,
@@ -366,7 +397,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 1,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -404,7 +437,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 3,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -441,7 +476,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 1,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -478,7 +515,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 0,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -515,7 +554,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -552,7 +593,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 0,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -589,7 +632,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 3,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -626,7 +671,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 0,
+  "brows": "heavy"
  },
  {
   "v3card": false,
@@ -665,7 +712,9 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -703,7 +752,10 @@
     "w": 0.17,
     "h": 0.07
    }
-  }
+  },
+  "age": 3,
+  "brows": "soft",
+  "facialHairDensity": "full"
  },
  {
   "v3card": false,
@@ -734,7 +786,9 @@
    "accent": 1620136,
    "panel": 1620136,
    "panelV": 0.88
-  }
+  },
+  "age": 1,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -765,7 +819,10 @@
    "accent": 14721564,
    "panel": 14721564,
    "panelV": 0.88
-  }
+  },
+  "age": 1,
+  "brows": "soft",
+  "facialHairDensity": "bushy"
  },
  {
   "v3card": false,
@@ -795,7 +852,9 @@
    "accent": 15909424,
    "panel": 15909424,
    "panelV": 0.88
-  }
+  },
+  "age": 0,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -803,7 +862,7 @@
   "name": "Frank Vailima",
   "nick": "Uncle Frank",
   "level": "opens",
-  "home": "Manawatū",
+  "home": "Manawat\u016b",
   "style": "grinder",
   "line": "Older than the oche, tougher than the board.",
   "sponsor": "Vailima Freight",
@@ -826,7 +885,10 @@
    "accent": 12602064,
    "panel": 12602064,
    "panelV": 0.88
-  }
+  },
+  "age": 3,
+  "brows": "straight",
+  "facialHairDensity": "trim"
  },
  {
   "v3card": false,
@@ -857,7 +919,10 @@
    "accent": 10134445,
    "panel": 10134445,
    "panelV": 0.88
-  }
+  },
+  "age": 1,
+  "brows": "straight",
+  "facialHairDensity": "light"
  },
  {
   "v3card": false,
@@ -887,7 +952,9 @@
    "accent": 3120096,
    "panel": 3120096,
    "panelV": 0.88
-  }
+  },
+  "age": 1,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -918,7 +985,10 @@
    "accent": 6270522,
    "panel": 6270522,
    "panelV": 0.88
-  }
+  },
+  "age": 1,
+  "brows": "straight",
+  "facialHairDensity": "medium"
  },
  {
   "v3card": false,
@@ -950,7 +1020,10 @@
    "accent": 15760538,
    "panel": 15760538,
    "panelV": 0.88
-  }
+  },
+  "age": 2,
+  "brows": "soft",
+  "facialHairDensity": "full"
  },
  {
   "v3card": false,
@@ -980,7 +1053,9 @@
    "accent": 4157408,
    "panel": 4157408,
    "panelV": 0.88
-  }
+  },
+  "age": 0,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1012,7 +1087,9 @@
    "accent": 14833452,
    "panel": 14833452,
    "panelV": 0.88
-  }
+  },
+  "age": 2,
+  "brows": "heavy"
  },
  {
   "v3card": false,
@@ -1050,7 +1127,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -1088,7 +1167,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 1,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1127,7 +1208,10 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 0,
+  "brows": "arched",
+  "facialHairDensity": "heavy"
  },
  {
   "v3card": false,
@@ -1166,7 +1250,10 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft",
+  "facialHairDensity": "bushy"
  },
  {
   "v3card": false,
@@ -1206,7 +1293,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 1,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -1244,7 +1333,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 0,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1283,7 +1374,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "heavy"
  },
  {
   "v3card": false,
@@ -1322,7 +1415,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -1360,7 +1455,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 0,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -1398,7 +1495,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1438,7 +1537,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1476,7 +1577,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -1515,7 +1618,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "soft"
  },
  {
   "v3card": false,
@@ -1554,7 +1659,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 1,
+  "brows": "heavy"
  },
  {
   "v3card": false,
@@ -1592,7 +1699,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 0,
+  "brows": "straight"
  },
  {
   "v3card": false,
@@ -1630,7 +1739,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 1,
+  "brows": "heavy"
  },
  {
   "v3card": false,
@@ -1669,7 +1780,9 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 0,
+  "brows": "arched"
  },
  {
   "v3card": false,
@@ -1708,6 +1821,8 @@
     "v": 0.8,
     "italic": true
    }
-  }
+  },
+  "age": 2,
+  "brows": "heavy"
  }
 ]
