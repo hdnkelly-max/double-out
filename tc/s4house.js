@@ -149,10 +149,10 @@
     if (!free.find(m => m.id === TB.pick)) TB.pick = free[0].id; const chips = q.stake.chips; if (!(TB.stake >= q.stake.min && TB.stake <= q.stake.max)) TB.stake = chips[0];
     let sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); if (!sl.ok && sl.maxStake >= q.stake.min && TB.stake > sl.maxStake) { TB.stake = sl.maxStake; sl = window.TOPS_TOWN.bet([TB.pick], TB.stake); }
     const nm = m => m.id === 'whitewash' && /set/.test(m.label || '') ? 'Win without losing a set' : MKN[m.id] || m.label;
-    return `<div class="tb-m">${ms.map(m => `<button type="button" class="${m.id === TB.pick ? 'on' : ''}" data-tb="pick" data-m="${esc(m.id)}"${m.taken ? ' disabled' : ''}><b>${esc(nm(m))}</b><span>×${(+m.mult).toFixed(2)}</span></button>`).join('')}</div>
-      <span class="k">Stake · max $${(sl.maxStake || q.stake.max).toLocaleString('en-NZ')} · ${money(q.stake.reserve)} kept for travel</span><div class="tb-s">${chips.map(x => `<button type="button" class="${TB.stake === x ? 'on' : ''}" data-tb="stake" data-s="${x}">$${x.toLocaleString('en-NZ')}</button>`).join('')}</div>
+    return `${slips}<div class="tb-m">${ms.map(m => `<button type="button" class="${m.id === TB.pick ? 'on' : ''}" data-tb="pick" data-m="${esc(m.id)}"${m.taken ? ' disabled' : ''}><b>${esc(nm(m))}</b><span>×${(+m.mult).toFixed(2)}</span></button>`).join('')}</div>
+      <span class="k">Stake · max $${(sl.maxStake || q.stake.max).toLocaleString('en-NZ')} · ${money(q.stake.reserve)} kept for travel</span><div class="tb-s">${chips.map(x => `<button type="button" class="${TB.stake === x ? 'on' : ''}" data-tb="stake" data-s="${x}"${x > (sl.maxStake || q.stake.max) ? ' disabled' : ''}>$${x.toLocaleString('en-NZ')}</button>`).join('')}</div>
       ${sl.ok ? `<dl><div><dt>Return</dt><dd>${money(sl.pays)}</dd></div><div><dt>Profit</dt><dd>${money(sl.profit)}</dd></div></dl>${sl.home && sl.home.closer > 0 ? `<p class="nt">A win gets you ${money(sl.home.closer)} closer to your next renovation.</p>` : ''}<button type="button" class="ok" data-tb="place">Place $${TB.stake.toLocaleString('en-NZ')}</button>` : `<p>${esc(sl.why || 'Not on')}</p>`}
-      ${slips}<p class="nt">Game money only. Prices from your recent form against his; the TAB keeps its cut. The Circuit’s result settles it.</p>`;
+      <p class="nt">Game money only. Prices from your recent form against his; the TAB keeps its cut. The Circuit’s result settles it.</p>`;
   }
   function tabSheet() {
     const d = sheet(`<span class="k">My Phone · the TAB</span><h3>Back yourself</h3><div class="tb">${tabBody()}</div><button type="button" class="no" data-x>Back</button>`, () => {}); if (!d) return; d.classList.add('s4hh-tab');
