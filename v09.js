@@ -104,6 +104,23 @@ function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,
 /* #20 (hunt c): kitPts ran several times a frame (eff <- throwParams/perfectWin/currentSigma/feelPadTick/effNerves), ~5.6 KB of garbage per frame; it depends only on the kit, so cache it per kit (barrel, shaft, flight, point, case, coach). Callers only read the result (frozen, so a stray write can't change the cached kit). */
 {const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;try{const su=save.setup||{};a=save.barrel;b=su.shaft;c=su.flight;d=su.point;e=gearCount('case');f=gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
 window.TOPS_kitPts=kitPts;
+/* S4 KIT STAT-NEUTRAL (Producer 29 Nov 20:04, ?s4=1): kit and darts are looks only. Nothing you buy changes the throw or the win
+   chance, in any mode (career, practice, friendlies): kitPts is zero (above) and the kit's physics are the starter set's for everyone.
+   - barrel(): your barrel keeps its name, brand, look and model; its throw numbers (spread base, timing tolerance, sway) are the
+     starter brass's (5.6 / 1.0 / 1.25), the same set every new player throws today, so a new career plays exactly as it does now.
+   - shaft, flight and point: no spread, window or sway change (setup multipliers 1).
+   - pro case (sway -8%), coaching (+0.4 composure), practice board (arm grows 1.6x, drill form 1.5x): no effect. The board's arm growth
+     is the one inline use (release()); it runs with the board masked for that call only (the save is never touched).
+   Online matches keep their own fixed barrel (MP_BARREL) and pros, unchanged. Off (no flag): exactly as before. */
+if(window.TOPS_S4FLAG){
+ const STD=BARRELS[0];const KB=new Map();
+ const _barrel=barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
+ setupBaseMult=()=>1;setupTolMult=()=>1;setupSwayMult=()=>1;
+ swayMult=function(){if(S&&S.mp)return pubSway();return 1+SK().sway;};
+ swayMultRaw=function(){return 1+SK().sway;};
+ compEff=function(){const c=career();return SK().comp+((c&&!c.run&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
+ const _rel=release;release=function(){const g=gearCount;if(!g('board'))return _rel.apply(this,arguments);gearCount=id=>id==='board'?0:g(id);try{return _rel.apply(this,arguments);}finally{gearCount=g;}};
+ window.TOPS_KIT_NEUTRAL={std:{base:STD.base,tol:STD.tol,sway:STD.sway}};}
 function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
 function barrelPts(b){const acc=Math.round((5.6-b.base)/1.8*7);return {sc:acc,fi:acc,rh:Math.round((b.tol-1)/.15*6),ct:Math.round((1.25-b.sway)/.6*7)};}
 function ptsTxt(o){const parts=STATS.filter(s=>o[s.id]).map(s=>`<span class="${o[s.id]<0?'neg':''}">${SN(s.id)} ${o[s.id]>0?'+':''}${o[s.id]}</span>`);return parts.length?parts.join(' · '):'No stat change';}
@@ -120,7 +137,7 @@ function spend(id){const s=st();const cap=Math.min(85,capNow());if(s.bank<=0||s.
 window.TOPS_spend=spend;
 // ---------- form ----------
 function formSize(id){return 100*(1+st().v[id]/60);}
-function addForm(id,amt,why){if(!on()||!S||!(amt>0))return;if(S.practice&&!S.drill)amt*=.5;if(S.drill&&gearCount('board'))amt*=1.5;const s=st();s.form[id]+=amt;S.formLog=S.formLog||{};S.formLog[id]=(S.formLog[id]||0)+amt;
+function addForm(id,amt,why){if(!on()||!S||!(amt>0))return;if(S.practice&&!S.drill)amt*=.5;if(S.drill&&gearCount('board')&&!window.TOPS_S4FLAG)amt*=1.5;/* S4: the practice board is looks only */const s=st();s.form[id]+=amt;S.formLog=S.formLog||{};S.formLog[id]=(S.formLog[id]||0)+amt;
  while(s.form[id]>=formSize(id)){s.form[id]-=formSize(id);s.flame[id]=1;let up=0;if(s.v[id]<Math.min(85,capNow())){s.v[id]++;s.nat[id]++;up=1;}S.hot=S.hot||{};S.hot[id]=1;S.formLit=(S.formLit||[]).concat({id,up,why});
   try{tick._p=null;}catch(e){}flameChip(id);}}
 window.TOPS_addForm=addForm;
