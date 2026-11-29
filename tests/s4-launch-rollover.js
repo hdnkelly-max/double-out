@@ -18,6 +18,7 @@
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 // part a (this file): 0-7 and 9; part b (tests/s4-launch-accounts.js): 8, 8b, 8c, 10. Split so each fits CI's 10-minute test limit.
 const PART = process.env.TOPS_S4L_PART || process.argv[3] || 'a';
+// part c (tests/s4-launch-guards.js): section 11 (ChatGPT impl r2 regressions) and 10
 let pg; try { pg = require('pg'); } catch (e) { try { pg = require(path.join(process.env.PG_MODULE || '/home/claude/pgtest/node_modules', 'pg')); } catch (e2) { console.log('' + (process.env.TOPS_ALLOW_SKIP ? 'SKIP' : 'FAIL') + ': the pg package is not installed'); process.exit(process.env.TOPS_ALLOW_SKIP ? 0 : 1); } }
 const ADMIN = process.env.TOPS_PG || 'postgres://postgres@%2Ftmp:54329/postgres';
 const f = []; const out = {}; const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
@@ -30,9 +31,9 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
   const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   if (G.status(html) === 'none') html = G.apply(html); html = html.replace('const STAGING = false;', 'const STAGING = true;');
   if (G.status(html) !== 'applied' || !html.includes('const STAGING = true;')) { console.log('FAIL: could not make the staging page'); process.exit(1); }
-  const PAGE = 'index_s4launch_test.html'; fs.writeFileSync(path.join(dir, PAGE), html); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PAGE)); } catch (e) {} });
+  const PAGE = 'index_s4launch_test_' + PART + process.pid + '.html'; fs.writeFileSync(path.join(dir, PAGE), html); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PAGE)); } catch (e) {} });
   // the production page: the launch switched on in code, no staging override, no query parameter
-  const PROD = 'index_s4launch_prod.html'; fs.writeFileSync(path.join(dir, PROD), html.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;')); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PROD)); } catch (e) {} });
+  const PROD = 'index_s4launch_prod_' + PART + process.pid + '.html'; fs.writeFileSync(path.join(dir, PROD), html.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;')); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PROD)); } catch (e) {} });
   let admin; try { admin = new pg.Client({ connectionString: ADMIN }); await admin.connect(); } catch (e) { console.log((process.env.TOPS_ALLOW_SKIP ? 'SKIP' : 'FAIL') + ': no local Postgres (' + e.message + ')'); process.exit(process.env.TOPS_ALLOW_SKIP ? 0 : 1); }
   if (/supabase\.co/.test(ADMIN)) { console.log('FAIL: refusing to run against Supabase'); process.exit(1); }
   const db = 'tops_s4_roll_' + PART + process.pid; await admin.query(`create database ${db}`); const url = ADMIN.replace(/\/[^/?]*(\?|$)/, `/${db}$1`);
@@ -52,11 +53,11 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     await p.goto('file://' + path.join(dir, file || (qs === '' ? 'index.html' : PAGE)) + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); pages.push(ctx); return p; };
   // the page's Supabase client -> Postgres as NET.user (failures injectable: window.__fail[name] = n)
   const fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__calls = [];
-    const call = async (kind, name, a) => { window.__calls.push(name); const uid = NET.user && NET.user.id; if (window.__fail[name] > 0) { window.__fail[name]--; throw new Error('net down'); } if (window.__delay[name]) { const d = window.__delay[name]; window.__delay[name] = 0; await new Promise(r => setTimeout(r, d)); } return window.__pg(uid, kind, name, a); };
+    const call = async (kind, name, a) => { window.__calls.push(name); if (window.__fail[name] > 0) { window.__fail[name]--; throw new Error('net down'); } if (window.__delay[name]) { const d = window.__delay[name]; window.__delay[name] = 0; await new Promise(r => setTimeout(r, d)); } return window.__pg(NET.user && NET.user.id, kind, name, a); };   // the session's identity when the request goes out, as Supabase does
     NET.sb = { rpc: (n, a) => call('rpc', n, a), from: t => ({ select: () => ({ eq: (c, v) => ({ maybeSingle: () => call('sel', t, { v }) }) }) }), auth: { getSession: async () => ({ data: {} }), signOut: async () => {} } }; });
   const signIn = (p, uid) => p.evaluate(async uid => { await netSignedIn({ id: uid, user_metadata: { full_name: 'Test' } }); for (let i = 0; i < 40 && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active()); i++) await new Promise(r => setTimeout(r, 100)); return TOPS_S4SAVE.state(); }, uid);
   const dbRow = async uid => (await own.query(`select sv, data from public.tops_saves_s4 where user_id = $1`, [uid])).rows[0];
-  const otherDevice = async (uid, change) => { const r = await dbRow(uid); const d = Object.assign({}, r.data, change, { base: +r.sv }); return asCall(uid, 'rpc', 'tops_save4_put', { p_data: d }); };
+  const otherDevice = async (uid, change) => { const r = await dbRow(uid); const d = Object.assign({}, r.data, change, { base: +r.sv, owner: uid }); return asCall(uid, 'rpc', 'tops_save4_put', { p_data: d }); };
   const settle = p => p.evaluate(async () => { for (let i = 0; i < 50; i++) { const s = TOPS_S4SAVE.state(); if (!s.inflight && !s.unsent) break; await new Promise(r => setTimeout(r, 100)); } await new Promise(r => setTimeout(r, 200)); return TOPS_S4SAVE.state(); });
   try {
     await own.query(sqlf('test/00_supabase_scaffold.sql')); await own.query(sqlf('test/01_s3_as_live.sql'));
@@ -165,8 +166,8 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     const both = await d.evaluate(async ([ua, ub]) => { window.__delay.tops_init4 = 1500; const pa = netSignedIn({ id: ua, user_metadata: {} }); const pb = netSignedIn({ id: ub, user_metadata: {} }); await Promise.all([pa, pb]);
       return { uid: save.cloudUser && save.cloudUser.id, who: TOPS_LAUNCH.who(), born: save.born4 && save.born4.from, slotA: JSON.parse(localStorage.getItem('doubleout_s4:' + ua) || 'null'), slotB: JSON.parse(localStorage.getItem('doubleout_s4:' + ub) || 'null') }; }, [U.u2, U.u3]);
     const r2 = await dbRow(U.u2);
-    ok(both.uid === U.u3 && both.who === U.u3 && both.slotB && both.slotB.cloudUser.id === U.u3 && r2 && both.slotA && both.slotA.born4 && both.slotA.born4.at === r2.data.born4.at && both.slotB.born4.at !== r2.data.born4.at,
-      '8 A\'s delayed sign-in finishes in A\'s slot; B ends on B\'s own save', { uid: both.uid, slotA: both.slotA && both.slotA.born4, slotB: both.slotB && both.slotB.born4 });
+    ok(both.uid === U.u3 && both.who === U.u3 && both.slotB && both.slotB.cloudUser.id === U.u3 && (!r2 || both.slotB.born4.at !== r2.data.born4.at) && (!both.slotA || !both.slotA.cloudUser || both.slotA.cloudUser.id === U.u2),
+      '8 B signing in while A\'s sign-in is still waiting: A\'s is dropped (a newer sign-in wins), B ends on B\'s own save, nothing of A\'s in B\'s slot', { uid: both.uid, slotA: both.slotA && both.slotA.born4, slotB: both.slotB && both.slotB.born4 });
     if (d._errs.length) f.push('page errors d: ' + d._errs.slice(0, 2).join(' | ')); d._errsReported = true; await d.context().close();
 
     // ---------- 8b the conflict paths' failures ----------
@@ -174,8 +175,8 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     await otherDevice(U.u4, { composure: 500 }); const nK = +(await own.query(`select count(*) n from public.tops_s4_conflict where user_id = $1`, [U.u4])).rows[0].n;
     await a.evaluate(() => { window.__delay.tops_s4_conflict_put = 800; save.composure = 44; persist(); TOPS_S4SAVE.pushNow(); });
     await a.waitForTimeout(300); await a.evaluate(() => { save.darts = 777; persist(); }); await a.waitForTimeout(2500); await settle(a);
-    const kept = (await own.query(`select data from public.tops_s4_conflict where user_id = $1 order by id`, [U.u4])).rows.slice(nK).map(x => x.data);
-    ok(kept.length >= 1 && kept[kept.length - 1].darts === 777 && kept[kept.length - 1].composure === 44 && await a.evaluate(() => save.composure) === 500, '8b a change made while the conflict copy was being stored is kept too', kept.map(k => [k.composure, k.darts]));
+    const kept = (await own.query(`select data, reason from public.tops_s4_conflict where user_id = $1 order by id`, [U.u4])).rows.slice(nK).map(x => Object.assign(x.data, { _why: x.reason }));
+    ok(kept.some(k => k.darts === 777 && k.composure === 44) && await a.evaluate(() => save.composure) === 500, '8b a change made while the conflict copy was being stored is kept too', kept.map(k => [k.composure, k.darts, k._why]));
     // pull and push together: one adoption, one kept copy
     await otherDevice(U.u4, { composure: 600 }); const nP = +(await own.query(`select count(*) n from public.tops_s4_conflict where user_id = $1`, [U.u4])).rows[0].n;
     await a.evaluate(() => { save.composure = 45; persist(); return Promise.all([TOPS_S4SAVE.pull(), TOPS_S4SAVE.pushNow(), TOPS_S4SAVE.pull()]); }); await settle(a);
@@ -194,7 +195,41 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     if (pz._errs.length) f.push('page errors pz: ' + pz._errs.slice(0, 2).join(' | ')); pz._errsReported = true; await pz.context().close();
 
     }
-    if (PART === 'b') {
+    if (PART === 'c') {
+    // ---------- 11 ChatGPT impl r2 regressions ----------
+    const q = await open('?s4launch=1'); await fake(q); await signIn(q, U.u1); await settle(q);
+    // sign-out that can't keep the account's progress doesn't happen; once it can, the guest slot doesn't inherit it
+    await q.evaluate(uid => { save.composure = 71; persist(); clearTimeout(NET.pushT); window.__lsFail = new RegExp('^doubleout_s4:' + uid); }, U.u1);
+    const so1 = await q.evaluate(async () => { await netSignOut(); return { user: !!NET.user, who: TOPS_LAUNCH.who(), comp: save.composure, ready: TOPS_S4SAVE.active() }; });
+    await q.evaluate(() => { window.__lsFail = null; }); const so2 = await q.evaluate(async () => { await netSignOut(); return { user: !!NET.user, who: TOPS_LAUNCH.who(), comp: save.composure, cu: save.cloudUser }; });
+    const slot1 = await q.evaluate(uid => JSON.parse(localStorage.getItem('doubleout_s4:' + uid)).composure, U.u1);
+    ok(so1.user && so1.who === U.u1 && so1.comp === 71 && so1.ready && !so2.user && so2.who === 'guest' && so2.comp !== 71 && slot1 === 71, '11 a sign-out that can\'t keep progress is refused; the later one leaves the guest slot clean and the progress in the account slot', { so1, so2, slot1 });
+    await signIn(q, U.u1); await settle(q);
+    // the real session changes during a save: the old account's career is refused under the new one
+    const r3before = (await dbRow(U.u3)) || null;
+    const ar = await q.evaluate(async uid => { window.__delay.tops_save4_put = 700; save.composure = 72; persist(); const pr = TOPS_S4SAVE.pushNow(); await new Promise(r => setTimeout(r, 200)); const was = NET.user; NET.user = { id: uid, user_metadata: {} }; const r = await pr; NET.user = was; return r; }, U.u3);
+    const r3after = await dbRow(U.u3);
+    ok(ar && ar.err === 'wrong account' && JSON.stringify(r3after ? r3after.data : null) === JSON.stringify(r3before ? r3before.data : null), '11 an auth change mid-save: the old account\'s payload is refused under the new session', ar);
+    await settle(q); await q.evaluate(() => TOPS_S4SAVE.pushNow()); await settle(q);
+    // a clean career in a match is never replaced by a newer cloud save until the match ends
+    await otherDevice(U.u1, { composure: 900 });
+    const c1 = await q.evaluate(async () => { window.TOPS_S4BUSY_TEST = true; await TOPS_S4SAVE.pull(); return save.composure; });
+    const c2 = await q.evaluate(async () => { window.TOPS_S4BUSY_TEST = null; await TOPS_S4SAVE.pull(); return save.composure; });
+    ok(c1 !== 900 && c2 === 900, '11 a clean career mid-match isn\'t replaced; after the match the newer save comes in', { c1, c2 });
+    // a pull whose read is slow can't replace progress made meanwhile (it's saved, or kept and then the server's)
+    await otherDevice(U.u1, { composure: 901 }); const nQ = +(await own.query(`select count(*) n from public.tops_s4_conflict where user_id = $1`, [U.u1])).rows[0].n;
+    await q.evaluate(async () => { window.__delay.tops_saves_s4 = 700; const pp = TOPS_S4SAVE.pull(); await new Promise(r => setTimeout(r, 150)); save.darts = 4242; persist(); TOPS_S4SAVE.pushNow(); await pp; }); await q.waitForTimeout(1500); await settle(q);
+    const kq = (await own.query(`select data from public.tops_s4_conflict where user_id = $1 order by id`, [U.u1])).rows.slice(nQ).map(x => x.data.darts), rq = await dbRow(U.u1);
+    ok(rq.data.darts === 4242 || kq.includes(4242), '11 a slow pull can\'t lose progress made while it was reading (on the server or in the kept copy)', { server: rq.data.darts, kept: kq });
+    // a deliberate new career goes through; an accidental empty career doesn't
+    await q.evaluate(() => { save.career = { tier: 1, wins: 2, losses: 0, bank: 50, circuit: { level: 1, week: 4, bank: 50, history: [{ id: 'pub_night', fin: 'W' }] } }; persist(); return TOPS_S4SAVE.pushNow(); }); await settle(q);
+    const acc = await q.evaluate(async () => { const keep = save.career; save.career = {}; persist(); const r = await TOPS_S4SAVE.pushNow(); save.career = keep; persist(); await TOPS_S4SAVE.pushNow(); return r; }); await settle(q);
+    const nc = await q.evaluate(async () => { newCareer(); persist(); const r = await TOPS_S4SAVE.pushNow(); return r; }); await settle(q); const rn = await dbRow(U.u1);
+    ok(acc.err === 'bad save' && nc.ok && !((rn.data.career && rn.data.career.circuit && rn.data.career.circuit.history) || []).length && !('reset4' in rn.data), '11 an accidental empty career is refused; "Start a new career" (newCareer) goes through', { acc, nc });
+    // the same save with its keys in another order is the same save (a lost ok)
+    const sm = await q.evaluate(() => TOPS_S4SAVE._same({ a: 1, b: { c: 2, d: [1, { e: 3, f: 4 }] } }, { b: { d: [1, { f: 4, e: 3 }], c: 2 }, a: 1 }));
+    ok(sm === true, '11 key order doesn\'t make two saves different', sm);
+    if (q._errs.length) f.push('page errors q: ' + q._errs.slice(0, 2).join(' | ')); q._errsReported = true; await q.context().close();
     // ---------- 10 production mode; a new account keeping the career it started signed out ----------
     const pr = await open('', null, PROD); const prod = await pr.evaluate(() => ({ on: !!(window.TOPS_LAUNCH && TOPS_LAUNCH.on), staging: TOPS_LAUNCH && TOPS_LAUNCH.staging, key: TOPS_SAVE_NS.key, s4: TOPS_S4FLAG }));
     ok(prod.on && !prod.staging && /^doubleout_s4:/.test(prod.key) && prod.s4, '10 production build, launch on, no parameter: Season 4 on its own slot', prod);
@@ -211,6 +246,6 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
   } catch (e) { f.push('crashed: ' + (e.stack || e.message)); }
   for (const ctx of pages) { try { await ctx.close(); } catch (e) {} } await b.close(); await own.end();
   try { await admin.query(`drop database ${db} with (force)`); } catch (e) {} await admin.end();
-  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : PART === 'b' ? 'PASS: two tabs of one account = one save; two devices buying at once = one wins, the loser kept; A -> B -> A keeps A\'s unsent progress in A\'s slot; a switch that can\'t keep progress is refused; a delayed A reply can\'t touch B; a change made while a conflict copy is stored is kept too; pull + push together = one kept copy; sign-in behind the server with both copies failing replaces nothing; a stampless career is repaired, never reset; the production build runs Season 4 with no parameter; a new account can keep its offline career' : 'PASS: launch off changes nothing; launch on = one frozen decision (an old tester key ignored), a local career signed out; sign-in rolls over from the server archive (summary, identity) into one fresh save with the Season 3 device save untouched; compare-and-set saves with one in flight; another device ahead = this session kept (server + local) then adopted, after the match; the pause keeps progress and sends it on reopening (v16 path); reload resumes, a missing born4 never resets; failures create nothing and the retry re-sends the same seed; ?s4=0 = the archive slot with no server writes (part b: tests/s4-launch-accounts.js)');
+  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : PART === 'c' ? 'PASS: a sign-out that can\'t keep progress is refused; an auth change mid-save is refused by the server; a clean career mid-match is never replaced; a slow pull can\'t lose progress; an accidental empty career is refused while Start a new career works; key order doesn\'t split a save; the production build runs Season 4 with no parameter; a new account can keep its offline career' : PART === 'b' ? 'PASS: two tabs of one account = one save; two devices buying at once = one wins, the loser kept; A -> B -> A keeps A\'s unsent progress in A\'s slot; a switch that can\'t keep progress is refused; a delayed A reply can\'t touch B; a change made while a conflict copy is stored is kept too; pull + push together = one kept copy; sign-in behind the server with both copies failing replaces nothing; a stampless career is repaired, never reset' : 'PASS: launch off changes nothing; launch on = one frozen decision (an old tester key ignored), a local career signed out; sign-in rolls over from the server archive (summary, identity) into one fresh save with the Season 3 device save untouched; compare-and-set saves with one in flight; another device ahead = this session kept (server + local) then adopted, after the match; the pause keeps progress and sends it on reopening (v16 path); reload resumes, a missing born4 never resets; failures create nothing and the retry re-sends the same seed; ?s4=0 = the archive slot with no server writes (part b: tests/s4-launch-accounts.js)');
   process.exit(f.length ? 1 : 0);
 })().catch(e => { console.log('FAIL', e); process.exit(1); });

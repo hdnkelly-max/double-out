@@ -137,9 +137,10 @@ begin
   if octet_length(p::text) > 1500000 then return 'too big'; end if;
   if coalesce(p ->> 'schema4', '') <> '1' then return 'schema'; end if;
   if jsonb_typeof(p -> 'composure') is distinct from 'number' then return 'composure'; end if;      -- game4 loads a save only with a number here
-  if jsonb_typeof(p -> 'season') is distinct from 'number' then return 'season'; end if;
+  if coalesce(p ->> 'season', '') <> '1' then return 'season'; end if;                              -- the game's own save stamp (SEASON = 1); Season 4 is schema4
   if jsonb_typeof(p -> 'look') is distinct from 'object' then return 'look'; end if;
   if p ? 'name' and jsonb_typeof(p -> 'name') not in ('string', 'null') then return 'name'; end if;
+  if p ? 'slots' and jsonb_typeof(p -> 'slots') <> 'object' then return 'slots'; end if;
   if c is null or jsonb_typeof(c) = 'null' then return null; end if;                                -- no career yet (a fresh save) is fine
   if jsonb_typeof(c) <> 'object' then return 'career'; end if;
   k := c -> 'circuit';
@@ -153,10 +154,28 @@ begin
 end $$;
 revoke all on function public.tops_s4_save_ok(jsonb) from public, anon, authenticated;
 
+-- the main career's Circuit (a run, save.slot 'run', parks the career in slots.career), and whether a save would wipe it (ChatGPT impl r2
+-- P1-4): a stored Circuit with history may only be replaced by a complete Circuit, or by anything when the player deliberately started a
+-- new career (the client's reset4 = the base it's replacing)
+create or replace function public.tops_s4_circuit(d jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select case when d ->> 'slot' = 'run' then d #> '{slots,career,career,circuit}' else d #> '{career,circuit}' end $$;
+create or replace function public.tops_s4_wipes(stored jsonb, incoming jsonb, base bigint) returns text language plpgsql immutable set search_path = '' as $$
+declare a jsonb := public.tops_s4_circuit(stored); b jsonb := public.tops_s4_circuit(incoming);
+begin
+  if a is null or jsonb_typeof(a) <> 'object' or coalesce(jsonb_array_length(case when jsonb_typeof(a -> 'history') = 'array' then a -> 'history' end), 0) = 0 then return null; end if;
+  if nullif(incoming ->> 'reset4', '')::bigint = base then return null; end if;   -- a deliberate new career
+  if b is null or jsonb_typeof(b) <> 'object' then return 'the career would be lost'; end if;
+  if jsonb_typeof(b -> 'history') is distinct from 'array' or jsonb_typeof(b -> 'level') is distinct from 'number' or jsonb_typeof(b -> 'week') is distinct from 'number' or jsonb_typeof(b -> 'bank') is distinct from 'number' then return 'incomplete career'; end if;
+  return null;
+end $$;
+revoke all on function public.tops_s4_circuit(jsonb), public.tops_s4_wipes(jsonb, jsonb, bigint) from public, anon, authenticated;
+
 create or replace function public.tops_init4(p_seed jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); st text; bad text; r record; made boolean := false;
 begin
   if uid is null then return jsonb_build_object('ok', false, 'err', 'signed out'); end if;
+  if (p_seed ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;   -- a seed made for another account (an auth change mid-request)
+  p_seed := p_seed - 'owner';
   st := public.tops_s4_open();
   if st is distinct from 'S4_ACTIVE' then return jsonb_build_object('ok', false, 'err', case when st = 'S4_PAUSED' then 'paused' else 'not open' end, 'state', st); end if;
   select s.sv, s.data into r from public.tops_saves_s4 s where s.user_id = uid;
@@ -177,13 +196,16 @@ begin
   if uid is null then return jsonb_build_object('ok', false, 'err', 'signed out'); end if;
   st := public.tops_s4_open();
   if st is distinct from 'S4_ACTIVE' then return jsonb_build_object('ok', false, 'err', case when st = 'S4_PAUSED' then 'paused' else 'not open' end, 'state', st); end if;
+  if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;   -- another account's career, sent after an auth change
   bad := public.tops_s4_save_ok(p_data);
   if bad is not null then return jsonb_build_object('ok', false, 'err', 'bad save', 'why', bad); end if;
   base := nullif(p_data ->> 'base', '')::bigint;
   if base is null then return jsonb_build_object('ok', false, 'err', 'no base'); end if;
+  select s.data into r from public.tops_saves_s4 s where s.user_id = uid and s.sv = base;
+  if found then bad := public.tops_s4_wipes(r.data, p_data, base); if bad is not null then return jsonb_build_object('ok', false, 'err', 'bad save', 'why', bad); end if; end if;
   -- the server's own fields stay the server's: the Season 3 summary and the birth stamp are carried from the stored save, whatever was sent
   update public.tops_saves_s4 s set sv = s.sv + 1,
-      data = jsonb_set((p_data - 'base' - 's3sum' - 'born4') || jsonb_strip_nulls(jsonb_build_object('s3sum', s.data -> 's3sum', 'born4', s.data -> 'born4')), '{sv}', to_jsonb(s.sv + 1)),
+      data = jsonb_set((p_data - 'base' - 'owner' - 'reset4' - 's3sum' - 'born4') || jsonb_strip_nulls(jsonb_build_object('s3sum', s.data -> 's3sum', 'born4', s.data -> 'born4')), '{sv}', to_jsonb(s.sv + 1)),
       updated_at = now()
     where s.user_id = uid and s.sv = base returning s.sv into nv;
   if nv is not null then return jsonb_build_object('ok', true, 'sv', nv); end if;
@@ -200,6 +222,7 @@ begin
   select s.state into st from public.tops_season s where s.id = 1;
   if st not in ('S4_ACTIVE', 'S4_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
   if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 1500000 then return jsonb_build_object('ok', false, 'err', 'bad save'); end if;
+  if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;
   select count(*) into n from public.tops_s4_conflict c where c.user_id = uid and c.resolved_at is null;
   if n >= 200 then return jsonb_build_object('ok', false, 'err', 'full'); end if;
   insert into public.tops_s4_conflict (user_id, reason, server_sv, data) values (uid, left(p_reason, 80), p_server_sv, p_data) returning id into nid;

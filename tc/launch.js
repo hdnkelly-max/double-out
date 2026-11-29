@@ -11,8 +11,7 @@
      no parameter, an old tops_s4='0' or '1'   -> Season 4 (the old test key is ignored, so no tester is pinned to Season 3)
      ?s4=0                                     -> the Season 3 archive, read-only: it plays on this device, never saves to the server, and
                                                   its practice goes to its own local slot (the preserved Season 3 local save is never changed)
-     ?s4=1                                     -> back to Season 4
-   The launch's own key is tops_s4L.
+     (?s4=0 lasts for that page load only; any normal open is Season 4)
    SEASON 4 LOCAL SLOTS ARE PER ACCOUNT: doubleout_s4:<user id>, or doubleout_s4:guest signed out. The slot key follows the account in use
    (TOPS_LAUNCH.setWho, called by tc/rollover.js when an account signs in), so one account's career is never written into another's. */
 (function () {
@@ -22,8 +21,8 @@
   let on = LAUNCH_ON;
   if (STAGING) { try { const t = new URLSearchParams(location.search).get('s4launch'); if (t === '1' || t === '0') localStorage.setItem('tops_s4launch_test', t); if (localStorage.getItem('tops_s4launch_test') === '1') on = true; } catch (e) {} }
   if (!on) { window.TOPS_LAUNCH = null; return; }
-  let s4 = true;
-  try { const q = new URLSearchParams(location.search).get('s4'); if (q === '0' || q === '1') localStorage.setItem('tops_s4L', q); s4 = localStorage.getItem('tops_s4L') !== '0'; } catch (e) {}
+  let s4 = true;   // ?s4=0 opens the Season 3 archive for THIS page load only (never sticky: no one can get stuck in it)
+  try { s4 = new URLSearchParams(location.search).get('s4') !== '0'; } catch (e) {}
   let who = 'guest'; try { who = localStorage.getItem('tops_s4_who') || 'guest'; } catch (e) {}
   const NS4 = { table: 'tops_saves_s4', rpc: 'tops_save4_put', bak: 'tops_career_bak_s4', lb: 'tops_players_s4', lbRpc: 'tops_upsert4', season: 4 };
   Object.defineProperty(NS4, 'key', { enumerable: true, get: () => 'doubleout_s4:' + who });
