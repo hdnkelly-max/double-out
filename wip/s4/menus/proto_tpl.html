@@ -1,0 +1,291 @@
+<title>TOPS S4 Menus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f12;--panel:#171a1f;--panel2:#1d2127;--rule:#2a2f37;--fg:#f4f5f7;--mute:#9aa2ad;--dim:#6b737e;--red:#e1262c;--red2:#b81d22;--green:#3fbf6a;--amber:#e8a23a;--hard:#e5553f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#050607;color:var(--fg);font:14px/1.4 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.switch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.switch button{padding:8px 12px;border:1px solid #333a44;border-radius:999px;color:#c9ced6;font-size:12px;font-weight:600}
+.switch button.on{background:#f4f5f7;color:#0d0f12;border-color:#f4f5f7}
+.phone{width:100%;max-width:390px;height:min(844px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border-radius:22px;overflow:hidden;position:relative;border:1px solid #23272e;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;border-bottom:1px solid var(--rule)}
+.logo{font:italic 800 24px/1 'Barlow Condensed';letter-spacing:.5px}
+.who{border-left:1px solid var(--rule);padding-left:10px;font-weight:600;font-size:13px}.who small{color:var(--mute);font-weight:500;margin-left:4px}
+.bank{margin-left:auto;font-weight:700}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tabs button{flex:1;padding:11px 0 10px;font:700 12px/1 Inter;letter-spacing:.6px;color:var(--mute);text-transform:uppercase;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--fg);border-color:var(--red)}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.pad{padding:14px 14px 24px;display:flex;flex-direction:column;gap:12px}
+/* progress strip */
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px 10px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.prog .row{display:flex;align-items:baseline;gap:8px}
+.lvname{font:800 20px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:.3px}
+.lvof{color:var(--mute);font-size:12px}
+.prog .num{margin-left:auto;font-weight:700;font-size:13px}.prog .num small{color:var(--mute);font-weight:500}
+.bar{height:6px;background:#262b33;border-radius:3px;overflow:hidden;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;background:#f4f5f7;border-radius:3px}
+.bar i.gain{background:var(--green);opacity:.9}
+.prog .hint{font-size:12px;color:var(--mute)}
+.kick{font:700 11px/1 Inter;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+/* best move */
+.best{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.best .art{height:150px;background-size:cover;background-position:50% 45%;position:relative}
+.best .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,18,0) 35%,rgba(13,15,18,.92) 100%)}
+.best .tag{position:absolute;left:12px;top:12px;z-index:2;background:#f4f5f7;color:#0d0f12;font:800 11px/1 Inter;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;border-radius:5px}
+.best .ttl{position:absolute;left:14px;bottom:10px;right:14px;z-index:2;font:italic 800 28px/1 'Barlow Condensed';text-transform:uppercase}
+.best .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.why{font-size:15px;font-weight:600}
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fact{background:var(--panel2);border-radius:9px;padding:8px 9px;min-width:0}.fact b{display:block;font-size:16px}.fact span{font-size:11px;color:var(--mute)}
+.diff{display:flex;flex-direction:column;gap:5px}
+.diffbar{height:8px;border-radius:4px;background:linear-gradient(90deg,#2f8f55 0%,#d1a43b 50%,#d4513b 100%);position:relative;opacity:.95}
+.diffbar .you,.diffbar .them{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;transform:translateX(-50%)}
+.diffbar .you{background:#fff}.diffbar .them{background:#0d0f12;box-shadow:0 0 0 2px #fff}
+.diffrow{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.diffrow b{color:var(--fg)}
+.lvlword{font-weight:700}.lv-even{color:#e3c16a}.lv-tough{color:#f07a62}.lv-good{color:#6fd896}
+.primary{width:100%;background:var(--red);border-radius:11px;padding:13px 14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.primary b{font:800 22px/1 'Barlow Condensed';letter-spacing:.6px;text-transform:uppercase}.primary small{font-size:12px;opacity:.85}
+.primary:active{background:var(--red2)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
+.sh h3{margin:0;font:700 12px/1 Inter;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}.sh span{font-size:12px;color:var(--dim)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;text-align:left;display:flex;flex-direction:column;min-width:0}
+.tile .art{height:92px;background-size:cover;background-position:50% 40%;position:relative}
+.tile .art .pz{position:absolute;right:7px;bottom:7px;background:rgba(10,12,14,.85);font-weight:700;font-size:12px;padding:3px 6px;border-radius:5px}
+.tile .tb{padding:9px 10px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.tile .nm{font:800 17px/1.05 'Barlow Condensed';text-transform:uppercase}
+.tile .pl{font-size:12px;color:#c8ced6;line-height:1.3}
+.mini{height:5px;border-radius:3px;background:#262b33;position:relative;margin-top:3px}.mini i{position:absolute;top:0;bottom:0;left:0;border-radius:3px}
+.tile .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.tile.sel{outline:2px solid #f4f5f7}
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mv{background:var(--panel);border:1px solid var(--rule);border-radius:11px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;text-align:center}
+.mv svg{width:22px;height:22px;stroke:#d7dce3;fill:none;stroke-width:1.7}
+.mv small{color:var(--mute);font-weight:500;font-size:11px}
+.ghost{border:1px solid #3a414b;border-radius:10px;padding:10px 12px;font-weight:600;text-align:center}
+/* sheet */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end}
+.veil[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;border-top:1px solid var(--rule)}
+.sheet .art{height:170px;background-size:cover;background-position:50% 45%;position:relative}
+.sheet .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,18,0) 40%,rgba(13,15,18,1) 100%)}
+.sheet .close{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(10,12,14,.8);font-size:18px;line-height:34px;text-align:center}
+.sheet .ttl{position:absolute;left:16px;bottom:6px;z-index:2;font:italic 800 30px/1 'Barlow Condensed';text-transform:uppercase}
+.sheet .body{padding:10px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.rows{background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--rule);font-size:13px}.r:first-child{border-top:0}
+.r span{color:var(--mute)}.r b{text-align:right}
+.toast{position:absolute;left:14px;right:14px;bottom:16px;z-index:40;background:#f4f5f7;color:#0d0f12;border-radius:12px;padding:12px 14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+/* shop */
+.seg{display:flex;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:3px}
+.seg button{flex:1;padding:8px 0;border-radius:8px;font-weight:600;font-size:13px;color:var(--mute)}.seg button.on{background:#2a3038;color:var(--fg)}
+.mine{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.mine .pic{height:118px;background:#0b0c0e center/contain no-repeat}
+.mine .tx{padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.mine .nm{font:800 24px/1 'Barlow Condensed';text-transform:uppercase}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid #39404a;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;color:#d8dde4;display:flex;gap:5px;align-items:center}.chip small{color:var(--mute);font-weight:500}
+.pick{background:linear-gradient(180deg,#1b1f25,#15181c);border:1px solid #3a414b;border-radius:14px;overflow:hidden}
+.pick .hd{display:flex;gap:12px;padding:12px 14px 0;align-items:center}
+.pick .pic{width:118px;height:74px;flex:none;background:#0b0c0e center/cover no-repeat;border-radius:9px}
+.pick .nm{font:800 20px/1.05 'Barlow Condensed';text-transform:uppercase}
+.pick .body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.vs{display:flex;flex-direction:column;gap:6px}
+.vsl{display:flex;gap:8px;align-items:flex-start;font-size:13px}.vsl i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
+.up i{background:#1f4d33;color:#7be2a3}.dn i{background:#4d2420;color:#f39a8c}.eq i{background:#2a2f37;color:#c9ced6}
+.list{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.it{display:flex;gap:10px;align-items:center;padding:10px 10px 10px 10px;border-top:1px solid var(--rule);text-align:left;width:100%}.it:first-child{border-top:0}
+.it .th{width:64px;height:42px;flex:none;border-radius:7px;background:#0b0c0e center/cover no-repeat;display:grid;place-items:center}
+.it .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.it .mid b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .mid span{font-size:12px;color:var(--mute)}
+.act{flex:none;min-width:92px;text-align:center;border-radius:9px;padding:8px 8px;font-size:12px;font-weight:700}
+.act.eq{border:1px solid #f4f5f7}
+.act.buy{border:1px solid #3a414b}
+.act.on{background:#253a2c;color:#88e0a8}
+.act.lock{color:var(--mute);font-weight:600;font-size:11px;line-height:1.25;min-width:96px;padding:6px 4px}
+.it.locked .th{opacity:.45}.it.locked .mid b{color:#aab1bb}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .col{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;min-width:0}
+.cmp .col .pic{height:70px;background:#0b0c0e center/cover no-repeat}
+.cmp .col .nm{padding:8px 10px 0;font:800 16px/1.05 'Barlow Condensed';text-transform:uppercase}
+.cmp .col .k{padding:2px 10px 10px;font-size:11px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute)}
+.before{width:100%;display:block}
+.bf{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.bf p{margin:0;color:var(--mute);font-size:12px}
+</style>
+
+<div class="stage">
+  <div class="switch" role="tablist" aria-label="Prototype">
+    <button data-v="new" class="on">New</button><button data-v="today">Today (live 4.32)</button>
+  </div>
+  <div class="phone" id="phone">
+    <div class="top"><span class="logo">TOPS</span><span class="who">Hayden<small>Lv 6</small></span><span class="bank" id="bank">$240</span></div>
+    <nav class="tabs" id="tabs"><button data-t="circuit" class="on">Circuit</button><button data-t="money">Money</button><button data-t="shop">Shop</button><button data-t="locker">Locker</button><button data-t="practice">Practice</button></nav>
+    <div class="scr" id="scr"></div>
+    <div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+</div>
+
+<script>
+const A = __ASSETS__;
+const ME = { avg: 62, lv: 6, bank: 240, pts: 60, need: 150, nights: 2 };
+const EV = [
+  { id: 'rsa', n: 'RSA Club Night', art: A.clubnight, pos: '50% 40%', where: 'Henderson RSA', field: 8, fmt: 'Best of 3, knockout', avg: 64, prize: 195, pts: 80, entry: 20, travel: 10,
+    plain: 'Small field. A win puts you on 140 of 150.', short: 'Best chance of a win' },
+  { id: 'inter', n: 'Interclub', art: A.interclub, pos: '50% 30%', where: 'Auckland Association · away', field: 16, fmt: 'Best of 3, knockout', avg: 66, prize: 335, pts: 120, entry: 15, travel: 20,
+    plain: 'Bigger points, a step tougher. Away trip.', short: 'Big points, tougher' },
+  { id: 'open', n: 'Waitākere Open', art: A.open, pos: '50% 35%', where: 'Henderson RSA', field: 32, fmt: 'Best of 3, knockout', avg: 67, prize: 840, pts: 260, entry: 30, travel: 10, jump: true,
+    plain: 'Win it and you move straight up to the Opens. Five wins in a row.', short: 'Win it, you move up' }
+];
+const BEST = 'rsa';
+const DARTS = [
+  { id: 'assassin', n: 'Harrows Club Brass', g: 22, img: A.d_assassin, lv: 1, price: 0, own: true, grip: 'smooth brass', group: 0, forgive: 0, steady: 0, line: 'Brass starter. Where everyone begins.' },
+  { id: 'neutron', n: 'Winmau Neutron', g: 23, img: null, lv: 4, price: 45, grip: 'ringed brass', group: 1, forgive: 1, steady: 1, line: 'Ringed grip. Honest and cheap.' },
+  { id: 'corexl', n: 'Unicorn Core XL', g: 22, img: null, lv: 6, price: 70, grip: 'light rings', group: 2, forgive: 1, steady: 2, line: 'Entry tungsten. The first real step up.' },
+  { id: 'supergrip', n: 'Harrows Supergrip Ultra', g: 22, img: A.d_supergrip, lv: 8, price: 95, grip: 'micro-grip', group: 2, forgive: 2, steady: 2, line: 'Micro-grip tungsten. Stacks well.' },
+  { id: 'razor', n: 'Red Dragon Razor Edge', g: 24, img: A.d_razor, lv: 15, price: 120, grip: 'sharp razor', group: 3, forgive: 2, steady: 3, line: 'Sharp grip, heavier, holds its line.' },
+  { id: 'vapor8', n: 'Target Vapor8', g: 21, img: A.d_vapor8, lv: 18, price: 150, grip: 'slim, light rings', group: 3, forgive: 2, steady: 2, line: 'Slim and light. Loves the treble.' },
+  { id: 'zen', n: 'Shot Zen Jutsu', g: 23, img: A.d_zen, lv: 25, price: 170, grip: 'balanced', group: 3, forgive: 3, steady: 3, line: 'Kiwi-made. Balanced in every way.' },
+  { id: 'littler', n: 'Target Luke Littler Gen 1', g: 23, img: A.d_littler, lv: 40, price: 300, grip: 'grip everywhere', group: 4, forgive: 3, steady: 3, line: "The Nuke's own." }
+];
+const SETUP = {
+  shafts: [{ n: 'Target Pro Grip medium', d: '41 mm. The default.', own: true, on: true }, { n: 'Harrows Supergrip short', d: '35 mm. Flatter flight, steadier.', own: true }, { n: 'Winmau Prism long', d: '48 mm. Forgiving release.', price: 25 }, { n: 'L-Style Carbon medium', d: 'Stiff carbon. Steadier.', price: 60, lv: 10 }],
+  flights: [{ n: 'Target Pro Ultra No.2', d: 'Standard shape. Stable.', own: true, on: true }, { n: 'L-Style L1 Slim', d: 'Tighter groups when you time it.', price: 30 }, { n: 'Winmau Prism Alpha Kite', d: 'More forgiving release.', price: 30 }, { n: 'Harrows Retina Pear', d: 'Between standard and slim.', price: 30 }],
+  points: [{ n: 'Steel point 32 mm', d: 'The default.', own: true, on: true }, { n: 'Target Swiss point 41 mm', d: 'Sits deeper, fewer bounce-outs.', price: 40 }, { n: 'Winmau Diamond black', d: 'Grip-cut.', price: 70, lv: 12 }, { n: 'Target Titanium gold', d: 'Shines on stage.', price: 150, lv: 20 }]
+};
+let view = 'new', tab = 'circuit', shopSeg = 'darts', equipped = 'assassin', owned = new Set(['assassin']);
+const $ = s => document.querySelector(s);
+const money = n => '$' + n.toLocaleString();
+function level(ev) { const g = ev.avg - ME.avg; return g <= -2 ? ['Good chance', 'lv-good'] : g <= 3 ? ['Even', 'lv-even'] : g <= 5 ? ['Tougher', 'lv-tough'] : ['Tough', 'lv-tough']; }
+const pct = v => Math.max(4, Math.min(96, (v - 45) / (85 - 45) * 100));
+function diff(ev) { const [w, c] = level(ev);
+  return `<div class="diff"><div class="diffrow"><span>How hard</span><span class="lvlword ${c}">${w}</span></div>
+    <div class="diffbar"><i class="you" style="left:${pct(ME.avg)}%"></i><i class="them" style="left:${pct(ev.avg)}%"></i></div>
+    <div class="diffrow"><span>You average <b>${ME.avg}</b></span><span>They average <b>${ev.avg}</b></span></div></div>`; }
+function mini(ev) { const [w, c] = level(ev), col = c === 'lv-good' ? '#3fbf6a' : c === 'lv-even' ? '#d1a43b' : '#d4513b', g = Math.max(10, Math.min(100, 50 + (ev.avg - ME.avg) * 8));
+  return `<div class="meta"><span class="lvlword ${c}">${w}</span><span>they avg ${ev.avg}</span></div><div class="mini"><i style="width:${g}%;background:${col}"></i></div>`; }
+function progStrip() { const gain = EV.find(e => e.id === BEST).pts;
+  return `<div class="prog"><div class="row"><span class="lvname">Club</span><span class="lvof">Level 2 of 7</span><span class="num">${ME.pts} <small>/ ${ME.need} to move up</small></span></div>
+    <div class="bar"><i class="gain" style="width:${Math.min(100, (ME.pts + gain) / ME.need * 100)}%;opacity:.35"></i><i style="width:${ME.pts / ME.need * 100}%"></i></div>
+    <span class="hint">Next: <b style="color:#fff">Regional Opens</b> · your best 6 nights count · the green shows a win tonight</span></div>`; }
+function circuitNew() {
+  const b = EV.find(e => e.id === BEST), others = EV.filter(e => e.id !== BEST);
+  return progStrip() + `<div class="pad">
+    <div class="sh"><h3>Your best move this week</h3><span>Week 1</span></div>
+    <div class="best"><div class="art" style="background-image:url(${b.art});background-position:${b.pos}"><span class="tag">Best move</span><span class="ttl">${b.n}</span></div>
+      <div class="body"><span class="why">${b.plain}</span>
+        <div class="facts"><div class="fact"><b>${money(b.prize)}</b><span>to the winner</span></div><div class="fact"><b>+${b.pts}</b><span>points for a win</span></div><div class="fact"><b>${money(b.entry + b.travel)}</b><span>to enter</span></div></div>
+        ${diff(b)}
+        <button class="primary" data-book="${b.id}"><b>Book it · ${money(b.entry + b.travel)}</b><small>Leaves ${money(ME.bank - b.entry - b.travel)} in your budget</small></button>
+      </div></div>
+    <div class="sh"><h3>Also on this week</h3><span>Tap for details</span></div>
+    <div class="tiles">${others.map(e => `<button class="tile" data-ev="${e.id}"><div class="art" style="background-image:url(${e.art});background-position:${e.pos}"><span class="pz">${money(e.prize)}</span></div>
+      <div class="tb"><span class="nm">${e.n}</span><span class="pl">${e.short}</span>${mini(e)}</div></button>`).join('')}</div>
+    <div class="sh"><h3>Your season</h3></div>
+    <div class="moves">
+      <button class="mv" data-go="results"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results<small>2 nights</small></button>
+      <button class="mv" data-go="ladder"><svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/></svg>Ladder<small>2 of 7</small></button>
+      <button class="mv" data-go="leg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M21 12h-3"/></svg>Best leg<small>18 darts</small></button>
+      <button class="mv" data-go="troph"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></svg>Trophies<small>1 shield</small></button>
+    </div>
+  </div>`; }
+function evSheet(id) { const e = EV.find(x => x.id === id), cost = e.entry + e.travel;
+  $('#sheet').innerHTML = `<div class="art" style="background-image:url(${e.art});background-position:${e.pos}"><button class="close" data-close aria-label="Close">×</button><span class="ttl">${e.n}</span></div>
+  <div class="body"><span class="why">${e.plain}</span>${diff(e)}
+    <div class="rows"><div class="r"><span>Win it</span><b>${money(e.prize)} · +${e.pts} points${e.jump ? ' · you move up' : ''}</b></div>
+      <div class="r"><span>Every round you win</span><b>Points and a bigger share of the prize</b></div>
+      <div class="r"><span>The draw</span><b>${e.field} players · ${e.fmt}</b></div>
+      <div class="r"><span>Where</span><b>${e.where}</b></div>
+      <div class="r"><span>Cost</span><b>${money(e.entry)} entry + ${money(e.travel)} travel</b></div></div>
+    <button class="primary" data-book="${e.id}"><b>Book it · ${money(cost)}</b><small>Leaves ${money(ME.bank - cost)} in your budget</small></button>
+    <button class="ghost" data-close>Not this week</button></div>`;
+  $('#veil').hidden = false; }
+/* ---------- shop ---------- */
+const dartPic = d => d.img ? `background-image:url(${d.img})` : '';
+const dartGlyph = `<svg viewBox="0 0 64 24" width="56" height="20"><path d="M2 12h16" stroke="#9aa2ad" stroke-width="2"/><rect x="18" y="8" width="20" height="8" rx="3" fill="#6b737e"/><path d="M38 12h10" stroke="#9aa2ad" stroke-width="3"/><path d="M48 12l12-9v18z" fill="#4b525c"/></svg>`;
+function words(a, b) { const out = [];
+  const cmp = (k, up, dn) => { if (b[k] > a[k]) out.push(['up', up]); else if (b[k] < a[k]) out.push(['dn', dn]); };
+  cmp('group', 'Tighter groups when you time it', 'Looser groups');
+  cmp('forgive', 'More forgiving when you let go a touch early or late', 'Less forgiving on a mistimed release');
+  cmp('steady', 'Steadier aim', 'More drift on the aim');
+  if (b.g > a.g) out.push(['eq', `Heavier (${b.g} g vs ${a.g} g): holds its line, needs a firmer throw`]); else if (b.g < a.g) out.push(['eq', `Lighter (${b.g} g vs ${a.g} g): quicker, a softer throw`]);
+  out.push(['eq', `Grip: ${b.grip}`]);
+  return out; }
+function status(d) { if (equipped === d.id) return ['on', 'In your hand'];
+  if (owned.has(d.id)) return ['eq', 'Equip'];
+  if (ME.lv < d.lv) { const n = (d.lv - ME.lv) * 3; return ['lock', `Unlocks at Lv ${d.lv}<br>about ${n} matches`]; }
+  if (ME.bank < d.price) return ['lock', `${money(d.price - ME.bank)} short<br>a Club night win covers it`];
+  return ['buy', `Buy · ${money(d.price)}`]; }
+function bestPick() { const c = DARTS.filter(d => !owned.has(d.id) && ME.lv >= d.lv && ME.bank >= d.price); return c.sort((a, b) => b.group + b.steady + b.forgive - (a.group + a.steady + a.forgive))[0]; }
+function shopNew() {
+  const cur = DARTS.find(d => d.id === equipped), pk = bestPick();
+  let h = `<div class="pad"><div class="seg"><button data-seg="darts" class="${shopSeg === 'darts' ? 'on' : ''}">Darts</button><button data-seg="shafts" class="${shopSeg === 'shafts' ? 'on' : ''}">Shafts</button><button data-seg="flights" class="${shopSeg === 'flights' ? 'on' : ''}">Flights</button><button data-seg="points" class="${shopSeg === 'points' ? 'on' : ''}">Points</button></div>`;
+  if (shopSeg === 'darts') {
+    h += `<div class="sh"><h3>In your hand</h3><span>Tap a part to change it</span></div>
+    <div class="mine"><div class="pic" style="${dartPic(cur)}"></div><div class="tx"><span class="nm">${cur.n} · ${cur.g} g</span><span class="note">${cur.line}</span>
+      <div class="chips"><button class="chip" data-seg="shafts">Shaft <small>medium</small></button><button class="chip" data-seg="flights">Flight <small>standard</small></button><button class="chip" data-seg="points">Point <small>32 mm</small></button></div></div></div>`;
+    if (pk) { const w = words(cur, pk);
+      h += `<div class="sh"><h3>Best for you now</h3><span>Lv ${ME.lv} · ${money(ME.bank)}</span></div>
+      <div class="pick"><div class="hd"><div class="pic" style="${dartPic(pk)}">${pk.img ? '' : dartGlyph}</div><div><span class="nm">${pk.n}<br>${pk.g} g</span></div></div>
+        <div class="body"><span class="note">The biggest step up you can buy today, compared with your ${cur.n}:</span>
+          <div class="vs">${w.map(([k, t]) => `<div class="vsl ${k}"><i>${k === 'up' ? '+' : k === 'dn' ? '−' : '='}</i><span>${t}</span></div>`).join('')}</div>
+          <button class="primary" data-buy="${pk.id}"><b>Buy &amp; equip · ${money(pk.price)}</b><small>Leaves ${money(ME.bank - pk.price)} · try it in Practice first for free</small></button>
+        </div></div>`; }
+    h += `<div class="sh"><h3>All darts</h3><span>Tap one to compare</span></div><div class="list">${DARTS.map(d => { const [k, t] = status(d);
+      return `<div class="it ${k === 'lock' ? 'locked' : ''}" role="button" data-cmp="${d.id}"><div class="th" style="${dartPic(d)}">${d.img ? '' : dartGlyph}</div>
+        <div class="mid"><b>${d.n}</b><span>${d.g} g · ${d.line}</span></div>
+        <button class="act ${k}" ${k === 'eq' ? `data-equip="${d.id}"` : `data-cmp="${d.id}"`}>${t}</button></div>`; }).join('')}</div>
+      <p class="note">Darts change how a throw feels and looks. Your timing does the rest.</p>`;
+  } else {
+    const L = SETUP[shopSeg];
+    h += `<div class="sh"><h3>${shopSeg}</h3><span>One tap to swap</span></div><div class="list">${L.map((s, i) => { let k, t;
+        if (s.on) { k = 'on'; t = 'In use'; } else if (s.own) { k = 'eq'; t = 'Use'; } else if (s.lv && ME.lv < s.lv) { k = 'lock'; t = `Unlocks at Lv ${s.lv}`; } else { k = 'buy'; t = `Buy · ${money(s.price)}`; }
+        return `<div class="it ${k === 'lock' ? 'locked' : ''}"><div class="th">${dartGlyph}</div><div class="mid"><b>${s.n}</b><span>${s.d}</span></div><button class="act ${k}" data-part="${i}">${t}</button></div>`; }).join('')}</div>
+      <p class="note">Every part fits every dart. What you swap stays on until you change it.</p>`;
+  }
+  return h + `</div>`; }
+function cmpSheet(id) { const a = DARTS.find(d => d.id === equipped), b = DARTS.find(d => d.id === id); const [k, t] = status(b), w = words(a, b);
+  const btn = k === 'buy' ? `<button class="primary" data-buy="${b.id}"><b>Buy &amp; equip · ${money(b.price)}</b><small>Leaves ${money(ME.bank - b.price)} in your budget</small></button>`
+    : k === 'eq' ? `<button class="primary" data-equip="${b.id}"><b>Equip</b><small>Swap it in now</small></button>`
+    : k === 'on' ? `<div class="ghost">This is the dart in your hand</div>` : `<div class="ghost" style="color:#c9ced6">${t.replace('<br>', ' · ')}</div>`;
+  $('#sheet').innerHTML = `<div style="position:relative;padding:16px 16px 0"><button class="close" data-close aria-label="Close" style="position:absolute;right:12px;top:12px">×</button><span class="kick">Compare</span></div>
+    <div class="body"><div class="cmp"><div class="col"><div class="pic" style="${dartPic(a)}"></div><div class="nm">${a.n}</div><div class="k">Yours · ${a.g} g</div></div>
+      <div class="col"><div class="pic" style="${dartPic(b)}">${b.img ? '' : ''}</div><div class="nm">${b.n}</div><div class="k">${b.g} g · ${b.price ? money(b.price) : 'free'} · Lv ${b.lv}</div></div></div>
+      <div class="vs">${a.id === b.id ? '<div class="vsl eq"><i>=</i><span>Same dart</span></div>' : w.map(([k, t]) => `<div class="vsl ${k}"><i>${k === 'up' ? '+' : k === 'dn' ? '−' : '='}</i><span>${t}</span></div>`).join('')}</div>
+      ${btn}${k !== 'on' && k !== 'lock' ? '<button class="ghost" data-try>Try 3 darts with it in Practice · free</button>' : ''}</div>`;
+  $('#veil').hidden = false; }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  $('#bank').textContent = money(ME.bank);
+  const s = $('#scr');
+  if (view === 'today') { s.innerHTML = `<div class="bf"><p>Live 4.32 today, for comparison. Tap “New” above for the redesign.</p><img class="before" src="${tab === 'shop' ? A.today_shop : A.today_circuit}" alt="Today's ${tab} screen"></div>`; return; }
+  s.innerHTML = tab === 'circuit' ? circuitNew() : tab === 'shop' ? shopNew() : `<div class="pad"><div class="ghost">${tab[0].toUpperCase() + tab.slice(1)} is redesigned in a later round. Try Circuit and Shop.</div></div>`; }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[role=button]'); if (!t) return;
+  if (t.dataset.v) { view = t.dataset.v; document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === t)); $('#veil').hidden = true; render(); return; }
+  if (t.dataset.t) { tab = t.dataset.t; $('#veil').hidden = true; render(); $('#scr').scrollTop = 0; return; }
+  if (t.hasAttribute('data-close')) { $('#veil').hidden = true; return; }
+  if (t.dataset.ev) { evSheet(t.dataset.ev); return; }
+  if (t.dataset.book) { const ev = EV.find(x => x.id === t.dataset.book); $('#veil').hidden = true; toast(`Booked: ${ev.n}. Your first match is up next.`); return; }
+  if (t.dataset.go) { toast({ results: 'Results: your nights so far', ladder: 'The 7 levels, from Pub to the Palace', leg: 'Best leg board: you, Lee, David and the rest', troph: 'Your cabinet: Kauri Cup shield' }[t.dataset.go]); return; }
+  if (t.dataset.seg) { shopSeg = t.dataset.seg; render(); return; }
+  if (t.dataset.equip) { equipped = t.dataset.equip; $('#veil').hidden = true; render(); toast('Equipped. It’s in your hand for the next match.'); e.stopPropagation(); return; }
+  if (t.dataset.buy) { const d = DARTS.find(x => x.id === t.dataset.buy); ME.bank -= d.price; owned.add(d.id); equipped = d.id; $('#veil').hidden = true; render(); toast(`${d.n} bought and in your hand.`); return; }
+  if (t.dataset.part != null) { const L = SETUP[shopSeg], s = L[+t.dataset.part]; if (s.lv && ME.lv < s.lv) { toast(`Unlocks at Lv ${s.lv}. You're Lv ${ME.lv}.`); return; }
+    if (!s.own) { if (ME.bank < s.price) { toast(`${money(s.price - ME.bank)} short`); return; } ME.bank -= s.price; s.own = true; }
+    L.forEach(x => x.on = false); s.on = true; render(); toast(`${s.n} on.`); return; }
+  if (t.hasAttribute('data-try')) { toast('Practice opens with this dart. Nothing is charged.'); return; }
+  if (t.dataset.cmp) { cmpSheet(t.dataset.cmp); return; }
+});
+$('#veil').addEventListener('click', e => { if (e.target.id === 'veil') $('#veil').hidden = true; });
+render();
+</script>
