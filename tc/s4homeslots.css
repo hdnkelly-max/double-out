@@ -64,7 +64,7 @@
 #rbApp .s4hs-sh .hs-tl small{font:800 11px/1 Inter,system-ui,sans-serif;color:#EBD3A3}
 #rbApp .s4hs-sh .hs-tl.hs-equipped small{color:#9be29b}
 #rbApp .s4hs-sh .hs-ac .ok{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 10px}#rbApp .s4hs-sh .hs-ac .ok b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em}#rbApp .s4hs-sh .hs-ac .ok small{font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;opacity:.92}
-#rbApp .s4hs-sh .hs-ac .ok:disabled{background:#2a2d34;color:#a3a6ad;cursor:default}
+#rbApp .s4hs-sh .ok:disabled{background:#2a2d34;color:#a3a6ad;cursor:default}
 
 #rbApp .s4hs-sh.rn .ba span{aspect-ratio:2/1}
 #rbApp .s4hs-sh p.why{color:#EBD3A3}
