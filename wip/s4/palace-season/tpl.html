@@ -1,0 +1,189 @@
+<title>Palace Season</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#0c0d10;--card:#14151a;--card2:#1e2026;--line:#2b2d34;--ink:#f4f1ea;--mut:#a9a7a2;--dim:#6f6d69;--red:#e1262d;--gold:#f2c14e;
+  --hd:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--hb:Inter,system-ui,-apple-system,sans-serif;
+  --c-pl:#a35cff;--c-wc:#2bb3a3;--c-pt:#8d96a6;--c-eu:#3d8bff;--c-gs:#f2c14e;--c-wo:#e1262d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--hb)}
+.wrap{max-width:430px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 12px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;
+  background:radial-gradient(120% 60% at 50% -10%,#3a1418 0%,rgba(12,13,16,0) 60%),var(--bg)}
+/* HUD (same as the town) */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{display:flex;align-items:center;gap:10px;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:6px 12px 6px 6px}
+.badge .lv{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1c1d22;border:3px solid var(--wo,#e1262d);font:800 12px/1 var(--hd);letter-spacing:.4px;color:#fff;text-transform:uppercase}
+.badge b{display:block;font:italic 800 22px/1 var(--hd);letter-spacing:.3px}.badge b:after{content:"";display:block;width:30px;height:3px;background:var(--red);margin-top:2px;border-radius:2px}
+.badge small{display:block;font:700 11px/1 var(--hb);letter-spacing:1.4px;color:var(--mut);text-transform:uppercase;margin-top:4px}
+.bank{display:flex;align-items:center;gap:8px;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:0 14px;height:50px;font:800 24px/1 var(--hd)}
+.bank i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#c9971f);display:inline-block}
+/* title */
+.ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.ttl h1{margin:0;font:italic 800 40px/.9 var(--hd);text-transform:uppercase;letter-spacing:.3px}
+.ttl h1 small{display:block;font:700 12px/1 var(--hb);font-style:normal;letter-spacing:1.6px;color:var(--gold);margin-bottom:6px}
+.ttl .wk{text-align:right;font:800 28px/1 var(--hd)}.ttl .wk small{display:block;font:700 11px/1 var(--hb);letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;margin-bottom:3px}
+/* the year strip */
+.year{background:var(--card);border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.lane{display:grid;grid-template-columns:repeat(52,1fr);gap:1.5px;height:26px;position:relative}
+.lane.sm{height:12px}
+.lane i{display:block;border-radius:2px;background:#22242a;position:relative}
+.lane i.pl{background:var(--c-pl)}.lane i.wc{background:var(--c-wc)}.lane i.gs{background:var(--c-gs)}.lane i.wo{background:var(--c-wo)}
+.lane i.pt{background:var(--c-pt)}.lane i.eu{background:var(--c-eu)}.lane i.both{background:linear-gradient(180deg,var(--c-eu) 50%,var(--c-pt) 50%)}
+.lane i.past{opacity:.28}
+.lane i.cup:after{content:"";position:absolute;left:50%;top:-14px;width:16px;height:16px;margin-left:-8px;background:no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8' fill='none' stroke='%23f2c14e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.now{position:relative;height:0}
+.now span{position:absolute;top:-3px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:800 11px/1 var(--hb);letter-spacing:.8px;color:#fff;text-transform:uppercase}
+.now span:before{content:"";width:2px;height:58px;background:#fff;margin-top:-50px;margin-bottom:3px;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.months{display:grid;grid-template-columns:repeat(12,1fr);font:700 10px/1 var(--hb);color:var(--dim);letter-spacing:.6px;margin-top:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 12px;font:600 11px/1 var(--hb);color:var(--mut)}
+.key span{display:flex;align-items:center;gap:5px}.key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* next up */
+.next{position:relative;border-radius:22px;overflow:hidden;background:var(--card)}
+.next .art{height:190px;background:#000 center 28%/cover no-repeat;position:relative}
+.next .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,21,26,0) 30%,rgba(20,21,26,.97) 100%)}
+.next .ch{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:6px}
+.chip{font:800 11px/1 var(--hb);letter-spacing:.9px;text-transform:uppercase;padding:6px 8px;border-radius:6px;background:var(--red);color:#fff}
+.chip.g{background:rgba(10,10,12,.72)}.chip.gd{background:var(--gold);color:#14151a}
+.next .nm{position:absolute;left:16px;right:16px;bottom:10px;z-index:2;font:italic 800 32px/.95 var(--hd);text-transform:uppercase}
+.next .nm small{display:block;font:600 13px/1.2 var(--hb);font-style:normal;color:#dcd9d2;text-transform:none;margin-top:4px}
+.nb{padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{background:var(--card2);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.fact svg{width:22px;height:22px;color:var(--ink)}.fact b{font:800 16px/1 var(--hd);letter-spacing:.3px;text-transform:uppercase}.fact small{font:600 11px/1.1 var(--hb);color:var(--mut)}
+.why{display:flex;gap:10px;align-items:flex-start;background:#1f1b12;border:1px solid #3a3220;border-radius:14px;padding:10px 12px;font:600 14px/1.35 var(--hb);color:#f3e6c4}
+.why svg{width:20px;height:20px;flex:none;color:var(--gold);margin-top:1px}
+.why.big{background:#2a1214;border-color:#5a1f24;color:#ffd9d9}.why.big svg{color:#ff6b70}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 22px/1 var(--hd);letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.btn small{font:600 12px/1.3 var(--hb);letter-spacing:0;text-transform:none;opacity:.92}
+.btn.gh{background:none;border:1.5px solid #383a43;color:var(--ink);font:600 15px/1 var(--hb);text-transform:none;min-height:46px}
+/* coming up */
+.lbl{display:flex;justify-content:space-between;font:700 11px/1 var(--hb);letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.up{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;border-left:4px solid var(--c,#555)}
+.row .th{width:52px;height:52px;border-radius:10px;background:#000 center 25%/cover}
+.row b{display:block;font:800 18px/1.05 var(--hd);text-transform:uppercase;letter-spacing:.2px}.row small{display:block;font:600 12px/1.25 var(--hb);color:var(--mut);margin-top:3px}
+.row .wk{text-align:right;font:800 22px/1 var(--hd)}.row .wk small{font:700 10px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;margin-top:3px}
+.row.wo{background:linear-gradient(90deg,#2a1214,var(--card) 70%)}
+/* finale */
+.fin{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#3a1418,#1b0e10);border:1px solid #5a1f24;border-radius:18px;padding:12px}
+.fin .th{width:64px;height:64px;border-radius:12px;background:#000 center 20%/cover;flex:none}
+.fin b{display:block;font:italic 800 22px/1 var(--hd);text-transform:uppercase}.fin small{display:block;font:600 12px/1.3 var(--hb);color:#f0c9c9;margin-top:4px}
+.fin .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}.fin .bar i{display:block;height:100%;background:linear-gradient(90deg,#e1262d,#ff8a5c)}
+.sofar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sofar div{background:var(--card);border-radius:12px;padding:9px 10px}.sofar b{display:block;font:800 22px/1 var(--hd);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sofar small{display:block;font:600 11px/1.2 var(--hb);color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:66px;margin-top:4px}
+.track .blk{position:absolute;top:22px;height:28px;border-radius:8px;background:var(--c-pl);border:2px solid transparent;color:#fff;font:800 11px/1 var(--hb);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;overflow:hidden;cursor:pointer;padding:0 6px}
+.track .pin{position:absolute;top:8px;transform:translateX(-30%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.track .pin:before{content:"";order:2;width:12px;height:28px;border-radius:5px;background:var(--c);border:2px solid transparent;margin-top:2px}
+.track .pin span{order:1;font:800 10px/1 var(--hb);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;color:var(--mut)}
+.track .pin svg{position:absolute;top:34px;width:12px;height:12px;color:#14151a}
+.track .pin.wc{--c:var(--c-wc)}.track .pin.gs{--c:var(--c-gs)}.track .pin.wo{--c:var(--c-wo)}.track .pin.wo span{color:#ff8a8e}
+.track .pin.wo{transform:translateX(-70%);top:22px}.track .pin.wo span{order:3;margin-top:3px}.track .pin.wo:before{margin-top:0}.track .pin.wo svg{top:8px}
+.track .sel,.track .pin.sel:before{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.track .past{opacity:.3}
+.track .yn{position:absolute;top:14px;bottom:-14px;width:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6);pointer-events:none}
+.track .yn span{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font:800 10px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;color:#fff}
+.tour{display:grid;grid-template-columns:repeat(52,1fr);gap:1.5px;height:6px;margin-top:6px}.tour i{border-radius:2px;background:transparent}.tour i.pt{background:#4a505b}.tour i.eu{background:#2c568f}.tour i.past{opacity:.3}
+.win{display:flex;gap:10px;align-items:center;font:600 14px/1.3 var(--hb);color:#f3e6c4}.win svg{width:22px;height:22px;flex:none;color:var(--gold)}.win b{color:#fff}
+.cost{display:flex;justify-content:space-between;font:600 13px/1 var(--hb);color:var(--mut);padding:2px 2px 0}.cost b{color:#fff}
+button.row,button.fin{width:100%;text-align:left;color:inherit;border-top:0;border-right:0;border-bottom:0;cursor:pointer;font:inherit}
+button.fin{border:1px solid #5a1f24}
+/* prototype scrub */
+.proto{display:flex;gap:10px;align-items:center;border-top:1px dashed #3a3c44;padding-top:12px;font:600 12px/1.2 var(--hb);color:var(--mut)}
+.proto input{flex:1;accent-color:var(--red)}
+</style>
+<div class="wrap" id="app"></div>
+<script>__CIRCUIT__</script>
+<script>
+{
+'use strict';
+const A=__ASSETS__, C=window.TOPS_CIRCUIT; C.setS4(true);
+const $=s=>document.querySelector(s);
+const LV=C.LEVELS.findIndex(l=>l.id==='palace'), PAL=C.LEVELS[LV];
+/* one colour and one short label per event family; copy is Experience's, numbers are Career's (tc/circuit.js) */
+const FAM={pl_night:['pl','Premier League'],wc_pairs:['wc','World Cup'],pt_floor:['pt','Pro Tour'],pt_euro:['eu','Euro Tour'],grand_slam:['gs','Grand Slam'],worlds:['wo','Worlds']};
+const WHY={pl_night:'Eight of the best, one night. Play for money and titles.',
+  wc_pairs:'Wear the fern with a mate. Pairs, once a year.',
+  pt_floor:'128 on the floor. Matches and money every fortnight.',
+  pt_euro:'48 players in Germany. Bigger purse, same stakes.',
+  grand_slam:'Groups of four first. Lose one and you’re still alive.',
+  worlds:'The only one that moves you. Win it: Champion’s Year. Lose: back to the DPNZ Tour.'};
+const ICO={people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>',
+  pair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c0-3 2.5-5.5 5.5-5.5S13.5 17 13.5 20M10.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>',
+  legs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+  sets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="5" height="14" rx="1.5"/><rect x="10" y="5" width="5" height="14" rx="1.5"/><rect x="17" y="5" width="4" height="14" rx="1.5"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'};
+const money=n=>n>=1000?'$'+Math.round(n/1000)+'k':'$'+n;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* the career this screen reads (a real circuit save in the game); ?week= scrubs the prototype */
+const qWeek=+(location.search.match(/week=(\d+)/)||[])[1]||9;
+let c=C.newCareer({level:LV,week:52+qWeek,bank:4860,card:true});
+/* a week "starts" an event when it's on (Career's onWeek) and it's the first week of that event's window */
+const starts=(e,w)=>C.onWeek(c,e,w)&&(e.every>=52||(e.span?(((w-1)%52+1)-e.span[0])%e.every===0:w%e.every===0));
+function facts(e){const f=e.format||{},out=[];
+  out.push(e.kind==='groupko'?[ICO.grid,'Groups','of 4, then KO']:f.pairs?[ICO.pair,'Pairs','you + a Kiwi']:[ICO.people,e.size,'players']);
+  out.push(f.sets?[ICO.sets,'Sets','first to '+f.sets]:[ICO.legs,'First to '+(f.legs||Math.ceil((PAL.legs||9)/2)),'legs']);
+  out.push([ICO.cash,money(e.purse),'prize pool']);return out}
+const CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>';
+/* prototype stand-in for c.history (the game reads the real one): this year's Palace results so far */
+const DEMO=[[2,'pt_floor','QF'],[4,'pt_euro','W'],[6,'pl_night','SF'],[8,'pt_floor','L16'],[10,'pl_night','W'],[12,'pt_euro','QF'],[14,'pl_night','F'],[16,'pt_floor','W'],[20,'pl_night','QF'],[23,'wc_pairs','SF'],[28,'pt_euro','L16'],[36,'pt_floor','SF'],[45,'grand_slam','QF']];
+let peek=null;
+function render(){const y0=Math.floor((c.week-1)/52)*52,wy=c.week-y0;
+  const evs=PAL.events.filter(e=>!e.s4||C.isS4());
+  const W=Array.from({length:52},(_,k)=>evs.filter(e=>starts(e,y0+k+1)).map(e=>e.id));
+  const rank=id=>['worlds','grand_slam','wc_pairs','pl_night','pt_euro','pt_floor'].indexOf(id);
+  const BIG=['pl_night','wc_pairs','grand_slam','worlds'];
+  /* hero: a peeked week, else what's on now (Career's calendar), else the next start */
+  let nx=null,inW=0;
+  if(peek&&peek>=wy){const id=W[peek-1].slice().sort((a,b)=>rank(a)-rank(b))[0];if(id){nx=C.eventOf(id);inW=peek-wy}}
+  if(!nx){const cal=C.calendar(c).filter(e=>e.level===LV);nx=cal.slice().sort((a,b)=>rank(a.id)-rank(b.id))[0]||null;inW=0;
+    if(!nx){for(let k=wy;k<52&&!nx;k++){const id=W[k].slice().sort((a,b)=>rank(a)-rank(b))[0];if(id){nx=C.eventOf(id);inW=k+1-wy}}}}
+  /* the next big night after this one (for the skip button) and the coming-up rows */
+  const nextBig=(()=>{for(let k=wy;k<52;k++){const id=W[k].find(x=>BIG.includes(x));if(id&&!(nx&&id===nx.id&&k+1-wy===inW))return {e:C.eventOf(id),w:k+1}}return null})();
+  const ups=[];evs.forEach(e=>{for(let k=wy;k<52;k++)if(W[k].includes(e.id)&&!(nx&&e.id===nx.id&&k+1-wy===inW)){ups.push({e,w:k+1});break}});ups.sort((a,b)=>(BIG.includes(b.e.id)-BIG.includes(a.e.id))||a.w-b.w);
+  /* season so far (c.history in the game) */
+  const done=DEMO.filter(d=>d[0]<wy),titles=done.filter(d=>d[2]==='W').length,prize=done.reduce((a,d)=>a+C.prizeFor(C.eventOf(d[1]),d[2]),0);
+  const order=['W','F','SF','QF','L16'],best=done.slice().sort((a,b)=>order.indexOf(a[2])-order.indexOf(b[2]))[0];
+  /* year strip: the Premier League as one bar, the one-off big nights as pins, the tour as a quiet lane */
+  const pct=w=>((w-1)/52*100).toFixed(2), wd=n=>(n/52*100).toFixed(2);
+  const pl=PAL.events.find(e=>e.id==='pl_night'),plA=pl.span[0],plB=pl.span[1];
+  const pins=['wc_pairs','grand_slam','worlds'].map(id=>{const e=C.eventOf(id),w=e.s4at||52;return {id,w,f:FAM[id][0],lab:{wc_pairs:'World Cup',grand_slam:'Grand Slam',worlds:'Worlds'}[id]}});
+  const sel=peek||(nx?wy+inW:wy);
+  const fin=e=>({W:'Won',F:'Final',SF:'Semi',QF:'QF',L16:'Last 16'})[e]||e;
+  const cost=nx?C.costFor(c,nx):0;
+  $('#app').innerHTML=`<div class="hud"><div class="badge"><span class="lv">Pal</span><span><b>TOPS</b><small>Palace · Wk ${wy}</small></span></div><div class="bank"><i></i>$${c.bank.toLocaleString()}</div></div>
+  <div class="ttl"><h1><small>Your season</small>The Palace</h1><div class="wk"><small>Week</small>${wy}<span style="color:var(--dim)">/52</span></div></div>
+  <div class="sofar"><div><b>${titles}</b><small>titles</small></div><div><b>${money(prize)}</b><small>won this year</small></div><div><b>${best?fin(best[2]):'–'}</b><small>${best?FAM[best[1]][1]:'best finish'}</small></div></div>
+  <div class="year" aria-label="The year at a glance. Tap an event.">
+    <div class="track">
+      <button class="blk pl${plB<wy?' past':''}${sel>=plA&&sel<=plB&&nx&&nx.id==='pl_night'?' sel':''}" style="left:${pct(plA)}%;width:${wd(plB-plA+1)}%" data-w="${Math.max(wy,plA)}">PL nights</button>
+      ${pins.map(p=>`<button class="pin ${p.f}${p.w<wy?' past':''}${sel===p.w?' sel':''}" style="left:${pct(p.w)}%" data-w="${p.w}">${p.id==='worlds'?CUP:''}<span>${p.lab}</span></button>`).join('')}
+      <div class="yn" style="left:${((wy-.5)/52*100).toFixed(2)}%"><span>You</span></div>
+    </div>
+    <div class="tour">${W.map((ids,k)=>`<i class="${ids.includes('pt_euro')?'eu':ids.includes('pt_floor')?'pt':''}${k+1<wy?' past':''}"></i>`).join('')}</div>
+    <div class="months">${MON.map(m=>`<span>${m}</span>`).join('')}</div>
+    <div class="key"><span><i style="background:var(--c-pt)"></i>Pro Tour + <i style="background:var(--c-eu)"></i>Euro Tour every few weeks · tap a big night</span></div>
+  </div>
+  ${nx?`<div class="next"><div class="art" style="background-image:url(${A['ev_'+nx.id]})"><span class="ch"><span class="chip">${inW?`In ${inW} week${inW>1?'s':''}`:'This week'}</span>${nx.id==='worlds'?'<span class="chip gd">Finale</span>':''}${peek?'<button class="chip g" data-a="unpeek">Back to now ×</button>':''}</span>
+      <span class="nm">${nx.n.split(' · ')[0]}<small>${nx.where}</small></span></div>
+    <div class="nb"><div class="facts">${facts(nx).map(([i,b,s])=>`<div class="fact">${i}<b>${b}</b><small>${s}</small></div>`).join('')}</div>
+      <div class="win">${CUP}<span><b>Win it:</b> ${nx.id==='worlds'?'World Champion, and Champion’s Year':'a title for your shelf'} · <b>${money(C.prizeFor(nx,'W'))}</b></span></div>
+      <div class="why${nx.id==='worlds'?' big':''}">${nx.id==='worlds'?ICO.flag:ICO.star}<span>${nx.id==='worlds'?'Lose it and it’s back to the DPNZ Tour.':WHY[nx.id]}</span></div>
+      <div class="cost"><span>Entry + travel <b>${money(cost)}</b></span><span>Leaves <b>$${(c.bank-cost).toLocaleString()}</b></span></div>
+      <button class="btn">${inW?'Book it':nx.id==='worlds'?'Walk on at the Palace':'Play now'}</button>
+      ${nextBig&&!BIG.includes(nx.id)?`<button class="btn gh" data-w="${nextBig.w}">Skip to ${FAM[nextBig.e.id][1]} · week ${nextBig.w}</button>`:''}</div></div>`:''}
+  ${ups.length?`<div class="lbl"><span>Highlights</span><span>weeks away</span></div>`:''}
+  <div class="up">${ups.filter(u=>u.e.id!=='worlds').slice(0,3).map(u=>`<button class="row" style="--c:var(--c-${FAM[u.e.id][0]})" data-w="${u.w}"><span class="th" style="background-image:url(${A['ev_'+u.e.id]})"></span><span><b>${u.e.n.split(' · ')[0]}</b><small>Winner ${money(C.prizeFor(u.e,'W'))}${BIG.includes(u.e.id)?' · big night':''}</small></span><span class="wk">${u.w-wy}<small>wk ${u.w}</small></span></button>`).join('')}</div>
+  ${nx&&nx.id==='worlds'?'':`<button class="fin" data-w="52"><span class="th" style="background-image:url(${A.ev_worlds})"></span><span style="flex:1;text-align:left"><b>The Worlds</b><small>Win it: World Champion</small><div class="bar"><i style="width:${Math.round(wy/52*100)}%"></i></div></span><span style="font:800 26px/1 var(--hd);text-align:right">${52-wy}<small style="display:block;font:700 10px/1 var(--hb);letter-spacing:.8px;color:#f0c9c9">WEEKS</small></span></button>`}
+  <div class="proto">Prototype · week<input type="range" min="1" max="52" value="${wy}" id="wk" aria-label="Week of the year"><b>${wy}</b></div>`;
+  $('#wk').addEventListener('input',e=>{c.week=y0+ +e.target.value;peek=null;render()});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-a]');if(!b)return;if(b.dataset.a==='unpeek'){peek=null;render();return}
+  const wy=(c.week-1)%52+1,w=+b.dataset.w;peek=w<=wy?null:w;render();document.querySelector('.next')&&document.querySelector('.next').scrollIntoView({behavior:'smooth',block:'nearest'})});
+render();
+window.PALACE={career:()=>c,render};
+}
+</script>

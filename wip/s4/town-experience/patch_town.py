@@ -133,6 +133,23 @@ CSS = r'''
 #hint .tm{display:inline-block;margin-left:5px;background:#e1262d;color:#fff;border-radius:5px;padding:2px 5px;font:800 11px/1 var(--hb);vertical-align:2px}
 #card.v{max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px))}
 .foot{position:sticky;bottom:0;margin:0 -14px -16px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(20,21,26,0),#14151a 22%);display:flex;flex-direction:column;gap:8px;z-index:2}
+.hd .sug{font:800 9px/1 var(--hb);letter-spacing:.6px;text-transform:uppercase;color:#14151a;background:#f2c14e;border-radius:4px;padding:3px 4px;margin-top:2px}
+/* first night back */
+#back{position:fixed;inset:0;z-index:10;background:#000 center 30%/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .5s}
+#back:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 10%,rgba(8,8,10,.94) 62%)}
+#back.off{opacity:0;pointer-events:none}
+#back .in{position:relative;max-width:480px;width:100%;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;color:#fff}
+#back .k{font:800 12px/1 var(--hb);letter-spacing:1.6px;text-transform:uppercase;color:#f2c14e}
+#back .big{font:italic 800 64px/.86 var(--hd);text-transform:uppercase}
+#back .ld{font:600 16px/1.35 var(--hb);color:#e6e2da;margin:0}
+.plq{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#3a2414,#24160c);border:3px solid #8a6a3a;border-radius:14px;padding:10px 12px;color:#f2d48a}
+.plq img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #d9b25e;flex:none}
+.plq small{display:block;font:800 10px/1 var(--hb);letter-spacing:1px;text-transform:uppercase;color:#cfa960}.plq b{display:block;font:800 22px/1.05 var(--hd);text-transform:uppercase;color:#fff;margin:3px 0}
+.plq span span{font:600 12px/1.3 var(--hb);color:#e9d3a1}
+#hint .hh{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #e1262d;margin:-26px auto 4px;background:#2a2c33}
+#malsay{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform:translate(-50%,-100%);background:#f7f3ea;color:#1b1c20;border-radius:12px;padding:7px 10px;font:700 13px/1.25 var(--hb);max-width:170px;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
+#malsay small{display:block;font:800 10px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;color:#a0262c;margin-bottom:3px}
+#malsay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#f7f3ea;border-bottom:0}
 .heads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hd{width:auto;padding:10px 4px 9px;font-size:12px}.hd img{width:64px;height:64px}.hd b{font-size:19px}
 .buy{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font:600 14px/1.2 var(--hb);color:#c9c5bc;background:#1e2026;border-radius:14px;padding:12px 14px;align-items:baseline}
 .buy b{font:800 19px/1 var(--hd);color:#fff;text-align:right}.buy .tl{border-top:1px solid #33353c;padding-top:8px}.buy b.tl{color:#6fd896}
@@ -202,10 +219,13 @@ JS = r'''/* ---------- town experience: state + venue sheets (Experience S4) ---
 const IMG=__ASSETS__,ICON=__ICONS__;
 const T0=performance.now();
 const WEEK=+(location.search.match(/week=(\d+)/)||[])[1]===7?7:3;
+/* first night back (Season 3 mate, first S4 load): ?back=1. Career supplies s3Summary + the once-per-account flag (living-circuit HANDOFF.md) */
+const BACK=/back=1/.test(location.search)&&WEEK===3,ME='Hayden',S3={level:'Club',titles:2,bestLeg:15,n180:23};
 const PP={kev:{n:'Kev',f:"Kev 'The Kettle' Marsh",a:46,h:'h_kev',l:"Deano's little brother"},shazza:{n:'Shazza',f:"Shazza 'The Shark'",a:49,h:'h_shazza',l:'Checks out on 2 every time'},
   bigmal:{n:'Big Mal',f:"Big Mal 'The Hammer'",a:52,h:'h_bigmal',l:'Throws angry'},deano:{n:'Deano',f:'Deano Marsh',a:55,h:'h_deano',l:'Your rival'},
   tama:{n:'Tama',f:"Tama 'Te Kaha' Rewiri",a:64,h:'h_tama',l:'Club champ'},jonno:{n:'Jonno',f:'Jonno Bell',a:63,h:'h_jonno',l:'Rings the bell on a 180'},phil:{n:'Phil',f:"Phil 'The Post' Hona",a:66,h:'h_phil',l:'Never smiles'},pete:{n:'Pete',h:'h_pete'},anika:{n:'Anika',h:'h_anika'}};
-const ST=WEEK===7?{tier:'Club',pts:80,next:150,bank:185,wk:7,tonight:{v:'rsa',t:'Club night',s:'Tonight · Tūī Downs RSA',opp:['tama','jonno','phil'],fmt:'501 · best of 5 legs'},rival:'chip',titles:2,tod:'night'}
+const ST=BACK?{tier:'Pub',pts:0,next:75,bank:60,wk:1,tonight:{v:'pub',t:'League night',s:'Tonight · Kauri Arms',opp:['bigmal','shazza','kev'],fmt:'501 · best of 3 legs'},rival:null,titles:0,tod:null}
+  :WEEK===7?{tier:'Club',pts:80,next:150,bank:185,wk:7,tonight:{v:'rsa',t:'Club night',s:'Tonight · Tūī Downs RSA',opp:['tama','jonno','phil'],fmt:'501 · best of 5 legs'},rival:'chip',titles:2,tod:'night'}
                 :{tier:'Pub',pts:12,next:75,bank:60,wk:3,tonight:{v:'pub',t:'League night',s:'Tonight · Kauri Arms',opp:['bigmal','shazza','kev'],fmt:'501 · best of 3 legs'},rival:'pub',titles:1,tod:null};
 if(ST.tod&&!/tod=/.test(location.search)){tod=ST.tod;applyTod()}
 const G={bank:ST.bank,inside:null,near:null,dismissed:null,sel:ST.tonight.opp[0],stake:10,mk:0,home:WEEK===7?1:0,up:{},usel:'board',bets:[]};
@@ -229,8 +249,8 @@ const act=(a,ic,b,s,cls)=>`<button class="act ${cls||''}" data-a="${a}"><span cl
 const isTonight=id=>ST.tonight.v===id;
 /* one card per building: what you can do there, as icons + one line */
 function doorCard(id){G.near=id;let h='';
-  if(id==='pub')h=`${art('pub',isTonight('pub')?'Tonight 7pm':'Open')}<div class="vb"><p class="vl">${isTonight('pub')?'League night is on. Locals at the board.':'Locals at the board. Money matches any night.'}</p><div class="acts">
-    ${isTonight('pub')?act('pick','dart','Tonight’s match','Pick your opponent','main'):''}${act('locals','people','Challenge a local','Friendly, no points')}${act('money','cash','Money match','Deano · $20 a leg')}</div></div>`;
+  if(id==='pub')h=`${art('pub',isTonight('pub')?'Tonight 7pm':'Open')}<div class="vb">${BACK?`<div class="quote"><img alt="" src="${im('h_bigmal')}"><p>“Oi, ${ME}! Board’s free. Loser shouts the jug.”<small>Big Mal, at the door</small></p></div>`:''}<p class="vl">${isTonight('pub')?'League night is on. Locals at the board.':'Locals at the board. Money matches any night.'}</p><div class="acts">
+    ${isTonight('pub')?(BACK?act('play','dart','Play Big Mal','He’s at the door · best of 3 legs','main')+act('pick','people','Pick someone else','Shazza, Kev'):act('pick','dart','Tonight’s match','Pick your opponent','main')):''}${BACK?'':act('locals','people','Challenge a local','Friendly, no points')+act('money','cash','Money match','Deano · $20 a leg')}</div></div>`;
   else if(id==='rsa')h=`${art('rsa',isTonight('rsa')?'Tonight 7pm':'Club',!isTonight('rsa'))}<div class="vb"><p class="vl">${ST.tier==='Pub'?'Club night is members only. You need Club level.':'Club night is on. Best of 5.'}</p><div class="acts">
     ${ST.tier==='Pub'?act('club','lock',`Club night`,`${ST.pts} of 75 pts`,'off'):act('pick','dart','Club night','Pick your opponent','main')}${act('honours','board','Honours board','Every club champion')}</div></div>`;
   else if(id==='tab')h=`${art('tab','Game money only',true)}<div class="vb"><p class="vl">Back your mates and the pros. Never needed to move up.</p>${G.bets.length?`<div class="lbl"><span>Your bets</span><span>settle after the result</span></div><div class="mine">${G.bets.map(x=>`<div><span>$${x.s} · ${x.t}</span><b>pays $${x.r}</b></div>`).join('')}</div>`:''}<div class="acts">${act('bets','ticket','Side bets','3 new this week')}${act('form','people','Form guide','Who’s hot')}</div></div>`;
@@ -250,13 +270,13 @@ function doorCard(id){G.near=id;let h='';
   else h=`<div class="vb" style="padding-top:18px"><p class="vl">The dairy. Pies, Lotto, cold Coke.</p><button class="gh" data-a="close">OK</button></div>`;
   show(h,'door:'+id)}
 function pick(){const v=ST.tonight.v,o=ST.tonight.opp;show(`${art(v,'Tonight 7pm')}<div class="vb"><div class="lbl"><span>Pick your opponent</span><span>avg</span></div>
-  <div class="heads">${o.map(k=>`<button class="hd${G.sel===k?' sel':''}" data-a="sel" data-k="${k}"><img alt="" src="${im(PP[k].h)}"><b>${PP[k].n}</b>${PP[k].a} avg</button>`).join('')}</div>
+  <div class="heads">${o.map(k=>`<button class="hd${G.sel===k?' sel':''}" data-a="sel" data-k="${k}"><img alt="" src="${im(PP[k].h)}"><b>${PP[k].n}</b>${PP[k].a} avg${BACK&&k==='bigmal'?'<span class="sug">Waiting</span>':''}</button>`).join('')}</div>
   <div class="foot"><button class="btn2" data-a="play">Play ${PP[G.sel].n}<small>${ST.tonight.fmt}</small></button></div></div>`,'pick')}
 function walkIn(kind){const o=PP[G.sel];hideSheet();dock.classList.add('off');G.inside='walk';
   const wi=$('walkin');wi.style.backgroundImage=`url(${im('pubwalk')})`;
-  const sl={bigmal:'Fresh meat. Hope you brought a cushion for the landing.',shazza:'I’ll be nice. For one leg.',kev:'Deano says go easy on you. I won’t.',deano:'Twenty bucks says you bottle it.',tama:'Welcome to the club, bro. Mind the step.',jonno:'Every 180 rings the bell. Hope you like bells.',phil:'…'}[G.sel]||'Good luck.';
+  const sl=BACK&&G.sel==='bigmal'?`Back again, ${ME}? Season 4, same old Fridge.`:{bigmal:'Fresh meat. Hope you brought a cushion for the landing.',shazza:'I’ll be nice. For one leg.',kev:'Deano says go easy on you. I won’t.',deano:'Twenty bucks says you bottle it.',tama:'Welcome to the club, bro. Mind the step.',jonno:'Every 180 rings the bell. Hope you like bells.',phil:'…'}[G.sel]||'Good luck.';const meName=BACK?ME:'You',meSub=BACK?`Lv 1 · S3 ${S3.level}`:ST.tier;
   $('walkIn').innerHTML=`<div class="sledge">${sl}<small>${o.f||o.n}</small></div><div class="chalk"><div class="k"><span>${VN[ST.tonight.v]} · ${kind==='money'?'money match':kind==='friendly'?'friendly':ST.tonight.t}</span><span>Wk ${ST.wk}</span></div>
-    <div class="vs"><div><img alt="" src="${im('h_me')}"><b>You</b><small>${ST.tier}</small></div><span class="v">v</span><div><img alt="" src="${im(o.h)}"><b>${o.n}</b><small>${o.a} avg</small></div></div></div>
+    <div class="vs"><div><img alt="" src="${im('h_me')}"><b>${meName}</b><small>${meSub}</small></div><span class="v">v</span><div><img alt="" src="${im(o.h)}"><b>${o.n}</b><small>${o.a} avg</small></div></div></div>
     <button class="btn2" data-a="oche">Step up to the oche<small>${kind==='money'?'501 · one leg · $20':kind==='friendly'?'501 · one leg · no points':ST.tonight.fmt}</small></button><button class="gh" data-a="walkback" style="border-color:#55575f">Back to the street</button>`;
   wi.classList.add('on')}
 const UPG=[['board','Board setup','Cabinet board, spotlight, proper oche',80,'dart'],['cab','Trophy cabinet','Glass case, warm lights',120,'trophy'],['kit','Kit wall','Your darts, flights and shirts on show',60,'shirt']];
@@ -299,7 +319,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sponsor')toast(WEEK===7?'Anika: “Cup winner, eh? Let’s talk shirts.”':'Anika: “Top the league after night 8 and we’ll talk.”');
   else if(a==='usel'){G.usel=b.dataset.k;homeInside()}
   else if(a==='gohome'){$('go').classList.remove('on');G.inside=null;const p=PLACES.flat;player.position.set(p.trig.x,0,p.trig.z);camPos.set(p.trig.x+camOff.x,camOff.y,p.trig.z+camOff.z);path=[];G.dismissed=null;doorCard('flat')}
-  else if(a==='hof')toast('Opens the Hall of Fame');
+  else if(a==='hof')toast(BACK?'Your Season 3 plaque is on the wall':'Opens the Hall of Fame');
   else if(a==='inside')homeInside();
   else if(a==='upg'){const u=UPG.find(x=>x[0]===b.dataset.k);if(G.bank>=u[3]){G.bank-=u[3];G.up[u[0]]=1;setHud();toast(u[1]+' done');homeInside()}}
   else if(a==='buyhome'){const n=nextHome();if(n&&G.bank>=n.p){G.bank-=n.p;G.home++;setHud();buildHome();refreshBcn();hideSheet();const o=HOME[G.home-1];$('miPic').style.backgroundImage=`url(${im('home_'+n.k)})`;$('miOld').style.backgroundImage=`url(${im('home_'+o.k)})`;$('miMe').style.backgroundImage=`url(${im('h_me')})`;$('miB').textContent=n.n;$('movein').classList.remove('on');void $('movein').offsetWidth;$('movein').classList.add('on')}}
@@ -307,6 +327,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='prize'){G.bank+=200;setHud();refreshBcn();toast('+$200 prize');circuit()}
   else if(a==='kit')toast('Opens your Locker');
   else if(a==='circuit')circuit();
+  else if(a==='intotown'){$('back').classList.add('off');G.inside=null;window.TOWN_BACK_MS=Math.round(performance.now()-T0)}
   else if(a==='full')toast('Opens the full Circuit screen');
   else if(a==='book')toast('Booked');
   else if(a==='wk3'||a==='wk7'){location.search=(a==='wk7'?'?week=7':'?week=3')}
@@ -316,7 +337,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
 let toastT=0;function toast(t){const el=$('toast');el.firstChild.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
 let hintOn=WEEK===3;function hideHint(){}
-if(!hintOn)$('hint').style.opacity=0;else $('hint').innerHTML=`<b>Start here</b>${ST.tonight.t}<span class="tm">7pm</span><small>Kauri Arms · tap to walk</small><i></i>`;
+if(!hintOn)$('hint').style.opacity=0;else $('hint').innerHTML=BACK?`<img class="hh" alt="" src="${im('h_bigmal')}"><b>Big Mal’s waiting</b>${ST.tonight.t}<span class="tm">7pm</span><small>Kauri Arms · tap to walk</small><i></i>`:`<b>Start here</b>${ST.tonight.t}<span class="tm">7pm</span><small>Kauri Arms · tap to walk</small><i></i>`;
+if(BACK){const bk=document.createElement('div');bk.id='back';bk.style.backgroundImage=`url(${im('v_arena')})`;
+  bk.innerHTML=`<div class="in"><span class="k">Season 4</span><span class="big">Legends</span><p class="ld">Welcome back, ${ME}.</p>
+    <div class="plq"><img alt="" src="${im('h_me')}"><span><small>Hall of Fame · Season 3</small><b>${ME} · ${S3.level} level</b><span>${S3.titles} titles · best leg ${S3.bestLeg} · ${S3.n180} × 180</span></span></div>
+    <button class="btn2" data-a="intotown">Into Tūī Downs<small>Same look, same darts. Everyone starts at the pub.</small></button></div>`;
+  document.body.appendChild(bk);G.inside='back';
+}
 $('title').addEventListener('click',()=>toast(`${ST.pts} of ${ST.next} pts to ${ST.tier==='Pub'?'Club':'the Opens'}`));
 $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[ST.tonight.v];setGoal([...(p.via||[]),p.trig],ST.tonight.v)});
 /* the house on the street changes with each tier (prototype geometry; Director's tier art replaces it) */
@@ -365,7 +392,7 @@ h = h[:i] + JS + h[j:]
 # standing locals outside tonight's venue + a title banner across the street in week 7
 R("NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);",
   "NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);\n"
-  "{const w7=/week=7/.test(location.search),z=w7?-15.3:4.7,x=-3.2;for(const [c,dx,dz,ry] of [[0x7a1f2b,0,0,2.4],[0x1f6b3a,.9,.5,-2.2]]){const g=figure(c,0xe0a77e,0x2a1d16,0x22222a);g.position.set(x+dx,0,z+dz);g.rotation.y=ry;NPCS.push({g,stand:true,name:'local'})}}")
+  "{const w7=/week=7/.test(location.search),z=w7?-15.3:4.7,x=-3.2;const bk=/back=1/.test(location.search)&&!w7;for(const [c,dx,dz,ry] of [[0x7a1f2b,0,0,2.4],[0x1f6b3a,.9,.5,-2.2]]){const mal=bk&&dx===0,g=mal?figure(0x5a1a22,0xa8754e,0x161210,0x1b1b22):figure(c,0xe0a77e,0x2a1d16,0x22222a);if(mal){g.scale.set(1.22,1.12,1.22);window.TOWN_MAL=g}g.position.set(x+dx+(mal?.15:0),0,z+dz+(mal?.9:0));g.rotation.y=mal?2.9:ry;NPCS.push({g,stand:true,name:mal?'bigmal':'local'})}}")
 R("NPCS.forEach((n,i)=>{let mv=false;", "NPCS.forEach((n,i)=>{if(n.stand){animateFig(n.g,i+1,dt,false);return}let mv=false;")
 R("const FIGS=[player,...NPCS.map(n=>n.g)];",
   "const FIGS=[player,...NPCS.map(n=>n.g)];\n"
@@ -375,7 +402,9 @@ R("const FIGS=[player,...NPCS.map(n=>n.g)];",
 # quicker walking, arrival opens the venue (the old door card already did; now it is the venue sheet)
 R("const blk=stepToward(player,p.x,p.z,4.6,dt);", "const blk=stepToward(player,p.x,p.z,7.5,dt);")
 # per frame: beacons, ring pulse, skip chip
-R("  R.render(scene,cam);", """  {const walking=path.length>0&&goal;$('skip').classList.toggle('on',!!walking&&Math.hypot(path[path.length-1].x-player.position.x,path[path.length-1].z-player.position.z)>4);
+R("  R.render(scene,cam);", """  if(window.TOWN_MAL&&$('malsay')){const ms=$('malsay');_bv.set(TOWN_MAL.position.x,3.1,TOWN_MAL.position.z).project(cam);const ok=hintOn&&_bv.z<1&&!G.inside&&!sheet.classList.contains('on');ms.style.opacity=ok?1:0;
+    if(ok){const w=ms.offsetWidth,sx=Math.max(_sa.l+w/2,Math.min(innerWidth-_sa.r-w/2,(_bv.x*.5+.5)*innerWidth));ms.style.transform=`translate(${sx}px,${(-_bv.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}}
+  {const walking=path.length>0&&goal;$('skip').classList.toggle('on',!!walking&&Math.hypot(path[path.length-1].x-player.position.x,path[path.length-1].z-player.position.z)>4);
    ring.material.opacity=.45+.35*Math.sin(tAll*3.2);ring.scale.setScalar(1+.08*Math.sin(tAll*3.2));
    BC.forEach(([id,y],k)=>{const p=PLACES[id],el=bcnEls[k];if(!p||!el)return;_bv.set(p.trig.x*(id==='flat'||id==='arena'?1:1.2),y,p.trig.z-(id==='arena'?1:0)).project(cam);
      const sx=(_bv.x*.5+.5)*innerWidth,sy=(-_bv.y*.5+.5)*innerHeight,vis=_bv.z<1&&sy>120&&sy<innerHeight-120&&sx>18&&sx<innerWidth-18&&!G.inside&&!sheet.classList.contains('on')&&!(hintOn&&id===ST.tonight.v);

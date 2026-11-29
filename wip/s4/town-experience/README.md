@@ -70,6 +70,18 @@ Apply the patches on top of the Director's `s4/town/ref/town-art.html` (branch d
 4. When Director's per-tier house art lands, replace the `buildHome()` placeholder geometry.
 5. Keep the test hooks: `window.TOWN`, `window.TOWN_FIRST_MATCH_MS` and `window.TOWN_BN`. Run `flow.js` and `clutter.js` in CI behind `?s4=1`.
 
+## First night back (`?back=1`)
+- **Who sees it:** a returning Season 3 player, on their first Season 4 load.
+- **Welcome card:** "Season 4 · Legends · Welcome back, {name}" with their S3 Hall of Fame plaque (level, titles, best leg, 180s). The button reads "Into Tūī Downs".
+- **On the street:**
+  - They land with a coach mark showing Big Mal's face: "Big Mal's waiting · League night 7pm".
+  - Big Mal stands at the Kauri Arms door in 3D, bigger and in a maroon shirt.
+- **Pub card:** Big Mal's door line ("Oi, Hayden! Board's free. Loser shouts the jug."), **Play Big Mal**, and **Pick someone else**.
+- **Walk-on:** a different sledge ("Back again, Hayden? Season 4, same old Fridge.") and "Lv 1 · S3 Club" under your name.
+- **4 taps** from load to the oche. Run `node back.js town2 x`.
+- **Career supplies:** `s3Summary` and the once-per-account flag (see living-circuit HANDOFF.md).
+- ChatGPT scored it **9.4 in round 1 and 9.5 in round 2 (approved, freeze)**. Shot: `shots/first_night_back.jpg`.
+
 ## Handoffs
 - **Career:**
   - Real tier prices; the ones in `HOME` are placeholders. Keep enough money for entry fees after buying.
