@@ -183,13 +183,18 @@
   "file": "lib/deco_neon_bullseye.webp",
   "name": "Neon Bullseye",
   "w": 0.08,
-  "glow": 0.7
+  "glow": 0.7,
+  "glow_rgb": [
+   255,
+   60,
+   70
+  ]
  },
  "deco_chalk_scoreboard": {
   "slot": "deco",
   "file": "lib/deco_chalk_scoreboard.webp",
   "name": "Chalk Scoreboard",
-  "w": 0.065
+  "w": 0.077
  },
  "deco_oche_photo": {
   "slot": "deco",
@@ -201,37 +206,80 @@
   "slot": "trophy",
   "file": "lib/trophy_timber_shelf.webp",
   "name": "Timber Shelf",
-  "w": 0.14,
+  "w": 0.16,
   "shelf_lines": [
    0.1
+  ],
+  "shelf_tops": [
+   -2.0
   ]
  },
  "trophy_walnut_case": {
   "slot": "trophy",
   "file": "lib/trophy_walnut_case.webp",
   "name": "Walnut Case",
-  "w": 0.14,
+  "w": 0.16,
   "shelf_lines": [
    0.47,
    0.93
+  ],
+  "shelf_tops": [
+   0.06,
+   0.5
   ]
  },
  "trophy_lit_cabinet": {
   "slot": "trophy",
   "file": "lib/trophy_lit_cabinet.webp",
   "name": "Lit Cabinet",
-  "w": 0.14,
+  "w": 0.165,
   "shelf_lines": [
    0.9
+  ],
+  "shelf_tops": [
+   0.1
   ]
  },
  "trophy_champion_case": {
   "slot": "trophy",
   "file": "lib/trophy_champion_case.webp",
   "name": "Champion Case",
-  "w": 0.155,
+  "w": 0.18,
   "shelf_lines": [
    0.82
+  ],
+  "shelf_tops": [
+   0.34
   ]
+ },
+ "cup_bronze": {
+  "slot": "trophy_item",
+  "file": "lib/cup_bronze.webp",
+  "name": "Bronze Cup",
+  "h": 0.226
+ },
+ "cup_silver_dart": {
+  "slot": "trophy_item",
+  "file": "lib/cup_silver_dart.webp",
+  "name": "Silver Dart",
+  "h": 0.316
+ },
+ "cup_gold_cup": {
+  "slot": "trophy_item",
+  "file": "lib/cup_gold_cup.webp",
+  "name": "Gold Cup",
+  "h": 0.316
+ },
+ "cup_crystal": {
+  "slot": "trophy_item",
+  "file": "lib/cup_crystal.webp",
+  "name": "Crystal Bullseye",
+  "h": 0.271
+ },
+ "cup_champion": {
+  "slot": "trophy_item",
+  "file": "lib/cup_champion.webp",
+  "name": "Championship Trophy",
+  "h": 0.475
  }
 }

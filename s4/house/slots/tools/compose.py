@@ -85,6 +85,9 @@ def compose(stage_id, pick, slots, lib, paint=None):
             if info.get('desat'):
                 from PIL import ImageEnhance
                 al = s.split()[3]; s = ImageEnhance.Color(s.convert('RGB')).enhance(1 - info['desat']); s = ImageEnhance.Brightness(s).enhance(0.88).convert('RGBA'); s.putalpha(al)
+            if slot == 'rug':   # soften the cut edge by ~1px and lay a thin perimeter shadow
+                al = s.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)); s.putalpha(al)
+                place(base, shadow(s, 2.5, .45), a['x'] * W - s.width / 2 + 1, a['y'] * H - s.height / 2 + 3)
             contact(base, a['x'] * W, a['y'] * H + s.height / 2, w * 1.02, 0.35)
             place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, None, g)
         elif slot == 'cards':
@@ -110,7 +113,17 @@ def compose(stage_id, pick, slots, lib, paint=None):
             x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
             if slot == 'trophy': place(base, shadow(s, 1.2, .5), x0 + 2, y0 + 3)
             place(base, s, x0, y0, S['wall'] if slot == 'trophy' else S['wall_small'], None if info.get('glow') else g)
-            if info.get('glow'): glow(base, {'x': a['x'], 'y': a['y'], 'd': info['w'] * 1.3}, info['glow'])
+            if info.get('glow'): glow(base, {'x': a['x'], 'y': a['y'], 'd': info['w'] * 1.6}, info['glow'], info.get('glow_rgb', (255, 214, 150)))
+            if slot == 'trophy':   # stand the player's trophies on the shelf lines, left to right, spread over 76% of the width
+                cups = pick.get('_trophies') or []; nl = len(info['shelf_lines'])
+                for li, (ly, ty) in enumerate(zip(info['shelf_lines'], info['shelf_tops'])):
+                    row = cups[li::nl]
+                    for j, cid in enumerate(row):
+                        ci = lib[cid]; cs = load(os.path.join(HERE, ci['file']))
+                        ch = min(ci['h'] * s.width, (ly - ty) * s.height * 0.92)
+                        cs = cs.resize((max(1, int(ch * cs.width / cs.height)), int(ch)), Image.LANCZOS)
+                        cx = x0 + s.width * (0.12 + 0.76 * (j + 0.5) / len(row))
+                        place(base, cs, cx - cs.width / 2, y0 + ly * s.height - cs.height + 1, S['wall_small'], g)
         elif slot in ('plant_floor', 'plant_shelf'):
             a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
             s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
@@ -119,10 +132,10 @@ def compose(stage_id, pick, slots, lib, paint=None):
             place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'] if slot == 'plant_shelf' else None, g)
     return base
 
-def glow(canvas, c, strength):
+def glow(canvas, c, strength, rgb=(255, 214, 150)):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     r = c['d'] * W * 0.95; x = c['x'] * W; y = c['y'] * H
-    d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 214, 150, int(90 * strength)))
+    d.ellipse([x - r, y - r, x + r, y + r], fill=tuple(rgb) + (int(90 * strength),))
     lay = lay.filter(ImageFilter.GaussianBlur(r * 0.45))
     canvas.alpha_composite(lay)
 
