@@ -13,6 +13,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   'use strict';
   const API = { _calls: [], on: () => !!window.TOPS_S4CER, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
   window.TOPS_S4 = API;
+  API.l2 = () => null;   // Director doc 100: the two-hand lift's numbers while it is up (set below)
   if (!window.TOPS_S4CER) return;
   const T = window.THREE; if (!T) return;
   const OZ = 2.37;   // the oche line (game4 OCHE_Z)
@@ -293,6 +294,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
     cup: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.58, -.25, .62], [.18, .78, .6]], tw: .2, hb: .14, hr: .13 },             // the cup up over his shoulder, the pint to the room
     chest: { r: [[-.45, -.65, .6], [.3, .1, .95]], l: [[.2, -.6, .78], [-.75, .15, .65]], hb: .05 },    // both hands on it, at the chest
     hoist: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.5, .85, .1], [.1, .99, .1]], tw: .22, hb: .14, hr: .13 },          // up over the shoulder, the other fist up
+    lift2: { hb: .04 },   // Director doc 100: two hands over the head (arms by l2Pose), torso square to the room
   };
   // ---------- the ceremony ----------
   let CER = null;
@@ -349,8 +351,8 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   // The phone is 9:16, so a shot that holds the figure and the trophy beside its head is never tighter than about 1.3 m wide.
   const SH = {
     B: (k) => ({ pos: [-.2 + .08 * k, 1.1, 4.6 - .4 * k], look: [-.14, 1.05, 0], fov: 40 }),                 // the reaction, the trophy waiting beside you
-    C: (k) => ({ pos: [-.2 + .14 * k, .78 + .1 * k, 3.95 - .45 * k], look: [-.1, 1.45, 0], fov: 44 }),        // the lift: low, pushing in
-    E: (k) => ({ pos: [-.12 - .45 * Math.sin(k * 1.1), .88 + .16 * k, 3.5 + .3 * k], look: [-.08, 1.5, 0], fov: 44 }),   // the hero hold: a slow arc
+    C: (k) => ({ pos: [-.2 + .14 * k, .78 + .1 * k + .12 * l2c(), 3.95 - .45 * k + .55 * l2c()], look: [-.1, 1.45 + .26 * l2c(), 0], fov: 44 }),        // the lift: low, pushing in
+    E: (k) => ({ pos: [-.12 - .45 * Math.sin(k * 1.1), .88 + .16 * k + .12 * l2c(), 3.5 + .3 * k + .55 * l2c()], look: [-.08, 1.5 + .26 * l2c(), 0], fov: 44 }),   // l2c: Director doc 100, framed for the trophy over the head   // the hero hold: a slow arc
     P: (k) => ({ pos: [-.06, 1.3, 4.05 - .15 * k], look: [-.06, 1.34, 0], fov: 44 })                            // the photo (Pub): straight on
   };
   // the beats (ms after the last dart). Before B: the game's own board view while the caller calls it.
@@ -362,7 +364,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   function poseAt(C, t) {
     const tl = C.tl, pub = C.cfg.kind === 'pub';
     if (pub) { if (t < tl.pump) return 'pubDisbelief'; if (t < tl.lift) return 'pintLow'; return 'cup'; }
-    if (t < tl.pump) return 'disbelief'; if (t < tl.chest) return null; if (t < tl.up) return 'chest'; return 'hoist';
+    if (t < tl.pump) return 'disbelief'; if (t < tl.chest) return null; if (t < tl.up) return 'chest'; return L2ON && !(C.l2 && C.l2.off) ? 'lift2' : 'hoist';
   }
   POSE.pubDisbelief = { r: POSE.disbelief.r, l: POSE.pintLow.l, hb: .3 };   // one hand to the face, the pint stays down
 
@@ -429,6 +431,54 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   function turnBone(bone, axis, ang) { if (!bone) return; const m = TQ.get(bone); if (m && bone.quaternion.equals(m.after)) bone.quaternion.copy(m.before); if (!ang) { TQ.delete(bone); return; }
     const before = bone.quaternion.clone(); bone.updateMatrixWorld(true); const wq = bone.getWorldQuaternion(_q1), pq = bone.parent.getWorldQuaternion(_q2); const dq = new T.Quaternion().setFromAxisAngle(axis, ang); bone.quaternion.copy(pq.invert().multiply(dq.multiply(wq))); bone.updateMatrixWorld(true); TQ.set(bone, { before, after: bone.quaternion.clone() }); }
   function gripPoint(B, side) { const h = B[side + 'HandMiddle1'] || B[side + 'HandIndex1'] || B[side + 'Hand']; return h.getWorldPosition(new T.Vector3()); }
+
+  // ---------- Director doc 100: the two-hand overhead lift (TOPS_LIFT2H rules), behind the S4 test flag (?s4=1, read only) ----------
+  // Both fists on the two ends of the plinth, the trophy upright and centred over the head, a strip of clear air above the hair, the
+  // fists forward of the face. The toy arms can't reach over the toy head, so for this pose only the forearm and hand bones are pushed
+  // out along the arm (the smallest stretch that reaches, k <= 2.4; most of the arm is hidden behind the head). Two-bone IK, elbows out.
+  // TOPS_LIFT2H_CER=0 turns it off (Engine's one-hand hoist); C.l2.reset() puts the bones back (done in finish()).
+  API.l2 = () => (CER && CER.l2 && CER.l2.last) || null;
+  const L2ON = (() => { try { return localStorage.getItem('tops_s4') === '1' && window.TOPS_LIFT2H_CER !== 0; } catch (e) { return false; } })();
+  const L2HAIR = { quiff: .06, spiky: .09, mohawk: .09, swept: .04, short: .03, curly: .05, buzz: .015, bald: .01, horseshoe: .01, mullet: .03, ponytail: .03, bun: .08 };
+  function l2Half(tr) {   // the plinth half-width (trophy units): widest point of the bottom 8% of the trophy
+    if (tr.userData.l2half) return tr.userData.l2half; const h = tr.userData.h || .3, v = new T.Vector3(); let m = 0; tr.updateMatrixWorld(true); const inv = new T.Matrix4().copy(tr.matrixWorld).invert();
+    tr.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; const a = o.geometry.attributes.position, M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(M); if (v.y < .08 * h) m = Math.max(m, Math.abs(v.x), Math.abs(v.z)); } });
+    return (tr.userData.l2half = m || .08); }
+  function l2Hair(me) { let L = null; me.traverse(o => { if (!L && o.isMesh && o.material && o.material.userData && o.material.userData.v3m) L = o.material.userData.v3m.L; }); const k = L && (L.cap ? 'buzz' : L.hair || 'bald'); return L2HAIR[k] != null ? L2HAIR[k] : .03; }
+  function l2Top(B, U) {   // the top of the head as drawn: the highest vertex of the visible head, hair and cap meshes on the Head bone (the toy head is far bigger than the bone); measured once in head space
+    const H = B.Head; H.updateMatrixWorld(true); if (!H.userData.l2top) { const inv = new T.Matrix4().copy(H.matrixWorld).invert(), v = new T.Vector3(), up = U.clone().transformDirection(inv); let best = null, bd = -1e9;
+      H.traverse(o => { if (!o.isMesh || !o.visible || o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position) return; let vis = true; for (let p = o; p && p !== H; p = p.parent) if (!p.visible) vis = false; if (!vis) return;
+        const a = o.geometry.attributes.position, M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(M); const d = v.dot(up); if (d > bd) { bd = d; best = v.clone(); } } });
+      H.userData.l2top = best || false; }
+    return H.userData.l2top ? H.userData.l2top.clone().applyMatrix4(H.matrixWorld) : null; }
+  const l2c = () => (L2ON && CER && CER.cfg && CER.cfg.kind !== 'pub' ? 1 : 0);
+  function l2Setup(C, B) {   // once: the bone offsets to stretch, and their rest
+    if (C.l2) return C.l2; const O = {}, part = b => b.children.find(c => c.name === 's3part');   // the toy arm is a rigid part per bone: it stretches with the bone, so no gap opens at the elbow or wrist
+    ['Right', 'Left'].forEach(sd => { O[sd + 'F'] = B[sd + 'ForeArm'].position.clone(); O[sd + 'H'] = B[sd + 'Hand'].position.clone(); ['Arm', 'ForeArm'].forEach(n => { const p = part(B[sd + n]); if (p) O[sd + n + 'P'] = [p, p.scale.clone()]; }); });
+    const setK = k => { ['Right', 'Left'].forEach(sd => { B[sd + 'ForeArm'].position.copy(O[sd + 'F']).multiplyScalar(k); B[sd + 'Hand'].position.copy(O[sd + 'H']).multiplyScalar(k);
+      ['Arm', 'ForeArm'].forEach(n => { const q = O[sd + n + 'P']; if (q) { const lb = (n === 'Arm' ? O[sd + 'F'] : O[sd + 'H']).clone().normalize(); q[0].scale.set(q[1].x * (1 + (k - 1) * Math.abs(lb.x)), q[1].y * (1 + (k - 1) * Math.abs(lb.y)), q[1].z * (1 + (k - 1) * Math.abs(lb.z))); } }); }); };
+    return (C.l2 = { setK, reset: () => setK(1), hair: l2Hair(C.me), k: 1 }); }
+  // w: 0..1 blend in. Returns the point between the fists (world) once posed
+  function l2Pose(C, B, fr, tr, s, w) {
+    const { S: Sv, U, F } = fr, L2 = l2Setup(C, B), W = n => B[n].getWorldPosition(new T.Vector3());
+    const h = tr.userData.h || .3, half = l2Half(tr) * s, gripY = .035 * h * s, top = l2Top(B, U) || W(B.HeadTop_End ? 'HeadTop_End' : 'Head');
+    const ctr = top.clone().addScaledVector(U, .05 + gripY).addScaledVector(F, .12);   // fists' line: clear air + hair above the head top, forward of the face
+    const want = half + .022;   // each fist centre just outside a plinth end
+    const tgt = { Right: ctr.clone().addScaledVector(Sv, -want), Left: ctr.clone().addScaledVector(Sv, want) };
+    L2.setK(1); B.RightArm.parent.updateMatrixWorld(true);
+    const a = W('RightForeArm').distanceTo(W('RightArm')), b = W('RightHand').distanceTo(W('RightForeArm')), g = gripPoint(B, 'Right').distanceTo(W('RightHand'));
+    let need = 1; ['Right', 'Left'].forEach(sd => { const d = W(sd + 'Arm').distanceTo(tgt[sd]); need = Math.max(need, (d / .97 - g) / (a + b)); });
+    const k = 1 + (Math.min(2.4, need) - 1) * w; L2.k = k; L2.setK(k); B.RightArm.parent.updateMatrixWorld(true);
+    const A = a * k, Bl = b * k + g;
+    ['Right', 'Left'].forEach(sd => { const sh = W(sd + 'Arm'), G = tgt[sd], d = Math.min(A + Bl - 1e-4, sh.distanceTo(G)), dir = G.clone().sub(sh).normalize();
+      const out = Sv.clone().multiplyScalar(sd === 'Right' ? -1 : 1).addScaledVector(F, -.35).addScaledVector(U, -.25);   // elbows out, a little back and down
+      const pole = out.addScaledVector(dir, -out.dot(dir)).normalize(), ca = Math.max(-1, Math.min(1, (A * A + d * d - Bl * Bl) / (2 * A * d))), sa = Math.sqrt(1 - ca * ca);
+      const E = sh.clone().addScaledVector(dir, A * ca).addScaledVector(pole, A * sa);
+      aimBone(B[sd + 'Arm'], B[sd + 'ForeArm'], E.clone().sub(sh), w); aimBone(B[sd + 'ForeArm'], B[sd + 'Hand'], G.clone().sub(W(sd + 'ForeArm')), w); });
+    const gR = gripPoint(B, 'Right'), gL = gripPoint(B, 'Left'), mid = gR.clone().add(gL).multiplyScalar(.5), hd = W('Head');
+    L2.last = { k: +k.toFixed(2), w: +w.toFixed(2), sep: +gR.distanceTo(gL).toFixed(3), want: +(2 * want).toFixed(3), clear: +(mid.y - gripY - top.y).toFixed(3), pad: .05, off: +Math.abs(mid.clone().sub(hd).dot(Sv)).toFixed(3), fwd: +mid.clone().sub(top).dot(F).toFixed(3), miss: +Math.max(gR.distanceTo(tgt.Right), gL.distanceTo(tgt.Left)).toFixed(3) };   // for QA (TOPS_S4.l2())
+    return mid.addScaledVector(U, -gripY); }
   // after the game's own posing, right before the frame renders: clip time, the pose, the trophy and pint in hand, confetti, pyro
   function post() {
     const C = CER; if (!C || !C.did.B || !C.me) return; const me = C.me, now = performance.now(), t = tOf(C, now), tl = C.tl, dt = Math.min(.05, Math.max(0, (now - C.last) / 1000)); C.last = now;
@@ -451,12 +501,14 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
       const ex = key => lerp(A0 && A0[key] || 0, A && A[key] || 0, k);
       turnBone(B.Spine2 || B.Spine1 || B.Spine, U, -ex('tw')); turnBone(B.Head, Sv, -ex('hb')); turnBone(B.Neck, F, -ex('hr'));   /* hr: the head tips towards the trophy (its right) */   // the torso and head first: the arms hang off them
       limb('r', B.RightArm, B.RightForeArm, B.RightHand); limb('l', B.LeftArm, B.LeftForeArm, B.LeftHand);
+      let l2p = null; if (L2ON && !pub && st && t >= tl.up && B.RightForeArm && B.LeftForeArm && B.RightHand && B.LeftHand) { try { l2p = l2Pose(C, B, { S: Sv, U, F }, st.trophy, st.trophy.scale.y, sm((t - tl.up) / 450)); } catch (e) { l2p = null; if (C.l2) { C.l2.reset(); C.l2.off = 1; } } }
       // the trophy: from the stand to the chest (both hands) and up beside the head, or (Pub) straight up in the right hand; an arc, then held
       if (st && st.grp.parent && t >= tl.C) { const tr = st.trophy, s = tr.scale.y;
         if (!C.trFrom) { st.grp.updateMatrixWorld(true); C.trFrom = tr.getWorldPosition(new T.Vector3()); st.grp.parent.attach(tr); }
         const gr = gripPoint(B, 'Right'), up = gr.clone().addScaledVector(U, -tr.userData.grip * s - .02).addScaledVector(F, .07).addScaledVector(Sv, -.04);
         let p, tilt;
         if (!pub && t < tl.up) { const gl = gripPoint(B, 'Left'), mid = gl.add(gr).multiplyScalar(.5).addScaledVector(F, .08).addScaledVector(Sv, -.16); mid.y -= tr.userData.handleY * s + .06; const kk = sm((t - tl.chest) / 520); p = C.trFrom.clone().lerp(mid, kk); p.y += Math.sin(kk * Math.PI) * .12; tilt = 0; C.trChest = mid; }
+        else if (!pub && l2p) { const kk = sm((t - tl.up) / 450); p = (C.trChest || C.trFrom).clone().lerp(l2p, kk); tilt = 0; }   // Director doc 100: centred between the fists, upright
         else if (!pub) { const kk = sm((t - tl.up) / 450); p = (C.trChest || C.trFrom).clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .08; tilt = .14 * kk; }
         else { const kk = sm((t - tl.lift) / 450); p = C.trFrom.clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .18; tilt = .12 * kk; }
         tr.position.copy(p); tr.rotation.set(0, 0, tilt); tr.updateMatrixWorld(true); }
@@ -535,6 +587,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
       if (CER !== C) return; CER = null;
       try { if (C.photo && C.cfg.kind === 'pub' && !C.did.click) loadImg(C.photo.img).then(hangNow).catch(() => {}); } catch (e) {}
       try { if (C.hid) C.hid.forEach(f => { f.visible = true; }); if (C.handHid) C.handHid.forEach(f => { f.visible = true; }); } catch (e) {}
+      try { if (C.l2) C.l2.reset(); } catch (e) {}
       try { if (C.me) { C.me.userData.fpv = C.fpv0; C.me.visible = !!C.vis0; C.me.rotation.y = C.rot0 || 0; const Q = q(); Q.playClip(C.me, 'idle', { fade: .3 }); } } catch (e) {}
       try { [C.conf, C.pyro, C.shadow].forEach(o => { if (o && o.parent) o.parent.remove(o); }); } catch (e) {}
       try { const st = C.stage; if (st) { if (st.trophy.parent !== st.grp) st.grp.attach(st.trophy); if (st.pint && st.pint.parent !== st.grp) st.grp.attach(st.pint); } } catch (e) {}
@@ -558,7 +611,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   // a final: the trophy beside the oche from the first dart; the championship clip asked for (off the throw path, once)
   if (typeof beginMatch === 'function') {
     const _bm = beginMatch; window.beginMatch = beginMatch = function () {
-      if (CER) { CER.did.end = 1; const C = CER; CER = null; try { C.ov.remove(); } catch (e) {} document.body.classList.remove('s4-cer'); window.TOPS_WALKFULL = false; }
+      if (CER) { CER.did.end = 1; const C = CER; CER = null; try { if (C.l2) C.l2.reset(); } catch (e) {} try { C.ov.remove(); } catch (e) {} document.body.classList.remove('s4-cer'); window.TOPS_WALKFULL = false; }
       stageDrop(); const r = _bm.apply(this, arguments);
       const s1 = S; setTimeout(() => { try { if (S === s1 && isFinal(S) && !S.done) { hookRender(); stageBuild(S); if (HAVE_GSC) audLoad('gsc', vpath('gsc')); audLoad(lvOf(S) === 0 ? 'pub' : 'crowd', vpath(lvOf(S) === 0 ? 'pub_' + (1 + (Math.random() * 5 | 0)) : 'crowd_' + (1 + (Math.random() * 4 | 0)))); LOG('s4_final', { lv: lvOf(S) }); } } catch (e) { console.warn('s4 final', e); } }, 0);
       return r;
