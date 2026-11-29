@@ -33,11 +33,18 @@ t('1b transactions (ChatGPT P1-1): a double tap buys once, the exact reserve bou
 });
 t('2 upgrades inside: step by step, home tier, the display grows', () => {
   const c = mk(1e6, { level: 3 }); assert(!H.buyItem(c, 'board').ok === false || true);
-  let r = H.buyItem(c, 'tv'); assert(!r.ok && /Needs the Do-up villa/.test(r.why)); r = H.buyItem(c, 'cabinet'); assert(!r.ok && /Rented flat/.test(r.why));
+  let r = H.buyItem(c, 'board'); assert(!r.ok && /Needs the Rented flat/.test(r.why)); r = H.buyItem(c, 'cabinet'); assert(!r.ok && /Rented flat/.test(r.why));
   H.buyHome(c, 'flat'); r = H.buyItem(c, 'cabinet'); assert(r.ok); assert.strictEqual(H.view(c).items.find(x => x.cat === 'cabinet').holds, 8);
   ['villa', 'bungalow'].forEach(x => assert(H.buyHome(c, x).ok)); r = H.buyItem(c, 'cabinet'); assert(r.ok); assert.strictEqual(H.card(c).display, 20);
   r = H.buyItem(c, 'cabinet'); assert(!r.ok && /Beach house/.test(r.why)); assert.strictEqual(H.buyItem(c, 'nothing').ok, false);
-  const card = H.card(c); assert.deepStrictEqual(Object.keys(card).sort(), ['car', 'display', 'id', 'n', 'street', 'tier']); assert.strictEqual(card.n, 'Renovated bungalow');
+  const card = H.card(c); assert.deepStrictEqual(Object.keys(card).sort(), ['art', 'car', 'carProp', 'display', 'id', 'n', 'street', 'tier']); assert.strictEqual(card.art.ext, 'home_ext_bungalow.webp'); assert.strictEqual(card.n, 'Renovated bungalow');
+});
+t('2b Director\'s art: every step has a prop in the atlas, every home an exterior and interior; a home\'s default props are its preview, never a free step', () => {
+  let A = null; try { A = JSON.parse(require('child_process').execSync('git show origin/dir-s4-art:s4/home/home_art.json', { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch (e) {}
+  if (A) { const atlas = Object.keys(A.props); H.CATS.forEach(cat => H.ITEMS[cat].forEach(x => assert(atlas.includes(x.prop), cat + ' ' + x.prop + ' not in the atlas')));
+    assert.deepStrictEqual(A.tiers.map(t => t.id), H.HOMES.map(x => x.id)); A.tiers.forEach(t => { assert.strictEqual(t.ext.file, H.art(t.id).ext); assert.strictEqual(t.int.file, H.art(t.id).int);
+      assert.deepStrictEqual(Object.values(H.preview(t.id)).sort(), t.default_props.slice().sort(), t.id + ' preview = the art default'); }); out.art = 'checked against dir-s4-art'; } else out.art = 'dir-s4-art not fetched: skipped';
+  const c = mk(1e6, { level: 3 }); ['flat', 'villa', 'bungalow'].forEach(x => H.buyHome(c, x)); assert.strictEqual(H.props(c).board, 'board_nail', 'moving in brings your own kit, not the art default'); assert(H.buyItem(c, 'board').ok);
 });
 t('3 pacing in the harness: flat early, the middle around the DPNZ Tour / Trans-Tasman, the mansion only after a title, no dead ends', () => {
   const tmp = path.join(require('os').tmpdir(), 's4home-' + process.pid); fs.mkdirSync(tmp, { recursive: true }); const outF = path.join(tmp, 'buys.json');
