@@ -130,8 +130,20 @@ revoke all on function public.tops_s4_seed_ok(jsonb, uuid) from public, anon, au
 
 -- a save the game can load (ChatGPT impl r1 P1-5): the shape every Season 4 save has, so a truncated or wrong payload can't replace a
 -- career. Not every dart or trophy: the fields the game needs to load and the Circuit's spine. null = fine, else why not.
+-- a Circuit the game can carry on from: level 0-6, week >= 1, a numeric bank, a history array. null = fine, else why not
+create or replace function public.tops_s4_circuit_bad(k jsonb) returns text language plpgsql immutable set search_path = '' as $$
+begin
+  if k is null or jsonb_typeof(k) <> 'object' then return 'no circuit'; end if;
+  if jsonb_typeof(k -> 'level') is distinct from 'number' or (k ->> 'level')::numeric not between 0 and 6 then return 'circuit.level'; end if;
+  if jsonb_typeof(k -> 'week') is distinct from 'number' or (k ->> 'week')::numeric < 1 then return 'circuit.week'; end if;
+  if jsonb_typeof(k -> 'bank') is distinct from 'number' then return 'circuit.bank'; end if;
+  if jsonb_typeof(k -> 'history') is distinct from 'array' then return 'circuit.history'; end if;
+  return null;
+end $$;
+revoke all on function public.tops_s4_circuit_bad(jsonb) from public, anon, authenticated;
+
 create or replace function public.tops_s4_save_ok(p jsonb) returns text language plpgsql immutable set search_path = '' as $$
-declare c jsonb := p -> 'career'; k jsonb;
+declare c jsonb := p -> 'career'; k jsonb; pk jsonb := p #> '{slots,career,career,circuit}';
 begin
   if p is null or jsonb_typeof(p) <> 'object' then return 'not an object'; end if;
   if octet_length(p::text) > 1500000 then return 'too big'; end if;
@@ -141,31 +153,27 @@ begin
   if jsonb_typeof(p -> 'look') is distinct from 'object' then return 'look'; end if;
   if p ? 'name' and jsonb_typeof(p -> 'name') not in ('string', 'null') then return 'name'; end if;
   if p ? 'slots' and jsonb_typeof(p -> 'slots') <> 'object' then return 'slots'; end if;
+  if pk is not null and jsonb_typeof(pk) <> 'null' and public.tops_s4_circuit_bad(pk) is not null then return 'parked ' || public.tops_s4_circuit_bad(pk); end if;   -- a run's parked career
   if c is null or jsonb_typeof(c) = 'null' then return null; end if;                                -- no career yet (a fresh save) is fine
   if jsonb_typeof(c) <> 'object' then return 'career'; end if;
   k := c -> 'circuit';
   if k is null or jsonb_typeof(k) = 'null' then return null; end if;
-  if jsonb_typeof(k) <> 'object' then return 'circuit'; end if;
-  if jsonb_typeof(k -> 'level') is distinct from 'number' or (k ->> 'level')::numeric not between 0 and 6 then return 'circuit.level'; end if;
-  if jsonb_typeof(k -> 'week') is distinct from 'number' or (k ->> 'week')::numeric < 1 then return 'circuit.week'; end if;
-  if jsonb_typeof(k -> 'bank') is distinct from 'number' then return 'circuit.bank'; end if;
-  if jsonb_typeof(k -> 'history') is distinct from 'array' then return 'circuit.history'; end if;
-  return null;
+  return public.tops_s4_circuit_bad(k);
 end $$;
 revoke all on function public.tops_s4_save_ok(jsonb) from public, anon, authenticated;
 
 -- the main career's Circuit (a run, save.slot 'run', parks the career in slots.career), and whether a save would wipe it (ChatGPT impl r2
--- P1-4): a stored Circuit with history may only be replaced by a complete Circuit, or by anything when the player deliberately started a
--- new career (the client's reset4 = the base it's replacing)
+-- P1-4, r3): ANY stored Circuit (history or not: an entry fee paid, kit bought, a bet open are progress too) may only be replaced by a
+-- complete Circuit, or by anything when the player deliberately started a new career (the client's reset4 = the base it's replacing)
 create or replace function public.tops_s4_circuit(d jsonb) returns jsonb language sql immutable set search_path = '' as $$
   select case when d ->> 'slot' = 'run' then d #> '{slots,career,career,circuit}' else d #> '{career,circuit}' end $$;
 create or replace function public.tops_s4_wipes(stored jsonb, incoming jsonb, base bigint) returns text language plpgsql immutable set search_path = '' as $$
 declare a jsonb := public.tops_s4_circuit(stored); b jsonb := public.tops_s4_circuit(incoming);
 begin
-  if a is null or jsonb_typeof(a) <> 'object' or coalesce(jsonb_array_length(case when jsonb_typeof(a -> 'history') = 'array' then a -> 'history' end), 0) = 0 then return null; end if;
+  if a is null or jsonb_typeof(a) <> 'object' then return null; end if;          -- nothing started yet: a fresh save may follow
   if nullif(incoming ->> 'reset4', '')::bigint = base then return null; end if;   -- a deliberate new career
   if b is null or jsonb_typeof(b) <> 'object' then return 'the career would be lost'; end if;
-  if jsonb_typeof(b -> 'history') is distinct from 'array' or jsonb_typeof(b -> 'level') is distinct from 'number' or jsonb_typeof(b -> 'week') is distinct from 'number' or jsonb_typeof(b -> 'bank') is distinct from 'number' then return 'incomplete career'; end if;
+  if public.tops_s4_circuit_bad(b) is not null then return 'incomplete career: ' || public.tops_s4_circuit_bad(b); end if;
   return null;
 end $$;
 revoke all on function public.tops_s4_circuit(jsonb), public.tops_s4_wipes(jsonb, jsonb, bigint) from public, anon, authenticated;

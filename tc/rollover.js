@@ -104,7 +104,8 @@
     for (let i = 0; i < 3; i++) { const snap = clone(save), was = sig(snap); if (!(await keepOnce(snap, reason, serverSv))) return false; if (gen != null && gen !== st.gen) throw STALE; if (sig(save) === was) return true; }
     return false;
   }
-  function stop(why) { st.stopped = true; try { if (typeof beginMatch === 'function' && !beginMatch.__s4stop) { const bm = beginMatch; beginMatch = function () { if (st.stopped) { say('Saving has stopped', 'Matches are paused on this phone until your progress is safe.'); return; } return bm.apply(this, arguments); }; beginMatch.__s4stop = 1; } } catch (e) {} say('Saving stopped', 'This device couldn’t keep its own session safely, so nothing was replaced. Keep the app open and check your connection.'); ev('s4_stopped', { why }); }
+  function stop(why) { st.stopped = true; try { if (typeof beginMatch === 'function' && !beginMatch.__s4stop) { const bm = beginMatch; beginMatch = function () { if (st.stopped) { say('Saving has stopped', 'Matches are paused on this phone until your progress is safe.'); return; } return bm.apply(this, arguments); }; beginMatch.__s4stop = 1; } } catch (e) {}
+    try { if (window.TOPS_TAB && TOPS_TAB.place && !TOPS_TAB.place.__s4stop) { const pl = TOPS_TAB.place; TOPS_TAB.place = function () { if (st.stopped) return { ok: false, why: 'Saving has stopped' }; return pl.apply(this, arguments); }; TOPS_TAB.place.__s4stop = 1; } } catch (e) {} say('Saving stopped', 'This device couldn’t keep its own session safely, so nothing was replaced. Keep the app open and check your connection.'); ev('s4_stopped', { why }); }
   const same = (a, b) => sig(a) === sig(b);
   function reconcile(serverData, serverSv) {   // another device is ahead
     return serial(async () => {
@@ -129,7 +130,8 @@
       let r; try { const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: snap }); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
-      if (r.ok) { if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
+      if (r.ok) { if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
+        save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
       if (r.err === 'stale') { st.pendConflict = true; reconcile(r.data, r.sv); return r; }   // queued, not awaited: a sign-in or pull waiting on this save can't deadlock it; no saves until it's done
       if (r.err === 'paused' || r.err === 'not open') { if (!st.paused) { st.paused = true; const kept = writeLocal(); say('Season 4 is paused for a fix', kept ? 'Your progress is safe on this device.' : 'Keep the app open: this phone couldn’t store your progress.'); ev('s4_paused', { kept }); } return r; }
       ev('s4_save_err', { err: r.err }); return r;
@@ -165,7 +167,7 @@
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
-    return new Promise(res => { try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => res(a === 'keep')); } catch (e) { res(false); } });
+    return new Promise(res => { st.guestRes = v => { st.guestRes = null; res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
   }
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
@@ -202,7 +204,7 @@
     L.setWho(who); save = repair(readSlot()) || blank(); return true;
   }
   netSignedIn = function (user, g) {
-    const gen = ++st.gen; st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT);   // anything still running for the old account is out of date now [r2-2]
+    const gen = ++st.gen; if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT);   // anything still running for the old account is out of date now [r2-2]
     return serial(async () => {
       const bootStale = () => g != null && NET.bootGen !== g; if (bootStale() || gen !== st.gen) return;
       if (st.inflight) { try { await st.inflight; } catch (e) {} }
@@ -220,7 +222,7 @@
   // signing out: back to the guest slot (the account's career stays in its own)
   const _nso = typeof netSignOut === 'function' ? netSignOut : null;
   if (_nso) netSignOut = async function () {
-    const gen = ++st.gen, wasReady = st.ready; st.ready = false; clearTimeout(NET.pushT);
+    const gen = ++st.gen, wasReady = st.ready; if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(NET.pushT);
     const ok = await serial(async () => { if (st.inflight) { try { await st.inflight; } catch (e) {} } if (gen !== st.gen) return false;
       if (!switchSlot('guest')) { st.why = 'signout'; return false; } st.uid = null; return true; });
     if (!ok) { if (gen === st.gen) st.ready = wasReady; say('Not signed out', 'This phone couldn’t keep your progress, so you’re still signed in. Free some space and try again.'); ev('s4_signout_blocked', {}); return; }
