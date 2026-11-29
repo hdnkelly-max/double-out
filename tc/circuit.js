@@ -47,8 +47,8 @@
         { id: 'hb', n: 'Hawke’s Bay Open', where: 'Napier', kind: 'groupko', size: 32, entry: 30, travel: 160, purse: 3600, pts: 360, every: 3, field: 1 },
         { id: 'akl_open', n: 'Auckland Open', where: 'Auckland', kind: 'groupko', size: 64, entry: 40, travel: 40, purse: 6000, pts: 420, every: 6, jump: true, field: 4 }
       ] },
-    { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. #1 on the Order of Merit goes to the Palace', avg: 85, legs: 5, need: 900, minEv: 2, oom: true,
-      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish #1 on the Order of Merit, for the Palace. Top 10 earns the Trans-Tasman',
+    { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. The top 10 on the Order of Merit go to the Trans-Tasman', avg: 85, legs: 5, need: 900, minEv: 2, oom: true,
+      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. A semi-final there takes you to the Palace',
       events: [
         { id: 'dpnz_wlg', n: 'DPNZ Tour · Wellington', where: 'Wellington', kind: 'ko', size: 32, entry: 60, travel: 380, purse: 8000, pts: 400, every: 1, field: 1 },
         { id: 'dpnz_ham', n: 'DPNZ Tour · Hamilton', where: 'Hamilton', kind: 'ko', size: 32, entry: 60, travel: 150, purse: 8000, pts: 400, every: 1 },
@@ -171,15 +171,18 @@
       // results gate (Producer 22:21, C1 02:05): plus at least one semi-final or better this season (so it sits in the route's best 6);
       // six quarter-finals (480) can't do it
       if (fin === 'W' || fin === 'F') c.dpnzF = (c.dpnzF || 0) + 1; else if (fin === 'SF') c.dpnzSF = (c.dpnzSF || 0) + 1;
-      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) return promote(c, 6, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the NZ route to the Palace');
+      /* S4 Slice 1 (b) (Producer 29 Nov): every way off the DPNZ Tour goes through the Trans-Tasman. Before, the points route and OOM #1 went
+         straight to the Palace, so David reached the Worlds having lost DPNZ matches and never played the Trans-Tasman. The Palace is now
+         only reached from the Trans-Tasman (a semi-final or better) or the Pro Tour (top 32) */
+      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) { c.dpnzLast = Math.min(dpnzRank(c), TT_CUT); return promote(c, 4, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the Trans-Tasman. Reach the semi-finals there for the Palace'); }
       if (c.dpnzEv < DPNZ_SEASON) return null; const r = dpnzRank(c);
-      if (r === 1) return promote(c, 6, 'DPNZ #1: the NZ route to the Palace');
+      if (r === 1) { c.dpnzLast = 1; return promote(c, 4, 'DPNZ #1: top seed at the Trans-Tasman. Reach the semi-finals there for the Palace'); }
       if (r <= TT_CUT) { c.dpnzLast = r; return promote(c, 4, 'Finished #' + r + ' on the DPNZ Order of Merit: the Trans-Tasman'); }
       newDpnzSeason(c); return { to: 3, n: 'DPNZ Tour', msg: 'Finished #' + r + '. A new DPNZ season: 40% of your points roll over' }; }
     // CAR-WEAK 3 (1): a lost Worlds sends you back to the DPNZ Tour for a new season (40% of your DPNZ points carried, as after the
-    // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace the same ways: OOM #1, or the Trans-Tasman final.
+    // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace through the Trans-Tasman (S4: the only NZ way in).
     if (L.id === 'palace') { if (fin === 'W') return { champion: true, msg: 'World Champion. Champion’s Year starts next season' };
-      newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. Finish #1, or make the Trans-Tasman final, to go back to the Palace');
+      newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. The top 10 go to the Trans-Tasman, and its semi-finals go to the Palace');
       r.fromWorlds = fin; return r; }
     if (played >= L.minEv && ((c.pts[L.id] || 0) >= L.need || (e.jump && fin === 'W'))) return promote(c, c.level + 1, 'Up to ' + LEVELS[c.level + 1].n);
     return null;

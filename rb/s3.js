@@ -253,7 +253,7 @@
   }
   function oom(c) {
     const C = CI(), t = C.dpnzTable(c), me = t.findIndex(r => r.you) + 1;
-    const rows = t.map((r, i) => `<li class="${r.you ? 's3-you' : ''}${i === 0 ? ' s3-p1' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.n)}</span><b>${r.pts}</b></li>${i === 0 ? '<li class="s3-cut">#1 goes to the Palace</li>' : i === 9 ? '<li class="s3-cut">Top 10 go to the Trans-Tasman</li>' : ''}`).join('');
+    const rows = t.map((r, i) => `<li class="${r.you ? 's3-you' : ''}${i === 0 ? ' s3-p1' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.n)}</span><b>${r.pts}</b></li>${i === 0 ? '<li class="s3-cut">#1 is top seed at the Trans-Tasman</li>' : i === 9 ? '<li class="s3-cut">Top 10 go to the Trans-Tasman</li>' : ''}`).join('');
     return `<div class="rb-card"><div class="s3-row"><span class="rb-t2">DPNZ Order of Merit</span><span class="rb-sub">event ${c.dpnzEv || 0} of 8</span></div>
       <span class="rb-sub">You're ${ordinal(me)}. Your best 6 events count. The others bank points every event, whether you play or not.</span>
       <ol class="s3-tbl">${rows}</ol></div>`;

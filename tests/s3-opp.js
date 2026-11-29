@@ -27,17 +27,17 @@ const dp = () => E.newCareer({ level: 3, week: 10, bank: 99999, pts: {} });
   if (c.level !== 3 || c.pts.dpnz !== 480) f.push('2 six quarter-finals (480) must not qualify ' + JSON.stringify(out.qf6)); }
 { const c = dp(); night(c, 2); night(c, 2); night(c, 2); out.sf0 = c.level; const r0 = night(c, 3); // 3 QFs + SF = 384: under 400
   if (c.level !== 3) f.push('2 three QFs + one SF (384) is under 400 ' + JSON.stringify({ lv: c.level, pts: c.pts.dpnz }));
-  const r = night(c, 2); if (c.level !== 6 || !r.up || !/a semi-final/.test(r.up.msg)) f.push('2 four QFs + one SF (464) qualify ' + JSON.stringify({ lv: c.level, up: r.up })); out.sf2 = r.up && r.up.msg; }
+  const r = night(c, 2); if (c.level !== 4 || !r.up || !/a semi-final/.test(r.up.msg)) f.push('2 four QFs + one SF (464) qualify for the Trans-Tasman ' + JSON.stringify({ lv: c.level, up: r.up })); out.sf2 = r.up && r.up.msg; }
 // 2b B1: saves from before the gate (no dpnzF / dpnzSF)
 for (const w of [0, 1, 2, 3]) { const c = dp(); night(c, 5); delete c.dpnzF; delete c.dpnzSF; // David: one win at an event, 400 points, dpnzEv 1
   if (c.pts.dpnz !== 400 || c.dpnzEv !== 1) f.push('2b setup ' + JSON.stringify({ pts: c.pts.dpnz, ev: c.dpnzEv }));
-  const r = night(c, w); if (c.level !== 6 || !/with a final/.test((r.up || {}).msg || '')) f.push('2b David\'s pre-gate save must qualify on any result (wins ' + w + ') ' + JSON.stringify({ lv: c.level, up: r.up, F: c.dpnzF }));
+  const r = night(c, w); if (c.level !== 4 || !/with a final/.test((r.up || {}).msg || '')) f.push('2b David\'s pre-gate save must qualify (for the Trans-Tasman) on any result (wins ' + w + ') ' + JSON.stringify({ lv: c.level, up: r.up, F: c.dpnzF }));
   if (w === 0) out.david = r.up && r.up.msg; }
 { const c = dp(); for (let i = 0; i < 5; i++) night(c, 2); delete c.dpnzF; delete c.dpnzSF; night(c, 2);
   if (c.level !== 3 || c.dpnzF !== 0 || c.dpnzSF !== 0) f.push('2b a pre-gate save with six QFs still stays ' + JSON.stringify({ lv: c.level, pts: c.pts.dpnz, F: c.dpnzF, SF: c.dpnzSF })); }
 { const c = dp(); night(c, 3); night(c, 2); delete c.dpnzF; delete c.dpnzSF; c.dpnzEv = 1; // only this season's records count: the SF was last season
   night(c, 2); if (c.dpnzSF !== 0 || c.level !== 3) f.push('2b the backfill counts only this season\'s events ' + JSON.stringify({ SF: c.dpnzSF, lv: c.level })); }
-{ const c = dp(); night(c, 2); night(c, 2); const r = night(c, 4); if (c.level !== 6 || !/a final/.test((r.up || {}).msg || '')) f.push('2 two QFs + a final (400) qualify ' + JSON.stringify({ lv: c.level, pts: c.pts.dpnz, up: r.up })); }
+{ const c = dp(); night(c, 2); night(c, 2); const r = night(c, 4); if (c.level !== 4 || !/a final/.test((r.up || {}).msg || '')) f.push('2 two QFs + a final (400) qualify for the Trans-Tasman ' + JSON.stringify({ lv: c.level, pts: c.pts.dpnz, up: r.up })); }
 { const c = E.newCareer({ level: 6, week: 52, bank: 99999, pts: { dpnz: 900 }, grants: { 6: 1 }, dpnzF: 1, dpnzSF: 1, dpnzEv: 8 }); // a lost Worlds starts a new DPNZ season
   E.book(c, 'worlds'); for (let i = 0; i < 8; i++) { const r = E.result(c, false); if (r.done) break; }
   out.season = { lv: c.level, F: c.dpnzF, SF: c.dpnzSF, ev: c.dpnzEv, pts: c.pts.dpnz };
@@ -49,7 +49,7 @@ for (const w of [0, 1, 2, 3]) { const c = dp(); night(c, 5); delete c.dpnzF; del
   night(c, 1); out.pub1 = { lv: c.level, pts: c.pts.pub }; if (c.level !== 0 || c.pts.pub !== 68) f.push('3 one knockout win (68) still stays ' + JSON.stringify(out.pub1));
   night(c, 1); if (c.level !== 1) f.push('3 two knockout wins (76) reach the Club ' + JSON.stringify({ lv: c.level, pts: c.pts.pub })); if (E.BEST_N.pub !== 6) f.push('3 BEST_N.pub ' + E.BEST_N.pub); }
 // 4 funded trip
-{ const c = E.newCareer({ level: 3, week: 30, bank: 5000, pts: {} }); night(c, 2); night(c, 2); const b0 = c.bank; const r = night(c, 4); const gain = c.bank - b0 + c.history[c.history.length - 1].cost; // the bank after the final, with that night's entry added back
+{ const c = E.newCareer({ level: 3, week: 30, bank: 5000, pts: {} }); night(c, 2); night(c, 2); night(c, 4); /* S4 (b): the route goes to the Trans-Tasman; its semi-final qualifies */ const b0 = c.bank; const r = night(c, 2); const gain = c.bank - b0 + c.history[c.history.length - 1].cost; // the bank after the final, with that night's entry added back
   out.fund = { wfund: c.wfund, lv: c.level, grant: r.up && r.up.grant, gain, prize: r.prize };
   if (c.level !== 6 || c.wfund !== 1 || gain !== r.prize + 3000) f.push('4 qualifying sets the package for edition 1 and pays no cash beyond the prize and the one-off grant ' + JSON.stringify(out.fund));
   E.restWeek(c); const w = E.calendar(c).find(e => e.id === 'worlds'); if (!w || !w.funded || w.cost !== 0 || !w.canAfford) f.push('4 the Worlds at week 52 shows the trip paid ' + JSON.stringify(w));
@@ -60,7 +60,7 @@ for (const w of [0, 1, 2, 3]) { const c = dp(); night(c, 5); delete c.dpnzF; del
   // wind the same edition back (an older reload at week 52 at the Palace): already played, and the package is spent
   const g = E.newCareer({ level: 6, week: 52, bank: 0, wfund: 1, wfundUsed: 1 }); const gw = E.calendar(g).find(e => e.id === 'worlds'); if (gw && gw.funded) f.push('4 a spent package pays twice');
   // requalify during year 2: edition 2 funded, never edition 1 again
-  c.bank = 5000; c.week = 70; night(c, 2); night(c, 4); if (c.level !== 6 || c.wfund !== 2) f.push('4 the next qualification funds the next edition ' + JSON.stringify({ lv: c.level, wfund: c.wfund }));
+  c.bank = 5000; c.week = 70; night(c, 2); night(c, 4); night(c, 2); /* route -> Trans-Tasman -> its semi */ if (c.level !== 6 || c.wfund !== 2) f.push('4 the next qualification funds the next edition ' + JSON.stringify({ lv: c.level, wfund: c.wfund }));
   const g2 = E.newCareer({ level: 6, week: 104, bank: 10, wfund: 2, wfundUsed: 1 }); const w2 = E.calendar(g2).find(e => e.id === 'worlds'); if (!w2 || !w2.funded || !w2.canAfford) f.push('4 edition 2 funded with $10 in the bank ' + JSON.stringify(w2));
   const g3 = E.newCareer({ level: 6, week: 104, bank: 10 }); const w3 = E.calendar(g3).find(e => e.id === 'worlds'); if (!w3 || w3.funded || w3.cost !== 3000) f.push('4 no package (set straight to the Palace) still pays travel ' + JSON.stringify(w3)); }
 (async () => {
