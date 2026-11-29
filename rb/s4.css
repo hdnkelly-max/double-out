@@ -57,3 +57,44 @@
 #rbApp .s4-rows{background:var(--card);border-radius:12px}
 #rbApp .s4-rows div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:13px}#rbApp .s4-rows div:first-child{border-top:0}
 #rbApp .s4-rows span{color:var(--ink3);flex:none}#rbApp .s4-rows b{text-align:right;font-weight:600}
+/* S4 shop */
+#rbApp .s4-seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:12px 14px 0}
+#rbApp .s4-seg button{flex:1;padding:9px 0;border-radius:8px;font:600 13px/1 var(--b);color:var(--ink3);background:none;border:0;cursor:pointer}#rbApp .s4-seg button[aria-selected="true"]{background:#2b3236;color:var(--ink)}
+#rbApp .s4-hand,#rbApp .s4-next{background:var(--card);border-radius:14px;overflow:hidden;margin:12px 14px 0}
+#rbApp .s4-pic{aspect-ratio:3/2;max-height:220px;width:100%;background:var(--dartbg) center/cover no-repeat;position:relative}
+#rbApp .s4-next .s4-pic{aspect-ratio:8/3}
+#rbApp .s4-render{background-size:88% auto!important}
+#rbApp .s4-tx{padding:10px 14px 14px;display:flex;flex-direction:column;gap:4px}
+#rbApp .s4-dnm{font:800 24px/1.05 var(--d);text-transform:uppercase}
+#rbApp .s4-sub{font-size:12.5px;color:var(--ink3)}
+#rbApp .s4-line{font-size:14px;color:var(--ink2)}
+#rbApp .s4-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#rbApp .s4-chip{border:1px solid var(--line2);border-radius:999px;padding:7px 11px;font:600 12px/1 var(--b);color:var(--ink2);background:none;cursor:pointer}#rbApp .s4-chip small{color:var(--ink3);font-weight:500;margin-left:4px}
+#rbApp .s4-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-top:6px}
+#rbApp .s4-two .rb-ghost{display:flex;align-items:center;justify-content:center}
+#rbApp .s4-same{font-size:12px;color:var(--ink3);text-align:center;margin:4px 0 0}
+#rbApp .s4-hand~.s4-sh,#rbApp .s4-next~.s4-sh,#rbApp .s4-bench~.s4-sh,#rbApp .s4-sw~.s4-sh{margin:16px 14px 0}
+#rbApp .s4-list{display:flex;flex-direction:column;gap:8px;margin:10px 14px 0}
+#rbApp .s4-it{display:flex;gap:12px;align-items:center;padding:8px 8px 8px 8px;background:var(--card);border-radius:12px;width:100%;border:0;color:var(--ink);text-align:left;cursor:pointer}
+#rbApp .s4-th{width:92px;height:62px;flex:none;border-radius:8px;background:var(--dartbg) center/cover no-repeat;display:grid;place-items:center}
+#rbApp .s4-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#rbApp .s4-mid b{font-size:14px;line-height:1.25}#rbApp .s4-mid span{font-size:12px;color:var(--ink3)}
+#rbApp .s4-st{flex:none;text-align:right;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:flex-end;gap:2px}#rbApp .s4-st small{font-weight:500;color:var(--ink3);font-size:11px}
+#rbApp .s4-eqd{color:var(--good)}
+#rbApp .s4-eqb{border:1px solid var(--ink);border-radius:9px;padding:8px 12px}
+#rbApp .s4-lk{display:inline-flex;align-items:center;gap:4px;color:var(--ink2)}#rbApp .s4-lk svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+#rbApp .s4-chev{color:var(--ink3);font-size:18px;flex:none}
+#rbApp .s4-sel{outline:2px solid var(--ink)}
+#rbApp .s4-bench{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:12px 14px 0}
+#rbApp .s4-bpic{height:110px;background:var(--dartbg) center/92% auto no-repeat;border-radius:10px}
+#rbApp .s4-sw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 14px 0}
+#rbApp .s4-swb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}#rbApp .s4-swb[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+#rbApp .s4-swset{width:auto;padding:0 12px;border-radius:17px;background:var(--card2);color:var(--ink);font:600 12px/1 var(--b)}
+#rbApp .s4-msg{margin:12px 14px 0;background:var(--card2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink2)}
+#rbApp .s4-cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#rbApp .s4-col{background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-bottom:10px}
+#rbApp .s4-col b{padding:8px 10px 0;font:800 17px/1.05 var(--d);text-transform:uppercase}#rbApp .s4-col small{padding:0 10px;font-size:12px;color:var(--ink3)}
+#rbApp .s4-cpic{aspect-ratio:3/2;background:var(--dartbg) center/cover no-repeat}
+#rbApp .s4-ctab{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);background:var(--card);border-radius:12px;font-size:13px}
+#rbApp .s4-ctab div{padding:9px 10px;border-top:1px solid var(--line)}#rbApp .s4-ctab div:nth-child(-n+3){border-top:0}#rbApp .s4-l{color:var(--ink3)}
+#rbApp .s4-try{display:flex;align-items:center;gap:10px;margin:12px 14px 0;background:var(--card2);border-radius:12px;padding:10px 12px}
+#rbApp .s4-try span{flex:1;display:flex;flex-direction:column;gap:2px}#rbApp .s4-try small{color:var(--ink3);font-size:12px}

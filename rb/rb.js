@@ -271,7 +271,102 @@
     try { if (prevTab && hubTab.cur !== prevTab) hubTab(prevTab); } catch (e) {}
     return JSON.stringify([save.setup, save.ownedSetup, save.gear, save.flight, save.flightCustom, career() && career().bank]) !== before;
   }
+  /* ---------- S4 (behind ?s4=1): the Shop rebuild (ChatGPT rounds 1-3: 5.0 -> 9.2/10, prototype BDQATqHRnuBJFheKUxckKB).
+     The dart in your hand big, the latest unlock you can buy, every dart as a row that opens a side-by-side compare in plain words, a reason
+     on every 'no'. Shafts, flights and points are a small workshop: tap a part and the game's own render of your assembled dart shows it.
+     Buying and equipping write the save directly with the game's own rules (price, bank, level gate, sponsor sets), instead of pressing the
+     old shop's hidden buttons: that press could miss the row and reply 'the shop said no' (David, S3). Darts change looks and feel only. */
+  let s4seg = 'darts', s4cmp = '', s4pv = null, s4msg = '';
+  const S4K = { assassin: ['Brass', 'Smooth', 'Straight', 'Plain brass'], neutron: ['Brass', 'Ringed', 'Straight', 'Satin brass, ringed'], corexl: ['70% tungsten', 'Light rings', 'Slim straight', 'Silver, light rings'],
+    supergrip: ['90% tungsten', 'Micro-grip', 'Straight', 'Black, fine texture'], razor: ['85% tungsten', 'Razor-cut', 'Straight', 'Silver, razor-cut rings'], vapor8: ['90% tungsten', 'Light rings', 'Slim', 'Gunmetal'],
+    zen: ['90% tungsten', 'Even rings', 'Torpedo', 'Silver, even rings'], mvg: ['90% tungsten', 'Ringed', 'Straight', 'Onyx black, green trim'], asp: ['90% tungsten', 'Scalloped', 'Front-weighted', 'Silver, red trim'],
+    ga: ['90% tungsten', 'Smooth', 'Straight', 'Polished silver'], littler: ['90% tungsten', 'Grip all over', 'Straight', 'Black, purple trim'], power: ['95% tungsten', 'Ringed', 'Straight', 'Black, gold rings'] };
+  const s4k = b => S4K[b.id] || ['Tungsten', 'Ringed', 'Straight', ''];
+  const s4g = b => +((b.n.match(/(\d+)g$/) || [])[1] || 0);
+  const s4nm = b => b.n.replace(/ \d+g$/, '');
+  const S4SAME = 'Same accuracy. Same release window. Your choice of look and feel.';
+  const S4LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>';
+  const s4photo = b => DART_PHOTO[b.id] ? `${IMG}d_${b.id}.jpg` : dartImg(b, 'ds');
+  /* what a dart's row says: Equipped, Equip (owned), the price, or why not */
+  function s4st(b) { const st = dState(b), c = career(), bank = c ? c.bank : 0;
+    if (st.eq) return { k: 'eq', st }; if (st.own) return { k: 'own', st }; if (st.sp) return { k: 'sp', st }; if (st.res) return { k: 'res', st }; if (st.lockLv) return { k: 'lv', st };
+    if (bank < st.cost) return { k: 'cash', st, short: st.cost - bank }; return { k: 'buy', st }; }
+  function s4cell(b) { const s = s4st(b);
+    return s.k === 'eq' ? `<span class="s4-eqd">Equipped</span>` : s.k === 'own' ? `<span class="s4-eqb" data-s4equip="${b.id}">Equip</span><small>Owned</small>`
+      : s.k === 'lv' ? `<span class="s4-lk">${S4LOCK}Level ${s.st.lockLv}</span><small>${money(s.st.cost)}</small>` : s.k === 'res' ? `<span class="s4-lk">${S4LOCK}Reserved</span><small>${money(s.st.cost)}</small>`
+      : s.k === 'sp' ? `<span class="s4-lk">Sponsor set</span><small>Not sold</small>` : s.k === 'cash' ? `<span>${money(s.st.cost)}</span><small>${money(s.short)} short</small>` : `<span>${money(s.st.cost)}</span><small>Can buy</small>`; }
+  function s4buy(b) { const s = s4st(b), c = career(); if (s.k === 'own' || s.k === 'eq') return s4equip(b);
+    if (s.k !== 'buy' || !c) return { ok: false, why: s.k === 'lv' ? `Unlocks at level ${s.st.lockLv}` : s.k === 'cash' ? `${money(s.short)} short` : s.k === 'sp' ? 'Comes with a sponsor deal' : 'Not for sale yet' };
+    c.bank -= s.st.cost; save.owned = (save.owned || []).concat(b.id); save.barrel = b.id; try { noiseBurst({ dur: .08, freq: 3000, q: 3, gain: .15 }); } catch (e) {} try { persist(); } catch (e) {} s4look(); return { ok: true }; }
+  function s4equip(b) { if (!(save.owned || []).includes(b.id) && b.id !== BARRELS[0].id) return { ok: false, why: 'Not yours yet' }; save.barrel = b.id; try { persist(); } catch (e) {} s4look(); return { ok: true }; }
+  const s4look = () => { try { V.setPlayerLook(save.look, save.flight, save.name, career() ? career().tier : 0); } catch (e) {} };
+  /* parts: the game's own rule (game4.js setup list): free parts are owned, buying takes the bank, then it's set on */
+  const S4PK = { shafts: ['shaft', () => SHAFTS], flights: ['flight', () => FSHAPES], points: ['point', () => POINTS] };
+  function s4part(seg, id) { const [key, L] = S4PK[seg], it = L().find(x => x.id === id), c = career(); if (!it) return { ok: false, why: 'Not found' }; const p = partState(key, it);
+    if (p.cur) return { ok: true }; if (!p.own) { if (p.gate) return { ok: false, why: `Unlocks at level ${p.gate.lv}` }; if (!c || c.bank < p.cost) return { ok: false, why: `${money(p.cost - (c ? c.bank : 0))} short` };
+      c.bank -= p.cost; save.ownedSetup = (save.ownedSetup || []).concat(key + ':' + it.id); try { noiseBurst({ dur: .08, freq: 3000, q: 3, gain: .15 }); } catch (e) {} }
+    save.setup = Object.assign({}, save.setup || {}, { [key]: it.id }); try { persist(); } catch (e) {} s4look(); return { ok: true }; }
+  function s4shot(over) { try { return V.dartShot(save.flight, Object.assign({ barrel: barrel() }, setupParts(), over || {})); } catch (e) { return dartImg(barrel(), 'ds'); } }
+  const s4partWords = (seg, it) => seg === 'shafts' ? `${Math.round(it.len * 1000)} mm · ${/carbon/i.test(it.n) ? 'carbon' : /alum|spin/i.test(it.n) ? 'aluminium' : 'nylon'}` : seg === 'points' ? `${Math.round(it.len * 1000)} mm · ${it.id === 'gold' ? 'gold' : it.id === 'black' ? 'black, grip-cut' : 'steel'}` : (it.id === 'standard' ? 'Standard shape' : it.id[0].toUpperCase() + it.id.slice(1) + ' shape');
+  function s4thumb(seg, it) { const fc = /^#/.test(save.flight || '') ? save.flight : '#ff6a1a';
+    if (seg === 'flights') { const F = { standard: '0,30 46,2 96,2 100,30 96,58 46,58', slim: '0,30 50,14 100,14 104,30 100,46 50,46', kite: '0,30 70,0 100,22 100,38 70,60', pear: '0,30 40,10 86,4 98,30 86,56 40,50' }[it.id] || '0,30 46,2 96,2 100,30 96,58 46,58';
+      return `<svg viewBox="-4 -2 112 64" width="70" height="42" aria-hidden="true"><polygon points="${F}" fill="${fc}" fill-opacity=".92"/><path d="M0 30h100" stroke="#000" stroke-opacity=".25"/></svg>`; }
+    const w = it.len * 1000 * 1.6, col = it.col != null ? '#' + it.col.toString(16).padStart(6, '0') : seg === 'shafts' ? '#e9ecef' : '#cfd4d9';
+    if (seg === 'shafts') return `<svg viewBox="0 0 90 40" width="74" height="34" aria-hidden="true"><rect x="${45 - w / 2}" y="15" width="${w}" height="10" rx="3" fill="${col}" stroke="#7d848c" stroke-opacity=".6"/></svg>`;
+    return `<svg viewBox="0 0 90 40" width="74" height="34" aria-hidden="true"><path d="M${45 + w / 2} 17L${45 - w / 2 + 6} 19L${45 - w / 2} 20L${45 - w / 2 + 6} 21L${45 + w / 2} 23Z" fill="${col}" stroke="#7d848c" stroke-opacity=".5"/></svg>`; }
+  /* the trial dart is thrown in practice only (the game reads barrel() for the throw and the dart model); any other match uses your own */
+  try { const _barrel = window.barrel; if (typeof _barrel === 'function' && !_barrel.__s4) { const w = function () { try { if (window.TOPS_S4FLAG === true && window.TOPS_TRY && typeof S !== 'undefined' && S && S.practice) { const t = BARRELS.find(b => b.id === window.TOPS_TRY); if (t) return t; } } catch (e) {} return _barrel.apply(this, arguments); }; w.__s4 = 1; window.barrel = w; } } catch (e) {}
+  function s4shop(M) {
+    const c = M.c, mine = barrel(), msg = s4msg ? `<div class="s4-msg" role="status">${esc(s4msg)}</div>` : ''; s4msg = '';
+    const seg = `<div class="s4-seg" role="tablist">${[['darts', 'Darts'], ['shafts', 'Shafts'], ['flights', 'Flights'], ['points', 'Points']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${s4seg === k}" data-s4seg="${k}">${n}</button>`).join('')}</div>`;
+    let h = '';
+    if (s4seg === 'darts') {
+      h += msg;
+      const [m0, g0] = s4k(mine), latest = BARRELS.filter(b => s4st(b).k === 'buy').sort((a, b) => b.price - a.price)[0];
+      h += `<div class="s4-hand"><div class="s4-pic${DART_PHOTO[mine.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(mine)})"><span class="s4-badge">Equipped</span></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(mine))}</span><span class="s4-sub">${s4g(mine)} g · ${m0} · ${g0.toLowerCase()} grip</span>
+        <div class="s4-chips"><button type="button" class="s4-chip" data-s4seg="shafts">Shaft<small>${esc(s4partWords('shafts', setupParts().shaft).split(' ·')[0])}</small></button><button type="button" class="s4-chip" data-s4seg="flights">Flight<small>${esc(setupParts().fl.id)}</small></button><button type="button" class="s4-chip" data-s4seg="points">Point<small>${esc(s4partWords('points', setupParts().pt).split(' ·')[0])}</small></button><button type="button" class="s4-chip" data-s4jump>All darts ↓</button></div></div></div>`;
+      if (latest) { const [m, g] = s4k(latest), left = c.bank - s4st(latest).st.cost;
+        h += `<div class="s4-sh"><h3>Latest unlock</h3><span class="s4-sub">${money(s4st(latest).st.cost)}</span></div>
+        <div class="s4-next"><div class="s4-pic${DART_PHOTO[latest.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(latest)})"></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(latest))}</span><span class="s4-sub">${s4g(latest)} g · ${m} · ${g.toLowerCase()} grip</span><span class="s4-line">${esc(s4k(latest)[3])}. ${esc(latest.s.split('.')[0].replace(/ grip$/, ''))}.</span>
+          <div class="s4-two"><button type="button" class="rb-ghost" data-s4try="${latest.id}">Try in Practice</button><button type="button" class="rb-primary" data-s4buy="${latest.id}"><b>Buy &amp; equip</b><small>${money(s4st(latest).st.cost)} · leaves ${money(left)}</small></button></div>
+          <span class="s4-same">${S4SAME}</span></div></div>`; }
+      h += `<div class="s4-sh" id="s4All"><h3>All darts</h3><span class="s4-sub">Tap one to compare · ${BARRELS.filter(b => dState(b).own || dState(b).eq).length} of ${BARRELS.length} owned</span></div><div class="s4-list">${BARRELS.map(b => `<button type="button" class="s4-it" data-s4cmp="${b.id}"><span class="s4-th${DART_PHOTO[b.id] ? '' : ' s4-render'}" style="background-image:url(${DART_PHOTO[b.id] ? IMG + 'd_' + b.id + '.jpg' : dartImg(b, 'ds')})"></span><span class="s4-mid"><b>${esc(s4nm(b))}</b><span>${s4g(b)} g · ${s4k(b)[0]}</span></span><span class="s4-st">${s4cell(b)}</span><span class="s4-chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
+      if (s4cmp) h += s4cmpSheet(c, BARRELS.find(b => b.id === s4cmp) || mine);
+    } else {
+      const [key, Lf] = S4PK[s4seg], L = Lf(), cur = L.find(it => partState(key, it).cur) || L[0], pv = s4pv && s4pv.seg === s4seg ? L.find(it => it.id === s4pv.id) : null, show = pv || cur;
+      const over = pv ? { [key === 'shaft' ? 'shaft' : key === 'flight' ? 'fl' : 'pt']: pv } : null;
+      let act = '';
+      if (pv && !partState(key, pv).cur) { const p = partState(key, pv);
+        act = p.gate ? `<div class="s4-cant"><b><span class="s4-lk">${S4LOCK}Unlocks at level ${p.gate.lv}</span></b><span>Levels come from playing matches.</span></div>`
+          : p.own ? `<button type="button" class="rb-primary" data-s4part="${pv.id}"><b>Equip</b><small>${esc(pv.n)}</small></button>`
+          : p.short ? `<div class="s4-cant"><b>${money(p.short)} short</b><span>${esc(pv.n)} is ${money(p.cost)}. You have ${money(c.bank)}.</span></div>`
+          : `<button type="button" class="rb-primary" data-s4part="${pv.id}"><b>Buy &amp; equip · ${money(p.cost)}</b><small>${esc(pv.n)} · leaves ${money(c.bank - p.cost)}</small></button>`; }
+      const flights = s4seg === 'flights' ? (() => { const fl = (typeof FLIGHTS !== 'undefined' ? FLIGHTS : []).concat((window.C3 && C3.lvFlights ? C3.lvFlights() : []).filter(x => !FLIGHTS.includes(x))), fcur = save.flightCustom ? save.flight : null;
+        return `<div class="s4-sh"><h3>Colour</h3></div><div class="s4-sw" role="group" aria-label="Flight colour"><button type="button" class="s4-swb s4-swset" data-fl="set" aria-pressed="${!fcur}">Set</button>${fl.map(x => `<button type="button" class="s4-swb" data-fl="${esc(x)}" aria-pressed="${fcur === x}" aria-label="${esc(x)}" style="background:${esc(x)}"></button>`).join('')}</div>`; })() : '';
+      h += `<div class="s4-bench"><span class="s4-kick">${pv && pv !== cur ? 'Preview' : 'Your setup'}</span><div class="s4-bpic" style="background-image:url(${s4shot(over)})"></div><span class="s4-sub">${esc(s4nm(mine))} · ${esc(show.n)}</span>${act}</div>` + msg + flights +
+        `<div class="s4-sh"><h3>${s4seg === 'flights' ? 'Shape' : s4seg[0].toUpperCase() + s4seg.slice(1)}</h3><span class="s4-sub">Tap one to see it on your dart</span></div><div class="s4-list">${L.map(it => { const p = partState(key, it);
+          const st = p.cur ? `<span class="s4-eqd">Equipped</span>` : p.own ? `<span>Owned</span><small>Tap to see it</small>` : p.gate ? `<span class="s4-lk">${S4LOCK}Level ${p.gate.lv}</span><small>${money(p.cost)}</small>` : p.short ? `<span>${money(p.cost)}</span><small>${money(p.short)} short</small>` : `<span>${money(p.cost)}</span><small>Can buy</small>`;
+          return `<button type="button" class="s4-it s4-part${pv === it ? ' s4-sel' : ''}" data-s4pv="${it.id}"><span class="s4-th s4-pt">${s4thumb(s4seg, it)}</span><span class="s4-mid"><b>${esc(it.n)}</b><span>${esc(s4partWords(s4seg, it))}</span></span><span class="s4-st">${st}</span></button>`; }).join('')}</div>
+        <p class="s4-same">Parts fit every dart and stay on until you change them. ${S4SAME}</p>`;
+    }
+    return seg + h;
+  }
+  function s4cmpSheet(c, b) { const a = barrel(), s = s4st(b), ka = s4k(a), kb = s4k(b);
+    const row = (l, x, y) => `<div class="s4-l">${l}</div><div>${x}</div><div>${y}</div>`, left = c.bank - s.st.cost;
+    const act = s.k === 'buy' ? `<div class="s4-two"><button type="button" class="rb-ghost" data-s4try="${b.id}">Try in Practice</button><button type="button" class="rb-primary" data-s4buy="${b.id}"><b>Buy &amp; equip</b><small>${money(s.st.cost)} · leaves ${money(left)}</small></button></div>`
+      : s.k === 'own' ? `<button type="button" class="rb-primary" data-s4equip="${b.id}"><b>Equip</b><small>In your hand from your next match</small></button>`
+      : s.k === 'eq' ? `<div class="s4-cant"><b>Equipped</b><span>This is the dart in your hand.</span></div>`
+      : s.k === 'lv' ? `<div class="s4-cant"><b>Unlocks at level ${s.st.lockLv}</b><span>Levels come from playing matches.</span></div>`
+      : s.k === 'res' ? `<div class="s4-cant"><b>Reserved for you</b><span>Back at level ${(s.st.g && s.st.g.lv) || ''}.</span></div>`
+      : s.k === 'sp' ? `<div class="s4-cant"><b>Comes with a sponsor deal</b><span>Not sold. Sponsors offer their set as you climb.</span></div>`
+      : `<div class="s4-cant"><b>${money(s.short)} short</b><span>It's ${money(s.st.cost)}. You have ${money(c.bank)}.</span></div><button type="button" class="rb-ghost" data-s4try="${b.id}">Try in Practice</button>`;
+    return `<div class="s4-veil" data-s4kclose><div class="s4-sheet" role="dialog" aria-label="Compare darts"><div class="s4-shd"><span class="s4-kick">Compare</span><button type="button" class="s4-x" data-s4kclose aria-label="Close">×</button></div>
+      <div class="s4-sbody"><div class="s4-cmp"><div class="s4-col"><div class="s4-cpic${DART_PHOTO[a.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(a)})"></div><b>${esc(s4nm(a))}</b><small>Equipped</small></div>
+        <div class="s4-col"><div class="s4-cpic${DART_PHOTO[b.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(b)})"></div><b>${esc(s4nm(b))}</b><small>${s.st.cost ? money(s.st.cost) : 'Free'}${s.st.lockLv ? ' · level ' + s.st.lockLv : ''}</small></div></div>
+        <div class="s4-ctab">${row('Weight', s4g(a) + ' g', s4g(b) + ' g')}${row('Barrel', ka[0], kb[0])}${row('Grip', ka[1], kb[1])}${row('Shape', ka[2], kb[2])}${row('Finish', ka[3], kb[3])}</div>
+        <span class="s4-same" style="text-align:left">${S4SAME}</span>${act}</div></div></div>`; }
   function shop(M) {
+    if (window.TOPS_S4FLAG === true) return s4shop(M);
     const c = M.c, mine = barrel(); if (!sel) sel = mine.id; const b = BARRELS.find(x => x.id === sel) || mine, st = dState(b);
     const seg = shopSeg(); if (shopSub === 'setup') return seg + setup(M);
     const wt = (b.n.match(/(\d+)g$/) || [])[1], name = b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + b.brand + ' '), '');
@@ -430,11 +525,14 @@
   /* ---------- Practice (live data; Start calls the game's own startDrill) ---------- */
   function practice(M) {
     const c = M.c, rew = (() => { try { return drillRewardOpen(c); } catch (e) { return false; } })();
+    /* S4 'Try in Practice': a banner while a shop dart is on trial (practice only; nothing is bought or equipped) */
+    const tryB = window.TOPS_S4FLAG === true && window.TOPS_TRY ? BARRELS.find(b => b.id === window.TOPS_TRY) : null;
+    const tryBan = tryB ? `<div class="s4-try" role="status"><span><b>Trying the ${esc(tryB.n.replace(/ \d+g$/, ''))}</b><small>In any drill. Nothing is charged; your own dart stays equipped.</small></span><button type="button" class="rb-ghost" data-s4tryend>Stop</button></div>` : '';
     const hero = `<div class="rb-hero" style="height:150px"><div class="rb-im" style="background:url(${sceneImg(c.tier)}) 50% 40%/cover no-repeat"></div><div class="rb-sh2" style="background:linear-gradient(180deg,rgba(10,12,14,0) 30%,rgba(10,12,14,.9))"></div><div class="rb-tx"><span class="rb-kick">Practice</span><span class="rb-big" style="font-size:32px">Drills</span><div class="rb-chips">${rew ? chip('This week your drill earns XP') : ''}</div></div></div>`;
     const rows = DRILLS.filter(d => !d.soon).map(d => { const sv = save.drills && save.drills[d.id], best = sv && sv.best != null ? d.fmt(sv.best) : null;
       return d.soon ? `<div class="rb-row" style="cursor:default;opacity:.55"><span class="rb-tx"><small>${esc(d.kick)} · soon</small><span class="rb-t2">${esc(d.n)}</span><span class="rb-sub">${esc(d.line)}</span></span></div>`
         : `<button class="rb-row" type="button" data-drill="${d.id}"><span class="rb-tx"><small>${esc(d.kick)}${d.darts ? ' · ' + d.darts + ' darts' : ''}</small><span class="rb-t2">${esc(d.n)}</span><span class="rb-sub">${esc(d.line)}</span>${best ? `<span class="rb-chips">${chip('Best ' + esc(best), 'l')}${chip((sv.runs || 0) + ' run' + (sv.runs === 1 ? '' : 's'), 'l')}</span>` : ''}</span><span class="rb-chev">›</span></button>`; }).join('');
-    return hero + rows;
+    return tryBan + hero + rows;
   }
   // Walk on mirrors the game's two-tap state; kept at module level so a re-render can't lose it
   let armT = 0, goBusy = 0;
@@ -467,6 +565,18 @@
     qa('#rbApp [data-st]').forEach(b => b.onclick = () => { try { const g = window.TOPS_spend && TOPS_spend(b.dataset.st); if (g) render(); } catch (e) { console.warn('rb spend', e); } });
     qa('#rbApp [data-bid]').forEach(b => b.onclick = () => { sel = b.dataset.bid; const y = $id('rbThumbs') ? $id('rbThumbs').scrollLeft : 0; render(); const t2 = $id('rbThumbs'); if (t2) t2.scrollLeft = y; });
     qa('#rbApp [data-sub]').forEach(b => b.onclick = () => { shopSub = b.dataset.sub; setOpen = ''; render(); });
+    /* S4 shop */
+    const s4keep = f => { const sc = document.querySelector('#rbMain .rb-scr'), y = sc ? sc.scrollTop : 0; f(); render(); const s2 = document.querySelector('#rbMain .rb-scr'); if (s2) s2.scrollTop = y; };
+    qa('#rbApp [data-s4seg]').forEach(b => b.onclick = () => { s4seg = b.dataset.s4seg; s4pv = null; s4cmp = ''; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; });
+    qa('#rbApp [data-s4jump]').forEach(b => b.onclick = () => { const t = $id('s4All'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    qa('#rbApp [data-s4cmp]').forEach(b => b.onclick = ev => { if (ev.target.closest('[data-s4equip]')) return; s4keep(() => { s4cmp = b.dataset.s4cmp; }); });
+    qa('#rbApp [data-s4kclose]').forEach(b => b.onclick = ev => { if (ev.target !== b) return; s4keep(() => { s4cmp = ''; }); });
+    qa('#rbApp [data-s4equip]').forEach(b => b.onclick = ev => { ev.stopPropagation(); s4keep(() => { const r = s4equip(BARRELS.find(x => x.id === b.dataset.s4equip)); s4cmp = ''; s4msg = r.ok ? 'Equipped. It\'s in your hand from your next match.' : r.why; }); });
+    qa('#rbApp [data-s4buy]').forEach(b => b.onclick = () => { if (!buyOnce()) return; s4keep(() => { const x = BARRELS.find(y => y.id === b.dataset.s4buy), r = s4buy(x); if (!r.ok) buyFree(); s4cmp = ''; s4msg = r.ok ? `${s4nm(x)} bought. It's in your hand from your next match.` : `Not bought: ${r.why}. Nothing was charged.`; }); });
+    qa('#rbApp [data-s4try]').forEach(b => b.onclick = () => { s4cmp = ''; window.TOPS_TRY = b.dataset.s4try; tab = 'practice'; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; });
+    qa('#rbApp [data-s4tryend]').forEach(b => b.onclick = () => { window.TOPS_TRY = null; render(); });
+    qa('#rbApp [data-s4pv]').forEach(b => b.onclick = () => s4keep(() => { s4pv = { seg: s4seg, id: b.dataset.s4pv }; }));
+    qa('#rbApp [data-s4part]').forEach(b => b.onclick = () => { if (!buyOnce()) return; s4keep(() => { const r = s4part(s4seg, b.dataset.s4part); if (!r.ok) buyFree(); else s4pv = null; s4msg = r.ok ? 'Done. Your dart has it from your next match.' : `Not bought: ${r.why}. Nothing was charged.`; }); });
     qa('#rbApp [data-acc]').forEach(b => b.onclick = () => { const sc = document.querySelector('#rbMain .rb-scr'), y = sc ? sc.scrollTop : 0; setOpen = setOpen === b.dataset.acc ? '' : b.dataset.acc; render(); const s2 = document.querySelector('#rbMain .rb-scr'); if (s2) s2.scrollTop = y; });
     const keepY = f => { const sc = document.querySelector('#rbMain .rb-scr'), y = sc ? sc.scrollTop : 0; f(); render(); const s2 = document.querySelector('#rbMain .rb-scr'); if (s2) s2.scrollTop = y; };
     qa('#rbApp [data-fl]').forEach(b => b.onclick = () => keepY(() => { gameSetup('flight', b.dataset.fl); }));
