@@ -8,7 +8,7 @@
 window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
 (function () {
   'use strict';
-  const API = { on: () => !!window.TOPS_S4FLAG };
+  const API = { on: () => !!window.TOPS_S4FLAG, state: () => ({ idle: true, off: true, stage: false }), wall: () => [] };
   window.TOPS_S4 = API;
   if (!window.TOPS_S4FLAG) return;
   const T = window.THREE; if (!T) return;
@@ -24,13 +24,13 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   // ---------- per level ----------
   // kind: pub (cup + pint + photo), mid (silver cup, confetti scaled), palace (big two-handed lift, confetti, pyro)
   const LV = [
-    { kind: 'pub', cup: 'kauri', name: 'The Kauri Cup', line: 'Kauri Arms champion', conf: 0, pyro: 0, dur: 9400 },
-    { kind: 'mid', cup: 'silver', name: null, line: 'Club champion', conf: 260, pyro: 0, dur: 7600 },
-    { kind: 'mid', cup: 'silver', name: null, line: 'Opens champion', conf: 420, pyro: 0, dur: 7600 },
-    { kind: 'mid', cup: 'silver', name: null, line: 'National champion', conf: 620, pyro: 0, dur: 8000 },
-    { kind: 'mid', cup: 'silver', name: null, line: 'Trans-Tasman champion', conf: 820, pyro: 0, dur: 8000 },
-    { kind: 'mid', cup: 'silver', name: null, line: 'Tour Card champion', conf: 900, pyro: 0, dur: 8000 },
-    { kind: 'palace', cup: 'sid', name: 'The Sid Waddell Trophy', line: 'World Champion', conf: 1400, pyro: 1, dur: 9600 }
+    { kind: 'pub', cup: 'kauri', name: 'The Kauri Cup', line: 'Kauri Arms Champion', conf: 0, pyro: 0, dur: 10300 },
+    { kind: 'mid', cup: 'silver', name: null, line: 'Club Champion', conf: 260, pyro: 0, dur: 8400 },
+    { kind: 'mid', cup: 'silver', name: null, line: 'Opens Champion', conf: 420, pyro: 0, dur: 8400 },
+    { kind: 'mid', cup: 'silver', name: null, line: 'National Champion', conf: 620, pyro: 0, dur: 8400 },
+    { kind: 'mid', cup: 'silver', name: null, line: 'Trans-Tasman Champion', conf: 820, pyro: 0, dur: 8400 },
+    { kind: 'mid', cup: 'silver', name: null, line: 'Tour Card Champion', conf: 900, pyro: 0, dur: 8400 },
+    { kind: 'palace', cup: 'sid', name: 'The Sid Waddell Trophy', line: 'World Champion', conf: 1400, pyro: 1, dur: 9400 }
   ];
   const lvOf = s0 => Math.max(0, Math.min(6, (s0 && s0.s3 && s0.s3.level) | 0));
   const isFinal = s0 => !!(s0 && s0.s3 && s0.s3.round === 'F' && !s0.practice && !s0.online && !s0.drill && typeof ui !== 'undefined' && ui.mode === 'career');
@@ -97,13 +97,13 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   // a pint: glass shell (see-through), beer, head. Its own small group so it can ride the hand.
   function pint() {
     const g = new T.Group();
-    const glass = mk(new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: .05, transparent: true, opacity: .22, depthWrite: false }));
-    const beer = mk(new T.MeshStandardMaterial({ color: 0xd98a1c, emissive: 0x6a3400, emissiveIntensity: .55, metalness: 0, roughness: .25, transparent: true, opacity: .93 }));
+    const glass = mk(new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: .05, transparent: true, opacity: .3, depthWrite: false })), rimM = mk(new T.MeshStandardMaterial({ color: 0xffffff, roughness: .1, transparent: true, opacity: .75 }));
+    const beer = mk(new T.MeshStandardMaterial({ color: 0xc8700e, emissive: 0x7a3a00, emissiveIntensity: .7, metalness: 0, roughness: .2, transparent: true, opacity: .96 }));
     const foam = mk(new T.MeshStandardMaterial({ color: 0xfff4dc, roughness: .9, metalness: 0 }));
     const sh = mk(new T.CylinderGeometry(.043, .034, .16, 18, 1, true)), bt = mk(new T.CylinderGeometry(.034, .034, .012, 18));
-    const b = new T.Mesh(mk(new T.CylinderGeometry(.039, .032, .128, 18)), beer); b.position.y = .076; const f = new T.Mesh(mk(new T.CylinderGeometry(.041, .039, .022, 18)), foam); f.position.y = .151;
+    const b = new T.Mesh(mk(new T.CylinderGeometry(.039, .032, .118, 18)), beer); b.position.y = .071; const f = new T.Mesh(mk(new T.CylinderGeometry(.042, .039, .034, 18)), foam); f.position.y = .147; const rim = new T.Mesh(mk(new T.TorusGeometry(.043, .0025, 6, 24)), rimM); rim.rotation.x = Math.PI / 2; rim.position.y = .16;
     const gl = new T.Mesh(sh, glass); gl.position.y = .08; gl.renderOrder = 2; const bo = new T.Mesh(bt, glass); bo.position.y = .006;
-    g.add(b, f, gl, bo); g.userData.h = .17; return g;
+    g.add(b, f, gl, bo, rim); g.userData.h = .17; return g;
   }
   // what the trophy stands on during the final: a round pub table (Pub), a stepped black plinth with a lit gold band (Palace), a plinth (others)
   function stand(M, kind) {
@@ -133,7 +133,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const st = stand(M, cfg.kind === 'palace' ? 'palace' : cfg.kind === 'pub' ? 'pub' : 'plinth'), tr = trophyFor(M, cfg, lv); tr.scale.setScalar(window.TOPS_S4TS || TSC); tr.position.y = st.userData.top; grp.add(st, tr);
     let pt = null; if (cfg.kind === 'pub') { pt = pint(); pt.scale.setScalar(window.TOPS_S4PS || PSC); pt.position.set(-.19, st.userData.top, .1); grp.add(pt); tr.position.x = .07; }
     // beside and behind the thrower, toward the pane's right edge (face cam: from the board side, 2.3 m out); the board pane never sees it
-    const P = window.TOPS_S4POS || [.81, 0, OZ + 1.38]; grp.position.set(P[0], P[1], P[2]); grp.rotation.y = window.TOPS_S4ROT != null ? TOPS_S4ROT : -2.4;   /* 1.5 m behind the oche, clear of the waiting opponent (1.8, oche) */
+    const P = window.TOPS_S4POS || [1.13, 0, OZ + 1.77]; grp.position.set(P[0], P[1], P[2]); grp.rotation.y = window.TOPS_S4ROT != null ? TOPS_S4ROT : -2.4;   /* 1.5 m behind the oche, clear of the waiting opponent (1.8, oche) */
     grp.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     Q.scene.add(grp); STAGE = { grp, stand: st, trophy: tr, pint: pt, M, cfg, lv }; return STAGE;
   }
@@ -146,10 +146,12 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   // a crowd take swelling over the ceremony (Lee's recordings: pub takes at the Pub, the big crowd elsewhere)
   function crowdSwell(lv, dur) { const n = lv === 0 ? 'pub' : 'crowd'; const r = audPlay(n, 0); if (!r) return null; try { const c = AU.ctx, t = c.currentTime, G = r.g.gain, top = lv === 0 ? .55 : .5 + lv * .05; G.setValueAtTime(0, t); G.linearRampToValueAtTime(top, t + .6); G.setValueAtTime(top, t + dur / 1000 - 1.2); G.linearRampToValueAtTime(0, t + dur / 1000); r.s.stop(t + dur / 1000 + .1); } catch (e) {} return r; }
   function synth(kind) {   // pyro whoosh, confetti cannon, camera shutter: short noise shapes, no files
-    try { if (typeof AU === 'undefined' || !AU.on || !AU.ctx) return; const c = AU.ctx, t = c.currentTime, len = kind === 'pyro' ? 1.1 : kind === 'pop' ? .35 : .12;
+    try { if (typeof AU === 'undefined' || !AU.on || !AU.ctx) return; const c = AU.ctx, t = c.currentTime, len = kind === 'pyro' ? 1.1 : kind === 'pop' || kind === 'lamp' ? .35 : .12;
       const b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(), g = c.createGain(); s.connect(f); f.connect(g); g.connect(AU.master || c.destination);
       if (kind === 'pyro') { f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2400, t + .25); f.frequency.exponentialRampToValueAtTime(500, t + 1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .06); g.gain.exponentialRampToValueAtTime(.001, t + 1.05); }
+      else if (kind === 'click') { f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 4; g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .045); }
+      else if (kind === 'lamp') { f.type = 'lowpass'; f.frequency.value = 260; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .3); }
       else if (kind === 'pop') { f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = .8; g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .32); }
       else { f.type = 'highpass'; f.frequency.value = 2500; g.gain.setValueAtTime(.0, t); g.gain.linearRampToValueAtTime(.35, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .06); const s2 = c.createBufferSource(); s2.buffer = b; const g2 = c.createGain(); s2.connect(g2); g2.connect(AU.master || c.destination); g2.gain.setValueAtTime(0, t + .07); g2.gain.linearRampToValueAtTime(.25, t + .075); g2.gain.exponentialRampToValueAtTime(.001, t + .11); s2.start(t); s2.stop(t + len); }
       s.start(t); s.stop(t + len); } catch (e) {}
@@ -243,7 +245,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const pts = new T.Points(g, m); pts.frustumCulled = false; pts.userData.S = Array.from({ length: n }, () => ({ p: new T.Vector3(), v: new T.Vector3(), t0: 0, life: 0, live: false, spark: false })); return pts;
   }
   function pyroFire(pts, bases, now, each) { const S_ = pts.userData.S; let i = 0; for (const b of bases) for (let k = 0; k < each; k++) { while (i < S_.length && S_[i].live && now < S_[i].t0 + S_[i].life) i++; if (i >= S_.length) return; const s = S_[i++]; s.live = true; s.spark = Math.random() < .3;
-      s.p.set(b.x + (Math.random() - .5) * .06, b.y, b.z + (Math.random() - .5) * .06); const up = s.spark ? 8 + Math.random() * 4 : 8 + Math.random() * 3.5; s.v.set((Math.random() - .5) * (s.spark ? 1.6 : .5), up, (Math.random() - .5) * (s.spark ? 1.2 : .4)); s.t0 = now + Math.random() * 750; s.life = s.spark ? 900 + Math.random() * 500 : 380 + Math.random() * 300; } }
+      s.p.set(b.x + (Math.random() - .5) * .03, b.y, b.z + (Math.random() - .5) * .03); const up = s.spark ? 8.5 + Math.random() * 3.5 : 7.5 + Math.random() * 3; s.v.set((Math.random() - .5) * (s.spark ? .9 : .22), up, (Math.random() - .5) * (s.spark ? .7 : .18)); s.t0 = now + Math.random() * 1000; s.life = s.spark ? 900 + Math.random() * 500 : 380 + Math.random() * 300; } }
   // analytic, from each particle's age on the ceremony clock: frame-rate independent (a slow phone gets the same plume, just fewer frames)
   function pyroStep(pts, now) {
     try { pts.material.uniforms.k.value = q().renderer.domElement.height / .85; } catch (e) {} const S_ = pts.userData.S, P = pts.geometry.attributes.position.array, C = pts.geometry.attributes.color.array, Z = pts.geometry.attributes.size.array;
@@ -268,71 +270,100 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       const a = me.userData.mixer.clipAction(c); if (CER && CER.act && CER.act !== a) CER.act.fadeOut(.25); a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat); a.clampWhenFinished = !!once; a.fadeIn(.25).play(); return a; } catch (e) { return null; }
   }
 
-  // the arm raise: upper arm (u) and forearm (f) directions, right (r) and left (l). Pub: the cup up beside the head, the pint raised to the
-  // room; two-handed: both hands up over the head on the handles
-  // (the toy figures' arms are short: a hand never gets above the head, so the trophy goes up beside it, held under its bowl, and rises over it)
-  const ARM = { pub: { ru: [-.42, .88, .12], rf: [-.08, .98, .16], lu: [.75, -.2, .5], lf: [.3, .8, .5], lu0: [.42, -.85, .3], lf0: [.12, .25, .96] }, two: { ru: [-.42, .88, .12], rf: [-.08, .98, .16], lu: [.5, .85, .1], lf: [.1, .99, .1] } };
+  // poses over the clip: upper arm (u) and forearm (f) directions, right (r) and left (l), in the figure's frame [S (its left), U, F (towards
+  // the camera)]; hb: head back (rad); tw: torso turn towards the trophy (rad). The toy figures' arms are short (a hand never gets above the
+  // head), so a trophy goes up beside the head, gripped under its bowl, and towers over it.
+  const POSE = {
+    disbelief: { r: [[-.5, .1, .85], [.45, .85, .25]], l: [[.5, .1, .85], [-.45, .85, .25]], hb: .3 },   // both fists clenched at the chin, head back: "YES"
+    pintLow: { l: [[.42, -.85, .3], [.12, .25, .96]] },                                                   // his pint, held at the hip
+    cup: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.75, -.2, .5], [.3, .8, .5]], tw: .2 },             // the cup up over his shoulder, the pint to the room
+    chest: { r: [[-.3, -.55, .78], [.55, .3, .78]], l: [[.3, -.55, .78], [-.55, .3, .78]], hb: -.08 },    // both hands on it, at the chest
+    hoist: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.5, .85, .1], [.1, .99, .1]], tw: .22 },          // up over the shoulder, the other fist up
+  };
   // ---------- the ceremony ----------
   let CER = null;
   const tOf = (C, now) => window.TOPS_S4T != null ? +window.TOPS_S4T : now - C.t0;   // TOPS_S4T: QA holds the ceremony clock at a moment
   const CSS = `
   body.s4-cer>*:not(#scene):not(#s4Cer):not(script):not(style):not(link){visibility:hidden!important;pointer-events:none!important}
   #s4Cer{position:fixed;inset:0;z-index:2147483000;overflow:hidden;font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;color:#f3f4f2;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
-  #s4Cer .s4-bar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s cubic-bezier(.2,.8,.2,1)}#s4Cer .s4-bar.t{top:0}#s4Cer .s4-bar.b{bottom:0}#s4Cer.cine .s4-bar{height:7vh}
   #s4Cer .s4-gs{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0;transform:scale(1.25);transition:opacity .25s,transform .45s cubic-bezier(.2,.9,.2,1.15);text-shadow:0 4px 24px rgba(0,0,0,.65)}
   #s4Cer .s4-gs small{display:block;font-size:clamp(20px,6.4vw,36px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-style:italic;color:#fff}
   #s4Cer .s4-gs b{display:inline-block;margin-top:.12em;padding:.04em .3em .02em;max-width:92vw;font-size:clamp(30px,9.6vw,60px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.01em;line-height:1;background:#d7232d;transform:skewX(-8deg);box-shadow:0 8px 30px rgba(0,0,0,.45)}
   #s4Cer.gs .s4-gs{opacity:1;transform:none}#s4Cer.gsout .s4-gs{opacity:0;transform:translateY(-14px);transition:opacity .3s,transform .3s}
-  #s4Cer .s4-low{position:absolute;left:16px;right:16px;bottom:calc(7vh + 18px + env(safe-area-inset-bottom,0px));opacity:0;transform:translateX(-24px);transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.2,1)}
-  #s4Cer.low .s4-low{opacity:1;transform:none}
-  #s4Cer .s4-low small{display:block;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f2b8b8}
-  #s4Cer .s4-low b{display:block;font-size:clamp(46px,15vw,84px);line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:0 4px 22px rgba(0,0,0,.6)}
-  #s4Cer .s4-low span{display:inline-block;margin-top:6px;padding:3px 10px 2px;font-size:clamp(18px,5.4vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#d7232d;transform:skewX(-8deg)}
-  #s4Cer .s4-low em{display:block;margin-top:8px;font-style:normal;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e7b65a}
+  #s4Cer .s4-shade{position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0));opacity:0;transition:opacity .6s}
+  #s4Cer.ttl .s4-shade{opacity:1}
+  #s4Cer .s4-ttl{position:absolute;left:12px;right:12px;top:calc(6vh + env(safe-area-inset-top,0px));text-align:center;opacity:0;transform:translateY(-12px) scale(.97);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.2,1)}
+  #s4Cer.ttl .s4-ttl{opacity:1;transform:none}
+  /* the Pub: warm, intimate, a brass plate in a serif */
+  #s4Cer.s4-pub .s4-ttl small{display:block;font:600 13px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.3em;text-transform:uppercase;color:#f3e6c8;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  #s4Cer.s4-pub .s4-ttl b{display:block;margin-top:6px;font:italic 700 clamp(34px,10.5vw,54px)/1 Georgia,"Times New Roman",serif;color:#f0c66a;text-shadow:0 2px 0 #6b3d12,0 6px 24px rgba(0,0,0,.7)}
+  #s4Cer.s4-pub .s4-ttl span{display:block;margin-top:8px;font:600 clamp(15px,4.6vw,20px)/1 Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#f3e6c8;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  /* the stage: big condensed white, gold rules */
+  #s4Cer .s4-ttl em{display:flex;align-items:center;justify-content:center;gap:10px;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#f0c66a}
+  #s4Cer .s4-ttl em:before,#s4Cer .s4-ttl em:after{content:"";height:2px;width:34px;background:linear-gradient(90deg,transparent,#f0c66a)}#s4Cer .s4-ttl em:after{transform:scaleX(-1)}
+  #s4Cer:not(.s4-pub) .s4-ttl b{display:block;margin-top:4px;font-size:clamp(46px,15vw,80px);line-height:.88;font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 30px rgba(0,0,0,.65)}
+  #s4Cer:not(.s4-pub) .s4-ttl span{display:inline-block;margin-top:10px;padding:3px 12px 2px;font-size:clamp(17px,5.2vw,24px);font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:#d7232d;transform:skewX(-8deg)}
+  #s4Cer .s4-dim{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(42% 30% at 55% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,.25) 45%,rgba(0,0,0,.88) 100%);transition:opacity .5s}
+  #s4Cer.dim .s4-dim{opacity:1}#s4Cer.undim .s4-dim{opacity:0;transition:opacity .25s}
   #s4Cer .s4-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-  #s4Cer .s4-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 40% at 10% 100%,rgba(255,150,40,.55),transparent 70%),radial-gradient(60% 40% at 90% 100%,rgba(255,150,40,.55),transparent 70%);mix-blend-mode:screen}
-  #s4Cer .s4-pol{position:absolute;left:50%;top:46%;width:min(72vw,300px);padding:10px 10px 34px;background:#f7f3ea;box-shadow:0 18px 50px rgba(0,0,0,.55);transform:translate(-50%,-50%) rotate(-4deg) scale(.6);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1.2),opacity .25s}
-  #s4Cer .s4-pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:brightness(2.2) saturate(.2) contrast(.6);transition:filter 1.6s ease-out;background:#ddd}
+  #s4Cer .s4-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(55% 45% at 8% 100%,rgba(255,150,40,.6),transparent 70%),radial-gradient(55% 45% at 92% 100%,rgba(255,150,40,.6),transparent 70%),radial-gradient(70% 50% at 50% 40%,rgba(255,225,150,.35),transparent 70%);mix-blend-mode:screen}
+  #s4Cer .s4-note{position:absolute;left:12px;right:12px;top:calc(7vh + env(safe-area-inset-top,0px));text-align:center;font:600 13px/1.2 Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#f3e6c8;opacity:0;transition:opacity .4s;text-shadow:0 2px 12px rgba(0,0,0,.85)}
+  #s4Cer.note .s4-note{opacity:1}
+  #s4Cer .s4-pol{position:absolute;left:50%;top:46%;width:min(72vw,300px);padding:10px 10px 34px;background:#f7f3ea;box-shadow:0 18px 50px rgba(0,0,0,.55);transform:translate(-50%,-50%) rotate(-4deg) scale(.6);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1.2),opacity .25s;z-index:3}
+  #s4Cer .s4-pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:brightness(2.2) saturate(.2) contrast(.6);transition:filter 1.4s ease-out;background:#ddd}
   #s4Cer .s4-pol i{position:absolute;left:12px;right:12px;bottom:8px;font:600 15px/1.2 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#2b2b2b;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #s4Cer.pol .s4-pol{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}#s4Cer.dev .s4-pol img{filter:none}
-  #s4Cer .s4-pol.fly{transition:all .75s cubic-bezier(.6,.05,.3,1)}
-  #s4Cer .s4-note{position:absolute;left:12px;right:12px;top:calc(7vh + 20px);text-align:center;font-size:clamp(17px,5vw,22px);font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:opacity .4s;text-shadow:0 2px 12px rgba(0,0,0,.8)}
-  #s4Cer.note .s4-note{opacity:1}
-  #s4Cer .s4-skip{position:absolute;right:14px;bottom:calc(3.5vh - 13px);padding:7px 12px;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.28);border-radius:14px;opacity:0;transition:opacity .4s}
-  #s4Cer .s4-top{position:absolute;left:0;right:0;top:calc(7vh + 18px);text-align:center;opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.2,1);text-shadow:0 3px 16px rgba(0,0,0,.7)}
-  #s4Cer.top .s4-top{opacity:1;transform:none}
-  #s4Cer .s4-top small{display:block;font-size:14px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#e7b65a}
-  #s4Cer .s4-top b{display:block;margin-top:2px;font-size:clamp(30px,9.5vw,50px);line-height:.95;font-weight:900;font-style:italic;text-transform:uppercase}
+  #s4Cer .s4-pol.fly{transition:transform .7s cubic-bezier(.55,.05,.3,1),opacity .2s}
+  /* the wall: its own shot, a crop of the painted pub around the photo's frame */
+  #s4Cer .s4-wall{position:absolute;inset:0;opacity:0;transition:opacity .45s;background:#1a110b;overflow:hidden;z-index:2}
+  #s4Cer.wall .s4-wall{opacity:1}
+  #s4Cer .s4-wall canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--ox,50%) var(--oy,40%);transition:transform 3s cubic-bezier(.3,.1,.2,1)}
+  #s4Cer.push .s4-wall canvas,#s4Cer.push .s4-lamp,#s4Cer.push .s4-plq{transform:scale(1.07)}
+  #s4Cer .s4-lamp,#s4Cer .s4-plq{position:absolute;inset:0;pointer-events:none;transform-origin:var(--ox,50%) var(--oy,40%);transition:transform 3s cubic-bezier(.3,.1,.2,1),opacity .6s;opacity:0}
+  #s4Cer .s4-lamp{background:radial-gradient(var(--lw,120px) var(--lh,110px) at var(--lx,50%) var(--ly,40%),rgba(255,214,140,.55),rgba(255,190,110,.18) 55%,transparent 75%);mix-blend-mode:screen}
+  #s4Cer.lit .s4-lamp,#s4Cer.lit .s4-plq{opacity:1}
+  #s4Cer .s4-plq b{position:absolute;left:0;right:0;text-align:center;top:var(--py,60%);font:italic 700 clamp(18px,5.6vw,26px)/1.1 Georgia,serif;color:#f0c66a;text-shadow:0 2px 0 #4a2a0c,0 4px 18px rgba(0,0,0,.8)}
+  #s4Cer .s4-plq small{position:absolute;left:0;right:0;text-align:center;top:calc(var(--py,60%) + 34px);font:600 12px/1.2 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:#f3e6c8;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  #s4Cer .s4-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62);text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;transition:opacity .4s;z-index:4}
   #s4Cer.cine .s4-skip{opacity:1}
-  #s4Cer .s4-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .35s;pointer-events:none}#s4Cer.out .s4-fade{opacity:1}
+  #s4Cer .s4-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .35s;pointer-events:none;z-index:5}#s4Cer.out .s4-fade{opacity:1}
   @media (prefers-reduced-motion:reduce){#s4Cer *{transition:none!important}}
   `;
   let cssOn = false; function css() { if (cssOn) return; cssOn = true; const st = document.createElement('style'); st.id = 's4Css'; st.textContent = CSS; document.head.appendChild(st); }
 
-  // the camera shots, in the figure's frame: H = where the figure stands, facing +z (the room), the camera on the room side looking back
+  // the camera shots, in the figure's frame: H = where the figure stands, facing +z (the room), the camera on the room side looking back.
+  // The phone is 9:16, so a shot that holds the figure and the trophy beside its head is never tighter than about 1.3 m wide.
   const SH = {
-    B: (k) => ({ pos: [-.32 + .1 * k, 1.0, 5.1 - .45 * k], look: [-.15, 1.0, 0], fov: 42 }),               // full length, the trophy on its stand beside you
-    C: (k) => ({ pos: [-.25 + .25 * k, .92 + .06 * k, 4.3 - .4 * k], look: [-.12, 1.42 + .06 * k, 0], fov: 44 }),   // the lift, low and pushing in
-    P: () => ({ pos: [-.08, 1.3, 4.05], look: [-.08, 1.32, 0], fov: 44 }),                              // the photo (Pub): straight on, eye level
-    E: (k) => ({ pos: [-.75 * Math.sin(k * 1.1), 1.0 + .22 * k, 4.0 + .35 * k], look: [-.05, 1.48, 0], fov: 44 })   // the hold: a slow arc back
+    B: (k) => ({ pos: [-.3 + .08 * k, 1.1, 4.6 - .4 * k], look: [-.25, 1.05, 0], fov: 40 }),                 // the reaction, the trophy waiting beside you
+    C: (k) => ({ pos: [-.28 + .16 * k, .78 + .1 * k, 3.9 - .45 * k], look: [-.18, 1.45, 0], fov: 44 }),        // the lift: low, pushing in
+    E: (k) => ({ pos: [-.2 - .45 * Math.sin(k * 1.1), .88 + .16 * k, 3.45 + .3 * k], look: [-.15, 1.5, 0], fov: 44 }),   // the hero hold: a slow arc
+    P: (k) => ({ pos: [-.12, 1.3, 4.0 - .15 * k], look: [-.12, 1.32, 0], fov: 44 })                            // the photo (Pub): straight on
   };
-  // timeline (ms after the last dart). A: the game's own board view while the caller calls it.
+  // the beats (ms after the last dart). Before B: the game's own board view while the caller calls it.
   function plan(cfg) {
-    if (cfg.kind === 'pub') return { B: 1300, C: 3300, lift: 3500, P: 5300, flash: 5900, pol: 6050, dev: 6400, fly: 7900, end: cfg.dur };
-    return { B: 1300, C: 3300, lift: 3500, burst: 3900, E: 5800, end: cfg.dur };
+    if (cfg.kind === 'pub') return { B: 1300, pump: 1950, C: 3100, lift: 3150, title: 3650, P: 5200, flash: 5650, pol: 5800, dev: 6100, W: 7450, fly: 7850, click: 8550, lit: 8650, end: cfg.dur };
+    return { B: 1300, pump: 1950, C: 3100, chest: 3150, up: 3950, peak: 4400, title: 4650, E: 4400, pyro2: 6300, end: cfg.dur };
   }
+  // which pose holds when (null = the clip alone), blended over 280 ms
+  function poseAt(C, t) {
+    const tl = C.tl, pub = C.cfg.kind === 'pub';
+    if (pub) { if (t < tl.pump) return 'pubDisbelief'; if (t < tl.lift) return 'pintLow'; return 'cup'; }
+    if (t < tl.pump) return 'disbelief'; if (t < tl.chest) return null; if (t < tl.up) return 'chest'; return 'hoist';
+  }
+  POSE.pubDisbelief = { r: POSE.disbelief.r, l: POSE.pintLow.l, hb: .3 };   // one hand to the face, the pint stays down
 
   function start(s0) {
     const Q = q(), lv = lvOf(s0), cfg = LV[lv], tl = plan(cfg), me = Q && Q.meFig && Q.meFig();
     css(); const now = performance.now();
     const ov = document.createElement('div'); ov.id = 's4Cer'; ov.className = 's4-' + cfg.kind; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Championship ceremony. Tap to skip.');
     const nm = (s0.p[0].disp || s0.p[0].name || save.name || 'You'), ev = evName(s0);
-    ov.innerHTML = `<div class="s4-glow"></div><div class="s4-bar t"></div><div class="s4-bar b"></div><div class="s4-gs"><small>Game shot</small><b>and the championship</b></div>
-      <div class="s4-low"><small>${esc(ev)} · Final</small><b>Champion</b><span>${esc(nm)}</span></div>
-      <div class="s4-top"><small>${esc(cfg.name || ev)}</small><b>${esc(cfg.line)}</b></div>
-      <div class="s4-note"></div><div class="s4-pol"><img alt=""><i></i></div><div class="s4-flash"></div><div class="s4-skip">Tap to skip ›</div><div class="s4-fade"></div>`;
+    const ttl = cfg.kind === 'pub' ? `<small>${esc(cfg.name)}</small><b>${esc(cfg.line)}</b><span>${esc(nm)}</span>` : `<em>${esc(cfg.name || ev)}</em><b>${esc(cfg.line)}</b><span>${esc(nm)}</span>`;
+    ov.innerHTML = `<div class="s4-dim"></div><div class="s4-glow"></div><div class="s4-shade"></div><div class="s4-gs"><small>Game shot</small><b>and the championship</b></div>
+      <div class="s4-ttl">${ttl}</div><div class="s4-note"></div>
+      <div class="s4-wall"><canvas></canvas><div class="s4-lamp"></div><div class="s4-plq"><b></b><small></small></div></div>
+      <div class="s4-pol"><img alt=""><i></i></div><div class="s4-flash"></div><div class="s4-skip">Skip ›</div><div class="s4-fade"></div>`;
     document.body.appendChild(ov); document.body.classList.add('s4-cer');
-    CER = { s0, lv, cfg, tl, t0: now, ov, me, nm, ev, stage: STAGE, did: {}, last: now, photo: null, k: 0 };
+    CER = { s0, lv, cfg, tl, t0: now, ov, me, nm, ev, stage: STAGE, did: {}, last: now, photo: null, k: 0, pose: { cur: undefined, prev: null, at: 0 } };
     ov.addEventListener('click', skip); ov.addEventListener('touchend', e => { e.preventDefault(); skip(); }, { passive: false });
     requestAnimationFrame(() => ov.classList.add('gs'));
     try { if (!AUD.buf.crowd) audLoad('crowd', 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); if (!AUD.buf.pub) audLoad('pub', 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3'); } catch (e) {}
@@ -346,10 +377,14 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   function camFx(now, v) {
     const C = CER; if (!C) return null; const t = tOf(C, now), tl = C.tl;
     if (t < tl.B || !v.me) return null;
-    if (!C.did.B) { C.did.B = 1; C.ov.classList.add('gsout', 'cine'); setTimeout(() => CER === C && !C.did.lowOff && C.ov.classList.add('low'), 250); window.TOPS_WALKFULL = true; C.me = v.me; C.vis0 = !!v.me.visible; setupFigure(C, v); }
+    if (!C.did.B) { C.did.B = 1; C.ov.classList.add('gsout', 'cine'); window.TOPS_WALKFULL = true; C.me = v.me; C.vis0 = !!v.me.visible; setupFigure(C, v); }
     v.me.visible = true; if (v.fpFig) v.fpFig.visible = false;
-    let s; if (C.cfg.kind === 'pub' && t >= tl.P) s = SH.P(); else if (tl.E && t >= tl.E) s = SH.E(sm((t - tl.E) / (tl.end - tl.E))); else if (t >= tl.C) s = SH.C(sm((t - tl.C) / ((tl.E || tl.P) - tl.C))); else s = SH.B(sm((t - tl.B) / (tl.C - tl.B)));
-    if (RM) s = SH.P(); { const o = window.TOPS_S4SH, key = C.cfg.kind === 'pub' && t >= tl.P ? 'P' : tl.E && t >= tl.E ? 'E' : t >= tl.C ? 'C' : 'B'; if (o && o[key]) s = o[key]; }   // QA: try a framing
+    let s, key; const pub = C.cfg.kind === 'pub';
+    if (pub && t >= tl.P) { key = 'P'; s = SH.P(sm((t - tl.P) / (tl.W - tl.P))); }
+    else if (tl.E && t >= tl.E) { key = 'E'; s = SH.E(sm((t - tl.E) / (tl.end - tl.E))); }
+    else if (t >= tl.C) { key = 'C'; s = SH.C(sm((t - tl.C) / ((tl.E || tl.P) - tl.C))); }
+    else { key = 'B'; s = SH.B(sm((t - tl.B) / (tl.C - tl.B))); }
+    if (RM) s = SH.C(1); { const o = window.TOPS_S4SH; if (o && o[key]) s = o[key]; }   // QA: try a framing
     const H = C.H; v.pos.set(H.x + s.pos[0], s.pos[1], H.z + s.pos[2]); v.look.set(H.x + s.look[0], s.look[1], H.z + s.look[2]);
     try { const cam = q().camera; if (Math.abs(cam.fov - s.fov) > .01) { cam.fov = s.fov; cam.updateProjectionMatrix(); } } catch (e) {}
     return { fov: s.fov };
@@ -358,63 +393,97 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const me = v.me; C.H = new T.Vector3(0, me.position.y || 0, OZ + .08); C.rot0 = me.rotation.y;
     // hide everyone else near the stage (the opponent and any extras): only the champion and the trophy in shot
     C.hid = []; try { let root = me; while (root.parent) root = root.parent; const wp = new T.Vector3(); root.traverse(o => { if (!o.isBone || !/Hips$/.test(o.name)) return; let f = o; while (f.parent && !(f.userData && f.userData.ck)) f = f.parent; if (!f || f === me || (v.fpFig && f === v.fpFig) || !f.visible) return; o.getWorldPosition(wp); if (Math.hypot(wp.x - C.H.x, wp.z - C.H.z) < 4.5) { f.visible = false; C.hid.push(f); } }); } catch (e) {}
-    // the stand comes with us: beside the champion, toward the camera's right
-    const st = C.stage || STAGE || stageBuild(C.s0); C.stage = st; if (st) { C.standPos0 = st.grp.position.clone(); C.standRot0 = st.grp.rotation.y; st.grp.position.set(C.H.x - .8, 0, C.H.z + .1); st.grp.rotation.y = .35; /* on the champion's right (screen left): the trophy never crosses the face */ }
-    C.handHid = []; try { const B = me.userData.B; [B.LeftHand, B.RightHand].forEach(h => h && h.children.forEach(c => { if (!c.isBone && c.visible && (c.userData.spare || (c.type === 'Group' && c.name !== 's3part'))) { c.visible = false; C.handHid.push(c); } })); } catch (e) {}
-    C.act = clip(me, window.TOPS_S4CLIP || 'victory', true) || clip(me, 'cheer', true); C.clipAt = performance.now();
+    // the stand comes with us: on the champion's right (screen left), so the trophy never crosses the face
+    const st = C.stage || STAGE || stageBuild(C.s0); C.stage = st; if (st) { st.grp.position.set(C.H.x - .8, 0, C.H.z + .1); st.grp.rotation.y = .35; }
+    C.handHid = []; try { const B = me.userData.B; [B.LeftHand, B.RightHand].forEach(h => h && h.children.forEach(c => { if (!c.isBone && c.visible && (c.userData.spare || (c.type === 'Group' && c.name !== 's3part'))) { c.visible = false; C.handHid.push(c); } })); const dt = me.userData.dt; if (dt && dt.visible) { dt.visible = false; C.handHid.push(dt); } } catch (e) {}   /* and the dart it holds between throws */
+    C.fpv0 = me.userData.fpv; me.userData.fpv = true;   /* the arm-clearance pass (v2PostClear) would push a hand at the face or a raised trophy away from the head; the ceremony's poses are placed by hand */
+    C.act = clip(me, 'idle', false);   // under the disbelief; the fist pump comes at 'pump'
     try { if (window.TOPS_V3FLAG === true) { const Q = q(); Q.mood && Q.mood(me, 'celebrate'); } } catch (e) {}
-    // confetti and pyro for this level
     const Q = q(); if (C.cfg.conf && !RM) { C.conf = confettiMake(C.cfg.conf, C.lv >= 6 ? [0xffd15c, 0xffffff, 0xd7232d, 0xffe9a8, 0xc9ced3] : [0xffffff, 0xd7232d, 0xffd15c, 0x9fc6ff]); Q.scene.add(C.conf); }
-    if (C.cfg.pyro && !RM) { C.pyro = pyroMake(1200); Q.scene.add(C.pyro); }
-    if (C.cfg.kind === 'pub') { C.pint = (st && st.pint) || null; if (C.pint && st.grp.parent) st.grp.parent.attach(C.pint); }
+    if (C.cfg.pyro && !RM) { C.pyro = pyroMake(1400); Q.scene.add(C.pyro); }
+    if (C.cfg.kind === 'pub') { C.pint = (st && st.pint) || null; if (C.pint && st.grp.parent) st.grp.parent.attach(C.pint); }   // his pint, in hand from the cut
+    if (C.cfg.kind === 'palace' && !RM) C.ov.classList.add('dim');   // the Palace goes dark around the champion until the lift
   }
-  // after the game's own posing, right before the frame renders: clip time, the arm raise, the trophy and pint in hand, confetti, pyro
+  const _v1 = new T.Vector3(), _v2 = new T.Vector3(), _q1 = new T.Quaternion(), _q2 = new T.Quaternion();
+  // a turn on top of the clip. A bone the clip doesn't drive keeps last frame's turn, so it is put back first (never accumulates)
+  const TQ = new WeakMap();
+  function turnBone(bone, axis, ang) { if (!bone) return; const m = TQ.get(bone); if (m && bone.quaternion.equals(m.after)) bone.quaternion.copy(m.before); if (!ang) { TQ.delete(bone); return; }
+    const before = bone.quaternion.clone(); bone.updateMatrixWorld(true); const wq = bone.getWorldQuaternion(_q1), pq = bone.parent.getWorldQuaternion(_q2); const dq = new T.Quaternion().setFromAxisAngle(axis, ang); bone.quaternion.copy(pq.invert().multiply(dq.multiply(wq))); bone.updateMatrixWorld(true); TQ.set(bone, { before, after: bone.quaternion.clone() }); }
+  function gripPoint(B, side) { const h = B[side + 'HandMiddle1'] || B[side + 'HandIndex1'] || B[side + 'Hand']; return h.getWorldPosition(new T.Vector3()); }
+  // after the game's own posing, right before the frame renders: clip time, the pose, the trophy and pint in hand, confetti, pyro
   function post() {
     const C = CER; if (!C || !C.did.B || !C.me) return; const me = C.me, now = performance.now(), t = tOf(C, now), tl = C.tl, dt = Math.min(.05, Math.max(0, (now - C.last) / 1000)); C.last = now;
     // the clip clock: the game doesn't tick the player figure's mixer outside its own moments; if anyone else moves this action's time
     // between our frames we stop adding ours (never twice)
     const mx = me.userData.mixer; if (mx) { const a = C.act; if (a && C.aRef === a && Math.abs(a.time - C.aLast) > 1e-4) C.mixExt = true; mx.update(C.mixExt ? 0 : dt); C.aRef = a; C.aLast = a ? a.time : 0; }
     me.position.copy(C.H); me.rotation.set(0, Math.PI, 0); me.updateMatrixWorld(true);   // facing the room (and the camera)
-    // clips: victory once, then idle under the raise; the Pub ends with a drink
-    if (!C.did.idle && t >= tl.C - 150) { C.did.idle = 1; C.act = clip(me, 'idle', false) || C.act; }
-    if (C.cfg.kind === 'pub' && !C.did.drink && t >= tl.fly + 250) { C.did.drink = 1; C.act = clip(me, 'drink', false) || C.act; }
-    const B = me.userData.B; const st = C.stage;
     const pub = C.cfg.kind === 'pub';
-    if (B && B.LeftArm && B.RightArm && (t >= tl.C || pub)) {
-      const w = sm((t - tl.lift) / 420), { S: Sv, U, F } = figFrame(me, B), dv = (a, b, c) => Sv.clone().multiplyScalar(a).addScaledVector(U, b).addScaledVector(F, c);
-      const A = window.TOPS_S4ARM || ARM[pub ? 'pub' : 'two'];   // [S, U, F] in the figure's frame (S = its left)
-      aimBone(B.RightArm, B.RightForeArm, dv(...A.ru), w); aimBone(B.RightForeArm, B.RightHand, dv(...A.rf), w);
-      if (pub && A.lu0) {   // the pint: held low from the cut, raised to the room with the cup, then the drink clip takes the arm
-        const mixv = (a, b) => dv(...a).lerp(dv(...b), w); const wl = C.did.drink ? Math.max(0, 1 - (t - tl.fly - 250) / 300) : 1;
-        aimBone(B.LeftArm, B.LeftForeArm, mixv(A.lu0, A.lu), wl); aimBone(B.LeftForeArm, B.LeftHand, mixv(A.lf0, A.lf), wl);
-      } else { aimBone(B.LeftArm, B.LeftForeArm, dv(...A.lu), w); aimBone(B.LeftForeArm, B.LeftHand, dv(...A.lf), w); }
-      // the trophy: from the stand into the hands (an arc over 450 ms), then held
-      if (st && st.grp.parent && t >= tl.C) { const tr = st.trophy; if (!C.trFrom) { st.grp.updateMatrixWorld(true); C.trFrom = tr.getWorldPosition(new T.Vector3()); st.grp.parent.attach(tr); } const k = sm((t - tl.lift) / 450);
-        const hr = B.RightHand.getWorldPosition(new T.Vector3());
-        const tgt = hr.clone().addScaledVector(U, -tr.userData.grip * tr.scale.y + .02).addScaledVector(F, .03);
-        const p = C.trFrom.clone().lerp(tgt, k); p.y += Math.sin(k * Math.PI) * .18; tr.position.copy(p); tr.rotation.set(0, (1 - k) * st.grp.rotation.y, 0); tr.updateMatrixWorld(true);
-      }
-      if (C.pint) { const pt = C.pint, hl = B.LeftHand.getWorldPosition(new T.Vector3()); pt.position.copy(hl).addScaledVector(U, -.11).addScaledVector(F, .085).addScaledVector(Sv, .02); /* in front of the fist, gripped round its top */ pt.rotation.set(0, 0, 0); pt.updateMatrixWorld(true); }
+    // clips: a fist pump after the disbelief, idle under the lift, a drink at the end of the Pub
+    if (!C.did.pump && t >= tl.pump) { C.did.pump = 1; C.act = clip(me, 'pump', true) || clip(me, 'cheer', true) || C.act; }
+    if (!C.did.idle && t >= tl.C - 150) { C.did.idle = 1; C.act = clip(me, 'idle', false) || C.act; }
+    const B = me.userData.B, st = C.stage;
+    if (B && B.LeftArm && B.RightArm) {
+      const { S: Sv, U, F } = figFrame(me, B), dv = a => Sv.clone().multiplyScalar(a[0]).addScaledVector(U, a[1]).addScaledVector(F, a[2]);
+      // pose blend: from the last pose to this one over 280 ms; a limb with no pose on one side fades in/out over the clip
+      const PS = window.TOPS_S4POSE || POSE, name = poseAt(C, t), P = C.pose; if (name !== P.cur) { P.prev = P.cur; P.cur = name; P.at = t; }
+      const k = window.TOPS_S4T != null ? 1 : sm((t - P.at) / 280), A = P.cur ? PS[P.cur] : null, A0 = P.prev ? PS[P.prev] : null;
+      const limb = (side, up, fore, hand) => { const a = A && A[side], b = A0 && A0[side]; if (!a && !b) return;
+        const w = a && b ? 1 : a ? k : 1 - k, d0 = a || b, d1 = b || a; aimBone(up, fore, dv(d1[0]).lerp(dv(d0[0]), a && b ? k : 1), w); aimBone(fore, hand, dv(d1[1]).lerp(dv(d0[1]), a && b ? k : 1), w); };
+      const ex = key => lerp(A0 && A0[key] || 0, A && A[key] || 0, k);
+      turnBone(B.Spine2 || B.Spine1 || B.Spine, U, -ex('tw')); turnBone(B.Head, Sv, -ex('hb'));   // the torso and head first: the arms hang off them
+      limb('r', B.RightArm, B.RightForeArm, B.RightHand); limb('l', B.LeftArm, B.LeftForeArm, B.LeftHand);
+      // the trophy: from the stand to the chest (both hands) and up beside the head, or (Pub) straight up in the right hand; an arc, then held
+      if (st && st.grp.parent && t >= tl.C) { const tr = st.trophy, s = tr.scale.y;
+        if (!C.trFrom) { st.grp.updateMatrixWorld(true); C.trFrom = tr.getWorldPosition(new T.Vector3()); st.grp.parent.attach(tr); }
+        const gr = gripPoint(B, 'Right'), up = gr.clone().addScaledVector(U, -tr.userData.grip * s - .02).addScaledVector(F, .01);
+        let p, tilt;
+        if (!pub && t < tl.up) { const gl = gripPoint(B, 'Left'), mid = gl.add(gr).multiplyScalar(.5).addScaledVector(F, .06); mid.y -= tr.userData.handleY * s - .04; const kk = sm((t - tl.chest) / 520); p = C.trFrom.clone().lerp(mid, kk); p.y += Math.sin(kk * Math.PI) * .12; tilt = 0; C.trChest = mid; }
+        else if (!pub) { const kk = sm((t - tl.up) / 450); p = (C.trChest || C.trFrom).clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .08; tilt = .14 * kk; }
+        else { const kk = sm((t - tl.lift) / 450); p = C.trFrom.clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .18; tilt = .12 * kk; }
+        tr.position.copy(p); tr.rotation.set(0, 0, tilt); tr.updateMatrixWorld(true); }
+      if (C.pint) { const pt = C.pint, hl = gripPoint(B, 'Left'); pt.position.copy(hl).addScaledVector(U, -.12).addScaledVector(F, .07).addScaledVector(Sv, .015); pt.rotation.set(0, 0, 0); pt.updateMatrixWorld(true); }   // in front of the fist, gripped round its top
     }
     // beats
-    if (!C.did.lowOff && t >= tl.C) { C.did.lowOff = 1; C.ov.classList.remove('low'); }
-    if (!C.did.lift && t >= tl.lift) { C.did.lift = 1; try { V.cheer && V.cheer(1); } catch (e) {} setTimeout(() => CER === C && !C.did.P && C.ov.classList.add('top'), 380); }
-    if (tl.burst && !C.did.burst && t >= tl.burst) { C.did.burst = 1; if (C.conf) { const n = C.conf.userData.P.length; confettiFire(C.conf, C.H, now, 0, n * .45 | 0, 'cannon'); confettiFire(C.conf, C.H, now + 300, n * .45 | 0, n, 'rain'); synth('pop'); }
-      if (C.pyro) { C.pyroBases = [-1.15, -.8, .8, 1.15].map(x => new T.Vector3(C.H.x + x, .05, C.H.z - 1.6)); /* behind the champion, at the frame edges */ pyroFire(C.pyro, C.pyroBases, t, 150); synth('pyro'); C.ov.querySelector('.s4-glow').style.cssText = 'opacity:1;transition:opacity .15s'; setTimeout(() => { if (CER === C) C.ov.querySelector('.s4-glow').style.cssText = 'opacity:0;transition:opacity 1.2s'; }, 700); } }
-    if (C.pyro && !C.did.pyro2 && t >= tl.burst + 1900) { C.did.pyro2 = 1; pyroFire(C.pyro, C.pyroBases, t, 150); synth('pyro'); const g = C.ov.querySelector('.s4-glow'); g.style.cssText = 'opacity:.85;transition:opacity .15s'; setTimeout(() => { if (CER === C) g.style.cssText = 'opacity:0;transition:opacity 1.2s'; }, 650); }
+    if (!C.did.lift && t >= (tl.lift || tl.chest)) { C.did.lift = 1; try { V.cheer && V.cheer(1); } catch (e) {} }
+    if (!C.did.title && t >= tl.title && !C.did.P) { C.did.title = 1; C.ov.classList.add('ttl'); }
+    if (tl.peak && !C.did.peak && t >= tl.peak) { C.did.peak = 1; C.ov.classList.add('undim');
+      if (C.conf) { const n = C.conf.userData.P.length; confettiFire(C.conf, C.H, now, 0, n * .45 | 0, 'cannon'); confettiFire(C.conf, C.H, now + 300, n * .45 | 0, n, 'rain'); synth('pop'); }
+      if (C.pyro) { C.pyroBases = [-1.1, -.82, .82, 1.1].map(x => new T.Vector3(C.H.x + x, .05, C.H.z - 1.6)); pyroFire(C.pyro, C.pyroBases, t, 170); synth('pyro'); }
+      const g = C.ov.querySelector('.s4-glow'); g.style.cssText = 'opacity:1;transition:opacity .12s'; setTimeout(() => { if (CER === C) g.style.cssText = 'opacity:0;transition:opacity 1.4s'; }, 380); }
+    if (C.pyro && tl.pyro2 && !C.did.pyro2 && t >= tl.pyro2) { C.did.pyro2 = 1; pyroFire(C.pyro, C.pyroBases, t, 170); synth('pyro'); const g = C.ov.querySelector('.s4-glow'); g.style.cssText = 'opacity:.7;transition:opacity .15s'; setTimeout(() => { if (CER === C) g.style.cssText = 'opacity:0;transition:opacity 1.2s'; }, 500); }
     if (C.conf) confettiStep(C.conf, now, dt); if (C.pyro) pyroStep(C.pyro, t);
-    if (C.cfg.kind === 'pub') pubBeats(C, t, now);
+    if (pub) pubBeats(C, t, now);
     if (t >= tl.end && !C.did.end) { C.did.end = 1; finish('done'); }
   }
   function pubBeats(C, t, now) {
     const tl = C.tl, ov = C.ov;
-    if (!C.did.P && t >= tl.P) { C.did.P = 1; ov.classList.remove('low', 'top'); const n = ov.querySelector('.s4-note'); n.textContent = 'Photo for the wall'; ov.classList.add('note'); }
+    if (!C.did.P && t >= tl.P) { C.did.P = 1; ov.classList.remove('ttl'); const n = ov.querySelector('.s4-note'); n.textContent = 'One for the wall'; ov.classList.add('note'); }
     if (!C.did.flash && t >= tl.flash) { C.did.flash = 1; ov.classList.remove('note'); shoot(C); }
     if (!C.did.pol && t >= tl.pol && C.photo) { C.did.pol = 1; const p = ov.querySelector('.s4-pol'); p.querySelector('img').src = C.photo.img; p.querySelector('i').textContent = C.photo.cap; ov.classList.add('pol'); }
     if (!C.did.dev && t >= tl.dev && C.did.pol) { C.did.dev = 1; ov.classList.add('dev'); }
-    if (!C.did.fly && t >= tl.fly && C.did.pol) { C.did.fly = 1; const p = ov.querySelector('.s4-pol'); const r = slotOnScreen(), b = p.getBoundingClientRect(); const sx = r.w / b.width;
-      p.classList.add('fly'); p.style.transform = `translate(${r.x + r.w / 2 - (b.left + b.width / 2)}px,${r.y + r.h / 2 - (b.top + b.height / 2)}px) translate(-50%,-50%) rotate(0deg) scale(${sx})`; p.style.left = (b.left + b.width / 2) + 'px'; p.style.top = (b.top + b.height / 2) + 'px';
-      setTimeout(() => { if (CER !== C) return; loadImg(C.photo.img).then(im => { hangNow(im); p.style.opacity = '0'; const n = ov.querySelector('.s4-note'); n.textContent = 'On the wall at the Kauri Arms'; ov.classList.add('note'); }).catch(() => {}); }, 760); }
+    if (!C.did.W && t >= tl.W && C.did.pol) { C.did.W = 1; wallShot(C); }
+    if (!C.did.fly && t >= tl.fly && C.wall) { C.did.fly = 1; const p = ov.querySelector('.s4-pol'), r = C.wall.slot, b = p.getBoundingClientRect(); const sx = r.w / b.width;
+      p.classList.add('fly'); p.style.transform = `translate(${r.x + r.w / 2 - (b.left + b.width / 2)}px,${r.y + r.h / 2 - (b.top + b.height / 2)}px) translate(-50%,-50%) rotate(0deg) scale(${sx})`; p.style.left = (b.left + b.width / 2) + 'px'; p.style.top = (b.top + b.height / 2) + 'px'; }
+    if (!C.did.click && t >= tl.click && C.wall) { C.did.click = 1; synth('click'); const p = ov.querySelector('.s4-pol'); p.style.opacity = '0';
+      loadImg(C.photo.img).then(im => { if (CER !== C) return; C.wall.draw(im); hangNow(im); }).catch(() => {}); }
+    if (!C.did.lit && t >= tl.lit && C.wall) { C.did.lit = 1; ov.classList.add('lit', 'push'); synth('lamp'); }
+  }
+  // the wall shot: a crop of the painted pub around the photo's frame, fills the phone; the polaroid flies into the frame, a click, the
+  // picture light comes on, a brass line under it. 2D only (the plate's own pixels), so no camera move on a camera-locked backdrop.
+  function wallShot(C) {
+    try { const Q = q(); let back = null; Q.camera.traverse(o => { if (!back && o.isMesh && o.renderOrder === -1e4) back = o; }); const pl = back && back.material && back.material.map && back.material.map.image; if (!pl || !pl.width) return;
+      const W = innerWidth, H = innerHeight, k = pl.width / 720, sc = SLOT, cx = (sc.x + sc.w / 2) * k, cy = (sc.y + sc.h / 2) * k;
+      const cw = Math.min(pl.width, 250 * k), ch = Math.min(pl.height, cw * H / W), x0 = Math.max(0, Math.min(pl.width - cw, cx - cw / 2)), y0 = Math.max(0, Math.min(pl.height - ch, cy - ch * .46));
+      const cv = C.ov.querySelector('.s4-wall canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const x = cv.getContext('2d');
+      const paint = () => { x.drawImage(pl, x0, y0, cw, ch, 0, 0, cv.width, cv.height); x.fillStyle = 'rgba(30,14,4,.22)'; x.fillRect(0, 0, cv.width, cv.height); };   // a touch darker: the picture light does the work
+      paint(); const f = W / cw, slot = { x: (sc.x * k - x0) * f, y: (sc.y * k - y0) * f, w: sc.w * k * f, h: sc.h * k * f };
+      C.wall = { slot, draw: im => { paint(); drawFramed(x, im, { x: slot.x * dpr, y: slot.y * dpr, w: slot.w * dpr, h: slot.h * dpr }, true); } };
+      const w = C.ov.querySelector('.s4-wall'); const ox = ((slot.x + slot.w / 2) / W * 100) + '%', oy = ((slot.y + slot.h / 2) / H * 100) + '%';
+      [w.querySelector('canvas'), w.querySelector('.s4-lamp'), w.querySelector('.s4-plq')].forEach(e => { e.style.setProperty('--ox', ox); e.style.setProperty('--oy', oy); });
+      const lamp = w.querySelector('.s4-lamp'); lamp.style.setProperty('--lx', ox); lamp.style.setProperty('--ly', ((slot.y + slot.h * .4) / H * 100) + '%'); lamp.style.setProperty('--lw', (slot.w * 1.1) + 'px'); lamp.style.setProperty('--lh', (slot.h * 1.2) + 'px');
+      const plq = w.querySelector('.s4-plq'); plq.style.setProperty('--py', ((slot.y + slot.h + 26) / H * 100) + '%'); plq.querySelector('b').textContent = LV[C.lv].line; plq.querySelector('small').textContent = `${C.nm}${C.photo.wk ? ' · Week ' + C.photo.wk : ''}`;
+      C.ov.classList.remove('note'); C.ov.classList.add('wall');
+    } catch (e) { LOG('s4_wall_err', { m: String(e && e.message || e).slice(0, 80) }); }
   }
   // the photo: the next frame the game draws, copied from its own canvas straight after the draw (no extra render, no new shader)
   function shoot(C) {
@@ -444,10 +513,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const C = CER; if (!C) return; C.ov.classList.add('out');
     setTimeout(() => {
       if (CER !== C) return; CER = null;
-      try { if (C.photo && C.cfg.kind === 'pub' && !C.did.fly) loadImg(C.photo.img).then(hangNow).catch(() => {}); } catch (e) {}
+      try { if (C.photo && C.cfg.kind === 'pub' && !C.did.click) loadImg(C.photo.img).then(hangNow).catch(() => {}); } catch (e) {}
       try { if (C.hid) C.hid.forEach(f => { f.visible = true; }); if (C.handHid) C.handHid.forEach(f => { f.visible = true; }); } catch (e) {}
-      try { if (C.me) { C.me.visible = !!C.vis0; C.me.rotation.y = C.rot0 || 0; const Q = q(); Q.playClip(C.me, 'idle', { fade: .3 }); } } catch (e) {}
-      try { const Q = q(); [C.conf, C.pyro].forEach(o => { if (o && o.parent) o.parent.remove(o); }); } catch (e) {}
+      try { if (C.me) { C.me.userData.fpv = C.fpv0; C.me.visible = !!C.vis0; C.me.rotation.y = C.rot0 || 0; const Q = q(); Q.playClip(C.me, 'idle', { fade: .3 }); } } catch (e) {}
+      try { [C.conf, C.pyro].forEach(o => { if (o && o.parent) o.parent.remove(o); }); } catch (e) {}
       try { const st = C.stage; if (st) { if (st.trophy.parent !== st.grp) st.grp.attach(st.trophy); if (st.pint && st.pint.parent !== st.grp) st.grp.attach(st.pint); } } catch (e) {}
       stageDrop();
       window.TOPS_WALKFULL = false; document.body.classList.remove('s4-cer'); C.ov.remove();
@@ -460,8 +529,9 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
 
   // ---------- wiring ----------
   // the camera hook (frame -> TOPS_WALKFX) and the pre-render hook (TOPS_WALKPOST): ours while the ceremony runs, the walk-on's otherwise
-  const _fx = window.TOPS_WALKFX; window.TOPS_WALKFX = function (now, v) { if (CER) { try { return camFx(now, v); } catch (e) { console.warn('s4 cam', e); finish('error'); return null; } } return _fx ? _fx.apply(this, arguments) : null; };
-  const _post = window.TOPS_WALKPOST; window.TOPS_WALKPOST = function () { if (CER) { try { post(); } catch (e) { console.warn('s4 post', e); finish('error'); } return; } return _post ? _post.apply(this, arguments) : undefined; };
+  const COST = API._cost = { ms: 0, n: 0, max: 0 };   /* our own main-thread time per ceremony frame (QA reads it) */
+  const _fx = window.TOPS_WALKFX; window.TOPS_WALKFX = function (now, v) { if (CER) { try { const c0 = performance.now(), r = camFx(now, v); COST.ms += performance.now() - c0; return r; } catch (e) { console.warn('s4 cam', e); finish('error'); return null; } } return _fx ? _fx.apply(this, arguments) : null; };
+  const _post = window.TOPS_WALKPOST; window.TOPS_WALKPOST = function () { if (CER) { try { const c0 = performance.now(); post(); const d = performance.now() - c0; COST.ms += d; COST.n++; if (d > COST.max) COST.max = d; } catch (e) { console.warn('s4 post', e); finish('error'); } return; } return _post ? _post.apply(this, arguments) : undefined; };
   // the photo: copy the frame the game just drew (same task, before the browser presents it)
   function hookRender() { const Q = q(); if (!Q || !Q.renderer || Q.renderer.__s4) return; const R = Q.renderer, r0 = R.render; R.__s4 = true;
     R.render = function (sc, cam) { const r = r0.apply(this, arguments); const C = CER; if (C && C.wantShot) C.shotErr = 'seen:' + (sc === Q.scene) + (cam === Q.camera) + !R.getRenderTarget(); if (C && C.wantShot && sc === Q.scene && cam === Q.camera && !R.getRenderTarget()) { C.wantShot = false; grab(C); if (C.silentShot) finish('skip'); } return r; }; }
@@ -485,5 +555,5 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   const r2 = v => v ? v.toArray().map(x => +x.toFixed(2)) : null;
   API.state = () => CER ? { t: Math.round(tOf(CER, performance.now())), kind: CER.cfg.kind, lv: CER.lv, did: Object.keys(CER.did), photo: !!CER.photo, ext: !!CER.mixExt, shot: CER.shotErr || null,
     dbg: (() => { try { const Q = q(), me = CER.me, B = me && me.userData.B; return { me: me ? r2(me.position) : null, head: B && B.Head ? r2(B.Head.getWorldPosition(new T.Vector3())) : null, cam: r2(Q.camera.position), fov: +Q.camera.fov.toFixed(1), st: !!CER.stage, tr: CER.stage ? r2(CER.stage.trophy.getWorldPosition(new T.Vector3())) : null, act: CER.act ? CER.act.getClip().name + '@' + CER.act.time.toFixed(2) : null, hooked: !!(Q.renderer && Q.renderer.__s4), pyro: CER.pyro ? (() => { const Z = CER.pyro.geometry.attributes.size.array; let n = 0, i0 = -1; for (let i = 0; i < Z.length; i++) if (Z[i] > 0) { n++; if (i0 < 0) i0 = i; } return { n, k: Math.round(CER.pyro.material.uniforms.k.value), p0: i0 >= 0 ? Array.from(CER.pyro.geometry.attributes.position.array.slice(i0 * 3, i0 * 3 + 3)).map(x => +x.toFixed(2)) : null, inScene: !!CER.pyro.parent }; })() : null }; } catch (e) { return String(e.message); } })() } : { idle: true, last: API._last || null, stage: !!STAGE };
-  API.wall = wall; API.skip = skip; API._cfg = LV; API._slot = SLOT;
+  API.wall = wall; API.skip = skip; API._cfg = LV; API._slot = SLOT; API._POSE = POSE;
 })();
