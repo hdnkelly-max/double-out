@@ -1,0 +1,274 @@
+/* TOPS S4 Big Stage (Experience builds, exp-s4-bigstage, behind ?s4=1). Design: wip/s4/big-stage/HANDOFF.md (ChatGPT 9.2).
+   Launch scope (Producer 30 Nov 11:34): the crowd by level from Director's sprites (doc 93), the caller by level, the MC, and 2-3 camera
+   cuts at the walk-on and at the match-winning dart. Replays wait.
+
+   The rule above all: nothing changes on or near the board while anyone aims.
+   - Every cut lives in the camera pane (the player's half, --lk-px/py/pw/ph) and only while nobody is aiming: during the walk-on, and
+     after the match-winning dart. A throw (the pull) ends the walk-on cuts at once.
+   - A tap on a cut skips it and is swallowed: it never reaches the pull pad. A throw arms only on a fresh touch.
+   - Each shot is drawn ONCE into a canvas when it's cut to; the motion is a CSS transform (compositor only). No rAF loop, no timer
+     while the match is in play.
+   - Art loads per match for that level only (<= 2 crowd atlases + the MC or a plate, about 300 KB) and is decoded before its cut.
+     After the walk-on and after the win cut everything is disposed: canvases zeroed, images dropped, the tint cache cleared.
+   - Release gate: tests/s4-bigstage.js measures the game's frame time over throws with this on and off. */
+(function () {
+  const ON = (() => { try { return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!ON) return;
+  // off switch for comparisons and support: ?bs=0 (remembered) or localStorage tops_bs = '0'
+  try { const q = new URLSearchParams(location.search).get('bs'); if (q === '0' || q === '1') localStorage.setItem('tops_bs', q); if (localStorage.getItem('tops_bs') === '0') return; } catch (e) {}
+  const ART = __BS_ART__, STA = __BS_STAGE__, BASE = 's4/stage/art/';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LOG = (e, d) => { try { if (window.TOPS_BS_TRACE) TOPS_BS_TRACE.push([Math.round(performance.now()), e, d]); if (window.TOPS_BS_DEBUG) console.log('bigstage ' + e + ' ' + JSON.stringify(d)); window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const HOME = 'Tūī Downs';   // the fictional home town (the local is Tūī Downs RSA)
+
+  /* ---------- who's on: career level 0..6 -> crowd, caller, MC ---------- */
+  const CROWD = ['pub', 'club', 'regional', 'regional', 'tasman', null, 'palace'];   // level 5 is the Pro Tour floor: no crowd (the quiet contrast)
+  const CALLER = ['mate', 'club', 'pro', 'pro', 'pro', 'pro', 'formal'];
+  const ROLE = { mate: 'Mate', club: 'Club ref', pro: 'Pro caller', formal: 'Referee' };
+  const TRIM = [1, 2, 3, 3, 4, 5, 6];
+  const live = () => { try { return typeof S !== 'undefined' && S && !S.online && !S.practice && !S.drill && ui.mode === 'career' && !(typeof S_money !== 'undefined' && S_money); } catch (e) { return false; } };
+  const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 1; } };
+  const me = () => { try { return (S.p[0].disp || S.p[0].name || save.name || 'You'); } catch (e) { return save.name || 'You'; } };
+  const them = () => { try { return (S.p[1].disp || S.p[1].name || ''); } catch (e) { return ''; } };
+  const first = n => String(n || '').split(' ')[0];
+  const fmt = () => { try { const t = (document.querySelector('.s4m-ev span') || {}).textContent || ''; const m = t.match(/first to [^·]+/i); return m ? m[0].trim() : 'first to ' + Math.ceil(S.bestOf / 2) + ' legs'; } catch (e) { return ''; } };
+  const isFinal = () => { try { return !!(S && S.s3 && S.s3.round === 'F'); } catch (e) { return false; } };
+
+  /* ---------- art: load per match, decode before use, dispose after ---------- */
+  const IMG = {};
+  function need(L, kind) {
+    const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv ? lv.atlases.map(a => 'crowd_' + a) : []);
+    if (L === 0) want.add('walkon_pub'); if (L === 6) { want.add('walkway_palace'); if (kind === 'intro') want.add('stage_palace'); }
+    if (L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
+    return [...want];
+  }
+  function load(keys) {
+    return Promise.all(keys.map(k => { if (IMG[k] && IMG[k].ok) return Promise.resolve(); const i = IMG[k] = new Image(); i.decoding = 'async';
+      return new Promise(r => { i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => { i.ok = true; r(); }); }; i.onerror = () => r(); i.src = BASE + k + '.webp'; }); }));
+  }
+  function dispose(why) {
+    Object.keys(IMG).forEach(k => { try { IMG[k].onload = IMG[k].onerror = null; IMG[k].src = ''; } catch (e) {} delete IMG[k]; });
+    tint.forEach(c => { try { c.width = c.height = 0; } catch (e) {} }); tint.clear(); LOG('s4_bs_dispose', { why });
+  }
+
+  /* ---------- the crowd composer (wip/s4/big-stage/crowd.js, Director doc 93 draw rules) ---------- */
+  const CALM = { sit: 1, clap: 1, flag: 1, sign: 1, sway: 1, boo: 1 }, LOUD = { cheer: 1, card: 1, wild: 1, sign: 1, flag: 1 };
+  const LV = {
+    pub: { amb: '#3a2414', top: '#6b4524', spots: [[.12, 1.02, 128], [.33, .86, 92], [.58, .66, 62], [.7, .9, 100], [.9, 1.04, 134]] },
+    club: { amb: '#3c2a14', top: '#6e5228', rows: [{ n: 9, h: 84, b: .62, L: 'mid', a: 1, gap: .25 }, { n: 7, h: 122, b: 1.04, L: 'front', gap: .2 }] },
+    regional: { amb: '#16233d', top: '#3c5378', rows: [{ n: 15, h: 56, b: .52, L: 'back', a: 1, gap: .1 }, { n: 13, h: 74, b: .72, L: 'mid' }, { n: 10, h: 102, b: 1.04, L: 'front' }] },
+    tasman: { amb: '#15201a', top: '#2e3f2c', split: 1, rows: [{ n: 17, h: 56, b: .52, L: 'back' }, { n: 14, h: 74, b: .72, L: 'mid' }, { n: 11, h: 102, b: 1.04, L: 'front' }] },
+    tour: { amb: '#0d1a44', top: '#22397a', rows: [{ n: 18, h: 50, b: .56, L: 'back', a: 1 }, { n: 16, h: 64, b: .7, L: 'back' }, { n: 13, h: 84, b: .86, L: 'mid' }, { n: 10, h: 110, b: 1.05, L: 'front' }] },
+    palace: { amb: '#3e140c', top: '#8a3a1c', far: 1, rows: [{ n: 20, h: 44, b: .58, L: 'back', a: 1 }, { n: 17, h: 58, b: .71, L: 'back' }, { n: 14, h: 78, b: .86, L: 'mid' }, { n: 10, h: 108, b: 1.05, L: 'front' }] }
+  };
+  const rng = seed => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+  function pools(level) { const lv = ART.levels.find(l => l.id === level), ats = lv.atlases; const by = id => Object.entries(ART.sprites).filter(([, s]) => s.atlas === id && IMG['crowd_' + id] && IMG['crowd_' + id].ok).map(([k, s]) => ({ k, ...s }));
+    const main = by(ats[0]), alt = ats[1] ? by(ats[1]) : main; return { main, alt: alt.length ? alt : main }; }
+  function want(m, team, r) { if (m === 'routine') return r() < .75 ? 'calm' : 'loud'; if (m === 'yourmiss') return team === 'aus' ? (r() < .6 ? 'boo' : 'loud') : 'calm';
+    if (m === 'yourleg') return team === 'aus' ? (r() < .5 ? 'boo' : 'calm') : (r() < .85 ? 'loud' : 'calm'); return r() < .82 ? 'loud' : 'calm'; }
+  function pick(pool, mood, recent, r, team, wide) {
+    let c = pool.filter(s => (team ? s.team === team : true) && (wide || s.width_people === 1));
+    const m = c.filter(s => mood === 'boo' ? s.pose === 'boo' : mood === 'loud' ? LOUD[s.pose] && s.pose !== 'boo' : CALM[s.pose] && s.pose !== 'boo'); if (m.length) c = m;
+    const f = c.filter(s => !recent.includes(s.k)), l = f.length ? f : c; return l[Math.floor(r() * l.length)];
+  }
+  const tint = new Map();
+  function tinted(s, amb, t, blur) {
+    const key = s.k + amb + t + blur; if (tint.has(key)) return tint.get(key); const img = IMG['crowd_' + s.atlas];
+    const [x, y, w, h] = s.px, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    if (t < 1) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - t; g.fillStyle = amb; g.fillRect(0, 0, w, h); }
+    let out = c; if (blur && 'filter' in g) { const d = document.createElement('canvas'); d.width = w; d.height = h; const q = d.getContext('2d'); q.filter = `blur(${blur * 2}px)`; q.drawImage(c, 0, 0); c.width = c.height = 0; out = d; }
+    tint.set(key, out); return out;
+  }
+  function plate(ctx, W, H, k, fx, fy, zoom) { const im = IMG[k]; if (!im || !im.ok) return null; const s = Math.max(W / im.width, H / im.height) * (zoom || 1), dw = im.width * s, dh = im.height * s;
+    let dx = W / 2 - fx * dw, dy = H / 2 - fy * dh; dx = Math.min(0, Math.max(W - dw, dx)); dy = Math.min(0, Math.max(H - dh, dy)); ctx.drawImage(im, dx, dy, dw, dh); return { s, dx, dy, dw, dh }; }
+  function compose(ctx, W, H, level, moment, seed) {
+    const cfg = LV[level], r = rng(seed), P = pools(level); if (!P.main.length) return false; const placed = [];
+    // the rooms were drawn for a 292 px pane; scale the rows to this one
+    const k = H / 292;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cfg.top); g.addColorStop(.7, cfg.amb); g.addColorStop(1, cfg.amb); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (level === 'pub') { plate(ctx, W, H, 'walkon_pub', .5, .42); ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.fillRect(0, 0, W, H); }
+    if (level === 'palace') { plate(ctx, W, H, 'walkway_palace', .5, .45, 1.15); ctx.fillStyle = 'rgba(30,8,4,.3)'; ctx.fillRect(0, 0, W, H); }
+    if (level === 'club') {
+      for (let x = 0; x < W; x += 26) { ctx.fillStyle = x / 26 % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.04)'; ctx.fillRect(x, 0, 26, H * .6); }
+      ctx.fillStyle = '#2b1a0c'; ctx.fillRect(W * .36, H * .06, W * .28, H * .26); ctx.strokeStyle = '#b08a4a'; ctx.lineWidth = 2; ctx.strokeRect(W * .36, H * .06, W * .28, H * .26);
+      ctx.fillStyle = 'rgba(232,200,140,.75)'; for (let i = 0; i < 6; i++) ctx.fillRect(W * .39, H * (.12 + i * .032), W * (.16 + (i * 7 % 5) * .01), 2);
+      ctx.font = `400 ${Math.round(H * .045)}px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#e8c88c'; ctx.fillText('CLUB CHAMPIONS', W * .5, H * .1);
+    }
+    if (level === 'regional' || level === 'tasman') { ctx.fillStyle = 'rgba(10,12,18,.8)'; ctx.fillRect(0, H * .05, W, 5); for (let x = 20; x < W; x += 52) { ctx.fillStyle = '#1a1d24'; ctx.fillRect(x, H * .05 + 5, 10, 9);
+      const b = ctx.createLinearGradient(x + 5, H * .08, x + 5, H * .5); b.addColorStop(0, 'rgba(255,240,210,.22)'); b.addColorStop(1, 'rgba(255,240,210,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + 2, H * .08); ctx.lineTo(x + 8, H * .08); ctx.lineTo(x + 30, H * .5); ctx.lineTo(x - 20, H * .5); ctx.fill(); } }
+    if (cfg.split) { const s = ctx.createLinearGradient(0, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.4)'); s.addColorStop(.42, 'rgba(0,0,0,.25)'); s.addColorStop(.58, 'rgba(40,120,55,.25)'); s.addColorStop(1, 'rgba(40,120,55,.4)'); ctx.fillStyle = s; ctx.fillRect(0, 0, W, H); }
+    if (cfg.far) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
+      const im = tinted(s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; ctx.drawImage(im, x, b * H + hh * .6 - sh, sw, sh); } });
+    if (cfg.spots) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
+      const sh = fh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: fx * W - sw / 2, y: fb * H - sh, w: sw, h: sh, tint: fh < 80 * k ? .82 : 1, blur: 0, row: fh < 80 * k ? 0 : 1 }); });
+    (cfg.rows || []).forEach((row, ri) => {
+      const L = ART.layers[row.L], recent = [], n = row.n, sx = W / n, x = -sx * .35 + (ri % 2 ? sx * .5 : 0), pool = row.a ? P.alt : P.main, slots = [];
+      for (let i = 0; i < n + 1; i++) slots.push(x + i * sx);
+      slots.map((v, i) => i).sort(() => r() - .5).forEach(i => {
+        if (row.gap && r() < row.gap) return;
+        const cx = slots[i], team = cfg.split ? (cx + sx / 2 < W / 2 ? 'nz' : 'aus') : null, wide = level === 'palace' && row.L !== 'back' && moment === 'routine' && r() < .25;
+        const s = pick(pool.some(p => p.team) && !team ? P.main : pool, want(moment, team, r), recent, r, team, wide); if (!s) return;
+        recent.push(s.k); if (recent.length > 3) recent.shift();
+        const sh = row.h * k * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3], by = row.b * H + (r() - .5) * .12 * row.h * k * .5;
+        let dx = cx - sw / 2 + sx / 2; if (team === 'nz') dx = Math.min(dx, W / 2 - sw * .55); if (team === 'aus') dx = Math.max(dx, W / 2 - sw * .45);
+        placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: dx, y: by - sh, w: sw, h: sh, tint: L.tint, blur: L.blur || 0, row: ri });
+      });
+    });
+    placed.sort((a, b) => a.row - b.row || (a.y + a.h) - (b.y + b.h));
+    for (const p of placed) ctx.drawImage(tinted(p, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
+    const f = ctx.createLinearGradient(0, H * .82, 0, H); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = f; ctx.fillRect(0, H * .82, W, H * .18);
+    return true;
+  }
+  /* the MC (an original character, Director doc 93) on a lit riser over the crowd, or on the Palace stage */
+  function riser(ctx, W, H, x, y) { const g = ctx.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#2a2320'); g.addColorStop(1, '#0b0908'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 150, H); ctx.lineTo(x - 120, y); ctx.lineTo(x + 120, y); ctx.lineTo(x + 150, H); ctx.fill();
+    ctx.fillStyle = 'rgba(243,215,122,.7)'; ctx.fillRect(x - 120, y, 240, 2); const s = ctx.createRadialGradient(x, y, 4, x, y, 120); s.addColorStop(0, 'rgba(255,236,190,.35)'); s.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = s; ctx.fillRect(x - 130, y - 90, 260, 120); }
+  function mc(ctx, pose, x, feet, hh) { const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x, feet - 2, dw * .42, 7, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(im, sx, sy, sw, sh, x - dw / 2, feet - hh, dw, hh); return true; }
+  function confetti(ctx, W, H) { for (let i = 0; i < 70; i++) { const a = (i * 97 % 101) / 101, b = (i * 61 % 89) / 89; ctx.fillStyle = ['#f3d77a', '#e1262d', '#fff', '#c99a2e'][i % 4]; ctx.save(); ctx.translate(a * W, b * H * .7); ctx.rotate(i); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); } }
+  const SHOT = {
+    crowd: (c, W, H, o) => compose(c, W, H, o.crowd, o.moment || 'routine', o.seed),
+    mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
+      const sp = c.createRadialGradient(W * .7, H * .55, 10, W * .7, H * .55, 170); sp.addColorStop(0, 'rgba(255,240,210,.28)'); sp.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H);
+      riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
+    mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
+      return mc(c, o.pose, Math.min(W - 70, P.dx + m.mc_spot[0] * P.dw), Math.min(H + 6, P.dy + m.mc_spot[1] * P.dh + 60), H * .86); },
+    winner: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'big', o.seed)) return false; if (o.confetti) confetti(c, W, H);
+      if (o.pose) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
+  };
+
+  /* ---------- the cut: one shot in the camera pane, a voice line, skip on tap ---------- */
+  const CUT = { el: null, seq: 0, on: false, timer: 0, done: null };
+  function pane() { const st = getComputedStyle(document.documentElement), n = v => parseFloat(st.getPropertyValue(v)) || 0;
+    const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; if (!(r.w > 100 && r.h > 120)) return null;
+    // the score bug (or a format board) sits over the bottom of the pane: the cut stops at its top edge so it never covers it.
+    // One layout read per cut, never during a throw.
+    try { let top = r.y + r.h; document.querySelectorAll('#hud *, .s4-board').forEach(el => { if (el.children.length > 12) return; const q = el.getBoundingClientRect();
+      if (q.width > r.w * .7 && q.height > 40 && q.top > r.y + r.h * .55 && q.top < top && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > .1) top = q.top; });
+      r.h = Math.max(120, Math.round(top - r.y));
+      // after the match-winning dart the bug has gone: the cut runs to the foot of the screen
+      if (typeof S !== 'undefined' && S && S.done && top === r.y + r.h) r.h = Math.round(innerHeight - r.y); } catch (e) {}
+    return r; }
+  function host() {
+    if (CUT.el && CUT.el.isConnected) return CUT.el; const e = document.createElement('div'); e.id = 'bsCut'; e.setAttribute('aria-live', 'polite');
+    // swallow: the tap that skips a cut never reaches the pull pad (it's under this layer) and never starts a throw
+    const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
+    e.addEventListener('pointerdown', ev => { swallow(ev); skip('tap'); }); ['pointerup', 'pointermove', 'touchstart', 'touchend', 'touchmove', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
+    document.body.appendChild(e); return CUT.el = e;
+  }
+  function draw(shot, o) {
+    const P = pane(); if (!P) return null; CUT.P = P; const dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas');
+    c.width = Math.round(P.w * dpr); c.height = Math.round(P.h * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
+    let ok = false; try { ok = SHOT[shot](g, P.w, P.h, o); } catch (e) { console.warn('s4 bigstage draw', e); }
+    if (!ok) { c.width = c.height = 0; return null; } return c;
+  }
+  // one cut: {shot, who, line, ms, ...shot options}. Resolves when it ends (time, skip or abort).
+  function cut(o) {
+    return new Promise(res => {
+      const c = draw(o.shot, o); if (!c) return res('nodraw');
+      const e = host(), L = lvl(); if (CUT.P) Object.assign(e.style, { left: CUT.P.x + 'px', top: CUT.P.y + 'px', width: CUT.P.w + 'px', height: CUT.P.h + 'px' }); e.className = 'L' + TRIM[L] + (o.moment === 'big' || o.shot === 'winner' ? ' big' : '');
+      const old = e.querySelector('.sh'); const sh = document.createElement('div'); sh.className = 'sh'; sh.appendChild(c);
+      sh.insertAdjacentHTML('beforeend', `<div class="vo"><b>${esc(o.who)}</b><span>${esc(o.line)}</span></div>`);
+      e.appendChild(sh); requestAnimationFrame(() => { e.classList.add('on'); sh.classList.add('in'); });
+      if (old) setTimeout(() => { const k = old.querySelector('canvas'); if (k) k.width = k.height = 0; old.remove(); }, 200);
+      CUT.on = true; LOG('s4_bs_cut', { shot: o.shot, lv: L, who: o.who, line: o.line, h: CUT.P && CUT.P.h });
+      try { if (o.sound === 'cheer' && typeof sfxCheer === 'function') sfxCheer(true); else if (o.sound === 'clap' && typeof sfxClap === 'function') sfxClap(); } catch (x) {}
+      clearTimeout(CUT.timer); CUT.done = res; CUT.timer = setTimeout(() => { CUT.done = null; res('time'); }, (o.ms || 3000) * (+window.TOPS_BS_SLOW || 1));   /* TOPS_BS_SLOW: captures only */
+    });
+  }
+  function close(why) {
+    clearTimeout(CUT.timer); const d = CUT.done; CUT.done = null; CUT.on = false; CUT.seq++; const e = CUT.el; CUT.el = null;
+    if (e) { e.classList.remove('on'); e.classList.add('out'); setTimeout(() => { e.querySelectorAll('canvas').forEach(k => { k.width = k.height = 0; }); e.remove(); }, 260); }
+    if (d) d(why || 'close');
+  }
+  function skip(why) { LOG('s4_bs_skip', { why }); close('skip'); }
+  // a sequence of cuts; ends early on a skip, a throw, the walk-on being dismissed or the match ending (stop() says when)
+  async function run(cuts, stop, kind) {
+    const my = ++CUT.seq;
+    for (const o of cuts) {
+      if (my !== CUT.seq || stop()) break;
+      let watch = 0; const w = new Promise(r => { watch = setInterval(() => { if (stop()) { clearInterval(watch); r('stop'); } }, 120); });
+      const why = await Promise.race([cut(o), w]); clearInterval(watch);
+      if (my !== CUT.seq) return 'superseded';
+      if (why === 'stop' || why === 'skip') { if (CUT.on) close(why); return why; }
+    }
+    if (my === CUT.seq) close('end'); return 'end';
+  }
+
+  /* ---------- 1 the walk-on: 2 cuts in the camera pane while the walk-on plays, then back to the player ---------- */
+  function introCuts(L) {
+    const n = me(), o = them(), seed = (Date.now() / 1000 | 0) % 997 + 1, f = fmt();
+    if (L === 0) return [{ shot: 'crowd', crowd: 'pub', moment: 'routine', seed, who: 'Barman', line: `Rings the bell. "You're up, ${first(n)}!"`, ms: 3000, sound: 'clap' }];
+    if (L === 1) return [{ shot: 'crowd', crowd: 'club', moment: 'routine', seed, who: 'Club ref', line: `"Next on the oche: ${n}."`, ms: 3000, sound: 'clap' }];
+    if (L === 5) return [];
+    if (L === 6) return [{ shot: 'mcStage', pose: 'mc_announce', who: 'MC', line: '"Ladies and gentlemen… welcome to the Palace!"', ms: 3200 },
+      { shot: 'mcCrowd', crowd: 'palace', pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3200, sound: 'cheer' }];
+    const c = CROWD[L];
+    return [{ shot: 'mcCrowd', crowd: c, pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3200, sound: 'cheer' },
+      { shot: 'crowd', crowd: c, moment: L === 4 ? 'yourleg' : 'big', seed: seed + 7, who: 'Pro caller', line: o ? `"${n} v ${o}. ${f.charAt(0).toUpperCase() + f.slice(1)}. Game on!"` : '"Game on!"', ms: 2600 }];
+  }
+  let introFor = null;
+  // a format board (pairs, sets) can swap the match object; it's the same match while the players' names are the same
+  const introSame = s0 => { try { return S && s0 && S.p && s0.p && S.p.map(p => p.name).join() === s0.p.map(p => p.name).join(); } catch (e) { return false; } };
+  function intro() {
+    if (!live() || introFor === S) return; introFor = S; const L = lvl(), cuts = introCuts(L); if (!cuts.length) return; const keys = need(L, 'intro'), S0 = S, t0 = performance.now();
+    const stop = () => { try { return !S || S.done || S.pulling || WIN.busy || (S !== S0 && !introSame(S0)) || !!document.querySelector('#s4Ent.s4-out'); } catch (e) { return true; } };
+    // the walk-on panel arrives first; the first cut follows it, once its art is decoded (never later than 2.5 s, or it's dropped)
+    // the art loads while the match loads; the first cut waits for the match screen itself (loading card gone, the split view up), then
+    // 0.9 s so the walk-on panel lands first. Art not decoded by then: that cut is dropped, never waited for.
+    const ready = () => { try { const ld = document.getElementById('loading'); const busy = ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none' && +getComputedStyle(ld).opacity > .05;
+      return !busy && document.body.classList.contains('lk-match') && !!pane(); } catch (e) { return false; } };
+    const wait = new Promise(r => { const t1 = performance.now(), iv = setInterval(() => { if (stop() || ready() || performance.now() - t1 > 15000) { clearInterval(iv); r(); } }, 150); });
+    Promise.all([Promise.race([load(keys), wait.then(() => new Promise(r => setTimeout(r, 1500)))]), wait]).then(() => new Promise(r => setTimeout(r, 900)))
+      .then(() => { if (stop() || !ready()) return 'stop'; return run(cuts, stop, 'intro'); })
+      .then(why => { LOG('s4_bs_intro', { lv: L, why }); if (!CUT.on && !WIN.busy) dispose('intro'); });
+  }
+  if (typeof introCard === 'function') { const _ic = introCard; introCard = function (p0, p1, opts) { const r = _ic.apply(this, arguments);
+    try { if (opts && opts.mode === 'career' && !opts.practice) setTimeout(intro, 0); } catch (e) { console.warn('s4 bigstage intro', e); } return r; }; }
+
+  /* ---------- 2 the match-winning dart: the crowd goes up, the caller's line, then the result ---------- */
+  const WIN = { busy: false, until: 0 };
+  function winCut(meWon) {
+    const L = lvl(), c = CROWD[L]; if (!c) return false; if (meWon && isFinal()) return false;   // a final the player wins is Engine's championship ceremony
+    const n = me(), o = them(), w = meWon ? n : o, seed = (Date.now() / 1000 | 0) % 997 + 3;
+    const who = ROLE[CALLER[L]], line = L === 0 ? (meWon ? `"That's the match! Get in, ${first(n)}!"` : `"Unlucky, mate. ${first(o)} had it tonight."`)
+      : L === 1 ? `"Game shot, and the match, ${w}."` : L === 6 ? '"Game shot, and the match!"' : `"Game shot, and the match! ${w}!"`;
+    const moment = L === 4 ? (meWon ? 'yourleg' : 'yourmiss') : 'big';
+    const o2 = { shot: 'winner', crowd: c, moment, seed, who, line, ms: 2200, sound: meWon ? 'cheer' : 'clap', confetti: meWon && L >= 2 };
+    WIN.busy = true; clearTimeout(WIN.safe);
+    // the safety: the result is never held longer than 3.6 s, whatever happens to the cut (a timer only while it's held)
+    WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, 3600 * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
+    Promise.race([load(need(L, 'win')), new Promise(r => setTimeout(r, 900))])
+      .then(() => run([o2], () => S !== S0 && !(S0 && S0.done), 'win'))
+      .then(why => { LOG('s4_bs_win', { lv: L, why, meWon }); release(); if (!CUT.on) dispose('win'); });
+    return true;
+  }
+  function release() { WIN.busy = false; clearTimeout(WIN.safe); document.documentElement.classList.remove('bs-hold'); }
+
+  /* ---------- 3 the caller by level: Mate (pub), Club ref (club), Pro caller, Referee (Palace) ---------- */
+  if (typeof callVisit === 'function') {
+    const _cv = callVisit;
+    callVisit = function (total, ctx) {
+      try {
+        if (live()) {
+          const L = lvl(), st = CALLER[L], w = S.p[S.cur], need0 = Math.ceil(S.bestOf / 2), match = ctx === 'gameshot' && w && w.legs >= need0;
+          if (match && !WIN.busy) winCut(S.cur === 0);
+          // the pub and the club have their own voices; Regionals up keep the game's pro caller (its recorded clips)
+          if ((st === 'mate' || st === 'club') && !(ctx === 'gameshot' && isFinal())) {   // a final's game shot stays with the championship call
+            const sp = t => { try { say(t, st === 'mate' ? 'pub' : 'club'); } catch (e) {} };
+            if (ctx === 'bust') return sp(st === 'mate' ? 'Bust!' : 'No score.');
+            if (ctx === 'gameshot') return sp(st === 'mate' ? (match ? "That's the match! Get in!" : 'Game shot! Get in!') : (match ? 'Game shot, and the match.' : 'Game shot, and the leg.'));
+            if (total === 180) return sp(st === 'mate' ? 'Ton-eighty! Get in!' : 'One hundred and eighty.');
+            if (st === 'mate' && total >= 100) return sp(total === 100 ? 'Ton!' : typeof words === 'function' ? words(total) + '!' : String(total));
+            if (st === 'club' && total >= 100) return sp(typeof words === 'function' ? words(total) + ' scored' : String(total));
+            if (total != null && total < 100) return;   // the pub and the club don't call every visit
+          }
+        }
+      } catch (e) { console.warn('s4 bigstage caller', e); }
+      return _cv.apply(this, arguments);
+    };
+  }
+  // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
+
+  window.TOPS_BIGSTAGE = { cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+})();

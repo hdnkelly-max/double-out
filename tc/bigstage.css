@@ -1,0 +1,23 @@
+/* S4 Big Stage (Experience, behind ?s4=1): the camera pane cut. It sits exactly on the player pane (--lk-* from the game's layout),
+   above the pull pad so a skip tap never reaches it, under the score bug, the header and the walk-on. */
+#bsCut{position:fixed;left:var(--lk-px,0);top:var(--lk-py,50%);width:var(--lk-pw,100vw);height:var(--lk-ph,40vh);z-index:31;overflow:hidden;background:#0a0b0e;
+  opacity:0;transition:opacity .14s linear;touch-action:none;-webkit-user-select:none;user-select:none;contain:strict;
+  --acc:#f2f2f2}
+#bsCut.on{opacity:1}#bsCut.out{opacity:0;transition-duration:.24s}
+#bsCut .sh{position:absolute;inset:0;opacity:0;transition:opacity .14s linear}#bsCut .sh.in{opacity:1}
+#bsCut canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 60%;will-change:transform}
+#bsCut .sh.in canvas{animation:bsPush 3.4s cubic-bezier(.2,.7,.3,1) both}
+#bsCut.big .sh.in canvas{animation:bsRoar .42s steps(6) 1,bsPush 3.4s cubic-bezier(.2,.7,.3,1) both}
+@keyframes bsPush{from{transform:scale(1.07)}to{transform:scale(1)}}
+@keyframes bsRoar{0%{transform:scale(1.07) translate(0,0)}25%{transform:scale(1.07) translate(-2px,1px)}50%{transform:scale(1.07) translate(2px,-1px)}75%{transform:scale(1.07) translate(-1px,-1px)}100%{transform:scale(1.07) translate(0,0)}}
+/* the voice line: who's talking in the level's accent, their words in white (design: 13.5 px Inter 600, max 330 px) */
+#bsCut .vo{position:absolute;left:10px;top:10px;max-width:min(330px,calc(100% - 20px));display:flex;gap:8px;align-items:baseline;padding:7px 10px 7px 9px;border-radius:6px;
+  background:rgba(10,11,14,.8);box-shadow:0 6px 18px rgba(0,0,0,.35);border-left:3px solid var(--acc)}
+#bsCut .vo b{flex:none;font-style:normal;font:800 10px/1.35 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+#bsCut .vo span{font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#fff;text-transform:none;letter-spacing:0}
+#bsCut.L2{--acc:#c99b52}#bsCut.L3{--acc:#ff5a60}#bsCut.L4{--acc:#d6dbe2}#bsCut.L5{--acc:#ff5a60}#bsCut.L6{--acc:#f3d77a}
+#bsCut.L6 .vo{border-left-color:#d4af37;background:rgba(21,17,10,.86)}
+@media (prefers-reduced-motion:reduce){#bsCut .sh.in canvas,#bsCut.big .sh.in canvas{animation:none}}
+/* the match result waits for the win cut */
+html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
+/* desktop: the pane is the right-hand player view; the same rules hold */

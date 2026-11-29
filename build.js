@@ -74,7 +74,9 @@ const wo=fs.existsSync('tc/walkon.js')?`<script>${fs.readFileSync('tc/walkon.js'
 const s4s5=fs.existsSync('tc/s4set5.js')?`<style>${fs.readFileSync('tc/s4set5.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set5.js','utf8')}</script>\n`:'';
 /* S4 polish (Experience builds, exp-s4-polish): punch-list fixes on top of Engine's screens, behind ?s4=1; last of all */
 const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<style>${fs.readFileSync('tc/s4polish.css','utf8')}</style>\n`:'')+`<script>${fs.readFileSync('tc/s4polish.js','utf8').replace('__S4P_DAIRY__',fs.existsSync('tc/polish/v_dairy.jpg')?'data:image/jpeg;base64,'+fs.readFileSync('tc/polish/v_dairy.jpg').toString('base64'):'')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4fr+s4hs+s4s5+s4p;
+/* S4 Big Stage (Experience builds, exp-s4-bigstage): crowd by level, caller by level, MC, camera cuts at the walk-on and the match-winning dart; behind ?s4=1; after everything that wraps callVisit/introCard */
+const s4bs=fs.existsSync('tc/bigstage.js')?`<style>${fs.readFileSync('tc/bigstage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/bigstage.js','utf8').replace('__BS_ART__',()=>fs.readFileSync('s4/stage/art/crowd_art.json','utf8')).replace('__BS_STAGE__',()=>fs.readFileSync('s4/stage/art/stage_art.json','utf8'))}</script>\n`:'';
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4fr+s4hs+s4s5+s4p+s4bs;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

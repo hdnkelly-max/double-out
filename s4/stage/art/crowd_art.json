@@ -1,0 +1,1398 @@
+{
+ "atlases": {
+  "pub": {
+   "file": "crowd_pub.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "club": {
+   "file": "crowd_club.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "regional": {
+   "file": "crowd_regional.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "tasman": {
+   "file": "crowd_tasman.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "tour": {
+   "file": "crowd_tour.webp",
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "palace": {
+   "file": "crowd_palace.webp",
+   "size": [
+    1024,
+    512
+   ]
+  }
+ },
+ "sprites": {
+  "pub_cheer_1": {
+   "atlas": "pub",
+   "px": [
+    0,
+    0,
+    192,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.1875,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_2": {
+   "atlas": "pub",
+   "px": [
+    196,
+    0,
+    186,
+    168
+   ],
+   "uv": [
+    0.19141,
+    0.67188,
+    0.18164,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_3": {
+   "atlas": "pub",
+   "px": [
+    386,
+    0,
+    185,
+    168
+   ],
+   "uv": [
+    0.37695,
+    0.67188,
+    0.18066,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_cheer_4": {
+   "atlas": "pub",
+   "px": [
+    575,
+    0,
+    208,
+    168
+   ],
+   "uv": [
+    0.56152,
+    0.67188,
+    0.20312,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_1": {
+   "atlas": "pub",
+   "px": [
+    787,
+    0,
+    149,
+    168
+   ],
+   "uv": [
+    0.76855,
+    0.67188,
+    0.14551,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_2": {
+   "atlas": "pub",
+   "px": [
+    0,
+    172,
+    159,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.15527,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_3": {
+   "atlas": "pub",
+   "px": [
+    163,
+    172,
+    152,
+    168
+   ],
+   "uv": [
+    0.15918,
+    0.33594,
+    0.14844,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_clap_4": {
+   "atlas": "pub",
+   "px": [
+    319,
+    172,
+    131,
+    168
+   ],
+   "uv": [
+    0.31152,
+    0.33594,
+    0.12793,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_1": {
+   "atlas": "pub",
+   "px": [
+    454,
+    172,
+    179,
+    168
+   ],
+   "uv": [
+    0.44336,
+    0.33594,
+    0.1748,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_2": {
+   "atlas": "pub",
+   "px": [
+    637,
+    172,
+    169,
+    168
+   ],
+   "uv": [
+    0.62207,
+    0.33594,
+    0.16504,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_3": {
+   "atlas": "pub",
+   "px": [
+    810,
+    172,
+    159,
+    168
+   ],
+   "uv": [
+    0.79102,
+    0.33594,
+    0.15527,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "pub_sit_4": {
+   "atlas": "pub",
+   "px": [
+    0,
+    344,
+    176,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.17188,
+    0.32812
+   ],
+   "pose": "sit",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_1": {
+   "atlas": "club",
+   "px": [
+    0,
+    0,
+    205,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.2002,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_2": {
+   "atlas": "club",
+   "px": [
+    209,
+    0,
+    192,
+    168
+   ],
+   "uv": [
+    0.2041,
+    0.67188,
+    0.1875,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_3": {
+   "atlas": "club",
+   "px": [
+    405,
+    0,
+    198,
+    168
+   ],
+   "uv": [
+    0.39551,
+    0.67188,
+    0.19336,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_cheer_4": {
+   "atlas": "club",
+   "px": [
+    607,
+    0,
+    189,
+    168
+   ],
+   "uv": [
+    0.59277,
+    0.67188,
+    0.18457,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_1": {
+   "atlas": "club",
+   "px": [
+    800,
+    0,
+    159,
+    168
+   ],
+   "uv": [
+    0.78125,
+    0.67188,
+    0.15527,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_2": {
+   "atlas": "club",
+   "px": [
+    0,
+    172,
+    161,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.15723,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_3": {
+   "atlas": "club",
+   "px": [
+    165,
+    172,
+    161,
+    168
+   ],
+   "uv": [
+    0.16113,
+    0.33594,
+    0.15723,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_clap_4": {
+   "atlas": "club",
+   "px": [
+    330,
+    172,
+    156,
+    168
+   ],
+   "uv": [
+    0.32227,
+    0.33594,
+    0.15234,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_1": {
+   "atlas": "club",
+   "px": [
+    490,
+    172,
+    173,
+    168
+   ],
+   "uv": [
+    0.47852,
+    0.33594,
+    0.16895,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_2": {
+   "atlas": "club",
+   "px": [
+    667,
+    172,
+    167,
+    168
+   ],
+   "uv": [
+    0.65137,
+    0.33594,
+    0.16309,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_3": {
+   "atlas": "club",
+   "px": [
+    838,
+    172,
+    165,
+    168
+   ],
+   "uv": [
+    0.81836,
+    0.33594,
+    0.16113,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "club_sign_4": {
+   "atlas": "club",
+   "px": [
+    0,
+    344,
+    170,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.16602,
+    0.32812
+   ],
+   "pose": "sign",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_1": {
+   "atlas": "regional",
+   "px": [
+    0,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_2": {
+   "atlas": "regional",
+   "px": [
+    205,
+    0,
+    171,
+    168
+   ],
+   "uv": [
+    0.2002,
+    0.67188,
+    0.16699,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_3": {
+   "atlas": "regional",
+   "px": [
+    380,
+    0,
+    212,
+    168
+   ],
+   "uv": [
+    0.37109,
+    0.67188,
+    0.20703,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_cheer_4": {
+   "atlas": "regional",
+   "px": [
+    596,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.58203,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_1": {
+   "atlas": "regional",
+   "px": [
+    801,
+    0,
+    147,
+    168
+   ],
+   "uv": [
+    0.78223,
+    0.67188,
+    0.14355,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_2": {
+   "atlas": "regional",
+   "px": [
+    0,
+    172,
+    145,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.1416,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_3": {
+   "atlas": "regional",
+   "px": [
+    149,
+    172,
+    165,
+    168
+   ],
+   "uv": [
+    0.14551,
+    0.33594,
+    0.16113,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_clap_4": {
+   "atlas": "regional",
+   "px": [
+    318,
+    172,
+    151,
+    168
+   ],
+   "uv": [
+    0.31055,
+    0.33594,
+    0.14746,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_1": {
+   "atlas": "regional",
+   "px": [
+    473,
+    172,
+    191,
+    168
+   ],
+   "uv": [
+    0.46191,
+    0.33594,
+    0.18652,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_2": {
+   "atlas": "regional",
+   "px": [
+    668,
+    172,
+    198,
+    168
+   ],
+   "uv": [
+    0.65234,
+    0.33594,
+    0.19336,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_3": {
+   "atlas": "regional",
+   "px": [
+    0,
+    344,
+    196,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.19141,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "regional_flag_4": {
+   "atlas": "regional",
+   "px": [
+    200,
+    344,
+    198,
+    168
+   ],
+   "uv": [
+    0.19531,
+    0.0,
+    0.19336,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": null,
+   "width_people": 1
+  },
+  "au_boo_1": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    0,
+    165,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.16113,
+    0.32812
+   ],
+   "pose": "boo",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_boo_2": {
+   "atlas": "tasman",
+   "px": [
+    169,
+    0,
+    165,
+    168
+   ],
+   "uv": [
+    0.16504,
+    0.67188,
+    0.16113,
+    0.32812
+   ],
+   "pose": "boo",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_cheer_1": {
+   "atlas": "tasman",
+   "px": [
+    338,
+    0,
+    204,
+    168
+   ],
+   "uv": [
+    0.33008,
+    0.67188,
+    0.19922,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_clap_1": {
+   "atlas": "tasman",
+   "px": [
+    546,
+    0,
+    170,
+    168
+   ],
+   "uv": [
+    0.5332,
+    0.67188,
+    0.16602,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_flag_1": {
+   "atlas": "tasman",
+   "px": [
+    720,
+    0,
+    201,
+    168
+   ],
+   "uv": [
+    0.70312,
+    0.67188,
+    0.19629,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "aus",
+   "width_people": 1
+  },
+  "au_flag_2": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    172,
+    212,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.20703,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "aus",
+   "width_people": 1
+  },
+  "nz_cheer_1": {
+   "atlas": "tasman",
+   "px": [
+    216,
+    172,
+    190,
+    168
+   ],
+   "uv": [
+    0.21094,
+    0.33594,
+    0.18555,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_cheer_2": {
+   "atlas": "tasman",
+   "px": [
+    410,
+    172,
+    180,
+    168
+   ],
+   "uv": [
+    0.40039,
+    0.33594,
+    0.17578,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_clap_1": {
+   "atlas": "tasman",
+   "px": [
+    594,
+    172,
+    157,
+    168
+   ],
+   "uv": [
+    0.58008,
+    0.33594,
+    0.15332,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_clap_2": {
+   "atlas": "tasman",
+   "px": [
+    755,
+    172,
+    152,
+    168
+   ],
+   "uv": [
+    0.7373,
+    0.33594,
+    0.14844,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_flag_1": {
+   "atlas": "tasman",
+   "px": [
+    0,
+    344,
+    187,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.18262,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "nz",
+   "width_people": 1
+  },
+  "nz_flag_2": {
+   "atlas": "tasman",
+   "px": [
+    191,
+    344,
+    202,
+    168
+   ],
+   "uv": [
+    0.18652,
+    0.0,
+    0.19727,
+    0.32812
+   ],
+   "pose": "flag",
+   "team": "nz",
+   "width_people": 1
+  },
+  "tour_card_1": {
+   "atlas": "tour",
+   "px": [
+    0,
+    0,
+    148,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.14453,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_2": {
+   "atlas": "tour",
+   "px": [
+    152,
+    0,
+    142,
+    168
+   ],
+   "uv": [
+    0.14844,
+    0.67188,
+    0.13867,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_3": {
+   "atlas": "tour",
+   "px": [
+    298,
+    0,
+    145,
+    168
+   ],
+   "uv": [
+    0.29102,
+    0.67188,
+    0.1416,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_card_4": {
+   "atlas": "tour",
+   "px": [
+    447,
+    0,
+    146,
+    168
+   ],
+   "uv": [
+    0.43652,
+    0.67188,
+    0.14258,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_1": {
+   "atlas": "tour",
+   "px": [
+    597,
+    0,
+    194,
+    168
+   ],
+   "uv": [
+    0.58301,
+    0.67188,
+    0.18945,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_2": {
+   "atlas": "tour",
+   "px": [
+    795,
+    0,
+    185,
+    168
+   ],
+   "uv": [
+    0.77637,
+    0.67188,
+    0.18066,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_3": {
+   "atlas": "tour",
+   "px": [
+    0,
+    172,
+    178,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.17383,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_cheer_4": {
+   "atlas": "tour",
+   "px": [
+    182,
+    172,
+    183,
+    168
+   ],
+   "uv": [
+    0.17773,
+    0.33594,
+    0.17871,
+    0.32812
+   ],
+   "pose": "cheer",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_1": {
+   "atlas": "tour",
+   "px": [
+    369,
+    172,
+    172,
+    168
+   ],
+   "uv": [
+    0.36035,
+    0.33594,
+    0.16797,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_2": {
+   "atlas": "tour",
+   "px": [
+    545,
+    172,
+    166,
+    168
+   ],
+   "uv": [
+    0.53223,
+    0.33594,
+    0.16211,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_3": {
+   "atlas": "tour",
+   "px": [
+    715,
+    172,
+    167,
+    168
+   ],
+   "uv": [
+    0.69824,
+    0.33594,
+    0.16309,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "tour_clap_4": {
+   "atlas": "tour",
+   "px": [
+    0,
+    344,
+    164,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.16016,
+    0.32812
+   ],
+   "pose": "clap",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_banana": {
+   "atlas": "palace",
+   "px": [
+    0,
+    0,
+    135,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.67188,
+    0.13184,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_elf": {
+   "atlas": "palace",
+   "px": [
+    139,
+    0,
+    146,
+    168
+   ],
+   "uv": [
+    0.13574,
+    0.67188,
+    0.14258,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_santa": {
+   "atlas": "palace",
+   "px": [
+    289,
+    0,
+    143,
+    168
+   ],
+   "uv": [
+    0.28223,
+    0.67188,
+    0.13965,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_card_sheep": {
+   "atlas": "palace",
+   "px": [
+    436,
+    0,
+    144,
+    168
+   ],
+   "uv": [
+    0.42578,
+    0.67188,
+    0.14062,
+    0.32812
+   ],
+   "pose": "card",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_sway_row": {
+   "atlas": "palace",
+   "px": [
+    0,
+    172,
+    806,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.33594,
+    0.78711,
+    0.32812
+   ],
+   "pose": "sway",
+   "team": null,
+   "width_people": 4
+  },
+  "palace_wild_astronaut": {
+   "atlas": "palace",
+   "px": [
+    810,
+    172,
+    192,
+    168
+   ],
+   "uv": [
+    0.79102,
+    0.33594,
+    0.1875,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_flamingo": {
+   "atlas": "palace",
+   "px": [
+    0,
+    344,
+    200,
+    168
+   ],
+   "uv": [
+    0.0,
+    0.0,
+    0.19531,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_hotdog": {
+   "atlas": "palace",
+   "px": [
+    204,
+    344,
+    174,
+    168
+   ],
+   "uv": [
+    0.19922,
+    0.0,
+    0.16992,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  },
+  "palace_wild_kiwi": {
+   "atlas": "palace",
+   "px": [
+    382,
+    344,
+    188,
+    168
+   ],
+   "uv": [
+    0.37305,
+    0.0,
+    0.18359,
+    0.32812
+   ],
+   "pose": "wild",
+   "team": null,
+   "width_people": 1
+  }
+ },
+ "levels": [
+  {
+   "id": "pub",
+   "venue": "Kauri Arms",
+   "atlases": [
+    "pub"
+   ],
+   "visible": [
+    5,
+    8
+   ],
+   "rows": 1,
+   "layout": "tables",
+   "react": "sparse claps, one cheer on a 100+"
+  },
+  {
+   "id": "club",
+   "venue": "RSA club",
+   "atlases": [
+    "club",
+    "pub"
+   ],
+   "visible": [
+    12,
+    18
+   ],
+   "rows": 2,
+   "layout": "chairs",
+   "react": "claps on a leg, signs up on a 180"
+  },
+  {
+   "id": "regional",
+   "venue": "Town hall (Regionals / DPNZ)",
+   "atlases": [
+    "regional",
+    "club"
+   ],
+   "visible": [
+    24,
+    36
+   ],
+   "rows": 3,
+   "layout": "stands",
+   "react": "flags wave on your leg"
+  },
+  {
+   "id": "tasman",
+   "venue": "Trans-Tasman test",
+   "atlases": [
+    "tasman"
+   ],
+   "visible": [
+    30,
+    44
+   ],
+   "rows": 3,
+   "layout": "stands split",
+   "react": "NZ half cheers you, AUS half boos your misses and cheers theirs"
+  },
+  {
+   "id": "tour",
+   "venue": "Tour arena",
+   "atlases": [
+    "tour",
+    "regional"
+   ],
+   "visible": [
+    36,
+    54
+   ],
+   "rows": 4,
+   "layout": "stands + LED",
+   "react": "cards up on 180s, glow sticks at night sessions"
+  },
+  {
+   "id": "palace",
+   "venue": "The Palace (Worlds)",
+   "atlases": [
+    "palace",
+    "tour"
+   ],
+   "visible": [
+    44,
+    64
+   ],
+   "rows": 4,
+   "layout": "stands, fancy dress",
+   "react": "cards up, sway row sings between legs, roar on 180s and checkouts"
+  }
+ ],
+ "layers": {
+  "front": {
+   "scale": 1.0,
+   "tint": 1.0,
+   "blur": 0
+  },
+  "mid": {
+   "scale": 0.72,
+   "tint": 0.78,
+   "blur": 0
+  },
+  "back": {
+   "scale": 0.52,
+   "tint": 0.55,
+   "blur": 0.6,
+   "note": "back rows can be silhouettes: tint toward the venue ambient colour"
+  }
+ }
+}
