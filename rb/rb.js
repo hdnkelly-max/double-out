@@ -282,6 +282,7 @@
     zen: ['90% tungsten', 'Even rings', 'Torpedo', 'Silver, even rings'], mvg: ['90% tungsten', 'Ringed', 'Straight', 'Onyx black, green trim'], asp: ['90% tungsten', 'Scalloped', 'Front-weighted', 'Silver, red trim'],
     ga: ['90% tungsten', 'Smooth', 'Straight', 'Polished silver'], littler: ['90% tungsten', 'Grip all over', 'Straight', 'Black, purple trim'], power: ['95% tungsten', 'Ringed', 'Straight', 'Black, gold rings'] };
   const s4k = b => S4K[b.id] || ['Tungsten', 'Ringed', 'Straight', ''];
+  const s4gw = g => g.toLowerCase() + (/grip/i.test(g) ? '' : ' grip');   /* 'micro-grip', 'smooth grip', never 'micro-grip grip' (ChatGPT P3) */
   const s4g = b => +((b.n.match(/(\d+)g$/) || [])[1] || 0);
   const s4nm = b => b.n.replace(/ \d+g$/, '');
   const S4SAME = 'Same accuracy. Same release window. Your choice of look and feel.';
@@ -323,11 +324,11 @@
     if (s4seg === 'darts') {
       h += msg;
       const [m0, g0] = s4k(mine), latest = BARRELS.filter(b => s4st(b).k === 'buy').sort((a, b) => b.price - a.price)[0];
-      h += `<div class="s4-hand"><div class="s4-pic${DART_PHOTO[mine.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(mine)})"><span class="s4-badge">Equipped</span></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(mine))}</span><span class="s4-sub">${s4g(mine)} g · ${m0} · ${g0.toLowerCase()} grip</span>
+      h += `<div class="s4-hand"><div class="s4-pic${DART_PHOTO[mine.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(mine)})"><span class="s4-badge">Equipped</span></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(mine))}</span><span class="s4-sub">${s4g(mine)} g · ${m0} · ${s4gw(g0)}</span>
         <div class="s4-chips"><button type="button" class="s4-chip" data-s4seg="shafts">Shaft<small>${esc(s4partWords('shafts', setupParts().shaft).split(' ·')[0])}</small></button><button type="button" class="s4-chip" data-s4seg="flights">Flight<small>${esc(setupParts().fl.id)}</small></button><button type="button" class="s4-chip" data-s4seg="points">Point<small>${esc(s4partWords('points', setupParts().pt).split(' ·')[0])}</small></button><button type="button" class="s4-chip" data-s4jump>All darts ↓</button></div></div></div>`;
       if (latest) { const [m, g] = s4k(latest), left = c.bank - s4st(latest).st.cost;
         h += `<div class="s4-sh"><h3>Latest unlock</h3><span class="s4-sub">${money(s4st(latest).st.cost)}</span></div>
-        <div class="s4-next"><div class="s4-pic${DART_PHOTO[latest.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(latest)})"></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(latest))}</span><span class="s4-sub">${s4g(latest)} g · ${m} · ${g.toLowerCase()} grip</span><span class="s4-line">${esc(s4k(latest)[3])}. ${esc(latest.s.split('.')[0].replace(/ grip$/, ''))}.</span>
+        <div class="s4-next"><div class="s4-pic${DART_PHOTO[latest.id] ? '' : ' s4-render'}" style="background-image:url(${s4photo(latest)})"></div><div class="s4-tx"><span class="s4-dnm">${esc(s4nm(latest))}</span><span class="s4-sub">${s4g(latest)} g · ${m} · ${s4gw(g)}</span><span class="s4-line">${esc(s4k(latest)[3])}. ${esc(latest.s.split('.')[0].replace(/ grip$/, ''))}.</span>
           <div class="s4-two"><button type="button" class="rb-ghost" data-s4try="${latest.id}">Try in Practice</button><button type="button" class="rb-primary" data-s4buy="${latest.id}"><b>Buy &amp; equip</b><small>${money(s4st(latest).st.cost)} · leaves ${money(left)}</small></button></div>
           <span class="s4-same">${S4SAME}</span></div></div>`; }
       h += `<div class="s4-sh" id="s4All"><h3>All darts</h3><span class="s4-sub">Tap one to compare · ${BARRELS.filter(b => dState(b).own || dState(b).eq).length} of ${BARRELS.length} owned</span></div><div class="s4-list">${BARRELS.map(b => `<button type="button" class="s4-it" data-s4cmp="${b.id}"><span class="s4-th${DART_PHOTO[b.id] ? '' : ' s4-render'}" style="background-image:url(${DART_PHOTO[b.id] ? IMG + 'd_' + b.id + '.jpg' : dartImg(b, 'ds')})"></span><span class="s4-mid"><b>${esc(s4nm(b))}</b><span>${s4g(b)} g · ${s4k(b)[0]}</span></span><span class="s4-st">${s4cell(b)}</span><span class="s4-chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
