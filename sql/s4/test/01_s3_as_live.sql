@@ -45,6 +45,7 @@ begin
   on conflict (id) do update set
     name = excluded.name, tier = excluded.tier, matches = excluded.matches, wins = excluded.wins,
     avg = excluded.avg, best_avg = excluded.best_avg,
+    -- the best leg only improves; its time is when it was first set (ties: the first to set it holds it)
     best_leg = case when excluded.best_leg is not null and (tops_players_s3.best_leg is null or excluded.best_leg < tops_players_s3.best_leg) then excluded.best_leg else tops_players_s3.best_leg end,
     best_leg_at = case when excluded.best_leg is not null and (tops_players_s3.best_leg is null or excluded.best_leg < tops_players_s3.best_leg) then now() else tops_players_s3.best_leg_at end,
     t180 = excluded.t180, hf = excluded.hf, season_avg = excluded.season_avg, title = excluded.title,
