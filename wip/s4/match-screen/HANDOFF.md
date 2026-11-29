@@ -1,5 +1,7 @@
 # Match screen redesign: Engine handoff
 
+> **v2 supersedes the v1 scoreboard.** See "v2: one TV score bug at every level" below. Rule zero, input, data and acceptance still apply.
+
 Experience, S4. Hayden asked for "a redesign pass on the actual match screen, see if there's anything we can improve".
 
 - Before: live 4.37 captured headless at 390x844 (`cap.js`): pub, DPNZ and Palace, each at mid-leg, opponent throwing, checkout and match dart.
@@ -42,6 +44,56 @@ Experience, S4. Hayden asked for "a redesign pass on the actual match screen, se
 - Sets, legs and format: from the rules engine (Career `tc/formats.js`), not hardcoded.
 - Averages, HR, last visit (`S.lastRec`), darts this visit, checkout route (`renderRoutes`).
 - Banter: the existing `say()` lines move from the speech bubble to the `.bt` line. Who speaks: Mal at the pub, the opponent at DPNZ, the caller at the Palace. Big Stage decides frequency.
+
+## v2 (Hayden, 29 Nov 20:45): one TV score bug at every level
+
+Hayden on Director's score-bug ladder (doc 93): "I don't like the chalkboard look but the other one is good." So:
+- **The pub chalkboard bug is dropped.**
+- **Every level uses the World Championship TV bug layout.** It replaces the scoreboard described above. Template: `after2_tpl.html`. Shots: `shots/v2/`.
+- **Levels differ only in colour, trim and event title.** The layout is the same everywhere.
+
+### Layout (390 x ~140, top at 698 of 844; same footprint as v1)
+1. **Title bar (20 px).** Competition + match state on the left (`DPNZ PROTOUR · LEG 3`, `WORLD CHAMPIONSHIP · SET 3`). Column labels `SETS` / `LEGS` / `LEFT` on the right.
+2. **Two player rows (44 px each).**
+   - Thrower arrow, then the NAME (Bebas Neue 23).
+   - A `LAST 121` pill on the opponent's row while you throw.
+   - `Avg 85.0 · 180s 2 · ♥ 87` underneath. Heart rate is on your row only. It gets a red outline at 110+.
+   - Then sets (set formats only), legs, and the big score left (Bebas 38). The thrower's score cell fills with the level accent.
+3. **Footer (34 px).** Always shows whose throw and how many darts are left:
+   - Your throw: `YOUR THROW / 3 darts left` + three slots (thrown = solid with the score, next = accent outline and dot, unused = dashed) + the checkout route when you're on a finish (double in the accent) + `ROUTES`.
+   - Their throw: `JONNO THROWING / 2 darts left` + grey slots + `NEEDS 56 T16 D4` (never your route).
+   - One-dart set/match chance: the whole footer fills with the accent: `MATCH DART / Your throw · 3 darts left` + slots + the double. Nothing else ever fills the footer.
+4. **Top strip** = venue + location + format (`Hamilton Workingmen's Club / Last 16 · first to 3 legs`). The bug carries the competition and match state, so nothing is said twice.
+
+### Level trims (same component, CSS variables `--bg --acc --accS --accI --mut --line`)
+| Level | Trim | Thrower cell / accent |
+|---|---|---|
+| 1 Pub | Plain charcoal, no trim | White |
+| 2 Club | Dark muted bronze, bronze top line | Bronze #8a6238 |
+| 3 Regional / DPNZ | Navy, TOPS-red title slash | Red #e1262d |
+| 4 Trans-Tasman | Black, brushed-silver title bar | Silver gradient |
+| 5 Tour | Rich navy, silver rules, thin red title tab | Red gradient |
+| 6 Palace / Worlds | Black and gold, Cinzel title, gold rules, static sheen | Gold gradient |
+
+- Luminous gold is the Palace's alone.
+- The sheen is a static gradient, so there is no animation and no frame cost.
+- Fonts:
+  - Bebas Neue for names and numbers;
+  - Inter for small text;
+  - Cinzel for the Palace title only.
+- Tested at 360, 390 and 430 with no clipping. Titles stay short: the round ("Last 16") lives in the top strip.
+
+### Review
+ChatGPT scored the rounds as follows:
+- R3 (first TV-bug pass): 9.0. It took away ownership and darts left, which R4 restored.
+- **R4: 9.5, APPROVE.**
+  - Readable 9.5, TV 9.7, completeness 9.6, clutter 9.3, ladder 9.3.
+  - Pub 9.3, Club 9.1, DPNZ 9.6, Trans-Tasman 9.3, Tour 9.4, Palace 9.8.
+- Its last P3 is applied: unused slots are a little brighter.
+- Still open, as release gates:
+  - iPhone input and frame-time tests;
+  - slots, routes, busts and deciding-dart states checked against the rules engine;
+  - supporting text checked on a physical 360 px phone.
 
 ## Ties to Big Stage (wip/s4/big-stage/)
 - The TV score bug on broadcast cuts uses this same scoreboard's data and colours, so the screen and the cut-ins match.
