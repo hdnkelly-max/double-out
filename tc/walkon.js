@@ -115,7 +115,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     @keyframes s4eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){#s4Ent .eq i{animation:none;transform:scaleY(.7)}#s4Ent{transition:opacity .2s}}
     /* the hidden-UI overlays (tc walk-out, S4 ceremony) leave it up: a playing embed must be seen */
     body.tc-walking #s4Ent#s4Ent#s4Ent#s4Ent,body.tc-oppwalk #s4Ent#s4Ent#s4Ent#s4Ent{visibility:visible!important}
-    body.tc-walking #s4Ent,body.tc-oppwalk #s4Ent{top:calc(9vh + 44px)}
+    body.tc-walking #s4Ent,body.tc-oppwalk #s4Ent{top:min(calc(9vh + 44px),calc(52vh - var(--wobH,312px)))}
     /* desktop: over the board (left), the figure keeps the right-hand view */
     body.feel-desk #s4Ent{left:29vw;top:96px;width:min(44vw,560px)}
     @media (max-height:560px){#s4Ent{top:8px;width:min(60vw,400px)}}`; document.head.appendChild(st);
@@ -128,7 +128,8 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const name = who || save.name || 'You';
     const e = W.el = document.createElement('div'); e.id = 's4Ent'; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Walk-on');
     e.innerHTML = `<div class="bz"><div class="scr"></div><div class="cap"><small>${EQ}${esc(who ? who + "'s walk-on" : 'Walk-on')}</small><b>${esc(name)}</b><button type="button" class="sk">Skip</button><span class="ln"></span></div></div>`;
-    document.body.appendChild(e); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
+    document.body.appendChild(e); const fitH = () => { if (e.isConnected) e.style.setProperty('--wobH', e.offsetHeight + 'px'); else removeEventListener('resize', fitH); }; fitH(); addEventListener('resize', fitH);   /* the walk-out clamp keeps its bottom on the 52% line (Experience 7692e05) */
+    requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
     e.querySelector('.sk').onclick = ev => { ev.stopPropagation(); walkStop(500, 'skip'); };
     const line = t => { const i = e.querySelector('.cap .ln'); if (i) i.textContent = t; const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + t.split(' · ')[0]; };
     window.TOPS_MUSIC_HOLD = true;
