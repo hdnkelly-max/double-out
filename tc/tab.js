@@ -21,6 +21,7 @@
    STAKES scale with the level and the bank: from the level's minimum (Pub $5, Club $10, Opens $25, DPNZ $50, Trans-Tasman $100,
    Tour Card $200, the Palace $500) up to half your bank, but never below the floor: what's left must still pay your next entry and
    travel at this level (the dearest regular event here), so you can't bet yourself broke. One slip per match; one event bet per event.
+   Win more than the level's biggest title from the TAB at one level and it LIMITS you to its minimum bet until you move up.
    A slip's TOTAL RETURN (stake back + winnings) can't be more than winning the level's biggest event pays: the stake is capped for long
    prices (no bet is worth more than the title), and the slip says so. pays = total return, profit = pays - stake.
    The slip shows what a win means: "a win here gets you $X closer to the villa" (the next home on the ladder). */
@@ -67,7 +68,7 @@
   /* ---------- a quote ----------
      ctx: { level, bank, form: your recent average or null, fmt: tonight's format, opp: tonight's opponent average (as thrown),
             rest: [{ avg, fmt }] the rounds after tonight (for the event; a group: { group: true, avg, fmt }), eventId, round, key,
-            reserve: next entry + travel at this level, own: { n, t180m, co100m }, home: { name, price, owned } or null,
+            reserve: next entry + travel at this level, own: { n, t180m, co100m }, net: your net TAB winnings at this level, home: { name, price, owned } or null,
             open: { match: bool, event: bool } (already bet), group: { w, p } when tonight is a group game } */
   function quote(ctx) {
     const me = ctx.form != null ? ctx.form : LEVEL_FIELD[ctx.level] || 60, them = ctx.opp, f = ctx.fmt;
@@ -79,9 +80,13 @@
     // than it's worth: a Palace player hitting a 180) and not when it's a long shot past the price cap (a capped price would be a con)
     const fair = id => { const pr = (1 - EDGE[id]) / clamp(P[id], 0.0005, 0.999); return pr >= 1.05 && pr <= MAX_MULT[id]; };
     const markets = Object.keys(P).filter(id => !(id === 'event' && !(ctx.rest || []).length) && fair(id)).map(id => ({ id, label: id === 'whitewash' && f.sets ? 'Win without dropping a set' : LABEL[id], p: +P[id].toFixed(4), mult: price(P[id], EDGE[id], MAX_MULT[id]), taken: !!(ctx.open && ctx.open[id === 'event' ? 'event' : 'match']) }));
-    const min = MIN_STAKE[ctx.level] || 5, max = Math.max(0, nice(Math.min(ctx.bank * 0.5, ctx.bank - (ctx.reserve || 0))));
+    // LIMITED, like a real bookie: once your net winnings from the TAB at this level pass the level's biggest title (ctx.cap), the TAB
+    // limits you to its minimum bet until you move up a level. Losing back below the line lifts it. Big stakes are there for a
+    // decision, not a way to buy the house ladder early (tools/tabsim.js: a hot streak at half-bank stakes could otherwise do it).
+    const limited = !!(ctx.cap && (ctx.net || 0) >= ctx.cap);
+    const min = MIN_STAKE[ctx.level] || 5, max = Math.max(0, limited ? Math.min(min, nice(ctx.bank - (ctx.reserve || 0))) : nice(Math.min(ctx.bank * 0.5, ctx.bank - (ctx.reserve || 0))));
     const chips = max >= min ? [...new Set([min, nice(ctx.bank * 0.1), nice(ctx.bank * 0.25), max].filter(x => x >= min && x <= max))].sort((a, b) => a - b) : [];
-    return { key: ctx.key, eventId: ctx.eventId, round: ctx.round, mi: ctx.mi, level: ctx.level, form: ctx.form, field: !ctx.form, me, opp: them, markets, stake: { min, max, chips, reserve: ctx.reserve || 0, can: max >= min },
+    return { key: ctx.key, eventId: ctx.eventId, round: ctx.round, mi: ctx.mi, level: ctx.level, form: ctx.form, field: !ctx.form, me, opp: them, markets, stake: { min, max, chips, reserve: ctx.reserve || 0, can: max >= min, limited, net: ctx.net || 0 },
       cap: ctx.cap || null, home: ctx.home || null }; }
   // a slip: { picks: [market ids], stake } -> its price, or why not
   // DOUBLES AND TREBLES ARE OFF (ChatGPT P1-1): a win, a 180 and a big checkout aren't independent (a longer match means more visits
@@ -140,13 +145,15 @@
     // the next home on the ladder (tc/home.js): how far off it is in money you can spend (above the tour reserve the home ladder keeps)
     let home = null; try { const H = root.TOPS_HOME && root.TOPS_HOME.view ? root.TOPS_HOME.view(career()) : null; const nx = H && (H.homes || []).find(h => h.state === 'next');
       if (nx) home = { name: nx.n, price: nx.price, owned: false, bank: H.spendable }; } catch (z) {}
-    return { level: k.level, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, mi, key, reserve, cap, own, home,
+    const net = k.tabNet && k.tabNet.lv === k.level ? k.tabNet.v : 0;
+    return { level: k.level, net, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, mi, key, reserve, cap, own, home,
       open: { match: bets.some(b => b.key === key && !b.picks.includes('event')), event: bets.some(b => b.eventId === lv.id && b.wk === k.week && b.picks.includes('event')) } }; }
   function quoteNow() { const c = ctxNow(); return c ? quote(c) : null; }
   function place(picks, stake) { const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
     const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + (k.bets || []).length, key: q.key, eventId: q.eventId, round: q.round, mi: q.mi, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
     k.bets = (k.bets || []).concat(b); persistQ(); try { TOPS_LOG && TOPS_LOG.log('tab_bet', { st: s.stake, pays: s.pays, picks: s.picks.join('+'), lv: q.level }); } catch (e) {} return { ok: true, bet: b, slip: s }; }
   function pay(b, won, how) { const k = K(); const amt = won === true ? b.pays : won === 'void' ? b.stake : 0; if (amt) career().bank += amt;
+    if (won !== 'void') { if (!k.tabNet || k.tabNet.lv !== k.level) k.tabNet = { lv: k.level, v: 0 }; k.tabNet.v += amt - b.stake; }   // net winnings at this level (for the limit)
     k.bets = (k.bets || []).filter(x => x.id !== b.id); const res = { line: b.line, stake: b.stake, pays: amt, won: won === true, void: won === 'void', wk: b.wk, how };
     k.betlog = (k.betlog || []).concat(res).slice(-30); k.betNew = res; try { TOPS_LOG && TOPS_LOG.log('tab_settle', { won: won === true ? 1 : won === 'void' ? -1 : 0, pay: amt, how }); } catch (e) {} return res; }
   // after a Circuit match: the match log line (tc/living.js) decides tonight's slips; the event's finish decides event picks

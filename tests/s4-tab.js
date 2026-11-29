@@ -25,7 +25,8 @@ const T = require(path.join(dir, 'tc/tab.js'));
 { const q = T.quote({ level: 3, bank: 3000, form: 80, opp: 80, fmt: { legs: 4 }, rest: [], reserve: 510, cap: 2240 });
   if (q.stake.min !== 50 || q.stake.max > 1500 || 3000 - q.stake.max < 510 || !q.stake.chips.length || q.stake.chips[0] !== 50) f.push('2 DPNZ stakes $50 to half the bank above the floor ' + JSON.stringify(q.stake));
   const tight = T.quote({ level: 3, bank: 540, form: 80, opp: 80, fmt: { legs: 4 }, rest: [], reserve: 510 }); if (tight.stake.can) f.push('2 nothing spare above the floor: no bet ' + JSON.stringify(tight.stake));
-  if (T.MIN_STAKE.join() !== '5,10,25,50,100,200,500') f.push('2 level minimums'); }
+  if (T.MIN_STAKE.join() !== '5,10,25,50,100,200,500') f.push('2 level minimums');
+  const lim = T.quote({ level: 3, bank: 9000, form: 80, opp: 80, fmt: { legs: 4 }, rest: [], reserve: 510, cap: 2240, net: 2300 }); if (!lim.stake.limited || lim.stake.max !== 50) f.push('2 net winnings past the title at this level: limited to the minimum bet ' + JSON.stringify(lim.stake)); }
 // 3 slips
 { const q = T.quote({ level: 0, bank: 400, form: 55, opp: 54, fmt: { legs: 2 }, rest: [{ avg: 56, fmt: { legs: 2 } }, { avg: 58, fmt: { legs: 2 } }], reserve: 10, cap: 170, home: { name: 'the villa', price: 700, bank: 300, owned: false } });
   if (T.slip(q, ['match', 'event'], 10).ok) f.push('3 match + event overlap: refused');
@@ -42,13 +43,15 @@ const T = require(path.join(dir, 'tc/tab.js'));
 { if (T.formOf([50, 50]) !== null || T.formOf([60, 60, 60, 60, 60]) !== 60 || Math.abs(T.formOf([50, 50, 70, 70, 70]) - 70) > 1e-9 || Math.abs(T.formOf([70, 70, 50, 50, 50]) - 58) > 1e-9 || Math.abs(T.formOf([80, 80, 80, 80, 80, 40, 40, 40, 40, 40]) - 77) > 1e-9) f.push('6 form: last 5, or the last 3 when higher, never below the best 5 of 15 less 3'); }
 // 5 economy
 { const r = require('child_process').spawnSync(process.execPath, [path.join(dir, 'tools/tabsim.js'), '--careers', '80'], { env: Object.assign({}, process.env, { TOPS_S4: '1' }), encoding: 'utf8', timeout: 240000 });
-  const out = r.stdout || ''; const rows = [...out.matchAll(/^ {2}(\w+)\s+TAB take ([-\d]+)%[^\n]*?bungalow wk (\d+|-)[^\n]*broke (\d+)\/(\d+)/gm)].map(x => ({ st: x[1], take: +x[2], bung: x[3] === '-' ? 999 : +x[3], broke: +x[4] }));
+  const out = r.stdout || ''; const rows = [...out.matchAll(/^ {2}(\w+)\s+TAB take ([-\d]+)%[^\n]*?bungalow wk (\d+|never)[^\n]*broke (\d+)\/(\d+)/gm)].map(x => ({ st: x[1], take: +x[2], bung: x[3] === 'never' ? 9999 : +x[3], broke: +x[4] }));
   if (rows.length < 12) f.push('5 tabsim ran ' + out.slice(-400));
   rows.forEach(x => { if (x.broke) f.push(`5 ${x.st}: ${x.broke} broke dead ends`); if (['match', 'event'].includes(x.st) && x.take <= 0) f.push(`5 ${x.st}: the TAB loses money (${x.take} %)`); });
-  const blocks = out.split(/\n(?=\w)/).filter(b => /none/.test(b)); blocks.forEach(b => { const g = st => { const m2 = new RegExp('^ {2}' + st + '\\s.*?bungalow wk (\\d+)', 'm').exec(b); return m2 ? +m2[1] : 999; }; const base = g('none');
-    // "forward" = more than 15 % earlier than not betting (risk-taking does reach a fixed price a little sooner by the median, even at a
+  const blocks = out.split(/\n(?=\w)/).filter(b => /none/.test(b)); blocks.forEach(b => { const g = st => { const m2 = new RegExp('^ {2}' + st + '\\s.*?bungalow wk (\\d+|never)', 'm').exec(b); return !m2 || m2[1] === 'never' ? 9999 : +m2[1]; }; const base = g('none');
+    // medians over EVERY career (never = never). "forward" = more than 15 % earlier than not betting (risk-taking does reach a fixed price a little sooner by the median, even at a
     // loss on average: the casual profile buys it near the end, where 80 careers' medians wobble by ~10 %)
     ['match', 'event', 'value', 'tank'].forEach(st => { if (g(st) < base * 0.85) f.push(`5 ${st} brings the bungalow forward ${base - g(st)} weeks (${b.split('\n')[0]})`); });
-    const life = st => { const m2 = new RegExp('^ {2}' + st + '\\s.*?lifestyle wk (\\d+)', 'm').exec(b); return m2 ? +m2[1] : 999; }; if (life('value') < life('none') * 0.85) f.push(`5 the oracle brings the lifestyle block forward ${life('none') - life('value')} weeks`); }); }
+    const life = st => { const m2 = new RegExp('^ {2}' + st + '\\s.*?lifestyle wk (\\d+|never)', 'm').exec(b); return !m2 || m2[1] === 'never' ? 9999 : +m2[1]; }; const got = st => { const m2 = new RegExp('^ {2}' + st + '\\s.*?lifestyle wk [^(]*\\((\\d+)\\/', 'm').exec(b); return m2 ? +m2[1] : 0; };
+    // the lifestyle block comes late for weaker profiles: when half the careers never get it, compare how many get it at all
+    if (life('none') < 9999 ? life('value') < life('none') * 0.85 : got('value') > got('none') + 12) f.push(`5 the oracle brings the lifestyle block forward (${life('value')} v ${life('none')}, ${got('value')} v ${got('none')} careers)`); }); }
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: every offered price pays less than it is worth (12 % / 18 % cut), sure things and capped long shots not offered, calibration +5 = 61 %; stakes from the level minimum to half the bank above the entry+travel floor; slips: one base pick, multis less 5 %, a win never pays more than the title, "closer to the villa"; settling on the match / the event; form uses the higher of the last 5 and last 3; economy: no broke careers, the TAB wins on match/event/acca, the bungalow is not brought forward');
 process.exit(f.length ? 1 : 0);

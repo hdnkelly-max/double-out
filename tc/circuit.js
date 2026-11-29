@@ -171,6 +171,11 @@
     const r = lv.rounds[lv.round];
     if (r === 'G') {
       lv.g = lv.g || { w: 0, p: 0 }; lv.g.p++; if (won) lv.g.w++; lv.results.push({ r, won });
+      /* S4 (?s4=1): a real round robin. All three group games are played and the TABLE decides who goes through (the top 2 of 4, on
+         points, then leg difference: tc/formats.js group). The page fills lv.gThrough from the table before the third result
+         (tc/s4groups.js); without it (the pacing harness) 2 wins of 3 go through, as before. */
+      if (S4) { if (lv.g.p < 3) return { next: true, group: lv.g }; const through = lv.gThrough != null ? !!lv.gThrough : lv.g.w >= 2; delete lv.gThrough;
+        if (through) { lv.round++; return { next: true, group: lv.g, through: true }; } return finish(c, 'G'); }
       if (lv.g.w >= 2) { lv.round++; return { next: true }; }
       if (lv.g.p - lv.g.w >= 2) return finish(c, 'G');
       return { next: true, group: lv.g };

@@ -38,7 +38,7 @@ const PROFILES = [{ name: 'casual', avg0: 50, cap: 85, tau: 100 }, { name: 'aver
 const HOMES = [['villa', 700], ['bungalow', 2500], ['lifestyle', 20000]];
 const fmtOf = (e, bestOf) => e && e.format && e.format.sets ? { sets: e.format.sets, legs: e.format.legs } : e && e.format && e.format.legs ? { legs: e.format.legs } : { legs: Math.ceil((bestOf || 3) / 2) };
 function career(p, strat) {
-  const c = E.newCareer({}); let m = 0; const forms = []; const reach = {}, homeWk = {}; let staked = 0, paid = 0, dead = null, eventBet = null;
+  const c = E.newCareer({}); let m = 0, net = 0, netLv = 0; const forms = []; const reach = {}, homeWk = {}; let staked = 0, paid = 0, dead = null, eventBet = null;
   for (let guard = 0; guard < 20000 && c.week < WEEKS; guard++) {
     HOMES.forEach(([h, pr]) => { if (homeWk[h] == null && c.bank >= pr) homeWk[h] = c.week; });
     if (!c.live) { const cal = E.calendar(c); const e = cal.find(x => x.canAfford && !x.invite);
@@ -51,15 +51,15 @@ function career(p, strat) {
     let slip = null; if (strat !== 'none' && !(ev.format && (ev.format.kind === 'killer' || ev.format.kind === 'cricket' || ev.format.pairs === true || (ev.format.pairs === 'even' && c.week % 2 === 0)))) {
       const lvR = c.live, nR = lvR.rounds.length, rest = []; for (let r = lvR.round + 1; r < nR; r++) rest.push({ avg: shift(E.oppAvg(ev.level, r, nR, ev.field || 0), tier), fmt });
       const L = E.LEVELS[lv], reserve = Math.max(0, ...L.events.map(x => E.costFor ? E.costFor(c, x) : E.cost(x))), cap = Math.max(0, ...L.events.map(x => E.prizeFor(x, 'W') || 0));
-      const q = T.quote({ level: lv, bank: c.bank, form: T.formOf(forms), fmt, opp: shift(o.avg, tier), rest, group: lvR.rounds[lvR.round] === 'G' ? (lvR.g || { w: 0, p: 0 }) : null, reserve, cap, own: null, open: { event: !!eventBet } });
+      if (netLv !== lv) { netLv = lv; net = 0; } const q = T.quote({ level: lv, net, bank: c.bank, form: T.formOf(forms), fmt, opp: shift(o.avg, tier), rest, group: lvR.rounds[lvR.round] === 'G' ? (lvR.g || { w: 0, p: 0 }) : null, reserve, cap, own: null, open: { event: !!eventBet } });
       let picks = null;
       if (strat === 'match' || (strat === 'tank' && !tank)) picks = ['match']; else if (strat === 'acca') picks = ['match', '180', 'co100']; else if (strat === 'event' && lvR.round === 0 && !eventBet) picks = ['event'];
       else if (strat === 'value') { const pt = T.pMatch(trueMe, shift(o.avg, tier), fmt), mm = q.markets.find(x => x.id === 'match'); if (mm && pt * mm.mult > 1.1) picks = ['match']; }
-      if (picks && q.stake.can) { const s0 = T.slip(q, picks, q.stake.min), s = T.slip(q, picks, s0.maxStake || 0); if (s.ok) { c.bank -= s.stake; staked += s.stake; slip = s; if (picks[0] === 'event') { eventBet = { ev: lvR.id, wk: c.week, pays: s.pays }; slip = null; } } } }
+      if (picks && q.stake.can) { const s0 = T.slip(q, picks, q.stake.min), s = T.slip(q, picks, s0.maxStake || 0); if (s.ok) { c.bank -= s.stake; staked += s.stake; slip = s; if (picks[0] === 'event') { eventBet = { ev: lvR.id, wk: c.week, pays: s.pays, stake: s.stake }; slip = null; } } } }
     const res = play(meNow, opp, fmt); m++; forms.push(meNow);
-    if (slip) { const ok = slip.picks.every(pk => pk === 'match' ? res.won : pk === '180' ? res.t180 >= 1 : pk === 'co100' ? !!res.co : pk === 'whitewash' ? res.won && res.ww : false); if (ok) { c.bank += slip.pays; paid += slip.pays; } }
+    if (slip) { const ok = slip.picks.every(pk => pk === 'match' ? res.won : pk === '180' ? res.t180 >= 1 : pk === 'co100' ? !!res.co : pk === 'whitewash' ? res.won && res.ww : false); if (ok) { c.bank += slip.pays; paid += slip.pays; } net += (ok ? slip.pays : 0) - slip.stake; }
     const rr = E.result(c, res.won);
-    if (eventBet && (!res.won || (rr && rr.done))) { if (rr && rr.done && rr.fin === 'W') { c.bank += eventBet.pays; paid += eventBet.pays; } eventBet = null; }
+    if (eventBet && (!res.won || (rr && rr.done))) { if (rr && rr.done && rr.fin === 'W') { c.bank += eventBet.pays; paid += eventBet.pays; net += eventBet.pays; } net -= eventBet.stake || 0; eventBet = null; }
     if (c.level !== lv && reach[c.level] == null) reach[c.level] = { week: c.week, bank: c.bank };
   }
   return { reach, homeWk, staked, paid, dead, bank: c.bank, level: c.level };
@@ -69,7 +69,9 @@ console.log(`TOPS tabsim · ${N} careers x ${WEEKS} weeks · bets priced by tc/t
 for (const p of PROFILES) { console.log(`\n${p.name} (avg ${p.avg0} -> ${p.cap})`);
   for (const st of ['none', 'match', 'event', 'value', 'tank']) { sd = 4242 + p.avg0; const runs = []; for (let i = 0; i < N; i++) runs.push(career(p, st));
     const take = runs.reduce((a, r) => a + r.staked - r.paid, 0), stk = runs.reduce((a, r) => a + r.staked, 0);
-    const hw = h => { const w = runs.map(r => r.homeWk[h]).filter(x => x != null); return `${q(w, .5)} (${w.length}/${N})`; };
+    // the week a home becomes affordable: the median over EVERY career (one that never gets there counts as never), so a lucky few can't
+    // pull the figure forward; p10 = how early the luckiest tenth gets it
+    const hw = h => { const w = runs.map(r => r.homeWk[h] != null ? r.homeWk[h] : 9999); const m = q(w, .5), lo = q(w, .1); return `${m >= 9999 ? 'never' : m} p10 ${lo >= 9999 ? 'never' : lo} (${w.filter(x => x < 9999).length}/${N})`; };
     const bk = l => { const b = runs.filter(r => r.reach[l]).map(r => Math.round(r.reach[l].bank)); return b.length ? q(b, .5) : '-'; };
     const lvW = l => { const b = runs.filter(r => r.reach[l]).map(r => r.reach[l].week); return b.length ? q(b, .5) : '-'; };
     console.log(`  ${st.padEnd(6)} TAB take ${stk ? Math.round(take / stk * 100) + '% of $' + Math.round(stk / N) + '/career' : '-'} · villa wk ${hw('villa')} · bungalow wk ${hw('bungalow')} · lifestyle wk ${hw('lifestyle')} · DPNZ wk ${lvW(3)} bank $${bk(3)} · Palace wk ${lvW(6)} bank $${bk(6)} · broke ${runs.filter(r => r.dead).length}/${N}`); } }
