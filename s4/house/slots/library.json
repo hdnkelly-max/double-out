@@ -95,5 +95,143 @@
   "mount": "wall_above",
   "w": 0.11,
   "glow": 0.6
+ },
+ "frame_matte_black": {
+  "file": "lib/frame_matte_black.webp",
+  "slot": "cards",
+  "window": [
+   0.1162,
+   0.0865,
+   0.8944,
+   0.9135
+  ]
+ },
+ "frame_solid_oak": {
+  "file": "lib/frame_solid_oak.webp",
+  "slot": "cards",
+  "window": [
+   0.1557,
+   0.1204,
+   0.8478,
+   0.877
+  ]
+ },
+ "frame_brushed_gold": {
+  "file": "lib/frame_brushed_gold.webp",
+  "slot": "cards",
+  "window": [
+   0.1147,
+   0.0914,
+   0.8853,
+   0.9086
+  ]
+ },
+ "frame_dark_walnut": {
+  "file": "lib/frame_dark_walnut.webp",
+  "slot": "cards",
+  "window": [
+   0.1914,
+   0.1522,
+   0.8119,
+   0.8478
+  ]
+ },
+ "frame_champion": {
+  "file": "lib/frame_champion.webp",
+  "slot": "cards",
+  "window": [
+   0.1981,
+   0.2165,
+   0.8051,
+   0.8424
+  ]
+ },
+ "rug_charcoal_weave": {
+  "slot": "rug",
+  "file": "lib/rug_charcoal_weave.webp",
+  "name": "Charcoal Weave"
+ },
+ "rug_heritage_pattern": {
+  "slot": "rug",
+  "file": "lib/rug_heritage_pattern.webp",
+  "name": "Heritage Rug"
+ },
+ "rug_premium_wool": {
+  "slot": "rug",
+  "file": "lib/rug_premium_wool.webp",
+  "name": "Premium Wool"
+ },
+ "rug_bullseye": {
+  "slot": "rug",
+  "file": "lib/rug_bullseye.webp",
+  "name": "Bullseye Rug"
+ },
+ "deco_pennant": {
+  "slot": "deco",
+  "file": "lib/deco_pennant.webp",
+  "name": "Club Pennant",
+  "w": 0.045
+ },
+ "deco_darts_clock": {
+  "slot": "deco",
+  "file": "lib/deco_darts_clock.webp",
+  "name": "Darts Clock",
+  "w": 0.08
+ },
+ "deco_neon_bullseye": {
+  "slot": "deco",
+  "file": "lib/deco_neon_bullseye.webp",
+  "name": "Neon Bullseye",
+  "w": 0.08,
+  "glow": 0.7
+ },
+ "deco_chalk_scoreboard": {
+  "slot": "deco",
+  "file": "lib/deco_chalk_scoreboard.webp",
+  "name": "Chalk Scoreboard",
+  "w": 0.065
+ },
+ "deco_oche_photo": {
+  "slot": "deco",
+  "file": "lib/deco_oche_photo.webp",
+  "name": "Framed Oche Photo",
+  "w": 0.09
+ },
+ "trophy_timber_shelf": {
+  "slot": "trophy",
+  "file": "lib/trophy_timber_shelf.webp",
+  "name": "Timber Shelf",
+  "w": 0.14,
+  "shelf_lines": [
+   0.1
+  ]
+ },
+ "trophy_walnut_case": {
+  "slot": "trophy",
+  "file": "lib/trophy_walnut_case.webp",
+  "name": "Walnut Case",
+  "w": 0.14,
+  "shelf_lines": [
+   0.47,
+   0.93
+  ]
+ },
+ "trophy_lit_cabinet": {
+  "slot": "trophy",
+  "file": "lib/trophy_lit_cabinet.webp",
+  "name": "Lit Cabinet",
+  "w": 0.14,
+  "shelf_lines": [
+   0.9
+  ]
+ },
+ "trophy_champion_case": {
+  "slot": "trophy",
+  "file": "lib/trophy_champion_case.webp",
+  "name": "Champion Case",
+  "w": 0.155,
+  "shelf_lines": [
+   0.82
+  ]
  }
 }

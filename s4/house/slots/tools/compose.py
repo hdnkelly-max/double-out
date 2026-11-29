@@ -57,7 +57,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
     g = st.get('grade')
     S = slots['shadow']
     # floor layer first (rug, oche), then wall items, then floor plant
-    order = sorted(pick.items(), key=lambda kv: slots['z'][kv[0]])
+    order = sorted([kv for kv in pick.items() if not kv[0].startswith('_')], key=lambda kv: slots['z'][kv[0]])
     for slot, item in order:
         if not item: continue
         info = lib[item]; spr = load(os.path.join(HERE, info['file']))
@@ -87,6 +87,30 @@ def compose(stage_id, pick, slots, lib, paint=None):
                 al = s.split()[3]; s = ImageEnhance.Color(s.convert('RGB')).enhance(1 - info['desat']); s = ImageEnhance.Brightness(s).enhance(0.88).convert('RGBA'); s.putalpha(al)
             contact(base, a['x'] * W, a['y'] * H + s.height / 2, w * 1.02, 0.35)
             place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, None, g)
+        elif slot == 'cards':
+            a = st['cards']; fw = a['w'] * W
+            arts = pick.get('_cards') or []
+            wx0, wy0, wx1, wy1 = info['window']
+            fs = spr.resize((int(fw), int(fw * spr.height / spr.width)), Image.LANCZOS)
+            n = 0
+            for cy in a['rows']:
+                for cx in a['cols']:
+                    x0, y0 = cx * W - fs.width / 2, cy * H - fs.height / 2
+                    if n < len(arts):
+                        art = Image.open(arts[n]).convert('RGBA'); n += 1
+                        ww, wh = int((wx1 - wx0) * fs.width) + 2, int((wy1 - wy0) * fs.height) + 2
+                        k2 = max(ww / art.width, wh / art.height); art = art.resize((int(art.width * k2) + 1, int(art.height * k2) + 1), Image.LANCZOS)
+                        art = art.crop(((art.width - ww) // 2, (art.height - wh) // 2, (art.width - ww) // 2 + ww, (art.height - wh) // 2 + wh))
+                        place(base, art, x0 + wx0 * fs.width - 1, y0 + wy0 * fs.height - 1, None, g)
+                    place(base, fs, x0, y0, S['wall_small'], g)
+        elif slot in ('deco', 'trophy'):
+            # wall items centred on the slot point; trophies sit on info['shelf_lines'] (fractions of sprite height)
+            a = st[slot]; w = info.get('w', a['w']) * W
+            s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
+            if slot == 'trophy': place(base, shadow(s, 1.2, .5), x0 + 2, y0 + 3)
+            place(base, s, x0, y0, S['wall'] if slot == 'trophy' else S['wall_small'], None if info.get('glow') else g)
+            if info.get('glow'): glow(base, {'x': a['x'], 'y': a['y'], 'd': info['w'] * 1.3}, info['glow'])
         elif slot in ('plant_floor', 'plant_shelf'):
             a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
             s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
