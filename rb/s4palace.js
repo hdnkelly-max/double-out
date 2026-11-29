@@ -76,7 +76,8 @@
         if (p && p.ok) { const m = p.missed || {}, ms = []; if (m.premierLeague) ms.push(plural(m.premierLeague, 'Premier League night')); (m.majors || []).forEach(x => ms.push((FAM[x.id] || [0, nm(x)])[1])); if (m.playoffs === 'qualified') ms.push('your play-off place'); else if (m.playoffs === 'possible') ms.push('the play-offs');
           sk = `<button type="button" class="s4p-btn" data-s4skip="${esc(e.id)}"><b>Skip to ${esc(FAM[e.id][1])} · week ${wy(p.to)}</b><small>${plural(p.weeks, 'rest week')}, nothing to pay${ms.length ? ' · passes ' + esc(ms.join(', ')) : ''}</small></button>`; }
         else if (p) sk = `<button type="button" class="s4p-btn off" disabled><b>Skip to ${esc(FAM[e.id][1])}</b><small>${esc(p.why || '')}</small></button>`; }
-      act = sk || `<p class="s4p-note">On in ${plural(inW, 'week')}, week ${wy(c.week + inW)}. ${peeked ? 'Play this week’s first.' : ''}</p>`; }
+      act = sk || `<p class="s4p-note">On in ${plural(inW, 'week')}, week ${wy(c.week + inW)}.</p>`;
+      if (peeked) act += `<button type="button" class="s4p-btn back" data-s4pnow><b>Back to this week${peeked !== true ? ' · ' + esc(peeked) : ''}</b></button>`; }
     return `<div class="s4p-next${isW ? ' wo' : ''}"><div class="art" style="background-image:url(${art(e.id)})"><span class="ch">${chips}</span>
       <span class="nm">${esc(nm(e))}<small>${esc(e.where)}</small></span></div>
       <div class="nb"><div class="facts">${facts(e, M.L).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
@@ -91,8 +92,8 @@
     const pins = ['wc_pairs', 'grand_slam', 'worlds'].map(id => { const e = C.eventOf(id); if (!e || (e.s4 && !C.isS4())) return null; const k = M.lane.findIndex(ids => ids.includes(id)); return { id, w: k < 0 ? (id === 'worlds' ? 52 : e.s4at || 52) : k + 1 }; }).filter(Boolean);
     const plOn = id => sel && sel.id === id;
     return `<div class="s4p-year" aria-label="The year at a glance. Tap a big night to look at it."><div class="track">
-      ${plA ? `<button type="button" class="blk${plB < M.w0 ? ' past' : ''}${plOn('pl_night') ? ' sel' : ''}" style="left:${pct(plA)}%;width:${wd(plB - plA + 1)}%" data-s4pw="pl_night">PL nights</button>` : ''}
-      ${pins.map(p => `<button type="button" class="pin ${FAM[p.id][0]}${p.w < M.w0 ? ' past' : ''}${plOn(p.id) ? ' sel' : ''}" style="left:${pct(p.w)}%" data-s4pw="${p.id}" aria-label="${FAM[p.id][1]}, week ${p.w}">${p.id === 'worlds' ? ICO.cup : ''}<span>${FAM[p.id][1]}</span></button>`).join('')}
+      ${plA ? `<button type="button" class="blk${plB < M.w0 ? ' past' : ''}${plOn('pl_night') ? ' sel' : ''}" style="left:${pct(plA)}%;width:${wd(plB - plA + 1)}%" data-s4pw="pl_night" aria-pressed="false" aria-label="Premier League nights, weeks ${plA} to ${plB}">PL nights</button>` : ''}
+      ${pins.map(p => `<button type="button" class="pin ${FAM[p.id][0]}${p.w < M.w0 ? ' past' : ''}${plOn(p.id) ? ' sel' : ''}" style="left:${pct(p.w)}%" data-s4pw="${p.id}" aria-pressed="false" aria-label="${FAM[p.id][1]}, week ${p.w}">${p.id === 'worlds' ? ICO.cup : ''}<span>${FAM[p.id][1]}</span></button>`).join('')}
       <div class="yn" style="left:${((M.w0 - .5) / 52 * 100).toFixed(2)}%"><span>You</span></div></div>
       <div class="tour">${M.lane.map((ids, k) => `<i class="${ids.includes('pt_euro') ? 'eu' : ids.includes('pt_floor') ? 'pt' : ''}${k + 1 < M.w0 ? ' past' : ''}"></i>`).join('')}</div>
       <div class="months">${MON.map(m => `<span>${m}</span>`).join('')}</div>
@@ -104,6 +105,7 @@
     const ups = M.ups.filter(u => !(top && u.e.id === top.id)).sort((a, b) => (BIG.includes(b.e.id) - BIG.includes(a.e.id)) || a.w - b.w);
     const nextUp = top ? null : M.ups.slice().sort((a, b) => a.w - b.w || rank(a.e.id) - rank(b.e.id))[0] || null;
     const heroE = top || (nextUp && nextUp.e), inW = top ? 0 : nextUp ? nextUp.w - c.week : 0;
+    if (!heroE) return null;   // nothing on or coming this year: the Circuit's own card (and its button) stays
     const book = id => keep.book[id] || '';
     // the skip: Engine's button (its rules and dialog), now on the hero; only on a week with no big night on
     let skip = ''; try { skip = HUB.skipButton ? HUB.skipButton(c, C, M.cal) : ''; } catch (e) {}
@@ -128,12 +130,15 @@
     const M = model(c, C), u = M.ups.find(x => x.e.id === id), now = M.now.find(e => e.id === id);
     const h = root.querySelector('[data-s4phero]'), p = root.querySelector('[data-s4ppeek]');
     if (now || !u) return unpeek();
-    p.innerHTML = hero(c, C, M, u.e, u.w - c.week, '', true); p.hidden = false; h.hidden = true;
-    root.querySelectorAll('[data-s4pw]').forEach(b => b.classList.toggle('sel', b.dataset.s4pw === id));
+    p.innerHTML = hero(c, C, M, u.e, u.w - c.week, '', M.now[0] ? nm(M.now[0]) : true); p.hidden = false; h.hidden = true; root.dataset.s4pfrom = id;
+    root.querySelectorAll('[data-s4pw]').forEach(b => { b.classList.toggle('sel', b.dataset.s4pw === id); b.setAttribute('aria-pressed', String(b.dataset.s4pw === id)); });
     try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    try { const f = p.querySelector('.nm'); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); } catch (e) {}
   }
   function unpeek() { const root = document.querySelector('#rbApp .s4p'); if (!root) return; const h = root.querySelector('[data-s4phero]'), p = root.querySelector('[data-s4ppeek]');
-    p.hidden = true; p.innerHTML = ''; h.hidden = false; root.querySelectorAll('[data-s4pw].sel').forEach(b => b.classList.remove('sel')); }
+    p.hidden = true; p.innerHTML = ''; h.hidden = false; root.querySelectorAll('[data-s4pw]').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', 'false'); });
+    // focus goes back to what opened the peek (the pin or highlight), else the hero's action
+    const from = root.dataset.s4pfrom; delete root.dataset.s4pfrom; const t = (from && root.querySelector(`[data-s4pw="${from}"]`)) || h.querySelector('button'); try { t && t.focus({ preventScroll: true }); } catch (e) {} }
   document.addEventListener('click', ev => { const t = ev.target && ev.target.closest && ev.target.closest('#rbApp .s4p [data-s4pw], #rbApp .s4p [data-s4pnow]'); if (!t) return;
     ev.preventDefault(); if (t.hasAttribute('data-s4pnow')) unpeek(); else peek(t.dataset.s4pw); });
 
@@ -161,7 +166,9 @@
     let n = row.nextSibling; const gone = [];
     while (n) { if (n.nodeType === 1 && (n.id === 's3Bl' || n.id === 's3Hi' || (n.querySelector && n.querySelector('#s3Bl, #s3Hi')))) break; gone.push(n); n = n.nextSibling; }
     gone.forEach(x => x.remove());
-    const box = document.createElement('template'); box.innerHTML = screen(c, C, keep); const sec = box.content.firstElementChild;
+    const scr = screen(c, C, keep); if (!scr) return html;
+    if (keep.rest && !scr.includes('data-s3="rest"')) return html;   // never lose the rest week's own way on
+    const box = document.createElement('template'); box.innerHTML = scr; const sec = box.content.firstElementChild;
     // the career card (ladder, points) has nothing to climb at the top: the season title takes its place; a debt line comes along
     const card = f.querySelector('.s4h-car, .s3-lv'), ttl = sec.querySelector('.s4p-ttl');
     if (card) { const warn = card.querySelector('.s3-warn'); if (warn) ttl.after(warn); card.replaceWith(ttl); } 

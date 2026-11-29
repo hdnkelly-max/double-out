@@ -41,10 +41,13 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await shot(p, 'pal_w9.png');
     // peek the Grand Slam, then back to now, then book the hero for real
     await p.evaluate(() => document.querySelector('#rbMain .s4p-year [data-s4pw="grand_slam"]').click()); await p.waitForTimeout(300);
-    out.peek = await p.evaluate(() => { const v = document.querySelector('#rbMain [data-s4ppeek]'); return { shown: v && !v.hidden, heroHidden: document.querySelector('#rbMain [data-s4phero]').hidden, nm: v && v.querySelector('.nm').textContent, book: v ? v.querySelectorAll('[data-s3book]').length : -1, skip: v && v.querySelector('[data-s4skip]') ? v.querySelector('[data-s4skip]').textContent : null, chip: v && v.querySelector('.ch').textContent }; });
+    out.peek = await p.evaluate(() => { const v = document.querySelector('#rbMain [data-s4ppeek]'); return { shown: v && !v.hidden, heroHidden: document.querySelector('#rbMain [data-s4phero]').hidden, nm: v && v.querySelector('.nm').textContent, book: v ? v.querySelectorAll('[data-s3book]').length : -1, skip: v && v.querySelector('[data-s4skip]') ? v.querySelector('[data-s4skip]').textContent : null, chip: v && v.querySelector('.ch').textContent, back: v && v.querySelector('.s4p-btn.back') ? v.querySelector('.s4p-btn.back').textContent : null, pressed: document.querySelector('#rbMain .s4p-year [data-s4pw="grand_slam"]').getAttribute('aria-pressed') }; });
     await shot(p, 'pal_peek.png');
+    if (!/Back to this week · Premier League night/.test(out.peek.back || '') || out.peek.pressed !== 'true') fail.push('peek: a clear way back, aria-pressed ' + JSON.stringify(out.peek));
     if (!out.peek.shown || !out.peek.heroHidden || !/Grand Slam/i.test(out.peek.nm) || out.peek.book || !/Skip to Grand Slam · week 45/.test(out.peek.skip || '') || !/In 36 weeks/i.test(out.peek.chip)) fail.push('peek ' + JSON.stringify(out.peek));
-    await p.evaluate(() => document.querySelector('#rbMain [data-s4pnow]').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#rbMain .s4p-btn.back').click()); await p.waitForTimeout(300);
+    out.unpeek = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.s4pw : null, hero: !document.querySelector('#rbMain [data-s4phero]').hidden }));
+    if (out.unpeek.focus !== 'grand_slam' || !out.unpeek.hero) fail.push('back to now: hero back, focus to the pin ' + JSON.stringify(out.unpeek));
     const wkBefore = await p.evaluate(() => career().circuit.week);
     await p.evaluate(() => document.querySelector('#rbMain [data-s4phero] [data-s3book]').click()); await p.waitForTimeout(900);
     out.booked = await p.evaluate(() => { const k = career().circuit; return { booked: k.booked && (k.booked.id || k.booked), live: k.live && k.live.id, week: k.week }; });
