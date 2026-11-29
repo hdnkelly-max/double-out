@@ -6,12 +6,17 @@
 (function(){var d=document.documentElement,on=false;try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
  else{try{on=localStorage.getItem('tops_s4')==='1';}catch(e){}if(!on)try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}
  if(!on)return;d.classList.add('s4');window.TOPS_S4BOOT=1;
- /* a dress that never arrives (a script error) must not leave a blank screen: 2.5 s after the page has parsed, show what's there */
- function safety(){setTimeout(function(){d.classList.add('s4-undressed-ok');},2500);}
+ /* while a screen is up but not yet in its Season 4 dress, the Season 4 loader stays over it (html.s4-wait); only if a dress never
+    arrives (a script error) are the screens shown as they are, 6 s after the page has parsed, so the game is never stuck */
+ function undressed(){var l=document.getElementById('login'),w=document.getElementById('s3Wel'),t=document.getElementById('title');
+  return (l&&!l.hidden&&!/\bs4r\b/.test(l.className))||(w&&!/\bs4w\b/.test(w.className))||(t&&!t.hidden&&!/\bs4r\b/.test(t.className));}
+ var tick=setInterval(function(){try{d.classList.toggle('s4-wait',!!undressed());}catch(e){}},60);
+ function safety(){setTimeout(function(){clearInterval(tick);d.classList.remove('s4-wait');if(undressed())d.classList.add('s4-undressed-ok');},6000);}
  if(document.readyState!=='loading')safety();else document.addEventListener('DOMContentLoaded',safety);})();</script>
 <style>
 @font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-/* screens that are still in the old look stay hidden until their Season 4 dress is on (or the safety release) */
+/* screens that are still in the old look stay hidden until their Season 4 dress is on (or the safety release); the S4 loader covers the wait */
+html.s4.s4-wait #loading.gone{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 html.s4:not(.s4-undressed-ok) #login:not(.s4r),html.s4:not(.s4-undressed-ok) #s3Wel:not(.s4w),html.s4:not(.s4-undressed-ok) #title:not(.s4r){visibility:hidden!important}
 /* the first-open loader in the Season 4 system: the cream TOPS mark, a SEASON 4 tag, and a TV-bug strip with the real progress.
    (The between-matches card, #loading.s4ld-on, is set 4's and is left alone.) */

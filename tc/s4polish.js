@@ -87,9 +87,9 @@
   function hintHTML(why) { const b = browserName();
     return `<div class="s4p-iab" role="status"><b>Open in ${b} to sign in</b><p>${why === 'slow' ? 'Still here? ' : ''}Google doesn't allow sign-in inside other apps' browsers.</p>
       <ol><li>Tap <span class="k">•••</span> or <span class="k">⇪</span> in this app</li><li>Choose <span class="k">Open in ${b}</span></li></ol>
-      <button type="button" class="s4p-copy">Copy link</button></div>`; }
-  function showHint(l, why) { if (l.querySelector('.s4p-iab')) return; const st = l.querySelector('.lgn-stack'); if (!st) return; st.insertAdjacentHTML('afterbegin', hintHTML(why)); l.classList.add('s4p-iabon');
-    const c = l.querySelector('.s4p-copy'); if (c) c.onclick = () => { const u = location.origin + location.pathname + '?s4=1'; const done = () => { c.textContent = 'Link copied'; c.classList.add('ok'); };
+      <button type="button" class="s4p-copy">Copy game link</button></div>`; }
+  function showHint(l, why) { if (l.querySelector('.s4p-iab')) return; const st = l.querySelector('.lgn-stack'); if (!st) return; st.insertAdjacentHTML('afterbegin', hintHTML(why)); if (why === 'iab') l.classList.add('s4p-iabon');
+    const c = l.querySelector('.s4p-copy'); if (c) c.onclick = () => { const u = location.origin + location.pathname + '?s4=1'; const done = () => { c.textContent = 'Copied. Paste it into Safari.'; c.classList.add('ok'); };
       try { navigator.clipboard.writeText(u).then(done, () => { prompt('Copy this link', u); }); } catch (e) { try { prompt('Copy this link', u); } catch (x) {} } };
     const s = document.getElementById('loginStatus'); if (s) s.textContent = ''; }
   function loginFix() { const l = document.getElementById('login'); if (!l || l.hidden || !l.classList.contains('s4r')) return;
@@ -102,6 +102,8 @@
         g.addEventListener('click', () => { if (inApp()) return; clearTimeout(l._s4pT); l._s4pT = setTimeout(() => { if (!l.hidden && document.visibilityState === 'visible') showHint(l, 'slow'); }, 7000); }, true); } }
     l.querySelectorAll('.lgn-help').forEach(x => { if (!x.hidden && x.textContent !== 'Your career saves to the cloud and follows you to any device.') x.textContent = 'Your career saves to the cloud and follows you to any device.'; });
     const st = document.getElementById('loginStatus'); if (st && /Opening Google/.test(st.textContent) && inApp()) { st.textContent = ''; showHint(l, 'iab'); } }
+  // back from a cancelled Google sign-in (the page comes back from the browser's cache): a usable screen, not 'Opening Google…'
+  addEventListener('pageshow', e => { try { const l = document.getElementById('login'), st = document.getElementById('loginStatus'); if (l) clearTimeout(l._s4pT); if (st && /Opening Google/.test(st.textContent)) st.textContent = ''; } catch (x) {} });
   // the old splash comes back on every showLogin: put the pub art straight back, before it can paint
   try { const lb = document.getElementById('loginBg'); if (lb) new MutationObserver(() => { try { loginFix(); } catch (e) {} }).observe(lb, { attributes: true, attributeFilter: ['src'] });
     const l1 = document.getElementById('login'); if (l1) new MutationObserver(() => { try { loginFix(); } catch (e) {} }).observe(l1, { attributes: true, attributeFilter: ['hidden', 'class'] }); } catch (e) {}

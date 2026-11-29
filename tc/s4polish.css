@@ -58,7 +58,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
 #login .s4p-iab{text-align:left;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(20,22,27,.94);border:1px solid rgba(255,255,255,.12);border-left:3px solid #e1262d}
 #login .s4p-iab b{font:400 28px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff}
 #login .s4p-iab p{margin:0;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#cfd0d4}
-#login .s4p-iab ol{margin:0;padding:0 0 0 20px;text-align:left;display:flex;flex-direction:column;gap:6px;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#e6e7ea}
+#login .s4p-iab ol{margin:0;padding:0 0 0 20px;text-align:left;display:flex;flex-direction:column;gap:8px;font:600 14.5px/1.35 Inter,system-ui,sans-serif;color:#e6e7ea}
 #login .s4p-iab .k{display:inline-block;padding:2px 7px;border-radius:6px;background:#2a2c33;font-weight:800;color:#fff}
 #login .s4p-iab .s4p-copy{min-height:48px;border-radius:12px;border:0;background:#fff;color:#14151a;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 #login .s4p-iab .s4p-copy.ok{background:#2b8a3e;color:#fff}
