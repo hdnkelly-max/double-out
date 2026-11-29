@@ -86,5 +86,94 @@
   }
   if (!hook()) { const bo = new MutationObserver(() => { if (hook()) bo.disconnect(); }); const go = () => bo.observe(document.body, { childList: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', () => { if (!hook()) go(); }); }
 
-  window.TOPS_S4SET2 = { reshapeResult: () => { const a = $id('rbApp'); if (a) reshapeResult(a); } };
+  /* ---------- 2 Creator (#creator, showCreator) ----------
+     The stage: the pub walkway art with the player's own render (V.heroShot, the Locker's figure) framed whole with headroom: the render's
+     highest opaque row is measured once per look and placed 56 px below the stage top, so a cap, bun or quiff is never cut (the live 3D
+     preview cropped the head). Header kicker and venue, a close button only when editing (the game's own Back). The base and your name at
+     the bottom left: the name IS the game's own #cName field, moved here (its own input handler keeps the preview in step).
+     The form: one segmented control (the game's #cxSteps, sticky under the stage); the Season 3 creator's own controls restyled (bases,
+     swatches, chips; the selection white, red only on the main button); the Game tab adds your starter darts (looks only) over the double
+     grid. That's me (sticky, tc/s4ftp.js) carries a summary line. Everything here is CSS on the game's elements plus a few added read-only
+     pieces, refreshed when the creator changes (one observer, only while the creator is open). */
+  const crBase = () => { try { const v = save.vlook || {}; return (window.TOPS_S3_BASES || []).find(b => b.id === v.base) || null; } catch (e) { return null; } };
+  const crName = () => { const i = $id('cName'); return ((i && i.value) || '').trim() || (save && save.name) || 'You'; };
+  const crPressed = lab => { const f = [...document.querySelectorAll('#s3Cre .field')].find(x => ((x.querySelector('.label') || {}).textContent || '').trim() === lab); const b = f && f.querySelector('[aria-pressed="true"]'); return b ? b.textContent.trim() : ''; };
+  const crTop = {};   // render url -> [top, bottom, w/h] of its opaque pixels
+  const crMeasure = (u, done) => { if (crTop[u]) return done(crTop[u]); const im = new Image(); im.onload = () => { let top = 0, bot = 1; const ar = im.width / im.height || .8;
+      try { const w = 120, h = Math.round(120 / ar), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data;
+        const row = y => { for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) return true; return false; };
+        for (let y = 0; y < h; y++) if (row(y)) { top = y / h; break; } for (let y = h - 1; y >= 0; y--) if (row(y)) { bot = (y + 1) / h; break; } } catch (e) {}
+      crTop[u] = [top, bot, ar]; done(crTop[u]); }; im.onerror = () => done([0, 1, .8]); im.src = u; };
+  const CR_HEAD = 56, CR_FIG = 300;   // px from the stage top to the highest point; px of figure from there down (past the stage bottom: waist-up)
+  let crT = 0, crTry = 0, crMO = null;
+  /* The figure is a still: the game's own player render (V.heroShot, as the Locker), taken with the 3D preview off (the preview's lighting
+     darkens the render; the stage covers the 3D anyway). The live preview framed the box head-to-waist and cut a tall head (Mia's bun,
+     a cap); a still can be measured, so every look gets the same headroom. */
+  function crFigure() {
+    const fig = $id('s4crFig'); if (!fig) return; let u = '';
+    try { V.preview(false); } catch (e) {}
+    try { let tier = 0; try { tier = (career() && career().tier) | 0; } catch (e) {} u = V.heroShot(save.look, crName(), tier, save.flight) || ''; } catch (e) { u = ''; }
+    if (!u) { if (crTry++ < 20) { clearTimeout(crFigure.t); crFigure.t = setTimeout(crFigure, 400); } return; } crTry = 0;
+    if (fig.dataset.u === u) return; fig.dataset.u = u;
+    crMeasure(u, m => { if (fig.dataset.u !== u) return; const H = Math.round(CR_FIG / Math.max(.2, m[1] - m[0])); const img = fig.querySelector('img');
+      img.style.height = H + 'px'; img.style.width = Math.round(H * m[2]) + 'px'; img.style.top = Math.round(CR_HEAD - m[0] * H) + 'px'; img.src = u; fig.classList.add('on'); });
+  }
+  // the name field is as wide as the name, so the pencil sits right after it (Bebas: about .46 em a letter)
+  function crFit() { const ni = $id('cName'); if (!ni || !ni.dataset.s4) return; const w = `${(Math.max(2, (ni.value || ni.placeholder || '').length) * .47 + .25).toFixed(2)}em`; if (ni.style.width !== w) ni.style.width = w; }
+  function crSum() {
+    // That's me: who, and the one choice that matters on this tab
+    const b = crBase(), go = $id('btnCreate'), tab = ((document.querySelector('#cxSteps [aria-pressed="true"]') || {}).dataset || {}).s || 'look';
+    let sum = crName(); if (tab === 'game') { const d = document.querySelector('#prefDbl [aria-pressed="true"]'); if (d) sum += ` · prefers ${d.textContent.trim().replace(/^Bull$/, 'the bull')}`; }
+    else { if (b) sum += ` · ${b.name} look`; const bu = crPressed('Build'); if (bu) sum += ` · ${bu} build`; }
+    if (go && go.dataset.sum !== sum) go.dataset.sum = sum;
+  }
+  function crUpdate() {
+    const cr = $id('creator'); if (!cr || cr.hidden || !cr.classList.contains('s4cr')) return;
+    const b = crBase(), bl = $id('s4crBase'), t = b ? `${b.name} · ${b.tag}` : ''; if (bl && bl.textContent !== t) bl.textContent = t;
+    crFit();
+    // the game tab: your starter darts, looks only
+    // your darts as the game draws them, in your flight colour: a card on the Game tab, a bigger preview on the Darts tab
+    { let br = null; try { br = barrel(); } catch (e) {} const k = br ? br.id + '|' + save.flight : '';
+      [$id('s4crDart'), $id('s4crDprev')].forEach(dc => { if (!dc || !br || dc.dataset.k === k) return; dc.dataset.k = k; let im = '';
+        try { im = V.dartShot ? V.dartShot(save.flight, Object.assign({}, setupParts(), { barrel: br })) : ''; } catch (e) {}
+        const wt = (/\d+g/.exec(br.n) || [''])[0], nm = br.n.replace(/ \d+g$/, '');
+        dc.innerHTML = `<span class="s4cr-dim">${im ? `<img src="${im}" alt="">` : ''}</span><span><b>${esc(nm)}</b><small>${esc([wt, br.s].filter(Boolean).join(' · '))}</small></span>`; }); }
+    crSum();
+    clearTimeout(crT); crT = setTimeout(crFigure, 60);
+  }
+  function crShape() {
+    const cr = $id('creator'); if (!cr) return; cr.classList.add('s4cr');
+    const st = cr.querySelector('.cx-stage'); if (!st) return;
+    if (!$id('s4crFig')) {
+      const venue = ((cr.querySelector('.rx-kicker') || {}).textContent || 'The Kauri Arms').split('·')[0].trim();
+      st.insertAdjacentHTML('afterbegin', `<div class="s4cr-art" style="background-image:url(${asset('s3/plates/pub_walk.webp')})"></div><div class="s4cr-fig" id="s4crFig"><img alt=""></div><div class="s4cr-shade"></div>
+        <div class="s4cr-hd"><div><span class="s4cr-k" id="s4crKick"></span><h1 id="s4crVen">${esc(venue)}</h1></div><button type="button" class="s4cr-x" id="s4crX" aria-label="Close">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button></div>
+        <div class="s4cr-nm"><small id="s4crBase"></small><label class="s4cr-nf" id="s4crNf"><span class="s4cr-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span></label></div>`);
+      $id('s4crX').onclick = () => { const bk = $id('btnCreatorBack'); if (bk && !bk.hidden) bk.click(); };
+    }
+    // the name field lives on the stage (moved, so its own handlers stay)
+    const nf = $id('s4crNf'), ni = $id('cName'); if (nf && ni && ni.parentNode !== nf) { const old = ni.closest('.field'); nf.insertBefore(ni, nf.firstChild); if (old) old.classList.add('s4cr-gone'); ni.setAttribute('aria-label', 'Your name'); ni.setAttribute('enterkeyhint', 'done'); ni.placeholder = 'Your name'; }
+    const k = $id('s4crKick'); if (k) k.textContent = (($id('cxTitle') || {}).textContent || 'Create your player');
+    const bk = $id('btnCreatorBack'); const x = $id('s4crX'); if (x) x.hidden = !bk || bk.hidden;
+    // game tab: the starter darts card over the double grid, and the rule line in the new words
+    const gs = cr.querySelector('.cx-sec[data-s="game"]'); if (gs && !$id('s4crDart')) { gs.insertAdjacentHTML('afterbegin', `<div class="s4cr-lab"><span>Starter darts</span><em>Looks only</em></div><div class="s4cr-dart" id="s4crDart"></div>`);
+      const dl = gs.querySelector('#prefDbl'), f = dl && dl.closest('.field'); if (f) { const l = f.querySelector('.label'); if (l) l.innerHTML = 'Preferred double<em>Routes favour it</em>'; } }
+    // darts tab: a preview of your darts over the list, and the flights called what they are
+    const ds = cr.querySelector('.cx-sec[data-s="darts"]'); if (ds && !$id('s4crDprev')) { ds.insertAdjacentHTML('afterbegin', `<div class="s4cr-lab"><span>Your darts</span><em>Looks only</em></div><div class="s4cr-dart s4cr-dprev" id="s4crDprev"></div>`);
+      const fl = ds.querySelector('#swFlight'), ff = fl && fl.closest('.field'), fll = ff && ff.querySelector('.label'); if (fll) fll.textContent = 'Flight colour'; }
+    const help = gs && gs.querySelector('.help'); if (help && !help.dataset.s4) { help.dataset.s4 = 1; help.textContent = 'Checkout routes favour your double when they can. You can still pick any route from the scoreboard during a match.'; if (gs.lastElementChild !== help) gs.appendChild(help); }
+    if (!crMO) { crMO = new MutationObserver(() => { clearTimeout(crMO.t); crMO.t = setTimeout(crUpdate, 80); }); crMO.observe(cr, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] }); }
+    const ni2 = $id('cName'); if (ni2 && !ni2.dataset.s4) { ni2.dataset.s4 = 1; ni2.addEventListener('input', () => { crFit(); crSum(); clearTimeout(crMO.t); crMO.t = setTimeout(crUpdate, 450); }); }
+    crTry = 0; crUpdate();
+  }
+  const asset = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+  function hookCreator() {
+    if (typeof window.showCreator !== 'function' || window.showCreator.__s4cr) return !!(window.showCreator && window.showCreator.__s4cr);
+    const orig = window.showCreator; const w = function () { const r = orig.apply(this, arguments); try { crShape(); } catch (e) { console.warn('s4 set2 creator', e); } return r; };
+    w.__s4cr = 1; window.showCreator = w; return true;
+  }
+  if (!hookCreator()) { let n = 0; const iv = setInterval(() => { if (hookCreator() || ++n > 40) clearInterval(iv); }, 250); }
+  document.addEventListener('tops-avatars', () => { const cr = $id('creator'); if (cr && !cr.hidden && cr.classList.contains('s4cr')) { crTry = 0; crFigure(); } });
+
+  window.TOPS_S4SET2 = { reshapeResult: () => { const a = $id('rbApp'); if (a) reshapeResult(a); }, creator: () => crShape() };
 })();

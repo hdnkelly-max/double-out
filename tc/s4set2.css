@@ -83,3 +83,103 @@
 #rbApp.s4rs .s4rs-scr .rbw-go:active{transform:translateY(1px)}
 #rbApp.s4rs .s4rs-scr .rb-ghost{color:var(--q-mut);font:800 11px var(--q-hb);letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;background:none;border:0}
 @media (max-width:370px){#rbApp.s4rs .s4rs-scr .rbw-res{font-size:104px}#rbApp.s4rs .s4rs-scr .rbw-t b{font-size:28px}#rbApp.s4rs .s4rs-scr .rbw-rw b{font-size:32px!important}#rbApp.s4rs .s4rs-r{grid-template-columns:16px minmax(0,1fr) auto 60px}}
+/* ---- 2 Creator: the stage (pub walkway, your render framed whole), one segmented control, the creator's own controls restyled ---- */
+#creator.s4cr{--q-bg:#0a0b0e;--q-card:#14161b;--q-card2:#1b1e24;--q-line:rgba(255,255,255,.08);--q-ink:#f2f2f2;--q-mut:#8f929a;--q-dim:#5d6068;--q-red:#e1262d;--q-gold:#e9c46a;
+  --q-hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--q-hb:Inter,Barlow,system-ui,-apple-system,sans-serif;background:var(--q-bg)!important}
+#creator.s4cr>.hx-head{display:none!important}
+#creator.s4cr .cx-main{grid-template-rows:330px minmax(0,1fr)!important;background:var(--q-bg)}
+
+#creator.s4cr .cx-stage{position:relative;overflow:hidden;pointer-events:auto;min-height:330px;background:#120c08}
+#creator.s4cr .cx-hint{display:none}
+#creator.s4cr .s4cr-art{position:absolute;inset:0;background:center 38%/cover no-repeat;filter:brightness(1.12)}
+#creator.s4cr .s4cr-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(10,11,14,.55) 0,rgba(10,11,14,0) 24%,rgba(10,11,14,0) 66%,rgba(10,11,14,.6) 86%,#0a0b0e 100%)}
+#creator.s4cr .s4cr-fig{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s}
+#creator.s4cr .s4cr-fig.on{opacity:1}
+#creator.s4cr .s4cr-fig img{position:absolute;left:50%;transform:translateX(-50%);max-width:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
+#creator.s4cr .s4cr-fig::after{content:"";position:absolute;left:50%;bottom:10px;width:210px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%)}
+#creator.s4cr .s4cr-hd{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#creator.s4cr .s4cr-k{display:block;font:800 10.5px/1 var(--q-hb);letter-spacing:.16em;text-transform:uppercase;color:#e6e7ea;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#creator.s4cr .s4cr-hd h1{margin:5px 0 0;font:400 34px/.9 var(--q-hd);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#creator.s4cr .s4cr-x{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(14,15,19,.7);border:1px solid var(--q-line);display:grid;place-items:center;color:#eee;padding:0;cursor:pointer}
+#creator.s4cr .s4cr-x svg,#creator.s4cr .s4cr-pen svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#creator.s4cr .s4cr-x[hidden]{display:none}
+#creator.s4cr .s4cr-nm{position:absolute;left:14px;right:14px;bottom:12px;z-index:3;min-width:0}
+#creator.s4cr .s4cr-nm small{display:block;font:800 11px/1 var(--q-hb);letter-spacing:.12em;text-transform:uppercase;color:var(--q-gold);text-shadow:0 1px 6px rgba(0,0,0,.8);margin-bottom:4px}
+#creator.s4cr .s4cr-nf{display:flex;align-items:center;gap:8px;cursor:text;max-width:100%}
+#creator.s4cr .s4cr-nf input#cName{flex:0 1 auto;min-width:1.2em;width:auto;max-width:calc(100% - 30px);height:auto;margin:0;padding:0;border:0!important;border-bottom:2px solid transparent!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0;
+  font:400 46px/.95 var(--q-hd)!important;letter-spacing:.04em;text-transform:uppercase;color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.7);field-sizing:content}
+#creator.s4cr .s4cr-nf input#cName:focus{border-bottom-color:rgba(255,255,255,.6)!important}
+#creator.s4cr .s4cr-pen{flex:none;color:#fff;opacity:.9;filter:drop-shadow(0 1px 4px rgba(0,0,0,.7))}
+#creator.s4cr .s4cr-gone{display:none!important}
+/* the form */
+#creator.s4cr .cx-form{background:var(--q-bg)!important;backdrop-filter:none;border:0!important;padding:0 14px 0!important;gap:14px;scrollbar-width:none}
+#creator.s4cr .cx-form::-webkit-scrollbar{display:none}
+#creator.s4cr .cx-steps{position:sticky;top:0;z-index:4;display:flex;gap:0;margin:0 -14px;padding:10px 14px 8px;border:0!important;background:linear-gradient(180deg,#0a0b0e 80%,rgba(10,11,14,0))}
+#creator.s4cr .cx-steps button{flex:1;margin:0;padding:10px 0;border:0!important;border-radius:9px;background:var(--q-card);font:400 20px/1 var(--q-hd)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--q-mut)!important;box-shadow:none!important}
+#creator.s4cr .cx-steps button:first-child{border-radius:12px 0 0 12px}#creator.s4cr .cx-steps button:last-child{border-radius:0 12px 12px 0}
+#creator.s4cr .cx-steps button[aria-pressed="true"]{background:#2a2d35;color:var(--q-ink)!important;border-radius:9px}
+#creator.s4cr .cx-steps button::after{display:none!important}
+#creator.s4cr .cx-sec{display:flex;flex-direction:column;gap:14px}
+#creator.s4cr .cx-sec[hidden]{display:none}
+#creator.s4cr .field{margin:0;display:flex;flex-direction:column;gap:8px}
+#creator.s4cr .field .label,#creator.s4cr .s4cr-lab{display:flex;justify-content:space-between;align-items:baseline;margin:0;font:800 10.5px/1.2 var(--q-hb)!important;letter-spacing:.14em;text-transform:uppercase;color:#a3a6ad!important}
+#creator.s4cr .field .label em,#creator.s4cr .s4cr-lab em{font-style:normal;color:var(--q-mut)}
+#creator.s4cr .s4cr-lab{margin-bottom:-6px}
+/* START FROM: the five bases */
+#creator.s4cr .field:has(.s3c-bases) .label{font-size:0!important}
+#creator.s4cr .field:has(.s3c-bases) .label::before{content:"Start from";font-size:10.5px}
+#creator.s4cr .field:has(.s3c-bases) .label::after{content:"Then make it yours";font-size:10.5px;color:var(--q-mut)}
+#creator.s4cr #s3Cre{display:flex;flex-direction:column;gap:14px}
+#creator.s4cr #s3Cre .s3c-bases{margin:0;gap:6px}
+#creator.s4cr #s3Cre .s3c-base{padding:0 0 7px;gap:0;border-radius:12px;border:1.5px solid transparent;background:var(--q-card);overflow:hidden;min-width:0}
+#creator.s4cr #s3Cre .s3c-base[aria-pressed="true"]{border-color:var(--q-ink);background:#22252c;box-shadow:none}
+#creator.s4cr #s3Cre .s3c-base i{display:block;width:100%;aspect-ratio:1;background:#1d2027;overflow:hidden}
+#creator.s4cr #s3Cre .s3c-base i img{width:100%;height:100%;object-fit:cover;display:block}
+#creator.s4cr #s3Cre .s3c-base b{display:block;margin-top:5px;font:400 18px/1 var(--q-hd)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--q-ink)}
+#creator.s4cr #s3Cre .s3c-base small{display:block;padding:0 3px;font:600 10px/1.2 var(--q-hb)!important;color:var(--q-mut);text-align:center}
+/* swatches and chips: the selection is white */
+#creator.s4cr .swatches{display:flex;flex-wrap:wrap;gap:9px}
+#creator.s4cr .swatches .sw{width:36px;height:36px;min-width:36px;border-radius:50%;border:0!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)!important;margin:0;padding:0}
+#creator.s4cr .swatches .sw[aria-pressed="true"]{outline:2px solid #fff;outline-offset:3px}
+#creator.s4cr .seg{display:flex!important;flex-wrap:wrap;gap:6px!important;background:none!important;border:0!important;padding:0!important;grid-template-columns:none!important}
+#creator.s4cr .seg button{flex:0 0 auto;min-height:40px;margin:0;padding:0 13px;border:0!important;border-radius:10px!important;background:var(--q-card)!important;font:400 19px/1 var(--q-hd)!important;letter-spacing:.06em;text-transform:uppercase;color:#cfd0d4!important;box-shadow:none!important}
+#creator.s4cr .seg button[aria-pressed="true"]{background:var(--q-ink)!important;color:#111!important}
+/* Darts: the owned barrels as cards */
+#creator.s4cr .ladder{display:flex!important;flex-direction:column;gap:6px!important;border:0!important;margin:0!important}
+#creator.s4cr .ladder .opt::before,#creator.s4cr .ladder .opt::after{display:none!important}
+#creator.s4cr .ladder .opt .n{display:none}
+#creator.s4cr .ladder .opt{box-shadow:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;align-items:center;min-height:58px;padding:8px 12px!important;border:1.5px solid transparent!important;border-radius:12px!important;background:var(--q-card)!important;color:var(--q-ink)!important;text-align:left}
+#creator.s4cr .ladder .opt[aria-pressed="true"]{border-color:var(--q-ink)!important;background:#22252c!important}
+#creator.s4cr .ladder .opt .n{font:400 22px/1 var(--q-hd);color:var(--q-ink)}
+#creator.s4cr .ladder .opt .t{font:400 20px/1 var(--q-hd);letter-spacing:.04em;text-transform:uppercase}
+#creator.s4cr .ladder .opt .s{font:600 12px/1.3 var(--q-hb);color:var(--q-mut)}
+#creator.s4cr .ladder .opt>span:last-child:empty{display:none}
+/* Game: starter darts (looks only), your double as big targets, the rule line */
+#creator.s4cr .s4cr-dart{display:flex;align-items:center;gap:12px;min-height:80px;border-radius:14px;background:var(--q-card);overflow:hidden}
+#creator.s4cr .s4cr-dim{flex:0 0 110px;height:80px;display:grid;place-items:center;background:radial-gradient(70% 80% at 50% 50%,#262a31,#101216)}
+#creator.s4cr .s4cr-dim img{width:92px;height:72px;object-fit:contain;transform:rotate(-24deg)}
+#creator.s4cr .s4cr-dart b{display:block;font:400 24px/.95 var(--q-hd);letter-spacing:.04em;text-transform:uppercase;color:var(--q-ink)}
+#creator.s4cr .s4cr-dart small{display:block;margin-top:3px;font:600 12.5px/1.3 var(--q-hb);color:#a3a6ad}
+#creator.s4cr #prefDbl{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#creator.s4cr #prefDbl button{width:auto}
+#creator.s4cr #prefDbl button{height:54px;min-height:0;padding:0;border-radius:12px!important;font:400 26px/1 var(--q-hd)!important;letter-spacing:.04em}
+#creator.s4cr .cx-sec[data-s="game"] .help{margin:0;font:600 12.5px/1.45 var(--q-hb);color:#a3a6ad}
+/* That's me: red, one line of who you are */
+#creator.s4cr .cx-foot{grid-template-columns:1fr!important;margin-top:auto!important;background:linear-gradient(180deg,rgba(10,11,14,0),#0a0b0e 26%)!important}
+#creator.s4cr #btnCreate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:7px 12px;border:0;border-radius:14px;background:var(--q-red)!important;box-shadow:0 8px 22px rgba(225,38,45,.3);clip-path:none;transform:none;
+  font:400 29px/1 var(--q-hd)!important;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff!important}
+#creator.s4cr #btnCreate[data-sum]::after{content:attr(data-sum);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11.5px/1.2 var(--q-hb);letter-spacing:.02em;text-transform:none;opacity:.92}
+#creator.s4cr #btnCreatorBack{display:none!important}
+@media (max-width:370px){#creator.s4cr .s4cr-nf input#cName{font-size:40px!important}#creator.s4cr #s3Cre .s3c-base b{font-size:16px!important}#creator.s4cr .seg button{padding:0 11px;font-size:18px!important}}
+/* r1 (ChatGPT 8.8): Build in one row of five; swatches on one row; brighter base captions; a bigger dart preview on the Darts tab; a shorter stage on short phones */
+#creator.s4cr .field:has([data-f="body"]) .seg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+#creator.s4cr .field:has([data-f="body"]) .seg button{padding:0 2px;font-size:16px!important;letter-spacing:.03em}
+#creator.s4cr .swatches{flex-wrap:nowrap;gap:clamp(5px,1.6vw,9px)}
+#creator.s4cr .swatches .sw{flex:0 1 36px;width:auto;height:auto;aspect-ratio:1;min-width:24px}
+#creator.s4cr .swatches .sw[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+#creator.s4cr #s3Cre .s3c-base small{min-height:2.4em;color:#b5b5bc;font-size:10.5px!important}
+#creator.s4cr .s4cr-dprev{flex-direction:column;align-items:stretch;gap:0;min-height:0}
+#creator.s4cr .s4cr-dprev .s4cr-dim{flex:none;width:100%;height:112px;background:radial-gradient(60% 90% at 50% 55%,#2a2e36,#101216)}
+#creator.s4cr .s4cr-dprev .s4cr-dim img{width:170px;height:104px;transform:rotate(-14deg)}
+#creator.s4cr .s4cr-dprev>span:last-child{padding:10px 14px 12px}
+@media (max-height:700px){#creator.s4cr .cx-main{grid-template-rows:300px minmax(0,1fr)!important}#creator.s4cr .cx-stage{min-height:300px}}
