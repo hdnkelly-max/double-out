@@ -230,9 +230,10 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     me = me || {}; const by = {};
     (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const m = by[slug(r.who)] = by[slug(r.who)] || { id: slug(r.who), name: r.who, head: null, seasons: [] };
       m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || (/^World Champ/i.test(r.title || '') ? 'W' : null),
-        wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
+        matches: r.matches | 0, wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
     if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
-      (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([, v]) => v != null))); if (i >= 0) m.seasons[i] = row; else m.seasons.push(row); }); }
+      (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([kk, v]) => v != null && !(v === 0 && i >= 0 && m.seasons[i][kk] > 0)))   // a 0 from the save never hides the server's count
+      ); if (i >= 0) m.seasons[i] = row; else m.seasons.push(row); }); }
     const mates = Object.values(by); mates.forEach(m => m.seasons.sort((a, b) => a.s - b.s));
     // records: the holder and the season; ties go to the earlier season, then the name
     const all = []; mates.forEach(m => m.seasons.forEach(s => all.push({ m, s })));
