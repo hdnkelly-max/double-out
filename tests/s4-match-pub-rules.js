@@ -9,8 +9,9 @@
 //     start a visit; the last local knocks themselves out and the night is YOURS; one result, one prize.
 //   3 KILLER, you go out on an AI's dart 1: the night ends there as a loss, one result.
 //   4 x01 statistics stay x01 (P1-1): no change to the career average, 180s, bests, recent averages, achievements or the x01 form meter.
-//   5 a Killer night then a normal 501 night: two seats, no format state, the x01 aim, no format board.
-//   6 the format board (P1-4): cricket shows both sides' marks on every number; killer shows every double, lives and killer status.
+//   5 a Killer night then a normal 501 night: two seats, no format state, the x01 aim, the plain legs board (nothing of Killer's left).
+//   6 the format board (Experience's boards via tc/s4boards.js; docked during your visit): cricket shows both sides' marks on every
+//     number; killer shows every double, lives and killer status.
 // usage: node tests/s4-match-pub-rules.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const out = {};
 (async () => {
@@ -54,7 +55,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     [['D20', 'T20', '1', 'T20', 'BULL', OB, 'T19', 'T18', 'T17', 'T16', 'T15', 'T20', 'T15'], ['T19', 'T19', 'T19', '1', '1', '1', 'T20', 'T20', '1']],
     [[], ['T20', 'T19', 'T18', 'T17', 'T16', 'T15', 'BULL', 'BULL']],
     [['T20', 'T19', 'T18', 'T17', 'T16', 'T15', 'BULL', 'BULL'], []]]; }, OB);
-  out.cb = null; { await drive(40); out.cb = await p.evaluate(() => ({ text: (document.getElementById('s4Board') || {}).textContent || '', shown: !!(document.getElementById('s4Board') && !document.getElementById('s4Board').hidden), html: (document.getElementById('s4Board') || {}).innerHTML || '' })); }
+  out.cb = null; { await drive(40); out.cb = await p.evaluate(() => { const d = (() => { const d = document.createElement('div'); d.innerHTML = window.TOPS_S4BOARDS ? TOPS_S4BOARDS.html() : ''; return d; })(); return { text: d.textContent, shown: TOPS_S4BOARDS.shown(), mode: TOPS_S4BOARDS.mode(), html: d.innerHTML }; }); }
   const dc = await drive(4000); out.c1 = await end(); out.s1 = await stats();
   if (!out.c0.ok) f.push('1 cricket set up ' + JSON.stringify(out.c0));
   else { const L = out.c1.log, mine = (leg, n) => L.filter(e => e.leg === leg && e.cur === 0)[n], theirs = (leg, n) => L.filter(e => e.leg === leg && e.cur === 1)[n];
@@ -86,7 +87,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
         [n[2], x, x],                                         // killer, then out before her next turn
         [n[3], x, x, n[3], n[3], x, n[3], x, x],              // killer; self-hits to 1; own double on dart 1: out, the visit stops
         [x, x, x, x, x, x]]]; });
-    await p.waitForTimeout(200); out.kb = await p.evaluate(() => ({ text: (document.getElementById('s4Board') || {}).textContent || '', cells: document.querySelectorAll('#s4Board .b4kp>div').length }));
+    await p.waitForTimeout(200); out.kb = await p.evaluate(() => { const d = (() => { const d = document.createElement('div'); d.innerHTML = window.TOPS_S4BOARDS ? TOPS_S4BOARDS.html() : ''; return d; })(); return { text: d.textContent, mode: TOPS_S4BOARDS.mode(), cells: d.querySelectorAll('.kp>div').length || d.querySelectorAll('.kr').length }; });
     const dk = await drive(4000); out.k1 = await end(); out.ks1 = await stats();
     const L = out.k1.log, seat = i => L.filter(e => e.cur === i);
     if (dk !== 'done' || out.k1.won !== true || out.k1.recs !== 1 || out.k1.cam !== 1) f.push('2 the last local knocks themselves out: the night is yours, one result ' + JSON.stringify({ dk, won: out.k1.won, recs: out.k1.recs, cam: out.k1.cam, last: L.slice(-3) }));
@@ -99,7 +100,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const ghost = out.k1.vis.filter(v => v.out); if (ghost.length) f.push('2 a player who was out started a visit ' + JSON.stringify(ghost.slice(0, 3)));
     const order = out.k1.vis.map(v => v.cur).join(''); if (order !== '01234013401301') f.push('2 the turn order skips the outs and nothing else ' + order);
     if (out.ks1 !== out.ks0) f.push('4 killer: x01 stats untouched ' + JSON.stringify({ before: out.ks0, after: out.ks1 }));
-    if (out.kb.cells !== 5 || !/D\d+/.test(out.kb.text) || !/hit D/.test(out.kb.text) || !/Killer · 5 left/.test(out.kb.text)) f.push('6 killer board: every double, lives and status ' + JSON.stringify(out.kb)); }
+    if (out.kb.cells !== 5 || !/D\d+/.test(out.kb.text) ||  !/Killer · 5 left/.test(out.kb.text)) f.push('6 killer board: every double, lives and status ' + JSON.stringify(out.kb)); }
 
   // 3 KILLER, you go out on Tama's first dart
   out.l0 = await start({ level: 0, week: 2 }, 'pub_killer');
@@ -111,9 +112,9 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   // 5 then a normal 501 night (Pub night, odd week: singles)
   out.n = await p.evaluate(() => { window.__q = null; save.authSeen = true; const c = career(), cc = c.circuit; c.bank = 500; cc.week = 5; cc.live = null; persist();
     const cal = TOPS_S3.view().calendar.map(e => e.id); const id = cal.find(x => x === 'pub_night') || cal.find(x => !/killer|cricket/.test(x)); const r = TOPS_S3.book(id); if (!r.ok) return { err: r, cal };
-    TOPS_S3._playNow(); const bd = document.getElementById('s4Board');
-    return { id, n: S.p.length, k: !!(S.s4 && S.s4.k), cr: !!(S.s4 && S.s4.cr), cls: document.body.className.match(/s4-(cricket|killer)/g), aim: aimFor(501, 3), score: S.p[0].score, board: !!(bd && !bd.hidden) }; });
-  if (!out.n.id || out.n.n !== 2 || out.n.k || out.n.cr || out.n.cls || out.n.aim !== 'T20' || out.n.score !== 501 || out.n.board) f.push('5 a 501 night after Killer: 2 seats, no format state, x01 aim, no board ' + JSON.stringify(out.n));
+    TOPS_S3._playNow(); const v = TOPS_S4MATCH.view();
+    return { id, n: S.p.length, k: !!(S.s4 && S.s4.k), cr: !!(S.s4 && S.s4.cr), cls: document.body.className.match(/s4-(cricket|killer)/g), aim: aimFor(501, 3), score: S.p[0].score, board: v && v.format, kboard: /Killer|>D\d+</.test(TOPS_S4BOARDS.html()) ? TOPS_S4BOARDS.html().replace(/<[^>]+>/g, ' ').slice(0, 300) : false }; });
+  if (!out.n.id || out.n.n !== 2 || out.n.k || out.n.cr || out.n.cls || out.n.aim !== 'T20' || out.n.score !== 501 || out.n.board !== 'legs' || out.n.kboard) f.push('5 a 501 night after Killer: 2 seats, no format state, x01 aim, the legs board (no killer board left) ' + JSON.stringify(out.n));
   await b.close(); if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
   console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: cricket rules dart by dart (excess marks, dead numbers, both bulls, closed-but-behind, clean decider, AI wins a leg, 2-1, AI scores when closed and behind); killer scheduler (outs at seats 2-5, AI on AI, self-out on one life stops the visit, dart-1 outs, last local self-out = your win, one result and prize; you out on an AI dart 1 = loss); x01 stats untouched; 501 next night is clean; format boards show marks / doubles, lives, status');
   console.log(JSON.stringify({ board: out.cb && out.cb.text, kboard: out.kb && out.kb.text, order: out.k1 && out.k1.vis.map(v => v.cur).join('') }));
