@@ -94,3 +94,4 @@
 2026-11-29T01:01:10Z live version=4.33 tag=rel-4.33 tree=24bd9fc8e2739dc2fa0736e2977733734a0ada8a commit=f50eb85884cbc8ff76d34f9de8cae72da53c870f risk=R3 by=qa run=46209094765 item=Vinyl v3 figures on by default (Hayden 29 Nov), v3=0 opts out
 2026-11-29T01:44:18Z live version=4.34 tag=rel-4.34 tree=5f2807ad69efda04ff711871836bdc22ee2a6c4d commit=c3505ed95e66f04fdb1d8575cb11984b6fab6f8b risk=R3 by=qa run=46212485135 item=S4 Slice 1a shop said no fix (David)
 2026-11-29T01:59:56Z live version=4.35 tag=rel-4.35 tree=dd524959ad56d57982ab29162294c632107d8e22 commit=41b75621b9bbbd80041f0f764803e936686fbe59 risk=R3 by=qa run=46213629207 item=S4 Slice 1bc DPNZ via Trans-Tasman + Q-School reachable
+2026-11-29T03:55:09Z prepared version=4.36 tag=rel-4.36 tree=d32ba8e3924c4cd44350ead2699486d90c1a22bc commit=276c9d8b5b803b1538f49aeb7e1a60fc300a20cb risk=R3 by=qa run=46222387240 item=S4 Slice 1 finals ceremonies (behind ?s4=1)
