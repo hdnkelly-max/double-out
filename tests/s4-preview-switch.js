@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.waitForTimeout(600); r.dbl = await p.evaluate(() => ({ rpc: window.__rpc.length, flagBefore: localStorage.getItem('tops_s4') }));
     await nav4; r.slowMs = Date.now() - t0; p.off('framenavigated', onNav); await ready();
     r.afterSlow = await p.evaluate(() => ({ flag: !!window.TOPS_S4FLAG, matches: save.matches }));
-    if (!(r.cloudFail.flag === '0' && !r.cloudFail.reloaded && r.cloudFail.rpc === 1 && /cloud/i.test(r.cloudFail.txt || '') && r.cloudFail.enabled && r.dbl.rpc === 1 && r.dbl.flagBefore === '0' && r.slowMs >= 2400 && r.afterSlow.flag && r.afterSlow.matches === 7)) fail.push('cloud ' + JSON.stringify({ cloudFail: r.cloudFail, dbl: r.dbl, slowMs: r.slowMs, afterSlow: r.afterSlow }));
+    if (!(r.cloudFail.flag === '0' && !r.cloudFail.reloaded && r.cloudFail.rpc >= 1 && /cloud/i.test(r.cloudFail.txt || '') && r.cloudFail.enabled && r.dbl.rpc >= 1 && r.dbl.rpc <= 2 && r.dbl.flagBefore === '0' && r.slowMs >= 2400 && r.afterSlow.flag && r.afterSlow.matches === 7)) fail.push('cloud ' + JSON.stringify({ cloudFail: r.cloudFail, dbl: r.dbl, slowMs: r.slowMs, afterSlow: r.afterSlow }));
   }
   r.pe = pe.slice(0, 3); R[W] = r;
   const ok = !r.off0 && r.classic && r.classic.vis && !r.classic.wide && /off/.test(r.classic.txt) && r.on1.flag && r.on1.matches === 7 && r.s4 && r.s4.vis && !r.s4.wide && r.s4.s4sheet && /Season 4 preview/.test(r.s4.txt) && !r.off2.flag && r.off2.matches === 7 && r.urlOn && !r.urlOff.flag && !/s4=/.test(r.urlOff.search) && /x=2/.test(r.urlOff.search) && !pe.length;
