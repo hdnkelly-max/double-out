@@ -109,7 +109,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     #s4Ent .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px 12px;padding:9px 6px 3px}
     #s4Ent .cap small{grid-column:1/-1;display:flex;align-items:center;gap:7px;font:700 11px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--acc,#e8382c)}
     #s4Ent .cap b{font:800 24px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #s4Ent .cap i{grid-column:1;font-style:normal;font-size:13px;color:#b9c3c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #s4Ent .cap .ln{grid-column:1;font-size:13px;color:#b9c3c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #s4Ent .sk{grid-row:2/4;grid-column:2;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid rgba(237,236,229,.24);background:rgba(255,255,255,.04);color:#EDECE5;font:800 13px var(--body,Manrope,sans-serif);cursor:pointer}
     #s4Ent .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}#s4Ent .eq i{display:block;width:3px;height:100%;background:var(--acc,#e8382c);border-radius:1px;transform-origin:bottom;animation:s4eq .9s ease-in-out infinite}#s4Ent .eq i:nth-child(2){animation-delay:-.3s}#s4Ent .eq i:nth-child(3){animation-delay:-.6s}#s4Ent .eq i:nth-child(4){animation-delay:-.15s}
     @keyframes s4eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){#s4Ent .eq i{animation:none;transform:scaleY(.7)}#s4Ent{transition:opacity .2s}}
@@ -127,10 +127,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     walkStop(0, 'replaced'); entCSS(); const tok = ++W.tok, mood = moodOf(pick); W.t0 = performance.now(); W.max = maxMs || 14000; W.fb = false; W.why = null;
     const name = who || save.name || 'You';
     const e = W.el = document.createElement('div'); e.id = 's4Ent'; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Walk-on');
-    e.innerHTML = `<div class="bz"><div class="scr"></div><div class="cap"><small>${EQ}${esc(who ? who + "'s walk-on" : 'Walk-on')}</small><b>${esc(name)}</b><button type="button" class="sk">Skip</button><i></i></div></div>`;
+    e.innerHTML = `<div class="bz"><div class="scr"></div><div class="cap"><small>${EQ}${esc(who ? who + "'s walk-on" : 'Walk-on')}</small><b>${esc(name)}</b><button type="button" class="sk">Skip</button><span class="ln"></span></div></div>`;
     document.body.appendChild(e); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
     e.querySelector('.sk').onclick = ev => { ev.stopPropagation(); walkStop(500, 'skip'); };
-    const line = t => { const i = e.querySelector('.cap i'); if (i) i.textContent = t; const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + t.split(' · ')[0]; };
+    const line = t => { const i = e.querySelector('.cap .ln'); if (i) i.textContent = t; const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + t.split(' · ')[0]; };
     window.TOPS_MUSIC_HOLD = true;
     if (pick && pick.id && navigator.onLine !== false) {
       W.mode = 'yt'; line(pick.title + (pick.artist ? ' · ' + pick.artist : ''));
