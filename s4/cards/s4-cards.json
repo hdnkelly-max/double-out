@@ -1,0 +1,412 @@
+{
+ "season": 4,
+ "art_dir": "s4/cards/art/",
+ "sets": [
+  {
+   "id": "boys_trip",
+   "name": "Boys' Trip",
+   "reward": "Boys' Trip Degenerate",
+   "cards": [
+    {
+     "no": 145,
+     "name": "The Funnel",
+     "rarity": "common",
+     "art": "tn2_funnel.webp"
+    },
+    {
+     "no": 146,
+     "name": "Department of Nose Beers",
+     "rarity": "rare",
+     "art": "tn2_nosebeers.webp"
+    },
+    {
+     "no": 147,
+     "name": "Boat Bumps",
+     "rarity": "uncommon",
+     "art": "tn2_boatbumps.webp"
+    },
+    {
+     "no": 148,
+     "name": "The Drugs Nostril",
+     "rarity": "common",
+     "art": "tn2_nostril.webp"
+    },
+    {
+     "no": 149,
+     "name": "Pinger Night",
+     "rarity": "uncommon",
+     "art": "tn2_pinger.webp"
+    },
+    {
+     "no": 150,
+     "name": "Dragon Breath",
+     "rarity": "epic",
+     "art": "tn2_dragon.webp",
+     "reward": "title:Seasoned the Dirt"
+    },
+    {
+     "no": 151,
+     "name": "The Insurance Claim",
+     "rarity": "common",
+     "art": "tn2_insurance.webp"
+    },
+    {
+     "no": 152,
+     "name": "The Wizard Stick",
+     "rarity": "uncommon",
+     "art": "tn2_wizard.webp"
+    },
+    {
+     "no": 153,
+     "name": "Diplomatic Relations",
+     "rarity": "common",
+     "art": "tn2_diplomatic.webp"
+    },
+    {
+     "no": 154,
+     "name": "The Tactical Spew",
+     "rarity": "common",
+     "art": "tn2_spew.webp"
+    },
+    {
+     "no": 155,
+     "name": "The Recovery Ward",
+     "rarity": "common",
+     "art": "tn2_recovery.webp"
+    },
+    {
+     "no": 156,
+     "name": "The 3am Nine-Darter",
+     "rarity": "legendary",
+     "art": "tn2_3am9.webp",
+     "reward": "title:Still Pending"
+    }
+   ]
+  },
+  {
+   "id": "big_night_out",
+   "name": "Big Night Out",
+   "reward": "flight:Tinnie",
+   "cards": [
+    {
+     "no": 157,
+     "name": "The Big Sesh",
+     "rarity": "common",
+     "art": "bn_bigsesh.webp"
+    },
+    {
+     "no": 158,
+     "name": "3am Kebab",
+     "rarity": "common",
+     "art": "bn_kebab.webp"
+    },
+    {
+     "no": 159,
+     "name": "Durry Break",
+     "rarity": "common",
+     "art": "bn_durry.webp"
+    },
+    {
+     "no": 160,
+     "name": "Lost the Rent",
+     "rarity": "common",
+     "art": "bn_lostrent.webp"
+    },
+    {
+     "no": 161,
+     "name": "The Multi",
+     "rarity": "common",
+     "art": "bn_multi.webp"
+    },
+    {
+     "no": 162,
+     "name": "Walk of Shame",
+     "rarity": "common",
+     "art": "bn_walkofshame.webp"
+    },
+    {
+     "no": 163,
+     "name": "Tinnie House",
+     "rarity": "uncommon",
+     "art": "bn_tinnie.webp"
+    },
+    {
+     "no": 164,
+     "name": "Ping Pong Pete",
+     "rarity": "uncommon",
+     "art": "bn_pingpong.webp"
+    },
+    {
+     "no": 165,
+     "name": "Beer Bong Legend",
+     "rarity": "uncommon",
+     "art": "bn_beerbong.webp"
+    },
+    {
+     "no": 166,
+     "name": "Green Room",
+     "rarity": "rare",
+     "art": "bn_greenroom.webp",
+     "reward": "title:Half-Mast"
+    },
+    {
+     "no": 167,
+     "name": "The Bathroom Queue",
+     "rarity": "epic",
+     "art": "bn_bathroom.webp",
+     "reward": "title:Next in Line"
+    },
+    {
+     "no": 168,
+     "name": "The Lock-In",
+     "rarity": "legendary",
+     "art": "bn_lockin.webp",
+     "reward": "title:After Hours"
+    }
+   ]
+  },
+  {
+   "id": "home_sweet_home",
+   "name": "Home Sweet Home",
+   "reward": "deco:gold_frame_set_card",
+   "cards": [
+    {
+     "no": 169,
+     "name": "The Shack",
+     "rarity": "common",
+     "art": "hm_shack.webp"
+    },
+    {
+     "no": 170,
+     "name": "Drip Bucket",
+     "rarity": "common",
+     "art": "hm_drip.webp"
+    },
+    {
+     "no": 171,
+     "name": "Cash Job",
+     "rarity": "common",
+     "art": "hm_cashjob.webp"
+    },
+    {
+     "no": 172,
+     "name": "Fresh Coat",
+     "rarity": "common",
+     "art": "hm_freshcoat.webp"
+    },
+    {
+     "no": 173,
+     "name": "The Card Wall",
+     "rarity": "common",
+     "art": "hm_cardwall.webp"
+    },
+    {
+     "no": 174,
+     "name": "Council Inspector",
+     "rarity": "common",
+     "art": "hm_inspector.webp"
+    },
+    {
+     "no": 175,
+     "name": "First Board Up",
+     "rarity": "uncommon",
+     "art": "hm_firstboard.webp"
+    },
+    {
+     "no": 176,
+     "name": "Reno Blowout",
+     "rarity": "uncommon",
+     "art": "hm_renoblowout.webp"
+    },
+    {
+     "no": 177,
+     "name": "The Trophy Shelf",
+     "rarity": "uncommon",
+     "art": "hm_trophyshelf.webp"
+    },
+    {
+     "no": 178,
+     "name": "Housewarming",
+     "rarity": "rare",
+     "art": "hm_housewarming.webp"
+    },
+    {
+     "no": 179,
+     "name": "The Man Cave",
+     "rarity": "epic",
+     "art": "hm_mancave.webp",
+     "reward": "title:Man Cave"
+    },
+    {
+     "no": 180,
+     "name": "The Mansion",
+     "rarity": "legendary",
+     "art": "hm_mansion.webp",
+     "reward": "title:Lord of the Manor"
+    }
+   ]
+  },
+  {
+   "id": "tui_downs",
+   "name": "Tūī Downs Locals",
+   "reward": "flight:Tūī",
+   "cards": [
+    {
+     "no": 181,
+     "name": "Dairy Dave",
+     "rarity": "common",
+     "art": "td_dairydave.webp"
+    },
+    {
+     "no": 182,
+     "name": "Golden Fry Gail",
+     "rarity": "common",
+     "art": "td_gail.webp"
+    },
+    {
+     "no": 183,
+     "name": "Postie Pat",
+     "rarity": "common",
+     "art": "td_postie.webp"
+    },
+    {
+     "no": 184,
+     "name": "Town Gossip",
+     "rarity": "common",
+     "art": "td_gossip.webp"
+    },
+    {
+     "no": 185,
+     "name": "The Ute Dog",
+     "rarity": "common",
+     "art": "td_utedog.webp"
+    },
+    {
+     "no": 186,
+     "name": "Prop Forward",
+     "rarity": "common",
+     "art": "td_prop.webp"
+    },
+    {
+     "no": 187,
+     "name": "Mack the Publican",
+     "rarity": "uncommon",
+     "art": "td_mack.webp"
+    },
+    {
+     "no": 188,
+     "name": "Barry the Bookie",
+     "rarity": "uncommon",
+     "art": "td_bookie.webp"
+    },
+    {
+     "no": 189,
+     "name": "Moonbeam",
+     "rarity": "uncommon",
+     "art": "td_moonbeam.webp"
+    },
+    {
+     "no": 190,
+     "name": "The Mayor",
+     "rarity": "rare",
+     "art": "td_mayor.webp"
+    },
+    {
+     "no": 191,
+     "name": "The Local Hero",
+     "rarity": "epic",
+     "art": "td_localhero.webp",
+     "reward": "title:Local Hero"
+    },
+    {
+     "no": 192,
+     "name": "The Tūī",
+     "rarity": "legendary",
+     "art": "td_tui.webp",
+     "reward": "title:Tūī Downs Legend"
+    }
+   ]
+  },
+  {
+   "id": "big_stage",
+   "name": "Big Stage",
+   "reward": "walkon:Big Stage",
+   "cards": [
+    {
+     "no": 193,
+     "name": "The Walk-On",
+     "rarity": "common",
+     "art": "bs_walkon.webp"
+    },
+    {
+     "no": 194,
+     "name": "Fancy Dress Row",
+     "rarity": "common",
+     "art": "bs_fancydress.webp"
+    },
+    {
+     "no": 195,
+     "name": "Pyro",
+     "rarity": "common",
+     "art": "bs_pyro.webp"
+    },
+    {
+     "no": 196,
+     "name": "The Kauri Cup",
+     "rarity": "common",
+     "art": "bs_kauricup.webp"
+    },
+    {
+     "no": 197,
+     "name": "Game Shot",
+     "rarity": "common",
+     "art": "bs_gameshot.webp"
+    },
+    {
+     "no": 198,
+     "name": "The Score Bug",
+     "rarity": "common",
+     "art": "bs_scorebug.webp"
+    },
+    {
+     "no": 199,
+     "name": "The MC",
+     "rarity": "uncommon",
+     "art": "bs_mc.webp"
+    },
+    {
+     "no": 200,
+     "name": "Jonny Clayton",
+     "rarity": "uncommon",
+     "art": "bs_clayton.webp"
+    },
+    {
+     "no": 201,
+     "name": "Nathan Aspinall",
+     "rarity": "uncommon",
+     "art": "bs_aspinall.webp"
+    },
+    {
+     "no": 202,
+     "name": "Two-Hand Lift",
+     "rarity": "rare",
+     "art": "bs_twohand.webp"
+    },
+    {
+     "no": 203,
+     "name": "Damon Heta",
+     "rarity": "epic",
+     "art": "bs_heta.webp",
+     "reward": "title:The Heat"
+    },
+    {
+     "no": 204,
+     "name": "The Sid",
+     "rarity": "legendary",
+     "art": "bs_sid.webp",
+     "reward": "celebration:Gold confetti lift"
+    }
+   ]
+  }
+ ]
+}
