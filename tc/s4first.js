@@ -80,6 +80,7 @@
   .s4fr-card .go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:64px;border:0;border-radius:14px;background:#e1262d;color:#fff;cursor:pointer}
   .s4fr-card .go b{font:400 30px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}.s4fr-card .go small{font:700 12px/1 Inter,system-ui,sans-serif;opacity:.92}
   .s4fr-card .go:disabled{opacity:.6}
+  @media (max-width:380px){.s4fr-card .op .nx{display:none}.s4fr-card h3{font-size:42px}}
   .s4fr-card button:focus-visible,.s4fr-jon:focus-visible{outline:2px solid #fff;outline-offset:3px}
   @media (prefers-reduced-motion:reduce){.s4fr-jon,.s4fr-card{animation:none!important;transition:none!important}#hint.s4fr-ring{animation:none}}`;
   const JON = { full: 'We’re one short at the Kauri tonight. 501, knockout. You in? First beer’s on me.', pill: 'You in? Kauri Arms, tonight', card: 'Fill in for us? Eight of us, knockout. First beer’s on me.' };
