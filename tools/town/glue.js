@@ -41,7 +41,7 @@
     const lock = (need, name) => `Opens at ${name} level`;
     return {
       week: v.week, level: lv, levelName: v.level.n, levelShort: ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'][lv] || v.level.n, bank: v.bank, pts: v.level.pts, need: next,
-      nextName: levels[lv + 1] || null, home: 1 /* the shack until the home ladder (slice 3) */, tonight,
+      nextName: levels[lv + 1] || null, tonight,
       venues: { pub: { open: true }, rsa: lv >= 1 ? { open: true } : { open: false, lock: lock(75, 'Club'), why: `Club night is members only. You need Club level: ${v.level.pts} of ${v.level.need} pts.` },
         arena: lv >= 2 ? { open: true } : { open: false, lock: lock(0, 'Opens'), why: 'The big nights. The road opens at the Regional Opens.' }, tab: { open: true }, chip: { open: true }, flat: { open: true }, dairy: { open: true } }
     };
@@ -127,25 +127,43 @@
     const offers = SPONSORS.filter(s => s.tier === c.tier && !(c.declined || []).includes(s.id) && (!cur || cur.tier < s.tier)), next = SPONSORS.filter(s => s.tier > c.tier && (!cur || cur.tier < s.tier)).sort((a, b) => a.tier - b.tier)[0];
     return { cur: cur && { brand: cur.brand, per: cur.perMatch }, offer: offers[0] && { brand: offers[0].brand, n: offers.length }, next: next && { brand: next.brand, lvl: LVN[next.tier] || 'the next level' } }; } catch (e) { return null; } }
   function sponsorTalk(back) { try { const c = career(); close('sponsor'); offerSponsors(() => { try { if (typeof showHub === 'function') showHub(); } catch (e) {} setTimeout(() => open('sponsor', back), 400); }); } catch (e) { console.warn('town sponsor', e); } }
-  window.TOPS_TOWN = { week, door, go, back, form, betQuote, placeBet, tips, honours, sponsorState, _venueOf: venueOf, _stats: stats, _settleLate: settleLate };
+  // ---------- the home ladder (slice 3): Career's tc/home.js (TOPS_HOME, pure functions over the career) does every rule and price ----------
+  const HAPI = () => window.TOPS_HOME || null;
+  function homeCard() { try { const H = HAPI(), c = career(); return H && c ? H.card(c) : null; } catch (e) { return null; } }
+  function homeView() { try { const H = HAPI(), c = career(); if (!H || !c) return null; const v = H.view(c); v.card = H.card(c); v.trophies = titles().length; return v; } catch (e) { return null; } }
+  function titles() { try { const k = TOPS_S3._circ(); return (k && k.titles) || []; } catch (e) { return []; } }
+  const after = r => { if (r && r.ok) { try { persist(); } catch (e) {} try { if (window.TOPS_RB && app() && !app().hidden) TOPS_RB.render(); } catch (e) {} LOG('home_buy', { what: r.home || r.item, price: r.price }); } return r; };
+  function moveIn(id) { const H = HAPI(), c = career(); if (!H || !c) return { ok: false, why: 'Not ready' }; return after(H.buyHome(c, id)); }
+  function fit(cat) { const H = HAPI(), c = career(); if (!H || !c) return { ok: false, why: 'Not ready' }; return after(H.buyItem(c, cat)); }
+
+  // Career's tc/towncareer.js owns TOPS_TOWN once it's in (the town's career hookup moved into Circuit code, with the new TAB): then this
+  // file only adds the home ladder to it and leaves its records, bets and settling alone. Without it, this file's own slice 1/2 hookup runs.
+  const CAREER = !!(window.TOPS_TOWN && window.TOPS_TOWN.by === 'career');
+  const MINE = { homeView, moveIn, fit, titles, week, door, go, back, form, betQuote, placeBet, tips, honours, sponsorState, _venueOf: venueOf, _stats: stats, _settleLate: settleLate };
+  if (CAREER) Object.assign(window.TOPS_TOWN, { homeView, moveIn, fit, titles }); else window.TOPS_TOWN = MINE;
+  const TW = () => window.TOPS_TOWN;
+  // the week the street draws: the Circuit's, plus your home and the car in its drive (Career's tc/home.js)
+  const wk = () => { const x = TW().week(); if (x) { const h = homeCard(); x.home = h ? h.tier + 1 : 1; x.car = h ? String(h.carProp || '').replace(/^car_/, '') : null; } return x; };
 
   // ---------- open / close ----------
   let T = null, HOST = null;
   const coverOn = on => { try { document.documentElement.classList.toggle('s4-town', on); } catch (e) {} };
   function open(why, at) {
     if (T || !window.TOPS_TOWN_SCENE || typeof THREE === 'undefined') return false;
-    try { settleLate(); } catch (e) {}
-    const w = week(); if (!w) return false;
+    try { if (!CAREER) settleLate(); } catch (e) {}
+    const w = wk(); if (!w) return false;
     // a match was played on this page and the every-match reset is about to give us a fresh page: the town opens there instead
     // (opening now would build a renderer for a page that reloads in a moment, and spend the after-match door on it)
     try { const rs = window.TOPS_RESET && TOPS_RESET.state(); if (rs && rs.played && !rs.off) { if (!open.w) LOG('town_wait_reset', {}); open.w = 1; return false; } } catch (e) {}
     HOST = document.createElement('div'); HOST.id = 's4Town'; document.body.appendChild(HOST);
     const root = HOST.attachShadow({ mode: 'open' });
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
-    const bk = back() || (at ? { v: at, line: '' } : null);
+    const bk = TW().back() || (at ? { v: at, line: '' } : null);
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
       me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
-      T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: week, book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
+      T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: wk, book: () => TW().go(w.tonight.v, 'book'), play: () => TW().go(w.tonight.v, 'play'), tab: () => window.TOPS_TAB || null, menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
+      practice: () => { close('menus'); try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} },
+      reopen: at => { close('home'); setTimeout(() => open('home', at), 0); },
       seen: () => { try { localStorage.setItem(SEENK, '1'); } catch (e) {} }, log: LOG,
       ready: () => LOG('town_ready', { ms: Math.round(performance.now() - t0) }) };
     const t0 = performance.now(); setTimeout(() => { try { if (HOST) HOST.classList.add('ready'); } catch (e) {} }, 4000);
@@ -156,7 +174,7 @@
   // the game's 3D frame is skipped while the town covers the screen (menuCovers counts an opaque cover; ours is the html class)
   if (typeof menuCovers === 'function') { const _mc = menuCovers; menuCovers = function (now) { if (T) return true; return _mc.apply(this, arguments); }; }
   // the end of a Circuit match: record your darts, settle a bet on it (after the game's own endMatch, so S.won is set)
-  if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { const r = _em.apply(this, arguments); try { record(); const b = rd(BETK); if (b && S && S.s3 && S.s3.id === b.id && !S.online) settle(!!S.won, 'match'); } catch (e) { console.warn('town end', e); } return r; }; }
+  if (typeof endMatch === 'function' && !CAREER) { const _em = endMatch; endMatch = function () { const r = _em.apply(this, arguments); try { record(); const b = rd(BETK); if (b && S && S.s3 && S.s3.id === b.id && !S.online) settle(!!S.won, 'match'); } catch (e) { console.warn('town end', e); } return r; }; }
   // a match always starts without the town
   if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { close('match'); return _bm.apply(this, arguments); }; }
   // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.

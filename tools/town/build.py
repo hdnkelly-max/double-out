@@ -67,9 +67,9 @@ if __name__ == '__main__':
     open(OUT_JS, 'w', encoding='utf-8').write(js)
     # assets: Director's packs + the card images
     if os.path.isdir(OUT_ASSETS): shutil.rmtree(OUT_ASSETS)
-    # slice 1 ships what the street draws: the town packs, the car/props sheet and the shack (everyone's home until the home ladder,
-    # slice 3, brings the other tiers and the interiors). Director's pack JSON is already baked into the script.
-    keep = lambda rel: re.fullmatch(r'town_[a-z_]+\.webp|home/home_props\.webp|home/home_ext_shack\.webp', rel)
+    # what the street and the home card draw: the town packs, the props sheet, every home's exterior and interior (the page loads only
+    # the one you live in and the one you're saving for). Director's pack JSON is baked into the script.
+    keep = lambda rel: re.fullmatch(r'town_[a-z_]+\.webp|home/home_(props|ext_[a-z]+|int_[a-z]+)\.webp', rel)
     for d, _, fs in os.walk(os.path.join(SRC, 'art')):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), os.path.join(SRC, 'art')).replace(os.sep, '/')

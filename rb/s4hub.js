@@ -153,13 +153,15 @@
       const wt = (x.n.match(/(\d+)g$/) || [])[1], nm = x.n.replace(/ \d+g$/, '').replace(new RegExp('^' + (x.brand || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), '');
       const sm = bt.querySelector('small'); const d = document.createElement('span'); d.className = 's4h-dn'; d.innerHTML = `<b>${esc(nm)}</b><span>${esc(x.brand || '')}${wt ? ' · ' + wt + ' g' : ''}</span>`; if (sm) sm.before(d); else bt.appendChild(d); });
     const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same/i.test(e.textContent));
+    const go = scr.querySelector('.rb-link[data-go="tonight"]'); if (go) { go.textContent = 'Play on the Circuit ›'; go.classList.add('s4h-golink'); const lab = go.parentNode && go.parentNode.querySelector('.rb-mlab'); if (lab && lab.firstElementChild) { const m = lab.textContent.match(/level (\d+)[\s\S]*?(\d+) levels? to go/i); if (m) lab.firstElementChild.textContent = `Level ${m[1]} of ${+m[1] + +m[2]}`; } }
     if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
   function lockerShape() { const scr = document.querySelector('#rbMain .rb-scr'), hero = scr && scr.querySelector('#rbLkHero'); if (!hero || scr.dataset.s4h) return; scr.dataset.s4h = '1';
     const hc = hero.closest('.rb-hero'); if (hc) hc.classList.add('s4h-lhero');
-    const ring = scr.querySelector('.rb-ring'), lv = ring && ring.closest('.rb-card'); if (lv) lv.classList.add('s4h-lvl');
+    const ring = scr.querySelector('.rb-ring'), lv = ring && ring.closest('.rb-card'); if (lv) { lv.classList.add('s4h-lvl'); const bi = ring.querySelector('.rb-lvb i'), t2 = lv.querySelector('.rb-t2');
+      if (bi && t2 && !lv.querySelector('.s4h-xpbar')) t2.insertAdjacentHTML('afterend', `<span class="s4h-xpbar" aria-hidden="true"><i style="width:${esc(bi.style.width || '0%')}"></i></span>`); }
     const game = [...scr.querySelectorAll('.rb-card')].find(e => { const h = e.querySelector('.rb-sh h3'); return h && /your game/i.test(h.textContent); });
     if (game) { game.classList.add('s4h-game'); game.querySelector('.rb-sh h3').textContent = 'How you throw';
-      const lab = game.querySelector('.rb-mlab'); if (lab && neutral()) { const cap = [...lab.children].map(x => x.textContent).find(x => /^Cap /.test(x)) || ''; lab.innerHTML = `<span>Your skill · grows with XP and practice</span><span>${esc(cap)}</span>`; } }
+      const lab = game.querySelector('.rb-mlab'); if (lab && neutral()) { const cap = [...lab.children].map(x => x.textContent).find(x => /^Cap /.test(x)) || ''; const m = cap.match(/^Cap (\d+) at (.+)$/); lab.innerHTML = `<span>Skills grow with XP and practice${m ? ` · ${esc(m[2])} cap: ${m[1]}` : ''}</span>`; } }
     if (neutral()) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
 
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
