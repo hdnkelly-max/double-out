@@ -4,7 +4,7 @@
  storage is blocked, e.g. some in-app browsers), then the saved flag. html.s4 gives the loader its Season 4 look from the first frame and keeps
  any screen that isn't dressed yet out of sight (see the style below); a safety release shows them anyway if a dress never arrives. */
 (function(){var d=document.documentElement,on=false;try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
- else{try{on=localStorage.getItem('tops_s4')==='1';}catch(e){}if(!on)try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}
+ else{var l=null;try{l=localStorage.getItem('tops_s4');}catch(e){}if(l!==null)on=l==='1';else try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}/* Q&D: a saved '0' (the in-game switch) is off; the session copy only stands in when storage holds nothing (blocked storage) */
  if(!on)return;d.classList.add('s4');window.TOPS_S4BOOT=1;
  /* while a screen is up but not yet in its Season 4 dress, the Season 4 loader stays over it (html.s4-wait); only if a dress never
     arrives (a script error) are the screens shown as they are, 6 s after the page has parsed, so the game is never stuck */
