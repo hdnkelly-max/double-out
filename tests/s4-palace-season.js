@@ -26,7 +26,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
       wide: document.documentElement.scrollWidth > innerWidth + 1, posters: document.querySelectorAll('#rbMain .s4h-post').length }; });
   { const { p, ctx } = await open('?s4=1');
     await at(p, 9, 300000, 6);
-    await p.evaluate(() => { const k = career().circuit; k.history = [{ week: 40 - 52 + 52, id: 'qschool', n: 'x', level: 5, fin: 'SF', prize: 0, pts: 0, cost: 0 }, { week: 2, id: 'pt_floor', n: 'x', level: 6, fin: 'QF', prize: 3000, pts: 0, cost: 820 }, { week: 4, id: 'pt_euro', n: 'x', level: 6, fin: 'W', prize: 20000, pts: 0, cost: 1050 },
+    await p.evaluate(() => { save.s4 = { firstNightSeen: true }; const k = career().circuit; k.history = [{ week: 40 - 52 + 52, id: 'qschool', n: 'x', level: 5, fin: 'SF', prize: 0, pts: 0, cost: 0 }, { week: 2, id: 'pt_floor', n: 'x', level: 6, fin: 'QF', prize: 3000, pts: 0, cost: 820 }, { week: 4, id: 'pt_euro', n: 'x', level: 6, fin: 'W', prize: 20000, pts: 0, cost: 1050 },
       { week: 6, id: 'pl_night', n: 'x', level: 6, fin: 'SF', prize: 6000, pts: 0, cost: 400 }]; persist(); TOPS_RB.render(); }); await p.waitForTimeout(500);
     await p.evaluate(() => { const ok = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'OK' && b.offsetParent); if (ok) ok.click(); }); await p.waitForTimeout(500);
     const a = out.w9 = await look(p);
@@ -46,7 +46,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (!/Back to this week · Premier League night/.test(out.peek.back || '') || out.peek.pressed !== 'true') fail.push('peek: a clear way back, aria-pressed ' + JSON.stringify(out.peek));
     if (!out.peek.shown || !out.peek.heroHidden || !/Grand Slam/i.test(out.peek.nm) || out.peek.book || !/Skip to Grand Slam · week 45/.test(out.peek.skip || '') || !/In 36 weeks/i.test(out.peek.chip)) fail.push('peek ' + JSON.stringify(out.peek));
     await p.evaluate(() => document.querySelector('#rbMain .s4p-btn.back').click()); await p.waitForTimeout(300);
-    out.unpeek = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.s4pw : null, hero: !document.querySelector('#rbMain [data-s4phero]').hidden }));
+    out.unpeek = await p.evaluate(() => ({ ae: document.activeElement && (document.activeElement.tagName + '.' + document.activeElement.className), focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.s4pw : null, hero: !document.querySelector('#rbMain [data-s4phero]').hidden }));
     if (out.unpeek.focus !== 'grand_slam' || !out.unpeek.hero) fail.push('back to now: hero back, focus to the pin ' + JSON.stringify(out.unpeek));
     const wkBefore = await p.evaluate(() => career().circuit.week);
     await p.evaluate(() => document.querySelector('#rbMain [data-s4phero] [data-s3book]').click()); await p.waitForTimeout(900);
