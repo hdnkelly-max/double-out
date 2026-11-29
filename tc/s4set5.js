@@ -68,5 +68,34 @@
     const watch = () => { const m = document.getElementById('rbMain'); if (!m || m.dataset.s5w) return; m.dataset.s5w = '1'; new MutationObserver(() => requestAnimationFrame(go)).observe(m, { childList: true, subtree: true }); go(); };
     setInterval(watch, 600); } catch (e) {}
 
-  window.TOPS_S4SET5 = { offer, mmData, compareShape };
+
+  /* ---------- 3 promotion card: the game's own #s3Sheet.s3-promo (rb/s3.js promo()) dressed full-bleed. Its words and its button
+     (#s3Ok, the same handler) stay; the level comes from the career, the facts from TOPS_CIRCUIT.LEVELS. The art is the hub's clean
+     level plate s3/img/v{n} (venue_t1 carries a real local place name). ---------- */
+  const SHORT = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tas', 'Tour Card', 'Palace'];
+  const s3a = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+  function promoShape(d) {
+    if (!d || d.dataset.s5 || !d.classList.contains('s3-promo')) return; const C = window.TOPS_CIRCUIT; if (!C || !C.LEVELS) return; d.dataset.s5 = '1';
+    const box = d.querySelector('.s3-sbox'), ok = d.querySelector('#s3Ok'); if (!box || !ok) return;
+    let k = null; try { k = career().circuit; } catch (e) {} const toI = Math.max(0, Math.min(6, (k && k.level) | 0));
+    const kick = (box.querySelector('.rb-kick') || {}).textContent || 'Promoted', down = !/promoted/i.test(kick), fromI = down ? Math.min(6, toI + 1) : Math.max(0, toI - 1);
+    const to = C.LEVELS[toI], fr = C.LEVELS[fromI], subs = [...box.querySelectorAll('.rb-sub')].map(e => e.textContent), grant = (box.querySelector('.s3-grant') || {}).textContent || '';
+    const g = (grant.match(/\$[\d,]+/) || [])[0];
+    const words = to.n.toUpperCase().replace(/^THE /, '');
+    const lad = SHORT.map((n, i) => `<div class="${i < toI ? 'done' : i === toI ? 'now' : ''}"><i></i>${n}</div>`).join('');
+    const cells = [g ? `<div class="gold"><small>Travel grant</small><b>+${g}</b><span>in your bank now</span></div>` : '',
+      `<div><small>Field avg</small><b>${to.avg}</b><span>${down ? 'down from' : 'up from'} ${fr.avg}</span></div>`,
+      `<div><small>Matches</small><b>BEST OF ${to.legs}</b><span>legs</span></div>`].filter(Boolean);
+    d.classList.add('s4s5', 'fb', 's5promo', 'on');
+    const okB = ok; okB.classList.add('go2'); okB.innerHTML = `See what's on<small>${esc(to.n)} · this week</small>`;
+    box.innerHTML = `<div class="bg" style="background-image:url(${s3a('s3/img/v' + toI + '.jpg')})"></div><div class="low">`
+      + `<span class="tagp ${down ? 'k' : ''}">${esc(kick)}</span><h1>${down ? '' : 'UP TO<br>'}<em>${down ? esc(words) : 'THE ' + esc(words) + '.'}</em></h1>`
+      + `<p>${esc(subs[0] || to.s)}</p><div class="lad">${lad}</div><div class="cells${cells.length === 2 ? ' two' : ''}">${cells.join('')}</div>`
+      + (subs[1] ? `<p class="ln">${esc(subs[1])}</p>` : '') + `</div>`;
+    box.querySelector('.low').appendChild(okB);
+  }
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && n.id === 's3Sheet') { try { promoShape(n); } catch (e) { console.warn('s4 set5 promo', e); } } } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+
+  window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape };
 })();
