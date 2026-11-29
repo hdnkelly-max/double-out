@@ -100,3 +100,4 @@
 2026-11-29T08:12:32Z live version=4.39 tag=rel-4.39 tree=a5736066479fb66a9598a3226b316b3367cb1d6b commit=3375f5dc2371081cafafe9c30012eea914e98557 risk=R3 by=qa run=46241415702 item=HOTFIX creator Live preview frames the player on tall phones
 2026-11-29T09:10:46Z live version=4.40 tag=rel-4.40 tree=fcc8ae186575ae5b83e3501ef8563f92bda267b6 commit=8cfb2ec5e5f98713627120c9a5557617549020b7 risk=R3 by=qa run=46245996594 item=HOTFIX creator player switch builds one figure (faster)
 2026-11-29T09:26:29Z live version=4.41 tag=rel-4.41 tree=40332d3deac7d2344a9c14f96535a469aafa05c4 commit=288025c8bed456aae92694ed66cee64eaea48144 risk=R3 by=qa run=46247292590 item=S4 finals ceremonies ON for everyone (own switch tops_s4cer)
+2026-11-29T09:42:02Z prepared version=4.42 tag=rel-4.42 tree=a51ba2b60ca2e653ce4d0e4ff2912af5b4bc5fe2 commit=b3e59f1bc83c46aa395bd48103a711f966b62f9b risk=R3 by=qa run=46248593513 item=S4 top season, Q-School week 26, broke floor (behind ?s4=1)

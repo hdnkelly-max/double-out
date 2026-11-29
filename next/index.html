@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1795944335608";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1795945283000";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15295,7 +15295,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.41';
+window.TOPS_VER='4.42';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -15473,7 +15473,12 @@ window.TOPS_st=()=>save.st2;
 function capNow(){const c=career();if(!c)return 85;const t=c.tier||0;if(t<6)return CAPS[t];return (c.seasonN||1)>=2?85:82;}
 function gainAt(v){return Math.max(2,Math.min(6,Math.round((100-v)/9)));}
 // kit points: equipment shown as stat points on top of yours
-function kitPts(){const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
+/* S4 Slice 2 (Producer 29 Nov; Hayden's rule: money buys prestige and looks, never stats). Behind ?s4=1 until launch (sticky like ?s3=1,
+   ?s4=0 turns it off): kit (barrel, shaft, flight, point, case, coach) adds no stat points, so your throw depends on your own levels only.
+   The timing window is retuned for it (CAR-TUNE scales, sim before ship). Off: exactly 4.32. */
+window.TOPS_S4FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0')localStorage.setItem('tops_s4',q);return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}})();
+const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
+function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
  if(gearCount('case'))k.ct+=2;k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
@@ -16791,7 +16796,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  // CAR-OPP (Producer 22:21; C2 02:05): Circuit matches only (shift's 3rd argument, set by TOPS_S3's playNow) use the Circuit's own
  // field centres (TOPS_CIRCUIT.FIELD_CEN, fixed by level and round, never the player). Money matches, local nights, Season 2 and the Run
  // keep CEN exactly as on 4.22. Same band width and spread, only the centre moves.
- const cenFor=(k,circ)=>{if(circ)try{const C3=window.TOPS_CIRCUIT,c=window.TOPS_S3FLAG&&C3&&C3.FIELD_CEN&&career();if(c&&c.circuit&&!c.run&&isFinite(C3.FIELD_CEN[k]))return C3.FIELD_CEN[k];}catch(e){}return CEN[k];};
+ const cenFor=(k,circ)=>{if(circ)try{const C3=window.TOPS_CIRCUIT,c=window.TOPS_S3FLAG&&C3&&C3.FIELD_CEN&&career();const F=window.TOPS_S4FLAG&&C3&&C3.FIELD_CEN_S4?C3.FIELD_CEN_S4:C3&&C3.FIELD_CEN;/* S4 (?s4=1): the Palace field at 100 */if(c&&c.circuit&&!c.run&&F&&isFinite(F[k]))return F[k];}catch(e){}return CEN[k];};
  const shift=(v,t,circ)=>{const k=tierOf(t),[lo,hi]=BAND[k],cen=cenFor(k,circ),adj=cen-(lo+hi)/2,lv='club'; /* one setting for everyone (Hayden 21:52): Club, the default under option A */
   const rel=Math.max(-10,Math.min(10,v-TIERS[k].avg))*.5;                         // keep the field's spread (deciders, Deano, table) at half strength
   const tgt=cen+rel+LVO[lv];
@@ -17687,7 +17692,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     { id: 'card', n: 'Tour Card', s: 'Optional: Q-School, then the Pro Tour from a UK base', avg: 95, legs: 7, need: 0, minEv: 4, oom: true,
       up: 'Finish in the top 32 of the Pro Tour Order of Merit for a seeded Palace place',
       events: [
-        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6 }, /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
+        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6, s4at: 26 }, /* S4: mid-year (week 26 of each year), Producer 29 Nov */ /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
         { id: 'pc_wigan', n: 'Players Championship · Wigan', where: 'Wigan', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_mk', n: 'Players Championship · Milton Keynes', where: 'Milton Keynes', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_hild', n: 'Players Championship · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 64, entry: 120, travel: 900, purse: 40000, pts: 0, every: 2, needCard: true }
@@ -17695,7 +17700,14 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     { id: 'palace', n: 'The Palace', s: 'The World Championship: seven rounds, lose once and it’s over', avg: 101, legs: 9, need: 0, minEv: 1,
       up: 'Win it for Champion’s Year',
       events: [
-        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52 }
+        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 4, legs: 3 } },
+        /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
+           Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
+        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
+        { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
+        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 4, field: -5, tier: 5, s4: true },
+        { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } }
       ] }
   ];
   // Pro Tour and Trans-Tasman pay prize money into the Order of Merit (two-year, real PDC style), not points
@@ -17718,13 +17730,28 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   function newCareer(o) {
     return Object.assign({ level: 0, week: 1, bank: 60, pts: {}, oom: {}, card: false, history: [], booked: null, live: null, seen: {} }, o || {});
   }
+  /* S4 switch: ?s4=1 in the page (window.TOPS_S4FLAG, set by v09), TOPS_S4=1 in node (tools/pacesim.js), or setS4(). Off = Season 3 exactly:
+     every event marked s4 is hidden and s4at offsets are ignored. */
+  let S4 = false; try { S4 = !!((typeof window !== 'undefined' && window.TOPS_S4FLAG) || (typeof process !== 'undefined' && process.env && process.env.TOPS_S4 === '1')); } catch (e) {}
+  const setS4 = v => { S4 = !!v; return S4; };
+  // the Q-School finish that wins a Tour Card: a semi-final; S4 the last 16 of 128 (12.5%; the real Q-School is ~8-10% of entrants)
+  const CARD_FINS = ['W', 'F', 'SF'], CARD_FINS_S4 = ['W', 'F', 'SF', 'QF', 'L16'];
+  const cardWon = fin => (S4 ? CARD_FINS_S4 : CARD_FINS).includes(fin);
+  const cardBar = () => S4 ? { round: 'L16', short: 'last 16', phrase: 'a last-16 finish' } : { round: 'SF', short: 'semi-final', phrase: 'a semi-final' };
+  const atOf = e => S4 && e.s4at != null ? e.s4at : (e.at || 0);   // the week of the year a yearly event is on (the Worlds 0 = weeks 52, 104 ...)
+  const live4 = e => !e.s4 || S4;
+  // is this event on this week? yearly events on their week once per edition; a span event (Premier League nights) every N weeks inside its
+  // weeks of the year; everything else: every N weeks, open that week and the next
+  const onWeek = (c, e, w) => { w = w == null ? c.week : w; if (!live4(e)) return false;
+    if (e.every >= 52) return w % e.every === atOf(e) % e.every && !playedEdition(Object.assign({}, c, { week: w }), e);
+    if (e.span && S4) { const y = w % 52; if (y < e.span[0] || y > e.span[1]) return false; const k = (y - e.span[0]) % e.every; return k === 0 || k === 1; }
+    return w % e.every === 0 || e.every === 1 || (e.every > 1 && w % e.every === 1); };
   // what's on this week at your level (and the next level's events you've been invited to)
   function calendar(c) {
     const L = LEVELS[c.level];
     // events every 2-6 weeks are open for two weeks (the week and the one after); a yearly event (every 52: the Worlds, Q-School) runs on
     // ONE week a year; finishing any event moves the week on, so it can't be entered twice (Q&D P1: on weeks 52 and 53 a World Champion could book and win the Worlds again straight away)
-    return L.events.filter(e => (e.every >= 52 ? c.week % e.every === 0 && !playedEdition(c, e)
-        : (c.week % e.every === 0 || e.every === 1 || (e.every > 1 && c.week % e.every === 1)))
+    return L.events.filter(e => onWeek(c, e)
       && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card))
       .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}))
       .concat(qsInvite(c));
@@ -17737,13 +17764,13 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   const QS_FROM = { 3: 1, 4: 1 };
   function qsInvite(c) {
     if (!QS_FROM[c.level] || c.card || c.live) return [];
-    const e = eventOf('qschool'); if (!(c.week % e.every === 0) || playedEdition(c, e)) return [];
+    const e = eventOf('qschool'); if (!onWeek(c, e)) return [];
     const k = costFor(c, e); return [Object.assign({ cost: k, canAfford: c.bank >= k, invite: true }, e, c.qsOffer ? { funded: true } : {})];
   }
   // the next Q-School week for a player who could take it (DPNZ Tour or Trans-Tasman, no card yet), for the level card; null otherwise
   function qsNext(c) {
     if (!QS_FROM[c.level] || c.card || (c.live && c.live.id === 'qschool')) return null; const e = eventOf('qschool');
-    let w = Math.ceil(c.week / e.every) * e.every; if (w === c.week && playedEdition(c, e)) w += e.every; if (w < e.every) w = e.every;
+    const a = atOf(e) % e.every; let w = Math.ceil((c.week - a) / e.every) * e.every + a; if (w === c.week && playedEdition(c, e)) w += e.every; if (w < e.every && a === 0) w = e.every;
     return { week: w, inWeeks: w - c.week, cost: c.qsOffer ? 0 : cost(e), paid: !!c.qsOffer };
   }
   // book an event: pay entry + travel up front
@@ -17759,7 +17786,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   // the next opponent for the live event: static by level and round
   function nextOpp(c) {
     const lv = c.live; if (!lv) return null; const e = eventOf(lv.id);
-    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round, lv.rounds.length, e.field), legs: LEVELS[e.level].legs };
+    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round, lv.rounds.length, e.field), legs: LEVELS[e.level].legs, tier: S4 && e.tier != null ? e.tier : c.level };   // tier: the band and window the match plays at (your level; S4 Pro Tour floor events at the Pro Tour's)
   }
   // report a match result for the live event. A group stage needs 2 wins from 3.
   function result(c, won) {
@@ -17784,7 +17811,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     c.res = c.res || {}; (c.res[L.id] = c.res[L.id] || []).push(pts);
     c.pts[L.id] = c.res[L.id].slice().sort((a, b) => b - a).slice(0, BEST_N[L.id] || 99).reduce((s, x) => s + x, 0);
     if (OOM_BY_MONEY[L.id]) c.oom[L.id] = (c.oom[L.id] || 0) + prize;
-    if (e.card && (fin === 'W' || fin === 'F' || fin === 'SF')) c.card = true;
+    if (e.card && cardWon(fin)) c.card = true;
     const rec = { week: c.week, id: e.id, n: e.n, level: e.level, fin, prize, pts, cost: lv.paid != null ? lv.paid : cost(e) }; if (lv.funded) rec.funded = 1; if (e.every >= 52) rec.ed = edition(e, c.week);
     c.history.push(rec); c.live = null; c.booked = null; c.week++;
     const up = checkUp(c, e, fin);
@@ -17797,7 +17824,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     if (e.id === 'qschool' && c.level !== 5) {
       if (c.card) return promote(c, 5, 'Tour Card won at Q-School (' + FIN_NAME[fin].toLowerCase() + '): the Pro Tour from a UK base. The top 32 on the Pro Tour Order of Merit go to the Palace');
       return { to: c.level, n: L.n, msg: 'No Tour Card this time (' + FIN_NAME[fin].toLowerCase() + '). Still on the ' + L.n + ': your points and season are as you left them. Q-School is on again next year', fromQs: fin }; }
-    if (L.id === 'tt') { if (fin === 'W' || fin === 'F' || fin === 'SF') { if (fin === 'SF') c.qsOffer = true; return promote(c, 6, (fin === 'W' ? 'Trans-Tasman champion' : fin === 'F' ? 'Trans-Tasman finalist' : 'Trans-Tasman semi-finalist') + ': you’re going to the Palace'); } /* pace package: the semi-final qualifies too */ if (fin === 'SF') c.qsOffer = true; newDpnzSeason(c); return promote(c, 3, 'Back to the DPNZ Tour for a new season' + (c.qsOffer ? '. A funded Q-School place is yours if you want it' : '')); }
+    if (L.id === 'tt') { if (fin === 'W' || fin === 'F' || fin === 'SF') { if (fin === 'SF') c.qsOffer = true; return promote(c, 6, (fin === 'W' ? 'Trans-Tasman champion' : fin === 'F' ? 'Trans-Tasman finalist' : 'Trans-Tasman semi-finalist') + ': you’re going to the Palace'); } /* pace package: the semi-final qualifies too */ if (fin === 'SF' || (S4 && fin === 'QF')) c.qsOffer = true; /* S4: a Trans-Tasman quarter-final earns the paid Q-School place too */ newDpnzSeason(c); return promote(c, 3, 'Back to the DPNZ Tour for a new season' + (c.qsOffer ? '. A funded Q-School place is yours if you want it' : '')); }
     if (L.id === 'card') { if (c.card && (c.oom.card || 0) >= 30000) return promote(c, 6, 'Top 32 on the Pro Tour: seeded at the Palace');
       // CAR-CARD: Q-School without a card sends you back to the DPNZ Tour (new season, 40% carried); the Q-School place (qsOffer) is kept
       // for next year, the same way back as the Trans-Tasman and a lost Worlds
@@ -17825,6 +17852,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
       newDpnzSeason(c); return { to: 3, n: 'DPNZ Tour', msg: 'Finished #' + r + '. A new DPNZ season: 40% of your points roll over' }; }
     // CAR-WEAK 3 (1): a lost Worlds sends you back to the DPNZ Tour for a new season (40% of your DPNZ points carried, as after the
     // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace through the Trans-Tasman (S4: the only NZ way in).
+    if (L.id === 'palace' && e.id !== 'worlds') return null;   // S4: the Palace season's other events pay and rank, only the Worlds moves you
     if (L.id === 'palace') { if (fin === 'W') return { champion: true, msg: 'World Champion. Champion’s Year starts next season' };
       newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. The top 10 go to the Trans-Tasman, and its semi-finals go to the Palace');
       r.fromWorlds = fin; return r; }
@@ -17835,13 +17863,16 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   // CEN. Fixed by level and round, never the player. Pub fitted to the weak profile (Hayden's timing) at ~25-30% entering, Club and Opens to
   // the mid profile at ~50-55%; DPNZ, Trans-Tasman, Tour Card, Palace unchanged (76/84/91/97). Fitted by tests/pace-lever-sim.js.
   const FIELD_CEN = [54.5, 65.5, 70, 76, 84, 91, 97]; // was CEN [58, 63, 69, ...]: weak enters the Pub at 25%, mid the Club at 52% and the Opens at 49% (500 careers)
+  /* S4 Slice 2 (behind ?s4=1, sim tests/sim-player.js S4=1 CIRC=1, wip/s4/window-retune.md): the Palace field plays 3 harder (97 -> 100), so
+     a 100 average at the Worlds is about a coin flip (David's Season 3 timing, kit off, Palace window x0.6: 99.5 average, 53% wins). Every other level as Season 3, except the Opens (round 2 below). */
+  const FIELD_CEN_S4 = [54.5, 65.5, 74, 76, 84, 91, 100]; // round 2: the Opens 70 -> 74 (a mid player 52% entering, 74% leaving; at 70 they entered at 70%)
   const TT_CUT = 10; // top 10 on the DPNZ OOM go to the Trans-Tasman
   const DPNZ_ROUTE = 400, DPNZ_ROUTE_EV = 2; const routeGate = c => (c.dpnzF || 0) + (c.dpnzSF || 0) >= 1; // pace package: 400 DPNZ points (best 6) after at least 2 events this season = the Palace
   const DPNZ_SEASON = 8; // events per DPNZ season (6 weekends x 2 in real life, 8 picks in TOPS)
   // Championship-year identity (Hayden 15:10, doc 46): a yearly event (every 52: the Worlds, Q-School) has one edition per cycle,
   // edition = floor(week / 52). Each history record carries its edition, and an edition already played can't be entered again,
   // so weeks 52 and 53 (or any repeat) can never be two claimable titles.
-  const edition = (e, week) => e.every >= 52 ? Math.floor(week / e.every) : null;
+  const edition = (e, week) => e.every >= 52 ? Math.floor((week - atOf(e) % e.every) / e.every) : null; // S4: a yearly event off week 0 (Q-School 26) counts its year from its own week
   const playedEdition = (c, e) => (c.history || []).some(h => h.id === e.id && (h.ed != null ? h.ed : edition(e, h.week)) === edition(e, c.week));
   // carry into a new DPNZ season: 40%, capped below the Palace route so a new season always needs new results (doc 46)
   const DPNZ_CARRY = .4, DPNZ_CARRY_CAP = 300;
@@ -17873,7 +17904,10 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   const dpnzRank = c => dpnzTable(c).findIndex(r => r.you) + 1;
 
   // broke: the way back is money matches and hardship entry (today's systems), so the career never dead-ends
-  const broke = c => calendar(c).every(e => !e.canAfford);
+  /* S4 (Q&D pacesim: 1 in 300 careers broke at the DPNZ Tour): an earned, paid Q-School place made broke() false (it costs nothing), so no recovery
+     entry was offered, Play never books Q-School, and the advance was already used: a dead end. The invite is a choice, not a way to play
+     this week, so broke() and the recovery offer look at the level's own events only. */
+  const broke = c => calendar(c).filter(e => !e.invite).every(e => !e.canAfford);
 
   // CAR-DEADWK (Producer 13:40, 20 Nov): the week only moves when an event finishes, so a week with nothing on at your level (the Opens run
   // every 3 weeks, the Worlds once a year) stopped the career. The calendar stays the source of truth: a rest week jumps straight to the next
@@ -17915,7 +17949,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   // event on (entry + travel). It goes on the same debt as the hardship advance (half of each prize pays it back), normal prize and points,
   // and it stays available after a loss, so being broke is never a new dead end. The cap is per entry (that one cheapest trip); the total
   // owed is not capped on purpose, since any total cap would bring the dead end back (Producer's call, flagged).
-  function recoveryOffer(c) { if (c.live || !broke(c)) return null; const cal = calendar(c); if (!cal.length) return null; const e = cal.slice().sort((a, b) => a.cost - b.cost)[0]; return { id: e.id, n: e.n, cost: e.cost }; }
+  function recoveryOffer(c) { if (c.live || !broke(c)) return null; const cal = calendar(c).filter(e => !e.invite); if (!cal.length) return null; const e = cal.slice().sort((a, b) => a.cost - b.cost)[0]; return { id: e.id, n: e.n, cost: e.cost }; }
   function recoveryEntry(c, id) {
     const o = recoveryOffer(c); if (!o) return { ok: false, why: c.live ? 'Finish the event you are in first' : 'You can afford an event this week' };
     const e = calendar(c).find(x => x.id === (id || o.id)); if (!e) return { ok: false, why: 'Not on this week' };
@@ -17925,7 +17959,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
 
@@ -17954,7 +17988,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   function view(){const k=circ();if(!k)return null;/* CAR-XP: matches played before the XP fix get their base XP once */try{const cu=window.C3&&C3.s3CatchUp?C3.s3CatchUp():null;if(cu&&cu.xp){L('s3_xp_catchup',{xp:cu.xp,w:cu.w,l:cu.l,lv:C3.V3().lv});persist();}}catch(e){}const c=career();k.bank=c.bank||0;const E=C(),Lv=E.LEVELS[k.level];
     const played=k.history.filter(h=>h.level===k.level).length;
     const cal=E.calendar(k).map(e=>{const prizes={},points={};E.FIN.forEach(f=>{prizes[f]=E.prizeFor(e,f);points[f]=E.pointsFor(e,f);});return {id:e.id,n:e.n,where:e.where,kind:e.kind,size:e.size,entry:e.entry,travel:e.travel,cost:e.cost,funded:!!e.funded,purse:e.purse,pts:e.pts,every:e.every,jump:!!e.jump,canAfford:e.canAfford,invite:!!e.invite,card:!!e.card,prizes,points};});
-    let live=null;if(k.live){const e=E.eventOf(k.live.id),o=E.nextOpp(k);live={id:e.id,n:e.n,where:e.where,round:k.live.round,roundName:E.FIN_NAME[o.round]||o.round,rounds:k.live.rounds.slice(),results:(k.live.results||[]).slice(),group:k.live.g?{w:k.live.g.w,p:k.live.g.p}:null,opp:{name:oppName(k),avg:plays(o.avg,k.level),raw:o.avg,legs:o.legs}};}
+    let live=null;if(k.live){const e=E.eventOf(k.live.id),o=E.nextOpp(k);live={id:e.id,n:e.n,where:e.where,round:k.live.round,roundName:E.FIN_NAME[o.round]||o.round,rounds:k.live.rounds.slice(),results:(k.live.results||[]).slice(),group:k.live.g?{w:k.live.g.w,p:k.live.g.p}:null,opp:{name:oppName(k),avg:plays(o.avg,o.tier!=null?o.tier:k.level),raw:o.avg,legs:o.legs}};}
     const costs=Lv.events.map(E.cost);const avgCost=costs.reduce((s,x)=>s+x,0)/Math.max(1,costs.length);
     return {level:{i:k.level,id:Lv.id,n:Lv.n,s:Lv.s,avg:Lv.avg,legs:Lv.legs,up:Lv.up,need:Lv.need,pts:k.pts[Lv.id]||0,minEv:Lv.minEv,played},
       ladder:E.LEVELS.map((x,i)=>({i,id:x.id,n:x.n,avg:x.avg,state:i<k.level?'done':i===k.level?'current':i===k.level+1?'next':'locked'})),
@@ -17969,7 +18003,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   // play(): the screens' Play button. It goes through playNext so ENG-RESET gives a fresh page between matches (its launcher replays playNext on the new page)
   function play(){if(!on())return false;const k=circ();if(!k||!k.live)return false;try{window.playNext();}catch(e){return false;}return true;}
   function playNow(){if(!on())return false;const k=circ();if(!k||!k.live)return false;const o=C().nextOpp(k),e=C().eventOf(k.live.id),nm=oppName(k);
-    beginMatch({mode:'career',tier:k.level,p0:save.name||'You',oppKey:nm,oppName:nm,oppAvg:o.avg,legs:o.legs,purse:0,fee:0,circuit:true});
+    beginMatch({mode:'career',tier:o.tier!=null?o.tier:k.level,p0:save.name||'You',oppKey:nm,oppName:nm,oppAvg:o.avg,legs:o.legs,purse:0,fee:0,circuit:true});
     if(SS()){S.s3={id:e.id,round:o.round,level:k.level,recovery:k.live&&k.live.recovery?1:0};}L('s3_match',{id:e.id,round:o.round,opp:o.avg,legs:o.legs});return true;}
   function restWeek(){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().restWeek(k));if(r&&r.ok){persist();L('s3_rest',Object.assign({from:r.from,to:r.to,level:k.level},r.fallback?{fallback:1,fromLevel:r.fromLevel}:{}));}else if(r&&r.error)L('s3_rest_none',{week:k.week,level:k.level});return r;}
   function recover(id){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().recoveryEntry(k,id));if(r&&r.ok){persist();L('s3_recover',{id:r.id,cost:r.cost,debt:r.debt,level:k.level});}return r;}
@@ -18043,7 +18077,18 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   // Pro Tour, and 40 at the Palace, where it gives the ~100 average Hayden wants (97->103). The table moves any tier without a release.
   // Each value is checked on its own (win_scale .5-1.5, ramp_ms 0-120, tier 0-6); anything else keeps the baked value.
   const TUNE_BAKED=Object.freeze({win:Object.freeze([1,1,1,1,1,1,1]),ramp:Object.freeze([20,20,20,20,20,20,40])});
-  const TUNE={win:TUNE_BAKED.win.slice(),ramp:TUNE_BAKED.ramp.slice(),src:'baked',at:null,rows:0};
+  /* S4 Slice 2 (behind ?s4=1, Producer 29 Nov: enter ~50%, leave 65-70%, the Pub first night a likely win, the Worlds ~50% at a 100 average).
+     Kit adds no stat points in S4 (v09), and the window is narrower from the Club up. Fitted with tests/sim-player.js (S4=1 CIRC=1 SWAY=1) on the
+     Season 3 darts (tops_darts since 18 Nov: David at Pub/Club/Opens/DPNZ/Palace, a second mate at Pub/Club), levels minus kit, the Circuit field:
+     Pub first night 65-88% (four timing profiles at starter levels), Club 53% (mid, entering) / 71% (David), DPNZ 68% (David), Palace 53% at 99.5
+     average (with the field at 100). Opens stays above target for David (~88% at x0.45): narrower than ~8 ms is the "darts fly off" feel David
+     complained about, so the floor is held there (wip/s4/window-retune.md). tops_tune rows are Season 3's live values, so S4 ignores them. */
+  /* Round 2 (ChatGPT 7.5, P1: don't cut forgiveness twice): the near-miss ramp has its own scale (rs) and never goes under .7, so a slightly late
+     release costs a little, not a lot; Tour Card .6 like the Palace (it was a wall at .5: a mid player 28-31%). Entry/exit grid, 3 timing skills
+     x 7 levels: wip/s4/window-retune.md. */
+  const TUNE_S4=Object.freeze({win:Object.freeze([1,.7,.45,.45,.5,.6,.6]),rs:Object.freeze([1,.7,.7,.7,.7,.7,.7]),ramp:TUNE_BAKED.ramp});
+  const S4=!!window.TOPS_S4FLAG,TB=S4?TUNE_S4:TUNE_BAKED;
+  const TUNE={win:TB.win.slice(),ramp:TB.ramp.slice(),rs:S4&&TUNE_S4.rs?TUNE_S4.rs.slice():null,src:S4?'s4':'baked',at:null,rows:0};
   /* ChatGPT P2-1: only real numbers (or numeric strings, as PostgREST sends numeric) count; null, '', booleans and duplicate tiers are refused */
   const num=v=>(typeof v==='number')?v:(typeof v==='string'&&v.trim()!==''&&!isNaN(v))?Number(v):NaN;
   const okW=v=>Number.isFinite(v)&&v>=.5&&v<=1.5,okR=v=>Number.isFinite(v)&&v>=0&&v<=120;
@@ -18057,8 +18102,8 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
       if(!n)throw new Error('no rows');TUNE.win=w;TUNE.ramp=r;TUNE.src='db';TUNE.at=last;TUNE.rows=n;L('tune_load',{win:w,ramp:r,at:last});
     }catch(e){L('tune_fail',{m:String(e&&e.message||e).slice(0,80)});}}
   const tierIx=t=>{t=Number(t);return Number.isInteger(t)&&t>=0&&t<=6?t:0;};
-  window.TOPS_TUNE={snap(t){t=tierIx(t);return Object.freeze({tier:t,win:TUNE.win[t],ramp:TUNE.ramp[t]*TUNE.win[t],src:TUNE.src,at:TUNE.at});},state:()=>JSON.parse(JSON.stringify(TUNE)),baked:TUNE_BAKED,load:tuneLoad};
-  if(on())tuneLoad();
+  window.TOPS_TUNE={snap(t){t=tierIx(t);return Object.freeze({tier:t,win:TUNE.win[t],ramp:TUNE.ramp[t]*(TUNE.rs?TUNE.rs[t]:TUNE.win[t]),src:TUNE.src,at:TUNE.at});},state:()=>JSON.parse(JSON.stringify(TUNE)),baked:TUNE_BAKED,load:tuneLoad};
+  if(on()&&!S4)tuneLoad();
   /* ChatGPT P1-1: the snapshot is taken before the game builds the match (from the match's own tier), then attached as soon as S exists;
      throw parameters are first computed at the first press (startPull), after this. Every career entry (Circuit, hub, money match) passes mode 'career'. */
   if(typeof beginMatch==='function'){const _bmt=beginMatch;beginMatch=function(o){let snap=null;try{if(on()&&o&&o.mode==='career'){const t=Number.isInteger(o.tier)?o.tier:((career()&&career().tier)|0);snap=TOPS_TUNE.snap(t);}}catch(e){}
@@ -21987,7 +22032,15 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
   }
   /* S4 (c): when Q-School is next, on the DPNZ Tour and the Trans-Tasman level card (no card yet) */
   function qsLine(c, C) { const q = C.qsNext ? C.qsNext(c) : null; if (!q) return '';
-    return `<span class="rb-sub s3-qsl"><b>Q-School</b> · ${q.inWeeks ? 'week ' + q.week + ' (in ' + q.inWeeks + ' week' + (q.inWeeks === 1 ? '' : 's') + ')' : 'on this week'} · ${q.paid ? 'your place is paid' : money(q.cost) + ' with travel'} · a semi-final wins a Tour Card · played at your level</span>`; }
+    return `<span class="rb-sub s3-qsl"><b>Q-School</b> · ${q.inWeeks ? 'week ' + q.week + ' (in ' + q.inWeeks + ' week' + (q.inWeeks === 1 ? '' : 's') + ')' : 'on this week'} · ${q.paid ? 'your place is paid' : money(q.cost) + ' with travel'} · ${C.cardBar ? C.cardBar().phrase : 'a semi-final'} wins a Tour Card · played at your level</span>`; }
+  /* what an event is worth besides money (Q&D 16:30): points; prize money counts on an Order of Merit (Tour Card); the Trans-Tasman and the
+     Palace have no OOM, so say what they do instead */
+  function stakeKv(e, L, pts) {
+    if (pts) return `<div><b>${pts}</b><span>points to the winner</span></div>`;
+    if (L.oom) return `<div><b>OOM</b><span>prize money counts</span></div>`;
+    if (L.id === 'tt') return `<div><b>Semis</b><span>go to the Palace</span></div>`;
+    if (L.id === 'palace') return e.id === 'worlds' ? `<div><b>Title</b><span>World Champion</span></div>` : `<div><b>Season</b><span>prize money only</span></div>`;
+    return `<div><b>–</b><span>no points</span></div>`; }
   function poster(c, e, noNeed) {
     const C = CI(), L = C.LEVELS[e.level];
     const fmt = e.kind === 'groupko' ? `Group of 4, then ${e.size / 2}-player knockout` : `${e.size}-player knockout`;
@@ -21995,8 +22048,8 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     const left = c.bank - e.cost;
     return `<article class="s3-post">
       <div class="s3-part" style="background:url(${lvArt(e.level)}) 50% 35%/cover no-repeat,${GRAD[e.level]}">${e.jump ? '<span class="s3-tag">Win it to move up</span>' : e.card ? '<span class="s3-tag">Tour Card on the line</span>' : ''}<h3>${esc(e.n)}</h3></div>
-      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
-        <div class="s3-kv">${e.card ? `<div><b>Tour Card</b><span>semi-final or better</span></div><div><b>Once</b><span>a year</span></div>` : `<div><b>${money(win)}</b><span>to the winner</span></div><div><b>${pts || 'OOM'}</b><span>${pts ? 'points to the winner' : 'prize money counts'}</span></div>`}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? (e.card ? 'your earned place' : 'qualifier’s trip') : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
+      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), C.isS4 && C.isS4() && e.tier != null ? e.tier : e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
+        <div class="s3-kv">${e.card ? `<div><b>Tour Card</b><span>${C.cardBar ? C.cardBar().short : 'semi-final'} or better</span></div><div><b>Once</b><span>a year</span></div>` : `<div><b>${money(win)}</b><span>to the winner</span></div>${stakeKv(e, L, pts)}`}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? (e.card ? 'your earned place' : 'qualifier’s trip') : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
         ${e.canAfford ? `<button class="rb-primary" type="button" data-s3book="${esc(e.id)}"><b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>Leaves ${money(left)} in the tour budget</small></button>`
           : noNeed ? '' : `<button class="rb-primary s3-off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}
       </div></article>`;
@@ -22008,8 +22061,8 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     const winNow = C.prizeFor(e, 'W'), safe = C.prizeFor(e, lv.rounds[lv.round]);   /* losing this round finishes the event at this round */
     let h = `<div class="rb-card s3-live"><span class="rb-kick">Playing now · ${esc(e.where)}</span><span class="rb-t1">${esc(e.n)}</span>
       <ol class="s3-draw" aria-label="The draw">${cells}</ol>
-      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, c.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
-        <div style="text-align:right"><span class="s3-lab">${esc(rn)}</span>${e.card ? `<b class="s3-mid">Tour Card</b><span class="rb-sub">${o.round === 'SF' || o.round === 'F' ? 'already yours' : 'for a semi-final'}</span>` : `<b class="s3-mid">${money(winNow)}</b><span class="rb-sub">to the winner</span>`}</div></div>
+      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, o.tier != null ? o.tier : c.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
+        <div style="text-align:right"><span class="s3-lab">${esc(rn)}</span>${e.card ? `<b class="s3-mid">Tour Card</b><span class="rb-sub">${C.cardWon && C.cardWon(o.round) ? 'already yours' : 'for ' + (C.cardBar ? C.cardBar().phrase : 'a semi-final')}</span>` : `<b class="s3-mid">${money(winNow)}</b><span class="rb-sub">to the winner</span>`}</div></div>
       ${safe ? `<span class="rb-sub">Lose now and you still take ${money(safe)}</span>` : ''}
       <button class="rb-primary" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button>`;
     if (isDev() && devTap) h += `<div class="s3-two"><button class="rb-ghost" type="button" data-s3dev="1">Dev: I won</button><button class="rb-ghost" type="button" data-s3dev="0">Dev: I lost</button></div>`;
@@ -22102,12 +22155,12 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     if (p.kind === 'round') {
       seenSet(p.now); const o = C.nextOpp(c); if (!o) return;
       const nm = o.round === 'G' ? 'next group match' : roundName(o.round);
-      toast(`<b>Through</b><span>${esc(nm)} next · opponent avg ${PLAYS(o.avg, c.level)}</span>`); return;
+      toast(`<b>Through</b><span>${esc(nm)} next · opponent avg ${PLAYS(o.avg, o.tier != null ? o.tier : c.level)}</span>`); return;
     }
     if (p.kind === 'done') {
       const r = p.rec, won = r.fin === 'W', L = C.LEVELS[r.level];
       const head = `<span class="rb-kick">${esc(r.n)}</span><span class="s3-fin ${won ? 's3-gold' : ''}">${won ? 'Winner' : esc(C.FIN_NAME[r.fin])}</span>
-        <div class="s3-kv"><div><b>${r.prize ? '+' + money(r.prize) : '$0'}</b><span>prize money</span></div>${r.id === 'qschool' ? `<div><b>${['W', 'F', 'SF'].includes(r.fin) ? 'Won' : 'No'}</b><span>Tour Card</span></div>` : `<div><b>${r.pts ? '+' + r.pts : (L.oom || L.id === 'tt' ? 'OOM' : '0')}</b><span>${r.pts ? 'points' : 'ranking'}</span></div>`}<div><b>${money(c.bank)}</b><span>tour budget</span></div></div>`;
+        <div class="s3-kv"><div><b>${r.prize ? '+' + money(r.prize) : '$0'}</b><span>prize money</span></div>${r.id === 'qschool' ? `<div><b>${(C.cardWon ? C.cardWon(r.fin) : ['W', 'F', 'SF'].includes(r.fin)) ? 'Won' : 'No'}</b><span>Tour Card</span></div>` : `<div><b>${r.pts ? '+' + r.pts : (L.oom ? 'OOM' : L.id === 'tt' || L.id === 'palace' ? '–' : '0')}</b><span>${r.pts ? 'points' : L.oom ? 'ranking' : L.id === 'palace' ? 'no ranking' : 'ranking'}</span></div>`}<div><b>${money(c.bank)}</b><span>tour budget</span></div></div>`;
       const after = () => { seenSet(snap(c)); if (p.up) promo(c, p.up); else render(); };
       seenSet(Object.assign({}, p.now, { lv: p.up ? p.up.from : p.now.lv }));   // the result is seen; the promotion (if any) still shows
       sheet(head, p.up ? 'Next' : 'OK', after, won ? 's3-win' : '');
@@ -22312,7 +22365,7 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
         cashVal = '+' + money(r.prize || 0); }
       else if (k.live) { const o = C.nextOpp(k), lv = k.live, gp = o.round === 'G'; let nm = ''; try { const v = API().view(); nm = v && v.live && v.live.opp ? v.live.opp.name : ''; } catch (x) {}
         head = gp ? `Group: ${lv.g ? lv.g.w + ' won, ' + (lv.g.p - lv.g.w) + ' lost' : ''} · next group match` : `${esc(roundName(o.round))} next`;
-        sub = `Next: ${nm ? esc(nm) + ' · ' : ''}avg ${PLAYS(o.avg, k.level)}`; const bank = C.prizeFor(e, o.round); cashLab = 'Banked so far'; cashVal = money(bank); sub += ` · ${money(C.prizeFor(e, 'W'))} if you win it`; }
+        sub = `Next: ${nm ? esc(nm) + ' · ' : ''}avg ${PLAYS(o.avg, o.tier != null ? o.tier : k.level)}`; const bank = C.prizeFor(e, o.round); cashLab = 'Banked so far'; cashVal = money(bank); sub += ` · ${money(C.prizeFor(e, 'W'))} if you win it`; }
       let bar = '';
       if (L.need) { const now = Math.max(0, (k.pts && k.pts[L.id]) || 0), before = done ? Math.max(0, now - (r.pts || 0)) : now, pot = done ? now : Math.min(L.need, now + C.pointsFor(e, 'W'));
         const pc = v => Math.min(100, 100 * v / L.need), up = r.up && r.up.to > e.level;
