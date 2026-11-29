@@ -7,9 +7,9 @@
    "skin": 15910818,
    "shirt": 4926090,
    "trim": 15909424,
-   "hair": "swept",
+   "hair": "quiff",
    "hairC": 3810326,
-   "face": "stubble",
+   "face": "clean",
    "beardC": 2759184,
    "brow": 2759184,
    "nose": 1.0,
@@ -19,8 +19,8 @@
   },
   "facex": {
    "hs": {
-    "round": 0.8,
-    "dchin": 0.35
+    "round": 1,
+    "dchin": 0.5
    },
    "nt": {
     "x": 0.62,
@@ -28,13 +28,12 @@
     "z": 0.7
    },
    "age": 0,
-   "cheek": 1.9,
-   "cheekW": 1.42,
-   "eyeS": 0.86,
-   "eyeDx": 0.9,
-   "lidT": 0.12,
+   "cheek": 2.3,
+   "cheekW": 1.55,
+   "eyeS": 0.95,
+   "eyeDx": 0.86,
+   "lidT": 0.06,
    "iris": "dark",
-   "stubA": 0.38,
    "b18": {
     "T": 17,
     "A": 3,
@@ -43,16 +42,16 @@
     "I": 3,
     "O": -2
    },
-   "mouth": 1.2,
+   "mouth": 1.3,
    "earK": 1.05,
    "jaw": 1.25
   },
   "headS": [
-   1.05,
-   1.1
+   1.13,
+   1.06
   ],
   "face": {
-   "bU": 3,
+   "bU": 4,
    "mouth": "grin"
   }
  },
@@ -117,18 +116,17 @@
    "skin": 15581338,
    "shirt": 2912209,
    "trim": 15921906,
-   "hair": "short",
-   "hairC": 5913122,
+   "hair": "swept",
+   "hairC": 8016432,
    "face": "full",
-   "beardC": 5913122,
+   "beardC": 7030312,
    "brow": 5913122,
    "nose": 1.0,
    "jaw": 1.0
   },
   "facex": {
    "hs": {
-    "long": 0.4,
-    "round": 0.3
+    "long": 0.8
    },
    "nt": {
     "x": 1,
@@ -136,8 +134,8 @@
     "z": 1
    },
    "age": 1,
-   "eyeS": 0.85,
-   "eyeDx": 1.06,
+   "eyeS": 0.8,
+   "eyeDx": 1.12,
    "iris": "brown",
    "lidW": 1.1,
    "b18": {
@@ -148,12 +146,12 @@
     "I": 3,
     "O": -2
    },
-   "beardD": 0.7,
+   "beardD": 0.55,
    "cheek": 1.1
   },
   "headS": [
-   0.96,
-   1.1
+   0.92,
+   1.2
   ],
   "face": {
    "bU": 0,
@@ -169,7 +167,7 @@
    "skin": 15250572,
    "shirt": 2059222,
    "trim": 15921906,
-   "hair": "buzz",
+   "hair": "bald",
    "hairC": 1118481,
    "face": "full",
    "beardC": 1118481,
@@ -189,7 +187,7 @@
     "z": 0.9
    },
    "age": 1,
-   "eyeS": 0.62,
+   "eyeS": 0.58,
    "lidT": 0.3,
    "lidB": 0.3,
    "iris": "dark",
@@ -202,10 +200,13 @@
     "I": 10,
     "O": -2
    },
-   "beardD": 0.9,
+   "beardD": 1.0,
    "stubA": 0.9
   },
-  "headS": null,
+  "headS": [
+   1.04,
+   1.0
+  ],
   "face": {
    "bU": -6,
    "mouth": "frown",
@@ -225,7 +226,7 @@
    "shirt": 1915000,
    "trim": 15921906,
    "hair": "swept",
-   "hairC": 14274472,
+   "hairC": 15128488,
    "face": "clean",
    "brow": 12105912,
    "nose": 1.15,
@@ -234,8 +235,8 @@
   },
   "facex": {
    "hs": {
-    "long": 0.3,
-    "round": 0.45
+    "long": 0.6,
+    "round": 0.3
    },
    "nt": {
     "x": 1,
@@ -243,8 +244,8 @@
     "z": 1
    },
    "age": 2,
-   "eyeS": 0.6,
-   "lidT": 0.36,
+   "eyeS": 0.55,
+   "lidT": 0.42,
    "iris": "blue",
    "eyeTilt": -0.12,
    "b18": {
@@ -256,11 +257,11 @@
     "O": -2
    },
    "earK": 1.1,
-   "cheek": 1.35
+   "cheek": 1.6
   },
   "headS": [
    0.98,
-   1.08
+   1.16
   ],
   "face": {
    "bU": 2,
@@ -345,9 +346,10 @@
   "facex": {
    "hs": {
     "round": 0.6,
-    "dchin": 1
+    "dchin": 1.3,
+    "wide": 0.6
    },
-   "cheek": 1.5,
+   "cheek": 1.7,
    "nt": {
     "x": 1.45,
     "y": 1.4,
@@ -368,8 +370,8 @@
    "earK": 1.2
   },
   "headS": [
-   1.04,
-   0.97
+   1.15,
+   0.9
   ],
   "face": {
    "bU": -2,
@@ -448,7 +450,7 @@
   "facex": {
    "hs": {
     "sq": 1,
-    "wide": 0.35
+    "wide": 0.6
    },
    "nt": {
     "x": 1.6,
@@ -456,23 +458,23 @@
     "z": 0.9
    },
    "age": 1,
-   "eyeS": 0.64,
+   "eyeS": 0.6,
    "lidT": 0.24,
    "iris": "dark",
    "b18": {
-    "T": 33,
-    "A": -7,
+    "T": 36,
+    "A": -8,
     "tp": 0.25,
     "U": 0,
-    "I": 11,
+    "I": 12,
     "O": -2
    },
    "beardD": 0.85,
    "jaw": 1.22
   },
   "headS": [
-   1.04,
-   1.02
+   1.1,
+   0.98
   ],
   "face": {
    "bU": -7,
@@ -488,17 +490,18 @@
    "skin": 15581338,
    "shirt": 1981066,
    "trim": 16765440,
-   "hair": "short",
-   "hairC": 3876632,
+   "hair": "buzz",
+   "hairC": 3877404,
    "face": "full",
-   "beardC": 3876632,
+   "beardC": 3877404,
    "brow": 3876632,
    "nose": 1.0,
    "jaw": 1.05
   },
   "facex": {
    "hs": {
-    "round": 1
+    "round": 1,
+    "wide": 0.6
    },
    "nt": {
     "x": 0.62,
@@ -506,9 +509,9 @@
     "z": 0.7
    },
    "age": 1,
-   "eyeS": 0.78,
+   "eyeS": 0.66,
    "iris": "brown",
-   "lidT": 0.16,
+   "lidT": 0.22,
    "b18": {
     "T": 20,
     "A": 2,
@@ -517,16 +520,17 @@
     "I": 4,
     "O": -2
    },
-   "beardD": 0.7
+   "beardD": 1.0,
+   "eyeDx": 0.92
   },
   "headS": [
-   1.06,
-   0.95
+   1.14,
+   0.92
   ],
   "face": {
-   "bU": 2,
-   "mouth": "smile",
-   "mw": 0.62
+   "bU": 0,
+   "mouth": "flat",
+   "mw": 0.5
   }
  },
  "cross": {
@@ -538,16 +542,16 @@
    "shirt": 15844367,
    "trim": 1316906,
    "hair": "buzz",
-   "hairC": 6047776,
+   "hairC": 8018490,
    "face": "clean",
-   "brow": 5913122,
+   "brow": 7031342,
    "nose": 1.0,
    "jaw": 1.0
   },
   "facex": {
    "hs": {
-    "long": 0.85,
-    "heart": 0.5
+    "long": 1,
+    "heart": 0.4
    },
    "nt": {
     "x": 1,
@@ -567,13 +571,15 @@
     "I": 2,
     "O": -2
    },
-   "earK": 1.3,
-   "earOut": 0.55,
-   "cheekW": 0.9
+   "earK": 1.45,
+   "earOut": 0.65,
+   "cheekW": 0.9,
+   "eyeS": 0.9,
+   "eyeDx": 0.94
   },
   "headS": [
-   0.9,
-   1.2
+   0.86,
+   1.28
   ],
   "face": {
    "bU": 2,
@@ -589,7 +595,7 @@
    "skin": 15581338,
    "shirt": 949382,
    "trim": 15921906,
-   "hair": "buzz",
+   "hair": "short",
    "hairC": 2759956,
    "face": "stubble",
    "beardC": 2759956,
@@ -599,7 +605,8 @@
   },
   "facex": {
    "hs": {
-    "heart": 1
+    "heart": 1.4,
+    "long": 0.3
    },
    "nt": {
     "x": 0.9,
@@ -609,8 +616,8 @@
     "dy": -0.006,
     "bridge": 1
    },
-   "age": 1,
-   "eyeS": 0.7,
+   "age": 2,
+   "eyeS": 0.64,
    "eyeDx": 0.86,
    "iris": "brown",
    "b18": {
@@ -621,12 +628,17 @@
     "I": 4,
     "O": -2
    },
-   "stubA": 0.7,
+   "stubA": 1.0,
    "earK": 1.2,
    "earOut": 0.4,
-   "cheek": 1.4
+   "cheek": 1.0,
+   "cheekW": 0.88,
+   "jaw": 0.85
   },
-  "headS": null,
+  "headS": [
+   0.94,
+   1.1
+  ],
   "face": {
    "bU": 0,
    "mouth": "smirk",
@@ -711,7 +723,7 @@
     "z": 0.9
    },
    "age": 1,
-   "eyeS": 0.74,
+   "eyeS": 0.8,
    "iris": "dark",
    "eyeStyle": "bead",
    "b18": {
@@ -722,16 +734,17 @@
     "I": 6,
     "O": -2
    },
-   "mouth": 1.05,
-   "cheekW": 1.0
+   "mouth": 1.3,
+   "cheekW": 1.0,
+   "cheek": 1.6
   },
   "headS": [
    1.0,
    1.08
   ],
   "face": {
-   "bU": -2,
-   "mouth": "grin"
+   "bU": 2,
+   "mouth": "beam"
   }
  },
  "noppert": {
@@ -743,7 +756,7 @@
    "shirt": 15760412,
    "trim": 1316906,
    "hair": "short",
-   "hairC": 13214584,
+   "hairC": 15391136,
    "face": "clean",
    "brow": 10520650,
    "nose": 1.05,
@@ -752,7 +765,7 @@
   },
   "facex": {
    "hs": {
-    "long": 0.7
+    "long": 1
    },
    "nt": {
     "x": 0.9,
@@ -761,7 +774,7 @@
     "dy": -0.008
    },
    "age": 1,
-   "eyeS": 0.66,
+   "eyeS": 0.6,
    "eyeDx": 0.86,
    "iris": "blue",
    "irisK": 0.82,
@@ -773,13 +786,13 @@
     "I": 2,
     "O": -2
    },
-   "earK": 1.3,
-   "earOut": 0.5,
+   "earK": 1.4,
+   "earOut": 0.6,
    "cheekW": 1.02
   },
   "headS": [
-   0.9,
-   1.17
+   0.86,
+   1.24
   ],
   "face": {
    "bU": 0,
@@ -796,7 +809,7 @@
    "shirt": 3046706,
    "trim": 15921906,
    "hair": "short",
-   "hairC": 2759956,
+   "hairC": 2365455,
    "face": "stubble",
    "beardC": 2759956,
    "brow": 2759956,
@@ -805,7 +818,9 @@
   },
   "facex": {
    "hs": {
-    "round": 1
+    "round": 0.9,
+    "dchin": 1.5,
+    "wide": 0.5
    },
    "nt": {
     "x": 1,
@@ -813,7 +828,7 @@
     "z": 1
    },
    "age": 1,
-   "eyeS": 0.7,
+   "eyeS": 0.6,
    "iris": "dark",
    "b18": {
     "T": 22,
@@ -823,18 +838,18 @@
     "I": 4,
     "O": -2
    },
-   "stubA": 0.95,
-   "cheek": 1.5,
-   "cheekW": 1.0
+   "stubA": 0.7,
+   "cheek": 2.4,
+   "cheekW": 1.45
   },
   "headS": [
-   1.06,
+   1.14,
    0.95
   ],
   "face": {
    "bU": 0,
-   "mouth": "smile",
-   "mw": 0.62
+   "mouth": "smirk",
+   "mw": 0.6
   }
  }
 }
