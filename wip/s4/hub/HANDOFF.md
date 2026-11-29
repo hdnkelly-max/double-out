@@ -12,8 +12,8 @@ Experience, S4, 29 Nov. Hayden on the Circuit screen in town slice 1:
 - the tap targets' meaning.
 
 **Shots:**
-- `shots/before_*.png`: the live slice 1 at 390x844, captured headless with `cap.js`.
-- `shots/after_*.png`, plus `after_circuit_full.png` scrolled full length.
+- `screens/before_*.png`: the live slice 1 at 390x844, captured headless with `cap.js`.
+- `screens/after_*.png`, plus `after_circuit_full.png` scrolled full length.
 - `*_360.png` for 360x740.
 - Template: `hub_tpl.html`. Assets: venue art from `s3/assets/rb`, dart photos, and the v3 hero render from `V.heroShot`.
 

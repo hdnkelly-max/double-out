@@ -6,7 +6,7 @@ ChatGPT scored it **8.6 in round 1 and 9.1 in round 2 (APPROVE)**.
 
 - Prototype: https://claude.ai/artifact/5xN5MNBAaHzJf6wgd5hA8a (the slider scrubs weeks 1-52)
 - Board: https://claude.ai/artifact/U7FRPZx2oxRnSx7LqaeaJA#palace
-- Shots: `shots/week9.jpg`, `week23`, `week44` and `week52` (390 wide)
+- Shots: `screens/week9.jpg`, `week23`, `week44` and `week52` (390 wide)
 
 ## What's on it
 - **HUD**, plus a **season so far** row: titles, prize money this year and best finish. Engine reads these from `c.history`; `DEMO` stands in for it in the prototype.

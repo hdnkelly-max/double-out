@@ -6,7 +6,7 @@ Experience, S4. Hayden asked for "a redesign pass on the actual match screen, se
 
 - Before: live 4.37 captured headless at 390x844 (`cap.js`): pub, DPNZ and Palace, each at mid-leg, opponent throwing, checkout and match dart.
 - After: the same 3D frames (canvas-only captures) with the new information layer on top (`after_tpl.html`). Same numbers, so it is like for like.
-- Shots: `shots/before_*.jpg`, `shots/after_*.jpg`, `shots/ba_*.jpg` (before on top, after below), `shots/pair_*` (one state, side by side).
+- Shots: `screens/before_*.jpg`, `screens/after_*.jpg`, `screens/ba_*.jpg` (before on top, after below), `screens/pair_*` (one state, side by side).
 
 ## Rule zero: the throw is sacred
 
@@ -49,7 +49,7 @@ Experience, S4. Hayden asked for "a redesign pass on the actual match screen, se
 
 Hayden on Director's score-bug ladder (doc 93): "I don't like the chalkboard look but the other one is good." So:
 - **The pub chalkboard bug is dropped.**
-- **Every level uses the World Championship TV bug layout.** It replaces the scoreboard described above. Template: `after2_tpl.html`. Shots: `shots/v2/`.
+- **Every level uses the World Championship TV bug layout.** It replaces the scoreboard described above. Template: `after2_tpl.html`. Shots: `screens/v2/`.
 - **Levels differ only in colour, trim and event title.** The layout is the same everywhere.
 
 ### Layout (390 x ~140, top at 698 of 844; same footprint as v1)

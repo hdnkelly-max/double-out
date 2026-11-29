@@ -5,7 +5,7 @@
 ChatGPT scored the engine-driven boards **9.2 in round 1 (APPROVE) and 9.3 in round 2**.
 
 - Live demo: https://claude.ai/artifact/SRyW4sbUZBuzawafqhgWF4. It runs real `tc/formats.js` matches with a seeded thrower. Use Next visit, or the jump buttons to reach bust, leg/set/match dart, killer, group done or play-offs.
-- Shots: `shots/live_pairs_sets.jpg` and `shots/live_killer_cricket_group_league.jpg`.
+- Shots: `screens/live_pairs_sets.jpg` and `screens/live_killer_cricket_group_league.jpg`.
 
 ## API
 ```js

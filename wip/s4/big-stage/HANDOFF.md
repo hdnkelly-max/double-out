@@ -4,7 +4,7 @@ This covers how a match looks and sounds as you climb, from the Pub to Club, Ope
 
 - Storyboard: https://claude.ai/artifact/WqT9wkLvsEAns3Vtd4vK34
 - Board: https://claude.ai/artifact/B5shsWJcgkKpmWxi1tyV5w
-- Shots: `shots/*.jpg`
+- Shots: `screens/*.jpg`
 - ChatGPT scored round 1 **8.7** and round 2 **9.2 (APPROVE)**: progression 9.6, visual-first 9.3, respects the throw 9.7, buildable 8.3.
 - The only open P1 is proof: Engine must show input isolation and no frame cost on a real iPhone before release.
 

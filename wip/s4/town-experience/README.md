@@ -80,7 +80,7 @@ Apply the patches on top of the Director's `s4/town/ref/town-art.html` (branch d
 - **Walk-on:** a different sledge ("Back again, Hayden? Season 4, same old Fridge.") and "Lv 1 · S3 Club" under your name.
 - **4 taps** from load to the oche. Run `node back.js town2 x`.
 - **Career supplies:** `s3Summary` and the once-per-account flag (see living-circuit HANDOFF.md).
-- ChatGPT scored it **9.4 in round 1 and 9.5 in round 2 (approved, freeze)**. Shot: `shots/first_night_back.jpg`.
+- ChatGPT scored it **9.4 in round 1 and 9.5 in round 2 (approved, freeze)**. Shot: `screens/first_night_back.jpg`.
 
 ## Walking: never stuck (Hayden's playtest, 29 Nov)
 Hayden said: "I would get stuck behind cars, it should auto walk around them". This is fixed in the prototype. The code is in `nav_block.py`, which is applied inside `patch_town.py`.
