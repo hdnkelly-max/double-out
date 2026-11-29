@@ -80,7 +80,7 @@
     else if (f.dbl.att >= 30) out.push({ t: `${f.dbl.hit} of ${f.dbl.att} darts at a double this season (${Math.round(f.dbl.hit / f.dbl.att * 100)} %).`, s: `Circuit matches this season (${f.n} played)`, k: 'dbl' });
     const o = w && w.tonight.opp && w.tonight.opp.name, h = o && f.h2h[o];
     if (h && h[0] + h[1] >= 1) out.push({ t: h[1] > h[0] ? `${o.split(' ')[0]} has beaten you ${h[1]} of ${h[0] + h[1]}.` : h[0] > h[1] ? `You’ve beaten ${o.split(' ')[0]} ${h[0]} of ${h[0] + h[1]}.` : `You and ${o.split(' ')[0]} are ${h[0]} all.`, s: 'Your Circuit record against him', k: 'h2h' });
-    try { const r = window.TOPS_LIVING && o && TOPS_LIVING.rivalFor(o); if (r) out.push({ t: `${o.split(' ')[0]} is your ${r.kind === 'nemesis' ? 'nemesis' : r.kind === 'banker' ? 'banker' : 'shadow'}.`, s: 'Made from your results: ' + (TOPS_LIVING.RULE_TEXT[r.kind] || ''), k: 'rival' }); } catch (e) {}
+    try { const r = window.TOPS_LIVING && o && TOPS_LIVING.rivalFor(o); if (r) out.push({ t: `${o.split(' ')[0]} ${r.kind === 'emerging' ? 'is becoming a rival' : 'is your ' + (r.kind === 'nemesis' ? 'nemesis' : r.kind === 'banker' ? 'banker' : 'shadow')}.`, s: 'Made from your results: ' + (TOPS_LIVING.RULE_TEXT[r.kind] || ''), k: 'rival' }); } catch (e) {}
     return { tips: out, need: Math.max(0, 30 - f.dbl.att) }; }
   function honours() { const k = K() || {}; const t = (k.titles || []).slice(); return { club: t.filter(x => x.level === 1), all: t }; }
   function sponsorState() { try { const c = career(); if (typeof SPONSORS === 'undefined' || !c) return null; const cur = typeof sponsor === 'function' ? sponsor() : null;
