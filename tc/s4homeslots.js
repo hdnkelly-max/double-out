@@ -82,7 +82,7 @@
       rug: { x: .14, y: .8, w: .36, h: .13 }, oche: { x: cx - .1, y: oy, w: .2, h: .03 },
       surround: { x: cx - bw * .72, y: cy - bh * .72, w: bw * 1.44, h: bh * 1.44 }, board: { x: cx - bw * .4, y: cy - bh * .4, w: bw * .8, h: bh * .8 },
       deco: { x: cx - .045, y: Math.max(.03, bx[1] - .15), w: .09, h: .12 }, plant: { x: .29, y: .49, w: .075, h: .25 },
-      frames: { x: .5, y: .43, w: .16, h: .1 }, trophy: { x: sb[0], y: sb[1] - .02, w: sb[2] - sb[0], h: sb[3] - sb[1] + .04 },
+      frames: { x: cb[0] + .005, y: cb[1] + .01, w: cb[2] - cb[0] - .01, h: cb[3] - cb[1] - .02 },   /* your cards, framed, where the room keeps its cards */ trophy: { x: sb[0], y: sb[1] - .02, w: sb[2] - sb[0], h: sb[3] - sb[1] + .04 },
       light: { x: cx - .05, y: 0, w: .1, h: .09 } };
   }
 
@@ -130,8 +130,8 @@
       case 'flag': return `<span class="${cls} hs-flag" style="${box(r)}"><svg viewBox='0 0 60 40'><rect width='60' height='40' fill='#111'/><path d='M30 6c8 6 10 16 6 28-2-8-6-14-6-28zM30 6c-8 6-10 16-6 28 2-8 6-14 6-28z' fill='#e8e8e8'/></svg></span>`;
       case 'mirror': return `<span class="${cls} mirror" style="${box(r)}"><i>TOPS</i></span>`;
       case 'neon': return `<span class="${cls} neon" style="${box(r, `--c:${L.c}`)}"><b>180</b></span>`;
-      case 'light': return `<span class="s4hs-wash ${L.f}" style="--c:${L.c}"></span><span class="${cls} ${L.f}" style="${box(r, `--c:${L.c}`)}"></span>`;
-      case 'frames': { const cards = (window.__s4hhCards && window.__s4hhCards()) || []; return `<span class="${cls}" style="${box(r)}">${Array.from({ length: L.n || 3 }, (x, i) => `<i${cards[i] ? ` style="background-image:url(${asset('assets/cards/art/' + cards[i].id + '.webp')})"` : ''}></i>`).join('')}</span>`; }
+      case 'light': { const rr = L.f === 'strip' ? { x: r.x - .08, y: r.y + r.h + .03, w: r.w + .16, h: .012 } : r; return `<span class="s4hs-wash ${L.f}" style="--c:${L.c}"></span><span class="${cls} ${L.f}" style="${box(rr, `--c:${L.c}`)}"></span>`; }
+      case 'frames': { const cards = (window.__s4hhCards && window.__s4hhCards()) || []; return `<span class="${cls}" style="${box(r)}">${Array.from({ length: L.n || 3 }, (x, i) => `<i style="background-image:url(${asset(cards[i] ? 'assets/cards/art/' + cards[i].id + '.webp' : 'assets/cards/back.webp')})"></i>`).join('')}</span>`; }
       case 'shelf': return `<span class="${cls} lit" style="${box(r)}"></span>`;
       case 'glass': return `<span class="${cls} glass" style="${box(r)}"></span>`;
     }
@@ -151,7 +151,7 @@
   const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
-    const sw = !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
+    const sw = !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
     const tag = !it ? (s === 'equipped' ? 'On' : 'Free') : s === 'equipped' ? 'On' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
     const sel = SEL.pick === (it ? it.id : null);
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(it ? it.name : 'The room’s own')}, ${esc(tag)}">${sw}<span class="nm">${esc(it ? it.name : 'Room’s own')}</span><small>${esc(tag)}</small></button>`;
@@ -215,5 +215,5 @@
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) return TOPS_S4HOUSE.toast(m); } catch (e) {} }
   function refreshStrip() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  window.TOPS_HSLOT = { equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();

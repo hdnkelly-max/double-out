@@ -98,7 +98,7 @@
       : `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
     return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}${newMsg ? ' newmsg' : ''}" data-stage="${tier}" data-home="${id}">
       <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">${inside && window.TOPS_HSLOT ? TOPS_HSLOT.layers(id, tier) : ''}${inside ? KS.filter(k => sp[k] && sp[k].c).map(k => { const o = sp[k]; return `<span class="s4hh-glow s4hh-glow-${k}" aria-hidden="true" style="left:${(o.c[0] * 100).toFixed(2)}%;top:${(o.c[1] * 100).toFixed(2)}%;width:${(o.gr[0] * 200).toFixed(2)}%;height:${(o.gr[1] * 200).toFixed(2)}%"></span>`; }).join('') : ''}
-        ${inside ? `${at('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${at('cards', cards.length ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}` : ''}
+        ${inside ? `${at('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${at('cards', cards.length && !(window.TOPS_HSLOT && TOPS_HSLOT.equipped('frames')) ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}>
         ${inside ? KS.map(k => mk(k)).join('') : ''}</div></div>
       ${strip}${tn}</div>`;
