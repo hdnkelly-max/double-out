@@ -1,4 +1,18 @@
-# Season 4 launch-day runbook (Career, 30 Nov). Read with wip/s4/launch-plan.md (v3, ChatGPT 9.3)
+# Season 4 launch-day runbook v2 (Career, 30 Nov). Read with wip/s4/launch-plan.md (v3, ChatGPT 9.3)
+
+ChatGPT runbook review: v1 scored 8.8, "approve with amendments; hold migration A until the P1s close". v2 answers them:
+- the no-go rules;
+- full V1 SQL, including a real S3 write refused under player permissions;
+- the pause boundary tested (s4-launch-pause);
+- backups and an export;
+- Hayden as the canary;
+- old tabs;
+- fingerprints taken at the cut;
+- pause authority;
+- pinned commits;
+- post-pause SQL;
+- the all-clear;
+- the Hall of Fame sign-off.
 
 Every live database write goes to the Producer first, with the exact SQL below. Nothing here deletes data. Rollback never drops a Season 4 table and never reopens Season 3.
 
@@ -6,16 +20,30 @@ Every live database write goes to the Producer first, with the exact SQL below. 
 
 | Who | Job on the day |
 |---|---|
-| **Hayden** | OKs migration A. Pushes the game4.js launch edit (`wip/s4/game4_launch.patch`) before the day. Opens Season 4 first. |
-| **Producer** | Go / no-go at each gate. Posts the window to the mates. Approves, then runs (or OKs Career to run) every live SQL block. Can call a rollback alone. |
-| **Q&D** | Builds and releases: the launch release (LAUNCH_ON true) and the maintenance build (TOPS_MAINT=1). Runs the gates. Deploys to main. |
-| **Career** | Prepares the SQL. Runs the read-only checks. Watches inits and saves player by player. Calls a rollback when a trigger fires. |
-| **Engine** | On call for a client fix. Keeps the maintenance build current with the release. |
+| **Hayden** | Pushes the game4.js launch edit (`wip/s4/game4_launch.patch`) before the day. Signs off the Season 3 Hall of Fame rows. OKs migration A. Is the canary: plays first. |
+| **Producer** | Calls go / no-go at every gate. Posts the window, the pause and the all-clear to the mates. Runs every live SQL block (or OKs Career to run it). |
+| **Q&D** | Builds and releases the launch release (LAUNCH_ON true) and the maintenance build (TOPS_MAINT=1). Runs the gates. Deploys to main. |
+| **Career** | Prepares the SQL. Runs the read-only checks. Watches every player's init and saves. Raises a rollback when a trigger fires. |
+| **Engine** | On call for a client fix. Rebuilds the maintenance build with any release change. |
+
+**Pause authority:** anyone on the team may run the pause (block X) without approval when data is at risk. That's the only live write allowed without the Producer's OK. Every other trigger: Career or Q&D raises it, and the Producer decides.
+
+## No-go rules
+
+- **No migration A** until all of these are true:
+  - all five players confirmed a final "Saved";
+  - block P matches;
+  - the backup steps are done;
+  - the release and maintenance builds are both built from the pinned commit and pass their gates;
+  - Hayden signed off the Hall of Fame rows (staging copy).
+- **After migration A, any failed gate leaves the server in MAINTENANCE.** Nobody plays Season 4 and Season 3 stays closed. Fix forward, then carry on from the failed gate.
+- **No S4_ACTIVE** until block V1 is all green and the deployed release is verified on a phone.
+- **Times are guides, not deadlines.** GitHub Pages can be slow, and each step waits for its check.
 
 ## The day before (T-1)
 
-1. **Migration B on live** (additive, unused until launch). Producer runs `sql/s4/B_s4_namespace.sql` after the OK. Career then posts the read-only check: `tops_season` = `S3_ACTIVE`, the S3 functions' md5s unchanged, the S3 row fingerprints unchanged.
-2. **Tests green on the release candidate.** These are the launch tests (CI runs them on Postgres 17, the same as live):
+1. **Migration B on live** (additive, unused until launch). Producer runs `sql/s4/B_s4_namespace.sql` after the OK. Career posts block P: `S3_ACTIVE`, the S3 functions' md5s unchanged.
+2. **Tests green on the pinned release candidate.** The pinned commit is the launch commit, written into the release notes. CI runs the launch tests on Postgres 17, the same as live:
    - s4-launch-sql
    - s4-launch-flag
    - s4-launch-rollover
@@ -26,104 +54,151 @@ Every live database write goes to the Producer first, with the exact SQL below. 
    - s4-launch-e2e
    - s4-launch-rollback
    - s4-launch-maint
+   - s4-launch-pause
    - s4-launch-build
 3. **Hayden's game4.js edit is on src.** With LAUNCH_ON false the game is exactly today's: s4-launch-flag's "off" rows check this.
-4. **The maintenance build is prebuilt and kept** (Q&D):
-   - Build it: `TOPS_MAINT=1 node build.js` on the release commit, then copy the result to `maint/index.html` on a wip branch.
-   - Check it on a phone. It must show the Season 3 archive and the "Season 4 is paused" banner.
-5. **Device dry run on staging** (`TOPS_GAME4_LAUNCH=1` build, `?s4launch=1`):
-   - Phones: an iPhone and a Pixel.
-   - Accounts: an existing S3 player, a `?s4=1` tester, a signed-out guest, a guest who then signs in.
-   - Two phones signing in to one account at once.
-6. **Backups.** Producer confirms point-in-time recovery is on for the project and notes the time.
+4. **The maintenance build is prebuilt from the pinned commit** (Q&D):
+   - Build it: `TOPS_MAINT=1 node build.js`, kept on a wip branch ready to copy to main.
+   - On a phone it must show the Season 3 archive and the paused banner, with no way out from the address bar.
+5. **Device dry run on staging** (`TOPS_GAME4_LAUNCH=1`, `?s4launch=1`):
+   - Phones: iPhone and Pixel.
+   - Accounts:
+     - an existing S3 player;
+     - a `?s4=1` tester;
+     - a signed-out guest;
+     - a guest who then signs in.
+   - Two phones on one account at once.
+   - An old tab left open from the day before (see "old tabs").
+6. **Hall of Fame sign-off.**
+   - On the staging copy, run migration A and post the Season 3 rows: `select * from tops_history where season = 3`.
+   - Hayden signs them off player by player.
+   - Any test play to mark: Producer adds `tops_s3_provenance` rows (exact SQL from Career) before launch day.
 
 ## Launch (T0 = the start of the posted window)
 
-| When | Who | Step | Check before going on |
+| ~When | Who | Step | Must be true to go on |
 |---|---|---|---|
-| T-30 min | Producer | Post the window. Every mate finishes their match and sees "Saved". | Mates confirm. |
-| T-10 | Career | Run the read-only pre-check (block P below) and post it. | `S3_ACTIVE`, fingerprints as T-1. |
-| T0 | Producer (Hayden OK) | Run **migration A** (`sql/s4/A_close_s3.sql`). Season 3 closes and the state becomes `MAINTENANCE`. | Block V1: the archive hashes match, S3 writes are refused, Hall of Fame rows posted. |
-| T+5 | Q&D | Release: `tc/launch.js` `LAUNCH_ON = true` (one line). Run the gates, then deploy main. | The build gate passes (it refuses LAUNCH_ON without the game4 edit). |
-| T+10 | Q&D | Open the site on a phone. | A plain open shows Season 4. `?s4=0` shows the archive. No maintenance banner. |
-| T+12 | Producer | `select public.tops_season_set('S4_ACTIVE', 'launch');` | Returns ok. Block V2. |
-| T+15 | Hayden, then the mates | Open the game. | Career watches each init live (block W): one `tops_saves_s4` row per player, the `s4_init` event, no `s4_init_fail`. |
-| T+24 h | Career | Post the 24-hour report (block R). | |
+| T-30 min | Producer | Post the window. Every mate finishes their match, sees "Saved", then **closes the app fully** (home-screen apps too). | All five confirm. |
+| T-15 | Career | Block P. | `S3_ACTIVE`; counts and hashes recorded. |
+| T-10 | Producer | **Backups:** note the time as the recovery point; confirm point-in-time recovery retention ≥ 7 days; run block E (the export) and keep the file off the repo. | Done. |
+| T0 | Producer (Hayden OK) | Run **migration A** (`sql/s4/A_close_s3.sql`, pinned commit). Season 3 closes and the state becomes MAINTENANCE. | Block V1 all green. The fingerprints taken now are the cut-off baseline. |
+| ~T+5 | Q&D | Release: `tc/launch.js` `LAUNCH_ON = true` (one line, on the pinned commit). Run the gates, then deploy main. | The build gate passes (it refuses LAUNCH_ON without the game4 edit). |
+| ~T+10 | Q&D | Open the site on a phone (a fresh tab). | The menu shows the release version. A plain open shows Season 4. `?s4=0` shows the archive. No maintenance banner. |
+| ~T+12 | Producer | Block V2: `S4_ACTIVE`. | Returns ok. |
+| ~T+15 | **Hayden (canary)** | Open the game. Sign in. Play a match to the end. Make a purchase. Close the app fully, reopen, and check it's all there. | Block W: one `tops_saves_s4` row; `s4_init`, no `s4_init_fail`; `sv` going up; the reload shows the same bank and match. |
+| after the canary | The other four, one at a time | Open the game (fresh, app closed first) and check the version in the menu. | Block W after each player: an init, then saves. |
+| T+24 h | Career | Block R (the 24-hour report). | |
 
-## Rollback triggers (any one)
+**Old tabs:** a tab left open from before the release keeps the old game until it's closed. The server protects the data either way:
+- Season 3 is closed, so an old tab's save is refused and the player is told.
+- An old tab can't write Season 4.
+
+The window message and the all-clear both say to close the app fully. Each player checks the version in the menu. The dry run tries a stale tab on purpose.
+
+## Rollback triggers
 
 | Trigger | Response |
 |---|---|
-| Data at risk: a Season 4 save's `sv` goes down, `born4` changes, a save is replaced by another account's, or a Season 3 archive hash changes. | Pause at once. Producer or Career acts without waiting. |
-| A broken client: a blank screen, a crash loop, or a match that won't start, for any mate on a current phone. | Pause, then put up the maintenance build. |
-| Init failures: 2 or more players with `s4_init_fail`, or anyone stuck on "Can't reach the server" for 10+ minutes while the database is up. | Pause, then decide whether the client is broken. |
-| Saves: more than 3 `s4_save_err` in 15 minutes that aren't `stale` or `paused`, or a conflict copy stored for a player using one device. | Pause, then decide. |
+| **Data at risk:** any of these: <br>• a Season 4 `sv` goes down <br>• `born4` changes after init <br>• a save holds another account's data <br>• a Season 3 hash differs from the cut-off baseline <br>• V1 finds a missing or extra archive row | Pause at once (block X). Anyone may. |
+| **A broken client:** a blank screen, a crash loop, or a match that won't start, for any player on a current phone. | Pause, then put up the maintenance build. |
+| **Any reproducible init failure** (`s4_init_fail`, or "Can't reach the server" while the database is up) for any player. | Stop the rollout (nobody else opens). Pause if it repeats after one retry. |
+| **Any unexplained failed save** (`s4_save_err` that isn't `stale` or `paused`), or a conflict copy for a player using one device. | Stop the rollout. Investigate. Pause if it's not a network blip. |
 
-The call: Career or Q&D raises it, and the Producer confirms. When data is at risk, whoever sees it pauses first.
+With five players we watch every account, so one unexplained failure is enough to stop.
 
 ## Rollback steps
 
-1. **Pause (Producer):**
+1. **Pause (block X).** Then run block Y to check the pause holds:
+   - open clients stop saving and say "Season 4 is paused for a fix, your progress is safe";
+   - unsent progress stays on each phone;
+   - nobody new can start.
 
-   ```sql
-   select public.tops_season_set('S4_PAUSED', '<reason>');
-   ```
-
-   - Open clients stop saving and say "Season 4 is paused for a fix, your progress is safe".
-   - Unsent progress stays on each phone.
-   - Nobody new can start.
-2. **If the client is broken (Q&D):** deploy the prebuilt maintenance build to main. Everyone then gets:
-   - the Season 3 archive, read-only, with no way to get out of it from the address bar;
+   The pause waits for any save already in flight, so once it returns, nothing earlier can still land (s4-launch-pause).
+2. **If the client is broken (Q&D):** copy the prebuilt maintenance build to main. Everyone then gets:
+   - the Season 3 archive, read-only, with no way out of it from the address bar;
    - the paused banner.
 
    It never touches a phone's Season 4 progress. Tested by s4-launch-maint.
-3. **Tell the mates (Producer):** "Season 4 is paused for a quick fix. Your progress is safe on your phone and on the server. Don't clear your browser data. We'll say when it's back."
+3. **Tell the mates (Producer):** "Season 4 is paused for a quick fix. Your progress is safe on your phone and on the server. Don't clear your browser data or reinstall. We'll say when it's back."
 4. **Fix, then relaunch:**
-   1. Fix, test and get ChatGPT's review.
-   2. Q&D releases with LAUNCH_ON still true and checks it on a phone.
-   3. Producer runs `select public.tops_season_set('S4_ACTIVE', 'relaunch');`.
-   4. Phones send their waiting progress once (s4-launch-rollback and s4-launch-maint test this).
-5. **Never:**
+   1. Fix, run the tests and get ChatGPT's review.
+   2. Q&D releases (LAUNCH_ON still true) and checks the version on a phone.
+   3. Producer runs block Z.
+   4. Hayden canaries again: open, check that his waiting progress arrived, play, reload.
+   5. Then the others.
+
+   Phones send their waiting progress once (s4-launch-rollback, s4-launch-maint).
+5. **All-clear (Producer):** "Season 4 is back. Close the app fully and open it again. Check the version in the menu reads <version>."
+6. **Never:**
    - drop or truncate a `tops_*s4*` table;
    - reopen Season 3;
-   - copy an archive save back over anything;
+   - restore a backup over the live database;
+   - copy an archive save over anything;
    - run DELETE on saves.
 
-   Every fix moves forward on the one timeline.
+   Recovery from a backup goes to a separate project or branch and is read from there, so it never overwrites newer Season 4 progress. Every fix moves forward on the one timeline.
 
-## SQL blocks (all read-only unless marked)
+## SQL blocks (read-only unless marked)
 
-**P: pre-check (T-10).**
+**P: pre-check (T-15).**
 
 ```sql
-select state from public.tops_season;
+select state from public.tops_season;  -- S3_ACTIVE
 select count(*), md5(string_agg(user_id::text || data::text, '|' order by user_id)) from public.tops_saves_s3;
 select count(*), md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s3 t;
 select proname, md5(prosrc) from pg_proc where proname in ('tops_save3_put','tops_upsert3','tops_save4_put','tops_init4','tops_season_set') order by 1;
 ```
 
-**V1: after migration A.**
+**E: the Season 3 export (T-10).** Producer downloads the result as a file and keeps it private, off the repo. It holds the players' raw saves.
 
 ```sql
-select state from public.tops_season;  -- MAINTENANCE
-select (select count(*) from public.tops_saves_s3) live, (select count(*) from public.tops_saves_s3_final) final,
-  (select count(*) from public.tops_archive_meta where season = 3 and kind = 'save') meta;
-select count(*) from public.tops_archive_meta m join public.tops_saves_s3_final s on s.user_id = m.key
-  where m.kind = 'save' and m.md5 <> md5(coalesce(s.data::text, ''));  -- 0
-select who, tier, title, titles, worlds, t180, mixed from public.tops_history where season = 3 order by who;
+select jsonb_build_object('at', now(), 'saves', (select jsonb_agg(to_jsonb(s) order by s.user_id) from public.tops_saves_s3 s),
+  'players', (select jsonb_agg(to_jsonb(p) order by p.id) from public.tops_players_s3 p));
 ```
 
-**V2: after S4_ACTIVE.**
+**V1: after migration A.** Every query must give the expected result.
 
 ```sql
-select state, changed_at, note from public.tops_season;
-select count(*) from public.tops_saves_s4;
+select state from public.tops_season;                                                    -- MAINTENANCE
+-- the archive = the live tables, row for row (missing or extra keys show up; a plain join would hide them)
+select count(*) from public.tops_saves_s3 l full join public.tops_saves_s3_final f using (user_id)
+  where l.user_id is null or f.user_id is null or l.data is distinct from f.data;        -- 0
+select count(*) from public.tops_players_s3 l full join public.tops_players_s3_final f using (id)
+  where l.id is null or f.id is null or row(l.*)::text is distinct from row(f.*)::text;   -- 0
+select count(*) from public.tops_saves_s3_final s full join (select * from public.tops_archive_meta where season = 3 and kind = 'save') m on m.key = s.user_id
+  where s.user_id is null or m.key is null or m.md5 <> md5(coalesce(s.data::text, ''))
+     or m.sv is distinct from nullif(s.data ->> 'sv', '')::bigint;                         -- 0
+select count(*) from public.tops_players_s3_final p full join (select * from public.tops_archive_meta where season = 3 and kind = 'player') m on m.key = p.id
+  where p.id is null or m.key is null or m.md5 <> md5(row(p.*)::text);                     -- 0
+-- the cut-off baseline (record it; R compares against it)
+select md5(string_agg(user_id::text || data::text, '|' order by user_id)) from public.tops_saves_s3_final;
+select md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s3_final t;
+-- the Hall of Fame rows = the signed-off staging rows
+select who, tier, title, titles, worlds, t180, mixed from public.tops_history where season = 3 order by who nulls first, pid;
 ```
 
-**W: watch, every few minutes for the first hour.**
+V1 also includes a **Season 3 write attempt under a player's permissions** (marked as a write; it is rolled back, and the Producer runs it). Use Hayden's user id:
 
 ```sql
-select user_id, sv, data #>> '{born4,from}' as born, (data -> 's3sum') is not null as s3sum, updated_at
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"<hayden user id>","role":"authenticated"}', true);
+select public.tops_save3_put('{"sv": 999999}'::jsonb);  -- expect {"ok":false,"err":"season closed"} or the error 'season closed'
+update public.tops_saves_s3 set data = data where user_id = '<hayden user id>';  -- expect: permission denied / season closed
+rollback;
+```
+
+**V2 (marked: a write): open Season 4 (Producer).**
+
+```sql
+select public.tops_season_set('S4_ACTIVE', 'launch');
+select state, changed_at, note from public.tops_season;  -- S4_ACTIVE
+```
+
+**W: watch after each player, then every few minutes for the first hour.**
+
+```sql
+select user_id, sv, data -> 'born4' as born4, (data -> 's3sum') is not null as s3sum, created_at, updated_at
   from public.tops_saves_s4 order by updated_at desc;
 select user_id, reason, at from public.tops_s4_conflict order by at desc limit 20;
 select l.user_id, l.at, e ->> 'k' as kind, e -> 'd' as detail
@@ -132,11 +207,33 @@ select l.user_id, l.at, e ->> 'k' as kind, e -> 'd' as detail
   order by l.at desc;
 ```
 
+Career keeps each run's `(user_id, sv, born4)`. An `sv` lower than the last run, or a different `born4`, is a data trigger.
+
+**X (marked: a write): pause.** Anyone may run it when data is at risk.
+
+```sql
+select public.tops_season_set('S4_PAUSED', '<reason>');
+```
+
+**Y: after a pause.**
+
+```sql
+select state, changed_at, note from public.tops_season;  -- S4_PAUSED
+select user_id, sv, updated_at from public.tops_saves_s4 order by updated_at desc;  -- no updated_at after changed_at
+```
+
+**Z (marked: a write): relaunch.**
+
+```sql
+select public.tops_season_set('S4_ACTIVE', 'relaunch: <fix>');
+select state from public.tops_season;  -- S4_ACTIVE
+```
+
 **R: the 24-hour report.**
 
 - Inits by source (`born4.from`): archive, none or local.
 - Stale rejections (`s4_conflict`, `s4_adopt` with why=conflict) and `s4_save_err`.
 - Conflict copies stored.
 - Init failures.
-- Season 3 hashes: block P again, plus the `_final` tables. Unchanged since migration A.
-- Season 4 rows = the players who opened the game.
+- Season 3: the two `_final` hashes equal the V1 cut-off baseline, and the live S3 tables still equal the archive (V1's full joins return 0).
+- Season 4 rows = the players who opened the game, each with an `sv` that only went up.
