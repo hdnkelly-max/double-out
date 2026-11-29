@@ -128,6 +128,31 @@ begin
 end $$;
 revoke all on function public.tops_s4_seed_ok(jsonb, uuid) from public, anon, authenticated;
 
+-- a save the game can load (ChatGPT impl r1 P1-5): the shape every Season 4 save has, so a truncated or wrong payload can't replace a
+-- career. Not every dart or trophy: the fields the game needs to load and the Circuit's spine. null = fine, else why not.
+create or replace function public.tops_s4_save_ok(p jsonb) returns text language plpgsql immutable set search_path = '' as $$
+declare c jsonb := p -> 'career'; k jsonb;
+begin
+  if p is null or jsonb_typeof(p) <> 'object' then return 'not an object'; end if;
+  if octet_length(p::text) > 1500000 then return 'too big'; end if;
+  if coalesce(p ->> 'schema4', '') <> '1' then return 'schema'; end if;
+  if jsonb_typeof(p -> 'composure') is distinct from 'number' then return 'composure'; end if;      -- game4 loads a save only with a number here
+  if jsonb_typeof(p -> 'season') is distinct from 'number' then return 'season'; end if;
+  if jsonb_typeof(p -> 'look') is distinct from 'object' then return 'look'; end if;
+  if p ? 'name' and jsonb_typeof(p -> 'name') not in ('string', 'null') then return 'name'; end if;
+  if c is null or jsonb_typeof(c) = 'null' then return null; end if;                                -- no career yet (a fresh save) is fine
+  if jsonb_typeof(c) <> 'object' then return 'career'; end if;
+  k := c -> 'circuit';
+  if k is null or jsonb_typeof(k) = 'null' then return null; end if;
+  if jsonb_typeof(k) <> 'object' then return 'circuit'; end if;
+  if jsonb_typeof(k -> 'level') is distinct from 'number' or (k ->> 'level')::numeric not between 0 and 6 then return 'circuit.level'; end if;
+  if jsonb_typeof(k -> 'week') is distinct from 'number' or (k ->> 'week')::numeric < 1 then return 'circuit.week'; end if;
+  if jsonb_typeof(k -> 'bank') is distinct from 'number' then return 'circuit.bank'; end if;
+  if jsonb_typeof(k -> 'history') is distinct from 'array' then return 'circuit.history'; end if;
+  return null;
+end $$;
+revoke all on function public.tops_s4_save_ok(jsonb) from public, anon, authenticated;
+
 create or replace function public.tops_init4(p_seed jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); st text; bad text; r record; made boolean := false;
 begin
@@ -136,7 +161,7 @@ begin
   if st is distinct from 'S4_ACTIVE' then return jsonb_build_object('ok', false, 'err', case when st = 'S4_PAUSED' then 'paused' else 'not open' end, 'state', st); end if;
   select s.sv, s.data into r from public.tops_saves_s4 s where s.user_id = uid;
   if found then return jsonb_build_object('ok', true, 'created', false, 'sv', r.sv, 'data', r.data); end if;   -- a retry or a racing device: the save that exists
-  bad := public.tops_s4_seed_ok(p_seed, uid);
+  bad := coalesce(public.tops_s4_seed_ok(p_seed, uid), public.tops_s4_save_ok(p_seed));
   if bad is not null then return jsonb_build_object('ok', false, 'err', 'bad seed', 'why', bad); end if;
   -- the Season 3 summary in a seed is always the server's own (the frozen archive), never what the client sent
   if p_seed #>> '{born4,from}' = 'archive' then p_seed := jsonb_set(p_seed, '{s3sum}', public.tops_s3_mine() -> 'summary'); else p_seed := p_seed - 's3sum'; end if;
@@ -147,16 +172,19 @@ begin
 end $$;
 
 create or replace function public.tops_save4_put(p_data jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); st text; base bigint; nv bigint; r record;
+declare uid uuid := auth.uid(); st text; base bigint; nv bigint; r record; bad text;
 begin
   if uid is null then return jsonb_build_object('ok', false, 'err', 'signed out'); end if;
   st := public.tops_s4_open();
   if st is distinct from 'S4_ACTIVE' then return jsonb_build_object('ok', false, 'err', case when st = 'S4_PAUSED' then 'paused' else 'not open' end, 'state', st); end if;
-  if p_data is null or jsonb_typeof(p_data) <> 'object' or coalesce(p_data ->> 'schema4', '') <> '1' or octet_length(p_data::text) > 1500000 then
-    return jsonb_build_object('ok', false, 'err', 'bad save'); end if;
+  bad := public.tops_s4_save_ok(p_data);
+  if bad is not null then return jsonb_build_object('ok', false, 'err', 'bad save', 'why', bad); end if;
   base := nullif(p_data ->> 'base', '')::bigint;
   if base is null then return jsonb_build_object('ok', false, 'err', 'no base'); end if;
-  update public.tops_saves_s4 s set sv = s.sv + 1, data = jsonb_set(p_data - 'base', '{sv}', to_jsonb(s.sv + 1)), updated_at = now()
+  -- the server's own fields stay the server's: the Season 3 summary and the birth stamp are carried from the stored save, whatever was sent
+  update public.tops_saves_s4 s set sv = s.sv + 1,
+      data = jsonb_set((p_data - 'base' - 's3sum' - 'born4') || jsonb_strip_nulls(jsonb_build_object('s3sum', s.data -> 's3sum', 'born4', s.data -> 'born4')), '{sv}', to_jsonb(s.sv + 1)),
+      updated_at = now()
     where s.user_id = uid and s.sv = base returning s.sv into nv;
   if nv is not null then return jsonb_build_object('ok', true, 'sv', nv); end if;
   select s.sv, s.data into r from public.tops_saves_s4 s where s.user_id = uid;

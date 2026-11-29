@@ -68,7 +68,10 @@ insert into public.tops_archive_meta (season, cut_at, migration, commit, kind, k
 -- Seasons 1-2 exactly as before (new columns null). Season 3: every player with a frozen save (the authority) joined to their leaderboard
 -- row by the save's own leaderboard id, plus anyone on the leaderboard without a save. titles = Season 3 events only; mixed = test play
 -- (the save's markers or the sign-off); missing values null. Column names follow tc/living.js hallOfFame (t180, hf, titles, worlds).
-create table public.tops_hof_s3 (who text, name text, tier int, title text, best_avg numeric, best_leg int, matches int, titles int, worlds text, t180 int, hf int, mixed boolean);
+-- pid = a stable, opaque player id for Season 3 (an md5 of the account or leaderboard id: two players with one name stay two players).
+-- Sources per field: the frozen SAVE is the authority for titles, Worlds, level and matches; the leaderboard row (the same player's own
+-- uploads) supplies what the save doesn't hold: best average, highest checkout, 180s and the best leg it validated (falling back to the save's).
+create table public.tops_hof_s3 (who text, name text, tier int, title text, best_avg numeric, best_leg int, matches int, titles int, worlds text, t180 int, hf int, mixed boolean, pid text);
 alter table public.tops_hof_s3 enable row level security;
 revoke all on public.tops_hof_s3 from anon, authenticated;
 create or replace function public.tops_hof_s3_refresh() returns int language plpgsql security definer set search_path = '' as $$
@@ -81,13 +84,13 @@ begin
       coalesce(pl.best_leg, (sm.j ->> 'bestLeg')::int), coalesce(pl.matches, nullif(coalesce((s.data #>> '{career,wins}')::int, 0) + coalesce((s.data #>> '{career,losses}')::int, 0), 0)),
       (sm.j ->> 'titles')::int, sm.j ->> 'worldsFurthest',
       coalesce(nullif(pl.t180, 0), nullif((sm.j ->> 'n180')::int, 0)), nullif(pl.hf, 0),
-      public.tops_s3_mixed(s.user_id, s.data)
+      public.tops_s3_mixed(s.user_id, s.data), md5('u:' || s.user_id::text)
     FROM public.tops_saves_s3_final s
     CROSS JOIN LATERAL (SELECT public.tops_s3_summary(s.data) AS j) sm
     LEFT JOIN public.tops_players_s3_final pl ON pl.id::text = (s.data #>> '{lb,id}')
    WHERE coalesce((sm.j ->> 'events')::int, 0) > 0 OR coalesce(pl.matches, 0) > 0
   UNION ALL
-  SELECT pl.name, pl.name, pl.tier, nullif(pl.title, ''), nullif(pl.best_avg, 0), pl.best_leg, pl.matches, NULL::int, NULL::text, nullif(pl.t180, 0), nullif(pl.hf, 0), NULL::boolean
+  SELECT pl.name, pl.name, pl.tier, nullif(pl.title, ''), nullif(pl.best_avg, 0), pl.best_leg, pl.matches, NULL::int, NULL::text, nullif(pl.t180, 0), nullif(pl.hf, 0), NULL::boolean, md5('l:' || pl.id::text)
     FROM public.tops_players_s3_final pl
    WHERE pl.matches > 0 AND NOT EXISTS (SELECT 1 FROM public.tops_saves_s3_final s WHERE (s.data #>> '{lb,id}') = pl.id::text);
   get diagnostics n = row_count; return n;
@@ -98,15 +101,15 @@ select public.tops_hof_s3_refresh();
 create or replace view public.tops_history as
  SELECT CASE tops_players_preseason1.name WHEN 'Leemus'::text THEN 'Lee McKenzie'::text WHEN 'PhillipCallard'::text THEN 'Phillip Callard'::text ELSE tops_players_preseason1.name END AS who,
     1 AS season, tops_players_preseason1.name, tops_players_preseason1.tier, NULL::text AS title, tops_players_preseason1.best_avg, tops_players_preseason1.best_leg, tops_players_preseason1.matches,
-    NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed
+    NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed, NULL::text AS pid
    FROM public.tops_players_preseason1 WHERE (tops_players_preseason1.matches > 0)
 UNION ALL
  SELECT tops_players_preseason3.name AS who, 2 AS season, tops_players_preseason3.name, tops_players_preseason3.tier, tops_players_preseason3.title, tops_players_preseason3.best_avg,
     tops_players_preseason3.best_leg, tops_players_preseason3.matches,
-    NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed
+    NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed, NULL::text AS pid
    FROM public.tops_players_preseason3 WHERE (tops_players_preseason3.matches > 0)
 UNION ALL
- SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg, h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed FROM public.tops_hof_s3 h;
+ SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg, h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed, h.pid FROM public.tops_hof_s3 h;
 revoke all on public.tops_history from anon, authenticated; grant select on public.tops_history to anon, authenticated;
 
 update public.tops_season set state = 'MAINTENANCE', changed_at = now(), note = 'migration A: Season 3 closed and archived' where id = 1;

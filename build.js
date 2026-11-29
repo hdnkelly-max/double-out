@@ -61,7 +61,10 @@ const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css'
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
 /* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
    Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
-const s4lh=fs.existsSync('tc/launch.js')?`<script>${fs.readFileSync('tc/launch.js','utf8')}</script>\n`:'';
+let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
+/* fail closed (ChatGPT impl r1 P1-6): tools/launch/game4_launch.js gate() */
+if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1');
+const s4lh=launchSrc?`<script>${launchSrc}</script>\n`:'';
 const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
 const page0=upd+head+envs+dg+body+s4lh+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4l+s4+mu+tn;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
