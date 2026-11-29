@@ -25,13 +25,13 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
   const card = () => p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, c = sr.getElementById('card'); return { sheet: TOWN.state().sheet, text: c.textContent.replace(/\s+/g, ' ').trim(), acts: [...c.querySelectorAll('[data-a]')].map(b => b.dataset.a + (b.dataset.h || b.dataset.c ? ':' + (b.dataset.h || b.dataset.c) : '')),
     lad: [...c.querySelectorAll('.hl')].map(e => e.className.replace('hl ', '')), tx: (c.querySelector('.hin') || {}).style ? c.querySelector('.hin').style.transform : null, cups: c.querySelectorAll('.cup').length,
     wide: [...c.querySelectorAll('*')].filter(e => !e.closest('.hin') && (() => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; })()).length }; });
-  const home = async () => { await p.evaluate(() => { TOWN.G.dismissed = null; const P = TOWN.PLACES.flat; TOWN.player.position.set(P.trig.x, 0, P.trig.z); }); for (let i = 0; i < 24 && (await p.evaluate(() => TOWN.state().sheet)) !== 'door:flat'; i++) await p.waitForTimeout(250); return card(); };
+  const home = async () => { await p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot; if (TOWN.state().sheet) { const x = sr.querySelector('#card [data-a="close"]'); if (x) x.click(); } }); await p.waitForTimeout(300); await p.evaluate(() => { TOWN.G.dismissed = null; const P = TOWN.PLACES.flat; TOWN.player.position.set(P.trig.x, 0, P.trig.z); if (window.TOWN_NAV) { TOWN_NAV.setGoal([P.trig], 'flat'); TOWN_NAV.sim(.5); } }); for (let i = 0; i < 24 && (await p.evaluate(() => TOWN.state().sheet)) !== 'door:flat'; i++) await p.waitForTimeout(250); return card(); };
   const bank = () => p.evaluate(() => career().bank), tier = () => p.evaluate(() => TOPS_HOME.card(career()).tier);
   try {
     o.landed = await waitOpen(true); await p.waitForTimeout(2000);
     // 1. the shack, $60 in the bank: the flat is $60 but the tour money ($10) stays, so no Move in yet, and the card says why
     o.c0 = await home(); await p.waitForTimeout(800); await shot('home_0_shack');
-    if (o.c0.sheet !== 'door:flat' || !/Run-down shack/.test(o.c0.text) || o.c0.lad.join() !== 'home,next,locked,locked,locked,locked,locked' || !/Saving for ?Rented flat · \$60/.test(o.c0.text) || o.c0.acts.some(a => /^movein/.test(a)) || !/your tour money stays/i.test(o.c0.text) || o.c0.wide)
+    if (o.c0.sheet !== 'door:flat' || !/Run-down shack/.test(o.c0.text) || o.c0.lad.join() !== 'home,next,locked,locked,locked,locked,locked' || !/Saving for ?Rented flat · \$60/.test(o.c0.text) || o.c0.acts.some(a => /^movein/.test(a)) || !/kept for your next two events/i.test(o.c0.text) || o.c0.wide)
       fail.push('shack card ' + JSON.stringify(o.c0).slice(0, 600));
     o.art0 = [...new Set(art)]; if (o.art0.some(a => !/home_(props|ext_shack|int_shack|ext_flat)$/.test(a))) fail.push('loaded more home art than the current and next home: ' + o.art0.join(','));
     // the trophies pan
@@ -54,6 +54,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
       await tap('[data-a="movein"]'); await tap('[data-a="hgo"]'); await p.waitForTimeout(400); await waitOpen(true); await p.waitForTimeout(2500);
       const st = await p.evaluate(() => ({ sheet: TOWN.state().sheet, calls: TOWN.state().calls, tris: TOWN.state().tris })); o['st_' + id] = st;
       if (st.sheet !== 'door:flat' || !(st.calls <= 32) || !(st.tris <= 150000)) fail.push(`street at the ${id}: ` + JSON.stringify(st));
+      // the bigger houses don't block the walk: every door is reachable on foot, and your own door isn't inside the house
+      if (id === 'lifestyle' || id === 'beach') { const wk = await p.evaluate(() => { const N = window.TOWN_NAV, P = TOWN.PLACES, bad = []; const blocked = N.blocked(P.flat.trig.x, P.flat.trig.z);
+          for (const k of Object.keys(P)) { N.tapWorld(P[k].trig.x, P[k].trig.z); let t = 0; while (N.state().path && t < 40) { N.sim(.25); t += .25; } const q = N.state(), d = Math.hypot(q.pos.x - P[k].trig.x, q.pos.z - P[k].trig.z); if (d > 1.2) bad.push(k + ':' + d.toFixed(1)); }
+          return { bad, blocked }; }); o['walk_' + id] = wk; if (wk.bad.length || wk.blocked) fail.push(`walking at the ${id}: ` + JSON.stringify(wk)); }
       if (id === 'villa' || id === 'beach') { await tap('[data-a="close"]'); await p.waitForTimeout(600); await shot('home_street_' + id); await home(); await shot('home_card_' + id); }
     }
     // the mansion is a World Champion's: never offered without the Worlds
@@ -66,7 +70,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
   } catch (e) { fail.push('threw: ' + e.message); }
   o.pe = pe.slice(0, 3); if (pe.length) fail.push('page errors ' + pe.slice(0, 2).join(' | '));
   await b.close(); srv.close();
-  console.log(JSON.stringify(o).slice(0, 2500));
+  console.log(JSON.stringify(o, (k, v) => k === 'text' ? String(v).slice(0, 90) : v).slice(0, 4000));
   console.log(fail.length ? 's4-town-home FAIL: ' + fail.join('; ') : 's4-town-home PASS (shack card, tour money kept, only the current/next home art loaded, trophy pan, move in + moment, street rebuilt at 5 tiers within budget, upgrade, mansion needs the Worlds, car, board -> practice)');
   process.exit(fail.length ? 1 : 0);
 })();

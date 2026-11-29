@@ -131,7 +131,7 @@ $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[HV];se
 HOME_UI = r"""/* ---------- the home ladder (slice 3): your place, the next place, what's inside. Career's tc/home.js (via API.T) does every rule and
    price; Director's home art: the interior of the home you live in (board + TV, pan to the trophies), the exterior of the next one, the
    upgrade props. Looks only: nothing here touches a throw. Moving in, or a new car in the drive, rebuilds the street (the facade is baked). */
-const HSHORT={shack:'Shack',flat:'Flat',villa:'Villa',bungalow:'Bungalow',lifestyle:'Block',beach:'Beach',mansion:'Mansion'};
+const HSHORT={shack:'Shack',flat:'Flat',villa:'Villa',bungalow:'Bung.',lifestyle:'Block',beach:'Beach',mansion:'Mansion'};
 const CATN={board:'Board',lighting:'Lighting',cabinet:'Trophies',car:'In the drive'};
 const kmoney=n=>n>=1000?'$'+(n%1000?(n/1000).toFixed(1):n/1000)+'k':'$'+n;
 function propImg(id,sz){const p=HART.props[id];if(!p)return '';const[x,y,w,h]=p.px,A=HART.atlas;return `<span class="pp" style="width:${sz}px;height:${sz}px"><i style="background-image:url(${AU('art/home/home_props.webp')});width:${Math.round(sz*Math.min(1,p.aspect))}px;height:${Math.round(sz/Math.max(1,p.aspect))}px;background-size:${A[0]/w*100}% ${A[1]/h*100}%;background-position:${x/(A[0]-w)*100}% ${y/(A[1]-h)*100}%"></i></span>`}
@@ -148,7 +148,7 @@ function home(res){const v=API.T.homeView();if(!v){doorCard('dairy');return}G.ne
   const sv=nx&&nx.price?Math.max(0,Math.min(1,v.spendable/nx.price)):0;
   const nxH=nx?`<div class="lbl"><span>Saving for</span><span>${esc(nx.n)} · ${money(nx.price)}</span></div>
     <div class="hnx"><div class="hext" style="background-image:url(${AU('art/home/home_ext_'+nx.id+'.webp')})"></div><div><p class="vl">${esc(nx.s)}.</p>
-    <div class="sav"><i style="width:${Math.round(sv*100)}%"></i></div><small class="svl">${nx.canBuy?`${money(v.bank)} in the bank · ${money(v.bank-nx.price)} after · tour money kept`:esc(nx.why||'')}</small></div></div>
+    <div class="sav"><i style="width:${Math.round(sv*100)}%"></i></div>${nx.canBuy?`<small class="svl">${money(v.bank)} in the bank · ${money(v.bank-nx.price)} after · ${money(v.reserve)} kept for your next two events</small>`:/more/.test(nx.why||'')?`<b class="svb">${money(Math.max(0,nx.price-v.spendable))} more to move in</b><small class="svl">${money(v.reserve)} kept for your next two events</small>`:`<b class="svb">${esc(nx.why||'')}</b>`}</div></div>
     ${nx.canBuy?`<div class="foot"><button class="btn2" data-a="movein" data-h="${nx.id}">Move in · ${money(nx.price)}<small>${money(v.bank)} → ${money(v.bank-nx.price)} · looks only, every dart throws the same</small></button></div>`:''}`
     :`<p class="vl">The top of the ladder. Nowhere bigger to go.</p>`;
   const ups=v.items.map(it=>{const n=it.next;return `<div class="up"><span class="upi">${propImg(it.prop,44)}</span><span class="upt"><small>${CATN[it.cat]||it.cat}</small><b>${esc(it.now)}</b>${n?`<span class="upn">Next: ${esc(n.n)}</span>`:'<span class="upn">The best there is</span>'}</span>
@@ -156,14 +156,14 @@ function home(res){const v=API.T.homeView();if(!v){doorCard('dairy');return}G.ne
   show(`${homeHero(v)}<div class="vb">${res?`<div class="res">${esc(res)}</div>`:''}
     <div class="acts">${act('hpractice','board','Practice','The board · your drills')}${act('form','people','Form guide','The TV · your numbers')}</div>
     <div class="hlad">${lad}</div>${nxH}
-    <div class="lbl" style="margin-top:14px"><span>Inside</span><span>looks only · moves house with you</span></div><div class="ups">${ups}</div>
+    <div class="hsec"><h4>Inside your home</h4><small>Cosmetic upgrades move with you</small></div><div class="ups">${ups}</div>
     <div class="note">${ICON['info']}Money from the Circuit. Your tour money (${money(v.reserve)}, two trips) always stays in the bank.</div><button class="gh" data-a="close">Back to the street</button></div>`,'door:flat');
   requestAnimationFrame(()=>homePan('b'))}
 /* the move-in moment: the whole house in a gold frame, your face and the key; then the street is rebuilt with your new place on it */
-function moveIn(id){const r=API.T.moveIn(id);if(!r.ok){toast(r.why);return}const t=HART.tiers.find(x=>x.id===id),me=API.me();
+function moveIn(id){const r=API.T.moveIn(id);if(!r.ok){toast(r.why);return}ST=API.week2()||ST;setHud();const t=HART.tiers.find(x=>x.id===id),me=API.me();
   show(`<div class="movein"><div class="mif" style="background-image:url(${AU('art/home/home_ext_'+id+'.webp')})"></div>
     <div class="mik">${me?`<img alt="" src="${me}">`:''}<span class="key">${ICON['home']}</span></div><p class="mit">Welcome home</p><h3>${esc(r.home)}</h3>
-    <p class="vl">${money(r.price)} paid. ${money(r.bank)} left in the bank.</p><div class="foot"><button class="btn2" data-a="hgo">Go inside<small>Your new place on the street</small></button></div></div>`,'movein')}
+    <p class="vl">${money(r.price)} paid. ${money(r.bank)} left in the bank.</p><div class="foot"><button class="btn2" data-a="hgo">Go inside<small>See your new home</small></button></div></div>`,'movein')}
 """
 
 # Director doc 91 s2 massing presets: low (shack, flat) / pitched (villa, bungalow) / wide and low (lifestyle) / tall and articulated
@@ -183,12 +183,13 @@ HOME_CSS = r"""
 .hint2 .pan{position:absolute;right:10px;bottom:12px;z-index:2;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,12,.72);color:#f4f1ea;font:700 12px/1 var(--hb);cursor:pointer}.hint2 .pan svg{width:16px;height:16px;color:#e9c46a}
 .hlad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .hl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:10px;background:#1e2026;border:1.5px solid transparent;min-width:0}
-.hl b{font:800 15px/1 var(--hd);color:#a9a7a2}.hl span{font:700 9.5px/1.1 var(--hb);color:#cfcdc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hl small{font:700 10px/1 var(--hb);color:#a9a7a2;white-space:nowrap}
-.hl.home{border-color:#f4f1ea;background:#2a2c33}.hl.home b,.hl.home small{color:#fff}.hl.owned b{color:#7fd69a}.hl.next{border-color:var(--gold)}.hl.next small{color:var(--gold)}.hl.locked{opacity:.55}
+.hl b{font:800 15px/1 var(--hd);color:#92929c}.hl span{font:700 9.5px/1.1 var(--hb);letter-spacing:-.2px;color:#cfcdc8;text-align:center;white-space:nowrap}.hl small{font:700 10.5px/1 var(--hb);color:#92929c;white-space:nowrap}
+.hl.home{border-color:#f4f1ea;background:#2a2c33}.hl.home b,.hl.home small{color:#fff}.hl.owned b{color:#7fd69a}.hl.next{border-color:var(--gold)}.hl.next small{color:var(--gold)}.hl.locked span{color:#92929c}.hl.home span{color:#fff}.hl.owned span,.hl.owned small{color:#7fd69a}
 .hnx{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.hnx .vl{margin:0 0 8px;font-size:13px}
 .hext{height:80px;border-radius:10px;background:#1e2026 center/contain no-repeat}
 .sav{height:8px;border-radius:4px;background:#2a2c33;overflow:hidden}.sav i{display:block;height:100%;background:var(--gold);border-radius:4px}
-.svl{display:block;margin-top:6px;font:600 12px/1.3 var(--hb);color:#a9a7a2}
+.svl{display:block;margin-top:4px;font:600 12px/1.3 var(--hb);color:#a9a7a2}.svb{display:block;margin-top:8px;font:800 14px/1.2 var(--hb);color:#f4f1ea}
+.hsec{margin-top:14px;display:flex;flex-direction:column;gap:3px}.hsec h4{margin:0;font:800 22px/1 var(--hd);text-transform:uppercase;letter-spacing:.3px}.hsec small{font:600 12px/1.2 var(--hb);color:#a9a7a2}
 .ups{display:flex;flex-direction:column;gap:8px}
 .up{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#1e2026}
 .upi{width:52px;height:52px;border-radius:10px;background:#2a2c33;display:grid;place-items:center}
@@ -340,6 +341,7 @@ def make(h, assets):
     # leaks onto window become locals (TOWN_NAV stays: the walk test drives it; close() clears it)
     js = re.sub(r'window\.(__\w+|TOWN_(?!NAV\b)\w+)', r'W.\1', js)
     js = R(js, 'location.search', 'QS', js.count('location.search'))
+    js = R(js, "ART_M.homeM.color.setHex(t.fac)", "ART_M.homeM.color.setHex(t.fac).multiplyScalar(.9)", what='home dim')
     # the car in the drive comes from the save (Career's home upgrades), not the query string
     js = R(js, "cq=(QS.match(/car=(\\w+)/)||[])[1]||DEFCAR[tid]", "cq=API.week.car||DEFCAR[tid]", what='car')
     # Director doc 91 section 2 (ChatGPT P2): the box behind the facade changes shape with the tier, inside the one merged draw call
