@@ -178,5 +178,97 @@
   @media (prefers-reduced-motion:reduce){#s4Ft .rg{animation:none}}`;
   document.head.appendChild(ftCss);
 
+  /* ---------- 6 one reward screen after a result (replaces the forced level-up stat picks and the card queue) ----------
+     After the Match result's Continue (the game's afterResult, once its own chat messages are done): one screen with how the night went,
+     the level ring (XP this match, levels gained), skill points banked (spent in Locker whenever you like: the forced pick never comes
+     back), the unlock, card picks (they open after your third match, win or lose), the prize and the next opponent, and one red button:
+     the next round (the game's own Play next: the walk-on), or next league night after a loss. 'Back to town' is the game's own way on.
+     Banked points, picks and the card intro live in the save that already syncs; nothing is lost by waiting. */
+  const MATCHES = () => { try { const c = career(); return ((c && c.wins) || 0) + ((c && c.losses) || 0); } catch (e) { return 0; } };
+  window.TOPS_S4_CARDGATE = () => !(new URLSearchParams(location.search).get('s4rw') === '1') || MATCHES() >= 3;   /* WIP: the gate only with ?s4rw=1 */
+  const RW = { at: null };   // the level and XP when the match began
+  const xpTot = (lv, xp) => { let t = xp || 0; try { for (let i = 1; i < lv; i++) t += C3.lvNeed(i); } catch (e) {} return t; };
+  if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const v = window.C3 && C3.V3 && C3.V3(); RW.at = v ? { lv: v.lv, xp: v.xp } : null; } catch (e) {} return _bm.apply(this, arguments); }; }
+  const roundName = r => { try { return window.TOPS_S3_ROUND ? TOPS_S3_ROUND(r) : r; } catch (e) { return r; } };
+  function rewardData(L) {
+    const c = career(), v = window.C3 && C3.V3 ? C3.V3() : null, E = window.TOPS_CIRCUIT, S3 = window.TOPS_S3, r3 = L.s3res || {};
+    const at = RW.at || (v ? { lv: v.lv, xp: v.xp } : { lv: 1, xp: 0 }), lv1 = v ? v.lv : at.lv, gained = Math.max(0, xpTot(lv1, v && v.xp) - xpTot(at.lv, at.xp));
+    let need = 1; try { need = C3.lvNeed(lv1); } catch (e) {}
+    const k = c && c.circuit, ev = (L.s3 && E && E.eventOf(L.s3.id)) || null, me = L.p[0] || {}, op = L.p[1] || {};
+    let unl = null; for (let x = at.lv + 1; x <= lv1; x++) { try { const rr = C3.rewardAt(x); if (rr && rr.k !== 'cash') { unl = rr; break; } } catch (e) {} }
+    let picks = 0; try { picks = TC_API.openPicks().length; } catch (e) {}
+    let bank = 0; try { bank = (save.st2 && save.st2.bank) || 0; } catch (e) {}
+    let nxt = null; try { const vw = S3.view(); if (r3.next && vw && vw.live && vw.live.opp) { const o = vw.live.opp, no = E.nextOpp(k); nxt = { n: o.name, a: Math.round(o.avg), round: roundName(no ? no.round : vw.live.roundName), legs: (no && no.legs) || o.legs, raw: o.raw }; } } catch (e) {}
+    let nextNight = null; try { if (!r3.next) { const vw = S3.view(); const e2 = vw && !vw.live && (vw.calendar || []).find(x => x.canAfford && !x.invite); nextNight = e2 ? { n: e2.n, where: e2.where, wk: 'this week' } : { n: 'Next league night', where: (ev && ev.where) || '', wk: 'next week' }; } } catch (e) {}
+    let prize = 0; try { prize = ev ? E.prizeFor(ev, 'W') || 0 : 0; } catch (e) {}
+    const first = MATCHES() <= 1;
+    return { won: !!L.won, first, ev, round: roundName(L.s3 && L.s3.round != null ? L.s3.round : r3.round) || (ev ? '' : ''), r3, me, op, at, lv1, gained, need, xp: v ? v.xp : 0, ups: lv1 - at.lv, bank, unl, picks, matches: MATCHES(), nxt, nextNight, prize, legs: [me.legs || 0, op.legs || 0] };
+  }
+  function ringSvg(f) { const R = 40, C = 2 * Math.PI * R; return `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="${R}" fill="#0e0f12" stroke="#2b2d34" stroke-width="7"/><circle cx="48" cy="48" r="${R}" fill="none" stroke="#e1262d" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * Math.max(.04, Math.min(1, f))).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/></svg>`; }
+  function rewardScreen(L, onNext, onBack) {
+    const d0 = rewardData(L), d = d0, won = d.won, evName = d.ev ? String(d.ev.n || '').split(' · ')[0] : 'League night';
+    const round = (() => { try { const lv = career().circuit; const rr = (L.s3 && L.s3.roundName) || (d.r3 && d.r3.roundName); return rr || ''; } catch (e) { return ''; } })();
+    const lead = d.first ? 'Night one' : (round || 'Tonight');
+    const head = won ? (d.r3 && d.r3.done ? `${esc(lead)}: <em>Champion</em>` : `${esc(lead)}: <em>Through</em>`) : `${esc(lead)}: <em class="out">Out, ${d.legs[0]}–${d.legs[1]}</em>`;
+    const opF = String(d.op.disp || d.op.name || 'him').split(' ')[0];
+    const sub = !won && d.legs[0] > 0 ? `You took a leg off ${esc(opF)}${d.first ? ' on your first night' : ''}. The league runs every week.` : !won ? 'Every darts player has a night like that. The league runs every week.' : '';
+    const pts = d.ups, ptsTxt = pts ? `${pts} skill point${pts > 1 ? 's' : ''} banked. Spend ${pts > 1 ? 'them' : 'it'} in Locker whenever you like.` : d.bank ? `${d.bank} skill point${d.bank > 1 ? 's' : ''} waiting in Locker.` : `${Math.max(0, d.need - d.xp)} XP to level ${d.lv1 + 1}.`;
+    const rows = [];
+    if (pts || d.bank) rows.push(`<div class="r"><span class="ic n">+${pts || d.bank}</span><span class="t"><b>Skill point${(pts || d.bank) > 1 ? 's' : ''}</b><small>Scoring, finishing, control, rhythm, composure</small></span><button type="button" class="lk" data-rw="spend">Spend ›</button></div>`);
+    if (d.unl) { let ic = ''; try { ic = C3.rIco(d.unl); } catch (e) {} rows.push(`<div class="r"><span class="ic u">${ic || '★'}</span><span class="t"><b>${esc(d.unl.n)}</b><small>Unlocked · fit ${d.unl.k === 'shirt' ? 'it in the creator' : 'them in Shop'}</small></span><button type="button" class="lk" data-rw="fit">Fit ›</button></div>`); }
+    const left = Math.max(0, 3 - d.matches);
+    if (d.picks && left) rows.push(`<div class="r"><span class="ic n g">${d.picks}</span><span class="t"><b>Card pick${d.picks > 1 ? 's' : ''}</b><small>Open after your third match, win or lose</small></span><span class="lk q">Later</span></div>`);
+    else if (left) rows.push(`<div class="r"><span class="ic n g">${left}</span><span class="t"><b>Match${left > 1 ? 'es' : ''} to cards</b><small>Card picks open after your third match, win or lose</small></span><span class="lk q">Soon</span></div>`);
+    else if (d.picks) rows.push(`<div class="r"><span class="ic n g">${d.picks}</span><span class="t"><b>Card pick${d.picks > 1 ? 's' : ''}</b><small>Each pick shows three cards; keep one</small></span><button type="button" class="lk" data-rw="cards">Open ›</button></div>`);
+    const cells = won ? `<div class="cl"><div><small>Prize money</small><b>${d.r3 && d.r3.done ? '$' + Math.round(d.prize).toLocaleString('en-NZ') + ' paid' : 'Paid at the end'}</b></div><div><small>Winner takes</small><b class="gd">$${Math.round(d.prize).toLocaleString('en-NZ')}</b></div></div>` : '';
+    let nxRow = '', go = '', gos = '', back = 'Back to town';
+    if (won && d.nxt) { let img = ''; try { const ol = typeof oppLookFor === 'function' ? oppLookFor({ oppName: d.nxt.n, oppKey: d.nxt.n, oppAvg: d.nxt.raw || d.nxt.a }) : null; img = ol ? V.portrait(ol, d.nxt.n, career().tier | 0) || '' : ''; } catch (e) {}
+      const ft = Math.ceil((d.nxt.legs || 3) / 2), nf = String(d.nxt.n).split(' ')[0];
+      nxRow = `<div class="nx"><span class="ph">${img ? `<img alt="" src="${img}">` : esc(nf[0] || '?')}</span><span class="t"><small>${esc(d.nxt.round)} · next · first to ${ft} legs</small><b>${esc(d.nxt.n)}</b><small>Averages about ${d.nxt.a}</small></span><span class="q">Up next</span></div>`;
+      go = `Next: ${esc(d.nxt.round)} v ${esc(nf)}`; gos = `${esc((d.ev && d.ev.where) || evName)} · first to ${ft} legs · starts now`; }
+    else if (!won && d.nextNight) { go = d.nextNight.wk === 'next week' ? 'Next league night' : 'Play on'; gos = `${esc(d.nextNight.where || d.nextNight.n)} · ${d.nextNight.wk}`; back = 'Practise the throw first'; }
+    const el = document.createElement('div'); el.id = 's4Rw'; el.className = 's4rw' + (won ? ' w' : ' l'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 's4RwH');
+    const frac = d.need ? d.xp / d.need : 0;
+    el.innerHTML = `<div class="art" style="background-image:url(${asset(won ? 's3/plates/pub_walk.webp' : 'assets/rb/result_loss.jpg')})"></div><div class="bd">
+      <span class="k">${esc(evName)}${round ? ' · ' + esc(round) : ''}</span><h2 id="s4RwH">${head}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}
+      <div class="lv"><span class="ring">${ringSvg(frac)}<b>${d.lv1}</b></span><span class="t"><small>${d.ups ? `Level up · ${d.at.lv} → ${d.lv1}` : `Level ${d.lv1}`}</small><b>${d.gained ? '+' + d.gained.toLocaleString('en-NZ') + ' XP' : 'XP for the night'}</b><small>${ptsTxt}</small></span></div>
+      ${rows.length ? `<div class="rows">${rows.join('')}</div>` : ''}${cells}${nxRow}
+      <div class="ft">${go ? `<button type="button" class="go" data-rw="next"><b>${go}</b><small>${gos}</small></button>` : `<button type="button" class="go" data-rw="back"><b>Continue</b><small>Back to the Circuit</small></button>`}${go ? `<button type="button" class="bk" data-rw="${won ? 'back' : 'practise'}">${back}</button>` : ''}</div></div>`;
+    document.body.appendChild(el); try { el.querySelector('.go').focus({ preventScroll: true }); } catch (e) {}
+    LOG('s4rw_show', { won, ups: d.ups, picks: d.picks, m: d.matches });
+    let gone = false; const close = () => { if (gone) return false; gone = true; el.remove(); return true; };
+    el.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-rw]'); if (!b) return; const a = b.dataset.rw; LOG('s4rw_' + a, {});
+      if (a === 'next') { if (close()) onNext(); }
+      else if (a === 'back') { if (close()) onBack(); }
+      else if (a === 'practise') { if (close()) { onBack(); setTimeout(() => { try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} }, 300); } }
+      else if (a === 'spend') { if (close()) { onBack(); setTimeout(() => { try { if (window.TOPS_RB) TOPS_RB.open('locker'); else showHub('player'); } catch (e) {} }, 300); } }
+      else if (a === 'fit') { if (close()) { onBack(); setTimeout(() => { try { if (window.TOPS_RB) TOPS_RB.open('shop'); else showShop(); } catch (e) {} }, 300); } }
+      else if (a === 'cards') { if (close()) { onBack(); } } });
+    return el;
+  }
+  const RW_ON = (() => { try { return new URLSearchParams(location.search).get('s4rw') === '1'; } catch (e) { return false; } })();   /* WIP (Producer 30 Nov 10:06: first run replaced by the house hub): off unless ?s4rw=1 */
+  if (RW_ON && typeof window.afterResult === 'function') {
+    const _ar = window.afterResult;
+    window.afterResult = afterResult = function (L) {
+      try {
+        if (L && !L.s4rw && L.s3 && !L.online && !L.practice && typeof ui !== 'undefined' && ui.mode === 'career' && career() && !career().run && !L.objMsg && !L.rivalMsg && !L.flavour && !L.tableMsg) {
+          L.s4rw = 1; L.st2Shown = true; L.draftN = 0;   // no forced level-up pick: the points bank (v0.9's own syncPts banks them on the hub's boot)
+          const self = this, rest = () => _ar.call(self, L);
+          const plain = !L.after || L.after === 'koNext' || L.after === 'money';
+          rewardScreen(L, () => { if (plain) { try { playNext(); } catch (e) { console.warn('s4 reward next', e); rest(); } } else rest(); }, rest);
+          return;
+        }
+      } catch (e) { console.warn('s4 reward', e); }
+      return _ar.apply(this, arguments);
+    };
+  }
+  // the card intro, after three matches: Experience's copy over the game's own sheet (its Open and Later are the game's)
+  new MutationObserver(() => { const s = document.querySelector('.tc-sheet.tc-welcome:not([data-s4fr])'); if (!s) return; s.dataset.s4fr = '1'; s.classList.add('s4fr-cards');
+    const h = s.querySelector('.tc-h'), kk = s.querySelector('.tcpk__kicker'), big = s.querySelector('.tc-wel-big'), how = s.querySelector('.tc-wel-how'), go = s.querySelector('#tcWelGo'), lt = s.querySelector('#tcWelLater'), n = (big && big.querySelector('b') || {}).textContent || '';
+    if (kk) kk.textContent = 'After three matches · win or lose'; if (h) h.innerHTML = 'Cards<br><em>are here.</em>';
+    if (big) big.outerHTML = `<p class="s4fr-cp">You’ve earned ${esc(n)} pick${n === '1' ? '' : 's'}. Each pick shows three cards; keep one. Cards unlock looks and celebrations, never better darts.</p>`;
+    if (how) how.remove(); s.querySelectorAll('.tc-wel > p:not(.s4fr-cp)').forEach(p => p.remove());
+    if (go) go.innerHTML = `<b>Open ${esc(n)} pick${n === '1' ? '' : 's'}</b><small>Takes about 20 seconds</small>`; if (lt) lt.textContent = 'Later · they’ll wait in Locker'; }).observe(document.body, { childList: true });
+
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();

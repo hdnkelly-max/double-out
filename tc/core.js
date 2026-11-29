@@ -373,6 +373,7 @@
   function welcome(info) {
     { const t = st(); if (t) { t.welPend = info; keep(); } }
     if (matchOn() || document.querySelector('.tc-sheet.tc-welcome')) return;   // a match is on (or it's already open): show it at the next hub
+    try { if (window.TOPS_S4_CARDGATE && !TOPS_S4_CARDGATE()) return; } catch (e) {}   // S4 first run: the card intro waits for three matches (the picks stay in the save)
     const peek = CARD.littler;
     const el = sheet('tc-welcome', `<div class="tc-wel"><div class="tc-wel-fan"><img src="assets/cards/back.webp" alt=""><img src="assets/cards/back.webp" alt=""><div class="tc-wel-peek"></div></div>
       <div class="tcpk__kicker">New in TOPS</div><h2 class="tc-h">Cards are here</h2>
