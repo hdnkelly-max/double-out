@@ -68,22 +68,30 @@ def compose(stage_id, pick, slots, lib, paint=None):
         elif slot == 'surround':
             c = st['board']; dc = disc_of(spr); k = (c['d'] * W * 1.04) / (2 * dc[2])
             s = spr.resize((int(spr.width * k), int(spr.height * k)), Image.LANCZOS)
-            place(base, s, c['x'] * W - dc[0] * k, c['y'] * H - dc[1] * k, S['wall'], g)
+            x0s, y0s = c['x'] * W - dc[0] * k, c['y'] * H - dc[1] * k
+            place(base, shadow(s, 1.2, .55), x0s + 2, y0s + 3)          # tight contact shadow
+            place(base, s, x0s, y0s, S['wall'], g)
         elif slot == 'light':
             kind = info['mount']; a = st['light'][kind]
             w = info['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             if kind == 'ring': place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, S['wall_small'], None)
             elif kind == 'ceiling': place(base, s, a['x'] * W - s.width / 2, a['y'] * H, None, g)
             else: place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'], g)
-            glow(base, st['board'], info.get('glow', 0.5))
+            glow(base, st['board'], info.get('glow', 0.5) * 0.6)
+            fx = {'x': a['x'], 'y': (a['y'] - 0.02) if kind != 'ceiling' else a['y'] + 0.05, 'd': 0.05}
+            if kind != 'ring': glow(base, fx, 0.45)
         elif slot in ('oche', 'rug'):
             a = st[slot]; w = a['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            if info.get('desat'):
+                from PIL import ImageEnhance
+                al = s.split()[3]; s = ImageEnhance.Color(s.convert('RGB')).enhance(1 - info['desat']); s = ImageEnhance.Brightness(s).enhance(0.88).convert('RGBA'); s.putalpha(al)
             contact(base, a['x'] * W, a['y'] * H + s.height / 2, w * 1.02, 0.35)
             place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, None, g)
         elif slot in ('plant_floor', 'plant_shelf'):
             a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
             s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
-            if slot == 'plant_floor': contact(base, a['x'] * W, a['y'] * H, s.width * 0.55, 0.5)
+            if slot == 'plant_floor':
+                contact(base, a['x'] * W, a['y'] * H, s.width * 0.42, 0.62); contact(base, a['x'] * W, a['y'] * H + 2, s.width * 0.25, 0.5)
             place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'] if slot == 'plant_shelf' else None, g)
     return base
 

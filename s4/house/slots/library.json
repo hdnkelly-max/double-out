@@ -41,7 +41,8 @@
  },
  "oche_raised": {
   "file": "lib/oche_raised_oche.webp",
-  "slot": "oche"
+  "slot": "oche",
+  "desat": 0.35
  },
  "oche_pro_mat": {
   "file": "lib/oche_pro_mat.webp",

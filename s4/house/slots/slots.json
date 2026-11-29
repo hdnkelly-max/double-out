@@ -1,5 +1,5 @@
 {
- "_note": "House hub slot manifest. All numbers are fractions of the 3:2 plate (x,w of plate width; y,h of plate height). Anchors: board/ring = centre; wall_above = bottom-centre of the fixture; ceiling = top-centre; oche/rug = centre; plants = bottom-centre (pot base); cards = cell centres; trophy = bottom-centre of the unit (shelf line); deco = centre. The bare plate has every slot item removed; defaults rebuild each stage look. Paint: out = mix(plate, paintRGB * luma(plate)/wall_ref_luma, mask) on the BARE plate before overlays. Grade: multiply overlay RGB by stage.grade. Shadows per shadow{} (wall items: offset blurred alpha; floor items: contact ellipse).",
+ "_note": "House hub slot manifest. All numbers are fractions of the 3:2 plate (x,w of plate width; y,h of plate height). Anchors: board/ring = centre; wall_above = bottom-centre of the fixture; ceiling = top-centre; oche/rug = centre; plants = bottom-centre (pot base); cards = cell centres; trophy = bottom-centre of the unit (shelf line); deco = centre. The bare plate has every slot item removed; defaults rebuild each stage look.",
  "version": 1,
  "plate": [
   1280,
@@ -32,7 +32,14 @@
    "blur": 0.004,
    "a": 0.38
   },
-  "floor": "contact ellipse 1.0x item width, 0.14 aspect, blur 6%, alpha .35-.5"
+  "floor": "contact ellipse 1.0x item width, 0.14 aspect, blur 6%, alpha .35-.5",
+  "wall_contact": {
+   "dx": 0.0015,
+   "dy": 0.0035,
+   "blur": 0.001,
+   "a": 0.55,
+   "note": "tight contact layer under surrounds/cabinets, drawn before the soft wall shadow"
+  }
  },
  "paints": {
   "linen_white": [
@@ -99,8 +106,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.69,
-    "max_h": 0.33
+    "y": 0.72,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -187,8 +194,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.76,
-    "max_h": 0.33
+    "y": 0.79,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -276,8 +283,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.765,
-    "max_h": 0.33
+    "y": 0.795,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -365,8 +372,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.76,
-    "max_h": 0.33
+    "y": 0.79,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -456,8 +463,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.767,
-    "max_h": 0.33
+    "y": 0.797,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -547,8 +554,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.755,
-    "max_h": 0.33
+    "y": 0.785,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -633,8 +640,8 @@
    },
    "plant_floor": {
     "x": 0.555,
-    "y": 0.77,
-    "max_h": 0.33
+    "y": 0.8,
+    "max_h": 0.38
    },
    "plant_shelf": {
     "x": 0.225,
@@ -682,5 +689,9 @@
     "plant_floor": "plant_palm"
    }
   }
- ]
+ ],
+ "glow": {
+  "board": "radial warm (255,214,150), r = 0.95 x board d, alpha 54 x item.glow, blur 0.45r",
+  "fixture": "same at the fixture, d .05, strength .45"
+ }
 }
