@@ -22,7 +22,7 @@
   const first = p => { const w = nameOf(p).split(' '); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[1] : w[0]) || ''; };
 
   function active() {
-    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && document.body.classList.contains('lk-match')); } catch (e) { return false; }
+    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
   function level() { try { const i = TIERS.indexOf(S.tier); return TRIM[i < 0 ? 0 : i] || 1; } catch (e) { return 1; } }
   // what the match is called: the Circuit event (short) or the tier's competition; where it is; which round
@@ -95,6 +95,9 @@
     // banter sits one line under the release verdict at the top of the player pane; the routes sheet sits on the bug (measured once per size)
     const gk = innerWidth + 'x' + innerHeight; if (gk !== geoK) { geoK = gk; const pa = $id('pullArea'), r = pa && pa.getBoundingClientRect(); if (r && r.height) b.style.setProperty('--s4mbt', Math.round(r.top + 34) + 'px'); const br = bug.getBoundingClientRect(); if (br.height) b.style.setProperty('--s4mh', Math.round(br.height) + 'px'); }
   }
+  // Career's format boards (tc/s4boards.js: pairs, sets, an S4 event's own legs, cricket, killer) own the screen while one is up (body.s4-board);
+  // they redraw on 'tops:s4board' after every visit, so the bug checks again then too
+  window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
   window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };

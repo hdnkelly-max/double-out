@@ -83,12 +83,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
     // the title and strip name a Circuit event and its round
     await p.evaluate(() => { S.s3 = { id: 'dpnz_ham', round: 'L16' }; updateUI(); }); r = await read(p); o.circuit = { hdr: r.hdr, ev: r.ev }; if (!/DPNZ Tour/.test(r.hdr) || !/Hamilton/.test(r.ev) || !/Last 16/.test(r.ev)) fail.push(`ON ${W}: circuit names ${JSON.stringify(o.circuit)}`); await p.evaluate(() => { delete S.s3; updateUI(); });
     // sets (Career's tc/formats.js keeps them in S.s4.sets): a SETS column, the set in the title, SET DART vs MATCH DART, and the formats chip hidden
-    o.sets = await p.evaluate(() => { const ft = () => { const e = document.querySelector('#s4bug .bft'); return e ? (e.classList.contains('pr') ? 'PR ' : '') + e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    if (!(await p.evaluate(() => !!window.TOPS_BOARDS))) o.sets = await p.evaluate(() => { const ft = () => { const e = document.querySelector('#s4bug .bft'); return e ? (e.classList.contains('pr') ? 'PR ' : '') + e.textContent.replace(/\s+/g, ' ').trim() : ''; };
       S.s4 = Object.assign({}, S.s4 || {}, { sets: { legs: 3, toWin: 3, won: [1, 2], setNo: 4 } }); S.p[0].legs = 2; S.p[1].legs = 1; S.p[0].score = 40; S.p[1].score = 100; S.cur = 0; S.visit = []; S.dart = 1; updateUI();
       const a = { cols: [...document.querySelectorAll('#s4bug .bhdr .bc')].map(e => e.textContent).join(','), hdr: document.querySelector('#s4bug .bhdr .bt').textContent, sets: [...document.querySelectorAll('#s4bug .brow .bn.s')].map(e => e.textContent).join('-'), ft: ft() };
       S.s4.sets.won = [2, 1]; updateUI(); a.ft2 = ft(); const chip = document.getElementById('s4Chip'); a.chip = !!(chip && getComputedStyle(chip).display !== 'none' && !chip.hidden);
       S.s4.pair = { names: ['A', 'B'] }; updateUI(); a.pairsOff = !document.body.classList.contains('s4m'); delete S.s4; updateUI(); return a; });
-    if (o.sets.cols !== 'SETS,LEGS,LEFT' || !/Set 4/.test(o.sets.hdr) || o.sets.sets !== '1-2' || !/^PR Set dart/.test(o.sets.ft) || !/^PR Match dart/.test(o.sets.ft2) || o.sets.chip || !o.sets.pairsOff) fail.push(`ON ${W}: sets ${JSON.stringify(o.sets)}`);
+    if (o.sets && (o.sets.cols !== 'SETS,LEGS,LEFT' || !/Set 4/.test(o.sets.hdr) || o.sets.sets !== '1-2' || !/^PR Set dart/.test(o.sets.ft) || !/^PR Match dart/.test(o.sets.ft2) || o.sets.chip || !o.sets.pairsOff)) fail.push(`ON ${W}: sets ${JSON.stringify(o.sets)}`);
     // real visits: throw for real and let the computer answer; the bug follows the game
     await set(p, { a: 501, b: 501, la: 0, lb: 0 }); let steps = 0, mism = 0;
     for (let i = 0; i < 60 && steps < 2; i++) { const st = await p.evaluate(() => { if (S.done) return 'done'; if (S.cur === 0 && !S.busy) { S.busy = true; land(gauss() * 25, -90 + gauss() * 25); return 'threw'; } return 'wait'; });
