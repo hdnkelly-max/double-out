@@ -48,10 +48,11 @@ const s4=fs.existsSync('tc/s4.js')?`<script>${fs.readFileSync('tc/s4.js','utf8')
 /* Music (Engine): the six venue tracks on the menus, for everyone; own switch tops_music (?music=0 = Lee's old two-track loop) */
 const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','utf8')}</script>\n`:'';
 /* S4 hub redesign (Experience wip/s4/hub, built in by Engine): reshapes the menus behind ?s4=1 (tops_s4); installs nothing when off */
+const s4m=fs.existsSync('tc/s4match.js')?`<style>${fs.readFileSync('tc/s4match.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4match.js','utf8')}</script>\n`:'';
 const s4h=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+tc+rb+s4h+v16+s4+mu+tn;
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+tc+rb+s4h+v16+s4+mu+tn+s4m;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

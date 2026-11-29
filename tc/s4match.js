@@ -1,0 +1,98 @@
+/* S4 match screen (Experience's wip/s4/match-screen v2, ChatGPT 9.5), built in by Engine behind the S4 test flag (?s4=1, kept in tops_s4).
+   One TV score bug at every level, Pub to Palace by colour, trim and title only:
+     title bar (competition · leg, column labels) / two player rows (name, last visit, average, 180s, your heart rate, legs, score left)
+     / a foot that always says whose throw it is and how many darts are left (slots, your route on a finish, their need on theirs,
+     the accent-filled MATCH DART bar only for your own one-dart chance to win the match).
+   Rule zero, the throw is sacred: the board pane gets nothing (the HR chip and the route bar leave it); aim, sway, timing and camera are
+   untouched; the bug is DOM, written only from updateUI()/renderRoutes(), which the game calls on visit events (dart landed, visit end,
+   leg end, turn change), never from the frame loop, and only when its HTML actually changed. Nothing in it takes a touch except Routes.
+   Only one-on-one matches against the computer get it (not practice, drills, online, local or team games). Flag off: nothing installs. */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG || typeof updateUI !== 'function' || typeof renderRoutes !== 'function') return;
+  const $id = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const TRIM = [1, 2, 3, 3, 4, 5, 6]; // TIERS 0..6 (Pub, Club, Regional, DPNZ, Trans-Tasman, Pro Tour, Worlds) -> the six trims
+  const ROUND = { G: 'Group match', F: 'Final', SF: 'Semi-final', QF: 'Quarter-final', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128' };
+  const oneDart = s => s === 50 || (s >= 2 && s <= 40 && s % 2 === 0);
+  const dbl = s => s === 50 ? 'BULL' : 'D' + s / 2;
+  const nameOf = p => p.disp || p.name || '';
+  const short = p => { const n = nameOf(p), w = n.split(' '); return w.length > 1 && n.length > 13 ? w[w.length - 1] : n; };
+  const first = p => { const w = nameOf(p).split(' '); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[1] : w[0]) || ''; };
+
+  function active() {
+    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && document.body.classList.contains('lk-match')); } catch (e) { return false; }
+  }
+  function level() { try { const i = TIERS.indexOf(S.tier); return TRIM[i < 0 ? 0 : i] || 1; } catch (e) { return 1; } }
+  // what the match is called: the Circuit event (short) or the tier's competition; where it is; which round
+  function names() {
+    let comp = (S.tier && S.tier.n) || '', where = (S.tier && S.tier.venue) || '', round = '';
+    try { const C = window.TOPS_CIRCUIT; if (S.s3 && C) { const e = C.eventOf(S.s3.id); if (e) { const parts = e.n.split(' · '), w = (e.where || '').replace(/^the /i, '');
+      comp = parts[0]; if (w && comp.toLowerCase().indexOf(w.toLowerCase()) === 0) { comp = comp.slice(w.length).trim(); comp = comp.charAt(0).toUpperCase() + comp.slice(1); }
+      where = e.where || parts[1] || where; if (parts[1] && where.indexOf(parts[1]) < 0) where += ' · ' + parts[1]; }
+      round = ROUND[S.s3.round] || ''; } } catch (e) {}
+    return { comp, where, round };
+  }
+  function avgOf(p, i) {
+    if (!p.darts) return '–';
+    const last = S.visit[S.visit.length - 1], done = S.visit.length >= 3 || (last && last.bust) || S.p[S.cur].score === 0;
+    const live = (S.cur === i && !S.done && !done) ? S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0) : 0;
+    return ((p.pts + live) / p.darts * 3).toFixed(1);
+  }
+  function html() {
+    const need = Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], mine = S.cur === 0 && !S.bull, L = level(), nm = names();
+    const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
+    const lr = S.lastRec, lastPill = mine && lr && lr.who === nameOf(op) && !lr.won ? `<span class="blv${lr.bust ? ' bust' : ''}">LAST <b>${lr.bust ? 'BUST' : lr.tot}</b></span>` : '';
+    const hr = Math.round(S.hr || 0);
+    const row = (p, i, extra) => `<div class="bg brow${!S.bull && S.cur === i ? ' on' : ''}"><span class="bmk"><i></i></span><span class="bnm"><span class="bnl"><b>${esc(short(p))}</b>${extra || ''}</span>`
+      + `<small>Avg ${avgOf(p, i)} · 180s ${p.t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}</small></span><span class="bn">${p.legs || 0}</span><span class="bsc">${p.score}</span></div>`;
+    const slots = S.bull ? '' : `<span class="bsl">${[0, 1, 2].map(k => { const v = S.visit[k]; return v ? `<i class="d${v.bust ? ' bu' : ''}">${v.bust ? 'BUST' : esc(v.label === 'BULL' ? 'BULL' : v.label)}</i>` : `<i class="${!over && k === S.visit.length ? 'nx' : ''}"></i>`; }).join('')}</span>`;
+    const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
+    const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
+    let ft;
+    if (S.bull) ft = `<div class="bft"><span class="bwho">Bull up<small>Closest to the bull throws first</small></span></div>`;
+    else if (mine) {
+      const s = me.score, opened = !(S.din && !me.opened);
+      const rt = opened && s <= 170 && left ? ((S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null)) : null;
+      const routes = !!document.querySelector('#routes .rt');
+      const tog = routes ? `<button type="button" class="brtb" data-s4rt aria-expanded="${!!(window.LOOK && LOOK.routesOpen)}">Routes</button>` : '';
+      if (opened && left && me.legs === need - 1 && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">Match dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
+      else if (rt && rt.length) ft = `<div class="bft"><span class="bwho">Your throw<small>${small}</small></span>${slots}<span class="br"><span class="bco">${rt.map((r, k) => `<b class="${k === rt.length - 1 ? 'db' : ''}">${esc(r)}</b>`).join('')}</span>${tog}</span></div>`;
+      else ft = `<div class="bft"><span class="bwho">Your throw<small>${small}</small></span>${slots}<span class="br">${tog}</span></div>`;
+    } else {
+      const s = op.score, md = op.legs === need - 1 && oneDart(s), n = left || 3, rt = s <= 170 && typeof route === 'function' ? route(s, n) : null;
+      ft = `<div class="bft opt${md ? ' op' : ''}"><span class="bwho">${esc(first(op))} ${md ? 'for the match' : 'throwing'}<small>${small}</small></span>${slots}`
+        + (rt && rt.length && !over ? `<span class="br"><span class="blb">needs<b>${s}</b></span><span class="bco op">${rt.map(r => `<b>${esc(r)}</b>`).join('')}</span></span>` : '') + `</div>`;
+    }
+    const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
+    const hdr = `<div class="bg bhdr"><span class="bt">${esc(nm.comp)} · <b>Leg ${legNo}</b></span><span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
+    return { L, nm, need, body: `${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
+  }
+  let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
+  function ensure() {
+    if (!bug) { const hud = $id('hud'); if (!hud) return false; bug = document.createElement('div'); bug.id = 's4bug'; bug.setAttribute('aria-live', 'polite'); hud.appendChild(bug);
+      bug.addEventListener('click', e => { const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
+    if (!ev) { const top = document.querySelector('#hud .top'), tr = $id('hudTr'); if (top) { ev = document.createElement('div'); ev.className = 's4m-ev'; if (tr && tr.parentNode === top) top.insertBefore(ev, tr); else top.appendChild(ev); } }
+    return true;
+  }
+  let seenK = '', geoK = '';
+  function render() {
+    const on = active(), b = document.body;
+    if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
+    if (!ensure()) return;
+    let h; try { h = html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    const cls = `s4bug L${h.L}`; if (cls !== lastCls) { bug.className = cls + ' nosets'; lastCls = cls; }
+    if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
+    const evh = `<b>${esc(h.nm.where)}</b><span>${h.nm.round ? esc(h.nm.round) + ' · ' : ''}first to ${h.need} leg${h.need === 1 ? '' : 's'}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
+    if (!b.classList.contains('s4m')) { b.classList.add('s4m'); }
+    const lv = 's4m-L' + h.L; if (!b.classList.contains(lv)) { b.classList.remove('s4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6'); b.classList.add(lv); }
+    // "Hold here to throw" only on a player's first three visits ever
+    let seen = false; try { seen = (save.totThrows || 0) >= 9; } catch (e) {} const sk = String(seen); if (sk !== seenK) { b.classList.toggle('s4m-seen', seen); seenK = sk; }
+    // banter sits one line under the release verdict at the top of the player pane; the routes sheet sits on the bug (measured once per size)
+    const gk = innerWidth + 'x' + innerHeight; if (gk !== geoK) { geoK = gk; const pa = $id('pullArea'), r = pa && pa.getBoundingClientRect(); if (r && r.height) b.style.setProperty('--s4mbt', Math.round(r.top + 34) + 'px'); const br = bug.getBoundingClientRect(); if (br.height) b.style.setProperty('--s4mh', Math.round(br.height) + 'px'); }
+  }
+  const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
+  const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
+  window.TOPS_S4MATCH = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
+})();
