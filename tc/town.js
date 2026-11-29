@@ -779,7 +779,7 @@ function frame(now){if(!ALIVE)return;RAF=requestAnimationFrame(frame);
   tmpV.copy(player.position).add(camOff);tmpV.x=cxp+camOff.x;if(ART&&W.__hw>0){camLook.x+=W.__hw*.9}
   camPos.lerp(tmpV,1-Math.exp(-dt*3.2));cam.position.copy(camPos);cam.lookAt(camLook);
   if(hintOn&&PLACES[HV]&&Math.hypot(player.position.x-PLACES[HV].trig.x,player.position.z-PLACES[HV].trig.z)<1.6){hintOn=false;API.seen();$('hint').style.opacity=0;$('hint').style.pointerEvents='none'}
-  if(hintOn&&PLACES[HV]){const d=PLACES[HV].door;_hv.set(d.x+.9,2.6,d.z+.6).project(cam);const hx=(_hv.x*.5+.5)*innerWidth,hy=(-_hv.y*.5+.5)*innerHeight;
+  if(hintOn&&PLACES[HV]){const d=PLACES[HV].door||PLACES[HV].trig;_hv.set(d.x+.9,2.6,d.z+.6).project(cam);const hx=(_hv.x*.5+.5)*innerWidth,hy=(-_hv.y*.5+.5)*innerHeight;
     const el=$('hint');el.style.opacity=_hv.z<1?1:0;el.style.transform=`translate(${Math.max(84,Math.min(innerWidth-84,hx))}px,${Math.max(150,hy)}px) translate(-50%,-100%)`}
   if(W.TOWN_MAL&&$('malsay')){const ms=$('malsay');_bv.set(TOWN_MAL.position.x,3.1,TOWN_MAL.position.z).project(cam);const ok=hintOn&&_bv.z<1&&!G.inside&&!sheet.classList.contains('on');ms.style.opacity=ok?1:0;
     if(ok){const w=ms.offsetWidth,sx=Math.max(_sa.l+w/2,Math.min(innerWidth-_sa.r-w/2,(_bv.x*.5+.5)*innerWidth));ms.style.transform=`translate(${sx}px,${(-_bv.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}}

@@ -169,3 +169,29 @@
 #rbApp.s4h .s4h-golink{color:#b5b5bc!important;font:700 12px/1 var(--s4hb)!important;letter-spacing:.1em;text-transform:uppercase}
 #rbApp.s4h .s4h-xpbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:2px 0}
 #rbApp.s4h .s4h-xpbar i{display:block;height:100%;background:var(--acc,#fff);border-radius:3px}
+/* the Palace's Skip to {next big night} */
+#rbApp.s4h .s4h-skip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:48px;margin-top:8px;padding:7px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(10,11,14,.6);color:#f2f2f2;cursor:pointer;text-align:center}
+#rbApp.s4h .s4h-skip b{font:700 14.5px/1.15 Inter,Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#rbApp.s4h .s4h-skip small{font:600 11.5px/1.3 Inter,Barlow,system-ui,sans-serif;color:#c4c6cc}
+#rbApp.s4h .s4h-skip.off{cursor:default;border-style:dashed;border-color:rgba(255,255,255,.2)}
+#rbApp.s4h .s4h-skip.off b{color:#a9abb2}
+#rbApp.s4h .s4h-skip.off small{color:#d9b866}
+#rbApp .s4h-skc{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,5,7,.7)}
+#rbApp .s4h-skbox{width:100%;max-width:480px;box-sizing:border-box;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:#15171c;border-top:1px solid rgba(255,255,255,.12);color:#f2f2f2;animation:s4hSk .22s ease-out}
+@keyframes s4hSk{from{transform:translateY(24px);opacity:0}}
+#rbApp .s4h-skbox .s4h-k{display:block;font:800 10.5px/1.2 Inter,Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a3a6ad}
+#rbApp .s4h-skbox h3{margin:6px 0 8px;font:400 34px/.95 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+#rbApp .s4h-skbox p{margin:0 0 14px;font:600 13.5px/1.4 Inter,Barlow,system-ui,sans-serif;color:#d6d7db}
+#rbApp .s4h-skbox ul{list-style:none;margin:8px 0 16px;padding:0;border-radius:12px;background:#0f1013;border:1px solid rgba(255,255,255,.08)}
+#rbApp .s4h-skbox li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;font:600 13px/1.3 Inter,Barlow,system-ui,sans-serif}
+#rbApp .s4h-skbox li+li{border-top:1px solid rgba(255,255,255,.07)}
+#rbApp .s4h-skbox li span{color:#b5b7bd;text-align:right}
+#rbApp .s4h-skgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:#e1262d;color:#fff;cursor:pointer}
+#rbApp .s4h-skgo b{font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#rbApp .s4h-skno{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:none;color:#f2f2f2;font:700 14.5px/1 Inter,Barlow,system-ui,sans-serif;cursor:pointer}
+#rbApp .s4h-skc button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rbApp .s4h-sktoast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:61;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#22262e;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 28px rgba(0,0,0,.55);color:#f2f2f2;font:700 13px/1.35 Inter,Barlow,system-ui,sans-serif;transition:opacity .35s,transform .35s}
+#rbApp .s4h-sktoast.out{opacity:0;transform:translateY(-8px)}
+@media (prefers-reduced-motion:reduce){#rbApp .s4h-skbox{animation:none}#rbApp .s4h-sktoast{transition:none}}
+#rbApp.s4h .s4h-skip small{font-size:12px;color:#b5b5bc;line-height:1.35}
+#rbApp.s4h .s4h-skip.off small{font-size:12px;line-height:1.4;color:#f3c867}

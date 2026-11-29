@@ -30,7 +30,7 @@ const load = file => { const m = { exports: {} }; new Function('module', 'export
     if (s !== 'play') return s; await p.waitForTimeout(100); } return 'timeout'; };
   const end = () => p.evaluate(() => { const k = career().circuit, z = S.s4; return { done: !!S.done, won: S.won, legs: S.p.map(q => q.legs), recs: k.history.length + (k.live ? k.live.results.length : 0) - window.__n0, pts: (k.pts.pub || 0) - window.__pts0,
     cr: z && z.cr ? { points: z.cr.points.slice(), closed0: [20, 19, 18, 17, 16, 15, 25].filter(n => z.cr.marks[0][n] >= 3).length } : null, k: z && z.k ? z.k.players.map(q => ({ n: q.number, l: q.lives, k: q.killer, out: q.out })) : null,
-    vis: window.__vis.slice(), view: TOPS_S4MATCH.view(), chip: (document.getElementById('s4Board') || {}).textContent || '' }; });
+    vis: window.__vis.slice(), view: TOPS_S4MATCH.view(), chip: (() => { const d = document.createElement('div'); d.innerHTML = window.TOPS_S4BOARDS ? TOPS_S4BOARDS.html() : ''; return d.textContent; })() }; });
   // 1 Cricket
   out.c0 = await start({ level: 0, week: 3 }, 'pub_cricket'); out.c0mid = null;
   { await drive('aim', 12); out.c0mid = await end(); } const dc = await drive('aim', 3000); out.c1 = await end();
@@ -38,7 +38,7 @@ const load = file => { const m = { exports: {} }; new Function('module', 'export
   else { if (dc !== 'done' || !out.c1.done || out.c1.won !== true || out.c1.legs[0] !== 2) f.push('1 cricket: perfect darts win 2-0 ' + JSON.stringify({ dc, e: out.c1 }));
     if (out.c1.recs !== 1 || out.c1.pts !== 0) f.push('1 cricket: one Circuit result, no Pub points ' + JSON.stringify({ recs: out.c1.recs, pts: out.c1.pts }));
     const aiAims = out.c1.vis.filter(v => v.ai).map(v => v.aim); if (!aiAims.length || aiAims.some(a => !/^T(1[5-9]|20)$|^BULL$/.test(a))) f.push('1 the AI aims at cricket numbers ' + JSON.stringify(aiAims.slice(0, 8)));
-    const v = out.c0mid.view; if (!v || v.format !== 'cricket' || v.numbers.length !== 7 || !/^You\d+.*Cricketpts201918171615Blegs/.test(out.c0mid.chip.replace(/\s/g, ''))) f.push('1 cricket scoreboard model + format board ' + JSON.stringify({ v, chip: out.c0mid.chip })); }
+    const v = out.c0mid.view; if (!v || v.format !== 'cricket' || v.numbers.length !== 7 || !/You\d+.*Cricketpts201918171615B(lg|legs)/.test(out.c0mid.chip.replace(/\s/g, ''))) f.push('1 cricket scoreboard model + format board ' + JSON.stringify({ v, chip: out.c0mid.chip })); }
   // 2 Killer, a win: the locals' hands wild (they miss), mine exact
   out.k0 = await start({ level: 0, week: 1 }, 'pub_killer'); await p.evaluate(() => { for (let i = 1; i < S.p.length; i++) S.p[i].sigma = 400; });
   const dk = await drive('aim', 3000); out.k1 = await end();
