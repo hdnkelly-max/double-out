@@ -115,7 +115,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     o.after = await p.evaluate(() => { const sr = document.getElementById('s4Town') && document.getElementById('s4Town').shadowRoot; return { open: !!sr, sheet: window.TOWN && TOWN.state().sheet, res: sr && (sr.querySelector('.res') || {}).textContent, at: window.TOWN && [Math.round(TOWN.state().x), Math.round(TOWN.state().z)],
       back: sessionStorage.getItem('tops_town_back'), hint: sr && getComputedStyle(sr.getElementById('hint')).opacity, live: !!TOPS_S3._circ().live, dock: sr && sr.getElementById('gtS').textContent }; }).catch(e => ({ err: e.message }));
     if (!back || o.after.sheet !== 'door:pub') fail.push('ON: not back at the Kauri Arms door after the match ' + JSON.stringify(o.after));
-    else { const want = o.res && o.res.won ? /^You won\. Semi-final next\.$/ : /Quarter-final/; if (!o.after.res || !want.test(o.after.res)) fail.push('ON: the door card does not say how it went: ' + o.after.res + ' (won ' + (o.res && o.res.won) + ')'); }
+    else { const want = o.res && o.res.won ? /^You beat \S+\. Semi-final next\.$/ : /Quarter-final/; if (!o.after.res || !want.test(o.after.res)) fail.push('ON: the door card does not say how it went: ' + o.after.res + ' (won ' + (o.res && o.res.won) + ')'); }
     if (o.after.back) fail.push('ON: the after-match door is still pending (would show twice)');
     if (o.after.hint === '1') fail.push('ON: the coach mark came back after the first visit');
     await p.screenshot({ path: path.join(require('os').tmpdir(), 's4_town_after_390.png') }).catch(() => {});

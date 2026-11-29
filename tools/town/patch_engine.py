@@ -124,6 +124,7 @@ def make(h, assets):
     css = (':host{all:initial;position:fixed;inset:0;z-index:60;display:block;contain:strict}\n' + css +
            '\n#tod,#todlab{display:none!important}'
            '\n:host>canvas{opacity:0;transition:opacity .45s}:host(.ready)>canvas{opacity:1}'
+           '\n@media (min-width:720px){#dock{left:50%;right:auto;width:560px;margin-left:-280px}}'
            '\n.res{background:#1e2026;border-left:3px solid var(--gold);border-radius:10px;padding:9px 12px;margin:0 0 10px;font:700 14px/1.3 var(--hb);color:#f4f1ea}'
            '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}')
 
@@ -194,6 +195,8 @@ def make(h, assets):
     if 'document.body' in js or 'document.getElementById' in js or 'document.addEventListener' in js:
         raise SystemExit('patch_engine: the town still reaches the page outside its root')
     # frame loop stops on close; the tail adds the after-match door, the first frame and close()
+    # wide screens: the street is drawn for a phone; a tighter lens keeps the unfinished outskirts out of a desktop window
+    js = R(js, 'cam.fov=cam.aspect<.75?62:44', 'cam.fov=cam.aspect<.75?62:cam.aspect>1.3?34:44')
     js = R(js, 'function frame(now){requestAnimationFrame(frame);', 'function frame(now){if(!ALIVE)return;RAF=requestAnimationFrame(frame);')
     js = R(js, "addEventListener('resize',resize);resize();\nrequestAnimationFrame(frame);\n", "addEventListener('resize',resize);resize();\n")
     js = R(js, '\n})();', '\n' + TAIL + '}', what='iife tail')

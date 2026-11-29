@@ -54,16 +54,18 @@
     if (action === 'book') { const t = w.tonight; if (t.state === 'live') return { ok: true, opp: oppOf(t) }; if (t.state !== 'book') return { ok: false, why: 'Nothing to enter' };
       const r = S3().book(t.id); if (!r || !r.ok) return { ok: false, why: (r && r.why) || 'Could not enter' }; LOG('town_book', { id: t.id, v: id });
       const w2 = week(); return { ok: true, opp: oppOf(w2.tonight) }; }
-    if (action === 'play') { try { sessionStorage.setItem(BACKK, JSON.stringify({ v: id, t: Date.now() })); } catch (e) {} LOG('town_play', { v: id }); close('match'); setTimeout(() => { try { S3().play(); } catch (e) { console.warn('town play', e); } }, 0); return { ok: true }; }
+    if (action === 'play') { const op = oppOf(w.tonight); try { sessionStorage.setItem(BACKK, JSON.stringify({ v: id, t: Date.now(), opp: op ? op.n : '' })); } catch (e) {} LOG('town_play', { v: id }); close('match'); setTimeout(() => { try { S3().play(); } catch (e) { console.warn('town play', e); } }, 0); return { ok: true }; }
     return { ok: false, why: 'Not yet' };
   }
   function oppOf(t) { if (!t || !t.opp) return null; const o = t.opp, lv = (view() || { level: { i: 0 } }).level.i;
     return { n: o.name.replace(/\s*'.*'\s*/, ' ').trim().split(' ')[0] || o.name, f: o.name, a: Math.round(o.avg), img: oppPortrait(o.name, o.raw || o.avg, lv), fmt: '501 · best of ' + o.legs + ' legs', round: t.round || '' }; }
   // back: once, after a match: which door, and how it went (from the Circuit's own record)
   function back() { let b = null; try { b = JSON.parse(sessionStorage.getItem(BACKK) || 'null'); sessionStorage.removeItem(BACKK); } catch (e) {} if (!b) return null;
-    const v = view(); let line = '';
-    try { if (v && v.live && v.live.results.length) { const r = v.live.results[v.live.results.length - 1]; /* the Circuit records {r, won} per round */ line = (r && (r.won === true || r === true)) ? `You won. ${v.live.roundName} next.` : `Beaten. ${v.live.roundName} next.`; }
-      else if (v && v.history.length) { const h = v.history[0]; line = `${h.n || 'The event'}: ${h.finName}${h.prize ? ' · ' + money(h.prize) : ''}`; } } catch (e) {}
+    const v = view(), o = b.opp || ''; let line = '';
+    try { if (v && v.live && v.live.results.length) { const r = v.live.results[v.live.results.length - 1]; /* the Circuit records {r, won} per round */
+        line = (r && (r.won === true || r === true)) ? `You beat ${o || 'him'}. ${v.live.roundName} next.` : `${o || 'He'} got that one. ${v.live.roundName} next.`; }
+      else if (v && v.history.length) { const h = v.history[0], pr = h.prize ? ' · ' + money(h.prize) : '';
+        line = h.fin === 'W' ? `Champion! You won it${o ? `, beating ${o} in the final` : ''}${pr}.` : h.fin === 'F' ? `Runner-up${pr}. ${o || 'He'} took the final.` : `${o || 'He'} knocked you out in the ${h.finName}.${pr ? ' Prize' + pr + '.' : ''}`; } } catch (e) {}
     return { v: b.v, line }; }
   window.TOPS_TOWN = { week, door, go, back, _venueOf: venueOf };
 
