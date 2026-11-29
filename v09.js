@@ -91,7 +91,12 @@ window.TOPS_st=()=>save.st2;
 function capNow(){const c=career();if(!c)return 85;const t=c.tier||0;if(t<6)return CAPS[t];return (c.seasonN||1)>=2?85:82;}
 function gainAt(v){return Math.max(2,Math.min(6,Math.round((100-v)/9)));}
 // kit points: equipment shown as stat points on top of yours
-function kitPts(){const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
+/* S4 Slice 2 (Producer 29 Nov; Hayden's rule: money buys prestige and looks, never stats). Behind ?s4=1 until launch (sticky like ?s3=1,
+   ?s4=0 turns it off): kit (barrel, shaft, flight, point, case, coach) adds no stat points, so your throw depends on your own levels only.
+   The timing window is retuned for it (CAR-TUNE scales, sim before ship). Off: exactly 4.32. */
+window.TOPS_S4FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0')localStorage.setItem('tops_s4',q);return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}})();
+const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
+function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
  if(gearCount('case'))k.ct+=2;k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
