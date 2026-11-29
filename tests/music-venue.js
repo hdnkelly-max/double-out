@@ -25,8 +25,9 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   const tap = p => p.mouse.click(5, 300);
 
   { const { ctx, p } = await open('', 0); const o = out.H = {};
-    await tap(p); await p.waitForTimeout(3000);
-    o.menu = await p.evaluate(() => Object.assign(TOPS_MUSIC_API.state(), { plays: window.__plays.slice(), on: !!window.TOPS_MUSIC }));
+    await tap(p);
+    for (let i = 0; i < 40 && !(await p.evaluate(() => TOPS_MUSIC_API.state().vol > .2)); i++) await p.waitForTimeout(200);   // fades in over ~1.2 s (slower in headless)
+    o.menu = await p.evaluate(() => Object.assign(TOPS_MUSIC_API.state(), { plays: window.__plays.slice(), on: !!window.TOPS_MUSIC, why: [typeof S !== 'undefined' && S && !S.done, AU.on, document.hidden, !!window.__walkOut, !!window.TOPS_MUSIC_HOLD].join(' ') }));
     if (!o.menu.on || o.menu.track !== 'pub' || o.menu.paused || !(o.menu.vol > .2)) fail.push('H: menu not playing the Pub track: ' + JSON.stringify(o.menu));
     if (o.menu.plays.some(s => /menu_\d\.mp3/.test(s))) fail.push('H: the old menu loop still played: ' + o.menu.plays.join(','));
     if (o.menu.list.length !== 6 || new Set(o.menu.list).size !== 6 || o.menu.list[0] !== 'pub') fail.push('H: playlist ' + o.menu.list.join(','));
