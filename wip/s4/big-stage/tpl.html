@@ -1,0 +1,171 @@
+<meta charset="utf-8"><title>Big Stage Storyboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#0b0c0f;--card:#14151a;--card2:#1e2026;--line:#2b2d34;--ink:#f4f1ea;--mut:#a9a7a2;--dim:#6f6d69;--red:#e1262d;--gold:#f2c14e;--green:#2bb36b;
+  --hd:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--hb:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--hb)}
+.wrap{max-width:1360px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:26px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font:700 12px/1 var(--hb);padding:8px 11px;border:1px solid #33353c;border-radius:999px}nav a:hover{background:#1e2026}
+h1{margin:0;font:italic 800 46px/.9 var(--hd);text-transform:uppercase}h1 small{display:block;font:700 12px/1 var(--hb);font-style:normal;letter-spacing:1.6px;color:var(--gold);margin-bottom:8px}
+.lede{margin:6px 0 0;color:#cfccc5;font:500 15px/1.5 var(--hb);max-width:70ch}
+/* the ladder */
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.rung{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--c)}
+.rung b{font:italic 800 20px/1 var(--hd);text-transform:uppercase}.rung small{font:600 11px/1.3 var(--hb);color:var(--mut)}
+.ppl{display:flex;flex-wrap:wrap;gap:2px;min-height:26px;align-content:flex-end}.ppl i{width:6px;height:9px;border-radius:3px 3px 1px 1px;background:var(--c);opacity:.85}
+.meter{height:6px;border-radius:99px;background:#2a2c33;overflow:hidden}.meter i{display:block;height:100%;background:var(--c)}
+/* a level */
+section.lv{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.lh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.lh h2{margin:0;font:italic 800 36px/.9 var(--hd);text-transform:uppercase}.lh h2 small{display:block;font:700 11px/1 var(--hb);font-style:normal;letter-spacing:1.4px;color:var(--c);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border-radius:8px;padding:6px 9px;font:600 12px/1.2 var(--hb);color:#dcd9d2}.chip b{color:#fff;font-weight:800}
+.chip svg{width:14px;height:14px;flex:none}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ph{position:relative;aspect-ratio:390/844;border-radius:18px;overflow:hidden;background:#000 center/cover no-repeat;border:1px solid #24262c}
+.ph .dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.6))}
+.ft{font:800 16px/1.1 var(--hd);text-transform:uppercase;letter-spacing:.3px}.ft small{display:block;font:600 12px/1.35 var(--hb);text-transform:none;letter-spacing:0;color:var(--mut);margin-top:3px}
+.snd{display:flex;flex-wrap:wrap;gap:5px}
+.snd span{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 var(--hb);color:#cfe7ff;background:#14263a;border-radius:6px;padding:5px 7px}
+.snd span:before{content:"";width:11px;height:11px;background:no-repeat center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12' fill='none' stroke='%23cfe7ff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.snd span.q{color:#ffe1a8;background:#3a2c12}.snd span.q:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='none' stroke='%23ffe1a8' stroke-width='2.2'/%3E%3Cpath d='M17 9l5 6M22 9l-5 6' stroke='%23ffe1a8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* overlays used inside frames (what the game would draw) */
+.hud{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:6px;z-index:3}
+.hud span{background:rgba(12,13,16,.86);border-radius:9px;padding:5px 8px;font:800 12px/1 var(--hd);letter-spacing:.3px;text-transform:uppercase}
+.sbp{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;background:rgba(16,17,21,.94);border:1px solid #262830;border-radius:12px;display:grid;grid-template-columns:1fr auto 1fr;padding:6px 8px;align-items:end}
+.sbp div{display:flex;flex-direction:column;gap:1px}.sbp div.r{text-align:right;align-items:flex-end}.sbp small{font:700 9px/1 var(--hb);letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+.sbp b{font:800 34px/.9 var(--hd)}.sbp .m{align-items:center;padding:0 8px;font:800 16px/1 var(--hd);color:#cfd1d6}
+.sbp div.on b{color:#fff}.sbp div:not(.on) b{color:#8e9098}.sbp div.on{position:relative}.sbp div.on:before{content:"";position:absolute;left:-8px;right:-8px;top:-6px;height:2px;background:var(--red)}
+.say{position:absolute;z-index:4;max-width:78%;background:#f7f3ea;color:#1b1c20;border-radius:12px;padding:7px 9px;font:700 12px/1.25 var(--hb);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.say small{display:block;font:800 9px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;color:#a0262c;margin-bottom:3px}
+.say:after{content:"";position:absolute;left:18px;bottom:-6px;border:6px solid transparent;border-top-color:#f7f3ea;border-bottom:0}
+.mc{position:absolute;left:8px;right:8px;z-index:4;display:flex;gap:8px;align-items:center;background:rgba(10,10,12,.9);border-left:4px solid var(--red);border-radius:8px;padding:7px 9px}
+.mc img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.mc span{font:italic 800 15px/1.1 var(--hd);text-transform:uppercase}.mc small{display:block;font:800 9px/1 var(--hb);font-style:normal;letter-spacing:.8px;color:#ff8a8e;margin-bottom:3px}
+.call{position:absolute;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;background:rgba(10,10,12,.88);border:1px solid #33353c;border-radius:999px;padding:6px 11px;font:italic 800 15px/1 var(--hd);text-transform:uppercase;letter-spacing:.4px}
+.call small{font:800 9px/1 var(--hb);font-style:normal;letter-spacing:.8px;color:var(--mut);margin-right:6px}
+.call.chalk{background:#1b2a21;border:3px solid #6b4a2a;border-radius:8px;font-family:var(--hd);font-style:normal}
+/* walk-on screen (Engine's eng-s4-walksong entrance: framed 16:9 screen over the board, figure clear below) */
+.ent{position:absolute;left:6%;right:6%;top:9%;z-index:4;padding:5px;border-radius:12px;background:linear-gradient(#15191b,#0b0e0f);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 36px rgba(0,0,0,.6)}
+.ent:before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;background:var(--red);box-shadow:0 0 12px var(--red)}
+.ent .s{aspect-ratio:16/9;border-radius:7px;background:#000 center 30%/cover}
+.ent .cp{display:flex;justify-content:space-between;align-items:end;padding:6px 4px 2px}.ent .cp small{display:block;font:800 8px/1 var(--hb);letter-spacing:.2em;color:var(--red)}
+.ent .cp b{font:800 17px/1 var(--hd);text-transform:uppercase}.ent .cp em{display:block;font:600 9px/1.2 var(--hb);font-style:normal;color:#b9c3c1}
+.ent .cp i{font:800 9px/1 var(--hb);font-style:normal;border:1px solid rgba(237,236,229,.24);border-radius:99px;padding:5px 7px}
+/* TV */
+.bug{position:absolute;left:8px;top:40px;z-index:4;display:grid;grid-template-columns:auto auto auto;gap:0;background:rgba(8,9,11,.92);border-radius:6px;overflow:hidden;font:800 11px/1 var(--hd);letter-spacing:.3px}
+.bug>span{padding:5px 6px;display:flex;gap:6px;align-items:center}.bug .lg{background:var(--red);font-style:italic}.bug .r{display:grid;grid-template-columns:auto 14px 26px;gap:2px 6px}.bug .r .on{color:var(--gold)}
+.live{position:absolute;right:8px;top:40px;z-index:4;font:800 10px/1 var(--hb);letter-spacing:.8px;background:var(--red);border-radius:4px;padding:4px 6px}
+.cam{position:absolute;left:8px;bottom:8px;z-index:4;font:800 10px/1 var(--hb);letter-spacing:1px;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:4px 6px}
+.lbox:before,.lbox:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:3}.lbox:before{top:0}.lbox:after{bottom:0}
+.rep{position:absolute;right:8px;top:12%;z-index:4;display:flex;gap:6px;align-items:center}.rep b{font:italic 800 18px/1 var(--hd);background:var(--gold);color:#111;padding:4px 8px;border-radius:5px}.rep span{font:800 11px/1 var(--hb);background:rgba(0,0,0,.7);padding:5px 6px;border-radius:5px}
+.ring{position:absolute;z-index:3;border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 18px rgba(242,193,78,.8)}
+.sides{position:absolute;left:8px;right:8px;top:40px;z-index:4;background:rgba(8,9,11,.9);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.sides .bar{display:flex;height:8px;border-radius:99px;overflow:hidden}.sides .bar i:first-child{background:#f4f1ea}.sides .bar i:last-child{background:#f2c14e}
+.sides div{display:flex;justify-content:space-between;font:800 10px/1 var(--hb);letter-spacing:.6px;text-transform:uppercase}
+.nine{position:absolute;left:8px;right:8px;top:40px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nine b{font:italic 800 20px/1 var(--hd);background:var(--gold);color:#111;padding:5px 10px;border-radius:6px;text-transform:uppercase}
+.nine .d{display:flex;gap:4px}.nine .d i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4)}.nine .d i.y{background:var(--gold);border-color:var(--gold)}.nine .d i.n{background:#fff;box-shadow:0 0 10px #fff}
+.big{position:absolute;left:0;right:0;z-index:4;text-align:center;font:italic 800 38px/.9 var(--hd);text-transform:uppercase;text-shadow:0 4px 16px rgba(0,0,0,.7)}
+.big small{display:block;font:700 11px/1.3 var(--hb);font-style:normal;letter-spacing:.4px;text-transform:none;color:#e6e2da;margin-top:6px}
+.tag{position:absolute;z-index:4;font:800 10px/1 var(--hb);letter-spacing:.8px;text-transform:uppercase;padding:5px 7px;border-radius:5px;background:rgba(10,10,12,.85)}
+.cp{position:absolute;left:0;right:0;top:47.2%;height:38.9%;z-index:2;background:#000 center 35%/cover no-repeat;overflow:hidden}
+.cp .call{bottom:10px!important}.cp .say{font-size:11px}
+.pane{position:absolute;left:0;right:0;top:4.6%;height:42.6%;z-index:2;border:3px dashed rgba(43,179,107,.9);border-radius:4px;background:rgba(43,179,107,.06)}
+.clean{position:absolute;inset:0;z-index:2;pointer-events:none;border:3px dashed rgba(43,179,107,.8);border-radius:18px}
+.ok{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:800 11px/1.3 var(--hb);letter-spacing:.6px;text-transform:uppercase;color:#bff3d4;background:rgba(10,40,24,.88);border:1px solid #2bb36b;border-radius:8px;padding:7px 10px;text-align:center}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rule{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.zone{position:absolute;left:0;right:0;z-index:2;border:3px dashed rgba(242,193,78,.85);border-radius:4px;background:rgba(242,193,78,.05)}
+.rule svg{width:26px;height:26px;flex:none;color:var(--green)}.rule b{display:block;font:800 18px/1.05 var(--hd);text-transform:uppercase}.rule small{display:block;font:600 12px/1.4 var(--hb);color:var(--mut);margin-top:4px}
+@media (max-width:900px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:repeat(3,1fr)}.rules{grid-template-columns:1fr}}
+</style>
+<div class="wrap" id="app"></div>
+<script>
+{
+const A=__ASSETS__,$=s=>document.querySelector(s);
+const ICO={crowd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12 20c0-3.3 2.7-6 6-6"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>',
+ song:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+ slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ hush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
+const ph=(bg,inner,o={})=>`<div class="ph${o.lbox?' lbox':''}" style="background-image:url(${A[bg]});${o.pos?'background-position:'+o.pos:''}">${o.dim===false?'':'<div class="dim"></div>'}${inner}</div>`;
+const cam=(art,inner,o={})=>`<div class="ph" style="background-image:url(${A[o.me?'m_my':'m_opp']})"><div class="cp${o.lbox?' lbox':''}" style="background-image:url(${A[art]});${o.pos?'background-position:'+o.pos:''}">${inner}</div>${o.top||''}</div>`;
+const hud=(l,r)=>`<div class="hud"><span>${l}</span><span>${r}</span></div>`;
+const sbp=(a,b,m,on=0,na='You',nb='Big Mal')=>`<div class="sbp"><div class="${on===0?'on':''}"><small>${na}</small><b>${a}</b></div><div class="m">${m}</div><div class="r ${on===1?'on':''}"><small>${nb}</small><b>${b}</b></div></div>`;
+const say=(who,t,pos)=>`<div class="say" style="${pos}"><small>${who}</small>${t}</div>`;
+const mc=(t,who,pos,h)=>`<div class="mc" style="${pos}">${h?`<img alt="" src="${A[h]}">`:''}<span><small>${who}</small>${t}</span></div>`;
+const call=(t,who,pos,chalk)=>`<div class="call${chalk?' chalk':''}" style="${pos}"><small>${who}</small>${t}</div>`;
+const ent=(img,name,song,lab)=>`<div class="ent"><div class="s" style="background-image:url(${A[img]})"></div><div class="cp"><span><small>${lab||'Walk-on'}</small><b>${name}</b><em>${song}</em></span><i>Skip</i></div></div>`;
+const bug=(rows,sub,pos)=>`<div class="bug" style="${pos||''}"><span class="lg">TOPS</span><span class="r">${rows.map(([n,s,l,on])=>`<span class="${on?'on':''}">${n}</span><span>${s}</span><span>${l}</span>`).join('')}</span><span style="color:var(--mut)">${sub}</span></div>`;
+const snd=a=>`<div class="snd">${a.map(s=>Array.isArray(s)?`<span class="q">${s[0]}</span>`:`<span>${s}</span>`).join('')}</div>`;
+const F=(title,sub,phone,sounds)=>`<div class="fr">${phone}<div class="ft">${title}<small>${sub}</small></div>${snd(sounds)}</div>`;
+const C={pub:'#c98a3a',club:'#3d8bff',opens:'#2bb3a3',dpnz:'#a35cff',tt:'#f2c14e',pal:'#e1262d'};
+/* the six rungs: crowd size, how loud (S.tier.crowd today), caller style, what's added */
+const L=[
+ {id:'pub',n:'Pub',v:'Kauri Arms',crowd:'8 regulars',size:8,loud:18,mc:'Barman rings the bell',call:'A mate on the chalk',walk:'No walk-on, the jukebox',tv:'None',beh:'Banter, takes sides (your mates v Deano’s), “ohh” on a miss'},
+ {id:'club',n:'Club',v:'Tūī Downs RSA',crowd:'40 members',size:22,loud:30,mc:'Club secretary, one mic',call:'Club referee, plain',walk:'First walk-on, small screen',tv:'None',beh:'Seated, claps a ton, polite hush on doubles'},
+ {id:'opens',n:'Opens',v:'Regional Opens',crowd:'150',size:34,loud:45,mc:'Compere, handheld',call:'Club referee',walk:'Walk-on + spotlight',tv:'“Streamed” badge',beh:'Groans on missed doubles, home-town cheers'},
+ {id:'dpnz',n:'DPNZ',v:'DPNZ Tour',crowd:'400',size:48,loud:55,mc:'Tour MC',call:'Pro caller',walk:'Walk-on + lights',tv:'Score bug on their throw only',beh:'Flags, sings your name, stands for big finishes'},
+ {id:'tt',n:'Trans-Tasman',v:'Trans-Tasman',crowd:'1,200 split',size:64,loud:70,mc:'MC works both ends',call:'Pro caller',walk:'Walk-on + pyro',tv:'Bug, camera cuts, sides meter (no replays)',beh:'Takes sides: “Kiwi, Kiwi” v “Aussie Aussie”'},
+ {id:'pal',n:'Palace',v:'The Palace',crowd:'3,000 in fancy dress',size:90,loud:100,mc:'Full MC: “Ladies and gentlemen…”',call:'Formal referee',walk:'Full walk-on, pyro, the tunnel',tv:'Bug, cuts, slow-mo replay, nine-darter',beh:'Packed, chants, stands for match darts, hush on the throw'}];
+const throwOK=(note)=>ph('m_my',`<div class="pane"></div><div class="ok" style="top:24%">Board pane<br>never touched</div>`,{dim:false});
+const S={
+ pub:[F('Your turn','Pete rings the bell. No MC, no walk-on.',ph('lastorders',`${hud('Pub · Wk 3','$60')}${say('Pete, behind the bar','You’re up, Hayden! Mind the glasses.','left:8%;top:52%')}`),['Bell','Pub chatter','Jukebox: venue track']),
+   F('Aiming','The real throw screen. Same at every level.',throwOK('Chatter: murmur'),[['Chatter ducks to a murmur'],['Caller silent on your darts']]),
+   F('Missed double','Your mates groan, Deano’s mates laugh.',cam('madhouse',`${call('D16 … wide','Joel, chalking','',true)}${say('Deano’s mate','Bottled it!','right:6%;top:10%;left:auto')}`,{pos:'50% 30%'}),['“Ohhh”','A laugh from the bar']),
+   F('Game shot','The bar cheers, a jug goes up.',ph('the170',`<div class="big" style="top:14%">Game shot<small>Joel: “Get in! Your shout.”</small></div>`),['Cheer (small)','Glasses clink'])],
+ club:[F('Called up','The club secretary reads your name off the sheet.',ph('club',`${mc('Next on board two… Hayden Kelly','Club secretary','top:46%','h_pete')}`),['Feedback squeal','Polite applause']),
+   F('First walk-on','Engine’s walk-on screen, small and over the board.',ph('club',`${ent('tunnel','Hayden','Seven Nation Army · The White Stripes')}`,{pos:'40% 50%'}),['Your walk-on song','Handclaps']),
+   F('A ton','Claps for 100+. Nobody stands yet.',cam('club',`${call('One hundred','Referee','')}`,{pos:'60% 40%'}),['Applause (members)']),
+   F('Match dart','A polite hush, then the RSA cheer.',ph('matchdart',`${call('Game shot, and the match','Referee','bottom:16%')}`),[['Hush on the double'],'Cheer'])],
+ opens:[F('The compere','First proper MC with a handheld.',ph('regional',`${mc('From Henderson… Hayden Kelly!','Compere','top:58%','h_me')}`),['MC','Whoops from the home end']),
+   F('Walk-on + spotlight','Lights drop, your song, a spotlight.',ph('regional',`${ent('tunnel','Hayden','Chase the Sun · Planet Funk')}`,{pos:'50% 60%'}),['Walk-on song','Cheer']),
+   F('Groan','150 people groan at a missed double.',cam('comeback',`${call('No score','Referee','')}`,{pos:'50% 25%'}),['Groan (big)']),
+   F('Win','Home-town cheer, a streamed badge appears.',ph('the170',`<div class="tag" style="right:8px;top:40px;background:#2bb3a3;color:#08221e">Streamed</div><div class="big" style="top:16%">Through<small>Last 16 · Regional Opens</small></div>`),['Cheer (medium)'])],
+ dpnz:[F('Tour MC','The MC owns the room now.',ph('dpnz',`${mc('Number three in New Zealand…','Tour MC','top:58%','h_me')}`),['MC','Air horn']),
+   F('Walk-on + lights','Your song, red lights, flags in the crowd.',ph('dpnz',`${ent('tunnel','Hayden','Greenlight · Pitbull')}`,{pos:'30% 50%'}),['Walk-on song','Crowd sings along']),
+   F('Score bug','TV starts: a small bug on their throw only. Same numbers as the scoreboard.',ph('m_opp',`${bug([['HAYDEN',0,'301'],['BIG MAL',0,'281',1]],'Legs · Bo3','top:48.5%')}<span class="live" style="top:48.5%">LIVE</span>`,{dim:false}),['Pro caller','Crowd murmur']),
+   F('Stands for it','Big finish on: they stand.',cam('rd_bigscreen',`${call('Hayden, you require 32','Caller','')}`,{pos:'50% 75%'}),[['Hush'],'Roar when it lands'])],
+ tt:[F('Two crowds','The MC winds both ends up.',ph('transtasman',`${mc('New Zealand’s Hayden Kelly…','MC','top:58%','h_me')}`),['MC','“Kiwi, Kiwi”','Boos from the Aussies']),
+   F('Takes sides','A sides meter, between visits.',cam('transtasman',`<div class="sides" style="top:8px"><div><span>NZ crowd</span><span>AUS crowd</span></div><div class="bar"><i style="width:58%"></i><i style="width:42%"></i></div></div>`,{pos:'40% 85%'}),['Chants swap with the lead']),
+   F('Camera cut','After a big visit: a cut to the other player.',cam('tl_tunnel2',`<div class="cam">CAM 3</div>${bug([['HAYDEN',3,'40',1],['JONNO',3,'61']],'Bo7','top:8px')}`,{pos:'50% 30%'}),['Crowd reacts','Caller: “Sixty-one”']),
+   F('Win','Pyro, half the room on its feet.',ph('tl_champ',`<div class="big" style="top:14%">Trans-Tasman<small>Champion · NZ end goes off</small></div>`),['Roar (big)','Pyro'])],
+ pal:[F('Ladies and gentlemen','The full MC intro.',ph('rd_caller',`${mc('Ladies and gentlemen… Hayden Kelly!','MC','top:60%')}`),['MC','3,000 roar']),
+   F('The walk-on','The tunnel, pyro, your song on the big screen.',ph('tunnel',`${ent('palace','Hayden','Seven Nation Army · The White Stripes')}`),['Walk-on song','Crowd sings']),
+   F('Aiming at the Palace','Still clean. 3,000 people go quiet.',throwOK('Crowd: hush'),[['Crowd hush'],['Caller silent']]),
+   F('Match dart','The room stands. Then confetti on the Palace stage.',cam('rd_crowd',`${call('Game shot, and the match','Referee','')}`,{pos:'50% 40%'}),['Roar','Pyro'])],
+ tv:[F('Score bug','Only on a broadcast shot of the other player. Gone when you aim.',ph('m_opp',`${bug([['HAYDEN',0,'301'],['BIG MAL',0,'281',1]],'Legs · Bo3','top:48.5%')}<span class="live" style="top:48.5%">LIVE</span>`,{dim:false}),['Referee calls the visit']),
+   F('Slow-mo replay','The winning double, after game shot.',ph('matchdart',`<div class="rep"><b>Replay</b><span>× 0.25</span></div><div class="ring" style="left:58%;top:22%;width:22%;aspect-ratio:1"></div>`,{lbox:true,pos:'40% 30%'}),[['Crowd muffled'],'One thud as it lands']),
+   F('Nine-darter on','After six perfect darts, in the camera pane. The board stays clean.',cam('rd_crowd',`<div class="nine" style="top:8px"><b>Nine-darter on</b><div class="d">${Array.from({length:9},(_,i)=>`<i class="${i<6?'y':i===6?'n':''}"></i>`).join('')}</div></div>`,{pos:'50% 40%'}),[['The room goes quiet'],'Caller: “You require 141”']),
+   F('Perfect','The ninth dart in slow-mo, then the place erupts.',ph('tl_champ',`<div class="big" style="top:14%">Nine-darter<small>Leg 3 · the Palace · a Hall of Fame record</small></div>`),['Roar (max)','Pyro','Replay ×0.25'])]
+};
+const lev=l=>`<section class="lv" id="${l.id}" style="--c:${C[l.id]}"><div class="lh"><h2><small>${l.v}</small>${l.n}</h2>
+  <div class="chips"><span class="chip">${ICO.crowd}<b>${l.crowd}</b></span><span class="chip">${ICO.mic}${l.mc}</span><span class="chip">${ICO.call}${l.call}</span><span class="chip">${ICO.song}${l.walk}</span><span class="chip">${ICO.tv}${l.tv}</span></div></div>
+  <div class="frames">${S[l.id].join('')}</div></section>`;
+$('#app').innerHTML=`<header><h1><small>TOPS · Season 4 · Experience</small>The Big Stage</h1><p class="lede">How a match looks and sounds as you climb. Same throw screen everywhere; the room around it grows.</p></header>
+<nav><a href="#map">Screen map</a>${L.map(l=>`<a href="#${l.id}">${l.n}</a>`).join('')}<a href="#tv">Palace TV</a></nav>
+<div class="ladder" id="ladder">${L.map(l=>`<div class="rung" style="--c:${C[l.id]}"><b>${l.n}</b><div class="ppl">${Array.from({length:l.size},()=>'<i></i>').join('')}</div><div class="meter"><i style="width:${l.loud}%"></i></div><small>${l.beh}</small></div>`).join('')}</div>
+<section class="lv" id="rules" style="--c:var(--green)"><div class="lh"><h2><small>Every level</small>The clean throw rule</h2></div><div class="rules">
+ <div class="rule">${ICO.eye}<span><b>Nothing new while you aim</b><small>No bug, no meter, no captions on or near the board. Everything here shows between visits or on the other player’s throw.</small></span></div>
+ <div class="rule">${ICO.hush}<span><b>The room goes quiet</b><small>Crowd ducks to a murmur on your throw; the caller never speaks over your darts (as now).</small></span></div>
+ <div class="rule">${ICO.slow}<span><b>Moments are short</b><small>Reactions 1–2 s, a replay 3 s, all skippable with a tap. Walk-ons follow Engine’s 14 s cap.</small></span></div></div></section>
+<section class="lv" id="map" style="--c:var(--gold)"><div class="lh"><h2><small>Where things go</small>The screen map</h2></div>
+ <div class="frames" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  ${F('Your throw','Today’s match screen at Club level.',ph('m_my',`<div class="pane"></div><div class="ok" style="top:24%">Board pane · never touched</div><div class="zone" style="top:47.2%;height:39%"></div><div class="tag" style="left:8px;top:49%;background:var(--gold);color:#111">Camera pane</div>`,{dim:false}),[['Crowd ducks','Caller silent']])}
+  ${F('Their throw','The camera pane carries the room.',ph('m_opp',`<div class="zone" style="top:47.2%;height:39%"></div><div class="tag" style="left:8px;top:53%;background:var(--gold);color:#111">Crowd, MC, bug, cuts, replays</div>`,{dim:false}),['Crowd reacts','Caller calls'])}
+  <div class="fr" style="grid-column:span 2;justify-content:center;gap:10px">
+   <div class="rule">${ICO.eye}<span><b>Board pane: never</b><small>Nothing new on or near the board at any level, on either player’s throw. Walk-on screen is the only exception and it ends at your first dart (Engine).</small></span></div>
+   <div class="rule" style="--x:1">${ICO.tv}<span><b>Camera pane: the room</b><small>Crowd shots, MC lower-thirds, the score bug, camera cuts and replays live where “Big Mal throwing” sits today.</small></span></div>
+   <div class="rule">${ICO.call}<span><b>Strip + scoreboard: as now</b><small>The top strip names the event; the scoreboard stays the scoreboard. Sound does the rest.</small></span></div></div></div></section>
+${L.map(lev).join('')}
+<section class="lv" id="tv" style="--c:var(--red)"><div class="lh"><h2><small>The Palace only</small>TV touches</h2><div class="chips"><span class="chip">${ICO.tv}Score bug</span><span class="chip">${ICO.tv}Camera cuts</span><span class="chip">${ICO.slow}Slow-mo replay</span><span class="chip">${ICO.eye}Nine-darter sequence</span></div></div><div class="frames">${S.tv.join('')}</div></section>`;
+}
+</script>
