@@ -156,7 +156,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       else { f.type = 'highpass'; f.frequency.value = 2500; g.gain.setValueAtTime(.0, t); g.gain.linearRampToValueAtTime(.35, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .06); const s2 = c.createBufferSource(); s2.buffer = b; const g2 = c.createGain(); s2.connect(g2); g2.connect(AU.master || c.destination); g2.gain.setValueAtTime(0, t + .07); g2.gain.linearRampToValueAtTime(.25, t + .075); g2.gain.exponentialRampToValueAtTime(.001, t + .11); s2.start(t); s2.stop(t + len); }
       s.start(t); s.stop(t + len); } catch (e) {}
   }
-  // "Game shot, and the championship!": a recorded clip when assets/voice/gsc.mp3 exists (Producer: needs recording in the caller's voice), else the device voice
+  /* "Game shot, and the championship!": the caller's recorded clip once it is on main (voice name gsc, beside gsm "game shot and the
+     match"; Producer: needs recording in the caller's voice). Until then HAVE_GSC stays false, nothing is fetched (no 404 per final)
+     and the line is spoken by the device voice. Voice paths are built like v04's, from the clip name. */
+  const HAVE_GSC = false, vpath = n => 'assets/voice/' + n + '.mp3';
   function callChampionship() {
     if (typeof AU !== 'undefined' && (!AU.caller || !AU.on)) return;
     if (audPlay('gsc', 1)) return 'clip';
@@ -366,7 +369,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     CER = { s0, lv, cfg, tl, t0: now, ov, me, nm, ev, stage: STAGE, did: {}, last: now, photo: null, k: 0, pose: { cur: undefined, prev: null, at: 0 } };
     ov.addEventListener('click', skip); ov.addEventListener('touchend', e => { e.preventDefault(); skip(); }, { passive: false });
     requestAnimationFrame(() => ov.classList.add('gs'));
-    try { if (!AUD.buf.crowd) audLoad('crowd', 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); if (!AUD.buf.pub) audLoad('pub', 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3'); } catch (e) {}
+    try { if (!AUD.buf.crowd) audLoad('crowd', vpath('crowd_' + (1 + (Math.random() * 4 | 0)))); if (!AUD.buf.pub) audLoad('pub', vpath('pub_' + (1 + (Math.random() * 5 | 0)))); } catch (e) {}
     CER.crowd = crowdSwell(lv, cfg.dur);
     LOG('s4_ceremony', { lv, kind: cfg.kind, me: !!me, v3: window.TOPS_V3FLAG === true });
     API._last = { lv, kind: cfg.kind, started: now };
@@ -545,7 +548,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const _bm = beginMatch; window.beginMatch = beginMatch = function () {
       if (CER) { CER.did.end = 1; const C = CER; CER = null; try { C.ov.remove(); } catch (e) {} document.body.classList.remove('s4-cer'); window.TOPS_WALKFULL = false; }
       stageDrop(); const r = _bm.apply(this, arguments);
-      const s1 = S; setTimeout(() => { try { if (S === s1 && isFinal(S) && !S.done) { hookRender(); stageBuild(S); audLoad('gsc', 'assets/voice/gsc.mp3'); audLoad(lvOf(S) === 0 ? 'pub' : 'crowd', lvOf(S) === 0 ? 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3' : 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); LOG('s4_final', { lv: lvOf(S) }); } } catch (e) { console.warn('s4 final', e); } }, 0);
+      const s1 = S; setTimeout(() => { try { if (S === s1 && isFinal(S) && !S.done) { hookRender(); stageBuild(S); if (HAVE_GSC) audLoad('gsc', vpath('gsc')); audLoad(lvOf(S) === 0 ? 'pub' : 'crowd', vpath(lvOf(S) === 0 ? 'pub_' + (1 + (Math.random() * 5 | 0)) : 'crowd_' + (1 + (Math.random() * 4 | 0)))); LOG('s4_final', { lv: lvOf(S) }); } } catch (e) { console.warn('s4 final', e); } }, 0);
       return r;
     };
   }
