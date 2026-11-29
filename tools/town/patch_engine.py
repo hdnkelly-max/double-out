@@ -45,8 +45,8 @@ const LADDER=['Pub','Club','Opens','Arena'];
 function doorCard(id,res){G.near=id;const t=ST.tonight,vn=ST.venues[id]||{open:true};let h='';
   const resH=res?`<div class="res">${esc(res)}</div>`:'';
   if(isTonight(id)){const live=t.state==='live';
-    h=`${art(id,live?'You’re in':'Tonight 7pm')}<div class="vb">${resH}${res?'':`<p class="vl">${live?`${esc(t.t)}. ${esc(t.round||'Next round')} is up.`:`${esc(t.t)} is on. Entry ${money(t.cost)}.`}</p>`}<div class="acts">
-      ${act('enter','dart',live?esc(t.round||'Next round'):esc(t.t),live?'Walk on · you’re entered':`Enter · ${money(t.cost)} · bank ${money(ST.bank)}`,'main')}${act('circuit','list','The Circuit','Every event this week')}</div></div>`}
+    h=`${art(id,live?'You’re in':'On tonight')}<div class="vb">${resH}${res?'':`<p class="vl">${live?`${esc(t.t)}. ${esc(t.round||'Next round')} is up.`:`${esc(t.t)} is on. Entry ${money(t.cost)}.`}</p>`}<div class="acts">
+      ${act('enter','dart',live?esc(t.round||'Next round'):`Enter · ${money(t.cost)}`,live?'Walk on · you’re entered':`${esc(t.t)} · bank ${money(ST.bank)} · play now`,'main')}${act('circuit','list','The Circuit','Every event this week')}</div></div>`}
   else if(!vn.open){h=`${art(id,'Locked',true)}<div class="vb">${resH}<p class="vl">${esc(vn.why)}</p>
     ${id==='arena'?`<div class="steps">${LADDER.map((s,i)=>`${i?`<i class="${Math.min(ST.level,3)>=i?'on':''}"></i>`:''}<span class="${i===Math.min(ST.level,3)?'you':''}">${s}</span>`).join('')}</div>`:''}<button class="gh" data-a="close">OK</button></div>`}
   else{const L={pub:ST.level>0?`Your nights are at ${VN[HV]} now. The locals still play here.`:'Locals at the board most nights.',
@@ -77,12 +77,12 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
 let toastT=0;function toast(t){const el=$('toast');el.firstChild.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
 let hintOn=API.first&&HOT&&!API.back;function hideHint(){}
-if(!hintOn)$('hint').style.opacity=0;else{$('hint').innerHTML=`<b>Start here</b>${esc(ST.tonight.t)}<span class="tm">7pm</span><small>${VN[HV]} · tap to walk</small><i></i>`;$('hint').setAttribute('aria-label',`Start here: walk to ${VN[HV]}`)}
+if(!hintOn)$('hint').style.opacity=0;else{$('hint').innerHTML=`<b>Start here</b>${esc(ST.tonight.t)}<span class="tm">Now</span><small>${VN[HV]} · tap to walk</small><i></i>`;$('hint').setAttribute('aria-label',`Start here: walk to ${VN[HV]}`)}
 $('title').addEventListener('click',()=>toast(ST.need?`${ST.pts} of ${ST.need} pts to ${ST.nextName||'the next level'}`:`${ST.pts} pts · ${ST.levelName}`));
 $('hint').addEventListener('click',e=>{e.stopPropagation();const p=PLACES[HV];setGoal([...(p.via||[]),p.trig],HV)});
 """
 
-BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'Tonight · 7pm'}</small></span></span></button>`;
+BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${id}" aria-label="${esc(ST.tonight.t)} tonight at ${VN[id]}"><span class="pill"><span class="ic">${ICON['dart']}</span><span><b>${esc(ST.tonight.t)}</b><small>${ST.tonight.state==='live'?'You’re in':'On tonight'}</small></span></span></button>`;
   if(id==='flat')return `<button class="bcn home" data-b="flat" aria-label="Your place"><span class="o">${ICON['home']}</span><span class="t">Home</span></button>`;
   const lk=!(ST.venues[id]||{open:true}).open,ic={pub:'people',rsa:'board',tab:'ticket',chip:'food',arena:'star'}[id]||'lock';
   return `<button class="bcn ${lk?'lock':''}" data-b="${id}" aria-label="${VN[id]}${lk?' (locked)':''}"><span class="o">${ICON[lk?'lock':ic]}</span><span class="t">${SHORT[id]}</span></button>`}"""
@@ -125,12 +125,15 @@ def make(h, assets):
            '\n#tod,#todlab{display:none!important}'
            '\n:host>canvas{opacity:0;transition:opacity .45s}:host(.ready)>canvas{opacity:1}'
            '\n@media (min-width:720px){#dock{left:50%;right:auto;width:560px;margin-left:-280px}}'
+           '\n@media (min-width:900px){#sheet .card{max-width:540px;font-size:16px}#sheet .card .vl{font-size:16px}}'
            '\n.res{background:#1e2026;border-left:3px solid var(--gold);border-radius:10px;padding:9px 12px;margin:0 0 10px;font:700 14px/1.3 var(--hb);color:#f4f1ea}'
            '\n.vs .ph{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#2a2c33}')
 
     # ---- body: the prototype's after-match and move-in screens go (the real match has its own; the home ladder is slice 3) ----
     body = re.sub(r'<div id="go">.*?</div></div>\n', '', body, count=1, flags=re.S)
     if 'id="go"' in body: raise SystemExit('patch_engine: #go still in the body')
+    body = R(body, '<button class="sq hb" data-a="circuit" aria-label="Full Circuit menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Circuit</button>',
+             '<button class="sq hb" data-a="circuit" aria-label="The Circuit: every event this week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 17.5h3"/></svg>Circuit</button>', what='dock circuit icon')
     body = re.sub(r'<div id="movein">.*?</div></div>\n', '', body, count=1, flags=re.S)
     if 'id="movein"' in body: raise SystemExit('patch_engine: #movein still in the body')
 
@@ -149,7 +152,8 @@ def make(h, assets):
     js = R(js, "(function(){\n'use strict';\n",
            "function mount(ROOT,API){\n'use strict';\nROOT.innerHTML='<style>'+CSS+'</style>'+HTML;\n"
            "let ALIVE=true;const W={};const QS=(API.qs||'').replace(/(^|[?&])(week|back|home|car)=[^&]*/g,'');\n"
-           "const AU=u=>API.asset('s3/town/'+u);\n", what='iife head')
+           "const AU=u=>API.asset('s3/town/'+u);\n"
+           "const AGL=API.week.level>=2?1:.55;   /* the Arena glows less until it's your level: the far goal, not tonight's door */\n", what='iife head')
     js = R(js, 'const T=THREE,V3=T.Vector3,PI=Math.PI;\n',
            'const T=THREE,V3=T.Vector3,PI=Math.PI;\n'
            '/* the street fades in once its art is in (the HUD shows straight away); the glue shows it anyway after a few seconds */\n'
@@ -183,6 +187,8 @@ def make(h, assets):
                 "const CHAT=[\"Mal's throwing angry tonight.\",\"Shazza's hit three tons already.\",\"Board's free, bro.\",\"Heard the RSA lot are watching.\",\"Tūī's loud this arvo.\",\"Mind the step at the Arms.\"];", js, count=1)
     js = R(js, "$('title').addEventListener('click',()=>{showFps=!showFps;fpsEl.hidden=!showFps});", '')
     # draw-call budget: the tap marker is drawn only while it shows
+    js = R(js, "ART_M.arenaGlowM.opacity=(.12+.88*t.glow)*(tod==='golden'?.72:1);", "ART_M.arenaGlowM.opacity=(.12+.88*t.glow)*(tod==='golden'?.72:1)*AGL;")
+    js = R(js, 'arenaGlow.material.opacity=.45+.12*Math.sin(tAll*1.3);', 'arenaGlow.material.opacity=(.45+.12*Math.sin(tAll*1.3))*AGL;')
     js = R(js, 'if(marker.material.opacity>0){', 'marker.visible=marker.material.opacity>0;if(marker.visible){')
     # coach mark: follows tonight's venue, and is only shown until you get there once
     js = R(js, 'if(hintOn&&PLACES.pub&&Math.hypot(player.position.x-PLACES.pub.trig.x,player.position.z-PLACES.pub.trig.z)<1.6)',

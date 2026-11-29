@@ -84,7 +84,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     const bank0 = await p.evaluate(() => career().bank);
     await tap(p, '#goTonight'); await p.waitForTimeout(600);
     o.door = await p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot; return { sheet: TOWN.state().sheet, main: (sr.querySelector('.act.main') || {}).textContent || '' }; });
-    if (o.door.sheet !== 'door:pub' || !/Enter · \$5/.test(o.door.main)) fail.push('ON: Tonight did not open the Kauri Arms door with Enter ' + JSON.stringify(o.door));
+    if (o.door.sheet !== 'door:pub' || !/^Enter · \$5/.test(o.door.main)) fail.push('ON: Tonight did not open the Kauri Arms door with Enter ' + JSON.stringify(o.door));
     await tap(p, '[data-a="enter"]'); await p.waitForTimeout(900);
     o.walk = await p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, k = TOPS_S3._circ(), v = TOPS_S3.view(); return { on: sr.getElementById('walkin').classList.contains('on'), txt: sr.getElementById('walkBox').textContent.replace(/\s+/g, ' '),
       bank: career().bank, live: k.live && k.live.id, opp: v.live && v.live.opp && v.live.opp.name, step: !!sr.querySelector('[data-a="oche"]') }; });
