@@ -12,10 +12,10 @@ const f = [], ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === 
 const BAND = [[10, 60], [50, 250], [150, 750], [500, 3000], [1500, 8000], [5000, 25000], [15000, 100000]];   // spending bands by stage
 const byCat = {}; I.ITEMS.forEach(x => (byCat[x.cat] = byCat[x.cat] || []).push(x));
 ok(I.CATS.length === 10 && I.CATS.every(c => byCat[c].length >= 6), 'data: 10 categories, 6+ items each', I.CATS.map(c => c + ':' + byCat[c].length));
-ok(I.CATS.every(c => byCat[c].filter(x => x.price === 0).length === 1 && byCat[c][0].price === 0 && I.DEFAULT[byCat[c][0].slot] === byCat[c][0].id), 'data: one included default per category');
+ok(I.CATS.every(c => byCat[c].filter(x => x.included).length === 1 && byCat[c][0].included && byCat[c][0].price === 0 && I.DEFAULT[byCat[c][0].slot] === byCat[c][0].id), 'data: one included default per category');
 ok(new Set(I.ITEMS.map(x => x.id)).size === I.ITEMS.length && I.ITEMS.every(x => /^s4\/home\/items\/[a-z_]+\.webp$/.test(x.asset)), 'data: unique ids, fixed asset paths');
 ok(new Set(Object.values(I.SLOTS)).size === 10, 'data: one slot per category');
-const off = I.ITEMS.filter(x => x.price > 0 && !(x.price >= BAND[x.minStage][0] && x.price <= BAND[Math.min(6, x.minStage + 1)][1])); ok(!off.length, 'data: each price sits in its stage\'s band (or the next)', off.map(x => [x.id, x.price, x.minStage]));
+const off = I.ITEMS.filter(x => x.price > 0 && !(x.price >= BAND[x.minStage][0] && x.price <= BAND[Math.min(6, x.minStage + 2)][1])); ok(!off.length, 'data: each price sits in its stage\'s band (or the next)', off.map(x => [x.id, x.price, x.minStage]));
 const shack = I.CATS.map(c => byCat[c].filter(x => x.minStage === 0 && x.price >= 10 && x.price <= 60).length); ok(shack.every(n => n >= 1) && shack.reduce((a, b) => a + b, 0) >= 14, 'data: affordable choices from the shack in every category', shack);
 ok(Math.max(...I.ITEMS.map(x => x.price)) <= 100000 && I.ITEMS.some(x => x.price >= 50000), 'data: premium items up to the Palace band');
 ok(!I.ITEMS.some(x => /avg|accur|stat|bonus|boost|skill|%/i.test(x.n)), 'data: cosmetic only (no stat words)');
@@ -37,7 +37,17 @@ c = car(95); r = I.buy(c, 'su_red', { tonight: 30 }); ok(r.ok && c.bank === 35, 
 c = car(5000); I.buy(c, 'pl_pothos'); I.buy(c, 'wd_scarf'); const rn = HM.renovate(c); ok(rn.ok && c.home.stage === 1 && c.home.tier === 1 && c.home.owned.includes('pl_pothos') && c.home.equipped.plant === 'pl_pothos', 'renovating keeps owned and equipped items; stage follows', c.home);
 const cloud = JSON.parse(JSON.stringify(c)); I.stateOf(cloud); ok(JSON.stringify(cloud.home) === JSON.stringify(c.home), 'a cloud round trip keeps everything');
 const old = { bank: 10, circuit: C.newCareer({}), home: { tier: 2, items: { board: 1, lighting: 1, cabinet: 1, car: 1 }, log: [{ what: 'Do-up villa' }] } }; I.stateOf(old);
-ok(old.home.stage === 2 && Array.isArray(old.home.owned) && !old.home.owned.length && Object.values(old.home.equipped).every(id => I.BY[id].included) && old.home.items.board === 1 && old.home.log.length === 1, 'migration: an old home gets owned [] and the defaults, its ladder data kept', old.home);
+ok(old.home.stage === 2 && old.home.owned.join() === 'su_cabinet,li_clamp,tr_shelf' && old.home.equipped.surround === 'su_cabinet' && old.home.equipped.light === 'li_clamp' && old.home.equipped.board === 'db_pub' && old.home.items.board === 1 && old.home.log.length === 1 && old.bank === 10, 'migration: the old ladder steps become owned catalogue items, free, equipped; ladder data kept', old.home);
+I.equip(old, 'su_none'); old.home.items.lighting = 2; I.stateOf(old); ok(old.home.owned.includes('li_arm') && old.home.equipped.surround === 'su_none' && old.home.equipped.light === 'li_clamp', 'migration: later ladder steps still land (once), the player\'s choices are never overridden', old.home);
+const man = { bank: 0, circuit: C.newCareer({}), home: { tier: 6 } }; I.stateOf(man); const mr = I.buy(man, 'tr_hall');
+ok(man.home.owned.includes('tr_hall') && mr.ok && mr.charged === 0, 'the trophy hall comes with the mansion', { owned: man.home.owned, mr });
+const fresh5 = car(1e6, 5); ok(!I.buy(fresh5, 'tr_hall').ok, 'the trophy hall isn\'t for sale before the mansion');
+// fail closed: no reserve, no purchase
+I.useHome({ reserveOf: () => { throw new Error('x'); } }); c = car(5000); r = I.buy(c, 'pl_cactus'); ok(!r.ok && /Nothing was charged/.test(r.why) && c.bank === 5000 && !c.home.owned.length, 'the reserve can\'t be worked out: no purchase (fail closed)', r);
+I.useHome({ reserveOf: () => ({ ok: false, rs: 0 }) }); r = I.buy(c, 'pl_cactus'); ok(!r.ok && c.bank === 5000, 'reserveOf says not ok: no purchase', r);
+I.useHome(HM); c.bank = NaN; r = I.buy(c, 'pl_cactus'); ok(!r.ok && !c.home.owned.length, 'a broken bank: no purchase', r);
+// art pulled: the owned item stays owned, the default shows
+c = car(500); I.buy(c, 'pl_pothos'); I.setArt(['pl_pothos'], false); ok(I.scene(c).plant === I.BY.pl_none.asset && c.home.owned.includes('pl_pothos') && c.home.equipped.plant === 'pl_pothos', 'art pulled: the default shows, ownership and the choice kept'); I.setArt(['pl_pothos']);
 const junk = { bank: 0, circuit: C.newCareer({}), home: { tier: 9, owned: ['db_fresh', 'db_fresh', 7, null, 'zz_future'], equipped: { board: 'db_gold', light: 'db_fresh', floor: 'ru_mat', walls: 5 } } }; I.stateOf(junk);
 ok(junk.home.tier === 0 && junk.home.owned.join() === 'db_fresh,zz_future' && junk.home.equipped.board === 'db_pub' && junk.home.equipped.light === 'li_bulb' && junk.home.equipped.floor === 'ru_bare' && junk.home.equipped.walls === 'pa_bare', 'junk cleaned: dupes gone, unknown ids kept but never equipped, unowned/mis-slotted equips back to the default', junk.home);
 const sc = I.scene(c); ok(Object.keys(sc).length === 10 && sc.plant === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);

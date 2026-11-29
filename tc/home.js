@@ -42,11 +42,11 @@
   let CIRC = null; const useCircuit = C => { CIRC = C; return API; };   // the Circuit engine (the page: window.TOPS_CIRCUIT; node: passed in)
   // ...and TONIGHT: a purchase never stops you entering tonight. The house hub passes its Play Tonight card's cost (opt.tonight, Career's own
   // entry price); without it, the cheapest event on this week's calendar. Mid-event (a round to play) tonight costs nothing.
-  function reserveOf(k, opt) { const out = { rs: 0, base: 0, tonight: 0, for: 'trips' }; try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return out;
+  function reserveOf(k, opt) { const out = { ok: false, rs: 0, base: 0, tonight: 0, for: 'trips' }; try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return out;
       out.base = 2 * Math.min(...L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())).map(e => e.entry + e.travel));
       if (opt && opt.tonight != null) out.tonight = Math.max(0, +opt.tonight || 0);
       else if (!k.live) { const cal = (C.calendar(k) || []).filter(e => !e.invite).map(e => e.cost != null ? e.cost : C.cost(e)); if (cal.length) out.tonight = Math.min(...cal); }
-      out.rs = Math.max(out.base, out.tonight); out.for = out.tonight >= out.base && out.tonight > 0 ? 'tonight' : 'trips'; } catch (e) {} return out; }
+      out.rs = Math.max(out.base, out.tonight); out.for = out.tonight >= out.base && out.tonight > 0 ? 'tonight' : 'trips'; out.ok = Number.isFinite(out.rs); } catch (e) {} return out; }   // ok: false = couldn't work it out (catalogue purchases fail closed)
   const reserve = (k, opt) => reserveOf(k, opt).rs;
   const short = (need, r) => 'You need ' + money(need) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips');
   const bankOf = c => Math.floor(c.bank || 0);
