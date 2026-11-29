@@ -76,6 +76,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (o.t1.mode !== 'style' || o.t1.paused || !/s3\/music\/walkon\/sing\.mp3/.test(o.t1.src || '') || o.t1.ifr) fail.push('W: no style-track fallback: ' + JSON.stringify(o.t1));
     if (/Brightside|Killers/.test(o.t1.text || '') || /Brightside/.test(o.t1.banner || '')) fail.push('W: the song is still named while the style track plays: ' + o.t1.text + ' / ' + o.t1.banner);
     if (!/Terrace singalong/.test(o.t1.text || '')) fail.push('W: the style track is not named: ' + o.t1.text);
+    o.live = await p.evaluate(() => { const e = document.getElementById('s4Ent'); return !!e && e.classList.contains('live'); }); if (!o.live) fail.push('W: EQ not marked live while the style track plays');
     await p.evaluate(() => { S.pulling = true; }); await p.waitForTimeout(400);
     for (let i = 0; i < 30 && !(await p.evaluate(() => TOPS_WALKON_API.state().paused && !window.TOPS_MUSIC_HOLD)); i++) await p.waitForTimeout(200);   // a 1 s fade (slower in headless)
     await p.evaluate(() => { S.pulling = false; });

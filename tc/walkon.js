@@ -111,7 +111,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     #s4Ent .cap b{font:800 24px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #s4Ent .cap .ln{grid-column:1;font-size:13px;color:#b9c3c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #s4Ent .sk{grid-row:2/4;grid-column:2;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid rgba(237,236,229,.24);background:rgba(255,255,255,.04);color:#EDECE5;font:800 13px var(--body,Manrope,sans-serif);cursor:pointer}
-    #s4Ent .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}#s4Ent .eq i{display:block;width:3px;height:100%;background:var(--acc,#e8382c);border-radius:1px;transform-origin:bottom;animation:s4eq .9s ease-in-out infinite}#s4Ent .eq i:nth-child(2){animation-delay:-.3s}#s4Ent .eq i:nth-child(3){animation-delay:-.6s}#s4Ent .eq i:nth-child(4){animation-delay:-.15s}
+    #s4Ent .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}#s4Ent .eq i{display:block;width:3px;height:100%;background:var(--acc,#e8382c);border-radius:1px;transform-origin:bottom;transform:scaleY(.35)}#s4Ent.live .eq i{animation:s4eq .9s ease-in-out infinite}#s4Ent .eq i:nth-child(2){animation-delay:-.3s}#s4Ent .eq i:nth-child(3){animation-delay:-.6s}#s4Ent .eq i:nth-child(4){animation-delay:-.15s}
     @keyframes s4eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){#s4Ent .eq i{animation:none;transform:scaleY(.7)}#s4Ent{transition:opacity .2s}}
     /* the hidden-UI overlays (tc walk-out, S4 ceremony) leave it up: a playing embed must be seen */
     body.tc-walking #s4Ent#s4Ent#s4Ent#s4Ent,body.tc-oppwalk #s4Ent#s4Ent#s4Ent#s4Ent{visibility:visible!important}
@@ -141,7 +141,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
         try { W.p && W.p.destroy(); } catch (x) {} W.p = null; style(e, mood, line); };
       guard = setTimeout(() => fail('no play in 3 s'), 3000);
       makePlayer(e.querySelector('.scr'), pick.id, pick.t || 0, {
-        state: s => { if (s === 1 && tok === W.tok && !playing) { playing = true; clearTimeout(guard); LOG('s4_walk_yt', { id: pick.id, ms: Math.round(performance.now() - W.t0) }); } },
+        state: s => { if (tok === W.tok) e.classList.toggle('live', s === 1); if (s === 1 && tok === W.tok && !playing) { playing = true; clearTimeout(guard); LOG('s4_walk_yt', { id: pick.id, ms: Math.round(performance.now() - W.t0) }); } },
         error: c => fail('yt error ' + c) })
         .then(p => { if (tok !== W.tok) { try { p.destroy(); } catch (x) {} return; } W.p = p; })
         .catch(x => fail(x.message));
@@ -153,8 +153,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   function style(e, mood, line) { W.fb = true; W.mode = 'style'; gfx(e, STYLE[mood], 'TOPS walk-on track'); line(STYLE[mood] + ' · TOPS walk-on track'); play(styleUrl(mood), 0); }
   function house(e, line) { W.mode = 'house'; gfx(e, venueName(), 'Venue house track'); line(venueName() + ' · Venue house track'); const u = venueUrl(); if (u) play(u, venueHook()); }
   function play(u, at) {
-    const a = el(); a.volume = 0; MP.want = .8;
-    const go = () => { try { a.currentTime = at; } catch (x) {} a.play().catch(() => { LOG('s4_walk_silent', {}); }); };
+    const a = el(), tok = W.tok, e = W.el; a.volume = 0; MP.want = .8;
+    a.onplaying = () => { if (e && tok === W.tok) e.classList.add('live'); }; a.onpause = () => { if (e) e.classList.remove('live'); };
+    // a track still loading when the walk-on is dismissed never starts
+    const go = () => { if (tok !== W.tok) return; try { a.currentTime = at; } catch (x) {} a.play().catch(() => { LOG('s4_walk_silent', {}); }); };
     if (a.src && a.src.endsWith(u) && a.readyState >= 1) go(); else { a.addEventListener('loadedmetadata', go, { once: true }); a.src = u; a.load(); }
   }
   setInterval(() => { try { const a = MP.el; if (!a) return; const tgt = AU.on ? (MP.want || 0) : 0; a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(tgt - a.volume) * Math.min(.06, Math.abs(tgt - a.volume)))); if (!tgt && a.volume <= 0 && !a.paused) a.pause(); } catch (e) {} }, 80);
