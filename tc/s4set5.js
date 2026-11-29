@@ -97,5 +97,28 @@
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && n.id === 's3Sheet') { try { promoShape(n); } catch (e) { console.warn('s4 set5 promo', e); } } } })
     .observe(document.documentElement, { childList: true, subtree: true });
 
-  window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape };
+
+  /* ---------- 6 exhibition invite: the game's own tc-poster sheet (tc/core.js poster(ex, L)) dressed as the Season 4 poster. The nickname
+     is the hero in type; the legend's card art (a photoreal likeness) is not used. Its words and numbers are the sheet's own; the game's
+     Accept / Not tonight / ✕ keep their handlers. ---------- */
+  function exhShape(el) {
+    if (!el || el.dataset.s5 || !el.classList.contains('tc-poster')) return; const t = el.querySelector('.tc-post-t'), go = el.querySelector('#tcPGo'), no = el.querySelector('#tcPLater'), x = el.querySelector('.tc-x'); if (!t || !go) return; el.dataset.s5 = '1';
+    const kick = (t.querySelector('small') || {}).textContent || 'Exhibition night', name = (t.querySelector('b') || {}).textContent || '', nick = ((t.querySelector('em') || {}).textContent || '').replace(/^"|"$/g, ''), venue = ((t.querySelector('span') || {}).textContent || '').replace(/^Live at /, '');
+    const bs = [...el.querySelectorAll('.tc-post-b span')].map(e => e.textContent), blurb = bs[0] || '', facts = bs[1] || '';
+    const avg = (facts.match(/near an? (\d+) average/) || [])[1] || '', tries = (facts.match(/(\d+) (?:chance|chances)/) || [])[1] || '', weeks = (facts.match(/next (\d+) weeks?/) || [])[1] || '';
+    el.classList.add('s4s5', 'fb', 's5exh', 'on');
+    const box = el.querySelector('.tc-sh-in');
+    box.innerHTML = `<div class="bg" style="background-image:url(assets/cards/exh_poster.webp)"></div><div class="low">`
+      + `<span class="tagp g">${esc(kick)} · exhibition night</span><div class="s5nm">${esc(name)}</div><h1 class="s5nick">${esc(nick)}</h1>`
+      + (avg ? `<div class="s5avg"><b>${avg}</b><span>his average · ${esc(blurb)}</span></div>` : `<p>${esc(blurb)}</p>`)
+      + `<div class="cells"><div><small>Match</small><b>BEST OF 3</b><span>legs</span></div>${tries ? `<div><small>Chances</small><b>${tries} ${tries === '1' ? 'TRY' : 'TRIES'}</b><span>${weeks ? 'in ' + weeks + ' weeks' : ''}</span></div>` : ''}<div class="gold"><small>Beat him</small><b>FOIL CARD</b><span>${esc(nick)}</span></div></div>`
+      + `<p class="ln">No entry fee, no points. A night you tell people about.</p></div>`;
+    const low = box.querySelector('.low'); go.className = 'go2'; go.innerHTML = `Accept invite<small>${venue ? 'Live at ' + esc(venue) : 'Played at your local'}</small>`; low.appendChild(go);
+    if (no) { no.className = 'ghost2'; no.textContent = 'Not tonight'; low.appendChild(no); }
+    if (x) x.classList.add('xbtn');
+  }
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && n.classList && n.classList.contains('tc-poster')) { try { exhShape(n); } catch (e) { console.warn('s4 set5 exh', e); } } } })
+    .observe(document.body, { childList: true });
+
+  window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape, exhShape };
 })();
