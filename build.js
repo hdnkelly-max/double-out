@@ -45,7 +45,9 @@ const s3=fs.existsSync('rb/s3.js')?`<style>${fs.existsSync('rb/s3.css')?fs.readF
 const rb=s3+(fs.existsSync('rb/rb.js')?`<style>${fs.existsSync('rb/rb-lime.css')?fs.readFileSync('rb/rb-lime.css','utf8'):''}${fs.readFileSync('rb/rb.css','utf8')}</style>\n<script>${fs.readFileSync('rb/rb.js','utf8')}</script>\n`:'');
 /* S4 LEGENDS (Engine, Slice 1): finals ceremonies; installs nothing unless ?s4=1 (tops_s4). Last, so its wrappers sit outside everyone's */
 const s4=fs.existsSync('tc/s4.js')?`<script>${fs.readFileSync('tc/s4.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+tc+rb+v16+s4;
+/* S4 music (Engine): venue tracks on the menus + YouTube walk-ons; installs nothing unless ?s4=1. After s4.js (reads TOPS_S4FLAG) */
+const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','utf8')}</script>\n`:'';
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+tc+rb+v16+s4+mu;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
@@ -71,7 +73,7 @@ fs.mkdirSync('rig',{recursive:true});   /* older remy-*.glb are never deleted he
 const RIGF=`rig/remy-${sha}.glb`;fs.writeFileSync(RIGF,glb);
 /* S3 images (Delivery QA 09:12): a repainted plate keeps its file name, and phones kept the old one (Cache Storage + HTTP cache, both by URL).
    The shipped page carries an 8-char content hash per s3/ file; TOPS_S3IMG asks for <file>?v=<hash>, so new art = a new URL on every phone. */
-const S3V={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d)){const f=d+'/'+n;const st=fs.lstatSync(f);if(st.isSymbolicLink())continue;if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|json)$/i.test(n))S3V[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s3');
+const S3V={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d)){const f=d+'/'+n;const st=fs.lstatSync(f);if(st.isSymbolicLink())continue;if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|json|mp3)$/i.test(n))S3V[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s3');
 const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)}</script>\n`;
 const ship=finish(page0,rig);
 // build guards: no inline model left in the page, the model file it names exists with that size, version.json matches the page
