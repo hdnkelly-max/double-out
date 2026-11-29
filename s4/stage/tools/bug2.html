@@ -1,0 +1,103 @@
+<title>TOPS Score Bug Family</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--FONTS-->
+<style>
+/* TOPS score bug family r2 (doc 94): one TV-broadcast component, six skins. Same layout as the World Championship bug;
+   each level changes only colour, trim, title and the thrower cell. 390 x 118 css px, a drop-in for the in-match scoreboard. */
+:root{--page:#160b0d;--ink:#f2e9e9;--mute:#b99aa0;color-scheme:dark}
+html,body{background:var(--page);color:var(--ink);margin:0;font:14px/1.35 Inter,system-ui,sans-serif}
+.wrap{padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px;max-width:1260px;margin:0 auto}
+h1{font:700 22px/1.2 Inter,sans-serif;margin:0}.sub{color:var(--mute);margin:4px 0 0;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:22px 18px}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lab{display:flex;gap:8px;align-items:baseline}.lab b{font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.lab span{color:var(--mute);font-size:12px}
+.stagebox{position:relative;width:390px;max-width:100%;height:268px;border-radius:14px;overflow:hidden;background:#000 url(bg_cam.jpg) center top/390px auto no-repeat}
+.stagebox:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.stagebox .bug{position:absolute;left:0;bottom:0}
+.phone{position:relative;width:390px;height:844px;border-radius:30px;overflow:hidden;background:#000 url(bg_phone.jpg) 0 0/390px auto no-repeat;flex:none}
+.phone .bug{position:absolute;left:0;top:727px;height:117px}
+.phone .ph{position:absolute;left:101px;top:8px;width:203px;height:34px;padding-left:3px;background:#121416;font:700 11px/1.35 Inter,sans-serif;letter-spacing:.06em;color:#cfd3d6;text-transform:uppercase;display:flex;flex-direction:column;justify-content:center}.phone .ph b{color:#9aa0a6}
+.phones{display:flex;gap:18px;flex-wrap:wrap}
+
+/* ---------- the one component ---------- */
+.bug{width:390px;height:118px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:var(--bg);box-shadow:inset 0 1px 0 var(--trim),inset 0 -1px 0 var(--trim2);color:var(--txt);font-variant-numeric:tabular-nums}
+.bug:after{content:"";position:absolute;inset:0;background:var(--sheen,none);pointer-events:none}
+.hdr{height:18px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;color:var(--title);font:var(--tfont);letter-spacing:var(--tls);text-transform:uppercase;border-bottom:1px solid var(--rule)}
+.hdr .r{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--trim))}.hdr .r.b{background:linear-gradient(90deg,var(--trim),transparent)}
+.hdr .mk{width:10px;height:10px;border-radius:50%;flex:none;background:radial-gradient(circle,#111 0 22%,#fff 24% 40%,#111 42% 58%,#fff 60%);box-shadow:0 0 0 1px var(--trim)}
+.hdr .live{display:inline-flex;align-items:center;gap:4px}.hdr .live i{width:6px;height:6px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 5px #ff3b3b}
+.row{display:grid;grid-template-columns:22px 1fr var(--sets,0px) 40px 96px;height:38px;position:relative}
+.row+.row{border-top:1px solid var(--rule)}
+.row .tm{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--team,transparent)}
+.thr{display:flex;align-items:center;justify-content:center}.row.on .thr i{width:0;height:0;border-left:8px solid var(--mark);border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 0 var(--glow,0) var(--mark))}
+.nm{display:flex;flex-direction:column;justify-content:center;font:400 24px/1 "Bebas Neue",sans-serif;letter-spacing:.06em;min-width:0}
+.nm small{font:600 11.5px/1.15 Inter;color:var(--sub);letter-spacing:.04em;margin-top:1px;white-space:nowrap}
+.nm .cc{font:600 11px/1 Inter;letter-spacing:.1em;color:var(--sub);margin-left:6px}
+.st,.lg{display:flex;align-items:center;justify-content:center;font:400 26px/1 "Bebas Neue";border-left:1px solid var(--rule);position:relative;overflow:hidden}
+.st{color:var(--setc)}
+.hdr+.row .st,.hdr+.row .lg{padding-top:7px;box-sizing:border-box}
+.hdr+.row .st:before,.hdr+.row .lg:before{position:absolute;top:2px;left:0;right:0;text-align:center;font:600 7.5px/1 Inter;letter-spacing:.14em;color:var(--sub)}
+.hdr+.row .st:before{content:"SETS"}.hdr+.row .lg:before{content:"LEGS"}
+.sc{display:flex;align-items:center;justify-content:center;font:400 34px/1 "Bebas Neue";border-left:1px solid var(--rule);background:rgba(255,255,255,.03)}
+.row.on .sc{background:var(--cell);color:var(--celltxt);text-shadow:var(--cellsh,none)}
+.foot{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:600 12px/1 "Barlow Condensed",Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);border-top:1px solid var(--rule)}
+.co{display:flex;gap:4px;align-items:center}.co b{border:1px solid var(--chip);color:var(--chiptxt);border-radius:2px;padding:2px 6px 1px;font:400 16px/1 "Bebas Neue";letter-spacing:.06em}
+.darts{display:flex;gap:3px}.darts i{width:9px;height:9px;border-radius:50%;background:var(--mark)}.darts i.u{opacity:.25}
+
+/* ---------- six skins: plain at the pub, richer toward the gold Palace ---------- */
+/* 1 Pub: flat charcoal, no trim, no sheen, plain white thrower cell */
+.l1{--bg:#1c1e22;--trim:transparent;--trim2:transparent;--rule:rgba(255,255,255,.09);--txt:#eceef0;--sub:#9aa0a8;--title:#aeb4bc;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.18em;
+  --mark:#eceef0;--cell:#eceef0;--celltxt:#16181b;--chip:#5d636b;--chiptxt:#d6dade;--setc:#eceef0}
+/* 2 Club: navy, a thin pewter edge, a pale-blue thrower cell */
+.l2{--bg:linear-gradient(180deg,#18243a,#111a2b);--trim:#8f9bad;--trim2:#4b566a;--rule:rgba(160,175,200,.16);--txt:#eef2f8;--sub:#99a6bb;--title:#c3ccda;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.2em;
+  --mark:#c9d6ea;--cell:linear-gradient(180deg,#e9f0fa,#bccbe0);--celltxt:#101827;--chip:#8f9bad;--chiptxt:#dbe3ef;--setc:#c3ccda}
+/* 3 Regionals: deep teal, silver trim and title rules, a silver thrower cell, LIVE dot */
+.l3{--bg:linear-gradient(180deg,#10302d,#0a1f1d);--trim:#b9c2c6;--trim2:#58666a;--rule:rgba(185,194,198,.2);--txt:#eef4f3;--sub:#9fb3b0;--title:#d3dcdd;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.22em;
+  --mark:#e8eef0;--glow:3px;--cell:linear-gradient(180deg,#ffffff,#dde4e6 55%,#b9c3c7);--celltxt:#0e1a19;--cellsh:0 1px 0 rgba(255,255,255,.4);--chip:#b9c2c6;--chiptxt:#e5ecee;--setc:#d3dcdd}
+/* 4 Trans-Tasman: near-black, silver trim, team stripes and codes (NZ black and silver, AUS green and gold) */
+.l4{--bg:linear-gradient(180deg,#15171a,#0b0c0e);--trim:#c7ccd1;--trim2:#5a6067;--rule:rgba(199,204,209,.2);--txt:#f1f3f5;--sub:#a4abb3;--title:#dfe3e7;--tfont:700 10.5px/1 Inter,sans-serif;--tls:.22em;
+  --mark:#e6e9ec;--glow:3px;--cell:linear-gradient(180deg,#f4f6f8,#bfc6cc 60%,#99a1a8);--celltxt:#0d0f12;--cellsh:0 1px 0 rgba(255,255,255,.45);--chip:#c7ccd1;--chiptxt:#eef1f3;--setc:#dfe3e7}
+.l4 .row.nz{--team:linear-gradient(180deg,#e9edf0,#8d959b)}.l4 .row.au{--team:linear-gradient(180deg,#ffcd00,#008a45)}
+/* 5 Tour: TOPS brand oxblood, red trim, roundel mark, a red thrower cell, a faint sheen */
+.l5{--bg:linear-gradient(180deg,#241015,#13070a);--trim:#d81e2a;--trim2:#6e1016;--rule:rgba(216,30,42,.24);--txt:#f6eef0;--sub:#c19ea4;--title:#f0c9cd;--tfont:700 10.5px/1 Inter,sans-serif;--tls:.24em;
+  --mark:#ff4a55;--glow:4px;--cell:linear-gradient(180deg,#ff5a63,#d81e2a 60%,#a3121c);--celltxt:#fff;--cellsh:0 1px 0 rgba(0,0,0,.25);--chip:#d81e2a;--chiptxt:#ffd9dc;--setc:#f0c9cd;
+  --sheen:linear-gradient(105deg,transparent 42%,rgba(255,200,205,.06) 48%,transparent 54%)}
+/* 6 Palace: black and gold, Cinzel title, gold thrower cell, slow sheen (the locked benchmark) */
+.l6{--bg:linear-gradient(180deg,#14110b,#070604);--trim:#d4af37;--trim2:#7a5f1c;--rule:rgba(212,175,55,.25);--txt:#f4ecd6;--sub:#cdb488;--title:#e9cf7a;--tfont:600 11px/1 Cinzel,serif;--tls:.22em;
+  --mark:#d4af37;--glow:4px;--cell:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--celltxt:#1a1307;--cellsh:0 1px 0 rgba(255,255,255,.35);--chip:#d4af37;--chiptxt:#f3d77a;--setc:#e9cf7a;
+  --sheen:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.10) 48%,transparent 56%)}
+.sets{--sets:40px}
+.l3 .hdr .r{height:2px;background:linear-gradient(90deg,transparent,#e6ecee)}.l3 .hdr .r.b{background:linear-gradient(90deg,#e6ecee,transparent)}.l3{--trim:#dfe5e8}
+.l3 .hdr .live{color:#fff;font:800 11.5px/1 Inter,sans-serif;letter-spacing:.14em}.l3 .hdr .live i{width:8px;height:8px;box-shadow:0 0 7px #ff3b3b}
+.note{color:var(--mute);font-size:12.5px;max-width:390px}
+</style>
+<div class="wrap">
+ <div><h1>Score bug family: pub to Palace</h1><p class="sub">One TV-broadcast component, the World Championship layout at every level. Only colour, trim, title and the thrower cell change: plain at the pub, richer toward the gold Palace. Sets appear from the Tour up. 390 × 118 px, a drop-in for today's scoreboard. Mid-leg: you need 141, opponent on 216.</p></div>
+ <div class="grid" id="ladder"></div>
+ <div><h1>In the match</h1><p class="sub">Pub and Palace bugs in place of today's scoreboard (backdrop is today's pub match).</p></div>
+ <div class="phones" id="phones"></div>
+</div>
+<script>
+const D=(n)=>'<span class="darts">'+[0,1,2].map(i=>'<i class="'+(i<n?'':'u')+'"></i>').join('')+'</span>';
+const LV=[
+ {id:'l1',t:'1 · Pub',s:'Flat charcoal, no trim, plain white thrower cell',sets:0,title:'<span>Kauri Arms · Pub League</span>',
+  p:['Hayden','Avg 41.2',1,'141'],o:['Big Mal','Avg 38.9',0,'216'],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>First to 2 legs</span>`,ph:['Kauri Arms · Pub League','Leg 2 · 1–0 · First to 2']},
+ {id:'l2',t:'2 · Club',s:'Navy with a thin pewter edge, pale-blue thrower cell',sets:0,title:'<span>Club Championship · Semi-final</span>',
+  p:['Hayden','Avg 49.6',1,'141'],o:['Deano','Avg 47.2',0,'216'],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>First to 3 legs</span>`},
+ {id:'l3',t:'3 · Regionals',s:'Deep teal, silver trim and title rules, silver thrower cell, LIVE',sets:0,title:'<span class="live"><i></i>Live</span><span class="r"></span><span>Regional Championship</span><span class="r b"></span>',
+  p:['Hayden','Avg 58.4',2,'141'],o:['Aunty Rua','Avg 61.0',1,'216'],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>Best of 7 legs</span>`},
+ {id:'l4',t:'4 · Trans-Tasman',s:'Near-black and silver, team stripes and codes',sets:0,title:'<span class="r"></span><span>Trans-Tasman Test</span><span class="r b"></span>',team:true,
+  p:['Hayden','Avg 64.2',3,'141','NZ'],o:['Dazza','Avg 62.8',2,'216','AUS'],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>First to 6 legs</span>`},
+ {id:'l5',t:'5 · Tour',s:'TOPS oxblood and red, roundel mark, red thrower cell, sets appear',sets:1,title:'<span class="r"></span><span class="mk"></span><span>TOPS Tour · Final</span><span class="r b"></span>',
+  p:['Hayden','Avg 71.6 · 180s 2',2,'141',null,1],o:['The Colonel','Avg 69.9 · 180s 1',1,'216',null,2],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>First to 4 sets</span>`},
+ {id:'l6',t:'6 · Palace',s:'Black and gold, Cinzel title, gold thrower cell, slow sheen (locked)',sets:1,title:'<span class="r"></span><span>The World Championship · Final</span><span class="r b"></span>',
+  p:['Hayden','Avg 78.3 · 180s 4',3,'141',null,2],o:['Nev','Avg 76.1 · 180s 3',3,'216',null,1],foot:`<span class="co">Checkout <b>T20</b><b>T19</b><b>D12</b></span><span>First to 4 sets</span>`,ph:['World Championship · Final','Set 7 · Sets 3–3 · Legs 2–1']},
+];
+const row=(L,P,on,cls)=>`<div class="row ${on?'on':''} ${cls||''}"><span class="tm"></span><div class="thr"><i></i></div><div class="nm"><span>${P[0]}${P[4]?`<span class="cc">${P[4]}</span>`:''}</span><small>${P[1]}</small></div>${L.sets?`<div class="st">${P[2]}</div><div class="lg">${P[5]}</div>`:`<div></div><div class="lg">${P[2]}</div>`}<div class="sc">${P[3]}</div></div>`;
+const bug=L=>`<div class="bug ${L.id} ${L.sets?'sets':''}"><div class="hdr">${L.title}</div>${row(L,L.p,1,L.team?'nz':'')}${row(L,L.o,0,L.team?'au':'')}<div class="foot">${L.foot}</div></div>`;
+const lad=document.getElementById('ladder');
+LV.forEach(L=>{const c=document.createElement('div');c.className='card';c.id='c-'+L.id;c.innerHTML=`<div class="lab"><b>${L.t}</b><span>${L.s}</span></div><div class="stagebox">${bug(L)}</div>`;lad.appendChild(c);});
+const ph=document.getElementById('phones');
+['l1','l6'].forEach(id=>{const L=LV.find(x=>x.id===id);const d=document.createElement('div');d.className='phone';d.id='p-'+id;d.innerHTML=bug(L)+`<div class="ph"><b>${L.ph[0]}</b>${L.ph[1]}</div>`;ph.appendChild(d);});
+</script>

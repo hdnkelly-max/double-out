@@ -1,0 +1,1122 @@
+{
+ "bigmal": {
+  "name": "Big Mal",
+  "recipe": {
+   "head": "square",
+   "eyes": "small",
+   "lids": "sleepy",
+   "nose": "broad",
+   "mouth": "flat",
+   "extra": {
+    "earK": 1.15,
+    "hs_add": {
+     "wide": 0.3
+    },
+    "headS": [
+     1.0,
+     1.08
+    ],
+    "mouth": 0.95
+   }
+  },
+  "facex": {
+   "cheek": 1.95,
+   "cheekW": 1.45,
+   "jaw": 1.05,
+   "cheekUp": -0.02,
+   "age": 2,
+   "b18": {
+    "T": 26,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2
+   },
+   "beardD": 0.5,
+   "stubA": 0.6,
+   "hs": {
+    "sq": 1,
+    "wide": 0.3
+   },
+   "eyeS": 0.56,
+   "lidT": 0.42,
+   "nt": {
+    "x": 1.6,
+    "y": 0.85,
+    "z": 0.9
+   },
+   "earK": 1.15,
+   "mouth": 0.95
+  },
+  "headScale": [
+   1.0,
+   1.08
+  ],
+  "face": {
+   "lid": [
+    0.28,
+    0.28
+   ],
+   "bU": -4,
+   "bI": 10,
+   "mouth": "flat",
+   "mw": 0.5
+  }
+ },
+ "shazza": {
+  "name": "Shazza",
+  "recipe": {
+   "head": "heart",
+   "eyes": "wideset",
+   "lids": "sleepy",
+   "nose": "long",
+   "mouth": "smirk",
+   "extra": {
+    "blush": 0.6,
+    "earK": 0.85
+   }
+  },
+  "facex": {
+   "cheek": 1.5,
+   "cheekW": 1.4,
+   "jaw": 0.8,
+   "age": 2,
+   "b18": {
+    "T": 20,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2
+   },
+   "hs": {
+    "heart": 1
+   },
+   "eyeS": 1.0,
+   "eyeDx": 1.14,
+   "lidT": 0.42,
+   "nt": {
+    "x": 0.85,
+    "y": 1.5,
+    "z": 1.1,
+    "dy": -0.012
+   },
+   "blush": 0.6,
+   "earK": 0.85
+  },
+  "headScale": [
+   1.08,
+   0.95
+  ],
+  "face": {
+   "lid": [
+    0.42,
+    0.42
+   ],
+   "bU": 1,
+   "mouth": "smirk",
+   "mw": 0.6
+  }
+ },
+ "pete": {
+  "name": "Pete the Plumber",
+  "recipe": {
+   "head": "double",
+   "eyes": "small",
+   "lids": "squint",
+   "nose": "bulb",
+   "mouth": "bigsmile",
+   "extra": {
+    "freck": 1,
+    "blush": 0.8,
+    "mouth": 1.06
+   }
+  },
+  "facex": {
+   "jaw": 2.0,
+   "cheekW": 1.2,
+   "cheek": 1.5,
+   "age": 2,
+   "b18": {
+    "T": 16,
+    "A": 52,
+    "tp": 0.9,
+    "U": 12,
+    "O": 10
+   },
+   "beardD": 1.0,
+   "stubA": 0.6,
+   "hs": {
+    "round": 0.6,
+    "dchin": 1
+   },
+   "eyeS": 0.56,
+   "lidT": 0.2,
+   "lidB": 0.45,
+   "nt": {
+    "x": 1.45,
+    "y": 1.4,
+    "z": 1.4
+   },
+   "freck": 1,
+   "blush": 0.8,
+   "mouth": 1.25
+  },
+  "headScale": [
+   1.04,
+   0.97
+  ],
+  "face": {
+   "bU": 5,
+   "mouth": "beam"
+  }
+ },
+ "deano": {
+  "name": "Deano Marsh",
+  "recipe": {
+   "head": "round",
+   "eyes": "closeset",
+   "lids": "squint",
+   "nose": "bulb",
+   "mouth": "smirk",
+   "extra": {
+    "earK": 1.3,
+    "earOut": 0.55
+   }
+  },
+  "facex": {
+   "age": 3,
+   "b18": {
+    "T": 48,
+    "A": 8,
+    "tp": 0.2,
+    "U": -8,
+    "I": 8
+   },
+   "hs": {
+    "round": 1
+   },
+   "eyeS": 0.9,
+   "eyeDx": 0.8,
+   "lidT": 0.2,
+   "lidB": 0.45,
+   "nt": {
+    "x": 1.45,
+    "y": 1.4,
+    "z": 1.4
+   },
+   "earK": 1.3,
+   "earOut": 0.55
+  },
+  "headScale": [
+   1.06,
+   0.95
+  ],
+  "face": {
+   "side": 1,
+   "bL": 16,
+   "bR": -6,
+   "mouth": "smirk",
+   "mw": 0.6
+  }
+ },
+ "jonno": {
+  "name": "Jonno",
+  "recipe": {
+   "head": "heart",
+   "eyes": "big",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "gap",
+   "extra": {
+    "freck": 0.7,
+    "gap": 1,
+    "eyeH": 0.74,
+    "hs_add": {
+     "long": 0.35
+    }
+   }
+  },
+  "facex": {
+   "cheekW": 0.7,
+   "cheek": 0.8,
+   "jaw": 0.7,
+   "age": 0,
+   "b18": {
+    "T": 12,
+    "A": 22,
+    "tp": 0.85,
+    "U": 10
+   },
+   "stubA": 0.22,
+   "hs": {
+    "heart": 1,
+    "long": 0.35
+   },
+   "eyeS": 1.24,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "freck": 0.7,
+   "gap": 1,
+   "eyeH": 0.74,
+   "mouth": 1.25
+  },
+  "headScale": [
+   0.88,
+   1.07
+  ],
+  "face": {
+   "side": 1,
+   "bL": 16,
+   "bR": -6,
+   "mouth": "grin"
+  }
+ },
+ "aunty_rua": {
+  "name": "Aunty Rua Tipene",
+  "recipe": {
+   "head": "double",
+   "eyes": "small",
+   "lids": "open",
+   "nose": "broad",
+   "mouth": "bigsmile",
+   "extra": {
+    "blush": 0.7,
+    "eyeS": 0.72,
+    "mouth": 1.0
+   }
+  },
+  "facex": {
+   "cheek": 1.5,
+   "cheekW": 1.45,
+   "jaw": 1.05,
+   "cheekUp": -0.02,
+   "age": 3,
+   "b18": {
+    "T": 20,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2,
+    "C": "#8d8984"
+   },
+   "hs": {
+    "round": 0.6,
+    "dchin": 1
+   },
+   "eyeS": 0.72,
+   "nt": {
+    "x": 1.6,
+    "y": 0.85,
+    "z": 0.9
+   },
+   "blush": 0.7,
+   "mouth": 1.25,
+   "gl": {
+    "c": 13214282,
+    "t": 0.9,
+    "w": 0.85,
+    "h": 0.75,
+    "metal": 1
+   }
+  },
+  "headScale": [
+   1.04,
+   0.97
+  ],
+  "face": {
+   "bU": 5,
+   "mouth": "beam"
+  }
+ },
+ "kev": {
+  "name": "Kev Marsh",
+  "recipe": {
+   "head": "long",
+   "eyes": "closeset",
+   "lids": "open",
+   "nose": "long",
+   "mouth": "smile",
+   "extra": {
+    "earK": 1.35,
+    "earOut": 0.6,
+    "eyeH": 0.75,
+    "eyeDx": 0.88
+   }
+  },
+  "facex": {
+   "cheek": 1.5,
+   "cheekW": 1.4,
+   "jaw": 0.8,
+   "age": 0,
+   "b18": {
+    "T": 12,
+    "A": 22,
+    "tp": 0.85,
+    "U": 10
+   },
+   "stubA": 1.0,
+   "hs": {
+    "long": 0.7
+   },
+   "eyeS": 0.9,
+   "eyeDx": 0.88,
+   "nt": {
+    "x": 0.85,
+    "y": 1.5,
+    "z": 1.1,
+    "dy": -0.012
+   },
+   "earK": 1.35,
+   "earOut": 0.6,
+   "eyeH": 0.75,
+   "gl": {
+    "c": 1118481,
+    "t": 2.0,
+    "w": 1.2,
+    "h": 1.15
+   }
+  },
+  "headScale": [
+   0.9,
+   1.17
+  ],
+  "face": {
+   "bU": 5,
+   "mouth": "smile",
+   "mw": 0.62
+  }
+ },
+ "mo": {
+  "name": "Mo Abdullah",
+  "recipe": {
+   "head": "square",
+   "eyes": "almond",
+   "lids": "open",
+   "nose": "hooked",
+   "mouth": "frown",
+   "extra": {
+    "beardD": 0.7,
+    "eyeDv": 0.012
+   }
+  },
+  "facex": {
+   "jaw": 2.0,
+   "cheekW": 1.2,
+   "cheek": 0.95,
+   "age": 2,
+   "b18": {
+    "T": 48,
+    "A": 8,
+    "tp": 0.2,
+    "U": -8,
+    "I": 8
+   },
+   "beardD": 0.7,
+   "stubA": 0.6,
+   "hs": {
+    "sq": 1
+   },
+   "eyeH": 0.72,
+   "eyeW": 1.06,
+   "lidT": 0.12,
+   "nt": {
+    "x": 0.9,
+    "y": 1.3,
+    "z": 1.35,
+    "rx": -0.5,
+    "dy": -0.008,
+    "bridge": 1
+   },
+   "eyeDv": 0.012
+  },
+  "headScale": [
+   1.04,
+   0.98
+  ],
+  "face": {
+   "bU": 5,
+   "mouth": "frown",
+   "mw": 0.55
+  }
+ },
+ "lisa": {
+  "name": "Lisa Tane",
+  "recipe": {
+   "head": "long",
+   "eyes": "almond",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "flat",
+   "extra": {
+    "eyeS": 0.85,
+    "hs_add": {
+     "sq": 0.4
+    },
+    "headS": [
+     0.9,
+     1.21
+    ]
+   }
+  },
+  "facex": {
+   "age": 1,
+   "b18": {
+    "T": 20,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2
+   },
+   "hs": {
+    "long": 0.7,
+    "sq": 0.4
+   },
+   "eyeH": 0.72,
+   "eyeW": 1.06,
+   "lidT": 0.12,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "eyeS": 0.85,
+   "gl": {
+    "c": 11739178,
+    "t": 1.3,
+    "sq": 1,
+    "w": 1.15,
+    "h": 0.9
+   }
+  },
+  "headScale": [
+   0.9,
+   1.21
+  ],
+  "face": {
+   "bU": 1,
+   "mouth": "flat",
+   "mw": 0.5
+  }
+ },
+ "sione": {
+  "name": "Big Sione Latu",
+  "recipe": {
+   "head": "round",
+   "eyes": "small",
+   "lids": "squint",
+   "nose": "broad",
+   "mouth": "frown",
+   "extra": {
+    "earK": 1.25,
+    "cheek": 1.7,
+    "cheekW": 1.4,
+    "hs_add": {
+     "wide": 0.4
+    }
+   }
+  },
+  "facex": {
+   "cheekW": 1.4,
+   "cheek": 1.7,
+   "jaw": 0.7,
+   "age": 1,
+   "b18": {
+    "T": 48,
+    "A": 8,
+    "tp": 0.2,
+    "U": -8,
+    "I": 8
+   },
+   "beardD": 0.5,
+   "stubA": 0.6,
+   "hs": {
+    "round": 1,
+    "wide": 0.4
+   },
+   "eyeS": 0.56,
+   "lidT": 0.2,
+   "lidB": 0.45,
+   "nt": {
+    "x": 1.6,
+    "y": 0.85,
+    "z": 0.9
+   },
+   "earK": 1.25
+  },
+  "headScale": [
+   1.06,
+   0.95
+  ],
+  "face": {
+   "bU": -4,
+   "bI": 10,
+   "mouth": "frown",
+   "mw": 0.55
+  }
+ },
+ "gaz": {
+  "name": "Gaz Pritchard",
+  "recipe": {
+   "head": "double",
+   "eyes": "wideset",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "gap",
+   "extra": {
+    "freck": 1.2,
+    "gap": 1,
+    "cheek": 1.9,
+    "mouth": 1.06
+   }
+  },
+  "facex": {
+   "cheek": 1.9,
+   "cheekW": 1.45,
+   "jaw": 1.05,
+   "cheekUp": -0.02,
+   "age": 2,
+   "b18": {
+    "T": 16,
+    "A": 52,
+    "tp": 0.9,
+    "U": 12,
+    "O": 10
+   },
+   "hs": {
+    "round": 0.6,
+    "dchin": 1
+   },
+   "eyeS": 1.0,
+   "eyeDx": 1.14,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "freck": 1.2,
+   "gap": 1,
+   "mouth": 1.25
+  },
+  "headScale": [
+   1.04,
+   0.97
+  ],
+  "face": {
+   "side": 1,
+   "bL": 16,
+   "bR": -6,
+   "mouth": "grin"
+  }
+ },
+ "tama": {
+  "name": "Tama Rewiri",
+  "recipe": {
+   "head": "square",
+   "eyes": "almond",
+   "lids": "sleepy",
+   "nose": "broad",
+   "mouth": "flat",
+   "extra": {
+    "scar": 1,
+    "hs_add": {
+     "wide": 0.3
+    },
+    "lidT": 0.3
+   }
+  },
+  "facex": {
+   "age": 1,
+   "b18": {
+    "T": 48,
+    "A": 8,
+    "tp": 0.2,
+    "U": -8,
+    "I": 8
+   },
+   "stubA": 2.0,
+   "hs": {
+    "sq": 1,
+    "wide": 0.3
+   },
+   "eyeH": 0.72,
+   "eyeW": 1.06,
+   "lidT": 0.3,
+   "nt": {
+    "x": 1.6,
+    "y": 0.85,
+    "z": 0.9
+   },
+   "scar": 1
+  },
+  "headScale": null,
+  "face": {
+   "lid": [
+    0.28,
+    0.28
+   ],
+   "bU": -4,
+   "bI": 10,
+   "mouth": "flat",
+   "mw": 0.5
+  }
+ },
+ "mia": {
+  "name": "Mia Tane",
+  "recipe": {
+   "head": "heart",
+   "eyes": "big",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "smirk",
+   "extra": {
+    "freck": 0.5,
+    "eyeH": 0.85,
+    "lidT": 0.12,
+    "cheek": 1.4
+   }
+  },
+  "facex": {
+   "cheekW": 0.7,
+   "cheek": 1.4,
+   "jaw": 0.7,
+   "age": 1,
+   "b18": {
+    "T": 20,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2
+   },
+   "hs": {
+    "heart": 1
+   },
+   "eyeS": 1.24,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "freck": 0.5,
+   "eyeH": 0.85,
+   "lidT": 0.12,
+   "gl": {
+    "c": 7027230,
+    "t": 1.5,
+    "w": 1.05,
+    "h": 1.0
+   }
+  },
+  "headScale": [
+   0.88,
+   1.07
+  ],
+  "face": {
+   "bU": 1,
+   "mouth": "smirk",
+   "mw": 0.6
+  }
+ },
+ "colonel": {
+  "name": "Bill \"Colonel\" Hendry",
+  "recipe": {
+   "head": "square",
+   "eyes": "small",
+   "lids": "sleepy",
+   "nose": "long",
+   "mouth": "frown",
+   "extra": {
+    "earK": 1.3,
+    "earOut": 0.4,
+    "headS": [
+     0.97,
+     1.06
+    ]
+   }
+  },
+  "facex": {
+   "cheek": 1.95,
+   "cheekW": 1.45,
+   "jaw": 1.05,
+   "cheekUp": -0.02,
+   "age": 3,
+   "b18": {
+    "T": 12,
+    "A": 22,
+    "tp": 0.85,
+    "U": 10,
+    "C": "#8d8984"
+   },
+   "hs": {
+    "sq": 1
+   },
+   "eyeS": 0.56,
+   "lidT": 0.42,
+   "nt": {
+    "x": 0.85,
+    "y": 1.5,
+    "z": 1.1,
+    "dy": -0.012
+   },
+   "earK": 1.3,
+   "earOut": 0.4
+  },
+  "headScale": [
+   0.97,
+   1.06
+  ],
+  "face": {
+   "lid": [
+    0.08,
+    0.08
+   ],
+   "bU": 5,
+   "mouth": "frown",
+   "mw": 0.55
+  }
+ },
+ "anika": {
+  "name": "Anika Sharma",
+  "recipe": {
+   "head": "round",
+   "eyes": "wideset",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "flat",
+   "extra": {
+    "eyeS": 0.9,
+    "headS": [
+     0.93,
+     1.0
+    ]
+   }
+  },
+  "facex": {
+   "cheek": 1.5,
+   "cheekW": 1.4,
+   "jaw": 0.8,
+   "age": 1,
+   "b18": {
+    "T": 20,
+    "A": -2,
+    "tp": 0.25,
+    "U": 0,
+    "I": 6,
+    "O": -2
+   },
+   "hs": {
+    "round": 1
+   },
+   "eyeS": 0.9,
+   "eyeDx": 1.14,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "gl": {
+    "c": 13214282,
+    "t": 0.85,
+    "sq": 1,
+    "w": 1.2,
+    "h": 0.7,
+    "metal": 1
+   }
+  },
+  "headScale": [
+   0.93,
+   1.0
+  ],
+  "face": {
+   "bU": 1,
+   "mouth": "flat",
+   "mw": 0.5
+  }
+ },
+ "rangi": {
+  "name": "Rangi Morehu",
+  "recipe": {
+   "head": "long",
+   "eyes": "big",
+   "lids": "squint",
+   "nose": "long",
+   "mouth": "grin",
+   "extra": {
+    "earOut": 0.6,
+    "earK": 1.2
+   }
+  },
+  "facex": {
+   "jaw": 2.0,
+   "cheekW": 1.2,
+   "cheek": 0.95,
+   "age": 0,
+   "b18": {
+    "T": 16,
+    "A": 52,
+    "tp": 0.9,
+    "U": 12,
+    "O": 10
+   },
+   "hs": {
+    "long": 0.7
+   },
+   "eyeS": 1.24,
+   "lidT": 0.2,
+   "lidB": 0.45,
+   "nt": {
+    "x": 0.85,
+    "y": 1.5,
+    "z": 1.1,
+    "dy": -0.012
+   },
+   "earOut": 0.6,
+   "earK": 1.2,
+   "mouth": 1.25
+  },
+  "headScale": [
+   0.9,
+   1.17
+  ],
+  "face": {
+   "bU": -4,
+   "bI": 10,
+   "mouth": "grin"
+  }
+ },
+ "dale": {
+  "name": "Dale Fitzgerald",
+  "recipe": {
+   "head": "square",
+   "eyes": "small",
+   "lids": "open",
+   "nose": "button",
+   "mouth": "bigsmile",
+   "extra": {
+    "hs_add": {
+     "dchin": 0.6,
+     "sq": -0.4
+    }
+   }
+  },
+  "facex": {
+   "age": 2,
+   "b18": {
+    "T": 12,
+    "A": 22,
+    "tp": 0.85,
+    "U": 10
+   },
+   "hs": {
+    "sq": -0.4,
+    "dchin": 0.6
+   },
+   "eyeS": 0.56,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "mouth": 1.25,
+   "gl": {
+    "c": 1118481,
+    "t": 1.6,
+    "sq": 1,
+    "w": 1.1,
+    "h": 0.95
+   }
+  },
+  "headScale": null,
+  "face": {
+   "bU": 5,
+   "mouth": "beam"
+  }
+ },
+ "tia": {
+  "name": "Tia Fonoti",
+  "recipe": {
+   "head": "heart",
+   "eyes": "big",
+   "lids": "wide",
+   "nose": "button",
+   "mouth": "bigsmile",
+   "extra": {
+    "freck": 1,
+    "blush": 0.9,
+    "hs_add": {
+     "heart": 0.8
+    },
+    "cheek": 1.65,
+    "eyeH": 0.9
+   }
+  },
+  "facex": {
+   "cheekW": 0.7,
+   "cheek": 1.65,
+   "jaw": 0.7,
+   "age": 0,
+   "b18": {
+    "T": 12,
+    "A": 52,
+    "tp": 0.9,
+    "U": 12,
+    "O": 10
+   },
+   "hs": {
+    "heart": 0.8
+   },
+   "eyeS": 1.24,
+   "eyeH": 0.9,
+   "nt": {
+    "x": 0.62,
+    "y": 0.62,
+    "z": 0.7
+   },
+   "freck": 1,
+   "blush": 0.9,
+   "mouth": 1.25
+  },
+  "headScale": [
+   0.88,
+   1.07
+  ],
+  "face": {
+   "side": 1,
+   "bL": 16,
+   "bR": -6,
+   "mouth": "beam"
+  }
+ },
+ "nev": {
+  "name": "Nev Doherty",
+  "recipe": {
+   "head": "long",
+   "eyes": "small",
+   "lids": "open",
+   "nose": "hooked",
+   "mouth": "smile",
+   "extra": {
+    "earK": 1.4,
+    "earOut": 0.7,
+    "eyeS": 0.66,
+    "hs_add": {
+     "heart": 0.5
+    },
+    "nt_k": {
+     "y": 1.08
+    },
+    "cheekW": 1.15
+   }
+  },
+  "facex": {
+   "cheek": 1.95,
+   "cheekW": 1.15,
+   "jaw": 1.05,
+   "cheekUp": -0.02,
+   "age": 3,
+   "b18": {
+    "T": 16,
+    "A": 52,
+    "tp": 0.9,
+    "U": 12,
+    "O": 10,
+    "C": "#8d8984"
+   },
+   "hs": {
+    "long": 0.7,
+    "heart": 0.5
+   },
+   "eyeS": 0.66,
+   "nt": {
+    "x": 0.9,
+    "y": 1.08,
+    "z": 1.35,
+    "rx": -0.5,
+    "dy": -0.008,
+    "bridge": 1
+   },
+   "earK": 1.4,
+   "earOut": 0.7,
+   "gl": {
+    "c": 13214282,
+    "t": 0.9,
+    "w": 0.8,
+    "h": 0.8,
+    "metal": 1
+   }
+  },
+  "headScale": [
+   0.9,
+   1.17
+  ],
+  "face": {
+   "bU": 5,
+   "mouth": "smile",
+   "mw": 0.62
+  }
+ },
+ "ricky": {
+  "name": "Ricky Huang",
+  "recipe": {
+   "head": "square",
+   "eyes": "almond",
+   "lids": "open",
+   "nose": "long",
+   "mouth": "smirk",
+   "extra": {
+    "cheekW": 0.9,
+    "nt_k": {
+     "y": 1.62
+    }
+   }
+  },
+  "facex": {
+   "cheek": 1.5,
+   "cheekW": 0.9,
+   "jaw": 0.8,
+   "age": 0,
+   "b18": {
+    "T": 48,
+    "A": 8,
+    "tp": 0.2,
+    "U": -8,
+    "I": 8
+   },
+   "hs": {
+    "sq": 1
+   },
+   "eyeH": 0.72,
+   "eyeW": 1.06,
+   "lidT": 0.12,
+   "nt": {
+    "x": 0.85,
+    "y": 1.62,
+    "z": 1.1,
+    "dy": -0.012
+   },
+   "gl": {
+    "c": 1118481,
+    "t": 2.2,
+    "sq": 1,
+    "w": 1.25,
+    "h": 0.87
+   }
+  },
+  "headScale": [
+   1.08,
+   0.95
+  ],
+  "face": {
+   "bU": 1,
+   "mouth": "smirk",
+   "mw": 0.6
+  }
+ }
+}
