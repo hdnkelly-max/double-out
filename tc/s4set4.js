@@ -8,7 +8,7 @@
      ownership and the save are the game's. Gear stays as it was: tap to buy. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -155,6 +155,8 @@
   }
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; try { if (n.id === 's3Wel') welcomeShape(n); else if (n.id === 's3V3New') newLookShape(n); } catch (e) { console.warn('s4 set4 overlay', e); } } })
     .observe(document.body, { childList: true });
+  /* a welcome or new-look card made before this file ran (rb/s3.js makes #s3Wel mid-page on a first open) gets its dress too */
+  try { const w0 = document.getElementById('s3Wel'); if (w0) welcomeShape(w0); const n0 = document.getElementById('s3V3New'); if (n0) newLookShape(n0); } catch (e) {}
 
   window.TOPS_S4SET4 = { onMain, page: () => page, loadCard };
 })();

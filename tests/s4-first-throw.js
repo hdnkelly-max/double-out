@@ -25,7 +25,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.d2 = await st(p); if (!/\bn1\b/.test(o.d2.cls || '') || !/Aim higher for the big scores/.test(o.d2.t) || o.d2.kids.length !== 1 || !o.d2.kids[0].inPane) fail.push('dart 2 ' + JSON.stringify(o.d2));
     await p.evaluate(() => document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 195, clientY: 560 }))); await p.waitForTimeout(450);
     o.pad = await st(p); if (!/f-all/.test(o.pad.cls) || o.pad.pal !== 'visible') fail.push('a pad touch fades the lot ' + JSON.stringify(o.pad));
-    await p.evaluate(() => { document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); save.totThrows = 2; }); await p.waitForTimeout(600);
+    await p.evaluate(() => { document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); save.totThrows = 2; }); for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); const k = await st(p); if (!k.el) break; }   /* its own timer (slow CI) */
     o.gone = await st(p); if (o.gone.el || o.gone.pal !== 'visible') fail.push('after two darts ' + JSON.stringify(o.gone));
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await match('?s4=0'); out.off = await st(p); if (out.off.el) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }

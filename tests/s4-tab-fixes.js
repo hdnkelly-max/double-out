@@ -30,7 +30,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   await p.reload(); await boot(); out.t3b = await st();
   if (out.t3b.bets.length !== 1 || out.t3b.bets[0].inplay || out.t3b.bank !== out.s0.bank || out.t3b.log.length) fail.push('T3: after the failed load ' + JSON.stringify(out.t3b));
   // T1: the match begins, a dart lands, the page reloads mid-match: settled lost, nothing pays on the replay
-  await startMatch(); await p.evaluate(() => { S.p[0].darts = 1; }); await p.waitForTimeout(1200); out.t1a = await st();
+  await startMatch(); await p.evaluate(() => { S.p[0].darts = 1; }); for (let i = 0; i < 25; i++) { await p.waitForTimeout(250); out.t1a = await st(); if (out.t1a.bets[0] && out.t1a.bets[0].thrown) break; }   /* the lock checks on its own 700 ms timer (slow CI) */
   if (!out.t1a.bets[0] || !out.t1a.bets[0].thrown) fail.push('T1: the first dart locks it as walked on ' + JSON.stringify(out.t1a));
   await p.reload(); await boot(); out.t1b = await st();
   if (out.t1b.bets.length || !out.t1b.log.some(x => /^abandoned:0$/.test(x)) || out.t1b.bank !== out.s0.bank || !out.t1b.live || out.t1b.res !== 0) fail.push('T1: after the mid-match reload ' + JSON.stringify(out.t1b));

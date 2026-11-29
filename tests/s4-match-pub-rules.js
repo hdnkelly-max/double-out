@@ -13,6 +13,7 @@
 //   6 the format board (Experience's boards via tc/s4boards.js; docked during your visit): cricket shows both sides' marks on every
 //     number; killer shows every double, lives and killer status.
 // usage: node tests/s4-match-pub-rules.js [dir]
+if (!process.env.TOPS_KILLER_CRICKET) { console.log('PASS (skipped): Killer and Cricket are off in Season 4 (Hayden, 30 Nov): the events are not on any calendar, their code stays inert. tests/s4-no-killer-cricket.js checks they stay off.'); process.exit(0); }
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const out = {};
 (async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });

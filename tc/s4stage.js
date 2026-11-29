@@ -155,7 +155,7 @@
     const _bm = beginMatch; window.beginMatch = beginMatch = function () {
       const r = _bm.apply(this, arguments); hide(true);
       // the bug (and so the line's slot) comes up with the bull-off, a moment after the intro card: ring then, before any dart
-      try { const s0 = S, t0 = performance.now(); const tick = () => { try { if (S !== s0 || S.done || performance.now() - t0 > 9000) return; if (!on()) { setTimeout(tick, 150); return; }
+      try { const s0 = S, t0 = performance.now(); const tick = () => { try { if (S !== s0 || S.done || performance.now() - t0 > 30000) return; if (!on()) { setTimeout(tick, 150); return; }
         if (stage() !== 'pub' || S.p.some(p => (p.darts || 0) > 0) || (S.bull && S.bull.me != null)) return;
         bell(); const line = 'You\u2019re up, ' + first(S.p[0]) + '!'; show('barman', line, 2400); setTimeout(() => { if (S === s0 && !S.done) talk(line, 'barman'); }, 350); } catch (e) {} }; setTimeout(tick, 300); } catch (e) {}
       return r;
