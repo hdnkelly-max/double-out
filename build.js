@@ -1,5 +1,9 @@
 const fs=require('fs');
-const eng=fs.readFileSync('engine.js','utf8'),g=fs.readFileSync('game4.js','utf8').replace('ENGINE',()=>eng);
+const eng=fs.readFileSync('engine.js','utf8');let g4=fs.readFileSync('game4.js','utf8');
+/* S4 LAUNCH (Career): the launch's three-line change to game4.js (protected) is applied here ONLY for test/staging builds (TOPS_GAME4_LAUNCH=1);
+   for real it's Hayden's edit (wip/s4/game4_launch.patch). Once applied in game4.js, this is a no-op. */
+if(process.env.TOPS_GAME4_LAUNCH==='1')g4=require('./tools/launch/game4_launch.js').apply(g4);
+const g=g4.replace('ENGINE',()=>eng);
 const head=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
@@ -55,7 +59,11 @@ const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','
 const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn;
+/* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
+   Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
+const s4lh=fs.existsSync('tc/launch.js')?`<script>${fs.readFileSync('tc/launch.js','utf8')}</script>\n`:'';
+const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
+const page0=upd+head+envs+dg+body+s4lh+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4l+s4+mu+tn;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
