@@ -38,17 +38,20 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.book = await p.evaluate(() => ({ live: !!career().circuit.live, bank: career().bank, play: window.__play }));
     if (!o.dis || !o.book.live || o.book.bank >= 60 || o.book.play !== 1) fail.push('one tap ' + JSON.stringify([o.dis, o.book]));
     await p.evaluate(() => TOPS_RB.render()); await p.waitForTimeout(300); o.booked = await p.evaluate(() => (document.querySelector('.s4hh-go') || {}).textContent || ''); if (!/Play match/i.test(o.booked)) fail.push('booked ' + o.booked);
-    // $60 in the bank, the $60 stage: the tour money stays, so it's blocked and says why (never takes tonight's entry)
+    // $60 in the bank, the $60 stage: the tour money stays, so it's blocked and says why (never takes tonight's entry). The strip's Upgrade opens
+    // the house sheet (Customise | Renovation); the Renovation tab is the confirmation
+    const reno = () => p.evaluate(() => { document.querySelector('.s4hh-strip .rn').click(); const S = document.querySelector('.s4hs-sh'); if (!S) return null; S.querySelector('[data-tb="rn"]').click();
+      const b = S.querySelector('.bd'), go = S.querySelector('[data-reno]'), dis = S.querySelector('.bd .ok[disabled]'); return { txt: b.textContent.replace(/\s+/g, ' '), go: !!go, dis: !!dis }; });
     await p.evaluate(() => { career().bank = 60; career().circuit.live = null; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300);
-    o.r60 = await p.evaluate(() => { const r = document.querySelector('.s4hh-strip .rn'); r.click(); const t = document.querySelector('.s4hh-toast'); return { can: r.classList.contains('can'), sheet: !!document.querySelector('.s4hh-sh'), toast: t && t.textContent, bank: career().bank, tier: career().home.tier }; });
-    if (o.r60.can || o.r60.sheet || !/tour money stays/.test(o.r60.toast || '') || o.r60.bank !== 60 || o.r60.tier !== 0) fail.push('$60 renovate keeps the entry ' + JSON.stringify(o.r60));
+    o.r60 = await reno(); o.r60b = await p.evaluate(() => ({ bank: career().bank, tier: career().home.tier }));
+    if (!o.r60 || o.r60.go || !o.r60.dis || !/tour money stays/.test(o.r60.txt) || o.r60b.bank !== 60 || o.r60b.tier !== 0) fail.push('$60 renovate keeps the entry ' + JSON.stringify([o.r60, o.r60b]));
+    await p.evaluate(() => TOPS_HSLOT.close()); await p.waitForTimeout(200);
     // renovate
-    await p.evaluate(() => { career().bank = 1000; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300); await clk(p, '.s4hh-strip .rn'); await p.waitForTimeout(300);
-    o.ren = await p.evaluate(() => { const s = document.querySelector('.s4hh-sh'); return s ? s.textContent.replace(/\s+/g, ' ') : null; });
-    if (!o.ren || !/Cost\s*\$60/.test(o.ren) || !/Bank after\s*\$940/.test(o.ren)) fail.push('renovate sheet ' + o.ren);
-    await clk(p, '.s4hh-sh [data-ok]'); await p.waitForTimeout(400);
-    o.after = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank, rv: !!document.querySelector('.s4hh-rv'), stg: (document.querySelector('.s4hh-strip .pr') || {}).textContent }));
-    if (o.after.tier !== 1 || o.after.bank !== 940 || !o.after.rv || !/Stage 2 of 7/.test(o.after.stg || '')) fail.push('renovated ' + JSON.stringify(o.after));
+    await p.evaluate(() => { career().bank = 1000; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300);
+    o.ren = await reno(); if (!o.ren || !o.ren.go || !/Cost\s*\$60/.test(o.ren.txt) || !/Bank after\s*\$940/.test(o.ren.txt)) fail.push('renovate sheet ' + JSON.stringify(o.ren));
+    await clk(p, '.s4hs-sh [data-reno]'); await p.waitForTimeout(400);
+    o.after = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank, rv: !!document.querySelector('.s4hh-rv'), stg: (document.querySelector('.s4hh-strip .pr') || {}).textContent, sheet: !!document.querySelector('.s4hs-sh') }));
+    if (o.after.tier !== 1 || o.after.bank !== 940 || !o.after.rv || o.after.sheet || !/Stage 2 of 7/.test(o.after.stg || '')) fail.push('renovated ' + JSON.stringify(o.after));
     await clk(p, '.s4hh-strip .vw'); await p.waitForTimeout(300); o.ext = await p.evaluate(() => (document.querySelector('.s4hh-pl') || {}).src || ''); /* Director's full outside scene (home_out_; home_ext_ stays the street cut-out) */ if (!/home_out_flat/.test(o.ext)) fail.push('outside ' + o.ext);
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await page('?s4=0'); out.off = await p.evaluate(() => ({ hh: !!document.querySelector('.s4hh'), tabs: [...document.querySelectorAll('#rbTabs button')].map(x => x.textContent.trim()).join(',') })); if (out.off.hh || /Home/.test(out.off.tabs)) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }

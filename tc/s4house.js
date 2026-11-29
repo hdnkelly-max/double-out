@@ -90,14 +90,14 @@
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>Stage ${tier + 1} of 7</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
-      ${!nx ? '<span class="rn done">Fully renovated</span>' : `<button type="button" class="rn${nx.canBuy ? ' can' : ''}" data-hh="renovate" aria-label="Renovate to ${esc(STAGE[tier + 1])}, ${money(nx.price)}${nx.canBuy ? '' : ': ' + esc(nx.why || '')}">${IC.hammer}<span>${nx.canBuy ? 'Renovate' : 'Next'} · ${money(nx.price)}</span></button>`}
+      <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
       <button type="button" class="vw" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}">${IO !== 'ext' ? IC.out : IC.inn}</button></div>`;
     const inside = IO !== 'ext';
     const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
       : `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
     return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}${newMsg ? ' newmsg' : ''}" data-stage="${tier}" data-home="${id}">
-      <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">${inside ? KS.filter(k => sp[k] && sp[k].c).map(k => { const o = sp[k]; return `<span class="s4hh-glow s4hh-glow-${k}" aria-hidden="true" style="left:${(o.c[0] * 100).toFixed(2)}%;top:${(o.c[1] * 100).toFixed(2)}%;width:${(o.gr[0] * 200).toFixed(2)}%;height:${(o.gr[1] * 200).toFixed(2)}%"></span>`; }).join('') : ''}
+      <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">${inside && window.TOPS_HSLOT ? TOPS_HSLOT.layers(id, tier) : ''}${inside ? KS.filter(k => sp[k] && sp[k].c).map(k => { const o = sp[k]; return `<span class="s4hh-glow s4hh-glow-${k}" aria-hidden="true" style="left:${(o.c[0] * 100).toFixed(2)}%;top:${(o.c[1] * 100).toFixed(2)}%;width:${(o.gr[0] * 200).toFixed(2)}%;height:${(o.gr[1] * 200).toFixed(2)}%"></span>`; }).join('') : ''}
         ${inside ? `${at('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${at('cards', cards.length ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}>
         ${inside ? KS.map(k => mk(k)).join('') : ''}</div></div>
@@ -127,16 +127,22 @@
     if (t.cost > t.bank * .5) { sheet(`<span class="k">Tonight</span><h3>${esc(t.ev)}</h3><p>The entry is more than half your bank.</p><dl><div><dt>Entry and travel</dt><dd>${money(t.cost)}</dd></div><div><dt>Bank now</dt><dd>${money(t.bank)}</dd></div><div><dt>Bank after entry</dt><dd>${money(t.after)}</dd></div></dl><button type="button" class="ok" data-ok>Play tonight · ${money(t.cost)}</button><button type="button" class="no" data-x>Not tonight</button>`, go); return; }
     go();
   }
-  function renovate() {
+  function renovate() { if (window.TOPS_HSLOT) { TOPS_HSLOT.open('cz'); return; } }
+  // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
+  function renoPanel() {
+    const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;
+    if (!nx) return `<p class="nt">Fully renovated: ${esc(STAGE[tier])}. Customise is where the rest goes.</p>`;
+    return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
+      <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
+      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
+      ${nx.canBuy ? `<button type="button" class="ok" data-reno>Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
+      <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
+  }
+  function renovateNow() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
-    sheet(`<span class="k">Renovate · stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
-      <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
-      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div><div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div><div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div></dl>
-      <p class="nt">Looks only: your trophies and cards come with you. Your tour money (${money(hv.reserve)}) always stays in the bank.</p>
-      <button type="button" class="ok" data-ok>Renovate · ${money(nx.price)}</button><button type="button" class="no" data-x>Not yet</button>`, () => {
-      const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), r = H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
-      try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]); });
+    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), r = H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
+    try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]);
   }
   function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');
     d.innerHTML = `<span class="a" style="background-image:url(${a})"></span><span class="b" style="background-image:url(${b})"></span><b>Renovated<small>${esc(name)}</small></b>`; room.appendChild(d);
@@ -201,5 +207,6 @@
     } catch (e) {} return r; };
   // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
-  window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  window.__s4hhCards = () => { try { return cardsOwned(); } catch (e) { return []; } };
+  window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
 })();

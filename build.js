@@ -65,8 +65,9 @@ const s4ftp=fs.existsSync('tc/s4ftp.js')?`<script>${fs.readFileSync('tc/s4ftp.js
 const s4s2=fs.existsSync('tc/s4set2.js')?`<style>${fs.readFileSync('tc/s4set2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set2.js','utf8')}</script>\n`:'';
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
 const s4bs=fs.existsSync('tc/s4stage.js')?`<style>${fs.readFileSync('tc/s4stage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4stage.js','utf8')}</script>\n`:'';
+const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4hs=fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4fr+s4hs+s4bs;
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4fr+s4sl+s4hs+s4bs;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
