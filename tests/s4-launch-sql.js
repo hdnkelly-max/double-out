@@ -43,7 +43,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const save1 = { sv: 41, dev: 'd1', name: 'Hayden', look: { hair: 2 }, lb: { id: LB1, token: 'tok1tok1tok1tok1tok1' }, career: { t180: 37, best: { leg: 15 }, circuit: { level: 6,
       history: [{ id: 'dpnz_akl', fin: 'W' }, { id: 'worlds', fin: 'QF' }, { id: 'worlds', fin: 'F' }, { id: 'pl_night', fin: 'W' }],
       titles: [{ ev: 'dpnz_akl', finish: 'W', season: 3 }, { ev: 'akl_open', finish: 'W', season: 3 }, { ev: 'pl_night', finish: 'W', season: 3 }, { ev: 'worlds', finish: 'F', season: 3 }] } } };
-    const save2 = { sv: 9, dev: 'd2', name: 'Joel', career: { t180: 3, best: { leg: 0 }, circuit: { level: 3, history: [{ id: 'club_night', fin: 'SF' }], titles: [] } } };
+    const save2 = { sv: 9, dev: 'd2', name: 'Joel', career: { wins: 7, losses: 5, t180: 3, best: { leg: 0 }, circuit: { level: 3, history: [{ id: 'club_night', fin: 'SF' }], titles: [] } } };
     const save4 = { sv: 5, dev: 'd4', name: 'Phil', career: { circuit: { level: 1, history: [{ id: 'pub_night', fin: 'W' }], titles: [{ ev: 'pub_night', finish: 'W', season: 3 }] } } };
     const save5 = { sv: 7, dev: 'd5', name: 'Lee', career: { circuit: { level: 2, history: [{ id: 'club_night', fin: 'F' }] } } };
     for (const [u, s] of [['u1', save1], ['u2', save2], ['u4', save4], ['u5', save5]]) await own.query(`insert into public.tops_saves_s3 (user_id, data) values ($1, $2)`, [U[u], s]);
@@ -96,9 +96,9 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const h3 = (await anon.query(`select * from public.tops_history where season = 3 order by name`)).rows; out.hof3 = h3;
     const H = n => h3.find(r => r.name === n) || {};
     ok(h3.length === 5, '2 Season 3: every saved player plus the leaderboard-only one (5 rows)', h3.map(r => r.name));
-    ok(H('Hayden').titles === 2 && H('Hayden').worlds === 'F' && H('Hayden').mixed === true && H('Hayden').hf === 161 && H('Hayden').n180 === 40 && +H('Hayden').best_avg === 92.3 && H('Hayden').best_leg === 14 && H('Hayden').tier === 6,
+    ok(H('Hayden').titles === 2 && H('Hayden').worlds === 'F' && H('Hayden').mixed === true && H('Hayden').hf === 161 && H('Hayden').t180 === 40 && +H('Hayden').best_avg === 92.3 && H('Hayden').best_leg === 14 && H('Hayden').tier === 6,
       '2 Hayden: 2 Season 3 titles (the PL win excluded), Worlds final, test play marked, checkout/180s/avg/leg from the leaderboard', H('Hayden'));
-    ok(H('Joel').titles === 0 && H('Joel').worlds === null && H('Joel').mixed === false && H('Joel').best_leg === null && H('Joel').hf === null && H('Joel').matches === null, '2 Joel: no leaderboard row, missing values null (not 0)', H('Joel'));
+    ok(H('Joel').titles === 0 && H('Joel').worlds === null && H('Joel').mixed === false && H('Joel').best_leg === null && H('Joel').hf === null && H('Joel').matches === 12, '2 Joel: no leaderboard row: matches from the save (wins + losses), missing values null (not 0)', H('Joel'));
     ok(H('Sam').titles === null && H('Sam').matches === 25, '2 Sam: on the leaderboard without a save still shows', H('Sam'));
     ok(H('Phil').titles === 1, '2 Phil: a pub night title counts', H('Phil'));
 

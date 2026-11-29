@@ -7,7 +7,7 @@
 --   tops_init4(seed)             the account's one S4 save, created atomically; returns the save that exists (a racing device's too)
 --   tops_save4_put(data)         compare-and-set on data.base; the SERVER advances sv (+1) and writes it into the JSON; stale -> the server save
 --   tops_s4_conflict_put(...)    keeps a rejected save (own rows, insert only, never auto-deleted)
---   tops_s3_mine()               your own frozen Season 3 summary: {status: found|none|unavailable, summary}
+--   tops_s3_mine()               your own frozen Season 3 summary + identity: {status: found|none|unavailable, summary, identity}
 --   tops_upsert4(p) + tops_players_s4 + tops_bestleg_s4: the Season 4 leaderboard, as Season 3's
 -- Every function: security definer, search_path empty, fully qualified names, a null auth.uid() refused, ownership from auth.uid() only.
 
@@ -186,7 +186,9 @@ begin
   if to_regclass('public.tops_saves_s3_final') is null then return jsonb_build_object('status', 'unavailable'); end if;
   execute 'select data from public.tops_saves_s3_final where user_id = $1' into d using uid;
   if d is null then return jsonb_build_object('status', 'none'); end if;
-  return jsonb_build_object('status', 'found', 'summary', public.tops_s3_summary(d) || jsonb_build_object('mixed', public.tops_s3_mixed(uid, d)));
+  -- the identity the rollover carries (an allow-list: name, look, leaderboard id) comes from the archive too, never from a device
+  return jsonb_build_object('status', 'found', 'summary', public.tops_s3_summary(d) || jsonb_build_object('mixed', public.tops_s3_mixed(uid, d)),
+    'identity', jsonb_strip_nulls(jsonb_build_object('name', d -> 'name', 'look', d -> 'look', 'lb', d -> 'lb')));
 end $$;
 
 -- test play: the save's markers, or the hand sign-off (tops_s3_provenance, filled by migration A's sign-off step) when it says so
