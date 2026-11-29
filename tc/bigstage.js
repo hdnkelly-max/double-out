@@ -72,12 +72,26 @@
     const f = c.filter(s => !recent.includes(s.k)), l = f.length ? f : c; return l[Math.floor(r() * l.length)];
   }
   const tint = new Map();
+  // a sprite in its layer's tint. Front figures (tint 1, no blur) draw straight from the atlas. Back rows are baked at half size, so they
+  // soften when drawn (the 'slight blur' of doc 93 without a canvas filter, which costs ~10x on a phone). Pre-baked while the match loads.
   function tinted(s, amb, t, blur) {
-    const key = s.k + amb + t + blur; if (tint.has(key)) return tint.get(key); const img = IMG['crowd_' + s.atlas];
-    const [x, y, w, h] = s.px, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, x, y, w, h, 0, 0, w, h);
-    if (t < 1) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - t; g.fillStyle = amb; g.fillRect(0, 0, w, h); }
-    let out = c; if (blur && 'filter' in g) { const d = document.createElement('canvas'); d.width = w; d.height = h; const q = d.getContext('2d'); q.filter = `blur(${blur * 2}px)`; q.drawImage(c, 0, 0); c.width = c.height = 0; out = d; }
-    tint.set(key, out); return out;
+    const img = IMG['crowd_' + s.atlas]; if (t >= 1 && !blur) return { c: img, px: s.px };
+    const key = s.k + amb + t + (blur ? 'b' : ''); let c = tint.get(key);
+    if (!c) { const [x, y, w, h] = s.px, k = blur ? .5 : 1; c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'low'; g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+      if (t < 1) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - t; g.fillStyle = amb; g.fillRect(0, 0, c.width, c.height); }
+      tint.set(key, c); }
+    return { c, px: [0, 0, c.width, c.height] };
+  }
+  const put = (ctx, T, x, y, w, h) => ctx.drawImage(T.c, T.px[0], T.px[1], T.px[2], T.px[3], x, y, w, h);
+  // bake every tint the level can ask for, a few sprites per idle slice, while the match is still loading (nobody can throw yet)
+  function prebake(level) {
+    const cfg = LV[level]; if (!cfg) return Promise.resolve(); const P = pools(level), jobs = [];
+    const want = new Set((cfg.rows || []).map(r => { const L = ART.layers[r.L]; return (r.a ? 'a' : 'm') + '|' + L.tint + '|' + (L.blur ? 1 : 0); }));
+    if (cfg.far) want.add('a|0.32|1'); if (cfg.spots) want.add('m|0.82|0');
+    want.forEach(w => { const [pool, t, b] = w.split('|'); if (+t >= 1 && b === '0') return; (pool === 'a' ? P.alt : P.main).forEach(sp => jobs.push(() => tinted(sp, cfg.amb, +t, +b ? .6 : 0))); });
+    return new Promise(res => { const step = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 6) jobs.shift()();
+      if (!jobs.length) return res(); (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 120 }) : setTimeout(step, 16)); }; step(); });
   }
   function plate(ctx, W, H, k, fx, fy, zoom) { const im = IMG[k]; if (!im || !im.ok) return null; const s = Math.max(W / im.width, H / im.height) * (zoom || 1), dw = im.width * s, dh = im.height * s;
     let dx = W / 2 - fx * dw, dy = H / 2 - fy * dh; dx = Math.min(0, Math.max(W - dw, dx)); dy = Math.min(0, Math.max(H - dh, dy)); ctx.drawImage(im, dx, dy, dw, dh); return { s, dx, dy, dw, dh }; }
@@ -98,7 +112,7 @@
       const b = ctx.createLinearGradient(x + 5, H * .08, x + 5, H * .5); b.addColorStop(0, 'rgba(255,240,210,.22)'); b.addColorStop(1, 'rgba(255,240,210,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + 2, H * .08); ctx.lineTo(x + 8, H * .08); ctx.lineTo(x + 30, H * .5); ctx.lineTo(x - 20, H * .5); ctx.fill(); } }
     if (cfg.split) { const s = ctx.createLinearGradient(0, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.4)'); s.addColorStop(.42, 'rgba(0,0,0,.25)'); s.addColorStop(.58, 'rgba(40,120,55,.25)'); s.addColorStop(1, 'rgba(40,120,55,.4)'); ctx.fillStyle = s; ctx.fillRect(0, 0, W, H); }
     if (cfg.far) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
-      const im = tinted(s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; ctx.drawImage(im, x, b * H + hh * .6 - sh, sw, sh); } });
+      const T = tinted(s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; put(ctx, T, x, b * H + hh * .6 - sh, sw, sh); } });
     if (cfg.spots) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
       const sh = fh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: fx * W - sw / 2, y: fb * H - sh, w: sw, h: sh, tint: fh < 80 * k ? .82 : 1, blur: 0, row: fh < 80 * k ? 0 : 1 }); });
     (cfg.rows || []).forEach((row, ri) => {
@@ -115,7 +129,7 @@
       });
     });
     placed.sort((a, b) => a.row - b.row || (a.y + a.h) - (b.y + b.h));
-    for (const p of placed) ctx.drawImage(tinted(p, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
+    for (const p of placed) put(ctx, tinted(p, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
     const f = ctx.createLinearGradient(0, H * .82, 0, H); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = f; ctx.fillRect(0, H * .82, W, H * .18);
     return true;
   }
@@ -224,7 +238,7 @@
     const ready = () => { try { const ld = document.getElementById('loading'); const busy = ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none' && +getComputedStyle(ld).opacity > .05;
       return !busy && document.body.classList.contains('lk-match') && !!pane(); } catch (e) { return false; } };
     const wait = new Promise(r => { const t1 = performance.now(), iv = setInterval(() => { if (stop() || ready() || performance.now() - t1 > 15000) { clearInterval(iv); r(); } }, 150); });
-    Promise.all([Promise.race([load(keys), wait.then(() => new Promise(r => setTimeout(r, 1500)))]), wait]).then(() => new Promise(r => setTimeout(r, 900)))
+    Promise.all([Promise.race([load(keys).then(() => prebake(CROWD[L])), wait.then(() => new Promise(r => setTimeout(r, 1500)))]), wait]).then(() => new Promise(r => setTimeout(r, 900)))
       .then(() => { if (stop() || !ready()) return 'stop'; return run(cuts, stop, 'intro'); })
       .then(why => { LOG('s4_bs_intro', { lv: L, why }); if (!CUT.on && !WIN.busy) dispose('intro'); });
   }
@@ -243,7 +257,7 @@
     WIN.busy = true; clearTimeout(WIN.safe);
     // the safety: the result is never held longer than 3.6 s, whatever happens to the cut (a timer only while it's held)
     WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, 3600 * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
-    Promise.race([load(need(L, 'win')), new Promise(r => setTimeout(r, 900))])
+    Promise.race([load(need(L, 'win')).then(() => prebake(c)), new Promise(r => setTimeout(r, 900))])
       .then(() => run([o2], () => S !== S0 && !(S0 && S0.done), 'win'))
       .then(why => { LOG('s4_bs_win', { lv: L, why, meWon }); release(); if (!CUT.on) dispose('win'); });
     return true;
@@ -275,5 +289,5 @@
   }
   // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
 
-  window.TOPS_BIGSTAGE = { cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+  window.TOPS_BIGSTAGE = { prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
 })();

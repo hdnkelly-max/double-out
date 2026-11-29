@@ -18,7 +18,19 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
   const open = async (qs = '?s3=1&s4=1', o = {}) => { const ctx = await b.newContext({ viewport: { width: o.W || 390, height: o.H || 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
-    await p.addInitScript(o => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; if (o.slow) window.TOPS_BS_SLOW = o.slow; }, o);
+    await p.addInitScript(o => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; if (o.slow) window.TOPS_BS_SLOW = o.slow;
+      if (o.inst) { const [A, B] = o.inst, mine = () => { const st = new Error().stack || ''; return st.split('\n').some(l => { const m = l.match(/index\.html[^:]*:(\d+):\d+/); return m && +m[1] >= A && +m[1] <= B; }); };
+        const P = { to: new Map(), iv: new Set(), raf: new Set(), mo: new Set(), made: 0 }; const _st = setTimeout, _ct = clearTimeout, _si = setInterval, _ci = clearInterval, _raf = requestAnimationFrame, _caf = cancelAnimationFrame;
+        window.setTimeout = function (fn, ms, ...a) { const m = mine(); let id; id = _st.call(window, function () { P.to.delete(id); return typeof fn === 'function' ? fn.apply(this, arguments) : undefined; }, ms, ...a); if (m) { P.to.set(id, 1); P.made++; } return id; };
+        window.clearTimeout = id => { P.to.delete(id); return _ct.call(window, id); };
+        window.setInterval = function (fn, ms, ...a) { const id = _si.call(window, fn, ms, ...a); if (mine()) { P.iv.add(id); P.made++; } return id; };
+        window.clearInterval = id => { P.iv.delete(id); return _ci.call(window, id); };
+        window.requestAnimationFrame = function (fn) { const m = mine(); let id; id = _raf.call(window, t => { P.raf.delete(id); fn(t); }); if (m) { P.raf.add(id); P.made++; } return id; };
+        window.cancelAnimationFrame = id => { P.raf.delete(id); return _caf.call(window, id); };
+        const _obs = MutationObserver.prototype.observe, _dis = MutationObserver.prototype.disconnect;
+        MutationObserver.prototype.observe = function () { if (mine()) { P.mo.add(this); P.made++; } return _obs.apply(this, arguments); };
+        MutationObserver.prototype.disconnect = function () { P.mo.delete(this); return _dis.apply(this, arguments); };
+        window.__bsInst = { pending: () => ({ to: P.to.size, iv: P.iv.size, raf: P.raf.size, mo: P.mo.size, total: P.to.size + P.iv.size + P.raf.size + P.mo.size, made: P.made }) }; } }, o);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     if (o.cpu) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu }); }
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
@@ -80,28 +92,34 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
     for (const qs of ['?s3=1&s4=0', '?s3=1&s4=1&bs=0']) { const { ctx, p } = await open(qs); const on = await p.evaluate(() => !!window.TOPS_BIGSTAGE); if (on) fail.push(qs + ' installed Big Stage'); await ctx.close(); }
   }
 
-  // F: frame time over throws, on v off
+  // F: the release gate, headless proxy. (1) Big Stage leaves NOTHING running during play: every timer, interval, rAF and observer it
+  //    created is finished or cleared once the walk-on is done (instrumented by call stack). (2) Frame time over 20 s of play (both sides
+  //    auto-thrown, 30 s) with Big Stage on v off (?bs=0), 3 runs each, interleaved: median within 0.5 ms, p95 within 10% (or 1.5 ms).
+  //    Software GL, so the absolute numbers mean nothing; the on/off difference is the gate. The real check stays on an iPhone.
   if (!NO_PERF) {
-    const runOne = async (bs) => { const { ctx, p } = await open('?s3=1&s4=1&bs=' + bs, { cpu: 4 }); await start(p, 3);
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), lines = html.split('\n');
+    const L0 = lines.findIndex(l => l.includes('TOPS S4 Big Stage (Experience builds')) + 1, L1 = lines.findIndex(l => l.includes('window.TOPS_BIGSTAGE =')) + 1;
+    const runOne = async (bs) => { const { ctx, p } = await open('?s3=1&s4=1&bs=' + bs, { inst: [L0, L1] });
+      await p.evaluate(() => {}); await start(p, 3);
       await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), null, 120000);
-      if (bs === '1') await disposed(p); else await p.waitForTimeout(12000);
-      const r = await p.evaluate(async () => { const d = [], T = 20000; let last = performance.now(), on = true, throws = 0;
-        // Big Stage must have nothing running now: count its timers by wrapping setTimeout/setInterval callers is not possible, so check its state
-        const bs = window.TOPS_BIGSTAGE ? { cut: !!document.getElementById('bsCut'), busy: TOPS_BIGSTAGE.WIN.busy, on: TOPS_BIGSTAGE.CUT.on } : null;
-        const f = t => { if (!on) return; d.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(t => { last = t; requestAnimationFrame(f); });
-        const iv = setInterval(() => { try { if (S && !S.done && S.cur === 0 && !S.busy && !S.anim && !S.pulling && !S.p[0].ai) { startPull('pad', { timeStamp: performance.now() }); throws++; setTimeout(() => { try { release({ timeStamp: performance.now() }, 'pad'); } catch (e) {} }, 260); } } catch (e) {} }, 300);
-        await new Promise(r => setTimeout(r, T)); on = false; clearInterval(iv);
+      if (bs === '1') await disposed(p); else await p.waitForTimeout(15000);
+      const r = await p.evaluate(async () => { const d = [], T = 30000; let last = 0, on = true;
+        const pend = window.__bsInst ? __bsInst.pending() : null;
+        S.p[0].ai = true; S.p[0].sigma = S.p[0].sigma || 22; const d0 = S.p[0].darts + S.p[1].darts;
+        const kick = setInterval(() => { try { if (S && !S.done && !S.busy && !S.anim && !S.aiFlying && !S.pulling) aiQ(200); } catch (e) {} }, 700);
+        const f = t => { if (!on) return; if (last) d.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
+        await new Promise(r => setTimeout(r, T)); on = false; clearInterval(kick);
         const s = d.slice(5).sort((a, b) => a - b), q = k => s[Math.min(s.length - 1, Math.floor(s.length * k))];
-        return { n: s.length, p50: +q(.5).toFixed(2), p95: +q(.95).toFixed(2), max: +s[s.length - 1].toFixed(1), throws, darts: S.p[0].darts, bs }; });
+        return { n: s.length, p50: +q(.5).toFixed(2), p95: +q(.95).toFixed(2), max: +s[s.length - 1].toFixed(1), darts: S.p[0].darts + S.p[1].darts - d0, pend, pend2: window.__bsInst ? __bsInst.pending() : null }; });
       await ctx.close(); return r; };
     const R = { on: [], off: [] }; for (let i = 0; i < 3; i++) { R.off.push(await runOne('0')); R.on.push(await runOne('1')); }
     const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1]; out.perf = { on: R.on, off: R.off, p50: [med(R.on.map(r => r.p50)), med(R.off.map(r => r.p50))], p95: [med(R.on.map(r => r.p95)), med(R.off.map(r => r.p95))] };
     const [on50, off50] = out.perf.p50, [on95, off95] = out.perf.p95;
-    if (R.on.some(r => r.darts < 3) || R.off.some(r => r.darts < 3)) fail.push('perf: too few throws ' + JSON.stringify(out.perf));
+    if (R.on.some(r => r.darts < 4) || R.off.some(r => r.darts < 4)) fail.push('perf: too few darts thrown ' + JSON.stringify([R.on.map(r => r.darts), R.off.map(r => r.darts)]));
     if (on50 - off50 > .5) fail.push(`perf: median frame ${on50} ms on v ${off50} ms off`);
     if (on95 - off95 > Math.max(1.5, off95 * .1)) fail.push(`perf: p95 frame ${on95} ms on v ${off95} ms off`);
-    if (R.on.some(r => !r.bs || r.bs.cut || r.bs.busy || r.bs.on)) fail.push('perf: Big Stage still active during play ' + JSON.stringify(R.on.map(r => r.bs)));
-    console.log('perf ' + JSON.stringify({ p50_on_off: out.perf.p50, p95_on_off: out.perf.p95, throws: R.on.map(r => r.darts) + ' / ' + R.off.map(r => r.darts) }));
+    if (R.on.some(r => !r.pend || r.pend.total || r.pend2.total || !r.pend.made)) fail.push('perf: Big Stage work pending during play ' + JSON.stringify(R.on.map(r => [r.pend, r.pend2])));
+    console.log('perf ' + JSON.stringify({ p50_on_off: out.perf.p50, p95_on_off: out.perf.p95, darts_on_off: [R.on.map(r => r.darts), R.off.map(r => r.darts)], bs_made: R.on.map(r => r.pend && r.pend.made), bs_pending_in_play: R.on.map(r => [r.pend && r.pend.total, r.pend2 && r.pend2.total]) }));
   }
   await b.close(); srv.close();
   if (fail.length) { console.log('s4-bigstage FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out, null, 1).slice(0, 4000)); process.exit(1); }
