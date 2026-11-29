@@ -1,0 +1,712 @@
+{
+ "tiers": [
+  {
+   "id": "shack",
+   "name": "Run-down shack",
+   "tier": 1,
+   "ext": {
+    "file": "home_ext_shack.webp",
+    "size": [
+     786,
+     490
+    ],
+    "aspect": 1.6033,
+    "width_m": 6.2,
+    "drive": [
+     0.86,
+     0.86,
+     0.27
+    ]
+   },
+   "int": {
+    "file": "home_int_shack.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.5,
+     "trophies": 0.84,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.749,
+      0.249,
+      0.182,
+      0.098
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_nail",
+    "cab_plank",
+    "light_bulb",
+    "car_ute"
+   ]
+  },
+  {
+   "id": "flat",
+   "name": "Rented flat",
+   "tier": 2,
+   "ext": {
+    "file": "home_ext_flat.webp",
+    "size": [
+     739,
+     490
+    ],
+    "aspect": 1.5088,
+    "width_m": 7,
+    "drive": [
+     0.84,
+     0.985,
+     0.3
+    ]
+   },
+   "int": {
+    "file": "home_int_flat.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.495,
+     "trophies": 0.817,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.739,
+      0.21,
+      0.156,
+      0.088
+     ],
+     [
+      0.817,
+      0.322,
+      0.078,
+      0.078
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_nail",
+    "cab_shelf",
+    "light_clamp",
+    "car_wagon"
+   ]
+  },
+  {
+   "id": "villa",
+   "name": "Do-up villa",
+   "tier": 3,
+   "ext": {
+    "file": "home_ext_villa.webp",
+    "size": [
+     850,
+     490
+    ],
+    "aspect": 1.7356,
+    "width_m": 7.6,
+    "drive": [
+     0.86,
+     0.88,
+     0.2
+    ]
+   },
+   "int": {
+    "file": "home_int_villa.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.43,
+     "trophies": 0.8,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.739,
+      0.298,
+      0.107,
+      0.066
+     ],
+     [
+      0.739,
+      0.376,
+      0.107,
+      0.066
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_cabinet",
+    "cab_shelf",
+    "light_clamp",
+    "car_wagon"
+   ]
+  },
+  {
+   "id": "bungalow",
+   "name": "Renovated bungalow",
+   "tier": 4,
+   "ext": {
+    "file": "home_ext_bungalow.webp",
+    "size": [
+     766,
+     490
+    ],
+    "aspect": 1.5642,
+    "width_m": 8.4,
+    "drive": [
+     0.83,
+     0.86,
+     0.3
+    ]
+   },
+   "int": {
+    "file": "home_int_bungalow.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.495,
+     "trophies": 0.88,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.804,
+      0.146,
+      0.156,
+      0.101
+     ],
+     [
+      0.804,
+      0.252,
+      0.156,
+      0.1
+     ],
+     [
+      0.804,
+      0.356,
+      0.156,
+      0.101
+     ],
+     [
+      0.804,
+      0.462,
+      0.156,
+      0.101
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_ring",
+    "cab_glass",
+    "light_arm",
+    "car_dualcab"
+   ]
+  },
+  {
+   "id": "lifestyle",
+   "name": "Lifestyle block",
+   "tier": 5,
+   "ext": {
+    "file": "home_ext_lifestyle.webp",
+    "size": [
+     808,
+     490
+    ],
+    "aspect": 1.6481,
+    "width_m": 9.6,
+    "drive": [
+     0.62,
+     0.58,
+     0.19
+    ]
+   },
+   "int": {
+    "file": "home_int_lifestyle.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.457,
+     "trophies": 0.89,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.807,
+      0.215,
+      0.163,
+      0.088
+     ],
+     [
+      0.807,
+      0.308,
+      0.101,
+      0.078
+     ],
+     [
+      0.807,
+      0.391,
+      0.163,
+      0.076
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_ring",
+    "cab_glass",
+    "light_arm",
+    "car_4wd"
+   ]
+  },
+  {
+   "id": "beach",
+   "name": "Beach house",
+   "tier": 6,
+   "ext": {
+    "file": "home_ext_beach.webp",
+    "size": [
+     753,
+     490
+    ],
+    "aspect": 1.536,
+    "width_m": 9.8,
+    "drive": [
+     0.86,
+     0.74,
+     0.26
+    ]
+   },
+   "int": {
+    "file": "home_int_beach.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.459,
+     "trophies": 0.81,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.716,
+      0.227,
+      0.195,
+      0.076
+     ],
+     [
+      0.716,
+      0.311,
+      0.127,
+      0.078
+     ],
+     [
+      0.716,
+      0.396,
+      0.195,
+      0.076
+     ],
+     [
+      0.716,
+      0.479,
+      0.127,
+      0.064
+     ]
+    ],
+    "champion_slot": null
+   },
+   "default_props": [
+    "board_ring",
+    "cab_wall",
+    "light_arm",
+    "car_ev"
+   ]
+  },
+  {
+   "id": "mansion",
+   "name": "Mansion",
+   "tier": 7,
+   "ext": {
+    "file": "home_ext_mansion.webp",
+    "size": [
+     801,
+     490
+    ],
+    "aspect": 1.634,
+    "width_m": 11.4,
+    "drive": [
+     0.3,
+     0.6,
+     0.21
+    ]
+   },
+   "int": {
+    "file": "home_int_mansion.webp",
+    "size": [
+     1280,
+     853
+    ],
+    "focus": {
+     "board_tv": 0.473,
+     "trophies": 0.89,
+     "view_w": 0.62
+    },
+    "trophy_rects": [
+     [
+      0.798,
+      0.059,
+      0.192,
+      0.086
+     ],
+     [
+      0.798,
+      0.149,
+      0.192,
+      0.083
+     ],
+     [
+      0.798,
+      0.239,
+      0.192,
+      0.083
+     ],
+     [
+      0.798,
+      0.332,
+      0.046,
+      0.166
+     ],
+     [
+      0.931,
+      0.332,
+      0.059,
+      0.166
+     ]
+    ],
+    "champion_slot": [
+     0.858,
+     0.459,
+     0.062,
+     0.083
+    ]
+   },
+   "default_props": [
+    "board_stage",
+    "cab_wall",
+    "light_truss",
+    "car_sports"
+   ]
+  }
+ ],
+ "props_atlas": {
+  "file": "home_props.webp",
+  "size": [
+   2048,
+   1024
+  ]
+ },
+ "props": {
+  "board_nail": {
+   "group": "board",
+   "px": [
+    0,
+    0,
+    249,
+    260
+   ],
+   "aspect": 0.9577,
+   "uv": [
+    0.0,
+    0.74609375,
+    0.12158203125,
+    0.25390625
+   ]
+  },
+  "board_cabinet": {
+   "group": "board",
+   "px": [
+    257,
+    0,
+    346,
+    260
+   ],
+   "aspect": 1.3308,
+   "uv": [
+    0.12548828125,
+    0.74609375,
+    0.1689453125,
+    0.25390625
+   ]
+  },
+  "board_ring": {
+   "group": "board",
+   "px": [
+    611,
+    0,
+    256,
+    260
+   ],
+   "aspect": 0.9846,
+   "uv": [
+    0.29833984375,
+    0.74609375,
+    0.125,
+    0.25390625
+   ]
+  },
+  "board_stage": {
+   "group": "board",
+   "px": [
+    875,
+    0,
+    248,
+    260
+   ],
+   "aspect": 0.9538,
+   "uv": [
+    0.42724609375,
+    0.74609375,
+    0.12109375,
+    0.25390625
+   ]
+  },
+  "cab_plank": {
+   "group": "cabinet",
+   "px": [
+    1131,
+    0,
+    289,
+    217
+   ],
+   "aspect": 1.3318,
+   "uv": [
+    0.55224609375,
+    0.7880859375,
+    0.14111328125,
+    0.2119140625
+   ]
+  },
+  "cab_shelf": {
+   "group": "cabinet",
+   "px": [
+    1428,
+    0,
+    220,
+    260
+   ],
+   "aspect": 0.8462,
+   "uv": [
+    0.697265625,
+    0.74609375,
+    0.107421875,
+    0.25390625
+   ]
+  },
+  "cab_glass": {
+   "group": "cabinet",
+   "px": [
+    1656,
+    0,
+    189,
+    260
+   ],
+   "aspect": 0.7269,
+   "uv": [
+    0.80859375,
+    0.74609375,
+    0.09228515625,
+    0.25390625
+   ]
+  },
+  "cab_wall": {
+   "group": "cabinet",
+   "px": [
+    0,
+    268,
+    201,
+    260
+   ],
+   "aspect": 0.7731,
+   "uv": [
+    0.0,
+    0.484375,
+    0.09814453125,
+    0.25390625
+   ]
+  },
+  "light_bulb": {
+   "group": "light",
+   "px": [
+    209,
+    268,
+    69,
+    260
+   ],
+   "aspect": 0.2654,
+   "uv": [
+    0.10205078125,
+    0.484375,
+    0.03369140625,
+    0.25390625
+   ]
+  },
+  "light_clamp": {
+   "group": "light",
+   "px": [
+    286,
+    268,
+    233,
+    260
+   ],
+   "aspect": 0.8962,
+   "uv": [
+    0.1396484375,
+    0.484375,
+    0.11376953125,
+    0.25390625
+   ]
+  },
+  "light_arm": {
+   "group": "light",
+   "px": [
+    527,
+    268,
+    383,
+    134
+   ],
+   "aspect": 2.8582,
+   "uv": [
+    0.25732421875,
+    0.607421875,
+    0.18701171875,
+    0.130859375
+   ]
+  },
+  "light_truss": {
+   "group": "light",
+   "px": [
+    918,
+    268,
+    420,
+    157
+   ],
+   "aspect": 2.6752,
+   "uv": [
+    0.4482421875,
+    0.5849609375,
+    0.205078125,
+    0.1533203125
+   ]
+  },
+  "car_ute": {
+   "group": "car",
+   "px": [
+    1346,
+    268,
+    420,
+    208
+   ],
+   "aspect": 2.0192,
+   "uv": [
+    0.6572265625,
+    0.53515625,
+    0.205078125,
+    0.203125
+   ]
+  },
+  "car_wagon": {
+   "group": "car",
+   "px": [
+    0,
+    536,
+    420,
+    216
+   ],
+   "aspect": 1.9444,
+   "uv": [
+    0.0,
+    0.265625,
+    0.205078125,
+    0.2109375
+   ]
+  },
+  "car_dualcab": {
+   "group": "car",
+   "px": [
+    428,
+    536,
+    420,
+    218
+   ],
+   "aspect": 1.9266,
+   "uv": [
+    0.208984375,
+    0.263671875,
+    0.205078125,
+    0.212890625
+   ]
+  },
+  "car_4wd": {
+   "group": "car",
+   "px": [
+    856,
+    536,
+    355,
+    260
+   ],
+   "aspect": 1.3654,
+   "uv": [
+    0.41796875,
+    0.22265625,
+    0.17333984375,
+    0.25390625
+   ]
+  },
+  "car_ev": {
+   "group": "car",
+   "px": [
+    1219,
+    536,
+    420,
+    227
+   ],
+   "aspect": 1.8502,
+   "uv": [
+    0.59521484375,
+    0.2548828125,
+    0.205078125,
+    0.2216796875
+   ]
+  },
+  "car_sports": {
+   "group": "car",
+   "px": [
+    0,
+    804,
+    420,
+    196
+   ],
+   "aspect": 2.1429,
+   "uv": [
+    0.0,
+    0.0234375,
+    0.205078125,
+    0.19140625
+   ]
+  }
+ }
+}

@@ -1,0 +1,162 @@
+@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* S4 hub redesign (Experience wip/s4/hub, ChatGPT 9.4), behind the S4 flag: everything is under #rbApp.s4h, which only rb/s4hub.js sets.
+   One system with the match screen's TV score bug: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one
+   action and the live tab, the level accent (--acc, Pub white ... Palace gold) for "you are here". */
+#rbApp.s4h{--s4bg:#0a0b0e;--s4card:#14161b;--s4card2:#1b1e24;--s4line:rgba(255,255,255,.08);--s4ink:#f2f2f2;--s4mut:#8f929a;--s4dim:#5d6068;--s4red:#e1262d;--s4red2:#b81d22;--s4gold:#e9c46a;
+  --s4hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--s4hb:Inter,Barlow,system-ui,-apple-system,sans-serif;background:var(--s4bg);color:var(--s4ink)}
+/* ---- top bar ---- */
+#rbApp.s4h .rb-hd{height:62px;flex:0 0 62px;gap:9px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 6px;border-bottom:0;box-sizing:content-box}
+#rbApp.s4h .rb-wm,#rbApp.s4h .rb-face{display:none!important}
+#rbApp.s4h .rb-hd #s4TownBtn{flex:none;flex-direction:column!important;gap:2px!important;width:48px;height:46px;margin:0!important;padding:0!important;border-radius:12px!important;background:var(--s4card)!important;border:1px solid var(--s4line)!important;font:800 8.5px/1 var(--s4hb)!important;letter-spacing:.1em!important;color:var(--s4mut)!important;justify-content:center}
+#rbApp.s4h .rb-hd #s4TownBtn svg{width:19px!important;height:19px!important;color:#e6e6e6}
+#rbApp.s4h .rb-me{flex:1;min-width:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:9px;background:none;border:0;padding:0;color:inherit;text-align:left}
+#rbApp.s4h .rb-me .rb-ring{width:42px!important;height:42px!important;flex:0 0 42px!important}
+#rbApp.s4h .s4h-ring{position:relative;display:block;width:42px;height:42px}#rbApp.s4h .s4h-ring svg{position:absolute;inset:0;width:42px;height:42px}#rbApp.s4h .s4h-ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1 var(--s4hd);padding-top:2px}
+#rbApp.s4h .rb-nm{display:flex;flex-direction:column;min-width:0}
+#rbApp.s4h #rbName{font:400 23px/1 var(--s4hd)!important;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;display:block;max-width:44vw}
+#rbApp.s4h .rb-me{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:9px;row-gap:2px;align-items:center}
+#rbApp.s4h .rb-me .rb-ring{grid-row:1/3;grid-column:1}
+#rbApp.s4h .rb-me #rbName{grid-column:2;grid-row:1;align-self:end}
+#rbApp.s4h .rb-me #s4hSub{grid-column:2;grid-row:2;align-self:start;font:700 10px/1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;color:var(--s4mut);white-space:nowrap}
+#rbApp.s4h #rbBank{display:flex;align-items:center;gap:7px;height:42px;padding:0 12px;border-radius:12px;background:var(--s4card);border:1px solid var(--s4line);font:400 25px/1 var(--s4hd)!important;letter-spacing:.03em;flex:none}
+#rbApp.s4h #rbBank i{display:none}#rbApp.s4h #rbBank::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#c9971f);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);flex:none}
+#rbApp.s4h #rbMenu{width:42px;height:42px;border-radius:12px;background:var(--s4card);border:1px solid var(--s4line);flex:none;display:grid;place-items:center}
+/* ---- tabs at the bottom: icons, labels, a red notch on the live one ---- */
+#rbApp.s4h #rbMain{order:2}
+#rbApp.s4h .rb-tabs{order:3;height:auto;flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:0;border-top:1px solid var(--s4line);background:#0d0e12;padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#rbApp.s4h .rb-tabs button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 2px;font:700 11px/1 var(--s4hb)!important;letter-spacing:.08em;text-transform:uppercase;color:#80838b;min-height:48px}
+#rbApp.s4h .rb-tabs button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--s4ink)}
+#rbApp.s4h .rb-tabs button[aria-selected="true"]::after{left:calc(50% - 14px);right:auto;width:28px;top:-7px;bottom:auto;height:3px;border-radius:0 0 3px 3px;background:var(--s4red)}
+#rbApp.s4h .rb-scr{padding:4px 12px 16px;gap:12px}
+/* ---- shared ---- */
+#rbApp.s4h .s4h-k{display:block;font:800 10px/1.1 var(--s4hb);letter-spacing:.16em;text-transform:uppercase;color:var(--s4mut)}
+#rbApp.s4h .rb-seg{background:var(--s4card);border:1px solid var(--s4line);border-radius:10px;padding:2px;flex:none}
+#rbApp.s4h .rb-seg button{white-space:nowrap;padding:8px 12px;border-radius:8px;font:700 11px/1 var(--s4hb);letter-spacing:.06em;text-transform:uppercase;color:var(--s4mut)}
+#rbApp.s4h .rb-seg button[aria-selected="true"]{background:#2a2d35;color:var(--s4ink)}
+#rbApp.s4h .s4h-secrow .s4h-k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#rbApp.s4h .s4h-secrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+#rbApp.s4h .rb-card{background:var(--s4card);border:1px solid var(--s4line);border-radius:14px}
+#rbApp.s4h .rb-sh h3{font:400 24px/1 var(--s4hd);letter-spacing:.04em}
+/* ---- career card + ladder ---- */
+#rbApp.s4h .s4h-car{background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:14px 14px 12px}
+#rbApp.s4h .s4h-carhd{display:flex;justify-content:space-between;gap:10px}
+#rbApp.s4h .s4h-lvn{display:block;font:400 50px/.95 var(--s4hd);letter-spacing:.02em;margin-top:4px;text-transform:uppercase}
+#rbApp.s4h .s4h-pts{text-align:right;min-width:118px}
+#rbApp.s4h .s4h-pts b{display:block;font:400 40px/1 var(--s4hd);margin-top:4px}#rbApp.s4h .s4h-pts b small{font-size:24px;color:var(--s4mut)}
+#rbApp.s4h .s4h-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}#rbApp.s4h .s4h-bar i{display:block;height:100%;background:var(--s4red)}
+#rbApp.s4h .s4h-where{margin:8px 0 0;font:600 13px/1.3 var(--s4hb);color:#d8d9dc;max-width:46%;position:relative;z-index:1}
+#rbApp.s4h .s4h-lad{list-style:none;margin:-40px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr) 1.45fr;gap:4px;align-items:end}
+#rbApp.s4h .s4h-st{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
+#rbApp.s4h .s4h-st i{position:relative;display:grid;place-items:center;height:var(--h);border-radius:6px;background:#22252c center/cover no-repeat;overflow:hidden;font-style:normal}
+#rbApp.s4h .s4h-st i::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+#rbApp.s4h .s4h-st.lk i{filter:saturate(.7) brightness(.8)}
+#rbApp.s4h .s4h-st i svg{position:relative;width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#rbApp.s4h .s4h-st.you i{outline:3px solid var(--acc);outline-offset:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.45)}
+#rbApp.s4h .s4h-st.you i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f);background:rgba(225,38,45,.55)}
+#rbApp.s4h .s4h-st.you em{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:1;font:800 8.5px/1 var(--s4hb);letter-spacing:.1em;text-transform:uppercase;font-style:normal;background:#fff;color:#111;padding:3px 5px;border-radius:3px}
+#rbApp.s4h .s4h-st.pal i{outline:1.5px solid rgba(233,196,106,.7);outline-offset:-1.5px;filter:saturate(.8) brightness(.85)}
+#rbApp.s4h .s4h-st.pal i svg{width:20px;height:20px;stroke:var(--s4gold);opacity:1}
+#rbApp.s4h .s4h-st span{font:700 10px/1.1 var(--s4hb);letter-spacing:.06em;text-transform:uppercase;color:var(--s4dim);text-align:center;min-height:21px}
+#rbApp.s4h .s4h-st.you span{color:var(--s4ink)}#rbApp.s4h .s4h-st.pal span{color:var(--s4gold)}#rbApp.s4h .s4h-st.done span{color:#a5a8ae}
+#rbApp.s4h .s4h-rule{margin-top:8px;padding-top:10px;border-top:1px solid var(--s4line);display:flex;flex-direction:column;gap:3px}
+#rbApp.s4h .s4h-rule b{font:600 13.5px/1.3 var(--s4hb);color:#fff}#rbApp.s4h .s4h-rule span{font:500 12.5px/1.3 var(--s4hb);color:var(--s4mut)}
+#rbApp.s4h .s4h-rule .s3-qs,#rbApp.s4h .s4h-rule .s3-warn{margin-top:6px}
+/* ---- event posters ---- */
+#rbApp.s4h .s4h-post{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--s4line);background:var(--s4card);min-height:280px;display:flex;flex-direction:column;justify-content:flex-end}
+#rbApp.s4h .s4h-post:not(.rec){min-height:240px}
+#rbApp.s4h .s4h-pbg{position:absolute;inset:0;background-size:cover!important;background-position:50% 30%!important}
+#rbApp.s4h .s4h-psh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.25) 0%,rgba(10,11,14,.35) 30%,rgba(10,11,14,.88) 62%,rgba(10,11,14,.97) 100%)}
+#rbApp.s4h .s4h-pin{position:relative;padding:14px 12px 12px;display:flex;flex-direction:column;gap:7px}
+#rbApp.s4h .s4h-tags{display:flex;gap:6px;flex-wrap:wrap}
+#rbApp.s4h .s4h-tag{display:inline-block;font:800 10px/1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:5px;background:rgba(10,10,12,.75);color:#fff}
+#rbApp.s4h .s4h-tag.w{background:#fff;color:#111}#rbApp.s4h .s4h-tag.g{background:var(--s4gold);color:#1a1307}
+#rbApp.s4h .s4h-post h3{margin:2px 0 0;font:400 40px/.92 var(--s4hd);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+#rbApp.s4h .s4h-post:not(.rec) h3{font-size:34px}
+#rbApp.s4h .s4h-meta{font:600 12.5px/1.2 var(--s4hb);color:#d4d6da}
+#rbApp.s4h .s4h-why{margin:0;font:600 13.5px/1.35 var(--s4hb);color:#fff;border-left:3px solid var(--s4red);padding-left:8px}
+#rbApp.s4h .s4h-why.g{border-color:var(--s4gold)}
+#rbApp.s4h .s4h-row{display:flex;gap:8px;align-items:stretch}
+#rbApp.s4h .s4h-cells{flex:1;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--s4line);border-radius:10px;overflow:hidden;background:rgba(10,11,14,.6)}
+#rbApp.s4h .s4h-cells div{padding:7px 9px 6px;border-left:1px solid var(--s4line);min-width:0}#rbApp.s4h .s4h-cells div:first-child{border-left:0}
+#rbApp.s4h .s4h-cells b{display:block;font:400 28px/1 var(--s4hd);letter-spacing:.02em;white-space:nowrap}
+#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:22px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells div{padding:7px 7px 6px}#rbApp.s4h .s4h-row:not(.full) .s4h-book{padding:0 11px}#rbApp.s4h .s4h-row:not(.full) .s4h-book b{font-size:23px}
+#rbApp.s4h .s4h-cells span{display:block;font:700 9px/1.1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;color:var(--s4mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp.s4h .s4h-book{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(10,11,14,.55);color:#fff;padding:0 14px;min-height:50px;cursor:pointer}
+#rbApp.s4h .s4h-book b{font:400 26px/1 var(--s4hd);letter-spacing:.04em;white-space:nowrap}
+#rbApp.s4h .s4h-book small{font:600 12px/1 var(--s4hb);opacity:.85}
+#rbApp.s4h .s4h-book.main{width:100%;min-height:56px;background:var(--s4red);border-color:var(--s4red);box-shadow:0 10px 24px rgba(225,38,45,.25)}
+#rbApp.s4h .s4h-book.main b{font-size:30px}#rbApp.s4h .s4h-book.main:active{background:var(--s4red2)}
+#rbApp.s4h .s4h-book.off{width:100%;background:#24262d;border-color:#24262d;color:#9a9ca2;cursor:default}
+#rbApp.s4h .s4h-row:not(.full) .s4h-book{flex:none}
+/* ---- the Circuit's other cards, in the same skin ---- */
+#rbApp.s4h .s3-post{border-radius:16px;overflow:hidden}
+#rbApp.s4h .rb-primary{background:var(--s4red);border-radius:12px}
+#rbApp.s4h .rb-primary b{font-family:var(--s4hd);font-weight:400;font-size:26px;letter-spacing:.04em}
+#rbApp.s4h .s3-res li b{font-family:var(--s4hb)}
+#rbApp.s4h .s4h-cv{font-style:normal}#rbApp.s4h .s4h-run>span:last-child{white-space:nowrap}
+@media (max-width:370px){#rbApp.s4h .s4h-cv{display:none}#rbApp.s4h .s4h-lvn{font-size:44px}#rbApp.s4h .s4h-post h3{font-size:34px}#rbApp.s4h .s4h-cells b{font-size:24px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:21px}#rbApp.s4h .s4h-book b{font-size:22px}#rbApp.s4h .s4h-st span{font-size:9px}#rbApp.s4h .rb-tabs button{font-size:10px}#rbApp.s4h #rbName{max-width:36vw}}
+
+#rbApp.s4h .rb-card .rb-t2{font:400 22px/1.05 var(--s4hd);letter-spacing:.04em;text-transform:uppercase}
+/* ---- Money (piece 2) ---- */
+#rbApp.s4h .s4h-sec{margin:4px 2px -4px}
+#rbApp.s4h .s4h-bank{background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:14px}
+#rbApp.s4h .s4h-huge{display:block;font:400 92px/.9 var(--s4hd);letter-spacing:.01em;margin:6px 0 10px}
+#rbApp.s4h .s4h-tix{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+#rbApp.s4h .s4h-tix i{height:24px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid var(--s4line);position:relative}
+#rbApp.s4h .s4h-tix i.on{background:linear-gradient(180deg,#f2f2f2,#cfd1d6);border-color:#fff}
+#rbApp.s4h .s4h-tixk{display:block;margin:2px 0 6px}
+#rbApp.s4h .s4h-tix i::before,#rbApp.s4h .s4h-tix i::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--s4card)}#rbApp.s4h .s4h-tix i::before{left:-4px}#rbApp.s4h .s4h-tix i::after{right:-4px}
+#rbApp.s4h .s4h-run{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:500 12.5px/1.3 var(--s4hb);color:var(--s4mut)}#rbApp.s4h .s4h-run b{color:#fff;font-weight:700}
+#rbApp.s4h .s4h-next{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--s4line);font:500 13px/1.3 var(--s4hb);color:#d4d6da}#rbApp.s4h .s4h-next b{color:#fff}
+#rbApp.s4h .s4h-debt{margin:8px 0 0;font:600 12.5px/1.3 var(--s4hb);color:#ffb3b3}
+#rbApp.s4h .s4h-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#rbApp.s4h .s4h-mt{background:var(--s4card);border:1px solid var(--s4line);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#rbApp.s4h .s4h-mt svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rbApp.s4h .s4h-mt b{font:400 22px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-mt span{font:500 12px/1.4 var(--s4hb);color:#b5b5bc}
+#rbApp.s4h .s4h-io{background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:12px 14px}
+#rbApp.s4h .s4h-iohd{display:flex;justify-content:space-between;gap:8px}#rbApp.s4h .s4h-io em{font-style:normal}#rbApp.s4h .pos{color:#7fd69a}#rbApp.s4h .neg{color:#ff8a8a}
+#rbApp.s4h .s4h-tl{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:2px dashed rgba(255,255,255,.14)}
+#rbApp.s4h .s4h-tl li{position:relative;display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--s4line)}#rbApp.s4h .s4h-tl li:last-child{border-bottom:0}
+#rbApp.s4h .s4h-tl li>i{position:absolute;left:-20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff}
+#rbApp.s4h .s4h-tl span{flex:1;min-width:0}#rbApp.s4h .s4h-tl b{display:block;font:700 13px/1.2 var(--s4hb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rbApp.s4h .s4h-tl small{font:500 11.5px/1.2 var(--s4hb);color:var(--s4mut)}
+#rbApp.s4h .s4h-tl em{font:400 20px/1 var(--s4hd);font-style:normal;min-width:44px;text-align:right}
+#rbApp.s4h .s4h-empty{padding:16px 2px 4px}#rbApp.s4h .s4h-empty>b{display:block;font:400 20px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-empty p{margin:6px 0 10px;font:500 13px/1.3 var(--s4hb);color:#d4d6da}#rbApp.s4h .s4h-empty .s4h-book{width:100%}
+/* ---- Practice (piece 2) ---- */
+#rbApp.s4h .s4h-dhero{border-radius:16px;overflow:hidden;height:150px!important}
+#rbApp.s4h .s4h-dhero .rb-big{font:400 50px/.95 var(--s4hd)!important;letter-spacing:.02em;text-transform:uppercase}
+#rbApp.s4h .s4h-dhero .rb-chips span{background:#fff!important;color:#111!important;font:800 10px/1 var(--s4hb)!important;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px!important;border-radius:5px!important}
+#rbApp.s4h .s4h-drill{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:12px;color:inherit;cursor:pointer}
+#rbApp.s4h .s4h-drill.xp{border:2px solid #fff}
+#rbApp.s4h .s4h-dic{flex:0 0 64px;height:64px;border-radius:12px;background:rgba(255,255,255,.05);display:grid;place-items:center}#rbApp.s4h .s4h-dic svg{width:40px;height:40px}
+#rbApp.s4h .s4h-dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#rbApp.s4h .s4h-dtx b{font:400 26px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase}#rbApp.s4h .s4h-dtx>span:not(.s4h-k){font:500 12.5px/1.3 var(--s4hb);color:#c9cbd0}
+#rbApp.s4h .s4h-dtx em{font:700 11px/1.2 var(--s4hb);font-style:normal;color:var(--s4gold);letter-spacing:.04em}
+#rbApp.s4h .s4h-play{flex:0 0 44px;height:44px;border-radius:50%;background:#4b4f59;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}#rbApp.s4h .s4h-play svg{width:18px;height:18px}
+#rbApp.s4h .s4h-drill.xp .s4h-play{background:var(--s4red);box-shadow:none}
+#rbApp.s4h .s4h-xpk{font-style:normal;margin-left:8px;padding:2px 5px;border-radius:4px;background:#e9c46a;color:#1a1406;letter-spacing:.1em}
+#rbApp.s4h .s4h-dhero .rb-im{background-size:150% auto!important;background-position:16% 34%!important}
+@media (max-width:370px){#rbApp.s4h .s4h-huge{font-size:76px}#rbApp.s4h .s4h-mt b{font-size:19px}#rbApp.s4h .s4h-dtx b{font-size:23px}}
+/* ---- Shop (piece 3): the selected dart big, looks-only note, all darts in two columns ---- */
+#rbApp.s4h .s4h-shero .rb-big{font:400 44px/.95 var(--s4hd)!important;letter-spacing:.02em;text-transform:uppercase}
+#rbApp.s4h .s4h-shero .rb-kick{font:800 10px/1 var(--s4hb);letter-spacing:.16em;text-transform:uppercase;color:var(--s4mut)}
+#rbApp.s4h .s4h-stag .rb-chip:first-child{background:#fff;color:#111;border:0;font:800 10px/1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:5px}
+#rbApp.s4h .s4h-note{background:transparent;border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+#rbApp.s4h .s4h-note p{margin:0;font:500 13px/1.4 var(--s4hb);color:#d4d6da}
+#rbApp.s4h .s4h-dcard{padding:12px!important}
+#rbApp.s4h .s4h-dcard .rb-sh h3,#rbApp.s4h .s4h-game .rb-sh h3{font:400 24px/1 var(--s4hd);letter-spacing:.04em;text-transform:uppercase}
+#rbApp.s4h .s4h-dgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible!important}
+#rbApp.s4h .s4h-dgrid .rb-th{flex:none!important;min-width:0;background:var(--s4card2);border-color:var(--s4line);border-radius:12px;padding:8px 8px 10px;gap:6px}
+#rbApp.s4h .s4h-dgrid .rb-th[aria-pressed="true"]{border:2px solid var(--acc,#fff);padding:7px 7px 9px}
+#rbApp.s4h .s4h-dn{display:flex;flex-direction:column;gap:2px;min-width:0}
+#rbApp.s4h .s4h-dn b{font:400 19px/1 var(--s4hd);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--s4ink)}
+#rbApp.s4h .s4h-dn span{font:600 11.5px/1.2 var(--s4hb);color:var(--s4mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp.s4h .s4h-dgrid .rb-th small{font:700 11.5px/1.2 var(--s4hb);color:#c9ccd2}
+/* ---- Locker (piece 3): name big on the hero, How you throw, looks-only kit ---- */
+#rbApp.s4h .s4h-lhero{border-radius:16px}
+#rbApp.s4h .s4h-lhero .rb-big{font:400 52px/.9 var(--s4hd)!important;letter-spacing:.02em;text-transform:uppercase}
+#rbApp.s4h .s4h-lhero .rb-sub{font:800 10px/1.2 var(--s4hb);letter-spacing:.14em;text-transform:uppercase;color:#d4d6da}
+#rbApp.s4h .s4h-lvl .rb-t2{font:400 22px/1 var(--s4hd)!important;letter-spacing:.03em;text-transform:uppercase}
+#rbApp.s4h .s4h-game .rb-stt>span{font:600 13px/1.2 var(--s4hb)}
+#rbApp.s4h .s4h-game .rb-stt>b{font:400 22px/1 var(--s4hd)}
+#rbApp.s4h .s4h-game .rb-mlab{font:600 11.5px/1.3 var(--s4hb);color:var(--s4mut)}
+#rbApp.s4h .s4h-lo{align-self:flex-start;margin-top:4px;padding:3px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.18);font:800 9.5px/1 var(--s4hb);letter-spacing:.12em;text-transform:uppercase;color:#c9ccd2}

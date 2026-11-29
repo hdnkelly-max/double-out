@@ -44,14 +44,18 @@ const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<
 // knows which old paths have a redo (the release copies s3/ to the site alongside assets/)
 const s3walk=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?s3walk(d+'/'+e.name):[d+'/'+e.name]):[];
 // assets/ is gitignored here (it lives on main), so the list of redone paths is also kept in s3/have.json (Director/Experience add to it with each batch)
-const s3man=[...new Set(s3walk('s3').filter(f=>/\.(jpe?g|png|webp)$/i.test(f)).map(f=>f.slice(3)).concat(fs.existsSync('s3/have.json')?JSON.parse(fs.readFileSync('s3/have.json','utf8')):[]))].sort();
+const s3man=[...new Set(s3walk('s3').filter(f=>/\.(jpe?g|png|webp)$/i.test(f)&&!/^s3\/town\//.test(f))/* s3/town is the S4 town's own art, not redos */.map(f=>f.slice(3)).concat(fs.existsSync('s3/have.json')?JSON.parse(fs.readFileSync('s3/have.json','utf8')):[]))].sort();
 const s3=fs.existsSync('rb/s3.js')?`<style>${fs.existsSync('rb/s3.css')?fs.readFileSync('rb/s3.css','utf8'):''}</style>\n<script>window.TOPS_S3_HAVE=${JSON.stringify(s3man)};\n${fs.readFileSync('rb/s3.js','utf8')}</script>\n`:'';
 const rb=s3+(fs.existsSync('rb/rb.js')?`<style>${fs.existsSync('rb/rb-lime.css')?fs.readFileSync('rb/rb-lime.css','utf8'):''}${fs.readFileSync('rb/rb.css','utf8')}</style>\n<script>${fs.readFileSync('rb/rb.js','utf8')}</script>\n`:'');
 /* S4 LEGENDS (Engine, Slice 1): finals ceremonies; on for everyone, own switch tops_s4cer (?s4cer=0 turns it off). Last, so its wrappers sit outside everyone's */
 const s4=fs.existsSync('tc/s4.js')?`<script>${fs.readFileSync('tc/s4.js','utf8')}</script>\n`:'';
 /* Music (Engine): the six venue tracks on the menus, for everyone; own switch tops_music (?music=0 = Lee's old two-track loop) */
 const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+v16+s4+mu;
+/* S4 hub redesign (Experience wip/s4/hub, built in by Engine): reshapes the menus behind ?s4=1 (tops_s4); installs nothing when off */
+const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
+/* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
+const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
