@@ -1,5 +1,5 @@
 // Round 2 #1 (Hayden 06:05): Shop → Setup & gear in the new look. Real taps; every pick/buy goes through the game's own Store controls.
-// Checks: no old Store / second bottom nav; flight colour, a shaft buy + use, a gear buy change the save exactly as the game does; bank charged once; stays on the new Shop.
+// Checks: no old Store / second bottom nav; a part that just unlocked ("New" chip) still buys (David's "The shop said no"); flight colour, a shaft buy + use, a gear buy change the save exactly as the game does; bank charged once; stays on the new Shop.
 // usage: node tests/rb-setup.js [dir] [width] [height] [shotsDir]
 const { chromium } = require('playwright'); const path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..'), W = +(process.argv[3] || 390), H = +(process.argv[4] || 844), shots = process.argv[5] || '';
@@ -18,7 +18,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), W = +(process.argv
   await tap('#rbApp [data-acc="flight"]'); await snap('flights'); const fl = await p.evaluate(() => [...document.querySelectorAll('#rbApp [data-fl]')].map(x => x.dataset.fl)); await tap(`#rbApp [data-fl="${fl[2]}"]`); out.flight = await state(); if (out.flight.flight !== fl[2] || !out.flight.custom) fail.push('flight colour not set');
   await tap('#rbApp [data-fl="set"]'); out.flightSet = await state(); if (out.flightSet.custom) fail.push('"Set" flights not restored');
   await tap('#rbApp [data-acc="shaft"]'); await snap('shafts');
-  const b0 = (await state()).bank; const pid = await p.evaluate(() => { const it = SHAFTS.find(x => x.price > 0 && price(x.price) <= career().bank && !TOPS_GATE.gatePart('shaft', x.id)); return it && it.id; });
+  const b0 = (await state()).bank; const pid = await p.evaluate(() => { const it = SHAFTS.find(x => x.price > 0 && price(x.price) <= career().bank && !TOPS_GATE.gatePart('shaft', x.id)); if (it) { save.v12new = (save.v12new || []).concat('shaft:' + it.id); persist(); } return it && it.id; });   // David's bug: a just-unlocked part carries a "New" chip in its name
   await tap(`#rbApp [data-part="shaft"][data-pid="${pid}"]`); out.shaft = await state(); out.shaftCost = await p.evaluate(pid => price(SHAFTS.find(x => x.id === pid).price), pid);
   if (JSON.parse(out.shaft.setup).shaft !== pid || !out.shaft.owned.includes('shaft:' + pid) || b0 - out.shaft.bank !== out.shaftCost) fail.push(`shaft buy wrong (${pid}: bank ${b0}→${out.shaft.bank}, cost ${out.shaftCost}, setup ${out.shaft.setup})`);
   await tap('#rbApp [data-part="shaft"][data-pid="med"]'); out.shaftBack = await state(); if (JSON.parse(out.shaftBack.setup).shaft !== 'med' || out.shaftBack.bank !== out.shaft.bank) fail.push('switching back to an owned shaft charged or failed');
