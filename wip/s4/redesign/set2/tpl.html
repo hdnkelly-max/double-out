@@ -1,0 +1,139 @@
+<meta charset="utf-8"><title>Redesign Set 2</title>
+<style>
+:root{--bg:#0a0b0e;--card:#14161b;--card2:#1b1e24;--line:rgba(255,255,255,.08);--ink:#f2f2f2;--mut:#8f929a;--dim:#5d6068;--red:#e1262d;--gold:#e9c46a;--bronze:#c08552;--silver:#c9ced6;
+ --hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:var(--ink);font-family:var(--hb)}
+.grid{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);flex:none;display:flex;flex-direction:column}
+.cap{width:390px;font:700 12px/1.3 var(--hb);color:#aeb2ba;margin-top:4px}
+.kick{font:800 10px/1 var(--hb);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:14px;background:var(--red);font:400 28px/1 var(--hd);letter-spacing:.06em;color:#fff;box-shadow:0 8px 22px rgba(225,38,45,.3);flex:none}
+.go small{font:700 11px/1 var(--hb);letter-spacing:.02em;opacity:.88}
+.ib{width:40px;height:40px;border-radius:12px;background:rgba(14,15,19,.7);border:1px solid var(--line);display:grid;place-items:center}
+.ib svg{width:19px;height:19px;stroke:#eee;fill:none;stroke-width:1.8;stroke-linecap:round}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;padding:9px 0;border-radius:9px;font:400 19px/1 var(--hd);letter-spacing:.08em;color:var(--mut)}.seg span.on{background:#2a2d35;color:var(--ink)}
+/* ===== CREATOR ===== */
+.cr .stage{position:relative;height:330px;flex:none;background:center 35%/cover no-repeat;overflow:hidden}
+.cr .stage:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.55),rgba(10,11,14,0) 30%,rgba(10,11,14,0) 70%,#0a0b0e)}
+.cr .stage img{position:absolute;left:50%;top:56px;height:300px;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
+.cr .floor{position:absolute;left:50%;bottom:18px;width:210px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.6),transparent 70%);z-index:0}
+.cr .hd{position:absolute;left:14px;right:14px;top:12px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start}
+.cr .hd h1{margin:4px 0 0;font:400 34px/.9 var(--hd);letter-spacing:.04em}
+.cr .rot{position:absolute;right:14px;bottom:16px;z-index:2;display:flex;gap:6px}
+.cr .nm{position:absolute;left:14px;bottom:14px;z-index:2}.cr .nm b{display:block;font:400 44px/.85 var(--hd);letter-spacing:.04em}.cr .nm small{font:700 11px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.cr .body{flex:1;min-height:0;overflow:hidden;padding:10px 14px 0;display:flex;flex-direction:column;gap:12px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.pre{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pre div{border-radius:12px;background:var(--card);overflow:hidden;text-align:center;padding-bottom:6px;border:1.5px solid transparent}
+.pre img{display:block;width:100%;aspect-ratio:1}.pre b{display:block;font:400 17px/1 var(--hd);letter-spacing:.05em;margin-top:4px}.pre small{display:block;font:600 9.5px/1.15 var(--hb);color:var(--mut)}
+.pre div.on{border-color:var(--ink);background:#22252c}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}.sw i.on{outline:2px solid #fff;outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{padding:9px 12px;border-radius:10px;background:var(--card);font:400 18px/1 var(--hd);letter-spacing:.06em;color:#cfd0d4}.chips span.on{background:var(--ink);color:#111}
+.foot{flex:none;padding:10px 14px 16px;background:linear-gradient(180deg,rgba(10,11,14,0),#0a0b0e 30%)}
+.dart{display:flex;align-items:center;gap:12px;border-radius:14px;background:var(--card);overflow:hidden}
+.dart .im{width:120px;height:80px;background:center/cover no-repeat;flex:none}.dart b{display:block;font:400 24px/.9 var(--hd);letter-spacing:.04em}.dart small{font:600 12px/1.3 var(--hb);color:var(--mut)}
+.dbl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dbl span{height:54px;border-radius:12px;background:var(--card);display:grid;place-items:center;font:400 26px/1 var(--hd);letter-spacing:.04em;color:#cfd0d4}
+.dbl span.on{background:var(--ink);color:#111}
+.note{font:600 12px/1.4 var(--hb);color:var(--mut)}
+.board{position:relative;width:170px;height:170px;border-radius:50%;margin:0 auto;background:conic-gradient(from -9deg,#1a1a1a 0 18deg,#e8dfc8 18deg 36deg,#1a1a1a 36deg 54deg,#e8dfc8 54deg 72deg,#1a1a1a 72deg 90deg,#e8dfc8 90deg 108deg,#1a1a1a 108deg 126deg,#e8dfc8 126deg 144deg,#1a1a1a 144deg 162deg,#e8dfc8 162deg 180deg,#1a1a1a 180deg 198deg,#e8dfc8 198deg 216deg,#1a1a1a 216deg 234deg,#e8dfc8 234deg 252deg,#1a1a1a 252deg 270deg,#e8dfc8 270deg 288deg,#1a1a1a 288deg 306deg,#e8dfc8 306deg 324deg,#1a1a1a 324deg 342deg,#e8dfc8 342deg 360deg);box-shadow:0 0 0 8px #111,0 0 0 9px #333}
+.board:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 92%,#1d7a3c 92% 100%)}
+.board i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -9deg,transparent 0 0)}
+.board .hl{position:absolute;left:50%;top:50%;width:85px;height:12px;transform-origin:0 50%;}
+/* ===== REWARD / LEVEL UP ===== */
+.rw{background:radial-gradient(90% 55% at 50% 30%,#3a1214 0%,rgba(10,11,14,0) 70%),var(--bg)}
+.rw .burst{position:absolute;left:50%;top:260px;width:520px;height:520px;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.05) 0 6deg,transparent 6deg 18deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.rw .in{position:relative;z-index:2;padding:40px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;height:100%}
+.bigring{position:relative;width:170px;height:170px}.bigring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.bigring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 84px/.8 var(--hd)}.bigring b small{font:800 11px/1 var(--hb);letter-spacing:.2em;color:var(--mut)}
+.rw h1{margin:0;font:400 54px/.85 var(--hd);letter-spacing:.04em;text-align:center}.rw h1 em{font-style:normal;color:var(--red)}
+.gains{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.gains div{padding:12px 14px}.gains div+div{border-left:1px solid var(--line)}
+.gains b{display:block;font:400 40px/.9 var(--hd)}.gains small{display:block;font:800 9.5px/1.2 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+.gains .g{color:#7fe0a0}
+.xpb{width:100%}.xpb .bar{height:10px;border-radius:5px;background:#24272e;overflow:hidden;margin-top:6px}.xpb .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2f2f2,#e1262d)}
+.xpb .row{display:flex;justify-content:space-between;font:700 11px/1 var(--hb);color:var(--mut)}.xpb .row b{color:var(--ink)}
+.unl{display:flex;align-items:center;gap:12px;width:100%;border-radius:16px;background:linear-gradient(90deg,#2a1214,#14161b);border:1px solid #4a1d22;padding:10px 12px}
+.unl .ic{width:64px;height:64px;border-radius:12px;background:#0c0d10 center/cover no-repeat;flex:none}
+.unl b{display:block;font:400 26px/.9 var(--hd);letter-spacing:.04em}.unl small{font:600 12px/1.3 var(--hb);color:#d6c7c8}
+/* ===== RESULT ===== */
+.rs .art{position:relative;height:260px;flex:none;background:center 35%/cover no-repeat}
+.rs .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.25),rgba(10,11,14,.15) 35%,#0a0b0e 92%)}
+.rs .art .tx{position:absolute;left:16px;right:16px;bottom:8px;z-index:2}
+.rs .won{font:400 110px/.78 var(--hd);letter-spacing:.02em;margin-top:6px}.rs .won.w{color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+.rs .body{padding:6px 12px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.bugr{border-radius:12px;overflow:hidden;background:#17181b;border:1px solid var(--line)}
+.bugr .r{display:grid;grid-template-columns:14px 1fr 50px 70px;align-items:center;height:46px}.bugr .r+.r{border-top:1px solid var(--line)}
+.bugr .r .mk i{display:block;width:0;height:0;border-left:7px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:4px}
+.bugr .r b{font:400 24px/1 var(--hd);letter-spacing:.05em}.bugr .r small{display:block;font:600 11px/1 var(--hb);color:var(--mut)}
+.bugr .r .lg{font:400 30px/1 var(--hd);text-align:center;border-left:1px solid var(--line);height:100%;display:grid;place-items:center}
+.bugr .r .lg.w{background:#f2f2f2;color:#111}
+.bugr .r .lbl{font:800 9px/1 var(--hb);letter-spacing:.12em;color:var(--mut);text-align:center}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.cells div{padding:9px 10px;border-left:1px solid var(--line)}.cells div:first-child{border-left:0}
+.cells b{display:block;font:400 30px/1 var(--hd)}.cells small{display:block;font:800 9px/1.1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+.pb{display:inline-block;font:800 8.5px/1 var(--hb);letter-spacing:.1em;background:var(--gold);color:#1a1307;padding:3px 4px;border-radius:3px;margin-left:5px;vertical-align:5px}
+/* ===== TIERS ===== */
+.tr .hd{flex:none;padding:14px 14px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+.tr h1{margin:4px 0 0;font:400 46px/.85 var(--hd);letter-spacing:.04em}
+.tr .sum{display:flex;gap:8px;padding:0 14px 10px}
+.tr .sum div{flex:1;border-radius:12px;background:var(--card);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.tr .sum b{font:400 26px/1 var(--hd)}.tr .sum small{font:700 10px/1.1 var(--hb);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.med{width:22px;height:22px;border-radius:50%;flex:none}
+.m-b{background:radial-gradient(circle at 35% 30%,#f0b98a,#8c5a31)}.m-s{background:radial-gradient(circle at 35% 30%,#fff,#8e959e)}.m-g{background:radial-gradient(circle at 35% 30%,#ffe9a6,#b8892a)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+.ach{border-radius:14px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:8px}
+.ach .top{display:flex;align-items:center;gap:9px}
+.ach .em{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:#1f2229;box-shadow:inset 0 0 0 2px #3a3d45}
+.ach .em svg{width:22px;height:22px;stroke:#8f929a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ach b{display:block;font:400 20px/.95 var(--hd);letter-spacing:.04em}
+.ach small{font:600 11.5px/1.25 var(--hb);color:var(--mut)}
+.ach .pips{display:flex;gap:4px}.ach .pips i{flex:1;height:5px;border-radius:3px;background:#2a2d35}.ach .pips i.b{background:var(--bronze)}
+.ach .ct{display:flex;justify-content:space-between;align-items:baseline;font:700 11px/1 var(--hb);color:var(--mut)}.ach .ct b{display:inline;font:400 22px/1 var(--hd);color:var(--ink)}
+</style>
+<div class="grid" id="g"></div>
+<script>
+const A=__ASSETS__;
+const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ max:'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>',ton:'<path d="M5 19l14-14M9 5h10v10"/>',fin:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>',bull:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+ silk:'<path d="M3 15c4-6 8 2 12-4 2-3 4-3 6-2"/>',quick:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',win:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8"/>',drink:'<path d="M7 4h10l-1 16H8z"/><path d="M7 9h10"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+const ring=(n,p,sz,lbl)=>{const r=17,C=2*Math.PI*r;return `<span class="bigring" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="${r}" fill="none" stroke="#2a2d35" stroke-width="2.6"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="#e1262d" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b><small>${lbl}</small>${n}</b></span>`};
+const crHead=(tab)=>`<div class="stage" style="background-image:url(${A.pubwalk})"><span class="floor"></span><img src="${A.hero}" alt="">
+ <div class="hd"><div><span class="kick" style="color:#e6e7ea">Create your player</span><h1>THE KAURI ARMS</h1></div><span class="ib">${svg('x')}</span></div>
+ <div class="nm"><small>Dazza · the Showman</small><b>HAYDEN <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;vertical-align:2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></b></div><div class="rot"><span class="ib" style="width:auto;padding:0 10px;gap:6px;display:flex;font:800 10px/1 var(--hb);letter-spacing:.1em">${svg('rot')}SPIN</span></div></div>`;
+const tabs=on=>`<div class="seg">${['Look','Darts','Game'].map(t=>`<span class="${t===on?'on':''}">${t.toUpperCase()}</span>`).join('')}</div>`;
+const creatorLook=()=>`<div class="ph cr">${crHead()}<div class="body">${tabs('Look')}
+ <div><div class="lab"><span class="kick">Start from</span><span class="kick" style="color:var(--dim)">then make him yours</span></div><div class="pre">${[['Ray','The Veteran'],['Kai','The Young Gun'],['Tama','The Bruiser'],['Dazza','The Showman'],['Mia','The Ace']].map(([n,s],i)=>`<div class="${i===3?'on':''}"><img src="${A['p'+i]}" alt=""><b>${n.toUpperCase()}</b><small>${s}</small></div>`).join('')}</div></div>
+ <div><div class="lab"><span class="kick">Skin</span></div><div class="sw">${['#f6d2b4','#efc09a','#e2a57c','#c98a5e','#a86b43','#7f4f2f','#5c3820'].map((c,i)=>`<i class="${i===2?'on':''}" style="background:${c}"></i>`).join('')}</div></div>
+ <div><div class="lab"><span class="kick">Build</span></div><div class="chips">${['Slim','Standard','Big','Muscle','Female'].map((c,i)=>`<span class="${i===2?'on':''}">${c.toUpperCase()}</span>`).join('')}</div></div>
+ <div><div class="lab"><span class="kick">Hair · facial hair · extras</span><span class="kick" style="color:var(--ink)">More ›</span></div><div class="chips">${['Short','Buzz','Quiff','Curly','Swept','Bun'].map((c,i)=>`<span class="${i===4?'on':''}">${c.toUpperCase()}</span>`).join('')}</div></div>
+ </div><div class="foot"><div class="go">THAT'S ME<small>Hayden · Dazza look · Big build</small></div></div></div>`;
+const creatorGame=()=>`<div class="ph cr">${crHead()}<div class="body">${tabs('Game')}
+ <div><div class="lab"><span class="kick">Starter darts</span><span class="kick" style="color:var(--dim)">looks only</span></div><div class="dart"><span class="im" style="background-image:url(${A.d_assassin||A.v0})"></span><div><b>HARROWS CLUB BRASS</b><small>22g · where everyone begins</small></div></div></div>
+ <div><div class="lab"><span class="kick">Your double</span><span class="kick" style="color:var(--dim)">routes finish on it</span></div><div class="dbl">${['D20','D16','D18','D12','D10','D8','BULL','D4'].map(c=>`<span class="${c==='D16'?'on':''}">${c}</span>`).join('')}</div>
+ <div class="note" style="margin-top:8px">Checkout routes finish on your double when they can. You can still pick any route from the scoreboard during a match.</div></div>
+ </div><div class="foot"><div class="go">THAT'S ME<small>Hayden · finishes on D16</small></div></div></div>`;
+const FL='<svg viewBox="0 0 64 64" width="56" height="56"><g transform="rotate(-28 32 32)"><path d="M32 30L18 8 32 14 46 8z" fill="#111" stroke="#555"/><path d="M32 34L18 56 32 50 46 56z" fill="#111" stroke="#555"/><path d="M32 30 22 12 32 16 42 12z" fill="#e1262d" opacity=".85"/><path d="M32 34 22 52 32 48 42 52z" fill="#e1262d" opacity=".85"/><rect x="30" y="14" width="4" height="36" fill="#ddd"/></g></svg>';
+const reward=()=>`<div class="ph rw"><div style="position:absolute;inset:0;background:url(${A.cup}) 30% 50%/cover no-repeat;filter:brightness(.5) saturate(1.1)"></div><div style="position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 33%,rgba(255,200,120,.28),rgba(10,11,14,.2) 60%,#0a0b0e 100%)"></div><span class="burst"></span><div class="in"><div style="flex:1"></div><span class="kick" style="color:#ffb3b6">Kauri Arms League Night · win</span>
+ ${ring(2,1,170,'LEVEL')}<h1>LEVEL <em>UP</em></h1>
+ <div class="gains"><div><b class="g">+$49</b><small>Prize and bonuses</small></div><div><b>+105</b><small>Career XP</small></div></div>
+ <div class="xpb"><div class="row"><span>Level <b>2</b></span><span>15 XP to level 3</span></div><div class="bar"><i style="width:88%"></i></div></div>
+ <div class="unl"><span class="ic" style="background:#0c0d10;display:grid;place-items:center">${FL}</span><div><span class="kick" style="color:#ffb3b6">Level 2 unlocked</span><b>NEW FLIGHT COLOURS</b><small>Fit them in Shop · Setup & gear</small></div></div>
+ <div style="flex:1.3"></div><div class="go" style="width:100%">CONTINUE</div><span class="kick" style="color:var(--mut);text-decoration:underline;text-underline-offset:3px">Match details</span></div></div>`;
+const result=()=>`<div class="ph rs"><div class="art" style="background-image:url(${A.cup})"><div class="tx"><span class="kick" style="color:#e6e7ea">Kauri Arms League Night · quarter-final</span><div class="won w">WON</div></div></div>
+ <div class="body"><div class="bugr"><div class="r"><span class="mk"><i></i></span><div><b>HAYDEN</b><small>Avg 50.0 · 180s 0</small></div><span class="lbl">LEGS</span><span class="lg w">2</span></div>
+  <div class="r"><span></span><div><b style="color:#cfd0d4">PETE THE PLUMBER</b><small>Avg 47.2 · 180s 0</small></div><span></span><span class="lg">1</span></div></div>
+ <div class="cells"><div><b>50<span class="pb">BEST</span></b><small>Average</small></div><div><b style="color:var(--dim)">NONE</b><small>Checkout</small></div><div><b style="color:var(--dim)">NONE</b><small>Best visit</small></div></div>
+ <div class="gains" style="background:var(--card)"><div><b>+$0</b><small>Prize money · paid at the end</small></div><div><b>+300</b><small>Career XP · level 3</small></div></div>
+ <div class="unl"><span class="ic" style="background:#0c0d10;display:grid;place-items:center">${FL}</span><div><span class="kick" style="color:#ffb3b6">Level 3 unlocked</span><b>BLACKOUT FLIGHTS</b><small>Fit them in Shop · Setup & gear</small></div></div>
+ <div style="flex:1"></div><div class="go">CONTINUE<small>Semi-final next · Kauri Arms</small></div></div></div>`;
+const ACH=[['max','Maximums','Throw 5 180s',0,5],['ton','Ton out','5 checkouts of 100+',0,5],['fin','Big finish','3 checkouts of 140+',0,3],['bull','Bull finisher','Finish 3 legs on the bull',0,3],['silk','Silk release','100 perfect releases',0,100],['quick','Quick legs','5 legs in 15 darts or fewer',0,5],['win','Winner','Win 10 matches',1,10],['drink','Drink bitch','Throw 10 26s',0,10]];
+const tiers=()=>`<div class="ph tr"><div class="hd"><div><span class="kick">Achievements</span><h1>TIERS</h1></div><span class="ib">${svg('x')}</span></div>
+ <div class="sum"><div><span class="med m-b"></span><b>0</b><small>Bronze</small></div><div><span class="med m-s"></span><b>0</b><small>Silver</small></div><div><span class="med m-g"></span><b>0</b><small>Gold</small></div></div>
+ <div class="kick" style="padding:0 14px 8px">Every tier earns a card pick</div>
+ <div class="tg">${ACH.map(([i,n,d,h,t])=>`<div class="ach"><div class="top"><span class="em" style="background:url(${A['bd_'+i]}) center/cover;box-shadow:none;${h?'':'filter:grayscale(1) brightness(.55)'}"></span><div><b>${n.toUpperCase()}</b><small>Bronze · ${d}</small></div></div><div class="pips"><i class="${h?'b':''}" style="${h?`background:linear-gradient(90deg,var(--bronze) ${h/t*100}%,#2a2d35 0)`:''}"></i><i></i><i></i></div><div class="ct"><span><b>${h}</b> / ${t}</span><span>B · S · G</span></div></div>`).join('')}</div></div>`;
+const S=[['creator_look',creatorLook],['creator_game',creatorGame],['levelup',reward],['result',result],['tiers',tiers]];
+document.getElementById('g').innerHTML=S.map(([k,f])=>`<div>${f().replace('class="ph','data-k="'+k+'" class="ph')}<div class="cap">${k}</div></div>`).join('');
+</script>
