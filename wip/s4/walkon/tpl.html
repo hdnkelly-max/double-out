@@ -1,0 +1,107 @@
+<!doctype html><meta charset="utf-8"><title>Walk-on bug</title>
+<style>
+:root{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#050607;color:#f4f2ee;font-family:var(--hb)}
+.grid{display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:flex-start}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;background:#000 0 0/390px 844px no-repeat;flex:none}
+.ph.s{width:360px;height:740px;background-size:360px 740px}
+.ph.walking .wob{top:124px}
+.ph.s.walking .wob{top:76px}
+.ph .wob{position:absolute;left:12px;right:12px;top:52px}
+.cap{width:390px;font:600 12px/1.35 var(--hb);color:#9aa0a8;padding:6px 2px 0}.cap b{color:#eee;font-weight:800}
+.ph.s+.cap,.cap.s{width:360px}
+.col{display:flex;flex-direction:column}
+
+/* ===== the walk-on bug: the score bug's sibling. Same panel, same header, same trims ===== */
+.wob{--bg:#16171a;--ink:#f2f2f2;--mut:#8f929a;--line:rgba(255,255,255,.08);--acc:#f2f2f2;--accI:#111;--cell:rgba(255,255,255,.05);--accS:#f2f2f2;--eq:var(--accS);
+ position:relative;background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+/* header: WALK-ON tab left, round + opponent, EQ right */
+.wob .hdr{display:flex;align-items:center;gap:8px;height:22px;padding-right:9px;border-bottom:1px solid var(--line)}
+.wob .hdr .t{align-self:stretch;display:flex;align-items:center;padding:0 14px 0 10px;font:800 10px/1 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:var(--accI);background:var(--acc);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.wob .hdr .ev{flex:1;min-width:0;font:700 10px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wob .hdr .ev .v{text-transform:none}.wob .hdr .ev b{color:var(--ink);font-weight:800}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}.eq i{display:block;width:3px;background:var(--eq);border-radius:1px}
+.eq i:nth-child(1){height:45%}.eq i:nth-child(2){height:100%}.eq i:nth-child(3){height:65%}.eq i:nth-child(4){height:85%}
+/* screen: 16:9, the YouTube player or the venue plate */
+.wob .scr{position:relative;aspect-ratio:16/9;min-height:200px;background:#000 center/cover no-repeat;overflow:hidden}
+.wob .scr:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.92) 100%)}
+.wob .scr .chip{position:absolute;left:12px;top:10px;font:800 9px/1 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);border-radius:4px;padding:5px 7px 4px;backdrop-filter:blur(4px)}
+.wob .scr .ti{position:absolute;left:12px;right:70px;bottom:11px}
+.wob .scr .ti small{display:block;font:800 9.5px/1 var(--hb);letter-spacing:.16em;text-transform:uppercase;color:var(--acc2,#ddd);margin-bottom:5px}
+.wob .scr .ti b{display:block;font:400 38px/.9 var(--hd);letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.wob .scr .big{position:absolute;right:14px;bottom:15px;height:30px;gap:4px}.wob .scr .big i{width:6px;border-radius:1.5px}
+.wob .scr.yt{background:#000}
+.wob .scr.yt:before{display:none}
+.wob .scr .ytp{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.25) brightness(.5)}
+.wob .scr .ytl{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;font:700 10px/1.3 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.wob .scr .ytl i{justify-self:center;width:46px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);position:relative}.wob .scr .ytl i:after{content:"";position:absolute;left:19px;top:9px;border-left:12px solid rgba(255,255,255,.8);border-top:7px solid transparent;border-bottom:7px solid transparent}
+/* name row: exactly a score-bug player row; the Skip cell sits where the score sits */
+.wob .row{display:grid;grid-template-columns:16px 1fr 96px;height:54px}
+.wob .mk{display:flex;align-items:center;justify-content:center}.wob .mk i{width:0;height:0;border-left:7px solid var(--accS);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.wob .nm{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-right:8px}
+.wob .nm b{font:400 32px/.95 var(--hd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wob .nm small{font:600 11px/1.2 var(--hb);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wob .sk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-left:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;font:inherit}
+.wob .sk b{font:400 22px/1 var(--hd);letter-spacing:.08em}.wob .sk small{font:700 8px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+/* foot: what's playing, honestly */
+.wob .ft{display:flex;align-items:center;gap:8px;min-height:30px;padding:6px 10px 7px;border-top:1px solid var(--line);font:600 11.5px/1.25 var(--hb);color:var(--mut)}
+.wob .ft .nt{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 10px/1 var(--hb);color:var(--accI);background:var(--acc)}
+.wob .ft .tx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wob .ft b{font:400 16px/1 var(--hd);letter-spacing:.05em;color:var(--ink);margin-right:3px}
+.wob .ft.fb .nt{background:transparent;color:var(--mut);border:1px solid var(--mut)}
+/* 14 s: a hairline that drains along the bottom edge */
+.wob .tm{position:absolute;left:0;bottom:0;height:2px;background:var(--accS);opacity:.9}
+
+/* level trims, copied from the score bug */
+.L2{--accS:#c99b52;--bg:#18140f;--mut:#9c8b74;--acc:#8a6238;--accI:#f6e9d6;--line:rgba(167,120,74,.2);--acc2:#e2b77a}.L2.wob{box-shadow:inset 0 1px 0 #6e5030,0 14px 40px rgba(0,0,0,.6)}
+.L3{--accS:#e1262d;--bg:#0e1524;--mut:#8f9bb3;--acc:#e1262d;--accI:#fff;--line:rgba(255,255,255,.09);--acc2:#ff8a90}
+.L4{--accS:#d6dbe2;--bg:#0c0c0e;--mut:#9aa0a8;--acc:linear-gradient(180deg,#eef1f5,#aab1bb);--accI:#0c0c0e;--acc2:#e6eaef}.L4.wob{box-shadow:inset 0 1px 0 #aab1bb,0 14px 40px rgba(0,0,0,.6)}
+.L5{--accS:#e8323d;--bg:linear-gradient(180deg,#0e1a3d,#060b1c);--mut:#a3b0cf;--line:rgba(196,204,218,.16);--acc:linear-gradient(180deg,#e8323d,#b5141f);--accI:#fff;--acc2:#ff8a92}
+.L6{--accS:#d4af37;--bg:linear-gradient(180deg,#15110a,#070604);--ink:#f4ecd6;--mut:#a8916a;--line:rgba(212,175,55,.22);--acc:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--accI:#1a1307;--cell:rgba(255,255,255,.035);--acc2:#e9cf7a}
+.L6.wob{box-shadow:inset 0 1px 0 #d4af37,inset 0 -1px 0 #7a5f1c,0 14px 40px rgba(0,0,0,.6)}
+.L6 .mk i{filter:drop-shadow(0 0 4px #d4af37)}.L6 .hdr .ev{font:600 9.5px/1 Cinzel,serif;letter-spacing:.06em;color:#e9cf7a}.L6 .hdr .ev b{color:#f3d77a}.L6 .row{box-shadow:inset 0 1px 0 rgba(212,175,55,.45)}.L6 .nm b{color:#f6e7b8}
+
+.trims{display:grid;grid-template-columns:repeat(5,366px);gap:14px;padding:4px 14px 14px}
+.trims .lb{font:800 11px/1 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:#9aa0a8;margin:0 0 6px 2px}
+h1{font:400 30px/1 var(--hd);letter-spacing:.06em;margin:18px 14px 0}h1 small{font:600 13px/1.3 var(--hb);letter-spacing:0;color:#9aa0a8;margin-left:10px}
+</style>
+<body>
+<div id="out"></div>
+<script>
+const A = {};
+const EQ = (c) => `<span class="eq ${c||''}"><i></i><i></i><i></i><i></i></span>`;
+// m: house | style | yt
+function wob(o) {
+  const scr = o.m === 'yt'
+    ? `<div class="scr yt"><div class="ytp" style="background-image:url(${o.art})"></div><div class="ytl"><i></i>YouTube video plays here</div></div>`
+    : `<div class="scr" style="background-image:url(${o.art})"><span class="chip">${o.m === 'house' ? 'Venue house track' : 'TOPS walk-on track'}</span>
+       <div class="ti"><b>${o.track}</b></div>${EQ('big')}</div>`;
+  const ft = o.m === 'yt' ? `<div class="ft"><span class="nt">♪</span><span class="tx"><b>${o.song}</b>${o.artist}</span></div>`
+    : o.m === 'style' ? `<div class="ft fb"><span class="nt">♪</span><span class="tx"><b>Playing a TOPS track</b>Your song was unavailable</span></div>`
+    : `<div class="ft"><span class="nt">♪</span><span class="tx"><b>House track</b>${o.where}</span></div>`;
+  return `<div class="wob ${o.L}"><div class="hdr"><span class="t">${o.who ? o.who + "'s walk-on" : 'Walk-on'}</span><span class="ev">${o.ev}</span>${EQ()}</div>${scr}
+    <div class="row"><span class="mk"><i></i></span><div class="nm"><b>${o.name}</b><small>${o.sub}</small></div><button class="sk"><b>Skip</b><small>or tap</small></button></div>${ft}<i class="tm" style="width:${o.tm||62}%"></i></div>`;
+}
+const F = [
+ { id:'club_house', bg:'c', L:'L2', m:'house', art:'v1.jpg', track:'Club night', ev:'<b>Quarter-final</b> <span class=\"v\">v</span> Tama Rewiri', name:'Hayden Kelly', sub:'RSA club night · Tūī Downs RSA', where:'Tūī Downs RSA', cap:'<b>Club · venue house track.</b> Over the board, never over the player. Header = the score bug title bar.' },
+ { id:'club_style_walk', bg:'c', walk:1, L:'L2', m:'style', art:'v1.jpg', track:'Terrace singalong', ev:'<b>Quarter-final</b> <span class=\"v\">v</span> Tama Rewiri', name:'Hayden Kelly', sub:'RSA club night · Tūī Downs RSA', cap:'<b>Club · during the walk-out.</b> Mr. Brightside couldn\'t play (no YouTube), so its style track plays, named as itself. The song is never named.', tm:80 },
+ { id:'dpnz_yt', bg:'d', L:'L3', m:'yt', art:'v3.jpg', song:'Mr. Brightside', artist:'The Killers', ev:'<b>Last 32</b> <span class=\"v\">v</span> Haupai Puha', name:'Hayden Kelly', sub:'DPNZ Tour · Wellington', cap:'<b>DPNZ · your YouTube song playing.</b> Illustrative: the YouTube player fills the frame. The foot names the song only while it plays.', tm:45 },
+ { id:'tt_style', bg:'t', L:'L4', m:'style', art:'v4.jpg', track:'Island strum', ev:'<b>Last 16</b> <span class=\"v\">v</span> Craig Caldwell', name:'Hayden Kelly', sub:'Trans-Tasman Championship · Brisbane', cap:'<b>Trans-Tasman · style track.</b> Slice of Heaven couldn\'t play, so its style track (Island strum) plays. Silver trim.', tm:30 },
+];
+let h = '<div class="grid">';
+for (const f of F) h += `<div class="col"><div class="ph ${f.walk ? 'walking' : ''}" style="background-image:url(${f.bg}_390_${f.walk ? '0w' : '4'}.png)">${wob(f)}</div><div class="cap">${f.cap}</div></div>`;
+h += '</div><div class="grid">';
+for (const f of F) h += `<div class="col"><div class="ph s ${f.walk ? 'walking' : ''}" style="background-image:url(${f.bg}_360_${f.walk ? '0w' : '4'}.png)">${wob(f)}</div><div class="cap s"><b>360 × 740</b></div></div>`;
+h += '</div><h1>Five venues, one layout<small>House tracks from TOPS_MUSIC_API.TRACKS; events and places from tc/circuit.js</small></h1><div class="trims">';
+const T = [
+ ['L2','Club','v1.jpg','Club night','<b>Final</b> <span class=\"v\">v</span> Tama Rewiri','RSA club night · Tūī Downs RSA','Tūī Downs RSA'],
+ ['L3','Opens','v2.jpg','The Opens','<b>Group</b> <span class=\"v\">v</span> Terry Jowett','Northland Open · Whangārei','Whangārei'],
+ ['L3','DPNZ','v3.jpg','DPNZ Tour','<b>Last 32</b> <span class=\"v\">v</span> Haupai Puha','DPNZ Tour · Wellington','Wellington'],
+ ['L4','Trans-Tasman','v4.jpg','Trans-Tasman','<b>Last 16</b> <span class=\"v\">v</span> Craig Caldwell','Trans-Tasman Championship · Brisbane','Brisbane'],
+ ['L6','The Palace','v6.jpg','The Palace','<b>Round 1</b> · World Championship','World Championship · London','The Palace · London'],
+];
+for (const [L, lb, art, track, ev, sub, where] of T) h += `<div><div class="lb">${lb}</div>${wob({ L, m:'house', art, track, ev, name:'Hayden Kelly', sub, where })}</div>`;
+h += '</div>';
+document.getElementById('out').innerHTML = h;
+</script>
+</body>

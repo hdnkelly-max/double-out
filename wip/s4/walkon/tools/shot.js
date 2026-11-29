@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const MS='/tmp/claude-0/-home-claude/1911fa70-93ed-5405-a239-57b5d14b28e9/scratchpad/s4/';
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2000,height:900},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.resolve('tpl.html'));
+const F=MS+'hud/town2/fonts/',FS=MS+'bug/node_modules/@fontsource/';
+let css=fs.readdirSync(F).map(f=>`@font-face{font-family:'${f.startsWith('barlow')?'Barlow Condensed':'Inter'}';font-style:${f.includes('italic')?'italic':'normal'};font-weight:${f.match(/-(\d{3})-/)[1]};src:url(file://${F+f})}`).join('');
+css+=`@font-face{font-family:'Cinzel';font-weight:600;src:url(file://${FS+'cinzel/files/cinzel-latin-600-normal.woff2'})}@font-face{font-family:'Bebas Neue';src:url(file://${FS+'bebas-neue/files/bebas-neue-latin-400-normal.woff2'})}`;
+await p.addStyleTag({content:css});await p.waitForTimeout(800);
+const rep=await p.evaluate(()=>[...document.querySelectorAll('.ph')].map(ph=>{const R=ph.getBoundingClientRect(),w=ph.querySelector('.wob').getBoundingClientRect();const tr=[...ph.querySelectorAll('.wob *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow=='ellipsis').map(e=>e.className+':'+e.textContent.slice(0,30));return {bottom:Math.round(w.bottom-R.top),limit:Math.round(R.height*.52),h:Math.round(w.height),trunc:tr}}));
+console.log(JSON.stringify(rep));
+fs.mkdirSync('screens',{recursive:true});
+const ids=['club_house','club_style_walk','dpnz_yt','tt_style'];const cols=await p.$$('.ph');
+for(let i=0;i<cols.length;i++)await cols[i].screenshot({path:`screens/${ids[i%4]}${i>=4?'_360':''}.png`});
+await (await p.$('.trims')).screenshot({path:'screens/trims.png'});
+await p.screenshot({path:'sheet.png',fullPage:true});
+console.log('errors',errs);await b.close()})();
