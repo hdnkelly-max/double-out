@@ -55,8 +55,8 @@ function doorCard(id,res){G.near=id;const t=ST.tonight,vn=ST.venues[id]||{open:t
     <div class="acts">${act('bets','ticket','Back yourself',o?'You’re on':q?(q.max>=1?`v ${esc(q.opp.n)} · up to $${q.max}`:'Bank too low'):'Enter tonight first')}${act('form','people','Form guide',F.n?`Your last ${Math.min(5,F.n)} · ${F.avg==null?'3 to go':F.avg+' avg'}`:'After your first match')}</div></div>`}
   else if(id==='chip'){const T2=API.T.tips(),sp=API.T.sponsorState();
     h=`${art('chip','Locals',true)}<div class="vb">${resH}${T2.tips.length?T2.tips.map(x=>`<div class="tip">${ICON['bulb']}<span>${esc(x.t)}<small>${esc(x.s)}</small></span></div>`).join(''):`<div class="tip">${ICON['bulb']}<span>Tips come from your own darts.<small>${T2.need} more darts at a double in Circuit matches</small></span></div>`}
-    <div class="acts">${act('feed','food','Grab a feed','On the house')}${sp&&sp.offer?act('sponsor','star','Sponsor offer',`${esc(sp.offer.brand)} want a word`,'new'):act('sponsorinfo','star',sp&&sp.cur?esc(sp.cur.brand):'Sponsor',sp&&sp.cur?'Your sponsor':sp&&sp.next?`${esc(sp.next.brand)} · at ${esc(sp.next.lvl)} level`:'No deals yet')}</div></div>`}
-  else if(id==='dairy'){h=`<div class="vb" style="padding-top:18px">${resH}<p class="vl">The dairy. Pies, Lotto, cold Coke.</p><div class="acts">${act('pie','food','Pie and a Coke','On the house')}</div><button class="gh" data-a="close">OK</button></div>`}
+    <div class="acts">${act('feed','food','Grab a feed','On the house · just for fun')}${sp&&sp.offer?act('sponsor','star','Sponsor offer',`${esc(sp.offer.brand)} want a word`,'new'):act('sponsorinfo','star',sp&&sp.cur?esc(sp.cur.brand):'Sponsor',sp&&sp.cur?'Your sponsor':sp&&sp.next?`${esc(sp.next.brand)} · at ${esc(sp.next.lvl)} level`:'No deals yet')}</div></div>`}
+  else if(id==='dairy'){h=`<div class="vb" style="padding-top:18px">${resH}<p class="vl">The dairy. Pies, Lotto, cold Coke.</p><div class="acts">${act('pie','food','Pie and a Coke','On the house · just for fun')}</div><button class="gh" data-a="close">OK</button></div>`}
   else{const L={pub:ST.level>0?`Your nights are at ${VN[HV]} now. The locals still play here.`:'Locals at the board most nights.',
       rsa:ST.level>1?`Your nights are at ${VN[HV]} now. The club still remembers you.`:'Club night. Members at the board.',
       arena:'The big nights.',flat:'Home. The shack, for now.'}[id]||'';
@@ -68,14 +68,14 @@ function bets(){const q=API.T.betQuote();if(!q){toast('Enter tonight first, then
   show(`${art('tab','Game money only',true)}<div class="vb"><div class="lbl"><span>Back yourself</span><span>${q.me==null?'price: an even chance':`your form ${q.me} v his ${q.oa}`}</span></div>
   <button class="mk sel" data-a="bets"><img alt="" src="${me||im('h_me')}"><span><b>You to beat ${esc(q.opp.n)}</b><small>${esc(ST.tonight.t)}${q.opp.round?' · '+esc(q.opp.round):''}</small></span><span class="od">×${q.mult}</span></button>
   <div class="lbl"><span>Stake</span><span>Bank ${money(ST.bank)}</span></div><div class="stakes">${ss.map(x=>`<button class="${G.stake===x?'on':''}" data-a="stake" data-s="${x}">$${x}</button>`).join('')}</div>
-  <div class="foot"><button class="btn2" data-a="bet">Place $${G.stake}<small>Pays $${Math.round(G.stake*q.mult)} if you win · game money only</small></button></div>
-  <div class="note">${ICON['info']}The price comes from your last five Circuit averages against his, less the TAB’s cut. Up to $20, or a tenth of your bank.</div><button class="gh" data-a="back">Back</button></div>`,'bets')}
+  <div class="foot"><button class="btn2" data-a="bet">Place $${G.stake}<small>Win: you get $${Math.round(G.stake*q.mult)} back in total · lose: the $${G.stake} is gone</small></button></div>
+  <div class="note">${ICON['info']}An estimate from form, not a promise: your last five Circuit averages against his, less the TAB’s cut. Up to $20, or a tenth of your bank. Game money only. The match settles it, as the Circuit records it.</div><button class="gh" data-a="back">Back</button></div>`,'bets')}
 /* the form guide: only numbers the game recorded */
 function formGuide(){const F=API.T.form(),t=ST.tonight,o=t.state==='live'&&t.opp,h=o&&F.h2h[o.name],pc=F.dbl.att?Math.round(F.dbl.hit/F.dbl.att*100):null;
   const row=(img,b,sm,od)=>`<div class="mk"><img alt="" src="${img}"><span><b>${b}</b><small>${sm}</small></span><span class="od">${od}</span></div>`;
   show(`${art('tab','Form guide',true)}<div class="vb"><div class="lbl"><span>Form guide</span><span>Circuit matches</span></div>
-  ${o?row(API.T.betQuote()&&API.T.betQuote().opp&&API.T.betQuote().opp.img||im('pub'),esc(o.name),`Tonight · ${h?`you ${h[0]}–${h[1]} against him`:'first meeting'}`,Math.round(o.avg)):`<p class="vl">Enter tonight to see who you’ve drawn.</p>`}
-  ${row(API.me()||im('h_me'),'You',F.n?`Won ${F.won} of ${F.n} · darts at a double ${pc==null?'–':pc+' %'}`:'No Circuit matches yet',F.avg==null?'–':F.avg)}
+  ${o?row(API.T.betQuote()&&API.T.betQuote().opp&&API.T.betQuote().opp.img||im('pub'),esc(o.name),`Tonight · Circuit average · ${h?`head-to-head ${h[0]}W–${h[1]}L`:'first meeting'}`,Math.round(o.avg)):`<p class="vl">Enter tonight to see who you’ve drawn.</p>`}
+  ${row(API.me()||im('h_me'),'You',F.n?`Recent average · won ${F.won} of ${F.n} · darts at a double ${pc==null?'–':pc+' %'}`:'Your form shows after three Circuit matches',F.avg==null?'–':F.avg)}
   <div class="note">${ICON['info']}Your average is your last five Circuit matches (from three). His is the Circuit’s.</div><button class="gh" data-a="back">Back</button></div>`,'form')}
 /* the RSA honours board: the club's past champions (the club's own history) and your Club titles from the Circuit */
 function honours(){const H=API.T.honours(),me=esc(API.name);
@@ -83,6 +83,7 @@ function honours(){const H=API.T.honours(),me=esc(API.name);
   <div><span>2023</span><span>T. Rewiri</span></div><div><span>2024</span><span>T. Rewiri</span></div><div><span>2025</span><span>P. Hona</span></div>
   ${H.club.map(t=>`<div class="me"><span>S${t.season||''}</span><span>${me} · ${esc(t.n||'Club night')}</span></div>`).join('')}
   <div class="me"><span>Next</span><span>${H.club.length?'Your name again?':'Your name goes here'}</span></div></div>
+  <p class="vl" style="margin-top:10px">Win club night and your name goes up.</p>
   ${H.all.length?`<p class="vl" style="margin-top:10px">Your titles: ${H.all.length}. Latest: ${esc(H.all[H.all.length-1].n||'')}.</p>`:''}<button class="gh" data-a="back">Back</button></div>`,'honours')}
 const FEED=['Scoops and a lemonade. Tama shouts the sauce.','Hot chips, extra salt. Board’s free when you are.','Fish bites and a Fanta. On the house tonight.'],PIES=['Mince and cheese. Still hot.','Steak and cheese, and a cold Coke.','Butter chicken pie. Don’t tell the pub.'];let feedN=0;
 const SLEDGE=['Hope you brought a cushion for the landing.','I’ll be nice. For one leg.','Twenty bucks says you bottle it.','Mind the step, bro.','Every ton I hit, you’re buying.','Don’t blink.'];

@@ -59,11 +59,11 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);
   if (!o.q || o.q.max !== 5 || o.q.mult !== 1.8 || !o.q.opp) fail.push('TAB: quote after Enter ' + JSON.stringify(o.q));   // bank 55 -> 10 % = 5; no form yet = even chance less 10 %
   o.tab1 = await at('tab'); await tap(p, '[data-a="bets"]'); await p.waitForTimeout(400); o.bets = await card();
-  if (o.bets.sheet !== 'bets' || !/×1.8/.test(o.bets.text) || !/Place \$5/.test(o.bets.text) || !/Pays \$9/.test(o.bets.text)) fail.push('TAB: bets sheet ' + o.bets.text);
+  if (o.bets.sheet !== 'bets' || !/×1.8/.test(o.bets.text) || !/Place \$5/.test(o.bets.text) || !/you get \$9 back in total/.test(o.bets.text)) fail.push('TAB: bets sheet ' + o.bets.text);
   await tap(p, '[data-a="bet"]'); await p.waitForTimeout(400); o.after1 = await p.evaluate(() => ({ bank: career().bank, bet: TOPS_TOWN.betQuote().open, again: TOPS_TOWN.placeBet(5) }));
   if (o.after1.bank !== o.bank1 - 5 || !o.after1.bet || o.after1.bet.pays !== 9 || o.after1.again.ok) fail.push('TAB: placing the bet ' + JSON.stringify(o.after1));
   o.tab2 = await card(); if (!/\$5 on you to beat/.test(o.tab2.text)) fail.push('TAB: card does not show the open bet ' + o.tab2.text);
-  await tap(p, '[data-a="form"]'); await p.waitForTimeout(300); o.form = await card(); if (!/first meeting/.test(o.form.text) || !/No Circuit matches yet/.test(o.form.text)) fail.push('TAB: form guide ' + o.form.text);
+  await tap(p, '[data-a="form"]'); await p.waitForTimeout(300); o.form = await card(); if (!/first meeting/.test(o.form.text) || !/Your form shows after three Circuit matches/.test(o.form.text)) fail.push('TAB: form guide ' + o.form.text);
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
   // play it (we win: one-dart checkouts), back at the door
   await tap(p, '#goTonight'); await p.waitForTimeout(500); await tap(p, '[data-a="enter"]'); await p.waitForTimeout(800); await tap(p, '[data-a="oche"]');

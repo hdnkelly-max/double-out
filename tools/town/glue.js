@@ -114,8 +114,8 @@
   function tips() { const f = form(), s = stats(), out = [], w = week();
     /* your two most-thrown doubles (15+ darts each), better one first: small samples don't make a tip */
     const ds = Object.entries(s.d).filter(([, v]) => v[0] >= 15).map(([k, v]) => ({ k, a: v[0], h: v[1], r: v[1] / v[0] })).sort((a, b) => b.a - a.a).slice(0, 2).sort((a, b) => b.r - a.r);
-    if (f.dbl.att >= 30 && ds.length >= 2) { const b = ds[0], x = ds[1]; out.push({ t: `Your ${b.k}: ${b.h} of ${b.a} this season. ${x.k}: ${x.h} of ${x.a}.`, s: `Your darts at doubles, from your last ${s.m.length} Circuit matches`, k: 'dbl' }); }
-    else if (f.dbl.att >= 30) out.push({ t: `${f.dbl.hit} of ${f.dbl.att} darts at a double this season (${Math.round(f.dbl.hit / f.dbl.att * 100)} %).`, s: `From your last ${s.m.length} Circuit matches`, k: 'dbl' });
+    if (f.dbl.att >= 30 && ds.length >= 2) { const b = ds[0], x = ds[1]; out.push({ t: `Your ${b.k}: ${b.h} of ${b.a} this season. ${x.k}: ${x.h} of ${x.a}.`, s: `Your darts at doubles in Circuit matches this season (${s.m.length} played)`, k: 'dbl' }); }
+    else if (f.dbl.att >= 30) out.push({ t: `${f.dbl.hit} of ${f.dbl.att} darts at a double this season (${Math.round(f.dbl.hit / f.dbl.att * 100)} %).`, s: `Circuit matches this season (${s.m.length} played)`, k: 'dbl' });
     const o = w && w.tonight.opp && w.tonight.opp.name, h = o && s.h2h[o];
     if (h && h[0] + h[1] >= 1) out.push({ t: h[1] > h[0] ? `${o.split(' ')[0]} has beaten you ${h[1]} of ${h[0] + h[1]}.` : h[0] > h[1] ? `You’ve beaten ${o.split(' ')[0]} ${h[0]} of ${h[0] + h[1]}.` : `You and ${o.split(' ')[0]} are ${h[0]} all.`, s: 'Your Circuit record against him', k: 'h2h' });
     return { tips: out, need: Math.max(0, 30 - f.dbl.att) }; }
