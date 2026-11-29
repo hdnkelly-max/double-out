@@ -88,7 +88,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await tap(p, '[data-a="circuit"]'); o.toMenus = await waitOpen(p, false, 4000);
     o.menus = await p.evaluate(() => ({ rb: !document.getElementById('rbApp').hidden, btn: !!document.getElementById('s4TownBtn'), tabs: [...document.querySelectorAll('#rbTabs button')].map(b => b.dataset.t).join(','), skip3d: menuCovers(performance.now() + 2000) }));
     if (!o.toMenus || !o.menus.rb) fail.push('ON: the Circuit button did not show the menus');
-    if (!o.menus.btn) fail.push('ON: no Town button in the menus'); if (o.menus.tabs !== 'circuit,money,shop,locker,practice') fail.push('ON: the menus\' tabs changed: ' + o.menus.tabs);
+    if (!o.menus.btn) fail.push('ON: no Town button in the menus'); /* S4 house hub (Producer 10:06): the nav is Home, Phone (circuit), Money, Shop, Locker; Practice is the board in the house */
+    if (o.menus.tabs !== 'home,circuit,money,shop,locker') fail.push('ON: the menus\' tabs changed: ' + o.menus.tabs);
     await p.evaluate(() => document.getElementById('s4TownBtn').click()); o.back = await waitOpen(p, true, 6000); if (!o.back) fail.push('ON: the Town button did not bring the street back');
     await p.waitForTimeout(1500);
     o.hint2 = await p.evaluate(`getComputedStyle(${SR('#hint')}).opacity`);

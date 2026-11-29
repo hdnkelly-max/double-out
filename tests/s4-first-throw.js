@@ -21,7 +21,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.d1 = await st(p); if (!o.d1.el || !/\bon\b/.test(o.d1.cls) || !/Drag the board to aim/.test(o.d1.t) || !/Hold your player to pull back/.test(o.d1.t) || o.d1.kids.length !== 3 || o.d1.kids.some(k => !k.inPane) || o.d1.pal !== 'hidden') fail.push('dart 1 ' + JSON.stringify(o.d1));
     await p.evaluate(() => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 195, clientY: 200 })); c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 195, clientY: 200 })); }); await p.waitForTimeout(450);
     o.board = await st(p); if (!/f-ch/.test(o.board.cls) || /f-all/.test(o.board.cls)) fail.push('a board touch fades the chip only ' + JSON.stringify(o.board));
-    await p.evaluate(() => { save.totThrows = 1; }); await p.waitForTimeout(600);
+    await p.evaluate(() => { save.totThrows = 1; }); for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); const k = await st(p); if (/\bn1\b/.test(k.cls || '') && /Aim higher/.test(k.t)) break; }   /* the prompt checks the count on its own timer (slow CI) */
     o.d2 = await st(p); if (!/\bn1\b/.test(o.d2.cls || '') || !/Aim higher for the big scores/.test(o.d2.t) || o.d2.kids.length !== 1 || !o.d2.kids[0].inPane) fail.push('dart 2 ' + JSON.stringify(o.d2));
     await p.evaluate(() => document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 195, clientY: 560 }))); await p.waitForTimeout(450);
     o.pad = await st(p); if (!/f-all/.test(o.pad.cls) || o.pad.pal !== 'visible') fail.push('a pad touch fades the lot ' + JSON.stringify(o.pad));

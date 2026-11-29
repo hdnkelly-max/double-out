@@ -65,8 +65,9 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
     // 5. a car for the drive (looks only), then the board goes to practice
     const cars = await p.evaluate(() => TOPS_HOME.view(career()).items.find(i => i.cat === 'car'));
     if (cars && cars.next && cars.next.canBuy) { await tap('[data-a="fit"][data-c="car"]'); await waitOpen(true); await p.waitForTimeout(2000); o.car = await p.evaluate(() => ({ prop: TOPS_HOME.card(career()).carProp, calls: TOWN.state().calls })); if (!(o.car.calls <= 32)) fail.push('street with the new car ' + JSON.stringify(o.car)); }
-    await home(); await tap('[data-a="hpractice"]'); await p.waitForTimeout(800); o.prac = await p.evaluate(() => ({ town: !!(window.TOPS_TOWNVIEW && TOPS_TOWNVIEW.isOpen()), tab: (document.querySelector('#rbTabs [aria-selected="true"]') || {}).dataset?.t }));
-    if (o.prac.town || o.prac.tab !== 'practice') fail.push('board -> practice ' + JSON.stringify(o.prac));
+    await home(); await tap('[data-a="hpractice"]'); await p.waitForTimeout(800); o.prac = await p.evaluate(() => ({ town: !!(window.TOPS_TOWNVIEW && TOPS_TOWNVIEW.isOpen()), tab: (document.querySelector('#rbTabs [aria-selected="true"]') || {}).dataset?.t, drills: document.querySelectorAll('.s4h-drill[data-drill],button.rb-row[data-drill]').length }));
+    /* S4 house hub: Practice is off the nav (the board in the house); the practice page is open either way */
+    if (o.prac.town || !(o.prac.tab === 'practice' || o.prac.drills > 0)) fail.push('board -> practice ' + JSON.stringify(o.prac));
   } catch (e) { fail.push('threw: ' + e.message); }
   o.pe = pe.slice(0, 3); if (pe.length) fail.push('page errors ' + pe.slice(0, 2).join(' | '));
   await b.close(); srv.close();
