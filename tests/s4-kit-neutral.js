@@ -4,6 +4,7 @@
 //     gold point, pro case, 5 coaching sessions, practice board) give byte-identical throw numbers: throwParams() (sway amplitude, window,
 //     pull, tremor), currentSigma() at three pull points, perfectWin(), swayMult, tolMult, compEff, kit stat points. The barrel you hold
 //     keeps its name and look (barrel().id / .n).
+//   1b the same in a practice session (outside the career).
 //   2 the practice board: a throw with the board grows your arm exactly as much as a throw without it.
 //   3 the shop (new look, 390 px): the Darts page says what a dart changes (how you look, nothing else) with no stat comparison; the copy
 //     has no spread / window / sway / stat claims; Setup & gear says "Looks only"; coaching and the practice board aren't sold.
@@ -41,6 +42,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     out.arm = [await one(false)]; await p.waitForTimeout(2500); out.arm.push(await one(true)); await p.waitForTimeout(500);
     if (!(out.arm[0] > 0) || out.arm[0] !== out.arm[1]) f.push('2 the practice board grows the arm like any throw ' + JSON.stringify(out.arm));
     if (errs.length) f.push('page errors (S4 match) ' + errs.slice(0, 3).join(' | ')); await p.context().close(); }
+  // 1b outside the career: a practice session (ChatGPT P2): the same equivalence
+  { const { p, errs } = await page(1);
+    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.tcWelSeen = 1; $('login').hidden = true; V.walkOn = () => {}; newCareer(); persist(); playPractice(); });
+    await p.waitForTimeout(5000); await p.evaluate(() => { if (S && S.bull) { S.bull = null; S.cur = 0; startTurn(); } const it = document.getElementById('intro'); if (it) it.classList.remove('show'); });
+    out.pr = await measure(p, KIT); const a = out.pr.starter, z = out.pr.best;
+    if (!a.tp) f.push('1b no practice session to measure');
+    for (const k of ['phys', 'mult', 'sway', 'swayRaw', 'tol', 'comp', 'tp', 'sig', 'pw']) if (JSON.stringify(a[k]) !== JSON.stringify(z[k])) f.push(`1b practice ${k}: starter and best kit throw differently ` + JSON.stringify([a[k], z[k]]));
+    if (errs.length) f.push('page errors (practice) ' + errs.slice(0, 3).join(' | ')); await p.context().close(); }
   // 3 the shop (a fresh page, no match)
   { const { p, errs } = await page(1);
     out.shop = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); save.authSeen = true; save.lessonDone = true; save.tcWelSeen = 1; $('login').hidden = true; newCareer(); career().bank = 900; persist();
