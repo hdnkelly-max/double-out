@@ -13,9 +13,11 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
 (async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });   // one context: localStorage carries from page to page (sticky flag)
-  const run = async q => { const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); } catch (e) {} });
-    await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
+  // one page, navigated from URL to URL: localStorage for file:// pages in separate renderers syncs late (the sticky check flaked 1 in 3)
+  const p = await ctx.newPage(); let errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); } catch (e) {} });
+  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
+  const run = async q => { errs = [];
     await p.goto('file://' + path.join(dir, 'index.html') + q); await p.waitForFunction(() => window.TOPS_ST2_API && window.C3, null, { timeout: 120000 }); await p.waitForTimeout(800);
     const o = await p.evaluate(() => { const o = { flag: !!window.TOPS_S4FLAG, ls: localStorage.getItem('tops_s4') }; try {
       save.authSeen = true; save.lessonDone = true; newCareer(); const A = TOPS_ST2_API;
@@ -25,7 +27,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       kit(false); o.effCheap = ['sc', 'fi', 'ct', 'rh', 'co'].map(A.eff);
       o.tune = [0, 1, 2, 3, 4, 5, 6].map(t => TOPS_TUNE.snap(t).win); o.ramp = [0, 1, 2, 3, 4, 5, 6].map(t => +TOPS_TUNE.snap(t).ramp.toFixed(2)); o.opens = TOPS_OPP_SHIFT(75, 2, true); o.tsrc = TOPS_TUNE.snap(0).src; o.circ = !!(career() && career().circuit); o.palace = TOPS_OPP_SHIFT(101, 6, true); o.dpnz = TOPS_OPP_SHIFT(85, 3, true);
     } catch (e) { o.err = String(e.stack || e).slice(0, 300); } return o; });
-    o.errs = errs; await p.close(); return o; };
+    o.errs = errs; return o; };
   out.on = await run('?s3=1&s4=1'); out.sticky = await run('?s3=1'); out.off = await run('?s3=1&s4=0'); out.none = await run('?s3=1');
   await b.close();
   const sum = k => Object.values(k || {}).reduce((s, x) => s + Math.abs(x), 0);
