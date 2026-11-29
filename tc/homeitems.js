@@ -43,10 +43,10 @@
       ['tr_wall', 'Trophy wall', 7500, 4], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
       ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_neon', 'Neon "180" sign', 300, 1],
-      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6] ] }
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
   ];
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {};
-  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art], i) => { const x = Object.freeze({ id, cat: C.cat, n, price, minStage, slot: C.slot, asset: A(id), included: i === 0, comes: i > 0 && price === 0, art: art === true });
+  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, reward], i) => { const x = Object.freeze({ id, cat: C.cat, n, price, minStage, slot: C.slot, asset: A(id), included: i === 0, comes: i > 0 && price === 0 && !reward, reward: reward === 'reward', art: art === true });
     ITEMS.push(x); BY[id] = x;  if (i === 0) DEFAULT[C.slot] = id; }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -80,6 +80,7 @@
     if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
+    if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
     const spend = Math.floor(c.bank) - r.rs;
     if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
@@ -91,11 +92,14 @@
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: h.equipped[C.slot],
-      items: C.items.map(([id]) => BY[id]).filter(x => (opt && opt.all) || hasArt(x)).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: h.equipped[x.slot] === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price, why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
   const scene = c => { const h = stateOf(c); return Object.fromEntries(Object.entries(h.equipped).map(([s, id]) => [s, (hasArt(BY[id]) ? BY[id] : BY[DEFAULT[s]]).asset])); };   // art pulled: the default shows, ownership kept
-  const API = { CATS: CATS.map(C => C.cat), SLOTS, ITEMS, BY, DEFAULT, stateOf, buy, equip, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  // a reward item (a card set's prize): owned for free, once; never sold
+  function grant(c, id, src) { const h = stateOf(c), x = BY[id]; if (!x || !x.reward) return { ok: false, why: 'Not a reward item' }; if (h.owned.includes(id)) return { ok: true, already: true };
+    h.owned.push(id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: 0, item: id, from: src || 'reward' }); return { ok: true, granted: id }; }
+  const API = { CATS: CATS.map(C => C.cat), SLOTS, ITEMS, BY, DEFAULT, stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOMEITEMS = API;
 })(this);
