@@ -65,7 +65,7 @@
     if (i !== h.tier + 1) return { ok: false, why: 'Move up one step at a time' };
     if (x.needs === 'champion' && !champion(k)) return { ok: false, why: 'Only a World Champion lives here. Win the Worlds' };
     const r = reserveOf(k, opt), spend = bankOf(c) - r.rs; if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
-    c.bank -= x.price; h.tier = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
+    c.bank -= x.price; h.tier = i; h.stage = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
     h.log.push({ week: k ? k.week : null, what: x.n, price: x.price }); return { ok: true, home: x.n, price: x.price, bank: c.bank }; }
   // buy the next step of an upgrade inside (only the next one; needs the home tier)
   function buyItem(c, cat, opt) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
