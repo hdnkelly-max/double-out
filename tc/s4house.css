@@ -85,3 +85,5 @@
 #rbApp .s4hh-strip .vw{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#16171c;color:#f4f1ea;cursor:pointer}#rbApp .s4hh-strip .vw svg{width:18px;height:18px}
 #rbApp .s4hh-strip button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh.newmsg .s4hh-phone .rg{animation:none}#rbApp .s4hh-mk .rg,#rbApp .s4hh-mk .tg{transition:none}#rbApp .s4hh-mk.tap .rg{transform:none}}
+/* Director's per-object glow (s4/house/spots.json): a soft static ellipse centred on the object, under the markers, never animated */
+#rbApp .s4hh-glow{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,227,171,.2),rgba(255,227,171,.1) 55%,rgba(255,227,171,0))}

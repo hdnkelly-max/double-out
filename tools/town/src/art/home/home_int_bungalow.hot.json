@@ -1,34 +1,88 @@
 {
  "plate": "home_int_bungalow.webp",
- "note": "Hotspot markers on this plate: x, y = where the marker sits (0..1 of the plate's width and height, beside its object, never over it); glow = the soft halo's size in px; 'at' = where the game draws your cards / trophies. A new plate ships with its own file (Engine, house hub).",
+ "stage": 4,
+ "name": "Renovated",
+ "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
  "spots": {
   "board": {
-   "x": 0.43,
-   "y": 0.47,
-   "glow": 80
-  },
-  "shelf": {
-   "x": 0.84,
-   "y": 0.3,
-   "glow": 76,
-   "at": [
-    0.88,
-    0.24
+   "x": 0.375,
+   "y": 0.245,
+   "c": [
+    0.43,
+    0.328
+   ],
+   "gr": [
+    0.063,
+    0.099
+   ],
+   "box": [
+    0.375,
+    0.245,
+    0.485,
+    0.41
    ]
   },
   "cards": {
-   "x": 0.23,
-   "y": 0.43,
-   "glow": 72,
+   "x": 0.64,
+   "y": 0.17,
+   "c": [
+    0.595,
+    0.285
+   ],
+   "gr": [
+    0.052,
+    0.138
+   ],
+   "box": [
+    0.55,
+    0.17,
+    0.64,
+    0.4
+   ],
    "at": [
-    0.23,
-    0.33
+    0.595,
+    0.285
+   ]
+  },
+  "shelf": {
+   "x": 0.655,
+   "y": 0.38,
+   "c": [
+    0.752,
+    0.315
+   ],
+   "gr": [
+    0.112,
+    0.078
+   ],
+   "box": [
+    0.655,
+    0.25,
+    0.85,
+    0.38
+   ],
+   "at": [
+    0.752,
+    0.315
    ]
   },
   "phone": {
-   "x": 0.16,
-   "y": 0.72,
-   "glow": 64
+   "x": 0.26,
+   "y": 0.54,
+   "c": [
+    0.248,
+    0.572
+   ],
+   "gr": [
+    0.024,
+    0.054
+   ],
+   "box": [
+    0.235,
+    0.54,
+    0.26,
+    0.605
+   ]
   }
  }
 }
