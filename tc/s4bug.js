@@ -33,6 +33,8 @@
       comp = parts[0]; if (w && comp.toLowerCase().indexOf(w.toLowerCase()) === 0) { comp = comp.slice(w.length).trim(); comp = comp.charAt(0).toUpperCase() + comp.slice(1); }
       where = e.where || parts[1] || where; if (parts[1] && where.indexOf(parts[1]) < 0) where += ' · ' + parts[1]; }
       round = ROUND[S.s3.round] || ''; } } catch (e) {}
+    // Producer 30 Nov: Tūī Downs is fictional, so the local club is the Tūī Downs RSA (Career's data still says Henderson RSA; the strip shows the rule)
+    where = where.replace(/\bHenderson RSA\b/g, 'Tūī Downs RSA');
     if (!where || where.toLowerCase() === comp.toLowerCase()) where = 'Match play';
     return { comp, where, round };
   }

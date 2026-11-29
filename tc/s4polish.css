@@ -29,3 +29,16 @@
   #rbApp.s4h .s4h-post.rec .s4h-pin{padding-top:10px}
 }
 #s3Bl .s4p-stale{display:block;margin-top:8px;font:600 11.5px/1.3 Inter,system-ui,sans-serif;color:#9a9da5}
+/* #13 match top strip: the ≡ icon instead of the word MENU (the game's own #btnMenu; 44×40 target as the match-screen spec) */
+body.s4m .top #btnMenu{font-size:0!important;letter-spacing:0!important;width:44px!important;min-width:44px!important;height:40px!important;padding:0!important;position:relative;
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:11px!important}
+body.s4m .top #btnMenu::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:14px;transform:translate(-50%,-50%);
+  background:linear-gradient(#f2f2f2,#f2f2f2) 0 0/100% 2px no-repeat,linear-gradient(#f2f2f2,#f2f2f2) 0 50%/100% 2px no-repeat,linear-gradient(#f2f2f2,#f2f2f2) 0 100%/100% 2px no-repeat}
+/* #14 creator SPIN, top-right of the name block */
+#creator.s4cr .s4cr-nm .s4p-spin{position:absolute;right:0;bottom:2px;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px 0 11px;border-radius:999px;
+  background:rgba(14,15,19,.72);border:1px solid rgba(255,255,255,.18);color:#f2f2f2;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
+#creator.s4cr .s4cr-nm .s4p-spin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#creator.s4cr .s4cr-nm .s4p-spin.go svg{animation:s4pspin .5s ease}
+@keyframes s4pspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#creator.s4cr .s4cr-nm .s4p-spin.go svg{animation:none}}
+#creator.s4cr .s4cr-nm .s4cr-nf{max-width:calc(100% - 96px)}

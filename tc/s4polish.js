@@ -98,7 +98,15 @@
     const or = box.querySelector('#onEntry .mp-or'); if (or) { or.classList.add('s4p-or'); or.innerHTML = '<span>or</span>'; or.insertAdjacentHTML('afterend', '<h3 class="s4p-jh">Join a mate</h3>'); }
     const jn = code.closest('.on-join'); if (jn) jn.classList.add('s4p-join'); code.placeholder = 'Room code';
   }
-  setInterval(() => { try { loginFix(); onlineFix(); } catch (e) {} }, 250);
+
+  /* #14 Creator: SPIN (a random look) beside the name, as designed. It presses the creator's own chips (a base, then a skin, hair colour and
+     hair style from what that base offers), so the look goes through the creator's normal path; build, darts and game are left alone. */
+  function spinFix() { const c = document.getElementById('creator'); if (!c || c.hidden || !c.classList.contains('s4cr')) return; const nm = c.querySelector('.s4cr-nm'); if (!nm || nm.querySelector('.s4p-spin')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 's4p-spin'; b.setAttribute('aria-label', 'Spin a random look');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Spin</span>'; nm.appendChild(b);
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const pick = f => { const o = [...c.querySelectorAll(`button[data-f="${f}"]`)].filter(x => x.offsetParent && !x.disabled); if (o.length) o[Math.floor(Math.random() * o.length)].click(); };
+      pick('base'); setTimeout(() => { ['skin', 'hairC', 'hair'].forEach(pick); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }, 60); }); }
+  setInterval(() => { try { loginFix(); onlineFix(); spinFix(); } catch (e) {} }, 250);
   if (typeof openMultiplayer === 'function') { const _om = openMultiplayer; openMultiplayer = function () { const r = _om.apply(this, arguments); try { onlineFix(); } catch (e) {} return r; }; }
   if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { loginFix(); } catch (e) {} return r; }; }
 
