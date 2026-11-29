@@ -1,0 +1,77 @@
+/* S4 polish (Experience builds, exp-s4-polish): the design-QA punch list fixes that sit on top of Engine's screens, behind ?s4=1.
+   Looks only: no data, flow or handler changes. Everything here is additive CSS or text on the game's own elements.
+   Town door cards (Tūī Downs, inside #s4Town's shadow root):
+     #5  Bebas for card titles and tile titles (the S4 type), Inter subs
+     #6  the dairy gets a header (its own facade from the town art) and loses the redundant OK
+     #7  a lone tile spans the row instead of leaving a dead half (Kauri Arms, dairy, RSA)
+     #8  the home card says when there's more below (fade + More), ladder labels readable
+     #12 the locked RSA reads as a goal, not an error: 'Members only. Reach the Club and you're in.' + a points bar
+     #16 TAB tiles stop wrapping at 360 (follows from #5) */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG) return;
+  const asset = u => { try { return typeof window.TOPS_ASSET === 'function' ? window.TOPS_ASSET(u) : u; } catch (e) { return u; } };
+  const DAIRY = '__S4P_DAIRY__';   /* build.js inlines tc/polish/v_dairy.jpg (the dairy facade from Director's town art) */
+
+  const TOWN_CSS = `
+  .vart .nm{font:400 40px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif!important;font-style:normal!important;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .hint2 .nm{font:400 38px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif!important;font-style:normal!important;letter-spacing:.02em}
+  .hsec h4{font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif!important;letter-spacing:.04em}
+  .act b{font:400 21px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif!important;letter-spacing:.04em}
+  .act.main b{font-size:25px!important}
+  .act small{font:600 11.5px/1.3 Inter,system-ui,sans-serif!important}
+  .act br{display:none}
+  .act > span:not(.ai){display:flex;flex-direction:column;gap:3px;min-width:0}
+  .act.s4p-wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:64px;gap:12px}
+  .act.s4p-wide::after{content:'›';margin-left:auto;font:400 22px/1 Inter,system-ui,sans-serif;color:#8f8d88}
+  .vb > button.gh.s4p-ok{display:none}
+  .vart.s4p-dairy{background-position:center 30%}
+  .hl span{font-size:10.5px!important;line-height:1.1}
+  .hl small{font-size:10.5px!important}
+  #card.s4p-more::after{content:'More  ⌄';position:sticky;bottom:10px;display:block;width:max-content;margin:-30px auto 0;padding:8px 14px;border-radius:999px;
+    font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f4f1ea;pointer-events:none;
+    background:rgba(30,32,38,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.55)}
+  .s4p-lock{display:flex;flex-direction:column;gap:8px}
+  .s4p-lock b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#f4f1ea}
+  .s4p-lock p{margin:0;font:600 14px/1.35 Inter,system-ui,sans-serif;color:#dcd9d2}
+  .s4p-bar{height:6px;border-radius:3px;background:#2a2c33;overflow:hidden}.s4p-bar i{display:block;height:100%;background:#e1262d;border-radius:3px}
+  .s4p-barl{display:flex;justify-content:space-between;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a9a7a2}
+  .s4p-barl span:last-child{color:#f4f1ea}
+  `;
+
+  function shapeCard(card) {
+    if (!card || !card.firstElementChild) return;
+    // #7: a lone tile spans the row
+    card.querySelectorAll('.acts').forEach(a => { const t = [...a.children].filter(x => x.classList.contains('act') && !x.classList.contains('main')); t.forEach(x => x.classList.toggle('s4p-wide', t.length === 1)); });
+    // #6: an OK under a card that already has its ✕
+    if (card.querySelector('.x[data-a="close"]')) card.querySelectorAll('.vb > button.gh[data-a="close"]').forEach(b => { if (/^\s*ok\s*$/i.test(b.textContent)) b.classList.add('s4p-ok'); });
+    // #6: the dairy header
+    const vl = card.querySelector('.vb > .vl');
+    if (vl && /^The dairy\./.test(vl.textContent) && !card.querySelector('.vart')) {
+      const vb = card.querySelector('.vb'); vb.style.paddingTop = ''; vb.insertAdjacentHTML('beforebegin', `<div class="vart s4p-dairy" style="background-image:url(${DAIRY})"><span class="ch g">Open</span><span class="nm">The dairy</span></div>`);
+      vl.textContent = 'Pies, Lotto, cold Coke.'; }
+    // #12: the locked RSA as a goal
+    if (vl && !vl.dataset.s4p) { const m = /members only\. You need (\w+) level: (\d+) of (\d+) pts/i.exec(vl.textContent);
+      if (m) { vl.dataset.s4p = '1'; const pts = +m[2], need = +m[3], pc = Math.max(0, Math.min(100, need ? pts / need * 100 : 0));
+        const box = document.createElement('div'); box.className = 's4p-lock';
+        box.innerHTML = `<b>Members only</b><p>Reach the ${m[1]} and you're in.</p><div class="s4p-barl"><span>Kauri points</span><span>${pts} / ${need}</span></div><div class="s4p-bar"><i style="width:${pc.toFixed(1)}%"></i></div>`;
+        vl.replaceWith(box); } }
+    more(card);
+  }
+  // #8: a card taller than the screen says so until you reach the bottom
+  function more(card) { const on = card.scrollHeight > card.clientHeight + 12 && card.scrollTop + card.clientHeight < card.scrollHeight - 12; card.classList.toggle('s4p-more', on); }
+
+  let root = null;
+  function attach(r) {
+    if (!r || r === root) return; root = r;
+    const st = document.createElement('style'); st.id = 's4pStyle'; st.textContent = TOWN_CSS; r.appendChild(st);
+    const go = () => { const c = r.querySelector('#card'); if (c) { try { shapeCard(c); } catch (e) { console.warn('s4 polish card', e); } } };
+    new MutationObserver(go).observe(r, { childList: true, subtree: true });
+    r.addEventListener('scroll', e => { if (e.target && e.target.id === 'card') more(e.target); }, true);
+    go();
+  }
+  setInterval(() => { try { const t = document.getElementById('s4Town'); if (t && t.shadowRoot && !t.shadowRoot.getElementById('s4pStyle')) { root = null; attach(t.shadowRoot); } } catch (e) {} }, 400);
+
+  window.TOPS_S4POLISH = { shapeCard, v: 1 };
+})();

@@ -89,7 +89,11 @@
     d.prepend(wrap);
     if (look) { look.className = 's4r-edit'; look.textContent = 'Edit look'; wrap.querySelector('.s4r-prof').appendChild(look); }
     if (main) { main.className = 's4r-row'; main.innerHTML = `<span class="ic">${IC.home}</span><span class="tx"><b>Main menu</b><small>Back to the title screen</small></span><span class="ch">›</span>`; wrap.querySelector('.s4r-rows').appendChild(main); }
-    test.forEach(e => { if (e === wrap) return; e.classList.add('s4r-dev'); if (!DEV) e.hidden = true; });
+    /* Experience punch list #3: the Test switches stay reachable in the home-screen app (Overseer 21:10, game4 q20), but folded away in one
+       closed 'For testers' row at the bottom; empty leftovers (the dashed row) go. */
+    const tz = test.filter(e => e !== wrap && (e.textContent || '').trim()); test.forEach(e => { if (e !== wrap && tz.indexOf(e) < 0) e.hidden = true; });
+    if (tz.length) { const det = document.createElement('details'); det.className = 's4r-dev'; det.innerHTML = `<summary><span>For testers</span><small>${tz.length} switch${tz.length === 1 ? '' : 'es'}</small><i aria-hidden="true">⌄</i></summary><div class="s4r-devin"></div>`;
+      const box = det.querySelector('.s4r-devin'); tz.forEach(e => { e.classList.add('s4r-devb'); box.appendChild(e); }); d.appendChild(det); if (DEV) det.open = false; }
     d.addEventListener('click', e => { const t = e.target.closest('[data-s4k],[data-s4m]'); if (!t) return; e.stopPropagation();
       if (t.dataset.s4k) { const o = $id(t.dataset.s4k); if (o) o.click(); const on = !o || o.getAttribute('aria-pressed') !== 'false'; t.setAttribute('aria-checked', on); t.querySelector('small').textContent = on ? 'On' : 'Off'; return; }
       const go = { lesson: 'btnLesson', credits: 'btnCredits', google: 'tlIn' }[t.dataset.s4m]; d.remove(); const b = $id(go); if (b) b.click(); else if (t.dataset.s4m === 'google') { const g = $id('btnGoogle'); if (g) g.click(); } }); }
