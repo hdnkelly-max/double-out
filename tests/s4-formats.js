@@ -67,4 +67,51 @@ t('6 bad input is refused and changes nothing; the scoreboard model', () => {
   const b = F.x01Board(m); assert.strictEqual(b.on.name, 'Deano'); assert.strictEqual(b.sides[0].remaining, 321); assert.strictEqual(b.sides[0].avg, 180); assert.deepStrictEqual(b.last.darts, ['T20', 'T20', 'T20']);
   assert.deepStrictEqual([F.label(D(25, 1)), F.label(D(25, 2)), F.label(MISS), F.label(D(7, 2))], ['25', 'Bull', 'Miss', 'D7']);
 });
-console.log('PASS: s4-formats x01 (' + n + ' checks): singles legs, bust rules + bull finish, pairs order and averages, sets starters, double-in, input guard + scoreboard model');
+// ---------- Cricket ----------
+const cr = o => F.cricket(Object.assign({ legs: 1, sides: [{ name: 'You' }, { name: 'Deano' }] }, o));
+t('7 cricket: marks, closing, points only while the other side is open, MPR', () => {
+  const m = cr(); let r = F.crVisit(m, [D(20, 3), D(20, 3), D(19, 1)]); assert.strictEqual(r.marks, 7); assert.strictEqual(r.scored, 60); assert.strictEqual(m.points[0], 60);
+  assert.deepStrictEqual(r.hits.map(h => [h.n, h.closed]), [[20, true], [20, false], [19, false]]);
+  r = F.crVisit(m, [D(20, 3), D(20, 1), D(5, 3)]); assert.strictEqual(r.scored, 0, "Deano's 4th mark on 20 scores nothing: You have closed 20");
+  assert.strictEqual(m.points[1], 0); assert.strictEqual(r.marks, 4); r = F.crVisit(m, [D(20, 3)]); assert.strictEqual(r.scored, 0, 'both closed: no points');
+  assert.strictEqual(F.crMpr(m, 0), 7.5, '10 marks in 4 darts'); F.crVisit(m, [D(25, 2), D(25, 1)]); assert.strictEqual(m.marks[1][25], 3, 'bull 2 + outer 1 = 3 marks');
+});
+t('8 cricket: win = all closed with points >= theirs; not before; rest of the visit not thrown; legs alternate', () => {
+  const m = cr({ legs: 2 }); const CL = [[D(20, 3), D(19, 3), D(18, 3)], [D(17, 3), D(16, 3), D(15, 3)], [D(25, 2), D(25, 1), D(20, 1)]];
+  F.crVisit(m, [D(19, 3), D(19, 3), D(19, 3)]); assert.strictEqual(m.points[0], 114, '19 closed + 6 extra marks = 114 (each extra mark once)');
+  F.crVisit(m, CL[0]); F.crVisit(m, [D(1, 1)]); F.crVisit(m, CL[1]); F.crVisit(m, [D(1, 1)]);
+  let r = F.crVisit(m, CL[2]); assert.strictEqual(r.legWon, undefined, 'Deano closed all but has 20 < 114: no win'); assert.strictEqual(m.points[1], 20, 'his 4th mark on 20 scores: You are open on 20');
+  F.crVisit(m, [D(1, 1)]); r = F.crVisit(m, [D(20, 1), D(20, 1), D(20, 1)]); assert.strictEqual(r.legWon, undefined, 'still behind on points');
+  // You close everything but stay ahead -> You win the leg on the closing dart
+  const m2 = cr({ legs: 2 }); F.crVisit(m2, CL[0]); F.crVisit(m2, [D(1, 1)]); F.crVisit(m2, CL[1]); F.crVisit(m2, [D(1, 1)]);
+  r = F.crVisit(m2, [D(25, 2), D(25, 1), D(20, 3)]); assert.strictEqual(r.legWon, 0); assert.deepStrictEqual(r.darts, ['Bull', '25'], 'the dart after the win is not thrown');
+  assert.strictEqual(F.crTurn(m2).side, 1, 'leg 2: Deano starts'); assert.strictEqual(m2.points[0], 0); assert.strictEqual(m2.marks[0][20], 0, 'marks reset for the new leg');
+  const b = F.crBoard(m2); assert.deepStrictEqual(b.sides[0].legs, 1); assert.deepStrictEqual(b.numbers, [20, 19, 18, 17, 16, 15, 25]);
+});
+t('9 cricket pairs: partners alternate inside each side', () => {
+  const m = cr({ sides: [{ name: 'Kauri Arms', players: ['You', 'Shazza'] }, { name: 'RSA', players: ['Kev', 'Mo'] }] }); const o = [];
+  for (let i = 0; i < 5; i++) { o.push(F.crTurn(m).name); F.crVisit(m, [D(1, 1)]); } assert.deepStrictEqual(o, ['You', 'Kev', 'Shazza', 'Mo', 'You']);
+});
+// ---------- Killer ----------
+t('10 killer: own double makes you a killer; a killer takes lives with doubles; out at 0; last one wins', () => {
+  const m = F.killer({ players: ['You', 'Kev', 'Mo'], numbers: [20, 5, 1], lives: 2 });
+  let r = F.kVisit(m, [D(5, 2), D(20, 1), D(20, 2)]); assert.deepStrictEqual(r.events, [{ type: 'killer', player: 0 }], "Kev's double before You are a killer does nothing; S20 nothing; D20 = killer");
+  assert.strictEqual(m.players[1].lives, 2); assert.strictEqual(F.kTurn(m).name, 'Kev');
+  F.kVisit(m, [D(3, 3)]); F.kVisit(m, [D(1, 3)]);                          // Kev, Mo: nothing
+  r = F.kVisit(m, [D(5, 2), D(5, 2), D(1, 2)]); assert.strictEqual(m.players[1].out, true); assert.strictEqual(m.players[2].lives, 1);
+  assert.deepStrictEqual(r.events.map(e => e.type), ['life', 'life', 'out', 'life']);
+  assert.strictEqual(F.kTurn(m).name, 'Mo', 'Kev is out: Mo is next');
+  F.kVisit(m, [D(6, 2)]); r = F.kVisit(m, [D(1, 2), D(20, 2)]); assert.strictEqual(r.winner, 0); assert.deepStrictEqual(r.darts, ['D1'], 'the game ends on the dart'); assert(m.over);
+  assert.deepStrictEqual(m.outOrder, [1, 2]); assert.deepStrictEqual(F.kVisit(m, [D(1, 2)]), { error: 'over' });
+});
+t('11 killer options: self-hit as a killer costs a life (pub rule) or nothing; trebles take 2 only when on; numbers drawn are all different', () => {
+  const m = F.killer({ players: ['You', 'Kev'], numbers: [20, 5], lives: 3 }); F.kVisit(m, [D(20, 2), D(20, 2)]); assert.strictEqual(m.players[0].lives, 2, 'own double as a killer: -1');
+  const n = F.killer({ players: ['You', 'Kev'], numbers: [20, 5], lives: 3, selfHit: false }); F.kVisit(n, [D(20, 2), D(20, 2)]); assert.strictEqual(n.players[0].lives, 3);
+  const q = F.killer({ players: ['You', 'Kev'], numbers: [20, 5], lives: 3 }); F.kVisit(q, [D(20, 2), D(5, 3)]); assert.strictEqual(q.players[1].lives, 3, 'trebles off: nothing');
+  const w = F.killer({ players: ['You', 'Kev'], numbers: [20, 5], lives: 3, trebles: true }); F.kVisit(w, [D(20, 2), D(5, 3)]); assert.strictEqual(w.players[1].lives, 1, 'trebles on: -2');
+  let seed = 7; const rng = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const d = F.killer({ players: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], rng }); assert.strictEqual(new Set(d.players.map(p => p.number)).size, 8);
+  assert.throws(() => F.killer({ players: ['A'] })); assert.throws(() => F.killer({ players: ['A', 'B'], numbers: [3, 3] }));
+  const b = F.kBoard(m); assert.strictEqual(b.players[0].killer, true); assert.strictEqual(b.on.name, 'Kev');
+});
+console.log('PASS: s4-formats x01 + cricket + killer (' + n + ' checks)'); process.exit(0);

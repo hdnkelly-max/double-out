@@ -3,7 +3,7 @@
    Club/Opens: sets and group stages; DPNZ: a Premier League-style league night; top end: Grand Slam groups, World Cup pairs, sets at the Worlds.
    This file is the rules only: pure functions over a plain state object (like tc/circuit.js), so it runs in the game, in a prototype page
    and in node tests. It never throws a dart and never draws: the game (or the AI) hands it darts, Experience draws the scoreboard from state.
-   Order of work: 1 x01 with legs and sets, singles and pairs (this file now); 2 Cricket; 3 Killer; 4 group stage / league night tables.
+   Order of work: 1 x01 with legs and sets, singles and pairs; 2 Cricket; 3 Killer (both here now); 4 group stage / league night tables.
 
    A dart is { s, m }: s = 1..20, 25 (bull) or 0 (a miss, off the board); m = 1 single, 2 double, 3 treble (bull: m 1 = 25, m 2 = 50).
    A side is one player or a pair: { name, players: [name, ...] }. In pairs the two players of a side take that side's visits in turn
@@ -77,6 +77,78 @@
     sides: m.spec.sides.map((x, i) => ({ name: x.name, players: x.players.slice(), remaining: m.score[i], legs: m.legs[i], sets: m.sets[i], avg: x01Avg(m, i), next: x.players[m.next[i]] })),
     on: t, last: m.visits.length ? clone(m.visits[m.visits.length - 1]) : null, over: m.over, winner: m.winner }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board };
+  /* ---------- Cricket (pub standard, not cut-throat) ----------
+     Numbers 20 to 15 and the bull. A single is 1 mark, a double 2, a treble 3; the outer bull 1, the bull 2. Three marks close a number.
+     Marks past three score that number (bull 25) while the other side has not closed it. A side wins the leg the moment it has closed all
+     seven and has at least as many points; the rest of that visit isn't thrown. Darts on other numbers do nothing. Legs: first to N, the
+     starter alternates; sides can be pairs (partners take turns, as in x01). */
+  const CR = [20, 19, 18, 17, 16, 15, BULL];
+  function cricket(spec) {
+    const s = Object.assign({ legs: 1, first: 0 }, spec || {});
+    if (!Array.isArray(s.sides) || s.sides.length !== 2) throw new Error('cricket: two sides');
+    s.sides = s.sides.map((x, i) => ({ name: x.name || 'Side ' + (i + 1), players: (x.players && x.players.length ? x.players : [x.name || 'Player ' + (i + 1)]).slice(0, 2) }));
+    const m = { kind: 'cricket', spec: s, legs: [0, 0], legNo: 1, next: [0, 0], legStarter: s.first, turn: { side: s.first }, over: false, winner: null, visits: [] };
+    crReset(m); return m; }
+  function crReset(m) { m.marks = [{}, {}]; CR.forEach(n => { m.marks[0][n] = 0; m.marks[1][n] = 0; }); m.points = [0, 0]; m.marksThrown = [0, 0]; m.dartsThrown = [0, 0]; }
+  const crClosed = (m, sd) => CR.every(n => m.marks[sd][n] >= 3);
+  function crTurn(m) { if (m.over) return null; const sd = m.turn.side, p = m.next[sd]; return { side: sd, player: p, name: m.spec.sides[sd].players[p] }; }
+  function crVisit(m, darts) {
+    if (m.over) return { error: 'over' };
+    if (!Array.isArray(darts) || darts.length < 1 || darts.length > 3 || !darts.every(ok)) return { error: 'darts' };
+    const t = crTurn(m), sd = t.side, op = 1 - sd; let used = 0, won = false, got = 0, scored = 0; const hits = [];
+    for (const d of darts) {
+      used++; m.dartsThrown[sd]++;
+      if (CR.includes(d.s) && d.m > 0) { const n = d.s, have = m.marks[sd][n], add = d.m, keep = Math.max(0, Math.min(3, have + add) - have), extra = add - keep;   /* marks are stored uncapped: past 3, every mark is extra */
+        m.marks[sd][n] = have + add; got += add; m.marksThrown[sd] += add;
+        if (extra > 0 && m.marks[op][n] < 3) { m.points[sd] += extra * n; scored += extra * n; }
+        hits.push({ n, marks: add, closed: have < 3 && have + add >= 3 }); }
+      if (crClosed(m, sd) && m.points[sd] >= m.points[op]) { won = true; break; } }
+    const v = { side: sd, player: t.player, name: t.name, darts: darts.slice(0, used).map(label), marks: got, scored, hits, legNo: m.legNo };
+    m.visits.push(v); m.next[sd] = (m.next[sd] + 1) % m.spec.sides[sd].players.length;
+    if (!won) { m.turn = { side: op }; return Object.assign({}, v); }
+    v.legWon = sd; m.legs[sd]++;
+    if (m.legs[sd] >= m.spec.legs) { m.over = true; m.winner = sd; m.turn = null; v.matchWon = sd; return v; }
+    m.legNo++; m.legStarter = 1 - m.legStarter; m.turn = { side: m.legStarter }; crReset(m); return v; }
+  // marks per round (MPR, 3 darts) for a side in the current leg
+  const crMpr = (m, sd) => m.dartsThrown[sd] ? +(m.marksThrown[sd] / m.dartsThrown[sd] * 3).toFixed(2) : 0;
+  function crBoard(m) { const t = crTurn(m); return { kind: 'cricket', legsToWin: m.spec.legs, legNo: m.legNo, numbers: CR.slice(),
+    sides: m.spec.sides.map((x, i) => ({ name: x.name, players: x.players.slice(), legs: m.legs[i], points: m.points[i], marks: CR.map(n => Math.min(3, m.marks[i][n])), mpr: crMpr(m, i), next: x.players[m.next[i]] })),
+    on: t, last: m.visits.length ? clone(m.visits[m.visits.length - 1]) : null, over: m.over, winner: m.winner }; }
+
+  /* ---------- Killer (pub) ----------
+     Every player has a number (given, or drawn so no two share one) and N lives. Hit your own double to become a killer. A killer who hits
+     someone's double takes a life off them (a treble takes 2 if trebles: true; off by default). A killer who hits their own double loses
+     a life (selfHit: true, the pub rule; off = it does nothing). No lives = out; the last one standing wins. Turns go round the players
+     still in. One leg. The darts stop the moment the thrower is out or one player is left. */
+  function killer(spec) {
+    const s = Object.assign({ lives: 3, trebles: false, selfHit: true, first: 0 }, spec || {});
+    if (!Array.isArray(s.players) || s.players.length < 2 || s.players.length > 8) throw new Error('killer: 2-8 players');
+    let nums = s.numbers && s.numbers.length === s.players.length ? s.numbers.slice() : null;
+    if (nums && (new Set(nums).size !== nums.length || nums.some(n => !(Number.isInteger(n) && n >= 1 && n <= 20)))) throw new Error('killer: numbers 1-20, all different');
+    if (!nums) { const rnd = s.rng || Math.random, pool = Array.from({ length: 20 }, (_, i) => i + 1); nums = s.players.map(() => pool.splice(Math.floor(rnd() * pool.length), 1)[0]); }
+    const m = { kind: 'killer', spec: Object.assign({}, s, { rng: undefined, numbers: nums }), players: s.players.map((n, i) => ({ name: n, number: nums[i], lives: s.lives, killer: false, out: false })),
+      turn: s.first % s.players.length, over: false, winner: null, visits: [], outOrder: [] };
+    return m; }
+  const kAlive = m => m.players.filter(p => !p.out);
+  function kTurn(m) { if (m.over) return null; const p = m.players[m.turn]; return { player: m.turn, name: p.name, number: p.number, killer: p.killer, lives: p.lives }; }
+  function kVisit(m, darts) {
+    if (m.over) return { error: 'over' };
+    if (!Array.isArray(darts) || darts.length < 1 || darts.length > 3 || !darts.every(ok)) return { error: 'darts' };
+    const me = m.turn, P = m.players[me], ev = []; let used = 0;
+    for (const d of darts) {
+      used++; if (!d.s || d.s === BULL || d.m === 1) continue;
+      const hit = d.m === 2 ? 1 : (m.spec.trebles ? 2 : 0); if (!hit) continue;
+      const tgt = m.players.findIndex(p => p.number === d.s && !p.out); if (tgt < 0) continue;
+      if (tgt === me) { if (!P.killer) { if (d.m === 2) { P.killer = true; ev.push({ type: 'killer', player: me }); } }
+        else if (m.spec.selfHit) { lose(m, me, hit, ev); } }
+      else if (P.killer) lose(m, tgt, hit, ev);
+      if (P.out || kAlive(m).length <= 1) break; }
+    const v = { player: me, name: P.name, darts: darts.slice(0, used).map(label), events: ev }; m.visits.push(v);
+    const alive = kAlive(m); if (alive.length === 1) { m.over = true; m.winner = m.players.indexOf(alive[0]); v.winner = m.winner; m.turn = null; return v; }
+    let k = me; do { k = (k + 1) % m.players.length; } while (m.players[k].out); m.turn = k; return v; }
+  function lose(m, i, n, ev) { const p = m.players[i]; p.lives = Math.max(0, p.lives - n); ev.push({ type: 'life', player: i, lives: p.lives }); if (!p.lives) { p.out = true; m.outOrder.push(i); ev.push({ type: 'out', player: i }); } }
+  function kBoard(m) { return { kind: 'killer', lives: m.spec.lives, players: m.players.map(p => Object.assign({}, p)), on: kTurn(m), last: m.visits.length ? clone(m.visits[m.visits.length - 1]) : null, over: m.over, winner: m.winner }; }
+
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crMpr, crBoard, killer, kTurn, kVisit, kBoard };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_FORMATS = API;
 })(this);
