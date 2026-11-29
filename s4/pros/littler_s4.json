@@ -1,0 +1,18 @@
+{
+ "littler": {
+  "name": "Luke Littler",
+  "body": "heavy",
+  "skin": 15910818,
+  "shirt": 4926090,
+  "trim": 15909424,
+  "hair": "swept",
+  "hairC": 3810326,
+  "face": "stubble",
+  "beardC": 2759184,
+  "brow": 2759184,
+  "nose": 1.0,
+  "jaw": 1.16,
+  "big": true,
+  "stripe": 15909424
+ }
+}

@@ -21,7 +21,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "determined",
+  "faceShape": "full",
+  "kit": null
  },
  {
   "v3card": true,
@@ -44,7 +47,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "unflappable",
+  "faceShape": "round",
+  "kit": null
  },
  {
   "v3card": true,
@@ -68,7 +74,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "friendly",
+  "faceShape": "square",
+  "kit": null
  },
  {
   "v3card": true,
@@ -92,7 +101,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "cheeky",
+  "faceShape": "base",
+  "kit": null
  },
  {
   "v3card": true,
@@ -116,7 +128,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "cheeky",
+  "faceShape": "narrow",
+  "kit": null
  },
  {
   "v3card": false,
@@ -139,7 +154,10 @@
    "glasses": true,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "friendly",
+  "faceShape": "full",
+  "kit": null
  },
  {
   "v3card": false,
@@ -163,7 +181,10 @@
    "glasses": true,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "friendly",
+  "faceShape": "round",
+  "kit": null
  },
  {
   "v3card": false,
@@ -187,7 +208,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "friendly",
+  "faceShape": "square",
+  "kit": null
  },
  {
   "v3card": false,
@@ -210,7 +234,10 @@
    "glasses": true,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "unflappable",
+  "faceShape": "base",
+  "kit": null
  },
  {
   "v3card": false,
@@ -234,7 +261,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "determined",
+  "faceShape": "narrow",
+  "kit": null
  },
  {
   "v3card": false,
@@ -258,7 +288,10 @@
    "glasses": false,
    "band": false,
    "cap": false
-  }
+  },
+  "expression": "cheeky",
+  "faceShape": "full",
+  "kit": null
  },
  {
   "v3card": false,
@@ -282,6 +315,20 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "base",
+  "kit": {
+   "chest": {
+    "text": "BUILDERS",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -305,6 +352,20 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "narrow",
+  "kit": {
+   "chest": {
+    "text": "TUI",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -329,6 +390,20 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "full",
+  "kit": {
+   "chest": {
+    "text": "RSA",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -352,6 +427,20 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "round",
+  "kit": {
+   "chest": {
+    "text": "DOWNS",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -375,6 +464,20 @@
    "glasses": false,
    "band": true,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "square",
+  "kit": {
+   "chest": {
+    "text": "SCAFFOLDING",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -398,6 +501,20 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "base",
+  "kit": {
+   "chest": {
+    "text": "KAURI",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -421,6 +538,20 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "narrow",
+  "kit": {
+   "chest": {
+    "text": "FALE",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -444,6 +575,20 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "full",
+  "kit": {
+   "chest": {
+    "text": "BARNABAS",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -467,6 +612,20 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "round",
+  "kit": {
+   "chest": {
+    "text": "GOLDEN",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -492,6 +651,20 @@
    "band": false,
    "cap": true,
    "capC": "#5a5e66"
+  },
+  "expression": "determined",
+  "faceShape": "square",
+  "kit": {
+   "chest": {
+    "text": "CONCRETE",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -516,6 +689,20 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "base",
+  "kit": {
+   "chest": {
+    "text": "FENCING",
+    "fg": 16777215,
+    "bg": 1118481,
+    "px": 18,
+    "u": 0.43,
+    "v": 0.8,
+    "w": 0.17,
+    "h": 0.07
+   }
   }
  },
  {
@@ -540,6 +727,13 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "round",
+  "kit": {
+   "accent": 1620136,
+   "panel": 1620136,
+   "panelV": 0.88
   }
  },
  {
@@ -564,6 +758,13 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "square",
+  "kit": {
+   "accent": 14721564,
+   "panel": 14721564,
+   "panelV": 0.88
   }
  },
  {
@@ -587,6 +788,13 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "base",
+  "kit": {
+   "accent": 15909424,
+   "panel": 15909424,
+   "panelV": 0.88
   }
  },
  {
@@ -611,6 +819,13 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 12602064,
+   "panel": 12602064,
+   "panelV": 0.88
   }
  },
  {
@@ -635,6 +850,13 @@
    "band": false,
    "cap": false,
    "beardC": "#141010"
+  },
+  "expression": "unflappable",
+  "faceShape": "full",
+  "kit": {
+   "accent": 10134445,
+   "panel": 10134445,
+   "panelV": 0.88
   }
  },
  {
@@ -658,6 +880,13 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "round",
+  "kit": {
+   "accent": 3120096,
+   "panel": 3120096,
+   "panelV": 0.88
   }
  },
  {
@@ -682,6 +911,13 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "square",
+  "kit": {
+   "accent": 6270522,
+   "panel": 6270522,
+   "panelV": 0.88
   }
  },
  {
@@ -707,6 +943,13 @@
    "band": false,
    "cap": true,
    "capC": "#f2f2f2"
+  },
+  "expression": "determined",
+  "faceShape": "base",
+  "kit": {
+   "accent": 15760538,
+   "panel": 15760538,
+   "panelV": 0.88
   }
  },
  {
@@ -730,6 +973,13 @@
    "glasses": false,
    "band": true,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 4157408,
+   "panel": 4157408,
+   "panelV": 0.88
   }
  },
  {
@@ -755,6 +1005,13 @@
    "band": false,
    "cap": true,
    "capC": "#d81e2a"
+  },
+  "expression": "cheeky",
+  "faceShape": "full",
+  "kit": {
+   "accent": 14833452,
+   "panel": 14833452,
+   "panelV": 0.88
   }
  },
  {
@@ -778,6 +1035,21 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "base",
+  "kit": {
+   "accent": 12602064,
+   "panel": 12602064,
+   "panelV": 0.86,
+   "chest": {
+    "text": "BUILDING",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -801,6 +1073,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 10134445,
+   "panel": 10134445,
+   "panelV": 0.86,
+   "chest": {
+    "text": "GEOTHERMAL",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -825,6 +1112,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "full",
+  "kit": {
+   "accent": 3120096,
+   "panel": 3120096,
+   "panelV": 0.86,
+   "chest": {
+    "text": "TRANSPORT",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -849,6 +1151,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "round",
+  "kit": {
+   "accent": 6270522,
+   "panel": 6270522,
+   "panelV": 0.86,
+   "chest": {
+    "text": "WOOLLEN",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -874,6 +1191,21 @@
    "band": false,
    "cap": true,
    "capC": "#111111"
+  },
+  "expression": "determined",
+  "faceShape": "square",
+  "kit": {
+   "accent": 15760538,
+   "panel": 15760538,
+   "panelV": 0.86,
+   "chest": {
+    "text": "CIVIL",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -897,6 +1229,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "base",
+  "kit": {
+   "accent": 4157408,
+   "panel": 4157408,
+   "panelV": 0.86,
+   "chest": {
+    "text": "SOUTHERN",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -921,6 +1268,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 14833452,
+   "panel": 14833452,
+   "panelV": 0.86,
+   "chest": {
+    "text": "ENGINEERING",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -945,6 +1307,21 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "full",
+  "kit": {
+   "accent": 1620136,
+   "panel": 1620136,
+   "panelV": 0.86,
+   "chest": {
+    "text": "EARTHMOVING",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -968,6 +1345,21 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "round",
+  "kit": {
+   "accent": 14721564,
+   "panel": 14721564,
+   "panelV": 0.86,
+   "chest": {
+    "text": "FORESTRY",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -991,6 +1383,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "square",
+  "kit": {
+   "accent": 15909424,
+   "panel": 15909424,
+   "panelV": 0.86,
+   "chest": {
+    "text": "NORDIC",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1016,6 +1423,21 @@
    "band": false,
    "cap": true,
    "capC": "#1f6b3a"
+  },
+  "expression": "determined",
+  "faceShape": "square",
+  "kit": {
+   "accent": 14833452,
+   "panel": 14833452,
+   "panelV": 0.86,
+   "chest": {
+    "text": "OUTBACK",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1039,6 +1461,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "unflappable",
+  "faceShape": "base",
+  "kit": {
+   "accent": 1620136,
+   "panel": 1620136,
+   "panelV": 0.86,
+   "chest": {
+    "text": "MINING",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1063,6 +1500,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 14721564,
+   "panel": 14721564,
+   "panelV": 0.86,
+   "chest": {
+    "text": "PIZZA",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1087,6 +1539,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "full",
+  "kit": {
+   "accent": 15909424,
+   "panel": 15909424,
+   "panelV": 0.86,
+   "chest": {
+    "text": "SURF",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1110,6 +1577,21 @@
    "glasses": false,
    "band": true,
    "cap": false
+  },
+  "expression": "determined",
+  "faceShape": "round",
+  "kit": {
+   "accent": 12602064,
+   "panel": 12602064,
+   "panelV": 0.86,
+   "chest": {
+    "text": "NAIL",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1133,6 +1615,21 @@
    "glasses": true,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "square",
+  "kit": {
+   "accent": 10134445,
+   "panel": 10134445,
+   "panelV": 0.86,
+   "chest": {
+    "text": "WINES",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1157,6 +1654,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "cheeky",
+  "faceShape": "base",
+  "kit": {
+   "accent": 3120096,
+   "panel": 3120096,
+   "panelV": 0.86,
+   "chest": {
+    "text": "CATTLE",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  },
  {
@@ -1181,6 +1693,21 @@
    "glasses": false,
    "band": false,
    "cap": false
+  },
+  "expression": "friendly",
+  "faceShape": "narrow",
+  "kit": {
+   "accent": 6270522,
+   "panel": 6270522,
+   "panelV": 0.86,
+   "chest": {
+    "text": "FISH",
+    "fg": 16777215,
+    "px": 22,
+    "u": 0.43,
+    "v": 0.8,
+    "italic": true
+   }
   }
  }
 ]

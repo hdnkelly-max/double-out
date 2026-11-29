@@ -1,0 +1,90 @@
+{
+ "shapes": {
+  "round": {
+   "v3face": {
+    "cheek": 1.5,
+    "cheekW": 1.4,
+    "jaw": 0.8
+   },
+   "head": {
+    "w": 1.08,
+    "h": 0.95
+   }
+  },
+  "narrow": {
+   "v3face": {
+    "cheekW": 0.7,
+    "cheek": 0.8,
+    "jaw": 0.7
+   },
+   "head": {
+    "w": 0.88,
+    "h": 1.07
+   }
+  },
+  "square": {
+   "v3face": {
+    "jaw": 2.0,
+    "cheekW": 1.2,
+    "cheek": 0.95
+   },
+   "head": {
+    "w": 1.04,
+    "h": 0.98
+   }
+  },
+  "full": {
+   "v3face": {
+    "cheek": 1.95,
+    "cheekW": 1.45,
+    "jaw": 1.05,
+    "cheekUp": -0.02
+   },
+   "head": {
+    "w": 1.0,
+    "h": 1.0
+   }
+  }
+ },
+ "expressions": {
+  "friendly": {
+   "mouth": "smile",
+   "mw": 0.72,
+   "lid": [
+    0.08,
+    0.08
+   ],
+   "bU": 5
+  },
+  "determined": {
+   "mouth": "flat",
+   "mw": 0.6,
+   "lid": [
+    0.28,
+    0.28
+   ],
+   "bU": -4,
+   "bI": 10
+  },
+  "cheeky": {
+   "mouth": "smirk",
+   "side": 1,
+   "mw": 0.82,
+   "bL": 16,
+   "bR": -6,
+   "lid": [
+    0.04,
+    0.3
+   ]
+  },
+  "unflappable": {
+   "mouth": "flat",
+   "mw": 0.55,
+   "lid": [
+    0.42,
+    0.42
+   ],
+   "bU": 1
+  }
+ }
+}

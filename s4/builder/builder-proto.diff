@@ -1,0 +1,35 @@
+--- game4.js	2026-11-29 13:31:55.925657334 +1300
++++ ../c93/build/game4.js	2026-11-29 16:27:18.222109314 +1300
+@@ -1097,13 +1097,21 @@
+   logo:{u:.62,v:.75,px:30,track:2},collar:{flap:[.118,.112,.04],band:[[1.06,-.04],[.99,.0],[.97,.045],[1.0,.068],[1.07,.06],[1.13,.022]],tilt:-1.22,splay:.5,turn:.4,x:.04,gap:.035},cuff:{h:.042,r0:.088,r1:.083,y:-.118}};
+  window.TOPS_V2SHIRT=V2SHIRT;
+  const v2Tops=c=>c===0x141416?V2SHIRT.black:c===0xd81e2a?V2SHIRT.red:c;/* the bases' TOPS black and red, in the poster's exact colours */
+- function v2ShirtTex(L){const sc=v2Tops(L.shirt==null?0x141416:L.shirt);const st=v2Tops(L.stripe!=null?L.stripe:(new T.Color(sc).getHSL({}).l>.6||Math.abs(new T.Color(sc).getHSL({}).h-0)<.03&&new T.Color(sc).getHSL({}).s>.5?0x141416:0xd81e2a));L._stripe=st;const S=V2SHIRT;
++ function v2ShirtTex(L){const KIT=(window.TOPS_KITX&&(TOPS_KITX[L._nm]||TOPS_KITX['*']))||L.kit||null;const sc=v2Tops(L.shirt==null?0x141416:L.shirt);const st=KIT&&KIT.accent!=null?KIT.accent:v2Tops(L.stripe!=null?L.stripe:(new T.Color(sc).getHSL({}).l>.6||Math.abs(new T.Color(sc).getHSL({}).h-0)<.03&&new T.Color(sc).getHSL({}).s>.5?0x141416:0xd81e2a));L._stripe=st;const S=V2SHIRT;
+   return v2cv(512,256,(x,W,H)=>{x.scale(.5,.5);W*=2;H*=2;const P=(u,v)=>[u*W,H-v*H];x.fillStyle=v2hex(sc);x.fillRect(0,0,W,H);x.fillStyle=v2hex(st);
+    const SW=window.TOPS_V2SHIRTSW||S.sweeps;SW.forEach(([ua,ub,v0,u1,v1,bow])=>{x.beginPath();x.moveTo(...P(ua,v0));x.lineTo(...P(ub,v0));x.quadraticCurveTo(...P((ub+u1)/2,(v0+v1)/2-bow),...P(u1,v1));x.quadraticCurveTo(...P((ua+u1)/2,(v0+v1)/2+bow),...P(ua,v0));x.closePath();x.fill();});
+    /* the same sweeps on the back, smaller, so a turned figure still wears the poster shirt */
+    SW.slice(0,2).forEach(([ua,ub,v0,u1,v1,bow],i)=>{const w=(ub-ua)*.7,r=.99-i*.07;x.beginPath();x.moveTo(...P(r-w,v0));x.lineTo(...P(r,v0));x.quadraticCurveTo(...P(r-.04,v1*.4),...P(r-.17,v1*.75));x.quadraticCurveTo(...P(r-w-.06,v1*.3),...P(r-w,v0));x.closePath();x.fill();});
+    const lg=Object.assign({},S.logo,L._logo||{});x.fillStyle=new T.Color(sc).getHSL({}).l>.7?'#191b1e':v2hex(S.white);x.font='900 '+lg.px+'px Arial Black, Arial, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';
+-   x.save();const [lx,ly]=P(lg.u,lg.v);x.translate(lx,ly);x.scale(1,1.12);try{x.letterSpacing=lg.track+'px';}catch(e){}x.fillText('TOPS',0,0);x.restore();});}
++   x.save();const [lx,ly]=P(lg.u,lg.v);x.translate(lx,ly);x.scale(1,1.12);try{x.letterSpacing=lg.track+'px';}catch(e){}x.fillText('TOPS',0,0);x.restore();
++   if(KIT){/* S4 kit (doc 89): shoulder yoke, chest sponsor, sleeve-side stripe; all on the same canvas */
++    if(KIT.panel!=null){x.fillStyle=v2hex(KIT.panel);x.fillRect(0,0,W,H*(1-(KIT.panelV||.84)));}
++    if(KIT.side!=null){x.fillStyle=v2hex(KIT.side);[[.205,.235],[.765,.795]].forEach(([a,b])=>x.fillRect(a*W,H*(1-.82),(b-a)*W,H*.82));}
++    if(KIT.chest){const c=KIT.chest;const [cx,cy]=P(c.u||.385,c.v||.73);x.save();x.translate(cx,cy);
++     if(c.bg!=null){x.fillStyle=v2hex(c.bg);const bw=(c.w||.15)*W,bh=(c.h||.085)*H;x.beginPath();x.roundRect?x.roundRect(-bw/2,-bh/2,bw,bh,bh*.3):x.rect(-bw/2,-bh/2,bw,bh);x.fill();}
++     x.fillStyle=v2hex(c.fg!=null?c.fg:0xffffff);x.font=(c.italic?'italic ':'')+'900 '+(c.px||24)+'px Arial Black, Arial, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';const mw=(c.maxW||.15)*W,tw=x.measureText(c.text||'').width;x.scale(Math.min(1,mw/Math.max(1,tw)),1.1);x.fillText(c.text||'',0,0);x.restore();}
++    if(KIT.belly){const c=KIT.belly;const [cx,cy]=P(c.u||.5,c.v||.42);x.save();x.translate(cx,cy);x.fillStyle=v2hex(c.fg!=null?c.fg:0xffffff);x.font='900 '+(c.px||40)+'px Arial Black, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c.text||'',0,0);x.restore();}
++   }});}
+  function v2ell(rx,ry,rz,ws,hs){const g=new T.SphereGeometry(1,ws||Math.round(24*S3_SEGF),hs||Math.round(16*S3_SEGF));g.scale(rx,ry,rz);return g;}
+  function v2cap(r0,r1,len,seg){const pts=[];const n=8;for(let i=0;i<=n;i++){const a=-Math.PI/2+i/n*Math.PI/2;pts.push(new T.Vector2(Math.cos(a)*r1,-len+Math.sin(a)*r1*.9+r1*.9));}for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;pts.push(new T.Vector2(Math.cos(a)*r0,Math.sin(a)*r0*.9));}return new T.LatheGeometry(pts.sort((a,b)=>a.y-b.y),seg||Math.round(16*S3_SEGF));}
+  function v2mesh(g,m,par,x,y,z){const o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;if(par)par.add(o);return o;}
+@@ -1182,7 +1190,7 @@
+   L.skin=v3CastSkin(L.skin);
+   if(L.cap&&L.capC==null)L.capC=L.shirt==null?0xd21e28:L.shirt;if(L.cap&&!L.hair)L.hair='short';
+   const bc=new T.Color(L.brow||L.hairC||0x3a2010);const bh={};bc.getHSL(bh);const browC='#'+new T.Color().setHSL(bh.h,Math.min(1,bh.s*.9),Math.min(bh.l,.22)).getHexString();
+-  L.v3face=Object.assign({browC,brow:fem?[.8,-.08,1.25]:[1.1,-.03,1.08],browUp:fem?6:3,smile:1.06,mouth:fem?1.0:1.1,jaw:(L.jaw||1)*(fem?.85:1),cheekW:1+((L.shW||1)-1)*.8,cheek:fem?1.1:1.05,squint:.05},sig.v3face||{});
++  L.v3face=Object.assign({browC,brow:fem?[.8,-.08,1.25]:[1.1,-.03,1.08],browUp:fem?6:3,smile:1.06,mouth:fem?1.0:1.1,jaw:(L.jaw||1)*(fem?.85:1),cheekW:1+((L.shW||1)-1)*.8,cheek:fem?1.1:1.05,squint:.05},sig.v3face||{},(window.TOPS_FACEX&&(TOPS_FACEX[name]||TOPS_FACEX['*']))||{});
+   L.nose=L.nose||1;return L;}
+  window.TOPS_V3CAST_ON=()=>V3CAST;
+ 

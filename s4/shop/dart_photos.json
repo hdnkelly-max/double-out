@@ -1,0 +1,48 @@
+{
+ "photos": {
+  "brass": {
+   "file": "dart_brass.webp",
+   "thumb": "dart_brass_384.webp",
+   "darts": [
+    "neutron"
+   ]
+  },
+  "straight": {
+   "file": "dart_straight.webp",
+   "thumb": "dart_straight_384.webp",
+   "darts": [
+    "corexl",
+    "ga"
+   ]
+  },
+  "micro": {
+   "file": "dart_micro.webp",
+   "thumb": "dart_micro_384.webp",
+   "darts": [
+    "supergrip",
+    "vapor8",
+    "littler"
+   ]
+  },
+  "razor": {
+   "file": "dart_razor.webp",
+   "thumb": "dart_razor_384.webp",
+   "darts": [
+    "razor",
+    "asp",
+    "zen"
+   ]
+  },
+  "heritage": {
+   "file": "dart_heritage.webp",
+   "thumb": "dart_heritage_384.webp",
+   "darts": [
+    "mvg",
+    "power"
+   ]
+  }
+ },
+ "note": "Unbranded barrel-type product shots; one photo per grip type, shared by the shop darts listed.",
+ "caption": "Show \"Illustrative barrel type\" on the product detail screen (ChatGPT: the shop names real darts; these photos show the grip type, not the exact product).",
+ "rules": "Photos sell the look only; never imply a throw advantage."
+}

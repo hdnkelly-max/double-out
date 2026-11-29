@@ -1,5 +1,5 @@
 --- orig.html	2026-11-29 15:34:48.320302657 +1300
-+++ index.html	2026-11-29 15:44:46.586399932 +1300
++++ index.html	2026-11-29 16:36:07.866349937 +1300
 @@ -5,7 +5,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -35,10 +35,10 @@
 +const FAC={pub:{x:0,y:0,w:755,a:1.5406},rsa:{x:763,y:0,w:891,a:1.8189},tab:{x:0,y:498,w:766,a:1.5639},chip:{x:774,y:498,w:722,a:1.4741},dairy:{x:0,y:996,w:745,a:1.5208},flat:{x:753,y:996,w:739,a:1.5088},arena:{x:0,y:1494,w:754,a:1.5391}};
 +const FH=490,FS=2048,ART_M={};
 +const ART_WALL={pub:{wall:0xe9dcc0,roof:0x7d8a86},rsa:{wall:0xb5583c,roof:0x8a8f94},tab:{wall:0x26335f,roof:0x6f7278},chip:{wall:0xf3e7c9,roof:0xc8302c},dairy:{wall:0x6f9cc4,roof:0xb8352f},flat:{wall:0xe8dcbf,roof:0xb8452f}};
-+const TODS={morning:{band:0,label:'Morning',hemi:[0xffe2d0,0x6a6080,.85],sun:[0xffc9a0,.75],fog:0xc9a6b4,bg:0x9e8fc6,fac:0xf2e6e6,glow:.35},
-+  day:{band:1,label:'Midday',hemi:[0xffffff,0x6f7d68,.95],sun:[0xfff4e0,.9],fog:0x9fc0de,bg:0x4f86cf,fac:0xffffff,glow:.15},
-+  golden:{band:2,label:'Golden hour',hemi:[0xffd6b8,0x3d3150,.72],sun:[0xffa766,.95],fog:0xb7728a,bg:0xa66a9e,fac:0xfff0e0,glow:.75},
-+  night:{band:3,label:'Night',hemi:[0x7b86c8,0x1d1b33,.55],sun:[0x8fa0ff,.25],fog:0x2a2c55,bg:0x23224e,fac:0x8e93c6,glow:1}};
++const TODS={morning:{band:0,label:'Morning',hemi:[0xdde4ff,0x5a6078,.82],sun:[0xffd9b8,.62],fog:0xb4b9d6,bg:0xa59ad0,fac:0xe6e5f2,glow:.3},
++  day:{band:1,label:'Midday',hemi:[0xffffff,0x7a8a70,1.05],sun:[0xfffaf0,1.1],fog:0xa8cbea,bg:0x5b92d6,fac:0xffffff,glow:.05},
++  golden:{band:2,label:'Golden hour',hemi:[0xffd2b0,0x3d3150,.74],sun:[0xffa060,1.0],fog:0xb7728a,bg:0xa66a9e,fac:0xffe4c8,glow:.75},
++  night:{band:3,label:'Night',hemi:[0x6f7cc8,0x15152a,.5],sun:[0x8fa0ff,.22],fog:0x262a55,bg:0x21204a,fac:0x7f88c4,glow:1}};
 +const TODK=['morning','day','golden','night'];let tod=(location.search.match(/tod=(\w+)/)||[])[1];if(!TODS[tod])tod='golden';
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  
@@ -48,12 +48,20 @@
  let BM=new T.Matrix4();
  const L=(...a)=>BM.clone().multiply(M(...a));
 -const LIT=[],UNLIT=[];
-+const LIT=[],UNLIT=[],FACADE=[],PROPS=[];
-+const PROP={pole:[0.0,0.56543,0.18359,0.43457,0.4225],cabbage:[0.18945,0.74512,0.24219,0.25488,0.9502],pohutukawa:[0.4375,0.78223,0.30664,0.21777,1.4081],fence:[0.75,0.84766,0.21777,0.15234,1.4295],tui_fly:[0.0,0.39453,0.19922,0.16504,1.2071],tui_hop:[0.20508,0.45996,0.18457,0.09961,1.8529],tui_sing:[0.39551,0.41895,0.11523,0.14062,0.8194],tui_look:[0.5166,0.42773,0.09961,0.13184,0.7556],posts:[0.62207,0.37695,0.12012,0.18262,0.6578],flag:[0.74805,0.39453,0.0625,0.16504,0.3787],letterbox:[0.81641,0.39746,0.08691,0.16211,0.5361],bin:[0.0,0.22559,0.10547,0.14551,0.7248]};
++const LIT=[],UNLIT=[],FACADE=[],PROPS=[],ARENA=[],ROOFS=[],SHADOW=[];const PORCH=[];
++const PROP={pole:[0.0,0.56543,0.18359,0.43457,0.4225],cabbage:[0.18945,0.74512,0.24219,0.25488,0.9502],pohutukawa:[0.4375,0.78223,0.30664,0.21777,1.4081],fence:[0.75,0.84766,0.21777,0.15234,1.4295],tui_fly:[0.0,0.39453,0.19922,0.16504,1.2071],tui_hop:[0.20508,0.45996,0.18457,0.09961,1.8529],tui_sing:[0.39551,0.41895,0.11523,0.14062,0.8194],tui_look:[0.5166,0.42773,0.09961,0.13184,0.7556],posts:[0.62207,0.37695,0.12012,0.18262,0.6578],flag:[0.74805,0.39453,0.0625,0.16504,0.3787],letterbox:[0.81641,0.39746,0.08691,0.16211,0.5361],bin:[0.0,0.22559,0.10547,0.14551,0.7248],icon_pub:[0.0,0.00586,0.1709,0.21289,0.8028],icon_rsa:[0.1748,0.00586,0.18066,0.21289,0.8486],icon_chip:[0.35938,0.00586,0.25391,0.21289,1.1927],icon_dairy:[0.61719,0.00586,0.1582,0.21289,0.7431],icon_tab:[0.7793,0.00586,0.16895,0.21289,0.7936],icon_flat:[0.11523,0.22656,0.12305,0.14258,0.863]};
  function put(list,g,c,m){if(m)g.applyMatrix4(m);g.userData.c=new T.Color(c);list.push(g);return g}
  
  // rounded box: vinyl-toy corners. k rounding steps per edge.
-@@ -172,12 +184,14 @@
+@@ -147,6 +159,7 @@
+ function signQuad(rect,w,h,m,tint=0xffffff){const g=new T.PlaneGeometry(w,h);g.userData.rect=rect;return put(UNLIT,g,tint,m)}
+ 
+ /* ---------- merge: one draw call per material ---------- */
++function mergeGeo(gs){let n=0;gs.forEach(g=>n+=g.index.count);const P=[],U=[],I=[];let vo=0;gs.forEach(g=>{P.push(...g.attributes.position.array);U.push(...g.attributes.uv.array);g.index.array.forEach(i=>I.push(i+vo));vo+=g.attributes.position.count});const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));G.setIndex(I);return G}
+ function merge(list,uv){
+   let nv=0,ni=0;for(const g of list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),U=uv?new Float32Array(nv*2):null,I=new Uint32Array(ni);
+@@ -172,12 +185,24 @@
  const PLACES={},OBST=[];
  function addObst(x0,x1,z0,z1,h=3){OBST.push({x0,x1,z0,z1,b3:new T.Box3(new V3(x0,0,z0),new V3(x1,h,z1))})}
  function building(o){
@@ -65,12 +73,22 @@
    put(LIT,rbox(w,h,d,.32),o.wall,L(0,h/2,0));
    put(LIT,rbox(w+.18,.38,d+.18,.14),o.base||0x5d5149,L(0,.19,0));
 -  if(o.kind==='house'){
-+  if(fc){const g=new T.PlaneGeometry(o.w+.3,o.fh);g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07))}
++  if(fc){const g=new T.PlaneGeometry(o.w+.3,o.fh);g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));
++    /* round 2 (ChatGPT town r1 #1): the camera-facing side wall wears a strip cut from the facade's own edge, a value darker */
++    {const sd=o.side,hh=o.h,sw=fc.w*.09,ins=fc.w*.05,sx=sd<0?fc.x+ins:fc.x+fc.w-ins-sw,y0=fc.y+FH*.3,y1=fc.y+FH*.9;
++     const sg=new T.PlaneGeometry(o.d-.1,hh);sg.rotateY(sd<0?-PI/2:PI/2);sg.userData.rect=[sx/FS,1-y1/FS,sw/FS,(y1-y0)/FS];put(FACADE,sg,0xa9a6a8,L(sd*(o.w/2+.015),hh/2,0))}
++    /* round 3: painted corrugated roof over the whole box top (tinted per building) and a dark fascia */
++    {const rg=new T.PlaneGeometry(o.w+.1,o.d+.1).rotateX(-PI/2);rg.userData.rect=[0,0,Math.max(1,(o.w)/1.6),Math.max(1,o.d/1.6)];put(ROOFS,rg,o.roof||0x888888,L(0,o.h+.035,0));
++     for(const [sx,sz,lw,ld] of[[0,-o.d/2,o.w+.2,.12],[0,o.d/2-.25,o.w+.2,.12],[-o.w/2,0,.12,o.d+.2],[o.w/2,0,.12,o.d+.2]])put(LIT,rbox(lw,.14,ld,.03),0x2a2622,L(sx,o.h+.02,sz))}
++    /* baked contact shadow strip along the front base */
++    {const sg=new T.PlaneGeometry(o.w+.9,1.1).rotateX(-PI/2);sg.userData.rect=[0,0,1,1];put(SHADOW,sg,0xffffff,L(0,.17,f+.6))}
++    /* parapet lip: a thin trim cap so the front isn't a card on a box */
++    put(LIT,rbox(o.w+.36,.16,.5,.05),o.trim||0xeeeeee,L(0,o.h+.06,f-.12))}
 +  else if(o.kind==='house'){
      const th=.5,rise=w/2*Math.tan(th),sl=(w/2+.45)/Math.cos(th);
      for(const s of[1,-1]){const g=corr(d+.6,sl,Math.round(d*2.2));g.translate(0,0,sl/2);g.rotateX(th);g.rotateY(s*PI/2);put(LIT,g,o.roof,L(0,h+.02,0))}
      put(LIT,tri([-w/2,h,f+.001],[w/2,h,f+.001],[0,h+rise,f+.001]),o.wall,L());put(LIT,tri([w/2,h,-f-.001],[-w/2,h,-f-.001],[0,h+rise,-f-.001]),o.wall,L());
-@@ -188,21 +202,21 @@
+@@ -188,21 +213,21 @@
    }else{
      const ph=o.para||.95;
      put(LIT,rbox(w+.12,ph,.4,.12),o.trim,L(0,h+ph/2-.12,f-.18));
@@ -97,7 +115,7 @@
        signQuad(r,bw,bh,M(bx,y,bz));put(LIT,rbox(bw+.12,bh+.12,.08,.04),o.trim,M(bx,y,bz-.05));
        put(LIT,rbox(.06,.06,1.0,.02),COL.dark,M(bx,y+bh/2+.08,bz-.5));}}
    const door=new V3(o.dx||0,0,f).applyMatrix4(BM),trig=new V3(o.dx||0,0,f+(o.tz||1.35)).applyMatrix4(BM);
-@@ -215,8 +229,8 @@
+@@ -215,8 +240,8 @@
  put(LIT,new T.PlaneGeometry(240,240).rotateX(-PI/2),COL.grass,M(0,-.02,-30));
  put(LIT,new T.PlaneGeometry(5.2,150).rotateX(-PI/2),COL.road,M(0,.01,-45));
  for(const s of[-1,1]){put(LIT,rbox(1.7,.16,52,.06),COL.path,M(s*3.45,.08,-9));put(LIT,rbox(.22,.2,52,.08),COL.kerb,M(s*2.65,.1,-9))}
@@ -108,7 +126,7 @@
  for(const s of[-1,1])put(LIT,cyl(.05,.05,2.2,6),COL.dark,M(s*3,1.1,10.6)),put(UNLIT,sph(.2,10,8),0xffb02e,M(s*3,2.3,10.6));// belisha
  // distant hills and ranges (fog tints them)
  for(const h of[[-70,-40,40,14,30],[-60,-95,50,20,30],[60,-70,45,12,28],[0,-140,90,22,30],[75,10,40,9,25],[-80,20,40,10,25]])put(LIT,sph(1,16,10),0x34485a,M(h[0],-2,h[1],0,0,0,h[2],h[3],h[4]));
-@@ -240,19 +254,19 @@
+@@ -240,19 +265,19 @@
  building({id:'flat',side:1,set:1.6,z:-17,w:7,d:6.5,h:3,kind:'house',wall:0xc9d3c1,trim:0xf4f0e6,roof:0xa5352f,door:0x2f5d72,win:[1.8],dx:-1,tz:1.4,lit:0xffd28a,
    sign:S(200,80,1.1,.44,2.2,plate('#f4f0e6','#22303a','No. 12',null,{size:44}))});
  // the flat: fence + gate gap, letterbox, wheelie bin
@@ -134,12 +152,12 @@
  // street sign
  {put(LIT,cyl(.05,.05,2.6,6),COL.pole,M(-2.9,1.3,7.4));const r=atlas(300,70,plate('#1f4e8c','#ffffff','MAIN ROAD',null,{r:8,size:40}));
   signQuad(r,1.5,.35,M(-2.9,2.45,7.4,PI/2+.6));signQuad(r,1.5,.35,M(-2.9,2.45,7.4,-PI/2+.6))}
-@@ -268,10 +282,36 @@
+@@ -268,10 +293,40 @@
   addObst(-16,16,-40,z+.25,1.5);
   PLACES.arena={id:'arena',trig:new V3(0,0,z+1.9),b3:new T.Box3(new V3(-3.2,0,z-.5),new V3(3.2,2,z+.6))};
   // the arena itself, far off
 - BM=M(0,0,-88);put(LIT,rbox(40,11,20,6),0x4d5068,L(0,5.5,0));put(LIT,rbox(30,4,14,4),0x5b5f7a,L(0,12,0));
-+ BM=M(0,0,ART?-100:-88);if(ART){const fc=FAC.arena,aw=27,ah=aw/fc.a,g=new T.PlaneGeometry(aw,ah);g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(FACADE,g,0xffffff,L(0,ah/2-.5,10));put(LIT,rbox(aw-1,ah*.6,18,3),0x6b6f62,L(0,ah*.3,0))}else{put(LIT,rbox(40,11,20,6),0x4d5068,L(0,5.5,0));put(LIT,rbox(30,4,14,4),0x5b5f7a,L(0,12,0));
++ BM=M(0,0,ART?-100:-88);if(ART){const fc=FAC.arena,aw=27,ah=aw/fc.a,g=new T.PlaneGeometry(aw,ah);g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(ARENA,g,0xffffff,L(0,ah/2-.5,10));put(LIT,rbox(aw-1,ah*.6,18,3),0x6b6f62,L(0,ah*.3,0))}else{put(LIT,rbox(40,11,20,6),0x4d5068,L(0,5.5,0));put(LIT,rbox(30,4,14,4),0x5b5f7a,L(0,12,0));
   signQuad(atlas(512,96,(c,w,h)=>{c.fillStyle='#2a0f22';rr(c,0,0,w,h,20);c.fill();c.shadowColor='#ff3c6a';c.shadowBlur=18;c.fillStyle='#ff6a8a';c.textAlign='center';c.textBaseline='middle';fit(c,'THE ARENA',w-60,70,'900');c.fillText('THE ARENA',w/2,h/2+3)}),22,4.1,L(0,7.5,10.05));
 - put(UNLIT,new T.PlaneGeometry(38,.5),0xff3c6a,L(0,2.2,10.05))}
 + put(UNLIT,new T.PlaneGeometry(38,.5),0xff3c6a,L(0,2.2,10.05))}}
@@ -153,11 +171,15 @@
 +  for(const z of PZ){prop('pole',3.3,z,PH);addObst(3.15,3.45,z-.15,z+.15,3)}
 +  for(let i=0;i<PZ.length-1;i++)for(const lx of LX){const z0=PZ[i],z1=PZ[i+1],N=8;
 +    for(let j=0;j<N;j++){const a=j/N,b=(j+1)/N,sag=t=>-.45*4*t*(1-t),za=z0+(z1-z0)*a,zb=z0+(z1-z0)*b,ya=TOP+sag(a),yb=TOP+sag(b),len=Math.hypot(zb-za,yb-ya);
-+      put(LIT,new T.BoxGeometry(.025,.025,len),0x17181c,M(3.3+lx,(ya+yb)/2,(za+zb)/2,0,Math.atan2(yb-ya,-(zb-za))))}}
++      put(LIT,new T.BoxGeometry(.018,.018,len),0x17181c,M(3.3+lx,(ya+yb)/2,(za+zb)/2,0,Math.atan2(yb-ya,-(zb-za))))}}
 +  // tui perched on the lines (sprite feet sit on the wire)
 +  const lineY=(i,t)=>TOP-.45*4*t*(1-t);
 +  for(const [k,i,t,lx,h] of[['tui_sing',0,.38,-1,.7],['tui_look',0,.52,-1,.66],['tui_hop',1,.6,1,.56],['tui_sing',2,.3,1,.7],['tui_look',2,.45,1,.66],['tui_sing',3,.55,-1,.7]]){
 +    const z=PZ[i]+(PZ[i+1]-PZ[i])*t;prop(k,3.3+lx*.75,z,h,0,lineY(i,t)-h*.1)}
++  const ICON={pub:1.55,rsa:1.45,chip:1.15,dairy:1.05,tab:1.0};
++  for(const id in ICON){const o=PLACES[id];if(!o)continue;const sd=o.side,fx=sd<0?-4.2-(o.set||0):4.2+(o.set||0),h=ICON[id];
++    prop('icon_'+id,fx-sd*(.55+h*.18),o.z+o.w/2+.25,h,0,2.55)}
++  prop('icon_flat',4.75,-17+3.55,.62,0,1.0);PORCH.push([5.15,2.05,-17+.9]);
 +  // cabbage trees
 +  for(const [x,z,h] of[[-8.6,10.5,4.2],[8.4,13,3.6],[-13.5,-3,4.8],[13.8,-13,4.4],[-9.2,-30,4.6],[7.5,-31,3.9],[-26,-50,5],[11,-62,4.4],[-3.8,-82,4.6],[4.6,-86,4.1]])prop('cabbage',x,z,h);
 +  // rugby field past the Arena gate, left of the road
@@ -173,7 +195,7 @@
  /* ---------- pohutukawa, lamps, utes ---------- */
  const GLOWS=[];
  function pohutukawa(x,z,s=1){BM=M(x,0,z,rnd()*6,0,0,s,s,s);
-@@ -300,7 +340,31 @@
+@@ -300,7 +355,51 @@
  const worldMat=new T.MeshPhongMaterial({vertexColors:true,shininess:22,specular:0x1c1c1c});
  const world=new T.Mesh(merge(LIT,false),worldMat);scene.add(world);
  const glowMesh=new T.Mesh(merge(UNLIT,true),new T.MeshBasicMaterial({vertexColors:true,map:atlasTex}));scene.add(glowMesh);
@@ -192,6 +214,26 @@
 +  const facTex=TL.load('art/town_facades.webp');facTex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
 +  ART_M.fac=new T.MeshBasicMaterial({map:facTex,vertexColors:true,alphaTest:.45,transparent:false,side:T.FrontSide});
 +  ART_M.facMesh=new T.Mesh(merge(FACADE,true),ART_M.fac);scene.add(ART_M.facMesh);
++  ART_M.arenaM=new T.MeshBasicMaterial({map:facTex,vertexColors:true,alphaTest:.45,fog:false});ART_M.arenaMesh=new T.Mesh(merge(ARENA,true),ART_M.arenaM);scene.add(ART_M.arenaMesh);
++  ART_M.arenaGlowM=new T.MeshBasicMaterial({map:TL.load('art/town_facades_glow.webp'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false,opacity:.5});
++  {const gm=new T.Mesh(ART_M.arenaMesh.geometry,ART_M.arenaGlowM);gm.renderOrder=2;scene.add(gm)}
++  {const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,256,0,0);gr.addColorStop(0,'rgba(255,240,210,.9)');gr.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=gr;const hg=x.createLinearGradient(0,0,64,0);x.fillRect(0,0,64,256);
++   const bt=new T.CanvasTexture(c);ART_M.beamM=new T.MeshBasicMaterial({map:bt,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide,opacity:0});
++   const parts=[];for(const [x,r] of[[-11,.32],[-8.5,.14],[8.5,-.14],[11,-.32]]){const g=new T.PlaneGeometry(2.2,46);g.translate(0,23,0);g.rotateZ(r);g.translate(x,0,0);parts.push(g)}
++   /* one draw call for all four beams; the group sways as one */const bm=new T.Mesh(mergeGeo(parts),ART_M.beamM);bm.position.set(0,12,-92);scene.add(bm);ART_M.beams=[bm];bm.userData.r=0;}
++  { // roofs: one painted corrugated-iron texture, tinted per building through vertex colour (UVs repeat per metre)
++    const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
++    for(let i=0;i<256;i++){const t=(i%16)/16,v=180+60*Math.sin(t*PI*2);x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i,0,1,256)}
++    let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
++    for(let k=0;k<70;k++){x.fillStyle=`rgba(${90+r()*40|0},${60+r()*30|0},${40|0},${.06+r()*.12})`;x.beginPath();x.ellipse(r()*256,r()*256,6+r()*26,4+r()*14,r()*3,0,7);x.fill()}
++    x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,256,3);x.fillRect(0,128,256,2);
++    const rt=new T.CanvasTexture(c);rt.wrapS=rt.wrapT=T.RepeatWrapping;rt.anisotropy=4;
++    const rgeo=merge(ROOFS,true);const uv=rgeo.attributes.uv;// merge() maps uv into rect: rect[2..3] are the repeat counts here
++    ART_M.roof=new T.Mesh(rgeo,new T.MeshLambertMaterial({map:rt,vertexColors:true}));scene.add(ART_M.roof);
++    // contact shadows: soft dark gradient strips
++    const c2=document.createElement('canvas');c2.width=8;c2.height=64;const y=c2.getContext('2d'),gr=y.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(20,14,20,.0)');gr.addColorStop(.75,'rgba(20,14,20,.38)');gr.addColorStop(1,'rgba(20,14,20,.5)');y.fillStyle=gr;y.fillRect(0,0,8,64);
++    ART_M.shadow=new T.Mesh(merge(SHADOW,true),new T.MeshBasicMaterial({map:new T.CanvasTexture(c2),transparent:true,depthWrite:false}));ART_M.shadow.renderOrder=1;scene.add(ART_M.shadow);
++  }
 +  // night window glow: same quads, additive warm-light layer
 +  ART_M.glow=new T.MeshBasicMaterial({map:TL.load('art/town_facades_glow.webp'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthFunc:T.LessEqualDepth,opacity:0,fog:false});
 +  ART_M.glowMesh=new T.Mesh(ART_M.facMesh.geometry,ART_M.glow);ART_M.glowMesh.renderOrder=2;scene.add(ART_M.glowMesh);
@@ -206,7 +248,7 @@
  // sky dome with sun glow (1 call)
  const SUN=new V3(-.82,.13,-.56).normalize();
  {const g=sph(220,32,16),p=g.attributes.position,c=new Float32Array(p.count*3),top=new T.Color(0x253463),mid=new T.Color(0xc77a86),low=new T.Color(0xf7b46a),k=new T.Color(),v=new V3();
-@@ -308,19 +372,31 @@
+@@ -308,19 +407,37 @@
    if(y<.18)k.copy(low).lerp(mid,y/.18);else k.copy(mid).lerp(top,Math.min(1,(y-.18)/.5));
    const s=Math.pow(Math.max(0,v.dot(SUN)),10);k.r+=s*.5;k.g+=s*.32;k.b+=s*.1;c.set([k.r,k.g,k.b],i*3)}
   g.setAttribute('color',new T.BufferAttribute(c,3));
@@ -225,7 +267,13 @@
 +function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;
 +  hemi.color.setHex(t.hemi[0]);hemi.groundColor.setHex(t.hemi[1]);hemi.intensity=t.hemi[2];sun.color.setHex(t.sun[0]);sun.intensity=t.sun[1];
 +  scene.fog.color.setHex(t.fog);scene.background.setHex(t.bg);
-+  if(ART_M.fac)ART_M.fac.color.setHex(t.fac);if(ART_M.glow){ART_M.glow.opacity=Math.max(0,t.glow-.15)*1.1;ART_M.glowMesh.visible=ART_M.glow.opacity>.02}
++  if(ART_M.fac)ART_M.fac.color.setHex(t.fac);
++  if(ART_M.arenaM){ART_M.arenaM.color.setHex(t.fac).multiplyScalar(1+.18*t.glow).lerp(new T.Color(t.fog),.25);}
++  if(ART_M.arenaGlowM)ART_M.arenaGlowM.opacity=.12+.88*t.glow;
++  if(ART_M.prop)ART_M.prop.emissive.setHex(t.glow>.9?0x3a2c1c:t.glow>.6?0x1a120a:0x000000);
++  if(window.__playerMat)window.__playerMat.emissive.setHex(t.glow>.9?0x2c241e:0x000000);
++  if(ART_M.porch)ART_M.porch.material.opacity=.15+.75*t.glow;
++  if(ART_M.ground)ART_M.ground.forEach(g=>g.material.emissive&&g.material.emissive.setHex(t.glow>.9?0x15151c:0));if(ART_M.beamM)ART_M.beamM.opacity=Math.max(0,t.glow-.3)*.55;if(ART_M.glow){ART_M.glow.opacity=Math.max(0,t.glow-.15)*1.1;ART_M.glowMesh.visible=ART_M.glow.opacity>.02}
 +  if(ART_M.sky&&ART_M.skyImg){if(ART_M.sky.material.map)ART_M.sky.material.map.dispose();ART_M.sky.material.map=bandTex(ART_M.skyImg,t.band*256+2,252,[3,1]);ART_M.sky.material.needsUpdate=true}
 +  if(window.__glowPts)window.__glowPts.material.opacity=.25+.6*t.glow;
 +  if(window.__sky)window.__sky.visible=!ART;}
@@ -241,7 +289,16 @@
  // pub sign glow: pulses
  const pubGlow=new T.Sprite(new T.SpriteMaterial({map:GT,color:0xffc35a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6}));
  pubGlow.position.set(-3.25,3.75,6.2);pubGlow.scale.set(6.5,3,1);scene.add(pubGlow);
-@@ -384,13 +460,13 @@
+@@ -336,7 +453,7 @@
+   for(const s of[-1,1]){put(P,sph(.055,8,6),0x15161a,M(s*.13,1.86,.33));put(P,capsule(.13,.3,8),shirt,M(s*.52,1.06,0,0,0,s*.28));put(P,sph(.13,8,6),skin,M(s*.6,.78,0))}
+   put(P,new T.TorusGeometry(.09,.025,6,10,PI),0x6b2b25,M(0,1.71,.33,0,0,PI));
+   const m=new T.Mesh(merge(P,false),worldMat);const grp=new T.Group();grp.add(m);scene.add(grp);return grp}
+-const player=figure(0xd8282e,0xe8b48a,0x2a1d16,0x23283a);player.position.set(-1.2,0,8.2);player.rotation.y=PI*.85;
++const player=figure(0xd8282e,0xe8b48a,0x2a1d16,0x23283a);if(ART){const pm=worldMat.clone();player.children[0].material=pm;window.__playerMat=pm;const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(PORCH.flat(),3));ART_M.porch=new T.Points(pg,new T.PointsMaterial({size:2.2,map:GT,color:0xffc27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}));scene.add(ART_M.porch);applyTod();}player.position.set(-1.2,0,8.2);player.rotation.y=PI*.85;
+ const NPCS=[{g:figure(0x2f8a63,0xc98d66,0xd8d2c6,0x3a3428),side:-1,speed:1.5,name:'Big Mal'},{g:figure(0x3a63b8,0xf0c29e,0x5c3a22,0x22222a,true),side:1,speed:1.8,name:'Shazza'}];
+ NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);
+ const FIGS=[player,...NPCS.map(n=>n.g)];
+@@ -384,13 +501,13 @@
  /* ---------- game state + cards ---------- */
  const G={bank:60,pts:12,inside:null,near:null,dismissed:null,sel:0,trophies:1};
  const PUB=[
@@ -261,7 +318,7 @@
  const DOOR={
    pub:{k:'The Kauri Arms · Pub',t:'Kauri Arms',p:'Pub league night tonight. 3 locals at the board.',b:'Go in'},
    rsa:{k:'Tūī Downs RSA · Club',t:'Tūī Downs RSA',p:'Club night Thursday. Members only until you reach Club level.',b:'Have a look'},
-@@ -413,14 +489,14 @@
+@@ -413,14 +530,14 @@
      <div class="talk" style="border-color:var(--red)">Deano Marsh is propping up the bar. "You the new one? Don't get comfy, mate."<em>Your rival</em></div>
      <button class="btn" data-a="challenge">Challenge ${esc(nick(PUB[G.sel]))}</button><button class="btn ghost" data-a="money">Money match $20</button><button class="btn ghost" data-a="leave">Leave</button>`,'in:pub')}
    else if(id==='rsa'){show(`<span class="board"></span><div class="kick">Inside · Tūī Downs RSA</div><h2>Club night regulars</h2>${rows(RSA)}
@@ -281,7 +338,7 @@
      <div class="talk" style="border-color:var(--red)">The owner backs the pub team. "Win league night and your name goes on the menu board."<em>Local sponsor</em></div>
      <button class="btn" data-a="leave">Back outside</button>`,'in:chip')}
    else if(id==='flat'){const cup=(c,lock)=>`<svg viewBox="0 0 60 70"><path d="M14 6h32v14c0 12-7 20-16 20S14 32 14 20z" fill="${c}"/><path d="M14 10H6c0 9 4 14 10 15M46 10h8c0 9-4 14-10 15" fill="none" stroke="${c}" stroke-width="4"/><rect x="26" y="39" width="8" height="12" fill="${c}"/><rect x="17" y="51" width="26" height="8" rx="2" fill="${lock?'#555':'#3a281c'}"/><rect x="21" y="53" width="18" height="3" fill="${lock?'#777':'#c9a24a'}"/></svg>`;
-@@ -450,7 +526,7 @@
+@@ -450,7 +567,7 @@
  let hintOn=true;function hideHint(){if(hintOn){hintOn=false;$('hint').style.opacity=0}}
  
  /* ---------- ambient chatter ---------- */
@@ -290,10 +347,11 @@
  const bub=$('bubble');let bubT=6,bubNPC=null,bubLeft=0,ci=0;
  
  /* ---------- fps / perf ---------- */
-@@ -493,6 +569,7 @@
+@@ -493,6 +610,8 @@
      if(nearId&&!moving&&!path.length&&G.dismissed!==nearId&&sheet.dataset.state!=='door:'+nearId)doorCard(nearId);
      if(!nearId){if(sheet.dataset.state&&sheet.dataset.state.startsWith('door:'))hideSheet();G.near=null;G.dismissed=null}}
    // ambient
++  if(ART_M.beams)ART_M.beams.forEach((b,i)=>b.rotation.z=Math.sin(tAll*.45)*.05);
 +  if(ART_M.flyer){const u=(tAll*.045)%1,z=14-u*70;ART_M.flyer.position.set(2.2+Math.sin(tAll*.9)*1.6,6.4+Math.sin(tAll*3.1)*.35,z);ART_M.flyer.material.rotation=Math.sin(tAll*3.1)*.12}
    pubGlow.material.opacity=.45+.2*Math.sin(tAll*2.2)+.06*Math.sin(tAll*13.7);
    arenaGlow.material.opacity=.45+.12*Math.sin(tAll*1.3);
