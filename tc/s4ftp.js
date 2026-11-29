@@ -20,15 +20,17 @@
       $id('msgFrom').textContent = story.from; $id('msgAv').textContent = story.from.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); $id('msgSub').textContent = 'Mobile';
       const th = $id('msgThread'), rp = $id('msgReplies'); th.innerHTML = ''; rp.innerHTML = ''; showScreen('msg');
       const d = new Date(); $id('phTime').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
-      let i = 0, t = 0, ty = null; const T = [];
+      let i = 0, t = 0, ty = null, picked = false; const T = []; th.setAttribute('aria-live', 'polite');
+      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
       const bub = (txt, me) => { const b = document.createElement('div'); b.className = 'bub' + (me ? ' me' : ''); b.textContent = txt; th.appendChild(b); th.scrollTop = 1e6; return b; };
-      const step = () => { if (i >= story.lines.length) return; ty = document.createElement('div'); ty.className = 'bub typing'; ty.innerHTML = '<i></i><i></i><i></i>'; th.appendChild(ty); th.scrollTop = 1e6;
+      const step = () => { if (i >= story.lines.length) return; if (still) { while (i < story.lines.length) bub(story.lines[i++]); return; } ty = document.createElement('div'); ty.className = 'bub typing'; ty.innerHTML = '<i></i><i></i><i></i>'; th.appendChild(ty); th.scrollTop = 1e6;
         t = setTimeout(() => { if (ty) ty.remove(); ty = null; bub(story.lines[i++]); tick(); t = setTimeout(step, 160); }, 260 + Math.min(420, story.lines[i].length * 6)); };
       const flush = () => { clearTimeout(t); T.forEach(clearTimeout); if (ty) { ty.remove(); ty = null; } while (i < story.lines.length) bub(story.lines[i++]); };
       const replies = (list, onPick) => { rp.innerHTML = ''; list.forEach(([txt, act]) => { const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = txt; btn.onclick = () => onPick(txt, act); rp.appendChild(btn); }); };
-      replies(story.replies, (txt, act) => { flush(); bub(txt, true); rp.innerHTML = '';
+      // one reply only, locked on the first tap (a double tap can't run the callback twice)
+      replies(story.replies, (txt, act) => { if (picked) return; picked = true; flush(); bub(txt, true); rp.innerHTML = '';
         if (act === 'time') { const s2 = { lines: story.time || [], replies: story.replies.filter(r => r[1] !== 'time') };
-          replies(s2.replies, (t2, a2) => { T.forEach(clearTimeout); s2.lines.forEach(l => { if (![...th.children].some(c => c.textContent === l && !c.classList.contains('me'))) bub(l); }); done(a2); });
+          let p2 = false; replies(s2.replies, (t2, a2) => { if (p2) return; p2 = true; rp.innerHTML = ''; T.forEach(clearTimeout); s2.lines.forEach(l => { if (![...th.children].some(c => c.textContent === l && !c.classList.contains('me'))) bub(l); }); done(a2); });
           s2.lines.forEach((l, k) => T.push(setTimeout(() => bub(l), 300 + k * 450))); }
         else setTimeout(() => done(act), 500); });
       step();
