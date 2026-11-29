@@ -1,0 +1,51 @@
+TOPS pacesim · /home/claude/wt-ps · 300 careers x 156 weeks per profile
+calibration: me +0 bo5 51% | me +5 bo5 61% | me +10 bo5 71% | me -5 bo5 38% | me -10 bo5 27% | me +0 bo9 50% | Worlds at avg 100 (bo9) R1 v95: 62%, R2 v97: 59%, R3 v99: 54%, R4 v101: 48%, R5 v103: 45%, R6 v105: 37%, R7 v107: 33%
+
+beginner (avg 40 -> 75, tau 120) · Palace wait null · longest idle 1 (p75 1, max 1) · dead ends 0/300 · ended at: DPNZ 294, Trans-Tasman 3, Palace 3 · Q-School entries 0
+  Pub           reached 300/300  week 1                matches 0     win entering 35%   leaving 35%
+  Club          reached 300/300  week 7 (6-7)          matches 9     win entering 18%   leaving 29%
+  Opens         reached 300/300  week 23 (20-29)       matches 31    win entering 11%   leaving 41%
+  DPNZ          reached 300/300  week 92 (83-101)      matches 141   win entering 14%   leaving 23%
+  Trans-Tasman  reached 164/300  week 114 (102-136)    matches 169   win entering 12%   leaving 70%
+  Tour Card     reached 0/300    week -                matches -     win entering -     leaving -
+  Palace        reached 3/300    week 128 (116-149)    matches 196   win entering -     leaving -
+
+casual (avg 50 -> 85, tau 100) · Palace wait 14 (p75 21, max 49) · longest idle 1 (p75 1, max 49) · dead ends 1/300 [broke at DPNZ] · ended at: DPNZ 132, Trans-Tasman 8, Palace 160 · Q-School entries 0
+  Worlds: 62 played, match win 13%, median rounds won 0
+  Pub           reached 300/300  week 1                matches 0     win entering 58%   leaving 59%
+  Club          reached 300/300  week 5 (4-6)          matches 8     win entering 40%   leaving 44%
+  Opens         reached 300/300  week 12 (10-14)       matches 20    win entering 26%   leaving 46%
+  DPNZ          reached 300/300  week 40 (34-47)       matches 70    win entering 21%   leaving 47%
+  Trans-Tasman  reached 300/300  week 60 (46-83)       matches 100   win entering 37%   leaving 44%
+  Tour Card     reached 0/300    week -                matches -     win entering -     leaving -
+  Palace        reached 191/300  week 117 (98-134)     matches 189   win entering 13%   leaving -
+
+average (avg 60 -> 95, tau 90) · Palace wait 30 (p75 41, max 51) · longest idle 35 (p75 42, max 51) · dead ends 1/300 [broke at DPNZ] · ended at: DPNZ 1, Trans-Tasman 1, Palace 298 · Q-School entries 0
+  Worlds: 368 played, match win 25%, median rounds won 0
+  Pub           reached 300/300  week 1                matches 0     win entering 77%   leaving 77%
+  Club          reached 300/300  week 4 (3-4)          matches 7     win entering 60%   leaving 60%
+  Opens         reached 300/300  week 8 (7-9)          matches 17    win entering 50%   leaving 60%
+  DPNZ          reached 300/300  week 17 (14-20)       matches 37    win entering 32%   leaving 64%
+  Trans-Tasman  reached 300/300  week 25 (22-30)       matches 51    win entering 47%   leaving 58%
+  Tour Card     reached 0/300    week -                matches -     win entering -     leaving -
+  Palace        reached 300/300  week 63 (53-76)       matches 118   win entering 25%   leaving -
+
+good (avg 70 -> 102, tau 80) · Palace wait 23 (p75 30, max 51) · longest idle 42 (p75 46, max 51) · dead ends 0/300 · ended at: Palace 300 · Q-School entries 0
+  Worlds: 584 played, match win 37%, median rounds won 0
+  Pub           reached 300/300  week 1                matches 0     win entering 90%   leaving 90%
+  Club          reached 300/300  week 3 (3-4)          matches 6     win entering 75%   leaving 75%
+  Opens         reached 300/300  week 7 (6-7)          matches 15    win entering 70%   leaving 72%
+  DPNZ          reached 300/300  week 11 (10-13)       matches 29    win entering 47%   leaving 71%
+  Trans-Tasman  reached 300/300  week 18 (17-20)       matches 42    win entering 59%   leaving 68%
+  Tour Card     reached 0/300    week -                matches -     win entering -     leaving -
+  Palace        reached 300/300  week 31 (23-38)       matches 70    win entering 37%   leaving -
+
+david (avg 80 -> 110, tau 60) · Palace wait 35 (p75 38, max 41) · longest idle 47 (p75 48, max 51) · dead ends 0/300 · ended at: Palace 300 · Q-School entries 0
+  Worlds: 600 played, match win 55%, median rounds won 1
+  Pub           reached 300/300  week 1                matches 0     win entering 96%   leaving 96%
+  Club          reached 300/300  week 3 (3-3)          matches 6     win entering 87%   leaving 87%
+  Opens         reached 300/300  week 6 (5-6)          matches 14    win entering 87%   leaving 86%
+  DPNZ          reached 300/300  week 8 (8-10)         matches 25    win entering 67%   leaving 80%
+  Trans-Tasman  reached 300/300  week 13 (12-15)       matches 38    win entering 75%   leaving 79%
+  Tour Card     reached 0/300    week -                matches -     win entering -     leaving -
+  Palace        reached 300/300  week 17 (14-20)       matches 47    win entering 55%   leaving -
