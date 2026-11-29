@@ -1,0 +1,266 @@
+/* TOPS Season 4 · THE LIVING CIRCUIT, Career's data and rules (Experience handoff wip/s4/living-circuit/HANDOFF.md, Producer 29 Nov 20:04).
+   Behind ?s4=1: without the flag nothing here runs in the page. Pure functions (Node-testable, no DOM, no randomness) + a small page glue.
+
+   Rule for all four: everything shown comes from real saves and results. Nothing is staged, nothing rigs a draw, nothing changes a throw.
+   This file never touches the Circuit's calendar, draw, opponents or the throw: it only reads results after a match is over.
+
+   1 MATCH LOG (the source of every number): one compact line per Circuit match, appended after the match (k.mlog, last 400 kept):
+       { wk, ev, evn, lvl, rd, opp, oa, ma, lg:[me, them], won, hc, co, bl, t180, fmt, fin, sets?, mate? }
+       (pairs: opp is "A & B", mate your partner, the averages your side's and theirs)
+       wk = Circuit week the match was played in; rd = round code (G, L16, QF, SF, F ...); oa / ma = their / your 3-dart average (x01 only,
+       null in cricket / killer); hc = your highest checkout in the match; co = the checkout that won the last leg (if you won it);
+       bl = your best leg in darts (x01, won legs); fin = the event's finish code if this match ended your event.
+   2 THE BACK PAGE: buildEdition(k, week, ctx) -> { week, lead, stories[], form[3], ticker[4..8] } from that week's log lines.
+       Story order: your final or semi > an upset (average gap 8+, the lower average won) > a rival line (an existing rivalry only) >
+       a record broken (your own: best leg, highest checkout, most 180s in a match, best match average) > your other results.
+       Every number in the copy is read from the match log. Quotes come only from the game's own locals (never from an opponent: some
+       opponents carry real players' names, and nobody real gets words put in their mouth).
+   3 RIVALS (made from results, never assigned): updateRivals(state, log) -> { nemesis, banker, shadow } (at most one of each, one kind
+       per opponent). Nemesis: 4+ meetings and they lead by 2+. Banker: 4+ meetings and you've won 80%+. Shadow: met in 4+ consecutive
+       events. A rivalry ends when its rule has been false for 6 meetings in a row (Shadow: 4 events apart). Singles only (x01, sets,
+       cricket); pairs and killer nights aren't head-to-heads.
+   4 HALL OF FAME: hallOfFame(rows, me) from the mates' shared season rows (tops_history; S3 once it's in a readable view) plus your own
+       save: mates[] with seasons, frame, and the records (best leg, most titles, highest checkout, furthest at the Worlds, most 180s in a
+       season), each with holder and season. A field nobody has data for shows no record (never a guess).
+   5 FIRST NIGHT BACK: s3Summary(career) = { name, level, levelName, titles, bestLeg, n180, worldsFurthest } from the Season 3 save, and
+       firstNight(save) / markFirstNight(save): shown once per account (save.s4.firstNightSeen). */
+(function (root) {
+  'use strict';
+  const FIN_RANK = { W: 9, F: 8, SF: 7, QF: 6, L16: 5, L32: 4, L64: 3, L128: 2, G: 1 };
+  const FIN_NAME = { W: 'Winner', F: 'Runner-up', SF: 'Semi-final', QF: 'Quarter-final', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128', G: 'Group stage' };
+  const RD_NAME = { F: 'final', SF: 'semi-final', QF: 'quarter-final', L16: 'last 16', L32: 'last 32', L64: 'last 64', L128: 'last 128', G: 'group game' };
+  const LEVEL_NAME = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'];
+  const LOG_MAX = 400, ED_MAX = 8;
+  const H2H_FMT = { x01: 1, sets: 1, legs: 1, cricket: 1 };
+  const r1 = x => x == null || !isFinite(x) ? null : Math.round(x * 10) / 10;
+  const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1);
+  // a stable pick: the same week and story always reads the same (no Math.random anywhere in this file)
+  const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  const pick = (arr, seed) => arr[hash(seed) % arr.length];
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? String(v[k]) : m);
+  // nickname slot: a quoted nickname if the name has one ("Pete 'The Plumber'"), a known short form, else the first name
+  const NICK = { 'Big Mal': 'Big Mal', 'Pete the Plumber': 'The Plumber', 'Dave Hurring': 'Davo', 'Shazza': 'Shazza' };
+  const nick = n => { if (!n) return ''; if (/ & /.test(n)) return String(n).split(' & ').map(nick).join(' and '); const q = /'([^']+)'/.exec(n); if (q) return q[1]; if (NICK[n]) return NICK[n]; return String(n).split(' ')[0]; };
+  const surname = n => { const p = String(n || '').replace(/'[^']*'/g, '').trim().split(/\s+/); return p.length > 1 ? p[p.length - 1] : p[0] || ''; };
+
+  /* ---------- 1 match log ---------- */
+  function logMatch(k, m) {
+    if (!k || !m) return null;
+    const line = { wk: m.wk | 0, ev: m.ev, evn: m.evn || m.ev, lvl: m.lvl | 0, rd: m.rd || '', opp: m.opp || 'Opponent', oa: r1(m.oa), ma: r1(m.ma), lg: [m.lg[0] | 0, m.lg[1] | 0], won: m.won ? 1 : 0,
+      hc: m.hc > 0 ? m.hc | 0 : 0, co: m.co > 0 ? m.co | 0 : 0, bl: m.bl > 0 && m.bl < 99 ? m.bl | 0 : 0, t180: m.t180 | 0, fmt: m.fmt || 'x01' };
+    if (m.fin) line.fin = m.fin; if (m.sets) line.sets = [m.sets[0] | 0, m.sets[1] | 0]; if (m.mate) line.mate = m.mate;
+    k.mlog = (k.mlog || []).concat(line).slice(-LOG_MAX); return line;
+  }
+  const evKey = l => l.wk + ':' + l.ev;
+  const isH2H = l => !!H2H_FMT[l.fmt || 'x01'] && !/ & /.test(l.opp || '');
+
+  /* ---------- 3 rivals ---------- */
+  function oppStats(log) {
+    const by = {}; const evs = []; const evIdx = {};
+    log.forEach(l => { const key = evKey(l); if (evIdx[key] == null) { evIdx[key] = evs.length; evs.push(key); } });
+    log.forEach((l, i) => { if (!isH2H(l)) return; const o = by[l.opp] = by[l.opp] || { opp: l.opp, n: 0, w: 0, l: 0, lw: 0, ll: 0, bestMe: null, bestThem: null, meets: [], evs: [] };
+      o.n++; if (l.won) o.w++; else o.l++; o.lw += l.lg[0]; o.ll += l.lg[1];
+      if (l.ma != null) o.bestMe = Math.max(o.bestMe == null ? -1 : o.bestMe, l.ma); if (l.oa != null) o.bestThem = Math.max(o.bestThem == null ? -1 : o.bestThem, l.oa);
+      o.meets.push(i); const ei = evIdx[evKey(l)]; if (o.evs[o.evs.length - 1] !== ei) o.evs.push(ei); });
+    return { by, nEv: evs.length };
+  }
+  // the longest run of consecutive events (in your own event order) with a meeting, and the run that is still going
+  const runs = (evs, nEv) => { let best = 0, cur = 0, prev = -2; evs.forEach(e => { cur = e === prev + 1 ? cur + 1 : 1; best = Math.max(best, cur); prev = e; }); const live = evs.length && evs[evs.length - 1] === nEv - 1 ? cur : 0; return { best, live, since: evs.length ? nEv - 1 - evs[evs.length - 1] : nEv }; };
+  const RULE = {
+    nemesis: o => o.n >= 4 && o.l - o.w >= 2,
+    banker: o => o.n >= 4 && o.w / o.n >= 0.8,
+    shadow: (o, nEv) => runs(o.evs, nEv).live >= 4 };
+  const STRENGTH = { nemesis: o => (o.l - o.w) * 100 + o.n, banker: o => o.w / o.n * 1000 + o.n, shadow: (o, nEv) => runs(o.evs, nEv).live * 100 + o.n };
+  function rivalRecord(o, kind, log, since) {
+    const last5 = o.meets.slice(-5).reverse().map(i => { const l = log[i]; return { event: l.evn, res: l.won ? 'W' : 'L', score: (l.sets ? l.sets : l.lg).join('–'), note: noteOf(l) }; });
+    return { oppId: o.opp, kind, since, h2h: { w: o.w, l: o.l }, legs: { w: o.lw, l: o.ll }, bestAvgMe: o.bestMe, bestAvgThem: o.bestThem, last5, miss: 0 };
+  }
+  const noteOf = l => l.rd === 'F' ? (l.won ? 'won the final' : 'lost the final') : l.co >= 100 ? l.co + ' checkout' : l.bl && l.bl <= 18 ? l.bl + '-dart leg' : l.ma != null && l.oa != null ? 'avg ' + f1(l.ma) + ' v ' + f1(l.oa) : (RD_NAME[l.rd] || '');
+  // state: the previous { nemesis, banker, shadow } (or null); log: the whole match log. Returns the new state (pure).
+  function updateRivals(state, log) {
+    log = log || []; const prev = state || {}; const { by, nEv } = oppStats(log); const last = log[log.length - 1]; const out = { nemesis: null, banker: null, shadow: null };
+    const taken = new Set();
+    // keep the rivalries that are still true; one whose rule is false counts misses: a meeting (or, for a shadow, an event apart)
+    ['nemesis', 'banker', 'shadow'].forEach(kind => { const r = prev[kind]; if (!r) return; const o = by[r.oppId]; if (!o) return;
+      let miss = r.miss || 0;
+      if (kind === 'shadow') { const rr = runs(o.evs, nEv); miss = rr.since; if (miss >= 4) return; }
+      else if (RULE[kind](o, nEv)) miss = 0;
+      else if (last && last.opp === r.oppId && isH2H(last) && (r.lastMeet == null || r.lastMeet !== log.length - 1)) { miss = (r.miss || 0) + 1; if (miss >= 6) return; }
+      const rec = rivalRecord(o, kind, log, r.since); rec.miss = miss; rec.lastMeet = o.meets[o.meets.length - 1]; rec.sledged = r.sledged || []; out[kind] = rec; taken.add(r.oppId); });
+    // fill an empty kind with the strongest opponent who meets the rule now. One kind per opponent, the stronger story wins: a Shadow
+    // who becomes your Nemesis or Banker moves up (and the Shadow slot is filled again from whoever qualifies)
+    const KINDS = ['nemesis', 'banker', 'shadow'], held = opp => KINDS.findIndex(kd => out[kd] && out[kd].oppId === opp);
+    KINDS.forEach((kind, ki) => { if (out[kind]) return;
+      const c = Object.values(by).filter(o => { const h = held(o.opp); return (h < 0 || h > ki) && RULE[kind](o, nEv); }).sort((a, b) => STRENGTH[kind](b, nEv) - STRENGTH[kind](a, nEv) || (a.opp < b.opp ? -1 : 1))[0];
+      if (!c) return; const h = held(c.opp); if (h > ki) out[KINDS[h]] = null;
+      const at = log[c.meets[c.meets.length - 1]]; const rec = rivalRecord(c, kind, log, { event: at.evn, week: at.wk }); rec.lastMeet = c.meets[c.meets.length - 1]; rec.sledged = []; out[kind] = rec; });
+    if (!out.shadow) { const c = Object.values(by).filter(o => held(o.opp) < 0 && RULE.shadow(o, nEv)).sort((a, b) => STRENGTH.shadow(b, nEv) - STRENGTH.shadow(a, nEv) || (a.opp < b.opp ? -1 : 1))[0];
+      if (c) { const at = log[c.meets[c.meets.length - 1]]; const rec = rivalRecord(c, 'shadow', log, { event: at.evn, week: at.wk }); rec.lastMeet = c.meets[c.meets.length - 1]; rec.sledged = []; out.shadow = rec; } }
+    return out; }
+  const rivalOf = (state, opp) => state ? ['nemesis', 'banker', 'shadow'].map(k => state[k]).find(r => r && r.oppId === opp) || null : null;
+
+  // walk-on sledges, keyed by kind and the recent result; no line repeats within 5 meetings (rival.sledged keeps the last 5 picks)
+  const SLEDGE = {
+    nemesis: { wonLast: ['Lucky last time. Won’t happen twice.', 'Enjoy that one? It’s the only one you’re getting.', 'You beat me once. Write it down, it’s rare.', 'Last time was a fluke and we both know it.', 'Go on then. Do it again.', 'I’ve been waiting for this one.'],
+      lostLast: ['Here for another lesson?', 'Same again, is it?', 'You know how this ends.', 'I could throw these left-handed against you.', 'Back for more. Brave.', 'Pull up a stool, this won’t take long.'],
+      streak: ['How many is that now? I’ve lost count.', 'You ever beaten me twice running? Didn’t think so.', 'I’ve got your number. Literally.', 'Same result, different night.', 'Tell you what, I’ll give you a start.', 'Getting a bit one-sided, this.'] },
+    banker: { wonLast: ['Not tonight, mate. Not tonight.', 'I’ve been practising. Just for you.', 'Every streak ends somewhere.', 'Your luck runs out eventually.', 'I’ve watched the tape. All of it.', 'Tonight’s different.'],
+      lostLast: ['You again. Brilliant.', 'Go easy, eh?', 'Can we just call it now?', 'I drew you. Course I did.', 'Thought I’d dodged you this week.', 'Right. Let’s get it over with.'],
+      streak: ['I’m due one. Surely.', 'Mum says I’ll get you one day.', 'Who keeps putting us together?', 'I’m starting to take this personally.', 'One day, mate. One day.', 'Keep a seat warm for me at the bar.'] },
+    shadow: { wonLast: ['Here we go again.', 'Every week, it’s you.', 'Starting to think you follow me round.', 'We should car-pool at this rate.', 'Same draw, same face.', 'Fancy seeing you here.'],
+      lostLast: ['Back again, are we?', 'You and me, every bloody week.', 'They must love this one.', 'Couldn’t get enough last week?', 'Getting used to your walk-on music.', 'Long time no see. A week, wasn’t it?'],
+      streak: ['At this point we’re flatmates.', 'Do they only have two of us on the list?', 'Our usual, then.', 'This rivalry’s got legs.', 'Same time next week?', 'I’ll save you a stool.'] } };
+  function sledgeFor(rival, log) {
+    if (!rival || !SLEDGE[rival.kind]) return null; const ms = (log || []).filter(l => l.opp === rival.oppId && isH2H(l)); const a = ms[ms.length - 1], b = ms[ms.length - 2];
+    const key = a && b && a.won === b.won ? 'streak' : a && a.won ? 'wonLast' : 'lostLast'; const pool = SLEDGE[rival.kind][key]; const used = (rival.sledged || []).filter(x => x.k === key).map(x => x.i);
+    let i = hash(rival.oppId + '|' + ms.length + '|' + key) % pool.length; for (let n = 0; n < pool.length && used.includes(i); n++) i = (i + 1) % pool.length;
+    rival.sledged = (rival.sledged || []).concat({ k: key, i }).slice(-5); return { text: pool[i], key, who: rival.oppId }; }
+
+  /* ---------- 2 the Back Page ---------- */
+  // records you hold before this week (your own, from the log)
+  function bests(lines) { const b = { bl: 0, hc: 0, t180: 0, ma: null };
+    lines.forEach(l => { if (l.bl && (!b.bl || l.bl < b.bl)) b.bl = l.bl; if (l.hc > b.hc) b.hc = l.hc; if (l.t180 > b.t180) b.t180 = l.t180; if (l.ma != null && (b.ma == null || l.ma > b.ma)) b.ma = l.ma; }); return b; }
+  const QUOTE_WHO = ['Jonno, Kauri Arms skipper', 'Shazza, Kauri Arms', 'Mack, behind the bar at the Kauri', 'A regular at the Kauri Arms'];
+  const Q = {
+    finalW: ['Shouted the bar, didn’t they. Fair enough too.', 'Told everyone they had it in them. Nobody listened.', 'Best night we’ve had in here in years.', 'The trophy’s going on the shelf behind the taps. Nobody touches it.'],
+    finalL: ['Gutted for them. Next time.', 'So close you could smell it.', 'Runner-up’s still a cheque. Drinks are on them.', 'One dart. That’s all it was.'],
+    semiW: ['Into the final. Somebody ring their mum.', 'Never in doubt. Well, a bit in doubt.', 'Big one next week. Early night, I reckon.'],
+    semiL: ['Close, mate. Really close.', 'Ran out of darts at the end there.', 'They’ll be back. You can see it.'],
+    upsetW: ['Nobody gave them a hope. Nobody.', 'Averages don’t win matches. Doubles do.', 'Ugly, but it counts the same.'],
+    upsetL: ['Threw better and still lost. That’s darts.', 'Can’t buy a double some nights.', 'Better player on the night lost. Happens.'],
+    rival: ['Those two again. Get the popcorn.', 'Bit of history there. You can feel it.', 'They don’t buy each other drinks, put it that way.'],
+    record: ['Never seen them throw like that.', 'Someone frame that scorecard.', 'Talk of the bar all night, that.'],
+    win: ['Job done.', 'Steady night. No complaints.', 'Kept their head when it mattered.'], loss: ['Not their night.', 'Plenty more darts to throw this season.', 'Back on the practice board this week.'] };
+  // never a player in the story (Shazza drinks at the Kauri and also throws there): the quote comes from someone who wasn't on the oche
+const quote = (kind, seed, players) => { const not = (players || []).map(p => String(p).split(' ')[0].toLowerCase()); const pool = QUOTE_WHO.filter(w => !not.includes(w.split(/[ ,]/)[0].toLowerCase())); return { who: pick(pool.length ? pool : QUOTE_WHO.slice(-1), seed + '|who'), text: pick(Q[kind] || Q.win, seed + '|q') }; };
+  const score = l => (l.sets ? l.sets : l.lg).join('–'), unit = l => l.sets ? 'sets' : (l.fmt === 'cricket' ? 'legs of cricket' : 'legs');
+  const avgLine = l => l.ma != null && l.oa != null ? `averaging ${f1(l.ma)} to ${f1(l.oa)}` : (l.fmt === 'cricket' ? 'at cricket' : '');
+  function storyOf(kind, l, ctx, extra) {
+    const meN = (ctx.name || 'You') + (l.mate ? ' and ' + l.mate : ''); const v = { me: meN, meNick: l.mate ? nick(ctx.name || 'You') + ' and ' + nick(l.mate) : nick(ctx.name || 'You'), opp: l.opp, oppNick: nick(l.opp), oppSur: surname(l.opp), ev: String(l.evn || '').replace(/^The /, ''), rd: RD_NAME[l.rd] || 'match', s: score(l), u: unit(l),
+      ma: f1(l.ma), oa: f1(l.oa), co: l.co, hc: l.hc, bl: l.bl, t: l.t180, avg: avgLine(l) }; const seed = l.wk + '|' + l.ev + '|' + l.rd + '|' + kind;
+    let H, SF, B, qk = kind, photo = 'p_bigmal';
+    if (kind === 'final' || kind === 'semi') { photo = 'p_lead';
+      if (kind === 'final' && l.won) { H = ['{meNick} lifts the {ev}', '{me} wins the {ev}', 'Champion: {meNick} takes the {ev}']; SF = '{me} beat {opp} {s} in the final of the {ev}.'; qk = 'finalW'; }
+      else if (kind === 'final') { H = ['Heartbreak for {meNick} in the {ev} final', '{oppNick} denies {meNick} the {ev}', 'So close: {meNick} runner-up at the {ev}']; SF = '{opp} won the {ev} final {s} against {me}.'.replace('{s}', l.lg.slice().reverse().join('–')); qk = 'finalL'; }
+      else if (l.won) { H = ['{meNick} into the {ev} final', '{meNick} books a final spot', 'Final bound: {meNick} sees off {oppNick}']; SF = '{me} beat {opp} {s} in the semi-final of the {ev}.'; qk = 'semiW'; }
+      else { H = ['{meNick} out in the {ev} semis', 'Semi-final exit for {meNick}', '{oppNick} ends {meNick}’s {ev} run']; SF = '{opp} beat {me} {s2} in the semi-final of the {ev}.'; qk = 'semiL'; v.s2 = l.lg.slice().reverse().join('–'); } }
+    else if (kind === 'upset') { const iWon = !!l.won; H = iWon ? ['Against the odds: {meNick} beats {oppNick}', '{meNick} wins ugly against {oppNick}', 'Upset at the {ev}'] : ['{oppNick} steals it from {meNick}', 'Averages don’t lie, scores do', 'Upset at the {ev}: {oppNick} edges {meNick}'];
+      SF = iWon ? '{me} beat {opp} {s} at the {ev} despite averaging {ma} to {oppNick}’s {oa}.' : '{opp} beat {me} {s} at the {ev} despite averaging {oa} to {me}’s {ma}.'; if (!iWon) v.s = l.lg.slice().reverse().join('–'); qk = iWon ? 'upsetW' : 'upsetL'; }
+    else if (kind === 'rival') { photo = 'p_tl_rival'; const r = extra.rival; v.w = r.h2h.w; v.l = r.h2h.l; v.kind = r.kind === 'nemesis' ? 'nemesis' : r.kind === 'banker' ? 'favourite opponent' : 'shadow';
+      H = l.won ? ['{meNick} gets one back on {oppNick}', 'Round {n} to {meNick}', '{oppNick} again, and {meNick} again'] : ['{oppNick} does it again', '{oppNick} has {meNick}’s number', 'Round {n} to {oppNick}']; v.n = r.h2h.w + r.h2h.l;
+      SF = l.won ? '{me} beat {opp} {s} at the {ev}. Head to head: {w}–{l}.' : '{opp} beat {me} {s2} at the {ev}. Head to head: {w}–{l}.'; v.s2 = l.lg.slice().reverse().join('–'); qk = 'rival'; }
+    else if (kind === 'record') { const r = extra.rec; v.rv = r.v; v.rp = r.prev;
+      H = { bl: ['A {rv}-dart leg for {meNick}', 'Career best: {rv} darts'], hc: ['{rv} out! {meNick}’s best finish yet', 'A {rv} checkout to remember'], t180: ['{rv} maximums in one match', 'One hundred and eighty, {rv} times'], ma: ['{meNick} averages {rv}, a career best', 'Best night yet: {rv} average'] }[r.k];
+      SF = { bl: '{me} won a leg in {rv} darts against {opp} at the {ev}, beating a best of {rp}.', hc: '{me} checked out {rv} against {opp} at the {ev}, a new best (was {rp}).', t180: '{me} hit {rv} 180s against {opp} at the {ev}, a new match best (was {rp}).', ma: '{me} averaged {rv} against {opp} at the {ev}, beating a best of {rp}.' }[r.k];
+      if (r.prev == null || r.prev === 0) SF = SF.replace(/, beating a best of \{rp\}\.|, a new best \(was \{rp\}\)\.|, a new match best \(was \{rp\}\)\./, ', a first.'); qk = 'record'; }
+    else { H = l.won ? ['{meNick} through at the {ev}', '{meNick} beats {oppNick}', 'Win for {meNick} at the {ev}'] : ['{oppNick} too good for {meNick}', '{meNick} beaten at the {ev}', 'Loss at the {ev}']; SF = l.won ? '{me} beat {opp} {s} in the {rd} of the {ev}.' : '{opp} beat {me} {s2} in the {rd} of the {ev}.'; v.s2 = l.lg.slice().reverse().join('–'); qk = l.won ? 'win' : 'loss'; }
+    const body = [], s2 = l.lg.slice().reverse().join('–'), sc = l.sets ? ' in sets' : l.fmt === 'cricket' ? ' at cricket' : '';
+    const avs = l.ma != null && l.oa != null; v.s2 = s2;
+    if (kind !== 'upset' || !avs) body.push(fill(l.won ? '{me} won it {s}' + sc + (avs ? ', averaging {ma} to {oppNick}\u2019s {oa}.' : '.') : '{oppNick} won it {s2}' + sc + (avs ? ', averaging {oa} to {me}\u2019s {ma}.' : '.'), v));
+    const mx = Math.max(l.lg[0], l.lg[1]), mn = Math.min(l.lg[0], l.lg[1]); if (!l.sets && mx > 1 && mn === mx - 1) body.push('It went to a deciding leg.');
+    if (l.won && l.co) body.push(fill('{me} finished it on {co}.', v)); else if (l.hc) body.push(fill('{me}\u2019s best finish of the night: {hc}.', v));
+    if (l.bl && l.won && body.length < 3) body.push(fill('{me}\u2019s quickest leg: {bl} darts.', v)); if (l.t180 && body.length < 3) body.push(fill(l.t180 === 1 ? 'One 180 from {me}.' : '{t} 180s from {me}.', v));
+    const b2 = body.filter(Boolean).slice(0, 3); if (b2.length < 2) b2.push(fill('{ev}, {rd}.', v).replace(/^./, c => c.toUpperCase()));
+    return { kind: kind === 'final' || kind === 'semi' ? 'win' : kind === 'result' ? 'win' : kind, sub: kind, headline: fill(pick(H, seed + '|h'), v), standfirst: fill(SF, v), body: b2, quote: quote(qk, seed, [l.opp]), photo, players: [ctx.name || 'You', l.opp], src: { wk: l.wk, ev: l.ev, rd: l.rd } }; }
+  // ctx: { name, next: 'Next fixture text', prev: the previous edition (for the form arrows), rivals: the live rival state (else rebuilt from the log) }
+  function buildEdition(k, week, ctx) {
+    ctx = ctx || {}; const log = (k && k.mlog) || []; const wkL = log.filter(l => l.wk === week); if (!wkL.length) return null;
+    const before = log.filter(l => l.wk < week), rv = ctx.rivals || updateRivals(null, log.filter(l => l.wk <= week)), used = new Set(), cand = [];
+    const add = (kind, l, extra) => { const id = log.indexOf(l); if (used.has(id + '|' + kind)) return; cand.push({ kind, l, extra }); };
+    wkL.filter(l => l.rd === 'F' || l.rd === 'SF').forEach(l => add(l.rd === 'F' ? 'final' : 'semi', l));
+    wkL.filter(l => l.ma != null && l.oa != null && Math.abs(l.ma - l.oa) >= 8 && (l.won ? l.ma < l.oa : l.ma > l.oa)).forEach(l => add('upset', l));
+    wkL.forEach(l => { const r = rivalOf(rv, l.opp); if (r && isH2H(l)) add('rival', l, { rival: r }); });
+    { let b = bests(before); wkL.forEach(l => { const recs = [];
+        if (l.bl && (!b.bl || l.bl < b.bl)) recs.push({ k: 'bl', v: l.bl, prev: b.bl || null }); if (l.hc >= 40 && l.hc > b.hc) recs.push({ k: 'hc', v: l.hc, prev: b.hc || null });
+        if (l.t180 >= 2 && l.t180 > b.t180) recs.push({ k: 't180', v: l.t180, prev: b.t180 || null }); if (l.ma != null && before.length >= 3 && (b.ma == null || l.ma > b.ma)) recs.push({ k: 'ma', v: f1(l.ma), prev: b.ma != null ? f1(b.ma) : null });
+        if (recs.length) add('record', l, { rec: recs[0] }); b = bests(before.concat(wkL.slice(0, wkL.indexOf(l) + 1))); }); }
+    wkL.forEach(l => add('result', l));
+    // one story per match (its best angle), in priority order; then the newest first within a kind
+    const PR = { final: 0, semi: 1, upset: 2, rival: 3, record: 4, result: 5 }, seen = new Set(), picks = [];
+    cand.sort((a, b) => PR[a.kind] - PR[b.kind] || log.indexOf(b.l) - log.indexOf(a.l)).forEach(c => { const id = log.indexOf(c.l); if (seen.has(id)) return; seen.add(id); picks.push(c); });
+    const stories = picks.slice(0, 4).map(c => storyOf(c.kind, c.l, ctx, c.extra || {}));
+    // form: the top 3 by average over their last 5 matches (x01 matches against you; your own too; 3+ matches to qualify, topped up from the
+    // rest when fewer qualify), with an arrow against last edition
+    const avgs = {}; log.filter(l => l.wk <= week && l.ma != null && l.oa != null && !/ & /.test(l.opp)).forEach(l => { (avgs[ctx.name || 'You'] = avgs[ctx.name || 'You'] || []).push(l.ma); (avgs[l.opp] = avgs[l.opp] || []).push(l.oa); });
+    const prevRank = {}; ((ctx.prev && ctx.prev.form) || []).forEach((f, i) => { prevRank[f.name] = i; });
+    const form = Object.entries(avgs).map(([name, a]) => { const t = a.slice(-5); return { name, avg: r1(t.reduce((s, x) => s + x, 0) / t.length), n: t.length, you: name === (ctx.name || 'You') }; })
+      .sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.avg - a.avg || b.n - a.n || (a.name < b.name ? -1 : 1)).slice(0, 3).map((f, i) => Object.assign(f, { move: prevRank[f.name] == null ? 'new' : prevRank[f.name] > i ? 'up' : prevRank[f.name] < i ? 'down' : 'same' }));
+    // ticker: the week's results, your rivals' head-to-heads, season lines from the log, the next fixture
+    const tk = wkL.map(l => `${l.evn} ${RD_NAME[l.rd] || ''}: ${l.won ? 'W' : 'L'} ${score(l)} v ${l.opp}${l.ma != null ? ' (avg ' + f1(l.ma) + ')' : ''}`.replace(/\s+:/, ':'));
+    ['nemesis', 'banker', 'shadow'].forEach(kd => { const r = rv[kd]; if (r) tk.push(`${kd === 'nemesis' ? 'Nemesis' : kd === 'banker' ? 'Banker' : 'Shadow'}: ${r.oppId} · ${r.h2h.w}–${r.h2h.l}`); });
+    const upto = log.filter(l => l.wk <= week), w = upto.filter(l => l.won).length, bb = bests(upto);
+    tk.push(`Season so far: ${w} win${w === 1 ? '' : 's'} from ${upto.length}`); if (bb.bl) tk.push(`Best leg so far: ${bb.bl} darts`); if (bb.hc) tk.push(`Highest checkout so far: ${bb.hc}`);
+    if (ctx.next) tk.unshift('Next up: ' + ctx.next);
+    const ticker = tk.slice(0, 8);
+    return { week, lead: stories[0], stories: stories.slice(1, 4), form, ticker }; }
+  // keep the last 8 editions (newest last); one per week
+  function pushEdition(k, ed) { if (!k || !ed) return null; k.gazette = (k.gazette || []).filter(e => e.week !== ed.week).concat(ed).slice(-ED_MAX); k.gazetteNew = ed.week; return ed; }
+
+  /* ---------- 4 Hall of Fame ---------- */
+  const slug = n => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // rows: [{ who, season, tier, title, best_leg, matches, t180?, hf?, titles?, worlds? }]; me: { name, current: <season number>, seasons: [{ s, level, titles, bestLeg, n180, hiCheckout, worldsFurthest }] }
+  function hallOfFame(rows, me) {
+    me = me || {}; const by = {};
+    (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const m = by[slug(r.who)] = by[slug(r.who)] || { id: slug(r.who), name: r.who, head: null, seasons: [] };
+      m.seasons.push({ s: r.season | 0, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || null }); });
+    if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
+      (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([, v]) => v != null))); if (i >= 0) m.seasons[i] = row; else m.seasons.push(row); }); }
+    const mates = Object.values(by); mates.forEach(m => m.seasons.sort((a, b) => a.s - b.s));
+    // records: the holder and the season; ties go to the earlier season, then the name
+    const all = []; mates.forEach(m => m.seasons.forEach(s => all.push({ m, s })));
+    const best = (key, val, better, label, fmt) => { const c = all.filter(x => val(x.s) != null); if (!c.length) return null; c.sort((a, b) => better(val(a.s), val(b.s)) || a.s.s - b.s.s || (a.m.name < b.m.name ? -1 : 1)); const t = c[0]; return { key, label, value: fmt ? fmt(val(t.s)) : val(t.s), holder: t.m.name, holderId: t.m.id, season: t.s.s }; };
+    const records = [
+      best('bestLeg', s => s.bestLeg, (a, b) => a - b, 'Best leg', v => v + ' darts'),
+      best('titles', s => s.titles, (a, b) => b - a, 'Most titles in a season'),
+      best('hiCheckout', s => s.hiCheckout, (a, b) => b - a, 'Highest checkout'),
+      best('worlds', s => s.worldsFurthest ? FIN_RANK[s.worldsFurthest] : null, (a, b) => b - a, 'Furthest at the Worlds', v => FIN_NAME[Object.keys(FIN_RANK).find(k => FIN_RANK[k] === v)]),
+      best('n180', s => s.n180, (a, b) => b - a, 'Most 180s in a season')].filter(Boolean);
+    const holds = new Set(records.map(r => r.holderId)), cur = me.current | 0;
+    mates.forEach(m => { const finished = m.seasons.filter(s => s.s !== cur || !m.you); const champ = m.seasons.some(s => s.worldsFurthest === 'W'), wf = m.seasons.some(s => s.worldsFurthest === 'F');
+      m.earned = champ ? 'gold' : (holds.has(m.id) || wf) ? 'silver' : finished.length ? 'bronze' : null;
+      m.frame = m.you && cur && m.seasons.some(s => s.s === cur) ? 'live' : m.earned; m.records = records.filter(r => r.holderId === m.id).map(r => r.key); });
+    mates.sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || ({ gold: 3, silver: 2, bronze: 1 }[b.earned] || 0) - ({ gold: 3, silver: 2, bronze: 1 }[a.earned] || 0) || (a.name < b.name ? -1 : 1));
+    return { mates, records, missing: ['titles', 'hiCheckout', 'worlds', 'n180'].filter(k => !all.some(x => x.s[k === 'worlds' ? 'worldsFurthest' : k] != null)) }; }
+
+  /* ---------- 5 first night back ---------- */
+  // c: the career save (save.career) as Season 3 left it
+  function s3Summary(c, name) {
+    const k = c && c.circuit; if (!k) return null; const hist = k.history || [];
+    const wins = (k.titles || []).filter(t => t.finish === 'W' && (t.season == null || t.season === 3)).length;
+    const wf = hist.filter(h => h.id === 'worlds').map(h => h.fin).sort((a, b) => (FIN_RANK[b] || 0) - (FIN_RANK[a] || 0))[0] || null;
+    const b = c.best || {}; const level = k.level | 0;
+    return { name: name || null, level, levelName: LEVEL_NAME[level] || null, titles: wins, bestLeg: b.leg > 0 && b.leg < 99 ? b.leg : null, n180: c.t180 | 0, worldsFurthest: wf, worldsName: wf ? FIN_NAME[wf] : null, events: hist.length }; }
+  const firstNight = sv => { const c = sv && sv.career; const played = !!(c && c.circuit && (c.circuit.history || []).length); return { show: !!(played && !(sv.s4 && sv.s4.firstNightSeen)), played }; };
+  function markFirstNight(sv) { if (!sv) return false; sv.s4 = Object.assign({}, sv.s4 || {}, { firstNightSeen: true, firstNightAt: sv.s4 && sv.s4.firstNightAt || new Date().toISOString() }); return true; }
+
+  const API = { logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row' }, LOG_MAX, ED_MAX };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+
+  /* ---------- page glue (?s4=1 only) ---------- */
+  if (!root.TOPS_S4FLAG) { root.TOPS_LIVING = { off: true }; return; }
+  const k0 = () => { try { const c = career(); return c && c.circuit ? c.circuit : null; } catch (e) { return null; } };
+  // after every Circuit match: log it (week read before the result moves it on), update rivals, and when the week moved on, print the edition
+  if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () {
+    const k = k0(), s0 = (typeof S !== 'undefined') ? S : null; const ok = !!(k && s0 && s0.s3 && !s0.practice && !s0.online && !s0.drill);
+    const wk = ok ? k.week : null, live = ok && k.live ? { id: k.live.id, rd: k.live.rounds[k.live.round] } : null;
+    const r = _cam.apply(this, arguments);
+    try { if (ok && live) { const me = s0.p[0], op = s0.p[1], z = s0.s4 || {}; const ev = (window.TOPS_CIRCUIT && TOPS_CIRCUIT.eventOf(live.id)) || {};
+        const x01 = !z.cr && !z.k, av = p => p && p.darts ? p.pts / p.darts * 3 : null, ll = s0.lastLegWinner;
+        logMatch(k, { wk, ev: live.id, evn: ev.n || live.id, lvl: ev.level, rd: live.rd, opp: z.k ? 'Killer night' : (op && (op.disp || op.name)), oa: x01 ? av(op) : null, ma: x01 ? av(me) : null,
+          lg: [me.legs, op ? op.legs : 0], won: !!s0.won, hc: x01 ? me.hf : 0, co: x01 && s0.won && ll && ll.name === (me.disp || me.name) ? ll.out : 0, bl: x01 ? me.bestLeg : 0, t180: x01 ? me.t180 : 0,
+          fmt: z.k ? 'killer' : z.cr ? 'cricket' : z.pair ? 'pairs' : z.sets ? 'sets' : 'x01', fin: s0.s3res && s0.s3res.done ? s0.s3res.fin : null, sets: z.sets ? z.sets.won : null, mate: z.pair && me.mate ? me.mate.name : null });
+        k.rivals = updateRivals(k.rivals, k.mlog);
+        if (k.week !== wk) { const ed = buildEdition(k, wk, { name: (typeof save !== 'undefined' && save.name) || 'You', prev: (k.gazette || []).slice(-1)[0], rivals: k.rivals }); if (ed) pushEdition(k, ed); }
+        try { persist(); } catch (e) {} try { window.dispatchEvent(new CustomEvent('tops:living', { detail: { week: wk, edition: k.gazetteNew, rivals: k.rivals } })); } catch (e) {} } } catch (e) { console.warn('living', e); }
+    return r; }; }
+  const rest = async q => { const r = await fetch(LB.url + '/rest/v1/' + q, { headers: { apikey: LB.key, Authorization: 'Bearer ' + LB.key } }); if (!r.ok) throw new Error(q + ' ' + r.status); return r.json(); };
+  root.TOPS_LIVING = Object.assign({}, API, {
+    log: () => (k0() || {}).mlog || [], rivals: () => (k0() || {}).rivals || null, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
+    seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
+    rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },
+    summary: () => { try { return s3Summary(career(), save.name); } catch (e) { return null; } }, first: () => firstNight(save), markFirst: () => { markFirstNight(save); try { persist(); } catch (e) {} },
+    async hof() { let rows = []; try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches'); } catch (e) {}
+      let s3 = null; try { s3 = s3Summary(career(), save.name); } catch (e) {} const c = career() || {}, k = c.circuit || {}, b = c.best || {};
+      const seasons = []; if (s3) seasons.push({ s: 3, level: s3.level, titles: s3.titles, bestLeg: s3.bestLeg, n180: s3.n180, hiCheckout: b.hf > 0 ? b.hf : null, worldsFurthest: s3.worldsFurthest });
+      return hallOfFame(rows, { name: (typeof lbName === 'function' ? lbName() : save.name), current: 4, seasons }); } });
+})(typeof window !== 'undefined' ? window : this);
