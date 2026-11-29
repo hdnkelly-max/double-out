@@ -48,11 +48,40 @@ The Back Page, Rivals, the Hall of Fame and First night back are rebuilt in the 
   - Trophy shelf, then the season table (Season, Reached, Title, Best, Matches).
 - **Portraits:** opponents with no card art use the game's own `V.portrait(look, name, tier)`. Initials are the fallback only. Mates' Vinyl heads come from their saved looks.
 
+## Season 3 in the Hall of Fame (Producer, 30 Nov)
+**Review:** ChatGPT **9.3, approved**. First night 9.4, Hall of Fame S3 9.2, David's plaque 9.4, your plaque 9.2.
+
+**Data:** the real Season 3 rows are in `tops_players_s3`: name, tier, matches, wins, avg, best_avg, best_leg, t180, hf, title. Only **2 mates played Season 3** (David: Palace, World Championship, 60–9; Hayden: Opens, Regional rep, 18–1).
+- Career's `hallOfFame()` already handles them: `t180` → "Most 180s in a season", `hf` → "Highest checkout".
+- I tested this by feeding the rows as season-3 history rows (`tools/hof3.js`, `tools/s3rows.json` = a copy of those two rows).
+- `living.js` notes "S3 once it's in a readable view".
+
+**Career (P1):** add the readable view so `hof()` picks Season 3 up. The view below is a suggestion; it isn't created.
+```sql
+create view public.tops_history_s3 as
+select name as who, 3 as season, name, tier, title, best_avg, best_leg, matches, wins, avg, t180, hf
+from public.tops_players_s3 where matches > 0;
+-- grant select to anon; then hof() reads tops_history UNION tops_history_s3
+```
+- Don't show `n9`: it doesn't match the best leg (Hayden n9 = 3 with a best leg of 12), so its meaning is unclear.
+
+**Screens (in `screens/v2/`):**
+- `first.png`: first night back with your real S3 line: `HAYDEN · OPENS · Regional rep · won 18 of 19 · best leg 12 · 5 × 180`. It's built from `tops_players_s3` for your name, or `summary()` once your S3 save is linked.
+- `hall_s3.png`: the S3 filter on.
+  - Frames for the mates who played S3 (2-across when there are 2).
+  - A **Season 3 · final standings** table (Player, Reached, W–L, Avg, Leg, 180s, High), sorted by tier then wins.
+  - The S3 records.
+  - The **All** filter keeps every mate (`hall.png`).
+- `plaque.png` (David) and `plaque_mine.png` (you):
+  - The frame, plus a gold `WORLD CHAMPION · SEASONS 2 & 3` banner when `title === 'World Championship'`.
+  - A **Season 3** stat grid: W–L, Average, Best match (`best_avg`), Best leg, 180s, High out.
+  - The S1–S3 table (Season, Reached, Title, Best leg, Matches).
+
 ## Career: what the real data exposed (fix before release)
 | P | Issue (seen in the 14-week run) | Fix |
 |---|---|---|
 | **P1** | **No rival formed in 14 weeks.** You climb a level every 2–4 weeks, so you rarely meet anyone 4 times. Most players would never see a rival. | Add an **emerging** rival after 2 meaningful meetings (a final/semi, or a decider), confirmed by the current rules. **Carry rivalries across levels** (a rival can follow you up). Never touch the draw (keep the identical-draw test). |
-| **P1** | **World champion isn't gold.** David Fraser won the Season 2 World Championship (`tops_history.title`). `hallOfFame()` gives him silver, and no Worlds record shows. | Treat `title === 'World Championship'` as `worlds: 'won'`, which makes the frame gold and adds the "Furthest at the Worlds" record. (The screens show the intended gold.) |
+| **P1** | **World champion isn't gold.** David Fraser won the World Championship in Season 2 **and Season 3** (`tops_history.title`). `hallOfFame()` gives him silver, and no Worlds record shows. | Treat `title === 'World Championship'` as `worlds: 'won'`, which makes the frame gold and adds the "Furthest at the Worlds" record. (The screens show the intended gold.) |
 | **P1** | **Repeated stories in an edition.** Week 12 had "Hayden beaten at the Northland Open" twice; week 13 had "Best night yet: 59.6" and "Best night yet: 59.2". | Dedupe by match id and by angle. Only one "best night" per edition (the best), and one result story per opponent. |
 | P2 | `Most 180s in a season: 0` is returned as a record. | Hide records whose value is 0 or null. (The screens hide them.) |
 | P2 | Pairs headline grammar: "Champion: Hayden and Tama takes …". | Use the plural verb for pairs. |

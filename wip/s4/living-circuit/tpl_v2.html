@@ -153,6 +153,34 @@ const plaque=()=>{TAB='circuit';const m=H.mates.find(x=>x.frame==='gold')||H.mat
  <div style="display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:10px 8px 0;border-bottom:5px solid #6a4a2c;background:linear-gradient(180deg,#2c1c11,#1a110a);border-radius:12px 12px 2px 2px"><img src="${A.t_dpnz}" style="height:64px"><img src="${A.t_sid_waddell}" style="height:96px"></div>
  <div class="box" style="padding:12px 12px 4px"><table class="seas"><thead><tr><th>Season</th><th>Reached</th><th>Title</th><th>Best</th><th>Matches</th></tr></thead><tbody>
  ${m.seasons.map(s=>{const row=(D.hrows.find(r=>r.who===m.name&&r.season===s.s)||{});return `<tr><td>S${s.s}</td><td>${s.level===6?'<b>Palace</b>':lab[s.level]}</td><td>${s.title?'<b>'+s.title+'</b>':'–'}</td><td>${s.bestLeg===9?'<b>9</b>':s.bestLeg??'–'}</td><td>${row.matches??'–'}</td></tr>`}).join('')}</tbody></table></div></div>${tabs2()}</div>`};
-const S=[['first',firstNight],['gazette',gazette],['story',story],['rivals',rivals],['profile',profile],['walkon',walkon],['hall',hall],['plaque',plaque]];
+/* S3 */
+/* ---- Season 3 in the Hall of Fame (tops_players_s3 rows fed to Career's hallOfFame()) ---- */
+const S3=D.s3||[], s3of=n=>S3.find(r=>r.who===n);
+const LVN=['Pub','Club','Opens','DPNZ','Trans-Tasman','Tour','Palace'];
+const wc=m=>m.seasons.filter(s=>s.title==='World Championship').map(s=>s.s);
+const firstNight3=()=>{const r=s3of('Hayden Kelly');return `<div class="ph fb"><div class="bg" style="background-image:url(${A.arena})"></div><span class="tag4">SEASON 4</span>
+ <div class="low"><span class="kick" style="color:#e6e7ea">Welcome back, Hayden</span><h1>YOUR SEASON 3<br><em>GOES ON THE WALL.</em></h1>
+ <div class="plaque">${head('Hayden Kelly')}<div><small>Hall of Fame · Season 3</small><b>HAYDEN · ${LVN[r.tier].toUpperCase()}</b><span>${r.title} · won ${r.wins} of ${r.matches} · best leg ${r.best_leg} · <span style="white-space:nowrap;display:inline">${r.t180} × 180</span></span></div></div>
+ <p>Same look, same darts. Everyone starts again at the pub.</p>
+ <div class="go2">INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></div></div></div>`};
+const s3table=()=>`<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 12px 2px"><span class="kick" style="color:#f0dfb8">Season 3 · final standings</span><span style="font:600 11px/1 var(--hb);color:var(--mut)">${S3.length} mates played</span></div>
+ <table class="seas" style="margin:4px 0 6px"><thead><tr><th style="padding-left:12px">Player</th><th>Reached</th><th>W–L</th><th>Avg</th><th>Leg</th><th>180s</th><th style="padding-right:12px">High</th></tr></thead><tbody>
+ ${S3.slice().sort((a,b)=>b.tier-a.tier||b.wins-a.wins).map(r=>`<tr><td style="padding-left:12px"><b style="color:#fff">${first(r.who)}</b></td><td>${r.tier===6?'<b>Palace</b>':LVN[r.tier]}</td><td>${r.wins}–${r.matches-r.wins}</td><td>${r.avg.toFixed(1)}</td><td>${r.best_leg===9?'<b>9</b>':r.best_leg}</td><td>${r.t180}</td><td style="padding-right:12px">${r.hf}</td></tr>`).join('')}</tbody></table></div>`;
+const hall3=()=>{TAB='circuit';const ms=H.mates.slice().filter(m=>m.seasons.some(s=>s.s===3)).sort((a,b)=>({gold:0,silver:1,bronze:2,live:3}[a.frame]-{gold:0,silver:1,bronze:2,live:3}[b.frame]));
+ return `<div class="ph">${bar()}<div class="scr"><div class="wall" style="background-image:url(${A.hof})"><h2>HALL OF FAME</h2>
+ <div class="seg hofseg" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px;background:rgba(0,0,0,.55)"><span>S1</span><span>S2</span><span class="on">S3</span><span>S4</span><span>All</span></div>
+ <div class="frames" style="grid-template-columns:repeat(2,1fr);padding:0 30px">${ms.map(m=>{const s=m.seasons.find(x=>x.s===3);return `<div class="fr ${m.frame}">${m.you?'<span class="you">YOU</span>':''}${head(m.name)}<span class="pl"><b>${first(m.name).toUpperCase()}</b><small>${s.title==='World Championship'?'World champion':s.title||LVN[s.level]}</small></span></div>`}).join('')}</div></div>
+ ${s3table()}
+ <div class="box">${H.records.filter(r=>r.season===3).map(r=>`<div class="rec">${head(r.holder)}<span><small>${r.label} · record</small><b>${first(r.holder)} · Season ${r.season}</b></span><span class="v">${r.value}</span></div>`).join('')}</div></div>${tabs2()}</div>`};
+const plaqueOf=(name,mine)=>{TAB='circuit';const m=H.mates.find(x=>x.name===name),r=s3of(name),w=wc(m);
+ return `<div class="ph">${bar()}<div class="scr"><div style="display:flex;align-items:center;gap:10px"><span class="ib">${svg('chev').replace('M9 5l7 7-7 7','M15 5l-7 7 7 7')}</span><span class="kick" style="color:#f0dfb8">Hall of Fame${mine?' · your plaque':''}</span></div>
+ <div style="display:flex;gap:14px;align-items:center"><div class="fr ${m.frame}" style="width:104px;flex:none">${m.you?'<span class="you">YOU</span>':''}${head(m.name)}<span class="pl"><b>${first(m.name).toUpperCase()}</b><small>${w.length?'World champion':(r&&r.title)||''}</small></span></div>
+  <div>${w.length?`<span style="display:inline-block;font:800 10px/1 var(--hb);letter-spacing:.12em;color:#1a1307;background:linear-gradient(180deg,#f3d77a,#c99a2e);padding:6px 8px;border-radius:4px;margin-bottom:8px">WORLD CHAMPION · SEASON${w.length>1?'S':''} ${w.join(' & ')}</span>`:''}<b style="display:block;font:400 36px/.9 var(--hd);letter-spacing:.04em">${m.name.toUpperCase()}</b><small style="font:600 12px/1.4 var(--hb);color:var(--mut)">${m.seasons.length} seasons · ${m.seasons.filter(s=>s.title).length} title${m.seasons.filter(s=>s.title).length===1?'':'s'}</small></div></div>
+ ${r?`<div class="box" style="padding:12px"><span class="kick" style="color:#f0dfb8">Season 3</span><div class="kv" style="margin-top:8px;grid-template-columns:repeat(3,1fr)">
+  <div><small>W–L</small><b>${r.wins}–${r.matches-r.wins}</b></div><div><small>Average</small><b>${r.avg.toFixed(1)}</b></div><div><small>Best match</small><b>${r.best_avg.toFixed(1)}</b></div>
+  <div><small>Best leg</small><b>${r.best_leg}</b></div><div><small>180s</small><b>${r.t180}</b></div><div><small>High out</small><b>${r.hf}</b></div></div></div>`:''}
+ <div class="box" style="padding:12px 12px 4px"><table class="seas"><thead><tr><th>Season</th><th>Reached</th><th>Title</th><th>Best leg</th><th>Matches</th></tr></thead><tbody>
+ ${m.seasons.map(s=>{const row=(D.hrows.concat(S3).find(x=>x.who===m.name&&x.season===s.s)||{});return `<tr><td>S${s.s}</td><td>${s.level===6?'<b>Palace</b>':LVN[s.level]}</td><td>${s.title?'<b>'+s.title+'</b>':'–'}</td><td>${s.bestLeg===9?'<b>9</b>':s.bestLeg??'–'}</td><td>${row.matches??'–'}</td></tr>`}).join('')}</tbody></table></div></div>${tabs2()}</div>`};
+const S=[['first',firstNight3],['gazette',gazette],['story',story],['rivals',rivals],['profile',profile],['walkon',walkon],['hall',hall],['hall_s3',hall3],['plaque',()=>plaqueOf('David Fraser')],['plaque_mine',()=>plaqueOf('Hayden Kelly',1)]];
 document.getElementById('g').innerHTML=S.map(([k,f])=>`<div>${f().replace('class="ph','data-k="'+k+'" class="ph')}<div class="cap">${k}</div></div>`).join('');
 </script>
