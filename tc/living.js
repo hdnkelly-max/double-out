@@ -75,13 +75,13 @@
     shadow: (o, nEv) => runs(o.evs, nEv).live >= 4 };
   const STRENGTH = { nemesis: o => (o.l - o.w) * 100 + o.n, banker: o => o.w / o.n * 1000 + o.n, shadow: (o, nEv) => runs(o.evs, nEv).live * 100 + o.n };
   function rivalRecord(o, kind, log, since) {
-    const last5 = o.meets.slice(-5).reverse().map(i => { const l = log[i]; return { event: l.evn, res: l.won ? 'W' : 'L', score: (l.sets ? l.sets : l.lg).join('–'), note: noteOf(l) }; });
+    const last5 = o.meets.slice(-5).reverse().map(i => { const l = log[i]; return { event: l.evn, wk: l.wk, rd: l.rd || null, res: l.won ? 'W' : 'L', score: (l.sets ? l.sets : l.lg).join('–'), note: noteOf(l) }; });
     return { oppId: o.opp, kind, since, h2h: { w: o.w, l: o.l }, legs: { w: o.lw, l: o.ll }, bestAvgMe: o.bestMe, bestAvgThem: o.bestThem, last5, miss: 0 };
   }
   const noteOf = l => l.rd === 'F' ? (l.won ? 'won the final' : 'lost the final') : l.co >= 100 ? l.co + ' checkout' : l.bl && l.bl <= 18 ? l.bl + '-dart leg' : l.ma != null && l.oa != null ? 'avg ' + f1(l.ma) + ' v ' + f1(l.oa) : (RD_NAME[l.rd] || '');
   // state: the previous { nemesis, banker, shadow } (or null); log: the whole match log. Returns the new state (pure).
   function updateRivals(state, log) {
-    log = log || []; const prev = state || {}; const { by, nEv } = oppStats(log); const last = log[log.length - 1]; const out = { nemesis: null, banker: null, shadow: null };
+    log = log || []; const prev = state || {}; const { by, nEv } = oppStats(log); const last = log[log.length - 1]; const out = { nemesis: null, banker: null, shadow: null, emerging: null };
     const taken = new Set();
     // keep the rivalries that are still true; one whose rule is false counts misses: a meeting (or, for a shadow, an event apart)
     ['nemesis', 'banker', 'shadow'].forEach(kind => { const r = prev[kind]; if (!r) return; const o = by[r.oppId]; if (!o) return;
@@ -99,8 +99,17 @@
       const at = log[c.meets[c.meets.length - 1]]; const rec = rivalRecord(c, kind, log, { event: at.evn, week: at.wk }); rec.lastMeet = c.meets[c.meets.length - 1]; rec.sledged = []; out[kind] = rec; });
     if (!out.shadow) { const c = Object.values(by).filter(o => held(o.opp) < 0 && RULE.shadow(o, nEv)).sort((a, b) => STRENGTH.shadow(b, nEv) - STRENGTH.shadow(a, nEv) || (a.opp < b.opp ? -1 : 1))[0];
       if (c) { const at = log[c.meets[c.meets.length - 1]]; const rec = rivalRecord(c, 'shadow', log, { event: at.evn, week: at.wk }); rec.lastMeet = c.meets[c.meets.length - 1]; rec.sledged = []; out.shadow = rec; } }
+    // EMERGING (Experience's handoff P1: you climb a level every few weeks, so 4 meetings rarely happen): an opponent you've had 2+ big
+    // meetings with (a final, a semi, or a match that went to the last leg / set), not already one of the three. It follows you up the
+    // levels (the log spans them). The strongest: most big meetings, then the most recent. Read only; it never touches a draw.
+    { const big = l => isH2H(l) && (l.rd === 'F' || l.rd === 'SF' || decider(l));
+      const c = Object.values(by).filter(o => held(o.opp) < 0 && !['nemesis', 'banker', 'shadow'].some(kd => out[kd] && out[kd].oppId === o.opp)).map(o => ({ o, b: o.meets.filter(i => big(log[i])) }))
+        .filter(x => x.b.length >= 2).sort((a, b) => b.b.length - a.b.length || b.b[b.b.length - 1] - a.b[a.b.length - 1] || (a.o.opp < b.o.opp ? -1 : 1))[0];
+      const pe = prev.emerging; out.emerging = null;
+      if (c) { const at = log[c.b[0]]; const rec = rivalRecord(c.o, 'emerging', log, pe && pe.oppId === c.o.opp ? pe.since : { event: at.evn, week: at.wk }); rec.big = c.b.length; rec.lastMeet = c.o.meets[c.o.meets.length - 1]; rec.sledged = pe && pe.oppId === c.o.opp ? pe.sledged || [] : []; out.emerging = rec; } }
     return out; }
-  const rivalOf = (state, opp) => state ? ['nemesis', 'banker', 'shadow'].map(k => state[k]).find(r => r && r.oppId === opp) || null : null;
+  const decider = l => l.sets ? Math.max(l.sets[0], l.sets[1]) > 1 && Math.abs(l.sets[0] - l.sets[1]) === 1 : Math.max(l.lg[0], l.lg[1]) > 1 && Math.abs(l.lg[0] - l.lg[1]) === 1;
+  const rivalOf = (state, opp) => state ? ['nemesis', 'banker', 'shadow', 'emerging'].map(k => state[k]).find(r => r && r.oppId === opp) || null : null;
 
   // walk-on sledges, keyed by kind and the recent result; no line repeats within 5 meetings (rival.sledged keeps the last 5 picks)
   const SLEDGE = {
@@ -110,6 +119,9 @@
     banker: { wonLast: ['Not tonight, mate. Not tonight.', 'I’ve been practising. Just for you.', 'Every streak ends somewhere.', 'Your luck runs out eventually.', 'I’ve watched the tape. All of it.', 'Tonight’s different.'],
       lostLast: ['You again. Brilliant.', 'Go easy, eh?', 'Can we just call it now?', 'I drew you. Course I did.', 'Thought I’d dodged you this week.', 'Right. Let’s get it over with.'],
       streak: ['I’m due one. Surely.', 'Mum says I’ll get you one day.', 'Who keeps putting us together?', 'I’m starting to take this personally.', 'One day, mate. One day.', 'Keep a seat warm for me at the bar.'] },
+    emerging: { wonLast: ['You again. Thought I’d seen the last of you.', 'Last time was close. Not tonight.', 'I remember you.', 'Bit of unfinished business, this.', 'Go on, then. Round three.', 'Haven’t forgotten last time.'],
+      lostLast: ['Back for another go?', 'Last time was close. This time won’t be.', 'You’re getting to know my walk-on, eh?', 'Remember me?', 'Same again?', 'I’ve been looking forward to this.'],
+      streak: ['We keep meeting at the business end.', 'It’s always you in the big ones.', 'Starting to feel personal.', 'You and me, when it matters.', 'Every big night, there you are.', 'Getting to be a habit, this.'] },
     shadow: { wonLast: ['Here we go again.', 'Every week, it’s you.', 'Starting to think you follow me round.', 'We should car-pool at this rate.', 'Same draw, same face.', 'Fancy seeing you here.'],
       lostLast: ['Back again, are we?', 'You and me, every bloody week.', 'They must love this one.', 'Couldn’t get enough last week?', 'Getting used to your walk-on music.', 'Long time no see. A week, wasn’t it?'],
       streak: ['At this point we’re flatmates.', 'Do they only have two of us on the list?', 'Our usual, then.', 'This rivalry’s got legs.', 'Same time next week?', 'I’ll save you a stool.'] } };
@@ -149,7 +161,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       else { H = ['{meNick} out in the {ev} semis', 'Semi-final exit for {meNick}', '{oppNick} ends {meNick}’s {ev} run']; SF = '{opp} beat {me} {s2} in the semi-final of the {ev}.'; qk = 'semiL'; v.s2 = l.lg.slice().reverse().join('–'); } }
     else if (kind === 'upset') { const iWon = !!l.won; H = iWon ? ['Against the odds: {meNick} beats {oppNick}', '{meNick} wins ugly against {oppNick}', 'Upset at the {ev}'] : ['{oppNick} steals it from {meNick}', 'Averages don’t lie, scores do', 'Upset at the {ev}: {oppNick} edges {meNick}'];
       SF = iWon ? '{me} beat {opp} {s} at the {ev} despite averaging {ma} to {oppNick}’s {oa}.' : '{opp} beat {me} {s} at the {ev} despite averaging {oa} to {me}’s {ma}.'; if (!iWon) v.s = l.lg.slice().reverse().join('–'); qk = iWon ? 'upsetW' : 'upsetL'; }
-    else if (kind === 'rival') { photo = 'p_tl_rival'; const r = extra.rival; v.w = r.h2h.w; v.l = r.h2h.l; v.kind = r.kind === 'nemesis' ? 'nemesis' : r.kind === 'banker' ? 'favourite opponent' : 'shadow';
+    else if (kind === 'rival') { photo = 'p_tl_rival'; const r = extra.rival; v.w = r.h2h.w; v.l = r.h2h.l; v.kind = r.kind === 'nemesis' ? 'nemesis' : r.kind === 'banker' ? 'favourite opponent' : r.kind === 'emerging' ? 'rival in the making' : 'shadow';
       H = l.won ? ['{meNick} gets one back on {oppNick}', 'Round {n} to {meNick}', '{oppNick} again, and {meNick} again'] : ['{oppNick} does it again', '{oppNick} has {meNick}’s number', 'Round {n} to {oppNick}']; v.n = r.h2h.w + r.h2h.l;
       SF = l.won ? '{me} beat {opp} {s} at the {ev}. Head to head: {w}–{l}.' : '{opp} beat {me} {s2} at the {ev}. Head to head: {w}–{l}.'; v.s2 = l.lg.slice().reverse().join('–'); qk = 'rival'; }
     else if (kind === 'record') { const r = extra.rec; v.rv = r.v; v.rp = r.prev;
@@ -158,7 +170,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       if (r.prev == null || r.prev === 0) SF = SF.replace(/, beating a best of \{rp\}\.|, a new best \(was \{rp\}\)\.|, a new match best \(was \{rp\}\)\./, ', a first.'); qk = 'record'; }
     else if (l.fmt === 'killer') { H = l.won ? ['{meNick} last one standing at {ev}', '{meNick} wins {ev}', 'Nobody left: {meNick} takes {ev}'] : ['{meNick} knocked out at {ev}', 'Out early for {meNick} at {ev}', 'No lives left for {meNick}'];
       SF = l.won ? '{me} won {ev}: everyone else out, {me} still standing.' : '{me} went out at {ev}.'; qk = l.won ? 'win' : 'loss';
-      return { kind: 'win', sub: 'killer', headline: fill(pick(H, seed + '|h'), v), standfirst: fill(SF, v), body: [l.won ? 'Last one standing takes the pot.' : 'The night ends the moment your last life goes.', 'Killer: hit your own double to become a killer, then take everyone else\u2019s lives.'], quote: quote(qk, seed, []), photo, players: [ctx.name || 'You'], src: { wk: l.wk, ev: l.ev, rd: l.rd } }; }
+      return { kind: 'win', sub: 'killer', headline: fill(pick(H, seed + '|h'), v), standfirst: fill(SF, v), body: [l.won ? 'Last one standing takes the pot.' : 'The night ends the moment your last life goes.', 'Killer: hit your own double to become a killer, then take everyone else\u2019s lives.'], quote: quote(qk, seed, []), photo, players: [ctx.name || 'You'], src: { wk: l.wk, ev: l.ev, rd: l.rd, lvl: l.lvl | 0 } }; }
     else { H = l.won ? ['{meNick} through at the {ev}', '{meNick} beats {oppNick}', 'Win for {meNick} at the {ev}'] : ['{oppNick} too good for {meNick}', '{meNick} beaten at the {ev}', 'Loss at the {ev}']; SF = l.won ? '{me} beat {opp} {s} in the {rd} of the {ev}.' : '{opp} beat {me} {s2} in the {rd} of the {ev}.'; v.s2 = l.lg.slice().reverse().join('–'); qk = l.won ? 'win' : 'loss'; }
     const body = [], s2 = l.lg.slice().reverse().join('–'), sc = l.sets ? ' in sets' : l.fmt === 'cricket' ? ' at cricket' : '';
     const avs = l.ma != null && l.oa != null; v.s2 = s2;
@@ -167,7 +179,10 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (l.won && l.co) body.push(fill('{me} finished it on {co}.', v)); else if (l.hc) body.push(fill('{me}\u2019s best finish of the night: {hc}.', v));
     if (l.bl && l.won && body.length < 3) body.push(fill('{me}\u2019s quickest leg: {bl} darts.', v)); if (l.t180 && body.length < 3) body.push(fill(l.t180 === 1 ? 'One 180 from {me}.' : '{t} 180s from {me}.', v));
     const b2 = body.filter(Boolean).slice(0, 3); if (b2.length < 2) b2.push(fill('{ev}, {rd}.', v).replace(/^./, c => c.toUpperCase()));
-    return { kind: kind === 'final' || kind === 'semi' ? 'win' : kind === 'result' ? 'win' : kind, sub: kind, headline: fill(pick(H, seed + '|h'), v), standfirst: fill(SF, v), body: b2, quote: quote(qk, seed, [l.opp]), photo, players: [ctx.name || 'You', l.opp], src: { wk: l.wk, ev: l.ev, rd: l.rd } }; }
+    return { kind: kind === 'final' || kind === 'semi' ? 'win' : kind === 'result' ? 'win' : kind, sub: kind, headline: plural2(fill(pick(H, seed + '|h'), v), v, l), standfirst: fill(SF, v), body: b2, quote: quote(qk, seed, [l.opp]), photo, players: [ctx.name || 'You', l.opp], src: { wk: l.wk, ev: l.ev, rd: l.rd, lvl: l.lvl | 0 } }; }
+  // pairs: 'Hayden and Tama takes' reads 'take' (the verb straight after the pair's names)
+  const VERB = { lifts: 'lift', wins: 'win', takes: 'take', books: 'book', sees: 'see', gets: 'get', averages: 'average', does: 'do', has: 'have', beats: 'beat' };
+  const plural2 = (h, v, l) => l.mate && v.meNick ? h.replace(new RegExp('(' + v.meNick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ') (' + Object.keys(VERB).join('|') + ')\\b'), (m, a, b) => a + ' ' + VERB[b]) : h;
   // ctx: { name, next: 'Next fixture text', prev: the previous edition (for the form arrows), rivals: the live rival state (else rebuilt from the log) }
   function buildEdition(k, week, ctx) {
     ctx = ctx || {}; const log = (k && k.mlog) || []; const wkL = log.filter(l => l.wk === week); if (!wkL.length) return null;
@@ -183,8 +198,14 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     wkL.forEach(l => add('result', l));
     // one story per match (its best angle), in priority order; then the newest first within a kind
     const PR = { final: 0, semi: 1, upset: 2, rival: 3, record: 4, result: 5 }, seen = new Set(), picks = [];
-    cand.sort((a, b) => PR[a.kind] - PR[b.kind] || log.indexOf(b.l) - log.indexOf(a.l)).forEach(c => { const id = log.indexOf(c.l); if (seen.has(id)) return; seen.add(id); picks.push(c); });
-    const stories = picks.slice(0, 4).map(c => storyOf(c.kind, c.l, ctx, c.extra || {}));
+    const recBetter = (a, b) => a.k === 'bl' ? a.v < b.v : +a.v > +b.v, bestRec = {};
+    cand.filter(c => c.kind === 'record').forEach(c => { const r = c.extra.rec, b = bestRec[r.k]; if (!b || recBetter(r, b.extra.rec)) bestRec[r.k] = c; });
+    const oppSeen = new Set(), heads = new Set();
+    cand.sort((a, b) => PR[a.kind] - PR[b.kind] || log.indexOf(b.l) - log.indexOf(a.l)).forEach(c => { const id = log.indexOf(c.l); if (seen.has(id)) return;
+      if (c.kind === 'record' && bestRec[c.extra.rec.k] !== c) return;                               // one 'best night' (per record) an edition: the best
+      if ((c.kind === 'result' || c.kind === 'upset') && oppSeen.has(c.l.opp)) return;                // one result story per opponent
+      seen.add(id); oppSeen.add(c.l.opp); picks.push(c); });
+    const stories = picks.map(c => storyOf(c.kind, c.l, ctx, c.extra || {})).filter(st => { const h = st.headline.toLowerCase(); if (heads.has(h)) return false; heads.add(h); return true; }).slice(0, 4);
     // form: the top 3 by average over their last 5 matches (x01 matches against you; your own too; 3+ matches to qualify, topped up from the
     // rest when fewer qualify), with an arrow against last edition
     const avgs = {}; log.filter(l => l.wk <= week && l.ma != null && l.oa != null && !/ & /.test(l.opp)).forEach(l => { (avgs[ctx.name || 'You'] = avgs[ctx.name || 'You'] || []).push(l.ma); (avgs[l.opp] = avgs[l.opp] || []).push(l.oa); });
@@ -193,7 +214,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       .sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.avg - a.avg || b.n - a.n || (a.name < b.name ? -1 : 1)).slice(0, 3).map((f, i) => Object.assign(f, { move: prevRank[f.name] == null ? 'new' : prevRank[f.name] > i ? 'up' : prevRank[f.name] < i ? 'down' : 'same' }));
     // ticker: the week's results, your rivals' head-to-heads, season lines from the log, the next fixture
     const tk = wkL.map(l => l.fmt === 'killer' ? `${l.evn}: ${l.won ? 'last one standing' : 'out'}` : `${l.evn} ${RD_NAME[l.rd] || ''}: ${l.won ? 'W' : 'L'} ${score(l)}${l.sets ? ' sets' : ''} v ${l.opp}${l.ma != null ? ' (avg ' + f1(l.ma) + ')' : ''}`.replace(/\s+:/, ':'));
-    ['nemesis', 'banker', 'shadow'].forEach(kd => { const r = rv[kd]; if (r) tk.push(`${kd === 'nemesis' ? 'Nemesis' : kd === 'banker' ? 'Banker' : 'Shadow'}: ${r.oppId} · ${r.h2h.w}–${r.h2h.l}`); });
+    ['nemesis', 'banker', 'shadow', 'emerging'].forEach(kd => { const r = rv[kd]; if (r) tk.push(`${kd === 'nemesis' ? 'Nemesis' : kd === 'banker' ? 'Banker' : kd === 'shadow' ? 'Shadow' : 'Rival in the making'}: ${r.oppId} · ${r.h2h.w}–${r.h2h.l}`); });
     const upto = log.filter(l => l.wk <= week), w = upto.filter(l => l.won).length, bb = bests(upto);
     tk.push(`Season so far: ${w} win${w === 1 ? '' : 's'} from ${upto.length}`); if (bb.bl) tk.push(`Best leg so far: ${bb.bl} darts`); if (bb.hc) tk.push(`Highest checkout so far: ${bb.hc}`);
     if (ctx.next) tk.unshift('Next up: ' + ctx.next);
@@ -208,13 +229,15 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   function hallOfFame(rows, me) {
     me = me || {}; const by = {};
     (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const m = by[slug(r.who)] = by[slug(r.who)] || { id: slug(r.who), name: r.who, head: null, seasons: [] };
-      m.seasons.push({ s: r.season | 0, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || null }); });
+      m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || (/^World Champ/i.test(r.title || '') ? 'W' : null),
+        matches: r.matches | 0, wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
     if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
-      (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([, v]) => v != null))); if (i >= 0) m.seasons[i] = row; else m.seasons.push(row); }); }
+      (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([kk, v]) => v != null && !(v === 0 && i >= 0 && m.seasons[i][kk] > 0)))   // a 0 from the save never hides the server's count
+      ); if (i >= 0) m.seasons[i] = row; else m.seasons.push(row); }); }
     const mates = Object.values(by); mates.forEach(m => m.seasons.sort((a, b) => a.s - b.s));
     // records: the holder and the season; ties go to the earlier season, then the name
     const all = []; mates.forEach(m => m.seasons.forEach(s => all.push({ m, s })));
-    const best = (key, val, better, label, fmt) => { const c = all.filter(x => val(x.s) != null); if (!c.length) return null; c.sort((a, b) => better(val(a.s), val(b.s)) || a.s.s - b.s.s || (a.m.name < b.m.name ? -1 : 1)); const t = c[0]; return { key, label, value: fmt ? fmt(val(t.s)) : val(t.s), holder: t.m.name, holderId: t.m.id, season: t.s.s }; };
+    const best = (key, val, better, label, fmt) => { const c = all.filter(x => val(x.s) != null && val(x.s) !== 0); if (!c.length) return null; c.sort((a, b) => better(val(a.s), val(b.s)) || a.s.s - b.s.s || (a.m.name < b.m.name ? -1 : 1)); const t = c[0]; return { key, label, value: fmt ? fmt(val(t.s)) : val(t.s), holder: t.m.name, holderId: t.m.id, season: t.s.s }; };
     const records = [
       best('bestLeg', s => s.bestLeg, (a, b) => a - b, 'Best leg', v => v + ' darts'),
       best('titles', s => s.titles, (a, b) => b - a, 'Most titles in a season'),
@@ -236,10 +259,13 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     const wf = hist.filter(h => h.id === 'worlds').map(h => h.fin).sort((a, b) => (FIN_RANK[b] || 0) - (FIN_RANK[a] || 0))[0] || null;
     const b = c.best || {}; const level = k.level | 0;
     return { name: name || null, level, levelName: LEVEL_NAME[level] || null, titles: wins, bestLeg: b.leg > 0 && b.leg < 99 ? b.leg : null, n180: c.t180 | 0, worldsFurthest: wf, worldsName: wf ? FIN_NAME[wf] : null, events: hist.length }; }
+  // the server's Season 3 summary (tops_s3_mine) in s3Summary's shape
+  const fromArchive = a => a ? { name: a.name || null, level: a.level | 0, levelName: LEVEL_NAME[a.level | 0] || null, titles: a.titles | 0, bestLeg: a.bestLeg || null, n180: a.n180 | 0,
+    worldsFurthest: a.worldsFurthest || null, worldsName: a.worldsFurthest ? FIN_NAME[a.worldsFurthest] : null, events: a.events | 0, mixed: !!a.mixed } : null;
   const firstNight = sv => { const c = sv && sv.career; const played = !!(c && c.circuit && (c.circuit.history || []).length); return { show: !!(played && !(sv.s4 && sv.s4.firstNightSeen)), played }; };
   function markFirstNight(sv) { if (!sv) return false; sv.s4 = Object.assign({}, sv.s4 || {}, { firstNightSeen: true, firstNightAt: sv.s4 && sv.s4.firstNightAt || new Date().toISOString() }); return true; }
 
-  const API = { logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row' }, LOG_MAX, ED_MAX };
+  const API = { logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row', emerging: '2+ big meetings: a final, a semi or a last-leg decider' }, LOG_MAX, ED_MAX };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
   /* ---------- page glue (?s4=1 only) ---------- */
@@ -264,9 +290,20 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     log: () => (k0() || {}).mlog || [], rivals: () => (k0() || {}).rivals || null, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
     seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
     rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },
-    summary: () => { try { return s3Summary(career(), save.name); } catch (e) { return null; } }, first: () => firstNight(save), markFirst: () => { markFirstNight(save); try { persist(); } catch (e) {} },
-    async hof() { let rows = []; try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches'); } catch (e) {}
-      let s3 = null; try { s3 = s3Summary(career(), save.name); } catch (e) {} const c = career() || {}, k = c.circuit || {}, b = c.best || {};
-      const seasons = []; if (s3) seasons.push({ s: 3, level: s3.level, titles: s3.titles, bestLeg: s3.bestLeg, n180: s3.n180, hiCheckout: b.hf > 0 ? b.hf : null, worldsFurthest: s3.worldsFurthest });
+    // S4 launch: a Season 4 save carries its Season 3 summary (save.s3sum, written by the server from the frozen archive), so these read it
+    // instead of the live career (which is the fresh Season 4 one)
+    summary: () => { try { return (typeof save !== 'undefined' && save.s3sum) ? fromArchive(save.s3sum) : s3Summary(career(), save.name); } catch (e) { return null; } },
+    first: () => (typeof save !== 'undefined' && save.born4) ? { show: !!(save.s3sum && save.s3sum.events > 0 && !(save.s4 && save.s4.firstNightSeen)), played: !!(save.s3sum && save.s3sum.events > 0) } : firstNight(save),
+    markFirst: () => { markFirstNight(save); try { persist(); } catch (e) {} },
+    async hof() { let rows = []; try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches,titles,worlds,t180,hf,mixed'); } catch (e) {   // the S4 launch's columns
+        try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches'); } catch (e2) {} }
+      // Season 3's leaderboard: before migration A it is Season 3's only readable source (rows added); after it, tops_history has Season 3
+      // and the leaderboard adds what the archive rows don't carry (W-L, averages) to them. n9 is left out (its meaning is unclear).
+      try { const has3 = rows.some(r => r.season === 3); (await rest('tops_players_s3?select=name,tier,title,best_leg,matches,wins,avg,best_avg,t180,hf')).forEach(p => {
+        const h = has3 && rows.find(r => r.season === 3 && r.who === p.name); if (h) Object.assign(h, { wins: p.wins, avg: p.avg, best_avg: p.best_avg });
+        else if (!has3) rows.push({ who: p.name, season: 3, tier: p.tier, title: p.title, best_leg: p.best_leg, matches: p.matches, wins: p.wins, avg: p.avg, best_avg: p.best_avg, t180: p.t180, hf: p.hf }); }); } catch (e) {}                                        // before migration A
+      const arch = typeof save !== 'undefined' && save.s3sum ? fromArchive(save.s3sum) : null;
+      let s3 = arch; try { if (!s3) s3 = s3Summary(career(), save.name); } catch (e) {} const c = career() || {}, k = c.circuit || {}, b = c.best || {};
+      const seasons = []; if (s3) seasons.push({ s: 3, level: s3.level, titles: s3.titles, bestLeg: s3.bestLeg, n180: s3.n180, hiCheckout: arch ? null : (b.hf > 0 ? b.hf : null), worldsFurthest: s3.worldsFurthest, mixed: arch ? !!arch.mixed : undefined });
       return hallOfFame(rows, { name: (typeof lbName === 'function' ? lbName() : save.name), current: 4, seasons }); } });
 })(typeof window !== 'undefined' ? window : this);

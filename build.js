@@ -55,6 +55,10 @@ const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','
 /* S4 match screen (Engine): the TV score bug, behind ?s4=1 (tops_s4); last, so it wraps updateUI/renderRoutes after every other layer */
 const s4bg=fs.existsSync('tc/s4bug.js')?`<style>${fs.readFileSync('tc/s4bug.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4bug.js','utf8')}</script>\n`:'';
 const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
+/* S4 Palace season screen (Career; Experience wip/s4/palace-season): after the hub, behind ?s4=1 */
+const s4pal=fs.existsSync('rb/s4palace.js')?`<style>${fs.readFileSync('rb/s4palace.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4palace.js','utf8')}</script>\n`:'';
+/* S4 living circuit screens (Career; Experience wip/s4/living-circuit): Back Page, Rivals, Hall of Fame, first night back, walk-on v a rival; behind ?s4=1 */
+const s4liv=fs.existsSync('rb/s4living.js')?`<style>${fs.readFileSync('rb/s4living.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4living.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
@@ -63,7 +67,7 @@ const s4s3=fs.existsSync('tc/s4set3.js')?`<style>${fs.readFileSync('tc/s4set3.cs
 const s4s4=fs.existsSync('tc/s4set4.js')?`<style>${fs.readFileSync('tc/s4set4.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set4.js','utf8')}</script>\n`:'';
 const s4ftp=fs.existsSync('tc/s4ftp.js')?`<script>${fs.readFileSync('tc/s4ftp.js','utf8')}</script>\n`:'';
 const s4s2=fs.existsSync('tc/s4set2.js')?`<style>${fs.readFileSync('tc/s4set2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set2.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+v16+s4+mu+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp;
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

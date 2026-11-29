@@ -236,5 +236,5 @@
       if (t === 'practice') practice(); else if (t === 'shop') shopShape(); else if (t === 'locker') lockerShape(); } catch (e) { console.warn('s4 hub ' , e); } }
   const _wire = UI.wire;
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
-  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget };
+  window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget, skipButton };
 })();
