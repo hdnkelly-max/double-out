@@ -4,6 +4,7 @@
 //    - the street opens over the menus when they first show (the landing); its own canvas; 32 draw calls or fewer, 150k triangles or fewer
 //    - the HUD is the real career (0 pts, Pub, week 1, bank); the red dock button is tonight's real event; the coach mark points at its venue
 //    - markers: none overlap each other or the HUD, at 360, 390 and 430 wide
+//    - walking (Experience's car fix): 30 thumb taps, 30 world spots, every door: always arrives, never stuck, never in a solid
 //    - the dock's Circuit button shows the menus; the Town button in the menus' header brings the street back
 //    - a locked door (the RSA at Pub level) gives the Circuit's reason and has no action
 //    - taps from the street to the oche: Tonight, Enter, Step up = 3 (4 or fewer)
@@ -66,6 +67,23 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     o.clutter = {};
     for (const [W, H] of [[360, 740], [390, 844], [430, 932]]) { await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(1800); const c = await clutter(p); o.clutter[W] = c; if (c.bad.length) fail.push(`ON: markers overlap at ${W}: ${c.bad.join(', ')}`); }
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(800);
+    // walking (Experience's fix, Hayden got stuck behind cars): random thumb taps through the real handler, random world spots
+    // (inside buildings and cars too) and every door, stepped at a fixed rate; the player always arrives, never stalls, never stands in a solid
+    o.walks = await p.evaluate(() => { const N = window.TOWN_NAV, P = TOWN.PLACES; let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const out = { n: 0, fail: [], maxStall: 0, maxT: 0, inSolid: 0, cars: N.TRAFFIC.length };
+      const walk = label => { let t = 0, stall = 0, last = N.state().pos; while (N.state().path && t < 30) { N.sim(.25); t += .25; const s = N.state(); const mv = Math.hypot(s.pos.x - last.x, s.pos.z - last.z); if (mv < .05 && s.path) stall += .25; else stall = 0; out.maxStall = Math.max(out.maxStall, stall); last = s.pos; /* a moving car's keep-out box is 2.1 m each way along the road, the car body 1.64 m: standing in that buffer next to a stopped car is not inside it */
+          const bumper = N.TRAFFIC.some(c => Math.abs(s.pos.x - c.x) < .95 && Math.abs(s.pos.z - c.z) > 1.75 && Math.abs(s.pos.z - c.z) < 2.1);
+          if (N.blocked(s.pos.x, s.pos.z) && !s.glide && !bumper) { out.inSolid++; out.solidAt = (out.solidAt || []).concat([[label, +s.pos.x.toFixed(2), +s.pos.z.toFixed(2), N.TRAFFIC.map(c => +c.z.toFixed(1)).join('/')]]); } }
+        for (let w = 0; w < 12 && !N.state().path; w++) { const s1 = N.state(); if (!s1.end || Math.hypot(s1.pos.x - s1.end.x, s1.pos.z - s1.end.z) <= .2) break; N.sim(.25); t += .25; while (N.state().path && t < 30) { N.sim(.25); t += .25; } }
+        const s = N.state(); out.n++; out.maxT = Math.max(out.maxT, t); const d = s.end ? Math.hypot(s.pos.x - s.end.x, s.pos.z - s.end.z) : 0; if (s.path || d > .2 || stall > .5) out.fail.push(`${label} d=${d.toFixed(2)} stall=${stall}`); };
+      const cv = TOWN.R.domElement;
+      for (let k = 0; k < 30; k++) { const x = 8 + rnd() * (innerWidth - 16), y = 130 + rnd() * (innerHeight - 260), e = { clientX: x, clientY: y, bubbles: true, pointerId: 1 }; cv.dispatchEvent(new PointerEvent('pointerdown', e)); cv.dispatchEvent(new PointerEvent('pointerup', e)); if (N.state().path) walk(`tap ${x | 0},${y | 0}`); }
+      for (let k = 0; k < 30; k++) { const x = -14.5 + rnd() * 29, z = -26 + rnd() * 38.6; N.tapWorld(x, z); walk(`world ${x.toFixed(1)},${z.toFixed(1)}`); }
+      for (const k in P) { const pl = P[k]; N.setGoal([...(pl.via || []), pl.trig], k); walk('door ' + k); const s = N.state(); if (Math.hypot(s.pos.x - pl.trig.x, s.pos.z - pl.trig.z) > 1.25) out.fail.push('door ' + k + ' not at the door'); }
+      return out; });
+    if (o.walks.fail.length || o.walks.inSolid || o.walks.maxStall > .5) fail.push(`ON: walking: ${o.walks.fail.length} of ${o.walks.n} walks failed (${o.walks.fail.slice(0, 3).join('; ')}), stall ${o.walks.maxStall}s, in a solid ${o.walks.inSolid} ${JSON.stringify(o.walks.solidAt || [])}`);
+    if (!o.walks.cars) fail.push('ON: no moving traffic (the walk fix\'s car)');
+    await p.evaluate(`(${SR('[data-a="close"]')}||{click(){}}).click()`); await p.waitForTimeout(300);
     // Circuit button -> menus; Town button -> street
     await tap(p, '[data-a="circuit"]'); o.toMenus = await waitOpen(p, false, 4000);
     o.menus = await p.evaluate(() => ({ rb: !document.getElementById('rbApp').hidden, btn: !!document.getElementById('s4TownBtn'), tabs: [...document.querySelectorAll('#rbTabs button')].map(b => b.dataset.t).join(','), skip3d: menuCovers(performance.now() + 2000) }));
@@ -123,6 +141,6 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   o.pe = pe.slice(0, 4); if (pe.length) fail.push('ON: page errors ' + pe.slice(0, 3).join(' | '));
   await ctx.close(); await b.close(); srv.close();
   console.log(JSON.stringify(out).slice(0, 2500));
-  console.log(fail.length ? 's4-town FAIL: ' + fail.join('; ') : `s4-town PASS (street ${o.hud.perf.calls} calls / ${Math.round(o.hud.perf.tris / 1000)}k tris; ${o.taps} taps to the oche; back at the door: "${o.after.res}")`);
+  console.log(fail.length ? 's4-town FAIL: ' + fail.join('; ') : `s4-town PASS (street ${o.hud.perf.calls} calls / ${Math.round(o.hud.perf.tris / 1000)}k tris; ${o.walks.n} walks, 0 stuck; ${o.taps} taps to the oche; back at the door: "${o.after.res}")`);
   process.exit(fail.length ? 1 : 0);
 })();

@@ -65,13 +65,13 @@ function walkIn(o){hideSheet();dock.classList.add('off');G.inside='walk';G.opp=o
   wi.classList.add('on')}
 function enter(){const r=API.book();if(!r||!r.ok){toast((r&&r.why)||'Could not enter');return}
   ST=API.week2()||ST;setHud();if(!r.opp){toast('Entered. The Circuit has your draw.');API.menus();return}walkIn(r.opp)}
-function goDoor(id){const p=PLACES[id];if(Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)>2){player.position.set(p.trig.x,0,p.trig.z);camPos.set(p.trig.x+camOff.x,camOff.y,p.trig.z+camOff.z);path=[]}G.near=id;G.dismissed=id}
+function goDoor(id){const p=PLACES[id];if(Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)>2){player.position.set(p.trig.x,0,p.trig.z);camPos.set(p.trig.x+camOff.x,camOff.y,p.trig.z+camOff.z);path=[]}navEnd=null;G.near=id;G.dismissed=id}
 ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close'){if(G.inside&&G.inside!=='walk'){leave()}else{G.dismissed=G.near;hideSheet()}}
   else if(a==='tonight'){if(!HOT){API.menus();return}goDoor(HV);doorCard(HV)}
   else if(a==='enter')enter();
   else if(a==='circuit')API.menus();
-  else if(a==='skip'){if(path.length){const e=path[path.length-1];player.position.set(e.x,0,e.z);camPos.set(e.x+camOff.x,camOff.y,e.z+camOff.z);path=[]}}
+  else if(a==='skip'){if(path.length){const e=path[path.length-1];player.position.set(e.x,0,e.z);camPos.set(e.x+camOff.x,camOff.y,e.z+camOff.z);path=[];navEnd=null}}
   else if(a==='oche'){b.disabled=true;API.play()}
   else if(a==='walkback'){$('walkin').classList.remove('on');G.inside=null;G.dismissed=G.near;hideSheet();ST=API.week2()||ST;setHud()}});
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
@@ -87,6 +87,14 @@ BCN = r"""function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" 
   const lk=!(ST.venues[id]||{open:true}).open,ic={pub:'people',rsa:'board',tab:'ticket',chip:'food',arena:'star'}[id]||'lock';
   return `<button class="bcn ${lk?'lock':''}" data-b="${id}" aria-label="${VN[id]}${lk?' (locked)':''}"><span class="o">${ICON[lk?'lock':ic]}</span><span class="t">${SHORT[id]}</span></button>`}"""
 
+MKCAR = r"""function mkCar(c){const g=new T.Group(),B=[];
+  put(B,rbox(1.75,.72,4.0,.3),c,M(0,.78,0));put(B,rbox(1.62,.66,2.2,.3),c,M(0,1.36,-.15));put(B,rbox(1.66,.48,2.0,.18),0x2a3440,M(0,1.42,-.15));
+  for(const a of[-1,1])for(const b of[-1.25,1.25])put(B,cyl(.38,.38,.3,12).rotateZ(Math.PI/2),0x1c1d21,M(a*.82,.38,b));
+  for(const a of[-.55,.55]){put(B,new T.PlaneGeometry(.35,.16),0xfff2c8,M(a,.9,2.01));put(B,new T.PlaneGeometry(.3,.14).rotateY(Math.PI),0xd0202a,M(a,.9,-2.01))}
+  /* one draw call: the lamps share the body's material and glow through emissive vertex colour (the street is lit warm anyway) */
+  g.add(new T.Mesh(merge(B,false),new T.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x222222,transparent:true,emissive:0x111111})));
+  g.scale.set(.64,.92,.82);scene.add(g);return g}"""
+
 TAIL = r"""
 // after a match: back at the door you left, with how it went
 if(API.back&&PLACES[API.back.v]){const v=API.back.v,p=PLACES[v];player.position.set(p.trig.x,0,p.trig.z);player.rotation.y=PI;camPos.copy(player.position).add(camOff);cam.position.copy(camPos);G.near=v;G.dismissed=null;doorCard(v,API.back.line||'')}
@@ -96,7 +104,7 @@ function close(){ALIVE=false;cancelAnimationFrame(RAF);removeEventListener('resi
   scene.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose()}
     for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){if(seen.has(m))continue;seen.add(m);for(const k in m)tex(m[k]);m.dispose()}});
   tex(GT);if(R.renderLists)R.renderLists.dispose();R.dispose();try{R.forceContextLoss()}catch(e){}R.domElement.width=R.domElement.height=1;
-  if(window.TOWN&&window.TOWN.R===R)window.TOWN=null}
+  if(window.TOWN&&window.TOWN.R===R){window.TOWN=null;window.TOWN_NAV=null}}
 return{close,info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 """
 
@@ -195,8 +203,12 @@ def make(h, assets):
            'if(hintOn&&PLACES[HV]&&Math.hypot(player.position.x-PLACES[HV].trig.x,player.position.z-PLACES[HV].trig.z)<1.6)')
     js = R(js, 'if(hintOn&&PLACES.pub){const d=PLACES.pub.door;', 'if(hintOn&&PLACES[HV]){const d=PLACES[HV].door;')
     js = R(js, "hintOn=false;$('hint').style.opacity=0;", "hintOn=false;API.seen();$('hint').style.opacity=0;")
-    # leaks onto window become locals
-    js = re.sub(r'window\.(__\w+|TOWN_\w+)', r'W.\1', js)
+    # Experience's moving car (walking fix): 11 meshes -> 1 draw call (vertex colours), same shapes and fade
+    m = re.search(r'function mkCar\(c\)\{.*?scene\.add\(g\);return g\}', js, re.S)
+    if not m: raise SystemExit('patch_engine: no mkCar')
+    js = js[:m.start()] + MKCAR + js[m.end():]
+    # leaks onto window become locals (TOWN_NAV stays: the walk test drives it; close() clears it)
+    js = re.sub(r'window\.(__\w+|TOWN_(?!NAV\b)\w+)', r'W.\1', js)
     js = R(js, 'location.search', 'QS', js.count('location.search'))
     if 'document.body' in js or 'document.getElementById' in js or 'document.addEventListener' in js:
         raise SystemExit('patch_engine: the town still reaches the page outside its root')

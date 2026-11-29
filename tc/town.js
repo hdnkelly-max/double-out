@@ -408,6 +408,27 @@ const NPCS=[{g:figure(0x2f8a63,0xc98d66,0xd8d2c6,0x3a3428),side:-1,speed:1.5,nam
 NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);
 {const w7=/week=7/.test(QS),z=w7?-15.3:4.7,x=-3.2;const bk=/back=1/.test(QS)&&!w7;for(const [c,dx,dz,ry] of [[0x7a1f2b,0,0,2.4],[0x1f6b3a,.9,.5,-2.2]]){const mal=bk&&dx===0,g=mal?figure(0x5a1a22,0xa8754e,0x161210,0x1b1b22):figure(c,0xe0a77e,0x2a1d16,0x22222a);if(mal){g.scale.set(1.22,1.12,1.22);W.TOWN_MAL=g}g.position.set(x+dx+(mal?.15:0),0,z+dz+(mal?.9:0));g.rotation.y=mal?2.9:ry;NPCS.push({g,stand:true,name:mal?'bigmal':'local'})}}
 const FIGS=[player,...NPCS.map(n=>n.g)];
+/* ---- moving traffic (Experience): small cars on the centre line that stop for you ---- */
+const TRAFFIC=[];
+function mkCar(c){const g=new T.Group(),B=[];
+  put(B,rbox(1.75,.72,4.0,.3),c,M(0,.78,0));put(B,rbox(1.62,.66,2.2,.3),c,M(0,1.36,-.15));put(B,rbox(1.66,.48,2.0,.18),0x2a3440,M(0,1.42,-.15));
+  for(const a of[-1,1])for(const b of[-1.25,1.25])put(B,cyl(.38,.38,.3,12).rotateZ(Math.PI/2),0x1c1d21,M(a*.82,.38,b));
+  for(const a of[-.55,.55]){put(B,new T.PlaneGeometry(.35,.16),0xfff2c8,M(a,.9,2.01));put(B,new T.PlaneGeometry(.3,.14).rotateY(Math.PI),0xd0202a,M(a,.9,-2.01))}
+  /* one draw call: the lamps share the body's material and glow through emissive vertex colour (the street is lit warm anyway) */
+  g.add(new T.Mesh(merge(B,false),new T.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x222222,transparent:true,emissive:0x111111})));
+  g.scale.set(.64,.92,.82);scene.add(g);return g}
+function trafficSpawn(n){for(let k=0;k<n;k++){const dir=k%2?1:-1;const g=mkCar([0xc8202a,0xe9e4d8,0x2f6f9a][k%3]);const c={g,x:0,z:dir>0?-18:10-k*6,dir,v:3.6,vmax:3.6,stopFor:0};g.position.set(c.x,0,c.z);g.rotation.y=dir>0?0:Math.PI;TRAFFIC.push(c)}}
+function trafficHit(x,z){for(const c of TRAFFIC)if(Math.abs(x-c.x)<.95&&Math.abs(z-c.z)<2.1)return c;return null}
+function trafficTick(dt){const px=player.position.x,pz=player.position.z;let crossing=false,sx=Math.sign(px);for(const q of path){if(Math.abs(q.x)<3.2||Math.sign(q.x)!==sx){crossing=true;break}}
+  for(const c of TRAFFIC){const ahead=(pz-c.z)*c.dir;
+    // you're on the road (or stepping onto it) in front of this car: it brakes to stop 2.6 m short and waits until you're clear
+    const onRoad=Math.abs(px)<3.2||(crossing&&Math.abs(px)<6.5);
+    const inLane=Math.abs(px-c.x)<(path.length?1.05:.9)||crossing;   /* someone standing beside the lane doesn't hold the traffic up */const inFront=ahead>-2.6&&ahead<13&&onRoad&&inLane;let want=c.vmax;
+    if(inFront){const room=ahead-3;want=room<=0?0:Math.min(c.vmax,room*1.2);c.stopFor=.6}else if(c.stopFor>0){c.stopFor-=dt;want=0}
+    c.v+=(want-c.v)*Math.min(1,dt*(want<c.v?6:1.5));c.z+=c.dir*c.v*dt;
+    if(c.dir>0&&c.z>14)c.z=-21;if(c.dir<0&&c.z<-21)c.z=14;c.g.position.set(c.x,0,c.z);
+    /* the far end: cars turn off before the arena barrier (fade over the last 3 m, fade in when they come back) */const fo=Math.max(0,Math.min(1,(c.z+21)/3));c.g.traverse(o=>{if(o.material)o.material.opacity=fo});c.g.visible=fo>.02}}
+trafficSpawn(/week=7/.test(QS)?2:1);
 if(/week=7/.test(QS)){const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');x.fillStyle='#c8202a';x.fillRect(0,0,1024,160);x.fillStyle='#f2c14e';x.fillRect(0,0,1024,10);x.fillRect(0,150,1024,10);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='italic 900 84px "Barlow Condensed",Impact,sans-serif';x.fillText('CUP CHAMPION · LEEMO',512,84);const bn=new T.Mesh(new T.PlaneGeometry(4.6,.72),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));bn.position.set(0,5.3,-3.5);scene.add(bn);W.TOWN_BN=bn;for(const s of[-1,1]){const pole=new T.Mesh(new T.CylinderGeometry(.06,.06,5.7,8),new T.MeshLambertMaterial({color:0x8b8d93}));pole.position.set(s*2.35,2.85,-3.5);scene.add(pole)}}
 for(const f of FIGS){f.userData.phase=rnd()*6;f.userData.walk=0}
 // feet + blob shadows: one InstancedMesh each for every figure
@@ -419,7 +440,8 @@ const marker=new T.Mesh(new T.RingGeometry(.32,.46,24).rotateX(-PI/2),new T.Mesh
 
 /* ---------- movement ---------- */
 const ZMIN=-26.2;
-function blocked(x,z){if(x<-15||x>15||z<ZMIN||z>13)return true;for(const b of OBST)if(x>b.x0-.36&&x<b.x1+.36&&z>b.z0-.36&&z<b.z1+.36)return true;return false}
+function blocked(x,z){return blockedS(x,z)||(typeof TRAFFIC!=='undefined'&&!!trafficHit(x,z))}
+function blockedS(x,z){if(x<-15||x>15||z<ZMIN||z>13)return true;for(const b of OBST)if(x>b.x0-.36&&x<b.x1+.36&&z>b.z0-.36&&z<b.z1+.36)return true;return false}
 const ANG=[0,.45,-.45,.9,-.9,1.4,-1.4];
 function stepToward(f,tx,tz,speed,dt){const dx=tx-f.position.x,dz=tz-f.position.z,d=Math.hypot(dx,dz);if(d<.06)return true;
   const st=Math.min(d,speed*dt),ux=dx/d,uz=dz/d;
@@ -427,9 +449,35 @@ function stepToward(f,tx,tz,speed,dt){const dx=tx-f.position.x,dz=tz-f.position.
     if(!blocked(nx,nz)){f.position.x=nx;f.position.z=nz;f.userData.yaw=Math.atan2(vx,vz);return false}}
   return true}
 let path=[],goal=null,stuck=0,best=1e9;
+/* ---- nav grid + A* (Experience, walking fix) ---- */
+const NAV={c:.25,x0:-15,z0:ZMIN,nx:0,nz:0,g:null};
+function navBuild(){NAV.nx=Math.ceil(30/NAV.c)+1;NAV.nz=Math.ceil((13-ZMIN)/NAV.c)+1;NAV.g=new Uint8Array(NAV.nx*NAV.nz);
+  for(let j=0;j<NAV.nz;j++)for(let i=0;i<NAV.nx;i++)NAV.g[j*NAV.nx+i]=blockedS(NAV.x0+i*NAV.c,NAV.z0+j*NAV.c)?1:0}
+const nIx=x=>Math.max(0,Math.min(NAV.nx-1,Math.round((x-NAV.x0)/NAV.c))),nIz=z=>Math.max(0,Math.min(NAV.nz-1,Math.round((z-NAV.z0)/NAV.c)));
+const nFree=(i,j)=>i>=0&&j>=0&&i<NAV.nx&&j<NAV.nz&&!NAV.g[j*NAV.nx+i];
+function nNearest(i,j){if(nFree(i,j))return[i,j];for(let r=1;r<80;r++)for(let a=-r;a<=r;a++)for(const [di,dj] of[[a,-r],[a,r],[-r,a],[r,a]])if(nFree(i+di,j+dj))return[i+di,j+dj];return[i,j]}
+function nLos(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.1));for(let k=0;k<=n;k++){const t=k/n;if(blocked(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+function findPath(sx,sz,tx,tz){if(!NAV.g)navBuild();const stamped=[];if(typeof TRAFFIC!=='undefined')for(const c of TRAFFIC)for(let z=c.z-2.5;z<=c.z+2.5;z+=NAV.c)for(let x=c.x-1.3;x<=c.x+1.3;x+=NAV.c){const k=nIz(z)*NAV.nx+nIx(x);if(!NAV.g[k]){NAV.g[k]=2;stamped.push(k)}}
+  try{return findPath0(sx,sz,tx,tz)}finally{for(const k of stamped)NAV.g[k]=0}}
+function findPath0(sx,sz,tx,tz){const W=NAV.nx,ss=nNearest(nIx(sx),nIz(sz)),tt=nNearest(nIx(tx),nIz(tz)),si=ss[0],sj=ss[1],ti=tt[0],tj=tt[1],S=sj*W+si,TG=tj*W+ti;
+  const N=W*NAV.nz,gS=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),H=[];
+  const h=k=>{const i=k%W,j=(k/W)|0,dx=Math.abs(i-ti),dz=Math.abs(j-tj);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
+  const push=(f,k)=>{H.push([f,k]);let c=H.length-1;while(c){const q=(c-1)>>1;if(H[q][0]<=H[c][0])break;const t=H[q];H[q]=H[c];H[c]=t;c=q}};
+  const pop=()=>{const top=H[0],l=H.pop();if(H.length){H[0]=l;let c=0;for(;;){const a=2*c+1,b=a+1;let m=c;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===c)break;const t=H[m];H[m]=H[c];H[c]=t;c=m}}return top};
+  gS[S]=0;push(h(S),S);const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];let found=S===TG;
+  while(H.length&&!found){const k=pop()[1];if(done[k])continue;done[k]=1;if(k===TG){found=true;break}const i=k%W,j=(k/W)|0;
+    for(const d of D){const a=i+d[0],b=j+d[1];if(!nFree(a,b))continue;if(d[0]&&d[1]&&(!nFree(i+d[0],j)||!nFree(i,j+d[1])))continue;const n=b*W+a,rx=NAV.x0+a*NAV.c,rz=NAV.z0+b*NAV.c,g2=gS[k]+d[2]*(Math.abs(rx)<3.1&&Math.abs(rz-9)>1.4?2.2:1);   /* footpaths and the zebra (z 9) are cheaper than walking down the road */if(g2<gS[n]){gS[n]=g2;from[n]=k;push(g2+h(n),n)}}}
+  // unreachable target (behind a building, in a fenced yard): walk to the reachable spot closest to it
+  let END=TG;if(!found){let bh=1e9;for(let k=0;k<N;k++)if(done[k]){const v=h(k);if(v<bh){bh=v;END=k}}if(END===S)return[];}
+  const raw=[];for(let k=END;k!==-1&&k!==S;k=from[k])raw.push([NAV.x0+(k%W)*NAV.c,NAV.z0+((k/W)|0)*NAV.c]);raw.reverse();
+  const out=[];let ax=sx,az=sz,i=0;while(i<raw.length){let j=raw.length-1;while(j>i&&!nLos(ax,az,raw[j][0],raw[j][1]))j--;out.push(new V3(raw[j][0],0,raw[j][1]));ax=raw[j][0];az=raw[j][1];i=j+1}
+  if(found&&!blocked(tx,tz)){if(nLos(ax,az,tx,tz)){if(out.length)out[out.length-1].set(tx,0,tz);else out.push(new V3(tx,0,tz))}else if(Math.hypot(tx-ax,tz-az)<.8)out.push(new V3(tx,0,tz))}   /* the last few cm off the grid: local steering does it */
+  return out}
+let navEnd=null,navGoalPts=null,unstuck=0,glide=0,finTry=0;
+function planFrom(pts){let x=player.position.x,z=player.position.z,out=[];for(const p of pts){const seg=findPath(x,z,p.x,p.z);if(!seg)continue;out=out.concat(seg);if(seg.length){x=seg[seg.length-1].x;z=seg[seg.length-1].z}}return out}
 // a tap inside a car, tree or wall walks you to the nearest free spot
 function freeSpot(v){if(!blocked(v.x,v.z))return v;for(let r=.4;r<4;r+=.4)for(let a=0;a<6.28;a+=.39){const x=v.x+Math.cos(a)*r,z=v.z+Math.sin(a)*r;if(!blocked(x,z))return v.set(x,0,z)}return v}
-function setGoal(pts,id){path=pts.map(p=>p.clone());goal=id||null;stuck=0;best=1e9;
+function setGoal(pts,id){navGoalPts=pts.map(p=>p.clone());path=planFrom(navGoalPts);navEnd=(navGoalPts.length&&!blockedS(navGoalPts[navGoalPts.length-1].x,navGoalPts[navGoalPts.length-1].z)?navGoalPts[navGoalPts.length-1].clone():path.length?path[path.length-1].clone():player.position.clone());finTry=0;goal=id||null;stuck=0;best=1e9;unstuck=0;glide=0;
   const end=path[path.length-1];marker.position.x=end.x;marker.position.z=end.z;marker.material.opacity=.95;marker.scale.setScalar(1.4);hideHint()}
 
 /* ---------- input: tap to walk ---------- */
@@ -500,13 +548,13 @@ function walkIn(o){hideSheet();dock.classList.add('off');G.inside='walk';G.opp=o
   wi.classList.add('on')}
 function enter(){const r=API.book();if(!r||!r.ok){toast((r&&r.why)||'Could not enter');return}
   ST=API.week2()||ST;setHud();if(!r.opp){toast('Entered. The Circuit has your draw.');API.menus();return}walkIn(r.opp)}
-function goDoor(id){const p=PLACES[id];if(Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)>2){player.position.set(p.trig.x,0,p.trig.z);camPos.set(p.trig.x+camOff.x,camOff.y,p.trig.z+camOff.z);path=[]}G.near=id;G.dismissed=id}
+function goDoor(id){const p=PLACES[id];if(Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)>2){player.position.set(p.trig.x,0,p.trig.z);camPos.set(p.trig.x+camOff.x,camOff.y,p.trig.z+camOff.z);path=[]}navEnd=null;G.near=id;G.dismissed=id}
 ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close'){if(G.inside&&G.inside!=='walk'){leave()}else{G.dismissed=G.near;hideSheet()}}
   else if(a==='tonight'){if(!HOT){API.menus();return}goDoor(HV);doorCard(HV)}
   else if(a==='enter')enter();
   else if(a==='circuit')API.menus();
-  else if(a==='skip'){if(path.length){const e=path[path.length-1];player.position.set(e.x,0,e.z);camPos.set(e.x+camOff.x,camOff.y,e.z+camOff.z);path=[]}}
+  else if(a==='skip'){if(path.length){const e=path[path.length-1];player.position.set(e.x,0,e.z);camPos.set(e.x+camOff.x,camOff.y,e.z+camOff.z);path=[];navEnd=null}}
   else if(a==='oche'){b.disabled=true;API.play()}
   else if(a==='walkback'){$('walkin').classList.remove('on');G.inside=null;G.dismissed=G.near;hideSheet();ST=API.week2()||ST;setHud()}});
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
@@ -565,16 +613,27 @@ function animateFig(f,i,dt,moving){const u=f.userData;u.walk+=( (moving?1:0)-u.w
 function newNpcTarget(n){const sd=rnd()<.15?-n.side:n.side;n.side=sd;n.tx=sd*(3.2+rnd()*.6);n.tz=11-rnd()*35;n.wait=0}
 NPCS.forEach(newNpcTarget);
 const _hv=new V3();
+function walkTick(dt){let moving=false;
+  /* a car was on the spot when we planned: once it moves, finish the walk */
+  if(!path.length&&navEnd&&finTry<8&&!G.inside&&Math.hypot(navEnd.x-player.position.x,navEnd.z-player.position.z)>.25&&!blocked(navEnd.x,navEnd.z)){finTry++;const np=planFrom([navEnd]);if(np.length)path=np}
+  if(path.length){const p=path[0];const dd=Math.max(.001,Math.hypot(p.x-player.position.x,p.z-player.position.z));let blk=false;
+    const carIn=null;   /* the player never waits on a car: cars yield (trafficTick) */
+    if(carIn){blk=true}else if(glide>0){glide-=dt;const st=Math.min(dd,7.5*dt);player.position.x+=(p.x-player.position.x)/dd*st;player.position.z+=(p.z-player.position.z)/dd*st;player.userData.yaw=Math.atan2(p.x-player.position.x,p.z-player.position.z)}
+    else blk=stepToward(player,p.x,p.z,7.5,dt);const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);
+    if(d<.08){path.shift();best=1e9;if(!path.length&&navEnd&&finTry<6&&Math.hypot(navEnd.x-player.position.x,navEnd.z-player.position.z)>.25){finTry++;const np=planFrom([navEnd]);if(np.length){path=np}}if(!path.length&&goal)player.userData.yaw=PLACES[goal].door?Math.atan2(PLACES[goal].door.x-player.position.x,PLACES[goal].door.z-player.position.z):PI}
+    else moving=true;
+    // give up if we stop closing on the target (wedged against something)
+    if(d<best-.05){best=d;stuck=0}else if(!carIn){stuck+=dt;
+      if(stuck>.5&&unstuck<3){unstuck++;stuck=0;best=1e9;const np=planFrom([navEnd]);if(np.length)path=np}
+      else if(stuck>.5){glide=.6;stuck=0;best=1e9;unstuck=0}}
+    if(carIn)moving=false}
+  return moving}
 function frame(now){if(!ALIVE)return;RAF=requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
   // player
-  let moving=false;
-  if(path.length){const p=path[0];const blk=stepToward(player,p.x,p.z,7.5,dt);const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);
-    if(d<.08){path.shift();best=1e9;if(!path.length&&goal)player.userData.yaw=PLACES[goal].door?Math.atan2(PLACES[goal].door.x-player.position.x,PLACES[goal].door.z-player.position.z):PI}
-    else moving=true;
-    // give up if we stop closing on the target (wedged against something)
-    if(d<best-.05){best=d;stuck=0}else{stuck+=dt;if(blk||stuck>.8){path=[];moving=false;best=1e9}}}
+  let moving=walkTick(dt);
   animateFig(player,0,dt,moving);
+  trafficTick(dt);
   // NPCs
   NPCS.forEach((n,i)=>{if(n.stand){animateFig(n.g,i+1,dt,false);return}let mv=false;if(n.wait>0)n.wait-=dt;else{const done=Math.hypot(n.tx-n.g.position.x,n.tz-n.g.position.z)<.1;const blk=stepToward(n.g,n.tx,n.tz,n.speed,dt);
       if(done||blk){n.wait=1+rnd()*3;newNpcTarget(n);n.wait=1+rnd()*2.5}else mv=true}
@@ -622,6 +681,7 @@ function frame(now){if(!ALIVE)return;RAF=requestAnimationFrame(frame);
 function resize(){cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.75?62:cam.aspect>1.3?34:44;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)}
 addEventListener('resize',resize);resize();
 // test hooks
+window.TOWN_NAV={sim:(sec,st)=>{st=st||.05;for(let t=0;t<sec;t+=st){walkTick(st);trafficTick(st)}},findPath,blocked,navBuild,trafficTick,TRAFFIC,setGoal:(pts,id)=>setGoal(pts,id),tapWorld:(x,z)=>{for(const k in PLACES){const p=PLACES[k];if(Math.hypot(x-p.trig.x,z-p.trig.z)<1.1){setGoal([...(p.via||[]),p.trig],p.id);return p.id}}setGoal([freeSpot(new V3(x,0,z))],null);return null},state:()=>({path:path.length,end:navEnd&&{x:navEnd.x,z:navEnd.z},pos:{x:player.position.x,z:player.position.z},goal,glide,unstuck})};
 window.TOWN={G,PLACES,PERF,player,R,cam,
   screen(x,y,z){tmpV.set(x,y,z).project(cam);return{x:(tmpV.x*.5+.5)*innerWidth,y:(-tmpV.y*.5+.5)*innerHeight,on:tmpV.z<1&&Math.abs(tmpV.x)<1&&Math.abs(tmpV.y)<1}},
   state:()=>({x:player.position.x,z:player.position.z,moving:path.length>0,goal,path:path.map(p=>[+p.x.toFixed(2),+p.z.toFixed(2)]),sheet:sheet.dataset.state||'',inside:G.inside,calls:R.info.render.calls,tris:R.info.render.triangles})};
@@ -634,7 +694,7 @@ function close(){ALIVE=false;cancelAnimationFrame(RAF);removeEventListener('resi
   scene.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose()}
     for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){if(seen.has(m))continue;seen.add(m);for(const k in m)tex(m[k]);m.dispose()}});
   tex(GT);if(R.renderLists)R.renderLists.dispose();R.dispose();try{R.forceContextLoss()}catch(e){}R.domElement.width=R.domElement.height=1;
-  if(window.TOWN&&window.TOWN.R===R)window.TOWN=null}
+  if(window.TOWN&&window.TOWN.R===R){window.TOWN=null;window.TOWN_NAV=null}}
 return{close,info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 }
 
