@@ -141,14 +141,19 @@
   const CUT = { el: null, seq: 0, on: false, timer: 0, done: null };
   function pane() { const st = getComputedStyle(document.documentElement), n = v => parseFloat(st.getPropertyValue(v)) || 0;
     const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; if (!(r.w > 100 && r.h > 120)) return null;
-    // the score bug (or a format board) sits over the bottom of the pane: the cut stops at its top edge so it never covers it.
-    // One layout read per cut, never during a throw.
-    try { let top = r.y + r.h; document.querySelectorAll('#hud *, .s4-board').forEach(el => { if (el.children.length > 12) return; const q = el.getBoundingClientRect();
-      if (q.width > r.w * .7 && q.height > 40 && q.top > r.y + r.h * .55 && q.top < top && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > .1) top = q.top; });
-      r.h = Math.max(120, Math.round(top - r.y));
-      // after the match-winning dart the bug has gone: the cut runs to the foot of the screen
-      if (typeof S !== 'undefined' && S && S.done && top === r.y + r.h) r.h = Math.round(innerHeight - r.y); } catch (e) {}
-    return r; }
+    // after the match-winning dart the bug has gone: the shot runs to the foot of the screen
+    try { if (typeof S !== 'undefined' && S && S.done) r.h = Math.round(innerHeight - r.y); } catch (e) {}
+    r.clip = clipH(r); return r; }
+  // the score bug (or a format board) sits over the bottom of the pane: the cut is cropped at its top edge so it never covers it.
+  // Read when a cut starts and when the HUD appears during one; never during a throw. The bug may still be fading in: its box counts.
+  function clipH(r) { let top = r.y + r.h;
+    try { document.querySelectorAll('#hud *, .s4-board').forEach(el => { if (el.children.length > 12) return; const q = el.getBoundingClientRect();
+      if (q.width > r.w * .7 && q.height > 40 && q.top > r.y + r.h * .45 && q.top < top && getComputedStyle(el).display !== 'none' && (el.closest('.s4bug, .s4-board') || getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > .1)) top = q.top; }); } catch (e) {}
+    return Math.max(120, Math.round(top - r.y)); }
+  let hudObs = null;
+  function watchHud(on) { try { if (hudObs) { hudObs.disconnect(); hudObs = null; } if (!on) return; const hud = document.getElementById('hud'); if (!hud) return;
+    hudObs = new MutationObserver(() => { const e = CUT.el, P = CUT.P; if (!e || !P) return; P.clip = clipH(P); e.style.height = P.clip + 'px'; });
+    hudObs.observe(hud, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], subtree: true }); } catch (e) {} }
   function host() {
     if (CUT.el && CUT.el.isConnected) return CUT.el; const e = document.createElement('div'); e.id = 'bsCut'; e.setAttribute('aria-live', 'polite');
     // swallow: the tap that skips a cut never reaches the pull pad (it's under this layer) and never starts a throw
@@ -166,18 +171,18 @@
   function cut(o) {
     return new Promise(res => {
       const c = draw(o.shot, o); if (!c) return res('nodraw');
-      const e = host(), L = lvl(); if (CUT.P) Object.assign(e.style, { left: CUT.P.x + 'px', top: CUT.P.y + 'px', width: CUT.P.w + 'px', height: CUT.P.h + 'px' }); e.className = 'L' + TRIM[L] + (o.moment === 'big' || o.shot === 'winner' ? ' big' : '');
+      const e = host(), L = lvl(); if (CUT.P) Object.assign(e.style, { left: CUT.P.x + 'px', top: CUT.P.y + 'px', width: CUT.P.w + 'px', height: CUT.P.clip + 'px' }); c.style.height = CUT.P.h + 'px'; watchHud(true); e.className = 'L' + TRIM[L] + (o.moment === 'big' || o.shot === 'winner' ? ' big' : '');
       const old = e.querySelector('.sh'); const sh = document.createElement('div'); sh.className = 'sh'; sh.appendChild(c);
       sh.insertAdjacentHTML('beforeend', `<div class="vo"><b>${esc(o.who)}</b><span>${esc(o.line)}</span></div>`);
       e.appendChild(sh); requestAnimationFrame(() => { e.classList.add('on'); sh.classList.add('in'); });
       if (old) setTimeout(() => { const k = old.querySelector('canvas'); if (k) k.width = k.height = 0; old.remove(); }, 200);
-      CUT.on = true; LOG('s4_bs_cut', { shot: o.shot, lv: L, who: o.who, line: o.line, h: CUT.P && CUT.P.h });
+      CUT.on = true; LOG('s4_bs_cut', { shot: o.shot, lv: L, who: o.who, line: o.line, h: CUT.P && CUT.P.clip });
       try { if (o.sound === 'cheer' && typeof sfxCheer === 'function') sfxCheer(true); else if (o.sound === 'clap' && typeof sfxClap === 'function') sfxClap(); } catch (x) {}
       clearTimeout(CUT.timer); CUT.done = res; CUT.timer = setTimeout(() => { CUT.done = null; res('time'); }, (o.ms || 3000) * (+window.TOPS_BS_SLOW || 1));   /* TOPS_BS_SLOW: captures only */
     });
   }
   function close(why) {
-    clearTimeout(CUT.timer); const d = CUT.done; CUT.done = null; CUT.on = false; CUT.seq++; const e = CUT.el; CUT.el = null;
+    clearTimeout(CUT.timer); watchHud(false); const d = CUT.done; CUT.done = null; CUT.on = false; CUT.seq++; const e = CUT.el; CUT.el = null;
     if (e) { e.classList.remove('on'); e.classList.add('out'); setTimeout(() => { e.querySelectorAll('canvas').forEach(k => { k.width = k.height = 0; }); e.remove(); }, 260); }
     if (d) d(why || 'close');
   }

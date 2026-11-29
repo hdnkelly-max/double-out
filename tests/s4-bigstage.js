@@ -1,0 +1,109 @@
+// S4 Big Stage (Experience, exp-s4-bigstage, ?s4=1). usage: node tests/s4-bigstage.js [dir] [--perf-only|--no-perf]
+//  A. The walk-on cuts by level, in the camera pane only (inside --lk-px/py/pw/ph, never over the score bug or the board):
+//     Pub: Barman. Club: Club ref. DPNZ: MC then Pro caller. Trans-Tasman: MC then Pro caller. Palace: MC (stage) then MC (crowd).
+//     Pro Tour floor: no cut. After the walk-on: no #bsCut, every image dropped, the tint cache empty, no timer left running.
+//  B. A tap on a cut skips it and is swallowed: no pull starts, no dart is thrown.
+//  C. The match-winning dart: the level's caller line over the crowd; the result is held (html.bs-hold) until the cut ends, never past 3.6 s;
+//     then disposed. A final the player wins is left to the championship ceremony.
+//  D. The caller ladder: the pub's Mate and the club's ref speak their own lines; DPNZ keeps the game's pro caller.
+//  E. ?s4=0 and ?bs=0: nothing installed.
+//  F. PERF (the release gate, headless proxy for the iPhone check): CPU x4, the same DPNZ match, throws by the player for 20 s after the
+//     walk-on, Big Stage on v off (?bs=0), 3 runs each, interleaved. The frame time over throws must not move: median within 0.5 ms and
+//     p95 within 10% (or 1.5 ms), and Big Stage runs no timer, rAF or listener work during play.
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.resolve(__dirname, '..'); const PERF_ONLY = process.argv.includes('--perf-only'), NO_PERF = process.argv.includes('--no-perf');
+(async () => {
+  const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.css$/.test(u) ? 'text/css' : /\.webp$/.test(u) ? 'image/webp' : /\.json$/.test(u) ? 'application/json' : 'application/octet-stream';
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': type(u) }); r.end(d); }); }).listen(0);
+  await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
+  const open = async (qs = '?s3=1&s4=1', o = {}) => { const ctx = await b.newContext({ viewport: { width: o.W || 390, height: o.H || 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
+    await p.addInitScript(o => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; if (o.slow) window.TOPS_BS_SLOW = o.slow; }, o);
+    await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
+    if (o.cpu) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu }); }
+    await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
+  const start = (p, LV, ev) => p.evaluate(([LV, ev]) => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden Kelly'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now();
+    const c = career(), k = c.circuit; k.level = LV; c.tier = LV; k.week = 10; c.bank = 50000; k.grants = { [LV]: 1 }; k.card = LV >= 5; save.walkon = 'venue'; persist(); $('login').hidden = true;
+    try { TOPS_TOWNVIEW.close('t'); } catch (e) {} try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
+    const v = TOPS_S3.view(); const e = (ev && v.calendar.find(x => ev.test(x.id))) || v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); }, [LV, ev || null]);
+  const trace = p => p.evaluate(() => (window.TOPS_BS_TRACE || []).map(t => ({ e: t[1], who: t[2].who, why: t[2].why, h: t[2].h }))).catch(() => []);
+  const until = async (p, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await p.waitForTimeout(200); } return false; };
+  const disposed = p => until(p, () => (window.TOPS_BS_TRACE || []).some(t => t[1] === 's4_bs_dispose'), null, 90000).then(r => p.waitForTimeout(700).then(() => r));
+
+  if (!PERF_ONLY) {
+    // A + D: every level, its walk-on cuts and its caller
+    const WANT = { 0: ['Barman'], 1: ['Club ref'], 3: ['MC', 'Pro caller'], 4: ['MC', 'Pro caller'], 5: [], 6: ['MC', 'MC'] };
+    for (const [LV, ev] of [[0], [1], [3], [4], [5], [6, /worlds/]]) { const { ctx, p } = await open(); await start(p, LV, ev); const o = out['L' + LV] = {};
+      if (LV === 5) { await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), null, 90000); await p.waitForTimeout(9000); }
+      else await disposed(p);
+      const tr = await trace(p); o.cuts = tr.filter(t => t.e === 's4_bs_cut').map(t => t.who);
+      // the cut never reaches past the pane or onto the bug
+      o.geo = await p.evaluate(() => { const st = getComputedStyle(document.documentElement), n = v => parseFloat(st.getPropertyValue(v)) || 0; return { py: n('--lk-py'), ph: n('--lk-ph'), hs: (TOPS_BS_TRACE.find(t => t[1] === 's4_bs_cut') || [0, 0, {}])[2].h }; });
+      o.after = await p.evaluate(() => ({ cut: !!document.getElementById('bsCut'), imgs: Object.keys(TOPS_BIGSTAGE.IMG).length, tint: TOPS_BIGSTAGE.tint.size, busy: TOPS_BIGSTAGE.WIN.busy }));
+      const want = WANT[LV]; if (JSON.stringify(o.cuts.slice(0, want.length)) !== JSON.stringify(want) || (LV === 5 && o.cuts.length)) fail.push(`L${LV} walk-on cuts ${JSON.stringify(o.cuts)} want ${JSON.stringify(want)}`);
+      if (want.length && (!o.geo.hs || o.geo.hs > o.geo.ph + 1)) fail.push(`L${LV} cut taller than the pane ${JSON.stringify(o.geo)}`);
+      if (o.after.cut || o.after.imgs || o.after.tint) fail.push(`L${LV} not disposed after the walk-on ${JSON.stringify(o.after)}`);
+      // D: the caller ladder (say() is the game's speech; AU is forced on so the line is chosen, speech itself is a no-op headless)
+      o.say = await p.evaluate(() => { const said = []; const _s = say; say = (t, st) => said.push(t + '|' + st); const au = AU.on, ca = AU.caller; AU.on = true; AU.caller = true;
+        try { S.cur = 0; S.busy = true; callVisit(180); callVisit(0, 'bust'); } finally { say = _s; AU.on = au; AU.caller = ca; } return said; });
+      if (LV === 0 && !(o.say.includes('Ton-eighty! Get in!|pub') && o.say.includes('Bust!|pub'))) fail.push('L0 the Mate does not call ' + JSON.stringify(o.say));
+      if (LV === 1 && !(o.say.includes('One hundred and eighty.|club') && o.say.includes('No score.|club'))) fail.push('L1 the club ref does not call ' + JSON.stringify(o.say));
+      if (LV === 3 && o.say.some(s => /Get in|\|club|\|pub/.test(s))) fail.push('L3 lost the pro caller ' + JSON.stringify(o.say));
+      // C: the match-winning dart (not at the floor)
+      if (LV !== 5) {
+        await p.evaluate(() => { TOPS_BS_TRACE.length = 0; const vis = e => { if (!e || e.hidden) return false; const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05; };
+          const W = window.__bsw = { t0: performance.now(), held: null, rel: null, shown: null }; const iv = setInterval(() => { const h = document.documentElement.classList.contains('bs-hold'); const t = performance.now() - W.t0;
+            if (h && W.held == null) W.held = t; if (!h && W.held != null && W.rel == null) W.rel = t; if (W.shown == null && (vis(document.getElementById('result')) || vis(document.querySelector('#rbApp.rb-resmode')))) W.shown = t; if (t > 12000) clearInterval(iv); }, 40);
+          const need = Math.ceil(S.bestOf / 2); S.cur = 0; S.busy = false; S.p[0].legs = need; callVisit(0, 'gameshot'); setTimeout(() => endMatch(), 600); });
+        await p.waitForTimeout(9000);
+        o.win = await p.evaluate(() => ({ W: window.__bsw, cut: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), cutH: (TOPS_BS_TRACE.find(t => t[1] === 's4_bs_cut') || [0, 0, {}])[2].h, imgs: Object.keys(TOPS_BIGSTAGE.IMG).length, el: !!document.getElementById('bsCut') }));
+        const W = o.win.W; if (!o.win.cut.length || !/match/i.test(o.win.cut[0])) fail.push(`L${LV} win cut ${JSON.stringify(o.win.cut)}`);
+        if (W.held == null || W.shown == null || W.shown < W.rel - 60) fail.push(`L${LV} the result showed during the win cut ${JSON.stringify(W)}`);
+        if (W.rel == null || W.rel - W.held > 3700) fail.push(`L${LV} the result was held too long ${JSON.stringify(W)}`);
+        if (o.win.imgs || o.win.el) fail.push(`L${LV} not disposed after the win cut ${JSON.stringify(o.win)}`);
+      }
+      if (p._pe.length) fail.push(`L${LV} page errors ` + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
+
+    // B: a tap skips and is swallowed (slowed cuts so the tap lands on one), at 360 x 740 too
+    for (const [W, H] of [[390, 844], [360, 740]]) { const { ctx, p } = await open('?s3=1&s4=1', { slow: 4, W, H }); await start(p, 3);
+      const up = await until(p, () => !!document.querySelector('#bsCut.on .sh.in'), null, 90000); const o = out['tap' + W] = { up };
+      if (up) { const r = await p.evaluate(() => { const q = document.getElementById('bsCut').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, bot: q.bottom, darts: S.p[0].darts, top: q.top }; });
+        o.geo = r; o.bug = await p.evaluate(() => { let t = 1e9; document.querySelectorAll('#hud *').forEach(e => { const q = e.getBoundingClientRect(); if (q.width > 250 && q.height > 40 && q.top > innerHeight * .6 && getComputedStyle(e).visibility !== 'hidden') t = Math.min(t, q.top); }); return t; });
+        await p.touchscreen.tap(r.x, r.y); await p.waitForTimeout(900);
+        o.after = await p.evaluate(d => ({ cut: !!document.querySelector('#bsCut.on'), pulling: !!S.pulling, darts: S.p[0].darts, skip: TOPS_BS_TRACE.some(t => t[1] === 's4_bs_skip') }), r.darts);
+        if (o.after.cut || o.after.pulling || o.after.darts !== r.darts || !o.after.skip) fail.push(`${W} tap on a cut ${JSON.stringify(o.after)}`);
+        if (o.bug < 1e9 && r.bot > o.bug + 1) fail.push(`${W} the cut covers the score bug ${r.bot} > ${o.bug}`);
+      } else fail.push(`${W} no cut came up to tap`);
+      if (p._pe.length) fail.push(`tap ${W} page errors ` + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
+
+    // E: off
+    for (const qs of ['?s3=1&s4=0', '?s3=1&s4=1&bs=0']) { const { ctx, p } = await open(qs); const on = await p.evaluate(() => !!window.TOPS_BIGSTAGE); if (on) fail.push(qs + ' installed Big Stage'); await ctx.close(); }
+  }
+
+  // F: frame time over throws, on v off
+  if (!NO_PERF) {
+    const runOne = async (bs) => { const { ctx, p } = await open('?s3=1&s4=1&bs=' + bs, { cpu: 4 }); await start(p, 3);
+      await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), null, 120000);
+      if (bs === '1') await disposed(p); else await p.waitForTimeout(12000);
+      const r = await p.evaluate(async () => { const d = [], T = 20000; let last = performance.now(), on = true, throws = 0;
+        // Big Stage must have nothing running now: count its timers by wrapping setTimeout/setInterval callers is not possible, so check its state
+        const bs = window.TOPS_BIGSTAGE ? { cut: !!document.getElementById('bsCut'), busy: TOPS_BIGSTAGE.WIN.busy, on: TOPS_BIGSTAGE.CUT.on } : null;
+        const f = t => { if (!on) return; d.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(t => { last = t; requestAnimationFrame(f); });
+        const iv = setInterval(() => { try { if (S && !S.done && S.cur === 0 && !S.busy && !S.anim && !S.pulling && !S.p[0].ai) { startPull('pad', { timeStamp: performance.now() }); throws++; setTimeout(() => { try { release({ timeStamp: performance.now() }, 'pad'); } catch (e) {} }, 260); } } catch (e) {} }, 300);
+        await new Promise(r => setTimeout(r, T)); on = false; clearInterval(iv);
+        const s = d.slice(5).sort((a, b) => a - b), q = k => s[Math.min(s.length - 1, Math.floor(s.length * k))];
+        return { n: s.length, p50: +q(.5).toFixed(2), p95: +q(.95).toFixed(2), max: +s[s.length - 1].toFixed(1), throws, darts: S.p[0].darts, bs }; });
+      await ctx.close(); return r; };
+    const R = { on: [], off: [] }; for (let i = 0; i < 3; i++) { R.off.push(await runOne('0')); R.on.push(await runOne('1')); }
+    const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1]; out.perf = { on: R.on, off: R.off, p50: [med(R.on.map(r => r.p50)), med(R.off.map(r => r.p50))], p95: [med(R.on.map(r => r.p95)), med(R.off.map(r => r.p95))] };
+    const [on50, off50] = out.perf.p50, [on95, off95] = out.perf.p95;
+    if (R.on.some(r => r.darts < 3) || R.off.some(r => r.darts < 3)) fail.push('perf: too few throws ' + JSON.stringify(out.perf));
+    if (on50 - off50 > .5) fail.push(`perf: median frame ${on50} ms on v ${off50} ms off`);
+    if (on95 - off95 > Math.max(1.5, off95 * .1)) fail.push(`perf: p95 frame ${on95} ms on v ${off95} ms off`);
+    if (R.on.some(r => !r.bs || r.bs.cut || r.bs.busy || r.bs.on)) fail.push('perf: Big Stage still active during play ' + JSON.stringify(R.on.map(r => r.bs)));
+    console.log('perf ' + JSON.stringify({ p50_on_off: out.perf.p50, p95_on_off: out.perf.p95, throws: R.on.map(r => r.darts) + ' / ' + R.off.map(r => r.darts) }));
+  }
+  await b.close(); srv.close();
+  if (fail.length) { console.log('s4-bigstage FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out, null, 1).slice(0, 4000)); process.exit(1); }
+  console.log('s4-bigstage PASS (walk-on cuts by level in the pane, disposed after; tap skips and is swallowed at 390/360; win cut holds the result then releases and disposes; caller ladder; off with ?s4=0 and ?bs=0' + (NO_PERF ? '' : '; frame time over throws unchanged on v off') + ')');
+})();
