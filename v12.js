@@ -159,7 +159,7 @@ function decorate(){paceEntitle();if(grantSponsorSet()|syncReserve(false).length
  levelStrip();
  const SU=$('setupList');if(SU){let key=null;[...SU.children].forEach(el=>{if(el.classList.contains('label')){key=/Shaft/.test(el.textContent)?'shaft':/Flight/.test(el.textContent)?'flight':'point';return;}const t=el.querySelector('.t');if(!t||!key)return;const list=key==='shaft'?SHAFTS:key==='flight'?FSHAPES:POINTS;const it=list.find(x=>x.n===t.textContent);if(!it)return;el.dataset.v12id=key+':'+it.id;
   const full=clampDesc(el);const own=(save.ownedSetup||[]).includes(key+':'+it.id)||it.price===0;
-  if(!own){const g=gatePart(key,it.id);if(g)lockRow(el,g,money(price(it.price)),true);else buyBtn(el,price(it.price),()=>buyPart(key,it));}
+  if(!own){const g=gatePart(key,it.id),k=key;if(g)lockRow(el,g,money(price(it.price)),true);else buyBtn(el,price(it.price),()=>buyPart(k,it));}   /* S4 (a): k, not key: the loop's key had moved on to 'point' by the tap, so a Buy pressed on a shaft bought it as a point */
   previewFull(el,full);});}
  markNew();}
 // "New" chip on rows that unlocked since you last looked at them. Each item keeps its chip until you open

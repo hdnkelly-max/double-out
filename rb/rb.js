@@ -218,6 +218,11 @@
   const SETUP_KEYS = () => [['flight', 'Flight shape', typeof FSHAPES !== 'undefined' ? FSHAPES : []], ['shaft', 'Shaft', typeof SHAFTS !== 'undefined' ? SHAFTS : []], ['point', 'Point', typeof POINTS !== 'undefined' ? POINTS : []]];
   const partState = (key, it) => { const own = (save.ownedSetup || []).includes(key + ':' + it.id) || it.price === 0, cur = ((save.setup || {})[key] || (key === 'flight' ? 'standard' : key === 'shaft' ? 'med' : 'std')) === it.id, cost = price(it.price), bank = career() ? career().bank : 0; let gate = null; try { gate = !own && window.TOPS_GATE && TOPS_GATE.gatePart ? TOPS_GATE.gatePart(key, it.id) : null; } catch (e) {} return { own, cur, cost, gate, short: !own && !gate && bank < cost ? cost - bank : 0 }; };  // level gate = the game's own (v12 PART_LV)
   // one purchase per 700 ms across re-renders (ChatGPT P1: the guard must outlive the binding); a refused buy frees it at once
+  // why a part buy didn't go through, in plain words (never just "the shop said no"); nothing is ever charged when it fails
+  const partWhy = (key, id) => { try { const L = { shaft: SHAFTS, flight: FSHAPES, point: POINTS }[key], it = L && L.find(x => x.id === id); if (!it) return 'That part isn\'t in the Store any more. Nothing was charged.';
+      const g = window.TOPS_GATE && TOPS_GATE.gatePart(key, id); if (g && g.lv) return 'Unlocks at level ' + g.lv + '. Nothing was charged.'; if (g && g.sp) return 'That one comes with a sponsor deal. Nothing was charged.';
+      const c = career(), p = typeof price === 'function' ? price(it.price) : it.price; if (c && c.bank < p) return 'You need ' + money(p - c.bank) + ' more. Nothing was charged.'; } catch (e) {}
+    return 'That didn\'t go through. Nothing was charged. Try it again.'; };
   let buyAt = 0; const buyOnce = () => { const t = Date.now(); if (t < buyAt) return false; buyAt = t + 700; return true; }, buyFree = () => { buyAt = 0; };
   function setup(M) {
     // round 2 #1 as approved (r2 card 1): your setup (dart + the five kit stats as thin bars), then one list (Flights, Shafts, Points, Gear) that opens in place
@@ -265,8 +270,14 @@
       if (kind === 'flight') { const w = $id('swFlight2'); const bt = w && (a === 'set' ? w.querySelector('.setfl') : [...w.querySelectorAll('.sw')].find(x => x.getAttribute('aria-label') === a)); if (bt) bt.click(); }
       else if (kind === 'gear') { const i = GEAR.findIndex(x => x.id === a); const row = $id('gearList') && $id('gearList').querySelectorAll(':scope > .opt')[i]; if (row) { const was = JSON.stringify([save.gear, career() && career().bank]); row.click(); if (JSON.stringify([save.gear, career() && career().bank]) === was) { const nx = row.nextElementSibling, go = nx && nx.classList.contains('st2x') && nx.querySelector('.st2go'); if (go) go.click(); } } }
       else { const lists = { shaft: SHAFTS, flight: FSHAPES, point: POINTS }, it = lists[a].find(x => x.id === b);
-        // find the game's row by its own name (the list order and length can differ from the data arrays)
-        const row = it && $id('setupList') && [...$id('setupList').querySelectorAll('.opt')].find(r => { const t = r.querySelector('.t'); return t && t.textContent.trim() === it.n; }); if (row) { const was = JSON.stringify([save.setup, save.ownedSetup]); row.click(); if (JSON.stringify([save.setup, save.ownedSetup]) === was) { const go = row.nextElementSibling && row.nextElementSibling.querySelector('.st2go'); if (go) go.click(); } } }
+        // find the game's row: by the id the Store's decorator tags it with (v12 data-v12id "shaft:carbon"), else by its own name with any
+        // "New" chip taken out. David's "The shop said no" (Android, 4.3x): a part that had just unlocked carries a "New" chip inside its name
+        // (v12 markNew), so the name never matched, nothing was pressed and the buy failed with no charge
+        const rows = it && $id('setupList') ? [...$id('setupList').querySelectorAll('.opt')] : [];
+        const nameOf = r => { const t = r.querySelector('.t'); if (!t) return ''; const c = t.cloneNode(true); c.querySelectorAll('.v12new').forEach(x => x.remove()); return c.textContent.trim(); };
+        const row = it && (rows.find(r => r.dataset.v12id === a + ':' + it.id) || rows.find(r => nameOf(r) === it.n));
+        if (row) { const was = JSON.stringify([save.setup, save.ownedSetup]); row.click();
+          if (JSON.stringify([save.setup, save.ownedSetup]) === was) { const go = row.nextElementSibling && row.nextElementSibling.querySelector('.st2go'); if (go) go.click(); } } }
     } catch (e) { console.warn('rb setup press', e); }
     try { if (prevTab && hubTab.cur !== prevTab) hubTab(prevTab); } catch (e) {}
     return JSON.stringify([save.setup, save.ownedSetup, save.gear, save.flight, save.flightCustom, career() && career().bank]) !== before;
@@ -471,7 +482,7 @@
     const keepY = f => { const sc = document.querySelector('#rbMain .rb-scr'), y = sc ? sc.scrollTop : 0; f(); render(); const s2 = document.querySelector('#rbMain .rb-scr'); if (s2) s2.scrollTop = y; };
     qa('#rbApp [data-fl]').forEach(b => b.onclick = () => keepY(() => { gameSetup('flight', b.dataset.fl); }));
     // one purchase per 700 ms: a double tap (or a second event on the same node before the redraw) never reaches the game's buy twice
-    qa('#rbApp [data-part]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true' || b.getAttribute('aria-pressed') === 'true' || !b.isConnected || !buyOnce()) return; keepY(() => { const ok = gameSetup('part', b.dataset.part, b.dataset.pid); if (!ok) buyFree(); shopMsg = ok ? 'Set up. You throw with it from your next match.' : 'The shop said no. Nothing was charged.'; }); });
+    qa('#rbApp [data-part]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true' || b.getAttribute('aria-pressed') === 'true' || !b.isConnected || !buyOnce()) return; keepY(() => { const ok = gameSetup('part', b.dataset.part, b.dataset.pid); if (!ok) buyFree(); shopMsg = ok ? 'Set up. You throw with it from your next match.' : partWhy(b.dataset.part, b.dataset.pid); }); });
     qa('#rbApp [data-gear]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true' || !b.isConnected || !buyOnce()) return; keepY(() => { const ok = gameSetup('gear', b.dataset.gear); if (!ok) buyFree(); shopMsg = ok ? 'Bought. It\'s in your kit.' : 'The shop said no. Nothing was charged.'; }); });
     const bu = $id('rbBuy'); if (bu) bu.onclick = () => { const r = gameShop(sel, 'buy'); shopMsg = r.ok ? 'Bought and equipped.' : 'The shop said no. Nothing was charged.'; render(); };
     const eqb = $id('rbEquip'); if (eqb) eqb.onclick = () => { const r = gameShop(sel, 'equip'); shopMsg = r.ok ? 'Equipped. You throw it from your next match.' : 'Couldn\'t equip it.'; render(); };

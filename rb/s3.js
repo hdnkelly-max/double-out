@@ -140,7 +140,7 @@
     </section>
     <div class="rb-card s3-prog">
       ${need ? `<div class="s3-row"><span class="s3-lab">To move up · ${bestTxt}</span><b class="s3-num">${have} <small>/ ${need} pts</small></b></div><div class="rb-bar"><i style="width:${Math.min(100, 100 * have / need)}%"></i></div>` : ''}
-      <span class="rb-sub">${esc(L.up)}</span>
+      <span class="rb-sub">${esc(L.up)}</span>${qsLine(c, C)}
       ${c.debt ? `<span class="s3-warn">You owe ${money(c.debt)} · half of each prize until it's clear</span>` : ''}
       <ol class="s3-ladder" aria-label="The seven levels, you're on ${esc(L.n)}">${ladder}</ol>
     </div>`;
@@ -224,15 +224,18 @@
       ${opt('mm', 'rb-ghost', 'Money match', `Best of 3 in the back room${mm ? `. Win it for ${money(mm)}` : ''}. Nothing to lose.`)}
       ${c.debt ? '' : opt('adv', 'rb-ghost', 'Hardship advance', 'Two entries paid now, paid back from half of each prize.')}</div>`;
   }
+  /* S4 (c): when Q-School is next, on the DPNZ Tour and the Trans-Tasman level card (no card yet) */
+  function qsLine(c, C) { const q = C.qsNext ? C.qsNext(c) : null; if (!q) return '';
+    return `<span class="rb-sub s3-qsl"><b>Q-School</b> · ${q.inWeeks ? 'week ' + q.week + ' (in ' + q.inWeeks + ' week' + (q.inWeeks === 1 ? '' : 's') + ')' : 'on this week'} · ${q.paid ? 'your place is paid' : money(q.cost) + ' with travel'} · a semi-final wins a Tour Card · played at your level</span>`; }
   function poster(c, e, noNeed) {
     const C = CI(), L = C.LEVELS[e.level];
     const fmt = e.kind === 'groupko' ? `Group of 4, then ${e.size / 2}-player knockout` : `${e.size}-player knockout`;
     const win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W');
     const left = c.bank - e.cost;
     return `<article class="s3-post">
-      <div class="s3-part" style="background:url(${lvArt(e.level)}) 50% 35%/cover no-repeat,${GRAD[e.level]}">${e.jump ? '<span class="s3-tag">Win it to move up</span>' : ''}<h3>${esc(e.n)}</h3></div>
-      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.level)}</span>
-        <div class="s3-kv"><div><b>${money(win)}</b><span>to the winner</span></div><div><b>${pts || 'OOM'}</b><span>${pts ? 'points to the winner' : 'prize money counts'}</span></div><div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? 'qualifier’s trip' : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
+      <div class="s3-part" style="background:url(${lvArt(e.level)}) 50% 35%/cover no-repeat,${GRAD[e.level]}">${e.jump ? '<span class="s3-tag">Win it to move up</span>' : e.card ? '<span class="s3-tag">Tour Card on the line</span>' : ''}<h3>${esc(e.n)}</h3></div>
+      <div class="s3-pbody"><span class="rb-sub">${esc(e.where)} · ${fmt} · best of ${L.legs} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}${e.invite ? ' · played at your level' : ''}</span>
+        <div class="s3-kv">${e.card ? `<div><b>Tour Card</b><span>semi-final or better</span></div><div><b>Once</b><span>a year</span></div>` : `<div><b>${money(win)}</b><span>to the winner</span></div><div><b>${pts || 'OOM'}</b><span>${pts ? 'points to the winner' : 'prize money counts'}</span></div>`}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.funded ? (e.card ? 'your earned place' : 'qualifier’s trip') : e.travel ? `entry ${money(e.entry)} + travel ${money(e.travel)}` : 'entry'}</span></div></div>
         ${e.canAfford ? `<button class="rb-primary" type="button" data-s3book="${esc(e.id)}"><b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>Leaves ${money(left)} in the tour budget</small></button>`
           : noNeed ? '' : `<button class="rb-primary s3-off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}
       </div></article>`;
@@ -244,8 +247,8 @@
     const winNow = C.prizeFor(e, 'W'), safe = C.prizeFor(e, lv.rounds[lv.round]);   /* losing this round finishes the event at this round */
     let h = `<div class="rb-card s3-live"><span class="rb-kick">Playing now · ${esc(e.where)}</span><span class="rb-t1">${esc(e.n)}</span>
       <ol class="s3-draw" aria-label="The draw">${cells}</ol>
-      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, e.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
-        <div style="text-align:right"><span class="s3-lab">${esc(rn)}</span><b class="s3-mid">${money(winNow)}</b><span class="rb-sub">to the winner</span></div></div>
+      <div class="s3-row"><div><span class="s3-lab">Next opponent${D.oppName() ? ' · ' + esc(D.oppName()) : ''}</span><b class="s3-big">${PLAYS(o.avg, c.level)}</b><span class="rb-sub">average · best of ${o.legs}</span></div>
+        <div style="text-align:right"><span class="s3-lab">${esc(rn)}</span>${e.card ? `<b class="s3-mid">Tour Card</b><span class="rb-sub">${o.round === 'SF' || o.round === 'F' ? 'already yours' : 'for a semi-final'}</span>` : `<b class="s3-mid">${money(winNow)}</b><span class="rb-sub">to the winner</span>`}</div></div>
       ${safe ? `<span class="rb-sub">Lose now and you still take ${money(safe)}</span>` : ''}
       <button class="rb-primary" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button>`;
     if (isDev() && devTap) h += `<div class="s3-two"><button class="rb-ghost" type="button" data-s3dev="1">Dev: I won</button><button class="rb-ghost" type="button" data-s3dev="0">Dev: I lost</button></div>`;
@@ -253,7 +256,7 @@
   }
   function oom(c) {
     const C = CI(), t = C.dpnzTable(c), me = t.findIndex(r => r.you) + 1;
-    const rows = t.map((r, i) => `<li class="${r.you ? 's3-you' : ''}${i === 0 ? ' s3-p1' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.n)}</span><b>${r.pts}</b></li>${i === 0 ? '<li class="s3-cut">#1 goes to the Palace</li>' : i === 9 ? '<li class="s3-cut">Top 10 go to the Trans-Tasman</li>' : ''}`).join('');
+    const rows = t.map((r, i) => `<li class="${r.you ? 's3-you' : ''}${i === 0 ? ' s3-p1' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.n)}</span><b>${r.pts}</b></li>${i === 0 ? '<li class="s3-cut">#1 is top seed at the Trans-Tasman</li>' : i === 9 ? '<li class="s3-cut">Top 10 go to the Trans-Tasman</li>' : ''}`).join('');
     return `<div class="rb-card"><div class="s3-row"><span class="rb-t2">DPNZ Order of Merit</span><span class="rb-sub">event ${c.dpnzEv || 0} of 8</span></div>
       <span class="rb-sub">You're ${ordinal(me)}. Your best 6 events count. The others bank points every event, whether you play or not.</span>
       <ol class="s3-tbl">${rows}</ol></div>`;
@@ -343,7 +346,7 @@
     if (p.kind === 'done') {
       const r = p.rec, won = r.fin === 'W', L = C.LEVELS[r.level];
       const head = `<span class="rb-kick">${esc(r.n)}</span><span class="s3-fin ${won ? 's3-gold' : ''}">${won ? 'Winner' : esc(C.FIN_NAME[r.fin])}</span>
-        <div class="s3-kv"><div><b>${r.prize ? '+' + money(r.prize) : '$0'}</b><span>prize money</span></div><div><b>${r.pts ? '+' + r.pts : (L.oom || L.id === 'tt' ? 'OOM' : '0')}</b><span>${r.pts ? 'points' : 'ranking'}</span></div><div><b>${money(c.bank)}</b><span>tour budget</span></div></div>`;
+        <div class="s3-kv"><div><b>${r.prize ? '+' + money(r.prize) : '$0'}</b><span>prize money</span></div>${r.id === 'qschool' ? `<div><b>${['W', 'F', 'SF'].includes(r.fin) ? 'Won' : 'No'}</b><span>Tour Card</span></div>` : `<div><b>${r.pts ? '+' + r.pts : (L.oom || L.id === 'tt' ? 'OOM' : '0')}</b><span>${r.pts ? 'points' : 'ranking'}</span></div>`}<div><b>${money(c.bank)}</b><span>tour budget</span></div></div>`;
       const after = () => { seenSet(snap(c)); if (p.up) promo(c, p.up); else render(); };
       seenSet(Object.assign({}, p.now, { lv: p.up ? p.up.from : p.now.lv }));   // the result is seen; the promotion (if any) still shows
       sheet(head, p.up ? 'Next' : 'OK', after, won ? 's3-win' : '');

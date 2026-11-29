@@ -47,8 +47,8 @@
         { id: 'hb', n: 'Hawke’s Bay Open', where: 'Napier', kind: 'groupko', size: 32, entry: 30, travel: 160, purse: 3600, pts: 360, every: 3, field: 1 },
         { id: 'akl_open', n: 'Auckland Open', where: 'Auckland', kind: 'groupko', size: 64, entry: 40, travel: 40, purse: 6000, pts: 420, every: 6, jump: true, field: 4 }
       ] },
-    { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. #1 on the Order of Merit goes to the Palace', avg: 85, legs: 5, need: 900, minEv: 2, oom: true,
-      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish #1 on the Order of Merit, for the Palace. Top 10 earns the Trans-Tasman',
+    { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. The top 10 on the Order of Merit go to the Trans-Tasman', avg: 85, legs: 5, need: 900, minEv: 2, oom: true,
+      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. A semi-final there takes you to the Palace. Or try Q-School once a year for a Tour Card',
       events: [
         { id: 'dpnz_wlg', n: 'DPNZ Tour · Wellington', where: 'Wellington', kind: 'ko', size: 32, entry: 60, travel: 380, purse: 8000, pts: 400, every: 1, field: 1 },
         { id: 'dpnz_ham', n: 'DPNZ Tour · Hamilton', where: 'Hamilton', kind: 'ko', size: 32, entry: 60, travel: 150, purse: 8000, pts: 400, every: 1 },
@@ -65,7 +65,7 @@
     { id: 'card', n: 'Tour Card', s: 'Optional: Q-School, then the Pro Tour from a UK base', avg: 95, legs: 7, need: 0, minEv: 4, oom: true,
       up: 'Finish in the top 32 of the Pro Tour Order of Merit for a seeded Palace place',
       events: [
-        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true }, // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
+        { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6 }, /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
         { id: 'pc_wigan', n: 'Players Championship · Wigan', where: 'Wigan', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_mk', n: 'Players Championship · Milton Keynes', where: 'Milton Keynes', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 40000, pts: 0, every: 1, needCard: true },
         { id: 'pc_hild', n: 'Players Championship · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 64, entry: 120, travel: 900, purse: 40000, pts: 0, every: 2, needCard: true }
@@ -104,14 +104,32 @@
     return L.events.filter(e => (e.every >= 52 ? c.week % e.every === 0 && !playedEdition(c, e)
         : (c.week % e.every === 0 || e.every === 1 || (e.every > 1 && c.week % e.every === 1)))
       && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card))
-      .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}));
+      .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}))
+      .concat(qsInvite(c));
+  }
+  /* S4 Slice 1 (c) (Producer 29 Nov): the Tour Card route was unreachable (no code path promoted to it, and the Q-School place a
+     Trans-Tasman semi or a lost Worlds earns could never be taken). Q-School now shows on the DPNZ Tour and at the Trans-Tasman in its
+     week, once a year, to anyone without a card. A place you've earned (qsOffer) is paid for you; otherwise it costs entry + travel.
+     A semi-final or better wins the card and takes you to the Tour Card level (the Pro Tour from a UK base); anything less leaves you
+     where you were, DPNZ points and season untouched. */
+  const QS_FROM = { 3: 1, 4: 1 };
+  function qsInvite(c) {
+    if (!QS_FROM[c.level] || c.card || c.live) return [];
+    const e = eventOf('qschool'); if (!(c.week % e.every === 0) || playedEdition(c, e)) return [];
+    const k = costFor(c, e); return [Object.assign({ cost: k, canAfford: c.bank >= k, invite: true }, e, c.qsOffer ? { funded: true } : {})];
+  }
+  // the next Q-School week for a player who could take it (DPNZ Tour or Trans-Tasman, no card yet), for the level card; null otherwise
+  function qsNext(c) {
+    if (!QS_FROM[c.level] || c.card || (c.live && c.live.id === 'qschool')) return null; const e = eventOf('qschool');
+    let w = Math.ceil(c.week / e.every) * e.every; if (w === c.week && playedEdition(c, e)) w += e.every; if (w < e.every) w = e.every;
+    return { week: w, inWeeks: w - c.week, cost: c.qsOffer ? 0 : cost(e), paid: !!c.qsOffer };
   }
   // book an event: pay entry + travel up front
   function book(c, id) {
     const e = eventOf(id); if (!e) throw new Error('no event ' + id);
     const pay = costFor(c, e), funded = fundedTrip(c, e);
     if (c.bank < pay) return { ok: false, why: 'Not enough in the tour budget' };
-    c.bank -= pay; c.booked = id; if (funded) c.wfundUsed = c.wfund; // the package pays this edition's trip once, straight to the travel, never into the bank
+    c.bank -= pay; c.booked = id; if (funded) c.wfundUsed = c.wfund; if (e.id === 'qschool' && c.qsOffer && pay === 0) { c.qsUsed = (c.qsUsed || 0) + 1; c.qsOffer = false; } // the package pays this edition's trip once, straight to the travel, never into the bank
     const rounds = e.kind === 'groupko' ? ['G'].concat(roundsFor(e.size / 2)) : roundsFor(e.size);
     c.live = { id, round: 0, rounds, lost: false, results: [], paid: pay }; if (funded) c.live.funded = 1;
     return { ok: true, live: c.live };
@@ -153,6 +171,10 @@
   // how you move up: a points threshold (with a minimum number of events), or a jump event won, or a route to the Palace
   function checkUp(c, e, fin) {
     const L = LEVELS[c.level], played = c.history.filter(h => h.level === c.level).length;
+    // S4 (c): Q-School taken from the DPNZ Tour or the Trans-Tasman (at the Tour Card level it keeps its own rules below)
+    if (e.id === 'qschool' && c.level !== 5) {
+      if (c.card) return promote(c, 5, 'Tour Card won at Q-School (' + FIN_NAME[fin].toLowerCase() + '): the Pro Tour from a UK base. The top 32 on the Pro Tour Order of Merit go to the Palace');
+      return { to: c.level, n: L.n, msg: 'No Tour Card this time (' + FIN_NAME[fin].toLowerCase() + '). Still on the ' + L.n + ': your points and season are as you left them. Q-School is on again next year', fromQs: fin }; }
     if (L.id === 'tt') { if (fin === 'W' || fin === 'F' || fin === 'SF') { if (fin === 'SF') c.qsOffer = true; return promote(c, 6, (fin === 'W' ? 'Trans-Tasman champion' : fin === 'F' ? 'Trans-Tasman finalist' : 'Trans-Tasman semi-finalist') + ': you’re going to the Palace'); } /* pace package: the semi-final qualifies too */ if (fin === 'SF') c.qsOffer = true; newDpnzSeason(c); return promote(c, 3, 'Back to the DPNZ Tour for a new season' + (c.qsOffer ? '. A funded Q-School place is yours if you want it' : '')); }
     if (L.id === 'card') { if (c.card && (c.oom.card || 0) >= 30000) return promote(c, 6, 'Top 32 on the Pro Tour: seeded at the Palace');
       // CAR-CARD: Q-School without a card sends you back to the DPNZ Tour (new season, 40% carried); the Q-School place (qsOffer) is kept
@@ -171,15 +193,18 @@
       // results gate (Producer 22:21, C1 02:05): plus at least one semi-final or better this season (so it sits in the route's best 6);
       // six quarter-finals (480) can't do it
       if (fin === 'W' || fin === 'F') c.dpnzF = (c.dpnzF || 0) + 1; else if (fin === 'SF') c.dpnzSF = (c.dpnzSF || 0) + 1;
-      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) return promote(c, 6, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the NZ route to the Palace');
+      /* S4 Slice 1 (b) (Producer 29 Nov): every way off the DPNZ Tour goes through the Trans-Tasman. Before, the points route and OOM #1 went
+         straight to the Palace, so David reached the Worlds having lost DPNZ matches and never played the Trans-Tasman. The Palace is now
+         only reached from the Trans-Tasman (a semi-final or better) or the Pro Tour (top 32) */
+      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) { c.dpnzLast = Math.min(dpnzRank(c), TT_CUT); return promote(c, 4, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the Trans-Tasman. Reach the semi-finals there for the Palace'); }
       if (c.dpnzEv < DPNZ_SEASON) return null; const r = dpnzRank(c);
-      if (r === 1) return promote(c, 6, 'DPNZ #1: the NZ route to the Palace');
+      if (r === 1) { c.dpnzLast = 1; return promote(c, 4, 'DPNZ #1: top seed at the Trans-Tasman. Reach the semi-finals there for the Palace'); }
       if (r <= TT_CUT) { c.dpnzLast = r; return promote(c, 4, 'Finished #' + r + ' on the DPNZ Order of Merit: the Trans-Tasman'); }
       newDpnzSeason(c); return { to: 3, n: 'DPNZ Tour', msg: 'Finished #' + r + '. A new DPNZ season: 40% of your points roll over' }; }
     // CAR-WEAK 3 (1): a lost Worlds sends you back to the DPNZ Tour for a new season (40% of your DPNZ points carried, as after the
-    // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace the same ways: OOM #1, or the Trans-Tasman final.
+    // Trans-Tasman), instead of a year of rest weeks at the Palace. Back to the Palace through the Trans-Tasman (S4: the only NZ way in).
     if (L.id === 'palace') { if (fin === 'W') return { champion: true, msg: 'World Champion. Champion’s Year starts next season' };
-      newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. Finish #1, or make the Trans-Tasman final, to go back to the Palace');
+      newDpnzSeason(c); const r = promote(c, 3, 'Out of the Worlds in the ' + (fin === 'F' ? 'final' : FIN_NAME[fin].toLowerCase()) + '. Back to the DPNZ Tour for a new season: 40% of your points roll over. The top 10 go to the Trans-Tasman, and its semi-finals go to the Palace');
       r.fromWorlds = fin; return r; }
     if (played >= L.minEv && ((c.pts[L.id] || 0) >= L.need || (e.jump && fin === 'W'))) return promote(c, c.level + 1, 'Up to ' + LEVELS[c.level + 1].n);
     return null;
@@ -204,7 +229,7 @@
   // once per qualified edition, and never puts cash in the bank. The first-arrival travel grant is unchanged.
   const WORLDS_EVERY = 52, nextWorldsEd = w => w % WORLDS_EVERY === 0 ? w / WORLDS_EVERY : Math.floor(w / WORLDS_EVERY) + 1;
   const fundedTrip = (c, e) => e.id === 'worlds' && c.wfund != null && c.wfund === edition(e, c.week) && c.wfundUsed !== c.wfund;
-  const costFor = (c, e) => fundedTrip(c, e) ? e.entry : cost(e); // the package pays the travel; the entry (none at the Worlds) stays
+  const costFor = (c, e) => fundedTrip(c, e) ? e.entry : e.id === 'qschool' && c.qsOffer && !c.card ? 0 : cost(e); // the package pays the travel; the entry (none at the Worlds) stays. S4 (c): an earned Q-School place costs nothing
   function promote(c, to, msg) { if (to === 6) c.wfund = nextWorldsEd(c.week); c.grants = c.grants || {}; const g = to > c.level && !c.grants[to] ? GRANT[to] : 0; if (g) c.grants[to] = 1; c.level = to; c.bank += g; return { to, n: LEVELS[to].n, msg, grant: g }; }
   // hardship advance: two entries at your level, paid back from half of each prize until cleared (once at a time)
   function advance(c) { if (c.debt) return { ok: false, why: 'Pay back the last advance first' }; const L = LEVELS[c.level], ch = L.events.map(cost).sort((a, b) => a - b)[0]; const amt = ch * 2; c.bank += amt; c.debt = amt; return { ok: true, amt }; }
@@ -278,6 +303,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
