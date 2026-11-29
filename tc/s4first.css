@@ -1,0 +1,11 @@
+/* S4 first run: the welcome for a new player, the creator's step chip (the street's styles live in tc/s4first.js, inside its shadow root) */
+.s3-wel.s4w.s4fr-wel .s3-welart{background-position:center 40%!important}
+.s3-wel.s4w.s4fr-wel h2{font-size:56px!important;margin:12px 0 14px!important}
+.s3-wel.s4w.s4fr-wel .s4fr-lede{margin:0 0 18px;font:600 15px/1.45 var(--w-hb);color:#e6e7ea;max-width:34ch}
+.s3-wel.s4w.s4fr-wel .s4fr-in{margin:12px 0 0;text-align:center;font:600 13.5px/1.3 var(--w-hb);color:#b9bbc1}
+.s3-wel.s4w.s4fr-wel .s4fr-in button{min-height:44px;padding:0 6px;border:0;background:none;color:#fff;font:800 13.5px/1 var(--w-hb);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.s3-wel.s4w.s4fr-wel .s4fr-in button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+@media (max-height:700px){.s3-wel.s4w.s4fr-wel h2{font-size:46px!important}}
+#creator .s4fr-crk{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top,0px));z-index:5;transform:translateX(-50%);pointer-events:none}
+#creator .s4fr-steps{display:inline-flex;align-items:center;gap:4px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(10,11,14,.78);border:1px solid rgba(255,255,255,.14);color:#f4f1ea;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+#creator .s4fr-steps i{display:block;width:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}#creator .s4fr-steps i.on{background:#e1262d}#creator .s4fr-steps b{margin-left:5px;font:inherit}
