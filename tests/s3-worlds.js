@@ -18,9 +18,11 @@ function playWorlds(c, winRounds) { const r0 = E.book(c, 'worlds'); if (!r0.ok) 
   if (r.up.grant || c.bank !== b0 - 3000 + prize) f.push('1 money: no grant, bank = before - travel + prize ' + JSON.stringify({ b0, bank: c.bank, prize, grant: r.up.grant }));
   if (!/Out of the Worlds in the last 128/.test(r.up.msg) || r.up.fromWorlds !== 'L128') f.push('1 message ' + r.up.msg);
   if (E.restNeeded(c) || !E.calendar(c).length || c.week !== 53) f.push('2 week 53 should have DPNZ events ' + JSON.stringify({ week: c.week, cal: E.calendar(c).map(e => e.id) }));
-  // 4a back via OOM #1: play a whole season winning everything -> Palace, no second grant
+  // 4a back via the DPNZ: a whole season winning everything -> the Trans-Tasman -> win it -> Palace, no second grant
   c.bank = 99999; let up = null; for (let ev = 0; ev < 8 && c.level === 3; ev++) { const e = E.calendar(c)[0]; E.book(c, e.id); let res; for (let i = 0; i < 6; i++) { res = E.result(c, true); if (res.done) break; } up = res.up || up; }
-  if (c.level !== 6 || !up || up.grant) f.push('4 OOM #1 back to the Palace without a second grant ' + JSON.stringify({ level: c.level, up })); }
+  if (c.level !== 4 || !up || up.to !== 4) f.push('4 a winning DPNZ season goes to the Trans-Tasman, never straight to the Palace (S4 Slice 1 b) ' + JSON.stringify({ level: c.level, up }));
+  { const e = E.calendar(c).find(x => x.id === 'tt_bne'); if (e) { E.book(c, e.id); let res; for (let i = 0; i < 6; i++) { res = E.result(c, true); if (res.done) break; } up = res.up || up; } }
+  if (c.level !== 6 || !up || up.grant) f.push('4 then the Trans-Tasman back to the Palace without a second grant ' + JSON.stringify({ level: c.level, up })); }
 // 1b lose the final
 { const c = atPalace(); const r = playWorlds(c, 6); if (!r.up || r.up.to !== 3 || !/in the final/.test(r.up.msg) || r.fin !== 'F') f.push('1b final loss ' + JSON.stringify(r)); }
 // 3 win
