@@ -364,7 +364,7 @@ body.mp-strip .sbrow{display:block!important;padding:0!important}
 (function(){const TR=['assets/voice/menu_1.mp3','assets/voice/menu_2.mp3'];
  let au=null,i=Math.floor(Math.random()*2),armed=false,vol=0;const MAX=.32;
  function mk(){au=new Audio();au.preload='auto';au.src=TR[i%TR.length];au.volume=0;au.onended=()=>{i++;au.src=TR[i%TR.length];au.play().catch(()=>{});};au.onerror=()=>{i++;setTimeout(()=>{try{au.src=TR[i%TR.length];}catch(e){}},4000);};}
- function onMenu(){const inMatch=S&&!S.done;return !inMatch&&AU.on&&!document.hidden&&!window.__walkOut;}
+ function onMenu(){const inMatch=S&&!S.done;return !inMatch&&AU.on&&!document.hidden&&!window.__walkOut&&!window.TOPS_MUSIC;/* tc/music.js plays the venue tracks instead */}
  const arm=()=>{armed=true;};['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,arm,{once:false,passive:true}));
  setInterval(()=>{try{if(!armed)return;const want=onMenu();if(want&&!au)mk();if(!au)return;if(want&&au.paused)au.play().catch(()=>{});
   vol+=want?.04:-.08;vol=Math.max(0,Math.min(MAX,vol));au.volume=vol;if(!want&&vol<=0&&!au.paused)au.pause();}catch(e){}},150);})();
