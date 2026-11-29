@@ -271,3 +271,68 @@ R9("function merge(list,uv){","function mergeGeo(gs){let n=0;gs.forEach(g=>n+=g.
 R9("ART_M.beams.forEach((b,i)=>b.rotation.z=b.userData.r+Math.sin(tAll*.5+i*1.7)*.08);","ART_M.beams.forEach((b,i)=>b.rotation.z=Math.sin(tAll*.45)*.05);")
 R9("window.__playerMat.emissive.setHex(t.glow>.9?0x40342c:0x000000);","window.__playerMat.emissive.setHex(t.glow>.9?0x2c241e:0x000000);")
 open('index.html','w').write(s);print('ok9')
+s=open('index.html').read()
+def R10(a,b):
+  global s
+  assert a in s,'MISSING10 '+a[:70]; s=s.replace(a,b,1)
+# --- home upgrade tiers (Hayden 16:48): ?home=1..7 swaps Your Flat No. 12 for that tier's exterior, sized to the tier
+import json as _j
+_H=_j.load(open('../../home/home_art.json'))['tiers'];_C={'shack':(0x8f7f68,0x6e5440),'villa':(0x4f6a55,0x5d6b7a),'bungalow':(0x3a3c40,0x2c2e30),'lifestyle':(0xd9cdb5,0x7a3a2c),'beach':(0xb88a5c,0x5a5e62),'mansion':(0xe6dcc8,0x3c4048)}
+_L=[]
+for t in _H:
+  if t['id']=='flat':_L.append("{id:'flat',n:'Rented flat'}");continue
+  e=t['ext'];c=_C[t['id']];_L.append("{id:'%s',n:'%s',a:%s,w:%d,wm:%s,wall:%d,roof:%d}"%(t['id'],t['name'],e['aspect'],e['size'][0],e['width_m'],c[0],c[1]))
+R10("const FH=490,FS=2048,","const HOMES=["+",\n  ".join(_L)+"""];
+let HOME=+((location.search.match(/home=(\\d)/)||[])[1]||2);if(!(HOME>=1&&HOME<=7))HOME=2;
+const HOME_T=ART&&HOME!==2?Object.assign({home:1,x:0,y:0},HOMES[HOME-1]):null;const HOMEFAC=[];
+const FH=490,FS=2048,""")
+R10("const fc=ART&&FAC[o.id];if(fc){Object.assign(o,ART_WALL[o.id]||{});",
+    "const fc=ART&&(o.id==='flat'&&HOME_T?HOME_T:FAC[o.id]);if(fc){if(fc.home){o.w=fc.wm;o.wall=fc.wall;o.roof=fc.roof}else Object.assign(o,ART_WALL[o.id]||{});")
+R10("g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));",
+    "g.userData.rect=fc.home?[0,0,1,1]:[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(fc.home?HOMEFAC:FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));")
+R10("sg.userData.rect=[sx/FS,1-y1/FS,sw/FS,(y1-y0)/FS];put(FACADE,sg,",
+    "sg.userData.rect=fc.home?[sx/fc.w,1-y1/FH,sw/fc.w,(y1-y0)/FH]:[sx/FS,1-y1/FS,sw/FS,(y1-y0)/FS];put(fc.home?HOMEFAC:FACADE,sg,")
+R10("ART_M.facMesh=new T.Mesh(merge(FACADE,true),ART_M.fac);scene.add(ART_M.facMesh);",
+    """ART_M.facMesh=new T.Mesh(merge(FACADE,true),ART_M.fac);scene.add(ART_M.facMesh);
+  if(HOMEFAC.length){const ht=TL.load('art/home/home_ext_'+HOME_T.id+'.webp');ht.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+    ART_M.homeM=new T.MeshBasicMaterial({map:ht,vertexColors:true,alphaTest:.45});ART_M.home=new T.Mesh(merge(HOMEFAC,true),ART_M.homeM);scene.add(ART_M.home)}""")
+R10("function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;",
+    "function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);")
+# HUD pill to step through the tiers (demo only)
+R10('<button id="tod" class="pill" aria-label="Change time of day">Golden hour</button>',
+    '<button id="tod" class="pill" aria-label="Change time of day">Golden hour</button><button id="home" class="pill" aria-label="Change home tier">Home</button>')
+R10('#tod{','#home{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 100px);z-index:3;color:var(--ink);font:700 12px/1 system-ui,sans-serif;cursor:pointer}\n#tod{')
+R10("$('tod').addEventListener('click',",
+    "$('home').textContent='Home '+HOME+'/7: '+HOMES[HOME-1].n;$('home').addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.set('home',HOME%7+1);u.searchParams.set('tod',tod);location.href=u.href});\n$('tod').addEventListener('click',")
+open('index.html','w').write(s);print('ok10')
+s=open('index.html').read()
+# home reads from the street: turn it further toward the camera than the shops (doc 90 layout note)
+R10("const TOE=fc&&o.id!=='arena'?.36:0,","const TOE=fc&&o.id!=='arena'?(o.id==='flat'?+(new URLSearchParams(location.search).get('htoe')||.62):.36):0,")
+open('index.html','w').write(s);print('ok10b')
+s=open('index.html').read()
+# camera eases toward your home when you're on its footpath, so the whole front fits on a portrait screen
+R10("const cxp=Math.max(-1,Math.min(1,player.position.x*.3));",
+    "let cxp=Math.max(-1,Math.min(1,player.position.x*.3));if(ART){const hw=Math.max(0,1-Math.abs(player.position.z+15.5)/6)*Math.max(0,Math.min(1,(player.position.x+1)/3));cxp+=(2.6-cxp)*hw}")
+open('index.html','w').write(s);print('ok10c')
+s=open('index.html').read()
+R10("cxp+=(2.6-cxp)*hw}","cxp+=(3.6-cxp)*hw}")
+R10("const fc=ART&&(o.id==='flat'&&HOME_T?HOME_T:FAC[o.id]);if(fc){","const fc=ART&&(o.id==='flat'&&HOME_T?HOME_T:FAC[o.id]);if(fc&&o.id==='flat')o.set=1.0;if(fc){")
+open('index.html','w').write(s);print('ok10d')
+s=open('index.html').read()
+# home camera pose (ChatGPT home r1 P2): on your footpath the camera yaws toward the front and pulls back by the home's width
+R10("cxp+=(3.6-cxp)*hw}","cxp+=(3.6-cxp)*hw;window.__hw=hw}")
+R10("tmpV.copy(player.position).add(camOff);tmpV.x=cxp+camOff.x;",
+    "tmpV.copy(player.position).add(camOff);tmpV.x=cxp+camOff.x;if(ART&&window.__hw>0){camLook.x+=window.__hw*.9}")
+open('index.html','w').write(s);print('ok10e')
+s=open('index.html').read()
+# car in the drive (upgrade prop): ?car=ute|wagon|dualcab|4wd|ev|sports|none, default = the tier's default car
+_P=_j.load(open('../../home/home_art.json'));_cars={k[4:]:v['uv'] for k,v in _P['props'].items() if k.startswith('car_')}
+_dr={t['id']:t['ext']['drive'] for t in _P['tiers']};_dc={t['id']:[p for p in t['default_props'] if p.startswith('car_')][0][4:] for t in _P['tiers']}
+_asp={k[4:]:v['aspect'] for k,v in _P['props'].items() if k.startswith('car_')}
+R10("const HOMEFAC=[];","const HOMEFAC=[],CARQ=[];const CARS="+_j.dumps(_cars)+",CARA="+_j.dumps(_asp)+",DRIVE="+_j.dumps(_dr)+",DEFCAR="+_j.dumps(_dc)+";")
+R10("put(fc.home?HOMEFAC:FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));",
+    """put(fc.home?HOMEFAC:FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));
+  if(o.id==='flat'&&ART){const tid=HOMES[HOME-1].id,cq=(location.search.match(/car=(\\w+)/)||[])[1]||DEFCAR[tid];if(CARS[cq]){const dv=DRIVE[tid],W=o.w+.3,cw=dv[2]*W,ch=cw/CARA[cq],cg=new T.PlaneGeometry(cw,ch);cg.userData.rect=CARS[cq];put(CARQ,cg,0xffffff,L((dv[0]-.5)*W,(1-dv[1])*o.fh-.02+ch/2,f+.16))}}""")
+R10("if(HOMEFAC.length){","if(CARQ.length){const ct=TL.load('art/home/home_props.webp');ART_M.carM=new T.MeshBasicMaterial({map:ct,vertexColors:true,alphaTest:.45});ART_M.car=new T.Mesh(merge(CARQ,true),ART_M.carM);scene.add(ART_M.car)}\n  if(HOMEFAC.length){")
+R10("if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);","if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);if(ART_M.carM)ART_M.carM.color.setHex(t.fac);")
+open('index.html','w').write(s);print('ok10f')

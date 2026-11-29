@@ -19,6 +19,7 @@ canvas{display:block;touch-action:none;position:fixed;inset:0}
 #chip{font:600 12px/1.25 system-ui,sans-serif;text-align:right}
 #chip i{font-style:normal;color:var(--gold)}
 #chip small{display:block;color:var(--mut);font-weight:500;font-size:11px}
+#home{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 100px);z-index:3;color:var(--ink);font:700 12px/1 system-ui,sans-serif;cursor:pointer}
 #tod{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 104px);z-index:3;color:var(--ink);font:700 12px/1 system-ui,sans-serif;cursor:pointer}
 #fps{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 52px);font:600 11px/1.3 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.66);padding:4px 7px;border-radius:6px;z-index:3;white-space:pre}
 #hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);font-size:13px;color:#e9e5dc;transition:opacity .6s;z-index:2;white-space:nowrap;pointer-events:none}
@@ -73,7 +74,7 @@ table.form td:last-child{text-align:right;font-weight:800}
   <div id="title" class="pill" role="button" aria-label="TOPS, tap for fps"><b>TOPS</b><span>The Town</span></div>
   <div id="chip" class="pill">Pub league · <i>$60</i><small>12 pts · Week 3</small></div>
 </div>
-<div id="fps" hidden></div><button id="tod" class="pill" aria-label="Change time of day">Golden hour</button>
+<div id="fps" hidden></div><button id="tod" class="pill" aria-label="Change time of day">Golden hour</button><button id="home" class="pill" aria-label="Change home tier">Home</button>
 <div id="hint" class="pill">Tap the street to walk. Start at the Kauri Arms.</div>
 <div id="toast"><div class="pill"></div></div>
 <div id="bubble"></div>
@@ -88,6 +89,15 @@ const $=id=>document.getElementById(id);
 /* ---------- S4 art (Director): facades, ground, sky ---------- */
 const ART=!/art=0/.test(location.search);
 const FAC={pub:{x:0,y:0,w:755,a:1.5406},rsa:{x:763,y:0,w:891,a:1.8189},tab:{x:0,y:498,w:766,a:1.5639},chip:{x:774,y:498,w:722,a:1.4741},dairy:{x:0,y:996,w:745,a:1.5208},flat:{x:753,y:996,w:739,a:1.5088},arena:{x:0,y:1494,w:754,a:1.5391}};
+const HOMES=[{id:'shack',n:'Run-down shack',a:1.6033,w:786,wm:6.2,wall:9404264,roof:7230528},
+  {id:'flat',n:'Rented flat'},
+  {id:'villa',n:'Do-up villa',a:1.7356,w:850,wm:7.6,wall:5204565,roof:6122362},
+  {id:'bungalow',n:'Renovated bungalow',a:1.5642,w:766,wm:8.4,wall:3816512,roof:2895408},
+  {id:'lifestyle',n:'Lifestyle block',a:1.6481,w:808,wm:9.6,wall:14273973,roof:8010284},
+  {id:'beach',n:'Beach house',a:1.536,w:753,wm:9.8,wall:12094044,roof:5922402},
+  {id:'mansion',n:'Mansion',a:1.634,w:801,wm:11.4,wall:15129800,roof:3948616}];
+let HOME=+((location.search.match(/home=(\d)/)||[])[1]||2);if(!(HOME>=1&&HOME<=7))HOME=2;
+const HOME_T=ART&&HOME!==2?Object.assign({home:1,x:0,y:0},HOMES[HOME-1]):null;const HOMEFAC=[],CARQ=[];const CARS={"ute": [0.6572265625, 0.53515625, 0.205078125, 0.203125], "wagon": [0.0, 0.265625, 0.205078125, 0.2109375], "dualcab": [0.208984375, 0.263671875, 0.205078125, 0.212890625], "4wd": [0.41796875, 0.22265625, 0.17333984375, 0.25390625], "ev": [0.59521484375, 0.2548828125, 0.205078125, 0.2216796875], "sports": [0.0, 0.0234375, 0.205078125, 0.19140625]},CARA={"ute": 2.0192, "wagon": 1.9444, "dualcab": 1.9266, "4wd": 1.3654, "ev": 1.8502, "sports": 2.1429},DRIVE={"shack": [0.86, 0.86, 0.27], "flat": [0.84, 0.985, 0.3], "villa": [0.86, 0.88, 0.2], "bungalow": [0.83, 0.86, 0.3], "lifestyle": [0.62, 0.58, 0.19], "beach": [0.86, 0.74, 0.26], "mansion": [0.3, 0.6, 0.21]},DEFCAR={"shack": "ute", "flat": "wagon", "villa": "wagon", "bungalow": "dualcab", "lifestyle": "4wd", "beach": "ev", "mansion": "sports"};
 const FH=490,FS=2048,ART_M={};
 const ART_WALL={pub:{wall:0xe9dcc0,roof:0x7d8a86},rsa:{wall:0xb5583c,roof:0x8a8f94},tab:{wall:0x26335f,roof:0x6f7278},chip:{wall:0xf3e7c9,roof:0xc8302c},dairy:{wall:0x6f9cc4,roof:0xb8352f},flat:{wall:0xe8dcbf,roof:0xb8452f}};
 const TODS={morning:{band:0,label:'Morning',hemi:[0xdde4ff,0x5a6078,.82],sun:[0xffd9b8,.62],fog:0xb4b9d6,bg:0xa59ad0,fac:0xe6e5f2,glow:.3},
@@ -185,16 +195,17 @@ const COL={grass:0x6d8d4c,grass2:0x5f7f44,road:0x3b3d45,path:0xb7ae9f,kerb:0xcfc
 const PLACES={},OBST=[];
 function addObst(x0,x1,z0,z1,h=3){OBST.push({x0,x1,z0,z1,b3:new T.Box3(new V3(x0,0,z0),new V3(x1,h,z1))})}
 function building(o){
-  const fc=ART&&FAC[o.id];if(fc){Object.assign(o,ART_WALL[o.id]||{});o.fh=(o.w+.3)/fc.a;o.h=Math.min(o.h,o.fh*(o.kind==='house'?.5:.78));o.para=.01}
+  const fc=ART&&(o.id==='flat'&&HOME_T?HOME_T:FAC[o.id]);if(fc&&o.id==='flat')o.set=1.0;if(fc){if(fc.home){o.w=fc.wm;o.wall=fc.wall;o.roof=fc.roof}else Object.assign(o,ART_WALL[o.id]||{});o.fh=(o.w+.3)/fc.a;o.h=Math.min(o.h,o.fh*(o.kind==='house'?.5:.78));o.para=.01}
   const side=o.side,fx=side<0?-4.2-(o.set||0):4.2+(o.set||0),{w,d,h}=o;
-  const TOE=fc&&o.id!=='arena'?.36:0,cx=side<0?fx-d/2:fx+d/2,ry=side<0?PI/2-TOE:-PI/2+TOE,f=d/2;
+  const TOE=fc&&o.id!=='arena'?(o.id==='flat'?+(new URLSearchParams(location.search).get('htoe')||.62):.36):0,cx=side<0?fx-d/2:fx+d/2,ry=side<0?PI/2-TOE:-PI/2+TOE,f=d/2;
   BM=M(cx,0,o.z,ry);
   put(LIT,rbox(w,h,d,.32),o.wall,L(0,h/2,0));
   put(LIT,rbox(w+.18,.38,d+.18,.14),o.base||0x5d5149,L(0,.19,0));
-  if(fc){const g=new T.PlaneGeometry(o.w+.3,o.fh);g.userData.rect=[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));
+  if(fc){const g=new T.PlaneGeometry(o.w+.3,o.fh);g.userData.rect=fc.home?[0,0,1,1]:[fc.x/FS,1-(fc.y+FH)/FS,fc.w/FS,FH/FS];put(fc.home?HOMEFAC:FACADE,g,0xffffff,L(0,o.fh/2-.02,f+.07));
+  if(o.id==='flat'&&ART){const tid=HOMES[HOME-1].id,cq=(location.search.match(/car=(\w+)/)||[])[1]||DEFCAR[tid];if(CARS[cq]){const dv=DRIVE[tid],W=o.w+.3,cw=dv[2]*W,ch=cw/CARA[cq],cg=new T.PlaneGeometry(cw,ch);cg.userData.rect=CARS[cq];put(CARQ,cg,0xffffff,L((dv[0]-.5)*W,(1-dv[1])*o.fh-.02+ch/2,f+.16))}}
     /* round 2 (ChatGPT town r1 #1): the camera-facing side wall wears a strip cut from the facade's own edge, a value darker */
     {const sd=o.side,hh=o.h,sw=fc.w*.09,ins=fc.w*.05,sx=sd<0?fc.x+ins:fc.x+fc.w-ins-sw,y0=fc.y+FH*.3,y1=fc.y+FH*.9;
-     const sg=new T.PlaneGeometry(o.d-.1,hh);sg.rotateY(sd<0?-PI/2:PI/2);sg.userData.rect=[sx/FS,1-y1/FS,sw/FS,(y1-y0)/FS];put(FACADE,sg,0xa9a6a8,L(sd*(o.w/2+.015),hh/2,0))}
+     const sg=new T.PlaneGeometry(o.d-.1,hh);sg.rotateY(sd<0?-PI/2:PI/2);sg.userData.rect=fc.home?[sx/fc.w,1-y1/FH,sw/fc.w,(y1-y0)/FH]:[sx/FS,1-y1/FS,sw/FS,(y1-y0)/FS];put(fc.home?HOMEFAC:FACADE,sg,0xa9a6a8,L(sd*(o.w/2+.015),hh/2,0))}
     /* round 3: painted corrugated roof over the whole box top (tinted per building) and a dark fascia */
     {const rg=new T.PlaneGeometry(o.w+.1,o.d+.1).rotateX(-PI/2);rg.userData.rect=[0,0,Math.max(1,(o.w)/1.6),Math.max(1,o.d/1.6)];put(ROOFS,rg,o.roof||0x888888,L(0,o.h+.035,0));
      for(const [sx,sz,lw,ld] of[[0,-o.d/2,o.w+.2,.12],[0,o.d/2-.25,o.w+.2,.12],[-o.w/2,0,.12,o.d+.2],[o.w/2,0,.12,o.d+.2]])put(LIT,rbox(lw,.14,ld,.03),0x2a2622,L(sx,o.h+.02,sz))}
@@ -369,6 +380,9 @@ if(ART){
   const facTex=TL.load('art/town_facades.webp');facTex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
   ART_M.fac=new T.MeshBasicMaterial({map:facTex,vertexColors:true,alphaTest:.45,transparent:false,side:T.FrontSide});
   ART_M.facMesh=new T.Mesh(merge(FACADE,true),ART_M.fac);scene.add(ART_M.facMesh);
+  if(CARQ.length){const ct=TL.load('art/home/home_props.webp');ART_M.carM=new T.MeshBasicMaterial({map:ct,vertexColors:true,alphaTest:.45});ART_M.car=new T.Mesh(merge(CARQ,true),ART_M.carM);scene.add(ART_M.car)}
+  if(HOMEFAC.length){const ht=TL.load('art/home/home_ext_'+HOME_T.id+'.webp');ht.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+    ART_M.homeM=new T.MeshBasicMaterial({map:ht,vertexColors:true,alphaTest:.45});ART_M.home=new T.Mesh(merge(HOMEFAC,true),ART_M.homeM);scene.add(ART_M.home)}
   ART_M.arenaM=new T.MeshBasicMaterial({map:facTex,vertexColors:true,alphaTest:.45,fog:false});ART_M.arenaMesh=new T.Mesh(merge(ARENA,true),ART_M.arenaM);scene.add(ART_M.arenaMesh);
   ART_M.arenaGlowM=new T.MeshBasicMaterial({map:TL.load('art/town_facades_glow.webp'),transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false,opacity:.5});
   {const gm=new T.Mesh(ART_M.arenaMesh.geometry,ART_M.arenaGlowM);gm.renderOrder=2;scene.add(gm)}
@@ -417,7 +431,7 @@ const hemi=new T.HemisphereLight(0xffd6b8,0x3d3150,.72);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffa766,.95);sun.position.copy(SUN).multiplyScalar(50);scene.add(sun);
 const fill=new T.DirectionalLight(0x8fa0ff,.25);fill.position.set(30,20,30);scene.add(fill);
 
-function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;
+function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;if(ART_M.homeM)ART_M.homeM.color.setHex(t.fac);if(ART_M.carM)ART_M.carM.color.setHex(t.fac);
   hemi.color.setHex(t.hemi[0]);hemi.groundColor.setHex(t.hemi[1]);hemi.intensity=t.hemi[2];sun.color.setHex(t.sun[0]);sun.intensity=t.sun[1];
   scene.fog.color.setHex(t.fog);scene.background.setHex(t.bg);
   if(ART_M.fac)ART_M.fac.color.setHex(t.fac);
@@ -430,6 +444,7 @@ function applyTod(){const t=TODS[tod];$('tod').textContent=t.label;
   if(ART_M.sky&&ART_M.skyImg){if(ART_M.sky.material.map)ART_M.sky.material.map.dispose();ART_M.sky.material.map=bandTex(ART_M.skyImg,t.band*256+2,252,[3,1]);ART_M.sky.material.needsUpdate=true}
   if(window.__glowPts)window.__glowPts.material.opacity=.25+.6*t.glow;
   if(window.__sky)window.__sky.visible=!ART;}
+$('home').textContent='Home '+HOME+'/7: '+HOMES[HOME-1].n;$('home').addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.set('home',HOME%7+1);u.searchParams.set('tod',tod);location.href=u.href});
 $('tod').addEventListener('click',()=>{tod=TODK[(TODK.indexOf(tod)+1)%4];applyTod()});
 // glow sprites as one Points cloud
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
@@ -620,8 +635,8 @@ function frame(now){requestAnimationFrame(frame);
     if(bubLeft<0||tmpV.z>1||G.inside){bub.classList.remove('on');if(bubLeft<-.4)bubNPC=null}
     else bub.style.transform=`translate(${(tmpV.x*.5+.5)*innerWidth}px,${(-tmpV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}
   // camera: 3/4 follow
-  const cxp=Math.max(-1,Math.min(1,player.position.x*.3));camLook.set(cxp,1,player.position.z-5.5);
-  tmpV.copy(player.position).add(camOff);tmpV.x=cxp+camOff.x;
+  let cxp=Math.max(-1,Math.min(1,player.position.x*.3));if(ART){const hw=Math.max(0,1-Math.abs(player.position.z+15.5)/6)*Math.max(0,Math.min(1,(player.position.x+1)/3));cxp+=(3.6-cxp)*hw;window.__hw=hw}camLook.set(cxp,1,player.position.z-5.5);
+  tmpV.copy(player.position).add(camOff);tmpV.x=cxp+camOff.x;if(ART&&window.__hw>0){camLook.x+=window.__hw*.9}
   camPos.lerp(tmpV,1-Math.exp(-dt*3.2));cam.position.copy(camPos);cam.lookAt(camLook);
   R.render(scene,cam);
   // perf
