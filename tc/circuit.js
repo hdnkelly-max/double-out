@@ -80,6 +80,9 @@
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
         { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        /* S4: the Premier League play-offs (one night, week 22): the league table's top four after the last league night (tc/s4league.js
+           sets c.pl.top4 for you). Semis and a final, first to 10. Not on the calendar for anyone outside the top four. */
+        { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
         { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
         { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
         { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 4, field: -5, tier: 5, s4: true },
@@ -129,7 +132,7 @@
     // events every 2-6 weeks are open for two weeks (the week and the one after); a yearly event (every 52: the Worlds, Q-School) runs on
     // ONE week a year; finishing any event moves the week on, so it can't be entered twice (Q&D P1: on weeks 52 and 53 a World Champion could book and win the Worlds again straight away)
     return L.events.filter(e => onWeek(c, e)
-      && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card))
+      && !(e.once && c.history.some(h => h.id === e.id)) && !(e.needCard && !c.card) && !(e.card && c.card) && !(e.needPl && !(c.pl && c.pl.top4 && c.pl.season === Math.floor((c.week - 1) / 52))))
       .map(e => Object.assign({ level: c.level, cost: costFor(c, e), canAfford: c.bank >= costFor(c, e) }, e, fundedTrip(c, e) ? { funded: true } : {}))
       .concat(qsInvite(c));
   }
