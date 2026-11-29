@@ -228,7 +228,9 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   // rows: [{ who, season, tier, title, best_leg, matches, t180?, hf?, titles?, worlds? }]; me: { name, current: <season number>, seasons: [{ s, level, titles, bestLeg, n180, hiCheckout, worldsFurthest }] }
   function hallOfFame(rows, me) {
     me = me || {}; const by = {};
-    (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const m = by[slug(r.who)] = by[slug(r.who)] || { id: slug(r.who), name: r.who, head: null, seasons: [] };
+    // one name, two players: Season 3 rows carry an opaque pid, so a second player with a name already on the wall gets their own frame
+    const keyOf = r => { const k = slug(r.who), m = by[k]; if (!r.pid || !m || !m.pid || m.pid === r.pid) return k; let i = 2; while (by[k + '-' + i] && by[k + '-' + i].pid !== r.pid) i++; return k + '-' + i; };
+    (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const key = keyOf(r); const m = by[key] = by[key] || { id: key, name: r.who, head: null, seasons: [] }; if (r.pid && !m.pid) m.pid = r.pid;
       m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || (/^World Champ/i.test(r.title || '') ? 'W' : null),
         matches: r.matches | 0, wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
     if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
