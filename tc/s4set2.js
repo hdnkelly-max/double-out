@@ -175,5 +175,28 @@
   if (!hookCreator()) { let n = 0; const iv = setInterval(() => { if (hookCreator() || ++n > 40) clearInterval(iv); }, 250); }
   document.addEventListener('tops-avatars', () => { const cr = $id('creator'); if (cr && !cr.hidden && cr.classList.contains('s4cr')) { crTry = 0; crFigure(); } });
 
-  window.TOPS_S4SET2 = { reshapeResult: () => { const a = $id('rbApp'); if (a) reshapeResult(a); }, creator: () => crShape() };
+  /* ---------- 4 Achievement tiers (TC_API.tiersView, opened from Locker) ----------
+     The game's own sheet (.tc-sheet.tc-tiers, its own close button) with new contents drawn from the same data (TC_DATA.TIERS and the
+     card state's tiers/stats): bronze, silver and gold totals as medal chips, the card-pick line, then a two-column grid of cards with the
+     Vinyl medal art (grey until there's progress), the name, the next requirement, three B/S/G pips (earned ones in their metal, the
+     current one filling) and n / target. Read-only, like the list it replaces. */
+  const TR_ART = { tier180: 'b180', tierton: 'tonout', tier140: 'b170', tierbull: 'bull', tierperf: 'comeback', tierleg: 'nine', tierwin: 'promo', tier26: 'bounce' };
+  const TR_MET = ['bronze', 'silver', 'gold'];
+  function tiersShape(sh) {
+    if (!sh || sh.dataset.s4tr) return; const D = window.TC_DATA; let t = null; try { t = TC_API.st(); } catch (e) {} if (!D || !D.TIERS || !t) return;
+    const inn = sh.querySelector('.tc-sh-in'); if (!inn) return; sh.dataset.s4tr = 1; sh.classList.add('s4tr');
+    const rows = D.TIERS.map(T => { const lv = Math.max(0, Math.min(3, (t.tiers || {})[T.id] || 0)), n = (t.stats || {})[T.stat] || 0, nxt = T.lv[Math.min(2, lv)], done = lv >= 3; return { T, lv, n, nxt, done }; });
+    const tot = [1, 2, 3].map(k => rows.filter(r => r.lv >= k).length);
+    const card = r => { const p = r.done ? 1 : Math.max(0, Math.min(1, r.n / r.nxt)), live = r.lv > 0 || r.n > 0, art = TR_ART[r.T.id];
+      const pips = [0, 1, 2].map(i => i < r.lv ? `<i class="on m-${TR_MET[i]}"></i>` : i === r.lv && p > 0 ? `<i class="m-${TR_MET[i]}" style="--p:${(p * 100).toFixed(1)}%"></i>` : '<i></i>').join('');
+      return `<div class="s4tr-c${r.done ? ' done' : ''}"><div class="s4tr-top"><span class="s4tr-em${live ? '' : ' off'}"${art ? ` style="background-image:url(assets/ui/bd_${art}.webp)"` : ''}></span><div><b>${esc(r.T.n)}</b><small>${r.done ? 'All three tiers' : `${esc(D.TIER_NAMES[r.lv])} · ${esc(r.T.d(r.nxt))}`}</small></div></div>`
+        + `<div class="s4tr-pips" role="img" aria-label="${r.lv} of 3 tiers">${pips}</div><div class="s4tr-ct"><span><b>${r.n}</b>${r.done ? '' : ` / ${r.nxt}`}</span><span>B · S · G</span></div></div>`; };
+    inn.innerHTML = `<div class="s4tr-hd"><span class="s4tr-k">Achievements</span><h2>Tiers</h2></div>`
+      + `<div class="s4tr-sum">${TR_MET.map((m, i) => `<div><span class="s4tr-med m-${m}"></span><b>${tot[i]}</b><small>${m}</small></div>`).join('')}</div>`
+      + `<div class="s4tr-line">Every tier earns a card pick</div><div class="s4tr-g">${rows.map(card).join('')}</div>`;
+  }
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && n.classList.contains('tc-tiers')) { try { tiersShape(n); } catch (e) { console.warn('s4 set2 tiers', e); } } })
+    .observe(document.body || document.documentElement, { childList: true });
+
+  window.TOPS_S4SET2 = { reshapeResult: () => { const a = $id('rbApp'); if (a) reshapeResult(a); }, creator: () => crShape(), tiers: () => tiersShape(document.querySelector('.tc-sheet.tc-tiers')) };
 })();

@@ -188,3 +188,44 @@
 #creator.s4cr .cx-sec[data-s="darts"] .ladder .opt{min-height:46px;padding:6px 12px!important}
 #creator.s4cr .cx-sec[data-s="darts"] .ladder .opt .t{font-size:17px}
 #creator.s4cr .cx-sec[data-s="darts"] .ladder .opt .s{font-size:11px}
+/* ---- 4 Achievement tiers: medal totals, a two-column grid of medal cards ---- */
+.tc-sheet.s4tr{--q-bg:#0a0b0e;--q-card:#14161b;--q-line:rgba(255,255,255,.08);--q-ink:#f2f2f2;--q-mut:#8f929a;--q-dim:#5d6068;--m-bronze:#c08552;--m-silver:#c9ced6;--m-gold:#e9c46a;
+  --q-hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--q-hb:Inter,Barlow,system-ui,-apple-system,sans-serif;background:var(--q-bg);color:var(--q-ink);font-family:var(--q-hb)}
+.tc-sheet.s4tr .tc-sh-in{padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.tc-sheet.s4tr .tc-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--q-line);background:rgba(20,22,27,.92);font-size:16px;color:#eee}
+.s4tr .s4tr-hd{padding:0 56px 12px 0}
+.s4tr .s4tr-k{display:block;font:800 10.5px/1 var(--q-hb);letter-spacing:.16em;text-transform:uppercase;color:var(--q-mut)}
+.s4tr .s4tr-hd h2{margin:6px 0 0;font:400 44px/.9 var(--q-hd);letter-spacing:.04em;text-transform:uppercase}
+.s4tr .s4tr-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.s4tr .s4tr-sum>div{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border-radius:12px;background:var(--q-card);border:1px solid var(--q-line)}
+.s4tr .s4tr-sum b{font:400 28px/1 var(--q-hd)}
+.s4tr .s4tr-sum small{font:800 10px/1 var(--q-hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s4tr .s4tr-med{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.3)}
+.s4tr .s4tr-med.m-bronze{background:radial-gradient(circle at 35% 30%,#e2a874,var(--m-bronze) 60%,#8a5a33)}
+.s4tr .s4tr-med.m-silver{background:radial-gradient(circle at 35% 30%,#fff,var(--m-silver) 60%,#8d939c)}
+.s4tr .s4tr-med.m-gold{background:radial-gradient(circle at 35% 30%,#fff1bf,var(--m-gold) 60%,#a47c25)}
+.s4tr .s4tr-line{margin:14px 0 9px;font:800 10.5px/1.2 var(--q-hb);letter-spacing:.14em;text-transform:uppercase;color:#a3a6ad}
+.s4tr .s4tr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.s4tr .s4tr-c{display:flex;flex-direction:column;gap:9px;min-width:0;padding:11px;border-radius:14px;background:var(--q-card);border:1px solid var(--q-line)}
+.s4tr .s4tr-c.done{border-color:rgba(233,196,106,.4)}
+.s4tr .s4tr-top{display:flex;gap:9px;align-items:flex-start;flex:1}
+.s4tr .s4tr-em{flex:none;width:48px;height:48px;border-radius:50%;background:center/cover no-repeat}
+.s4tr .s4tr-em.off{filter:grayscale(1) brightness(.6)}
+.s4tr .s4tr-top>div{min-width:0}
+.s4tr .s4tr-top b{display:block;font:400 21px/.95 var(--q-hd);letter-spacing:.04em;text-transform:uppercase;color:var(--q-ink)}
+.s4tr .s4tr-top small{display:block;margin-top:3px;font:600 11.5px/1.3 var(--q-hb);color:#a3a6ad}
+.s4tr .s4tr-pips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.s4tr .s4tr-pips i{display:block;height:5px;border-radius:3px;background:#2a2d35}
+.s4tr .s4tr-pips i.on.m-bronze{background:var(--m-bronze)}.s4tr .s4tr-pips i.on.m-silver{background:var(--m-silver)}.s4tr .s4tr-pips i.on.m-gold{background:var(--m-gold)}
+.s4tr .s4tr-pips i.m-bronze:not(.on){background:linear-gradient(90deg,var(--m-bronze) var(--p),#2a2d35 0)}
+.s4tr .s4tr-pips i.m-silver:not(.on){background:linear-gradient(90deg,var(--m-silver) var(--p),#2a2d35 0)}
+.s4tr .s4tr-pips i.m-gold:not(.on){background:linear-gradient(90deg,var(--m-gold) var(--p),#2a2d35 0)}
+.s4tr .s4tr-ct{display:flex;justify-content:space-between;align-items:baseline;font:600 11.5px/1 var(--q-hb);color:var(--q-mut)}
+.s4tr .s4tr-ct b{font:400 22px/1 var(--q-hd);color:var(--q-ink);margin-right:2px}
+.s4tr .s4tr-ct span:last-child{font-weight:800;font-size:10px;letter-spacing:.08em}
+@media (max-width:370px){.s4tr .s4tr-em{width:42px;height:42px}.s4tr .s4tr-top b{font-size:19px}.s4tr .s4tr-sum small{font-size:9px;letter-spacing:.06em}}
+.s4tr .s4tr-sum>div{gap:6px;padding:9px 8px}
+.s4tr .s4tr-med{width:20px;height:20px}
+.s4tr .s4tr-sum b{font-size:25px}
+.s4tr .s4tr-sum small{font-size:9.5px;letter-spacing:.06em;overflow:visible}
+@media (max-width:370px){.s4tr .s4tr-sum>div{gap:5px;padding:8px 7px}.s4tr .s4tr-med{width:17px;height:17px}.s4tr .s4tr-sum small{font-size:9px;letter-spacing:.03em}}
