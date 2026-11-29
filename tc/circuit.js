@@ -340,7 +340,9 @@
      - nothing live, and only to an event that is really on later this season at your level.
      skipPlan(c, id) = the button's state {ok, to, weeks, why} before the tap; skipTo(c, id) does it. */
   function skipPlan(c, id) {
+    if (!S4) return { ok: false, why: 'Season 4 only' };
     if (c.live) return { ok: false, why: 'Finish the event you are in first' };
+    if ((c.bets || []).length) return { ok: false, why: 'A TAB bet is still open' };   // bets are only on a live event, so this is a backstop
     const e = eventOf(id), L = LEVELS[c.level]; const atL = x => L.events.some(y => y.id === x); if (!e || !atL(id)) return { ok: false, why: 'Not an event at your level' };
     const on = w => calendar(Object.assign({}, c, { week: w })).some(x => x.id === id);
     let to = null; for (let w = c.week + 1; w <= c.week + 52; w++) if (on(w)) { to = w; break; }
@@ -348,7 +350,19 @@
     const wd = eventOf('worlds'); if (wd && atL('worlds') && id !== 'worlds') { let ww = null; for (let w = c.week; w <= c.week + 52; w++) if (onWeek(c, wd, w)) { ww = w; break; }
       if (ww != null && to > ww) return { ok: false, to, why: 'The Worlds come first (week ' + ((ww - 1) % 52 + 1) + ')' }; }
     if (wd && atL('worlds')) { const need = costFor(c, wd); if (c.bank < need) return { ok: false, to, why: 'Play on: the Worlds trip is $' + need.toLocaleString() + ' and the tour budget is $' + Math.round(c.bank).toLocaleString() }; }
-    return { ok: true, to, weeks: to - c.week };
+    // what the skip passes (ChatGPT: Career owns the calendar, so the plan says what you'd miss, not Engine): the big nights in the weeks
+    // skipped (yearly events and Premier League nights, a two-week PL window counted once), the routine tour weeks, and the play-offs:
+    // 'qualified' = you're in them and the skip forfeits your place; 'possible' = the league isn't decided yet and the skip passes week 22.
+    // warn = show a confirm (a big night or a play-off place is passed); a routine-only skip needs none.
+    const passes = []; let routine = 0;
+    for (let w = c.week; w < to; w++) { const cw = calendar(Object.assign({}, c, { week: w })); let big = false;
+      cw.forEach(x => { if (x.every >= 52 || x.span) { big = true; if (!passes.some(q => q.id === x.id && q.w >= w - 1)) passes.push({ id: x.id, n: x.n, week: (w - 1) % 52 + 1, w }); } });
+      if (!big && cw.length) routine++; }
+    const se = Math.floor((c.week - 1) / 52), pw = eventOf('pl_playoffs'); let playoffs = null;
+    if (pw && atL('pl_playoffs')) { if (passes.some(q => q.id === 'pl_playoffs')) playoffs = 'qualified';
+      else { const at = se * 52 + atOf(pw), decided = !!(c.pl && c.pl.season === se && c.pl.L && c.pl.L.playoff); if (c.week <= at && to > at && !decided) playoffs = 'possible'; } }
+    const missed = { premierLeague: passes.filter(q => q.id === 'pl_night').length, majors: passes.filter(q => q.id !== 'pl_night').map(q => ({ id: q.id, n: q.n, week: q.week })), routine, playoffs };
+    return { ok: true, to, weeks: to - c.week, why: null, passes: passes.map(q => ({ id: q.id, n: q.n, week: q.week })), missed, warn: !!(passes.length || playoffs) };
   }
   function skipTo(c, id) { const p = skipPlan(c, id); if (!p.ok) return p; const from = c.week; c.booked = null; c.week = p.to; return { ok: true, from, to: p.to, skipped: p.to - from }; }
   // Broke and nothing affordable on: a recovery entry books one eligible event this week with no cash up front, capped at the cheapest
