@@ -64,7 +64,13 @@ async function go(why,launch){const here=()=>{if(launch)runLaunch(launch);};/* E
  const n=(+sessionStorage.getItem(NK)||0)+1;
  try{sessionStorage.setItem(NK,String(n));sessionStorage.setItem(FK,JSON.stringify({t:t0,saveMs:Date.now()-t0,run:!!(window.isRun&&isRun()),tab:(window.hubTab&&hubTab.cur)||null,why,sv:save.sv||0,launch:launch||null}));}catch(e){busy=false;played=false;here();return;}
  /* the Next up card on the new page's loading screen, from its first frame (exp-load reads sessionStorage 'tops_reset') */
- try{const c=career();if(c&&window.nextOpponent&&!(window.isRun&&isRun()&&c.lives===0)){const no=nextOpponent();const T=TIERS[c.tier]||{};if(no&&no.oppName)sessionStorage.setItem('tops_reset',JSON.stringify({k:'Next up',t:'vs '+no.oppName,s:T.name||''}));}}catch(e){}
+ /* Q&D 30 Nov hotfix: on the Circuit (Season 3/4) the next opponent is the Circuit's, not the old ladder's nextOpponent() (it said
+    'vs Old Trev' before a semi-final against Shazza). Circuit on + an event live: its opponent, event and round; Circuit on + nothing
+    live: no card (better none than a wrong one); the old ladder (the Run) as before. */
+ try{const c=career();let card=null;const S3o=window.TOPS_S3&&TOPS_S3.on&&TOPS_S3.on()&&!(window.isRun&&isRun());
+  if(S3o){const v=TOPS_S3.view(),lv=v&&v.live;if(lv&&lv.opp&&lv.opp.name)card={k:'Next up',t:'vs '+lv.opp.name,s:[lv.n,lv.roundName].filter(Boolean).join(' · ')};}
+  else if(c&&window.nextOpponent&&!(window.isRun&&isRun()&&c.lives===0)){const no=nextOpponent();const T=TIERS[c.tier]||{};if(no&&no.oppName)card={k:'Next up',t:'vs '+no.oppName,s:T.name||''};}
+  if(card)sessionStorage.setItem('tops_reset',JSON.stringify(card));else sessionStorage.removeItem('tops_reset');}catch(e){try{sessionStorage.removeItem('tops_reset');}catch(e2){}}
  log('reset_go',{n,save_ms:Date.now()-t0,start:launch?launch.fn:null});bar(.3,'Setting up the oche…');
  setTimeout(()=>{try{location.reload();}catch(e){}},30);}
 RS.go=go;
