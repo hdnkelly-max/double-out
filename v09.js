@@ -95,6 +95,32 @@ function gainAt(v){return Math.max(2,Math.min(6,Math.round((100-v)/9)));}
    ?s4=0 turns it off): kit (barrel, shaft, flight, point, case, coach) adds no stat points, so your throw depends on your own levels only.
    The timing window is retuned for it (CAR-TUNE scales, sim before ship). Off: exactly 4.32. */
 window.TOPS_S4FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0')localStorage.setItem('tops_s4',q);return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}})();
+/* Q&D 30 Nov (Producer): an in-game "Season 4 preview" switch in the hub menu's tester rows. The home-screen app can't take ?s4=1, and an
+   in-app browser can't do Google sign-in. Sets tops_s4 (the same key ?s4= sets), saves, and reloads without any ?s4= in the address (else
+   the address would set it straight back). Classic sheet: with the other Test rows. Season 4 sheet: its own visible row (tester rows are
+   hidden there). Never during a match. */
+(()=>{const ID='s4pv';const on=()=>{try{return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}};
+ /* ChatGPT 8.2 P1: never reload over a cloud save in flight. Same rule as the between-match fresh start (v16): cancel the debounced push,
+    send this exact save, and reload only on the server's ok for it (and the darts queue flushed); otherwise keep the page and say so. */
+ let busy=false;
+ const cloudSafe=async()=>{try{persist();}catch(e){return false;}const signed=!!(window.NET&&NET.user&&NET.sb&&window.TOPS_SAVE_NS);if(!signed)return true;
+  try{clearTimeout(NET.pushT);}catch(e){}let pok=null,dok=null;try{NET.sb.rpc(TOPS_SAVE_NS.rpc,{p_data:save}).then(r=>{pok=!!(r&&!r.error&&r.data&&r.data.ok);if(pok)NET.cloudAt=Date.now();},()=>{pok=false;});}catch(e){pok=false;}
+  try{(window.TOPS_DARTS_FLUSH?TOPS_DARTS_FLUSH():Promise.resolve(true)).then(v=>{dok=v!==false;},()=>{dok=false;});}catch(e){dok=false;}
+  const until=Date.now()+6000;while(Date.now()<until&&(pok===null||dok===null)&&pok!==false)await new Promise(r=>setTimeout(r,60));return pok===true&&dok===true;};
+ const flip=async b=>{if(busy)return;if(typeof S!=='undefined'&&S&&!S.done)return;busy=true;const to=on()?'0':'1';
+  const fail=m=>{busy=false;if(b){b.disabled=false;const sm=b.querySelector('small');if(sm)sm.textContent=m;else b.textContent='Test: Season 4 preview: '+m;}};
+  if(b){const sm=b.querySelector('small');if(sm)sm.textContent='Saving…';else b.textContent='Test: Season 4 preview: saving…';}
+  if(!(await cloudSafe())){fail('Couldn’t save to the cloud. Nothing changed, try again.');return;}
+  try{localStorage.setItem('tops_s4',to);if(localStorage.getItem('tops_s4')!==to)throw 0;}catch(e){fail('Couldn’t switch on this device. Nothing changed.');return;}
+  let u=location.pathname;try{const q=new URLSearchParams(location.search);q.delete('s4');const qs=q.toString();u+=(qs?'?'+qs:'')+location.hash;}catch(e){}
+  location.replace(u);};
+ const add=()=>{const h=document.getElementById('rbMenuSheet');if(!h||h.querySelector('[data-'+ID+']'))return;const v=on();const b=document.createElement('button');b.type='button';b.setAttribute('data-'+ID,'1');b.setAttribute('role','switch');b.setAttribute('aria-checked',v?'true':'false');
+  const rows=h.querySelector('.s4r-rows');
+  if(rows){b.className='s4r-row';b.innerHTML='<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg></span><span class="tx"><b>Season 4 preview</b><small>On for testers. Tap to switch off (reloads)</small></span><span class="ch">›</span>';rows.appendChild(b);}
+  else{b.textContent='Test: Season 4 preview: '+(v?'on':'off')+' (reloads)';b.style.cssText='min-height:44px;font-size:13px;font-weight:600;color:var(--ink3,#a0a6a3);justify-content:flex-start;text-align:left';h.appendChild(b);}
+  b.onclick=e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;flip(b);};};
+ document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#rbMenu'))setTimeout(add,40);}catch(er){}},true);
+ window.TOPS_S4PV={on,flip,add};})();
 const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
 function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
