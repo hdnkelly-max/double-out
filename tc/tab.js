@@ -9,9 +9,9 @@
      whitewash  win tonight's match without dropping a leg (a set, at the Worlds)
      180        hit at least one 180 in tonight's match
      co100      check out over 100 (101+) in tonight's match
-   A slip is one selection, or a multi (double / treble) of up to 3 that don't overlap: one of match / event / whitewash, plus 180 and
-   co100. A multi pays the product of the prices, less a little more for the multi.
-   PRICES come from your real form against the field: your last five Circuit averages (from the match log, three or more) against the
+   A slip is one selection (doubles and trebles are written but OFF until a joint simulation prices them: the picks aren't independent).
+   PRICES come from your real form against the field: your last five Circuit averages (from the match log, three or more; or the last
+   three when higher; never below your best five of the last fifteen less 3, so throwing matches can't lengthen your price) against the
    average the game will actually throw at you (the Circuit's opponent for that round through the game's own band shift). No form yet:
    the level's field average. Win a leg = logistic on the average gap, fitted to the pacing harness's 501 model at every level; a
    match = the race to N legs (or sets of legs); the event = every round left (a group: 2 wins before 2 losses).
@@ -21,8 +21,8 @@
    STAKES scale with the level and the bank: from the level's minimum (Pub $5, Club $10, Opens $25, DPNZ $50, Trans-Tasman $100,
    Tour Card $200, the Palace $500) up to half your bank, but never below the floor: what's left must still pay your next entry and
    travel at this level (the dearest regular event here), so you can't bet yourself broke. One slip per match; one event bet per event.
-   A slip can't pay more than winning the level's biggest event pays: the stake is capped for long prices (no bet is worth more than
-   the title), and the slip says so.
+   A slip's TOTAL RETURN (stake back + winnings) can't be more than winning the level's biggest event pays: the stake is capped for long
+   prices (no bet is worth more than the title), and the slip says so. pays = total return, profit = pays - stake.
    The slip shows what a win means: "a win here gets you $X closer to the villa" (the next home on the ladder). */
 (function (root) {
   'use strict';
@@ -58,7 +58,10 @@
   // your form: the average of your last five Circuit matches (three or more), or of your last three when that's higher: a player on the
   // rise is priced on where he is now, never on where he was (the lag a sharp punter would bet into)
   const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
-  function formOf(avgs) { const a = (avgs || []).filter(x => x != null && isFinite(x)); if (a.length < 3) return null; return Math.max(mean(a.slice(-5)), mean(a.slice(-3))); }
+  // ... and never priced below what you've shown you can do: the best five of your last fifteen, less 3 (ChatGPT P2: a player who
+  // throws a few matches on purpose to lengthen his own price gets no longer price for it)
+  function formOf(avgs) { const a = (avgs || []).filter(x => x != null && isFinite(x)); if (a.length < 3) return null; const top = a.slice(-15).sort((x, y) => y - x).slice(0, 5);
+    return Math.max(mean(a.slice(-5)), mean(a.slice(-3)), mean(top) - 3); }
   const price = (p, edge, cap) => clamp(Math.floor((1 - edge) / clamp(p, 0.0005, 0.999) * 20) / 20, 1.05, cap);   // rounded down: never in the player's favour
 
   /* ---------- a quote ----------
@@ -75,14 +78,18 @@
     // a market is only offered when the TAB can price it fairly: not when it's near-certain (the shortest price, 1.05, would pay more
     // than it's worth: a Palace player hitting a 180) and not when it's a long shot past the price cap (a capped price would be a con)
     const fair = id => { const pr = (1 - EDGE[id]) / clamp(P[id], 0.0005, 0.999); return pr >= 1.05 && pr <= MAX_MULT[id]; };
-    const markets = Object.keys(P).filter(id => !(id === 'event' && !(ctx.rest || []).length) && fair(id)).map(id => ({ id, label: LABEL[id], p: +P[id].toFixed(4), mult: price(P[id], EDGE[id], MAX_MULT[id]), taken: !!(ctx.open && ctx.open[id === 'event' ? 'event' : 'match']) }));
+    const markets = Object.keys(P).filter(id => !(id === 'event' && !(ctx.rest || []).length) && fair(id)).map(id => ({ id, label: id === 'whitewash' && f.sets ? 'Win without dropping a set' : LABEL[id], p: +P[id].toFixed(4), mult: price(P[id], EDGE[id], MAX_MULT[id]), taken: !!(ctx.open && ctx.open[id === 'event' ? 'event' : 'match']) }));
     const min = MIN_STAKE[ctx.level] || 5, max = Math.max(0, nice(Math.min(ctx.bank * 0.5, ctx.bank - (ctx.reserve || 0))));
     const chips = max >= min ? [...new Set([min, nice(ctx.bank * 0.1), nice(ctx.bank * 0.25), max].filter(x => x >= min && x <= max))].sort((a, b) => a - b) : [];
-    return { key: ctx.key, eventId: ctx.eventId, round: ctx.round, level: ctx.level, form: ctx.form, field: !ctx.form, me, opp: them, markets, stake: { min, max, chips, reserve: ctx.reserve || 0, can: max >= min },
+    return { key: ctx.key, eventId: ctx.eventId, round: ctx.round, mi: ctx.mi, level: ctx.level, form: ctx.form, field: !ctx.form, me, opp: them, markets, stake: { min, max, chips, reserve: ctx.reserve || 0, can: max >= min },
       cap: ctx.cap || null, home: ctx.home || null }; }
   // a slip: { picks: [market ids], stake } -> its price, or why not
+  // DOUBLES AND TREBLES ARE OFF (ChatGPT P1-1): a win, a 180 and a big checkout aren't independent (a longer match means more visits
+  // and more chances at all three), so multiplying the prices doesn't prove the TAB keeps its cut. Singles only until a joint
+  // simulation prices them. MULTI = true turns the multi code back on.
+  const MULTI = false;
   function slip(q, picks, stake) {
-    picks = [...new Set(picks || [])]; if (!picks.length || picks.length > 3) return { ok: false, why: 'Pick one to three' };
+    picks = [...new Set(picks || [])]; if (!picks.length || picks.length > (MULTI ? 3 : 1)) return { ok: false, why: MULTI ? 'Pick one to three' : 'One bet a slip' };
     if (picks.filter(p => BASE.includes(p)).length > 1) return { ok: false, why: 'Match, event and whitewash overlap: pick one of them' };
     const ms = picks.map(id => q.markets.find(m => m.id === id)); if (ms.some(m => !m)) return { ok: false, why: 'Not on tonight' };
     if (ms.some(m => m.taken)) return { ok: false, why: picks.includes('event') ? 'You already have a bet on this event' : 'One slip a match: you’re already on tonight' };
@@ -93,7 +100,7 @@
     if (stake < q.stake.min || stake > maxStake) return { ok: false, maxStake, mult, why: `Stake $${q.stake.min} to $${maxStake.toLocaleString()}` + (maxStake < q.stake.max ? ' on this one (a win can’t pay more than the title)' : '') };
     const pays = Math.round(stake * mult), capped = false;
     const home = q.home && !q.home.owned && q.home.price > 0 ? { name: q.home.name, price: q.home.price, gap: Math.max(0, q.home.price - q.home.bank), closer: Math.min(Math.max(0, q.home.price - q.home.bank), pays - stake) } : null;
-    return { ok: true, picks, stake, maxStake, mult, pays, capped, p: +ms.reduce((a, m) => a * m.p, 1).toFixed(4), home,
+    return { ok: true, picks, stake, maxStake, mult, pays, profit: pays - stake, capped, p: +ms.reduce((a, m) => a * m.p, 1).toFixed(4), home,
       line: (ms.length > 1 ? (ms.length === 2 ? 'Double: ' : 'Treble: ') : '') + ms.map(m => m.label).join(' + ') }; }
   /* ---------- settling (the Circuit's own result) ----------
      a bet: { id, key, eventId, round, wk, picks, stake, pays }. m: tonight's match log line (tc/living.js: won, lg, t180, hc), fin: the event's
@@ -129,22 +136,22 @@
     const own = { n: log.length, t180m: log.filter(l => l.t180 >= 1).length, co100m: log.filter(l => l.hc >= 101).length };
     const L = CI.LEVELS[k.level], reserve = Math.max(0, ...L.events.filter(x => !x.s4 || CI.isS4()).map(x => { try { return CI.costFor ? CI.costFor(k, x) : CI.cost(x); } catch (z) { return 0; } }));
     const cap = Math.max(0, ...L.events.map(x => CI.prizeFor(x, 'W') || 0));
-    const key = lv.id + '|' + k.week + '|' + lv.round, bets = k.bets || [];
+    const mi = (lv.results || []).length, key = lv.id + '|' + k.week + '|' + lv.round + '|' + mi, bets = k.bets || [];   // mi: this match's index in the event (a group plays 3 at one round)
     // the next home on the ladder (tc/home.js): how far off it is in money you can spend (above the tour reserve the home ladder keeps)
     let home = null; try { const H = root.TOPS_HOME && root.TOPS_HOME.view ? root.TOPS_HOME.view(career()) : null; const nx = H && (H.homes || []).find(h => h.state === 'next');
       if (nx) home = { name: nx.n, price: nx.price, owned: false, bank: H.spendable }; } catch (z) {}
-    return { level: k.level, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, key, reserve, cap, own, home,
-      open: { match: bets.some(b => b.key === key), event: bets.some(b => b.eventId === lv.id && b.wk === k.week && b.picks.includes('event')) } }; }
+    return { level: k.level, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, mi, key, reserve, cap, own, home,
+      open: { match: bets.some(b => b.key === key && !b.picks.includes('event')), event: bets.some(b => b.eventId === lv.id && b.wk === k.week && b.picks.includes('event')) } }; }
   function quoteNow() { const c = ctxNow(); return c ? quote(c) : null; }
   function place(picks, stake) { const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
-    const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + (k.bets || []).length, key: q.key, eventId: q.eventId, round: q.round, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
+    const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + (k.bets || []).length, key: q.key, eventId: q.eventId, round: q.round, mi: q.mi, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
     k.bets = (k.bets || []).concat(b); persistQ(); try { TOPS_LOG && TOPS_LOG.log('tab_bet', { st: s.stake, pays: s.pays, picks: s.picks.join('+'), lv: q.level }); } catch (e) {} return { ok: true, bet: b, slip: s }; }
   function pay(b, won, how) { const k = K(); const amt = won === true ? b.pays : won === 'void' ? b.stake : 0; if (amt) career().bank += amt;
     k.bets = (k.bets || []).filter(x => x.id !== b.id); const res = { line: b.line, stake: b.stake, pays: amt, won: won === true, void: won === 'void', wk: b.wk, how };
     k.betlog = (k.betlog || []).concat(res).slice(-30); k.betNew = res; try { TOPS_LOG && TOPS_LOG.log('tab_settle', { won: won === true ? 1 : won === 'void' ? -1 : 0, pay: amt, how }); } catch (e) {} return res; }
   // after a Circuit match: the match log line (tc/living.js) decides tonight's slips; the event's finish decides event picks
   if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () {
-    const k0 = K(), s0 = (typeof S !== 'undefined') ? S : null, key = k0 && k0.live ? k0.live.id + '|' + k0.week + '|' + k0.live.round : null, ev = k0 && k0.live ? k0.live.id : null, wk = k0 ? k0.week : null;
+    const k0 = K(), s0 = (typeof S !== 'undefined') ? S : null, key = k0 && k0.live ? k0.live.id + '|' + k0.week + '|' + k0.live.round + '|' + (k0.live.results || []).length : null, ev = k0 && k0.live ? k0.live.id : null, wk = k0 ? k0.week : null;
     const r = _cam.apply(this, arguments);
     try { const k = K(); if (k && key && (k.bets || []).length) { const m = (k.mlog || []).slice(-1)[0]; const mine = m && m.ev === ev && m.wk === wk ? m : null; const fin = s0 && s0.s3res && s0.s3res.done ? s0.s3res.fin : null;
         (k.bets || []).slice().forEach(b => { if (b.key !== key && !(b.eventId === ev && b.wk === wk && b.picks.includes('event'))) return; const won = settle(b, b.key === key ? mine : (mine && !mine.won ? mine : null), fin);
@@ -152,8 +159,20 @@
         persistQ(); } } catch (e) { console.warn('tab settle', e); }
     return r; }; }
   // a slip whose match was decided without a record here (played with the flag off, a forfeit): the stake comes back once the week has moved on
-  function late() { const k = K(); if (!k) return; (k.bets || []).slice().forEach(b => { const live = k.live && k.live.id === b.eventId && k.week === b.wk; if (live) { const done = (k.live.results || [])[b.round]; if (done && !b.picks.includes('event')) pay(b, 'void', 'no record'); return; }
-      const h = (k.history || []).slice().reverse().find(x => x.id === b.eventId && x.week === b.wk); if (h && b.picks.length === 1 && b.picks[0] === 'event') { pay(b, h.fin === 'W', 'history'); return; } if (k.week > b.wk || h) pay(b, 'void', 'stale'); }); persistQ(); }
+  /* a slip whose match was played without the TAB here (the flag switched off for a match, a crash before the hook): it settles from
+     the Circuit's own record, never as a refund, so switching the flag off is no way out of a bad bet (ChatGPT P1-2). Win tonight: the
+     round's result. Whitewash, 180, 100+: there's no record of them, and a special is only paid on proof, so they're lost. The event:
+     the event's finish, or a lost round. A refund happens only if the Circuit has no record at all (the event was never played). */
+  function late() { const k = K(); if (!k) return; (k.bets || []).slice().forEach(b => {
+      const h = (k.history || []).slice().reverse().find(x => x.id === b.eventId && x.week === b.wk), live = k.live && k.live.id === b.eventId && k.week === b.wk ? k.live : null;
+      const res = live ? (live.results || [])[b.mi != null ? b.mi : b.round] : null;
+      if (b.picks[0] === 'event') { if (h) pay(b, h.fin === 'W', 'record'); else if (live && (live.results || []).some(r => r && !r.won && r.r !== 'G')) pay(b, false, 'record'); else if (!live && k.week > b.wk) pay(b, 'void', 'never played'); return; }
+      if (res) { pay(b, b.picks[0] === 'match' ? !!res.won : false, 'record'); return; }
+      if (h) { const lost = h.fin !== 'W' && FIN_ORDER.indexOf(h.fin) >= FIN_ORDER.indexOf(roundFin(b)); pay(b, b.picks[0] === 'match' ? !lost : false, 'record'); return; }
+      if (!live && k.week > b.wk) pay(b, 'void', 'never played'); }); persistQ(); }
+  // the finish a player reaches by losing in round r of an event (the Circuit's rounds: G, L16 ... F); used when only the event's finish is left
+  const FIN_ORDER = ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128', 'G'];
+  function roundFin(b) { try { const e = C().eventOf(b.eventId), rf = C().roundsFor, rs = e.kind === 'groupko' ? ['G'].concat(rf(e.size / 2)) : rf(e.size); return rs[b.round] || 'G'; } catch (z) { return 'G'; } }
   root.TOPS_TAB = { quote: () => { late(); return quoteNow(); }, place, slip: (picks, stake) => { const q = quoteNow(); return q ? slip(q, picks, stake) : { ok: false, why: 'Enter tonight first' }; },
     open: () => ((K() || {}).bets || []).slice(), last: () => { const k = K(); const n = k && k.betNew; if (k) k.betNew = null; return n || null; }, history: () => ((K() || {}).betlog || []).slice(), _late: late, rules: API };
 })(typeof window !== 'undefined' ? window : this);

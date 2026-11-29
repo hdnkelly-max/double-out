@@ -5,7 +5,9 @@
 // exactly as the game prices them (tc/tab.js quote / slip, the Circuit's reserve and cap), from the form the player has shown
 // (the average of their last five matches), and settled on the harness's own result.
 // Strategies: none | match (max stake on every match) | event (max stake on the event at its first round) | acca (match + 180 + 100+
-// at max) | value (an expert who knows his TRUE chance and bets max only when the price beats it by 10%: the farming upper bound).
+// at max; OFF in the game while multis are off) | value (an expert who knows his TRUE chance and bets max only when the price beats it
+// by 10%: the farming upper bound) | tank (throws 5 matches in 8 on purpose, 15 under his real average, to lengthen his price, then
+// backs himself at max for the other 3).
 // Report per profile x strategy: median bank on reaching DPNZ / the Palace, the week the villa ($700), bungalow ($2,500) and lifestyle
 // block ($20k) become affordable (median), the TAB's take (staked - paid), broke dead ends.
 // usage: TOPS_S4=1 node tools/tabsim.js [--careers 150] [--weeks 156]
@@ -44,14 +46,14 @@ function career(p, strat) {
         const w0 = c.week; E.restWeek(c); if (c.week === w0) c.week++; continue; }
       if (!E.book(c, e.id).ok) { dead = 'book'; break; } }
     const o = E.nextOpp(c); if (!o) { dead = 'no opp'; break; } const lv = c.level, ev = E.eventOf(c.live.id), tier = o.tier != null ? o.tier : lv;
-    const trueMe = p.avg0 + (p.cap - p.avg0) * (1 - Math.exp(-m / p.tau)), meNow = trueMe + 6 * gauss(), opp = shift(o.avg, tier) + 4 * gauss(), fmt = fmtOf(ev, o.legs);
+    const trueMe = p.avg0 + (p.cap - p.avg0) * (1 - Math.exp(-m / p.tau)), tank = strat === 'tank' && m % 8 < 5, meNow = trueMe + 6 * gauss() - (tank ? 15 : 0), opp = shift(o.avg, tier) + 4 * gauss(), fmt = fmtOf(ev, o.legs);
     // the bet, priced exactly as the game does from the form shown so far
     let slip = null; if (strat !== 'none' && !(ev.format && (ev.format.kind === 'killer' || ev.format.kind === 'cricket' || ev.format.pairs === true || (ev.format.pairs === 'even' && c.week % 2 === 0)))) {
       const lvR = c.live, nR = lvR.rounds.length, rest = []; for (let r = lvR.round + 1; r < nR; r++) rest.push({ avg: shift(E.oppAvg(ev.level, r, nR, ev.field || 0), tier), fmt });
       const L = E.LEVELS[lv], reserve = Math.max(0, ...L.events.map(x => E.costFor ? E.costFor(c, x) : E.cost(x))), cap = Math.max(0, ...L.events.map(x => E.prizeFor(x, 'W') || 0));
       const q = T.quote({ level: lv, bank: c.bank, form: T.formOf(forms), fmt, opp: shift(o.avg, tier), rest, group: lvR.rounds[lvR.round] === 'G' ? (lvR.g || { w: 0, p: 0 }) : null, reserve, cap, own: null, open: { event: !!eventBet } });
       let picks = null;
-      if (strat === 'match') picks = ['match']; else if (strat === 'acca') picks = ['match', '180', 'co100']; else if (strat === 'event' && lvR.round === 0 && !eventBet) picks = ['event'];
+      if (strat === 'match' || (strat === 'tank' && !tank)) picks = ['match']; else if (strat === 'acca') picks = ['match', '180', 'co100']; else if (strat === 'event' && lvR.round === 0 && !eventBet) picks = ['event'];
       else if (strat === 'value') { const pt = T.pMatch(trueMe, shift(o.avg, tier), fmt), mm = q.markets.find(x => x.id === 'match'); if (mm && pt * mm.mult > 1.1) picks = ['match']; }
       if (picks && q.stake.can) { const s0 = T.slip(q, picks, q.stake.min), s = T.slip(q, picks, s0.maxStake || 0); if (s.ok) { c.bank -= s.stake; staked += s.stake; slip = s; if (picks[0] === 'event') { eventBet = { ev: lvR.id, wk: c.week, pays: s.pays }; slip = null; } } } }
     const res = play(meNow, opp, fmt); m++; forms.push(meNow);
@@ -65,7 +67,7 @@ function career(p, strat) {
 const q = (a, f) => { if (!a.length) return '-'; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(f * s.length))]; };
 console.log(`TOPS tabsim · ${N} careers x ${WEEKS} weeks · bets priced by tc/tab.js, results by the harness's own 501 model`);
 for (const p of PROFILES) { console.log(`\n${p.name} (avg ${p.avg0} -> ${p.cap})`);
-  for (const st of ['none', 'match', 'event', 'acca', 'value']) { sd = 4242 + p.avg0; const runs = []; for (let i = 0; i < N; i++) runs.push(career(p, st));
+  for (const st of ['none', 'match', 'event', 'value', 'tank']) { sd = 4242 + p.avg0; const runs = []; for (let i = 0; i < N; i++) runs.push(career(p, st));
     const take = runs.reduce((a, r) => a + r.staked - r.paid, 0), stk = runs.reduce((a, r) => a + r.staked, 0);
     const hw = h => { const w = runs.map(r => r.homeWk[h]).filter(x => x != null); return `${q(w, .5)} (${w.length}/${N})`; };
     const bk = l => { const b = runs.filter(r => r.reach[l]).map(r => Math.round(r.reach[l].bank)); return b.length ? q(b, .5) : '-'; };
