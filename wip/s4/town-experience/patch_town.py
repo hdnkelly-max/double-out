@@ -113,6 +113,9 @@ CSS = r'''
 #movein b{font:italic 800 46px/.95 var(--hd);text-transform:uppercase}#movein small{font:600 14px/1.3 var(--hb);color:#d9d5cc}
 .goal{display:flex;align-items:center;gap:10px;background:#1e2026;border-radius:14px;padding:10px 12px;margin-top:12px;text-align:left}.goal i{width:44px;height:44px;border-radius:10px;background:#000 center/cover;flex:none}
 .goal span{flex:1;font:700 14px/1.2 var(--hb);color:#fff}.goal small{display:block;font:500 12px/1.2 var(--hb);color:#a9a7a2;margin-top:2px}.goal .bar{height:8px;border-radius:99px;background:#2a2c33;margin-top:6px;overflow:hidden}.goal .bar em{display:block;height:100%;background:#f2c14e}
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+#bubble:after{left:calc(50% + var(--tx,0px))}
+.bcn:after{height:var(--st,10px)}
 /* ---- round 2 ---- */
 #title{pointer-events:auto;cursor:pointer}
 .bcn .o{background:rgba(244,241,234,.95);color:#14151a;border-color:rgba(0,0,0,.28);width:32px;height:32px}
@@ -338,7 +341,20 @@ function bcnHtml(id){if(isTonight(id))return `<button class="bcn hot" data-b="${
 function refreshBcn(){$('bcns').innerHTML=BC.map(([id])=>bcnHtml(id)).join('');bcnEls.length=0;bcnEls.push(...document.querySelectorAll('.bcn'))}
 $('bcns').innerHTML=BC.map(([id])=>bcnHtml(id)).join('');
 $('bcns').addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t||G.inside)return;const id=t.dataset.b,p=PLACES[id];G.dismissed=null;setGoal([...(p.via||[]),p.trig],id)});
-const bcnEls=[...document.querySelectorAll('.bcn')],_bv=new V3();
+const bcnEls=[...document.querySelectorAll('.bcn')],_bv=new V3(),_bq=[];
+/* declutter: place markers by priority (tonight, rival, new, home, venue, locked); a marker that would overlap
+   a higher one, the HUD or the champion banner slides up or sideways once, and if there's still no room it hides */
+const _sa={l:16,r:16};try{const cs=getComputedStyle(document.documentElement);_sa.l=Math.max(16,parseFloat(cs.getPropertyValue('--sal'))||0);_sa.r=Math.max(16,parseFloat(cs.getPropertyValue('--sar'))||0)}catch(e){}
+function declutter(){const taken=[],ov=(a,b)=>a[0]<b[2]+4&&a[2]>b[0]-4&&a[1]<b[3]+4&&a[3]>b[1]-4;
+  const bn=window.TOWN_BN;if(bn){const pts=[[-2.3,.36],[2.3,.36],[-2.3,-.36],[2.3,-.36]].map(([x,y])=>_bv.set(bn.position.x+x,bn.position.y+y,bn.position.z).project(cam)&&[(_bv.x*.5+.5)*innerWidth,(-_bv.y*.5+.5)*innerHeight]);
+    if(_bv.z<1)taken.push([Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))])}
+  for(const id of ['title','chip','tod']){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();taken.push([r.left,r.top,r.right,r.bottom])}}
+  _bq.sort((a,b)=>a.pr-b.pr);
+    for(const q of _bq){const w=q.el.offsetWidth,h=q.el.offsetHeight-(parseFloat(q.el.style.getPropertyValue('--st'))||10)+10;let ok=null;
+    for(const [dx,dy] of [[0,0],[-(w*.6+6),0],[w*.6+6,0],[0,-(h+6)],[-(w*.6+6),-(h+6)],[w*.6+6,-(h+6)],[0,-(2*h+12)]]){const x=q.sx+dx,y=q.sy+dy,r=[x-w/2,y-h,x+w/2,y];
+      if(r[0]<_sa.l||r[2]>innerWidth-_sa.r||r[1]<12)continue;if(!taken.some(t=>ov(r,t))){ok=[x,y,r];break}}
+    if(ok){taken.push(ok[2]);q.el.classList.remove('far');q.el.style.setProperty('--st',Math.max(10,10+q.sy-ok[1])+'px');q.el.style.transform=`translate(${ok[0]}px,${ok[1]}px) translate(-50%,-100%)`}else q.el.classList.add('far')}
+  _bq.length=0}
 /* tonight's venue: a pulsing ring on the pavement and locals waiting at the door */
 const ring=new T.Mesh(new T.RingGeometry(.7,1.0,40).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xe1262d,transparent:true,opacity:.8,depthWrite:false}));
 {const p=PLACES[ST.tonight.v];ring.position.set(p.trig.x,.06,p.trig.z)}scene.add(ring);
@@ -353,8 +369,8 @@ R("NPCS[0].g.position.set(-3.4,0,-4);NPCS[1].g.position.set(3.4,0,-2.6);",
 R("NPCS.forEach((n,i)=>{let mv=false;", "NPCS.forEach((n,i)=>{if(n.stand){animateFig(n.g,i+1,dt,false);return}let mv=false;")
 R("const FIGS=[player,...NPCS.map(n=>n.g)];",
   "const FIGS=[player,...NPCS.map(n=>n.g)];\n"
-  "if(/week=7/.test(location.search)){const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');x.fillStyle='#c8202a';x.fillRect(0,0,1024,160);x.fillStyle='#f2c14e';x.fillRect(0,0,1024,10);x.fillRect(0,150,1024,10);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='italic 900 84px \"Barlow Condensed\",Impact,sans-serif';x.fillText('KAURI CUP CHAMPION · LEEMO',512,84);"
-  "const bn=new T.Mesh(new T.PlaneGeometry(6.2,.97),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));bn.position.set(0,5.3,-3.5);scene.add(bn);for(const s of[-1,1]){const pole=new T.Mesh(new T.CylinderGeometry(.06,.06,5.7,8),new T.MeshLambertMaterial({color:0x8b8d93}));pole.position.set(s*3.15,2.85,-3.5);scene.add(pole)}}")
+  "if(/week=7/.test(location.search)){const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');x.fillStyle='#c8202a';x.fillRect(0,0,1024,160);x.fillStyle='#f2c14e';x.fillRect(0,0,1024,10);x.fillRect(0,150,1024,10);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='italic 900 84px \"Barlow Condensed\",Impact,sans-serif';x.fillText('CUP CHAMPION · LEEMO',512,84);"
+  "const bn=new T.Mesh(new T.PlaneGeometry(4.6,.72),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));bn.position.set(0,5.3,-3.5);scene.add(bn);window.TOWN_BN=bn;for(const s of[-1,1]){const pole=new T.Mesh(new T.CylinderGeometry(.06,.06,5.7,8),new T.MeshLambertMaterial({color:0x8b8d93}));pole.position.set(s*2.35,2.85,-3.5);scene.add(pole)}}")
 
 # quicker walking, arrival opens the venue (the old door card already did; now it is the venue sheet)
 R("const blk=stepToward(player,p.x,p.z,4.6,dt);", "const blk=stepToward(player,p.x,p.z,7.5,dt);")
@@ -363,9 +379,13 @@ R("  R.render(scene,cam);", """  {const walking=path.length>0&&goal;$('skip').cl
    ring.material.opacity=.45+.35*Math.sin(tAll*3.2);ring.scale.setScalar(1+.08*Math.sin(tAll*3.2));
    BC.forEach(([id,y],k)=>{const p=PLACES[id],el=bcnEls[k];if(!p||!el)return;_bv.set(p.trig.x*(id==='flat'||id==='arena'?1:1.2),y,p.trig.z-(id==='arena'?1:0)).project(cam);
      const sx=(_bv.x*.5+.5)*innerWidth,sy=(-_bv.y*.5+.5)*innerHeight,vis=_bv.z<1&&sy>120&&sy<innerHeight-120&&sx>18&&sx<innerWidth-18&&!G.inside&&!sheet.classList.contains('on')&&!(hintOn&&id===ST.tonight.v);
-     el.classList.toggle('far',!vis);el.classList.toggle('lab',Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)<9);if(vis)el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`})}
+     if(!vis)el.classList.add('far');el.classList.toggle('lab',Math.hypot(player.position.x-p.trig.x,player.position.z-p.trig.z)<9);if(vis)_bq.push({el,sx,sy,pr:el.classList.contains('hot')?0:el.classList.contains('riv')?1:el.classList.contains('new')?2:el.classList.contains('home')?3:el.classList.contains('lock')?5:4})});
+   declutter()}
   R.render(scene,cam);""", 1)
 # the door card opens on arrival only when no sheet is already up (sub-sheets were being replaced by the door card)
 R("G.dismissed!==nearId&&sheet.dataset.state!=='door:'+nearId)doorCard(nearId);","G.dismissed!==nearId&&!sheet.classList.contains('on'))doorCard(nearId);")
+# chatter bubbles: clamp inside the gutter (16px or the safe area), tail still points at the speaker, hidden under sheets / off-screen speakers
+R("if(bubLeft<0||tmpV.z>1||G.inside){bub.classList.remove('on');if(bubLeft<-.4)bubNPC=null}\n    else bub.style.transform=`translate(${(tmpV.x*.5+.5)*innerWidth}px,${(-tmpV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}",
+  "const bsx=(tmpV.x*.5+.5)*innerWidth,bsy=(-tmpV.y*.5+.5)*innerHeight;\n    if(bubLeft<0||tmpV.z>1||G.inside||sheet.classList.contains('on')||bsx<8||bsx>innerWidth-8||bsy<130){bub.classList.remove('on');if(bubLeft<-.4)bubNPC=null}\n    else{const bw=bub.offsetWidth,cx=Math.max(_sa.l+bw/2,Math.min(innerWidth-_sa.r-bw/2,bsx)),tx=Math.max(-(bw/2-14),Math.min(bw/2-14,bsx-cx)),bh=bub.offsetHeight,hr=hintOn?$('hint').getBoundingClientRect():null;if(hr&&cx-bw/2<hr.right+6&&cx+bw/2>hr.left-6&&bsy-bh<hr.bottom+18&&bsy>hr.top-6){bub.classList.remove('on')}else{bub.classList.add('on');bub.style.setProperty('--tx',tx+'px');bub.style.transform=`translate(${cx}px,${bsy}px) translate(-50%,-100%)`}}}")
 open(dst, 'w', encoding='utf-8').write(h)
 print('patched', dst, len(h)//1000, 'KB')

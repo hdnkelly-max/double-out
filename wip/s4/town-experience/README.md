@@ -44,6 +44,32 @@ Apply the patches on top of the Director's `s4/town/ref/town-art.html` (branch d
   - `window.TOWN_FIRST_MATCH_MS` is set when the first match starts.
   - `node flow.js <dir> <outprefix>` runs the whole flow and saves screenshots. The last run had 0 errors and 4 taps.
 
+## Polish after Producer review (r3)
+- **Markers never overlap.** Each frame they're placed by priority: tonight, rival, new, home, venue, then locked.
+  - A marker that would hit a higher-priority one, the HUD or the champion banner slides sideways or up once. If there's still no room, it hides.
+  - The champion banner is now shorter ("Cup champion · Leemo").
+  - Checked at 360, 390 and 430 wide: 0 overlaps (`clutter.js`).
+- **Chatter bubbles stay inside the 16 px gutter or the safe area.** The tail still points at the speaker.
+  - Bubbles hide when a sheet is open, when the speaker is off-screen, or when they would cover the coach mark.
+  - Checked at 360 and 430 wide: 0 frames out of bounds.
+
+## Engine integration
+1. Base it on the Director's town build (`dir-s4-art` → `s4/town/ref/town-art.html`). Apply `town-hud/patch_hud.py`, then `patch_town.py`. Both scripts assert their anchors, so a changed anchor fails loudly instead of silently.
+2. Swap the prototype state for real data:
+   - `ST` (tier, pts, next, bank, week, tonight, opponents, rival venue, titles) comes from the career save.
+   - `HOME`, `UPG` and the bet markets (`MK`) come from Career's tables.
+   - `G.home`, `G.up` and `G.bets` are saved in the career save.
+   - Drop the `?week=` switch and the prototype buttons in `circuit()`.
+3. Wire the actions:
+   - `play` / `oche` start the real match.
+   - `full` opens the real Circuit.
+   - `hof` opens the Hall of Fame (living-circuit HANDOFF.md).
+   - `kit` opens the Locker.
+   - Settle bets after the event.
+   - Fold the `#go` overlay's goal line into the approved LEGENDS celebration screen.
+4. When Director's per-tier house art lands, replace the `buildHome()` placeholder geometry.
+5. Keep the test hooks: `window.TOWN`, `window.TOWN_FIRST_MATCH_MS` and `window.TOWN_BN`. Run `flow.js` and `clutter.js` in CI behind `?s4=1`.
+
 ## Handoffs
 - **Career:**
   - Real tier prices; the ones in `HOME` are placeholders. Keep enough money for entry fees after buying.
