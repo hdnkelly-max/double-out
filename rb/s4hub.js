@@ -61,7 +61,7 @@
     const rank = ok.filter(e => !e.noRank && C.pointsFor(e, 'W') > 0 && !(e.format && /killer|cricket/.test(e.format.kind)));
     return (rank.length ? rank : ok).slice().sort((a, b) => a.cost - b.cost || a.size - b.size)[0].id; }
   function reason(c, C, e, rec, cal, form) {
-    if (e.card) return 'Semi-final or better earns your Tour Card.';
+    if (e.card) { const bar = C.cardBar ? C.cardBar() : null; return bar ? `${bar.short.charAt(0).toUpperCase() + bar.short.slice(1)} or better earns your Tour Card.` : 'Semi-final or better earns your Tour Card.'; }   /* Q&D: S4 = the last 16 (Career's cardBar) */
     if (e.id === rec && (e.every >= 52 || e.span)) return e.span ? 'Premier League night: this week’s big night.' : 'This week’s big night. Once a year.';
     if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level + 1)].n)}.`;
     const others = cal.filter(x => x.id !== e.id && !x.invite);
@@ -79,7 +79,7 @@
     arts.forEach((a, i) => { const e = cal[i], L = C.LEVELS[e.level], btn = a.querySelector('button'), win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W'), isRec = e.id === rec;
       const tags = [isRec ? '<span class="s4h-tag w">Recommended</span>' : '', e.jump ? '<span class="s4h-tag g">Win it to move up</span>' : '', e.card ? '<span class="s4h-tag g">Tour Card on the line</span>' : '', e.invite ? '<span class="s4h-tag">Invitation</span>' : ''].join('');
       const why = reason(c, C, e, rec, cal, form);
-      const cells = e.card ? `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>Entry</span></div><div><b>SF+</b><span>Tour Card</span></div><div><b>Once</b><span>a year</span></div>`
+      const cells = e.card ? `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>Entry</span></div><div><b>${C.cardBar ? (C.cardBar().round === 'L16' ? 'L16+' : 'SF+') : 'SF+'}</b><span>Tour Card</span></div><div><b>Once</b><span>a year</span></div>`
         : `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.travel ? 'Entry + travel' : 'Entry'}</span></div><div><b>${money(win)}</b><span>Winner</span></div><div><b>${pts ? '+' + pts : e.noRank ? '–' : 'OOM'}</b><span>${pts ? 'Win pts' : e.noRank ? 'No points' : 'Ranking'}</span></div>`;
       let b = '';
       if (btn) { btn.removeAttribute('class'); btn.className = isRec ? 's4h-book main' : btn.disabled ? 's4h-book off' : 's4h-book';

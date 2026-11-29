@@ -59,8 +59,10 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       q('#rbApp [data-sub="setup"]').click(); await w(300); const setTop = t(); const acc = {}; for (const k of ['shaft', 'flight', 'point', 'gear']) { const x = q(`#rbApp [data-acc="${k}"]`); if (x) { x.click(); await w(250); acc[k] = t(); } }
       return { darts, dartsEq, setTop, acc, gearIds: [...document.querySelectorAll('#rbApp [data-gear]')].map(x => x.dataset.gear) }; });
     const S3 = out.shop; if (S3.err) f.push('3 ' + S3.err);
-    else { if (!/What it changes/i.test(S3.darts) || !/How you look on the oche\. Nothing else: every dart throws the same/.test(S3.darts) || /Stat points|vs your/.test(S3.darts)) f.push('3 Darts: what a dart changes, no stat comparison ' + S3.darts.slice(0, 600));
-      if (!/This is the dart on your oche/.test(S3.dartsEq)) f.push('3 Darts, equipped: looks-only copy ' + S3.dartsEq.slice(0, 300));
+    else { /* Q&D 30 Nov: with Engine's S4 hub Shop (rb/s4hub.js, piece 3) the Darts view is redesigned and says 'LOOKS ONLY · Every set throws the same'; either looks-only copy passes, and a stat comparison still fails */
+      const HUBLO = /LOOKS ONLY[\s\S]{0,80}Every set throws the same/i;
+      if (!(HUBLO.test(S3.darts) || (/What it changes/i.test(S3.darts) && /How you look on the oche\. Nothing else: every dart throws the same/.test(S3.darts))) || /Stat points|vs your/.test(S3.darts)) f.push('3 Darts: what a dart changes, no stat comparison ' + S3.darts.slice(0, 600));
+      if (!(/This is the dart on your oche/.test(S3.dartsEq) || HUBLO.test(S3.dartsEq)) || /Stat points|vs your/.test(S3.dartsEq)) f.push('3 Darts, equipped: looks-only copy ' + S3.dartsEq.slice(0, 300));
       if (!/Looks only\. Every dart throws the same/.test(S3.setTop)) f.push('3 Setup & gear: "Looks only" up top ' + S3.setTop.slice(0, 400));
       const all = [S3.darts, S3.setTop].concat(Object.values(S3.acc)).join('\n');
       const bad = all.match(/[Ss]pread\s*[−-]|window \+|[Ss]way\s*[−-]|[Ss]way down|composure|[Aa]rm grows|[Ff]orgiving|[Tt]ighter groups|[Ll]ess sway|[Ff]ewer deflections|Stat points|[Ll]oves the treble|[Ss]tacks well|bounce-outs rarer/g);

@@ -1,3 +1,5 @@
+/* Q&D 30 Nov: the TAB stays shut in this release (behind ?s4=1) until its settlement fixes land: no double pay, the in-play lock survives a reload or a second device, no stake lost when a load fails. One switch, TOPS_TAB_SHUT. */
+window.TOPS_TAB_SHUT = true;
 /* TOPS Season 4 · THE TAB: back yourself (Career's rules; Engine draws the card in the town). Behind ?s4=1.
    Hayden 29 Nov 19:58: "Those bet amounts are tiny, no one will interact with that when they win more for just playing anyway."
    Producer: a bet should be a real decision now that money has a purpose (the house ladder), and it must not be farmable or break the
@@ -149,7 +151,7 @@
     return { level: k.level, net, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, mi, key, reserve, cap, own, home,
       open: { match: bets.some(b => b.key === key && !b.picks.includes('event')), event: bets.some(b => b.eventId === lv.id && b.wk === k.week && b.picks.includes('event')) } }; }
   function quoteNow() { const c = ctxNow(); return c ? quote(c) : null; }
-  function place(picks, stake) { const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
+  function place(picks, stake) { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
     const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + (k.bets || []).length, key: q.key, eventId: q.eventId, round: q.round, mi: q.mi, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
     k.bets = (k.bets || []).concat(b); persistQ(); try { TOPS_LOG && TOPS_LOG.log('tab_bet', { st: s.stake, pays: s.pays, picks: s.picks.join('+'), lv: q.level }); } catch (e) {} return { ok: true, bet: b, slip: s }; }
   function pay(b, won, how) { const k = K(); const amt = won === true ? b.pays : won === 'void' ? b.stake : 0; if (amt) career().bank += amt;
