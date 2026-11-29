@@ -122,7 +122,7 @@ ChatGPT made the 50-player and in-match camera check the remaining QA item.
 
 ## 3. Engine port (`s4/builder/builder94-facekit-proto.py`)
 
-The prototype is 13 small find-and-replace patches on the doc 92 build, each commented. To port them:
+The prototype is 17 small find-and-replace patches (13 kit plus 4 eye-style patches, see section 5) on the doc 92 build, each commented. To port them:
 
 1. **Eyes:** `V3EYE` dx/rx/ry/v become per-figure. The prototype reads `window.__FK`, set before each build. **The real version must read them from the figure's `v3face`**, in all four places that use them: the face sheet, `v3EyeOnHead`, the eye roughness map and the glasses lens size.
 2. **Head:** `v3HeadPoint` takes `FP.hs` (lower face only). The double chin is a radial bulge, plus a painted crease on the face sheet. Head scale is the head bone's scale (x, y).
@@ -174,3 +174,36 @@ Hayden, via Producer 20:45: "I don't like the chalkboard look but the other one 
 The old ladder is kept in `bug/r1-retired/` for reference only. Sheet: `s4/stage/sheets/score-bug-family-r2.jpg`. Review Board: `#bug2-a`, `#bug2-b`.
 
 **Hand-off.** Experience owns placement in the redesigned match screen.
+
+## 5. Eye pass r4 (Producer 21:07: "the eyes are still the same style on everyone")
+
+The kit r3 eyes varied in size, spacing and lids, but every player still had the same white-iris-pupil eye. This pass changes the eye itself.
+
+| New option | Values | Used on |
+|---|---|---|
+| Eye style | `normal` · `bead` (dark glossy toy eye, no white) · `crescent` (smiling closed arc) | Bead: Big Mal, Sione, Colonel, Tama. Crescent: Pete, Aunty Rua, Dale |
+| Iris colour | brown, dark, hazel, green, blue, grey (`iris`) | Everyone; blue and green only where they help a pair split |
+| Tilt | `eyeTilt` -0.3 to +0.3 rad (+ = outer corner up) | Shazza, Lisa, Ricky up; Deano, Colonel, Aunty Rua down |
+| Lid line weight | `lidW` 0.7 to 1.45 | Heavy liner on Shazza, Lisa, Tia; thin on Kev, Colonel |
+| Iris size | `irisK` 0.8 to 1.0 | Smaller irises (more white) on Jonno, Gaz, Kev, Rangi, Nev |
+
+**ChatGPT (grey shirts, 64 px shuffle plus 3/4):** eyes 6.8 (kit r3) to **8.8**, approved. Its round-4 polish was applied: Gaz iris 0.8, Tia lid 0.12 and eye height 0.84, Ricky liner 1.15.
+
+**Rules for the other 30:**
+- Bead and crescent together on at most 1 in 4 players. They are the strongest reads, so they stop working if they get common.
+- Never put crescent on a player whose resting mouth is a frown.
+- Iris colour is a tiebreaker, not a recognition tool: at 64 px only blue and green read.
+
+**Engine checks before the builder ships (ChatGPT):**
+1. **Crescent and bead are resting styles.** Crescent must open to the normal eye for negative moods (miss, bust, loss); bead needs blink and gaze.
+2. Check the eye texture never clips the lids or brows at the extreme tilts.
+3. Check heavy liner against glasses frames (Lisa, Ricky) so the two lines don't merge.
+4. Check the 3/4 view and the match camera, not only the card camera.
+
+**Files:**
+- `builder/builder94-facekit-proto.py` now has all 17 patches. The eye-style one adds `V3IRIS` and the bead and crescent branches in `v3Eye64`.
+- `builder/facekit_presets.json` adds `eyeStyle`, `iris` and `eyeSliders`.
+- `cast/facekit/recipes20.json` adds `recipe.eye` and the full `facex` per player.
+- Sheets: `cast/facekit/sheets/eyes-r4-before-after.jpg`, `eyes-r4-front-34.jpg`, `eyes-r4-64px-grey.jpg`.
+
+**Player creator:** add Eye style (3), Iris (6) and sliders for tilt, liner and iris size next to the section 2 options.
