@@ -1,0 +1,145 @@
+{
+ "kauri_league": {
+  "grip": 0.05,
+  "band": [
+   0.1,
+   0.13
+  ],
+  "half_w": 0.028,
+  "top_half_w": 0.129,
+  "mode": "edge",
+  "dx": 0.092
+ },
+ "kauri_cup": {
+  "grip": 0.05,
+  "band": [
+   0.1,
+   0.35
+  ],
+  "half_w": 0.07,
+  "top_half_w": 0.14,
+  "mode": "edge",
+  "dx": 0.075
+ },
+ "rsa_shield": {
+  "grip": 0.05,
+  "band": [
+   0.12,
+   0.15
+  ],
+  "half_w": 0.031,
+  "top_half_w": 0.162,
+  "mode": "edge",
+  "dx": 0.109
+ },
+ "interclub": {
+  "grip": 0.333,
+  "band": [
+   0.25,
+   0.42
+  ],
+  "half_w": 0.029,
+  "top_half_w": 0.16,
+  "mode": "stem",
+  "dx": 0.039
+ },
+ "waitakere_open": {
+  "grip": 0.333,
+  "band": [
+   0.23,
+   0.43
+  ],
+  "half_w": 0.028,
+  "top_half_w": 0.122,
+  "mode": "stem",
+  "dx": 0.035
+ },
+ "opens": {
+  "grip": 0.367,
+  "band": [
+   0.27,
+   0.47
+  ],
+  "half_w": 0.024,
+  "top_half_w": 0.196,
+  "mode": "stem",
+  "dx": 0.044
+ },
+ "opens_akl": {
+  "grip": 0.3,
+  "band": [
+   0.23,
+   0.37
+  ],
+  "half_w": 0.028,
+  "top_half_w": 0.189,
+  "mode": "stem",
+  "dx": 0.043
+ },
+ "dpnz": {
+  "grip": 0.283,
+  "band": [
+   0.2,
+   0.37
+  ],
+  "half_w": 0.026,
+  "top_half_w": 0.214,
+  "mode": "stem",
+  "dx": 0.046
+ },
+ "dpnz_oom": {
+  "grip": 0.05,
+  "band": [
+   0.67,
+   0.7
+  ],
+  "half_w": 0.053,
+  "top_half_w": 0.101,
+  "mode": "edge",
+  "dx": 0.088
+ },
+ "tt_shield": {
+  "grip": 0.05,
+  "band": [
+   0.12,
+   0.18
+  ],
+  "half_w": 0.048,
+  "top_half_w": 0.208,
+  "mode": "edge",
+  "dx": 0.131
+ },
+ "tour_card": {
+  "grip": 0.3,
+  "band": [
+   0.42,
+   0.55
+  ],
+  "half_w": 0.011,
+  "top_half_w": 0.024,
+  "mode": "card edge",
+  "dx": 0.13
+ },
+ "players_champ": {
+  "grip": 0.417,
+  "band": [
+   0.13,
+   0.7
+  ],
+  "half_w": 0.059,
+  "top_half_w": 0.059,
+  "mode": "stem",
+  "dx": 0.027
+ },
+ "sid_waddell": {
+  "grip": 0.325,
+  "band": [
+   0.27,
+   0.38
+  ],
+  "half_w": 0.029,
+  "top_half_w": 0.309,
+  "mode": "stem",
+  "dx": 0.05
+ }
+}

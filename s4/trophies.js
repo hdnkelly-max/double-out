@@ -22,7 +22,7 @@
     dpnz:           { n: 'DPNZ Tour trophy', h: .55, tier: 3, plate: 'DPNZ TOUR' },
     dpnz_oom:       { n: 'DPNZ Order of Merit salver', h: .3, tier: 3, plate: 'ORDER OF MERIT' },
     tt_shield:      { n: 'Trans-Tasman Shield', h: .57, tier: 4, plate: 'TRANS-TASMAN' },
-    tour_card:      { n: 'PDC Tour Card in its mount', h: .19, tier: 5, plate: 'Q-SCHOOL' },
+    tour_card:      { n: 'Tour Card in its mount', h: .19, tier: 5, plate: 'Q-SCHOOL' },
     players_champ:  { n: 'Players Championship crystal', h: .47, tier: 5, plate: 'PLAYERS CHAMPIONSHIP' },
     sid_waddell:    { n: 'The Sid Waddell Trophy', h: .95, tier: 6, plate: 'WORLD CHAMPION' }
   };
@@ -274,7 +274,7 @@
         x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 18; for (let i = -4; i < 10; i++) { x.beginPath(); x.moveTo(i * 90, H); x.lineTo(i * 90 + 300, 0); x.stroke(); }
         const sg = x.createLinearGradient(0, 40, 0, 120); sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#aab6c8'); x.fillStyle = sg; x.font = '900 64px Arial Black, Arial'; x.fillText('TOUR CARD', 40, 108);
         x.fillStyle = '#f2c54a'; x.fillRect(40, 140, 560, 6); x.font = '900 50px Arial Black, Arial'; const gg = x.createLinearGradient(0, 190, 0, 250); gg.addColorStop(0, '#ffe08a'); gg.addColorStop(1, '#c9922e'); x.fillStyle = gg; x.fillText((o.name || 'YOUR NAME').toUpperCase(), 40, 240);
-        x.fillStyle = '#c9d6ea'; x.font = '700 28px Arial'; x.fillText(o.line2 || 'Q-SCHOOL GRADUATE · 2-YEAR CARD', 40, 300); x.fillStyle = '#f2c54a'; x.beginPath(); x.arc(560, 330, 40, 0, 7); x.fill(); x.fillStyle = '#0b2350'; x.font = '900 28px Arial Black, Arial'; x.textAlign = 'center'; x.fillText('PDC', 560, 340); });
+        x.fillStyle = '#c9d6ea'; x.font = '700 28px Arial'; x.fillText(o.line2 || 'Q-SCHOOL GRADUATE · 2-YEAR CARD', 40, 300); x.fillStyle = '#f2c54a'; x.beginPath(); x.arc(560, 330, 40, 0, 7); x.fill(); x.fillStyle = '#0b2350'; x.font = '900 21px Arial Black, Arial'; x.textAlign = 'center'; x.fillText('TOPS', 560, 338); });
       const face = new T.Mesh(new T.PlaneGeometry(.19, .115), new T.MeshStandardMaterial({ map: tex, roughness: .2, metalness: .25 })); face.position.set(0, .0725, .0055); k.add(face);
       const chip = box(T, .028, .022, .004, m.gold, .003); chip.position.set(.06, .088, .0075); k.add(chip);
       return g;
