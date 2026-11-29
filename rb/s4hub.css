@@ -43,20 +43,20 @@
 #rbApp.s4h .s4h-lvn{display:block;font:400 50px/.95 var(--s4hd);letter-spacing:.02em;margin-top:4px;text-transform:uppercase}
 #rbApp.s4h .s4h-pts{text-align:right;min-width:118px}
 #rbApp.s4h .s4h-pts b{display:block;font:400 40px/1 var(--s4hd);margin-top:4px}#rbApp.s4h .s4h-pts b small{font-size:24px;color:var(--s4mut)}
-#rbApp.s4h .s4h-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}#rbApp.s4h .s4h-bar i{display:block;height:100%;background:var(--s4red);min-width:4px}
+#rbApp.s4h .s4h-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}#rbApp.s4h .s4h-bar i{display:block;height:100%;background:var(--s4red)}
 #rbApp.s4h .s4h-where{margin:8px 0 0;font:600 13px/1.3 var(--s4hb);color:#d8d9dc;max-width:46%;position:relative;z-index:1}
 #rbApp.s4h .s4h-lad{list-style:none;margin:-40px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr) 1.45fr;gap:4px;align-items:end}
 #rbApp.s4h .s4h-st{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
 #rbApp.s4h .s4h-st i{position:relative;display:grid;place-items:center;height:var(--h);border-radius:6px;background:#22252c center/cover no-repeat;overflow:hidden;font-style:normal}
 #rbApp.s4h .s4h-st i::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
-#rbApp.s4h .s4h-st.lk i{filter:saturate(.55) brightness(.62)}
+#rbApp.s4h .s4h-st.lk i{filter:saturate(.7) brightness(.8)}
 #rbApp.s4h .s4h-st i svg{position:relative;width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-#rbApp.s4h .s4h-st.you i{outline:2px solid var(--acc);outline-offset:-2px}
+#rbApp.s4h .s4h-st.you i{outline:3px solid var(--acc);outline-offset:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.45)}
 #rbApp.s4h .s4h-st.you i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f);background:rgba(225,38,45,.55)}
 #rbApp.s4h .s4h-st.you em{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:1;font:800 8.5px/1 var(--s4hb);letter-spacing:.1em;text-transform:uppercase;font-style:normal;background:#fff;color:#111;padding:3px 5px;border-radius:3px}
-#rbApp.s4h .s4h-st.pal i{outline:2px solid var(--s4gold);outline-offset:-2px;box-shadow:0 0 18px rgba(233,196,106,.35)}
+#rbApp.s4h .s4h-st.pal i{outline:1.5px solid rgba(233,196,106,.7);outline-offset:-1.5px;filter:saturate(.8) brightness(.85)}
 #rbApp.s4h .s4h-st.pal i svg{width:20px;height:20px;stroke:var(--s4gold);opacity:1}
-#rbApp.s4h .s4h-st span{font:700 9.5px/1.1 var(--s4hb);letter-spacing:.06em;text-transform:uppercase;color:var(--s4dim);text-align:center;min-height:21px}
+#rbApp.s4h .s4h-st span{font:700 10px/1.1 var(--s4hb);letter-spacing:.06em;text-transform:uppercase;color:var(--s4dim);text-align:center;min-height:21px}
 #rbApp.s4h .s4h-st.you span{color:var(--s4ink)}#rbApp.s4h .s4h-st.pal span{color:var(--s4gold)}#rbApp.s4h .s4h-st.done span{color:#a5a8ae}
 #rbApp.s4h .s4h-rule{margin-top:8px;padding-top:10px;border-top:1px solid var(--s4line);display:flex;flex-direction:column;gap:3px}
 #rbApp.s4h .s4h-rule b{font:600 13.5px/1.3 var(--s4hb);color:#fff}#rbApp.s4h .s4h-rule span{font:500 12.5px/1.3 var(--s4hb);color:var(--s4mut)}
@@ -93,4 +93,6 @@
 #rbApp.s4h .rb-primary{background:var(--s4red);border-radius:12px}
 #rbApp.s4h .rb-primary b{font-family:var(--s4hd);font-weight:400;font-size:26px;letter-spacing:.04em}
 #rbApp.s4h .s3-res li b{font-family:var(--s4hb)}
-@media (max-width:370px){#rbApp.s4h .s4h-lvn{font-size:44px}#rbApp.s4h .s4h-post h3{font-size:34px}#rbApp.s4h .s4h-cells b{font-size:24px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:21px}#rbApp.s4h .s4h-book b{font-size:22px}#rbApp.s4h .s4h-st span{font-size:8.5px}#rbApp.s4h .rb-tabs button{font-size:10px}#rbApp.s4h #rbName{max-width:36vw}}
+@media (max-width:370px){#rbApp.s4h .s4h-lvn{font-size:44px}#rbApp.s4h .s4h-post h3{font-size:34px}#rbApp.s4h .s4h-cells b{font-size:24px}#rbApp.s4h .s4h-row:not(.full) .s4h-cells b{font-size:21px}#rbApp.s4h .s4h-book b{font-size:22px}#rbApp.s4h .s4h-st span{font-size:9px}#rbApp.s4h .rb-tabs button{font-size:10px}#rbApp.s4h #rbName{max-width:36vw}}
+
+#rbApp.s4h .rb-card .rb-t2{font:400 22px/1.05 var(--s4hd);letter-spacing:.04em;text-transform:uppercase}

@@ -69,7 +69,7 @@
       const tags = [isRec ? '<span class="s4h-tag w">Recommended</span>' : '', e.jump ? '<span class="s4h-tag g">Win it to move up</span>' : '', e.card ? '<span class="s4h-tag g">Tour Card on the line</span>' : '', e.invite ? '<span class="s4h-tag">Invitation</span>' : ''].join('');
       const why = reason(c, C, e, rec, cal, form);
       const cells = e.card ? `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>Entry</span></div><div><b>SF+</b><span>Tour Card</span></div><div><b>Once</b><span>a year</span></div>`
-        : `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.travel ? 'Entry + travel' : 'Entry'}</span></div><div><b>${money(win)}</b><span>Winner</span></div><div><b>${pts ? '+' + pts : 'OOM'}</b><span>${pts ? 'Points' : 'Prize money'}</span></div>`;
+        : `<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><span>${e.travel ? 'Entry + travel' : 'Entry'}</span></div><div><b>${money(win)}</b><span>Winner</span></div><div><b>${pts ? '+' + pts : 'OOM'}</b><span>${pts ? 'Win pts' : 'Prize money'}</span></div>`;
       let b = '';
       if (btn) { btn.removeAttribute('class'); btn.className = isRec ? 's4h-book main' : btn.disabled ? 's4h-book off' : 's4h-book';
         btn.innerHTML = btn.disabled ? `<b>Need ${money(e.cost)}</b><small>you have ${money(c.bank)}</small>` : isRec ? `<b>Book it · ${e.funded && !e.cost ? 'trip paid' : money(e.cost)}</b><small>leaves ${money(c.bank - e.cost)}</small>` : `<b>Book · ${e.funded && !e.cost ? 'paid' : money(e.cost)}</b>`;
@@ -89,7 +89,7 @@
     if (lv && prog) { const box = document.createElement('div'); box.innerHTML = careerCard(c, C, prog); lv.replaceWith(box.firstElementChild); prog.remove(); }
     const seg = f.querySelector('.rb-seg'), sh = f.querySelector('.rb-sh');
     if (seg) { const row = document.createElement('div'); row.className = 's4h-secrow'; const k = document.createElement('span'); k.className = 's4h-k';
-      k.textContent = sh ? sh.textContent.trim() : ''; if (sh && sh.parentNode) sh.remove(); seg.replaceWith(row); row.appendChild(k); row.appendChild(seg); }
+      k.textContent = sh ? sh.textContent.trim() : ''; if (innerWidth < 380 && /pick one/i.test(k.textContent)) k.textContent = 'Pick an event'; if (sh && sh.parentNode) sh.remove(); seg.replaceWith(row); row.appendChild(k); row.appendChild(seg); }
     try { posters(f, c, C); } catch (e) { console.warn('s4 hub posters', e); }
     return t.innerHTML;
   }
