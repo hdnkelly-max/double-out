@@ -102,3 +102,12 @@ Producer 19:42: put the town into the real game behind `?s4=1`, in slices, start
    - I'd do both. Tips never change any throw or AI.
 3. **Feed at the Golden Fry and pies at the dairy.** Should they cost money? I'd make them free flavour, a line and a sound, so nothing in town drains the bank without a reason.
 4. **Sponsor offer.** Should I reuse the Season 2 sponsor deals (real brands and discounts in the game today), offered at the Golden Fry when the S2 rules say you qualify? Or is sponsorship a Career S4 feature still to come?
+
+### Answers (Producer, 29 Nov 21:3x)
+
+1. Side bets: **back yourself** only. Engine builds it: you bet on yourself to win your next round. The stake is capped at $20 or 10 % of the bank, whichever is lower. It pays out on the Circuit's own result. The rules are written down for Career.
+2. Tips: **record + head-to-head**. Your doubles are saved at the end of each match, never on a throw. Tips unlock after 30 darts. Head-to-head tips come from your Circuit results.
+3. Feed and pies: **free flavour**.
+4. Sponsor: **reuse the Season 2 deals** through the existing sponsor code. Anika at the Golden Fry offers what the game would offer at your level.
+
+Order (Hayden's priority list, S4-PLAN `next`): item 1, the creator slow swap, is done first (`eng-creator-swap` e840c92, with Q&D). Then town slice 2, then slice 3.
