@@ -19,7 +19,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
   await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(1000);
   const st = () => p.evaluate(() => { const S = document.querySelector('.s4hs-sh'), c = career(), lay = document.querySelector('#rbApp .s4hs-lay');
     const ok = S && S.querySelector('.hs-ac .ok'); return { open: !!S, bank: c.bank, rs: TOPS_HOME.reserve(c.circuit), eq: Object.assign({}, (c.home || {}).equipped || {}), owned: ((c.home || {}).owned || []).slice(), lay: lay ? [...lay.querySelectorAll('[data-sl]')].map(e => e.dataset.sl) : null,
-      ok: ok ? { t: (ok.querySelector('b') || ok).textContent.trim(), dis: ok.disabled } : null, af: S ? ((S.querySelector('.af') || {}).textContent || '') : '', hdr: (document.getElementById('rbBank') || {}).textContent || '', fx: !!document.querySelector('.s4hs-it.fx') }; });
+      ok: ok ? { t: (ok.querySelector('b') || ok).textContent.trim(), dis: ok.disabled } : null, af: S ? ((S.querySelector('.af') || {}).textContent || '') : '', hdr: (document.getElementById('rbBank') || {}).textContent || '', fx: !!document.querySelector('.s4hs-it.fx'), pv: !!(S && S.querySelector('.hs-ln .pv')) }; });
   const pick = (gp, sl, it) => p.evaluate(([gp, sl, it]) => { const S = document.querySelector('.s4hs-sh'); S.querySelector(`[data-gp="${gp}"]`).click(); if (sl) { const x = S.querySelector(`.sl [data-sl="${sl}"]`); if (x) x.click(); } S.querySelector(`[data-it="${it}"]`).click(); }, [gp, sl, it]);
   const buy = () => p.evaluate(() => document.querySelector('.s4hs-sh [data-buy]').click());
   try {
@@ -32,19 +32,19 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     if (out.geo.sheetT < out.geo.room60 - 2 || out.geo.okB > out.geo.H) fail.push('sheet covers the room or the button is off screen ' + JSON.stringify(out.geo));
     // preview: nothing bought, the room shows it; closing puts it back
     await pick('decor', 'paint', 'paint_navy'); await p.waitForTimeout(200); let s = out.prev = await st();
-    if (s.bank !== 50 || s.owned.length || s.lay.indexOf('paint') < 0 || !/Buy & equip · \$20/i.test(s.ok.t) || !/Bank after purchase: \$30/.test(s.af)) fail.push('preview ' + JSON.stringify(s));
+    if (s.bank !== 50 || s.owned.length || !s.pv || s.lay.indexOf('paint') < 0 || !/Buy & equip · \$20/i.test(s.ok.t) || !/Bank after purchase: \$30/.test(s.af)) fail.push('preview ' + JSON.stringify(s));
     if (SH) await p.screenshot({ path: path.join(SH, 'cz_preview_360.png') });
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); s = out.closed = await st(); if (s.open || s.lay.length) fail.push('close keeps the preview ' + JSON.stringify(s));
     // markers stay on top and the layers take no touch
     out.touch = await p.evaluate(() => { const m = document.querySelector('#rbApp .s4hh-board .rg').getBoundingClientRect(); const e = document.elementFromPoint((m.left + m.right) / 2, (m.top + m.bottom) / 2); return !!(e && e.closest('.s4hh-mk')); });
     // buy: $20 paint with $50 and $10 tour money: bank 30, owned + equipped, the header follows, the sheet stays
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(200); await pick('decor', 'paint', 'paint_navy'); await buy(); await p.waitForTimeout(300);
-    s = out.bought = await st(); if (s.bank !== 30 || s.eq.paint !== 'paint_navy' || s.owned.join() !== 'paint_navy' || !s.open || !/\$30/.test(s.hdr) || !s.fx || s.ok.t !== 'Equipped') fail.push('buy ' + JSON.stringify(s));
+    s = out.bought = await st(); if (s.bank !== 30 || s.eq.paint !== 'paint_navy' || s.owned.join() !== 'paint_navy' || !s.open || !/\$30/.test(s.hdr) || !s.fx || s.ok.t !== 'Currently on') fail.push('buy ' + JSON.stringify(s));
     // the tour money stays: $30 bank, $10 reserve -> $20 to spend: Terracotta ($25) is off and says so
     await pick('decor', 'paint', 'paint_terra'); s = out.short = await st(); if (!s.ok.dis || !/Need \$5 more/.test(s.ok.t) || !/tour money/.test(s.af)) fail.push('reserve ' + JSON.stringify(s));
     // a second paint, then the first again: owned re-equips free
     await pick('decor', 'paint', 'paint_sage'); await buy(); await p.waitForTimeout(200); await pick('decor', 'paint', 'paint_navy'); s = out.own = await st();
-    if (!/Equip · owned/.test(s.ok.t)) fail.push('owned ' + JSON.stringify(s)); await buy(); await p.waitForTimeout(200); s = await st(); if (s.bank !== 10 || s.eq.paint !== 'paint_navy') fail.push('re-equip free ' + JSON.stringify(s));
+    if (!/Equip · free/.test(s.ok.t)) fail.push('owned ' + JSON.stringify(s)); await buy(); await p.waitForTimeout(200); s = await st(); if (s.bank !== 10 || s.eq.paint !== 'paint_navy') fail.push('re-equip free ' + JSON.stringify(s));
     // the room's own takes it off (you keep it)
     await p.evaluate(() => document.querySelector('.s4hs-sh [data-it=""]').click()); await buy(); await p.waitForTimeout(200); s = out.stock = await st(); if (s.eq.paint || s.owned.indexOf('paint_navy') < 0 || s.lay.indexOf('paint') >= 0) fail.push('room’s own ' + JSON.stringify(s));
     // stage-locked: the Champions' board needs stage 4

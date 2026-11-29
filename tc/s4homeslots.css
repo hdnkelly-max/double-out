@@ -69,3 +69,7 @@
 #rbApp .s4hs-sh.rn .ba span{aspect-ratio:2/1}
 #rbApp .s4hs-sh p.why{color:#EBD3A3}
 #rbApp .s4hs-sh button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rbApp .s4hs-sh .hs-ln{display:flex;align-items:center;gap:6px;margin:0 0 6px;font:600 12px/1.2 Inter,system-ui,sans-serif;color:#d6d7db;min-height:18px}
+#rbApp .s4hs-sh .hs-ln span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp .s4hs-sh .hs-ln .pv{flex:none;padding:2px 6px;border-radius:4px;background:#EBD3A3;color:#16120a;font:800 9.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#rbApp .s4hs-sh .hs-ln small{flex:none;font:600 11.5px/1.2 Inter,system-ui,sans-serif;color:#a3a6ad}

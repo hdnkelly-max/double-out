@@ -61,8 +61,11 @@
     { id: 'frames_5', slot: 'frames', name: 'Card wall (5)', price: 120, minStage: 3, look: { k: 'frames', n: 5 } },
     { id: 'tro_lit', slot: 'trophy', name: 'Lit trophy shelf', price: 80, minStage: 2, look: { k: 'shelf' } },
     { id: 'tro_glass', slot: 'trophy', name: 'Glass cabinet', price: 300, minStage: 4, look: { k: 'glass' } }];
-  const catalogue = () => { const C = window.TOPS_HOMECAT; return Array.isArray(C) && C.length ? C : PH; };
-  const itemOf = id => catalogue().find(x => x.id === id) || null;
+  // Career's fields (ChatGPT r1): id (never reused), slot, name, price, minStage, asset, category, sortOrder, enabled (false = hidden from the
+  // sheet; anything already bought stays owned, and an item with no art just leaves the room's own look)
+  const catalogue = () => { const C = window.TOPS_HOMECAT; return (Array.isArray(C) && C.length ? C : PH).filter(x => x && x.enabled !== false); };
+  const allItems = () => { const C = window.TOPS_HOMECAT; return Array.isArray(C) && C.length ? C : PH; };
+  const itemOf = id => allItems().find(x => x.id === id) || null;
 
   // ---------- slots per stage ----------
   // Director's manifests (home_int_<id>.slots.json) are fetched only once listed here
@@ -156,10 +159,15 @@
   function action() {   // one button: what it does on top, what it means underneath (the bank after, or why not)
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
     const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
-    if (SEL.pick === undefined) return B('Tap one to try it', `Bank ${money(sp.bank)} · your tour money ${money(sp.reserve)} stays`);
+    const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
+    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>To spend ${money(sp.spend)} · tour money ${money(sp.reserve)}</small></p>`;
+    return line + act(it, s, sp, B);
+  }
+  function act(it, s, sp, B) {
+    if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
-    if (s === 'equipped') return B('Equipped', esc(it.name));
-    if (s === 'owned') return B('Equip · owned', 'Free: it\u2019s yours', 1);
+    if (s === 'equipped') return B('Currently on', esc(it.name));
+    if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (s === 'locked') return B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
@@ -167,9 +175,9 @@
   function body() {
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const g = GROUPS.find(x => x[0] === SEL.grp) || GROUPS[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
-    const items = catalogue().filter(x => x.slot === SEL.slot).sort((a, b) => (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    const items = catalogue().filter(x => x.slot === SEL.slot).sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     return `<div class="gp" role="tablist" aria-label="Groups">${GROUPS.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
-      ${g[2].length > 1 ? `<div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>` : ''}
+      <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(SLOT_NAME[SEL.slot])}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
   }
   let SH = null;
