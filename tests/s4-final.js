@@ -56,7 +56,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   await run('C_palace', '?s4=1', 6, true, async (p, o) => {
     if (!o.atEnd.cer) fail.push('C: no Palace ceremony');
     let seen = {}; for (let i = 0; i < 120; i++) { const st = await p.evaluate(() => TOPS_S4.state()); if (st.idle) { o.last = st.last; break; } (st.did || []).forEach(d => seen[d] = 1); await p.waitForTimeout(250); }
-    o.did = Object.keys(seen); ['B', 'lift', 'burst'].forEach(d => { if (!seen[d]) fail.push('C: beat ' + d + ' never ran'); });
+    o.did = Object.keys(seen); ['B', 'pump', 'lift', 'peak', 'title'].forEach(d => { if (!seen[d]) fail.push('C: beat ' + d + ' never ran'); });
     if (!o.last || o.last.end !== 'done') fail.push('C: did not end by itself: ' + JSON.stringify(o.last));
     for (let i = 0; i < 20 && !(await resultShown(p)); i++) await p.waitForTimeout(200); if (!(await resultShown(p))) fail.push('C: result screen not back');
   });

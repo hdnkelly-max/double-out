@@ -88,7 +88,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const lid = lathe([[0, 0], [.105, 0], [.105, .008], [.085, .02], [.04, .05], [.016, .062], [.026, .072], [.012, .084], [0, .1]].map(p => [p[0] * s, p[1] * s]), 30);
     const top = .11 + .238 * s;
     const fin = mk(new T.ConeGeometry(.012, .07, 10)), barrel = mk(new T.CylinderGeometry(.01, .012, .06, 10));
-    const hd = [[.042, .008, .16 * s, .11 + .19 * s, false], [.042, .008, -.16 * s, .11 + .19 * s, true]];
+    const hr_ = .042 * s * .9, hx_ = .094 * 1.02 * s + hr_ * .62; const hd = [[.042, .008, hx_, .11 + .19 * s, false], [.042, .008, -hx_, .11 + .19 * s, true]];   /* ChatGPT r2: the handles sat off the bowl */
     const metal = merge([[cup, M4(0, .11, 0)], [lid, M4(0, top, 0)], [fin, M4(0, top + .1 * s + .08, 0, Math.PI)], [barrel, M4(0, top + .1 * s + .02, 0)], [trim, null],
       ...hd.map(h => handle(h[0] * s * .9, h[1] * s, h[2], h[3], h[4]))]);
     g.add(new T.Mesh(merge([[base, null]]), M.ebony), new T.Mesh(metal, M.silver)); [base, trim, cup, lid, fin, barrel].forEach(x => x.dispose());
@@ -177,7 +177,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   function wallAdd(p) { let a = wall(); a.unshift(p); a = a.slice(0, 6); for (let n = a.length; n > 0; n--) { try { localStorage.setItem(WALLK, JSON.stringify(a.slice(0, n))); return n; } catch (e) {} } return 0; }
   // where the newest photo hangs on the Pub plate (s3/plates/pub_walk.webp, 720 x 1280): the back wall left of the bar, over the two small
   // field paintings, above the regulars' heads; inside the band the player pane shows (plate y 340-940 at a 1.2 pane)
-  const SLOT = { x: 90, y: 330, w: 112, h: 86 };
+  const SLOT = { x: 96, y: 318, w: 104, h: 80 };
   function drawFramed(x, img, R, cap) {   // dark kauri frame, cream mat, the photo, a soft warm wash so it sits in the painting's light
     const { x: X, y: Y, w: W, h: H } = R; x.save();
     x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(X + 3, Y + 4, W, H);   // shadow on the wall
@@ -276,9 +276,9 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   const POSE = {
     disbelief: { r: [[-.5, .1, .85], [.45, .85, .25]], l: [[.5, .1, .85], [-.45, .85, .25]], hb: .3 },   // both fists clenched at the chin, head back: "YES"
     pintLow: { l: [[.42, -.85, .3], [.12, .25, .96]] },                                                   // his pint, held at the hip
-    cup: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.75, -.2, .5], [.3, .8, .5]], tw: .2 },             // the cup up over his shoulder, the pint to the room
-    chest: { r: [[-.3, -.55, .78], [.55, .3, .78]], l: [[.3, -.55, .78], [-.55, .3, .78]], hb: -.08 },    // both hands on it, at the chest
-    hoist: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.5, .85, .1], [.1, .99, .1]], tw: .22 },          // up over the shoulder, the other fist up
+    cup: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.58, -.25, .62], [.18, .78, .6]], tw: .2, hb: .14, hr: .13 },             // the cup up over his shoulder, the pint to the room
+    chest: { r: [[-.45, -.65, .6], [.3, .1, .95]], l: [[.2, -.6, .78], [-.75, .15, .65]], hb: .05 },    // both hands on it, at the chest
+    hoist: { r: [[-.25, .95, .15], [.1, .98, .1]], l: [[.5, .85, .1], [.1, .99, .1]], tw: .22, hb: .14, hr: .13 },          // up over the shoulder, the other fist up
   };
   // ---------- the ceremony ----------
   let CER = null;
@@ -303,7 +303,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   #s4Cer .s4-ttl em:before,#s4Cer .s4-ttl em:after{content:"";height:2px;width:34px;background:linear-gradient(90deg,transparent,#f0c66a)}#s4Cer .s4-ttl em:after{transform:scaleX(-1)}
   #s4Cer:not(.s4-pub) .s4-ttl b{display:block;margin-top:4px;font-size:clamp(46px,15vw,80px);line-height:.88;font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 30px rgba(0,0,0,.65)}
   #s4Cer:not(.s4-pub) .s4-ttl span{display:inline-block;margin-top:10px;padding:3px 12px 2px;font-size:clamp(17px,5.2vw,24px);font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:#d7232d;transform:skewX(-8deg)}
-  #s4Cer .s4-dim{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(42% 30% at 55% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,.25) 45%,rgba(0,0,0,.88) 100%);transition:opacity .5s}
+  #s4Cer .s4-dim{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(42% 30% at 55% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 45%,rgba(0,0,0,.74) 100%);transition:opacity .5s}
   #s4Cer.dim .s4-dim{opacity:1}#s4Cer.undim .s4-dim{opacity:0;transition:opacity .25s}
   #s4Cer .s4-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   #s4Cer .s4-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(55% 45% at 8% 100%,rgba(255,150,40,.6),transparent 70%),radial-gradient(55% 45% at 92% 100%,rgba(255,150,40,.6),transparent 70%),radial-gradient(70% 50% at 50% 40%,rgba(255,225,150,.35),transparent 70%);mix-blend-mode:screen}
@@ -313,14 +313,14 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   #s4Cer .s4-pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:brightness(2.2) saturate(.2) contrast(.6);transition:filter 1.4s ease-out;background:#ddd}
   #s4Cer .s4-pol i{position:absolute;left:12px;right:12px;bottom:8px;font:600 15px/1.2 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#2b2b2b;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #s4Cer.pol .s4-pol{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}#s4Cer.dev .s4-pol img{filter:none}
-  #s4Cer .s4-pol.fly{transition:transform .7s cubic-bezier(.55,.05,.3,1),opacity .2s}
+  #s4Cer .s4-pol.fly{transition:transform .7s cubic-bezier(.55,.05,.3,1),opacity .2s,background-color .6s,box-shadow .6s;background-color:rgba(247,243,234,0);box-shadow:none}#s4Cer .s4-pol.fly i{opacity:0;transition:opacity .3s}   /* r2: the white card shouldn't land in the frame: it sheds as it flies */
   /* the wall: its own shot, a crop of the painted pub around the photo's frame */
   #s4Cer .s4-wall{position:absolute;inset:0;opacity:0;transition:opacity .45s;background:#1a110b;overflow:hidden;z-index:2}
   #s4Cer.wall .s4-wall{opacity:1}
   #s4Cer .s4-wall canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--ox,50%) var(--oy,40%);transition:transform 3s cubic-bezier(.3,.1,.2,1)}
   #s4Cer.push .s4-wall canvas,#s4Cer.push .s4-lamp,#s4Cer.push .s4-plq{transform:scale(1.07)}
   #s4Cer .s4-lamp,#s4Cer .s4-plq{position:absolute;inset:0;pointer-events:none;transform-origin:var(--ox,50%) var(--oy,40%);transition:transform 3s cubic-bezier(.3,.1,.2,1),opacity .6s;opacity:0}
-  #s4Cer .s4-lamp{background:radial-gradient(var(--lw,120px) var(--lh,110px) at var(--lx,50%) var(--ly,40%),rgba(255,214,140,.55),rgba(255,190,110,.18) 55%,transparent 75%);mix-blend-mode:screen}
+  #s4Cer .s4-lamp{background:radial-gradient(var(--lw,120px) var(--lh,110px) at var(--lx,50%) var(--ly,40%),rgba(255,214,140,.3),rgba(255,190,110,.1) 55%,transparent 75%);mix-blend-mode:screen}
   #s4Cer.lit .s4-lamp,#s4Cer.lit .s4-plq{opacity:1}
   #s4Cer .s4-plq b{position:absolute;left:0;right:0;text-align:center;top:var(--py,60%);font:italic 700 clamp(18px,5.6vw,26px)/1.1 Georgia,serif;color:#f0c66a;text-shadow:0 2px 0 #4a2a0c,0 4px 18px rgba(0,0,0,.8)}
   #s4Cer .s4-plq small{position:absolute;left:0;right:0;text-align:center;top:calc(var(--py,60%) + 34px);font:600 12px/1.2 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:#f3e6c8;text-shadow:0 2px 10px rgba(0,0,0,.85)}
@@ -334,10 +334,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   // the camera shots, in the figure's frame: H = where the figure stands, facing +z (the room), the camera on the room side looking back.
   // The phone is 9:16, so a shot that holds the figure and the trophy beside its head is never tighter than about 1.3 m wide.
   const SH = {
-    B: (k) => ({ pos: [-.3 + .08 * k, 1.1, 4.6 - .4 * k], look: [-.25, 1.05, 0], fov: 40 }),                 // the reaction, the trophy waiting beside you
-    C: (k) => ({ pos: [-.28 + .16 * k, .78 + .1 * k, 3.9 - .45 * k], look: [-.18, 1.45, 0], fov: 44 }),        // the lift: low, pushing in
-    E: (k) => ({ pos: [-.2 - .45 * Math.sin(k * 1.1), .88 + .16 * k, 3.45 + .3 * k], look: [-.15, 1.5, 0], fov: 44 }),   // the hero hold: a slow arc
-    P: (k) => ({ pos: [-.12, 1.3, 4.0 - .15 * k], look: [-.12, 1.32, 0], fov: 44 })                            // the photo (Pub): straight on
+    B: (k) => ({ pos: [-.2 + .08 * k, 1.1, 4.6 - .4 * k], look: [-.14, 1.05, 0], fov: 40 }),                 // the reaction, the trophy waiting beside you
+    C: (k) => ({ pos: [-.2 + .14 * k, .78 + .1 * k, 3.95 - .45 * k], look: [-.1, 1.45, 0], fov: 44 }),        // the lift: low, pushing in
+    E: (k) => ({ pos: [-.12 - .45 * Math.sin(k * 1.1), .88 + .16 * k, 3.5 + .3 * k], look: [-.08, 1.5, 0], fov: 44 }),   // the hero hold: a slow arc
+    P: (k) => ({ pos: [-.06, 1.3, 4.05 - .15 * k], look: [-.06, 1.34, 0], fov: 44 })                            // the photo (Pub): straight on
   };
   // the beats (ms after the last dart). Before B: the game's own board view while the caller calls it.
   function plan(cfg) {
@@ -402,8 +402,13 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     const Q = q(); if (C.cfg.conf && !RM) { C.conf = confettiMake(C.cfg.conf, C.lv >= 6 ? [0xffd15c, 0xffffff, 0xd7232d, 0xffe9a8, 0xc9ced3] : [0xffffff, 0xd7232d, 0xffd15c, 0x9fc6ff]); Q.scene.add(C.conf); }
     if (C.cfg.pyro && !RM) { C.pyro = pyroMake(1400); Q.scene.add(C.pyro); }
     if (C.cfg.kind === 'pub') { C.pint = (st && st.pint) || null; if (C.pint && st.grp.parent) st.grp.parent.attach(C.pint); }   // his pint, in hand from the cut
+    try { const tint = C.cfg.kind === 'pub' ? '34,14,4' : C.lv >= 6 ? '12,6,22' : '10,10,14'; C.shadow = new T.Group(); const a = blob(tint, .62); a.scale.set(.95, .62, 1); a.position.set(C.H.x, .006, C.H.z); C.shadow.add(a);
+      if (st) { const b2 = blob(tint, .5); b2.scale.set(.62, .5, 1); b2.position.set(st.grp.position.x, .005, st.grp.position.z); C.shadow.add(b2); } Q.scene.add(C.shadow); } catch (e) {}
     if (C.cfg.kind === 'palace' && !RM) C.ov.classList.add('dim');   // the Palace goes dark around the champion until the lift
   }
+  // a soft contact shadow on the painted floor (r2: the figure looked a little suspended): one textured quad, venue-tinted
+  function blob(rgb, a) { const t = canvasTex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.55, `rgba(${rgb},${a * .55})`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+    const m = new T.Mesh(mk(new T.PlaneGeometry(1, 1)), mk(new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }))); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; return m; }
   const _v1 = new T.Vector3(), _v2 = new T.Vector3(), _q1 = new T.Quaternion(), _q2 = new T.Quaternion();
   // a turn on top of the clip. A bone the clip doesn't drive keeps last frame's turn, so it is put back first (never accumulates)
   const TQ = new WeakMap();
@@ -430,14 +435,14 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       const limb = (side, up, fore, hand) => { const a = A && A[side], b = A0 && A0[side]; if (!a && !b) return;
         const w = a && b ? 1 : a ? k : 1 - k, d0 = a || b, d1 = b || a; aimBone(up, fore, dv(d1[0]).lerp(dv(d0[0]), a && b ? k : 1), w); aimBone(fore, hand, dv(d1[1]).lerp(dv(d0[1]), a && b ? k : 1), w); };
       const ex = key => lerp(A0 && A0[key] || 0, A && A[key] || 0, k);
-      turnBone(B.Spine2 || B.Spine1 || B.Spine, U, -ex('tw')); turnBone(B.Head, Sv, -ex('hb'));   // the torso and head first: the arms hang off them
+      turnBone(B.Spine2 || B.Spine1 || B.Spine, U, -ex('tw')); turnBone(B.Head, Sv, -ex('hb')); turnBone(B.Neck, F, -ex('hr'));   /* hr: the head tips towards the trophy (its right) */   // the torso and head first: the arms hang off them
       limb('r', B.RightArm, B.RightForeArm, B.RightHand); limb('l', B.LeftArm, B.LeftForeArm, B.LeftHand);
       // the trophy: from the stand to the chest (both hands) and up beside the head, or (Pub) straight up in the right hand; an arc, then held
       if (st && st.grp.parent && t >= tl.C) { const tr = st.trophy, s = tr.scale.y;
         if (!C.trFrom) { st.grp.updateMatrixWorld(true); C.trFrom = tr.getWorldPosition(new T.Vector3()); st.grp.parent.attach(tr); }
-        const gr = gripPoint(B, 'Right'), up = gr.clone().addScaledVector(U, -tr.userData.grip * s - .02).addScaledVector(F, .01);
+        const gr = gripPoint(B, 'Right'), up = gr.clone().addScaledVector(U, -tr.userData.grip * s - .02).addScaledVector(F, .07).addScaledVector(Sv, -.04);
         let p, tilt;
-        if (!pub && t < tl.up) { const gl = gripPoint(B, 'Left'), mid = gl.add(gr).multiplyScalar(.5).addScaledVector(F, .06); mid.y -= tr.userData.handleY * s - .04; const kk = sm((t - tl.chest) / 520); p = C.trFrom.clone().lerp(mid, kk); p.y += Math.sin(kk * Math.PI) * .12; tilt = 0; C.trChest = mid; }
+        if (!pub && t < tl.up) { const gl = gripPoint(B, 'Left'), mid = gl.add(gr).multiplyScalar(.5).addScaledVector(F, .08).addScaledVector(Sv, -.16); mid.y -= tr.userData.handleY * s + .06; const kk = sm((t - tl.chest) / 520); p = C.trFrom.clone().lerp(mid, kk); p.y += Math.sin(kk * Math.PI) * .12; tilt = 0; C.trChest = mid; }
         else if (!pub) { const kk = sm((t - tl.up) / 450); p = (C.trChest || C.trFrom).clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .08; tilt = .14 * kk; }
         else { const kk = sm((t - tl.lift) / 450); p = C.trFrom.clone().lerp(up, kk); p.y += Math.sin(kk * Math.PI) * .18; tilt = .12 * kk; }
         tr.position.copy(p); tr.rotation.set(0, 0, tilt); tr.updateMatrixWorld(true); }
@@ -446,7 +451,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     // beats
     if (!C.did.lift && t >= (tl.lift || tl.chest)) { C.did.lift = 1; try { V.cheer && V.cheer(1); } catch (e) {} }
     if (!C.did.title && t >= tl.title && !C.did.P) { C.did.title = 1; C.ov.classList.add('ttl'); }
-    if (tl.peak && !C.did.peak && t >= tl.peak) { C.did.peak = 1; C.ov.classList.add('undim');
+    if (tl.peak && !C.did.peak && t >= tl.peak) { C.did.peak = 1; C.ov.classList.add('undim'); if (C.stage) { C.stage.stand.visible = false; if (C.shadow && C.shadow.children[1]) C.shadow.children[1].visible = false; }
       if (C.conf) { const n = C.conf.userData.P.length; confettiFire(C.conf, C.H, now, 0, n * .45 | 0, 'cannon'); confettiFire(C.conf, C.H, now + 300, n * .45 | 0, n, 'rain'); synth('pop'); }
       if (C.pyro) { C.pyroBases = [-1.1, -.82, .82, 1.1].map(x => new T.Vector3(C.H.x + x, .05, C.H.z - 1.6)); pyroFire(C.pyro, C.pyroBases, t, 170); synth('pyro'); }
       const g = C.ov.querySelector('.s4-glow'); g.style.cssText = 'opacity:1;transition:opacity .12s'; setTimeout(() => { if (CER === C) g.style.cssText = 'opacity:0;transition:opacity 1.4s'; }, 380); }
@@ -516,7 +521,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       try { if (C.photo && C.cfg.kind === 'pub' && !C.did.click) loadImg(C.photo.img).then(hangNow).catch(() => {}); } catch (e) {}
       try { if (C.hid) C.hid.forEach(f => { f.visible = true; }); if (C.handHid) C.handHid.forEach(f => { f.visible = true; }); } catch (e) {}
       try { if (C.me) { C.me.userData.fpv = C.fpv0; C.me.visible = !!C.vis0; C.me.rotation.y = C.rot0 || 0; const Q = q(); Q.playClip(C.me, 'idle', { fade: .3 }); } } catch (e) {}
-      try { [C.conf, C.pyro].forEach(o => { if (o && o.parent) o.parent.remove(o); }); } catch (e) {}
+      try { [C.conf, C.pyro, C.shadow].forEach(o => { if (o && o.parent) o.parent.remove(o); }); } catch (e) {}
       try { const st = C.stage; if (st) { if (st.trophy.parent !== st.grp) st.grp.attach(st.trophy); if (st.pint && st.pint.parent !== st.grp) st.grp.attach(st.pint); } } catch (e) {}
       stageDrop();
       window.TOPS_WALKFULL = false; document.body.classList.remove('s4-cer'); C.ov.remove();
