@@ -3,7 +3,7 @@
    Club/Opens: sets and group stages; DPNZ: a Premier League-style league night; top end: Grand Slam groups, World Cup pairs, sets at the Worlds.
    This file is the rules only: pure functions over a plain state object (like tc/circuit.js), so it runs in the game, in a prototype page
    and in node tests. It never throws a dart and never draws: the game (or the AI) hands it darts, Experience draws the scoreboard from state.
-   Order of work: 1 x01 with legs and sets, singles and pairs; 2 Cricket; 3 Killer (both here now); 4 group stage / league night tables.
+   Order of work: 1 x01 with legs and sets, singles and pairs; 2 Cricket; 3 Killer (both here now); 4 group stage and league night tables, the pairs partner (here now); 5 views for Experience's scoreboards.
 
    A dart is { s, m }: s = 1..20, 25 (bull) or 0 (a miss, off the board); m = 1 single, 2 double, 3 treble (bull: m 1 = 25, m 2 = 50).
    A side is one player or a pair: { name, players: [name, ...] }. In pairs the two players of a side take that side's visits in turn
@@ -149,6 +149,105 @@
   function lose(m, i, n, ev) { const p = m.players[i]; p.lives = Math.max(0, p.lives - n); ev.push({ type: 'life', player: i, lives: p.lives }); if (!p.lives) { p.out = true; m.outOrder.push(i); ev.push({ type: 'out', player: i }); } }
   function kBoard(m) { return { kind: 'killer', lives: m.spec.lives, players: m.players.map(p => Object.assign({}, p)), on: kTurn(m), last: m.visits.length ? clone(m.visits[m.visits.length - 1]) : null, over: m.over, winner: m.winner }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crMpr, crBoard, killer, kTurn, kVisit, kBoard };
-  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_FORMATS = API;
+  /* ---------- Group stage (round robin) ----------
+     group({ players: [...4], advance: 2, legs }) -> fixtures in rounds (everyone plays everyone once), record each result, table sorted by
+     points (2 a win), then leg difference, then legs won, then the head-to-head result, then the seed (list order). The top `advance` go through. */
+  function rrRounds(n) { const ids = Array.from({ length: n % 2 ? n + 1 : n }, (_, i) => i), m = ids.length, R = [];   // circle method; n odd = a bye (id n)
+    for (let r = 0; r < m - 1; r++) { const rd = []; for (let i = 0; i < m / 2; i++) { const a = ids[i], b = ids[m - 1 - i]; if (a < n && b < n) rd.push(r % 2 && i === 0 ? [b, a] : [a, b]); } R.push(rd); ids.splice(1, 0, ids.pop()); }
+    return R; }
+  function group(spec) {
+    const s = Object.assign({ advance: 2, legs: 3 }, spec || {}); if (!Array.isArray(s.players) || s.players.length < 2) throw new Error('group: 2+ players');
+    return { kind: 'group', spec: s, rounds: rrRounds(s.players.length), results: [], round: 0 }; }
+  // record a played fixture: legs won by a and by b (the winner has `legs` to win)
+  function groupResult(g, a, b, la, lb) {
+    if (!(Number.isInteger(la) && Number.isInteger(lb) && la >= 0 && lb >= 0 && la !== lb)) return { error: 'score' };
+    if (g.results.some(r => (r.a === a && r.b === b) || (r.a === b && r.b === a))) return { error: 'played' };
+    if (!g.rounds.some(rd => rd.some(([x, y]) => (x === a && y === b) || (x === b && y === a)))) return { error: 'fixture' };
+    g.results.push({ a, b, la, lb }); while (g.round < g.rounds.length && g.rounds[g.round].every(([x, y]) => g.results.some(r => (r.a === x && r.b === y) || (r.a === y && r.b === x)))) g.round++;
+    return { ok: true, done: g.round >= g.rounds.length }; }
+  function tableOf(names, results, ptsWin) {
+    const T = names.map((n, i) => ({ i, name: n, p: 0, w: 0, l: 0, lf: 0, la: 0, pts: 0 }));
+    results.forEach(r => { const A = T[r.a], B = T[r.b]; A.p++; B.p++; A.lf += r.la; A.la += r.lb; B.lf += r.lb; B.la += r.la; if (r.la > r.lb) { A.w++; B.l++; A.pts += ptsWin; } else { B.w++; A.l++; B.pts += ptsWin; } });
+    const h2h = (x, y) => { const r = results.find(q => (q.a === x.i && q.b === y.i) || (q.a === y.i && q.b === x.i)); if (!r) return 0; const xw = r.a === x.i ? r.la > r.lb : r.lb > r.la; return xw ? -1 : 1; };
+    return T.map(t => Object.assign(t, { diff: t.lf - t.la })).sort((x, y) => y.pts - x.pts || y.diff - x.diff || y.lf - x.lf || h2h(x, y) || x.i - y.i); }
+  function groupTable(g) { const t = tableOf(g.spec.players, g.results, 2), done = g.round >= g.rounds.length; return t.map((r, k) => Object.assign(r, { pos: k + 1, through: done && k < g.spec.advance, cut: k === g.spec.advance - 1 })); }
+  // the fixtures still to play this round (what a "Round 3 · now" card lists)
+  const groupNext = g => g.round >= g.rounds.length ? [] : g.rounds[g.round].filter(([x, y]) => !g.results.some(r => (r.a === x && r.b === y) || (r.a === y && r.b === x))).map(([a, b]) => ({ a, b, names: [g.spec.players[a], g.spec.players[b]] }));
+
+  /* ---------- League night (Premier League style, the DPNZ league) ----------
+     league({ players: [...8], nights: 9, playoff: 4 }): each night is an 8-player knockout (QF, SF, F). League points by finish on the night:
+     winner 5, runner-up 3, semi-finalists 2, quarter-finalists 0 (the Premier League's). The table adds them up; ties on points go to nights won,
+     then legs won. After the last night the top `playoff` play semi-finals (1 v 4, 2 v 3) and a final. The draw for a night is seeded by the
+     table so far (1 v 8, 4 v 5, 2 v 7, 3 v 6), night 1 by list order. */
+  const NIGHT_PTS = { W: 5, F: 3, SF: 2, QF: 0 };
+  function league(spec) { const s = Object.assign({ nights: 9, playoff: 4 }, spec || {}); if (!Array.isArray(s.players) || s.players.length !== 8) throw new Error('league: 8 players');
+    return { kind: 'league', spec: s, night: 0, nights: [], pts: s.players.map(() => 0), wins: s.players.map(() => 0), legs: s.players.map(() => 0), playoff: null, champion: null }; }
+  function leagueTable(L) { return L.spec.players.map((n, i) => ({ i, name: n, pts: L.pts[i], nights: L.wins[i], legs: L.legs[i] })).sort((a, b) => b.pts - a.pts || b.nights - a.nights || b.legs - a.legs || a.i - b.i).map((r, k) => Object.assign(r, { pos: k + 1, playoff: k < L.spec.playoff })); }
+  // tonight's quarter-final draw (player indexes, pairs)
+  function leagueDraw(L) { const order = L.night ? leagueTable(L).map(r => r.i) : L.spec.players.map((_, i) => i); return [[order[0], order[7]], [order[3], order[4]], [order[1], order[6]], [order[2], order[5]]]; }
+  // record a whole night: finishes { playerIndex: 'W'|'F'|'SF'|'QF' } (exactly 1 W, 1 F, 2 SF, 4 QF) and legs won per player that night
+  function leagueNight(L, fin, legs) {
+    if (L.night >= L.spec.nights) return { error: 'season over' };
+    const c = { W: 0, F: 0, SF: 0, QF: 0 }; L.spec.players.forEach((_, i) => { c[fin[i]] = (c[fin[i]] || 0) + 1; });
+    if (c.W !== 1 || c.F !== 1 || c.SF !== 2 || c.QF !== 4) return { error: 'finishes' };
+    L.spec.players.forEach((_, i) => { L.pts[i] += NIGHT_PTS[fin[i]]; if (fin[i] === 'W') L.wins[i]++; L.legs[i] += (legs && legs[i]) || 0; });
+    L.nights.push({ fin: Object.assign({}, fin) }); L.night++;
+    if (L.night === L.spec.nights) { const t = leagueTable(L); L.playoff = { semis: [[t[0].i, t[3].i], [t[1].i, t[2].i]], final: null }; }
+    return { ok: true, table: leagueTable(L), playoff: L.playoff }; }
+  function leaguePlayoff(L, semiWinners, finalWinner) { if (!L.playoff) return { error: 'not yet' };
+    if (!semiWinners.every((w, k) => L.playoff.semis[k].includes(w)) || !semiWinners.includes(finalWinner)) return { error: 'results' };
+    L.playoff.final = semiWinners.slice(); L.champion = finalWinner; return { ok: true, champion: L.spec.players[finalWinner] }; }
+
+  /* ---------- Pub pairs partner (Producer 29 Nov) ----------
+     Pick one of three locals at the Kauri Arms for a pairs league season (different styles; one is Deano's mate). Locked for the season,
+     swap only when it ends. Their averages are fixed by style (never the player's). Pure helpers over the career object. */
+  const PARTNERS = [
+    { id: 'tama', name: "Tama 'Steady' Ngata", style: 'Steady', avg: 56, spread: 'low', line: 'Never wins it on his own, never loses it either.' },
+    { id: 'shazza', name: 'Shazza Bell', style: 'Finisher', avg: 53, spread: 'mid', line: 'Slow to score, deadly on the doubles.' },
+    { id: 'gaz', name: "Gaz 'Mouth' Turei", style: 'Big hitter', avg: 59, spread: 'high', line: "Deano's mate. Throws 140s and bad visits in the same leg, and he'll tell Deano everything.", rivalMate: true } ];
+  const SEASON_WEEKS = 12;   // a pub pairs league season: 12 weeks
+  const seasonEnd = w => (Math.floor((w - 1) / SEASON_WEEKS) + 1) * SEASON_WEEKS + 1;
+  function partnerOptions(c) { const p = c && c.partner; const locked = !!(p && c.week < p.until); return { options: PARTNERS.map(x => Object.assign({}, x)), current: p ? p.id : null, locked, swapFrom: locked ? p.until : null }; }
+  function choosePartner(c, id) { const x = PARTNERS.find(q => q.id === id); if (!x) return { ok: false, why: 'Not at the Kauri Arms' };
+    const p = c.partner; if (p && p.id !== id && c.week < p.until) return { ok: false, why: 'You can swap partners when the league season ends (week ' + p.until + ')' };
+    c.partner = { id, since: c.week, until: p && p.id === id && c.week < p.until ? p.until : seasonEnd(c.week) }; return { ok: true, partner: Object.assign({}, x), until: c.partner.until }; }
+
+  /* ---------- Views for Experience's match scoreboards (exp-s4-menus wip/s4/scoreboards: pairs, sets & legs, killer, cricket, group) ----------
+     Plain data in the shape each mock card draws; no layout here. strip = the top bar; flag = the one big call-out (BUST, leg/set/match dart,
+     killer, out); foot = the darts of the visit in progress or the last visit. Checkout routes stay with the game's own picker (route: null). */
+  const BOGEY = new Set([169, 168, 166, 165, 163, 162, 159]);
+  const outable = r => r >= 2 && r <= 170 && !BOGEY.has(r);
+  function x01View(m, o) { o = o || {}; const b = x01Board(m), s = m.spec, on = b.on, pairsOn = s.sides.some(x => x.players.length > 1), last = b.last;
+    let flag = null;
+    if (last && last.bust && !m.over) flag = { kind: 'bust', who: last.name, darts: last.darts };
+    else if (on && outable(on.remaining)) { const winsSet = s.sets && m.legs[on.side] === s.legs - 1, winsMatch = s.sets ? winsSet && m.sets[on.side] === s.sets - 1 : m.legs[on.side] === s.legs - 1;
+      flag = { kind: winsMatch ? 'match' : winsSet ? 'set' : 'leg', who: on.name, remaining: on.remaining, route: null }; }
+    return { format: pairsOn ? 'pairs' : s.sets ? 'sets' : 'legs',
+      strip: { title: o.title || (pairsOn ? 'Pairs · Leg ' + m.legNo : s.sets ? 'Set ' + m.setNo + ' · Leg ' + m.legInSet : 'Leg ' + m.legNo), sub: o.sub || (s.sets ? 'Sets · first to ' + s.sets + ' · each set first to ' + s.legs + ' legs' : 'First to ' + s.legs + ' legs') },
+      sides: b.sides.map((x, i) => ({ name: x.players.length > 1 ? x.players.join(' + ') : x.name, team: x.name, players: x.players, score: x.remaining, avg: x.avg, legs: x.legs, sets: x.sets, on: !!on && on.side === i,
+        playerAvgs: x.players.length > 1 ? x.players.map((_, k) => x01Avg(m, i, k)) : null })),
+      legsToWin: s.legs, setsToWin: s.sets || 0,
+      rotation: pairsOn ? rotation(m) : null,
+      flag, foot: { darts: last && !m.over && on && last.side !== on.side ? [] : last ? last.darts : [], who: on ? on.name : null, lastScored: last ? last.scored : null },
+      over: m.over, winner: m.winner == null ? null : b.sides[m.winner].name }; }
+  // pairs: the throwing order from now (A1, B1, A2, B2 ...), who's on and who's next
+  function rotation(m) { if (m.over) return []; const out = [], nx = m.next.slice(); let sd = m.turn.side;
+    for (let k = 0; k < 4; k++) { out.push({ side: sd, name: m.spec.sides[sd].players[nx[sd]], on: k === 0, next: k === 1 }); nx[sd] = (nx[sd] + 1) % m.spec.sides[sd].players.length; sd = 1 - sd; }
+    return out; }
+  function cricketView(m) { const b = crBoard(m); return { format: 'cricket', strip: { title: 'Cricket', sub: '15 to 20 and the bull · close them, then score on them' }, numbers: b.numbers.map(n => n === BULL ? 'Bull' : String(n)),
+    sides: b.sides.map((x, i) => ({ name: x.name, points: x.points, marks: x.marks, mpr: x.mpr, legs: x.legs, on: !!b.on && b.on.side === i })),
+    open: b.numbers.map((n, k) => ({ n, mine: b.sides[0].marks[k] >= 3 && b.sides[1].marks[k] < 3, theirs: b.sides[1].marks[k] >= 3 && b.sides[0].marks[k] < 3, dead: b.sides[0].marks[k] >= 3 && b.sides[1].marks[k] >= 3 })),
+    foot: { darts: b.last ? b.last.darts : [], who: b.on ? b.on.name : null }, over: b.over, winner: b.winner == null ? null : b.sides[b.winner].name }; }
+  function killerView(m) { const b = kBoard(m), on = b.on, me = on ? m.players[on.player] : null;
+    const last = b.last, ev = last ? last.events : []; const out = ev.filter(e => e.type === 'out').map(e => m.players[e.player].name);
+    return { format: 'killer', strip: { title: 'Killer · ' + m.players.length + ' players', sub: m.spec.lives + ' lives · hit your own double to become a killer' },
+      players: b.players.map((p, i) => ({ name: p.name, number: p.number, lives: p.lives, killer: p.killer, out: p.out, on: !!on && on.player === i, target: !!(me && me.killer && !p.out && i !== on.player) })),
+      flag: out.length ? { kind: 'out', who: out[out.length - 1] } : ev.some(e => e.type === 'killer') ? { kind: 'killer', who: m.players[ev.find(e => e.type === 'killer').player].name } : null,
+      foot: { darts: last ? last.darts : [], who: on ? on.name : null }, over: b.over, winner: b.winner == null ? null : m.players[b.winner].name }; }
+  function groupView(g, o) { o = o || {}; const t = groupTable(g), done = g.round >= g.rounds.length;
+    return { format: 'group', strip: { title: o.title || 'Group', sub: 'Top ' + g.spec.advance + ' go through' }, done, round: Math.min(g.round + 1, g.rounds.length),
+      rows: t.map(r => ({ pos: r.pos, name: r.name, p: r.p, w: r.w, l: r.l, diff: (r.diff > 0 ? '+' : '') + r.diff, pts: r.pts, through: r.through, cut: r.cut })), next: groupNext(g).map(x => x.names) }; }
+
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crMpr, crBoard, killer, kTurn, kVisit, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, x01View, cricketView, killerView, groupView };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_FORMATS = API;   // the page: only with ?s4=1 (v09 sets the flag before this loads)
 })(this);
