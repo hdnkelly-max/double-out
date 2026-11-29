@@ -73,5 +73,34 @@
   }
   setInterval(() => { try { const t = document.getElementById('s4Town'); if (t && t.shadowRoot && !t.shadowRoot.getElementById('s4pStyle')) { root = null; attach(t.shadowRoot); } } catch (e) {} }, 400);
 
+
+  /* #9 Login: the pub art holds (a later layer put the old splash back), the design's lines */
+  function loginFix() { const l = document.getElementById('login'); if (!l || l.hidden || !l.classList.contains('s4r')) return;
+    const bg = document.getElementById('loginBg'), want = 's3/plates/pub_walk.webp'; if (bg && (bg.getAttribute('src') || '').indexOf(want) < 0) { bg.src = asset2(want); bg.hidden = false; }
+    const p = l.querySelector('.s4r-p'); if (p && p.textContent !== 'A darts career from the Kauri Arms to the Palace.') p.textContent = 'A darts career from the Kauri Arms to the Palace.';
+    l.querySelectorAll('.lgn-help').forEach(h => { if (!h.hidden && h.textContent !== 'Season 4. Your career follows you to any device.') h.textContent = 'Season 4. Your career follows you to any device.'; }); }
+  const asset2 = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+
+  /* #10 Play online: the name as one row (YOUR NAME · HAYDEN · Edit), Create with its line inside, 'or', JOIN A MATE with Join inside the code field.
+     The game's own #onName / #onCodeIn / #btnOnHost / #btnOnJoin stay the controls; only their dress and order change. */
+  function onlineFix() { const f = document.getElementById('friends'); if (!f || f.hidden || !f.classList.contains('s4r') || f.dataset.s4p) return;
+    const box = document.getElementById('onBox'), nm = document.getElementById('onName'), host = document.getElementById('btnOnHost'), code = document.getElementById('onCodeIn'), join = document.getElementById('btnOnJoin');
+    if (!box || !nm || !host || !code || !join) return; f.dataset.s4p = '1';
+    const lab = nm.closest('label'); if (lab) { lab.classList.add('s4p-namel');
+      const row = document.createElement('div'); row.className = 's4p-name'; row.innerHTML = '<span class="k">Your name</span><b></b><button type="button" class="e">Edit</button>';
+      lab.parentNode.insertBefore(row, lab); const b = row.querySelector('b'), sync = () => { b.textContent = (nm.value || '').trim() || 'Add your name'; row.classList.toggle('none', !(nm.value || '').trim()); };
+      sync(); nm.addEventListener('input', sync); nm.addEventListener('change', sync);
+      const edit = on => { lab.classList.toggle('on', on); row.hidden = on; if (on) setTimeout(() => { try { nm.focus(); nm.select(); } catch (e) {} }, 30); };
+      row.querySelector('.e').onclick = () => edit(true); b.onclick = () => edit(true); nm.addEventListener('blur', () => { sync(); edit(false); }); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
+      if (!(nm.value || '').trim()) edit(true); }
+    if (!host.querySelector('small')) { host.innerHTML = `<b>${host.textContent.trim() || 'Create a room'}</b><small>You set the rules, then share the invite link</small>`; host.classList.add('s4p-host'); }
+    const note = box.querySelector('#onEntry .mp-note'); if (note) note.hidden = true;
+    const or = box.querySelector('#onEntry .mp-or'); if (or) { or.classList.add('s4p-or'); or.innerHTML = '<span>or</span>'; or.insertAdjacentHTML('afterend', '<h3 class="s4p-jh">Join a mate</h3>'); }
+    const jn = code.closest('.on-join'); if (jn) jn.classList.add('s4p-join'); code.placeholder = 'Room code';
+  }
+  setInterval(() => { try { loginFix(); onlineFix(); } catch (e) {} }, 250);
+  if (typeof openMultiplayer === 'function') { const _om = openMultiplayer; openMultiplayer = function () { const r = _om.apply(this, arguments); try { onlineFix(); } catch (e) {} return r; }; }
+  if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { loginFix(); } catch (e) {} return r; }; }
+
   window.TOPS_S4POLISH = { shapeCard, v: 1 };
 })();

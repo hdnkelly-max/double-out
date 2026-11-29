@@ -1,0 +1,19 @@
+/* S4 polish (Experience builds): document-level styles for tc/s4polish.js, behind ?s4=1 (every rule is scoped to an .s4r screen) */
+#friends.s4r .s4p-name{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 6px 0 16px;border-radius:14px;background:var(--r-card,#14161b);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
+#friends.s4r .s4p-name .k{font:800 10.5px/1 var(--r-hb);letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;flex:none}
+#friends.s4r .s4p-name b{flex:1;min-width:0;font:400 26px/1 var(--r-hd);letter-spacing:.05em;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
+#friends.s4r .s4p-name.none b{color:#6c7079;font-size:20px}
+#friends.s4r .s4p-name .e{flex:none;min-width:56px;min-height:44px;border:0;background:none;color:#cfd0d4;font:700 13px/1 var(--r-hb);cursor:pointer}
+#friends.s4r .s4p-namel{display:none!important}
+#friends.s4r .s4p-namel.on{display:flex!important;flex-direction:column;gap:6px;margin:0 0 12px}
+#friends.s4r #btnOnHost.s4p-host{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:10px 14px!important;border-radius:14px!important}
+#friends.s4r #btnOnHost.s4p-host b{font:400 34px/1 var(--r-hd)!important;letter-spacing:.05em!important;text-transform:uppercase}
+#friends.s4r #btnOnHost.s4p-host small{font:700 13px/1.2 var(--r-hb)!important;letter-spacing:0!important;text-transform:none!important;color:#ffe3e3!important;opacity:1!important}
+#friends.s4r .s4p-or{display:flex!important;align-items:center;gap:12px;margin:14px 0 6px!important;font:800 11px/1 var(--r-hb)!important;letter-spacing:.16em;text-transform:uppercase;color:#7c8088!important}
+#friends.s4r .s4p-or::before,#friends.s4r .s4p-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+#friends.s4r .s4p-or::before{display:block}#friends.s4r .s4p-or span{flex:none}
+#friends.s4r .s4p-jh{margin:2px 0 10px;font:400 30px/1 var(--r-hd);letter-spacing:.04em;text-transform:uppercase;color:#fff}
+#friends.s4r .on-join.s4p-join{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:8px;padding:6px 6px 6px 4px;border-radius:14px;background:var(--r-card,#14161b);border:1px solid rgba(255,255,255,.12)}
+#friends.s4r .on-join.s4p-join input{flex:1 1 auto;width:auto!important;min-width:0;border:0!important;background:transparent!important;font:400 28px/1 var(--r-hd)!important;letter-spacing:.3em!important;text-transform:uppercase;padding:10px 12px!important;height:auto!important;box-shadow:none!important}
+#friends.s4r .on-join.s4p-join input::placeholder{font:600 15px/1 var(--r-hb);letter-spacing:.02em;text-transform:none;color:#6c7079}
+#friends.s4r .on-join.s4p-join #btnOnJoin{flex:none;width:auto!important;min-width:84px;min-height:48px;margin:0!important;border-radius:11px!important;font:400 22px/1 var(--r-hd)!important;letter-spacing:.06em!important;border:1px solid rgba(255,255,255,.18)!important;background:#1c1e24!important}
