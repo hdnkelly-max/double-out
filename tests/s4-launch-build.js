@@ -1,0 +1,23 @@
+// S4 launch: the build fails closed (tools/launch/game4_launch.js gate(), used by build.js). Node only.
+//   1 the launch on + game4.js without the launch edit -> the build refuses (no Season 4 rules on the Season 3 slot)
+//   2 a half-patched game4.js -> the build refuses, launch on or off
+//   3 the launch on + the edit -> builds; the launch off + no edit -> builds (today)
+//   4 the staging override (?s4launch=1) is compiled in only for staging builds
+//   5 the patch file for Hayden is exactly apply() (git apply --check against game4.js)
+// usage: node tests/s4-launch-build.js [dir]
+const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
+const G = require(path.join(dir, 'tools/launch/game4_launch.js'));
+const g4 = fs.readFileSync(path.join(dir, 'game4.js'), 'utf8'), launch = fs.readFileSync(path.join(dir, 'tc/launch.js'), 'utf8');
+const on = launch.replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;'), patched = G.apply(g4);
+const half = g4.replace(G.EDITS[0][0], G.EDITS[0][1]);
+const throws = fn => { try { fn(); return false; } catch (e) { return true; } };
+if (!throws(() => G.gate(on, g4, false))) f.push('1 launch on without the game4 edit must not build');
+if (!throws(() => G.gate(launch, half, false)) || !throws(() => G.gate(on, half, false)) || !throws(() => G.apply(half))) f.push('2 a half-patched game4.js must not build');
+if (throws(() => G.gate(on, patched, false)) || throws(() => G.gate(launch, g4, false)) || throws(() => G.gate(launch, patched, false))) f.push('3 the good combinations build');
+const prod = G.gate(launch, g4, false), stg = G.gate(launch, g4, true);
+if (!/const STAGING = false;/.test(prod) || !/const STAGING = true;/.test(stg)) f.push('4 staging only in staging builds');
+if (G.status(g4) === 'applied') { /* already applied in game4.js: the patch is history */ }
+else { const r = require('child_process').spawnSync('git', ['apply', '--check', path.join(dir, 'wip/s4/game4_launch.patch')], { cwd: dir, encoding: 'utf8' });
+  if (r.status !== 0) f.push('5 the patch applies to game4.js: ' + r.stderr); }
+console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: the build refuses the launch without the game4 edit and any half-patched game4.js, builds the good combinations, compiles the staging override only into staging builds, and the patch for Hayden applies');
+process.exit(f.length ? 1 : 0);

@@ -1,5 +1,5 @@
---- a/game4.js	2026-11-30 01:27:05.951596691 +1300
-+++ b/game4.js	2026-11-30 02:42:02.719110508 +1300
+--- a/game4.js
++++ b/game4.js
 @@ -4,11 +4,11 @@
     are never written by a Season 3 game and rolling back to 3.55 gives them back exactly. */
  /* release = flip S3_DEFAULT to true (one line). Rollback without a new build: ?s3=0 or the Menu switch stores '0' and the game is 3.55 again on the Season 2 save */
@@ -19,7 +19,7 @@
  try{const s=JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key)||'{}');if(s&&typeof s.composure==='number')save=Object.assign(save,s);}catch(e){}
  // Season 1 reset (10 Nov 2026): every old device save is wiped once; progress lives in the cloud only
 -if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3')localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
-+if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3'&&k!=='doubleout_s4')localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
++if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3'&&!/^doubleout_s4/.test(k))localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
  function persist(){try{localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}if(window.NET&&window.NET.user)cloudPush(false);hubBankUpdate();}
  // v1.77 #11: the top-right balance follows every save, so a purchase or cash bonus shows straight away (it only refreshed when the hub redrew)
  function hubBankUpdate(){try{const c=career(),el=$('hubBank');if(!c||!el)return;const run=!!c.run,lb=el.parentNode.querySelector('.label'),lt=run?'Lives':'Bank',t=run?'\u2665'.repeat(c.lives||0)+'\u2661'.repeat(Math.max(0,3-(c.lives||0))):money(c.bank);if(lb&&lb.textContent!==lt)lb.textContent=lt;if(el.textContent!==t)el.textContent=t;el.classList.toggle('neg',!run&&c.bank<0);}catch(e){}}

@@ -14,7 +14,7 @@
 //   5 security: every S4 function is security definer with an empty search_path
 // usage: TOPS_PG=postgres://postgres@%2Ftmp:54329/postgres node tests/s4-launch-sql.js [dir]   (needs the 'pg' package: npm i --no-save pg)
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
-let pg; try { pg = require('pg'); } catch (e) { try { pg = require(path.join(process.env.PG_MODULE || '/home/claude/pgtest/node_modules', 'pg')); } catch (e2) { console.log('SKIP: the pg package is not installed (npm i --no-save pg)'); process.exit(0); } }
+let pg; try { pg = require('pg'); } catch (e) { try { pg = require(path.join(process.env.PG_MODULE || '/home/claude/pgtest/node_modules', 'pg')); } catch (e2) { console.log((process.env.TOPS_ALLOW_SKIP ? 'SKIP' : 'FAIL') + ': the pg package is not installed (npm i --no-save pg)'); process.exit(process.env.TOPS_ALLOW_SKIP ? 0 : 1); } }
 const ADMIN = process.env.TOPS_PG || 'postgres://postgres@%2Ftmp:54329/postgres';
 const f = []; const out = {}; const ok = (c, m, d) => { if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d) : '')); };
 const sql = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
@@ -23,7 +23,7 @@ const U = { u1: '11111111-1111-4111-8111-111111111111', u2: '22222222-2222-4222-
 const LB1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', LB9 = '99999999-9999-4999-8999-999999999999';
 const W = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  let admin; try { admin = new pg.Client({ connectionString: ADMIN }); await admin.connect(); } catch (e) { console.log('SKIP: no local Postgres at ' + ADMIN + ' (' + e.message + ')'); process.exit(0); }
+  let admin; try { admin = new pg.Client({ connectionString: ADMIN }); await admin.connect(); } catch (e) { console.log((process.env.TOPS_ALLOW_SKIP ? 'SKIP' : 'FAIL') + ': no local Postgres at ' + ADMIN + ' (' + e.message + ')'); process.exit(process.env.TOPS_ALLOW_SKIP ? 0 : 1); }
   if (/supabase\.co|pooler\.supabase/.test(ADMIN)) { console.log('FAIL: refusing to run against Supabase'); process.exit(1); }
   const db = 'tops_s4_launch_' + process.pid; await admin.query(`create database ${db}`);
   const url = ADMIN.replace(/\/[^/?]*(\?|$)/, `/${db}$1`); const conns = [];
@@ -101,6 +101,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     ok(H('Joel').titles === 0 && H('Joel').worlds === null && H('Joel').mixed === false && H('Joel').best_leg === null && H('Joel').hf === null && H('Joel').matches === 12, '2 Joel: no leaderboard row: matches from the save (wins + losses), missing values null (not 0)', H('Joel'));
     ok(H('Sam').titles === null && H('Sam').matches === 25, '2 Sam: on the leaderboard without a save still shows', H('Sam'));
     ok(H('Phil').titles === 1, '2 Phil: a pub night title counts', H('Phil'));
+    ok(h3.every(r => /^[0-9a-f]{32}$/.test(r.pid || '')) && new Set(h3.map(r => r.pid)).size === h3.length, '2 every Season 3 row has its own stable player id', h3.map(r => r.pid));
 
     // ---------- 3 S4_ACTIVE ----------
     ok(/not allowed/.test(await err(own.query(`select public.tops_season_set('S3_ACTIVE')`)) || ''), '3 no reopening Season 3');
@@ -108,11 +109,11 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const mine1 = await fn(p1, 'tops_s3_mine'), mine3 = await fn(p3, 'tops_s3_mine');
     ok(mine1.status === 'found' && mine1.summary.titles === 2 && mine1.summary.mixed === true && mine1.summary.worldsFurthest === 'F' && mine1.summary.bestLeg === 15 && !('career' in mine1.summary), '3 tops_s3_mine: your own summary, never the raw save', mine1);
     ok(mine3.status === 'none', '3 tops_s3_mine for a new account = none', mine3);
-    const fresh = (from, extra) => JSON.stringify(Object.assign({ schema4: 1, born4: { from }, name: 'Hayden', look: { hair: 2 }, career: { circuit: { level: 0, history: [] } } }, extra || {}));
+    const fresh = (from, extra) => JSON.stringify(Object.assign({ schema4: 1, season: 1, composure: 0, born4: { from }, name: 'Hayden', look: { hair: 2 }, career: { circuit: { level: 0, week: 1, bank: 60, history: [] } } }, extra || {}));
     // seed rules
     ok((await fn(p1, 'tops_init4', fresh('none'))).why === 'none for an account with a Season 3 career', '3 an S3 player cannot start as "none"');
     ok((await fn(p1, 'tops_init4', fresh('guest'))).err === 'bad seed', '3 an S3 player cannot adopt a guest career');
-    ok((await fn(p1, 'tops_init4', fresh('archive', { career: { circuit: { level: 2, history: [{ id: 'pub_night', fin: 'W' }] } } }))).why === 'not a fresh career', '3 a rollover seed must be a fresh career');
+    ok((await fn(p1, 'tops_init4', fresh('archive', { career: { circuit: { level: 2, week: 3, bank: 60, history: [{ id: 'pub_night', fin: 'W' }] } } }))).why === 'not a fresh career', '3 a rollover seed must be a fresh career');
     ok((await fn(p3, 'tops_init4', fresh('archive'))).err === 'bad seed', '3 a new account cannot claim an archive');
     ok((await fn(p1, 'tops_init4', JSON.stringify({ born4: { from: 'archive' } }))).why === 'schema', '3 a seed without schema4 is refused');
     // the race: two devices of u1 at once
@@ -123,7 +124,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     ok(+n1.n === 1 && r1.ok && r2.ok && r1.created === true && r2.created === false && r2.data.dev === 'phone' && r1.sv === 1 && r2.sv === 1, '3 two devices racing tops_init4: one save, both get it', { r1: [r1.created, r1.data && r1.data.dev], r2: [r2.created, r2.data && r2.data.dev] });
     ok(r1.data.s3sum && r1.data.s3sum.titles === 2 && r1.data.sv === 1, '3 the Season 3 summary in the save is the server\'s (the client\'s 99 ignored); sv = 1 in the JSON', r1.data.s3sum);
     const again = await fn(p1, 'tops_init4', fresh('archive', { dev: 'tablet' })); ok(again.created === false && again.data.dev === 'phone', '3 a retry returns the existing save, never a reset');
-    const g3 = await fn(p3, 'tops_init4', JSON.stringify({ schema4: 1, born4: { from: 'guest' }, s3sum: { titles: 5 }, career: { circuit: { level: 2, history: [{ id: 'pub_night', fin: 'W' }] } } }));
+    const g3 = await fn(p3, 'tops_init4', JSON.stringify({ schema4: 1, season: 1, composure: 0, look: {}, born4: { from: 'guest' }, s3sum: { titles: 5 }, career: { circuit: { level: 2, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } }));
     ok(g3.ok && g3.created && !g3.data.s3sum && g3.data.career.circuit.level === 2, '3 a genuinely new account can adopt its offline career (no Season 3 summary carried)', g3);
     // compare-and-set
     const base1 = r1.data; const s1 = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 1, sv: 999, bank: 100 })));
@@ -133,8 +134,17 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const c1 = await fn(e1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 2, bank: 111, dev: 'phone' })));
     const c2P = fn(e2, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 2, bank: 222, dev: 'laptop' }))); await W(300); await e1.query('commit'); const c2 = await c2P; await e2.query('commit');
     ok(c1.ok && c1.sv === 3 && c2.ok === false && c2.err === 'stale' && c2.sv === 3 && c2.data.bank === 111, '3 two devices saving on the same base: one wins, the other gets stale + the server save', { c1, c2: { err: c2.err, sv: c2.sv } });
-    ok((await fn(p1, 'tops_save4_put', JSON.stringify({ schema4: 1, bank: 1 }))).err === 'no base', '3 a save without a base is refused');
+    ok((await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { bank: 1 })))).err === 'no base', '3 a save without a base is refused');
     ok((await fn(p1, 'tops_save4_put', JSON.stringify({ base: 3 }))).err === 'bad save', '3 a malformed save is refused');
+    // ChatGPT impl r1 P1-5: a truncated payload with the right base can't replace the career; the server's own fields can't be edited
+    const svT = +(await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u1])).sv;
+    for (const [nm, bad] of [['no composure', { schema4: 1, season: 1, look: {}, base: svT }], ['circuit without history', Object.assign({}, base1, { base: svT, career: { circuit: { level: 0, week: 1, bank: 60 } } })],
+      ['level out of range', Object.assign({}, base1, { base: svT, career: { circuit: { level: 9, week: 1, bank: 60, history: [] } } })], ['career a string', Object.assign({}, base1, { base: svT, career: 'x' })]]) {
+      const rr = await fn(p1, 'tops_save4_put', JSON.stringify(bad)); ok(rr.err === 'bad save', '3 refused: ' + nm, rr); }
+    ok(+(await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u1])).sv === svT, '3 refused payloads leave the save and its version alone');
+    const forge = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: svT, s3sum: { titles: 99 }, born4: { from: 'none', at: 'x' } })));
+    const fr = await one(own, `select data from public.tops_saves_s4 where user_id = $1`, [U.u1]);
+    ok(forge.ok && fr.data.s3sum.titles === 2 && fr.data.born4.from === 'archive', '3 an ordinary save can\'t change the Season 3 summary or the birth stamp', { s3sum: fr.data.s3sum, born4: fr.data.born4 });
     ok((await p2.query(`select * from public.tops_saves_s4 where user_id = $1`, [U.u1])).rows.length === 0, '3 another player\'s Season 4 save is unreadable');
     ok(/permission denied/.test(await err(p2.query(`update public.tops_saves_s4 set sv = sv where user_id = $1`, [U.u1])) || ''), '3 no direct update of tops_saves_s4');
     const cf = await fn(e2, 'tops_s4_conflict_put', JSON.stringify(Object.assign({}, base1, { bank: 222 })), 'stale', 3);
@@ -142,21 +152,21 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     ok(/token mismatch/.test(await err(fn(anon, 'tops_upsert4', JSON.stringify({ id: LB1, token: 'tok1tok1tok1tok1tok1', name: 'Hayden', best_leg: 18 })).then(() => fn(anon, 'tops_upsert4', JSON.stringify({ id: LB1, token: 'wrongwrongwrongwrong', name: 'Hacker' })))) || ''), '3 the Season 4 leaderboard keeps the token rule');
 
     // ---------- 4 the pause ----------
-    const q1 = await as('u1'); await q1.query('begin'); const qs = await fn(q1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 3, bank: 333 })));   // holds its share lock
+    const q1 = await as('u1'); await q1.query('begin'); const qs = await fn(q1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 4, bank: 333 })));   // holds its share lock
     const pauseP = err(m.query(`select public.tops_season_set('S4_PAUSED', 'test pause')`)); await W(300); await q1.query('commit'); const pe = await pauseP;
     const rowP = await one(own, `select sv, data from public.tops_saves_s4 where user_id = $1`, [U.u1]);
-    ok(!pe && qs.ok && +rowP.sv === 4 && rowP.data.bank === 333, '4 a save holding its lock commits before the pause', { pe, qs, sv: rowP.sv });
+    ok(!pe && qs.ok && +rowP.sv === 5 && rowP.data.bank === 333, '4 a save holding its lock commits before the pause', { pe, qs, sv: rowP.sv });
     await own.query(`select public.tops_season_set('S4_ACTIVE', 'resume')`);
     const sw = await conn(); await sw.query('begin'); await sw.query(`select public.tops_season_set('S4_PAUSED', 'pause 2')`);                     // the switch holds its lock
-    const late = fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 4, bank: 444 }))); await W(300); await sw.query('commit'); const lr = await late;
+    const late = fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 5, bank: 444 }))); await W(300); await sw.query('commit'); const lr = await late;
     const rowL = await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u1]);
-    ok(lr.ok === false && lr.err === 'paused' && +rowL.sv === 4, '4 a save arriving during the switch is refused after it (never committed unnoticed)', lr);
+    ok(lr.ok === false && lr.err === 'paused' && +rowL.sv === 5, '4 a save arriving during the switch is refused after it (never committed unnoticed)', lr);
     ok((await fn(p3, 'tops_init4', fresh('none'))).err === 'paused', '4 paused: no new saves');
     ok(/season/.test(await err(fn(anon, 'tops_upsert4', JSON.stringify({ id: LB1, token: 'tok1tok1tok1tok1tok1', name: 'Hayden' }))) || ''), '4 paused: no leaderboard writes');
-    ok((await fn(p1, 'tops_s4_conflict_put', JSON.stringify({ bank: 444 }), 'paused', 4)).ok === true, '4 paused: unsent progress can still be kept');
+    ok((await fn(p1, 'tops_s4_conflict_put', JSON.stringify({ bank: 444 }), 'paused', 5)).ok === true, '4 paused: unsent progress can still be kept');
     for (const [to, why] of [['S3_ACTIVE', 'reopen'], ['MAINTENANCE', 'back'], ['S4_PAUSED', 'twice']]) ok(/not allowed/.test(await err(own.query(`select public.tops_season_set($1)`, [to])) || ''), '4 move refused: S4_PAUSED -> ' + to);
     await own.query(`select public.tops_season_set('S4_ACTIVE', 'relaunch')`);
-    const rs = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 4, bank: 555 }))); ok(rs.ok && rs.sv === 5, '4 relaunch: the same save carries on', rs);
+    const rs = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: 5, bank: 555 }))); ok(rs.ok && rs.sv === 6, '4 relaunch: the same save carries on', rs);
     const log = (await own.query(`select from_state || '>' || to_state t from public.tops_season_log order by at`)).rows.map(r => r.t); out.log = log;
 
     // ---------- 5 security ----------
