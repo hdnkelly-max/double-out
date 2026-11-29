@@ -141,7 +141,9 @@
   function renovateNow() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
-    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), r = H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
+    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none ? t.cost || 0 : 0; } catch (e) { return 0; } })();
+    /* Career's car-s4-living2: TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)); buyHome until it lands */
+    const r = typeof H.renovate === 'function' ? H.renovate(career(), { tonight: tn }) : H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
     try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]);
   }
   function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');
