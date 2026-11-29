@@ -153,5 +153,7 @@
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
       if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitSpots(); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
     } catch (e) {} return r; };
+  // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
+  if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
   window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
 })();
