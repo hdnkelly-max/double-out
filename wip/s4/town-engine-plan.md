@@ -71,3 +71,34 @@ Producer 19:42: put the town into the real game behind `?s4=1`, in slices, start
 1. **`TOPS_TOWN` ownership.** I'll build the adapter in `tc/town.js` now, in Career's shape. Should Career take it into `tc/s3.js` with slice 2, when bets and challenges need its rules?
 2. **Order into src.** Slices 3 and 4 need `car-s4-top` and `car-s4-home` in src first. Are they queued with Q&D?
 3. **Experience's car-pathing fix.** I need it posted (a branch or a diff) so slice 1 ships with it.
+
+## Slice 1: shipped to Q&D (29 Nov, 20:40), then the walking fix (21:30)
+
+- `eng-s4-town` @ fd6d2dd. CI green, `tests/s4-town.js` PASS. ChatGPT r1 8.7 approved behind the flag, with its P2s done.
+- Experience's walking fix (98b0ae1) is folded in: A* around cars, posts, trees and fences; traffic stops for you; the nearest reachable spot; unstick. The moving car is merged to 1 draw call, so the street is 32 calls / 74k tris. The test walks 67 routes (thumb taps, world spots, every door) with 0 stuck and 0 inside a solid.
+
+## Slice 2 plan: what has real data and what needs a decision
+
+| Door | Feature | Data today | Plan |
+|---|---|---|---|
+| RSA | Club night lock | The Circuit's level and points | Done in slice 1. |
+| RSA | Honours board | `circuit.titles` (real wins, with event, level and season) | Board of the RSA events' past winners. Your real wins go in gold, and "Your name goes here" shows until you have one. The earlier years are a fixed fictional list (flavour, not stats). |
+| TAB | Form guide | Tonight's field: names and averages (`view().live` / calendar field, AINAMES pool) and your own Circuit results | Real numbers only. Who's on, their average, your record against them. |
+| TAB | Side bets | **None.** Career has no markets or settlement yet. | Needs a decision (Q1). |
+| Golden Fry | Tip from real stats | **None stored.** Checkout % exists in the match (`coHit`/`coAtt`) but isn't kept after it. | Needs a decision (Q2). |
+| Golden Fry | Feed | n/a | $ sink, needs a decision (Q3). |
+| Golden Fry | Sponsor offer | The S2 sponsor table (`SPONSORS`: Shot, Red Dragon, Harrows, Target; tiers, discounts, free kit) and `save.sponsor` | Needs a decision (Q4). |
+| Dairy | Flavour + pies | n/a | A card with a line. No money unless Q3 says yes. |
+
+### Questions (to the Producer)
+
+1. **Side bets.** No Career markets or settlement exist yet. Options:
+   - (a) I build a small market in the town adapter. You can only bet on Circuit matches whose result the Circuit already decides: your own next round, and the event winner. Stakes would be capped at $20 or 10 % of the bank, whichever is lower, game money only, settled from the Circuit's result. Career takes it over later.
+   - (b) Wait for Career.
+   - I'd go with (a): it sits behind the flag, and the rules would be written down for Career.
+2. **Tips from real stats.** Nothing is kept per match today. Options:
+   - (a) From slice 2, record your own doubles and checkout darts at the end of each match (never on a throw). Tips then unlock at 30 darts of sample, e.g. "Your D16: 9 of 31 this season. D20 is 12 of 28."
+   - (b) Opponent tips from your Circuit record against them only ("Pete has beaten you 2 of 3").
+   - I'd do both. Tips never change any throw or AI.
+3. **Feed at the Golden Fry and pies at the dairy.** Should they cost money? I'd make them free flavour, a line and a sound, so nothing in town drains the bank without a reason.
+4. **Sponsor offer.** Should I reuse the Season 2 sponsor deals (real brands and discounts in the game today), offered at the Golden Fry when the S2 rules say you qualify? Or is sponsorship a Career S4 feature still to come?
