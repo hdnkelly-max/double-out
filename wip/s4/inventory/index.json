@@ -1,0 +1,436 @@
+[
+ {
+  "n": 1,
+  "area": "A-entry",
+  "name": "login",
+  "file": "001_A-entry_login.jpg",
+  "note": "first open: sign-in screen"
+ },
+ {
+  "n": 2,
+  "area": "A-entry",
+  "name": "season3-welcome",
+  "file": "002_A-entry_season3-welcome.jpg",
+  "note": "Season 3 welcome card over the title (fresh device)"
+ },
+ {
+  "n": 3,
+  "area": "A-entry",
+  "name": "title-new-player",
+  "file": "003_A-entry_title-new-player.jpg",
+  "note": "title, no career yet"
+ },
+ {
+  "n": 4,
+  "area": "A-entry",
+  "name": "creator-new",
+  "file": "004_A-entry_creator-new.jpg",
+  "note": "Create your player: LOOK"
+ },
+ {
+  "n": 5,
+  "area": "A-entry",
+  "name": "creator-new-darts",
+  "file": "005_A-entry_creator-new-darts.jpg",
+  "note": "Create your player: DARTS"
+ },
+ {
+  "n": 6,
+  "area": "A-entry",
+  "name": "creator-new-game",
+  "file": "006_A-entry_creator-new-game.jpg",
+  "note": "Create your player: GAME"
+ },
+ {
+  "n": 7,
+  "area": "A-entry",
+  "name": "story-intro",
+  "file": "007_A-entry_story-intro.jpg",
+  "note": "after That's me: the intro story (msg screen)"
+ },
+ {
+  "n": 8,
+  "area": "A-entry",
+  "name": "tutorial-lesson",
+  "file": "008_A-entry_tutorial-lesson.jpg",
+  "note": "guided first throw (lesson)"
+ },
+ {
+  "n": 9,
+  "area": "A-entry",
+  "name": "tutorial-finish",
+  "file": "009_A-entry_tutorial-finish.jpg",
+  "note": "lesson finished panel"
+ },
+ {
+  "n": 10,
+  "area": "B-title",
+  "name": "new-look-card",
+  "file": "010_B-title_new-look-card.jpg",
+  "note": "one-off v3 New look card (existing players)"
+ },
+ {
+  "n": 11,
+  "area": "B-title",
+  "name": "title-returning",
+  "file": "011_B-title_title-returning.jpg",
+  "note": "title with a career: Continue / Start a new career / modes"
+ },
+ {
+  "n": 12,
+  "area": "B-title",
+  "name": "credits",
+  "file": "012_B-title_credits.jpg",
+  "note": "credits"
+ },
+ {
+  "n": 13,
+  "area": "B-title",
+  "name": "tap-timing",
+  "file": "013_B-title_tap-timing.jpg",
+  "note": "tap timing calibration"
+ },
+ {
+  "n": 14,
+  "area": "B-title",
+  "name": "creator-edit",
+  "file": "014_B-title_creator-edit.jpg",
+  "note": "Edit your look (from the hub menu / New look card)"
+ },
+ {
+  "n": 15,
+  "area": "C-hub",
+  "name": "circuit",
+  "file": "015_C-hub_circuit.jpg",
+  "note": "hub tab circuit"
+ },
+ {
+  "n": 16,
+  "area": "C-hub",
+  "name": "circuit-oom",
+  "file": "016_C-hub_circuit-oom.jpg",
+  "note": "hub circuit > Order of Merit"
+ },
+ {
+  "n": 17,
+  "area": "C-hub",
+  "name": "circuit-results",
+  "file": "017_C-hub_circuit-results.jpg",
+  "note": "hub circuit > Results"
+ },
+ {
+  "n": 18,
+  "area": "C-hub",
+  "name": "circuit-scrolled",
+  "file": "018_C-hub_circuit-scrolled.jpg",
+  "note": "hub circuit, scrolled to the bottom"
+ },
+ {
+  "n": 19,
+  "area": "C-hub",
+  "name": "money",
+  "file": "019_C-hub_money.jpg",
+  "note": "hub tab money"
+ },
+ {
+  "n": 20,
+  "area": "C-hub",
+  "name": "money-scrolled",
+  "file": "020_C-hub_money-scrolled.jpg",
+  "note": "hub money, scrolled to the bottom"
+ },
+ {
+  "n": 21,
+  "area": "C-hub",
+  "name": "shop",
+  "file": "021_C-hub_shop.jpg",
+  "note": "hub tab shop"
+ },
+ {
+  "n": 22,
+  "area": "C-hub",
+  "name": "shop-setup",
+  "file": "022_C-hub_shop-setup.jpg",
+  "note": "hub shop > Setup & gear"
+ },
+ {
+  "n": 23,
+  "area": "C-hub",
+  "name": "shop-scrolled",
+  "file": "023_C-hub_shop-scrolled.jpg",
+  "note": "hub shop, scrolled to the bottom"
+ },
+ {
+  "n": 24,
+  "area": "C-hub",
+  "name": "locker",
+  "file": "024_C-hub_locker.jpg",
+  "note": "hub tab locker"
+ },
+ {
+  "n": 25,
+  "area": "C-hub",
+  "name": "locker-Stats",
+  "file": "025_C-hub_locker-Stats.jpg",
+  "note": "hub locker > Stats"
+ },
+ {
+  "n": 26,
+  "area": "C-hub",
+  "name": "locker-Cards",
+  "file": "026_C-hub_locker-Cards.jpg",
+  "note": "hub locker > Cards"
+ },
+ {
+  "n": 27,
+  "area": "C-hub",
+  "name": "locker-Trophies",
+  "file": "027_C-hub_locker-Trophies.jpg",
+  "note": "hub locker > Trophies"
+ },
+ {
+  "n": 28,
+  "area": "C-hub",
+  "name": "locker-scrolled",
+  "file": "028_C-hub_locker-scrolled.jpg",
+  "note": "hub locker, scrolled to the bottom"
+ },
+ {
+  "n": 29,
+  "area": "C-hub",
+  "name": "practice",
+  "file": "029_C-hub_practice.jpg",
+  "note": "hub tab practice"
+ },
+ {
+  "n": 30,
+  "area": "C-hub",
+  "name": "practice-scrolled",
+  "file": "030_C-hub_practice-scrolled.jpg",
+  "note": "hub practice, scrolled to the bottom"
+ },
+ {
+  "n": 31,
+  "area": "C-hub",
+  "name": "player-card",
+  "file": "031_C-hub_player-card.jpg",
+  "note": "your player card (tap your name)"
+ },
+ {
+  "n": 32,
+  "area": "C-hub",
+  "name": "menu",
+  "file": "032_C-hub_menu.jpg",
+  "note": "hub menu (Edit look, sound, caller, main menu)"
+ },
+ {
+  "n": 33,
+  "area": "D-shop",
+  "name": "setup-shafts",
+  "file": "033_D-shop_setup-shafts.jpg",
+  "note": "Shop > Set-up > shafts"
+ },
+ {
+  "n": 34,
+  "area": "D-shop",
+  "name": "item-compare",
+  "file": "034_D-shop_item-compare.jpg",
+  "note": "Shop item (first non-equipped part, pressed: compare/price state)"
+ },
+ {
+  "n": 35,
+  "area": "E-match",
+  "name": "pub-intro",
+  "file": "035_E-match_pub-intro.jpg",
+  "note": "Pub match: walk-on / intro card"
+ },
+ {
+  "n": 36,
+  "area": "E-match",
+  "name": "pub-aim",
+  "file": "036_E-match_pub-aim.jpg",
+  "note": "Pub match: aim view"
+ },
+ {
+  "n": 37,
+  "area": "E-match",
+  "name": "pub-side",
+  "file": "037_E-match_pub-side.jpg",
+  "note": "Pub match: side (spectator) view"
+ },
+ {
+  "n": 38,
+  "area": "E-match",
+  "name": "pub-dart-in-flight",
+  "file": "038_E-match_pub-dart-in-flight.jpg",
+  "note": "a dart in flight"
+ },
+ {
+  "n": 39,
+  "area": "E-match",
+  "name": "pub-checkout",
+  "file": "039_E-match_pub-checkout.jpg",
+  "note": "on a finish (40 left): checkout state"
+ },
+ {
+  "n": 40,
+  "area": "E-match",
+  "name": "result-win",
+  "file": "040_E-match_result-win.jpg",
+  "note": "result screen after a win"
+ },
+ {
+  "n": 41,
+  "area": "E-match",
+  "name": "palace-intro",
+  "file": "041_E-match_palace-intro.jpg",
+  "note": "Palace (Worlds) match: intro"
+ },
+ {
+  "n": 42,
+  "area": "E-match",
+  "name": "palace-aim",
+  "file": "042_E-match_palace-aim.jpg",
+  "note": "Palace match: aim view"
+ },
+ {
+  "n": 43,
+  "area": "E-match",
+  "name": "palace-side",
+  "file": "043_E-match_palace-side.jpg",
+  "note": "Palace match: side view"
+ },
+ {
+  "n": 44,
+  "area": "E-match",
+  "name": "result-loss",
+  "file": "044_E-match_result-loss.jpg",
+  "note": "result screen after a loss (Worlds)"
+ },
+ {
+  "n": 45,
+  "area": "E-match",
+  "name": "final-win-result",
+  "file": "045_E-match_final-win-result.jpg",
+  "note": "result after winning a Pub final"
+ },
+ {
+  "n": 46,
+  "area": "F-progress",
+  "name": "promotion-card",
+  "file": "046_F-progress_promotion-card.jpg",
+  "note": "hub after a promotion (level card / grant)"
+ },
+ {
+  "n": 47,
+  "area": "G-modes",
+  "name": "multiplayer",
+  "file": "047_G-modes_multiplayer.jpg",
+  "note": "Play a mate (multiplayer lobby)"
+ },
+ {
+  "n": 48,
+  "area": "G-modes",
+  "name": "run-intro",
+  "file": "048_G-modes_run-intro.jpg",
+  "note": "The Run: intro"
+ },
+ {
+  "n": 49,
+  "area": "G-modes",
+  "name": "run-perk-pick",
+  "file": "049_G-modes_run-perk-pick.jpg",
+  "note": "The Run: perk pick"
+ },
+ {
+  "n": 50,
+  "area": "G-modes",
+  "name": "practice-menu",
+  "file": "050_G-modes_practice-menu.jpg",
+  "note": "Practice tab"
+ },
+ {
+  "n": 51,
+  "area": "G-modes",
+  "name": "practice-Finishing · 30",
+  "file": "051_G-modes_practice-Finishing---30.jpg",
+  "note": "Practice: Finishing · 30 dartsDoubles la"
+ },
+ {
+  "n": 52,
+  "area": "G-modes",
+  "name": "practice-Scoring · 30 d",
+  "file": "052_G-modes_practice-Scoring---30-d.jpg",
+  "note": "Practice: Scoring · 30 dartsScoring 20s3"
+ },
+ {
+  "n": 53,
+  "area": "G-modes",
+  "name": "practice-Consistency · ",
+  "file": "053_G-modes_practice-Consistency---.jpg",
+  "note": "Practice: Consistency · 30 dartsRelease "
+ },
+ {
+  "n": 54,
+  "area": "G-modes",
+  "name": "money-match",
+  "file": "054_G-modes_money-match.jpg",
+  "note": "Money match"
+ },
+ {
+  "n": 55,
+  "area": "H-s4",
+  "name": "pub-final-trophy-in-pane",
+  "file": "055_H-s4_pub-final-trophy-in-pane.jpg",
+  "note": "?s4=1 pub final: the trophy beside the oche"
+ },
+ {
+  "n": 56,
+  "area": "H-s4",
+  "name": "pub-ceremony-1",
+  "file": "056_H-s4_pub-ceremony-1.jpg",
+  "note": "?s4=1 pub ceremony"
+ },
+ {
+  "n": 57,
+  "area": "H-s4",
+  "name": "pub-ceremony-2",
+  "file": "057_H-s4_pub-ceremony-2.jpg",
+  "note": "?s4=1 pub ceremony"
+ },
+ {
+  "n": 58,
+  "area": "H-s4",
+  "name": "pub-ceremony-3",
+  "file": "058_H-s4_pub-ceremony-3.jpg",
+  "note": "?s4=1 pub ceremony"
+ },
+ {
+  "n": 59,
+  "area": "H-s4",
+  "name": "palace-final-trophy-in-pane",
+  "file": "059_H-s4_palace-final-trophy-in-pane.jpg",
+  "note": "?s4=1 palace final: the trophy beside the oche"
+ },
+ {
+  "n": 60,
+  "area": "H-s4",
+  "name": "palace-ceremony-1",
+  "file": "060_H-s4_palace-ceremony-1.jpg",
+  "note": "?s4=1 palace ceremony"
+ },
+ {
+  "n": 61,
+  "area": "H-s4",
+  "name": "palace-ceremony-2",
+  "file": "061_H-s4_palace-ceremony-2.jpg",
+  "note": "?s4=1 palace ceremony"
+ },
+ {
+  "n": 62,
+  "area": "H-s4",
+  "name": "palace-ceremony-3",
+  "file": "062_H-s4_palace-ceremony-3.jpg",
+  "note": "?s4=1 palace ceremony"
+ }
+]
