@@ -114,7 +114,7 @@
 /* the form */
 #creator.s4cr .cx-form{background:var(--q-bg)!important;backdrop-filter:none;border:0!important;padding:0 14px 0!important;gap:14px;scrollbar-width:none}
 #creator.s4cr .cx-form::-webkit-scrollbar{display:none}
-#creator.s4cr .cx-steps{position:sticky;top:0;z-index:4;display:flex;gap:0;margin:0 -14px;padding:10px 14px 8px;border:0!important;background:linear-gradient(180deg,#0a0b0e 80%,rgba(10,11,14,0))}
+#creator.s4cr .cx-steps{position:sticky;top:0;z-index:4;display:flex;gap:0;margin:0 -14px;padding:10px 14px 8px;border:0!important;background:#0a0b0e;box-shadow:0 8px 10px -8px rgba(0,0,0,.7)}
 #creator.s4cr .cx-steps button{flex:1;margin:0;padding:10px 0;border:0!important;border-radius:9px;background:var(--q-card);font:400 20px/1 var(--q-hd)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--q-mut)!important;box-shadow:none!important}
 #creator.s4cr .cx-steps button:first-child{border-radius:12px 0 0 12px}#creator.s4cr .cx-steps button:last-child{border-radius:0 12px 12px 0}
 #creator.s4cr .cx-steps button[aria-pressed="true"]{background:#2a2d35;color:var(--q-ink)!important;border-radius:9px}
@@ -183,3 +183,8 @@
 #creator.s4cr .s4cr-dprev .s4cr-dim img{width:170px;height:104px;transform:rotate(-14deg)}
 #creator.s4cr .s4cr-dprev>span:last-child{padding:10px 14px 12px}
 @media (max-height:700px){#creator.s4cr .cx-main{grid-template-rows:300px minmax(0,1fr)!important}#creator.s4cr .cx-stage{min-height:300px}}
+/* r2 (ChatGPT 9.3) polish: shorter stage on very short phones; the owned-darts list under the preview is quieter (the preview names your darts) */
+@media (max-height:670px){#creator.s4cr .cx-main{grid-template-rows:276px minmax(0,1fr)!important}#creator.s4cr .cx-stage{min-height:276px}}
+#creator.s4cr .cx-sec[data-s="darts"] .ladder .opt{min-height:46px;padding:6px 12px!important}
+#creator.s4cr .cx-sec[data-s="darts"] .ladder .opt .t{font-size:17px}
+#creator.s4cr .cx-sec[data-s="darts"] .ladder .opt .s{font-size:11px}

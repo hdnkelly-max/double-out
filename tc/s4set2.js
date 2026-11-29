@@ -160,7 +160,7 @@
       const dl = gs.querySelector('#prefDbl'), f = dl && dl.closest('.field'); if (f) { const l = f.querySelector('.label'); if (l) l.innerHTML = 'Preferred double<em>Routes favour it</em>'; } }
     // darts tab: a preview of your darts over the list, and the flights called what they are
     const ds = cr.querySelector('.cx-sec[data-s="darts"]'); if (ds && !$id('s4crDprev')) { ds.insertAdjacentHTML('afterbegin', `<div class="s4cr-lab"><span>Your darts</span><em>Looks only</em></div><div class="s4cr-dart s4cr-dprev" id="s4crDprev"></div>`);
-      const fl = ds.querySelector('#swFlight'), ff = fl && fl.closest('.field'), fll = ff && ff.querySelector('.label'); if (fll) fll.textContent = 'Flight colour'; }
+      const fl = ds.querySelector('#swFlight'), ff = fl && fl.closest('.field'), fll = ff && ff.querySelector('.label'); if (fll) fll.textContent = 'Flight colour'; const bl = ds.querySelector('#cBarrels'), bf = bl && bl.closest('.field'), bfl = bf && bf.querySelector('.label'); if (bfl) bfl.textContent = 'Owned darts'; }
     const help = gs && gs.querySelector('.help'); if (help && !help.dataset.s4) { help.dataset.s4 = 1; help.textContent = 'Checkout routes favour your double when they can. You can still pick any route from the scoreboard during a match.'; if (gs.lastElementChild !== help) gs.appendChild(help); }
     if (!crMO) { crMO = new MutationObserver(() => { clearTimeout(crMO.t); crMO.t = setTimeout(crUpdate, 80); }); crMO.observe(cr, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] }); }
     const ni2 = $id('cName'); if (ni2 && !ni2.dataset.s4) { ni2.dataset.s4 = 1; ni2.addEventListener('input', () => { crFit(); crSum(); clearTimeout(crMO.t); crMO.t = setTimeout(crUpdate, 450); }); }
