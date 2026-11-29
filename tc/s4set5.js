@@ -86,10 +86,10 @@
     const cells = [g ? `<div class="gold"><small>Travel grant</small><b>+${g}</b><span>in your bank now</span></div>` : '',
       `<div><small>Field avg</small><b>${to.avg}</b><span>${down ? 'down from' : 'up from'} ${fr.avg}</span></div>`,
       `<div><small>Matches</small><b>BEST OF ${to.legs}</b><span>legs</span></div>`].filter(Boolean);
-    d.classList.add('s4s5', 'fb', 's5promo', 'on');
+    d.classList.add('s4s5', 'fb', 's5promo', 'on'); if (d.parentElement !== document.body) document.body.appendChild(d);   /* out of #rbApp, whose sheet styles would win */
     const okB = ok; okB.classList.add('go2'); okB.innerHTML = `See what's on<small>${esc(to.n)} · this week</small>`;
     box.innerHTML = `<div class="bg" style="background-image:url(${s3a('s3/img/v' + toI + '.jpg')})"></div><div class="low">`
-      + `<span class="tagp ${down ? 'k' : ''}">${esc(kick)}</span><h1>${down ? '' : 'UP TO<br>'}<em>${down ? esc(words) : 'THE ' + esc(words) + '.'}</em></h1>`
+      + `<span class="tagp ${down ? 'k' : ''}">${esc(kick)}</span><h1${words.length > 9 ? ' class="lg"' : ''}>${down ? '' : 'UP TO<br>'}<em>${down ? esc(words) : 'THE ' + esc(words) + '.'}</em></h1>`
       + `<p>${esc(subs[0] || to.s)}</p><div class="lad">${lad}</div><div class="cells${cells.length === 2 ? ' two' : ''}">${cells.join('')}</div>`
       + (subs[1] ? `<p class="ln">${esc(subs[1])}</p>` : '') + `</div>`;
     box.querySelector('.low').appendChild(okB);

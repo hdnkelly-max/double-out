@@ -55,3 +55,5 @@
 .s4s5 .lad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.s4s5 .lad div{text-align:center;font:800 8.5px/1.1 var(--hb);letter-spacing:.06em;color:#6f727a;text-transform:uppercase}
 .s4s5 .lad i{display:block;height:6px;border-radius:3px;background:#24272e;margin-bottom:6px}.s4s5 .lad .done i{background:#5d6068}.s4s5 .lad .done{color:#9fa1a8}
 .s4s5 .lad .now i{background:var(--red);box-shadow:0 0 14px rgba(225,38,45,.8);height:10px;margin-top:-2px;margin-bottom:4px}.s4s5 .lad .now{color:#fff;font-size:10.5px}
+#s3Sheet.s5promo h1.lg{font-size:clamp(40px,12.6vw,50px)}
+@media (max-width:370px){.s4s5 .cells b{font-size:21px}.s4s5 .cells small{font-size:9px;letter-spacing:.1em}.s4s5 .cells span{font-size:10.5px}.s4s5 h1{font-size:54px}}
