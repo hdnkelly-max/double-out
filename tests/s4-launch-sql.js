@@ -29,9 +29,10 @@ const W = ms => new Promise(r => setTimeout(r, ms));
   const url = ADMIN.replace(/\/[^/?]*(\?|$)/, `/${db}$1`); const conns = [];
   const conn = async () => { const c = new pg.Client({ connectionString: url }); await c.connect(); conns.push(c); return c; };
   // a player's connection: role authenticated (or anon) with the JWT sub, as PostgREST sets it
-  const as = async (who) => { const c = await conn(); if (who === 'anon') await c.query(`set role anon`); else { await c.query(`set role authenticated`); await c.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: U[who], role: 'authenticated' })]); } return c; };
+  const as = async (who) => { const c = await conn(); c._uid = U[who]; if (who === 'anon') await c.query(`set role anon`); else { await c.query(`set role authenticated`); await c.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: U[who], role: 'authenticated' })]); } return c; };
   const one = async (c, q, a) => (await c.query(q, a)).rows[0];
-  const fn = async (c, name, ...a) => { const ph = a.map((_, i) => '$' + (i + 1)).join(','); const r = await c.query(`select public.${name}(${ph}) as r`, a); return r.rows[0].r; };
+  const OWNED = ['tops_init4', 'tops_save4_put', 'tops_s4_conflict_put'];   // the client stamps owner = the signed-in account; tests that test it set it themselves
+  const fn = async (c, name, ...a) => { if (OWNED.includes(name) && typeof a[0] === 'string') { try { const o = JSON.parse(a[0]); if (o && typeof o === 'object' && !('owner' in o) && c._uid) { o.owner = c._uid; a[0] = JSON.stringify(o); } } catch (e) {} } const ph = a.map((_, i) => '$' + (i + 1)).join(','); const r = await c.query(`select public.${name}(${ph}) as r`, a); return r.rows[0].r; };
   const err = async p => { try { await p; return null; } catch (e) { return e.message; } };
   try {
     const own = await conn();
@@ -142,9 +143,25 @@ const W = ms => new Promise(r => setTimeout(r, ms));
       ['level out of range', Object.assign({}, base1, { base: svT, career: { circuit: { level: 9, week: 1, bank: 60, history: [] } } })], ['career a string', Object.assign({}, base1, { base: svT, career: 'x' })]]) {
       const rr = await fn(p1, 'tops_save4_put', JSON.stringify(bad)); ok(rr.err === 'bad save', '3 refused: ' + nm, rr); }
     ok(+(await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u1])).sv === svT, '3 refused payloads leave the save and its version alone');
+    // r2 P1-2: a payload for another account is refused, whoever's session sends it
+    const wa = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: svT, owner: U.u2 }))); const wi = await fn(p2, 'tops_init4', fresh('none', { owner: U.u1 }));
+    const wc = await fn(p1, 'tops_s4_conflict_put', JSON.stringify(Object.assign({}, base1, { owner: U.u2 })), 'x', 1);
+    ok(wa.err === 'wrong account' && wi.err === 'wrong account' && wc.err === 'wrong account' && +(await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u1])).sv === svT, '3 another account\'s payload is refused (save, init, conflict)', { wa, wi, wc });
     const forge = await fn(p1, 'tops_save4_put', JSON.stringify(Object.assign({}, base1, { base: svT, s3sum: { titles: 99 }, born4: { from: 'none', at: 'x' } })));
     const fr = await one(own, `select data from public.tops_saves_s4 where user_id = $1`, [U.u1]);
-    ok(forge.ok && fr.data.s3sum.titles === 2 && fr.data.born4.from === 'archive', '3 an ordinary save can\'t change the Season 3 summary or the birth stamp', { s3sum: fr.data.s3sum, born4: fr.data.born4 });
+    ok(forge.ok && fr.data.s3sum.titles === 2 && fr.data.born4.from === 'archive' && !('owner' in fr.data), '3 an ordinary save can\'t change the Season 3 summary or the birth stamp', { s3sum: fr.data.s3sum, born4: fr.data.born4 });
+    // r2 P1-4: a career with history can't be emptied by an ordinary save; a deliberate new career (reset4 = base) can; a run parks it safely
+    const p5 = await as('u2'); const g2 = await fn(p5, 'tops_init4', fresh('archive'));
+    const full = Object.assign({}, g2.data, { career: { tier: 1, wins: 3, losses: 1, circuit: { level: 1, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } });
+    const f1 = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, { base: 1 }))); const svF = f1.sv;
+    const wipes = [['career emptied', { career: {} }], ['career null', { career: null }], ['circuit without history', { career: { circuit: { level: 1, week: 5, bank: 90 } } }], ['season 4 stamp', { season: 4 }]];
+    for (const [nm, ch] of wipes) { const rr = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, ch, { base: svF }))); ok(rr.err === 'bad save', '3 refused: ' + nm, rr); }
+    ok(+(await one(own, `select sv from public.tops_saves_s4 where user_id = $1`, [U.u2])).sv === svF, '3 a refused wipe leaves the career and its version alone');
+    const run = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, { base: svF, slot: 'run', career: { run: true, tier: 0 }, slots: { career: { career: full.career } } })));
+    const back = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, { base: run.sv, slot: 'career' })));
+    const rst = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, { base: back.sv, career: { tier: 0, wins: 0, losses: 0 }, reset4: back.sv })));
+    const rrow = await one(own, `select data from public.tops_saves_s4 where user_id = $1`, [U.u2]);
+    ok(run.ok && back.ok && rst.ok && !('reset4' in rrow.data) && !rrow.data.career.circuit, '3 a run parks the career (allowed); a deliberate new career (reset4 = base) replaces it', { run: run.ok, back: back.ok, rst });
     ok((await p2.query(`select * from public.tops_saves_s4 where user_id = $1`, [U.u1])).rows.length === 0, '3 another player\'s Season 4 save is unreadable');
     ok(/permission denied/.test(await err(p2.query(`update public.tops_saves_s4 set sv = sv where user_id = $1`, [U.u1])) || ''), '3 no direct update of tops_saves_s4');
     const cf = await fn(e2, 'tops_s4_conflict_put', JSON.stringify(Object.assign({}, base1, { bank: 222 })), 'stale', 3);

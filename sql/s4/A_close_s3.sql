@@ -69,7 +69,7 @@ insert into public.tops_archive_meta (season, cut_at, migration, commit, kind, k
 -- row by the save's own leaderboard id, plus anyone on the leaderboard without a save. titles = Season 3 events only; mixed = test play
 -- (the save's markers or the sign-off); missing values null. Column names follow tc/living.js hallOfFame (t180, hf, titles, worlds).
 -- pid = a stable, opaque player id for Season 3 (an md5 of the account or leaderboard id: two players with one name stay two players).
--- Sources per field: the frozen SAVE is the authority for titles, Worlds, level and matches; the leaderboard row (the same player's own
+-- Sources per field: the frozen SAVE is the authority for titles, Worlds, level and matches (the leaderboard only if the save lacks them); the leaderboard row (the same player's own
 -- uploads) supplies what the save doesn't hold: best average, highest checkout, 180s and the best leg it validated (falling back to the save's).
 create table public.tops_hof_s3 (who text, name text, tier int, title text, best_avg numeric, best_leg int, matches int, titles int, worlds text, t180 int, hf int, mixed boolean, pid text);
 alter table public.tops_hof_s3 enable row level security;
@@ -80,8 +80,8 @@ begin
   delete from public.tops_hof_s3;
   insert into public.tops_hof_s3
   SELECT coalesce(pl.name, s.data ->> 'name'), coalesce(pl.name, s.data ->> 'name'),
-      greatest(pl.tier, (sm.j ->> 'level')::int), nullif(pl.title, ''), nullif(pl.best_avg, 0),
-      coalesce(pl.best_leg, (sm.j ->> 'bestLeg')::int), coalesce(pl.matches, nullif(coalesce((s.data #>> '{career,wins}')::int, 0) + coalesce((s.data #>> '{career,losses}')::int, 0), 0)),
+      coalesce((sm.j ->> 'level')::int, pl.tier), nullif(pl.title, ''), nullif(pl.best_avg, 0),
+      coalesce(pl.best_leg, (sm.j ->> 'bestLeg')::int), coalesce(nullif(coalesce((s.data #>> '{career,wins}')::int, 0) + coalesce((s.data #>> '{career,losses}')::int, 0), 0), pl.matches),
       (sm.j ->> 'titles')::int, sm.j ->> 'worldsFurthest',
       coalesce(nullif(pl.t180, 0), nullif((sm.j ->> 'n180')::int, 0)), nullif(pl.hf, 0),
       public.tops_s3_mixed(s.user_id, s.data), md5('u:' || s.user_id::text)
