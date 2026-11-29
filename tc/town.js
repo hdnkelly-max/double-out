@@ -562,6 +562,7 @@ function tabDoor(resH){const q=API.T.betQuote(),F=API.T.form(),sl=tabSlips(),on=
   <div class="acts">${act('bets','ticket','Back yourself',!q?'Enter tonight first':on?`${q.markets.length} prices · $${q.stake.min} to $${q.stake.max.toLocaleString()}`:'No prices on this night')}${act('form','people','Form guide',F.n?`Your last ${Math.min(5,F.n)} · ${F.avg==null?'3 to go':F.avg+' avg'}`:'After your first match')}</div></div>`}
 function betsNew(){const q=API.T.betQuote();if(!q){toast('Enter tonight first, then back yourself');return}if(!q.markets||!q.markets.length){toast('No prices on this night');return}
   if(!q.stake.can){toast(q.stake.max<=0?'Keep your entry and travel: nothing spare to bet':`The smallest bet here is $${q.stake.min}`);return}
+  const ORD=['match','event','whitewash','180','co100'];const rk=m=>{const i=ORD.indexOf(m.id);return i<0?99:i};q.markets.sort((a,b)=>rk(a)-rk(b));
   const ms=q.markets.filter(m=>!m.taken);if(!ms.length){toast('You’re on tonight already');doorCard('tab');return}
   if(!ms.find(m=>m.id===G.pick))G.pick=ms[0].id;const chips=q.stake.chips;if(!(G.stake>=q.stake.min&&G.stake<=q.stake.max))G.stake=chips[0];
   let sl=API.T.bet([G.pick],G.stake);if(!sl.ok&&sl.maxStake>=q.stake.min&&G.stake>sl.maxStake){G.stake=sl.maxStake;sl=API.T.bet([G.pick],G.stake)}
