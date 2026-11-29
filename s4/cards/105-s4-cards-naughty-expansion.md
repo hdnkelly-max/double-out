@@ -37,33 +37,33 @@ The card system is unchanged:
 - Each set has a completion reward.
 - Higher rarities carry a cosmetic. Most are titles, which are cheap to add.
 
-### A. The Dirt: TNBC Vol. II (real mates, from the Book of Memories)
+### A. Boys' Trip (fictional crew, inspired by the Book of Memories gags)
 
-**Art rule:** for drug and booze-heavy cards the art is objects and places only, with no mate drawn doing it. The joke lives in the flavour line, quoted from the book.
+**Producer 12:20 rule:** drug and naughty cards never touch Hayden's mates. So this set keeps the gags but uses an invented crew: no real names, no real quotes. The art for drug and booze cards is objects and places only.
 
-| No. | Card | Rarity | Flavour line (from the book) |
+| No. | Card | Rarity | Flavour line (new, fictional) |
 |---|---|---|---|
-| 145 | The Funnel | common | "You don't aim a funnel, mate. You fucking survive it." |
-| 146 | Department of Nose Beers | rare | "Also answers to 'Peruvian pre-workout' and 'Colombian Bam Bam'." |
-| 147 | Boat Bumps | uncommon | "Boat bumps to the water, nap bumps to the couch." |
-| 148 | The Drugs Nostril | common | "I'm right handed so didn't make sense to do it up my dominant nozzi." |
-| 149 | Pinger Night | uncommon | "Tried once, struck down. Banned for 2027, definitively." |
-| 150 | Dragon Breath | epic | "He blew. Like he was trying to season the dirt." |
-| 151 | Kidstix and Three Bags | common | "I'm just gonna get a Shimano Kidstix and three bags of coke, we on!!!" |
-| 152 | The Wizard Stick | uncommon | "34 cans, night one. 38 is one Profish 400." |
-| 153 | Diplomatic Relations | common | "Two dart holes in Chris's windows. Gone unmentioned." |
-| 154 | The Tactical Spew | common | "Double, within an hour of arrival. Tradition." |
+| 145 | The Funnel | common | "You don't aim a funnel. You survive it." |
+| 146 | Department of Nose Beers | rare | "Also answers to 'Peruvian pre-workout'." |
+| 147 | Boat Bumps | uncommon | "Deliveries to the water. Naps to the couch." |
+| 148 | The Drugs Nostril | common | "Never the dominant nozzy." |
+| 149 | Pinger Night | uncommon | "Tried once. Banned next year, definitively." |
+| 150 | Dragon Breath | epic | "Sneezed the lot. Seasoned the dirt." |
+| 151 | The Insurance Claim | common | "Lost the sounder. Definitely lost the sounder." |
+| 152 | The Wizard Stick | uncommon | "34 cans, night one." |
+| 153 | Diplomatic Relations | common | "Two dart holes in the host's window. Never mentioned." |
+| 154 | The Tactical Spew | common | "Within an hour of arrival. Tradition." |
 | 155 | The Recovery Ward | common | "I think I'm one big infection." |
-| 156 | The 3am Nine-Darter | legendary | "A drug fuelled 3am 9 darter. Still pending." |
+| 156 | The 3am Nine-Darter | legendary | "Still pending." |
+
+**Rewards:**
+- 150: title "Seasoned the Dirt".
+- 156: title "Still Pending".
+- Set: title "Boys' Trip Degenerate".
 
 **Notes:**
-- The wording drops brand names: "Profish 400" is the kayak and stays; "Shimano" stays in the quote only, never in the art.
-- **Rewards:**
-  - 150: title "Seasoned the Dirt".
-  - 156: title "Still Pending".
-  - Set: title "Te Ngaere Degenerate".
-- **Reserve:** Argues With Grass (Hayden's own line), Afterpay on Happiness, The Court, Floor 2 Adam 0, Dobros Are Currency, The Vanishing Reel.
-- **Producer check:** the drug cards quote the chat without naming who said it. Naming the mate is a one-word change per card if Hayden wants it.
+- The TNBC set (Nos. 67–82) is untouched.
+- Clean "Book of Memories" moments (Argues With Grass, Afterpay on Happiness, The Court) stay in reserve for a later clean TNBC Vol. II, if Hayden wants one.
 
 ### B. Big Night Out (fictional, adult humour)
 
