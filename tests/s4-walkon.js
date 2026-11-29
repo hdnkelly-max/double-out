@@ -22,7 +22,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     p.yt = 0; await p.route(/youtube|ytimg|jsdelivr|googleapis|gstatic|supabase\.co/, r => { if (/youtube/.test(r.request().url())) p.yt++; r.abort(); });
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1000);
     await p.evaluate(LV => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(), k = c.circuit; if (LV) { k.level = LV; c.tier = LV; k.week = 10; c.bank = 50000; k.grants = { [LV]: 1 }; } persist(); $('login').hidden = true; showHub('play'); }, LV || 0);
-    await p.waitForTimeout(1000); await p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); });
+    await p.waitForTimeout(1000); await p.evaluate(() => { try { TOPS_TOWNVIEW.close('test'); } catch (e) {} /* the S4 town landing (eng-s4-town) would sit over the creator */ try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); });
     return { ctx, p };
   };
   const tap = p => p.mouse.click(5, 300);
@@ -76,6 +76,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (o.t1.mode !== 'style' || o.t1.paused || !/s3\/music\/walkon\/sing\.mp3/.test(o.t1.src || '') || o.t1.ifr) fail.push('W: no style-track fallback: ' + JSON.stringify(o.t1));
     if (/Brightside|Killers/.test(o.t1.text || '') || /Brightside/.test(o.t1.banner || '')) fail.push('W: the song is still named while the style track plays: ' + o.t1.text + ' / ' + o.t1.banner);
     if (!/Terrace singalong/.test(o.t1.text || '')) fail.push('W: the style track is not named: ' + o.t1.text);
+    o.bug = await p.evaluate(() => { const e = document.getElementById('s4Ent'); if (!e) return null; const s = e.querySelector('.scr'); return { trim: e.className, plate: /s3\/img\/v1\.jpg/.test(s.style.backgroundImage || ''), foot: (e.querySelector('.ft') || {}).textContent, skip: (e.querySelector('.sk') || {}).textContent, hdr: (e.querySelector('.hdr .ev') || {}).textContent }; });
+    if (!o.bug || !/\bL2\b/.test(o.bug.trim) || !o.bug.plate || !/Playing a TOPS track/.test(o.bug.foot || '') || !/Skip/.test(o.bug.skip || '') || /Henderson/.test(o.bug.hdr + o.bug.foot)) fail.push('W: TV-bug walk-on ' + JSON.stringify(o.bug));
     o.live = await p.evaluate(() => { const e = document.getElementById('s4Ent'); return !!e && e.classList.contains('live'); }); if (!o.live) fail.push('W: EQ not marked live while the style track plays');
     await p.evaluate(() => { S.pulling = true; }); await p.waitForTimeout(400);
     for (let i = 0; i < 30 && !(await p.evaluate(() => TOPS_WALKON_API.state().paused && !window.TOPS_MUSIC_HOLD)); i++) await p.waitForTimeout(200);   // a 1 s fade (slower in headless)

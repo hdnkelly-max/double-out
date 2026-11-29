@@ -96,30 +96,72 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   // ---------- the walk-on: the entrance screen ----------
   const W = { tok: 0, p: null, el: null, t0: 0, max: 14000, fb: false, why: null, mode: null };
   const EQ = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  /* Experience's TV-bug walk-on (wip/s4/walkon, ChatGPT 9.2): the score bug's sibling. Same panel, the same title bar with a slash tab,
+     the same six level trims; the plate is the level's own venue art; the name row is a bug player row with Skip in the score cell; the foot
+     says honestly what's playing; a hairline drains over the walk-on's time. Behaviour unchanged. */
   function entCSS() {
     if (document.getElementById('s4EntCss')) return; const st = document.createElement('style'); st.id = 's4EntCss'; st.textContent = `
-    #s4Ent{position:fixed;z-index:2147482000;left:50%;top:calc(52px + env(safe-area-inset-top,0px));width:min(calc(100vw - 24px),440px);transform:translate(-50%,-14px) scale(.97);opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.2,1);visibility:visible!important;font-family:var(--body,Manrope,sans-serif);color:var(--ah-text,#EDECE5)}
+    #s4Ent{--bg:#16171a;--ink:#f2f2f2;--mut:#8f929a;--line:rgba(255,255,255,.08);--acc:#f2f2f2;--accI:#111;--cell:rgba(255,255,255,.05);--accS:#f2f2f2;
+      position:fixed;z-index:2147482000;left:50%;top:calc(52px + env(safe-area-inset-top,0px));width:min(calc(100vw - 24px),440px);transform:translate(-50%,-8px) scale(.985);opacity:0;
+      transition:opacity .35s ease,transform .35s ease;color:var(--ink);font-family:Inter,system-ui,sans-serif}
     #s4Ent.on{opacity:1;transform:translate(-50%,0) scale(1)}#s4Ent.s4-out{opacity:0;transform:translate(-50%,-8px) scale(.985);transition-duration:.6s}
-    #s4Ent .bz{position:relative;padding:7px;border-radius:14px;background:linear-gradient(#15191b,#0b0e0f);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
-    #s4Ent .bz::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;border-radius:2px;background:var(--acc,#e8382c);box-shadow:0 0 14px var(--acc,#e8382c)}
-    #s4Ent .scr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;border-radius:8px;overflow:hidden;background:#000}#s4Ent .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-    #s4Ent .gfx{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:radial-gradient(120% 90% at 50% 110%,rgba(232,56,44,.55),rgba(232,56,44,.08) 55%,#07090a 80%),#07090a}
-    #s4Ent .gfx b{font:800 clamp(30px,9vw,46px)/.92 var(--display);text-transform:uppercase;letter-spacing:.01em}#s4Ent .gfx small{font:700 11px/1 var(--display);letter-spacing:.24em;text-transform:uppercase;color:#d9dedc}
-    #s4Ent .gfx .eq{height:34px;gap:5px}#s4Ent .gfx .eq i{width:7px}
-    #s4Ent .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px 12px;padding:9px 6px 3px}
-    #s4Ent .cap small{grid-column:1/-1;display:flex;align-items:center;gap:7px;font:700 11px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--acc,#e8382c)}
-    #s4Ent .cap b{font:800 24px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #s4Ent .cap .ln{grid-column:1;font-size:13px;color:#b9c3c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #s4Ent .sk{grid-row:2/4;grid-column:2;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid rgba(237,236,229,.24);background:rgba(255,255,255,.04);color:#EDECE5;font:800 13px var(--body,Manrope,sans-serif);cursor:pointer}
-    #s4Ent .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}#s4Ent .eq i{display:block;width:3px;height:100%;background:var(--acc,#e8382c);border-radius:1px;transform-origin:bottom;transform:scaleY(.35)}#s4Ent.live .eq i{animation:s4eq .9s ease-in-out infinite}#s4Ent .eq i:nth-child(2){animation-delay:-.3s}#s4Ent .eq i:nth-child(3){animation-delay:-.6s}#s4Ent .eq i:nth-child(4){animation-delay:-.15s}
-    @keyframes s4eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){#s4Ent .eq i{animation:none;transform:scaleY(.7)}#s4Ent{transition:opacity .2s}}
+    #s4Ent .wob{position:relative;background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+    #s4Ent .hdr{display:flex;align-items:center;gap:8px;height:22px;padding-right:9px;border-bottom:1px solid var(--line)}
+    #s4Ent .hdr .t{align-self:stretch;display:flex;align-items:center;padding:0 14px 0 10px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accI);background:var(--acc);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
+    #s4Ent .hdr .ev{flex:1;min-width:0;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #s4Ent .hdr .ev b{color:var(--ink);font-weight:800}#s4Ent .hdr .ev .v{text-transform:none}
+    #s4Ent .eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}#s4Ent .eq i{display:block;width:3px;height:100%;background:var(--accS);border-radius:1px;transform:scaleY(.35);transform-origin:bottom}
+    #s4Ent.live .eq i{animation:s4eq .9s ease-in-out infinite}#s4Ent.live .eq i:nth-child(2){animation-delay:-.3s}#s4Ent.live .eq i:nth-child(3){animation-delay:-.6s}#s4Ent.live .eq i:nth-child(4){animation-delay:-.15s}
+    @keyframes s4eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+    #s4Ent .scr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;overflow:hidden;background:#000 center/cover no-repeat}#s4Ent .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    #s4Ent .gfx{position:absolute;inset:0}
+    #s4Ent .gfx::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.92) 100%)}
+    #s4Ent .gfx .chip{position:absolute;left:12px;top:10px;white-space:nowrap;font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff!important;background:rgba(0,0,0,.62)!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:4px!important;padding:5px 7px 4px!important;z-index:1;display:inline-block!important;width:auto!important;height:auto!important}
+    #s4Ent .gfx b{z-index:1;position:absolute;left:12px;right:64px;bottom:12px;font:400 38px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.6);color:#fff}
+    #s4Ent .gfx .eq{z-index:1;position:absolute;right:14px;bottom:15px;height:30px;gap:4px}#s4Ent .gfx .eq i{width:6px;border-radius:1.5px}
+    #s4Ent .row{display:grid;grid-template-columns:16px minmax(0,1fr) 96px;height:54px}
+    #s4Ent .mk{display:flex;align-items:center;justify-content:center}#s4Ent .mk i{width:0;height:0;border-left:7px solid var(--accS);border-top:5px solid transparent;border-bottom:5px solid transparent}
+    #s4Ent .nm{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-right:8px}
+    #s4Ent .nm b{font:400 32px/.95 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #s4Ent .nm small{font:600 11px/1.2 Inter,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #s4Ent .sk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-left:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;font:inherit;min-height:44px;padding:0}
+    #s4Ent .sk b{font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.08em}#s4Ent .sk small{font:700 8px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+    #s4Ent .ft{display:flex;align-items:center;gap:8px;min-height:30px;padding:6px 10px 7px;border-top:1px solid var(--line);font:600 11.5px/1.25 Inter,system-ui,sans-serif;color:var(--mut)}
+    #s4Ent .ft .nt{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 10px/1 Inter,system-ui,sans-serif;color:var(--accI);background:var(--acc)}
+    #s4Ent .ft.fb .nt{background:transparent;color:var(--mut);border:1px solid var(--mut)}
+    #s4Ent .ft .tx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s4Ent .ft .tx b{font:400 16px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;color:var(--ink);margin-right:5px}
+    #s4Ent .tm{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accS);opacity:.9;transition:width linear}
+    #s4Ent.L2{--accS:#c99b52;--bg:#18140f;--mut:#9c8b74;--acc:#8a6238;--accI:#f6e9d6;--line:rgba(167,120,74,.2)}#s4Ent.L2 .wob{box-shadow:inset 0 1px 0 #6e5030,0 14px 40px rgba(0,0,0,.6)}
+    #s4Ent.L3{--accS:#e1262d;--bg:#0e1524;--mut:#8f9bb3;--acc:#e1262d;--accI:#fff;--line:rgba(255,255,255,.09)}
+    #s4Ent.L4{--accS:#d6dbe2;--bg:#0c0c0e;--mut:#9aa0a8;--acc:linear-gradient(180deg,#eef1f5,#aab1bb);--accI:#0c0c0e}#s4Ent.L4 .wob{box-shadow:inset 0 1px 0 #aab1bb,0 14px 40px rgba(0,0,0,.6)}
+    #s4Ent.L5{--accS:#e8323d;--bg:linear-gradient(180deg,#0e1a3d,#060b1c);--mut:#a3b0cf;--line:rgba(196,204,218,.16);--acc:linear-gradient(180deg,#e8323d,#b5141f);--accI:#fff}
+    #s4Ent.L6{--accS:#d4af37;--bg:linear-gradient(180deg,#15110a,#070604);--ink:#f4ecd6;--mut:#a8916a;--line:rgba(212,175,55,.22);--acc:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--accI:#1a1307;--cell:rgba(255,255,255,.035)}
+    #s4Ent.L6 .wob{box-shadow:inset 0 1px 0 #d4af37,inset 0 -1px 0 #7a5f1c,0 14px 40px rgba(0,0,0,.6)}#s4Ent.L6 .mk i{filter:drop-shadow(0 0 4px #d4af37)}
+    #s4Ent.L6 .hdr .ev{font:600 9.5px/1 Cinzel,Georgia,serif;letter-spacing:.06em;color:#e9cf7a}#s4Ent.L6 .hdr .ev b{color:#f3d77a}#s4Ent.L6 .row{box-shadow:inset 0 1px 0 rgba(212,175,55,.45)}#s4Ent.L6 .nm b{color:#f6e7b8}
+    @media (prefers-reduced-motion:reduce){#s4Ent .eq i{animation:none!important;transform:scaleY(.7)}#s4Ent .tm{display:none}}
     /* the hidden-UI overlays (tc walk-out, S4 ceremony) leave it up: a playing embed must be seen */
     body.tc-walking #s4Ent#s4Ent#s4Ent#s4Ent,body.tc-oppwalk #s4Ent#s4Ent#s4Ent#s4Ent{visibility:visible!important}
-    body.tc-walking #s4Ent,body.tc-oppwalk #s4Ent{top:calc(9vh + 44px)}
+    /* in the walk-out it sits lower under the banner, but never past 52 % of the screen (the player is below) */
+    body.tc-walking #s4Ent,body.tc-oppwalk #s4Ent{top:min(calc(9vh + 44px),calc(52vh - var(--wobH,312px)))}
     /* desktop: over the board (left), the figure keeps the right-hand view */
     body.feel-desk #s4Ent{left:29vw;top:96px;width:min(44vw,560px)}
-    @media (max-height:560px){#s4Ent{top:8px;width:min(60vw,400px)}}`; document.head.appendChild(st);
+    @media (max-height:560px){#s4Ent{top:8px;width:min(60vw,400px)}#s4Ent .scr{min-height:0}}`; document.head.appendChild(st);
   }
+  const TRIM = [1, 2, 3, 3, 4, 5, 6];   // career level 0..6 -> the score bug's trims
+  const ROUND = { G: 'Group match', F: 'Final', SF: 'Semi-final', QF: 'Quarter-final', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128' };
+  const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 1; } };
+  const s3a = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+  const local = w => String(w || '').replace(/\bHenderson RSA\b/g, 'Tūī Downs RSA');   // Producer 30 Nov: the local club is the Tūī Downs RSA
+  // the round, the opponent, the event and where it is (all real: S, the Circuit's event); anything missing is left out
+  function where() { const o = { round: '', opp: '', ev: '', at: '' };
+    try { if (typeof S !== 'undefined' && S && S.p && S.p[1]) o.opp = S.p[1].disp || S.p[1].name || ''; } catch (e) {}
+    try { const C = window.TOPS_CIRCUIT; if (S && S.s3 && C) { const e = C.eventOf(S.s3.id); if (e) { o.ev = e.n.split(' · ')[0]; o.at = local(e.where || ''); } o.round = ROUND[S.s3.round] || ''; } } catch (e) {}
+    return o; }
+  function head(e, who) { const w = where(), ev = e.querySelector('.hdr .ev'), sm = e.querySelector('.nm small'); if (!ev) return;
+    if (who) { ev.innerHTML = w.ev ? `<b>${esc(w.ev)}</b>` : ''; if (sm) sm.textContent = w.at || ''; return; }
+    ev.innerHTML = (w.round ? `<b>${esc(w.round)}</b>` : w.ev ? `<b>${esc(w.ev)}</b>` : '') + (w.opp ? ` <span class="v">v</span> ${esc(w.opp)}` : '');
+    if (sm) sm.textContent = [w.ev, w.at].filter(Boolean).join(' · ');
+    const x = e.querySelector('.ft .tx'); if (W.mode === 'house' && x && w.at) x.innerHTML = `<b>House track</b>${esc(w.at)}`; }
   const myPick = () => save.walkon === 'yt' && save.walkYT && save.walkYT.id ? save.walkYT : null;
   const moodOf = pk => { const k = pk && SONGS.find(s => s.id === pk.id); return (k && k.mood) || (pk && pk.mood) || 'arena'; };
   // pick: {id, t, title, artist, mood} for a YouTube song; null for the venue house track. who: a mate's name online (null = you)
@@ -127,13 +169,22 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     walkStop(0, 'replaced'); entCSS(); const tok = ++W.tok, mood = moodOf(pick); W.t0 = performance.now(); W.max = maxMs || 14000; W.fb = false; W.why = null;
     const name = who || save.name || 'You';
     const e = W.el = document.createElement('div'); e.id = 's4Ent'; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Walk-on');
-    e.innerHTML = `<div class="bz"><div class="scr"></div><div class="cap"><small>${EQ}${esc(who ? who + "'s walk-on" : 'Walk-on')}</small><b>${esc(name)}</b><button type="button" class="sk">Skip</button><span class="ln"></span></div></div>`;
-    document.body.appendChild(e); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
+    const L = lvl(); e.className = 'L' + TRIM[L]; e.dataset.lv = L;
+    const first = who ? String(who).split(' ')[0] : '';
+    e.innerHTML = `<div class="wob"><div class="hdr"><span class="t">${esc(who ? first + "'s walk-on" : 'Walk-on')}</span><span class="ev"></span>${EQ}</div><div class="scr"></div>`
+      + `<div class="row"><span class="mk"><i></i></span><div class="nm"><b>${esc(name)}</b><small></small></div><button type="button" class="sk" aria-label="Skip the walk-on"><b>Skip</b><small>or tap</small></button></div>`
+      + `<div class="ft"><span class="nt">♪</span><span class="tx"></span></div><i class="tm"></i></div>`;
+    document.body.appendChild(e); head(e, who); setTimeout(() => { if (tok === W.tok) head(e, who); }, 400);
+    requestAnimationFrame(() => requestAnimationFrame(() => { e.classList.add('on'); try { document.body.style.setProperty('--wobH', e.offsetHeight + 'px'); } catch (x) {}
+      const tm = e.querySelector('.tm'); if (tm) { tm.style.transitionDuration = W.max + 'ms'; tm.style.width = '0%'; } }));
     e.querySelector('.sk').onclick = ev => { ev.stopPropagation(); walkStop(500, 'skip'); };
-    const line = t => { const i = e.querySelector('.cap .ln'); if (i) i.textContent = t; const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + t.split(' · ')[0]; };
+    // the foot says what's playing: kind 'yt' (title, artist), 'style' (the stand-in, never the song), 'house' (the venue's own)
+    const line = (t, kind, sub) => { const f = e.querySelector('.ft'), x = f && f.querySelector('.tx'); if (x) { f.classList.toggle('fb', kind === 'style'); f.querySelector('.nt').textContent = kind === 'style' ? '♪' : '♪';
+        x.innerHTML = kind === 'yt' ? `<b>${esc(t)}</b>${esc(sub || '')}` : kind === 'style' ? '<b>Playing a TOPS track</b>Your song was unavailable' : `<b>House track</b>${esc(sub || '')}`; }
+      const sp = document.querySelector('#tcWalk .tc-wk-ban span[data-s4]'); if (sp) sp.textContent = '♪ ' + t; };
     window.TOPS_MUSIC_HOLD = true;
     if (pick && pick.id && navigator.onLine !== false) {
-      W.mode = 'yt'; line(pick.title + (pick.artist ? ' · ' + pick.artist : ''));
+      W.mode = 'yt'; line(pick.title, 'yt', pick.artist || '');
       let playing = false, guard = 0;
       // the song plays only if the player reports PLAYING (its documented state) within 3 s; otherwise the video closes and the
       // style track plays, named as itself
@@ -148,10 +199,11 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     } else if (pick && pick.id) style(e, mood, line);
     else house(e, line);
   }
-  function gfx(e, big, small) { const s = e.querySelector('.scr'); s.innerHTML = `<div class="gfx">${EQ}<b>${esc(big)}</b><small>${esc(small)}</small></div>`; }
+  // the plate: the level's own venue art, a chip saying what kind of track it is, the track's name once
+  function gfx(e, big, small) { const s = e.querySelector('.scr'); s.style.backgroundImage = `url(${s3a('s3/img/v' + (+e.dataset.lv || 0) + '.jpg')})`; s.innerHTML = `<div class="gfx"><span class="chip">${esc(small)}</span><b>${esc(big)}</b>${EQ}</div>`; }
   // the honest stand-in: the song's style track, under its own name
-  function style(e, mood, line) { W.fb = true; W.mode = 'style'; gfx(e, STYLE[mood], 'TOPS walk-on track'); line(STYLE[mood] + ' · TOPS walk-on track'); play(styleUrl(mood), 0); }
-  function house(e, line) { W.mode = 'house'; gfx(e, venueName(), 'Venue house track'); line(venueName() + ' · Venue house track'); const u = venueUrl(); if (u) play(u, venueHook()); }
+  function style(e, mood, line) { W.fb = true; W.mode = 'style'; gfx(e, STYLE[mood], 'TOPS walk-on track'); line(STYLE[mood], 'style'); play(styleUrl(mood), 0); }
+  function house(e, line) { W.mode = 'house'; gfx(e, venueName(), 'Venue house track'); const w = where(); line(venueName(), 'house', w.at || ''); const u = venueUrl(); if (u) play(u, venueHook()); }
   function play(u, at) {
     const a = el(), tok = W.tok, e = W.el; a.volume = 0; MP.want = .8;
     a.onplaying = () => { if (e && tok === W.tok) e.classList.add('live'); }; a.onpause = () => { if (e) e.classList.remove('live'); };
