@@ -22,7 +22,7 @@ const PART = process.env.TOPS_S4L_PART || process.argv[3] || 'a';
 let pg; try { pg = require('pg'); } catch (e) { try { pg = require(path.join(process.env.PG_MODULE || '/home/claude/pgtest/node_modules', 'pg')); } catch (e2) { console.log('' + (process.env.TOPS_ALLOW_SKIP ? 'SKIP' : 'FAIL') + ': the pg package is not installed'); process.exit(process.env.TOPS_ALLOW_SKIP ? 0 : 1); } }
 const ADMIN = process.env.TOPS_PG || 'postgres://postgres@%2Ftmp:54329/postgres';
 const f = []; const out = {}; const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
-const U = { u1: '11111111-1111-4111-8111-111111111111', u2: '22222222-2222-4222-8222-222222222222', u3: '33333333-3333-4333-8333-333333333333', u4: '44444444-4444-4444-8444-444444444444', u5: '55555555-5555-4555-8555-555555555555' };
+const U = { u1: '11111111-1111-4111-8111-111111111111', u2: '22222222-2222-4222-8222-222222222222', u3: '33333333-3333-4333-8333-333333333333', u4: '44444444-4444-4444-8444-444444444444', u5: '55555555-5555-4555-8555-555555555555', u6: '66666666-6666-4666-8666-666666666666' };
 const LB1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
 (async () => {
@@ -226,6 +226,11 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     const acc = await q.evaluate(async () => { const keep = save.career; save.career = {}; persist(); const r = await TOPS_S4SAVE.pushNow(); save.career = keep; persist(); await TOPS_S4SAVE.pushNow(); return r; }); await settle(q);
     const nc = await q.evaluate(async () => { newCareer(); persist(); const r = await TOPS_S4SAVE.pushNow(); return r; }); await settle(q); const rn = await dbRow(U.u1);
     ok(acc.err === 'bad save' && nc.ok && !((rn.data.career && rn.data.career.circuit && rn.data.career.circuit.history) || []).length && !('reset4' in rn.data), '11 an accidental empty career is refused; "Start a new career" (newCareer) goes through', { acc, nc });
+    // a new career asked for while another save is still in flight: the reset follows the save that lands
+    await q.evaluate(() => { save.career = { tier: 1, wins: 1, losses: 0, bank: 50, circuit: { level: 1, week: 3, bank: 50, history: [{ id: 'pub_night', fin: 'W' }] } }; persist(); return TOPS_S4SAVE.pushNow(); }); await settle(q);
+    const rif = await q.evaluate(async () => { window.__delay.tops_save4_put = 600; save.darts = 31; persist(); const p1 = TOPS_S4SAVE.pushNow(); await new Promise(r => setTimeout(r, 150)); newCareer(); persist(); const a = await p1; const b = await TOPS_S4SAVE.pushNow(); return { a, b }; }); await settle(q);
+    const rr2 = await dbRow(U.u1);
+    ok(rif.a.ok && rif.b.ok && !((rr2.data.career && rr2.data.career.circuit && rr2.data.career.circuit.history) || []).length, '11 a new career asked for mid-save goes through on the next save', rif);
     // the same save with its keys in another order is the same save (a lost ok)
     const sm = await q.evaluate(() => TOPS_S4SAVE._same({ a: 1, b: { c: 2, d: [1, { e: 3, f: 4 }] } }, { b: { d: [1, { f: 4, e: 3 }], c: 2 }, a: 1 }));
     ok(sm === true, '11 key order doesn\'t make two saves different', sm);
@@ -239,6 +244,14 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     const pick = pr.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), U.u5);
     let asked = false; for (let i = 0; i < 40 && !asked; i++) { asked = await pr.evaluate(() => [...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent)); if (!asked) await pr.waitForTimeout(250); }
     if (asked) await pr.evaluate(() => [...document.querySelectorAll('button')].find(b => /keep it/i.test(b.textContent) && b.offsetParent).click()); await pick; await settle(pr);
+    // an auth change while the guest question is open settles it (no stuck queue)
+    const pg2 = await open('', null, PROD); await pg2.evaluate(() => { localStorage.setItem('tops_s4_who', 'guest'); localStorage.setItem('doubleout_s4:guest', JSON.stringify({ composure: 1, season: 1, name: 'G2', look: {}, matches: 1, schema4: 1, born4: { from: 'local', at: 'y', v: 1 }, career: { circuit: { level: 0, week: 2, bank: 60, history: [] } } })); });
+    await pg2.reload({ timeout: 180000 }); await pg2.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await pg2.waitForTimeout(600); await fake(pg2);
+    const sw = await pg2.evaluate(async ([ua, ub]) => { const pa = netSignedIn({ id: ua, user_metadata: {} }); for (let i = 0; i < 40 && ![...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent); i++) await new Promise(r => setTimeout(r, 250));
+      const asked = [...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent); const pb = netSignedIn({ id: ub, user_metadata: {} }); await Promise.race([Promise.all([pa, pb]), new Promise(r => setTimeout(r, 15000))]);
+      return { asked, uid: save.cloudUser && save.cloudUser.id, ready: TOPS_S4SAVE.active() }; }, ['66666666-6666-4666-8666-666666666666', U.u1]);
+    ok(sw.asked && sw.uid === U.u1 && sw.ready, '10 signing in as someone else while the guest question is open settles it; the new account carries on', sw);
+    if (pg2._errs.length) f.push('page errors pg2: ' + pg2._errs.slice(0, 2).join(' | ')); pg2._errsReported = true; await pg2.context().close();
     const r10 = await dbRow(U.u5), g10 = await pr.evaluate(() => JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null'));
     ok(asked && r10 && r10.data.born4.from === 'guest' && r10.data.name === 'Guesty' && r10.data.career.circuit.history.length === 1 && g10 && g10.name === 'Guesty', '10 a brand-new account is asked, keeps its offline career; the guest copy stays on the phone', { asked, born: r10 && r10.data.born4 });
     }

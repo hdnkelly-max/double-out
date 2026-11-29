@@ -162,6 +162,14 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const rst = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, full, { base: back.sv, career: { tier: 0, wins: 0, losses: 0 }, reset4: back.sv })));
     const rrow = await one(own, `select data from public.tops_saves_s4 where user_id = $1`, [U.u2]);
     ok(run.ok && back.ok && rst.ok && !('reset4' in rrow.data) && !rrow.data.career.circuit, '3 a run parks the career (allowed); a deliberate new career (reset4 = base) replaces it', { run: run.ok, back: back.ok, rst });
+    // r3 P1: a started career with NO history yet (an entry fee paid, money spent) is protected too; a run's parked career must be whole
+    const early = Object.assign({}, g2.data, { career: { tier: 0, wins: 0, losses: 0, circuit: { level: 0, week: 2, bank: 40, history: [], live: { id: 'pub_night', round: 0 } } } });
+    const eS = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, early, { base: rst.sv }))); const bef3 = await one(own, `select sv, data from public.tops_saves_s4 where user_id = $1`, [U.u2]);
+    for (const [nm, ch] of [['career null', { career: null }], ['circuit missing', { career: { tier: 0 } }], ['circuit without bank', { career: { circuit: { level: 0, week: 2, history: [] } } }],
+      ['a run whose parked career is broken', { slot: 'run', career: { run: true }, slots: { career: { career: { circuit: { level: 0 } } } } }]]) {
+      const rr = await fn(p5, 'tops_save4_put', JSON.stringify(Object.assign({}, early, ch, { base: eS.sv }))); ok(rr.err === 'bad save', '3 refused on a career with no history yet: ' + nm, rr); }
+    const aft3 = await one(own, `select sv, data from public.tops_saves_s4 where user_id = $1`, [U.u2]);
+    ok(eS.ok && +aft3.sv === +bef3.sv && JSON.stringify(aft3.data) === JSON.stringify(bef3.data), '3 the started career (no history) and its version are unchanged by the refused saves', { eS, sv: [bef3.sv, aft3.sv] });
     ok((await p2.query(`select * from public.tops_saves_s4 where user_id = $1`, [U.u1])).rows.length === 0, '3 another player\'s Season 4 save is unreadable');
     ok(/permission denied/.test(await err(p2.query(`update public.tops_saves_s4 set sv = sv where user_id = $1`, [U.u1])) || ''), '3 no direct update of tops_saves_s4');
     const cf = await fn(e2, 'tops_s4_conflict_put', JSON.stringify(Object.assign({}, base1, { bank: 222 })), 'stale', 3);
