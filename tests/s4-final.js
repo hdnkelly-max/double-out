@@ -1,11 +1,11 @@
 // S4 Slice 1 (Engine): the final ceremony. usage: node tests/s4-final.js [dir] (A, A2, E) · node tests/s4-final-b.js [dir] (B, C, F, D); split so each fits CI's 600 s; served over http (the rig and plates need fetch)
-//  A  ?s4=1, Pub final won: the trophy stands beside the oche from the start of the final; at the last dart the ceremony starts after the
+//  A  default (ceremony on), Pub final won: the trophy stands beside the oche from the start of the final; at the last dart the ceremony starts after the
 //     match is decided (S.done, S.s3res.fin 'W', prize, bank and titles already written); the result screen is hidden under it; no throw
 //     can start (S.done); a tap skips it; the Pub photo is still taken on skip and kept (tops_s4_wall); then the result screen is back and
 //     the bank/prize/titles are exactly what they were when the ceremony began.
-//  B  ?s4=1, a won non-final round: no ceremony, no stand.
-//  C  ?s4=1, the Palace final played out to the end without a tap: ends by itself, confetti and pyro were made, result screen back.
-//  D  ?s4=0, Pub final won: nothing (no ceremony, no stand, no wall photo) — today's game.
+//  B  default, a won non-final round: no ceremony, no stand.
+//  C  default, the Palace final played out to the end without a tap: ends by itself, confetti and pyro were made, result screen back.
+//  D  ?s4cer=0, Pub final won: nothing (no ceremony, no stand, no wall photo) — today's game.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..'); const PART = /-b\.js$/.test(process.argv[1] || '') ? 'b' : 'a';
 (async () => {
@@ -38,8 +38,9 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const PART = /-b\.
   const resultShown = p => p.evaluate(() => { const a = document.querySelector('#rbApp.rb-resmode'), r = document.getElementById('result'); const ok = e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length; return !!(ok(a) || ok(r)) && !document.body.classList.contains('s4-cer'); });
 
   // A: Pub final, skipped
-  if (PART === 'a') await run('A_pub_skip', '?s4=1', 0, true, async (p, o) => {
+  if (PART === 'a') await run('A_pub_skip', '', 0, true, async (p, o) => {
     if (!o.stageAtStart) fail.push('A: no trophy stand at the start of the final');
+    o.sharedFlag = await p.evaluate(() => localStorage.getItem('tops_s4')); if (o.sharedFlag !== null) fail.push('A: the ceremony set the shared S4 flag: ' + o.sharedFlag);
     if (!o.atEnd.won || !o.atEnd.res || o.atEnd.res.fin !== 'W') fail.push('A: final not won/decided: ' + JSON.stringify(o.atEnd.res));
     if (!o.atEnd.cer || !o.atEnd.resultHidden) fail.push('A: no ceremony at the end of a won final');
     if (o.atEnd.calls[o.atEnd.calls.length - 1] !== 'champ') fail.push('A: the winning double was not the championship call: ' + o.atEnd.calls.join(','));
@@ -60,18 +61,18 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const PART = /-b\.
     out.seed = await p.evaluate(() => localStorage.getItem('tops_s4_wall'));
   });
   // A2: a tap in the first half second (still on the board view): ends at once, the Pub photo is still taken
-  if (PART === 'a') await run('A2_pub_early_skip', '?s4=1', 0, true, async (p, o) => {
+  if (PART === 'a') await run('A2_pub_early_skip', '', 0, true, async (p, o) => {
     await p.waitForTimeout(350); await p.locator('#s4Cer').tap(); for (let i = 0; i < 40 && await p.evaluate(() => !!document.getElementById('s4Cer')); i++) await p.waitForTimeout(150);
     o.after = await p.evaluate(() => ({ cer: !!document.getElementById('s4Cer'), wall: TOPS_S4.wall().length, last: TOPS_S4.state().last }));
     if (o.after.cer) fail.push('A2: ceremony still up after an early tap'); if (o.after.wall !== 1) fail.push('A2: no photo after an early skip');
     o.left = await leftovers(p); if (o.left.length) fail.push('A2: left behind ' + o.left.join(','));
   });
   // B: a won quarter-final: nothing
-  if (PART === 'b') await run('B_round', '?s4=1', 0, false, async (p, o) => {
+  if (PART === 'b') await run('B_round', '', 0, false, async (p, o) => {
     if (o.stageAtStart) fail.push('B: trophy stand in a non-final'); if (o.atEnd.cer) fail.push('B: ceremony after a non-final');
   });
   // C: the Palace, untouched to the end
-  if (PART === 'b') await run('C_palace', '?s4=1', 6, true, async (p, o) => {
+  if (PART === 'b') await run('C_palace', '', 6, true, async (p, o) => {
     if (!o.atEnd.cer) fail.push('C: no Palace ceremony'); if (!(o.standCalls >= 3 && o.standCalls <= 4)) fail.push('C: the Palace stand is ' + o.standCalls + ' draw calls (want 4 or fewer)');
     let seen = {}; for (let i = 0; i < 120; i++) { const st = await p.evaluate(() => TOPS_S4.state()); if (st.idle) { o.last = st.last; break; } (st.did || []).forEach(d => seen[d] = 1); await p.waitForTimeout(250); }
     o.did = Object.keys(seen); ['B', 'pump', 'lift', 'peak', 'title'].forEach(d => { if (!seen[d]) fail.push('C: beat ' + d + ' never ran'); });
@@ -80,12 +81,12 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const PART = /-b\.
     o.left = await leftovers(p); if (o.left.length) fail.push('C: left behind ' + o.left.join(','));
   });
   // E: the photo from A survives a reload and hangs on the Kauri Arms wall in the next pub match
-  if (PART === 'a' && out.seed) await run('E_wall_next_match', '?s4=1', 0, false, async (p, o) => {
+  if (PART === 'a' && out.seed) await run('E_wall_next_match', '', 0, false, async (p, o) => {
     o.hung = await p.evaluate(() => TOPS_S4._hung || 0); o.wall = await p.evaluate(() => TOPS_S4.wall().length);
     if (!o.hung) fail.push('E: the saved photo was not hung on the pub plate after a reload'); if (o.wall < 1) fail.push('E: wall lost on reload');
   }, out.seed); else if (PART === 'a') fail.push('E: no photo from A to carry over');
   // F: a LOST Pub final: the opponent's match double gets the normal game-shot call (no cheer, no championship call), no ceremony, no photo
-  if (PART === 'b') await run('F_pub_lost', '?s4=1', 0, true, async (p, o) => {
+  if (PART === 'b') await run('F_pub_lost', '', 0, true, async (p, o) => {
     if (o.atEnd.won !== false) fail.push('F: the final was not lost'); if (o.atEnd.cer) fail.push('F: ceremony after a lost final');
     if (o.atEnd.calls.includes('champ')) fail.push('F: championship call in a lost final: ' + o.atEnd.calls.join(','));
     if (o.atEnd.calls[o.atEnd.calls.length - 1] !== 'gameshot') fail.push('F: no normal game-shot call for the opponent: ' + o.atEnd.calls.join(','));
@@ -93,7 +94,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const PART = /-b\.
     o.left = await leftovers(p); if (o.left.length) fail.push('F: left behind ' + o.left.join(','));
   }, null, true);
   // D: flag off
-  if (PART === 'b') await run('D_off', '?s4=0', 0, true, async (p, o) => {
+  if (PART === 'b') await run('D_off', '?s4cer=0', 0, true, async (p, o) => {
     if (o.stageAtStart) fail.push('D: stand with s4 off'); if (o.atEnd.cer) fail.push('D: ceremony with s4 off');
     if (await p.evaluate(() => TOPS_S4.on())) fail.push('D: flag still on');
   });

@@ -2849,7 +2849,10 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  /* the next background build: after a breath, in an idle slot; a stale one (creator closed and reopened since) does nothing */
  function figLater(ms){figStop();const g=FIGC.gen;FIGC.t=setTimeout(()=>{FIGC.t=0;const go=()=>{FIGC.idle=0;if(g===FIGC.gen&&FIGC.on)figPrebuild();};if(window.requestIdleCallback)FIGC.idle=requestIdleCallback(go,{timeout:800});else go();},ms);}
  function figFlush(){figStop();for(const e of FIGC.map.values()){figDrop(e.me);figDrop(e.fp);}FIGC.map.clear();if(me)me.userData.figc=false;if(fpFig)fpFig.userData.figc=false;
-  if(!fpFig&&RIG.ready&&lastMe&&me){const [l,f,n,t]=lastMe;s3MeBuild=true;try{fpFig=figFp(l,f,n,t);if(fpFig)scene.add(fpFig);}catch(e){console.warn('fp after creator',e);}finally{s3MeBuild=false;}}}
+  fpCatchUp();}
+ /* Q&D 4.40 (same idea): the first-person figure is stale while the creator builds only what you see; it's built when the preview closes,
+    or by the frame loop's backstop before a first-person view is used */
+ let fpStale=false;function fpCatchUp(){if(!fpStale||previewOn||!lastMe||fpFig)return;const w=s3MeBuild;s3MeBuild=true;try{fpFig=figFp(lastMe[0],lastMe[1],lastMe[2],lastMe[3]);if(fpFig)scene.add(fpFig);}catch(e){console.warn('fp rebuild',e);}finally{fpStale=false;s3MeBuild=w;}}
  function figFp(look,flight,name,tier){let fp=null;if(RIG.ready){fp=makeRigged(look,name,tier);fp.visible=false;fp.userData.fpv=true;/* v2.2: the first-person arm keeps its own hand target (no head clearance pass) */fp.traverse(o=>{if(o.isMesh)o.castShadow=false;});fp.userData.B.LeftHand.children.forEach(c=>{c.visible=false;});fp.remove(fp.userData.dt);const fd=myDart(flight);fp.add(fd);fp.userData.dt=fd;}return fp;}
  /* in the creator only the third-person figure shows: the first-person one (matches only) is built when you leave it (figFlush) */
  function figPair(look,flight,name,tier){const fp=FIGC.on?null:figFp(look,flight,name,tier);let m=null;try{m=makeFigure(look,name,tier);v2Blob(m);v2Chin(m);m.visible=false;}catch(e){if(fp)disposeTree(fp);if(m)disposeTree(m);throw e;}return {me:m,fp};}
@@ -2876,7 +2879,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  function setPlayerLook0(look,flight,name,tier){/* the new figures are built before the old ones go: if a build throws, the player keeps the figure they had */
   const key=FIGC.on?figKey(look,flight,name,tier):null;let P=key&&FIGC.map.get(key);if(P){FIGC.map.delete(key);FIGC.map.set(key,P);}else P=figPair(look,flight,name,tier);
   lastMe=[look,flight,name,tier];if(me&&me!==P.me){scene.remove(me);if(!me.userData.figc)disposeTree(me);}if(fpFig&&fpFig!==P.fp){scene.remove(fpFig);if(!fpFig.userData.figc)disposeTree(fpFig);}fpFig=null;figKeep(key,P);
-  fpFig=P.fp;if(fpFig){fpFig.visible=false;scene.add(fpFig);}me=P.me;me.visible=false;scene.add(me);sleeveMat.color.set(look.shirt);skin.color.set(look.skin);
+  fpFig=P.fp;fpStale=!fpFig&&RIG.ready;if(fpFig){fpFig.visible=false;scene.add(fpFig);}me=P.me;me.visible=false;scene.add(me);sleeveMat.color.set(look.shirt);skin.color.set(look.skin);
   fpArm.remove(hand);freeHand(hand);hand=makeHand(1,skin,null,'throw');hand.scale.setScalar(1.08);fpArm.add(hand);fpDart=myDart(flight);hand.add(fpDart);fpDart.position.set(-.026,.004,.074);fpDart.rotation.set(-.04,Math.PI,0);fpDart.scale.setScalar(1.6);if(previewOn)preview(true);else if(idleOn)idle(true);}
  const prevLight=new T.PointLight(0xfff1dd,1.1,6);prevLight.visible=false;scene.add(prevLight);const prevFill=new T.PointLight(0x9ab8ff,.5,6);prevFill.visible=false;scene.add(prevFill);
  /* Vinyl v2 creator light rig (Director spec 11): warm hemisphere, warm key, pink fill, two red rims behind; only while an S3 figure is previewed */
@@ -3327,7 +3330,7 @@ function lkSafe(){if(!lkProbe){lkProbe=document.createElement('div');lkProbe.sty
   const targetK=((state.view===1||state.mateTurn)&&!(state.online&&window.__rr))?1:0;const dt=Math.min(.1,(now-(frame.last||now))/1000);frame.last=now;camK+=(targetK-camK)*Math.min(1,dt*4.5);
   if(state.reader){camSpec.pos.z=portrait?OCHE_Z+1.2:OCHE_Z+.9;}
   let pos=_fPos.lerpVectors(camPlayer.pos,camSpec.pos,camK),look=_fLook.lerpVectors(camPlayer.look,camSpec.look,camK),fov=camPlayer.fov+(camSpec.fov-camPlayer.fov)*camK;
-  const useFP=fpFig&&!previewOn&&!idleOn&&!state.done&&!state.p[state.cur].ai&&!state.mateTurn;
+  if(fpStale&&!previewOn)fpCatchUp();const useFP=fpFig&&!previewOn&&!idleOn&&!state.done&&!state.p[state.cur].ai&&!state.mateTurn;
   if(fpFig)fpFig.visible=!!useFP&&!cine&&!window.TOPS_WALKFULL;
   if(useFP){fpFig.position.set(camPlayer.pos.x+.1,0,camPlayer.pos.z+.04);fpFig.rotation.y=.8;stanceRigged(fpFig);
    let oa={phase:'idle'};const fpArmT=window.__fpArmT||(window.__fpArmT={fly:0,fol:0});if(state.pulling)oa={phase:'pull',pull:state.pull};else if(state.anim&&state.anim.kind==='throw'){const k=Math.min(1,(now-state.anim.t0)/state.anim.dur);oa={phase:'throw',pull:1,k};}else if(state.flyingOwn)oa={phase:'follow',pull:1,k:1,t0:now};{const A=fpArmT;if(oa.phase==='follow'){if(!A.fly)A.fly=now;A.fol=now;oa.k=Math.min(1,(now-A.fly)/170);}else if(oa.phase==='idle'&&A.fol){const d=now-A.fol;if(d<300)oa={phase:'follow',pull:1,k:1};else if(d<520)oa={phase:'reset',k:(d-300)/220};else{A.fol=0;A.fly=0;}}else if(oa.phase!=='follow'){A.fly=0;}}
