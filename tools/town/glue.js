@@ -32,9 +32,11 @@
     const lv = v.level.i, home = venueOf(lv), next = v.level.need ? v.level.need : null;
     const levels = v.ladder.map(x => x.n);
     let tonight;
-    if (v.live) tonight = { state: 'live', v: home, t: v.live.n, s: 'Playing now · ' + (VNAME[home] || v.live.where), id: v.live.id, round: v.live.roundName, opp: v.live.opp };
+    // the dock and the marker have room for a short name: the venue is already on the line under it ('Kauri Arms league night' -> 'League night')
+    const short = (n, where) => { let s = String(n || ''); for (const p of [where, VNAME[home]]) if (p && s.toLowerCase().startsWith(String(p).toLowerCase() + ' ')) s = s.slice(String(p).length + 1); return s ? s.charAt(0).toUpperCase() + s.slice(1) : n; };
+    if (v.live) tonight = { state: 'live', v: home, t: short(v.live.n, v.live.where), full: v.live.n, s: 'Playing now · ' + (VNAME[home] || v.live.where), id: v.live.id, round: v.live.roundName, opp: v.live.opp };
     else { const e = v.calendar.find(x => x.canAfford && !x.invite); const any = v.calendar.find(x => !x.invite);
-      if (e) tonight = { state: 'book', v: home, t: e.n, s: 'Tonight · ' + (VNAME[home] || e.where), id: e.id, cost: e.cost, where: e.where };
+      if (e) tonight = { state: 'book', v: home, t: short(e.n, e.where), full: e.n, s: 'Tonight · ' + (VNAME[home] || e.where), id: e.id, cost: e.cost, where: e.where };
       else tonight = { state: 'circuit', v: home, t: 'The Circuit', s: v.rest ? 'Rest week · nothing on at your level' : any ? 'Short of the entry · ' + money(any.cost) : 'Nothing on tonight', why: v.rest ? 'rest' : any ? 'broke' : 'none' }; }
     const lock = (need, name) => `Opens at ${name} level`;
     return {
@@ -60,27 +62,30 @@
   // back: once, after a match: which door, and how it went (from the Circuit's own record)
   function back() { let b = null; try { b = JSON.parse(sessionStorage.getItem(BACKK) || 'null'); sessionStorage.removeItem(BACKK); } catch (e) {} if (!b) return null;
     const v = view(); let line = '';
-    try { if (v && v.live && v.live.results.length) { const r = v.live.results[v.live.results.length - 1]; line = (r === 'W' || r === 1 || r === true) ? `You won. ${v.live.roundName} next.` : `Beaten. ${v.live.roundName} next.`; }
+    try { if (v && v.live && v.live.results.length) { const r = v.live.results[v.live.results.length - 1]; /* the Circuit records {r, won} per round */ line = (r && (r.won === true || r === true)) ? `You won. ${v.live.roundName} next.` : `Beaten. ${v.live.roundName} next.`; }
       else if (v && v.history.length) { const h = v.history[0]; line = `${h.n || 'The event'}: ${h.finName}${h.prize ? ' · ' + money(h.prize) : ''}`; } } catch (e) {}
     return { v: b.v, line }; }
   window.TOPS_TOWN = { week, door, go, back, _venueOf: venueOf };
 
   // ---------- open / close ----------
-  let T = null, HOST = null, menusChosen = false;
+  let T = null, HOST = null;
   const coverOn = on => { try { document.documentElement.classList.toggle('s4-town', on); } catch (e) {} };
   function open(why) {
     if (T || !window.TOPS_TOWN_SCENE || typeof THREE === 'undefined') return false;
     const w = week(); if (!w) return false;
-    // a match was played on this page: let the every-match reset give us a fresh page first (the town opens there)
-    try { const rs = window.TOPS_RESET && TOPS_RESET.state(); if (rs && rs.played && !rs.busy && !rs.off && TOPS_RESET.go) { LOG('town_reset_first', {}); TOPS_RESET.go('town'); return false; } } catch (e) {}
+    // a match was played on this page and the every-match reset is about to give us a fresh page: the town opens there instead
+    // (opening now would build a renderer for a page that reloads in a moment, and spend the after-match door on it)
+    try { const rs = window.TOPS_RESET && TOPS_RESET.state(); if (rs && rs.played && !rs.off) { if (!open.w) LOG('town_wait_reset', {}); open.w = 1; return false; } } catch (e) {}
     HOST = document.createElement('div'); HOST.id = 's4Town'; document.body.appendChild(HOST);
     const root = HOST.attachShadow({ mode: 'open' });
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
     const bk = back();
-    const api = { qs: window.TOPS_TOWN_QS || '', week: w, first, back: bk, asset, money,
+    const api = { qs: location.search, week: w, first, back: bk, asset, money,
       me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
-      book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { menusChosen = true; close('menus'); },
-      seen: () => { try { localStorage.setItem(SEENK, '1'); } catch (e) {} } };
+      week2: week, book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
+      seen: () => { try { localStorage.setItem(SEENK, '1'); } catch (e) {} }, log: LOG,
+      ready: () => LOG('town_ready', { ms: Math.round(performance.now() - t0) }) };
+    const t0 = performance.now(); setTimeout(() => { try { if (HOST) HOST.classList.add('ready'); } catch (e) {} }, 4000);
     try { T = TOPS_TOWN_SCENE.mount(root, api); } catch (e) { console.warn('town mount', e); LOG('town_err', { m: String(e && e.message).slice(0, 80) }); try { HOST.remove(); } catch (x) {} HOST = null; T = null; return false; }
     coverOn(true); LOG('town_open', { why, lv: w.level, wk: w.week, back: bk ? bk.v : null }); return true;
   }
@@ -89,12 +94,23 @@
   if (typeof menuCovers === 'function') { const _mc = menuCovers; menuCovers = function (now) { if (T) return true; return _mc.apply(this, arguments); }; }
   // a match always starts without the town
   if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { close('match'); return _bm.apply(this, arguments); }; }
-  // the landing: the menus opening on the Circuit open the street over them, unless you came to the menus from the town
+  // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.
+  // After that the menus are yours (Store and back, Locker and back don't bring the street back); the Town tab does. A match played
+  // without the page reset (reset off) lands you back on the street too: the door you left is waiting in sessionStorage.
   const app = () => document.getElementById('rbApp');
-  let wasOpen = false;
-  setInterval(() => { try { const a = app(), vis = !!a && !a.hidden; if (vis && !wasOpen && !menusChosen && !T) open('landing'); if (!vis) menusChosen = false; wasOpen = vis; } catch (e) {} }, 250);
-  // a Town tab at the front of the menu tabs
-  try { const UI = window.TOPS_S3UI; if (UI && Array.isArray(UI.TABS) && !UI.TABS.some(t => t[0] === 'town')) UI.TABS.unshift(['town', 'Town']); } catch (e) {}
-  document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('#rbTabs [data-t="town"]'); if (!b) return; ev.stopImmediatePropagation(); ev.preventDefault(); menusChosen = false; open('tab'); }, true);
+  const backDue = () => { try { return !!sessionStorage.getItem(BACKK); } catch (e) { return false; } };
+  let wasOpen = false, landed = false;
+  setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
+    if (vis && !wasOpen && !T && (!landed || backDue())) { if (open('landing')) landed = true; else if (open.w) return; }
+    wasOpen = vis; } catch (e) {} }, 250);
+  // the way back to the street from the menus: a Town button at the front of the menus' header (a sixth tab doesn't fit a phone)
+  const css = document.createElement('style');
+  css.textContent = '#rbApp .rb-hd #s4TownBtn{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:5px;height:32px;margin:0 10px 0 0;padding:0 11px 0 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.06);color:inherit;font:800 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}#rbApp #s4TownBtn svg{flex:none;width:16px;height:16px;margin:0}#rbApp #s4TownBtn:active{background:rgba(255,255,255,.14)}';
+  document.head.appendChild(css);
+  const HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>';
+  function townBtn() { const a = app(), hd = a && a.querySelector('.rb-hd'); if (!hd || hd.querySelector('#s4TownBtn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 's4TownBtn'; b.setAttribute('aria-label', 'Back to Tūī Downs'); b.innerHTML = HOUSE + 'Town';
+    b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); open('button'); }); hd.insertBefore(b, hd.firstChild); }
+  setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { open, close, isOpen: () => !!T, handle: () => T };
 })();

@@ -60,15 +60,26 @@ if __name__ == '__main__':
     h = combined()
     if len(sys.argv) > 1 and sys.argv[1] == '--combined':
         open(sys.argv[2], 'w', encoding='utf-8').write(h); print('combined', len(h) // 1000, 'KB'); sys.exit(0)
-    sys.path.insert(0, HERE)
+    sys.dont_write_bytecode = True; sys.path.insert(0, HERE)
     import patch_engine
     js, files = patch_engine.make(h, json.load(open(os.path.join(SRC, 'town_assets.json'))))
     os.makedirs(os.path.dirname(OUT_JS), exist_ok=True)
     open(OUT_JS, 'w', encoding='utf-8').write(js)
     # assets: Director's packs + the card images
     if os.path.isdir(OUT_ASSETS): shutil.rmtree(OUT_ASSETS)
-    shutil.copytree(os.path.join(SRC, 'art'), os.path.join(OUT_ASSETS, 'art'))
+    # slice 1 ships what the street draws: the town packs, the car/props sheet and the shack (everyone's home until the home ladder,
+    # slice 3, brings the other tiers and the interiors). Director's pack JSON is already baked into the script.
+    keep = lambda rel: re.fullmatch(r'town_[a-z_]+\.webp|home/home_props\.webp|home/home_ext_shack\.webp', rel)
+    for d, _, fs in os.walk(os.path.join(SRC, 'art')):
+        for f in fs:
+            rel = os.path.relpath(os.path.join(d, f), os.path.join(SRC, 'art')).replace(os.sep, '/')
+            if keep(rel): q = os.path.join(OUT_ASSETS, 'art', rel); os.makedirs(os.path.dirname(q), exist_ok=True); shutil.copy2(os.path.join(d, f), q)
     for rel, data in files.items():
         p = os.path.join(OUT_ASSETS, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(data)
+    # s3/manifest.json is the one list of shipped S3 files (tests/asset-refs.js): the town's entries follow what was written
+    mp = os.path.join(ROOT, 's3', 'manifest.json'); man = json.load(open(mp))
+    man['files'] = sorted([f for f in man['files'] if not f.startswith('s3/town/')] +
+                          [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for d, _, fs in os.walk(OUT_ASSETS) for f in fs])
+    open(mp, 'w').write(json.dumps(man, indent=1) + '\n')
     n = sum(len(fs) for _, _, fs in os.walk(OUT_ASSETS))
     print(f'tc/town.js {len(js) // 1000} KB · s3/town {n} files')
