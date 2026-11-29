@@ -197,7 +197,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       const p = _img.apply(this, arguments); if (!/plates\/pub_walk\./.test(String(url))) return p; const ph = wall()[0]; if (!ph || !ph.img) return p;
       return p.then(u => Promise.all([loadImg(u), loadImg(ph.img)]).then(([pl, im]) => { const c = document.createElement('canvas'); c.width = pl.width; c.height = pl.height; const x = c.getContext('2d'); x.drawImage(pl, 0, 0);
         const k = pl.width / 720; drawFramed(x, im, { x: SLOT.x * k, y: SLOT.y * k, w: SLOT.w * k, h: SLOT.h * k }, true);
-        return new Promise(res => c.toBlob(b => { if (!b) { res(u); return; } LOG('s4_wall', { n: wall().length }); res(URL.createObjectURL(b)); }, 'image/webp', .9)); }).catch(() => u));
+        return new Promise(res => c.toBlob(b => { if (!b) { res(u); return; } API._hung = (API._hung || 0) + 1; LOG('s4_wall', { n: wall().length }); res(URL.createObjectURL(b)); }, 'image/webp', .9)); }).catch(() => u));
     };
   }
   // during the ceremony the Pub plate is already on screen: hang the new photo on that texture straight away (one re-upload, same texture)
@@ -399,10 +399,10 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
     C.fpv0 = me.userData.fpv; me.userData.fpv = true;   /* the arm-clearance pass (v2PostClear) would push a hand at the face or a raised trophy away from the head; the ceremony's poses are placed by hand */
     C.act = clip(me, 'idle', false);   // under the disbelief; the fist pump comes at 'pump'
     try { if (window.TOPS_V3FLAG === true) { const Q = q(); Q.mood && Q.mood(me, 'celebrate'); } } catch (e) {}
-    const Q = q(); if (C.cfg.conf && !RM) { C.conf = confettiMake(C.cfg.conf, C.lv >= 6 ? [0xffd15c, 0xffffff, 0xd7232d, 0xffe9a8, 0xc9ced3] : [0xffffff, 0xd7232d, 0xffd15c, 0x9fc6ff]); Q.scene.add(C.conf); }
-    if (C.cfg.pyro && !RM) { C.pyro = pyroMake(1400); Q.scene.add(C.pyro); }
+    const Q = q(); if (C.cfg.conf && !RM) { C.conf = confettiMake(C.cfg.conf, C.lv >= 6 ? [0xffd15c, 0xffffff, 0xd7232d, 0xffe9a8, 0xc9ced3] : [0xffffff, 0xd7232d, 0xffd15c, 0x9fc6ff]); C.conf.name = 's4_confetti'; Q.scene.add(C.conf); }
+    if (C.cfg.pyro && !RM) { C.pyro = pyroMake(1400); C.pyro.name = 's4_pyro'; Q.scene.add(C.pyro); }
     if (C.cfg.kind === 'pub') { C.pint = (st && st.pint) || null; if (C.pint && st.grp.parent) st.grp.parent.attach(C.pint); }   // his pint, in hand from the cut
-    try { const tint = C.cfg.kind === 'pub' ? '34,14,4' : C.lv >= 6 ? '12,6,22' : '10,10,14'; C.shadow = new T.Group(); const a = blob(tint, .62); a.scale.set(.95, .62, 1); a.position.set(C.H.x, .006, C.H.z); C.shadow.add(a);
+    try { const tint = C.cfg.kind === 'pub' ? '34,14,4' : C.lv >= 6 ? '12,6,22' : '10,10,14'; C.shadow = new T.Group(); C.shadow.name = 's4_shadow'; const a = blob(tint, .62); a.scale.set(.95, .62, 1); a.position.set(C.H.x, .006, C.H.z); C.shadow.add(a);
       if (st) { const b2 = blob(tint, .5); b2.scale.set(.62, .5, 1); b2.position.set(st.grp.position.x, .005, st.grp.position.z); C.shadow.add(b2); } Q.scene.add(C.shadow); } catch (e) {}
     if (C.cfg.kind === 'palace' && !RM) C.ov.classList.add('dim');   // the Palace goes dark around the champion until the lift
   }
