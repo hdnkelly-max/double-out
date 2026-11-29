@@ -1,0 +1,368 @@
+{
+ "vp": "360x780",
+ "qs": "?s4=1",
+ "loadS": 4.2,
+ "signIn": "skipped (Google, not testable headless): counted as 1 tap + the Google sheet",
+ "steps": [
+  {
+   "t": 10.7,
+   "screen": "title",
+   "heads": [
+    "A NEW SEASON. A NEW CAREER."
+   ],
+   "buttons": [
+    "START YOUR CAREER"
+   ],
+   "tap": "START YOUR CAREER",
+   "shot": "00.jpg"
+  },
+  {
+   "t": 18.2,
+   "screen": "creator",
+   "heads": [],
+   "buttons": [
+    "LOOK",
+    "DARTS",
+    "GAME",
+    "Ray The Veteran",
+    "Kai The Young Gun",
+    "Tama The Bruiser",
+    "Dazza The Showman",
+    "Mia The Ace",
+    "#f1c9a5",
+    "#e8b08a"
+   ],
+   "tap": "swipe up (looking for THAT'S ME)",
+   "shot": "01.jpg",
+   "stuck": "main button off screen: THAT'S ME"
+  },
+  {
+   "t": 22.2,
+   "screen": "creator",
+   "heads": [],
+   "buttons": [
+    "#f1c9a5",
+    "#e8b08a",
+    "#e2a17e",
+    "#c98e64",
+    "#a8693f",
+    "#7f4d30",
+    "#6a4330",
+    "SLIM",
+    "STANDARD",
+    "BIG"
+   ],
+   "tap": "swipe up (looking for THAT'S ME)",
+   "shot": "02.jpg",
+   "stuck": "main button off screen: THAT'S ME"
+  },
+  {
+   "t": 26.3,
+   "screen": "creator",
+   "heads": [],
+   "buttons": [
+    "SLIM",
+    "STANDARD",
+    "BIG",
+    "MUSCLE",
+    "FEMALE",
+    "SHORT",
+    "BUZZ",
+    "QUIFF",
+    "CURLY",
+    "MULLET"
+   ],
+   "tap": "THAT'S ME",
+   "shot": "03.jpg"
+  },
+  {
+   "t": 30.9,
+   "screen": "msg",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "04.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 35.2,
+   "screen": "msg",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "05.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 39.5,
+   "screen": "msg",
+   "heads": [],
+   "buttons": [
+    "YEAH GO ON, I'M IN",
+    "WHAT TIME?"
+   ],
+   "tap": "YEAH GO ON, I'M IN",
+   "shot": "06.jpg"
+  },
+  {
+   "t": 46.8,
+   "screen": "+MATCH",
+   "heads": [],
+   "buttons": [
+    "MENU",
+    "Hold to pull"
+   ],
+   "tap": "FIRST MATCH (timer stops)",
+   "shot": "07.jpg"
+  },
+  {
+   "t": 221.6,
+   "screen": "result",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "You Lv 3",
+    "Menu",
+    "CONTINUE"
+   ],
+   "tap": "CONTINUE",
+   "shot": "08.jpg"
+  },
+  {
+   "t": 225.8,
+   "screen": "perk",
+   "heads": [
+    "LEVEL UP"
+   ],
+   "buttons": [
+    "SCORING 20 +6 Spread 10.5 → 10.3 mm",
+    "FINISHING 20 +6 Spread on doubles 10.5 → 10.3 mm",
+    "CONTROL 20 +6 Sway 34 → 32 mm",
+    "RHYTHM 20 +6 Perfect window 15 → 15.3 ms",
+    "COMPOSURE 20 +6 Pressure felt 100% → 89%",
+    "LATER"
+   ],
+   "tap": "SCORING 20 +6 Spread 10.5 → 10.3 mm",
+   "shot": "09.jpg"
+  },
+  {
+   "t": 230.8,
+   "screen": "perk",
+   "heads": [
+    "LEVEL UP"
+   ],
+   "buttons": [
+    "SCORING 26 +6 Spread 10.3 → 10.1 mm",
+    "FINISHING 20 +6 Spread on doubles 10.5 → 10.3 mm",
+    "CONTROL 20 +6 Sway 34 → 32 mm",
+    "RHYTHM 20 +6 Perfect window 15 → 15.3 ms",
+    "COMPOSURE 20 +6 Pressure felt 100% → 89%",
+    "LATER"
+   ],
+   "tap": "SCORING 26 +6 Spread 10.3 → 10.1 mm",
+   "shot": "10.jpg"
+  },
+  {
+   "t": 238.6,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "YOU PUB · WEEK 1 3",
+    "Menu",
+    "CIRCUIT",
+    "MONEY",
+    "SHOP",
+    "LOCKER",
+    "PRACTICE",
+    "PLAYING NOW",
+    "RESULTS"
+   ],
+   "tap": "WALK ON Semi-final · best of 3",
+   "shot": "11.jpg"
+  },
+  {
+   "t": 240.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": "swipe up (looking for NEXT UNLOCK · LEVEL 4 CASH BON)",
+   "shot": "12.jpg",
+   "stuck": "main button off screen: NEXT UNLOCK · LEVEL 4 CASH BON"
+  },
+  {
+   "t": 242.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "13.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 245.3,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "14.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 247.5,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "CONTINUE · 2 LEFT",
+    "Open later"
+   ],
+   "tap": "CONTINUE · 2 LEFT",
+   "shot": "15.jpg"
+  },
+  {
+   "t": 249.6,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "16.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 251.7,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "17.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 253.4,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "CONTINUE · 1 LEFT",
+    "Open later"
+   ],
+   "tap": "CONTINUE · 1 LEFT",
+   "shot": "18.jpg"
+  },
+  {
+   "t": 255.4,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "19.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 258,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "20.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 260.4,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "DONE"
+   ],
+   "tap": "DONE",
+   "shot": "21.jpg"
+  },
+  {
+   "t": 262.5,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "DONE"
+   ],
+   "tap": "DONE",
+   "shot": "22.jpg"
+  },
+  {
+   "t": 264.5,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "YOU PUB · WEEK 1 3",
+    "Menu",
+    "CIRCUIT",
+    "MONEY",
+    "SHOP",
+    "LOCKER",
+    "PRACTICE",
+    "PLAYING NOW",
+    "RESULTS"
+   ],
+   "tap": "WALK ON Semi-final · best of 3",
+   "shot": "23.jpg"
+  },
+  {
+   "t": 269,
+   "screen": "title",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "24.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 281.9,
+   "screen": "hub",
+   "heads": [
+    "START HERE"
+   ],
+   "buttons": [
+    "0 PTS TOPS PUB · WK 1",
+    "START HERE League nightNow Kauri Arms · tap to walk",
+    "Circuit",
+    "LEAGUE NIGHT Playing now · Kauri Arms ›",
+    "RSA",
+    "BET",
+    "HOME",
+    "Arena"
+   ],
+   "tap": "START HERE League nightNow Kauri Arms · ",
+   "shot": "25.jpg"
+  },
+  {
+   "t": 289.4,
+   "screen": "+MATCH",
+   "heads": [],
+   "buttons": [
+    "MENU",
+    "Aim on the board · then hold here"
+   ],
+   "tap": "SECOND MATCH (after the town)",
+   "shot": "26.jpg"
+  }
+ ],
+ "swipes": 3,
+ "firstMatchS": 46.8,
+ "firstMatchTaps": 5,
+ "lessonInFirst": false,
+ "seg2T0": 219.7,
+ "seg2Taps0": 5,
+ "secondMatchS": 69.7,
+ "secondMatchTaps": 17,
+ "taps": 22,
+ "totalS": 289.4,
+ "pageErrors": [],
+ "n404": []
+}

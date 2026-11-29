@@ -1,0 +1,339 @@
+{
+ "vp": "390x844",
+ "qs": "?s4=1",
+ "loadS": 3.7,
+ "signIn": "skipped (Google, not testable headless): counted as 1 tap + the Google sheet",
+ "steps": [
+  {
+   "t": 10.8,
+   "screen": "title",
+   "heads": [
+    "A NEW SEASON. A NEW CAREER."
+   ],
+   "buttons": [
+    "START YOUR CAREER"
+   ],
+   "tap": "START YOUR CAREER",
+   "shot": "00.jpg"
+  },
+  {
+   "t": 18.2,
+   "screen": "creator",
+   "heads": [],
+   "buttons": [
+    "LOOK",
+    "DARTS",
+    "GAME",
+    "Ray The Veteran",
+    "Kai The Young Gun",
+    "Tama The Bruiser",
+    "Dazza The Showman",
+    "Mia The Ace",
+    "#f1c9a5",
+    "#e8b08a"
+   ],
+   "tap": "swipe up (looking for THAT'S ME)",
+   "shot": "01.jpg",
+   "stuck": "main button off screen: THAT'S ME"
+  },
+  {
+   "t": 22,
+   "screen": "creator",
+   "heads": [],
+   "buttons": [
+    "#f1c9a5",
+    "#e8b08a",
+    "#e2a17e",
+    "#c98e64",
+    "#a8693f",
+    "#7f4d30",
+    "#6a4330",
+    "SLIM",
+    "STANDARD",
+    "BIG"
+   ],
+   "tap": "THAT'S ME",
+   "shot": "02.jpg"
+  },
+  {
+   "t": 27.4,
+   "screen": "msg",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "03.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 32.3,
+   "screen": "msg",
+   "heads": [],
+   "buttons": [
+    "YEAH GO ON, I'M IN",
+    "WHAT TIME?"
+   ],
+   "tap": "YEAH GO ON, I'M IN",
+   "shot": "04.jpg"
+  },
+  {
+   "t": 40,
+   "screen": "+MATCH",
+   "heads": [],
+   "buttons": [
+    "MENU",
+    "Hold to pull"
+   ],
+   "tap": "FIRST MATCH (timer stops)",
+   "shot": "05.jpg"
+  },
+  {
+   "t": 235.3,
+   "screen": "result",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "You Lv 3",
+    "Menu",
+    "CONTINUE"
+   ],
+   "tap": "CONTINUE",
+   "shot": "06.jpg"
+  },
+  {
+   "t": 239.2,
+   "screen": "perk",
+   "heads": [
+    "LEVEL UP"
+   ],
+   "buttons": [
+    "SCORING 20 +6 Spread 10.5 → 10.3 mm",
+    "FINISHING 20 +6 Spread on doubles 10.5 → 10.3 mm",
+    "CONTROL 20 +6 Sway 34 → 32 mm",
+    "RHYTHM 20 +6 Perfect window 15 → 15.3 ms",
+    "COMPOSURE 20 +6 Pressure felt 100% → 89%",
+    "LATER"
+   ],
+   "tap": "SCORING 20 +6 Spread 10.5 → 10.3 mm",
+   "shot": "07.jpg"
+  },
+  {
+   "t": 244,
+   "screen": "perk",
+   "heads": [
+    "LEVEL UP"
+   ],
+   "buttons": [
+    "SCORING 26 +6 Spread 10.3 → 10.1 mm",
+    "FINISHING 20 +6 Spread on doubles 10.5 → 10.3 mm",
+    "CONTROL 20 +6 Sway 34 → 32 mm",
+    "RHYTHM 20 +6 Perfect window 15 → 15.3 ms",
+    "COMPOSURE 20 +6 Pressure felt 100% → 89%",
+    "LATER"
+   ],
+   "tap": "SCORING 26 +6 Spread 10.3 → 10.1 mm",
+   "shot": "08.jpg"
+  },
+  {
+   "t": 250,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "YOU PUB · WEEK 1 3",
+    "Menu",
+    "CIRCUIT",
+    "MONEY",
+    "SHOP",
+    "LOCKER",
+    "PRACTICE",
+    "PLAYING NOW",
+    "RESULTS"
+   ],
+   "tap": "WALK ON Semi-final · best of 3",
+   "shot": "09.jpg"
+  },
+  {
+   "t": 252.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": "swipe up (looking for NEXT UNLOCK · LEVEL 4 CASH BON)",
+   "shot": "10.jpg",
+   "stuck": "main button off screen: NEXT UNLOCK · LEVEL 4 CASH BON"
+  },
+  {
+   "t": 254.6,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "11.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 256.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "12.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 258.9,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "CONTINUE · 2 LEFT",
+    "Open later"
+   ],
+   "tap": "CONTINUE · 2 LEFT",
+   "shot": "13.jpg"
+  },
+  {
+   "t": 260.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "14.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 262.8,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "15.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 264.5,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "CONTINUE · 1 LEFT",
+    "Open later"
+   ],
+   "tap": "CONTINUE · 1 LEFT",
+   "shot": "16.jpg"
+  },
+  {
+   "t": 266.3,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "Open later"
+   ],
+   "tap": null,
+   "shot": "17.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 268.3,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "18.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 270,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "DONE"
+   ],
+   "tap": "DONE",
+   "shot": "19.jpg"
+  },
+  {
+   "t": 271.9,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "DONE"
+   ],
+   "tap": "DONE",
+   "shot": "20.jpg"
+  },
+  {
+   "t": 273.7,
+   "screen": "hub",
+   "heads": [],
+   "buttons": [
+    "TOWN",
+    "YOU PUB · WEEK 1 3",
+    "Menu",
+    "CIRCUIT",
+    "MONEY",
+    "SHOP",
+    "LOCKER",
+    "PRACTICE",
+    "PLAYING NOW",
+    "RESULTS"
+   ],
+   "tap": "WALK ON Semi-final · best of 3",
+   "shot": "21.jpg"
+  },
+  {
+   "t": 279.6,
+   "screen": "title",
+   "heads": [],
+   "buttons": [],
+   "tap": null,
+   "shot": "22.jpg",
+   "stuck": "no obvious button"
+  },
+  {
+   "t": 291.4,
+   "screen": "hub",
+   "heads": [
+    "START HERE"
+   ],
+   "buttons": [
+    "0 PTS TOPS PUB · WK 1",
+    "START HERE League nightNow Kauri Arms · tap to walk",
+    "Circuit",
+    "LEAGUE NIGHT Playing now · Kauri Arms ›",
+    "RSA",
+    "BET",
+    "HOME",
+    "Arena"
+   ],
+   "tap": "START HERE League nightNow Kauri Arms · ",
+   "shot": "23.jpg"
+  },
+  {
+   "t": 298,
+   "screen": "+MATCH",
+   "heads": [],
+   "buttons": [
+    "MENU",
+    "Opponent throwing"
+   ],
+   "tap": "SECOND MATCH (after the town)",
+   "shot": "24.jpg"
+  }
+ ],
+ "swipes": 2,
+ "firstMatchS": 40,
+ "firstMatchTaps": 4,
+ "lessonInFirst": false,
+ "seg2T0": 233.6,
+ "seg2Taps0": 4,
+ "secondMatchS": 64.4,
+ "secondMatchTaps": 17,
+ "taps": 21,
+ "totalS": 298,
+ "pageErrors": [],
+ "n404": []
+}
