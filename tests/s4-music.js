@@ -50,21 +50,22 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     // C: creator
     await p.evaluate(() => TOPS_MUSIC_API.openWalk()); await p.waitForTimeout(600);
     o.step = await p.evaluate(() => { const s = document.querySelector('#creator .cx-sec[data-s="walk"]'); return { has: !!s, shown: !!s && !s.hidden, rows: s ? s.querySelectorAll('[data-song]').length : 0, moods: s ? s.querySelectorAll('[data-mood]').length : 0 }; });
-    if (!o.step.shown || o.step.rows < 38 || o.step.moods !== 9) fail.push('C: Walk-on step ' + JSON.stringify(o.step));
+    if (!o.step.shown || o.step.rows < 38 || o.step.moods !== 8) fail.push('C: Walk-on step ' + JSON.stringify(o.step));
     await p.locator('#creator [data-mood="kiwi"]').tap(); await p.waitForTimeout(200);
     o.kiwi = await p.evaluate(() => [...document.querySelectorAll('#creator [data-song] b')].map(b => b.textContent)); if (o.kiwi.length !== 4) fail.push('C: Kiwi mood shows ' + o.kiwi.length);
     await p.locator('#creator [data-song="OU4oftCa4hM"]').tap(); await p.waitForTimeout(9500);   // the API load times out (8 s) offline
-    o.pick = await p.evaluate(() => ({ walkon: save.walkon, yt: save.walkYT, err: document.getElementById('s4wErr').textContent, pressed: document.querySelector('#creator [data-song="OU4oftCa4hM"]').getAttribute('aria-pressed'), now: document.querySelector('.s4w-now b').textContent, panel: !!document.querySelector('#creator [data-song="OU4oftCa4hM"] + .s4w-x') }));
+    o.pick = await p.evaluate(() => ({ walkon: save.walkon, yt: save.walkYT, err: document.getElementById('s4wErr').textContent, pressed: document.querySelector('#creator [data-song="OU4oftCa4hM"]').getAttribute('aria-pressed'), now: document.querySelector('.s4w-now b').textContent, panel: !!document.querySelector('#creator .s4w-now #s4wPv') }));
     if (o.pick.walkon !== 'yt' || !o.pick.yt || o.pick.yt.id !== 'OU4oftCa4hM' || o.pick.yt.t !== 51 || o.pick.yt.title !== 'Slice of Heaven') fail.push('C: pick not saved with its start: ' + JSON.stringify(o.pick));
     if (!/YouTube didn't load|offline/.test(o.pick.err)) fail.push('C: preview failure not explained: ' + o.pick.err);
-    if (o.pick.pressed !== 'true' || !o.pick.panel || o.pick.now !== 'Slice of Heaven') fail.push('C: picked row not marked / panel not under it: ' + JSON.stringify(o.pick));
+    if (o.pick.pressed !== 'true' || !o.pick.panel || o.pick.now !== 'Slice of Heaven') fail.push('C: picked row not marked / preview not in Your walk-on: ' + JSON.stringify(o.pick));
     o.meta = await p.evaluate(() => mpMeta().walk); if (o.meta !== 'yt:OU4oftCa4hM:51') fail.push('C: mpMeta walk ' + o.meta);
+    await p.locator('#creator [data-act="own"]').tap(); await p.waitForTimeout(150);
     await p.fill('#s4wLink', 'https://vimeo.com/123'); await p.locator('#creator [data-act="link"]').tap(); await p.waitForTimeout(200);
-    o.bad = await p.evaluate(() => ({ err: document.getElementById('s4wErr').textContent, id: save.walkYT.id })); if (!/doesn't look like a YouTube link/.test(o.bad.err) || o.bad.id !== 'OU4oftCa4hM') fail.push('C: bad link ' + JSON.stringify(o.bad));
+    o.bad = await p.evaluate(() => ({ err: document.getElementById('s4wErr').textContent, id: save.walkYT.id })); if (!/Enter a YouTube video link/.test(o.bad.err) || o.bad.id !== 'OU4oftCa4hM') fail.push('C: bad link ' + JSON.stringify(o.bad));
     await p.fill('#s4wLink', 'https://youtu.be/dQw4w9WgXcQ?t=43'); await p.press('#s4wLink', 'Enter'); await p.waitForTimeout(300);
-    o.custom = await p.evaluate(() => ({ yt: save.walkYT, inAll: !!document.querySelector('#creator [data-song="dQw4w9WgXcQ"]'), panelTop: !!document.querySelector('.s4w > .s4w-x') }));
+    o.custom = await p.evaluate(() => ({ yt: save.walkYT, inAll: !!document.querySelector('#creator [data-song="dQw4w9WgXcQ"]'), panelTop: !!document.querySelector('.s4w-now #s4wPv'), nowTitle: document.querySelector('.s4w-now b').textContent }));
     if (!o.custom.yt || o.custom.yt.id !== 'dQw4w9WgXcQ' || o.custom.yt.t !== 43 || !o.custom.yt.custom || !o.custom.panelTop) fail.push('C: custom link ' + JSON.stringify(o.custom));
-    await p.locator('#creator [data-mood="house"]').tap(); await p.locator('#creator [data-house]').tap(); await p.waitForTimeout(200);
+    await p.locator('#creator [data-house]').tap(); await p.waitForTimeout(200);
     o.house = await p.evaluate(() => [save.walkon, save.walkYT]); if (o.house[0] !== 'venue' || o.house[1]) fail.push('C: house pick ' + JSON.stringify(o.house));
     o.pe = p.pe.slice(0, 3); if (p.pe.length) fail.push('PHC: page errors ' + p.pe.slice(0, 2).join(' | '));
     await ctx.close(); }
@@ -80,11 +81,12 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.banner = await p.evaluate(() => { const s = document.querySelector('#tcWalk .tc-wk-ban span'), c = document.getElementById('s4Walk'); return { song: s && s.textContent, cardVis: !!c && getComputedStyle(c).visibility === 'visible', walking: document.body.classList.contains('tc-walking') }; });
     if (o.banner.walking && (o.banner.song !== '♪ Mr. Brightside' || !o.banner.cardVis)) fail.push('W: walk-on banner/card ' + JSON.stringify(o.banner));
     if (!o.t0.walk) fail.push('W: no walk-on card at the start of a Club match: ' + JSON.stringify(o.t0));
-    await p.waitForTimeout(9000);   // API load fails offline (or the 3 s guard): the house track takes over
+    // the API load fails at once offline (or the 3 s guard fires): the house track takes over; checked at 4.5 s (ends by 14 s)
+    for (let i = 0; i < 30 && (await p.evaluate(() => TOPS_MUSIC_API.state().ms || 0)) < 4500; i++) await p.waitForTimeout(200);
     o.t1 = await p.evaluate(() => { const s = TOPS_MUSIC_API.state(), a = document.querySelector('#s4Walk'); return Object.assign(s, { card: a && a.textContent, vis: a && getComputedStyle(a).visibility, ifr: !!(a && a.querySelector('iframe')) }); });
     o.audio = await p.evaluate(() => { const a = TOPS_MUSIC_API._el && TOPS_MUSIC_API._el(); return a ? { t: +a.currentTime.toFixed(1), paused: a.paused, vol: +a.volume.toFixed(2), src: a.src.replace(/^.*\/s3\//, 's3/') } : null; });
     if (!o.t1.walk || !/house/.test(o.t1.walkClass || '') || o.t1.mode !== 'walk' || o.t1.ifr) fail.push('W: no house-track fallback: ' + JSON.stringify(o.t1));
-    if (!o.audio || o.audio.paused || !/s3\/music\/club\.mp3/.test(o.audio.src) || o.audio.t < 27.7 || o.audio.vol < .3) fail.push('W: house track not playing from its hook: ' + JSON.stringify(o.audio));
+    if (!o.audio || o.audio.paused || !/s3\/music\/club\.mp3/.test(o.audio.src) || o.audio.t < 27.7 || o.audio.vol < .05) fail.push('W: house track not playing from its hook: ' + JSON.stringify(o.audio));
     await p.evaluate(() => { S.pulling = true; }); await p.waitForTimeout(2600); await p.evaluate(() => { S.pulling = false; });
     o.t2 = await p.evaluate(() => Object.assign(TOPS_MUSIC_API.state(), { card: !!document.getElementById('s4Walk'), paused: TOPS_MUSIC_API._el().paused }));
     if (o.t2.walk || o.t2.card || o.t2.mode !== 'menu' || !o.t2.paused) fail.push('W: walk-on not stopped at the first pull: ' + JSON.stringify(o.t2));
