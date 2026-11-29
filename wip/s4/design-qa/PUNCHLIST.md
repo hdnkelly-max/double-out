@@ -15,10 +15,10 @@
 ## Punch list, worst first
 | # | P | Screen | Gap | Fix |
 |---|---|---|---|---|
-| 1 | **P1** | Title @390×844 | The three mode tiles are **absolutely placed at the top over the logo**, with no art. **Your player figure is missing.** The `How to throw · Guest · Credits` row is missing. 360×740 is correct. | Same layout as 360: tiles under NEW CAREER in normal flow; figure between the logo and the button. Check the tall-phone media query. |
-| 2 | **P1** | Menu sheet | Five **`Test:` developer switches** plus an empty dashed row show to players under the main rows. | The design had them dev-only. Show them only with `?dev=1` (or `save.dev`). |
-| 3 | **P1** | Match bug (all levels) | The opponent's name is **truncated to "PLUMBER"**. The design shows the display name ("PETE THE PLUMBER"). | Use the display name; up to about 16 chars fits at 390 and 360. If longer, use the first name ("PETE"), never the last word. |
-| 4 | **P1** | Title footer | Reads **`TOPS V4.44 · SEASON 3`** under the S4 flag. | `Season 4`, and read the version from `version.json`. |
+| 1 | **P1** | Menu sheet | Five **`Test:` developer switches** plus an empty dashed row show to players under the main rows. | The design had them dev-only. Show them only with `?dev=1` (or `save.dev`). |
+| 2 | **P1** | Match bug (all levels) | The opponent's name is **truncated to "PLUMBER"**. The design shows the display name ("PETE THE PLUMBER"). | Use the display name; up to about 16 chars fits at 390 and 360. If longer, use the first name ("PETE"), never the last word. |
+| 3 | **P1** | Title footer | Reads **`TOPS V4.44 · SEASON 3`** under the S4 flag. | `Season 4`, and read the version from `version.json`. |
+| 4 | P2 | Title @390×844, first ~2 s | For about 2 s after `showTitle()`, the three mode tiles **flash absolutely at the top over the logo** without art, and the figure and the `How to throw · Credits` row are missing. It settles by 4 s (`z_title_390_settled.jpg` is right). Players see the flash on every title open. | Keep the tiles in normal flow from the first paint (`.tl` is `position:absolute` until the art loads). Reserve the figure's box so nothing jumps. |
 | 5 | P2 | Town door cards (all 7) | **Off-system type:** card titles use the old S3 heavy italic (KAURI ARMS, TAB, GOLDEN FRY, RUN-DOWN SHACK) and tile titles use Inter caps. Every other S4 surface uses Bebas. | Card title `--hd` Bebas 40/.9; tile titles Bebas 21 with Inter 11.5 subs (as the hub rows); the kicker chip as now. |
 | 6 | P2 | Dairy door | **No header art** (every other door has some). A text line, a single tile and OK: it reads as unfinished. | Art header like the others (Director's dairy art, or the facade crop meanwhile); `Pie and a Coke` as a full-width row; drop OK (the ✕ closes). |
 | 7 | P2 | Pub door (Kauri Arms) | **One tile in a 2-column grid** (The Circuit), leaving a dead half. | Make it a full-width row, or pair it with `Form guide` / `Honours` like the TAB card. |
