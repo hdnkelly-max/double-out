@@ -142,6 +142,26 @@
         chips = b.querySelector('.rb-chips'), best = chips ? [...chips.children].map(x => x.textContent.trim()).join(' · ') : '';
       b.className = 's4h-drill' + (xp && i === 0 ? ' xp' : ''); b.innerHTML = `<span class="s4h-dic">${DICON[kick] || DICON.Finishing}</span><span class="s4h-dtx"><span class="s4h-k">${esc(kick)}${xp && i === 0 ? '<i class="s4h-xpk">Earns XP</i>' : ''}</span><b>${esc(n)}</b><span>${esc(line.replace(/^\d+ darts\.\s*/, ''))}</span>${best ? `<em>${esc(best)}</em>` : ''}</span>${PLAY}`; }); }
 
+  /* ---------- Shop and Locker (piece 3): rb.js draws them; reshape in place, every button keeps its own handler ----------
+     Kit is looks only (Career, item 9: TOPS_KIT_NEUTRAL), so the copy says so; the words only change when that rule is on. */
+  const neutral = () => !!window.TOPS_KIT_NEUTRAL;
+  function shopShape() { const scr = document.querySelector('#rbMain .rb-scr'), th = scr && scr.querySelector('#rbThumbs'); if (!th || scr.dataset.s4h) return; scr.dataset.s4h = '1';
+    const hero = [...scr.children].find(e => e.classList.contains('rb-card') && e.querySelector('.rb-big')); if (hero) { hero.classList.add('s4h-shero'); const ch = hero.querySelector('.rb-chips'); if (ch) ch.classList.add('s4h-stag'); }
+    const grid = th.closest('.rb-card'); if (grid) { grid.classList.add('s4h-dcard'); const h = grid.querySelector('.rb-sh h3'); if (h) h.textContent = 'All darts'; }
+    th.classList.add('s4h-dgrid');
+    th.querySelectorAll('.rb-th[data-bid]').forEach(bt => { const x = (typeof BARRELS !== 'undefined' ? BARRELS : []).find(d => d.id === bt.dataset.bid); if (!x || bt.querySelector('.s4h-dn')) return;
+      const wt = (x.n.match(/(\d+)g$/) || [])[1], nm = x.n.replace(/ \d+g$/, '').replace(new RegExp('^' + (x.brand || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), '');
+      const sm = bt.querySelector('small'); const d = document.createElement('span'); d.className = 's4h-dn'; d.innerHTML = `<b>${esc(nm)}</b><span>${esc(x.brand || '')}${wt ? ' · ' + wt + ' g' : ''}</span>`; if (sm) sm.before(d); else bt.appendChild(d); });
+    const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same/i.test(e.textContent));
+    if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
+  function lockerShape() { const scr = document.querySelector('#rbMain .rb-scr'), hero = scr && scr.querySelector('#rbLkHero'); if (!hero || scr.dataset.s4h) return; scr.dataset.s4h = '1';
+    const hc = hero.closest('.rb-hero'); if (hc) hc.classList.add('s4h-lhero');
+    const ring = scr.querySelector('.rb-ring'), lv = ring && ring.closest('.rb-card'); if (lv) lv.classList.add('s4h-lvl');
+    const game = [...scr.querySelectorAll('.rb-card')].find(e => { const h = e.querySelector('.rb-sh h3'); return h && /your game/i.test(h.textContent); });
+    if (game) { game.classList.add('s4h-game'); game.querySelector('.rb-sh h3').textContent = 'How you throw';
+      const lab = game.querySelector('.rb-mlab'); if (lab && neutral()) { const cap = [...lab.children].map(x => x.textContent).find(x => /^Cap /.test(x)) || ''; lab.innerHTML = `<span>Your skill · grows with XP and practice</span><span>${esc(cap)}</span>`; } }
+    if (neutral()) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
+
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');
     const c = ST(), C = CI(), sub = $id('s4hSub');
@@ -151,7 +171,8 @@
     const b = $id('rbBank'); if (b && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', '<i aria-hidden="true"></i>');
     document.querySelectorAll('#rbTabs button[data-t]').forEach(x => { if (!x.querySelector('svg')) x.insertAdjacentHTML('afterbegin', ICON[x.dataset.t] || ''); });
     a.style.setProperty('--acc', ACC[c ? c.level : 0] || '#f2f2f2');
-    try { const sel = document.querySelector('#rbTabs [aria-selected="true"]'); if (sel && sel.dataset.t === 'practice') practice(); } catch (e) { console.warn('s4 hub practice', e); } }
+    try { const sel = document.querySelector('#rbTabs [aria-selected="true"]'), t = sel ? sel.dataset.t : ''; a.dataset.s4t = t;
+      if (t === 'practice') practice(); else if (t === 'shop') shopShape(); else if (t === 'locker') lockerShape(); } catch (e) { console.warn('s4 hub ' , e); } }
   const _wire = UI.wire;
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
   window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice };

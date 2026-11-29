@@ -77,13 +77,24 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       o.prac = await p.evaluate(() => ({ drills: document.querySelectorAll('.s4h-drill[data-drill]').length, old: document.querySelectorAll('button.rb-row[data-drill]').length, ids: [...document.querySelectorAll('.s4h-drill[data-drill]')].map(b => b.dataset.drill).join(',') }));
       if (!o.prac.drills || o.prac.old) fail.push('ON: Practice rows ' + JSON.stringify(o.prac));
       for (const t of ['money', 'shop', 'locker', 'practice']) { await p.evaluate(t => { const b = document.querySelector(`#rbTabs [data-t="${t}"]`); if (b) b.click(); }, t).catch(() => {}); await p.waitForTimeout(500); await shot(p, 'hub_' + t + '_390'); }
+      // piece 3: Shop (selected dart big, looks-only note, every dart in a two-column grid, tapping a tile still selects it) and Locker
+      await p.evaluate(() => document.querySelector('#rbTabs [data-t="shop"]').click()); await p.waitForTimeout(500);
+      o.shop = await p.evaluate(() => { const g = document.querySelector('.s4h-dgrid'), tiles = g ? [...g.querySelectorAll('.rb-th[data-bid]')] : [];
+        return { grid: !!g && getComputedStyle(g).display === 'grid', tiles: tiles.length, barrels: BARRELS.length, named: tiles.filter(t => t.querySelector('.s4h-dn b')).length, note: (document.querySelector('.s4h-note') || {}).textContent || '', neutral: !!window.TOPS_KIT_NEUTRAL, hero: (document.querySelector('.s4h-shero .rb-big') || {}).textContent || '' }; });
+      await p.evaluate(() => { const t = [...document.querySelectorAll('.s4h-dgrid .rb-th[data-bid]')].find(x => x.getAttribute('aria-pressed') !== 'true'); if (t) t.click(); }); await p.waitForTimeout(500);
+      o.shop.hero2 = await p.evaluate(() => (document.querySelector('.s4h-shero .rb-big') || {}).textContent || ''); o.shop.reshaped = await p.evaluate(() => !!document.querySelector('.s4h-dgrid .s4h-dn')); await shot(p, 'hub_shop_390_pick');
+      if (!o.shop.grid || o.shop.tiles !== o.shop.barrels || o.shop.named !== o.shop.tiles || (o.shop.neutral && !/Looks only/i.test(o.shop.note)) || !o.shop.hero || o.shop.hero2 === o.shop.hero || !o.shop.reshaped) fail.push('ON: Shop ' + JSON.stringify(o.shop));
+      await p.evaluate(() => document.querySelector('#rbTabs [data-t="locker"]').click()); await p.waitForTimeout(500);
+      o.locker = await p.evaluate(() => ({ hero: !!document.querySelector('.s4h-lhero'), lvl: !!document.querySelector('.s4h-lvl'), game: (document.querySelector('.s4h-game .rb-sh h3') || {}).textContent || null, kitWords: /from your kit/i.test((document.querySelector('.s4h-game') || {}).textContent || ''), lo: document.querySelectorAll('.s4h-lo').length, neutral: !!window.TOPS_KIT_NEUTRAL }));
+      if (!o.locker.hero || !o.locker.lvl || (o.locker.game !== null && o.locker.game !== 'How you throw') || (o.locker.neutral && (o.locker.kitWords || o.locker.lo !== 2))) fail.push('ON: Locker ' + JSON.stringify(o.locker)); await shot(p, 'hub_locker_390');
+      await p.evaluate(() => { const s = document.querySelector('#rbMain .rb-scr'); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(400); await shot(p, 'hub_locker_390_end');
       // a reshaped drill row still starts its drill (rb.js's own handler on the same button)
       await p.evaluate(() => document.querySelector('#rbTabs [data-t="practice"]').click()); await p.waitForTimeout(500);
       await p.evaluate(() => document.querySelector('.s4h-drill[data-drill]').click()); await p.waitForTimeout(2500);
       o.drill = await p.evaluate(() => ({ drill: !!(typeof S !== 'undefined' && S && S.drill), rb: !document.getElementById('rbApp').hidden }));
       if (!o.drill.drill) fail.push('ON: tapping a drill row did not start the drill ' + JSON.stringify(o.drill));
     }
-    if (W !== 390) for (const t of ['money', 'practice']) { // the piece 2 tabs at the narrow and wide sizes: nothing clipped, text not shrunk below 12 px in the money tiles
+    if (W !== 390) for (const t of ['money', 'practice', 'shop', 'locker']) { // the piece 2 tabs at the narrow and wide sizes: nothing clipped, text not shrunk below 12 px in the money tiles
       await p.evaluate(t => { const b = document.querySelector(`#rbTabs [data-t="${t}"]`); if (b) b.click(); }, t); await p.waitForTimeout(500); await shot(p, 'hub_' + t + '_' + W);
       const r = await p.evaluate(() => ({ wide: [...document.querySelectorAll('#rbApp *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1) && getComputedStyle(e).position !== 'fixed'; }).slice(0, 4).map(e => e.className || e.tagName),
         cut: [...document.querySelectorAll('.s4h-mt b, .s4h-dtx b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), cap: Math.min(99, ...[...document.querySelectorAll('.s4h-mt span')].map(e => parseFloat(getComputedStyle(e).fontSize))) }));
