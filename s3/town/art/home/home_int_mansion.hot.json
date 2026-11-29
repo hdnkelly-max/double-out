@@ -1,0 +1,34 @@
+{
+ "plate": "home_int_mansion.webp",
+ "note": "Hotspots on this plate, in % of its width (x, w, cx, rx) and height (y, h, cy, ry). A new plate ships with its own file (Engine, house hub).",
+ "spots": {
+  "board": {
+   "shape": "rect",
+   "x": 19,
+   "y": 36,
+   "w": 28,
+   "h": 19
+  },
+  "shelf": {
+   "shape": "rect",
+   "x": 79,
+   "y": 12,
+   "w": 18,
+   "h": 46
+  },
+  "cards": {
+   "shape": "rect",
+   "x": 22,
+   "y": 17,
+   "w": 22,
+   "h": 14
+  },
+  "phone": {
+   "shape": "ellipse",
+   "cx": 45,
+   "cy": 85,
+   "rx": 4,
+   "ry": 6
+  }
+ }
+}

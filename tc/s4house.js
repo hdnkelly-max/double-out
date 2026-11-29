@@ -24,9 +24,12 @@
   const H = window.TOPS_HOME, CI = () => window.TOPS_CIRCUIT, K = () => { try { const c = career(); return c && c.circuit; } catch (e) { return null; } };
   const STAGE = ['Run-down shack', 'Patched up', 'The do-up', 'Renovated', 'Extended', 'The showhome', 'The mansion'];
   // where each hotspot sits on a stage's plate (% of the 3:2 picture). Placeholder interiors for now (Director's same-plot set replaces them)
-  const SPOTS = { shack: { board: [38, 33], shelf: [85, 33], cards: [61, 17], phone: [13, 70] }, flat: { board: [37, 30], shelf: [81, 31], cards: [59, 15], phone: [10, 62] },
-    villa: { board: [33, 36], shelf: [79, 40], cards: [54, 20], phone: [12, 78] }, bungalow: { board: [36, 34], shelf: [89, 34], cards: [22, 32], phone: [13, 74] } };
-  const spotsFor = id => SPOTS[id] || SPOTS.bungalow;
+  /* where each interactive object sits on a stage's plate, in % of the plate: each plate ships its own home_int_<id>.hot.json next to it
+     (s3/town/art/home), so a new interior brings its own shapes. These are the same numbers, for the first paint before the file loads. */
+  const HOT = {"beach":{"board":{"shape":"ellipse","cx":33.7,"cy":37.5,"rx":7,"ry":10.5},"shelf":{"shape":"rect","x":71,"y":21,"w":20,"h":33},"cards":{"shape":"rect","x":47,"y":15,"w":22,"h":14},"phone":{"shape":"ellipse","cx":15,"cy":76,"rx":4,"ry":6}},"bungalow":{"board":{"shape":"ellipse","cx":36,"cy":36,"rx":8.5,"ry":12.5},"shelf":{"shape":"rect","x":79,"y":12,"w":18,"h":41},"cards":{"shape":"rect","x":12,"y":26,"w":22,"h":14},"phone":{"shape":"ellipse","cx":16,"cy":72,"rx":4,"ry":6}},"flat":{"board":{"shape":"ellipse","cx":37.5,"cy":33,"rx":8.5,"ry":12.5},"shelf":{"shape":"rect","x":74,"y":24,"w":17,"h":20},"cards":{"shape":"rect","x":48,"y":8,"w":22,"h":14},"phone":{"shape":"ellipse","cx":13,"cy":60,"rx":4,"ry":6}},"lifestyle":{"board":{"shape":"rect","x":23,"y":28,"w":24,"h":20},"shelf":{"shape":"rect","x":80,"y":20,"w":17,"h":40},"cards":{"shape":"rect","x":53,"y":11,"w":22,"h":14},"phone":{"shape":"ellipse","cx":14,"cy":80,"rx":4,"ry":6}},"mansion":{"board":{"shape":"rect","x":19,"y":36,"w":28,"h":19},"shelf":{"shape":"rect","x":79,"y":12,"w":18,"h":46},"cards":{"shape":"rect","x":22,"y":17,"w":22,"h":14},"phone":{"shape":"ellipse","cx":45,"cy":85,"rx":4,"ry":6}},"shack":{"board":{"shape":"ellipse","cx":38,"cy":35,"rx":9.5,"ry":14.5},"shelf":{"shape":"rect","x":74,"y":24,"w":19,"h":19},"cards":{"shape":"rect","x":50,"y":10,"w":22,"h":14},"phone":{"shape":"ellipse","cx":17,"cy":62,"rx":4,"ry":6}},"villa":{"board":{"shape":"ellipse","cx":33,"cy":38,"rx":5.5,"ry":8},"shelf":{"shape":"rect","x":72,"y":30,"w":15,"h":16},"cards":{"shape":"rect","x":43,"y":13,"w":22,"h":14},"phone":{"shape":"ellipse","cx":18,"cy":78,"rx":4,"ry":6}}};
+  const hotFor = id => HOT[id] || HOT.bungalow, HOTLOADED = {};
+  function loadHot(id) { if (HOTLOADED[id]) return; HOTLOADED[id] = 1; try { fetch(asset('s3/town/art/home/home_int_' + id + '.hot.json')).then(r => r.ok ? r.json() : null).then(j => {
+      if (j && j.spots && JSON.stringify(j.spots) !== JSON.stringify(HOT[id])) { HOT[id] = j.spots; const h = document.querySelector('#rbApp .s4hh'); if (h && h.dataset.home === id) render(); } }).catch(() => {}); } catch (e) {} }
   const IC = { phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
     board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
     shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4"/></svg>',
@@ -72,14 +75,21 @@
   // home visits (one per page load): the hotspot names show on the first two
   function visits() { if (!VIS) { let n = 0; try { n = (+localStorage.getItem('tops_s4hh_v') || 0) + 1; localStorage.setItem('tops_s4hh_v', String(n)); } catch (e) { n = 1; } VIS = n; } return VIS; }
   function house() {
-    const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = spotsFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
+    const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = hotFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
     const pl = asset(`s3/town/art/home/home_${IO === 'ext' ? 'ext' : 'int'}_${id}.webp`);
     let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), save.flight) || ''; } catch (e) {}
     if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), save.flight), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc();
-    // Hayden: not text heavy, nothing over the art. A hotspot is a small icon ring on its object; its name shows on your first two
-    // visits only (or while you hold it)
-    const spot = (k, lab, extra) => { const [x, y] = sp[k]; return `<button type="button" class="s4hh-sp s4hh-${k}" data-hh="${k}" aria-label="${lab}" style="left:${x}%;top:${y}%">${extra || ''}<span class="rg" aria-hidden="true">${IC[k]}</span><span class="lb" aria-hidden="true">${lab}</span></button>`; };
+    /* Hayden (30 Nov): no labels on the scene. Each object you can use glows softly around its own shape (a blurred warm rim, breathing
+       slowly); the button over it is invisible and carries the name for screen readers. A tiny name tag shows on your first visit (it
+       fades after 1.5 s) or while you hold the object. */
+    const box = o => o.shape === 'ellipse' ? { x: o.cx - o.rx, y: o.cy - o.ry, w: o.rx * 2, h: o.ry * 2 } : { x: o.x, y: o.y, w: o.w, h: o.h };
+    // every glow is a soft oval halo around the object's area (a shelf or a card wall too): never a box
+    const shape = (k, cls) => { const b = box(sp[k]), f = sp[k].shape === 'ellipse' ? 1 : .62; return `<ellipse class="${cls} g-${k}" cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" rx="${b.w / 2 * (f === 1 ? 1.06 : .86)}" ry="${b.h / 2 * (f === 1 ? 1.06 : .95)}"/>`; };
+    const KS = ['board', 'shelf', 'cards', 'phone'], NAMES = { board: 'Practice', shelf: 'Trophies', cards: 'Cards', phone: 'Phone' };
+    const glow = `<svg class="s4hh-glow b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${KS.map(k => shape(k, 'h')).join('')}</svg><svg class="s4hh-glow r" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${KS.map(k => shape(k, 'm')).join('')}</svg>`;
+    const spot = (k, extra) => { const b = box(sp[k]); return `<button type="button" class="s4hh-sp s4hh-${k}${b.x + b.w > 84 ? ' tr' : b.x < 14 ? ' tl' : ''}" data-hh="${k}" aria-label="${NAMES[k]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%">${extra || ''}<span class="tg" aria-hidden="true">${NAMES[k]}</span></button>`; };
+    const PHONE = `<span class="ph${msg ? ' msg' : ''}" aria-hidden="true"><i></i></span>`;
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const ren = !nx ? `<div class="s4hh-ren done"><b>Fully renovated</b></div>`
       : `<button type="button" class="s4hh-ren${nx.canBuy ? ' can' : ''}" data-hh="renovate" aria-label="Renovate to ${esc(STAGE[tier + 1])}, ${money(nx.price)}${nx.canBuy ? '' : ': ' + esc(nx.why || '')}"><span class="t">${IC.hammer}<b>${nx.canBuy ? 'Renovate' : 'Next stage'}</b><em>${money(nx.price)}</em></span><i style="--p:${(pct * 100).toFixed(0)}%"></i></button>`;
@@ -87,11 +97,12 @@
     const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week}</span><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
       : `<div class="s4hh-tn"><div class="hd"><span class="k">Tonight · Week ${t.week} · ${esc(t.where || '')}</span><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
-    return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}" data-stage="${tier}">
+    loadHot(id);
+    return `<div class="s4hh${visits() <= 1 ? ' first' : ''}" data-stage="${tier}" data-home="${id}">
       <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" decoding="async">
-        ${inside ? `${spot('board', 'Practice')}${spot('shelf', 'Trophies', tro ? `<span class="tro">${tro}</span>` : '')}${spot('cards', 'Cards', cards.length ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}${spot('phone', 'Phone', msg ? '<em class="dot" aria-label="1 message"></em>' : '')}` : ''}
+        ${inside ? `${glow}${spot('board')}${spot('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${spot('cards', `<span class="cw">${cards.length ? cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('') : '<i class="bk"></i><i class="bk"></i>'}</span>`)}${spot('phone', PHONE)}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}></div>
-        <div class="s4hh-top"><span class="s4hh-stg"><small>Stage ${tier + 1} of 7</small><b>${esc(STAGE[tier])}</b></span>
+        <div class="s4hh-top"><span class="s4hh-stg">${tier + 1}/7 · ${esc(STAGE[tier])}</span>
           <button type="button" class="s4hh-io" data-hh="${inside ? 'ext' : 'int'}" aria-label="${inside ? 'See the outside' : 'Back inside'}">${inside ? IC.out : IC.inn}</button></div>
         ${ren}</div>${tn}</div>`;
   }
@@ -101,7 +112,6 @@
       if (r.left < R.left + 8) dx = R.left + 8 - r.left; else if (r.right > R.right - 8) dx = R.right - 8 - r.right;
       if (r.top < R.top + 52) dy = R.top + 52 - r.top; else if (r.bottom > R.bottom - 60) dy = R.bottom - 60 - r.bottom;
       if (dx) sp.style.marginLeft = dx + 'px'; if (dy) sp.style.marginTop = dy + 'px'; }); }
-  addEventListener('resize', () => { try { fitSpots(); } catch (e) {} });
   // the card wall's art loads after the room (the first paint stays one plate)
   function cardArt() { document.querySelectorAll('.s4hh-sp .cw i[data-card]:not([style])').forEach(i => { i.style.backgroundImage = `url(${asset('assets/cards/art/' + i.dataset.card + '.webp')})`; }); }
   /* ---------- actions ---------- */
@@ -163,6 +173,7 @@
   }
   function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; if (HELD && HELD === b) { HELD = null; ev.preventDefault(); return; } HELD = null; const a = b.dataset.hh; LOG('s4hh_' + a, {});
+    if (b.classList.contains('s4hh-sp') && !b.dataset.go) { ev.preventDefault(); ev.stopPropagation(); const h = b.closest('.s4hh'); if (h) h.querySelectorAll('.g-' + a).forEach(g => g.classList.add('tap')); b.dataset.go = '1'; setTimeout(() => { b.click(); delete b.dataset.go; }, 170); return; }
     try {
       if (a === 'book') book(b);
       else if (a === 'play' || a === 'next') { b.disabled = true; setTimeout(() => { try { if (a === 'play') TOPS_S3.play(); else window.playNext(); } catch (e) { b.disabled = false; } }, 0); }
@@ -180,14 +191,14 @@
         mini('The Back Page', ed ? `<p class="bp">${esc(String((ed.lead && (ed.lead.h || ed.lead.t)) || ed.lead || ''))}</p>${(ed.stories || []).slice(0, 3).map(s => `<p>${esc(String(s.h || s.t || s))}</p>`).join('')}` : '<p>The first edition prints at the end of your first week.</p>'); }
     } catch (e) { console.warn('s4 house', e); } }, true);
   // hold a hotspot: its name shows (the first two visits show them all)
-  let holdT = 0, HELD = null; document.addEventListener('pointerdown', ev => { const sp = ev.target.closest && ev.target.closest('#rbApp .s4hh-sp'); if (!sp) return; clearTimeout(holdT); holdT = setTimeout(() => { HELD = sp; sp.classList.add('show'); setTimeout(() => sp.classList.remove('show'), 1800); }, 420); }, true);
+  let holdT = 0, HELD = null; document.addEventListener('pointerdown', ev => { const sp = ev.target.closest && ev.target.closest('#rbApp .s4hh-sp'); if (!sp) return; clearTimeout(holdT); holdT = setTimeout(() => { HELD = sp; sp.classList.add('show'); setTimeout(() => sp.classList.remove('show'), 1500); }, 420); }, true);
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(holdT), true));
   // after each draw: the Home and Phone icons in the bottom nav, the card art
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try {
       const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
       const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
-      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitSpots(); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
+      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
     } catch (e) {} return r; };
   // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }

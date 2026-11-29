@@ -1,0 +1,34 @@
+{
+ "plate": "home_int_bungalow.webp",
+ "note": "Hotspots on this plate, in % of its width (x, w, cx, rx) and height (y, h, cy, ry). A new plate ships with its own file (Engine, house hub).",
+ "spots": {
+  "board": {
+   "shape": "ellipse",
+   "cx": 36,
+   "cy": 36,
+   "rx": 8.5,
+   "ry": 12.5
+  },
+  "shelf": {
+   "shape": "rect",
+   "x": 79,
+   "y": 12,
+   "w": 18,
+   "h": 41
+  },
+  "cards": {
+   "shape": "rect",
+   "x": 12,
+   "y": 26,
+   "w": 22,
+   "h": 14
+  },
+  "phone": {
+   "shape": "ellipse",
+   "cx": 16,
+   "cy": 72,
+   "rx": 4,
+   "ry": 6
+  }
+ }
+}
