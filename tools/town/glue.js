@@ -60,20 +60,80 @@
   function oppOf(t) { if (!t || !t.opp) return null; const o = t.opp, lv = (view() || { level: { i: 0 } }).level.i;
     return { n: o.name.replace(/\s*'.*'\s*/, ' ').trim().split(' ')[0] || o.name, f: o.name, a: Math.round(o.avg), img: oppPortrait(o.name, o.raw || o.avg, lv), fmt: '501 · best of ' + o.legs + ' legs', round: t.round || '' }; }
   // back: once, after a match: which door, and how it went (from the Circuit's own record)
-  function back() { let b = null; try { b = JSON.parse(sessionStorage.getItem(BACKK) || 'null'); sessionStorage.removeItem(BACKK); } catch (e) {} if (!b) return null;
+  function back() { let b = null; try { b = JSON.parse(sessionStorage.getItem(BACKK) || 'null'); sessionStorage.removeItem(BACKK); } catch (e) {} if (!b) { try { sessionStorage.removeItem(BETNOTE); } catch (e) {} return null; }
     const v = view(), o = b.opp || ''; let line = '';
     try { if (v && v.live && v.live.results.length) { const r = v.live.results[v.live.results.length - 1]; /* the Circuit records {r, won} per round */
         line = (r && (r.won === true || r === true)) ? `You beat ${o || 'him'}. ${v.live.roundName} next.` : `${o || 'He'} got that one. ${v.live.roundName} next.`; }
       else if (v && v.history.length) { const h = v.history[0], pr = h.prize ? ' · ' + money(h.prize) : '';
         line = h.fin === 'W' ? `Champion! You won it${o ? `, beating ${o} in the final` : ''}${pr}.` : h.fin === 'F' ? `Runner-up${pr}. ${o || 'He'} took the final.` : `${o || 'He'} knocked you out in the ${h.finName}.${pr ? ' Prize' + pr + '.' : ''}`; } } catch (e) {}
-    return { v: b.v, line }; }
-  window.TOPS_TOWN = { week, door, go, back, _venueOf: venueOf };
+    let bet = null; try { bet = JSON.parse(sessionStorage.getItem(BETNOTE) || 'null'); sessionStorage.removeItem(BETNOTE); } catch (e) {}
+    return { v: b.v, line, bet: bet && bet.line }; }
+
+  // ---------- slice 2: your darts, back yourself, tips, honours, sponsor (Producer 29 Nov: Engine builds these behind the flag; Career takes the rules over) ----------
+  // Your darts: recorded once at the end of each Circuit match (endMatch, never on a throw) from the game's own dart log (S.log): every dart
+  // you threw on a one-dart finish counts as a dart at that double; your 3-dart average; who you played and whether you won. Kept on this
+  // device (tops_town_stats) while the town is a test.
+  const STK = 'tops_town_stats', BETK = 'tops_town_bet', BETNOTE = 'tops_town_betnote', LVN = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'];
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, wr = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  function stats() { const s = rd(STK) || {}; s.d = s.d || {}; s.h2h = s.h2h || {}; s.m = s.m || []; return s; }
+  const dblOf = sc => sc === 50 ? 'BULL' : (sc > 0 && sc <= 40 && sc % 2 === 0) ? 'D' + sc / 2 : null;
+  const isHit = (lab, t) => { const L = String(lab || '').toUpperCase().replace(/\s+/g, ''); return t === 'BULL' ? /^(BULL|DBULL|DB|50|BULLSEYE)$/.test(L) : L === t; };
+  function record() { try {
+    if (typeof S === 'undefined' || !S || !S.s3 || S.online || !Array.isArray(S.log) || S._townRec || !S.p || !S.p[0] || !S.p[1]) return; S._townRec = 1;
+    const me = S.p[0], s = stats(); let n = 0, pts = 0;
+    for (const d of S.log) { if (!d || d.player !== me.name) continue; n++; pts += +d.score || 0; const t = dblOf(d.scoreBefore); if (!t) continue; const e = s.d[t] || (s.d[t] = [0, 0]); e[0]++; if (isHit(d.hit, t)) e[1]++; }
+    const o = S.p[1].name; if (o) { const e = s.h2h[o] || (s.h2h[o] = [0, 0]); e[S.won ? 0 : 1]++; }
+    s.m.push({ a: n ? Math.round(pts / n * 3 * 10) / 10 : 0, w: !!S.won, o, oa: Math.round(S.p[1].avg || 0), wk: (TOPS_S3._circ() || {}).week || 0 }); if (s.m.length > 30) s.m = s.m.slice(-30);
+    wr(STK, s); LOG('town_rec', { n, dbl: Object.keys(s.d).length });
+  } catch (e) { console.warn('town record', e); } }
+  // your form: the last five Circuit matches' average (once you have three)
+  function form() { const s = stats(), m = s.m.slice(-5); return { avg: m.length >= 3 ? Math.round(m.reduce((a, x) => a + x.a, 0) / m.length * 10) / 10 : null, n: s.m.length, won: s.m.filter(x => x.w).length,
+    dbl: (() => { let a = 0, h = 0; for (const k in s.d) { a += s.d[k][0]; h += s.d[k][1]; } return { att: a, hit: h }; })(), h2h: s.h2h }; }
+
+  // Back yourself (the TAB): one bet on your own next round, once you're entered and know who you're playing. The price comes from your form
+  // against his average (logistic, 6 points of average = about 73 %), less a 10 % house cut; no form yet = an even chance. Stake up to $20 or
+  // 10 % of the bank, whichever is less. It's settled by the match itself (endMatch: S.won), or from the Circuit's record if that match was
+  // never finished here; if neither can tell, the stake comes back.
+  function betQuote() { const w = week(); if (!w || w.tonight.state !== 'live' || !w.tonight.opp) return null; const t = w.tonight, f = form(), oa = Math.round(t.opp.avg);
+    const p = f.avg == null ? .5 : Math.max(.15, Math.min(.85, 1 / (1 + Math.exp(-(f.avg - oa) / 6)))), mult = Math.max(1.05, Math.round(.9 / p * 20) / 20), max = Math.max(0, Math.min(20, Math.floor(w.bank * .1)));
+    const k = TOPS_S3._circ(); return { key: t.id + '|' + w.week + '|' + (k.live ? k.live.round : 0), id: t.id, round: k.live ? k.live.round : 0, wk: w.week, opp: oppOf(t), oa, me: f.avg, p, mult, max, open: rd(BETK) }; }
+  function placeBet(stake) { settleLate(); const q = betQuote(); if (!q) return { ok: false, why: 'Enter tonight first' }; stake = Math.floor(+stake || 0);
+    if (q.open) return { ok: false, why: q.open.key === q.key ? 'You’re already on' : 'Your last bet hasn’t settled' };
+    if (!(stake >= 1 && stake <= q.max)) return { ok: false, why: q.max < 1 ? 'Bank too low to bet' : `Stake $1 to $${q.max}` };
+    const c = career(); c.bank -= stake; persist(); const b = { key: q.key, id: q.id, round: q.round, wk: q.wk, stake, mult: q.mult, pays: Math.round(stake * q.mult), opp: q.opp ? q.opp.n : '' }; wr(BETK, b);
+    LOG('town_bet', { st: stake, m: q.mult, id: q.id, r: q.round }); return { ok: true, bet: b }; }
+  function settle(won, how) { const b = rd(BETK); if (!b) return null; const c = career(); const pay = won === true ? b.pays : won === null ? b.stake : 0; if (pay) { c.bank += pay; persist(); } wr(BETK, null);
+    const line = won === true ? `Your $${b.stake} on yourself paid $${pay}.` : won === null ? `Your $${b.stake} bet was handed back.` : `Your $${b.stake} on yourself went to the TAB.`;
+    try { sessionStorage.setItem(BETNOTE, JSON.stringify({ line })); } catch (e) {} LOG('town_settle', { won: won === true ? 1 : won === null ? -1 : 0, pay, how }); return { won, pay, line }; }
+  // a bet whose match was decided without us (played from the Circuit tab with the flag off, a forfeit): read the Circuit's record
+  function settleLate() { const b = rd(BETK); if (!b) return; const k = TOPS_S3 && TOPS_S3._circ && TOPS_S3._circ(); if (!k) return;
+    if (k.live && k.live.id === b.id && k.week === b.wk) { const r = (k.live.results || [])[b.round]; if (r) settle(!!r.won, 'record'); return; }
+    const h = (k.history || []).slice().reverse().find(x => x.id === b.id && x.week === b.wk); if (h) settle(h.fin === 'W' ? true : null, 'history'); else if (k.week > b.wk) settle(null, 'stale'); }
+
+  // Tips (the Golden Fry): only from your recorded darts (30 or more at doubles) and your record against tonight's man; never anything made up
+  function tips() { const f = form(), s = stats(), out = [], w = week();
+    const ds = Object.entries(s.d).filter(([, v]) => v[0] >= 8).map(([k, v]) => ({ k, a: v[0], h: v[1], r: v[1] / v[0] })).sort((a, b) => b.r - a.r);
+    if (f.dbl.att >= 30 && ds.length >= 2) { const b = ds[0], x = ds[ds.length - 1]; out.push({ t: `Your ${b.k}: ${b.h} of ${b.a} this season. ${x.k}: ${x.h} of ${x.a}.`, s: `Your darts at doubles, from your last ${s.m.length} Circuit matches`, k: 'dbl' }); }
+    else if (f.dbl.att >= 30) out.push({ t: `${f.dbl.hit} of ${f.dbl.att} darts at a double this season (${Math.round(f.dbl.hit / f.dbl.att * 100)} %).`, s: `From your last ${s.m.length} Circuit matches`, k: 'dbl' });
+    const o = w && w.tonight.opp && w.tonight.opp.name, h = o && s.h2h[o];
+    if (h && h[0] + h[1] >= 1) out.push({ t: h[1] > h[0] ? `${o.split(' ')[0]} has beaten you ${h[1]} of ${h[0] + h[1]}.` : h[0] > h[1] ? `You’ve beaten ${o.split(' ')[0]} ${h[0]} of ${h[0] + h[1]}.` : `You and ${o.split(' ')[0]} are ${h[0]} all.`, s: 'Your Circuit record against him', k: 'h2h' });
+    return { tips: out, need: Math.max(0, 30 - f.dbl.att) }; }
+
+  // Honours (the RSA): your Circuit titles at Club level, from the Circuit's own record
+  function honours() { const k = TOPS_S3._circ() || {}; const t = (k.titles || []).slice(); return { club: t.filter(x => x.level === 1), all: t }; }
+  // Sponsor (the Golden Fry): the game's own Season 2 deals, the same rule as a promotion offers them (offerSponsors)
+  function sponsorState() { try { const c = career(); if (typeof SPONSORS === 'undefined' || !c) return null; const cur = typeof sponsor === 'function' ? sponsor() : null;
+    const offers = SPONSORS.filter(s => s.tier === c.tier && !(c.declined || []).includes(s.id) && (!cur || cur.tier < s.tier)), next = SPONSORS.filter(s => s.tier > c.tier && (!cur || cur.tier < s.tier)).sort((a, b) => a.tier - b.tier)[0];
+    return { cur: cur && { brand: cur.brand, per: cur.perMatch }, offer: offers[0] && { brand: offers[0].brand, n: offers.length }, next: next && { brand: next.brand, lvl: LVN[next.tier] || 'the next level' } }; } catch (e) { return null; } }
+  function sponsorTalk(back) { try { const c = career(); close('sponsor'); offerSponsors(() => { try { if (typeof showHub === 'function') showHub(); } catch (e) {} setTimeout(() => open('sponsor', back), 400); }); } catch (e) { console.warn('town sponsor', e); } }
+  window.TOPS_TOWN = { week, door, go, back, form, betQuote, placeBet, tips, honours, sponsorState, _venueOf: venueOf, _stats: stats, _settleLate: settleLate };
 
   // ---------- open / close ----------
   let T = null, HOST = null;
   const coverOn = on => { try { document.documentElement.classList.toggle('s4-town', on); } catch (e) {} };
-  function open(why) {
+  function open(why, at) {
     if (T || !window.TOPS_TOWN_SCENE || typeof THREE === 'undefined') return false;
+    try { settleLate(); } catch (e) {}
     const w = week(); if (!w) return false;
     // a match was played on this page and the every-match reset is about to give us a fresh page: the town opens there instead
     // (opening now would build a renderer for a page that reloads in a moment, and spend the after-match door on it)
@@ -81,10 +141,10 @@
     HOST = document.createElement('div'); HOST.id = 's4Town'; document.body.appendChild(HOST);
     const root = HOST.attachShadow({ mode: 'open' });
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
-    const bk = back();
+    const bk = back() || (at ? { v: at, line: '' } : null);
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
       me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
-      week2: week, book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
+      T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: week, book: () => go(w.tonight.v, 'book'), play: () => go(w.tonight.v, 'play'), menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
       seen: () => { try { localStorage.setItem(SEENK, '1'); } catch (e) {} }, log: LOG,
       ready: () => LOG('town_ready', { ms: Math.round(performance.now() - t0) }) };
     const t0 = performance.now(); setTimeout(() => { try { if (HOST) HOST.classList.add('ready'); } catch (e) {} }, 4000);
@@ -94,6 +154,8 @@
   function close(why) { if (!T) return; const t = T; T = null; try { t.close(); } catch (e) { console.warn('town close', e); } try { HOST.remove(); } catch (e) {} HOST = null; coverOn(false); LOG('town_close', { why }); }
   // the game's 3D frame is skipped while the town covers the screen (menuCovers counts an opaque cover; ours is the html class)
   if (typeof menuCovers === 'function') { const _mc = menuCovers; menuCovers = function (now) { if (T) return true; return _mc.apply(this, arguments); }; }
+  // the end of a Circuit match: record your darts, settle a bet on it (after the game's own endMatch, so S.won is set)
+  if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { const r = _em.apply(this, arguments); try { record(); const b = rd(BETK); if (b && S && S.s3 && S.s3.id === b.id && !S.online) settle(!!S.won, 'match'); } catch (e) { console.warn('town end', e); } return r; }; }
   // a match always starts without the town
   if (typeof beginMatch === 'function') { const _bm = beginMatch; beginMatch = function () { close('match'); return _bm.apply(this, arguments); }; }
   // the landing: the first time the menus show on a page (a fresh load, or the fresh page after every match), the street opens over them.
