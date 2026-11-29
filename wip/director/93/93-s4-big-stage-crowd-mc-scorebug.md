@@ -118,6 +118,8 @@ She appears from Regionals up. At the pub and the club, the barman or club secre
 
 ## 3. TV score bug ladder (`s4/stage/bug/score-bug.html`)
 
+> **Superseded by doc 94 §4.** Hayden retired the chalkboard. All six bugs are now one TV-broadcast family on the World Championship layout. The ladder below is kept for history only, in `bug/r1-retired/`.
+
 The six bugs are real HTML and CSS: one component, six skins.
 
 **Size.** Each bug is **390 × 118 px**, a drop-in for today's in-match scoreboard.
