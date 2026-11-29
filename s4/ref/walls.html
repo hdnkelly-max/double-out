@@ -1,0 +1,17 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(barlow-condensed-latin-800-normal.woff2)}body{margin:0}</style></head><body><script src="walls.js"></script><script>
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s;});
+window.go=async()=>{for(const w of ['600','700','800'])await document.fonts.load(w+' 40px "Barlow Condensed"');
+ const H={};for(const n of ['kai','mia','tama','ray','dazza'])H[n]=await L('h_'+n+'.png');
+ const win=[['Big Mal','S1','mia','The Hammer'],['Shazza Paewai','S1','tama',null],['Dave Tuhoe','S2','ray','Double Dave'],['Big Mal','S2','mia','The Hammer'],['Kiri Waaka','S3','dazza',null],['Hayden Kelly','S4 · WK 3','kai','The Kauri Kid',1,1]];
+ const a=document.createElement('canvas');a.width=1080;a.height=1350;TOPS_WALLS.photoWall(a,{winners:win.map(([name,when,h,nick,isYou,isNew])=>({name,when,img:H[h],nick,isYou,isNew,zoom:1.0,dy:40})),slots:9,seed:4});
+ const rows=[['1998','R. Te Hira'],['2003','M. "Big Mal" Harris'],['2009','S. Paewai'],['2012','D. Tuhoe'],['2016','B. Kerr'],['2019','K. Waaka'],['2022','M. Harris'],['S1','J. Ngata'],['S2','D. Tuhoe'],['S3','S. Paewai'],['S4','H. Kelly',1,1]];
+ const b=document.createElement('canvas');b.width=1080;b.height=1350;TOPS_WALLS.honours(b,{rows:rows.map(([when,name,isYou,isNew])=>({when,name,isYou,isNew})),max:12});
+ const c=document.createElement('canvas');c.width=300;c.height=370;TOPS_WALLS.framePhoto(c,{name:'Hayden Kelly',when:'Kauri Cup · S4',img:H.kai,dy:30});
+ const e=document.createElement('canvas');e.width=600;e.height=900;TOPS_WALLS.honours(e,{patch:1,rows:rows.map(([when,name,isYou,isNew])=>({when,name,isYou,isNew})),max:12});
+ const out=[a.toDataURL('image/jpeg',.9),b.toDataURL('image/jpeg',.9)];
+ const Q=TOPS_WALLS.PLATE_QUADS;
+ for(const [pl,key,src,o] of [['pub_oche','frame',c,{}],['pub_walk','frame',c,{}],['club_oche','honours',e,{light:.6}],['club_walk','honours',e,{light:.6}]]){const im=await L(pl+'.webp');const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);TOPS_WALLS.plateComposite(x,src,Q[pl][key],o);if(Q[pl].honours2)TOPS_WALLS.plateComposite(x,src,Q[pl].honours2,o);out.push(cv.toDataURL('image/jpeg',.92));}
+ return out;};
+</script></body></html>

@@ -37,10 +37,10 @@
       foam: S(0xf4ead2, 0, .7), red: S(0xc8102e, .1, .35), green: S(0x0f7a44, .2, .35), crystal: S(0xdff2ff, .2, .05, { transparent: true, opacity: .45 }),
       card: S(0xffffff, 0, .5), white: S(0xf2f2f2, .1, .4),
       amber: S(0x70391a, 0, .36), walnut: S(0x4a2816, 0, .4), poppy: S(0xd1182f, .15, .26), leaf: S(0x2f7d32, .15, .3), charcoal: S(0x24272c, .2, .3),
-      silverBright: S(0xeef1f5, 1, .2), silverSatin: S(0xb9bfc7, 1, .38), enamelBlack: S(0x15171b, .15, .18), enamelGreen: S(0x0d7a45, .15, .2), starGold: S(0xffc928, .6, .25), navy: S(0x0f2c66, .2, .3),
+      silverBright: S(0xeef1f5, 1, .2), silverSatin: S(0xb9bfc7, 1, .38), goldSat: S(0xffb300, 1, .2, { emissive: 0x2a1600 }), glint: new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false }), enamelBlack: S(0x15171b, .15, .18), enamelGreen: S(0x0d7a45, .15, .2), starGold: S(0xffc928, .6, .25), navy: S(0x0f2c66, .2, .3),
       glassFacet: S(0xf4f8f4, .05, .03, { transparent: true, opacity: .2, flatShading: true }),
-      crystalFacet: S(0x9fd2ff, .1, .0, { emissive: 0x0b2236, transparent: true, opacity: .36, flatShading: true, depthWrite: false, side: T.DoubleSide, envMapIntensity: 4 }),
-      crystalCore: S(0x6fb2f0, .05, .05, { transparent: true, opacity: .3, flatShading: true, depthWrite: false, envMapIntensity: 2 })
+      crystalFacet: S(0x86b6e6, .2, .0, { emissive: 0x081a2e, transparent: true, opacity: .3, flatShading: true, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.6 }),
+      crystalCore: S(0x3f78b8, .05, .1, { transparent: true, opacity: .2, flatShading: true, depthWrite: false, envMapIntensity: 2 })
     };
     M._c.beer = S(0xb5640a, 0, .2, { flatShading: true });
     return M._c;
@@ -281,16 +281,19 @@
     },
     players_champ(T, o) {   // Players Championship: a chunky faceted ice-blue crystal (octagonal, tapered, pointed) with a gold dart suspended inside, on satin black with silver trim
       const m = M(T), g = new T.Group(); g.add(roundPlinth(T, .1, .092, .055, m.black)); g.add(ring(T, m.silver, .093, .006, .055));
-      const xtal = (k, mat) => { const gg = new T.Group(); const body = new T.Mesh(new T.CylinderGeometry(.068 * k, .088 * k, .3, 8, 1), mat); body.position.y = .15; gg.add(body);
+      const xtal = (k, mat) => { const gg = new T.Group(); const body = new T.Mesh(new T.CylinderGeometry(.068 * k, .088 * k, .3, 8, 1, true), mat); body.position.y = .15; gg.add(body);
         const cap = new T.Mesh(new T.ConeGeometry(.068 * k, .1 * k + .02, 8, 1), mat); cap.position.y = .3 + (.1 * k + .02) / 2; gg.add(cap); gg.scale.z = .62; gg.rotation.y = Math.PI / 8; return gg; };
       const outer = xtal(1, m.crystalFacet); outer.position.y = .055; outer.traverse(c => c.renderOrder = 4); g.add(outer);
       const inner = xtal(.78, m.crystalCore); inner.position.y = .07; inner.scale.y = .95; inner.traverse(c => c.renderOrder = 3); g.add(inner);   // a denser core fakes optical depth
-      const d = new T.Group(), bar = lathe(T, soft([[0, -.04], [.009, -.034], [.011, .0], [.009, .034], [0, .04]], .003), m.gold, 20); d.add(bar); d.scale.setScalar(1.3);
+      const d = new T.Group(), bar = lathe(T, soft([[0, -.04], [.009, -.034], [.011, .0], [.009, .034], [0, .04]], .003), m.goldSat, 20); d.add(bar); d.scale.setScalar(1.3);
       const tip = new T.Mesh(new T.ConeGeometry(.0035, .05, 10), m.silver); tip.position.y = .065; d.add(tip);
       const sh = new T.Mesh(new T.CylinderGeometry(.0035, .0035, .035, 8), m.black); sh.position.y = -.057; d.add(sh);
       const fs = new T.Shape(); fs.moveTo(0, 0); fs.lineTo(.024, -.015); fs.lineTo(.024, -.045); fs.lineTo(0, -.052); fs.closePath();
-      for (let k = 0; k < 4; k++) { const f = new T.Mesh(new T.ExtrudeGeometry(fs, { depth: .0025, bevelEnabled: false }), m.gold); f.position.y = -.05; f.rotation.y = k * Math.PI / 2; d.add(f); }
-      d.position.set(0, .215, 0); d.rotation.z = -.38; g.add(d);
+      for (let k = 0; k < 4; k++) { const f = new T.Mesh(new T.ExtrudeGeometry(fs, { depth: .0025, bevelEnabled: false }), m.goldSat); f.position.y = -.05; f.rotation.y = k * Math.PI / 2; d.add(f); }
+      d.position.set(0, .215, 0);
+      [[-1, .72], [1, .45]].forEach(([sd, op]) => { const gm = m.glint.clone(); gm.opacity = op; const e = new T.Mesh(new T.PlaneGeometry(.006, .29), gm); const a = Math.PI / 8 + (sd < 0 ? Math.PI * 1.25 : Math.PI * 1.75), r = .079; e.position.set(Math.sin(a) * r, .205, Math.cos(a) * r * .62 + .002); e.rotation.z = sd * -.065; e.renderOrder = 5; g.add(e); });   /* two bright bevel edges */
+      { const sp = m.glint.clone(); sp.opacity = .35; const e = new T.Mesh(new T.PlaneGeometry(.014, .2), sp); e.position.set(-.035, .2, .05); e.rotation.z = .06; e.renderOrder = 5; g.add(e); }   /* a narrow specular streak down one face */
+      d.rotation.z = -.38; g.add(d);
       const p = raised(T, .12, .028, [o.title || 'PLAYERS CHAMPIONSHIP', o.name], { silver: true, c1: '#eef1f5', c2: '#b9c0ca', ink: '#1d2430' }); p.position.set(0, .028, .0915); p.rotation.x = -.13; g.add(p); return g;
     },
     sid_waddell(T, o) {   // The Sid Waddell Trophy: monumental. Spherical silver bowl, double-scroll handles, layered dome, a silver dart finial, three-tier plinth with winners' plaques

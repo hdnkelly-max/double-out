@@ -1,0 +1,32 @@
+<html><body style="margin:0;background:#000"><script src="three.min.js"></script><script src="RoomEnvironment.js"></script><script src="trophies.js"></script>
+<script>
+function wood(){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#24140c';x.fillRect(0,0,1024,512);for(let i=0;i<420;i++){x.strokeStyle=`rgba(${40+Math.random()*20|0},${22+Math.random()*10|0},12,${.05+Math.random()*.08})`;x.lineWidth=.6+Math.random()*1.4;x.beginPath();const y=Math.random()*512;x.moveTo(0,y);for(let k=1;k<=8;k++)x.lineTo(k*128,y+Math.sin(k+i)*3);x.stroke();}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
+function stage(R,env,sil){const sc=new THREE.Scene();sc.environment=sil?null:env;
+ if(sil){sc.background=new THREE.Color(0xf4f1ea);return sc;}
+ sc.background=new THREE.Color(0x0d0806);const wt=wood();wt.repeat.set(2,1.4);
+ const wall=new THREE.Mesh(new THREE.PlaneGeometry(8,3),new THREE.MeshStandardMaterial({map:wt,roughness:.75,envMapIntensity:.12,color:0x9a8a80}));wall.position.set(0,1.5,-.45);wall.receiveShadow=true;sc.add(wall);
+ const st=wood();st.repeat.set(4,.6);const sh=new THREE.Mesh(new THREE.BoxGeometry(8,.04,1.2),new THREE.MeshStandardMaterial({map:st,roughness:.5,envMapIntensity:.2}));sh.position.y=-.02;sh.receiveShadow=true;sc.add(sh);
+ const under=new THREE.Mesh(new THREE.PlaneGeometry(8,3),new THREE.MeshBasicMaterial({color:0x070403}));under.position.set(0,-1.54,.6);sc.add(under);
+ sc.add(new THREE.HemisphereLight(0xffe8cc,0x1a120c,.45));
+ const key=new THREE.DirectionalLight(0xfff0dc,1.6);key.position.set(.4,3.2,1.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=9;key.shadow.blurSamples=16;key.shadow.bias=-.0004;Object.assign(key.shadow.camera,{left:-3,right:3,top:2,bottom:-1,near:.5,far:8});sc.add(key);
+ const fill=new THREE.DirectionalLight(0xffe2c4,.45);fill.position.set(-.5,.8,3);sc.add(fill);
+ const rim=new THREE.DirectionalLight(0xcfe0ff,.7);rim.position.set(-2,1.8,-1.5);sc.add(rim);return sc;}
+function mkR(W,H){const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;document.body.appendChild(R.domElement);
+ const pm=new THREE.PMREMGenerator(R);return [R,pm.fromScene(new THREE.RoomEnvironment(),.04).texture];}
+const BLK=new THREE.MeshBasicMaterial({color:0x111111});
+function T(id,o,sil){const t=TOPS_TROPHY.build(THREE,id,Object.assign({name:'H. KELLY',line2:'SEASON 4'},o||{}));if(sil)t.traverse(c=>{if(c.isMesh)c.material=BLK});return t;}
+// grid of individual close-ups: items [[id,opts],...]
+window.grid=function(items,W,H,cols,sil){const [R,env]=mkR(W,H);R.setScissorTest(true);const rows=Math.ceil(items.length/cols),cw=W/cols,ch=H/rows;
+ items.forEach(([id,o],i)=>{const sc=stage(R,env,sil);const t=T(id,o,sil);t.rotation.y=sil?0:-.4;sc.add(t);const h=TOPS_TROPHY.spec(id).h;
+  const bb=new THREE.Box3().setFromObject(t),sz=bb.getSize(new THREE.Vector3()),cy=(bb.min.y+bb.max.y)/2;const cam=new THREE.PerspectiveCamera(28,cw/ch,.01,20);const tn=Math.tan(14*Math.PI/180),d=Math.max(sz.y/2/tn,sz.x/2/(tn*cw/ch))*1.28+sz.z/2;cam.position.set(0,cy+d*.12,d);cam.lookAt(0,cy,0);
+  const x=(i%cols)*cw,y=H-(Math.floor(i/cols)+1)*ch;R.setViewport(x,y,cw,ch);R.setScissor(x,y,cw,ch);R.render(sc,cam);});
+ return R.domElement.toDataURL('image/png');};
+// lineup at true scale on one shelf
+window.lineup=function(ids,W,H){const [R,env]=mkR(W,H);const sc=stage(R,env,false);let x=0;const gap=.07,ws={kauri_league:.24,kauri_cup:.2,rsa_shield:.3,interclub:.25,waitakere_open:.22,opens:.33,opens_akl:.38,dpnz:.36,dpnz_oom:.3,tt_shield:.44,tour_card:.23,players_champ:.16,sid_waddell:.56};
+ const tot=ids.reduce((a,i)=>a+ws[i]+gap,0)-gap;ids.forEach(id=>{const t=T(id);t.position.x=-tot/2+x+ws[id]/2;t.rotation.y=-.15;sc.add(t);x+=ws[id]+gap;});
+ const cam=new THREE.PerspectiveCamera(20,W/H,.01,30);cam.position.set(0,.6,tot*.92);cam.lookAt(0,.4,0);R.render(sc,cam);return R.domElement.toDataURL('image/png');};
+</script></body></html>
+<script>
+window.sil=function(ids,W,H){const [R,env]=mkR(W,H);R.setScissorTest(true);const cw=W/ids.length;ids.forEach((id,i)=>{const sc=stage(R,env,true);const t=T(id,{},true);sc.add(t);const h=TOPS_TROPHY.spec(id).h;const cam=new THREE.OrthographicCamera(-.36,.36,.36*H/cw,-.0*H/cw,.01,10);cam.position.set(0,0,3);cam.lookAt(0,0,0);
+ const f=h>.5?h/.5:1;t.scale.setScalar(.62/Math.max(h,.3)*Math.min(1,1));t.position.y=.02;R.setViewport(i*cw,0,cw,H);R.setScissor(i*cw,0,cw,H);R.render(sc,cam);});return R.domElement.toDataURL('image/png');};
+</script>

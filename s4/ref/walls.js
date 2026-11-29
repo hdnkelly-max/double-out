@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const D=path.join(__dirname,'out');
+const srv=http.createServer((q,r)=>{const f=path.join(D,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('Content-Type',f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript; charset=utf-8':f.endsWith('.woff2')?'font/woff2':'application/octet-stream');r.end(d)})}).listen(8092,async()=>{
+ const b=await chromium.launch();const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8092/walls.html');
+ const o=await p.evaluate(()=>go());['wall.jpg','honours.jpg','pub_oche_s4.jpg','pub_walk_s4.jpg','club_oche_s4.jpg','club_walk_s4.jpg'].forEach((n,i)=>fs.writeFileSync(`out/${n}`,Buffer.from(o[i].split(',')[1],'base64')));await b.close();srv.close();console.log('ok')});

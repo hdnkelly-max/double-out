@@ -1,0 +1,9 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(barlow-condensed-latin-800-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(barlow-condensed-latin-ext-800-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(barlow-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-024F}@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:italic;src:url(barlow-condensed-latin-700-italic.woff2)}
+body{margin:0;background:#111}</style></head><body><script src="trophycard.js"></script><script>
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s;});
+window.go=async(list)=>{await document.fonts.load('800 40px "Barlow Condensed"');await document.fonts.load('600 40px "Barlow Condensed"');await document.fonts.load('700 40px "Barlow Condensed"');await document.fonts.load('italic 700 40px "Barlow Condensed"');await document.fonts.load('800 40px "Barlow Condensed"','ā');
+ const out=[];for(const d of list){const cv=document.createElement('canvas');cv.width=1080;cv.height=1620;d.fig=await L(d.fig);d.plate=await L(d.plate);d.figCrop={x:0,y:0,w:1000,h:1470};TOPS_TCARD.paint(cv,d);out.push(cv.toDataURL('image/jpeg',.9));}return out;};
+</script></body></html>
