@@ -40,7 +40,7 @@
     const ver = $id('tlVer'); if (ver) low.appendChild(ver);
     const L = lvName();
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
-    sub('btnNewCareer', 'Start at the Kauri Arms · Season 4'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
+    sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
     const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', '3 lives, a card a win'], mmThrow: ['Have a throw', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
@@ -55,16 +55,18 @@
   /* ---------- Login ---------- */
   function login() { const l = $id('login'); if (!l || l.classList.contains('s4r')) return; l.classList.add('s4r');
     const bg = $id('loginBg'); if (bg) { bg.src = asset('s3/plates/pub_walk.webp'); bg.hidden = false; }
-    const k = l.querySelector('.lgn-kick'); if (k) k.outerHTML = '<h2 class="s4r-h">Start at the local.<br>Aim for the Palace.</h2><p class="s4r-p">A darts career from the Kauri Arms to the Palace.</p>';
+    const k = l.querySelector('.lgn-kick'); if (k) k.outerHTML = '<h2 class="s4r-h">Start at the local.<br>Aim for the Palace.</h2><p class="s4r-p">Build your darts career. Take it anywhere.</p>';
     const g = $id('btnGoogle'); if (g && !g.querySelector('.s4r-g,img,svg')) g.insertAdjacentHTML('afterbegin', '<span class="s4r-g" aria-hidden="true"></span>');
     const st = l.querySelector('.lgn-stack'); if (st && !l.querySelector('.s4r-perks')) st.insertAdjacentHTML('beforebegin', `<div class="s4r-perks"><div>${IC.cloud}<span>Saves to the cloud</span></div><div>${IC.devices}<span>Any device</span></div><div>${IC.trophy}<span>Records with your mates</span></div></div>`);
-    l.querySelectorAll('.lgn-help').forEach((p, i) => { if (i === 0) p.remove(); else p.textContent = 'Season 4. Your career follows you to any device.'; }); }
+    l.querySelectorAll('.lgn-help').forEach((p, i) => { if (i === 0) p.remove(); else p.textContent = 'Sign in to save your career.'; }); }
   if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { login(); } catch (e) { console.warn('s4 set1 login', e); } return r; }; }
 
   /* ---------- Play online ---------- */
   function online() { const f = $id('friends'); if (!f) return; f.classList.add('s4r');
     const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset('s3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
-      const bk = $id('btnFriendsBack'); if (bk) { bk.innerHTML = IC.back; bk.setAttribute('aria-label', 'Back'); } } }
+      const bk = $id('btnFriendsBack'); if (bk) { bk.innerHTML = IC.back; bk.setAttribute('aria-label', 'Back'); } }
+    // the fairness line lives in the band now: not twice
+    f.querySelectorAll('.mp-grid p, .mp-grid .mp-note').forEach(e => { if (/plays a pro, not their career player/.test(e.textContent) && !e.closest('.s4r-ttl')) e.hidden = true; }); }
   if (typeof openMultiplayer === 'function') { const _om = openMultiplayer; openMultiplayer = function () { const r = _om.apply(this, arguments); try { online(); } catch (e) { console.warn('s4 set1 online', e); } return r; }; }
 
   /* ---------- Menu (the ☰ in the menus' header): rb.js makes #rbMenuSheet on each tap; this dresses it as a bottom sheet ---------- */
