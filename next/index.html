@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1795993163649";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1795994889281";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15365,7 +15365,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.52';
+window.TOPS_VER='4.53';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -16044,7 +16044,7 @@ function rulesBtn(){let b=$('btnRules');const on=!!(S&&S.pub&&!S.done&&['hub','f
  b.hidden=!on;}
 setInterval(rulesBtn,700);
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
+</script>
 <style>.mpb-cards{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(198,243,107,.16);color:#C6F36B;font:700 11px/1.5 Manrope,sans-serif;letter-spacing:0;text-transform:none}</style>
 <style>
 /* v0.95: Vape Cloud is a drifting cloud, not a block. Thick in the middle of the board, wispy edges */
@@ -16077,7 +16077,7 @@ const _ss=showShop;showShop=function(){const r=_ss.apply(this,arguments);try{
  const G=$('gearList');if(G)[...G.children].forEach(el=>{const t=el.querySelector('.t'),n=el.querySelector('.n');if(!t||!n||n.querySelector('img'))return;const it=GEAR.find(g=>g.n===t.textContent);if(!it||!GEAR_IMG[it.id])return;const cnt=n.textContent;n.innerHTML=`<img class="gearimg" src="${GEAR_IMG[it.id]}" alt="">${cnt?`<em>${cnt}</em>`:''}`;});
 }catch(e){console.warn('shop img',e);}return r;};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
 <style>
 #verGate{position:fixed;inset:0;z-index:2147483000;background:rgba(6,9,10,.94);display:flex;align-items:center;justify-content:center;padding:20px}
 #verGate[hidden]{display:none}
@@ -19199,7 +19199,9 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   // rows: [{ who, season, tier, title, best_leg, matches, t180?, hf?, titles?, worlds? }]; me: { name, current: <season number>, seasons: [{ s, level, titles, bestLeg, n180, hiCheckout, worldsFurthest }] }
   function hallOfFame(rows, me) {
     me = me || {}; const by = {};
-    (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const m = by[slug(r.who)] = by[slug(r.who)] || { id: slug(r.who), name: r.who, head: null, seasons: [] };
+    // one name, two players: Season 3 rows carry an opaque pid, so a second player with a name already on the wall gets their own frame
+    const keyOf = r => { const k = slug(r.who), m = by[k]; if (!r.pid || !m || !m.pid || m.pid === r.pid) return k; let i = 2; while (by[k + '-' + i] && by[k + '-' + i].pid !== r.pid) i++; return k + '-' + i; };
+    (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const key = keyOf(r); const m = by[key] = by[key] || { id: key, name: r.who, head: null, seasons: [] }; if (r.pid && !m.pid) m.pid = r.pid;
       m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || (/^World Champ/i.test(r.title || '') ? 'W' : null),
         matches: r.matches | 0, wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
     if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
@@ -19765,12 +19767,19 @@ window.TOPS_TAB_SHUT = true;
   const champion = k => !!(k && (k.history || []).some(x => x.id === 'worlds' && x.fin === 'W'));
   // the tour reserve: two of the cheapest trips at your level (entry + travel), so a purchase can't strand the career
   let CIRC = null; const useCircuit = C => { CIRC = C; return API; };   // the Circuit engine (the page: window.TOPS_CIRCUIT; node: passed in)
-  function reserve(k) { try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return 0;
-      return 2 * Math.min(...L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())).map(e => e.entry + e.travel)); } catch (e) { return 0; } }
+  // ...and TONIGHT: a purchase never stops you entering tonight. The house hub passes its Play Tonight card's cost (opt.tonight, Career's own
+  // entry price); without it, the cheapest event on this week's calendar. Mid-event (a round to play) tonight costs nothing.
+  function reserveOf(k, opt) { const out = { ok: false, rs: 0, base: 0, tonight: 0, for: 'trips' }; try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return out;
+      out.base = 2 * Math.min(...L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())).map(e => e.entry + e.travel));
+      if (opt && opt.tonight != null) out.tonight = Math.max(0, +opt.tonight || 0);
+      else if (!k.live) { const cal = (C.calendar(k) || []).filter(e => !e.invite).map(e => e.cost != null ? e.cost : C.cost(e)); if (cal.length) out.tonight = Math.min(...cal); }
+      out.rs = Math.max(out.base, out.tonight); out.for = out.tonight >= out.base && out.tonight > 0 ? 'tonight' : 'trips'; out.ok = Number.isFinite(out.rs); } catch (e) {} return out; }   // ok: false = couldn't work it out (catalogue purchases fail closed)
+  const reserve = (k, opt) => reserveOf(k, opt).rs;
+  const short = (need, r) => 'You need ' + money(need) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips');
   const bankOf = c => Math.floor(c.bank || 0);
   // what the player sees: every home with its state ('owned', 'next', 'locked'), the next step's price and why it's locked
-  function view(c) { const h = stateOf(c), k = c.circuit, rs = reserve(k), spend = Math.max(0, bankOf(c) - rs);
-    const homes = HOMES.map((x, i) => { const why = i <= h.tier ? null : i > h.tier + 1 ? 'Move up one step at a time' : x.needs === 'champion' && !champion(k) ? 'Only a World Champion lives here. Win the Worlds' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more (your tour money stays: ' + money(rs) + ')' : null;
+  function view(c, opt) { const h = stateOf(c), k = c.circuit, r0 = reserveOf(k, opt), rs = r0.rs, spend = Math.max(0, bankOf(c) - rs);
+    const homes = HOMES.map((x, i) => { const why = i <= h.tier ? null : i > h.tier + 1 ? 'Move up one step at a time' : x.needs === 'champion' && !champion(k) ? 'Only a World Champion lives here. Win the Worlds' : spend < x.price ? short(x.price - spend, r0) : null;
       return { id: x.id, n: x.n, s: x.s, price: x.price, state: i < h.tier ? 'owned' : i === h.tier ? 'home' : i === h.tier + 1 ? 'next' : 'locked', canBuy: i === h.tier + 1 && !why, why: i === h.tier + 1 ? why : (i > h.tier + 1 ? why : null), street: x.street }; });
     const items = CATS.map(cat => { const L = ITEMS[cat], at = effIdx(c, cat), nx = L[at + 1];
       return { cat, now: L[at].n, next: nx ? { n: nx.n, price: nx.price, needsHome: HOMES[nx.tier].n, canBuy: nx.tier <= h.tier && spend >= nx.price && !(nx.price === 0) } : null, holds: cat === 'cabinet' ? L[at].holds : undefined, prop: L[at].prop }; });
@@ -19778,19 +19787,19 @@ window.TOPS_TAB_SHUT = true;
   const money = n => '$' + Math.round(n).toLocaleString('en-NZ');
   const worth = h => HOMES.slice(1, h.tier + 1).reduce((s, x) => s + x.price, 0) + CATS.reduce((s, cat) => s + ITEMS[cat].slice(1, h.items[cat] + 1).reduce((a, x) => a + x.price, 0), 0);
   // buy the next home (only the next one), from the tour budget above the reserve
-  function buyHome(c, id) { const h = stateOf(c), i = TIER(id), x = HOMES[i], k = c.circuit;
+  function buyHome(c, id, opt) { const h = stateOf(c), i = TIER(id), x = HOMES[i], k = c.circuit;
     if (i < 0) return { ok: false, why: 'No such home' }; if (i <= h.tier) return { ok: false, why: 'You already live here or somewhere better' };
     if (i !== h.tier + 1) return { ok: false, why: 'Move up one step at a time' };
     if (x.needs === 'champion' && !champion(k)) return { ok: false, why: 'Only a World Champion lives here. Win the Worlds' };
-    const rs = reserve(k), spend = bankOf(c) - rs; if (spend < x.price) return { ok: false, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more and your tour money stays' };
-    c.bank -= x.price; h.tier = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
+    const r = reserveOf(k, opt), spend = bankOf(c) - r.rs; if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
+    c.bank -= x.price; h.tier = i; h.stage = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
     h.log.push({ week: k ? k.week : null, what: x.n, price: x.price }); return { ok: true, home: x.n, price: x.price, bank: c.bank }; }
   // buy the next step of an upgrade inside (only the next one; needs the home tier)
-  function buyItem(c, cat) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
+  function buyItem(c, cat, opt) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
     const at = effIdx(c, cat), nx = L[at + 1]; if (!nx) return { ok: false, why: 'That\'s the best there is' };
     if (nx.tier > h.tier) return { ok: false, why: 'Needs the ' + HOMES[nx.tier].n };
     if (nx.price === 0) return { ok: false, why: 'Comes with the ' + HOMES[nx.tier].n };
-    const rs = reserve(c.circuit), spend = bankOf(c) - rs; if (spend < nx.price) return { ok: false, why: 'You need ' + money(nx.price - Math.max(0, spend)) + ' more and your tour money stays' };
+    const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (spend < nx.price) return { ok: false, short: true, need: nx.price - Math.max(0, spend), reserve: r.rs, why: short(nx.price - Math.max(0, spend), r) };
     c.bank -= nx.price; h.items[cat] = at + 1; h.log.push({ week: c.circuit ? c.circuit.week : null, what: nx.n, price: nx.price }); return { ok: true, item: nx.n, price: nx.price, bank: c.bank }; }
   /* what the house shows (town, Home screen): the steps you bought. Upgrades are yours and move house with you (Experience's town design).
      Director's art gives each home a default prop set (home_art.json default_props); that set is the PREVIEW of a home you don't own yet
@@ -19804,8 +19813,112 @@ window.TOPS_TAB_SHUT = true;
   // the short card other screens and mates show (town house, career card, mates list): no prices, nothing about stats
   function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, card, props, preview, art, reserve, champion, useCircuit };
+  // the house hub (one house, 7 renovation stages = HOMES by index): renovate = buy the next stage, same prices, reserve and champion gate
+  const renovate = (c, opt) => { const h = stateOf(c), x = HOMES[h.tier + 1]; return x ? buyHome(c, x.id, opt) : { ok: false, why: 'Fully renovated' }; };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
+})(this);
+</script>
+<script>/* TOPS Season 4 · HOUSE ITEMS (Career; Hayden via Producer 30 Nov 11:46). The catalogue of small upgrades inside the one house: GAME DATA,
+   never in the save. 10 categories, each with an included default and paid alternatives, one fixed overlay slot per category.
+   Rules (agreed with ChatGPT): cosmetic only (nothing here is read by the throw, the timing window, opponents or any chance); bought once,
+   owned forever; re-equipping is free; items carry across the 7 renovation stages; some need a house stage (never a career level); nothing
+   resets. Prices are fixed per item (no inflation by level), set against the spending bands of the pacing harness:
+     Pub $10-60 · Club $50-250 · Opens $150-750 · DPNZ $500-3k · Trans-Tasman $1.5-8k · Tour Card $5-25k · Palace $15-100k
+   Every purchase keeps Career's tour-money reserve (tc/home.js reserveOf: two cheapest trips, and tonight's entry when the hub passes it),
+   so an item never blocks tonight.
+   Items without art yet (art: false) stay hidden in the shop; Engine flips art: true as Director's overlays land (asset paths are fixed now).
+   SAVE (career().home, alongside tc/home.js's ladder): { stage, tier, items, log, owned: [ids], equipped: { slot: id } }. stage mirrors tier
+   (the renovation stage). Migration-safe: an old home gets owned [] and the defaults equipped; unknown ids are kept but never shown/equipped. */
+(function (root) {
+  'use strict';
+  const A = id => 's4/home/items/' + id + '.webp';
+  // [id, name, price, minStage, art]   minStage: 0 shack, 1 flat, 2 villa, 3 bungalow, 4 lifestyle, 5 beach, 6 mansion (the renovation stages)
+  const CATS = [
+    { cat: 'dartboard', n: 'Dartboard', slot: 'board', items: [
+      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
+      ['db_stage', 'Stage board, sponsor ring', 2200, 3], ['db_gold', 'Gold-ring champion board', 18000, 4] ] },
+    { cat: 'surround', n: 'Surround', slot: 'surround', items: [
+      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cabinet', 'Timber cabinet', 240, 1],
+      ['su_led', 'LED ring surround', 900, 2], ['su_carbon', 'Carbon tour surround', 6500, 3] ] },
+    { cat: 'oche', n: 'Oche', slot: 'oche', items: [
+      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
+      ['oc_lit', 'Lit oche strip', 3200, 3], ['oc_stage', 'Stage oche with walk-on runner', 25000, 5] ] },
+    { cat: 'lighting', n: 'Lighting', slot: 'light', items: [
+      ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
+      ['li_halo', 'Shadow-free halo', 2600, 3], ['li_truss', 'Stage lighting truss', 30000, 5] ] },
+    { cat: 'paint', n: 'Paint', slot: 'walls', items: [
+      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_navy', 'Deep navy', 200, 1],
+      ['pa_panel', 'Timber panelling', 1400, 3], ['pa_brick', 'Exposed brick', 4800, 4], ['pa_black', 'Matte black, gold trim', 45000, 6] ] },
+    { cat: 'plants', n: 'Plants', slot: 'plant', items: [
+      ['pl_none', 'No plants', 0, 0], ['pl_cactus', 'A cactus', 10, 0], ['pl_pothos', 'Hanging pothos', 40, 0], ['pl_fern', 'Kiwi fern', 150, 1],
+      ['pl_monstera', 'Big monstera', 600, 1], ['pl_nikau', 'Potted nīkau palm', 5000, 3] ] },
+    { cat: 'rug', n: 'Rug', slot: 'floor', items: [
+      ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_wool', 'Wool rug', 350, 2],
+      ['ru_flag', 'NZ flag rug', 1800, 3], ['ru_crest', 'Custom crest rug', 15000, 4] ] },
+    { cat: 'frames', n: 'Card frames', slot: 'cards', items: [
+      ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
+      ['fr_gold', 'Gilt frames', 2900, 3], ['fr_case', 'Museum case, lit', 20000, 5] ] },
+    { cat: 'trophy', n: 'Trophy display', slot: 'shelf', items: [
+      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
+      ['tr_wall', 'Trophy wall', 7500, 4], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
+    { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
+      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_neon', 'Neon "180" sign', 300, 1],
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6] ] }
+  ];
+  const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {};
+  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art], i) => { const x = Object.freeze({ id, cat: C.cat, n, price, minStage, slot: C.slot, asset: A(id), included: i === 0, comes: i > 0 && price === 0, art: art === true });
+    ITEMS.push(x); BY[id] = x;  if (i === 0) DEFAULT[C.slot] = id; }); });
+  const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
+  const hasArt = x => x.included || x.art || ART.has(x.id);
+  let HOME = null; const useHome = H => { HOME = H; return API; };
+  const H = () => HOME || root.TOPS_HOME;
+  const money = n => '$' + Math.round(n).toLocaleString('en-NZ');
+  // the reserve or nothing: a purchase never goes ahead when the tour money can't be worked out (fail closed)
+  function reserveSafe(c, opt) { try { const hm = H(); if (!hm || !hm.reserveOf || !Number.isFinite(c.bank)) return null; const r = hm.reserveOf(c.circuit, opt); return r && r.ok !== false && Number.isFinite(r.rs) && r.rs >= 0 ? r : null; } catch (e) { return null; } }
+  // the save part: normalised in place (old saves, other devices, hand edits): owned = unique strings; equipped = owned or the default
+  function stateOf(c) { if (!c.home || typeof c.home !== 'object') c.home = {}; const h = c.home;
+    const t = Number.isInteger(h.tier) && h.tier >= 0 && h.tier <= 6 ? h.tier : (Number.isInteger(h.stage) && h.stage >= 0 && h.stage <= 6 ? h.stage : 0); h.tier = t; h.stage = t;
+    h.owned = Array.isArray(h.owned) ? [...new Set(h.owned.filter(x => typeof x === 'string' && x.length < 40))] : [];
+    const eq = h.equipped && typeof h.equipped === 'object' && !Array.isArray(h.equipped) ? h.equipped : {}; h.equipped = {};
+    Object.values(SLOTS).forEach(s => { const id = eq[s], x = BY[id]; h.equipped[s] = x && x.slot === s && (x.included || h.owned.includes(id)) ? id : DEFAULT[s]; });
+    if (!Array.isArray(h.log)) h.log = []; migrate(h);
+    ITEMS.forEach(x => { if (x.comes && t >= x.minStage && !h.owned.includes(x.id)) h.owned.push(x.id); });   // comes with the stage
+    return h; }
+  const owns = (h, x) => x.included || h.owned.includes(x.id);
+  // tc/home.js's first interior ladders (board, lighting, cabinet) are superseded by this catalogue: steps a tester bought become owned
+  // catalogue items, free, once (the car stays in tc/home.js). The mansion's trophy hall comes with stage 7.
+  const LEGACY = { board: [null, 'su_cabinet', 'su_led', 'db_stage'], lighting: [null, 'li_clamp', 'li_arm', 'li_truss'], cabinet: [null, 'tr_shelf', 'tr_glass', 'tr_wall', 'tr_hall'] };
+  function migrate(h) { const first = !(h.migr >= 1); const it = h.items && typeof h.items === 'object' ? h.items : {};
+    Object.entries(LEGACY).forEach(([k, map]) => { const n = Number.isInteger(it[k]) ? Math.min(it[k], map.length - 1) : 0; for (let i = 1; i <= n; i++) if (map[i] && !h.owned.includes(map[i])) h.owned.push(map[i]);
+      const top = map[n]; if (first && top && BY[top]) { const s = BY[top].slot; if (BY[h.equipped[s]] && BY[h.equipped[s]].included) h.equipped[s] = top; } });
+    h.migr = 1; }
+  // buy: once, forever; equips it; keeps the tour reserve (and tonight's entry: opt.tonight from the house hub). A second tap on an item you
+  // own charges nothing (it equips). Never by career level, only by house stage.
+  function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
+    if (owns(h, x)) { h.equipped[x.slot] = x.id; return { ok: true, already: true, charged: 0, equipped: x.id }; }
+    if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
+    if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
+    const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
+    const spend = Math.floor(c.bank) - r.rs;
+    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips') };
+    if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    c.bank -= x.price; h.owned.push(x.id); h.equipped[x.slot] = x.id; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
+    return { ok: true, charged: x.price, equipped: x.id, bank: c.bank }; }
+  // equip: free, any owned item (or the included one); put back the default with the slot's default id
+  function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
+    h.equipped[x.slot] = x.id; return { ok: true, equipped: x.id }; }
+  // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
+  function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
+    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: h.equipped[C.slot],
+      items: C.items.map(([id]) => BY[id]).filter(x => (opt && opt.all) || hasArt(x)).map(x => { const o = owns(h, x);
+        return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: h.equipped[x.slot] === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
+          canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price, why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
+  // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
+  const scene = c => { const h = stateOf(c); return Object.fromEntries(Object.entries(h.equipped).map(([s, id]) => [s, (hasArt(BY[id]) ? BY[id] : BY[DEFAULT[s]]).asset])); };   // art pulled: the default shows, ownership kept
+  const API = { CATS: CATS.map(C => C.cat), SLOTS, ITEMS, BY, DEFAULT, stateOf, buy, equip, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOMEITEMS = API;
 })(this);
 </script>
 <style>/* TOPS collectible cards. After Hours tokens. Standalone; plugs into the game as-is. */
