@@ -675,7 +675,14 @@
         <span class="s3-v3nlname">${esc(nm)}</span><h2 id="s3V3NewT">${esc(V3NL.title)}</h2><p>${esc(V3NL.body)}</p><p class="s3-v3nlkeep">${esc(V3NL.keep)}</p>
         <button type="button" class="s3-v3nlgo" id="s3V3NewGo">${esc(V3NL.go)}</button><button type="button" class="s3-v3nltw" id="s3V3NewTw">${esc(V3NL.tweak)}</button></div>`;
       document.body.appendChild(d);
-      let acted = false; const done = () => { save.v3NewLook = Date.now(); try { persist(); } catch (e) {} d.remove(); };
+      let acted = false; const done = () => { save.v3NewLook = Date.now(); try { persist(); } catch (e) {}
+        /* Q&D 29 Nov hotfix (4.37 live bug): the buttons act on the finger lifting, and the phone's own click comes ~0-300 ms later at the
+           same spot. Removing the card at once let that click land on the title underneath (on a tall iPhone: 'How to throw', whose
+           tutorial ends in 'Start a career' = a NEW career). So the card fades but stays in place for 700 ms, and any click in that time
+           is swallowed before it reaches anything. */
+        const eat = e => { e.stopPropagation(); e.preventDefault(); }; document.addEventListener('click', eat, true);
+        d.id = 's3V3NewOut'; d.removeAttribute('role'); d.setAttribute('aria-hidden', 'true'); d.style.opacity = '0'; d.style.transition = 'opacity .2s';   /* gone as far as anything looks it up */
+        setTimeout(() => { document.removeEventListener('click', eat, true); d.remove(); }, 700); };
       const act = k => { if (acted) return; acted = true; done(); v3log('s3_v3newlook', { act: k });
         /* the creator builds a 3D preview: open it after the touch sequence has finished, not inside the finger's pointerup */
         if (k === 'tweak') setTimeout(() => { try { showCreator(true); } catch (e) { console.warn('v3 new look: creator', e); } }, 0); };
@@ -689,9 +696,10 @@
         b.addEventListener('click', () => act(k)); });
       setTimeout(() => { try { $id('s3V3NewGo').focus(); } catch (e) {} }, 50);
       /* the player's own v3 figure: the hero render needs the rig, so try a few times; the base card stays if it never comes */
-      let n = 0; const hero = () => { if (!$id('s3V3New')) return; let u = ''; try { if (typeof V !== 'undefined' && V.heroShot) u = V.heroShot(save.look, nm, c.tier || 0, ''); } catch (e) {}
+      let tries = 0; const hero = () =>   /* not 'n': a 'let n' here shadowed the retry count 'n' above and threw (dead zone) whenever the title was not up yet */
+        { if (!$id('s3V3New')) return; let u = ''; try { if (typeof V !== 'undefined' && V.heroShot) u = V.heroShot(save.look, nm, c.tier || 0, ''); } catch (e) {}
         /* the render goes into the same <img> once it has decoded (no new element, no size change under a finger mid-tap) */
-        if (u) { const im = new Image(); im.onload = () => { if (!$id('s3V3New')) return; let f = $id('s3V3NewFig'); if (!f) { const w = d.querySelector('.s3-v3nlfig'); if (!w) return; w.innerHTML = '<img id="s3V3NewFig" alt="">'; f = $id('s3V3NewFig'); } f.src = u; f.classList.add('s3-v3nlhero'); }; im.src = u; } else if (++n < 12) setTimeout(hero, 500); else if (n < 72) setTimeout(hero, 2000); };
+        if (u) { const im = new Image(); im.onload = () => { if (!$id('s3V3New')) return; let f = $id('s3V3NewFig'); if (!f) { const w = d.querySelector('.s3-v3nlfig'); if (!w) return; w.innerHTML = '<img id="s3V3NewFig" alt="">'; f = $id('s3V3NewFig'); } f.src = u; f.classList.add('s3-v3nlhero'); }; im.src = u; } else if (++tries < 12) setTimeout(hero, 500); else if (tries < 72) setTimeout(hero, 2000); };
       /* Q&D 22 Nov: the render only comes once the S3 rig file is in (V.heroShot gives '' for the stand-in): the game's avatar refresh
          ('tops-avatars', sent when the rig lands) asks again at once; a slow poll backs it up while the card is up (about 2.5 min) */
       const onAv = () => { if (!$id('s3V3New')) { document.removeEventListener('tops-avatars', onAv); return; } const f = $id('s3V3NewFig'); if (!(f && f.classList.contains('s3-v3nlhero'))) hero(); };
