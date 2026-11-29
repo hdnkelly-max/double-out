@@ -1,4 +1,4 @@
-# Season 4 launch plan, v3 (Career with Q&D, 30 Nov)
+# Season 4 launch plan, v3 (Career with Q&D, 30 Nov): ChatGPT 9.3 APPROVE for implementation
 
 **Goal:** one release turns Season 4 on for everyone. Every player starts exactly one fresh Season 4 career. Season 3 is closed, archived and shown in the Hall of Fame. No save is ever lost or overwritten.
 
@@ -187,3 +187,28 @@ Every career starts fresh, so the mid-season balance worry is gone. A carried lo
 3. `?s4=0` after launch is a read-only S3 archive (no reopening).
 4. Hayden approves migrations A and B and the `tops_season` switch, and pushes the one game4.js line.
 5. Launch after car-s4-wire and the TAB card, in a short maintenance window the Producer arranges with the mates.
+
+## 8. Implementation acceptance (ChatGPT r3; a failure here that threatens saves is a P1)
+1. **Pause vs in-flight saves:** `tops_season` changes take the same row lock the S4 write functions take (`select ... for share` in the writers, `for update` in the switch). A save either commits before the pause or is refused; it never commits unnoticed after.
+2. **One save in flight per client:** the next save waits for the last acknowledgement, so acknowledgements can't arrive out of order.
+3. **Conflict data first:** the rejected payload must be stored (server, or else local) before the server save replaces local state. If both writes fail, the client stops and keeps its state rather than discarding it.
+4. **Guest seeds:** the seed validator has two shapes: fresh (rollover) and validated-progressed (a genuinely new account adopting its offline career). The fresh check must not refuse a legitimate guest adoption.
+5. **Security definer:** an empty `search_path` with fully qualified names; schema create rights audited.
+6. **Provenance:** where evidence is incomplete, records say "may include Season 4 test play". No log entry doesn't prove a player never tested.
+
+P2:
+- the Producer can list and read stored conflicts (a view for the pipeline);
+- conflicts are kept until resolved, never auto-deleted;
+- two signed-out tabs initialising at once;
+- a response for a previous account (switched mid-request) is ignored;
+- unsent progress from a pause is offered on relaunch through the conflict path, never auto-uploaded on a newer base;
+- a one-line note on why S4 test titles aren't counted;
+- launch watch = each player's first successful save, not just init.
+
+**Release standard:**
+- 9/10 on the implementation review;
+- 0 open save-integrity P1s;
+- real database concurrency and permission tests passing;
+- every player's Season 3 archive checked by hand;
+- the rollback and relaunch rehearsal done;
+- physical devices tested.
