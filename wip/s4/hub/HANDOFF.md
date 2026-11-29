@@ -17,10 +17,15 @@ Experience, S4, 29 Nov. Hayden on the Circuit screen in town slice 1:
 - `*_360.png` for 360x740.
 - Template: `hub_tpl.html`. Assets: venue art from `s3/assets/rb`, dart photos, and the v3 hero render from `V.heroShot`.
 
-**Review:** ChatGPT scored the live hub 6.2, round 1 8.5, round 2 **9.2 (APPROVE)**. Every category and every screen scored 9.0 or higher:
-- Circuit 9.3, Results 9.0, Money 9.0, Shop 9.0, Locker 9.1, Practice 9.2;
-- top bar 9.2, navigation 9.4;
-- ladder 9.1, posters 9.3, consistency with the match screen 9.5.
+**Review:** ChatGPT scored the live hub 6.2, round 1 8.5, round 2 9.2, round 3 **9.4 (APPROVE)**:
+- Circuit 9.4, Results 9.0, Money 9.2, Shop 9.4, Locker 9.5, Practice 9.4;
+- navigation 9.4, top bar 9.2.
+
+**Release gate (item 9, Career):**
+- every barrel, shaft, flight and point is stat-neutral;
+- old saves stop applying equipment bonuses;
+- no performance claims are left in the compare sheets;
+- the copy ships with the rule change.
 
 ## One system (shared with the match screen)
 - **Ground.** `#0a0b0e` page, `#14161b` cards, hairlines `rgba(255,255,255,.08)`.
@@ -81,6 +86,7 @@ Experience, S4, 29 Nov. Hayden on the Circuit screen in town slice 1:
 - **Segmented control:** Darts / Setup & gear. Setup & gear, its parts and the assembled-dart preview are unchanged in function; restyle only.
 - **Hero:** the equipped dart, full width (photo if `DART_PHOTO`, else `V.dartShot`).
   - `EQUIPPED` tag, name (Bebas 44), `brand · weight · line`.
+- **Looks-only note** above the grid (priority item 9): `LOOKS ONLY · Every set throws the same. Pick the one you like the look of.`
 - **All darts grid** (2 columns):
   - photo or render;
   - name;
@@ -92,9 +98,9 @@ Experience, S4, 29 Nov. Hayden on the Circuit screen in town slice 1:
 ## Locker
 - **Segmented control:** Loadout / Stats / Cards / Trophies.
 - **Hero:** the v3 figure over `lk_plate`, as today (`lkFig`/`lkPlace`). The name is in Bebas 52 top-left, the level ring with XP to next is bottom-left, and the next unlock line sits beside it.
-- **How you throw:** five bars (you solid, darts bonus striped, gold cap marker) and the number.
-  - Darts are gameplay gear in TOPS, so the bonus is shown and labelled `Darts bonus`.
-  - Shirts are cosmetic, and the shirt tile says so.
+- **How you throw:** five bars (your skill, gold cap marker) and the number. Footer: `Your skill` (it grows with XP and practice), `Cap 40 at the Pub`.
+  - Kit is stat-neutral (priority list item 9, Career). There is no kit share on the bars.
+  - Both kit tiles say `looks only`.
   - Keep the point-spend `+` chips when `st.bank > 0`.
 - **Kit:** two tiles (darts, shirt).
 
@@ -107,6 +113,6 @@ Experience, S4, 29 Nov. Hayden on the Circuit screen in town slice 1:
 
 ## Rules
 - No change to rules, prices, points, the economy or the throw.
-- Copy follows live mechanics. Darts bonuses are real (capped per level). Don't reuse the earlier "same accuracy" Shop line.
+- Copy follows Hayden's priority list item 9: kit is stat-neutral (looks only). Ship the Locker and Shop copy together with Career's car change, not before.
 - Behind `?s4=1` until Hayden signs off, like the town slice.
 - No clipping at 360, 390 or 430. Screens scroll inside the area between the top bar and the tab bar.
