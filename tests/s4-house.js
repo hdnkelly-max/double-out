@@ -19,10 +19,10 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   const clk = (p, sel) => p.evaluate(sel => document.querySelector(sel).click(), sel);
   { const { p, ctx } = await page('?s4=1'); const o = out.on = {};
     o.home = await p.evaluate(() => { const go = document.querySelector('#rbApp .s4hh-go'), nav = document.querySelector('#rbTabs'); return { hh: !!document.querySelector('#rbApp .s4hh'), sel: (document.querySelector('#rbTabs [aria-selected="true"]') || {}).dataset.t, tabs: [...document.querySelectorAll('#rbTabs button')].map(x => x.textContent.trim()).join(','),
-      spots: document.querySelectorAll('.s4hh-sp').length, dot: !!document.querySelector('.s4hh-phone .dot'), plates: document.querySelectorAll('.s4hh img.s4hh-pl').length, go: go && go.textContent.replace(/\s+/g, ' ').trim(), fold: go ? Math.round(go.getBoundingClientRect().bottom) <= Math.round(nav.getBoundingClientRect().top) : false,
+      spots: document.querySelectorAll('.s4hh-mk').length, dot: !!document.querySelector('.s4hh-phone .dot'), plates: document.querySelectorAll('.s4hh img.s4hh-pl').length, go: go && go.textContent.replace(/\s+/g, ' ').trim(), fold: go ? Math.round(go.getBoundingClientRect().bottom) <= Math.round(nav.getBoundingClientRect().top) : false,
       town: !!document.getElementById('s4Town') || !!document.getElementById('s4TownBtn') }; });
     if (!o.home.hh || o.home.sel !== 'home' || o.home.tabs !== 'Home,Phone,Money,Shop,Locker' || o.home.spots !== 4 || !o.home.dot || o.home.plates !== 1 || !/Play tonight · \$\d+\s*Bank after entry: \$\d+/i.test(o.home.go || '') || !o.home.fold || o.home.town) fail.push('home ' + JSON.stringify(o.home));
-    await clk(p, '.s4hh-board'); await p.waitForTimeout(600); o.board = await p.evaluate(() => !!document.querySelector('#rbMain .s4h-dhero'));   /* Practice, in its S4 look */ if (!o.board) fail.push('dartboard -> practice');
+    await clk(p, '.s4hh-board'); await p.waitForTimeout(900); o.board = await p.evaluate(() => !!document.querySelector('#rbMain .s4h-dhero'));   /* Practice, in its S4 look */ if (!o.board) fail.push('dartboard -> practice');
     await p.evaluate(() => TOPS_RB.open('home')); await p.waitForTimeout(400); await clk(p, '.s4hh-shelf'); await p.waitForTimeout(800); o.shelf = await p.evaluate(() => !!document.querySelector('.tc-sheet.tc-cab')); if (!o.shelf) fail.push('shelf -> cabinet');
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(400); await clk(p, '.s4hh-cards'); await p.waitForTimeout(800); o.cards = await p.evaluate(() => !!document.querySelector('.tc-binder')); if (!o.cards) fail.push('card wall -> binder');
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(400); await clk(p, '.s4hh-phone'); await p.waitForTimeout(600);
@@ -38,14 +38,18 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.book = await p.evaluate(() => ({ live: !!career().circuit.live, bank: career().bank, play: window.__play }));
     if (!o.dis || !o.book.live || o.book.bank >= 60 || o.book.play !== 1) fail.push('one tap ' + JSON.stringify([o.dis, o.book]));
     await p.evaluate(() => TOPS_RB.render()); await p.waitForTimeout(300); o.booked = await p.evaluate(() => (document.querySelector('.s4hh-go') || {}).textContent || ''); if (!/Play match/i.test(o.booked)) fail.push('booked ' + o.booked);
+    // $60 in the bank, the $60 stage: the tour money stays, so it's blocked and says why (never takes tonight's entry)
+    await p.evaluate(() => { career().bank = 60; career().circuit.live = null; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300);
+    o.r60 = await p.evaluate(() => { const r = document.querySelector('.s4hh-strip .rn'); r.click(); const t = document.querySelector('.s4hh-toast'); return { can: r.classList.contains('can'), sheet: !!document.querySelector('.s4hh-sh'), toast: t && t.textContent, bank: career().bank, tier: career().home.tier }; });
+    if (o.r60.can || o.r60.sheet || !/tour money stays/.test(o.r60.toast || '') || o.r60.bank !== 60 || o.r60.tier !== 0) fail.push('$60 renovate keeps the entry ' + JSON.stringify(o.r60));
     // renovate
-    await p.evaluate(() => { career().bank = 1000; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300); await clk(p, '.s4hh-ren'); await p.waitForTimeout(300);
+    await p.evaluate(() => { career().bank = 1000; persist(); TOPS_RB.render(); }); await p.waitForTimeout(300); await clk(p, '.s4hh-strip .rn'); await p.waitForTimeout(300);
     o.ren = await p.evaluate(() => { const s = document.querySelector('.s4hh-sh'); return s ? s.textContent.replace(/\s+/g, ' ') : null; });
     if (!o.ren || !/Cost\s*\$60/.test(o.ren) || !/Bank after\s*\$940/.test(o.ren)) fail.push('renovate sheet ' + o.ren);
     await clk(p, '.s4hh-sh [data-ok]'); await p.waitForTimeout(400);
-    o.after = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank, rv: !!document.querySelector('.s4hh-rv'), stg: (document.querySelector('.s4hh-stg') || {}).textContent }));
+    o.after = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank, rv: !!document.querySelector('.s4hh-rv'), stg: (document.querySelector('.s4hh-strip .pr') || {}).textContent }));
     if (o.after.tier !== 1 || o.after.bank !== 940 || !o.after.rv || !/Stage 2 of 7/.test(o.after.stg || '')) fail.push('renovated ' + JSON.stringify(o.after));
-    await clk(p, '.s4hh-io'); await p.waitForTimeout(300); o.ext = await p.evaluate(() => (document.querySelector('.s4hh-pl') || {}).src || ''); if (!/home_ext_flat/.test(o.ext)) fail.push('outside ' + o.ext);
+    await clk(p, '.s4hh-strip .vw'); await p.waitForTimeout(300); o.ext = await p.evaluate(() => (document.querySelector('.s4hh-pl') || {}).src || ''); if (!/home_ext_flat/.test(o.ext)) fail.push('outside ' + o.ext);
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await page('?s4=0'); out.off = await p.evaluate(() => ({ hh: !!document.querySelector('.s4hh'), tabs: [...document.querySelectorAll('#rbTabs button')].map(x => x.textContent.trim()).join(',') })); if (out.off.hh || /Home/.test(out.off.tabs)) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close();
