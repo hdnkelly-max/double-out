@@ -1,5 +1,5 @@
 {
- "version": "doc 94 face kit r3",
+ "version": "r4 eyes (doc 95)",
  "head": {
   "round": {
    "facex": {
@@ -187,5 +187,46 @@
   "h": "lens height",
   "sq": "1 = square",
   "metal": "1 = metal finish"
+ },
+ "eyeStyle": {
+  "normal": {},
+  "bead": {
+   "eyeStyle": "bead",
+   "note": "toy bead: dark glossy ellipse, no white, no lid. Resting only: needs blink + gaze in game"
+  },
+  "crescent": {
+   "eyeStyle": "crescent",
+   "note": "smiling closed arc. Resting only: must open for negative moods"
+  }
+ },
+ "iris": {
+  "brown": "#5e3519",
+  "dark": "#2e1a0e",
+  "hazel": "#8a6a26",
+  "green": "#4f8a48",
+  "blue": "#6aa0d8",
+  "grey": "#8c96a0"
+ },
+ "eyeSliders": {
+  "eyeTilt": [
+   -0.3,
+   0.3,
+   "rad, + = outer corner up"
+  ],
+  "lidW": [
+   0.7,
+   1.45,
+   "lid line weight"
+  ],
+  "irisK": [
+   0.8,
+   1.0,
+   "iris size"
+  ],
+  "lidB": [
+   0,
+   0.62,
+   "lower lid raise"
+  ]
  }
 }

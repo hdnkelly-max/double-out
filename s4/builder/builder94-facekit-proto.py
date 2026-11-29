@@ -1,5 +1,3 @@
-# doc 94 face kit: the prototype patch applied to the doc-92 rig build (c93 index.html).
-# Each R.append((old, new)) is one change. Engine: port the NEW halves into the rig; the prototype reads per-face eye values from window.__FK, the real version must read them from the figure's v3face.
 # patch97.py: doc 93b face kit prototype on the doc-92 build (c93/build) -> c97/build
 import shutil,os,sys
 src='../c93/build';dst='build'
@@ -42,6 +40,11 @@ R.append(("const gm=v2M(SR?0x2a2420:0x111111,'shoe'),F=V3P.face;","const GX=Obje
 R.append(("const lr=V3EYE.rx/1024*F.phi[1]*R[0]*1.35*(SR?0.92:1),lh=V3EYE.ry/640*F.theta[1]*R[1]*1.12*(SR?0.92:1);","const lr=V3EYE.rx/1024*F.phi[1]*R[0]*1.35*(SR?0.92:1)*GX.w,lh=V3EYE.ry/640*F.theta[1]*R[1]*1.12*(SR?0.92:1)*GX.h;"))
 R.append(("const o=mesh(new T.TorusGeometry(.962,SR?.09:.12,8,24),gm,head,e.x+n.x*.022,e.y+n.y*.022,e.z+n.z*.022);o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);",
  "const tg=new T.TorusGeometry(.962,(SR?.09:.12)*GX.t,8,GX.sq?4:24);if(GX.sq){tg.rotateZ(Math.PI/4);tg.scale(1.06,1.06,1);}const o=mesh(tg,gm,head,e.x+n.x*.022,e.y+n.y*.022,e.z+n.z*.022);o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);"))
+# 9 eye style per face: iris colour, iris size, eyelid weight, catchlight, tilt (outer corner up/down)
+R.append(("function v3Eye64(x,i,RX,RY,Fp,sk,LK,LOW){","const V3IRIS={brown:['#5e3519','#3a2011','rgba(150,86,40,0.5)'],dark:['#2e1a0e','#1c0f08','rgba(110,60,30,0.35)'],hazel:['#8a6a26','#523a14','rgba(185,140,55,0.6)'],green:['#4f8a48','#2a4f26','rgba(110,175,95,0.6)'],blue:['#6aa0d8','#2c5c92','rgba(110,170,230,0.65)'],grey:['#8c96a0','#4c545c','rgba(175,185,195,0.55)']};\n function v3Eye64(x,i,RX,RY,Fp,sk,LK,LOW){if(Fp.eyeTilt)x.rotate((i?-1:1)*Fp.eyeTilt);const IC=V3IRIS[Fp.iris]||V3IRIS.brown;if(Fp.eyeStyle==='bead'){/* doc 94b: toy bead eye, no white, no lid */const bx=RX*0.82,by=RY*0.92;let gb=x.createRadialGradient(-bx*0.2,-by*0.3,2,0,0,by*1.05);gb.addColorStop(0,'#3a2418');gb.addColorStop(0.6,'#140a05');gb.addColorStop(1,'#070302');x.fillStyle=gb;x.beginPath();x.ellipse(0,by*0.25,bx,by,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.ellipse(-bx*0.32,-by*0.12,bx*0.26,by*0.22,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(bx*0.3,by*0.55,bx*0.1,by*0.09,0,0,7);x.fill();return;} if(Fp.eyeStyle==='crescent'){/* doc 94b: smiling closed eye, a thick upward arc */x.strokeStyle='#160904';x.lineCap='round';x.lineWidth=17*(Fp.lidW||1);x.beginPath();x.arc(0,RY*0.42,RX*0.78,Math.PI*1.13,Math.PI*1.87);x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(-RX*0.62,RY*0.02);x.lineTo(-RX*0.86,-RY*0.12);x.stroke();return;}"))
+R.append(("const P=Object.assign({ik:1,dark:1,lid:1,cl:1},window.TOPS_EYE64P||{});if(E8){","const P=Object.assign({ik:1,dark:1,lid:1,cl:1},window.TOPS_EYE64P||{});P.ik*=(Fp.irisK||1);P.lid*=(Fp.lidW||1);P.cl*=(Fp.clK||1);if(E8){"))
+R.append(("g.addColorStop(0,'#5e3519');g.addColorStop(0.28,'#3a2011');","g.addColorStop(0,IC[0]);g.addColorStop(0.28,IC[1]);"))
+R.append(("g.addColorStop(0,'rgba(150,86,40,0.5)');g.addColorStop(1,'rgba(150,86,40,0)');","g.addColorStop(0,IC[2]);g.addColorStop(1,'rgba(150,86,40,0)');"))
 for a,b in R:
   n=s.count(a)
   if n!=1:print('MISS',n,a[:70]);sys.exit(1)
