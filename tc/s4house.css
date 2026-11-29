@@ -73,3 +73,10 @@
 
 #rbApp .s4hh-board .rg{transform:translate(28px,26px)}   /* on the board's rim, not over its face */
 #rbApp .s4hh-board .lb{transform:translate(28px,26px)}
+
+#rbApp .s4hh-tab .bx{max-height:88vh;overflow-y:auto}
+#rbApp .s4hh-tab .tb-m{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+#rbApp .s4hh-tab .tb-m button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#1f2128;color:#f4f1ea;font:700 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+#rbApp .s4hh-tab .tb-m button span{font:400 22px/1 'Bebas Neue',Impact,sans-serif;color:#f2c14e}#rbApp .s4hh-tab .tb-m button.on{border-color:#f2c14e;background:#2a2518}#rbApp .s4hh-tab .tb-m button:disabled{opacity:.45}
+#rbApp .s4hh-tab .tb-s{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+#rbApp .s4hh-tab .tb-s button{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#1f2128;color:#f4f1ea;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer}#rbApp .s4hh-tab .tb-s button.on{background:#f4f1ea;color:#121317}
