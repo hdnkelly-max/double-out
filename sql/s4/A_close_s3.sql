@@ -79,7 +79,7 @@ declare n int;
 begin
   delete from public.tops_hof_s3;
   insert into public.tops_hof_s3
-  SELECT coalesce(pl.name, s.data ->> 'name'), coalesce(pl.name, s.data ->> 'name'),
+  SELECT coalesce(pl.name, nullif(nullif(s.data ->> 'name', ''), 'You')), coalesce(pl.name, nullif(nullif(s.data ->> 'name', ''), 'You')),   -- 'You' is the game's placeholder, never a name on the wall
       coalesce((sm.j ->> 'level')::int, pl.tier), nullif(pl.title, ''), nullif(pl.best_avg, 0),
       coalesce(pl.best_leg, (sm.j ->> 'bestLeg')::int), coalesce(nullif(coalesce((s.data #>> '{career,wins}')::int, 0) + coalesce((s.data #>> '{career,losses}')::int, 0), 0), pl.matches),
       (sm.j ->> 'titles')::int, sm.j ->> 'worldsFurthest',
