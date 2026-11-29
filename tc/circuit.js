@@ -27,7 +27,10 @@
     { id: 'pub', n: 'Pub', s: 'Thursday nights at the Kauri Arms', avg: 52, legs: 3, need: 75, minEv: 1, /* pace package (Hayden 15:10): 150 -> 75 */
       up: 'Reach 75 Kauri points, or win the Kauri Cup',
       events: [
-        { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2 },
+        { id: 'pub_night', n: 'Kauri Arms league night', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 120, pts: 50, every: 1, field: -2, format: { kind: 'x01', legs: 2, pairs: 'even' } }, /* S4: a pub league: pairs nights on even weeks (singles on odd weeks, so the first night stays singles) */
+        /* S4 (?s4=1, Producer 29 Nov): Pub nights in other formats. Money, XP and a trophy; no ranking points and they don't count toward moving up (noRank) */
+        { id: 'pub_killer', n: 'Killer night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 2, entry: 5, travel: 0, purse: 100, pts: 0, every: 4, at: 1, field: -2, s4: true, noRank: true, format: { kind: 'killer', lives: 3, players: 5 } },
+        { id: 'pub_cricket', n: 'Cricket night at the Kauri Arms', where: 'The Kauri Arms', kind: 'ko', size: 8, entry: 5, travel: 0, purse: 150, pts: 0, every: 4, at: 3, field: -2, s4: true, noRank: true, format: { kind: 'cricket', legs: 2 } },
         { id: 'kauri_cup', n: 'The Kauri Cup', where: 'The Kauri Arms', kind: 'ko', size: 16, entry: 10, travel: 0, purse: 600, pts: 150, every: 4, jump: true, field: 2 }
       ] },
     { id: 'club', n: 'Club', s: 'RSA club nights, interclub and the association Open', avg: 65, legs: 3, need: 150, minEv: 2,
@@ -73,7 +76,7 @@
     { id: 'palace', n: 'The Palace', s: 'The World Championship: seven rounds, lose once and it’s over', avg: 101, legs: 9, need: 0, minEv: 1,
       up: 'Win it for Champion’s Year',
       events: [
-        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 4, legs: 3 } },
+        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
         { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
@@ -118,7 +121,8 @@
   const onWeek = (c, e, w) => { w = w == null ? c.week : w; if (!live4(e)) return false;
     if (e.every >= 52) return w % e.every === atOf(e) % e.every && !playedEdition(Object.assign({}, c, { week: w }), e);
     if (e.span && S4) { const y = w % 52; if (y < e.span[0] || y > e.span[1]) return false; const k = (y - e.span[0]) % e.every; return k === 0 || k === 1; }
-    return w % e.every === 0 || e.every === 1 || (e.every > 1 && w % e.every === 1); };
+    const wk = S4 && e.at ? w - e.at : w;   // S4: a weekly-cycle event can sit off week 0 of its cycle (the Pub's Killer and Cricket nights)
+    return wk % e.every === 0 || e.every === 1 || (e.every > 1 && wk % e.every === 1); };
   // what's on this week at your level (and the next level's events you've been invited to)
   function calendar(c) {
     const L = LEVELS[c.level];
@@ -192,7 +196,8 @@
   }
   // how you move up: a points threshold (with a minimum number of events), or a jump event won, or a route to the Palace
   function checkUp(c, e, fin) {
-    const L = LEVELS[c.level], played = c.history.filter(h => h.level === c.level).length;
+    if (e.noRank) return null;   // S4 Killer / Cricket nights: money, XP and a trophy only
+    const L = LEVELS[c.level], played = c.history.filter(h => h.level === c.level && !(eventOf(h.id) || {}).noRank).length;
     // S4 (c): Q-School taken from the DPNZ Tour or the Trans-Tasman (at the Tour Card level it keeps its own rules below)
     if (e.id === 'qschool' && c.level !== 5) {
       if (c.card) return promote(c, 5, 'Tour Card won at Q-School (' + FIN_NAME[fin].toLowerCase() + '): the Pro Tour from a UK base. The top 32 on the Pro Tour Order of Merit go to the Palace');
