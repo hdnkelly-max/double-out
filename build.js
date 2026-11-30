@@ -95,7 +95,8 @@ const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.cs
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
 const s4rv=fs.existsSync('tc/s4rival.js')?`<style>${fs.readFileSync('tc/s4rival.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rival.js','utf8')}</script>\n`:'';   /* S4 rival beaten (Experience), ?s4=1 only */
 const s4pm=fs.existsSync('tc/s4promo.js')?`<style>${fs.readFileSync('tc/s4promo.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo.js','utf8')}</script>\n`:'';   /* S4 promotion polish (Experience), ?s4=1 only */
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4pm;
+const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4pm+s4ck;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
