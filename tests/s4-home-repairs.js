@@ -80,6 +80,8 @@ c = car(500, { home: { tier: 0, owned: ['pl_fern'], equipped: {} } }); ok(H.cond
 c = car(500, { home: { tier: 0 } }); ok(H.condition(c).total === 11, 'old save in the shack with nothing done: the shack is rundown');
 // tonight is never blocked
 c = car(60); const res2 = H.reserveOf(c.circuit, { tonight: true }).rs; c.bank = res2 + 9; r = H.repair(c, 'dm_rubbish', { tonight: true }); ok(!r.ok && r.short && c.bank === res2 + 9 && /tour money stays/.test(r.why), 'short by $1: refused, reserve kept, reason shown', r);
+// setRepairArt also takes job ids (Engine's hub passes them): a job id stands for all its art pieces
+H.setRepairArt(Object.fromEntries(SID.map(s => [s, { classic: jobs(s).map(x => x[0]) }]))); { const c2 = car(60); ok(H.condition(c2).total === 11, 'job ids passed to setRepairArt (Engine\'s way) cover their art', H.condition(c2)); }
 // cosmetic only
 const src = require('fs').readFileSync(path.join(dir, 'tc/home.js'), 'utf8'); ok(!/oppAvg|winProb|throwAvg|playerAvg/.test(src.slice(src.indexOf('MOVE-IN REPAIRS'))), 'repairs never read a throw or an opponent');
 console.log(f.length ? 'FAIL s4-home-repairs\n - ' + f.join('\n - ') : 'PASS s4-home-repairs'); process.exit(f.length ? 1 : 0);
