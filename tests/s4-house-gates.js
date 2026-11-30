@@ -23,6 +23,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   const cap = (ms, pr) => Promise.race([pr, new Promise((_, r) => setTimeout(() => r(new Error('gate over ' + ms / 1000 + ' s')), ms))]);
   const mk = async (qs) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p.pe = []; p.on('pageerror', e => p.pe.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); localStorage.setItem('tops_s4hh_v', '9'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
+    try { const T = require.resolve('three/build/three.min.js', { paths: [dir, __dirname] }); await p.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(T, 'utf8') })); } catch (e) {}   /* the CDN can be unreachable from a test box */
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_RB && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(800); return p; };
   // a fresh career at a level/week/bank, then the Home tab
@@ -47,6 +48,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     const cost = await p.evaluate(id => (TOPS_CIRCUIT.eventOf(id) || {}).entry + (TOPS_CIRCUIT.eventOf(id) || {}).travel, r.live); out.G2 = { b0, r, cost };
     gate('G2', r.live && b0 - r.bank === cost, 'Play tonight double tap: one charge, one booking', out.G2); await leave(p);
     await p.close(); p = await mk('?s4=1'); await home(p, { bank: 500 }); await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); const cz = S.querySelector('[data-tb="cz"]'); if (cz) cz.click(); });   /* a new shack opens on Repairs first */
+    await p.waitForTimeout(300); await p.evaluate(() => { const c = career(); (TOPS_HOME.repairs(c) || []).forEach(j => { if (j.area === 'walls') TOPS_HOME.repair(c, j.id, {}); }); });   /* the walls fixed, so the paint is a plain buy (Fix + buy has its own test: s4-prices-shown) */
     await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); if (x) x.click(); S.querySelector('[data-it="pa_white"]').click(); }); await p.waitForTimeout(200);
     const bb = await p.evaluate(() => career().bank); await p.evaluate(() => { const bt = document.querySelector('.s4hs-sh [data-buy]'); bt.click(); setTimeout(() => { const b2 = document.querySelector('.s4hs-sh [data-buy]'); if (b2) b2.click(); }, 40); }); await p.waitForTimeout(600);
     const r2 = await p.evaluate(() => ({ bank: career().bank, owned: career().home.owned.filter(x => x === 'pa_white').length, log: (career().home.log || []).filter(l => l.item === 'pa_white').length })); out.G2b = { bb, r2 };
