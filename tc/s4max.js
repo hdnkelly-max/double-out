@@ -21,7 +21,7 @@
   // the beat after the slam: your player, lit. Experience's default celebration hooks in here (TOPS_S4MAX.onCelebrate or the event)
   function beat(kind, mine, big, g) { try { const det = { kind, mine: !!mine, big: !!big, frame: g && g.pad };
     /* Producer 21:04: the lower camera punches to your player for ~1 s (the face cam's react), and 'tops:180' fires for Experience's celebration */
-    try { if (mine && typeof V !== 'undefined' && V.lookReact) V.lookReact(1000); } catch (e) {} if (kind === '180') try { window.dispatchEvent(new CustomEvent('tops:180', { detail: det })); } catch (e) {} if (typeof window.TOPS_S4MAX.onCelebrate === 'function') window.TOPS_S4MAX.onCelebrate(det); window.dispatchEvent(new CustomEvent('tops:s4celebrate', { detail: det })); } catch (e) {} }
+    try { if (mine && typeof V !== 'undefined' && V.lookReact) V.lookReact(1000); } catch (e) {} if (kind === '180') try { window.dispatchEvent(new CustomEvent('tops:180', { detail: Object.assign({ seat: 0 }, det) })); } catch (e) {} if (typeof window.TOPS_S4MAX.onCelebrate === 'function') window.TOPS_S4MAX.onCelebrate(det); window.dispatchEvent(new CustomEvent('tops:s4celebrate', { detail: det })); } catch (e) {} }
   /* Producer 21:04: never two things at once. Achievement toasts that unlock with a moment wait until it has finished (then come in order),
      and the HR chip steps out while a moment plays. */
   const TQ = []; let hold = false;
