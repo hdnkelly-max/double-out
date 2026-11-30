@@ -44,16 +44,16 @@
   const M = { start: null, shown: null };
   if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
   function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
-  const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star' };
+  const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star', pick: 'star', voucher: 'star', cos: 'star' };
   function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return h; } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt=""></span>`; }
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
-      const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job' }[r.k] || 'Unlocked';
+      const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
       t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
     if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
-    const rank = x => ({ pack: 0, shirt: 1, title: 2, cel: 3, item: 4, job: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { pack: 0, shirt: 1, title: 2, cel: 3, item: 4, job: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
+    const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
     { const rest = t.slice(0, 4).filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
     return t.slice(0, 4);
@@ -61,7 +61,8 @@
   /* the chase: the next level that gives you something. In S4 a cash level pays nothing (gainLevels noCash: the Circuit purses are the
      prize money), so a 'Cash bonus' teaser would promise money that never comes (Producer 20:12 #6): skip to the next real reward and say
      how far it is; off S4 a cash level says its amount */
-  function teaser(lv) { try { const C = C3x(); for (let L = lv + 1; L <= lv + 12; L++) { const r = C.rewardAt(L); if (!r) continue;
+  function teaser(lv) { const a = teaser0(lv); let b = null; try { const x = window.TOPS_LVREW && TOPS_LVREW.chase ? TOPS_LVREW.chase(lv) : null; if (x) b = { lv: x.lv, away: x.away, n: x.n, art: tileArt(x) }; } catch (e) {} return !a ? b : !b ? a : b.lv < a.lv ? b : a; }
+  function teaser0(lv) { try { const C = C3x(); for (let L = lv + 1; L <= lv + 12; L++) { const r = C.rewardAt(L); if (!r) continue;
         if (r.k === 'cash') { const amt = (() => { try { return typeof CASHR !== 'undefined' && typeof tierOf === 'function' ? CASHR[tierOf()] : 0; } catch (e) { return 0; } })(); const s4 = !!(window.TOPS_S4FLAG || document.documentElement.classList.contains('s4'));
           if (s4 || !(amt > 0)) continue; return { lv: L, away: L - lv, n: money(amt) + ' cash bonus', art: '<span class="ri cash"><b>$</b></span>' }; }
         return { lv: L, away: L - lv, n: String(r.n || '').replace(/^Title: /, 'Title: '), art: tileArt(Object.assign({ lv: L }, r)) }; } } catch (e) {} return null; }
@@ -91,7 +92,7 @@
      face down with a pop, tap one to flip and claim it; the next real reward; one button (Claim all, then Continue). A milestone is its
      own bigger layout: gold takeover, MILESTONE banner, a bigger number, two confetti waves, the crowd. ---------- */
   function show(from, v) {
-    const list = ups(v, from.lv), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
+    const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
     const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
     const el = document.createElement('div'); el.id = 's4Lvl'; el.className = 'v2' + (mile ? ' mile' : '') + (hero ? ' has-hero' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);

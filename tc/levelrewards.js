@@ -71,7 +71,25 @@
   function choose(r, hex, v3) { const p = (r.parts || []).find(x => x.k === 'flight' && x.options); if (!p || !p.options.some(o => o.v === hex)) return false;
     const u = v3 && (v3.unl || []).find(x => x.lv === r.lv && x.k === 'flight'); if (u) u.v = hex; p.v = hex; if (r.k === 'flight') r.v = hex; return true; }
   const cashVoucher = (c, HM) => { const hm = HM || root.TOPS_HOME; return hm && hm.cashVoucher ? hm.cashVoucher(c, CASHR[tierOk(c && c.tier)]) : { ok: false }; };
-  const API = { at, teaser, apply, choose, cashVoucher, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
+  /* EXTRAS for Experience's level-up tiles (tc/s4lvup.js), live WITHOUT the career3.js hook: career3 still grants its own track (flights,
+     shirts, titles; no cash in S4), and this grants only what career3 never does: card picks, working-bee vouchers, the level-only
+     celebrations and prestige cosmetics. Once per level, kept in the save (career().lvrew = the last level paid), so a reload, a skipped
+     screen or two levels at once never pays twice or misses one; a save from before this starts at its current level (no back-pay flood).
+     A voucher you can't hold (3 held) shows nothing: S4 pays no level cash, so there's nothing honest to swap it for. */
+  const EXTRA = new Set(['pick', 'voucher', 'cel', 'cos']);
+  function extras(from, to, deps) { const d = deps || {}, c = d.career || (typeof career === 'function' ? career() : null), TC = d.TC || root.TC_API, HM = d.HOME || root.TOPS_HOME, out = [];
+    if (!c) return out; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
+    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier);
+      r.parts.forEach(p => { if (!EXTRA.has(p.k)) return; try {
+        if (p.k === 'pick') { let n = 0; if (TC && TC.award) for (let j = 0; j < p.v; j++) if (TC.award('lvl:' + L + ':' + j, 'level', 'Level ' + L)) n++; if (n) out.push({ lv: L, k: 'pick', v: n, n: p.lucky ? 'Lucky pick: 2 cards' : n > 1 ? n + ' card picks' : 'Pick 1 of 3 cards', big: r.big }); }
+        else if (p.k === 'voucher') { if (HM && HM.grantVoucher && HM.grantVoucher(c, VOUCHER_MAX).ok) out.push({ lv: L, k: 'voucher', v: 1, n: 'Your mates do a quick house job free' }); }
+        else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, big: r.big || 1 }); }
+      } catch (e) {} });
+      c.lvrew = L; }
+    return out; }
+  // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
+  function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
+  const API = { at, teaser, apply, choose, cashVoucher, extras, chase, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);

@@ -29,7 +29,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await result(p, 11, 12); if (!await until(p, () => !!document.getElementById('s4Lvl'), 3000)) fail.push('A the level-up should play over the result screen');
     await until(p, () => { const e = document.getElementById('s4Lvl'); return e && e.classList.contains('chase'); }, 7000); let s = out.A = await st(p);
     if (!s || s.num !== '12') fail.push('A should end on 12 ' + JSON.stringify(s));
-    else { if (!s.tiles.length || !s.tiles[0][1] || s.tiles[0][0] !== 'flight') fail.push('A the flights (the game reward for 12) lead as the hero ' + JSON.stringify(s.tiles));
+    else { if (!s.tiles.length || !s.tiles[0][1] || s.tiles[0][0] !== 'pick' || !s.tiles.some(t => t[0] === 'flight')) fail.push('A level 12: Career\'s card pick (tc/levelrewards.js extras) leads as the hero, the game\'s flights beside it ' + JSON.stringify(s.tiles));
       if (!s.tiles.some(t => t[0] === 'point')) fail.push('A the stat point tile'); if (!/level 1[3-9]/i.test(s.next) || /cash bonus/i.test(s.next)) fail.push('A the teaser names the next real reward (S4 cash levels pay nothing) ' + s.next); if (s.mile) fail.push('A 12 is not a milestone'); }
     const same = await p.evaluate(() => career().bank === window.__bank && JSON.stringify(C3.V3()) === window.__v3); if (!same) fail.push('A the level-up must not change the save');
     // v2: cards are dealt face down; a tap flips (claims) one; the button claims the rest, then says Continue and closes
