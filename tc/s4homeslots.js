@@ -246,12 +246,19 @@
   function resolved(t, prev) { const h = hs(), eq = {}; groups().forEach(g => g[2].forEach(([sl]) => { const e = h.equipped[sl]; const it = e && itemOf(e); eq[sl] = it ? it.id : sl === 'paint' ? null : defOf(t, sl); }));
     if (prev) eq[prev.slot] = prev.id || (prev.slot === 'paint' ? null : defOf(t, prev.slot)); return eq; }
   // the four objects' boxes on this stage's kit (for the markers and their glow), as fractions of the plate
+  // the big items on show (one per spot) and where one stands, in plate fractions (compose.py 'feature')
+  function featOf(eq) { const F = {}; ['trophy', 'deco', 'entertainment', 'furniture'].forEach(sl => { const y = kitOf(eq, sl); if (y && y[1].slot === 'feature') F[y[1].corner ? 'corner' : 'fwd'] = [sl, y]; }); return F; }
+  function featGeom(st, v) { const a = st.feature || { x: .285, y: st.plant_floor ? st.plant_floor.y : .74, w_max: .24, ppm: .33 }, fy = a.y + (v.fwd || 0), sc = v.scale || 1, ar = v.size[0] / v.size[1], R0 = 1280 / 853;
+    let h = v.h_m * (a.ppm || .33) * sc; if (v.h_max) h = Math.min(h, v.h_max); let w = h * ar / R0; const wm = v.w_max || a.w_max; if (w > wm) { h *= wm / w; w = wm; }
+    return { cx: v.x != null ? v.x : a.x, fy, w, h }; }
   function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
     const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
     const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
     const cards = [Math.min(...C.cols) - C.w / 2, Math.min(...C.rows) - fh / 2, Math.max(...C.cols) + C.w / 2, Math.max(...C.rows) + fh / 2];
     const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, L.trophy_timber_shelf])[1]), shelf = [U.x0, U.y0, U.x0 + U.w, U.y0 + U.h];
-    return { board, cards, shelf, phone: st.phone.box }; }
+    /* Director (BIG-TICKET r5): a piece that hides the plate's phone (home bar, TV stand: covers_phone) carries the phone marker on its top */
+    const F = featOf(eq).fwd; let phone = st.phone.box; if (F && F[1][1].covers_phone) { const G = featGeom(st, F[1][1]), top = G.fy - G.h; phone = [G.cx - .06, top + .02, G.cx + .02, top + .08]; }
+    return { board, cards, shelf, phone }; }
   const itemOf = id => allItems().find(x => x.id === id) || null;
 
   // ---------- slots per stage ----------
@@ -374,12 +381,10 @@
     /* the big items (compose.py 'feature'): Career's Games and Furniture slots, and a TV or trophy cabinet bought as wall art / trophy
        display. Tall ones stand in the right-hand corner (x .79, capped at .34 of the plate), wide ones forward on the floor by the left wall;
        one in each spot (Furniture wins the forward spot, then Games, then the wall/trophy pick). A corner item moves the floor plant. */
-    const FEAT = {}; ['trophy', 'deco', 'entertainment', 'furniture'].forEach(sl => { const y = lib(sl); if (y && y[1].slot === 'feature') FEAT[y[1].corner ? 'corner' : 'fwd'] = [sl, y]; });
+    const FEAT = featOf(eq);
     const featSl = new Set(Object.values(FEAT).map(f => f[0]));
     let gf0 = out.length;
-    Object.entries(FEAT).sort((a, b) => (a[0] === 'corner') - (b[0] === 'corner')).forEach(([spot, [sl, [k, v]]]) => { if (spot === 'corner') gf0 = out.length; const a = st.feature || { x: .285, y: st.plant_floor ? st.plant_floor.y : .74, w_max: .24, ppm: .33 }, fy = a.y + (v.fwd || 0), sc = v.scale || 1, ar = v.size[0] / v.size[1];
-      let h = v.h_m * (a.ppm || .33) * sc; if (v.h_max) h = Math.min(h, v.h_max); let w = h * ar / R; const wm = v.w_max || a.w_max; if (w > wm) { h *= wm / w; w = wm; }
-      const cx = v.x != null ? v.x : a.x, zf = (Z.feature || 45);
+    Object.entries(FEAT).sort((a, b) => (a[0] === 'corner') - (b[0] === 'corner')).forEach(([spot, [sl, [k, v]]]) => { if (spot === 'corner') gf0 = out.length; const { cx, fy, w, h } = featGeom(st, v), zf = (Z.feature || 45);
       out.push(contactAt(cx, fy, w * .62, .5, zf - 1), contactAt(cx, fy - h * .03, w * .42, .42, zf - 1));
       out.push(kimg('s4hs-feature' + fx(sl), v.file, cx - w / 2, fy - h, w, h, zf, [gf, v.wall ? dsh(S.wall_contact) : ''].join(' ')));
       if (v.glow) out.push(glowAt(cx, fy - h * .55, .07, v.glow, v.glow_rgb, zf + 1)); });
