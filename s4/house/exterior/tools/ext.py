@@ -194,8 +194,9 @@ def render(S, fixed, pick):
     return img.convert('RGB')
 
 STAGE1 = dict(
-    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], weather_roof=(.12, .17, .79, .325), weather_poly=[(.125, .325), (.125, .30), (.205, .165), (.715, .165), (.79, .30), (.79, .325)], albedo=dict(house=None, path=(205, 180, 160)),
-    plates=dict(rundown='shack_rundown.webp', bare='shack_bare.webp'),
+    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)],
+    albedo=dict(house=None, path=(205, 180, 160)),
+    plates=dict(rundown='shack_rundown.webp', bare='shack_bare_w.webp'),   # weathered roof baked in (no runtime grade, no ghost box)
     jobs=[
         dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', poly=[(.11, .335), (.11, .295), (.20, .15), (.72, .15), (.80, .295), (.80, .335)]),
         dict(id='ex_paint',  label='Patch and paint the weatherboards', rects=[(.135, .30, .76, .60), (.135, .58, .76, .64), (.39, .60, .535, .675)], minus=[(.553, .345, .69, .52)]),

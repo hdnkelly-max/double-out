@@ -10,38 +10,6 @@
    0.5
   ]
  ],
- "weather_roof": [
-  0.12,
-  0.17,
-  0.79,
-  0.325
- ],
- "weather_poly": [
-  [
-   0.125,
-   0.325
-  ],
-  [
-   0.125,
-   0.3
-  ],
-  [
-   0.205,
-   0.165
-  ],
-  [
-   0.715,
-   0.165
-  ],
-  [
-   0.79,
-   0.3
-  ],
-  [
-   0.79,
-   0.325
-  ]
- ],
  "albedo": {
   "house": null,
   "path": [
@@ -52,7 +20,7 @@
  },
  "plates": {
   "rundown": "plates/shack_rundown.webp",
-  "bare": "plates/shack_bare.webp"
+  "bare": "plates/shack_bare_w.webp"
  },
  "jobs": [
   {

@@ -68,3 +68,6 @@ Sheet: `sheets/new-options-x2.jpg` (one combination per stage).
 - Fire pit 20% bigger and moved left of the tree trunk (x .67).
 - Dartboard knocker: a real dartboard emblem on the green door, readable at 390.
 - BBQ 15% bigger. Open P2: make the paling gate stand out from the fence.
+
+## Shack ghost box, final fix (Producer 21:05: still open)
+The weathered-roof grade was a runtime step (`weather_roof` / `weather_poly` in the manifest). Any renderer that applied the rect version drew a pale box in the sky. It is now baked into a plate: `plates/shack_bare_w.webp` is the shack's finished plate, and the manifest no longer has `weather_roof`/`weather_poly`. Career: point stage 1's bare plate at `shack_bare_w.webp` (exterior_stage1.json already does) and drop any weather-grade code.
