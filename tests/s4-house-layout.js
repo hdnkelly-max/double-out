@@ -49,6 +49,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (out.noReno.bank || out.noReno.tier) fail.push('charged without Career’s renovate ' + JSON.stringify(out.noReno));
     out.twice = await p.evaluate(() => { const v = TOPS_HOME.view(career()), nx = v.homes.find(h => h.state === 'next'), t0 = career().home.tier; const t = career().home.tier; TOPS_S4HOUSE.renovate(t); TOPS_S4HOUSE.renovate(t); return career().home.tier - t0; });
     if (out.twice !== 1) fail.push('two calls for one stage renovated ' + out.twice + ' stages');
+    // Q&D G5: a week with no event at your level is a rest week (not 'nothing you can afford'), with the next event's week
+    out.rest = await p.evaluate(async () => { const c = career(), k = c.circuit; c.bank = 50000; k.level = 2; k.week = 2; k.live = null; persist(); const cal = TOPS_CIRCUIT.calendar(k).length, rp = TOPS_CIRCUIT.restPlan(k);
+      TOPS_RB.open('home'); TOPS_RB.render(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#rbApp .s4hh-tn'); return { cal, next: rp && rp.next, txt: t ? t.textContent.replace(/\s+/g, ' ').trim() : null }; });
+    if (out.rest.cal === 0 && (!/Rest week/.test(out.rest.txt || '') || /afford/.test(out.rest.txt || '') || (out.rest.next != null && out.rest.txt.indexOf('week ' + out.rest.next) < 0))) fail.push('rest week card ' + JSON.stringify(out.rest));
   } catch (e) { fail.push('threw ' + e.message); }
   if (miss.some(u => /cards\/back\.webp/.test(u))) fail.push('asked for the missing card back');
   if (pe.length) fail.push('page errors ' + pe.slice(0, 2).join(' | '));
