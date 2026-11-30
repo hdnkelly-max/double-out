@@ -1,6 +1,8 @@
 # House exteriors (view: outside) · Hayden 30 Nov 19:17 "outside fixes and renovation and customisation options too"
 
-Stage 3 (villa) is done first. Stages 1, 2 and 4 follow the same format.
+All four stages ship in the same format: `exterior_stage{1..4}.json`, plates in `plates/`, sheets in `sheets/stage{n}-exterior.jpg`.
+- Stage 1 shack: 6 jobs (no rubbish job; the couch and chilly bin go with the porch repaint). Stage 2 flat: shack layout + ex_rubbish. Stage 3 villa: 7 jobs. Stage 4 bungalow: villa layout, 7 jobs, lighter damage.
+- Each manifest carries `defaults` (what a just-repaired house shows before the player customises).
 
 ## How it works
 - **Two plates per stage, same camera:** `plates/villa_rundown.webp` (move-in day) and `plates/villa_bare.webp` (repaired, with no fence, letterbox, porch furniture or flowers, so the player's choices sit on top).
