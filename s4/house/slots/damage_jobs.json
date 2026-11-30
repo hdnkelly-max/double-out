@@ -90,6 +90,51 @@
   ],
   "1": [
    {
+    "id": "dm_floor",
+    "kind": "carpet",
+    "y0": 0.738,
+    "tile": "tile_carpet_beige",
+    "exclude": [
+     [
+      0,
+      0.45,
+      0.158,
+      0.895
+     ],
+     [
+      0.19,
+      0.58,
+      0.285,
+      0.78
+     ],
+     [
+      0.948,
+      0.58,
+      1,
+      0.86
+     ]
+    ],
+    "shade": 0.9,
+    "label": "Lift the stained carpet",
+    "extra": [
+     {
+      "file": "stain_ceil",
+      "x": 0.55,
+      "y": 0.9,
+      "w": 0.16,
+      "a": "floor_flat",
+      "op": 0.45
+     },
+     {
+      "file": "carpet_curl",
+      "x": 0.8,
+      "y": 0.95,
+      "w": 0.19,
+      "a": "floor"
+     }
+    ]
+   },
+   {
     "id": "dm_grime",
     "kind": "grime",
     "a": 0.65,
@@ -159,9 +204,9 @@
   ],
   "2": [
    {
-    "id": "dm_wallpaper",
+    "id": "dm_walls",
     "kind": "wallpaper",
-    "label": "Strip the old wallpaper",
+    "label": "Patch and paint the walls",
     "extra": [
      {
       "file": "wallstrip",
@@ -177,39 +222,15 @@
       "w": 0.042,
       "a": "hang",
       "flip": 1
-     }
-    ]
-   },
-   {
-    "id": "dm_carpet",
-    "kind": "carpet",
-    "y0": 0.735,
-    "label": "Rip up the old carpet",
-    "exclude": [
-     [
-      0,
-      0,
-      0.165,
-      0.97
-     ],
-     [
-      0.18,
-      0,
-      0.31,
-      0.79
-     ]
-    ]
-   },
-   {
-    "id": "dm_stain",
-    "file": "stain_ceil",
-    "x": 0.71,
-    "y": 0.05,
-    "w": 0.15,
-    "a": "ceil",
-    "op": 0.55,
-    "label": "Fix the water stain",
-    "extra": [
+     },
+     {
+      "file": "stain_ceil",
+      "x": 0.71,
+      "y": 0.05,
+      "w": 0.15,
+      "a": "ceil",
+      "op": 0.55
+     },
      {
       "file": "stain_wall",
       "x": 0.715,
@@ -221,18 +242,69 @@
     ]
    },
    {
-    "id": "dm_blind",
-    "file": "blind",
-    "x": 0.24,
-    "y": 0.155,
-    "w": 0.205,
+    "id": "dm_grime",
+    "kind": "grime",
+    "a": 0.6,
+    "label": "Deep clean"
+   },
+   {
+    "id": "dm_window",
+    "file": "pane_taped",
+    "x": 0.284,
+    "y": 0.205,
+    "w": 0.068,
     "a": "hang",
-    "label": "Replace the broken blind"
+    "op": 0.92,
+    "label": "Re-glaze the sash windows",
+    "extra": [
+     {
+      "file": "pane_taped",
+      "x": 0.206,
+      "y": 0.345,
+      "w": 0.068,
+      "a": "hang",
+      "op": 0.85,
+      "flip": 1
+     },
+     {
+      "file": "peel_small",
+      "x": 0.158,
+      "y": 0.42,
+      "w": 0.028,
+      "rot": 80
+     },
+     {
+      "file": "peel_small",
+      "x": 0.31,
+      "y": 0.18,
+      "w": 0.03,
+      "rot": -10,
+      "flip": 1
+     }
+    ]
+   },
+   {
+    "id": "dm_floor",
+    "file": "boards_lifted",
+    "x": 0.62,
+    "y": 0.9,
+    "w": 0.24,
+    "a": "floor",
+    "label": "Re-lay the lifted boards",
+    "extra": [
+     {
+      "file": "floorhole",
+      "x": 0.37,
+      "y": 0.935,
+      "w": 0.11,
+      "a": "floor_flat"
+     }
+    ]
    },
    {
     "id": "dm_boxes",
     "file": "boxes",
-    "x": 0.78,
+    "x": 0.8,
     "y": 0.86,
     "w": 0.11,
     "a": "floor",
@@ -240,9 +312,9 @@
     "extra": [
      {
       "file": "boxes",
-      "x": 0.46,
-      "y": 0.92,
-      "w": 0.09,
+      "x": 0.92,
+      "y": 0.97,
+      "w": 0.085,
       "a": "floor",
       "flip": 1
      }
@@ -251,42 +323,35 @@
   ],
   "3": [
    {
-    "id": "dm_scuffs",
-    "kind": "scuffs",
-    "label": "Sand and polish the floor"
-   },
-   {
-    "id": "dm_light",
-    "file": "lamp_broken",
-    "x": 0.515,
-    "y": -0.005,
-    "w": 0.075,
-    "a": "hang",
-    "erase": [
-     0.455,
-     0,
-     0.575,
-     0.13
-    ],
-    "label": "Fix the light"
-   },
-   {
-    "id": "dm_stain",
-    "file": "stain_wall_light",
-    "x": 0.8,
-    "y": 0.125,
-    "w": 0.08,
-    "a": "hang",
-    "op": 0.6,
-    "label": "Fix the water stain",
+    "id": "dm_boxes",
+    "file": "boxes",
+    "x": 0.905,
+    "y": 0.84,
+    "w": 0.1,
+    "a": "floor",
+    "label": "Unpack the boxes",
     "extra": [
      {
-      "file": "stain_ceil",
-      "x": 0.8,
-      "y": 0.06,
-      "w": 0.14,
-      "a": "ceil",
-      "op": 0.5
+      "file": "boxes",
+      "x": 0.66,
+      "y": 0.95,
+      "w": 0.075,
+      "a": "floor",
+      "flip": 1
+     }
+    ]
+   },
+   {
+    "id": "dm_mess",
+    "kind": "scuffs",
+    "label": "Clear the builders\u2019 mess",
+    "extra": [
+     {
+      "file": "mess",
+      "x": 0.5,
+      "y": 0.93,
+      "w": 0.3,
+      "a": "floor"
      }
     ]
    },
@@ -307,25 +372,54 @@
       "w": 0.05,
       "rot": 20,
       "flip": 1
+     },
+     {
+      "file": "stain_wall_light",
+      "x": 0.8,
+      "y": 0.125,
+      "w": 0.08,
+      "a": "hang",
+      "op": 0.6
+     },
+     {
+      "file": "stain_ceil",
+      "x": 0.8,
+      "y": 0.06,
+      "w": 0.14,
+      "a": "ceil",
+      "op": 0.5
      }
     ]
    },
    {
-    "id": "dm_boxes",
-    "file": "boxes",
-    "x": 0.78,
-    "y": 0.86,
-    "w": 0.11,
-    "a": "floor",
-    "label": "Unpack the boxes",
+    "id": "dm_power",
+    "file": "cable_socket",
+    "x": 0.515,
+    "y": -0.005,
+    "w": 0.042,
+    "a": "hang",
+    "erase": [
+     0.455,
+     0,
+     0.575,
+     0.13
+    ],
+    "dim": 1,
+    "label": "Fit the light fittings",
     "extra": [
      {
-      "file": "boxes",
-      "x": 0.46,
-      "y": 0.92,
-      "w": 0.09,
-      "a": "floor",
-      "flip": 1
+      "file": "power_point",
+      "x": 0.6,
+      "y": 0.66,
+      "w": 0.05,
+      "a": "wall"
+     },
+     {
+      "file": "worklight",
+      "x": 0.335,
+      "y": 0.84,
+      "w": 0.15,
+      "a": "floor"
      }
     ]
    }

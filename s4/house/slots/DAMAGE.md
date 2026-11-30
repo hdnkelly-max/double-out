@@ -29,27 +29,35 @@ Draw order: plate state, then paint, then damage overlays, then every item slot.
 
 **Leak before lining:** if the roof is still leaking after the walls are lined, the drip runs down the new lining with a faint damp streak, and the bucket stays.
 
+## Ids follow Career (v2c, Producer 20:03)
+Career's job table (`wip/s4/house-repairs.md` on rc-s4-housev2c) is the single source. The art ids in `damage_jobs.json` are Career's job ids, so `setRepairArt` can read them straight from the manifest. Where one Career job removes several pieces, Career lists them in `art[]` (shack and flat `dm_rubbish` = dm_rubbish + dm_grime + dm_cobweb; shack `dm_line` = dm_line + dm_paint).
+
 ## Stage 2 (flat)
-- **dm_ceiling** "Fix the ceiling" (new): the rusty tin and the missing panel swap to a finished white ceiling.
-- **dm_walls** also swaps the wall band to the stopped, evenly painted finish (raw sheet joints go).
-- Also dm_grime (65%), dm_rubbish, dm_cobweb.
+| Art id | Career job | What it is |
+|---|---|---|
+| dm_floor | Lift the stained carpet | `tile_carpet_beige` warped over the floor (y > .738, chair, crate and chilly bin excluded), lit by the blurred floor light, plus a floor stain and the `carpet_curl` corner showing underlay and tack strip. Drawn first so rubbish and boxes sit on it |
+| dm_ceiling | Fix the ceiling | plate band swap |
+| dm_walls | Patch and paint the walls | peel patches + wall band swap to the stopped, painted finish |
+| dm_rubbish, dm_grime, dm_cobweb | Clear out and clean | as before |
 
-## Stages 3 and 4 (H2, 20:20: 5 jobs each, Producer 19:17)
-Stage 3 (villa) move-in reads as a dated 70s rental; stage 4 (bungalow) as a tired, scuffed one.
-| Stage | Id | Job | What it is |
-|---|---|---|---|
-| 3 | dm_wallpaper | Strip the old wallpaper | `tile_wallpaper` tiled over the stage paint mask, lit by the plate (texture × plate ÷ wall median), plus two torn `wallstrip` pieces (anchor `hang`, top at y) |
-| 3 | dm_carpet | Rip up the old carpet | `tile_carpet` perspective-warped over the floor (y > .735), lit by the floor luminance; chair and side table excluded |
-| 3 | dm_stain | Fix the water stain | `stain_ceil` at 55% + `stain_wall` streak at 50% |
-| 3 | dm_blind | Replace the broken blind | `blind` hung over the top of the window |
-| 3 | dm_boxes | Unpack the boxes | two box stacks |
-| 4 | dm_scuffs | Sand and polish the floor | floor dulled (desaturated, 90%) + five `scuffs` sprites at 70% |
-| 4 | dm_light | Fix the light | the plate's pendant is erased (`erase` rect, row-wise refill) and `lamp_broken` hangs crooked in its place |
-| 4 | dm_stain | Fix the water stain | `stain_wall_light` (pale tide mark that reads on dark green) + ceiling stain |
-| 4 | dm_walls | Touch up the paint | two small peel patches |
-| 4 | dm_boxes | Unpack the boxes | two box stacks |
+## Stage 3 (villa): 5 jobs
+| Art id | Career job | What it is |
+|---|---|---|
+| dm_walls | Patch and paint the walls | `tile_wallpaper` over the paint mask + two torn `wallstrip`s + ceiling stain + wall streak |
+| dm_grime | Deep clean | grime layer at 60% |
+| dm_window | Re-glaze the sash windows | two `pane_taped` panes (cracked, taped X) in the upper-right and lower-left sashes + flaking paint on the frame. The old blind is gone |
+| dm_floor | Re-lay the lifted boards | `boards_lifted` (warped boards, spirit level, hammer) + a `floorhole`. The old carpet layer is dropped |
+| dm_boxes | Unpack the boxes | two box stacks |
 
-All-jobs-done shows no leftover damage on any stage (`sheets/rundown-stages-1-4.jpg` bottom row). Per-job QA: `sheets/stage3-each-job.jpg`, `sheets/stage4-each-job.jpg`. Reference code: `tools/damage.py` `texjob()`.
+## Stage 4 (bungalow): 4 jobs
+| Art id | Career job | What it is |
+|---|---|---|
+| dm_boxes | Unpack the boxes | two box stacks |
+| dm_mess | Clear the builders' mess | floor dulled + `mess` (drop sheet, paint tins, roller tray, stepladder) |
+| dm_walls | Touch up the paint | two peel patches + pale tide mark + ceiling stain |
+| dm_power | Fit the light fittings | pendant erased, `cable_socket` (bare socket on a cable) in its place, `power_point` hanging off the wall, `worklight` on a tripod, and the room dimmed (`dim`: RGB × (.80,.82,.88)). Dim goes before the work light so it still glows |
+
+New sprites (`lib/damage/`): power_point, cable_socket, pane_taped, mess, worklight, carpet_curl, boards_lifted, tile_carpet_beige. QA: `sheets/stage{2,3,4}-each-job.jpg`, `sheets/rundown-stages-1-4.jpg`.
 
 ## Drawing rules (`tools/damage.py`)
 - **Peel patches:** varied rotation and mirroring; stained plaster a shade darker than the wall under them; edges eroded and softened (2.2 px); a damp halo that fades into the wall, and a contact shadow under the lifted paint edge.
@@ -62,4 +70,3 @@ All-jobs-done shows no leftover damage on any stage (`sheets/rundown-stages-1-4.
 - `sheets/stage1-each-job.jpg`: QA, every job left undone on its own, to check each band swap separately.
 - `sheets/rundown-stages-1-4.jpg`: move-in day and all-jobs-done for stages 1–4.
 
-Career: the ids are placeholders; reconcile with the job list once it is posted.
