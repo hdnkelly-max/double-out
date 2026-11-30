@@ -18,7 +18,7 @@ STAGE3 = dict(
         dict(id='ex_rubbish', label='Clear the rubbish',         rects=[(.69, .64, .92, .75)]),
     ],
     slots=dict(
-        colour=dict(region=(.13, .30, .78, .60), base_rgb=None),
+        colour=dict(region=(.148, .328, .768, .60), base_rgb=None),
         door=dict(rect=(.404, .352, .498, .594)),
         lights=dict(xs=(.389, .513), y=.42, h=.075),
         festoon=dict(x0=.175, x1=.53, y=.39, h=.055),
@@ -45,14 +45,17 @@ def load(p, size=(W, H)):
     return np.asarray(Image.open(p).convert('RGB').resize(size)).astype(float)
 
 EXCL = [(.566, .357, .699, .518)]   # window glass only (the door sprite covers its own frame)
-def house_mask(bare, region):
+def house_mask(bare, region, excl=None):
     """weatherboards: the house body colour inside the region, minus white trim, timber, glass, shadows"""
     p = bare; x0, y0, x1, y1 = [int(v) for v in (region[0] * W, region[1] * H, region[2] * W, region[3] * H)]
     sub = p[y0:y1, x0:x1]; mx = sub.max(2); mn = sub.min(2); sat = (mx - mn) / np.maximum(mx, 1)
     ref = np.median(sub.reshape(-1, 3), 0)
     dist = np.sqrt(((sub - ref) ** 2).sum(2))
-    m = np.zeros((H, W), np.uint8); m[y0:y1, x0:x1] = ((dist < 70) & (mx < 215)).astype(np.uint8) * 255
-    for r in EXCL: m[int(r[1] * H):int(r[3] * H), int(r[0] * W):int(r[2] * W)] = 0
+    rsat = (ref.max() - ref.min()) / max(ref.max(), 1); L = sub.mean(2); Lr = ref.mean()
+    trim = (L > Lr * 1.3) & (sat < rsat * .9)            # white/cream trim, posts, fascia, frames
+    wood = (sat > .5) & (sub[..., 0] > sub[..., 1] * 1.45) & (sub[..., 1] > sub[..., 2])   # timber deck, door
+    m = np.zeros((H, W), np.uint8); m[y0:y1, x0:x1] = (~trim & ~wood).astype(np.uint8) * 255
+    for r in (excl or EXCL): m[int(r[1] * H):int(r[3] * H), int(r[0] * W):int(r[2] * W)] = 0
     m = Image.fromarray(m).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1))
     return np.asarray(m).astype(float)[..., None] / 255, ref
 
@@ -89,7 +92,7 @@ def render(S, fixed, pick):
             m = feather_mask(j); out = out * (1 - m) + R * m
     sl = S['slots']
     if 'ex_paint' in fixed and pick.get('colour'):
-        hm, ref = house_mask(B, sl['colour']['region']); out = paint(out, hm, np.array(S['albedo']['house'], float), PAINTS[pick['colour']])
+        hm, ref = house_mask(B, sl['colour']['region'], S.get('exclude')); alb = S['albedo']['house'] or ref; out = paint(out, hm, np.array(alb, float), PAINTS[pick['colour']])
     if 'ex_path' in fixed and pick.get('path') and PATHS.get(pick['path']):
         pm = feather_mask(dict(poly=sl['path']['poly']), 2)
         if 'ex_fence' not in fixed: pm = pm * (1 - feather_mask(dict(rects=[(0, .725, 1, .985)]), 6))
@@ -141,3 +144,29 @@ def render(S, fixed, pick):
             l = sl['letterbox']; s = spr(pick['letterbox'], h=l['h'] * H); contact(img, l['x'] * W, l['feet'] * H, s.width * 1.1, .5)
             img.alpha_composite(s, (int(l['x'] * W - s.width / 2), int(l['feet'] * H - s.height)))
     return img.convert('RGB')
+
+STAGE1 = dict(
+    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], albedo=dict(house=None, path=(205, 180, 160)),
+    plates=dict(rundown='shack_rundown.webp', bare='shack_bare.webp'),
+    jobs=[
+        dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', rects=[(.12, .14, .79, .325)]),
+        dict(id='ex_paint',  label='Patch and paint the weatherboards', rects=[(.135, .30, .76, .60), (.135, .58, .76, .64), (.39, .60, .535, .675)], minus=[(.553, .345, .69, .52)]),
+        dict(id='ex_window', label='Fix the window',             rects=[(.553, .345, .69, .52)]),
+        dict(id='ex_garden', label='Mow the lawn and dig the beds', rects=[(0, .60, 1, .735)], minus=[(.37, .60, .56, .735), (.135, .58, .76, .64)]),
+        dict(id='ex_path',   label='Relay the path',            poly=[(.395, .66), (.535, .66), (.565, .74), (.37, .74)]),
+        dict(id='ex_fence',  label='Fix the fence and letterbox', rects=[(0, .725, 1, .985), (.17, .6, .31, .73)]),
+    ],
+    slots=dict(
+        colour=dict(region=(.143, .338, .748, .60)),
+        door=dict(rect=(.405, .355, .497, .612)),
+        lights=dict(xs=(.389, .513), y=.43, h=.07),
+        festoon=dict(x0=.16, x1=.53, y=.335, h=.05),
+        porch=dict(x=.26, feet=.628, h=.135),
+        garden=[dict(x0=.16, x1=.39, bottom=.678, h=.07), dict(x0=.54, x1=.735, bottom=.678, h=.07)],
+        fence=dict(bottom=.958, gate_cx=.466),
+        letterbox=dict(x=.30, feet=.975, h=.2),
+        feature=dict(x=.64, feet=.80),
+        feature_x=dict(ft_flag=.09),
+        path=dict(poly=[(.40, .66), (.535, .66), (.585, .96), (.355, .96)]),
+    ),
+)

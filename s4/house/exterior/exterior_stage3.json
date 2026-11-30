@@ -163,9 +163,9 @@
  "slots": {
   "colour": {
    "region": [
-    0.13,
-    0.3,
-    0.78,
+    0.148,
+    0.328,
+    0.768,
     0.6
    ],
    "base_rgb": null
@@ -366,6 +366,12 @@
   "path": "ex_path",
   "fence": "ex_fence",
   "letterbox": "ex_fence"
+ },
+ "defaults": {
+  "colour": "heritage_sage",
+  "door": "door_villa_white",
+  "fence": "picket",
+  "letterbox": "lb_classic"
  },
  "mask_exclude": [
   [
