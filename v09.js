@@ -111,7 +111,7 @@ window.TOPS_S4FLAG=window.TOPS_LAUNCH?TOPS_LAUNCH.s4:(()=>{try{const q=new URLSe
   const fail=m=>{busy=false;if(b){b.disabled=false;const sm=b.querySelector('small');if(sm)sm.textContent=m;else b.textContent='Test: Season 4 preview: '+m;}};
   if(b){const sm=b.querySelector('small');if(sm)sm.textContent='Saving…';else b.textContent='Test: Season 4 preview: saving…';}
   if(!(await cloudSafe())){fail('Couldn’t save to the cloud. Nothing changed, try again.');return;}
-  try{localStorage.setItem('tops_s4',to);if(localStorage.getItem('tops_s4')!==to)throw 0;}catch(e){fail('Couldn’t switch on this device. Nothing changed.');return;}
+  try{localStorage.setItem('tops_s4',to);if(localStorage.getItem('tops_s4')!==to)throw 0;}catch(e){fail('Couldn’t switch on this device. Nothing changed.');return;}try{sessionStorage.setItem('tops_s4',to);}catch(e){}/* tc/s4boot.html keeps a session copy too */
   let u=location.pathname;try{const q=new URLSearchParams(location.search);q.delete('s4');const qs=q.toString();u+=(qs?'?'+qs:'')+location.hash;}catch(e){}
   location.replace(u);};
  const add=()=>{if(window.TOPS_LAUNCH)return;/* the launch decides the season; no tester switch once it's on */const h=document.getElementById('rbMenuSheet');if(!h||h.querySelector('[data-'+ID+']'))return;const v=on();const b=document.createElement('button');b.type='button';b.setAttribute('data-'+ID,'1');b.setAttribute('role','switch');b.setAttribute('aria-checked',v?'true':'false');

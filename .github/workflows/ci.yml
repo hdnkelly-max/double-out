@@ -20,7 +20,7 @@ permissions: { contents: read, statuses: write, actions: read }
 env:
   # measured seconds per test (CI run 44457680977); a test not listed counts as 60 s. Used only to balance the shards.
   TEST_SECS: "checkouts.js:1 regress.js:80 asset-refs.js:1 s3-welcome.js:29 s3-screens.js:129 s3-match.js:65 s3-creator.js:130"
-  FAST: "checkouts.js regress.js asset-refs.js s3-welcome.js s3-screens.js s3-match.js s3-creator.js"
+  FAST: "checkouts.js regress.js asset-refs.js s3-welcome.js s3-screens.js s3-match.js s3-creator.js reset-a.js reset-b.js reset-c.js"
   SHARDS: 4
 jobs:
   pick:

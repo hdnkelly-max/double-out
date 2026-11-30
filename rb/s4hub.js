@@ -5,7 +5,7 @@
    page, every button keeps its data-s3* attribute, and rb/s3.js's wire() hooks them up exactly as before. Flag off: nothing installs. */
 (function () {
   'use strict';
-  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   const UI = window.TOPS_S3UI; if (!FLAG || !UI) return;
   window.TOPS_S4FLAG = true;
   const $id = id => document.getElementById(id);
@@ -228,7 +228,7 @@
     const c = ST(), C = CI(), sub = $id('s4hSub');
     if (c && C) { const t = `${SHORT[c.level] === 'Trans-Tas' ? 'Trans-Tasman' : C.LEVELS[c.level].n.split(' ')[0]} · Week ${c.week}`; if (sub) sub.textContent = t; else { const nm = $id('rbName'); if (nm) { const s = document.createElement('small'); s.id = 's4hSub'; s.textContent = t; nm.insertAdjacentElement('afterend', s); } } }
     const rg = $id('rbRing'); if (rg && !rg.querySelector('.s4h-ring')) { const lv = ((rg.textContent || '').match(/\d+/) || ['1'])[0], bar = rg.querySelector('.rb-lvb i'), p = bar ? Math.max(0, Math.min(100, parseFloat(bar.style.width) || 0)) : 0, C2 = 2 * Math.PI * 17;
-      rg.innerHTML = `<span class="s4h-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acc,#fff)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C2 * p / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${lv}</b></span>`; rg.setAttribute('aria-label', 'Level ' + lv + ', ' + Math.round(p) + '% to the next'); }
+      rg.innerHTML = `<span class="s4h-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acc,#fff)" stroke-width="3" stroke-linecap="${p > 0 ? 'round' : 'butt'}"${p > 0 ? '' : ' stroke-opacity="0"'} stroke-dasharray="${(C2 * p / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${lv}</b></span>`; rg.setAttribute('aria-label', 'Level ' + lv + ', ' + Math.round(p) + '% to the next'); }
     const b = $id('rbBank'); if (b && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', '<i aria-hidden="true"></i>');
     document.querySelectorAll('#rbTabs button[data-t]').forEach(x => { if (!x.querySelector('svg')) x.insertAdjacentHTML('afterbegin', ICON[x.dataset.t] || ''); });
     a.style.setProperty('--acc', ACC[c ? c.level : 0] || '#f2f2f2');

@@ -40,12 +40,19 @@
   const champion = k => !!(k && (k.history || []).some(x => x.id === 'worlds' && x.fin === 'W'));
   // the tour reserve: two of the cheapest trips at your level (entry + travel), so a purchase can't strand the career
   let CIRC = null; const useCircuit = C => { CIRC = C; return API; };   // the Circuit engine (the page: window.TOPS_CIRCUIT; node: passed in)
-  function reserve(k) { try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return 0;
-      return 2 * Math.min(...L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())).map(e => e.entry + e.travel)); } catch (e) { return 0; } }
+  // ...and TONIGHT: a purchase never stops you entering tonight. The house hub passes its Play Tonight card's cost (opt.tonight, Career's own
+  // entry price); without it, the cheapest event on this week's calendar. Mid-event (a round to play) tonight costs nothing.
+  function reserveOf(k, opt) { const out = { ok: false, rs: 0, base: 0, tonight: 0, for: 'trips' }; try { const C = CIRC || root.TOPS_CIRCUIT; const L = k && C && C.LEVELS[k.level]; if (!L) return out;
+      out.base = 2 * Math.min(...L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())).map(e => e.entry + e.travel));
+      if (opt && opt.tonight != null) out.tonight = Math.max(0, +opt.tonight || 0);
+      else if (!k.live) { const cal = (C.calendar(k) || []).filter(e => !e.invite).map(e => e.cost != null ? e.cost : C.cost(e)); if (cal.length) out.tonight = Math.min(...cal); }
+      out.rs = Math.max(out.base, out.tonight); out.for = out.tonight >= out.base && out.tonight > 0 ? 'tonight' : 'trips'; out.ok = Number.isFinite(out.rs); } catch (e) {} return out; }   // ok: false = couldn't work it out (catalogue purchases fail closed)
+  const reserve = (k, opt) => reserveOf(k, opt).rs;
+  const short = (need, r) => 'You need ' + money(need) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips');
   const bankOf = c => Math.floor(c.bank || 0);
   // what the player sees: every home with its state ('owned', 'next', 'locked'), the next step's price and why it's locked
-  function view(c) { const h = stateOf(c), k = c.circuit, rs = reserve(k), spend = Math.max(0, bankOf(c) - rs);
-    const homes = HOMES.map((x, i) => { const why = i <= h.tier ? null : i > h.tier + 1 ? 'Move up one step at a time' : x.needs === 'champion' && !champion(k) ? 'Only a World Champion lives here. Win the Worlds' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more (your tour money stays: ' + money(rs) + ')' : null;
+  function view(c, opt) { const h = stateOf(c), k = c.circuit, r0 = reserveOf(k, opt), rs = r0.rs, spend = Math.max(0, bankOf(c) - rs);
+    const homes = HOMES.map((x, i) => { const why = i <= h.tier ? null : i > h.tier + 1 ? 'Move up one step at a time' : x.needs === 'champion' && !champion(k) ? 'Only a World Champion lives here. Win the Worlds' : spend < x.price ? short(x.price - spend, r0) : null;
       return { id: x.id, n: x.n, s: x.s, price: x.price, state: i < h.tier ? 'owned' : i === h.tier ? 'home' : i === h.tier + 1 ? 'next' : 'locked', canBuy: i === h.tier + 1 && !why, why: i === h.tier + 1 ? why : (i > h.tier + 1 ? why : null), street: x.street }; });
     const items = CATS.map(cat => { const L = ITEMS[cat], at = effIdx(c, cat), nx = L[at + 1];
       return { cat, now: L[at].n, next: nx ? { n: nx.n, price: nx.price, needsHome: HOMES[nx.tier].n, canBuy: nx.tier <= h.tier && spend >= nx.price && !(nx.price === 0) } : null, holds: cat === 'cabinet' ? L[at].holds : undefined, prop: L[at].prop }; });
@@ -53,19 +60,19 @@
   const money = n => '$' + Math.round(n).toLocaleString('en-NZ');
   const worth = h => HOMES.slice(1, h.tier + 1).reduce((s, x) => s + x.price, 0) + CATS.reduce((s, cat) => s + ITEMS[cat].slice(1, h.items[cat] + 1).reduce((a, x) => a + x.price, 0), 0);
   // buy the next home (only the next one), from the tour budget above the reserve
-  function buyHome(c, id) { const h = stateOf(c), i = TIER(id), x = HOMES[i], k = c.circuit;
+  function buyHome(c, id, opt) { const h = stateOf(c), i = TIER(id), x = HOMES[i], k = c.circuit;
     if (i < 0) return { ok: false, why: 'No such home' }; if (i <= h.tier) return { ok: false, why: 'You already live here or somewhere better' };
     if (i !== h.tier + 1) return { ok: false, why: 'Move up one step at a time' };
     if (x.needs === 'champion' && !champion(k)) return { ok: false, why: 'Only a World Champion lives here. Win the Worlds' };
-    const rs = reserve(k), spend = bankOf(c) - rs; if (spend < x.price) return { ok: false, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more and your tour money stays' };
-    c.bank -= x.price; h.tier = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
+    const r = reserveOf(k, opt), spend = bankOf(c) - r.rs; if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
+    c.bank -= x.price; h.tier = i; h.stage = i; if (x.id === 'mansion') h.items.cabinet = ITEMS.cabinet.length - 1;   // the trophy hall comes with the mansion
     h.log.push({ week: k ? k.week : null, what: x.n, price: x.price }); return { ok: true, home: x.n, price: x.price, bank: c.bank }; }
   // buy the next step of an upgrade inside (only the next one; needs the home tier)
-  function buyItem(c, cat) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
+  function buyItem(c, cat, opt) { const h = stateOf(c), L = ITEMS[cat]; if (!L) return { ok: false, why: 'No such upgrade' };
     const at = effIdx(c, cat), nx = L[at + 1]; if (!nx) return { ok: false, why: 'That\'s the best there is' };
     if (nx.tier > h.tier) return { ok: false, why: 'Needs the ' + HOMES[nx.tier].n };
     if (nx.price === 0) return { ok: false, why: 'Comes with the ' + HOMES[nx.tier].n };
-    const rs = reserve(c.circuit), spend = bankOf(c) - rs; if (spend < nx.price) return { ok: false, why: 'You need ' + money(nx.price - Math.max(0, spend)) + ' more and your tour money stays' };
+    const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (spend < nx.price) return { ok: false, short: true, need: nx.price - Math.max(0, spend), reserve: r.rs, why: short(nx.price - Math.max(0, spend), r) };
     c.bank -= nx.price; h.items[cat] = at + 1; h.log.push({ week: c.circuit ? c.circuit.week : null, what: nx.n, price: nx.price }); return { ok: true, item: nx.n, price: nx.price, bank: c.bank }; }
   /* what the house shows (town, Home screen): the steps you bought. Upgrades are yours and move house with you (Experience's town design).
      Director's art gives each home a default prop set (home_art.json default_props); that set is the PREVIEW of a home you don't own yet
@@ -79,6 +86,8 @@
   // the short card other screens and mates show (town house, career card, mates list): no prices, nothing about stats
   function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, card, props, preview, art, reserve, champion, useCircuit };
+  // the house hub (one house, 7 renovation stages = HOMES by index): renovate = buy the next stage, same prices, reserve and champion gate
+  const renovate = (c, opt) => { const h = stateOf(c), x = HOMES[h.tier + 1]; return x ? buyHome(c, x.id, opt) : { ok: false, why: 'Fully renovated' }; };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);

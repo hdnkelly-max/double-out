@@ -5,7 +5,7 @@
    sheet with your profile, the Sound and Caller switches, and four rows; the dev 'Test:' rows only with ?dev=1 or on localhost. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,12 +37,12 @@
     const foot = low.querySelector('.s4r-foot');
     ['btnContinue', 'btnNewCareer', 'mmTiles'].forEach(id => { const e = $id(id); if (e) low.insertBefore(e, foot); });
     ['btnLesson', 'tlAuth', 'btnCredits'].forEach(id => { const e = $id(id); if (e) foot.appendChild(e); });
-    const ver = $id('tlVer'); if (ver) low.appendChild(ver);
+    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season 4'); }   /* Experience punch list #2: the S4 build says Season 4 */
     const L = lvName();
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
     sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
-    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', '3 lives, a card a win'], mmThrow: ['Have a throw', 'Practice and drills'] };
+    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Have a throw', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
       if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
     const a = $id('tlAuth'); if (a) { const g = guest(), inl = $id('tlIn'); a.classList.toggle('s4r-guest', g);
@@ -53,6 +53,10 @@
   // the mode tiles are made by an older layer on its own 700 ms tick after the title shows (later on a slow phone): when they turn up
   // outside the low block, shape again (only while the title is up)
   setInterval(() => { try { const t = $id('title'), mt = $id('mmTiles'); if (t && !t.hidden && mt && t.classList.contains('s4r') && !mt.closest('.s4r-low')) title(); } catch (e) {} }, 500);
+  /* Experience punch list #4: v10 adds the mode tiles on its own 700 ms tick, so they used to sit at the top over the logo for up to a second
+     (and the big button jumped when they moved). Catch them the moment they land, before the next paint. */
+  try { const chk = () => { try { const t = $id('title'), mt = $id('mmTiles'); if (t && !t.hidden && mt && t.classList.contains('s4r') && !mt.closest('.s4r-low')) title(); } catch (e) {} };
+    const t0 = $id('title'); if (t0) new MutationObserver(chk).observe(t0, { childList: true, subtree: true }); } catch (e) {}
   if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { title(); } catch (e) { console.warn('s4 set1 title', e); } return r; }; }
 
   /* ---------- Login ---------- */
@@ -62,6 +66,8 @@
     const g = $id('btnGoogle'); if (g && !g.querySelector('.s4r-g,img,svg')) g.insertAdjacentHTML('afterbegin', '<span class="s4r-g" aria-hidden="true"></span>');
     const st = l.querySelector('.lgn-stack'); if (st && !l.querySelector('.s4r-perks')) st.insertAdjacentHTML('beforebegin', `<div class="s4r-perks"><div>${IC.cloud}<span>Saves to the cloud</span></div><div>${IC.devices}<span>Any device</span></div><div>${IC.trophy}<span>Records with your mates</span></div></div>`);
     l.querySelectorAll('.lgn-help').forEach((p, i) => { if (i === 0) p.remove(); else p.textContent = 'Sign in to save your career.'; }); }
+  /* the boot path can show #login with the original showLogin before this file has wrapped it: dress it whenever it becomes visible */
+  try { const l0 = $id('login'); if (l0) new MutationObserver(() => { try { if (!l0.hidden) login(); } catch (e) {} }).observe(l0, { attributes: true, attributeFilter: ['hidden'] }); if (l0 && !l0.hidden) login(); } catch (e) {}
   if (typeof showLogin === 'function') { const _sl = showLogin; showLogin = function () { const r = _sl.apply(this, arguments); try { login(); } catch (e) { console.warn('s4 set1 login', e); } return r; }; }
 
   /* ---------- Play online ---------- */
@@ -85,7 +91,11 @@
     d.prepend(wrap);
     if (look) { look.className = 's4r-edit'; look.textContent = 'Edit look'; wrap.querySelector('.s4r-prof').appendChild(look); }
     if (main) { main.className = 's4r-row'; main.innerHTML = `<span class="ic">${IC.home}</span><span class="tx"><b>Main menu</b><small>Back to the title screen</small></span><span class="ch">›</span>`; wrap.querySelector('.s4r-rows').appendChild(main); }
-    test.forEach(e => { if (e === wrap) return; e.classList.add('s4r-dev'); if (!DEV) e.hidden = true; });
+    /* Experience punch list #3: the Test switches stay reachable in the home-screen app (Overseer 21:10, game4 q20), but folded away in one
+       closed 'For testers' row at the bottom; empty leftovers (the dashed row) go. */
+    const tz = test.filter(e => e !== wrap && (e.textContent || '').trim()); test.forEach(e => { if (e !== wrap && tz.indexOf(e) < 0) e.hidden = true; });
+    if (tz.length) { const det = document.createElement('details'); det.className = 's4r-dev'; det.innerHTML = `<summary><span>For testers</span><small>${tz.length} switch${tz.length === 1 ? '' : 'es'}</small><i aria-hidden="true">⌄</i></summary><div class="s4r-devin"></div>`;
+      const box = det.querySelector('.s4r-devin'); tz.forEach(e => { e.classList.add('s4r-devb'); box.appendChild(e); }); d.appendChild(det); if (DEV) det.open = false; }
     d.addEventListener('click', e => { const t = e.target.closest('[data-s4k],[data-s4m]'); if (!t) return; e.stopPropagation();
       if (t.dataset.s4k) { const o = $id(t.dataset.s4k); if (o) o.click(); const on = !o || o.getAttribute('aria-pressed') !== 'false'; t.setAttribute('aria-checked', on); t.querySelector('small').textContent = on ? 'On' : 'Off'; return; }
       const go = { lesson: 'btnLesson', credits: 'btnCredits', google: 'tlIn' }[t.dataset.s4m]; d.remove(); const b = $id(go); if (b) b.click(); else if (t.dataset.s4m === 'google') { const g = $id('btnGoogle'); if (g) g.click(); } }); }
