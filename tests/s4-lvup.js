@@ -18,7 +18,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   const result = (p, from, to, hold) => p.evaluate(([from, to, hold]) => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; $('login').hidden = true;
     document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove()); TOPS_RB.open('home');
     const v = C3.V3(); v.lv = from; v.xp = Math.round(C3.lvNeed(from) * .5); if (window.TOPS_S4LVUP) { TOPS_S4LVUP.M.start = { lv: from, xp: v.xp, need: C3.lvNeed(from) }; TOPS_S4LVUP.M.shown = null; }
-    v.unl = []; for (let L = from + 1; L <= to; L++) { const r = Object.assign({ lv: L }, C3.rewardAt(L)); if (r.k === 'cash') { r.v = 120; r.n = '$120 bonus'; } v.unl.push(r); } v.lv = to; window.__bank = career().bank; window.__v3 = JSON.stringify(C3.V3());
+    v.unl = []; for (let L = from + 1; L <= to; L++) { const r = Object.assign({ lv: L }, C3.rewardAt(L)); if (r.k === 'cash') { r.v = 120; r.n = '$120 bonus'; } v.unl.push(r); } if (window.__lvParts && window.TOPS_LVREW) v.unl = v.unl.map(x => Object.assign({ lv: x.lv }, TOPS_LVREW.at(x.lv, career().tier | 0))); v.lv = to; window.__bank = career().bank; window.__v3 = JSON.stringify(C3.V3());
     if (hold) document.documentElement.classList.add('bs-hold'); document.getElementById('rbApp').classList.add('rb-resmode'); }, [from, to, !!hold]);
   const st = p => p.evaluate(() => { const e = document.getElementById('s4Lvl'); if (!e) return null; return { num: (e.querySelector('.lv-num') || {}).textContent, mile: e.classList.contains('mile'), chase: e.classList.contains('chase'), tiles: [...e.querySelectorAll('.lv-tile')].map(t => [t.dataset.k, t.classList.contains('hero'), t.classList.contains('in')]), next: (e.querySelector('.lv-next') || {}).innerText || '', cf: !!e.querySelector('canvas.cf') }; });
   const until = async (p, fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
@@ -48,6 +48,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     // C
     await reset(p); await result(p, 14, 15); await until(p, () => { const e = document.getElementById('s4Lvl'); return e && e.classList.contains('chase'); }, 8000); s = out.C = await st(p);
     if (!s || !s.mile || s.num !== '15' || !s.tiles[0] || s.tiles[0][0] !== 'shirt') fail.push('C milestone 15 (gold, the shirt as hero) ' + JSON.stringify(s));
+    // G (Producer 22:03): Career's table (TOPS_LVREW) once career3 grants with parts: the tiles are the parts, the teaser is Career's
+    await reset(p); out.Ghas = await p.evaluate(() => !!window.TOPS_LVREW);
+    if (out.Ghas) { await p.evaluate(() => { window.__lvParts = 1; }); await result(p, 11, 12); await p.evaluate(() => { window.__lvParts = 0; });
+      await until(p, () => { const e = document.getElementById('s4Lvl'); return e && e.classList.contains('chase'); }, 8000); s = out.G = await st(p);
+      const want = await p.evaluate(() => TOPS_LVREW.at(12, career().tier | 0).parts.map(x => x.k)), nxt = await p.evaluate(() => TOPS_LVREW.teaser(12, career().tier | 0).next.lv);
+      if (!s || !want.every(k => k === 'cash' || s.tiles.some(t => t[0] === k)) || !new RegExp('level ' + nxt, 'i').test(s.next)) fail.push('G tiles from Career\'s parts ' + JSON.stringify([want, s && s.tiles, s && s.next, nxt]));
+      await p.evaluate(() => { const e = document.getElementById('s4Lvl'); if (e) e.remove(); }); }
     // E
     await reset(p); await result(p, 12, 12); await p.waitForTimeout(800); if (await st(p)) fail.push('E no level gained: nothing');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
