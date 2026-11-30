@@ -281,5 +281,74 @@
   "file": "lib/cup_champion.webp",
   "name": "Championship Trophy",
   "h": 0.475
+ },
+ "db_ring": {
+  "slot": "board",
+  "file": "lib/hi_db_ring.webp",
+  "name": "Number-Ring Board"
+ },
+ "su_cork": {
+  "slot": "surround",
+  "file": "lib/hi_su_cork.webp",
+  "name": "Cork Surround"
+ },
+ "oc_brass": {
+  "slot": "oche",
+  "file": "lib/hi_oc_brass.webp",
+  "name": "Brass Oche Strip"
+ },
+ "fr_cork": {
+  "slot": "cards",
+  "file": "lib/hi_fr_cork.webp",
+  "name": "Corkboard Frame",
+  "window": [
+   0.17,
+   0.15,
+   0.83,
+   0.85
+  ],
+  "art_on_top": true
+ },
+ "li_lamp": {
+  "slot": "light",
+  "file": "lib/hi_li_lamp.webp",
+  "name": "Standard Lamp",
+  "mount": "floor",
+  "h_m": 1.5,
+  "glow": 0.7
+ },
+ "pl_succ": {
+  "slot": "plant_shelf",
+  "file": "lib/hi_pl_succ.webp",
+  "name": "Succulent Shelf",
+  "h_m": 0.45
+ },
+ "ru_jute": {
+  "slot": "rug",
+  "file": "lib/hi_ru_jute.webp",
+  "name": "Jute Rug"
+ },
+ "tr_crate": {
+  "slot": "trophy",
+  "file": "lib/hi_tr_crate.webp",
+  "name": "Milk-Crate Stack",
+  "w": 0.11,
+  "shelf_lines": [
+   0.31,
+   0.645,
+   0.975
+  ],
+  "shelf_tops": [
+   0.05,
+   0.38,
+   0.71
+  ],
+  "floor": true
+ },
+ "wd_clock": {
+  "slot": "deco",
+  "file": "lib/hi_wd_clock.webp",
+  "name": "Pub Clock",
+  "w": 0.07
  }
 }

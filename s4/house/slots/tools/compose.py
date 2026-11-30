@@ -72,8 +72,16 @@ def compose(stage_id, pick, slots, lib, paint=None):
             place(base, shadow(s, 1.2, .55), x0s + 2, y0s + 3)          # tight contact shadow
             place(base, s, x0s, y0s, S['wall'], g)
         elif slot == 'light':
-            kind = info['mount']; a = st['light'][kind]
-            w = info['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            kind = info['mount']; a = st['light'].get(kind)
+            w = info.get('w', 0.1) * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            if kind == 'floor':   # standing lamp left of the oche, feet on the floor line, glow at the shade
+                pf = st['plant_floor']; h = min(info['h_m'] * slots['px_per_m_H'], 0.42) * H
+                s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
+                lx = st.get('lamp_x', 0.31) * W
+                contact(base, lx, pf['y'] * H, s.width * 0.6, 0.55)
+                place(base, s, lx - s.width / 2, pf['y'] * H - s.height, None, None)
+                glow(base, {'x': lx / W, 'y': (pf['y'] * H - s.height * 0.86) / H, 'd': 0.06}, info.get('glow', 0.6))
+                continue
             if kind == 'ring': place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height / 2, S['wall_small'], None)
             elif kind == 'ceiling': place(base, s, a['x'] * W - s.width / 2, a['y'] * H, None, g)
             else: place(base, s, a['x'] * W - s.width / 2, a['y'] * H - s.height, S['wall_small'], g)
@@ -99,18 +107,21 @@ def compose(stage_id, pick, slots, lib, paint=None):
             for cy in a['rows']:
                 for cx in a['cols']:
                     x0, y0 = cx * W - fs.width / 2, cy * H - fs.height / 2
+                    if info.get('art_on_top'): place(base, fs, x0, y0, S['wall_small'], g)
                     if n < len(arts):
                         art = Image.open(arts[n]).convert('RGBA'); n += 1
                         ww, wh = int((wx1 - wx0) * fs.width) + 2, int((wy1 - wy0) * fs.height) + 2
                         k2 = max(ww / art.width, wh / art.height); art = art.resize((int(art.width * k2) + 1, int(art.height * k2) + 1), Image.LANCZOS)
                         art = art.crop(((art.width - ww) // 2, (art.height - wh) // 2, (art.width - ww) // 2 + ww, (art.height - wh) // 2 + wh))
                         place(base, art, x0 + wx0 * fs.width - 1, y0 + wy0 * fs.height - 1, None, g)
-                    place(base, fs, x0, y0, S['wall_small'], g)
+                    if not info.get('art_on_top'): place(base, fs, x0, y0, S['wall_small'], g)
         elif slot in ('deco', 'trophy'):
             # wall items centred on the slot point; trophies sit on info['shelf_lines'] (fractions of sprite height)
             a = st[slot]; w = info.get('w', a['w']) * W
             s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
+            if info.get('floor'):   # floor-standing display: feet on the floor line
+                y0 = st['plant_floor']['y'] * H - s.height; contact(base, a['x'] * W, st['plant_floor']['y'] * H, s.width * 0.9, 0.5)
             if slot == 'trophy': place(base, shadow(s, 1.2, .5), x0 + 2, y0 + 3)
             place(base, s, x0, y0, S['wall'] if slot == 'trophy' else S['wall_small'], None if info.get('glow') else g)
             if info.get('glow'): glow(base, {'x': a['x'], 'y': a['y'], 'd': info['w'] * 1.6}, info['glow'], info.get('glow_rgb', (255, 214, 150)))
