@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796015994180";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796018108787";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.56';
+window.TOPS_VER='4.57';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -16973,7 +16973,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  setInterval(()=>{try{if(NET.pendCloud&&!busy())adopt(NET.pendCloud,'push');}catch(e){}},2000);
  window.TOPS_SAVEV={pull,dev:()=>DEV};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
+</script>
 <script>
 // ===== v1.57 guided first throw before your first career match =====
 (function(){if(typeof lessonStart!=='function'||typeof playNext!=='function')return;
@@ -17253,7 +17253,7 @@ window.TOPS_v12Reward=onReward;
 // career3 calls TOPS_REWARD(el) right after the reward overlay opens (no page-wide observer: older iPhones already struggle)
 {const prev=window.TOPS_REWARD;window.TOPS_REWARD=function(el){try{if(prev)prev(el);}catch(e){}try{onReward();}catch(e){console.warn('v12 reward',e);}};}
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
 <script>
 (function(){
 // ===== v13: live performance telemetry (Hayden 06:54, 12 Nov; ChatGPT design review 7.9 -> 9.0) =====
@@ -26622,7 +26622,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
       card.appendChild(el); }, 100); })();
   window.TOPS_S4LIVING = { show, close, entries, firstNight, prep, views: VIEWS };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <script>
 /* ENG-RESET (Hayden 14:14 / 14:19, Overseer 14:16 / 14:20): a fresh page between matches, on every device.
    Match 1 is always smooth on Hayden's iPhone and match 2 isn't (47 matches), so after each match, once its result is saved locally and in the
@@ -26809,7 +26809,7 @@ if(flag&&Date.now()-flag.t<120000){
    if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
 }
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <script>// Season 4 LEGENDS (Engine). SLICE 1: the final ceremony. ON for everyone; it has its own switch, tops_s4cer ('0' = off; ?s4cer=0
 // turns it off on this device, ?s4cer=1 back on). It doesn't read or write the shared S4 test flag (tops_s4), which is only for
 // S4 work still in testing.
@@ -32053,5 +32053,169 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
       el.insertAdjacentHTML('beforeend', `<small class="s4p-stale">Offline · the table as of ${when}</small>`); } catch (e) {} }, 500); })();
 
   window.TOPS_S4POLISH = { shapeCard, inApp, v: 1 };
+})();
+</script>
+<style>/* S4 Form / Level up (Experience, behind ?s4=1): the old #perk stat screen in the Season 4 TV system. One headline, plain rows,
+   the gain lit on the bar, maxed stats in one line, one button. */
+#perk.s4fm{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--gain:#c6f36b;--card:#14161b;--line:rgba(255,255,255,.1);--mut:#9a9da5;--txt:#f2f2f2}
+#perk.s4fm .panel{max-width:460px!important;width:calc(100% - 24px);background:rgba(10,11,14,.94)!important;border:1px solid var(--line);border-radius:14px;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow-y:auto;font-family:var(--hb);color:var(--txt)}
+#perk.s4fm .res-head,#perk.s4fm #perkKeyHelp,#perk.s4fm #perkFlush,#perk.s4fm #btnPerkReroll{display:none!important}
+#perk.s4fm #perkCards{display:flex!important;flex-direction:column;gap:14px;margin:0;padding:0;grid-template-columns:none!important}
+#perk.s4fm .fm-head{display:flex;flex-direction:column;gap:6px}
+#perk.s4fm .fm-kick{font:800 11px/1 var(--hb);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+#perk.s4fm .fm-h{margin:0;font:400 40px/.92 var(--hd);letter-spacing:.02em;text-transform:uppercase;color:#fff;text-wrap:balance}
+#perk.s4fm .fm-h .up{color:var(--gain)}
+#perk.s4fm .fm-sub{margin:2px 0 0;font:500 15px/1.4 var(--hb);color:#c9ccd2;max-width:40ch}
+#perk.s4fm .fm-fire{margin:0;padding:9px 12px;border-radius:9px;background:rgba(255,160,60,.1);border:1px solid rgba(255,170,70,.28);font:500 14px/1.35 var(--hb);color:#ffd9a8}
+#perk.s4fm .fm-fire b{font-weight:700;color:#ffe3bf}
+#perk.s4fm .fm-list{display:flex;flex-direction:column;gap:8px}
+#perk.s4fm .fm-row{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-family:var(--hb);
+  cursor:pointer;min-height:44px;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+#perk.s4fm .fm-row.ro,#perk.s4fm .fm-row.solo{cursor:default}
+#perk.s4fm .fm-row.sel{border-color:var(--gain);background:#171c14;box-shadow:0 0 0 1px var(--gain) inset}
+#perk.s4fm .fm-row.hot{border-color:rgba(255,170,70,.4)}
+#perk.s4fm .fm-top{display:flex;align-items:baseline;gap:8px}
+#perk.s4fm .fm-top b{font:400 24px/1 var(--hd);letter-spacing:.04em;text-transform:uppercase;color:#fff}
+#perk.s4fm .fm-num{font:600 13px/1 var(--hb);color:#c9ccd2;font-variant-numeric:tabular-nums}
+#perk.s4fm .fm-num small{font-size:12px;color:var(--mut)}
+#perk.s4fm .fm-g{margin-left:auto;font:400 28px/1 var(--hd);color:var(--gain);letter-spacing:.02em}
+#perk.s4fm .fm-row:not(.sel):not(.ro):not(.solo) .fm-g{color:#dfe5d6}
+#perk.s4fm .fm-bar{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+#perk.s4fm .fm-bar.thin{height:6px;border-radius:3px;flex:1}
+#perk.s4fm .fm-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:inherit}
+#perk.s4fm .fm-bar .now{background:linear-gradient(90deg,#8d939c,#d9dce1)}
+#perk.s4fm .fm-bar .add{background:var(--gain);box-shadow:0 0 10px rgba(198,243,107,.55);border-radius:0 5px 5px 0}
+#perk.s4fm .fm-row:not(.sel):not(.ro):not(.solo) .fm-bar .add{opacity:.45;box-shadow:none}
+#perk.s4fm .fm-bot{display:flex;flex-wrap:wrap;gap:4px 10px;font:500 13px/1.3 var(--hb);color:#b4b8bf}
+#perk.s4fm .fm-bot em{font-style:normal;font-weight:600;color:#ffcf8f}
+#perk.s4fm .fm-cap{margin:0;font:500 13.5px/1.4 var(--hb);color:#cfd2d8;padding:10px 12px;border-radius:9px;border:1px dashed rgba(255,255,255,.14)}
+#perk.s4fm .fm-cap b{color:#e6e7ea;font-weight:700}
+#perk.s4fm .fm-next{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--hb);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#perk.s4fm .fm-next em{font-style:normal;color:#d9dce1;font-variant-numeric:tabular-nums;letter-spacing:0}
+#perk.s4fm .fm-go{min-height:52px;border:0;border-radius:10px;background:var(--red);color:#fff;font:400 24px/1 var(--hd);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#perk.s4fm .fm-go:disabled{background:#2a2d33;color:#8a8e96;cursor:default}
+#perk.s4fm .row2{margin-top:12px;display:flex}
+#perk.s4fm #btnPerkLater{flex:1;min-height:50px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;font:400 22px/1 var(--hd)!important;letter-spacing:.08em;text-transform:uppercase}
+#perk.s4fm #btnPerkLater[data-fm="go"],#perk.s4fm #btnPerkLater[data-fm="more"]{background:var(--red);border-color:var(--red)}
+@media (max-width:370px){#perk.s4fm .fm-h{font-size:38px}#perk.s4fm .fm-top b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){#perk.s4fm .fm-row{transition:none}}
+/* the confirm stays in reach: pinned to the foot of the panel while the list scrolls */
+#perk.s4fm .fm-go{position:sticky;bottom:-1px;z-index:2;box-shadow:0 -14px 18px 4px rgba(10,11,14,.94)}
+/* the result: the gain fills in, so the point feels earned */
+#perk.s4fm .fm-row.solo .fm-bar .add{transform-origin:left center;animation:fmFill .6s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes fmFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#perk.s4fm .fm-row.solo .fm-bar .add{animation:none}}
+</style>
+<script>/* S4 Form / Level up screen (Experience, behind ?s4=1). Hayden's playtest 30 Nov: the old screen "needs a redesign making it much
+   easier to understand". It said LEVEL UP then "No points to spend", showed five near-identical rows (two greyed 'Cap'), '+8' next to
+   stats that weren't changing (that was what a point WOULD give), dashed boxes nobody explained, and jargon (chapter cap, promote to
+   raise, lit this match, in form +2).
+
+   This screen says only what is true, in plain words, from the game's own numbers (v09.js save.st2, TOPS_ST2_API):
+   - ONE headline of what happened: a stat that caught fire this match and went up ("Scoring +1"), one that caught fire at its max
+     ("Scoring on fire" + why it can't rise), points to spend ("1 stat point to spend"), or the point just spent ("Rhythm +8").
+   - Points to spend: one row per stat that can still rise, each a bar to this level's max with the gain lit, a plain meaning, and the
+     gain. Tap a stat, then confirm (a stray tap never spends a point). In form = "+2 extra", said in words.
+   - Maxed stats fold into one line: "Scoring and Control are at the Regional Opens max (60). Move up to the DPNZ Tour to raise them."
+   - The progress to the next stat point (the game's own level XP).
+   - One button. The game's own button (#btnPerkLater) closes it, so the flow after (afterResult, showHub) is unchanged.
+   How: the old screen still opens (all its bookkeeping: syncPts, the flags); this module replaces what it drew, wherever it opens
+   (after a match, or Spend points on the Player tab). Spending calls the game's own spend(). */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const API = () => window.TOPS_ST2_API;
+  const MEAN = { sc: 'Tighter groups on trebles and singles', fi: 'Tighter groups on doubles and the bull', ct: 'Less sway while you aim', rh: 'A bigger window for a perfect release', co: 'Pressure gets to you less' };
+  const LVN = ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Trans-Tasman', 'Tour Card', 'The Palace'];
+  const lvName = t => { try { const L = window.TOPS_CIRCUIT && TOPS_CIRCUIT.LEVELS; if (L && L[t] && L[t].n) return L[t].n; } catch (e) {} return LVN[Math.max(0, Math.min(6, t | 0))]; };
+  const THE = { 'Pub': 'the Pub', 'Club': 'the Club', 'Regional Opens': 'the Regional Opens', 'DPNZ Tour': 'the DPNZ Tour', 'Trans-Tasman': 'the Trans-Tasman', 'Tour Card': 'the Pro Tour', 'The Palace': 'the Palace' };
+  const the = n => THE[n] || 'the ' + n;
+  const tier = () => { try { return career().tier | 0; } catch (e) { return 0; } };
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  function model(litIds) {
+    const A = API(), s = window.TOPS_st && TOPS_st(); if (!A || !s) return null;
+    const cap = Math.min(85, A.capNow()), t = tier();
+    const rows = A.STATS.map(x => { const v = s.v[x.id], maxed = v >= cap, fl = !!s.flame[x.id], g = maxed ? 0 : Math.min(cap - v, A.gainAt(v) + (fl ? 2 : 0));
+      return { id: x.id, n: x.n, v, maxed, fl, g, base: maxed ? 0 : Math.min(cap - v, A.gainAt(v)), mean: MEAN[x.id] }; });
+    let lit = []; try { lit = (litIds && S && S.formLit ? S.formLit : []).filter((f, i, a) => a.findIndex(y => y.id === f.id) === i); } catch (e) {}
+    let lv = 1, xp = 0, need = 0; try { const v3 = window.c3State && c3State(); if (v3) { lv = v3.lv; xp = v3.xp; need = window.C3 && typeof C3.lvNeed === 'function' ? C3.lvNeed(v3.lv) : 0; } } catch (e) {}
+    return { s, cap, t, rows, lit, bank: s.bank, canSpend: s.bank > 0 && rows.some(r => !r.maxed), lv, xp, need };
+  }
+  const bar = (r, cap, gain) => { const W = v => Math.max(0, Math.min(100, v / cap * 100)).toFixed(1);
+    return `<div class="fm-bar" aria-hidden="true"><i class="now" style="width:${W(r.v)}%"></i>${gain ? `<i class="add" style="left:${W(r.v)}%;width:${(Math.min(gain, cap - r.v) / cap * 100).toFixed(1)}%"></i>` : ''}</div>`; };
+  function cappedLine(M) {
+    const c = M.rows.filter(r => r.maxed).map(r => r.n); if (!c.length) return '';
+    const here = lvName(M.t), next = M.t < 6 ? lvName(M.t + 1) : null, all = c.length === M.rows.length;
+    const how = next ? `Move up to ${the(next)} to raise ${c.length > 1 || all ? 'them' : 'it'}.` : ((career() || {}).seasonN || 1) < 2 ? 'They go up to 85 next season.' : 'That is the top of the game.';
+    return `<p class="fm-cap"><b>${esc(all ? 'Every stat' : list(c))}</b> ${all || c.length > 1 ? 'are' : 'is'} at ${esc(the(here))} max (${M.cap}). ${esc(how)}</p>`;
+  }
+  function nextPoint(M) { if (!M.need) return ''; const p = Math.max(0, Math.min(1, M.xp / M.need));
+    return `<div class="fm-next"><span>Next stat point</span><div class="fm-bar thin" aria-hidden="true"><i class="now" style="width:${(p * 100).toFixed(1)}%"></i></div><em>${Math.round(p * 100)}%</em></div>`; }
+  function head(kick, h, sub) { return `<div class="fm-head"><div class="fm-kick">${esc(kick)}</div><h2 class="fm-h">${h}</h2>${sub ? `<p class="fm-sub">${sub}</p>` : ''}</div>`; }
+
+  const STATE = { sel: null, done: null, busy: false };
+  function render(why) {
+    const P = document.getElementById('perk'), host = document.getElementById('perkCards'), btn = document.getElementById('btnPerkLater'); if (!P || !host || !btn) return;
+    const litShown = !!host.querySelector('.st2lit') || STATE.lit; STATE.lit = litShown;
+    const M = model(litShown); if (!M) return;
+    P.classList.add('s4fm'); let html = '';
+    const litUp = M.lit.filter(f => f.up), litMax = M.lit.filter(f => !f.up), N = id => M.rows.find(r => r.id === id);
+    const fireX = M.lit.map(f => N(f.id)).filter(r => !r.maxed && r.fl && r.g > r.base);
+    const fireLine = M.lit.length ? `<p class="fm-fire">🔥 <b>On fire this match:</b> ${esc(list(M.lit.map(f => N(f.id).n + (f.up ? ' +1' : ''))))}.${fireX.length ? ` Your next point in ${esc(list(fireX.map(r => r.n)))} adds ${fireX.length > 1 ? 'extra' : '+' + (fireX[0].g - fireX[0].base) + ' extra'}.` : ''}</p>` : '';
+    if (STATE.done) {   // the point just spent
+      const d = STATE.done, r = N(d.id);
+      html = head('Stat point added', `${esc(r.n)} <span class="up">+${d.g}</span>`, `${esc(r.mean)}. Now ${r.v} of ${M.cap}, ${esc(the(lvName(M.t)))} max.`)
+        + `<div class="fm-list"><div class="fm-row solo"><div class="fm-top"><b>${esc(r.n)}</b><span class="fm-num">${d.from} → ${r.v}</span></div>${bar({ v: d.from }, M.cap, d.g)}</div></div>` + (M.canSpend ? '' : nextPoint(M));
+      btn.textContent = M.canSpend ? `Spend next point · ${M.bank} left` : 'Continue'; btn.dataset.fm = M.canSpend ? 'more' : 'go';
+    } else if (M.canSpend) {   // points to spend: pick a stat, then confirm
+      const rows = M.rows.filter(r => !r.maxed);
+      html = head('Level ' + M.lv, `${M.bank} stat point${M.bank > 1 ? 's' : ''} to spend`, 'Choose a stat to improve. Lower stats gain more.') + fireLine
+        + `<div class="fm-list" role="radiogroup" aria-label="Stats">${rows.map(r => `<button type="button" class="fm-row${STATE.sel === r.id ? ' sel' : ''}" role="radio" aria-checked="${STATE.sel === r.id}" data-fm="${r.id}">
+            <div class="fm-top"><b>${esc(r.n)}</b><span class="fm-num">${r.v}<small> / ${M.cap}</small></span><span class="fm-g">+${r.g}</span></div>${bar(r, M.cap, r.g)}
+            <div class="fm-bot"><span>${esc(r.mean)}</span>${r.fl && r.g > r.base ? `<em>🔥 +${r.g - r.base} extra, in form</em>` : ''}</div></button>`).join('')}</div>`
+        + cappedLine(M) + `<button type="button" class="fm-go" id="fmGo"${STATE.sel ? '' : ' disabled'}>${STATE.sel ? `Add +${N(STATE.sel).g} to ${esc(N(STATE.sel).n)}` : 'Pick a stat'}</button>`;
+      btn.textContent = 'Save for later'; btn.dataset.fm = 'later';
+    } else {   // nothing to spend: what happened this match, and what's next
+      let h, sub;
+      if (litUp.length) { h = esc(list(litUp.map(f => N(f.id).n))) + ' <span class="up">+1</span>'; sub = `${litUp.length > 1 ? 'They' : 'It'} caught fire this match and went up a point.`;
+        const fl = litUp.filter(f => !N(f.id).maxed).map(f => N(f.id).n); if (fl.length) sub += ` Your next stat point in ${esc(list(fl))} adds 2 extra.`; }
+      else if (litMax.length) { h = esc(list(litMax.map(f => N(f.id).n))) + ' on fire'; sub = `Already at ${esc(the(lvName(M.t)))} max, so ${litMax.length > 1 ? 'they' : 'it'} can't rise until you move up.`;
+        if (litMax.some(f => M.s.flame[f.id])) sub += ` The 2 extra is kept for your next point after you move up.`; }
+      else if (M.bank > 0) { h = `${M.bank} point${M.bank > 1 ? 's' : ''} saved`; sub = 'Every stat is at this level\'s max. Saved points unlock when you move up.'; }
+      else { h = 'Your stats'; sub = ''; }
+      const show = M.rows.filter(r => !r.maxed);
+      html = head(M.lit.length ? 'Form' : 'Level ' + M.lv, h, sub)
+        + (show.length ? `<div class="fm-list">${show.map(r => { const lit = litUp.find(f => f.id === r.id); return `<div class="fm-row ro${lit ? ' hot' : ''}"><div class="fm-top"><b>${esc(r.n)}</b><span class="fm-num">${r.v}<small> / ${M.cap}</small></span>${lit ? '<span class="fm-g">+1</span>' : ''}</div>${bar(lit ? { v: r.v - 1 } : r, M.cap, lit ? 1 : 0)}</div>`; }).join('')}</div>` : '')
+        + cappedLine(M) + nextPoint(M);
+      btn.textContent = 'Continue'; btn.dataset.fm = 'go';
+    }
+    STATE.mine = true; host.innerHTML = html; STATE.mine = false;
+    host.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => { if (STATE.busy) return; STATE.sel = b.dataset.fm; try { sfxClick && sfxClick(); } catch (e) {} render('pick'); });
+    const go = document.getElementById('fmGo'); if (go) go.onclick = () => spendSel(go);
+    LOG('s4_form_view', { why, mode: STATE.done ? 'done' : M.canSpend ? 'spend' : 'form', lit: M.lit.map(f => f.id + (f.up ? '+' : '')), bank: M.bank });
+  }
+  function spendSel(go) {
+    const id = STATE.sel, A = API(), s = window.TOPS_st && TOPS_st(); if (!id || !A || !s || STATE.busy) return; STATE.busy = true; go.disabled = true;   // one tap, one point
+    const from = s.v[id], g = A.spend(id); STATE.sel = null;
+    if (!g) { STATE.busy = false; render('nospend'); return; }
+    try { typeof sfxLevel === 'function' && sfxLevel(); } catch (e) {}
+    LOG('s4_form_spend', { id, from, g }); STATE.done = { id, g, from }; STATE.busy = false; render('spent');
+  }
+  // the game's own button: Save for later / Continue close as before; 'Spend next point' goes back to the list
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('#btnPerkLater'); if (!b || !document.getElementById('perk').classList.contains('s4fm')) return;
+    if (b.dataset.fm === 'more') { e.stopImmediatePropagation(); e.preventDefault(); STATE.done = null; render('more'); return; }
+    reset(); }, true);
+  function reset() { STATE.sel = null; STATE.done = null; STATE.lit = false; STATE.busy = false; const P = document.getElementById('perk'); if (P) P.classList.remove('s4fm'); }
+  // wherever the old screen draws its stat list, draw this one instead
+  function watch() { const host = document.getElementById('perkCards'); if (!host) return setTimeout(watch, 500);
+    new MutationObserver(() => { if (STATE.mine) return; if (host.querySelector('.st2pick')) { STATE.sel = null; STATE.done = null; STATE.lit = false; try { render('open'); } catch (e) { console.warn('s4 form', e); } }
+      else if (!host.querySelector('.fm-head')) { const P = document.getElementById('perk'); if (P) P.classList.remove('s4fm'); } }).observe(host, { childList: true }); }
+  watch();
+  window.TOPS_S4FORM = { render, model, reset, STATE };
 })();
 </script>
