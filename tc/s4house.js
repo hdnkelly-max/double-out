@@ -126,7 +126,7 @@
     const kp = IO !== 'ext' && window.TOPS_HSLOT && TOPS_HSLOT.plate ? TOPS_HSLOT.plate(id, tier) : null;
     const pl = kp ? kp.src : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
     if (!document.querySelector('#rbApp .s4hh')) POSE = window.__s4homePose || HPOSES[Math.floor(Math.random() * HPOSES.length)];   /* QA: __s4homePose */   /* a new pose each time you come home (not a throw path) */
-    const homePose = typeof V !== 'undefined' && !!V.homeShot; if (homePose) setTimeout(() => placeFig(tier, IO !== 'ext', 0), 0);
+    const homePose = typeof V !== 'undefined' && !!V.homeShot; if (homePose) { const go = () => placeFig(tier, IO !== 'ext', 0); try { requestAnimationFrame(() => setTimeout(go, 30)); } catch (e) { setTimeout(go, 0); } }   /* ChatGPT P2: the first render of a visit reads the GPU back; let the hub paint first */
     let me = ''; try { V.preview(false); } catch (e) {} if (!homePose) try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
     if (!me && !homePose) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), { stand: true, flight: save.flight || '' }), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc(); loadHot(id);
