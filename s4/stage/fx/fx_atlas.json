@@ -1,0 +1,157 @@
+{
+ "atlas": "fx_atlas.webp",
+ "size": [
+  1024,
+  512
+ ],
+ "blend": "additive; tint per tier in engine",
+ "sprites": {
+  "spot_cone": {
+   "px": [
+    0,
+    0,
+    256,
+    512
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "use": "follow spot on the walking player; top at the rig, bottom at feet"
+  },
+  "led_beam": {
+   "px": [
+    256,
+    0,
+    256,
+    512
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "use": "LED sweep beams, 2-8 instances, rotate +-35 deg on a 2.4 s sine"
+  },
+  "haze": {
+   "px": [
+    512,
+    0,
+    256,
+    256
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "use": "entrance haze puffs at floor level, drift 8 px/s, fade over 3 s"
+  },
+  "win_burst": {
+   "px": [
+    512,
+    256,
+    256,
+    256
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "use": "game-shot / title burst behind the winner, scale 0.6->1.4 over 0.5 s, fade 0.8 s"
+  },
+  "spark_dot": {
+   "px": [
+    768,
+    0,
+    64,
+    64
+   ]
+  },
+  "spark_star": {
+   "px": [
+    832,
+    0,
+    64,
+    64
+   ]
+  },
+  "spark_streak": {
+   "px": [
+    896,
+    0,
+    64,
+    64
+   ]
+  },
+  "confetti": {
+   "px": [
+    960,
+    0,
+    64,
+    64
+   ],
+   "use": "tint gold/silver/team colours"
+  },
+  "floor_pool": {
+   "px": [
+    768,
+    64,
+    256,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "use": "spot landing on the floor under the player"
+  }
+ },
+ "tiers": {
+  "pub": {
+   "spot": 0,
+   "leds": 0,
+   "haze": 0,
+   "burst": "finals only, warm white",
+   "tint": "#ffe2b0"
+  },
+  "club": {
+   "spot": 1,
+   "leds": 0,
+   "haze": 0,
+   "burst": "finals only",
+   "tint": "#e8eeff"
+  },
+  "regional": {
+   "spot": 1,
+   "leds": 2,
+   "haze": 1,
+   "burst": "game shot",
+   "tint": "#cfeee9"
+  },
+  "tasman": {
+   "spot": 1,
+   "leds": 4,
+   "haze": 2,
+   "burst": "game shot, team colours",
+   "tint": "NZ #e9edf0 / AUS #ffcd00"
+  },
+  "tour": {
+   "spot": 2,
+   "leds": 6,
+   "haze": 2,
+   "burst": "game shot + sparks",
+   "tint": "#ff4a55"
+  },
+  "palace": {
+   "spot": 2,
+   "leds": 8,
+   "haze": 3,
+   "burst": "game shot + gold confetti",
+   "tint": "#d4af37"
+  }
+ },
+ "rules": [
+  "Never draw FX over the board, the dart or the throw UI while aiming: FX run during walk-on, between legs and on game shot only",
+  "Cap: 24 FX quads on screen, 12 on low-end devices",
+  "Respect reduced motion: static spot + pool only"
+ ]
+}
