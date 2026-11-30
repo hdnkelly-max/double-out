@@ -31,7 +31,7 @@ STAGE3 = dict(
         path=dict(poly=[(.395, .655), (.535, .655), (.585, .96), (.355, .96)]),
     ),
 )
-PAINTS = dict(heritage_sage=(118, 136, 104), cream=(236, 226, 200), navy=(46, 58, 86), charcoal=(62, 64, 68), terracotta=(176, 92, 62), duck_egg=(160, 196, 196))
+PAINTS = dict(heritage_sage=(118, 136, 104), cream=(236, 226, 200), navy=(46, 58, 86), charcoal=(62, 64, 68), terracotta=(176, 92, 62), duck_egg=(158, 184, 180))
 PATHS = dict(concrete=None, brick=(168, 86, 62), charcoal=(118, 116, 116), sandstone=(214, 186, 140))
 
 def feather_mask(job, f=10):
@@ -85,8 +85,18 @@ def fence_strip(kind, x0, x1, top, bottom):
     while x < out.width: out.alpha_composite(tile, (int(x), 0)); x += bay
     return out
 
+def weather_roof(B, r):
+    x0, y0, x1, y1 = [int(v * s) for v, s in zip(r, (W, H, W, H))]
+    sub = B[y0:y1, x0:x1]; g = sub.mean(2, keepdims=True); sub = (sub * .55 + g * .45) * np.array([.93, .9, .86])
+    rng = np.random.default_rng(3); st = np.zeros(sub.shape[:2])
+    for k in range(14): xx = rng.integers(0, sub.shape[1]); st[:, max(0, xx - 3):xx + 3] += rng.uniform(.04, .12)
+    sub = sub * (1 - st[..., None]) + np.array([120, 84, 50]) * st[..., None]
+    B[y0:y1, x0:x1] = sub; return B
 def render(S, fixed, pick):
-    P = S['plates']; R = load(P['rundown']); B = load(P['bare']); out = B.copy()
+    P = S['plates']; R = load(P['rundown']); B = load(P['bare'])
+    if S.get('weather_roof'):
+        m = feather_mask(dict(rects=[S['weather_roof']]), 6); B = B * (1 - m) + weather_roof(B.copy(), S['weather_roof']) * m
+    out = B.copy()
     for j in S['jobs']:
         if j['id'] not in fixed:
             m = feather_mask(j); out = out * (1 - m) + R * m
@@ -134,7 +144,7 @@ def render(S, fixed, pick):
             img.alpha_composite(s, (int(f['x'] * W - s.width / 2), int(f['feet'] * H - s.height)))
     if 'ex_fence' in fixed:
         fz = sl['fence']; kind = pick.get('fence', 'picket')
-        bot = fz['bottom'] * H; top = bot - dict(picket=.19, slat=.17, brick=.15, alu=.165)[kind] * H
+        bot = fz['bottom'] * H; top = bot - dict(picket=.19, slat=.17, brick=.15, alu=.165, rail=.15, wire=.13)[kind] * H
         gs = warm(spr('gate_' + kind)); gw = max(gs.width * (bot - top) / gs.height, .17 * W); cx = fz['gate_cx'] * W; g0, g1 = cx - gw / 2, cx + gw / 2
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle([0, bot - 6, W, bot + 4], fill=(20, 14, 8, 90)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
         img.alpha_composite(fence_strip(kind, 0, g0 + 4, top, bot), (0, int(top)))
@@ -146,7 +156,7 @@ def render(S, fixed, pick):
     return img.convert('RGB')
 
 STAGE1 = dict(
-    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], albedo=dict(house=None, path=(205, 180, 160)),
+    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], weather_roof=(.12, .17, .79, .325), albedo=dict(house=None, path=(205, 180, 160)),
     plates=dict(rundown='shack_rundown.webp', bare='shack_bare.webp'),
     jobs=[
         dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', rects=[(.12, .14, .79, .325)]),
@@ -161,7 +171,7 @@ STAGE1 = dict(
         door=dict(rect=(.405, .355, .497, .612)),
         lights=dict(xs=(.389, .513), y=.43, h=.07),
         festoon=dict(x0=.16, x1=.53, y=.335, h=.05),
-        porch=dict(x=.26, feet=.628, h=.135),
+        porch=dict(x=.26, feet=.638, h=.135),
         garden=[dict(x0=.16, x1=.39, bottom=.678, h=.07), dict(x0=.54, x1=.735, bottom=.678, h=.07)],
         fence=dict(bottom=.958, gate_cx=.466),
         letterbox=dict(x=.30, feet=.975, h=.2),
@@ -172,7 +182,7 @@ STAGE1 = dict(
 )
 
 import copy as _copy
-STAGE2 = _copy.deepcopy(STAGE1); STAGE2.update(stage=2, name='flat', plates=dict(rundown='flat_rundown.webp', bare='flat_bare.webp'))
+STAGE2 = _copy.deepcopy(STAGE1); STAGE2.update(stage=2, name='flat', plates=dict(rundown='flat_rundown.webp', bare='flat_bare.webp')); STAGE2.pop('weather_roof', None)
 STAGE2['jobs'] = [dict(j) for j in STAGE1['jobs']]
 STAGE2['jobs'][0]['label'] = 'Fix the roof'; STAGE2['jobs'][1]['label'] = 'Repaint the house'
 STAGE2['jobs'][3] = dict(STAGE2['jobs'][3], minus=STAGE2['jobs'][3]['minus'] + [(.64, .58, .9, .735)])

@@ -39,3 +39,9 @@ Career: ids are placeholders; reconcile with the job/price list.
 - P1 porch furniture floated: feet now .62 on the deck front, stronger double contact shadow, and a soft cast shadow on the weatherboards behind (sprite silhouette, +10,-6 px, blur 7, 42%).
 - P1 window went dark with navy: the house-colour mask now excludes the window glass (`mask_exclude`).
 - P2: fences and gates get a warm grade (R×.97, G×.92, B×.82); garden beds denser (second mirrored pass) and lower (h .088) so the deck edge stays visible; stronger ground shadows under the yard features and letterbox.
+
+## Fix-forward r2 (ChatGPT P1: shack and flat too alike once repaired)
+- Stage 1 now defaults to a **post-and-rail** fence and gate (`fence_rail`, `gate_rail`); a **post-and-wire** fence (`fence_wire`, `gate_wire`) is also offered. Both are the cheapest fence tier; picket, slat, brick and alu stay as upgrades. Heights: rail .15, wire .13 of plate height.
+- Stage 1 bare roof gets a weathered grade (`weather_roof` rect in STAGE1: duller, slightly darker, faint rust streaks). Stage 2 does not inherit it.
+- Duck egg calmed to (158,184,180). Porch furniture feet lowered to .638 on stage 1.
+- Known P2: a faint pale rectangle in the sky left of the shack roof on fixed states (roof swap rect edge). Fix next pass.

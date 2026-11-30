@@ -7,7 +7,7 @@ def sheet(S, P, half, out, defaults):
     for i,(t,im) in enumerate(ims):
         x=10+(i%2)*660; y=24+(i//2)*432; o.paste(im.resize((648,400)),(x,y)); d.text((x,y-16),t,fill=(255,255,255))
     o.save(out,quality=86)
-OPTS=dict(colour=list(ext.PAINTS),path=list(ext.PATHS),door=['door_villa_white','door_red','door_timber','door_black'],fence=['picket','slat','brick','alu'],letterbox=['lb_classic','lb_rustic','lb_modern','lb_brick'],porch=['porch_wicker','porch_bench','porch_sofa','porch_deck'],lights=['lt_lantern','lt_brass','lt_festoon','lt_solar'],garden=['gd_cottage','gd_natives','gd_buxus','gd_succulent'],feature=['ft_flag','ft_sign','ft_bunting','ft_lamp'])
+OPTS=dict(colour=list(ext.PAINTS),path=list(ext.PATHS),door=['door_villa_white','door_red','door_timber','door_black'],fence=['rail','wire','picket','slat','brick','alu'],letterbox=['lb_classic','lb_rustic','lb_modern','lb_brick'],porch=['porch_wicker','porch_bench','porch_sofa','porch_deck'],lights=['lt_lantern','lt_brass','lt_festoon','lt_solar'],garden=['gd_cottage','gd_natives','gd_buxus','gd_succulent'],feature=['ft_flag','ft_sign','ft_bunting','ft_lamp'])
 UNLOCK=dict(colour='ex_paint',door='ex_paint',lights='ex_paint',porch='ex_paint',garden='ex_garden',feature='ex_garden',path='ex_path',fence='ex_fence',letterbox='ex_fence')
 def manifest(S, n, defaults, D='../s4a/s4/house/exterior'):
     M=dict(S); M['plates']={k:'plates/'+v for k,v in S['plates'].items() if k in ('rundown','bare')}
@@ -17,8 +17,8 @@ def manifest(S, n, defaults, D='../s4a/s4/house/exterior'):
     M['options']=OPTS; M['paints']=ext.PAINTS; M['path_finishes']=ext.PATHS; M['unlock']=UNLOCK; M['defaults']=defaults; M['mask_exclude']=S.get('exclude', ext.EXCL)
     json.dump(M,open(f'{D}/exterior_stage{n}.json','w'),indent=1)
 D='../s4a/s4/house/exterior'
-S1=ext.STAGE1; d1=dict(door='door_timber',fence='picket',letterbox='lb_rustic')
-sheet(S1,[('Customised: duck egg, white door, succulents',dict(colour='duck_egg',door='door_villa_white',fence='picket',letterbox='lb_classic',porch='porch_deck',lights='lt_festoon',garden='gd_succulent',feature='ft_sign')),
+S1=ext.STAGE1; d1=dict(door='door_timber',fence='rail',letterbox='lb_rustic')
+sheet(S1,[('Customised: duck egg, white door, succulents',dict(colour='duck_egg',door='door_villa_white',fence='wire',letterbox='lb_classic',porch='porch_deck',lights='lt_festoon',garden='gd_succulent',feature='ft_sign')),
  ('Customised: terracotta, slat fence, natives',dict(colour='terracotta',door='door_timber',fence='slat',letterbox='lb_rustic',porch='porch_bench',lights='lt_solar',garden='gd_natives',feature='ft_bunting',path='sandstone')),
  ('Customised: charcoal, black door, alu fence',dict(colour='charcoal',door='door_black',fence='alu',letterbox='lb_modern',porch='porch_wicker',lights='lt_lantern',garden='gd_buxus',feature='ft_lamp',path='charcoal'))],
  ['ex_roof','ex_fence','ex_garden'],D+'/sheets/stage1-exterior.jpg',d1)

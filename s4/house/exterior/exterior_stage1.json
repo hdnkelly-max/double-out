@@ -10,6 +10,12 @@
    0.5
   ]
  ],
+ "weather_roof": [
+  0.12,
+  0.17,
+  0.79,
+  0.325
+ ],
  "albedo": {
   "house": null,
   "path": [
@@ -179,7 +185,7 @@
   },
   "porch": {
    "x": 0.26,
-   "feet": 0.628,
+   "feet": 0.638,
    "h": 0.135
   },
   "garden": [
@@ -255,6 +261,8 @@
    "door_black"
   ],
   "fence": [
+   "rail",
+   "wire",
    "picket",
    "slat",
    "brick",
@@ -318,9 +326,9 @@
    62
   ],
   "duck_egg": [
-   160,
-   196,
-   196
+   158,
+   184,
+   180
   ]
  },
  "path_finishes": {
@@ -354,7 +362,7 @@
  },
  "defaults": {
   "door": "door_timber",
-  "fence": "picket",
+  "fence": "rail",
   "letterbox": "lb_rustic"
  },
  "mask_exclude": [
