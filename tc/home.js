@@ -180,8 +180,8 @@
   const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price, art, needs, view]) => { JOB[sid + '/' + id] = Object.freeze({ id, stage: sid, area, n, price, art: Object.freeze(art.slice()), needs, view }); }));
   const J = (sid, id) => JOB[sid + '/' + id] || null;
   const AREAS = { inside: ['clutter', 'walls', 'floor', 'ceiling', 'window', 'power'], outside: ['yard', 'lawn', 'fence', 'facade', 'path', 'roof', 'window'] };
-  const REPLACES = new Set(['x_fence', 'x_path']);   // a new fence or path IS the fix: charge the greater, never both (ChatGPT r2)
-  const GATE_SLOT = { paint: 'walls', light: 'power', rug: 'floor', oche: 'floor', x_colour: 'facade', x_door: 'facade', x_lights: 'facade', x_porch: 'facade', x_garden: 'lawn', x_flag: 'lawn', x_path: 'path', x_fence: 'fence', x_letterbox: 'fence' };   // outside = Director's unlock map
+  const REPLACES = new Set(['ext_fence', 'ext_path']);   // a new fence or path IS the fix: charge the greater, never both (ChatGPT r2)
+  const GATE_SLOT = { paint: 'walls', light: 'power', rug: 'floor', oche: 'floor', ext_colour: 'facade', ext_door: 'facade', ext_light: 'facade', ext_porch: 'facade', ext_plants: 'lawn', ext_flag: 'lawn', ext_path: 'path', ext_fence: 'fence', ext_letterbox: 'fence' };   // outside = Director's unlock map
   const PLUG = new Set(['bt_arcade', 'bt_jukebox', 'bt_pinball', 'bt_tv', 'bt_videowall', 'bt_neon', 'bt_fridge']);
   const REPAIR_ART = {}; let ART_KNOWN = false;   // stage id -> style -> Set of job ids with art (Engine: setRepairArt, from Director's manifest)
   const jobsOf = (tier, view) => (REPAIRS[HOMES[tier].id] || []).filter(x => !view || x[6] === view).map(([id]) => id);
@@ -214,7 +214,7 @@
   const blockedBy = (e, x) => x.needs && e.jobs.includes(x.needs) && !e.done.includes(x.needs) ? x.needs : null;
   // the Repairs tab: this stage's jobs, cheapest first, with their state; nothing when the stage has no work
   function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), sid = sidOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
-    if (e.pending) return []; return e.jobs.map(j => J(sid, j)).filter(x => !(opt && opt.view) || x.view === opt.view).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id), nb = !d && blockedBy(e, x);
+    if (e.pending) return []; const vw = opt && opt.view === 'ext' ? 'outside' : opt && opt.view === 'int' ? 'inside' : opt && opt.view; return e.jobs.map(j => J(sid, j)).filter(x => !vw || x.view === vw).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id), nb = !d && blockedBy(e, x);
       return { id: x.id, view: x.view, area: x.area, art: x.art.slice(), n: x.n, price: x.price, done: d, voucher: !d && !nb && voucherFits(h, x), needs: nb || null, canBuy: !d && !nb && spend >= x.price,
         why: d ? null : nb ? J(sid, nb).n + ' first' : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
   function markDone(c, h, e, x) { e.done.push(x.id); const wk = c.circuit ? c.circuit.week : null;

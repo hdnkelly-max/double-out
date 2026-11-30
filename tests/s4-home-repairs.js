@@ -52,12 +52,12 @@ c = car(500); I.stateOf(c).owned.push(rug.id); r = I.buy(c, rug.id); ok(r.ok && 
 const fixedAtMoveIn = H.condition(c).total; H.setRepairArt(Object.assign(allArt(['shack', 'flat']), { villa: { classic: artOf('villa', 'inside'), modern: artOf('villa', 'inside') } }));
 ok(H.condition(c).total === fixedAtMoveIn, 'outside art landing later never adds work to a room you live in', H.condition(c));
 c = car(60); ok(H.condition(c).total === 11 && H.condition(c).inside.total === 5 && H.condition(c).outside.total === 6, 'a new career: 5 inside + 6 outside, one condition line', H.condition(c));
-ok(H.repairs(c, { view: 'outside' }).length === 6 && H.repairs(c, { view: 'outside' }).every(x => x.view === 'outside'), 'repairs(c, {view}) filters');
+ok(H.repairs(c, { view: 'ext' }).length === 6 && H.repairs(c, { view: 'outside' }).length === 6 && H.repairs(c, { view: 'outside' }).every(x => x.view === 'outside'), 'repairs(c, {view}) filters');
 // outside gates on the exterior slots
-ok(['x_colour', 'x_door', 'x_lights', 'x_porch'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_paint') && ['x_garden', 'x_flag'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_garden') && H.gateOf(c, 'x', 'x_path').id === 'ex_path' && ['x_fence', 'x_letterbox'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_fence'), 'outside gates = Director\'s unlock map');
+ok(['ext_colour', 'ext_door', 'ext_light', 'ext_porch'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_paint') && ['ext_plants', 'ext_flag'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_garden') && H.gateOf(c, 'x', 'ext_path').id === 'ex_path' && ['ext_fence', 'ext_letterbox'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_fence'), 'outside gates = Director\'s unlock map');
 ok(H.gateOf(c, 'pa_white', 'paint').id === 'dm_line', 'inside walls gate on the inside job, never an outside one', H.gateOf(c, 'pa_white', 'paint'));
 // a new fence or path IS the fix: the greater of the two, never both (ChatGPT r2)
-{ const fJob = H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence'), picket = I.BY.xf_rail, slat = I.ITEMS.find(x => x.slot === 'x_fence' && x.minStage === 0 && x.price > 0);
+{ const fJob = H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence'), picket = I.BY.xf_rail, slat = I.ITEMS.find(x => x.slot === 'ext_fence' && x.minStage === 0 && x.price > 0);
   c.bank = 5000; b0 = c.bank; r = I.buy(c, picket.id, { tonight: true }); const want = Math.max(picket.price, fJob.price);
   ok(r.ok && r.replaced && r.charged === want && c.bank === b0 - want && H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence').done, 'a new fence replaces the broken one: charged the greater, the job done', { r, want }); }
 // finish the shack (both views): 'done up' once
