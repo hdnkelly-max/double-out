@@ -30,7 +30,7 @@
     ov.classList.add('s4rip-wait');
     const d = document.createElement('div'); d.className = 's4rip'; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); d.setAttribute('aria-label', `Rip open the pack: ${n} card pick${n > 1 ? 's' : ''}`);
     const sp = Array.from({ length: 12 }, (_, i) => `<i class="sp" style="--a:${(i * 30 + Math.random() * 14).toFixed(0)}deg;--r:${(90 + Math.random() * 70).toFixed(0)}px;animation-delay:${(.32 + Math.random() * .2).toFixed(2)}s"></i>`).join('');
-    d.innerHTML = `<div class="pk"><div class="top"><i class="crimp"></i></div><div class="body"><i class="sheen"></i><span class="wm">TOPS</span><span class="ln">Card picks</span><b class="ct">${n}</b><span class="ln2">inside</span></div>
+    d.innerHTML = `<div class="pk"><div class="top"><i class="crimp"></i></div><div class="body"><i class="sheen"></i><span class="wm">TOPS</span><span class="ln">TOPS cards</span><b class="ct">${n}</b><span class="ln2">pick${n > 1 ? 's' : ''}</span></div>
       <i class="tear"></i><i class="glow"></i>${sp}</div><p class="cta">Tap to rip it open</p>`;
     ov.appendChild(d);
     let gone = false;
