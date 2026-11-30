@@ -134,7 +134,7 @@ if(flag&&Date.now()-flag.t<120000){
   let parts=null;try{const t0=Math.round(performance.timeOrigin||(Date.now()-performance.now()));const nv=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
    parts={nav:t0-flag.t,dcl:nv?Math.round(t0+nv.domContentLoadedEventEnd-flag.t):null,rig:rigAt?rigAt-flag.t:null,hub:hubAt?hubAt-flag.t:null,done:ms,src:window.TOPS_RIGSRC||null};}catch(e){}
   window.TOPS_RESET_PARTS=parts;RS.last={ms,why,saveMs:flag.saveMs,parts};
-  try{window.TOPS_LOG&&TOPS_LOG.log('reset_done',{ms,save_ms:flag.saveMs,why,start:flag.launch?flag.launch.fn:null});}catch(e){}lift();
+  try{window.TOPS_LOG&&TOPS_LOG.log('reset_done',{ms,save_ms:flag.saveMs,why,start:flag.launch?flag.launch.fn:null});}catch(e){}/* a held start (Walk on / Play): the loading screen stays until that match is on (or 12 s), so the hub never flashes between them (CI saw it on a slow runner) */if(flag.launch&&hubAt){const S0=typeof S!=='undefined'?S:null,tl=Date.now(),iv=setInterval(()=>{let on=false;try{on=typeof S!=='undefined'&&!!S&&S!==S0&&!S.done;}catch(e){}if(on||Date.now()-tl>12000){clearInterval(iv);lift();}},100);}else lift();
   /* ENG-RESET-ALL: the start the old page held, made here once the hub is up */if(flag.launch&&hubAt){const L=flag.launch;figsThen(L,()=>runLaunch(L));}};
  let hubAt=0,rigAt=0;const toHub=()=>{if(hubAt)return true;hubAt=Date.now();try{const lg=$('login');if(lg)lg.hidden=true;if(flag.run){if(!isRun())switchSlot('run');}else if(isRun())switchSlot('career');}catch(e){}
   try{showHub();}catch(e){}try{if(flag.tab&&window.hubTab)hubTab(flag.tab);}catch(e){}bar(.8,'Opening the hub…');return true;};
