@@ -57,29 +57,29 @@
        Director's exterior art (dir-s4-art s4/house/exterior: lib/*.webp sprites, paints and path finishes; XKIT below). The first item of
        each slot is the stage's own look (Director's per-stage defaults). A slot is drawn once its outside job is done (gates in
        tc/home.js = Director's unlock map). Prices by impact like inside; the statement pieces (art: false) wait for Director's art. */
-    { cat: 'x_colour', n: 'House colour', slot: 'x_colour', view: 'outside', items: [
+    { cat: 'ext_colour', n: 'House colour', slot: 'ext_colour', view: 'outside', items: [
       ['xc_asis', 'As it came', 0, 0], ['xc_cream', 'Cream', 40, 0], ['xc_sage', 'Heritage sage', 60, 0], ['xc_duck', 'Duck egg', 90, 1], ['xc_navy', 'Deep navy', 150, 2],
       ['xc_terra', 'Terracotta', 250, 2], ['xc_charcoal', 'Charcoal', 600, 3] ] },
-    { cat: 'x_door', n: 'Front door', slot: 'x_door', view: 'outside', items: [
+    { cat: 'ext_door', n: 'Front door', slot: 'ext_door', view: 'outside', items: [
       ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0], ['xd_timber', 'Timber door', 60, 0], ['xd_white', 'White villa door', 120, 1], ['xd_black', 'Black door', 500, 3] ] },
-    { cat: 'x_fence', n: 'Fence and gate', slot: 'x_fence', view: 'outside', items: [
+    { cat: 'ext_fence', n: 'Fence and gate', slot: 'ext_fence', view: 'outside', items: [
       ['xf_asis', 'The old fence', 0, 0], ['xf_wire', 'Post-and-wire fence', 30, 0], ['xf_rail', 'Post-and-rail fence', 40, 0], ['xf_picket', 'White picket fence', 80, 1],
       ['xf_slat', 'Horizontal slat fence', 700, 3], ['xf_brick', 'Brick wall and gate', 1500, 4], ['xf_alu', 'Aluminium fence and gate', 2500, 4], ['xf_gates', 'Electric gates', 15000, 5, false, 'statement'] ] },
-    { cat: 'x_letterbox', n: 'Letterbox', slot: 'x_letterbox', view: 'outside', items: [
+    { cat: 'ext_letterbox', n: 'Letterbox', slot: 'ext_letterbox', view: 'outside', items: [
       ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_rustic', 'Rustic letterbox', 10, 0], ['xl_classic', 'Classic letterbox', 50, 1], ['xl_modern', 'Modern letterbox', 150, 2], ['xl_brick', 'Brick pillar letterbox', 500, 3] ] },
-    { cat: 'x_garden', n: 'Garden', slot: 'x_garden', view: 'outside', items: [
+    { cat: 'ext_plants', n: 'Garden', slot: 'ext_plants', view: 'outside', items: [
       ['xg_asis', 'Bare beds', 0, 0], ['xg_succulent', 'Succulents', 20, 0], ['xg_natives', 'Native grasses and flax', 40, 0], ['xg_cottage', 'Cottage garden', 250, 2],
       ['xg_buxus', 'Clipped buxus', 600, 3], ['xg_nikau', 'Nīkau palm garden', 2000, 4, false, 'statement'] ] },
-    { cat: 'x_path', n: 'Path', slot: 'x_path', view: 'outside', items: [
+    { cat: 'ext_path', n: 'Path', slot: 'ext_path', view: 'outside', items: [
       ['xp_asis', 'Plain concrete', 0, 0], ['xp_brick', 'Brick path', 50, 0], ['xp_charcoal', 'Charcoal pavers', 300, 2], ['xp_sandstone', 'Sandstone path', 900, 3],
       ['xp_stone', 'Stone path, lit edges', 5000, 5, false, 'statement'] ] },
-    { cat: 'x_porch', n: 'Porch', slot: 'x_porch', view: 'outside', items: [
+    { cat: 'ext_porch', n: 'Porch', slot: 'ext_porch', view: 'outside', items: [
       ['xo_asis', 'Nothing out front', 0, 0], ['xo_bench', 'Outdoor bench', 30, 0], ['xo_wicker', 'Wicker chairs', 60, 1], ['xo_sofa', 'Outdoor sofa', 400, 2],
       ['xo_deck', 'Deck lounger set', 1200, 3, false, 'statement'], ['xo_lounge', 'Outdoor lounge', 4000, 4, false, 'statement'] ] },
-    { cat: 'x_lights', n: 'Outdoor lights', slot: 'x_lights', view: 'outside', items: [
+    { cat: 'ext_light', n: 'Outdoor lights', slot: 'ext_light', view: 'outside', items: [
       ['xi_asis', 'No lights', 0, 0], ['xi_solar', 'Solar path lights', 10, 0], ['xi_lantern', 'Lanterns by the door', 50, 1], ['xi_festoon', 'Festoon lights', 90, 1],
       ['xi_brass', 'Brass wall lights', 300, 2], ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
-    { cat: 'x_flag', n: 'Flag and sign', slot: 'x_flag', view: 'outside', items: [
+    { cat: 'ext_flag', n: 'Flag and sign', slot: 'ext_flag', view: 'outside', items: [
       ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted sign', 25, 0], ['xs_flag', 'Flag on a pole', 60, 1], ['xs_bunting', 'Bunting', 120, 1], ['xs_lamp', 'Garden lamp post', 400, 2],
       ['xs_neon', 'Neon TOPS sign', 1500, 4, false, 'statement'] ] },
   ];
@@ -180,7 +180,7 @@
   function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
-    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === opt.view).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
+    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
       items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
