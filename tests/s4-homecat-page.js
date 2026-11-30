@@ -21,6 +21,9 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     await p.goto(base + '?s4=1', { timeout: 180000 }); await ready(); await p.waitForTimeout(1000); await openHome(150);
     out.cat = await p.evaluate(() => ({ mine: Array.isArray(window.TOPS_HOMECAT) && TOPS_HOMECAT.length === TOPS_HOMEITEMS.homecat().length, enabled: TOPS_HOMECAT.filter(x => x.enabled).length, bc: typeof TOPS_HOME.buyCosmetic, rs: TOPS_HOME.reserve(career().circuit) }));
     if (!out.cat.mine || out.cat.bc !== 'function' || out.cat.enabled < 30) fail.push('the hub reads Career\'s catalogue ' + JSON.stringify(out.cat));
+    // a new player's room: no equipped keys, so the stage's own kit is drawn (board, surround, oche, card frames, trophy shelf)
+    out.room = await p.evaluate(() => ({ eq: Object.keys(career().home.equipped || {}), lay: [...document.querySelectorAll('#rbApp .s4hs-lay [data-sl]')].map(e => e.dataset.sl) }));
+    if (out.room.eq.length || !['board', 'surround', 'cards', 'trophy'].every(k => out.room.lay.includes(k))) fail.push('a new player\'s room draws the stage\'s own board, surround, frames and shelf ' + JSON.stringify(out.room));
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
     // the drawn paints and boards are tiles; the hidden (no art) ones aren't
     out.tiles = await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); const g = (gp, sl) => { S.querySelector(`[data-gp="${gp}"]`).click(); const x = S.querySelector(`.sl [data-sl="${sl}"]`); if (x) x.click(); return [...S.querySelectorAll('[data-it]')].map(x => x.dataset.it); }; return { board: g('darts', 'board'), paint: g('decor', 'paint'), deco: g('decor', 'deco') }; });
