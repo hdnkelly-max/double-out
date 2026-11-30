@@ -71,3 +71,11 @@ Sheet: `sheets/new-options-x2.jpg` (one combination per stage).
 
 ## Shack ghost box, final fix (Producer 21:05: still open)
 The weathered-roof grade was a runtime step (`weather_roof` / `weather_poly` in the manifest). Any renderer that applied the rect version drew a pale box in the sky. It is now baked into a plate: `plates/shack_bare_w.webp` is the shack's finished plate, and the manifest no longer has `weather_roof`/`weather_poly`. Career: point stage 1's bare plate at `shack_bare_w.webp` (exterior_stage1.json already does) and drop any weather-grade code.
+
+## P2 fix-forward (ChatGPT X2 review 8.6 KEEP), Director 30 Nov
+- **Paling gate:** posts, a Z-brace frame and a latch are now baked into `lib/gate_paling.webp` (same size and placement), so the gate stands apart from the fence. Pink fringe removed from both paling sprites.
+- **Kettle BBQ:** porch height .185 → .213 of the plate (+15%).
+- **LED facade strip:** drawn at 68% alpha so it sits in daylight.
+- **Mown lawn stripes:** gentler bands (light ×1.065/1.075/1.015, dark ×.925/.945/.925).
+- **Pōhutukawa and nīkau:** stronger ground contact (ellipse .85 of width at alpha .55, plus a tight trunk pad .28 at .6).
+- Check sheet: `sheets/exterior-p2.jpg`. Reference maths in `tools/ext.py render()`.
