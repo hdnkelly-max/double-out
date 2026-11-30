@@ -386,7 +386,6 @@
  },
  "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md",
  "defaults": {
-  "door": "door_timber",
   "fence": "rail",
   "letterbox": "lb_rustic"
  },
@@ -397,5 +396,6 @@
    0.68,
    0.5
   ]
- ]
+ ],
+ "defaults_note": "door: none = the plate's own repaired, painted door (Career xd_asis). The old timber-door default read newer than the shack (ChatGPT P2)."
 }
