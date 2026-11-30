@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796073569933";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796075928177";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -13268,7 +13268,7 @@ function landCore(x,y,far){const me=S.p[S.cur];let h=scoreAt(x,y);if(S.boNow){S.
  me.score=r.score;const gained=S.visitStart-me.score;if(!asAI&&window.TOPS_formAfter)TOPS_formAfter(me,r,gained,h);
  if(r.won){(me.olog=me.olog||[]).push([S.visitStart,me.legDarts]);me.pts+=gained;me.f9pts+=f9credit(me,gained);me.coHit++;me.hf=Math.max(me.hf,S.visitStart);me.legs++;me.bestLeg=Math.min(me.bestLeg,me.legDarts);S.lastLegWinner={name:me.disp||me.name,out:S.visitStart,darts:me.legDarts};{const labels=S.visit.filter(v=>!v.bust).map(v=>v.label);if(labels[labels.length-1]!==h.label)labels.push(h.label);const sty=routeStyle(labels);me.lastOut=labels;if(!asAI&&sty>=3){me.respect=(me.respect||0)+1;const c=career();if(c&&!S.practice&&ui.mode==='career'){c.respect=(c.respect||0)+1;if(labels[labels.length-1]==='BULL')c.bullOuts=(c.bullOuts||0)+1;if(labels.filter(l=>l==='BULL').length>=2)c.dblBull=(c.dblBull||0)+1;}setTimeout(()=>{flash('RESPECT','gold',labels.join(' · '));V.cheer(Math.min(1,.5+sty*.1));sfxCheer(sty>=5);},700);if(ui.mode==='career'&&!S.practice)gainXP('co',4+sty);}}if(!asAI&&ui.mode==='career'){const pm=S.practice?.5:1;const hf=S.visitStart;gainXP('fi',hf>=170?25:hf>=100?10:hf>=60?4:2,pm);if(gained>=100)gainXP('sc',gained>=140?6:4,pm);if(!S.practice){gainXP('cn',2);const need=Math.ceil(S.bestOf/2);const op=S.p[1];if(me.legs>=need||op.legs===need-1)gainXP('co',6);}}if(me.legDarts===9){setTimeout(()=>{flash('NINE DARTER','gold','perfect leg');confetti(1);confetti(1);V.cheer(1);sfxCheer(true);setTimeout(()=>sfxCheer(true),900);say(S.tier.caller==='pro'?'A NINE DART FINISH!':'NINE DARTER! GET IN!',S.tier.caller);if(!asAI&&ui.mode==='career'){gainXP('sc',40);gainXP('co',20);}},700);}me.bestVisit=Math.max(me.bestVisit,gained);if(gained>=100)me.tons++;
   {const need=Math.ceil(S.bestOf/2);flash('Game shot','gold',me.legs>=need?'and the match · '+S.visitStart+' out':S.visitStart+' checkout');}callVisit(0,'gameshot');V.cheer(me.ai?.4:1);if(!me.ai){confetti(S.tier.crowd);myCelebrate();}else oppCelebrate(true);if(!me.ai){sfxCheer(true);persist();}else sfxClap();
-  updateUI();mt(endLeg,(window.TOPS_S4FLAG&&!S.online&&!S.p.some(p=>p.legs>=Math.ceil(S.bestOf/2)))?(LOOK.quick()?350:500):LOOK.pause('checkout'));return;}
+  updateUI();mt(endLeg,(window.TOPS_S4FLAG&&!S.online&&!S.p.some(p=>p.legs>=Math.ceil(S.bestOf/2)))?(LOOK.quick()?300:400):LOOK.pause('checkout'));return;}
  if(S.dart===3){(me.vlog=me.vlog||[]).push(gained);me.pts+=gained;me.lastVisit=gained;me.f9pts+=f9credit(me,gained);me.bestVisit=Math.max(me.bestVisit,gained);if(gained>=100)me.tons++;if(!asAI&&ui.mode==='career'&&gained>=100)gainXP('sc',gained===180?12:gained>=140?6:4,S.practice?.5:1);if(!asAI){if(gained===180){me.t180++;if(ui.mode==='career'&&career()&&!S.practice){career().t180=(career().t180||0)+1;}}const snap={gained,h,who:S.cur,S};setTimeout(()=>{if(S===snap.S)visitCall(snap.gained,snap.h,snap.who);},LOOK.on?0:500);updateUI();mt(nextTurn,LOOK.pause('visit',gained));return;}
   if(gained===180){me.t180++;flash('180','gold',null);callVisit(180);V.cheer(1);confetti(S.tier.crowd);if(me.ai)oppCelebrate(true);else myCelebrate();if(!me.ai){sfxCheer(true);persist();}else sfxCheer(false);}
   else{flash(gained,gained>=100?'gold':'',null);callVisit(gained);if(!LOOK.on&&me.score<=170&&route(me.score,3)){const st=S.tier.caller;mt(()=>say(st==='pro'?`You require ${words(me.score)}.`:(st==='club'?`${words(me.score)} required`:`${words(me.score)} you want`),st),1400);}if(gained>=100){sfxClap();V.cheer(.35);persHold(me,'celebrate',1500);}else if(gained<30){if(!me.ai)sfxGroan();persHold(me,'miss',1600);}}
@@ -13285,7 +13285,7 @@ function celebrating(){return S&&S.celebrateUntil&&performance.now()<S.celebrate
 function mt(fn,ms){const snap=S;return setTimeout(()=>{if(S&&S===snap&&!S.done)fn();},ms);}
 function nextTurn(){if(!S||S.done)return;if(celebrating()){mt(nextTurn,300);return;}S.cur=(S.cur+1)%S.p.length;startTurn();}
 function endLeg(){S.netAnim=false;S.lastRec=null;const need=Math.ceil(S.bestOf/2);if(S.p.some(p=>p.legs>=need))return endMatch();S.settled=false;feelGhostsClear();S.p.forEach(p=>{p.score=S.start||501;p.legDarts=0;p.opened=false;});S.legStarter=(S.legStarter+1)%S.p.length;S.cur=S.legStarter;
- const legNo=legsPlayed()+1;const el=$('intro');el.classList.add('leg');const needL=Math.ceil(S.bestOf/2);const w=S.lastLegWinner;$('introTier').textContent=`Leg ${legNo} of up to ${S.bestOf}${S.p[0].legs===needL-1&&S.p[1].legs===needL-1?' · decider':''}`;$('introVenue').textContent=(S.p.length>2&&!S.teams)?S.p.map(p=>`${(p.disp||p.name).split(' ')[0]} ${p.legs}`).join(' · '):`${S.p[0].legs}–${S.p[1].legs}`;$('introStakes').textContent=w?`${w.name} took it · ${w.out} out in ${w.darts} darts`:'';if(S.p.length>2&&!S.teams){const lead=S.p.slice().sort((a,b)=>b.legs-a.legs||avg(b)-avg(a));$('introP0').textContent=lead[0].disp||lead[0].name;$('introP0s').textContent=`Leading · ${lead[0].legs} leg${lead[0].legs===1?'':'s'} · avg ${avg(lead[0]).toFixed(1)}`;$('introP1').textContent=S.p[0].disp||S.p[0].name;$('introP1s').textContent=`You · ${S.p[0].legs} leg${S.p[0].legs===1?'':'s'} · avg ${avg(S.p[0]).toFixed(1)}`;}else{$('introP0').textContent=S.p[0].disp;$('introP1').textContent=S.p[1].disp;$('introP0s').textContent='Avg '+avg(S.p[0]).toFixed(1);$('introP1s').textContent='Avg '+avg(S.p[1]).toFixed(1);}$('introFmt').textContent=`${S.p[S.cur].name} to throw first · tap to continue`;el.classList.add('show');S.busy=true;{const snap=S;let gone=false;const go=(ev)=>{if(gone)return;if(ev&&ev.type==='keydown'&&!['Space','Enter','Escape'].includes(ev.code))return;gone=true;if(ev){try{ev.stopPropagation();ev.preventDefault();}catch(x){}}if(S)S.noPullUntil=performance.now()+450;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);el.classList.remove('show');if(S===snap&&!S.done)startTurn();};const fast=!!window.TOPS_S4FLAG&&!S.online;/* S4 launch fix (Producer 23:31): the card ignored taps for 700 ms and then sat up to 6 s; a tap lands at once now and it carries on by itself after 1.1 s */setTimeout(()=>{document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);},fast?150:700);setTimeout(go,fast?1100:(S.online?2500:6000));}}
+ const legNo=legsPlayed()+1;const el=$('intro');el.classList.add('leg');const needL=Math.ceil(S.bestOf/2);const w=S.lastLegWinner;$('introTier').textContent=`Leg ${legNo} of up to ${S.bestOf}${S.p[0].legs===needL-1&&S.p[1].legs===needL-1?' · decider':''}`;$('introVenue').textContent=(S.p.length>2&&!S.teams)?S.p.map(p=>`${(p.disp||p.name).split(' ')[0]} ${p.legs}`).join(' · '):`${S.p[0].legs}–${S.p[1].legs}`;$('introStakes').textContent=w?`${w.name} took it · ${w.out} out in ${w.darts} darts`:'';if(S.p.length>2&&!S.teams){const lead=S.p.slice().sort((a,b)=>b.legs-a.legs||avg(b)-avg(a));$('introP0').textContent=lead[0].disp||lead[0].name;$('introP0s').textContent=`Leading · ${lead[0].legs} leg${lead[0].legs===1?'':'s'} · avg ${avg(lead[0]).toFixed(1)}`;$('introP1').textContent=S.p[0].disp||S.p[0].name;$('introP1s').textContent=`You · ${S.p[0].legs} leg${S.p[0].legs===1?'':'s'} · avg ${avg(S.p[0]).toFixed(1)}`;}else{$('introP0').textContent=S.p[0].disp;$('introP1').textContent=S.p[1].disp;$('introP0s').textContent='Avg '+avg(S.p[0]).toFixed(1);$('introP1s').textContent='Avg '+avg(S.p[1]).toFixed(1);}$('introFmt').textContent=`${S.p[S.cur].name} to throw first · tap to continue`;el.classList.add('show');S.busy=true;{const snap=S;let gone=false;const go=(ev)=>{if(gone)return;if(ev&&ev.type==='keydown'&&!['Space','Enter','Escape'].includes(ev.code))return;gone=true;if(ev){try{ev.stopPropagation();ev.preventDefault();}catch(x){}}if(S)S.noPullUntil=performance.now()+450;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);el.classList.remove('show');if(S===snap&&!S.done)startTurn();};const fast=!!window.TOPS_S4FLAG&&!S.online;/* S4 launch fix (Producer 23:31): the card ignored taps for 700 ms and then sat up to 6 s; a tap lands at once now and it carries on by itself after 0.6 s (Producer 10:05: still ~1.8 s with the 0.5 s pause, now ~1 s) */setTimeout(()=>{document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);},fast?150:700);setTimeout(go,fast?600:(S.online?2500:6000));}}
 function endMatch(){S.done=true;S.view=0;save.matches++;try{if(!S.online&&S.p.length===2&&S.p.some(p=>p.ai)!==S.p.every(p=>p.ai)){const w=S.p[0].legs===S.p[1].legs?-1:(S.p[0].legs>S.p[1].legs?0:1);if(w>=0)persHold(S.p[1-w],'defeated',1e9);}}catch(e){}/* round 8D: the loser holds PERS23 'defeated' at match end */if(S.online){NET.ready=false;setTimeout(mpTrack,300);if(NET.seat===0&&S.mp){const w=S.p.reduce((bi,p,i)=>p.legs>S.p[bi].legs?i:bi,0);const pl=S.p.map((p,i)=>({pid:p.pid||(i===0?S.mp.mePid:S.mp.opPid),name:p.gname||p.name,pro:(S.mp.pros&&S.mp.pros[i]?S.mp.pros[i].id:''),legs:p.legs,avg:+avg(p).toFixed(1),team:S.teams?(i%2):undefined}));mpSaveResult(pl,pl[w].pid);}}const w=S.p.reduce((bi,p,i)=>p.legs>S.p[bi].legs?i:bi,0);const win=S.p[w],lose=w===0?S.p.slice(1).reduce((a,p)=>p.legs>a.legs?p:a,S.p[1]):S.p[0];S.won=w===0;S.earned=0;
  const objBefore=career()&&career().obj?Object.keys(career().obj).length:0;
  const posBefore=(career()&&career().season&&!career().season.ko&&!career().run)?youPos(career().season):0;const wasMoney=S_money;
@@ -15463,7 +15463,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.94';
+window.TOPS_VER='4.95';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -29708,7 +29708,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -29922,7 +29922,7 @@ body.s4m #s4bug{display:block}
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
   window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
    the hub and the match screen: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one action. */
 .s4r{--r-bg:#0a0b0e;--r-card:#14161b;--r-line:rgba(255,255,255,.08);--r-ink:#f2f2f2;--r-mut:#8f929a;--r-dim:#5d6068;--r-red:#e1262d;
@@ -33100,7 +33100,7 @@ body.s4m #s4bug{display:block}
   const obs = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(obs, 600); new MutationObserver(() => add(0)).observe(app, { childList: true }); };
   obs(); window.TOPS_S4RESET = { reset };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
+</script>
 <style>/* S4 outside view (Career): the "Fix up outside" button on the Outside picture; the sheet reuses Engine's .s4hs-sh styles */
 #rbApp .s4hh-room.out .s4xo-btn{position:absolute;left:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(235,211,163,.55);border-radius:22px;background:rgba(15,16,19,.86);color:#fff;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(235,211,163,.25)}
 #rbApp .s4hh-room.out .s4xo-btn b{font-weight:800}
@@ -33330,7 +33330,7 @@ body.s4m #s4bug{display:block}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* S4 polish (Experience builds): document-level styles for tc/s4polish.js, behind ?s4=1 (every rule is scoped to an .s4r screen) */
 #friends.s4r .s4p-name{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 6px 0 16px;border-radius:14px;background:var(--r-card,#14161b);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
 #friends.s4r .s4p-name .k{font:800 10.5px/1 var(--r-hb);letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;flex:none}
@@ -36790,6 +36790,10 @@ body.s4maxon .s4nine{visibility:hidden}
 @keyframes mxTk{0%{transform:scale(1.35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.s4nine,.s4nine.tick span{animation:none}}
 .mx-hide{visibility:hidden!important}
+
+/* one graphic per event (Producer 10:05): the old text callouts stay hidden while the new moment's event is on screen */
+body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!important}
+.s4max.mx-out{opacity:0!important;transition:opacity .2s linear}
 </style>
 <script>/* S4 dopamine moments (Engine). #1 (Producer 20:18): THE 180 MOMENT, behind ?s4=1. The caller already roars it (callVisit) and the crowd goes up (sfxCheer,
    LOOK.crowd 'one80'); this adds the hit: a gold burst that fills the screen, the score slams in with a shock ring and sparks, a low boom
@@ -36801,6 +36805,10 @@ body.s4maxon .s4nine{visibility:hidden}
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let live = null;
+  /* Producer 10:05: ONE graphic per event. The game's own old callouts for the same event (the #callout '180' / 'Game shot' text, core.js' maximum
+     text, v10's CHECKOUT card #coCard, which draws 3.2 s from the leg-winning dart) are hidden for as long as the new moment's event is on screen
+     (body.s4sup); they used to show through under the moment, or come back after a short one. */
+  let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
   // sparks on fixed angles (no randomness): 26 around the circle, every third one bigger and further
   const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + (i % 2) * .11, r = 30 + (i % 3) * 9 + (i % 5) * 2; return [Math.cos(a) * r, Math.sin(a) * r * .9, i % 3 === 0]; });
   /* Producer 20:41: nothing may overlap the HR chip or the camera frame. The moment is laid out from the screen as it is: the number in the
@@ -36831,7 +36839,7 @@ body.s4maxon .s4nine{visibility:hidden}
       const d = document.createElement('div'); d.className = 's4max' + (mine ? '' : ' mx-opp') + (big ? ' mx-big' : ''); d.setAttribute('aria-hidden', 'true');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-ry"></i><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><b>180</b><small>MAXIMUM</small></div>`
         : `<div class="mx-bn"><b>180</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())}</small></div>`;   /* the rival's: a slim banner under the header, nothing over the board's centre, the HR chip or the frame */
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false);
+      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100);
       if (mine) setTimeout(() => beat('180', mine, big, g), big ? 420 : 300);
       // the slam lands ~170 ms in: the boom and the haptic go with it
       setTimeout(() => {
@@ -36855,7 +36863,7 @@ body.s4maxon .s4nine{visibility:hidden}
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false);
+      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400);
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
@@ -36915,6 +36923,19 @@ body.s4maxon .s4nine{visibility:hidden}
     if (hold && !live) afterMoment();   /* nothing played after all: let the toasts out */
     return r;
   };
+  /* anything the old code draws for the same event after the window opened (core's maximum text, v10's CHECKOUT card) is taken out as it appears */
+  try { new MutationObserver(ms => { if (!document.body.classList.contains('s4sup')) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.id === 'coCard' || (n.classList && n.classList.contains('tc-maxtxt')))) n.remove(); })); }).observe(document.body, { childList: true }); } catch (e) {}
+  /* the old text callout for the same event ('180', 'Game shot', 'RESPECT') is not drawn at all while the moment's window is open: the CSS alone let
+     it come back when its own timer ran past the moment (a slow phone, a short moment) */
+  if (typeof flash === 'function') { const _f = flash; flash = function (txt) { try { if (document.body.classList.contains('s4sup') && /^(180|game shot|respect)$/i.test(String(txt).trim())) return; } catch (e) {} return _f.apply(this, arguments); }; }
+  /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
+     card, so nothing sits over the between-legs card or the next leg's first dart (Producer 10:05: leg-win lag) */
+  if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
+    const go = () => { try { const c = document.getElementById('coCard'); if (c) c.remove(); document.body.classList.remove('s4sup');
+        if (live && live.isConnected) { const d = live; d.classList.add('mx-out'); setTimeout(() => { if (live === d) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } }, 220); } } catch (e) {}
+      return _e.apply(self, args); };
+    try { if (live && live.isConnected && live._t0) { const left = 650 - (performance.now() - live._t0); if (left > 40) { setTimeout(() => { if (S === snap && !(S && S.done)) go(); }, left); return; } } } catch (e) {}
+    return go(); }; }
   window.TOPS_S4MAX = { onCelebrate: null, geo, canOut, nine: (mine, who) => { try { const tc = mine === false ? 1 : 0; nine(tc, who || (S.p[tc] && S.p[tc].name), mine !== false); } catch (e) {} }, play: (mine, who, big) => moment(who || 'Rival', mine !== false, !!big), checkout: (n, mine, labels, who) => checkout(who || 'Rival', mine !== false, n || 121, labels || ['T20', 'T11', 'D14']) };
 })();
 </script>
