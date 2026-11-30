@@ -126,6 +126,8 @@
     if (hold && !live) afterMoment();   /* nothing played after all: let the toasts out */
     return r;
   };
+  /* anything the old code draws for the same event after the window opened (core's maximum text, v10's CHECKOUT card) is taken out as it appears */
+  try { new MutationObserver(ms => { if (!document.body.classList.contains('s4sup')) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.id === 'coCard' || (n.classList && n.classList.contains('tc-maxtxt')))) n.remove(); })); }).observe(document.body, { childList: true }); } catch (e) {}
   /* the old text callout for the same event ('180', 'Game shot', 'RESPECT') is not drawn at all while the moment's window is open: the CSS alone let
      it come back when its own timer ran past the moment (a slow phone, a short moment) */
   if (typeof flash === 'function') { const _f = flash; flash = function (txt) { try { if (document.body.classList.contains('s4sup') && /^(180|game shot|respect)$/i.test(String(txt).trim())) return; } catch (e) {} return _f.apply(this, arguments); }; }
