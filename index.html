@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796024562836";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796024786938";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.68';
+window.TOPS_VER='4.69';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -20176,7 +20176,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   function cashVoucher(c, amount) { const h = stateOf(c); if (!vouchersOf(h)) return { ok: false, why: 'No working bee to cash in' }; const v = Math.max(0, Math.round(+amount || 0));
     h.vouchers = vouchersOf(h) - 1; c.bank += v; h.log.push({ week: c.circuit ? c.circuit.week : null, what: 'Working bee cashed in', price: -v, voucher: -1 }); return { ok: true, paid: v, held: h.vouchers, bank: c.bank }; }
   // Engine: which jobs have art, per stage and style ({ shack: { classic: ['dm_rubbish', ...], modern: [...] } }), from Director's manifest
-  const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(a => typeof a === 'string').flatMap(a => { const j = J(sid, a); return j ? [a].concat(j.art) : [a]; })); }); }); };   // art ids (Director's dm_* / ex_*); a JOB id stands for all of its art (Engine passes job ids)
+  const setRepairArt = (m, opt) => { ART_KNOWN = true; const merge = !!(opt && opt.merge); Object.entries(m || {}).forEach(([sid, by]) => { if (!merge || !REPAIR_ART[sid]) REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((merge && REPAIR_ART[sid][st] ? [...REPAIR_ART[sid][st]] : []).concat((L || []).filter(a => typeof a === 'string').flatMap(a => { const j = J(sid, a); return j ? [a].concat(j.art) : [a]; }))); }); }); };   // opt.merge: add to what's there (two callers: Engine's hub, Career's outside view)   // art ids (Director's dm_* / ex_*); a JOB id stands for all of its art (Engine passes job ids)
   const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
   const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
     REPAIRS, JOB, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
@@ -32731,7 +32731,15 @@ body.s4m #s4bug{display:block}
   let MO = null, RAF = 0;
   function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; enable(); const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint({ prev: PREV }); if (!room && SH) closeSheet();
       if (PREV && !document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)')) { PREV = null; paint(); } }); }); MO.observe(app, { childList: true, subtree: true }); }
-  const boot = () => { watch(); enable(); if (!MO || !WRAPPED) setTimeout(boot, 800); };
+  /* the outside jobs go live with Director's exterior art (stages 1-4). Career registers it here, merged with whatever the hub registered
+     (Engine's inside art): the inside jobs too, as Engine treats every inside job as drawn (Director's art or its placeholder), so a career
+     started before the hub's kit loads still gets both views. Before any career is made: at boot. */
+  let ARTED = false;
+  function registerArt() { if (ARTED) return true; const HM = H(); if (!HM || !HM.setRepairArt || !HM.HOMES || !HM.REPAIRS) return false;
+    const m = {}; MAN.forEach((S, t) => { const sid = HM.HOMES[t] && HM.HOMES[t].id; if (!sid) return; m[sid] = { classic: S.jobs.map(j => j.id).concat((HM.REPAIRS[sid] || []).filter(x => x[6] === 'inside').map(x => x[0])) }; });
+    try { HM.setRepairArt(m, { merge: true }); ARTED = true; } catch (e) {} return ARTED; }
+  registerArt();
+  const boot = () => { registerArt(); watch(); enable(); if (!MO || !WRAPPED || !ARTED) setTimeout(boot, 800); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();
