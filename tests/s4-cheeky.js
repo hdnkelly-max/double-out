@@ -81,9 +81,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await fire(p, 0); await p.waitForTimeout(150); await p.evaluate(() => window.dispatchEvent(new CustomEvent('tops:180', { detail: { seat: 0 } }))); await p.waitForTimeout(2000);
     out.G = await p.evaluate(() => window.__hc); if (out.G !== 1) fail.push('G Engine hook + our own detection: exactly one Helicopter, got ' + out.G);
     await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); TOPS_RB.open('home'); }); await p.waitForTimeout(800);
-    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment(true)).catch(() => false); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment('crew')).catch(() => false); await p.waitForTimeout(300);
     out.E2 = await p.evaluate(() => { const m = document.getElementById('s4Hm'); return m ? { k: m.querySelector('.k').textContent, t: m.querySelector('p').textContent, img: (m.querySelector('img') || {}).src || '' } : null; });
     if (!r || !out.E2 || !/Boys' Trip/i.test(out.E2.k) || !/cards\/art\/tn2_|cards\/art\/[a-z0-9_]+\.webp/.test(out.E2.img)) fail.push('E art missing: the Boys\' Trip crew (a real card) turn up instead ' + JSON.stringify(out.E2));
+    await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); const st = save.s4cheeky || {}; delete st.hmDay; });
+    const r3 = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment('gag')).catch(() => false); await p.waitForTimeout(300);
+    out.E3 = await p.evaluate(() => { const m = document.getElementById('s4Hm'); return m ? { k: m.querySelector('.k').textContent, t: m.querySelector('p').textContent, ic: !!m.querySelector('.ph.ic span') } : null; });
+    if (!r3 || !out.E3 || !out.E3.ic || !/one of the boys/i.test(out.E3.k)) fail.push('E art missing: a written gag with its cartoon icon ' + JSON.stringify(out.E3));
     if (p._pe.length) fail.push('E page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   await b.close(); srv.close();
   if (fail.length) { console.log('s4-cheeky FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out).slice(0, 1200)); process.exit(1); }

@@ -57,3 +57,4 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
 #s4Heli.stop .fig.sb .tape2{animation:none;transform:rotate(-4deg)}
 #s4Heli .rx span{animation:none!important;opacity:0}
 #s4Heli.stop .rx span{animation:s4hRx .3s cubic-bezier(.2,1.6,.4,1) forwards!important}
+#s4Hm .ph.ic{display:grid;place-items:center;aspect-ratio:16/9;background:radial-gradient(70% 70% at 50% 45%,rgba(243,215,122,.18),rgba(10,11,14,.9))}#s4Hm .ph.ic span{font-size:84px;line-height:1;animation:s4hIc 1.4s ease-in-out infinite alternate}@keyframes s4hIc{to{transform:rotate(-8deg) scale(1.06)}}@media (prefers-reduced-motion:reduce){#s4Hm .ph.ic span{animation:none}}
