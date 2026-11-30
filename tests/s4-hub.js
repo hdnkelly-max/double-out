@@ -50,12 +50,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await shot(p, 'hub_off_390'); await ctx.close(); }
   // ON
   for (const [W, H] of [[390, 844], [360, 740], [430, 932]]) {
-    const { ctx, p, pe } = await boot('?s3=1&s4=1', W, H); await toMenus(p); const o = out['on' + W] = await state(p);
-    if (!o.s4h || !o.tabsBelow || o.icons !== 5 || o.ids !== 'circuit,money,shop,locker,practice') fail.push(`ON ${W}: shell ` + JSON.stringify(o));
+    const { ctx, p, pe } = await boot('?s3=1&s4=1&town=1', W, H); await toMenus(p); const o = out['on' + W] = await state(p);
+    if (!o.s4h || !o.tabsBelow || o.icons !== 5 || o.ids !== 'home,circuit,money,shop,locker') fail.push(`ON ${W}: shell ` + JSON.stringify(o));
     if (o.steps !== 7 || o.you !== 1 || o.locked !== 6 || o.pal !== 1) fail.push(`ON ${W}: ladder ` + JSON.stringify([o.steps, o.you, o.locked, o.pal]));
     if (o.posts !== o.cal || o.oldPosts) fail.push(`ON ${W}: ${o.posts} posters for ${o.cal} events`);
     if (o.recs.length !== 1 || o.recs[0] !== o.cheapest) fail.push(`ON ${W}: recommended ${JSON.stringify(o.recs)} (want the cheapest ranking night you can afford: ${o.cheapest})`);
-    if (W === 390 && !(o.recBtn && o.recBtn <= o.vh - 70)) fail.push(`ON 390: the recommended Book button (bottom ${o.recBtn}) is not inside the first screen above the tabs`);
+    /* S4 house hub (Producer 30 Nov 10:06): the first-screen book is Home's Tonight card now; the Phone (this Circuit) has its header on top */
+    if (W === 390) { const hb = await p.evaluate(() => { TOPS_RB.open('home'); const g = document.querySelector('.s4hh-go'), t = document.querySelector('#rbTabs'); const r = g && Math.round(g.getBoundingClientRect().bottom), top = t && Math.round(t.getBoundingClientRect().top); TOPS_RB.open('circuit'); return [r, top]; });
+      if (!(hb[0] && hb[0] <= hb[1])) fail.push(`ON 390: Home's PLAY TONIGHT (bottom ${hb[0]}) is not above the tabs (${hb[1]})`); }
     if (o.wide.length) fail.push(`ON ${W}: wider than the screen: ${o.wide.join(', ')}`);
     await shot(p, 'hub_circuit_' + W);
     if (W === 390) {
@@ -73,7 +75,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       await p.evaluate(() => document.querySelector('#rbTabs [data-t="money"]').click()); await p.waitForTimeout(600);
       o.money = await p.evaluate(() => ({ huge: (document.querySelector('.s4h-huge') || {}).textContent, tix: document.querySelectorAll('.s4h-tix i').length, on: document.querySelectorAll('.s4h-tix i.on').length, tiles: document.querySelectorAll('.s4h-mt').length, rows: document.querySelectorAll('.s4h-tl li').length, go: !!document.querySelector('.s4h-io [data-go="circuit"]'), liveLine: /You're in/.test((document.querySelector('.s4h-io') || {}).textContent || ''), bank: career().bank, hist: (TOPS_S3._circ().history || []).length }));
       if (o.money.huge !== '$' + o.money.bank || o.money.tix !== 10 || o.money.tiles !== 3 || o.money.rows !== Math.min(30, o.money.hist) || (!o.money.hist && !o.money.go && !o.money.liveLine)) fail.push('ON: Money tab ' + JSON.stringify(o.money));
-      await p.evaluate(() => document.querySelector('#rbTabs [data-t="practice"]').click()); await p.waitForTimeout(600);
+      await p.evaluate(() => TOPS_RB.open('practice')); await p.waitForTimeout(600);   /* S4 house hub: Practice is the dartboard now, off the nav */
       o.prac = await p.evaluate(() => ({ drills: document.querySelectorAll('.s4h-drill[data-drill]').length, old: document.querySelectorAll('button.rb-row[data-drill]').length, ids: [...document.querySelectorAll('.s4h-drill[data-drill]')].map(b => b.dataset.drill).join(',') }));
       if (!o.prac.drills || o.prac.old) fail.push('ON: Practice rows ' + JSON.stringify(o.prac));
       for (const t of ['money', 'shop', 'locker', 'practice']) { await p.evaluate(t => { const b = document.querySelector(`#rbTabs [data-t="${t}"]`); if (b) b.click(); }, t).catch(() => {}); await p.waitForTimeout(500); await shot(p, 'hub_' + t + '_390'); }
@@ -89,7 +91,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       if (!o.locker.hero || !o.locker.lvl || (o.locker.game !== null && o.locker.game !== 'How you throw') || (o.locker.neutral && (o.locker.kitWords || o.locker.lo !== 2))) fail.push('ON: Locker ' + JSON.stringify(o.locker)); await shot(p, 'hub_locker_390');
       await p.evaluate(() => { const s = document.querySelector('#rbMain .rb-scr'); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(400); await shot(p, 'hub_locker_390_end');
       // a reshaped drill row still starts its drill (rb.js's own handler on the same button)
-      await p.evaluate(() => document.querySelector('#rbTabs [data-t="practice"]').click()); await p.waitForTimeout(500);
+      await p.evaluate(() => TOPS_RB.open('practice')); await p.waitForTimeout(500);
       await p.evaluate(() => document.querySelector('.s4h-drill[data-drill]').click()); await p.waitForTimeout(2500);
       o.drill = await p.evaluate(() => ({ drill: !!(typeof S !== 'undefined' && S && S.drill), rb: !document.getElementById('rbApp').hidden }));
       if (!o.drill.drill) fail.push('ON: tapping a drill row did not start the drill ' + JSON.stringify(o.drill));

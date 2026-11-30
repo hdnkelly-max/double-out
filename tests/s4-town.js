@@ -48,7 +48,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (pe.length) fail.push('OFF: page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // ON
-  const { ctx, p, pe } = await boot('?s3=1&s4=1');
+  const { ctx, p, pe } = await boot('?s3=1&s4=1&town=1');
   const o = out.on = {};
   o.landed = await waitOpen(p, true, 12000); await p.waitForTimeout(2500);
   if (!o.landed) fail.push('ON: the street did not open when the menus first showed');
@@ -88,7 +88,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await tap(p, '[data-a="circuit"]'); o.toMenus = await waitOpen(p, false, 4000);
     o.menus = await p.evaluate(() => ({ rb: !document.getElementById('rbApp').hidden, btn: !!document.getElementById('s4TownBtn'), tabs: [...document.querySelectorAll('#rbTabs button')].map(b => b.dataset.t).join(','), skip3d: menuCovers(performance.now() + 2000) }));
     if (!o.toMenus || !o.menus.rb) fail.push('ON: the Circuit button did not show the menus');
-    if (!o.menus.btn) fail.push('ON: no Town button in the menus'); if (o.menus.tabs !== 'circuit,money,shop,locker,practice') fail.push('ON: the menus\' tabs changed: ' + o.menus.tabs);
+    if (!o.menus.btn) fail.push('ON: no Town button in the menus'); /* S4 house hub (Producer 10:06): the nav is Home, Phone (circuit), Money, Shop, Locker; Practice is the board in the house */
+    if (o.menus.tabs !== 'home,circuit,money,shop,locker') fail.push('ON: the menus\' tabs changed: ' + o.menus.tabs);
     await p.evaluate(() => document.getElementById('s4TownBtn').click()); o.back = await waitOpen(p, true, 6000); if (!o.back) fail.push('ON: the Town button did not bring the street back');
     await p.waitForTimeout(1500);
     o.hint2 = await p.evaluate(`getComputedStyle(${SR('#hint')}).opacity`);
@@ -96,7 +97,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await tap(p, '[data-b="rsa"]'); await p.waitForTimeout(400); await tap(p, '[data-a="skip"]').catch(() => {});
     for (let i = 0; i < 30 && !(await p.evaluate(() => TOWN.state().sheet === 'door:rsa')); i++) await p.waitForTimeout(300);
     o.rsa = await p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, c = sr.getElementById('card'); return { sheet: TOWN.state().sheet, text: c.textContent.replace(/\s+/g, ' ').trim(), acts: c.querySelectorAll('.act').length }; });
-    if (o.rsa.sheet !== 'door:rsa' || !/Club level/.test(o.rsa.text) || !/0 of 75 pts/.test(o.rsa.text) || o.rsa.acts !== 1 || !/Honours board/.test(o.rsa.text)) fail.push('ON: the locked RSA door is wrong ' + JSON.stringify(o.rsa));
+    if (o.rsa.sheet !== 'door:rsa' || !/Club level|Reach the Club/.test(o.rsa.text) || !/0 of 75 pts|0 \/ 75/.test(o.rsa.text) || o.rsa.acts !== 1 || !/Honours board/.test(o.rsa.text)) fail.push('ON: the locked RSA door is wrong ' + JSON.stringify(o.rsa));
     await tap(p, '[data-a="close"]'); await p.waitForTimeout(400);
     // tonight: 3 taps to the oche
     const bank0 = await p.evaluate(() => career().bank);

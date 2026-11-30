@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const D = window.TC_DATA, FX = window.TC_FX, TCC = window.TopsCards;
+  /* Season 4: Director's Kev Mercer redraw (dir-s4-art 987d84e8 s4/cards/s3redo/kev.webp: the ciggie lit in his grin, a thin smoke curl, to
+     match the wear_ciggie smoke). It changes art people see with the flag off, so it's its own file (s3/assets/cards/art/kev_s4.webp) and
+     only the S4 flag points the card at it; at launch it can replace kev.webp. */
+  try { if (window.TOPS_S4FLAG) { const k = D.CARDS.find(c => c.id === 'kev'); if (k && !Object.isFrozen(k) && /cards\/art\/kev\.webp$/.test(k.art || '')) k.art = k.art.replace(/kev\.webp$/, 'kev_s4.webp'); } } catch (e) {}
   const CARD = Object.fromEntries(D.CARDS.map(c => [c.id, c]));
   // a card the server knows but this build doesn't (catalogue ahead of the app): never crash the reveal
   const cardOf = id => CARD[id] || { id, no: 0, name: 'New card', set: '', setName: 'Refresh to see it', rarity: 'common', cosmetic: null, exclusive: false, art: 'assets/cards/back.webp' };
@@ -377,6 +381,8 @@
   function welcome(info) {
     { const t = st(); if (t) { t.welPend = info; keep(); } }
     if (matchOn() || document.querySelector('.tc-sheet.tc-welcome')) return;   // a match is on (or it's already open): show it at the next hub
+    try { if (window.TOPS_LDHOLD || (window.TOPS_RESETTING && window.TOPS_RESETTING.launch && Date.now() - window.TOPS_RESETTING.t < 45000 && !(typeof S !== 'undefined' && S))) return; } catch (e) {}   // Q&D P1: a held start comes first; the welcome waits for the next hub (it stays pending in the save)
+    try { if (window.TOPS_S4_CARDGATE && !TOPS_S4_CARDGATE()) return; } catch (e) {}   // S4 first run: the card intro waits for three matches (the picks stay in the save)
     const peek = CARD.littler;
     const el = sheet('tc-welcome', `<div class="tc-wel"><div class="tc-wel-fan"><img src="assets/cards/back.webp" alt=""><img src="assets/cards/back.webp" alt=""><div class="tc-wel-peek"></div></div>
       <div class="tcpk__kicker">New in TOPS</div><h2 class="tc-h">Cards are here</h2>

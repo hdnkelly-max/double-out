@@ -34,7 +34,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     return { n: m.length, ids: m.map(x => x.id), bad }; });
 
 
-  const { ctx, p, pe } = await boot('?s3=1&s4=1'); const o = out;
+  const { ctx, p, pe } = await boot('?s3=1&s4=1&town=1'); const o = out;
   o.landed = await waitOpen(p, true, 12000); await p.waitForTimeout(2000);
   const card = () => p.evaluate(() => { const sr = document.getElementById('s4Town').shadowRoot, c = sr.getElementById('card'); return { sheet: TOWN.state().sheet, text: c.textContent.replace(/\s+/g, ' ').trim(), acts: [...c.querySelectorAll('[data-a]')].map(b => b.dataset.a) }; });
   const toast = () => p.evaluate(() => document.getElementById('s4Town').shadowRoot.getElementById('toast').textContent);
@@ -48,7 +48,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   if (!o.chip.acts.includes('sponsorinfo') || !/Shot · at Club level/.test(o.chip.text)) fail.push('Golden Fry: sponsor line is not the Season 2 rule ' + o.chip.text);
   o.bank0 = await p.evaluate(() => career().bank); if (!/Scoops|chips|Fish/.test(o.chip.toast)) fail.push('Golden Fry: no feed line');
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
-  o.rsa = await at('rsa'); if (!/0 of 75 pts/.test(o.rsa.text) || !o.rsa.acts.includes('honours')) fail.push('RSA: locked card without the honours board ' + o.rsa.text);
+  o.rsa = await at('rsa'); /* Experience polish #12 reads it as a goal: 'Kauri points 0 / 75' */ if (!/0 of 75 pts|0 \/ 75/.test(o.rsa.text) || !o.rsa.acts.includes('honours')) fail.push('RSA: locked card without the honours board ' + o.rsa.text);
   await tap(p, '[data-a="honours"]'); await p.waitForTimeout(300); o.hon = await card(); if (!/Club champions/.test(o.hon.text) || !/Your name goes here/.test(o.hon.text)) fail.push('RSA: honours board ' + o.hon.text);
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
   o.dairy = await at('dairy'); await tap(p, '[data-a="pie"]'); await p.waitForTimeout(300); o.dairy.toast = await toast(); if (!/pie|Mince|Steak/i.test(o.dairy.toast)) fail.push('dairy: no free pie');

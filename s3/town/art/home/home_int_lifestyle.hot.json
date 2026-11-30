@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_lifestyle.webp",
+ "stage": 5,
+ "name": "Extended",
+ "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
+ "spots": {
+  "board": {
+   "x": 0.355,
+   "y": 0.24,
+   "c": [
+    0.43,
+    0.33
+   ],
+   "gr": [
+    0.063,
+    0.096
+   ],
+   "box": [
+    0.375,
+    0.25,
+    0.485,
+    0.41
+   ]
+  },
+  "cards": {
+   "x": 0.67,
+   "y": 0.22,
+   "c": [
+    0.61,
+    0.315
+   ],
+   "gr": [
+    0.069,
+    0.114
+   ],
+   "box": [
+    0.55,
+    0.22,
+    0.67,
+    0.41
+   ],
+   "at": [
+    0.61,
+    0.315
+   ]
+  },
+  "shelf": {
+   "x": 0.685,
+   "y": 0.39,
+   "c": [
+    0.818,
+    0.315
+   ],
+   "gr": [
+    0.152,
+    0.09
+   ],
+   "box": [
+    0.685,
+    0.24,
+    0.95,
+    0.39
+   ],
+   "at": [
+    0.772,
+    0.315
+   ]
+  },
+  "phone": {
+   "x": 0.26,
+   "y": 0.54,
+   "c": [
+    0.245,
+    0.575
+   ],
+   "gr": [
+    0.027,
+    0.057
+   ],
+   "box": [
+    0.23,
+    0.54,
+    0.26,
+    0.61
+   ]
+  }
+ }
+}

@@ -1,0 +1,380 @@
+/* House hub, small upgrades (Producer 11:47, Hayden priority, agreed with ChatGPT): a SLOT RENDERER over the stage plate, HTML/CSS only.
+   Layers, back to front, all in % of the plate (so they ride the room's cover crop like the markers):
+     the plate / wall paint (a tint through the stage's wall mask, blend 'color' keeps the plate's light and shade) / floor items (rug, oche)
+     / wall items (surround, board, frames, deco, plant) / trophy display / lighting (a fixture + a CSS light) / then the player still and
+     the four markers (tc/s4house.js draws those).
+   Data, each with a seam for its owner:
+     - the catalogue (id, cat, group, name, price, minStage, slot, asset): Career's game data as window.TOPS_HOMECAT; until it lands, the
+       placeholder list below (PH) with drawn placeholder looks.
+     - the slot manifest per stage + overlay assets + wall masks: Director's, as home_int_<id>.slots.json beside the plate (listed in HAVE,
+       so nothing is fetched until it exists: no 404s); until then each stage's slots come from its hotspot boxes (same-plot rooms).
+     - the save: career().home.owned [ids] and career().home.equipped {slot: id} (Producer's shape; the stage stays home.tier, Career's).
+       Buying follows the house rule: the tour money (TOPS_HOME.reserve) always stays in the bank.
+   The sheet: the strip's Renovate opens Customise | Renovation. Customise: Darts (board, surround, oche), Decor (paint, plants, rugs,
+   wall deco), Lighting, Displays (card frames, trophy display). Tapping an item previews it in the room straight away; BUY & EQUIP · $20
+   with the bank after purchase; owned items re-equip free; closing puts the room back as it was. A new item lands with a small sparkle
+   (reduced motion: an instant swap); the big reveal stays for structural stages (Renovation). */
+(function () {
+  'use strict';
+  const FLAG = (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG || !window.TOPS_HOME) return;
+  const $id = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-NZ');
+  const asset = u => { try { return window.TOPS_S3_IMG ? TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
+  const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
+  const H = window.TOPS_HOME;
+  const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+  // ---------- groups and slots ----------
+  const GROUPS = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
+    ['decor', 'Decor', [['paint', 'Paint'], ['plant', 'Plants'], ['rug', 'Rugs'], ['deco', 'Wall deco']]],
+    ['light', 'Lighting', [['light', 'Lighting']]],
+    ['display', 'Displays', [['frames', 'Card frames'], ['trophy', 'Trophy display']]]];
+  const GROUPS_KIT = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
+    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
+    ['light', 'Lighting', [['light', 'Lighting']]],
+    ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
+  const groups = () => KIT ? GROUPS_KIT : GROUPS;
+  const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
+  // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
+  const PH = [
+    { id: 'board_blade', slot: 'board', name: 'Blade board', price: 40, minStage: 1, look: { k: 'board', a: '#e1262d', b: '#1d8a4a' } },
+    { id: 'board_blue', slot: 'board', name: 'Blue-and-white board', price: 90, minStage: 2, look: { k: 'board', a: '#2f6fd6', b: '#f2f2f2' } },
+    { id: 'board_gold', slot: 'board', name: 'Champions’ board', price: 600, minStage: 4, look: { k: 'board', a: '#c9a43a', b: '#1a1a1a' } },
+    { id: 'sur_black', slot: 'surround', name: 'Black foam surround', price: 20, minStage: 1, look: { k: 'ring', c: '#16171a' } },
+    { id: 'sur_red', slot: 'surround', name: 'Red surround', price: 25, minStage: 1, look: { k: 'ring', c: '#a3161c' } },
+    { id: 'sur_kauri', slot: 'surround', name: 'Kauri surround', price: 120, minStage: 3, look: { k: 'ring', c: '#7a4a22' } },
+    { id: 'oche_black', slot: 'oche', name: 'Raised oche', price: 30, minStage: 1, look: { k: 'oche', c: '#1c1d21', e: '#d8d8d8' } },
+    { id: 'oche_red', slot: 'oche', name: 'Red oche with your name', price: 80, minStage: 2, look: { k: 'oche', c: '#a3161c', e: '#f4f2ee', name: 1 } },
+    { id: 'paint_sage', slot: 'paint', name: 'Sage', price: 20, minStage: 1, look: { k: 'paint', c: '#7f9a7a' } },
+    { id: 'paint_navy', slot: 'paint', name: 'Navy', price: 20, minStage: 1, look: { k: 'paint', c: '#22385e' } },
+    { id: 'paint_char', slot: 'paint', name: 'Charcoal', price: 20, minStage: 1, look: { k: 'paint', c: '#33363b' } },
+    { id: 'paint_terra', slot: 'paint', name: 'Terracotta', price: 25, minStage: 1, look: { k: 'paint', c: '#b0553a' } },
+    { id: 'plant_pot', slot: 'plant', name: 'Pot plant', price: 15, minStage: 1, look: { k: 'plant', c: '#3f7d3a', p: '#b5653a' } },
+    { id: 'plant_monstera', slot: 'plant', name: 'Monstera', price: 45, minStage: 1, look: { k: 'plant', c: '#2f6b35', p: '#e8e2d6', big: 1 } },
+    { id: 'rug_jute', slot: 'rug', name: 'Jute rug', price: 25, minStage: 1, look: { k: 'rug', c: '#b99a6b', e: '#8c7148' } },
+    { id: 'rug_red', slot: 'rug', name: 'Black and red rug', price: 40, minStage: 1, look: { k: 'rug', c: '#1c1d21', e: '#a3161c' } },
+    { id: 'rug_persian', slot: 'rug', name: 'Persian rug', price: 60, minStage: 2, look: { k: 'rug', c: '#6e1f22', e: '#c9a46a' } },
+    { id: 'deco_flag', slot: 'deco', name: 'Silver fern flag', price: 20, minStage: 1, look: { k: 'flag' } },
+    { id: 'deco_mirror', slot: 'deco', name: 'Pub mirror', price: 35, minStage: 1, look: { k: 'mirror' } },
+    { id: 'deco_neon', slot: 'deco', name: 'Neon 180 sign', price: 150, minStage: 2, look: { k: 'neon', c: '#ff3b5c' } },
+    { id: 'light_cool', slot: 'light', name: 'Cool white strip', price: 30, minStage: 1, look: { k: 'light', c: '210,225,255', f: 'strip' } },
+    { id: 'light_spot', slot: 'light', name: 'Spotlight on the board', price: 90, minStage: 2, look: { k: 'light', c: '255,236,200', f: 'spot' } },
+    { id: 'light_red', slot: 'light', name: 'Red neon wash', price: 60, minStage: 2, look: { k: 'light', c: '255,60,80', f: 'strip' } },
+    { id: 'frames_3', slot: 'frames', name: 'Card frames (3)', price: 40, minStage: 1, look: { k: 'frames', n: 3 } },
+    { id: 'frames_5', slot: 'frames', name: 'Card wall (5)', price: 120, minStage: 3, look: { k: 'frames', n: 5 } },
+    { id: 'tro_lit', slot: 'trophy', name: 'Lit trophy shelf', price: 80, minStage: 2, look: { k: 'shelf' } },
+    { id: 'tro_glass', slot: 'trophy', name: 'Glass cabinet', price: 300, minStage: 4, look: { k: 'glass' } }];
+  // Career's fields (ChatGPT r1): id (never reused), slot, name, price, minStage, asset, category, sortOrder, enabled (false = hidden from the
+  // sheet; anything already bought stays owned, and an item with no art just leaves the room's own look)
+  const allItems = () => { const C = window.TOPS_HOMECAT; return Array.isArray(C) && C.length ? C : KIT ? kitCat() : PH; };
+  const catalogue = () => allItems().filter(x => x && x.enabled !== false);
+
+  /* ---------- Director's slot kit (dir-s4-art s4/house/slots, built by tools/house/slots_build.py into s3/town/art/home/slots) ----------
+     Bare plates (every slot prop removed), wall paint masks, keyed overlay sprites, per-stage anchors, z, shadows, grade and each stage's
+     default kit. The page follows Director's reference compositor (tools/compose.py): same fractions of the 3:2 plate, the same anchors,
+     surround disc fit, plant heights in metres, contact shadows, glow and the luminance-keeping paint (done once on a canvas per stage and
+     colour, in the hub only, never in a match). Until the file loads the room shows its baked plate. */
+  let KIT = null, KITW = 0; const KD = 's3/town/art/home/slots/';
+  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
+  // the hub has one card wall and one trophy unit at every stage (Director's defaults leave them off the bare plates): the plainest of each
+  const ENGINE_DEF = { cards: 'frame_matte_black', trophy: 'trophy_timber_shelf' };
+  // the starting frames' own name (Producer 30 Nov): not 'Matte Black', which read as Career's stage-2 'Matte black frames'
+  const DEF_NAME = { frame_matte_black: 'Basic black', trophy_timber_shelf: 'Basic shelf' };   /* and the shop's twins (same picture) aren't sold: the room's own filter compares kit ids */
+  /* Director 30 Nov (slots.json phone_safe): one phone-safe layout for every stage (card wall 3x2, trophy unit x .765 y .32 capped by w_max,
+     a floor-standing unit at floor_x, deco above it, floor plant x .785), so the engine's own phone lift (PHONE_ADJ) is gone. */
+  const kstage = t => KIT ? KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))] || null : null;
+  // a slot's kit sprite: the item's kit art (Career's kit map), else a library entry under the item's own id (Director's budget items use
+  //  Career ids), else the stage default (a library id)
+  const kitOf = (eq, sl) => { const e = eq[sl]; if (!e) return null; const i = itemOf(e), k = i ? i.kit || i.id : e; return KIT && KIT.lib[k] ? [k, KIT.lib[k]] : null; };
+  // where a trophy/deco unit goes (fractions of the plate): w capped by the stage's w_max; a floor-standing unit stands at floor_x on the
+  //  floor line (plant_floor.y), else it's centred on the wall anchor
+  function unitBox(st, sl, v) { const r = 1280 / 853, a = st[sl], w = Math.min(v.w || a.w, a.w_max || 9), h = w * r * v.size[1] / v.size[0];
+    if (v.floor && st.plant_floor) { const fx = a.floor_x != null ? a.floor_x : a.x; return { x0: fx - w / 2, y0: st.plant_floor.y - h, w, h, floor: 1, fx, fy: st.plant_floor.y }; }
+    return { x0: a.x - w / 2, y0: a.y - h / 2, w, h }; }
+  const defOf = (t, slot) => { const st = kstage(t); return (st && st.default && st.default[slot]) || ENGINE_DEF[slot] || null; };
+  // placeholder prices and stages until Career's catalogue (TOPS_HOMECAT) lands: by slot, cheapest first
+  const KPRICE = { board: [40, 90, 250, 600], surround: [20, 45, 120, 300], oche: [15, 30, 80, 200], light: [40, 70, 150, 400], plant_shelf: [15, 25, 35], plant_floor: [30, 45, 70, 150], rug: [30, 45, 70, 120], deco: [20, 35, 60, 90, 150], cards: [25, 45, 90, 180, 400], trophy: [40, 120, 300, 800] };
+  const KSTAGE = { board: [1, 1, 3, 5], surround: [1, 1, 3, 4], oche: [1, 2, 3, 5], light: [1, 2, 4, 5], plant_shelf: [1, 1, 2], plant_floor: [1, 2, 3, 4], rug: [1, 2, 3, 4], deco: [1, 2, 2, 3, 4], cards: [1, 2, 3, 4, 6], trophy: [1, 2, 4, 6] };
+  const PAINTS = { linen_white: 'Linen white', heritage_sage: 'Heritage sage', midnight_navy: 'Midnight navy', graphite: 'Graphite', tops_red: 'TOPS red' };
+  const nice = id => String(id).replace(/^(board|surround|oche|light|plant|rug|deco|frame|trophy)_/, '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  let KCAT = null;
+  function kitCat() {
+    if (KCAT) return KCAT; const out = [], by = {};
+    Object.entries(KIT.lib).forEach(([id, v]) => { if (v.slot === 'trophy_item') return; (by[v.slot] = by[v.slot] || []).push([id, v]); });
+    Object.entries(by).forEach(([slot, L]) => L.forEach(([id, v], i) => { const P = KPRICE[slot] || [50], M = KSTAGE[slot] || [1];
+      out.push({ id, slot, name: v.name || nice(id) + (slot === 'board' ? ' board' : slot === 'surround' ? ' surround' : slot === 'cards' ? ' frames' : ''), price: P[Math.min(i, P.length - 1)], minStage: M[Math.min(i, M.length - 1)], kit: id, ph: 1 }); }));
+    Object.entries(KIT.paints || {}).forEach(([k, rgb]) => out.push({ id: 'paint_' + k, slot: 'paint', name: PAINTS[k] || nice(k), price: 20, minStage: 1, rgb, ph: 1 }));
+    return (KCAT = out);
+  }
+  /* the paint: Director's shader on the bare plate, rgb = mix(plate, paint * luma(plate) / stage.wall_ref_luma, mask), once per stage and
+     colour on a canvas (cached as a blob URL); the room keeps the bare plate until it's ready */
+  const PAINTED = {}, IMGS = {};
+  const imgOf = u => IMGS[u] || (IMGS[u] = new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = u; }));
+  function painted(t, rgb) {
+    const st = kstage(t); if (!st || !rgb) return null; const key = st.id + ':' + rgb.join(','); if (PAINTED[key] && PAINTED[key].url) return PAINTED[key].url;
+    if (!PAINTED[key]) { PAINTED[key] = {}; Promise.all([imgOf(asset(KD + st.bare)), imgOf(asset(KD + st.paint_mask))]).then(([b, m]) => {
+        const W = b.naturalWidth, Hh = b.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.drawImage(m, 0, 0, W, Hh); const md = x.getImageData(0, 0, W, Hh).data;
+        x.drawImage(b, 0, 0); const id = x.getImageData(0, 0, W, Hh), d = id.data, ref = Math.max(1, st.wall_ref_luma || 128);
+        for (let i = 0; i < d.length; i += 4) { const k = md[i] / 255; if (k <= 0) continue; const L = (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / ref;
+          d[i] = d[i] * (1 - k) + Math.min(255, rgb[0] * L) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, rgb[1] * L) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, rgb[2] * L) * k; }
+        x.putImageData(id, 0, 0); c.toBlob(bl => { if (!bl) return; PAINTED[key].url = URL.createObjectURL(bl); const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl'); const h = document.querySelector('#rbApp .s4hh');
+          if (pl && h && pl.dataset.want === key) pl.src = PAINTED[key].url; }, 'image/webp', .9); }).catch(() => {}); }
+    return null;
+  }
+  // which picture the room draws for a stage: the bare plate (painted if a paint is on), or null to keep the baked plate (no kit yet)
+  function plate(id, t, eq) { loadKit(); const st = kstage(t); if (!st) return null; eq = eq || resolved(t); const it = eq.paint && itemOf(eq.paint);
+    if (it && it.rgb) { const u = painted(t, it.rgb); return { src: u || asset(KD + st.bare), want: st.id + ':' + it.rgb.join(',') }; }
+    return { src: asset(KD + st.bare), want: '' }; }
+  // what's on each slot at this stage: your equipped item, else the stage's own
+  function resolved(t, prev) { const h = hs(), eq = {}; groups().forEach(g => g[2].forEach(([sl]) => { const e = h.equipped[sl]; const it = e && itemOf(e); eq[sl] = it ? it.id : sl === 'paint' ? null : defOf(t, sl); }));
+    if (prev) eq[prev.slot] = prev.id || (prev.slot === 'paint' ? null : defOf(t, prev.slot)); return eq; }
+  // the four objects' boxes on this stage's kit (for the markers and their glow), as fractions of the plate
+  function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
+    const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
+    const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
+    const cards = [Math.min(...C.cols) - C.w / 2, Math.min(...C.rows) - fh / 2, Math.max(...C.cols) + C.w / 2, Math.max(...C.rows) + fh / 2];
+    const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, L.trophy_timber_shelf])[1]), shelf = [U.x0, U.y0, U.x0 + U.w, U.y0 + U.h];
+    return { board, cards, shelf, phone: st.phone.box }; }
+  const itemOf = id => allItems().find(x => x.id === id) || null;
+
+  // ---------- slots per stage ----------
+  // Director's manifests (home_int_<id>.slots.json) are fetched only once listed here
+  const HAVE = {}; const MAN = {};
+  function loadMan(id) { if (!HAVE[id] || MAN[id]) return; MAN[id] = 'loading'; fetch(asset('s3/town/art/home/home_int_' + id + '.slots.json')).then(r => r.ok ? r.json() : null).then(j => { MAN[id] = j && j.slots ? j : null; if (MAN[id]) try { TOPS_RB.render(); } catch (e) {} }).catch(() => { MAN[id] = null; }); }
+  // same-plot rooms: the slots follow the board, the cards and the shelf (from the hotspot sidecar); the oche line drops a little as the floor grows
+  const OCHE_Y = [.715, .745, .76, .775, .775, .78, .78];
+  function slotsFor(id, tier) {
+    const M = MAN[id]; if (M && M.slots) return M.slots;
+    const sp = (window.__s4hhHot && window.__s4hhHot(id)) || {}; const bx = (sp.board && sp.board.box) || [.375, .24, .495, .42], cb = (sp.cards && sp.cards.box) || [.55, .16, .67, .31], sb = (sp.shelf && sp.shelf.box) || [.645, .29, .825, .39];
+    const bw = bx[2] - bx[0], bh = bx[3] - bx[1], cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2; const oy = OCHE_Y[tier] || .76;
+    return {
+      paint: { x: 0, y: .1, w: 1, h: .47, cut: [[.13, .14, .345, .53], [bx[0] - .045, bx[1] - .035, bx[2] + .035, bx[3] + .035], [cb[0] - .01, cb[1] - .01, cb[2] + .01, cb[3] + .01], [sb[0] - .01, sb[1] - .03, sb[2] + .01, sb[3] + .01]] },
+      rug: { x: .14, y: .8, w: .36, h: .13 }, oche: { x: cx - .1, y: oy, w: .2, h: .03 },
+      surround: { x: cx - bw * .72, y: cy - bh * .72, w: bw * 1.44, h: bh * 1.44 }, board: { x: cx - bw * .4, y: cy - bh * .4, w: bw * .8, h: bh * .8 },
+      deco: { x: cx - .045, y: Math.max(.03, bx[1] - .15), w: .09, h: .12 }, plant: { x: .29, y: .49, w: .075, h: .25 },
+      frames: { x: cb[0] + .005, y: cb[1] + .01, w: cb[2] - cb[0] - .01, h: cb[3] - cb[1] - .02 },   /* your cards, framed, where the room keeps its cards */ trophy: { x: sb[0], y: sb[1] - .02, w: sb[2] - sb[0], h: sb[3] - sb[1] + .04 },
+      light: { x: cx - .05, y: 0, w: .1, h: .09 } };
+  }
+
+  // ---------- the save ----------
+  function hs() { const c = career(); const h = c.home || (c.home = {}); if (!Array.isArray(h.owned)) h.owned = []; if (!h.equipped || typeof h.equipped !== 'object') h.equipped = {}; return h; }
+  const tierNow = () => { try { return H.view(career()).tier; } catch (e) { return 0; } };
+  /* Career's catalogue rules when they're in (car-s4-living2 tc/homeitems.js: TOPS_HOME.buyCosmetic / resetCosmetic / spendCosmetic, the
+     reserve with tonight's entry); the hub's own fallback until then */
+  function spendable() { const c = career(), bank = Math.floor(c.bank || 0);
+    try { if (typeof H.spendCosmetic === 'function') { const r = H.spendCosmetic(c); if (r) return { bank, reserve: r.reserve, spend: r.spend, for: r.for }; return { bank, reserve: 0, spend: 0, unknown: 1 }; } } catch (e) {}
+    const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
+  function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
+    const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
+    if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
+    if (it.comes) return 'locked';   // comes free with a later stage
+    if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
+  }
+  function buyEquip(it) {
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const r = TOPS_HOME.buyCosmetic(career(), it.id); try { persist(); } catch (e) {} return r; }   // Career's
+    if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
+    const h = hs(), c = career(), s = state(it);
+    if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
+    if (s === 'buy') { c.bank = Math.floor(c.bank || 0) - it.price; h.owned.push(it.id); LOG('s4hs_buy', { id: it.id, price: it.price, bank: c.bank }); }
+    else if (s === 'short') return { ok: false, why: 'You need ' + money(it.price - spendable().spend) + ' more (your tour money stays)' };
+    h.equipped[it.slot] = it.id; try { persist(); } catch (e) {} return { ok: true };
+  }
+  function unequip(slot) { try { if (typeof H.resetCosmetic === 'function') { H.resetCosmetic(career(), slot); try { persist(); } catch (e) {} return; } } catch (e) {} const h = hs(); delete h.equipped[slot]; try { persist(); } catch (e) {} }
+
+  // ---------- drawing ----------
+  const pc = v => (v * 100).toFixed(2) + '%';
+  const box = (r, extra) => `left:${pc(r.x)};top:${pc(r.y)};width:${pc(r.w)};height:${pc(r.h)};${extra || ''}`;
+  function maskFor(r) {   // the wall's paint mask (alpha): the wall rect with holes for the window and the painted objects, one even-odd path (Director's alpha masks replace it)
+    const R = (x0, y0, x1, y1) => `M${x0} ${y0}H${x1}V${y1}H${x0}Z`;
+    const holes = (r.cut || []).map(b => R((b[0] - r.x) / r.w * 100, (b[1] - r.y) / r.h * 100, (b[2] - r.x) / r.w * 100, (b[3] - r.y) / r.h * 100)).join('');
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill-rule='evenodd' fill='white' d='${R(0, 0, 100, 100)}${holes}'/></svg>`;
+    return `url(data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
+  }
+  function boardSvg(a, b) { let s = ''; for (let i = 0; i < 20; i++) { const a0 = (i * 18 - 99) * Math.PI / 180, a1 = ((i + 1) * 18 - 99) * Math.PI / 180, f = i % 2 ? '#f1e6cf' : '#151515', r = i % 2 ? b : a;
+      const arc = (R, q0, q1) => `${(50 + R * Math.cos(q0)).toFixed(2)},${(50 + R * Math.sin(q0)).toFixed(2)}`; s += `<path d='M50,50 L${arc(40, a0)} A40,40 0 0 1 ${arc(40, a1)} Z' fill='${f}'/><path d='M${arc(40, a0)} A40,40 0 0 1 ${arc(40, a1)} L${arc(36, a1)} A36,36 0 0 0 ${arc(36, a0)} Z' fill='${r}'/><path d='M${arc(25, a0)} A25,25 0 0 1 ${arc(25, a1)} L${arc(22, a1)} A22,22 0 0 0 ${arc(22, a0)} Z' fill='${r}'/>`; }
+    return `<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='49' fill='#111'/>${s}<circle cx='50' cy='50' r='5' fill='${b}'/><circle cx='50' cy='50' r='2.4' fill='${a}'/></svg>`; }
+  function look(it, r, nm) {
+    const L = it.look || {}; const cls = `s4hs-it s4hs-${it.slot}`;
+    if (it.asset && !L.k) return `<img class="${cls}" alt="" src="${asset('s3/town/art/home/' + it.asset)}" style="${box(r)}">`;   // Director's overlay
+    switch (L.k) {
+      case 'paint': { const st = box(r, `background:${L.c};-webkit-mask-image:${maskFor(r)};mask-image:${maskFor(r)}`); return `<span class="${cls}" style="${st}"></span><span class="s4hs-it s4hs-paint hue" style="${st}"></span>`; }
+      case 'board': return `<span class="${cls}" style="${box(r)}">${boardSvg(L.a, L.b)}</span>`;
+      case 'ring': return `<span class="${cls}" style="${box(r, `--c:${L.c}`)}"></span>`;
+      case 'oche': return `<span class="${cls}" style="${box(r, `--c:${L.c};--e:${L.e}`)}">${L.name ? `<b>${esc(String(nm || '').toUpperCase().slice(0, 12))}</b>` : ''}</span>`;
+      case 'rug': return `<span class="${cls}" style="${box(r, `--c:${L.c};--e:${L.e}`)}"></span>`;
+      case 'plant': return `<span class="${cls}${L.big ? ' hs-big' : ''}" style="${box(r, `--c:${L.c};--p:${L.p}`)}"><svg viewBox='0 0 40 100' preserveAspectRatio='xMidYMax meet'><path d='M12 78h16l-2 20H14z' fill='${L.p}'/>${L.big ? `<path d='M20 78C6 66 2 50 8 36c8 4 12 16 12 42zM20 78c14-14 18-30 12-44-8 4-12 18-12 44zM20 78c-2-22 0-40 6-52 6 10 2 30-6 52z' fill='${L.c}'/>` : `<path d='M20 78c-8-10-10-22-4-30 4 8 4 18 4 30zm0 0c8-10 10-22 4-30-4 8-4 18-4 30z' fill='${L.c}'/>`}</svg></span>`;
+      case 'flag': return `<span class="${cls} hs-flag" style="${box(r)}"><svg viewBox='0 0 60 40'><rect width='60' height='40' fill='#111'/><path d='M30 6c8 6 10 16 6 28-2-8-6-14-6-28zM30 6c-8 6-10 16-6 28 2-8 6-14 6-28z' fill='#e8e8e8'/></svg></span>`;
+      case 'mirror': return `<span class="${cls} mirror" style="${box(r)}"><i>TOPS</i></span>`;
+      case 'neon': return `<span class="${cls} neon" style="${box(r, `--c:${L.c}`)}"><b>180</b></span>`;
+      case 'light': { const rr = L.f === 'strip' ? { x: r.x - .08, y: r.y + r.h + .03, w: r.w + .16, h: .012 } : r; return `<span class="s4hs-wash ${L.f}" style="--c:${L.c}"></span><span class="${cls} ${L.f}" style="${box(rr, `--c:${L.c}`)}"></span>`; }
+      case 'frames': { const cards = (window.__s4hhCards && window.__s4hhCards()) || []; return `<span class="${cls}" style="${box(r)}">${Array.from({ length: L.n || 3 }, (x, i) => `<i style="background-image:url(${asset(cards[i] ? 'assets/cards/art/' + cards[i].id + '.webp' : 'assets/cards/back.webp')})"></i>`).join('')}</span>`; }
+      case 'shelf': return `<span class="${cls} lit" style="${box(r)}"></span>`;
+      case 'glass': return `<span class="${cls} glass" style="${box(r)}"></span>`;
+    }
+    return '';
+  }
+  // ---------- the kit's layers: Director's compositor, in DOM (all boxes in % of the plate; 1cqw = 1% of the plate's width) ----------
+  const R = 1280 / 853, P = v => (v * 100).toFixed(3) + '%', Q = v => (v * 100).toFixed(3) + 'cqw';
+  const SHC = 'rgba(20,12,6,';
+  const dsh = sh => sh ? `drop-shadow(${Q(sh.dx)} ${Q(sh.dy / R)} ${Q(sh.blur * 2)} ${SHC}${sh.a}))` : '';
+  const kimg = (cls, file, x, y, w, h, z, filt, extra) => `<img data-sl="${cls.split(' ')[0].replace('s4hs-', '')}" class="s4hs-k ${cls}" alt="" decoding="async" src="${asset(KD + file)}" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)};z-index:${z};${filt ? 'filter:' + filt + ';' : ''}${extra || ''}">`;
+  const glowAt = (x, y, rW, a, rgb, z) => `<span class="s4hs-kg" style="left:${P(x - rW)};top:${P(y - rW * R)};width:${P(rW * 2)};height:${P(rW * 2 * R)};z-index:${z};background:radial-gradient(closest-side,rgba(${(rgb || [255, 214, 150]).join(',')},${(Math.min(1, a) * .36).toFixed(3)}),rgba(${(rgb || [255, 214, 150]).join(',')},0))"></span>`;
+  const contactAt = (cx, by, w, a, z) => `<span class="s4hs-kc" style="left:${P(cx - w / 2)};top:${P(by - w * .07 * R)};width:${P(w)};height:${P(w * .14 * R)};z-index:${z};--a:${a}"></span>`;
+  const CUPS = ['cup_bronze', 'cup_silver_dart', 'cup_gold_cup', 'cup_crystal', 'cup_champion'];
+  function trophyCups() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = L.filter(x => (t.troph || []).some(y => y.id === x.id));
+      return won.slice(-8).map((x, i) => CUPS[Math.min(CUPS.length - 1, (x.lv != null ? x.lv : x.tier != null ? x.tier : i) | 0)]); } catch (e) { return []; } }
+  function kitLayers(id, t, prev) {
+    const st = kstage(t), L = KIT.lib, Z = KIT.z || {}, S = KIT.shadow || {}, eq = resolved(t, prev); if (!st) return '';
+    const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
+    const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
+    const lib = sl => kitOf(eq, sl);
+    let x;
+    if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
+    if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }
+    if ((x = lib('surround'))) { const [k, v] = x, b = st.board, dc = v.disc || [.5, .5, .3], kk = (b.d * 1.04) / (2 * dc[2]), w = kk, h = kk * R * v.size[1] / v.size[0];
+      out.push(kimg('s4hs-surround' + fx('surround'), v.file, b.x - dc[0] * w, b.y - dc[1] * h, w, h, Z.surround || 30, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' '))); }
+    if ((x = lib('board'))) { const [k, v] = x, b = st.board, w = b.d, h = w * R * v.size[1] / v.size[0]; out.push(kimg('s4hs-board' + fx('board'), v.file, b.x - w / 2, b.y - h / 2, w, h, Z.board || 31, [gf, dsh(S.wall_small)].join(' '))); }
+    if ((x = lib('light')) && x[1].mount === 'floor' && st.plant_floor) { const [k, v] = x, fy = st.plant_floor.y, h = Math.min((v.h_m || 1.5) * (KIT.px_per_m_H || .35), .42), w = h / R * v.size[0] / v.size[1], lx = st.lamp_x != null ? st.lamp_x : .31;
+      /* a standing lamp (compose.py): left of the oche, feet on the floor line, a contact shadow, the glow at the shade */
+      out.push(contactAt(lx, fy, w * .6, .55, (Z.light || 35) - 1), kimg('s4hs-light' + fx('light'), v.file, lx - w / 2, fy - h, w, h, Z.plant_floor || 60, ''));
+      out.push(glowAt(lx, fy - h * .86, .06 * .95, v.glow || .6, null, (Z.plant_floor || 60) + 1)); x = null; }
+    if ((x = x || lib('light')) && x[1].mount !== 'floor') { const [k, v] = x, kind = v.mount || 'wall_above', a = st.light[kind], w = v.w, h = w * R * v.size[1] / v.size[0];
+      const y0 = kind === 'ring' ? a.y - h / 2 : kind === 'ceiling' ? a.y : a.y - h; out.push(kimg('s4hs-light' + fx('light'), v.file, a.x - w / 2, y0, w, h, Z.light || 35, kind === 'ring' ? dsh(S.wall_small) : [kind === 'ceiling' ? gf : gf, kind === 'ceiling' ? '' : dsh(S.wall_small)].join(' ')));
+      out.push(glowAt(st.board.x, st.board.y, st.board.d * .95, (v.glow || .5) * .6, null, (Z.board || 31) + 1));
+      if (kind !== 'ring') out.push(glowAt(a.x, kind === 'ceiling' ? a.y + .05 : a.y - .02, .05 * .95, .45, null, (Z.light || 35) + 1)); }
+    if ((x = lib('cards'))) { const [k, v] = x, C = st.cards, fw = C.w, fh = fw * R * v.size[1] / v.size[0], win = v.window || [.12, .09, .89, .91]; const cards = (window.__s4hhCards && window.__s4hhCards()) || [], PR = KIT.prints || [], top = !!v.art_on_top, zc = Z.cards || 30; let n = 0;
+      /* earned cards fill the frames from the first; the rest show Director's starter prints in order (slots.json cards.empty 'prints');
+         a frame with its own backing (art_on_top, the corkboard) draws under the art */
+      C.rows.forEach(cy => C.cols.forEach(cx => { const x0 = cx - fw / 2, y0 = cy - fh / 2, i = n++, card = cards[i], pr = !card && C.empty === 'prints' ? PR[i - cards.length] : null;
+        const src = card ? asset('assets/cards/art/' + card.id + '.webp') : pr ? asset(KD + pr.file) : asset('assets/cards/back.webp');
+        out.push(`<span class="s4hs-kart${card ? '' : pr ? ' pr' : ' bk'}" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${top ? zc + 1 : zc};background-image:url(${src})${g ? `;filter:${gf}` : ''}"></span>`);
+        out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, top ? zc : zc + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
+    let gs = out.length;
+    if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = Math.min(v.w || a.w, a.w_max || 9), h = w * R * v.size[1] / v.size[0];
+      out.push(kimg('s4hs-deco' + fx('deco'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.deco || 30, [v.glow ? '' : gf, dsh(S.wall_small)].join(' ')));
+      if (v.glow) out.push(glowAt(a.x, a.y, w * .8, v.glow, v.glow_rgb, (Z.deco || 30) + 1)); }
+    if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="deco">${out.splice(gs).join('')}</div>`); gs = out.length;
+    if ((x = lib('trophy'))) { const [k, v] = x, U = unitBox(st, 'trophy', v), w = U.w, h = U.h, x0 = U.x0, y0 = U.y0, zt = U.floor ? (Z.plant_floor || 60) - 2 : Z.trophy || 30;
+      if (U.floor) out.push(contactAt(U.fx, U.fy, w * .9, .5, zt - 1));
+      out.push(kimg('s4hs-trophy' + fx('trophy'), v.file, x0, y0, w, h, zt, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' ')));
+      const cups = trophyCups(), lines = v.shelf_lines || [], tops = v.shelf_tops || [];
+      lines.forEach((ly, li) => { const row = cups.filter((c, j) => j % lines.length === li); row.forEach((cid, j) => { const ci = L[cid]; if (!ci) return;   /* cup height: Director's h x the unit's width, capped by the shelf's clear height */
+          const ch = Math.max(.01, Math.min(ci.h * w * R, (ly - (tops[li] != null ? tops[li] : ly - .3)) * h * .92)), cw = ch / R * ci.size[0] / ci.size[1], cx = x0 + w * (.12 + .76 * (j + .5) / row.length);
+          out.push(kimg('s4hs-cup', ci.file, cx - cw / 2, y0 + ly * h - ch + .001, cw, ch, zt + 1, [gf, dsh(S.wall_small)].join(' '))); }); }); }
+    if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="trophy">${out.splice(gs).join('')}</div>`);
+    ['plant_shelf', 'plant_floor'].forEach(sl => { const y = lib(sl); if (!y) return; const [k, v] = y, a = st[sl], h = Math.min((v.h_m || .6) * (KIT.px_per_m_H || .35), a.max_h || .3), w = h / R * v.size[0] / v.size[1];
+      if (sl === 'plant_floor') out.push(contactAt(a.x, a.y, w * .42, .62, (Z[sl] || 60) - 1), contactAt(a.x, a.y + .002, w * .25, .5, (Z[sl] || 60) - 1));
+      out.push(kimg('s4hs-' + sl + fx(sl), v.file, a.x - w / 2, a.y - h, w, h, Z[sl] || (sl === 'plant_floor' ? 60 : 40), [gf, sl === 'plant_shelf' ? dsh(S.wall_small) : ''].join(' '))); });
+    const svg = g ? `<svg class="s4hs-gsvg" aria-hidden="true" width="0" height="0"><filter id="${gid}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${g.map(v => Math.min(1.6, Math.max(.4, v)).toFixed(3)).map((v, i) => i === 0 ? `${v} 0 0 0 0` : i === 1 ? `0 ${v} 0 0 0` : `0 0 ${v} 0 0`).join(' ')} 0 0 0 1 0"/></filter></svg>` : '';
+    if (eq.paint) out.push(`<i data-sl="paint" hidden></i>`);   /* the paint is on the plate itself (a marker for QA) */
+    return `<div class="s4hs-lay kit" aria-hidden="true" data-stage="${t}">${svg}${out.join('')}</div>`;
+  }
+  // the layers for a stage: what's equipped (or a preview of one slot)
+  function layers(id, tier, prev) {
+    loadKit(); if (KIT) return kitLayers(id, tier | 0, prev);
+    loadMan(id); const S = slotsFor(id, tier), h = hs(), eq = Object.assign({}, h.equipped); if (prev) { if (prev.id) eq[prev.slot] = prev.id; else delete eq[prev.slot]; }
+    let nm = ''; try { nm = save.name || ''; } catch (e) {}
+    const order = ['paint', 'rug', 'oche', 'surround', 'board', 'frames', 'deco', 'plant', 'trophy', 'light'];
+    return `<div class="s4hs-lay" aria-hidden="true">${order.map(sl => { const it = eq[sl] && itemOf(eq[sl]); return it && S[sl] ? look(it, S[sl], nm).replace('class="s4hs-it', `data-sl="${sl}" class="s4hs-it${prev && prev.slot === sl && prev.fx ? ' fx' : ''}`) : ''; }).join('')}</div>`;
+  }
+  /* the phone's crop can cut the right-hand display zone (Director's phone-safe layout assumes a 3:2 crop of x .165-.835 at 390; the hub's
+     room is taller there, so it shows ~.21-.79). First the whole room pans (the plate's spare width either side of the cover crop, so
+     nothing moves against the wall), then, only if that isn't enough, the trophy unit / wall deco slide back inside as before (and the
+     shelf marker with them). Runs after a draw and on resize, in the hub only. */
+  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); if (stg) stg.style.removeProperty('--hs-pan');
+    const R0 = room.getBoundingClientRect(), M = 6, span = g => { let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; }); return r; };
+    const gs = [...room.querySelectorAll('.s4hs-grp')]; gs.forEach(g => { g.style.transform = ''; });
+    let need = 0; gs.forEach(g => { const r = span(g); if (r && r.r > R0.right - M) need = Math.min(need, R0.right - M - r.r); });
+    if (need && stg) { const S0 = stg.getBoundingClientRect(), slack = Math.max(0, S0.right - R0.right);
+      let ml = Infinity; room.querySelectorAll('.s4hh-mk').forEach(m => { const b = m.getBoundingClientRect(); if (b.width) ml = Math.min(ml, b.left - R0.left - M); });   /* no marker may leave the room */
+      const pan = Math.max(need, -slack, -Math.max(0, ml));   /* pan left by what's needed, never past the plate's own edge or a marker */
+      if (pan) stg.style.setProperty('--hs-pan', pan.toFixed(1) + 'px'); }
+    gs.forEach(g => { const r = span(g); let dx = 0; if (r && r.r > R0.right - M) dx = R0.right - M - r.r; if (r && r.l + dx < R0.left + M) dx = R0.left + M - r.l; if (Math.abs(dx) >= .5) { g.style.transform = `translateX(${dx.toFixed(1)}px)`; LOG('s4hs_slide', { grp: g.dataset.grp, dx: Math.round(dx), w: innerWidth }); } else dx = 0;   /* the last-resort slide: logged so it shows up if it ever becomes routine */
+      if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
+  addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
+  function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
+    if (KIT && st.closest('.s4hh-room.in')) { const pl = st.querySelector('.s4hh-pl'), p = plate(h.dataset.home, +h.dataset.stage || 0, resolved(+h.dataset.stage || 0, prev)); if (pl && p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; pl.classList.toggle('fx', !!(prev && prev.fx && prev.slot === 'paint')); } }
+    const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
+
+  // ---------- the sheet ----------
+  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
+  function tile(it) {
+    const s = state(it), L = (it && it.look) || {};
+    /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
+    const dflt = !it && KIT ? (() => { const id = SEL.slot === 'paint' ? null : defOf(tierNow(), SEL.slot); return id && KIT.lib[id] ? { id, v: KIT.lib[id] } : null; })() : null;
+    const ownNm = !it && KIT ? (dflt ? DEF_NAME[dflt.id] || (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
+    if (dflt) return tileHtml(`<i class="sw im"><img alt="" src="${asset(KD + dflt.v.file)}"></i>`, s, null, ownNm);
+    const kk = it && KIT && (KIT.lib[it.kit] ? it.kit : KIT.lib[it.id] ? it.id : null);   /* kit art by Career's kit map, or a library entry under the item's own id */
+    const sw = kk ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[kk].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
+    return tileHtml(sw, s, it, ownNm);
+  }
+  function tileHtml(sw, s, it, ownNm) {
+    const sel = SEL.pick === (it ? it.id : null);
+    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : it.price ? money(it.price) : 'Free';
+    const nm = it ? it.name : ownNm;
+    return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
+  }
+  function action() {   // one button: what it does on top, what it means underneath (the bank after, or why not)
+    const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
+    const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
+    const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
+    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
+    return line + act(it, s, sp, B);
+  }
+  function act(it, s, sp, B) {
+    if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
+    if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
+    if (s === 'equipped') return B('Currently on', esc(it.name));
+    if (s === 'owned') return B('Equip · free', 'You own it', 1);
+    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
+    if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
+    return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
+  }
+  function body() {
+    if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
+    const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
+    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
+  }
+  let SH = null;
+  function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); }
+  // the sheet sits under the room; on a short phone it may rise over the room's floor (never above 60% of the room) so the button stays on screen
+  function fit() { if (!SH) return; const room = document.querySelector('#rbApp .s4hh-room'), bx = SH.querySelector('.bx'); if (!room || !bx) return; const R = room.getBoundingClientRect();
+    SH.style.setProperty('--top', '0px'); const need = bx.scrollHeight; const top = Math.max(R.top + R.height * .6, Math.min(R.bottom, innerHeight - need)); SH.style.setProperty('--top', Math.round(Math.max(100, top)) + 'px'); }
+  function open(tab) {
+    const app = $id('rbApp'); if (!app || SH) return; SEL.tab = tab || 'cz'; SEL.pick = undefined;
+    try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
+    const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
+    const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
+    d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
+    d.innerHTML = `<div class="bx"><div class="tb" role="tablist"><button type="button" role="tab" data-tb="cz">Customise</button><button type="button" role="tab" data-tb="rn">Renovation</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
+    app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
+    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
+    document.addEventListener('keydown', key, true);
+    d.addEventListener('click', ev => {
+      if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
+      const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
+      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.pick = undefined; redraw(null); draw(); return; }
+      const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
+      const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
+        if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
+        const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
+        redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+      const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
+    });
+    try { d.querySelector('[data-tb="' + SEL.tab + '"]').focus(); } catch (e) {}
+    LOG('s4hs_open', { tab: SEL.tab }); return d;
+  }
+  function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) return TOPS_S4HOUSE.toast(m); } catch (e) {} }
+  function refreshStrip() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
+
+  window.TOPS_HSLOT = { fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+})();

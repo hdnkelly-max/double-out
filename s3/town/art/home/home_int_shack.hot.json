@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_shack.webp",
+ "stage": 1,
+ "name": "Run-down shack",
+ "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
+ "spots": {
+  "board": {
+   "x": 0.355,
+   "y": 0.23,
+   "c": [
+    0.435,
+    0.33
+   ],
+   "gr": [
+    0.069,
+    0.108
+   ],
+   "box": [
+    0.375,
+    0.24,
+    0.495,
+    0.42
+   ]
+  },
+  "cards": {
+   "x": 0.67,
+   "y": 0.16,
+   "c": [
+    0.61,
+    0.235
+   ],
+   "gr": [
+    0.069,
+    0.09
+   ],
+   "box": [
+    0.55,
+    0.16,
+    0.67,
+    0.31
+   ],
+   "at": [
+    0.61,
+    0.235
+   ]
+  },
+  "shelf": {
+   "x": 0.645,
+   "y": 0.39,
+   "c": [
+    0.735,
+    0.34
+   ],
+   "gr": [
+    0.103,
+    0.06
+   ],
+   "box": [
+    0.645,
+    0.29,
+    0.825,
+    0.39
+   ],
+   "at": [
+    0.735,
+    0.34
+   ]
+  },
+  "phone": {
+   "x": 0.29,
+   "y": 0.54,
+   "c": [
+    0.255,
+    0.565
+   ],
+   "gr": [
+    0.05,
+    0.045
+   ],
+   "box": [
+    0.22,
+    0.54,
+    0.29,
+    0.59
+   ]
+  }
+ }
+}

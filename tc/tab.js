@@ -1,5 +1,3 @@
-/* Q&D 30 Nov: the TAB stays shut in this release (behind ?s4=1) until its settlement fixes land: no double pay, the in-play lock survives a reload or a second device, no stake lost when a load fails. One switch, TOPS_TAB_SHUT. */
-window.TOPS_TAB_SHUT = true;
 /* TOPS Season 4 · THE TAB: back yourself (Career's rules; Engine draws the card in the town). Behind ?s4=1.
    Hayden 29 Nov 19:58: "Those bet amounts are tiny, no one will interact with that when they win more for just playing anyway."
    Producer: a bet should be a real decision now that money has a purpose (the house ladder), and it must not be farmable or break the
@@ -150,11 +148,16 @@ window.TOPS_TAB_SHUT = true;
     const net = k.tabNet && k.tabNet.lv === k.level ? k.tabNet.v : 0;
     return { level: k.level, net, bank: career().bank, form, fmt: fmtOf(e, o.legs), opp: shifted(o.avg, tier), rest, group: lv.rounds[lv.round] === 'G' ? (lv.g || { w: 0, p: 0 }) : null, eventId: lv.id, round: lv.round, mi, key, reserve, cap, own, home,
       open: { match: bets.some(b => b.key === key && !b.picks.includes('event')), event: bets.some(b => b.eventId === lv.id && b.wk === k.week && b.picks.includes('event')) } }; }
-  function quoteNow() { const c = ctxNow(); return c ? quote(c) : null; }
-  function place(picks, stake) { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
-    const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + (k.bets || []).length, key: q.key, eventId: q.eventId, round: q.round, mi: q.mi, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
+  const matchOn = () => { try { return typeof S !== 'undefined' && !!S && !S.done; } catch (e) { return false; } };
+  function quoteNow() { if (matchOn()) return null; const c = ctxNow(); return c ? quote(c) : null; }   /* T1: no price (and so no bet) while a match is on: it would be the pre-match price */
+  function place(picks, stake) { if (window.TOPS_TAB_SHUT) return { ok: false, why: 'The TAB is shut for now' }; if (matchOn()) return { ok: false, why: 'Bets close when the match starts' }; const q = quoteNow(); if (!q) return { ok: false, why: 'Enter tonight first, then back yourself' }; const s = slip(q, picks, stake); if (!s.ok) return s;
+    const k = K(); career().bank -= s.stake; const b = { id: q.key + '|' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), key: q.key, eventId: q.eventId, round: q.round, mi: q.mi, wk: k.week, picks: s.picks, stake: s.stake, pays: s.pays, line: s.line, at: Date.now() };
     k.bets = (k.bets || []).concat(b); persistQ(); try { TOPS_LOG && TOPS_LOG.log('tab_bet', { st: s.stake, pays: s.pays, picks: s.picks.join('+'), lv: q.level }); } catch (e) {} return { ok: true, bet: b, slip: s }; }
-  function pay(b, won, how) { const k = K(); const amt = won === true ? b.pays : won === 'void' ? b.stake : 0; if (amt) career().bank += amt;
+  /* T2 (Q&D 09:19): a slip pays at most once, whatever the path (the after-match hook running twice, late() after the hook paid, a reload).
+     k.tabPaid: settled slip ids -> stamp, in the career save (it syncs with it); pay() of a settled id only clears the slip. */
+  function paidOnce(k, b) { k.tabPaid = k.tabPaid && typeof k.tabPaid === 'object' ? k.tabPaid : {}; if (k.tabPaid[b.id]) return false; k.tabPaid[b.id] = Date.now();
+    const ids = Object.keys(k.tabPaid); if (ids.length > 200) ids.sort((a, c) => k.tabPaid[a] - k.tabPaid[c]).slice(0, ids.length - 200).forEach(id => delete k.tabPaid[id]); return true; }
+  function pay(b, won, how) { const k = K(); if (!paidOnce(k, b)) { k.bets = (k.bets || []).filter(x => x.id !== b.id); return null; } const amt = won === true ? b.pays : won === 'void' ? b.stake : 0; if (amt) career().bank += amt;
     if (won !== 'void') { if (!k.tabNet || k.tabNet.lv !== k.level) k.tabNet = { lv: k.level, v: 0 }; k.tabNet.v += amt - b.stake; }   // net winnings at this level (for the limit)
     k.bets = (k.bets || []).filter(x => x.id !== b.id); const res = { line: b.line, stake: b.stake, pays: amt, won: won === true, void: won === 'void', wk: b.wk, how };
     k.betlog = (k.betlog || []).concat(res).slice(-30); k.betNew = res; try { TOPS_LOG && TOPS_LOG.log('tab_settle', { won: won === true ? 1 : won === 'void' ? -1 : 0, pay: amt, how }); } catch (e) {} return res; }
@@ -172,7 +175,31 @@ window.TOPS_TAB_SHUT = true;
      the Circuit's own record, never as a refund, so switching the flag off is no way out of a bad bet (ChatGPT P1-2). Win tonight: the
      round's result. Whitewash, 180, 100+: there's no record of them, and a special is only paid on proof, so they're lost. The event:
      the event's finish, or a lost round. A refund happens only if the Circuit has no record at all (the event was never played). */
-  function late() { const k = K(); if (!k) return; (k.bets || []).slice().forEach(b => {
+  /* T1 (Q&D 09:19): the in-play lock. A slip on tonight's match locks when the match begins (bet.inplay = its start stamp) and counts as
+     walked on once a dart has been thrown (bet.thrown), both saved with the career (they sync with it, so a second device that adopts the
+     cloud copy sees the lock). On any later load, an in-play slip whose round has no result and no match is running settles LOST
+     ('abandoned: bets stand'); a replay of the round never settles it. T3: a match that never got a dart (a failed or cancelled load) is
+     not walked on: the lock comes off and the slip is open again, stake intact. */
+  /* a second device: the save carries which device locked the slip (bet.dev). Another device that loads the cloud copy while that match may
+     still be on leaves the slip locked ('in play on another device') instead of settling it; after 3 hours it's abandoned there too. */
+  const DEV = (() => { try { let d = localStorage.getItem('tops_tab_dev'); if (!d) { const a = new Uint32Array(2); crypto.getRandomValues(a); d = a[0].toString(36) + a[1].toString(36); localStorage.setItem('tops_tab_dev', d); } return d; } catch (e) { return 'x'; } })();
+  const ELSEWHERE_MS = 3 * 3600e3;
+  function lockFor(on) { const k = K(); if (!k || !k.live) return; const key = k.live.id + '|' + k.week + '|' + k.live.round + '|' + (k.live.results || []).length; let ch = false;
+    (k.bets || []).forEach(b => { if (b.key !== key && !(b.eventId === k.live.id && b.wk === k.week && b.picks.includes('event'))) return;
+      if (on === 'start' && !b.inplay) { b.inplay = Date.now(); b.thrown = false; b.dev = DEV; ch = true; } else if (on === 'dart' && b.inplay && !b.thrown) { b.thrown = true; ch = true; } });
+    if (ch) persistQ(); return ch; }
+  function abandoned() { const k = K(); if (!k || matchOn()) return; let ch = false;
+    (k.bets || []).slice().forEach(b => { if (!b.inplay) return; const lv = k.live && k.live.id === b.eventId && k.week === b.wk ? k.live : null, res = lv ? (lv.results || [])[b.mi != null ? b.mi : b.round] : null;
+      if (res || !lv && (k.history || []).some(x => x.id === b.eventId && x.week === b.wk)) return;   // the record decides it (late())
+      if (b.dev && b.dev !== DEV && Date.now() - b.inplay < ELSEWHERE_MS) return;   // locked by another device, that match may still be on
+      if (b.thrown) { if (b.picks.includes('event')) { delete b.inplay; delete b.thrown; ch = true; return; } pay(b, false, 'abandoned'); ch = true; } else { delete b.inplay; delete b.thrown; ch = true; } });
+    if (ch) persistQ(); }
+  // the lock follows the match, not a call: a light check (only while you hold a slip) locks it once a Circuit match is on, then marks the
+  // first dart. Nothing runs on the throw: two property reads every 0.7 s, and a save only when the state changes (twice per match at most)
+  setInterval(() => { try { const k = K(); if (!k || !(k.bets || []).length || !matchOn() || !S.s3 || S.practice || S.online) return;
+      lockFor('start'); const n = (S.p || []).reduce((a, p) => a + (p.darts || 0), 0); if (n > 0) lockFor('dart'); } catch (e) {} }, 700);
+  setTimeout(() => { try { abandoned(); } catch (e) {} }, 1500);   // a load (reload, a second device's copy): an abandoned in-play slip
+  function late() { abandoned(); const k = K(); if (!k) return; (k.bets || []).slice().forEach(b => {
       const h = (k.history || []).slice().reverse().find(x => x.id === b.eventId && x.week === b.wk), live = k.live && k.live.id === b.eventId && k.week === b.wk ? k.live : null;
       const res = live ? (live.results || [])[b.mi != null ? b.mi : b.round] : null;
       if (b.picks[0] === 'event') { if (h) pay(b, h.fin === 'W', 'record'); else if (live && (live.results || []).some(r => r && !r.won && r.r !== 'G')) pay(b, false, 'record'); else if (!live && k.week > b.wk) pay(b, 'void', 'never played'); return; }
@@ -183,5 +210,5 @@ window.TOPS_TAB_SHUT = true;
   const FIN_ORDER = ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128', 'G'];
   function roundFin(b) { try { const e = C().eventOf(b.eventId), rf = C().roundsFor, rs = e.kind === 'groupko' ? ['G'].concat(rf(e.size / 2)) : rf(e.size); return rs[b.round] || 'G'; } catch (z) { return 'G'; } }
   root.TOPS_TAB = { quote: () => { late(); return quoteNow(); }, place, slip: (picks, stake) => { const q = quoteNow(); return q ? slip(q, picks, stake) : { ok: false, why: 'Enter tonight first' }; },
-    open: () => ((K() || {}).bets || []).slice(), last: () => { const k = K(); const n = k && k.betNew; if (k) k.betNew = null; return n || null; }, history: () => ((K() || {}).betlog || []).slice(), _late: late, rules: API };
+    open: () => { try { abandoned(); } catch (e) {} return ((K() || {}).bets || []).slice(); }, last: () => { const k = K(); const n = k && k.betNew; if (k) k.betNew = null; return n || null; }, history: () => ((K() || {}).betlog || []).slice(), _late: late, _abandoned: abandoned, _lock: lockFor, rules: API };
 })(typeof window !== 'undefined' ? window : this);

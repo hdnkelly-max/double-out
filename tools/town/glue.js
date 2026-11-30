@@ -192,8 +192,12 @@
   // without the page reset (reset off) lands you back on the street too: the door you left is waiting in sessionStorage.
   const app = () => document.getElementById('rbApp');
   const backDue = () => { try { return !!sessionStorage.getItem(BACKK); } catch (e) { return false; } };
+  /* Producer 30 Nov 10:06 (Hayden's playtest): the house hub is the S4 landing; the street is hidden behind its own flag (?town=1, kept in
+     tops_town). Off: no landing, no Town button, nothing opens it unasked. The code, the art and every Career path stay (the TAB, home
+     purchases and money all have their own screens off the street). */
+  const TOWN_ON = (() => { try { const q = new URLSearchParams(location.search).get('town'); if (q === '1' || q === '0') localStorage.setItem('tops_town', q); return localStorage.getItem('tops_town') === '1'; } catch (e) { return false; } })();
   let wasOpen = false, landed = false;
-  setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
+  if (TOWN_ON) setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
     if (held) return;   /* a held start is on its way: the match, not the street */
     if (vis && !wasOpen && !T && (!landed || backDue())) { if (open('landing')) landed = true; else if (open.w) return; }
     wasOpen = vis; } catch (e) {} }, 250);
@@ -205,6 +209,6 @@
   function townBtn() { const a = app(), hd = a && a.querySelector('.rb-hd'); if (!hd || hd.querySelector('#s4TownBtn')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 's4TownBtn'; b.setAttribute('aria-label', 'Back to Tūī Downs'); b.innerHTML = HOUSE + 'Town';
     b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); open('button'); }); hd.insertBefore(b, hd.firstChild); }
-  setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
-  window.TOPS_TOWNVIEW = { open, close, isOpen: () => !!T, handle: () => T };
+  if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
+  window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();

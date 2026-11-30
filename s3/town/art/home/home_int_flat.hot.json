@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_flat.webp",
+ "stage": 2,
+ "name": "Patched up",
+ "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
+ "spots": {
+  "board": {
+   "x": 0.35,
+   "y": 0.225,
+   "c": [
+    0.43,
+    0.328
+   ],
+   "gr": [
+    0.069,
+    0.111
+   ],
+   "box": [
+    0.37,
+    0.235,
+    0.49,
+    0.42
+   ]
+  },
+  "cards": {
+   "x": 0.635,
+   "y": 0.15,
+   "c": [
+    0.582,
+    0.235
+   ],
+   "gr": [
+    0.06,
+    0.102
+   ],
+   "box": [
+    0.53,
+    0.15,
+    0.635,
+    0.32
+   ],
+   "at": [
+    0.582,
+    0.235
+   ]
+  },
+  "shelf": {
+   "x": 0.63,
+   "y": 0.39,
+   "c": [
+    0.72,
+    0.33
+   ],
+   "gr": [
+    0.103,
+    0.072
+   ],
+   "box": [
+    0.63,
+    0.27,
+    0.81,
+    0.39
+   ],
+   "at": [
+    0.72,
+    0.33
+   ]
+  },
+  "phone": {
+   "x": 0.265,
+   "y": 0.54,
+   "c": [
+    0.248,
+    0.57
+   ],
+   "gr": [
+    0.03,
+    0.051
+   ],
+   "box": [
+    0.23,
+    0.54,
+    0.265,
+    0.6
+   ]
+  }
+ }
+}

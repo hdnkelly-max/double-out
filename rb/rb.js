@@ -58,7 +58,7 @@
   const S3 = window.TOPS_S3UI || null;   /* EXP-S3C: with Season 3 on, Circuit and Money replace Tonight and Season (Hayden 07:45) */
   const TABS = S3 ? S3.TABS : [['tonight', 'Tonight'], ['season', 'Season'], ['shop', 'Shop'], ['locker', 'Locker'], ['practice', 'Practice']];
   const OLD = { shop: 'kit', kit: 'kit', locker: 'player', practice: 'practice' };
-  const BUILT = { tonight: 1, season: 1, locker: 1, shop: 1, practice: 1, circuit: 1, money: 1 };
+  const BUILT = { tonight: 1, season: 1, locker: 1, shop: 1, practice: 1, circuit: 1, money: 1, home: 1 };   /* home: S4's house hub (tc/s4house.js) */
   if (S3) S3.attach(() => { try { render(); } catch (e) { console.warn('s3 render', e); } }, (t, l) => { tab = t; if (l) lk = l; render(); try { const m = $id('rbMain') || document.querySelector('#rbApp .rb-scr'); if (m) m.scrollTop = 0; } catch (e) {} });   // until each new screen lands, the tab opens the old one
   let tab = S3 ? 'circuit' : 'tonight', lk = 'load', sel = null, shopMsg = '', cardF = 'all', shopSub = 'darts', setOpen = '';
   function ensure() {
@@ -73,7 +73,7 @@
       d.onclick = e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; d.remove(); if (k === 'title') { close(); try { if (window.TOPS_USERNAV) TOPS_USERNAV(showTitle); else showTitle(); } catch (x) {} }   /* BUG-MENU: the player's own Main menu, not the boot's */ else if (k === 'look') { close(); const b = $id('btnLook'); if (b) b.click(); } }; };
     return el;
   }
-  function open(t) { if (resOn) return; const el = ensure(); if (S3 && (t === 'tonight' || t === 'season')) t = 'circuit'; tab = t || tab; el.hidden = false; $id('rbBack').hidden = true; render(); }
+  function open(t) { if (resOn) return; const el = ensure(); if (S3 && (t === 'tonight' || t === 'season')) t = S3.home ? 'home' : 'circuit'; tab = t || tab; el.hidden = false; $id('rbBack').hidden = true; render(); }
   function close() { clearInterval(armT); const el = $id('rbApp'); if (el) el.hidden = true; }
   /* live bug (05:45): Setup & gear showed an empty old Store (no dart, no list): switching the hub tab alone doesn't draw it. Press the game's own
      hub tab button, which switches and draws (Store → showShop, Player → showPlayer, Practice → renderPractice); Setup & gear lands on the Setup tab */

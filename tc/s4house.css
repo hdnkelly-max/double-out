@@ -1,0 +1,104 @@
+/* S4 house hub (tc/s4house.js) */
+#rbApp .s4hh{display:flex;flex-direction:column;gap:10px;padding:0 0 12px;min-height:100%;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
+#rbApp.s4hh-on .rb-scr{padding-top:0!important;display:flex;flex-direction:column}#rbApp.s4hh-on .rb-scr>.s4hh{flex:1 0 auto}
+#rbApp .s4hh-room{position:relative;flex:1 1 auto;height:max(190px,min(46vh,calc(100vh - 360px)));margin:0 -16px;overflow:hidden;background:#141518;container-type:size}
+#rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(calc(-50% + var(--hs-pan,0px)),-50%)}   /* --hs-pan: TOPS_HSLOT's fitKit pans the room so the display wall fits the phone */
+#rbApp .s4hh-room.out .s4hh-me{left:80%;height:56%}
+#rbApp .s4hh-room.out .s4hh-stage{aspect-ratio:1.62/1;width:max(100cqw,162cqh)}
+#rbApp .s4hh-pl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#rbApp .s4hh-room::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(10,11,14,0),rgba(10,11,14,.85));pointer-events:none}
+#rbApp .s4hh-me{position:absolute;left:66%;bottom:-3%;height:64%;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));pointer-events:none;z-index:1}
+
+#rbApp .s4hh-tn{position:relative;padding:12px;border-radius:16px;background:#16171c;border:1px solid #2a2c33}
+#rbApp .s4hh-tn .hd{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+#rbApp .s4hh-tn .hd b{font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp .s4hh-tn .hd small{font:600 13px/1.35 Inter,system-ui,sans-serif;color:#c9c6bf}
+#rbApp .s4hh-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:62px;border:0;border-radius:14px;background:#e1262d;color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(225,38,45,.28)}
+#rbApp .s4hh-go b{font:400 29px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}#rbApp .s4hh-go small{font:700 12.5px/1.2 Inter,system-ui,sans-serif;opacity:.95}
+#rbApp .s4hh-go:disabled{opacity:.55;cursor:default}
+#rbApp .s4hh-ch{display:block;width:100%;min-height:44px;margin-top:2px;border:0;background:none;color:#e6e3dc;font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#rbApp .s4hh button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rbApp .s4hh-rv{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden}
+#rbApp .s4hh-rv span{position:absolute;inset:0;background:center/cover no-repeat}#rbApp .s4hh-rv .b{clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1)}
+#rbApp .s4hh-rv.go .b{clip-path:inset(0 0 0 0)}
+#rbApp .s4hh-rv b{position:relative;z-index:2;padding:10px 18px;border-radius:12px;background:rgba(10,11,14,.85);border:1px solid #f2c14e;font:400 30px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .4s .9s,transform .4s .9s}
+#rbApp .s4hh-rv b small{display:block;margin-top:4px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:#f2c14e}
+#rbApp .s4hh-rv.go b{opacity:1;transform:none}#rbApp .s4hh-rv.out{opacity:0;transition:opacity .45s}
+#rbApp .s4hh-sh{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,5,7,.7)}
+#rbApp .s4hh-sh .bx{width:100%;max-width:480px;box-sizing:border-box;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:#15171c;border-top:1px solid rgba(255,255,255,.12);color:#f2f2f2;font-family:Inter,system-ui,sans-serif}
+#rbApp .s4hh-sh .k{display:block;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a3a6ad}
+#rbApp .s4hh-sh h3{margin:6px 0 10px;font:400 34px/.95 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+#rbApp .s4hh-sh p{margin:0 0 12px;font:600 13.5px/1.4 Inter,system-ui,sans-serif;color:#d6d7db}#rbApp .s4hh-sh p.nt{font-size:12.5px;color:#b5b7bd}
+#rbApp .s4hh-sh .ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#rbApp .s4hh-sh .ba span{position:relative;aspect-ratio:3/2;border-radius:10px;background:center/cover;border:1px solid rgba(255,255,255,.14)}
+#rbApp .s4hh-sh .ba small{position:absolute;left:6px;top:6px;padding:3px 6px;border-radius:4px;background:rgba(10,11,14,.8);font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#rbApp .s4hh-sh dl{margin:0 0 12px;padding:0;border-radius:12px;background:#0f1013;border:1px solid rgba(255,255,255,.08)}
+#rbApp .s4hh-sh dl div{display:flex;justify-content:space-between;padding:10px 12px;font:600 13.5px/1.2 Inter,system-ui,sans-serif}#rbApp .s4hh-sh dl div+div{border-top:1px solid rgba(255,255,255,.07)}#rbApp .s4hh-sh dd{margin:0;font-weight:800}
+#rbApp .s4hh-sh .ok{width:100%;min-height:54px;border:0;border-radius:14px;background:#e1262d;color:#fff;font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#rbApp .s4hh-sh .no{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:none;color:#f2f2f2;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#rbApp .s4hh-sh button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rbApp .s4hh-sh .rv{list-style:none;margin:0 0 12px;padding:0}#rbApp .s4hh-sh .rv li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font:600 14px/1.2 Inter,system-ui,sans-serif}
+#rbApp .s4hh-sh p.bp{font:800 16px/1.35 Inter,system-ui,sans-serif;color:#fff}
+#rbApp .s4hh-toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:72;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#22262e;border:1px solid rgba(255,255,255,.14);color:#f2f2f2;font:700 13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+/* the Phone (the Circuit with a My Phone header) */
+#rbApp .s4ph{margin:0 0 12px;padding:12px;border-radius:16px;background:#16171c;border:1px solid #2a2c33;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
+#rbApp .s4ph-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}#rbApp .s4ph-ic svg{width:18px;height:18px}#rbApp .s4ph-hd b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#rbApp .s4ph-sc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#rbApp .s4ph-sc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#1f2128;color:#f4f1ea;font:800 11.5px/1.1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+#rbApp .s4ph-sc button small{font:700 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:#a7a39b}#rbApp .s4ph-sc button.off{opacity:.6}
+#rbApp .s4ph-msg{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:#f4f1ea;color:#121317;font:600 13.5px/1.35 Inter,system-ui,sans-serif}
+#rbApp .s4ph-msg .av{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e1262d;color:#fff;font:800 13px/1 Inter,system-ui,sans-serif}
+#rbApp .s4ph-msg small{display:block;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6f76;margin-bottom:3px}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh-rv .b,#rbApp .s4hh-rv b{transition:none}}
+#rbApp .s4hh-tab .bx{max-height:88vh;overflow-y:auto}
+#rbApp .s4hh-tab .tb-m{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+#rbApp .s4hh-tab .tb-m button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#1f2128;color:#f4f1ea;font:700 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+#rbApp .s4hh-tab .tb-m button span{font:400 22px/1 'Bebas Neue',Impact,sans-serif;color:#f2c14e}#rbApp .s4hh-tab .tb-m button.on{border-color:#f2c14e;background:#2a2518}#rbApp .s4hh-tab .tb-m button:disabled{opacity:.72;background:#17181d;border-style:dashed}#rbApp .s4hh-tab .tb-m button b small{display:block;margin-top:2px;font:600 11px/1.2 Inter,system-ui,sans-serif;color:#b5b7bd}
+#rbApp .s4hh-tab .tb-s{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+#rbApp .s4hh-tab .tb-s button{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#1f2128;color:#f4f1ea;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer}#rbApp .s4hh-tab .tb-s button.on{background:#f4f1ea;color:#121317}
+#rbApp .s4hh-tab .tb-s button:disabled{opacity:.6;cursor:default;border-style:dashed;color:#b5b7bd}
+
+/* markers + static glow (Producer/ChatGPT 30 Nov) */
+#rbApp .s4hh-mk{position:absolute;z-index:3;width:44px;height:44px;margin:0;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#rbApp .s4hh-mk .gl{position:absolute;left:50%;top:50%;width:var(--gl,72px);height:var(--gl,72px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,227,171,.2) 0,rgba(255,227,171,.08) 45%,rgba(255,227,171,0) 70%);pointer-events:none}
+#rbApp .s4hh-mk .rg{position:absolute;left:8px;top:8px;width:28px;height:28px;box-sizing:border-box;display:grid;place-items:center;border-radius:50%;background:rgba(16,18,21,.85);border:1.5px solid #EBD3A3;color:#FFF4DF;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .15s,background .15s}
+#rbApp .s4hh-mk .rg svg{width:15px;height:15px}
+#rbApp .s4hh-mk.tap .rg{transform:scale(1.1);background:rgba(40,36,28,.95)}
+#rbApp .s4hh-mk .dot{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#e1262d;border:2px solid #101215}
+#rbApp .s4hh.newmsg .s4hh-phone .rg{animation:s4hhPing .55s ease-out .6s 2}
+@keyframes s4hhPing{50%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(255,227,171,.25)}}
+#rbApp .s4hh-mk .tg{position:absolute;left:40px;top:50%;transform:translateY(-50%);padding:4px 8px;border-radius:999px;background:rgba(16,18,21,.85);color:#FFF4DF;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s}
+#rbApp .s4hh-mk.lr .tg{left:auto;right:40px}
+#rbApp .s4hh.lbl .s4hh-mk .tg,#rbApp .s4hh-mk.show .tg{opacity:1}#rbApp .s4hh.lbl.lbl-out .s4hh-mk:not(.show) .tg{opacity:0}
+#rbApp .s4hh-mk:focus-visible .rg{outline:2px solid #FFF4DF;outline-offset:3px}
+#rbApp .s4hh-at{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none}
+#rbApp .s4hh-at .tro{display:flex;align-items:flex-end;gap:2px}#rbApp .s4hh-at .tro img{width:24px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+#rbApp .s4hh-at .cw{display:flex;gap:3px}#rbApp .s4hh-at .cw i{display:block;width:20px;height:30px;border-radius:2px;background:#2a2c33 center/cover;border:1.5px solid #aeb7b5;box-shadow:0 3px 6px rgba(0,0,0,.5);transform:rotate(-4deg)}
+#rbApp .s4hh-at .cw i:nth-child(2n){transform:rotate(3deg)}#rbApp .s4hh-at .cw i[data-r="rare"]{border-color:#b9b4d8}#rbApp .s4hh-at .cw i[data-r="epic"]{border-color:#e9c46a}#rbApp .s4hh-at .cw i[data-r="legendary"]{border-color:#e2c27e}#rbApp .s4hh-at .cw i[data-r="uncommon"]{border-color:#c08a5b}
+/* the property strip under the room */
+#rbApp .s4hh-strip{display:flex;align-items:center;gap:8px;margin-top:-2px}
+#rbApp .s4hh-strip .pr{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#rbApp .s4hh-strip .pr b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp .s4hh-strip .pr small{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a7a39b}
+#rbApp .s4hh-strip .pr i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.14);position:relative;overflow:hidden;margin-top:1px}#rbApp .s4hh-strip .pr i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p);background:#f2c14e}
+#rbApp .s4hh-strip .rn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:#16171c;color:#f4f1ea;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
+#rbApp .s4hh-strip .rn svg{width:15px;height:15px}#rbApp .s4hh-strip .rn.can{border-color:#f2c14e;color:#f2c14e}#rbApp .s4hh-strip .rn.done{cursor:default;color:#a7a39b}
+#rbApp .s4hh-strip .vw{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#16171c;color:#f4f1ea;cursor:pointer}#rbApp .s4hh-strip .vw svg{width:18px;height:18px}
+#rbApp .s4hh-strip button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh.newmsg .s4hh-phone .rg{animation:none}#rbApp .s4hh-mk .rg,#rbApp .s4hh-mk .tg{transition:none}#rbApp .s4hh-mk.tap .rg{transform:none}}
+/* Director's per-object glow (s4/house/spots.json): a soft static ellipse centred on the object, under the markers, never animated */
+#rbApp .s4hh-glow{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,227,171,.2),rgba(255,227,171,.1) 55%,rgba(255,227,171,0))}
+/* quality pass (Director P2s): the rings hold their edge on the bright stages; a tall room shows the player a little smaller, so his cap
+   stays clear of the trophy marker */
+#rbApp .s4hh-mk .rg{box-shadow:0 0 0 2px rgba(10,11,14,.45),0 3px 10px rgba(0,0,0,.45)}
+@container (min-height:330px){#rbApp .s4hh-room.in .s4hh-me{height:57%}}
+#rbApp .s4hh-tab p.disc{display:inline-block;margin:0 0 10px;padding:4px 8px;border-radius:6px;background:#2a2d34;font:800 10.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#d6d7db}
+/* Experience glow tune (Producer 30 Nov 15:26): the warm glow reads at 360 px. Still static, still round and soft (closest-side
+   radial with a long tail, so it never shows an edge or a box), and lifted with screen so it brightens dark rooms more than bright ones */
+#rbApp .s4hh-glow{background:radial-gradient(closest-side,rgba(255,240,212,.6) 0,rgba(255,226,172,.34) 34%,rgba(255,214,150,.13) 64%,rgba(255,214,150,0) 100%);mix-blend-mode:screen;scale:1.25}   /* ChatGPT P2: a wider tail, not a brighter core, so the orange shack doesn't swallow it */
+#rbApp .s4hh-mk .gl{background:radial-gradient(circle,rgba(255,238,206,.5) 0,rgba(255,224,166,.24) 38%,rgba(255,222,160,.07) 58%,rgba(255,222,160,0) 70%);mix-blend-mode:screen}
+
+/* Experience house QA #1 #3 (30 Nov) */
+#rbApp .s4hh-sh .ba.fin{grid-template-columns:1fr}#rbApp .s4hh-sh .ba.fin span{aspect-ratio:16/9}
+#rbApp .s4hh-sh .ba small.gd{background:#d4af37;color:#141518}
+#rbApp .s4hh-strip .vw.lb{width:auto;min-width:44px;height:40px;padding:0 13px;border-radius:999px;font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+@media (max-width:370px){#rbApp .s4hh-strip .vw.lb{padding:0 10px}}
