@@ -1,0 +1,52 @@
+diff --git a/tc/bigstage.js b/tc/bigstage.js
+index 338f1b27..5a3d5ba9 100644
+--- a/tc/bigstage.js
++++ b/tc/bigstage.js
+@@ -12,7 +12,7 @@
+      After the walk-on and after the win cut everything is disposed: canvases zeroed, images dropped, the tint cache cleared.
+    - Release gate: tests/s4-bigstage.js measures the game's frame time over throws with this on and off. */
+ (function () {
+-  const ON = (() => { try { return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
++  const ON = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+   if (!ON) return;
+   // off switch for comparisons and support: ?bs=0 (remembered) or localStorage tops_bs = '0'
+   try { const q = new URLSearchParams(location.search).get('bs'); if (q === '0' || q === '1') localStorage.setItem('tops_bs', q); if (localStorage.getItem('tops_bs') === '0') return; } catch (e) {}
+diff --git a/tc/s4first.js b/tc/s4first.js
+index 62775380..e1ceab41 100644
+--- a/tc/s4first.js
++++ b/tc/s4first.js
+@@ -11,7 +11,7 @@
+    If the street can't open (no WebGL, no week), the game's own chat screen runs as before. */
+ (function () {
+   'use strict';
+-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
++  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+   if (!FLAG) return;
+   const $id = id => document.getElementById(id);
+   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+diff --git a/tc/s4homeslots.js b/tc/s4homeslots.js
+index d80cc083..99521cc7 100644
+--- a/tc/s4homeslots.js
++++ b/tc/s4homeslots.js
+@@ -16,7 +16,7 @@
+    (reduced motion: an instant swap); the big reveal stays for structural stages (Renovation). */
+ (function () {
+   'use strict';
+-  const FLAG = (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
++  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
+   if (!FLAG || !window.TOPS_HOME) return;
+   const $id = id => document.getElementById(id);
+   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+diff --git a/tc/s4house.js b/tc/s4house.js
+index 0edad4d4..722baa8e 100644
+--- a/tc/s4house.js
++++ b/tc/s4house.js
+@@ -14,7 +14,7 @@
+    Perf: one plate (the current stage only, ~120-210 KB), HTML hotspots; card art loads after the room; the hub is hidden in a match. */
+ (function () {
+   'use strict';
+-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
++  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+   const UI = window.TOPS_S3UI; if (!FLAG || !UI || !window.TOPS_HOME) return;
+   const $id = id => document.getElementById(id);
+   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

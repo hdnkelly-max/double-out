@@ -35,7 +35,7 @@ else { const r = require('child_process').spawnSync('git', ['apply', '--check', 
   // a read of the ?s4 address flag or the saved tops_s4 key, either quote style, any spacing, direct or through a variable
   const READ = /get\(\s*['"]s4['"]\s*\)|getItem\(\s*['"]tops_s4['"]\s*\)/;
   const EXEMPT = { 'v09.js': /s4pv|setItem\('tops_s4',to\)/, 'tc/s4boot.html': /^ else\{var l=null/ };   // v09: the preview switch (hidden when the launch is on); s4boot: its fallback, inside the launch-guarded branch
-  const bad = []; files.forEach(fl => { if (fl === 'tc/launch.js') return; fs.readFileSync(path.join(dir, fl), 'utf8').split('\n').forEach((ln, i) => { if (READ.test(ln) && !/TOPS_LAUNCH/.test(ln) && !/^\s*(\/\/|\*)/.test(ln) && !(EXEMPT[fl] && EXEMPT[fl].test(ln)) && !/setItem\(\s*['"]tops_s4['"]/.test(ln.replace(READ, ''))) bad.push(fl + ':' + (i + 1)); }); });
+  const bad = []; files.forEach(fl => { if (fl === 'tc/launch.js') return; fs.readFileSync(path.join(dir, fl), 'utf8').split('\n').forEach((ln, i) => { if (READ.test(ln) && !/TOPS_LAUNCH/.test(ln) && !/^\s*(\/\/|\*)/.test(ln) && !(EXEMPT[fl] && EXEMPT[fl].test(ln))) bad.push(fl + ':' + (i + 1)); }); });
   if (bad.length) f.push('7 these decide Season 4 from ?s4 / tops_s4 without the launch decision first: ' + bad.join(', ')); }
 // 8 the built page: tc/launch.js exactly once, in the head, before s4boot and before the game (ChatGPT launch-fix review P2.1)
 { const html = fs.existsSync(path.join(dir, 'index.html')) ? fs.readFileSync(path.join(dir, 'index.html'), 'utf8') : ''; if (html) { const n = (html.match(/const LAUNCH_ON = (true|false);/g) || []).length, at = html.indexOf('const LAUNCH_ON'), boot = html.indexOf('TOPS_S4BOOT=1'), game = html.indexOf('function persist(');
