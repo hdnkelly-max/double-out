@@ -366,8 +366,8 @@
   "slot": "feature",
   "h_m": 0.85,
   "wall": false,
-  "x": 0.35,
-  "w_max": 0.355,
+  "x": 0.365,
+  "w_max": 0.41,
   "scale": 1.15,
   "fwd": 0.09
  },

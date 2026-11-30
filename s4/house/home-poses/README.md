@@ -83,3 +83,9 @@ Pose choice: `beer` and `cuppa` everywhere; add `lean` to the rotation; use `sit
 ## r6 (ChatGPT r5 QA 8.4: lean KEEP, sit FIX)
 - **`lean3` is READY** (8.7 shack, 8.6 beach): use it in the standing rotation with beer and cuppa.
 - **Sit r6:** pose `sit3`, rendered at turn −.7 (three-quarter), so the thighs read horizontal instead of pointing at the camera; hips deeper into the seat: x .40, y = feature.y + .09 − .10; head scaled as standing h .40. `jobs9.json`, sheet `home-poses-sit-rooms.jpg`, `review-sit-r6.jpg`. Still only when ft_couch is owned; QA running.
+
+## r7 (Producer 22:23: "small and squashed on the couch")
+- **Scale:** head now matches standing h **.47** (was .40), so he reads as the same size as when standing.
+- **Legs:** pose `sit4`: knees apart (upper legs ±.36 sideways), shins and feet spread; rendered at turn −.5 (was −.7) so he faces the room more.
+- **Couch:** ft_couch bigger again, library x .365, w_max .41, so he fits it.
+- **Place:** hips x .45 (right cushion, clear of the dartboard), y = feature.y + .09 − .10. Jobs `jobs10.json`, sheets `home-poses-sit-rooms.jpg`, `review-sit-r7.jpg`.
