@@ -27,7 +27,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(400); await clk(p, '.s4hh-cards'); await p.waitForTimeout(800); o.cards = await p.evaluate(() => !!document.querySelector('.tc-binder')); if (!o.cards) fail.push('card wall -> binder');
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(400); await clk(p, '.s4hh-phone'); await p.waitForTimeout(600);
     o.phone = await p.evaluate(() => ({ hd: !!document.querySelector('.s4ph'), sc: document.querySelectorAll('.s4ph-sc button').length, msg: (document.querySelector('.s4ph-msg') || {}).textContent || '', sel: (document.querySelector('#rbTabs [aria-selected="true"]') || {}).dataset.t }));
-    if (!o.phone.hd || o.phone.sc !== 4 || !/Jonno/.test(o.phone.msg) || o.phone.sel !== 'circuit') fail.push('phone ' + JSON.stringify(o.phone));
+    o.phone.exp = await p.evaluate(() => !!window.TOPS_S4PHONE);   /* Experience's Phone tab redesign (tc/s4phone.js, tests/s4-phone.js) replaces Engine's phone header when it's in the build */
+    if (o.phone.sel !== 'circuit' || (!o.phone.exp && (!o.phone.hd || o.phone.sc !== 4 || !/Jonno/.test(o.phone.msg)))) fail.push('phone ' + JSON.stringify(o.phone));
     // the half-the-bank question
     await p.evaluate(() => { career().bank = 8; persist(); TOPS_RB.open('home'); }); await p.waitForTimeout(400); await clk(p, '.s4hh-go'); await p.waitForTimeout(300);
     o.ask = await p.evaluate(() => { const s = document.querySelector('.s4hh-sh'); const r = s ? s.textContent.replace(/\s+/g, ' ') : null; if (s) s.querySelector('[data-x]').click(); return { r, live: !!career().circuit.live }; });
