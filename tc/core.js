@@ -1075,11 +1075,20 @@
       { const fw = new T3().subVectors(tgt, cam).normalize(), rt = new T3().crossVectors(fw, new T3(0, 1, 0)).normalize(), uv = new T3().crossVectors(rt, fw), d = new T3(0, 1.73, 0).sub(cam), z = d.dot(fw), th = Math.tan(fov * Math.PI / 360), as = innerWidth / innerHeight;
         if (z > .1) WK.anchor = { x: .5 + d.dot(rt) / z / (th * as) / 2, y: .5 - d.dot(uv) / z / th / 2 }; }
     }
+    /* S4 (Producer 21:51, Hayden: the walk-on is 'an odd angle'): the walk is ONE front three-quarter shot at eye level, set ahead of you on
+       your path so you walk toward the camera, about 35 degrees off your line, framing you in the upper two-thirds so the name strap at the
+       bottom stays clear; a slow push as you come. The oche beat (rear three-quarter, board in frame) is raised to eye level above. */
+    if (window.TOPS_S4FLAG) { if (k < WA) { const W = dir.clone().setY(0).normalize(), P = new T3(-W.z, 0, W.x), sg = P.dot(Sd) > 0 ? -1 : 1, q = k / WA;
+        cam = up(p0.clone().addScaledVector(W, 2.9 - q * .6).addScaledVector(P, sg * 1.35), 1.58); tgt = up(p0.clone().addScaledVector(W, .2), 1.22); fov = 44 - q * 3; }
+      else {   // at the oche: he turns to the board, so the camera stays in front of him (board side), eye level, a slow push for the hero hold
+        const q = Math.min(1, (k - WA) / (.9 - WA)), qe = q * q * (3 - 2 * q);
+        cam = up(WK.home.clone().addScaledVector(F, 2.5 - qe * .35).addScaledVector(Sd, -1.2 + qe * .15), 1.56); tgt = up(WK.home.clone().addScaledVector(F, .2), 1.24); fov = 44 - qe * 2;
+        WK.anchor = null; } }   /* the board is behind this camera: the walk-on effect plays at its default spot */
     // doc 76 (Director, for Experience): v3 walk-on cameras. TOPS_WALK76=1 (or ?walk76=1) pulls the tracking shot back: v3 heads are about
     // twice the old rig's, so today's tracking camera sits inside the head. =2 also cuts to a 0.55 s darts-in-hand insert at k .30-.42 (taken
     // from the start of the tracking beat, so the walk-on stays 4.8 s). v3 only; off or v2 = today's walk-on exactly.
     { const W76 = walk76();
-      if (W76 >= 1 && k >= .29 && k < WA) { cam = tgt.clone().add(cam.clone().sub(tgt).multiplyScalar(2.3)); cam.y = 1.25; tgt = tgt.clone(); tgt.y = 1.15; fov = 38; }
+      if (W76 >= 1 && k >= .29 && k < WA && !window.TOPS_S4FLAG) { cam = tgt.clone().add(cam.clone().sub(tgt).multiplyScalar(2.3)); cam.y = 1.25; tgt = tgt.clone(); tgt.y = 1.15; fov = 38; }
       const ins = W76 >= 2 && k >= .3 && k < .42 ? walkInsert(v.T, me, cam, (k - .3) / .12, k) : null;
       if (ins) { cam = ins.cam; tgt = ins.tgt; fov = ins.fov; } else { walkInsertEnd(WK); if (W76 >= 2) walkRaise(v.T, me, k, null); }
       WK.raiseK = W76 >= 2 ? k : null; WK.T = v.T; }
