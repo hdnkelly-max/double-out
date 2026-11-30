@@ -1,0 +1,16 @@
+/* S4 PRIZE MONEY (Experience, ?s4=1): coins from the prize into the bank chip. Transforms and opacity only. */
+.s4c-layer{position:fixed;inset:0;z-index:2147481700;pointer-events:none;overflow:hidden}
+.s4c-coin{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;will-change:transform,opacity;
+  background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);
+  box-shadow:0 0 0 1.5px #a67a1c inset,0 0 10px rgba(243,215,122,.65)}
+.s4c-coin::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(120,86,14,.55)}
+#rbApp .s4c-cell #rbRCash{font-variant-numeric:tabular-nums}
+#rbApp .s4c-run #rbRCash{color:#f3d77a;text-shadow:0 0 14px rgba(243,215,122,.45)}
+#rbApp .s4c-paid #rbRCash{animation:s4cPaid .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes s4cPaid{0%{transform:scale(1.18)}100%{transform:none}}
+#rbBank{display:inline-block;transform-origin:50% 50%;font-variant-numeric:tabular-nums}
+#rbBank.s4c-hit{animation:s4cHit .16s ease-out}
+@keyframes s4cHit{0%{transform:scale(1.16)}100%{transform:none}}
+#rbBank.s4c-flash{animation:s4cFlash .9s ease-out}
+@keyframes s4cFlash{0%{transform:scale(1.3);color:#f3d77a;text-shadow:0 0 16px rgba(243,215,122,.9)}35%{transform:scale(1.05);color:#f3d77a}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.s4c-layer{display:none}#rbBank.s4c-hit,#rbBank.s4c-flash,#rbApp .s4c-paid #rbRCash{animation:none}}
