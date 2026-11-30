@@ -19,6 +19,9 @@ C4.SETS.forEach(s => { const r = ['common', 'uncommon', 'rare', 'epic', 'legenda
 const cos = [...NEW.map(c => c.cosmetic), ...D.SETS.map(s => s.reward)].filter(Boolean); ok(cos.every(k => D.COS[k] && D.COS[k].slot && D.COS[k].n) && !Object.keys(C4.COS).some(k => base.COS[k]), 'every reward cosmetic defined and new', cos.filter(k => !D.COS[k]));
 ok(['bs_clayton', 'bs_aspinall', 'bs_heta'].every(id => (NEW.find(c => c.id === id) || {}).set === 's4_big_stage'), 'real pros only on the clean Big Stage set');
 const boys = NEW.filter(c => c.set === 's4_boys_trip'); ok(boys.length === 12 && boys.every(c => c.flavour) && D.SETS.find(s => s.id === 's4_boys_trip').name === 'Boys\' Trip', 'Boys\' Trip: the fictional set, each card with its flavour line');
+// No. 151 is the art's card (Director 13:40: the old inert list had 'Kidstix and Three Bags' there); every name is the manifest's
+ok((NEW.find(c => c.no === 151) || {}).id === 'tn2_insurance' && NEW.find(c => c.no === 151).name === 'The Insurance Claim' && !NEW.some(c => /kidstix|three bags/i.test(c.name + c.id + (c.flavour || ''))), 'No. 151 = The Insurance Claim (the art), no Kidstix anywhere', NEW.find(c => c.no === 151));
+{ const byNo = {}; MAN.sets.forEach(s => s.cards.forEach(c => byNo[c.no] = c)); const bad = NEW.filter(c => !byNo[c.no] || byNo[c.no].name !== c.name || byNo[c.no].art !== c.id + '.webp' || byNo[c.no].rarity !== c.rarity).map(c => c.no); ok(!bad.length, 'every card\'s number, name, rarity and art match the artist\'s manifest', bad); }
 // art: every card in the s3/ layer and the lists
 const man = JSON.parse(fs.readFileSync(path.join(dir, 's3/manifest.json'), 'utf8')).files, have = JSON.parse(fs.readFileSync(path.join(dir, 's3/have.json'), 'utf8'));
 const miss = NEW.filter(c => !fs.existsSync(path.join(dir, 's3', c.art)) || fs.statSync(path.join(dir, 's3', c.art)).size < 5000 || !man.includes('s3/' + c.art) || !have.includes(c.art)).map(c => c.id);
