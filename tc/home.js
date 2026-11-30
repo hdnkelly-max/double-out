@@ -48,7 +48,7 @@
       else if (!k.live) { const cal = (C.calendar(k) || []).filter(e => !e.invite).map(e => e.cost != null ? e.cost : C.cost(e)); if (cal.length) out.tonight = Math.min(...cal); }
       out.rs = Math.max(out.base, out.tonight); out.for = out.tonight >= out.base && out.tonight > 0 ? 'tonight' : 'trips'; out.ok = Number.isFinite(out.rs); } catch (e) {} return out; }   // ok: false = couldn't work it out (catalogue purchases fail closed)
   const reserve = (k, opt) => reserveOf(k, opt).rs;
-  const short = (need, r) => 'You need ' + money(need) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips');
+  const short = (need, r) => 'You need ' + money(need) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips');
   const bankOf = c => Math.floor(c.bank || 0);
   // what the player sees: every home with its state ('owned', 'next', 'locked'), the next step's price and why it's locked
   function view(c, opt) { const h = stateOf(c), k = c.circuit, r0 = reserveOf(k, opt), rs = r0.rs, spend = Math.max(0, bankOf(c) - rs);

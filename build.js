@@ -42,7 +42,7 @@ const s4f=fs.existsSync('tc/formats.js')?`<script>${fs.readFileSync('tc/formats.
 const dg=fs.existsSync('dartgeo.json')?`<script>window.TOPS_DG_RAW=${fs.readFileSync('dartgeo.json','utf8')}</script>\n`:'';
 // collectibles (cards, packs, cabinet, exhibitions): tc/
 const tcf=n=>fs.existsSync('tc/'+n)?fs.readFileSync('tc/'+n,'utf8'):'';
-const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<script>${tcf('cards.js')}\n${tcf('data.js')}\n${tcf('fx.js')}\n${tcf('core.js')}\n${tcf('venue.js')}\n${tcf('pubfx.js')}\n${tcf('cab3d.js')}</script>\n`:'';
+const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<script>${tcf('cards.js')}\n${tcf('data.js')}\n${tcf('cards4.js')}\n${tcf('fx.js')}\n${tcf('core.js')}\n${tcf('venue.js')}\n${tcf('pubfx.js')}\n${tcf('cab3d.js')}</script>\n`:'';
 // rebrand (EXP-REBRAND): new menu set behind ?rebrand=1; installs nothing when off
 // EXP-S3C Season 3 (Experience): rb/s3.js goes before rb.js (rb.js reads TOPS_S3UI)
 // every file under s3/ is a Vinyl redo of the repo path after 's3/' (Director's rule: same name and size); the build lists them so the page

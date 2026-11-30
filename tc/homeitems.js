@@ -1,5 +1,5 @@
 /* TOPS Season 4 · HOUSE ITEMS (Career; Hayden via Producer 30 Nov 11:46). The catalogue of small upgrades inside the one house: GAME DATA,
-   never in the save. 10 categories, each with an included default and paid alternatives, one fixed overlay slot per category.
+   never in the save. 10 categories in 11 slots (Engine's kit slots; plants have a floor and a shelf slot), each slot with an included default and paid alternatives (74 items: the 10 at $60-150 in the shack/flat added 30 Nov, Producer), one fixed overlay slot per category.
    Rules (agreed with ChatGPT): cosmetic only (nothing here is read by the throw, the timing window, opponents or any chance); bought once,
    owned forever; re-equipping is free; items carry across the 7 renovation stages; some need a house stage (never a career level); nothing
    resets. Prices are fixed per item (no inflation by level), set against the spending bands of the pacing harness:
@@ -15,39 +15,54 @@
   // [id, name, price, minStage, art]   minStage: 0 shack, 1 flat, 2 villa, 3 bungalow, 4 lifestyle, 5 beach, 6 mansion (the renovation stages)
   const CATS = [
     { cat: 'dartboard', n: 'Dartboard', slot: 'board', items: [
-      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
+      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_ring', 'Board with a number ring', 75, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
       ['db_stage', 'Stage board, sponsor ring', 2200, 3], ['db_gold', 'Gold-ring champion board', 18000, 4] ] },
     { cat: 'surround', n: 'Surround', slot: 'surround', items: [
-      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cabinet', 'Timber cabinet', 240, 1],
+      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cork', 'Cork surround', 95, 1], ['su_cabinet', 'Timber cabinet', 240, 1],
       ['su_led', 'LED ring surround', 900, 2], ['su_carbon', 'Carbon tour surround', 6500, 3] ] },
     { cat: 'oche', n: 'Oche', slot: 'oche', items: [
-      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
+      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_brass', 'Brass oche strip', 80, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
       ['oc_lit', 'Lit oche strip', 3200, 3], ['oc_stage', 'Stage oche with walk-on runner', 25000, 5] ] },
     { cat: 'lighting', n: 'Lighting', slot: 'light', items: [
-      ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
+      ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_lamp', 'Standard lamp', 65, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
       ['li_halo', 'Shadow-free halo', 2600, 3], ['li_truss', 'Stage lighting truss', 30000, 5] ] },
-    { cat: 'paint', n: 'Paint', slot: 'walls', items: [
-      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_navy', 'Deep navy', 200, 1],
+    { cat: 'paint', n: 'Paint', slot: 'paint', items: [
+      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_feature', 'Feature wall', 120, 1], ['pa_navy', 'Deep navy', 200, 1],
       ['pa_panel', 'Timber panelling', 1400, 3], ['pa_brick', 'Exposed brick', 4800, 4], ['pa_black', 'Matte black, gold trim', 45000, 6] ] },
-    { cat: 'plants', n: 'Plants', slot: 'plant', items: [
-      ['pl_none', 'No plants', 0, 0], ['pl_cactus', 'A cactus', 10, 0], ['pl_pothos', 'Hanging pothos', 40, 0], ['pl_fern', 'Kiwi fern', 150, 1],
+    { cat: 'plants', n: 'Plants', slot: 'plant_floor', items: [
+      ['pl_none', 'No floor plant', 0, 0], ['pl_noshelf', 'No shelf plant', 0, 0, false, 'default', 'plant_shelf'], ['pl_cactus', 'A cactus', 10, 0, false, null, 'plant_shelf'], ['pl_pothos', 'Hanging pothos', 40, 0, false, null, 'plant_shelf'], ['pl_succ', 'Succulent shelf', 70, 0, false, null, 'plant_shelf'], ['pl_fern', 'Kiwi fern', 150, 1, false, null, 'plant_shelf'],
       ['pl_monstera', 'Big monstera', 600, 1], ['pl_nikau', 'Potted nīkau palm', 5000, 3] ] },
-    { cat: 'rug', n: 'Rug', slot: 'floor', items: [
-      ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_wool', 'Wool rug', 350, 2],
+    { cat: 'rug', n: 'Rug', slot: 'rug', items: [
+      ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_jute', 'Jute rug', 140, 1], ['ru_wool', 'Wool rug', 350, 2],
       ['ru_flag', 'NZ flag rug', 1800, 3], ['ru_crest', 'Custom crest rug', 15000, 4] ] },
     { cat: 'frames', n: 'Card frames', slot: 'cards', items: [
-      ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
+      ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_cork', 'Corkboard', 60, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
       ['fr_gold', 'Gilt frames', 2900, 3], ['fr_case', 'Museum case, lit', 20000, 5] ] },
-    { cat: 'trophy', n: 'Trophy display', slot: 'shelf', items: [
-      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
+    { cat: 'trophy', n: 'Trophy display', slot: 'trophy', items: [
+      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_crate', 'Milk-crate stack', 85, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
       ['tr_wall', 'Trophy wall', 7500, 4], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
-      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_neon', 'Neon "180" sign', 300, 1],
-      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6] ] }
+      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 300, 1],
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
   ];
-  const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {};
-  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art], i) => { const x = Object.freeze({ id, cat: C.cat, n, price, minStage, slot: C.slot, asset: A(id), included: i === 0, comes: i > 0 && price === 0, art: art === true });
-    ITEMS.push(x); BY[id] = x;  if (i === 0) DEFAULT[C.slot] = id; }); });
+  /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
+     [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
+     the name (Producer 30 Nov: use the art's name). Paints are colours from Director's slots.json, drawn with Director's wall shader. */
+  const KIT = { db_fresh: ['board_club_bristle', 'Club bristle board'], db_blade: ['board_pro_blade', 'Pro blade board'], db_gold: ['board_championship', 'Championship board'],
+    su_foam: ['surround_black_rubber', 'Black rubber surround'], su_cabinet: ['surround_heritage_oak', 'Heritage oak surround'], su_carbon: ['surround_black_walnut', 'Black walnut surround'],
+    oc_mat: ['oche_rubber_mat', null], oc_raised: ['oche_raised', 'Raised oche'], oc_carpet: ['oche_pro_mat', 'Pro oche mat'],
+    li_clamp: ['light_warm_spot', 'Warm spotlight'], li_arm: ['light_studio_bar', 'Studio light bar'], li_halo: ['light_led_ring', 'LED ring light'],
+    pl_fern: ['plant_fern', null], pl_monstera: ['plant_monstera', null], pl_nikau: ['plant_palm', 'Statement palm'],
+    ru_stripe: ['rug_charcoal_weave', 'Charcoal weave rug'], ru_wool: ['rug_premium_wool', 'Premium wool rug'], ru_flag: ['rug_heritage_pattern', 'Heritage rug'], ru_crest: ['rug_bullseye', 'Bullseye rug'],
+    fr_black: ['frame_matte_black', 'Matte black frames'], fr_oak: ['frame_solid_oak', 'Solid oak frames'], fr_gold: ['frame_brushed_gold', 'Brushed gold frames'], fr_case: ['frame_champion', 'Champion frames'],
+    tr_shelf: ['trophy_timber_shelf', 'Timber shelf'], tr_rack: ['trophy_walnut_case', 'Walnut case'], tr_glass: ['trophy_lit_cabinet', 'Lit cabinet'], tr_hall: ['trophy_champion_case', 'Champion case (comes with the mansion)'],
+    wd_poster: ['deco_oche_photo', 'Framed oche photo'], wd_scarf: ['deco_pennant', 'Club pennant'], wd_clock: ['deco_darts_clock', 'Darts clock'], wd_neon: ['deco_neon_bullseye', 'Neon bullseye'] };
+  const PAINT = { pa_white: ['linen_white', [236, 228, 214], 'Linen white'], pa_green: ['heritage_sage', [150, 166, 132], 'Heritage sage'], pa_navy: ['midnight_navy', [46, 58, 86], 'Midnight navy'], pa_feature: ['feature_terracotta', [150, 66, 38], 'Terracotta feature wall'] };
+  const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
+  // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
+  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null });
+    ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
   let HOME = null; const useHome = H => { HOME = H; return API; };
@@ -59,12 +74,21 @@
   function stateOf(c) { if (!c.home || typeof c.home !== 'object') c.home = {}; const h = c.home;
     const t = Number.isInteger(h.tier) && h.tier >= 0 && h.tier <= 6 ? h.tier : (Number.isInteger(h.stage) && h.stage >= 0 && h.stage <= 6 ? h.stage : 0); h.tier = t; h.stage = t;
     h.owned = Array.isArray(h.owned) ? [...new Set(h.owned.filter(x => typeof x === 'string' && x.length < 40))] : [];
-    const eq = h.equipped && typeof h.equipped === 'object' && !Array.isArray(h.equipped) ? h.equipped : {}; h.equipped = {};
-    Object.values(SLOTS).forEach(s => { const id = eq[s], x = BY[id]; h.equipped[s] = x && x.slot === s && (x.included || h.owned.includes(id)) ? id : DEFAULT[s]; });
+    // equipped: our slots are checked (owned or the default); any other key (another screen's, a newer version's) is kept as it is
+    const eq = h.equipped && typeof h.equipped === 'object' && !Array.isArray(h.equipped) ? h.equipped : {}; h.equipped = Object.assign({}, eq);
+    if (eq.walls && !eq.paint) h.equipped.paint = eq.walls; if (eq.floor && !eq.rug) h.equipped.rug = eq.floor; if (eq.shelf && !eq.trophy) h.equipped.trophy = eq.shelf; if (eq.plant && !eq.plant_floor && !eq.plant_shelf && BY[eq.plant]) h.equipped[BY[eq.plant].slot] = eq.plant;   // the first slot names (30 Nov 12:00-13:30 builds)
+    ['walls', 'floor', 'shelf', 'plant'].forEach(k => delete h.equipped[k]);
+    ALLSLOTS.forEach(s => { const id = h.equipped[s], x = BY[id]; h.equipped[s] = x && x.slot === s && (x.included || h.owned.includes(id)) ? id : DEFAULT[s]; });
     if (!Array.isArray(h.log)) h.log = []; migrate(h);
     ITEMS.forEach(x => { if (x.comes && t >= x.minStage && !h.owned.includes(x.id)) h.owned.push(x.id); });   // comes with the stage
+    setPrize(c, h);
     return h; }
   const owns = (h, x) => x.included || h.owned.includes(x.id);
+  // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
+  // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
+  function setPrize(c, h) { try { const C4 = root.TC_CARDS4 || (typeof TC_CARDS4 !== 'undefined' ? TC_CARDS4 : null); if (!C4 || !C4.houseSet || h.owned.includes('wd_setcard')) return;
+      const sid = C4.houseSet(); if (!sid) return; const live = new Set(C4.live()); const need = C4.CARDS.filter(x => x.set === sid && live.has(x.id)); if (!need.length) return;
+      const own = (typeof save !== 'undefined' && save && save.tc && save.tc.own) || {}; if (need.every(x => own[x.id])) { h.owned.push('wd_setcard'); h.log.push({ week: c.circuit ? c.circuit.week : null, what: BY.wd_setcard.n, price: 0, item: 'wd_setcard', from: 'set:' + sid }); } } catch (e) {} }
   // tc/home.js's first interior ladders (board, lighting, cabinet) are superseded by this catalogue: steps a tester bought become owned
   // catalogue items, free, once (the car stays in tc/home.js). The mansion's trophy hall comes with stage 7.
   const LEGACY = { board: [null, 'su_cabinet', 'su_led', 'db_stage'], lighting: [null, 'li_clamp', 'li_arm', 'li_truss'], cabinet: [null, 'tr_shelf', 'tr_glass', 'tr_wall', 'tr_hall'] };
@@ -80,8 +104,9 @@
     if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
+    if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
     const spend = Math.floor(c.bank) - r.rs;
-    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips') };
+    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= x.price; h.owned.push(x.id); h.equipped[x.slot] = x.id; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
     return { ok: true, charged: x.price, equipped: x.id, bank: c.bank }; }
@@ -91,11 +116,23 @@
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: h.equipped[C.slot],
-      items: C.items.map(([id]) => BY[id]).filter(x => (opt && opt.all) || hasArt(x)).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: h.equipped[x.slot] === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price, why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
   const scene = c => { const h = stateOf(c); return Object.fromEntries(Object.entries(h.equipped).map(([s, id]) => [s, (hasArt(BY[id]) ? BY[id] : BY[DEFAULT[s]]).asset])); };   // art pulled: the default shows, ownership kept
-  const API = { CATS: CATS.map(C => C.cat), SLOTS, ITEMS, BY, DEFAULT, stateOf, buy, equip, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
-  if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOMEITEMS = API;
+  // a reward item (a card set's prize): owned for free, once; never sold
+  function grant(c, id, src) { const h = stateOf(c), x = BY[id]; if (!x || !x.reward) return { ok: false, why: 'Not a reward item' }; if (h.owned.includes(id)) return { ok: true, already: true };
+    h.owned.push(id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: 0, item: id, from: src || 'reward' }); return { ok: true, granted: id }; }
+  /* Engine's hub (eng-s4-screens tc/s4homeslots.js) reads window.TOPS_HOMECAT: {id, slot, name, price, minStage (1-7), asset, kit, rgb,
+     category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
+     defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
+  const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
+    category: x.cat, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
+  // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
+  function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
+  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, homecat, buyCosmetic, stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
+    try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
+    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { root.TOPS_HOME.buyCosmetic = buyCosmetic; } catch (e) {} }
 })(this);
