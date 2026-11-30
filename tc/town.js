@@ -1017,7 +1017,11 @@ window.TOPS_TOWN_SCENE={mount};
   /* Producer 30 Nov 10:06 (Hayden's playtest): the house hub is the S4 landing; the street is hidden behind its own flag (?town=1, kept in
      tops_town). Off: no landing, no Town button, nothing opens it unasked. The code, the art and every Career path stay (the TAB, home
      purchases and money all have their own screens off the street). */
-  const TOWN_ON = (() => { try { const q = new URLSearchParams(location.search).get('town'); if (q === '1' || q === '0') localStorage.setItem('tops_town', q); return localStorage.getItem('tops_town') === '1'; } catch (e) { return false; } })();
+  /* LAUNCH (Producer 1 Dec, Hayden's new career landed on the street): Season 4 is live, so the street is hidden for everyone. A tester's old
+     tops_town='1' is dropped and never read; ?town=1 shows the street for that page load only (QA), it is not kept. */
+  const TOWN_ON = (() => { try { const q = new URLSearchParams(location.search).get('town');
+    if (window.TOPS_LAUNCH) { try { localStorage.removeItem('tops_town'); } catch (e) {} return q === '1'; }
+    if (q === '1' || q === '0') localStorage.setItem('tops_town', q); return localStorage.getItem('tops_town') === '1'; } catch (e) { return false; } })();
   let wasOpen = false, landed = false;
   if (TOWN_ON) setInterval(() => { try { const a = app(), vis = !!a && !a.hidden;
     if (held) return;   /* a held start is on its way: the match, not the street */
