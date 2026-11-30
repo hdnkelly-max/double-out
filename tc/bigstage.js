@@ -303,18 +303,21 @@
       + `<span class="bar"></span><div class="who"><span class="nm">${esc(P.nm)}${P.code ? `<span class="cc">${P.code}</span>` : ''}</span>${P.nn ? `<span class="nn">${esc(P.nn)}</span>` : ''}</div>`
       + `<div class="stat"><span class="rk">${esc(P.rk)}</span><span class="av"><small>${P.ak}</small>${esc(P.avg)}</span></div></div>`; }
   // play a list of straps (['p'], ['o'] or ['p', 'o']) inside a host over ms: each wipes in (380 ms), holds, wipes out (260 ms)
-  function playStraps(hostEl, sd, list, ms) {
+  function playStraps(hostEl, sd, list, ms, before) {
     list = (list || []).filter(w => sd && sd[w]); if (!list.length) return; const per = ms / list.length;
-    list.forEach((w, i) => setTimeout(() => { if (!hostEl.isConnected) return; const old = hostEl.querySelector('.lt:not(.gone)'); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 270); }
+    list.forEach((w, i) => setTimeout(() => { if (!hostEl.isConnected) return; if (before) before(); const old = hostEl.querySelector('.lt:not(.gone)'); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 270); }
       hostEl.insertAdjacentHTML('beforeend', strapHTML(sd, w)); LOG('s4_bs_strap', { who: w, rk: sd[w].rk, avg: sd[w].avg, skin: sd.skin });
       if (i === list.length - 1) setTimeout(() => { const e = hostEl.querySelector('.lt:not(.gone)'); if (e && hostEl.isConnected) e.classList.add('gone'); }, Math.max(400, per - 300)); }, i * per + (i ? 0 : 250)));
   }
   // the Tour floor: no cut, so the straps play alone at the foot of the player's pane (no taps taken: pointer-events none)
   function strapsAlone(sd, stop) {
     const P = pane(); if (!P || !sd) return Promise.resolve('nopane'); const e = document.createElement('div'); e.id = 'bsStrap';
-    Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.clip + 'px' }); document.body.appendChild(e);
-    const ms = 4200 * (+window.TOPS_BS_SLOW || 1); playStraps(e, sd, ['p', 'o'], ms);
-    let n = 0; return new Promise(r => { const t0 = performance.now(), iv = setInterval(() => { const s = stop(); if (!s && ++n % 6 === 0) { const c = clipH(P); if (c !== P.clip) { P.clip = c; e.style.height = c + 'px'; } }   // the bug can fade in after the strap: keep clear of it if (s || performance.now() - t0 > ms + 300) { clearInterval(iv); if (s) { e.remove(); r('stop'); return; } e.classList.add('out'); setTimeout(() => e.remove(), 270); r('end'); } }, 60); });   // a pull: gone at once, no fade
+    Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px' }); document.body.appendChild(e);
+    // the foot is the pane's clip or the score bug's top edge, whichever is higher: the bug can still be sliding in when the straps start
+    const fit = () => { let h = clipH(P); try { const g = document.querySelector('.s4bug'); if (g && getComputedStyle(g).display !== 'none') { const q = g.getBoundingClientRect(); if (q.height > 20 && q.top > P.y + 80) h = Math.min(h, Math.round(q.top - P.y) - 4); } } catch (x) {} if (h !== P.clip) { P.clip = h; e.style.height = h + 'px'; } };
+    P.clip = -1; fit();
+    const ms = 4200 * (+window.TOPS_BS_SLOW || 1); playStraps(e, sd, ['p', 'o'], ms, fit);
+    let n = 0; return new Promise(r => { const t0 = performance.now(), iv = setInterval(() => { const s = stop(); if (!s && ++n % 3 === 0) fit();   /* the bug can fade in after the strap: keep clear of it */ if (s || performance.now() - t0 > ms + 300) { clearInterval(iv); if (s) { e.remove(); r('stop'); return; } e.classList.add('out'); setTimeout(() => e.remove(), 270); r('end'); } }, 60); });   // a pull: gone at once, no fade
   }
 
   /* ---------- 1 the walk-on: 2 cuts in the camera pane while the walk-on plays, then back to the player ---------- */
@@ -384,7 +387,8 @@
     const t0 = performance.now(); let n0 = -1, aim = null; try { if (live()) { n0 = S.log ? S.log.length : -1; const me0 = S.p[S.cur]; const a = me0 && me0.ai ? S.aiAim : S.aim; if (a) aim = { x: +a.x, y: +a.y }; } } catch (e) {}
     const t1 = performance.now(), r = _land.apply(this, arguments), t2 = performance.now();
     try { if (n0 >= 0 && S.log && S.log.length > n0) { const L = S.log[S.log.length - 1]; if (REC.leg !== L.leg) { REC.leg = L.leg; REC.darts.length = 0; }
-      REC.darts.push({ x: L.x, y: L.y, hit: L.hit, player: L.player, dart: L.dart, aim }); if (REC.darts.length > 30) REC.darts.shift(); } } catch (e) {}
+      const ex = Math.abs(+x - L.x) <= .051 && Math.abs(+y - L.y) <= .051;   /* the log rounds to 0.1 mm: keep the exact point the game scored, so a dart on a wire stays on its side */
+      REC.darts.push({ x: ex ? +x : L.x, y: ex ? +y : L.y, hit: L.hit, player: L.player, dart: L.dart, aim }); if (REC.darts.length > 30) REC.darts.shift(); } } catch (e) {}
     const ms = (t1 - t0) + (performance.now() - t2); COST.n++; COST.ms += ms; if (ms > COST.max) COST.max = ms;   // Big Stage's own cost per dart (the perf gate reads it)
     return r; }; }
 
