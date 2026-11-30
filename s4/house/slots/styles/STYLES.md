@@ -22,4 +22,12 @@ A style is an alternate FINISHED plate for a stage, rendered from the same camer
 
 A style is the whole finished room: when one is active the plate is the style plate everywhere (floor included), so `tools/plates.py` starts from the style plate instead of band-swapping. Known P2: a small dark wedge in the top-right corner of flat_scandi (alignment fill).
 
-Stages 3-4 follow in the same format.
+## Stage 3 (villa)
+| Id | Label | Plate | Look |
+|---|---|---|---|
+| st_default | Painted villa | bare/home_bare_villa.webp | cream walls, rimu dado (paint options) |
+| st_coastal | Coastal | styles/villa_coastal.webp | sand-white walls, blue-grey dado, whitewashed beams, limed oak floor |
+
+A second villa style is coming. "Heritage green" was rendered and held back: it is almost the bungalow's default room, which would flatten the move up.
+
+Stage 4 follows in the same format.

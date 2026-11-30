@@ -38,5 +38,19 @@
    "plate": "styles/flat_loft.webp",
    "paintable": false
   }
+ ],
+ "3": [
+  {
+   "id": "st_default",
+   "label": "Painted villa",
+   "plate": "bare/home_bare_villa.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_coastal",
+   "label": "Coastal",
+   "plate": "styles/villa_coastal.webp",
+   "paintable": false
+  }
  ]
 }
