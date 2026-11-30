@@ -45,3 +45,8 @@ Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items y
 - **Phone marker:** the pool table and couch no longer hide the phone, so the marker stays on the plate's phone. Only items with `covers_phone: true` in library.json (home bar, TV stand) move it onto the item, using the plate box above.
 - Sheets re-rendered: `sheets/big-ticket-styles-wide.jpg`, `sheets/big-ticket-styles-tall.jpg`.
 - Open P2s: faint marble reflections under the home bar (Gallery white) and jukebox (Midnight lacquer); player contact shadow a little firmer (the home-poses spec already asks for alpha .55).
+
+## r6 (Producer 21:38: arcade/trophy cabinet off the window and dartboard)
+- The tall items only sit off the window and board when they use the corner spot. If they use the shared `feature` anchor (x .285) they land on the window, right beside the board. That is the bug in the live frames.
+- `slots.json` now gives every stage an explicit **`feature_corner`**: x .79, y = that stage's wall base, h_max .34, w_max .13, and the floor plant moves to x .37 while a corner item is in. Engine: any library item with `corner: true` (ft_arcade, ft_jukebox, ft_pinball, ft_beerfridge, ft_trophycab) must use `feature_corner`, never `feature`.
+- Checked with the full wall kit (card wall, trophy shelf, deco) and the player at the r3 home-pose spot (x .635, h .50): `sheets/big-ticket-corner-r6.jpg`. Nothing overlaps the window, board, cards, trophy shelf or player.
