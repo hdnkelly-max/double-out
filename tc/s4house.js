@@ -86,13 +86,47 @@
         const bx = k === 'shelf' || k === 'cards' ? (b[0] + b[2]) / 2 : b[xi];   /* the trophy unit and the card wall: top centre (clear of each other and of the Practice label at 360) */
         out[k] = { lr: k === 'shelf', x: +(bx + o[0]).toFixed(4), y: +(b[yi] + o[1]).toFixed(4), c: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], gr: [(b[2] - b[0]) * .59, (b[3] - b[1]) * .59], box: b }; });
       return out; } catch (e) { return null; } }
+  /* ---------- at home: the player relaxed in the room (Director s4/house/home-poses r3; Producer 22:15) ----------
+     A pose per visit (beer or cuppa, relaxed if a prop pose can't render), V.homeShot draws the whole figure; here it is graded to the room's
+     light (Director room_light.json: tint x gain, a warm key from the window on the left, floor bounce on the legs), the contact shadow is
+     baked under the feet (mansion: a faint floor reflection), and it stands at Director's spot: feet x .635, y .945, .50 of the plate tall,
+     right of the dartboard and below the card wall on every stage (a guard nudges it right if a board or card wall ever reaches it). */
+  const RL = { 1: [[1.348, 1.003, .65], .845, [1.459, 1.121, .42], .16, [1.839, .839, .323]], 2: [[1.132, 1.039, .829], .94, [1.353, 1.081, .566], .16, [1.725, .92, .355]],
+    3: [[1.394, 1.018, .588], .891, [1.255, 1.046, .699], .16, [1.85, .9, .25]], 4: [[1.312, 1.006, .682], .896, [1.178, 1.041, .781], .16, [1.689, .923, .388]],
+    5: [[1.381, 1.011, .608], .82, [1.386, 1.136, .477], .16, [1.848, .882, .27]], 6: [[1.22, 1.005, .774], 1.035, [1.354, 1.075, .571], .28, [1.539, .955, .506]],
+    7: [[1.374, 1.026, .601], .82, [1.376, 1.147, .477], .16, [1.674, .932, .395]] };
+  const HPOSES = ['beer', 'cuppa']; let POSE = null; const FIGC = new Map();
+  function homeFig(tier, inside) { let s = null; const look = save.look, nm = save.name || 'You', lv = career().tier | 0;
+    try { if (V.homeShot) { s = V.homeShot(look, nm, lv, POSE); if (!s && POSE !== 'relaxed') s = V.homeShot(look, nm, lv, 'relaxed'); } } catch (e) { s = null; }
+    if (!s || !s.url) return Promise.resolve(null); const key = s.url.length + ':' + s.url.slice(-48) + '|' + (inside ? tier : 'out');
+    if (FIGC.has(key)) return FIGC.get(key);
+    const pr = new Promise(res => { const im = new Image(); im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight, mans = inside && tier === 6, pad = Math.round(h * (mans ? .2 : .04));
+      const c = document.createElement('canvas'); c.width = w; c.height = h + pad; const x = c.getContext('2d');
+      const f = document.createElement('canvas'); f.width = w; f.height = h; const y = f.getContext('2d'); y.drawImage(im, 0, 0);
+      const L = inside && RL[tier + 1]; if (L) { const id = y.getImageData(0, 0, w, h), d = id.data, [ti, ga, ky, ks, bo] = L;
+        for (let j = 0; j < h; j++) { const yb = Math.max(0, Math.min(1, (j / h - .7) / .3)); for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; if (!d[o + 3]) continue; const xs = 1 - i / Math.max(1, w - 1);
+          for (let ch = 0; ch < 3; ch++) d[o + ch] = Math.max(0, Math.min(255, d[o + ch] * ti[ch] * ga * (1 + ks * xs * (ky[ch] - 1) + .10 * (xs - .5)) * (1 + .12 * yb * (bo[ch] - 1)))); } }
+        y.putImageData(id, 0, 0); }
+      if (inside) { const cx = w / 2, fy = h, ew = .84 * w; x.save(); x.filter = `blur(${Math.max(2, h * .006).toFixed(1)}px)`; x.fillStyle = 'rgba(12,7,4,.65)'; x.beginPath(); x.ellipse(cx, fy, ew / 2, h * .025, 0, 0, 7); x.fill();
+        x.fillStyle = 'rgba(12,7,4,.8)'; x.beginPath(); x.ellipse(cx, fy, ew * .32, h * .012, 0, 0, 7); x.fill(); x.restore();
+        if (mans) { x.save(); x.translate(0, 2 * h); x.scale(1, -1); x.globalAlpha = .12; x.drawImage(f, 0, 0); x.restore(); x.save(); x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, h, 0, h + .2 * h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, h + 1, w, pad); x.restore(); x.drawImage(f, 0, 0); } else x.drawImage(f, 0, 0); }
+      else x.drawImage(f, 0, 0);
+      c.toBlob(bl => res(bl ? { src: URL.createObjectURL(bl), ar: w / h, pad: pad / h, pose: s.pose } : null), 'image/webp', .9); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = s.url; });
+    FIGC.set(key, pr); if (FIGC.size > 6) FIGC.delete(FIGC.keys().next().value); return pr; }
+  // sets the figure on the room: Director's spot, nudged right of the board / card wall if either ever reaches it
+  function placeFig(tier, inside, n) { const f = document.querySelector('#rbApp .s4hh-me'); if (!f) return;
+    homeFig(tier, inside).then(o => { const g = document.querySelector('#rbApp .s4hh-me'); if (!g) return; if (!o) { if (n < 8) setTimeout(() => placeFig(tier, inside, n + 1), 900); return; }   /* the rig is still loading */ let x = .635; const H0 = .5, w = H0 * o.ar / 1.5;
+      try { const B = inside && window.TOPS_HSLOT && TOPS_HSLOT.boxes && TOPS_HSLOT.boxes(tier); if (B) { const top = .945 - H0; [B.board, B.cards].forEach(b => { if (b && top < b[3] + .01 && x - w / 2 < b[2] + .01) x = Math.max(x, b[2] + .01 + w / 2); }); } } catch (e) {}
+      g.classList.add('hp'); g.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); g.style.setProperty('--hr', (1 + o.pad).toFixed(4)); g.style.setProperty('--hb', o.pad.toFixed(4)); g.dataset.pose = o.pose || ''; g.src = o.src; g.hidden = false; }); }
   function house() {
     const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = kitSpots(tier) || hotFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
     /* Director's slot kit: the bare plate (painted if a paint is on) with the kit drawn over it; the baked plate until the kit file is in */
     const kp = IO !== 'ext' && window.TOPS_HSLOT && TOPS_HSLOT.plate ? TOPS_HSLOT.plate(id, tier) : null;
     const pl = kp ? kp.src : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
-    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
-    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), { stand: true, flight: save.flight || '' }), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
+    if (!document.querySelector('#rbApp .s4hh')) POSE = window.__s4homePose || HPOSES[Math.floor(Math.random() * HPOSES.length)];   /* QA: __s4homePose */   /* a new pose each time you come home (not a throw path) */
+    const homePose = typeof V !== 'undefined' && !!V.homeShot; if (homePose) setTimeout(() => placeFig(tier, IO !== 'ext', 0), 0);
+    let me = ''; try { V.preview(false); } catch (e) {} if (!homePose) try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
+    if (!me && !homePose) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), { stand: true, flight: save.flight || '' }), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc(); loadHot(id);
     /* Producer + ChatGPT (30 Nov, 9.2 plan, from Hayden's 'soft obvious clickable glow'): a 28 px marker beside each object (never over it)
        with a soft static warm glow behind it; a name beside the marker on your first two home visits (gone after 5 s or your first tap),

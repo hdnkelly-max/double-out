@@ -121,3 +121,8 @@
 #rbMenuSheet .s4rs-cf div{display:flex;gap:10px}
 #rbMenuSheet .s4rs-cf div button{flex:1;min-height:46px;border-radius:12px;font:700 15px/1 var(--body,inherit);border:1px solid rgba(255,255,255,.18);background:#22272b;color:#fff}
 #rbMenuSheet .s4rs-cf div button[data-yes]{background:#d7232d;border-color:#d7232d}
+/* at home (Director home-poses r3): the whole figure, feet at x .635 y .945, .50 of the plate tall; the image carries its shadow pad under the feet */
+#rbApp .s4hh-room .s4hh-me.hp{left:var(--hx,63.5%);bottom:calc(5.5% - 50% * var(--hb,0));height:calc(50% * var(--hr,1));filter:none;transition:left .24s ease,opacity .24s ease}
+#rbApp .s4hh-room.out .s4hh-me.hp{left:80%;bottom:4%;height:46%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+#rbApp .s4hh-room.cz .s4hh-me.hp{left:90%;opacity:0}   /* customising: he steps off to the right and fades (Director: to .35; fully out here because Customise zooms onto the slot, and the trophy shelf and corner piece sit where he steps to) */
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh-room .s4hh-me.hp{transition:none}}
