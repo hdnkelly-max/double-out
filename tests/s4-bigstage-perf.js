@@ -41,8 +41,8 @@ const LEVELS = (process.env.LEVELS || '0,6').split(',').map(Number), DSF = +(pro
     for (let i = 0; i < 3; i++) { await p.evaluate(() => { if (S && S.cur === 0 && !S.busy) { S.busy = true; land(gauss() * 15, -160 + gauss() * 15); } }); await p.waitForTimeout(900); }
     // CUTS=1: Big Stage cuts on demand through the opponent's window (crowd / stage shots back to back), so the cost of a cut being up is measured
     //  even when the match itself doesn't call one in 8 s (the Pub rarely does)
-    if (process.env.CUTS === '1' && /s4=1/.test(md) && !/bs=0/.test(md)) await p.evaluate(() => { const B = window.TOPS_BIGSTAGE; if (!B) return; const shots = ['crowd', 'mcStage', 'crowd', 'mcCrowd']; let i = 0;
-      const go = () => { if (i >= shots.length) return; B.cut({ shot: shots[i++], who: 'Caller', line: 'Big Mal to throw', ms: 1900 }).then(go, go); }; go(); });
+    if (process.env.CUTS === '1' && /s4=1/.test(md) && !/bs=0/.test(md)) await p.evaluate(async lv => { const B = window.TOPS_BIGSTAGE; if (!B) return; const room = lv >= 6 ? 'palace' : 'pub', ART = { pub: ['pub'], palace: ['palace', 'tour'] }[room]; try { await Promise.race([B.load(ART.map(a => 'crowd_' + a)), new Promise(r => setTimeout(r, 8000))]); } catch (e) {} const shots = ['crowd', 'crowd', 'crowd', 'crowd']; let i = 0;
+      const go = () => { if (i >= shots.length) return; B.cut({ shot: shots[i], crowd: room, seed: 7 + i++, who: 'Caller', line: 'Big Mal to throw', ms: 1900 }).then(go, go); }; go(); }, lv);
     const their = await frames(p, 8000);
     const aim = stat({ t: idle.t.concat(drag.t), rt: idle.rt.concat(drag.rt), cov: idle.cov + drag.cov, calls: (idle.calls + drag.calls) / 2, heap: drag.heap });
     rows.push({ level: lv, s4: md, aim, their: stat(their), pe: pe.slice(0, 2) }); await ctx.close();
