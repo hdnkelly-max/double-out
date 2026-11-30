@@ -92,3 +92,4 @@ Pose choice: `beer` and `cuppa` everywhere; add `lean` to the rotation; use `sit
 
 ## r8 polish: stubbie grip (QA P2)
 - Right-hand fingers curl 1.25 rad (was 1.05) and the thumb wraps .6 rad about its local Z (`RightHandThumb*`), so the fist closes round the stubbie neck instead of looking fused. Applied to beer, lean and sit; re-rendered h_beer, h_lean, h_sit (`jobs11.json`, `jobs12.json`).
+- r7b (ChatGPT r7 8.9 KEEP, 'clears the small and squashed concern'): hips 1.2% lower (y = feature.y + .09 − .088) so he settles into the cushion; mansion reflection on (glossy_floor).

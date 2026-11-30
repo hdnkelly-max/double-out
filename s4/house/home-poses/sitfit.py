@@ -22,7 +22,7 @@ if __name__=='__main__':
     for si in [0,3,5,6]:
         st=R.slots['stages'][si]; pick=dict(st['default']); pick.update(feature='ft_couch',cards='frame_dark_walnut'); R.lib['ft_couch'].update(x=.365,w_max=.41)
         room=R.C.compose(si,pick,R.slots,R.lib); L=R.room_light(room)
-        im=place_sit(room.copy(),L,.45,st['feature']['y']+.09-.10,.47,glossy=(si==6)).convert('RGB').resize((640,427)); ImageDraw.Draw(im).text((6,4),f'{si+1} sit on the couch',fill=(255,255,0)); tiles.append(im)
+        im=place_sit(room.copy(),L,.45,st['feature']['y']+.09-.088,.47,glossy=(si==6)).convert('RGB').resize((640,427)); ImageDraw.Draw(im).text((6,4),f'{si+1} sit on the couch',fill=(255,255,0)); tiles.append(im)
     S=Image.new('RGB',(1288,862),(16,16,20))
     for i,t in enumerate(tiles): S.paste(t,((i%2)*648,(i//2)*435))
     S.save('sitfit.jpg')
