@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796072746473";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796073569933";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15463,7 +15463,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.93';
+window.TOPS_VER='4.94';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -25645,7 +25645,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     el.querySelector('#rbMe').onclick = () => { tab = 'locker'; lk = 'load'; render(); };
     el.querySelector('#rbMenu').onclick = () => { const m = $id('rbMenuSheet'); if (m) { m.remove(); return; } const d = document.createElement('div'); d.id = 'rbMenuSheet'; d.className = 'rb-msheet'; d.innerHTML = `<button type="button" data-m="look">Edit look</button><button type="button" data-m="title">Main menu</button>`; el.appendChild(d);
       setTimeout(() => { const off = ev => { if (!d.isConnected) { document.removeEventListener('pointerdown', off, true); return; } if (!d.contains(ev.target) && ev.target.id !== 'rbMenu' && !ev.target.closest('#rbMenu')) { d.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
-      d.onclick = e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; d.remove(); if (k === 'title') { close(); try { if (window.TOPS_USERNAV) TOPS_USERNAV(showTitle); else showTitle(); } catch (x) {} }   /* BUG-MENU: the player's own Main menu, not the boot's */ else if (k === 'look') { close(); const b = $id('btnLook'); if (b) b.click(); } }; };
+      d.onclick = e => { const kb = e.target.closest && e.target.closest('[data-m]'), k = kb && kb.dataset.m; if (!k) return;   /* a tap on the row's text (a span inside the button) counts: the S4 sheet rebuilt Main menu with spans, so only the edge of the row worked */ d.remove(); if (k === 'title') { close(); try { if (window.TOPS_USERNAV) TOPS_USERNAV(showTitle); else showTitle(); } catch (x) {} }   /* BUG-MENU: the player's own Main menu, not the boot's */ else if (k === 'look') { close(); const b = $id('btnLook'); if (b) b.click(); } }; };
     return el;
   }
   function open(t) { if (resOn) return; const el = ensure(); if (S3 && (t === 'tonight' || t === 'season')) t = S3.home ? 'home' : 'circuit'; tab = t || tab; el.hidden = false; $id('rbBack').hidden = true; render(); }
@@ -30036,6 +30036,12 @@ body.s4m #s4bug{display:block}
 #friends.s4r .mp-col>div,#friends.s4r .mp-rec,#friends.s4r .mp-empty{border-radius:14px}
 #friends.s4r h2,#friends.s4r h3,#friends.s4r .mp-col b{font-family:var(--r-hd)!important;letter-spacing:.04em}
 #friends.s4r #btnOnJoin{border:1.5px solid #e1262d!important;color:#fff!important;background:rgba(225,38,45,.12)!important}
+
+/* launch: ways out of the menu sheet */
+#s4rScrim{position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.45)}
+#rbMenuSheet .s4r-hz{position:absolute;left:0;right:0;top:0;height:44px;touch-action:none;z-index:2;cursor:grab}
+#rbMenuSheet .s4r-x{position:absolute;top:6px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;z-index:3;padding:0;cursor:pointer}
+#rbMenuSheet .s4r-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 </style>
 <script>/* S4 older screens, set 1 (Experience wip/s4/redesign/set1, ChatGPT 9.3): Title, Login, Play online, Menu, built in by Engine behind the
    S4 test flag (?s4=1). The look only: every button is the game's own element (moved or restyled), so data, actions and flows are unchanged.
@@ -30138,7 +30144,32 @@ body.s4m #s4bug{display:block}
     d.addEventListener('click', e => { const t = e.target.closest('[data-s4k],[data-s4m]'); if (!t) return; e.stopPropagation();
       if (t.dataset.s4k) { const o = $id(t.dataset.s4k); if (o) o.click(); const on = !o || o.getAttribute('aria-pressed') !== 'false'; t.setAttribute('aria-checked', on); t.querySelector('small').textContent = on ? 'On' : 'Off'; return; }
       const go = { lesson: 'btnLesson', credits: 'btnCredits', google: 'tlIn' }[t.dataset.s4m]; d.remove(); const b = $id(go); if (b) b.click(); else if (t.dataset.s4m === 'google') { const g = $id('btnGoogle'); if (g) g.click(); } }); }
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbMenu')) setTimeout(() => { try { sheet(); } catch (x) { console.warn('s4 set1 menu', x); } }, 0); }, true);
+  /* LAUNCH (Producer 1 Dec, Hayden stuck on the sheet): a way out. A visible X top-right, a tap on the dimmed area above, a swipe down on the
+     handle, Escape and the browser's Back all close it; opening it adds one history step that closing by any other way takes back. */
+  function exits(d) { const host = d.parentNode; if (!host || d.dataset.s4x) return; d.dataset.s4x = '1';
+    const scrim = document.createElement('div'); scrim.id = 's4rScrim'; scrim.setAttribute('aria-hidden', 'true'); host.insertBefore(scrim, d);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 's4r-x'; x.setAttribute('aria-label', 'Close menu'); x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; d.prepend(x);
+    const hz = document.createElement('div'); hz.className = 's4r-hz'; d.prepend(hz);
+    let pushed = false, popping = false; try { history.pushState({ s4sheet: 1 }, ''); pushed = true; } catch (e) {}
+    const shut = () => { if (d.isConnected) d.remove(); };
+    const done = () => { document.removeEventListener('keydown', key, true); window.removeEventListener('popstate', pop); scrim.remove(); if (pushed && !popping) { pushed = false; try { if (history.state && history.state.s4sheet) history.back(); } catch (e) {} } };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } };
+    const pop = () => { popping = true; pushed = false; shut(); };
+    document.addEventListener('keydown', key, true); window.addEventListener('popstate', pop);
+    new MutationObserver((m, o) => { if (!d.isConnected) { o.disconnect(); done(); } }).observe(host, { childList: true });
+    scrim.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); shut(); }, true); x.addEventListener('click', e => { e.stopPropagation(); shut(); });
+    let y0 = null, dy = 0, t0 = 0;
+    const begin = (y, ts) => { y0 = y; dy = 0; t0 = ts; d.style.transition = 'none'; }, move = y => { if (y0 == null) return; dy = Math.max(0, y - y0); d.style.transform = 'translateY(' + dy + 'px)'; };
+    const end = ts => { if (y0 == null) return; const fast = dy / Math.max(1, ts - t0) > .5; y0 = null; d.style.transition = 'transform .18s ease'; if (dy > 70 || (fast && dy > 24)) { d.style.transform = 'translateY(110%)'; setTimeout(shut, 160); } else { d.style.transform = ''; } };
+    /* touch events with preventDefault (the sheet scrolls, and iOS can cancel a pointer drag into a scroll); the mouse uses pointer events */
+    hz.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.timeStamp); }, { passive: true });
+    hz.addEventListener('touchmove', e => { if (y0 == null) return; if (e.cancelable) e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
+    hz.addEventListener('touchend', e => end(e.timeStamp)); hz.addEventListener('touchcancel', e => end(e.timeStamp));
+    hz.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; begin(e.clientY, e.timeStamp); try { hz.setPointerCapture(e.pointerId); } catch (x) {} });
+    hz.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientY); });
+    hz.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(e.timeStamp); });
+ }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbMenu')) setTimeout(() => { try { sheet(); const d = $id('rbMenuSheet'); if (d) exits(d); } catch (x) { console.warn('s4 set1 menu', x); } }, 0); }, true);
   // a page that opens on one of these screens
   setTimeout(() => { try { const t = $id('title'); if (t && !t.hidden) title(); const l = $id('login'); if (l && !l.hidden) login(); } catch (e) {} }, 0);
   window.TOPS_S4SET1 = { title, login, online, sheet };
@@ -33069,7 +33100,7 @@ body.s4m #s4bug{display:block}
   const obs = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(obs, 600); new MutationObserver(() => add(0)).observe(app, { childList: true }); };
   obs(); window.TOPS_S4RESET = { reset };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
 <style>/* S4 outside view (Career): the "Fix up outside" button on the Outside picture; the sheet reuses Engine's .s4hs-sh styles */
 #rbApp .s4hh-room.out .s4xo-btn{position:absolute;left:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(235,211,163,.55);border-radius:22px;background:rgba(15,16,19,.86);color:#fff;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(235,211,163,.25)}
 #rbApp .s4hh-room.out .s4xo-btn b{font-weight:800}
@@ -33299,7 +33330,7 @@ body.s4m #s4bug{display:block}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
+</script>
 <style>/* S4 polish (Experience builds): document-level styles for tc/s4polish.js, behind ?s4=1 (every rule is scoped to an .s4r screen) */
 #friends.s4r .s4p-name{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 6px 0 16px;border-radius:14px;background:var(--r-card,#14161b);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
 #friends.s4r .s4p-name .k{font:800 10.5px/1 var(--r-hb);letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;flex:none}
