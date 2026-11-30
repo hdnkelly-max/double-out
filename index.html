@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796023819525";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796024054792";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.65';
+window.TOPS_VER='4.66';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -32555,6 +32555,7 @@ body.s4m #s4bug{display:block}
    An "Outside repairs" button on the Outside view opens a sheet (Engine's sheet styles, reused) with the outside jobs: TOPS_HOME.repairs(c,
    {view:'ext'}) and repair(c, id, {tonight}) - one job, one charge, the tour reserve and tonight's entry kept. A fix cross-fades the
    picture from before to after. Engine's own files are untouched: this module finds the hub's outside picture and swaps its source.
+   Slice 2: outside customise in Engine's sheet (see 'slice 2' below).
    Stages without Director's exterior yet (Lifestyle, Beach, Mansion) keep today's picture. */
 (function () {
   'use strict';
@@ -32649,7 +32650,9 @@ body.s4m #s4bug{display:block}
   // ---------- the hub: swap the Outside picture for the composite ----------
   const CACHE = new Map(); let BUSY = 0;
   const stateKey = (t, fixed, pk) => t + '|' + [...fixed].sort().join(',') + '|' + JSON.stringify(pk);
-  async function picture(t, prev) { const fixed = fixedSet(t), pk = picks(t, prev), k = stateKey(t, fixed, pk); if (CACHE.has(k)) return CACHE.get(k);
+  async function picture(t, prev) { const fixed = fixedSet(t), pk = picks(t, prev);
+    if (prev && prev.id) { try { const g = H().gateOf(career(), prev.id, prev.slot); if (g && g.jobs) g.jobs.forEach(j => fixed.add(j)); } catch (e) {} }   /* a preview shows what Fix + buy gives */
+    const k = stateKey(t, fixed, pk); if (CACHE.has(k)) return CACHE.get(k);
     const p = render(t, fixed, pk).then(c => c ? c.toDataURL('image/jpeg', .9) : null).catch(() => null); CACHE.set(k, p); if (CACHE.size > 12) CACHE.delete(CACHE.keys().next().value); return p; }
   const tierNow = () => { try { return H().view(career()).tier; } catch (e) { return -1; } };
   async function paint(opts) { const room = document.querySelector('#rbApp .s4hh-room.out'); if (!room) return; const t = tierNow(); if (!man(t)) return;
@@ -32697,12 +32700,35 @@ body.s4m #s4bug{display:block}
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) TOPS_S4HOUSE.toast(m); } catch (e) {} }
   function stamp() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
   function refreshStrip() { try { const e = document.querySelector('#rbApp .s4hh-strip .cond'), cd = H().condition(career()); if (e && cd) e.textContent = cd.total ? ' · ' + cd.word + ' ' + cd.done + '/' + cd.total : ''; } catch (x) {} }
+  /* ---------- slice 2: outside customise in Engine's sheet ----------
+     Engine's sheet already has the outside groups (GROUPS_EXT, slots ext_*) and opens them from the Outside view once outside items are
+     drawn (extReady). Career makes them drawn: each outside catalogue item with Director's option is set as art; its tile gets Director's
+     sprite (added to Engine's kit library under 'ext:<option>', pointing at s3/town/art/home/ext) or the paint colour; the catalogue rows
+     carry them (TOPS_HOMECAT, wrapped). Tapping a tile previews it on the outside picture; buying uses Career's rules (Fix + buy, a new
+     fence or path replaces the broken one). */
+  const SPRITE = { door: 1, fence: 1, letterbox: 1, garden: 1, porch: 1, lights: 1, feature: 1 };
+  const optRgb = o => { for (const S of MAN) { if (o[0] === 'colour' && S.paints && S.paints[o[1]]) return S.paints[o[1]]; if (o[0] === 'path' && S.path_finishes && S.path_finishes[o[1]]) return S.path_finishes[o[1]]; } return null; };
+  const thumb = o => o[0] === 'fence' ? 'fence_' + o[1] : o[1];
+  let WRAPPED = false;
+  function enable() { const HI = I(); if (!HI || !HI.XKIT) return false;
+    if (!WRAPPED) { try { const base = Object.getOwnPropertyDescriptor(window, 'TOPS_HOMECAT'), get = base && base.get; if (get) { Object.defineProperty(window, 'TOPS_HOMECAT', { configurable: true, get: () => get().map(r => { const o = HI.XKIT[r.id]; if (!o) return r; return Object.assign({}, r, SPRITE[o[0]] ? { kit: 'ext:' + thumb(o) } : { rgb: optRgb(o) }); }) }); WRAPPED = true; } } catch (e) {}
+      try { HI.setArt(Object.keys(HI.XKIT)); } catch (e) {} }
+    try { const K = window.TOPS_HSLOT && TOPS_HSLOT.kit && TOPS_HSLOT.kit(); if (K && K.lib && !K.lib['ext:door_red']) Object.values(HI.XKIT).forEach(o => { if (SPRITE[o[0]]) K.lib['ext:' + thumb(o)] = { file: '../ext/' + thumb(o) + '.webp', view: 'ext' }; }); } catch (e) {}
+    return WRAPPED; }
+  // the tile you're on previews on the picture (Engine's sheet draws the inside only); closing the sheet shows what you have
+  let PREV = null;
+  function onSheetClick() { setTimeout(() => { const sh = document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)'); if (!sh || !document.querySelector('#rbApp .s4hh-room.out')) return; enable();
+      const t = sh.querySelector('.rw [data-it][aria-selected="true"]'), slot = (sh.querySelector('.sl [data-sl][aria-selected="true"]') || sh.querySelector('[data-gp][aria-selected="true"]') || {}).dataset;
+      const HI = I(), id = t ? t.dataset.it || null : null, it = id && HI && HI.BY[id], sl = it ? it.slot : (slot && (slot.sl || null));
+      PREV = t && sl && sl.indexOf('ext_') === 0 ? { slot: sl, id } : null; paint({ prev: PREV }); }, 0); }
+  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#rbApp .s4hs-sh:not(.s4xo-sh)')) onSheetClick(); }, true);
   // the hub re-renders its own HTML: watch for the Outside view and paint it (cheap: the composite is cached by state)
   let MO = null, RAF = 0;
-  function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint(); if (!room && SH) closeSheet(); }); }); MO.observe(app, { childList: true, subtree: true }); }
-  const boot = () => { watch(); if (!MO) setTimeout(boot, 800); };
+  function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; enable(); const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint({ prev: PREV }); if (!room && SH) closeSheet();
+      if (PREV && !document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)')) { PREV = null; paint(); } }); }); MO.observe(app, { childList: true, subtree: true }); }
+  const boot = () => { watch(); enable(); if (!MO || !WRAPPED) setTimeout(boot, 800); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN };
+  window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();
 </script>
 <style>/* S4 polish (Experience builds): document-level styles for tc/s4polish.js, behind ?s4=1 (every rule is scoped to an .s4r screen) */
@@ -35893,6 +35919,11 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
       setTimeout(() => { S.on = false; S.end = null; document.documentElement.classList.remove('s4cash'); try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt } })); } catch (e) {} }, RM() ? 150 : 450); };
     const skip = () => finish('tap');
     S.end = finish;
+    /* ChatGPT P1: the result screen going (Continue) ends it all at once: no coin, pill or timer carries into the next screen */
+    const gone = () => { const a = $id('rbApp'); return !cashEl.isConnected || !a || a.hidden || !a.classList.contains('rb-resmode'); };
+    const kill = () => { if (!gone()) return; mo.disconnect(); if (!done) finish('gone'); const p2 = $id('s4cBank'); if (p2) p2.remove(); if (layer) layer.remove(); };
+    const mo = new MutationObserver(kill); if (app) mo.observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
+    timers.push(setTimeout(() => mo.disconnect(), 6000));
     if (RM() || !bankEl || !app || app.hidden) { finish('still'); return; }
     setCash(0); setBank(bankFrom);
     document.addEventListener('pointerdown', skip, true);
@@ -35930,7 +35961,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     const amt = num(c.textContent); seen = c; if (!(amt > 0)) return;
     const to = bankNow();
     // start from nothing straight away (no flash of the full prize before the count), unless reduced motion shows the end at once
-    if (!RM()) { c.textContent = '+$0'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }
+    if (!RM()) { c.textContent = '+$–'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }   // ChatGPT P1: a dash, not $0, until the count starts
     clearTimeout(pend); pend = setTimeout(() => { pend = 0; if ($id('rbRCash') === c && c.isConnected) run(c, amt, to); else { c.textContent = '+' + money(amt); const be = $id('rbBank'); if (be) be.textContent = money(to); done0(); } }, 350);
   } catch (e) { console.warn('s4 cash', e); } }
   let pend = 0; const done0 = () => { try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt: 0 } })); } catch (e) {} };
@@ -35997,7 +36028,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     const had = (b0.avg || 0) > 0;   // a first-ever match has nothing to beat
     if (!had) return out;
     if (me.bestLeg && me.bestLeg < 99 && me.bestLeg < (b0.leg || 99)) out.push({ k: 'leg', t: 'Best leg', v: me.bestLeg + ' darts', was: b0.leg < 99 ? b0.leg + ' darts' : '' });
-    const a = avgOf(me); if (me.darts >= 9 && a > (b0.avg || 0) + .049) out.push({ k: 'avg', t: 'Average', v: a.toFixed(1), was: (b0.avg || 0).toFixed(1), cell: /^Average/i });
+    const a = avgOf(me); if (me.darts >= 9 && +a.toFixed(1) > +(b0.avg || 0).toFixed(1))   /* as shown, one decimal (ChatGPT P1) */ out.push({ k: 'avg', t: 'Average', v: a.toFixed(1), was: (b0.avg || 0).toFixed(1), cell: /^Average/i });
     if (me.hf && me.hf > (b0.hf || 0)) out.push({ k: 'hf', t: 'High finish', v: String(me.hf), was: b0.hf ? String(b0.hf) : '', cell: /^High out/i });
     if (me.bestVisit && me.bestVisit > (b0.visit || 0) && me.bestVisit >= 60) out.push({ k: 'visit', t: 'Best visit', v: String(me.bestVisit), was: b0.visit ? String(b0.visit) : '', cell: /^Best visit/i });
     return out;
@@ -36021,11 +36052,13 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
       document.removeEventListener('pointerdown', skip, true); LOG('s4_newbest', { k: list.map(x => x.k), how });
       setTimeout(() => { ST.on = false; ST.end = null; try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: { k: list.map(x => x.k) } })); } catch (e) {} }, how === 'still' ? 100 : 500); };
     const skip = () => finish('tap'); ST.end = finish;
+    const mo = new MutationObserver(() => { const a = $id('rbApp'); if (!scr.isConnected || !a || a.hidden || !a.classList.contains('rb-resmode')) { mo.disconnect(); finish('gone'); } });
+    { const a = $id('rbApp'); if (a) mo.observe(a, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true }); } timers.push(setTimeout(() => mo.disconnect(), 5000));
     if (RM()) { sting(0); buzz([12, 60, 12]); finish('still'); return; }
     document.addEventListener('pointerdown', skip, true);
-    requestAnimationFrame(() => line.classList.add('in'));
+    requestAnimationFrame(() => { line.classList.add('in'); try { line.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} });   /* above the sticky Continue (ChatGPT P1) */
     show.forEach((x, i) => timers.push(setTimeout(() => { if (done) return; const it = line.querySelectorAll('.s4b-it')[i]; if (it) it.classList.add('in'); stamps.forEach((st, j) => { if (st && (j === i || (i === show.length - 1 && j > i))) st.classList.add('in'); });
-      if (i === 0) line.classList.add('slam'); sting(i); buzz(i ? [10] : [14, 70, 14]); }, 180 + i * 380)));
+      if (i === 0) { line.classList.add('slam'); sting(0); buzz([14, 70, 14]); } else { osc('triangle', 1760, 1980, .12, .06); buzz(8); }   /* one sting for the moment, a light tick for the second (ChatGPT P1) */ }, 180 + i * 380)));
     timers.push(setTimeout(() => finish('end'), 180 + show.length * 380 + 500));
   }
 
