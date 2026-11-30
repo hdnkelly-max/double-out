@@ -98,5 +98,25 @@
    "plate": "styles/life_lodge.webp",
    "paintable": false
   }
+ ],
+ "6": [
+  {
+   "id": "st_default",
+   "label": "Beach house",
+   "plate": "bare/home_bare_beach.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_coastalwhite",
+   "label": "Coastal white",
+   "plate": "styles/beach_coastal.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_surfshack",
+   "label": "Surf shack",
+   "plate": "styles/beach_surf.webp",
+   "paintable": false
+  }
  ]
 }
