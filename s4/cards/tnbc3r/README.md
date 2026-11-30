@@ -6,8 +6,8 @@ The Producer's 18:09 redraw: each mate in his own outfit, headwear and prop (s4/
 |---|---|---|
 | 217 | tn4_cliff | redrawn |
 | 218 | tn4_essential | redrawn |
-| 219 | tn4_reception | redrawn |
-| 220 | tn4_dryyak | redrawn |
+| 219 | tn4_reception | redrawn, r2 clean face |
+| 220 | tn4_dryyak | redrawn, r2 dark hair |
 | 221 | tn4_whopper | redrawn |
 | 222 | tn4_rods | redrawn |
 | 223 | tn4_court | redrawn |
@@ -17,4 +17,4 @@ The Producer's 18:09 redraw: each mate in his own outfit, headwear and prop (s4/
 | 227 | tn4_koha | redrawn (First Fish Goes Back) |
 | 228 | tn4_photo | redrawn (Seven Years, One Photo: all nine) |
 
-Known fix-forward items: Phil (219) came out with a grey beard and Bryn (220) with grey hair. Doc 108 says no invented facial features for real people, so both get a clean toy face in the next pass. 217 shows Phil and David on the kayak; Career's 107 lists Hayden and Adam. Career/Hayden to say which they want.
+All 12 drawn. Face fixes done (doc 108, no invented features): 219 Phil clean-shaven, 220 Bryn dark hair, 225 Phil clean-shaven. Still open: 217 shows Phil and David on the kayak; Career's 107 lists Hayden and Adam. Career/Hayden to say which they want.
