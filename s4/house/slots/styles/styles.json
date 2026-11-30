@@ -1,0 +1,22 @@
+{
+ "1": [
+  {
+   "id": "st_default",
+   "label": "Fresh lining",
+   "plate": "bare/fixed/home_fixed_shack.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_bach",
+   "label": "Kiwi bach",
+   "plate": "styles/shack_bach.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_cave",
+   "label": "Garage man cave",
+   "plate": "styles/shack_cave.webp",
+   "paintable": false
+  }
+ ]
+}

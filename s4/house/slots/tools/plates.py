@@ -23,12 +23,13 @@ def wallmask(B,y0,y1):
     m[int(.2*H):int(.455*H),int(.158*W):int(.318*W)]=0   # window glass
     g=Image.new('L',(W,H),255); ImageDraw.Draw(g).ellipse([.528*W,.09*H,.57*W,.14*H],fill=0); m=np.minimum(m,np.asarray(g))
     return Image.fromarray(m).filter(ImageFilter.GaussianBlur(1.2))
+STYLE={}
 def plate(si,fixed,paint=None,paint_rgb=None):
     global _si
     _si=si
     R=REG[si]; A=np.asarray(Image.open(R['A']).convert('RGB').resize((W,H))).astype(float)
     if 'B' not in R: return Image.fromarray(A.astype('uint8'))
-    B=np.asarray(Image.open(R['B']).convert('RGB').resize((W,H))).astype(float); out=A.copy()
+    B=np.asarray(Image.open(STYLE.get(si) or R['B']).convert('RGB').resize((W,H))).astype(float); out=A.copy()
     def swap(reg):
         nonlocal out; m=band(*R[reg]); out=out*(1-m)+B*m
     if 'dm_roof' in fixed or 'dm_ceiling' in fixed: swap('ceil')
@@ -36,7 +37,7 @@ def plate(si,fixed,paint=None,paint_rgb=None):
     if 'dm_floor' in fixed and 'floor' in R: swap('floor')
     img=Image.fromarray(out.clip(0,255).astype('uint8'))
     if si==0 and 'dm_line' in fixed and 'dm_paint' not in fixed: img=unpainted(img,B,R)
-    if 'dm_line' in fixed and 'dm_paint' in fixed and paint_rgb is not None:
+    if 'dm_line' in fixed and 'dm_paint' in fixed and paint_rgb is not None and not STYLE.get(si):
         m=np.asarray(wallmask(Image.fromarray(B.astype('uint8')),*R['walls'])).astype(float)[...,None]/255
         # observed = albedo x light. The lining is primed linen white, so light = observed / primer;
         # the new paint is shown under that same warm light (sun patches and cast kept)
