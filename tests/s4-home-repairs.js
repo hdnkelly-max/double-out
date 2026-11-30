@@ -82,6 +82,9 @@ c = car(500, { home: { tier: 0 } }); ok(H.condition(c).total === 11, 'old save i
 c = car(60); const res2 = H.reserveOf(c.circuit, { tonight: true }).rs; c.bank = res2 + 9; r = H.repair(c, 'dm_rubbish', { tonight: true }); ok(!r.ok && r.short && c.bank === res2 + 9 && /tour money stays/.test(r.why), 'short by $1: refused, reserve kept, reason shown', r);
 // setRepairArt also takes job ids (Engine's hub passes them): a job id stands for all its art pieces
 H.setRepairArt(Object.fromEntries(SID.map(s => [s, { classic: jobs(s).map(x => x[0]) }]))); { const c2 = car(60); ok(H.condition(c2).total === 11, 'job ids passed to setRepairArt (Engine\'s way) cover their art', H.condition(c2)); }
+// merge: a second caller adds, never wipes (Engine's inside + Career's outside)
+H.setRepairArt({ villa: { classic: artOf('villa', 'inside') } }); H.setRepairArt({ villa: { classic: artOf('villa', 'outside') } }, { merge: true });
+{ const c3 = car(1e6, { home: { tier: 1, rv: 1, repair: { flat: { jobs: [], done: [] } } } }); H.renovate(c3, { style: 'classic' }); ok(H.condition(c3).inside.total === 5 && H.condition(c3).outside.total === 7, 'merged art: the villa has both views', H.condition(c3)); }
 // cosmetic only
 const src = require('fs').readFileSync(path.join(dir, 'tc/home.js'), 'utf8'); ok(!/oppAvg|winProb|throwAvg|playerAvg/.test(src.slice(src.indexOf('MOVE-IN REPAIRS'))), 'repairs never read a throw or an opponent');
 console.log(f.length ? 'FAIL s4-home-repairs\n - ' + f.join('\n - ') : 'PASS s4-home-repairs'); process.exit(f.length ? 1 : 0);
