@@ -245,11 +245,14 @@
       out.push(glowAt(st.board.x, st.board.y, st.board.d * .95, (v.glow || .5) * .6, null, (Z.board || 31) + 1));
       if (kind !== 'ring') out.push(glowAt(a.x, kind === 'ceiling' ? a.y + .05 : a.y - .02, .05 * .95, .45, null, (Z.light || 35) + 1)); }
     if ((x = lib('cards'))) { const [k, v] = x, C = st.cards, fw = C.w, fh = fw * R * v.size[1] / v.size[0], win = v.window || [.12, .09, .89, .91]; const cards = (window.__s4hhCards && window.__s4hhCards()) || [], PR = KIT.prints || [], top = !!v.art_on_top, zc = Z.cards || 30; let n = 0;
+      /* Director's ChatGPT P2: when an earned card has replaced a print since the wall was last drawn, that frame glows once */
+      let seen = cards.length; try { const v0 = localStorage.getItem('tops_s4hh_cards'); seen = v0 == null ? cards.length : +v0 || 0; if (!prev) localStorage.setItem('tops_s4hh_cards', String(cards.length)); } catch (e) {}
+      const fresh = i => !prev && i >= seen && i < cards.length && i < C.rows.length * C.cols.length;
       /* earned cards fill the frames from the first; the rest show Director's starter prints in order (slots.json cards.empty 'prints');
          a frame with its own backing (art_on_top, the corkboard) draws under the art */
       C.rows.forEach(cy => C.cols.forEach(cx => { const x0 = cx - fw / 2, y0 = cy - fh / 2, i = n++, card = cards[i], pr = !card && C.empty === 'prints' ? PR[i - cards.length] : null;
         const src = card ? asset('assets/cards/art/' + card.id + '.webp') : pr ? asset(KD + pr.file) : asset('assets/cards/back.webp');
-        out.push(`<span class="s4hs-kart${card ? '' : pr ? ' pr' : ' bk'}" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${top ? zc + 1 : zc};background-image:url(${src})${g ? `;filter:${gf}` : ''}"></span>`);
+        out.push(`<span class="s4hs-kart${card ? (fresh(i) ? ' nw' : '') : pr ? ' pr' : ' bk'}" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${top ? zc + 1 : zc};background-image:url(${src})${g ? `;filter:${gf}` : ''}"></span>`);
         out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, top ? zc : zc + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
     let gs = out.length;
     if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = Math.min(v.w || a.w, a.w_max || 9), h = w * R * v.size[1] / v.size[0];

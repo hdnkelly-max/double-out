@@ -102,3 +102,6 @@
 #rbApp .s4hh-sh .ba small.gd{background:#d4af37;color:#141518}
 #rbApp .s4hh-strip .vw.lb{width:auto;min-width:44px;height:40px;padding:0 13px;border-radius:999px;font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
 @media (max-width:370px){#rbApp .s4hh-strip .vw.lb{padding:0 10px}}
+
+/* the card wall's big tap target (Director P2): invisible, under the markers, over the kit layers */
+#rbApp .s4hh-hit{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}

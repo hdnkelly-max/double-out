@@ -105,3 +105,8 @@
 /* Experience house QA #6: the item row shows 3½ tiles, so the cut is a clean half tile, and fades at its edge */
 #rbApp .s4hs-sh .rw .hs-tl{width:calc((100% - 24px) / 3.5);min-width:78px}
 #rbApp .s4hs-sh .rw{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:18px}
+
+/* a card that just replaced a starter print: one warm glow (Director P2); reduced motion: none */
+#rbApp .s4hs-kart.nw{animation:s4hsNw 1.6s ease-out .5s 1 both}
+@keyframes s4hsNw{0%{box-shadow:0 0 0 0 rgba(255,214,150,0)}35%{box-shadow:0 0 0 2px rgba(255,226,172,.9),0 0 14px 4px rgba(255,214,150,.55)}100%{box-shadow:0 0 0 0 rgba(255,214,150,0)}}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hs-kart.nw{animation:none}}

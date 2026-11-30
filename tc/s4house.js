@@ -95,6 +95,9 @@
        or while you hold it (450 ms; a hold never opens). The phone pulses twice when a new message lands. */
     const KS = ['board', 'shelf', 'cards', 'phone'], NAMES = { board: 'Practice', shelf: 'Trophies', cards: 'Cards', phone: 'Phone' };
     const mk = (k, extra) => { const o = sp[k]; return `<button type="button" class="s4hh-mk s4hh-${k}${o.x > .8 || o.lr ? ' lr' : ''}" data-hh="${k}" aria-label="${NAMES[k]}${k === 'phone' && msg ? ', 1 new message' : ''}" style="left:${(o.x * 100).toFixed(2)}%;top:${(o.y * 100).toFixed(2)}%;--gl:${o.glow || 72}px">${o.c ? '' : '<span class="gl" aria-hidden="true"></span>'}<span class="rg" aria-hidden="true">${IC[k]}${k === 'phone' && msg ? '<em class="dot"></em>' : ''}</span><span class="tg" aria-hidden="true">${NAMES[k]}</span></button>`; };
+    /* Director's ChatGPT P2: the whole card wall is one big tap target (under the markers; the marker stays the labelled, focusable one) */
+    const hitWall = () => { const b = sp.cards && sp.cards.box; if (!b) return ''; const P = v => (v * 100).toFixed(2) + '%';
+      return `<button type="button" class="s4hh-hit" data-hh="cards" tabindex="-1" aria-hidden="true" style="left:${P(b[0])};top:${P(b[1])};width:${P(b[2] - b[0])};height:${P(b[3] - b[1])}"></button>`; };
     const at = (k, html) => { const a = sp[k] && sp[k].at; return a && html ? `<span class="s4hh-at s4hh-at-${k}" aria-hidden="true" style="left:${(a[0] * 100).toFixed(2)}%;top:${(a[1] * 100).toFixed(2)}%">${html}</span>` : ''; };
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
@@ -109,7 +112,7 @@
       <div class="s4hh-room ${inside ? 'in' : 'out'}"><div class="s4hh-stage"><img class="s4hh-pl" alt="" src="${pl}" data-want="${kp ? esc(kp.want) : ''}" decoding="async">${inside && window.TOPS_HSLOT ? TOPS_HSLOT.layers(id, tier) : ''}${inside ? KS.filter(k => sp[k] && sp[k].c).map(k => { const o = sp[k]; return `<span class="s4hh-glow s4hh-glow-${k}" aria-hidden="true" style="left:${(o.c[0] * 100).toFixed(2)}%;top:${(o.c[1] * 100).toFixed(2)}%;width:${(o.gr[0] * 200).toFixed(2)}%;height:${(o.gr[1] * 200).toFixed(2)}%"></span>`; }).join('') : ''}
         ${inside ? `${at('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${at('cards', cards.length && !(window.TOPS_HSLOT && TOPS_HSLOT.equipped('frames')) ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}>
-        ${inside ? KS.map(k => mk(k)).join('') : ''}</div></div>
+        ${inside ? hitWall() + KS.map(k => mk(k)).join('') : ''}</div></div>
       ${strip}${tn}</div>`;
   }
   // the room crops the picture to fit the phone (cover): a marker the crop would cut slides back inside, next to its object
