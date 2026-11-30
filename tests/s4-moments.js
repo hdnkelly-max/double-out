@@ -1,0 +1,67 @@
+// S4 dopamine moments (Engine, tc/s4max.js): #1 the 180 and #5 the 100+ checkout. node tests/s4-moments.js [dir]   (SHOTS=prefix for pngs)
+//  390x844, a real career match (intro dismissed), fired through the game's own visit hook achVisit:
+//  - your 180: the overlay plays with no painted background (a global .big rule turned it red in 4.67), the number sits in the board area
+//    and clear of the HR chip and the camera frame, the frame is lit after the slam, the celebrate hook (TOPS_S4MAX.onCelebrate and the
+//    'tops:s4celebrate' event) fires once, a routine 180 lasts 850 ms, a first-ever one 1.6 s; the game's small 180 callout steps aside
+//  - a rival's 180: a slim banner under the header that touches neither the HR chip, the camera frame nor the board centre; no haptic
+//  - a 100+ checkout (not match-winning): number + the three darts as chips, laid out like the 180; a match-winning one is left to Big Stage
+//  - everything is removed afterwards; ?s4=0 draws nothing; no page errors
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH = process.env.SHOTS;
+(async () => {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.css': 'text/css' };
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+  await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
+  const boot = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: SH ? 2 : 1 }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} navigator.vibrate = x => { (window.__vib = window.__vib || []).push(JSON.stringify(x)); return true; }; });
+    await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort()); await p.goto(base + qs, { timeout: 180000 });
+    await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API, null, { timeout: 240000 });
+    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden Kelly'; newCareer(); save.tcWelSeen = 1; const c = career(); c.bank = 500; persist(); $('login').hidden = true;
+      try { TOPS_TOWNVIEW.close('t'); } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
+      const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); });
+    await p.waitForFunction(() => typeof S !== 'undefined' && S && S.p && S.p.length >= 2, null, { timeout: 60000 }); await p.waitForTimeout(3500);
+    await p.evaluate(() => { const i = document.getElementById('s4Intro'); if (i) i.remove(); document.body.classList.remove('s4in'); document.querySelectorAll('.ach-pop,.achpop').forEach(e => e.remove()); }); await p.waitForTimeout(600);
+    return { ctx, p }; };
+  // freeze the moment at t ms and measure it against the HUD
+  const at = (p, t) => p.evaluate(t => { window.__s4maxHold = 1; const m = document.querySelector('.s4max'); if (!m) return null; m.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = t; });
+    const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+    const hr = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260 && e.getBoundingClientRect().top > 100);
+    const nm = m.querySelector('.mx-nm b'), bn = m.querySelector('.mx-bn'), pf = m.querySelector('.mx-pf');
+    return { bg: getComputedStyle(m).backgroundColor, bgi: getComputedStyle(m).backgroundImage, nm: R(nm), lab: R(m.querySelector('.mx-nm small')), ch: R(m.querySelector('.mx-ch')), bn: R(bn), pf: R(pf), pfOp: pf ? +getComputedStyle(pf).opacity : null,
+      hr: R(hr), pad: R(document.getElementById('pullPad')), callout: getComputedStyle(document.getElementById('callout') || document.body).visibility, cls: m.className }; }, t);
+  const rel = p => p.evaluate(() => { window.__s4maxHold = 0; const m = document.querySelector('.s4max'); if (m) m.remove(); document.body.classList.remove('s4maxon'); });
+  const hit = (a, b) => a && b && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const clear = (lab, g, keys) => keys.forEach(k => { const box = g[k]; if (!box) return; if (hit(box, g.hr)) fail.push(`${lab}: ${k} overlaps the HR chip ${JSON.stringify([box, g.hr])}`); if (hit(box, g.pad)) fail.push(`${lab}: ${k} overlaps the camera frame ${JSON.stringify([box, g.pad])}`); });
+  { const { ctx, p } = await boot('?s4=1');
+    await p.evaluate(() => { window.__cel = []; TOPS_S4MAX.onCelebrate = d => __cel.push(d.kind + (d.mine ? ':me' : '')); addEventListener('tops:s4celebrate', e => __cel.push('ev:' + e.detail.kind)); });
+    // your first ever 180 through the game's own hook
+    out.first = await p.evaluate(() => { achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); const m = document.querySelector('.s4max'); return { el: !!m, big: !!(m && m.classList.contains('mx-big')) }; });
+    if (!out.first.el || !out.first.big) fail.push('first 180 did not play the full moment ' + JSON.stringify(out.first));
+    let g = out.me = await at(p, 220); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
+    if (!g || !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg) || g.bgi !== 'none') fail.push('180 overlay has a painted background ' + JSON.stringify(g && [g.bg, g.bgi]));
+    clear('your 180', g, ['nm', 'lab']); if (g.hr == null || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
+    if (g.callout !== 'hidden') fail.push('the game\'s 180 callout still shows');
+    g = out.meBeat = await at(p, 800); if (SH) await p.screenshot({ path: SH + '_180_beat.png' }); if (!(g.pfOp > .9)) fail.push('camera frame not lit for the beat ' + g.pfOp);
+    await p.evaluate(() => { window.__s4maxHold = 0; const m = document.querySelector('.s4max'); m && m.getAnimations({ subtree: true }).forEach(a => a.play()); }); await p.waitForTimeout(2200);
+    out.cel = await p.evaluate(() => __cel.slice()); if (out.cel.join() !== '180:me,ev:180') fail.push('celebrate hook ' + JSON.stringify(out.cel));
+    out.gone = await p.evaluate(() => !document.querySelector('.s4max') && !document.body.classList.contains('s4maxon')); if (!out.gone) fail.push('180 overlay not removed');
+    out.dur = await p.evaluate(async () => { const r = {}; for (const [k, f] of [['routine', () => TOPS_S4MAX.play(true, 'x', false)], ['big', () => TOPS_S4MAX.play(true, 'x', true)]]) { f(); r[k] = Math.round(Math.max(...document.querySelector('.s4max').getAnimations({ subtree: true }).map(a => a.effect.getComputedTiming().endTime))); const t0 = performance.now(); while (document.querySelector('.s4max') && performance.now() - t0 < 4000) await new Promise(x => setTimeout(x, 50)); } return r; });
+    if (out.dur.routine !== 850 || out.dur.big !== 1600) fail.push('durations ' + JSON.stringify(out.dur));
+    // the rival's 180: a banner in its own space
+    await p.evaluate(() => { window.__vib = []; achVisit(1, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); });
+    g = out.opp = await at(p, 500); if (SH) await p.screenshot({ path: SH + '_180_rival.png' });
+    if (!g || !g.bn || g.nm) fail.push('rival 180 is not a banner ' + JSON.stringify(g)); else { clear('rival 180', g, ['bn']); const cy = (g.bn[1] + g.bn[3]) / 2; if (cy > (g.pad[1] + 0) * .45) fail.push('rival banner sits too low ' + JSON.stringify(g.bn)); }
+    if ((await p.evaluate(() => (window.__vib || []).length))) fail.push('rival 180 vibrated');
+    await rel(p);
+    // a 100+ checkout, not match-winning
+    out.co = await p.evaluate(() => { S.p[0].legs = 0; S.bestOf = 3; achVisit(0, { tot: 121, bust: false, won: true, labels: ['T20', 'T11', 'D14'] }, 121); const m = document.querySelector('.s4max.s4co'); return { el: !!m, txt: m && m.textContent }; });
+    if (!out.co.el || !/CHECKOUT\s*121\s*T20\s*T11\s*D14/.test(out.co.txt)) fail.push('checkout ' + JSON.stringify(out.co));
+    g = out.coG = await at(p, 900); if (SH) await p.screenshot({ path: SH + '_checkout.png' }); clear('checkout', g, ['nm', 'lab', 'ch']); await rel(p);
+    out.mw = await p.evaluate(() => { S.p[0].legs = 1; S.bestOf = 3; achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
+    if (out.mw) fail.push('a match-winning checkout played over Big Stage');
+    if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
+  { const { ctx, p } = await boot('?s4=0'); out.off = await p.evaluate(() => { try { achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); } catch (e) {} return { el: !!document.querySelector('.s4max'), api: !!window.TOPS_S4MAX }; });
+    if (out.off.el || out.off.api) fail.push('?s4=0 plays a moment ' + JSON.stringify(out.off)); if (p._pe.length) fail.push('?s4=0 page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
+  console.log(JSON.stringify(out)); await b.close(); srv.close(); if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS s4-moments');
+})();

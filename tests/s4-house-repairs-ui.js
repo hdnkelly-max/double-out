@@ -1,9 +1,11 @@
-// Move-in repairs, the hub's side (Hayden via Producer 18:58; Career's tc/home.js repairs API). node tests/s4-house-repairs-ui.js [dir]
-//  390x844, a new career at the Shack: the 6 jobs draw as damage overlays above the plate and below every kit item; the property strip says
-//  'Rundown 0/6'; Upgrade opens on a Repairs tab (first) with the condition meter and the jobs cheapest first; tapping a job frames its
-//  area; Fix charges that job once (reserve + tonight kept), its overlay wipes off, the meter and the strip follow; a double tap charges
-//  once; a gated item (paint while the walls are open) offers Fix + buy as one charge; the Renovation card shows the next stage's move-in
-//  work; the last job stamps 'Done up'; nothing changes tonight's entry (Play stays). ?s4=0: no repairs drawn.
+// Move-in repairs, the hub's side (Hayden via Producer 18:58; Career's tc/home.js v2c repairs API, Director's dm_* ids). node tests/s4-house-repairs-ui.js [dir]
+//  390x844, a new career at the Shack (5 inside jobs + Career's 6 outside ones): the open inside jobs draw Director's damage art above the
+//  plate and below every kit item; the strip counts the whole house ('Rundown 0/11'); Upgrade opens on a Repairs tab (first) with the
+//  inside meter and the 5 inside jobs cheapest first (dm_rubbish $10, dm_window $20, dm_floor $40, dm_roof $60, dm_line $80); tapping a
+//  job frames its area; Fix charges that job once (reserve + tonight kept), its art wipes off (dm_floor also swaps the floor band), the
+//  meter and the strip follow; a double tap charges once; paint while the walls are open offers Fix + buy as one charge; the Renovation
+//  card shows the next stage's move-in work; all 5 inside jobs make the inside tab 'Done up 5/5' (the house waits on the outside);
+//  nothing changes tonight's entry (Play stays). ?s4=0: no repairs drawn.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH = process.env.SHOTS;
 (async () => {
