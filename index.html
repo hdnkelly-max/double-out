@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796028509527";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796028951369";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.78';
+window.TOPS_VER='4.79';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26018,7 +26018,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   window.TOPS_RB = { open, close, render, model, showResult, pickUnlock, shirtImg, recolour, fixReward, myShirt, meFem, v3Lk, lkFig, lkInfo: () => { const w = $id('rbLkFig'), u = w && w.querySelector('img').src, m = u && lkTop[u]; if (!w || w.hidden || !m) return null; const H = parseFloat(w.style.height); return { head: Math.round(parseFloat(w.style.top) + m[0] * H), H, u }; } };
 })();
 ;try { if (window.TOPS_PRE) TOPS_PRE.ready(window.TOPS_REBRAND !== false); } catch (e) {}   // EXP-OLDOUT: the new look is installed (or off); only reached if the block above didn't throw
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* S4 hub redesign (Experience wip/s4/hub, ChatGPT 9.4), behind the S4 flag: everything is under #rbApp.s4h, which only rb/s4hub.js sets.
    One system with the match screen's TV score bug: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one
@@ -26457,7 +26457,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
   window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget, skipButton };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
 <style>/* S4 Palace season screen (Experience wip/s4/palace-season), scoped under #rbApp.s4h .s4p; the hub's tokens (--s4*) */
 #rbApp.s4h{--c-pl:#a35cff;--c-wc:#2bb3a3;--c-pt:#8d96a6;--c-eu:#3d8bff;--c-gs:#f2c14e;--c-wo:#e1262d}
 #rbApp.s4h .s4p{display:flex;flex-direction:column;gap:14px;margin-top:4px}
@@ -32284,6 +32284,13 @@ body.s4m #s4bug{display:block}
 
 /* the condition rides on the stage line (Career's 'Rundown 0/6'); one line, never wraps the progress bar */
 #rbApp .s4hh-strip .pr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Reset my house: the confirm sits right under its row, inside the menu sheet */
+#rbMenuSheet .s4rs-cf{margin:0;padding:14px 16px;background:#1d1414;border-top:1px solid rgba(255,255,255,.08)}
+#rbMenuSheet .s4rs-cf b{display:block;font-size:16px;color:#fff}
+#rbMenuSheet .s4rs-cf p{margin:6px 0 12px;font-size:14px;line-height:1.4;color:#c3c8c5}
+#rbMenuSheet .s4rs-cf div{display:flex;gap:10px}
+#rbMenuSheet .s4rs-cf div button{flex:1;min-height:46px;border-radius:12px;font:700 15px/1 var(--body,inherit);border:1px solid rgba(255,255,255,.18);background:#22272b;color:#fff}
+#rbMenuSheet .s4rs-cf div button[data-yes]{background:#d7232d;border-color:#d7232d}
 </style>
 <script>/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
    spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
@@ -32560,6 +32567,34 @@ body.s4m #s4bug{display:block}
   setInterval(adopt, 2000); adopt();
   try { if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { adopt(); const r = _bm.apply(this, arguments); adopt(); return r; }; } } catch (e) {}
   window.TOPS_S4NAME = { adopt };
+})();
+/* RESET MY HOUSE (Producer 21:51, Hayden: 'reset my house so I can test repairs'). A row in the Season 4 ☰ menu: after a confirm inside the
+   sheet, the house you live in goes back to move-in day, every inside and outside repair job not done (Career's own move-in rule: the
+   stage's repair state is cleared to 'pending' and TOPS_HOME rebuilds the job list from the art that has landed). Money, level, career,
+   cards, owned and equipped items all stay. This device's save (persist), like any other change. Behind ?s4=1. */
+(function () {
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG) return;
+  const IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg>';
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  function reset() { try { const c = career(), H = window.TOPS_HOME; if (!c || !H) return false; const hv = H.view(c), sid = hv.home.id;
+      c.home.repair = c.home.repair && typeof c.home.repair === 'object' ? c.home.repair : {}; c.home.repair[sid] = { pending: 1, done: [] };
+      const n = (H.repairs(c) || []).length; try { persist(); } catch (e) {} LOG('s4_house_reset', { stage: sid, jobs: n });
+      try { if (window.TOPS_RB && TOPS_RB.render) TOPS_RB.render(); } catch (e) {} return n; } catch (e) { return false; } }
+  function add(tries) { const m = document.getElementById('rbMenuSheet'); if (!m || m.querySelector('[data-s4reset]')) return;
+    const rows = m.querySelector('.s4r-rows'); if (!rows && (tries | 0) < 8) { setTimeout(() => add((tries | 0) + 1), 50); return; }
+    let nm = 'your house'; try { nm = (window.TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE && TOPS_S4HOUSE.STAGE[TOPS_HOME.view(career()).tier]) || nm; } catch (e) {}
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.s4reset = '1'; b.className = rows ? 's4r-row' : '';
+    b.innerHTML = rows ? `<span class="ic">${IC}</span><span class="tx"><b>Reset my house</b><small>Back to move-in day. Money and items stay</small></span><span class="ch">›</span>` : 'Reset my house';
+    b.addEventListener('click', ev => { ev.stopPropagation(); if (m.querySelector('.s4rs-cf')) return;
+      const cf = document.createElement('div'); cf.className = 's4rs-cf'; cf.setAttribute('role', 'alertdialog'); cf.setAttribute('aria-label', 'Reset your house?');
+      cf.innerHTML = `<b>Reset ${nm.replace(/</g, '&lt;')}?</b><p>Every repair, inside and out, goes back to not done, like move-in day. Your money, level, career, cards and items all stay.</p><div><button type="button" data-no>Cancel</button><button type="button" data-yes>Reset house</button></div>`;
+      b.after(cf); cf.querySelector('[data-no]').focus();
+      cf.addEventListener('click', e2 => { e2.stopPropagation(); if (e2.target.closest('[data-no]')) { cf.remove(); b.focus(); return; }
+        if (e2.target.closest('[data-yes]')) { const n = reset(); cf.innerHTML = n === false ? '<b>Couldn’t reset the house</b><p>Nothing was changed.</p>' : `<b>House reset</b><p>${n} repair${n === 1 ? '' : 's'} to do. Have a look on the home screen.</p>`; setTimeout(() => { try { const s = document.getElementById('rbMenuSheet'); if (s) s.remove(); } catch (x) {} }, 1600); } }); });
+    (rows || m).appendChild(b); }
+  const obs = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(obs, 600); new MutationObserver(() => add(0)).observe(app, { childList: true }); };
+  obs(); window.TOPS_S4RESET = { reset };
 })();
 </script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* S4 outside view (Career): the "Fix up outside" button on the Outside picture; the sheet reuses Engine's .s4hs-sh styles */
@@ -36362,7 +36397,7 @@ body.s4maxon .s4nine{visibility:hidden}
 .s4rip.rip .top{animation:s4ripTop .55s cubic-bezier(.3,.2,.4,1) .26s forwards}
 @keyframes s4ripTop{to{transform:translate(70px,-160px) rotate(38deg);opacity:0}}
 .s4rip.rip .glow{animation:s4ripGlow .7s ease-out .28s forwards}
-@keyframes s4ripGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1)}100%{opacity:.7;transform:scale(1.1) rotate(20deg)}}
+@keyframes s4ripGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:.75;transform:scale(.85)}100%{opacity:0;transform:scale(1) rotate(14deg)}}   /* brief: the rare reveal stays the big one (ChatGPT P1) */
 .s4rip.rip .sp{animation:s4ripSp .6s ease-out forwards}
 @keyframes s4ripSp{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1)}}
 .s4rip.rip .cta{animation:none;opacity:0;transition:opacity .15s}
@@ -36400,7 +36435,7 @@ body.s4maxon .s4nine{visibility:hidden}
     ov.classList.add('s4rip-wait');
     const d = document.createElement('div'); d.className = 's4rip'; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); d.setAttribute('aria-label', `Rip open the pack: ${n} card pick${n > 1 ? 's' : ''}`);
     const sp = Array.from({ length: 12 }, (_, i) => `<i class="sp" style="--a:${(i * 30 + Math.random() * 14).toFixed(0)}deg;--r:${(90 + Math.random() * 70).toFixed(0)}px;animation-delay:${(.32 + Math.random() * .2).toFixed(2)}s"></i>`).join('');
-    d.innerHTML = `<div class="pk"><div class="top"><i class="crimp"></i></div><div class="body"><i class="sheen"></i><span class="wm">TOPS</span><span class="ln">Card picks</span><b class="ct">${n}</b><span class="ln2">inside</span></div>
+    d.innerHTML = `<div class="pk"><div class="top"><i class="crimp"></i></div><div class="body"><i class="sheen"></i><span class="wm">TOPS</span><span class="ln">TOPS cards</span><b class="ct">${n}</b><span class="ln2">pick${n > 1 ? 's' : ''}</span></div>
       <i class="tear"></i><i class="glow"></i>${sp}</div><p class="cta">Tap to rip it open</p>`;
     ov.appendChild(d);
     let gone = false;
