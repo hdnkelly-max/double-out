@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796030464711";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796031043922";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.82';
+window.TOPS_VER='4.83';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -31863,7 +31863,13 @@ body.s4m #s4bug{display:block}
   function featOf(eq) { const F = {}; ['trophy', 'deco', 'entertainment', 'furniture'].forEach(sl => { const y = kitOf(eq, sl); if (y && y[1].slot === 'feature') F[y[1].corner ? 'corner' : 'fwd'] = [sl, y]; }); return F; }
   function featGeom(st, v) { const a = st.feature || { x: .285, y: st.plant_floor ? st.plant_floor.y : .74, w_max: .24, ppm: .33 }, fy = a.y + (v.fwd || 0), sc = v.scale || 1, ar = v.size[0] / v.size[1], R0 = 1280 / 853;
     let h = v.h_m * (a.ppm || .33) * sc; if (v.h_max) h = Math.min(h, v.h_max); let w = h * ar / R0; const wm = v.w_max || a.w_max; if (w > wm) { h *= wm / w; w = wm; }
-    return { cx: v.x != null ? v.x : a.x, fy, w, h }; }
+    let cx = v.x != null ? v.x : a.x;
+    /* Producer 22:15 (big items frame 4): nothing touches the dartboard. A wide piece whose box reaches the board's surround shrinks about its
+       bottom-left corner (feet stay on the floor, it never slides further out of the 390 crop) just enough to clear it, above or to the left,
+       with .012 of the plate of air. Never below 70% of its size. */
+    const b = st.board; if (b) { const bh = b.d * R0 * .5, bx0 = b.x - b.d * .62, by1 = b.y + bh * 1.24, bx1 = b.x + b.d * .62, m = .012, x0 = cx - w / 2;
+      if (x0 < bx1 && x0 + w > bx0 - m && fy - h < by1 + m) { const k = Math.max(.7, Math.min(1, Math.max((fy - by1 - m) / h, (bx0 - m - x0) / w))); h *= k; w *= k; cx = x0 + w / 2; } }
+    return { cx, fy, w, h }; }
   function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
     const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
     const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
@@ -33084,7 +33090,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
    the gain lit on the bar, maxed stats in one line, one button. */
 #perk.s4fm{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--gain:#c6f36b;--card:#14161b;--line:rgba(255,255,255,.1);--mut:#9a9da5;--txt:#f2f2f2}
 #perk.s4fm .panel{max-width:460px!important;width:calc(100% - 24px);background:rgba(10,11,14,.94)!important;border:1px solid var(--line);border-radius:14px;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;
-  box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow-y:auto;font-family:var(--hb);color:var(--txt)}
+  box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;font-family:var(--hb);color:var(--txt)}
 #perk.s4fm .res-head,#perk.s4fm #perkKeyHelp,#perk.s4fm #perkFlush,#perk.s4fm #btnPerkReroll{display:none!important}
 #perk.s4fm #perkCards{display:flex!important;flex-direction:column;gap:14px;margin:0;padding:0;grid-template-columns:none!important}
 #perk.s4fm .fm-head{display:flex;flex-direction:column;gap:6px}
