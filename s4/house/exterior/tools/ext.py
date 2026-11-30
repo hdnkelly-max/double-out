@@ -114,6 +114,8 @@ def render(S, fixed, pick):
     for j in S['jobs']:
         if j['id'] not in fixed:
             m = feather_mask(j); out = out * (1 - m) + R * m
+    for sh in S.get('shared', []):   # a region two jobs share (the gate over the path): run-down while EITHER is undone
+        if any(i not in fixed for i in sh['ids']): m = feather_mask(sh); out = out * (1 - m) + R * m
     if S.get('baked'): return Image.fromarray(out.clip(0, 255).astype('uint8')).convert('RGBA')   # stages 5-7: finished plate has its own fence/porch/door; job swaps only
     sl = S['slots']
     if 'ex_paint' in fixed and pick.get('colour'):
@@ -284,21 +286,21 @@ for _S, _lb in ((STAGE1, (.17, .6, .31, .73)), (STAGE2, (.17, .6, .31, .73)), (S
 
 # ---- stages 5-7 (Producer 22:03 item 5): outside repair art on Career's v2c ids. The finished plate is the whole done house
 # (its own fence, porch, door, garden), so these stages are job swaps only: `baked: true`, no customise overlays at launch.
-STAGE5 = dict(view='outside', stage=5, name='lifestyle', baked=True, plates=dict(rundown='lifestyle_rundown.webp', bare='lifestyle_bare.webp'), slots={}, jobs=[
-    dict(id='ex_lawn',  label='Top the paddock',           rects=[(0, .55, 1, .80)], minus=[(.36, .62, .60, .80)]),
+STAGE5 = dict(view='outside', stage=5, name='lifestyle', baked=True, shared=[dict(ids=['ex_fence', 'ex_path'], rects=[(.385, .70, .565, .96)])], plates=dict(rundown='lifestyle_rundown.webp', bare='lifestyle_bare.webp'), slots={}, jobs=[
+    dict(id='ex_lawn',  label='Top the paddock',           rects=[(0, .55, 1, .712)], minus=[(.36, .62, .60, .80), (.185, .575, .315, .75)]),
     dict(id='ex_path',  label='Grade the driveway',        poly=[(.425, .625), (.535, .625), (.585, .955), (.375, .955)]),
     dict(id='ex_paint', label='Prep the barn cladding',    rects=[(.03, .0, .77, .615)]),
-    dict(id='ex_fence', label='Fix the farm fence',        rects=[(0, .715, 1, .955), (.195, .585, .305, .74)]),
+    dict(id='ex_fence', label='Fix the farm fence',        rects=[(0, .715, 1, .955), (.195, .585, .305, .74)], minus=[(.385, .70, .565, .96)]),
 ])
-STAGE6 = dict(view='outside', stage=6, name='beach', baked=True, plates=dict(rundown='beach_rundown.webp', bare='beach_bare.webp'), slots={}, jobs=[
+STAGE6 = dict(view='outside', stage=6, name='beach', baked=True, shared=[dict(ids=['ex_fence', 'ex_path'], rects=[(.385, .785, .565, .96)])], plates=dict(rundown='beach_rundown.webp', bare='beach_bare.webp'), slots={}, jobs=[
     dict(id='ex_rubbish', label='Clear the driftwood',     rects=[(0, .56, 1, .80)], minus=[(.40, .60, .58, .80)]),
-    dict(id='ex_fence',   label='Fix the dune fence',      rects=[(0, .725, 1, .96), (.185, .59, .29, .76)]),
-    dict(id='ex_path',    label='Rebuild the boardwalk',   poly=[(.425, .605), (.545, .605), (.575, .96), (.395, .96)]),
+    dict(id='ex_fence',   label='Fix the dune fence',      rects=[(0, .725, 1, .96), (.185, .59, .29, .76)], minus=[(.385, .70, .565, .96)]),
+    dict(id='ex_path',    label='Rebuild the boardwalk',   poly=[(.425, .605), (.545, .605), (.565, .785), (.405, .785)]),
     dict(id='ex_paint',   label='Wash and seal the salt-worn cladding', rects=[(0, .0, .79, .625)]),
 ])
-STAGE7 = dict(view='outside', stage=7, name='mansion', baked=True, plates=dict(rundown='mansion_rundown.webp', bare='mansion_bare.webp'), slots={}, jobs=[
-    dict(id='ex_lawn',  label='Finish the landscaped grounds', rects=[(0, .555, 1, .80), (.66, .45, 1, .62)], minus=[(.27, .60, .62, .80)]),
-    dict(id='ex_fence', label='Install the gated entrance',    rects=[(0, .74, 1, .985)]),
+STAGE7 = dict(view='outside', stage=7, name='mansion', baked=True, shared=[dict(ids=['ex_fence', 'ex_path'], rects=[(.37, .80, .60, .985)])], plates=dict(rundown='mansion_rundown.webp', bare='mansion_bare.webp'), slots={}, jobs=[
+    dict(id='ex_lawn',  label='Finish the landscaped grounds', rects=[(0, .555, 1, .74), (.72, .53, .97, .62)], minus=[(.27, .60, .62, .80)]),
+    dict(id='ex_fence', label='Install the gated entrance',    rects=[(0, .74, 1, .985)], minus=[(.37, .74, .60, .985)]),
     dict(id='ex_path',  label='Lay the sealed drive',          poly=[(.30, .595), (.585, .595), (.62, .80), (.26, .80)]),
-    dict(id='ex_paint', label='Restore the stone frontage',    rects=[(0, .0, .99, .585)], minus=[(.66, .45, 1, .62)]),
+    dict(id='ex_paint', label='Restore the stone frontage',    rects=[(0, .0, .99, .62)], minus=[(.72, .53, .97, .62)]),
 ])

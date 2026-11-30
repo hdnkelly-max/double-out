@@ -16,12 +16,12 @@
      0,
      0.555,
      1,
-     0.8
+     0.74
     ],
     [
-     0.66,
-     0.45,
-     1,
+     0.72,
+     0.53,
+     0.97,
      0.62
     ]
    ],
@@ -42,6 +42,14 @@
      0,
      0.74,
      1,
+     0.985
+    ]
+   ],
+   "minus": [
+    [
+     0.37,
+     0.74,
+     0.6,
      0.985
     ]
    ]
@@ -76,14 +84,14 @@
      0,
      0.0,
      0.99,
-     0.585
+     0.62
     ]
    ],
    "minus": [
     [
-     0.66,
-     0.45,
-     1,
+     0.72,
+     0.53,
+     0.97,
      0.62
     ]
    ]
@@ -91,5 +99,21 @@
  ],
  "slots": {},
  "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md (origin/src)",
- "note": "Finished plate = the whole done house (its own fence, porch, door, garden). Job swaps only: for each job NOT done, paint the run-down plate into its region (rects/poly, minus), feathered like stages 1-4. No customise overlays on stages 5-7 at launch."
+ "note": "Finished plate = the whole done house (its own fence, porch, door, garden). Job swaps only: for each job NOT done, paint the run-down plate into its region (rects/poly, minus), feathered like stages 1-4. No customise overlays on stages 5-7 at launch. `shared`: a region two jobs share (the gate over the drive/boardwalk) shows the run-down plate while EITHER listed job is undone.",
+ "shared": [
+  {
+   "ids": [
+    "ex_fence",
+    "ex_path"
+   ],
+   "rects": [
+    [
+     0.37,
+     0.8,
+     0.6,
+     0.985
+    ]
+   ]
+  }
+ ]
 }
