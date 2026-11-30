@@ -6,7 +6,7 @@ def band(y0,y1,f=6):
     yy=np.arange(H)[:,None].repeat(W,1).astype(float)
     a=np.clip((yy-y0*H)/f+.5,0,1)*np.clip((y1*H-yy)/f+.5,0,1); return a[...,None]
 REG={0:dict(A='../c109/home_bare_shack_fixed.webp',B='../c109/home_fixed_shack.webp',leak='../c109/dmg/roofleak_shack.png',
-            ceil=(0,.108),walls=(.108,.684),floor=(.684,1.01)),
+            ceil=(0,.108),walls=(.108,.684),floor=(.684,1.01),primer=(223,205,168),mask='../s4a/s4/house/slots/paint/lining_shack.png'),   # r2 plain-lining plate (Hayden 30 Nov: keep the fixed shack modest)
      1:dict(A='../c109/home_bare_flat.webp',B='../c109/home_fixed_flat.webp',ceil=(0,.132),walls=(.132,.735))}
 def wallmask(B,y0,y1):
     """paintable lining on the finished shack plate: the wall band minus window, socket, crate, couch, chilly bin, bulb"""
@@ -38,10 +38,10 @@ def plate(si,fixed,paint=None,paint_rgb=None):
     img=Image.fromarray(out.clip(0,255).astype('uint8'))
     if si==0 and 'dm_line' in fixed and 'dm_paint' not in fixed: img=unpainted(img,B,R)
     if 'dm_line' in fixed and 'dm_paint' in fixed and paint_rgb is not None and not STYLE.get(si):
-        m=np.asarray(wallmask(Image.fromarray(B.astype('uint8')),*R['walls'])).astype(float)[...,None]/255
+        mf=R.get('mask'); m=(np.asarray(Image.open(mf).convert('L').resize((W,H))) if mf else np.asarray(wallmask(Image.fromarray(B.astype('uint8')),*R['walls']))).astype(float)[...,None]/255
         # observed = albedo x light. The lining is primed linen white, so light = observed / primer;
         # the new paint is shown under that same warm light (sun patches and cast kept)
-        primer=np.array([236,228,214],float)
+        primer=np.array(R.get('primer',(236,228,214)),float)
         col=np.array(paint_rgb,float)[None,None]*(out/primer)
         img=Image.fromarray((out*(1-m)+np.clip(col,0,255)*m).astype('uint8'))
     if R.get('leak') and 'dm_roof' not in fixed:

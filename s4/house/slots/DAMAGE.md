@@ -100,3 +100,8 @@ Sheets: `sheets/rundown-stages-5-7.jpg`, `sheets/stage{5,6,7}-each-job.jpg`. Kno
 - Beach `dm_glass`: film made cloudy (pale, 82% opaque) so it reads at 390. `dm_sand`: drifts along the skirting and under the window as well as on the floor.
 - Mansion `dm_walls`: the bare plaster now fills whole panel frames (`h` stretches a sprite to a set height) and is tone-matched to the room (`tm` .45), so it reads as stripped panels, not stickers. `dm_power`: room much darker (`dim` 1.8) and the ceiling cove lights off (`kill_band`), so fixing it is the big reveal.
 - Open P2s: bigger barn door angle, stronger raw vs sealed floor contrast on the Beach, fuller dust sheet, stage-specific clutter instead of the shared boxes, too many sand buckets.
+
+## Shack fully fixed r2 (Hayden 30 Nov: keep the fixed shack modest so house 2 is a real step up)
+- `bare/fixed/home_fixed_shack.webp` redrawn and aligned to the run-down plate (same bands): plain sheet lining with timber cover battens, the corrugated iron ceiling stays exposed (patched, no rust), the same plain bulb, NO skirting, the old boards sound but worn.
+- `paint/lining_shack.png` rebuilt for the new plate (battens, window frame, socket, couch, crate, chilly bin stay unpainted). `damage_jobs.json` plate 0 `primer_rgb` is now **[223,205,168]** (the new lining under the room's light), so paint colours land at the same strength as before.
+- Style label for `st_default` is now "Plain lining". Sheets: `sheets/old-new-shack-fixed-inside.jpg`, `sheets/stage1-each-job.jpg`.
