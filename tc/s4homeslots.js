@@ -250,7 +250,13 @@
   function featOf(eq) { const F = {}; ['trophy', 'deco', 'entertainment', 'furniture'].forEach(sl => { const y = kitOf(eq, sl); if (y && y[1].slot === 'feature') F[y[1].corner ? 'corner' : 'fwd'] = [sl, y]; }); return F; }
   function featGeom(st, v) { const a = st.feature || { x: .285, y: st.plant_floor ? st.plant_floor.y : .74, w_max: .24, ppm: .33 }, fy = a.y + (v.fwd || 0), sc = v.scale || 1, ar = v.size[0] / v.size[1], R0 = 1280 / 853;
     let h = v.h_m * (a.ppm || .33) * sc; if (v.h_max) h = Math.min(h, v.h_max); let w = h * ar / R0; const wm = v.w_max || a.w_max; if (w > wm) { h *= wm / w; w = wm; }
-    return { cx: v.x != null ? v.x : a.x, fy, w, h }; }
+    let cx = v.x != null ? v.x : a.x;
+    /* Producer 22:15 (big items frame 4): nothing touches the dartboard. A wide piece whose box reaches the board's surround shrinks about its
+       bottom-left corner (feet stay on the floor, it never slides further out of the 390 crop) just enough to clear it, above or to the left,
+       with .012 of the plate of air. Never below 70% of its size. */
+    const b = st.board; if (b) { const bh = b.d * R0 * .5, bx0 = b.x - b.d * .62, by1 = b.y + bh * 1.24, bx1 = b.x + b.d * .62, m = .012, x0 = cx - w / 2;
+      if (x0 < bx1 && x0 + w > bx0 - m && fy - h < by1 + m) { const k = Math.max(.7, Math.min(1, Math.max((fy - by1 - m) / h, (bx0 - m - x0) / w))); h *= k; w *= k; cx = x0 + w / 2; } }
+    return { cx, fy, w, h }; }
   function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
     const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
     const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
