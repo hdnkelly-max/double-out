@@ -30,4 +30,11 @@ A style is the whole finished room: when one is active the plate is the style pl
 
 A second villa style is coming. "Heritage green" was rendered and held back: it is almost the bungalow's default room, which would flatten the move up.
 
-Stage 4 follows in the same format.
+## Stage 4 (bungalow)
+| Id | Label | Plate | Look |
+|---|---|---|---|
+| st_default | Heritage green | bare/home_bare_bungalow.webp | deep green walls, white dado (paint options) |
+| st_midcentury | Mid-century | styles/bung_midcentury.webp | ochre walls, walnut slat panelling, walnut beams, teak herringbone parquet |
+| st_den | Dark den | styles/bung_den.webp | charcoal-navy walls and moulded panels, black ceiling, smoked oak floor |
+
+Sheets: `sheets/stage{2,3,4}-styles.jpg` (furnished, all repair jobs done).

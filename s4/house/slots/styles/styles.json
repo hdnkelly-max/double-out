@@ -52,5 +52,25 @@
    "plate": "styles/villa_coastal.webp",
    "paintable": false
   }
+ ],
+ "4": [
+  {
+   "id": "st_default",
+   "label": "Heritage green",
+   "plate": "bare/home_bare_bungalow.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_midcentury",
+   "label": "Mid-century",
+   "plate": "styles/bung_midcentury.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_den",
+   "label": "Dark den",
+   "plate": "styles/bung_den.webp",
+   "paintable": false
+  }
  ]
 }
