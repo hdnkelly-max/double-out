@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796026794833";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796027338078";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.74';
+window.TOPS_VER='4.75';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -29318,7 +29318,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.86)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -36137,14 +36137,17 @@ body.s4maxon #callout,body.s4maxon .tc-maxtxt{visibility:hidden!important}
 @keyframes mxFd{0%,100%{opacity:0}15%,75%{opacity:1}}
 /* the checkout block sits a little lower than the 180 so its tag clears the achievement toast under the header */
 .s4co .mx-nm{top:calc(var(--mx-mid,46%) + 18px)}
-/* #10 '9-darter on': gold, quieter than a 180 (it's a hush, not a roar), then a pill under the header for the third visit */
-.s4n9 .mx-fl{background:radial-gradient(circle at 50% var(--mx-mid,46%),rgba(255,236,170,.6) 0,rgba(214,150,40,.28) 34%,rgba(0,0,0,0) 70%)}
-.s4n9 .mx-nm{top:calc(var(--mx-mid,46%) + 26px)}.s4n9 .mx-nm b{font-size:min(12.5vw,calc(var(--mx-area,60vh) * .15));letter-spacing:.01em;white-space:nowrap}
-.s4n9 .mx-nm .mx-tg{display:block;margin:0 0 .35em;font-size:min(5.6vw,calc(var(--mx-area,60vh) * .055));letter-spacing:.34em;text-indent:.34em;color:#fff3cf;text-shadow:0 2px 0 #4a2a04}
-.s4n9 .mx-nm .mx-lf{display:block;margin-top:.4em;font-size:min(7vw,calc(var(--mx-area,60vh) * .07));letter-spacing:.12em;color:#fff3cf;text-shadow:0 2px 0 #4a2a04,0 0 16px rgba(255,190,60,.8)}
-/* right-hand side, just above the HR chip's row (the top is where achievement toasts land) */
+/* #10 '9-darter on' (Producer 21:16): the room goes quiet. The screen dims, a solid dark band crosses the board area, heavy gold type with
+   a glow on it; then the pill for the third visit */
+.s4n9 .mx-fl{background:radial-gradient(ellipse at 50% var(--mx-mid,46%),rgba(0,0,0,.25) 0,rgba(0,0,0,.6) 70%);animation:mxDim 1.6s both}
+.s4n9 .mx-rg{display:none}
+.s4n9 .mx-nm{top:calc(var(--mx-mid,46%) + 10px);left:0;right:0;padding:16px 0 14px;background:linear-gradient(180deg,rgba(10,8,4,.92),rgba(18,13,4,.94));border-top:2px solid rgba(255,214,107,.85);border-bottom:2px solid rgba(255,214,107,.85);box-shadow:0 0 40px rgba(0,0,0,.6),0 0 22px rgba(255,190,60,.25)}
+.s4n9 .mx-nm b{font-size:min(11vw,calc(var(--mx-area,60vh) * .14));font-style:normal;font-weight:800;letter-spacing:.04em;white-space:nowrap;background:none;-webkit-text-fill-color:#ffd66b;color:#ffd66b;-webkit-text-stroke:0;filter:none;text-shadow:0 0 18px rgba(255,190,60,.85),0 0 4px rgba(255,214,107,.9),0 2px 0 #3a1f02}
+.s4n9 .mx-nm .mx-tg{display:block;margin:0 0 .4em;font-size:min(4.4vw,calc(var(--mx-area,60vh) * .045));font-weight:700;letter-spacing:.42em;text-indent:.42em;color:#fff3cf;text-shadow:none}
+.s4n9 .mx-nm .mx-lf{display:block;margin-top:.45em;font-size:min(6vw,calc(var(--mx-area,60vh) * .06));font-weight:800;letter-spacing:.14em;color:#fff3cf;text-shadow:0 0 12px rgba(255,190,60,.7)}
+@keyframes mxDim{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0}}
 .s4nine{position:fixed;z-index:8990;right:8px;top:calc(var(--mx-bot,50vh) - 96px);display:flex;align-items:center;gap:10px;padding:5px 8px 5px 14px;border-radius:999px;background:rgba(20,14,4,.9);border:1px solid rgba(255,214,107,.7);box-shadow:0 0 0 0 rgba(255,200,80,.6),0 6px 18px rgba(0,0,0,.45);font-family:var(--display);white-space:nowrap;pointer-events:none;animation:mxNin .3s both}
-.s4nine b{font-size:14px;letter-spacing:.1em;color:#ffe08a;font-weight:700}
+.s4nine b{font-size:14px;letter-spacing:.1em;color:#ffd66b;font-weight:800;text-shadow:0 0 8px rgba(255,190,60,.6)}
 .s4nine span{min-width:46px;text-align:center;padding:2px 10px;border-radius:999px;background:linear-gradient(#ffe39a,#e5a52a);color:#2a1702;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .s4nine.mx-opp{background:rgba(14,18,22,.9);border-color:rgba(200,210,220,.45)}.s4nine.mx-opp b{color:#e6ecf1}.s4nine.mx-opp span{background:linear-gradient(#f4f7fa,#9aa6b1);color:#12171b}
 .s4nine.tick span{animation:mxTk .35s cubic-bezier(.2,.9,.2,1)}
@@ -36184,10 +36187,12 @@ body.s4maxon .s4nine{visibility:hidden}
   /* Producer 21:04: never two things at once. Achievement toasts that unlock with a moment wait until it has finished (then come in order),
      and the HR chip steps out while a moment plays. */
   const TQ = []; let hold = false;
-  function afterMoment() { hold = false; hud(true); const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { f.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }
+  let NINE = false;   /* from '9-darter on' until its pill has gone: everything else waits */
+  const PILL = () => NINE || !!document.querySelector('.s4nine:not(.out)');
+  function afterMoment() { hold = false; hud(true); if (PILL()) return; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { window.achToast.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }   /* through the gate again: a moment that started meanwhile holds them */
   function hud(on) { try { const c = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260);
     const el = c || document.getElementById('hr'); if (el) el.classList.toggle('mx-hide', !on); } catch (e) {} }
-  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (hold || live) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
+  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null; if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
   function moment(who, mine, big) {
     try {
       if (live) { live.remove(); live = null; }
@@ -36240,7 +36245,7 @@ body.s4maxon .s4nine{visibility:hidden}
   let nineT = 0;
   function nine(tc, who, mine) {
     try {
-      const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove());
+      const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove()); NINE = true;
       const me = S.p[tc], start = me.score, leg = S.legSeq ? S.legSeq.length : 0;
       /* it follows the second 180's own moment (back-to-back = the full 1.6 s), never cuts it short */
       const wait = live ? 1650 : 0;
@@ -36259,9 +36264,9 @@ body.s4maxon .s4nine{visibility:hidden}
       let last = me.legDarts;
       nineT = setInterval(() => { try {
         const gone = !S || S.p[tc] !== me || (S.legSeq ? S.legSeq.length : 0) !== leg || me.legDarts < 6 || me.legDarts >= 9 || me.score === 0 || !canOut(me.score, 9 - me.legDarts);
-        if (gone) { clearInterval(nineT); pill.classList.add('out'); setTimeout(() => pill.remove(), 400); return; }
+        if (gone) { clearInterval(nineT); pill.classList.add('out'); setTimeout(() => { pill.remove(); NINE = false; if (!live || !live.isConnected) { live = null; afterMoment(); } }, 400); return; }
         if (me.legDarts !== last) { last = me.legDarts; draw(); pill.classList.remove('tick'); void pill.offsetWidth; pill.classList.add('tick'); }
-      } catch (e) { clearInterval(nineT); pill.remove(); } }, 150);
+      } catch (e) { clearInterval(nineT); pill.remove(); NINE = false; } }, 150);
       try { window.LOG && LOG('s4_nine_on', { mine: !!mine, left: start }); } catch (e) {}
     } catch (e) {}
   }
@@ -36719,5 +36724,102 @@ body.s4maxon .s4nine{visibility:hidden}
   menuObs();
 
   window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; } };
+})();
+</script>
+<style>/* S4 HOUSE PAYOFF (Experience, ?s4=1): the shine wipe over the room, the badge, the price. Transforms and opacity only. */
+#rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;transition:opacity .4s}
+#rbApp .s4w.out{opacity:0}
+#rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.6),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
+@keyframes s4wFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+#rbApp .s4w .sh{position:absolute;top:-30%;bottom:-30%;left:-80%;width:70%;transform:skewX(-18deg) translateX(0);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.18) 30%,rgba(255,255,255,.9) 50%,rgba(255,240,190,.18) 70%,rgba(255,255,255,0));animation:s4wWipe .72s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes s4wWipe{to{transform:skewX(-18deg) translateX(330%)}}
+#rbApp .s4w .sp{position:absolute;width:14px;height:14px;margin:-7px;opacity:0;background:radial-gradient(circle,#fff 0 18%,rgba(255,236,170,.9) 30%,transparent 62%);animation:s4wTw .7s ease-out forwards}
+#rbApp .s4w .sp::before,#rbApp .s4w .sp::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:linear-gradient(transparent,#fff,transparent)}
+#rbApp .s4w .sp::after{transform:rotate(90deg)}
+@keyframes s4wTw{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.3) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(90deg)}}
+#rbApp .s4w .bd{position:absolute;left:50%;top:44%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 20px 8px;border-radius:12px;background:rgba(10,11,14,.82);border:2px solid #e1262d;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  color:#fff;font:400 clamp(24px,7.4cqw,34px)/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:normal;text-align:center;text-wrap:balance;max-width:86%;width:max-content;transform:translate(-50%,-50%) scale(0);animation:s4wPop .45s cubic-bezier(.2,1.7,.4,1) .3s forwards}
+#rbApp .s4w .bd small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#ff6b70}
+#rbApp .s4w.gold .bd{border-color:#f3d77a;box-shadow:0 0 0 1px #f3d77a inset,0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(243,215,122,.45)}#rbApp .s4w.gold .bd small{color:#f3d77a}
+#rbApp .s4w.gold .sh{background:linear-gradient(90deg,rgba(243,215,122,0),rgba(243,215,122,.3) 30%,rgba(255,246,208,.85) 50%,rgba(243,215,122,.3) 70%,rgba(243,215,122,0));width:60%}
+@keyframes s4wPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-6deg)}65%{transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+#rbApp .s4w .pr{position:absolute;left:50%;top:calc(44% + 46px);font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#f3d77a;font-style:normal;text-shadow:0 2px 8px rgba(0,0,0,.6);
+  transform:translate(-50%,0);opacity:0;animation:s4wPr 1.3s ease-out .5s forwards}
+@keyframes s4wPr{0%{opacity:0;transform:translate(-50%,-4px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,40px) scale(1)}}
+#rbApp .s4w .s4w-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#rbApp .s4w.still .sh,#rbApp .s4w.still .sp,#rbApp .s4w.still .fl{display:none}
+@media (prefers-reduced-motion:reduce){#rbApp .s4w *{animation:none!important}#rbApp .s4w .bd{transform:translate(-50%,-50%)}#rbApp .s4w .pr{opacity:1;transform:translate(-50%,0)}}
+#rbBank.s4w-paid{animation:s4wBank .7s ease-out}@keyframes s4wBank{0%{transform:scale(1.16);color:#f3d77a;text-shadow:0 0 12px rgba(243,215,122,.7)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#rbBank.s4w-paid{animation:none}}
+/* small: a local shine, a few sparkles, quicker (ChatGPT P1) */
+#rbApp .s4w.sm .sh{width:40%;animation-duration:.5s}#rbApp .s4w.sm .fl{display:none}
+#rbApp .s4w.sm .bd{font-size:clamp(20px,6cqw,26px);padding:8px 14px 6px;border-width:1.5px}
+#rbApp .s4w .pr{color:#e6e7ea}
+</style>
+<script>/* S4 HOUSE PAYOFF (Experience, behind ?s4=1). Dopamine map #4 (Producer 20:41): spending your winnings on the house should feel like it.
+   Every successful buy or fix (inside repairs, outside repairs, the Bee voucher, item buys, renovating) plays over the room view you're
+   looking at: a gold shine wipes across the whole room, a sparkle, the badge pops (FIXED · FLOOR / BOUGHT · RUG / RENOVATED), the price
+   floats off (−$250), a ka-ching and a buzz. The house's own work (the damage fade, the Done up stamp, the renovation reveal) is untouched:
+   this sits on top. 'Done up' (the last job) gets the gold version and a chord. Never over another celebration (the level-up, the prize
+   coins). Hooked on Career's own calls (TOPS_HOME.repair / useVoucher / buyCosmetic / renovate): it only reacts to what the game did,
+   never changes it. Reduced motion: the badge and the sound, no wipe. */
+(function () {
+  'use strict';
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
+  function osc(type, f0, f1, dur, gain, delay) { const c = au(); if (!c) return; try { const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(.02, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+  const SFX = {
+    swish: () => { osc('sawtooth', 300, 2400, .32, .025); osc('triangle', 600, 3200, .3, .03); },
+    pop: () => { osc('sine', 520, 980, .09, .14, .3); osc('triangle', 1400, 1800, .07, .05, .32); },
+    kaching: d => { osc('square', 1568, 1568, .09, .05, d); osc('square', 2093, 2093, .3, .06, d + .08); osc('triangle', 3136, 3300, .35, .05, d + .08); osc('sine', 110, 60, .18, .25, d); },
+    chord: d => [523, 659, 784, 1046].forEach((f, i) => osc('triangle', f, f, .7, .07, d + i * .05)),
+  };
+  const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const busy = () => !!(document.getElementById('s4Lvl') || document.querySelector('.s4c-layer') || document.documentElement.classList.contains('bs-hold'));
+  const room = () => [...document.querySelectorAll('#rbApp .s4hh-room')].find(r => r.offsetParent !== null && r.getBoundingClientRect().height > 40) || null;
+  const AREA = { walls: 'Walls', floor: 'Floor', ceiling: 'Ceiling', window: 'Window', power: 'Lights', clutter: 'Cleared', roof: 'Roof', fence: 'Fence', path: 'Path', lawn: 'Lawn', yard: 'Yard', facade: 'Front' };
+  const itemName = id => { try { const B = window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.BY; return (B && B[id] && (B[id].name || B[id].n)) || ''; } catch (e) { return ''; } };
+
+  let last = 0;
+  function play(kind, what, price, gold) {
+    const now = Date.now(); if (now - last < 250) return; last = now;   // Fix + buy is one charge: one moment
+    if (busy()) { LOG('s4hw_skip', { kind, why: 'busy' }); return; }
+    /* ChatGPT 8.7 P1: three sizes by what it means to you (the spend against what you had), not the same show for $10 and $3,000 */
+    let bankWas = 0; try { bankWas = (career().bank || 0) + (price || 0); } catch (e) {}
+    const small = !gold && (!price || price < Math.max(40, bankWas * .08));
+    const r = room(); if (small) { osc('triangle', 1760, 2093, .12, .06, RM() ? 0 : .3); buzz(10); } else { SFX.kaching(RM() ? 0 : .34); buzz(gold ? [18, 40, 26, 40, 40] : [12, 36, 18]); } if (gold) SFX.chord(.5);
+    LOG('s4hw', { kind, gold: !!gold, price: price || 0 });
+    // the header bank shows what you have now, with a tick (the money left it)
+    try { const bk = document.getElementById('rbBank'); if (bk && price) { bk.textContent = money(career().bank); bk.classList.remove('s4w-paid'); void bk.offsetWidth; bk.classList.add('s4w-paid'); } } catch (e) {}
+    if (!r) return;
+    const old = r.querySelector('.s4w'); if (old) old.remove();
+    const d = document.createElement('div'); d.className = 's4w' + (gold ? ' gold' : small ? ' sm' : '') + (RM() ? ' still' : ''); d.setAttribute('aria-hidden', 'true');
+    const sp = Array.from({ length: small ? 4 : gold ? 14 : 10 }, (_, i) => `<i class="sp" style="left:${(8 + Math.random() * 84).toFixed(0)}%;top:${(10 + Math.random() * 76).toFixed(0)}%;animation-delay:${(.18 + i * .05).toFixed(2)}s"></i>`).join('');
+    d.innerHTML = `<i class="fl"></i><i class="sh"></i>${sp}<b class="bd"><small>${esc(kind)}</small>${esc(what)}</b>${price ? `<em class="pr">−${money(price)}</em>` : ''}`;
+    r.appendChild(d); if (!RM()) SFX.swish(); setTimeout(() => SFX.pop(), 0);
+    const st = document.createElement('span'); st.className = 's4w-sr'; st.setAttribute('role', 'status'); st.textContent = `${kind} ${what}`; d.appendChild(st);
+    setTimeout(() => d.classList.add('out'), gold ? 2100 : small ? 1000 : 1600); setTimeout(() => d.remove(), gold ? 2500 : small ? 1400 : 2000);
+  }
+  // Career's own calls: react to what they did, return exactly what they returned
+  function hook() { const H = window.TOPS_HOME; if (!H || H.__s4hw) return !!(H && H.__s4hw); H.__s4hw = 1;
+    const wrap = (k, f) => { if (typeof H[k] !== 'function') return; const o = H[k]; H[k] = function () { const res = o.apply(this, arguments); try { if (res && res.ok && !res.already) setTimeout(() => f(res, arguments), 30); } catch (e) {} return res; }; };
+    const jobName = (c, id, area) => { try { const j = (H.repairs(c) || []).find(x => x.id === id); if (j && j.n) return j.n; } catch (e) {} return AREA[area] || 'Done'; };
+    wrap('repair', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), r.charged, r.doneUp));
+    wrap('useVoucher', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), 0, r.doneUp));
+    wrap('buyCosmetic', (r, a) => r.charged > 0 && play('Bought', itemName(r.equipped || a[1]) || 'New', r.charged, false));
+    wrap('renovate', r => setTimeout(() => play('Renovated', r.home || 'New stage', r.price || 0, true), 2300));   // after the house's own before/after reveal (2.1 s)
+    return true; }
+  // buyCosmetic is added to TOPS_HOME by the catalogue after it loads: hook once both are there
+  let n = 0; const iv = setInterval(() => { const H = window.TOPS_HOME; if ((H && typeof H.buyCosmetic === 'function' && hook()) || ++n > 120) clearInterval(iv); }, 500);
+  window.TOPS_S4HOUSEWOW = { play, hook };
 })();
 </script>
