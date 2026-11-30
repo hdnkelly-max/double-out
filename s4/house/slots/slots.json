@@ -120,28 +120,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -209,28 +212,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -299,28 +305,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -389,28 +398,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -481,28 +493,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -573,28 +588,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -660,28 +678,31 @@
     "max_h": 0.17
    },
    "cards": {
+    "w": 0.046,
+    "aspect": 0.75,
     "cols": [
-     0.595,
-     0.65
+     0.575,
+     0.627,
+     0.679
     ],
     "rows": [
-     0.128,
-     0.225,
-     0.322
+     0.215,
+     0.31
     ],
-    "w": 0.047,
-    "aspect": 0.75
+    "empty": "prints"
    },
    "trophy": {
-    "x": 0.75,
-    "y": 0.305,
-    "w": 0.12,
-    "floor_x": 0.79
+    "x": 0.765,
+    "y": 0.32,
+    "w": 0.11,
+    "floor_x": 0.79,
+    "w_max": 0.11
    },
    "deco": {
-    "x": 0.75,
-    "y": 0.15,
-    "w": 0.07
+    "x": 0.765,
+    "y": 0.185,
+    "w": 0.06,
+    "w_max": 0.065
    },
    "phone": {
     "box": [
@@ -707,7 +728,7 @@
   "fixture": "same at the fixture, d .05, strength .45"
  },
  "phone_safe": {
-  "_note": "Director 30 Nov (Producer 15:26 item 3): one layout for every stage that works at 360x640 and 390x844. The room is a 3:2 cover crop: at 390x844 it shows plate x .165-.835, at 360x640 x .07-.93. The player still (left 66% of the room, 57-64% tall) covers plate x ~.50-.76 from y ~.39 down. So the card wall (2x3), trophy shelf and wall deco now sit on the wall above his cap and right of the board (x .57-.81, y .06-.36), and the floor plant moves right (x .785) off his feet. Engine: drop PHONE_ADJ and rebuild the kit from this file. A floor-standing trophy unit (tr_crate) stands at trophy.floor_x .79; if a floor plant is also on, the plant draws at x .70 behind the player.",
+  "_note": "Director 30 Nov (Producer 15:26 items 3+4): one layout for every stage, checked at 360x640 and 390x844 with the player still in place. The room is a 3:2 cover crop: at 390x844 it shows plate x .165-.835, at 360x640 x .07-.93. The player still covers plate x ~.50-.76 from y ~.39 down, and the wall tops run from y .09 (shack) to ~.17 (sloped lifestyle/beach ceilings). So the card wall is 3 across x 2 down (cols .575/.627/.679, rows .215/.31, w .046), the trophy unit sits at x .765 y .32 capped at w .11 (w_max; a floor-standing one like tr_crate stands at floor_x .79), wall deco x .765 y .185 (w_max .065), floor plant x .785. Engine: drop PHONE_ADJ, rebuild the kit from this file, and apply w_max like compose.py does. Empty card frames show the starter prints (lib/prints/*.webp, top-level \"prints\", cards.empty) in order; earned cards replace them from the first frame.",
   "visible_x": {
    "390x844": [
     0.165,
@@ -725,5 +746,13 @@
    1.0
   ],
   "keep_clear_of_player_y": 0.37
- }
+ },
+ "prints": [
+  "prints/print_dart_flight.webp",
+  "prints/print_flight_bull.webp",
+  "prints/print_gold_cup.webp",
+  "prints/print_pub_window.webp",
+  "prints/print_release.webp",
+  "prints/print_three_darts.webp"
+ ]
 }

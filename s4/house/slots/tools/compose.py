@@ -117,7 +117,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
                     if not info.get('art_on_top'): place(base, fs, x0, y0, S['wall_small'], g)
         elif slot in ('deco', 'trophy'):
             # wall items centred on the slot point; trophies sit on info['shelf_lines'] (fractions of sprite height)
-            a = st[slot]; w = info.get('w', a['w']) * W
+            a = st[slot]; w = min(info.get('w', a['w']), a.get('w_max', 9)) * W   # w_max: the stage's cap (phone-safe wall space)
             s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
             if info.get('floor'):   # floor-standing display: feet on the floor line, at the stage's floor_x (clear of the player on a phone)
