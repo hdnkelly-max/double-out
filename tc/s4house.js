@@ -280,7 +280,21 @@
   // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
   window.__s4hhCards = () => { try { return cardsOwned(); } catch (e) { return []; } };
-  window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  /* Q&D house gates hook (G9 + the contract in tests/s4-house-gates.js): what the house hub shows right now, read from the hub itself.
+     tonight.action: enter (book + pay), walkon (you're in: next round, free), recover (nothing affordable: the Circuit finds a match), rest (no event this week), none (no card).
+     shelf: the trophies standing on the shelf (your own trophy cabinet, newest 3); wall: the cards pinned on the card wall (your newest owned, as drawn);
+     wallKind 'prints' when framed prints are on the wall instead of your cards. own: what you have in total, so a gate can check the room only shows real ones. */
+  function view() { try { const hh = document.querySelector('#rbApp .s4hh'); const t = tonight() || {}, v = window.TOPS_S3 && TOPS_S3.view(), lv = v && v.live, b = hh && hh.querySelector('[data-hh="book"],[data-hh="play"],[data-hh="next"]'), k = b && b.dataset.hh;
+      const action = !b ? 'none' : k === 'play' ? 'walkon' : k === 'book' ? 'enter' : t.rest ? 'rest' : 'recover';
+      const st = TC_API.st(), troph = (st.troph || []).map(x => x.id), L = TC_API.D.TROPHIES, own = Object.keys(st.own || {}).filter(id => st.own[id] > 0);
+      const shelf = hh ? [...hh.querySelectorAll('.s4hh-at-shelf .tro img')].map((e, i) => { const w = L.filter(x => troph.includes(x.id)).slice(-3)[i]; return w ? w.id : '?'; }) : [];
+      const wall = hh ? [...hh.querySelectorAll('.s4hh-at-cards .cw [data-card]')].map(e => e.dataset.card) : [];
+      return { stage: hh ? +hh.dataset.stage : null, home: hh ? hh.dataset.home : null, view: IO === 'ext' ? 'outside' : 'inside',
+        tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
+        hotspots: hh ? [...hh.querySelectorAll('.s4hh-mk')].map(e => e.dataset.hh === 'cards' ? 'wall' : e.dataset.hh) : [], shelf, wall, wallKind: window.TOPS_HSLOT && TOPS_HSLOT.equipped && TOPS_HSLOT.equipped('frames') ? 'prints' : 'cards',
+        own: { trophies: troph.length, cards: own.length }, pose: (hh && (hh.querySelector('.s4hh-me') || {}).dataset || {}).pose || null }; } catch (e) { return { err: e.message }; } }
+  window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  if (!window.TOPS_HOUSE) window.TOPS_HOUSE = { view };   /* the name Q&D's gate harness reads first */
 })();
 /* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
    the creator keeps save.name = 'You' (the creator's default), while the signed-in account has the real one. Season 4: when the save's
