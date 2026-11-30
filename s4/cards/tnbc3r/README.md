@@ -12,7 +12,7 @@ The Producer's 18:09 redraw: each mate in his own outfit, headwear and prop (s4/
 | 222 | tn4_rods | redrawn |
 | 223 | tn4_court | redrawn |
 | 224 | tn4_icecream | redrawn |
-| 225 | tn4_glass | held: Phil drawn with a grey beard again (doc 108), clean-face redo running |
+| 225 | tn4_glass | redrawn (clean face) |
 | 226 | tn4_gurnard | redrawn |
 | 227 | tn4_koha | redrawn (First Fish Goes Back) |
 | 228 | tn4_photo | redrawn (Seven Years, One Photo: all nine) |
