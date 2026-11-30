@@ -30,8 +30,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await until(p, () => { const e = document.getElementById('s4Lvl'); return e && e.classList.contains('chase'); }, 7000); let s = out.A = await st(p);
     if (!s || s.num !== '12') fail.push('A should end on 12 ' + JSON.stringify(s));
     else { if (!s.tiles.length || !s.tiles[0][1] || s.tiles[0][0] !== 'flight') fail.push('A the flights (the game reward for 12) lead as the hero ' + JSON.stringify(s.tiles));
-      if (!s.tiles.some(t => t[0] === 'point')) fail.push('A the stat point tile'); if (!/level 13/i.test(s.next)) fail.push('A the next-level teaser ' + s.next); if (s.mile) fail.push('A 12 is not a milestone'); }
+      if (!s.tiles.some(t => t[0] === 'point')) fail.push('A the stat point tile'); if (!/level 1[3-9]/i.test(s.next) || /cash bonus/i.test(s.next)) fail.push('A the teaser names the next real reward (S4 cash levels pay nothing) ' + s.next); if (s.mile) fail.push('A 12 is not a milestone'); }
     const same = await p.evaluate(() => career().bank === window.__bank && JSON.stringify(C3.V3()) === window.__v3); if (!same) fail.push('A the level-up must not change the save');
+    // v2: cards are dealt face down; a tap flips (claims) one; the button claims the rest, then says Continue and closes
+    await p.click('#s4Lvl .lv-tile[data-i="0"]'); await p.waitForTimeout(150); out.Aclaim = await p.evaluate(() => [...document.querySelectorAll('#s4Lvl .lv-tile')].map(t => t.classList.contains('flip')));
+    if (!out.Aclaim[0] || out.Aclaim.slice(1).some(x => x)) fail.push('A a tap claims that card only ' + out.Aclaim);
+    await p.click('#s4Lvl .lv-go'); await p.waitForTimeout(900); out.Aall = await p.evaluate(() => ({ all: [...document.querySelectorAll('#s4Lvl .lv-tile')].every(t => t.classList.contains('flip')), go: document.querySelector('#s4Lvl .lv-go').textContent }));
+    if (!out.Aall.all || out.Aall.go !== 'Continue') fail.push('A Claim all flips the rest, then Continue ' + JSON.stringify(out.Aall));
     await p.click('#s4Lvl .lv-go'); if (!await until(p, () => !document.getElementById('s4Lvl'), 1000)) fail.push('A Continue should close it');
     // A2: a first tap jumps to the end
     await reset(p); await result(p, 11, 12); await until(p, () => !!document.getElementById('s4Lvl'), 3000); await p.waitForTimeout(200);
