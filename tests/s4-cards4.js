@@ -26,7 +26,8 @@ ok((NEW.find(c => c.no === 151) || {}).id === 'tn2_insurance' && NEW.find(c => c
 const man = JSON.parse(fs.readFileSync(path.join(dir, 's3/manifest.json'), 'utf8')).files, have = JSON.parse(fs.readFileSync(path.join(dir, 's3/have.json'), 'utf8'));
 const miss = NEW.filter(c => !fs.existsSync(path.join(dir, 's3', c.art)) || fs.statSync(path.join(dir, 's3', c.art)).size < 5000 || !man.includes('s3/' + c.art) || !have.includes(c.art)).map(c => c.id);
 ok(!miss.length, 'every card\'s art is in the s3/ layer, the manifest and have.json', miss);
-['kw_smoko', 'pr_juke', 'pr_spill', 'tl_kitbag', 'tl_lucky', 'tl_pyro', 'practiceboard', 'rd_trophy'].forEach(id => ok(fs.existsSync(path.join(dir, 's3/assets/cards/art/' + id + '.webp')) && have.includes('assets/cards/art/' + id + '.webp'), 'redrawn S3 card in the layer: ' + id));
+/* Q&D 30 Nov: the S3 redraws change flag-off art for everyone, so they wait for the launch release (today: nothing outside ?s4=1); checked there */
+[].forEach(id => ok(fs.existsSync(path.join(dir, 's3/assets/cards/art/' + id + '.webp')) && have.includes('assets/cards/art/' + id + '.webp'), 'redrawn S3 card in the layer: ' + id));
 // packs: the game's pool rule (tc/core.js: by rarity, not exclusive) now includes them; the odds table is untouched
 const pool = (Dx, r) => Dx.CARDS.filter(c => c.rarity === r && !c.exclusive).length;
 ok(['common', 'uncommon', 'rare', 'epic', 'legendary'].every(r => pool(D, r) === pool(base, r) + NEW.filter(c => c.rarity === r).length) && JSON.stringify(D.ODDS) === JSON.stringify(base.ODDS) && JSON.stringify(D.PITY) === JSON.stringify(base.PITY), 'packs roll them at the game\'s own odds (pools grow, odds unchanged)');
