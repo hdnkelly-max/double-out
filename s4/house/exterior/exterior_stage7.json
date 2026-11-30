@@ -1,0 +1,95 @@
+{
+ "view": "outside",
+ "stage": 7,
+ "name": "mansion",
+ "baked": true,
+ "plates": {
+  "rundown": "plates/mansion_rundown.webp",
+  "bare": "plates/mansion_bare.webp"
+ },
+ "jobs": [
+  {
+   "id": "ex_lawn",
+   "label": "Finish the landscaped grounds",
+   "rects": [
+    [
+     0,
+     0.555,
+     1,
+     0.8
+    ],
+    [
+     0.66,
+     0.45,
+     1,
+     0.62
+    ]
+   ],
+   "minus": [
+    [
+     0.27,
+     0.6,
+     0.62,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ex_fence",
+   "label": "Install the gated entrance",
+   "rects": [
+    [
+     0,
+     0.74,
+     1,
+     0.985
+    ]
+   ]
+  },
+  {
+   "id": "ex_path",
+   "label": "Lay the sealed drive",
+   "poly": [
+    [
+     0.3,
+     0.595
+    ],
+    [
+     0.585,
+     0.595
+    ],
+    [
+     0.62,
+     0.8
+    ],
+    [
+     0.26,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ex_paint",
+   "label": "Restore the stone frontage",
+   "rects": [
+    [
+     0,
+     0.0,
+     0.99,
+     0.585
+    ]
+   ],
+   "minus": [
+    [
+     0.66,
+     0.45,
+     1,
+     0.62
+    ]
+   ]
+  }
+ ],
+ "slots": {},
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md (origin/src)",
+ "note": "Finished plate = the whole done house (its own fence, porch, door, garden). Job swaps only: for each job NOT done, paint the run-down plate into its region (rects/poly, minus), feathered like stages 1-4. No customise overlays on stages 5-7 at launch."
+}

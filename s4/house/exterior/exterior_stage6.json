@@ -1,0 +1,87 @@
+{
+ "view": "outside",
+ "stage": 6,
+ "name": "beach",
+ "baked": true,
+ "plates": {
+  "rundown": "plates/beach_rundown.webp",
+  "bare": "plates/beach_bare.webp"
+ },
+ "jobs": [
+  {
+   "id": "ex_rubbish",
+   "label": "Clear the driftwood",
+   "rects": [
+    [
+     0,
+     0.56,
+     1,
+     0.8
+    ]
+   ],
+   "minus": [
+    [
+     0.4,
+     0.6,
+     0.58,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ex_fence",
+   "label": "Fix the dune fence",
+   "rects": [
+    [
+     0,
+     0.725,
+     1,
+     0.96
+    ],
+    [
+     0.185,
+     0.59,
+     0.29,
+     0.76
+    ]
+   ]
+  },
+  {
+   "id": "ex_path",
+   "label": "Rebuild the boardwalk",
+   "poly": [
+    [
+     0.425,
+     0.605
+    ],
+    [
+     0.545,
+     0.605
+    ],
+    [
+     0.575,
+     0.96
+    ],
+    [
+     0.395,
+     0.96
+    ]
+   ]
+  },
+  {
+   "id": "ex_paint",
+   "label": "Wash and seal the salt-worn cladding",
+   "rects": [
+    [
+     0,
+     0.0,
+     0.79,
+     0.625
+    ]
+   ]
+  }
+ ],
+ "slots": {},
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md (origin/src)",
+ "note": "Finished plate = the whole done house (its own fence, porch, door, garden). Job swaps only: for each job NOT done, paint the run-down plate into its region (rects/poly, minus), feathered like stages 1-4. No customise overlays on stages 5-7 at launch."
+}

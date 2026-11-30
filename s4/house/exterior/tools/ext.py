@@ -114,6 +114,7 @@ def render(S, fixed, pick):
     for j in S['jobs']:
         if j['id'] not in fixed:
             m = feather_mask(j); out = out * (1 - m) + R * m
+    if S.get('baked'): return Image.fromarray(out.clip(0, 255).astype('uint8')).convert('RGBA')   # stages 5-7: finished plate has its own fence/porch/door; job swaps only
     sl = S['slots']
     if 'ex_paint' in fixed and pick.get('colour'):
         hm, ref = house_mask(B, sl['colour']['region'], S.get('exclude')); alb = S['albedo']['house'] or ref; out = paint(out, hm, np.array(alb, float), PAINTS[pick['colour']])
@@ -280,3 +281,24 @@ STAGE4['jobs'] = [
 for _S, _lb in ((STAGE1, (.17, .6, .31, .73)), (STAGE2, (.17, .6, .31, .73)), (STAGE3, (.16, .615, .28, .73)), (STAGE4, (.16, .615, .28, .73))):
     for _j in _S['jobs']:
         if _j['id'] in ('ex_lawn',) or (_j['id'] == 'ex_rubbish' and _S is STAGE2): _j['minus'] = list(_j.get('minus', [])) + [_lb]
+
+# ---- stages 5-7 (Producer 22:03 item 5): outside repair art on Career's v2c ids. The finished plate is the whole done house
+# (its own fence, porch, door, garden), so these stages are job swaps only: `baked: true`, no customise overlays at launch.
+STAGE5 = dict(view='outside', stage=5, name='lifestyle', baked=True, plates=dict(rundown='lifestyle_rundown.webp', bare='lifestyle_bare.webp'), slots={}, jobs=[
+    dict(id='ex_lawn',  label='Top the paddock',           rects=[(0, .55, 1, .80)], minus=[(.36, .62, .60, .80)]),
+    dict(id='ex_path',  label='Grade the driveway',        poly=[(.425, .625), (.535, .625), (.585, .955), (.375, .955)]),
+    dict(id='ex_paint', label='Prep the barn cladding',    rects=[(.03, .0, .77, .615)]),
+    dict(id='ex_fence', label='Fix the farm fence',        rects=[(0, .715, 1, .955), (.195, .585, .305, .74)]),
+])
+STAGE6 = dict(view='outside', stage=6, name='beach', baked=True, plates=dict(rundown='beach_rundown.webp', bare='beach_bare.webp'), slots={}, jobs=[
+    dict(id='ex_rubbish', label='Clear the driftwood',     rects=[(0, .56, 1, .80)], minus=[(.40, .60, .58, .80)]),
+    dict(id='ex_fence',   label='Fix the dune fence',      rects=[(0, .725, 1, .96), (.185, .59, .29, .76)]),
+    dict(id='ex_path',    label='Rebuild the boardwalk',   poly=[(.425, .605), (.545, .605), (.575, .96), (.395, .96)]),
+    dict(id='ex_paint',   label='Wash and seal the salt-worn cladding', rects=[(0, .0, .79, .625)]),
+])
+STAGE7 = dict(view='outside', stage=7, name='mansion', baked=True, plates=dict(rundown='mansion_rundown.webp', bare='mansion_bare.webp'), slots={}, jobs=[
+    dict(id='ex_lawn',  label='Finish the landscaped grounds', rects=[(0, .555, 1, .80), (.66, .45, 1, .62)], minus=[(.27, .60, .62, .80)]),
+    dict(id='ex_fence', label='Install the gated entrance',    rects=[(0, .74, 1, .985)]),
+    dict(id='ex_path',  label='Lay the sealed drive',          poly=[(.30, .595), (.585, .595), (.62, .80), (.26, .80)]),
+    dict(id='ex_paint', label='Restore the stone frontage',    rects=[(0, .0, .99, .585)], minus=[(.66, .45, 1, .62)]),
+])

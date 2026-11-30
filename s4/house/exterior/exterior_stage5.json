@@ -1,0 +1,87 @@
+{
+ "view": "outside",
+ "stage": 5,
+ "name": "lifestyle",
+ "baked": true,
+ "plates": {
+  "rundown": "plates/lifestyle_rundown.webp",
+  "bare": "plates/lifestyle_bare.webp"
+ },
+ "jobs": [
+  {
+   "id": "ex_lawn",
+   "label": "Top the paddock",
+   "rects": [
+    [
+     0,
+     0.55,
+     1,
+     0.8
+    ]
+   ],
+   "minus": [
+    [
+     0.36,
+     0.62,
+     0.6,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ex_path",
+   "label": "Grade the driveway",
+   "poly": [
+    [
+     0.425,
+     0.625
+    ],
+    [
+     0.535,
+     0.625
+    ],
+    [
+     0.585,
+     0.955
+    ],
+    [
+     0.375,
+     0.955
+    ]
+   ]
+  },
+  {
+   "id": "ex_paint",
+   "label": "Prep the barn cladding",
+   "rects": [
+    [
+     0.03,
+     0.0,
+     0.77,
+     0.615
+    ]
+   ]
+  },
+  {
+   "id": "ex_fence",
+   "label": "Fix the farm fence",
+   "rects": [
+    [
+     0,
+     0.715,
+     1,
+     0.955
+    ],
+    [
+     0.195,
+     0.585,
+     0.305,
+     0.74
+    ]
+   ]
+  }
+ ],
+ "slots": {},
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md (origin/src)",
+ "note": "Finished plate = the whole done house (its own fence, porch, door, garden). Job swaps only: for each job NOT done, paint the run-down plate into its region (rects/poly, minus), feathered like stages 1-4. No customise overlays on stages 5-7 at launch."
+}
