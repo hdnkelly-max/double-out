@@ -641,7 +641,7 @@ function walkIn(o){hideSheet();dock.classList.add('off');G.inside='walk';G.opp=o
   let hs=0;for(const c of o.f)hs=(hs*31+c.charCodeAt(0))>>>0;const me=API.me();
   $('walkBox').innerHTML=`<div class="sledge">${SLEDGE[hs%SLEDGE.length]}<small>${esc(o.f)}</small></div><div class="chalk"><div class="k"><span>${VN[HV]} · ${esc(t.t)}</span><span>${esc(o.round||('Wk '+ST.week))}</span></div>
     <div class="vs"><div>${me?`<img alt="" src="${me}">`:`<img alt="" src="${im('h_me')}">`}<b>${esc(API.name)}</b><small>${esc(ST.levelShort)}</small></div><span class="v">v</span><div>${o.img?`<img alt="" src="${o.img}">`:'<span class="ph"></span>'}<b>${esc(o.n)}</b><small>${o.a} avg</small></div></div></div>
-    <button class="btn2" data-a="oche">Step up to the oche<small>${esc(o.fmt)}</small></button><button class="gh" data-a="walkback" style="border-color:#55575f">Back to the street</button>`;
+    <button class="btn2" data-a="oche">Step up to the oche<small>${esc(o.fmt)}</small></button><button class="gh" data-a="walkback" style="border-color:#55575f">${API.home?'Back home':'Back to the street'}</button>`;
   wi.classList.add('on')}
 function enter(){const r=API.book();if(!r||!r.ok){toast((r&&r.why)||'Could not enter');return}
   ST=API.week2()||ST;setHud();try{refreshBcn()}catch(e){}if(!r.opp){toast('Entered. The Circuit has your draw.');API.menus();return}walkIn(r.opp)}
@@ -670,6 +670,7 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
   else if(a==='pie')toast(PIES[feedN++%PIES.length]);
   else if(a==='sponsor')API.sponsor();
   else if(a==='sponsorinfo'){const sp=API.T.sponsorState();toast(sp&&sp.cur?`Anika: “${sp.cur.brand} are happy. Keep winning.”`:sp&&sp.next?`Anika: “${sp.next.brand} back ${sp.next.lvl} players. Get there and we’ll talk.”`:'Anika: “Nothing on the table yet.”')}
+  else if(a==='walkback'&&API.home){API.home();}
   else if(a==='walkback'){$('walkin').classList.remove('on');G.inside=null;G.dismissed=G.near;hideSheet();ST=API.week2()||ST;setHud()}});
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
 let toastT=0;function toast(t){const el=$('toast');el.firstChild.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
@@ -980,7 +981,8 @@ window.TOPS_TOWN_SCENE={mount};
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
     const bk = TW().back() || (at ? { v: at, line: '' } : null);
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
-      me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
+      me: () => portrait(save.look, save.name, w.level), get name() { return save.name || 'You'; },   /* read when drawn (Hayden 17:50: the card said YOU) */
+      home: TOWN_ON ? null : () => { close('home'); try { TOPS_RB.open('home'); } catch (e) {} },   /* the street is hidden: 'Back home' goes to the house hub */
       T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: wk, book: () => TW().go(w.tonight.v, 'book'), play: () => TW().go(w.tonight.v, 'play'), tab: () => window.TOPS_TAB || null, menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
       practice: () => { close('menus'); try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} },
       reopen: at => { close('home'); setTimeout(() => open('home', at), 0); },
