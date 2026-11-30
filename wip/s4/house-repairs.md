@@ -263,3 +263,34 @@ The weakest profile (beginner) fully fixes the Shack in about 91 weeks and rarel
 So fully fixing takes most of the time a player spends at each stage, as Hayden asked.
 
 **Momentum:** a fix-first player makes their 3rd repair in week 1. An average balanced player makes their 3rd in week 12; repairs compete with renovating and items, which is a choice, not a wall.
+
+## Update 30 Nov 21:45: one price list (Director's job ids), the Villa repriced, and level-up cash in the sim
+
+**One list.** The outside jobs are now Director's ids, and the inside jobs map onto Director's art. Each job carries `art[]`.
+
+**The Villa's big jobs about ×2.8.** Its quick wins are unchanged; the whole house goes from $10,195 to $27,715.
+
+| View | Job | Price |
+|---|---|---|
+| inside | sash windows | $1,900 |
+| inside | floor | $4,800 |
+| inside | walls | $6,700 |
+| outside | window | $840 |
+| outside | path | $1,700 |
+| outside | roof | $3,500 |
+| outside | fence | $3,600 |
+| outside | paint | $4,200 |
+
+**The sim** now includes the game's level-up cash (`LVTRACK=new`, 120 careers).
+
+- 0 dead ends; career level unchanged.
+- Arrival weeks for an average balanced player: Villa 31, Bungalow 42, Lifestyle 111.
+
+**Weeks from moving in to fully fixed** (fix-first players):
+
+| Player | Shack | Flat | Villa | Bungalow | Lifestyle |
+|---|---|---|---|---|---|
+| Weak (casual) | 15 | 78 | 39 (83%) | 70 (12%) | not reached |
+| Average | 9 | 32 | 24 | 43 | 49 |
+| Strong (good) | 8 | 15 | 16 | 21 | 25 |
+| David-level | 5 | 7 | 4 | 10 | 13 |
