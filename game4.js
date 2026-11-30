@@ -4,11 +4,11 @@
    are never written by a Season 3 game and rolling back to 3.55 gives them back exactly. */
 /* release = flip S3_DEFAULT to true (one line). Rollback without a new build: ?s3=0 or the Menu switch stores '0' and the game is 3.55 again on the Season 2 save */
 const S3_DEFAULT=true;
-window.TOPS_S3FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s3');if(q==='1'||q==='0')localStorage.setItem('tops_s3',q);const v=localStorage.getItem('tops_s3');return v==='1'||(v!=='0'&&S3_DEFAULT);}catch(e){return S3_DEFAULT;}})();
+window.TOPS_S3FLAG=window.TOPS_LAUNCH?true:(()=>{try{const q=new URLSearchParams(location.search).get('s3');if(q==='1'||q==='0')localStorage.setItem('tops_s3',q);const v=localStorage.getItem('tops_s3');return v==='1'||(v!=='0'&&S3_DEFAULT);}catch(e){return S3_DEFAULT;}})();
 /* Vinyl v2 switch (Overseer 17:05; default ON since Hayden 17:21): ?v2=0 turns it off and sticks (localStorage tops_v2), ?v2=1 back on; off = the 4.02 figures exactly */
 window.TOPS_V3FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('v3');if(q==='1'||q==='0')localStorage.setItem('tops_v3',q);return localStorage.getItem('tops_v3')!=='0';}catch(e){return true;}})();/* v3 ON by default (Hayden 29 Nov: the v3 Vinyl figures should be live); ?v3=0 opts a device out *//* Vinyl v3 port (doc 23), test-only: ?v3=1 sticks (tops_v3), ?v3=0 off; read once at load, before any figure is built, so a match never swaps rig */
 window.TOPS_V2FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('v2');if(q==='1'||q==='0')localStorage.setItem('tops_v2',q);return localStorage.getItem('tops_v2')!=='0';}catch(e){return true;}})();/* default ON (Hayden 17:21): ?v2=0 / tops_v2='0' is the opt-out */
-window.TOPS_SAVE_NS=TOPS_S3FLAG?{key:'doubleout_s3',table:'tops_saves_s3',rpc:'tops_save3_put',bak:'tops_career_bak_s3',lb:'tops_players_s3',lbRpc:'tops_upsert3',season:3}:{key:'doubleout2',table:'tops_saves',rpc:'tops_save_put',bak:'tops_career_bak',lb:'tops_players',lbRpc:'tops_upsert',season:2};
+window.TOPS_SAVE_NS=window.TOPS_LAUNCH?TOPS_LAUNCH.ns:TOPS_S3FLAG?{key:'doubleout_s3',table:'tops_saves_s3',rpc:'tops_save3_put',bak:'tops_career_bak_s3',lb:'tops_players_s3',lbRpc:'tops_upsert3',season:3}:{key:'doubleout2',table:'tops_saves',rpc:'tops_save_put',bak:'tops_career_bak',lb:'tops_players',lbRpc:'tops_upsert',season:2};
 ENGINE
 // ===== DATA =====
 const TIERS=[
@@ -281,7 +281,7 @@ let save={composure:0,arm:0,matches:0,darts:0,sp:0,skills:{},career:null,setup:{
 const SAVE_FRESH=JSON.stringify(save);const SEASON=1;
 try{const s=JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key)||'{}');if(s&&typeof s.composure==='number')save=Object.assign(save,s);}catch(e){}
 // Season 1 reset (10 Nov 2026): every old device save is wiped once; progress lives in the cloud only
-if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3')localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
+if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3'&&!/^doubleout_s4/.test(k))localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
 function persist(){try{localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}if(window.NET&&window.NET.user)cloudPush(false);hubBankUpdate();}
 // v1.77 #11: the top-right balance follows every save, so a purchase or cash bonus shows straight away (it only refreshed when the hub redrew)
 function hubBankUpdate(){try{const c=career(),el=$('hubBank');if(!c||!el)return;const run=!!c.run,lb=el.parentNode.querySelector('.label'),lt=run?'Lives':'Bank',t=run?'\u2665'.repeat(c.lives||0)+'\u2661'.repeat(Math.max(0,3-(c.lives||0))):money(c.bank);if(lb&&lb.textContent!==lt)lb.textContent=lt;if(el.textContent!==t)el.textContent=t;el.classList.toggle('neg',!run&&c.bank<0);}catch(e){}}
