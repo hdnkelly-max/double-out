@@ -142,40 +142,40 @@
      the save; art not drawn yet (new dm_* ids, every ex_* id) keeps that view's jobs off until Director's art for the whole view lands.
      [id, area, name, price, art ids (default [id]), needs]  */
   const IN = {
-    shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 20],
-      ['dm_floor', 'floor', 'Replace broken floorboards', 55], ['dm_roof', 'ceiling', 'Fix the roof leak', 90], ['dm_line', 'walls', 'Line and paint the walls', 115, ['dm_line', 'dm_paint']]],
-    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 150],
-      ['dm_floor', 'floor', 'Lift the stained carpet', 240], ['dm_walls', 'walls', 'Patch and paint the walls', 420]],
-    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 1100],
-      ['dm_floor', 'floor', 'Re-lay the lifted boards', 2900], ['dm_walls', 'walls', 'Patch and paint the walls', 4000]],
-    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 535], ['dm_walls', 'walls', 'Touch up the paint', 4300],
-      ['dm_power', 'power', 'Fit the light fittings', 7100]],
-    lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 1500], ['dm_floor', 'floor', 'Polish the barn concrete', 12000],
-      ['dm_power', 'power', 'Wire the barn', 20000]],
-    beach: [['dm_boxes', 'clutter', 'Unpack the boxes', 500], ['dm_sand', 'clutter', 'Sweep out the sand', 2500], ['dm_glass', 'window', 'Fit the sea-view glazing', 20000],
-      ['dm_floor', 'floor', 'Lay the oiled hardwood floor', 40000]],
-    mansion: [['dm_boxes', 'clutter', 'Unpack the boxes', 800], ['dm_grime', 'clutter', 'Builders’ clean', 4000], ['dm_walls', 'walls', 'Finish the feature walls', 55000],
-      ['dm_power', 'power', 'Complete the architectural lighting', 70000]]
+    shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 10],
+      ['dm_floor', 'floor', 'Replace broken floorboards', 30], ['dm_roof', 'ceiling', 'Fix the roof leak', 50], ['dm_line', 'walls', 'Line and paint the walls', 65, ['dm_line', 'dm_paint']]],
+    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 225],
+      ['dm_floor', 'floor', 'Lift the stained carpet', 360], ['dm_walls', 'walls', 'Patch and paint the walls', 630]],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 315], ['dm_window', 'window', 'Re-glaze the sash windows', 1650],
+      ['dm_floor', 'floor', 'Re-lay the lifted boards', 4350], ['dm_walls', 'walls', 'Patch and paint the walls', 6000]],
+    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 625], ['dm_walls', 'walls', 'Touch up the paint', 5000],
+      ['dm_power', 'power', 'Fit the light fittings', 8300]],
+    lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 2250], ['dm_floor', 'floor', 'Polish the barn concrete', 18000],
+      ['dm_power', 'power', 'Wire the barn', 30000]],
+    beach: [['dm_boxes', 'clutter', 'Unpack the boxes', 500], ['dm_sand', 'clutter', 'Sweep out the sand', 3750], ['dm_glass', 'window', 'Fit the sea-view glazing', 30000],
+      ['dm_floor', 'floor', 'Lay the oiled hardwood floor', 60000]],
+    mansion: [['dm_boxes', 'clutter', 'Unpack the boxes', 800], ['dm_grime', 'clutter', 'Builders’ clean', 6000], ['dm_walls', 'walls', 'Finish the feature walls', 82500],
+      ['dm_power', 'power', 'Complete the architectural lighting', 105000]]
   };
   /* OUTSIDE jobs, FINAL (Career 23:50): Director's current manifests (dir-s4-art 571f02dd+, drawn on Career's v2c ids); ex_window/ex_garden retired.
      OUTSIDE jobs on Director's exterior art (dir-s4-art s4/house/exterior/exterior_stage{1..4}.json: a job swaps a region of the
      rundown plate to the bare one). Ids are Director's and Career's both (one list; Producer 20:03: Career's ids are the single source).
      Stage 1 has no rubbish job (the couch and chilly bin go with the repaint). Stages 5-7: Career's, until Director draws them. */
   const OUT = {
-    shack: [['ex_lawn', 'lawn', 'Mow the overgrown lawn', 10], ['ex_rubbish', 'yard', 'Clear the yard rubbish', 15], ['ex_path', 'path', 'Relay the path', 30],
-      ['ex_fence', 'fence', 'Fix the fence and letterbox', 55], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 75], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 90]],
-    flat: [['ex_rubbish', 'yard', 'Clear the bins and junk', 20], ['ex_path', 'path', 'Fix the front steps', 85], ['ex_fence', 'fence', 'Fix the side gate', 180],
-      ['ex_paint', 'facade', 'Scrape and paint the front', 530]],
-    villa: [['ex_rubbish', 'yard', 'Clear the yard rubbish', 70], ['ex_lawn', 'lawn', 'Tame the overgrown garden', 170], ['ex_path', 'path', 'Relay the path', 1000],
-      ['ex_fence', 'fence', 'Rebuild the picket fence', 2200], ['ex_paint', 'facade', 'Strip the peeling weatherboards', 5100]],
-    bungalow: [['ex_lawn', 'lawn', 'Re-sow the patchy lawn', 985], ['ex_path', 'path', 'Finish the path', 1800], ['ex_fence', 'fence', 'Finish the fence', 2950],
-      ['ex_paint', 'facade', 'Prep and paint the cladding', 8040]],
-    lifestyle: [['ex_lawn', 'lawn', 'Top the paddock', 1200], ['ex_path', 'path', 'Grade the driveway', 10000], ['ex_paint', 'facade', 'Prep the barn cladding', 15000],
-      ['ex_fence', 'fence', 'Fix the farm fence', 18000]],
-    beach: [['ex_rubbish', 'yard', 'Clear the driftwood', 1000], ['ex_fence', 'fence', 'Fix the dune fence', 16000], ['ex_path', 'path', 'Rebuild the boardwalk', 25000],
-      ['ex_paint', 'facade', 'Wash and seal the salt-worn cladding', 35000]],
-    mansion: [['ex_lawn', 'lawn', 'Finish the landscaped grounds', 2000], ['ex_fence', 'fence', 'Install the gated entrance', 40000], ['ex_path', 'path', 'Lay the sealed drive', 48000],
-      ['ex_paint', 'facade', 'Restore the stone frontage', 60200]]
+    shack: [['ex_lawn', 'lawn', 'Mow the overgrown lawn', 10], ['ex_rubbish', 'yard', 'Clear the yard rubbish', 15], ['ex_path', 'path', 'Relay the path', 15],
+      ['ex_fence', 'fence', 'Fix the fence and letterbox', 30], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 40], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 50]],
+    flat: [['ex_rubbish', 'yard', 'Clear the bins and junk', 20], ['ex_path', 'path', 'Fix the front steps', 130], ['ex_fence', 'fence', 'Fix the side gate', 270],
+      ['ex_paint', 'facade', 'Scrape and paint the front', 795]],
+    villa: [['ex_rubbish', 'yard', 'Clear the yard rubbish', 70], ['ex_lawn', 'lawn', 'Tame the overgrown garden', 255], ['ex_path', 'path', 'Relay the path', 1500],
+      ['ex_fence', 'fence', 'Rebuild the picket fence', 3300], ['ex_paint', 'facade', 'Strip the peeling weatherboards', 7650]],
+    bungalow: [['ex_lawn', 'lawn', 'Re-sow the patchy lawn', 1150], ['ex_path', 'path', 'Finish the path', 2100], ['ex_fence', 'fence', 'Finish the fence', 3450],
+      ['ex_paint', 'facade', 'Prep and paint the cladding', 9400]],
+    lifestyle: [['ex_lawn', 'lawn', 'Top the paddock', 1800], ['ex_path', 'path', 'Grade the driveway', 15000], ['ex_paint', 'facade', 'Prep the barn cladding', 22500],
+      ['ex_fence', 'fence', 'Fix the farm fence', 27000]],
+    beach: [['ex_rubbish', 'yard', 'Clear the driftwood', 1500], ['ex_fence', 'fence', 'Fix the dune fence', 24000], ['ex_path', 'path', 'Rebuild the boardwalk', 37500],
+      ['ex_paint', 'facade', 'Wash and seal the salt-worn cladding', 52500]],
+    mansion: [['ex_lawn', 'lawn', 'Finish the landscaped grounds', 3000], ['ex_fence', 'fence', 'Install the gated entrance', 60000], ['ex_path', 'path', 'Lay the sealed drive', 72000],
+      ['ex_paint', 'facade', 'Restore the stone frontage', 90300]]
   };
   const REPAIRS = Object.fromEntries(Object.keys(IN).map(sid => [sid, IN[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'inside']).concat(OUT[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'outside']))]));
   const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price, art, needs, view]) => { JOB[sid + '/' + id] = Object.freeze({ id, stage: sid, area, n, price, art: Object.freeze(art.slice()), needs, view }); }));
@@ -236,7 +236,7 @@
   const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
   /* WORKING BEE VOUCHERS (tc/levelrewards.js, Hayden 19:42 'level ups more exciting'): every 5k+4 level your mates do one QUICK repair
      job free. Only a job at or under the stage's quick-win cap, so the big jobs stay a real money sink. Held up to 3 (home.vouchers). */
-  const VOUCHER_CAP = { shack: 25, flat: 100, villa: 210, bungalow: 1000, lifestyle: 1500, beach: 2500, mansion: 4000 };
+  const VOUCHER_CAP = { shack: 25, flat: 150, villa: 300, bungalow: 1500, lifestyle: 2500, beach: 4000, mansion: 6000 };
   const vouchersOf = h => { const n = h.vouchers; return Number.isInteger(n) && n > 0 ? Math.min(n, 9) : 0; };
   function grantVoucher(c, max) { const h = stateOf(c), n = vouchersOf(h); if (n >= (max || 3)) return { ok: false, held: n }; h.vouchers = n + 1; return { ok: true, held: h.vouchers }; }
   const voucherFits = (h, x) => vouchersOf(h) > 0 && x.price <= (VOUCHER_CAP[sidOf(h)] || 0);
