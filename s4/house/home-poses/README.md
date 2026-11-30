@@ -89,3 +89,6 @@ Pose choice: `beer` and `cuppa` everywhere; add `lean` to the rotation; use `sit
 - **Legs:** pose `sit4`: knees apart (upper legs ±.36 sideways), shins and feet spread; rendered at turn −.5 (was −.7) so he faces the room more.
 - **Couch:** ft_couch bigger again, library x .365, w_max .41, so he fits it.
 - **Place:** hips x .45 (right cushion, clear of the dartboard), y = feature.y + .09 − .10. Jobs `jobs10.json`, sheets `home-poses-sit-rooms.jpg`, `review-sit-r7.jpg`.
+
+## r8 polish: stubbie grip (QA P2)
+- Right-hand fingers curl 1.25 rad (was 1.05) and the thumb wraps .6 rad about its local Z (`RightHandThumb*`), so the fist closes round the stubbie neck instead of looking fused. Applied to beer, lean and sit; re-rendered h_beer, h_lean, h_sit (`jobs11.json`, `jobs12.json`).
