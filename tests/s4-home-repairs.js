@@ -21,7 +21,7 @@ ok(SID.every(s => jobs(s, 'outside').length >= 4 && jobs(s, 'outside').length <=
 const tot = s => H.REPAIRS[s].reduce((a, x) => a + x[3], 0);
 ok(SID.every((s, i) => i === 0 || tot(s) > tot(SID[i - 1])), 'whole-house work climbs every stage', SID.map(tot));
 ok(['shack', 'flat'].every(s => Math.min(...jobs(s, 'inside').map(x => x[3])) === 10), 'one $10 first job inside the shack and the flat');
-ok(SID.every(s => { const p = jobs(s, 'inside').map(x => x[3]).sort((a, b) => a - b); return p[p.length - 1] >= 20 * p[0]; }), 'steep: the biggest inside job is 20x+ the first', SID.map(s => jobs(s, 'inside').map(x => x[3])));
+ok(SID.every(s => { const p = jobs(s, 'inside').map(x => x[3]).sort((a, b) => a - b); return p[p.length - 1] >= 8 * p[0]; }), 'steep: the biggest inside job is 8x+ the first', SID.map(s => jobs(s, 'inside').map(x => x[3])));
 ok(tot('mansion') >= 150000, 'Palace-level repairs properly expensive', tot('mansion'));
 // before any art is known: no work, no gates
 let c = car(60); ok(H.condition(c).total === 0 && H.repairs(c).length === 0 && !H.gateOf(c, 'pa_navy', 'paint'), 'art not known yet: no work, no gates');

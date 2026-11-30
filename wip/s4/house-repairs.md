@@ -1,222 +1,265 @@
-# House v2b: move-in repairs (Career, 30 Nov, after one ChatGPT debate round)
+# House v2c: move-in repairs inside and outside, the outside catalogue, repairs as a long money sink (Career, 30 Nov)
 
-Hayden, via the Producer at 18:49: "when you move into a house it's rundown and you can spend money to fix it up - patchy old walls you pay to paint, holes in the roof and floor, rubbish to be removed - so you get the satisfaction of improving the house, and then you pay to bring in new furniture".
+## What Hayden asked for (via the Producer)
 
-**Debate:** one round on ChatGPT ("Debate House Hub Design"). My draft scored 7.8 HOLD; ChatGPT projected 9.2 for its counterproposal.
+- **18:49:** "when you move into a house it's rundown and you can spend money to fix it up … and then you pay to bring in new furniture".
+- **19:17:** "there should be outside fixes and renovation and customisation options too". Also: 4–5 inside jobs at every stage; houses 3 and 4 looked too clean on move-in.
+- **19:20:** "Don't be afraid to make the cost associated to repairs more pricey, I'd want it to take a while to fully fix and upgrade".
 
-Taken from it:
-- **Physical gates only.** I had proposed a hard gate on every area; now only the gates that make physical sense.
-- **Owned items are never hidden.** I dropped my "moving boxes" idea; damage draws *under* the kit.
-- **A condition curve that eases off as you climb.** The Mansion arrives ready.
-- **Lower Flat, Villa and Bungalow work:**
+## ChatGPT debates, in one thread ("Debate House Hub Design")
 
-  | Stage | My draft | Now |
-  |---|---|---|
-  | Flat | $150 | $60 |
-  | Villa | $700 | $350 |
-  | Bungalow | $1,000 | $500 |
+**Round 1: 7.8 HOLD.** I adopted its counterproposal, projected at 9.2:
+- physical gates only;
+- owned items never hidden;
+- a condition curve that eases off as you climb;
+- the move-in work shown on the Renovation card;
+- repair state per stage, not per style.
 
-- **The renovation card shows the move-in work**, so the $60 Flat is honest.
-- **Repair state belongs to the stage, not the style.** My "no overlay = done" rule was a loophole: switch to Modern, skip the repairs. Now a style can't be drawn or chosen on a stage until its overlays cover the open jobs.
-- **Later stages read as unfinished building work**, not another trashed house. Every stage looks better than the last, even before repairs.
-- **The condition shows as a line in the existing property strip**, not a new panel.
+**Round 2** covered the outside set and the re-pricing: **8.3 HOLD, projected 9.3** with its P1s, all taken:
+- **The Shack was the most demanding stage relative to earnings,** which is backwards. Now the Shack is the lightest ($410) and the bill climbs every stage to the Mansion ($280,000), calibrated by the sim.
+- **At least 3 quick wins per house** across inside and outside, not one token cheap job.
+- **A new fence or path IS the fix.** It's charged the greater of the item or the job, never both. Facade prep before a new house colour is still a separate job.
+- **Renovation-first players are in the sim.**
 
-What I kept from my draft:
-- the six-job, $150 Shack, which ChatGPT called the strongest early-game hook;
-- one charge for "Fix + buy";
-- no money reward for repairs;
-- you can move house at any condition.
+Its P2s, also taken:
+- Mansion jobs read as an unfinished luxury build, and each big job needs a reveal worth its price.
+- The outside slots browse in 4 groups.
+- One condition line, with the inside and outside breakdown in the Repairs tab.
 
-The pacing sim result is at the end.
+Not taken: its suggested repair-vs-furnish split per stage. It said itself that's a pricing guide, not a rule. The catalogue already roughly follows it.
 
 ## The loop: Repair → Restore → Personalise
 
-These steps overlap. None is compulsory, and you can personalise while repairing wherever it makes physical sense.
+These overlap, and none is compulsory.
 
-1. **Repair:** pay for a job.
-2. **Restore:** its damage overlay comes off the stage's clean plate, with a before/after reveal.
-3. **Personalise:** buy furniture and styles (House v2).
+- **Repair:** pay for a job.
+- **Restore:** its damage comes off the clean plate.
+- **Personalise:** furniture, styles and the outside slots.
 
-## Jobs and prices
+## Prices
 
-Each job is one damage overlay, in one of six areas: clutter, walls, floor, ceiling, window and power.
+**The rule:** quick wins first, then real savings goals. Every house has 3 or more cheap jobs, and the big jobs take many weeks of winnings at that stage.
 
-| Stage | Feel on arrival | Job (id) | Area | Price |
-|---|---|---|---|---|
-| 1 Shack | major restoration | Clear the rubbish (`sh_rubbish`) | clutter | $10 |
-| | | Patch the walls (`sh_walls`) | walls | $20 |
-| | | Fix the broken window (`sh_window`) | window | $20 |
-| | | Fix the floor holes (`sh_floor`) | floor | $30 |
-| | | Rewire the lights (`sh_power`) | power | $30 |
-| | | Fix the roof leak (`sh_roof`) | ceiling | $40 |
-| 2 Flat | tired interior | Clear the last tenant's junk (`fl_junk`) | clutter | $10 |
-| | | Scrub and patch the walls (`fl_walls`) | walls | $15 |
-| | | Lift the stained carpet (`fl_floor`) | floor | $15 |
-| | | Replace the dodgy wiring (`fl_power`) | power | $20 |
-| 3 Villa | character do-up | Skip the old rubbish (`vi_rubbish`) | clutter | $25 |
-| | | Re-glaze the windows (`vi_window`) | window | $40 |
-| | | Strip and patch the walls (`vi_walls`) | walls | $60 |
-| | | Re-pile the sagging floor (`vi_floor`) | floor | $70 |
-| | | Rewire the villa (`vi_power`) | power | $70 |
-| | | Fix the roof (`vi_roof`) | ceiling | $85 |
-| 4 Bungalow | finishing | Clear the builders' mess (`bu_mess`) | clutter | $100 |
-| | | Finish the plastering (`bu_walls`) | walls | $150 |
-| | | Fit the light fittings (`bu_power`) | power | $250 |
-| 5 Lifestyle | finishing touches (after launch) | Clear out the barn (`ls_barn`) | clutter | $600 |
-| | | Wire the barn (`ls_power`) | power | $1,400 |
-| 6 Beach | small improvements (after launch) | Clean the salt off the glass (`be_window`) | window | $1,500 |
-| | | Replace the weathered deck boards (`be_floor`) | floor | $3,500 |
-| 7 Mansion | championship-ready | none | | |
-
-| Stage | Totals |
+| Job type | Costs |
 |---|---|
-| Shack | $150 |
-| Flat | $60 |
-| Villa | $350 |
-| Bungalow | $500 |
-| Lifestyle | $2,000 |
-| Beach | $5,000 |
+| Quick wins (3+ per house) | $10–$25 at the Shack and Flat, rising with the stage |
+| Meaningful repairs | a week or two of winnings |
+| Major works (roof, lining walls, floor, exterior paint, fence) | several weeks of winnings at that stage |
 
-**First session:** a new career starts with $60 and the Shack's tour reserve is $10–20, so the $10 rubbish job and the $20 walls job land straight away. The whole Shack takes about two good nights.
+**Calibrated by the pacing sim, not by guesswork.** My first price set assumed a Shack good night of about $80. Real Pub earnings are far lower, so the Shack took an average player 33 weeks to fix while the Flat and Villa took 7–8. The prices below come from a second calibration round. For each player type, fully fixing a house now takes about as long as they'd normally live there (results at the end). The Shack stays the lightest stage, as ChatGPT asked.
+
+| Stage | Inside | Outside | Whole house | Stage price |
+|---|---|---|---|---|
+| 1 Shack | 5 jobs, $210 | 6 jobs, $200 | $410 | free |
+| 2 Flat | 4 jobs, $2,710 | 4 jobs, $2,660 | $5,370 | $60 |
+| 3 Villa | 5 jobs, $5,015 | 5 jobs, $5,180 | $10,195 | $700 |
+| 4 Bungalow | 4 jobs, $20,160 | 4 jobs, $22,950 | $43,110 | $2,500 |
+| 5 Lifestyle | 4 jobs, $33,800 | 4 jobs, $44,200 | $78,000 | $20,000 |
+| 6 Beach | 4 jobs, $63,000 | 4 jobs, $77,000 | $140,000 | $100,000 |
+| 7 Mansion | 4 jobs, $129,800 | 4 jobs, $150,200 | $280,000 | $250,000 |
+
+## Jobs
+
+Each job is listed as *name (id, area) price*.
+
+- **Inside areas:** clutter, walls, floor, ceiling, window, power.
+- **Outside areas:** yard, lawn, fence, facade, path, roof.
+- **[art: …]** means one job switches off several of Director's art pieces.
+
+| Stage | View | Jobs | Total |
+|---|---|---|---|
+| shack | inside | Clear out and clean (`dm_rubbish`, clutter) $10 [art: dm_rubbish+dm_grime+dm_cobweb] · Fix the broken window (`dm_window`, window) $20 · Replace broken floorboards (`dm_floor`, floor) $40 · Fix the roof leak (`dm_roof`, ceiling) $60 · Line and paint the walls (`dm_line`, walls) $80 [art: dm_line+dm_paint] | $210 |
+| shack | outside | Mow the overgrown lawn (`ex_lawn`, lawn) $10 · Clear the yard rubbish (`ex_rubbish`, yard) $15 · Fix the cracked path (`ex_path`, path) $25 · Fix the broken fence (`ex_fence`, fence) $40 · Scrape the peeling paint (`ex_paint`, facade) $50 · Treat the rusty roof (`ex_roof`, roof) $60 | $200 |
+| flat | inside | Clear out and clean (`dm_rubbish`, clutter) $10 [art: dm_rubbish+dm_grime+dm_cobweb] · Fix the ceiling (`dm_ceiling`, ceiling) $500 · Lift the stained carpet (`dm_floor`, floor) $800 · Patch and paint the walls (`dm_walls`, walls) $1,400 | $2,710 |
+| flat | outside | Clear the bins and junk (`ex_rubbish`, yard) $20 · Fix the front steps (`ex_path`, path) $100 · Fix the side gate (`ex_fence`, fence) $800 · Scrape and prime the front (`ex_paint`, facade) $1,740 | $2,660 |
+| villa | inside | Unpack the boxes (`dm_boxes`, clutter) $25 · Deep clean (`dm_grime`, clutter) $210 · Re-glaze the sash windows (`dm_window`, window) $680 · Re-lay the lifted boards (`dm_floor`, floor) $1,700 · Patch and paint the walls (`dm_walls`, walls) $2,400 | $5,015 |
+| villa | outside | Clear the yard rubbish (`ex_rubbish`, yard) $70 · Tame the overgrown garden (`ex_lawn`, lawn) $170 · Fix the cracked path (`ex_path`, path) $680 · Rebuild the picket fence (`ex_fence`, fence) $1,700 · Strip the peeling weatherboards (`ex_paint`, facade) $2,560 | $5,180 |
+| bungalow | inside | Unpack the boxes (`dm_boxes`, clutter) $60 · Clear the builders’ mess (`dm_mess`, clutter) $900 · Touch up the paint (`dm_walls`, walls) $7,200 · Fit the light fittings (`dm_power`, power) $12,000 | $20,160 |
+| bungalow | outside | Re-sow the patchy lawn (`ex_lawn`, lawn) $450 · Finish the path (`ex_path`, path) $3,600 · Finish the fence (`ex_fence`, fence) $7,800 · Prep the cladding (`ex_paint`, facade) $11,100 | $22,950 |
+| lifestyle | inside | Clear out the barn (`dm_barn`, clutter) $300 · Rehang the barn doors (`dm_doors`, window) $1,500 · Polish the barn concrete (`dm_floor`, floor) $12,000 · Wire the barn (`dm_power`, power) $20,000 | $33,800 |
+| lifestyle | outside | Top the paddock (`ex_lawn`, lawn) $1,200 · Grade the driveway (`ex_path`, path) $10,000 · Prep the barn cladding (`ex_paint`, facade) $15,000 · Fix the farm fence (`ex_fence`, fence) $18,000 | $44,200 |
+| beach | inside | Unpack the boxes (`dm_boxes`, clutter) $500 · Sweep out the sand (`dm_sand`, clutter) $2,500 · Fit the sea-view glazing (`dm_glass`, window) $20,000 · Lay the oiled hardwood floor (`dm_floor`, floor) $40,000 | $63,000 |
+| beach | outside | Clear the driftwood (`ex_rubbish`, yard) $1,000 · Fix the dune fence (`ex_fence`, fence) $16,000 · Rebuild the boardwalk (`ex_path`, path) $25,000 · Wash and seal the salt-worn cladding (`ex_paint`, facade) $35,000 | $77,000 |
+| mansion | inside | Unpack the boxes (`dm_boxes`, clutter) $800 · Builders’ clean (`dm_grime`, clutter) $4,000 · Finish the feature walls (`dm_walls`, walls) $55,000 · Complete the architectural lighting (`dm_power`, power) $70,000 | $129,800 |
+| mansion | outside | Finish the landscaped grounds (`ex_lawn`, lawn) $2,000 · Install the gated entrance (`ex_fence`, fence) $40,000 · Lay the sealed drive (`ex_path`, path) $48,000 · Restore the stone frontage (`ex_paint`, facade) $60,200 | $150,200 |
+
+## The outside catalogue
+
+There are 9 slots, each with a free "as it came" default and 4–5 options.
+- Each item has `view: 'outside'`. Otherwise it's the same shape as the inside items.
+- Everything is hidden until its art lands, and gated by stage.
+- The statement pieces cost 3–6 good nights.
+
+| Slot | Options |
+|---|---|
+| x_colour (house colour) | As it came (`xc_asis`, free default) · Weatherboard white (`xc_white`, $40, stage 1) · Heritage sage (`xc_sage`, $60, stage 2) · Deep navy (`xc_navy`, $150, stage 3) · Charcoal, lime trim (`xc_charcoal`, $600, stage 4) |
+| x_door | The old door (`xd_asis`, free default) · Red door (`xd_red`, $20, stage 1) · Rimu door (`xd_rimu`, $150, stage 3) · Door with a dartboard knocker (`xd_dart`, $300, stage 3) · Glass pivot door (`xd_pivot`, $2,500, stage 5) |
+| x_fence | The old fence (`xf_asis`, free default) · White picket fence (`xf_picket`, $40, stage 1) · Paling fence (`xf_paling`, $70, stage 2) · Horizontal slat fence (`xf_slat`, $700, stage 4) · Electric gates (`xf_gates`, $15,000, stage 6, statement) |
+| x_letterbox | Nail-on tin box (`xl_asis`, free default) · Paint-tin letterbox (`xl_drum`, $10, stage 1) · Dartboard letterbox (`xl_dart`, $50, stage 2) · Steel post letterbox (`xl_steel`, $150, stage 3) · Brick pillar letterbox (`xl_brick`, $500, stage 4) |
+| x_garden | Bare ground (`xg_asis`, free default) · Flax border (`xg_flax`, $20, stage 1) · Vege patch (`xg_vege`, $40, stage 1) · Striped lawn (`xg_lawn`, $250, stage 3) · Pōhutukawa tree (`xg_pohutu`, $600, stage 4) · Nīkau palm garden (`xg_nikau`, $2,000, stage 5) |
+| x_path | Dirt track (`xp_asis`, free default) · Gravel path (`xp_gravel`, $25, stage 1) · Concrete pavers (`xp_pavers`, $50, stage 2) · Timber boardwalk (`xp_board`, $500, stage 4) · Stone path, lit edges (`xp_stone`, $5,000, stage 6) |
+| x_porch | Nothing out front (`xo_asis`, free default) · Camp chair and chilly bin (`xo_chilly`, $15, stage 1) · Outdoor bench (`xo_bench`, $120, stage 2) · BBQ (`xo_bbq`, $400, stage 3) · Fire pit (`xo_firepit`, $1,200, stage 4, statement) · Outdoor lounge (`xo_lounge`, $4,000, stage 5, statement) |
+| x_lights | No lights (`xi_asis`, free default) · Porch bulb (`xi_bulb`, $10, stage 1) · Festoon lights (`xi_festoon`, $90, stage 2) · Garden spotlights (`xi_spots`, $700, stage 4) · LED facade lighting (`xi_facade`, $6,000, stage 6, statement) |
+| x_flag | Nothing up (`xs_asis`, free default) · Hand-painted "Oche" sign (`xs_sign`, $25, stage 1) · TOPS flag on a pole (`xs_flag`, $60, stage 2) · Club banner (`xs_banner`, $250, stage 3) · Neon TOPS sign (`xs_neon`, $1,500, stage 5, statement) |
 
 ## The rules
 
-**Moving in**
-- A new career's Shack arrives rundown.
-- Every move brings the next stage's work.
+**Moving and condition**
+- A new career's Shack arrives with both views' work. Every move brings the next stage's work.
 - You can move at any condition. Unfinished jobs stay behind, with no prompt and no refund.
-
-**Condition** (`condition(c)`)
-- The line reads like *Getting there · 3/6 repairs*.
-- The four words: Rundown, Getting there, Tidy, Done up.
-- When the last job is done, *"<stage> done up"* goes into the house log once. Engine shows a stamp and the before/after.
-- No reminders, badges or pop-ups.
+- One condition line counts inside and outside together: *Getting there · 3/11 repairs*. `condition(c)` also returns the inside and outside counts for the Repairs tab.
+- *"<stage> done up"* goes into the house log once. No reminders.
 
 **Gates**
-- Gates only apply when buying a new item:
+- Gates only apply when buying a new item. Owned items are never gated and never hidden.
 
-  | Item | Waits on |
-  |---|---|
-  | paint | walls |
-  | light | power |
-  | rug or oche | floor |
-  | plug-in pieces: arcade, jukebox, pinball, big TV, video wall, neon wall, beer fridge | power |
+  | View | Item | Waits on |
+  |---|---|---|
+  | inside | paint | walls |
+  | inside | light | power |
+  | inside | rug or oche | floor |
+  | inside | plug-in pieces (arcade, jukebox, pinball, TV, video wall, neon, fridge) | power |
+  | outside | house colour | facade prep |
+  | outside | garden | lawn |
+  | outside | fence | fence (replacement) |
+  | outside | path | path (replacement) |
 
-- Ungated: plants, cards, trophies, the board, the surround, the couch, the bar and deco without a plug.
-- A gated item says *"Patch the walls first ($20)"*. **Fix + buy** is one charge for both, with the reserve checked on the total.
-- Owned items are never gated and always shown. Damage draws under the kit.
-
-**Nothing blocks tonight's match**
-- Every charge keeps the tour reserve and tonight's entry, and fails closed.
-- Nothing gates renovating.
+- **Fix + buy** is one charge for the item plus its job.
+- A **replacement** (a new fence or path) is charged the greater of the item or the job, and the job is marked done.
+- Everything else is free: plants, cards, trophies, the board, letterbox, porch, lights, flag and door.
 
 **Art**
-- A stage's jobs go live only when Director's Classic overlays for *all* of them have landed (`setRepairArt`).
-- Each stage's job list is fixed when you move in, so art landing later never adds work to a room you live in.
+- A view's jobs go live only when Director's art for *all* of that view's jobs at that stage has landed (`setRepairArt`, by art id).
+- The job list is fixed when you move in, so art landing later never adds work to a room you live in.
+- **Inside art** must match each style: a style is drawn or offered on a stage with open inside jobs only when its art covers them.
+- **Outside art** is style-free.
 
-**Styles**
-- A style is only drawn or offered on a stage with open jobs when that style's overlays cover them.
-- Once the stage is done up, any style with a plate is fine.
-
-**Old saves**
-- Any house progress (a stage past the Shack, a purchase, an equipped item or a log line) keeps the current room as it is: no work.
-- A Shack save with nothing done starts rundown.
+**Money and old saves**
+- Every charge keeps the tour reserve and tonight's entry, and fails closed. Nothing gates tonight or renovating.
+- Old saves with any house progress keep their current room as it is: no work.
 
 ## Save shape (career().home; one writer: Career)
 
-```js
-home: { ..., rv: 1,
-        repair: { shack: { jobs: ['sh_rubbish', ...], done: ['sh_rubbish'] },   // jobs fixed at move-in
-                  flat:  { jobs: [...], done: [] } } }
-```
+- `rv: 1`
+- `repair: { <stageId>: { jobs: [ids at move-in, both views], done: [ids] } }`
+- `owned[]` and `equipped{slot: id}` hold the outside items too (slots `x_*`).
 
-## API (tc/home.js, TOPS_HOME)
+## API
+
+**TOPS_HOME**
 
 | Call | Returns or does |
 |---|---|
-| `repairs(c, {tonight})` | `[{id, area, n, price, done, canBuy, why}]` for the current stage, cheapest first. `[]` when there's no work. |
-| `repair(c, id, {tonight})` | One job, one charge. Returns `{ok, charged, job, area, doneUp, condition}`. A second tap charges $0. |
-| `condition(c)` | `{done, total, pct, word, line}`. `line` is null when there's no work. |
-| `gateOf(c, itemId, slot)` | The job a new purchase waits on, or null. |
-| `nextWork(c)` | `{jobs, total}` for the Renovation card. |
-| `setRepairArt({shack: {classic: [...], modern: [...]}, ...})` | Engine passes the landed overlays. |
-| `fixedArea(c, area)` | Whether an area has no open job. |
+| `repairs(c, {tonight, view})` | `[{id, view, area, art[], n, price, done, canBuy, needs, why}]` |
+| `repair(c, id, {tonight})` | One job, one charge. Returns `{ok, charged, doneUp, condition}`. |
+| `condition(c)` | `{done, total, pct, word, line, inside: {done, total}, outside: {done, total}}` |
+| `gateOf(c, itemId, slot)` | The job a new item waits on, with `replaces` set for a fence or path |
+| `nextWork(c)` | `{jobs, total}` for the Renovation card |
+| `setRepairArt({ <stage>: { classic: [art ids], modern: [art ids] } })` | Engine passes the art that has landed. Outside art goes under `classic`. |
 
-`renovate()` now also returns `work: {jobs, total}`.
+`renovate()` returns `work`.
 
-Catalogue changes (tc/homeitems.js):
-- `buy(c, id, {fix: true})` / `buyCosmetic(c, id, {fix: true})` does Fix + buy in one charge.
-- Without `fix`, a gated item returns `{ok: false, needsFix, fixPrice, why}`.
-- Each item in `view()` carries `fix: {id, n, price}` or null.
+**TOPS_HOMEITEMS**
+- `buyCosmetic(c, id, {fix: true})`: Fix + buy in one charge. A replacement doesn't need `fix`.
+- `view(c, {view: 'outside'})`: the outside slots. Each category carries `view`, and each item carries `fix: {id, jobs, n, price, replaces, total}`.
+- `TOPS_HOMECAT` rows carry `view`.
 
 ## Engine: the UI change
 
-- **A Repairs tab** beside Customise and Renovation. It's the first tab while the stage has open jobs.
-  - It lists the job cards (name, price, Fix button) from `repairs()`.
-  - On a tap, reframe on the job's area (the existing floor and wall bands; window, ceiling and power use the wall band), play a short dust wipe that removes the overlay, then show "<job> done".
-  - On `doneUp`: the "Done up" stamp, plus a before/after pair (the plate with every overlay vs the clean plate) in the house log.
-- **The condition line** goes in the property strip: `condition(c).line`.
-- **Drawing:** the stage plate, then the overlays of the open jobs (`repairs(c).filter(x => !x.done)`), then the kit. Damage always sits under owned items.
-  - The `power` overlay is a dim tint plus a dangling bulb. Lift the tint when it's fixed.
-- **Customise:** an item with `fix` shows "<job> first ($X)" and one button, "Fix + buy $total", which calls `buyCosmetic(c, id, {fix: true})`.
-- **Renovation card:** under the price, add "Move-in work: N jobs, $X" from `nextWork(c)`.
-- **Art:** call `setRepairArt` with the overlays that have landed. Use the path `home_dmg_<stage>_<job>[_<style>].webp`, with no suffix for Classic.
+- **An Inside / Outside toggle** on the upgrade sheet, with three tabs per view: **Repairs**, **Customise**, **Renovation**.
+  - Repairs shows first while that view has open jobs.
+  - Outside, Customise browses in 4 groups:
 
-## Director: damage overlays (transparent, same geometry and light as each Classic plate)
+    | Group | Slots |
+    |---|---|
+    | House | colour, door, flag/sign |
+    | Boundary | fence, letterbox, path |
+    | Garden | garden |
+    | Living | porch, outdoor lights |
 
-**Drawing rules for every overlay:**
-- Keep clear of the board, the card wall and the trophy unit.
-- Floor damage goes where a rug or oche mat will cover it.
-- Every overlay must be obvious before and after at 360 px; if it isn't, the job isn't worth including.
-- Later stages show unfinished work (plaster dust, bare fittings, drop sheets), not a trashed house.
+- **Repairs tab:** job cards from `repairs(c, {view})`.
+  - A tap reframes on the area, plays a short dust wipe that removes its art pieces (`art[]`), then shows "<job> done".
+  - On `doneUp`, show the "Done up" stamp and a before/after pair.
+  - The big late-stage jobs need a reveal worth their price.
+- **Property strip:** `condition(c).line`.
+- **Customise:**
+  - An item with `fix` shows "<job> first ($X)" and a "Fix + buy $total" button.
+  - With `fix.replaces`, it shows "Replaces the broken fence · $total" and a plain Buy button.
+- **Renovation card:** "Move-in work: N jobs, $X" from `nextWork(c)`.
+- **Drawing:**
+  - Inside: plate states and paint, then the open jobs' art, then the kit.
+  - Outside: the exterior plate, then the open `ex_*` damage, then the `x_*` slots.
+- **Art:** call `setRepairArt` from Director's manifest (art ids per stage). The outside slots follow the same pattern as inside.
 
-**Stage 1, Shack** (6 overlays, heaviest):
-1. A rubbish pile: bottles, a busted chair, newspapers, a tyre.
-2. Peeling wall patches, a hole punched in the plywood and a water stain.
-3. A cracked window pane taped with a bin bag.
-4. Two holes in the floorboards with a plank across one.
-5. Dangling wires, a bare bulb on flex and a dim tint layer.
-6. A hole in the tin roof with a light shaft, plus a drip bucket on the floor.
+## Director: art
 
-**Stage 2, Flat** (4 overlays):
-1. The last tenant's boxes and a mattress against the wall.
-2. Scuffed, marked walls with Blu Tack ghosts.
-3. A stained, curled-up carpet.
-4. An exposed switch plate, a hanging fluoro and the dim tint.
+**Inside**
+- **Already drawn** (r3): the Shack and Flat damage, with `dm_rubbish`, `dm_grime`, `dm_cobweb`, `dm_window`, `dm_roof`, `dm_floor`, `dm_line`, `dm_paint` and `dm_ceiling`, plus the Villa and Bungalow sets. These map onto Career's jobs as listed in the table above.
+- **New pieces for 4–5 jobs everywhere:**
 
-**Stage 3, Villa** (6 overlays, a character do-up):
-1. A skip-worthy pile: old lino, timber offcuts.
-2. Old sash windows with cracked panes and flaking paint.
-3. Stripped wallpaper and blown plaster.
-4. A sagging floor with a level and lifted boards.
-5. Old round-pin sockets, a cloth-flex pendant and the dim tint.
-6. A ceiling stain with a bucket and a missing ceiling rose.
+  | Stage | New art |
+  |---|---|
+  | Flat | `dm_floor`: a stained, curled-up carpet |
+  | Villa | `dm_window`: old sash windows with cracked panes and flaking paint · `dm_floor`: lifted boards, a level, sagging |
+  | Bungalow | `dm_mess`: drop sheet, paint tins, stepladder · `dm_power`: bare capped fittings, a work light on a stand, a dim tint |
+  | Lifestyle | `dm_barn`, `dm_doors`, `dm_floor` (stained concrete), `dm_power` (bare barn wiring) |
+  | Beach | `dm_boxes`, `dm_sand`, `dm_glass` (unfinished glazing, protective film), `dm_floor` (raw boards, sealer tins) |
+  | Mansion | read as an unfinished luxury build: `dm_boxes`, `dm_grime` (builders' dust sheets), `dm_walls` (bare feature walls, plaster), `dm_power` (wires where the architectural lights go) |
 
-**Stage 4, Bungalow** (3 overlays, finishing):
-1. Builders' mess: a drop sheet, paint tins, a stepladder.
-2. Unsanded plaster patches.
-3. Bare light fittings (wires capped), a work light on a stand and the dim tint.
+  Each late-stage reveal should be visibly transformative.
 
-**Stages 5–6, after launch** (4 overlays):
-- Lifestyle: barn clutter (hay bales, an old trailer), bare barn wiring and a work light.
-- Beach: salt-hazed glass and weathered deck boards.
+**Outside** (`ex_*`, transparent, on each stage's exterior plate; no faces, no logos)
 
-**Moving-boxes art:** not needed. Owned items are never boxed.
+| Stage | Damage art |
+|---|---|
+| Shack (roughest) | knee-high lawn with a rusty mower · a yard rubbish pile (tyres, a busted couch) · a cracked, weedy concrete path · leaning broken fence palings · peeling, flaking paint on the tin and ply · a rust-streaked roof with a lifted sheet |
+| Flat | wheelie bins and junk bags by the stairs · cracked front steps · a broken side gate on one hinge · a scabby, peeling shop front |
+| Villa | yard rubbish · an overgrown garden · a cracked path · a broken picket fence with missing pickets · peeling weatherboards |
+| Bungalow | a patchy lawn · an unfinished path (formwork, gravel) · an unfinished fence (posts, no palings) · raw cladding with primer patches |
 
-**Modern Sports:** overlays come with each Modern plate; until they land, Modern isn't offered on a stage with open jobs. Flat Modern first, with the plate already in the House v2 brief.
+The later stages follow when their exteriors are scheduled.
 
-**Production order:** Shack overlays first (every new career sees them), then the Flat, Villa and Bungalow. That's 19 overlays for launch.
+**The outside slots:** each of the 38 options as an overlay on the exterior anchors. The 4 browsing groups are the layout order.
 
 ## Pacing sim
 
-`node tools/pacesim-homeitems.js`, with repairs bought like items (cheapest first; Fix + buy when an item waits on a job). Results:
-- **Nobody stalls:** 0 dead ends in all 15 cells (5 profiles x 3 spending styles). The career level at weeks 52, 104 and 200 is the same as before.
-- **Renovation timing barely moves** for an average player spending a bit on everything, against House v2 without repairs:
+`node tools/pacesim-homeitems.js --careers 120 --modes reno,bal,fix`. The three spending styles:
+- **reno:** renovation first;
+- **bal:** renovate when affordable, otherwise buy repairs or items up to 20% of spendable money;
+- **fix:** repairs first, move only once the house is done up, then items.
 
-  | Stage | Week, with repairs | Week, House v2 |
-  |---|---|---|
-  | Villa | 33 | 32 |
-  | Bungalow | 44 | 44 |
-  | Lifestyle | 115 | 116 |
+Results (120 careers × 208 weeks per cell):
+- **0 dead ends** in every cell.
+- **Career level unchanged** at weeks 52, 104 and 200 for every profile and spending style.
+- **Nothing blocks tonight's entry.** Every charge keeps the reserve.
 
-- **A beginner gets the Flat at week 33** and spends $387 on the house by week 200. The Shack's $150 of work is most of it, and it's the first thing they buy.
+**Weeks from moving in to fully fixed** (fix-first players; share of those who moved in and finished within 4 years):
+
+| Player | Shack | Flat | Villa | Bungalow | Lifestyle |
+|---|---|---|---|---|---|
+| Weak (casual) | 20 | 72 (96%) | 6 (74%) | never reaches it | never reaches it |
+| Average | 9 | 42 | 10 | 59 (99%) | 43 (14% finish) |
+| Strong (good) | 6 | 16 | 25 | 21 | 29 |
+| David-level | 5 | 8 | 2 | 17 | 16 |
+
+The weakest profile (beginner) fully fixes the Shack in about 91 weeks and rarely leaves the Pub.
+
+**Arrival weeks** (average player):
+
+| Spending style | Flat | Villa | Bungalow | Lifestyle |
+|---|---|---|---|---|
+| Balanced | 4 | 35 | 45 | 153 (was 122 before repairs) |
+| Fix-first | 10 | 57 | 67 | 169 |
+
+**Fix times vs how long players stay** (an average balanced player):
+
+| Stage | Time at stage | Full fix (fix-first) |
+|---|---|---|
+| Shack | 4 weeks | 9 weeks |
+| Flat | 31 weeks | 42 weeks |
+| Villa | 10 weeks | 10 weeks |
+| Bungalow | 108 weeks | 59 weeks |
+
+So fully fixing takes most of the time a player spends at each stage, as Hayden asked.
+
+**Momentum:** a fix-first player makes their 3rd repair in week 1. An average balanced player makes their 3rd in week 12; repairs compete with renovating and items, which is a choice, not a wall.

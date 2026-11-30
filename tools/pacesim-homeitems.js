@@ -11,7 +11,7 @@ const out = {};
 for (const mode of MODES) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hpace-')), outF = path.join(tmp, 'r.json');
   fs.writeFileSync(path.join(tmp, 'model.js'), `const base = require(${JSON.stringify(path.join(dir, 'tools/pacesim-s4-model.js'))}); const H = require(${JSON.stringify(path.join(dir, 'tc/home.js'))}), I = require(${JSON.stringify(path.join(dir, 'tc/homeitems.js'))});
-let C = null; const fs = require('fs'); const R = {}; let last = null; const MODE = ${JSON.stringify(mode)};
+let C = null; const fs = require('fs'); const NAMES0 = ['shack', 'flat', 'villa', 'bungalow', 'lifestyle', 'beach', 'mansion']; const R = {}; let last = null; const MODE = ${JSON.stringify(mode)};
 module.exports = Object.assign({}, base, { playerAvg: (p, st) => { const k = st.c; if (!C) { C = require(${JSON.stringify(path.join(dir, 'tc/circuit.js'))}); C.setS4(true); H.useCircuit(C); I.useHome(H); I.setArt(I.ITEMS.map(x => x.id)); H.setRepairArt && H.setRepairArt(Object.fromEntries(Object.entries(H.REPAIRS).map(([s, L]) => [s, { classic: [...new Set(L.flatMap(x => x[4]))] }]))); }
   if (k !== last) { last = k; (R[p.name] = R[p.name] || []).push({ stages: {}, items: {}, spent: 0 }); } const run = R[p.name][R[p.name].length - 1];
   const c = { get bank() { return k.bank; }, set bank(v) { k.bank = v; }, circuit: k, get home() { return k.home; }, set home(v) { k.home = v; } };
@@ -23,7 +23,7 @@ module.exports = Object.assign({}, base, { playerAvg: (p, st) => { const k = st.
     if (MODE === 'fix') { if (fixOne()) continue; if (H.condition(c).done === H.condition(c).total && stage()) continue; if (item(sp * .2)) continue; break; }
     if (MODE === 'cos') { if (item(Infinity)) continue; if (stage()) continue; break; }
     if (stage()) continue; if (MODE === 'reno' ? c.home.tier >= 6 && item(Infinity) : item(sp * .2)) continue; break; }
-  { const cd = H.condition(c), t = c.home.tier; run.fixed = run.fixed || {}; if (cd.total && cd.done === cd.total && run.fixed[t] == null) run.fixed[t] = k.week; if (t === 0 && run.stages[0] == null) run.stages[0] = 1; }
+  { run.fixed = run.fixed || {}; if (run.stages[0] == null) run.stages[0] = 1; (c.home.log || []).forEach(l => { if (l.doneUp) { const t = NAMES0.indexOf(l.doneUp); if (t >= 0 && run.fixed[t] == null) run.fixed[t] = l.week; } }); }
   const owned = (I.stateOf(c).owned || []).length; [52, 104, 200].forEach(w => { if (k.week >= w && run.items[w] == null) { run.items[w] = owned; (run.lv = run.lv || {})[w] = k.level; } });
   return p.avg0 + (p.cap - p.avg0) * (1 - Math.exp(-st.matches / p.tau)) + 6 * (((st.matches * 7919) % 101) / 101 - .5) * 3.4; } });
 process.on('exit', () => fs.writeFileSync(${JSON.stringify(outF)}, JSON.stringify(R)));`);
