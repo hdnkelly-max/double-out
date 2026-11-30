@@ -377,6 +377,7 @@
   function welcome(info) {
     { const t = st(); if (t) { t.welPend = info; keep(); } }
     if (matchOn() || document.querySelector('.tc-sheet.tc-welcome')) return;   // a match is on (or it's already open): show it at the next hub
+    try { if (window.TOPS_LDHOLD || (window.TOPS_RESETTING && window.TOPS_RESETTING.launch && Date.now() - window.TOPS_RESETTING.t < 45000 && !(typeof S !== 'undefined' && S))) return; } catch (e) {}   // Q&D P1: a held start comes first; the welcome waits for the next hub (it stays pending in the save)
     try { if (window.TOPS_S4_CARDGATE && !TOPS_S4_CARDGATE()) return; } catch (e) {}   // S4 first run: the card intro waits for three matches (the picks stay in the save)
     const peek = CARD.littler;
     const el = sheet('tc-welcome', `<div class="tc-wel"><div class="tc-wel-fan"><img src="assets/cards/back.webp" alt=""><img src="assets/cards/back.webp" alt=""><div class="tc-wel-peek"></div></div>

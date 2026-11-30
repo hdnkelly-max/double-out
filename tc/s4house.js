@@ -22,7 +22,7 @@
   const asset = u => { try { return window.TOPS_S3_IMG ? TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
   const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
   const H = window.TOPS_HOME, CI = () => window.TOPS_CIRCUIT, K = () => { try { const c = career(); return c && c.circuit; } catch (e) { return null; } };
-  const STAGE = ['Run-down shack', 'Patched up', 'The do-up', 'Renovated', 'Extended', 'The showhome', 'The mansion'];
+  const STAGE = ['Run-down Shack', 'Fresh Coat', 'The Do-Up', 'The Makeover', 'The Extension', 'The Showhome', 'The Mansion'];   // Experience 30 Nov (ChatGPT 9.1): each named for what its picture shows
   /* where each object's marker sits on a stage's plate (normalised to the source art: x, y in 0..1; glow = halo size in px), and where the
      game draws your cards and trophies ('at'). Each plate ships its own home_int_<id>.hot.json next to it (s3/town/art/home), so Director's
      new interiors bring their own. The room maps them through the picture's cover crop, so they don't drift on short phones.
@@ -100,7 +100,7 @@
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>Stage ${tier + 1} of 7</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
-      <button type="button" class="vw" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}">${IO !== 'ext' ? IC.out : IC.inn}</button></div>`;
+      <button type="button" class="vw lb" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}"><span>${IO !== 'ext' ? 'Outside' : 'Inside'}</span></button></div>`;   // Experience house QA #3: a word, not a house icon that reads as Home
     const inside = IO !== 'ext';
     const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
@@ -140,20 +140,26 @@
   // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
   function renoPanel() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;
-    if (!nx) return `<p class="nt">Fully renovated: ${esc(STAGE[tier])}. Customise is where the rest goes.</p>`;
+    // Experience house QA #1: the finished house keeps the sheet's shape: the room, a gold FULLY RENOVATED tag, one way on (Customise)
+    if (!nx) return `<span class="k">Stage ${tier + 1} of 7</span><h3>${esc(STAGE[tier])}</h3>
+      <div class="ba fin"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small class="gd">Fully renovated</small></span></div>
+      <button type="button" class="ok" data-tb="cz">Customise ${esc(STAGE[tier].replace(/^The /, 'the '))}</button>
+      <p class="nt">Every stage is done. What you buy now is for the look of the place.</p>`;
     return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
       <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
       <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
-      ${nx.canBuy ? `<button type="button" class="ok" data-reno="${esc(nx.id)}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
+      ${nx.canBuy ? `<button type="button" class="ok" data-reno="${tier}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
       <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
   }
-  /* one renovation per tap (Q&D P1: a double tap bought two stages): the button names the stage it buys and a second call for a stage
-     that's no longer 'next' does nothing; plus a short busy window. Money only moves through Career's TOPS_HOME.renovate (Career's flag:
-     no fallback charge with the hub's own code when it's missing; the button says so instead). */
+  /* Q&D P1: one tap = one stage (Experience's fix, merged with Engine's). Single-flight (a second call inside 1.5 s does nothing) and tied
+     to the stage the button was shown for (its tier, or the next stage's id): a call for a stage you've already left does nothing.
+     Money only moves through Career's TOPS_HOME.renovate (Career's flag: no fallback charge with the hub's own code when it's missing). */
   let renoBusy = 0;
-  function renovateNow(want) {
-    const now = Date.now(); if (now < renoBusy) return; const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
-    if (want && want !== nx.id) return;
+  function renovateNow(forTier) {
+    const now = Date.now(); if (now < renoBusy) { LOG('s4hh_renovate_dup', { why: 'busy' }); return; }
+    const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
+    if (typeof forTier === 'string' && /^\d+$/.test(forTier)) forTier = +forTier;
+    if (forTier != null && (typeof forTier === 'number' ? forTier !== tier : forTier !== nx.id)) { LOG('s4hh_renovate_dup', { why: 'stage', forTier, tier }); return; }
     if (typeof H.renovate !== 'function') { toast('Renovations open soon'); LOG('s4hh_reno_off', { to: nx.id }); return; }
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
     renoBusy = now + 1500;

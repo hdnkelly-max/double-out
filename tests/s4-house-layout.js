@@ -39,7 +39,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     // money: Career's renovate only; one per stage
     out.noReno = await p.evaluate(() => { const H = window.TOPS_HOME, keep = H.renovate, c = career(), b0 = c.bank, t0 = c.home.tier; H.renovate = undefined; try { TOPS_S4HOUSE.renovate(); } finally { H.renovate = keep; } return { bank: career().bank - b0, tier: career().home.tier - t0 }; });
     if (out.noReno.bank || out.noReno.tier) fail.push('charged without Career’s renovate ' + JSON.stringify(out.noReno));
-    out.twice = await p.evaluate(() => { const v = TOPS_HOME.view(career()), nx = v.homes.find(h => h.state === 'next'), t0 = career().home.tier; TOPS_S4HOUSE.renovate(nx.id); TOPS_S4HOUSE.renovate(nx.id); return career().home.tier - t0; });
+    out.twice = await p.evaluate(() => { const v = TOPS_HOME.view(career()), nx = v.homes.find(h => h.state === 'next'), t0 = career().home.tier; const t = career().home.tier; TOPS_S4HOUSE.renovate(t); TOPS_S4HOUSE.renovate(t); return career().home.tier - t0; });
     if (out.twice !== 1) fail.push('two calls for one stage renovated ' + out.twice + ' stages');
   } catch (e) { fail.push('threw ' + e.message); }
   if (miss.some(u => /cards\/back\.webp/.test(u))) fail.push('asked for the missing card back');

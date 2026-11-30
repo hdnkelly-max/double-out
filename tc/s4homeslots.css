@@ -41,6 +41,10 @@
 #rbApp .s4hs-sh .tb .x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:#d6d7db;font:400 26px/1 Inter,system-ui,sans-serif;cursor:pointer}
 #rbApp .s4hs-sh .gp,#rbApp .s4hs-sh .sl{display:flex;gap:6px;margin:0 0 4px;overflow-x:auto;scrollbar-width:none}
 #rbApp .s4hs-sh .gp button,#rbApp .s4hs-sh .sl button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:none;color:#d6d7db;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+/* Experience house QA #2: one clear selected tab (light fill, dark text); the focus ring only for keyboard use */
+#rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]{background:#f2f2f2;color:#111;box-shadow:none}
+#rbApp .s4hs-sh .tb [data-tb]:focus:not(:focus-visible){outline:none}
+#rbApp .s4hs-sh .tb [data-tb]:focus-visible{outline:2px solid #EBD3A3;outline-offset:2px}
 #rbApp .s4hs-sh .gp button[aria-selected="true"]{background:#f2f2f2;border-color:#f2f2f2;color:#111}
 #rbApp .s4hs-sh .sl button{min-height:40px;font-size:12.5px;border-color:transparent;background:#0f1013}
 #rbApp .s4hs-sh .sl button[aria-selected="true"]{border-color:#EBD3A3;color:#FFF4DF}
@@ -94,3 +98,10 @@
 
 /* locked: a small lock before 'Stage N' so the reason doesn't rest on colour (ChatGPT QP 9.1, P2) */
 #rbApp .s4hs-sh .hs-tl.hs-locked small::before{content:'';display:inline-block;width:8px;height:10px;margin:0 3px -1px 0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Experience house QA #4: when the action can't act (nothing picked, already on, locked, short) it reads as a hint, not a dead grey button */
+#rbApp .s4hs-sh .hs-ac .ok:disabled{background:transparent!important;border:1px dashed rgba(255,255,255,.16)!important;box-shadow:none!important;opacity:1!important}
+#rbApp .s4hs-sh .hs-ac .ok:disabled b{font-size:19px!important;color:#c9ccd2!important}#rbApp .s4hs-sh .hs-ac .ok:disabled small{color:#8f929a!important}
+
+/* Experience house QA #6: the item row shows 3½ tiles, so the cut is a clean half tile, and fades at its edge */
+#rbApp .s4hs-sh .rw .hs-tl{width:calc((100% - 24px) / 3.5);min-width:78px}
+#rbApp .s4hs-sh .rw{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:18px}

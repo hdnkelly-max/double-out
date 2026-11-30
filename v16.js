@@ -152,6 +152,11 @@ if(flag&&Date.now()-flag.t<120000){
  /* bar: rig in, hub shown, character files and venue settled; capped so a slow file can't hold the screen */
  const t1=Date.now();const tick=setInterval(()=>{try{let p=.35;const rig=V&&V._qa&&V._qa.rigReady&&V._qa.rigReady();if(rig){p=.6;if(!rigAt)rigAt=Date.now();if(!hubAt)toHub();}if(hubAt)p=.8;let settled=false;try{const r=TOPS_RIGS();settled=!((r.wait&&r.wait.length)||r.loading);}catch(e){settled=true;}
    if(hubAt&&rig){clearInterval(tick);finish(settled?'ready':'hub');return;}/* ENG-RIGCACHE: the hub draws no 3D, so the opponents' character files keep loading behind it instead of holding the loader (up to 1.5 s more) *//* a character file still loading lands on the hub as usual */bar(p);
+   /* Q&D P1 (Experience fix): a held start (Continue event, Walk on, Play) is never dropped on a slow phone. Before, if the player model
+      wasn't in by 9 s the page gave up ('nohub'): no hub, so the start the player tapped was thrown away and their next tap went to whatever
+      showed up (the Cards are here sheet). Now, with a start held, the hub opens at the cap whether the model is in or not, and finish()
+      makes the start (the match itself waits for the model as on any page). Without a held start: as before */
+   if(Date.now()-t1>9000&&flag.launch&&!hubAt){try{toHub();}catch(e){}}
    if(Date.now()-t1>9000){clearInterval(tick);if(!hubAt){/* the boot never reached title or login (e.g. a join link): let it carry on */}finish(hubAt?'cap':'nohub');if(!hubAt){try{st.call(window);}catch(e){}/* never leave an unusable screen: the normal title */}}}catch(e){}},150);
  /* ChatGPT P1: on this page the save just confirmed in the cloud is the floor. A cloud copy older than it (a stale read, a slow replica) is
     never adopted over it for the first 60 s; the local one is pushed again instead. A newer copy (another device) is adopted as before. */
