@@ -514,13 +514,14 @@
     "file": "wires",
     "x": 0.64,
     "y": 0.09,
-    "w": 0.035,
+    "w": 0.055,
     "a": "hang",
-    "dim": 1,
+    "dim": 1.4,
     "kill_glow": [
      0.5,
-     0.13,
-     0.06
+     0.14,
+     0.04,
+     215
     ],
     "label": "Wire the barn",
     "extra": [
@@ -528,8 +529,16 @@
       "file": "power_point",
       "x": 0.4,
       "y": 0.62,
-      "w": 0.06,
+      "w": 0.085,
       "a": "wall"
+     },
+     {
+      "file": "wires",
+      "x": 0.36,
+      "y": 0.09,
+      "w": 0.045,
+      "a": "hang",
+      "flip": 1
      }
     ]
    }
@@ -594,6 +603,28 @@
       "w": 0.15,
       "a": "floor",
       "flip": 1
+     },
+     {
+      "file": "sand_drift",
+      "x": 0.36,
+      "y": 0.8,
+      "w": 0.17,
+      "a": "floor"
+     },
+     {
+      "file": "sand_drift",
+      "x": 0.58,
+      "y": 0.79,
+      "w": 0.14,
+      "a": "floor",
+      "flip": 1
+     },
+     {
+      "file": "sand_drift",
+      "x": 0.72,
+      "y": 0.8,
+      "w": 0.12,
+      "a": "floor"
      }
     ]
    },
@@ -655,25 +686,31 @@
    {
     "id": "dm_walls",
     "file": "plaster_patch",
-    "x": 0.8,
-    "y": 0.3,
-    "w": 0.21,
+    "x": 0.835,
+    "y": 0.285,
+    "w": 0.235,
+    "h": 0.27,
+    "tm": 0.45,
     "a": "wall",
     "label": "Finish the feature walls",
     "extra": [
      {
       "file": "plaster_patch",
       "x": 0.41,
-      "y": 0.61,
-      "w": 0.17,
+      "y": 0.627,
+      "w": 0.185,
+      "h": 0.125,
+      "tm": 0.45,
       "a": "wall",
       "flip": 1
      },
      {
       "file": "plaster_patch",
-      "x": 0.07,
-      "y": 0.25,
-      "w": 0.11,
+      "x": 0.058,
+      "y": 0.2,
+      "w": 0.075,
+      "h": 0.22,
+      "tm": 0.45,
       "a": "wall"
      }
     ]
@@ -691,7 +728,14 @@
      0.67,
      0.14
     ],
-    "dim": 1,
+    "dim": 1.8,
+    "kill_band": [
+     0,
+     0,
+     1,
+     0.12,
+     0.55
+    ],
     "label": "Complete the architectural lighting",
     "extra": [
      {

@@ -94,3 +94,9 @@ New sprites (`lib/damage/`): power_point, cable_socket, pane_taped, mess, workli
 | 7 | dm_boxes | Unpack the boxes | two box stacks |
 
 Sheets: `sheets/rundown-stages-5-7.jpg`, `sheets/stage{5,6,7}-each-job.jpg`. Known P2s: the concrete tile repeats; the lifestyle pendant still glows with the power off.
+
+## Fix-forward r5 (ChatGPT 8.3 FIX-NOW on stages 5-7, P1s done, no rollback)
+- Lifestyle `dm_power`: pendant glow killed (`kill_glow` with alpha), two wire bundles, bigger power point, room dimmed harder (`dim` 1.4).
+- Beach `dm_glass`: film made cloudy (pale, 82% opaque) so it reads at 390. `dm_sand`: drifts along the skirting and under the window as well as on the floor.
+- Mansion `dm_walls`: the bare plaster now fills whole panel frames (`h` stretches a sprite to a set height) and is tone-matched to the room (`tm` .45), so it reads as stripped panels, not stickers. `dm_power`: room much darker (`dim` 1.8) and the ceiling cove lights off (`kill_band`), so fixing it is the big reveal.
+- Open P2s: bigger barn door angle, stronger raw vs sealed floor contrast on the Beach, fuller dust sheet, stage-specific clutter instead of the shared boxes, too many sand buckets.

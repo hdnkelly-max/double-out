@@ -36,14 +36,14 @@ JOBS={0:[
 JOBS[4]=[dict(id='dm_floor',kind='carpet',y0=.735,tile='tile_concrete_oil',shade=1.1,soft=7,warm=1,exclude=[(0,.47,.165,.895),(.185,.6,.305,.795),(.875,.52,1,.83),(.725,.6,.835,.795)],label='Polish the barn concrete'),
     dict(id='dm_barn',file='barn_clutter',x=.80,y=.93,w=.26,a='floor',label='Clear out the barn'),
     dict(id='dm_doors',file='barn_door',x=.62,y=.77,w=.13,a='floor',label='Rehang the barn doors'),
-    dict(id='dm_power',file='wires',x=.64,y=.09,w=.035,a='hang',dim=1,kill_glow=(.5,.13,.06),label='Wire the barn',extra=[dict(file='power_point',x=.40,y=.62,w=.06,a='wall')])]
+    dict(id='dm_power',file='wires',x=.64,y=.09,w=.055,a='hang',dim=1.4,kill_glow=(.5,.14,.04,215),label='Wire the barn',extra=[dict(file='power_point',x=.40,y=.62,w=.085,a='wall'),dict(file='wires',x=.36,y=.09,w=.045,a='hang',flip=1)])]
 JOBS[5]=[dict(id='dm_floor',kind='carpet',y0=.75,tile='tile_raw_timber',soft=7,exclude=[(0,.5,.175,.9),(.175,.6,.315,.8),(.745,.7,.825,.785),(.855,.52,1,.845)],label='Lay the oiled hardwood floor',extra=[dict(file='sealer_tins',x=.62,y=.93,w=.13,a='floor')]),
-    dict(id='dm_sand',file='sand_drift',x=.44,y=.96,w=.26,a='floor',label='Sweep out the sand',extra=[dict(file='sand_drift',x=.83,y=.86,w=.15,a='floor',flip=1)]),
+    dict(id='dm_sand',file='sand_drift',x=.44,y=.96,w=.26,a='floor',label='Sweep out the sand',extra=[dict(file='sand_drift',x=.83,y=.86,w=.15,a='floor',flip=1),dict(file='sand_drift',x=.36,y=.80,w=.17,a='floor'),dict(file='sand_drift',x=.58,y=.79,w=.14,a='floor',flip=1),dict(file='sand_drift',x=.72,y=.80,w=.12,a='floor')]),
     dict(id='dm_glass',file='window_film',x=.228,y=.175,w=.15,a='hang',label='Fit the sea-view glazing',extra=[dict(file='window_film',x=.228,y=.34,w=.15,a='hang',flip=1)]),
     dict(id='dm_boxes',file='boxes',x=.92,y=.97,w=.1,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.56,y=.80,w=.07,a='floor',flip=1)])]
 JOBS[6]=[dict(id='dm_grime',kind='grime',a=.4,label='Builders\u2019 clean',extra=[dict(file='dust_sheet',x=.085,y=.92,w=.2,a='floor')]),
-    dict(id='dm_walls',file='plaster_patch',x=.80,y=.30,w=.21,a='wall',label='Finish the feature walls',extra=[dict(file='plaster_patch',x=.41,y=.61,w=.17,a='wall',flip=1),dict(file='plaster_patch',x=.07,y=.25,w=.11,a='wall')]),
-    dict(id='dm_power',file='wires',x=.50,y=.06,w=.04,a='hang',erase=(.33,.03,.67,.14),dim=1,label='Complete the architectural lighting',extra=[dict(file='wires',x=.40,y=.06,w=.03,a='hang',flip=1),dict(file='wires',x=.60,y=.06,w=.03,a='hang')]),
+    dict(id='dm_walls',file='plaster_patch',x=.835,y=.285,w=.235,h=.27,tm=.45,a='wall',label='Finish the feature walls',extra=[dict(file='plaster_patch',x=.41,y=.627,w=.185,h=.125,tm=.45,a='wall',flip=1),dict(file='plaster_patch',x=.058,y=.20,w=.075,h=.22,tm=.45,a='wall')]),
+    dict(id='dm_power',file='wires',x=.50,y=.06,w=.04,a='hang',erase=(.33,.03,.67,.14),dim=1.8,kill_band=(0,0,1,.12,.55),label='Complete the architectural lighting',extra=[dict(file='wires',x=.40,y=.06,w=.03,a='hang',flip=1),dict(file='wires',x=.60,y=.06,w=.03,a='hang')]),
     dict(id='dm_boxes',file='boxes',x=.60,y=.95,w=.1,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.33,y=.97,w=.08,a='floor',flip=1)])]
 def grime(W,H,amt):
     rng=np.random.default_rng(7); n=rng.random((H//8,W//8)); n=np.asarray(Image.fromarray((n*255).astype('uint8')).resize((W,H),Image.BICUBIC)).astype(float)/255
@@ -69,25 +69,27 @@ def draw(base, job):
         a[y0:y1,x0:x1]=cv2.GaussianBlur(a[y0:y1,x0:x1],(0,0),1.2)
         base.paste(Image.fromarray(a).convert('RGBA'))
     if job.get('kill_glow'):
-        gx,gy,gr=job['kill_glow']; lay=Image.new('RGBA',base.size,(0,0,0,0)); ImageDraw.Draw(lay).ellipse([(gx-gr)*base.width,(gy-gr)*base.height,(gx+gr)*base.width,(gy+gr)*base.height],fill=(40,30,22,120)); base.alpha_composite(lay.filter(ImageFilter.GaussianBlur(14)))
+        gx,gy,gr=job['kill_glow'][:3]; ka=job['kill_glow'][3] if len(job['kill_glow'])>3 else 120; lay=Image.new('RGBA',base.size,(0,0,0,0)); ImageDraw.Draw(lay).ellipse([(gx-gr)*base.width,(gy-gr)*base.height,(gx+gr)*base.width,(gy+gr)*base.height],fill=(40,30,22,ka)); base.alpha_composite(lay.filter(ImageFilter.GaussianBlur(14)))
+    if job.get('kill_band'):
+        x0,y0,x1,y1,k=job['kill_band']; lay=Image.new('RGBA',base.size,(0,0,0,0)); ImageDraw.Draw(lay).rectangle([x0*base.width,y0*base.height,x1*base.width,y1*base.height],fill=(14,10,8,int(255*k))); base.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
     if job.get('dim'):   # no working lights: the room drops a stop, cooler
-        a=np.asarray(base).astype(float); a[...,:3]*=np.array([.80,.82,.88])*job['dim']+(1-job['dim']); base.paste(Image.fromarray(a.clip(0,255).astype('uint8')))
+        a=np.asarray(base).astype(float); a[...,:3]*=np.clip(np.array([.80,.82,.88])**job['dim'],0,1); base.paste(Image.fromarray(a.clip(0,255).astype('uint8')))
     if job.get('kind')=='grime':
         g=grime(W,H,job['a']); base.alpha_composite(g)
         for it in job.get('extra',[]): draw(base, dict(it, id='x'))
         return
     for it in [job]+job.get('extra',[]):
-        s=Image.open(D+it['file']+'.png').convert('RGBA'); w=int(it['w']*W); s=s.resize((w,int(w*s.height/s.width)),Image.LANCZOS)
+        s=Image.open(D+it['file']+'.png').convert('RGBA'); w=int(it['w']*W); s=s.resize((w,int(it['h']*H) if it.get('h') else int(w*s.height/s.width)),Image.LANCZOS)
         if it.get('flip'): s=s.transpose(Image.FLIP_LEFT_RIGHT)
         if it.get('rot'): s=s.rotate(it['rot'],resample=Image.BICUBIC,expand=True)
-        if it['file'].startswith('peel'):   # sit the patch into the wall: tone-match to the wall under it, darker, soft edge
+        if it['file'].startswith('peel') or it.get('tm'):   # sit the patch into the wall: tone-match to the wall under it, darker, soft edge
             import numpy as _n
             x0=int(it['x']*W-s.width/2); y0=int(it['y']*H-s.height/2)
             under=_n.asarray(base.crop((x0,y0,x0+s.width,y0+s.height)).convert('RGB')).astype(float)
             sa=_n.asarray(s).astype(float); rgb=sa[...,:3]; L=rgb.mean(2,keepdims=True)/255
             tone=under.mean((0,1))
             # under the paint: stained plaster, a shade darker than the wall, keeping the sprite's own flake shading
-            tm=it.get('tone',job.get('tone',.85)); rgb=(tone*(0.5+0.45*L))*tm+rgb*(1-tm)
+            tm=it.get('tm',it.get('tone',job.get('tone',.85))); rgb=(tone*(0.5+0.45*L))*tm+rgb*(1-tm)
             a0=sa[...,3].astype('uint8')
             al=_n.asarray(Image.fromarray(a0).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(2.2))).astype(float)*.82
             s=Image.fromarray(_n.dstack([_n.clip(rgb,0,255),al]).astype('uint8'))
