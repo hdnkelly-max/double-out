@@ -76,6 +76,19 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
       }
       if (p._pe.length) fail.push(`L${LV} page errors ` + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
+    // C2: event accuracy (ChatGPT P1): an opponent's match-winning dart names the opponent and never celebrates the player; a final the
+    //     player wins is left to the championship ceremony (no cut, no hold); a lost pub match gets the mate's consolation
+    for (const [LV, who, fin] of [[3, 1, false], [0, 1, false], [6, 0, true]]) { const { ctx, p } = await open(); await start(p, LV, LV === 6 ? /worlds/ : null); await disposed(p); const k = `ev${LV}${who}${fin ? 'F' : ''}`;
+      out[k] = await p.evaluate(async ([who, fin]) => { TOPS_BS_TRACE.length = 0; if (fin) { S.s3 = S.s3 || {}; S.s3.round = 'F'; } const need = Math.ceil(S.bestOf / 2); S.cur = who; S.busy = false; S.p[who].legs = need;
+        let held = false; const iv = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) held = true; }, 40);
+        callVisit(0, 'gameshot'); await new Promise(r => setTimeout(r, 2500)); clearInterval(iv);
+        return { held, cuts: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), me: S.p[0].disp || S.p[0].name, opp: S.p[1].disp || S.p[1].name }; }, [who, fin]);
+      const o = out[k];
+      if (fin) { if (o.cuts.length || o.held) fail.push(`final won: Big Stage ran over the ceremony ${JSON.stringify(o)}`); }
+      else { const l = o.cuts[0] || ''; if (!l) fail.push(`${k}: no cut for the opponent's winning dart`);
+        else if (LV === 0 ? !/Unlucky/.test(l) : (!l.includes(o.opp) || l.includes(o.me))) fail.push(`${k}: wrong winner in the line ${JSON.stringify(o)}`); }
+      if (p._pe.length) fail.push(`${k} page errors ` + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
+
     // B: a tap skips and is swallowed (slowed cuts so the tap lands on one), at 360 x 740 too
     for (const [W, H] of [[390, 844], [360, 740]]) { const { ctx, p } = await open('?s3=1&s4=1', { slow: 4, W, H }); await start(p, 3);
       const up = await until(p, () => !!document.querySelector('#bsCut.on .sh.in'), null, 90000); const o = out['tap' + W] = { up };

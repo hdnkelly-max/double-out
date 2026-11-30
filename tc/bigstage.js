@@ -121,15 +121,22 @@
       slots.map((v, i) => i).sort(() => r() - .5).forEach(i => {
         if (row.gap && r() < row.gap) return;
         const cx = slots[i], team = cfg.split ? (cx + sx / 2 < W / 2 ? 'nz' : 'aus') : null, wide = level === 'palace' && row.L !== 'back' && moment === 'routine' && r() < .25;
-        const s = pick(pool.some(p => p.team) && !team ? P.main : pool, want(moment, team, r), recent, r, team, wide); if (!s) return;
+        let s = pick(pool.some(p => p.team) && !team ? P.main : pool, want(moment, team, r), recent, r, team, wide); if (!s) return;
+        // the Palace: a third fewer placards, so more faces read (review round, Big Stage build)
+        if (level === 'palace' && (s.pose === 'sign' || s.pose === 'card') && r() < .34) s = pick(pool.filter(q => q.pose !== 'sign' && q.pose !== 'card'), want(moment, team, r), recent, r, team, wide) || s;
         recent.push(s.k); if (recent.length > 3) recent.shift();
         const sh = row.h * k * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3], by = row.b * H + (r() - .5) * .12 * row.h * k * .5;
-        let dx = cx - sw / 2 + sx / 2; if (team === 'nz') dx = Math.min(dx, W / 2 - sw * .55); if (team === 'aus') dx = Math.max(dx, W / 2 - sw * .45);
+        let dx = cx - sw / 2 + sx / 2 + (level === 'club' ? (r() - .5) * sx * .5 : 0);   // the club sits where it likes, not in a grid
+        if (team === 'nz') dx = Math.min(dx, W / 2 - sw * .55); if (team === 'aus') dx = Math.max(dx, W / 2 - sw * .45);
         placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: dx, y: by - sh, w: sw, h: sh, tint: L.tint, blur: L.blur || 0, row: ri });
       });
     });
     placed.sort((a, b) => a.row - b.row || (a.y + a.h) - (b.y + b.h));
     for (const p of placed) put(ctx, tinted(p, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
+    if (cfg.split) { // the two ends: a stewarded aisle down the middle and each end's banner on the truss (never mixed)
+      const a = ctx.createLinearGradient(W / 2 - 14, 0, W / 2 + 14, 0); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(.5, 'rgba(6,8,7,.85)'); a.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = a; ctx.fillRect(W / 2 - 14, H * .1, 28, H);
+      const ban = (x, bg, fg, t) => { ctx.save(); ctx.fillStyle = bg; ctx.fillRect(x - 44, H * .07, 88, 22); ctx.fillStyle = fg; ctx.font = `400 17px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, H * .07 + 12); ctx.restore(); };
+      ban(W * .25, '#0c0c0e', '#f2f2f2', 'NEW ZEALAND'); ban(W * .75, '#0f6b34', '#f3c33a', 'AUSTRALIA'); }
     const f = ctx.createLinearGradient(0, H * .82, 0, H); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = f; ctx.fillRect(0, H * .82, W, H * .18);
     return true;
   }
@@ -143,6 +150,7 @@
     crowd: (c, W, H, o) => compose(c, W, H, o.crowd, o.moment || 'routine', o.seed),
     mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
       const sp = c.createRadialGradient(W * .7, H * .55, 10, W * .7, H * .55, 170); sp.addColorStop(0, 'rgba(255,240,210,.28)'); sp.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H);
+      if (o.crowd === 'palace') { c.save(); c.globalCompositeOperation = 'lighter'; [[W * .52, -.32], [W * .92, .32]].forEach(([x, k]) => { const g = c.createLinearGradient(x, 0, W * .72, H); g.addColorStop(0, 'rgba(243,215,122,.32)'); g.addColorStop(1, 'rgba(243,215,122,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 0); c.lineTo(x + 10, 0); c.lineTo(W * .72 + 60 * k + 40, H); c.lineTo(W * .72 + 60 * k - 40, H); c.fill(); }); c.restore(); }
       riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
     mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
@@ -153,10 +161,10 @@
 
   /* ---------- the cut: one shot in the camera pane, a voice line, skip on tap ---------- */
   const CUT = { el: null, seq: 0, on: false, timer: 0, done: null };
-  function pane() { const st = getComputedStyle(document.documentElement), n = v => parseFloat(st.getPropertyValue(v)) || 0;
+  function pane(full) { const st = getComputedStyle(document.documentElement), n = v => parseFloat(st.getPropertyValue(v)) || 0;
     const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; if (!(r.w > 100 && r.h > 120)) return null;
     // after the match-winning dart the bug has gone: the shot runs to the foot of the screen
-    try { if (typeof S !== 'undefined' && S && S.done) r.h = Math.round(innerHeight - r.y); } catch (e) {}
+    try { if (full || (typeof S !== 'undefined' && S && S.done)) r.h = Math.round(innerHeight - r.y); } catch (e) {}
     r.clip = clipH(r); return r; }
   // the score bug (or a format board) sits over the bottom of the pane: the cut is cropped at its top edge so it never covers it.
   // Read when a cut starts and when the HUD appears during one; never during a throw. The bug may still be fading in: its box counts.
@@ -175,8 +183,8 @@
     e.addEventListener('pointerdown', ev => { swallow(ev); skip('tap'); }); ['pointerup', 'pointermove', 'touchstart', 'touchend', 'touchmove', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
     document.body.appendChild(e); return CUT.el = e;
   }
-  function draw(shot, o) {
-    const P = pane(); if (!P) return null; CUT.P = P; const dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas');
+  function draw(shot, o) { o = o || {};
+    const P = pane(o.full); if (!P) return null; CUT.P = P; const dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas');
     c.width = Math.round(P.w * dpr); c.height = Math.round(P.h * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
     let ok = false; try { ok = SHOT[shot](g, P.w, P.h, o); } catch (e) { console.warn('s4 bigstage draw', e); }
     if (!ok) { c.width = c.height = 0; return null; } return c;
@@ -253,7 +261,7 @@
     const who = ROLE[CALLER[L]], line = L === 0 ? (meWon ? `"That's the match! Get in, ${first(n)}!"` : `"Unlucky, mate. ${first(o)} had it tonight."`)
       : L === 1 ? `"Game shot, and the match, ${w}."` : L === 6 ? '"Game shot, and the match!"' : `"Game shot, and the match! ${w}!"`;
     const moment = L === 4 ? (meWon ? 'yourleg' : 'yourmiss') : 'big';
-    const o2 = { shot: 'winner', crowd: c, moment, seed, who, line, ms: 2200, sound: meWon ? 'cheer' : 'clap', confetti: meWon && L >= 2 };
+    const o2 = { full: true, shot: 'winner', crowd: c, moment, seed, who, line, ms: 2200, sound: meWon ? 'cheer' : 'clap', confetti: meWon && L >= 2 };
     WIN.busy = true; clearTimeout(WIN.safe);
     // the safety: the result is never held longer than 3.6 s, whatever happens to the cut (a timer only while it's held)
     WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, 3600 * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
