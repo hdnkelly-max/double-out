@@ -107,7 +107,8 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
    out.push({tag,olderCopy:g});if(!g.kept||g.keptLocal!==1)F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
  else{if(adv==='reloaded')F(tag,'reset despite '+mode);else{const shown=await hubShown(p);if(!shown)F(tag,'hub not usable after a skipped reset');if(mode!=='off'&&!(last&&last.skipped))F(tag,'skip not recorded: '+JSON.stringify(last));}}
  if(st.pe.length)F(tag,'page errors: '+st.pe.slice(0,3).join(' | '));await ctx.close();};
-for(const prof of ['iphone','android','desktop'])if(!ONLY||ONLY.includes(prof))await twoMatches(prof);
+/* Android runs the iPhone's touch path: opt-in (ONLY=android or ONLY=all) so the default run fits CI's 10 minutes (Engine 30 Nov) */
+for(const prof of ['iphone','android','desktop'])if(ONLY?(ONLY.includes(prof)||ONLY.includes('all')):prof!=='android')await twoMatches(prof);
 const holdCase=async()=>{const tag='iphone reward pending';const {p,ctx,st}=await page('iphone');await fresh(p);const a=await toAim(p,true);if(a!=='aim'){F(tag,'aim: '+a);await ctx.close();return;}
  const w=await win(p);if(w!=='done')F(tag,'match: '+w);await p.evaluate(()=>{window.__pd=C3.pending;C3.pending=()=>true;});const l0=st.loads;
  const adv=await advance(p,st,true,'hub');/* 15 s on a clear hub with a reward card still to show */if(adv==='reloaded'||st.loads>l0)F(tag,'reset while a reward card was still to show');
