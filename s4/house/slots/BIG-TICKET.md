@@ -1,0 +1,32 @@
+# Big-ticket room items (Hayden playtest, 30 Nov 18:31)
+
+Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items you can see from across the room. Old/new: `sheets/old-new-big-ticket.jpg` (shack, villa and mansion: now, then three setups).
+
+## Items (art in `lib/`, entries in `library.json`)
+| Id | Item | Slot |
+|---|---|---|
+| ft_pooltable | Pool table | feature (forward on the floor) |
+| ft_couch | Chesterfield couch | feature (forward) |
+| ft_homebar | Home bar with three taps and two stools | feature (forward) |
+| ft_tvstand | Big TV showing darts, on a media cabinet | feature |
+| ft_jukebox | Jukebox (glows) | feature (tall) |
+| ft_arcade | Arcade cabinet | feature (tall) |
+| ft_pinball | Pinball machine (glows) | feature (tall) |
+| ft_beerfridge | Glass-door beer fridge (lit) | feature (tall) |
+| ft_trophycab | Floor-to-ceiling trophy cabinet (lit shelves) | feature (tall) |
+| deco_neon_wall | Neon dartboard sign | deco (replaces the wall deco) |
+| light_stage_truss | Stage lighting truss over the board | light (ceiling) |
+| oche_pro_stage | Pro stage oche riser with an LED edge | oche |
+
+## The new `feature` slot
+- **Anchor:** one per stage in `slots.json` (`feature`): x .285, y = that stage's wall base, `ppm` .33 (plate height per metre), `w_max` .24. z is 45, so it draws above the wall items and below the floor plant.
+- **Per-item overrides** in `library.json`: `x`, `w_max`, `scale`, `fwd` (feet this much lower than the wall base, so the item stands out on the floor), `wall` (adds a tight wall-contact shadow), and `glow` / `glow_rgb`.
+- **Tall items** stand at x .315, slightly forward. They cover the right third of the window and leave the side table and phone visible.
+- **Wide items** (pool table, couch, bar) stand forward at x .30–.31 and cover the side table.
+- **Reference renderer:** `tools/compose.py`, branch `feature`.
+- **Phone-safe:** everything sits inside the 390 crop and left of where the player stands (home poses, x .625).
+- **One feature at a time:** owning several means choosing which one is displayed.
+
+## For Engine
+- **Phone marker:** when a wide feature covers the side table, move the phone marker onto the feature. The plate box is [x-.06, top+.02, x+.02, top+.08]; it reads as the phone lying on the bar top, pool rail or couch arm.
+- **Glow:** items with `glow` add the soft radial glow, as the neon deco does.

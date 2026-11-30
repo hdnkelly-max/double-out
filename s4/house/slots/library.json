@@ -355,30 +355,36 @@
   "file": "lib/ft_pooltable.webp",
   "slot": "feature",
   "h_m": 0.8,
-  "wall": true,
+  "wall": false,
   "x": 0.31,
-  "w_max": 0.33
+  "w_max": 0.38,
+  "scale": 1.4,
+  "fwd": 0.09
  },
  "ft_couch": {
   "file": "lib/ft_couch.webp",
   "slot": "feature",
   "h_m": 0.85,
-  "wall": true,
-  "x": 0.31,
-  "w_max": 0.33
+  "wall": false,
+  "x": 0.3,
+  "w_max": 0.34,
+  "scale": 1.15,
+  "fwd": 0.05
  },
  "ft_homebar": {
   "file": "lib/ft_homebar.webp",
   "slot": "feature",
   "h_m": 1.4,
-  "wall": true,
-  "x": 0.31,
-  "w_max": 0.33
+  "wall": false,
+  "x": 0.3,
+  "w_max": 0.33,
+  "scale": 1.1,
+  "fwd": 0.05
  },
  "ft_tvstand": {
   "file": "lib/ft_tvstand.webp",
   "slot": "feature",
-  "h_m": 0.92,
+  "h_m": 1.08,
   "wall": true,
   "glow": 0.5,
   "glow_rgb": [
@@ -387,7 +393,7 @@
    255
   ],
   "x": 0.29,
-  "w_max": 0.29
+  "w_max": 0.34
  },
  "ft_jukebox": {
   "file": "lib/ft_jukebox.webp",
@@ -399,7 +405,10 @@
    255,
    170,
    80
-  ]
+  ],
+  "x": 0.315,
+  "w_max": 0.13,
+  "fwd": 0.025
  },
  "ft_arcade": {
   "file": "lib/ft_arcade.webp",
@@ -411,7 +420,10 @@
    90,
    120,
    255
-  ]
+  ],
+  "x": 0.315,
+  "w_max": 0.13,
+  "fwd": 0.025
  },
  "ft_pinball": {
   "file": "lib/ft_pinball.webp",
@@ -423,7 +435,10 @@
    255,
    150,
    70
-  ]
+  ],
+  "x": 0.315,
+  "w_max": 0.13,
+  "fwd": 0.025
  },
  "ft_beerfridge": {
   "file": "lib/ft_beerfridge.webp",
@@ -435,14 +450,20 @@
    230,
    240,
    255
-  ]
+  ],
+  "x": 0.315,
+  "w_max": 0.13,
+  "fwd": 0.025
  },
  "ft_trophycab": {
   "file": "lib/ft_trophycab.webp",
   "slot": "feature",
   "h_m": 2.1,
   "wall": true,
-  "glow": 0.45
+  "glow": 0.45,
+  "x": 0.315,
+  "w_max": 0.13,
+  "fwd": 0.025
  },
  "deco_neon_wall": {
   "file": "lib/deco_neon_wall.webp",
