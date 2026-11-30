@@ -212,7 +212,7 @@
   // the Repairs tab: this stage's jobs, cheapest first, with their state; nothing when the stage has no work
   function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), sid = sidOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
     if (e.pending) return []; return e.jobs.map(j => J(sid, j)).filter(x => !(opt && opt.view) || x.view === opt.view).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id), nb = !d && blockedBy(e, x);
-      return { id: x.id, view: x.view, area: x.area, art: x.art.slice(), n: x.n, price: x.price, done: d, needs: nb || null, canBuy: !d && !nb && spend >= x.price,
+      return { id: x.id, view: x.view, area: x.area, art: x.art.slice(), n: x.n, price: x.price, done: d, voucher: !d && !nb && voucherFits(h, x), needs: nb || null, canBuy: !d && !nb && spend >= x.price,
         why: d ? null : nb ? J(sid, nb).n + ' first' : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
   function markDone(c, h, e, x) { e.done.push(x.id); const wk = c.circuit ? c.circuit.week : null;
     if (e.done.length === e.jobs.length) { h.log.push({ week: wk, what: HOMES[h.tier].n + ' done up', price: 0, doneUp: HOMES[h.tier].id }); return true; } return false; }
@@ -230,10 +230,25 @@
   // the move-in work the next stage brings (the Renovation card shows it next to the price, so the $60 flat is honest)
   function work(h, tier) { const sid = HOMES[tier].id, ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + J(sid, j).price, 0) }; }
   const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
+  /* WORKING BEE VOUCHERS (tc/levelrewards.js, Hayden 19:42 'level ups more exciting'): every 5k+4 level your mates do one QUICK repair
+     job free. Only a job at or under the stage's quick-win cap, so the big jobs stay a real money sink. Held up to 3 (home.vouchers). */
+  const VOUCHER_CAP = { shack: 25, flat: 100, villa: 210, bungalow: 900, lifestyle: 1500, beach: 2500, mansion: 4000 };
+  const vouchersOf = h => { const n = h.vouchers; return Number.isInteger(n) && n > 0 ? Math.min(n, 9) : 0; };
+  function grantVoucher(c, max) { const h = stateOf(c), n = vouchersOf(h); if (n >= (max || 3)) return { ok: false, held: n }; h.vouchers = n + 1; return { ok: true, held: h.vouchers }; }
+  const voucherFits = (h, x) => vouchersOf(h) > 0 && x.price <= (VOUCHER_CAP[sidOf(h)] || 0);
+  function useVoucher(c, id) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x || e.pending || !e.jobs.includes(id) || e.done.includes(id)) return { ok: false, why: 'Nothing to fix there' };
+    if (blockedBy(e, x)) return { ok: false, why: J(sidOf(h), x.needs).n + ' first' }; if (!vouchersOf(h)) return { ok: false, why: 'No working bee to use' };
+    if (x.price > (VOUCHER_CAP[sidOf(h)] || 0)) return { ok: false, why: 'Too big a job for the mates (up to ' + money(VOUCHER_CAP[sidOf(h)] || 0) + ')' };
+    h.vouchers = vouchersOf(h) - 1; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n + ' (working bee)', price: 0, repair: id, voucher: 1 }); const up = markDone(c, h, e, x);
+    return { ok: true, charged: 0, job: id, doneUp: up, held: h.vouchers, condition: condition(c) }; }
+  const vouchers = c => { const h = stateOf(c); return { held: vouchersOf(h), cap: VOUCHER_CAP[sidOf(h)] || 0 }; };
+  // cash a working bee in for this level band's bonus (the player's choice; tc/levelrewards.js passes the amount)
+  function cashVoucher(c, amount) { const h = stateOf(c); if (!vouchersOf(h)) return { ok: false, why: 'No working bee to cash in' }; const v = Math.max(0, Math.round(+amount || 0));
+    h.vouchers = vouchersOf(h) - 1; c.bank += v; h.log.push({ week: c.circuit ? c.circuit.week : null, what: 'Working bee cashed in', price: -v, voucher: -1 }); return { ok: true, paid: v, held: h.vouchers, bank: c.bank }; }
   // Engine: which jobs have art, per stage and style ({ shack: { classic: ['dm_rubbish', ...], modern: [...] } }), from Director's manifest
   const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(a => typeof a === 'string')); }); }); };   // art ids (Director's dm_* / ex_*)
   const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
   const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
-    REPAIRS, JOB, repairs, repair, resolve, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
+    REPAIRS, JOB, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);
