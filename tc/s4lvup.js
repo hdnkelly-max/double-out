@@ -124,9 +124,10 @@
       if (!M.start || M.shown || document.getElementById('s4Lvl')) return;
       /* money first, then the level (TOPS_S4CASH counts the prize into the bank; it fires s4cash:done) */
       if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
+      if (window.TOPS_S4BEST) { try { TOPS_S4BEST.check(); } catch (e) {} if (TOPS_S4BEST.active()) return; }   /* then NEW BEST, then the level */
       const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
-  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0));
+  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3()), check, M, tiles, teaser };
 })();

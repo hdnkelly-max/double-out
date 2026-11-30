@@ -1,0 +1,18 @@
+/* S4 NEW BEST (Experience, ?s4=1): gold stamps on the result screen. Transforms and opacity only. */
+#rbApp .s4b-line{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(212,175,55,.18),rgba(212,175,55,.04));border:1px solid rgba(243,215,122,.45);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s}
+#rbApp .s4b-line.in{opacity:1;transform:none}
+#rbApp .s4b-stamp{flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:3px solid #f3d77a;color:#f3d77a;font:400 19px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;
+  box-shadow:0 0 0 3px rgba(243,215,122,.18) inset,0 0 18px rgba(243,215,122,.35);transform:rotate(-12deg) scale(2.6);opacity:0}
+#rbApp .s4b-line.slam .s4b-stamp,#rbApp .s4b-line.set .s4b-stamp{animation:s4bSlam .42s cubic-bezier(.2,1.6,.4,1) forwards}
+#rbApp .s4b-line.set .s4b-stamp{animation-duration:.01s}
+@keyframes s4bSlam{0%{transform:rotate(-12deg) scale(2.6);opacity:0}45%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+#rbApp .s4b-its{display:flex;flex-direction:column;gap:6px;min-width:0}
+#rbApp .s4b-it{display:flex;flex-direction:column;gap:1px;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .25s}
+#rbApp .s4b-it.in{opacity:1;transform:none}
+#rbApp .s4b-it b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+#rbApp .s4b-it small{font:700 11px/1.2 Inter,system-ui,sans-serif;color:#b9a56a;letter-spacing:.04em}
+#rbApp .s4b-cell{position:relative;box-shadow:0 0 0 1px rgba(243,215,122,.6) inset}
+#rbApp .s4b-tag{position:absolute;top:6px;right:6px;padding:4px 6px 3px;border-radius:4px;background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307;font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-style:normal;
+  transform:rotate(-6deg) scale(2);opacity:0;transition:transform .32s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+#rbApp .s4b-tag.in{transform:rotate(-6deg) scale(1);opacity:1}
+@media (prefers-reduced-motion:reduce){#rbApp .s4b-line,#rbApp .s4b-it,#rbApp .s4b-tag{transition:none}#rbApp .s4b-stamp{animation:none!important;transform:rotate(-12deg);opacity:1}}
