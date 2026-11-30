@@ -93,6 +93,19 @@ def weather_roof(B, r):
     for k in range(14): xx = rng.integers(0, sub.shape[1]); st[:, max(0, xx - 3):xx + 3] += rng.uniform(.04, .12)
     sub = sub * (1 - st[..., None]) + np.array([120, 84, 50]) * st[..., None]
     B[y0:y1, x0:x1] = sub; return B
+PORCH_AT = dict(po_firepit=dict(x=.83, feet=.79, yard=1))
+PATH_TEX = dict(gravel='path_gravel', board='path_board')
+def warp_path(out, poly, name, fence_done):
+    import cv2
+    im = Image.open('lib/' + name + '.png').convert('RGBA'); im = im.crop(im.getbbox()); sp = np.asarray(im).astype(float); h, w = sp.shape[:2]
+    row = np.where(sp[6, :, 3] > 128)[0]; a0, a1 = row.min() / w, row.max() / w
+    (tlx, tly), (trx, try_), (brx, bry), (blx, bly) = [(x * W, y * H) for x, y in poly]
+    k0 = a0 / (a1 - a0); k1 = (1 - a1) / (a1 - a0); tw = trx - tlx
+    dst = np.float32([[tlx - k0 * tw, tly], [trx + k1 * tw, try_], [brx, bry], [blx, bly]])
+    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), dst)
+    wp = cv2.warpPerspective(sp, M, (W, H)); a = wp[..., 3:4] / 255
+    if not fence_done: a = a * (1 - feather_mask(dict(rects=[(0, .725, 1, .985)]), 6))
+    return out * (1 - a) + wp[..., :3] * a
 def render(S, fixed, pick):
     P = S['plates']; R = load(P['rundown']); B = load(P['bare'])
     if S.get('weather_roof'):
@@ -109,6 +122,13 @@ def render(S, fixed, pick):
         if 'ex_fence' not in fixed: pm = pm * (1 - feather_mask(dict(rects=[(0, .725, 1, .985)]), 6))
         sub = B[int(.66 * H):int(.95 * H), int(.42 * W):int(.52 * W)]; ref = np.median(sub.reshape(-1, 3), 0)
         out = paint(out, pm, np.array(S['albedo']['path'], float), PATHS[pick['path']])
+    gj = S.get('garden_job', 'ex_lawn')
+    if gj in fixed and pick.get('garden') == 'gd_lawn':   # striped lawn: alternating mown bands on the lawn only
+        lm = feather_mask(dict(rects=[(0, .60, 1, .735)], minus=[(.36, .6, .58, .74)] + [(g['x0'], g['bottom'] - g['h'] - .01, g['x1'], g['bottom'] + .01) for g in sl['garden']]), 3)
+        xx = np.arange(W)[None, :, None]; yy = np.arange(H)[:, None, None]; band = (((xx - W / 2) * (1 + (.74 * H - yy) / H * .8) / (W * .055)).astype(int) % 2)
+        G = np.where(band == 1, np.array([1.08, 1.1, 1.02]), np.array([.9, .93, .9])); out = out * (1 - lm) + (out * G) * lm
+    if 'ex_path' in fixed and pick.get('path') in PATH_TEX:
+        out = warp_path(out, sl['path']['poly'], PATH_TEX[pick['path']], 'ex_fence' in fixed)
     img = Image.fromarray(out.clip(0, 255).astype('uint8')).convert('RGBA')
     if 'ex_paint' in fixed:
         if pick.get('door'):
@@ -121,32 +141,49 @@ def render(S, fixed, pick):
                 t = s if k == 0 else s.transpose(Image.FLIP_LEFT_RIGHT)
                 glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse([x * W - 40, L['y'] * H - 40, x * W + 40, L['y'] * H + 40], fill=(255, 190, 110, 70)); img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(18)))
                 img.alpha_composite(t, (int(x * W - t.width / 2), int(L['y'] * H - t.height / 2)))
+        elif lt == 'lt_facade':
+            f = sl['festoon']; s = spr(lt).resize((int((f['x1'] - f['x0']) * W), int(.032 * H)), Image.LANCZOS); img.alpha_composite(s, (int(f['x0'] * W), int((f['y'] - .03) * H)))
         elif lt == 'lt_festoon':
             f = sl['festoon']; s = spr(lt).resize((int((f['x1'] - f['x0']) * W), int(f['h'] * H)), Image.LANCZOS); img.alpha_composite(s, (int(f['x0'] * W), int(f['y'] * H)))
         if pick.get('porch'):
-            p = sl['porch']; s = spr(pick['porch'], h=dict(porch_wicker=.155, porch_bench=.15, porch_sofa=.175, porch_deck=.16).get(pick['porch'], .16) * H); contact(img, p['x'] * W, p['feet'] * H, s.width * .95, .6); contact(img, p['x'] * W, p['feet'] * H - 2, s.width * .7, .35)
+            p = sl['porch']; p = dict(p, **PORCH_AT.get(pick['porch'], {})); s = spr(pick['porch'], h=dict(porch_wicker=.155, porch_bench=.15, porch_sofa=.175, porch_deck=.16, po_chilly=.13, po_bbq=.16, po_firepit=.14).get(pick['porch'], .16) * H); contact(img, p['x'] * W, p['feet'] * H, s.width * .95, .6); contact(img, p['x'] * W, p['feet'] * H - 2, s.width * .7, .35)
             px, py = int(p['x'] * W - s.width / 2), int(p['feet'] * H - s.height)
             sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sil = Image.new('RGBA', s.size, (18, 14, 10, 0)); sil.putalpha(s.split()[3].point(lambda v: int(v * .42)))
-            sh.alpha_composite(sil, (px + 10, py - 6)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))   # cast onto the weatherboards behind
+            if not p.get('yard'): sh.alpha_composite(sil, (px + 10, py - 6)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))   # cast onto the weatherboards behind
             img.alpha_composite(s, (px, py))
-    if S.get('garden_job', 'ex_lawn') in fixed or S.get('garden_job') == '':
-        if pick.get('garden'):
+    if gj in fixed:
+        if pick.get('garden') in ('gd_pohutu', 'gd_nikau'):
+            s = spr(pick['garden'], h=(.34 if pick['garden'] == 'gd_pohutu' else .3) * H)
+            for x, fl in ((.075, 0), (.93, 1)):
+                t = s.transpose(Image.FLIP_LEFT_RIGHT) if fl else s; contact(img, x * W, .74 * H, t.width * .7, .45); img.alpha_composite(t, (int(x * W - t.width / 2), int(.74 * H - t.height)))
+        elif pick.get('garden') == 'gd_vege':
+            for g in sl['garden']:
+                s = spr('gd_vege', h=g['h'] * H * 1.6); n = max(1, round((g['x1'] - g['x0']) * W / s.width)); s = s.resize((int((g['x1'] - g['x0']) * W / n), s.height), Image.LANCZOS)
+                for k in range(n): img.alpha_composite(s, (int(g['x0'] * W + k * s.width), int(g['bottom'] * H - s.height)))
+        elif pick.get('garden') and pick.get('garden') != 'gd_lawn':
             for g in sl['garden']:
                 s = spr(pick['garden']); s = s.resize((int((g['x1'] - g['x0']) * W), int(g['h'] * H)), Image.LANCZOS)
                 s2 = s.transpose(Image.FLIP_LEFT_RIGHT).resize((int(s.width * .9), int(s.height * .88)), Image.LANCZOS)
                 img.alpha_composite(s2, (int(g['x0'] * W + s.width * .06), int(g['bottom'] * H - s2.height - 4)))
                 img.alpha_composite(s, (int(g['x0'] * W), int(g['bottom'] * H - s.height)))
+        if pick.get('lights') == 'lt_spots':
+            s = spr('lt_spots', h=.1 * H)
+            for x in (.12, .80): contact(img, x * W, .735 * H, s.width * .6, .35); img.alpha_composite(s, (int(x * W - s.width / 2), int(.735 * H - s.height)))
         if pick.get('lights') == 'lt_solar':
             s = spr('lt_solar', h=.055 * H)
             for x, fy in ((.375, .725), (.552, .725)): img.alpha_composite(s, (int(x * W - s.width / 2), int(fy * H - s.height)))
-        if pick.get('feature'):
+        if pick.get('feature') == 'ft_neon':
+            s = spr('ft_neon', h=.085 * H); x, y = .30, .40
+            gl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse([x * W - s.width * .7, y * H - s.height * .8, x * W + s.width * .7, y * H + s.height * .8], fill=(255, 150, 90, 70)); img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(16)))
+            img.alpha_composite(s, (int(x * W - s.width / 2), int(y * H - s.height / 2)))
+        elif pick.get('feature'):
             f = dict(sl['feature']); f['x'] = sl['feature_x'].get(pick['feature'], f['x']); fh = dict(ft_flag=.42, ft_sign=.15, ft_bunting=.13, ft_lamp=.28).get(pick['feature'], .2)
             s = spr(pick['feature'], h=fh * H); contact(img, f['x'] * W, f['feet'] * H, max(s.width * .6, 40), .5)
             img.alpha_composite(s, (int(f['x'] * W - s.width / 2), int(f['feet'] * H - s.height)))
     if 'ex_fence' in fixed:
         fz = sl['fence']; kind = pick.get('fence', 'picket')
-        bot = fz['bottom'] * H; top = bot - dict(picket=.19, slat=.17, brick=.15, alu=.165, rail=.15, wire=.13)[kind] * H
-        gs = warm(spr('gate_' + kind)); gw = max(gs.width * (bot - top) / gs.height, .17 * W); cx = fz['gate_cx'] * W; g0, g1 = cx - gw / 2, cx + gw / 2
+        bot = fz['bottom'] * H; top = bot - dict(picket=.19, slat=.17, brick=.15, alu=.165, rail=.15, wire=.13, paling=.2, gates=.17)[kind] * H
+        gs = warm(spr('gate_' + kind)); gw = max(gs.width * (bot - top) / gs.height * (1.0 if kind == 'gates' else 1), .17 * W); cx = fz['gate_cx'] * W; g0, g1 = cx - gw / 2, cx + gw / 2
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle([0, bot - 6, W, bot + 4], fill=(20, 14, 8, 90)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
         img.alpha_composite(fence_strip(kind, 0, g0 + 4, top, bot), (0, int(top)))
         right = fence_strip(kind, 0, W - g1 + 4, top, bot); img.alpha_composite(right, (int(g1 - 4), int(top)))

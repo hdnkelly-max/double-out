@@ -52,3 +52,12 @@ Career: ids are placeholders; reconcile with the job/price list.
 - **Options:** `career_options.json` maps Career's `x_*` option ids to the sprites here, lists what isn't drawn yet, and lists the art Career's catalogue doesn't use.
 - **Content flags for Career:** "Hand-painted Oche sign" and "TOPS flag" must stay wordless (no readable text). The sign sprite is a blank board.
 - Exterior art goes to **Career** (Producer 20:03), who builds the outside view.
+
+## X2: the 18 missing outside options (all of Career's catalogue now has art)
+Sprites in `lib/`: door_dart, door_pivot, fence_paling + gate_paling, fence_gates + gate_gates (brick piers + electric gates), lb_drum, lb_dart, gd_vege, gd_lawn, gd_pohutu, gd_nikau, path_gravel, path_board, po_chilly, po_bbq, po_firepit, lt_spots, lt_facade, ft_neon. Placement rules are in `tools/ext.py render()`:
+- Paths `gravel` and `board` are textures warped into the path poly (`warp_path`), not colour fills.
+- `gd_lawn` is procedural mown stripes on the lawn; `gd_pohutu` and `gd_nikau` stand one each side of the house; `gd_vege` tiles raised beds along the beds.
+- `po_firepit` sits on the lawn (right), not the porch (`PORCH_AT`).
+- `lt_spots` are two spike-light sets on the lawn; `lt_facade` is an LED strip under the eave.
+- `ft_neon` hangs on the porch wall left of the door, with a soft glow. No letters anywhere.
+Sheet: `sheets/new-options-x2.jpg` (one combination per stage).
