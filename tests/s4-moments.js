@@ -69,7 +69,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     out.mw = await p.evaluate(() => { S.p[0].legs = 1; S.bestOf = 3; achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
     if (out.mw) fail.push('a match-winning checkout played over Big Stage');
     // #10 '9-darter on': two 180s from 501 (the second is back-to-back, so its own moment plays first), then the moment, then the pill
-    out.nine = await p.evaluate(() => { const me = S.p[0]; S.start = 501; me.score = 141; me.legDarts = 6; S.ach = S.ach || {}; S.ach.last180 = true; achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 321); return { first: (document.querySelector('.s4max') || {}).className }; });
+    out.nine = await p.evaluate(() => { document.querySelectorAll('.ach-t').forEach(e => e.remove()); const me = S.p[0]; S.start = 501; me.score = 141; me.legDarts = 6; S.ach = S.ach || {}; S.ach.last180 = true; achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 321); return { first: (document.querySelector('.s4max') || {}).className }; });
     out.nine.moment = await p.evaluate(async () => { const t0 = performance.now(); while (!document.querySelector('.s4max.s4n9') && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 40)); const m = document.querySelector('.s4max.s4n9'); return m && m.textContent; });
     g = out.nineG = await at(p, 500); if (SH) await p.screenshot({ path: SH + '_nine.png' }); if (g) clear('9-darter on', g, ['nm', 'lab']); await rel(p);
     out.nine.pill = await p.evaluate(async () => { const t0 = performance.now(); while (!document.querySelector('.s4nine') && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 50)); const e = document.querySelector('.s4nine'); return e && e.textContent; });
@@ -77,10 +77,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     out.nine.pillBox = await p.evaluate(() => { const r = document.querySelector('.s4nine').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
     if (hit(out.nine.pillBox, out.me.hr) || hit(out.nine.pillBox, out.me.pad)) fail.push('9-darter pill overlaps the HUD ' + JSON.stringify(out.nine.pillBox));
     if (SH) await p.screenshot({ path: SH + '_nine_pill.png' });
+    out.nine.toastWithPill = await p.evaluate(() => document.querySelectorAll('.ach-t').length);   /* 'Back to back' unlocked with that 180: it waits for the pill */
+    if (out.nine.toastWithPill) fail.push('an achievement toast shows while the 9-darter pill is up ' + await p.evaluate(() => [...document.querySelectorAll('.ach-t')].map(e => e.textContent.slice(0, 40)).join(' | ')));
     // dart 7 lands T20: 81 left in 2 counts down; dart 8 a single 1: 80 left in 1 can't be finished, the pill goes
     out.nine.d7 = await p.evaluate(async () => { const me = S.p[0]; me.score = 81; me.legDarts = 7; await new Promise(r => setTimeout(r, 400)); return (document.querySelector('.s4nine') || {}).textContent; });
     out.nine.d8 = await p.evaluate(async () => { const me = S.p[0]; me.score = 80; me.legDarts = 8; const t0 = performance.now(); while (document.querySelector('.s4nine') && performance.now() - t0 < 4000) await new Promise(r => setTimeout(r, 100)); return !!document.querySelector('.s4nine'); });
     if (!/81/.test(out.nine.d7 || '') || out.nine.d8) fail.push('9-darter pill follow ' + JSON.stringify(out.nine));
+    out.nine.toastAfter = await p.evaluate(async () => { const t0 = performance.now(); while (!document.querySelector('.ach-t') && performance.now() - t0 < 3000) await new Promise(r => setTimeout(r, 50)); return !!document.querySelector('.ach-t'); });
+    if (!out.nine.toastAfter) fail.push('the queued toast never showed after the pill ' + await p.evaluate(() => JSON.stringify({ b2b: typeof achHas === 'function' && achHas('b2b') })));
     out.nine.bogey = await p.evaluate(() => [TOPS_S4MAX.canOut(141, 3), TOPS_S4MAX.canOut(169, 3), TOPS_S4MAX.canOut(110, 2), TOPS_S4MAX.canOut(109, 2), TOPS_S4MAX.canOut(50, 1), TOPS_S4MAX.canOut(41, 1)].join());
     if (out.nine.bogey !== 'true,false,true,false,true,false') fail.push('checkout table ' + out.nine.bogey);
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }

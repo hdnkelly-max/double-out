@@ -25,10 +25,12 @@
   /* Producer 21:04: never two things at once. Achievement toasts that unlock with a moment wait until it has finished (then come in order),
      and the HR chip steps out while a moment plays. */
   const TQ = []; let hold = false;
-  function afterMoment() { hold = false; hud(true); const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { f.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }
+  let NINE = false;   /* from '9-darter on' until its pill has gone: everything else waits */
+  const PILL = () => NINE || !!document.querySelector('.s4nine:not(.out)');
+  function afterMoment() { hold = false; hud(true); if (PILL()) return; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { window.achToast.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }   /* through the gate again: a moment that started meanwhile holds them */
   function hud(on) { try { const c = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260);
     const el = c || document.getElementById('hr'); if (el) el.classList.toggle('mx-hide', !on); } catch (e) {} }
-  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (hold || live) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
+  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null; if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
   function moment(who, mine, big) {
     try {
       if (live) { live.remove(); live = null; }
@@ -81,7 +83,7 @@
   let nineT = 0;
   function nine(tc, who, mine) {
     try {
-      const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove());
+      const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove()); NINE = true;
       const me = S.p[tc], start = me.score, leg = S.legSeq ? S.legSeq.length : 0;
       /* it follows the second 180's own moment (back-to-back = the full 1.6 s), never cuts it short */
       const wait = live ? 1650 : 0;
@@ -100,9 +102,9 @@
       let last = me.legDarts;
       nineT = setInterval(() => { try {
         const gone = !S || S.p[tc] !== me || (S.legSeq ? S.legSeq.length : 0) !== leg || me.legDarts < 6 || me.legDarts >= 9 || me.score === 0 || !canOut(me.score, 9 - me.legDarts);
-        if (gone) { clearInterval(nineT); pill.classList.add('out'); setTimeout(() => pill.remove(), 400); return; }
+        if (gone) { clearInterval(nineT); pill.classList.add('out'); setTimeout(() => { pill.remove(); NINE = false; if (!live || !live.isConnected) { live = null; afterMoment(); } }, 400); return; }
         if (me.legDarts !== last) { last = me.legDarts; draw(); pill.classList.remove('tick'); void pill.offsetWidth; pill.classList.add('tick'); }
-      } catch (e) { clearInterval(nineT); pill.remove(); } }, 150);
+      } catch (e) { clearInterval(nineT); pill.remove(); NINE = false; } }, 150);
       try { window.LOG && LOG('s4_nine_on', { mine: !!mine, left: start }); } catch (e) {}
     } catch (e) {}
   }
