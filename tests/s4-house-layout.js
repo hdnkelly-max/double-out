@@ -56,7 +56,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       const lay1 = document.querySelectorAll('#rbApp .s4hh-room.out .s4hs-lay, #rbApp .s4hh-room.out .s4hs-k').length; if (S) S.querySelector('.x').click(); await new Promise(r => setTimeout(r, 400));
       document.querySelector('#rbApp .s4hh-strip .rn').click(); await new Promise(r => setTimeout(r, 900)); const inside = !!document.querySelector('#rbApp .s4hh-room.in'), sheet = !!document.querySelector('.s4hs-sh'); const x = document.querySelector('.s4hs-sh .x'); if (x) x.click(); await new Promise(r => setTimeout(r, 300));
       return { out0, lay0, lay1, inside, sheet }; });
-    if (!out.ext.out0 || out.ext.lay0 || out.ext.lay1 || !out.ext.inside || !out.ext.sheet) fail.push('outside view drew interior slots / Upgrade from outside ' + JSON.stringify(out.ext));
+    /* since Career's outside view (4.64+) Upgrade from Outside opens the outside sheet; before it, Upgrade went Inside: either way a sheet, no interior slots outside */
+    if (!out.ext.out0 || out.ext.lay0 || out.ext.lay1 || !out.ext.sheet) fail.push('outside view drew interior slots / Upgrade from outside ' + JSON.stringify(out.ext));
     // Q&D G5: a week with no event at your level is a rest week (not 'nothing you can afford'), with the next event's week
     out.rest = await p.evaluate(async () => { const c = career(), k = c.circuit; c.bank = 50000; k.level = 2; k.week = 2; k.live = null; persist(); const cal = TOPS_CIRCUIT.calendar(k).length, rp = TOPS_CIRCUIT.restPlan(k);
       TOPS_RB.open('home'); TOPS_RB.render(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#rbApp .s4hh-tn'); return { cal, next: rp && rp.next, txt: t ? t.textContent.replace(/\s+/g, ' ').trim() : null }; });

@@ -34,7 +34,8 @@
   const GROUPS_KIT = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
     ['decor', 'Decor', [['room_style', 'Room style'], ['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
-    ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
+    ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]],
+    ['big', 'Big items', [['entertainment', 'Games'], ['furniture', 'Furniture']]]];
   /* Hayden 19:18: the outside gets its own layer set (same system, one saved house state). Seams, so Career's exterior catalogue and Director's
      exterior manifest drop in: catalogue items with these slot ids are outside items; KIT.ext = { stages: [{ id, <slot>: {x,y,w} ... }] } with
      library entries carrying view: 'ext'; damage overlays home_dmgx_<stage>_<job>.webp; TOPS_HOME.repairs(c, { view: 'ext' }) for the outside
@@ -94,7 +95,7 @@
      surround disc fit, plant heights in metres, contact shadows, glow and the luminance-keeping paint (done once on a canvas per stage and
      colour, in the hub only, never in a match). Until the file loads the room shows its baked plate. */
   let KIT = null, KITW = 0; const KD = 's3/town/art/home/slots/';
-  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; repairArt(); try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
+  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; repairArt(); try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id] || j.lib[BIGART[i.id]]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
   // the hub has one card wall and one trophy unit at every stage (Director's defaults leave them off the bare plates): the plainest of each
   const ENGINE_DEF = { cards: 'frame_matte_black', trophy: 'trophy_timber_shelf' };
   // the starting frames' own name (Producer 30 Nov): not 'Matte Black', which read as Career's stage-2 'Matte black frames'
@@ -104,7 +105,11 @@
   const kstage = t => KIT ? KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))] || null : null;
   // a slot's kit sprite: the item's kit art (Career's kit map), else a library entry under the item's own id (Director's budget items use
   //  Career ids), else the stage default (a library id)
-  const kitOf = (eq, sl) => { const e = eq[sl]; if (!e) return null; const i = itemOf(e), k = i ? i.kit || i.id : e; return KIT && KIT.lib[k] ? [k, KIT.lib[k]] : null; };
+  /* BIG-TICKET ITEMS (Hayden 4.56: 'some upgrades are small and aren't exciting'; Director's BIG-TICKET.md): Career's statement pieces
+     drawn with Director's art. Until Career's catalogue names a kit for them, this table does (Career id -> Director library id). */
+  const BIGART = { bt_arcade: 'ft_arcade', bt_jukebox: 'ft_jukebox', bt_pool: 'ft_pooltable', bt_pinball: 'ft_pinball', bt_fridge: 'ft_beerfridge', bt_couch: 'ft_couch',
+    bt_bar: 'ft_homebar', bt_tv: 'ft_tvstand', bt_cabinet: 'ft_trophycab', bt_neon: 'deco_neon_wall', bt_stage: 'oche_pro_stage' };
+  const kitOf = (eq, sl) => { const e = eq[sl]; if (!e) return null; const i = itemOf(e), k = i ? i.kit || BIGART[i.id] || i.id : BIGART[e] || e; return KIT && KIT.lib[k] ? [k, KIT.lib[k]] : null; };
   // where a trophy/deco unit goes (fractions of the plate): w capped by the stage's w_max; a floor-standing unit stands at floor_x on the
   //  floor line (plant_floor.y), else it's centred on the wall anchor
   /* ---------- move-in repairs (Hayden via Producer 18:58; Career's tc/home.js 363f85eb: repairs / repair / condition / gateOf / nextWork) ----------
@@ -241,12 +246,19 @@
   function resolved(t, prev) { const h = hs(), eq = {}; groups().forEach(g => g[2].forEach(([sl]) => { const e = h.equipped[sl]; const it = e && itemOf(e); eq[sl] = it ? it.id : sl === 'paint' ? null : defOf(t, sl); }));
     if (prev) eq[prev.slot] = prev.id || (prev.slot === 'paint' ? null : defOf(t, prev.slot)); return eq; }
   // the four objects' boxes on this stage's kit (for the markers and their glow), as fractions of the plate
+  // the big items on show (one per spot) and where one stands, in plate fractions (compose.py 'feature')
+  function featOf(eq) { const F = {}; ['trophy', 'deco', 'entertainment', 'furniture'].forEach(sl => { const y = kitOf(eq, sl); if (y && y[1].slot === 'feature') F[y[1].corner ? 'corner' : 'fwd'] = [sl, y]; }); return F; }
+  function featGeom(st, v) { const a = st.feature || { x: .285, y: st.plant_floor ? st.plant_floor.y : .74, w_max: .24, ppm: .33 }, fy = a.y + (v.fwd || 0), sc = v.scale || 1, ar = v.size[0] / v.size[1], R0 = 1280 / 853;
+    let h = v.h_m * (a.ppm || .33) * sc; if (v.h_max) h = Math.min(h, v.h_max); let w = h * ar / R0; const wm = v.w_max || a.w_max; if (w > wm) { h *= wm / w; w = wm; }
+    return { cx: v.x != null ? v.x : a.x, fy, w, h }; }
   function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
     const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
     const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
     const cards = [Math.min(...C.cols) - C.w / 2, Math.min(...C.rows) - fh / 2, Math.max(...C.cols) + C.w / 2, Math.max(...C.rows) + fh / 2];
     const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, L.trophy_timber_shelf])[1]), shelf = [U.x0, U.y0, U.x0 + U.w, U.y0 + U.h];
-    return { board, cards, shelf, phone: st.phone.box }; }
+    /* Director (BIG-TICKET r5): a piece that hides the plate's phone (home bar, TV stand: covers_phone) carries the phone marker on its top */
+    const F = featOf(eq).fwd; let phone = st.phone.box; if (F && F[1][1].covers_phone) { const G = featGeom(st, F[1][1]), top = G.fy - G.h; phone = [G.cx - .06, top + .02, G.cx + .02, top + .08]; }
+    return { board, cards, shelf, phone }; }
   const itemOf = id => allItems().find(x => x.id === id) || null;
 
   // ---------- slots per stage ----------
@@ -366,12 +378,24 @@
         const src = card ? asset('assets/cards/art/' + card.id + '.webp') : pr ? asset(KD + pr.file) : asset('assets/cards/back.webp');
         out.push(`<span class="s4hs-kart${card ? (fresh(i) ? ' nw' : '') : pr ? ' pr' : ' bk'}" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${top ? zc + 1 : zc};background-image:url(${src})${g ? `;filter:${gf}` : ''}"></span>`);
         out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, top ? zc : zc + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
+    /* the big items (compose.py 'feature'): Career's Games and Furniture slots, and a TV or trophy cabinet bought as wall art / trophy
+       display. Tall ones stand in the right-hand corner (x .79, capped at .34 of the plate), wide ones forward on the floor by the left wall;
+       one in each spot (Furniture wins the forward spot, then Games, then the wall/trophy pick). A corner item moves the floor plant. */
+    const FEAT = featOf(eq);
+    const featSl = new Set(Object.values(FEAT).map(f => f[0]));
+    let gf0 = out.length;
+    Object.entries(FEAT).sort((a, b) => (a[0] === 'corner') - (b[0] === 'corner')).forEach(([spot, [sl, [k, v]]]) => { if (spot === 'corner') gf0 = out.length; const { cx, fy, w, h } = featGeom(st, v), zf = (Z.feature || 45);
+      out.push(contactAt(cx, fy, w * .62, .5, zf - 1), contactAt(cx, fy - h * .03, w * .42, .42, zf - 1));
+      out.push(kimg('s4hs-feature' + fx(sl), v.file, cx - w / 2, fy - h, w, h, zf, [gf, v.wall ? dsh(S.wall_contact) : ''].join(' ')));
+      if (v.glow) out.push(glowAt(cx, fy - h * .55, .07, v.glow, v.glow_rgb, zf + 1)); });
+    /* the corner item is a group, so the room's phone fit (fitKit) pans or slides it into view like the trophy unit */
+    if (FEAT.corner && out.length > gf0) out.push(`<div class="s4hs-grp" data-grp="feature">${out.splice(gf0).join('')}</div>`);
     let gs = out.length;
-    if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = Math.min(v.w || a.w, a.w_max || 9), h = w * R * v.size[1] / v.size[0];
+    if ((x = lib('deco')) && !featSl.has('deco')) { const [k, v] = x, a = st.deco, w = Math.min(v.w || a.w, a.w_max || 9), h = w * R * v.size[1] / v.size[0];
       out.push(kimg('s4hs-deco' + fx('deco'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.deco || 30, [v.glow ? '' : gf, dsh(S.wall_small)].join(' ')));
       if (v.glow) out.push(glowAt(a.x, a.y, w * .8, v.glow, v.glow_rgb, (Z.deco || 30) + 1)); }
     if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="deco">${out.splice(gs).join('')}</div>`); gs = out.length;
-    if ((x = lib('trophy'))) { const [k, v] = x, U = unitBox(st, 'trophy', v), w = U.w, h = U.h, x0 = U.x0, y0 = U.y0, zt = U.floor ? (Z.plant_floor || 60) - 2 : Z.trophy || 30;
+    if ((x = lib('trophy')) && !featSl.has('trophy')) { const [k, v] = x, U = unitBox(st, 'trophy', v), w = U.w, h = U.h, x0 = U.x0, y0 = U.y0, zt = U.floor ? (Z.plant_floor || 60) - 2 : Z.trophy || 30;
       if (U.floor) out.push(contactAt(U.fx, U.fy, w * .9, .5, zt - 1));
       out.push(kimg('s4hs-trophy' + fx('trophy'), v.file, x0, y0, w, h, zt, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' ')));
       const cups = trophyCups(), lines = v.shelf_lines || [], tops = v.shelf_tops || [];
@@ -379,7 +403,7 @@
           const ch = Math.max(.01, Math.min(ci.h * w * R, (ly - (tops[li] != null ? tops[li] : ly - .3)) * h * .92)), cw = ch / R * ci.size[0] / ci.size[1], cx = x0 + w * (.12 + .76 * (j + .5) / row.length);
           out.push(kimg('s4hs-cup', ci.file, cx - cw / 2, y0 + ly * h - ch + .001, cw, ch, zt + 1, [gf, dsh(S.wall_small)].join(' '))); }); }); }
     if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="trophy">${out.splice(gs).join('')}</div>`);
-    ['plant_shelf', 'plant_floor'].forEach(sl => { const y = lib(sl); if (!y) return; const [k, v] = y, a = st[sl], h = Math.min((v.h_m || .6) * (KIT.px_per_m_H || .35), a.max_h || .3), w = h / R * v.size[0] / v.size[1];
+    ['plant_shelf', 'plant_floor'].forEach(sl => { const y = lib(sl); if (!y) return; const [k, v] = y, a = sl === 'plant_floor' && FEAT.corner ? Object.assign({}, st[sl], { x: st.plant_floor_alt_x != null ? st.plant_floor_alt_x : .37 }) : st[sl], h = Math.min((v.h_m || .6) * (KIT.px_per_m_H || .35), a.max_h || .3), w = h / R * v.size[0] / v.size[1];
       if (sl === 'plant_floor') out.push(contactAt(a.x, a.y, w * .42, .62, (Z[sl] || 60) - 1), contactAt(a.x, a.y + .002, w * .25, .5, (Z[sl] || 60) - 1));
       out.push(kimg('s4hs-' + sl + fx(sl), v.file, a.x - w / 2, a.y - h, w, h, Z[sl] || (sl === 'plant_floor' ? 60 : 40), [gf, sl === 'plant_shelf' ? dsh(S.wall_small) : ''].join(' '))); });
     const svg = g ? `<svg class="s4hs-gsvg" aria-hidden="true" width="0" height="0"><filter id="${gid}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${g.map(v => Math.min(1.6, Math.max(.4, v)).toFixed(3)).map((v, i) => i === 0 ? `${v} 0 0 0 0` : i === 1 ? `0 ${v} 0 0 0` : `0 0 ${v} 0 0`).join(' ')} 0 0 0 1 0"/></filter></svg>` : '';
