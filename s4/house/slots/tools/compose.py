@@ -138,6 +138,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
                         place(base, cs, cx - cs.width / 2, y0 + ly * s.height - cs.height + 1, S['wall_small'], g)
         elif slot == 'feature':   # big-ticket floor item against the left wall, beside the board (phone-safe: clear of the player and inside the 390 crop)
             a = st['feature']; fy = (a['y'] + info.get('fwd', 0)) * H; sc = info.get('scale', 1); h = info['h_m'] * a.get('ppm', 0.33) * sc * H; w = h * spr.width / spr.height
+            if info.get('h_max'): h = min(h, info['h_max'] * H); w = h * spr.width / spr.height
             wm = info.get('w_max', a['w_max'])
             if w > wm * W: k = wm * W / w; w *= k; h *= k
             s = spr.resize((int(w), int(h)), Image.LANCZOS); cx = info.get('x', a['x']) * W
@@ -145,7 +146,9 @@ def compose(stage_id, pick, slots, lib, paint=None):
             place(base, s, cx - s.width / 2, fy - s.height, S['wall_contact'] if info.get('wall') else None, g)
             if info.get('glow'): glow(base, {'x': cx / W, 'y': (fy - s.height * 0.55) / H, 'd': 0.07}, info['glow'], tuple(info.get('glow_rgb', (255, 214, 150))))
         elif slot in ('plant_floor', 'plant_shelf'):
-            a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
+            a = dict(st[slot])
+            if slot == 'plant_floor' and pick.get('feature') and lib.get(pick['feature'], {}).get('corner'): a['x'] = st.get('plant_floor_alt_x', 0.37)   # a corner feature takes the plant's spot
+            h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
             s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)
             if slot == 'plant_floor':
                 contact(base, a['x'] * W, a['y'] * H, s.width * 0.42, 0.62); contact(base, a['x'] * W, a['y'] * H + 2, s.width * 0.25, 0.5)

@@ -21,7 +21,10 @@ Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items y
 ## The new `feature` slot
 - **Anchor:** one per stage in `slots.json` (`feature`): x .285, y = that stage's wall base, `ppm` .33 (plate height per metre), `w_max` .24. z is 45, so it draws above the wall items and below the floor plant.
 - **Per-item overrides** in `library.json`: `x`, `w_max`, `scale`, `fwd` (feet this much lower than the wall base, so the item stands out on the floor), `wall` (adds a tight wall-contact shadow), and `glow` / `glow_rgb`.
-- **Tall items** stand at x .315, slightly forward. They cover the right third of the window and leave the side table and phone visible.
+- **Tall items** (jukebox, arcade, pinball, beer fridge, trophy cabinet) go in the right-hand corner: x .79, on the wall base, capped at `h_max` .34 of the plate height (`corner: true`).
+  - This keeps them clear of the window, dartboard, card wall, trophy shelf, phone marker and the player.
+  - While one is in, the floor plant moves to x .37 (`plant_floor_alt_x`).
+  - Checked on stages 1, 4 and 7 with the player in place: `sheets/big-ticket-corner.jpg`.
 - **Wide items** (pool table, couch, bar) stand forward at x .30–.31 and cover the side table.
 - **Reference renderer:** `tools/compose.py`, branch `feature`.
 - **Phone-safe:** everything sits inside the 390 crop and left of where the player stands (home poses, x .625).

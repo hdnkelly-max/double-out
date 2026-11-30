@@ -406,9 +406,11 @@
    170,
    80
   ],
-  "x": 0.315,
+  "x": 0.79,
   "w_max": 0.13,
-  "fwd": 0.025
+  "fwd": 0.0,
+  "h_max": 0.34,
+  "corner": true
  },
  "ft_arcade": {
   "file": "lib/ft_arcade.webp",
@@ -421,9 +423,11 @@
    120,
    255
   ],
-  "x": 0.315,
+  "x": 0.79,
   "w_max": 0.13,
-  "fwd": 0.025
+  "fwd": 0.0,
+  "h_max": 0.34,
+  "corner": true
  },
  "ft_pinball": {
   "file": "lib/ft_pinball.webp",
@@ -436,9 +440,11 @@
    150,
    70
   ],
-  "x": 0.315,
+  "x": 0.79,
   "w_max": 0.13,
-  "fwd": 0.025
+  "fwd": 0.0,
+  "h_max": 0.34,
+  "corner": true
  },
  "ft_beerfridge": {
   "file": "lib/ft_beerfridge.webp",
@@ -451,9 +457,11 @@
    240,
    255
   ],
-  "x": 0.315,
+  "x": 0.79,
   "w_max": 0.13,
-  "fwd": 0.025
+  "fwd": 0.0,
+  "h_max": 0.34,
+  "corner": true
  },
  "ft_trophycab": {
   "file": "lib/ft_trophycab.webp",
@@ -461,9 +469,11 @@
   "h_m": 2.1,
   "wall": true,
   "glow": 0.45,
-  "x": 0.315,
+  "x": 0.79,
   "w_max": 0.13,
-  "fwd": 0.025
+  "fwd": 0.0,
+  "h_max": 0.34,
+  "corner": true
  },
  "deco_neon_wall": {
   "file": "lib/deco_neon_wall.webp",
