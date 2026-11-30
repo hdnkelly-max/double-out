@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_villa.webp",
+ "stage": 3,
+ "name": "The do-up",
+ "note": "From Director's spots.json (house hub). x, y = the marker, on a corner of the object's box (never over it); c, gr = the static glow's centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. All fractions of the plate (0..1). Regenerate with tools/town/house_spots.py.",
+ "spots": {
+  "board": {
+   "x": 0.355,
+   "y": 0.23,
+   "c": [
+    0.428,
+    0.325
+   ],
+   "gr": [
+    0.06,
+    0.102
+   ],
+   "box": [
+    0.375,
+    0.24,
+    0.48,
+    0.41
+   ]
+  },
+  "cards": {
+   "x": 0.64,
+   "y": 0.15,
+   "c": [
+    0.59,
+    0.235
+   ],
+   "gr": [
+    0.058,
+    0.102
+   ],
+   "box": [
+    0.54,
+    0.15,
+    0.64,
+    0.32
+   ],
+   "at": [
+    0.59,
+    0.235
+   ]
+  },
+  "shelf": {
+   "x": 0.63,
+   "y": 0.39,
+   "c": [
+    0.74,
+    0.32
+   ],
+   "gr": [
+    0.126,
+    0.084
+   ],
+   "box": [
+    0.63,
+    0.25,
+    0.85,
+    0.39
+   ],
+   "at": [
+    0.74,
+    0.32
+   ]
+  },
+  "phone": {
+   "x": 0.26,
+   "y": 0.54,
+   "c": [
+    0.248,
+    0.57
+   ],
+   "gr": [
+    0.024,
+    0.051
+   ],
+   "box": [
+    0.235,
+    0.54,
+    0.26,
+    0.6
+   ]
+  }
+ }
+}
