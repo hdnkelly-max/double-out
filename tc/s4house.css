@@ -111,3 +111,6 @@
 #rbApp .s4hh-room .s4hh-me{transition:opacity .25s}
 #rbApp .s4hh-room.cz .s4hh-mk,#rbApp .s4hh-room.cz .s4hh-hit{opacity:0;pointer-events:none;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh-stage{transition:none}#rbApp .s4hh-room .s4hh-me{transition:none}}
+
+/* the condition rides on the stage line (Career's 'Rundown 0/6'); one line, never wraps the progress bar */
+#rbApp .s4hh-strip .pr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

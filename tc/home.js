@@ -33,9 +33,12 @@
       { n: 'Lifted 4x4', price: 20000, tier: 4, prop: 'car_4wd' }, { n: 'Electric SUV', price: 60000, tier: 5, prop: 'car_ev' }, { n: 'Sports car', price: 150000, tier: 6, prop: 'car_sports' }]
   };
   const CATS = Object.keys(ITEMS);
-  const fresh = () => ({ tier: 0, items: Object.fromEntries(CATS.map(k => [k, 0])), log: [] });
+  const fresh = () => { const h = { tier: 0, items: Object.fromEntries(CATS.map(k => [k, 0])), log: [], rv: 1, repair: {} }; moveIn(h, 0); return h; };   // a new career: the shack arrives rundown
   const stateOf = c => { if (!c.home || typeof c.home !== 'object') c.home = fresh(); const h = c.home; if (!(h.tier >= 0 && h.tier < HOMES.length)) h.tier = 0;
-    h.items = Object.assign(Object.fromEntries(CATS.map(k => [k, 0])), h.items || {}); CATS.forEach(k => { const v = h.items[k]; if (!(Number.isInteger(v) && v >= 0 && v < ITEMS[k].length)) h.items[k] = 0; }); h.log = Array.isArray(h.log) ? h.log : []; return h; };
+    h.items = Object.assign(Object.fromEntries(CATS.map(k => [k, 0])), h.items || {}); CATS.forEach(k => { const v = h.items[k]; if (!(Number.isInteger(v) && v >= 0 && v < ITEMS[k].length)) h.items[k] = 0; }); h.log = Array.isArray(h.log) ? h.log : [];
+    if (!(h.rv >= 1)) { const R = repState(h); if (!R[HOMES[h.tier].id]) { const prog = h.tier > 0 || h.log.length || (Array.isArray(h.owned) && h.owned.length) || Object.keys(h.equipped || {}).length;
+      if (prog) R[HOMES[h.tier].id] = { jobs: [], done: [] }; else moveIn(h, h.tier); } h.rv = 1; }   // old saves: the room you have stays as it is
+    return h; };
   // the World Champion test reads the Circuit history (a Worlds title), never results the player can't see
   const champion = k => !!(k && (k.history || []).some(x => x.id === 'worlds' && x.fin === 'W'));
   // the tour reserve: two of the cheapest trips at your level (entry + travel), so a purchase can't strand the career
@@ -87,7 +90,168 @@
   function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
   // the house hub (one house, 7 renovation stages = HOMES by index): renovate = buy the next stage, same prices, reserve and champion gate
-  const renovate = (c, opt) => { const h = stateOf(c), x = HOMES[h.tier + 1]; return x ? buyHome(c, x.id, opt) : { ok: false, why: 'Fully renovated' }; };
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit };
+  /* RENOVATION STYLES (Hayden's 4.56 playtest: 'the renovations are too limited'; wip/s4/house-bigticket-styles.md, ChatGPT debate 9.0):
+     two styles at every paid stage, same plot, camera and slot anchors (Classic Kiwi = today's plates, Modern Sports = Director's new
+     plates); the shack has one. Styles are OWNED for good and carry to every later stage: your first renovation's style is free, another
+     style is a one-time fee (10% of the current stage's price, capped at $5,000); switching between owned styles is free. A style is only
+     offered where its art has landed (setStyleArt, from Engine), so nobody pays for Modern and sees Classic; a stored preference without art
+     yet draws Classic and turns into the style when the art lands (never charged twice).
+     SAVE (career().home): style: 'classic'|'modern' (what you want), styles: ['classic', ...] (owned). Old saves: classic, ['classic']. */
+  const STYLES = [{ id: 'classic', n: 'Classic Kiwi' }, { id: 'modern', n: 'Modern Sports' }], STY = Object.fromEntries(STYLES.map(x => [x.id, x]));
+  const STYLE_ART = {};   // stage id -> Set of style ids with a plate (Engine: setStyleArt); classic is always there
+  const hasStyleArt = (tier, st) => st === 'classic' || !!(STYLE_ART[HOMES[tier] && HOMES[tier].id] && STYLE_ART[HOMES[tier].id].has(st));
+  const styleState = h => { const own = Array.isArray(h.styles) ? [...new Set(h.styles.filter(x => STY[x]))] : []; h.styles = own.length ? own : ['classic']; if (!STY[h.style] || !h.styles.includes(h.style)) h.style = h.styles[0]; return h; };
+  const styleFee = tier => Math.min(5000, Math.max(5, Math.round((HOMES[tier] ? HOMES[tier].price : 0) * 0.10 / 5) * 5));
+  const styleOf = c => { const h = styleState(stateOf(c)); return h.tier > 0 && drawable(h, h.tier, h.style) ? h.style : 'classic'; };   // what the room draws
+  function styles(c, forTier) { const h = styleState(stateOf(c)), t = forTier == null ? h.tier : forTier;
+    return STYLES.map(x => ({ id: x.id, name: x.n, owned: h.styles.includes(x.id), fee: h.styles.includes(x.id) ? 0 : styleFee(t), art: t > 0 && drawable(h, t, x.id), on: styleOf(c) === x.id && t === h.tier })).filter(x => t > 0 ? x.art : x.id === 'classic'); }
+  // the next stage (one stage, one charge); opt.style picks its style: an owned style is free, the FIRST paid stage's pick is free (your
+  // first style), any other unowned style adds its fee to the same charge; never offered without art
+  function renovate(c, opt) { opt = opt || {}; const h = styleState(stateOf(c)), x = HOMES[h.tier + 1]; if (!x) return { ok: false, why: 'Fully renovated' };
+    const t = h.tier + 1, st = opt.style || h.style; if (!STY[st]) return { ok: false, why: 'No such style' }; if (!drawable(h, t, st)) return { ok: false, why: 'That style isn\'t ready for the ' + x.n + ' yet' };
+    const firstPick = h.tier === 0 && h.styles.length === 1, fee = h.styles.includes(st) || firstPick ? 0 : styleFee(t);
+    if (fee) { const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+      if (spend < x.price + fee) return { ok: false, short: true, need: x.price + fee - Math.max(0, spend), reserve: r.rs, why: short(x.price + fee - Math.max(0, spend), r) }; }
+    const r = buyHome(c, x.id, opt); if (!r.ok) return r;
+    if (fee) { c.bank -= fee; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); }
+    if (firstPick) h.styles = [st]; else if (!h.styles.includes(st)) h.styles.push(st); h.style = st; moveIn(h, t); return Object.assign(r, { style: st, fee, price: x.price + fee, work: work(h, t) }); }   // the first pick IS your style (the shack's classic was never a choice)
+  // another style for good (the one-time fee; reserve and tonight's entry kept); then it's free to switch to
+  function buyStyle(c, st, opt) { const h = styleState(stateOf(c)); if (!STY[st]) return { ok: false, why: 'No such style' }; if (h.styles.includes(st)) return setStyle(c, st);
+    if (!drawable(h, h.tier, st)) return { ok: false, why: 'That style isn\'t ready for the ' + HOMES[h.tier].n + ' yet' };
+    const fee = styleFee(h.tier), r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend) || !Number.isFinite(c.bank - fee)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+    if (spend < fee) return { ok: false, short: true, need: fee - Math.max(0, spend), reserve: r.rs, why: short(fee - Math.max(0, spend), r) };
+    c.bank -= fee; h.styles.push(st); h.style = st; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); return { ok: true, style: st, fee, bank: c.bank }; }
+  function setStyle(c, st) { const h = styleState(stateOf(c)); if (!h.styles.includes(st)) return { ok: false, why: 'Buy that style first' }; h.style = st; return { ok: true, style: st, fee: 0, charged: 0, art: hasStyleArt(h.tier, st) }; }
+  /* MOVE-IN REPAIRS (Hayden via Producer 30 Nov 18:49: 'when you move into a house it's rundown and you can spend money to fix it up';
+     wip/s4/house-repairs.md, ChatGPT debate 7.8 -> 9.2 projected). Repair -> Restore -> Personalise, overlapping, never compulsory.
+     Each stage arrives with move-in work, lighter as you climb (the Villa is sold as a do-up): Shack 6 jobs, Flat 4, Villa 6, Bungalow 3,
+     Lifestyle 2, Beach 2, Mansion none (championship-ready). Each job takes one damage overlay off the stage's clean plate (Director), in six
+     AREAS: clutter, walls, floor, ceiling, window, power. Cosmetic only; the reserve and tonight's entry are always kept; nothing here gates
+     tonight, renovating or anything you already own (owned items stay on show; damage draws UNDER the kit).
+     Physical gates only (buying a NEW item): paint needs the walls, a light needs the power, a rug or an oche needs the floor, and anything
+     with a plug (arcade, jukebox, pinball, TV, video wall, neon, fridge) needs the power; the hub offers 'Fix + buy' as one charge.
+     Repair state belongs to the STAGE, not the style: a style is only drawn (and offered) on a stage with open jobs when that style's
+     overlays cover them (so switching style can never skip a repair). A stage's jobs go live only when Director's Classic overlays for ALL of
+     them have landed (setRepairArt); the list is fixed when you move in (art landing later never adds work to a room you live in).
+     SAVE: home.repair = { <stageId>: { jobs: [ids at move-in], done: [ids] } }, home.rv = 1. Old saves with any house progress keep their
+     current stage as it is (no work); a new career's shack starts rundown; every move after that brings the new stage's work. */
+  /* Director's art (dir-s4-art s4/house/slots/damage_jobs.json + DAMAGE.md, r3, which Hayden has seen) is drawn per ART id (dm_*); a
+     Career JOB is what the player pays for and can switch off several art pieces (job.art). Producer 19:17 (Hayden: 'outside fixes and
+     renovation and customisation options too'): 4-5 inside jobs at EVERY stage (stages 3-4 looked too clean on move-in) and an OUTSIDE set
+     (view 'outside', ex_* ids, its own areas) with the shack roughest. The condition line counts both. Career owns prices, areas, order and
+     the save; art not drawn yet (new dm_* ids, every ex_* id) keeps that view's jobs off until Director's art for the whole view lands.
+     [id, area, name, price, art ids (default [id]), needs]  */
+  const IN = {
+    shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 20],
+      ['dm_floor', 'floor', 'Replace broken floorboards', 40], ['dm_roof', 'ceiling', 'Fix the roof leak', 60], ['dm_line', 'walls', 'Line and paint the walls', 80, ['dm_line', 'dm_paint']]],
+    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 500],
+      ['dm_floor', 'floor', 'Lift the stained carpet', 800], ['dm_walls', 'walls', 'Patch and paint the walls', 1400]],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 680],
+      ['dm_floor', 'floor', 'Re-lay the lifted boards', 1700], ['dm_walls', 'walls', 'Patch and paint the walls', 2400]],
+    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 900], ['dm_walls', 'walls', 'Touch up the paint', 7200],
+      ['dm_power', 'power', 'Fit the light fittings', 12000]],
+    lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 1500], ['dm_floor', 'floor', 'Polish the barn concrete', 12000],
+      ['dm_power', 'power', 'Wire the barn', 20000]],
+    beach: [['dm_boxes', 'clutter', 'Unpack the boxes', 500], ['dm_sand', 'clutter', 'Sweep out the sand', 2500], ['dm_glass', 'window', 'Fit the sea-view glazing', 20000],
+      ['dm_floor', 'floor', 'Lay the oiled hardwood floor', 40000]],
+    mansion: [['dm_boxes', 'clutter', 'Unpack the boxes', 800], ['dm_grime', 'clutter', 'Builders’ clean', 4000], ['dm_walls', 'walls', 'Finish the feature walls', 55000],
+      ['dm_power', 'power', 'Complete the architectural lighting', 70000]]
+  };
+  /* OUTSIDE jobs on Director's exterior art (dir-s4-art s4/house/exterior/exterior_stage{1..4}.json: a job swaps a region of the
+     rundown plate to the bare one). Ids are Director's and Career's both (one list; Producer 20:03: Career's ids are the single source).
+     Stage 1 has no rubbish job (the couch and chilly bin go with the repaint). Stages 5-7: Career's, until Director draws them. */
+  const OUT = {
+    shack: [['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 10], ['ex_window', 'window', 'Fix the window', 15], ['ex_path', 'path', 'Relay the path', 25],
+      ['ex_fence', 'fence', 'Fix the fence and letterbox', 40], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 50], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 60]],
+    flat: [['ex_rubbish', 'yard', 'Clear the rubbish', 20], ['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 60], ['ex_window', 'window', 'Fix the window', 100],
+      ['ex_path', 'path', 'Relay the path', 280], ['ex_fence', 'fence', 'Fix the fence and letterbox', 600], ['ex_roof', 'roof', 'Fix the roof', 700], ['ex_paint', 'facade', 'Repaint the house', 900]],
+    villa: [['ex_rubbish', 'yard', 'Clear the rubbish', 70], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 170], ['ex_window', 'window', 'Fix the cracked window', 300],
+      ['ex_path', 'path', 'Relay the path', 600], ['ex_roof', 'roof', 'Fix the roof', 1240], ['ex_fence', 'fence', 'Fix the fence and letterbox', 1300], ['ex_paint', 'facade', 'Repaint the house', 1500]],
+    bungalow: [['ex_rubbish', 'yard', 'Clear the rubbish', 450], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 900], ['ex_window', 'window', 'Fix the cracked window', 1500],
+      ['ex_path', 'path', 'Relay the path', 3000], ['ex_fence', 'fence', 'Fix the fence and letterbox', 5000], ['ex_roof', 'roof', 'Fix the roof', 5100], ['ex_paint', 'facade', 'Repaint the house', 7000]],
+    lifestyle: [['ex_garden', 'lawn', 'Top the paddock', 1200], ['ex_path', 'path', 'Grade the driveway', 10000], ['ex_paint', 'facade', 'Prep the barn cladding', 15000],
+      ['ex_fence', 'fence', 'Fix the farm fence', 18000]],
+    beach: [['ex_rubbish', 'yard', 'Clear the driftwood', 1000], ['ex_fence', 'fence', 'Fix the dune fence', 16000], ['ex_path', 'path', 'Rebuild the boardwalk', 25000],
+      ['ex_paint', 'facade', 'Wash and seal the salt-worn cladding', 35000]],
+    mansion: [['ex_garden', 'lawn', 'Finish the landscaped grounds', 2000], ['ex_fence', 'fence', 'Install the gated entrance', 40000], ['ex_path', 'path', 'Lay the sealed drive', 48000],
+      ['ex_paint', 'facade', 'Restore the stone frontage', 60200]]
+  };
+  const REPAIRS = Object.fromEntries(Object.keys(IN).map(sid => [sid, IN[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'inside']).concat(OUT[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'outside']))]));
+  const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price, art, needs, view]) => { JOB[sid + '/' + id] = Object.freeze({ id, stage: sid, area, n, price, art: Object.freeze(art.slice()), needs, view }); }));
+  const J = (sid, id) => JOB[sid + '/' + id] || null;
+  const AREAS = { inside: ['clutter', 'walls', 'floor', 'ceiling', 'window', 'power'], outside: ['yard', 'lawn', 'fence', 'facade', 'path', 'roof', 'window'] };
+  const REPLACES = new Set(['ext_fence', 'ext_path']);   // a new fence or path IS the fix: charge the greater, never both (ChatGPT r2)
+  const GATE_SLOT = { paint: 'walls', light: 'power', rug: 'floor', oche: 'floor', ext_colour: 'facade', ext_door: 'facade', ext_light: 'facade', ext_porch: 'facade', ext_plants: 'lawn', ext_flag: 'lawn', ext_path: 'path', ext_fence: 'fence', ext_letterbox: 'fence' };   // outside = Director's unlock map
+  const PLUG = new Set(['bt_arcade', 'bt_jukebox', 'bt_pinball', 'bt_tv', 'bt_videowall', 'bt_neon', 'bt_fridge']);
+  const REPAIR_ART = {}; let ART_KNOWN = false;   // stage id -> style -> Set of job ids with art (Engine: setRepairArt, from Director's manifest)
+  const jobsOf = (tier, view) => (REPAIRS[HOMES[tier].id] || []).filter(x => !view || x[6] === view).map(([id]) => id);
+  // a job is drawn in a style when every art piece it switches off has landed for that style (outside art is style-free: 'classic')
+  const covered = (tier, st, ids) => { const sid = HOMES[tier].id, A = REPAIR_ART[sid] || {}; return ids.every(j => { const x = J(sid, j), set = A[x.view === 'outside' ? 'classic' : st]; return !!set && x.art.every(a => set.has(a)); }); };
+  const liveJobs = tier => ['inside', 'outside'].flatMap(v => { const L = jobsOf(tier, v); return L.length && covered(tier, 'classic', L) ? L : []; });   // per view: all of its art, or none of its jobs
+  const repState = h => { if (!h.repair || typeof h.repair !== 'object' || Array.isArray(h.repair)) h.repair = {}; return h.repair; };
+  function moveIn(h, tier) { const R = repState(h), sid = HOMES[tier].id; R[sid] = ART_KNOWN ? { jobs: liveJobs(tier), done: [] } : { pending: 1, done: [] }; }
+  function repairOf(h) { const R = repState(h), sid = HOMES[h.tier].id; let e = R[sid];
+    if (!e || typeof e !== 'object') e = R[sid] = { jobs: [], done: [] };   // a stage reached before repairs existed: nothing to do
+    if (e.pending && ART_KNOWN) { e.jobs = liveJobs(h.tier); delete e.pending; }
+    e.jobs = Array.isArray(e.jobs) ? [...new Set(e.jobs.filter(j => J(sid, j)))] : []; e.done = Array.isArray(e.done) ? [...new Set(e.done.filter(j => e.jobs.includes(j)))] : [];
+    return e; }
+  const openJobs = (h, tier) => { if (tier !== h.tier) return liveJobs(tier); const e = repairOf(h); return e.pending ? [] : e.jobs.filter(j => !e.done.includes(j)); };
+  const sidOf = h => HOMES[h.tier].id;
+  const drawable = (h, tier, st) => hasStyleArt(tier, st) && covered(tier, st, openJobs(h, tier).filter(j => J(HOMES[tier].id, j).view === 'inside'));
+  const WORDS = ['Rundown', 'Getting there', 'Tidy', 'Done up'];
+  function condition(c) { const h = stateOf(c), e = repairOf(h), sid = sidOf(h), total = e.pending ? 0 : e.jobs.length, done = e.pending ? 0 : e.done.length, p = total ? done / total : 1;
+    const by = v => { const L = e.pending ? [] : e.jobs.filter(j => J(sid, j).view === v); return { done: L.filter(j => e.done.includes(j)).length, total: L.length }; };
+    const word = p >= 1 ? WORDS[3] : done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2];
+    return { done, total, pct: Math.round(p * 100), word, inside: by('inside'), outside: by('outside'), line: total ? (p >= 1 ? word : word + ' · ' + done + '/' + total + ' repairs') : null }; }
+  const fixedArea = (h, area) => !openJobs(h, h.tier).some(j => J(sidOf(h), j).area === area);
+  // the open jobs a NEW purchase of this item (catalogue id + slot) waits on, in order (a job's 'needs' first); null when none.
+  // Physical gates only; owned items are never gated. A paint colour bought on an unpainted stage IS the paint job (no second charge).
+  function gateOf(c, id, slot) { const h = stateOf(c), sid = sidOf(h), area = PLUG.has(id) ? 'power' : GATE_SLOT[slot]; if (!area) return null;
+    let L = openJobs(h, h.tier).map(j => J(sid, j)).filter(x => x.area === area); if (!L.length) return null;
+    const paintJob = slot === 'paint' ? L.find(x => x.id === 'dm_paint') : null; if (paintJob) L = L.filter(x => x !== paintJob);
+    L.sort((a, b) => (a.id === b.needs ? -1 : b.id === a.needs ? 1 : 0)); if (!L.length) return { id: null, jobs: [], n: null, price: 0, paints: paintJob.id };
+    return { id: L[0].id, jobs: L.map(x => x.id), area, n: L.map(x => x.n).join(' and ').replace(/^(.)/, m => m.toUpperCase()), price: L.reduce((s, x) => s + x.price, 0), paints: paintJob ? paintJob.id : null, replaces: REPLACES.has(slot) }; }
+  const blockedBy = (e, x) => x.needs && e.jobs.includes(x.needs) && !e.done.includes(x.needs) ? x.needs : null;
+  // the Repairs tab: this stage's jobs, cheapest first, with their state; nothing when the stage has no work
+  function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), sid = sidOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
+    if (e.pending) return []; const vw = opt && opt.view === 'ext' ? 'outside' : opt && opt.view === 'int' ? 'inside' : opt && opt.view; return e.jobs.map(j => J(sid, j)).filter(x => !vw || x.view === vw).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id), nb = !d && blockedBy(e, x);
+      return { id: x.id, view: x.view, area: x.area, art: x.art.slice(), n: x.n, price: x.price, done: d, voucher: !d && !nb && voucherFits(h, x), needs: nb || null, canBuy: !d && !nb && spend >= x.price,
+        why: d ? null : nb ? J(sid, nb).n + ' first' : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
+  function markDone(c, h, e, x) { e.done.push(x.id); const wk = c.circuit ? c.circuit.week : null;
+    if (e.done.length === e.jobs.length) { h.log.push({ week: wk, what: HOMES[h.tier].n + ' done up', price: 0, doneUp: HOMES[h.tier].id }); return true; } return false; }
+  // one job, one charge (reserve + tonight kept; a job's 'needs' must be done first); 'done up' goes in the house log once (Engine: stamp + before/after)
+  function repair(c, id, opt) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x) return { ok: false, why: 'No such job' };
+    if (e.pending || !e.jobs.includes(id)) return { ok: false, why: 'Nothing to fix there' }; if (e.done.includes(id)) return { ok: true, already: true, charged: 0 };
+    const nb = blockedBy(e, x); if (nb) return { ok: false, needs: nb, why: J(sidOf(h), nb).n + ' first' };
+    const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!r.ok || !Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
+    c.bank -= x.price; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, repair: id }); const up = markDone(c, h, e, x);
+    return { ok: true, charged: x.price, job: id, area: x.area, doneUp: up, bank: c.bank, condition: condition(c) }; }
+  // the catalogue's 'a paint colour is the paint job' (tc/homeitems.js calls this after charging for the colour): no extra charge
+  // a job resolved without its own charge (a new paint colour on unpainted walls; a new fence or path replacing the broken one)
+  function resolve(c, id) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x || !e.jobs.includes(id) || e.done.includes(id) || blockedBy(e, x)) return false; return markDone(c, h, e, x) || true; }
+  // the move-in work the next stage brings (the Renovation card shows it next to the price, so the $60 flat is honest)
+  function work(h, tier) { const sid = HOMES[tier].id, ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + J(sid, j).price, 0) }; }
+  const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
+  /* WORKING BEE VOUCHERS (tc/levelrewards.js, Hayden 19:42 'level ups more exciting'): every 5k+4 level your mates do one QUICK repair
+     job free. Only a job at or under the stage's quick-win cap, so the big jobs stay a real money sink. Held up to 3 (home.vouchers). */
+  const VOUCHER_CAP = { shack: 25, flat: 100, villa: 210, bungalow: 900, lifestyle: 1500, beach: 2500, mansion: 4000 };
+  const vouchersOf = h => { const n = h.vouchers; return Number.isInteger(n) && n > 0 ? Math.min(n, 9) : 0; };
+  function grantVoucher(c, max) { const h = stateOf(c), n = vouchersOf(h); if (n >= (max || 3)) return { ok: false, held: n }; h.vouchers = n + 1; return { ok: true, held: h.vouchers }; }
+  const voucherFits = (h, x) => vouchersOf(h) > 0 && x.price <= (VOUCHER_CAP[sidOf(h)] || 0);
+  function useVoucher(c, id) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x || e.pending || !e.jobs.includes(id) || e.done.includes(id)) return { ok: false, why: 'Nothing to fix there' };
+    if (blockedBy(e, x)) return { ok: false, why: J(sidOf(h), x.needs).n + ' first' }; if (!vouchersOf(h)) return { ok: false, why: 'No working bee to use' };
+    if (x.price > (VOUCHER_CAP[sidOf(h)] || 0)) return { ok: false, why: 'Too big a job for the mates (up to ' + money(VOUCHER_CAP[sidOf(h)] || 0) + ')' };
+    h.vouchers = vouchersOf(h) - 1; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n + ' (working bee)', price: 0, repair: id, voucher: 1 }); const up = markDone(c, h, e, x);
+    return { ok: true, charged: 0, job: id, doneUp: up, held: h.vouchers, condition: condition(c) }; }
+  const vouchers = c => { const h = stateOf(c); return { held: vouchersOf(h), cap: VOUCHER_CAP[sidOf(h)] || 0 }; };
+  // cash a working bee in for this level band's bonus (the player's choice; tc/levelrewards.js passes the amount)
+  function cashVoucher(c, amount) { const h = stateOf(c); if (!vouchersOf(h)) return { ok: false, why: 'No working bee to cash in' }; const v = Math.max(0, Math.round(+amount || 0));
+    h.vouchers = vouchersOf(h) - 1; c.bank += v; h.log.push({ week: c.circuit ? c.circuit.week : null, what: 'Working bee cashed in', price: -v, voucher: -1 }); return { ok: true, paid: v, held: h.vouchers, bank: c.bank }; }
+  // Engine: which jobs have art, per stage and style ({ shack: { classic: ['dm_rubbish', ...], modern: [...] } }), from Director's manifest
+  const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(a => typeof a === 'string').flatMap(a => { const j = J(sid, a); return j ? [a].concat(j.art) : [a]; })); }); }); };   // art ids (Director's dm_* / ex_*); a JOB id stands for all of its art (Engine passes job ids)
+  const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
+    REPAIRS, JOB, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);

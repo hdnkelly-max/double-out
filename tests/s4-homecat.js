@@ -10,7 +10,7 @@ const path = require('path'), fs = require('fs'); const dir = path.resolve(proce
 const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), C = require(path.join(dir, 'tc/circuit.js')); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
 const LIB = JSON.parse(fs.readFileSync(path.join(dir, 'wip/s4/house-library.json'), 'utf8'));
 const LSLOT = { cards: 'cards', plant_floor: 'plant_floor', plant_shelf: 'plant_shelf' };
-const KITSLOTS = ['board', 'surround', 'oche', 'paint', 'plant_floor', 'plant_shelf', 'rug', 'deco', 'light', 'cards', 'trophy'];   // GROUPS_KIT
+const KITSLOTS = ['board', 'surround', 'oche', 'paint', 'plant_floor', 'plant_shelf', 'rug', 'deco', 'light', 'cards', 'trophy', 'entertainment', 'furniture', 'ext_colour', 'ext_door', 'ext_fence', 'ext_letterbox', 'ext_plants', 'ext_path', 'ext_porch', 'ext_light', 'ext_flag'];   // + the 9 outside slots (Engine adds them: wip/s4/house-repairs.md)   // GROUPS_KIT + the two statement slots (Engine adds them: wip/s4/house-bigticket-styles.md)
 ok(I.ALLSLOTS.slice().sort().join() === KITSLOTS.slice().sort().join(), 'the catalogue\'s slots are Engine\'s kit slots', I.ALLSLOTS);
 const CAT = I.homecat();
 ok(CAT.every(x => x.id && KITSLOTS.includes(x.slot) && x.name && Number.isFinite(x.price) && x.minStage >= 1 && x.minStage <= 7 && x.category && Number.isInteger(x.sortOrder) && typeof x.enabled === 'boolean'), 'every row has Engine\'s fields (minStage 1-7)', CAT.find(x => !(x.minStage >= 1 && x.minStage <= 7)));
@@ -25,9 +25,19 @@ console.log('drawn and on sale:', CAT.filter(x => x.enabled).length, '| hidden (
 // the shared save
 const car = (bank, stage) => { const c = { bank, circuit: C.newCareer({ week: 3, bank }) }; c.home = { tier: stage || 0 }; return c; };
 let c = car(500); c.home.equipped = { board: 'db_fresh', future_slot: 'x1', paint: 'pa_bare' }; c.home.owned = ['db_fresh']; I.stateOf(c);
-ok(c.home.equipped.future_slot === 'x1' && c.home.equipped.board === 'db_fresh' && I.ALLSLOTS.every(s => c.home.equipped[s]), 'stateOf keeps another screen\'s keys and fills every slot', c.home.equipped);
+ok(c.home.equipped.future_slot === 'x1' && c.home.equipped.board === 'db_fresh' && !('paint' in c.home.equipped) && I.on(c, 'paint') === 'pa_bare', 'stateOf keeps another screen\'s keys; an included default = no key (the stage\'s own)', c.home.equipped);
+// the shared contract (ChatGPT r1): no key = the stage's own; an unknown id in a known slot is kept (and drawn as the stage's own); normalising twice changes nothing
+c = car(500); c.home.owned = ['db_fresh']; c.home.equipped = { board: 'board_future_x', rug: 'ru_wool', cards: 'fr_pins' }; I.stateOf(c); const once = JSON.stringify(c.home); I.stateOf(c); I.stateOf(c);
+ok(c.home.equipped.board === 'board_future_x' && I.on(c, 'board') === 'db_pub' && I.scene(c).board === I.BY.db_pub.asset && !('rug' in c.home.equipped) && !('cards' in c.home.equipped) && JSON.stringify(c.home) === once, 'an unknown id is kept and drawn as the stage\'s own; unowned and included are dropped; normalising is stable', c.home.equipped);
+// reset, equip, re-equip, renovate, a cloud round trip
+c = car(5000); I.buyCosmetic(c, 'db_fresh'); ok(I.resetCosmetic(c, 'board').ok && !('board' in c.home.equipped) && c.home.owned.includes('db_fresh'), 'resetCosmetic: the stage\'s own, the item still owned');
+ok(I.equipCosmetic(c, 'db_fresh').ok && c.home.equipped.board === 'db_fresh' && I.buyCosmetic(c, 'db_pub').ok && !('board' in c.home.equipped), 're-equip free; the included one = reset');
+I.buyCosmetic(c, 'pa_white'); const rn = HM.renovate(c, { tonight: 5 }); const rt = JSON.parse(JSON.stringify(c)); I.stateOf(rt);
+ok(rn.ok && rt.home.tier === 1 && rt.home.equipped.paint === 'pa_white' && !('board' in rt.home.equipped) && JSON.stringify(rt.home) === JSON.stringify(c.home), 'renovate keeps choices and the stage\'s own; a cloud round trip is identical', { rn, eq: rt.home.equipped });
+const sp = I.spendable(c); ok(sp && sp.spend === Math.floor(c.bank) - sp.reserve && I.spendable(Object.assign({}, c, { bank: NaN })) === null, 'spendable: the same money the buy uses (null when it can\'t tell)', sp);
 c = car(500); c.home.owned = ['pa_green', 'ru_stripe', 'tr_shelf', 'pl_pothos']; c.home.equipped = { walls: 'pa_green', floor: 'ru_stripe', shelf: 'tr_shelf', plant: 'pl_pothos' }; I.stateOf(c);
 ok(c.home.equipped.paint === 'pa_green' && c.home.equipped.rug === 'ru_stripe' && c.home.equipped.trophy === 'tr_shelf' && c.home.equipped.plant_shelf === 'pl_pothos' && !['walls', 'floor', 'shelf', 'plant'].some(k => k in c.home.equipped), 'the first slot names move over', c.home.equipped);
+c = car(5000); c.home.owned = ['pl_monstera', 'pl_pothos']; c.home.equipped = { plant_floor: 'pl_monstera', plant: 'pl_pothos' }; I.stateOf(c); ok(c.home.equipped.plant_floor === 'pl_monstera' && c.home.equipped.plant_shelf === 'pl_pothos' && !('plant' in c.home.equipped), 'an old shelf plant moves over even with a floor plant on', c.home.equipped);
 // buyCosmetic: Career's rules
 c = car(200); const res = HM.reserveOf(c.circuit, { tonight: true }).rs; c.bank = res + 30; let r = I.buyCosmetic(c, 'db_fresh');
 ok(r.ok && c.bank === res + 5 && c.home.equipped.board === 'db_fresh', 'buyCosmetic buys and equips', { r, bank: c.bank, res });

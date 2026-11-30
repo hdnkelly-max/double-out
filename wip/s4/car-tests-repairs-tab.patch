@@ -1,0 +1,26 @@
+diff --git a/tests/s4-homecat-page.js b/tests/s4-homecat-page.js
+index 121e165b..1b803b99 100644
+--- a/tests/s4-homecat-page.js
++++ b/tests/s4-homecat-page.js
+@@ -24,7 +24,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
+     // a new player's room: no equipped keys, so the stage's own kit is drawn (board, surround, oche, card frames, trophy shelf)
+     out.room = await p.evaluate(() => ({ eq: Object.keys(career().home.equipped || {}), lay: [...document.querySelectorAll('#rbApp .s4hs-lay [data-sl]')].map(e => e.dataset.sl) }));
+     if (out.room.eq.length || !['board', 'surround', 'cards', 'trophy'].every(k => out.room.lay.includes(k))) fail.push('a new player\'s room draws the stage\'s own board, surround, frames and shelf ' + JSON.stringify(out.room));
+-    await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
++    await p.evaluate(() => (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())); await p.waitForTimeout(300);
+     // the drawn paints and boards are tiles; the hidden (no art) ones aren't
+     out.tiles = await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); const g = (gp, sl) => { S.querySelector(`[data-gp="${gp}"]`).click(); const x = S.querySelector(`.sl [data-sl="${sl}"]`); if (x) x.click(); return [...S.querySelectorAll('[data-it]')].map(x => x.dataset.it); }; return { board: g('darts', 'board'), paint: g('decor', 'paint'), deco: g('decor', 'deco') }; });
+     // drawn items are tiles; an item still without art (whichever that is today: Director keeps drawing) is not
+diff --git a/tests/s4-house-gates.js b/tests/s4-house-gates.js
+index 15388b7e..13e7f181 100644
+--- a/tests/s4-house-gates.js
++++ b/tests/s4-house-gates.js
+@@ -46,7 +46,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
+     const r = await p.evaluate(() => { const k = career().circuit; return { bank: career().bank, live: k.live && k.live.id, paid: k.live && k.live.paid, hist: k.history.length, books: (window.TOPS_LOG && TOPS_LOG.buf ? TOPS_LOG.buf.filter(x => x.k === 's4hh_play').length : null) }; });
+     const cost = await p.evaluate(id => (TOPS_CIRCUIT.eventOf(id) || {}).entry + (TOPS_CIRCUIT.eventOf(id) || {}).travel, r.live); out.G2 = { b0, r, cost };
+     gate('G2', r.live && b0 - r.bank === cost, 'Play tonight double tap: one charge, one booking', out.G2); await leave(p);
+-    await p.close(); p = await mk('?s4=1'); await home(p, { bank: 500 }); await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
++    await p.close(); p = await mk('?s4=1'); await home(p, { bank: 500 }); await p.evaluate(() => (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())); await p.waitForTimeout(300);
+     await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); if (x) x.click(); S.querySelector('[data-it="pa_white"]').click(); }); await p.waitForTimeout(200);
+     const bb = await p.evaluate(() => career().bank); await p.evaluate(() => { const bt = document.querySelector('.s4hs-sh [data-buy]'); bt.click(); setTimeout(() => { const b2 = document.querySelector('.s4hs-sh [data-buy]'); if (b2) b2.click(); }, 40); }); await p.waitForTimeout(600);
+     const r2 = await p.evaluate(() => ({ bank: career().bank, owned: career().home.owned.filter(x => x === 'pa_white').length, log: (career().home.log || []).filter(l => l.item === 'pa_white').length })); out.G2b = { bb, r2 };

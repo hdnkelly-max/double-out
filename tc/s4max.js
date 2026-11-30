@@ -1,0 +1,77 @@
+/* S4 dopamine moments (Engine). #1 (Producer 20:18): THE 180 MOMENT, behind ?s4=1. The caller already roars it (callVisit) and the crowd goes up (sfxCheer,
+   LOOK.crowd 'one80'); this adds the hit: a gold burst that fills the screen, the score slams in with a shock ring and sparks, a low boom
+   under the slam and one sharp haptic pulse (Android; iPhone Safari has no web vibration). Your own 180 gets the full treatment; an opponent's gets a smaller steel one (no haptic).
+   Visual only: wraps achVisit after it has run (scores, saves and throws untouched; nothing here touches Math.random). */
+(function () {
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG || typeof achVisit !== 'function') return;
+  const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let live = null;
+  // sparks on fixed angles (no randomness): 26 around the circle, every third one bigger and further
+  const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + (i % 2) * .11, r = 30 + (i % 3) * 9 + (i % 5) * 2; return [Math.cos(a) * r, Math.sin(a) * r * .9, i % 3 === 0]; });
+  /* Producer 20:41: nothing may overlap the HR chip or the camera frame. The moment is laid out from the screen as it is: the number in the
+     board area (under the header, above the camera frame), the player's camera frame left clear and lit for a beat after the slam */
+  function geo() { const H = innerHeight, W = innerWidth; let top = 48, pad = null;
+    try { const m = [...document.querySelectorAll('button')].find(b => /^\s*menu\s*$/i.test(b.textContent) && b.getBoundingClientRect().top < 80); if (m) top = Math.round(m.getBoundingClientRect().bottom + 4); } catch (e) {}
+    try { const e = document.getElementById('pullPad'), r = e && e.getBoundingClientRect(); if (r && r.height > 60 && r.top > top + 120) pad = { t: Math.round(r.top), l: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) }; } catch (e) {}
+    const bot = pad ? pad.t : Math.round(H * .5); return { top, bot, mid: Math.round((top + bot) / 2), area: bot - top, pad, W, H }; }
+  function place(d, g) { const st = d.style; st.setProperty('--mx-top', g.top + 'px'); st.setProperty('--mx-bot', g.bot + 'px'); st.setProperty('--mx-mid', g.mid + 'px'); st.setProperty('--mx-area', g.area + 'px');
+    if (g.pad) { st.setProperty('--mx-pt', g.pad.t + 'px'); st.setProperty('--mx-pl', g.pad.l + 'px'); st.setProperty('--mx-pw', g.pad.w + 'px'); st.setProperty('--mx-ph', g.pad.h + 'px'); } }
+  // the beat after the slam: your player, lit. Experience's default celebration hooks in here (TOPS_S4MAX.onCelebrate or the event)
+  function beat(kind, mine, big, g) { try { const det = { kind, mine: !!mine, big: !!big, frame: g && g.pad }; if (typeof window.TOPS_S4MAX.onCelebrate === 'function') window.TOPS_S4MAX.onCelebrate(det); window.dispatchEvent(new CustomEvent('tops:s4celebrate', { detail: det })); } catch (e) {} }
+  function moment(who, mine, big) {
+    try {
+      if (live) { live.remove(); live = null; }
+      const g = geo();
+      const d = document.createElement('div'); d.className = 's4max' + (mine ? '' : ' mx-opp') + (big ? ' mx-big' : ''); d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-ry"></i><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><b>180</b><small>MAXIMUM</small></div>`
+        : `<div class="mx-bn"><b>180</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())}</small></div>`;   /* the rival's: a slim banner under the header, nothing over the board's centre, the HR chip or the frame */
+      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d;
+      if (mine) setTimeout(() => beat('180', mine, big, g), big ? 420 : 300);
+      // the slam lands ~170 ms in: the boom and the haptic go with it
+      setTimeout(() => {
+        try { if (typeof thump === 'function') { thump(62, .22, mine ? .5 : .25); thump(96, .12, mine ? .32 : .16, .02); } } catch (e) {}
+        try { if (mine && !still() && navigator.vibrate) navigator.vibrate(big ? [40, 60, 40] : 40); } catch (e) {}
+      }, 170);
+      const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); } };   /* __s4maxHold: QA freezes it for shots */
+      (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2400);
+      try { window.LOG && LOG('s4_max', { mine: !!mine, big: !!big }); } catch (e) {}
+    } catch (e) {}
+  }
+  /* S4 dopamine #5 (Producer 20:18): THE 100+ CHECKOUT. The number slams in green-gold under 'CHECKOUT', the three darts that took it out
+     land one by one as chips, a ring and sparks at the slam, one haptic pulse. 140+ says BIG CHECKOUT, 170 says THE BIG FISH. A rival's
+     ton-plus out gets the small steel version. A match-winning checkout is left to Big Stage's own winning-dart cut. */
+  function checkout(who, mine, n, labels) {
+    try {
+      if (live) { live.remove(); live = null; }
+      const g = geo();
+      const tag = n >= 170 ? 'THE BIG FISH' : n >= 140 ? 'BIG CHECKOUT' : 'CHECKOUT', d = document.createElement('div');
+      d.className = 's4max s4co mx-big' + (mine ? '' : ' mx-opp') + (n >= 140 ? ' mx-hi' : ''); d.setAttribute('aria-hidden', 'true');
+      const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
+      d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
+        : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
+      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d;
+      if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
+      setTimeout(() => {
+        try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
+        try { if (mine && !still() && navigator.vibrate) navigator.vibrate(n >= 170 ? [40, 60, 40] : 40); } catch (e) {}
+      }, 170);
+      const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); } };
+      (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2600);
+      try { window.LOG && LOG('s4_checkout', { mine: !!mine, n }); } catch (e) {}
+    } catch (e) {}
+  }
+  const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return ((me.legs || 0) + 1) >= need; } catch (e) { return false; } };
+  const _av = achVisit;
+  window.achVisit = achVisit = function (tc, R, vs0) {
+    /* ChatGPT 8.2 P1: a routine 180 clears in ~850 ms (the next dart unlocks ~950 ms after a 180, so the board is clear to aim); the full
+       1.6 s is for your first ever 180 and a back-to-back 180 (read before the game's own hook marks them) */
+    let big = false; try { const first = typeof achHas === 'function' && !achHas('firstmax'), b2b = !!(S && S.ach && S.ach.last180); big = first || b2b; } catch (e) {}
+    const r = _av.apply(this, arguments);
+    try { if (typeof S !== 'undefined' && S && !S.drill && R && !R.bust && R.tot === 180) { const me = S.p[tc]; if (me) { const mine = tc === 0 && !me.ai && !me.remote; moment(me.disp || me.name, mine, mine && big); } } } catch (e) {}
+    try { if (typeof S !== 'undefined' && S && !S.drill && R && !R.bust && R.won && vs0 >= 100) { const me = S.p[tc]; if (me && !matchWin(me)) checkout(me.disp || me.name, tc === 0 && !me.ai && !me.remote, vs0, R.labels); } } catch (e) {}
+    return r;
+  };
+  window.TOPS_S4MAX = { onCelebrate: null, geo, play: (mine, who, big) => moment(who || 'Rival', mine !== false, !!big), checkout: (n, mine, labels, who) => checkout(who || 'Rival', mine !== false, n || 121, labels || ['T20', 'T11', 'D14']) };
+})();
