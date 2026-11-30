@@ -9,7 +9,7 @@
      #16 TAB tiles stop wrapping at 360 (follows from #5) */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG) return;
   const asset = u => { try { return typeof window.TOPS_ASSET === 'function' ? window.TOPS_ASSET(u) : u; } catch (e) { return u; } };
   const DAIRY = '__S4P_DAIRY__';   /* build.js inlines tc/polish/v_dairy.jpg (the dairy facade from Director's town art) */

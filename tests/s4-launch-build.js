@@ -5,6 +5,8 @@
 //   4 the staging override (?s4launch=1) is compiled in only for staging builds
 //   5 the patch file for Hayden is exactly apply() (git apply --check against game4.js)
 //   6 the maintenance build (TOPS_MAINT=1) needs the edit, is never also a staging build, and only it has MAINT on
+//   7 every shipped script that decides 'Season 4 on' from ?s4 / tops_s4 defers to the launch decision (TOPS_LAUNCH) first, so a module added
+//     later can't turn Season 4 back on in the archive or the maintenance build (src 4.54 brought ten that didn't)
 // usage: node tests/s4-launch-build.js [dir]
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const G = require(path.join(dir, 'tools/launch/game4_launch.js'));
@@ -29,5 +31,8 @@ const mt = G.gate(launch, patched, false, true); if (!/const MAINT = true;/.test
 if (G.status(g4) === 'applied') { /* already applied in game4.js: the patch is history */ }
 else { const r = require('child_process').spawnSync('git', ['apply', '--check', path.join(dir, 'wip/s4/game4_launch.patch')], { cwd: dir, encoding: 'utf8' });
   if (r.status !== 0) f.push('5 the patch applies to game4.js: ' + r.stderr); }
+{ const files = ['tc', 'rb', 'tools/town'].flatMap(d => fs.existsSync(path.join(dir, d)) ? fs.readdirSync(path.join(dir, d)).filter(x => /\.js$/.test(x)).map(x => d + '/' + x) : []).concat(fs.readdirSync(dir).filter(x => /^v\d+\.js$/.test(x)), fs.existsSync(path.join(dir, 'tc/s4boot.html')) ? ['tc/s4boot.html'] : []);
+  const bad = []; files.forEach(fl => { if (fl === 'tc/launch.js') return; fs.readFileSync(path.join(dir, fl), 'utf8').split('\n').forEach((ln, i) => { if (/get\('s4'\)|getItem\('tops_s4'\)\s*===\s*'1'/.test(ln) && !/TOPS_LAUNCH/.test(ln) && !/^\s*(\/\/|\*)/.test(ln) && !/^ else\{var l=null/.test(ln) && !/s4pv|setItem\('tops_s4',to\)/.test(ln)) bad.push(fl + ':' + (i + 1)); }); });
+  if (bad.length) f.push('7 these decide Season 4 from ?s4 / tops_s4 without the launch decision first: ' + bad.join(', ')); }
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: the build refuses the launch without the game4 edit and any half-patched game4.js, builds the good combinations, compiles the staging override only into staging builds, and the patch for Hayden applies');
 process.exit(f.length ? 1 : 0);
