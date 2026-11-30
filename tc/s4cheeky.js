@@ -21,10 +21,14 @@
   const keep = () => { try { persist(); } catch (e) {} };
   const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 0; } };
   const CROWD = ['PUT IT AWAY, MATE!', "We've got a bloody dress code!", "That's not regulation equipment!", 'Someone check his flight dimensions!', 'Typical behaviour across the ditch!', "That's coming out of your prize money.", "Polite cough. We've gone to adverts."];
+  /* Producer 21:27: vary the caption: the level's own line plus a few that fit anywhere, picked at random (never the same twice running) */
+  const ANY = ['Mate. It\'s a Tuesday.', 'The RSA committee will be in touch.', 'Not in front of the nan.', 'Somebody get him a towel.', 'That one\'s going on the Back Page.'];   /* dry beats loud (ChatGPT P1) */
+  let lastCap = ''; const caption = () => { const pool = [CROWD[lvl()], ...ANY].filter(x => x !== lastCap); lastCap = pool[(Math.random() * pool.length) | 0]; return lastCap; };
+  const ICON = { kebab: '🥙', telly: '📺', sugar: '🥄', fridge: '🧀', mow: '🚜', cone: '🚧' };
   const MOMENTS = [
     { id: 'kebab', t: "Apparently it's his emotional support kebab.", b: 'Leave him be' },
     { id: 'telly', t: 'Not a single bloody dart in the board.', b: 'Confiscate darts' },
-    { id: 'sugar', t: "Three sugars. Still hasn't made a coffee.", b: 'Yeah, right' },
+    { id: 'sugar', t: "Caught one of the boys with the sugar in three neat lines on the bench. 'It's for the coffee.' There is no coffee.", b: 'Yeah, right' },
     { id: 'fridge', t: 'Caught him halfway through a block of cheese.', b: 'Shut the fridge' },
     { id: 'mow', t: 'Council noise complaint. Lawns look mint, though.', b: 'Bring him inside' },
     { id: 'cone', t: "Built a monument. Couldn't build a sentence.", b: 'Get the hose' },
@@ -35,16 +39,23 @@
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
   /* ---------- 1 the Helicopter ---------- */
+  // whoop-whoop: two rising two-tone calls (the game's own audio context; silent when sound is off)
+  function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; { const t = c.currentTime + .3, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine';   /* a spinning whistle, then dead silence at the stop (ChatGPT P1) */
+      o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1500, t + .9); l.frequency.value = 14; lg.gain.value = 120; l.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.08, t + .05); g.gain.setValueAtTime(.08, t + .88); g.gain.linearRampToValueAtTime(.0001, t + .9);
+      o.connect(g).connect(c.destination); o.start(t); l.start(t); o.stop(t + .92); l.stop(t + .92); } } catch (e) {} }
   const H = { el: null, t: 0, pend: 0, engine: false, engineSaw: false };
   // Engine's hook: window 'tops:180' after the slam ({ detail: { seat } }); seat 0 (you) only
   window.addEventListener('tops:180', ev => { const d = (ev && ev.detail) || {}; if ((d.seat | 0) !== 0) return; H.engine = true; H.engineSaw = true; clearTimeout(H.pend); H.pend = 0;
     try { if (mine()) helicopter(S && S.p && S.p[0] ? (S.p[0].disp || S.p[0].name) : ''); } catch (e) {} setTimeout(() => { H.engineSaw = false; }, 1500); });
   function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
-  function heliDone(why) { const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
+  function heliDone(why) { document.documentElement.classList.remove('s4heli'); const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
   async function helicopter(name) {
-    if (!on() || H.el || H.busy) return false; H.busy = true;
-    /* Producer 21:16: Big Stage cutting = skip (Engine's shared in-match queue will order them; until then, never stack) */
-    if (document.querySelector('#bsCut.on')) { H.busy = false; LOG('s4_cheeky_heli_skip', { why: 'bigstage' }); return false; }   // one at a time: two calls inside the async art check made two
+    if (!on() || H.el || H.busy) return false;
+    try { if (typeof S !== 'undefined' && S) { if (H.matchS === S) { LOG('s4_cheeky_heli_skip', { why: 'once a match' }); return false; } } } catch (e) {}   /* the first 180 of a match only (ChatGPT P1: repetition fatigue) */
+    H.busy = true; try { if (typeof S !== 'undefined' && S) H.matchS = S; } catch (e) {}
+    /* Producer 21:27: Big Stage cuts to the crowd on a 180 too; the Helicopter IS the 180 celebration, so while it plays Big Stage's cut and
+       its caller line are hidden (html.s4heli), never both on screen. Engine's shared pop-up queue will order them properly. */   // one at a time: two calls inside the async art check made two
     try { return await heliIn(name); } finally { H.busy = false; } }
   async function heliIn(name) {
     /* Producer 20:53: the Helicopter is THE default 180 now, so it can't wait for Director's art: until heli_*.webp land, the stand-in is
@@ -57,11 +68,15 @@
     Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
     e.innerHTML = (art ? `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
       <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>`
-      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="flw"><img class="fl2" src="assets/ui/ic_flights.webp" alt=""></span><span class="tape2"><b>Censored</b></span></div>`) + `<div class="cr"><b>${esc(CROWD[lvl()])}</b></div>`;
+      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="blur"></span><span class="tape2"><b>Censored</b></span></div>
+         <div class="rx"><span class="nan"><i>🙈</i><small>Nan</small></span><span class="mates"><i>🙌</i><small>The boys</small></span></div>`) + `<div class="cr"><b>${esc(caption())}</b></div>`;
     const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
     e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
-    document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on'));
+    document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); document.documentElement.classList.add('s4heli');
+    whoop();
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
+    /* comedy timing (ChatGPT P1): 0.3 s turn, 0.9 s of helicopter, then it STOPS dead and the crowd is embarrassed for 0.8 s */
+    setTimeout(() => { if (H.el === e) e.classList.add('stop'); }, 1200);
     H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }
   // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
@@ -85,15 +100,25 @@
   const busy = () => !!document.querySelector('.tc-sheet, .tc-poster, .tcpk, .rb-sheet, .s3-sheet, .s4s5, #s3Wel, .s4hh-mini, #s4Hm, #s4ldLoad, .s4l-first, [aria-modal="true"]');
   const firstWeek = () => { try { const k = career().circuit; return (k.week | 0) < 2 && !(k.history || []).length; } catch (e) { return true; } };
   let roll = () => Math.random() < 1 / 8;
+  // the Boys' Trip cards (TC_DATA, from Director's s4-cards.json): picture, name, flavour line
+  const boys = () => { try { return (window.TC_DATA && TC_DATA.CARDS || []).filter(c => c.set === 's4_boys_trip' && c.flavour).map(c => ({ id: c.id, n: c.name, line: c.flavour, src: 's3/assets/cards/art/' + c.id + '.webp' })); } catch (e) { return []; } };
   async function houseMoment(force) {
     const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
     if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
-    const pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp');
-    if (!img) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
+    let pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
+    /* Producer 21:16: until Director's hm_*.webp land, the Boys' Trip crew (Director's own S4 card set: its art, name and line) turn up
+       at your place instead: a real card's picture and words, nothing invented */
+    let icon = '';
+    /* no art yet: half the time a written gag with its cartoon icon (the line-of-sugar one included), half the time the Boys' Trip crew card */
+    if (!img && (force === 'gag' || (force !== 'crew' && Math.random() < .5))) { icon = ICON[m.id] || '😬'; kick = "One of the boys is round"; }
+    else if (!img) { const B = boys().filter(c => c.id !== s.hmLast); const c = B[(Math.random() * B.length) | 0];
+      const ci = c && await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = c.src; });
+      if (!ci) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
+      m = { id: c.id, t: `${c.n}. ${c.line}`, b: 'Leave them to it' }; src = c.src; kick = "The Boys' Trip crew are round"; }
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.querySelector('.s4hh') || busy()) return false;
     s.hmDay = today(); s.hmLast = m.id; keep();
     const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
-    d.innerHTML = `<div class="pc"><div class="ph"><img src="${ART}hm_${m.id}.webp" alt=""></div><span class="k">Meanwhile, at your place</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
+    d.innerHTML = `<div class="pc"><div class="ph${icon ? ' ic' : ''}">${icon ? `<span aria-hidden="true">${icon}</span>` : `<img src="${src}" alt="">`}</div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
     const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
     d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on')); LOG('s4_cheeky_hm', { id: m.id }); return true;
   }
@@ -119,5 +144,5 @@
     (sw || m).appendChild(b); }
   menuObs();
 
-  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; } };
+  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; }, _newMatch: () => { H.matchS = null; } };   // _newMatch: tests only
 })();

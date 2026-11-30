@@ -7,7 +7,7 @@
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
 //  D. The ☰ menu has 'Cheeky mode: On'; a tap turns it off and it's kept in the save.
-//  E. Art missing (404): the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
+//  E. Art missing (404): a house moment uses a Boys' Trip card (its art, name, line); the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
 //     THE default 180, it can't wait for art); a house moment doesn't play; no page errors.  G. Engine's 'tops:180' hook plays it once.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -28,7 +28,8 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   const match = p => p.evaluate(() => { try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
     const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); });
   const until = async (p, fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
-  const fire = (p, tc) => p.evaluate(tc => { const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc);
+  const fire = async (p, tc) => { for (let i = 0; i < 100 && await p.evaluate(() => !!document.querySelector('#bsCut.on')).catch(() => false); i++) await p.waitForTimeout(100);   /* no 180 lands during Big Stage's walk-on cut */
+    return p.evaluate(tc => { if (!window.__keepMatch) TOPS_S4CHEEKY._newMatch(); const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc); };
   const heli = p => p.evaluate(() => { const e = document.getElementById('s4Heli'); if (!e) return null; const r = e.getBoundingClientRect(), st = getComputedStyle(document.documentElement), py = parseFloat(st.getPropertyValue('--lk-py')) || 0; return { top: Math.round(r.top), py: Math.round(py), txt: e.innerText.trim() }; });
 
   { const { ctx, p } = await open(true); await seat(p, 3); await match(p);
@@ -37,11 +38,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     const d0 = await p.evaluate(() => (S.log || []).length);
     await fire(p, 0); const up = await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); const h = out.A = await heli(p);
     if (!up || !h) fail.push('A the Helicopter should play on your 180');
-    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!/.test(h.txt)) fail.push('A the Pub crowd line ' + JSON.stringify(h.txt)); }
+    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Tuesday|RSA committee|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
     const gone = await until(p, () => !document.getElementById('s4Heli'), 2700); if (!gone) fail.push('A it should be gone within ~2.3 s');
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); await p.evaluate(() => document.getElementById('s4Heli').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
-    const skip = await until(p, () => !document.getElementById('s4Heli'), 600); if (!skip) fail.push('A a tap should skip it');
+    const skip = await until(p, () => { const e = document.getElementById('s4Heli'); return !e || e.classList.contains('out'); }, 600); if (!skip) fail.push('A a tap should skip it');
     if ((await p.evaluate(() => (S.log || []).length)) !== d0) fail.push('A a dart was thrown');
+    // A2 (ChatGPT P1): the first 180 of a match only
+    await until(p, () => !document.getElementById('s4Heli'), 3000); await p.evaluate(() => { window.__keepMatch = 1; }); await fire(p, 0); await p.waitForTimeout(900); out.A2 = !!(await heli(p)); if (out.A2) fail.push('A2 a second 180 in the same match: no Helicopter'); await p.evaluate(() => { window.__keepMatch = 0; });
     // B
     await p.evaluate(() => { save.look.cel = { max: 'cel_pyro' }; }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B another 180 celebration equipped: no Helicopter');
     await p.evaluate(() => { save.look.cel = {}; TOPS_S4CHEEKY.set(false); }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B Cheeky mode off: no Helicopter');
@@ -70,14 +73,21 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
-    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.fl2') } : null; });
+    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.blur') } : null; });
     if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl) fail.push('E art missing: the stand-in Helicopter ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);
     // G: Engine's hook: one Helicopter, not two
     await p.evaluate(() => { window.__hc = 0; const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 's4Heli') window.__hc++; }))); mo.observe(document.body, { childList: true }); });
     await fire(p, 0); await p.waitForTimeout(150); await p.evaluate(() => window.dispatchEvent(new CustomEvent('tops:180', { detail: { seat: 0 } }))); await p.waitForTimeout(2000);
     out.G = await p.evaluate(() => window.__hc); if (out.G !== 1) fail.push('G Engine hook + our own detection: exactly one Helicopter, got ' + out.G);
-    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment(true)).catch(() => false); if (r) fail.push('E art missing: no house moment');
+    await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); TOPS_RB.open('home'); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment('crew')).catch(() => false); await p.waitForTimeout(300);
+    out.E2 = await p.evaluate(() => { const m = document.getElementById('s4Hm'); return m ? { k: m.querySelector('.k').textContent, t: m.querySelector('p').textContent, img: (m.querySelector('img') || {}).src || '' } : null; });
+    if (!r || !out.E2 || !/Boys' Trip/i.test(out.E2.k) || !/cards\/art\/tn2_|cards\/art\/[a-z0-9_]+\.webp/.test(out.E2.img)) fail.push('E art missing: the Boys\' Trip crew (a real card) turn up instead ' + JSON.stringify(out.E2));
+    await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); const st = save.s4cheeky || {}; delete st.hmDay; });
+    const r3 = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment('gag')).catch(() => false); await p.waitForTimeout(300);
+    out.E3 = await p.evaluate(() => { const m = document.getElementById('s4Hm'); return m ? { k: m.querySelector('.k').textContent, t: m.querySelector('p').textContent, ic: !!m.querySelector('.ph.ic span') } : null; });
+    if (!r3 || !out.E3 || !out.E3.ic || !/one of the boys/i.test(out.E3.k)) fail.push('E art missing: a written gag with its cartoon icon ' + JSON.stringify(out.E3));
     if (p._pe.length) fail.push('E page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   await b.close(); srv.close();
   if (fail.length) { console.log('s4-cheeky FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out).slice(0, 1200)); process.exit(1); }
