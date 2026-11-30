@@ -84,7 +84,7 @@ const INTRO = arg('intro'), SHOTS = arg('shots');
   { // C3: the pull ends the Tour straps at once
     const stub = { level: 5, you: { label: 'Pro Tour #41', avg: 71.6, avgKind: 'season' }, opp: { label: 'Pro Tour #9', avg: 69.9, avgKind: 'rating' } };
     const { ctx, p } = await open({ W: 390, H: 844, stub, slow: 3 }); await start(p, 5, 'Hayden Kelly');
-    let gone = null; await watch(p, 60000, async () => { await p.evaluate(() => { S.pulling = true; }); const t0 = Date.now(); await until(p, () => !document.getElementById('bsStrap'), null, 3000); gone = Date.now() - t0; await p.evaluate(() => { S.pulling = false; }); });
+    let gone = null; await watch(p, 60000, async () => { gone = await p.evaluate(() => new Promise(res => { const t0 = performance.now(); S.pulling = true; const tick = () => { if (!document.getElementById('bsStrap')) { S.pulling = false; res(Math.round(performance.now() - t0)); } else if (performance.now() - t0 > 3000) { S.pulling = false; res(9999); } else requestAnimationFrame(tick); }; tick(); })); });   /* timed in the page: the pull to the strap gone */
     out.C3 = gone; if (gone == null || gone > 500) fail.push('C3 the pull should end the Tour straps within 0.5 s, took ' + gone); await ctx.close(); }
 
   // D: no TOPS_INTRO in the build: no strap, the cuts run as before, no errors

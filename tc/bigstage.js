@@ -417,5 +417,5 @@
   }
   // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
 
-  window.TOPS_BIGSTAGE = { strapData, strapHTML, nameParts, strapOn, COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+  window.TOPS_BIGSTAGE = { need, strapData, strapHTML, nameParts, strapOn, COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
 })();

@@ -101,6 +101,8 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
         TOPS_BS_TRACE.length = 0; const need = Math.ceil(S.bestOf / 2); S.cur = 0; S.p[0].legs = need - 1; S.p[0].score = 40; S.dart = 1; S.visit = []; S.visitStart = 40; S.busy = false; S.anim = false; S.bull = false;
         let held = 0; const iv = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) held++; }, 100);
         let toastsHeld = 0; const iv2 = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) toastsHeld = Math.max(toastsHeld, document.querySelectorAll('#achToasts .ach-t').length); }, 100);
+        /* the win cut drops itself if its art isn't decoded in 1.6 s (by design: it never holds the game); software GL after 300 test darts can miss that, so the art is warmed first, as a phone has had the match to do */
+        try { await B.load(B.need(6, 'win')); await B.prebake('palace'); } catch (e) {}
         land(1.5, -165.5); await new Promise(r => setTimeout(r, 9000)); clearInterval(iv); clearInterval(iv2); window.__toastsHeld = toastsHeld;
         return { mism: mism.slice(0, 5), n: B.REC.darts.length, shots: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].shot), lines: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), held, toastsHeld: window.__toastsHeld, hold: document.documentElement.classList.contains('bs-hold'), imgs: Object.keys(B.IMG).length, el: !!document.getElementById('bsCut') }; });
       if (o.mism.length) fail.push('replay geometry disagrees with the game ' + JSON.stringify(o.mism));
