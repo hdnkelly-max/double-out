@@ -126,6 +126,9 @@
     if (hold && !live) afterMoment();   /* nothing played after all: let the toasts out */
     return r;
   };
+  /* the old text callout for the same event ('180', 'Game shot', 'RESPECT') is not drawn at all while the moment's window is open: the CSS alone let
+     it come back when its own timer ran past the moment (a slow phone, a short moment) */
+  if (typeof flash === 'function') { const _f = flash; flash = function (txt) { try { if (document.body.classList.contains('s4sup') && /^(180|game shot|respect)$/i.test(String(txt).trim())) return; } catch (e) {} return _f.apply(this, arguments); }; }
   /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
      card, so nothing sits over the between-legs card or the next leg's first dart (Producer 10:05: leg-win lag) */
   if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
