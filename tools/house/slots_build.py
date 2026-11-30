@@ -44,6 +44,17 @@ doc = dict(slots); doc['lib'] = lib; doc['prints'] = prints
 # swap a band of the finished plate in at run time. The shack's roof leak is the run-down plate minus the no-leak plate, two ways: as it
 # is (walls still iron) and over new lining (stain + bucket + Director's drip line and damp streak).
 from PIL import ImageDraw, ImageFilter
+def _director_damage():
+    """Director's tools/damage.py runs against its studio layout (../c109, ../s4a): build that layout in a temp folder from this checkout"""
+    import tempfile, importlib, glob as G
+    R = tempfile.mkdtemp(prefix='dmg_'); c109 = os.path.join(R, 'c109'); os.makedirs(os.path.join(c109, 'dmg')); s4a = os.path.join(R, 's4a', 's4', 'house', 'slots'); os.makedirs(os.path.join(s4a, 'paint'))
+    shutil.copy2(os.path.join(SRC, 'tools', 'compose.py'), c109); shutil.copy2(os.path.join(SRC, 'library.json'), c109); shutil.copy2(os.path.join(SRC, 'slots.json'), s4a)
+    for f in G.glob(os.path.join(SRC, 'paint', '*')): shutil.copy2(f, os.path.join(s4a, 'paint'))
+    for f in G.glob(os.path.join(SRC, 'lib', 'damage', '*.webp')): Image.open(f).save(os.path.join(c109, 'dmg', os.path.basename(f)[:-5] + '.png'))
+    os.makedirs(os.path.join(R, 'work')); cwd = os.getcwd(); os.chdir(os.path.join(R, 'work')); sys.path.insert(0, os.path.join(SRC, 'tools'))
+    try: import damage as DD; importlib.reload(DD)
+    finally: os.chdir(cwd)
+    DD.D = os.path.join(c109, 'dmg') + '/'; DD._WORK = os.path.join(R, 'work'); return DD
 def _damage():
     dj_p = os.path.join(SRC, 'damage_jobs.json')
     if not os.path.exists(dj_p): return None
@@ -84,6 +95,18 @@ def _damage():
                 pad = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pad.paste(sh, (int(x + 6), int(y + 9))); lay.alpha_composite(pad)
             pad = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pad.paste(s, (int(x), int(y)), s); lay.alpha_composite(pad)
         return lay
+    # stages 2+ and the texture kinds (wallpaper, carpet, scuffs; hang/op/erase/kill_glow/...) are drawn by Director's own tools/damage.py:
+    # each job on a copy of the stage's plate, and the layer is every pixel it changed (exact over that plate; those stages have no band swaps)
+    DD = _director_damage()
+    def dlayer(si, job):
+        base = Image.open(os.path.join(SRC, slots['stages'][si]['bare'])).convert('RGBA').resize((W, H)); o = base.copy()
+        DD._STAGE[0] = si; cwd = os.getcwd(); os.chdir(DD._WORK)
+        try: DD.draw(o, dict(job))
+        finally: os.chdir(cwd)
+        a = np.asarray(o).astype(np.int16); b = np.asarray(base).astype(np.int16); ch = (np.abs(a[..., :3] - b[..., :3]).max(2) > 1)
+        if not ch.any(): return Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        lay = np.zeros((H, W, 4), np.uint8); lay[..., :3] = a[..., :3]; lay[..., 3] = ch * 255; return Image.fromarray(lay, 'RGBA')
+    TEX = ('wallpaper', 'carpet', 'scuffs')
     out = {'plates': {}, 'jobs': {}, 'w': W, 'h': H}
     # the grime layer at full strength (corners and edges), half size: the page scales its opacity by each stage's amount
     rng = np.random.default_rng(7); n = rng.random((H // 8, W // 8)); n = np.asarray(Image.fromarray((n * 255).astype('uint8')).resize((W, H), Image.BICUBIC)).astype(float) / 255
@@ -96,6 +119,7 @@ def _damage():
             e = {'id': j['id'], 'label': j.get('label')}
             if j.get('kind') == 'plate': e['kind'] = 'plate'
             elif j.get('kind') == 'grime': e['kind'] = 'grime'; e['a'] = j['a']
+            elif si >= 2 or j.get('kind') in TEX: e.update(save(dlayer(si, j), f'{si}_{j["id"]}.webp') or {})
             else: e.update(save(layer(si, j), f'{si}_{j["id"]}.webp') or {})
             if j.get('needs'): e['needs'] = j['needs']
             out['jobs'][k].append(e)
