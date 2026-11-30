@@ -502,5 +502,77 @@
   "file": "lib/oche_pro_stage.webp",
   "slot": "oche",
   "name": "Pro Stage Oche"
+ },
+ "st_board_garage": {
+  "slot": "board",
+  "file": "lib/st_board_garage.webp",
+  "name": "Garage-Sale Board",
+  "starter": true
+ },
+ "st_su_ply": {
+  "slot": "surround",
+  "file": "lib/st_su_ply.webp",
+  "name": "Painted Ply Surround",
+  "starter": true
+ },
+ "st_oc_tape": {
+  "slot": "oche",
+  "file": "lib/st_oc_tape.webp",
+  "name": "Duct-Tape Oche",
+  "starter": true
+ },
+ "st_pl_pothos": {
+  "slot": "plant_shelf",
+  "file": "lib/st_pl_pothos.webp",
+  "name": "Paint-Tin Pothos",
+  "starter": true,
+  "h_m": 0.45
+ },
+ "st_ru_bathmat": {
+  "slot": "rug",
+  "file": "lib/st_ru_bathmat.webp",
+  "name": "Faded Blue Mat",
+  "starter": true
+ },
+ "st_dc_flight": {
+  "slot": "deco",
+  "file": "lib/st_dc_flight.webp",
+  "name": "Painted Flight Sign",
+  "starter": true,
+  "w": 0.06
+ },
+ "st_li_clamp": {
+  "slot": "light",
+  "file": "lib/st_li_clamp.webp",
+  "name": "Clamp Work Lamp",
+  "starter": true,
+  "mount": "wall_above",
+  "w": 0.06,
+  "glow": 0.75
+ },
+ "st_fr_clip": {
+  "slot": "cards",
+  "file": "lib/st_fr_clip.webp",
+  "name": "Clip Frames",
+  "starter": true,
+  "window": [
+   0.06,
+   0.1,
+   0.94,
+   0.9
+  ]
+ },
+ "st_tr_winecrate": {
+  "slot": "trophy",
+  "file": "lib/st_tr_winecrate.webp",
+  "name": "Wine-Crate Shelf",
+  "starter": true,
+  "w": 0.11,
+  "shelf_lines": [
+   0.93
+  ],
+  "shelf_tops": [
+   0.12
+  ]
  }
 }
