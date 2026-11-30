@@ -283,7 +283,7 @@
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
     const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
     const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
-    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>To spend ${money(sp.spend)} · tour money ${money(sp.reserve)}</small></p>`;
+    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
     return line + act(it, s, sp, B);
   }
   function act(it, s, sp, B) {

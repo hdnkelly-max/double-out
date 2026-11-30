@@ -38,6 +38,10 @@
 #rbApp .s4hs-sh .tb{display:flex;gap:4px;align-items:center;margin:0 0 8px}
 #rbApp .s4hs-sh .tb [data-tb]{flex:1;min-height:36px;border:0;border-radius:10px;background:#0f1013;color:#a3a6ad;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 #rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]{background:#2a2d34;color:#fff;box-shadow:inset 0 -2px 0 #EBD3A3}
+/* Experience house QA #2: one clear selected tab (light fill, dark text); the focus ring only for keyboard use */
+#rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]{background:#f2f2f2;color:#111;box-shadow:none}
+#rbApp .s4hs-sh .tb [data-tb]:focus:not(:focus-visible){outline:none}
+#rbApp .s4hs-sh .tb [data-tb]:focus-visible{outline:2px solid #EBD3A3;outline-offset:2px}
 #rbApp .s4hs-sh .tb .x{flex:none;width:44px;height:40px;border:0;border-radius:10px;background:none;color:#d6d7db;font:400 26px/1 Inter,system-ui,sans-serif;cursor:pointer}
 #rbApp .s4hs-sh .gp,#rbApp .s4hs-sh .sl{display:flex;gap:6px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}
 #rbApp .s4hs-sh .gp button,#rbApp .s4hs-sh .sl button{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:none;color:#d6d7db;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
@@ -86,3 +90,6 @@
 #rbApp .s4hh-pl.fx{animation:s4hsIn .45s ease-out both}@media (prefers-reduced-motion:reduce){#rbApp .s4hh-pl.fx{animation:none}}
 #rbApp .s4hs-grp{position:absolute;inset:0;pointer-events:none}
 #rbApp .s4hs-sh .hs-tl.sel small{color:#EBD3A3;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+/* Experience house QA #4: when the action can't act (nothing picked, already on, locked, short) it reads as a hint, not a dead grey button */
+#rbApp .s4hs-sh .hs-ac .ok:disabled{background:transparent!important;border:1px dashed rgba(255,255,255,.16)!important;box-shadow:none!important;opacity:1!important}
+#rbApp .s4hs-sh .hs-ac .ok:disabled b{font-size:19px!important;color:#c9ccd2!important}#rbApp .s4hs-sh .hs-ac .ok:disabled small{color:#8f929a!important}
