@@ -70,3 +70,9 @@ New sprites (`lib/damage/`): power_point, cable_socket, pane_taped, mess, workli
 - `sheets/stage1-each-job.jpg`: QA, every job left undone on its own, to check each band swap separately.
 - `sheets/rundown-stages-1-4.jpg`: move-in day and all-jobs-done for stages 1–4.
 
+
+## Fix-forward r4 (ChatGPT 8.7 KEEP LIVE, P1s done)
+- Bungalow `dm_power`: bare socket 50% bigger and doubled for weight, a dark ceiling hole where the fitting was, power point 50% bigger. Ceiling stain darker (80%).
+- Villa `dm_window`: taped panes drawn at full strength and doubled so the tape X and cracks hold at 390.
+- Flat `dm_walls`: peel patches keep more of their own broken-plaster edges (`tone` .45 instead of .85), so they stop reading as grey smudges.
+- Open P2s: stronger curl and stains on the flat carpet, contact shadows under the villa boards, fewer small bits in the bungalow mess, vary the junk boxes between houses.

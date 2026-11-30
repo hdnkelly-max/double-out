@@ -154,6 +154,7 @@
     "w": 0.11,
     "rot": -8,
     "a": "wall",
+    "tone": 0.45,
     "label": "Patch and paint the walls",
     "note": "also swaps the wall band to the stopped, painted finish",
     "extra": [
@@ -254,16 +255,31 @@
     "y": 0.205,
     "w": 0.068,
     "a": "hang",
-    "op": 0.92,
     "label": "Re-glaze the sash windows",
     "extra": [
+     {
+      "file": "pane_taped",
+      "x": 0.284,
+      "y": 0.205,
+      "w": 0.068,
+      "a": "hang",
+      "op": 0.7
+     },
      {
       "file": "pane_taped",
       "x": 0.206,
       "y": 0.345,
       "w": 0.068,
       "a": "hang",
-      "op": 0.85,
+      "flip": 1
+     },
+     {
+      "file": "pane_taped",
+      "x": 0.206,
+      "y": 0.345,
+      "w": 0.068,
+      "a": "hang",
+      "op": 0.7,
       "flip": 1
      },
      {
@@ -387,7 +403,7 @@
       "y": 0.06,
       "w": 0.14,
       "a": "ceil",
-      "op": 0.5
+      "op": 0.8
      }
     ]
    },
@@ -395,8 +411,8 @@
     "id": "dm_power",
     "file": "cable_socket",
     "x": 0.515,
-    "y": -0.005,
-    "w": 0.042,
+    "y": 0.005,
+    "w": 0.06,
     "a": "hang",
     "erase": [
      0.455,
@@ -408,10 +424,24 @@
     "label": "Fit the light fittings",
     "extra": [
      {
+      "file": "ceilhole",
+      "x": 0.515,
+      "y": 0.035,
+      "w": 0.07,
+      "a": "ceil"
+     },
+     {
+      "file": "cable_socket",
+      "x": 0.515,
+      "y": 0.005,
+      "w": 0.06,
+      "a": "hang"
+     },
+     {
       "file": "power_point",
       "x": 0.6,
-      "y": 0.66,
-      "w": 0.05,
+      "y": 0.65,
+      "w": 0.075,
       "a": "wall"
      },
      {
