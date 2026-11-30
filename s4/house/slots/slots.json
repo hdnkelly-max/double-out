@@ -17,7 +17,8 @@
   "deco": 30,
   "plant_shelf": 40,
   "plant_floor": 60,
-  "player": 100
+  "player": 100,
+  "feature": 45
  },
  "shadow": {
   "wall": {
@@ -164,6 +165,12 @@
     "board": "board_old_faithful",
     "surround": "surround_basic_backing",
     "oche": "oche_floor_line"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.71,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -257,6 +264,12 @@
     "surround": "surround_black_rubber",
     "oche": "oche_floor_line",
     "plant_shelf": "plant_fern"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.74,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -350,6 +363,12 @@
     "surround": "surround_heritage_oak",
     "oche": "oche_floor_line",
     "plant_shelf": "plant_fern"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.74,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -445,6 +464,12 @@
     "light": "light_brass_picture",
     "plant_shelf": "plant_fern",
     "plant_floor": "plant_palm"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.745,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -540,6 +565,12 @@
     "light": "light_warm_spot",
     "plant_shelf": "plant_fern",
     "plant_floor": "plant_monstera"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.735,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -630,6 +661,12 @@
     "light": "light_led_ring",
     "plant_shelf": "plant_fern",
     "plant_floor": "plant_palm"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.765,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   },
   {
@@ -720,6 +757,12 @@
     "light": "light_studio_bar",
     "plant_shelf": "plant_fern",
     "plant_floor": "plant_palm"
+   },
+   "feature": {
+    "x": 0.285,
+    "y": 0.745,
+    "w_max": 0.24,
+    "ppm": 0.33
    }
   }
  ],

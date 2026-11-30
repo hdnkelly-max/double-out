@@ -117,7 +117,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
                     if not info.get('art_on_top'): place(base, fs, x0, y0, S['wall_small'], g)
         elif slot in ('deco', 'trophy'):
             # wall items centred on the slot point; trophies sit on info['shelf_lines'] (fractions of sprite height)
-            a = st[slot]; w = min(info.get('w', a['w']), a.get('w_max', 9)) * W   # w_max: the stage's cap (phone-safe wall space)
+            a = st[slot]; w = min(info.get('w', a['w']), info.get('w_max', a.get('w_max', 9))) * W   # w_max: the stage's cap (phone-safe wall space)
             s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
             if info.get('floor'):   # floor-standing display: feet on the floor line, at the stage's floor_x (clear of the player on a phone)
@@ -136,6 +136,14 @@ def compose(stage_id, pick, slots, lib, paint=None):
                         cs = cs.resize((max(1, int(ch * cs.width / cs.height)), int(ch)), Image.LANCZOS)
                         cx = x0 + s.width * (0.12 + 0.76 * (j + 0.5) / len(row))
                         place(base, cs, cx - cs.width / 2, y0 + ly * s.height - cs.height + 1, S['wall_small'], g)
+        elif slot == 'feature':   # big-ticket floor item against the left wall, beside the board (phone-safe: clear of the player and inside the 390 crop)
+            a = st['feature']; h = info['h_m'] * a.get('ppm', 0.33) * H; w = h * spr.width / spr.height
+            wm = info.get('w_max', a['w_max'])
+            if w > wm * W: k = wm * W / w; w *= k; h *= k
+            s = spr.resize((int(w), int(h)), Image.LANCZOS); cx = info.get('x', a['x']) * W
+            contact(base, cx, a['y'] * H, s.width * 0.55, 0.6); contact(base, cx, a['y'] * H + 2, s.width * 0.35, 0.5)
+            place(base, s, cx - s.width / 2, a['y'] * H - s.height, S['wall_contact'] if info.get('wall') else None, g)
+            if info.get('glow'): glow(base, {'x': cx / W, 'y': (a['y'] * H - s.height * 0.55) / H, 'd': 0.07}, info['glow'], tuple(info.get('glow_rgb', (255, 214, 150))))
         elif slot in ('plant_floor', 'plant_shelf'):
             a = st[slot]; h = min(info['h_m'] * slots['px_per_m_H'], a['max_h']) * H
             s = spr.resize((int(h * spr.width / spr.height), int(h)), Image.LANCZOS)

@@ -350,5 +350,124 @@
   "file": "lib/hi_wd_clock.webp",
   "name": "Pub Clock",
   "w": 0.07
+ },
+ "ft_pooltable": {
+  "file": "lib/ft_pooltable.webp",
+  "slot": "feature",
+  "h_m": 0.8,
+  "wall": true,
+  "x": 0.31,
+  "w_max": 0.33
+ },
+ "ft_couch": {
+  "file": "lib/ft_couch.webp",
+  "slot": "feature",
+  "h_m": 0.85,
+  "wall": true,
+  "x": 0.31,
+  "w_max": 0.33
+ },
+ "ft_homebar": {
+  "file": "lib/ft_homebar.webp",
+  "slot": "feature",
+  "h_m": 1.4,
+  "wall": true,
+  "x": 0.31,
+  "w_max": 0.33
+ },
+ "ft_tvstand": {
+  "file": "lib/ft_tvstand.webp",
+  "slot": "feature",
+  "h_m": 0.92,
+  "wall": true,
+  "glow": 0.5,
+  "glow_rgb": [
+   120,
+   140,
+   255
+  ],
+  "x": 0.29,
+  "w_max": 0.29
+ },
+ "ft_jukebox": {
+  "file": "lib/ft_jukebox.webp",
+  "slot": "feature",
+  "h_m": 1.55,
+  "wall": true,
+  "glow": 0.7,
+  "glow_rgb": [
+   255,
+   170,
+   80
+  ]
+ },
+ "ft_arcade": {
+  "file": "lib/ft_arcade.webp",
+  "slot": "feature",
+  "h_m": 1.75,
+  "wall": true,
+  "glow": 0.4,
+  "glow_rgb": [
+   90,
+   120,
+   255
+  ]
+ },
+ "ft_pinball": {
+  "file": "lib/ft_pinball.webp",
+  "slot": "feature",
+  "h_m": 1.85,
+  "wall": true,
+  "glow": 0.6,
+  "glow_rgb": [
+   255,
+   150,
+   70
+  ]
+ },
+ "ft_beerfridge": {
+  "file": "lib/ft_beerfridge.webp",
+  "slot": "feature",
+  "h_m": 1.95,
+  "wall": true,
+  "glow": 0.35,
+  "glow_rgb": [
+   230,
+   240,
+   255
+  ]
+ },
+ "ft_trophycab": {
+  "file": "lib/ft_trophycab.webp",
+  "slot": "feature",
+  "h_m": 2.1,
+  "wall": true,
+  "glow": 0.45
+ },
+ "deco_neon_wall": {
+  "file": "lib/deco_neon_wall.webp",
+  "slot": "deco",
+  "w": 0.105,
+  "w_max": 0.105,
+  "glow": 0.9,
+  "glow_rgb": [
+   255,
+   70,
+   70
+  ],
+  "name": "Neon Wall"
+ },
+ "light_stage_truss": {
+  "file": "lib/light_stage_truss.webp",
+  "slot": "light",
+  "mount": "ceiling",
+  "w": 0.25,
+  "glow": 1.0,
+  "name": "Stage Truss"
+ },
+ "oche_pro_stage": {
+  "file": "lib/oche_pro_stage.webp",
+  "slot": "oche",
+  "name": "Pro Stage Oche"
  }
 }
