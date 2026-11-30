@@ -73,3 +73,9 @@ Renders `h_lean.png`, `h_sit.png`; jobs `jobs7.json`; sheets `home-poses-lean-ro
 | `sit` | `[-.2,-.82,.5]`,`[.08,-.15,.98]` / `[.22,-.82,.5]`,`[-.06,-.3,.95]` (forearms on the thighs) | `[-.1,-.2,.97]`,`[-.02,-1,.05]` / `[.12,-.2,.97]`,`[.04,-1,.05]` | stubbie resting on his knee | **only when the player owns `ft_couch`**: perched on its right arm, hips at x .452, y = stage feature.y + .09 − .095; scale so his head is the size it would be at standing height .42; soft foot shadow under the shoes |
 
 Pose choice: `beer` and `cuppa` everywhere; add `lean` to the rotation; use `sit` when the couch is in. Retire Engine's neutral standing stopgap.
+
+## r5 (ChatGPT r4 QA 7.7 FIX-NOW, P1s fixed)
+- **Sit (P1: read as squatting in front of the couch):** he now sits ON the Chesterfield's seat, right of centre, back against the backrest, knees apart, forearms on his thighs, stubbie on his knee. Hips at x .40, y = stage feature.y + .09 − .088 (the seat cushion); head scaled as standing h .42; foot shadow. Pose `sit2` in fx.js, `jobs8.json`.
+- **Couch scale (P1):** ft_couch is 15% bigger: library x .35, w_max .355 (still clear of the plate armchair and the standing spot).
+- **Lean (P1: read as plain standing):** pose `lean3`: hips roll .13 over the right (supporting) leg, which comes in under his centre; the left knee bends out with the toe down; shoulders counter-tilt (spine −.24). Same standard spot.
+- Still only shown as: `sit2` when ft_couch is owned; `lean3` in the standing rotation with beer and cuppa.
