@@ -1,0 +1,386 @@
+{
+ "view": "outside",
+ "stage": 2,
+ "name": "flat",
+ "exclude": [
+  [
+   0.565,
+   0.36,
+   0.68,
+   0.5
+  ]
+ ],
+ "albedo": {
+  "house": null,
+  "path": [
+   205,
+   180,
+   160
+  ]
+ },
+ "plates": {
+  "rundown": "plates/flat_rundown.webp",
+  "bare": "plates/flat_bare.webp"
+ },
+ "jobs": [
+  {
+   "id": "ex_roof",
+   "label": "Fix the roof",
+   "rects": [
+    [
+     0.12,
+     0.14,
+     0.79,
+     0.325
+    ]
+   ]
+  },
+  {
+   "id": "ex_paint",
+   "label": "Repaint the house",
+   "rects": [
+    [
+     0.135,
+     0.3,
+     0.76,
+     0.6
+    ],
+    [
+     0.135,
+     0.58,
+     0.76,
+     0.64
+    ],
+    [
+     0.39,
+     0.6,
+     0.535,
+     0.675
+    ]
+   ],
+   "minus": [
+    [
+     0.553,
+     0.345,
+     0.69,
+     0.52
+    ]
+   ]
+  },
+  {
+   "id": "ex_window",
+   "label": "Fix the window",
+   "rects": [
+    [
+     0.553,
+     0.345,
+     0.69,
+     0.52
+    ]
+   ]
+  },
+  {
+   "id": "ex_garden",
+   "label": "Mow the lawn and dig the beds",
+   "rects": [
+    [
+     0,
+     0.6,
+     1,
+     0.735
+    ]
+   ],
+   "minus": [
+    [
+     0.37,
+     0.6,
+     0.56,
+     0.735
+    ],
+    [
+     0.135,
+     0.58,
+     0.76,
+     0.64
+    ],
+    [
+     0.64,
+     0.58,
+     0.9,
+     0.735
+    ]
+   ]
+  },
+  {
+   "id": "ex_path",
+   "label": "Relay the path",
+   "poly": [
+    [
+     0.395,
+     0.66
+    ],
+    [
+     0.535,
+     0.66
+    ],
+    [
+     0.565,
+     0.74
+    ],
+    [
+     0.37,
+     0.74
+    ]
+   ]
+  },
+  {
+   "id": "ex_fence",
+   "label": "Fix the fence and letterbox",
+   "rects": [
+    [
+     0,
+     0.725,
+     1,
+     0.985
+    ],
+    [
+     0.17,
+     0.6,
+     0.31,
+     0.73
+    ]
+   ]
+  },
+  {
+   "id": "ex_rubbish",
+   "label": "Clear the rubbish",
+   "rects": [
+    [
+     0.64,
+     0.58,
+     0.9,
+     0.735
+    ]
+   ]
+  }
+ ],
+ "slots": {
+  "colour": {
+   "region": [
+    0.143,
+    0.338,
+    0.748,
+    0.6
+   ]
+  },
+  "door": {
+   "rect": [
+    0.405,
+    0.355,
+    0.497,
+    0.612
+   ]
+  },
+  "lights": {
+   "xs": [
+    0.389,
+    0.513
+   ],
+   "y": 0.43,
+   "h": 0.07
+  },
+  "festoon": {
+   "x0": 0.16,
+   "x1": 0.53,
+   "y": 0.335,
+   "h": 0.05
+  },
+  "porch": {
+   "x": 0.26,
+   "feet": 0.628,
+   "h": 0.135
+  },
+  "garden": [
+   {
+    "x0": 0.16,
+    "x1": 0.39,
+    "bottom": 0.678,
+    "h": 0.07
+   },
+   {
+    "x0": 0.54,
+    "x1": 0.735,
+    "bottom": 0.678,
+    "h": 0.07
+   }
+  ],
+  "fence": {
+   "bottom": 0.958,
+   "gate_cx": 0.466
+  },
+  "letterbox": {
+   "x": 0.3,
+   "feet": 0.975,
+   "h": 0.2
+  },
+  "feature": {
+   "x": 0.64,
+   "feet": 0.8
+  },
+  "feature_x": {
+   "ft_flag": 0.09
+  },
+  "path": {
+   "poly": [
+    [
+     0.4,
+     0.66
+    ],
+    [
+     0.535,
+     0.66
+    ],
+    [
+     0.585,
+     0.96
+    ],
+    [
+     0.355,
+     0.96
+    ]
+   ]
+  }
+ },
+ "options": {
+  "colour": [
+   "heritage_sage",
+   "cream",
+   "navy",
+   "charcoal",
+   "terracotta",
+   "duck_egg"
+  ],
+  "path": [
+   "concrete",
+   "brick",
+   "charcoal",
+   "sandstone"
+  ],
+  "door": [
+   "door_villa_white",
+   "door_red",
+   "door_timber",
+   "door_black"
+  ],
+  "fence": [
+   "picket",
+   "slat",
+   "brick",
+   "alu"
+  ],
+  "letterbox": [
+   "lb_classic",
+   "lb_rustic",
+   "lb_modern",
+   "lb_brick"
+  ],
+  "porch": [
+   "porch_wicker",
+   "porch_bench",
+   "porch_sofa",
+   "porch_deck"
+  ],
+  "lights": [
+   "lt_lantern",
+   "lt_brass",
+   "lt_festoon",
+   "lt_solar"
+  ],
+  "garden": [
+   "gd_cottage",
+   "gd_natives",
+   "gd_buxus",
+   "gd_succulent"
+  ],
+  "feature": [
+   "ft_flag",
+   "ft_sign",
+   "ft_bunting",
+   "ft_lamp"
+  ]
+ },
+ "paints": {
+  "heritage_sage": [
+   118,
+   136,
+   104
+  ],
+  "cream": [
+   236,
+   226,
+   200
+  ],
+  "navy": [
+   46,
+   58,
+   86
+  ],
+  "charcoal": [
+   62,
+   64,
+   68
+  ],
+  "terracotta": [
+   176,
+   92,
+   62
+  ],
+  "duck_egg": [
+   160,
+   196,
+   196
+  ]
+ },
+ "path_finishes": {
+  "concrete": null,
+  "brick": [
+   168,
+   86,
+   62
+  ],
+  "charcoal": [
+   118,
+   116,
+   116
+  ],
+  "sandstone": [
+   214,
+   186,
+   140
+  ]
+ },
+ "unlock": {
+  "colour": "ex_paint",
+  "door": "ex_paint",
+  "lights": "ex_paint",
+  "porch": "ex_paint",
+  "garden": "ex_garden",
+  "feature": "ex_garden",
+  "path": "ex_path",
+  "fence": "ex_fence",
+  "letterbox": "ex_fence"
+ },
+ "defaults": {
+  "door": "door_villa_white",
+  "fence": "picket",
+  "letterbox": "lb_classic"
+ },
+ "mask_exclude": [
+  [
+   0.565,
+   0.36,
+   0.68,
+   0.5
+  ]
+ ]
+}

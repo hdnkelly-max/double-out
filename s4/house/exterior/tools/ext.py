@@ -170,3 +170,14 @@ STAGE1 = dict(
         path=dict(poly=[(.40, .66), (.535, .66), (.585, .96), (.355, .96)]),
     ),
 )
+
+import copy as _copy
+STAGE2 = _copy.deepcopy(STAGE1); STAGE2.update(stage=2, name='flat', plates=dict(rundown='flat_rundown.webp', bare='flat_bare.webp'))
+STAGE2['jobs'] = [dict(j) for j in STAGE1['jobs']]
+STAGE2['jobs'][0]['label'] = 'Fix the roof'; STAGE2['jobs'][1]['label'] = 'Repaint the house'
+STAGE2['jobs'][3] = dict(STAGE2['jobs'][3], minus=STAGE2['jobs'][3]['minus'] + [(.64, .58, .9, .735)])
+STAGE2['jobs'].append(dict(id='ex_rubbish', label='Clear the rubbish', rects=[(.64, .58, .9, .735)]))
+STAGE4 = _copy.deepcopy(STAGE3); STAGE4.update(stage=4, name='bungalow', albedo=dict(house=None, path=(205, 180, 160)), plates=dict(rundown='bungalow_rundown.webp', bare='bungalow_bare.webp'))
+for j in STAGE4['jobs']:
+    if j['id'] == 'ex_rubbish': j['rects'] = [(.69, .55, .93, .76)]
+    if j['id'] == 'ex_garden': j['minus'] = [(.37, .595, .56, .735), (.13, .58, .545, .628), (.69, .55, .93, .76)]
