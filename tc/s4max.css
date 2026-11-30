@@ -45,3 +45,22 @@ body.s4maxon #callout,body.s4maxon .tc-maxtxt{visibility:hidden!important}
 @keyframes mxFd{0%,100%{opacity:0}15%,75%{opacity:1}}
 /* the checkout block sits a little lower than the 180 so its tag clears the achievement toast under the header */
 .s4co .mx-nm{top:calc(var(--mx-mid,46%) + 18px)}
+/* #10 '9-darter on': gold, quieter than a 180 (it's a hush, not a roar), then a pill under the header for the third visit */
+.s4n9 .mx-fl{background:radial-gradient(circle at 50% var(--mx-mid,46%),rgba(255,236,170,.6) 0,rgba(214,150,40,.28) 34%,rgba(0,0,0,0) 70%)}
+.s4n9 .mx-nm{top:calc(var(--mx-mid,46%) + 26px)}.s4n9 .mx-nm b{font-size:min(12.5vw,calc(var(--mx-area,60vh) * .15));letter-spacing:.01em;white-space:nowrap}
+.s4n9 .mx-nm .mx-tg{display:block;margin:0 0 .35em;font-size:min(5.6vw,calc(var(--mx-area,60vh) * .055));letter-spacing:.34em;text-indent:.34em;color:#fff3cf;text-shadow:0 2px 0 #4a2a04}
+.s4n9 .mx-nm .mx-lf{display:block;margin-top:.4em;font-size:min(7vw,calc(var(--mx-area,60vh) * .07));letter-spacing:.12em;color:#fff3cf;text-shadow:0 2px 0 #4a2a04,0 0 16px rgba(255,190,60,.8)}
+/* right-hand side, just above the HR chip's row (the top is where achievement toasts land) */
+.s4nine{position:fixed;z-index:8990;right:8px;top:calc(var(--mx-bot,50vh) - 96px);display:flex;align-items:center;gap:10px;padding:5px 8px 5px 14px;border-radius:999px;background:rgba(20,14,4,.9);border:1px solid rgba(255,214,107,.7);box-shadow:0 0 0 0 rgba(255,200,80,.6),0 6px 18px rgba(0,0,0,.45);font-family:var(--display);white-space:nowrap;pointer-events:none;animation:mxNin .3s both,mxNp 1.6s 0.3s infinite}
+.s4nine b{font-size:14px;letter-spacing:.1em;color:#ffe08a;font-weight:700}
+.s4nine span{min-width:46px;text-align:center;padding:2px 10px;border-radius:999px;background:linear-gradient(#ffe39a,#e5a52a);color:#2a1702;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.s4nine.mx-opp{background:rgba(14,18,22,.9);border-color:rgba(200,210,220,.45)}.s4nine.mx-opp b{color:#e6ecf1}.s4nine.mx-opp span{background:linear-gradient(#f4f7fa,#9aa6b1);color:#12171b}
+.s4nine.tick span{animation:mxTk .35s cubic-bezier(.2,.9,.2,1)}
+.s4nine.out{animation:mxNout .35s both}
+body.s4maxon .s4nine{visibility:hidden}
+@keyframes mxNin{0%{opacity:0;transform:translateX(14px)}100%{opacity:1;transform:none}}
+@keyframes mxNout{100%{opacity:0;transform:translateX(10px)}}
+@keyframes mxNp{0%,100%{box-shadow:0 0 0 0 rgba(255,200,80,.55),0 6px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 6px rgba(255,200,80,0),0 6px 18px rgba(0,0,0,.45)}}
+@keyframes mxTk{0%{transform:scale(1.35)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.s4nine,.s4nine.tick span{animation:none}}
+.mx-hide{visibility:hidden!important}
