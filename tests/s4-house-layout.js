@@ -35,7 +35,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       const a = document.querySelectorAll('#rbApp .s4hs-kart.nw').length, pr = document.querySelectorAll('#rbApp .s4hs-kart.pr').length; TOPS_RB.render(); await new Promise(r => setTimeout(r, 600)); const b = document.querySelectorAll('#rbApp .s4hs-kart.nw').length; window.__s4hhCards = o; TOPS_RB.render(); return { a, pr, b }; });
     if (out.glow.a !== 1 || out.glow.pr !== 5 || out.glow.b !== 0) fail.push('new card glow once ' + JSON.stringify(out.glow));
     // the room's own frames: 'Basic black', and the shop's twin (same kit picture) isn't sold
-    out.frames = await p.evaluate(() => { document.querySelector('.s4hh-strip .rn').click(); const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="display"]').click(); const x = S.querySelector('.sl [data-sl="cards"]'); if (x) x.click();
+    out.frames = await p.evaluate(() => { (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())   /* the sheet opens on Repairs while the stage has work */; const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="display"]').click(); const x = S.querySelector('.sl [data-sl="cards"]'); if (x) x.click();
       const own = S.querySelector('.hs-tl.own'), ids = [...S.querySelectorAll('.hs-tl[data-it]')].map(t => t.getAttribute('data-it')).filter(Boolean), C = TOPS_HSLOT.catalogue();
       const twins = ids.filter(id => { const i = C.find(x => x.id === id); return i && (i.kit || i.id) === 'frame_matte_black'; }); document.querySelector('.s4hs-sh .x') && document.querySelector('.s4hs-sh .x').click(); return { own: own && own.getAttribute('aria-label'), twins }; });
     if (!/^Basic black/.test(out.frames.own || '') || out.frames.twins.length) fail.push('frames ' + JSON.stringify(out.frames));
@@ -49,6 +49,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (out.noReno.bank || out.noReno.tier) fail.push('charged without Career’s renovate ' + JSON.stringify(out.noReno));
     out.twice = await p.evaluate(() => { const v = TOPS_HOME.view(career()), nx = v.homes.find(h => h.state === 'next'), t0 = career().home.tier; const t = career().home.tier; TOPS_S4HOUSE.renovate(t); TOPS_S4HOUSE.renovate(t); return career().home.tier - t0; });
     if (out.twice !== 1) fail.push('two calls for one stage renovated ' + out.twice + ' stages');
+    // Hayden 19:18: the exterior never draws the room's slots; Upgrade from Outside goes back Inside first
+    out.ext = await p.evaluate(async () => { const sh = document.querySelector('.s4hs-sh .x'); if (sh) sh.click(); await new Promise(r => setTimeout(r, 300)); TOPS_RB.open('home'); await new Promise(r => setTimeout(r, 600));
+      document.querySelector('#rbApp .s4hh-strip .vw').click(); await new Promise(r => setTimeout(r, 800)); const out0 = !!document.querySelector('#rbApp .s4hh-room.out'), lay0 = document.querySelectorAll('#rbApp .s4hh-room.out .s4hs-lay').length;
+      TOPS_HSLOT.open('cz'); await new Promise(r => setTimeout(r, 400)); const S = document.querySelector('.s4hs-sh'); const t = S && [...S.querySelectorAll('.hs-tl[data-it]')].find(e => e.dataset.it); if (t) t.click(); await new Promise(r => setTimeout(r, 400));
+      const lay1 = document.querySelectorAll('#rbApp .s4hh-room.out .s4hs-lay, #rbApp .s4hh-room.out .s4hs-k').length; if (S) S.querySelector('.x').click(); await new Promise(r => setTimeout(r, 400));
+      document.querySelector('#rbApp .s4hh-strip .rn').click(); await new Promise(r => setTimeout(r, 900)); const inside = !!document.querySelector('#rbApp .s4hh-room.in'), sheet = !!document.querySelector('.s4hs-sh'); const x = document.querySelector('.s4hs-sh .x'); if (x) x.click(); await new Promise(r => setTimeout(r, 300));
+      return { out0, lay0, lay1, inside, sheet }; });
+    if (!out.ext.out0 || out.ext.lay0 || out.ext.lay1 || !out.ext.inside || !out.ext.sheet) fail.push('outside view drew interior slots / Upgrade from outside ' + JSON.stringify(out.ext));
     // Q&D G5: a week with no event at your level is a rest week (not 'nothing you can afford'), with the next event's week
     out.rest = await p.evaluate(async () => { const c = career(), k = c.circuit; c.bank = 50000; k.level = 2; k.week = 2; k.live = null; persist(); const cal = TOPS_CIRCUIT.calendar(k).length, rp = TOPS_CIRCUIT.restPlan(k);
       TOPS_RB.open('home'); TOPS_RB.render(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#rbApp .s4hh-tn'); return { cal, next: rp && rp.next, txt: t ? t.textContent.replace(/\s+/g, ' ').trim() : null }; });

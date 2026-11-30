@@ -22,7 +22,7 @@ if (!fs.existsSync(HI)) { console.log('SKIP s4-house-homecat (tc/homeitems.js no
   try {
     out.cat = await p.evaluate(() => ({ n: TOPS_HOMECAT.length, on: TOPS_HOMECAT.filter(x => x.enabled).length, buy: typeof TOPS_HOME.buyCosmetic }));
     if (!out.cat.on || out.cat.buy !== 'function') fail.push('Career catalogue not live ' + JSON.stringify(out.cat));
-    await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())   /* the sheet opens on Repairs while the stage has work */); await p.waitForTimeout(300);
     await pick('darts', 'surround', null); out.sur = await st();
     const want = await p.evaluate(() => TOPS_HOMECAT.filter(x => x.slot === 'surround' && x.enabled).map(x => x.id));
     if (out.sur.tiles.length !== want.length + 1 || want.some(id => !out.sur.tiles.some(t => t.startsWith(id + ':')))) fail.push('surround tiles ' + JSON.stringify([out.sur.tiles, want]));
