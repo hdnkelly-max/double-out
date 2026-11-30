@@ -1,4 +1,6 @@
-# Season 4 launch-day runbook v2 (Career, 30 Nov). Read with wip/s4/launch-plan.md (v3, ChatGPT 9.3)
+# Season 4 launch-day runbook v3 FINAL (Career, 30 Nov). Read with wip/s4/launch-plan.md (v3, ChatGPT 9.3)
+
+Cards SQL (C1/C2, C, C2R): ChatGPT cards review r2 9.3 SHIP; its two SQL hardening points (clash check, reconcile + freshness) are done.
 
 ChatGPT runbook review: v1 scored 8.8, "approve with amendments; hold migration A until the P1s close". v2 answers them:
 - the no-go rules;
@@ -16,11 +18,27 @@ ChatGPT runbook review: v1 scored 8.8, "approve with amendments; hold migration 
 
 Every live database write goes to the Producer first, with the exact SQL below. Nothing here deletes data. Rollback never drops a Season 4 table and never reopens Season 3.
 
+## What Hayden must OK, and when
+
+Nothing below runs without Hayden's OK, passed on by the Producer with the exact SQL. Nothing has been applied to the live database yet.
+
+| When | Hayden OKs | Who runs it | What it does | Undo |
+|---|---|---|---|---|
+| **Before T-1** | His game4.js launch edit (`wip/s4/game4_launch.patch`) pushed to src | Hayden | Lets the launch build switch Season 4 on; with LAUNCH_ON false the game is exactly today's | Revert the commit |
+| **T-1 (the day before)** | **Migration B** (`sql/s4/B_s4_namespace.sql`) | Producer | Adds the Season 4 tables and functions, unused until launch. Season 3 untouched (block P md5s) | Not needed: additive and unused |
+| **T-1** | **Cards C1** (`sql/s4/C1_cards4_seed.sql`, with B) | Producer | Adds the 60 new cards and 5 sets INERT: nobody can roll, own or complete them yet | Not needed: inert |
+| **T-1** | The Season 3 Hall of Fame rows, player by player (staging copy) | Hayden | Signs off what Season 3's history will say | Fix the rows on staging first |
+| **Launch day, T0** | **Migration A** (`sql/s4/A_close_s3.sql`) | Producer | Closes Season 3 for good, writes the Hall of Fame, state → MAINTENANCE | Forward only (Season 3 never reopens) |
+| **Launch day, ~T+12** | **The switchover**: block V2, `S4_ACTIVE` | Producer | Season 4 opens | Pause (block X) |
+| **Launch day, ~T+13** | **Cards C2** (`sql/s4/C2_cards4_on.sql`) | Producer | The new cards drop in packs (half the rolls within each rarity), the 4 set rewards switch on | Block C2R |
+
+Suggested timing: T-1 the evening before, T0 in an evening window when all five mates can close the app (the Producer posts it). Hayden is the first to play after the switchover (the canary).
+
 ## Who does what
 
 | Who | Job on the day |
 |---|---|
-| **Hayden** | Pushes the game4.js launch edit (`wip/s4/game4_launch.patch`) before the day. Signs off the Season 3 Hall of Fame rows. OKs migration A. Is the canary: plays first. |
+| **Hayden** | Pushes the game4.js launch edit (`wip/s4/game4_launch.patch`) before the day. Signs off the Season 3 Hall of Fame rows. OKs migration B + C1 (T-1), migration A, the switchover and C2 (launch day). Is the canary: plays first. |
 | **Producer** | Calls go / no-go at every gate. Posts the window, the pause and the all-clear to the mates. Runs every live SQL block (or OKs Career to run it). |
 | **Q&D** | Builds and releases the launch release (LAUNCH_ON true) and the maintenance build (TOPS_MAINT=1). Runs the gates. Deploys to main. |
 | **Career** | Prepares the SQL. Runs the read-only checks. Watches every player's init and saves. Raises a rollback when a trigger fires. |
@@ -43,6 +61,7 @@ Every live database write goes to the Producer first, with the exact SQL below. 
 ## The day before (T-1)
 
 1. **Migration B on live** (additive, unused until launch). Producer runs `sql/s4/B_s4_namespace.sql` after the OK. Career posts block P: `S3_ACTIVE`, the S3 functions' md5s unchanged.
+1a. **Cards C1 on live** (same OK, right after B). Producer runs `sql/s4/C1_cards4_seed.sql`. Before that, Career re-runs `python3 tools/cards4-sql.py` and `node tests/s4-cards4-sql.js`: the test fails if the files are stale against today's catalogue, so a card Director holds late can't slip through. C1 checks every Season 4 row against the manifest and rolls back whole on a clash. C2 reconciles to the manifest (held cards off, rewards exact), so it is safe to re-run after a late HOLD. Career then runs block C (read-only): 60 S4 cards, 0 active, 0 rewards; the 144 unchanged.
 2. **Tests green on the pinned release candidate.** The pinned commit is the launch commit, written into the release notes. CI runs the launch tests on Postgres 17, the same as live:
    - s4-launch-sql
    - s4-launch-flag
@@ -56,6 +75,7 @@ Every live database write goes to the Producer first, with the exact SQL below. 
    - s4-launch-maint
    - s4-launch-pause
    - s4-launch-build
+   - s4-cards4-sql (the cards SQL: inert seed, switch-on, a later HOLD reconciled, a clash rolls back, and the files are fresh for today's catalogue)
 3. **Hayden's game4.js edit is on src.** With LAUNCH_ON false the game is exactly today's: s4-launch-flag's "off" rows check this.
 4. **The maintenance build is prebuilt from the pinned commit** (Q&D):
    - Build it: `TOPS_MAINT=1 node build.js`, kept on a wip branch ready to copy to main.
@@ -85,7 +105,8 @@ Every live database write goes to the Producer first, with the exact SQL below. 
 | ~T+5 | Q&D | Release: `tc/launch.js` `LAUNCH_ON = true` (one line, on the pinned commit). Run the gates, then deploy main. | The build gate passes (it refuses LAUNCH_ON without the game4 edit). |
 | ~T+10 | Q&D | Open the site on a phone (a fresh tab). | The menu shows the release version. A plain open shows Season 4. `?s4=0` shows the archive. No maintenance banner. |
 | ~T+12 | Producer | Block V2: `S4_ACTIVE`. | Returns ok. |
-| ~T+15 | **Hayden (canary)** | Open the game. Sign in. Play a match to the end. Make a purchase. Close the app fully, reopen, and check it's all there. | Block W: one `tops_saves_s4` row; `s4_init`, no `s4_init_fail`; `sv` going up; the reload shows the same bank and match. |
+| ~T+13 | Producer | **Cards C2** (`sql/s4/C2_cards4_on.sql`), then Career runs block C again. | 60 active (minus any HOLD), the 4 rewards set, Home Sweet Home none, `_tc_roll` md5 = the tested one. |
+| ~T+15 | **Hayden (canary)** | Open the game. Sign in. Play a match to the end. Make a purchase. Open a pack (a new Season 4 card can show). Close the app fully, reopen, and check it's all there. | Block W: one `tops_saves_s4` row; `s4_init`, no `s4_init_fail`; `sv` going up; the reload shows the same bank and match. |
 | after the canary | The other four, one at a time | Open the game (fresh, app closed first) and check the version in the menu. | Block W after each player: an init, then saves. |
 | T+24 h | Career | Block R (the 24-hour report). | |
 
@@ -102,6 +123,7 @@ The window message and the all-clear both say to close the app fully. Each playe
 | **Data at risk:** any of these: <br>• a Season 4 `sv` goes down <br>• `born4` changes after init <br>• a save holds another account's data <br>• a Season 3 hash differs from the cut-off baseline <br>• V1 finds a missing or extra archive row | Pause at once (block X). Anyone may. |
 | **A broken client:** a blank screen, a crash loop, or a match that won't start, for any player on a current phone. | Pause, then put up the maintenance build. |
 | **Any reproducible init failure** (`s4_init_fail`, or "Can't reach the server" while the database is up) for any player. | Stop the rollout (nobody else opens). Pause if it repeats after one retry. |
+| **Cards wrong** (a pack error, a card with no art, a set reward unlocked without the cards) | Block C2R (cards off; Season 4 keeps running). Fix, then C2 again. |
 | **Any unexplained failed save** (`s4_save_err` that isn't `stale` or `paused`), or a conflict copy for a player using one device. | Stop the rollout. Investigate. Pause if it's not a network blip. |
 
 With five players we watch every account, so one unexplained failure is enough to stop.
@@ -237,3 +259,37 @@ select state from public.tops_season;  -- S4_ACTIVE
 - Init failures.
 - Season 3: the two `_final` hashes equal the V1 cut-off baseline, and the live S3 tables still equal the archive (V1's full joins return 0).
 - Season 4 rows = the players who opened the game, each with an `sv` that only went up.
+
+**C: the cards check (read-only; after C1 and after C2).**
+```sql
+select (select count(*) from tc_cards where set_id like 's4\_%') s4_cards,
+       (select count(*) from tc_cards where set_id like 's4\_%' and active) s4_active,
+       (select count(*) from tc_card_sets where id like 's4\_%' and completion_cosmetic is not null) s4_rewards,
+       (select count(*) from tc_cards where set_id not like 's4\_%') old_cards,       -- 144
+       (select md5(pg_get_functiondef('public._tc_roll(numeric,jsonb)'::regprocedure))) roll_md5;
+-- after C1: 60, 0, 0, 144, the live md5. After C2: 60 (minus HOLD), 60 (minus HOLD), 4, 144, the md5 of C2's function.
+```
+
+**C2R: cards off (live write, Producer OK; anyone may run it when a card bug puts data at risk).** Cards already owned stay owned; packs go back to the 144.
+```sql
+begin;
+update public.tc_cards set active = false where set_id like 's4\_%';
+update public.tc_card_sets set completion_cosmetic = null where id like 's4\_%';
+-- the Season 3 _tc_roll body, as read from live on 30 Nov
+create or replace function public._tc_roll(p_leg numeric, p_odds jsonb) returns text language plpgsql set search_path to 'public' as $function$
+declare r numeric := random(); v_rar text; acc numeric := 0; rest numeric; k text;
+begin
+  if r < p_leg then v_rar := 'legendary';
+  else
+    rest := 1 - (p_odds->>'legendary')::numeric;
+    r := (r - p_leg) / (1 - p_leg) * rest;
+    foreach k in array array['common','uncommon','rare','epic'] loop
+      acc := acc + (p_odds->>k)::numeric;
+      if r < acc then v_rar := k; exit; end if;
+    end loop;
+    v_rar := coalesce(v_rar, 'epic');
+  end if;
+  return (select id from tc_cards where rarity = v_rar and active and not exclusive order by random() limit 1);
+end $function$;
+commit;
+```
