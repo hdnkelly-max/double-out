@@ -1,5 +1,5 @@
 // S4 Big Stage perf (Producer 14:00): under an opaque Big Stage cut the engine scissors out the player-pane rows the cut hides (game4.js paneCover).
-//  usage: node tests/s4-pane-cover.js [dir]. One career match at 390x844 DPR 2 with ?s4=1, a cut forced over the player pane:
+//  usage: [DPR=3] node tests/s4-pane-cover.js [dir]. One career match at 390x844 DPR 2 (or DPR) with ?s4=1, a cut forced over the player pane:
 //   - no cut: the player pane's scissor is its full height
 //   - cut up (full opacity): scissor height = pane - covered + 1 px safety, never 0 (the faceCam pass always runs), the visible strip below the
 //     cut is still drawn: same pixels (within the crowd's idle motion) as with the skip off (TOPS_PANECOVER=0, same page)
@@ -12,7 +12,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
-  const boot = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
+  const boot = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: +(process.env.DPR || 2) }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort()); await p.goto(base + qs, { timeout: 180000 });
     await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API, null, { timeout: 240000 }); await p.waitForTimeout(800);
