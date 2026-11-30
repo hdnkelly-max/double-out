@@ -40,6 +40,8 @@ jobs:
           # every test the branch added, changed or renamed since it left src (not only this push)
           git fetch -q origin src; B=$(git merge-base origin/src HEAD)
           CHANGED=$(git diff --name-only --diff-filter=AMR "$B" HEAD -- 'tests/*.js' | sed 's#^tests/##' | grep -v '^_' || true)
+          # Q&D 23:10 (Producer 23:00): a launch-candidate branch (lc-*) runs the FULL suite, every tests/*.js except _helpers
+          case "${GITHUB_REF_NAME}" in lc-*) CHANGED=$(cd tests && ls *.js | grep -v '^_'); echo "FULL SUITE: $(echo $CHANGED | wc -w) tests";; esac
           ALL=""; for t in $FAST $CHANGED; do [ -f "tests/$t" ] || continue; case " $ALL " in *" $t "*) ;; *) ALL="$ALL $t";; esac; done
           echo "tests:$ALL"
           # longest first onto the least-loaded shard
@@ -53,7 +55,7 @@ jobs:
   fast:
     needs: pick
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 240   # Q&D: 240 for the lc-* full suite (a fast run still ends in minutes)
     container: { image: 'mcr.microsoft.com/playwright:v1.48.2-jammy', options: '--ipc=host' }
     strategy:
       fail-fast: false
