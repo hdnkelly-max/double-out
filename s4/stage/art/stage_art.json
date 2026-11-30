@@ -104,6 +104,146 @@
     0.41
    ],
    "front_rows_y": 1.0
+  },
+  "walkon_regional": {
+   "file": "walkon_regional.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.62
+    ]
+   ],
+   "board": [
+    0.504,
+    0.36
+   ],
+   "mc_spot": [
+    0.61,
+    0.52
+   ],
+   "barrier_top": 0.56,
+   "char_h": 0.26,
+   "rim_rgb": [
+    64,
+    214,
+    204
+   ],
+   "key_rgb": [
+    255,
+    214,
+    160
+   ],
+   "notes": "player_path ends at the foot of the stage steps: stop there, never slide through the steps. char_h is the MC/caller height as a fraction of plate height. A figure on the right of centre is drawn mirrored so its gestures point at the board. Light the figure with key_rgb from the front and rim_rgb behind."
+  },
+  "walkon_tasman": {
+   "file": "walkon_tasman.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.6
+    ]
+   ],
+   "board": [
+    0.5,
+    0.373
+   ],
+   "mc_spot": [
+    0.665,
+    0.52
+   ],
+   "barrier_top": 0.55,
+   "char_h": 0.26,
+   "rim_rgb": [
+    120,
+    200,
+    90
+   ],
+   "key_rgb": [
+    255,
+    226,
+    170
+   ],
+   "notes": "player_path ends at the foot of the stage steps: stop there, never slide through the steps. char_h is the MC/caller height as a fraction of plate height. A figure on the right of centre is drawn mirrored so its gestures point at the board. Light the figure with key_rgb from the front and rim_rgb behind."
+  },
+  "walkon_tour": {
+   "file": "walkon_tour.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.62
+    ]
+   ],
+   "board": [
+    0.5,
+    0.36
+   ],
+   "mc_spot": [
+    0.37,
+    0.525
+   ],
+   "barrier_top": 0.55,
+   "caller_spot": [
+    0.63,
+    0.525
+   ],
+   "char_h": 0.26,
+   "rim_rgb": [
+    255,
+    60,
+    60
+   ],
+   "key_rgb": [
+    255,
+    220,
+    200
+   ],
+   "notes": "player_path ends at the foot of the stage steps: stop there, never slide through the steps. char_h is the MC/caller height as a fraction of plate height. A figure on the right of centre is drawn mirrored so its gestures point at the board. Light the figure with key_rgb from the front and rim_rgb behind."
+  },
+  "walkon_club": {
+   "file": "walkon_club.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.66
+    ]
+   ],
+   "board": [
+    0.504,
+    0.272
+   ],
+   "note": "No MC at club level: the club secretary line is text only"
   }
  },
  "mc": {
@@ -199,5 +339,79 @@
    "palace"
   ],
   "note": "Pub and club have no MC: the barman or club secretary line is text only"
+ },
+ "caller": {
+  "atlas": "caller.webp",
+  "size": [
+   1024,
+   512
+  ],
+  "poses": {
+   "caller_neutral": {
+    "px": [
+     0,
+     0,
+     143,
+     360
+    ],
+    "uv": [
+     0.0,
+     0.29688,
+     0.13965,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "caller_announce": {
+    "px": [
+     149,
+     0,
+     208,
+     360
+    ],
+    "uv": [
+     0.14551,
+     0.29688,
+     0.20312,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "caller_gameshot": {
+    "px": [
+     363,
+     0,
+     247,
+     360
+    ],
+    "uv": [
+     0.35449,
+     0.29688,
+     0.24121,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   }
+  },
+  "use": {
+   "caller_neutral": "idle on the right of the stage, between legs",
+   "caller_announce": "calls the score and \"Game on\"",
+   "caller_gameshot": "\"Game shot\" and leg or match won"
+  },
+  "levels": [
+   "tour",
+   "palace"
+  ],
+  "note": "Stands on the plate caller_spot (right of centre, mirrored, char_h tall) for the whole match; the MC uses mc_spot. Below Pro Tour there is no caller: the MC calls. Pub and club have neither.",
+  "flip_when_right": true
  }
 }

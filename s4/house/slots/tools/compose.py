@@ -120,8 +120,9 @@ def compose(stage_id, pick, slots, lib, paint=None):
             a = st[slot]; w = info.get('w', a['w']) * W
             s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             x0, y0 = a['x'] * W - s.width / 2, a['y'] * H - s.height / 2
-            if info.get('floor'):   # floor-standing display: feet on the floor line
-                y0 = st['plant_floor']['y'] * H - s.height; contact(base, a['x'] * W, st['plant_floor']['y'] * H, s.width * 0.9, 0.5)
+            if info.get('floor'):   # floor-standing display: feet on the floor line, at the stage's floor_x (clear of the player on a phone)
+                fx = a.get('floor_x', a['x']) * W; x0 = fx - s.width / 2
+                y0 = st['plant_floor']['y'] * H - s.height; contact(base, fx, st['plant_floor']['y'] * H, s.width * 0.9, 0.5)
             if slot == 'trophy': place(base, shadow(s, 1.2, .5), x0 + 2, y0 + 3)
             place(base, s, x0, y0, S['wall'] if slot == 'trophy' else S['wall_small'], None if info.get('glow') else g)
             if info.get('glow'): glow(base, {'x': a['x'], 'y': a['y'], 'd': info['w'] * 1.6}, info['glow'], info.get('glow_rgb', (255, 214, 150)))
