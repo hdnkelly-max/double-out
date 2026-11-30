@@ -75,18 +75,36 @@
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
       <button class="s4p-go" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
   }
+  /* set 5 carried over (Q&D 4.59): the once-a-year Trans-Tasman night in its own voice: gold ONCE A YEAR · BRISBANE tag, the selling line,
+     the green-and-gold Brisbane oche art */
+  const isTT = e => e && (e.id === 'tt_bne' || /^Trans-Tasman Championship$/i.test(e.n || ''));
+  const TT_ART = 'background-image:url(s3/plates/tt_oche.webp)';
   function posterHero(c, C, A, e) {
     const L = C.LEVELS[e.level], win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W'), fmt = e.kind === 'groupko' ? `Groups, then last ${e.size / 2}` : `${e.size}-player knockout`;
-    const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight';
-    return `<article class="s4p-hero" style="${esc(A.by[e.id] || A.lvArt(e.level) || A.lv)}"><div class="sh"></div>
-      <div class="top"><span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span></div>
-      <h2 class="evn">${esc(e.n)}</h2><span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
+    const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight', tt = isTT(e);
+    return `<article class="s4p-hero${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || A.lv)}"><div class="sh"></div>
+      <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
+      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
       ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book it</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;
   }
+  /* set 5 carried over (Q&D 4.59): waiting for Q-School is a Q-School poster: art, the week, ONE TOUR CARD, the facts, what you have
+     against the trip, and the game's own way on (Back to the DPNZ Tour), all in the first view */
+  function qsHero(c, C, pl) {
+    const ev = C.eventOf && C.eventOf('qschool'), wk = pl.qsWeek, now = c.week || 0, cost = ev ? (ev.entry || 0) + (ev.travel || 0) : 0, bank = c.bank || 0, togo = Math.max(0, cost - bank), pc = cost ? Math.min(100, bank / cost * 100) : 0;
+    const pts = pl.carry + ' point' + (pl.carry === 1 ? '' : 's') + ' carry over';
+    return `<article class="s4p-hero rest qs s3-restback s5qs" data-s5="1" style="background-image:url(assets/cards/art/rd_qschool.webp)"><div class="sh"></div>
+      <div class="top"><span class="tag">Week ${wk}${wk > now ? ' · in ' + (wk - now) + ' week' + (wk - now === 1 ? '' : 's') : ''}</span>${ev && ev.where ? `<span class="at">${esc(ev.where)}</span>` : ''}</div>
+      <h2 class="evn">Q-School <em>One Tour Card.</em></h2>
+      <div class="kv"><div><b>Tour Card</b><small>semi-final or better</small></div><div><b>Your level</b><small>field to match</small></div>${cost ? `<div><b>${money(cost)}</b><small>trip with travel</small></div>` : ''}</div>
+      ${cost ? `<div class="qsv"><span>You have ${money(bank)} in the tour budget</span><b>${togo ? money(togo) + ' to go' : 'Covered'}</b></div><div class="qsbar"><i style="width:${pc.toFixed(0)}%"></i></div>` : ''}
+      <button class="s4p-go" type="button" data-s3="rest"><b>Back to the DPNZ Tour</b><small>Q-School place kept · ${pts}</small></button>
+      <span class="fmt">Optional. The DPNZ Tour runs every week while you wait.</span></article>`;
+  }
   function restHero(c, C, A) {
     const L = C.LEVELS[c.level], nx = C.nextEventWeek ? C.nextEventWeek(c) : null, pl = C.restPlan ? C.restPlan(c) : null;
+    if (pl && pl.back === 'dpnz' && pl.why === 'qschool') return qsHero(c, C, pl);
     if (pl && pl.back === 'dpnz') { const qs = pl.why === 'qschool';
       return `<article class="s4p-hero rest" style="${esc(A.lv)}"><div class="sh"></div><div class="top"><span class="tag">${qs ? 'Q-School is next' : 'Season over here'}</span></div>
         <h2 class="evn">${qs ? 'Wait on the DPNZ Tour' : 'Back to the DPNZ Tour'}</h2><span class="fmt">${qs ? `Q-School is in week ${pl.qsWeek}. Your place is kept.` : `Nothing left on at the ${esc(C.LEVELS[pl.fromLevel].n)}.`} ${pl.carry} point${pl.carry === 1 ? '' : 's'} carry over.</span>
@@ -108,7 +126,8 @@
   }
   function mini(c, C, A, e) {
     const win = C.prizeFor(e, 'W');
-    return `<article class="s4p-mini" style="${esc(A.by[e.id] || A.lvArt(e.level) || '')}"><div class="sh"></div><span class="tg">${e.jump ? 'Move up' : e.card ? 'Tour Card' : esc(e.where || '')}</span><b class="n">${esc(e.n)}</b>
+    const tt = isTT(e);
+    return `<article class="s4p-mini${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || '')}"><div class="sh"></div><span class="tg${tt ? ' s5gold' : ''}">${tt ? 'Once a year · Brisbane' : e.jump ? 'Move up' : e.card ? 'Tour Card' : esc(e.where || '')}</span><b class="n">${esc(e.n)}</b>
       <span class="m"><b>${e.card ? 'Card' : money(win)}</b>${C.pointsFor(e, 'W') ? ' · ' + C.pointsFor(e, 'W') + ' pts' : ''} · ${e.funded && !e.cost ? 'paid' : money(e.cost) + ' in'}</span>
       ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
   }
@@ -140,7 +159,7 @@
       if (c.live) body = heroLive(c, C, A);
       else if (!cal.length) body = restHero(c, C, A);
       else if (C.broke(c)) body = brokeHero(c, C, A) + `<div class="s4p-sh">On this week</div><div class="s4p-rail">${cal.map(e => mini(c, C, A, e)).join('')}</div>`;
-      else { const pick = cal.find(e => e.id === A.recId) || cal.find(e => e.canAfford && (e.jump || e.card)) || cal.find(e => e.canAfford) || cal[0], rest = cal.filter(e => e !== pick);
+      else { const pick = cal.find(e => isTT(e) && e.canAfford) || cal.find(e => e.id === A.recId) || cal.find(e => e.canAfford && (e.jump || e.card)) || cal.find(e => e.canAfford) || cal[0], rest = cal.filter(e => e !== pick);
         body = posterHero(c, C, A, pick) + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
     }
     LOG('s4_phone_view', { sub: SUB, live: !!c.live, lv: c.level });
