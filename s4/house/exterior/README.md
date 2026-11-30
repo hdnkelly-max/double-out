@@ -32,3 +32,8 @@ Stage 3 (villa) is done first. Stages 1, 2 and 4 follow the same format.
 - Feature: ft_flag (left lawn), ft_sign, ft_bunting, ft_lamp (right lawn).
 
 Career: ids are placeholders; reconcile with the job/price list.
+
+## Fix-forward r1 (ChatGPT 8.8 KEEP SHIPPED, 20:25)
+- P1 porch furniture floated: feet now .62 on the deck front, stronger double contact shadow, and a soft cast shadow on the weatherboards behind (sprite silhouette, +10,-6 px, blur 7, 42%).
+- P1 window went dark with navy: the house-colour mask now excludes the window glass (`mask_exclude`).
+- P2: fences and gates get a warm grade (R×.97, G×.92, B×.82); garden beds denser (second mirrored pass) and lower (h .088) so the deck edge stays visible; stronger ground shadows under the yard features and letterbox.
