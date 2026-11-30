@@ -19,7 +19,7 @@
    (TOPS_LAUNCH.setWho, called by tc/rollover.js when an account signs in), so one account's career is never written into another's. */
 (function () {
   'use strict';
-  const LAUNCH_ON = false;   // launch day: true (Q&D, one line)
+  const LAUNCH_ON = true;   // launch day: true (Q&D, one line)
   const STAGING = false;     // build.js sets true only for TOPS_GAME4_LAUNCH=1 builds
   const MAINT = false;       // build.js sets true only for TOPS_MAINT=1 builds (the maintenance build)
   let on = LAUNCH_ON || MAINT;
