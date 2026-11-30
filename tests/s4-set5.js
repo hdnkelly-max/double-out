@@ -17,7 +17,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.TOPS_RB && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1200); return { ctx, p }; };
   const career = (p, o = {}) => p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now(); const c = career(); c.bank = o.bank; if (o.level != null) { const k = c.circuit; c.tier = o.level; k.level = o.level; k.week = o.week || 1; k.grants = { [o.level]: 1 }; k.bank = o.bank; k.card = false; } persist(); $('login').hidden = true; showHub('play'); }, o)
     .then(() => p.waitForTimeout(1600)).then(() => p.evaluate(() => { try { TOPS_TOWNVIEW.close('test'); } catch (e) {} try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Sheet').forEach(e => e.remove()); }));
-  const wide = p => p.evaluate(() => [...document.querySelectorAll('.s4s5 *, .s5cmp *, .s5qs *')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
+  const wide = p => p.evaluate(() => [...document.querySelectorAll('.s4s5 *, .s5cmp *, .s5qs *')].filter(e => !e.closest('[aria-hidden="true"]')).filter(e => { const q = e.getBoundingClientRect();   /* decorative (aria-hidden: the promotion's rays and sting bar) may bleed off */ return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
 
   for (const [W, H] of [[390, 844], [360, 740]]) { let { ctx, p } = await open(W, H); const o = out[W] = {};
     // money match
@@ -43,6 +43,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.wideCmp = await wide(p); if (o.wideCmp.length) fail.push(W + ' compare wider than the screen ' + o.wideCmp);
     // promotion
     await career(p, { bank: 60, level: 1, week: 3 }); await p.evaluate(() => { const c = career().circuit; localStorage.setItem('tops_s3_seen', JSON.stringify({ h: (c.history || []).length, lv: 0, r: -1, id: '', g: 0 })); TOPS_RB.open('circuit'); }); await p.waitForTimeout(1500);
+    for (let i = 0; i < 30 && !(await p.evaluate(() => { const d = document.getElementById('s3Sheet'); return !d || !d.classList.contains('s4pm') || d.classList.contains('s4pm-end'); })); i++) await p.waitForTimeout(100);   /* s4promo's sting plays first (~1.8 s) */
     o.promo = await p.evaluate(() => { const d = document.getElementById('s3Sheet'); return d ? { s5: d.classList.contains('s5promo'), txt: d.innerText, now: (d.querySelector('.lad .now') || {}).textContent, body: d.parentElement === document.body } : null; });
     if (!o.promo || !o.promo.s5 || !/UP TO/.test(o.promo.txt) || !/THE CLUB/.test(o.promo.txt) || o.promo.now !== 'Club' || !/\+\$60/.test(o.promo.txt)) fail.push(W + ' promotion ' + JSON.stringify(o.promo && Object.assign({}, o.promo, { txt: o.promo.txt.slice(0, 120) })));
     o.widePromo = await wide(p); if (o.widePromo.length) fail.push(W + ' promotion wider than the screen ' + o.widePromo);
