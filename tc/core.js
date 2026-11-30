@@ -924,8 +924,8 @@
     const L = save.look || {}, title = L.title && D.COS[L.title], song = (window.TOPS_walk && save.walkon && TOPS_walk.WALK.find(w => w.id === save.walkon)) || null;
     /* Hayden 30 Nov (playtest): 'a bit fast': 4.8 s -> 6.5 s (35 % slower), the walk eased in and out below. The name is the one the match
        and the score bug use (S.p[0]); save.name can be empty for a player whose name lives on the match, which showed 'YOU'. */
-    const myName = (() => { try { const p = S && S.p && S.p[0]; const n = p && (p.disp || p.name); if (n && !/^you$/i.test(n)) return n; } catch (e) {} return save.name || 'You'; })();
-    WK = { t0: performance.now() + 300, dur: 6500, fx: cel.walkon || null, fired: false, name: myName };
+    const myName = (() => { if (!window.TOPS_S4FLAG) return save.name || 'You'; try { const p = S && S.p && S.p[0]; const n = p && (p.disp || p.name); if (n && !/^you$/i.test(n)) return n; } catch (e) {} return save.name || 'You'; })();
+    WK = { t0: performance.now() + 300, dur: window.TOPS_S4FLAG ? 6500 : 4800,   /* Q&D: the slower walk-on is S4-preview only (flag off = as before) */ fx: cel.walkon || null, fired: false, name: myName };
     window.TOPS_WALKFULL = true; document.body.classList.add('tc-walking');
     const ov = document.createElement('div'); ov.id = 'tcWalk';
     ov.innerHTML = `<div class="tc-wk-bars"></div><div class="tc-wk-ban"><small>Now walking on</small><b>${esc(WK.name)}</b>${title ? `<em>${esc(title.n)}</em>` : ''}${song && song.id !== 'off' ? `<span>♪ ${esc(song.n)}</span>` : ''}</div><div class="tc-wk-skip">Tap to skip</div>`;
@@ -1045,10 +1045,10 @@
       walkInsertEnd(WK); WK = null; walkEnd(); return null;
     }
     // timeline (ChatGPT review 3): 0–1.4 s entrance, 1.4–2.4 s tracking close-up, cut to the oche, lightning ≈2.9 s, hero hold
-    const e = Math.min(1, k / WA), ease = e * e * (3 - 2 * e);   /* ease in and out (was ease-out only: a fast start) */
+    const e = Math.min(1, k / WA), ease = window.TOPS_S4FLAG ? e * e * (3 - 2 * e) : 1 - Math.pow(1 - e, 2.2);   /* ease in and out (was ease-out only: a fast start) */
     /* the stride follows the pace: the in-place walk clip slows into the start and the stop, so the feet don't skate (4800/6500 = the
        old clip rate at the old pace; the ease's speed is 6e(1-e), held between .55 and 1.35 of that) */
-    if (WK.act && e < 1) try { WK.act.timeScale = .74 * Math.max(.55, Math.min(1.35, 6 * e * (1 - e))); } catch (x) {}
+    if (window.TOPS_S4FLAG && WK.act && e < 1) try { WK.act.timeScale = .74 * Math.max(.55, Math.min(1.35, 6 * e * (1 - e))); } catch (x) {}
     me.position.lerpVectors(WK.start, WK.home, ease); WK.pos = me.position.clone();
     const dir = new T3().subVectors(WK.home, WK.start), face = Math.atan2(dir.x, dir.z) + Math.PI;
     const atOche = Math.atan2(WK.fwd.x, WK.fwd.z) + Math.PI;   // square to the board for the hero shot; the game's own stance returns at the end
