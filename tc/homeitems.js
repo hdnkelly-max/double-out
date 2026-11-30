@@ -52,7 +52,37 @@
       ['fu_none', 'Nothing here', 0, 0], ['bt_fridge', 'Beer fridge', 200, 1, false, 'statement'], ['bt_couch', 'Leather couch', 600, 2, false, 'statement'], ['bt_bar', 'Home bar with taps', 10000, 4, false, 'statement'] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
       ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 180, 1],
-      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 1500, 3, false, 'statement'], ['bt_neon', 'Neon wall', 900, 3, false, 'statement'], ['bt_videowall', 'Video wall', 22000, 5, false, 'statement'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 1500, 3, false, 'statement'], ['bt_neon', 'Neon wall', 900, 3, false, 'statement'], ['bt_videowall', 'Video wall', 22000, 5, false, 'statement'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] },
+    /* OUTSIDE (Producer 19:17, Hayden: 'outside fixes and renovation and customisation options too'): the same shape with view 'outside',
+       9 slots (x_*) drawn on Director's exterior plates; each slot's first item is the stage's own look. Prices by impact like inside
+       (finishing touch 0.5-1 good night, noticeable 1-2, statement 3-6). Hidden until Director's art lands. */
+    { cat: 'x_colour', n: 'House colour', slot: 'x_colour', view: 'outside', items: [
+      ['xc_asis', 'As it came', 0, 0], ['xc_white', 'Weatherboard white', 40, 0, false], ['xc_sage', 'Heritage sage', 60, 1, false], ['xc_navy', 'Deep navy', 150, 2, false],
+      ['xc_charcoal', 'Charcoal, lime trim', 600, 3, false] ] },
+    { cat: 'x_door', n: 'Front door', slot: 'x_door', view: 'outside', items: [
+      ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0, false], ['xd_rimu', 'Rimu door', 150, 2, false], ['xd_dart', 'Door with a dartboard knocker', 300, 2, false],
+      ['xd_pivot', 'Glass pivot door', 2500, 4, false] ] },
+    { cat: 'x_fence', n: 'Fence and gate', slot: 'x_fence', view: 'outside', items: [
+      ['xf_asis', 'The old fence', 0, 0], ['xf_picket', 'White picket fence', 40, 0, false], ['xf_paling', 'Paling fence', 70, 1, false], ['xf_slat', 'Horizontal slat fence', 700, 3, false],
+      ['xf_gates', 'Electric gates', 15000, 5, false, 'statement'] ] },
+    { cat: 'x_letterbox', n: 'Letterbox', slot: 'x_letterbox', view: 'outside', items: [
+      ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_drum', 'Paint-tin letterbox', 10, 0, false], ['xl_dart', 'Dartboard letterbox', 50, 1, false], ['xl_steel', 'Steel post letterbox', 150, 2, false],
+      ['xl_brick', 'Brick pillar letterbox', 500, 3, false] ] },
+    { cat: 'x_garden', n: 'Garden', slot: 'x_garden', view: 'outside', items: [
+      ['xg_asis', 'Bare ground', 0, 0], ['xg_flax', 'Flax border', 20, 0, false], ['xg_vege', 'Vege patch', 40, 0, false], ['xg_lawn', 'Striped lawn', 250, 2, false],
+      ['xg_pohutu', 'Pōhutukawa tree', 600, 3, false], ['xg_nikau', 'Nīkau palm garden', 2000, 4, false] ] },
+    { cat: 'x_path', n: 'Path', slot: 'x_path', view: 'outside', items: [
+      ['xp_asis', 'Dirt track', 0, 0], ['xp_gravel', 'Gravel path', 25, 0, false], ['xp_pavers', 'Concrete pavers', 50, 1, false], ['xp_board', 'Timber boardwalk', 500, 3, false],
+      ['xp_stone', 'Stone path, lit edges', 5000, 5, false] ] },
+    { cat: 'x_porch', n: 'Porch', slot: 'x_porch', view: 'outside', items: [
+      ['xo_asis', 'Nothing out front', 0, 0], ['xo_chilly', 'Camp chair and chilly bin', 15, 0, false], ['xo_bench', 'Outdoor bench', 120, 1, false], ['xo_bbq', 'BBQ', 400, 2, false],
+      ['xo_firepit', 'Fire pit', 1200, 3, false, 'statement'], ['xo_lounge', 'Outdoor lounge', 4000, 4, false, 'statement'] ] },
+    { cat: 'x_lights', n: 'Outdoor lights', slot: 'x_lights', view: 'outside', items: [
+      ['xi_asis', 'No lights', 0, 0], ['xi_bulb', 'Porch bulb', 10, 0, false], ['xi_festoon', 'Festoon lights', 90, 1, false], ['xi_spots', 'Garden spotlights', 700, 3, false],
+      ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
+    { cat: 'x_flag', n: 'Flag and sign', slot: 'x_flag', view: 'outside', items: [
+      ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted "Oche" sign', 25, 0, false], ['xs_flag', 'TOPS flag on a pole', 60, 1, false], ['xs_banner', 'Club banner', 250, 2, false],
+      ['xs_neon', 'Neon TOPS sign', 1500, 4, false, 'statement'] ] },
   ];
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
      [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
@@ -70,7 +100,7 @@
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null, view: C.view || 'inside' });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -120,15 +150,17 @@
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
     if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
-    const g = gateOf(c, x), gp = g ? g.price : 0; if (g && g.id && !(opt && opt.fix)) return { ok: false, needsFix: g.id, fixJobs: g.jobs, fixPrice: gp, why: g.n + ' first (' + money(gp) + ')' };
-    const price = x.price + gp, spend = Math.floor(c.bank) - r.rs;
+    const g = gateOf(c, x), gp = g ? g.price : 0, rep = !!(g && g.replaces && g.id);   // rep: this item IS the fix (a new fence, a new path): the greater, not both
+    if (g && g.id && !rep && !(opt && opt.fix)) return { ok: false, needsFix: g.id, fixJobs: g.jobs, fixPrice: gp, why: g.n + ' first (' + money(gp) + ')' };
+    const price = rep ? Math.max(x.price, gp) : x.price + gp, spend = Math.floor(c.bank) - r.rs;
     if (spend < price) return { ok: false, short: true, need: price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
-    if (g && g.jobs) for (const j of g.jobs) { const f = H().repair(c, j, opt); if (!f.ok) return f; }
-    if (spend - gp < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
+    if (g && g.jobs && !rep) for (const j of g.jobs) { const f = H().repair(c, j, opt); if (!f.ok) return f; }
+    const itemCharge = rep ? price : x.price;
+    if (spend - (rep ? 0 : gp) < itemCharge) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
-    c.bank -= x.price; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
-    if (g && g.paints) H().paintDone(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
-    return { ok: true, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+    c.bank -= itemCharge; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: itemCharge, item: x.id });
+    if (rep) g.jobs.forEach(j => H().resolve(c, j)); if (g && g.paints) H().resolve(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
+    return { ok: true, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
@@ -139,10 +171,10 @@
   function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
-    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: on(h, C.slot),
+    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === opt.view).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
       items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
-          fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price + ((!o && gateOf(c, x)) ? gateOf(c, x).price : 0), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
+          fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
   const scene = c => { const h = stateOf(c); return Object.fromEntries(ALLSLOTS.map(s => { const x = BY[on(h, s)]; return [s, (x && hasArt(x) ? x : BY[DEFAULT[s]]).asset]; })); };   // art pulled: the default shows, ownership kept
   // a reward item (a card set's prize): owned for free, once; never sold
@@ -152,7 +184,7 @@
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
+    category: x.cat, view: x.view, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
