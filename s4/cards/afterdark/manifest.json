@@ -1,0 +1,90 @@
+{
+ "set": "s4_after_dark",
+ "size": "700x1050",
+ "cards": [
+  {
+   "no": 205,
+   "id": "ad_doubletop",
+   "name": "Double Top",
+   "rarity": "common",
+   "art": "s4/cards/afterdark/ad_doubletop.webp"
+  },
+  {
+   "no": 206,
+   "id": "ad_mankini",
+   "name": "Mankini Walk-On",
+   "rarity": "common",
+   "art": "s4/cards/afterdark/ad_mankini.webp"
+  },
+  {
+   "no": 207,
+   "id": "ad_walkofshame",
+   "name": "Walk of Shame",
+   "rarity": "common",
+   "art": "s4/cards/afterdark/ad_walkofshame.webp"
+  },
+  {
+   "no": 208,
+   "id": "ad_shaftpolish",
+   "name": "Shaft Polish",
+   "rarity": "common",
+   "art": "s4/cards/afterdark/ad_shaftpolish.webp"
+  },
+  {
+   "no": 209,
+   "id": "ad_stripdarts",
+   "name": "Strip Darts",
+   "rarity": "common",
+   "art": "s4/cards/afterdark/ad_stripdarts.webp"
+  },
+  {
+   "no": 210,
+   "id": "ad_hottub",
+   "name": "Hot Tub Time",
+   "rarity": "uncommon",
+   "art": "s4/cards/afterdark/ad_hottub.webp"
+  },
+  {
+   "no": 211,
+   "id": "ad_lostproperty",
+   "name": "Lost Property",
+   "rarity": "uncommon",
+   "art": "s4/cards/afterdark/ad_lostproperty.webp"
+  },
+  {
+   "no": 212,
+   "id": "ad_budgie",
+   "name": "Budgie Smugglers",
+   "rarity": "uncommon",
+   "art": "s4/cards/afterdark/ad_budgie.webp"
+  },
+  {
+   "no": 213,
+   "id": "ad_streaker",
+   "name": "The Streaker",
+   "rarity": "rare",
+   "art": "s4/cards/afterdark/ad_streaker.webp"
+  },
+  {
+   "no": 214,
+   "id": "ad_ladiesnight",
+   "name": "Ladies' Night",
+   "rarity": "rare",
+   "art": "s4/cards/afterdark/ad_ladiesnight.webp"
+  },
+  {
+   "no": 215,
+   "id": "ad_room180",
+   "name": "Room 180",
+   "rarity": "epic",
+   "art": "s4/cards/afterdark/ad_room180.webp"
+  },
+  {
+   "no": 216,
+   "id": "ad_hitthespot",
+   "name": "Hit the Spot",
+   "rarity": "legendary",
+   "art": "s4/cards/afterdark/ad_hitthespot.webp"
+  }
+ ]
+}
