@@ -50,10 +50,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
         save.name = 'You'; delete save.s4nameFrom; NET.user = null; const none = TOPS_S4NAME.adopt(); const n0 = save.name;   /* not signed in: nothing */
         NET.user = { id: 'u1' }; save.cloudUser = { id: 'u2', name: 'Other' }; TOPS_S4NAME.adopt(); const other = save.name;     /* another account's save: nothing */
         save.cloudUser = { id: 'u1', name: 'Hayden' }; TOPS_S4NAME.adopt(); TOPS_RB.render(); const h1 = (document.getElementById('rbName') || {}).textContent;
-        save.name = 'You'; TOPS_S4NAME.adopt(); const again = save.name;                                                           /* renamed to You afterwards: kept */
+        save.name = 'You'; TOPS_S4NAME.adopt(); const again = save.name;                                                           /* renamed to You afterwards: taken again (Producer 20:03, Experience: no once-only guard, YOU never comes back) */
         save.name = 'Kelz'; delete save.s4nameFrom; TOPS_S4NAME.adopt(); const typed = save.name;
         window.netUserName = keep; NET.user = ku; save.cloudUser = kc; return { n0, other, name: h1, again, typed }; });
-      if (o.name.n0 !== 'You' || o.name.other !== 'You' || o.name.name !== 'Hayden' || o.name.again !== 'You' || o.name.typed !== 'Kelz') fail.push('name ' + JSON.stringify(o.name)); }
+      if (o.name.n0 !== 'You' || o.name.other !== 'You' || o.name.name !== 'Hayden' || o.name.again !== 'Hayden' || o.name.typed !== 'Kelz') fail.push('name ' + JSON.stringify(o.name)); }
     if (pe.length) fail.push(W + ' page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close(); if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS s4-house-frame');
 })();

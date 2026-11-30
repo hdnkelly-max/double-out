@@ -32,7 +32,7 @@
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['frames', 'Card frames'], ['trophy', 'Trophy display']]]];
   const GROUPS_KIT = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
-    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
+    ['decor', 'Decor', [['room_style', 'Room style'], ['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
   /* Hayden 19:18: the outside gets its own layer set (same system, one saved house state). Seams, so Career's exterior catalogue and Director's
@@ -77,7 +77,15 @@
     { id: 'tro_glass', slot: 'trophy', name: 'Glass cabinet', price: 300, minStage: 4, look: { k: 'glass' } }];
   // Career's fields (ChatGPT r1): id (never reused), slot, name, price, minStage, asset, category, sortOrder, enabled (false = hidden from the
   // sheet; anything already bought stays owned, and an item with no art just leaves the room's own look)
-  const allItems = () => { const C = window.TOPS_HOMECAT; return Array.isArray(C) && C.length ? C : KIT ? kitCat() : PH; };
+  /* ROOM STYLES (Director H6, dir-s4-art s4/house/slots/styles/): an alternate finished room per stage, the whole plate, once every inside
+     repair is done; it carries its own finish, so paint steps aside while one is on. Career's catalogue items for slot 'room_style' (their
+     id or kit = Director's style id) are bought and saved like any item; until Career adds them, Director's styles show as try-on tiles
+     ('In the shop soon'): you can see them in your room, nothing is charged or saved. */
+  const styleList = t => (KIT && KIT.styles && KIT.styles[String((t | 0) + 1)]) || [];
+  const STY_TRY = () => { const out = []; if (!KIT || !KIT.styles) return out; Object.entries(KIT.styles).forEach(([k, L]) => L.forEach(x => { if (x.id !== 'st_default') out.push({ id: x.id, slot: 'room_style', name: x.label, price: 0, minStage: +k, kit: x.id, preview: 1, stage: +k - 1 }); })); return out; };
+  const allItems = () => { const C = window.TOPS_HOMECAT; const base = Array.isArray(C) && C.length ? C : KIT ? kitCat() : PH; return base.some(x => x.slot === 'room_style') ? base : base.concat(STY_TRY()); };
+  function styleOf(t, eq) { const it = eq && eq.room_style && itemOf(eq.room_style); if (!it) return null; const id = it.kit || it.id; return styleList(t).find(x => x.id === id && x.id !== 'st_default') || null; }
+  const styleReady = t => t !== tierNow() || !openRepairs().length;
   const catalogue = () => allItems().filter(x => x && x.enabled !== false);
 
   /* ---------- Director's slot kit (dir-s4-art s4/house/slots, built by tools/house/slots_build.py into s3/town/art/home/slots) ----------
@@ -224,6 +232,7 @@
           if (pl && pl.dataset.want === key) { pl.src = COMP[key].url; LASTP[t] = COMP[key].url; } }, 'image/webp', .92); }).catch(() => { delete COMP[key]; }); }
     return { key, url: null }; }
   function plate(id, t, eq) { loadKit(); const st = kstage(t); if (!st) return null; eq = eq || resolved(t); const it = eq.paint && itemOf(eq.paint);
+    const sty = styleOf(t, eq); if (sty && styleReady(t)) return { src: asset(KD + sty.plate), want: 'style:' + sty.id };   /* a style is the whole finished room */
     const dp = KIT && KIT.damage && KIT.damage.plates && KIT.damage.plates[t];
     if (dp) { const r = composed(t, st, dp, it && it.rgb ? it.rgb : null); if (r.url) LASTP[t] = r.url; return { src: r.url || LASTP[t] || asset(KD + (dp.base || st.bare)), want: r.key }; }
     if (it && it.rgb) { const u = painted(t, it.rgb); return { src: u || asset(KD + st.bare), want: st.id + ':' + it.rgb.join(',') }; }
@@ -270,6 +279,7 @@
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
+    if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
     if (it.comes) return 'locked';   // comes free with a later stage
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
@@ -413,13 +423,17 @@
     const dflt = !it && KIT ? (() => { const id = SEL.slot === 'paint' ? null : defOf(tierNow(), SEL.slot); return id && KIT.lib[id] ? { id, v: KIT.lib[id] } : null; })() : null;
     const ownNm = !it && KIT ? (dflt ? DEF_NAME[dflt.id] || (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
     if (dflt) return tileHtml(`<i class="sw im"><img alt="" src="${asset(KD + dflt.v.file)}"></i>`, s, null, ownNm);
+    if (SEL.slot === 'room_style') {   /* a style's tile is its own room (the plate, cropped to the back wall); the room's own = the stage's default finish */
+      const L0 = styleList(tierNow()), d0 = L0.find(x => x.id === 'st_default'), sy = it ? L0.find(x => x.id === (it.kit || it.id)) : d0;
+      const sw2 = sy ? `<i class="sw im sty" style="background:url('${asset(KD + sy.plate)}') 4% 62% / 300% auto no-repeat"></i>` : `<i class="sw stock"></i>`;
+      return tileHtml(sw2, s, it, it ? null : (d0 ? d0.label : 'Room\u2019s own')); }
     const kk = it && KIT && (KIT.lib[it.kit] ? it.kit : KIT.lib[it.id] ? it.id : null);   /* kit art by Career's kit map, or a library entry under the item's own id */
     const sw = kk ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[kk].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
     return tileHtml(sw, s, it, ownNm);
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -437,6 +451,8 @@
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
     if (s === 'equipped') return B('Currently on', esc(it.name));
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
+    if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
+    if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
@@ -455,12 +471,13 @@
     if (SEL.tab === 'rp') return repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
-    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && (x.slot !== 'room_style' || styleList(tierNow()).some(y => y.id === (x.kit || x.id))) && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     /* Hayden 18:30: a shorter sheet, so the room keeps its height. One chip row: the groups, with the open group's slots inline after it
        (a one-slot group like Lighting shows none) */
+    const styOn = SEL.slot === 'paint' && styleOf(tierNow(), resolved(tierNow())) && styleReady(tierNow());
     const sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
     return `<div class="gp one" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>${x[0] === g[0] ? sls : ''}`).join('')}</div>
-      <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
+      ${styOn ? `<p class="hs-note">This room style has its own finish. Switch the style back to the room's own to paint.</p>` : `<div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`}`;
   }
   let SH = null;
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
