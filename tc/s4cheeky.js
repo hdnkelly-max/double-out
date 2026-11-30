@@ -1,0 +1,109 @@
+/* S4 cheeky moments (Experience, behind ?s4=1). Hayden via Producer 30 Nov 18:40: "TOPS is a private game between adult mates; more
+   cheeky, crude humour." Design + ChatGPT round: wip/s4/town-experience wip/s4/cheeky/DESIGN.md. Art: Director (assets/s4/cheeky/*).
+   1. The Helicopter: the DEFAULT 180 celebration (your 180, Locker 180 slot empty, or set to it). 2 s in the camera pane only (your half,
+      never over the board), a tap skips it and never becomes a throw. Censored cartoon: the chibi from behind, hips swinging, a big
+      spinning TOPS flight and a CENSORED tape over everything below the shirt (Director draws nothing under them). The caller's own 180
+      call plays as always; a crowd line by level sits over it.
+   2. House moments: about 1 in 8 Home visits, at most once a day, never the same one twice running, never in your first week or over a
+      sheet: a postcard of a fictional Boys' Trip crew mate doing something daft in your house, one line, one button. Nothing in the game
+      changes (no money, items or stats).
+   3. Cheeky mode: a switch in the ☰ menu, ON by default, kept in the save (save.s4cheeky.on). Off: none of the above.
+   Art is optional: a piece whose art isn't in yet doesn't play (so this can ship behind the preview as Director's files land). */
+(function () {
+  'use strict';
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const ART = 'assets/s4/cheeky/';
+  const st = () => { try { if (!save.s4cheeky) save.s4cheeky = { on: true }; return save.s4cheeky; } catch (e) { return { on: true }; } };
+  const on = () => st().on !== false;
+  const keep = () => { try { persist(); } catch (e) {} };
+  const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 0; } };
+  const CROWD = ['PUT IT AWAY, MATE!', "We've got a bloody dress code!", "That's not regulation equipment!", 'Someone check his flight dimensions!', 'Typical behaviour across the ditch!', "That's coming out of your prize money.", "Polite cough. We've gone to adverts."];
+  const MOMENTS = [
+    { id: 'kebab', t: "Apparently it's his emotional support kebab.", b: 'Leave him be' },
+    { id: 'telly', t: 'Not a single bloody dart in the board.', b: 'Confiscate darts' },
+    { id: 'sugar', t: "Three sugars. Still hasn't made a coffee.", b: 'Yeah, right' },
+    { id: 'fridge', t: 'Caught him halfway through a block of cheese.', b: 'Shut the fridge' },
+    { id: 'mow', t: 'Council noise complaint. Lawns look mint, though.', b: 'Bring him inside' },
+    { id: 'cone', t: "Built a monument. Couldn't build a sentence.", b: 'Get the hose' },
+  ];
+  // art: loaded and decoded before use; a file that fails marks that piece missing (it doesn't play)
+  const IMG = {};
+  const load = f => IMG[f] || (IMG[f] = new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
+  const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
+
+  /* ---------- 1 the Helicopter ---------- */
+  const H = { el: null, t: 0 };
+  function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
+  function heliDone(why) { const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
+  async function helicopter(name) {
+    if (!on() || H.el) return false;
+    const imgs = await Promise.all(HELI.map(load)); if (imgs.some(x => !x)) { LOG('s4_cheeky_heli_skip', { why: 'art' }); return false; }
+    const P = pane(); if (!P) return false;
+    const e = H.el = document.createElement('div'); e.id = 's4Heli'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'The Helicopter, censored');
+    Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
+    e.innerHTML = `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
+      <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>
+      <div class="cr"><b>${esc(CROWD[lvl()])}</b></div>`;
+    const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
+    e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
+    document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on'));
+    try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
+    H.t = setTimeout(() => heliDone('time'), 2000); LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
+  }
+  // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
+  const mine = () => { try { const c = save.look && save.look.cel; return !c || !c.max || c.max === 'cel_heli'; } catch (e) { return true; } };
+  if (typeof achVisit === 'function') {
+    const _av = achVisit;
+    window.achVisit = achVisit = function (tc, R) {
+      const r = _av.apply(this, arguments);
+      try { if (tc === 0 && R && !R.bust && R.tot === 180 && S && !S.online && S.p && S.p[0] && !S.p[0].ai && mine()) helicopter(S.p[0].disp || S.p[0].name); } catch (e) { console.warn('s4 cheeky', e); }
+      return r;
+    };
+  }
+  // a match start warms the art, so the first 180 has nothing to wait for (5 small files, only while cheeky and the default)
+  if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { const r = _bm.apply(this, arguments); try { if (on() && mine()) HELI.forEach(load); } catch (e) {} return r; }; }
+
+  /* ---------- 2 house moments ---------- */
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const busy = () => !!document.querySelector('.tc-sheet, .tc-poster, .tcpk, .rb-sheet, .s3-sheet, .s4s5, #s3Wel, .s4hh-mini, #s4Hm, #s4ldLoad, .s4l-first, [aria-modal="true"]');
+  const firstWeek = () => { try { const k = career().circuit; return (k.week | 0) < 2 && !(k.history || []).length; } catch (e) { return true; } };
+  let roll = () => Math.random() < 1 / 8;
+  async function houseMoment(force) {
+    const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
+    if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
+    const pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp');
+    if (!img) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
+    const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.querySelector('.s4hh') || busy()) return false;
+    s.hmDay = today(); s.hmLast = m.id; keep();
+    const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
+    d.innerHTML = `<div class="pc"><div class="ph"><img src="${ART}hm_${m.id}.webp" alt=""></div><span class="k">Meanwhile, at your place</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
+    const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
+    d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on')); LOG('s4_cheeky_hm', { id: m.id }); return true;
+  }
+  // a Home visit: the house view appears in the hub (re-draws while already on Home don't count)
+  let wasHome = false;
+  const seeHome = () => { const app = document.getElementById('rbApp'), now = !!(app && !app.hidden && app.querySelector('.s4hh')); if (now && !wasHome) setTimeout(() => houseMoment(false), 900); wasHome = now; };
+  const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 600); new MutationObserver(seeHome).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); seeHome(); };
+  watch();
+
+  /* ---------- 3 Cheeky mode in the ☰ menu ---------- */
+  const label = () => `Cheeky mode: ${on() ? 'On' : 'Off'}`;
+  const menuObs = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(menuObs, 600); new MutationObserver(() => addToggle(0)).observe(app, { childList: true }); };
+  const IC_CHEEKY = '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-3.5 6.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm7 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM7.5 14h9c-.6 2-2.4 3.4-4.5 3.4S8.1 16 7.5 14z" fill="currentColor"/><path d="M15.2 8.2l2.2-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  /* the S4 menu (tc/s4set1.js) dresses the sheet and moves any button it doesn't know into 'For testers': wait for its switches row, then
+     sit beside Sound and Caller in the same style; an undressed sheet gets a plain button */
+  function addToggle(tries) { const m = document.getElementById('rbMenuSheet'); if (!m || m.querySelector('[data-cheeky]')) return;
+    const sw = m.querySelector('.s4r-sw'); if (!sw && (tries | 0) < 8) { setTimeout(() => addToggle((tries | 0) + 1), 50); return; }
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.cheeky = '1';
+    const draw = () => { if (sw) { b.className = 's4r-tg'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on())); b.innerHTML = `${IC_CHEEKY}<b>Cheeky</b><small>${on() ? 'On' : 'Off'}</small><i></i>`; b.setAttribute('aria-label', label()); }
+      else { b.setAttribute('aria-pressed', String(on())); b.textContent = label(); } };
+    draw();
+    b.addEventListener('click', ev => { ev.stopPropagation(); const s = st(); s.on = !on(); keep(); draw(); LOG('s4_cheeky_mode', { on: on() }); if (!on()) { heliDone('off'); const h = document.getElementById('s4Hm'); if (h) h.remove(); } });
+    (sw || m).appendChild(b); }
+  menuObs();
+
+  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; } };
+})();

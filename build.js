@@ -83,7 +83,8 @@ const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4ho
 const s4hs=fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'';
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4p+s4fm;
+const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4p+s4fm+s4ck;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

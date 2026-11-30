@@ -1,0 +1,30 @@
+/* S4 cheeky moments (Experience, ?s4=1) */
+#s4Heli{position:fixed;z-index:32;overflow:hidden;contain:strict;opacity:0;transition:opacity .14s linear;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(90% 70% at 50% 70%,rgba(255,200,120,.18),rgba(8,9,12,.55) 70%)}
+#s4Heli.on{opacity:1}#s4Heli.out{opacity:0;transition-duration:.24s}
+#s4Heli .fig{position:absolute;left:50%;bottom:4%;width:min(78%,360px);aspect-ratio:1;transform:translateX(-50%)}
+#s4Heli .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* the swing: frame 1 (the turn) then 2/3 alternating, the flight spinning over the hips, the tape on top */
+#s4Heli .f2,#s4Heli .f3{opacity:0}
+#s4Heli.on .f1{animation:s4hF1 .35s steps(1) forwards}
+#s4Heli.on .f2{animation:s4hSw .28s steps(1) .35s infinite}
+#s4Heli.on .f3{animation:s4hSw .28s steps(1) .49s infinite}
+@keyframes s4hF1{0%{opacity:1}99%{opacity:1}100%{opacity:0}}
+@keyframes s4hSw{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+#s4Heli .fl{inset:auto!important;left:22%!important;top:46%!important;width:56%!important;height:56%!important;transform-origin:50% 50%;animation:s4hSpin .22s linear infinite}
+@keyframes s4hSpin{to{transform:rotate(360deg)}}
+#s4Heli .tp{inset:auto!important;left:12%!important;top:63%!important;width:76%!important;height:auto!important;transform:rotate(-6deg)}
+#s4Heli .cr{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center}
+#s4Heli .cr b{padding:8px 12px 7px;border-radius:7px;background:rgba(10,11,14,.85);border-left:3px solid #e1262d;font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;color:#fff;text-transform:uppercase;text-align:center;
+  animation:s4hPop .3s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes s4hPop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#s4Heli .fl{animation-duration:1.2s}#s4Heli.on .f2,#s4Heli.on .f3{animation:none}#s4Heli.on .f1{animation:none}}
+/* house moments: a postcard over the house */
+#rbApp #s4Hm{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:rgba(6,7,9,.6);opacity:0;transition:opacity .22s}
+#rbApp #s4Hm.on{opacity:1}#rbApp #s4Hm.out{opacity:0}
+#rbApp #s4Hm .pc{width:min(100%,400px);display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px;border-radius:12px;background:#f4efe4;color:#1a1a1a;box-shadow:0 18px 44px rgba(0,0,0,.55);transform:rotate(-1.5deg) translateY(8px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#rbApp #s4Hm.on .pc{transform:rotate(-1.5deg)}
+#rbApp #s4Hm .ph{border-radius:6px;overflow:hidden;aspect-ratio:3/2;background:#ddd}#rbApp #s4Hm .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#rbApp #s4Hm .k{font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c8202a;padding:4px 4px 0}
+#rbApp #s4Hm p{margin:0;padding:0 4px;font:600 17px/1.3 Inter,system-ui,sans-serif}
+#rbApp #s4Hm .go{align-self:stretch;min-height:46px;margin-top:4px;border:0;border-radius:9px;background:#1a1a1a;color:#fff;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
