@@ -145,6 +145,16 @@ def _damage():
         out['plates'][k] = e
     return out
 doc['damage'] = _damage()
+# room styles (Director H6, styles/styles.json): per stage (1-based) a list of {id, label, plate, paintable}; the plates ship under styles/
+_sty_p = os.path.join(SRC, 'styles', 'styles.json')
+if os.path.exists(_sty_p):
+    sty = json.load(open(_sty_p)); os.makedirs(os.path.join(OUT, 'styles'), exist_ok=True)
+    for L in sty.values():
+        for x in L:
+            if x['plate'].startswith('styles/'): shutil.copy2(os.path.join(SRC, x['plate']), os.path.join(OUT, x['plate']))
+            elif not os.path.exists(os.path.join(OUT, x['plate'])):   # a default that's a fixed plate (shipped under dmg/ as <t>_finished) or the stage's bare plate
+                os.makedirs(os.path.dirname(os.path.join(OUT, x['plate'])), exist_ok=True); shutil.copy2(os.path.join(SRC, x['plate']), os.path.join(OUT, x['plate']))
+    doc['styles'] = sty
 doc['_built'] = 'tools/house/slots_build.py from Director dir-s4-art s4/house/slots (do not edit by hand)'
 json.dump(doc, open(os.path.join(OUT, 'house_slots.json'), 'w'), separators=(',', ':'))
 print('stages', len(slots['stages']), 'lib', len(lib), 'surround discs', {k: v.get('disc') for k, v in lib.items() if v['slot'] == 'surround'})
