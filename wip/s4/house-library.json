@@ -1,0 +1,80 @@
+{
+ "_from": "dir-s4-art 534640d2 s4/house/slots (library.json slots, slots.json paints)",
+ "lib": {
+  "board_old_faithful": "board",
+  "board_club_bristle": "board",
+  "board_pro_blade": "board",
+  "board_championship": "board",
+  "surround_basic_backing": "surround",
+  "surround_black_rubber": "surround",
+  "surround_heritage_oak": "surround",
+  "surround_black_walnut": "surround",
+  "oche_floor_line": "oche",
+  "oche_rubber_mat": "oche",
+  "oche_raised": "oche",
+  "oche_pro_mat": "oche",
+  "plant_fern": "plant_shelf",
+  "plant_snake": "plant_floor",
+  "plant_monstera": "plant_floor",
+  "plant_palm": "plant_floor",
+  "light_warm_spot": "light",
+  "light_led_ring": "light",
+  "light_studio_bar": "light",
+  "light_brass_picture": "light",
+  "frame_matte_black": "cards",
+  "frame_solid_oak": "cards",
+  "frame_brushed_gold": "cards",
+  "frame_dark_walnut": "cards",
+  "frame_champion": "cards",
+  "rug_charcoal_weave": "rug",
+  "rug_heritage_pattern": "rug",
+  "rug_premium_wool": "rug",
+  "rug_bullseye": "rug",
+  "deco_pennant": "deco",
+  "deco_darts_clock": "deco",
+  "deco_neon_bullseye": "deco",
+  "deco_chalk_scoreboard": "deco",
+  "deco_oche_photo": "deco",
+  "trophy_timber_shelf": "trophy",
+  "trophy_walnut_case": "trophy",
+  "trophy_lit_cabinet": "trophy",
+  "trophy_champion_case": "trophy",
+  "cup_bronze": "trophy_item",
+  "cup_silver_dart": "trophy_item",
+  "cup_gold_cup": "trophy_item",
+  "cup_crystal": "trophy_item",
+  "cup_champion": "trophy_item"
+ },
+ "paints": {
+  "linen_white": [
+   236,
+   228,
+   214
+  ],
+  "heritage_sage": [
+   150,
+   166,
+   132
+  ],
+  "midnight_navy": [
+   46,
+   58,
+   86
+  ],
+  "graphite": [
+   70,
+   72,
+   76
+  ],
+  "tops_red": [
+   176,
+   40,
+   36
+  ],
+  "feature_terracotta": [
+   150,
+   66,
+   38
+  ]
+ }
+}
