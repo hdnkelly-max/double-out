@@ -146,6 +146,48 @@
   function mc(ctx, pose, x, feet, hh) { const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x, feet - 2, dw * .42, 7, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(im, sx, sy, sw, sh, x - dw / 2, feet - hh, dw, hh); return true; }
   function confetti(ctx, W, H) { for (let i = 0; i < 70; i++) { const a = (i * 97 % 101) / 101, b = (i * 61 % 89) / 89; ctx.fillStyle = ['#f3d77a', '#e1262d', '#fff', '#c99a2e'][i % 4]; ctx.save(); ctx.translate(a * W, b * H * .7); ctx.rotate(i); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); } }
+  /* ---------- the replay (Palace match finish): the RECORDED winning dart only, never re-simulated ----------
+     Every dart's landing is the game's own S.log row (x, y in board mm, the hit); the aim is the thrower's aim at release. Kept for the
+     current leg only. No record (an old save, an interrupted leg, a different last dart): no replay. */
+  const SEG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const REC = { leg: null, darts: [] }, COST = { n: 0, ms: 0, max: 0 };
+  // the board in board mm (x right, y down), standard ring radii; the same geometry scores the dart back to its label (tests)
+  function scoreAt(x, y) { const r = Math.hypot(x, y); if (r <= 6.35) return 'BULL'; if (r <= 15.9) return '25'; if (r > 170) return 'MISS';
+    let a = Math.atan2(x, -y) * 180 / Math.PI; a = (a + 360 + 9) % 360; const n = SEG[Math.floor(a / 18) % 20];
+    return (r >= 162 ? 'D' : r >= 99 && r <= 107 ? 'T' : 'S') + n; }
+  function board(c, cx, cy, k) { // k px per mm; (cx, cy) = screen px of the board centre
+    const seg = (r0, r1, i, col) => { const a0 = (i * 18 - 9 - 90) * Math.PI / 180, a1 = a0 + 18 * Math.PI / 180; c.beginPath(); c.arc(cx, cy, r1 * k, a0, a1); c.arc(cx, cy, r0 * k, a1, a0, true); c.closePath(); c.fillStyle = col; c.fill(); };
+    c.fillStyle = '#111214'; c.beginPath(); c.arc(cx, cy, 226 * k, 0, 7); c.fill();
+    for (let i = 0; i < 20; i++) { const dark = i % 2 === 0; seg(15.9, 99, i, dark ? '#17181a' : '#ece2c6'); seg(107, 162, i, dark ? '#17181a' : '#ece2c6'); seg(99, 107, i, dark ? '#c8202a' : '#1f8a3c'); seg(162, 170, i, dark ? '#c8202a' : '#1f8a3c'); }
+    c.fillStyle = '#1f8a3c'; c.beginPath(); c.arc(cx, cy, 15.9 * k, 0, 7); c.fill(); c.fillStyle = '#c8202a'; c.beginPath(); c.arc(cx, cy, 6.35 * k, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(200,205,212,.75)'; c.lineWidth = Math.max(1, .9 * k); [6.35, 15.9, 99, 107, 162, 170].forEach(r => { c.beginPath(); c.arc(cx, cy, r * k, 0, 7); c.stroke(); });
+    for (let i = 0; i < 20; i++) { const a = (i * 18 - 9 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(a) * 15.9 * k, cy + Math.sin(a) * 15.9 * k); c.lineTo(cx + Math.cos(a) * 170 * k, cy + Math.sin(a) * 170 * k); c.stroke(); }
+    c.fillStyle = '#e9e4d8'; c.font = `400 ${Math.round(20 * k)}px 'Bebas Neue',Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let i = 0; i < 20; i++) { const a = (i * 18 - 90) * Math.PI / 180; c.fillText(String(SEG[i]), cx + Math.cos(a) * 196 * k, cy + Math.sin(a) * 196 * k); }
+  }
+  function dartAt(c, x, y, k, a, len) { // a stuck (or flying) dart seen from the oche: tip at (x, y), body toward the viewer, lower right
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(.62); const L = (len || 58) * k;
+    c.fillStyle = '#cfd3d8'; c.fillRect(0, -1.1 * k, L * .18, 2.2 * k);                          // point
+    const g = c.createLinearGradient(0, -3 * k, 0, 3 * k); g.addColorStop(0, '#f4f5f7'); g.addColorStop(.5, '#8d939b'); g.addColorStop(1, '#3e434a');
+    c.fillStyle = g; c.fillRect(L * .18, -3.2 * k, L * .34, 6.4 * k);                          // barrel
+    c.fillStyle = '#1a1b1f'; c.fillRect(L * .52, -1.6 * k, L * .22, 3.2 * k);                  // shaft
+    c.fillStyle = '#e1262d'; c.beginPath(); c.moveTo(L * .7, 0); c.lineTo(L, -9 * k); c.lineTo(L * .98, 0); c.lineTo(L, 9 * k); c.closePath(); c.fill();   // flight
+    c.restore(); }
+  function replayDraw(c, W, H, o, t) {
+    const d = o.rec, k = H / 130, cx = W / 2 - d.x * k, cy = H * .44 - d.y * k, x = W / 2, y = H * .44;   // ~130 mm of board, landing centred
+    board(c, cx, cy, k);
+    (o.before || []).forEach(b => dartAt(c, cx + b.x * k, cy + b.y * k, k, .95));                  // the visit's earlier darts, where they are
+    if (d.aim) { const ax = cx + d.aim.x * k, ay = cy + d.aim.y * k; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax - 9, ay); c.lineTo(ax + 9, ay); c.moveTo(ax, ay - 9); c.lineTo(ax, ay + 9); c.stroke(); }
+    const fly = 1800, p = Math.min(1, t / fly), e = 1 - Math.pow(1 - p, 2.2);
+    if (p < 1) { [.42, .28, .14].forEach((lag, i) => { const q = Math.max(0, e - lag); if (q > 0) dartAt(c, x + (1 - q) * W * .9, y + (1 - q) * H * .6, k * (1 + (1 - q) * 1.6), [.18, .32, .55][i]); });
+      dartAt(c, x + (1 - e) * W * .9, y + (1 - e) * H * .6, k * (1 + (1 - e) * 1.6), 1); }
+    else { dartAt(c, x, y, k, 1); const q = Math.min(1, (t - fly) / 500); c.strokeStyle = `rgba(255,255,255,${.9 * (1 - q)})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 14 + q * 26, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(10,11,14,.86)'; c.font = `400 22px 'Bebas Neue',Impact,sans-serif`; const lb = d.hit === 'BULL' ? 'BULL' : d.hit; const tw = c.measureText(lb).width + 18; c.fillRect(x + 22, y - 34, tw, 28); c.fillStyle = '#f3d77a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lb, x + 31, y - 19); }
+    // the chip: REPLAY ×0.25
+    const cy0 = H - 44; c.fillStyle = '#e1262d'; c.fillRect(12, cy0, 70, 26); c.fillStyle = 'rgba(10,11,14,.86)'; c.fillRect(82, cy0, 50, 26); c.fillStyle = '#fff'; c.font = "800 11px Inter,system-ui,sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('REPLAY', 21, cy0 + 13.5); c.font = "600 12px Inter,system-ui,sans-serif"; c.fillText('×0.25', 92, cy0 + 13.5);
+    return true;
+  }
+  const SHOT_ANIM = { replay: replayDraw };
   const SHOT = {
     crowd: (c, W, H, o) => compose(c, W, H, o.crowd, o.moment || 'routine', o.seed),
     mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
@@ -155,6 +197,7 @@
     mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
       return mc(c, o.pose, Math.min(W - 70, P.dx + m.mc_spot[0] * P.dw), Math.min(H + 6, P.dy + m.mc_spot[1] * P.dh + 60), H * .86); },
+    replay: (c, W, H, o) => replayDraw(c, W, H, o, 0),
     winner: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'big', o.seed)) return false; if (o.confetti) confetti(c, W, H);
       if (o.pose) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
   };
@@ -200,13 +243,17 @@
       sh.insertAdjacentHTML('beforeend', `<div class="vo"><b>${esc(o.who)}</b><span>${esc(o.line)}</span></div>`);
       e.appendChild(sh); requestAnimationFrame(() => { e.classList.add('on'); sh.classList.add('in'); });
       if (old) setTimeout(() => { const k = old.querySelector('canvas'); if (k) k.width = k.height = 0; old.remove(); }, 200);
+      if (o.anim && SHOT_ANIM[o.shot]) { const g = c.getContext('2d'), P = CUT.P, t0 = performance.now(), slow = +window.TOPS_BS_SLOW || 1;
+        const step = now => { if (!c.isConnected || CUT.done !== res) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); const dpr = c.width / P.w; g.scale(dpr, dpr);
+          try { SHOT_ANIM[o.shot](g, P.w, P.h, o, (now - t0) / slow); } catch (e) {} CUT.raf = requestAnimationFrame(step); };
+        CUT.raf = requestAnimationFrame(step); }
       CUT.on = true; LOG('s4_bs_cut', { shot: o.shot, lv: L, who: o.who, line: o.line, h: CUT.P && CUT.P.clip });
       try { if (o.sound === 'cheer' && typeof sfxCheer === 'function') sfxCheer(true); else if (o.sound === 'clap' && typeof sfxClap === 'function') sfxClap(); } catch (x) {}
       clearTimeout(CUT.timer); CUT.done = res; CUT.timer = setTimeout(() => { CUT.done = null; res('time'); }, (o.ms || 3000) * (+window.TOPS_BS_SLOW || 1));   /* TOPS_BS_SLOW: captures only */
     });
   }
   function close(why) {
-    clearTimeout(CUT.timer); watchHud(false); const d = CUT.done; CUT.done = null; CUT.on = false; CUT.seq++; const e = CUT.el; CUT.el = null;
+    clearTimeout(CUT.timer); try { cancelAnimationFrame(CUT.raf); } catch (e) {} CUT.raf = 0; watchHud(false); const d = CUT.done; CUT.done = null; CUT.on = false; CUT.seq++; const e = CUT.el; CUT.el = null;
     if (e) { e.classList.remove('on'); e.classList.add('out'); setTimeout(() => { e.querySelectorAll('canvas').forEach(k => { k.width = k.height = 0; }); e.remove(); }, 260); }
     if (d) d(why || 'close');
   }
@@ -265,14 +312,30 @@
     const moment = L === 4 ? (meWon ? 'yourleg' : 'yourmiss') : 'big';
     const o2 = { full: true, shot: 'winner', crowd: c, moment, seed, who, line, ms: 2200, sound: meWon ? 'cheer' : 'clap', confetti: meWon && L >= 2 };
     WIN.busy = true; clearTimeout(WIN.safe);
-    // the safety: the result is never held longer than 3.6 s, whatever happens to the cut (a timer only while it's held)
-    WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, 3600 * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
+    // the safety: the result is never held longer than 3.6 s (6.8 s at the Palace, with its replay), whatever happens to the cut (a timer only while it's held)
+    WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, (L === 6 ? 6800 : 3600) * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
     Promise.race([load(need(L, 'win')).then(() => prebake(c)), new Promise(r => setTimeout(r, 900))])
-      .then(() => run([o2], () => S !== S0 && !(S0 && S0.done), 'win'))
+      .then(() => run([o2].concat(replayCut(L, meWon ? n : o)), () => S !== S0 && !(S0 && S0.done), 'win'))
       .then(why => { LOG('s4_bs_win', { lv: L, why, meWon }); release(); if (!CUT.on) dispose('win'); });
     return true;
   }
+  // the Palace replays the match-winning dart: only when the last recorded dart is the winner's and the game called it a checkout double/bull
+  function replayCut(L, winner) {
+    if (L !== 6 || window.TOPS_BS_REPLAY === false) return [];
+    const d = REC.darts[REC.darts.length - 1]; if (!d || !/^(D\d+|BULL)$/.test(d.hit || '') || (S && S.p && ![S.p[0], S.p[1]].some(p => p && (p.name === d.player) && (p.disp || p.name) === winner))) { LOG('s4_bs_replay', { skip: d ? d.hit : 'none' }); return []; }
+    const before = REC.darts.filter(b => b !== d && b.player === d.player).slice(-(Math.max(0, (d.dart || 1) - 1)));
+    return [{ full: true, shot: 'replay', anim: true, rec: d, before, who: 'Referee', line: `"${d.hit === 'BULL' ? 'The bull' : 'Double ' + d.hit.slice(1)}, for the match."`, ms: 3000 }];
+  }
   function release() { WIN.busy = false; clearTimeout(WIN.safe); document.documentElement.classList.remove('bs-hold'); }
+
+  /* ---------- the dart record for the replay: one small object per dart, this leg only ---------- */
+  if (typeof land === 'function') { const _land = land; land = function (x, y, far) {
+    const t0 = performance.now(); let n0 = -1, aim = null; try { if (live()) { n0 = S.log ? S.log.length : -1; const me0 = S.p[S.cur]; const a = me0 && me0.ai ? S.aiAim : S.aim; if (a) aim = { x: +a.x, y: +a.y }; } } catch (e) {}
+    const t1 = performance.now(), r = _land.apply(this, arguments), t2 = performance.now();
+    try { if (n0 >= 0 && S.log && S.log.length > n0) { const L = S.log[S.log.length - 1]; if (REC.leg !== L.leg) { REC.leg = L.leg; REC.darts.length = 0; }
+      REC.darts.push({ x: L.x, y: L.y, hit: L.hit, player: L.player, dart: L.dart, aim }); if (REC.darts.length > 30) REC.darts.shift(); } } catch (e) {}
+    const ms = (t1 - t0) + (performance.now() - t2); COST.n++; COST.ms += ms; if (ms > COST.max) COST.max = ms;   // Big Stage's own cost per dart (the perf gate reads it)
+    return r; }; }
 
   /* ---------- 3 the caller by level: Mate (pub), Club ref (club), Pro caller, Referee (Palace) ---------- */
   if (typeof callVisit === 'function') {
@@ -299,5 +362,5 @@
   }
   // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
 
-  window.TOPS_BIGSTAGE = { prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+  window.TOPS_BIGSTAGE = { COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
 })();
