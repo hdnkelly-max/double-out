@@ -17,7 +17,7 @@ A style is an alternate FINISHED plate for a stage, rendered from the same camer
 | Id | Label | Plate | Look |
 |---|---|---|---|
 | st_default | Patched and painted | bare/fixed/home_fixed_flat.webp | stopped and painted (paint options) |
-| st_scandi | Scandi light | styles/flat_scandi.webp | warm white walls, pale ash beams and frame, white-oiled oak floor |
+| st_scandi | Scandi | styles/flat_scandi.webp | r2 (Producer 21:05: r1 too close to the default): bright white walls, pale birch slat feature on the lower back wall with black gaps, black window frame and skirting, pale birch beams and floor |
 | st_loft | Industrial loft | styles/flat_loft.webp | exposed brick, dark steel beams, black window frame, dark polished concrete |
 
 A style is the whole finished room: when one is active the plate is the style plate everywhere (floor included), so `tools/plates.py` starts from the style plate instead of band-swapping. Known P2: a small dark wedge in the top-right corner of flat_scandi (alignment fill).
