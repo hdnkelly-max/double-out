@@ -121,9 +121,12 @@
   }
   // when the result screen shows (after Big Stage lets it), and this match levelled you up
   function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) return;
-      if (!M.start || M.shown || document.getElementById('s4Lvl')) return; const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
+      if (!M.start || M.shown || document.getElementById('s4Lvl')) return;
+      /* money first, then the level (TOPS_S4CASH counts the prize into the bank; it fires s4cash:done) */
+      if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
+      const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
-  watch();
+  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3()), check, M, tiles, teaser };
 })();
