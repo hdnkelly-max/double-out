@@ -11,7 +11,7 @@
 //     walk-on, Big Stage on v off (?bs=0), 3 runs each, interleaved. The frame time over throws must not move: median within 0.5 ms and
 //     p95 within 10% (or 1.5 ms), and Big Stage runs no timer, rAF or listener work during play.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.resolve(__dirname, '..'); const PERF_ONLY = process.argv.includes('--perf-only'), NO_PERF = process.argv.includes('--no-perf');
+const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.resolve(__dirname, '..'); const PERF_ONLY = process.argv.includes('--perf-only'), NO_PERF = process.argv.includes('--no-perf') || (!PERF_ONLY && !process.argv.includes('--all'));   /* Q&D 30 Nov: a plain run is A-E only so it fits CI's 10 minutes; the perf gate F is tests/s4-bigstage-perf2.js (--perf-only); --all runs both */
 (async () => {
   const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.css$/.test(u) ? 'text/css' : /\.webp$/.test(u) ? 'image/webp' : /\.json$/.test(u) ? 'application/json' : 'application/octet-stream';
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': type(u) }); r.end(d); }); }).listen(0);
