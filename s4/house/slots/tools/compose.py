@@ -66,6 +66,12 @@ def feet(canvas, spr, x0, y0, a=0.7):
     canvas.alpha_composite(lay.filter(ImageFilter.GaussianBlur(min(bl, 6))))
     return (sum(r[2] for r in runs) / len(runs) + y0) if runs else None
 
+def reflect(canvas, spr, x0, fy, a=0.12, frac=0.22):
+    """faint polished-floor reflection: the sprite flipped under its foot line, fading out over `frac` of its height"""
+    r = spr.transpose(Image.FLIP_TOP_BOTTOM); ra = np.asarray(r).astype(np.float32)
+    fade = np.clip(1 - np.arange(r.height) / (frac * r.height), 0, 1)[:, None] * a
+    ra[..., 3] *= fade; canvas.alpha_composite(Image.fromarray(ra.astype(np.uint8), 'RGBA').filter(ImageFilter.GaussianBlur(1.5)), (int(x0), int(fy) - 2))
+
 def contact(canvas, cx, by, w, a=0.45):
     """soft floor contact shadow ellipse centred under a floor item, plate px"""
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -167,6 +173,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
             s = spr.resize((int(w), int(h)), Image.LANCZOS); cx = info.get('x', a['x']) * W
             fyc = feet(base, s, cx - s.width / 2, fy - s.height) or fy   # r4: each leg grounded (pool table read as floating on pale floors)
             contact(base, cx, fyc, s.width * 0.62, 0.5); contact(base, cx, (fyc + fy) / 2, s.width * 0.42, 0.42)   # body shadow centred between back and front legs
+            if st.get('glossy_floor'): reflect(base, grade(s, g), cx - s.width / 2, fy)   # mansion marble (QA P2)
             place(base, s, cx - s.width / 2, fy - s.height, S['wall_contact'] if info.get('wall') else None, g)
             if info.get('glow'): glow(base, {'x': cx / W, 'y': (fy - s.height * 0.55) / H, 'd': 0.07}, info['glow'], tuple(info.get('glow_rgb', (255, 214, 150))))
         elif slot in ('plant_floor', 'plant_shelf'):

@@ -50,3 +50,6 @@ Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items y
 - The tall items only sit off the window and board when they use the corner spot. If they use the shared `feature` anchor (x .285) they land on the window, right beside the board. That is the bug in the live frames.
 - `slots.json` now gives every stage an explicit **`feature_corner`**: x .79, y = that stage's wall base, h_max .34, w_max .13, and the floor plant moves to x .37 while a corner item is in. Engine: any library item with `corner: true` (ft_arcade, ft_jukebox, ft_pinball, ft_beerfridge, ft_trophycab) must use `feature_corner`, never `feature`.
 - Checked with the full wall kit (card wall, trophy shelf, deco) and the player at the r3 home-pose spot (x .635, h .50): `sheets/big-ticket-corner-r6.jpg`. Nothing overlaps the window, board, cards, trophy shelf or player.
+
+## r7 polish: mansion marble reflections (QA P2)
+- `slots.json` stage 7 has `glossy_floor: true`. On that stage every feature item gets a faint reflection: the sprite flipped under its foot line, alpha .12, fading out over 22% of its height, blur 1.5 px (`compose.py reflect()`). The sitting player gets the same (alpha .14, 20%). Sheet `sheets/mansion-reflections.jpg`.

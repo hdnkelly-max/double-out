@@ -819,7 +819,8 @@
     "w_max": 0.13,
     "plant_floor_x": 0.37,
     "_note": "tall big-ticket items (library corner:true): arcade, jukebox, pinball, beer fridge, trophy cabinet. NEVER use the feature anchor (x .285) for these: that puts them over the window and next to the dartboard."
-   }
+   },
+   "glossy_floor": true
   }
  ],
  "glow": {
