@@ -34,6 +34,14 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   if (!out.t1a.bets[0] || !out.t1a.bets[0].thrown) fail.push('T1: the first dart locks it as walked on ' + JSON.stringify(out.t1a));
   await p.reload(); await boot(); out.t1b = await st();
   if (out.t1b.bets.length || !out.t1b.log.some(x => /^abandoned:0$/.test(x)) || out.t1b.bank !== out.s0.bank || !out.t1b.live || out.t1b.res !== 0) fail.push('T1: after the mid-match reload ' + JSON.stringify(out.t1b));
+  // T1 second device: a copy of the save with a slip locked and thrown on ANOTHER device a minute ago stays locked here (no settle, no pay);
+  // the same slip locked 4 hours ago is abandoned here too
+  out.t1d = await p.evaluate(() => { const k = career().circuit, b0 = Object.assign({}, k.bets && k.bets[0] || {});
+    const key = k.live.id + '|' + k.week + '|' + k.live.round + '|' + (k.live.results || []).length;
+    k.bets = [{ id: 'dev2|' + Date.now(), key, eventId: k.live.id, wk: k.week, round: k.live.round, picks: ['match'], stake: 5, pays: 10, inplay: Date.now() - 60e3, thrown: true, dev: 'otherdevice' }]; const bank = career().bank;
+    TOPS_TAB._abandoned(); const a = { left: k.bets.length, bank: career().bank - bank };
+    k.bets[0].inplay = Date.now() - 4 * 3600e3; TOPS_TAB._abandoned(); return Object.assign(a, { after: k.bets.length, bank2: career().bank - bank }); });
+  if (out.t1d.left !== 1 || out.t1d.bank !== 0 || out.t1d.after !== 0 || out.t1d.bank2 !== 0) fail.push('T1: second device ' + JSON.stringify(out.t1d));
   // the replay of the round, won from the record: nothing pays
   await p.evaluate(() => { const k = career().circuit; k.live.results = (k.live.results || []).concat([{ r: k.live.rounds[k.live.round], won: true }]); TOPS_TAB._late(); }); out.t1c = await st();
   if (out.t1c.bank !== out.s0.bank) fail.push('T1: the replay paid ' + JSON.stringify(out.t1c));

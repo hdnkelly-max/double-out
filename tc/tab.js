@@ -180,13 +180,18 @@
      cloud copy sees the lock). On any later load, an in-play slip whose round has no result and no match is running settles LOST
      ('abandoned: bets stand'); a replay of the round never settles it. T3: a match that never got a dart (a failed or cancelled load) is
      not walked on: the lock comes off and the slip is open again, stake intact. */
+  /* a second device: the save carries which device locked the slip (bet.dev). Another device that loads the cloud copy while that match may
+     still be on leaves the slip locked ('in play on another device') instead of settling it; after 3 hours it's abandoned there too. */
+  const DEV = (() => { try { let d = localStorage.getItem('tops_tab_dev'); if (!d) { const a = new Uint32Array(2); crypto.getRandomValues(a); d = a[0].toString(36) + a[1].toString(36); localStorage.setItem('tops_tab_dev', d); } return d; } catch (e) { return 'x'; } })();
+  const ELSEWHERE_MS = 3 * 3600e3;
   function lockFor(on) { const k = K(); if (!k || !k.live) return; const key = k.live.id + '|' + k.week + '|' + k.live.round + '|' + (k.live.results || []).length; let ch = false;
     (k.bets || []).forEach(b => { if (b.key !== key && !(b.eventId === k.live.id && b.wk === k.week && b.picks.includes('event'))) return;
-      if (on === 'start' && !b.inplay) { b.inplay = Date.now(); b.thrown = false; ch = true; } else if (on === 'dart' && b.inplay && !b.thrown) { b.thrown = true; ch = true; } });
+      if (on === 'start' && !b.inplay) { b.inplay = Date.now(); b.thrown = false; b.dev = DEV; ch = true; } else if (on === 'dart' && b.inplay && !b.thrown) { b.thrown = true; ch = true; } });
     if (ch) persistQ(); return ch; }
   function abandoned() { const k = K(); if (!k || matchOn()) return; let ch = false;
     (k.bets || []).slice().forEach(b => { if (!b.inplay) return; const lv = k.live && k.live.id === b.eventId && k.week === b.wk ? k.live : null, res = lv ? (lv.results || [])[b.mi != null ? b.mi : b.round] : null;
       if (res || !lv && (k.history || []).some(x => x.id === b.eventId && x.week === b.wk)) return;   // the record decides it (late())
+      if (b.dev && b.dev !== DEV && Date.now() - b.inplay < ELSEWHERE_MS) return;   // locked by another device, that match may still be on
       if (b.thrown) { if (b.picks.includes('event')) { delete b.inplay; delete b.thrown; ch = true; return; } pay(b, false, 'abandoned'); ch = true; } else { delete b.inplay; delete b.thrown; ch = true; } });
     if (ch) persistQ(); }
   // the lock follows the match, not a call: a light check (only while you hold a slip) locks it once a Circuit match is on, then marks the

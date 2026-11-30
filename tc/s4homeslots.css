@@ -36,23 +36,23 @@
 #rbApp .s4hh-sh.s4hs-sh{align-items:flex-end;background:linear-gradient(to bottom,transparent var(--top,300px),rgba(4,5,7,.55) var(--top,300px))}
 #rbApp .s4hh-sh.s4hs-sh .bx{max-height:calc(100vh - var(--top,300px));overflow:auto;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 #rbApp .s4hs-sh .tb{display:flex;gap:4px;align-items:center;margin:0 0 8px}
-#rbApp .s4hs-sh .tb [data-tb]{flex:1;min-height:36px;border:0;border-radius:10px;background:#0f1013;color:#a3a6ad;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#rbApp .s4hs-sh .tb [data-tb]{flex:1;min-height:44px;border:0;border-radius:10px;background:#0f1013;color:#a3a6ad;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 #rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]{background:#2a2d34;color:#fff;box-shadow:inset 0 -2px 0 #EBD3A3}
+#rbApp .s4hs-sh .tb .x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:#d6d7db;font:400 26px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#rbApp .s4hs-sh .gp,#rbApp .s4hs-sh .sl{display:flex;gap:6px;margin:0 0 4px;overflow-x:auto;scrollbar-width:none}
+#rbApp .s4hs-sh .gp button,#rbApp .s4hs-sh .sl button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:none;color:#d6d7db;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
 /* Experience house QA #2: one clear selected tab (light fill, dark text); the focus ring only for keyboard use */
 #rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]{background:#f2f2f2;color:#111;box-shadow:none}
 #rbApp .s4hs-sh .tb [data-tb]:focus:not(:focus-visible){outline:none}
 #rbApp .s4hs-sh .tb [data-tb]:focus-visible{outline:2px solid #EBD3A3;outline-offset:2px}
-#rbApp .s4hs-sh .tb .x{flex:none;width:44px;height:40px;border:0;border-radius:10px;background:none;color:#d6d7db;font:400 26px/1 Inter,system-ui,sans-serif;cursor:pointer}
-#rbApp .s4hs-sh .gp,#rbApp .s4hs-sh .sl{display:flex;gap:6px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}
-#rbApp .s4hs-sh .gp button,#rbApp .s4hs-sh .sl button{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:none;color:#d6d7db;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
 #rbApp .s4hs-sh .gp button[aria-selected="true"]{background:#f2f2f2;border-color:#f2f2f2;color:#111}
-#rbApp .s4hs-sh .sl button{min-height:32px;font-size:12px;border-color:transparent;background:#0f1013}
+#rbApp .s4hs-sh .sl button{min-height:40px;font-size:12.5px;border-color:transparent;background:#0f1013}
 #rbApp .s4hs-sh .sl button[aria-selected="true"]{border-color:#EBD3A3;color:#FFF4DF}
 #rbApp .s4hs-sh .rw{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin}
 #rbApp .s4hs-sh .hs-tl{flex:none;width:84px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:#0f1013;color:#f2f2f2;cursor:pointer;text-align:center}
 #rbApp .s4hs-sh .hs-tl.sel{border-color:#EBD3A3;box-shadow:0 0 0 1px #EBD3A3 inset}
 #rbApp .s4hs-sh .hs-tl.hs-equipped{background:#1d2027}
-#rbApp .s4hs-sh .hs-tl.hs-locked{opacity:.55}
+#rbApp .s4hs-sh .hs-tl.hs-locked .sw{opacity:.5;filter:grayscale(.35)}#rbApp .s4hs-sh .hs-tl.hs-locked .nm{color:#a3a6ad}   /* locked: the swatch dims, the words stay readable (QP 16:30) */
 #rbApp .s4hs-sh .hs-tl .sw{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--c,#555);font:400 15px/1 'Bebas Neue',Impact,sans-serif;font-style:normal;color:#fff}
 #rbApp .s4hs-sh .hs-tl .sw.stock{background:#2a2d34;color:#d6d7db}#rbApp .s4hs-sh .hs-tl .sw.stock svg{width:22px;height:22px}
 #rbApp .s4hs-sh .hs-tl .sw.bd{background:none}#rbApp .s4hs-sh .hs-tl .sw.bd svg{width:38px;height:38px}
@@ -89,7 +89,15 @@
 @media (prefers-reduced-motion:reduce){#rbApp .s4hs-k.fx{animation:none}}
 #rbApp .s4hh-pl.fx{animation:s4hsIn .45s ease-out both}@media (prefers-reduced-motion:reduce){#rbApp .s4hh-pl.fx{animation:none}}
 #rbApp .s4hs-grp{position:absolute;inset:0;pointer-events:none}
-#rbApp .s4hs-sh .hs-tl.sel small{color:#EBD3A3;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+#rbApp .s4hs-sh .hs-tl.sel small{color:#EBD3A3;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+/* polish: the slot row fades at its edge when it scrolls (so a cut chip reads as 'more'), bigger item pictures, the room's own tile */
+#rbApp .s4hs-sh .sl{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+#rbApp .s4hs-sh .hs-tl .sw.im img{width:38px;height:38px}
+#rbApp .s4hs-sh .hs-tl.own small{color:#a3a6ad;font-size:11px}
+#rbApp .s4hs-sh .hs-tl.own.hs-equipped small{color:#9be29b}
+
+/* locked: a small lock before 'Stage N' so the reason doesn't rest on colour (ChatGPT QP 9.1, P2) */
+#rbApp .s4hs-sh .hs-tl.hs-locked small::before{content:'';display:inline-block;width:8px;height:10px;margin:0 3px -1px 0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2 5V3.5a3 3 0 0 1 6 0V5h1v7H1V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* Experience house QA #4: when the action can't act (nothing picked, already on, locked, short) it reads as a hint, not a dead grey button */
 #rbApp .s4hs-sh .hs-ac .ok:disabled{background:transparent!important;border:1px dashed rgba(255,255,255,.16)!important;box-shadow:none!important;opacity:1!important}
 #rbApp .s4hs-sh .hs-ac .ok:disabled b{font-size:19px!important;color:#c9ccd2!important}#rbApp .s4hs-sh .hs-ac .ok:disabled small{color:#8f929a!important}

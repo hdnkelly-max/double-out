@@ -34,7 +34,7 @@ const v15=fs.existsSync('v15.js')?fs.readFileSync('v15.js','utf8'):'';/* CAR-S c
 const v16=fs.existsSync('v16.js')?fs.readFileSync('v16.js','utf8'):'';/* ENG-RESET fresh page between matches */
 const s3c=fs.existsSync('tc/s3.js')?`<script>${fs.readFileSync('tc/circuit.js','utf8')}\n${fs.readFileSync('tc/s3.js','utf8')}</script>\n`:'';
 /* S4 HOME LADDER (Career): pure functions over career().home; window.TOPS_HOME only with ?s4=1, inert without it */
-const s4h=fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'';/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
+const s4h=(fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homeitems.js')?`<script>${fs.readFileSync('tc/homeitems.js','utf8')}</script>\n`:'');/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
 /* S4 EVERY FORMAT (Career, Producer 29 Nov: in the branch, Q&D releases it): the match-rules engine, pure functions; it only sets window.TOPS_FORMATS when ?s4=1 is on, so without the flag it is inert */
 /* S4 FACES (Director, docs 99/100/102): the face-kit recipes for the 50 S4 cast and the 16 pros; sets TOPS_FACEKIT only with ?s4=1 */
 const s4fk=fs.existsSync('tc/s4faces.js')?`<script>${fs.readFileSync('tc/s4faces.js','utf8')}</script>\n`:'';
@@ -42,7 +42,7 @@ const s4f=fs.existsSync('tc/formats.js')?`<script>${fs.readFileSync('tc/formats.
 const dg=fs.existsSync('dartgeo.json')?`<script>window.TOPS_DG_RAW=${fs.readFileSync('dartgeo.json','utf8')}</script>\n`:'';
 // collectibles (cards, packs, cabinet, exhibitions): tc/
 const tcf=n=>fs.existsSync('tc/'+n)?fs.readFileSync('tc/'+n,'utf8'):'';
-const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<script>${tcf('cards.js')}\n${tcf('data.js')}\n${tcf('fx.js')}\n${tcf('core.js')}\n${tcf('venue.js')}\n${tcf('pubfx.js')}\n${tcf('cab3d.js')}</script>\n`:'';
+const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<script>${tcf('cards.js')}\n${tcf('data.js')}\n${tcf('cards4.js')}\n${tcf('fx.js')}\n${tcf('core.js')}\n${tcf('venue.js')}\n${tcf('pubfx.js')}\n${tcf('cab3d.js')}</script>\n`:'';
 // rebrand (EXP-REBRAND): new menu set behind ?rebrand=1; installs nothing when off
 // EXP-S3C Season 3 (Experience): rb/s3.js goes before rb.js (rb.js reads TOPS_S3UI)
 // every file under s3/ is a Vinyl redo of the repo path after 's3/' (Director's rule: same name and size); the build lists them so the page
@@ -79,11 +79,10 @@ const s4s5=fs.existsSync('tc/s4set5.js')?`<style>${fs.readFileSync('tc/s4set5.cs
 /* S4 polish (Experience builds, exp-s4-polish): punch-list fixes on top of Engine's screens, behind ?s4=1; last of all */
 const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<style>${fs.readFileSync('tc/s4polish.css','utf8')}</style>\n`:'')+`<script>${fs.readFileSync('tc/s4polish.js','utf8').replace('__S4P_DAIRY__',fs.existsSync('tc/polish/v_dairy.jpg')?'data:image/jpeg;base64,'+fs.readFileSync('tc/polish/v_dairy.jpg').toString('base64'):'')}</script>\n`:'';
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
-const s4bs=fs.existsSync('tc/s4stage.js')?`<style>${fs.readFileSync('tc/s4stage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4stage.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4hs=fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'';
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4bs+s4p;
+const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4p;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

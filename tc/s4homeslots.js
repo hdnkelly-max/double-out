@@ -32,7 +32,7 @@
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['frames', 'Card frames'], ['trophy', 'Trophy display']]]];
   const GROUPS_KIT = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
-    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rugs'], ['deco', 'Wall deco']]],
+    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
   const groups = () => KIT ? GROUPS_KIT : GROUPS;
@@ -155,10 +155,15 @@
   // ---------- the save ----------
   function hs() { const c = career(); const h = c.home || (c.home = {}); if (!Array.isArray(h.owned)) h.owned = []; if (!h.equipped || typeof h.equipped !== 'object') h.equipped = {}; return h; }
   const tierNow = () => { try { return H.view(career()).tier; } catch (e) { return 0; } };
-  function spendable() { const c = career(), rs = H.reserve(c.circuit) || 0; return { bank: Math.floor(c.bank || 0), reserve: rs, spend: Math.max(0, Math.floor(c.bank || 0) - rs) }; }
+  /* Career's catalogue rules when they're in (car-s4-living2 tc/homeitems.js: TOPS_HOME.buyCosmetic / resetCosmetic / spendCosmetic, the
+     reserve with tonight's entry); the hub's own fallback until then */
+  function spendable() { const c = career(), bank = Math.floor(c.bank || 0);
+    try { if (typeof H.spendCosmetic === 'function') { const r = H.spendCosmetic(c); if (r) return { bank, reserve: r.reserve, spend: r.spend, for: r.for }; return { bank, reserve: 0, spend: 0, unknown: 1 }; } } catch (e) {}
+    const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
+    if (it.comes) return 'locked';   // comes free with a later stage
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
@@ -169,7 +174,7 @@
     else if (s === 'short') return { ok: false, why: 'You need ' + money(it.price - spendable().spend) + ' more (your tour money stays)' };
     h.equipped[it.slot] = it.id; try { persist(); } catch (e) {} return { ok: true };
   }
-  function unequip(slot) { const h = hs(); delete h.equipped[slot]; try { persist(); } catch (e) {} }
+  function unequip(slot) { try { if (typeof H.resetCosmetic === 'function') { H.resetCosmetic(career(), slot); try { persist(); } catch (e) {} return; } } catch (e) {} const h = hs(); delete h.equipped[slot]; try { persist(); } catch (e) {} }
 
   // ---------- drawing ----------
   const pc = v => (v * 100).toFixed(2) + '%';
@@ -217,7 +222,7 @@
     const st = kstage(t), L = KIT.lib, Z = KIT.z || {}, S = KIT.shadow || {}, eq = resolved(t, prev); if (!st) return '';
     const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
     const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
-    const it = sl => eq[sl] && itemOf(eq[sl]), lib = sl => { const i = it(sl); return i && L[i.kit || i.id] ? [i.kit || i.id, L[i.kit || i.id]] : null; };
+    const it = sl => eq[sl] && itemOf(eq[sl]), lib = sl => { const i = it(sl), k = i ? i.kit || i.id : eq[sl];   /* a stage default is Director's library id (not a catalogue item) */ return k && L[k] ? [k, L[k]] : null; };
     let x;
     if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
     if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }
@@ -274,10 +279,18 @@
   const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
+    /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
+    const dflt = !it && KIT ? (() => { const id = SEL.slot === 'paint' ? null : defOf(tierNow(), SEL.slot); return id && KIT.lib[id] ? { id, v: KIT.lib[id] } : null; })() : null;
+    const ownNm = !it && KIT ? (dflt ? (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
+    if (dflt) return tileHtml(`<i class="sw im"><img alt="" src="${asset(KD + dflt.v.file)}"></i>`, s, null, ownNm);
     const sw = it && it.kit && KIT && KIT.lib[it.kit] ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[it.kit].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
+    return tileHtml(sw, s, it, ownNm);
+  }
+  function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Free') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
-    return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(it ? it.name : 'The room’s own')}, ${esc(tag)}">${sw}<span class="nm">${esc(it ? it.name : 'Room’s own')}</span><small>${esc(tag)}</small></button>`;
+    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : it.price ? money(it.price) : 'Free';
+    const nm = it ? it.name : ownNm;
+    return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
   function action() {   // one button: what it does on top, what it means underneath (the bank after, or why not)
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
@@ -291,14 +304,14 @@
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
     if (s === 'equipped') return B('Currently on', esc(it.name));
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
-    if (s === 'locked') return B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
+    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
   function body() {
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
-    const items = catalogue().filter(x => x.slot === SEL.slot).sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
