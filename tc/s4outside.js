@@ -135,7 +135,7 @@
     return meter + '<div class="rw" role="listbox" aria-label="Outside repairs">' + tiles + '</div><div class="hs-ac"><p class="hs-ln"><span></span><small>' + money(sp.spend) + ' to spend · ' + money(sp.reserve) + ' kept for entries' + (cd && cd.total ? ' · whole house ' + cd.done + '/' + cd.total : '') + '</small></p>' + vb + btn + '</div>'; }
   function draw() { if (!SH) return; const b = SH.querySelector('.s4xo-body'); if (b) b.innerHTML = sheetBody(); }
   function closeSheet() { if (!SH) return; SH.remove(); SH = null; }
-  function openSheet() { const app = document.getElementById('rbApp'); if (!app || SH) return; JOB = null;
+  function openSheet() { const app = document.getElementById('rbApp'); if (SH && !SH.isConnected) SH = null; if (!app || SH) return; JOB = null;
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh s4xo-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Outside repairs');
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
