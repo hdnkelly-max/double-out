@@ -111,3 +111,9 @@
 #friends.s4r .mp-col>div,#friends.s4r .mp-rec,#friends.s4r .mp-empty{border-radius:14px}
 #friends.s4r h2,#friends.s4r h3,#friends.s4r .mp-col b{font-family:var(--r-hd)!important;letter-spacing:.04em}
 #friends.s4r #btnOnJoin{border:1.5px solid #e1262d!important;color:#fff!important;background:rgba(225,38,45,.12)!important}
+
+/* launch: ways out of the menu sheet */
+#s4rScrim{position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.45)}
+#rbMenuSheet .s4r-hz{position:absolute;left:0;right:0;top:0;height:44px;touch-action:none;z-index:2;cursor:grab}
+#rbMenuSheet .s4r-x{position:absolute;top:6px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;z-index:3;padding:0;cursor:pointer}
+#rbMenuSheet .s4r-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}

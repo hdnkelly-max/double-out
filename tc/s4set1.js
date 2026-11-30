@@ -99,7 +99,32 @@
     d.addEventListener('click', e => { const t = e.target.closest('[data-s4k],[data-s4m]'); if (!t) return; e.stopPropagation();
       if (t.dataset.s4k) { const o = $id(t.dataset.s4k); if (o) o.click(); const on = !o || o.getAttribute('aria-pressed') !== 'false'; t.setAttribute('aria-checked', on); t.querySelector('small').textContent = on ? 'On' : 'Off'; return; }
       const go = { lesson: 'btnLesson', credits: 'btnCredits', google: 'tlIn' }[t.dataset.s4m]; d.remove(); const b = $id(go); if (b) b.click(); else if (t.dataset.s4m === 'google') { const g = $id('btnGoogle'); if (g) g.click(); } }); }
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbMenu')) setTimeout(() => { try { sheet(); } catch (x) { console.warn('s4 set1 menu', x); } }, 0); }, true);
+  /* LAUNCH (Producer 1 Dec, Hayden stuck on the sheet): a way out. A visible X top-right, a tap on the dimmed area above, a swipe down on the
+     handle, Escape and the browser's Back all close it; opening it adds one history step that closing by any other way takes back. */
+  function exits(d) { const host = d.parentNode; if (!host || d.dataset.s4x) return; d.dataset.s4x = '1';
+    const scrim = document.createElement('div'); scrim.id = 's4rScrim'; scrim.setAttribute('aria-hidden', 'true'); host.insertBefore(scrim, d);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 's4r-x'; x.setAttribute('aria-label', 'Close menu'); x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; d.prepend(x);
+    const hz = document.createElement('div'); hz.className = 's4r-hz'; d.prepend(hz);
+    let pushed = false, popping = false; try { history.pushState({ s4sheet: 1 }, ''); pushed = true; } catch (e) {}
+    const shut = () => { if (d.isConnected) d.remove(); };
+    const done = () => { document.removeEventListener('keydown', key, true); window.removeEventListener('popstate', pop); scrim.remove(); if (pushed && !popping) { pushed = false; try { if (history.state && history.state.s4sheet) history.back(); } catch (e) {} } };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } };
+    const pop = () => { popping = true; pushed = false; shut(); };
+    document.addEventListener('keydown', key, true); window.addEventListener('popstate', pop);
+    new MutationObserver((m, o) => { if (!d.isConnected) { o.disconnect(); done(); } }).observe(host, { childList: true });
+    scrim.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); shut(); }, true); x.addEventListener('click', e => { e.stopPropagation(); shut(); });
+    let y0 = null, dy = 0, t0 = 0;
+    const begin = (y, ts) => { y0 = y; dy = 0; t0 = ts; d.style.transition = 'none'; }, move = y => { if (y0 == null) return; dy = Math.max(0, y - y0); d.style.transform = 'translateY(' + dy + 'px)'; };
+    const end = ts => { if (y0 == null) return; const fast = dy / Math.max(1, ts - t0) > .5; y0 = null; d.style.transition = 'transform .18s ease'; if (dy > 70 || (fast && dy > 24)) { d.style.transform = 'translateY(110%)'; setTimeout(shut, 160); } else { d.style.transform = ''; } };
+    /* touch events with preventDefault (the sheet scrolls, and iOS can cancel a pointer drag into a scroll); the mouse uses pointer events */
+    hz.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.timeStamp); }, { passive: true });
+    hz.addEventListener('touchmove', e => { if (y0 == null) return; if (e.cancelable) e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
+    hz.addEventListener('touchend', e => end(e.timeStamp)); hz.addEventListener('touchcancel', e => end(e.timeStamp));
+    hz.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; begin(e.clientY, e.timeStamp); try { hz.setPointerCapture(e.pointerId); } catch (x) {} });
+    hz.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientY); });
+    hz.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(e.timeStamp); });
+ }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbMenu')) setTimeout(() => { try { sheet(); const d = $id('rbMenuSheet'); if (d) exits(d); } catch (x) { console.warn('s4 set1 menu', x); } }, 0); }, true);
   // a page that opens on one of these screens
   setTimeout(() => { try { const t = $id('title'); if (t && !t.hidden) title(); const l = $id('login'); if (l && !l.hidden) login(); } catch (e) {} }, 0);
   window.TOPS_S4SET1 = { title, login, online, sheet };

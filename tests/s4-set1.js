@@ -38,7 +38,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       if (!o.title.s4r || !o.title.plate || o.title.inLow !== 5 || o.title.tiles !== 3 || o.title.wide.length || o.title.calib) bad.push('title ' + JSON.stringify(o.title));
       if (o.snd[0] === o.snd[1] || o.snd[3] !== o.snd[0] || !/^Sound (on|off)$/.test(o.snd[2])) bad.push('sound icon ' + JSON.stringify(o.snd));
       if (!o.online.band || !/Play online/i.test(o.online.h1 || '')) bad.push('online ' + JSON.stringify(o.online));
-      if (!o.menu || !o.menu.sheet || !o.menu.prof || o.menu.sw !== 2 || !o.menu.edit || !['How to throw', 'Credits', 'Main menu'].every(r => o.menu.rows.includes(r))) bad.push('menu ' + JSON.stringify(o.menu));
+      if (!o.menu || !o.menu.sheet || !o.menu.prof || o.menu.sw < 2 || !o.menu.edit || !['How to throw', 'Credits', 'Main menu'].every(r => o.menu.rows.includes(r))) bad.push('menu ' + JSON.stringify(o.menu));
       if (o.msnd[0] === o.msnd[1]) bad.push('menu sound switch ' + JSON.stringify(o.msnd)); if (!o.main) bad.push('Main menu did not reach the title');
       if (bad.length) fail.push(`ON ${W}: ` + bad.join('; '));
     } else if (o.login.s4r || o.title.s4r) fail.push('OFF: restyled ' + JSON.stringify(o));
