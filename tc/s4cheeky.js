@@ -38,12 +38,37 @@
   const load = f => IMG[f] || (IMG[f] = new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
+  const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   /* ---------- 1 the Helicopter ---------- */
-  // whoop-whoop: two rising two-tone calls (the game's own audio context; silent when sound is off)
-  function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; { const t = c.currentTime + .3, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine';   /* a spinning whistle, then dead silence at the stop (ChatGPT P1) */
-      o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1500, t + .9); l.frequency.value = 14; lg.gain.value = 120; l.connect(lg).connect(o.frequency);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.08, t + .05); g.gain.setValueAtTime(.08, t + .88); g.gain.linearRampToValueAtTime(.0001, t + .9);
-      o.connect(g).connect(c.destination); o.start(t); l.start(t); o.stop(t + .92); l.stop(t + .92); } } catch (e) {} }
+  // whup-whup (Producer 23:32): a low rotor thump that starts slow, comes faster and faster, then cuts dead with the stop. The game's own
+  // audio context; silent when sound is off. Each thump is a short falling sine plus a low-passed noise slap.
+  let NZ = null;
+  function whup(t0, dur) { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return;
+      if (!NZ || NZ.sampleRate !== c.sampleRate) { NZ = c.createBuffer(1, Math.ceil(c.sampleRate * .09), c.sampleRate); const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
+      const T = c.currentTime + t0, end = T + dur; let t = T, iv = .32;
+      while (t < end - .03) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .1);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .13); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .14);
+        const n = c.createBufferSource(), f = c.createBiquadFilter(), ng = c.createGain(); n.buffer = NZ; f.type = 'lowpass'; f.frequency.value = 700; ng.gain.value = .22; n.connect(f).connect(ng).connect(c.destination); n.start(t);
+        t += iv; iv = Math.max(.075, iv * .87); } } catch (e) {} }
+  // the same ramp, felt: pulses that come faster until the stop
+  function whupBuzz() { const p = []; let iv = 320; for (let t = 0; t < 1450; t += iv) { p.push(14, Math.max(30, Math.round(iv - 14))); iv = Math.max(75, iv * .87); } buzz(p); }
+  /* the faces (inline SVG, cartoon): the nan, horrified, hands on her cheeks; the boys, three of them, fists up */
+  const NAN = `<svg viewBox="0 0 130 140" aria-hidden="true"><circle cx="65" cy="20" r="15" fill="#c9ccd2" stroke="#23252b" stroke-width="3"/><ellipse cx="65" cy="76" rx="44" ry="50" fill="#f3cfae" stroke="#23252b" stroke-width="3.5"/>
+    <path d="M21 70C18 30 46 20 65 22s48 8 44 48c-8-16-22-26-44-26S29 54 21 70z" fill="#c9ccd2" stroke="#23252b" stroke-width="3"/>
+    <circle cx="47" cy="72" r="14" fill="#fff" stroke="#23252b" stroke-width="3.5"/><circle cx="83" cy="72" r="14" fill="#fff" stroke="#23252b" stroke-width="3.5"/><path d="M61 72h8" stroke="#23252b" stroke-width="3.5"/>
+    <circle class="pu" cx="47" cy="73" r="3.2" fill="#23252b"/><circle class="pu" cx="83" cy="73" r="3.2" fill="#23252b"/>
+    <path d="M32 52q15-14 30-2M68 50q15-12 30 2" fill="none" stroke="#23252b" stroke-width="4" stroke-linecap="round"/>
+    <ellipse class="mo" cx="65" cy="110" rx="13" ry="17" fill="#6b1d27" stroke="#23252b" stroke-width="3.5"/><ellipse cx="65" cy="118" rx="7" ry="6" fill="#e0707c"/>
+    <circle cx="26" cy="104" r="12" fill="#f3cfae" stroke="#23252b" stroke-width="3.5"/><circle cx="104" cy="104" r="12" fill="#f3cfae" stroke="#23252b" stroke-width="3.5"/></svg>`;
+  const boy = (x, hair, shirt, d) => `<g class="b b${d}"><path d="M${x - 17} 138q0-24 17-24t17 24z" fill="${shirt}" stroke="#23252b" stroke-width="3"/><circle cx="${x}" cy="82" r="26" fill="#f0c19a" stroke="#23252b" stroke-width="3.5"/>
+    <path d="M${x - 27} 80c-2-26 18-34 27-34s29 8 27 34c-6-12-14-17-27-17s-21 5-27 17z" fill="${hair}" stroke="#23252b" stroke-width="3"/>
+    <path d="M${x - 15} 80q6-8 12 0M${x + 3} 80q6-8 12 0" fill="none" stroke="#23252b" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M${x - 12} 92q12 20 24 0z" fill="#6b1d27" stroke="#23252b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M${x - 24} 118l-12-34M${x + 24} 118l12-34" stroke="#f0c19a" stroke-width="8" stroke-linecap="round"/><circle cx="${x - 37}" cy="80" r="8" fill="#f0c19a" stroke="#23252b" stroke-width="3"/><circle cx="${x + 37}" cy="80" r="8" fill="#f0c19a" stroke="#23252b" stroke-width="3"/></g>`;
+  const BOYS = `<svg viewBox="0 0 270 140" aria-hidden="true">${boy(46, '#5a3a22', '#2f7de1', 1)}${boy(135, '#d9b24a', '#e1262d', 2)}${boy(224, '#23252b', '#3fae5a', 3)}</svg>`;
+  /* one gloved hand at the belt, and the rotor's motion arcs (they sit on the bar's centre; the bar covers the middle, the arcs run out past it) */
+  const HAND = `<svg class="hand" viewBox="0 0 80 70" aria-hidden="true"><path d="M10 40c-2-12 6-24 18-22l8 2c4-8 14-6 14 2 6-4 14 0 12 8l-2 14c-2 10-12 18-26 16-12-1-22-8-24-20z" fill="#fff" stroke="#23252b" stroke-width="4" stroke-linejoin="round"/><path d="M30 24l-2 16M44 22l0 16M56 26l-2 14" stroke="#23252b" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const ARCS = `<svg class="arcs" viewBox="-100 -100 200 200" aria-hidden="true"><g class="a1"><circle r="92" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="120 80 40 60 90 190"/></g><g class="a2"><circle r="72" fill="none" stroke="#f3d77a" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 70 150 40 110 60"/></g><g class="a3"><circle r="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="50 60 90 40"/></g></svg>`;
   const H = { el: null, t: 0, pend: 0, engine: false, engineSaw: false };
   // Engine's hook: window 'tops:180' after the slam ({ detail: { seat } }); seat 0 (you) only
   window.addEventListener('tops:180', ev => { const d = (ev && ev.detail) || {}; if ((d.seat | 0) !== 0) return; H.engine = true; H.engineSaw = true; clearTimeout(H.pend); H.pend = 0;
@@ -66,18 +91,22 @@
     const P = pane(); if (!P) return false;
     const e = H.el = document.createElement('div'); e.id = 's4Heli'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'The Helicopter, censored');
     Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
+    const dry = esc(caption());
     e.innerHTML = (art ? `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
       <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>`
-      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="blur"></span><span class="tape2"><b>Censored</b></span></div>
-         <div class="rx"><span class="nan"><i>🙈</i><small>Nan</small></span><span class="mates"><i>🙌</i><small>The boys</small></span></div>`) + `<div class="cr"><b>${esc(caption())}</b></div>`;
+      : `<div class="fig sb"><i class="halo"></i><img class="hero" src="${hero}" alt=""><i class="rotor"><b class="bl"></b>${ARCS}</i>${HAND}<span class="tape2"><b>Censored</b></span></div>
+         <div class="rx"><span class="nan">${NAN}<small>Nan</small></span><span class="mates">${BOYS}<small>The boys</small></span></div>`)
+      + `<div class="cr"><b class="ti">The Helicopter</b><span class="dr">${dry}</span></div>`;
     const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
     e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
     document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); document.documentElement.classList.add('s4heli');
-    whoop();
+    whup(.62, 1.5); setTimeout(() => { if (H.el === e) whupBuzz(); }, 620);   // sound + haptic: the wind-up is quiet, the thumps start with the spin and cut out with the stop
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
-    /* comedy timing (ChatGPT P1): 0.3 s turn, 0.9 s of helicopter, then it STOPS dead and the crowd is embarrassed for 0.8 s */
-    setTimeout(() => { if (H.el === e) e.classList.add('stop'); }, 1200);
-    H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
+    /* Producer 23:32: ~2.9 s so the joke reads. 0-0.6 wind-up (lean back, hand to the belt, caption, nan and the boys come in), 0.6-2.1 the
+       rotor spins up behind the bar while the hips thrust, 2.1 STOPS dead (silence), 2.1-2.9 nan is horrified and the boys lose it */
+    setTimeout(() => { if (H.el === e) { e.classList.add('stop'); buzz(45); } }, 2100);
+    H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2900);   // HOLD: frame captures only (a screenshot can take longer than the 2.9 s)
+    LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }
   // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
   const mine = () => { try { const c = save.look && save.look.cel; return !c || !c.max || c.max === 'cel_heli'; } catch (e) { return true; } };
@@ -120,7 +149,10 @@
     const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
     d.innerHTML = `<div class="pc"><div class="ph${icon ? ' ic' : ''}">${icon ? `<span aria-hidden="true">${icon}</span>` : `<img src="${src}" alt="">`}</div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
     const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
-    d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on')); LOG('s4_cheeky_hm', { id: m.id }); return true;
+    d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    // a little door-knock: sound + haptic
+    try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (c) [0, .14].forEach(dl => { const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(90, t + .08); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .12); }); } catch (e) {}
+    buzz([14, 120, 14]); LOG('s4_cheeky_hm', { id: m.id }); return true;
   }
   // a Home visit: the house view appears in the hub (re-draws while already on Home don't count)
   let wasHome = false;

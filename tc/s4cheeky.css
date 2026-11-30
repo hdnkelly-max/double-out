@@ -14,29 +14,57 @@
 #s4Heli .fl{inset:auto!important;left:22%!important;top:46%!important;width:56%!important;height:56%!important;transform-origin:50% 50%;animation:s4hSpin .22s linear infinite}
 @keyframes s4hSpin{to{transform:rotate(360deg)}}
 #s4Heli .tp{inset:auto!important;left:12%!important;top:63%!important;width:76%!important;height:auto!important;transform:rotate(-6deg)}
-#s4Heli .cr{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center}
-#s4Heli .cr b{padding:8px 12px 7px;border-radius:7px;background:rgba(10,11,14,.85);border-left:3px solid #e1262d;font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;color:#fff;text-transform:uppercase;text-align:center;
-  animation:s4hPop .3s cubic-bezier(.2,.8,.2,1) .25s both}
+#s4Heli .cr{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#s4Heli .cr .ti{padding:7px 16px 5px;border-radius:7px;background:#e1262d;border:2px solid #fff;font:400 clamp(30px,9.5vw,40px)/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.08em;color:#fff;text-transform:uppercase;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.5);
+  animation:s4hPop .3s cubic-bezier(.2,1.5,.3,1) .12s both}
+#s4Heli .cr .dr{max-width:92%;padding:6px 12px 5px;border-radius:7px;background:rgba(10,11,14,.88);border-left:3px solid #f3d77a;font:600 14px/1.25 Inter,system-ui,sans-serif;color:#f1f1f3;text-align:center;animation:s4hPop .3s ease-out .5s both}
 @keyframes s4hPop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
-/* the stand-in v2 (Producer 21:27): the whole lower camera. You, big, hips swinging; a spinning blur behind a bold CENSORED bar across the
-   middle; the crowd reacting (Nan covering her eyes, the boys cheering). Implied, cartoon, nothing shown. */
+/* the stand-in v3 (Producer 23:32): ~2.9 s and it has to read at once. Wind-up (0-0.6 s: he leans back, one hand to the belt), the rotor spins up
+   BEHIND the CENSORED bar while the hips thrust (0.6-2.1 s), then it STOPS dead (.stop) and nan and the boys react, big. Implied, cartoon. */
 html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
-#s4Heli .fig.sb{left:0;right:0;top:0;bottom:0;width:100%;height:100%;aspect-ratio:auto;transform:none;background:radial-gradient(80% 60% at 50% 70%,rgba(225,38,45,.25),rgba(10,11,14,.0) 70%),rgba(10,11,14,.35)}
-#s4Heli .fig.sb .hero{position:absolute;left:50%;bottom:-18%;width:auto;height:128%;max-width:none;transform:translateX(-50%);object-fit:contain;transform-origin:50% 72%;animation:s4hSb2 .28s ease-in-out infinite alternate;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
-@keyframes s4hSb2{from{transform:translateX(-50%) rotate(-7deg) translateX(-10px)}to{transform:translateX(-50%) rotate(7deg) translateX(10px)}}
-#s4Heli .fig.sb .blur{z-index:1;position:absolute;left:50%;top:70%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;filter:blur(6px);opacity:.9;
-  background:repeating-conic-gradient(rgba(255,255,255,.55) 0 12deg,rgba(225,38,45,.35) 12deg 30deg,transparent 30deg 45deg);animation:s4hSpin .14s linear infinite}
-#s4Heli .fig.sb .tape2{position:absolute;display:grid;place-items:center;z-index:2;left:-4%;right:-4%;top:62%;height:20%;transform:rotate(-5deg);background:#0b0c10;border-top:4px solid #f3d77a;border-bottom:4px solid #f3d77a;box-shadow:0 10px 24px rgba(0,0,0,.6);animation:s4hBar .28s ease-in-out infinite alternate}
-@keyframes s4hBar{from{transform:rotate(-6deg)}to{transform:rotate(-3deg)}}
+#s4Heli{--bc:62%}
+#s4Heli .fig.sb{left:0;right:0;top:0;bottom:0;width:100%;height:100%;aspect-ratio:auto;transform:none;background:rgba(10,11,14,.4)}
+#s4Heli .fig.sb .halo{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% var(--bc),rgba(225,38,45,.34),rgba(10,11,14,0) 72%)}
+#s4Heli .fig.sb .hero{position:absolute;left:50%;bottom:-14%;width:auto;height:118%;max-width:none;transform:translateX(-50%);object-fit:contain;transform-origin:50% 60%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+#s4Heli.on .fig.sb .hero{animation:s4hWind .6s ease-out both,s4hThrust .26s ease-in-out .62s infinite alternate}
+@keyframes s4hWind{0%{transform:translateX(-50%) rotate(0)}70%{transform:translateX(-50%) rotate(-5deg) translateY(2%) scale(.98)}100%{transform:translateX(-50%) rotate(-3deg) translateY(1%)}}
+@keyframes s4hThrust{from{transform:translateX(-50%) rotate(-3deg) scale(1,.985)}to{transform:translateX(-50%) rotate(3deg) translateY(-1.5%) scale(1.07,1.03)}}
+#s4Heli.stop .fig.sb .hero{animation:none;transform:translateX(-50%) rotate(0) scale(1.03)}
+/* the rotor: centred on the bar, behind it, accelerating; the arcs run out past the bar's ends */
+#s4Heli .rotor{position:absolute;left:50%;top:var(--bc);width:96%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;opacity:0;pointer-events:none;font-style:normal}
+#s4Heli.on .rotor{animation:s4hRotor 1.5s cubic-bezier(.5,0,.9,.55) .6s both}
+@keyframes s4hRotor{0%{transform:translate(-50%,-50%) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-50%) rotate(2700deg);opacity:1}}
+#s4Heli.stop .rotor{animation:none;opacity:0;transition:opacity .12s linear}
+#s4Heli .rotor .bl{position:absolute;inset:0;border-radius:50%;filter:blur(2.5px);
+  background:repeating-conic-gradient(rgba(255,255,255,.8) 0 5deg,rgba(255,255,255,.12) 5deg 40deg,rgba(225,38,45,.3) 40deg 60deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 9%,#000 16% 100%);mask:radial-gradient(circle,transparent 0 9%,#000 16% 100%)}
+#s4Heli .rotor .arcs{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#s4Heli .rotor .arcs g{transform-origin:0 0;animation:s4hArc .5s linear infinite}#s4Heli .rotor .arcs .a2{animation-duration:.7s;animation-direction:reverse}#s4Heli .rotor .arcs .a3{animation-duration:.4s}
+@keyframes s4hArc{to{transform:rotate(360deg)}}
+#s4Heli .fig.sb .tape2{position:absolute;display:grid;place-items:center;z-index:3;left:-4%;right:-4%;top:calc(var(--bc) - 10%);height:20%;transform:rotate(-4deg);background:#0b0c10;border-top:4px solid #f3d77a;border-bottom:4px solid #f3d77a;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+#s4Heli.on .fig.sb .tape2{animation:s4hBar .26s ease-in-out .62s infinite alternate}#s4Heli.stop .fig.sb .tape2{animation:none}
+@keyframes s4hBar{from{transform:rotate(-5deg) translateY(1px)}to{transform:rotate(-3deg) translateY(-2px)}}
 #s4Heli .fig.sb .tape2 b{font:400 clamp(34px,13vw,54px)/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.3em;color:#f3d77a;padding-left:.3em}
-#s4Heli .rx{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
-#s4Heli .rx span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 9px 5px;border-radius:12px;background:rgba(10,11,14,.78);opacity:0;transform:translateY(16px) scale(.7)}
-#s4Heli.on .rx span{animation:s4hRx .4s cubic-bezier(.2,1.6,.4,1) forwards}#s4Heli.on .rx .mates{animation-delay:.18s}
+#s4Heli .fig.sb .hand{position:absolute;z-index:2;left:25%;top:calc(var(--bc) - 21%);width:17%;transform:rotate(-14deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));opacity:0}
+#s4Heli.on .fig.sb .hand{animation:s4hHand .22s ease-out .25s both}
+@keyframes s4hHand{from{opacity:0;transform:translate(-14px,-12px) rotate(-30deg) scale(.7)}to{opacity:1;transform:rotate(-14deg)}}
+/* nan and the boys: BIG, in the lower corners of the frame, not icons */
+#s4Heli .rx{position:absolute;left:4px;right:4px;bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:4}
+#s4Heli .rx span{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:0;transform:translateY(40px) scale(.6);transform-origin:50% 100%}
+#s4Heli .rx .nan{width:34%}#s4Heli .rx .mates{width:58%}
+#s4Heli .rx svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+#s4Heli.on .rx .nan{animation:s4hRx .45s cubic-bezier(.2,1.5,.4,1) .35s forwards,s4hNan .12s linear .9s infinite alternate}
+#s4Heli.on .rx .mates{animation:s4hRx .45s cubic-bezier(.2,1.5,.4,1) .5s forwards}
 @keyframes s4hRx{to{opacity:1;transform:none}}
-#s4Heli .rx i{font-style:normal;font-size:30px;line-height:1}#s4Heli .rx .mates i{animation:s4hCheer .3s ease-in-out .6s infinite alternate}
-@keyframes s4hCheer{to{transform:translateY(-5px) rotate(6deg)}}
-#s4Heli .rx small{font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#cfd0d4}
-@media (prefers-reduced-motion:reduce){#s4Heli .fig.sb .hero{animation:none;transform:translateX(-50%)}#s4Heli .fig.sb .blur,#s4Heli .fig.sb .tape2{animation:none}}
+@keyframes s4hNan{from{transform:rotate(-2deg) translateX(-1px)}to{transform:rotate(2deg) translateX(1px)}}
+#s4Heli.stop .rx .nan{animation:s4hRx .01s forwards,s4hNanZ .3s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes s4hNanZ{from{transform:scale(1)}to{transform:scale(1.22)}}
+#s4Heli .rx .mates .b{transform-box:fill-box;transform-origin:50% 100%;animation:s4hCheer .26s ease-in-out infinite alternate}#s4Heli .rx .mates .b2{animation-delay:.09s}#s4Heli .rx .mates .b3{animation-delay:.17s}
+@keyframes s4hCheer{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+#s4Heli .rx .nan .mo{transform-box:fill-box;transform-origin:50% 50%;animation:s4hGasp .5s ease-in-out .9s infinite alternate}
+@keyframes s4hGasp{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
+#s4Heli .rx small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(10,11,14,.8);padding:3px 7px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){#s4Heli.on .fig.sb .hero{animation:none;transform:translateX(-50%)}#s4Heli .rotor,#s4Heli .fig.sb .tape2,#s4Heli .rx .mates .b,#s4Heli .rx .nan .mo{animation:none!important}#s4Heli .rotor{opacity:.7}}
 @media (prefers-reduced-motion:reduce){#s4Heli .fl{animation-duration:1.2s}#s4Heli.on .f2,#s4Heli.on .f3{animation:none}#s4Heli.on .f1{animation:none}}
 /* house moments: a postcard over the house */
 #rbApp #s4Hm{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:rgba(6,7,9,.6);opacity:0;transition:opacity .22s}

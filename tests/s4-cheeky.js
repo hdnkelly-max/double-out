@@ -2,7 +2,7 @@
 //  Director's art is stood in by a tiny PNG (routed), so the code is tested before the files land; a run with the art 404ing checks that
 //  a missing file means the piece doesn't play.
 //  A. Your 180 with the Locker's 180 slot empty: the Helicopter plays inside your camera pane (never over the board), with the level's crowd
-//     line, and is gone within 2.4 s; a tap skips it at once and no dart is thrown.
+//     line, and is gone within ~3.2 s (2.9 s play); a tap skips it at once and no dart is thrown.
 //  B. Another 180 celebration equipped: no Helicopter. Cheeky mode off: no Helicopter. The opponent's 180: no Helicopter.
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
@@ -39,7 +39,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await fire(p, 0); const up = await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); const h = out.A = await heli(p);
     if (!up || !h) fail.push('A the Helicopter should play on your 180');
     else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Tuesday|RSA committee|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
-    const gone = await until(p, () => !document.getElementById('s4Heli'), 2700); if (!gone) fail.push('A it should be gone within ~2.3 s');
+    const gone = await until(p, () => !document.getElementById('s4Heli'), 3400); if (!gone) fail.push('A it should be gone within ~3.2 s');
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); await p.evaluate(() => document.getElementById('s4Heli').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
     const skip = await until(p, () => { const e = document.getElementById('s4Heli'); return !e || e.classList.contains('out'); }, 600); if (!skip) fail.push('A a tap should skip it');
     if ((await p.evaluate(() => (S.log || []).length)) !== d0) fail.push('A a dart was thrown');
@@ -73,8 +73,8 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
-    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.blur') } : null; });
-    if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl) fail.push('E art missing: the stand-in Helicopter ' + JSON.stringify(out.E));
+    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.rotor .bl'), big: Math.round(((e.querySelector('.rx .nan svg') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width / e.getBoundingClientRect().width) * 100), ti: (e.querySelector('.cr .ti') || {}).textContent || '' } : null; });
+    if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl || out.E.big < 25 || !/the helicopter/i.test(out.E.ti)) fail.push('E art missing: the stand-in Helicopter (rotor behind the bar, nan big, THE HELICOPTER caption) ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);
     // G: Engine's hook: one Helicopter, not two
     await p.evaluate(() => { window.__hc = 0; const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 's4Heli') window.__hc++; }))); mo.observe(document.body, { childList: true }); });
