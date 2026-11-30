@@ -175,7 +175,9 @@
   let hudObs = null;
   function watchHud(on) { try { if (hudObs) { hudObs.disconnect(); hudObs = null; } if (!on) return; const hud = document.getElementById('hud'); if (!hud) return;
     hudObs = new MutationObserver(() => { const e = CUT.el, P = CUT.P; if (!e || !P) return; P.clip = clipH(P); e.style.height = P.clip + 'px'; });
-    hudObs.observe(hud, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], subtree: true }); } catch (e) {} }
+    hudObs.observe(hud, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], subtree: true, childList: true });
+    // and twice more early in the cut, for a bug that arrives without touching the HUD's own attributes
+    [400, 1200].forEach(ms => setTimeout(() => { const e = CUT.el, P = CUT.P; if (!e || !P || !CUT.on) return; P.clip = clipH(P); e.style.height = P.clip + 'px'; }, ms)); } catch (e) {} }
   function host() {
     if (CUT.el && CUT.el.isConnected) return CUT.el; const e = document.createElement('div'); e.id = 'bsCut'; e.setAttribute('aria-live', 'polite');
     // swallow: the tap that skips a cut never reaches the pull pad (it's under this layer) and never starts a throw
