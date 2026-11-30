@@ -38,3 +38,10 @@ Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items y
 - **Leg contact (all features):** `compose.py feet()` finds each leg's own lowest pixels (columns that drop more than 2.5% of the sprite height below the median bottom) and puts a small dark pad under each one (alpha .7, blur up to 6 px). A flat base (jukebox, fridge, cabinet) gets one pad along its bottom. Pale floors (Bach, Scandi, Coastal white, Gallery white) showed the pool table floating without this.
 - **Body shadow:** the soft ellipse now sits at the mean foot line (between back and front legs), alpha .5, plus a smaller one at .42. It used to sit on the front-leg line at .72, which read as a grey smudge in front of the table on pale floors.
 - **Styles:** features use the same anchors on every style plate (a style is the same camera). Checked all 7 houses x every style with the player in place: `sheets/big-ticket-styles-wide.jpg` (pool table) and `sheets/big-ticket-styles-tall.jpg` (corner jukebox).
+
+## r5 (ChatGPT r4 QA 8.8 KEEP, P1s fixed)
+- **Couch** (Mid-century P1: touching the armchair, phone poking out behind it): x .33, w_max .31, fwd .09. It now stands forward of the side table with a clear gap to the plate's armchair; the side table and phone read as sitting behind it.
+- **Pool table** (Scandi P1: crowding the armchair; P2: a little small): x .335, w_max .36, fwd .11. Forward and a touch larger, clear of the player.
+- **Phone marker:** the pool table and couch no longer hide the phone, so the marker stays on the plate's phone. Only items with `covers_phone: true` in library.json (home bar, TV stand) move it onto the item, using the plate box above.
+- Sheets re-rendered: `sheets/big-ticket-styles-wide.jpg`, `sheets/big-ticket-styles-tall.jpg`.
+- Open P2s: faint marble reflections under the home bar (Gallery white) and jukebox (Midnight lacquer); player contact shadow a little firmer (the home-poses spec already asks for alpha .55).

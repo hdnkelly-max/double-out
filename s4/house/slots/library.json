@@ -356,20 +356,20 @@
   "slot": "feature",
   "h_m": 0.8,
   "wall": false,
-  "x": 0.31,
-  "w_max": 0.38,
+  "x": 0.335,
+  "w_max": 0.36,
   "scale": 1.4,
-  "fwd": 0.09
+  "fwd": 0.11
  },
  "ft_couch": {
   "file": "lib/ft_couch.webp",
   "slot": "feature",
   "h_m": 0.85,
   "wall": false,
-  "x": 0.3,
-  "w_max": 0.34,
+  "x": 0.33,
+  "w_max": 0.31,
   "scale": 1.15,
-  "fwd": 0.05
+  "fwd": 0.09
  },
  "ft_homebar": {
   "file": "lib/ft_homebar.webp",
@@ -379,7 +379,8 @@
   "x": 0.3,
   "w_max": 0.33,
   "scale": 1.1,
-  "fwd": 0.05
+  "fwd": 0.05,
+  "covers_phone": true
  },
  "ft_tvstand": {
   "file": "lib/ft_tvstand.webp",
@@ -393,7 +394,8 @@
    255
   ],
   "x": 0.29,
-  "w_max": 0.34
+  "w_max": 0.34,
+  "covers_phone": true
  },
  "ft_jukebox": {
   "file": "lib/ft_jukebox.webp",
