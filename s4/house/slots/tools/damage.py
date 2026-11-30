@@ -6,7 +6,7 @@ SL=json.load(open('../s4a/s4/house/slots/slots.json')); LIB=json.load(open('../c
 for st in SL['stages']: st['bare']=st['bare'].split('/')[-1]; st['paint_mask']=st['paint_mask'].split('/')[-1]
 D='../c109/dmg/'
 import plates as P
-PAINT={0:SL['paints']['heritage_sage']}
+PAINT={0:SL['paints']['linen_white']}
 # damage jobs per stage (plate fractions; x,y = anchor point; w = width fraction; a = anchor: floor = feet at y, wall/ceil = centre)
 JOBS={0:[
  dict(id='dm_grime',  kind='grime', a=1.0, label='Deep clean'),
@@ -88,7 +88,7 @@ def room(si, fixed, furnished=False):
     return b.convert('RGB')
 if __name__=='__main__':
     si=0; ids=[j['id'] for j in JOBS[si]]
-    steps=[('Run-down (move-in day)',[]),('Half fixed: rubbish, roof leak, window, walls lined',['dm_rubbish','dm_roof','dm_window','dm_line']),('Fully fixed: painted (Heritage Sage), floor, clean',ids),('Furnished',ids)]
+    steps=[('Run-down (move-in day)',[]),('Half fixed: rubbish, roof leak, window, walls lined',['dm_rubbish','dm_roof','dm_window','dm_line']),('Fully fixed: painted (Linen White default), floor, clean',ids),('Furnished',ids)]
     T=[room(si,f,furn) for (lab,f),furn in zip(steps,[0,0,0,1])]
     PC=['linen_white','heritage_sage','midnight_navy','graphite','feature_terracotta']
     S=Image.new('RGB',(2*650+10,2*437+70+215),(20,20,24)); Dd=ImageDraw.Draw(S)
@@ -105,3 +105,12 @@ if __name__=='__main__':
     S=Image.new('RGB',(4*490+10,2*350+20),(20,20,24)); Dd=ImageDraw.Draw(S)
     for i,t in enumerate(T): S.paste(t.resize((480,320)),(10+(i%4)*490,30+(i//4)*350)); Dd.text((10+(i%4)*490,10+(i//4)*350),f'Stage {i%4+1} '+('move-in day' if i<4 else 'all jobs done')+f' ({len(JOBS[i%4])} jobs)',fill=(255,255,255))
     S.save('dmg_stages.jpg',quality=84)
+
+def each_job(si=0,out='dmg_each.jpg'):
+    """QA: every job left undone on its own (all others bought), to check each band swap and overlay independently"""
+    ids=[j['id'] for j in JOBS[si]]; n=len(ids); cols=4; rows=(n+cols-1)//cols
+    S=Image.new('RGB',(cols*330+10,rows*240+10),(20,20,24)); Dd=ImageDraw.Draw(S)
+    for k,jid in enumerate(ids):
+        f=[i for i in ids if i!=jid and not (jid=='dm_line' and i=='dm_paint')]
+        t=room(si,f).resize((320,213)); x=10+(k%cols)*330; y=24+(k//cols)*240; S.paste(t,(x,y)); Dd.text((x,y-16),'only undone: '+[j['label'] for j in JOBS[si] if j['id']==jid][0],fill=(255,255,255))
+    S.save(out,quality=85)

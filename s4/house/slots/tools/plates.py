@@ -24,6 +24,8 @@ def wallmask(B,y0,y1):
     g=Image.new('L',(W,H),255); ImageDraw.Draw(g).ellipse([.528*W,.09*H,.57*W,.14*H],fill=0); m=np.minimum(m,np.asarray(g))
     return Image.fromarray(m).filter(ImageFilter.GaussianBlur(1.2))
 def plate(si,fixed,paint=None,paint_rgb=None):
+    global _si
+    _si=si
     R=REG[si]; A=np.asarray(Image.open(R['A']).convert('RGB').resize((W,H))).astype(float)
     if 'B' not in R: return Image.fromarray(A.astype('uint8'))
     B=np.asarray(Image.open(R['B']).convert('RGB').resize((W,H))).astype(float); out=A.copy()
@@ -33,6 +35,7 @@ def plate(si,fixed,paint=None,paint_rgb=None):
     if 'dm_line' in fixed: swap('walls')
     if 'dm_floor' in fixed and 'floor' in R: swap('floor')
     img=Image.fromarray(out.clip(0,255).astype('uint8'))
+    if si==0 and 'dm_line' in fixed and 'dm_paint' not in fixed: img=unpainted(img,B,R)
     if 'dm_line' in fixed and 'dm_paint' in fixed and paint_rgb is not None:
         m=np.asarray(wallmask(Image.fromarray(B.astype('uint8')),*R['walls'])).astype(float)[...,None]/255
         # observed = albedo x light. The lining is primed linen white, so light = observed / primer;
@@ -59,3 +62,21 @@ def leak(img,R,lined):
     sh=Image.new('RGBA',(W,H),(0,0,0,0)); ImageDraw.Draw(sh).ellipse([x-w*.55,int(.698*H)-6,x+w*.55,int(.698*H)+8],fill=(15,8,4,110)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
     img.alpha_composite(b,(x-w//2,int(.70*H)-b.height))
     return img.convert('RGB')
+
+def unpainted(img,B,R):
+    """lined but not painted yet: flat grey-white primer, plaster stopping down the sheet joints, fixing dabs"""
+    m=np.asarray(wallmask(Image.fromarray(B.astype('uint8')),*R['walls'])).astype(float)[...,None]/255
+    p=np.asarray(img).astype(float); g=p.mean(2,keepdims=True); p2=(p*.8+g*.2)*.97
+    lay=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(lay); rng=np.random.default_rng(11)
+    y0,y1=int(.115*H),int(.665*H)
+    for jx in (.065,.235,.412,.588,.79,.955):
+        x=int(jx*W)
+        for y in range(y0,y1,6): w=int(10+5*rng.random()); d.rectangle([x-w,y,x+w,y+6],fill=(255,255,255,int(150+80*rng.random())))
+    for jx in (.15,.32,.5,.69,.87):
+        for jy in np.linspace(.16,.62,6): x=int(jx*W+rng.normal(0,3)); y=int(jy*H); r=int(4+2*rng.random()); d.ellipse([x-r,y-r,x+r,y+r],fill=(255,255,255,200))
+    lay=lay.filter(ImageFilter.GaussianBlur(2.2))
+    st=np.asarray(lay).astype(float); a=st[...,3:4]/255*m
+    mud=np.clip((p*.6+g*.4)*1.07+6,0,255)   # stopping compound: a touch brighter and chalkier than the primer, same light
+    p2=p2*(1-a*.8)+mud*(a*.8)
+    q=p*(1-m)+p2*m
+    return Image.fromarray(q.clip(0,255).astype('uint8'))

@@ -19,13 +19,13 @@ Draw order: plate state, then paint, then damage overlays, then every item slot.
 | dm_rubbish | Clear the rubbish | Two rubbish piles and two stacks of junk boxes go |
 | dm_roof | Fix the roof leak | Ceiling band swaps to the lined white ceiling; the brown stain, the drip and the bucket go |
 | dm_window | Fix the broken window | Boards come off the window |
-| dm_line | Line the walls | Rusty iron and patchy orange ply swap to clean primed lining, timber skirting and scotia |
+| dm_line | Line the walls | Rusty iron and patchy ply swap to new lining, still unpainted: flat primer, plaster stopping down the joints, fixing dabs |
 | dm_paint | Paint the walls | Needs dm_line. The player picks a paint option; it tints `paint/lining_shack.png` |
 | dm_floor | Replace broken floorboards | Hole goes; floor band swaps to the swept boards |
 | dm_cobweb | Get rid of the cobwebs | Web in the corner where the rafter meets the wall plate, clear of the board and cards |
 | dm_grime | Deep clean | The grime layer |
 
-**Paint maths:** observed = albedo × light. The lining is primed linen white (236,228,214), so the light is the finished plate ÷ primer, and the painted wall is paint × that light. Sun patches, the warm cast and the sheet joints stay. The sheet's bottom strip shows all five paint options.
+**Default paint:** Linen White (ChatGPT r3: affordable first renovation, keeps stage 2 sage distinct). **Paint maths:** observed = albedo × light. The lining is primed linen white (236,228,214), so the light is the finished plate ÷ primer, and the painted wall is paint × that light. Sun patches, the warm cast and the sheet joints stay. The sheet's bottom strip shows all five paint options.
 
 **Leak before lining:** if the roof is still leaking after the walls are lined, the drip runs down the new lining with a faint damp streak, and the bucket stays.
 
@@ -44,7 +44,8 @@ Their plates are already finished. Stage 3: grime 40%, walls, unpack the boxes. 
 - **Repeats:** mirror and rescale any repeated sprite.
 
 ## Sheets
-- `sheets/old-new-rundown-stage1.jpg`: run-down → half fixed (rubbish, roof, window, walls lined) → fully fixed (painted Heritage Sage, floor, clean) → furnished, plus the five paint options.
+- `sheets/old-new-rundown-stage1.jpg`: run-down → half fixed (rubbish, roof, window, walls lined) → fully fixed (painted Linen White by default, floor, clean) → furnished, plus the five paint options.
+- `sheets/stage1-each-job.jpg`: QA, every job left undone on its own, to check each band swap separately.
 - `sheets/rundown-stages-1-4.jpg`: move-in day and all-jobs-done for stages 1–4.
 
 Career: the ids are placeholders; reconcile with the job list once it is posted.
