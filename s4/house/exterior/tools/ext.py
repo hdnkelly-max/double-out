@@ -95,7 +95,7 @@ def weather_roof(B, r):
 def render(S, fixed, pick):
     P = S['plates']; R = load(P['rundown']); B = load(P['bare'])
     if S.get('weather_roof'):
-        m = feather_mask(dict(rects=[S['weather_roof']]), 6); B = B * (1 - m) + weather_roof(B.copy(), S['weather_roof']) * m
+        m = feather_mask(dict(poly=S.get('weather_poly')) if S.get('weather_poly') else dict(rects=[S['weather_roof']]), 4); B = B * (1 - m) + weather_roof(B.copy(), S['weather_roof']) * m
     out = B.copy()
     for j in S['jobs']:
         if j['id'] not in fixed:
@@ -156,10 +156,10 @@ def render(S, fixed, pick):
     return img.convert('RGB')
 
 STAGE1 = dict(
-    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], weather_roof=(.12, .17, .79, .325), albedo=dict(house=None, path=(205, 180, 160)),
+    view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)], weather_roof=(.12, .17, .79, .325), weather_poly=[(.125, .325), (.125, .30), (.205, .165), (.715, .165), (.79, .30), (.79, .325)], albedo=dict(house=None, path=(205, 180, 160)),
     plates=dict(rundown='shack_rundown.webp', bare='shack_bare.webp'),
     jobs=[
-        dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', rects=[(.12, .14, .79, .325)]),
+        dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', poly=[(.11, .335), (.11, .295), (.20, .15), (.72, .15), (.80, .295), (.80, .335)]),
         dict(id='ex_paint',  label='Patch and paint the weatherboards', rects=[(.135, .30, .76, .60), (.135, .58, .76, .64), (.39, .60, .535, .675)], minus=[(.553, .345, .69, .52)]),
         dict(id='ex_window', label='Fix the window',             rects=[(.553, .345, .69, .52)]),
         dict(id='ex_garden', label='Mow the lawn and dig the beds', rects=[(0, .60, 1, .735)], minus=[(.37, .60, .56, .735), (.135, .58, .76, .64)]),

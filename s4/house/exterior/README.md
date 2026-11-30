@@ -44,4 +44,4 @@ Career: ids are placeholders; reconcile with the job/price list.
 - Stage 1 now defaults to a **post-and-rail** fence and gate (`fence_rail`, `gate_rail`); a **post-and-wire** fence (`fence_wire`, `gate_wire`) is also offered. Both are the cheapest fence tier; picket, slat, brick and alu stay as upgrades. Heights: rail .15, wire .13 of plate height.
 - Stage 1 bare roof gets a weathered grade (`weather_roof` rect in STAGE1: duller, slightly darker, faint rust streaks). Stage 2 does not inherit it.
 - Duck egg calmed to (158,184,180). Porch furniture feet lowered to .638 on stage 1.
-- Known P2: a faint pale rectangle in the sky left of the shack roof on fixed states (roof swap rect edge). Fix next pass.
+- Fixed: the pale rectangle in the sky left of the shack roof (the weathered-roof grade was a rect; now a roof-shaped `weather_poly`). The roof job is a poly too.
