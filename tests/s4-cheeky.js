@@ -29,7 +29,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); });
   const until = async (p, fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
   const fire = async (p, tc) => { for (let i = 0; i < 100 && await p.evaluate(() => !!document.querySelector('#bsCut.on')).catch(() => false); i++) await p.waitForTimeout(100);   /* no 180 lands during Big Stage's walk-on cut */
-    return p.evaluate(tc => { const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc); };
+    return p.evaluate(tc => { if (!window.__keepMatch) TOPS_S4CHEEKY._newMatch(); const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc); };
   const heli = p => p.evaluate(() => { const e = document.getElementById('s4Heli'); if (!e) return null; const r = e.getBoundingClientRect(), st = getComputedStyle(document.documentElement), py = parseFloat(st.getPropertyValue('--lk-py')) || 0; return { top: Math.round(r.top), py: Math.round(py), txt: e.innerText.trim() }; });
 
   { const { ctx, p } = await open(true); await seat(p, 3); await match(p);
@@ -38,11 +38,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     const d0 = await p.evaluate(() => (S.log || []).length);
     await fire(p, 0); const up = await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); const h = out.A = await heli(p);
     if (!up || !h) fail.push('A the Helicopter should play on your 180');
-    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Helicopter|barman|Twelve years|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
+    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Tuesday|RSA committee|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
     const gone = await until(p, () => !document.getElementById('s4Heli'), 2700); if (!gone) fail.push('A it should be gone within ~2.3 s');
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); await p.evaluate(() => document.getElementById('s4Heli').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
     const skip = await until(p, () => { const e = document.getElementById('s4Heli'); return !e || e.classList.contains('out'); }, 600); if (!skip) fail.push('A a tap should skip it');
     if ((await p.evaluate(() => (S.log || []).length)) !== d0) fail.push('A a dart was thrown');
+    // A2 (ChatGPT P1): the first 180 of a match only
+    await until(p, () => !document.getElementById('s4Heli'), 3000); await p.evaluate(() => { window.__keepMatch = 1; }); await fire(p, 0); await p.waitForTimeout(900); out.A2 = !!(await heli(p)); if (out.A2) fail.push('A2 a second 180 in the same match: no Helicopter'); await p.evaluate(() => { window.__keepMatch = 0; });
     // B
     await p.evaluate(() => { save.look.cel = { max: 'cel_pyro' }; }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B another 180 celebration equipped: no Helicopter');
     await p.evaluate(() => { save.look.cel = {}; TOPS_S4CHEEKY.set(false); }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B Cheeky mode off: no Helicopter');

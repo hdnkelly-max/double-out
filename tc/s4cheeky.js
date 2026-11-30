@@ -22,7 +22,7 @@
   const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 0; } };
   const CROWD = ['PUT IT AWAY, MATE!', "We've got a bloody dress code!", "That's not regulation equipment!", 'Someone check his flight dimensions!', 'Typical behaviour across the ditch!', "That's coming out of your prize money.", "Polite cough. We've gone to adverts."];
   /* Producer 21:27: vary the caption: the level's own line plus a few that fit anywhere, picked at random (never the same twice running) */
-  const ANY = ['Not in front of the nan!', 'Somebody get him a towel.', 'Ladies and gentlemen... the Helicopter.', 'The barman has seen things tonight.', 'Twelve years in darts. Never seen that.', 'That one\'s going on the Back Page.'];
+  const ANY = ['Mate. It\'s a Tuesday.', 'The RSA committee will be in touch.', 'Not in front of the nan.', 'Somebody get him a towel.', 'That one\'s going on the Back Page.'];   /* dry beats loud (ChatGPT P1) */
   let lastCap = ''; const caption = () => { const pool = [CROWD[lvl()], ...ANY].filter(x => x !== lastCap); lastCap = pool[(Math.random() * pool.length) | 0]; return lastCap; };
   const MOMENTS = [
     { id: 'kebab', t: "Apparently it's his emotional support kebab.", b: 'Leave him be' },
@@ -39,9 +39,10 @@
 
   /* ---------- 1 the Helicopter ---------- */
   // whoop-whoop: two rising two-tone calls (the game's own audio context; silent when sound is off)
-  function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; [0, .34].forEach(d => { const t = c.currentTime + d, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle';
-      o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(980, t + .16); o.frequency.exponentialRampToValueAtTime(620, t + .26); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .28);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .3); }); } catch (e) {} }
+  function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; { const t = c.currentTime + .3, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine';   /* a spinning whistle, then dead silence at the stop (ChatGPT P1) */
+      o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1500, t + .9); l.frequency.value = 14; lg.gain.value = 120; l.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.08, t + .05); g.gain.setValueAtTime(.08, t + .88); g.gain.linearRampToValueAtTime(.0001, t + .9);
+      o.connect(g).connect(c.destination); o.start(t); l.start(t); o.stop(t + .92); l.stop(t + .92); } } catch (e) {} }
   const H = { el: null, t: 0, pend: 0, engine: false, engineSaw: false };
   // Engine's hook: window 'tops:180' after the slam ({ detail: { seat } }); seat 0 (you) only
   window.addEventListener('tops:180', ev => { const d = (ev && ev.detail) || {}; if ((d.seat | 0) !== 0) return; H.engine = true; H.engineSaw = true; clearTimeout(H.pend); H.pend = 0;
@@ -49,7 +50,9 @@
   function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
   function heliDone(why) { document.documentElement.classList.remove('s4heli'); const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
   async function helicopter(name) {
-    if (!on() || H.el || H.busy) return false; H.busy = true;
+    if (!on() || H.el || H.busy) return false;
+    try { if (typeof S !== 'undefined' && S) { if (H.matchS === S) { LOG('s4_cheeky_heli_skip', { why: 'once a match' }); return false; } } } catch (e) {}   /* the first 180 of a match only (ChatGPT P1: repetition fatigue) */
+    H.busy = true; try { if (typeof S !== 'undefined' && S) H.matchS = S; } catch (e) {}
     /* Producer 21:27: Big Stage cuts to the crowd on a 180 too; the Helicopter IS the 180 celebration, so while it plays Big Stage's cut and
        its caller line are hidden (html.s4heli), never both on screen. Engine's shared pop-up queue will order them properly. */   // one at a time: two calls inside the async art check made two
     try { return await heliIn(name); } finally { H.busy = false; } }
@@ -71,6 +74,8 @@
     document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); document.documentElement.classList.add('s4heli');
     whoop();
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
+    /* comedy timing (ChatGPT P1): 0.3 s turn, 0.9 s of helicopter, then it STOPS dead and the crowd is embarrassed for 0.8 s */
+    setTimeout(() => { if (H.el === e) e.classList.add('stop'); }, 1200);
     H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }
   // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
@@ -135,5 +140,5 @@
     (sw || m).appendChild(b); }
   menuObs();
 
-  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; } };
+  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; }, _newMatch: () => { H.matchS = null; } };   // _newMatch: tests only
 })();

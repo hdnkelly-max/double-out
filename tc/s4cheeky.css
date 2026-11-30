@@ -49,3 +49,11 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
 #rbApp #s4Hm .go{align-self:stretch;min-height:46px;margin-top:4px;border:0;border-radius:9px;background:#1a1a1a;color:#fff;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #s4Heli .cr,#s4Heli .rx{z-index:3}
 #s4Heli .fig.sb{z-index:1}
+/* timing: still for the 0.3 s turn, spin to 1.2 s, then a dead stop (bar settles, blur gone, the crowd reacts) */
+#s4Heli .fig.sb .hero,#s4Heli .fig.sb .blur{animation-delay:.3s}
+#s4Heli .fig.sb .blur{opacity:0;transition:opacity .1s}#s4Heli.on .fig.sb .blur{opacity:.9;transition-delay:.3s}
+#s4Heli.stop .fig.sb .hero{animation:none;transform:translateX(-50%) rotate(-2deg)}
+#s4Heli.stop .fig.sb .blur{opacity:0;transition-delay:0s;animation:none}
+#s4Heli.stop .fig.sb .tape2{animation:none;transform:rotate(-4deg)}
+#s4Heli .rx span{animation:none!important;opacity:0}
+#s4Heli.stop .rx span{animation:s4hRx .3s cubic-bezier(.2,1.6,.4,1) forwards!important}
