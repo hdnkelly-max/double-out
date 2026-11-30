@@ -125,11 +125,31 @@
       case 'ceiling': return box(.55, 0, .14, .9, '<i class="hole"></i><i class="shaft"></i><i class="bucket"></i>');
       case 'power': return box(0, 0, 1, 1, '<i class="tint"></i><i class="flex" style="left:' + P(b.x + .2) + '"></i>');
     } return ''; }
-  function dmgLayers(st) { return openRepairs().map((j, i) => dmgPlace(st, j, j.area === 'power' ? 8 : 5 + (i % 3))).join(''); }
+  /* Director's H1 art (KIT.damage, pre-rendered by tools/house/slots_build.py from s4/house/slots/damage_jobs.json): Career's jobs -> Director's
+     layers. A sprite job is one picture in its box; 'grime' is a full-plate layer at the stage's amount; 'plate' jobs swap a band of the
+     finished plate in (plateOf). A Career job with no Director layer at this stage keeps its drawn placeholder. Director's ids are
+     placeholders on their side too: this table is the one place to change when the lists are reconciled. */
+  const JOBART = { sh_rubbish: ['dm_rubbish', 'dm_cobweb', 'dm_grime'], sh_walls: ['dm_line', 'dm_paint'], sh_window: ['dm_window'], sh_floor: ['dm_floor'], sh_roof: ['dm_roof'],
+    fl_junk: ['dm_rubbish', 'dm_cobweb', 'dm_grime'], fl_walls: ['dm_walls'], fl_power: ['dm_ceiling'],
+    vi_rubbish: ['dm_boxes', 'dm_grime'], vi_walls: ['dm_walls'], bu_mess: ['dm_boxes'], bu_walls: ['dm_walls'] };
+  const DJ = t => { const d = KIT && KIT.damage; return d && d.jobs && d.jobs[t] ? d.jobs[t] : []; };
+  const artOf = (t, id) => (JOBART[id] || []).map(k => DJ(t).find(x => x.id === k)).filter(Boolean);
+  // Director's ids still open at stage t (only the stage you live in has move-in work; any other stage shows done up)
+  const openDm = t => { const o = new Set(); if (t !== tierNow()) return o; openRepairs().forEach(j => artOf(t, j.id).forEach(x => o.add(x.id))); return o; };
+  function dmgLayers(st, t) { const D = KIT && KIT.damage;
+    return openRepairs().map((j, i) => { const A = artOf(t, j.id), z = j.area === 'power' ? 8 : 5 + (i % 3); if (!A.length) return dmgPlace(st, j, z);
+      return A.map(x => x.kind === 'grime' ? (D.grime ? `<img class="s4hs-dmg dm" data-job="${j.id}" alt="" decoding="async" src="${asset(KD + D.grime.file)}" style="left:0;top:0;width:100%;height:100%;opacity:${x.a};z-index:5">` : '')
+        : x.file ? `<img class="s4hs-dmg dm" data-job="${j.id}" alt="" decoding="async" src="${asset(KD + x.file)}" style="left:${P(x.box[0])};top:${P(x.box[1])};width:${P(x.box[2] - x.box[0])};height:${P(x.box[3] - x.box[1])};z-index:${x.id === 'dm_rubbish' || x.id === 'dm_boxes' ? 7 : 6}">` : '').join(''); }).join(''); }
   // the wipe: the fixed job's overlay is cleared left to right with a little dust, then removed (reduced motion: gone at once)
   function stamp() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
-  function wipe(jobId) { const e = document.querySelector(`#rbApp .s4hs-dmg[data-job="${jobId}"]`); if (!e) return; if (still()) { e.remove(); return; }
-    const c = e.cloneNode(true); c.classList.add('wipe'); e.replaceWith(c); setTimeout(() => { try { c.remove(); } catch (x) {} }, 900); }
+  function wipe(jobId) { const L = [...document.querySelectorAll(`#rbApp .s4hs-dmg[data-job="${jobId}"]`)], t = tierNow();
+    // a job that swaps part of the room itself (roof, walls, floor): the old plate is laid over the new one and wiped off the same way
+    const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl'), h = document.querySelector('#rbApp .s4hh');
+    if (pl && h && artOf(t, jobId).some(x => x.kind === 'plate')) { const c = pl.cloneNode(false); c.className = 's4hh-pl s4hs-dmg s4hs-oldpl'; c.removeAttribute('data-want'); pl.after(c);
+      const p = plate(h.dataset.home, t, resolved(t)); if (p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; }
+      let n = 0; const go = () => { const k = COMP[pl.dataset.want], ok = k && k.url && pl.getAttribute('src') === k.url && pl.complete; if (!ok && ++n < 40 && c.isConnected) { setTimeout(go, 100); return; }
+        if (still()) { c.remove(); return; } c.classList.add('wipe'); setTimeout(() => { try { c.remove(); } catch (x) {} }, 900); }; go(); }
+    L.forEach(e => { if (still()) { e.remove(); return; } const c = e.cloneNode(true); c.classList.add('wipe'); e.replaceWith(c); setTimeout(() => { try { c.remove(); } catch (x) {} }, 900); }); }
   function unitBox(st, sl, v) { const r = 1280 / 853, a = st[sl], w = Math.min(v.w || a.w, a.w_max || 9), h = w * r * v.size[1] / v.size[0];
     if (v.floor && st.plant_floor) { const fx = a.floor_x != null ? a.floor_x : a.x; return { x0: fx - w / 2, y0: st.plant_floor.y - h, w, h, floor: 1, fx, fy: st.plant_floor.y }; }
     return { x0: a.x - w / 2, y0: a.y - h / 2, w, h }; }
@@ -164,7 +184,36 @@
     return null;
   }
   // which picture the room draws for a stage: the bare plate (painted if a paint is on), or null to keep the baked plate (no kit yet)
+  /* a stage with Director's run-down plates: the base (the shack's has no leak), finished-plate bands for the done swap jobs (6 px feather),
+     the roof leak while that job is open (over new lining once the walls are done), then the paint: Director's primer maths on the shack's
+     lining mask (observed = albedo x light, so paint x finished / primer), the stage's luma shader elsewhere. One canvas per state, cached. */
+  const COMP = {}, LASTP = {};
+  function composed(t, st, dp, rgb) { const open = openDm(t), sw = Object.keys(dp.swap).filter(k => !open.has(k)), lk = dp.leak && open.has('dm_roof'), lined = !open.has('dm_line') && !open.has('dm_walls');
+    const key = `${st.id}|${sw.join(',')}|${lk ? (lined ? 'L2' : 'L1') : ''}|${rgb ? rgb.join(',') : ''}`;
+    if (COMP[key] && COMP[key].url) return { key, url: COMP[key].url };
+    if (!COMP[key]) { COMP[key] = {}; const lf = lk ? (lined && dp.leak_lined ? dp.leak_lined : dp.leak) : null, paintOn = rgb && (dp.lining ? lined : true);
+      Promise.all([imgOf(asset(KD + (dp.base || st.bare))), sw.length ? imgOf(asset(KD + dp.finished)) : null, lf ? imgOf(asset(KD + lf.file)) : null,
+        paintOn ? imgOf(asset(KD + (dp.lining || st.paint_mask))) : null]).then(([b, f, l, m]) => {
+        const W = b.naturalWidth, Hh = b.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.drawImage(b, 0, 0, W, Hh);
+        if (f) { const tc = document.createElement('canvas'); tc.width = W; tc.height = Hh; const y = tc.getContext('2d'); y.drawImage(f, 0, 0, W, Hh); const fe = 6 * Hh / 853;
+          // one mask for all bands: draw the bands opaque on a mask canvas, then keep the finished plate only there
+          const mc = document.createElement('canvas'); mc.width = W; mc.height = Hh; const z = mc.getContext('2d');
+          sw.forEach(k => { const [a0, a1] = dp.swap[k], top = a0 * Hh - fe / 2, n = (a1 - a0) * Hh + fe, e = Math.min(.5, fe / n), g = z.createLinearGradient(0, top, 0, top + n);
+            g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(e, '#000'); g.addColorStop(1 - e, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = g; z.fillRect(0, top, W, n); });
+          y.globalCompositeOperation = 'destination-in'; y.drawImage(mc, 0, 0); x.drawImage(tc, 0, 0); }
+        if (l) { const bx = lf.box; x.drawImage(l, bx[0] * W, bx[1] * Hh, (bx[2] - bx[0]) * W, (bx[3] - bx[1]) * Hh); }
+        if (m) { const mc = document.createElement('canvas'); mc.width = W; mc.height = Hh; const z = mc.getContext('2d'); z.drawImage(m, 0, 0, W, Hh); const md = z.getImageData(0, 0, W, Hh).data;
+          const id = x.getImageData(0, 0, W, Hh), d = id.data, pr = dp.lining ? dp.primer || [236, 228, 214] : null, ref = Math.max(1, st.wall_ref_luma || 128);
+          for (let i = 0; i < d.length; i += 4) { const k = md[i] / 255; if (k <= 0) continue;
+            if (pr) { d[i] = d[i] * (1 - k) + Math.min(255, rgb[0] * d[i] / pr[0]) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, rgb[1] * d[i + 1] / pr[1]) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, rgb[2] * d[i + 2] / pr[2]) * k; continue; }
+            const L = (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / ref; d[i] = d[i] * (1 - k) + Math.min(255, rgb[0] * L) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, rgb[1] * L) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, rgb[2] * L) * k; }
+          x.putImageData(id, 0, 0); }
+        c.toBlob(bl => { if (!bl) { delete COMP[key]; return; } COMP[key].url = URL.createObjectURL(bl); const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl');
+          if (pl && pl.dataset.want === key) { pl.src = COMP[key].url; LASTP[t] = COMP[key].url; } }, 'image/webp', .92); }).catch(() => { delete COMP[key]; }); }
+    return { key, url: null }; }
   function plate(id, t, eq) { loadKit(); const st = kstage(t); if (!st) return null; eq = eq || resolved(t); const it = eq.paint && itemOf(eq.paint);
+    const dp = KIT && KIT.damage && KIT.damage.plates && KIT.damage.plates[t];
+    if (dp) { const r = composed(t, st, dp, it && it.rgb ? it.rgb : null); if (r.url) LASTP[t] = r.url; return { src: r.url || LASTP[t] || asset(KD + (dp.base || st.bare)), want: r.key }; }
     if (it && it.rgb) { const u = painted(t, it.rgb); return { src: u || asset(KD + st.bare), want: st.id + ':' + it.rgb.join(',') }; }
     return { src: asset(KD + st.bare), want: '' }; }
   // what's on each slot at this stage: your equipped item, else the stage's own
@@ -270,7 +319,7 @@
     const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
     const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
     const lib = sl => kitOf(eq, sl);
-    if (t === tierNow()) out.push(dmgLayers(st));   /* move-in damage: above the plate, below every item */
+    if (t === tierNow()) out.push(dmgLayers(st, t));   /* move-in damage: above the plate, below every item */
     let x;
     if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
     if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }
