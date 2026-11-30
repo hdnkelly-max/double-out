@@ -1,0 +1,122 @@
+{
+ "0": [
+  {
+   "id": "dm_grime",
+   "kind": "grime",
+   "a": 1.0,
+   "label": "Deep clean"
+  },
+  {
+   "id": "dm_window",
+   "file": "boards",
+   "x": 0.245,
+   "y": 0.32,
+   "w": 0.2,
+   "a": "wall",
+   "label": "Fix the broken window"
+  },
+  {
+   "id": "dm_walls",
+   "file": "peel_big",
+   "x": 0.53,
+   "y": 0.53,
+   "w": 0.15,
+   "a": "wall",
+   "label": "Patch and paint the walls",
+   "extra": [
+    {
+     "file": "peel_big",
+     "x": 0.7,
+     "y": 0.56,
+     "w": 0.09
+    },
+    {
+     "file": "peel_small",
+     "x": 0.38,
+     "y": 0.6,
+     "w": 0.08
+    },
+    {
+     "file": "peel_small",
+     "x": 0.18,
+     "y": 0.58,
+     "w": 0.07
+    },
+    {
+     "file": "peel_small",
+     "x": 0.5,
+     "y": 0.15,
+     "w": 0.06
+    }
+   ]
+  },
+  {
+   "id": "dm_roof",
+   "file": "ceilhole",
+   "x": 0.62,
+   "y": 0.065,
+   "w": 0.1,
+   "a": "ceil",
+   "label": "Fix the roof leak",
+   "extra": [
+    {
+     "file": "bucket",
+     "x": 0.62,
+     "y": 0.745,
+     "w": 0.06,
+     "a": "floor"
+    }
+   ]
+  },
+  {
+   "id": "dm_floor",
+   "file": "floorhole",
+   "x": 0.3,
+   "y": 0.84,
+   "w": 0.22,
+   "a": "floor_flat",
+   "label": "Replace broken floorboards"
+  },
+  {
+   "id": "dm_rubbish",
+   "file": "rubbish",
+   "x": 0.5,
+   "y": 0.86,
+   "w": 0.24,
+   "a": "floor",
+   "label": "Clear the rubbish",
+   "extra": [
+    {
+     "file": "boxes",
+     "x": 0.8,
+     "y": 0.75,
+     "w": 0.13,
+     "a": "floor"
+    },
+    {
+     "file": "rubbish",
+     "x": 0.7,
+     "y": 0.95,
+     "w": 0.16,
+     "a": "floor"
+    },
+    {
+     "file": "boxes",
+     "x": 0.13,
+     "y": 0.94,
+     "w": 0.11,
+     "a": "floor"
+    }
+   ]
+  },
+  {
+   "id": "dm_cobweb",
+   "file": "cobweb",
+   "x": 0.33,
+   "y": 0.225,
+   "w": 0.11,
+   "a": "wall",
+   "label": "Get rid of the cobwebs"
+  }
+ ]
+}
