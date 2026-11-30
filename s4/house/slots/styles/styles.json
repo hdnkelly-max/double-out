@@ -18,5 +18,25 @@
    "plate": "styles/shack_cave.webp",
    "paintable": false
   }
+ ],
+ "2": [
+  {
+   "id": "st_default",
+   "label": "Patched and painted",
+   "plate": "bare/fixed/home_fixed_flat.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_scandi",
+   "label": "Scandi light",
+   "plate": "styles/flat_scandi.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_loft",
+   "label": "Industrial loft",
+   "plate": "styles/flat_loft.webp",
+   "paintable": false
+  }
  ]
 }

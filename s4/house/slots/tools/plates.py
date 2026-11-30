@@ -29,7 +29,7 @@ def plate(si,fixed,paint=None,paint_rgb=None):
     _si=si
     R=REG[si]; A=np.asarray(Image.open(R['A']).convert('RGB').resize((W,H))).astype(float)
     if 'B' not in R: return Image.fromarray(A.astype('uint8'))
-    B=np.asarray(Image.open(STYLE.get(si) or R['B']).convert('RGB').resize((W,H))).astype(float); out=A.copy()
+    B=np.asarray(Image.open(STYLE.get(si) or R['B']).convert('RGB').resize((W,H))).astype(float); out=B.copy() if STYLE.get(si) else A.copy()   # a style is the whole finished room (only offered once every job is done)
     def swap(reg):
         nonlocal out; m=band(*R[reg]); out=out*(1-m)+B*m
     if 'dm_roof' in fixed or 'dm_ceiling' in fixed: swap('ceil')
