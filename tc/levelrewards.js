@@ -79,7 +79,9 @@
   const EXTRA = new Set(['pick', 'voucher', 'cel', 'cos']);
   function extras(from, to, deps) { const d = deps || {}, c = d.career || (typeof career === 'function' ? career() : null), TC = d.TC || root.TC_API, HM = d.HOME || root.TOPS_HOME, out = [];
     if (!c) return out; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
-    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier);
+    // if Hayden applies wip/s4/levelrewards-career3.patch, career3 grants these itself (its level record carries parts): never pay twice
+    const v3 = d.v3 || (() => { try { return root.C3 && root.C3.V3 ? root.C3.V3() : null; } catch (e) { return null; } })(), hooked = L => !!(v3 && (v3.unl || []).some(u => u && u.lv === L && u.parts));
+    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier); if (hooked(L)) { c.lvrew = L; continue; }
       r.parts.forEach(p => { if (!EXTRA.has(p.k)) return; try {
         if (p.k === 'pick') { let n = 0; if (TC && TC.award) for (let j = 0; j < p.v; j++) if (TC.award('lvl:' + L + ':' + j, 'level', 'Level ' + L)) n++; if (n) out.push({ lv: L, k: 'pick', v: n, n: p.lucky ? 'Lucky pick: 2 cards' : n > 1 ? n + ' card picks' : 'Pick 1 of 3 cards', big: r.big }); }
         else if (p.k === 'voucher') { if (HM && HM.grantVoucher && HM.grantVoucher(c, VOUCHER_MAX).ok) out.push({ lv: L, k: 'voucher', v: 1, n: 'Your mates do a quick house job free' }); }

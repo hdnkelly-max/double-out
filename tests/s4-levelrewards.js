@@ -60,5 +60,6 @@ if (fs.existsSync(pt)) { const P = fs.readFileSync(pt, 'utf8'); ok(/LR\?LR\.at\(
   const cr2 = { tier: 0, bank: 0 }; ok(R.extras(30, 31, { career: cr2, TC, HOME: HM }).length === 0 && cr2.lvrew === 31, 'an old save starts at its level: no back-pay flood');
   held = 3; ok(!R.extras(23, 24, { career: { tier: 0 }, TC, HOME: HM }).length, 'a 4th working bee shows nothing (no cash to swap in S4)');
   const b = R.extras(19, 20, { career: { tier: 0 }, TC, HOME: HM }); ok(b.some(x => x.k === 'cos') && unl.shirt_sig, 'level 20: the signature shirt unlocked and shown', b);
+  { const c9 = { tier: 0 }; ok(!R.extras(11, 12, { career: c9, TC, HOME: HM, v3: { unl: [{ lv: 12, k: 'pick', parts: [{ k: 'pick', v: 1 }] }] } }).length && c9.lvrew === 12, 'with the career3 hook applied, nothing is paid twice'); }
   ok(R.chase(10).lv === 12 && R.chase(12).lv === 14 && R.chase(97).lv === 99, 'the chase: the next extra-giving level'); }
 console.log(f.length ? 'FAIL s4-levelrewards\n - ' + f.join('\n - ') : 'PASS s4-levelrewards'); process.exit(f.length ? 1 : 0);
