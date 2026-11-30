@@ -7,7 +7,8 @@
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
 //  D. The ☰ menu has 'Cheeky mode: On'; a tap turns it off and it's kept in the save.
-//  E. Art missing (404): neither piece plays, no page errors.
+//  E. Art missing (404): the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
+//     THE default 180, it can't wait for art); a house moment doesn't play; no page errors.  G. Engine's 'tops:180' hook plays it once.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -17,6 +18,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
   const open = async (art) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
+    await p.addInitScript(() => { window.TOPS_S4INTRO_OFF = 1; });   /* the match intro card (s4intro) holds taps until it's dismissed; in a real match it's gone before a 180 */
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     await p.route(/assets\/s4\/cheeky\//, r => art ? r.fulfill({ status: 200, contentType: 'image/png', body: PNG }) : r.fulfill({ status: 404, body: '' }));
@@ -68,7 +70,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
-    await fire(p, 0); await p.waitForTimeout(1200); if (await heli(p)) fail.push('E art missing: no Helicopter');
+    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.fl2') } : null; });
+    if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl) fail.push('E art missing: the stand-in Helicopter ' + JSON.stringify(out.E));
+    await p.waitForTimeout(2600);
+    // G: Engine's hook: one Helicopter, not two
+    await p.evaluate(() => { window.__hc = 0; const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 's4Heli') window.__hc++; }))); mo.observe(document.body, { childList: true }); });
+    await fire(p, 0); await p.waitForTimeout(150); await p.evaluate(() => window.dispatchEvent(new CustomEvent('tops:180', { detail: { seat: 0 } }))); await p.waitForTimeout(2000);
+    out.G = await p.evaluate(() => window.__hc); if (out.G !== 1) fail.push('G Engine hook + our own detection: exactly one Helicopter, got ' + out.G);
     const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment(true)).catch(() => false); if (r) fail.push('E art missing: no house moment');
     if (p._pe.length) fail.push('E page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   await b.close(); srv.close();

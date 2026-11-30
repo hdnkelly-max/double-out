@@ -35,23 +35,34 @@
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
   /* ---------- 1 the Helicopter ---------- */
-  const H = { el: null, t: 0 };
+  const H = { el: null, t: 0, pend: 0, engine: false, engineSaw: false };
+  // Engine's hook: window 'tops:180' after the slam ({ detail: { seat } }); seat 0 (you) only
+  window.addEventListener('tops:180', ev => { const d = (ev && ev.detail) || {}; if ((d.seat | 0) !== 0) return; H.engine = true; H.engineSaw = true; clearTimeout(H.pend); H.pend = 0;
+    try { if (mine()) helicopter(S && S.p && S.p[0] ? (S.p[0].disp || S.p[0].name) : ''); } catch (e) {} setTimeout(() => { H.engineSaw = false; }, 1500); });
   function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
   function heliDone(why) { const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
   async function helicopter(name) {
-    if (!on() || H.el) return false;
-    const imgs = await Promise.all(HELI.map(load)); if (imgs.some(x => !x)) { LOG('s4_cheeky_heli_skip', { why: 'art' }); return false; }
+    if (!on() || H.el || H.busy) return false; H.busy = true;
+    /* Producer 21:16: Big Stage cutting = skip (Engine's shared in-match queue will order them; until then, never stack) */
+    if (document.querySelector('#bsCut.on')) { H.busy = false; LOG('s4_cheeky_heli_skip', { why: 'bigstage' }); return false; }   // one at a time: two calls inside the async art check made two
+    try { return await heliIn(name); } finally { H.busy = false; } }
+  async function heliIn(name) {
+    /* Producer 20:53: the Helicopter is THE default 180 now, so it can't wait for Director's art: until heli_*.webp land, the stand-in is
+       the game's own render of your player (V.heroShot) swinging, a spinning TOPS flight and the CENSORED tape across the middle, all
+       drawn here. Director's files replace it the moment they're in. */
+    const imgs = await Promise.all(HELI.map(load)), art = !imgs.some(x => !x);
+    let hero = ''; if (!art) { try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {} if (!hero) { LOG('s4_cheeky_heli_skip', { why: 'art' }); return false; } }
     const P = pane(); if (!P) return false;
     const e = H.el = document.createElement('div'); e.id = 's4Heli'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'The Helicopter, censored');
     Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
-    e.innerHTML = `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
-      <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>
-      <div class="cr"><b>${esc(CROWD[lvl()])}</b></div>`;
+    e.innerHTML = (art ? `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
+      <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>`
+      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="flw"><img class="fl2" src="assets/ui/ic_flights.webp" alt=""></span><span class="tape2"><b>Censored</b></span></div>`) + `<div class="cr"><b>${esc(CROWD[lvl()])}</b></div>`;
     const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
     e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
     document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on'));
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
-    H.t = setTimeout(() => heliDone('time'), 2000); LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
+    H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }
   // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
   const mine = () => { try { const c = save.look && save.look.cel; return !c || !c.max || c.max === 'cel_heli'; } catch (e) { return true; } };
@@ -59,7 +70,10 @@
     const _av = achVisit;
     window.achVisit = achVisit = function (tc, R) {
       const r = _av.apply(this, arguments);
-      try { if (tc === 0 && R && !R.bust && R.tot === 180 && S && !S.online && S.p && S.p[0] && !S.p[0].ai && mine()) helicopter(S.p[0].disp || S.p[0].name); } catch (e) { console.warn('s4 cheeky', e); }
+      try { if (tc === 0 && R && !R.bust && R.tot === 180 && S && !S.online && S.p && S.p[0] && !S.p[0].ai && mine()) { const nm = S.p[0].disp || S.p[0].name; clearTimeout(H.pend);
+          /* Engine's 180 slam (score slam, roar, haptic) plays first and fires 'tops:180' when it's done; until Engine ships that hook (or if it
+             doesn't fire), the Helicopter follows our own detection after a beat, so it never sits on top of the slam */
+          H.pend = setTimeout(() => { H.pend = 0; if (!H.engineSaw) helicopter(nm); }, H.engine ? 1600 : 450); } } catch (e) { console.warn('s4 cheeky', e); }
       return r;
     };
   }
