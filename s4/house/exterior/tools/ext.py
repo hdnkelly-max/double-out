@@ -181,3 +181,5 @@ STAGE4 = _copy.deepcopy(STAGE3); STAGE4.update(stage=4, name='bungalow', albedo=
 for j in STAGE4['jobs']:
     if j['id'] == 'ex_rubbish': j['rects'] = [(.69, .55, .93, .76)]
     if j['id'] == 'ex_garden': j['minus'] = [(.37, .595, .56, .735), (.13, .58, .545, .628), (.69, .55, .93, .76)]
+STAGE4['slots']['door'] = dict(rect=(.413, .360, .487, .603))   # the door only; the plate's side light stays
+STAGE4['slots']['lights'] = dict(xs=(.352, .505), y=.42, h=.075)
