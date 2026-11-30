@@ -61,24 +61,24 @@
       ['xc_asis', 'As it came', 0, 0], ['xc_cream', 'Cream', 40, 0], ['xc_sage', 'Heritage sage', 60, 0], ['xc_duck', 'Duck egg', 90, 1], ['xc_navy', 'Deep navy', 150, 2],
       ['xc_terra', 'Terracotta', 250, 2], ['xc_charcoal', 'Charcoal', 600, 3] ] },
     { cat: 'ext_door', n: 'Front door', slot: 'ext_door', view: 'outside', items: [
-      ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0], ['xd_timber', 'Timber door', 60, 0], ['xd_white', 'White villa door', 120, 1], ['xd_black', 'Black door', 500, 3] ] },
+      ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0], ['xd_timber', 'Timber door', 60, 0], ['xd_white', 'White villa door', 120, 1], ['xd_black', 'Black door', 500, 3], ['xd_dart', 'Door with a dartboard knocker', 300, 2], ['xd_pivot', 'Glass pivot door', 2500, 4] ] },
     { cat: 'ext_fence', n: 'Fence and gate', slot: 'ext_fence', view: 'outside', items: [
-      ['xf_asis', 'The old fence', 0, 0], ['xf_wire', 'Post-and-wire fence', 30, 0], ['xf_rail', 'Post-and-rail fence', 40, 0], ['xf_picket', 'White picket fence', 80, 1],
+      ['xf_asis', 'The old fence', 0, 0], ['xf_wire', 'Post-and-wire fence', 30, 0], ['xf_rail', 'Post-and-rail fence', 40, 0], ['xf_picket', 'White picket fence', 80, 1], ['xf_paling', 'Paling fence', 70, 1],
       ['xf_slat', 'Horizontal slat fence', 700, 3], ['xf_brick', 'Brick wall and gate', 1500, 4], ['xf_alu', 'Aluminium fence and gate', 2500, 4], ['xf_gates', 'Electric gates', 15000, 5, false, 'statement'] ] },
     { cat: 'ext_letterbox', n: 'Letterbox', slot: 'ext_letterbox', view: 'outside', items: [
-      ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_rustic', 'Rustic letterbox', 10, 0], ['xl_classic', 'Classic letterbox', 50, 1], ['xl_modern', 'Modern letterbox', 150, 2], ['xl_brick', 'Brick pillar letterbox', 500, 3] ] },
+      ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_rustic', 'Rustic letterbox', 10, 0], ['xl_drum', 'Paint-tin letterbox', 10, 0], ['xl_dart', 'Dartboard letterbox', 50, 1], ['xl_classic', 'Classic letterbox', 50, 1], ['xl_modern', 'Modern letterbox', 150, 2], ['xl_brick', 'Brick pillar letterbox', 500, 3] ] },
     { cat: 'ext_plants', n: 'Garden', slot: 'ext_plants', view: 'outside', items: [
-      ['xg_asis', 'Bare beds', 0, 0], ['xg_succulent', 'Succulents', 20, 0], ['xg_natives', 'Native grasses and flax', 40, 0], ['xg_cottage', 'Cottage garden', 250, 2],
+      ['xg_asis', 'Bare beds', 0, 0], ['xg_succulent', 'Succulents', 20, 0], ['xg_natives', 'Native grasses and flax', 40, 0], ['xg_vege', 'Vege patch', 40, 0], ['xg_lawn', 'Striped lawn', 250, 2], ['xg_pohutu', 'Pōhutukawa trees', 600, 3], ['xg_cottage', 'Cottage garden', 250, 2],
       ['xg_buxus', 'Clipped buxus', 600, 3], ['xg_nikau', 'Nīkau palm garden', 2000, 4, false, 'statement'] ] },
     { cat: 'ext_path', n: 'Path', slot: 'ext_path', view: 'outside', items: [
-      ['xp_asis', 'Plain concrete', 0, 0], ['xp_brick', 'Brick path', 50, 0], ['xp_charcoal', 'Charcoal pavers', 300, 2], ['xp_sandstone', 'Sandstone path', 900, 3],
+      ['xp_asis', 'Plain concrete', 0, 0], ['xp_gravel', 'Gravel path', 25, 0], ['xp_brick', 'Brick path', 50, 0], ['xp_board', 'Timber boardwalk', 500, 3], ['xp_charcoal', 'Charcoal pavers', 300, 2], ['xp_sandstone', 'Sandstone path', 900, 3],
       ['xp_stone', 'Stone path, lit edges', 5000, 5, false, 'statement'] ] },
     { cat: 'ext_porch', n: 'Porch', slot: 'ext_porch', view: 'outside', items: [
-      ['xo_asis', 'Nothing out front', 0, 0], ['xo_bench', 'Outdoor bench', 30, 0], ['xo_wicker', 'Wicker chairs', 60, 1], ['xo_sofa', 'Outdoor sofa', 400, 2],
+      ['xo_asis', 'Nothing out front', 0, 0], ['xo_chilly', 'Camp chair and chilly bin', 15, 0], ['xo_bench', 'Outdoor bench', 30, 0], ['xo_bbq', 'BBQ', 400, 2], ['xo_firepit', 'Fire pit', 1200, 3, false, 'statement'], ['xo_wicker', 'Wicker chairs', 60, 1], ['xo_sofa', 'Outdoor sofa', 400, 2],
       ['xo_deck', 'Deck lounger set', 1200, 3, false, 'statement'], ['xo_lounge', 'Outdoor lounge', 4000, 4, false, 'statement'] ] },
     { cat: 'ext_light', n: 'Outdoor lights', slot: 'ext_light', view: 'outside', items: [
       ['xi_asis', 'No lights', 0, 0], ['xi_solar', 'Solar path lights', 10, 0], ['xi_lantern', 'Lanterns by the door', 50, 1], ['xi_festoon', 'Festoon lights', 90, 1],
-      ['xi_brass', 'Brass wall lights', 300, 2], ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
+      ['xi_brass', 'Brass wall lights', 300, 2], ['xi_spots', 'Garden spotlights', 700, 3], ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
     { cat: 'ext_flag', n: 'Flag and sign', slot: 'ext_flag', view: 'outside', items: [
       ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted sign', 25, 0], ['xs_flag', 'Flag on a pole', 60, 1], ['xs_bunting', 'Bunting', 120, 1], ['xs_lamp', 'Garden lamp post', 400, 2],
       ['xs_neon', 'Neon TOPS sign', 1500, 4, false, 'statement'] ] },
@@ -105,7 +105,11 @@
     xp_brick: ['path', 'brick'], xp_charcoal: ['path', 'charcoal'], xp_sandstone: ['path', 'sandstone'],
     xo_bench: ['porch', 'porch_bench'], xo_wicker: ['porch', 'porch_wicker'], xo_sofa: ['porch', 'porch_sofa'], xo_deck: ['porch', 'porch_deck'],
     xi_solar: ['lights', 'lt_solar'], xi_lantern: ['lights', 'lt_lantern'], xi_festoon: ['lights', 'lt_festoon'], xi_brass: ['lights', 'lt_brass'],
-    xs_sign: ['feature', 'ft_sign'], xs_flag: ['feature', 'ft_flag'], xs_bunting: ['feature', 'ft_bunting'], xs_lamp: ['feature', 'ft_lamp'] };
+    xs_sign: ['feature', 'ft_sign'], xs_flag: ['feature', 'ft_flag'], xs_bunting: ['feature', 'ft_bunting'], xs_lamp: ['feature', 'ft_lamp'],
+    // Director's Exterior X2 (dir-s4-art ff38959e+, career_options.json): drawn for Career's earlier list, now in the catalogue too
+    xd_dart: ['door', 'door_dart'], xd_pivot: ['door', 'door_pivot'], xf_paling: ['fence', 'paling'], xf_gates: ['fence', 'gates'], xl_drum: ['letterbox', 'lb_drum'], xl_dart: ['letterbox', 'lb_dart'],
+    xg_vege: ['garden', 'gd_vege'], xg_lawn: ['garden', 'gd_lawn'], xg_pohutu: ['garden', 'gd_pohutu'], xg_nikau: ['garden', 'gd_nikau'], xp_gravel: ['path', 'gravel'], xp_board: ['path', 'board'],
+    xo_chilly: ['porch', 'po_chilly'], xo_bbq: ['porch', 'po_bbq'], xo_firepit: ['porch', 'po_firepit'], xi_spots: ['lights', 'lt_spots'], xi_facade: ['lights', 'lt_facade'], xs_neon: ['feature', 'ft_neon'] };
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
