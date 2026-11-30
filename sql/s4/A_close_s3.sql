@@ -109,7 +109,7 @@ UNION ALL
     NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed, NULL::text AS pid
    FROM public.tops_players_preseason3 WHERE (tops_players_preseason3.matches > 0)
 UNION ALL
- SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg, h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed, h.pid FROM public.tops_hof_s3 h;
+ SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg::numeric(5,1), h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed, h.pid FROM public.tops_hof_s3 h;
 revoke all on public.tops_history from anon, authenticated; grant select on public.tops_history to anon, authenticated;
 
 update public.tops_season set state = 'MAINTENANCE', changed_at = now(), note = 'migration A: Season 3 closed and archived' where id = 1;
