@@ -1,7 +1,7 @@
 // Big Stage frame cost (Producer 14:00: a match-engine performance pass with Experience). node tests/s4-bigstage-perf.js [dir]
 //  iPhone 13 profile (390x844, touch) on headless Chromium + SwiftShader. SwiftShader draws on the CPU, so absolute fps is NOT a phone's; the
 //  signal is the ratio between modes on the same build, and the CPU time spent inside renderer.render (three's per-frame submit cost).
-//  Env: LEVELS=0,6 (Pub, Palace)  MODES='?s4=1&bs=0,?s4=1' (first = baseline, last = compared; '&pc=0' turns Engine's covered-rows skip off)
+//  Env: CUTS=1 (force Big Stage cuts in the opponent's window)  LEVELS=0,6 (Pub, Palace)  MODES='?s4=1&bs=0,?s4=1' (first = baseline, last = compared; '&pc=0' turns Engine's covered-rows skip off)
 //       DSF=1 (device pixel ratio)  CPU=4 (CDP CPU slow-down; 1 = none). One career match per level and mode:
 //   aim   : my turn, 4 s idle aim + 3 s dragging the aim (the throw's own frames: nothing new may cost here)
 //   their : 8 s of the opponent's visits (where Big Stage cuts and calls happen); cut-frames = frames with #bsCut on screen
@@ -39,6 +39,10 @@ const LEVELS = (process.env.LEVELS || '0,6').split(',').map(Number), DSF = +(pro
     const dragP = frames(p, 3000); await p.mouse.move(195, 200); await p.mouse.down(); for (let i = 0; i < 28; i++) { await p.mouse.move(150 + (i % 7) * 12, 170 + (i % 5) * 9); await p.waitForTimeout(100); } await p.mouse.up(); const drag = await dragP;
     // throw three darts quickly, then measure the opponent's visit(s)
     for (let i = 0; i < 3; i++) { await p.evaluate(() => { if (S && S.cur === 0 && !S.busy) { S.busy = true; land(gauss() * 15, -160 + gauss() * 15); } }); await p.waitForTimeout(900); }
+    // CUTS=1: Big Stage cuts on demand through the opponent's window (crowd / stage shots back to back), so the cost of a cut being up is measured
+    //  even when the match itself doesn't call one in 8 s (the Pub rarely does)
+    if (process.env.CUTS === '1' && /s4=1/.test(md) && !/bs=0/.test(md)) await p.evaluate(() => { const B = window.TOPS_BIGSTAGE; if (!B) return; const shots = ['crowd', 'mcStage', 'crowd', 'mcCrowd']; let i = 0;
+      const go = () => { if (i >= shots.length) return; B.cut({ shot: shots[i++], who: 'Caller', line: 'Big Mal to throw', ms: 1900 }).then(go, go); }; go(); });
     const their = await frames(p, 8000);
     const aim = stat({ t: idle.t.concat(drag.t), rt: idle.rt.concat(drag.rt), cov: idle.cov + drag.cov, calls: (idle.calls + drag.calls) / 2, heap: drag.heap });
     rows.push({ level: lv, s4: md, aim, their: stat(their), pe: pe.slice(0, 2) }); await ctx.close();
