@@ -8,6 +8,10 @@
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let live = null;
+  /* Producer 10:05: ONE graphic per event. The game's own old callouts for the same event (the #callout '180' / 'Game shot' text, core.js' maximum
+     text, v10's CHECKOUT card #coCard, which draws 3.2 s from the leg-winning dart) are hidden for as long as the new moment's event is on screen
+     (body.s4sup); they used to show through under the moment, or come back after a short one. */
+  let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
   // sparks on fixed angles (no randomness): 26 around the circle, every third one bigger and further
   const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + (i % 2) * .11, r = 30 + (i % 3) * 9 + (i % 5) * 2; return [Math.cos(a) * r, Math.sin(a) * r * .9, i % 3 === 0]; });
   /* Producer 20:41: nothing may overlap the HR chip or the camera frame. The moment is laid out from the screen as it is: the number in the
@@ -38,7 +42,7 @@
       const d = document.createElement('div'); d.className = 's4max' + (mine ? '' : ' mx-opp') + (big ? ' mx-big' : ''); d.setAttribute('aria-hidden', 'true');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-ry"></i><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><b>180</b><small>MAXIMUM</small></div>`
         : `<div class="mx-bn"><b>180</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())}</small></div>`;   /* the rival's: a slim banner under the header, nothing over the board's centre, the HR chip or the frame */
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false);
+      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100);
       if (mine) setTimeout(() => beat('180', mine, big, g), big ? 420 : 300);
       // the slam lands ~170 ms in: the boom and the haptic go with it
       setTimeout(() => {
@@ -62,7 +66,7 @@
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false);
+      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400);
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
@@ -122,5 +126,13 @@
     if (hold && !live) afterMoment();   /* nothing played after all: let the toasts out */
     return r;
   };
+  /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
+     card, so nothing sits over the between-legs card or the next leg's first dart (Producer 10:05: leg-win lag) */
+  if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
+    const go = () => { try { const c = document.getElementById('coCard'); if (c) c.remove(); document.body.classList.remove('s4sup');
+        if (live && live.isConnected) { const d = live; d.classList.add('mx-out'); setTimeout(() => { if (live === d) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } }, 220); } } catch (e) {}
+      return _e.apply(self, args); };
+    try { if (live && live.isConnected && live._t0) { const left = 650 - (performance.now() - live._t0); if (left > 40) { setTimeout(() => { if (S === snap && !(S && S.done)) go(); }, left); return; } } } catch (e) {}
+    return go(); }; }
   window.TOPS_S4MAX = { onCelebrate: null, geo, canOut, nine: (mine, who) => { try { const tc = mine === false ? 1 : 0; nine(tc, who || (S.p[tc] && S.p[tc].name), mine !== false); } catch (e) {} }, play: (mine, who, big) => moment(who || 'Rival', mine !== false, !!big), checkout: (n, mine, labels, who) => checkout(who || 'Rival', mine !== false, n || 121, labels || ['T20', 'T11', 'D14']) };
 })();

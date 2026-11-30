@@ -67,3 +67,7 @@ body.s4maxon .s4nine{visibility:hidden}
 @keyframes mxTk{0%{transform:scale(1.35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.s4nine,.s4nine.tick span{animation:none}}
 .mx-hide{visibility:hidden!important}
+
+/* one graphic per event (Producer 10:05): the old text callouts stay hidden while the new moment's event is on screen */
+body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!important}
+.s4max.mx-out{opacity:0!important;transition:opacity .2s linear}
