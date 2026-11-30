@@ -55,7 +55,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
       if (shots) await p.screenshot({ path: path.join(shots, 'out_cz_preview.png') });
       const b0 = await p.evaluate(() => career().bank); await p.evaluate(() => document.querySelector('#rbApp .s4hs-sh [data-buy]').click()); await p.waitForTimeout(800);
       const d2 = await p.evaluate(() => ({ bank: career().bank, eq: career().home.equipped.ext_door, paint: TOPS_HOME.repairs(career(), { view: 'ext' }).find(x => x.id === 'ex_paint').done }));
-      ok(d2.eq === 'xd_red' && d2.paint && b0 - d2.bank === 20 + 50, 'Fix + buy: the repaint and the red door in one charge ($70)', { b0, d2 });
+      ok(d2.eq === 'xd_red' && d2.paint && b0 - d2.bank === 20 + 75, 'Fix + buy: the repaint and the red door in one charge ($95)', { b0, d2 });
       await p.evaluate(() => document.querySelector('#rbApp .s4hs-sh [data-x]') ? document.querySelector('#rbApp .s4hs-sh [data-x]').click() : document.querySelector('#rbApp .s4hs-sh').click()); await p.waitForTimeout(2000);
       if (shots) await p.screenshot({ path: path.join(shots, 'out_cz_after.png') }); }
     await p.evaluate(() => persist()); await p.reload(); await p.waitForFunction(() => window.TC_API && window.TOPS_RB, null, { timeout: 120000 });
