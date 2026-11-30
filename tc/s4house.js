@@ -139,7 +139,9 @@
     if (t.cost > t.bank * .5) { sheet(`<span class="k">Tonight</span><h3>${esc(t.ev)}</h3><p>The entry is more than half your bank.</p><dl><div><dt>Entry and travel</dt><dd>${money(t.cost)}</dd></div><div><dt>Bank now</dt><dd>${money(t.bank)}</dd></div><div><dt>Bank after entry</dt><dd>${money(t.after)}</dd></div></dl><button type="button" class="ok" data-ok>Play tonight · ${money(t.cost)}</button><button type="button" class="no" data-x>Not tonight</button>`, go); return; }
     go();
   }
-  function renovate() { if (window.TOPS_HSLOT) { TOPS_HSLOT.open('cz'); return; } }
+  /* Hayden 19:18 (live 4.57): from the Outside view, Customise drew the room's items over the exterior. Until the exterior has its own
+     slots, Upgrade goes back Inside first (the sheet's items are the room's). */
+  function renovate() { if (!window.TOPS_HSLOT) return; if (IO === 'ext') { IO = 'int'; render(); setTimeout(() => { try { TOPS_HSLOT.open('cz'); } catch (e) {} }, 60); return; } TOPS_HSLOT.open('cz'); }
   // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
   function renoPanel() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;
