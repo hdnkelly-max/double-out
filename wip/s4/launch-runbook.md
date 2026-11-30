@@ -34,6 +34,41 @@ Nothing below runs without Hayden's OK, passed on by the Producer with the exact
 
 Suggested timing: T-1 the evening before, T0 in an evening window when all five mates can close the app (the Producer posts it). Hayden is the first to play after the switchover (the canary).
 
+## Same-day launch (Hayden 30 Nov: "as soon as all the changes are made")
+
+Yes, migrations B and A and the switchover can all happen on the same day. B and C1 are additive and unused, so they don't need a night to settle. The T-1 split existed to leave time for checks, and those checks are now done ahead of time or folded in below.
+
+**Before the OK (no live writes)**
+1. The launch candidate passes on the pinned commit: every launch test, s4-house-gates 9/9, s4-bigstage. Q&D follows `wip/s4/release-candidate-recipe.md`.
+2. The maintenance build is prebuilt from the same commit.
+3. **Hall of Fame preview, for Hayden to sign in the same message.** Career ran migration A on a local copy of today's live Season 3 rows. The wall gets 2 rows:
+   - **David Fraser:** World Championship, tier 6, best avg 131.1, best leg 9, 9 titles, 70 × 180, high finish 161.
+   - **Hayden Kelly:** Regional rep, tier 2, best avg 98, best leg 12, 4 titles, 7 × 180, high finish 157, flagged mixed (test play).
+   - The third Season 3 save (named 'You', no player row) gets no row: nothing blank on the wall.
+4. Phone smoke test on the staging build (`?s4launch=1`), iPhone and Android: it loads, Season 4 dress, menus, no crash. Saves say Season 4 isn't open yet, which is expected while live is still Season 3.
+
+**ONE OK from Hayden (through the Producer) covers this whole sequence.** Any failed gate stops it there.
+
+| ~When | Step | Gate to go on |
+|---|---|---|
+| T-60 min | Migration B + cards C1 (additive, unused) | Block P: S3_ACTIVE, Season 3 md5s unchanged. Block C: 60 cards / 0 active. |
+| T-30 | Post the window. Every mate finishes, sees "Saved", closes the app fully. | All confirm. |
+| T-10 | Block P, then backups: check PITR (Database → Backups). Run block E (the export) and match its counts to P. | Counts match. |
+| T0 | Migration A | Block V1 all green. The Hall of Fame equals the preview signed above. |
+| T+5 | Q&D deploys the release (LAUNCH_ON) | Version on a phone; Season 4 on a plain open. |
+| T+12 | Block V2: S4_ACTIVE | ok |
+| T+13 | Cards C2, then block C | 60 / 60 / 4 / 144 |
+| T+15 | Hayden canaries, then the others one at a time | Block W after each |
+
+Total: about 75 minutes from the first write to the canary. B + C1 can also run earlier the same day.
+
+**Covered by the same OK, for the undo path:**
+- block X (pause): anyone may run it anyway;
+- block C2R (cards off);
+- block Z (relaunch), only after a fix has passed its tests.
+
+**Hayden's own steps:** push the game4.js launch edit (`wip/s4/game4_launch.patch`) before the sequence; reply "OK" to the one message; be the canary.
+
 ## Launch-day risk review (Career, 30 Nov 17:10)
 
 Ranked; each with what closes it. Open items block pinning the launch commit.
@@ -45,7 +80,7 @@ Ranked; each with what closes it. Open items block pinning the launch commit.
 | 3 | **No point-in-time recovery** (Pro plan, add-on not confirmed). The recovery point would be up to 24 h old. | Open (Producer to check Database → Backups) | If PITR is off: block E's export is the recovery point; check its row counts against P before migration A (T-10 updated). |
 | 4 | **Server packs before C2.** Between S4_ACTIVE and C2 (~1 min), packs roll only the 144. | Accepted | Harmless: Hayden canaries after C2. |
 | 5 | **A phone keeps the old build** (CDN or HTTP cache). The service worker is a no-op, so it isn't the cause. | Covered | Close the app fully; version check in the menu; old tabs can't write Season 3 or Season 4. |
-| 6 | **The Hall of Fame blank name** (a Season 3 save named 'You' with no player row). | Known | Hayden decides at sign-off: leave it, or Producer adds a provenance row with the name. |
+| 6 | **The Hall of Fame blank name** (a Season 3 save named 'You' with no player row). | **Resolved** | The preview on today's live rows: that save gets no row. The wall has 2 rows (David, Hayden). |
 | 7 | **A late card HOLD.** | Covered | s4-cards4-sql fails on stale files; C2 reconciles. |
 | 8 | **The maintenance build drifts from the release.** | Covered | Built from the pinned commit (T-1 step 4); s4-launch-maint and s4-launch-boot cover it. |
 | 9 | **Migration A can't be undone.** | Covered | The no-go list, then V1, before any Season 4 step. |
@@ -311,3 +346,18 @@ begin
 end $function$;
 commit;
 ```
+
+## Android (Producer: a tester from the TOPS chat on the launch build)
+
+| # | Risk | What the tester checks |
+|---|---|---|
+| A1 | **Sign-in from the home-screen app.** Google sign-in can open in a Chrome tab and leave the session in the browser, not the installed app. | Sign in from the installed app. Back in the app, the career is there and "Saved" shows after a match. |
+| A2 | **The system back button.** It can close the app or skip a sheet's own close, for example mid-renovate or mid-buy. | Back during the Customise sheet, the renovate confirm, a match and the walk-on. Nothing is charged twice; the app doesn't exit with unsaved progress. |
+| A3 | **Clearing site data or storage.** This wipes the local Season 4 slot. | Only after the first cloud save: reopen, sign in, and the cloud copy comes back. |
+| A4 | **Battery saver and background tabs** throttle timers, which can delay the save push. | Play a match, switch apps at once, come back. It saves once; no conflict copy. |
+| A5 | **The address bar and keyboard resize the viewport** (vh units, the fixed bottom nav, the Tonight card). | 360 × 640-class phone: Play tonight above the fold; the nav isn't covered by the keyboard. |
+| A6 | **WebGL on low and mid-range GPUs** (Mali/Adreno): the room plate, the 3D match and Big Stage FX. | Frame rate in a match; no black room; Big Stage on and with `?bs=0`. |
+| A7 | **Samsung Internet** (if the tester uses it): storage and WebGL differences. | The same checks as A1–A6 in Samsung Internet, if that's their browser. |
+| A8 | **Font size / display size set larger.** Text overflow on chips and buttons. | A system font at 115–130%: the Tonight card, Customise chips, money lines. |
+
+The service worker is a no-op, so no stale-build risk beyond the usual HTTP cache.
