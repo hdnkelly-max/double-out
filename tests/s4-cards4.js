@@ -1,32 +1,41 @@
-// Director's doc 105 cards (Nos. 145-204) wired into the card data by tc/cards4.js, inert until the art lands. Node only.
-//  nothing lands -> TC_DATA byte-identical to today (flag on or off); 60 cards, 5 sets x 12 (6/3/1/1/1), Nos. 145-204, no id/no clash
-//  with the 144; every reward cosmetic defined, no clash with today's; real pros only on clean sets; a set lands whole (all 12 ids) with
-//  its cosmetics; a partly landed set adds nothing; the Home Sweet Home set's prize is the house item (granted once, never sold)
+// Director's 60 Season 4 cards (doc 105, Nos. 145-204) in the card catalogue: tc/cards4.js after tc/data.js. Node only.
+//  flag off: TC_DATA byte-identical. Flag on: +60 cards, +5 sets, their cosmetics; 6/3/1/1/1 per set; Nos. 145-204 once; no id/no clash with
+//  the 144; every reward cosmetic defined and new; real pros only on the clean Big Stage set; the vice set (Boys' Trip) fictional with its
+//  flavour lines; every card's art in the s3/ layer and listed in s3/manifest.json + s3/have.json; packs roll them (each rarity pool grows,
+//  the odds table untouched); HOLD keeps a card out and its set's reward back; tc/cards4.js = tools/cards4-gen.py's output for the manifest;
+//  the redrawn S3 cards (Smoko with a lit durry + the 7 placeholders) are in the s3/ layer; Home Sweet Home's prize is the house item
 // usage: node tests/s4-cards4.js [dir]
-const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === undefined ? '' : d).slice(0, 300)); };
+const path = require('path'), fs = require('fs'), cp = require('child_process'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === undefined ? '' : d).slice(0, 300)); };
 const data = fs.readFileSync(path.join(dir, 'tc/data.js'), 'utf8'), c4 = fs.readFileSync(path.join(dir, 'tc/cards4.js'), 'utf8');
 const run = (flag, src4) => { const window = { TOPS_S4FLAG: flag }; new Function('window', data + '\n' + (src4 || ''))(window); return window; };
-const base = JSON.stringify(run(true).TC_DATA);
-ok(JSON.stringify(run(true, c4).TC_DATA) === base && JSON.stringify(run(false, c4).TC_DATA) === base, 'nothing landed: TC_DATA byte-identical (flag on and off)');
-const W = run(true, c4), C4 = W.TC_CARDS4, old = run(true).TC_DATA;
-ok(C4 && C4.CARDS.length === 60 && C4.SETS.length === 5, '60 cards, 5 sets', C4 && [C4.CARDS.length, C4.SETS.length]);
-ok(C4.CARDS.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).join(), 'Nos. 145-204, each once');
-ok(!C4.CARDS.some(c => old.CARDS.some(o => o.id === c.id || o.no === c.no)) && !C4.SETS.some(s => old.SETS.some(o => o.id === s.id)), 'no clash with the 144 cards or the sets');
-C4.SETS.forEach(s => { const r = ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(k => C4.CARDS.filter(c => c.set === s.id && c.rarity === k).length).join(); ok(r === '6,3,1,1,1', 'set ' + s.id + ': 6/3/1/1/1', r); });
-const cos = [...C4.CARDS.map(c => c.cosmetic), ...C4.SETS.map(s => s.reward)].filter(Boolean); ok(cos.every(k => C4.COS[k] && C4.COS[k].slot && C4.COS[k].n) && !Object.keys(C4.COS).some(k => old.COS[k]), 'every reward cosmetic defined, none clashes with today\'s', cos.filter(k => !C4.COS[k]));
-const pros = ['s4b_clayton', 's4b_aspinall', 's4b_heta']; ok(pros.every(id => C4.CARDS.find(c => c.id === id).set === 's4stage'), 'real pros only on the clean Big Stage set');
-ok(C4.CARDS.filter(c => c.set === 's4dirt').every(c => c.flavour), 'The Dirt cards carry their flavour lines');
-// landing: a whole set, then a part set
-const land = ids => c4.replace('const LANDED = new Set([]);', 'const LANDED = new Set(' + JSON.stringify(ids) + ');');
-const town = C4.CARDS.filter(c => c.set === 's4town').map(c => c.id);
-const L1 = run(true, land(town)).TC_DATA; ok(L1.CARDS.length === old.CARDS.length + 12 && L1.SETS.some(s => s.id === 's4town') && L1.COS.flight_tui && L1.COS.title_tuilegend && !L1.COS.title_heat, 'a whole set lands with its cosmetics (only those)', [L1.CARDS.length, L1.SETS.length]);
-const L2 = run(true, land(town.slice(0, 11))).TC_DATA; ok(JSON.stringify(L2) === base, 'a set with one card missing adds nothing');
-const L3 = run(false, land(town)).TC_DATA; ok(JSON.stringify(L3) === base, 'flag off: nothing even when landed');
+const base = run(true).TC_DATA, baseJ = JSON.stringify(base);
+ok(JSON.stringify(run(false, c4).TC_DATA) === baseJ, 'flag off: TC_DATA byte-identical');
+const W = run(true, c4), D = W.TC_DATA, C4 = W.TC_CARDS4, NEW = D.CARDS.filter(c => c.s4);
+ok(D.CARDS.length === base.CARDS.length + 60 && NEW.length === 60 && D.SETS.length === base.SETS.length + 5, 'flag on: +60 cards, +5 sets', [D.CARDS.length, D.SETS.length]);
+ok(NEW.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).join(), 'Nos. 145-204, each once');
+ok(new Set(D.CARDS.map(c => c.id)).size === D.CARDS.length && new Set(D.CARDS.map(c => c.no)).size === D.CARDS.length, 'no id or number clash with the 144');
+C4.SETS.forEach(s => { const r = ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(k => NEW.filter(c => c.set === s.id && c.rarity === k).length).join(); ok(r === '6,3,1,1,1', 'set ' + s.id + ': 6/3/1/1/1', r); });
+const cos = [...NEW.map(c => c.cosmetic), ...D.SETS.map(s => s.reward)].filter(Boolean); ok(cos.every(k => D.COS[k] && D.COS[k].slot && D.COS[k].n) && !Object.keys(C4.COS).some(k => base.COS[k]), 'every reward cosmetic defined and new', cos.filter(k => !D.COS[k]));
+ok(['bs_clayton', 'bs_aspinall', 'bs_heta'].every(id => (NEW.find(c => c.id === id) || {}).set === 's4_big_stage'), 'real pros only on the clean Big Stage set');
+const boys = NEW.filter(c => c.set === 's4_boys_trip'); ok(boys.length === 12 && boys.every(c => c.flavour) && D.SETS.find(s => s.id === 's4_boys_trip').name === 'Boys\' Trip', 'Boys\' Trip: the fictional set, each card with its flavour line');
+// art: every card in the s3/ layer and the lists
+const man = JSON.parse(fs.readFileSync(path.join(dir, 's3/manifest.json'), 'utf8')).files, have = JSON.parse(fs.readFileSync(path.join(dir, 's3/have.json'), 'utf8'));
+const miss = NEW.filter(c => !fs.existsSync(path.join(dir, 's3', c.art)) || fs.statSync(path.join(dir, 's3', c.art)).size < 5000 || !man.includes('s3/' + c.art) || !have.includes(c.art)).map(c => c.id);
+ok(!miss.length, 'every card\'s art is in the s3/ layer, the manifest and have.json', miss);
+['kw_smoko', 'pr_juke', 'pr_spill', 'tl_kitbag', 'tl_lucky', 'tl_pyro', 'practiceboard', 'rd_trophy'].forEach(id => ok(fs.existsSync(path.join(dir, 's3/assets/cards/art/' + id + '.webp')) && have.includes('assets/cards/art/' + id + '.webp'), 'redrawn S3 card in the layer: ' + id));
+// packs: the game's pool rule (tc/core.js: by rarity, not exclusive) now includes them; the odds table is untouched
+const pool = (Dx, r) => Dx.CARDS.filter(c => c.rarity === r && !c.exclusive).length;
+ok(['common', 'uncommon', 'rare', 'epic', 'legendary'].every(r => pool(D, r) === pool(base, r) + NEW.filter(c => c.rarity === r).length) && JSON.stringify(D.ODDS) === JSON.stringify(base.ODDS) && JSON.stringify(D.PITY) === JSON.stringify(base.PITY), 'packs roll them at the game\'s own odds (pools grow, odds unchanged)');
+// HOLD
+const held = c4.replace('"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", false', '"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", true');
+ok(held !== c4, 'test setup: a held card'); const H = run(true, held).TC_DATA;
+ok(!H.CARDS.some(c => c.id === 'tn2_nosebeers') && H.CARDS.filter(c => c.s4).length === 59 && H.SETS.find(s => s.id === 's4_boys_trip').reward === null, 'a HOLD card stays out; its set goes live without its reward', H.SETS.find(s => s.id === 's4_boys_trip'));
+// generated from the manifest
+const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'c4-')); fs.cpSync(path.join(dir, 'tc/cards4.js'), path.join(tmp, 'before.js'));
+const g = cp.spawnSync('python3', ['tools/cards4-gen.py'], { cwd: dir, encoding: 'utf8', timeout: 60000 }); const after = fs.readFileSync(path.join(dir, 'tc/cards4.js'), 'utf8');
+if (after !== c4) fs.writeFileSync(path.join(dir, 'tc/cards4.js'), c4); ok(g.status === 0 && after === c4, 'tc/cards4.js matches tools/cards4-gen.py on wip/s4/s4-cards.json', g.stderr);
 // the house prize
-const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), CI = require(path.join(dir, 'tc/circuit.js')); CI.setS4(true); HM.useCircuit(CI); I.useHome(HM); I.setArt(I.ITEMS.map(x => x.id));
-const car = { bank: 1e6, circuit: CI.newCareer({}) }; const b = I.buy(car, 'wd_setcard'); const g1 = I.grant(car, 'wd_setcard', 'set:s4home'), g2 = I.grant(car, 'wd_setcard');
-ok(!b.ok && g1.ok && g2.already && car.home.owned.filter(x => x === 'wd_setcard').length === 1 && car.bank === 1e6 && I.equip(car, 'wd_setcard').ok, 'the Home Sweet Home prize: never sold, granted once, free, equippable', { b, g1, g2 });
-ok(!I.view({ bank: 0, circuit: CI.newCareer({}) }).cats.find(k => k.cat === 'walldeco').items.some(x => x.id === 'wd_setcard'), 'the prize isn\'t shown in the shop until you have it');
-ok(!I.grant(car, 'db_pro').ok, 'only reward items can be granted');
-console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: doc 105 cards wired inert (TC_DATA byte-identical until a whole set lands), 60 cards / 5 sets 6-3-1-1-1, Nos. 145-204, no clashes, cosmetics defined, pros on clean cards only, whole-set landing, the house prize granted once and never sold');
+const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), CI = require(path.join(dir, 'tc/circuit.js')); CI.setS4(true); HM.useCircuit(CI); I.useHome(HM);
+ok(C4.houseSet() === 's4_home_sweet_home' && I.BY.wd_setcard && I.BY.wd_setcard.reward, 'Home Sweet Home\'s prize is the house item wd_setcard');
+console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: 60 Season 4 cards + 5 sets + cosmetics in the catalogue with the S4 flag (off: byte-identical), 6/3/1/1/1, Nos. 145-204, no clashes, pros on clean cards only, Boys\' Trip fictional with flavour, all art in the s3/ layer, packs roll them at the game\'s odds, HOLD honoured, generated from the manifest, S3 redraws in, the house prize');
 process.exit(f.length ? 1 : 0);

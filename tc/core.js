@@ -652,6 +652,10 @@
       const body = new T.Mesh(new T.CylinderGeometry(.0042, .0042, .055, 10), M(0xf3efe6, { roughness: .9 })); body.rotation.x = Math.PI / 2; g.add(body);
       const filt = new T.Mesh(new T.CylinderGeometry(.0044, .0044, .016, 10), M(0xc98a3d)); filt.rotation.x = body.rotation.x; filt.position.set(0, .003, -.02); g.add(filt);
       const tip = new T.Mesh(new T.CylinderGeometry(.0043, .0043, .004, 10), new T.MeshBasicMaterial({ color: 0xff6a1a })); tip.rotation.x = body.rotation.x; tip.position.set(0, -.007, .028); g.add(tip);
+      // Season 4 (doc 105: Kev's smoke back): a thin smoke curl rising off the lit tip. Looks only; one transparent tube, no particles.
+      if (window.TOPS_S4FLAG) { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new T.Vector3(.004 * Math.sin(t * 7), t * .07, .028 + .003 * Math.cos(t * 5))); }
+        const smoke = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, .0012, 5, false), new T.MeshBasicMaterial({ color: 0xd9dcdf, transparent: true, opacity: .32, depthWrite: false }));
+        smoke.position.set(0, -.007, 0); smoke.name = 'ciggieSmoke'; g.add(smoke); }
       g.rotation.set(.5, .55, 0); g.position.set(.018, bx.y0 + h * .15, front - .004); g.scale.setScalar(sc); add(g);
     }
     if (W.hat === 'wear_flatcap') {
