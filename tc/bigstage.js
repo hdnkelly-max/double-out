@@ -321,7 +321,9 @@
     const o2 = { full: true, shot: 'winner', crowd: c, moment, seed, who, line, ms: 2200, sound: meWon ? 'cheer' : 'clap', confetti: meWon && L >= 2 };
     WIN.busy = true; clearTimeout(WIN.safe);
     // the safety: the result is never held longer than 3.6 s (6.8 s at the Palace, with its replay), whatever happens to the cut (a timer only while it's held)
-    WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, (L === 6 ? 6800 : 3600) * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
+    /* Producer 22:03: after a World Championship win the results waited ~4 s; the trophy ceremony follows, so cap that hold at 2 s */
+    const worlds = (() => { try { return String((S && S.s3 && S.s3.id) || '') === 'worlds'; } catch (e) { return false; } })();   // the World Championship (tc/circuit.js id 'worlds')
+    WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, (worlds ? 2000 : L === 6 ? 6800 : 3600) * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
     Promise.race([load(need(L, 'win')).then(() => prebake(c)), new Promise(r => setTimeout(r, 1600))])
       .then(() => run([o2].concat(replayCut(L, meWon ? n : o)), () => S !== S0 && !(S0 && S0.done), 'win'))
       .then(why => { LOG('s4_bs_win', { lv: L, why, meWon }); release(); if (!CUT.on) dispose('win'); });
