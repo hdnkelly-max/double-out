@@ -34,8 +34,22 @@ Draw order: plate state, then paint, then damage overlays, then every item slot.
 - **dm_walls** also swaps the wall band to the stopped, evenly painted finish (raw sheet joints go).
 - Also dm_grime (65%), dm_rubbish, dm_cobweb.
 
-## Stages 3 and 4
-Their plates are already finished. Stage 3: grime 40%, walls, unpack the boxes. Stage 4: unpack the boxes, touch up the paint. Checked: all-jobs-done shows no leftover damage on any stage (`sheets/rundown-stages-1-4.jpg`, bottom row).
+## Stages 3 and 4 (H2, 20:20: 5 jobs each, Producer 19:17)
+Stage 3 (villa) move-in reads as a dated 70s rental; stage 4 (bungalow) as a tired, scuffed one.
+| Stage | Id | Job | What it is |
+|---|---|---|---|
+| 3 | dm_wallpaper | Strip the old wallpaper | `tile_wallpaper` tiled over the stage paint mask, lit by the plate (texture × plate ÷ wall median), plus two torn `wallstrip` pieces (anchor `hang`, top at y) |
+| 3 | dm_carpet | Rip up the old carpet | `tile_carpet` perspective-warped over the floor (y > .735), lit by the floor luminance; chair and side table excluded |
+| 3 | dm_stain | Fix the water stain | `stain_ceil` at 55% + `stain_wall` streak at 50% |
+| 3 | dm_blind | Replace the broken blind | `blind` hung over the top of the window |
+| 3 | dm_boxes | Unpack the boxes | two box stacks |
+| 4 | dm_scuffs | Sand and polish the floor | floor dulled (desaturated, 90%) + five `scuffs` sprites at 70% |
+| 4 | dm_light | Fix the light | the plate's pendant is erased (`erase` rect, row-wise refill) and `lamp_broken` hangs crooked in its place |
+| 4 | dm_stain | Fix the water stain | `stain_wall_light` (pale tide mark that reads on dark green) + ceiling stain |
+| 4 | dm_walls | Touch up the paint | two small peel patches |
+| 4 | dm_boxes | Unpack the boxes | two box stacks |
+
+All-jobs-done shows no leftover damage on any stage (`sheets/rundown-stages-1-4.jpg` bottom row). Per-job QA: `sheets/stage3-each-job.jpg`, `sheets/stage4-each-job.jpg`. Reference code: `tools/damage.py` `texjob()`.
 
 ## Drawing rules (`tools/damage.py`)
 - **Peel patches:** varied rotation and mirroring; stained plaster a shade darker than the wall under them; edges eroded and softened (2.2 px); a damp halo that fades into the wall, and a contact shadow under the lifted paint edge.

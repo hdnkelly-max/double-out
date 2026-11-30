@@ -23,11 +23,16 @@ JOBS={0:[
     dict(id='dm_walls',file='peel_big',x=.53,y=.55,w=.11,rot=-8,a='wall',label='Patch and paint the walls',note='also swaps the wall band to the stopped, painted finish',extra=[dict(file='peel_small',x=.70,y=.57,w=.07,rot=14,flip=1),dict(file='peel_small',x=.39,y=.61,w=.06,rot=-20)]),
     dict(id='dm_rubbish',file='rubbish',x=.50,y=.88,w=.19,a='floor',label='Clear the rubbish',extra=[dict(file='boxes',x=.80,y=.82,w=.10,a='floor')]),
     dict(id='dm_cobweb',file='cobweb_web',x=.338,y=.125,w=.07,a='corner_tr',label='Get rid of the cobwebs')],
- 2:[dict(id='dm_grime',kind='grime',a=.4,label='Deep clean'),
-    dict(id='dm_walls',file='peel_small',x=.53,y=.56,w=.08,rot=10,a='wall',label='Patch and paint the walls',extra=[dict(file='peel_small',x=.70,y=.58,w=.06,rot=-15,flip=1)]),
-    dict(id='dm_boxes',file='boxes',x=.78,y=.84,w=.11,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.45,y=.90,w=.09,a='floor',flip=1)])],
- 3:[dict(id='dm_boxes',file='boxes',x=.78,y=.84,w=.11,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.46,y=.90,w=.09,a='floor',flip=1)]),
-    dict(id='dm_walls',file='peel_small',x=.53,y=.57,w=.06,rot=-12,a='wall',label='Touch up the paint')]}
+ 2:[dict(id='dm_wallpaper',kind='wallpaper',label='Strip the old wallpaper',extra=[dict(file='wallstrip',x=.77,y=.135,w=.05,a='hang'),dict(file='wallstrip',x=.93,y=.135,w=.042,a='hang',flip=1)]),
+    dict(id='dm_carpet',kind='carpet',y0=.735,label='Rip up the old carpet',exclude=[(0,0,.165,.97),(.18,0,.31,.79)]),
+    dict(id='dm_stain',file='stain_ceil',x=.71,y=.05,w=.15,a='ceil',op=.55,label='Fix the water stain',extra=[dict(file='stain_wall',x=.715,y=.112,w=.075,a='hang',op=.5)]),
+    dict(id='dm_blind',file='blind',x=.24,y=.155,w=.205,a='hang',label='Replace the broken blind'),
+    dict(id='dm_boxes',file='boxes',x=.78,y=.86,w=.11,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.46,y=.92,w=.09,a='floor',flip=1)])],
+ 3:[dict(id='dm_scuffs',kind='scuffs',label='Sand and polish the floor'),
+    dict(id='dm_light',file='lamp_broken',x=.515,y=-.005,w=.075,a='hang',erase=(.455,0,.575,.13),label='Fix the light'),
+    dict(id='dm_stain',file='stain_wall_light',x=.80,y=.125,w=.08,a='hang',op=.6,label='Fix the water stain',extra=[dict(file='stain_ceil',x=.80,y=.06,w=.14,a='ceil',op=.5)]),
+    dict(id='dm_walls',file='peel_small',x=.64,y=.46,w=.055,rot=-12,a='wall',label='Touch up the paint',extra=[dict(file='peel_small',x=.88,y=.64,w=.05,rot=20,flip=1)]),
+    dict(id='dm_boxes',file='boxes',x=.78,y=.86,w=.11,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.46,y=.92,w=.09,a='floor',flip=1)])]}
 def grime(W,H,amt):
     rng=np.random.default_rng(7); n=rng.random((H//8,W//8)); n=np.asarray(Image.fromarray((n*255).astype('uint8')).resize((W,H),Image.BICUBIC)).astype(float)/255
     yy,xx=np.mgrid[0:H,0:W]; v=np.clip(((xx/W-.5)**2+(yy/H-.45)**2)*2.2,0,1)
@@ -37,6 +42,22 @@ def grime(W,H,amt):
 def draw(base, job):
     W,H=base.size
     if job.get('kind')=='plate': return
+    if job.get('kind') in ('wallpaper','carpet','scuffs'):
+        texjob(base, job)
+        for it in job.get('extra',[]): draw(base, dict(it, id='x'))
+        return
+    if job.get('erase'):
+        import cv2
+        x0,y0,x1,y1=[int(v*s_) for v,s_ in zip(job['erase'],(base.width,base.height,base.width,base.height))]
+        a=np.asarray(base.convert('RGB')).copy(); sub=a[y0:y1,x0:x1]; m=np.zeros(a.shape[:2],np.uint8)
+        m[y0:y1,x0:x1]=255   # the whole lamp and its glow; refill the ceiling boards row by row from both sides
+        for yy in range(y0,y1):
+            l=a[yy,max(0,x0-14):x0].mean(0); r=a[yy,x1:x1+14].mean(0)
+            t=np.linspace(0,1,x1-x0)[:,None]; a[yy,x0:x1]=(l*(1-t)+r*t).astype(np.uint8)
+        a[y0:y1,x0:x1]=cv2.GaussianBlur(a[y0:y1,x0:x1],(0,0),1.2)
+        base.paste(Image.fromarray(a).convert('RGBA'))
+    if job.get('kill_glow'):
+        gx,gy,gr=job['kill_glow']; lay=Image.new('RGBA',base.size,(0,0,0,0)); ImageDraw.Draw(lay).ellipse([(gx-gr)*base.width,(gy-gr)*base.height,(gx+gr)*base.width,(gy+gr)*base.height],fill=(40,30,22,120)); base.alpha_composite(lay.filter(ImageFilter.GaussianBlur(14)))
     if job.get('kind')=='grime':
         g=grime(W,H,job['a']); base.alpha_composite(g)
         # desaturate + darken slightly underneath the grime
@@ -69,11 +90,50 @@ def draw(base, job):
         elif a=='floor_flat': y=it['y']*H-s.height/2
         elif a=='ceil': y=it['y']*H-s.height/2
         elif a=='corner_tr': x=it['x']*W-s.width; y=it['y']*H
+        elif a=='hang': y=it['y']*H
         else: y=it['y']*H-s.height/2
         if a=='wall':  # sit the patch into the wall: slight multiply tint
             sh=s.copy(); 
+        if it.get('op',job.get('op')): s.putalpha(s.split()[3].point(lambda v,o=it.get('op',job.get('op')):int(v*o)))
         base.alpha_composite(s,(int(x),int(y)))
+_STAGE=[0]
+def texjob(base, job):
+    import cv2
+    W,H=base.size; p=np.asarray(base).astype(float); rgb=p[...,:3]
+    if job['kind']=='wallpaper':
+        st=SL['stages'][_STAGE[0]]; m=np.asarray(Image.open('../s4a/s4/house/slots/paint/'+st['paint_mask'].split('/')[-1]).convert('L').resize((W,H))).astype(float)[...,None]/255
+        t=Image.open(D+'tile_wallpaper.png').convert('RGB'); ts=int(W*.16); t=t.resize((ts,ts),Image.LANCZOS)
+        big=Image.new('RGB',(W,H))
+        for yy in range(0,H,ts):
+            for xx in range(0,W,ts): big.paste(t,(xx,yy))
+        tex=np.asarray(big).astype(float); ref=np.median(rgb[m[...,0]>.5],axis=0)
+        out=tex*(rgb/np.maximum(ref,1))*.92
+        rgb=rgb*(1-m)+np.clip(out,0,255)*m
+    elif job['kind']=='carpet':
+        y0=int(job['y0']*H); t=np.asarray(Image.open(D+'tile_carpet.png').convert('RGB').resize((256,256))); big=np.tile(t,(6,10,1))
+        src=np.float32([[0,0],[big.shape[1],0],[big.shape[1],big.shape[0]],[0,big.shape[0]]])
+        dst=np.float32([[-.55*W,y0],[1.55*W,y0],[1.15*W,H+.25*H],[-.15*W,H+.25*H]])
+        warp=cv2.warpPerspective(big,cv2.getPerspectiveTransform(src,dst),(W,H)).astype(float)
+        m=np.zeros((H,W)); m[y0:,:]=1
+        for (a,b,c,d) in job.get('exclude',[]): m[int(b*H):int(d*H),int(a*W):int(c*W)]=0
+        m=cv2.GaussianBlur(m,(0,0),1.5)[...,None]
+        L=rgb.mean(2,keepdims=True); ref=np.median(L[y0:]); light=np.clip(L/ref,.55,1.7)
+        out=warp*light*.95
+        rgb=rgb*(1-m)+np.clip(out,0,255)*m
+    elif job['kind']=='scuffs':
+        y0=int(.745*H); m=np.zeros((H,W,1)); m[y0:]=1
+        g=rgb.mean(2,keepdims=True); rgb=rgb*(1-m)+((rgb*.75+g*.25)*.9)*m
+        base.paste(Image.fromarray(np.dstack([np.clip(rgb,0,255),p[...,3]]).astype('uint8')))
+        rng=np.random.default_rng(4)
+        for k in range(5):
+            s=Image.open(D+'scuffs.png').convert('RGBA'); w=int(W*rng.uniform(.12,.2)); s=s.resize((w,int(w*s.height/s.width)),Image.LANCZOS)
+            if k%2: s=s.transpose(Image.FLIP_LEFT_RIGHT)
+            s.putalpha(s.split()[3].point(lambda v:int(v*.7)))
+            base.alpha_composite(s,(int(rng.uniform(.25,.85)*W-w/2),int(rng.uniform(.78,.93)*H)))
+        return
+    base.paste(Image.fromarray(np.dstack([np.clip(rgb,0,255),p[...,3]]).astype('uint8')))
 def room(si, fixed, furnished=False):
+    _STAGE[0]=si
     st=SL['stages'][si]; pick=dict(st['default'])
     if furnished: pick.update(cards='frame_solid_oak',trophy='trophy_walnut_case',deco='deco_neon_wall',feature='ft_jukebox',rug='ru_jute' if 'ru_jute' in LIB else 'rug_kilim',plant_floor='plant_monstera',_cards=sorted(glob.glob('../s4a/s4/cards/ids/*.webp'))[:6],_trophies=['cup_bronze','cup_gold_cup'])
     else: pick.update(cards='frame_matte_black',_cards=sorted(glob.glob('../s4a/s4/house/slots/lib/prints/*.webp')))
