@@ -50,3 +50,26 @@ All the P2 fixes are in.
 - Replays. They need Engine to record each dart's aim, landing, flight time and seed.
 - Cuts during play: 180s and leg wins.
 - Set-break sway shots.
+
+## Replay (built; ChatGPT 8.8 SHIP, P2s applied) · exp-s4-bigstage 9ac511d
+**Sheet:** `sheet_bigstage_replay.jpg`.
+
+**Where it runs:** at the Palace, on the match-winning dart only. The crowd cut plays first, then the replay (3 s), then the result. The result is held for no longer than 6.8 s, and a tap skips.
+
+**What it draws**
+- **Recorded data only.** Each dart's landing comes from the game's own `S.log` row, plus the aim at release. Only the current leg is kept.
+- **The flight.** The dart comes in along the line to where it was aimed and settles where it landed. No physics is invented.
+- **The look.**
+  - It's drawn on a 2D board whose geometry scores back to the game's label. Tested: every double at 3 radii × 3 angles, the bull, and 40 random darts.
+  - It uses the thrower's own barrel finish and flight colour.
+  - REPLAY ×0.25 chip, faint ghosts, then the D20 tag.
+  - The referee says "Double 20, for the match."
+- **When it's skipped:**
+  - there's no record (an old save or an interrupted leg);
+  - the last recorded dart isn't the winner's double or bull;
+  - the level is below the Palace.
+
+**Other changes**
+- Achievement toasts raised during the win cut wait, then show one after another.
+
+**Cost during play:** the only work is the dart record, 0.017 ms per dart on average (measured by the perf gate).
