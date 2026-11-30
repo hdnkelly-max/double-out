@@ -91,8 +91,8 @@
     /* Director's slot kit: the bare plate (painted if a paint is on) with the kit drawn over it; the baked plate until the kit file is in */
     const kp = IO !== 'ext' && window.TOPS_HSLOT && TOPS_HSLOT.plate ? TOPS_HSLOT.plate(id, tier) : null;
     const pl = kp ? kp.src : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
-    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), save.flight) || ''; } catch (e) {}
-    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), save.flight), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
+    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
+    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), { stand: true, flight: save.flight || '' }), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc(); loadHot(id);
     /* Producer + ChatGPT (30 Nov, 9.2 plan, from Hayden's 'soft obvious clickable glow'): a 28 px marker beside each object (never over it)
        with a soft static warm glow behind it; a name beside the marker on your first two home visits (gone after 5 s or your first tap),
