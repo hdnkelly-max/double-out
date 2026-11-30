@@ -16,6 +16,43 @@ ChatGPT runbook review: v1 scored 8.8, "approve with amendments; hold migration 
 - the all-clear;
 - the Hall of Fame sign-off.
 
+## LAUNCH CARD: Wednesday 2 December, morning Brisbane (final, Career 30 Nov 23:40)
+
+Hayden's single OK covers every write on this card, run in this order by the Producer. Nothing here has run on live yet (checked 30 Nov 23:20: no Season 4 tables, functions or cards). The details for each step are further down; this card is the order.
+
+**Pins.** Code: `car-s4-launch-rc` 55ea4679 (the launch branch merged onto src). SQL files at that commit, by sha256:
+`B_s4_namespace.sql d44ea2fa77c077ff381121667badf59dd8fe791cd9c0282c6c4a77d8634be44c` ·
+`C1_cards4_seed.sql 6c86ac0febc361f2346a1340e3e913c9102aa0317458069c5705522b1321dd41` ·
+`A_close_s3.sql 4d51a99b56c7182576bd7b5212e636037ed71cebb67fc0ec6115388330fd3536` ·
+`C2_cards4_on.sql 831cbf58afd4bbaa1f48ab412713d12dcfcd93a635fa9d7d41397d17dfb7d1b3`.
+Check with `sha256sum sql/s4/*.sql` before running; a different hash means stop.
+
+**Before the morning (no database)**
+1. Hayden: on src, `git apply wip/s4/game4_launch.patch` (one line in game4.js), push. The launch build refuses to build without it.
+2. Q&D: merge `car-s4-launch-rc` into src, run the full suite (flag-off paths included: see S4-PLAN 23:45), build with `LAUNCH_ON = false`, deploy. Players see no change.
+3. Q&D: build the maintenance build (`TOPS_MAINT=1`) and keep it ready, not deployed.
+
+**Launch (Producer runs each line after Hayden's one OK; Career watches)**
+4. Block P (read-only): `S3_ACTIVE`, fingerprints recorded.
+5. Block E (read-only): download the Season 3 export; keep it private, off the repo.
+6. Run `sql/s4/B_s4_namespace.sql`: adds the Season 4 tables and functions, unused. Season 3 untouched.
+7. Run `sql/s4/C1_cards4_seed.sql`: adds the 60 new cards, inactive. Then block C: `60, 0, 0, 144`.
+8. Run `sql/s4/A_close_s3.sql`: **closes Season 3** (archive + Hall of Fame rows as Hayden signed off) → `MAINTENANCE`. Forward only.
+9. Block V1 (read-only, plus the rolled-back S3 write attempt): all expected values. Any miss = stay in MAINTENANCE and fix forward.
+10. Q&D: set `LAUNCH_ON = true` in `tc/launch.js` (one line), release, open on a phone: release version, plain open = Season 4, `?s4=0` = archive.
+11. **Switchover:** `select public.tops_season_set('S4_ACTIVE', 'launch');` → `S4_ACTIVE`.
+12. Run `sql/s4/C2_cards4_on.sql`: the new cards drop in packs. Then block C: `60, 60, 4, 144`.
+13. Hayden canaries (open, sign in, play a match, reload), then the mates. Career runs block W after each player.
+
+**Rollback (one line each; no new OK needed when data is at risk)**
+- Pause: `select public.tops_season_set('S4_PAUSED', '<reason>');` then block Y. Saves stop; progress waits on each phone.
+- Broken client: Q&D deploys the maintenance build (Season 3 archive, read-only, paused notice).
+- Cards wrong: block C2R (cards off, Season 4 keeps running).
+- Relaunch after a fix: `select public.tops_season_set('S4_ACTIVE', 'relaunch: <fix>');`.
+- Never: reopen Season 3, drop a Season 4 table, restore a backup over live, delete saves.
+
+**Level-up cash:** S4 launches without it (career3 pays no level cash in S4). If Hayden applies `wip/s4/levelrewards-career3.patch` first, it switches on; without it, flag-on is safe (live since 4.84: level-ups show card picks, working bees and cosmetics; the never-pay-twice guard is live from 4.85).
+
 ## Launch scope (Hayden, 30 Nov 21:49)
 
 **Target: Wednesday 2 December, morning, Brisbane time.**
