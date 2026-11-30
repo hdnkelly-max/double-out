@@ -135,61 +135,78 @@
      them have landed (setRepairArt); the list is fixed when you move in (art landing later never adds work to a room you live in).
      SAVE: home.repair = { <stageId>: { jobs: [ids at move-in], done: [ids] } }, home.rv = 1. Old saves with any house progress keep their
      current stage as it is (no work); a new career's shack starts rundown; every move after that brings the new stage's work. */
+  // Director's job set and art (dir-s4-art s4/house/slots/damage_jobs.json + DAMAGE.md, r3, which Hayden has seen): the ids are Director's
+  // and repeat across stages (a job is <stage>/<id>); Career owns the prices (the debated curve: totals $150 / $60 / $350 / $500), the
+  // areas, the order rule (needs) and the save. Lifestyle and Beach are Career's placeholders until Director draws them; jobs only go live
+  // with art, so they cost nothing to keep.
   const REPAIRS = {
-    shack: [['sh_rubbish', 'clutter', 'Clear the rubbish', 10], ['sh_walls', 'walls', 'Patch the walls', 20], ['sh_window', 'window', 'Fix the broken window', 20],
-      ['sh_floor', 'floor', 'Fix the floor holes', 30], ['sh_power', 'power', 'Rewire the lights', 30], ['sh_roof', 'ceiling', 'Fix the roof leak', 40]],
-    flat: [['fl_junk', 'clutter', 'Clear the last tenant’s junk', 10], ['fl_walls', 'walls', 'Scrub and patch the walls', 15], ['fl_floor', 'floor', 'Lift the stained carpet', 15],
-      ['fl_power', 'power', 'Replace the dodgy wiring', 20]],
-    villa: [['vi_rubbish', 'clutter', 'Skip the old rubbish', 25], ['vi_window', 'window', 'Re-glaze the windows', 40], ['vi_walls', 'walls', 'Strip and patch the walls', 60],
-      ['vi_floor', 'floor', 'Re-pile the sagging floor', 70], ['vi_power', 'power', 'Rewire the villa', 70], ['vi_roof', 'ceiling', 'Fix the roof', 85]],
-    bungalow: [['bu_mess', 'clutter', 'Clear the builders’ mess', 100], ['bu_walls', 'walls', 'Finish the plastering', 150], ['bu_power', 'power', 'Fit the light fittings', 250]],
-    lifestyle: [['ls_barn', 'clutter', 'Clear out the barn', 600], ['ls_power', 'power', 'Wire the barn', 1400]],
-    beach: [['be_window', 'window', 'Clean the salt off the glass', 1500], ['be_floor', 'floor', 'Replace the weathered deck boards', 3500]],
+    shack: [['dm_cobweb', 'clutter', 'Get rid of the cobwebs', 5], ['dm_rubbish', 'clutter', 'Clear the rubbish', 10], ['dm_grime', 'clutter', 'Deep clean', 10],
+      ['dm_window', 'window', 'Fix the broken window', 20], ['dm_line', 'walls', 'Line the walls', 25], ['dm_paint', 'walls', 'Paint the walls', 20, 'dm_line'],
+      ['dm_roof', 'ceiling', 'Fix the roof leak', 30], ['dm_floor', 'floor', 'Replace broken floorboards', 30]],
+    flat: [['dm_cobweb', 'clutter', 'Get rid of the cobwebs', 5], ['dm_rubbish', 'clutter', 'Clear the rubbish', 10], ['dm_grime', 'clutter', 'Deep clean', 10],
+      ['dm_ceiling', 'ceiling', 'Fix the ceiling', 15], ['dm_walls', 'walls', 'Patch and paint the walls', 20]],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 50], ['dm_grime', 'clutter', 'Deep clean', 100], ['dm_walls', 'walls', 'Patch and paint the walls', 200]],
+    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 150], ['dm_walls', 'walls', 'Touch up the paint', 350]],
+    lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 600], ['dm_power', 'power', 'Wire the barn', 1400]],
+    beach: [['dm_glass', 'window', 'Clean the salt off the glass', 1500], ['dm_deck', 'floor', 'Replace the weathered deck boards', 3500]],
     mansion: []
   };
-  const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price]) => { JOB[id] = { id, stage: sid, area, n, price }; }));
+  const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price, needs]) => { JOB[sid + '/' + id] = { id, stage: sid, area, n, price, needs: needs || null }; }));
+  const J = (sid, id) => JOB[sid + '/' + id] || null;
   const AREAS = ['clutter', 'walls', 'floor', 'ceiling', 'window', 'power'];
   const GATE_SLOT = { paint: 'walls', light: 'power', rug: 'floor', oche: 'floor' };
   const PLUG = new Set(['bt_arcade', 'bt_jukebox', 'bt_pinball', 'bt_tv', 'bt_videowall', 'bt_neon', 'bt_fridge']);
-  const REPAIR_ART = {}; let ART_KNOWN = false;   // stage id -> style -> Set of job ids with an overlay (Engine: setRepairArt)
+  const REPAIR_ART = {}; let ART_KNOWN = false;   // stage id -> style -> Set of job ids with art (Engine: setRepairArt, from Director's manifest)
   const jobsOf = tier => (REPAIRS[HOMES[tier].id] || []).map(([id]) => id);
   const covered = (tier, st, ids) => !ids.length || ids.every(j => REPAIR_ART[HOMES[tier].id] && REPAIR_ART[HOMES[tier].id][st] && REPAIR_ART[HOMES[tier].id][st].has(j));
-  const liveJobs = tier => covered(tier, 'classic', jobsOf(tier)) ? jobsOf(tier) : [];   // all of a stage's overlays, or none of its jobs
+  const liveJobs = tier => covered(tier, 'classic', jobsOf(tier)) ? jobsOf(tier) : [];   // all of a stage's art, or none of its jobs
   const repState = h => { if (!h.repair || typeof h.repair !== 'object' || Array.isArray(h.repair)) h.repair = {}; return h.repair; };
   function moveIn(h, tier) { const R = repState(h), sid = HOMES[tier].id; R[sid] = ART_KNOWN ? { jobs: liveJobs(tier), done: [] } : { pending: 1, done: [] }; }
   function repairOf(h) { const R = repState(h), sid = HOMES[h.tier].id; let e = R[sid];
     if (!e || typeof e !== 'object') e = R[sid] = { jobs: [], done: [] };   // a stage reached before repairs existed: nothing to do
     if (e.pending && ART_KNOWN) { e.jobs = liveJobs(h.tier); delete e.pending; }
-    e.jobs = Array.isArray(e.jobs) ? e.jobs.filter(j => JOB[j] && JOB[j].stage === sid) : []; e.done = Array.isArray(e.done) ? [...new Set(e.done.filter(j => e.jobs.includes(j)))] : [];
+    e.jobs = Array.isArray(e.jobs) ? [...new Set(e.jobs.filter(j => J(sid, j)))] : []; e.done = Array.isArray(e.done) ? [...new Set(e.done.filter(j => e.jobs.includes(j)))] : [];
     return e; }
   const openJobs = (h, tier) => { if (tier !== h.tier) return liveJobs(tier); const e = repairOf(h); return e.pending ? [] : e.jobs.filter(j => !e.done.includes(j)); };
   const drawable = (h, tier, st) => hasStyleArt(tier, st) && covered(tier, st, openJobs(h, tier));
   const WORDS = ['Rundown', 'Getting there', 'Tidy', 'Done up'];
   function condition(c) { const h = stateOf(c), e = repairOf(h), total = e.pending ? 0 : e.jobs.length, done = e.pending ? 0 : e.done.length, p = total ? done / total : 1;
-    return { done, total, pct: Math.round(p * 100), word: p >= 1 ? WORDS[3] : done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2], line: total ? (p >= 1 ? WORDS[3] : (done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2]) + ' · ' + done + '/' + total + ' repairs') : null }; }
-  const fixedArea = (h, area) => !openJobs(h, h.tier).some(j => JOB[j].area === area);
-  // the job a NEW purchase of this item (catalogue id + slot) waits on, or null (physical gates only; owned items are never gated)
-  function gateOf(c, id, slot) { const h = stateOf(c), area = PLUG.has(id) ? 'power' : GATE_SLOT[slot]; if (!area) return null;
-    const j = openJobs(h, h.tier).find(x => JOB[x].area === area); return j ? Object.assign({}, JOB[j]) : null; }
-  // the Repairs tab: this stage's jobs in price order with their state; nothing when the stage has no work
-  function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
-    if (e.pending) return []; return e.jobs.map(j => JOB[j]).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id);
-      return { id: x.id, area: x.area, n: x.n, price: x.price, done: d, canBuy: !d && spend >= x.price, why: d ? null : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
-  // one job, one charge (reserve + tonight kept); 'Done up' goes in the house log once, when the last job lands (Engine: stamp + before/after)
-  function repair(c, id, opt) { const h = stateOf(c), e = repairOf(h), x = JOB[id]; if (!x) return { ok: false, why: 'No such job' };
+    const word = p >= 1 ? WORDS[3] : done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2];
+    return { done, total, pct: Math.round(p * 100), word, line: total ? (p >= 1 ? word : word + ' · ' + done + '/' + total + ' repairs') : null }; }
+  const sidOf = h => HOMES[h.tier].id;
+  const fixedArea = (h, area) => !openJobs(h, h.tier).some(j => J(sidOf(h), j).area === area);
+  // the open jobs a NEW purchase of this item (catalogue id + slot) waits on, in order (a job's 'needs' first); null when none.
+  // Physical gates only; owned items are never gated. A paint colour bought on an unpainted stage IS the paint job (no second charge).
+  function gateOf(c, id, slot) { const h = stateOf(c), sid = sidOf(h), area = PLUG.has(id) ? 'power' : GATE_SLOT[slot]; if (!area) return null;
+    let L = openJobs(h, h.tier).map(j => J(sid, j)).filter(x => x.area === area); if (!L.length) return null;
+    const paintJob = slot === 'paint' ? L.find(x => x.id === 'dm_paint') : null; if (paintJob) L = L.filter(x => x !== paintJob);
+    L.sort((a, b) => (a.id === b.needs ? -1 : b.id === a.needs ? 1 : 0)); if (!L.length) return { id: null, jobs: [], n: null, price: 0, paints: paintJob.id };
+    return { id: L[0].id, jobs: L.map(x => x.id), area, n: L.map(x => x.n).join(' and ').replace(/^(.)/, m => m.toUpperCase()), price: L.reduce((s, x) => s + x.price, 0), paints: paintJob ? paintJob.id : null }; }
+  const blockedBy = (e, x) => x.needs && e.jobs.includes(x.needs) && !e.done.includes(x.needs) ? x.needs : null;
+  // the Repairs tab: this stage's jobs, cheapest first, with their state; nothing when the stage has no work
+  function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), sid = sidOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
+    if (e.pending) return []; return e.jobs.map(j => J(sid, j)).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id), nb = !d && blockedBy(e, x);
+      return { id: x.id, area: x.area, n: x.n, price: x.price, done: d, needs: nb || null, canBuy: !d && !nb && spend >= x.price,
+        why: d ? null : nb ? J(sid, nb).n + ' first' : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
+  function markDone(c, h, e, x) { e.done.push(x.id); const wk = c.circuit ? c.circuit.week : null;
+    if (e.done.length === e.jobs.length) { h.log.push({ week: wk, what: HOMES[h.tier].n + ' done up', price: 0, doneUp: HOMES[h.tier].id }); return true; } return false; }
+  // one job, one charge (reserve + tonight kept; a job's 'needs' must be done first); 'done up' goes in the house log once (Engine: stamp + before/after)
+  function repair(c, id, opt) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x) return { ok: false, why: 'No such job' };
     if (e.pending || !e.jobs.includes(id)) return { ok: false, why: 'Nothing to fix there' }; if (e.done.includes(id)) return { ok: true, already: true, charged: 0 };
+    const nb = blockedBy(e, x); if (nb) return { ok: false, needs: nb, why: J(sidOf(h), nb).n + ' first' };
     const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!r.ok || !Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
     if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
-    c.bank -= x.price; e.done.push(id); const wk = c.circuit ? c.circuit.week : null; h.log.push({ week: wk, what: x.n, price: x.price, repair: id });
-    const up = e.done.length === e.jobs.length; if (up) h.log.push({ week: wk, what: HOMES[h.tier].n + ' done up', price: 0, doneUp: HOMES[h.tier].id });
+    c.bank -= x.price; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, repair: id }); const up = markDone(c, h, e, x);
     return { ok: true, charged: x.price, job: id, area: x.area, doneUp: up, bank: c.bank, condition: condition(c) }; }
+  // the catalogue's 'a paint colour is the paint job' (tc/homeitems.js calls this after charging for the colour): no extra charge
+  function paintDone(c, id) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x || !e.jobs.includes(id) || e.done.includes(id) || blockedBy(e, x)) return false; return markDone(c, h, e, x) || true; }
   // the move-in work the next stage brings (the Renovation card shows it next to the price, so the $60 flat is honest)
-  function work(h, tier) { const ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + JOB[j].price, 0) }; }
+  function work(h, tier) { const sid = HOMES[tier].id, ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + J(sid, j).price, 0) }; }
   const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
-  // Engine: which overlays have landed, per stage and style ({ shack: { classic: ['sh_rubbish', ...], modern: [...] } })
-  const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(j => JOB[j] && JOB[j].stage === sid)); }); }); };
+  // Engine: which jobs have art, per stage and style ({ shack: { classic: ['dm_rubbish', ...], modern: [...] } }), from Director's manifest
+  const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(j => J(sid, j))); }); }); };
   const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
   const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
-    REPAIRS, JOB, AREAS, repairs, repair, condition, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
+    REPAIRS, JOB, AREAS, repairs, repair, paintDone, condition, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);
