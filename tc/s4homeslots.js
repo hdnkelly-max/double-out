@@ -77,15 +77,22 @@
      surround disc fit, plant heights in metres, contact shadows, glow and the luminance-keeping paint (done once on a canvas per stage and
      colour, in the hub only, never in a match). Until the file loads the room shows its baked plate. */
   let KIT = null, KITW = 0; const KD = 's3/town/art/home/slots/';
-  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
+  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
   // the hub has one card wall and one trophy unit at every stage (Director's defaults leave them off the bare plates): the plainest of each
   const ENGINE_DEF = { cards: 'frame_matte_black', trophy: 'trophy_timber_shelf' };
-  /* the phone's crop: the player still stands in front of Director's trophy anchor (x .785, y .43), so on the phone the trophy unit goes up
-     above his cap (y .33) and the wall deco above it (y .15), both a little left so most of them show at 390 (visible plate x ~.18-.82).
-     Director: confirm or send phone-safe anchors. */
-  const PHONE_ADJ = { trophy: { x: .765, y: .33 }, deco: { x: .765, y: .15 } };
-  const kstage = t => { if (!KIT) return null; const st = KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))]; if (!st || st._adj) return st;
-    Object.entries(PHONE_ADJ).forEach(([k, v]) => { if (st[k]) st[k] = Object.assign({}, st[k], v); }); st._adj = 1; return st; };
+  // the starting frames' own name (Producer 30 Nov): not 'Matte Black', which read as Career's stage-2 'Matte black frames'
+  const DEF_NAME = { frame_matte_black: 'Basic black', trophy_timber_shelf: 'Basic shelf' };   /* and the shop's twins (same picture) aren't sold: the room's own filter compares kit ids */
+  /* Director 30 Nov (slots.json phone_safe): one phone-safe layout for every stage (card wall 3x2, trophy unit x .765 y .32 capped by w_max,
+     a floor-standing unit at floor_x, deco above it, floor plant x .785), so the engine's own phone lift (PHONE_ADJ) is gone. */
+  const kstage = t => KIT ? KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))] || null : null;
+  // a slot's kit sprite: the item's kit art (Career's kit map), else a library entry under the item's own id (Director's budget items use
+  //  Career ids), else the stage default (a library id)
+  const kitOf = (eq, sl) => { const e = eq[sl]; if (!e) return null; const i = itemOf(e), k = i ? i.kit || i.id : e; return KIT && KIT.lib[k] ? [k, KIT.lib[k]] : null; };
+  // where a trophy/deco unit goes (fractions of the plate): w capped by the stage's w_max; a floor-standing unit stands at floor_x on the
+  //  floor line (plant_floor.y), else it's centred on the wall anchor
+  function unitBox(st, sl, v) { const r = 1280 / 853, a = st[sl], w = Math.min(v.w || a.w, a.w_max || 9), h = w * r * v.size[1] / v.size[0];
+    if (v.floor && st.plant_floor) { const fx = a.floor_x != null ? a.floor_x : a.x; return { x0: fx - w / 2, y0: st.plant_floor.y - h, w, h, floor: 1, fx, fy: st.plant_floor.y }; }
+    return { x0: a.x - w / 2, y0: a.y - h / 2, w, h }; }
   const defOf = (t, slot) => { const st = kstage(t); return (st && st.default && st.default[slot]) || ENGINE_DEF[slot] || null; };
   // placeholder prices and stages until Career's catalogue (TOPS_HOMECAT) lands: by slot, cheapest first
   const KPRICE = { board: [40, 90, 250, 600], surround: [20, 45, 120, 300], oche: [15, 30, 80, 200], light: [40, 70, 150, 400], plant_shelf: [15, 25, 35], plant_floor: [30, 45, 70, 150], rug: [30, 45, 70, 120], deco: [20, 35, 60, 90, 150], cards: [25, 45, 90, 180, 400], trophy: [40, 120, 300, 800] };
@@ -126,10 +133,9 @@
   // the four objects' boxes on this stage's kit (for the markers and their glow), as fractions of the plate
   function kitBoxes(t, eq) { const st = kstage(t); if (!st) return null; const r = 1280 / 853, L = KIT.lib; eq = eq || resolved(t);
     const b = st.board, bh = b.d * r * .5; const board = [b.x - b.d * .62, b.y - bh * 1.24, b.x + b.d * .62, b.y + bh * 1.24];
-    const C = st.cards, fr = L[eq.cards] || L.frame_matte_black, fh = C.w * r * fr.size[1] / fr.size[0];
+    const C = st.cards, fr = (kitOf(eq, 'cards') || [0, L.frame_matte_black])[1], fh = C.w * r * fr.size[1] / fr.size[0];
     const cards = [Math.min(...C.cols) - C.w / 2, Math.min(...C.rows) - fh / 2, Math.max(...C.cols) + C.w / 2, Math.max(...C.rows) + fh / 2];
-    const T = st.trophy, tr = L[eq.trophy] || L.trophy_timber_shelf, tw = tr.w || T.w, th = tw * r * tr.size[1] / tr.size[0];
-    const shelf = [T.x - tw / 2, T.y - th / 2, T.x + tw / 2, T.y + th / 2];
+    const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, L.trophy_timber_shelf])[1]), shelf = [U.x0, U.y0, U.x0 + U.w, U.y0 + U.h];
     return { board, cards, shelf, phone: st.phone.box }; }
   const itemOf = id => allItems().find(x => x.id === id) || null;
 
@@ -167,7 +173,8 @@
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
-    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const r = TOPS_HOME.buyCosmetic(career(), it.id); try { persist(); } catch (e) {} return r; }   // Career's, once it's in
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const r = TOPS_HOME.buyCosmetic(career(), it.id); try { persist(); } catch (e) {} return r; }   // Career's
+    if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
     if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
     if (s === 'buy') { c.bank = Math.floor(c.bank || 0) - it.price; h.owned.push(it.id); LOG('s4hs_buy', { id: it.id, price: it.price, bank: c.bank }); }
@@ -222,27 +229,35 @@
     const st = kstage(t), L = KIT.lib, Z = KIT.z || {}, S = KIT.shadow || {}, eq = resolved(t, prev); if (!st) return '';
     const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
     const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
-    const it = sl => eq[sl] && itemOf(eq[sl]), lib = sl => { const i = it(sl), k = i ? i.kit || i.id : eq[sl];   /* a stage default is Director's library id (not a catalogue item) */ return k && L[k] ? [k, L[k]] : null; };
+    const lib = sl => kitOf(eq, sl);
     let x;
     if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
     if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }
     if ((x = lib('surround'))) { const [k, v] = x, b = st.board, dc = v.disc || [.5, .5, .3], kk = (b.d * 1.04) / (2 * dc[2]), w = kk, h = kk * R * v.size[1] / v.size[0];
       out.push(kimg('s4hs-surround' + fx('surround'), v.file, b.x - dc[0] * w, b.y - dc[1] * h, w, h, Z.surround || 30, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' '))); }
     if ((x = lib('board'))) { const [k, v] = x, b = st.board, w = b.d, h = w * R * v.size[1] / v.size[0]; out.push(kimg('s4hs-board' + fx('board'), v.file, b.x - w / 2, b.y - h / 2, w, h, Z.board || 31, [gf, dsh(S.wall_small)].join(' '))); }
-    if ((x = lib('light'))) { const [k, v] = x, kind = v.mount || 'wall_above', a = st.light[kind], w = v.w, h = w * R * v.size[1] / v.size[0];
+    if ((x = lib('light')) && x[1].mount === 'floor' && st.plant_floor) { const [k, v] = x, fy = st.plant_floor.y, h = Math.min((v.h_m || 1.5) * (KIT.px_per_m_H || .35), .42), w = h / R * v.size[0] / v.size[1], lx = st.lamp_x != null ? st.lamp_x : .31;
+      /* a standing lamp (compose.py): left of the oche, feet on the floor line, a contact shadow, the glow at the shade */
+      out.push(contactAt(lx, fy, w * .6, .55, (Z.light || 35) - 1), kimg('s4hs-light' + fx('light'), v.file, lx - w / 2, fy - h, w, h, Z.plant_floor || 60, ''));
+      out.push(glowAt(lx, fy - h * .86, .06 * .95, v.glow || .6, null, (Z.plant_floor || 60) + 1)); x = null; }
+    if ((x = x || lib('light')) && x[1].mount !== 'floor') { const [k, v] = x, kind = v.mount || 'wall_above', a = st.light[kind], w = v.w, h = w * R * v.size[1] / v.size[0];
       const y0 = kind === 'ring' ? a.y - h / 2 : kind === 'ceiling' ? a.y : a.y - h; out.push(kimg('s4hs-light' + fx('light'), v.file, a.x - w / 2, y0, w, h, Z.light || 35, kind === 'ring' ? dsh(S.wall_small) : [kind === 'ceiling' ? gf : gf, kind === 'ceiling' ? '' : dsh(S.wall_small)].join(' ')));
       out.push(glowAt(st.board.x, st.board.y, st.board.d * .95, (v.glow || .5) * .6, null, (Z.board || 31) + 1));
       if (kind !== 'ring') out.push(glowAt(a.x, kind === 'ceiling' ? a.y + .05 : a.y - .02, .05 * .95, .45, null, (Z.light || 35) + 1)); }
-    if ((x = lib('cards'))) { const [k, v] = x, C = st.cards, fw = C.w, fh = fw * R * v.size[1] / v.size[0], win = v.window || [.12, .09, .89, .91]; const cards = (window.__s4hhCards && window.__s4hhCards()) || []; let n = 0;
-      C.rows.forEach(cy => C.cols.forEach(cx => { const x0 = cx - fw / 2, y0 = cy - fh / 2, card = cards[n++];
-        out.push(`<span class="s4hs-kart" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${(Z.cards || 30)};background-image:url(${asset(card ? 'assets/cards/art/' + card.id + '.webp' : 'assets/cards/back.webp')})${g ? `;filter:${gf}` : ''}"></span>`);
-        out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, (Z.cards || 30) + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
+    if ((x = lib('cards'))) { const [k, v] = x, C = st.cards, fw = C.w, fh = fw * R * v.size[1] / v.size[0], win = v.window || [.12, .09, .89, .91]; const cards = (window.__s4hhCards && window.__s4hhCards()) || [], PR = KIT.prints || [], top = !!v.art_on_top, zc = Z.cards || 30; let n = 0;
+      /* earned cards fill the frames from the first; the rest show Director's starter prints in order (slots.json cards.empty 'prints');
+         a frame with its own backing (art_on_top, the corkboard) draws under the art */
+      C.rows.forEach(cy => C.cols.forEach(cx => { const x0 = cx - fw / 2, y0 = cy - fh / 2, i = n++, card = cards[i], pr = !card && C.empty === 'prints' ? PR[i - cards.length] : null;
+        const src = card ? asset('assets/cards/art/' + card.id + '.webp') : pr ? asset(KD + pr.file) : asset('assets/cards/back.webp');
+        out.push(`<span class="s4hs-kart${card ? '' : pr ? ' pr' : ' bk'}" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${top ? zc + 1 : zc};background-image:url(${src})${g ? `;filter:${gf}` : ''}"></span>`);
+        out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, top ? zc : zc + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
     let gs = out.length;
-    if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = v.w || a.w, h = w * R * v.size[1] / v.size[0];
+    if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = Math.min(v.w || a.w, a.w_max || 9), h = w * R * v.size[1] / v.size[0];
       out.push(kimg('s4hs-deco' + fx('deco'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.deco || 30, [v.glow ? '' : gf, dsh(S.wall_small)].join(' ')));
       if (v.glow) out.push(glowAt(a.x, a.y, w * .8, v.glow, v.glow_rgb, (Z.deco || 30) + 1)); }
     if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="deco">${out.splice(gs).join('')}</div>`); gs = out.length;
-    if ((x = lib('trophy'))) { const [k, v] = x, a = st.trophy, w = v.w || a.w, h = w * R * v.size[1] / v.size[0], x0 = a.x - w / 2, y0 = a.y - h / 2, zt = Z.trophy || 30;
+    if ((x = lib('trophy'))) { const [k, v] = x, U = unitBox(st, 'trophy', v), w = U.w, h = U.h, x0 = U.x0, y0 = U.y0, zt = U.floor ? (Z.plant_floor || 60) - 2 : Z.trophy || 30;
+      if (U.floor) out.push(contactAt(U.fx, U.fy, w * .9, .5, zt - 1));
       out.push(kimg('s4hs-trophy' + fx('trophy'), v.file, x0, y0, w, h, zt, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' ')));
       const cups = trophyCups(), lines = v.shelf_lines || [], tops = v.shelf_tops || [];
       lines.forEach((ly, li) => { const row = cups.filter((c, j) => j % lines.length === li); row.forEach((cid, j) => { const ci = L[cid]; if (!ci) return;   /* cup height: Director's h x the unit's width, capped by the shelf's clear height */
@@ -264,11 +279,19 @@
     const order = ['paint', 'rug', 'oche', 'surround', 'board', 'frames', 'deco', 'plant', 'trophy', 'light'];
     return `<div class="s4hs-lay" aria-hidden="true">${order.map(sl => { const it = eq[sl] && itemOf(eq[sl]); return it && S[sl] ? look(it, S[sl], nm).replace('class="s4hs-it', `data-sl="${sl}" class="s4hs-it${prev && prev.slot === sl && prev.fx ? ' fx' : ''}`) : ''; }).join('')}</div>`;
   }
-  /* the phone's crop can cut the right-hand display zone: slide the trophy unit and the wall deco back inside the room (and the trophy
-     marker with them). Runs after a draw and on resize, in the hub only. */
-  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const R0 = room.getBoundingClientRect();
-    room.querySelectorAll('.s4hs-grp').forEach(g => { g.style.transform = ''; let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; });
-      let dx = 0; if (r && r.r > R0.right - 6) dx = R0.right - 6 - r.r; if (r && r.l + dx < R0.left + 6) dx = R0.left + 6 - r.l; if (dx) g.style.transform = `translateX(${dx.toFixed(1)}px)`;
+  /* the phone's crop can cut the right-hand display zone (Director's phone-safe layout assumes a 3:2 crop of x .165-.835 at 390; the hub's
+     room is taller there, so it shows ~.21-.79). First the whole room pans (the plate's spare width either side of the cover crop, so
+     nothing moves against the wall), then, only if that isn't enough, the trophy unit / wall deco slide back inside as before (and the
+     shelf marker with them). Runs after a draw and on resize, in the hub only. */
+  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); if (stg) stg.style.removeProperty('--hs-pan');
+    const R0 = room.getBoundingClientRect(), M = 6, span = g => { let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; }); return r; };
+    const gs = [...room.querySelectorAll('.s4hs-grp')]; gs.forEach(g => { g.style.transform = ''; });
+    let need = 0; gs.forEach(g => { const r = span(g); if (r && r.r > R0.right - M) need = Math.min(need, R0.right - M - r.r); });
+    if (need && stg) { const S0 = stg.getBoundingClientRect(), slack = Math.max(0, S0.right - R0.right);
+      let ml = Infinity; room.querySelectorAll('.s4hh-mk').forEach(m => { const b = m.getBoundingClientRect(); if (b.width) ml = Math.min(ml, b.left - R0.left - M); });   /* no marker may leave the room */
+      const pan = Math.max(need, -slack, -Math.max(0, ml));   /* pan left by what's needed, never past the plate's own edge or a marker */
+      if (pan) stg.style.setProperty('--hs-pan', pan.toFixed(1) + 'px'); }
+    gs.forEach(g => { const r = span(g); let dx = 0; if (r && r.r > R0.right - M) dx = R0.right - M - r.r; if (r && r.l + dx < R0.left + M) dx = R0.left + M - r.l; if (Math.abs(dx) >= .5) { g.style.transform = `translateX(${dx.toFixed(1)}px)`; LOG('s4hs_slide', { grp: g.dataset.grp, dx: Math.round(dx), w: innerWidth }); } else dx = 0;   /* the last-resort slide: logged so it shows up if it ever becomes routine */
       if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
   addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
   function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
@@ -281,9 +304,10 @@
     const s = state(it), L = (it && it.look) || {};
     /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
     const dflt = !it && KIT ? (() => { const id = SEL.slot === 'paint' ? null : defOf(tierNow(), SEL.slot); return id && KIT.lib[id] ? { id, v: KIT.lib[id] } : null; })() : null;
-    const ownNm = !it && KIT ? (dflt ? (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
+    const ownNm = !it && KIT ? (dflt ? DEF_NAME[dflt.id] || (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
     if (dflt) return tileHtml(`<i class="sw im"><img alt="" src="${asset(KD + dflt.v.file)}"></i>`, s, null, ownNm);
-    const sw = it && it.kit && KIT && KIT.lib[it.kit] ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[it.kit].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
+    const kk = it && KIT && (KIT.lib[it.kit] ? it.kit : KIT.lib[it.id] ? it.id : null);   /* kit art by Career's kit map, or a library entry under the item's own id */
+    const sw = kk ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[kk].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
     return tileHtml(sw, s, it, ownNm);
   }
   function tileHtml(sw, s, it, ownNm) {
@@ -311,7 +335,7 @@
   function body() {
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
-    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
@@ -343,7 +367,7 @@
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
         redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
-      const rv = t.closest('[data-reno]'); if (rv) { close(); try { TOPS_S4HOUSE.renovate(); } catch (e) {} }
+      const rv = t.closest('[data-reno]'); if (rv) { const want = rv.getAttribute('data-reno') || undefined; close(); try { TOPS_S4HOUSE.renovate(want); } catch (e) {} }
     });
     try { d.querySelector('[data-tb="' + SEL.tab + '"]').focus(); } catch (e) {}
     LOG('s4hs_open', { tab: SEL.tab }); return d;

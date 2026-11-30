@@ -77,9 +77,9 @@
   function visits() { if (!VIS) { let n = 0; try { n = (+localStorage.getItem('tops_s4hh_v') || 0) + 1; localStorage.setItem('tops_s4hh_v', String(n)); } catch (e) { n = 1; } VIS = n; } return VIS; }
   // the markers on the kit: the same corner rules as the plates' sidecars (tools/town/house_spots.py), from the kit's own object boxes
   function kitSpots(t) { try { const B = window.TOPS_HSLOT && TOPS_HSLOT.boxes && TOPS_HSLOT.boxes(t); if (!B) return null; const out = {};
-      const CORNER = { board: [0, 1], cards: [2, 1], shelf: [0, 1], phone: [2, 1] }, OFF = { board: [-.02, -.01], shelf: [0, -.01] };   /* the trophy unit's top-left: clear of the player's cap */
+      const CORNER = { board: [0, 1], cards: [1, 1], shelf: [0, 1], phone: [2, 1] }, OFF = { board: [-.02, -.01], shelf: [0, -.01] };   /* Director's 3x2 card wall sits close to the trophy unit: both markers top centre; the trophy unit's clear of the player's cap */
       Object.keys(CORNER).forEach(k => { const b = B[k]; if (!b) return; const [xi, yi] = CORNER[k], o = OFF[k] || [0, 0];
-        const bx = k === 'shelf' ? (b[0] + b[2]) / 2 : b[xi];   /* the trophy unit: top centre, clear of the card wall's marker */
+        const bx = k === 'shelf' || k === 'cards' ? (b[0] + b[2]) / 2 : b[xi];   /* the trophy unit and the card wall: top centre (clear of each other and of the Practice label at 360) */
         out[k] = { lr: k === 'shelf', x: +(bx + o[0]).toFixed(4), y: +(b[yi] + o[1]).toFixed(4), c: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], gr: [(b[2] - b[0]) * .59, (b[3] - b[1]) * .59], box: b }; });
       return out; } catch (e) { return null; } }
   function house() {
@@ -144,15 +144,22 @@
     return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
       <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
       <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
-      ${nx.canBuy ? `<button type="button" class="ok" data-reno>Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
+      ${nx.canBuy ? `<button type="button" class="ok" data-reno="${esc(nx.id)}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
       <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
   }
-  function renovateNow() {
-    const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
+  /* one renovation per tap (Q&D P1: a double tap bought two stages): the button names the stage it buys and a second call for a stage
+     that's no longer 'next' does nothing; plus a short busy window. Money only moves through Career's TOPS_HOME.renovate (Career's flag:
+     no fallback charge with the hub's own code when it's missing; the button says so instead). */
+  let renoBusy = 0;
+  function renovateNow(want) {
+    const now = Date.now(); if (now < renoBusy) return; const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
+    if (want && want !== nx.id) return;
+    if (typeof H.renovate !== 'function') { toast('Renovations open soon'); LOG('s4hh_reno_off', { to: nx.id }); return; }
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
+    renoBusy = now + 1500;
     const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none ? t.cost || 0 : 0; } catch (e) { return 0; } })();
-    /* Career's car-s4-living2: TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)); buyHome until it lands */
-    const r = typeof H.renovate === 'function' ? H.renovate(career(), { tonight: tn }) : H.buyHome(career(), nx.id); if (!r.ok) { toast(r.why || 'Not yet'); return; }
+    /* Career's TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)) */
+    let r = null; try { r = H.renovate(career(), { tonight: tn }); } catch (e) { r = { ok: false }; } if (!r || !r.ok) { renoBusy = 0; toast((r && r.why) || 'Not yet'); return; }
     try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]);
   }
   function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');

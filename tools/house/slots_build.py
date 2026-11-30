@@ -23,7 +23,7 @@ def disc_of(im):
     return [round(cx / im.width, 5), round(cy / im.height, 5), round(rr / im.width, 5)]
 
 if os.path.isdir(OUT): shutil.rmtree(OUT)
-for d in ('bare', 'paint', 'lib'): os.makedirs(os.path.join(OUT, d))
+for d in ('bare', 'paint', 'lib', 'lib/prints'): os.makedirs(os.path.join(OUT, d))
 for st in slots['stages']:
     shutil.copy2(os.path.join(SRC, st['bare']), os.path.join(OUT, st['bare']))
     # the paint mask as an 8-bit webp (lossless): the page reads its pixels on a canvas
@@ -33,7 +33,11 @@ for k, v in lib.items():
     p = os.path.join(SRC, v['file']); im = Image.open(p); shutil.copy2(p, os.path.join(OUT, v['file']))
     v['size'] = [im.width, im.height]
     if v['slot'] == 'surround': v['disc'] = disc_of(im)
-doc = dict(slots); doc['lib'] = lib
+# the starter prints for empty card frames (slots['prints'], paths under lib/): copied and sized like the library sprites
+prints = []
+for f in slots.get('prints', []):
+    p = os.path.join(SRC, 'lib', f); im = Image.open(p); shutil.copy2(p, os.path.join(OUT, 'lib', f)); prints.append({'file': 'lib/' + f, 'size': [im.width, im.height]})
+doc = dict(slots); doc['lib'] = lib; doc['prints'] = prints
 doc['_built'] = 'tools/house/slots_build.py from Director dir-s4-art s4/house/slots (do not edit by hand)'
 json.dump(doc, open(os.path.join(OUT, 'house_slots.json'), 'w'), separators=(',', ':'))
 print('stages', len(slots['stages']), 'lib', len(lib), 'surround discs', {k: v.get('disc') for k, v in lib.items() if v['slot'] == 'surround'})

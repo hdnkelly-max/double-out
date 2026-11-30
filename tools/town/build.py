@@ -69,7 +69,7 @@ if __name__ == '__main__':
     if os.path.isdir(OUT_ASSETS): shutil.rmtree(OUT_ASSETS)
     # what the street and the home card draw: the town packs, the props sheet, every home's exterior and interior (the page loads only
     # the one you live in and the one you're saving for). Director's pack JSON is baked into the script.
-    keep = lambda rel: re.fullmatch(r'town_[a-z_]+\.webp|home/home_(props|ext_[a-z]+|out_[a-z]+|int_[a-z]+)\.webp|home/home_int_[a-z]+\.hot\.json|home/slots/(bare|paint|lib)/[a-z0-9_]+\.webp|home/slots/house_slots\.json', rel)
+    keep = lambda rel: re.fullmatch(r'town_[a-z_]+\.webp|home/home_(props|ext_[a-z]+|out_[a-z]+|int_[a-z]+)\.webp|home/home_int_[a-z]+\.hot\.json|home/slots/(bare|paint|lib|lib/prints)/[a-z0-9_]+\.webp|home/slots/house_slots\.json', rel)
     for d, _, fs in os.walk(os.path.join(SRC, 'art')):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), os.path.join(SRC, 'art')).replace(os.sep, '/')
