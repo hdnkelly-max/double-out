@@ -6,11 +6,11 @@ Ranked by reward impact against build cost. Rule: never stack celebrations. When
 |---|---|---|---|---|---|
 | 1 | 180: caller roar, score slam, gold burst, sharp haptic (doesn't stack with the Helicopter) | The signature darts moment | S | Engine | open |
 | 2 | Prize money: counts up coin by coin into the bank, clink per coin, ka-ching | Ties winning to spending power | S | Experience | READY exp-s4-cash cb6d024 |
-| 3 | NEW BEST stamp (average, leg, checkout) on the result screen | Beating yourself counts even in a loss | S | Experience | next |
+| 3 | NEW BEST stamp (best leg, average, high finish, best visit) on the result screen | Beating yourself counts even in a loss | S | Experience | READY exp-s4-best c042a03 |
 | 4 | House buy/fix: before/after wipe, pop, ka-ching | Permanent visible proof of earnings | S | Experience | queued |
 | 5 | 100+ checkout: CHECKOUT 120 graphic, crowd surge, haptic | Skill under pressure | S | Engine | open |
 | 6 | Card pack: rip, rarity-coloured reveal, beat of suspense | Collecting feels special | M | Experience | queued |
-| 7 | Level-up: build-up, hit-stop, slam, confetti, reward tiles, next-level teaser, gold milestones | Regular progress with a real reward | M | Experience | READY exp-s4-lvup 09aed58 |
+| 7 | Level-up: build-up, hit-stop, slam, confetti, reward tiles, next-level teaser, gold milestones | Regular progress with a real reward | M | Experience | v1 live 4.61; v2 READY exp-s4-lvup2 f073191 |
 | 8 | Rival beaten stamp + Back Page tease | Personal stakes | S | Experience (Career flag) | queued |
 | 9 | Promotion ceremony polish | Big career milestone | S | Experience | queued |
 | 10 | 9-DARTER ON after six perfect darts, crowd hush | Real sporting tension | S | Engine | open |
