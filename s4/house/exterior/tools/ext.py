@@ -93,7 +93,7 @@ def weather_roof(B, r):
     for k in range(14): xx = rng.integers(0, sub.shape[1]); st[:, max(0, xx - 3):xx + 3] += rng.uniform(.04, .12)
     sub = sub * (1 - st[..., None]) + np.array([120, 84, 50]) * st[..., None]
     B[y0:y1, x0:x1] = sub; return B
-PORCH_AT = dict(po_firepit=dict(x=.83, feet=.79, yard=1))
+PORCH_AT = dict(po_firepit=dict(x=.67, feet=.80, yard=1))
 PATH_TEX = dict(gravel='path_gravel', board='path_board')
 def warp_path(out, poly, name, fence_done):
     import cv2
@@ -146,7 +146,7 @@ def render(S, fixed, pick):
         elif lt == 'lt_festoon':
             f = sl['festoon']; s = spr(lt).resize((int((f['x1'] - f['x0']) * W), int(f['h'] * H)), Image.LANCZOS); img.alpha_composite(s, (int(f['x0'] * W), int(f['y'] * H)))
         if pick.get('porch'):
-            p = sl['porch']; p = dict(p, **PORCH_AT.get(pick['porch'], {})); s = spr(pick['porch'], h=dict(porch_wicker=.155, porch_bench=.15, porch_sofa=.175, porch_deck=.16, po_chilly=.13, po_bbq=.16, po_firepit=.14).get(pick['porch'], .16) * H); contact(img, p['x'] * W, p['feet'] * H, s.width * .95, .6); contact(img, p['x'] * W, p['feet'] * H - 2, s.width * .7, .35)
+            p = sl['porch']; p = dict(p, **PORCH_AT.get(pick['porch'], {})); s = spr(pick['porch'], h=dict(porch_wicker=.155, porch_bench=.15, porch_sofa=.175, porch_deck=.16, po_chilly=.13, po_bbq=.185, po_firepit=.17).get(pick['porch'], .16) * H); contact(img, p['x'] * W, p['feet'] * H, s.width * .95, .6); contact(img, p['x'] * W, p['feet'] * H - 2, s.width * .7, .35)
             px, py = int(p['x'] * W - s.width / 2), int(p['feet'] * H - s.height)
             sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sil = Image.new('RGBA', s.size, (18, 14, 10, 0)); sil.putalpha(s.split()[3].point(lambda v: int(v * .42)))
             if not p.get('yard'): sh.alpha_composite(sil, (px + 10, py - 6)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))   # cast onto the weatherboards behind
@@ -183,7 +183,7 @@ def render(S, fixed, pick):
     if 'ex_fence' in fixed:
         fz = sl['fence']; kind = pick.get('fence', 'picket')
         bot = fz['bottom'] * H; top = bot - dict(picket=.19, slat=.17, brick=.15, alu=.165, rail=.15, wire=.13, paling=.2, gates=.17)[kind] * H
-        gs = warm(spr('gate_' + kind)); gw = max(gs.width * (bot - top) / gs.height * (1.0 if kind == 'gates' else 1), .17 * W); cx = fz['gate_cx'] * W; g0, g1 = cx - gw / 2, cx + gw / 2
+        gs = warm(spr('gate_' + kind)); gw = max(gs.width * (bot - top) / gs.height, (.32 if kind == 'gates' else .17) * W); cx = fz['gate_cx'] * W; g0, g1 = cx - gw / 2, cx + gw / 2
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle([0, bot - 6, W, bot + 4], fill=(20, 14, 8, 90)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
         img.alpha_composite(fence_strip(kind, 0, g0 + 4, top, bot), (0, int(top)))
         right = fence_strip(kind, 0, W - g1 + 4, top, bot); img.alpha_composite(right, (int(g1 - 4), int(top)))

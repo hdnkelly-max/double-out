@@ -61,3 +61,10 @@ Sprites in `lib/`: door_dart, door_pivot, fence_paling + gate_paling, fence_gate
 - `lt_spots` are two spike-light sets on the lawn; `lt_facade` is an LED strip under the eave.
 - `ft_neon` hangs on the porch wall left of the door, with a soft glow. No letters anywhere.
 Sheet: `sheets/new-options-x2.jpg` (one combination per stage).
+
+## X2 fix-forward (ChatGPT 8.6 KEEP LIVE, P1s done)
+- Electric gates at least .32 of the plate width so they read as driveway gates, not a side gate.
+- Pivot door reads closed: tinted glass, reflection streaks, a stronger frame and a long bar handle.
+- Fire pit 20% bigger and moved left of the tree trunk (x .67).
+- Dartboard knocker: a real dartboard emblem on the green door, readable at 390.
+- BBQ 15% bigger. Open P2: make the paling gate stand out from the fence.
