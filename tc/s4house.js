@@ -146,7 +146,8 @@
   }
   /* Hayden 19:18 (live 4.57): from the Outside view, Customise drew the room's items over the exterior. Until the exterior has its own
      slots, Upgrade goes back Inside first (the sheet's items are the room's). */
-  function renovate() { if (!window.TOPS_HSLOT) return; if (IO === 'ext') { IO = 'int'; render(); setTimeout(() => { try { TOPS_HSLOT.open(); } catch (e) {} }, 60); return; } TOPS_HSLOT.open();   /* Repairs first while the stage has work, else Customise */ }
+  function renovate() { if (!window.TOPS_HSLOT) return; if (IO === 'ext' && TOPS_HSLOT.extReady && TOPS_HSLOT.extReady()) { TOPS_HSLOT.open(undefined, 'ext'); return; }   /* the outside's own items, once Career's exterior catalogue is in */
+    if (IO === 'ext') { IO = 'int'; render(); setTimeout(() => { try { TOPS_HSLOT.open(); } catch (e) {} }, 60); return; } TOPS_HSLOT.open();   /* Repairs first while the stage has work, else Customise */ }
   // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
   function renoPanel() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;

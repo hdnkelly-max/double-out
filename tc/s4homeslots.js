@@ -35,7 +35,16 @@
     ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
-  const groups = () => KIT ? GROUPS_KIT : GROUPS;
+  /* Hayden 19:18: the outside gets its own layer set (same system, one saved house state). Seams, so Career's exterior catalogue and Director's
+     exterior manifest drop in: catalogue items with these slot ids are outside items; KIT.ext = { stages: [{ id, <slot>: {x,y,w} ... }] } with
+     library entries carrying view: 'ext'; damage overlays home_dmgx_<stage>_<job>.webp; TOPS_HOME.repairs(c, { view: 'ext' }) for the outside
+     jobs. Until outside items exist, Upgrade from the Outside view goes Inside (s4house.js). */
+  const GROUPS_EXT = [['front', 'Front', [['ext_colour', 'House colour'], ['ext_door', 'Front door'], ['ext_fence', 'Fence & gate'], ['ext_letterbox', 'Letterbox']]],
+    ['garden', 'Garden', [['ext_plants', 'Plants'], ['ext_path', 'Path']]],
+    ['porch', 'Porch', [['ext_porch', 'Porch furniture'], ['ext_light', 'Outdoor lights'], ['ext_flag', 'Flag or sign']]]];
+  const EXT_SLOTS = new Set(GROUPS_EXT.flatMap(g => g[2].map(x => x[0])));
+  const extReady = () => { try { return allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
+  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : KIT ? GROUPS_KIT : GROUPS;
   const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
   // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
   const PH = [
@@ -336,7 +345,7 @@
     const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
 
   // ---------- the sheet ----------
-  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
+  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined, view: 'int' };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
     /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
@@ -433,8 +442,9 @@
   // the sheet sits under the room; on a short phone it may rise over the room's floor (never above 60% of the room) so the button stays on screen
   function fit() { if (!SH) return; const room = document.querySelector('#rbApp .s4hh-room'), bx = SH.querySelector('.bx'); if (!room || !bx) return; const R = room.getBoundingClientRect();
     SH.style.setProperty('--top', '0px'); const need = bx.scrollHeight; const top = Math.max(R.top + R.height * .6, Math.min(R.bottom, innerHeight - need)); SH.style.setProperty('--top', Math.round(Math.max(100, top)) + 'px'); }
-  function open(tab) {
-    const app = $id('rbApp'); if (!app || SH) return; const work = openRepairs().length > 0; SEL.tab = tab || (work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
+  function open(tab, view) {
+    const app = $id('rbApp'); if (!app || SH) return; SEL.view = view === 'ext' && extReady() ? 'ext' : 'int'; if (SEL.view === 'ext') { SEL.grp = GROUPS_EXT[0][0]; SEL.slot = ''; } else if (EXT_SLOTS.has(SEL.slot)) { SEL.grp = 'darts'; SEL.slot = ''; }
+    const work = SEL.view === 'int' && openRepairs().length > 0; SEL.tab = tab || (work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
@@ -470,5 +480,5 @@
     refreshBank(); }
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  window.TOPS_HSLOT = { extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
