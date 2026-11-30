@@ -78,5 +78,25 @@
    "plate": "styles/bung_den.webp",
    "paintable": false
   }
+ ],
+ "5": [
+  {
+   "id": "st_default",
+   "label": "Barn conversion",
+   "plate": "bare/home_bare_lifestyle.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_farmhouse",
+   "label": "Modern farmhouse",
+   "plate": "styles/life_farmhouse.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_lodge",
+   "label": "Stone lodge",
+   "plate": "styles/life_lodge.webp",
+   "paintable": false
+  }
  ]
 }

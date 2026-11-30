@@ -40,3 +40,10 @@ A style is the whole finished room: when one is active the plate is the style pl
 | st_den | Dark den | styles/bung_den.webp | charcoal-navy walls and moulded panels, black ceiling, smoked oak floor |
 
 Sheets: `sheets/stage{2,3,4}-styles.jpg` (furnished, all repair jobs done).
+
+## Stage 5
+| Id | Label | Plate | Look |
+|---|---|---|---|
+| st_default | Barn conversion | bare/home_bare_lifestyle.webp | the stage's own finished room |
+| st_farmhouse | Modern farmhouse | styles/life_farmhouse.webp | white board-and-batten, black trusses, black iron window, pale oak floor |
+| st_lodge | Stone lodge | styles/life_lodge.webp | dry-stacked schist wall, dark rough-sawn trusses and ceiling, dark oak floor |
