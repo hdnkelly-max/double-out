@@ -85,15 +85,22 @@
   const busy = () => !!document.querySelector('.tc-sheet, .tc-poster, .tcpk, .rb-sheet, .s3-sheet, .s4s5, #s3Wel, .s4hh-mini, #s4Hm, #s4ldLoad, .s4l-first, [aria-modal="true"]');
   const firstWeek = () => { try { const k = career().circuit; return (k.week | 0) < 2 && !(k.history || []).length; } catch (e) { return true; } };
   let roll = () => Math.random() < 1 / 8;
+  // the Boys' Trip cards (TC_DATA, from Director's s4-cards.json): picture, name, flavour line
+  const boys = () => { try { return (window.TC_DATA && TC_DATA.CARDS || []).filter(c => c.set === 's4_boys_trip' && c.flavour).map(c => ({ id: c.id, n: c.name, line: c.flavour, src: 's3/assets/cards/art/' + c.id + '.webp' })); } catch (e) { return []; } };
   async function houseMoment(force) {
     const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
     if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
-    const pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp');
-    if (!img) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
+    let pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
+    /* Producer 21:16: until Director's hm_*.webp land, the Boys' Trip crew (Director's own S4 card set: its art, name and line) turn up
+       at your place instead: a real card's picture and words, nothing invented */
+    if (!img) { const B = boys().filter(c => c.id !== s.hmLast); const c = B[(Math.random() * B.length) | 0];
+      const ci = c && await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = c.src; });
+      if (!ci) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
+      m = { id: c.id, t: `${c.n}. ${c.line}`, b: 'Leave them to it' }; src = c.src; kick = "The Boys' Trip crew are round"; }
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.querySelector('.s4hh') || busy()) return false;
     s.hmDay = today(); s.hmLast = m.id; keep();
     const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
-    d.innerHTML = `<div class="pc"><div class="ph"><img src="${ART}hm_${m.id}.webp" alt=""></div><span class="k">Meanwhile, at your place</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
+    d.innerHTML = `<div class="pc"><div class="ph"><img src="${src}" alt=""></div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
     const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
     d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on')); LOG('s4_cheeky_hm', { id: m.id }); return true;
   }

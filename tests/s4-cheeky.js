@@ -7,7 +7,7 @@
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
 //  D. The ☰ menu has 'Cheeky mode: On'; a tap turns it off and it's kept in the save.
-//  E. Art missing (404): the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
+//  E. Art missing (404): a house moment uses a Boys' Trip card (its art, name, line); the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
 //     THE default 180, it can't wait for art); a house moment doesn't play; no page errors.  G. Engine's 'tops:180' hook plays it once.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -28,7 +28,8 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   const match = p => p.evaluate(() => { try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
     const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); });
   const until = async (p, fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
-  const fire = (p, tc) => p.evaluate(tc => { const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc);
+  const fire = async (p, tc) => { for (let i = 0; i < 100 && await p.evaluate(() => !!document.querySelector('#bsCut.on')).catch(() => false); i++) await p.waitForTimeout(100);   /* no 180 lands during Big Stage's walk-on cut */
+    return p.evaluate(tc => { const R = { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }; achVisit(tc, R, 501); }, tc); };
   const heli = p => p.evaluate(() => { const e = document.getElementById('s4Heli'); if (!e) return null; const r = e.getBoundingClientRect(), st = getComputedStyle(document.documentElement), py = parseFloat(st.getPropertyValue('--lk-py')) || 0; return { top: Math.round(r.top), py: Math.round(py), txt: e.innerText.trim() }; });
 
   { const { ctx, p } = await open(true); await seat(p, 3); await match(p);
@@ -77,7 +78,10 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await p.evaluate(() => { window.__hc = 0; const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 's4Heli') window.__hc++; }))); mo.observe(document.body, { childList: true }); });
     await fire(p, 0); await p.waitForTimeout(150); await p.evaluate(() => window.dispatchEvent(new CustomEvent('tops:180', { detail: { seat: 0 } }))); await p.waitForTimeout(2000);
     out.G = await p.evaluate(() => window.__hc); if (out.G !== 1) fail.push('G Engine hook + our own detection: exactly one Helicopter, got ' + out.G);
-    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment(true)).catch(() => false); if (r) fail.push('E art missing: no house moment');
+    await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); TOPS_RB.open('home'); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => TOPS_S4CHEEKY.houseMoment(true)).catch(() => false); await p.waitForTimeout(300);
+    out.E2 = await p.evaluate(() => { const m = document.getElementById('s4Hm'); return m ? { k: m.querySelector('.k').textContent, t: m.querySelector('p').textContent, img: (m.querySelector('img') || {}).src || '' } : null; });
+    if (!r || !out.E2 || !/Boys' Trip/i.test(out.E2.k) || !/cards\/art\/tn2_|cards\/art\/[a-z0-9_]+\.webp/.test(out.E2.img)) fail.push('E art missing: the Boys\' Trip crew (a real card) turn up instead ' + JSON.stringify(out.E2));
     if (p._pe.length) fail.push('E page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   await b.close(); srv.close();
   if (fail.length) { console.log('s4-cheeky FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out).slice(0, 1200)); process.exit(1); }
