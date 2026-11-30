@@ -17,6 +17,7 @@ ok(new Set(I.ITEMS.map(x => x.id)).size === I.ITEMS.length && I.ITEMS.every(x =>
 ok(new Set(Object.values(I.SLOTS)).size === 10, 'data: one slot per category');
 const off = I.ITEMS.filter(x => x.price > 0 && !(x.price >= BAND[x.minStage][0] && x.price <= BAND[Math.min(6, x.minStage + 2)][1])); ok(!off.length, 'data: each price sits in its stage\'s band (or the next)', off.map(x => [x.id, x.price, x.minStage]));
 const shack = I.CATS.map(c => byCat[c].filter(x => x.minStage === 0 && x.price >= 10 && x.price <= 60).length); ok(shack.every(n => n >= 1) && shack.reduce((a, b) => a + b, 0) >= 14, 'data: affordable choices from the shack in every category', shack);
+const NEW10 = ['db_ring', 'su_cork', 'oc_brass', 'li_lamp', 'pa_feature', 'pl_succ', 'ru_jute', 'fr_cork', 'tr_crate', 'wd_clock']; ok(NEW10.every(id => I.BY[id] && I.BY[id].price >= 60 && I.BY[id].price <= 150 && I.BY[id].minStage <= 1) && new Set(NEW10.map(id => I.BY[id].cat)).size === 10, 'data: the 10 approved $60-150 items, one per category, shack/flat', NEW10.filter(id => !I.BY[id]));
 ok(Math.max(...I.ITEMS.map(x => x.price)) <= 100000 && I.ITEMS.some(x => x.price >= 50000), 'data: premium items up to the Palace band');
 ok(!I.ITEMS.some(x => /avg|accur|stat|bonus|boost|skill|%/i.test(x.n)), 'data: cosmetic only (no stat words)');
 // rules

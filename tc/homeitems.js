@@ -1,5 +1,5 @@
 /* TOPS Season 4 · HOUSE ITEMS (Career; Hayden via Producer 30 Nov 11:46). The catalogue of small upgrades inside the one house: GAME DATA,
-   never in the save. 10 categories, each with an included default and paid alternatives, one fixed overlay slot per category.
+   never in the save. 10 categories, each with an included default and paid alternatives (72 items: the 10 at $60-150 in the shack/flat added 30 Nov, Producer), one fixed overlay slot per category.
    Rules (agreed with ChatGPT): cosmetic only (nothing here is read by the throw, the timing window, opponents or any chance); bought once,
    owned forever; re-equipping is free; items carry across the 7 renovation stages; some need a house stage (never a career level); nothing
    resets. Prices are fixed per item (no inflation by level), set against the spending bands of the pacing harness:
@@ -15,34 +15,34 @@
   // [id, name, price, minStage, art]   minStage: 0 shack, 1 flat, 2 villa, 3 bungalow, 4 lifestyle, 5 beach, 6 mansion (the renovation stages)
   const CATS = [
     { cat: 'dartboard', n: 'Dartboard', slot: 'board', items: [
-      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
+      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_ring', 'Board with a number ring', 75, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
       ['db_stage', 'Stage board, sponsor ring', 2200, 3], ['db_gold', 'Gold-ring champion board', 18000, 4] ] },
     { cat: 'surround', n: 'Surround', slot: 'surround', items: [
-      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cabinet', 'Timber cabinet', 240, 1],
+      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cork', 'Cork surround', 95, 1], ['su_cabinet', 'Timber cabinet', 240, 1],
       ['su_led', 'LED ring surround', 900, 2], ['su_carbon', 'Carbon tour surround', 6500, 3] ] },
     { cat: 'oche', n: 'Oche', slot: 'oche', items: [
-      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
+      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_brass', 'Brass oche strip', 80, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
       ['oc_lit', 'Lit oche strip', 3200, 3], ['oc_stage', 'Stage oche with walk-on runner', 25000, 5] ] },
     { cat: 'lighting', n: 'Lighting', slot: 'light', items: [
-      ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
+      ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_lamp', 'Standard lamp', 65, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
       ['li_halo', 'Shadow-free halo', 2600, 3], ['li_truss', 'Stage lighting truss', 30000, 5] ] },
     { cat: 'paint', n: 'Paint', slot: 'walls', items: [
-      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_navy', 'Deep navy', 200, 1],
+      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_feature', 'Feature wall', 120, 1], ['pa_navy', 'Deep navy', 200, 1],
       ['pa_panel', 'Timber panelling', 1400, 3], ['pa_brick', 'Exposed brick', 4800, 4], ['pa_black', 'Matte black, gold trim', 45000, 6] ] },
     { cat: 'plants', n: 'Plants', slot: 'plant', items: [
-      ['pl_none', 'No plants', 0, 0], ['pl_cactus', 'A cactus', 10, 0], ['pl_pothos', 'Hanging pothos', 40, 0], ['pl_fern', 'Kiwi fern', 150, 1],
+      ['pl_none', 'No plants', 0, 0], ['pl_cactus', 'A cactus', 10, 0], ['pl_pothos', 'Hanging pothos', 40, 0], ['pl_succ', 'Succulent shelf', 70, 0], ['pl_fern', 'Kiwi fern', 150, 1],
       ['pl_monstera', 'Big monstera', 600, 1], ['pl_nikau', 'Potted nīkau palm', 5000, 3] ] },
     { cat: 'rug', n: 'Rug', slot: 'floor', items: [
-      ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_wool', 'Wool rug', 350, 2],
+      ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_jute', 'Jute rug', 140, 1], ['ru_wool', 'Wool rug', 350, 2],
       ['ru_flag', 'NZ flag rug', 1800, 3], ['ru_crest', 'Custom crest rug', 15000, 4] ] },
     { cat: 'frames', n: 'Card frames', slot: 'cards', items: [
-      ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
+      ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_cork', 'Corkboard', 60, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
       ['fr_gold', 'Gilt frames', 2900, 3], ['fr_case', 'Museum case, lit', 20000, 5] ] },
     { cat: 'trophy', n: 'Trophy display', slot: 'shelf', items: [
-      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
+      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_crate', 'Milk-crate stack', 85, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
       ['tr_wall', 'Trophy wall', 7500, 4], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
-      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_neon', 'Neon "180" sign', 300, 1],
+      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 300, 1],
       ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
   ];
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {};
