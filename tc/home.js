@@ -87,7 +87,39 @@
   function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
   // the house hub (one house, 7 renovation stages = HOMES by index): renovate = buy the next stage, same prices, reserve and champion gate
-  const renovate = (c, opt) => { const h = stateOf(c), x = HOMES[h.tier + 1]; return x ? buyHome(c, x.id, opt) : { ok: false, why: 'Fully renovated' }; };
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit };
+  /* RENOVATION STYLES (Hayden's 4.56 playtest: 'the renovations are too limited'; wip/s4/house-bigticket-styles.md, ChatGPT debate 9.0):
+     two styles at every paid stage, same plot, camera and slot anchors (Classic Kiwi = today's plates, Modern Sports = Director's new
+     plates); the shack has one. Styles are OWNED for good and carry to every later stage: your first renovation's style is free, another
+     style is a one-time fee (10% of the current stage's price, capped at $5,000); switching between owned styles is free. A style is only
+     offered where its art has landed (setStyleArt, from Engine), so nobody pays for Modern and sees Classic; a stored preference without art
+     yet draws Classic and turns into the style when the art lands (never charged twice).
+     SAVE (career().home): style: 'classic'|'modern' (what you want), styles: ['classic', ...] (owned). Old saves: classic, ['classic']. */
+  const STYLES = [{ id: 'classic', n: 'Classic Kiwi' }, { id: 'modern', n: 'Modern Sports' }], STY = Object.fromEntries(STYLES.map(x => [x.id, x]));
+  const STYLE_ART = {};   // stage id -> Set of style ids with a plate (Engine: setStyleArt); classic is always there
+  const hasStyleArt = (tier, st) => st === 'classic' || !!(STYLE_ART[HOMES[tier] && HOMES[tier].id] && STYLE_ART[HOMES[tier].id].has(st));
+  const styleState = h => { const own = Array.isArray(h.styles) ? [...new Set(h.styles.filter(x => STY[x]))] : []; h.styles = own.length ? own : ['classic']; if (!STY[h.style] || !h.styles.includes(h.style)) h.style = h.styles[0]; return h; };
+  const styleFee = tier => Math.min(5000, Math.max(5, Math.round((HOMES[tier] ? HOMES[tier].price : 0) * 0.10 / 5) * 5));
+  const styleOf = c => { const h = styleState(stateOf(c)); return h.tier > 0 && hasStyleArt(h.tier, h.style) ? h.style : 'classic'; };   // what the room draws
+  function styles(c, forTier) { const h = styleState(stateOf(c)), t = forTier == null ? h.tier : forTier;
+    return STYLES.map(x => ({ id: x.id, name: x.n, owned: h.styles.includes(x.id), fee: h.styles.includes(x.id) ? 0 : styleFee(t), art: t > 0 && hasStyleArt(t, x.id), on: styleOf(c) === x.id && t === h.tier })).filter(x => t > 0 ? x.art : x.id === 'classic'); }
+  // the next stage (one stage, one charge); opt.style picks its style: an owned style is free, the FIRST paid stage's pick is free (your
+  // first style), any other unowned style adds its fee to the same charge; never offered without art
+  function renovate(c, opt) { opt = opt || {}; const h = styleState(stateOf(c)), x = HOMES[h.tier + 1]; if (!x) return { ok: false, why: 'Fully renovated' };
+    const t = h.tier + 1, st = opt.style || h.style; if (!STY[st]) return { ok: false, why: 'No such style' }; if (!hasStyleArt(t, st)) return { ok: false, why: 'That style isn\'t ready for the ' + x.n + ' yet' };
+    const firstPick = h.tier === 0 && h.styles.length === 1, fee = h.styles.includes(st) || firstPick ? 0 : styleFee(t);
+    if (fee) { const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+      if (spend < x.price + fee) return { ok: false, short: true, need: x.price + fee - Math.max(0, spend), reserve: r.rs, why: short(x.price + fee - Math.max(0, spend), r) }; }
+    const r = buyHome(c, x.id, opt); if (!r.ok) return r;
+    if (fee) { c.bank -= fee; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); }
+    if (firstPick) h.styles = [st]; else if (!h.styles.includes(st)) h.styles.push(st); h.style = st; return Object.assign(r, { style: st, fee, price: x.price + fee }); }   // the first pick IS your style (the shack's classic was never a choice)
+  // another style for good (the one-time fee; reserve and tonight's entry kept); then it's free to switch to
+  function buyStyle(c, st, opt) { const h = styleState(stateOf(c)); if (!STY[st]) return { ok: false, why: 'No such style' }; if (h.styles.includes(st)) return setStyle(c, st);
+    if (!hasStyleArt(h.tier, st)) return { ok: false, why: 'That style isn\'t ready for the ' + HOMES[h.tier].n + ' yet' };
+    const fee = styleFee(h.tier), r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend) || !Number.isFinite(c.bank - fee)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+    if (spend < fee) return { ok: false, short: true, need: fee - Math.max(0, spend), reserve: r.rs, why: short(fee - Math.max(0, spend), r) };
+    c.bank -= fee; h.styles.push(st); h.style = st; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); return { ok: true, style: st, fee, bank: c.bank }; }
+  function setStyle(c, st) { const h = styleState(stateOf(c)); if (!h.styles.includes(st)) return { ok: false, why: 'Buy that style first' }; h.style = st; return { ok: true, style: st, fee: 0, charged: 0, art: hasStyleArt(h.tier, st) }; }
+  const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);

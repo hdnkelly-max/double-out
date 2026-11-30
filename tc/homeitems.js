@@ -15,35 +15,44 @@
   // [id, name, price, minStage, art]   minStage: 0 shack, 1 flat, 2 villa, 3 bungalow, 4 lifestyle, 5 beach, 6 mansion (the renovation stages)
   const CATS = [
     { cat: 'dartboard', n: 'Dartboard', slot: 'board', items: [
-      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_ring', 'Board with a number ring', 75, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 450, 1],
-      ['db_stage', 'Stage board, sponsor ring', 2200, 3], ['db_gold', 'Gold-ring champion board', 18000, 4] ] },
+      ['db_pub', 'Club board, a bit tired', 0, 0], ['db_fresh', 'Fresh bristle board', 25, 0], ['db_ring', 'Board with a number ring', 75, 0], ['db_blade', 'Thin-wire match board', 120, 1], ['db_pro', 'Pro tournament board', 220, 1],
+      ['db_stage', 'Stage board, sponsor ring', 2200, 3], ['db_gold', 'Gold-ring champion board', 4000, 4] ] },
     { cat: 'surround', n: 'Surround', slot: 'surround', items: [
-      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cork', 'Cork surround', 95, 1], ['su_cabinet', 'Timber cabinet', 240, 1],
-      ['su_led', 'LED ring surround', 900, 2], ['su_carbon', 'Carbon tour surround', 6500, 3] ] },
+      ['su_none', 'Bare wall', 0, 0], ['su_foam', 'Black foam ring', 15, 0], ['su_red', 'Red pro surround', 60, 0], ['su_cork', 'Cork surround', 95, 1], ['su_cabinet', 'Timber cabinet', 180, 1],
+      ['su_led', 'LED ring surround', 900, 2], ['su_carbon', 'Carbon tour surround', 1200, 3] ] },
     { cat: 'oche', n: 'Oche', slot: 'oche', items: [
-      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_brass', 'Brass oche strip', 80, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
-      ['oc_lit', 'Lit oche strip', 3200, 3], ['oc_stage', 'Stage oche with walk-on runner', 25000, 5] ] },
+      ['oc_tape', 'Gaffer-tape line', 0, 0], ['oc_mat', 'Rubber throw mat', 35, 0], ['oc_brass', 'Brass oche strip', 60, 0], ['oc_raised', 'Raised oche bar', 160, 1], ['oc_carpet', 'Tournament carpet', 700, 2],
+      ['oc_lit', 'Lit oche strip', 3200, 3],
+      ['bt_stage', 'Pro stage oche with lights', 35000, 5, false, 'statement'], ['bt_champstage', 'Private championship stage', 60000, 6, false, 'statement'] ] },   // oc_stage retired unsold (never reuse the id)
     { cat: 'lighting', n: 'Lighting', slot: 'light', items: [
       ['li_bulb', 'Bare bulb', 0, 0], ['li_clamp', 'Clamp lamp', 20, 0], ['li_lamp', 'Standard lamp', 65, 0], ['li_strip', 'Warm LED strip', 90, 1], ['li_arm', 'Pro arm lights', 520, 2],
-      ['li_halo', 'Shadow-free halo', 2600, 3], ['li_truss', 'Stage lighting truss', 30000, 5] ] },
+      ['li_halo', 'Shadow-free halo', 1100, 3], ['li_truss', 'Stage lighting truss', 30000, 5] ] },
     { cat: 'paint', n: 'Paint', slot: 'paint', items: [
-      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_feature', 'Feature wall', 120, 1], ['pa_navy', 'Deep navy', 200, 1],
+      ['pa_bare', 'As it came', 0, 0], ['pa_white', 'Fresh white', 30, 0], ['pa_green', 'Club green', 55, 0], ['pa_feature', 'Feature wall', 120, 1], ['pa_navy', 'Deep navy', 90, 1],
       ['pa_panel', 'Timber panelling', 1400, 3], ['pa_brick', 'Exposed brick', 4800, 4], ['pa_black', 'Matte black, gold trim', 45000, 6] ] },
     { cat: 'plants', n: 'Plants', slot: 'plant_floor', items: [
-      ['pl_none', 'No floor plant', 0, 0], ['pl_noshelf', 'No shelf plant', 0, 0, false, 'default', 'plant_shelf'], ['pl_cactus', 'A cactus', 10, 0, false, null, 'plant_shelf'], ['pl_pothos', 'Hanging pothos', 40, 0, false, null, 'plant_shelf'], ['pl_succ', 'Succulent shelf', 70, 0, false, null, 'plant_shelf'], ['pl_fern', 'Kiwi fern', 150, 1, false, null, 'plant_shelf'],
-      ['pl_monstera', 'Big monstera', 600, 1], ['pl_nikau', 'Potted nīkau palm', 5000, 3] ] },
+      ['pl_none', 'No floor plant', 0, 0], ['pl_noshelf', 'No shelf plant', 0, 0, false, 'default', 'plant_shelf'], ['pl_cactus', 'A cactus', 10, 0, false, null, 'plant_shelf'], ['pl_pothos', 'Hanging pothos', 40, 0, false, null, 'plant_shelf'], ['pl_succ', 'Succulent shelf', 70, 0, false, null, 'plant_shelf'], ['pl_fern', 'Kiwi fern', 90, 1, false, null, 'plant_shelf'],
+      ['pl_monstera', 'Big monstera', 150, 1], ['pl_nikau', 'Potted nīkau palm', 600, 3] ] },
     { cat: 'rug', n: 'Rug', slot: 'rug', items: [
       ['ru_bare', 'Bare boards', 0, 0], ['ru_mat', 'Door mat', 12, 0], ['ru_stripe', 'Striped rug', 70, 1], ['ru_jute', 'Jute rug', 140, 1], ['ru_wool', 'Wool rug', 350, 2],
-      ['ru_flag', 'NZ flag rug', 1800, 3], ['ru_crest', 'Custom crest rug', 15000, 4] ] },
+      ['ru_flag', 'NZ flag rug', 800, 3], ['ru_crest', 'Custom crest rug', 3500, 4] ] },
     { cat: 'frames', n: 'Card frames', slot: 'cards', items: [
       ['fr_pins', 'Drawing pins', 0, 0], ['fr_clip', 'Clip frames', 20, 0], ['fr_cork', 'Corkboard', 60, 0], ['fr_black', 'Black frames', 110, 1], ['fr_oak', 'Oak frames', 480, 2],
-      ['fr_gold', 'Gilt frames', 2900, 3], ['fr_case', 'Museum case, lit', 20000, 5] ] },
+      ['fr_gold', 'Gilt frames', 900, 3], ['fr_case', 'Museum case, lit', 5000, 5] ] },
     { cat: 'trophy', n: 'Trophy display', slot: 'trophy', items: [
-      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_crate', 'Milk-crate stack', 85, 0], ['tr_rack', 'Three-tier rack', 230, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
-      ['tr_wall', 'Trophy wall', 7500, 4], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
+      ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_crate', 'Milk-crate stack', 85, 0], ['tr_rack', 'Three-tier rack', 160, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
+      ['tr_wall', 'Trophy wall', 7500, 4], ['bt_cabinet', 'Floor-to-ceiling trophy cabinet', 12000, 4, false, 'statement'], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
+    /* STATEMENT PIECES (Hayden's 4.56 playtest: 'some upgrades are small and aren't exciting'; wip/s4/house-bigticket-styles.md): two new
+       floor slots that grow with the house (entertainment from the Flat, furniture from the Villa; the beer fridge fits the Flat's back
+       corner), priced at 3-6 good nights at the level a player usually has when the stage opens. Hidden until Director's art lands. */
+    { cat: 'entertainment', n: 'Entertainment', slot: 'entertainment', items: [
+      ['en_none', 'Nothing here', 0, 0], ['bt_arcade', 'Arcade cabinet', 300, 1, false, 'statement'], ['bt_jukebox', 'Jukebox', 800, 2, false, 'statement'], ['bt_pool', 'Pool table', 1200, 2, false, 'statement'],
+      ['bt_pinball', 'Pinball machine', 2000, 3, false, 'statement'] ] },
+    { cat: 'furniture', n: 'Furniture', slot: 'furniture', items: [
+      ['fu_none', 'Nothing here', 0, 0], ['bt_fridge', 'Beer fridge', 200, 1, false, 'statement'], ['bt_couch', 'Leather couch', 600, 2, false, 'statement'], ['bt_bar', 'Home bar with taps', 10000, 4, false, 'statement'] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
-      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 300, 1],
-      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 100000, 6], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
+      ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 180, 1],
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 1500, 3, false, 'statement'], ['bt_neon', 'Neon wall', 900, 3, false, 'statement'], ['bt_videowall', 'Video wall', 22000, 5, false, 'statement'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] }
   ];
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
      [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
@@ -61,7 +70,7 @@
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);

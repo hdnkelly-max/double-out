@@ -10,7 +10,7 @@ const path = require('path'), fs = require('fs'); const dir = path.resolve(proce
 const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), C = require(path.join(dir, 'tc/circuit.js')); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
 const LIB = JSON.parse(fs.readFileSync(path.join(dir, 'wip/s4/house-library.json'), 'utf8'));
 const LSLOT = { cards: 'cards', plant_floor: 'plant_floor', plant_shelf: 'plant_shelf' };
-const KITSLOTS = ['board', 'surround', 'oche', 'paint', 'plant_floor', 'plant_shelf', 'rug', 'deco', 'light', 'cards', 'trophy'];   // GROUPS_KIT
+const KITSLOTS = ['board', 'surround', 'oche', 'paint', 'plant_floor', 'plant_shelf', 'rug', 'deco', 'light', 'cards', 'trophy', 'entertainment', 'furniture'];   // GROUPS_KIT + the two statement slots (Engine adds them: wip/s4/house-bigticket-styles.md)
 ok(I.ALLSLOTS.slice().sort().join() === KITSLOTS.slice().sort().join(), 'the catalogue\'s slots are Engine\'s kit slots', I.ALLSLOTS);
 const CAT = I.homecat();
 ok(CAT.every(x => x.id && KITSLOTS.includes(x.slot) && x.name && Number.isFinite(x.price) && x.minStage >= 1 && x.minStage <= 7 && x.category && Number.isInteger(x.sortOrder) && typeof x.enabled === 'boolean'), 'every row has Engine\'s fields (minStage 1-7)', CAT.find(x => !(x.minStage >= 1 && x.minStage <= 7)));

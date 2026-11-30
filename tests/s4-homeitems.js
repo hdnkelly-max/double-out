@@ -11,19 +11,20 @@ const f = [], ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === 
 // data
 const BAND = [[10, 60], [50, 250], [150, 750], [500, 3000], [1500, 8000], [5000, 25000], [15000, 100000]];   // spending bands by stage
 const byCat = {}; I.ITEMS.forEach(x => (byCat[x.cat] = byCat[x.cat] || []).push(x));
-ok(I.CATS.length === 10 && I.CATS.every(c => byCat[c].length >= 6), 'data: 10 categories, 6+ items each', I.CATS.map(c => c + ':' + byCat[c].length));
+const STMT = ['entertainment', 'furniture'];   // the statement-piece slots (Hayden's 4.56 playtest): fewer, bigger items, none at the shack
+ok(I.CATS.length === 12 && I.CATS.every(c => byCat[c].length >= (STMT.includes(c) ? 4 : 6)), 'data: 10 categories x 6+, plus the 2 statement slots', I.CATS.map(c => c + ':' + byCat[c].length));
 ok(I.ALLSLOTS.every(sl => I.ITEMS.filter(x => x.slot === sl && x.included).length === 1 && I.BY[I.DEFAULT[sl]].price === 0) && I.CATS.every(c => byCat[c][0].included), 'data: one included default per slot (plants: a floor and a shelf slot)');
 ok(new Set(I.ITEMS.map(x => x.id)).size === I.ITEMS.length && I.ITEMS.every(x => /^s4\/home\/items\/[a-z_]+\.webp$/.test(x.asset)), 'data: unique ids, fixed asset paths');
-ok(I.ALLSLOTS.join() === 'board,surround,oche,light,paint,plant_floor,plant_shelf,rug,cards,trophy,deco' && I.CATS.every(c => new Set(byCat[c].map(x => x.slot)).size === (c === 'plants' ? 2 : 1)), 'data: Engine\'s 11 kit slots; plants have two', I.ALLSLOTS);
+ok(I.ALLSLOTS.join() === 'board,surround,oche,light,paint,plant_floor,plant_shelf,rug,cards,trophy,entertainment,furniture,deco' && I.CATS.every(c => new Set(byCat[c].map(x => x.slot)).size === (c === 'plants' ? 2 : 1)), 'data: Engine\'s 11 kit slots + entertainment + furniture; plants have two', I.ALLSLOTS);
 const off = I.ITEMS.filter(x => x.price > 0 && !(x.price >= BAND[x.minStage][0] && x.price <= BAND[Math.min(6, x.minStage + 2)][1])); ok(!off.length, 'data: each price sits in its stage\'s band (or the next)', off.map(x => [x.id, x.price, x.minStage]));
-const shack = I.CATS.map(c => byCat[c].filter(x => x.minStage === 0 && x.price >= 10 && x.price <= 60).length); ok(shack.every(n => n >= 1) && shack.reduce((a, b) => a + b, 0) >= 14, 'data: affordable choices from the shack in every category', shack);
+const shack = I.CATS.filter(c => !STMT.includes(c)).map(c => byCat[c].filter(x => x.minStage === 0 && x.price >= 10 && x.price <= 60).length); ok(shack.every(n => n >= 1) && shack.reduce((a, b) => a + b, 0) >= 14, 'data: affordable choices from the shack in every category', shack);
 const NEW10 = ['db_ring', 'su_cork', 'oc_brass', 'li_lamp', 'pa_feature', 'pl_succ', 'ru_jute', 'fr_cork', 'tr_crate', 'wd_clock']; ok(NEW10.every(id => I.BY[id] && I.BY[id].price >= 60 && I.BY[id].price <= 150 && I.BY[id].minStage <= 1) && new Set(NEW10.map(id => I.BY[id].cat)).size === 10, 'data: the 10 approved $60-150 items, one per category, shack/flat', NEW10.filter(id => !I.BY[id]));
 ok(Math.max(...I.ITEMS.map(x => x.price)) <= 100000 && I.ITEMS.some(x => x.price >= 50000), 'data: premium items up to the Palace band');
 ok(!I.ITEMS.some(x => /avg|accur|\bstats?\b|bonus|boost|skill|%/i.test(x.n)), 'data: cosmetic only (no stat words)');
 // rules
 const car = (bank, stage, lvl) => { const c = { bank, circuit: C.newCareer({ week: 3, bank, level: lvl || 0, card: (lvl || 0) >= 5 }) }; c.home = { tier: stage || 0 }; return c; };
 let c = car(200); let r = I.buy(c, 'db_ring'); ok(!r.ok && /Not in the shop yet/.test(r.why) && c.bank === 200 && !I.hasArt('db_ring') && I.hasArt('db_fresh'), 'hidden without art: not for sale (Director\'s drawn ones are)', r);
-I.setArt(I.ITEMS.map(x => x.id)); ok(I.view(c).cats.every(k => k.items.length >= 6), 'setArt shows them in the sheet');
+I.setArt(I.ITEMS.map(x => x.id)); ok(I.view(c).cats.every(k => k.items.length >= (STMT.includes(k.cat) ? 4 : 6)), 'setArt shows them in the sheet', I.view(c).cats.map(k => k.cat + ':' + k.items.length));
 r = I.buy(c, 'db_fresh'); const r2 = I.buy(c, 'db_fresh'); ok(r.ok && r.charged === 25 && r2.ok && r2.already && r2.charged === 0 && c.bank === 175 && c.home.owned.filter(x => x === 'db_fresh').length === 1 && c.home.log.length === 1, 'bought once; a second tap charges nothing', { r, r2, bank: c.bank });
 ok(I.on(c, 'board') === 'db_fresh' && I.equip(c, 'db_pub').ok && I.on(c, 'board') === 'db_pub' && I.equip(c, 'db_fresh').ok && c.bank === 175, 'equip is free, back and forth');
 ok(!I.equip(c, 'db_pro').ok, 'can\'t equip what you don\'t own');
@@ -51,8 +52,8 @@ I.useHome(HM); c.bank = NaN; r = I.buy(c, 'pl_cactus'); ok(!r.ok && !c.home.owne
 c = car(500); I.buy(c, 'pl_pothos'); I.setArt(['pl_pothos'], false); ok(I.scene(c).plant_shelf === I.BY.pl_noshelf.asset && c.home.owned.includes('pl_pothos') && I.on(c, 'plant_shelf') === 'pl_pothos', 'art pulled: the default shows, ownership and the choice kept'); I.setArt(['pl_pothos']);
 const junk = { bank: 0, circuit: C.newCareer({}), home: { tier: 9, owned: ['db_fresh', 'db_fresh', 7, null, 'zz_future'], equipped: { board: 'db_gold', light: 'db_fresh', floor: 'ru_mat', walls: 5 } } }; I.stateOf(junk);
 ok(junk.home.tier === 0 && junk.home.owned.join() === 'db_fresh,zz_future' && I.on(junk, 'board') === 'db_pub' && I.on(junk, 'light') === 'li_bulb' && I.on(junk, 'rug') === 'ru_bare' && I.on(junk, 'paint') === 'pa_bare' && JSON.stringify(junk.home.equipped) === '{}', 'junk cleaned: dupes gone, unknown owned ids kept, unowned/mis-slotted/garbage equips removed (= the stage\'s own)', junk.home);
-const sc = I.scene(c); ok(Object.keys(sc).length === 11 && sc.plant_shelf === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);
+const sc = I.scene(c); ok(Object.keys(sc).length === 13 && sc.plant_shelf === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);
 // the economy: what a whole set costs vs the ladder
 const total = I.ITEMS.reduce((a, x) => a + x.price, 0), stages = HM.HOMES.reduce((a, x) => a + x.price, 0); console.error('catalogue total $' + total + ' vs renovation stages $' + stages);
-console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: house items: 10 categories x 6+ (defaults included), prices in their stage bands, choices from the shack in every category, cosmetic only; bought once (no double charge), equip free, stage-gated not level-gated, tour reserve + tonight kept, hidden until art, kept across renovation and a cloud round trip, old and junk saves migrated');
+console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: house items: 10 categories x 6+ and 2 statement slots (defaults included), prices in their stage bands, choices from the shack in every category, cosmetic only; bought once (no double charge), equip free, stage-gated not level-gated, tour reserve + tonight kept, hidden until art, kept across renovation and a cloud round trip, old and junk saves migrated');
 process.exit(f.length ? 1 : 0);
