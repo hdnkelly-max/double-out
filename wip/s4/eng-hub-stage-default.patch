@@ -1,0 +1,13 @@
+diff --git a/tc/s4homeslots.js b/tc/s4homeslots.js
+index e14cb2ec..d7fb876d 100644
+--- a/tc/s4homeslots.js
++++ b/tc/s4homeslots.js
+@@ -217,7 +217,7 @@
+     const st = kstage(t), L = KIT.lib, Z = KIT.z || {}, S = KIT.shadow || {}, eq = resolved(t, prev); if (!st) return '';
+     const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
+     const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
+-    const it = sl => eq[sl] && itemOf(eq[sl]), lib = sl => { const i = it(sl); return i && L[i.kit || i.id] ? [i.kit || i.id, L[i.kit || i.id]] : null; };
++    const it = sl => eq[sl] && itemOf(eq[sl]), lib = sl => { const i = it(sl), k = i ? (i.kit || i.id) : eq[sl]; return k && L[k] ? [k, L[k]] : null; };   /* a stage default is a library id, not a catalogue row */
+     let x;
+     if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
+     if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }

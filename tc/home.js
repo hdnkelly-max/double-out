@@ -33,9 +33,12 @@
       { n: 'Lifted 4x4', price: 20000, tier: 4, prop: 'car_4wd' }, { n: 'Electric SUV', price: 60000, tier: 5, prop: 'car_ev' }, { n: 'Sports car', price: 150000, tier: 6, prop: 'car_sports' }]
   };
   const CATS = Object.keys(ITEMS);
-  const fresh = () => ({ tier: 0, items: Object.fromEntries(CATS.map(k => [k, 0])), log: [] });
+  const fresh = () => { const h = { tier: 0, items: Object.fromEntries(CATS.map(k => [k, 0])), log: [], rv: 1, repair: {} }; moveIn(h, 0); return h; };   // a new career: the shack arrives rundown
   const stateOf = c => { if (!c.home || typeof c.home !== 'object') c.home = fresh(); const h = c.home; if (!(h.tier >= 0 && h.tier < HOMES.length)) h.tier = 0;
-    h.items = Object.assign(Object.fromEntries(CATS.map(k => [k, 0])), h.items || {}); CATS.forEach(k => { const v = h.items[k]; if (!(Number.isInteger(v) && v >= 0 && v < ITEMS[k].length)) h.items[k] = 0; }); h.log = Array.isArray(h.log) ? h.log : []; return h; };
+    h.items = Object.assign(Object.fromEntries(CATS.map(k => [k, 0])), h.items || {}); CATS.forEach(k => { const v = h.items[k]; if (!(Number.isInteger(v) && v >= 0 && v < ITEMS[k].length)) h.items[k] = 0; }); h.log = Array.isArray(h.log) ? h.log : [];
+    if (!(h.rv >= 1)) { const R = repState(h); if (!R[HOMES[h.tier].id]) { const prog = h.tier > 0 || h.log.length || (Array.isArray(h.owned) && h.owned.length) || Object.keys(h.equipped || {}).length;
+      if (prog) R[HOMES[h.tier].id] = { jobs: [], done: [] }; else moveIn(h, h.tier); } h.rv = 1; }   // old saves: the room you have stays as it is
+    return h; };
   // the World Champion test reads the Circuit history (a Worlds title), never results the player can't see
   const champion = k => !!(k && (k.history || []).some(x => x.id === 'worlds' && x.fin === 'W'));
   // the tour reserve: two of the cheapest trips at your level (entry + travel), so a purchase can't strand the career
@@ -87,7 +90,106 @@
   function card(c) { const h = stateOf(c), x = HOMES[h.tier], pr = props(c); return { tier: h.tier, id: x.id, n: x.n, street: x.street, art: art(x.id), car: (ITEMS.car.find(q => q.prop === pr.car) || ITEMS.car[0]).n, carProp: pr.car, display: ITEMS.cabinet[effIdx(c, 'cabinet')].holds }; }
 
   // the house hub (one house, 7 renovation stages = HOMES by index): renovate = buy the next stage, same prices, reserve and champion gate
-  const renovate = (c, opt) => { const h = stateOf(c), x = HOMES[h.tier + 1]; return x ? buyHome(c, x.id, opt) : { ok: false, why: 'Fully renovated' }; };
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit };
+  /* RENOVATION STYLES (Hayden's 4.56 playtest: 'the renovations are too limited'; wip/s4/house-bigticket-styles.md, ChatGPT debate 9.0):
+     two styles at every paid stage, same plot, camera and slot anchors (Classic Kiwi = today's plates, Modern Sports = Director's new
+     plates); the shack has one. Styles are OWNED for good and carry to every later stage: your first renovation's style is free, another
+     style is a one-time fee (10% of the current stage's price, capped at $5,000); switching between owned styles is free. A style is only
+     offered where its art has landed (setStyleArt, from Engine), so nobody pays for Modern and sees Classic; a stored preference without art
+     yet draws Classic and turns into the style when the art lands (never charged twice).
+     SAVE (career().home): style: 'classic'|'modern' (what you want), styles: ['classic', ...] (owned). Old saves: classic, ['classic']. */
+  const STYLES = [{ id: 'classic', n: 'Classic Kiwi' }, { id: 'modern', n: 'Modern Sports' }], STY = Object.fromEntries(STYLES.map(x => [x.id, x]));
+  const STYLE_ART = {};   // stage id -> Set of style ids with a plate (Engine: setStyleArt); classic is always there
+  const hasStyleArt = (tier, st) => st === 'classic' || !!(STYLE_ART[HOMES[tier] && HOMES[tier].id] && STYLE_ART[HOMES[tier].id].has(st));
+  const styleState = h => { const own = Array.isArray(h.styles) ? [...new Set(h.styles.filter(x => STY[x]))] : []; h.styles = own.length ? own : ['classic']; if (!STY[h.style] || !h.styles.includes(h.style)) h.style = h.styles[0]; return h; };
+  const styleFee = tier => Math.min(5000, Math.max(5, Math.round((HOMES[tier] ? HOMES[tier].price : 0) * 0.10 / 5) * 5));
+  const styleOf = c => { const h = styleState(stateOf(c)); return h.tier > 0 && drawable(h, h.tier, h.style) ? h.style : 'classic'; };   // what the room draws
+  function styles(c, forTier) { const h = styleState(stateOf(c)), t = forTier == null ? h.tier : forTier;
+    return STYLES.map(x => ({ id: x.id, name: x.n, owned: h.styles.includes(x.id), fee: h.styles.includes(x.id) ? 0 : styleFee(t), art: t > 0 && drawable(h, t, x.id), on: styleOf(c) === x.id && t === h.tier })).filter(x => t > 0 ? x.art : x.id === 'classic'); }
+  // the next stage (one stage, one charge); opt.style picks its style: an owned style is free, the FIRST paid stage's pick is free (your
+  // first style), any other unowned style adds its fee to the same charge; never offered without art
+  function renovate(c, opt) { opt = opt || {}; const h = styleState(stateOf(c)), x = HOMES[h.tier + 1]; if (!x) return { ok: false, why: 'Fully renovated' };
+    const t = h.tier + 1, st = opt.style || h.style; if (!STY[st]) return { ok: false, why: 'No such style' }; if (!drawable(h, t, st)) return { ok: false, why: 'That style isn\'t ready for the ' + x.n + ' yet' };
+    const firstPick = h.tier === 0 && h.styles.length === 1, fee = h.styles.includes(st) || firstPick ? 0 : styleFee(t);
+    if (fee) { const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+      if (spend < x.price + fee) return { ok: false, short: true, need: x.price + fee - Math.max(0, spend), reserve: r.rs, why: short(x.price + fee - Math.max(0, spend), r) }; }
+    const r = buyHome(c, x.id, opt); if (!r.ok) return r;
+    if (fee) { c.bank -= fee; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); }
+    if (firstPick) h.styles = [st]; else if (!h.styles.includes(st)) h.styles.push(st); h.style = st; moveIn(h, t); return Object.assign(r, { style: st, fee, price: x.price + fee, work: work(h, t) }); }   // the first pick IS your style (the shack's classic was never a choice)
+  // another style for good (the one-time fee; reserve and tonight's entry kept); then it's free to switch to
+  function buyStyle(c, st, opt) { const h = styleState(stateOf(c)); if (!STY[st]) return { ok: false, why: 'No such style' }; if (h.styles.includes(st)) return setStyle(c, st);
+    if (!drawable(h, h.tier, st)) return { ok: false, why: 'That style isn\'t ready for the ' + HOMES[h.tier].n + ' yet' };
+    const fee = styleFee(h.tier), r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!Number.isFinite(spend) || !Number.isFinite(c.bank - fee)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+    if (spend < fee) return { ok: false, short: true, need: fee - Math.max(0, spend), reserve: r.rs, why: short(fee - Math.max(0, spend), r) };
+    c.bank -= fee; h.styles.push(st); h.style = st; h.log.push({ week: c.circuit ? c.circuit.week : null, what: STY[st].n + ' style', price: fee }); return { ok: true, style: st, fee, bank: c.bank }; }
+  function setStyle(c, st) { const h = styleState(stateOf(c)); if (!h.styles.includes(st)) return { ok: false, why: 'Buy that style first' }; h.style = st; return { ok: true, style: st, fee: 0, charged: 0, art: hasStyleArt(h.tier, st) }; }
+  /* MOVE-IN REPAIRS (Hayden via Producer 30 Nov 18:49: 'when you move into a house it's rundown and you can spend money to fix it up';
+     wip/s4/house-repairs.md, ChatGPT debate 7.8 -> 9.2 projected). Repair -> Restore -> Personalise, overlapping, never compulsory.
+     Each stage arrives with move-in work, lighter as you climb (the Villa is sold as a do-up): Shack 6 jobs, Flat 4, Villa 6, Bungalow 3,
+     Lifestyle 2, Beach 2, Mansion none (championship-ready). Each job takes one damage overlay off the stage's clean plate (Director), in six
+     AREAS: clutter, walls, floor, ceiling, window, power. Cosmetic only; the reserve and tonight's entry are always kept; nothing here gates
+     tonight, renovating or anything you already own (owned items stay on show; damage draws UNDER the kit).
+     Physical gates only (buying a NEW item): paint needs the walls, a light needs the power, a rug or an oche needs the floor, and anything
+     with a plug (arcade, jukebox, pinball, TV, video wall, neon, fridge) needs the power; the hub offers 'Fix + buy' as one charge.
+     Repair state belongs to the STAGE, not the style: a style is only drawn (and offered) on a stage with open jobs when that style's
+     overlays cover them (so switching style can never skip a repair). A stage's jobs go live only when Director's Classic overlays for ALL of
+     them have landed (setRepairArt); the list is fixed when you move in (art landing later never adds work to a room you live in).
+     SAVE: home.repair = { <stageId>: { jobs: [ids at move-in], done: [ids] } }, home.rv = 1. Old saves with any house progress keep their
+     current stage as it is (no work); a new career's shack starts rundown; every move after that brings the new stage's work. */
+  const REPAIRS = {
+    shack: [['sh_rubbish', 'clutter', 'Clear the rubbish', 10], ['sh_walls', 'walls', 'Patch the walls', 20], ['sh_window', 'window', 'Fix the broken window', 20],
+      ['sh_floor', 'floor', 'Fix the floor holes', 30], ['sh_power', 'power', 'Rewire the lights', 30], ['sh_roof', 'ceiling', 'Fix the roof leak', 40]],
+    flat: [['fl_junk', 'clutter', 'Clear the last tenant’s junk', 10], ['fl_walls', 'walls', 'Scrub and patch the walls', 15], ['fl_floor', 'floor', 'Lift the stained carpet', 15],
+      ['fl_power', 'power', 'Replace the dodgy wiring', 20]],
+    villa: [['vi_rubbish', 'clutter', 'Skip the old rubbish', 25], ['vi_window', 'window', 'Re-glaze the windows', 40], ['vi_walls', 'walls', 'Strip and patch the walls', 60],
+      ['vi_floor', 'floor', 'Re-pile the sagging floor', 70], ['vi_power', 'power', 'Rewire the villa', 70], ['vi_roof', 'ceiling', 'Fix the roof', 85]],
+    bungalow: [['bu_mess', 'clutter', 'Clear the builders’ mess', 100], ['bu_walls', 'walls', 'Finish the plastering', 150], ['bu_power', 'power', 'Fit the light fittings', 250]],
+    lifestyle: [['ls_barn', 'clutter', 'Clear out the barn', 600], ['ls_power', 'power', 'Wire the barn', 1400]],
+    beach: [['be_window', 'window', 'Clean the salt off the glass', 1500], ['be_floor', 'floor', 'Replace the weathered deck boards', 3500]],
+    mansion: []
+  };
+  const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price]) => { JOB[id] = { id, stage: sid, area, n, price }; }));
+  const AREAS = ['clutter', 'walls', 'floor', 'ceiling', 'window', 'power'];
+  const GATE_SLOT = { paint: 'walls', light: 'power', rug: 'floor', oche: 'floor' };
+  const PLUG = new Set(['bt_arcade', 'bt_jukebox', 'bt_pinball', 'bt_tv', 'bt_videowall', 'bt_neon', 'bt_fridge']);
+  const REPAIR_ART = {}; let ART_KNOWN = false;   // stage id -> style -> Set of job ids with an overlay (Engine: setRepairArt)
+  const jobsOf = tier => (REPAIRS[HOMES[tier].id] || []).map(([id]) => id);
+  const covered = (tier, st, ids) => !ids.length || ids.every(j => REPAIR_ART[HOMES[tier].id] && REPAIR_ART[HOMES[tier].id][st] && REPAIR_ART[HOMES[tier].id][st].has(j));
+  const liveJobs = tier => covered(tier, 'classic', jobsOf(tier)) ? jobsOf(tier) : [];   // all of a stage's overlays, or none of its jobs
+  const repState = h => { if (!h.repair || typeof h.repair !== 'object' || Array.isArray(h.repair)) h.repair = {}; return h.repair; };
+  function moveIn(h, tier) { const R = repState(h), sid = HOMES[tier].id; R[sid] = ART_KNOWN ? { jobs: liveJobs(tier), done: [] } : { pending: 1, done: [] }; }
+  function repairOf(h) { const R = repState(h), sid = HOMES[h.tier].id; let e = R[sid];
+    if (!e || typeof e !== 'object') e = R[sid] = { jobs: [], done: [] };   // a stage reached before repairs existed: nothing to do
+    if (e.pending && ART_KNOWN) { e.jobs = liveJobs(h.tier); delete e.pending; }
+    e.jobs = Array.isArray(e.jobs) ? e.jobs.filter(j => JOB[j] && JOB[j].stage === sid) : []; e.done = Array.isArray(e.done) ? [...new Set(e.done.filter(j => e.jobs.includes(j)))] : [];
+    return e; }
+  const openJobs = (h, tier) => { if (tier !== h.tier) return liveJobs(tier); const e = repairOf(h); return e.pending ? [] : e.jobs.filter(j => !e.done.includes(j)); };
+  const drawable = (h, tier, st) => hasStyleArt(tier, st) && covered(tier, st, openJobs(h, tier));
+  const WORDS = ['Rundown', 'Getting there', 'Tidy', 'Done up'];
+  function condition(c) { const h = stateOf(c), e = repairOf(h), total = e.pending ? 0 : e.jobs.length, done = e.pending ? 0 : e.done.length, p = total ? done / total : 1;
+    return { done, total, pct: Math.round(p * 100), word: p >= 1 ? WORDS[3] : done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2], line: total ? (p >= 1 ? WORDS[3] : (done === 0 ? WORDS[0] : p < .5 ? WORDS[1] : WORDS[2]) + ' · ' + done + '/' + total + ' repairs') : null }; }
+  const fixedArea = (h, area) => !openJobs(h, h.tier).some(j => JOB[j].area === area);
+  // the job a NEW purchase of this item (catalogue id + slot) waits on, or null (physical gates only; owned items are never gated)
+  function gateOf(c, id, slot) { const h = stateOf(c), area = PLUG.has(id) ? 'power' : GATE_SLOT[slot]; if (!area) return null;
+    const j = openJobs(h, h.tier).find(x => JOB[x].area === area); return j ? Object.assign({}, JOB[j]) : null; }
+  // the Repairs tab: this stage's jobs in price order with their state; nothing when the stage has no work
+  function repairs(c, opt) { const h = stateOf(c), e = repairOf(h), r = reserveOf(c.circuit, opt), spend = r.ok && Number.isFinite(r.rs) ? bankOf(c) - r.rs : -Infinity;
+    if (e.pending) return []; return e.jobs.map(j => JOB[j]).sort((a, b) => a.price - b.price).map(x => { const d = e.done.includes(x.id);
+      return { id: x.id, area: x.area, n: x.n, price: x.price, done: d, canBuy: !d && spend >= x.price, why: d ? null : !r.ok ? 'Can\'t check your tour money right now' : spend < x.price ? short(x.price - Math.max(0, spend), r) : null }; }); }
+  // one job, one charge (reserve + tonight kept); 'Done up' goes in the house log once, when the last job lands (Engine: stamp + before/after)
+  function repair(c, id, opt) { const h = stateOf(c), e = repairOf(h), x = JOB[id]; if (!x) return { ok: false, why: 'No such job' };
+    if (e.pending || !e.jobs.includes(id)) return { ok: false, why: 'Nothing to fix there' }; if (e.done.includes(id)) return { ok: true, already: true, charged: 0 };
+    const r = reserveOf(c.circuit, opt), spend = bankOf(c) - r.rs; if (!r.ok || !Number.isFinite(spend)) return { ok: false, why: 'Can\'t check your tour money right now. Nothing was charged.' };
+    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: short(x.price - Math.max(0, spend), r) };
+    c.bank -= x.price; e.done.push(id); const wk = c.circuit ? c.circuit.week : null; h.log.push({ week: wk, what: x.n, price: x.price, repair: id });
+    const up = e.done.length === e.jobs.length; if (up) h.log.push({ week: wk, what: HOMES[h.tier].n + ' done up', price: 0, doneUp: HOMES[h.tier].id });
+    return { ok: true, charged: x.price, job: id, area: x.area, doneUp: up, bank: c.bank, condition: condition(c) }; }
+  // the move-in work the next stage brings (the Renovation card shows it next to the price, so the $60 flat is honest)
+  function work(h, tier) { const ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + JOB[j].price, 0) }; }
+  const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
+  // Engine: which overlays have landed, per stage and style ({ shack: { classic: ['sh_rubbish', ...], modern: [...] } })
+  const setRepairArt = m => { ART_KNOWN = true; Object.entries(m || {}).forEach(([sid, by]) => { REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((L || []).filter(j => JOB[j] && JOB[j].stage === sid)); }); }); };
+  const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
+  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
+    REPAIRS, JOB, AREAS, repairs, repair, condition, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);
