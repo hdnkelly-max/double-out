@@ -249,6 +249,7 @@
       const old = e.querySelector('.sh'); const sh = document.createElement('div'); sh.className = 'sh'; sh.appendChild(c);
       sh.insertAdjacentHTML('beforeend', `<div class="vo"><b>${esc(o.who)}</b><span>${esc(o.line)}</span></div>`);
       e.appendChild(sh); requestAnimationFrame(() => { e.classList.add('on'); sh.classList.add('in'); });
+      if (o.sd && o.strap) playStraps(sh, o.sd, o.strap, (o.ms || 3000) * (+window.TOPS_BS_SLOW || 1));
       if (old) setTimeout(() => { const k = old.querySelector('canvas'); if (k) k.width = k.height = 0; old.remove(); }, 200);
       if (o.anim && SHOT_ANIM[o.shot]) { const g = c.getContext('2d'), P = CUT.P, t0 = performance.now(), slow = +window.TOPS_BS_SLOW || 1;
         const step = now => { if (!c.isConnected || CUT.done !== res) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); const dpr = c.width / P.w; g.scale(dpr, dpr);
@@ -278,23 +279,62 @@
     if (my === CUT.seq) close('end'); return 'end';
   }
 
+  /* ---------- the walk-on lower third: Director's name strap (dir-s4-art s4/stage/bug/lower-third.html, the score bug's six skins),
+     numbers from Career's TOPS_INTRO (car-s4-living2 tc/introcard.js: one rank line and the season average, from the save and the
+     Circuit's fixed rules). Name, nickname, rank line, one stat. A number nobody has shows a dash, never a guess. The player's strap rides
+     the MC's intro cut, the opponent's the 'v' cut; Regionals up every match, the Pub and the Club only in a final (Director). The Tour
+     floor has no cuts: the two straps play alone over the foot of the pane. Every strap is gone before the first throw (the pull ends it). */
+  const NICKQ = /\s*['"“‘]([^'"”’]{2,24})['"”’]\s*/;
+  // a quoted nickname in the name ("Pete 'The Plumber'") is the nickname; no quoted part = no nickname line (the name centres)
+  function nameParts(n) { n = String(n || '').trim(); const q = NICKQ.exec(n); if (!q) return { nm: n, nn: '' }; const nm = n.replace(q[0], ' ').replace(/\s+/g, ' ').trim(); return nm ? { nm, nn: q[1] } : { nm: q[1], nn: '' }; }
+  const num1 = v => typeof v === 'number' && isFinite(v) ? v.toFixed(1) : '–';
+  function strapSide(name, x, kind) { const p = nameParts(name); x = x || {}; const k = x.avgKind || kind;
+    return { nm: p.nm, nn: p.nn, rk: x.label || '–', avg: num1(x.avg), ak: k === 'season' ? 'SEASON<br>AVG' : 'AVG', code: x.code === 'NZ' || x.code === 'AUS' ? x.code : '' }; }
+  // null when Career's numbers aren't in this build (the strap waits for them rather than showing a row of dashes)
+  function strapData(L) {
+    if (!window.TOPS_INTRO || typeof TOPS_INTRO.now !== 'function') return null; let d = null; try { d = TOPS_INTRO.now(); } catch (e) { d = null; }
+    const lv = d && Number.isInteger(d.level) && d.level >= 0 && d.level <= 6 ? d.level : L, o = them();
+    return { skin: TRIM[lv], p: strapSide(me(), d && d.you, 'season'), o: o ? strapSide(o, d && d.opp, 'rating') : null };
+  }
+  const strapOn = L => L >= 2 || isFinal();
+  function strapHTML(sd, who) { const P = sd && sd[who]; if (!P) return ''; const fit = P.nm.length > 13 ? ' xlong' : P.nm.length > 9 ? ' long' : '';
+    const team = P.code === 'NZ' ? ' nz' : P.code === 'AUS' ? ' au' : '';
+    return `<div class="lt ${who} l${sd.skin}${team}${fit}${P.nn ? '' : ' nonn'}" role="img" aria-label="${esc(P.nm + (P.nn ? ', ' + P.nn : '') + ', ' + P.rk + ', ' + (who === 'p' ? 'season average ' : 'average ') + P.avg)}">`
+      + `<span class="bar"></span><div class="who"><span class="nm">${esc(P.nm)}${P.code ? `<span class="cc">${P.code}</span>` : ''}</span>${P.nn ? `<span class="nn">${esc(P.nn)}</span>` : ''}</div>`
+      + `<div class="stat"><span class="rk">${esc(P.rk)}</span><span class="av"><small>${P.ak}</small>${esc(P.avg)}</span></div></div>`; }
+  // play a list of straps (['p'], ['o'] or ['p', 'o']) inside a host over ms: each wipes in (380 ms), holds, wipes out (260 ms)
+  function playStraps(hostEl, sd, list, ms) {
+    list = (list || []).filter(w => sd && sd[w]); if (!list.length) return; const per = ms / list.length;
+    list.forEach((w, i) => setTimeout(() => { if (!hostEl.isConnected) return; const old = hostEl.querySelector('.lt:not(.gone)'); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 270); }
+      hostEl.insertAdjacentHTML('beforeend', strapHTML(sd, w)); LOG('s4_bs_strap', { who: w, rk: sd[w].rk, avg: sd[w].avg, skin: sd.skin });
+      if (i === list.length - 1) setTimeout(() => { const e = hostEl.querySelector('.lt:not(.gone)'); if (e && hostEl.isConnected) e.classList.add('gone'); }, Math.max(400, per - 300)); }, i * per + (i ? 0 : 250)));
+  }
+  // the Tour floor: no cut, so the straps play alone at the foot of the player's pane (no taps taken: pointer-events none)
+  function strapsAlone(sd, stop) {
+    const P = pane(); if (!P || !sd) return Promise.resolve('nopane'); const e = document.createElement('div'); e.id = 'bsStrap';
+    Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.clip + 'px' }); document.body.appendChild(e);
+    const ms = 4200 * (+window.TOPS_BS_SLOW || 1); playStraps(e, sd, ['p', 'o'], ms);
+    let n = 0; return new Promise(r => { const t0 = performance.now(), iv = setInterval(() => { const s = stop(); if (!s && ++n % 6 === 0) { const c = clipH(P); if (c !== P.clip) { P.clip = c; e.style.height = c + 'px'; } }   // the bug can fade in after the strap: keep clear of it if (s || performance.now() - t0 > ms + 300) { clearInterval(iv); if (s) { e.remove(); r('stop'); return; } e.classList.add('out'); setTimeout(() => e.remove(), 270); r('end'); } }, 60); });   // a pull: gone at once, no fade
+  }
+
   /* ---------- 1 the walk-on: 2 cuts in the camera pane while the walk-on plays, then back to the player ---------- */
   function introCuts(L) {
     const n = me(), o = them(), seed = (Date.now() / 1000 | 0) % 997 + 1, f = fmt();
-    if (L === 0) return [{ shot: 'crowd', crowd: 'pub', moment: 'routine', seed, who: 'Barman', line: `Rings the bell. "You're up, ${first(n)}!"`, ms: 3000, sound: 'clap' }];
-    if (L === 1) return [{ shot: 'crowd', crowd: 'club', moment: 'routine', seed, who: 'Club ref', line: `"Next on the oche: ${n}."`, ms: 3000, sound: 'clap' }];
+    if (L === 0) return [{ shot: 'crowd', crowd: 'pub', moment: 'routine', seed, who: 'Barman', line: `Rings the bell. "You're up, ${first(n)}!"`, ms: 3000, sound: 'clap', strap: ['p', 'o'] }];
+    if (L === 1) return [{ shot: 'crowd', crowd: 'club', moment: 'routine', seed, who: 'Club ref', line: `"Next on the oche: ${n}."`, ms: 3000, sound: 'clap', strap: ['p', 'o'] }];
     if (L === 5) return [];
     if (L === 6) return [{ shot: 'mcStage', pose: 'mc_announce', who: 'MC', line: '"Ladies and gentlemen… welcome to the Palace!"', ms: 3200 },
-      { shot: 'mcCrowd', crowd: 'palace', pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3200, sound: 'cheer' }];
+      { shot: 'mcCrowd', crowd: 'palace', pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3600, sound: 'cheer', strap: ['p', 'o'] }];
     const c = CROWD[L];
-    return [{ shot: 'mcCrowd', crowd: c, pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3200, sound: 'cheer' },
-      { shot: 'crowd', crowd: c, moment: L === 4 ? 'yourleg' : 'big', seed: seed + 7, who: 'Pro caller', line: o ? `"${n} v ${o}. ${f.charAt(0).toUpperCase() + f.slice(1)}. Game on!"` : '"Game on!"', ms: 2600 }];
+    return [{ shot: 'mcCrowd', crowd: c, pose: 'mc_introduce', seed, who: 'MC', line: `"From ${HOME}… ${n}!"`, ms: 3200, sound: 'cheer', strap: ['p'] },
+      { shot: 'crowd', crowd: c, moment: L === 4 ? 'yourleg' : 'big', seed: seed + 7, who: 'Pro caller', line: o ? `"${n} v ${o}. ${f.charAt(0).toUpperCase() + f.slice(1)}. Game on!"` : '"Game on!"', ms: 2600, strap: ['o'] }];
   }
   let introFor = null;
   // a format board (pairs, sets) can swap the match object; it's the same match while the players' names are the same
   const introSame = s0 => { try { return S && s0 && S.p && s0.p && S.p.map(p => p.name).join() === s0.p.map(p => p.name).join(); } catch (e) { return false; } };
   function intro() {
-    if (!live() || introFor === S) return; introFor = S; const L = lvl(), cuts = introCuts(L); if (!cuts.length) return; const keys = need(L, 'intro'), S0 = S, t0 = performance.now();
+    if (!live() || introFor === S) return; introFor = S; const L = lvl(), cuts = introCuts(L), sd = strapOn(L) ? strapData(L) : null; if (sd) cuts.forEach(c => { if (c.strap) c.sd = sd; });
+    if (!cuts.length && !sd) return; const keys = need(L, 'intro'), S0 = S, t0 = performance.now();
     const stop = () => { try { return !S || S.done || S.pulling || WIN.busy || (S !== S0 && !introSame(S0)) || !!document.querySelector('#s4Ent.s4-out'); } catch (e) { return true; } };
     // the walk-on panel arrives first; the first cut follows it, once its art is decoded (never later than 2.5 s, or it's dropped)
     // the art loads while the match loads; the first cut waits for the match screen itself (loading card gone, the split view up), then
@@ -303,7 +343,7 @@
       return !busy && document.body.classList.contains('lk-match') && !!pane(); } catch (e) { return false; } };
     const wait = new Promise(r => { const t1 = performance.now(), iv = setInterval(() => { if (stop() || ready() || performance.now() - t1 > 15000) { clearInterval(iv); r(); } }, 150); });
     Promise.all([Promise.race([load(keys).then(() => prebake(CROWD[L])), wait.then(() => new Promise(r => setTimeout(r, 1500)))]), wait]).then(() => new Promise(r => setTimeout(r, 900)))
-      .then(() => { if (stop() || !ready()) return 'stop'; return run(cuts, stop, 'intro'); })
+      .then(() => { if (stop() || !ready()) return 'stop'; return cuts.length ? run(cuts, stop, 'intro') : strapsAlone(sd, stop); })
       .then(why => { LOG('s4_bs_intro', { lv: L, why }); if (!CUT.on && !WIN.busy) dispose('intro'); });
   }
   if (typeof introCard === 'function') { const _ic = introCard; introCard = function (p0, p1, opts) { const r = _ic.apply(this, arguments);
@@ -373,5 +413,5 @@
   }
   // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
 
-  window.TOPS_BIGSTAGE = { COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+  window.TOPS_BIGSTAGE = { strapData, strapHTML, nameParts, strapOn, COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
 })();

@@ -21,3 +21,43 @@
 /* the match result waits for the win cut */
 html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 /* desktop: the pane is the right-hand player view; the same rules hold */
+/* the walk-on lower third: Director's intro strap (dir-s4-art s4/stage/bug/lower-third.html), 300 x 66, the score bug's six skins.
+   Player bottom-left, opponent bottom-right (mirrored). Wipe in 380 ms, out 260 ms. In a cut it sits at the foot of the shot; on the
+   Tour floor (#bsStrap, no cut) at the foot of the pane, taking no taps. */
+#bsStrap{position:fixed;z-index:31;pointer-events:none;overflow:hidden;contain:strict;transition:opacity .24s linear}#bsStrap.out{opacity:0}
+#bsCut .lt,#bsStrap .lt{position:absolute;bottom:12px;width:min(300px,calc(100% - 20px));height:66px;box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:5px minmax(0,1fr) auto;
+  background:var(--bg);box-shadow:inset 0 1px 0 var(--trim),inset 0 -1px 0 var(--trim2),0 6px 18px rgba(0,0,0,.45);color:var(--txt);font-variant-numeric:tabular-nums;
+  animation:bsWipe .38s cubic-bezier(.2,.8,.2,1) both;pointer-events:none;text-align:left;letter-spacing:0;text-transform:none}
+#bsCut .lt.p,#bsStrap .lt.p{left:10px}#bsCut .lt.o,#bsStrap .lt.o{right:10px}
+#bsCut .lt.gone,#bsStrap .lt.gone{animation:bsWipeOut .26s cubic-bezier(.4,0,.8,.4) both}
+#bsCut .lt.o.gone,#bsStrap .lt.o.gone{animation-name:bsWipeOutR}
+#bsCut .lt:after,#bsStrap .lt:after{content:"";position:absolute;inset:0;background:var(--sheen,none);pointer-events:none;background-size:250% 100%;animation:bsSheen 3.2s linear infinite}
+.lt .bar{background:var(--team,var(--mark))}
+.lt .who{display:flex;flex-direction:column;justify-content:center;padding:0 10px;min-width:0}
+.lt .nm{font:400 30px/.95 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt.long .nm{font-size:24px}.lt.xlong .nm{font-size:20px}
+.lt .nn{font:600 12px/1.2 'Barlow Condensed',Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt .nn:before{content:"“"}.lt .nn:after{content:"”"}
+.lt .stat{display:flex;flex-direction:column;align-items:stretch;justify-content:center;border-left:1px solid var(--rule);min-width:84px}
+.lt .rk{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);text-align:center;padding:6px 8px 4px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.lt .av{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--cell);color:var(--celltxt);text-shadow:var(--cellsh,none);font:400 26px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;padding:0 8px}
+.lt .av small{font:700 8px/1.05 Inter,system-ui,sans-serif;letter-spacing:.1em;opacity:.8;text-align:right}
+.lt .cc{font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--sub);margin-left:6px;vertical-align:middle}
+.lt.o{grid-template-columns:auto minmax(0,1fr) 5px;animation-name:bsWipeR!important;text-align:right}
+.lt.o .bar{order:3}.lt.o .who{order:2;text-align:right}.lt.o .stat{order:1;border-left:0;border-right:1px solid var(--rule)}
+@keyframes bsWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes bsWipeR{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes bsWipeOut{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}}
+@keyframes bsWipeOutR{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes bsSheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.lt.l1{--bg:#1c1e22;--trim:transparent;--trim2:transparent;--rule:rgba(255,255,255,.09);--txt:#eceef0;--sub:#9aa0a8;--title:#aeb4bc;--mark:#eceef0;--cell:transparent;--celltxt:#eceef0}
+.lt.l2{--bg:linear-gradient(180deg,#18243a,#111a2b);--trim:#8f9bad;--trim2:#4b566a;--rule:rgba(160,175,200,.16);--txt:#eef2f8;--sub:#99a6bb;--title:#c3ccda;--mark:#c9d6ea;--cell:linear-gradient(180deg,#e9f0fa,#bccbe0);--celltxt:#101827}
+.lt.l3{--bg:linear-gradient(180deg,#10302d,#0a1f1d);--trim:#b9c2c6;--trim2:#58666a;--rule:rgba(185,194,198,.2);--txt:#eef4f3;--sub:#9fb3b0;--title:#d3dcdd;--mark:#e8eef0;--cell:linear-gradient(180deg,#fff,#dde4e6 55%,#b9c3c7);--celltxt:#0e1a19;--cellsh:0 1px 0 rgba(255,255,255,.4)}
+.lt.l4{--bg:linear-gradient(180deg,#15171a,#0b0c0e);--trim:#c7ccd1;--trim2:#5a6067;--rule:rgba(199,204,209,.2);--txt:#f1f3f5;--sub:#a4abb3;--title:#dfe3e7;--mark:#e6e9ec;--cell:linear-gradient(180deg,#f4f6f8,#bfc6cc 60%,#99a1a8);--celltxt:#0d0f12;--cellsh:0 1px 0 rgba(255,255,255,.45)}
+.lt.l4.nz{--team:linear-gradient(180deg,#e9edf0,#8d959b)}.lt.l4.au{--team:linear-gradient(180deg,#ffcd00,#008a45)}
+.lt.l5{--bg:linear-gradient(180deg,#241015,#13070a);--trim:#d81e2a;--trim2:#6e1016;--rule:rgba(216,30,42,.24);--txt:#f6eef0;--sub:#c19ea4;--title:#f0c9cd;--mark:#ff4a55;--cell:linear-gradient(180deg,#d8323d,#b31822 60%,#8c0f18);--celltxt:#fff;--cellsh:0 1px 0 rgba(0,0,0,.25);
+  --sheen:linear-gradient(105deg,transparent 42%,rgba(255,200,205,.06) 48%,transparent 54%)}
+.lt.l6{--bg:linear-gradient(180deg,#14110b,#070604);--trim:#d4af37;--trim2:#7a5f1c;--rule:rgba(212,175,55,.25);--txt:#f4ecd6;--sub:#cdb488;--title:#e9cf7a;--mark:#d4af37;--cell:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--celltxt:#1a1307;--cellsh:0 1px 0 rgba(255,255,255,.35);
+  --sheen:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.10) 48%,transparent 56%)}
+.lt.l6 .nn{font-family:Cinzel,'Barlow Condensed',serif;letter-spacing:.14em}
+@media (prefers-reduced-motion:reduce){#bsCut .lt,#bsStrap .lt,#bsCut .lt:after,#bsStrap .lt:after{animation:none!important}#bsCut .lt.gone,#bsStrap .lt.gone{opacity:0}}
