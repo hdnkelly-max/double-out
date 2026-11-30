@@ -40,7 +40,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await result(p, { b0: B0, me: ME }); if (!await until(p, () => !!document.querySelector('.s4b-line'), 1500)) fail.push('B the NEW BEST line should show');
     await until(p, () => window.__ev.includes('s4best:done'), 3000); let s = out.B = await st(p);
     if (s.its.length !== 3 || !/Best leg 15 darts/.test(s.its[0]) || !/was 18 darts/.test(s.its[0]) || !/Average 55\.0/.test(s.its[1]) || !/\+2 more/.test(s.its[2])) fail.push('B the line ' + JSON.stringify(s.its));
-    if (s.tags.join() !== 'Average') fail.push('B the stamp on the Average cell only (the leg has no cell) ' + s.tags);
+    if (s.tags.join() !== 'Average,High out') fail.push('B tags on every best with a cell (Average, High out; the leg has none) ' + s.tags);
     // C: a prize: money first, then the stamps
     await result(p, { b0: B0, me: Object.assign({}, ME, { bestLeg: 99 }), cash: '+$500' }); await p.waitForTimeout(700); s = out.C1 = await st(p);
     if (s.line || !s.cash) fail.push('C the stamps must wait for the money ' + JSON.stringify(s));

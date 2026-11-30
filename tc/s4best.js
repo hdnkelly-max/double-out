@@ -50,7 +50,9 @@
     if (tiles) tiles.after(line); else { const rw = scr.querySelector('.rbw-rw'); if (rw) rw.before(line); else scr.prepend(line); }
     // the stamp on the cell it belongs to
     const cells = [...scr.querySelectorAll('.rbw-t')];
-    const stamps = show.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell');
+    // every best that has a cell gets its tag (the line lists the first two); the cell's own 'Best' chip (better than the opponent) steps aside
+    const stamps = list.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell');
+      c.querySelectorAll('.s4rs-pb').forEach(e => { e.hidden = true; });
       const st = document.createElement('i'); st.className = 's4b-tag'; st.textContent = 'New best'; st.setAttribute('aria-hidden', 'true'); c.appendChild(st); return st; });
     const finish = how => { if (done) return; done = true; timers.forEach(clearTimeout); line.classList.add('in', 'set'); line.querySelectorAll('.s4b-it').forEach(e => e.classList.add('in')); stamps.forEach(s => s && s.classList.add('in'));
       document.removeEventListener('pointerdown', skip, true); LOG('s4_newbest', { k: list.map(x => x.k), how });
@@ -59,7 +61,7 @@
     if (RM()) { sting(0); buzz([12, 60, 12]); finish('still'); return; }
     document.addEventListener('pointerdown', skip, true);
     requestAnimationFrame(() => line.classList.add('in'));
-    show.forEach((x, i) => timers.push(setTimeout(() => { if (done) return; const it = line.querySelectorAll('.s4b-it')[i]; if (it) it.classList.add('in'); if (stamps[i]) stamps[i].classList.add('in');
+    show.forEach((x, i) => timers.push(setTimeout(() => { if (done) return; const it = line.querySelectorAll('.s4b-it')[i]; if (it) it.classList.add('in'); stamps.forEach((st, j) => { if (st && (j === i || (i === show.length - 1 && j > i))) st.classList.add('in'); });
       if (i === 0) line.classList.add('slam'); sting(i); buzz(i ? [10] : [14, 70, 14]); }, 180 + i * 380)));
     timers.push(setTimeout(() => finish('end'), 180 + show.length * 380 + 500));
   }
