@@ -56,3 +56,10 @@ Sizes are fractions of the figure's height. **Grip:** start at the RightHand bon
 **Room light:** grade the figure per stage from `room_light.json`: multiply by `tint` × `gain`, then a left-to-right key ramp toward `key` (window side is always the left): `rgb *= 1 + .16*(1-u)*(key-1) + .10*((1-u)-.5)`, u = 0 at his left edge, 1 at his right. Contact shadow: soft ellipse .84 × his width at alpha .55 plus a tight one .27 × width at .7. Mansion (stage 7) adds the floor reflection: flipped, 12% alpha, fading over 20% of his height.
 
 **Still applies from r1:** V.faceOffShot match mode, hide the match dart, slide to x .90 at 35% opacity while customising.
+
+## r3 fix-forward (ChatGPT r2 QA 8.9 KEEP)
+- **Grip (P1):** the right-hand finger bones (`RightHand(Index|Middle|Ring|Pinky)*`) curl about their local X: beer 1.05 rad, mug .8 rad, so the fist closes round the stubbie neck and the mug body. Beer offset is now [-.025, -.06, -.004] (neck in the fist, body below). Jobs: `jobs6.json`.
+- **Left hand:** its fingers curl .55 rad in both poses, so the free hand hangs relaxed instead of pointing.
+- **Beach light (P1):** stage 6 key ramp strength .28 (others .16) and gain ×1.04 in `room_light.json` (`ks`).
+- **Floor bounce:** the bottom 30% of the figure takes up to 12% of the floor's colour (`bounce` per stage).
+- **Contact shadow:** firmer, .65 for the wide ellipse and .8 for the tight one.
