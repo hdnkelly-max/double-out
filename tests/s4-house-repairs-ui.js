@@ -1,7 +1,7 @@
 // Move-in repairs, the hub's side (Hayden via Producer 18:58; Career's tc/home.js v2c repairs API, Director's dm_* ids). node tests/s4-house-repairs-ui.js [dir]
 //  390x844, a new career at the Shack (5 inside jobs + Career's 6 outside ones): the open inside jobs draw Director's damage art above the
 //  plate and below every kit item; the strip counts the whole house ('Rundown 0/11'); Upgrade opens on a Repairs tab (first) with the
-//  inside meter and the 5 inside jobs cheapest first (dm_rubbish $10, dm_window $20, dm_floor $40, dm_roof $60, dm_line $80); tapping a
+//  inside meter and the 5 inside jobs cheapest first (dm_rubbish first; prices are read from Career, re-balanced in 4.76); tapping a
 //  job frames its area; Fix charges that job once (reserve + tonight kept), its art wipes off (dm_floor also swaps the floor band), the
 //  meter and the strip follow; a double tap charges once; paint while the walls are open offers Fix + buy as one charge; the Renovation
 //  card shows the next stage's move-in work; all 5 inside jobs make the inside tab 'Done up 5/5' (the house waits on the outside);
@@ -37,15 +37,15 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await p.evaluate(() => document.querySelector('.s4hs-sh [data-job="dm_floor"]').click()); await p.waitForTimeout(600);
     out.frame = await p.evaluate(() => { const st = TOPS_HSLOT.kit().stages[0], pl = document.querySelector('#rbApp .s4hh-pl').getBoundingClientRect(), bx = document.querySelector('.s4hs-sh .bx').getBoundingClientRect(), R = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(); const y = pl.top + st.rug.y * pl.height; return { y: Math.round(y), win: [Math.round(R.top), Math.round(Math.min(R.bottom, bx.top))] }; });
     if (out.frame.y < out.frame.win[0] || out.frame.y > out.frame.win[1]) fail.push('floor job not framed ' + JSON.stringify(out.frame));
-    const b0 = await p.evaluate(() => career().bank);
+    const b0 = await p.evaluate(() => career().bank), P = await p.evaluate(() => Object.fromEntries(TOPS_HOME.repairs(career(), { view: 'int' }).map(x => [x.id, x.price])));   /* Career's prices (re-balanced 4.76), not hardcoded */
     await p.evaluate(() => { const f = document.querySelector('.s4hs-sh [data-fix]'); f.click(); f.click(); }); await p.waitForTimeout(400);
     out.wiping = await p.evaluate(() => !!document.querySelector('#rbApp .s4hs-dmg.wipe[data-job="dm_floor"]')); await p.waitForTimeout(900); s = out.fixed = await st();
-    if (b0 - s.bank !== 40 || s.dmg.includes('dm_floor') || s.dmg.length !== 2 || !/1\/11/.test(s.strip) || !/1\/5/.test(s.meter) || !s.jobs.includes('dm_floor:done') || !/dm_floor/.test(s.plate)) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
+    if (b0 - s.bank !== P.dm_floor || s.dmg.includes('dm_floor') || s.dmg.length !== 2 || !/1\/11/.test(s.strip) || !/1\/5/.test(s.meter) || !s.jobs.includes('dm_floor:done') || !/dm_floor/.test(s.plate)) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
     // Fix + buy: paint waits on the walls
     out.gate = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="cz"]').click(); await new Promise(r => setTimeout(r, 200)); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); x && x.click(); await new Promise(r => setTimeout(r, 200));
       const t = [...S.querySelectorAll('.hs-tl[data-it]')].find(e => e.dataset.it); t.click(); await new Promise(r => setTimeout(r, 300)); const ok = S.querySelector('.hs-ac .ok'); const txt = ok.textContent.replace(/\s+/g, ' ').trim(), b0 = career().bank, it = TOPS_HSLOT.catalogue().find(i => i.id === t.dataset.it);
       ok.click(); ok.click(); const ok2 = S.querySelector('.hs-ac .ok'); if (ok2 && ok2 !== ok) ok2.click(); await new Promise(r => setTimeout(r, 900));   /* a fast double tap: one repair charge, one item charge */ return { txt, charged: b0 - career().bank, price: it.price, walls: TOPS_HOME.repairs(career()).find(j => j.id === 'dm_line').done, eq: career().home.equipped.paint === it.id }; });
-    if (!/^Fix \+ buy/.test(out.gate.txt) || out.gate.charged !== out.gate.price + 80 || !out.gate.walls || !out.gate.eq) fail.push('fix + buy ' + JSON.stringify(out.gate));
+    if (!/^Fix \+ buy/.test(out.gate.txt) || out.gate.charged !== out.gate.price + P.dm_line || !out.gate.walls || !out.gate.eq) fail.push('fix + buy ' + JSON.stringify(out.gate));
     // the save is committed before the wipe plays: fix a job and reload straight away (mid-wipe)
     out.reload = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rp"]').click(); await new Promise(r => setTimeout(r, 300)); const f = S.querySelector('[data-fix]'); const id = f.dataset.fix, b0 = career().bank; f.click(); return { id, b0, b1: career().bank }; });
     await p.waitForTimeout(150); await p.reload(); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_RB && window.TOPS_HSLOT, null, { timeout: 240000 }); await p.waitForTimeout(800);
