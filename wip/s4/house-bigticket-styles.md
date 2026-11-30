@@ -89,7 +89,7 @@ None of these touch a throw. Money buys looks.
 
   | Stage | Fee |
   |---|---|
-  | Flat | $6 |
+  | Flat | $5 |
   | Villa | $70 |
   | Bungalow | $250 |
   | Lifestyle | $2,000 |
