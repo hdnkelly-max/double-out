@@ -209,4 +209,14 @@ Catalogue changes (tc/homeitems.js):
 
 ## Pacing sim
 
-`node tools/pacesim-homeitems.js`, with repairs bought like items (cheapest first; Fix + buy when an item waits on a job). Results: see S4-PLAN and the line below.
+`node tools/pacesim-homeitems.js`, with repairs bought like items (cheapest first; Fix + buy when an item waits on a job). Results:
+- **Nobody stalls:** 0 dead ends in all 15 cells (5 profiles x 3 spending styles). The career level at weeks 52, 104 and 200 is the same as before.
+- **Renovation timing barely moves** for an average player spending a bit on everything, against House v2 without repairs:
+
+  | Stage | Week, with repairs | Week, House v2 |
+  |---|---|---|
+  | Villa | 33 | 32 |
+  | Bungalow | 44 | 44 |
+  | Lifestyle | 115 | 116 |
+
+- **A beginner gets the Flat at week 33** and spends $387 on the house by week 200. The Shack's $150 of work is most of it, and it's the first thing they buy.
