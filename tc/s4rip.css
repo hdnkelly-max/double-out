@@ -28,7 +28,7 @@
 .s4rip.rip .top{animation:s4ripTop .55s cubic-bezier(.3,.2,.4,1) .26s forwards}
 @keyframes s4ripTop{to{transform:translate(70px,-160px) rotate(38deg);opacity:0}}
 .s4rip.rip .glow{animation:s4ripGlow .7s ease-out .28s forwards}
-@keyframes s4ripGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1)}100%{opacity:.7;transform:scale(1.1) rotate(20deg)}}
+@keyframes s4ripGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:.75;transform:scale(.85)}100%{opacity:0;transform:scale(1) rotate(14deg)}}   /* brief: the rare reveal stays the big one (ChatGPT P1) */
 .s4rip.rip .sp{animation:s4ripSp .6s ease-out forwards}
 @keyframes s4ripSp{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1)}}
 .s4rip.rip .cta{animation:none;opacity:0;transition:opacity .15s}
