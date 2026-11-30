@@ -12,8 +12,8 @@ const base = run(true).TC_DATA, baseJ = JSON.stringify(base);
 ok(JSON.stringify(run(false, c4).TC_DATA) === baseJ, 'flag off: TC_DATA byte-identical');
 const W = run(true, c4), D = W.TC_DATA, C4 = W.TC_CARDS4, NEW = D.CARDS.filter(c => c.s4);
 const MAN = JSON.parse(fs.readFileSync(path.join(dir, 'wip/s4/s4-cards.json'), 'utf8')), MLIVE = MAN.sets.filter(s => !s.hold).reduce((a, s) => a + s.cards.filter(c => !c.hold).length, 0), MSETS = MAN.sets.filter(s => !s.hold).length;
-ok(NEW.length === MLIVE && D.CARDS.length === base.CARDS.length + MLIVE && D.SETS.length === base.SETS.length + MSETS, 'flag on: the manifest\'s live cards and sets (no HOLD today: 60 + 5)', [NEW.length, MLIVE, D.SETS.length]);
-ok(C4.CARDS.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).join(), 'Nos. 145-204, each once');
+ok(NEW.length === MLIVE && D.CARDS.length === base.CARDS.length + MLIVE && D.SETS.length === base.SETS.length + MSETS, 'flag on: the manifest\'s live cards and sets (no HOLD today: 72 + 6)', [NEW.length, MLIVE, D.SETS.length]);
+ok(C4.CARDS.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).concat(Array.from({ length: 12 }, (_, i) => 217 + i)).join(), 'Nos. 145-204 and 217-228 (Tangaroa\'s Book), each once');
 ok(new Set(D.CARDS.map(c => c.id)).size === D.CARDS.length && new Set(D.CARDS.map(c => c.no)).size === D.CARDS.length, 'no id or number clash with the 144');
 C4.SETS.forEach(s => { const r = ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(k => NEW.filter(c => c.set === s.id && c.rarity === k).length).join(); ok(r === '6,3,1,1,1', 'set ' + s.id + ': 6/3/1/1/1', r); });
 const cos = [...NEW.map(c => c.cosmetic), ...D.SETS.map(s => s.reward)].filter(Boolean); ok(cos.every(k => D.COS[k] && D.COS[k].slot && D.COS[k].n) && !Object.keys(C4.COS).some(k => base.COS[k]), 'every reward cosmetic defined and new', cos.filter(k => !D.COS[k]));
@@ -33,7 +33,7 @@ ok(['common', 'uncommon', 'rare', 'epic', 'legendary'].every(r => pool(D, r) ===
 // HOLD
 const held = c4.replace('"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", false', '"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", true');
 ok(held !== c4, 'test setup: a held card'); const H = run(true, held).TC_DATA;
-ok(!H.CARDS.some(c => c.id === 'tn2_nosebeers') && H.CARDS.filter(c => c.s4).length === 59 && H.SETS.find(s => s.id === 's4_boys_trip').reward === null, 'a HOLD card stays out; its set goes live without its reward', H.SETS.find(s => s.id === 's4_boys_trip'));
+ok(!H.CARDS.some(c => c.id === 'tn2_nosebeers') && H.CARDS.filter(c => c.s4).length === MLIVE - 1 && H.SETS.find(s => s.id === 's4_boys_trip').reward === null, 'a HOLD card stays out; its set goes live without its reward', H.SETS.find(s => s.id === 's4_boys_trip'));
 const setHeld = c4.replace('"name": "Big Night Out", "reward": "flight_tinnie", "house": null, "hold": false', '"name": "Big Night Out", "reward": "flight_tinnie", "house": null, "hold": true');
 ok(setHeld !== c4, 'test setup: a held set'); const SH = run(true, setHeld).TC_DATA; ok(!SH.CARDS.some(c => c.set === 's4_big_night_out') && !SH.SETS.some(s => s.id === 's4_big_night_out') && !SH.COS.flight_tinnie, 'a held SET keeps all its cards, the set and its reward out');
 const clashSrc = c4.replace('const D = window.TC_DATA; if (!D || !window.TOPS_S4FLAG) return;', 'const D = window.TC_DATA; if (!D || !window.TOPS_S4FLAG) return; D.CARDS.push({ id: "tn2_funnel", no: 999, rarity: "common" });');
@@ -45,5 +45,5 @@ if (after !== c4) fs.writeFileSync(path.join(dir, 'tc/cards4.js'), c4); ok(g.sta
 // the house prize
 const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), CI = require(path.join(dir, 'tc/circuit.js')); CI.setS4(true); HM.useCircuit(CI); I.useHome(HM);
 ok(C4.houseSet() === 's4_home_sweet_home' && I.BY.wd_setcard && I.BY.wd_setcard.reward, 'Home Sweet Home\'s prize is the house item wd_setcard');
-console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: 60 Season 4 cards + 5 sets + cosmetics in the catalogue with the S4 flag (off: byte-identical), 6/3/1/1/1, Nos. 145-204, no clashes, pros on clean cards only, Boys\' Trip fictional with flavour, all art in the s3/ layer, packs roll them at the game\'s odds, HOLD honoured, generated from the manifest, S3 redraws in, the house prize');
+console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: 72 Season 4 cards (incl. Tangaroa\'s Book 217-228) + 6 sets + cosmetics in the catalogue with the S4 flag (off: byte-identical), 6/3/1/1/1, Nos. 145-204, no clashes, pros on clean cards only, Boys\' Trip fictional with flavour, all art in the s3/ layer, packs roll them at the game\'s odds, HOLD honoured, generated from the manifest, S3 redraws in, the house prize');
 process.exit(f.length ? 1 : 0);

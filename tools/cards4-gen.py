@@ -5,7 +5,7 @@ import json, re, sys
 d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'wip/s4/s4-cards.json'))
 FL = json.load(open('wip/s4/s4-cards-flavour.json'))
 slug = lambda t: re.sub(r'[^a-z0-9]+', '', t.lower().replace('ū', 'u').replace('ī', 'i'))
-COLORS = {'tinnie': '#B9BEC4', 'tui': '#1E3A4C'}; cos = {}
+COLORS = {'tinnie': '#B9BEC4', 'tui': '#1E3A4C', 'goldengurnard': '#D9A520'}; cos = {}
 def cosid(r):
     if not r: return None
     kind, name = r.split(':', 1) if ':' in r else ('title', r)

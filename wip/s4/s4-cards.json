@@ -407,6 +407,87 @@
      "reward": "celebration:Gold confetti lift"
     }
    ]
+  },
+  {
+   "id": "tangaroas_book",
+   "name": "Tangaroa's Book",
+   "reward": "flight:Golden Gurnard",
+   "cards": [
+    {
+     "no": 217,
+     "name": "The Cliff Launch",
+     "rarity": "common",
+     "art": "tn4_cliff.webp"
+    },
+    {
+     "no": 218,
+     "name": "Essential Travel Only",
+     "rarity": "common",
+     "art": "tn4_essential.webp"
+    },
+    {
+     "no": 219,
+     "name": "Halfway to Kerikeri",
+     "rarity": "common",
+     "art": "tn4_reception.webp"
+    },
+    {
+     "no": 220,
+     "name": "The Dry Kayak",
+     "rarity": "common",
+     "art": "tn4_dryyak.webp"
+    },
+    {
+     "no": 221,
+     "name": "The Bonus Whopper",
+     "rarity": "common",
+     "art": "tn4_whopper.webp"
+    },
+    {
+     "no": 222,
+     "name": "2.48 Fishing Rods",
+     "rarity": "common",
+     "art": "tn4_rods.webp"
+    },
+    {
+     "no": 223,
+     "name": "The Drinking Court",
+     "rarity": "uncommon",
+     "art": "tn4_court.webp"
+    },
+    {
+     "no": 224,
+     "name": "The Ice Cream Record",
+     "rarity": "uncommon",
+     "art": "tn4_icecream.webp"
+    },
+    {
+     "no": 225,
+     "name": "If I See Glass",
+     "rarity": "uncommon",
+     "art": "tn4_glass.webp"
+    },
+    {
+     "no": 226,
+     "name": "The Golden Gurnard",
+     "rarity": "rare",
+     "art": "tn4_gurnard.webp"
+    },
+    {
+     "no": 227,
+     "name": "First Fish Goes Back",
+     "rarity": "epic",
+     "art": "tn4_koha.webp",
+     "reward": "Koha to Tangaroa"
+    },
+    {
+     "no": 228,
+     "name": "Seven Years, One Photo",
+     "rarity": "legendary",
+     "art": "tn4_photo.webp",
+     "reward": "Group Photo"
+    }
+   ]
   }
  ]
 }
