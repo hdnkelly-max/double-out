@@ -35,7 +35,11 @@
     let r = Math.random(), rar;
     if (r < pL) rar = 'legendary';
     else { r = (r - pL) / (1 - pL) * (1 - D.ODDS.legendary); let a = 0; for (const k of ['common', 'uncommon', 'rare', 'epic']) { a += D.ODDS[k]; if (r < a) { rar = k; break; } } rar = rar || 'epic'; }
-    const pool = D.CARDS.filter(c => c.rarity === rar && !c.exclusive); return pool[(Math.random() * pool.length) | 0].id;
+    const pool = D.CARDS.filter(c => c.rarity === rar && !c.exclusive);
+    // Season 4 (ChatGPT cards r1): within the rolled rarity, half the time a new Season 4 card, so veterans who own the 144 still see the
+    // expansion; the rarity odds and the pity are untouched. Flag off (or no S4 cards in the pool): exactly as before.
+    let elig = pool; if (window.TOPS_S4FLAG) { const fresh = pool.filter(c => c.s4), old = pool.filter(c => !c.s4); if (fresh.length && old.length) elig = Math.random() < .5 ? fresh : old; }
+    return elig[(Math.random() * elig.length) | 0].id;
   }
 
   // ---------- awards ----------

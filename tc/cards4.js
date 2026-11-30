@@ -18,10 +18,15 @@
   const HOLD = new Set(ROWS.filter(r => r[7]).map(r => r[0]).concat([]));
   const A = 'assets/cards/art/';   // the S3 picture switch serves s3/assets/cards/art/<id>.webp (the art is in the s3/ layer)
   const cards = ROWS.map(([id, no, name, set, rarity, cos, flavour]) => ({ id, no, name, set, setName: SETS4.find(s => s.id === set).name, rarity, cosmetic: cos, exclusive: false, art: A + id + '.webp', flavour: flavour || null, s4: true }));
-  const live = cards.filter(c => !HOLD.has(c.id));
+  const heldSets = new Set(SETS4.filter(s => s.hold).map(s => s.id));
+  const live = cards.filter(c => !HOLD.has(c.id) && !heldSets.has(c.set));
+  // validate the whole expansion before touching the shared data: any clash and nothing is added (no half sets, no live set reward on holes)
+  const clash = live.filter(c => D.CARDS.some(x => x.id === c.id || x.no === c.no)).map(c => c.id).concat(SETS4.filter(s => D.SETS.some(x => x.id === s.id)).map(s => s.id))
+    .concat(Object.keys(COS4).filter(k => D.COS[k]));
+  if (clash.length) { try { console.warn('cards4: not added, clashes:', clash); } catch (e) {} window.TC_CARDS4 = Object.freeze({ SETS: SETS4, CARDS: cards, COS: COS4, hold: () => [...HOLD], live: () => [], sets: () => [], houseSet: () => null, clash }); return; }
   const liveSets = SETS4.filter(s => !s.hold && live.some(c => c.set === s.id)).map(s => Object.assign({}, s, cards.some(c => c.set === s.id && HOLD.has(c.id)) ? { reward: null, house: null, held: true } : {}));
-  live.forEach(c => { if (!D.CARDS.some(x => x.id === c.id || x.no === c.no)) D.CARDS.push(c); });
-  liveSets.forEach(s => { if (!D.SETS.some(x => x.id === s.id)) D.SETS.push({ id: s.id, name: s.name, reward: s.reward }); });
+  live.forEach(c => D.CARDS.push(c));
+  liveSets.forEach(s => D.SETS.push({ id: s.id, name: s.name, reward: s.reward }));
   const need = new Set(live.map(c => c.cosmetic).filter(Boolean).concat(liveSets.map(s => s.reward).filter(Boolean)));
   need.forEach(k => { if (!D.COS[k]) D.COS[k] = COS4[k]; });
   window.TC_CARDS4 = Object.freeze({ SETS: SETS4, CARDS: cards, COS: COS4, hold: () => [...HOLD], live: () => live.map(c => c.id), sets: () => liveSets.map(s => s.id), houseSet: () => (liveSets.find(s => s.house) || {}).id || null });

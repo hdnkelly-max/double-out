@@ -10,6 +10,8 @@ def cosid(r):
     if not r: return None
     kind, name = r.split(':', 1) if ':' in r else ('title', r)
     if kind == 'deco': return None
+    k0 = {'title': 'title_', 'flight': 'flight_', 'walkon': 'walk_', 'celebration': 'cel_'}.get(kind, '') + slug(name)
+    if k0 in cos: raise SystemExit('two rewards make the same cosmetic id: ' + k0)
     if kind == 'title': k = 'title_' + slug(name); cos[k] = {'slot': 'title', 'n': name, 'kind': 'title'}
     elif kind == 'flight': k = 'flight_' + slug(name); cos[k] = {'slot': 'flight', 'n': name + ' flights', 'kind': 'kit', 'flight': COLORS.get(slug(name), '#9AA7A5')}
     elif kind == 'walkon': k = 'walk_' + slug(name); cos[k] = {'slot': 'walkon', 'n': name + ' walk-on', 'kind': 'cel'}
@@ -17,10 +19,15 @@ def cosid(r):
     else: raise SystemExit('unknown reward kind ' + kind)
     return k
 sets, rows = [], []
+seen_ids, seen_no = set(), set()
 for s in d['sets']:
     r = s.get('reward')
     sets.append({'id': 's4_' + s['id'], 'name': s['name'], 'reward': cosid(r), 'house': 'wd_setcard' if r and r.startswith('deco:') else None, 'hold': bool(s.get('hold'))})
-    for c in s['cards']: rows.append([c['art'][:-5], c['no'], c['name'], 's4_' + s['id'], c['rarity'], cosid(c.get('reward')), FL.get(str(c['no'])), bool(c.get('hold'))])
+    for c in s['cards']:
+        if not re.fullmatch(r'[a-z0-9_]+\.webp', c['art']): raise SystemExit('bad art file name: ' + c['art'])
+        if c['art'][:-5] in seen_ids or c['no'] in seen_no: raise SystemExit('duplicate card: %s / %s' % (c['art'], c['no']))
+        seen_ids.add(c['art'][:-5]); seen_no.add(c['no'])
+        rows.append([c['art'][:-5], c['no'], c['name'], 's4_' + s['id'], c['rarity'], cosid(c.get('reward')), FL.get(str(c['no'])), bool(c.get('hold'))])
 src = open('tc/cards4.js').read()
 for name, val in (('SETS4', sets), ('ROWS', rows), ('COS4', cos)):
     src = re.sub(r'(  const ' + name + r' = ).*?(;\n)', lambda m: m.group(1) + json.dumps(val, ensure_ascii=False) + m.group(2), src, count=1, flags=re.S)

@@ -11,8 +11,9 @@ const run = (flag, src4) => { const window = { TOPS_S4FLAG: flag }; new Function
 const base = run(true).TC_DATA, baseJ = JSON.stringify(base);
 ok(JSON.stringify(run(false, c4).TC_DATA) === baseJ, 'flag off: TC_DATA byte-identical');
 const W = run(true, c4), D = W.TC_DATA, C4 = W.TC_CARDS4, NEW = D.CARDS.filter(c => c.s4);
-ok(D.CARDS.length === base.CARDS.length + 60 && NEW.length === 60 && D.SETS.length === base.SETS.length + 5, 'flag on: +60 cards, +5 sets', [D.CARDS.length, D.SETS.length]);
-ok(NEW.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).join(), 'Nos. 145-204, each once');
+const MAN = JSON.parse(fs.readFileSync(path.join(dir, 'wip/s4/s4-cards.json'), 'utf8')), MLIVE = MAN.sets.filter(s => !s.hold).reduce((a, s) => a + s.cards.filter(c => !c.hold).length, 0), MSETS = MAN.sets.filter(s => !s.hold).length;
+ok(NEW.length === MLIVE && D.CARDS.length === base.CARDS.length + MLIVE && D.SETS.length === base.SETS.length + MSETS, 'flag on: the manifest\'s live cards and sets (no HOLD today: 60 + 5)', [NEW.length, MLIVE, D.SETS.length]);
+ok(C4.CARDS.map(c => c.no).sort((a, b) => a - b).join() === Array.from({ length: 60 }, (_, i) => 145 + i).join(), 'Nos. 145-204, each once');
 ok(new Set(D.CARDS.map(c => c.id)).size === D.CARDS.length && new Set(D.CARDS.map(c => c.no)).size === D.CARDS.length, 'no id or number clash with the 144');
 C4.SETS.forEach(s => { const r = ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(k => NEW.filter(c => c.set === s.id && c.rarity === k).length).join(); ok(r === '6,3,1,1,1', 'set ' + s.id + ': 6/3/1/1/1', r); });
 const cos = [...NEW.map(c => c.cosmetic), ...D.SETS.map(s => s.reward)].filter(Boolean); ok(cos.every(k => D.COS[k] && D.COS[k].slot && D.COS[k].n) && !Object.keys(C4.COS).some(k => base.COS[k]), 'every reward cosmetic defined and new', cos.filter(k => !D.COS[k]));
@@ -30,6 +31,10 @@ ok(['common', 'uncommon', 'rare', 'epic', 'legendary'].every(r => pool(D, r) ===
 const held = c4.replace('"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", false', '"tn2_nosebeers", 146, "Department of Nose Beers", "s4_boys_trip", "rare", null, "Also answers to ‘Peruvian pre-workout’.", true');
 ok(held !== c4, 'test setup: a held card'); const H = run(true, held).TC_DATA;
 ok(!H.CARDS.some(c => c.id === 'tn2_nosebeers') && H.CARDS.filter(c => c.s4).length === 59 && H.SETS.find(s => s.id === 's4_boys_trip').reward === null, 'a HOLD card stays out; its set goes live without its reward', H.SETS.find(s => s.id === 's4_boys_trip'));
+const setHeld = c4.replace('"name": "Big Night Out", "reward": "flight_tinnie", "house": null, "hold": false', '"name": "Big Night Out", "reward": "flight_tinnie", "house": null, "hold": true');
+ok(setHeld !== c4, 'test setup: a held set'); const SH = run(true, setHeld).TC_DATA; ok(!SH.CARDS.some(c => c.set === 's4_big_night_out') && !SH.SETS.some(s => s.id === 's4_big_night_out') && !SH.COS.flight_tinnie, 'a held SET keeps all its cards, the set and its reward out');
+const clashSrc = c4.replace('const D = window.TC_DATA; if (!D || !window.TOPS_S4FLAG) return;', 'const D = window.TC_DATA; if (!D || !window.TOPS_S4FLAG) return; D.CARDS.push({ id: "tn2_funnel", no: 999, rarity: "common" });');
+const CL = run(true, clashSrc); ok(CL.TC_DATA.CARDS.filter(c => c.s4).length === 0 && CL.TC_DATA.SETS.length === base.SETS.length && CL.TC_CARDS4.clash.includes('tn2_funnel'), 'a clash: nothing added at all (validated before any change)');
 // generated from the manifest
 const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'c4-')); fs.cpSync(path.join(dir, 'tc/cards4.js'), path.join(tmp, 'before.js'));
 const g = cp.spawnSync('python3', ['tools/cards4-gen.py'], { cwd: dir, encoding: 'utf8', timeout: 60000 }); const after = fs.readFileSync(path.join(dir, 'tc/cards4.js'), 'utf8');

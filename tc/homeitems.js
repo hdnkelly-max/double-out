@@ -63,8 +63,14 @@
     Object.values(SLOTS).forEach(s => { const id = eq[s], x = BY[id]; h.equipped[s] = x && x.slot === s && (x.included || h.owned.includes(id)) ? id : DEFAULT[s]; });
     if (!Array.isArray(h.log)) h.log = []; migrate(h);
     ITEMS.forEach(x => { if (x.comes && t >= x.minStage && !h.owned.includes(x.id)) h.owned.push(x.id); });   // comes with the stage
+    setPrize(c, h);
     return h; }
   const owns = (h, x) => x.included || h.owned.includes(x.id);
+  // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
+  // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
+  function setPrize(c, h) { try { const C4 = root.TC_CARDS4 || (typeof TC_CARDS4 !== 'undefined' ? TC_CARDS4 : null); if (!C4 || !C4.houseSet || h.owned.includes('wd_setcard')) return;
+      const sid = C4.houseSet(); if (!sid) return; const live = new Set(C4.live()); const need = C4.CARDS.filter(x => x.set === sid && live.has(x.id)); if (!need.length) return;
+      const own = (typeof save !== 'undefined' && save && save.tc && save.tc.own) || {}; if (need.every(x => own[x.id])) { h.owned.push('wd_setcard'); h.log.push({ week: c.circuit ? c.circuit.week : null, what: BY.wd_setcard.n, price: 0, item: 'wd_setcard', from: 'set:' + sid }); } } catch (e) {} }
   // tc/home.js's first interior ladders (board, lighting, cabinet) are superseded by this catalogue: steps a tester bought become owned
   // catalogue items, free, once (the car stays in tc/home.js). The mansion's trophy hall comes with stage 7.
   const LEGACY = { board: [null, 'su_cabinet', 'su_led', 'db_stage'], lighting: [null, 'li_clamp', 'li_arm', 'li_truss'], cabinet: [null, 'tr_shelf', 'tr_glass', 'tr_wall', 'tr_hall'] };
