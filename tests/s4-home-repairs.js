@@ -17,7 +17,7 @@ const artOf = (sid, v) => [...new Set(jobs(sid, v).flatMap(x => x[4]))];
 const allArt = (sids, views) => Object.fromEntries(sids.map(s => [s, { classic: (views || ['inside', 'outside']).flatMap(v => artOf(s, v)) }]));
 // shape: 4-5 inside everywhere, 4-6 outside, shack outside the roughest; one cheap first job; steep steps; prices climb by stage
 ok(SID.every(s => jobs(s, 'inside').length >= 4 && jobs(s, 'inside').length <= 5), 'inside: 4-5 jobs at every stage', SID.map(s => jobs(s, 'inside').length));
-ok(SID.every(s => jobs(s, 'outside').length >= 4 && jobs(s, 'outside').length <= 6) && jobs('shack', 'outside').length === Math.max(...SID.map(s => jobs(s, 'outside').length)), 'outside: 4-6 jobs, the shack roughest', SID.map(s => jobs(s, 'outside').length));
+ok(SID.every(s => jobs(s, 'outside').length >= 4 && jobs(s, 'outside').length <= 7) && jobs('shack', 'outside').map(x => x[0]).sort().join() === 'ex_fence,ex_garden,ex_paint,ex_path,ex_roof,ex_window', 'outside: Director\'s exterior jobs (the shack has no rubbish job)', SID.map(s => jobs(s, 'outside').length));
 const tot = s => H.REPAIRS[s].reduce((a, x) => a + x[3], 0);
 ok(SID.every((s, i) => i === 0 || tot(s) > tot(SID[i - 1])), 'whole-house work climbs every stage', SID.map(tot));
 ok(['shack', 'flat'].every(s => Math.min(...jobs(s, 'inside').map(x => x[3])) === 10), 'one $10 first job inside the shack and the flat');
@@ -54,17 +54,17 @@ ok(H.condition(c).total === fixedAtMoveIn, 'outside art landing later never adds
 c = car(60); ok(H.condition(c).total === 11 && H.condition(c).inside.total === 5 && H.condition(c).outside.total === 6, 'a new career: 5 inside + 6 outside, one condition line', H.condition(c));
 ok(H.repairs(c, { view: 'outside' }).length === 6 && H.repairs(c, { view: 'outside' }).every(x => x.view === 'outside'), 'repairs(c, {view}) filters');
 // outside gates on the exterior slots
-ok(H.gateOf(c, 'xc_white', 'x_colour').id === 'ex_paint' && H.gateOf(c, 'xf_picket', 'x_fence').id === 'ex_fence' && H.gateOf(c, 'xp_gravel', 'x_path').id === 'ex_path' && H.gateOf(c, 'xg_flax', 'x_garden').id === 'ex_lawn' && !H.gateOf(c, 'xl_drum', 'x_letterbox') && !H.gateOf(c, 'xo_chilly', 'x_porch'), 'outside gates: colour/fence/path/garden; letterbox and porch free');
+ok(['x_colour', 'x_door', 'x_lights', 'x_porch'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_paint') && ['x_garden', 'x_flag'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_garden') && H.gateOf(c, 'x', 'x_path').id === 'ex_path' && ['x_fence', 'x_letterbox'].every(sl => H.gateOf(c, 'x', sl).id === 'ex_fence'), 'outside gates = Director\'s unlock map');
 ok(H.gateOf(c, 'pa_white', 'paint').id === 'dm_line', 'inside walls gate on the inside job, never an outside one', H.gateOf(c, 'pa_white', 'paint'));
 // a new fence or path IS the fix: the greater of the two, never both (ChatGPT r2)
-{ const fJob = H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence'), picket = I.BY.xf_picket, slat = I.ITEMS.find(x => x.slot === 'x_fence' && x.minStage === 0 && x.price > 0);
+{ const fJob = H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence'), picket = I.BY.xf_rail, slat = I.ITEMS.find(x => x.slot === 'x_fence' && x.minStage === 0 && x.price > 0);
   c.bank = 5000; b0 = c.bank; r = I.buy(c, picket.id, { tonight: true }); const want = Math.max(picket.price, fJob.price);
   ok(r.ok && r.replaced && r.charged === want && c.bank === b0 - want && H.repairs(c, { view: 'outside' }).find(x => x.id === 'ex_fence').done, 'a new fence replaces the broken one: charged the greater, the job done', { r, want }); }
 // finish the shack (both views): 'done up' once
 c = car(1e6); H.repairs(c).forEach(j => H.repair(c, j.id, { tonight: true })); ok(H.condition(c).word === 'Done up' && c.home.log.filter(x => x.doneUp).length === 1, 'all eleven: Done up, logged once', H.condition(c));
 // move: the flat brings its own work; the renovate card shows it
-const fl = H.REPAIRS.flat.reduce((a, x) => a + x[3], 0); ok(H.nextWork(c).jobs === 8 && H.nextWork(c).total === fl, 'the renovate card shows the flat\'s work', H.nextWork(c));
-r = H.renovate(c, { style: 'classic' }); ok(r.ok && r.work.jobs === 8 && H.condition(c).line === 'Rundown · 0/8 repairs', 'the flat arrives with 4 inside + 4 outside', r);
+const fl = H.REPAIRS.flat.reduce((a, x) => a + x[3], 0); ok(H.nextWork(c).jobs === 11 && H.nextWork(c).total === fl, 'the renovate card shows the flat\'s work', H.nextWork(c));
+r = H.renovate(c, { style: 'classic' }); ok(r.ok && r.work.jobs === 11 && H.condition(c).line === 'Rundown · 0/11 repairs', 'the flat arrives with 4 inside + 7 outside', r);
 // styles: Modern's flat art missing -> Modern not offered while inside jobs are open; once done up, offered
 c = car(1e6); H.repairs(c).forEach(j => H.repair(c, j.id, { tonight: true })); H.setStyleArt({ flat: ['modern'], villa: ['modern'] });
 ok(!H.styles(c, 1).some(x => x.id === 'modern'), 'Modern not offered for a flat with open jobs its art doesn\'t cover', H.styles(c, 1));
