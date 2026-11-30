@@ -21,6 +21,9 @@
   const keep = () => { try { persist(); } catch (e) {} };
   const lvl = () => { try { return Math.max(0, Math.min(6, career().circuit.level | 0)); } catch (e) { return 0; } };
   const CROWD = ['PUT IT AWAY, MATE!', "We've got a bloody dress code!", "That's not regulation equipment!", 'Someone check his flight dimensions!', 'Typical behaviour across the ditch!', "That's coming out of your prize money.", "Polite cough. We've gone to adverts."];
+  /* Producer 21:27: vary the caption: the level's own line plus a few that fit anywhere, picked at random (never the same twice running) */
+  const ANY = ['Not in front of the nan!', 'Somebody get him a towel.', 'Ladies and gentlemen... the Helicopter.', 'The barman has seen things tonight.', 'Twelve years in darts. Never seen that.', 'That one\'s going on the Back Page.'];
+  let lastCap = ''; const caption = () => { const pool = [CROWD[lvl()], ...ANY].filter(x => x !== lastCap); lastCap = pool[(Math.random() * pool.length) | 0]; return lastCap; };
   const MOMENTS = [
     { id: 'kebab', t: "Apparently it's his emotional support kebab.", b: 'Leave him be' },
     { id: 'telly', t: 'Not a single bloody dart in the board.', b: 'Confiscate darts' },
@@ -35,16 +38,20 @@
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
   /* ---------- 1 the Helicopter ---------- */
+  // whoop-whoop: two rising two-tone calls (the game's own audio context; silent when sound is off)
+  function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; [0, .34].forEach(d => { const t = c.currentTime + d, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle';
+      o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(980, t + .16); o.frequency.exponentialRampToValueAtTime(620, t + .26); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .28);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + .3); }); } catch (e) {} }
   const H = { el: null, t: 0, pend: 0, engine: false, engineSaw: false };
   // Engine's hook: window 'tops:180' after the slam ({ detail: { seat } }); seat 0 (you) only
   window.addEventListener('tops:180', ev => { const d = (ev && ev.detail) || {}; if ((d.seat | 0) !== 0) return; H.engine = true; H.engineSaw = true; clearTimeout(H.pend); H.pend = 0;
     try { if (mine()) helicopter(S && S.p && S.p[0] ? (S.p[0].disp || S.p[0].name) : ''); } catch (e) {} setTimeout(() => { H.engineSaw = false; }, 1500); });
   function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
-  function heliDone(why) { const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
+  function heliDone(why) { document.documentElement.classList.remove('s4heli'); const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
   async function helicopter(name) {
     if (!on() || H.el || H.busy) return false; H.busy = true;
-    /* Producer 21:16: Big Stage cutting = skip (Engine's shared in-match queue will order them; until then, never stack) */
-    if (document.querySelector('#bsCut.on')) { H.busy = false; LOG('s4_cheeky_heli_skip', { why: 'bigstage' }); return false; }   // one at a time: two calls inside the async art check made two
+    /* Producer 21:27: Big Stage cuts to the crowd on a 180 too; the Helicopter IS the 180 celebration, so while it plays Big Stage's cut and
+       its caller line are hidden (html.s4heli), never both on screen. Engine's shared pop-up queue will order them properly. */   // one at a time: two calls inside the async art check made two
     try { return await heliIn(name); } finally { H.busy = false; } }
   async function heliIn(name) {
     /* Producer 20:53: the Helicopter is THE default 180 now, so it can't wait for Director's art: until heli_*.webp land, the stand-in is
@@ -57,10 +64,12 @@
     Object.assign(e.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
     e.innerHTML = (art ? `<div class="fig"><img class="f1" src="${ART}heli_1.webp" alt=""><img class="f2" src="${ART}heli_2.webp" alt=""><img class="f3" src="${ART}heli_3.webp" alt="">
       <img class="fl" src="${ART}heli_flight.webp" alt=""><img class="tp" src="${ART}heli_tape.webp" alt=""></div>`
-      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="flw"><img class="fl2" src="assets/ui/ic_flights.webp" alt=""></span><span class="tape2"><b>Censored</b></span></div>`) + `<div class="cr"><b>${esc(CROWD[lvl()])}</b></div>`;
+      : `<div class="fig sb"><img class="hero" src="${hero}" alt=""><span class="blur"></span><span class="tape2"><b>Censored</b></span></div>
+         <div class="rx"><span class="nan"><i>🙈</i><small>Nan</small></span><span class="mates"><i>🙌</i><small>The boys</small></span></div>`) + `<div class="cr"><b>${esc(caption())}</b></div>`;
     const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
     e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
-    document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on'));
+    document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); document.documentElement.classList.add('s4heli');
+    whoop();
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
     H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }

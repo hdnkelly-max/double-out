@@ -38,10 +38,10 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     const d0 = await p.evaluate(() => (S.log || []).length);
     await fire(p, 0); const up = await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); const h = out.A = await heli(p);
     if (!up || !h) fail.push('A the Helicopter should play on your 180');
-    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!/.test(h.txt)) fail.push('A the Pub crowd line ' + JSON.stringify(h.txt)); }
+    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Helicopter|barman|Twelve years|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
     const gone = await until(p, () => !document.getElementById('s4Heli'), 2700); if (!gone) fail.push('A it should be gone within ~2.3 s');
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); await p.evaluate(() => document.getElementById('s4Heli').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
-    const skip = await until(p, () => !document.getElementById('s4Heli'), 600); if (!skip) fail.push('A a tap should skip it');
+    const skip = await until(p, () => { const e = document.getElementById('s4Heli'); return !e || e.classList.contains('out'); }, 600); if (!skip) fail.push('A a tap should skip it');
     if ((await p.evaluate(() => (S.log || []).length)) !== d0) fail.push('A a dart was thrown');
     // B
     await p.evaluate(() => { save.look.cel = { max: 'cel_pyro' }; }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B another 180 celebration equipped: no Helicopter');
@@ -71,7 +71,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
-    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.fl2') } : null; });
+    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.blur') } : null; });
     if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl) fail.push('E art missing: the stand-in Helicopter ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);
     // G: Engine's hook: one Helicopter, not two
