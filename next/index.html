@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796022639584";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796022861314";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15179,7 +15179,7 @@ const _pp=renderProPicker;renderProPicker=function(){const r=_pp.apply(this,argu
  [...host.children].forEach(b=>b.onclick=()=>{save.mpSway=b.dataset.id;persist();renderProPicker();try{mpTrack();}catch(e){}});const sel=$('mpSwSel');if(sel)sel.textContent='· '+({eight:'Set A',pend:'Set B',pump:'Set C',lazy:'Set D'})[cur];}catch(e){}return r;};
 const _meta=mpMeta;mpMeta=function(){const m=_meta.apply(this,arguments);m.sway=save.mpSway||'eight';return m;};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style id="v03-sway">
 .swsvg{display:block}.swsvg .sw-p{fill:none;stroke:#C6F36B;stroke-width:2.2;stroke-linecap:round;opacity:.55}.swsvg .sw-c{fill:none;stroke:#EDECE5;stroke-width:1.2;opacity:.6}.swsvg .sw-dot{fill:#C6F36B;filter:drop-shadow(0 0 3px rgba(198,243,107,.8))}
 .swtag{display:flex;width:max-content;align-items:center;gap:6px;margin-top:6px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(16,25,26,.6);border:1px solid rgba(237,236,229,.12)}
@@ -15258,7 +15258,7 @@ function requireTick(){if(!S||S.done||S.practice||!AU.caller)return;const p=S.p[
  if(f&&f(p.score)&&S.cur===0&&!p.ai){lastCall=key;if(clip('r'+p.score))return;speak([{t:`${String(p.name||'You').split(' ')[0]},`,r:.95,p:.8},{t:`you require ${words(p.score)}.`,r:.92,p:.78}]);}else lastCall=key;}
 setInterval(requireTick,400);
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <style id="v04-css">
 #btnSettle,.hr .settle{display:none!important}
 .card-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.61';
+window.TOPS_VER='4.62';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -28175,7 +28175,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   window.TOPS_WALKON_API = { parseLink, toSecs, SONGS, MOODS, STYLE, moodOf, openWalk, walkStart, walkStop, enc: encWalk, _el: el,
     state: () => ({ on: !!W.el, mode: W.mode, fb: W.fb, why: W.why, ms: W.t0 ? Math.round(performance.now() - W.t0) : null, yt: !!W.p, src: MP.el && MP.el.src, paused: !MP.el || MP.el.paused, vol: MP.el ? +MP.el.volume.toFixed(2) : 0, t: MP.el ? +MP.el.currentTime.toFixed(1) : 0 }) };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <script>// Tūī Downs: the street (S4, behind ?s4=1). GENERATED by tools/town/build.py from Director's town art and
 // Experience's town layer: edit those sources (or tools/town/patch_engine.py), not this file.
 (function(){if(!(window.TOPS_S4FLAG||(function(){try{const q=new URLSearchParams(location.search).get("s4");return q==="1"||(q!=="0"&&localStorage.getItem("tops_s4")==="1")}catch(e){return false}})()))return;
@@ -29212,7 +29212,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.88)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -35358,10 +35358,152 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   }
   // when the result screen shows (after Big Stage lets it), and this match levelled you up
   function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) return;
-      if (!M.start || M.shown || document.getElementById('s4Lvl')) return; const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
+      if (!M.start || M.shown || document.getElementById('s4Lvl')) return;
+      /* money first, then the level (TOPS_S4CASH counts the prize into the bank; it fires s4cash:done) */
+      if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
+      const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
-  watch();
+  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3()), check, M, tiles, teaser };
+})();
+</script>
+<style>/* S4 PRIZE MONEY (Experience, ?s4=1): coins from the prize into the bank chip. Transforms and opacity only. */
+.s4c-layer{position:fixed;inset:0;z-index:2147481700;pointer-events:none;overflow:hidden}
+.s4c-coin{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;will-change:transform,opacity;
+  background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);
+  box-shadow:0 0 0 1.5px #a67a1c inset,0 0 10px rgba(243,215,122,.65)}
+.s4c-coin::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(120,86,14,.55)}
+#rbApp .s4c-cell #rbRCash{font-variant-numeric:tabular-nums}
+#rbApp .s4c-run #rbRCash{color:#f3d77a;text-shadow:0 0 14px rgba(243,215,122,.45)}
+#rbApp .s4c-paid #rbRCash{animation:s4cPaid .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes s4cPaid{0%{transform:scale(1.18)}100%{transform:none}}
+#rbBank{display:inline-block;transform-origin:50% 50%;font-variant-numeric:tabular-nums}
+#rbBank.s4c-hit{animation:s4cHit .16s ease-out}
+@keyframes s4cHit{0%{transform:scale(1.16)}100%{transform:none}}
+#rbBank.s4c-flash{animation:s4cFlash .9s ease-out}
+@keyframes s4cFlash{0%{transform:scale(1.3);color:#f3d77a;text-shadow:0 0 16px rgba(243,215,122,.9)}35%{transform:scale(1.05);color:#f3d77a}100%{transform:none}}
+/* the bank pill (the result screen hides the header): top right, under the safe area */
+#s4cBank{position:fixed;z-index:2147481750;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;
+  padding:6px 14px 6px 7px;border-radius:999px;background:rgba(12,13,17,.92);border:1px solid rgba(243,215,122,.45);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#fff;
+  font-family:Inter,system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateY(-16px) scale(.9);transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
+#s4cBank.in{opacity:1;transform:none}
+#s4cBank .s4c-ic{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);box-shadow:0 0 0 1.5px #a67a1c inset}
+#s4cBank span{display:flex;flex-direction:column;line-height:1}
+#s4cBank small{font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a9da5;margin-bottom:3px}
+#s4cBank b{font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#s4cBank.s4c-hit .s4c-ic{animation:s4cHit .16s ease-out}
+#s4cBank.s4c-flash{animation:s4cPill .9s ease-out}#s4cBank.s4c-flash b{color:#f3d77a}
+@keyframes s4cPill{0%{transform:scale(1.14);box-shadow:0 0 0 2px #f3d77a,0 0 26px rgba(243,215,122,.7)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.s4c-layer,#s4cBank{display:none}#rbBank.s4c-hit,#rbBank.s4c-flash,#rbApp .s4c-paid #rbRCash{animation:none}}
+</style>
+<script>/* S4 PRIZE MONEY (Experience, behind ?s4=1). Dopamine map #2 (Producer 19:43, ChatGPT ranked): the prize used to just sit there as
+   '+$1,500'. Now it's paid in front of you: on the result screen the prize counts up from $0 while gold coins fly out of it into the
+   bank chip in the header, the bank ticks up with every coin that lands (each with its own little clink, rising), and the last one
+   lands with a ka-ching, a gold flash on the bank and a short buzz.
+     - only a real payout: '+$<n>' with n > 0 (not 'Pending', not 'Banked so far', not a loss)
+     - waits for Big Stage's win cut (html.bs-hold), like the level-up
+     - the level-up waits for this (TOPS_S4CASH.active(), the 's4cash:done' event), so the two never stack: money first, then the level
+     - a tap anywhere skips to the end (and still lets Continue work); reduced motion: the end numbers, one ka-ching, no coins
+     - ~1 to 1.8 s by the size of the prize; transforms and opacity only
+   Nothing here changes the save: the money was paid by the game before this shows; this only counts it on screen. */
+(function () {
+  'use strict';
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const $id = id => document.getElementById(id);
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
+  const num = t => { const m = /^\s*\+\s*\$\s*([\d,]+)\s*$/.exec(t || ''); return m ? +m[1].replace(/,/g, '') : 0; };
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+
+  /* the game's own audio context (silent when sound is off) and its haptics setting */
+  const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
+  function osc(type, f0, f1, dur, gain, delay) { const c = au(); if (!c) return; try { const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(.02, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+  const SFX = {
+    clink: i => { const f = 2200 + Math.min(i, 14) * 70; osc('triangle', f, f * 1.18, .07, .07); osc('sine', f * 2, f * 2.1, .05, .025, .01); },
+    kaching: () => { osc('square', 1568, 1568, .09, .05); osc('square', 2093, 2093, .28, .06, .08); osc('triangle', 3136, 3300, .35, .05, .08); osc('sine', 110, 60, .18, .25); },
+  };
+  const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  const S = { on: false, end: null };
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  const bankNow = () => { const e = $id('rbBank'); return e ? Math.max(0, num('+' + (e.textContent || '').trim())) : 0; };
+  // the bank to pay into: the header chip when it's on screen; S4's result screen hides the header, so then a bank pill slides in
+  // top right, catches the coins, and slides away once paid
+  const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  function pill(from) { let p = $id('s4cBank'); if (p) p.remove(); p = document.createElement('div'); p.id = 's4cBank'; p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); void p.offsetWidth; p.classList.add('in'); return p; }
+  function run(cashEl, amt, bankTo) {
+    const hdr = $id('rbBank'), usePill = !shown(hdr), pl = usePill && !RM() ? pill(Math.max(0, bankTo - amt)) : null;
+    const bankEl = pl ? pl.querySelector('b') : hdr, bump = pl || hdr; const app = $id('rbApp');
+    const bankFrom = Math.max(0, bankTo - amt);
+    const cell = cashEl.closest('.rbw-cash') || cashEl;
+    const setCash = v => { cashEl.textContent = '+' + money(v); }, setBank = v => { if (bankEl) bankEl.textContent = money(v); if (pl && hdr) hdr.textContent = money(v); };
+    S.on = true; document.documentElement.classList.add('s4cash'); cell.classList.add('s4c-cell');
+    let done = false, raf = 0, timers = [], layer = null;
+    const finish = how => { if (done) return; done = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+      setCash(amt); setBank(bankTo); if (layer) layer.remove();
+      cell.classList.remove('s4c-run'); cell.classList.add('s4c-paid');
+      if (bump) { bump.classList.remove('s4c-hit'); void bump.offsetWidth; bump.classList.add('s4c-flash'); setTimeout(() => bump.classList.remove('s4c-flash'), 900); }
+      if (pl) setTimeout(() => { pl.classList.remove('in'); setTimeout(() => pl.remove(), 400); }, how === 'tap' ? 700 : 1300);
+      SFX.kaching(); buzz([14, 50, 22]);
+      document.removeEventListener('pointerdown', skip, true);
+      LOG('s4cash', { amt, how });
+      // a beat for the eye to land on the bank before the level-up (if any) comes in
+      setTimeout(() => { S.on = false; S.end = null; document.documentElement.classList.remove('s4cash'); try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt } })); } catch (e) {} }, RM() ? 150 : 450); };
+    const skip = () => finish('tap');
+    S.end = finish;
+    if (RM() || !bankEl || !app || app.hidden) { finish('still'); return; }
+    setCash(0); setBank(bankFrom);
+    document.addEventListener('pointerdown', skip, true);
+    const dur = Math.round(Math.min(1800, Math.max(1000, 700 + Math.log10(Math.max(10, amt)) * 260)));
+    const n = Math.max(4, Math.min(14, Math.round(1 + Math.log10(Math.max(1, amt)) * 3)));   // $5: 4 coins, $100: 7, $1,500: 11, $25k+: 14
+    // the coins: from the prize to the bank chip, an arc up and over, staggered across the count
+    const a = cell.getBoundingClientRect(), z = (pl ? pl.querySelector('.s4c-ic') : bankEl).getBoundingClientRect();
+    layer = document.createElement('div'); layer.className = 's4c-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height * .45, x1 = z.left + z.width / 2, y1 = z.top + z.height / 2;
+    let landed = 0; const fly = dur - 520;   // (the pill's slide-in runs during the 350 ms lead and the first coin's flight)
+    cell.classList.add('s4c-run');
+    for (let i = 0; i < n; i++) { const at = Math.round(i * (fly / Math.max(1, n - 1)));
+      timers.push(setTimeout(() => { if (done) return; const c = document.createElement('i'); c.className = 's4c-coin'; layer.appendChild(c);
+        const jx = (Math.random() - .5) * 46, lift = 70 + Math.random() * 60, mx = (x0 + x1) / 2 + jx, my = Math.min(y0, y1) - lift, sp = (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 360);
+        const k = c.animate([
+          { transform: `translate(${x0 + jx * .4 - 9}px,${y0 - 9}px) scale(.5) rotate(0deg)`, opacity: 0 },
+          { transform: `translate(${mx - 9}px,${my - 9}px) scale(1.15) rotate(${sp / 2}deg)`, opacity: 1, offset: .45 },
+          { transform: `translate(${x1 - 9}px,${y1 - 9}px) scale(.6) rotate(${sp}deg)`, opacity: .9 }], { duration: 520, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' });
+        k.onfinish = () => { c.remove(); if (done) return; landed++; SFX.clink(landed); if (landed === 1 || landed % 3 === 0) buzz(6);
+          bump.classList.remove('s4c-hit'); void bump.offsetWidth; bump.classList.add('s4c-hit'); };
+      }, at)); }
+    // the numbers: the prize counts up, the bank follows the coins (it reaches the total as the last coin lands)
+    const t0 = performance.now();
+    const step = t => { if (done) return; const p = Math.min(1, (t - t0) / dur), e = ease(p);
+      setCash(amt * Math.min(1, e * 1.08)); setBank(bankFrom + amt * Math.max(0, Math.min(1, (p * dur - 520) / Math.max(1, fly)) ));
+      if (p >= 1) { finish('end'); return; } raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    timers.push(setTimeout(() => finish('safety'), dur + 1500));
+  }
+
+  let seen = null;   // one count per result screen (the prize element itself)
+  function check() { try {
+    const app = $id('rbApp'); if (!app || app.hidden || !app.classList.contains('rb-resmode') || document.documentElement.classList.contains('bs-hold')) return;
+    const c = $id('rbRCash'); if (!c || c === seen || S.on) return;
+    const amt = num(c.textContent); seen = c; if (!(amt > 0)) return;
+    const to = bankNow();
+    // start from nothing straight away (no flash of the full prize before the count), unless reduced motion shows the end at once
+    if (!RM()) { c.textContent = '+$0'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }
+    clearTimeout(pend); pend = setTimeout(() => { pend = 0; if ($id('rbRCash') === c && c.isConnected) run(c, amt, to); else { c.textContent = '+' + money(amt); const be = $id('rbBank'); if (be) be.textContent = money(to); done0(); } }, 350);
+  } catch (e) { console.warn('s4 cash', e); } }
+  let pend = 0; const done0 = () => { try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt: 0 } })); } catch (e) {} };
+  // the result screen is drawn into #rbMain; dressing (s4set2) rewrites the cell's children, so watch both the app class and its content
+  const watch = () => { const app = $id('rbApp'); if (!app) return setTimeout(watch, 500);
+    new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
+    new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); check(); };
+  watch();
+  window.TOPS_S4CASH = { active: () => S.on || !!pend, skip: () => S.end && S.end('api'), check, _reset: () => { seen = null; } };
 })();
 </script>
