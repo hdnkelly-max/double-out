@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796028951369";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796029400326";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -13021,7 +13021,7 @@ function lkSafe(){if(!lkProbe){lkProbe=document.createElement('div');lkProbe.sty
  function heroShot(look,name,tier,flight){const key=JSON.stringify([look,name,tier,!!RIG.ready,flight||'',window.TOPS_S3FLAG?[S3G,save.vlook||null]:0]);{const hit=heroCache.get(key);if(hit)return hit;}if(v3ShotQ('h',key,arguments))return '';let fig;try{fig=makeFigure(look,name,tier);}catch(e){return '';}if(fig&&fig.userData&&fig.userData.stand&&window.TOPS_V3FLAG){/* Q&D 22 Nov (EXP-IDLE 17:21): under v3 a figure built before the S3 rig file is in is the stand-in (the old grey human); it is never drawn or cached as the player: '' (every caller keeps its placeholder) and the game's avatar refresh (tops-avatars) asks again when the rig lands */try{disposeTree(fig);}catch(e){}window.__avPending=1;return '';}if(!fig.userData.rigged){if(window.TOPS_V3FLAG)window.__avPending=1;/* no rig at all yet: the avatar refresh asks again when one lands */return '';}
   fig.position.set(0,0,0);fig.rotation.y=0;stanceRigged(fig);pScene.add(fig);fig.updateWorldMatrix(true,true);
   let hy=1.6;if(fig.userData.B&&fig.userData.B.Head){const v=new T.Vector3();fig.userData.B.Head.getWorldPosition(v);hy=v.y;}
-  try{poseDarts(fig,0,new T.Vector3(.35,hy+.05,-2.4),false);fig.updateWorldMatrix(true,true);}catch(e){}
+  try{if(flight&&typeof flight==='object'&&flight.stand)standRigged(fig,'idle');else poseDarts(fig,0,new T.Vector3(.35,hy+.05,-2.4),false);fig.updateWorldMatrix(true,true);}catch(e){}/* S4 home (Producer 21:51): heroShot(look,name,tier,{stand:true}) = the rig's relaxed standing pose, no dart */
   const bg=pScene.background;pScene.background=null;const rc=pRim.color.getHex(),ri=pRim.intensity;pRim.color.setHex(RIM.hero[0]);pRim.intensity=RIM.on?RIM.hero[1]:0;
   {const v=window.__HCAM||[-1.25,.14,-1.4,-.16];const F=s3HeadFrame(fig,hy+.1);hCam.position.set(v[0]*F.f,F.c+(v[1]-.1)*F.f,v[2]*F.f);hCam.lookAt(0,F.c+(v[3]-.1)*F.f,0);}const FR79=v3Frame79(hCam,fig,true);const cc=renderer.getClearColor(new T.Color()),ca=renderer.getClearAlpha();renderer.setClearColor(0x000000,0);
   const V8=!!(fig.userData.s3rig&&fig.userData.s3rig.v3&&window.TOPS_HERO8!==0),SS=V8?2:1,RT=V8?(hRT2||(hRT2=new T.WebGLRenderTarget(HW*2,HH*2,{depthBuffer:true,encoding:window.GFX_LIN?T.sRGBEncoding:T.LinearEncoding}))):hRT;/* v3 hero/title portrait (Director audit: pale, washed out, jagged): rendered at 2x and downsampled (render targets have no MSAA), and no second gamma on an sRGB target (GFX_LIN) */
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.79';
+window.TOPS_VER='4.80';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -22871,11 +22871,20 @@ window.TC_FX = (function () {
       { const fw = new T3().subVectors(tgt, cam).normalize(), rt = new T3().crossVectors(fw, new T3(0, 1, 0)).normalize(), uv = new T3().crossVectors(rt, fw), d = new T3(0, 1.73, 0).sub(cam), z = d.dot(fw), th = Math.tan(fov * Math.PI / 360), as = innerWidth / innerHeight;
         if (z > .1) WK.anchor = { x: .5 + d.dot(rt) / z / (th * as) / 2, y: .5 - d.dot(uv) / z / th / 2 }; }
     }
+    /* S4 (Producer 21:51, Hayden: the walk-on is 'an odd angle'): the walk is ONE front three-quarter shot at eye level, set ahead of you on
+       your path so you walk toward the camera, about 35 degrees off your line, framing you in the upper two-thirds so the name strap at the
+       bottom stays clear; a slow push as you come. The oche beat (rear three-quarter, board in frame) is raised to eye level above. */
+    if (window.TOPS_S4FLAG) { if (k < WA) { const W = dir.clone().setY(0).normalize(), P = new T3(-W.z, 0, W.x), sg = P.dot(Sd) > 0 ? -1 : 1, q = k / WA;
+        cam = up(p0.clone().addScaledVector(W, 2.9 - q * .6).addScaledVector(P, sg * 1.35), 1.58); tgt = up(p0.clone().addScaledVector(W, .2), 1.22); fov = 44 - q * 3; }
+      else {   // at the oche: he turns to the board, so the camera stays in front of him (board side), eye level, a slow push for the hero hold
+        const q = Math.min(1, (k - WA) / (.9 - WA)), qe = q * q * (3 - 2 * q);
+        cam = up(WK.home.clone().addScaledVector(F, 2.5 - qe * .35).addScaledVector(Sd, -1.2 + qe * .15), 1.56); tgt = up(WK.home.clone().addScaledVector(F, .2), 1.24); fov = 44 - qe * 2;
+        WK.anchor = null; } }   /* the board is behind this camera: the walk-on effect plays at its default spot */
     // doc 76 (Director, for Experience): v3 walk-on cameras. TOPS_WALK76=1 (or ?walk76=1) pulls the tracking shot back: v3 heads are about
     // twice the old rig's, so today's tracking camera sits inside the head. =2 also cuts to a 0.55 s darts-in-hand insert at k .30-.42 (taken
     // from the start of the tracking beat, so the walk-on stays 4.8 s). v3 only; off or v2 = today's walk-on exactly.
     { const W76 = walk76();
-      if (W76 >= 1 && k >= .29 && k < WA) { cam = tgt.clone().add(cam.clone().sub(tgt).multiplyScalar(2.3)); cam.y = 1.25; tgt = tgt.clone(); tgt.y = 1.15; fov = 38; }
+      if (W76 >= 1 && k >= .29 && k < WA && !window.TOPS_S4FLAG) { cam = tgt.clone().add(cam.clone().sub(tgt).multiplyScalar(2.3)); cam.y = 1.25; tgt = tgt.clone(); tgt.y = 1.15; fov = 38; }
       const ins = W76 >= 2 && k >= .3 && k < .42 ? walkInsert(v.T, me, cam, (k - .3) / .12, k) : null;
       if (ins) { cam = ins.cam; tgt = ins.tgt; fov = ins.fov; } else { walkInsertEnd(WK); if (W76 >= 2) walkRaise(v.T, me, k, null); }
       WK.raiseK = W76 >= 2 ? k : null; WK.T = v.T; }
@@ -32385,8 +32394,8 @@ body.s4m #s4bug{display:block}
     /* Director's slot kit: the bare plate (painted if a paint is on) with the kit drawn over it; the baked plate until the kit file is in */
     const kp = IO !== 'ext' && window.TOPS_HSLOT && TOPS_HSLOT.plate ? TOPS_HSLOT.plate(id, tier) : null;
     const pl = kp ? kp.src : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
-    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), save.flight) || ''; } catch (e) {}
-    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), save.flight), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
+    let me = ''; try { V.preview(false); } catch (e) {} try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
+    if (!me) setTimeout(() => { try { const u = V.heroShot(save.look, save.name || 'You', (career().tier | 0), { stand: true, flight: save.flight || '' }), f = document.querySelector('.s4hh-me'); if (u && f) { f.src = u; f.hidden = false; } } catch (e) {} }, 900);
     const cards = cardsOwned(), tro = trophiesHtml(), msg = npc(); loadHot(id);
     /* Producer + ChatGPT (30 Nov, 9.2 plan, from Hayden's 'soft obvious clickable glow'): a 28 px marker beside each object (never over it)
        with a soft static warm glow behind it; a name beside the marker on your first two home visits (gone after 5 s or your first tap),
