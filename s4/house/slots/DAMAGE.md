@@ -1,43 +1,50 @@
-# Run-down houses: repair jobs (Hayden 30 Nov 18:49) · ChatGPT 8.8 SHIP
+# Run-down houses: repair jobs (Hayden 30 Nov 18:49, r3 19:01)
 
 Hayden: each house starts run-down and you pay to fix it before furniture goes in.
+Hayden r3 (19:01): "That fully fixed screenshot still shows corrugated iron as part of the walls." Fixed now means finished: lined, painted walls in one even colour, clean skirting, a clean ceiling, no rust, no stains.
 
 ## How it works
-- **One overlay per repair job.** Each job is one or more damage sprites (`lib/damage/*.webp`) laid over the clean room. Buying the job switches its overlay off, so the clean plate underneath never changes.
-- **Manifest:** `damage_jobs.json`, per stage. Each entry has `id`, `label`, `file`, `x`, `y`, `w` (plate fractions) and an anchor `a`:
-  - `floor`: feet at y, plus a contact shadow.
-  - `floor_flat`: centred, lying on the floor.
-  - `wall` / `ceil`: centred.
-  - `extra[]`: more sprites belonging to the same job.
-- **Draw order:** damage draws after the base plate and before every item slot. Wall patches never cover the board, card wall or trophy shelf.
-- **Grime** (`dm_grime`, "Deep clean") is a full-plate brown multiply layer: noise plus a vignette, at about 60% strength. Reference code: `tools/damage.py` `grime()`.
-- **Sheet:** `sheets/old-new-rundown-stage1.jpg`: run-down → half fixed → fully fixed → furnished.
+There are two layers, and each job switches one part of one of them.
+1. **Plate states (the room itself).** Stages 1 and 2 have two matched plates: the run-down plate and a finished plate rendered from the same camera (they line up within a pixel or two; the flat's was aligned with a SIFT affine fit). A job swaps one horizontal band of the room from run-down to finished, with a 6 px feathered seam on a beam or skirting line:
+   - Stage 1 bands: ceiling `0–.108`, walls `.108–.684`, floor `.684–1`.
+   - Stage 2 bands: ceiling `0–.132`, walls `.132–.735`.
+   - Manifest: `damage_jobs.json` → `plates`. Reference code: `tools/plates.py` `plate()`.
+2. **Damage overlays (sprites).** Rubbish, boxes, window boards, the floor hole, cobwebs, peel patches and the roof leak. Buying the job switches its overlay off. Manifest: `damage_jobs.json` → `jobs`. Anchors: `floor` (feet at y, contact shadow), `floor_flat`, `wall`, `ceil`, `corner_tr` (the web hangs down-left from x,y).
+
+Draw order: plate state, then paint, then damage overlays, then every item slot.
 
 ## Stage 1 (shack) jobs
-| Id | Job | What it removes |
+| Id | Job | What changes |
 |---|---|---|
-| dm_rubbish | Clear the rubbish | Two rubbish piles and two stacks of junk boxes |
-| dm_roof | Fix the roof leak | Ceiling hole and the drip bucket |
-| dm_window | Fix the broken window | Boards nailed over the window |
-| dm_floor | Replace broken floorboards | The hole and splinters |
-| dm_walls | Patch and paint the walls | Five peeling, stained patches |
-| dm_cobweb | Get rid of the cobwebs | Cobweb at the window |
+| dm_rubbish | Clear the rubbish | Two rubbish piles and two stacks of junk boxes go |
+| dm_roof | Fix the roof leak | Ceiling band swaps to the lined white ceiling; the brown stain, the drip and the bucket go |
+| dm_window | Fix the broken window | Boards come off the window |
+| dm_line | Line the walls | Rusty iron and patchy orange ply swap to clean primed lining, timber skirting and scotia |
+| dm_paint | Paint the walls | Needs dm_line. The player picks a paint option; it tints `paint/lining_shack.png` |
+| dm_floor | Replace broken floorboards | Hole goes; floor band swaps to the swept boards |
+| dm_cobweb | Get rid of the cobwebs | Web in the corner where the rafter meets the wall plate, clear of the board and cards |
 | dm_grime | Deep clean | The grime layer |
 
-Career's job list and prices: reconcile when they're posted. The ids above are placeholders Career can rename.
+**Paint maths:** observed = albedo × light. The lining is primed linen white (236,228,214), so the light is the finished plate ÷ primer, and the painted wall is paint × that light. Sun patches, the warm cast and the sheet joints stay. The sheet's bottom strip shows all five paint options.
 
-## Stages 2–4 (in `damage_jobs.json`)
-The same sprites, with fewer and lighter jobs per stage. Sheet: `sheets/rundown-stages-1-4.jpg`.
-- **Stage 2** (4 jobs): grime at 65%, walls, rubbish, cobwebs.
-- **Stage 3** (3 jobs): grime at 40%, walls, unpack the boxes.
-- **Stage 4** (2 jobs): unpack the boxes, touch up the paint.
+**Leak before lining:** if the roof is still leaking after the walls are lined, the drip runs down the new lining with a faint damp streak, and the bucket stays.
 
-## Drawing rules (from the ChatGPT P2s; `tools/damage.py`)
-- **Peel patches:** tone-matched to the wall under them (about 80% of the wall's average colour, shaded by the patch's own light), edge blurred 1.6 px, 88% alpha.
+## Stage 2 (flat)
+- **dm_ceiling** "Fix the ceiling" (new): the rusty tin and the missing panel swap to a finished white ceiling.
+- **dm_walls** also swaps the wall band to the stopped, evenly painted finish (raw sheet joints go).
+- Also dm_grime (65%), dm_rubbish, dm_cobweb.
+
+## Stages 3 and 4
+Their plates are already finished. Stage 3: grime 40%, walls, unpack the boxes. Stage 4: unpack the boxes, touch up the paint. Checked: all-jobs-done shows no leftover damage on any stage (`sheets/rundown-stages-1-4.jpg`, bottom row).
+
+## Drawing rules (`tools/damage.py`)
+- **Peel patches:** varied rotation and mirroring; stained plaster a shade darker than the wall under them; edges eroded and softened (2.2 px); a damp halo that fades into the wall, and a contact shadow under the lifted paint edge.
 - **Window boards:** a soft drop shadow (offset 6, 9 px; blur 5; 55% alpha).
-- **Grime:** sits in the corners and edges only, not over the whole room.
-- **Repeats:** mirror and rescale any repeated rubbish or box sprite (`flip: 1`).
-- **To do (next image batch):** the roof hole becomes bent, rusted tin, not crumbling plaster.
+- **Grime:** corners and edges only.
+- **Repeats:** mirror and rescale any repeated sprite.
 
-## Known limit
-The shack plate itself is painted run-down: rusty tin patches, a drip, a bucket. "Fully fixed" therefore still looks rough in places. The stage 1 style options (Kiwi bach, Garage man cave, rendering now) will give a clean fixed-up base.
+## Sheets
+- `sheets/old-new-rundown-stage1.jpg`: run-down → half fixed (rubbish, roof, window, walls lined) → fully fixed (painted Heritage Sage, floor, clean) → furnished, plus the five paint options.
+- `sheets/rundown-stages-1-4.jpg`: move-in day and all-jobs-done for stages 1–4.
+
+Career: the ids are placeholders; reconcile with the job list once it is posted.
