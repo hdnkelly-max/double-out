@@ -11,75 +11,87 @@
      "no": 145,
      "name": "The Funnel",
      "rarity": "common",
-     "art": "tn2_funnel.webp"
+     "art": "tn2_funnel.webp",
+     "id": "s4d_funnel"
     },
     {
      "no": 146,
      "name": "Department of Nose Beers",
      "rarity": "rare",
-     "art": "tn2_nosebeers.webp"
+     "art": "tn2_nosebeers.webp",
+     "id": "s4d_nosebeers"
     },
     {
      "no": 147,
      "name": "Boat Bumps",
      "rarity": "uncommon",
-     "art": "tn2_boatbumps.webp"
+     "art": "tn2_boatbumps.webp",
+     "id": "s4d_boatbumps"
     },
     {
      "no": 148,
      "name": "The Drugs Nostril",
      "rarity": "common",
-     "art": "tn2_nostril.webp"
+     "art": "tn2_nostril.webp",
+     "id": "s4d_nostril"
     },
     {
      "no": 149,
      "name": "Pinger Night",
      "rarity": "uncommon",
-     "art": "tn2_pinger.webp"
+     "art": "tn2_pinger.webp",
+     "id": "s4d_pinger"
     },
     {
      "no": 150,
      "name": "Dragon Breath",
      "rarity": "epic",
      "art": "tn2_dragon.webp",
-     "reward": "title:Seasoned the Dirt"
+     "reward": "title:Seasoned the Dirt",
+     "id": "s4d_dragon"
     },
     {
      "no": 151,
      "name": "The Insurance Claim",
      "rarity": "common",
-     "art": "tn2_insurance.webp"
+     "art": "tn2_insurance.webp",
+     "id": "s4d_kidstix"
     },
     {
      "no": 152,
      "name": "The Wizard Stick",
      "rarity": "uncommon",
-     "art": "tn2_wizard.webp"
+     "art": "tn2_wizard.webp",
+     "id": "s4d_wizard"
     },
     {
      "no": 153,
      "name": "Diplomatic Relations",
      "rarity": "common",
-     "art": "tn2_diplomatic.webp"
+     "art": "tn2_diplomatic.webp",
+     "id": "s4d_diplomacy"
     },
     {
      "no": 154,
      "name": "The Tactical Spew",
      "rarity": "common",
-     "art": "tn2_spew.webp"
+     "art": "tn2_spew.webp",
+     "id": "s4d_spew"
     },
     {
      "no": 155,
      "name": "The Recovery Ward",
      "rarity": "common",
-     "art": "tn2_recovery.webp"
+     "art": "tn2_recovery.webp",
+     "id": "s4d_ward"
     },
     {
      "no": 156,
      "name": "The 3am Nine-Darter",
      "rarity": "legendary",
      "art": "tn2_3am9.webp",
-     "reward": "title:Still Pending"
+     "reward": "title:Still Pending",
+     "id": "s4d_3am9"
     }
    ]
   },
@@ -92,76 +104,88 @@
      "no": 157,
      "name": "The Big Sesh",
      "rarity": "common",
-     "art": "bn_bigsesh.webp"
+     "art": "bn_bigsesh.webp",
+     "id": "s4n_sesh"
     },
     {
      "no": 158,
      "name": "3am Kebab",
      "rarity": "common",
-     "art": "bn_kebab.webp"
+     "art": "bn_kebab.webp",
+     "id": "s4n_kebab"
     },
     {
      "no": 159,
      "name": "Durry Break",
      "rarity": "common",
-     "art": "bn_durry.webp"
+     "art": "bn_durry.webp",
+     "id": "s4n_durry"
     },
     {
      "no": 160,
      "name": "Lost the Rent",
      "rarity": "common",
-     "art": "bn_lostrent.webp"
+     "art": "bn_lostrent.webp",
+     "id": "s4n_rent"
     },
     {
      "no": 161,
      "name": "The Multi",
      "rarity": "common",
-     "art": "bn_multi.webp"
+     "art": "bn_multi.webp",
+     "id": "s4n_multi"
     },
     {
      "no": 162,
      "name": "Walk of Shame",
      "rarity": "common",
-     "art": "bn_walkofshame.webp"
+     "art": "bn_walkofshame.webp",
+     "id": "s4n_shame"
     },
     {
      "no": 163,
      "name": "Tinnie House",
      "rarity": "uncommon",
-     "art": "bn_tinnie.webp"
+     "art": "bn_tinnie.webp",
+     "id": "s4n_tinnie"
     },
     {
      "no": 164,
      "name": "Ping Pong Pete",
      "rarity": "uncommon",
-     "art": "bn_pingpong.webp"
+     "art": "bn_pingpong.webp",
+     "id": "s4n_pingpong"
     },
     {
      "no": 165,
      "name": "Beer Bong Legend",
      "rarity": "uncommon",
-     "art": "bn_beerbong.webp"
+     "art": "bn_beerbong.webp",
+     "id": "s4n_bong"
     },
     {
      "no": 166,
      "name": "Green Room",
      "rarity": "rare",
      "art": "bn_greenroom.webp",
-     "reward": "title:Half-Mast"
+     "reward": "title:Half-Mast",
+     "id": "s4n_green"
     },
     {
      "no": 167,
      "name": "The Bathroom Queue",
      "rarity": "epic",
      "art": "bn_bathroom.webp",
-     "reward": "title:Next in Line"
+     "reward": "title:Next in Line",
+     "id": "s4n_queue"
     },
     {
      "no": 168,
      "name": "The Lock-In",
      "rarity": "legendary",
      "art": "bn_lockin.webp",
-     "reward": "title:After Hours"
+     "reward": "title:After Hours",
+     "id": "s4n_lockin"
     }
    ]
   },
@@ -174,75 +198,87 @@
      "no": 169,
      "name": "The Shack",
      "rarity": "common",
-     "art": "hm_shack.webp"
+     "art": "hm_shack.webp",
+     "id": "s4h_shack"
     },
     {
      "no": 170,
      "name": "Drip Bucket",
      "rarity": "common",
-     "art": "hm_drip.webp"
+     "art": "hm_drip.webp",
+     "id": "s4h_bucket"
     },
     {
      "no": 171,
      "name": "Cash Job",
      "rarity": "common",
-     "art": "hm_cashjob.webp"
+     "art": "hm_cashjob.webp",
+     "id": "s4h_cashjob"
     },
     {
      "no": 172,
      "name": "Fresh Coat",
      "rarity": "common",
-     "art": "hm_freshcoat.webp"
+     "art": "hm_freshcoat.webp",
+     "id": "s4h_coat"
     },
     {
      "no": 173,
      "name": "The Card Wall",
      "rarity": "common",
-     "art": "hm_cardwall.webp"
+     "art": "hm_cardwall.webp",
+     "id": "s4h_wall"
     },
     {
      "no": 174,
      "name": "Council Inspector",
      "rarity": "common",
-     "art": "hm_inspector.webp"
+     "art": "hm_inspector.webp",
+     "id": "s4h_council"
     },
     {
      "no": 175,
      "name": "First Board Up",
      "rarity": "uncommon",
-     "art": "hm_firstboard.webp"
+     "art": "hm_firstboard.webp",
+     "id": "s4h_boardup"
     },
     {
      "no": 176,
      "name": "Reno Blowout",
      "rarity": "uncommon",
-     "art": "hm_renoblowout.webp"
+     "art": "hm_renoblowout.webp",
+     "id": "s4h_blowout"
     },
     {
      "no": 177,
      "name": "The Trophy Shelf",
      "rarity": "uncommon",
-     "art": "hm_trophyshelf.webp"
+     "art": "hm_trophyshelf.webp",
+     "id": "s4h_shelf"
     },
     {
      "no": 178,
      "name": "Housewarming",
      "rarity": "rare",
-     "art": "hm_housewarming.webp"
+     "art": "hm_housewarming.webp",
+     "id": "s4h_warming"
     },
     {
      "no": 179,
      "name": "The Man Cave",
      "rarity": "epic",
      "art": "hm_mancave.webp",
-     "reward": "title:Man Cave"
+     "reward": "title:Man Cave",
+     "id": "s4h_mancave"
     },
     {
      "no": 180,
      "name": "The Mansion",
      "rarity": "legendary",
      "art": "hm_mansion.webp",
-     "reward": "title:Lord of the Manor"
+     "reward": "title:Lord of the Manor",
+     "id": "s4h_mansion"
     }
    ]
   },
@@ -255,75 +291,87 @@
      "no": 181,
      "name": "Dairy Dave",
      "rarity": "common",
-     "art": "td_dairydave.webp"
+     "art": "td_dairydave.webp",
+     "id": "s4t_dave"
     },
     {
      "no": 182,
      "name": "Golden Fry Gail",
      "rarity": "common",
-     "art": "td_gail.webp"
+     "art": "td_gail.webp",
+     "id": "s4t_gail"
     },
     {
      "no": 183,
      "name": "Postie Pat",
      "rarity": "common",
-     "art": "td_postie.webp"
+     "art": "td_postie.webp",
+     "id": "s4t_pat"
     },
     {
      "no": 184,
      "name": "Town Gossip",
      "rarity": "common",
-     "art": "td_gossip.webp"
+     "art": "td_gossip.webp",
+     "id": "s4t_gossip"
     },
     {
      "no": 185,
      "name": "The Ute Dog",
      "rarity": "common",
-     "art": "td_utedog.webp"
+     "art": "td_utedog.webp",
+     "id": "s4t_utedog"
     },
     {
      "no": 186,
      "name": "Prop Forward",
      "rarity": "common",
-     "art": "td_prop.webp"
+     "art": "td_prop.webp",
+     "id": "s4t_prop"
     },
     {
      "no": 187,
      "name": "Mack the Publican",
      "rarity": "uncommon",
-     "art": "td_mack.webp"
+     "art": "td_mack.webp",
+     "id": "s4t_mack"
     },
     {
      "no": 188,
      "name": "Barry the Bookie",
      "rarity": "uncommon",
-     "art": "td_bookie.webp"
+     "art": "td_bookie.webp",
+     "id": "s4t_barry"
     },
     {
      "no": 189,
      "name": "Moonbeam",
      "rarity": "uncommon",
-     "art": "td_moonbeam.webp"
+     "art": "td_moonbeam.webp",
+     "id": "s4t_moonbeam"
     },
     {
      "no": 190,
      "name": "The Mayor",
      "rarity": "rare",
-     "art": "td_mayor.webp"
+     "art": "td_mayor.webp",
+     "id": "s4t_mayor"
     },
     {
      "no": 191,
      "name": "The Local Hero",
      "rarity": "epic",
      "art": "td_localhero.webp",
-     "reward": "title:Local Hero"
+     "reward": "title:Local Hero",
+     "id": "s4t_hero"
     },
     {
      "no": 192,
      "name": "The Tūī",
      "rarity": "legendary",
      "art": "td_tui.webp",
-     "reward": "title:Tūī Downs Legend"
+     "reward": "title:Tūī Downs Legend",
+     "id": "s4t_tui"
     }
    ]
   },
@@ -336,75 +384,87 @@
      "no": 193,
      "name": "The Walk-On",
      "rarity": "common",
-     "art": "bs_walkon.webp"
+     "art": "bs_walkon.webp",
+     "id": "s4b_walkon"
     },
     {
      "no": 194,
      "name": "Fancy Dress Row",
      "rarity": "common",
-     "art": "bs_fancydress.webp"
+     "art": "bs_fancydress.webp",
+     "id": "s4b_fancy"
     },
     {
      "no": 195,
      "name": "Pyro",
      "rarity": "common",
-     "art": "bs_pyro.webp"
+     "art": "bs_pyro.webp",
+     "id": "s4b_pyro"
     },
     {
      "no": 196,
      "name": "The Kauri Cup",
      "rarity": "common",
-     "art": "bs_kauricup.webp"
+     "art": "bs_kauricup.webp",
+     "id": "s4b_kauri"
     },
     {
      "no": 197,
      "name": "Game Shot",
      "rarity": "common",
-     "art": "bs_gameshot.webp"
+     "art": "bs_gameshot.webp",
+     "id": "s4b_gameshot"
     },
     {
      "no": 198,
      "name": "The Score Bug",
      "rarity": "common",
-     "art": "bs_scorebug.webp"
+     "art": "bs_scorebug.webp",
+     "id": "s4b_scorebug"
     },
     {
      "no": 199,
      "name": "The MC",
      "rarity": "uncommon",
-     "art": "bs_mc.webp"
+     "art": "bs_mc.webp",
+     "id": "s4b_mc"
     },
     {
      "no": 200,
      "name": "Jonny Clayton",
      "rarity": "uncommon",
-     "art": "bs_clayton.webp"
+     "art": "bs_clayton.webp",
+     "id": "s4b_clayton"
     },
     {
      "no": 201,
      "name": "Nathan Aspinall",
      "rarity": "uncommon",
-     "art": "bs_aspinall.webp"
+     "art": "bs_aspinall.webp",
+     "id": "s4b_aspinall"
     },
     {
      "no": 202,
      "name": "Two-Hand Lift",
      "rarity": "rare",
-     "art": "bs_twohand.webp"
+     "art": "bs_twohand.webp",
+     "id": "s4b_twohand"
     },
     {
      "no": 203,
      "name": "Damon Heta",
      "rarity": "epic",
      "art": "bs_heta.webp",
-     "reward": "title:The Heat"
+     "reward": "title:The Heat",
+     "id": "s4b_heta"
     },
     {
      "no": 204,
      "name": "The Sid",
      "rarity": "legendary",
      "art": "bs_sid.webp",
-     "reward": "celebration:Gold confetti lift"
+     "reward": "celebration:Gold confetti lift",
+     "id": "s4b_sid"
     }
    ]
   }
