@@ -142,14 +142,14 @@
      the save; art not drawn yet (new dm_* ids, every ex_* id) keeps that view's jobs off until Director's art for the whole view lands.
      [id, area, name, price, art ids (default [id]), needs]  */
   const IN = {
-    shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 10],
-      ['dm_floor', 'floor', 'Replace broken floorboards', 30], ['dm_roof', 'ceiling', 'Fix the roof leak', 50], ['dm_line', 'walls', 'Line and paint the walls', 65, ['dm_line', 'dm_paint']]],
-    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 225],
+    shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 30],
+      ['dm_floor', 'floor', 'Replace broken floorboards', 40], ['dm_roof', 'ceiling', 'Fix the roof leak', 45], ['dm_line', 'walls', 'Line and paint the walls', 55, ['dm_line', 'dm_paint']]],
+    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 230],
       ['dm_floor', 'floor', 'Lift the stained carpet', 360], ['dm_walls', 'walls', 'Patch and paint the walls', 630]],
-    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 315], ['dm_window', 'window', 'Re-glaze the sash windows', 1650],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 320], ['dm_window', 'window', 'Re-glaze the sash windows', 1650],
       ['dm_floor', 'floor', 'Re-lay the lifted boards', 4350], ['dm_walls', 'walls', 'Patch and paint the walls', 6000]],
-    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 625], ['dm_walls', 'walls', 'Touch up the paint', 5000],
-      ['dm_power', 'power', 'Fit the light fittings', 8300]],
+    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 800], ['dm_walls', 'walls', 'Touch up the paint', 6450],
+      ['dm_power', 'power', 'Fit the light fittings', 10500]],
     lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 2250], ['dm_floor', 'floor', 'Polish the barn concrete', 18000],
       ['dm_power', 'power', 'Wire the barn', 30000]],
     beach: [['dm_boxes', 'clutter', 'Unpack the boxes', 500], ['dm_sand', 'clutter', 'Sweep out the sand', 3750], ['dm_glass', 'window', 'Fit the sea-view glazing', 30000],
@@ -162,20 +162,20 @@
      rundown plate to the bare one). Ids are Director's and Career's both (one list; Producer 20:03: Career's ids are the single source).
      Stage 1 has no rubbish job (the couch and chilly bin go with the repaint). Stages 5-7: Career's, until Director draws them. */
   const OUT = {
-    shack: [['ex_lawn', 'lawn', 'Mow the overgrown lawn', 10], ['ex_rubbish', 'yard', 'Clear the yard rubbish', 15], ['ex_path', 'path', 'Relay the path', 15],
-      ['ex_fence', 'fence', 'Fix the fence and letterbox', 30], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 40], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 50]],
-    flat: [['ex_rubbish', 'yard', 'Clear the bins and junk', 20], ['ex_path', 'path', 'Fix the front steps', 130], ['ex_fence', 'fence', 'Fix the side gate', 270],
-      ['ex_paint', 'facade', 'Scrape and paint the front', 795]],
-    villa: [['ex_rubbish', 'yard', 'Clear the yard rubbish', 70], ['ex_lawn', 'lawn', 'Tame the overgrown garden', 255], ['ex_path', 'path', 'Relay the path', 1500],
+    shack: [['ex_lawn', 'lawn', 'Mow the overgrown lawn', 15], ['ex_rubbish', 'yard', 'Clear the yard rubbish', 25], ['ex_path', 'path', 'Relay the path', 45],
+      ['ex_fence', 'fence', 'Fix the fence and letterbox', 35], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 40], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 50]],
+    flat: [['ex_rubbish', 'yard', 'Clear the bins and junk', 30], ['ex_path', 'path', 'Fix the front steps', 130], ['ex_fence', 'fence', 'Fix the side gate', 270],
+      ['ex_paint', 'facade', 'Scrape and paint the front', 800]],
+    villa: [['ex_rubbish', 'yard', 'Clear the yard rubbish', 110], ['ex_lawn', 'lawn', 'Tame the overgrown garden', 260], ['ex_path', 'path', 'Relay the path', 1500],
       ['ex_fence', 'fence', 'Rebuild the picket fence', 3300], ['ex_paint', 'facade', 'Strip the peeling weatherboards', 7650]],
-    bungalow: [['ex_lawn', 'lawn', 'Re-sow the patchy lawn', 1150], ['ex_path', 'path', 'Finish the path', 2100], ['ex_fence', 'fence', 'Finish the fence', 3450],
-      ['ex_paint', 'facade', 'Prep and paint the cladding', 9400]],
+    bungalow: [['ex_lawn', 'lawn', 'Re-sow the patchy lawn', 1500], ['ex_path', 'path', 'Finish the path', 2700], ['ex_fence', 'fence', 'Finish the fence', 4450],
+      ['ex_paint', 'facade', 'Prep and paint the cladding', 12000]],
     lifestyle: [['ex_lawn', 'lawn', 'Top the paddock', 1800], ['ex_path', 'path', 'Grade the driveway', 15000], ['ex_paint', 'facade', 'Prep the barn cladding', 22500],
       ['ex_fence', 'fence', 'Fix the farm fence', 27000]],
     beach: [['ex_rubbish', 'yard', 'Clear the driftwood', 1500], ['ex_fence', 'fence', 'Fix the dune fence', 24000], ['ex_path', 'path', 'Rebuild the boardwalk', 37500],
       ['ex_paint', 'facade', 'Wash and seal the salt-worn cladding', 52500]],
     mansion: [['ex_lawn', 'lawn', 'Finish the landscaped grounds', 3000], ['ex_fence', 'fence', 'Install the gated entrance', 60000], ['ex_path', 'path', 'Lay the sealed drive', 72000],
-      ['ex_paint', 'facade', 'Restore the stone frontage', 90300]]
+      ['ex_paint', 'facade', 'Restore the stone frontage', 90500]]
   };
   const REPAIRS = Object.fromEntries(Object.keys(IN).map(sid => [sid, IN[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'inside']).concat(OUT[sid].map(x => [x[0], x[1], x[2], x[3], x[4] || [x[0]], x[5] || null, 'outside']))]));
   const JOB = {}; Object.entries(REPAIRS).forEach(([sid, L]) => L.forEach(([id, area, n, price, art, needs, view]) => { JOB[sid + '/' + id] = Object.freeze({ id, stage: sid, area, n, price, art: Object.freeze(art.slice()), needs, view }); }));
