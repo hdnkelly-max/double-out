@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796021913393";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796022639584";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15067,7 +15067,7 @@ function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per ma
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
 window.C3={pending:()=>!!pre,s3MatchXP,s3CatchUp,/* ENG-RESET: a reward card still to show (its achievement payout runs when it opens) */conList,poolLive,makePool,_poolAfter:(m,L)=>poolAfter(m,L||[]),gainLevels,lvNeed,rewardAt,V3,fillContracts,renderPlay,rIco,lvFlights,showRewardTest:p=>{pre=p;showReward();}};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>
 /* ===== v0.3: pressure moments + multiplayer live view (separate file so it merges cleanly) ===== */
 (function(){
@@ -15179,7 +15179,7 @@ const _pp=renderProPicker;renderProPicker=function(){const r=_pp.apply(this,argu
  [...host.children].forEach(b=>b.onclick=()=>{save.mpSway=b.dataset.id;persist();renderProPicker();try{mpTrack();}catch(e){}});const sel=$('mpSwSel');if(sel)sel.textContent='· '+({eight:'Set A',pend:'Set B',pump:'Set C',lazy:'Set D'})[cur];}catch(e){}return r;};
 const _meta=mpMeta;mpMeta=function(){const m=_meta.apply(this,arguments);m.sway=save.mpSway||'eight';return m;};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <style id="v03-sway">
 .swsvg{display:block}.swsvg .sw-p{fill:none;stroke:#C6F36B;stroke-width:2.2;stroke-linecap:round;opacity:.55}.swsvg .sw-c{fill:none;stroke:#EDECE5;stroke-width:1.2;opacity:.6}.swsvg .sw-dot{fill:#C6F36B;filter:drop-shadow(0 0 3px rgba(198,243,107,.8))}
 .swtag{display:flex;width:max-content;align-items:center;gap:6px;margin-top:6px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(16,25,26,.6);border:1px solid rgba(237,236,229,.12)}
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.60';
+window.TOPS_VER='4.61';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17662,7 +17662,7 @@ if(typeof V!=='undefined'&&V&&typeof V.frame==='function'){const vf2=V.frame;V.f
 if(typeof beginMatch==='function'){const bm2=beginMatch;beginMatch=function(){const r=bm2.apply(this,arguments);try{slowRun=0;slowFired=false;const t=now();hDue=[{w:'start',at:t+1000},{w:'5s',at:t+5000}];}catch(e){}return r;};}
 window.TOPS_LOG={log,events,slow:(it)=>slow(it),_car6:()=>({progLen,fails,thumbN,h1:!!h1,hDue:hDue.length,board:!!boardFace}),_health:()=>{hDue=[{w:'5s',at:0}];},_tick:t=>frameTick(t),res,row,retry,incident,upload,queue:qGet,_keep:keep,get dropped(){return dropped;},get failures(){return {n:failN,last:lastFail};},_brk:()=>({atBreak:atBreak.length,held:held.size,brkIn:brkUntil-Date.now(),inMatch,quiet:quiet(),pend:!!pendBuild}),_err:()=>({errUps,timer:!!errTimer,dirty,lastErrUp,inflight:inflight.size,q:qGet().map(r=>r.reason)}),sid:SID,page:PAGE};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
+</script>
 <script>
 (function(){
 // ===== v15 · CAR-S (Overseer 07:16 / 07:20, 13 Nov): nobody loses a career to "Start a new career" =====
@@ -18283,7 +18283,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     const r=_bmt.apply(this,arguments);try{const s=SS();if(s)s.tune=snap;}catch(e){}return r;};}
   window.TOPS_BESTLEG=BESTLEG;window.TOPS_HISTORY=HISTORY;
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
 <script>/* S4 FACES (Director, docs 99/100/102, branch dir-s4-faces). GENERATED by Director tools/s4faces/mkdata.py from
    s4/cast/facekit/recipes50.json (all 50 S4 cast, blind test 8.8) and s4/pros/pros_s4.json r5 (16 pros, 8.6).
    Behind the S4 test flag (?s4=1, kept in tops_s4): without it TOPS_FACEKIT is never set and every head builds as before.
@@ -23726,7 +23726,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.75)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.74)</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
@@ -24762,7 +24762,7 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     _snap: snap, _seen: seenGet
   };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <style>/* generated by rb/gen-lime.js · old lime accents → v9.1 colours (html.rb-on only) */
 html.rb-on #hub.c3 .ttbl tr.you td,html.rb-on #hub.c3 .tbl .you{background:rgba(215,35,45,.12)!important}
 html.rb-on #hub.c3 table.lt tr.you td{background:rgba(215,35,45,.12)!important}
@@ -25907,7 +25907,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   window.TOPS_RB = { open, close, render, model, showResult, pickUnlock, shirtImg, recolour, fixReward, myShirt, meFem, v3Lk, lkFig, lkInfo: () => { const w = $id('rbLkFig'), u = w && w.querySelector('img').src, m = u && lkTop[u]; if (!w || w.hidden || !m) return null; const H = parseFloat(w.style.height); return { head: Math.round(parseFloat(w.style.top) + m[0] * H), H, u }; } };
 })();
 ;try { if (window.TOPS_PRE) TOPS_PRE.ready(window.TOPS_REBRAND !== false); } catch (e) {}   // EXP-OLDOUT: the new look is installed (or off); only reached if the block above didn't throw
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.79)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* S4 hub redesign (Experience wip/s4/hub, ChatGPT 9.4), behind the S4 flag: everything is under #rbApp.s4h, which only rb/s4hub.js sets.
    One system with the match screen's TV score bug: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one
@@ -27737,7 +27737,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
     dbg: (() => { try { const Q = q(), me = CER.me, B = me && me.userData.B; return { me: me ? r2(me.position) : null, head: B && B.Head ? r2(B.Head.getWorldPosition(new T.Vector3())) : null, cam: r2(Q.camera.position), fov: +Q.camera.fov.toFixed(1), st: !!CER.stage, tr: CER.stage ? r2(CER.stage.trophy.getWorldPosition(new T.Vector3())) : null, act: CER.act ? CER.act.getClip().name + '@' + CER.act.time.toFixed(2) : null, hooked: !!(Q.renderer && Q.renderer.__s4), pyro: CER.pyro ? (() => { const Z = CER.pyro.geometry.attributes.size.array; let n = 0, i0 = -1; for (let i = 0; i < Z.length; i++) if (Z[i] > 0) { n++; if (i0 < 0) i0 = i; } return { n, k: Math.round(CER.pyro.material.uniforms.k.value), p0: i0 >= 0 ? Array.from(CER.pyro.geometry.attributes.position.array.slice(i0 * 3, i0 * 3 + 3)).map(x => +x.toFixed(2)) : null, inScene: !!CER.pyro.parent }; })() : null }; } catch (e) { return String(e.message); } })() } : { idle: true, last: API._last || null, stage: !!STAGE };
   API.wall = wall; API.skip = skip; API._cfg = LV; API._slot = SLOT; API._POSE = POSE;
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <script>// Music (Engine): the menus play the venue's own track. Six original tracks, one per venue, made in code (tools/music/gen.py,
 // ours outright): your Circuit level's venue first, then the other five in a fresh shuffle, round and round. Replaces Lee's
 // two-track menu loop (v09 stands down while TOPS_MUSIC is set). On for everyone; its own switch is tops_music ('0' = off:
@@ -28175,7 +28175,7 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
   window.TOPS_WALKON_API = { parseLink, toSecs, SONGS, MOODS, STYLE, moodOf, openWalk, walkStart, walkStop, enc: encWalk, _el: el,
     state: () => ({ on: !!W.el, mode: W.mode, fb: W.fb, why: W.why, ms: W.t0 ? Math.round(performance.now() - W.t0) : null, yt: !!W.p, src: MP.el && MP.el.src, paused: !MP.el || MP.el.paused, vol: MP.el ? +MP.el.volume.toFixed(2) : 0, t: MP.el ? +MP.el.currentTime.toFixed(1) : 0 }) };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <script>// Tūī Downs: the street (S4, behind ?s4=1). GENERATED by tools/town/build.py from Director's town art and
 // Experience's town layer: edit those sources (or tools/town/patch_engine.py), not this file.
 (function(){if(!(window.TOPS_S4FLAG||(function(){try{const q=new URLSearchParams(location.search).get("s4");return q==="1"||(q!=="0"&&localStorage.getItem("tops_s4")==="1")}catch(e){return false}})()))return;
@@ -28819,7 +28819,7 @@ function walkIn(o){hideSheet();dock.classList.add('off');G.inside='walk';G.opp=o
   let hs=0;for(const c of o.f)hs=(hs*31+c.charCodeAt(0))>>>0;const me=API.me();
   $('walkBox').innerHTML=`<div class="sledge">${SLEDGE[hs%SLEDGE.length]}<small>${esc(o.f)}</small></div><div class="chalk"><div class="k"><span>${VN[HV]} · ${esc(t.t)}</span><span>${esc(o.round||('Wk '+ST.week))}</span></div>
     <div class="vs"><div>${me?`<img alt="" src="${me}">`:`<img alt="" src="${im('h_me')}">`}<b>${esc(API.name)}</b><small>${esc(ST.levelShort)}</small></div><span class="v">v</span><div>${o.img?`<img alt="" src="${o.img}">`:'<span class="ph"></span>'}<b>${esc(o.n)}</b><small>${o.a} avg</small></div></div></div>
-    <button class="btn2" data-a="oche">Step up to the oche<small>${esc(o.fmt)}</small></button><button class="gh" data-a="walkback" style="border-color:#55575f">Back to the street</button>`;
+    <button class="btn2" data-a="oche">Step up to the oche<small>${esc(o.fmt)}</small></button><button class="gh" data-a="walkback" style="border-color:#55575f">${API.home?'Back home':'Back to the street'}</button>`;
   wi.classList.add('on')}
 function enter(){const r=API.book();if(!r||!r.ok){toast((r&&r.why)||'Could not enter');return}
   ST=API.week2()||ST;setHud();try{refreshBcn()}catch(e){}if(!r.opp){toast('Entered. The Circuit has your draw.');API.menus();return}walkIn(r.opp)}
@@ -28848,6 +28848,7 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)ret
   else if(a==='pie')toast(PIES[feedN++%PIES.length]);
   else if(a==='sponsor')API.sponsor();
   else if(a==='sponsorinfo'){const sp=API.T.sponsorState();toast(sp&&sp.cur?`Anika: “${sp.cur.brand} are happy. Keep winning.”`:sp&&sp.next?`Anika: “${sp.next.brand} back ${sp.next.lvl} players. Get there and we’ll talk.”`:'Anika: “Nothing on the table yet.”')}
+  else if(a==='walkback'&&API.home){API.home();}
   else if(a==='walkback'){$('walkin').classList.remove('on');G.inside=null;G.dismissed=G.near;hideSheet();ST=API.week2()||ST;setHud()}});
 function leave(){G.inside=null;fade.classList.remove('on');G.dismissed=G.near;hideSheet()}
 let toastT=0;function toast(t){const el=$('toast');el.firstChild.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
@@ -29158,7 +29159,8 @@ window.TOPS_TOWN_SCENE={mount};
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
     const bk = TW().back() || (at ? { v: at, line: '' } : null);
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
-      me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
+      me: () => portrait(save.look, save.name, w.level), get name() { return save.name || 'You'; },   /* read when drawn (Hayden 17:50: the card said YOU) */
+      home: TOWN_ON ? null : () => { close('home'); try { TOPS_RB.open('home'); } catch (e) {} },   /* the street is hidden: 'Back home' goes to the house hub */
       T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: wk, book: () => TW().go(w.tonight.v, 'book'), play: () => TW().go(w.tonight.v, 'play'), tab: () => window.TOPS_TAB || null, menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
       practice: () => { close('menus'); try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} },
       reopen: at => { close('home'); setTimeout(() => open('home', at), 0); },
@@ -30978,7 +30980,7 @@ body.s4m #s4bug{display:block}
 
   window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape, exhShape };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
+</script>
 <style>/* S4 first run: the welcome for a new player, the creator's step chip (the street's styles live in tc/s4first.js, inside its shadow root) */
 .s3-wel.s4w.s4fr-wel .s3-welart{background-position:center 40%!important}
 .s3-wel.s4w.s4fr-wel h2{font-size:56px!important;margin:12px 0 14px!important}
@@ -31051,7 +31053,7 @@ body.s4m #s4bug{display:block}
    If the street can't open (no WebGL, no week), the game's own chat screen runs as before. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();   /* Career's launch build decides (TOPS_LAUNCH.s4) */
   if (!FLAG) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -31315,7 +31317,7 @@ body.s4m #s4bug{display:block}
 
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* House hub slot renderer + Customise/Renovation sheet (tc/s4homeslots.js). All layer boxes are % of the plate. */
 #rbApp .s4hs-lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #rbApp .s4hs-it{position:absolute;display:block;box-sizing:border-box}
@@ -31428,6 +31430,65 @@ body.s4m #s4bug{display:block}
 #rbApp .s4hs-kart.nw{animation:s4hsNw 1.6s ease-out .5s 1 both}
 @keyframes s4hsNw{0%{box-shadow:0 0 0 0 rgba(255,214,150,0)}35%{box-shadow:0 0 0 2px rgba(255,226,172,.9),0 0 14px 4px rgba(255,214,150,.55)}100%{box-shadow:0 0 0 0 rgba(255,214,150,0)}}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hs-kart.nw{animation:none}}
+
+/* one chip row (Hayden 18:30): groups with the open group's slots inline after it */
+#rbApp .s4hs-sh .gp.one{position:relative;align-items:center;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#rbApp .s4hs-sh .gp.one .sl{display:inline-flex;flex:none;gap:6px;margin:0 2px;padding:0 6px 0 4px;border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14);overflow:visible;-webkit-mask-image:none;mask-image:none}
+#rbApp .s4hs-sh .hs-ln.pvl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp .s4hs-sh .gp.one .sl button{min-height:40px;font-size:12.5px;border-color:transparent;background:#0f1013;color:#d6d7db}
+#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{background:#0f1013;border-color:#EBD3A3;color:#FFF4DF}
+
+/* ---------- move-in repairs: placeholder damage (Director's overlays replace these), the wipe, the meter, the stamp ---------- */
+#rbApp .s4hs-dmg{position:absolute;pointer-events:none}
+#rbApp img.s4hs-dmg{object-fit:fill}
+#rbApp .s4hs-dmg i{position:absolute;display:block}
+/* clutter: boxes, a bottle, a tyre on the floor */
+#rbApp .s4hs-dmg.a-clutter .bx1{left:4%;bottom:0;width:46%;height:52%;background:linear-gradient(#8a6a44,#5e4529);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 4px 6px rgba(0,0,0,.45);transform:rotate(-4deg)}
+#rbApp .s4hs-dmg.a-clutter .bx2{left:30%;bottom:42%;width:34%;height:36%;background:linear-gradient(#a07d52,#6f5232);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);transform:rotate(7deg)}
+#rbApp .s4hs-dmg.a-clutter .bt{left:66%;bottom:2%;width:9%;height:46%;background:linear-gradient(90deg,#2f5a2e,#4f8a4c 45%,#2a4f29);border-radius:40% 40% 18% 18%/22% 22% 8% 8%;transform:rotate(18deg)}
+#rbApp .s4hs-dmg.a-clutter .ty{left:70%;bottom:0;width:30%;height:42%;border-radius:50%;border:5px solid #1b1b1d;box-shadow:0 3px 5px rgba(0,0,0,.5)}
+/* walls: peeling patches, a stain, a punched hole */
+#rbApp .s4hs-dmg.a-walls i{border-radius:46% 54% 38% 62%/52% 44% 56% 48%;mix-blend-mode:multiply}
+#rbApp .s4hs-dmg.a-walls .p1{left:6%;top:10%;width:20%;height:34%;background:radial-gradient(closest-side,rgba(120,96,70,.7),rgba(120,96,70,.35) 70%,transparent)}
+#rbApp .s4hs-dmg.a-walls .p2{left:74%;top:52%;width:16%;height:30%;background:radial-gradient(closest-side,rgba(96,82,60,.75),rgba(96,82,60,.3) 72%,transparent)}
+#rbApp .s4hs-dmg.a-walls .p3{left:40%;top:70%;width:12%;height:22%;background:radial-gradient(closest-side,rgba(40,30,24,.85),rgba(40,30,24,.5) 55%,transparent)}
+#rbApp .s4hs-dmg.a-walls .st{left:58%;top:0;width:10%;height:60%;background:linear-gradient(rgba(110,90,50,.5),rgba(110,90,50,.15) 70%,transparent);border-radius:40%}
+/* floor: two holes and a plank */
+#rbApp .s4hs-dmg.a-floor .h1,#rbApp .s4hs-dmg.a-floor .h2{background:radial-gradient(closest-side,#0b0806,#1d140e 60%,rgba(29,20,14,.4) 82%,transparent);border-radius:50%}
+#rbApp .s4hs-dmg.a-floor .h1{left:6%;top:14%;width:34%;height:70%}
+#rbApp .s4hs-dmg.a-floor .h2{left:58%;top:22%;width:28%;height:58%}
+#rbApp .s4hs-dmg.a-floor .pk{left:52%;top:36%;width:42%;height:18%;background:linear-gradient(#a8835a,#7a5a39);transform:rotate(-6deg);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+/* window: cracks and a bin bag taped over a pane */
+#rbApp .s4hs-dmg.a-window .c1,#rbApp .s4hs-dmg.a-window .c2{height:2px;background:rgba(240,240,240,.85);box-shadow:0 0 2px rgba(0,0,0,.5);transform-origin:0 50%}
+#rbApp .s4hs-dmg.a-window .c1{left:20%;top:30%;width:52%;transform:rotate(28deg)}
+#rbApp .s4hs-dmg.a-window .c2{left:26%;top:44%;width:40%;transform:rotate(-34deg)}
+#rbApp .s4hs-dmg.a-window .bag{left:52%;top:52%;width:40%;height:40%;background:linear-gradient(135deg,#141416,#2a2a2e 55%,#121214);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(200,190,160,.6)}
+/* ceiling: a hole with a light shaft and a drip bucket */
+#rbApp .s4hs-dmg.a-ceiling .hole{left:18%;top:0;width:64%;height:9%;background:radial-gradient(closest-side,#f6f0d8,#bfb59a 40%,rgba(30,22,16,.9) 70%,transparent);border-radius:50%}
+#rbApp .s4hs-dmg.a-ceiling .shaft{left:20%;top:4%;width:60%;height:84%;background:linear-gradient(rgba(255,244,210,.42),rgba(255,244,210,.12) 70%,transparent);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);mix-blend-mode:screen}
+#rbApp .s4hs-dmg.a-ceiling .bucket{left:30%;bottom:0;width:40%;height:9%;background:linear-gradient(90deg,#4b5560,#8a96a2 45%,#3a4249);border-radius:2px 2px 6px 6px;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+/* power: the room dims, a bare bulb on flex */
+#rbApp .s4hs-dmg.a-power .tint{inset:0;background:rgba(8,10,24,.34)}
+#rbApp .s4hs-dmg.a-power .flex{top:0;width:2px;height:22%;background:#151515}
+#rbApp .s4hs-dmg.a-power .flex::after{content:'';position:absolute;left:-5px;bottom:-12px;width:12px;height:14px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 40% 40%,#f2eed9,#b9b39a 60%,#7f7a66)}
+/* the wipe: cleared left to right with a little dust (reduced motion: removed at once) */
+#rbApp .s4hs-dmg.wipe{animation:s4hsWipe .8s cubic-bezier(.4,.1,.3,1) both}
+#rbApp .s4hs-dmg.wipe::after{content:'';position:absolute;inset:-6%;background:radial-gradient(closest-side,rgba(255,244,220,.75),transparent);animation:s4hsDust .8s ease-out both}
+@keyframes s4hsWipe{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes s4hsDust{0%{opacity:0;transform:scale(.6)}40%{opacity:.9}100%{opacity:0;transform:scale(1.3)}}
+#rbApp .s4hs-stamp{position:absolute;left:50%;top:32%;z-index:6;transform:translate(-50%,-50%) rotate(-8deg);padding:8px 18px;border:3px solid #e9c46a;border-radius:8px;color:#e9c46a;font:400 40px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,11,14,.55);animation:s4hsStamp 2.4s ease-out both;pointer-events:none}
+@keyframes s4hsStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hs-dmg.wipe,#rbApp .s4hs-dmg.wipe::after,#rbApp .s4hs-stamp{animation:none}}
+/* the Repairs tab */
+#rbApp .s4hs-sh .tb.three [data-tb]{letter-spacing:.06em;font-size:11.5px}
+#rbApp .s4hs-sh .hs-cond{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:2px 0 8px;font:700 12px/1.2 Inter,system-ui,sans-serif;color:#d6d7db}
+#rbApp .s4hs-sh .hs-cond b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#fff}
+#rbApp .s4hs-sh .hs-cond span{height:8px;border-radius:4px;background:#2a2d34;overflow:hidden}
+#rbApp .s4hs-sh .hs-cond span i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#e9c46a);border-radius:4px;transition:width .5s}
+#rbApp .s4hs-sh .hs-cond small{color:#a3a6ad;font-size:11px}
+#rbApp .s4hs-sh .hs-job .sw.ic{display:grid;place-items:center;font-size:24px;line-height:1}
+#rbApp .s4hs-sh .hs-job.hs-done{opacity:.55}
+#rbApp .s4hs-sh .hs-ok{margin:12px 0;color:#d6d7db;font:600 14px/1.4 Inter,system-ui,sans-serif}
 </style>
 <script>/* House hub, small upgrades (Producer 11:47, Hayden priority, agreed with ChatGPT): a SLOT RENDERER over the stage plate, HTML/CSS only.
    Layers, back to front, all in % of the plate (so they ride the room's cover crop like the markers):
@@ -31447,7 +31508,7 @@ body.s4m #s4bug{display:block}
    (reduced motion: an instant swap); the big reveal stays for structural stages (Renovation). */
 (function () {
   'use strict';
-  const FLAG = (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();   /* Career's launch build decides (TOPS_LAUNCH.s4) */
   if (!FLAG || !window.TOPS_HOME) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -31466,7 +31527,16 @@ body.s4m #s4bug{display:block}
     ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
-  const groups = () => KIT ? GROUPS_KIT : GROUPS;
+  /* Hayden 19:18: the outside gets its own layer set (same system, one saved house state). Seams, so Career's exterior catalogue and Director's
+     exterior manifest drop in: catalogue items with these slot ids are outside items; KIT.ext = { stages: [{ id, <slot>: {x,y,w} ... }] } with
+     library entries carrying view: 'ext'; damage overlays home_dmgx_<stage>_<job>.webp; TOPS_HOME.repairs(c, { view: 'ext' }) for the outside
+     jobs. Until outside items exist, Upgrade from the Outside view goes Inside (s4house.js). */
+  const GROUPS_EXT = [['front', 'Front', [['ext_colour', 'House colour'], ['ext_door', 'Front door'], ['ext_fence', 'Fence & gate'], ['ext_letterbox', 'Letterbox']]],
+    ['garden', 'Garden', [['ext_plants', 'Plants'], ['ext_path', 'Path']]],
+    ['porch', 'Porch', [['ext_porch', 'Porch furniture'], ['ext_light', 'Outdoor lights'], ['ext_flag', 'Flag or sign']]]];
+  const EXT_SLOTS = new Set(GROUPS_EXT.flatMap(g => g[2].map(x => x[0])));
+  const extReady = () => { try { return allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
+  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : KIT ? GROUPS_KIT : GROUPS;
   const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
   // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
   const PH = [
@@ -31508,7 +31578,7 @@ body.s4m #s4bug{display:block}
      surround disc fit, plant heights in metres, contact shadows, glow and the luminance-keeping paint (done once on a canvas per stage and
      colour, in the hub only, never in a match). Until the file loads the room shows its baked plate. */
   let KIT = null, KITW = 0; const KD = 's3/town/art/home/slots/';
-  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
+  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; repairArt(); try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
   // the hub has one card wall and one trophy unit at every stage (Director's defaults leave them off the bare plates): the plainest of each
   const ENGINE_DEF = { cards: 'frame_matte_black', trophy: 'trophy_timber_shelf' };
   // the starting frames' own name (Producer 30 Nov): not 'Matte Black', which read as Career's stage-2 'Matte black frames'
@@ -31521,6 +31591,37 @@ body.s4m #s4bug{display:block}
   const kitOf = (eq, sl) => { const e = eq[sl]; if (!e) return null; const i = itemOf(e), k = i ? i.kit || i.id : e; return KIT && KIT.lib[k] ? [k, KIT.lib[k]] : null; };
   // where a trophy/deco unit goes (fractions of the plate): w capped by the stage's w_max; a floor-standing unit stands at floor_x on the
   //  floor line (plant_floor.y), else it's centred on the wall anchor
+  /* ---------- move-in repairs (Hayden via Producer 18:58; Career's tc/home.js 363f85eb: repairs / repair / condition / gateOf / nextWork) ----------
+     Each open job of the stage you live in draws a damage overlay ABOVE the plate and BELOW every kit item (owned things are never hidden).
+     Director's overlays (home_dmg_<stage>_<job>.webp in the kit's 'damage' list) replace these placeholders as they land; until then each
+     area has a drawn placeholder so the jobs can go live in the Season 4 preview. Fixing a job wipes its overlay off (before/after). */
+  const HREP = () => (H && typeof H.repairs === 'function') ? H : null;
+  const DMG = () => (KIT && KIT.damage) || {};   // { 'sh_rubbish': 'dmg/home_dmg_shack_sh_rubbish.webp', ... } once Director's art is in the kit
+  function repairArt() { const R = HREP(); if (!R || !R.setRepairArt || !R.REPAIRS) return; const m = {};
+    Object.entries(R.REPAIRS).forEach(([sid, L]) => { m[sid] = { classic: L.map(x => x[0]) }; });   /* every job has an overlay: Director's file or the placeholder */
+    try { R.setRepairArt(m); } catch (e) {} }
+  const hasRepairs = () => { const R = HREP(); try { return !!(R && R.condition(career()).total); } catch (e) { return false; } };
+  const openRepairs = () => { const R = HREP(); if (!R) return []; try { return R.repairs(career(), { tonight: tonightCost() }).filter(x => !x.done); } catch (e) { return []; } };
+  const tonightCost = () => { try { const t = window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight && TOPS_S4HOUSE.tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } };
+  const BAND = { floor: 'rug', clutter: 'rug', walls: 'paint', window: 'paint', power: 'light', ceiling: 'ceiling' };
+  // the placeholder for one job's area, in plate fractions (window = the paint mask's window cut; floor where a rug or mat will cover it)
+  function dmgPlace(st, job, z) { const f = DMG()[job.id];
+    if (f) return `<img class="s4hs-dmg" data-job="${job.id}" alt="" decoding="async" src="${asset(KD + f)}" style="left:0;top:0;width:100%;height:100%;z-index:${z}">`;
+    const rug = st.rug || { x: .5, y: .82, w: .5 }, b = st.board || { x: .43, y: .32, d: .13 }, win = [.13, .14, .345, .53];
+    const box = (x, y, w, h, inner, extra) => `<span class="s4hs-dmg ph a-${job.area}" data-job="${job.id}" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(h)};z-index:${z}${extra || ''}">${inner || ''}</span>`;
+    switch (job.area) {
+      case 'clutter': return box(rug.x - rug.w * .62, rug.y - .2, .2, .19, '<i class="bx1"></i><i class="bx2"></i><i class="bt"></i><i class="ty"></i>');
+      case 'walls': return box(.18, .2, .64, .32, '<i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="st"></i>');
+      case 'floor': return box(rug.x - rug.w * .3, rug.y - .05, rug.w * .6, .1, '<i class="h1"></i><i class="h2"></i><i class="pk"></i>');
+      case 'window': return box(win[0], win[1], win[2] - win[0], win[3] - win[1], '<i class="c1"></i><i class="c2"></i><i class="bag"></i>');
+      case 'ceiling': return box(.55, 0, .14, .9, '<i class="hole"></i><i class="shaft"></i><i class="bucket"></i>');
+      case 'power': return box(0, 0, 1, 1, '<i class="tint"></i><i class="flex" style="left:' + P(b.x + .2) + '"></i>');
+    } return ''; }
+  function dmgLayers(st) { return openRepairs().map((j, i) => dmgPlace(st, j, j.area === 'power' ? 8 : 5 + (i % 3))).join(''); }
+  // the wipe: the fixed job's overlay is cleared left to right with a little dust, then removed (reduced motion: gone at once)
+  function stamp() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
+  function wipe(jobId) { const e = document.querySelector(`#rbApp .s4hs-dmg[data-job="${jobId}"]`); if (!e) return; if (still()) { e.remove(); return; }
+    const c = e.cloneNode(true); c.classList.add('wipe'); e.replaceWith(c); setTimeout(() => { try { c.remove(); } catch (x) {} }, 900); }
   function unitBox(st, sl, v) { const r = 1280 / 853, a = st[sl], w = Math.min(v.w || a.w, a.w_max || 9), h = w * r * v.size[1] / v.size[0];
     if (v.floor && st.plant_floor) { const fx = a.floor_x != null ? a.floor_x : a.x; return { x0: fx - w / 2, y0: st.plant_floor.y - h, w, h, floor: 1, fx, fy: st.plant_floor.y }; }
     return { x0: a.x - w / 2, y0: a.y - h / 2, w, h }; }
@@ -31604,7 +31705,7 @@ body.s4m #s4bug{display:block}
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
-    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const r = TOPS_HOME.buyCosmetic(career(), it.id); try { persist(); } catch (e) {} return r; }   // Career's
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { wipe(g.id); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
     if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
@@ -31661,6 +31762,7 @@ body.s4m #s4bug{display:block}
     const g = st.grade, gid = 's4hsG' + t, gf = g ? `url(#${gid})` : '', out = [];
     const fx = sl => prev && prev.fx && prev.slot === sl ? ' fx' : '';
     const lib = sl => kitOf(eq, sl);
+    if (t === tierNow()) out.push(dmgLayers(st));   /* move-in damage: above the plate, below every item */
     let x;
     if ((x = lib('rug'))) { const [k, v] = x, a = st.rug, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.rug || 10) - 1), kimg('s4hs-rug' + fx('rug'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.rug || 10, [gf, `drop-shadow(0 ${Q(.004 / R)} ${Q(.004)} ${SHC}.45))`].join(' '))); }
     if ((x = lib('oche'))) { const [k, v] = x, a = st.oche, w = a.w, h = w * R * v.size[1] / v.size[0]; out.push(contactAt(a.x, a.y + h / 2, w * 1.02, .35, (Z.oche || 20) - 1), kimg('s4hs-oche' + fx('oche'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.oche || 20, [gf, v.desat ? `saturate(${1 - v.desat}) brightness(.88)` : ''].join(' '))); }
@@ -31717,7 +31819,8 @@ body.s4m #s4bug{display:block}
      room is taller there, so it shows ~.21-.79). First the whole room pans (the plate's spare width either side of the cover crop, so
      nothing moves against the wall), then, only if that isn't enough, the trophy unit / wall deco slide back inside as before (and the
      shelf marker with them). Runs after a draw and on resize, in the hub only. */
-  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); if (stg) stg.style.removeProperty('--hs-pan');
+  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; if (room.classList.contains('cz') && SH) { frameRoom(); return; }   /* customising: the slot framing owns the pan */
+    const stg = room.querySelector('.s4hh-stage'); if (stg) { stg.style.transition = 'none'; stg.style.removeProperty('--hs-pan'); requestAnimationFrame(() => requestAnimationFrame(() => { stg.style.transition = ''; })); }   /* measured and set at once: no transition mid-measure */
     const R0 = room.getBoundingClientRect(), M = 6, span = g => { let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; }); return r; };
     const gs = [...room.querySelectorAll('.s4hs-grp')]; gs.forEach(g => { g.style.transform = ''; });
     let need = 0; gs.forEach(g => { const r = span(g); if (r && r.r > R0.right - M) need = Math.min(need, R0.right - M - r.r); });
@@ -31729,11 +31832,12 @@ body.s4m #s4bug{display:block}
       if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
   addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
   function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
+    if (!st.closest('.s4hh-room.in')) { if (old) old.remove(); return; }   /* the room's slots draw on the interior only, never on the outside picture */
     if (KIT && st.closest('.s4hh-room.in')) { const pl = st.querySelector('.s4hh-pl'), p = plate(h.dataset.home, +h.dataset.stage || 0, resolved(+h.dataset.stage || 0, prev)); if (pl && p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; pl.classList.toggle('fx', !!(prev && prev.fx && prev.slot === 'paint')); } }
     const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
 
   // ---------- the sheet ----------
-  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
+  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined, view: 'int' };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
     /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
@@ -31754,9 +31858,11 @@ body.s4m #s4bug{display:block}
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
     const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
     const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
-    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
+    /* previewing: just the item's name (Hayden 18:30: 'Charcoal weave r...' truncated); otherwise what you can spend */
+    const line = pv ? `<p class="hs-ln pvl"><b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span></p>` : `<p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
     return line + act(it, s, sp, B);
   }
+  const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { return R.gateOf(career(), it.id, it.slot); } catch (e) { return null; } };
   function act(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
@@ -31764,39 +31870,95 @@ body.s4m #s4bug{display:block}
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
+    const g = gateFor(it); if (g) { const tot = it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
+  function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost() }); cd = R.condition(c); } catch (e) {}
+    if (!L.length) return `<p class="hs-ok">${cd && cd.total ? 'Done up. Every repair here is finished.' : 'Nothing to fix in this house.'}</p>`;
+    const open = L.filter(x => !x.done); if (!SEL.job || !L.some(x => x.id === SEL.job && !x.done)) SEL.job = open[0] ? open[0].id : null;
+    const j = L.find(x => x.id === SEL.job), sp = spendable(), IC = { clutter: '🗑', walls: '🧱', floor: '🪵', window: '🪟', power: '💡', ceiling: '🏚' };
+    const meter = `<div class="hs-cond" role="img" aria-label="House condition: ${esc(cd.word)}, ${cd.done} of ${cd.total} repairs"><b>${esc(cd.word)}</b><span><i style="width:${cd.pct}%"></i></span><small>${cd.done}/${cd.total} repairs</small></div>`;
+    const tiles = L.map(x => `<button type="button" class="hs-tl hs-job${x.done ? ' hs-done' : ''}${x.id === SEL.job ? ' sel' : ''}" role="option" aria-selected="${x.id === SEL.job}" data-job="${x.id}" ${x.done ? 'disabled' : ''} aria-label="${esc(x.n)}, ${x.done ? 'done' : money(x.price)}"><i class="sw ic" aria-hidden="true">${IC[x.area] || '🔧'}</i><span class="nm">${esc(x.n)}</span><small>${x.done ? 'Done' : money(x.price)}</small></button>`).join('');
+    const btn = !j ? `<button type="button" class="ok" disabled><b>All fixed</b><small class="af">Time to make it yours</small></button>` : j.canBuy ? `<button type="button" class="ok" data-fix="${j.id}"><b>Fix · ${money(j.price)}</b><small class="af">Bank after: ${money(sp.bank - j.price)}</small></button>` : `<button type="button" class="ok" disabled><b>Not yet</b><small class="af">${esc(j.why || 'Not yet')}</small></button>`;
+    return `${meter}<div class="rw" role="listbox" aria-label="Repairs">${tiles}</div><div class="hs-ac"><p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>${btn}</div>`; }
   function body() {
+    if (SEL.tab === 'rp') return repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
     const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
-    return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
-      <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+    /* Hayden 18:30: a shorter sheet, so the room keeps its height. One chip row: the groups, with the open group's slots inline after it
+       (a one-slot group like Lighting shows none) */
+    const sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
+    return `<div class="gp one" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>${x[0] === g[0] ? sls : ''}`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
   }
   let SH = null;
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); }
+    { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); frameRoom(); }
+  /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
+     The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
+     sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
+     Bands are fractions of the plate from Director's anchors. Undone on close (fitKit pans the room back). */
+  const repSlot = () => { if (SEL.tab !== 'rp' || !SEL.job) return null; const R = HREP(), x = R && R.JOB && R.JOB[SEL.job]; return x ? (x.area === 'ceiling' ? 'ceiling' : BAND[x.area] || 'paint') : null; };
+  function bandOf(sl) { if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
+    if (!st) return /^(rug|oche|plant_floor)$/.test(sl) ? floor : wall;
+    const y = (a, d) => [Math.max(0, a - d), Math.min(1, a + d)], kl = sl === 'light' ? kitOf(eq, 'light') : null;
+    if (sl === 'rug' && st.rug) return [st.rug.y - .16, Math.min(1, st.rug.y + .1)];
+    if (sl === 'oche' && st.oche) return [st.oche.y - .16, Math.min(1, st.oche.y + .08)];
+    if (sl === 'plant_floor' && st.plant_floor) return [st.plant_floor.y - (st.plant_floor.max_h || .34) - .03, Math.min(1, st.plant_floor.y + .05)];
+    if (sl === 'light' && kl && kl[1].mount === 'floor' && st.plant_floor) return [st.plant_floor.y - .45, Math.min(1, st.plant_floor.y + .05)];
+    if ((sl === 'board' || sl === 'surround') && st.board) return y(st.board.y, Math.max(.16, st.board.d * .75));
+    if (sl === 'cards' && st.cards) return [Math.min(...st.cards.rows) - .1, Math.max(...st.cards.rows) + .1];
+    if (sl === 'trophy' && st.trophy) { const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, KIT.lib.trophy_timber_shelf])[1]); return [U.y0 - .05, U.y0 + U.h + .05]; }
+    if (sl === 'deco' && st.deco) return y(st.deco.y, .1);
+    if (sl === 'plant_shelf' && st.plant_shelf) return [st.plant_shelf.y - (st.plant_shelf.max_h || .17) - .03, st.plant_shelf.y + .05];
+    if (sl === 'light' && st.light) return [.05, Math.max(st.board ? st.board.y + .12 : .5, .45)];
+    return wall; }
+  function bandX(sl) { const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
+    if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
+  function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
+    if (!SH || SEL.tab === 'rn' || (SEL.tab === 'rp' && !repSlot())) { unframe(); return; }
+    const bx = SH.querySelector('.bx'); if (!bx) return; room.classList.add('cz'); room.querySelectorAll('.s4hh-mk,.s4hh-hit').forEach(m => { m.inert = true; });   /* out of the focus order too */
+    if (!FRO && window.ResizeObserver) { FRO = new ResizeObserver(() => { if (FRAF) return; FRAF = requestAnimationFrame(() => { FRAF = 0; if (SH) frameRoom(); }); }); }   /* resize / rotation / the sheet's height: re-frame on the next frame */
+    if (FRO && FRO._r !== room) { FRO.disconnect(); FRO.observe(room); FRO.observe(bx); FRO._r = room; } ['--hs-pan', '--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v));
+    const R = room.getBoundingClientRect(), sw = stg.offsetWidth, sh = stg.offsetHeight, S0 = { width: sw, height: sh, left: R.left + R.width / 2 - sw / 2, top: R.top + R.height / 2 - sh / 2 } /* untransformed (a transition may be running) */, top = Math.max(R.top, 0), bot = Math.min(R.bottom, bx.getBoundingClientRect().top), Hv = bot - top; if (Hv < 40) return;
+    const fsl = repSlot() || SEL.slot, [b0, b1] = bandOf(fsl), bm = (b0 + b1) / 2, kmin = Math.max(R.width / S0.width, Hv / S0.height);
+    const k = Math.max(kmin, Math.min(1, Hv * .92 / Math.max(1, (b1 - b0) * S0.height))), W = S0.width * k, Hh = S0.height * k, cx = S0.left + S0.width / 2, cy = S0.top + S0.height / 2;
+    let ty = (top + Hv / 2) - (cy - Hh / 2) - bm * Hh; ty = Math.min(ty, top - (cy - Hh / 2)); ty = Math.max(ty, bot - (cy + Hh / 2));   /* the plate always covers the window */
+    let tx = (R.left + R.width / 2) - (cx - W / 2) - bandX(fsl) * W; tx = Math.min(tx, R.left - (cx - W / 2)); tx = Math.max(tx, R.right - (cx + W / 2));
+    stg.style.setProperty('--hs-pan', tx.toFixed(1) + 'px'); stg.style.setProperty('--hs-cy', ty.toFixed(1) + 'px'); if (k < .999) stg.style.setProperty('--hs-cz', k.toFixed(4)); }
+  let FRO = null, FRAF = 0;
+  function unframe() { if (FRO) { FRO.disconnect(); FRO._r = null; } const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); room.classList.remove('cz'); room.querySelectorAll('.s4hh-mk,.s4hh-hit').forEach(m => { m.inert = false; });
+    if (stg) ['--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v)); try { fitKit(); } catch (e) {} }
   // the sheet sits under the room; on a short phone it may rise over the room's floor (never above 60% of the room) so the button stays on screen
   function fit() { if (!SH) return; const room = document.querySelector('#rbApp .s4hh-room'), bx = SH.querySelector('.bx'); if (!room || !bx) return; const R = room.getBoundingClientRect();
     SH.style.setProperty('--top', '0px'); const need = bx.scrollHeight; const top = Math.max(R.top + R.height * .6, Math.min(R.bottom, innerHeight - need)); SH.style.setProperty('--top', Math.round(Math.max(100, top)) + 'px'); }
-  function open(tab) {
-    const app = $id('rbApp'); if (!app || SH) return; SEL.tab = tab || 'cz'; SEL.pick = undefined;
+  function open(tab, view) {
+    const app = $id('rbApp'); if (!app || SH) return; SEL.view = view === 'ext' && extReady() ? 'ext' : 'int'; if (SEL.view === 'ext') { SEL.grp = GROUPS_EXT[0][0]; SEL.slot = ''; } else if (EXT_SLOTS.has(SEL.slot)) { SEL.grp = 'darts'; SEL.slot = ''; }
+    const work = SEL.view === 'int' && openRepairs().length > 0, tk = 'tops_s4hs_tab_' + tierNow(); let last = null; try { last = localStorage.getItem(tk); } catch (e) {}
+    /* Repairs first on the first visit to a stage with work; after that, the tab you last used there (ChatGPT P2: not a nagging landlord) */
+    SEL.tab = tab || (last && (last !== 'rp' || work) ? last : work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
-    d.innerHTML = `<div class="bx"><div class="tb" role="tablist"><button type="button" role="tab" data-tb="cz">Customise</button><button type="button" role="tab" data-tb="rn">Renovation</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
+    d.innerHTML = `<div class="bx"><div class="tb${HREP() && (work || hasRepairs()) ? ' three' : ''}" role="tablist">${HREP() && (work || hasRepairs()) ? '<button type="button" role="tab" data-tb="rp">Repairs</button>' : ''}<button type="button" role="tab" data-tb="cz">Customise</button><button type="button" role="tab" data-tb="rn">Renovation</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
     app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
-    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {
       if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
-      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.pick = undefined; redraw(null); draw(); return; }
+      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
+      const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
+      const fx = t.closest('[data-fix]'); if (fx) { if (fx.disabled) return; fx.disabled = true; const R = HREP(); let r = null; try { r = R.repair(career(), fx.dataset.fix, { tonight: tonightCost() }); } catch (e) { r = { ok: false }; }
+        if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
+        const jn = (R.JOB[r.job] || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
+        if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
       const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
@@ -31808,16 +31970,18 @@ body.s4m #s4bug{display:block}
     LOG('s4hs_open', { tab: SEL.tab }); return d;
   }
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) return TOPS_S4HOUSE.toast(m); } catch (e) {} }
-  function refreshStrip() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
+  function refreshStrip() { try { const e = document.querySelector('#rbApp .s4hh-strip .cond'), R = HREP(), cd = R && R.condition(career()); if (e && cd) e.textContent = cd.total ? ` · ${cd.word} ${cd.done}/${cd.total}` : ''; } catch (x) {}
+    refreshBank(); }
+  function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  window.TOPS_HSLOT = { extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
 </script>
 <style>/* S4 house hub (tc/s4house.js) */
 #rbApp .s4hh{display:flex;flex-direction:column;gap:10px;padding:0 0 12px;min-height:100%;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
 #rbApp.s4hh-on .rb-scr{padding-top:0!important;display:flex;flex-direction:column}#rbApp.s4hh-on .rb-scr>.s4hh{flex:1 0 auto}
 #rbApp .s4hh-room{position:relative;flex:1 1 auto;height:max(190px,min(46vh,calc(100vh - 360px)));margin:0 -16px;overflow:hidden;background:#141518;container-type:size}
-#rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(calc(-50% + var(--hs-pan,0px)),-50%)}   /* --hs-pan: TOPS_HSLOT's fitKit pans the room so the display wall fits the phone */
+#rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(calc(-50% + var(--hs-pan,0px)),calc(-50% + var(--hs-cy,0px))) scale(var(--hs-cz,1));transition:transform .38s cubic-bezier(.2,.7,.3,1)}   /* --hs-pan: TOPS_HSLOT's fitKit pans the room so the display wall fits the phone */
 #rbApp .s4hh-room.out .s4hh-me{left:80%;height:56%}
 #rbApp .s4hh-room.out .s4hh-stage{aspect-ratio:1.62/1;width:max(100cqw,162cqh)}
 #rbApp .s4hh-pl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -31920,6 +32084,15 @@ body.s4m #s4bug{display:block}
 
 /* the card wall's big tap target (Director P2): invisible, under the markers, over the kit layers */
 #rbApp .s4hh-hit{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* customising (Hayden 18:30): the room frames the slot being edited (TOPS_HSLOT frameRoom); the player and the tap markers step aside */
+#rbApp .s4hh-room.cz .s4hh-me{opacity:0;transition:opacity .25s}
+#rbApp .s4hh-room .s4hh-me{transition:opacity .25s}
+#rbApp .s4hh-room.cz .s4hh-mk,#rbApp .s4hh-room.cz .s4hh-hit{opacity:0;pointer-events:none;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh-stage{transition:none}#rbApp .s4hh-room .s4hh-me{transition:none}}
+
+/* the condition rides on the stage line (Career's 'Rundown 0/6'); one line, never wraps the progress bar */
+#rbApp .s4hh-strip .pr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 <script>/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
    spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
@@ -31937,7 +32110,7 @@ body.s4m #s4bug{display:block}
    Perf: one plate (the current stage only, ~120-210 KB), HTML hotspots; card art loads after the room; the hub is hidden in a match. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();   /* Career's launch build decides (TOPS_LAUNCH.s4) */
   const UI = window.TOPS_S3UI; if (!FLAG || !UI || !window.TOPS_HOME) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -31973,7 +32146,9 @@ body.s4m #s4bug{display:block}
     if (v.live) { const L = v.live, mid = (L.results || []).length > 0; return { live: true, label: mid ? 'Continue event' : 'Play match', ev: L.n, where: L.where, line: `${L.roundName} v ${L.opp.name}`, bank: v.bank }; }
     let id = null; try { id = window.TOPS_S4HUB && TOPS_S4HUB.recommend ? TOPS_S4HUB.recommend(k, C, C.calendar(k)) : null; } catch (e) {}
     const e = id ? v.calendar.find(x => x.id === id) : v.calendar.find(x => x.canAfford && !x.invite);
-    if (!e) return { none: true, bank: v.bank, week: v.week };
+    if (!e) { /* Q&D G5: no event this week is a rest week, not 'nothing you can afford' (Career: restPlan names the next event's week) */
+      if (!(v.calendar || []).length) { let nx = null; try { const rp = C.restPlan && C.restPlan(k); nx = rp ? rp.next : null; } catch (x) {} return { rest: true, next: nx, bank: v.bank, week: v.week }; }
+      return { none: true, bank: v.bank, week: v.week }; }
     return { id: e.id, ev: e.n, where: e.where, cost: e.cost, bank: v.bank, after: v.bank - e.cost, size: e.size, week: v.week };
   }
   /* ---------- the phone's one message: only from something that really happened in your career ---------- */
@@ -32026,11 +32201,12 @@ body.s4m #s4bug{display:block}
     const at = (k, html) => { const a = sp[k] && sp[k].at; return a && html ? `<span class="s4hh-at s4hh-at-${k}" aria-hidden="true" style="left:${(a[0] * 100).toFixed(2)}%;top:${(a[1] * 100).toFixed(2)}%">${html}</span>` : ''; };
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
-    const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>Stage ${tier + 1} of 7</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
+    const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? 'Stage ' + (tier + 1) + '/7' : 'Stage ' + (tier + 1) + ' of 7'; } catch (e) { return 'Stage ' + (tier + 1) + ' of 7'; } })()}${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? `<span class="cond"> · ${esc(cd.word)} ${cd.done}/${cd.total}</span>` : ''; } catch (e) { return ''; } })()}</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
       <button type="button" class="vw lb" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}"><span>${IO !== 'ext' ? 'Outside' : 'Inside'}</span></button></div>`;   // Experience house QA #3: a word, not a house icon that reads as Home
     const inside = IO !== 'ext';
-    const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
+    const tn = !t ? '' : t.rest ? `<div class="s4hh-tn"><div class="hd"><b>Rest week</b><small>${t.next != null ? 'Next event in week ' + t.next : 'No more events this season'}. Bank ${money(t.bank)}.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
+      : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
       : `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
     return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}${newMsg ? ' newmsg' : ''}" data-stage="${tier}" data-home="${id}">
@@ -32064,7 +32240,10 @@ body.s4m #s4bug{display:block}
     if (t.cost > t.bank * .5) { sheet(`<span class="k">Tonight</span><h3>${esc(t.ev)}</h3><p>The entry is more than half your bank.</p><dl><div><dt>Entry and travel</dt><dd>${money(t.cost)}</dd></div><div><dt>Bank now</dt><dd>${money(t.bank)}</dd></div><div><dt>Bank after entry</dt><dd>${money(t.after)}</dd></div></dl><button type="button" class="ok" data-ok>Play tonight · ${money(t.cost)}</button><button type="button" class="no" data-x>Not tonight</button>`, go); return; }
     go();
   }
-  function renovate() { if (window.TOPS_HSLOT) { TOPS_HSLOT.open('cz'); return; } }
+  /* Hayden 19:18 (live 4.57): from the Outside view, Customise drew the room's items over the exterior. Until the exterior has its own
+     slots, Upgrade goes back Inside first (the sheet's items are the room's). */
+  function renovate() { if (!window.TOPS_HSLOT) return; if (IO === 'ext' && TOPS_HSLOT.extReady && TOPS_HSLOT.extReady()) { TOPS_HSLOT.open(undefined, 'ext'); return; }   /* the outside's own items, once Career's exterior catalogue is in */
+    if (IO === 'ext') { IO = 'int'; render(); setTimeout(() => { try { TOPS_HSLOT.open(); } catch (e) {} }, 60); return; } TOPS_HSLOT.open();   /* Repairs first while the stage has work, else Customise */ }
   // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
   function renoPanel() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;
@@ -32075,7 +32254,7 @@ body.s4m #s4bug{display:block}
       <p class="nt">Every stage is done. What you buy now is for the look of the place.</p>`;
     return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
       <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
-      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
+      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${(() => { try { const w = H.nextWork && H.nextWork(c); return w && w.jobs ? `<div><dt>Move-in work</dt><dd>${w.jobs} job${w.jobs > 1 ? 's' : ''}, ${money(w.total)}</dd></div>` : ''; } catch (e) { return ''; } })()}${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
       ${nx.canBuy ? `<button type="button" class="ok" data-reno="${tier}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
       <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
   }
@@ -32091,7 +32270,7 @@ body.s4m #s4bug{display:block}
     if (typeof H.renovate !== 'function') { toast('Renovations open soon'); LOG('s4hh_reno_off', { to: nx.id }); return; }
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
     renoBusy = now + 1500;
-    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none ? t.cost || 0 : 0; } catch (e) { return 0; } })();
+    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } })();
     /* Career's TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)) */
     let r = null; try { r = H.renovate(career(), { tonight: tn }); } catch (e) { r = { ok: false }; } if (!r || !r.ok) { renoBusy = 0; toast((r && r.why) || 'Not yet'); return; }
     try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]);
@@ -32164,6 +32343,25 @@ body.s4m #s4bug{display:block}
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
   window.__s4hhCards = () => { try { return cardsOwned(); } catch (e) { return []; } };
   window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+})();
+/* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
+   the creator keeps save.name = 'You' (the creator's default), while the signed-in account has the real one. Season 4: when the save's
+   name is empty or 'You' and the account has a name, the save takes the account's first name (as the game's own netUserName gives it), once;
+   every screen reads save.name, so they all follow. A name the player typed is never touched. */
+(function () {
+  'use strict';
+  if (!window.TOPS_S4FLAG) return;
+  const blank = n => !n || /^\s*you\s*$/i.test(String(n));
+  /* ChatGPT 8.3 P1s: once per account (a later rename to 'You' is the player's choice and stays), only for the account that owns this save
+     (the signed-in user is the save's cloud user), and nothing new is exposed: leaderboards already show the account's name (lbName). */
+  function adopt() { try { if (typeof save === 'undefined' || !save || !blank(save.name)) return true;
+      const u = typeof NET !== 'undefined' && NET && NET.user, id = u && u.id; if (!id) return false;
+      if (save.cloudUser && save.cloudUser.id && save.cloudUser.id !== id) return false; if (save.s4nameFrom === id) return true;
+      const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false; save.s4nameFrom = id;
+      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
+      try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }
+  let n = 0; const iv = setInterval(() => { if (adopt() || ++n > 90) clearInterval(iv); }, 2000);   /* the account signs in after boot: check for 3 minutes */
+  window.TOPS_S4NAME = { adopt };
 })();
 </script>
 <style>/* S4 polish (Experience builds): document-level styles for tc/s4polish.js, behind ?s4=1 (every rule is scoped to an .s4r screen) */
@@ -34960,5 +35158,210 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   // the result waits for the win cut: body.bs-hold hides it (bigstage.css) until the cut ends, a tap skips it, or 3.6 s pass
 
   window.TOPS_BIGSTAGE = { COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
+})();
+</script>
+<style>/* S4 LEVEL UP (Experience, ?s4=1): build-up, hit-stop + slam, burst, reward tiles, the chase. Transforms and opacity only. */
+#s4Lvl{--acc:#e1262d;--acc2:#ff6b70;--ink:#fff;--card:#15171c;--line:rgba(255,255,255,.1);
+  position:fixed;inset:0;z-index:2147481800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  color:var(--ink);font-family:Inter,system-ui,sans-serif;opacity:0;transition:opacity .25s ease;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:pointer}
+#s4Lvl.mile{--acc:#d4af37;--acc2:#f3d77a}
+#s4Lvl.on{opacity:1}#s4Lvl.out{opacity:0;transition-duration:.24s}
+#s4Lvl .bgv{position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 34%,color-mix(in srgb,var(--acc) calc(var(--glow,0) * 38%),#0b0c10) 0%,#07080b 72%);z-index:0}
+#s4Lvl>*:not(.bgv):not(canvas){position:relative;z-index:2}
+#s4Lvl canvas.cf{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#s4Lvl.shake .lv-stage{animation:s4lvShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes s4lvShake{15%,85%{transform:translate(-1px,1px)}30%,70%{transform:translate(3px,-1px)}45%,55%{transform:translate(-4px,2px)}}
+/* the stage: the player behind, the ring and number, the kicker */
+#s4Lvl .lv-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+#s4Lvl .lv-hero{position:absolute;bottom:52px;width:200px;opacity:0;transform:translateY(60px) scale(.85);filter:drop-shadow(0 10px 24px rgba(0,0,0,.5));z-index:0}
+#s4Lvl.burst .lv-hero{animation:s4lvJump .7s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes s4lvJump{0%{opacity:0;transform:translateY(60px) scale(.85)}55%{opacity:.55;transform:translateY(-26px) scale(1.02)}100%{opacity:.45;transform:translateY(-8px) scale(1)}}
+#s4Lvl .lv-badge{position:relative;width:min(56vw,220px);aspect-ratio:1;display:grid;place-items:center;z-index:1}
+#s4Lvl .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#s4Lvl .ring circle{fill:none;stroke-width:12}
+#s4Lvl .ring .bg{stroke:rgba(255,255,255,.1)}
+#s4Lvl .ring .fg{stroke:var(--acc);stroke-linecap:round;filter:drop-shadow(0 0 calc(var(--glow,0) * 10px) var(--acc))}
+#s4Lvl .lv-num{font:400 96px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#s4Lvl .lv-num.tk{animation:s4lvTick .16s ease-out}
+@keyframes s4lvTick{from{transform:scale(1.25)}to{transform:none}}
+#s4Lvl.slam .lv-num{animation:s4lvSlam .5s cubic-bezier(.2,1.6,.4,1) both;color:#fff}
+#s4Lvl.mile.slam .lv-num{animation-duration:.7s}
+@keyframes s4lvSlam{0%{transform:scale(2.4);opacity:0;filter:blur(4px)}35%{transform:scale(.9);opacity:1;filter:none}60%{transform:scale(1.08)}100%{transform:none}}
+#s4Lvl.slam .lv-badge::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:3px solid var(--acc2);animation:s4lvRing .6s ease-out forwards}
+@keyframes s4lvRing{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+#s4Lvl .lv-kick{display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s}
+#s4Lvl.slam .lv-kick{opacity:1;transform:none}
+#s4Lvl .lv-kick span{font:400 34px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#s4Lvl .lv-kick .lv-ms{font-size:16px;letter-spacing:.18em;padding:5px 9px 4px;border-radius:5px;background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307}
+/* reward tiles */
+#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,400px)}
+#s4Lvl .lv-tiles:has(.lv-tile:only-child){grid-template-columns:minmax(0,220px);justify-content:center}
+#s4Lvl .lv-tile{perspective:600px;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;opacity:0}
+#s4Lvl .lv-tile .lv-face{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:132px;padding:12px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);transform:rotateY(90deg) scale(.8);transform-origin:50% 50%;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+#s4Lvl .lv-tile.in{opacity:1}#s4Lvl .lv-tile.in .lv-face{animation:s4lvFlip .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes s4lvFlip{0%{transform:rotateY(90deg) scale(.8)}70%{transform:rotateY(-8deg) scale(1.06)}100%{transform:none}}
+#s4Lvl .lv-tile.big .lv-face,#s4Lvl.mile .lv-tile .lv-face{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset,0 10px 28px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+#s4Lvl .lv-tile .ri{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+#s4Lvl .lv-tile .ri img{max-width:100%;max-height:100%;object-fit:contain}#s4Lvl .lv-tile .ri .sw{position:absolute;right:4px;bottom:4px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#s4Lvl .ri.cash b,#s4Lvl .ri.pt b{font:400 40px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;color:var(--acc2)}#s4Lvl .ri.cash{background:rgba(212,175,55,.16)}#s4Lvl .ri.cash b{color:#f3d77a}
+#s4Lvl .lv-tile small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;margin-top:4px}
+#s4Lvl .lv-tile b{font:400 22px/1.05 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;text-wrap:balance}
+/* the chase */
+#s4Lvl .lv-next{display:flex;align-items:center;gap:10px;width:min(100%,400px);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);opacity:0;transform:translateY(10px);transition:opacity .3s,transform .35s}
+#s4Lvl.chase .lv-next{opacity:1;transform:none}
+#s4Lvl .lv-next .lv-nk{font:800 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;width:62px}
+#s4Lvl .lv-next .ri{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;position:relative;flex:none;filter:grayscale(.3) brightness(.85)}
+#s4Lvl .lv-next .ri img{max-width:100%;max-height:100%;object-fit:contain}#s4Lvl .lv-next .ri.cash b{font:400 24px/1 'Bebas Neue',sans-serif;color:#f3d77a}#s4Lvl .lv-next .ri .sw{display:none}
+#s4Lvl .lv-next b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#s4Lvl .lv-go{min-height:50px;width:min(100%,400px);border:0;border-radius:11px;background:var(--acc);color:#fff;font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity .3s}
+#s4Lvl.mile .lv-go{background:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);color:#1a1307}
+#s4Lvl.chase .lv-go{opacity:1}
+@media (max-height:700px){#s4Lvl{gap:10px}#s4Lvl .lv-badge{width:min(42vw,160px)}#s4Lvl .lv-num{font-size:72px}#s4Lvl .lv-tile .lv-face{min-height:110px}#s4Lvl .lv-tile .ri{width:52px;height:52px}#s4Lvl .lv-hero{width:150px;bottom:40px}}
+@media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in .lv-face{transform:none}#s4Lvl .lv-hero{opacity:.45;transform:none}}
+/* the hero reward leads, twice the size */
+#s4Lvl .lv-tile.hero{grid-column:1 / -1}
+#s4Lvl .lv-tile.hero .lv-face{flex-direction:row;justify-content:flex-start;gap:14px;min-height:112px;padding:12px 16px;text-align:left;align-items:center;border-color:var(--acc2)}
+#s4Lvl .lv-tile.hero .ri{width:96px;height:88px;flex:none}
+#s4Lvl .lv-tile.hero .lv-face>small,#s4Lvl .lv-tile.hero .lv-face>b{align-self:center}
+#s4Lvl .lv-tile.hero b{font-size:30px;text-align:left}
+#s4Lvl .lv-tile:not(.hero) .lv-face{min-height:104px}
+/* three player motions so the 50th isn't the same as the first */
+#s4Lvl.burst.p1 .lv-hero{animation-name:s4lvSpin}#s4Lvl.burst.p2 .lv-hero{animation-name:s4lvLean}
+@keyframes s4lvSpin{0%{opacity:0;transform:translateY(40px) scale(.8) rotate(-12deg)}60%{opacity:.55;transform:translateY(-18px) scale(1.04) rotate(6deg)}100%{opacity:.45;transform:translateY(-8px) rotate(0)}}
+@keyframes s4lvLean{0%{opacity:0;transform:translateX(-60px) scale(.9)}60%{opacity:.55;transform:translateX(10px) scale(1.03) rotate(4deg)}100%{opacity:.45;transform:translateY(-8px)}}
+#s4Lvl .lv-tx{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}#s4Lvl .lv-tile.hero .lv-tx{align-items:flex-start}
+#s4Lvl .lv-tile.wide{grid-column:1 / -1}
+#s4Lvl .lv-tile.wide .lv-face{flex-direction:row;justify-content:center;gap:12px;min-height:64px;padding:8px 14px}
+#s4Lvl .lv-tile.wide .ri{width:44px;height:44px}#s4Lvl .lv-tile.wide .ri b{font-size:28px}#s4Lvl .lv-tile.wide .lv-tx{align-items:flex-start}
+</style>
+<script>/* S4 LEVEL UP (Experience, behind ?s4=1). Hayden 30 Nov 19:42: "Level up animation and what you get with that level should be more
+   exciting and more dopamine." Levelling up was a small 'Level 12 unlocked' card on the result screen. Now it's the best 5 seconds in the
+   game, over the result screen when a match levelled you up (after Big Stage's win cut, never over it):
+     1 build-up   the XP ring fills from where you were, speeds up and overshoots past full, a rising sting
+     2 hit-stop   a beat of stillness, then the new level slams in huge with a screen shake and a haptic buzz
+     3 burst      red and gold confetti from behind the number, your player jumping up behind it
+     4 rewards    tiles flip in one at a time with their own pop: what this level gave (the game's own gainLevels rewards: flights, a
+                  shirt, a title, cash, a card pack, ... as Career's table sets them) and the stat point(s) to spend
+     5 the chase  'Next level: <reward>' from the game's own rewardAt(), so there is always something to play for
+   Every 5th level is a MILESTONE: gold, double confetti, a longer slam, the crowd. Several levels in one match tick up in one sequence.
+   Tap skips to the end; Continue (or a second tap) closes. ~5 s; transforms and one short-lived canvas only; reduced motion: no shake, no
+   confetti, no build-up. Nothing here changes the save: the rewards were granted by the game before this shows. */
+(function () {
+  'use strict';
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
+  const C3x = () => window.C3 || null;
+  const V3 = () => { try { return C3x() && C3x().V3 ? C3x().V3() : (window.c3State ? c3State() : null); } catch (e) { return null; } };
+  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return Math.round(150 + 25 * lv + .6 * lv * lv); } };
+
+  /* ---------- sound + haptics (the game's own audio context; silent when sound is off) ---------- */
+  const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
+  function osc(type, f0, f1, dur, gain, delay) { const c = au(); if (!c) return; try { const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(.04, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+  const SFX = {
+    rise: d => { osc('sawtooth', 180, 880, d, .05); osc('triangle', 360, 1760, d, .04); },
+    slam: () => { osc('sine', 140, 38, .32, .5); osc('square', 90, 45, .12, .12); try { typeof sfxLevel === 'function' && sfxLevel(); } catch (e) {} },
+    tick: i => osc('triangle', 520 + i * 90, 700 + i * 90, .09, .12),
+    pop: i => { osc('triangle', 660 + i * 110, 990 + i * 110, .1, .14); osc('sine', 1320 + i * 220, 1980 + i * 220, .06, .05, .02); },
+    cash: () => [0, .06, .12, .18].forEach((d, i) => osc('square', 1900 + i * 140, 2400 + i * 140, .05, .03, d)),
+    reveal: () => { osc('triangle', 880, 1320, .16, .16); osc('sine', 1760, 2640, .22, .07, .05); },
+    chord: () => [523, 659, 784, 1046].forEach((f, i) => osc('triangle', f, f, .6, .08, i * .05)),
+    crowd: () => { try { typeof sfxCheer === 'function' && S && S.tier && sfxCheer(true); } catch (e) {} },
+  };
+  const buzz = p => { try { if (save.haptics !== false && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+  /* ---------- what this match did: the level and XP when it started, the rewards gainLevels granted ---------- */
+  const M = { start: null, shown: null };
+  if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
+  function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
+  const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star' };
+  function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return h; } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt=""></span>`; }
+  // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
+  function tiles(list, pts) {
+    const t = [];
+    list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
+      const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job' }[r.k] || 'Unlocked';
+      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
+    if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
+    const rank = x => ({ pack: 0, shirt: 1, title: 2, cel: 3, item: 4, job: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { pack: 0, shirt: 1, title: 2, cel: 3, item: 4, job: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
+    t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
+    { const rest = t.slice(0, 4).filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
+    return t.slice(0, 4);
+  }
+  function teaser(lv) { try { const r = C3x().rewardAt(lv + 1); if (!r) return null; const nm = r.k === 'cash' ? 'Cash bonus' : String(r.n || '').replace(/^Title: /, 'Title: '); return { lv: lv + 1, n: nm, art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(Object.assign({ lv: lv + 1 }, r)) }; } catch (e) { return null; } }
+
+  /* ---------- confetti: one canvas, ~1.2 s, then gone ---------- */
+  function confetti(host, n, gold) {
+    if (RM()) return; const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.className = 'cf'; cv.width = W * dpr; cv.height = H * dpr; host.appendChild(cv);
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); const cx = W / 2, cy = H * .34, cols = gold ? ['#f3d77a', '#d4af37', '#fff3c4', '#e1262d'] : ['#e1262d', '#ff6b70', '#f3d77a', '#ffffff'];
+    const P = Array.from({ length: n }, () => { const a = Math.random() * Math.PI * 2, s = 260 + Math.random() * 520; return { x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 260, r: Math.random() * 6.28, vr: (Math.random() - .5) * 14, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, c: cols[(Math.random() * cols.length) | 0] }; });
+    let t0 = 0; const step = t => { if (!t0) t0 = t; const el = (t - t0) / 1000; if (el > 1.4 || !cv.isConnected) { cv.remove(); return; } const dt = 1 / 60; g.clearRect(0, 0, W, H);
+      P.forEach(p => { p.vy += 900 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - el / 1.4); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 1.7))); g.restore(); });
+      requestAnimationFrame(step); }; requestAnimationFrame(step);
+  }
+
+  /* ---------- the ring ---------- */
+  const R = 86, CIRC = 2 * Math.PI * R;
+  const ringSvg = () => `<svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" class="bg"/><circle cx="100" cy="100" r="${R}" class="fg" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${CIRC.toFixed(1)}"/></svg>`;
+  function fillRing(el, from, dur, done) { const fg = el.querySelector('.ring .fg'); if (!fg) return done(); if (RM() || dur <= 0) { fg.style.strokeDashoffset = '0'; return done(); }
+    let t0 = 0; const step = t => { if (!t0) t0 = t; const k = Math.min(1, (t - t0) / dur), e = k * k * k; /* accelerating */ const p = from + (1.06 - from) * e; fg.style.strokeDashoffset = String(CIRC * (1 - Math.min(1, p))); el.style.setProperty('--glow', String(Math.min(1, p)));
+      if (k < 1 && el.isConnected && !el.classList.contains('skip')) requestAnimationFrame(step); else { fg.style.strokeDashoffset = '0'; done(); } }; requestAnimationFrame(step); }
+
+  /* ---------- the moment ---------- */
+  function show(from, v) {
+    const list = ups(v, from.lv), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
+    const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
+    const el = document.createElement('div'); el.id = 's4Lvl'; el.className = mile ? 'mile' : ''; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);
+    el.innerHTML = `<div class="bgv"></div><div class="lv-stage">
+        ${hero ? `<img class="lv-hero" src="${hero}" alt="">` : ''}
+        <div class="lv-badge">${ringSvg()}<b class="lv-num">${from.lv}</b></div>
+        <div class="lv-kick">${mile ? '<span class="lv-ms">Milestone</span>' : ''}<span>Level up</span></div>
+      </div>
+      <div class="lv-tiles">${T.map((t, i) => `<button type="button" class="lv-tile k-${t.k}${t.big ? ' big' : ''}${t.hero ? ' hero' : ''}${t.wide ? ' wide' : ''}" data-i="${i}" data-k="${t.k}"${t.pack ? ` data-pack="${esc(t.pack)}"` : ''}><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b></span></span></button>`).join('')}</div>
+      ${nx ? `<div class="lv-next"><span class="lv-nk">Next · level ${nx.lv}</span>${nx.art}<b>${esc(nx.n)}</b></div>` : ''}
+      <button type="button" class="lv-go">Continue</button>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    const num = el.querySelector('.lv-num'), timers = []; const at = (ms, f) => timers.push(setTimeout(() => { if (el.isConnected && !el.classList.contains('skip')) f(); }, RM() ? Math.min(ms, 200) : ms));
+    LOG('s4_lvup', { from: from.lv, to: lv, mile, tiles: T.map(t => t.k) });
+    // 1 build-up
+    const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv)))), BUILD = RM() ? 0 : 800;
+    SFX.rise(BUILD / 1000 || .3); fillRing(el, p0, BUILD, () => {
+      if (el.classList.contains('skip')) return;
+      // 2 hit-stop, then the slam (several levels: tick through them first)
+      const ticks = Math.min(n - 1, 6); let k = 0; const tick = () => { if (k < ticks) { num.textContent = String(from.lv + 1 + k); SFX.tick(k); num.classList.remove('tk'); void num.offsetWidth; num.classList.add('tk'); k++; setTimeout(tick, 160); } else slam(); };
+      setTimeout(tick, RM() ? 0 : 70);   /* the hit-stop: the riser cuts to silence, a beat of nothing */
+    });
+    function slam() { if (el.classList.contains('skip')) return; num.textContent = String(lv); el.classList.add('slam'); SFX.slam(); buzz(mile ? [40, 50, 90] : [30, 40, 60]);
+      if (!RM()) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 420); }
+      confetti(el, mile ? 200 : 110, mile); el.classList.add('burst', 'p' + ((Math.random() * 3) | 0)); if (mile) { SFX.chord(); SFX.crowd(); }   /* slam, bass and burst on the same frame */
+      const r0 = mile ? 1000 : 700; T.forEach((t, i) => at(r0 + i * 300, () => flip(i)));
+      at(r0 + T.length * 300 + 200, () => el.classList.add('chase')); }
+    function flip(i) { const b = el.querySelector(`.lv-tile[data-i="${i}"]`); if (!b || b.classList.contains('in')) return; b.classList.add('in'); if (T[i] && T[i].hero) { SFX.reveal(); buzz(20); } else SFX.pop(0);
+      const t = T[i]; if (t && t.cash) { const nb = b.querySelector('b'); SFX.cash(); const s = performance.now(), d = t.cash >= 500 ? 450 : 250; const cnt = now => { const kk = Math.min(1, (now - s) / d); nb.textContent = money(t.cash * kk); if (kk < 1 && b.isConnected) requestAnimationFrame(cnt); }; requestAnimationFrame(cnt); } }
+    // tap: the first one jumps to the end, then a tap (or Continue) closes; a tile acts when it can
+    const end = () => { if (el.classList.contains('skip')) return; el.classList.add('skip', 'slam', 'burst', 'chase'); num.textContent = String(lv); const fg = el.querySelector('.ring .fg'); if (fg) fg.style.strokeDashoffset = '0'; el.querySelectorAll('.lv-tile').forEach(b => b.classList.add('in')); el.querySelectorAll('.lv-tile.k-cash b').forEach((b, i) => { const t = T.filter(x => x.k === 'cash')[i]; if (t) b.textContent = money(t.cash); }); LOG('s4_lvup_skip', {}); };
+    const close = why => { timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why }); };
+    el.addEventListener('click', ev => { ev.stopPropagation(); const tl = ev.target.closest('.lv-tile'), go = ev.target.closest('.lv-go');
+      if (go) return close('continue');
+      if (!el.classList.contains('chase')) return end();
+      if (tl && tl.dataset.pack && window.TC_API && typeof TC_API.openPack === 'function') { close('pack'); try { TC_API.openPack(tl.dataset.pack); } catch (e) {} return; }
+      if (!tl) close('tap'); }, true);
+    M.shown = { el, end, close };
+    return el;
+  }
+  // when the result screen shows (after Big Stage lets it), and this match levelled you up
+  function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) return;
+      if (!M.start || M.shown || document.getElementById('s4Lvl')) return; const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
+  const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
+  watch();
+  window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3()), check, M, tiles, teaser };
 })();
 </script>
