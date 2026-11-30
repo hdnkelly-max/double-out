@@ -37,7 +37,7 @@ const _cds=cardDraftShow;cardDraftShow=function(){const r=_cds.apply(this,argume
 const _ct=cardTray;cardTray=function(){const r=_ct.apply(this,arguments);try{artify($('cardTray'));}catch(e){}return r;};
 // --- 3. Tournament caller ---
 function voice(){const vs=speechSynthesis.getVoices();return vs.find(v=>/en-GB/i.test(v.lang)&&/male|daniel|george|arthur/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/en-GB/i.test(v.lang)&&!/female/i.test(v.name))||vs.find(v=>/en-(AU|NZ)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));}
-function speak(parts){if(!AU.caller||!AU.on||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const v=voice();parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.t);u.rate=p.r||.95;u.pitch=p.p||.8;u.volume=1;if(v)u.voice=v;speechSynthesis.speak(u);});}catch(e){}}
+function speak(parts){if(!AU.caller||!AU.on||!('speechSynthesis'in window))return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();/* FREEZE: cancel() on an idle synth is audio-session work on iOS */const v=voice();parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.t);u.rate=p.r||.95;u.pitch=p.p||.8;u.volume=1;if(v)u.voice=v;speechSynthesis.speak(u);});}catch(e){}}
 const CLIP={};let clipsLoading=false;
 // EXP-VOICE: only ask for scores that can happen. A visit can't total 163, 166, 169, 172, 173, 175, 176, 178 or 179, and 159, 162, 163, 165, 166, 168, 169 can't be checked out in three darts; there are no recordings for those, so asking for them was a 404 on every phone at every load.
 function voiceNames(){const one=[0,25,50];for(let i=1;i<=20;i++)one.push(i,2*i,3*i);const dbl=[50];for(let i=1;i<=20;i++)dbl.push(2*i);
@@ -47,8 +47,13 @@ window.TOPS_voiceNames=voiceNames;
 function clipLoad(){if(clipsLoading||!AU.ctx)return;clipsLoading=true;const names=voiceNames();
  let i=0;const next=()=>{if(i>=names.length)return;const n=names[i++];fetch('assets/voice/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b?AU.ctx.decodeAudioData(b):null).then(buf=>{if(buf)CLIP[n]=buf;}).catch(()=>{}).finally(next);};for(let k=0;k<4;k++)next();}
 let clipSrc=null;
-function clip(name,vol){if(!AU.caller||!AU.on||!AU.ctx)return false;clipLoad();const b=CLIP[name];if(!b)return false;try{if(clipSrc)clipSrc.stop();}catch(e){}try{speechSynthesis.cancel();}catch(e){}const s=AU.ctx.createBufferSource();s.buffer=b;const g=AU.ctx.createGain();g.gain.value=vol||1;s.connect(g);g.connect(AU.master||AU.ctx.destination);s.start();clipSrc=s;return true;}
+function clip(name,vol){if(!AU.caller||!AU.on||!AU.ctx)return false;clipLoad();const b=CLIP[name];if(!b)return false;try{if(clipSrc)clipSrc.stop();}catch(e){}try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();/* FREEZE: only a live line; cancel() on an idle synth re-opens the iOS audio session on every clip */}catch(e){}const s=AU.ctx.createBufferSource();s.buffer=b;const g=AU.ctx.createGain();g.gain.value=vol||1;s.connect(g);g.connect(AU.master||AU.ctx.destination);s.start();clipSrc=s;return true;}
 window.TOPS_clipLoad=clipLoad;
+/* FREEZE (Hayden 9:23): the caller's ~360 recordings were fetched and decoded on the first clip() of a match (the lines before that fell back to speechSynthesis,
+   which makes iOS interrupt the Web Audio session). Now at boot: once the context exists and again 1.8 s after the hub shows, so a match starts with them in. */
+window.TOPS_preSounds=()=>{try{if(!AU.ctx)return;clipLoad();if(window.TOPS_S4PRE)TOPS_S4PRE();}catch(e){}};
+{const _ai=audioInit;audioInit=function(){const r=_ai.apply(this,arguments);setTimeout(()=>{try{TOPS_preSounds();}catch(e){}},2500);return r;};}
+{const _sh=showHub;showHub=function(){const r=_sh.apply(this,arguments);setTimeout(()=>{try{TOPS_preSounds();}catch(e){}},1800);return r;};}
 function crowd(k){try{V.cheer&&V.cheer(k);}catch(e){}}
 const _cv=callVisit;callVisit=function(total,ctx){const st=S.tier.caller;const w=S.p[S.cur];
  if(ctx==='gameshot'){const need=Math.ceil(S.bestOf/2);const match=w.legs>=need;crowd(1);if(clip(match?'gsm':'gl'+legsPlayed()))return;speak(match?[{t:'Game shot!',r:.85,p:.75},{t:'And the MATCH!',r:.8,p:.95}]:[{t:'Game shot,',r:.88,p:.78},{t:`and the ${['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth'][legsPlayed()-1]||''} leg!`,r:.9,p:.85}]);return;}
