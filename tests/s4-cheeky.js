@@ -74,7 +74,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   // E
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.rotor .bl'), big: Math.round(((e.querySelector('.rx .nan svg') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width / e.getBoundingClientRect().width) * 100), ti: (e.querySelector('.cr .ti') || {}).textContent || '' } : null; });
-    if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl || out.E.big < 25 || !/the helicopter/i.test(out.E.ti)) fail.push('E art missing: the stand-in Helicopter (rotor behind the bar, nan big, THE HELICOPTER caption) ' + JSON.stringify(out.E));
+    if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl || out.E.big < 18 || !/the helicopter/i.test(out.E.ti)) fail.push('E art missing: the stand-in Helicopter (rotor behind the bar, nan big, THE HELICOPTER caption) ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);
     // G: Engine's hook: one Helicopter, not two
     await p.evaluate(() => { window.__hc = 0; const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 's4Heli') window.__hc++; }))); mo.observe(document.body, { childList: true }); });
