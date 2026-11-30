@@ -75,7 +75,7 @@
   // a sprite in its layer's tint. Front figures (tint 1, no blur) draw straight from the atlas. Back rows are baked at half size, so they
   // soften when drawn (the 'slight blur' of doc 93 without a canvas filter, which costs ~10x on a phone). Pre-baked while the match loads.
   function tinted(s, amb, t, blur) {
-    const img = IMG['crowd_' + s.atlas]; if (!img || !img.complete || !img.naturalWidth) return null;   /* Q&D 30 Nov: a bake job that outlives dispose() (the art is gone) does nothing (was: drawImage of undefined, a page error) */
+    const img = IMG['crowd_' + s.atlas]; if (!img) return null;   /* Q&D 30 Nov: a bake job that outlives dispose() (the art is gone) does nothing (was: drawImage of undefined, a page error) */
     if (t >= 1 && !blur) return { c: img, px: s.px };
     const key = s.k + amb + t + (blur ? 'b' : ''); let c = tint.get(key);
     if (!c) { const [x, y, w, h] = s.px, k = blur ? .5 : 1; c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
