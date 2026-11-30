@@ -38,6 +38,7 @@
   const load = f => IMG[f] || (IMG[f] = new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
+  const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   /* ---------- 1 the Helicopter ---------- */
   // whoop-whoop: two rising two-tone calls (the game's own audio context; silent when sound is off)
   function whoop() { try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (!c) return; { const t = c.currentTime + .3, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = 'sine';   /* a spinning whistle, then dead silence at the stop (ChatGPT P1) */
@@ -73,10 +74,10 @@
     const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
     e.addEventListener('pointerdown', ev => { swallow(ev); heliDone('tap'); }); ['pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => e.addEventListener(t, swallow, { passive: false }));
     document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); document.documentElement.classList.add('s4heli');
-    whoop();
+    whoop(); buzz([20, 60, 20, 60, 20]);   // the spin, felt (Producer 22:15: every moment has sound + haptic)
     try { if (S) S.noPullUntil = Math.max(S.noPullUntil || 0, performance.now() + 400); } catch (x) {}
     /* comedy timing (ChatGPT P1): 0.3 s turn, 0.9 s of helicopter, then it STOPS dead and the crowd is embarrassed for 0.8 s */
-    setTimeout(() => { if (H.el === e) e.classList.add('stop'); }, 1200);
+    setTimeout(() => { if (H.el === e) { e.classList.add('stop'); buzz(45); } }, 1200);
     H.t = setTimeout(() => heliDone('time'), window.TOPS_S4CHEEKY_HOLD ? 60000 : 2000);   // HOLD: frame captures only (a screenshot can take longer than the 2 s) LOG('s4_cheeky_heli', { lv: lvl(), name }); return true;
   }
   // your 180, when the Locker's 180 slot is empty (the default) or set to the Helicopter; any other equipped 180 celebration plays instead
@@ -120,7 +121,10 @@
     const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
     d.innerHTML = `<div class="pc"><div class="ph${icon ? ' ic' : ''}">${icon ? `<span aria-hidden="true">${icon}</span>` : `<img src="${src}" alt="">`}</div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
     const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
-    d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on')); LOG('s4_cheeky_hm', { id: m.id }); return true;
+    d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    // a little door-knock: sound + haptic
+    try { const c = typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; if (c) [0, .14].forEach(dl => { const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(90, t + .08); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .12); }); } catch (e) {}
+    buzz([14, 120, 14]); LOG('s4_cheeky_hm', { id: m.id }); return true;
   }
   // a Home visit: the house view appears in the hub (re-draws while already on Home don't count)
   let wasHome = false;
