@@ -27,10 +27,10 @@ const ST = {
     document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel,.s4s5').forEach(e => e.remove());
     try { S = { formLit: o.lit, p: [], done: true }; } catch (e) {} window.__done = 0; TOPS_statPick(() => { window.__done++; }, { formLit: o.lit }); }, o).then(() => p.waitForTimeout(500));
   const view = p => p.evaluate(() => { const P = document.getElementById('perk'), h = P.querySelector('.fm-h'), btn = document.getElementById('btnPerkLater');
-    const panel = P.querySelector('.panel').getBoundingClientRect(); const spill = [...P.querySelectorAll('.fm-row,.fm-cap,.fm-head,.fm-go')].filter(e => e.getBoundingClientRect().right > panel.right + 1 || e.scrollWidth > e.clientWidth + 1).length;
+    const panel = P.querySelector('.panel').getBoundingClientRect(); const spill = [...P.querySelectorAll('.fm-row,.fm-cap,.fm-head,.fm-go,.fm-card,.fm-big')].filter(e => e.getBoundingClientRect().right > panel.right + 1 || e.scrollWidth > e.clientWidth + 1).length;
     const go = document.getElementById('fmGo'), gr = go && go.getBoundingClientRect();
     return { s4: P.classList.contains('s4fm'), vis: !P.hidden, h: h ? h.textContent.trim() : null, sub: (P.querySelector('.fm-sub') || {}).textContent || '', cap: (P.querySelector('.fm-cap') || {}).textContent || '',
-      gains: [...P.querySelectorAll('.fm-g')].map(e => e.textContent), rows: [...P.querySelectorAll('.fm-row')].map(e => e.dataset.fm || e.querySelector('b').textContent), btn: btn.textContent, spill, goOn: gr ? gr.bottom <= innerHeight + 1 && gr.top >= 0 : null,
+      gains: [...P.querySelectorAll('.fm-g')].map(e => e.textContent), rows: [...P.querySelectorAll('.fm-row, .fm-tap')].map(e => e.dataset.fm || e.querySelector('b').textContent), big: ((P.querySelector('.fm-n') || {}).textContent || '') + ' ' + ((P.querySelector('.fm-nl') || {}).textContent || ''), undo: [...P.querySelectorAll('[data-undo]')].map(e => e.dataset.undo), viz: P.querySelectorAll('.fm-svg').length, btn: btn.textContent, spill, goOn: gr ? gr.bottom <= innerHeight + 1 && gr.top >= 0 : null,
       old: !!P.querySelector('.st2pick'), done: window.__done, s: { v: Object.assign({}, TOPS_st().v), bank: TOPS_st().bank } }; });
 
   for (const [W, H] of [[390, 844], [360, 640]]) { const tag = W + 'x' + H; const { ctx, p } = await open('1', W, H);
@@ -43,17 +43,18 @@ const ST = {
     if (/chapter|promote|lit this/i.test(JSON.stringify(v))) fail.push(tag + ' A old jargon');
     if (v.spill) fail.push(tag + ' A spills sideways');
     await p.click('#btnPerkLater'); await p.waitForTimeout(400); v = await view(p); if (v.done !== 1) fail.push(tag + ' A Continue should close once, done=' + v.done);
-    // B
+    // B (Producer 22:03): a big 'N points' header, a card per stat with the effect in words and a Now/After picture; one tap applies; undo until you leave
     await show(p, ST.spend); v = out['B0_' + tag] = await view(p);
-    if (!/2 STAT POINTS TO SPEND/i.test(v.h) || v.rows.includes('sc')) fail.push(tag + ' B list ' + JSON.stringify([v.h, v.rows]));
+    if (!/^2 stat points to spend/i.test(v.big) || v.rows.includes('sc')) fail.push(tag + ' B header + list ' + JSON.stringify([v.big, v.rows]));
     if (v.gains.join() !== '+6,+6,+4,+6') fail.push(tag + ' B gains are the game\'s own (+6 +6, Rhythm +4 at the Pub max 40, +6) ' + v.gains);
-    await p.click('.fm-row[data-fm="rh"]'); await p.waitForTimeout(250); v = await view(p); if (v.s.bank !== 2 || v.s.v.rh !== 36) fail.push(tag + ' B a tap must only pick ' + JSON.stringify(v.s));
-    if (!v.goOn) fail.push(tag + ' B the confirm should be on screen');
-    await p.evaluate(() => { const g = document.getElementById('fmGo'); g.click(); g.click(); }); await p.waitForTimeout(400); v = out['B1_' + tag] = await view(p);
-    if (v.s.bank !== 1 || v.s.v.rh !== 40) fail.push(tag + ' B one confirm = one point ' + JSON.stringify(v.s));
-    if (!/RHYTHM \+4/i.test(v.h) || !/1 left/.test(v.btn)) fail.push(tag + ' B result ' + JSON.stringify([v.h, v.btn]));
-    await p.click('#btnPerkLater'); await p.waitForTimeout(300); v = await view(p); if (!/1 STAT POINT TO SPEND/i.test(v.h) || v.done) fail.push(tag + ' B Spend next point goes back to the list ' + JSON.stringify([v.h, v.done]));
-    await p.click('#btnPerkLater'); await p.waitForTimeout(400); v = await view(p); if (v.done !== 1 || v.s.bank !== 1) fail.push(tag + ' B Save for later closes without spending ' + JSON.stringify([v.done, v.s.bank]));
+    if (v.viz < 4) fail.push(tag + ' B a Now/After picture per stat ' + v.viz);
+    await p.evaluate(() => { const b = document.querySelector('.fm-tap[data-fm="rh"]'); b.click(); }); await p.waitForTimeout(300); v = out['B1_' + tag] = await view(p);
+    if (v.s.bank !== 1 || v.s.v.rh !== 40) fail.push(tag + ' B one tap = one point ' + JSON.stringify(v.s));
+    if (!/^1 stat point to spend/i.test(v.big) || v.undo.join() !== 'rh') fail.push(tag + ' B after: 1 left, Undo on Rhythm ' + JSON.stringify([v.big, v.undo]));
+    await p.click('[data-undo="rh"]'); await p.waitForTimeout(300); v = await view(p); if (v.s.bank !== 2 || v.s.v.rh !== 36 || v.undo.length) fail.push(tag + ' B undo puts it back exactly ' + JSON.stringify([v.s, v.undo]));
+    await p.evaluate(() => { document.querySelector('.fm-tap[data-fm="fi"]').click(); }); await p.waitForTimeout(250); await p.evaluate(() => { const b = document.querySelector('.fm-tap[data-fm="ct"]'); if (b && !b.disabled) b.click(); }); await p.waitForTimeout(300); v = await view(p);
+    if (v.s.bank !== 0 || !/all points spent/i.test(v.big) || v.undo.length !== 2) fail.push(tag + ' B two points spent, both undoable ' + JSON.stringify([v.s.bank, v.big, v.undo]));
+    await p.click('#btnPerkLater'); await p.waitForTimeout(400); v = await view(p); if (v.done !== 1 || v.s.bank !== 0) fail.push(tag + ' B Continue closes, points kept ' + JSON.stringify([v.done, v.s.bank]));
     // C
     await show(p, ST.formup); v = out['C_' + tag] = await view(p);
     if (!/FINISHING \+1/i.test(v.h) || !v.gains.includes('+1') || !/2 extra/.test(v.sub)) fail.push(tag + ' C ' + JSON.stringify([v.h, v.gains, v.sub]));

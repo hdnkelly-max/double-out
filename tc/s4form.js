@@ -39,6 +39,17 @@
   }
   const bar = (r, cap, gain) => { const W = v => Math.max(0, Math.min(100, v / cap * 100)).toFixed(1);
     return `<div class="fm-bar" aria-hidden="true"><i class="now" style="width:${W(r.v)}%"></i>${gain ? `<i class="add" style="left:${W(r.v)}%;width:${(Math.min(gain, cap - r.v) / cap * 100).toFixed(1)}%"></i>` : ''}</div>`; };
+  /* the picture: Now and After side by side, from the stat's own number (lower = worse): grouping on a treble or a double for scoring and
+     finishing, the sway of the aim for control, the release window for rhythm, the heartbeat wobble for composure */
+  function viz(id, a, b, cap) {
+    const pane = (v, x, lab) => { const k = Math.max(0, Math.min(1, (100 - v) / 100));
+      let g = '';
+      if (id === 'sc' || id === 'fi') { const r = 4 + k * 13; g = `<rect x="${x + 6}" y="14" width="44" height="12" rx="2" fill="${id === 'sc' ? '#e1262d' : '#2fa35a'}" opacity=".5"/><circle cx="${x + 28}" cy="20" r="${r.toFixed(1)}" fill="rgba(243,215,122,.2)" stroke="#f3d77a" stroke-width="1.5"/><circle cx="${x + 28}" cy="20" r="1.6" fill="#fff"/>`; }
+      else if (id === 'ct') { const A = 2 + k * 12; let d = `M${x + 4} 20`; for (let i = 1; i <= 8; i++) d += ` L${x + 4 + i * 6} ${(20 + (i % 2 ? -A : A)).toFixed(1)}`; g = `<path d="${d}" fill="none" stroke="#f3d77a" stroke-width="1.8" stroke-linejoin="round"/>`; }
+      else if (id === 'rh') { const w = 6 + (1 - k) * 40; g = `<rect x="${x + 4}" y="16" width="48" height="8" rx="4" fill="rgba(255,255,255,.12)"/><rect x="${(x + 28 - w / 2).toFixed(1)}" y="16" width="${w.toFixed(1)}" height="8" rx="4" fill="#2fa35a"/><rect x="${x + 27}" y="12" width="2" height="16" fill="#fff"/>`; }
+      else { const A = 2 + k * 11; g = `<path d="M${x + 4} 20 L${x + 16} 20 L${x + 21} ${(20 - A).toFixed(1)} L${x + 26} ${(20 + A).toFixed(1)} L${x + 31} 20 L${x + 52} 20" fill="none" stroke="#ff6b70" stroke-width="1.8" stroke-linejoin="round"/>`; }
+      return g + `<text x="${x + 28}" y="38" text-anchor="middle" font-size="8" font-weight="800" letter-spacing=".1em" fill="#9a9da5">${lab}</text>`; };
+    return `<svg class="fm-svg" viewBox="0 0 120 42" aria-hidden="true">${pane(a, 0, 'NOW')}${b > a ? `<path d="M57 20 l6 0 m-3 -3 l3 3 l-3 3" stroke="#9a9da5" stroke-width="1.4" fill="none"/>${pane(b, 64, 'AFTER')}` : ''}</svg>`; }
   function cappedLine(M) {
     const c = M.rows.filter(r => r.maxed).map(r => r.n); if (!c.length) return '';
     const here = lvName(M.t), next = M.t < 6 ? lvName(M.t + 1) : null, all = c.length === M.rows.length;
@@ -49,7 +60,7 @@
     return `<div class="fm-next"><span>Next stat point</span><div class="fm-bar thin" aria-hidden="true"><i class="now" style="width:${(p * 100).toFixed(1)}%"></i></div><em>${Math.round(p * 100)}%</em></div>`; }
   function head(kick, h, sub) { return `<div class="fm-head"><div class="fm-kick">${esc(kick)}</div><h2 class="fm-h">${h}</h2>${sub ? `<p class="fm-sub">${sub}</p>` : ''}</div>`; }
 
-  const STATE = { sel: null, done: null, busy: false };
+  const STATE = { sel: null, done: null, busy: false, log: [] };
   function render(why) {
     const P = document.getElementById('perk'), host = document.getElementById('perkCards'), btn = document.getElementById('btnPerkLater'); if (!P || !host || !btn) return;
     const litShown = !!host.querySelector('.st2lit') || STATE.lit; STATE.lit = litShown;
@@ -58,19 +69,21 @@
     const litUp = M.lit.filter(f => f.up), litMax = M.lit.filter(f => !f.up), N = id => M.rows.find(r => r.id === id);
     const fireX = M.lit.map(f => N(f.id)).filter(r => !r.maxed && r.fl && r.g > r.base);
     const fireLine = M.lit.length ? `<p class="fm-fire">🔥 <b>On fire this match:</b> ${esc(list(M.lit.map(f => N(f.id).n + (f.up ? ' +1' : ''))))}.${fireX.length ? ` Your next point in ${esc(list(fireX.map(r => r.n)))} adds ${fireX.length > 1 ? 'extra' : '+' + (fireX[0].g - fireX[0].base) + ' extra'}.` : ''}</p>` : '';
-    if (STATE.done) {   // the point just spent
-      const d = STATE.done, r = N(d.id);
-      html = head('Stat point added', `${esc(r.n)} <span class="up">+${d.g}</span>`, `${esc(r.mean)}. Now ${r.v} of ${M.cap}, ${esc(the(lvName(M.t)))} max.`)
-        + `<div class="fm-list"><div class="fm-row solo"><div class="fm-top"><b>${esc(r.n)}</b><span class="fm-num">${d.from} → ${r.v}</span></div>${bar({ v: d.from }, M.cap, d.g)}</div></div>` + (M.canSpend ? '' : nextPoint(M));
-      btn.textContent = M.canSpend ? `Spend next point · ${M.bank} left` : 'Continue'; btn.dataset.fm = M.canSpend ? 'more' : 'go';
-    } else if (M.canSpend) {   // points to spend: pick a stat, then confirm
-      const rows = M.rows.filter(r => !r.maxed);
-      html = head('Level ' + M.lv, `${M.bank} stat point${M.bank > 1 ? 's' : ''} to spend`, 'Choose a stat to improve. Lower stats gain more.') + fireLine
-        + `<div class="fm-list" role="radiogroup" aria-label="Stats">${rows.map(r => `<button type="button" class="fm-row${STATE.sel === r.id ? ' sel' : ''}" role="radio" aria-checked="${STATE.sel === r.id}" data-fm="${r.id}">
-            <div class="fm-top"><b>${esc(r.n)}</b><span class="fm-num">${r.v}<small> / ${M.cap}</small></span><span class="fm-g">+${r.g}</span></div>${bar(r, M.cap, r.g)}
-            <div class="fm-bot"><span>${esc(r.mean)}</span>${r.fl && r.g > r.base ? `<em>🔥 +${r.g - r.base} extra, in form</em>` : ''}</div></button>`).join('')}</div>`
-        + cappedLine(M) + `<button type="button" class="fm-go" id="fmGo"${STATE.sel ? '' : ' disabled'}>${STATE.sel ? `Add +${N(STATE.sel).g} to ${esc(N(STATE.sel).n)}` : 'Pick a stat'}</button>`;
-      btn.textContent = 'Save for later'; btn.dataset.fm = 'later';
+    if (M.canSpend || STATE.log.length) {   /* Producer 22:03 (Hayden: "much easier to understand"): one big header, a big card per stat with what a
+         point does in plain words and a picture of it, ONE tap applies it, and every point can be undone until you leave this screen */
+      const rows = M.rows.filter(r => !r.maxed || STATE.log.some(x => x.id === r.id));
+      const got = id => STATE.log.filter(x => x.id === id).reduce((a, x) => a + x.g, 0);
+      html = `<div class="fm-big"><span class="fm-kick">Level ${M.lv}</span>${M.bank ? `<b class="fm-n">${M.bank}</b><span class="fm-nl">stat point${M.bank > 1 ? 's' : ''} to spend</span>` : `<b class="fm-n done">✓</b><span class="fm-nl">All points spent</span>`}<span class="fm-hint">${M.bank ? 'Tap a stat to add a point. Lower stats gain more. You can undo until you leave.' : 'Change your mind? Undo before you leave.'}</span></div>` + fireLine
+        + `<div class="fm-cards">${rows.map(r => { const g0 = got(r.id), can = M.bank > 0 && !r.maxed, gain = can ? r.g : 0;
+            return `<div class="fm-card${g0 ? ' got' : ''}${can ? '' : ' off'}">
+              <button type="button" class="fm-tap" data-fm="${r.id}"${can ? '' : ' disabled'} aria-label="${esc(`Add ${gain} to ${r.n}: ${r.mean}`)}">
+                <div class="fm-ct"><b>${esc(r.n)}</b>${can ? `<span class="fm-g">+${gain}</span>` : r.maxed ? '<span class="fm-mx">Max here</span>' : ''}</div>
+                <p class="fm-eff">${can ? `+${gain} = ` : ''}${esc(r.mean.charAt(0).toLowerCase() + r.mean.slice(1))}</p>
+                <div class="fm-viz">${viz(r.id, r.v, r.v + gain, M.cap)}<span class="fm-vn">${r.v}${gain ? ` → <b>${r.v + gain}</b>` : ''}<small> / ${M.cap}</small></span></div>
+                ${r.fl && r.g > r.base && can ? `<em class="fm-hot">🔥 +${r.g - r.base} extra, in form</em>` : ''}</button>
+              ${g0 ? `<div class="fm-gotl"><span>Added +${g0}</span><button type="button" class="fm-undo" data-undo="${r.id}">Undo</button></div>` : ''}</div>`; }).join('')}</div>`
+        + cappedLine(M) + (M.bank ? '' : nextPoint(M));
+      btn.textContent = M.bank ? (STATE.log.length ? 'Done · save the rest' : 'Save for later') : 'Continue'; btn.dataset.fm = M.bank ? 'later' : 'go';
     } else {   // nothing to spend: what happened this match, and what's next
       let h, sub;
       if (litUp.length) { h = esc(list(litUp.map(f => N(f.id).n))) + ' <span class="up">+1</span>'; sub = `${litUp.length > 1 ? 'They' : 'It'} caught fire this match and went up a point.`;
@@ -86,26 +99,31 @@
       btn.textContent = 'Continue'; btn.dataset.fm = 'go';
     }
     STATE.mine = true; host.innerHTML = html; STATE.mine = false;
-    host.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => { if (STATE.busy) return; STATE.sel = b.dataset.fm; try { sfxClick && sfxClick(); } catch (e) {} render('pick'); });
-    const go = document.getElementById('fmGo'); if (go) go.onclick = () => spendSel(go);
+    host.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => apply(b.dataset.fm));
+    host.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => undo(b.dataset.undo));
     LOG('s4_form_view', { why, mode: STATE.done ? 'done' : M.canSpend ? 'spend' : 'form', lit: M.lit.map(f => f.id + (f.up ? '+' : '')), bank: M.bank });
   }
-  function spendSel(go) {
-    const id = STATE.sel, A = API(), s = window.TOPS_st && TOPS_st(); if (!id || !A || !s || STATE.busy) return; STATE.busy = true; go.disabled = true;   // one tap, one point
-    const from = s.v[id], g = A.spend(id); STATE.sel = null;
+  function apply(id) {
+    const A = API(), s = window.TOPS_st && TOPS_st(); if (!id || !A || !s || STATE.busy) return; STATE.busy = true;   // one tap, one point
+    const from = s.v[id], fl = s.flame[id], g = A.spend(id);
     if (!g) { STATE.busy = false; render('nospend'); return; }
-    try { typeof sfxLevel === 'function' && sfxLevel(); } catch (e) {}
-    LOG('s4_form_spend', { id, from, g }); STATE.done = { id, g, from }; STATE.busy = false; render('spent');
+    try { typeof sfxLevel === 'function' && sfxLevel(); } catch (e) {} try { navigator.vibrate && save.haptics !== false && navigator.vibrate(12); } catch (e) {}
+    STATE.log.push({ id, g, from, fl }); LOG('s4_form_spend', { id, from, g }); STATE.busy = false; render('spent');
   }
+  // undo: exactly what the game's spend() changed (the stat, its in-form bonus, the point, the earned count), the last point on that stat
+  function undo(id) { const s = window.TOPS_st && TOPS_st(); const i = STATE.log.map(x => x.id).lastIndexOf(id); if (!s || i < 0) return; const x = STATE.log.splice(i, 1)[0];
+    s.v[id] = x.from; s.flame[id] = x.fl; s.bank++; s.earned = Math.max(0, (s.earned || 0) - 1); try { persist(); } catch (e) {} LOG('s4_form_undo', { id, g: x.g }); render('undo'); }
   // the game's own button: Save for later / Continue close as before; 'Spend next point' goes back to the list
   document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('#btnPerkLater'); if (!b || !document.getElementById('perk').classList.contains('s4fm')) return;
     if (b.dataset.fm === 'more') { e.stopImmediatePropagation(); e.preventDefault(); STATE.done = null; render('more'); return; }
     reset(); }, true);
-  function reset() { STATE.sel = null; STATE.done = null; STATE.lit = false; STATE.busy = false; const P = document.getElementById('perk'); if (P) P.classList.remove('s4fm'); }
+  function reset() { STATE.sel = null; STATE.done = null; STATE.lit = false; STATE.busy = false; STATE.log = []; const P = document.getElementById('perk'); if (P) P.classList.remove('s4fm'); }
   // wherever the old screen draws its stat list, draw this one instead
   function watch() { const host = document.getElementById('perkCards'); if (!host) return setTimeout(watch, 500);
-    new MutationObserver(() => { if (STATE.mine) return; if (host.querySelector('.st2pick')) { STATE.sel = null; STATE.done = null; STATE.lit = false; try { render('open'); } catch (e) { console.warn('s4 form', e); } }
+    /* the game's showStatPick sets #perk's className after we draw (it wiped s4fm on the first view): while our cards are up, keep the class */
+    { const P = document.getElementById('perk'); if (P) new MutationObserver(() => { if (host.querySelector('.fm-big, .fm-head, .fm-list') && !P.classList.contains('s4fm')) P.classList.add('s4fm'); }).observe(P, { attributes: true, attributeFilter: ['class'] }); }
+    new MutationObserver(() => { if (STATE.mine) return; if (host.querySelector('.st2pick')) { STATE.sel = null; STATE.done = null; STATE.lit = false; STATE.log = []; try { render('open'); } catch (e) { console.warn('s4 form', e); } }
       else if (!host.querySelector('.fm-head')) { const P = document.getElementById('perk'); if (P) P.classList.remove('s4fm'); } }).observe(host, { childList: true }); }
   watch();
-  window.TOPS_S4FORM = { render, model, reset, STATE };
+  window.TOPS_S4FORM = { render, model, reset, STATE, apply, undo };
 })();
