@@ -26,6 +26,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
   const buy = () => p.evaluate(() => document.querySelector('.s4hs-sh [data-buy]').click());
   // the catalogue in play: items by slot, unlocked at stage 1, cheapest first; the tour money as the hub counts it
   const cat = () => p.evaluate(() => { const C = TOPS_HSLOT.catalogue(), c = career(), H = window.TOPS_HOME || {};
+    try { const b = c.bank; c.bank = 1e6; (H.repairs ? H.repairs(c) : []).forEach(j => H.repair(c, j.id)); c.bank = b; persist(); TOPS_RB.render(); } catch (e) {}   /* move-in repairs done first: this test is about items (s4-house-repairs-ui covers repairs and Fix + buy) */
     const rs = typeof H.spendCosmetic === 'function' ? (H.spendCosmetic(c) || {}).reserve : TOPS_HOME.reserve(c.circuit);
     const by = sl => C.filter(i => i.slot === sl && i.price > 0 && !i.comes && !i.reward && (i.minStage || 1) <= 1).sort((a, b) => a.price - b.price).map(i => ({ id: i.id, price: i.price }));
     const locked = C.filter(i => i.slot === 'board' && (i.minStage || 1) > 1 && !i.comes).sort((a, b) => a.minStage - b.minStage).map(i => ({ id: i.id, minStage: i.minStage }))[0];
@@ -36,9 +37,9 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     const X = K.all.filter(i => i.price > P2.price && GP[i.slot]).sort((a, b) => a.price - b.price)[0];   /* an item the money left after P1 can't reach */
     const BANK = RS + P1.price + P2.price; await p.evaluate(B => { career().bank = B; persist(); }, BANK);
     // open: two tabs, four groups, the Darts slots
-    await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())   /* the sheet opens on Repairs while the stage has work */); await p.waitForTimeout(300);
     o = out.open = await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); return { tabs: [...S.querySelectorAll('[data-tb]')].map(x => x.textContent), sel: (S.querySelector('[data-tb][aria-selected="true"]') || {}).dataset.tb, groups: [...S.querySelectorAll('[data-gp]')].map(x => x.textContent), slots: [...S.querySelectorAll('.sl [data-sl]')].map(x => x.textContent) }; });
-    if (o.tabs.join() !== 'Customise,Renovation' || o.sel !== 'cz' || o.groups.join() !== 'Darts,Decor,Lighting,Displays' || o.slots.join() !== 'Board,Surround,Oche') fail.push('sheet ' + JSON.stringify(o));
+    if (!/^(Repairs,)?Customise,Renovation$/.test(o.tabs.join()) || o.sel !== 'cz' || o.groups.join() !== 'Darts,Decor,Lighting,Displays' || o.slots.join() !== 'Board,Surround,Oche') fail.push('sheet ' + JSON.stringify(o));
     // the room above the sheet, the buy button on screen
     out.geo = await p.evaluate(() => { const r = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(), bx = document.querySelector('.s4hs-sh .bx').getBoundingClientRect(), ok = document.querySelector('.s4hs-sh .hs-ac .ok').getBoundingClientRect(); return { roomB: Math.round(r.bottom), room60: Math.round(r.top + r.height * .6), sheetT: Math.round(bx.top), okB: Math.round(ok.bottom), H: innerHeight }; });
     if (out.geo.sheetT < out.geo.room60 - 2 || out.geo.okB > out.geo.H) fail.push('sheet covers the room or the button is off screen ' + JSON.stringify(out.geo));
@@ -50,7 +51,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     // markers stay on top and the layers take no touch
     out.touch = await p.evaluate(() => { const m = document.querySelector('#rbApp .s4hh-board .rg').getBoundingClientRect(); const e = document.elementFromPoint((m.left + m.right) / 2, (m.top + m.bottom) / 2); return !!(e && e.closest('.s4hh-mk')); });
     // buy: bank - P1, owned + equipped, the header follows, the sheet stays
-    await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(200); await pick('decor', 'paint', P1.id); await buy(); await p.waitForTimeout(300);
+    await p.evaluate(() => (document.querySelector('.s4hh-strip .rn').click(), (document.querySelector('.s4hs-sh [data-tb="cz"]') || { click() {} }).click())   /* the sheet opens on Repairs while the stage has work */); await p.waitForTimeout(200); await pick('decor', 'paint', P1.id); await buy(); await p.waitForTimeout(300);
     s = out.bought = await st(); if (s.bank !== BANK - P1.price || s.eq.paint !== P1.id || s.owned.join() !== P1.id || !s.open || s.hdr.indexOf($$(BANK - P1.price)) < 0 || !s.fx || s.ok.t !== 'Currently on') fail.push('buy ' + JSON.stringify(s));
     // the tour money stays: P2 left to spend, so X is off and says how much more
     if (X) { await pick(GP[X.slot], X.slot, X.id); s = out.short = await st(); if (!s.ok.dis || s.ok.t !== `Need ${$$(X.price - P2.price)} more` || !/tour money/.test(s.af)) fail.push('reserve ' + JSON.stringify(s) + ' ' + JSON.stringify(X)); }

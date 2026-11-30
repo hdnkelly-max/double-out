@@ -14,7 +14,7 @@
    Perf: one plate (the current stage only, ~120-210 KB), HTML hotspots; card art loads after the room; the hub is hidden in a match. */
 (function () {
   'use strict';
-  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1'; } catch (e) { return false; } })();   /* Career's launch build decides (TOPS_LAUNCH.s4) */
   const UI = window.TOPS_S3UI; if (!FLAG || !UI || !window.TOPS_HOME) return;
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -50,7 +50,9 @@
     if (v.live) { const L = v.live, mid = (L.results || []).length > 0; return { live: true, label: mid ? 'Continue event' : 'Play match', ev: L.n, where: L.where, line: `${L.roundName} v ${L.opp.name}`, bank: v.bank }; }
     let id = null; try { id = window.TOPS_S4HUB && TOPS_S4HUB.recommend ? TOPS_S4HUB.recommend(k, C, C.calendar(k)) : null; } catch (e) {}
     const e = id ? v.calendar.find(x => x.id === id) : v.calendar.find(x => x.canAfford && !x.invite);
-    if (!e) return { none: true, bank: v.bank, week: v.week };
+    if (!e) { /* Q&D G5: no event this week is a rest week, not 'nothing you can afford' (Career: restPlan names the next event's week) */
+      if (!(v.calendar || []).length) { let nx = null; try { const rp = C.restPlan && C.restPlan(k); nx = rp ? rp.next : null; } catch (x) {} return { rest: true, next: nx, bank: v.bank, week: v.week }; }
+      return { none: true, bank: v.bank, week: v.week }; }
     return { id: e.id, ev: e.n, where: e.where, cost: e.cost, bank: v.bank, after: v.bank - e.cost, size: e.size, week: v.week };
   }
   /* ---------- the phone's one message: only from something that really happened in your career ---------- */
@@ -103,11 +105,12 @@
     const at = (k, html) => { const a = sp[k] && sp[k].at; return a && html ? `<span class="s4hh-at s4hh-at-${k}" aria-hidden="true" style="left:${(a[0] * 100).toFixed(2)}%;top:${(a[1] * 100).toFixed(2)}%">${html}</span>` : ''; };
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
-    const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>Stage ${tier + 1} of 7</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
+    const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? 'Stage ' + (tier + 1) + '/7' : 'Stage ' + (tier + 1) + ' of 7'; } catch (e) { return 'Stage ' + (tier + 1) + ' of 7'; } })()}${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? `<span class="cond"> · ${esc(cd.word)} ${cd.done}/${cd.total}</span>` : ''; } catch (e) { return ''; } })()}</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
       <button type="button" class="vw lb" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}"><span>${IO !== 'ext' ? 'Outside' : 'Inside'}</span></button></div>`;   // Experience house QA #3: a word, not a house icon that reads as Home
     const inside = IO !== 'ext';
-    const tn = !t ? '' : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
+    const tn = !t ? '' : t.rest ? `<div class="s4hh-tn"><div class="hd"><b>Rest week</b><small>${t.next != null ? 'Next event in week ' + t.next : 'No more events this season'}. Bank ${money(t.bank)}.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
+      : t.none ? `<div class="s4hh-tn"><div class="hd"><b>Nothing you can afford tonight</b><small>Bank ${money(t.bank)}. Your phone has money matches and the rest of the week.</small></div><button type="button" class="s4hh-go" data-hh="next"><b>Play next</b><small>The Circuit finds your next match</small></button></div>`
       : t.live ? `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b><small>${esc(t.line)}</small></div><button type="button" class="s4hh-go" data-hh="play"><b>${t.label}</b><small>You’re in · nothing more to pay</small></button><button type="button" class="s4hh-ch" data-hh="change">See the event</button></div>`
       : `<div class="s4hh-tn"><div class="hd"><b>${esc(t.ev)}</b></div><button type="button" class="s4hh-go" data-hh="book"><b>Play tonight · ${money(t.cost)}</b><small>Bank after entry: ${money(t.after)}</small></button><button type="button" class="s4hh-ch" data-hh="change">Change event</button></div>`;
     return `<div class="s4hh${visits() <= 2 ? ' lbl' : ''}${newMsg ? ' newmsg' : ''}" data-stage="${tier}" data-home="${id}">
@@ -141,7 +144,10 @@
     if (t.cost > t.bank * .5) { sheet(`<span class="k">Tonight</span><h3>${esc(t.ev)}</h3><p>The entry is more than half your bank.</p><dl><div><dt>Entry and travel</dt><dd>${money(t.cost)}</dd></div><div><dt>Bank now</dt><dd>${money(t.bank)}</dd></div><div><dt>Bank after entry</dt><dd>${money(t.after)}</dd></div></dl><button type="button" class="ok" data-ok>Play tonight · ${money(t.cost)}</button><button type="button" class="no" data-x>Not tonight</button>`, go); return; }
     go();
   }
-  function renovate() { if (window.TOPS_HSLOT) { TOPS_HSLOT.open('cz'); return; } }
+  /* Hayden 19:18 (live 4.57): from the Outside view, Customise drew the room's items over the exterior. Until the exterior has its own
+     slots, Upgrade goes back Inside first (the sheet's items are the room's). */
+  function renovate() { if (!window.TOPS_HSLOT) return; if (IO === 'ext' && TOPS_HSLOT.extReady && TOPS_HSLOT.extReady()) { TOPS_HSLOT.open(undefined, 'ext'); return; }   /* the outside's own items, once Career's exterior catalogue is in */
+    if (IO === 'ext') { IO = 'int'; render(); setTimeout(() => { try { TOPS_HSLOT.open(); } catch (e) {} }, 60); return; } TOPS_HSLOT.open();   /* Repairs first while the stage has work, else Customise */ }
   // the sheet's Renovation tab: the next stage, now and next, what it costs and the bank after (the panel is the confirmation)
   function renoPanel() {
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'), tier = hv.tier;
@@ -152,7 +158,7 @@
       <p class="nt">Every stage is done. What you buy now is for the look of the place.</p>`;
     return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
       <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
-      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
+      <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${(() => { try { const w = H.nextWork && H.nextWork(c); return w && w.jobs ? `<div><dt>Move-in work</dt><dd>${w.jobs} job${w.jobs > 1 ? 's' : ''}, ${money(w.total)}</dd></div>` : ''; } catch (e) { return ''; } })()}${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
       ${nx.canBuy ? `<button type="button" class="ok" data-reno="${tier}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
       <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
   }
@@ -168,7 +174,7 @@
     if (typeof H.renovate !== 'function') { toast('Renovations open soon'); LOG('s4hh_reno_off', { to: nx.id }); return; }
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
     renoBusy = now + 1500;
-    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none ? t.cost || 0 : 0; } catch (e) { return 0; } })();
+    const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } })();
     /* Career's TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)) */
     let r = null; try { r = H.renovate(career(), { tonight: tn }); } catch (e) { r = { ok: false }; } if (!r || !r.ok) { renoBusy = 0; toast((r && r.why) || 'Not yet'); return; }
     try { persist(); } catch (e) {} LOG('s4hh_renovate', { to: nx.id, price: nx.price }); IO = 'int'; render(); reveal(before, asset('s3/town/art/home/home_int_' + nx.id + '.webp'), STAGE[tier + 1]);
@@ -241,4 +247,23 @@
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
   window.__s4hhCards = () => { try { return cardsOwned(); } catch (e) { return []; } };
   window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+})();
+/* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
+   the creator keeps save.name = 'You' (the creator's default), while the signed-in account has the real one. Season 4: when the save's
+   name is empty or 'You' and the account has a name, the save takes the account's first name (as the game's own netUserName gives it), once;
+   every screen reads save.name, so they all follow. A name the player typed is never touched. */
+(function () {
+  'use strict';
+  if (!window.TOPS_S4FLAG) return;
+  const blank = n => !n || /^\s*you\s*$/i.test(String(n));
+  /* ChatGPT 8.3 P1s: once per account (a later rename to 'You' is the player's choice and stays), only for the account that owns this save
+     (the signed-in user is the save's cloud user), and nothing new is exposed: leaderboards already show the account's name (lbName). */
+  function adopt() { try { if (typeof save === 'undefined' || !save || !blank(save.name)) return true;
+      const u = typeof NET !== 'undefined' && NET && NET.user, id = u && u.id; if (!id) return false;
+      if (save.cloudUser && save.cloudUser.id && save.cloudUser.id !== id) return false; if (save.s4nameFrom === id) return true;
+      const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false; save.s4nameFrom = id;
+      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
+      try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }
+  let n = 0; const iv = setInterval(() => { if (adopt() || ++n > 90) clearInterval(iv); }, 2000);   /* the account signs in after boot: check for 3 minutes */
+  window.TOPS_S4NAME = { adopt };
 })();

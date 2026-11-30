@@ -160,7 +160,8 @@
     let first = false; try { first = !localStorage.getItem(SEENK); } catch (e) {}
     const bk = TW().back() || (at ? { v: at, line: '' } : null);
     const api = { qs: location.search, week: w, first, back: bk, asset, money,
-      me: () => portrait(save.look, save.name, w.level), name: save.name || 'You',
+      me: () => portrait(save.look, save.name, w.level), get name() { return save.name || 'You'; },   /* read when drawn (Hayden 17:50: the card said YOU) */
+      home: TOWN_ON ? null : () => { close('home'); try { TOPS_RB.open('home'); } catch (e) {} },   /* the street is hidden: 'Back home' goes to the house hub */
       T: window.TOPS_TOWN, sponsor: () => sponsorTalk('chip'), week2: wk, book: () => TW().go(w.tonight.v, 'book'), play: () => TW().go(w.tonight.v, 'play'), tab: () => window.TOPS_TAB || null, menus: () => { close('menus'); try { if (window.TOPS_RB && !(app() && !app().hidden)) TOPS_RB.open('circuit'); } catch (e) {} },
       practice: () => { close('menus'); try { if (window.TOPS_RB) TOPS_RB.open('practice'); } catch (e) {} },
       reopen: at => { close('home'); setTimeout(() => open('home', at), 0); },

@@ -110,3 +110,62 @@
 #rbApp .s4hs-kart.nw{animation:s4hsNw 1.6s ease-out .5s 1 both}
 @keyframes s4hsNw{0%{box-shadow:0 0 0 0 rgba(255,214,150,0)}35%{box-shadow:0 0 0 2px rgba(255,226,172,.9),0 0 14px 4px rgba(255,214,150,.55)}100%{box-shadow:0 0 0 0 rgba(255,214,150,0)}}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hs-kart.nw{animation:none}}
+
+/* one chip row (Hayden 18:30): groups with the open group's slots inline after it */
+#rbApp .s4hs-sh .gp.one{position:relative;align-items:center;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#rbApp .s4hs-sh .gp.one .sl{display:inline-flex;flex:none;gap:6px;margin:0 2px;padding:0 6px 0 4px;border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14);overflow:visible;-webkit-mask-image:none;mask-image:none}
+#rbApp .s4hs-sh .hs-ln.pvl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbApp .s4hs-sh .gp.one .sl button{min-height:40px;font-size:12.5px;border-color:transparent;background:#0f1013;color:#d6d7db}
+#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{background:#0f1013;border-color:#EBD3A3;color:#FFF4DF}
+
+/* ---------- move-in repairs: placeholder damage (Director's overlays replace these), the wipe, the meter, the stamp ---------- */
+#rbApp .s4hs-dmg{position:absolute;pointer-events:none}
+#rbApp img.s4hs-dmg{object-fit:fill}
+#rbApp .s4hs-dmg i{position:absolute;display:block}
+/* clutter: boxes, a bottle, a tyre on the floor */
+#rbApp .s4hs-dmg.a-clutter .bx1{left:4%;bottom:0;width:46%;height:52%;background:linear-gradient(#8a6a44,#5e4529);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 4px 6px rgba(0,0,0,.45);transform:rotate(-4deg)}
+#rbApp .s4hs-dmg.a-clutter .bx2{left:30%;bottom:42%;width:34%;height:36%;background:linear-gradient(#a07d52,#6f5232);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);transform:rotate(7deg)}
+#rbApp .s4hs-dmg.a-clutter .bt{left:66%;bottom:2%;width:9%;height:46%;background:linear-gradient(90deg,#2f5a2e,#4f8a4c 45%,#2a4f29);border-radius:40% 40% 18% 18%/22% 22% 8% 8%;transform:rotate(18deg)}
+#rbApp .s4hs-dmg.a-clutter .ty{left:70%;bottom:0;width:30%;height:42%;border-radius:50%;border:5px solid #1b1b1d;box-shadow:0 3px 5px rgba(0,0,0,.5)}
+/* walls: peeling patches, a stain, a punched hole */
+#rbApp .s4hs-dmg.a-walls i{border-radius:46% 54% 38% 62%/52% 44% 56% 48%;mix-blend-mode:multiply}
+#rbApp .s4hs-dmg.a-walls .p1{left:6%;top:10%;width:20%;height:34%;background:radial-gradient(closest-side,rgba(120,96,70,.7),rgba(120,96,70,.35) 70%,transparent)}
+#rbApp .s4hs-dmg.a-walls .p2{left:74%;top:52%;width:16%;height:30%;background:radial-gradient(closest-side,rgba(96,82,60,.75),rgba(96,82,60,.3) 72%,transparent)}
+#rbApp .s4hs-dmg.a-walls .p3{left:40%;top:70%;width:12%;height:22%;background:radial-gradient(closest-side,rgba(40,30,24,.85),rgba(40,30,24,.5) 55%,transparent)}
+#rbApp .s4hs-dmg.a-walls .st{left:58%;top:0;width:10%;height:60%;background:linear-gradient(rgba(110,90,50,.5),rgba(110,90,50,.15) 70%,transparent);border-radius:40%}
+/* floor: two holes and a plank */
+#rbApp .s4hs-dmg.a-floor .h1,#rbApp .s4hs-dmg.a-floor .h2{background:radial-gradient(closest-side,#0b0806,#1d140e 60%,rgba(29,20,14,.4) 82%,transparent);border-radius:50%}
+#rbApp .s4hs-dmg.a-floor .h1{left:6%;top:14%;width:34%;height:70%}
+#rbApp .s4hs-dmg.a-floor .h2{left:58%;top:22%;width:28%;height:58%}
+#rbApp .s4hs-dmg.a-floor .pk{left:52%;top:36%;width:42%;height:18%;background:linear-gradient(#a8835a,#7a5a39);transform:rotate(-6deg);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+/* window: cracks and a bin bag taped over a pane */
+#rbApp .s4hs-dmg.a-window .c1,#rbApp .s4hs-dmg.a-window .c2{height:2px;background:rgba(240,240,240,.85);box-shadow:0 0 2px rgba(0,0,0,.5);transform-origin:0 50%}
+#rbApp .s4hs-dmg.a-window .c1{left:20%;top:30%;width:52%;transform:rotate(28deg)}
+#rbApp .s4hs-dmg.a-window .c2{left:26%;top:44%;width:40%;transform:rotate(-34deg)}
+#rbApp .s4hs-dmg.a-window .bag{left:52%;top:52%;width:40%;height:40%;background:linear-gradient(135deg,#141416,#2a2a2e 55%,#121214);border-radius:3px;box-shadow:inset 0 0 0 2px rgba(200,190,160,.6)}
+/* ceiling: a hole with a light shaft and a drip bucket */
+#rbApp .s4hs-dmg.a-ceiling .hole{left:18%;top:0;width:64%;height:9%;background:radial-gradient(closest-side,#f6f0d8,#bfb59a 40%,rgba(30,22,16,.9) 70%,transparent);border-radius:50%}
+#rbApp .s4hs-dmg.a-ceiling .shaft{left:20%;top:4%;width:60%;height:84%;background:linear-gradient(rgba(255,244,210,.42),rgba(255,244,210,.12) 70%,transparent);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);mix-blend-mode:screen}
+#rbApp .s4hs-dmg.a-ceiling .bucket{left:30%;bottom:0;width:40%;height:9%;background:linear-gradient(90deg,#4b5560,#8a96a2 45%,#3a4249);border-radius:2px 2px 6px 6px;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+/* power: the room dims, a bare bulb on flex */
+#rbApp .s4hs-dmg.a-power .tint{inset:0;background:rgba(8,10,24,.34)}
+#rbApp .s4hs-dmg.a-power .flex{top:0;width:2px;height:22%;background:#151515}
+#rbApp .s4hs-dmg.a-power .flex::after{content:'';position:absolute;left:-5px;bottom:-12px;width:12px;height:14px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 40% 40%,#f2eed9,#b9b39a 60%,#7f7a66)}
+/* the wipe: cleared left to right with a little dust (reduced motion: removed at once) */
+#rbApp .s4hs-dmg.wipe{animation:s4hsWipe .8s cubic-bezier(.4,.1,.3,1) both}
+#rbApp .s4hs-dmg.wipe::after{content:'';position:absolute;inset:-6%;background:radial-gradient(closest-side,rgba(255,244,220,.75),transparent);animation:s4hsDust .8s ease-out both}
+@keyframes s4hsWipe{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes s4hsDust{0%{opacity:0;transform:scale(.6)}40%{opacity:.9}100%{opacity:0;transform:scale(1.3)}}
+#rbApp .s4hs-stamp{position:absolute;left:50%;top:32%;z-index:6;transform:translate(-50%,-50%) rotate(-8deg);padding:8px 18px;border:3px solid #e9c46a;border-radius:8px;color:#e9c46a;font:400 40px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,11,14,.55);animation:s4hsStamp 2.4s ease-out both;pointer-events:none}
+@keyframes s4hsStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hs-dmg.wipe,#rbApp .s4hs-dmg.wipe::after,#rbApp .s4hs-stamp{animation:none}}
+/* the Repairs tab */
+#rbApp .s4hs-sh .tb.three [data-tb]{letter-spacing:.06em;font-size:11.5px}
+#rbApp .s4hs-sh .hs-cond{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:2px 0 8px;font:700 12px/1.2 Inter,system-ui,sans-serif;color:#d6d7db}
+#rbApp .s4hs-sh .hs-cond b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#fff}
+#rbApp .s4hs-sh .hs-cond span{height:8px;border-radius:4px;background:#2a2d34;overflow:hidden}
+#rbApp .s4hs-sh .hs-cond span i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#e9c46a);border-radius:4px;transition:width .5s}
+#rbApp .s4hs-sh .hs-cond small{color:#a3a6ad;font-size:11px}
+#rbApp .s4hs-sh .hs-job .sw.ic{display:grid;place-items:center;font-size:24px;line-height:1}
+#rbApp .s4hs-sh .hs-job.hs-done{opacity:.55}
+#rbApp .s4hs-sh .hs-ok{margin:12px 0;color:#d6d7db;font:600 14px/1.4 Inter,system-ui,sans-serif}

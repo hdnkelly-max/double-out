@@ -55,7 +55,11 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   if ((await p.evaluate(() => career().bank)) !== o.bank0) fail.push('feed or pie cost money');
   await tap(p, '[data-a="close"]'); await p.waitForTimeout(300);
   // Enter tonight, then the TAB
-  await tap(p, '#goTonight'); await p.waitForTimeout(500); await tap(p, '[data-a="enter"]'); await p.waitForTimeout(800); await tap(p, '[data-a="walkback"]'); await p.waitForTimeout(500);
+  await tap(p, '#goTonight'); await p.waitForTimeout(500); await tap(p, '[data-a="enter"]'); await p.waitForTimeout(800);
+  // Hayden 17:50 (B1): the walk-in card names the player (not 'You'); with the street on, its back button goes back to the street
+  o.walk = await p.evaluate(() => { const r = document.getElementById('s4Town').shadowRoot, wb = r.getElementById('walkBox'); return wb ? { me: (wb.querySelector('.vs b') || {}).textContent, back: (wb.querySelector('[data-a="walkback"]') || {}).textContent, name: save.name } : null; });
+  if (!o.walk || o.walk.me !== o.walk.name || !/street/i.test(o.walk.back || '')) fail.push('walk-in card ' + JSON.stringify(o.walk));
+  await tap(p, '[data-a="walkback"]'); await p.waitForTimeout(500);
   o.CM = await p.evaluate(() => TOPS_TOWN.by === 'career');   // Career's tc/towncareer.js + tc/tab.js in the build: their TAB rules, this card
   if (o.CM) {
     o.q = await p.evaluate(() => TOPS_TOWN.betQuote()); o.bank1 = await p.evaluate(() => career().bank);

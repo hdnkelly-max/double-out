@@ -1,0 +1,74 @@
+/* S4 LEVEL UP (Experience, ?s4=1): build-up, hit-stop + slam, burst, reward tiles, the chase. Transforms and opacity only. */
+#s4Lvl{--acc:#e1262d;--acc2:#ff6b70;--ink:#fff;--card:#15171c;--line:rgba(255,255,255,.1);
+  position:fixed;inset:0;z-index:2147481800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  color:var(--ink);font-family:Inter,system-ui,sans-serif;opacity:0;transition:opacity .25s ease;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:pointer}
+#s4Lvl.mile{--acc:#d4af37;--acc2:#f3d77a}
+#s4Lvl.on{opacity:1}#s4Lvl.out{opacity:0;transition-duration:.24s}
+#s4Lvl .bgv{position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 34%,color-mix(in srgb,var(--acc) calc(var(--glow,0) * 38%),#0b0c10) 0%,#07080b 72%);z-index:0}
+#s4Lvl>*:not(.bgv):not(canvas){position:relative;z-index:2}
+#s4Lvl canvas.cf{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#s4Lvl.shake .lv-stage{animation:s4lvShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes s4lvShake{15%,85%{transform:translate(-1px,1px)}30%,70%{transform:translate(3px,-1px)}45%,55%{transform:translate(-4px,2px)}}
+/* the stage: the player behind, the ring and number, the kicker */
+#s4Lvl .lv-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+#s4Lvl .lv-hero{position:absolute;bottom:52px;width:200px;opacity:0;transform:translateY(60px) scale(.85);filter:drop-shadow(0 10px 24px rgba(0,0,0,.5));z-index:0}
+#s4Lvl.burst .lv-hero{animation:s4lvJump .7s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes s4lvJump{0%{opacity:0;transform:translateY(60px) scale(.85)}55%{opacity:.55;transform:translateY(-26px) scale(1.02)}100%{opacity:.45;transform:translateY(-8px) scale(1)}}
+#s4Lvl .lv-badge{position:relative;width:min(56vw,220px);aspect-ratio:1;display:grid;place-items:center;z-index:1}
+#s4Lvl .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#s4Lvl .ring circle{fill:none;stroke-width:12}
+#s4Lvl .ring .bg{stroke:rgba(255,255,255,.1)}
+#s4Lvl .ring .fg{stroke:var(--acc);stroke-linecap:round;filter:drop-shadow(0 0 calc(var(--glow,0) * 10px) var(--acc))}
+#s4Lvl .lv-num{font:400 96px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#s4Lvl .lv-num.tk{animation:s4lvTick .16s ease-out}
+@keyframes s4lvTick{from{transform:scale(1.25)}to{transform:none}}
+#s4Lvl.slam .lv-num{animation:s4lvSlam .5s cubic-bezier(.2,1.6,.4,1) both;color:#fff}
+#s4Lvl.mile.slam .lv-num{animation-duration:.7s}
+@keyframes s4lvSlam{0%{transform:scale(2.4);opacity:0;filter:blur(4px)}35%{transform:scale(.9);opacity:1;filter:none}60%{transform:scale(1.08)}100%{transform:none}}
+#s4Lvl.slam .lv-badge::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:3px solid var(--acc2);animation:s4lvRing .6s ease-out forwards}
+@keyframes s4lvRing{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+#s4Lvl .lv-kick{display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s}
+#s4Lvl.slam .lv-kick{opacity:1;transform:none}
+#s4Lvl .lv-kick span{font:400 34px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#s4Lvl .lv-kick .lv-ms{font-size:16px;letter-spacing:.18em;padding:5px 9px 4px;border-radius:5px;background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307}
+/* reward tiles */
+#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,400px)}
+#s4Lvl .lv-tiles:has(.lv-tile:only-child){grid-template-columns:minmax(0,220px);justify-content:center}
+#s4Lvl .lv-tile{perspective:600px;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;opacity:0}
+#s4Lvl .lv-tile .lv-face{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:132px;padding:12px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);transform:rotateY(90deg) scale(.8);transform-origin:50% 50%;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+#s4Lvl .lv-tile.in{opacity:1}#s4Lvl .lv-tile.in .lv-face{animation:s4lvFlip .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes s4lvFlip{0%{transform:rotateY(90deg) scale(.8)}70%{transform:rotateY(-8deg) scale(1.06)}100%{transform:none}}
+#s4Lvl .lv-tile.big .lv-face,#s4Lvl.mile .lv-tile .lv-face{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset,0 10px 28px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+#s4Lvl .lv-tile .ri{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+#s4Lvl .lv-tile .ri img{max-width:100%;max-height:100%;object-fit:contain}#s4Lvl .lv-tile .ri .sw{position:absolute;right:4px;bottom:4px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#s4Lvl .ri.cash b,#s4Lvl .ri.pt b{font:400 40px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;color:var(--acc2)}#s4Lvl .ri.cash{background:rgba(212,175,55,.16)}#s4Lvl .ri.cash b{color:#f3d77a}
+#s4Lvl .lv-tile small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;margin-top:4px}
+#s4Lvl .lv-tile b{font:400 22px/1.05 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;text-wrap:balance}
+/* the chase */
+#s4Lvl .lv-next{display:flex;align-items:center;gap:10px;width:min(100%,400px);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);opacity:0;transform:translateY(10px);transition:opacity .3s,transform .35s}
+#s4Lvl.chase .lv-next{opacity:1;transform:none}
+#s4Lvl .lv-next .lv-nk{font:800 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9a9da5;width:62px}
+#s4Lvl .lv-next .ri{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;position:relative;flex:none;filter:grayscale(.3) brightness(.85)}
+#s4Lvl .lv-next .ri img{max-width:100%;max-height:100%;object-fit:contain}#s4Lvl .lv-next .ri.cash b{font:400 24px/1 'Bebas Neue',sans-serif;color:#f3d77a}#s4Lvl .lv-next .ri .sw{display:none}
+#s4Lvl .lv-next b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#s4Lvl .lv-go{min-height:50px;width:min(100%,400px);border:0;border-radius:11px;background:var(--acc);color:#fff;font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity .3s}
+#s4Lvl.mile .lv-go{background:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);color:#1a1307}
+#s4Lvl.chase .lv-go{opacity:1}
+@media (max-height:700px){#s4Lvl{gap:10px}#s4Lvl .lv-badge{width:min(42vw,160px)}#s4Lvl .lv-num{font-size:72px}#s4Lvl .lv-tile .lv-face{min-height:110px}#s4Lvl .lv-tile .ri{width:52px;height:52px}#s4Lvl .lv-hero{width:150px;bottom:40px}}
+@media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in .lv-face{transform:none}#s4Lvl .lv-hero{opacity:.45;transform:none}}
+/* the hero reward leads, twice the size */
+#s4Lvl .lv-tile.hero{grid-column:1 / -1}
+#s4Lvl .lv-tile.hero .lv-face{flex-direction:row;justify-content:flex-start;gap:14px;min-height:112px;padding:12px 16px;text-align:left;align-items:center;border-color:var(--acc2)}
+#s4Lvl .lv-tile.hero .ri{width:96px;height:88px;flex:none}
+#s4Lvl .lv-tile.hero .lv-face>small,#s4Lvl .lv-tile.hero .lv-face>b{align-self:center}
+#s4Lvl .lv-tile.hero b{font-size:30px;text-align:left}
+#s4Lvl .lv-tile:not(.hero) .lv-face{min-height:104px}
+/* three player motions so the 50th isn't the same as the first */
+#s4Lvl.burst.p1 .lv-hero{animation-name:s4lvSpin}#s4Lvl.burst.p2 .lv-hero{animation-name:s4lvLean}
+@keyframes s4lvSpin{0%{opacity:0;transform:translateY(40px) scale(.8) rotate(-12deg)}60%{opacity:.55;transform:translateY(-18px) scale(1.04) rotate(6deg)}100%{opacity:.45;transform:translateY(-8px) rotate(0)}}
+@keyframes s4lvLean{0%{opacity:0;transform:translateX(-60px) scale(.9)}60%{opacity:.55;transform:translateX(10px) scale(1.03) rotate(4deg)}100%{opacity:.45;transform:translateY(-8px)}}
+#s4Lvl .lv-tx{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}#s4Lvl .lv-tile.hero .lv-tx{align-items:flex-start}
+#s4Lvl .lv-tile.wide{grid-column:1 / -1}
+#s4Lvl .lv-tile.wide .lv-face{flex-direction:row;justify-content:center;gap:12px;min-height:64px;padding:8px 14px}
+#s4Lvl .lv-tile.wide .ri{width:44px;height:44px}#s4Lvl .lv-tile.wide .ri b{font-size:28px}#s4Lvl .lv-tile.wide .lv-tx{align-items:flex-start}

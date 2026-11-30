@@ -2,7 +2,7 @@
 #rbApp .s4hh{display:flex;flex-direction:column;gap:10px;padding:0 0 12px;min-height:100%;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
 #rbApp.s4hh-on .rb-scr{padding-top:0!important;display:flex;flex-direction:column}#rbApp.s4hh-on .rb-scr>.s4hh{flex:1 0 auto}
 #rbApp .s4hh-room{position:relative;flex:1 1 auto;height:max(190px,min(46vh,calc(100vh - 360px)));margin:0 -16px;overflow:hidden;background:#141518;container-type:size}
-#rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(calc(-50% + var(--hs-pan,0px)),-50%)}   /* --hs-pan: TOPS_HSLOT's fitKit pans the room so the display wall fits the phone */
+#rbApp .s4hh-stage{position:absolute;left:50%;top:50%;width:max(100cqw,150cqh);aspect-ratio:3/2;transform:translate(calc(-50% + var(--hs-pan,0px)),calc(-50% + var(--hs-cy,0px))) scale(var(--hs-cz,1));transition:transform .38s cubic-bezier(.2,.7,.3,1)}   /* --hs-pan: TOPS_HSLOT's fitKit pans the room so the display wall fits the phone */
 #rbApp .s4hh-room.out .s4hh-me{left:80%;height:56%}
 #rbApp .s4hh-room.out .s4hh-stage{aspect-ratio:1.62/1;width:max(100cqw,162cqh)}
 #rbApp .s4hh-pl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -105,3 +105,12 @@
 
 /* the card wall's big tap target (Director P2): invisible, under the markers, over the kit layers */
 #rbApp .s4hh-hit{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* customising (Hayden 18:30): the room frames the slot being edited (TOPS_HSLOT frameRoom); the player and the tap markers step aside */
+#rbApp .s4hh-room.cz .s4hh-me{opacity:0;transition:opacity .25s}
+#rbApp .s4hh-room .s4hh-me{transition:opacity .25s}
+#rbApp .s4hh-room.cz .s4hh-mk,#rbApp .s4hh-room.cz .s4hh-hit{opacity:0;pointer-events:none;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh-stage{transition:none}#rbApp .s4hh-room .s4hh-me{transition:none}}
+
+/* the condition rides on the stage line (Career's 'Rundown 0/6'); one line, never wraps the progress bar */
+#rbApp .s4hh-strip .pr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
