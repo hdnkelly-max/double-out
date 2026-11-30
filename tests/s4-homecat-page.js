@@ -27,7 +27,10 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
     // the drawn paints and boards are tiles; the hidden (no art) ones aren't
     out.tiles = await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); const g = (gp, sl) => { S.querySelector(`[data-gp="${gp}"]`).click(); const x = S.querySelector(`.sl [data-sl="${sl}"]`); if (x) x.click(); return [...S.querySelectorAll('[data-it]')].map(x => x.dataset.it); }; return { board: g('darts', 'board'), paint: g('decor', 'paint'), deco: g('decor', 'deco') }; });
-    if (!out.tiles.board.includes('db_fresh') || out.tiles.board.includes('db_ring') || !out.tiles.paint.includes('pa_white') || !out.tiles.deco.includes('wd_clock')) fail.push('tiles: drawn on, no-art hidden ' + JSON.stringify(out.tiles));
+    // drawn items are tiles; an item still without art (whichever that is today: Director keeps drawing) is not
+    out.hidden = await p.evaluate(() => (window.TOPS_HOMECAT || []).filter(x => !x.enabled && ['board', 'paint', 'deco'].includes(x.slot)).map(x => x.id));
+    const tilesAll = [].concat(out.tiles.board, out.tiles.paint, out.tiles.deco);
+    if (!out.tiles.board.includes('db_fresh') || !out.tiles.paint.includes('pa_white') || !out.tiles.deco.includes('wd_clock') || out.hidden.some(id => tilesAll.includes(id))) fail.push('tiles: drawn on, no-art hidden ' + JSON.stringify(out));
     // buy a $30 paint with $150: through buyCosmetic, the reserve kept, equipped, drawn
     let e = await pick('decor', 'paint', 'pa_white'); if (e) fail.push(e); await p.waitForTimeout(200); out.pre = await st();
     await p.evaluate(() => document.querySelector('.s4hs-sh [data-buy]').click()); await p.waitForTimeout(400); let s = out.bought = await st();
