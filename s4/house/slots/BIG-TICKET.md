@@ -33,3 +33,8 @@ Hayden: "Some of the upgrades are small and aren't exciting." Twelve new items y
 ## For Engine
 - **Phone marker:** when a wide feature covers the side table, move the phone marker onto the feature. The plate box is [x-.06, top+.02, x+.02, top+.08]; it reads as the phone lying on the bar top, pool rail or couch arm.
 - **Glow:** items with `glow` add the soft radial glow, as the neon deco does.
+
+## r4 (Director, 30 Nov): grounding + every room style
+- **Leg contact (all features):** `compose.py feet()` finds each leg's own lowest pixels (columns that drop more than 2.5% of the sprite height below the median bottom) and puts a small dark pad under each one (alpha .7, blur up to 6 px). A flat base (jukebox, fridge, cabinet) gets one pad along its bottom. Pale floors (Bach, Scandi, Coastal white, Gallery white) showed the pool table floating without this.
+- **Body shadow:** the soft ellipse now sits at the mean foot line (between back and front legs), alpha .5, plus a smaller one at .42. It used to sit on the front-leg line at .72, which read as a grey smudge in front of the table on pale floors.
+- **Styles:** features use the same anchors on every style plate (a style is the same camera). Checked all 7 houses x every style with the player in place: `sheets/big-ticket-styles-wide.jpg` (pool table) and `sheets/big-ticket-styles-tall.jpg` (corner jukebox).

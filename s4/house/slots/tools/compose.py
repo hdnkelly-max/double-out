@@ -43,6 +43,29 @@ def place(canvas, sprite, x0, y0, sh=None, g=None):
         canvas.alpha_composite(big, (int(x0 + sh['dx'] * W - pad), int(y0 + sh['dy'] * H - pad)))
     canvas.alpha_composite(sprite, (int(round(x0)), int(round(y0))))
 
+def feet(canvas, spr, x0, y0, a=0.7):
+    """small dark contact pads where an item's legs/base touch the floor (each leg's own lowest pixels), plate px"""
+    al = np.asarray(spr)[..., 3] > 110; hh, ww = al.shape
+    cols = al.any(0); bot = np.where(cols, hh - 1 - np.argmax(al[::-1], 0), -1)
+    if cols.sum() < 4: return None
+    med = np.median(bot[cols]); thr = med + 0.025 * hh
+    leg = cols & (bot > thr)
+    if leg.sum() < 3: leg = cols & (bot >= bot[cols].max() - 0.012 * hh)   # a flat base: one pad along the whole bottom
+    runs, x = [], 0
+    while x < ww:
+        if leg[x]:
+            x1 = x
+            while x1 + 1 < ww and leg[x1 + 1] and abs(int(bot[x1 + 1]) - int(bot[x])) < 0.04 * hh: x1 += 1
+            if x1 - x >= 1: runs.append((x, x1, int(bot[x:x1 + 1].max())))
+            x = x1 + 1
+        else: x += 1
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); bl = 2
+    for xa, xb, by in runs:
+        cw = (xb - xa + 1) * 1.5; cx = x0 + (xa + xb) / 2; cy = y0 + by
+        d.ellipse([cx - cw / 2, cy - cw * 0.12, cx + cw / 2, cy + cw * 0.14], fill=(12, 7, 3, int(255 * a))); bl = max(bl, cw * 0.12)
+    canvas.alpha_composite(lay.filter(ImageFilter.GaussianBlur(min(bl, 6))))
+    return (sum(r[2] for r in runs) / len(runs) + y0) if runs else None
+
 def contact(canvas, cx, by, w, a=0.45):
     """soft floor contact shadow ellipse centred under a floor item, plate px"""
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -142,7 +165,8 @@ def compose(stage_id, pick, slots, lib, paint=None):
             wm = info.get('w_max', a['w_max'])
             if w > wm * W: k = wm * W / w; w *= k; h *= k
             s = spr.resize((int(w), int(h)), Image.LANCZOS); cx = info.get('x', a['x']) * W
-            contact(base, cx, fy, s.width * 0.6, 0.72); contact(base, cx, fy + 2, s.width * 0.4, 0.62)
+            fyc = feet(base, s, cx - s.width / 2, fy - s.height) or fy   # r4: each leg grounded (pool table read as floating on pale floors)
+            contact(base, cx, fyc, s.width * 0.62, 0.5); contact(base, cx, (fyc + fy) / 2, s.width * 0.42, 0.42)   # body shadow centred between back and front legs
             place(base, s, cx - s.width / 2, fy - s.height, S['wall_contact'] if info.get('wall') else None, g)
             if info.get('glow'): glow(base, {'x': cx / W, 'y': (fy - s.height * 0.55) / H, 'd': 0.07}, info['glow'], tuple(info.get('glow_rgb', (255, 214, 150))))
         elif slot in ('plant_floor', 'plant_shelf'):
