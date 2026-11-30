@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796027338078";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796027513472";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.75';
+window.TOPS_VER='4.76';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -20070,13 +20070,13 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
      [id, area, name, price, art ids (default [id]), needs]  */
   const IN = {
     shack: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_window', 'window', 'Fix the broken window', 20],
-      ['dm_floor', 'floor', 'Replace broken floorboards', 40], ['dm_roof', 'ceiling', 'Fix the roof leak', 60], ['dm_line', 'walls', 'Line and paint the walls', 80, ['dm_line', 'dm_paint']]],
-    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 500],
-      ['dm_floor', 'floor', 'Lift the stained carpet', 800], ['dm_walls', 'walls', 'Patch and paint the walls', 1400]],
-    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 1900],
-      ['dm_floor', 'floor', 'Re-lay the lifted boards', 4800], ['dm_walls', 'walls', 'Patch and paint the walls', 6700]],
-    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 900], ['dm_walls', 'walls', 'Touch up the paint', 7200],
-      ['dm_power', 'power', 'Fit the light fittings', 12000]],
+      ['dm_floor', 'floor', 'Replace broken floorboards', 55], ['dm_roof', 'ceiling', 'Fix the roof leak', 90], ['dm_line', 'walls', 'Line and paint the walls', 115, ['dm_line', 'dm_paint']]],
+    flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 150],
+      ['dm_floor', 'floor', 'Lift the stained carpet', 240], ['dm_walls', 'walls', 'Patch and paint the walls', 420]],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 1100],
+      ['dm_floor', 'floor', 'Re-lay the lifted boards', 2900], ['dm_walls', 'walls', 'Patch and paint the walls', 4000]],
+    bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 535], ['dm_walls', 'walls', 'Touch up the paint', 4300],
+      ['dm_power', 'power', 'Fit the light fittings', 7100]],
     lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 1500], ['dm_floor', 'floor', 'Polish the barn concrete', 12000],
       ['dm_power', 'power', 'Wire the barn', 20000]],
     beach: [['dm_boxes', 'clutter', 'Unpack the boxes', 500], ['dm_sand', 'clutter', 'Sweep out the sand', 2500], ['dm_glass', 'window', 'Fit the sea-view glazing', 20000],
@@ -20088,14 +20088,14 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
      rundown plate to the bare one). Ids are Director's and Career's both (one list; Producer 20:03: Career's ids are the single source).
      Stage 1 has no rubbish job (the couch and chilly bin go with the repaint). Stages 5-7: Career's, until Director draws them. */
   const OUT = {
-    shack: [['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 10], ['ex_window', 'window', 'Fix the window', 15], ['ex_path', 'path', 'Relay the path', 25],
-      ['ex_fence', 'fence', 'Fix the fence and letterbox', 40], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 50], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 60]],
-    flat: [['ex_rubbish', 'yard', 'Clear the rubbish', 20], ['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 60], ['ex_window', 'window', 'Fix the window', 100],
-      ['ex_path', 'path', 'Relay the path', 280], ['ex_fence', 'fence', 'Fix the fence and letterbox', 600], ['ex_roof', 'roof', 'Fix the roof', 700], ['ex_paint', 'facade', 'Repaint the house', 900]],
-    villa: [['ex_rubbish', 'yard', 'Clear the rubbish', 70], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 170], ['ex_window', 'window', 'Fix the cracked window', 840],
-      ['ex_path', 'path', 'Relay the path', 1700], ['ex_roof', 'roof', 'Fix the roof', 3500], ['ex_fence', 'fence', 'Fix the fence and letterbox', 3600], ['ex_paint', 'facade', 'Repaint the house', 4200]],
-    bungalow: [['ex_rubbish', 'yard', 'Clear the rubbish', 450], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 900], ['ex_window', 'window', 'Fix the cracked window', 1500],
-      ['ex_path', 'path', 'Relay the path', 3000], ['ex_fence', 'fence', 'Fix the fence and letterbox', 5000], ['ex_roof', 'roof', 'Fix the roof', 5100], ['ex_paint', 'facade', 'Repaint the house', 7000]],
+    shack: [['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 10], ['ex_window', 'window', 'Fix the window', 15], ['ex_path', 'path', 'Relay the path', 35],
+      ['ex_fence', 'fence', 'Fix the fence and letterbox', 55], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 70], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 90]],
+    flat: [['ex_rubbish', 'yard', 'Clear the rubbish', 20], ['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 20], ['ex_window', 'window', 'Fix the window', 30],
+      ['ex_path', 'path', 'Relay the path', 85], ['ex_fence', 'fence', 'Fix the fence and letterbox', 180], ['ex_roof', 'roof', 'Fix the roof', 210], ['ex_paint', 'facade', 'Repaint the house', 270]],
+    villa: [['ex_rubbish', 'yard', 'Clear the rubbish', 70], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 170], ['ex_window', 'window', 'Fix the cracked window', 500],
+      ['ex_path', 'path', 'Relay the path', 1000], ['ex_roof', 'roof', 'Fix the roof', 2100], ['ex_fence', 'fence', 'Fix the fence and letterbox', 2200], ['ex_paint', 'facade', 'Repaint the house', 2500]],
+    bungalow: [['ex_rubbish', 'yard', 'Clear the rubbish', 450], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 535], ['ex_window', 'window', 'Fix the cracked window', 890],
+      ['ex_path', 'path', 'Relay the path', 1800], ['ex_fence', 'fence', 'Fix the fence and letterbox', 2950], ['ex_roof', 'roof', 'Fix the roof', 3000], ['ex_paint', 'facade', 'Repaint the house', 4150]],
     lifestyle: [['ex_garden', 'lawn', 'Top the paddock', 1200], ['ex_path', 'path', 'Grade the driveway', 10000], ['ex_paint', 'facade', 'Prep the barn cladding', 15000],
       ['ex_fence', 'fence', 'Fix the farm fence', 18000]],
     beach: [['ex_rubbish', 'yard', 'Clear the driftwood', 1000], ['ex_fence', 'fence', 'Fix the dune fence', 16000], ['ex_path', 'path', 'Rebuild the boardwalk', 25000],
