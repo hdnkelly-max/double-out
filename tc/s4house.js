@@ -56,10 +56,12 @@
     return { id: e.id, ev: e.n, where: e.where, cost: e.cost, bank: v.bank, after: v.bank - e.cost, size: e.size, week: v.week };
   }
   /* ---------- the phone's one message: only from something that really happened in your career ---------- */
+  /* a Back Page story's headline: the paper writes { headline, ... } (rb/s4living.js); older reads used .h/.t and printed '[object Object]' */
+  const hl = x => x == null ? '' : typeof x === 'string' ? x : String(x.headline || x.h || x.t || x.title || '');
   function npc() {
     try { const L = window.TOPS_LIVING; const t = tonight();
       if (L && !L.off && t && t.live) { const nm = (t.line.split(' v ')[1] || '').trim(), r = nm && L.rivalFor && L.rivalFor(nm); if (r && r.met) return { from: 'Back Page', t: `You and ${nm} again: ${r.won || 0}–${r.lost || 0} so far.` }; }
-      if (L && !L.off && L.latest) { const ed = L.latest(); if (ed && ed.lead && K() && K().gazetteNew) return { from: 'Back Page', t: String(ed.lead.h || ed.lead.t || ed.lead).slice(0, 110) }; }
+      if (L && !L.off && L.latest) { const ed = L.latest(); if (ed && ed.lead && K() && K().gazetteNew) return { from: 'Back Page', t: hl(ed.lead).slice(0, 110) }; }
       const k = K(); if (k && !(k.history || []).length && !k.live) return { from: 'Jonno', t: 'We’re one short at the Kauri tonight. 501, knockout. You in? First beer’s on me.' };
     } catch (e) {}
     return null; }
@@ -228,7 +230,7 @@
       else if (a === 'ph-rivals') { const L = window.TOPS_LIVING, rs = L && !L.off && L.rivals ? L.rivals() : null, list = rs ? (Array.isArray(rs) ? rs : Object.values(rs)) : [];
         mini('Rivals', list.length ? `<ul class="rv">${list.slice(0, 6).map(r => `<li><b>${esc(r.name || r.n || '')}</b><span>${r.won || 0}–${r.lost || 0}</span></li>`).join('')}</ul>` : '<p>Play the same player twice and they go on this list, with your head-to-head.</p>'); }
       else if (a === 'ph-back') { const L = window.TOPS_LIVING, ed = L && !L.off && L.latest ? L.latest() : null;
-        mini('The Back Page', ed ? `<p class="bp">${esc(String((ed.lead && (ed.lead.h || ed.lead.t)) || ed.lead || ''))}</p>${(ed.stories || []).slice(0, 3).map(s => `<p>${esc(String(s.h || s.t || s))}</p>`).join('')}` : '<p>The first edition prints at the end of your first week.</p>'); }
+        mini('The Back Page', ed ? `<p class="bp">${esc(hl(ed.lead))}</p>${(ed.stories || []).slice(0, 3).map(s => `<p>${esc(hl(s))}</p>`).join('')}` : '<p>The first edition prints at the end of your first week.</p>'); }
     } catch (e) { console.warn('s4 house', e); } }, true);
   // hold a hotspot: its name shows (the first two visits show them all)
   let holdT = 0, HELD = null; document.addEventListener('pointerdown', ev => { const sp = ev.target.closest && ev.target.closest('#rbApp .s4hh-mk'); if (!sp) return; clearTimeout(holdT); holdT = setTimeout(() => { HELD = sp; sp.classList.add('show'); setTimeout(() => sp.classList.remove('show'), 1800); }, 450); }, true);
