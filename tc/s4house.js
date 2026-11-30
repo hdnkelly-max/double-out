@@ -117,6 +117,8 @@
   function placeFig(tier, inside, n) { const f = document.querySelector('#rbApp .s4hh-me'); if (!f) return;
     homeFig(tier, inside).then(o => { const g = document.querySelector('#rbApp .s4hh-me'); if (!g) return; if (!o) { if (n < 8) setTimeout(() => placeFig(tier, inside, n + 1), 900); return; }   /* the rig is still loading */ let x = .635; const H0 = .5, w = H0 * o.ar / 1.5;
       try { const B = inside && window.TOPS_HSLOT && TOPS_HSLOT.boxes && TOPS_HSLOT.boxes(tier); if (B) { const top = .945 - H0; [B.board, B.cards].forEach(b => { if (b && top < b[3] + .01 && x - w / 2 < b[2] + .01) x = Math.max(x, b[2] + .01 + w / 2); }); } } catch (e) {}
+      if (!inside) { /* outside, the picture is wider than the phone (cover crop): stand him at 80% of what you can SEE, on the lawn, not at 80% of the picture (Q&D v4.86 live check: half off the right edge) */
+        const st = g.closest('.s4hh-stage'), rm = g.closest('.s4hh-room'); if (st && rm) { const S = st.getBoundingClientRect(), R = rm.getBoundingClientRect(); if (S.width > 0) x = Math.max(.5, Math.min(.92, (R.left + R.width * .8 - S.left) / S.width)); } }
       g.classList.add('hp'); g.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); g.style.setProperty('--hr', (1 + o.pad).toFixed(4)); g.style.setProperty('--hb', o.pad.toFixed(4)); g.dataset.pose = o.pose || ''; g.src = o.src; g.hidden = false; }); }
   function house() {
     const c = career(), hv = H.view(c), id = hv.home.id, tier = hv.tier, sp = kitSpots(tier) || hotFor(id), t = tonight(), nx = hv.homes.find(h => h.state === 'next');
