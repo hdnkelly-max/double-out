@@ -179,7 +179,15 @@
   let MO = null, RAF = 0;
   function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; enable(); const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint({ prev: PREV }); if (!room && SH) closeSheet();
       if (PREV && !document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)')) { PREV = null; paint(); } }); }); MO.observe(app, { childList: true, subtree: true }); }
-  const boot = () => { watch(); enable(); if (!MO || !WRAPPED) setTimeout(boot, 800); };
+  /* the outside jobs go live with Director's exterior art (stages 1-4). Career registers it here, merged with whatever the hub registered
+     (Engine's inside art): the inside jobs too, as Engine treats every inside job as drawn (Director's art or its placeholder), so a career
+     started before the hub's kit loads still gets both views. Before any career is made: at boot. */
+  let ARTED = false;
+  function registerArt() { if (ARTED) return true; const HM = H(); if (!HM || !HM.setRepairArt || !HM.HOMES || !HM.REPAIRS) return false;
+    const m = {}; MAN.forEach((S, t) => { const sid = HM.HOMES[t] && HM.HOMES[t].id; if (!sid) return; m[sid] = { classic: S.jobs.map(j => j.id).concat((HM.REPAIRS[sid] || []).filter(x => x[6] === 'inside').map(x => x[0])) }; });
+    try { HM.setRepairArt(m, { merge: true }); ARTED = true; } catch (e) {} return ARTED; }
+  registerArt();
+  const boot = () => { registerArt(); watch(); enable(); if (!MO || !WRAPPED || !ARTED) setTimeout(boot, 800); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();
