@@ -1,0 +1,35 @@
+/* S4 PACK RIP (Experience, ?s4=1): a sealed TOPS foil pack over the pick screen until you rip it. Transforms and opacity only. */
+.tcpk.s4rip-wait .tcpk__row,.tcpk.s4rip-wait .tcpk__hint,.tcpk.s4rip-wait .tcpk__skip{visibility:hidden}
+.tcpk .tcpk__foot{position:relative;z-index:6}
+.s4rip{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.s4rip .pk{position:relative;width:min(58vw,230px);aspect-ratio:.64;animation:s4ripIdle 2.4s ease-in-out infinite;filter:drop-shadow(0 22px 40px rgba(0,0,0,.6))}
+@keyframes s4ripIdle{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-8px)}}
+.s4rip .top{position:absolute;left:0;right:0;top:0;height:15%;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#a51217,#e1262d);transform-origin:8% 100%}
+.s4rip .crimp{position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 3px,rgba(255,255,255,.12) 3px 6px);border-radius:10px 10px 0 0}
+.s4rip .body{position:absolute;left:0;right:0;top:15%;bottom:0;border-radius:0 0 12px 12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:radial-gradient(120% 70% at 30% 20%,rgba(255,255,255,.18),transparent 55%),linear-gradient(160deg,#e1262d 0%,#7d0d11 48%,#141518 49%,#0b0c10 100%);border:2px solid rgba(255,255,255,.12);border-top:2px dashed rgba(255,255,255,.35)}
+.s4rip .sheen{position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:s4ripSheen 2.6s ease-in-out infinite}
+@keyframes s4ripSheen{0%,40%{transform:skewX(-20deg) translateX(0)}80%,100%{transform:skewX(-20deg) translateX(420%)}}
+.s4rip .wm{font:400 54px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.5)}
+.s4rip .ln,.s4rip .ln2{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.s4rip .ct{font:400 64px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif;color:#f3d77a;text-shadow:0 0 18px rgba(243,215,122,.6)}
+.s4rip .tear{position:absolute;left:0;top:15%;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#fff,#f3d77a);box-shadow:0 0 12px #fff6d0}
+.s4rip .glow{position:absolute;left:50%;top:15%;width:260%;aspect-ratio:1;margin-left:-130%;margin-top:-130%;border-radius:50%;opacity:0;transform:scale(.2);
+  background:radial-gradient(circle,rgba(255,246,208,.95) 0%,rgba(243,215,122,.55) 18%,rgba(243,215,122,0) 50%),repeating-conic-gradient(rgba(255,246,208,.28) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 60%);mask:radial-gradient(circle,#000 20%,transparent 60%)}
+.s4rip .sp{position:absolute;left:50%;top:15%;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#f3d77a 45%,transparent 70%);opacity:0}
+.s4rip .cta{margin:0;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#cfd0d4;animation:s4ripCta 1.4s ease-in-out infinite}
+@keyframes s4ripCta{50%{opacity:.45}}
+/* the rip */
+.s4rip.rip .pk{animation:s4ripSqueeze .16s ease-out}
+@keyframes s4ripSqueeze{50%{transform:scale(.94,1.04)}100%{transform:none}}
+.s4rip.rip .tear{animation:s4ripTear .2s ease-out .08s forwards}
+@keyframes s4ripTear{to{transform:scaleX(1)}}
+.s4rip.rip .top{animation:s4ripTop .55s cubic-bezier(.3,.2,.4,1) .26s forwards}
+@keyframes s4ripTop{to{transform:translate(70px,-160px) rotate(38deg);opacity:0}}
+.s4rip.rip .glow{animation:s4ripGlow .7s ease-out .28s forwards}
+@keyframes s4ripGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1)}100%{opacity:.7;transform:scale(1.1) rotate(20deg)}}
+.s4rip.rip .sp{animation:s4ripSp .6s ease-out forwards}
+@keyframes s4ripSp{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1)}}
+.s4rip.rip .cta{animation:none;opacity:0;transition:opacity .15s}
+.s4rip.out{opacity:0;transition:opacity .45s}.s4rip.out .body{transform:translateY(120px) scale(.9);transition:transform .45s cubic-bezier(.5,0,.8,.4)}
