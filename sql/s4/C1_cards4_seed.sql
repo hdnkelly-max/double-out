@@ -15,6 +15,7 @@ insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('s
 insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('s4_home_sweet_home', 'Home Sweet Home', null, 16) on conflict (id) do nothing;
 insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('s4_tui_downs', 'Tūī Downs Locals', null, 17) on conflict (id) do nothing;
 insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('s4_big_stage', 'Big Stage', null, 18) on conflict (id) do nothing;
+insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('s4_after_dark', 'After Dark', null, 19) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('tn2_funnel', 's4_boys_trip', 145, 'The Funnel', 'common', 'assets/cards/art/tn2_funnel.webp', null, false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('tn2_nosebeers', 's4_boys_trip', 146, 'Department of Nose Beers', 'rare', 'assets/cards/art/tn2_nosebeers.webp', null, false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('tn2_boatbumps', 's4_boys_trip', 147, 'Boat Bumps', 'uncommon', 'assets/cards/art/tn2_boatbumps.webp', null, false, false) on conflict (id) do nothing;
@@ -75,6 +76,18 @@ insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id,
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_twohand', 's4_big_stage', 202, 'Two-Hand Lift', 'rare', 'assets/cards/art/bs_twohand.webp', null, false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_heta', 's4_big_stage', 203, 'Damon Heta', 'epic', 'assets/cards/art/bs_heta.webp', 'title_theheat', false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_sid', 's4_big_stage', 204, 'The Sid', 'legendary', 'assets/cards/art/bs_sid.webp', 'cel_goldconfettilift', false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_doubletop', 's4_after_dark', 205, 'Double Top', 'common', 'assets/cards/art/ad_doubletop.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_mankini', 's4_after_dark', 206, 'Mankini Walk-On', 'common', 'assets/cards/art/ad_mankini.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_walkofshame', 's4_after_dark', 207, 'Walk of Shame', 'common', 'assets/cards/art/ad_walkofshame.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_shaftpolish', 's4_after_dark', 208, 'Shaft Polish', 'common', 'assets/cards/art/ad_shaftpolish.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_stripdarts', 's4_after_dark', 209, 'Strip Darts', 'common', 'assets/cards/art/ad_stripdarts.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_hottub', 's4_after_dark', 210, 'Hot Tub Time', 'uncommon', 'assets/cards/art/ad_hottub.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_lostproperty', 's4_after_dark', 211, 'Lost Property', 'uncommon', 'assets/cards/art/ad_lostproperty.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_budgie', 's4_after_dark', 212, 'Budgie Smugglers', 'uncommon', 'assets/cards/art/ad_budgie.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_streaker', 's4_after_dark', 213, 'The Streaker', 'rare', 'assets/cards/art/ad_streaker.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_ladiesnight', 's4_after_dark', 214, 'Ladies'' Night', 'rare', 'assets/cards/art/ad_ladiesnight.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_room180', 's4_after_dark', 215, 'Room 180', 'epic', 'assets/cards/art/ad_room180.webp', null, false, false) on conflict (id) do nothing;
+insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('ad_hitthespot', 's4_after_dark', 216, 'Hit the Spot', 'legendary', 'assets/cards/art/ad_hitthespot.webp', null, false, false) on conflict (id) do nothing;
 -- reconcile check: every Season 4 row must match the manifest exactly (an older or clashing row makes the whole file roll back)
 do $chk$ declare n int; begin
   select count(*) into n from (values
@@ -137,7 +150,19 @@ do $chk$ declare n int; begin
     ('bs_aspinall', 's4_big_stage', 201, 'Nathan Aspinall', 'uncommon', 'assets/cards/art/bs_aspinall.webp', null),
     ('bs_twohand', 's4_big_stage', 202, 'Two-Hand Lift', 'rare', 'assets/cards/art/bs_twohand.webp', null),
     ('bs_heta', 's4_big_stage', 203, 'Damon Heta', 'epic', 'assets/cards/art/bs_heta.webp', 'title_theheat'),
-    ('bs_sid', 's4_big_stage', 204, 'The Sid', 'legendary', 'assets/cards/art/bs_sid.webp', 'cel_goldconfettilift')) m(id, set_id, no, name, rarity, art_key, cosmetic_id)
+    ('bs_sid', 's4_big_stage', 204, 'The Sid', 'legendary', 'assets/cards/art/bs_sid.webp', 'cel_goldconfettilift'),
+    ('ad_doubletop', 's4_after_dark', 205, 'Double Top', 'common', 'assets/cards/art/ad_doubletop.webp', null),
+    ('ad_mankini', 's4_after_dark', 206, 'Mankini Walk-On', 'common', 'assets/cards/art/ad_mankini.webp', null),
+    ('ad_walkofshame', 's4_after_dark', 207, 'Walk of Shame', 'common', 'assets/cards/art/ad_walkofshame.webp', null),
+    ('ad_shaftpolish', 's4_after_dark', 208, 'Shaft Polish', 'common', 'assets/cards/art/ad_shaftpolish.webp', null),
+    ('ad_stripdarts', 's4_after_dark', 209, 'Strip Darts', 'common', 'assets/cards/art/ad_stripdarts.webp', null),
+    ('ad_hottub', 's4_after_dark', 210, 'Hot Tub Time', 'uncommon', 'assets/cards/art/ad_hottub.webp', null),
+    ('ad_lostproperty', 's4_after_dark', 211, 'Lost Property', 'uncommon', 'assets/cards/art/ad_lostproperty.webp', null),
+    ('ad_budgie', 's4_after_dark', 212, 'Budgie Smugglers', 'uncommon', 'assets/cards/art/ad_budgie.webp', null),
+    ('ad_streaker', 's4_after_dark', 213, 'The Streaker', 'rare', 'assets/cards/art/ad_streaker.webp', null),
+    ('ad_ladiesnight', 's4_after_dark', 214, 'Ladies'' Night', 'rare', 'assets/cards/art/ad_ladiesnight.webp', null),
+    ('ad_room180', 's4_after_dark', 215, 'Room 180', 'epic', 'assets/cards/art/ad_room180.webp', null),
+    ('ad_hitthespot', 's4_after_dark', 216, 'Hit the Spot', 'legendary', 'assets/cards/art/ad_hitthespot.webp', null)) m(id, set_id, no, name, rarity, art_key, cosmetic_id)
     left join public.tc_cards c using (id)
     where c.id is null or (c.set_id, c.no, c.name, c.rarity, c.art_key, c.cosmetic_id, c.exclusive) is distinct from (m.set_id, m.no, m.name, m.rarity, m.art_key, m.cosmetic_id, false);
   if n > 0 then raise exception 'C1: % Season 4 card rows differ from the manifest', n; end if;
@@ -146,9 +171,10 @@ do $chk$ declare n int; begin
     ('s4_big_night_out', 'Big Night Out', 15),
     ('s4_home_sweet_home', 'Home Sweet Home', 16),
     ('s4_tui_downs', 'Tūī Downs Locals', 17),
-    ('s4_big_stage', 'Big Stage', 18)) m(id, name, sort) left join public.tc_card_sets s using (id) where s.id is null or (s.name, s.sort) is distinct from (m.name, m.sort);
+    ('s4_big_stage', 'Big Stage', 18),
+    ('s4_after_dark', 'After Dark', 19)) m(id, name, sort) left join public.tc_card_sets s using (id) where s.id is null or (s.name, s.sort) is distinct from (m.name, m.sort);
   if n > 0 then raise exception 'C1: % Season 4 set rows differ from the manifest', n; end if;
-  select count(*) into n from public.tc_cards where set_id like 's4\_%' and id not in ('tn2_funnel','tn2_nosebeers','tn2_boatbumps','tn2_nostril','tn2_pinger','tn2_dragon','tn2_insurance','tn2_wizard','tn2_diplomatic','tn2_spew','tn2_recovery','tn2_3am9','bn_bigsesh','bn_kebab','bn_durry','bn_lostrent','bn_multi','bn_walkofshame','bn_tinnie','bn_pingpong','bn_beerbong','bn_greenroom','bn_bathroom','bn_lockin','hm_shack','hm_drip','hm_cashjob','hm_freshcoat','hm_cardwall','hm_inspector','hm_firstboard','hm_renoblowout','hm_trophyshelf','hm_housewarming','hm_mancave','hm_mansion','td_dairydave','td_gail','td_postie','td_gossip','td_utedog','td_prop','td_mack','td_bookie','td_moonbeam','td_mayor','td_localhero','td_tui','bs_walkon','bs_fancydress','bs_pyro','bs_kauricup','bs_gameshot','bs_scorebug','bs_mc','bs_clayton','bs_aspinall','bs_twohand','bs_heta','bs_sid');
+  select count(*) into n from public.tc_cards where set_id like 's4\_%' and id not in ('tn2_funnel','tn2_nosebeers','tn2_boatbumps','tn2_nostril','tn2_pinger','tn2_dragon','tn2_insurance','tn2_wizard','tn2_diplomatic','tn2_spew','tn2_recovery','tn2_3am9','bn_bigsesh','bn_kebab','bn_durry','bn_lostrent','bn_multi','bn_walkofshame','bn_tinnie','bn_pingpong','bn_beerbong','bn_greenroom','bn_bathroom','bn_lockin','hm_shack','hm_drip','hm_cashjob','hm_freshcoat','hm_cardwall','hm_inspector','hm_firstboard','hm_renoblowout','hm_trophyshelf','hm_housewarming','hm_mancave','hm_mansion','td_dairydave','td_gail','td_postie','td_gossip','td_utedog','td_prop','td_mack','td_bookie','td_moonbeam','td_mayor','td_localhero','td_tui','bs_walkon','bs_fancydress','bs_pyro','bs_kauricup','bs_gameshot','bs_scorebug','bs_mc','bs_clayton','bs_aspinall','bs_twohand','bs_heta','bs_sid','ad_doubletop','ad_mankini','ad_walkofshame','ad_shaftpolish','ad_stripdarts','ad_hottub','ad_lostproperty','ad_budgie','ad_streaker','ad_ladiesnight','ad_room180','ad_hitthespot');
   if n > 0 then raise exception 'C1: % Season 4 cards are not in the manifest', n; end if;
   select count(*) into n from public.tc_cards where set_id not like 's4\_%' and no between 145 and 204;
   if n > 0 then raise exception 'C1: % older cards use Nos. 145-204', n; end if;

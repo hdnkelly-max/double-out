@@ -407,6 +407,85 @@
      "reward": "celebration:Gold confetti lift"
     }
    ]
+  },
+  {
+   "id": "after_dark",
+   "name": "After Dark",
+   "reward": null,
+   "cards": [
+    {
+     "no": 205,
+     "name": "Double Top",
+     "rarity": "common",
+     "art": "ad_doubletop.webp"
+    },
+    {
+     "no": 206,
+     "name": "Mankini Walk-On",
+     "rarity": "common",
+     "art": "ad_mankini.webp"
+    },
+    {
+     "no": 207,
+     "name": "Walk of Shame",
+     "rarity": "common",
+     "art": "ad_walkofshame.webp"
+    },
+    {
+     "no": 208,
+     "name": "Shaft Polish",
+     "rarity": "common",
+     "art": "ad_shaftpolish.webp"
+    },
+    {
+     "no": 209,
+     "name": "Strip Darts",
+     "rarity": "common",
+     "art": "ad_stripdarts.webp"
+    },
+    {
+     "no": 210,
+     "name": "Hot Tub Time",
+     "rarity": "uncommon",
+     "art": "ad_hottub.webp"
+    },
+    {
+     "no": 211,
+     "name": "Lost Property",
+     "rarity": "uncommon",
+     "art": "ad_lostproperty.webp"
+    },
+    {
+     "no": 212,
+     "name": "Budgie Smugglers",
+     "rarity": "uncommon",
+     "art": "ad_budgie.webp"
+    },
+    {
+     "no": 213,
+     "name": "The Streaker",
+     "rarity": "rare",
+     "art": "ad_streaker.webp"
+    },
+    {
+     "no": 214,
+     "name": "Ladies' Night",
+     "rarity": "rare",
+     "art": "ad_ladiesnight.webp"
+    },
+    {
+     "no": 215,
+     "name": "Room 180",
+     "rarity": "epic",
+     "art": "ad_room180.webp"
+    },
+    {
+     "no": 216,
+     "name": "Hit the Spot",
+     "rarity": "legendary",
+     "art": "ad_hitthespot.webp"
+    }
+   ]
   }
  ]
 }
