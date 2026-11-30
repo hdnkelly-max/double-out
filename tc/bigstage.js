@@ -135,7 +135,7 @@
     for (const p of placed) put(ctx, tinted(p, cfg.amb, p.tint, p.blur), p.x, p.y, p.w, p.h);
     if (cfg.split) { // the two ends: a stewarded aisle down the middle and each end's banner on the truss (never mixed)
       const a = ctx.createLinearGradient(W / 2 - 14, 0, W / 2 + 14, 0); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(.5, 'rgba(6,8,7,.85)'); a.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = a; ctx.fillRect(W / 2 - 14, H * .1, 28, H);
-      const ban = (x, bg, fg, t) => { ctx.save(); ctx.fillStyle = bg; ctx.fillRect(x - 44, H * .07, 88, 22); ctx.fillStyle = fg; ctx.font = `400 17px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, H * .07 + 12); ctx.restore(); };
+      const ban = (x, bg, fg, t) => { ctx.save(); ctx.fillStyle = bg; ctx.fillRect(x - 50, H * .21, 100, 24); ctx.fillStyle = fg; ctx.font = `400 18px 'Bebas Neue',Impact,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, H * .21 + 13); ctx.restore(); };
       ban(W * .25, '#0c0c0e', '#f2f2f2', 'NEW ZEALAND'); ban(W * .75, '#0f6b34', '#f3c33a', 'AUSTRALIA'); }
     const f = ctx.createLinearGradient(0, H * .82, 0, H); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = f; ctx.fillRect(0, H * .82, W, H * .18);
     return true;
@@ -150,7 +150,7 @@
     crowd: (c, W, H, o) => compose(c, W, H, o.crowd, o.moment || 'routine', o.seed),
     mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
       const sp = c.createRadialGradient(W * .7, H * .55, 10, W * .7, H * .55, 170); sp.addColorStop(0, 'rgba(255,240,210,.28)'); sp.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H);
-      if (o.crowd === 'palace') { c.save(); c.globalCompositeOperation = 'lighter'; [[W * .52, -.32], [W * .92, .32]].forEach(([x, k]) => { const g = c.createLinearGradient(x, 0, W * .72, H); g.addColorStop(0, 'rgba(243,215,122,.32)'); g.addColorStop(1, 'rgba(243,215,122,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 0); c.lineTo(x + 10, 0); c.lineTo(W * .72 + 60 * k + 40, H); c.lineTo(W * .72 + 60 * k - 40, H); c.fill(); }); c.restore(); }
+      if (o.crowd === 'palace') { c.save(); c.globalCompositeOperation = 'lighter'; [[W * .52, -.32], [W * .92, .32]].forEach(([x, k]) => { const g = c.createLinearGradient(x, 0, W * .72, H); g.addColorStop(0, 'rgba(243,215,122,.55)'); g.addColorStop(1, 'rgba(243,215,122,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 0); c.lineTo(x + 10, 0); c.lineTo(W * .72 + 60 * k + 40, H); c.lineTo(W * .72 + 60 * k - 40, H); c.fill(); }); c.restore(); }
       riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
     mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
