@@ -28,7 +28,9 @@ A style is the whole finished room: when one is active the plate is the style pl
 | st_default | Painted villa | bare/home_bare_villa.webp | cream walls, rimu dado (paint options) |
 | st_coastal | Coastal | styles/villa_coastal.webp | sand-white walls, blue-grey dado, whitewashed beams, limed oak floor |
 
-A second villa style is coming. "Heritage green" was rendered and held back: it is almost the bungalow's default room, which would flatten the move up.
+| st_deco | Art deco | styles/villa_deco.webp | ink-blue walls, black lacquer panelling with brass lines, brass picture rail and pendant, walnut floor |
+
+"Heritage green" was rendered and held back: it is almost the bungalow's default room, which would flatten the move up.
 
 ## Stage 4 (bungalow)
 | Id | Label | Plate | Look |

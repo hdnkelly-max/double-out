@@ -51,6 +51,12 @@
    "label": "Coastal",
    "plate": "styles/villa_coastal.webp",
    "paintable": false
+  },
+  {
+   "id": "st_deco",
+   "label": "Art deco",
+   "plate": "styles/villa_deco.webp",
+   "paintable": false
   }
  ],
  "4": [
