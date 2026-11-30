@@ -3375,15 +3375,17 @@ function lkSafe(){if(!lkProbe){lkProbe=document.createElement('div');lkProbe.sty
    renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);renderer.clear();renderer.setScissorTest(true);renderer.autoClear=true;
    renderer.setViewport(BP.x,Hh-(BP.y+BP.h),BP.w,BP.h);renderer.setScissor(BP.x,Hh-(BP.y+BP.h),BP.w,BP.h);
    boardCam.aspect=BP.w/BP.h;boardCam.updateProjectionMatrix();if(fpFig)fpFig.visible=false;const hid=_fHid;hid.length=0;for(let i=0;i<flights.length;i++){const f=flights[i];if(f.d.position.distanceTo(boardCam.position)<.5){f.d.visible=false;hid.push(f.d);}}renderer.render(scene,boardCam);for(let i=0;i<hid.length;i++)hid[i].visible=true;hid.length=0;
-   if(fpFig)fpFig.visible=!!useFP;const pcv=PP.h>0?paneCover(PP):0;if(PP.h>0&&PP.w>0&&pcv<PP.h-1){renderer.setViewport(PP.x,Hh-(PP.y+PP.h),PP.w,PP.h);renderer.setScissor(PP.x,Hh-(PP.y+PP.h),PP.w,PP.h-pcv);faceCam.aspect=PP.w/PP.h;
+   if(fpFig)fpFig.visible=!!useFP;const pcv=PP.h>0?paneCover(PP):0;if(PP.h>0&&PP.w>0){renderer.setViewport(PP.x,Hh-(PP.y+PP.h),PP.w,PP.h);renderer.setScissor(PP.x,Hh-(PP.y+PP.h),PP.w,Math.max(1,PP.h-pcv));faceCam.aspect=PP.w/PP.h;
    faceCam.updateProjectionMatrix();renderer.render(scene,faceCam);}renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);return;}
   renderer.autoClear=true;(window.TOPS_WALKPOST&&TOPS_WALKPOST(),renderer.render(scene,camera));if(fpArm.visible&&!window.TOPS_WALKFULL){renderer.autoClear=false;renderer.clearDepth();renderer.render(armScene,armCam);}}
- // S4 Big Stage perf (Producer 14:00): while an opaque cut (#bsCut, Experience) sits over the player pane, the rows it hides are not drawn
- //  (scissor only; same viewport and camera, so the rows that do show are unchanged). Only at full opacity: a fading cut still shows the room.
- //  Returns how many CSS px from the pane's top are covered (0 = none). No cut on the page: one querySelector a frame.
- function paneCover(PP){try{if(window.TOPS_PANECOVER===0)return 0;const e=document.querySelector('#bsCut.on');if(!e||e.classList.contains('out')||+getComputedStyle(e).opacity<.999)return 0;
+ // S4 Big Stage perf (Producer 14:00; ChatGPT r1 8.2 -> fixes): while an opaque cut (#bsCut, Experience) sits over the player pane, the rows it
+ //  hides are scissored out. The pass itself always runs (at least 1 row: three's per-render updates and hooks keep firing), same viewport
+ //  and camera, so the rows that show are unchanged. Conservative: the cut must cover the pane's full width and top edge exactly, only at full
+ //  opacity (a fading cut still shows the room), and 1 CSS px is kept back at its bottom edge for DPR rounding. Season 4 preview only;
+ //  TOPS_PANECOVER=0 turns it off. Returns covered CSS px from the pane's top (0 = none). No cut on the page: one querySelector a frame.
+ function paneCover(PP){try{if(!window.TOPS_S4FLAG||window.TOPS_PANECOVER===0)return 0;const e=document.querySelector('#bsCut.on');if(!e||e.classList.contains('out')||+getComputedStyle(e).opacity<.999)return 0;
   const r=e.getBoundingClientRect(),c=renderer.domElement.getBoundingClientRect(),L=r.left-c.left,R=r.right-c.left,Tp=r.top-c.top,B=r.bottom-c.top;
-  if(L>PP.x+.5||R<PP.x+PP.w-.5||Tp>PP.y+.5)return 0;return Math.max(0,Math.min(PP.h,Math.floor(B-PP.y)));}catch(e){return 0;}}
+  if(L>PP.x||R<PP.x+PP.w||Tp>PP.y)return 0;return Math.max(0,Math.min(PP.h,Math.floor(B-PP.y)-1));}catch(e){return 0;}}
  function handWorld(){if(fpFig&&fpFig.visible){return boneW(fpFig.userData.B.RightHandIndex2);}const ndc=hand.position.clone().project(armCam);const far=new T.Vector3(ndc.x,ndc.y,.5).unproject(camera);const dir=far.sub(camera.position).normalize();return camera.position.clone().add(dir.multiplyScalar(.55));}
  function oppHandWorld(){if(!O.hand)return new T.Vector3(.4,1.6,OCHE_Z);O.hand.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(O.hand.matrixWorld);}
  const RM=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
