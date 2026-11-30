@@ -32,7 +32,7 @@
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['frames', 'Card frames'], ['trophy', 'Trophy display']]]];
   const GROUPS_KIT = [['darts', 'Darts', [['board', 'Board'], ['surround', 'Surround'], ['oche', 'Oche']]],
-    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rugs'], ['deco', 'Wall deco']]],
+    ['decor', 'Decor', [['paint', 'Paint'], ['plant_floor', 'Floor plant'], ['plant_shelf', 'Shelf plant'], ['rug', 'Rug'], ['deco', 'Wall art']]],
     ['light', 'Lighting', [['light', 'Lighting']]],
     ['display', 'Displays', [['cards', 'Card frames'], ['trophy', 'Trophy display']]]];
   const groups = () => KIT ? GROUPS_KIT : GROUPS;
@@ -274,10 +274,18 @@
   const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
+    /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
+    const dflt = !it && KIT ? (() => { const id = SEL.slot === 'paint' ? null : defOf(tierNow(), SEL.slot); return id && KIT.lib[id] ? { id, v: KIT.lib[id] } : null; })() : null;
+    const ownNm = !it && KIT ? (dflt ? (itemOf(dflt.id) || {}).name || nice(dflt.id) : SEL.slot === 'paint' ? 'Original walls' : 'None') : 'Room\u2019s own';
+    if (dflt) return tileHtml(`<i class="sw im"><img alt="" src="${asset(KD + dflt.v.file)}"></i>`, s, null, ownNm);
     const sw = it && it.kit && KIT && KIT.lib[it.kit] ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[it.kit].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
+    return tileHtml(sw, s, it, ownNm);
+  }
+  function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Free') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
-    return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(it ? it.name : 'The room’s own')}, ${esc(tag)}">${sw}<span class="nm">${esc(it ? it.name : 'Room’s own')}</span><small>${esc(tag)}</small></button>`;
+    const tag = !it ? (s === 'equipped' ? 'On · room\u2019s own' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
+    const nm = it ? it.name : ownNm;
+    return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
   function action() {   // one button: what it does on top, what it means underneath (the bank after, or why not)
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
@@ -298,7 +306,7 @@
   function body() {
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
-    const items = catalogue().filter(x => x.slot === SEL.slot).sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
+    const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;

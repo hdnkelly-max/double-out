@@ -86,3 +86,8 @@
 #rbApp .s4hh-pl.fx{animation:s4hsIn .45s ease-out both}@media (prefers-reduced-motion:reduce){#rbApp .s4hh-pl.fx{animation:none}}
 #rbApp .s4hs-grp{position:absolute;inset:0;pointer-events:none}
 #rbApp .s4hs-sh .hs-tl.sel small{color:#EBD3A3;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+/* polish: the slot row fades at its edge when it scrolls (so a cut chip reads as 'more'), bigger item pictures, the room's own tile */
+#rbApp .s4hs-sh .sl{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+#rbApp .s4hs-sh .hs-tl .sw.im img{width:38px;height:38px}
+#rbApp .s4hs-sh .hs-tl.own small{color:#a3a6ad;font-size:10px}
+#rbApp .s4hs-sh .hs-tl.own.hs-equipped small{color:#9be29b}
