@@ -1,4 +1,4 @@
-# At-home poses for the house hub (Hayden 30 Nov 18:37) · ChatGPT 8.9 SHIP
+# At-home poses for the house hub (Hayden 30 Nov 18:37) · r2 READY (Producer 21:38)
 
 Hayden: "Why is my character in the house posed to throw?" The hub reuses the match still (`V.heroShot`: head-and-chest framing, dart raised) as a big bust over the floor. This swaps it for the player's real figure in a relaxed pose, full body, standing in the room.
 
@@ -36,3 +36,23 @@ When the Upgrade or Renovate sheet is open, slide him out of the way: 240 ms eas
 - **Mansion:** a faint floor reflection under him: the figure flipped, 12% alpha, fading out over 20% of its height.
 - **Light:** a little warmer key from the window side (the left) so he sits in the room's light.
 - Scores: phone 9.2, relaxed 9.0, cuppa 8.5.
+
+## r2 (Producer 21:38): two clean poses READY, real props, lit per room
+Sheet: `home-poses-r2-rooms.jpg` (all 7 rooms, the real rig, full body). Renders: `h_beer.png`, `h_cuppa.png` (replaces the r1 cuppa). Script: `fx.js` + `jobs5.json`; room composite + light table: `roomfit.py`, `room_light.json`.
+
+**Ship these two; drop the rest for now.** `beer` and `cuppa` are READY. `phone` is retired (its screen was the blue square). `relaxed` stays only as the fallback if a prop fails to load. Lean and sit-on-the-couch-arm come next.
+
+| Pose | Right arm (upper, fore) | Left arm | Prop |
+|---|---|---|---|
+| `beer` | `[-.2,-.9,.38]`, `[-.12,.3,.95]` | `[.2,-.97,.1]`, `[.14,-.9,.4]` | Brown stubbie held by the neck: body r .023 h .065, shoulder .03, neck r .009 h .02, gold cap, cream label band (no text). |
+| `cuppa` | `[-.25,-.75,.6]`, `[-.15,.55,.82]` | `[.2,-.97,.12]`, `[.15,-.88,.42]` | Red ceramic mug r .041 h .085 (15% smaller than r1), cream inside and rim, tea surface, C handle on the outside. |
+
+Sizes are fractions of the figure's height. **Grip:** start at the RightHand bone, move along forearm→hand by .035 (beer) / .03 (mug), then offset [x, y, z] = beer [-.05, -.045, 0], mug [-.004, -.005, -.005] (x is the camera's left, z toward camera). The fingers then wrap the bottle neck and the mug body.
+
+**Props must be shaded, not flat.** The hub's lights do not reach added meshes, which is why r1's mug read as a flat grey shape. Use `MeshMatcapMaterial` with a small canvas matcap per colour (radial highlight top-left, darker rim), as in `fx.js` `MC()`; or put the props on the lit layer if Engine prefers.
+
+**Placement (replaces r1):** feet x .635, y .945, figure height .50 of the plate. His head now starts at y ~.445, well under the card wall (bottom row ends ~.356) and right of the dartboard (ends x .483) on every stage. Never stand him in front of either.
+
+**Room light:** grade the figure per stage from `room_light.json`: multiply by `tint` × `gain`, then a left-to-right key ramp toward `key` (window side is always the left): `rgb *= 1 + .16*(1-u)*(key-1) + .10*((1-u)-.5)`, u = 0 at his left edge, 1 at his right. Contact shadow: soft ellipse .84 × his width at alpha .55 plus a tight one .27 × width at .7. Mansion (stage 7) adds the floor reflection: flipped, 12% alpha, fading over 20% of his height.
+
+**Still applies from r1:** V.faceOffShot match mode, hide the match dart, slide to x .90 at 35% opacity while customising.
