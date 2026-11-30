@@ -48,3 +48,38 @@ Every purchase keeps the tour reserve.
 ## Recommendation
 
 **Not done; it needs Director art and the Producer's OK.** Add one more item per category at stage 0-1 in the $60-150 range, giving 10 more small wins for players who stay at the Pub and Club. Prices of existing items stay locked, as ChatGPT advised.
+
+## Re-run with the 10 approved $60-150 items (Producer 13:07)
+
+| profile | mode | flat wk (share) | villa wk (share) | bungalow wk (share) | lifestyle wk (share) | items @52/104/200 | $ on items | dead ends |
+|---|---|---|---|---|---|---|---|---|
+| beginner | reno | 30 (100%) | 175 (34%) | 167 (20%) | 178 (3%) | 0/0/0 | 0 | 0,0,0,0,0 |
+| beginner | bal | 33 (100%) | 172 (33%) | 169 (17%) | - (0%) | 7/8/11 | 267 | 0,0,0,0,0 |
+| beginner | cos | 168 (55%) | 168 (8%) | 172 (5%) | - (0%) | 11/14/19 | 867 | 0,0,0,0,0 |
+| casual | reno | 7 (100%) | 88 (100%) | 100 (98%) | 125 (66%) | 0/0/0 | 0 | 0,0,0,0,0 |
+| casual | bal | 10 (100%) | 86 (100%) | 101 (99%) | 174 (16%) | 10/20/46 | 15122 | 0,0,0,0,0 |
+| casual | cos | 73 (100%) | 115 (99%) | 122 (86%) | 177 (5%) | 16/33/49 | 23822 | 0,0,0,0,0 |
+| average | reno | 4 (100%) | 30 (100%) | 41 (100%) | 69 (100%) | 0/0/0 | 0 | 0,0,0,0,0 |
+| average | bal | 4 (100%) | 34 (100%) | 45 (100%) | 114 (100%) | 25/48/55 | 71622 | 0,0,0,0,0 |
+| average | cos | 28 (100%) | 51 (100%) | 64 (100%) | 118 (100%) | 36/51/56 | 89622 | 0,0,0,0,0 |
+| good | reno | 2 (100%) | 13 (100%) | 22 (100%) | 59 (100%) | 0/0/0 | 0 | 0,0,0,0,0 |
+| good | bal | 2 (100%) | 14 (100%) | 23 (100%) | 64 (100%) | 41/54/59 | 164622 | 0,0,0,0,0 |
+| good | cos | 11 (100%) | 23 (100%) | 34 (100%) | 68 (100%) | 45/56/59 | 164622 | 0,0,0,0,0 |
+| david | reno | 2 (100%) | 8 (100%) | 12 (100%) | 18 (100%) | 0/0/0 | 0 | 0,0,0,0,0 |
+| david | bal | 2 (100%) | 9 (100%) | 13 (100%) | 22 (100%) | 55/59/59 | 164622 | 0,0,0,0,0 |
+| david | cos | 8 (100%) | 13 (100%) | 15 (100%) | 30 (100%) | 56/59/59 | 164622 | 0,0,0,0,0 |
+
+
+**Result:**
+
+| Profile | Items by week 104, balanced spending |
+|---|---|
+| Casual | 18 → 20 |
+| Average | 38 → 48 |
+| Good | 44 → 54 |
+
+- The new items land where intended for casual to good players.
+- A beginner on balanced spending is unchanged: 8 items by week 104, 11 by week 200. A beginner's spare money rarely reaches 5x an item's price, which is what the sim's 20% rule needs.
+- Cosmetic-heavy beginners now take longer to buy the flat (week 168, 55% of them), because there's more to tempt them in the shack.
+- There are still no dead ends anywhere.
+- To reach beginners, use the game itself rather than more items: a first-week "pick a free item" from the shack set, or a weekly cheap-item spotlight. Not done; it needs the Producer's call.
