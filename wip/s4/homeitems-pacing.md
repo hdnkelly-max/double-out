@@ -83,3 +83,9 @@ Every purchase keeps the tour reserve.
 - Cosmetic-heavy beginners now take longer to buy the flat (week 168, 55% of them), because there's more to tempt them in the shack.
 - There are still no dead ends anywhere.
 - To reach beginners, use the game itself rather than more items: a first-week "pick a free item" from the shack set, or a weekly cheap-item spotlight. Not done; it needs the Producer's call.
+
+## Re-run 30 Nov 16:15 (Producer 15:26): the house items as on sale today + the 10 cheap items, with the career level added
+Same harness (`node tools/pacesim-homeitems.js`, 300 careers × 208 weeks × 3 spending styles × 5 profiles). Every item is treated as buyable (art or not), so this is the most spending can bite.
+- **No one stalls.** 0 dead ends in all 15 cells, and the **career level at weeks 52/104/200 is identical whatever the spending style** (beginner 2/3/3, casual 3/6/6, average/good/David 6/6/6). House items come out of money above the tour reserve, so they never slow the career.
+- **House stages:** cosmetic-first spenders reach each stage later, by their own choice. The one to watch is **beginners who buy items first**: 55% have the flat by week 168, against 100% by week 30 if they renovate first. That's a choice, not a stall: every one of them can still enter tonight and keep playing. If Hayden wants it, the hub could nudge a beginner toward the next stage once they own 5+ items and still live in the shack.
+- **Items owned @104 (balanced):** beginner 8, casual 20, average 48, good 54, David 59 (the catalogue holds 63 sellable items).

@@ -20,16 +20,16 @@ module.exports = Object.assign({}, base, { playerAvg: (p, st) => { const k = st.
   for (let g = 0; g < 4; g++) { const sp = I.view(c).spendable;
     if (MODE === 'cos') { if (item(Infinity)) continue; if (stage()) continue; break; }
     if (stage()) continue; if (MODE === 'reno' ? c.home.tier >= 6 && item(Infinity) : item(sp * .2)) continue; break; }
-  const owned = (I.stateOf(c).owned || []).length; [52, 104, 200].forEach(w => { if (k.week >= w && run.items[w] == null) run.items[w] = owned; });
+  const owned = (I.stateOf(c).owned || []).length; [52, 104, 200].forEach(w => { if (k.week >= w && run.items[w] == null) { run.items[w] = owned; (run.lv = run.lv || {})[w] = k.level; } });
   return p.avg0 + (p.cap - p.avg0) * (1 - Math.exp(-st.matches / p.tau)) + 6 * (((st.matches * 7919) % 101) / 101 - .5) * 3.4; } });
 process.on('exit', () => fs.writeFileSync(${JSON.stringify(outF)}, JSON.stringify(R)));`);
   const txt = execFileSync('node', [path.join(dir, 'tools/pacesim.js'), '--careers', N, '--weeks', WK, '--model', path.join(tmp, 'model.js')], { env: Object.assign({}, process.env, { TOPS_S4: '1' }), encoding: 'utf8', timeout: 900000, maxBuffer: 1 << 26 });
   const dead = [...txt.matchAll(/dead ends (\d+)\/\d+/g)].map(m => +m[1]); const R = JSON.parse(fs.readFileSync(outF, 'utf8'));
   const med = a => { const s = a.filter(x => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
   out[mode] = { dead, prof: Object.fromEntries(Object.entries(R).map(([pn, runs]) => [pn, { stages: Object.fromEntries([1, 2, 3, 4, 5, 6].map(t => [t, { med: med(runs.map(r => r.stages[t])), share: Math.round(100 * runs.filter(r => r.stages[t] != null).length / runs.length) }])),
-    items: Object.fromEntries([52, 104, 200].map(w => [w, med(runs.map(r => r.items[w]))])), spent: med(runs.map(r => r.spent)) }])) };
+    items: Object.fromEntries([52, 104, 200].map(w => [w, med(runs.map(r => r.items[w]))])), lv: Object.fromEntries([52, 104, 200].map(w => [w, med(runs.map(r => (r.lv || {})[w]))])), spent: med(runs.map(r => r.spent)) }])) };
 }
 const NAMES = ['', 'flat', 'villa', 'bungalow', 'lifestyle', 'beach', 'mansion'];
-let md = '| profile | mode | ' + NAMES.slice(1, 5).map(n => n + ' wk (share)').join(' | ') + ' | items @52/104/200 | $ on items | dead ends |\n|' + '---|'.repeat(9) + '\n';
-for (const pn of Object.keys(out.reno.prof)) for (const m of ['reno', 'bal', 'cos']) { const P = out[m].prof[pn]; md += `| ${pn} | ${m} | ` + [1, 2, 3, 4].map(t => P.stages[t].med == null ? '- (0%)' : `${P.stages[t].med} (${P.stages[t].share}%)`).join(' | ') + ` | ${P.items[52]}/${P.items[104]}/${P.items[200]} | ${P.spent} | ${out[m].dead.join(',')} |\n`; }
+let md = '| profile | mode | ' + NAMES.slice(1, 5).map(n => n + ' wk (share)').join(' | ') + ' | items @52/104/200 | career level @52/104/200 | $ on items | dead ends |\n|' + '---|'.repeat(10) + '\n';
+for (const pn of Object.keys(out.reno.prof)) for (const m of ['reno', 'bal', 'cos']) { const P = out[m].prof[pn]; md += `| ${pn} | ${m} | ` + [1, 2, 3, 4].map(t => P.stages[t].med == null ? '- (0%)' : `${P.stages[t].med} (${P.stages[t].share}%)`).join(' | ') + ` | ${P.items[52]}/${P.items[104]}/${P.items[200]} | ${P.lv[52]}/${P.lv[104]}/${P.lv[200]} | ${P.spent} | ${out[m].dead.join(',')} |\n`; }
 console.log(md); if (process.argv.includes('--json')) console.log(JSON.stringify(out));
