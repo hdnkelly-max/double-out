@@ -114,3 +114,10 @@
 
 /* the condition rides on the stage line (Career's 'Rundown 0/6'); one line, never wraps the progress bar */
 #rbApp .s4hh-strip .pr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Reset my house: the confirm sits right under its row, inside the menu sheet */
+#rbMenuSheet .s4rs-cf{margin:0;padding:14px 16px;background:#1d1414;border-top:1px solid rgba(255,255,255,.08)}
+#rbMenuSheet .s4rs-cf b{display:block;font-size:16px;color:#fff}
+#rbMenuSheet .s4rs-cf p{margin:6px 0 12px;font-size:14px;line-height:1.4;color:#c3c8c5}
+#rbMenuSheet .s4rs-cf div{display:flex;gap:10px}
+#rbMenuSheet .s4rs-cf div button{flex:1;min-height:46px;border-radius:12px;font:700 15px/1 var(--body,inherit);border:1px solid rgba(255,255,255,.18);background:#22272b;color:#fff}
+#rbMenuSheet .s4rs-cf div button[data-yes]{background:#d7232d;border-color:#d7232d}

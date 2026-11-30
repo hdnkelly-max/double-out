@@ -274,3 +274,31 @@
   try { if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { adopt(); const r = _bm.apply(this, arguments); adopt(); return r; }; } } catch (e) {}
   window.TOPS_S4NAME = { adopt };
 })();
+/* RESET MY HOUSE (Producer 21:51, Hayden: 'reset my house so I can test repairs'). A row in the Season 4 ☰ menu: after a confirm inside the
+   sheet, the house you live in goes back to move-in day, every inside and outside repair job not done (Career's own move-in rule: the
+   stage's repair state is cleared to 'pending' and TOPS_HOME rebuilds the job list from the art that has landed). Money, level, career,
+   cards, owned and equipped items all stay. This device's save (persist), like any other change. Behind ?s4=1. */
+(function () {
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || new URLSearchParams(location.search).get('s4') === '1'; } catch (e) { return false; } })();
+  if (!FLAG) return;
+  const IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg>';
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  function reset() { try { const c = career(), H = window.TOPS_HOME; if (!c || !H) return false; const hv = H.view(c), sid = hv.home.id;
+      c.home.repair = c.home.repair && typeof c.home.repair === 'object' ? c.home.repair : {}; c.home.repair[sid] = { pending: 1, done: [] };
+      const n = (H.repairs(c) || []).length; try { persist(); } catch (e) {} LOG('s4_house_reset', { stage: sid, jobs: n });
+      try { if (window.TOPS_RB && TOPS_RB.render) TOPS_RB.render(); } catch (e) {} return n; } catch (e) { return false; } }
+  function add(tries) { const m = document.getElementById('rbMenuSheet'); if (!m || m.querySelector('[data-s4reset]')) return;
+    const rows = m.querySelector('.s4r-rows'); if (!rows && (tries | 0) < 8) { setTimeout(() => add((tries | 0) + 1), 50); return; }
+    let nm = 'your house'; try { nm = (window.TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE && TOPS_S4HOUSE.STAGE[TOPS_HOME.view(career()).tier]) || nm; } catch (e) {}
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.s4reset = '1'; b.className = rows ? 's4r-row' : '';
+    b.innerHTML = rows ? `<span class="ic">${IC}</span><span class="tx"><b>Reset my house</b><small>Back to move-in day. Money and items stay</small></span><span class="ch">›</span>` : 'Reset my house';
+    b.addEventListener('click', ev => { ev.stopPropagation(); if (m.querySelector('.s4rs-cf')) return;
+      const cf = document.createElement('div'); cf.className = 's4rs-cf'; cf.setAttribute('role', 'alertdialog'); cf.setAttribute('aria-label', 'Reset your house?');
+      cf.innerHTML = `<b>Reset ${nm.replace(/</g, '&lt;')}?</b><p>Every repair, inside and out, goes back to not done, like move-in day. Your money, level, career, cards and items all stay.</p><div><button type="button" data-no>Cancel</button><button type="button" data-yes>Reset house</button></div>`;
+      b.after(cf); cf.querySelector('[data-no]').focus();
+      cf.addEventListener('click', e2 => { e2.stopPropagation(); if (e2.target.closest('[data-no]')) { cf.remove(); b.focus(); return; }
+        if (e2.target.closest('[data-yes]')) { const n = reset(); cf.innerHTML = n === false ? '<b>Couldn’t reset the house</b><p>Nothing was changed.</p>' : `<b>House reset</b><p>${n} repair${n === 1 ? '' : 's'} to do. Have a look on the home screen.</p>`; setTimeout(() => { try { const s = document.getElementById('rbMenuSheet'); if (s) s.remove(); } catch (x) {} }, 1600); } }); });
+    (rows || m).appendChild(b); }
+  const obs = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(obs, 600); new MutationObserver(() => add(0)).observe(app, { childList: true }); };
+  obs(); window.TOPS_S4RESET = { reset };
+})();
