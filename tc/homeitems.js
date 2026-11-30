@@ -53,35 +53,34 @@
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
       ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 180, 1],
       ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 1500, 3, false, 'statement'], ['bt_neon', 'Neon wall', 900, 3, false, 'statement'], ['bt_videowall', 'Video wall', 22000, 5, false, 'statement'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] },
-    /* OUTSIDE (Producer 19:17, Hayden: 'outside fixes and renovation and customisation options too'): the same shape with view 'outside',
-       9 slots (x_*) drawn on Director's exterior plates; each slot's first item is the stage's own look. Prices by impact like inside
-       (finishing touch 0.5-1 good night, noticeable 1-2, statement 3-6). Hidden until Director's art lands. */
-    { cat: 'x_colour', n: 'House colour', slot: 'x_colour', view: 'outside', items: [
-      ['xc_asis', 'As it came', 0, 0], ['xc_white', 'Weatherboard white', 40, 0, false], ['xc_sage', 'Heritage sage', 60, 1, false], ['xc_navy', 'Deep navy', 150, 2, false],
-      ['xc_charcoal', 'Charcoal, lime trim', 600, 3, false] ] },
-    { cat: 'x_door', n: 'Front door', slot: 'x_door', view: 'outside', items: [
-      ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0, false], ['xd_rimu', 'Rimu door', 150, 2, false], ['xd_dart', 'Door with a dartboard knocker', 300, 2, false],
-      ['xd_pivot', 'Glass pivot door', 2500, 4, false] ] },
-    { cat: 'x_fence', n: 'Fence and gate', slot: 'x_fence', view: 'outside', items: [
-      ['xf_asis', 'The old fence', 0, 0], ['xf_picket', 'White picket fence', 40, 0, false], ['xf_paling', 'Paling fence', 70, 1, false], ['xf_slat', 'Horizontal slat fence', 700, 3, false],
-      ['xf_gates', 'Electric gates', 15000, 5, false, 'statement'] ] },
-    { cat: 'x_letterbox', n: 'Letterbox', slot: 'x_letterbox', view: 'outside', items: [
-      ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_drum', 'Paint-tin letterbox', 10, 0, false], ['xl_dart', 'Dartboard letterbox', 50, 1, false], ['xl_steel', 'Steel post letterbox', 150, 2, false],
-      ['xl_brick', 'Brick pillar letterbox', 500, 3, false] ] },
-    { cat: 'x_garden', n: 'Garden', slot: 'x_garden', view: 'outside', items: [
-      ['xg_asis', 'Bare ground', 0, 0], ['xg_flax', 'Flax border', 20, 0, false], ['xg_vege', 'Vege patch', 40, 0, false], ['xg_lawn', 'Striped lawn', 250, 2, false],
-      ['xg_pohutu', 'Pōhutukawa tree', 600, 3, false], ['xg_nikau', 'Nīkau palm garden', 2000, 4, false] ] },
-    { cat: 'x_path', n: 'Path', slot: 'x_path', view: 'outside', items: [
-      ['xp_asis', 'Dirt track', 0, 0], ['xp_gravel', 'Gravel path', 25, 0, false], ['xp_pavers', 'Concrete pavers', 50, 1, false], ['xp_board', 'Timber boardwalk', 500, 3, false],
-      ['xp_stone', 'Stone path, lit edges', 5000, 5, false] ] },
-    { cat: 'x_porch', n: 'Porch', slot: 'x_porch', view: 'outside', items: [
-      ['xo_asis', 'Nothing out front', 0, 0], ['xo_chilly', 'Camp chair and chilly bin', 15, 0, false], ['xo_bench', 'Outdoor bench', 120, 1, false], ['xo_bbq', 'BBQ', 400, 2, false],
-      ['xo_firepit', 'Fire pit', 1200, 3, false, 'statement'], ['xo_lounge', 'Outdoor lounge', 4000, 4, false, 'statement'] ] },
-    { cat: 'x_lights', n: 'Outdoor lights', slot: 'x_lights', view: 'outside', items: [
-      ['xi_asis', 'No lights', 0, 0], ['xi_bulb', 'Porch bulb', 10, 0, false], ['xi_festoon', 'Festoon lights', 90, 1, false], ['xi_spots', 'Garden spotlights', 700, 3, false],
-      ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
-    { cat: 'x_flag', n: 'Flag and sign', slot: 'x_flag', view: 'outside', items: [
-      ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted "Oche" sign', 25, 0, false], ['xs_flag', 'TOPS flag on a pole', 60, 1, false], ['xs_banner', 'Club banner', 250, 2, false],
+    /* OUTSIDE (Producer 19:17, Hayden: 'outside fixes and renovation and customisation options too'): view 'outside', 9 slots on
+       Director's exterior art (dir-s4-art s4/house/exterior: lib/*.webp sprites, paints and path finishes; XKIT below). The first item of
+       each slot is the stage's own look (Director's per-stage defaults). A slot is drawn once its outside job is done (gates in
+       tc/home.js = Director's unlock map). Prices by impact like inside; the statement pieces (art: false) wait for Director's art. */
+    { cat: 'ext_colour', n: 'House colour', slot: 'ext_colour', view: 'outside', items: [
+      ['xc_asis', 'As it came', 0, 0], ['xc_cream', 'Cream', 40, 0], ['xc_sage', 'Heritage sage', 60, 0], ['xc_duck', 'Duck egg', 90, 1], ['xc_navy', 'Deep navy', 150, 2],
+      ['xc_terra', 'Terracotta', 250, 2], ['xc_charcoal', 'Charcoal', 600, 3] ] },
+    { cat: 'ext_door', n: 'Front door', slot: 'ext_door', view: 'outside', items: [
+      ['xd_asis', 'The old door', 0, 0], ['xd_red', 'Red door', 20, 0], ['xd_timber', 'Timber door', 60, 0], ['xd_white', 'White villa door', 120, 1], ['xd_black', 'Black door', 500, 3] ] },
+    { cat: 'ext_fence', n: 'Fence and gate', slot: 'ext_fence', view: 'outside', items: [
+      ['xf_asis', 'The old fence', 0, 0], ['xf_wire', 'Post-and-wire fence', 30, 0], ['xf_rail', 'Post-and-rail fence', 40, 0], ['xf_picket', 'White picket fence', 80, 1],
+      ['xf_slat', 'Horizontal slat fence', 700, 3], ['xf_brick', 'Brick wall and gate', 1500, 4], ['xf_alu', 'Aluminium fence and gate', 2500, 4], ['xf_gates', 'Electric gates', 15000, 5, false, 'statement'] ] },
+    { cat: 'ext_letterbox', n: 'Letterbox', slot: 'ext_letterbox', view: 'outside', items: [
+      ['xl_asis', 'Nail-on tin box', 0, 0], ['xl_rustic', 'Rustic letterbox', 10, 0], ['xl_classic', 'Classic letterbox', 50, 1], ['xl_modern', 'Modern letterbox', 150, 2], ['xl_brick', 'Brick pillar letterbox', 500, 3] ] },
+    { cat: 'ext_plants', n: 'Garden', slot: 'ext_plants', view: 'outside', items: [
+      ['xg_asis', 'Bare beds', 0, 0], ['xg_succulent', 'Succulents', 20, 0], ['xg_natives', 'Native grasses and flax', 40, 0], ['xg_cottage', 'Cottage garden', 250, 2],
+      ['xg_buxus', 'Clipped buxus', 600, 3], ['xg_nikau', 'Nīkau palm garden', 2000, 4, false, 'statement'] ] },
+    { cat: 'ext_path', n: 'Path', slot: 'ext_path', view: 'outside', items: [
+      ['xp_asis', 'Plain concrete', 0, 0], ['xp_brick', 'Brick path', 50, 0], ['xp_charcoal', 'Charcoal pavers', 300, 2], ['xp_sandstone', 'Sandstone path', 900, 3],
+      ['xp_stone', 'Stone path, lit edges', 5000, 5, false, 'statement'] ] },
+    { cat: 'ext_porch', n: 'Porch', slot: 'ext_porch', view: 'outside', items: [
+      ['xo_asis', 'Nothing out front', 0, 0], ['xo_bench', 'Outdoor bench', 30, 0], ['xo_wicker', 'Wicker chairs', 60, 1], ['xo_sofa', 'Outdoor sofa', 400, 2],
+      ['xo_deck', 'Deck lounger set', 1200, 3, false, 'statement'], ['xo_lounge', 'Outdoor lounge', 4000, 4, false, 'statement'] ] },
+    { cat: 'ext_light', n: 'Outdoor lights', slot: 'ext_light', view: 'outside', items: [
+      ['xi_asis', 'No lights', 0, 0], ['xi_solar', 'Solar path lights', 10, 0], ['xi_lantern', 'Lanterns by the door', 50, 1], ['xi_festoon', 'Festoon lights', 90, 1],
+      ['xi_brass', 'Brass wall lights', 300, 2], ['xi_facade', 'LED facade lighting', 6000, 5, false, 'statement'] ] },
+    { cat: 'ext_flag', n: 'Flag and sign', slot: 'ext_flag', view: 'outside', items: [
+      ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted sign', 25, 0], ['xs_flag', 'Flag on a pole', 60, 1], ['xs_bunting', 'Bunting', 120, 1], ['xs_lamp', 'Garden lamp post', 400, 2],
       ['xs_neon', 'Neon TOPS sign', 1500, 4, false, 'statement'] ] },
   ];
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
@@ -97,10 +96,20 @@
     tr_shelf: ['trophy_timber_shelf', 'Timber shelf'], tr_rack: ['trophy_walnut_case', 'Walnut case'], tr_glass: ['trophy_lit_cabinet', 'Lit cabinet'], tr_hall: ['trophy_champion_case', 'Champion case (comes with the mansion)'],
     wd_poster: ['deco_oche_photo', 'Framed oche photo'], wd_scarf: ['deco_pennant', 'Club pennant'], wd_clock: ['deco_darts_clock', 'Darts clock'], wd_neon: ['deco_neon_bullseye', 'Neon bullseye'] };
   const PAINT = { pa_white: ['linen_white', [236, 228, 214], 'Linen white'], pa_green: ['heritage_sage', [150, 166, 132], 'Heritage sage'], pa_navy: ['midnight_navy', [46, 58, 86], 'Midnight navy'], pa_feature: ['feature_terracotta', [150, 66, 38], 'Terracotta feature wall'] };
+  // outside: catalogue id -> Director's exterior option [manifest slot, option id] (dir-s4-art s4/house/exterior; paints and path finishes are colours)
+  const XKIT = { xc_cream: ['colour', 'cream'], xc_sage: ['colour', 'heritage_sage'], xc_duck: ['colour', 'duck_egg'], xc_navy: ['colour', 'navy'], xc_terra: ['colour', 'terracotta'], xc_charcoal: ['colour', 'charcoal'],
+    xd_red: ['door', 'door_red'], xd_timber: ['door', 'door_timber'], xd_white: ['door', 'door_villa_white'], xd_black: ['door', 'door_black'],
+    xf_wire: ['fence', 'wire'], xf_rail: ['fence', 'rail'], xf_picket: ['fence', 'picket'], xf_slat: ['fence', 'slat'], xf_brick: ['fence', 'brick'], xf_alu: ['fence', 'alu'],
+    xl_rustic: ['letterbox', 'lb_rustic'], xl_classic: ['letterbox', 'lb_classic'], xl_modern: ['letterbox', 'lb_modern'], xl_brick: ['letterbox', 'lb_brick'],
+    xg_succulent: ['garden', 'gd_succulent'], xg_natives: ['garden', 'gd_natives'], xg_cottage: ['garden', 'gd_cottage'], xg_buxus: ['garden', 'gd_buxus'],
+    xp_brick: ['path', 'brick'], xp_charcoal: ['path', 'charcoal'], xp_sandstone: ['path', 'sandstone'],
+    xo_bench: ['porch', 'porch_bench'], xo_wicker: ['porch', 'porch_wicker'], xo_sofa: ['porch', 'porch_sofa'], xo_deck: ['porch', 'porch_deck'],
+    xi_solar: ['lights', 'lt_solar'], xi_lantern: ['lights', 'lt_lantern'], xi_festoon: ['lights', 'lt_festoon'], xi_brass: ['lights', 'lt_brass'],
+    xs_sign: ['feature', 'ft_sign'], xs_flag: ['feature', 'ft_flag'], xs_bunting: ['feature', 'ft_bunting'], xs_lamp: ['feature', 'ft_lamp'] };
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null, view: C.view || 'inside' });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -171,7 +180,7 @@
   function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
-    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === opt.view).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
+    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
       items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
@@ -184,11 +193,11 @@
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, view: x.view, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
+    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
-  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
     if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }

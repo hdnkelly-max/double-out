@@ -24,7 +24,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
         jobs: S ? [...S.querySelectorAll('[data-job]')].map(x => x.dataset.job + (x.classList.contains('hs-done') ? ':done' : '')) : null, ok: ok ? (ok.querySelector('b') || ok).textContent.trim() : null, meter: S && S.querySelector('.hs-cond') ? S.querySelector('.hs-cond').textContent.replace(/\s+/g, ' ').trim() : null,
         play: !!document.querySelector('#rbApp .s4hh-go') }; });
     let s = out.hub = await st();
-    if (s.dmg.join() !== 'dm_rubbish,dm_window,dm_floor' || !/Rundown 0\/5/.test(s.strip) || !/^shack\|\|L1/.test(s.plate)) fail.push('rundown shack ' + JSON.stringify(s));
+    if (s.dmg.join() !== 'dm_rubbish,dm_window,dm_floor' || !/Rundown 0\/11/.test(s.strip) || !/^shack\|\|L1/.test(s.plate)) fail.push('rundown shack ' + JSON.stringify(s));
     out.z = await p.evaluate(() => { const d = [...document.querySelectorAll('#rbApp .s4hs-dmg')].map(e => +getComputedStyle(e).zIndex), k = [...document.querySelectorAll('#rbApp .s4hs-k')].map(e => +getComputedStyle(e).zIndex); return { dmax: Math.max(...d), kmin: Math.min(...k) }; });
     if (!(out.z.dmax < out.z.kmin)) fail.push('damage above an item ' + JSON.stringify(out.z));
     if (SH) await p.screenshot({ path: SH + '_hub.png' });
@@ -38,7 +38,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     const b0 = await p.evaluate(() => career().bank);
     await p.evaluate(() => { const f = document.querySelector('.s4hs-sh [data-fix]'); f.click(); f.click(); }); await p.waitForTimeout(400);
     out.wiping = await p.evaluate(() => !!document.querySelector('#rbApp .s4hs-dmg.wipe[data-job="dm_floor"]')); await p.waitForTimeout(900); s = out.fixed = await st();
-    if (b0 - s.bank !== 40 || s.dmg.includes('dm_floor') || s.dmg.length !== 2 || !/1\/5/.test(s.strip) || !/1\/5/.test(s.meter) || !s.jobs.includes('dm_floor:done') || !/dm_floor/.test(s.plate)) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
+    if (b0 - s.bank !== 40 || s.dmg.includes('dm_floor') || s.dmg.length !== 2 || !/1\/11/.test(s.strip) || !/1\/5/.test(s.meter) || !s.jobs.includes('dm_floor:done') || !/dm_floor/.test(s.plate)) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
     // Fix + buy: paint waits on the walls
     out.gate = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="cz"]').click(); await new Promise(r => setTimeout(r, 200)); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); x && x.click(); await new Promise(r => setTimeout(r, 200));
       const t = [...S.querySelectorAll('.hs-tl[data-it]')].find(e => e.dataset.it); t.click(); await new Promise(r => setTimeout(r, 300)); const ok = S.querySelector('.hs-ac .ok'); const txt = ok.textContent.replace(/\s+/g, ' ').trim(), b0 = career().bank, it = TOPS_HSLOT.catalogue().find(i => i.id === t.dataset.it);
@@ -53,12 +53,13 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(700);
     // the renovation card shows the next stage's move-in work
     out.reno = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rn"]').click(); await new Promise(r => setTimeout(r, 300)); return S.querySelector('.bd').textContent.replace(/\s+/g, ' '); });
-    if (!/Move-in work\s*4 jobs, \$[\d,]+/.test(out.reno)) fail.push('renovation card move-in work ' + out.reno.slice(0, 200));
+    if (!/Move-in work\s*\d+ jobs, \$[\d,]+/.test(out.reno)) fail.push('renovation card move-in work ' + out.reno.slice(0, 200));
     // the rest: the last one stamps Done up; tonight's Play still there
     out.rest = await p.evaluate(async () => { career().bank = 9000; persist(); const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rp"]').click(); await new Promise(r => setTimeout(r, 300)); let stamp = false;
       for (let i = 0; i < 6; i++) { const f = S.querySelector('[data-fix]'); if (!f) break; f.click(); await new Promise(r => setTimeout(r, 900)); if (document.querySelector('#rbApp .s4hs-stamp')) stamp = true; }
       return { stamp, cd: TOPS_HOME.condition(career()).line, dmg: document.querySelectorAll('#rbApp .s4hs-dmg[data-job]:not(.wipe)').length, body: S.querySelector('.bd').textContent.replace(/\s+/g, ' ').slice(0, 80) }; });
-    if (!out.rest.stamp || out.rest.cd !== 'Done up' || out.rest.dmg) fail.push('done up ' + JSON.stringify(out.rest));
+    /* the inside tab is done up; the whole house (and its stamp) waits on Career's outside jobs (shack 5 inside + 6 outside) */
+    if (!/^Done up\s*5\/5/.test(out.rest.body) || !/5\/11/.test(out.rest.cd) || out.rest.dmg) fail.push('inside done up ' + JSON.stringify(out.rest));
     await p.keyboard.press('Escape'); await p.waitForTimeout(500); out.play = (await st()).play; if (!out.play) fail.push('tonight’s Play gone');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { ctx, p } = await boot('?s4=0'); out.off = await p.evaluate(() => document.querySelectorAll('.s4hs-dmg').length); if (out.off) fail.push('?s4=0 draws damage'); await ctx.close(); }

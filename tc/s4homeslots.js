@@ -110,10 +110,14 @@
      nothing until its view is wired, so outside jobs stay off. */
   function repairArt() { const R = HREP(); if (!R || !R.setRepairArt || !R.REPAIRS) return; const m = {}, HM = (window.TOPS_HOME && TOPS_HOME.HOMES) || [];
     Object.entries(R.REPAIRS).forEach(([sid, L]) => { const t = HM.findIndex(x => x.id === sid), have = new Set(DJ(t).map(x => x.id));
-      L.forEach(x => { if (x[6] === 'outside') return; (x[4] || [x[0]]).forEach(a => have.add(a)); }); m[sid] = { classic: [...have] }; });
+      L.forEach(x => { if (x[6] === 'outside') return; (x[4] || [x[0]]).forEach(a => have.add(a)); });
+      /* the outside's art is Career's outside view (tc/s4outside.js, TOPS_S4OUT.man(tier) = Director's exterior manifest): register it too,
+         because setRepairArt replaces a stage's sets and this call would otherwise switch Career's outside jobs off */
+      try { const M = window.TOPS_S4OUT && TOPS_S4OUT.man && TOPS_S4OUT.man(t); if (M && M.jobs) M.jobs.forEach(j => have.add(j.id)); } catch (e) {}
+      m[sid] = { classic: [...have] }; });
     try { R.setRepairArt(m); } catch (e) {} }
   const hasRepairs = () => { const R = HREP(); try { return !!(R && R.condition(career()).total); } catch (e) { return false; } };
-  const openRepairs = () => allJobs().filter(x => !x.done && x.view !== 'outside');
+  const openRepairs = () => allJobs().filter(x => !x.done && x.view === 'inside');
   const tonightCost = () => { try { const t = window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight && TOPS_S4HOUSE.tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } };
   const BAND = { floor: 'rug', clutter: 'rug', walls: 'paint', window: 'paint', power: 'light', ceiling: 'ceiling' };
   // the placeholder for one job's area, in plate fractions (window = the paint mask's window cut; floor where a rug or mat will cover it)
@@ -438,7 +442,8 @@
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
-  function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost() }); cd = R.condition(c); } catch (e) {}
+  function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost(), view: 'int' }); cd = R.condition(c); } catch (e) {}
+    if (cd && cd.inside) { const i = cd.inside, p = i.total ? i.done / i.total : 1; cd = Object.assign({}, cd, { done: i.done, total: i.total, pct: Math.round(p * 100), word: p >= 1 ? 'Done up' : i.done === 0 ? 'Rundown' : p < .5 ? 'Getting there' : 'Tidy' }); }   /* this sheet is the inside; the outside has Career's own sheet */
     if (!L.length) return `<p class="hs-ok">${cd && cd.total ? 'Done up. Every repair here is finished.' : 'Nothing to fix in this house.'}</p>`;
     const open = L.filter(x => !x.done); if (!SEL.job || !L.some(x => x.id === SEL.job && !x.done)) SEL.job = open[0] ? open[0].id : null;
     const j = L.find(x => x.id === SEL.job), sp = spendable(), IC = { clutter: '🗑', walls: '🧱', floor: '🪵', window: '🪟', power: '💡', ceiling: '🏚' };

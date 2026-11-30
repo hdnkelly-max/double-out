@@ -1,0 +1,10 @@
+/* S4 outside view (Career): the "Fix up outside" button on the Outside picture; the sheet reuses Engine's .s4hs-sh styles */
+#rbApp .s4hh-room.out .s4xo-btn{position:absolute;left:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(235,211,163,.55);border-radius:22px;background:rgba(15,16,19,.86);color:#fff;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(235,211,163,.25)}
+#rbApp .s4hh-room.out .s4xo-btn b{font-weight:800}
+#rbApp .s4hh-room.out .s4xo-btn.done{border-color:rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(0,0,0,.45);color:#cfd2d8}
+#rbApp .s4hh-room.out .s4xo-btn:focus-visible{outline:2px solid #EBD3A3;outline-offset:2px}
+#rbApp .s4hh-room.out .s4xo-ghost{position:absolute;inset:0;z-index:1;transition:opacity .8s ease;pointer-events:none}
+#rbApp .s4xo-sh .tb [role="tab"]{cursor:default}
+#rbApp .s4xo-sh .tb .x{flex:0 0 44px;min-height:44px;border:0;border-radius:10px;background:#0f1013;color:#cfd2d8;font:700 16px/1 system-ui;cursor:pointer}
+#rbApp .s4xo-sh .s4xo-vb{margin-bottom:6px;background:#1d2a1f;border:1px solid #9be15d}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hh-room.out .s4xo-ghost{transition:none}}
