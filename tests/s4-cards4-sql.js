@@ -3,8 +3,10 @@
 //  C1: adds 60 cards + 5 sets, all inert: rolls never give one, owning every card of a set unlocks nothing, the 144 are byte-identical; re-run = no-op
 //  C2: they go live: within each rarity about half the rolls are Season 4; the 4 set rewards unlock on completion; Home Sweet Home has none
 //      (its prize is the house item); re-run = no-op
+//  the files are fresh (= tools/cards4-sql.py on today's tc/cards4.js); a C1 that meets a clashing row rolls back whole; a card held after C2
+//  ran is switched off and its set's reward cleared by the regenerated C2 (reconcile, not just enable)
 // usage: TOPS_PG=postgres://postgres@/postgres?host=/tmp&port=54329 node tests/s4-cards4-sql.js [dir]
-const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
+const path = require('path'), fs = require('fs'), cp = require('child_process'), os = require('os'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 const { Client } = require(require.resolve('pg', { paths: [dir, '/home/claude/pgtest'] }));
 const f = []; const ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === undefined ? '' : d).slice(0, 300)); };
 const C1 = fs.readFileSync(path.join(dir, 'sql/s4/C1_cards4_seed.sql'), 'utf8'), C2 = fs.readFileSync(path.join(dir, 'sql/s4/C2_cards4_on.sql'), 'utf8');
@@ -76,8 +78,24 @@ end $function$;`;
     ok((await q(`select count(*)::int n from tc_unlocks where user_id = $1`, [uid]))[0].n === 1, 'C2: Home Sweet Home unlocks nothing on the server (the house item is the client\'s)');
     ok(!/completion_cosmetic = '/.test(C1), 'C1 never gives a set a reward while its cards are inert (an all-inactive set with a reward would unlock for everyone)');
     ok(!/tops_saves|tops_players|tops_season|tc_owned|tc_unlocks|delete|drop|truncate/i.test(C1 + C2.replace(/-- .*\n/g, '')), 'C1/C2 touch only tc_cards, tc_card_sets and _tc_roll (no saves, no owned cards, no deletes)');
+    // freshness: the committed files are the generator's output for today's catalogue (the launch gate runs this test)
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'c4sql-')); const g = cp.spawnSync('python3', [path.join(dir, 'tools/cards4-sql.py'), path.join(dir, 'tc/cards4.js'), tmp], { encoding: 'utf8', timeout: 60000 });
+    ok(g.status === 0 && fs.readFileSync(path.join(tmp, 'C1_cards4_seed.sql'), 'utf8') === C1 && fs.readFileSync(path.join(tmp, 'C2_cards4_on.sql'), 'utf8') === C2, 'the SQL files are fresh: tools/cards4-sql.py on today\'s tc/cards4.js gives exactly them (re-run it after any HOLD)', g.stderr);
+    // a card held after C2 ran: the regenerated C2 switches it off and clears its set's reward (C1's check still passes: holds don't change rows)
+    const c4 = fs.readFileSync(path.join(dir, 'tc/cards4.js'), 'utf8'); const heldSrc = c4.replace(/("tn2_nosebeers", 146, [^\n]*?), false\]/, '$1, true]');
+    ok(heldSrc !== c4, 'test setup: hold Department of Nose Beers'); fs.writeFileSync(path.join(tmp, 'held.js'), heldSrc);
+    const g2 = cp.spawnSync('python3', [path.join(dir, 'tools/cards4-sql.py'), path.join(tmp, 'held.js'), tmp], { encoding: 'utf8', timeout: 60000 });
+    await q(fs.readFileSync(path.join(tmp, 'C1_cards4_seed.sql'), 'utf8')); await q(fs.readFileSync(path.join(tmp, 'C2_cards4_on.sql'), 'utf8'));
+    const hh = (await q(`select (select active from tc_cards where id = 'tn2_nosebeers') a, (select count(*)::int from tc_cards where set_id like 's4\\_%' and active) n, (select completion_cosmetic from tc_card_sets where id = 's4_boys_trip') r, (select completion_cosmetic from tc_card_sets where id = 's4_big_stage') r2`))[0];
+    ok(g2.status === 0 && hh.a === false && hh.n === 59 && hh.r === null && hh.r2 === 'walk_bigstage', 'a later HOLD: the regenerated C2 turns the card off and clears its set\'s reward; the rest stay live', hh);
+    await q(C2); ok((await q(`select count(*)::int n from tc_cards where set_id like 's4\\_%' and active`))[0].n === 60, 'and today\'s C2 brings it back');
+    // a clashing row: C1 rolls back whole
+    await q(`update tc_cards set name = 'Wrong name' where id = 'tn2_funnel'`); await q(`insert into tc_card_sets values ('s4_extra', 'x', null, 99)`);
+    let err = null; try { await q(C1); } catch (e) { err = e.message; await q('rollback').catch(() => {}); }
+    ok(err && /differ from the manifest/.test(err), 'C1 meets a row that differs from the manifest: it raises and the whole file rolls back', err);
+    await q(`update tc_cards set name = 'Old 1' where id = 'o1'`); await q(`update tc_cards set no = 150 where id = 'o2'`).catch(e => ok(/unique/.test(e.message), 'live unique(no) also guards numbers', e.message));
   } catch (e) { f.push('crash ' + e.message); }
   await db.end();
-  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: C1 adds the 60 cards + 5 sets inert (no rolls, no unlocks, the 144 byte-identical, idempotent); C2 makes them live at half the rolls per rarity with the odds unchanged, the 4 rewards unlock on completion, Home Sweet Home none; nothing else touched');
+  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: C1 adds the 60 cards + 5 sets inert (no rolls, no unlocks, the 144 byte-identical, idempotent); C2 makes them live at half the rolls per rarity with the odds unchanged, the 4 rewards unlock on completion, Home Sweet Home none; nothing else touched; the files are fresh; a later HOLD is reconciled off; a clashing row rolls C1 back whole');
   process.exit(f.length ? 1 : 0);
 })();

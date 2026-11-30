@@ -75,4 +75,82 @@ insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id,
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_twohand', 's4_big_stage', 202, 'Two-Hand Lift', 'rare', 'assets/cards/art/bs_twohand.webp', null, false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_heta', 's4_big_stage', 203, 'Damon Heta', 'epic', 'assets/cards/art/bs_heta.webp', 'title_theheat', false, false) on conflict (id) do nothing;
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive, active) values ('bs_sid', 's4_big_stage', 204, 'The Sid', 'legendary', 'assets/cards/art/bs_sid.webp', 'cel_goldconfettilift', false, false) on conflict (id) do nothing;
+-- reconcile check: every Season 4 row must match the manifest exactly (an older or clashing row makes the whole file roll back)
+do $chk$ declare n int; begin
+  select count(*) into n from (values
+    ('tn2_funnel', 's4_boys_trip', 145, 'The Funnel', 'common', 'assets/cards/art/tn2_funnel.webp', null),
+    ('tn2_nosebeers', 's4_boys_trip', 146, 'Department of Nose Beers', 'rare', 'assets/cards/art/tn2_nosebeers.webp', null),
+    ('tn2_boatbumps', 's4_boys_trip', 147, 'Boat Bumps', 'uncommon', 'assets/cards/art/tn2_boatbumps.webp', null),
+    ('tn2_nostril', 's4_boys_trip', 148, 'The Drugs Nostril', 'common', 'assets/cards/art/tn2_nostril.webp', null),
+    ('tn2_pinger', 's4_boys_trip', 149, 'Pinger Night', 'uncommon', 'assets/cards/art/tn2_pinger.webp', null),
+    ('tn2_dragon', 's4_boys_trip', 150, 'Dragon Breath', 'epic', 'assets/cards/art/tn2_dragon.webp', 'title_seasonedthedirt'),
+    ('tn2_insurance', 's4_boys_trip', 151, 'The Insurance Claim', 'common', 'assets/cards/art/tn2_insurance.webp', null),
+    ('tn2_wizard', 's4_boys_trip', 152, 'The Wizard Stick', 'uncommon', 'assets/cards/art/tn2_wizard.webp', null),
+    ('tn2_diplomatic', 's4_boys_trip', 153, 'Diplomatic Relations', 'common', 'assets/cards/art/tn2_diplomatic.webp', null),
+    ('tn2_spew', 's4_boys_trip', 154, 'The Tactical Spew', 'common', 'assets/cards/art/tn2_spew.webp', null),
+    ('tn2_recovery', 's4_boys_trip', 155, 'The Recovery Ward', 'common', 'assets/cards/art/tn2_recovery.webp', null),
+    ('tn2_3am9', 's4_boys_trip', 156, 'The 3am Nine-Darter', 'legendary', 'assets/cards/art/tn2_3am9.webp', 'title_stillpending'),
+    ('bn_bigsesh', 's4_big_night_out', 157, 'The Big Sesh', 'common', 'assets/cards/art/bn_bigsesh.webp', null),
+    ('bn_kebab', 's4_big_night_out', 158, '3am Kebab', 'common', 'assets/cards/art/bn_kebab.webp', null),
+    ('bn_durry', 's4_big_night_out', 159, 'Durry Break', 'common', 'assets/cards/art/bn_durry.webp', null),
+    ('bn_lostrent', 's4_big_night_out', 160, 'Lost the Rent', 'common', 'assets/cards/art/bn_lostrent.webp', null),
+    ('bn_multi', 's4_big_night_out', 161, 'The Multi', 'common', 'assets/cards/art/bn_multi.webp', null),
+    ('bn_walkofshame', 's4_big_night_out', 162, 'Walk of Shame', 'common', 'assets/cards/art/bn_walkofshame.webp', null),
+    ('bn_tinnie', 's4_big_night_out', 163, 'Tinnie House', 'uncommon', 'assets/cards/art/bn_tinnie.webp', null),
+    ('bn_pingpong', 's4_big_night_out', 164, 'Ping Pong Pete', 'uncommon', 'assets/cards/art/bn_pingpong.webp', null),
+    ('bn_beerbong', 's4_big_night_out', 165, 'Beer Bong Legend', 'uncommon', 'assets/cards/art/bn_beerbong.webp', null),
+    ('bn_greenroom', 's4_big_night_out', 166, 'Green Room', 'rare', 'assets/cards/art/bn_greenroom.webp', 'title_halfmast'),
+    ('bn_bathroom', 's4_big_night_out', 167, 'The Bathroom Queue', 'epic', 'assets/cards/art/bn_bathroom.webp', 'title_nextinline'),
+    ('bn_lockin', 's4_big_night_out', 168, 'The Lock-In', 'legendary', 'assets/cards/art/bn_lockin.webp', 'title_afterhours'),
+    ('hm_shack', 's4_home_sweet_home', 169, 'The Shack', 'common', 'assets/cards/art/hm_shack.webp', null),
+    ('hm_drip', 's4_home_sweet_home', 170, 'Drip Bucket', 'common', 'assets/cards/art/hm_drip.webp', null),
+    ('hm_cashjob', 's4_home_sweet_home', 171, 'Cash Job', 'common', 'assets/cards/art/hm_cashjob.webp', null),
+    ('hm_freshcoat', 's4_home_sweet_home', 172, 'Fresh Coat', 'common', 'assets/cards/art/hm_freshcoat.webp', null),
+    ('hm_cardwall', 's4_home_sweet_home', 173, 'The Card Wall', 'common', 'assets/cards/art/hm_cardwall.webp', null),
+    ('hm_inspector', 's4_home_sweet_home', 174, 'Council Inspector', 'common', 'assets/cards/art/hm_inspector.webp', null),
+    ('hm_firstboard', 's4_home_sweet_home', 175, 'First Board Up', 'uncommon', 'assets/cards/art/hm_firstboard.webp', null),
+    ('hm_renoblowout', 's4_home_sweet_home', 176, 'Reno Blowout', 'uncommon', 'assets/cards/art/hm_renoblowout.webp', null),
+    ('hm_trophyshelf', 's4_home_sweet_home', 177, 'The Trophy Shelf', 'uncommon', 'assets/cards/art/hm_trophyshelf.webp', null),
+    ('hm_housewarming', 's4_home_sweet_home', 178, 'Housewarming', 'rare', 'assets/cards/art/hm_housewarming.webp', null),
+    ('hm_mancave', 's4_home_sweet_home', 179, 'The Man Cave', 'epic', 'assets/cards/art/hm_mancave.webp', 'title_mancave'),
+    ('hm_mansion', 's4_home_sweet_home', 180, 'The Mansion', 'legendary', 'assets/cards/art/hm_mansion.webp', 'title_lordofthemanor'),
+    ('td_dairydave', 's4_tui_downs', 181, 'Dairy Dave', 'common', 'assets/cards/art/td_dairydave.webp', null),
+    ('td_gail', 's4_tui_downs', 182, 'Golden Fry Gail', 'common', 'assets/cards/art/td_gail.webp', null),
+    ('td_postie', 's4_tui_downs', 183, 'Postie Pat', 'common', 'assets/cards/art/td_postie.webp', null),
+    ('td_gossip', 's4_tui_downs', 184, 'Town Gossip', 'common', 'assets/cards/art/td_gossip.webp', null),
+    ('td_utedog', 's4_tui_downs', 185, 'The Ute Dog', 'common', 'assets/cards/art/td_utedog.webp', null),
+    ('td_prop', 's4_tui_downs', 186, 'Prop Forward', 'common', 'assets/cards/art/td_prop.webp', null),
+    ('td_mack', 's4_tui_downs', 187, 'Mack the Publican', 'uncommon', 'assets/cards/art/td_mack.webp', null),
+    ('td_bookie', 's4_tui_downs', 188, 'Barry the Bookie', 'uncommon', 'assets/cards/art/td_bookie.webp', null),
+    ('td_moonbeam', 's4_tui_downs', 189, 'Moonbeam', 'uncommon', 'assets/cards/art/td_moonbeam.webp', null),
+    ('td_mayor', 's4_tui_downs', 190, 'The Mayor', 'rare', 'assets/cards/art/td_mayor.webp', null),
+    ('td_localhero', 's4_tui_downs', 191, 'The Local Hero', 'epic', 'assets/cards/art/td_localhero.webp', 'title_localhero'),
+    ('td_tui', 's4_tui_downs', 192, 'The Tūī', 'legendary', 'assets/cards/art/td_tui.webp', 'title_tuidownslegend'),
+    ('bs_walkon', 's4_big_stage', 193, 'The Walk-On', 'common', 'assets/cards/art/bs_walkon.webp', null),
+    ('bs_fancydress', 's4_big_stage', 194, 'Fancy Dress Row', 'common', 'assets/cards/art/bs_fancydress.webp', null),
+    ('bs_pyro', 's4_big_stage', 195, 'Pyro', 'common', 'assets/cards/art/bs_pyro.webp', null),
+    ('bs_kauricup', 's4_big_stage', 196, 'The Kauri Cup', 'common', 'assets/cards/art/bs_kauricup.webp', null),
+    ('bs_gameshot', 's4_big_stage', 197, 'Game Shot', 'common', 'assets/cards/art/bs_gameshot.webp', null),
+    ('bs_scorebug', 's4_big_stage', 198, 'The Score Bug', 'common', 'assets/cards/art/bs_scorebug.webp', null),
+    ('bs_mc', 's4_big_stage', 199, 'The MC', 'uncommon', 'assets/cards/art/bs_mc.webp', null),
+    ('bs_clayton', 's4_big_stage', 200, 'Jonny Clayton', 'uncommon', 'assets/cards/art/bs_clayton.webp', null),
+    ('bs_aspinall', 's4_big_stage', 201, 'Nathan Aspinall', 'uncommon', 'assets/cards/art/bs_aspinall.webp', null),
+    ('bs_twohand', 's4_big_stage', 202, 'Two-Hand Lift', 'rare', 'assets/cards/art/bs_twohand.webp', null),
+    ('bs_heta', 's4_big_stage', 203, 'Damon Heta', 'epic', 'assets/cards/art/bs_heta.webp', 'title_theheat'),
+    ('bs_sid', 's4_big_stage', 204, 'The Sid', 'legendary', 'assets/cards/art/bs_sid.webp', 'cel_goldconfettilift')) m(id, set_id, no, name, rarity, art_key, cosmetic_id)
+    left join public.tc_cards c using (id)
+    where c.id is null or (c.set_id, c.no, c.name, c.rarity, c.art_key, c.cosmetic_id, c.exclusive) is distinct from (m.set_id, m.no, m.name, m.rarity, m.art_key, m.cosmetic_id, false);
+  if n > 0 then raise exception 'C1: % Season 4 card rows differ from the manifest', n; end if;
+  select count(*) into n from (values
+    ('s4_boys_trip', 'Boys'' Trip', 14),
+    ('s4_big_night_out', 'Big Night Out', 15),
+    ('s4_home_sweet_home', 'Home Sweet Home', 16),
+    ('s4_tui_downs', 'Tūī Downs Locals', 17),
+    ('s4_big_stage', 'Big Stage', 18)) m(id, name, sort) left join public.tc_card_sets s using (id) where s.id is null or (s.name, s.sort) is distinct from (m.name, m.sort);
+  if n > 0 then raise exception 'C1: % Season 4 set rows differ from the manifest', n; end if;
+  select count(*) into n from public.tc_cards where set_id like 's4\_%' and id not in ('tn2_funnel','tn2_nosebeers','tn2_boatbumps','tn2_nostril','tn2_pinger','tn2_dragon','tn2_insurance','tn2_wizard','tn2_diplomatic','tn2_spew','tn2_recovery','tn2_3am9','bn_bigsesh','bn_kebab','bn_durry','bn_lostrent','bn_multi','bn_walkofshame','bn_tinnie','bn_pingpong','bn_beerbong','bn_greenroom','bn_bathroom','bn_lockin','hm_shack','hm_drip','hm_cashjob','hm_freshcoat','hm_cardwall','hm_inspector','hm_firstboard','hm_renoblowout','hm_trophyshelf','hm_housewarming','hm_mancave','hm_mansion','td_dairydave','td_gail','td_postie','td_gossip','td_utedog','td_prop','td_mack','td_bookie','td_moonbeam','td_mayor','td_localhero','td_tui','bs_walkon','bs_fancydress','bs_pyro','bs_kauricup','bs_gameshot','bs_scorebug','bs_mc','bs_clayton','bs_aspinall','bs_twohand','bs_heta','bs_sid');
+  if n > 0 then raise exception 'C1: % Season 4 cards are not in the manifest', n; end if;
+  select count(*) into n from public.tc_cards where set_id not like 's4\_%' and no between 145 and 204;
+  if n > 0 then raise exception 'C1: % older cards use Nos. 145-204', n; end if;
+end $chk$;
 commit;
