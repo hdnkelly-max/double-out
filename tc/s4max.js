@@ -131,6 +131,12 @@
   /* the old text callout for the same event ('180', 'Game shot', 'RESPECT') is not drawn at all while the moment's window is open: the CSS alone let
      it come back when its own timer ran past the moment (a slow phone, a short moment) */
   if (typeof flash === 'function') { const _f = flash; flash = function (txt) { try { if (document.body.classList.contains('s4sup') && /^(180|game shot|respect)$/i.test(String(txt).trim())) return; } catch (e) {} return _f.apply(this, arguments); }; }
+  /* ONE checkout number on a winning double (Producer 12:49). The old game drew it twice: the 'Game shot' callout's 'N checkout' line and v10's CHECKOUT
+     card, and a match win added Big Stage's cut. Now: 100+ leg out = the new moment alone (above); a smaller leg out = the CHECKOUT card alone (the caller still
+     says 'Game shot'); a match win = the 'Game shot, and the match · N out' line alone; under Big Stage's winner cut, neither. */
+  const matchWon = () => { try { return !!(S && S.p && !S.sets && !S.setsTo && S.p.some(p => (p.legs || 0) >= Math.ceil((S.bestOf || 1) / 2))); } catch (e) { return false; } };
+  if (typeof flash === 'function') { const _f3 = flash; flash = function (txt, cls, sub) { try { if (String(txt) === 'Game shot' && S && !S.drill && !S.online && !/match/i.test(String(sub || ''))) return; } catch (e) {} return _f3.apply(this, arguments); }; }
+  try { new MutationObserver(ms => { if (!matchWon()) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.id === 'coCard') n.remove(); })); }).observe(document.body, { childList: true }); } catch (e) {}
   /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
      card, so nothing sits over the between-legs card or the next leg's first dart (Producer 10:05: leg-win lag) */
   if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
