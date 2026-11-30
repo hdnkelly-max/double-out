@@ -38,6 +38,7 @@ def feather_mask(job, f=10):
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     for r in job.get('rects', []): d.rectangle([r[0] * W, r[1] * H, r[2] * W, r[3] * H], fill=255)
     if 'poly' in job: d.polygon([(x * W, y * H) for x, y in job['poly']], fill=255)
+    for pl in job.get('polys', []): d.polygon([(x * W, y * H) for x, y in pl], fill=255)
     for r in job.get('minus', []): d.rectangle([r[0] * W, r[1] * H, r[2] * W, r[3] * H], fill=0)
     return np.asarray(m.filter(ImageFilter.GaussianBlur(f))).astype(float)[..., None] / 255
 
@@ -128,7 +129,7 @@ def render(S, fixed, pick):
             sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sil = Image.new('RGBA', s.size, (18, 14, 10, 0)); sil.putalpha(s.split()[3].point(lambda v: int(v * .42)))
             sh.alpha_composite(sil, (px + 10, py - 6)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))   # cast onto the weatherboards behind
             img.alpha_composite(s, (px, py))
-    if 'ex_garden' in fixed:
+    if S.get('garden_job', 'ex_lawn') in fixed or S.get('garden_job') == '':
         if pick.get('garden'):
             for g in sl['garden']:
                 s = spr(pick['garden']); s = s.resize((int((g['x1'] - g['x0']) * W), int(g['h'] * H)), Image.LANCZOS)
@@ -193,3 +194,50 @@ for j in STAGE4['jobs']:
     if j['id'] == 'ex_garden': j['minus'] = [(.37, .595, .56, .735), (.13, .58, .545, .628), (.69, .55, .93, .76)]
 STAGE4['slots']['door'] = dict(rect=(.413, .360, .487, .603))   # the door only; the plate's side light stays
 STAGE4['slots']['lights'] = dict(xs=(.352, .505), y=.42, h=.075)
+
+
+# ---- v2c: job ids follow Career's table (wip/s4/house-repairs.md, Producer 20:03). One id per Career job; rects merged. ----
+def _J(S, i): return [dict(j) for j in S['jobs'] if j['id'] == i][0]
+def _merge(id_, label, *parts, minus=()):
+    rects, polys, mn = [], [], list(minus)
+    for p in parts:
+        rects += p.get('rects', []); mn += p.get('minus', [])
+        if 'poly' in p: polys.append(p['poly'])
+    d = dict(id=id_, label=label, rects=rects, minus=mn)
+    if polys: d['polys'] = polys
+    return d
+_old = {n: _copy.deepcopy(globals()['STAGE%d' % n]) for n in (1, 2, 3, 4)}
+S1o, S2o, S3o, S4o = _old[1], _old[2], _old[3], _old[4]
+SHACK_RUB = (.15, .45, .40, .625)   # busted couch + chilly bin on the porch
+STAGE1['jobs'] = [
+    dict(_J(S1o, 'ex_garden'), id='ex_lawn', label='Mow the overgrown lawn'),
+    dict(id='ex_rubbish', label='Clear the yard rubbish', rects=[SHACK_RUB]),
+    dict(_J(S1o, 'ex_path'), label='Fix the cracked path'),
+    dict(_J(S1o, 'ex_fence'), label='Fix the broken fence'),
+    dict(_merge('ex_paint', 'Scrape the peeling paint', dict(_J(S1o, 'ex_paint'), minus=[]), _J(S1o, 'ex_window')), minus=[SHACK_RUB]),
+    dict(_J(S1o, 'ex_roof'), label='Treat the rusty roof'),
+]
+STAGE2['garden_job'] = 'ex_rubbish'
+STAGE2['jobs'] = [
+    _merge('ex_rubbish', 'Clear the bins and junk', _J(S2o, 'ex_rubbish'), dict(_J(S2o, 'ex_garden'), minus=[(.37, .60, .56, .735), (.135, .58, .76, .64)])),
+    dict(_J(S2o, 'ex_path'), label='Fix the front steps'),
+    dict(_J(S2o, 'ex_fence'), label='Fix the side gate'),
+    _merge('ex_paint', 'Scrape and prime the front', dict(_J(S2o, 'ex_paint'), minus=[]), _J(S2o, 'ex_window'), _J(S2o, 'ex_roof')),
+]
+STAGE3['jobs'] = [
+    dict(_J(S3o, 'ex_rubbish'), label='Clear the yard rubbish'),
+    dict(_J(S3o, 'ex_garden'), id='ex_lawn', label='Tame the overgrown garden'),
+    dict(_J(S3o, 'ex_path'), label='Fix the cracked path'),
+    dict(_J(S3o, 'ex_fence'), label='Rebuild the picket fence'),
+    _merge('ex_paint', 'Strip the peeling weatherboards', dict(_J(S3o, 'ex_paint'), minus=[]), _J(S3o, 'ex_window'), _J(S3o, 'ex_roof')),
+]
+STAGE4['jobs'] = [
+    _merge('ex_lawn', 'Re-sow the patchy lawn', dict(_J(S4o, 'ex_garden'), minus=[m for m in _J(S4o, 'ex_garden').get('minus', []) if m != (.69, .64, .92, .75)]), _J(S4o, 'ex_rubbish')),
+    dict(_J(S4o, 'ex_path'), label='Finish the path'),
+    dict(_J(S4o, 'ex_fence'), label='Finish the fence'),
+    _merge('ex_paint', 'Prep the cladding', dict(_J(S4o, 'ex_paint'), minus=[]), _J(S4o, 'ex_window'), _J(S4o, 'ex_roof')),
+]
+# the letterbox belongs to ex_fence: keep it out of the lawn/yard swaps
+for _S, _lb in ((STAGE1, (.17, .6, .31, .73)), (STAGE2, (.17, .6, .31, .73)), (STAGE3, (.16, .615, .28, .73)), (STAGE4, (.16, .615, .28, .73))):
+    for _j in _S['jobs']:
+        if _j['id'] in ('ex_lawn',) or (_j['id'] == 'ex_rubbish' and _S is STAGE2): _j['minus'] = list(_j.get('minus', [])) + [_lb]

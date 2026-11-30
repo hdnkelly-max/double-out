@@ -20,64 +20,20 @@
  },
  "jobs": [
   {
-   "id": "ex_roof",
-   "label": "Fix the roof",
+   "id": "ex_rubbish",
+   "label": "Clear the yard rubbish",
    "rects": [
     [
-     0.12,
-     0.15,
-     0.81,
-     0.345
+     0.69,
+     0.64,
+     0.92,
+     0.75
     ]
    ]
   },
   {
-   "id": "ex_paint",
-   "label": "Repaint the house",
-   "rects": [
-    [
-     0.13,
-     0.3,
-     0.78,
-     0.6
-    ],
-    [
-     0.13,
-     0.58,
-     0.545,
-     0.628
-    ],
-    [
-     0.39,
-     0.595,
-     0.535,
-     0.665
-    ]
-   ],
-   "minus": [
-    [
-     0.555,
-     0.345,
-     0.71,
-     0.53
-    ]
-   ]
-  },
-  {
-   "id": "ex_window",
-   "label": "Fix the cracked window",
-   "rects": [
-    [
-     0.555,
-     0.345,
-     0.71,
-     0.53
-    ]
-   ]
-  },
-  {
-   "id": "ex_garden",
-   "label": "Mow the lawn and weed the beds",
+   "id": "ex_lawn",
+   "label": "Tame the overgrown garden",
    "rects": [
     [
      0,
@@ -104,12 +60,18 @@
      0.64,
      0.92,
      0.75
+    ],
+    [
+     0.16,
+     0.615,
+     0.28,
+     0.73
     ]
    ]
   },
   {
    "id": "ex_path",
-   "label": "Relay the path",
+   "label": "Fix the cracked path",
    "poly": [
     [
      0.395,
@@ -131,7 +93,7 @@
   },
   {
    "id": "ex_fence",
-   "label": "Fix the fence and letterbox",
+   "label": "Rebuild the picket fence",
    "rects": [
     [
      0,
@@ -148,16 +110,41 @@
    ]
   },
   {
-   "id": "ex_rubbish",
-   "label": "Clear the rubbish",
+   "id": "ex_paint",
+   "label": "Strip the peeling weatherboards",
    "rects": [
     [
-     0.69,
-     0.64,
-     0.92,
-     0.75
+     0.13,
+     0.3,
+     0.78,
+     0.6
+    ],
+    [
+     0.13,
+     0.58,
+     0.545,
+     0.628
+    ],
+    [
+     0.39,
+     0.595,
+     0.535,
+     0.665
+    ],
+    [
+     0.555,
+     0.345,
+     0.71,
+     0.53
+    ],
+    [
+     0.12,
+     0.15,
+     0.81,
+     0.345
     ]
-   ]
+   ],
+   "minus": []
   }
  ],
  "slots": {
@@ -270,6 +257,8 @@
    "door_black"
   ],
   "fence": [
+   "rail",
+   "wire",
    "picket",
    "slat",
    "brick",
@@ -333,9 +322,9 @@
    62
   ],
   "duck_egg": [
-   160,
-   196,
-   196
+   158,
+   184,
+   180
   ]
  },
  "path_finishes": {
@@ -361,12 +350,13 @@
   "door": "ex_paint",
   "lights": "ex_paint",
   "porch": "ex_paint",
-  "garden": "ex_garden",
-  "feature": "ex_garden",
+  "garden": "ex_lawn",
+  "feature": "ex_lawn",
   "path": "ex_path",
   "fence": "ex_fence",
   "letterbox": "ex_fence"
  },
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md",
  "defaults": {
   "colour": "heritage_sage",
   "door": "door_villa_white",

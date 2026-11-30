@@ -1,0 +1,100 @@
+{
+ "note": "Career v2c outside catalogue -> Director art. null = not drawn yet.",
+ "slots": {
+  "x_colour": {
+   "xc_asis": "plate (no tint)",
+   "xc_white": "paint:cream",
+   "xc_sage": "paint:heritage_sage",
+   "xc_navy": "paint:navy",
+   "xc_charcoal": "paint:charcoal (lime trim: TODO)"
+  },
+  "x_door": {
+   "xd_asis": "plate door",
+   "xd_red": "door_red",
+   "xd_rimu": "door_timber",
+   "xd_dart": null,
+   "xd_pivot": null
+  },
+  "x_fence": {
+   "xf_asis": "rail (stage 1) / picket (stages 2-4)",
+   "xf_picket": "picket",
+   "xf_paling": null,
+   "xf_slat": "slat",
+   "xf_gates": null
+  },
+  "x_letterbox": {
+   "xl_asis": "lb_rustic",
+   "xl_drum": null,
+   "xl_dart": null,
+   "xl_steel": "lb_modern",
+   "xl_brick": "lb_brick"
+  },
+  "x_garden": {
+   "xg_asis": "plate beds",
+   "xg_flax": "gd_natives",
+   "xg_vege": null,
+   "xg_lawn": null,
+   "xg_pohutu": null,
+   "xg_nikau": null
+  },
+  "x_path": {
+   "xp_asis": "plate path",
+   "xp_gravel": null,
+   "xp_pavers": "path:concrete",
+   "xp_board": null,
+   "xp_stone": "path:sandstone"
+  },
+  "x_porch": {
+   "xo_asis": "none",
+   "xo_chilly": null,
+   "xo_bench": "porch_bench",
+   "xo_bbq": null,
+   "xo_firepit": null,
+   "xo_lounge": "porch_sofa"
+  },
+  "x_lights": {
+   "xi_asis": "none",
+   "xi_bulb": "lt_lantern_one",
+   "xi_festoon": "lt_festoon",
+   "xi_spots": null,
+   "xi_facade": null
+  },
+  "x_flag": {
+   "xs_asis": "none",
+   "xs_sign": "ft_sign (blank board: no readable text, content rule)",
+   "xs_flag": "ft_flag (no wordmark)",
+   "xs_banner": "ft_bunting",
+   "xs_neon": null
+  }
+ },
+ "unused_director_art": [
+  "fence: wire, brick, alu",
+  "letterbox: lb_classic",
+  "garden: gd_cottage, gd_buxus, gd_succulent",
+  "path: brick, charcoal",
+  "porch: porch_wicker, porch_deck",
+  "lights: lt_brass, lt_solar",
+  "paints: terracotta, duck_egg",
+  "doors: door_villa_white, door_black"
+ ],
+ "missing": [
+  "x_door:xd_dart",
+  "x_door:xd_pivot",
+  "x_fence:xf_paling",
+  "x_fence:xf_gates",
+  "x_letterbox:xl_drum",
+  "x_letterbox:xl_dart",
+  "x_garden:xg_vege",
+  "x_garden:xg_lawn",
+  "x_garden:xg_pohutu",
+  "x_garden:xg_nikau",
+  "x_path:xp_gravel",
+  "x_path:xp_board",
+  "x_porch:xo_chilly",
+  "x_porch:xo_bbq",
+  "x_porch:xo_firepit",
+  "x_lights:xi_spots",
+  "x_lights:xi_facade",
+  "x_flag:xs_neon"
+ ]
+}

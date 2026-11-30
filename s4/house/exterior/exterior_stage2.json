@@ -10,6 +10,32 @@
    0.5
   ]
  ],
+ "weather_poly": [
+  [
+   0.125,
+   0.325
+  ],
+  [
+   0.125,
+   0.3
+  ],
+  [
+   0.205,
+   0.165
+  ],
+  [
+   0.715,
+   0.165
+  ],
+  [
+   0.79,
+   0.3
+  ],
+  [
+   0.79,
+   0.325
+  ]
+ ],
  "albedo": {
   "house": null,
   "path": [
@@ -24,65 +50,15 @@
  },
  "jobs": [
   {
-   "id": "ex_roof",
-   "label": "Fix the roof",
+   "id": "ex_rubbish",
+   "label": "Clear the bins and junk",
    "rects": [
     [
-     0.12,
-     0.14,
-     0.79,
-     0.325
-    ]
-   ]
-  },
-  {
-   "id": "ex_paint",
-   "label": "Repaint the house",
-   "rects": [
-    [
-     0.135,
-     0.3,
-     0.76,
-     0.6
-    ],
-    [
-     0.135,
+     0.64,
      0.58,
-     0.76,
-     0.64
+     0.9,
+     0.735
     ],
-    [
-     0.39,
-     0.6,
-     0.535,
-     0.675
-    ]
-   ],
-   "minus": [
-    [
-     0.553,
-     0.345,
-     0.69,
-     0.52
-    ]
-   ]
-  },
-  {
-   "id": "ex_window",
-   "label": "Fix the window",
-   "rects": [
-    [
-     0.553,
-     0.345,
-     0.69,
-     0.52
-    ]
-   ]
-  },
-  {
-   "id": "ex_garden",
-   "label": "Mow the lawn and dig the beds",
-   "rects": [
     [
      0,
      0.6,
@@ -104,16 +80,16 @@
      0.64
     ],
     [
-     0.64,
-     0.58,
-     0.9,
-     0.735
+     0.17,
+     0.6,
+     0.31,
+     0.73
     ]
    ]
   },
   {
    "id": "ex_path",
-   "label": "Relay the path",
+   "label": "Fix the front steps",
    "poly": [
     [
      0.395,
@@ -135,7 +111,7 @@
   },
   {
    "id": "ex_fence",
-   "label": "Fix the fence and letterbox",
+   "label": "Fix the side gate",
    "rects": [
     [
      0,
@@ -152,14 +128,61 @@
    ]
   },
   {
-   "id": "ex_rubbish",
-   "label": "Clear the rubbish",
+   "id": "ex_paint",
+   "label": "Scrape and prime the front",
    "rects": [
     [
-     0.64,
+     0.135,
+     0.3,
+     0.76,
+     0.6
+    ],
+    [
+     0.135,
      0.58,
-     0.9,
-     0.735
+     0.76,
+     0.64
+    ],
+    [
+     0.39,
+     0.6,
+     0.535,
+     0.675
+    ],
+    [
+     0.553,
+     0.345,
+     0.69,
+     0.52
+    ]
+   ],
+   "minus": [],
+   "polys": [
+    [
+     [
+      0.11,
+      0.335
+     ],
+     [
+      0.11,
+      0.295
+     ],
+     [
+      0.2,
+      0.15
+     ],
+     [
+      0.72,
+      0.15
+     ],
+     [
+      0.8,
+      0.295
+     ],
+     [
+      0.8,
+      0.335
+     ]
     ]
    ]
   }
@@ -197,7 +220,7 @@
   },
   "porch": {
    "x": 0.26,
-   "feet": 0.628,
+   "feet": 0.638,
    "h": 0.135
   },
   "garden": [
@@ -251,6 +274,7 @@
    ]
   }
  },
+ "garden_job": "ex_rubbish",
  "options": {
   "colour": [
    "heritage_sage",
@@ -273,6 +297,8 @@
    "door_black"
   ],
   "fence": [
+   "rail",
+   "wire",
    "picket",
    "slat",
    "brick",
@@ -336,9 +362,9 @@
    62
   ],
   "duck_egg": [
-   160,
-   196,
-   196
+   158,
+   184,
+   180
   ]
  },
  "path_finishes": {
@@ -364,12 +390,13 @@
   "door": "ex_paint",
   "lights": "ex_paint",
   "porch": "ex_paint",
-  "garden": "ex_garden",
-  "feature": "ex_garden",
+  "garden": "ex_rubbish",
+  "feature": "ex_rubbish",
   "path": "ex_path",
   "fence": "ex_fence",
   "letterbox": "ex_fence"
  },
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md",
  "defaults": {
   "door": "door_villa_white",
   "fence": "picket",

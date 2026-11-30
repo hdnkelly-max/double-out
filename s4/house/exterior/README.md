@@ -45,3 +45,10 @@ Career: ids are placeholders; reconcile with the job/price list.
 - Stage 1 bare roof gets a weathered grade (`weather_roof` rect in STAGE1: duller, slightly darker, faint rust streaks). Stage 2 does not inherit it.
 - Duck egg calmed to (158,184,180). Porch furniture feet lowered to .638 on stage 1.
 - Fixed: the pale rectangle in the sky left of the shack roof (the weathered-roof grade was a rect; now a roof-shaped `weather_poly`). The roof job is a poly too.
+
+## v2c ids (Producer 20:03): Career's list is the source
+- **Jobs** in `exterior_stage{1-4}.json` now use Career's ids (wip/s4/house-repairs.md). Where Career has fewer jobs than my first cut, the rects merge: the window and roof fold into `ex_paint` on stages 2-4, the yard rubbish folds into `ex_lawn` on stage 4, the overgrown garden folds into `ex_rubbish` on stage 2 (`garden_job`). Shack: ex_lawn, ex_rubbish (couch + chilly bin on the porch), ex_path, ex_fence, ex_paint (window included), ex_roof. Per-job QA: every job swaps cleanly on its own.
+- **Gates** (`unlock` per stage) follow Career: colour waits on ex_paint, garden on ex_lawn (stage 2: ex_rubbish), fence and path on their jobs.
+- **Options:** `career_options.json` maps Career's `x_*` option ids to the sprites here, lists what isn't drawn yet, and lists the art Career's catalogue doesn't use.
+- **Content flags for Career:** "Hand-painted Oche sign" and "TOPS flag" must stay wordless (no readable text). The sign sprite is a blank board.
+- Exterior art goes to **Career** (Producer 20:03), who builds the outside view.

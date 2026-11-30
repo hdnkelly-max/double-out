@@ -56,8 +56,130 @@
  },
  "jobs": [
   {
+   "id": "ex_lawn",
+   "label": "Mow the overgrown lawn",
+   "rects": [
+    [
+     0,
+     0.6,
+     1,
+     0.735
+    ]
+   ],
+   "minus": [
+    [
+     0.37,
+     0.6,
+     0.56,
+     0.735
+    ],
+    [
+     0.135,
+     0.58,
+     0.76,
+     0.64
+    ],
+    [
+     0.17,
+     0.6,
+     0.31,
+     0.73
+    ]
+   ]
+  },
+  {
+   "id": "ex_rubbish",
+   "label": "Clear the yard rubbish",
+   "rects": [
+    [
+     0.15,
+     0.45,
+     0.4,
+     0.625
+    ]
+   ]
+  },
+  {
+   "id": "ex_path",
+   "label": "Fix the cracked path",
+   "poly": [
+    [
+     0.395,
+     0.66
+    ],
+    [
+     0.535,
+     0.66
+    ],
+    [
+     0.565,
+     0.74
+    ],
+    [
+     0.37,
+     0.74
+    ]
+   ]
+  },
+  {
+   "id": "ex_fence",
+   "label": "Fix the broken fence",
+   "rects": [
+    [
+     0,
+     0.725,
+     1,
+     0.985
+    ],
+    [
+     0.17,
+     0.6,
+     0.31,
+     0.73
+    ]
+   ]
+  },
+  {
+   "id": "ex_paint",
+   "label": "Scrape the peeling paint",
+   "rects": [
+    [
+     0.135,
+     0.3,
+     0.76,
+     0.6
+    ],
+    [
+     0.135,
+     0.58,
+     0.76,
+     0.64
+    ],
+    [
+     0.39,
+     0.6,
+     0.535,
+     0.675
+    ],
+    [
+     0.553,
+     0.345,
+     0.69,
+     0.52
+    ]
+   ],
+   "minus": [
+    [
+     0.15,
+     0.45,
+     0.4,
+     0.625
+    ]
+   ]
+  },
+  {
    "id": "ex_roof",
-   "label": "Fix the roof (tarp off, new iron)",
+   "label": "Treat the rusty roof",
    "poly": [
     [
      0.11,
@@ -82,116 +204,6 @@
     [
      0.8,
      0.335
-    ]
-   ]
-  },
-  {
-   "id": "ex_paint",
-   "label": "Patch and paint the weatherboards",
-   "rects": [
-    [
-     0.135,
-     0.3,
-     0.76,
-     0.6
-    ],
-    [
-     0.135,
-     0.58,
-     0.76,
-     0.64
-    ],
-    [
-     0.39,
-     0.6,
-     0.535,
-     0.675
-    ]
-   ],
-   "minus": [
-    [
-     0.553,
-     0.345,
-     0.69,
-     0.52
-    ]
-   ]
-  },
-  {
-   "id": "ex_window",
-   "label": "Fix the window",
-   "rects": [
-    [
-     0.553,
-     0.345,
-     0.69,
-     0.52
-    ]
-   ]
-  },
-  {
-   "id": "ex_garden",
-   "label": "Mow the lawn and dig the beds",
-   "rects": [
-    [
-     0,
-     0.6,
-     1,
-     0.735
-    ]
-   ],
-   "minus": [
-    [
-     0.37,
-     0.6,
-     0.56,
-     0.735
-    ],
-    [
-     0.135,
-     0.58,
-     0.76,
-     0.64
-    ]
-   ]
-  },
-  {
-   "id": "ex_path",
-   "label": "Relay the path",
-   "poly": [
-    [
-     0.395,
-     0.66
-    ],
-    [
-     0.535,
-     0.66
-    ],
-    [
-     0.565,
-     0.74
-    ],
-    [
-     0.37,
-     0.74
-    ]
-   ]
-  },
-  {
-   "id": "ex_fence",
-   "label": "Fix the fence and letterbox",
-   "rects": [
-    [
-     0,
-     0.725,
-     1,
-     0.985
-    ],
-    [
-     0.17,
-     0.6,
-     0.31,
-     0.73
     ]
    ]
   }
@@ -398,12 +410,13 @@
   "door": "ex_paint",
   "lights": "ex_paint",
   "porch": "ex_paint",
-  "garden": "ex_garden",
-  "feature": "ex_garden",
+  "garden": "ex_lawn",
+  "feature": "ex_lawn",
   "path": "ex_path",
   "fence": "ex_fence",
   "letterbox": "ex_fence"
  },
+ "career_ids": "v2c: job ids = Career wip/s4/house-repairs.md",
  "defaults": {
   "door": "door_timber",
   "fence": "rail",
