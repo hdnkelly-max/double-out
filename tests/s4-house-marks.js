@@ -27,7 +27,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
         return { id, pl, R: [R.left, R.top, R.right, R.bottom].map(Math.round), ms, glows, boxes }; });
       const k = `${W}_${i + 1}_${r.id}`; out[k] = r.ms.map(m => m.k + '@' + m.a.join(','));
       const bad = [];
-      if (r.id !== IDS[i] || r.pl.indexOf('home_int_' + IDS[i]) < 0) bad.push('plate ' + r.id + ' ' + r.pl);
+      if (r.id !== IDS[i] || !(r.pl.indexOf('home_int_' + IDS[i]) >= 0 || r.pl.indexOf('home_bare_' + IDS[i]) >= 0)) bad.push('plate ' + r.id + ' ' + r.pl);   /* the stage's baked plate, or its bare plate under Director's kit */
       if (r.ms.length !== 4) bad.push('markers ' + r.ms.length);
       r.ms.forEach(m => { if (m.a[2] - m.a[0] < 44 || m.a[3] - m.a[1] < 44) bad.push(m.k + ' target < 44'); if (m.a[0] < r.R[0] || m.a[1] < r.R[1] || m.a[2] > r.R[2] || m.a[3] > r.R[3]) bad.push(m.k + ' outside the room');
         const bx = r.boxes[m.k]; if (bx) { const cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, hw = (bx[2] - bx[0]) * .3, hh = (bx[3] - bx[1]) * .3; if (Math.abs(m.g[0] - cx) < hw && Math.abs(m.g[1] - cy) < hh) bad.push(m.k + ' marker over the middle of its object'); } });

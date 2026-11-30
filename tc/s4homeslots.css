@@ -73,3 +73,14 @@
 #rbApp .s4hs-sh .hs-ln span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rbApp .s4hs-sh .hs-ln .pv{flex:none;padding:2px 6px;border-radius:4px;background:#EBD3A3;color:#16120a;font:800 9.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 #rbApp .s4hs-sh .hs-ln small{flex:none;font:600 11.5px/1.2 Inter,system-ui,sans-serif;color:#a3a6ad}
+/* Director's slot kit (tc/s4homeslots.js kitLayers): sprites placed in % of the plate, shadows in cqw (1cqw = 1% of the plate's width) */
+#rbApp .s4hs-lay.kit{container-type:inline-size;z-index:0}
+#rbApp .s4hs-k{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none}
+#rbApp .s4hs-kart{position:absolute;display:block;background:#2a2c33 center/cover;pointer-events:none}
+#rbApp .s4hs-kg{position:absolute;display:block;pointer-events:none;mix-blend-mode:screen}
+#rbApp .s4hs-kc{position:absolute;display:block;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(15,8,4,var(--a,.4)),rgba(15,8,4,0));filter:blur(.25cqw)}
+#rbApp .s4hs-gsvg{position:absolute;width:0;height:0;overflow:hidden}
+#rbApp .s4hs-k.fx{animation:s4hsIn .45s ease-out both}
+#rbApp .s4hs-sh .hs-tl .sw.im{background:#2a2d34;overflow:hidden}#rbApp .s4hs-sh .hs-tl .sw.im img{width:34px;height:34px;object-fit:contain}
+@media (prefers-reduced-motion:reduce){#rbApp .s4hs-k.fx{animation:none}}
+#rbApp .s4hh-pl.fx{animation:s4hsIn .45s ease-out both}@media (prefers-reduced-motion:reduce){#rbApp .s4hh-pl.fx{animation:none}}
