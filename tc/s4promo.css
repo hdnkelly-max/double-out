@@ -1,0 +1,34 @@
+/* S4 PROMOTION POLISH (Experience, ?s4=1): the broadcast sting over set 5's promotion card. Transforms and opacity only. */
+#s3Sheet.s4pm .s4pm-cf{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+#s3Sheet.s4pm .s4pm-bar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 22%);z-index:7;height:64px;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:linear-gradient(90deg,#a51217,#e1262d 30%,#e1262d 70%,#a51217);box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateX(-102%);opacity:1}
+#s3Sheet.s4pm .s4pm-bar span{font:400 46px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#fff;padding-left:.32em}
+#s3Sheet.s4pm .s4pm-bar i{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:#f3d77a}
+#s3Sheet.s4pm.s4pm-bar-go .s4pm-bar{animation:s4pmBar 1s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes s4pmBar{0%{transform:translateX(-102%)}30%,62%{transform:none}100%{transform:translateX(102%)}}
+#s3Sheet.s4pm.s4pm-end .s4pm-bar{animation:none;transform:translateX(102%)}
+/* the crest: gold, the level number, rays behind */
+#s3Sheet.s4pm .s4pm-crest{position:relative;align-self:flex-start;width:84px;height:84px;margin-bottom:2px;opacity:0;transform:scale(.3) rotate(-20deg)}
+#s3Sheet.s4pm .s4pm-crest span{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff6c8 0 10%,#f3d77a 32%,#c99a2e 70%,#8a6414 100%);box-shadow:0 0 0 3px #1a1307 inset,0 0 0 5px #f3d77a inset,0 10px 26px rgba(0,0,0,.5);color:#1a1307}
+#s3Sheet.s4pm .s4pm-crest small{font:800 8.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#s3Sheet.s4pm .s4pm-crest b{font:400 40px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif}
+#s3Sheet.s4pm .s4pm-crest .rays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(rgba(243,215,122,.38) 0 7deg,transparent 7deg 19deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+#s3Sheet.s4pm.s4pm-slam .s4pm-crest{animation:s4pmCrest .55s cubic-bezier(.2,1.6,.4,1) forwards}
+#s3Sheet.s4pm.s4pm-slam .s4pm-crest .rays{opacity:1;animation:s4pmSpin 14s linear infinite}
+@keyframes s4pmCrest{0%{opacity:0;transform:scale(.3) rotate(-20deg)}60%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes s4pmSpin{to{rotate:360deg}}
+/* the headline: held back, then slams */
+#s3Sheet.s4pm h1{opacity:0;transform:scale(1.9);transform-origin:0 60%}
+#s3Sheet.s4pm.s4pm-slam h1{animation:s4pmH1 .5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes s4pmH1{0%{opacity:0;transform:scale(1.9);filter:blur(4px)}45%{opacity:1;transform:scale(.96);filter:none}100%{opacity:1;transform:none}}
+#s3Sheet.s4pm.s4pm-slam .low{animation:s4pmShake .4s cubic-bezier(.36,.07,.19,.97) .05s}
+@keyframes s4pmShake{20%,80%{transform:translate(-2px,1px)}40%,60%{transform:translate(4px,-2px)}}
+/* the ladder rungs light up one by one */
+#s3Sheet.s4pm .lad > div{transition:opacity .15s,transform .2s}
+#s3Sheet.s4pm .lad > div.s4pm-off{opacity:.25;transform:translateY(3px)}
+#s3Sheet.s4pm .lad > div.now:not(.s4pm-off) i{animation:s4pmNow .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes s4pmNow{0%{transform:scaleY(2.4)}100%{transform:none}}
+#s3Sheet.s4pm.s4pm-end h1,#s3Sheet.s4pm.s4pm-end .s4pm-crest{animation:none;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#s3Sheet.s4pm *{animation:none!important;transition:none!important}#s3Sheet.s4pm h1,#s3Sheet.s4pm .s4pm-crest{opacity:1;transform:none}#s3Sheet.s4pm .s4pm-bar{display:none}#s3Sheet.s4pm .s4pm-crest .rays{opacity:.5}}
