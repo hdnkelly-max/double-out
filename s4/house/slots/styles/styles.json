@@ -118,5 +118,25 @@
    "plate": "styles/beach_surf.webp",
    "paintable": false
   }
+ ],
+ "7": [
+  {
+   "id": "st_default",
+   "label": "Mansion",
+   "plate": "bare/home_bare_mansion.webp",
+   "paintable": true
+  },
+  {
+   "id": "st_gallery",
+   "label": "Gallery white",
+   "plate": "styles/mansion_gallery.webp",
+   "paintable": false
+  },
+  {
+   "id": "st_midnight",
+   "label": "Midnight lacquer",
+   "plate": "styles/mansion_midnight.webp",
+   "paintable": false
+  }
  ]
 }

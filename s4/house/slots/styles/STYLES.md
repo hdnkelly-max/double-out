@@ -54,3 +54,10 @@ Sheets: `sheets/stage{2,3,4}-styles.jpg` (furnished, all repair jobs done).
 | st_default | Beach house | bare/home_bare_beach.webp | the stage's own finished room |
 | st_coastalwhite | Coastal white | styles/beach_coastal.webp | whitewashed shiplap, white panelling and rafters, bleached oak, rope pendant |
 | st_surfshack | Surf shack | styles/beach_surf.webp | ocean-blue boarded wall over teak dado, cedar ceiling, rattan pendant, teak floor |
+
+## Stage 7
+| Id | Label | Plate | Look |
+|---|---|---|---|
+| st_default | Mansion | bare/home_bare_mansion.webp | the stage's own finished room |
+| st_gallery | Gallery white | styles/mansion_gallery.webp | white plaster panelling, white coffers, Calacatta marble floor, ivory boucle chair, brass |
+| st_midnight | Midnight lacquer | styles/mansion_midnight.webp | navy lacquer panels with chrome trim, checkerboard marble floor, navy velvet chair, black marble bar |
