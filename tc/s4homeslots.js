@@ -373,14 +373,17 @@
     if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
   function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
     if (!SH || SEL.tab === 'rn') { unframe(); return; }
-    const bx = SH.querySelector('.bx'); if (!bx) return; room.classList.add('cz'); ['--hs-pan', '--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v));
+    const bx = SH.querySelector('.bx'); if (!bx) return; room.classList.add('cz'); room.querySelectorAll('.s4hh-mk,.s4hh-hit').forEach(m => { m.inert = true; });   /* out of the focus order too */
+    if (!FRO && window.ResizeObserver) { FRO = new ResizeObserver(() => { if (FRAF) return; FRAF = requestAnimationFrame(() => { FRAF = 0; if (SH) frameRoom(); }); }); }   /* resize / rotation / the sheet's height: re-frame on the next frame */
+    if (FRO && FRO._r !== room) { FRO.disconnect(); FRO.observe(room); FRO.observe(bx); FRO._r = room; } ['--hs-pan', '--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v));
     const R = room.getBoundingClientRect(), sw = stg.offsetWidth, sh = stg.offsetHeight, S0 = { width: sw, height: sh, left: R.left + R.width / 2 - sw / 2, top: R.top + R.height / 2 - sh / 2 } /* untransformed (a transition may be running) */, top = Math.max(R.top, 0), bot = Math.min(R.bottom, bx.getBoundingClientRect().top), Hv = bot - top; if (Hv < 40) return;
     const [b0, b1] = bandOf(SEL.slot), bm = (b0 + b1) / 2, kmin = Math.max(R.width / S0.width, Hv / S0.height);
     const k = Math.max(kmin, Math.min(1, Hv * .92 / Math.max(1, (b1 - b0) * S0.height))), W = S0.width * k, Hh = S0.height * k, cx = S0.left + S0.width / 2, cy = S0.top + S0.height / 2;
     let ty = (top + Hv / 2) - (cy - Hh / 2) - bm * Hh; ty = Math.min(ty, top - (cy - Hh / 2)); ty = Math.max(ty, bot - (cy + Hh / 2));   /* the plate always covers the window */
     let tx = (R.left + R.width / 2) - (cx - W / 2) - bandX(SEL.slot) * W; tx = Math.min(tx, R.left - (cx - W / 2)); tx = Math.max(tx, R.right - (cx + W / 2));
     stg.style.setProperty('--hs-pan', tx.toFixed(1) + 'px'); stg.style.setProperty('--hs-cy', ty.toFixed(1) + 'px'); if (k < .999) stg.style.setProperty('--hs-cz', k.toFixed(4)); }
-  function unframe() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); room.classList.remove('cz');
+  let FRO = null, FRAF = 0;
+  function unframe() { if (FRO) { FRO.disconnect(); FRO._r = null; } const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); room.classList.remove('cz'); room.querySelectorAll('.s4hh-mk,.s4hh-hit').forEach(m => { m.inert = false; });
     if (stg) ['--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v)); try { fitKit(); } catch (e) {} }
   // the sheet sits under the room; on a short phone it may rise over the room's floor (never above 60% of the room) so the button stays on screen
   function fit() { if (!SH) return; const room = document.querySelector('#rbApp .s4hh-room'), bx = SH.querySelector('.bx'); if (!room || !bx) return; const R = room.getBoundingClientRect();

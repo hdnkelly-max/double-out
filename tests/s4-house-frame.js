@@ -32,7 +32,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
       if (L.py < L.win[0] + 4 || L.py > L.win[1] - 4) fail.push(`${W} ${sl}: the slot (y ${L.py}) is outside the room left above the sheet ${JSON.stringify(L.win)}`);
       if (L.plate[0] > L.win[0] + 1 || L.plate[1] < L.win[1] - 1 || L.plate[2] > L.room[0] + 1 || L.plate[3] < L.room[1] - 1) fail.push(`${W} ${sl}: the plate leaves a gap ${JSON.stringify(L)}`);
       if (L.me > .01 || L.mk > .01) fail.push(`${W} ${sl}: player/markers still showing ${L.me}/${L.mk}`); }
-    o.sheetOverFloor = o.rug.sheetT < o.rug.roomB;   // the case Hayden hit: the sheet covers the bottom of the room
+    o.sheetOverFloor = o.rug.sheetT < o.rug.roomB;
+    // fast switching settles on the last pick; a resize while open re-frames; markers are out of the focus order
+    await pick('decor', 'rug'); await pick('darts', 'board'); await pick('decor', 'rug'); await p.waitForTimeout(700); o.fast = await look('rug'); if (o.fast.py < o.fast.win[0] + 4 || o.fast.py > o.fast.win[1] - 4) fail.push(`${W} rug -> board -> rug ${JSON.stringify(o.fast)}`);
+    o.inert = await p.evaluate(() => [...document.querySelectorAll('#rbApp .s4hh-mk')].every(m => m.inert)); if (!o.inert) fail.push(W + ' markers not inert while customising');
+    await p.setViewportSize({ width: W, height: H - 60 }); await p.waitForTimeout(900); o.resized = await look('rug'); if (o.resized.py < o.resized.win[0] + 4 || o.resized.py > o.resized.win[1] - 4 || o.resized.plate[1] < o.resized.win[1] - 1) fail.push(`${W} resize while open ${JSON.stringify(o.resized)}`);
+    await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(700);   // the case Hayden hit: the sheet covers the bottom of the room
     o.ui = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); const rows = S.querySelectorAll('.bd > .gp, .bd > .sl').length; S.querySelector('[data-gp="decor"]').click(); const sl = S.querySelector('.sl [data-sl="rug"]'); sl && sl.click();
       const t = [...S.querySelectorAll('.hs-tl[data-it]')].find(x => x.dataset.it); t && t.click(); await new Promise(r => setTimeout(r, 200)); const ln = S.querySelector('.hs-ln'); return { rows, pvl: !!(ln && ln.classList.contains('pvl')), small: !!(ln && ln.querySelector('small')), txt: ln && ln.textContent.trim() }; });
     if (o.ui.rows !== 1 || !o.ui.pvl || o.ui.small) fail.push(`${W} sheet rows / preview line ${JSON.stringify(o.ui)}`);
@@ -41,9 +46,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (o.closed.cz || o.closed.cy || o.closed.zs || o.closed.pan !== pan0 || o.closed.me < .99) fail.push(`${W} close: room not back ${JSON.stringify(o.closed)} (pan was ${pan0})`);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '_' + W + '_closed.png' });
     if (W === 390) {   // the name, at the source
-      o.name = await p.evaluate(() => { const keep = window.netUserName; save.name = 'You'; window.netUserName = () => 'Hayden'; const a = TOPS_S4NAME.adopt(); TOPS_RB.render(); const h1 = (document.getElementById('rbName') || {}).textContent;
-        save.name = 'Kelz'; window.netUserName = () => 'Hayden'; TOPS_S4NAME.adopt(); const typed = save.name; window.netUserName = keep; return { a, name: h1, typed }; });
-      if (o.name.name !== 'Hayden' || o.name.typed !== 'Kelz') fail.push('name ' + JSON.stringify(o.name)); }
+      o.name = await p.evaluate(() => { const keep = window.netUserName, ku = NET.user, kc = save.cloudUser; window.netUserName = () => 'Hayden';
+        save.name = 'You'; delete save.s4nameFrom; NET.user = null; const none = TOPS_S4NAME.adopt(); const n0 = save.name;   /* not signed in: nothing */
+        NET.user = { id: 'u1' }; save.cloudUser = { id: 'u2', name: 'Other' }; TOPS_S4NAME.adopt(); const other = save.name;     /* another account's save: nothing */
+        save.cloudUser = { id: 'u1', name: 'Hayden' }; TOPS_S4NAME.adopt(); TOPS_RB.render(); const h1 = (document.getElementById('rbName') || {}).textContent;
+        save.name = 'You'; TOPS_S4NAME.adopt(); const again = save.name;                                                           /* renamed to You afterwards: kept */
+        save.name = 'Kelz'; delete save.s4nameFrom; TOPS_S4NAME.adopt(); const typed = save.name;
+        window.netUserName = keep; NET.user = ku; save.cloudUser = kc; return { n0, other, name: h1, again, typed }; });
+      if (o.name.n0 !== 'You' || o.name.other !== 'You' || o.name.name !== 'Hayden' || o.name.again !== 'You' || o.name.typed !== 'Kelz') fail.push('name ' + JSON.stringify(o.name)); }
     if (pe.length) fail.push(W + ' page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close(); if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS s4-house-frame');
 })();

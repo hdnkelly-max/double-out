@@ -248,8 +248,12 @@
   'use strict';
   if (!window.TOPS_S4FLAG) return;
   const blank = n => !n || /^\s*you\s*$/i.test(String(n));
+  /* ChatGPT 8.3 P1s: once per account (a later rename to 'You' is the player's choice and stays), only for the account that owns this save
+     (the signed-in user is the save's cloud user), and nothing new is exposed: leaderboards already show the account's name (lbName). */
   function adopt() { try { if (typeof save === 'undefined' || !save || !blank(save.name)) return true;
-      const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false;
+      const u = typeof NET !== 'undefined' && NET && NET.user, id = u && u.id; if (!id) return false;
+      if (save.cloudUser && save.cloudUser.id && save.cloudUser.id !== id) return false; if (save.s4nameFrom === id) return true;
+      const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false; save.s4nameFrom = id;
       save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
       try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }
   let n = 0; const iv = setInterval(() => { if (adopt() || ++n > 90) clearInterval(iv); }, 2000);   /* the account signs in after boot: check for 3 minutes */
