@@ -51,7 +51,7 @@
   }
   const face = (look, name, tier) => { try { return typeof portraitImg === 'function' ? portraitImg(look, name, tier) : ''; } catch (e) { return ''; } };
   function html(o, p0, p1, opts) {
-    const avg = v => v == null ? '' : `<span class="av"><small>AVG</small>${v.toFixed(1)}</span>`;
+    const avg = v => v == null ? '' : `<span class="av"><small>${opts.pairs ? 'TEAM AVG' : 'AVG'}</small>${v.toFixed(1)}</span>`;
     const side = (cls, nm, look, a) => `<div class="pl ${cls}"><div class="ph">${face(look, nm, opts.tier)}</div><b class="nm${nm.length > 15 ? ' xl' : nm.length > 10 ? ' long' : ''}">${esc(nm)}</b>${avg(a)}</div>`;
     return `<div class="card" role="dialog" aria-label="Match intro"><div class="hdr"><span class="t">${esc(o.boss ? 'Mini boss' : o.round || 'Match')}</span><span class="ev">${esc(o.at)}</span></div>
       <div class="evn${o.ev.length > 24 ? ' long' : ''}">${esc(o.ev)}</div>
@@ -78,7 +78,7 @@
   }
   // a tap anywhere closes it once it's ready (from 1.2 s); captured at the window so nothing underneath (the pull pad, the old card's
   // own skip) sees it
-  const tap = ev => { if (!I.el) return; ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); if (performance.now() - I.t0 < 1200) return; if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
+  const tap = ev => { if (!I.el) return; ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now(); if (at - I.t0 < 1200) return;   /* when the tap happened, not when a busy phone got to it */ if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => window.addEventListener(t, tap, { capture: true, passive: false })); window.addEventListener('keydown', tap, true);
   // wait for the loading card and any walk-on, then show; the match ending first (or a new one) drops it
   function queue(args) {

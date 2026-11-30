@@ -22,6 +22,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist();
     // a player whose profile name is empty: the match still knows them by name
     if (noName) { const _bm = beginMatch; beginMatch = function (o) { save.name = ''; const r = _bm.apply(this, arguments); beginMatch = _bm; return r; }; }
+    new MutationObserver((m, ob) => { if (document.getElementById('s4Intro')) { ob.disconnect(); window.__early = performance.now(); window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } }).observe(document.body, { childList: true });
     window.__w = []; const iv = setInterval(() => { const ci = document.querySelector('#s4Intro.on'); const walk = document.body.classList.contains('tc-walking') || !!document.querySelector('#s4Ent.on:not(.s4-out)'); const ban = document.querySelector('#tcWalk .tc-wk-ban b');
       __w.push({ t: Math.round(performance.now()), ci: !!ci, walk, ban: ban ? ban.textContent : null, darts: S && S.log ? S.log.length : 0 }); if (__w.length > 2000) clearInterval(iv); }, 100);
     TOPS_S3._playNow(); }, [LV, !!noName]);
@@ -34,7 +35,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     let s = out.A0 = await st(p);
     if (!/TAP TO START/i.test(s.txt) || !/FIRST TO/i.test(s.txt) || !/V/.test(s.txt)) fail.push('A card content ' + JSON.stringify(s.txt));
     if (s.old !== 'none') fail.push('A the old #intro card should be hidden, display=' + s.old);
-    await p.mouse.click(195, 700); await p.waitForTimeout(300); s = await st(p); if (!s.on) fail.push('A a tap in the first 1.2 s must not close it');
+    await p.waitForTimeout(400); s = await st(p); if (!s.on || !(await p.evaluate(() => !!window.__early))) fail.push('A a tap in the first 1.2 s must not close it');
     await p.evaluate(() => { window.__t6 = performance.now(); }); await p.waitForTimeout(6000); s = out.A6 = await st(p);
     if (!s.on) fail.push('A it should hold until a tap (gone before 6 s) ' + JSON.stringify(await p.evaluate(() => { try { const e = TOPS_LOG.events; return (typeof e === 'function' ? e() : e).filter(x => /s4_intro/.test(x.k)).map(x => x.k + ' ' + JSON.stringify(x.d)); } catch (x) { return String(x); } }))); if (s.darts !== 0) fail.push('A a dart was thrown under the card: ' + s.darts);
     await p.mouse.click(195, 700); await p.waitForTimeout(700); s = out.A1 = await st(p);
@@ -43,7 +44,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (p._pe.length) fail.push('A page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // B
-  { const { ctx, p } = await open(); await start(p, 2, true);
+  if (process.env.ONLY !== 'A') { const { ctx, p } = await open(); await start(p, 2, true);
     const up = await until(p, () => !!document.querySelector('#s4Intro.on'), 90000); const w = await p.evaluate(() => __w);
     const both = w.filter(x => x.ci && x.walk), ban = (w.find(x => x.ban) || {}).ban, s = await st(p); out.B = { up, both: both.length, ban, p0: s.p0, walkSeen: w.some(x => x.walk) };
     if (!up) fail.push('B the intro never came up after the walk-on');
