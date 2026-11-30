@@ -8,6 +8,7 @@
    An "Outside repairs" button on the Outside view opens a sheet (Engine's sheet styles, reused) with the outside jobs: TOPS_HOME.repairs(c,
    {view:'ext'}) and repair(c, id, {tonight}) - one job, one charge, the tour reserve and tonight's entry kept. A fix cross-fades the
    picture from before to after. Engine's own files are untouched: this module finds the hub's outside picture and swaps its source.
+   Slice 2: outside customise in Engine's sheet (see 'slice 2' below).
    Stages without Director's exterior yet (Lifestyle, Beach, Mansion) keep today's picture. */
 (function () {
   'use strict';
@@ -102,7 +103,9 @@
   // ---------- the hub: swap the Outside picture for the composite ----------
   const CACHE = new Map(); let BUSY = 0;
   const stateKey = (t, fixed, pk) => t + '|' + [...fixed].sort().join(',') + '|' + JSON.stringify(pk);
-  async function picture(t, prev) { const fixed = fixedSet(t), pk = picks(t, prev), k = stateKey(t, fixed, pk); if (CACHE.has(k)) return CACHE.get(k);
+  async function picture(t, prev) { const fixed = fixedSet(t), pk = picks(t, prev);
+    if (prev && prev.id) { try { const g = H().gateOf(career(), prev.id, prev.slot); if (g && g.jobs) g.jobs.forEach(j => fixed.add(j)); } catch (e) {} }   /* a preview shows what Fix + buy gives */
+    const k = stateKey(t, fixed, pk); if (CACHE.has(k)) return CACHE.get(k);
     const p = render(t, fixed, pk).then(c => c ? c.toDataURL('image/jpeg', .9) : null).catch(() => null); CACHE.set(k, p); if (CACHE.size > 12) CACHE.delete(CACHE.keys().next().value); return p; }
   const tierNow = () => { try { return H().view(career()).tier; } catch (e) { return -1; } };
   async function paint(opts) { const room = document.querySelector('#rbApp .s4hh-room.out'); if (!room) return; const t = tierNow(); if (!man(t)) return;
@@ -150,10 +153,33 @@
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) TOPS_S4HOUSE.toast(m); } catch (e) {} }
   function stamp() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
   function refreshStrip() { try { const e = document.querySelector('#rbApp .s4hh-strip .cond'), cd = H().condition(career()); if (e && cd) e.textContent = cd.total ? ' · ' + cd.word + ' ' + cd.done + '/' + cd.total : ''; } catch (x) {} }
+  /* ---------- slice 2: outside customise in Engine's sheet ----------
+     Engine's sheet already has the outside groups (GROUPS_EXT, slots ext_*) and opens them from the Outside view once outside items are
+     drawn (extReady). Career makes them drawn: each outside catalogue item with Director's option is set as art; its tile gets Director's
+     sprite (added to Engine's kit library under 'ext:<option>', pointing at s3/town/art/home/ext) or the paint colour; the catalogue rows
+     carry them (TOPS_HOMECAT, wrapped). Tapping a tile previews it on the outside picture; buying uses Career's rules (Fix + buy, a new
+     fence or path replaces the broken one). */
+  const SPRITE = { door: 1, fence: 1, letterbox: 1, garden: 1, porch: 1, lights: 1, feature: 1 };
+  const optRgb = o => { for (const S of MAN) { if (o[0] === 'colour' && S.paints && S.paints[o[1]]) return S.paints[o[1]]; if (o[0] === 'path' && S.path_finishes && S.path_finishes[o[1]]) return S.path_finishes[o[1]]; } return null; };
+  const thumb = o => o[0] === 'fence' ? 'fence_' + o[1] : o[1];
+  let WRAPPED = false;
+  function enable() { const HI = I(); if (!HI || !HI.XKIT) return false;
+    if (!WRAPPED) { try { const base = Object.getOwnPropertyDescriptor(window, 'TOPS_HOMECAT'), get = base && base.get; if (get) { Object.defineProperty(window, 'TOPS_HOMECAT', { configurable: true, get: () => get().map(r => { const o = HI.XKIT[r.id]; if (!o) return r; return Object.assign({}, r, SPRITE[o[0]] ? { kit: 'ext:' + thumb(o) } : { rgb: optRgb(o) }); }) }); WRAPPED = true; } } catch (e) {}
+      try { HI.setArt(Object.keys(HI.XKIT)); } catch (e) {} }
+    try { const K = window.TOPS_HSLOT && TOPS_HSLOT.kit && TOPS_HSLOT.kit(); if (K && K.lib && !K.lib['ext:door_red']) Object.values(HI.XKIT).forEach(o => { if (SPRITE[o[0]]) K.lib['ext:' + thumb(o)] = { file: '../ext/' + thumb(o) + '.webp', view: 'ext' }; }); } catch (e) {}
+    return WRAPPED; }
+  // the tile you're on previews on the picture (Engine's sheet draws the inside only); closing the sheet shows what you have
+  let PREV = null;
+  function onSheetClick() { setTimeout(() => { const sh = document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)'); if (!sh || !document.querySelector('#rbApp .s4hh-room.out')) return; enable();
+      const t = sh.querySelector('.rw [data-it][aria-selected="true"]'), slot = (sh.querySelector('.sl [data-sl][aria-selected="true"]') || sh.querySelector('[data-gp][aria-selected="true"]') || {}).dataset;
+      const HI = I(), id = t ? t.dataset.it || null : null, it = id && HI && HI.BY[id], sl = it ? it.slot : (slot && (slot.sl || null));
+      PREV = t && sl && sl.indexOf('ext_') === 0 ? { slot: sl, id } : null; paint({ prev: PREV }); }, 0); }
+  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#rbApp .s4hs-sh:not(.s4xo-sh)')) onSheetClick(); }, true);
   // the hub re-renders its own HTML: watch for the Outside view and paint it (cheap: the composite is cached by state)
   let MO = null, RAF = 0;
-  function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint(); if (!room && SH) closeSheet(); }); }); MO.observe(app, { childList: true, subtree: true }); }
-  const boot = () => { watch(); if (!MO) setTimeout(boot, 800); };
+  function watch() { const app = document.getElementById('rbApp'); if (!app || MO) return; MO = new MutationObserver(() => { if (RAF) return; RAF = requestAnimationFrame(() => { RAF = 0; enable(); const room = document.querySelector('#rbApp .s4hh-room.out'); if (room && !room.querySelector('.s4hh-pl[data-ext]')) paint({ prev: PREV }); if (!room && SH) closeSheet();
+      if (PREV && !document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)')) { PREV = null; paint(); } }); }); MO.observe(app, { childList: true, subtree: true }); }
+  const boot = () => { watch(); enable(); if (!MO || !WRAPPED) setTimeout(boot, 800); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN };
+  window.TOPS_S4OUT = { render, picture, paint, open: openSheet, man, picks, fixedSet, MAN, enable, prev: () => PREV };
 })();

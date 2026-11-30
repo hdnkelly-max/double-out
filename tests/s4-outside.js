@@ -39,8 +39,27 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
     ok(srcBefore !== srcAfter, 'before and after differ', { srcBefore, srcAfter });
     if (shots) { await p.evaluate(() => document.querySelector('#rbApp .s4xo-sh [data-x]').click()); await p.waitForTimeout(900); await p.screenshot({ path: path.join(shots, 'out_after1.png') });
       await p.evaluate(() => { const c = career(); c.bank = 99999; TOPS_HOME.repairs(c, { view: 'ext' }).forEach(x => TOPS_HOME.repair(c, x.id, {})); TOPS_S4OUT.paint(); }); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(shots, 'out_all.png') }); }
+    // ---------- slice 2: outside customise (Engine's sheet, Career's catalogue) ----------
+    { await p.evaluate(() => { const c = career(); c.bank = 300; delete c.home.repair.shack; c.home.repair.shack = { jobs: TOPS_HOME.REPAIRS.shack.map(x => x[0]), done: TOPS_HOME.REPAIRS.shack.filter(x => x[6] === 'inside').map(x => x[0]) }; TOPS_RB.open('home'); });
+      await p.waitForTimeout(600); await p.evaluate(() => { const b = document.querySelector('#rbApp .s4hh-strip [data-hh="ext"]'); if (b) b.click(); }); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh-room.out .s4hh-pl[data-ext]'), null, { timeout: 20000 });
+      const ready = await p.evaluate(() => TOPS_HSLOT.extReady()); ok(ready, 'outside items are drawn: the sheet can open on the outside');
+      await p.evaluate(() => document.querySelector('#rbApp .s4hh-strip [data-hh="renovate"]').click()); await p.waitForSelector('#rbApp .s4hs-sh:not(.s4xo-sh)', { timeout: 5000 });
+      const g = await p.evaluate(() => ({ groups: [...document.querySelectorAll('#rbApp .s4hs-sh [data-gp]')].map(b => b.innerText.trim()), tiles: [...document.querySelectorAll('#rbApp .s4hs-sh .rw [data-it]')].map(b => b.dataset.it), imgs: [...document.querySelectorAll('#rbApp .s4hs-sh .rw img')].map(i => i.getAttribute('src')) }));
+      ok(g.groups.join() === 'Front,Garden,Porch', 'Upgrade from Outside: the outside groups', g); ok(g.tiles.some(t => /^xc_/.test(t)), 'house colours in the sheet', g.tiles);
+      // the door (Front > Front door): preview on the picture, then Fix + buy (the repaint is open: one charge for both)
+      await p.evaluate(() => { const b = document.querySelector('#rbApp .s4hs-sh .sl [data-sl="ext_door"]'); if (b) b.click(); }); await p.waitForTimeout(300);
+      const d0 = await p.evaluate(() => ({ tiles: [...document.querySelectorAll('#rbApp .s4hs-sh .rw [data-it]')].map(b => b.dataset.it), imgs: [...document.querySelectorAll('#rbApp .s4hs-sh .rw [data-it] img')].map(i => i.getAttribute('src')).filter(Boolean), src: document.querySelector('#rbApp .s4hh-room.out .s4hh-pl').src }));
+      ok(d0.tiles.includes('xd_red') && d0.imgs.some(u => /ext\/door_/.test(u)), 'door tiles show Director\'s doors', d0.imgs);
+      await p.evaluate(() => document.querySelector('#rbApp .s4hs-sh [data-it="xd_red"]').click()); await p.waitForTimeout(2500);
+      const d1 = await p.evaluate(() => document.querySelector('#rbApp .s4hh-room.out .s4hh-pl').src); const dbg = await p.evaluate(() => ({ prev: TOPS_S4OUT.prev(), sel: (document.querySelector('#rbApp .s4hs-sh .rw [aria-selected="true"]') || {}).outerHTML, out: !!document.querySelector('#rbApp .s4hh-room.out') })); ok(d1 !== d0.src, 'tapping the red door previews it on the picture', dbg);
+      if (shots) await p.screenshot({ path: path.join(shots, 'out_cz_preview.png') });
+      const b0 = await p.evaluate(() => career().bank); await p.evaluate(() => document.querySelector('#rbApp .s4hs-sh [data-buy]').click()); await p.waitForTimeout(800);
+      const d2 = await p.evaluate(() => ({ bank: career().bank, eq: career().home.equipped.ext_door, paint: TOPS_HOME.repairs(career(), { view: 'ext' }).find(x => x.id === 'ex_paint').done }));
+      ok(d2.eq === 'xd_red' && d2.paint && b0 - d2.bank === 20 + 50, 'Fix + buy: the repaint and the red door in one charge ($70)', { b0, d2 });
+      await p.evaluate(() => document.querySelector('#rbApp .s4hs-sh [data-x]') ? document.querySelector('#rbApp .s4hs-sh [data-x]').click() : document.querySelector('#rbApp .s4hs-sh').click()); await p.waitForTimeout(2000);
+      if (shots) await p.screenshot({ path: path.join(shots, 'out_cz_after.png') }); }
     await p.evaluate(() => persist()); await p.reload(); await p.waitForFunction(() => window.TC_API && window.TOPS_RB, null, { timeout: 120000 });
-    const s2 = await p.evaluate(id => (career().home.repair.shack || {}).done.includes(id), j.id); ok(s2, 'a reload keeps the fix');
+    const s2 = await p.evaluate(() => ({ eq: career().home.equipped.ext_door, paint: (career().home.repair.shack || {}).done.includes('ex_paint') })); ok(s2.eq === 'xd_red' && s2.paint, 'a reload keeps the fix and the door', s2);
     ok(!p.pe.length, 'no page errors (?s4=1)', p.pe);
     const q = await mk('?s4=0'); const s3 = await q.evaluate(() => ({ out: !!window.TOPS_S4OUT, hub: !!document.querySelector('.s4hh') })); ok(!s3.out, 'nothing at ?s4=0', s3); ok(!q.pe.length, 'no page errors (?s4=0)', q.pe);
   } catch (e) { f.push('threw ' + e.message); }
