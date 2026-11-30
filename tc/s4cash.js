@@ -59,6 +59,11 @@
       setTimeout(() => { S.on = false; S.end = null; document.documentElement.classList.remove('s4cash'); try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt } })); } catch (e) {} }, RM() ? 150 : 450); };
     const skip = () => finish('tap');
     S.end = finish;
+    /* ChatGPT P1: the result screen going (Continue) ends it all at once: no coin, pill or timer carries into the next screen */
+    const gone = () => { const a = $id('rbApp'); return !cashEl.isConnected || !a || a.hidden || !a.classList.contains('rb-resmode'); };
+    const kill = () => { if (!gone()) return; mo.disconnect(); if (!done) finish('gone'); const p2 = $id('s4cBank'); if (p2) p2.remove(); if (layer) layer.remove(); };
+    const mo = new MutationObserver(kill); if (app) mo.observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
+    timers.push(setTimeout(() => mo.disconnect(), 6000));
     if (RM() || !bankEl || !app || app.hidden) { finish('still'); return; }
     setCash(0); setBank(bankFrom);
     document.addEventListener('pointerdown', skip, true);
@@ -96,7 +101,7 @@
     const amt = num(c.textContent); seen = c; if (!(amt > 0)) return;
     const to = bankNow();
     // start from nothing straight away (no flash of the full prize before the count), unless reduced motion shows the end at once
-    if (!RM()) { c.textContent = '+$0'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }
+    if (!RM()) { c.textContent = '+$–'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }   // ChatGPT P1: a dash, not $0, until the count starts
     clearTimeout(pend); pend = setTimeout(() => { pend = 0; if ($id('rbRCash') === c && c.isConnected) run(c, amt, to); else { c.textContent = '+' + money(amt); const be = $id('rbBank'); if (be) be.textContent = money(to); done0(); } }, 350);
   } catch (e) { console.warn('s4 cash', e); } }
   let pend = 0; const done0 = () => { try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt: 0 } })); } catch (e) {} };
