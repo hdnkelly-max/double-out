@@ -106,7 +106,7 @@
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
     if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
     const spend = Math.floor(c.bank) - r.rs;
-    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. ' + money(r.rs) + (r.for === 'tonight' ? ' stays for tonight’s entry' : ' stays for your next two trips') };
+    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= x.price; h.owned.push(x.id); h.equipped[x.slot] = x.id; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
     return { ok: true, charged: x.price, equipped: x.id, bank: c.bank }; }

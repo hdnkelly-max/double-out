@@ -31,7 +31,7 @@ ok(!I.equip(c, 'db_pro').ok, 'can\'t equip what you don\'t own');
 let pal = car(1e6, 0, 6); r = I.buy(pal, 'db_pro'); ok(!r.ok && r.stage, 'a Palace player in the shack: stage-gated', r);
 let pub = car(1e4, 3, 0); r = I.buy(pub, 'db_pro'); ok(r.ok, 'a Pub player in a stage-4 house can buy it (stage, not level)', r);
 // reserve and tonight
-c = car(60); r = I.buy(c, 'su_red'); ok(!r.ok && r.short && /stays for/.test(r.why) && c.bank === 60, '$60 for a $60 item at the Pub: blocked with the reason (tonight / two trips kept)', r);
+c = car(60); r = I.buy(c, 'su_red'); ok(!r.ok && r.short && /tour money stays/.test(r.why) && c.bank === 60, '$60 for a $60 item at the Pub: blocked with the reason (tonight / two trips kept)', r);
 c = car(80); r = I.buy(c, 'su_red', { tonight: 30 }); ok(!r.ok && r.reserve === 30 && /tonight’s entry/.test(r.why), 'the hub\'s tonight cost is kept', r);
 c = car(95); r = I.buy(c, 'su_red', { tonight: 30 }); ok(r.ok && c.bank === 35, '...and it buys with enough above it', r);
 // renovating keeps items; a cloud round trip; migration
