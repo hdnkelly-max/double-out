@@ -444,7 +444,9 @@
     SH.style.setProperty('--top', '0px'); const need = bx.scrollHeight; const top = Math.max(R.top + R.height * .6, Math.min(R.bottom, innerHeight - need)); SH.style.setProperty('--top', Math.round(Math.max(100, top)) + 'px'); }
   function open(tab, view) {
     const app = $id('rbApp'); if (!app || SH) return; SEL.view = view === 'ext' && extReady() ? 'ext' : 'int'; if (SEL.view === 'ext') { SEL.grp = GROUPS_EXT[0][0]; SEL.slot = ''; } else if (EXT_SLOTS.has(SEL.slot)) { SEL.grp = 'darts'; SEL.slot = ''; }
-    const work = SEL.view === 'int' && openRepairs().length > 0; SEL.tab = tab || (work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
+    const work = SEL.view === 'int' && openRepairs().length > 0, tk = 'tops_s4hs_tab_' + tierNow(); let last = null; try { last = localStorage.getItem(tk); } catch (e) {}
+    /* Repairs first on the first visit to a stage with work; after that, the tab you last used there (ChatGPT P2: not a nagging landlord) */
+    SEL.tab = tab || (last && (last !== 'rp' || work) ? last : work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
@@ -457,7 +459,7 @@
     d.addEventListener('click', ev => {
       if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
-      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.pick = undefined; redraw(null); draw(); return; }
+      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
