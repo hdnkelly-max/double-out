@@ -1,0 +1,86 @@
+<title>TOPS Intro Lower Thirds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Cinzel:wght@600&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* TOPS intro lower third (Big Stage gap 2): the score bug's TV family as a walk-on name strap.
+   One component, same six skins as score-bug.html (l1 pub .. l6 Palace). 300 x 66 css px.
+   Player strap sits bottom-left, opponent strap bottom-right (mirrored). Content: name, nickname, one rank line, one stat.
+   Timing: wipe in 380 ms with the walk-on, hold for the intro length of the tier, wipe out 260 ms; the score bug takes over. */
+:root{--page:#160b0d;--ink:#f2e9e9;--mute:#b99aa0;color-scheme:dark}
+html,body{background:var(--page);color:var(--ink);margin:0;font:14px/1.35 Inter,system-ui,sans-serif}
+.wrap{padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px;max-width:1260px;margin:0 auto}
+h1{font:700 22px/1.2 Inter,sans-serif;margin:0}.sub{color:var(--mute);margin:4px 0 0;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:22px 18px}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lab{display:flex;gap:8px;align-items:baseline}.lab b{font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.lab span{color:var(--mute);font-size:12px}
+.stagebox{position:relative;width:390px;max-width:100%;height:268px;border-radius:14px;overflow:hidden;background:#000 url(bg_cam.jpg) center top/390px auto no-repeat}
+.stagebox:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.45))}
+.stagebox .lt{position:absolute;bottom:14px}.stagebox .lt.p{left:10px}.stagebox .lt.o{right:10px}
+
+/* ---------- the component ---------- */
+.lt{width:300px;height:66px;box-sizing:border-box;position:relative;overflow:hidden;display:grid;grid-template-columns:5px 1fr auto;
+  background:var(--bg);box-shadow:inset 0 1px 0 var(--trim),inset 0 -1px 0 var(--trim2),0 6px 18px rgba(0,0,0,.45);color:var(--txt);font-variant-numeric:tabular-nums;
+  animation:wipe .38s cubic-bezier(.2,.8,.2,1) both}
+.lt:after{content:"";position:absolute;inset:0;background:var(--sheen,none);pointer-events:none;background-size:250% 100%;animation:sheen 3.2s linear infinite}
+.lt .bar{background:var(--team,var(--mark))}
+.lt .who{display:flex;flex-direction:column;justify-content:center;padding:0 10px;min-width:0}
+.lt .nm{font:400 30px/0.95 "Bebas Neue",sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt.long .nm{font-size:24px}.lt.xlong .nm{font-size:20px}
+.lt .nn{font:600 12px/1.2 "Barlow Condensed",Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt .nn:before{content:"“"}.lt .nn:after{content:"”"}
+.lt .stat{display:flex;flex-direction:column;align-items:stretch;justify-content:center;border-left:1px solid var(--rule);min-width:84px}
+.lt .rk{font:700 11px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);text-align:center;padding:6px 8px 4px;border-bottom:1px solid var(--rule)}
+.lt .av{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--cell);color:var(--celltxt);text-shadow:var(--cellsh,none);font:400 26px/1 "Bebas Neue"}
+.lt .av small{font:700 8px/1.05 Inter;letter-spacing:.1em;opacity:.8;text-align:right}
+.lt .cc{font:800 13px/1 Inter;letter-spacing:.08em;color:var(--txt);color:var(--sub);margin-left:6px;vertical-align:middle}
+/* opponent: mirrored, bar on the right, stat on the left */
+.lt.o{grid-template-columns:auto 1fr 5px;animation-name:wipeR}
+.lt.o .bar{order:3}.lt.o .who{order:2;text-align:right}.lt.o .stat{order:1;border-left:0;border-right:1px solid var(--rule)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipeR{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.lt,.lt:after{animation:none}}
+.l1{--bg:#1c1e22;--trim:transparent;--trim2:transparent;--rule:rgba(255,255,255,.09);--txt:#eceef0;--sub:#9aa0a8;--title:#aeb4bc;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.18em;
+  --mark:#eceef0;--cell:#eceef0;--celltxt:#16181b;--chip:#5d636b;--chiptxt:#d6dade;--setc:#eceef0}
+
+.l2{--bg:linear-gradient(180deg,#18243a,#111a2b);--trim:#8f9bad;--trim2:#4b566a;--rule:rgba(160,175,200,.16);--txt:#eef2f8;--sub:#99a6bb;--title:#c3ccda;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.2em;
+  --mark:#c9d6ea;--cell:linear-gradient(180deg,#e9f0fa,#bccbe0);--celltxt:#101827;--chip:#8f9bad;--chiptxt:#dbe3ef;--setc:#c3ccda}
+
+.l3{--bg:linear-gradient(180deg,#10302d,#0a1f1d);--trim:#b9c2c6;--trim2:#58666a;--rule:rgba(185,194,198,.2);--txt:#eef4f3;--sub:#9fb3b0;--title:#d3dcdd;--tfont:600 10.5px/1 Inter,sans-serif;--tls:.22em;
+  --mark:#e8eef0;--glow:3px;--cell:linear-gradient(180deg,#ffffff,#dde4e6 55%,#b9c3c7);--celltxt:#0e1a19;--cellsh:0 1px 0 rgba(255,255,255,.4);--chip:#b9c2c6;--chiptxt:#e5ecee;--setc:#d3dcdd}
+
+.l4{--bg:linear-gradient(180deg,#15171a,#0b0c0e);--trim:#c7ccd1;--trim2:#5a6067;--rule:rgba(199,204,209,.2);--txt:#f1f3f5;--sub:#a4abb3;--title:#dfe3e7;--tfont:700 10.5px/1 Inter,sans-serif;--tls:.22em;
+  --mark:#e6e9ec;--glow:3px;--cell:linear-gradient(180deg,#f4f6f8,#bfc6cc 60%,#99a1a8);--celltxt:#0d0f12;--cellsh:0 1px 0 rgba(255,255,255,.45);--chip:#c7ccd1;--chiptxt:#eef1f3;--setc:#dfe3e7}
+
+.l5{--bg:linear-gradient(180deg,#241015,#13070a);--trim:#d81e2a;--trim2:#6e1016;--rule:rgba(216,30,42,.24);--txt:#f6eef0;--sub:#c19ea4;--title:#f0c9cd;--tfont:700 10.5px/1 Inter,sans-serif;--tls:.24em;
+  --mark:#ff4a55;--glow:4px;--cell:linear-gradient(180deg,#ff5a63,#d81e2a 60%,#a3121c);--celltxt:#fff;--cellsh:0 1px 0 rgba(0,0,0,.25);--chip:#d81e2a;--chiptxt:#ffd9dc;--setc:#f0c9cd;
+  --sheen:linear-gradient(105deg,transparent 42%,rgba(255,200,205,.06) 48%,transparent 54%)}
+
+.l6{--bg:linear-gradient(180deg,#14110b,#070604);--trim:#d4af37;--trim2:#7a5f1c;--rule:rgba(212,175,55,.25);--txt:#f4ecd6;--sub:#cdb488;--title:#e9cf7a;--tfont:600 11px/1 Cinzel,serif;--tls:.22em;
+  --mark:#d4af37;--glow:4px;--cell:linear-gradient(180deg,#f3d77a,#c99a2e 60%,#a67a1c);--celltxt:#1a1307;--cellsh:0 1px 0 rgba(255,255,255,.35);--chip:#d4af37;--chiptxt:#f3d77a;--setc:#e9cf7a;
+  --sheen:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.10) 48%,transparent 56%)}
+.l4 .lt.nz{--team:linear-gradient(180deg,#e9edf0,#8d959b)}.l4 .lt.au,.lt.l4.au{--team:linear-gradient(180deg,#ffcd00,#008a45)}.lt.l4.nz{--team:linear-gradient(180deg,#e9edf0,#8d959b)}
+/* Pub and Club keep it plain: no stat cell colour fill, no sheen */
+.lt.l5 .av{background:linear-gradient(180deg,#d8323d,#b31822 60%,#8c0f18)}
+.l1 .av,.lt.l1 .av{background:transparent;color:var(--txt)}
+.note{color:var(--mute);font-size:12.5px;max-width:390px}
+</style>
+<div class="wrap">
+ <div><h1>Intro lower thirds: pub to Palace</h1><p class="sub">The walk-on name strap, built from the score bug's six skins so the intro hands straight over to the bug. Name, nickname, one rank line, one stat. Player bottom-left, opponent bottom-right. Wipes in with the walk-on and out when the bug appears. Shown from Regional up by default; Pub and Club use it only for finals.</p></div>
+ <div class="grid" id="ladder"></div>
+ <p class="note">Rank line by tier: Pub "League #3", Club "Club No. 2", Regional "NZ Opens #14", Tasman "NZ #3", Tour "Pro Tour #41", Palace "Seed 12". Stat is the season average (one stat only). Names over 9 characters drop to 24 px, over 13 to 20 px, then ellipsis; nicknames are optional (the line drops and the name centres).</p>
+</div>
+<script>
+const LV=[
+ {id:'l1',t:'1 · Pub',s:'Finals only',p:['Hayden','The Boss','League #3','41.2'],o:['Big Mal','Mal','League #1','38.9']},
+ {id:'l2',t:'2 · Club',s:'Finals only',p:['Hayden','The Boss','Club No. 4','49.6'],o:['Deano','Dean Machine','Club No. 1','47.2']},
+ {id:'l3',t:'3 · Regionals',s:'Every match',p:['Hayden','The Boss','NZ Opens #14','58.4'],o:['Aunty Rua','The Aunty','NZ Opens #6','61.0']},
+ {id:'l4',t:'4 · Trans-Tasman',s:'Team stripe and code',p:['Hayden','The Boss','NZ #3','64.2','NZ'],o:['Dazza','Daz','AUS #2','62.8','AUS'],team:1},
+ {id:'l5',t:'5 · Tour',s:'TOPS red, sheen',p:['Hayden','The Boss','Pro Tour #41','71.6'],o:['The Colonel','Colonel','Pro Tour #9','69.9']},
+ {id:'l6',t:'6 · Palace',s:'Black and gold, slow sheen',p:['Hayden','The Boss','Seed 12','78.3'],o:['Nev','Never Miss','Seed 5','76.1']},
+];
+const fit=n=>n.length>13?'xlong':n.length>9?'long':'';
+const lt=(L,P,side,team)=>`<div class="lt ${side} ${L.id} ${team||''} ${fit(P[0])}"><span class="bar"></span><div class="who"><span class="nm">${P[0]}${P[4]?`<span class="cc">${P[4]}</span>`:''}</span><span class="nn">${P[1]}</span></div><div class="stat"><span class="rk">${P[2]}</span><span class="av"><small>SEASON<br>AVG</small>${P[3]}</span></div></div>`;
+const lad=document.getElementById('ladder');
+LV.forEach(L=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="lab"><b>${L.t}</b><span>${L.s}</span></div><div class="stagebox">${lt(L,L.p,'p',L.team?'nz':'')}</div><div class="stagebox">${lt(L,L.o,'o',L.team?'au':'')}</div>`;lad.appendChild(c);});
+</script>
