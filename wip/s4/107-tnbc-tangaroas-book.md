@@ -122,3 +122,35 @@ Railblaza Revell (Sam) · Please Pay the Monies (David, the late payer) · Not a
 
 ## Experience can also take Director's four undrawn cards from 106
 1000% Transparent (Lee), Still Up (Joel), Anthem of an Early Rise (Lee), Minister of Vibes (Gene). The briefs are in Director's doc 106 (dir-s4-art `s4/cards/106-tnbc-the-dirt.md`). Agree with Director first so nobody draws them twice.
+
+## Cast for Director's redraw (Producer 30 Nov 18:09: each mate in his own look). Wiring is on hold until the redraw lands.
+
+**Mates with an in-game character.** These are the character each mate built in his own TOPS save (read-only from the saves):
+
+| Mate | In-game model | His look in the game |
+|---|---|---|
+| Hayden Kelly | `leonard` | short light-brown hair, clean-shaven, fair skin, navy shirt |
+| Lee McKenzie ("Leemus") | `lewis` | short black hair, clean-shaven, fair skin, blue shirt |
+| David Fraser | `bryce` | longer sandy hair, beard, glasses, fair skin, green shirt |
+| Joel Povey | `pete` | short black hair, clean-shaven, no glasses, fair skin |
+
+- **"BussyBoy"** also has a character: `remy`, bald, glasses, very fair skin. Hayden to say which mate that is.
+
+**No in-game character on file:** Phil Callard, Gene Lovelock, Sam Revell, Bryn and Adam. Director needs a description or a reference from Hayden (the TNBC Photos folder on his Drive) for each. Career won't guess anyone's appearance.
+
+**Who is on each card:**
+
+| No. | Card | On the card |
+|---|---|---|
+| 217 | The Cliff Launch | Lee at the ute (top); Hayden and Adam carrying the kayak down (both were in that chat) |
+| 218 | Essential Travel Only | Hayden, Gene and Phil in masks (all quoted), plus Lee |
+| 219 | Halfway to Kerikeri | Phil |
+| 220 | The Dry Kayak | Bryn |
+| 221 | The Bonus Whopper | Lee (Phil's empty burger bag on the bonnet; Phil optional in the background) |
+| 222 | 2.48 Fishing Rods | Lee and David |
+| 223 | The Drinking Court | Phil as judge; the defendant Gene |
+| 224 | The Ice Cream Record | Lee |
+| 225 | If I See Glass | Hayden paddling; Phil and Gene on the beach |
+| 226 | The Golden Gurnard | Gene, as captain of the winning Biter Cup team. The card doesn't claim he caught the gurnard, so the flavour line stays about the rule. |
+| 227 | First Fish Goes Back | Hayden |
+| 228 | Seven Years, One Photo | all nine: Hayden, Phil, Gene, Lee, Sam, Bryn, Joel, David, Adam (Hayden can drop Adam) |
