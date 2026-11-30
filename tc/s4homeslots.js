@@ -232,15 +232,18 @@
       C.rows.forEach(cy => C.cols.forEach(cx => { const x0 = cx - fw / 2, y0 = cy - fh / 2, card = cards[n++];
         out.push(`<span class="s4hs-kart" style="left:${P(x0 + win[0] * fw)};top:${P(y0 + win[1] * fh)};width:${P((win[2] - win[0]) * fw)};height:${P((win[3] - win[1]) * fh)};z-index:${(Z.cards || 30)};background-image:url(${asset(card ? 'assets/cards/art/' + card.id + '.webp' : 'assets/cards/back.webp')})${g ? `;filter:${gf}` : ''}"></span>`);
         out.push(kimg('s4hs-cards' + fx('cards'), v.file, x0, y0, fw, fh, (Z.cards || 30) + 1, [gf, dsh(S.wall_small)].join(' '))); })); }
+    let gs = out.length;
     if ((x = lib('deco'))) { const [k, v] = x, a = st.deco, w = v.w || a.w, h = w * R * v.size[1] / v.size[0];
       out.push(kimg('s4hs-deco' + fx('deco'), v.file, a.x - w / 2, a.y - h / 2, w, h, Z.deco || 30, [v.glow ? '' : gf, dsh(S.wall_small)].join(' ')));
       if (v.glow) out.push(glowAt(a.x, a.y, w * .8, v.glow, v.glow_rgb, (Z.deco || 30) + 1)); }
+    if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="deco">${out.splice(gs).join('')}</div>`); gs = out.length;
     if ((x = lib('trophy'))) { const [k, v] = x, a = st.trophy, w = v.w || a.w, h = w * R * v.size[1] / v.size[0], x0 = a.x - w / 2, y0 = a.y - h / 2, zt = Z.trophy || 30;
       out.push(kimg('s4hs-trophy' + fx('trophy'), v.file, x0, y0, w, h, zt, [gf, dsh(S.wall_contact), dsh(S.wall)].join(' ')));
       const cups = trophyCups(), lines = v.shelf_lines || [], tops = v.shelf_tops || [];
       lines.forEach((ly, li) => { const row = cups.filter((c, j) => j % lines.length === li); row.forEach((cid, j) => { const ci = L[cid]; if (!ci) return;   /* cup height: Director's h x the unit's width, capped by the shelf's clear height */
           const ch = Math.max(.01, Math.min(ci.h * w * R, (ly - (tops[li] != null ? tops[li] : ly - .3)) * h * .92)), cw = ch / R * ci.size[0] / ci.size[1], cx = x0 + w * (.12 + .76 * (j + .5) / row.length);
           out.push(kimg('s4hs-cup', ci.file, cx - cw / 2, y0 + ly * h - ch + .001, cw, ch, zt + 1, [gf, dsh(S.wall_small)].join(' '))); }); }); }
+    if (out.length > gs) out.push(`<div class="s4hs-grp" data-grp="trophy">${out.splice(gs).join('')}</div>`);
     ['plant_shelf', 'plant_floor'].forEach(sl => { const y = lib(sl); if (!y) return; const [k, v] = y, a = st[sl], h = Math.min((v.h_m || .6) * (KIT.px_per_m_H || .35), a.max_h || .3), w = h / R * v.size[0] / v.size[1];
       if (sl === 'plant_floor') out.push(contactAt(a.x, a.y, w * .42, .62, (Z[sl] || 60) - 1), contactAt(a.x, a.y + .002, w * .25, .5, (Z[sl] || 60) - 1));
       out.push(kimg('s4hs-' + sl + fx(sl), v.file, a.x - w / 2, a.y - h, w, h, Z[sl] || (sl === 'plant_floor' ? 60 : 40), [gf, sl === 'plant_shelf' ? dsh(S.wall_small) : ''].join(' '))); });
@@ -256,17 +259,24 @@
     const order = ['paint', 'rug', 'oche', 'surround', 'board', 'frames', 'deco', 'plant', 'trophy', 'light'];
     return `<div class="s4hs-lay" aria-hidden="true">${order.map(sl => { const it = eq[sl] && itemOf(eq[sl]); return it && S[sl] ? look(it, S[sl], nm).replace('class="s4hs-it', `data-sl="${sl}" class="s4hs-it${prev && prev.slot === sl && prev.fx ? ' fx' : ''}`) : ''; }).join('')}</div>`;
   }
+  /* the phone's crop can cut the right-hand display zone: slide the trophy unit and the wall deco back inside the room (and the trophy
+     marker with them). Runs after a draw and on resize, in the hub only. */
+  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const R0 = room.getBoundingClientRect();
+    room.querySelectorAll('.s4hs-grp').forEach(g => { g.style.transform = ''; let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; });
+      let dx = 0; if (r && r.r > R0.right - 6) dx = R0.right - 6 - r.r; if (r && r.l + dx < R0.left + 6) dx = R0.left + 6 - r.l; if (dx) g.style.transform = `translateX(${dx.toFixed(1)}px)`;
+      if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
+  addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
   function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
     if (KIT && st.closest('.s4hh-room.in')) { const pl = st.querySelector('.s4hh-pl'), p = plate(h.dataset.home, +h.dataset.stage || 0, resolved(+h.dataset.stage || 0, prev)); if (pl && p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; pl.classList.toggle('fx', !!(prev && prev.fx && prev.slot === 'paint')); } }
-    const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); }
+    const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
 
   // ---------- the sheet ----------
   const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
     const sw = it && it.kit && KIT && KIT.lib[it.kit] ? `<i class="sw im"><img alt="" src="${asset(KD + KIT.lib[it.kit].file)}"></i>` : it && it.rgb ? `<i class="sw" style="background:rgb(${it.rgb.join(',')})"></i>` : !it ? `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>` : L.k === 'paint' ? `<i class="sw" style="background:${L.c}"></i>` : L.k === 'board' ? `<i class="sw bd">${boardSvg(L.a, L.b)}</i>` : `<i class="sw ${L.k === 'flag' ? 'hs-flag' : esc(L.k || '')}" style="--c:${L.k === 'light' ? 'rgb(' + L.c + ')' : L.c || '#888'};--e:${L.e || '#555'}">${L.k === 'neon' ? '180' : ''}</i>`;
-    const tag = !it ? (s === 'equipped' ? 'On' : 'Free') : s === 'equipped' ? 'On' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
     const sel = SEL.pick === (it ? it.id : null);
+    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Free') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? 'Stage ' + it.minStage : money(it.price);
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(it ? it.name : 'The room’s own')}, ${esc(tag)}">${sw}<span class="nm">${esc(it ? it.name : 'Room’s own')}</span><small>${esc(tag)}</small></button>`;
   }
   function action() {   // one button: what it does on top, what it means underneath (the bank after, or why not)
@@ -328,5 +338,5 @@
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) return TOPS_S4HOUSE.toast(m); } catch (e) {} }
   function refreshStrip() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  window.TOPS_HSLOT = { fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();

@@ -84,3 +84,5 @@
 #rbApp .s4hs-sh .hs-tl .sw.im{background:#2a2d34;overflow:hidden}#rbApp .s4hs-sh .hs-tl .sw.im img{width:34px;height:34px;object-fit:contain}
 @media (prefers-reduced-motion:reduce){#rbApp .s4hs-k.fx{animation:none}}
 #rbApp .s4hh-pl.fx{animation:s4hsIn .45s ease-out both}@media (prefers-reduced-motion:reduce){#rbApp .s4hh-pl.fx{animation:none}}
+#rbApp .s4hs-grp{position:absolute;inset:0;pointer-events:none}
+#rbApp .s4hs-sh .hs-tl.sel small{color:#EBD3A3;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
