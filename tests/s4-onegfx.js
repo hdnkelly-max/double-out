@@ -41,22 +41,23 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   { const { ctx, p } = await open(false); await seat(p, 3); await match(p);
     await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match') && !document.querySelector('#s4Intro.on'), 90000); await p.waitForTimeout(1200);
     const vis = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].some(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.1; }), sel);
+    const mine = () => p.waitForFunction(() => S && !S.done && S.cur === 0 && !S.busy && !document.getElementById('intro').classList.contains('show'), null, { timeout: 90000, polling: 100 }).catch(() => {});
     // A
-    await p.evaluate(() => { S.bestOf = 9; }); await fire(p, 0); await p.evaluate(() => { setTimeout(() => { flash('180', 'gold', null); const e = document.createElement('div'); e.className = 'tc-maxtxt'; e.innerHTML = '<b>180</b>'; document.body.appendChild(e); setTimeout(() => e.remove(), 1300); }, 500); });
+    await mine(); await p.evaluate(() => { S.bestOf = 9; }); await fire(p, 0); await p.evaluate(() => { setTimeout(() => { flash('180', 'gold', null); const e = document.createElement('div'); e.className = 'tc-maxtxt'; e.innerHTML = '<b>180</b>'; document.body.appendChild(e); setTimeout(() => e.remove(), 1300); }, 500); });
     let sawMoment = false, oldSeen = [];
-    for (let i = 0; i < 14; i++) { await p.waitForTimeout(150); if (await vis('.s4max')) sawMoment = true; if (await vis('#callout.show')) oldSeen.push('callout@' + i); if (await vis('.tc-maxtxt')) oldSeen.push('maxtxt@' + i); }
+    for (let i = 0; i < 14; i++) { await p.waitForTimeout(150); if (await vis('.s4max')) sawMoment = true; if (await vis('#callout.show')) oldSeen.push('callout@' + i + ':' + (await p.evaluate(() => document.getElementById('callout').innerText))); if (await vis('.tc-maxtxt')) oldSeen.push('maxtxt@' + i); }
     out.A = { sawMoment, oldSeen }; if (!sawMoment) fail.push('A the 180 moment should play'); if (oldSeen.length) fail.push('A the old 180 text showed beside/after the moment ' + oldSeen.join(','));
     await p.waitForTimeout(1500);
     // B / D: a 170 checkout (leg, not the match)
     const co = (vs, sc) => p.evaluate(([vs, sc]) => { S.bestOf = 9; S.p[0].score = sc; S.p[0].opened = true; S.dart = 3; S.visit = vs >= 100 ? [{ label: 'T20', v: 60, bust: false }, { label: 'T20', v: 60, bust: false }] : []; S.visitStart = vs; S.busy = true; const _sa = scoreAt; scoreAt = () => ({ v: sc, m: 2, n: sc / 2, label: 'D' + sc / 2, dbl: true }); land(0, 0, false); scoreAt = _sa; }, [vs, sc]);
-    await co(170, 40); const seenB = { moment: false, card: false, callout: false };
+    await mine(); await co(170, 40); const seenB = { moment: false, card: false, callout: false };
     for (let i = 0; i < 4; i++) { await p.waitForTimeout(120); if (await vis('.s4max')) seenB.moment = true; if (await vis('#coCard')) seenB.card = true; if (await vis('#callout.show')) seenB.callout = true; }
     out.B = seenB; if (!seenB.moment) fail.push('B the checkout moment should play'); if (seenB.card || seenB.callout) fail.push('B the old checkout card/callout showed with the moment ' + JSON.stringify(seenB));
     const leg = await until(p, () => document.getElementById('intro').classList.contains('show'), 4000); const atCard = await p.evaluate(() => ({ moment: !!document.querySelector('.s4max:not(.mx-out)'), card: !!document.getElementById('coCard') }));
     out.D = { leg, atCard }; if (!leg) fail.push('D the between-legs card should show'); if (atCard.moment || atCard.card) fail.push('D a moment or the old card is still up at the between-legs card ' + JSON.stringify(atCard));
     await p.evaluate(() => document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))); await until(p, () => !document.getElementById('intro').classList.contains('show'), 3000); await p.waitForTimeout(1500);
     // C: a 60 checkout (no new moment)
-    await p.evaluate(() => { const c = document.getElementById('intro'); c.classList.remove('show'); S.busy = false; }); await co(60, 20);
+    await p.evaluate(() => { const c = document.getElementById('intro'); c.classList.remove('show'); S.busy = false; }); await mine(); await co(60, 20);
     let cc = false; for (let i = 0; i < 4; i++) { await p.waitForTimeout(120); if (await vis('#coCard')) cc = true; } out.C = { card: cc }; if (!cc) fail.push('C a small checkout keeps the old card (no new moment)');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   await b.close(); srv.close(); console.log(fail.length ? 's4-onegfx FAIL\n - ' + fail.join('\n - ') : 's4-onegfx PASS ' + JSON.stringify(out)); process.exit(fail.length ? 1 : 0);
