@@ -334,6 +334,7 @@
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {
+      if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
       const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.pick = undefined; redraw(null); draw(); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
@@ -343,7 +344,7 @@
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
         redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
-      const rv = t.closest('[data-reno]'); if (rv) { close(); try { TOPS_S4HOUSE.renovate(); } catch (e) {} }
+      const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
     });
     try { d.querySelector('[data-tb="' + SEL.tab + '"]').focus(); } catch (e) {}
     LOG('s4hs_open', { tab: SEL.tab }); return d;

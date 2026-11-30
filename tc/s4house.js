@@ -22,7 +22,7 @@
   const asset = u => { try { return window.TOPS_S3_IMG ? TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
   const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
   const H = window.TOPS_HOME, CI = () => window.TOPS_CIRCUIT, K = () => { try { const c = career(); return c && c.circuit; } catch (e) { return null; } };
-  const STAGE = ['Run-down shack', 'Patched up', 'The do-up', 'Renovated', 'Extended', 'The showhome', 'The mansion'];
+  const STAGE = ['Run-down Shack', 'Fresh Coat', 'The Do-Up', 'The Makeover', 'The Extension', 'The Showhome', 'The Mansion'];   // Experience 30 Nov (ChatGPT 9.1): each named for what its picture shows
   /* where each object's marker sits on a stage's plate (normalised to the source art: x, y in 0..1; glow = halo size in px), and where the
      game draws your cards and trophies ('at'). Each plate ships its own home_int_<id>.hot.json next to it (s3/town/art/home), so Director's
      new interiors bring their own. The room maps them through the picture's cover crop, so they don't drift on short phones.
@@ -144,11 +144,17 @@
     return `<span class="k">Stage ${tier + 2} of 7</span><h3>${esc(STAGE[tier + 1])}</h3>
       <div class="ba"><span style="background-image:url(${asset('s3/town/art/home/home_int_' + hv.home.id + '.webp')})"><small>Now</small></span><span style="background-image:url(${asset('s3/town/art/home/home_int_' + nx.id + '.webp')})"><small>Next</small></span></div>
       <dl><div><dt>Cost</dt><dd>${money(nx.price)}</dd></div>${nx.canBuy ? `<div><dt>Bank after</dt><dd>${money(hv.bank - nx.price)}</dd></div>` : `<div><dt>Bank now</dt><dd>${money(hv.bank)}</dd></div>`}</dl>
-      ${nx.canBuy ? `<button type="button" class="ok" data-reno>Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
+      ${nx.canBuy ? `<button type="button" class="ok" data-reno="${tier}">Renovate · ${money(nx.price)}</button>` : `<button type="button" class="ok" disabled>Renovate · ${money(nx.price)}</button><p class="nt why">${esc(nx.why || 'Not yet')}</p>`}
       <p class="nt">Looks only. What you've bought moves in with you; your tour money (${money(hv.reserve)}) always stays.</p>`;
   }
-  function renovateNow() {
+  // Q&D P1: one tap = one stage. Single-flight (a second call inside 1.5 s does nothing) and tied to the stage the button was shown for:
+  // a call for a stage you've already left does nothing, so a double tap can never buy two stages
+  let renoBusy = 0;
+  function renovateNow(forTier) {
+    const now = Date.now(); if (now - renoBusy < 1500) { LOG('s4hh_renovate_dup', { why: 'busy' }); return; }
     const c = career(), hv = H.view(c), nx = hv.homes.find(h => h.state === 'next'); if (!nx) return; const tier = hv.tier;
+    if (forTier != null && forTier !== tier) { LOG('s4hh_renovate_dup', { why: 'stage', forTier, tier }); return; }
+    renoBusy = now;
     if (!nx.canBuy) { toast(nx.why || 'Not yet'); return; }
     const before = asset('s3/town/art/home/home_int_' + hv.home.id + '.webp'), tn = (() => { try { const t = tonight(); return t && !t.live && !t.none ? t.cost || 0 : 0; } catch (e) { return 0; } })();
     /* Career's car-s4-living2: TOPS_HOME.renovate(c, {tonight}) keeps tonight's entry too (reserve = max(2 trips, tonight)); buyHome until it lands */
