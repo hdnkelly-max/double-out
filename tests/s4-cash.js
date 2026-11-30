@@ -58,6 +58,11 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await until(p, () => window.__ev.length > 0, 4000); s = out.H = await p.evaluate(() => { const pl = document.getElementById('s4cBank'); return { pill: pl && pl.querySelector('b').textContent, cash: document.getElementById('rbRCash').textContent }; });
     if (s.pill !== '$4,200' || s.cash !== '+$1,500') fail.push('H should end on +$1,500 with the pill on $4,200 ' + JSON.stringify(s));
     if (!await until(p, () => !document.getElementById('s4cBank'), 2500)) fail.push('H the pill should go once paid');
+    // I (ChatGPT P1): a dash until the count starts; Continue mid-count (the result screen goes) clears coins, pill and timers at once
+    await result(p, '+$1,500', 4200, { s4rs: true }); out.Idash = await p.evaluate(() => document.getElementById('rbRCash').textContent); if (out.Idash !== '+$–') fail.push('I a dash before the count ' + out.Idash);
+    await until(p, () => document.querySelectorAll('.s4c-coin').length > 0, 2500); await p.evaluate(() => document.getElementById('rbApp').classList.remove('rb-resmode')); await p.waitForTimeout(80);
+    out.I = await p.evaluate(() => ({ coins: document.querySelectorAll('.s4c-coin').length, pill: !!document.getElementById('s4cBank'), on: TOPS_S4CASH.active() })); if (out.I.coins || out.I.pill) fail.push('I Continue mid-count must clear it all ' + JSON.stringify(out.I));
+    await until(p, () => !TOPS_S4CASH.active(), 2000);
     // D: nothing
     for (const [c, lab] of [['Pending', 'Prize money · paid at the end'], ['$900', 'Banked so far'], ['+$0', 'Prize'], ['−$50', 'Appearance money']]) {
       await result(p, c, 3000, { lab }); await p.waitForTimeout(700); s = await st(p);

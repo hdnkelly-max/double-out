@@ -33,9 +33,9 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   { const { ctx, p } = await open('1');
     // A: what counts
     out.A = await p.evaluate(([B0, ME]) => { const f = (me, b0) => TOPS_S4BEST.found({ p: [me] }, b0).map(x => x.k);
-      return { all: f(ME, B0), none: f(ME, { avg: 0, leg: 99, hf: 0, visit: 0 }), same: f({ darts: 30, pts: 500, bestLeg: 18, hf: 80, bestVisit: 100 }, B0), lowVisit: f({ darts: 30, pts: 400, bestLeg: 0, hf: 0, bestVisit: 45 }, { avg: 60, leg: 18, hf: 0, visit: 30 }) }; }, [B0, ME]);
+      return { all: f(ME, B0), none: f(ME, { avg: 0, leg: 99, hf: 0, visit: 0 }), same: f({ darts: 30, pts: 500, bestLeg: 18, hf: 80, bestVisit: 100 }, B0), lowVisit: f({ darts: 30, pts: 400, bestLeg: 0, hf: 0, bestVisit: 45 }, { avg: 60, leg: 18, hf: 0, visit: 30 }), shown: f({ darts: 30, pts: 500.4, bestLeg: 0, hf: 0, bestVisit: 0 }, { avg: 50.01, leg: 18, hf: 0, visit: 0 }) }; }, [B0, ME]);
     if (out.A.all.join() !== 'leg,avg,hf,visit') fail.push('A order: leg, avg, hf, visit ' + out.A.all);
-    if (out.A.none.length) fail.push('A a first-ever match stamps nothing ' + out.A.none); if (out.A.same.length) fail.push('A ties are not bests ' + out.A.same); if (out.A.lowVisit.length) fail.push('A a best visit under 60 is not worth a stamp ' + out.A.lowVisit);
+    if (out.A.none.length) fail.push('A a first-ever match stamps nothing ' + out.A.none); if (out.A.same.length) fail.push('A ties are not bests ' + out.A.same); if (out.A.shown.length) fail.push('A 50.0 vs 50.0 as shown is not a best ' + out.A.shown); if (out.A.lowVisit.length) fail.push('A a best visit under 60 is not worth a stamp ' + out.A.lowVisit);
     // B: no prize: the stamps play; two shown, the rest as +n more; the stamp sits on the cell it belongs to
     await result(p, { b0: B0, me: ME }); if (!await until(p, () => !!document.querySelector('.s4b-line'), 1500)) fail.push('B the NEW BEST line should show');
     await until(p, () => window.__ev.includes('s4best:done'), 3000); let s = out.B = await st(p);

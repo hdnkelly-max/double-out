@@ -34,7 +34,7 @@
     const had = (b0.avg || 0) > 0;   // a first-ever match has nothing to beat
     if (!had) return out;
     if (me.bestLeg && me.bestLeg < 99 && me.bestLeg < (b0.leg || 99)) out.push({ k: 'leg', t: 'Best leg', v: me.bestLeg + ' darts', was: b0.leg < 99 ? b0.leg + ' darts' : '' });
-    const a = avgOf(me); if (me.darts >= 9 && a > (b0.avg || 0) + .049) out.push({ k: 'avg', t: 'Average', v: a.toFixed(1), was: (b0.avg || 0).toFixed(1), cell: /^Average/i });
+    const a = avgOf(me); if (me.darts >= 9 && +a.toFixed(1) > +(b0.avg || 0).toFixed(1))   /* as shown, one decimal (ChatGPT P1) */ out.push({ k: 'avg', t: 'Average', v: a.toFixed(1), was: (b0.avg || 0).toFixed(1), cell: /^Average/i });
     if (me.hf && me.hf > (b0.hf || 0)) out.push({ k: 'hf', t: 'High finish', v: String(me.hf), was: b0.hf ? String(b0.hf) : '', cell: /^High out/i });
     if (me.bestVisit && me.bestVisit > (b0.visit || 0) && me.bestVisit >= 60) out.push({ k: 'visit', t: 'Best visit', v: String(me.bestVisit), was: b0.visit ? String(b0.visit) : '', cell: /^Best visit/i });
     return out;
@@ -58,11 +58,13 @@
       document.removeEventListener('pointerdown', skip, true); LOG('s4_newbest', { k: list.map(x => x.k), how });
       setTimeout(() => { ST.on = false; ST.end = null; try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: { k: list.map(x => x.k) } })); } catch (e) {} }, how === 'still' ? 100 : 500); };
     const skip = () => finish('tap'); ST.end = finish;
+    const mo = new MutationObserver(() => { const a = $id('rbApp'); if (!scr.isConnected || !a || a.hidden || !a.classList.contains('rb-resmode')) { mo.disconnect(); finish('gone'); } });
+    { const a = $id('rbApp'); if (a) mo.observe(a, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true }); } timers.push(setTimeout(() => mo.disconnect(), 5000));
     if (RM()) { sting(0); buzz([12, 60, 12]); finish('still'); return; }
     document.addEventListener('pointerdown', skip, true);
-    requestAnimationFrame(() => line.classList.add('in'));
+    requestAnimationFrame(() => { line.classList.add('in'); try { line.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} });   /* above the sticky Continue (ChatGPT P1) */
     show.forEach((x, i) => timers.push(setTimeout(() => { if (done) return; const it = line.querySelectorAll('.s4b-it')[i]; if (it) it.classList.add('in'); stamps.forEach((st, j) => { if (st && (j === i || (i === show.length - 1 && j > i))) st.classList.add('in'); });
-      if (i === 0) line.classList.add('slam'); sting(i); buzz(i ? [10] : [14, 70, 14]); }, 180 + i * 380)));
+      if (i === 0) { line.classList.add('slam'); sting(0); buzz([14, 70, 14]); } else { osc('triangle', 1760, 1980, .12, .06); buzz(8); }   /* one sting for the moment, a light tick for the second (ChatGPT P1) */ }, 180 + i * 380)));
     timers.push(setTimeout(() => finish('end'), 180 + show.length * 380 + 500));
   }
 
