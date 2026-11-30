@@ -63,3 +63,13 @@ Sizes are fractions of the figure's height. **Grip:** start at the RightHand bon
 - **Beach light (P1):** stage 6 key ramp strength .28 (others .16) and gain ×1.04 in `room_light.json` (`ks`).
 - **Floor bounce:** the bottom 30% of the figure takes up to 12% of the floor's colour (`bounce` per stage).
 - **Contact shadow:** firmer, .65 for the wide ellipse and .8 for the tight one.
+
+## r4 (Producer 22:03): lean and sit-on-the-couch-arm, plus the beer pose replaces Engine's neutral stopgap
+Renders `h_lean.png`, `h_sit.png`; jobs `jobs7.json`; sheets `home-poses-lean-rooms.jpg`, `home-poses-sit-rooms.jpg`, `review-lean-sit.jpg`. Legs are now posed with the same `aimBone` method (fx.js `P.lr` / `P.ll` = [UpLeg dir, Leg dir] in the figure frame), plus `P.lean` (a small sideways spine roll).
+
+| Pose | Arms (R upper, fore / L upper, fore) | Legs (R / L: upleg, leg) | Prop | Where |
+|---|---|---|---|---|
+| `lean` | `[-.2,-.9,.38]`,`[-.12,.3,.95]` / `[.24,-.95,-.12]`,`[-.38,-.82,.32]` (thumb at the pocket) | `[-.03,-1,.02]`,`[0,-1,0]` / `[.1,-.96,.22]`,`[.02,-.92,-.36]` (weight on the right, left knee loose); spine roll .07 | stubbie, same grip as `beer` | the standard spot: feet x .635 y .945, h .50 |
+| `sit` | `[-.2,-.82,.5]`,`[.08,-.15,.98]` / `[.22,-.82,.5]`,`[-.06,-.3,.95]` (forearms on the thighs) | `[-.1,-.2,.97]`,`[-.02,-1,.05]` / `[.12,-.2,.97]`,`[.04,-1,.05]` | stubbie resting on his knee | **only when the player owns `ft_couch`**: perched on its right arm, hips at x .452, y = stage feature.y + .09 − .095; scale so his head is the size it would be at standing height .42; soft foot shadow under the shoes |
+
+Pose choice: `beer` and `cuppa` everywhere; add `lean` to the rotation; use `sit` when the couch is in. Retire Engine's neutral standing stopgap.
