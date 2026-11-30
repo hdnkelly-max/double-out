@@ -44,7 +44,10 @@
     ['garden', 'Garden', [['ext_plants', 'Plants'], ['ext_path', 'Path']]],
     ['porch', 'Porch', [['ext_porch', 'Porch furniture'], ['ext_light', 'Outdoor lights'], ['ext_flag', 'Flag or sign']]]];
   const EXT_SLOTS = new Set(GROUPS_EXT.flatMap(g => g[2].map(x => x[0])));
-  const extReady = () => { try { return allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
+  /* Career 23:10: houses 5-7 have Director's 'baked' exteriors (job swaps only, no customise overlays at launch), so outside items bought there
+     would never show: the outside groups are offered only on a stage whose exterior draws them (a manifest that is not baked) */
+  const extDrawn = () => { try { const O = window.TOPS_S4OUT, M = O && O.man ? O.man(tierNow()) : null; return !!M && !M.baked; } catch (e) { return false; } };
+  const extReady = () => { try { return extDrawn() && allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
   const groups = () => SEL.view === 'ext' ? GROUPS_EXT : KIT ? GROUPS_KIT : GROUPS;
   const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
   // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
