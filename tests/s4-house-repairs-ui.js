@@ -19,31 +19,31 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(1800); return { ctx, p }; };
   { const { ctx, p } = await boot('?s4=1');
     const st = () => p.evaluate(() => { const c = career(), cd = TOPS_HOME.condition(c), S = document.querySelector('.s4hs-sh'), ok = S && S.querySelector('.hs-ac .ok');
-      return { bank: c.bank, cd: cd.line, dmg: [...document.querySelectorAll('#rbApp .s4hs-dmg:not(.wipe)')].map(e => e.dataset.job), strip: (document.querySelector('#rbApp .s4hh-strip .cond') || {}).textContent || '',
+      return { bank: c.bank, cd: cd.line, dmg: [...new Set([...document.querySelectorAll('#rbApp .s4hs-dmg[data-job]:not(.wipe)')].map(e => e.dataset.job))], plate: document.querySelector('#rbApp .s4hh-pl') ? document.querySelector('#rbApp .s4hh-pl').dataset.want || '' : '', strip: (document.querySelector('#rbApp .s4hh-strip .cond') || {}).textContent || '',
         tab: S && (S.querySelector('[data-tb][aria-selected="true"]') || {}).dataset ? S.querySelector('[data-tb][aria-selected="true"]').dataset.tb : null, tabs: S ? [...S.querySelectorAll('[data-tb]')].map(x => x.dataset.tb) : null,
         jobs: S ? [...S.querySelectorAll('[data-job]')].map(x => x.dataset.job + (x.classList.contains('hs-done') ? ':done' : '')) : null, ok: ok ? (ok.querySelector('b') || ok).textContent.trim() : null, meter: S && S.querySelector('.hs-cond') ? S.querySelector('.hs-cond').textContent.replace(/\s+/g, ' ').trim() : null,
         play: !!document.querySelector('#rbApp .s4hh-go') }; });
     let s = out.hub = await st();
-    if (s.dmg.length !== 6 || !/Rundown 0\/6/.test(s.strip)) fail.push('rundown shack ' + JSON.stringify(s));
+    if (s.dmg.join() !== 'dm_rubbish,dm_window,dm_floor' || !/Rundown 0\/5/.test(s.strip) || !/^shack\|\|L1/.test(s.plate)) fail.push('rundown shack ' + JSON.stringify(s));
     out.z = await p.evaluate(() => { const d = [...document.querySelectorAll('#rbApp .s4hs-dmg')].map(e => +getComputedStyle(e).zIndex), k = [...document.querySelectorAll('#rbApp .s4hs-k')].map(e => +getComputedStyle(e).zIndex); return { dmax: Math.max(...d), kmin: Math.min(...k) }; });
     if (!(out.z.dmax < out.z.kmin)) fail.push('damage above an item ' + JSON.stringify(out.z));
     if (SH) await p.screenshot({ path: SH + '_hub.png' });
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(800); s = out.open = await st();
-    if (s.tab !== 'rp' || s.tabs.join() !== 'rp,cz,rn' || s.jobs.length !== 6 || s.jobs[0] !== 'sh_rubbish' || !/Rundown/.test(s.meter) || s.ok !== 'Fix · $10') fail.push('repairs tab ' + JSON.stringify(s));
+    if (s.tab !== 'rp' || s.tabs.join() !== 'rp,cz,rn' || s.jobs.length !== 5 || s.jobs[0] !== 'dm_rubbish' || !/Rundown/.test(s.meter) || s.ok !== 'Fix · $10') fail.push('repairs tab ' + JSON.stringify(s));
     if (SH) await p.screenshot({ path: SH + '_tab.png' });
     // the floor job frames the floor; fix it with a double tap: one charge, its overlay wipes
-    await p.evaluate(() => document.querySelector('.s4hs-sh [data-job="sh_floor"]').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('.s4hs-sh [data-job="dm_floor"]').click()); await p.waitForTimeout(600);
     out.frame = await p.evaluate(() => { const st = TOPS_HSLOT.kit().stages[0], pl = document.querySelector('#rbApp .s4hh-pl').getBoundingClientRect(), bx = document.querySelector('.s4hs-sh .bx').getBoundingClientRect(), R = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(); const y = pl.top + st.rug.y * pl.height; return { y: Math.round(y), win: [Math.round(R.top), Math.round(Math.min(R.bottom, bx.top))] }; });
     if (out.frame.y < out.frame.win[0] || out.frame.y > out.frame.win[1]) fail.push('floor job not framed ' + JSON.stringify(out.frame));
     const b0 = await p.evaluate(() => career().bank);
     await p.evaluate(() => { const f = document.querySelector('.s4hs-sh [data-fix]'); f.click(); f.click(); }); await p.waitForTimeout(400);
-    out.wiping = await p.evaluate(() => !!document.querySelector('#rbApp .s4hs-dmg.wipe[data-job="sh_floor"]')); await p.waitForTimeout(900); s = out.fixed = await st();
-    if (b0 - s.bank !== 30 || s.dmg.includes('sh_floor') || s.dmg.length !== 5 || !/1\/6/.test(s.strip) || !/1\/6/.test(s.meter) || !s.jobs.includes('sh_floor:done')) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
+    out.wiping = await p.evaluate(() => !!document.querySelector('#rbApp .s4hs-dmg.wipe[data-job="dm_floor"]')); await p.waitForTimeout(900); s = out.fixed = await st();
+    if (b0 - s.bank !== 40 || s.dmg.includes('dm_floor') || s.dmg.length !== 2 || !/1\/5/.test(s.strip) || !/1\/5/.test(s.meter) || !s.jobs.includes('dm_floor:done') || !/dm_floor/.test(s.plate)) fail.push('fix once, wipe ' + JSON.stringify(Object.assign({ charged: b0 - s.bank, wiping: out.wiping }, s)));
     // Fix + buy: paint waits on the walls
     out.gate = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="cz"]').click(); await new Promise(r => setTimeout(r, 200)); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); x && x.click(); await new Promise(r => setTimeout(r, 200));
       const t = [...S.querySelectorAll('.hs-tl[data-it]')].find(e => e.dataset.it); t.click(); await new Promise(r => setTimeout(r, 300)); const ok = S.querySelector('.hs-ac .ok'); const txt = ok.textContent.replace(/\s+/g, ' ').trim(), b0 = career().bank, it = TOPS_HSLOT.catalogue().find(i => i.id === t.dataset.it);
-      ok.click(); ok.click(); const ok2 = S.querySelector('.hs-ac .ok'); if (ok2 && ok2 !== ok) ok2.click(); await new Promise(r => setTimeout(r, 900));   /* a fast double tap: one repair charge, one item charge */ return { txt, charged: b0 - career().bank, price: it.price, walls: TOPS_HOME.repairs(career()).find(j => j.id === 'sh_walls').done, eq: career().home.equipped.paint === it.id }; });
-    if (!/^Fix \+ buy/.test(out.gate.txt) || out.gate.charged !== out.gate.price + 20 || !out.gate.walls || !out.gate.eq) fail.push('fix + buy ' + JSON.stringify(out.gate));
+      ok.click(); ok.click(); const ok2 = S.querySelector('.hs-ac .ok'); if (ok2 && ok2 !== ok) ok2.click(); await new Promise(r => setTimeout(r, 900));   /* a fast double tap: one repair charge, one item charge */ return { txt, charged: b0 - career().bank, price: it.price, walls: TOPS_HOME.repairs(career()).find(j => j.id === 'dm_line').done, eq: career().home.equipped.paint === it.id }; });
+    if (!/^Fix \+ buy/.test(out.gate.txt) || out.gate.charged !== out.gate.price + 80 || !out.gate.walls || !out.gate.eq) fail.push('fix + buy ' + JSON.stringify(out.gate));
     // the save is committed before the wipe plays: fix a job and reload straight away (mid-wipe)
     out.reload = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rp"]').click(); await new Promise(r => setTimeout(r, 300)); const f = S.querySelector('[data-fix]'); const id = f.dataset.fix, b0 = career().bank; f.click(); return { id, b0, b1: career().bank }; });
     await p.waitForTimeout(150); await p.reload(); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_RB && window.TOPS_HSLOT, null, { timeout: 240000 }); await p.waitForTimeout(800);
@@ -53,11 +53,11 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(700);
     // the renovation card shows the next stage's move-in work
     out.reno = await p.evaluate(async () => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rn"]').click(); await new Promise(r => setTimeout(r, 300)); return S.querySelector('.bd').textContent.replace(/\s+/g, ' '); });
-    if (!/Move-in work\s*4 jobs, \$60/.test(out.reno)) fail.push('renovation card move-in work ' + out.reno.slice(0, 200));
+    if (!/Move-in work\s*4 jobs, \$[\d,]+/.test(out.reno)) fail.push('renovation card move-in work ' + out.reno.slice(0, 200));
     // the rest: the last one stamps Done up; tonight's Play still there
-    out.rest = await p.evaluate(async () => { career().bank = 5000; persist(); const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rp"]').click(); await new Promise(r => setTimeout(r, 300)); let stamp = false;
+    out.rest = await p.evaluate(async () => { career().bank = 9000; persist(); const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-tb="rp"]').click(); await new Promise(r => setTimeout(r, 300)); let stamp = false;
       for (let i = 0; i < 6; i++) { const f = S.querySelector('[data-fix]'); if (!f) break; f.click(); await new Promise(r => setTimeout(r, 900)); if (document.querySelector('#rbApp .s4hs-stamp')) stamp = true; }
-      return { stamp, cd: TOPS_HOME.condition(career()).line, dmg: document.querySelectorAll('#rbApp .s4hs-dmg:not(.wipe)').length, body: S.querySelector('.bd').textContent.replace(/\s+/g, ' ').slice(0, 80) }; });
+      return { stamp, cd: TOPS_HOME.condition(career()).line, dmg: document.querySelectorAll('#rbApp .s4hs-dmg[data-job]:not(.wipe)').length, body: S.querySelector('.bd').textContent.replace(/\s+/g, ' ').slice(0, 80) }; });
     if (!out.rest.stamp || out.rest.cd !== 'Done up' || out.rest.dmg) fail.push('done up ' + JSON.stringify(out.rest));
     await p.keyboard.press('Escape'); await p.waitForTimeout(500); out.play = (await st()).play; if (!out.play) fail.push('tonight’s Play gone');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }

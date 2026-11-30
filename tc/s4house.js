@@ -260,10 +260,17 @@
      (the signed-in user is the save's cloud user), and nothing new is exposed: leaderboards already show the account's name (lbName). */
   function adopt() { try { if (typeof save === 'undefined' || !save || !blank(save.name)) return true;
       const u = typeof NET !== 'undefined' && NET && NET.user, id = u && u.id; if (!id) return false;
-      if (save.cloudUser && save.cloudUser.id && save.cloudUser.id !== id) return false; if (save.s4nameFrom === id) return true;
+      if (save.cloudUser && save.cloudUser.id && save.cloudUser.id !== id) return false;
+      /* Producer 20:03 (Experience takes it): no once-only guard. The creator turns an empty name box into 'You' again (a new career, an
+         edited look), and that must not bring YOU back; a player who really wants to be called 'You' is not a case worth the bug. */
       const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false; save.s4nameFrom = id;
-      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
+      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {}
+      /* a match already set up with the old name (the walk-on strap and the pre-match card read the player's own entry) */
+      try { if (typeof S !== 'undefined' && S && S.p && S.p[0] && !S.p[0].ai && blank(S.p[0].name)) { S.p[0].name = save.name; if (blank(S.p[0].disp)) S.p[0].disp = save.name; } } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
       try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }
-  let n = 0; const iv = setInterval(() => { if (adopt() || ++n > 90) clearInterval(iv); }, 2000);   /* the account signs in after boot: check for 3 minutes */
+  /* the account signs in after boot, and the creator can put 'You' back at any time: a cheap check every 2 s (it returns at once while the
+     name is real), and straight away when a match is set up */
+  setInterval(adopt, 2000); adopt();
+  try { if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { adopt(); const r = _bm.apply(this, arguments); adopt(); return r; }; } } catch (e) {}
   window.TOPS_S4NAME = { adopt };
 })();
