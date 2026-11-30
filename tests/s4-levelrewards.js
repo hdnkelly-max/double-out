@@ -51,4 +51,14 @@ ok(Object.entries(H.REPAIRS).every(([s, J]) => H.VOUCHER_CAP[s] * 3 < J.reduce((
 // the career3.js hook (Hayden pushes career3.js): applies cleanly; without TOPS_LVREW the old track runs
 const pt = path.join(dir, 'wip/s4/levelrewards-career3.patch'); ok(fs.existsSync(pt), 'the career3.js patch is in wip/s4');
 if (fs.existsSync(pt)) { const P = fs.readFileSync(pt, 'utf8'); ok(/LR\?LR\.at\(v\.lv,tierOf\(\)\):rewardAt\(v\.lv\)/.test(P) && /LR\.apply\(r,\{noCash,owns:/.test(P), 'the patch falls back to rewardAt and passes noCash'); }
+// extras for Experience's tiles (live without the career3 hook): picks, vouchers, celebrations, prestige; once per level, kept in the save
+{ const paid = {}, unl = {}; const TC = { award: k => paid[k] ? false : (paid[k] = 1, true), st: () => ({ unl }) }; let held = 0; const HM = { grantVoucher: (c, m) => held >= m ? { ok: false } : (held++, { ok: true }) };
+  const cr = { tier: 0, bank: 0 }, D = { career: cr, TC, HOME: HM };
+  const a = R.extras(11, 15, D); ok(a.map(x => x.k).join() === 'pick,voucher,pick', '12-15: a card pick, a working bee, the milestone\'s 2 picks', a);
+  ok(Object.keys(paid).length === 3 && cr.lvrew === 15 && cr.bank === 0, 'picks paid once each, no cash (S4), save marker at 15', { paid, cr });
+  ok(R.extras(11, 15, D).length === 0 && Object.keys(paid).length === 3, 'a second call (reload, re-shown screen) pays nothing');
+  const cr2 = { tier: 0, bank: 0 }; ok(R.extras(30, 31, { career: cr2, TC, HOME: HM }).length === 0 && cr2.lvrew === 31, 'an old save starts at its level: no back-pay flood');
+  held = 3; ok(!R.extras(23, 24, { career: { tier: 0 }, TC, HOME: HM }).length, 'a 4th working bee shows nothing (no cash to swap in S4)');
+  const b = R.extras(19, 20, { career: { tier: 0 }, TC, HOME: HM }); ok(b.some(x => x.k === 'cos') && unl.shirt_sig, 'level 20: the signature shirt unlocked and shown', b);
+  ok(R.chase(10).lv === 12 && R.chase(12).lv === 14 && R.chase(97).lv === 99, 'the chase: the next extra-giving level'); }
 console.log(f.length ? 'FAIL s4-levelrewards\n - ' + f.join('\n - ') : 'PASS s4-levelrewards'); process.exit(f.length ? 1 : 0);
