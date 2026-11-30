@@ -12,7 +12,7 @@
      After the walk-on and after the win cut everything is disposed: canvases zeroed, images dropped, the tint cache cleared.
    - Release gate: tests/s4-bigstage.js measures the game's frame time over throws with this on and off. */
 (function () {
-  const ON = (() => { try { return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  const ON = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!ON) return;
   // off switch for comparisons and support: ?bs=0 (remembered) or localStorage tops_bs = '0'
   try { const q = new URLSearchParams(location.search).get('bs'); if (q === '0' || q === '1') localStorage.setItem('tops_bs', q); if (localStorage.getItem('tops_bs') === '0') return; } catch (e) {}

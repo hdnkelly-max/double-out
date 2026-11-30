@@ -1,9 +1,13 @@
 const fs=require('fs');
-const eng=fs.readFileSync('engine.js','utf8'),g=fs.readFileSync('game4.js','utf8').replace('ENGINE',()=>eng);
+const eng=fs.readFileSync('engine.js','utf8');let g4=fs.readFileSync('game4.js','utf8');
+/* S4 LAUNCH (Career): the launch's three-line change to game4.js (protected) is applied here ONLY for test/staging builds (TOPS_GAME4_LAUNCH=1);
+   for real it's Hayden's edit (wip/s4/game4_launch.patch). Once applied in game4.js, this is a no-op. */
+/* the maintenance build (TOPS_MAINT=1) carries the same edit: it plays the archive on its own slot */
+if(process.env.TOPS_GAME4_LAUNCH==='1'||process.env.TOPS_MAINT==='1')g4=require('./tools/launch/game4_launch.js').apply(g4);
+const g=g4.replace('ENGINE',()=>eng);
 const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 /* S4 first open (Experience): the flag and the Season 4 loader/hold go in before the loader markup, so the first frame is already Season 4 */
 const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
-const head=s4boot&&head0.indexOf('<div id="loading"')>0?head0.replace('<div id="loading"',s4boot+'<div id="loading"'):head0;
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
 // between-match reset. It now reads version.json (a few bytes, written by this build, so it always matches TOPS_BUILD), 3 s after the page
@@ -66,6 +70,16 @@ const s4pal=fs.existsSync('rb/s4palace.js')?`<style>${fs.readFileSync('rb/s4pala
 const s4liv=fs.existsSync('rb/s4living.js')?`<style>${fs.readFileSync('rb/s4living.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4living.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
 const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
+/* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
+   Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
+let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
+/* the maintenance and launch builds can't be made without their safety layers (ChatGPT maint r1 P1) */
+if(process.env.TOPS_MAINT==='1'&&(!launchSrc.trim()||!fs.existsSync('tc/rollover.js')||!fs.readFileSync('tc/rollover.js','utf8').trim()))throw new Error('build: the maintenance build needs tc/launch.js and tc/rollover.js');
+if(/const LAUNCH_ON = true;/.test(launchSrc)&&(!fs.existsSync('tc/rollover.js')||!fs.readFileSync('tc/rollover.js','utf8').trim()))throw new Error('build: the launch needs tc/rollover.js');
+/* fail closed (ChatGPT impl r1 P1-6): tools/launch/game4_launch.js gate() */
+if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1',process.env.TOPS_MAINT==='1');
+const s4lh=launchSrc?`<script>${launchSrc}</script>\n`:'';
+const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
 const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
 const s4s3=fs.existsSync('tc/s4set3.js')?`<style>${fs.readFileSync('tc/s4set3.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set3.js','utf8')}</script>\n`:'';
@@ -98,7 +112,11 @@ const s4pm=fs.existsSync('tc/s4promo.js')?`<style>${fs.readFileSync('tc/s4promo.
 const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
 const s4hw=fs.existsSync('tc/s4housewow.js')?`<style>${fs.readFileSync('tc/s4housewow.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4housewow.js','utf8')}</script>\n`:'';   /* S4 house payoff (Experience), ?s4=1 only */
 const s4hp=fs.existsSync('tc/s4haptic.js')?`<script>${fs.readFileSync('tc/s4haptic.js','utf8')}</script>\n`:'';   /* S4 haptics on iPhone (Experience), ?s4=1 only */
-const page0=upd+head+envs+dg+body+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4pm+s4ck+s4hw+s4hp;
+/* S4 LAUNCH (Career): tc/launch.js goes in the HEAD, before src's s4boot (the first-open Season 4 dress), so the dress follows the launch's
+   one decision (TOPS_LAUNCH) instead of reading ?s4 / tops_s4 on its own; without a loader in head3.html it stays first in the body as before */
+const headHasLoader=s4boot&&head0.indexOf('<div id="loading"')>0;
+const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id="loading"'):head0;
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4pm+s4ck+s4hw+s4hp;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
