@@ -40,7 +40,7 @@
   function artFrom(h, lvc) { const t = document.createElement('template'); t.innerHTML = h; const by = {};
     t.content.querySelectorAll('[data-s3book]').forEach(b => { const a = b.closest('.s3-post, .s4h-post'), p = a && a.querySelector('.s3-part, .s4h-pbg'); if (p) by[b.dataset.s3book] = p.getAttribute('style') || ''; });
     // the level's own art: the old level card if it's there, else the venue plate on the same path the posters use (the Vinyl swap applies)
-    const lvEl = t.content.querySelector('.s3-lvart'), m = String(h).match(/url\(([^)]*?)venue_t\d\.(jpg|webp)\)/) || (() => { const d = String(h).match(/url\(([^)]*?\/rb\/)[^)]*\.(jpg|webp)\)/); return d ? [d[0], d[1], 'jpg'] : null; })();
+    const lvEl = t.content.querySelector('.s3-lvart'), m = String(h).match(/url\(([^)]*?)venue_t\d\.(jpg|webp)\)/) || (() => { const d = String(h).match(/url\(([^)]*?\/rb\/)[^)]*\.(jpg|webp)\)/); return d ? [d[0], d[1], 'jpg'] : ['', 's3/assets/rb/', 'jpg']; })();   /* the game's venue plates (s3/assets/rb/venue_tN.jpg) */
     const lvArt = i => lvEl && i === lvc ? lvEl.getAttribute('style') || '' : m ? `background:url(${m[1]}venue_t${i}.${m[2]}) 50% 35%/cover no-repeat,#111` : '';
     const rp = t.content.querySelector('.s4h-post.rec'), rb = rp && rp.querySelector('[data-s3book]'), why = rp && rp.querySelector('.s4h-why');
     return { recId: rb ? rb.dataset.s3book : null, why: why ? why.textContent.trim() : '', by, lv: lvArt(lvc), lvArt, rec: [...t.content.querySelectorAll('#s3Bl, #s3Hi')].map(n => n.outerHTML).join(''), t }; }
@@ -54,22 +54,24 @@
     else if (L.id === 'dpnz' || L.oom) { let me = null; try { const t = L.id === 'dpnz' ? C.dpnzTable(c) : null; if (t) me = t.findIndex(r => r.you) + 1; } catch (e) {}
       row = `<div class="gl"><div class="gt"><span>${esc(L.id === 'dpnz' ? 'Top 10 on the Order of Merit go to the Trans-Tasman' : String(L.up || L.s || '').split('. ')[0])}</span>${me ? `<b>#${me}</b>` : ''}</div></div>`; }
     else row = `<div class="gl"><div class="gt"><span>${esc(String(L.up || L.s || '').split('. ')[0])}</span></div></div>`;
+    const best = C.BEST_N && C.BEST_N[L.id], rule = L.need && best && best < 50 ? `Your best ${best} ${esc(SHORT[c.level])} results count` : '';
+    const lad = `<ol class="lad" aria-label="Level ${c.level + 1} of 7">${C.LEVELS.map((x, i) => `<li class="${i < c.level ? 'd' : i === c.level ? 'on' : ''}" title="${esc(x.n)}"><i></i><span>${esc(['Pub', 'Club', 'Opens', 'DPNZ', 'Tasman', 'Tour', 'Palace'][i])}</span></li>`).join('')}</ol>`;
     const debt = c.debt ? `<div class="debt">You owe ${money(c.debt)} · half of each prize pays it back</div>` : '';
-    return `<section class="s4p-goal"><div class="lvl"><span class="k">Level ${c.level + 1} of 7</span><b>${esc(L.n)}</b><span class="wk">Week ${c.week}</span></div>${row}${debt}</section>`;
+    return `<section class="s4p-goal"><div class="lvl"><span class="k">Level ${c.level + 1} of 7</span><b>${esc(L.n)}</b><span class="wk">Week ${c.week}</span></div>${row}${lad}${debt}</section>`;
   }
   /* ---------- the hero ---------- */
   function heroLive(c, C, A) {
     const lv = c.live, e = C.eventOf(lv.id), o = C.nextOpp(c), L = C.LEVELS[e.level];
     let name = ''; try { const v = TOPS_S3.view(); name = v && v.live && v.live.opp ? v.live.opp.name : ''; } catch (x) {}
     const avg = PLAYS(o.avg, o.tier != null ? o.tier : c.level), win = C.prizeFor(e, 'W'), safe = C.prizeFor(e, lv.rounds[lv.round]);
-    const rn = o.round === 'G' ? `Group match ${(lv.g ? lv.g.p : 0) + 1} of 3` : RN(o.round);
+    const rn = o.round === 'G' ? `Group ${(lv.g ? lv.g.p : 0) + 1} of 3` : RN(o.round);
     const draw = lv.rounds.map((r, i) => `<li class="${i < lv.round ? 'w' : i === lv.round ? 'on' : ''}">${esc(r === 'G' && lv.g ? 'Group ' + lv.g.w + '–' + (lv.g.p - lv.g.w) : RSH(r))}</li>`).join('');
     let fc = ''; try { const w = window.TOPS_TOWN && TOPS_TOWN.week && TOPS_TOWN.week(); if (w && w.tonight && w.tonight.state === 'live') { const r = TOPS_TOWN.go(w.tonight.v, 'book'); const im = r && r.opp && r.opp.img || ''; fc = !im ? '' : /^\s*</.test(im) ? im : `<img alt="" src="${esc(im)}">`; } } catch (x) {}   /* the town's own face for tonight's man (live: no booking happens) */
     if (!fc && name) fc = face(name, o.avg, c.level);
     return `<article class="s4p-hero live" style="${esc(A.lv)}"><div class="sh"></div>
       <div class="top"><span class="tag">Playing now</span><span class="at">${esc(e.where || '')}</span></div>
       <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>
-      <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
+      <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}${o.round === 'G' ? ' · win 2 to go through' : ''}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
       <button class="s4p-go" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
   }
@@ -101,13 +103,13 @@
     const ro = C.recoveryOffer ? C.recoveryOffer(c) : null, mm = (typeof MM_PAY !== 'undefined' && MM_PAY[c.level]) || null;
     return `<article class="s4p-hero broke" style="${esc(A.lv)}"><div class="sh"></div><div class="top"><span class="tag">Can't afford a trip</span><span class="at">Budget ${money(c.bank)}</span></div>
       <h2 class="evn">Get back on tour</h2>
-      ${ro ? `<button class="s4p-go" type="button" data-s3="rec"><b>Recovery entry</b><small>${esc(ro.n)} · ${money(ro.cost)} covered, paid back from prizes</small></button>` : ''}
+      ${ro ? `<button class="s4p-go" type="button" data-s3="rec"><b>Recovery entry</b><small>${esc(ro.n)} · ${money(ro.cost)} covered. Win or lose, half of each prize pays it back</small></button>` : ''}
       <div class="two"><button class="s4p-gh" type="button" data-s3="mm">Money match${mm ? `<small>Win ${money(mm)}</small>` : ''}</button>${c.debt ? '' : `<button class="s4p-gh" type="button" data-s3="adv">Advance<small>Two entries</small></button>`}</div></article>`;
   }
   function mini(c, C, A, e) {
     const win = C.prizeFor(e, 'W');
     return `<article class="s4p-mini" style="${esc(A.by[e.id] || A.lvArt(e.level) || '')}"><div class="sh"></div><span class="tg">${e.jump ? 'Move up' : e.card ? 'Tour Card' : esc(e.where || '')}</span><b class="n">${esc(e.n)}</b>
-      <span class="m"><b>${e.card ? 'Card' : money(win)}</b> · ${e.funded && !e.cost ? 'paid' : money(e.cost) + ' in'}</span>
+      <span class="m"><b>${e.card ? 'Card' : money(win)}</b>${C.pointsFor(e, 'W') ? ' · ' + C.pointsFor(e, 'W') + ' pts' : ''} · ${e.funded && !e.cost ? 'paid' : money(e.cost) + ' in'}</span>
       ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
   }
   function shortcuts() {
@@ -139,14 +141,19 @@
       else if (!cal.length) body = restHero(c, C, A);
       else if (C.broke(c)) body = brokeHero(c, C, A) + `<div class="s4p-sh">On this week</div><div class="s4p-rail">${cal.map(e => mini(c, C, A, e)).join('')}</div>`;
       else { const pick = cal.find(e => e.id === A.recId) || cal.find(e => e.canAfford && (e.jump || e.card)) || cal.find(e => e.canAfford) || cal[0], rest = cal.filter(e => e !== pick);
-        body = posterHero(c, C, A, pick) + (rest.length ? `<div class="s4p-sh">Also on this week · swipe</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
-      body += shortcuts();
+        body = posterHero(c, C, A, pick) + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
     }
     LOG('s4_phone_view', { sub: SUB, live: !!c.live, lv: c.level });
-    return `<div class="s4p L${TRIM[c.level]}">${goal(c, C)}${seg}${body}</div>`;
+    return `<div class="s4p L${TRIM[c.level]}">${goal(c, C)}${seg}${SUB === 'now' ? shortcuts() : ''}${body}</div>`;
   }
   const _view = UI.view;
   UI.view = function (t) { const h = _view.apply(this, arguments); if (t !== 'circuit' || window.TOPS_S4PHONE_OFF) return h; try { return phone(h); } catch (e) { console.warn('s4 phone', e); return h; } };
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('#rbApp [data-s4p]'); if (!b) return; SUB = b.dataset.s4p; try { TOPS_RB.render(); } catch (e) {} }, true);
-  window.TOPS_S4PHONE = { phone, sub: k => { if (k) SUB = k; return SUB; } };
+  /* Hayden 4.56: the header said YOU. save.name can be empty for a player who signed in with Google: the header takes the signed-in name
+     (Engine is fixing the source; this only fills a header that would otherwise say 'You') */
+  const realName = () => { const n = String((typeof save !== 'undefined' && save.name) || '').trim(); if (n && !/^you$/i.test(n)) return n;
+    try { const u = window.NET && NET.user, m = (u && u.user_metadata) || {}; const g = String(m.full_name || m.name || '').replace(/\s*[\(\[].*$/, '').trim(); if (g) return g.split(' ')[0]; } catch (e) {} return ''; };
+  const fixName = () => { try { const el = document.getElementById('rbName'); if (!el) return; const tn = [...el.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (!tn || !/^\s*you\s*$/i.test(tn.textContent)) return; const r = realName(); if (r) tn.textContent = r; } catch (e) {} };
+  if (typeof UI.wire === 'function') { const _w = UI.wire; UI.wire = function () { const r = _w.apply(this, arguments); fixName(); return r; }; }
+  window.TOPS_S4PHONE = { realName, fixName, phone, sub: k => { if (k) SUB = k; return SUB; } };
 })();

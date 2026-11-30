@@ -1,6 +1,6 @@
 /* S4 Phone tab (Experience, ?s4=1): one goal bar, one hero, a swipe rail, icon shortcuts, Results and Leaderboards tabs. */
-#rbApp .s4p{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--acc:#e1262d;--accI:#fff;--gain:#c6f36b;--card:#14161b;--line:rgba(255,255,255,.09);--mut:#9a9da5;--ink:#f2f2f2;
-  display:flex;flex-direction:column;gap:14px;font-family:var(--hb);color:var(--ink);padding-bottom:12px}
+#rbApp .s4p{--gap:12px;--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--acc:#e1262d;--accI:#fff;--gain:#c6f36b;--card:#14161b;--line:rgba(255,255,255,.09);--mut:#9a9da5;--ink:#f2f2f2;
+  display:flex;flex-direction:column;gap:12px;font-family:var(--hb);color:var(--ink);padding-bottom:16px}
 #rbApp .s4p.L2{--acc:#c99b52;--accI:#1a1207}#rbApp .s4p.L4{--acc:#d6dbe2;--accI:#0c0c0e}#rbApp .s4p.L6{--acc:#d4af37;--accI:#1a1307;--ink:#f4ecd6}
 /* the season goal */
 #rbApp .s4p-goal{display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
@@ -20,7 +20,7 @@
 #rbApp .s4p-seg button{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;color:var(--mut);font:700 12px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 #rbApp .s4p-seg button[aria-selected="true"]{background:#2a2d34;color:#fff}
 /* the hero */
-#rbApp .s4p-hero{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:300px;border-radius:14px;overflow:hidden;background-color:#111;background-size:cover!important;background-position:50% 35%!important;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+#rbApp .s4p-hero{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px 14px;min-height:258px;border-radius:14px;overflow:hidden;background-color:#111;background-size:cover!important;background-position:50% 35%!important;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px var(--line)}
 #rbApp .s4p-hero>*{position:relative;z-index:1}
 #rbApp .s4p-hero .sh{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,9,12,.35) 0%,rgba(8,9,12,.15) 28%,rgba(8,9,12,.78) 58%,rgba(8,9,12,.96) 100%)}
 #rbApp .s4p-hero .top{display:flex;align-items:center;gap:8px}
@@ -57,7 +57,7 @@
 #rbApp .s4p-sh{font:700 11px/1 var(--hb);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:-6px}
 #rbApp .s4p-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #rbApp .s4p-rail::-webkit-scrollbar{display:none}
-#rbApp .s4p-mini{position:relative;flex:0 0 min(62%,230px);scroll-snap-align:start;display:flex;flex-direction:column;gap:5px;min-height:170px;padding:10px;border-radius:12px;overflow:hidden;background-color:#15171b;background-size:cover!important;background-position:50% 35%!important;border:1px solid var(--line)}
+#rbApp .s4p-mini{position:relative;flex:0 0 min(62%,230px);scroll-snap-align:start;display:flex;flex-direction:column;gap:5px;min-height:140px;padding:10px;border-radius:12px;overflow:hidden;background-color:#15171b;background-size:cover!important;background-position:50% 35%!important;border:1px solid var(--line)}
 #rbApp .s4p-mini>*{position:relative;z-index:1}
 #rbApp .s4p-mini .sh{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,9,12,.15),rgba(8,9,12,.92) 70%)}
 #rbApp .s4p-mini .tg{align-self:flex-start;padding:4px 6px;border-radius:4px;background:rgba(8,9,12,.65);font:700 10px/1 var(--hb);letter-spacing:.08em;text-transform:uppercase;color:#e6e7ea}
@@ -68,7 +68,7 @@
 /* shortcuts */
 #rbApp .s4p-sc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #rbApp .s4p-sc button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:78px;padding:10px 4px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:#fff;cursor:pointer}
-#rbApp .s4p-sc .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);color:var(--acc)}#rbApp .s4p-sc .ic svg{width:19px;height:19px}
+#rbApp .s4p-sc .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 0 0 1.5px var(--acc)}#rbApp .s4p-sc .ic svg{width:19px;height:19px}
 #rbApp .s4p-sc b{font:700 12px/1 var(--hb)}#rbApp .s4p-sc small{font:600 10px/1 var(--hb);color:var(--mut)}
 #rbApp .s4p-sc .off{opacity:.55}
 /* results and leaderboards */
@@ -86,3 +86,21 @@
 #rbApp .s4p-row .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);color:var(--acc)}#rbApp .s4p-row .ic svg{width:19px;height:19px}
 #rbApp .s4p-row span{display:flex;flex-direction:column;gap:3px;flex:1}#rbApp .s4p-row b{font:700 14px/1.2 var(--hb)}#rbApp .s4p-row small{font:500 12px/1.2 var(--hb);color:var(--mut)}#rbApp .s4p-row i{font-style:normal;color:var(--mut);font-size:20px}
 @media (max-width:370px){#rbApp .s4p-hero .evn{font-size:33px}#rbApp .s4p-hero .vs{grid-template-columns:64px minmax(0,1fr) auto}#rbApp .s4p-hero .vs .ph{width:64px;height:64px}#rbApp .s4p-sc b{font-size:11px}}
+#rbApp .s4p-goal .rule{font:500 12px/1.3 var(--hb);color:var(--mut);margin-top:-4px}
+#rbApp .s4p-goal .lad{display:flex;gap:3px;margin:0;padding:0;list-style:none}
+#rbApp .s4p-goal .lad li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+#rbApp .s4p-goal .lad i{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+#rbApp .s4p-goal .lad li.d i{background:rgba(255,255,255,.45)}#rbApp .s4p-goal .lad li.on i{background:var(--acc);box-shadow:0 0 6px var(--acc)}
+#rbApp .s4p-goal .lad span{font:700 8.5px/1 var(--hb);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#rbApp .s4p-goal .lad li.on span{color:#fff}
+/* Hayden 4.56: dead bands above the header and under the nav. Under S4 the header and the nav each pad for the safe area themselves
+   (rb/s4hub.css), so #rbApp padding for it too counted the notch and the home bar twice. */
+#rbApp.s4h{padding-top:0!important;padding-bottom:0!important}
+#rbApp.s4h .rb-hd{height:calc(62px + env(safe-area-inset-top,0px))!important;flex-basis:calc(62px + env(safe-area-inset-top,0px))!important}
+/* the shortcuts: a slim row under the tabs, so the first view ends on the rail (no card half under the nav) */
+#rbApp .s4p-sc{gap:6px}
+#rbApp .s4p-sc button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:6px 4px;border-radius:10px}
+#rbApp .s4p-sc .ic{width:26px;height:26px;flex:none}#rbApp .s4p-sc .ic svg{width:15px;height:15px}
+#rbApp .s4p-sc b{font-size:11.5px}#rbApp .s4p-sc small{display:none}
+#rbApp .s4p-hero{min-height:224px}
+#rbApp .s4p-mini{min-height:132px}
