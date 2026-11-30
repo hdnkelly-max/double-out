@@ -96,7 +96,14 @@
 #rbMenuSheet .s4r-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #rbMenuSheet .s4r-row b{font:400 20px/1 var(--r-hd);letter-spacing:.05em;text-transform:uppercase}#rbMenuSheet .s4r-row small{font:600 12px/1.25 var(--r-hb);color:#a5a5af}
 #rbMenuSheet .s4r-row .ch{font:700 18px/1 var(--r-hb);color:#5d6068}
-#rbMenuSheet .s4r-dev{font:600 12px/1.2 var(--r-hb)!important;color:#8f929a!important;background:none!important;border:1px dashed #3a3d45!important;border-radius:10px!important;padding:8px 10px!important;text-align:left}
+#rbMenuSheet details.s4r-dev{margin:6px 0 0;border-top:1px solid rgba(255,255,255,.07);padding:0}
+#rbMenuSheet details.s4r-dev>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer;font:700 11px/1 var(--r-hb);letter-spacing:.12em;text-transform:uppercase;color:#8f929a}
+#rbMenuSheet details.s4r-dev>summary::-webkit-details-marker{display:none}
+#rbMenuSheet details.s4r-dev>summary small{font:600 11px/1 var(--r-hb);letter-spacing:0;text-transform:none;color:#5f636b}
+#rbMenuSheet details.s4r-dev>summary i{margin-left:auto;font-style:normal;font-size:14px;transition:transform .15s}
+#rbMenuSheet details.s4r-dev[open]>summary i{transform:rotate(180deg)}
+#rbMenuSheet .s4r-devin{display:flex;flex-direction:column;gap:6px;padding:0 0 8px}
+#rbMenuSheet .s4r-devb{font:600 12px/1.2 var(--r-hb)!important;color:#9aa0a8!important;background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:10px!important;padding:10px 12px!important;text-align:left;min-height:40px}
 
 /* Play online r2 (ChatGPT P2-5): the hub's ground, cards and headings */
 #friends.s4r,#friends.s4r .panel,#friends.s4r .mp-grid,#friends.s4r .mp-col{background:var(--r-bg)!important}

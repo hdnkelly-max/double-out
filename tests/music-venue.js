@@ -46,7 +46,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await ctx.close(); }
 
   { const { ctx, p } = await open('?music=0', 0); const o = out.O = {};
-    await tap(p); await p.waitForTimeout(2500);
+    await tap(p);
+    for (let i = 0; i < 40 && !(await p.evaluate(() => window.__plays.some(s => /menu_\d\.mp3/.test(s)))); i++) await p.waitForTimeout(200);   // the old loop starts on its 150 ms tick (slower in headless)
     o.st = await p.evaluate(() => ({ on: !!window.TOPS_MUSIC, api: !!window.TOPS_MUSIC_API, plays: window.__plays.slice(), key: localStorage.getItem('tops_music') }));
     if (o.st.on || o.st.api) fail.push('O: venue music installed with ?music=0');
     if (!o.st.plays.some(s => /menu_\d\.mp3/.test(s))) fail.push('O: the old loop did not play: ' + o.st.plays.join(','));
