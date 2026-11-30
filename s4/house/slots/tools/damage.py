@@ -33,6 +33,18 @@ JOBS={0:[
     dict(id='dm_mess',kind='scuffs',label='Clear the builders\u2019 mess',extra=[dict(file='mess',x=.50,y=.93,w=.30,a='floor')]),
     dict(id='dm_walls',file='peel_small',x=.64,y=.46,w=.055,rot=-12,a='wall',label='Touch up the paint',extra=[dict(file='peel_small',x=.88,y=.64,w=.05,rot=20,flip=1),dict(file='stain_wall_light',x=.80,y=.125,w=.08,a='hang',op=.6),dict(file='stain_ceil',x=.80,y=.06,w=.14,a='ceil',op=.8)]),
     dict(id='dm_power',file='cable_socket',x=.515,y=.005,w=.06,a='hang',erase=(.455,0,.575,.13),dim=1,label='Fit the light fittings',extra=[dict(file='ceilhole',x=.515,y=.035,w=.07,a='ceil'),dict(file='cable_socket',x=.515,y=.005,w=.06,a='hang'),dict(file='power_point',x=.60,y=.65,w=.075,a='wall'),dict(file='worklight',x=.335,y=.84,w=.15,a='floor')])]}
+JOBS[4]=[dict(id='dm_floor',kind='carpet',y0=.735,tile='tile_concrete_oil',shade=1.1,soft=7,warm=1,exclude=[(0,.47,.165,.895),(.185,.6,.305,.795),(.875,.52,1,.83),(.725,.6,.835,.795)],label='Polish the barn concrete'),
+    dict(id='dm_barn',file='barn_clutter',x=.80,y=.93,w=.26,a='floor',label='Clear out the barn'),
+    dict(id='dm_doors',file='barn_door',x=.62,y=.77,w=.13,a='floor',label='Rehang the barn doors'),
+    dict(id='dm_power',file='wires',x=.64,y=.09,w=.035,a='hang',dim=1,kill_glow=(.5,.13,.06),label='Wire the barn',extra=[dict(file='power_point',x=.40,y=.62,w=.06,a='wall')])]
+JOBS[5]=[dict(id='dm_floor',kind='carpet',y0=.75,tile='tile_raw_timber',soft=7,exclude=[(0,.5,.175,.9),(.175,.6,.315,.8),(.745,.7,.825,.785),(.855,.52,1,.845)],label='Lay the oiled hardwood floor',extra=[dict(file='sealer_tins',x=.62,y=.93,w=.13,a='floor')]),
+    dict(id='dm_sand',file='sand_drift',x=.44,y=.96,w=.26,a='floor',label='Sweep out the sand',extra=[dict(file='sand_drift',x=.83,y=.86,w=.15,a='floor',flip=1)]),
+    dict(id='dm_glass',file='window_film',x=.228,y=.175,w=.15,a='hang',label='Fit the sea-view glazing',extra=[dict(file='window_film',x=.228,y=.34,w=.15,a='hang',flip=1)]),
+    dict(id='dm_boxes',file='boxes',x=.92,y=.97,w=.1,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.56,y=.80,w=.07,a='floor',flip=1)])]
+JOBS[6]=[dict(id='dm_grime',kind='grime',a=.4,label='Builders\u2019 clean',extra=[dict(file='dust_sheet',x=.085,y=.92,w=.2,a='floor')]),
+    dict(id='dm_walls',file='plaster_patch',x=.80,y=.30,w=.21,a='wall',label='Finish the feature walls',extra=[dict(file='plaster_patch',x=.41,y=.61,w=.17,a='wall',flip=1),dict(file='plaster_patch',x=.07,y=.25,w=.11,a='wall')]),
+    dict(id='dm_power',file='wires',x=.50,y=.06,w=.04,a='hang',erase=(.33,.03,.67,.14),dim=1,label='Complete the architectural lighting',extra=[dict(file='wires',x=.40,y=.06,w=.03,a='hang',flip=1),dict(file='wires',x=.60,y=.06,w=.03,a='hang')]),
+    dict(id='dm_boxes',file='boxes',x=.60,y=.95,w=.1,a='floor',label='Unpack the boxes',extra=[dict(file='boxes',x=.33,y=.97,w=.08,a='floor',flip=1)])]
 def grime(W,H,amt):
     rng=np.random.default_rng(7); n=rng.random((H//8,W//8)); n=np.asarray(Image.fromarray((n*255).astype('uint8')).resize((W,H),Image.BICUBIC)).astype(float)/255
     yy,xx=np.mgrid[0:H,0:W]; v=np.clip(((xx/W-.5)**2+(yy/H-.45)**2)*2.2,0,1)
@@ -120,9 +132,10 @@ def texjob(base, job):
         warp=cv2.warpPerspective(big,cv2.getPerspectiveTransform(src,dst),(W,H)).astype(float)
         m=np.zeros((H,W)); m[y0:,:]=1
         for (a,b,c,d) in job.get('exclude',[]): m[int(b*H):int(d*H),int(a*W):int(c*W)]=0
-        m=cv2.GaussianBlur(m,(0,0),1.5)[...,None]
+        m=cv2.GaussianBlur(m,(0,0),job.get('soft',1.5))[...,None]
         L=rgb.mean(2,keepdims=True); ref=np.median(L[y0:]); light=np.clip(L/ref,.55,1.7)
         if job.get('tile'): light=np.clip(cv2.GaussianBlur(light[...,0],(0,0),18)[...,None],.6,1.5)*job.get('shade',1)
+        if job.get('warm'): light=light*np.array([1.12,1.0,.84])
         out=warp*light*.95
         rgb=rgb*(1-m)+np.clip(out,0,255)*m
     elif job['kind']=='scuffs':

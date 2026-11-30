@@ -76,3 +76,21 @@ New sprites (`lib/damage/`): power_point, cable_socket, pane_taped, mess, workli
 - Villa `dm_window`: taped panes drawn at full strength and doubled so the tape X and cracks hold at 390.
 - Flat `dm_walls`: peel patches keep more of their own broken-plaster edges (`tone` .45 instead of .85), so they stop reading as grey smudges.
 - Open P2s: stronger curl and stains on the flat carpet, contact shadows under the villa boards, fewer small bits in the bungalow mess, vary the junk boxes between houses.
+
+## Stages 5-7 (H8: Lifestyle, Beach, Mansion, Career v2c ids)
+| Stage | Art id | Career job | What it is |
+|---|---|---|---|
+| 5 lifestyle | dm_floor | Polish the barn concrete | `tile_concrete_oil` (oil stains, tyre marks) over the floor, warm-lit, soft edges round the furniture |
+| 5 | dm_barn | Clear out the barn | `barn_clutter`: hay bales, rusty wheelbarrow, rope, feed sacks |
+| 5 | dm_doors | Rehang the barn doors | `barn_door` off its track, leaning on the wall |
+| 5 | dm_power | Wire the barn | `wires` hanging from the ceiling, `power_point` off the wall, room dimmed |
+| 6 beach | dm_floor | Lay the oiled hardwood floor | `tile_raw_timber` (raw boards, pencil marks) + `sealer_tins` |
+| 6 | dm_sand | Sweep out the sand | two `sand_drift` piles (shells, seaweed, bucket) |
+| 6 | dm_glass | Fit the sea-view glazing | `window_film` (protective film, peeling corner) over both sashes |
+| 6 | dm_boxes | Unpack the boxes | two box stacks |
+| 7 mansion | dm_grime | Builders' clean | light grime + `dust_sheet` over the armchair |
+| 7 | dm_walls | Finish the feature walls | three `plaster_patch`es of bare skim plaster on the panels |
+| 7 | dm_power | Complete the architectural lighting | the linear pendant erased, three `wires` bundles where it hangs, room dimmed |
+| 7 | dm_boxes | Unpack the boxes | two box stacks |
+
+Sheets: `sheets/rundown-stages-5-7.jpg`, `sheets/stage{5,6,7}-each-job.jpg`. Known P2s: the concrete tile repeats; the lifestyle pendant still glows with the power off.

@@ -453,6 +453,283 @@
      }
     ]
    }
+  ],
+  "4": [
+   {
+    "id": "dm_floor",
+    "kind": "carpet",
+    "y0": 0.735,
+    "tile": "tile_concrete_oil",
+    "shade": 1.1,
+    "soft": 7,
+    "warm": 1,
+    "exclude": [
+     [
+      0,
+      0.47,
+      0.165,
+      0.895
+     ],
+     [
+      0.185,
+      0.6,
+      0.305,
+      0.795
+     ],
+     [
+      0.875,
+      0.52,
+      1,
+      0.83
+     ],
+     [
+      0.725,
+      0.6,
+      0.835,
+      0.795
+     ]
+    ],
+    "label": "Polish the barn concrete"
+   },
+   {
+    "id": "dm_barn",
+    "file": "barn_clutter",
+    "x": 0.8,
+    "y": 0.93,
+    "w": 0.26,
+    "a": "floor",
+    "label": "Clear out the barn"
+   },
+   {
+    "id": "dm_doors",
+    "file": "barn_door",
+    "x": 0.62,
+    "y": 0.77,
+    "w": 0.13,
+    "a": "floor",
+    "label": "Rehang the barn doors"
+   },
+   {
+    "id": "dm_power",
+    "file": "wires",
+    "x": 0.64,
+    "y": 0.09,
+    "w": 0.035,
+    "a": "hang",
+    "dim": 1,
+    "kill_glow": [
+     0.5,
+     0.13,
+     0.06
+    ],
+    "label": "Wire the barn",
+    "extra": [
+     {
+      "file": "power_point",
+      "x": 0.4,
+      "y": 0.62,
+      "w": 0.06,
+      "a": "wall"
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "dm_floor",
+    "kind": "carpet",
+    "y0": 0.75,
+    "tile": "tile_raw_timber",
+    "soft": 7,
+    "exclude": [
+     [
+      0,
+      0.5,
+      0.175,
+      0.9
+     ],
+     [
+      0.175,
+      0.6,
+      0.315,
+      0.8
+     ],
+     [
+      0.745,
+      0.7,
+      0.825,
+      0.785
+     ],
+     [
+      0.855,
+      0.52,
+      1,
+      0.845
+     ]
+    ],
+    "label": "Lay the oiled hardwood floor",
+    "extra": [
+     {
+      "file": "sealer_tins",
+      "x": 0.62,
+      "y": 0.93,
+      "w": 0.13,
+      "a": "floor"
+     }
+    ]
+   },
+   {
+    "id": "dm_sand",
+    "file": "sand_drift",
+    "x": 0.44,
+    "y": 0.96,
+    "w": 0.26,
+    "a": "floor",
+    "label": "Sweep out the sand",
+    "extra": [
+     {
+      "file": "sand_drift",
+      "x": 0.83,
+      "y": 0.86,
+      "w": 0.15,
+      "a": "floor",
+      "flip": 1
+     }
+    ]
+   },
+   {
+    "id": "dm_glass",
+    "file": "window_film",
+    "x": 0.228,
+    "y": 0.175,
+    "w": 0.15,
+    "a": "hang",
+    "label": "Fit the sea-view glazing",
+    "extra": [
+     {
+      "file": "window_film",
+      "x": 0.228,
+      "y": 0.34,
+      "w": 0.15,
+      "a": "hang",
+      "flip": 1
+     }
+    ]
+   },
+   {
+    "id": "dm_boxes",
+    "file": "boxes",
+    "x": 0.92,
+    "y": 0.97,
+    "w": 0.1,
+    "a": "floor",
+    "label": "Unpack the boxes",
+    "extra": [
+     {
+      "file": "boxes",
+      "x": 0.56,
+      "y": 0.8,
+      "w": 0.07,
+      "a": "floor",
+      "flip": 1
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "dm_grime",
+    "kind": "grime",
+    "a": 0.4,
+    "label": "Builders\u2019 clean",
+    "extra": [
+     {
+      "file": "dust_sheet",
+      "x": 0.085,
+      "y": 0.92,
+      "w": 0.2,
+      "a": "floor"
+     }
+    ]
+   },
+   {
+    "id": "dm_walls",
+    "file": "plaster_patch",
+    "x": 0.8,
+    "y": 0.3,
+    "w": 0.21,
+    "a": "wall",
+    "label": "Finish the feature walls",
+    "extra": [
+     {
+      "file": "plaster_patch",
+      "x": 0.41,
+      "y": 0.61,
+      "w": 0.17,
+      "a": "wall",
+      "flip": 1
+     },
+     {
+      "file": "plaster_patch",
+      "x": 0.07,
+      "y": 0.25,
+      "w": 0.11,
+      "a": "wall"
+     }
+    ]
+   },
+   {
+    "id": "dm_power",
+    "file": "wires",
+    "x": 0.5,
+    "y": 0.06,
+    "w": 0.04,
+    "a": "hang",
+    "erase": [
+     0.33,
+     0.03,
+     0.67,
+     0.14
+    ],
+    "dim": 1,
+    "label": "Complete the architectural lighting",
+    "extra": [
+     {
+      "file": "wires",
+      "x": 0.4,
+      "y": 0.06,
+      "w": 0.03,
+      "a": "hang",
+      "flip": 1
+     },
+     {
+      "file": "wires",
+      "x": 0.6,
+      "y": 0.06,
+      "w": 0.03,
+      "a": "hang"
+     }
+    ]
+   },
+   {
+    "id": "dm_boxes",
+    "file": "boxes",
+    "x": 0.6,
+    "y": 0.95,
+    "w": 0.1,
+    "a": "floor",
+    "label": "Unpack the boxes",
+    "extra": [
+     {
+      "file": "boxes",
+      "x": 0.33,
+      "y": 0.97,
+      "w": 0.08,
+      "a": "floor",
+      "flip": 1
+     }
+    ]
+   }
   ]
  },
  "plates": {
