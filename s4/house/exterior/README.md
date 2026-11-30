@@ -79,3 +79,8 @@ The weathered-roof grade was a runtime step (`weather_roof` / `weather_poly` in 
 - **Mown lawn stripes:** gentler bands (light ×1.065/1.075/1.015, dark ×.925/.945/.925).
 - **Pōhutukawa and nīkau:** stronger ground contact (ellipse .85 of width at alpha .55, plus a tight trunk pad .28 at .6).
 - Check sheet: `sheets/exterior-p2.jpg`. Reference maths in `tools/ext.py render()`.
+
+## Shack fully fixed r2 (Hayden 30 Nov: the fixed shack stays a modest shack)
+- New bare plate `plates/shack_bare_r2.webp` (manifest `exterior_stage1.json` points at it): the SAME old porch posts and boards repaired and painted white, a few patched weatherboards, plain galvanised tin roof with no new fascia or trim, flat off-white paint, lawn mown but patchy, the old path with its cracks filled. Aligned to the run-down plate, so every job region is unchanged.
+- Default fence stays `rail` (simple rail fence), door `door_timber`, letterbox `lb_rustic`. `shack_bare_w.webp` is retired (its roof weathering also goes; the new plate has no runtime grade, so no ghost box).
+- Sheets: `sheets/stage1-exterior.jpg` (move-in, each job undone, all done), `sheets/old-new-shack-fixed-outside.jpg`.

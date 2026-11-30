@@ -197,7 +197,7 @@ def render(S, fixed, pick):
 STAGE1 = dict(
     view='outside', stage=1, name='shack', exclude=[(.565, .36, .68, .5)],
     albedo=dict(house=None, path=(205, 180, 160)),
-    plates=dict(rundown='shack_rundown.webp', bare='shack_bare_w.webp'),   # weathered roof baked in (no runtime grade, no ghost box)
+    plates=dict(rundown='shack_rundown.webp', bare='shack_bare_r2.webp'),   # r2 (Hayden 30 Nov): modest fixed shack, old posts painted, plain tin, no trim
     jobs=[
         dict(id='ex_roof',   label='Fix the roof (tarp off, new iron)', poly=[(.11, .335), (.11, .295), (.20, .15), (.72, .15), (.80, .295), (.80, .335)]),
         dict(id='ex_paint',  label='Patch and paint the weatherboards', rects=[(.135, .30, .76, .60), (.135, .58, .76, .64), (.39, .60, .535, .675)], minus=[(.553, .345, .69, .52)]),
