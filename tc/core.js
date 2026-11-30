@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const D = window.TC_DATA, FX = window.TC_FX, TCC = window.TopsCards;
+  /* Season 4: Director's Kev Mercer redraw (dir-s4-art 987d84e8 s4/cards/s3redo/kev.webp: the ciggie lit in his grin, a thin smoke curl, to
+     match the wear_ciggie smoke). It changes art people see with the flag off, so it's its own file (s3/assets/cards/art/kev_s4.webp) and
+     only the S4 flag points the card at it; at launch it can replace kev.webp. */
+  try { if (window.TOPS_S4FLAG) { const k = D.CARDS.find(c => c.id === 'kev'); if (k && !Object.isFrozen(k) && /cards\/art\/kev\.webp$/.test(k.art || '')) k.art = k.art.replace(/kev\.webp$/, 'kev_s4.webp'); } } catch (e) {}
   const CARD = Object.fromEntries(D.CARDS.map(c => [c.id, c]));
   // a card the server knows but this build doesn't (catalogue ahead of the app): never crash the reveal
   const cardOf = id => CARD[id] || { id, no: 0, name: 'New card', set: '', setName: 'Refresh to see it', rarity: 'common', cosmetic: null, exclusive: false, art: 'assets/cards/back.webp' };
