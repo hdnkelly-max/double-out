@@ -188,6 +188,9 @@
      the roof leak while that job is open (over new lining once the walls are done), then the paint: Director's primer maths on the shack's
      lining mask (observed = albedo x light, so paint x finished / primer), the stage's luma shader elsewhere. One canvas per state, cached. */
   const COMP = {}, LASTP = {};
+  // at most 8 composed plates: the oldest ones not on screen (or kept as a stage's last) give their blob back (ChatGPT 8.8 P2)
+  function trimComp() { const ks = Object.keys(COMP).filter(k => COMP[k].url); if (ks.length <= 8) return; const keep = new Set(Object.values(LASTP)); document.querySelectorAll('#rbApp .s4hh-pl').forEach(e => keep.add(e.getAttribute('src')));
+    ks.filter(k => !keep.has(COMP[k].url)).sort((a, b) => COMP[a].at - COMP[b].at).slice(0, ks.length - 8).forEach(k => { try { URL.revokeObjectURL(COMP[k].url); } catch (e) {} delete COMP[k]; }); }
   function composed(t, st, dp, rgb) { const open = openDm(t), sw = Object.keys(dp.swap).filter(k => !open.has(k)), lk = dp.leak && open.has('dm_roof'), lined = !open.has('dm_line') && !open.has('dm_walls');
     const key = `${st.id}|${sw.join(',')}|${lk ? (lined ? 'L2' : 'L1') : ''}|${rgb ? rgb.join(',') : ''}`;
     if (COMP[key] && COMP[key].url) return { key, url: COMP[key].url };
@@ -208,7 +211,7 @@
             if (pr) { d[i] = d[i] * (1 - k) + Math.min(255, rgb[0] * d[i] / pr[0]) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, rgb[1] * d[i + 1] / pr[1]) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, rgb[2] * d[i + 2] / pr[2]) * k; continue; }
             const L = (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / ref; d[i] = d[i] * (1 - k) + Math.min(255, rgb[0] * L) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, rgb[1] * L) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, rgb[2] * L) * k; }
           x.putImageData(id, 0, 0); }
-        c.toBlob(bl => { if (!bl) { delete COMP[key]; return; } COMP[key].url = URL.createObjectURL(bl); const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl');
+        c.toBlob(bl => { if (!bl) { delete COMP[key]; return; } COMP[key].url = URL.createObjectURL(bl); COMP[key].at = Date.now(); trimComp(); const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl');
           if (pl && pl.dataset.want === key) { pl.src = COMP[key].url; LASTP[t] = COMP[key].url; } }, 'image/webp', .92); }).catch(() => { delete COMP[key]; }); }
     return { key, url: null }; }
   function plate(id, t, eq) { loadKit(); const st = kstage(t); if (!st) return null; eq = eq || resolved(t); const it = eq.paint && itemOf(eq.paint);
