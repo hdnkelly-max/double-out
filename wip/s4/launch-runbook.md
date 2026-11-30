@@ -16,6 +16,19 @@ ChatGPT runbook review: v1 scored 8.8, "approve with amendments; hold migration 
 - the all-clear;
 - the Hall of Fame sign-off.
 
+## Launch scope (Hayden, 30 Nov 21:49)
+
+**Target: Wednesday 2 December, morning, Brisbane time.**
+
+**Not blocking: these follow after launch.**
+- **Tangaroa's Book (cards 217–228):** wired on `car-s4-tangaroa` (dd9d21ce). Keep that branch out of the pinned launch commit; it ships in a later release (C1/C2 card SQL is unchanged: Nos. 145–204).
+- **The new face-off image** (Director's home poses / face-off shot): a later release.
+
+**Still blocking the pin:**
+- Engine's and Experience's flag lines on the launch decision.
+- Every launch test green on the pinned commit.
+- `s4-house-gates` 9/9: G9 is open. A broke player can't reach money matches or the recovery entry from the Phone; Experience is on it.
+
 Every live database write goes to the Producer first, with the exact SQL below. Nothing here deletes data. Rollback never drops a Season 4 table and never reopens Season 3.
 
 ## What Hayden must OK, and when
