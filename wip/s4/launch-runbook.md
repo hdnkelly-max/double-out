@@ -34,6 +34,22 @@ Nothing below runs without Hayden's OK, passed on by the Producer with the exact
 
 Suggested timing: T-1 the evening before, T0 in an evening window when all five mates can close the app (the Producer posts it). Hayden is the first to play after the switchover (the canary).
 
+## Launch-day risk review (Career, 30 Nov 17:10)
+
+Ranked; each with what closes it. Open items block pinning the launch commit.
+
+| # | Risk | Status | What closes it |
+|---|---|---|---|
+| 1 | **The first-open Season 4 dress ignored the launch.** src 4.54's `tc/s4boot.html` decides the look in the page head from `?s4`/`tops_s4` alone. On launch day a plain open would have shown the old Season 3 loader with undressed screens, and `?s4=0` with a saved `1` would have dressed the archive. | **Fixed** on car-s4-launch-r 297f1cc4: launch.js moves into the head before s4boot, and s4boot follows `TOPS_LAUNCH`. Test: s4-launch-boot. | Q&D: keep this order when merging. |
+| 2 | **The pinned commit must contain every Season 4 branch at its gated version.** src 4.54 still has the house catalogue from before the shared-save contract. Releasing Engine's hub with that file would fill defaults into the hub's slots. | Open | Pin only a commit that includes car-s4-living2 ≥ e2ac6283, eng-s4-screens with Engine's last two gates closed (no fallback purchase writer; compare defaults by kit id), exp-s4-bigstage and car-s4-launch-r. Then run the merged gates (T-1 step 2). |
+| 3 | **No point-in-time recovery** (Pro plan, add-on not confirmed). The recovery point would be up to 24 h old. | Open (Producer to check Database → Backups) | If PITR is off: block E's export is the recovery point; check its row counts against P before migration A (T-10 updated). |
+| 4 | **Server packs before C2.** Between S4_ACTIVE and C2 (~1 min), packs roll only the 144. | Accepted | Harmless: Hayden canaries after C2. |
+| 5 | **A phone keeps the old build** (CDN or HTTP cache). The service worker is a no-op, so it isn't the cause. | Covered | Close the app fully; version check in the menu; old tabs can't write Season 3 or Season 4. |
+| 6 | **The Hall of Fame blank name** (a Season 3 save named 'You' with no player row). | Known | Hayden decides at sign-off: leave it, or Producer adds a provenance row with the name. |
+| 7 | **A late card HOLD.** | Covered | s4-cards4-sql fails on stale files; C2 reconciles. |
+| 8 | **The maintenance build drifts from the release.** | Covered | Built from the pinned commit (T-1 step 4); s4-launch-maint and s4-launch-boot cover it. |
+| 9 | **Migration A can't be undone.** | Covered | The no-go list, then V1, before any Season 4 step. |
+
 ## Who does what
 
 | Who | Job on the day |
@@ -76,6 +92,8 @@ Suggested timing: T-1 the evening before, T0 in an evening window when all five 
    - s4-launch-pause
    - s4-launch-build
    - s4-cards4-sql (the cards SQL: inert seed, switch-on, a later HOLD reconciled, a clash rolls back, and the files are fresh for today's catalogue)
+   - s4-launch-boot (the first-open Season 4 dress follows the launch decision)
+   - the merged Season 4 gates on the same commit: s4-homecat-page (required, must not SKIP), s4-house, s4-house-custom, s4-homeitems, s4-homecat, s4-cards4, s4-cards4-page, s4-introcard, s4-bigstage, s4-hub
 3. **Hayden's game4.js edit is on src.** With LAUNCH_ON false the game is exactly today's: s4-launch-flag's "off" rows check this.
 4. **The maintenance build is prebuilt from the pinned commit** (Q&D):
    - Build it: `TOPS_MAINT=1 node build.js`, kept on a wip branch ready to copy to main.
@@ -100,7 +118,7 @@ Suggested timing: T-1 the evening before, T0 in an evening window when all five 
 |---|---|---|---|
 | T-30 min | Producer | Post the window. Every mate finishes their match, sees "Saved", then **closes the app fully** (home-screen apps too). | All five confirm. |
 | T-15 | Career | Block P. | `S3_ACTIVE`; counts and hashes recorded. |
-| T-10 | Producer | **Backups:** note the time as the recovery point; confirm point-in-time recovery retention ≥ 7 days; run block E (the export) and keep the file off the repo. | Done. |
+| T-10 | Producer | **Backups:** the project is on Supabase **Pro**: daily backups (7 days); point-in-time recovery is a paid add-on. Check Database → Backups. **If PITR is off, the block E export IS the recovery point:** run it, check its row counts equal block P's, and keep the file off the repo. Note the time. | Export done and counts match P. |
 | T0 | Producer (Hayden OK) | Run **migration A** (`sql/s4/A_close_s3.sql`, pinned commit). Season 3 closes and the state becomes MAINTENANCE. | Block V1 all green. The fingerprints taken now are the cut-off baseline. |
 | ~T+5 | Q&D | Release: `tc/launch.js` `LAUNCH_ON = true` (one line, on the pinned commit). Run the gates, then deploy main. | The build gate passes (it refuses LAUNCH_ON without the game4 edit). |
 | ~T+10 | Q&D | Open the site on a phone (a fresh tab). | The menu shows the release version. A plain open shows Season 4. `?s4=0` shows the archive. No maintenance banner. |
