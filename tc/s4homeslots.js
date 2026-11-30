@@ -105,11 +105,15 @@
      area has a drawn placeholder so the jobs can go live in the Season 4 preview. Fixing a job wipes its overlay off (before/after). */
   const HREP = () => (H && typeof H.repairs === 'function') ? H : null;
   const DMG = () => (KIT && KIT.damage) || {};   // { 'sh_rubbish': 'dmg/home_dmg_shack_sh_rubbish.webp', ... } once Director's art is in the kit
-  function repairArt() { const R = HREP(); if (!R || !R.setRepairArt || !R.REPAIRS) return; const m = {};
-    Object.entries(R.REPAIRS).forEach(([sid, L]) => { m[sid] = { classic: L.map(x => x[0]) }; });   /* every job has an overlay: Director's file or the placeholder */
+  /* which art has landed, per stage (Career: a view's jobs go live only when all of its art has). Director's damage manifest by stage index,
+     plus every INSIDE job's pieces with a drawn placeholder (Producer 20:01: placeholders are fine outside the shack). The outside registers
+     nothing until its view is wired, so outside jobs stay off. */
+  function repairArt() { const R = HREP(); if (!R || !R.setRepairArt || !R.REPAIRS) return; const m = {}, HM = (window.TOPS_HOME && TOPS_HOME.HOMES) || [];
+    Object.entries(R.REPAIRS).forEach(([sid, L]) => { const t = HM.findIndex(x => x.id === sid), have = new Set(DJ(t).map(x => x.id));
+      L.forEach(x => { if (x[6] === 'outside') return; (x[4] || [x[0]]).forEach(a => have.add(a)); }); m[sid] = { classic: [...have] }; });
     try { R.setRepairArt(m); } catch (e) {} }
   const hasRepairs = () => { const R = HREP(); try { return !!(R && R.condition(career()).total); } catch (e) { return false; } };
-  const openRepairs = () => { const R = HREP(); if (!R) return []; try { return R.repairs(career(), { tonight: tonightCost() }).filter(x => !x.done); } catch (e) { return []; } };
+  const openRepairs = () => allJobs().filter(x => !x.done && x.view !== 'outside');
   const tonightCost = () => { try { const t = window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight && TOPS_S4HOUSE.tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } };
   const BAND = { floor: 'rug', clutter: 'rug', walls: 'paint', window: 'paint', power: 'light', ceiling: 'ceiling' };
   // the placeholder for one job's area, in plate fractions (window = the paint mask's window cut; floor where a rug or mat will cover it)
@@ -128,12 +132,12 @@
   /* Director's H1 art (KIT.damage, pre-rendered by tools/house/slots_build.py from s4/house/slots/damage_jobs.json): Career's jobs -> Director's
      layers. A sprite job is one picture in its box; 'grime' is a full-plate layer at the stage's amount; 'plate' jobs swap a band of the
      finished plate in (plateOf). A Career job with no Director layer at this stage keeps its drawn placeholder. Director's ids are
-     placeholders on their side too: this table is the one place to change when the lists are reconciled. */
-  const JOBART = { sh_rubbish: ['dm_rubbish', 'dm_cobweb', 'dm_grime'], sh_walls: ['dm_line', 'dm_paint'], sh_window: ['dm_window'], sh_floor: ['dm_floor'], sh_roof: ['dm_roof'],
-    fl_junk: ['dm_rubbish', 'dm_cobweb', 'dm_grime'], fl_walls: ['dm_walls'], fl_power: ['dm_ceiling'],
-    vi_rubbish: ['dm_boxes', 'dm_grime'], vi_walls: ['dm_walls'], bu_mess: ['dm_boxes'], bu_walls: ['dm_walls'] };
+     placeholders until Career's ids met them; since 4.60 they are the same ids. */
+  // Career v2c (4.60) uses Director's ids and lists each job's art (job.art: the pieces one paid job switches off)
+  const allJobs = () => { const R = HREP(); if (!R) return []; try { return R.repairs(career(), { tonight: tonightCost() }); } catch (e) { return []; } };
+  const jobOf = id => allJobs().find(x => x.id === id) || null;
   const DJ = t => { const d = KIT && KIT.damage; return d && d.jobs && d.jobs[t] ? d.jobs[t] : []; };
-  const artOf = (t, id) => (JOBART[id] || []).map(k => DJ(t).find(x => x.id === k)).filter(Boolean);
+  const artOf = (t, id) => { const j = jobOf(id); return (j && j.art ? j.art : [id]).map(k => DJ(t).find(x => x.id === k)).filter(Boolean); };
   // Director's ids still open at stage t (only the stage you live in has move-in work; any other stage shows done up)
   const openDm = t => { const o = new Set(); if (t !== tierNow()) return o; openRepairs().forEach(j => artOf(t, j.id).forEach(x => o.add(x.id))); return o; };
   function dmgLayers(st, t) { const D = KIT && KIT.damage;
@@ -145,7 +149,8 @@
   function wipe(jobId) { const L = [...document.querySelectorAll(`#rbApp .s4hs-dmg[data-job="${jobId}"]`)], t = tierNow();
     // a job that swaps part of the room itself (roof, walls, floor): the old plate is laid over the new one and wiped off the same way
     const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl'), h = document.querySelector('#rbApp .s4hh');
-    if (pl && h && artOf(t, jobId).some(x => x.kind === 'plate')) { const c = pl.cloneNode(false); c.className = 's4hh-pl s4hs-dmg s4hs-oldpl'; c.removeAttribute('data-want'); pl.after(c);
+    const dp = KIT && KIT.damage && KIT.damage.plates && KIT.damage.plates[t], aj = (jobOf(jobId) || {}).art || [jobId];
+    if (pl && h && (artOf(t, jobId).some(x => x.kind === 'plate') || (dp && aj.some(a => dp.swap[a])))) { const c = pl.cloneNode(false); c.className = 's4hh-pl s4hs-dmg s4hs-oldpl'; c.removeAttribute('data-want'); pl.after(c);
       const p = plate(h.dataset.home, t, resolved(t)); if (p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; }
       let n = 0; const go = () => { const k = COMP[pl.dataset.want], ok = k && k.url && pl.getAttribute('src') === k.url && pl.complete; if (!ok && ++n < 40 && c.isConnected) { setTimeout(go, 100); return; }
         if (still()) { c.remove(); return; } c.classList.add('wipe'); setTimeout(() => { try { c.remove(); } catch (x) {} }, 900); }; go(); }
@@ -265,7 +270,7 @@
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
-    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { wipe(g.id); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
     if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
@@ -422,7 +427,7 @@
     const line = pv ? `<p class="hs-ln pvl"><b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span></p>` : `<p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
     return line + act(it, s, sp, B);
   }
-  const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { return R.gateOf(career(), it.id, it.slot); } catch (e) { return null; } };
+  const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { const g = R.gateOf(career(), it.id, it.slot); return g && g.id ? g : null; } catch (e) { return null; } };
   function act(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
@@ -430,7 +435,7 @@
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
-    const g = gateFor(it); if (g) { const tot = it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
+    const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
   function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost() }); cd = R.condition(c); } catch (e) {}
@@ -460,7 +465,7 @@
      The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
      sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
      Bands are fractions of the plate from Director's anchors. Undone on close (fitKit pans the room back). */
-  const repSlot = () => { if (SEL.tab !== 'rp' || !SEL.job) return null; const R = HREP(), x = R && R.JOB && R.JOB[SEL.job]; return x ? (x.area === 'ceiling' ? 'ceiling' : BAND[x.area] || 'paint') : null; };
+  const repSlot = () => { if (SEL.tab !== 'rp' || !SEL.job) return null; const x = jobOf(SEL.job); return x ? (x.area === 'ceiling' ? 'ceiling' : BAND[x.area] || 'paint') : null; };
   function bandOf(sl) { if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
     if (!st) return /^(rug|oche|plant_floor)$/.test(sl) ? floor : wall;
     const y = (a, d) => [Math.max(0, a - d), Math.min(1, a + d)], kl = sl === 'light' ? kitOf(eq, 'light') : null;
@@ -517,7 +522,7 @@
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
       const fx = t.closest('[data-fix]'); if (fx) { if (fx.disabled) return; fx.disabled = true; const R = HREP(); let r = null; try { r = R.repair(career(), fx.dataset.fix, { tonight: tonightCost() }); } catch (e) { r = { ok: false }; }
         if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
-        const jn = (R.JOB[r.job] || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
+        const jn = (jobOf(r.job) || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
       const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
