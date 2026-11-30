@@ -16,7 +16,7 @@
   if (!ON) return;
   // off switch for comparisons and support: ?bs=0 (remembered) or localStorage tops_bs = '0'
   try { const q = new URLSearchParams(location.search).get('bs'); if (q === '0' || q === '1') localStorage.setItem('tops_bs', q); if (localStorage.getItem('tops_bs') === '0') return; } catch (e) {}
-  const ART = __BS_ART__, STA = __BS_STAGE__, BASE = 's4/stage/art/';
+  const ART = __BS_ART__, STA = __BS_STAGE__, BASE = 's3/s4stage/art/';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = (e, d) => { try { if (window.TOPS_BS_TRACE) TOPS_BS_TRACE.push([Math.round(performance.now()), e, d]); if (window.TOPS_BS_DEBUG) console.log('bigstage ' + e + ' ' + JSON.stringify(d)); window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
   const HOME = 'Tūī Downs';   // the fictional home town (the local is Tūī Downs RSA)

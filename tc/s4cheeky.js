@@ -35,7 +35,8 @@
   ];
   // art: loaded and decoded before use; a file that fails marks that piece missing (it doesn't play)
   const IMG = {};
-  const load = f => IMG[f] || (IMG[f] = new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
+  const HELI_ART = false; /* heli_*.webp are not shipped yet (Director's art): don't request them (404s on every open); the stand-in plays. Flip to true when the files land in s3/assets/s4/cheeky */
+  const load = f => IMG[f] || (IMG[f] = (!HELI_ART && /^heli_/.test(f)) ? Promise.resolve(null) : new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
   const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
