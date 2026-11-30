@@ -289,7 +289,7 @@ for _S, _lb in ((STAGE1, (.17, .6, .31, .73)), (STAGE2, (.17, .6, .31, .73)), (S
 STAGE5 = dict(view='outside', stage=5, name='lifestyle', baked=True, shared=[dict(ids=['ex_fence', 'ex_path'], rects=[(.385, .70, .565, .96)])], plates=dict(rundown='lifestyle_rundown.webp', bare='lifestyle_bare.webp'), slots={}, jobs=[
     dict(id='ex_lawn',  label='Top the paddock',           rects=[(0, .55, 1, .712)], minus=[(.36, .62, .60, .80), (.185, .575, .315, .75)]),
     dict(id='ex_path',  label='Grade the driveway',        poly=[(.425, .625), (.535, .625), (.585, .955), (.375, .955)]),
-    dict(id='ex_paint', label='Prep the barn cladding',    rects=[(.03, .0, .77, .615)]),
+    dict(id='ex_paint', label='Prep the barn cladding',    rects=[(.03, .0, .77, .615)], minus=[(.23, .12, .70, .315), (.17, .47, .42, .60)]),
     dict(id='ex_fence', label='Fix the farm fence',        rects=[(0, .715, 1, .955), (.195, .585, .305, .74)], minus=[(.385, .70, .565, .96)]),
 ])
 STAGE6 = dict(view='outside', stage=6, name='beach', baked=True, shared=[dict(ids=['ex_fence', 'ex_path'], rects=[(.385, .785, .565, .96)])], plates=dict(rundown='beach_rundown.webp', bare='beach_bare.webp'), slots={}, jobs=[

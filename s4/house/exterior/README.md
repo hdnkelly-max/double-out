@@ -92,3 +92,4 @@ The weathered-roof grade was a runtime step (`weather_roof` / `weather_poly` in 
 - Sheets: `sheets/stage{5,6,7}-exterior.jpg` (move-in, each job undone, all done).
 - **r2 fix-forward (ChatGPT 8.8 / 8.9 / 9.3, P1 = repair independence):** a repaired area no longer goes back to run-down because a different job is still open. Paddock stops above the fence and skips the letterbox; fence jobs skip the drive/boardwalk column; the boardwalk stops above the gate; the mansion's green wrap belongs to the frontage only. The gate over the drive is a `shared` region (run-down while fence OR path is undone). Sheets re-rendered.
 - r2c polish: two older, duller tin sheets on the shack roof (ChatGPT P2: roof too uniform and new). Same plate file and alignment.
+- r3: Lifestyle 'Prep the barn cladding' no longer touches the new roof or the porch chairs (QA P2); only the weatherboards, extension cladding and trim go back to weathered.
