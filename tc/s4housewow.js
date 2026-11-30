@@ -34,18 +34,21 @@
   function play(kind, what, price, gold) {
     const now = Date.now(); if (now - last < 250) return; last = now;   // Fix + buy is one charge: one moment
     if (busy()) { LOG('s4hw_skip', { kind, why: 'busy' }); return; }
-    const r = room(); SFX.kaching(RM() ? 0 : .34); buzz(gold ? [18, 40, 26, 40, 40] : [12, 36, 18]); if (gold) SFX.chord(.5);
+    /* ChatGPT 8.7 P1: three sizes by what it means to you (the spend against what you had), not the same show for $10 and $3,000 */
+    let bankWas = 0; try { bankWas = (career().bank || 0) + (price || 0); } catch (e) {}
+    const small = !gold && (!price || price < Math.max(40, bankWas * .08));
+    const r = room(); if (small) { osc('triangle', 1760, 2093, .12, .06, RM() ? 0 : .3); buzz(10); } else { SFX.kaching(RM() ? 0 : .34); buzz(gold ? [18, 40, 26, 40, 40] : [12, 36, 18]); } if (gold) SFX.chord(.5);
     LOG('s4hw', { kind, gold: !!gold, price: price || 0 });
     // the header bank shows what you have now, with a tick (the money left it)
     try { const bk = document.getElementById('rbBank'); if (bk && price) { bk.textContent = money(career().bank); bk.classList.remove('s4w-paid'); void bk.offsetWidth; bk.classList.add('s4w-paid'); } } catch (e) {}
     if (!r) return;
     const old = r.querySelector('.s4w'); if (old) old.remove();
-    const d = document.createElement('div'); d.className = 's4w' + (gold ? ' gold' : '') + (RM() ? ' still' : ''); d.setAttribute('aria-hidden', 'true');
-    const sp = Array.from({ length: 10 }, (_, i) => `<i class="sp" style="left:${(8 + Math.random() * 84).toFixed(0)}%;top:${(10 + Math.random() * 76).toFixed(0)}%;animation-delay:${(.18 + i * .05).toFixed(2)}s"></i>`).join('');
+    const d = document.createElement('div'); d.className = 's4w' + (gold ? ' gold' : small ? ' sm' : '') + (RM() ? ' still' : ''); d.setAttribute('aria-hidden', 'true');
+    const sp = Array.from({ length: small ? 4 : gold ? 14 : 10 }, (_, i) => `<i class="sp" style="left:${(8 + Math.random() * 84).toFixed(0)}%;top:${(10 + Math.random() * 76).toFixed(0)}%;animation-delay:${(.18 + i * .05).toFixed(2)}s"></i>`).join('');
     d.innerHTML = `<i class="fl"></i><i class="sh"></i>${sp}<b class="bd"><small>${esc(kind)}</small>${esc(what)}</b>${price ? `<em class="pr">−${money(price)}</em>` : ''}`;
     r.appendChild(d); if (!RM()) SFX.swish(); setTimeout(() => SFX.pop(), 0);
     const st = document.createElement('span'); st.className = 's4w-sr'; st.setAttribute('role', 'status'); st.textContent = `${kind} ${what}`; d.appendChild(st);
-    setTimeout(() => d.classList.add('out'), gold ? 2300 : 1700); setTimeout(() => d.remove(), gold ? 2700 : 2100);
+    setTimeout(() => d.classList.add('out'), gold ? 2100 : small ? 1000 : 1600); setTimeout(() => d.remove(), gold ? 2500 : small ? 1400 : 2000);
   }
   // Career's own calls: react to what they did, return exactly what they returned
   function hook() { const H = window.TOPS_HOME; if (!H || H.__s4hw) return !!(H && H.__s4hw); H.__s4hw = 1;

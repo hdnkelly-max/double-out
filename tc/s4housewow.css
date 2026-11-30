@@ -22,5 +22,9 @@
 #rbApp .s4w .s4w-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #rbApp .s4w.still .sh,#rbApp .s4w.still .sp,#rbApp .s4w.still .fl{display:none}
 @media (prefers-reduced-motion:reduce){#rbApp .s4w *{animation:none!important}#rbApp .s4w .bd{transform:translate(-50%,-50%)}#rbApp .s4w .pr{opacity:1;transform:translate(-50%,0)}}
-#rbBank.s4w-paid{animation:s4wBank .7s ease-out}@keyframes s4wBank{0%{transform:scale(1.18);color:#ff6b70}100%{transform:none}}
+#rbBank.s4w-paid{animation:s4wBank .7s ease-out}@keyframes s4wBank{0%{transform:scale(1.16);color:#f3d77a;text-shadow:0 0 12px rgba(243,215,122,.7)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#rbBank.s4w-paid{animation:none}}
+/* small: a local shine, a few sparkles, quicker (ChatGPT P1) */
+#rbApp .s4w.sm .sh{width:40%;animation-duration:.5s}#rbApp .s4w.sm .fl{display:none}
+#rbApp .s4w.sm .bd{font-size:clamp(20px,6cqw,26px);padding:8px 14px 6px;border-width:1.5px}
+#rbApp .s4w .pr{color:#e6e7ea}

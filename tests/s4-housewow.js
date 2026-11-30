@@ -17,12 +17,12 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
       document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove()); TOPS_RB.open('home'); });
       await p.waitForFunction(() => window.TOPS_HOME && TOPS_HOME.__s4hw, null, { timeout: 20000 }); await p.waitForTimeout(1500); }
     return { ctx, p }; };
-  const st = p => p.evaluate(() => { const w = document.querySelector('#rbApp .s4hh-room .s4w'); return w ? { bd: w.querySelector('.bd').innerText.replace(/\n/g, ' '), pr: (w.querySelector('.pr') || {}).textContent || '', sh: !!w.querySelector('.sh') && getComputedStyle(w.querySelector('.sh')).display !== 'none', sp: w.querySelectorAll('.sp').length, gold: w.classList.contains('gold') } : null; });
+  const st = p => p.evaluate(() => { const w = document.querySelector('#rbApp .s4hh-room .s4w'); return w ? { bd: w.querySelector('.bd').innerText.replace(/\n/g, ' '), pr: (w.querySelector('.pr') || {}).textContent || '', sh: !!w.querySelector('.sh') && getComputedStyle(w.querySelector('.sh')).display !== 'none', sp: w.querySelectorAll('.sp').length, gold: w.classList.contains('gold'), sm: w.classList.contains('sm') } : null; });
   { const { ctx, p } = await open('1');
     // A
     out.Ar = await p.evaluate(() => { const c = career(), j = TOPS_HOME.repairs(c).find(x => x.canBuy); if (!j) return { none: true }; const b0 = c.bank, r = TOPS_HOME.repair(c, j.id, {}); return { n: j.n, price: j.price, ok: r.ok, charged: r.charged, paid: b0 - c.bank }; });
     if (out.Ar.none) fail.push('A no repair to test with'); else { if (!out.Ar.ok || out.Ar.paid !== out.Ar.price) fail.push('A the game result must be unchanged ' + JSON.stringify(out.Ar));
-      await p.waitForTimeout(500); const s = out.A = await st(p); if (!s || !new RegExp('fixed|done up', 'i').test(s.bd) || s.bd.toLowerCase().indexOf(out.Ar.n.toLowerCase()) < 0 || s.pr !== '−$' + out.Ar.price.toLocaleString('en-NZ') || !s.sh || s.sp < 6) fail.push('A the payoff over the room ' + JSON.stringify(s)); }
+      await p.waitForTimeout(500); const s = out.A = await st(p); if (!s || !new RegExp('fixed|done up', 'i').test(s.bd) || s.bd.toLowerCase().indexOf(out.Ar.n.toLowerCase()) < 0 || s.pr !== '−$' + out.Ar.price.toLocaleString('en-NZ') || !s.sh || s.sp < 3 || !s.sm) fail.push('A the payoff over the room (a $10 fix on a $5,000 bank: the small one) ' + JSON.stringify(s)); }
     await p.waitForTimeout(2600); if (await st(p)) fail.push('A it should clear itself');
     // B
     out.Br = await p.evaluate(() => { const c = career(), I = TOPS_HOMEITEMS, it = I.ITEMS.find(x => x.price > 0 && !x.comes && !x.reward && I.hasArt(x.id) && (x.minStage || 0) <= TOPS_HOMEITEMS.stateOf(c).tier && !(I.stateOf(c).owned || []).includes(x.id)); if (!it) return { none: true };
