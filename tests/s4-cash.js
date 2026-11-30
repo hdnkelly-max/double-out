@@ -19,7 +19,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (flag === '1') await p.waitForTimeout(2500);   // the hub's own first draws settle first
     return { ctx, p }; };
   // a result screen: the prize cell as rb.js draws it, the header bank as it stands after the game paid (and a level-up from/to if asked)
-  const result = (p, cash, bank, o) => p.evaluate(([cash, bank, o]) => { o = o || {}; const app = document.getElementById('rbApp'); app.classList.remove('rb-resmode'); document.getElementById('s4Lvl') && document.getElementById('s4Lvl').remove();
+  const result = (p, cash, bank, o) => p.evaluate(([cash, bank, o]) => { o = o || {}; const app = document.getElementById('rbApp'); app.classList.remove('rb-resmode'); app.classList.toggle('s4rs', !!o.s4rs); document.getElementById('s4Lvl') && document.getElementById('s4Lvl').remove();
     TOPS_S4CASH._reset(); window.__bank = career().bank;
     if (o.lv && window.TOPS_S4LVUP) { const v = C3.V3(); v.lv = o.lv[0]; v.xp = 10; TOPS_S4LVUP.M.start = { lv: o.lv[0], xp: 10, need: C3.lvNeed(o.lv[0]) }; TOPS_S4LVUP.M.shown = null; v.unl = [Object.assign({ lv: o.lv[1] }, C3.rewardAt(o.lv[1]))]; v.lv = o.lv[1]; }
     else if (window.TOPS_S4LVUP) TOPS_S4LVUP.M.start = null;
@@ -51,6 +51,13 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (!await until(p, () => window.__ev.length > 0, 4000)) fail.push('C count should finish');
     if (!await until(p, () => !!document.getElementById('s4Lvl'), 2500)) fail.push('C then the level-up plays'); else out.C2 = await st(p);
     await p.evaluate(() => { const e = document.getElementById('s4Lvl'); if (e) e.remove(); });
+    // H: S4's result screen hides the header: a bank pill slides in, takes the coins, ends on the total, then goes
+    await result(p, '+$1,500', 4200, { s4rs: true }); await until(p, () => document.querySelectorAll('.s4c-coin').length > 0, 2500); await p.waitForTimeout(350);   // after its slide-in
+    m = out.Hmid = await p.evaluate(() => { const pl = document.getElementById('s4cBank'), r = pl && pl.getBoundingClientRect(); return { r: r && [r.left, r.top, r.width, r.height].map(Math.round), pill: !!pl, vis: !!r && r.width > 40 && r.top >= 0 && r.right <= innerWidth, hdr: getComputedStyle(document.querySelector('#rbApp .rb-hd')).display }; });
+    if (!m.pill || !m.vis || m.hdr !== 'none') fail.push('H the bank pill should show when the header is hidden ' + JSON.stringify(m));
+    await until(p, () => window.__ev.length > 0, 4000); s = out.H = await p.evaluate(() => { const pl = document.getElementById('s4cBank'); return { pill: pl && pl.querySelector('b').textContent, cash: document.getElementById('rbRCash').textContent }; });
+    if (s.pill !== '$4,200' || s.cash !== '+$1,500') fail.push('H should end on +$1,500 with the pill on $4,200 ' + JSON.stringify(s));
+    if (!await until(p, () => !document.getElementById('s4cBank'), 2500)) fail.push('H the pill should go once paid');
     // D: nothing
     for (const [c, lab] of [['Pending', 'Prize money · paid at the end'], ['$900', 'Banked so far'], ['+$0', 'Prize'], ['−$50', 'Appearance money']]) {
       await result(p, c, 3000, { lab }); await p.waitForTimeout(700); s = await st(p);

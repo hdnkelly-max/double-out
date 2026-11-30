@@ -34,17 +34,24 @@
   const ease = t => 1 - Math.pow(1 - t, 3);
 
   const bankNow = () => { const e = $id('rbBank'); return e ? Math.max(0, num('+' + (e.textContent || '').trim())) : 0; };
+  // the bank to pay into: the header chip when it's on screen; S4's result screen hides the header, so then a bank pill slides in
+  // top right, catches the coins, and slides away once paid
+  const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  function pill(from) { let p = $id('s4cBank'); if (p) p.remove(); p = document.createElement('div'); p.id = 's4cBank'; p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); void p.offsetWidth; p.classList.add('in'); return p; }
   function run(cashEl, amt, bankTo) {
-    const bankEl = $id('rbBank'); const app = $id('rbApp');
+    const hdr = $id('rbBank'), usePill = !shown(hdr), pl = usePill && !RM() ? pill(Math.max(0, bankTo - amt)) : null;
+    const bankEl = pl ? pl.querySelector('b') : hdr, bump = pl || hdr; const app = $id('rbApp');
     const bankFrom = Math.max(0, bankTo - amt);
     const cell = cashEl.closest('.rbw-cash') || cashEl;
-    const setCash = v => { cashEl.textContent = '+' + money(v); }, setBank = v => { if (bankEl) bankEl.textContent = money(v); };
+    const setCash = v => { cashEl.textContent = '+' + money(v); }, setBank = v => { if (bankEl) bankEl.textContent = money(v); if (pl && hdr) hdr.textContent = money(v); };
     S.on = true; document.documentElement.classList.add('s4cash'); cell.classList.add('s4c-cell');
     let done = false, raf = 0, timers = [], layer = null;
     const finish = how => { if (done) return; done = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
       setCash(amt); setBank(bankTo); if (layer) layer.remove();
       cell.classList.remove('s4c-run'); cell.classList.add('s4c-paid');
-      if (bankEl) { bankEl.classList.remove('s4c-hit'); void bankEl.offsetWidth; bankEl.classList.add('s4c-flash'); setTimeout(() => bankEl.classList.remove('s4c-flash'), 900); }
+      if (bump) { bump.classList.remove('s4c-hit'); void bump.offsetWidth; bump.classList.add('s4c-flash'); setTimeout(() => bump.classList.remove('s4c-flash'), 900); }
+      if (pl) setTimeout(() => { pl.classList.remove('in'); setTimeout(() => pl.remove(), 400); }, how === 'tap' ? 700 : 1300);
       SFX.kaching(); buzz([14, 50, 22]);
       document.removeEventListener('pointerdown', skip, true);
       LOG('s4cash', { amt, how });
@@ -58,10 +65,10 @@
     const dur = Math.round(Math.min(1800, Math.max(1000, 700 + Math.log10(Math.max(10, amt)) * 260)));
     const n = Math.max(4, Math.min(14, Math.round(1 + Math.log10(Math.max(1, amt)) * 3)));   // $5: 4 coins, $100: 7, $1,500: 11, $25k+: 14
     // the coins: from the prize to the bank chip, an arc up and over, staggered across the count
-    const a = cell.getBoundingClientRect(), z = bankEl.getBoundingClientRect();
+    const a = cell.getBoundingClientRect(), z = (pl ? pl.querySelector('.s4c-ic') : bankEl).getBoundingClientRect();
     layer = document.createElement('div'); layer.className = 's4c-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
     const x0 = a.left + a.width / 2, y0 = a.top + a.height * .45, x1 = z.left + z.width / 2, y1 = z.top + z.height / 2;
-    let landed = 0; const fly = dur - 520;
+    let landed = 0; const fly = dur - 520;   // (the pill's slide-in runs during the 350 ms lead and the first coin's flight)
     cell.classList.add('s4c-run');
     for (let i = 0; i < n; i++) { const at = Math.round(i * (fly / Math.max(1, n - 1)));
       timers.push(setTimeout(() => { if (done) return; const c = document.createElement('i'); c.className = 's4c-coin'; layer.appendChild(c);
@@ -71,7 +78,7 @@
           { transform: `translate(${mx - 9}px,${my - 9}px) scale(1.15) rotate(${sp / 2}deg)`, opacity: 1, offset: .45 },
           { transform: `translate(${x1 - 9}px,${y1 - 9}px) scale(.6) rotate(${sp}deg)`, opacity: .9 }], { duration: 520, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' });
         k.onfinish = () => { c.remove(); if (done) return; landed++; SFX.clink(landed); if (landed === 1 || landed % 3 === 0) buzz(6);
-          bankEl.classList.remove('s4c-hit'); void bankEl.offsetWidth; bankEl.classList.add('s4c-hit'); };
+          bump.classList.remove('s4c-hit'); void bump.offsetWidth; bump.classList.add('s4c-hit'); };
       }, at)); }
     // the numbers: the prize counts up, the bank follows the coins (it reaches the total as the last coin lands)
     const t0 = performance.now();
