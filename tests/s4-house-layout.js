@@ -26,6 +26,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (g1.inR < 0 || g1.inL < 0 || g1.slide || !g1.mk) fail.push('trophy unit inside by a pan, markers in the room ' + JSON.stringify(g1));
     await p.setViewportSize({ width: 430, height: 932 }); await p.waitForTimeout(700); out.g430 = await geo(); if (out.g430.inR < 0 || !out.g430.mk) fail.push('430 ' + JSON.stringify(out.g430));
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700); const g2 = out.g390b = await geo(); if (g2.pan !== g1.pan || g2.slide !== g1.slide) fail.push('390 -> 430 -> 390 pan drifted ' + JSON.stringify([g1, g2]));
+    // Director P2s: the whole card wall opens the binder (a tap away from the marker), and a card that replaces a print glows once
+    out.wall = await p.evaluate(async () => { let hit = 0; const o = TC_API.binder; TC_API.binder = () => { hit++; }; const w = document.querySelector('#rbApp .s4hh-hit[data-hh="cards"]'); if (!w) { TC_API.binder = o; return { w: 0 }; }
+      const r = w.getBoundingClientRect(), x = r.left + r.width * .2, y = r.top + r.height * .8, e = document.elementFromPoint(x, y), top = e && e.closest('[data-hh]');
+      if (top) top.click(); await new Promise(res => setTimeout(res, 400)); TC_API.binder = o; return { w: 1, top: top ? top.className : (e && e.className), hit }; });
+    if (!out.wall.w || out.wall.hit !== 1) fail.push('card wall tap ' + JSON.stringify(out.wall));
+    out.glow = await p.evaluate(async () => { const o = window.__s4hhCards; try { localStorage.setItem('tops_s4hh_cards', '0'); } catch (e) {} window.__s4hhCards = () => [{ id: 'kev' }]; TOPS_RB.render(); await new Promise(r => setTimeout(r, 900));
+      const a = document.querySelectorAll('#rbApp .s4hs-kart.nw').length, pr = document.querySelectorAll('#rbApp .s4hs-kart.pr').length; TOPS_RB.render(); await new Promise(r => setTimeout(r, 600)); const b = document.querySelectorAll('#rbApp .s4hs-kart.nw').length; window.__s4hhCards = o; TOPS_RB.render(); return { a, pr, b }; });
+    if (out.glow.a !== 1 || out.glow.pr !== 5 || out.glow.b !== 0) fail.push('new card glow once ' + JSON.stringify(out.glow));
     // the room's own frames: 'Basic black', and the shop's twin (same kit picture) isn't sold
     out.frames = await p.evaluate(() => { document.querySelector('.s4hh-strip .rn').click(); const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="display"]').click(); const x = S.querySelector('.sl [data-sl="cards"]'); if (x) x.click();
       const own = S.querySelector('.hs-tl.own'), ids = [...S.querySelectorAll('.hs-tl[data-it]')].map(t => t.getAttribute('data-it')).filter(Boolean), C = TOPS_HSLOT.catalogue();
