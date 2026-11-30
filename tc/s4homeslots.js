@@ -286,7 +286,8 @@
      room is taller there, so it shows ~.21-.79). First the whole room pans (the plate's spare width either side of the cover crop, so
      nothing moves against the wall), then, only if that isn't enough, the trophy unit / wall deco slide back inside as before (and the
      shelf marker with them). Runs after a draw and on resize, in the hub only. */
-  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); if (stg) stg.style.removeProperty('--hs-pan');
+  function fitKit() { const room = document.querySelector('#rbApp .s4hh-room.in'); if (!room) return; if (room.classList.contains('cz') && SH) { frameRoom(); return; }   /* customising: the slot framing owns the pan */
+    const stg = room.querySelector('.s4hh-stage'); if (stg) { stg.style.transition = 'none'; stg.style.removeProperty('--hs-pan'); requestAnimationFrame(() => requestAnimationFrame(() => { stg.style.transition = ''; })); }   /* measured and set at once: no transition mid-measure */
     const R0 = room.getBoundingClientRect(), M = 6, span = g => { let r = null; g.querySelectorAll('img').forEach(i => { const b = i.getBoundingClientRect(); if (!b.width) return; r = r ? { l: Math.min(r.l, b.left), r: Math.max(r.r, b.right) } : { l: b.left, r: b.right }; }); return r; };
     const gs = [...room.querySelectorAll('.s4hs-grp')]; gs.forEach(g => { g.style.transform = ''; });
     let need = 0; gs.forEach(g => { const r = span(g); if (r && r.r > R0.right - M) need = Math.min(need, R0.right - M - r.r); });
@@ -323,7 +324,8 @@
     const it = SEL.pick ? itemOf(SEL.pick) : null, s = SEL.pick === undefined ? null : state(it), sp = spendable();
     const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
     const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
-    const line = `<p class="hs-ln">${pv ? `<b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span>` : '<span></span>'}<small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
+    /* previewing: just the item's name (Hayden 18:30: 'Charcoal weave r...' truncated); otherwise what you can spend */
+    const line = pv ? `<p class="hs-ln pvl"><b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}</span></p>` : `<p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
     return line + act(it, s, sp, B);
   }
   function act(it, s, sp, B) {
@@ -339,13 +341,47 @@
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
     const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
-    return `<div class="gp" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
-      <div class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+    /* Hayden 18:30: a shorter sheet, so the room keeps its height. One chip row: the groups, with the open group's slots inline after it
+       (a one-slot group like Lighting shows none) */
+    const sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === SEL.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
+    return `<div class="gp one" role="tablist" aria-label="Groups">${GG.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>${x[0] === g[0] ? sls : ''}`).join('')}</div>
       <div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`;
   }
   let SH = null;
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); }
+    { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); frameRoom(); }
+  /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
+     The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
+     sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
+     Bands are fractions of the plate from Director's anchors. Undone on close (fitKit pans the room back). */
+  function bandOf(sl) { const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
+    if (!st) return /^(rug|oche|plant_floor)$/.test(sl) ? floor : wall;
+    const y = (a, d) => [Math.max(0, a - d), Math.min(1, a + d)], kl = sl === 'light' ? kitOf(eq, 'light') : null;
+    if (sl === 'rug' && st.rug) return [st.rug.y - .16, Math.min(1, st.rug.y + .1)];
+    if (sl === 'oche' && st.oche) return [st.oche.y - .16, Math.min(1, st.oche.y + .08)];
+    if (sl === 'plant_floor' && st.plant_floor) return [st.plant_floor.y - (st.plant_floor.max_h || .34) - .03, Math.min(1, st.plant_floor.y + .05)];
+    if (sl === 'light' && kl && kl[1].mount === 'floor' && st.plant_floor) return [st.plant_floor.y - .45, Math.min(1, st.plant_floor.y + .05)];
+    if ((sl === 'board' || sl === 'surround') && st.board) return y(st.board.y, Math.max(.16, st.board.d * .75));
+    if (sl === 'cards' && st.cards) return [Math.min(...st.cards.rows) - .1, Math.max(...st.cards.rows) + .1];
+    if (sl === 'trophy' && st.trophy) { const U = unitBox(st, 'trophy', (kitOf(eq, 'trophy') || [0, KIT.lib.trophy_timber_shelf])[1]); return [U.y0 - .05, U.y0 + U.h + .05]; }
+    if (sl === 'deco' && st.deco) return y(st.deco.y, .1);
+    if (sl === 'plant_shelf' && st.plant_shelf) return [st.plant_shelf.y - (st.plant_shelf.max_h || .17) - .03, st.plant_shelf.y + .05];
+    if (sl === 'light' && st.light) return [.05, Math.max(st.board ? st.board.y + .12 : .5, .45)];
+    return wall; }
+  function bandX(sl) { const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
+    if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
+  function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
+    if (!SH || SEL.tab === 'rn') { unframe(); return; }
+    const bx = SH.querySelector('.bx'); if (!bx) return; room.classList.add('cz'); ['--hs-pan', '--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v));
+    const R = room.getBoundingClientRect(), sw = stg.offsetWidth, sh = stg.offsetHeight, S0 = { width: sw, height: sh, left: R.left + R.width / 2 - sw / 2, top: R.top + R.height / 2 - sh / 2 } /* untransformed (a transition may be running) */, top = Math.max(R.top, 0), bot = Math.min(R.bottom, bx.getBoundingClientRect().top), Hv = bot - top; if (Hv < 40) return;
+    const [b0, b1] = bandOf(SEL.slot), bm = (b0 + b1) / 2, kmin = Math.max(R.width / S0.width, Hv / S0.height);
+    const k = Math.max(kmin, Math.min(1, Hv * .92 / Math.max(1, (b1 - b0) * S0.height))), W = S0.width * k, Hh = S0.height * k, cx = S0.left + S0.width / 2, cy = S0.top + S0.height / 2;
+    let ty = (top + Hv / 2) - (cy - Hh / 2) - bm * Hh; ty = Math.min(ty, top - (cy - Hh / 2)); ty = Math.max(ty, bot - (cy + Hh / 2));   /* the plate always covers the window */
+    let tx = (R.left + R.width / 2) - (cx - W / 2) - bandX(SEL.slot) * W; tx = Math.min(tx, R.left - (cx - W / 2)); tx = Math.max(tx, R.right - (cx + W / 2));
+    stg.style.setProperty('--hs-pan', tx.toFixed(1) + 'px'); stg.style.setProperty('--hs-cy', ty.toFixed(1) + 'px'); if (k < .999) stg.style.setProperty('--hs-cz', k.toFixed(4)); }
+  function unframe() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const stg = room.querySelector('.s4hh-stage'); room.classList.remove('cz');
+    if (stg) ['--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v)); try { fitKit(); } catch (e) {} }
   // the sheet sits under the room; on a short phone it may rise over the room's floor (never above 60% of the room) so the button stays on screen
   function fit() { if (!SH) return; const room = document.querySelector('#rbApp .s4hh-room'), bx = SH.querySelector('.bx'); if (!room || !bx) return; const R = room.getBoundingClientRect();
     SH.style.setProperty('--top', '0px'); const need = bx.scrollHeight; const top = Math.max(R.top + R.height * .6, Math.min(R.bottom, innerHeight - need)); SH.style.setProperty('--top', Math.round(Math.max(100, top)) + 'px'); }
@@ -357,7 +393,7 @@
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
     d.innerHTML = `<div class="bx"><div class="tb" role="tablist"><button type="button" role="tab" data-tb="cz">Customise</button><button type="button" role="tab" data-tb="rn">Renovation</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
     app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
-    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {

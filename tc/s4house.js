@@ -240,3 +240,18 @@
   window.__s4hhCards = () => { try { return cardsOwned(); } catch (e) { return []; } };
   window.TOPS_S4HOUSE = { on: true, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
 })();
+/* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
+   the creator keeps save.name = 'You' (the creator's default), while the signed-in account has the real one. Season 4: when the save's
+   name is empty or 'You' and the account has a name, the save takes the account's first name (as the game's own netUserName gives it), once;
+   every screen reads save.name, so they all follow. A name the player typed is never touched. */
+(function () {
+  'use strict';
+  if (!window.TOPS_S4FLAG) return;
+  const blank = n => !n || /^\s*you\s*$/i.test(String(n));
+  function adopt() { try { if (typeof save === 'undefined' || !save || !blank(save.name)) return true;
+      const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false;
+      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
+      try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }
+  let n = 0; const iv = setInterval(() => { if (adopt() || ++n > 90) clearInterval(iv); }, 2000);   /* the account signs in after boot: check for 3 minutes */
+  window.TOPS_S4NAME = { adopt };
+})();
