@@ -119,11 +119,16 @@
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
     if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
-    const spend = Math.floor(c.bank) - r.rs;
-    if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
+    // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
+    const g = gateOf(c, x); if (g && !(opt && opt.fix)) return { ok: false, needsFix: g.id, fixPrice: g.price, why: g.n + ' first (' + money(g.price) + ')' };
+    const price = x.price + (g ? g.price : 0), spend = Math.floor(c.bank) - r.rs;
+    if (spend < price) return { ok: false, short: true, need: price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
+    if (g) { const f = H().repair(c, g.id, opt); if (!f.ok) return f; }
+    if (spend - (g ? g.price : 0) < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= x.price; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
-    return { ok: true, charged: x.price, equipped: x.id, bank: c.bank }; }
+    return { ok: true, charged: price, fixed: g ? g.id : undefined, equipped: x.id, bank: c.bank }; }
+  function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
     put(h, x); return { ok: true, equipped: x.id }; }
@@ -136,7 +141,7 @@
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: on(h, C.slot),
       items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
-          canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price, why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
+          fix: o ? null : (g => g ? { id: g.id, n: g.n, price: g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price + ((!o && gateOf(c, x)) ? gateOf(c, x).price : 0), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
   const scene = c => { const h = stateOf(c); return Object.fromEntries(ALLSLOTS.map(s => { const x = BY[on(h, s)]; return [s, (x && hasArt(x) ? x : BY[DEFAULT[s]]).asset]; })); };   // art pulled: the default shows, ownership kept
   // a reward item (a card set's prize): owned for free, once; never sold

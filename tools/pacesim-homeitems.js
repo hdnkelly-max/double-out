@@ -12,10 +12,11 @@ for (const mode of ['reno', 'bal', 'cos']) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hpace-')), outF = path.join(tmp, 'r.json');
   fs.writeFileSync(path.join(tmp, 'model.js'), `const base = require(${JSON.stringify(path.join(dir, 'tools/pacesim-s4-model.js'))}); const H = require(${JSON.stringify(path.join(dir, 'tc/home.js'))}), I = require(${JSON.stringify(path.join(dir, 'tc/homeitems.js'))});
 let C = null; const fs = require('fs'); const R = {}; let last = null; const MODE = ${JSON.stringify(mode)};
-module.exports = Object.assign({}, base, { playerAvg: (p, st) => { const k = st.c; if (!C) { C = require(${JSON.stringify(path.join(dir, 'tc/circuit.js'))}); C.setS4(true); H.useCircuit(C); I.useHome(H); I.setArt(I.ITEMS.map(x => x.id)); }
+module.exports = Object.assign({}, base, { playerAvg: (p, st) => { const k = st.c; if (!C) { C = require(${JSON.stringify(path.join(dir, 'tc/circuit.js'))}); C.setS4(true); H.useCircuit(C); I.useHome(H); I.setArt(I.ITEMS.map(x => x.id)); H.setRepairArt && H.setRepairArt(Object.fromEntries(Object.entries(H.REPAIRS).map(([s, L]) => [s, { classic: L.map(x => x[0]) }]))); }
   if (k !== last) { last = k; (R[p.name] = R[p.name] || []).push({ stages: {}, items: {}, spent: 0 }); } const run = R[p.name][R[p.name].length - 1];
   const c = { get bank() { return k.bank; }, set bank(v) { k.bank = v; }, circuit: k, get home() { return k.home; }, set home(v) { k.home = v; } };
-  const item = cap => { const v = I.view(c); const all = [].concat(...v.cats.map(x => x.items)).filter(x => x.canBuy && x.price > 0 && x.price <= cap).sort((a, b) => a.price - b.price); if (!all.length) return false; const r = I.buy(c, all[0].id); if (r.ok) run.spent += r.charged; return r.ok; };
+  const item = cap => { if (H.repairs) { const j = H.repairs(c).filter(x => x.canBuy && x.price <= cap)[0]; if (j) { const r = H.repair(c, j.id); if (r.ok) { run.spent += r.charged; run.rep = (run.rep || 0) + 1; return true; } } }
+    const v = I.view(c); const all = [].concat(...v.cats.map(x => x.items)).filter(x => x.canBuy && x.price > 0 && x.price <= cap).sort((a, b) => a.price - b.price); if (!all.length) return false; const r = I.buy(c, all[0].id, { fix: true }); if (r.ok) run.spent += r.charged; return r.ok; };
   const stage = () => { const r = H.renovate(c); if (r.ok) run.stages[c.home.tier] = k.week; return r.ok; };
   for (let g = 0; g < 4; g++) { const sp = I.view(c).spendable;
     if (MODE === 'cos') { if (item(Infinity)) continue; if (stage()) continue; break; }
