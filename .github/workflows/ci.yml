@@ -61,6 +61,10 @@ jobs:
         shard: ${{ fromJSON(needs.pick.outputs.shards) }}
     name: fast ${{ matrix.shard.n }} (${{ matrix.shard.tests }})
     defaults: { run: { shell: bash } }   # the Playwright image's default shell is sh
+    # S4 launch (Career): the database tests run against a throwaway Postgres 16 here (never Supabase); they FAIL, not skip, without it
+    services:
+      postgres: { image: 'postgres:17', env: { POSTGRES_HOST_AUTH_METHOD: trust }, options: '--health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12' }
+    env: { TOPS_PG: 'postgres://postgres@postgres:5432/postgres' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -68,7 +72,7 @@ jobs:
       - name: Install three + the matching Playwright package (Chromium is in the image)
         run: |
           git config --global --add safe.directory '*'
-          npm i --no-save three@0.128.0 playwright@1.48.2 >/dev/null
+          npm i --no-save three@0.128.0 playwright@1.48.2 pg@8.13.1 >/dev/null
       - name: Build (tests/setup.sh)
         run: bash tests/setup.sh
       - name: Run ${{ matrix.shard.tests }}

@@ -94,7 +94,7 @@ function gainAt(v){return Math.max(2,Math.min(6,Math.round((100-v)/9)));}
 /* S4 Slice 2 (Producer 29 Nov; Hayden's rule: money buys prestige and looks, never stats). Behind ?s4=1 until launch (sticky like ?s3=1,
    ?s4=0 turns it off): kit (barrel, shaft, flight, point, case, coach) adds no stat points, so your throw depends on your own levels only.
    The timing window is retuned for it (CAR-TUNE scales, sim before ship). Off: exactly 4.32. */
-window.TOPS_S4FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0')localStorage.setItem('tops_s4',q);return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}})();
+window.TOPS_S4FLAG=window.TOPS_LAUNCH?TOPS_LAUNCH.s4:(()=>{try{const q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0')localStorage.setItem('tops_s4',q);return localStorage.getItem('tops_s4')==='1';}catch(e){return false;}})();
 /* Q&D 30 Nov (Producer): an in-game "Season 4 preview" switch in the hub menu's tester rows. The home-screen app can't take ?s4=1, and an
    in-app browser can't do Google sign-in. Sets tops_s4 (the same key ?s4= sets), saves, and reloads without any ?s4= in the address (else
    the address would set it straight back). Classic sheet: with the other Test rows. Season 4 sheet: its own visible row (tester rows are
@@ -114,7 +114,7 @@ window.TOPS_S4FLAG=(()=>{try{const q=new URLSearchParams(location.search).get('s
   try{localStorage.setItem('tops_s4',to);if(localStorage.getItem('tops_s4')!==to)throw 0;}catch(e){fail('Couldn’t switch on this device. Nothing changed.');return;}try{sessionStorage.setItem('tops_s4',to);}catch(e){}/* tc/s4boot.html keeps a session copy too */
   let u=location.pathname;try{const q=new URLSearchParams(location.search);q.delete('s4');const qs=q.toString();u+=(qs?'?'+qs:'')+location.hash;}catch(e){}
   location.replace(u);};
- const add=()=>{const h=document.getElementById('rbMenuSheet');if(!h||h.querySelector('[data-'+ID+']'))return;const v=on();const b=document.createElement('button');b.type='button';b.setAttribute('data-'+ID,'1');b.setAttribute('role','switch');b.setAttribute('aria-checked',v?'true':'false');
+ const add=()=>{if(window.TOPS_LAUNCH)return;/* the launch decides the season; no tester switch once it's on */const h=document.getElementById('rbMenuSheet');if(!h||h.querySelector('[data-'+ID+']'))return;const v=on();const b=document.createElement('button');b.type='button';b.setAttribute('data-'+ID,'1');b.setAttribute('role','switch');b.setAttribute('aria-checked',v?'true':'false');
   const rows=h.querySelector('.s4r-rows');
   if(rows){b.className='s4r-row';b.innerHTML='<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg></span><span class="tx"><b>Season 4 preview</b><small>On for testers. Tap to switch off (reloads)</small></span><span class="ch">›</span>';rows.appendChild(b);}
   else{b.textContent='Test: Season 4 preview: '+(v?'on':'off')+' (reloads)';b.style.cssText='min-height:44px;font-size:13px;font-weight:600;color:var(--ink3,#a0a6a3);justify-content:flex-start;text-align:left';h.appendChild(b);}

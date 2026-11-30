@@ -3,7 +3,10 @@
  made mid-page, was never dressed at all). Now the S4 flag is read here, before anything paints: the URL wins (so ?s4=1 works even where
  storage is blocked, e.g. some in-app browsers), then the saved flag. html.s4 gives the loader its Season 4 look from the first frame and keeps
  any screen that isn't dressed yet out of sight (see the style below); a safety release shows them anyway if a dress never arrives. */
-(function(){var d=document.documentElement,on=false;try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
+(function(){var d=document.documentElement,on=false;
+ /* S4 LAUNCH (Career): once the launch is on (tc/launch.js, which build.js puts just before this), its one decision wins: Season 4 for a normal
+    open, the Season 3 archive for ?s4=0 and in the maintenance build. Without the launch (TOPS_LAUNCH null) the ?s4 / tops_s4 rule below runs as before. */
+ if(window.TOPS_LAUNCH){if(!window.TOPS_LAUNCH.s4)return;on=true;}else try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
  else{var l=null;try{l=localStorage.getItem('tops_s4');}catch(e){}if(l!==null)on=l==='1';else try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}/* Q&D: a saved '0' (the in-game switch) is off; the session copy only stands in when storage holds nothing (blocked storage) */
  if(!on)return;d.classList.add('s4');window.TOPS_S4BOOT=1;
  /* while a screen is up but not yet in its Season 4 dress, the Season 4 loader stays over it (html.s4-wait); only if a dress never

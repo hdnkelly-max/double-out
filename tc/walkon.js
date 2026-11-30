@@ -10,7 +10,7 @@
 //     closes and the screen plays the song's style track instead (tools/music/walkons.py, ours), named as that track, never
 //     as the song. Nothing here inspects, skips or mutes an ad: we just don't play the video.
 // Needs tc/music.js (the venue tracks) for the house-track pick. Nothing here runs on a throw frame.
-window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+window.TOPS_S4FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
 (function () {
   'use strict';
   if (!window.TOPS_S4FLAG) return;

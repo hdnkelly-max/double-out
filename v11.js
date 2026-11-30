@@ -220,7 +220,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
 <style>.v11diff{margin:0 8px 0 auto;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid rgba(214,178,94,.5);background:rgba(14,16,20,.6);color:#e9d9a8;cursor:pointer}</style>
 <script>
 // ===== v1.56 versioned cloud saves: an older device can never overwrite newer progress =====
-(function(){if(typeof cloudPush!=='function'||typeof NET==='undefined')return;
+(function(){if(typeof cloudPush!=='function'||typeof NET==='undefined'||(window.TOPS_LAUNCH&&TOPS_LAUNCH.s4))return;/* S4 launch: tc/rollover.js is the save layer */
  let DEV='';try{DEV=localStorage.getItem('tops-dev')||'';if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('tops-dev',DEV);}}catch(e){DEV='d'+Math.random().toString(36).slice(2,10);}
  const _ps=persist;persist=function(){try{save.sv=(save.sv||0)+1;save.dev=DEV;}catch(e){}return _ps.apply(this,arguments);};
  const busy=()=>typeof S!=='undefined'&&S&&!S.done;

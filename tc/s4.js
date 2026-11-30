@@ -438,7 +438,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   // out along the arm (the smallest stretch that reaches, k <= 2.4; most of the arm is hidden behind the head). Two-bone IK, elbows out.
   // TOPS_LIFT2H_CER=0 turns it off (Engine's one-hand hoist); C.l2.reset() puts the bones back (done in finish()).
   API.l2 = () => (CER && CER.l2 && CER.l2.last) || null;
-  const L2ON = (() => { try { return localStorage.getItem('tops_s4') === '1' && window.TOPS_LIFT2H_CER !== 0; } catch (e) { return false; } })();
+  const L2ON = (() => { try { return (window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : localStorage.getItem('tops_s4') === '1') && window.TOPS_LIFT2H_CER !== 0; } catch (e) { return false; } })();   // the launch decision wins (Career)
   const L2HAIR = { quiff: .06, spiky: .09, mohawk: .09, swept: .04, short: .03, curly: .05, buzz: .015, bald: .01, horseshoe: .01, mullet: .03, ponytail: .03, bun: .08 };
   function l2Half(tr) {   // the plinth half-width (trophy units): widest point of the bottom 8% of the trophy
     if (tr.userData.l2half) return tr.userData.l2half; const h = tr.userData.h || .3, v = new T.Vector3(); let m = 0; tr.updateMatrixWorld(true); const inv = new T.Matrix4().copy(tr.matrixWorld).invert();
