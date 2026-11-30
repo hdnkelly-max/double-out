@@ -70,6 +70,10 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.t0 = await p.evaluate(() => { const e = document.getElementById('s4Ent'), r = e && e.getBoundingClientRect(); return { on: TOPS_WALKON_API.state().on, rect: r && [r.top | 0, r.bottom | 0, r.width | 0], vis: !!e && getComputedStyle(e).visibility, walking: document.body.classList.contains('tc-walking'), scr: e && e.querySelector('.scr').offsetHeight }; });
     if (!o.t0.on || o.t0.vis !== 'visible') fail.push('W: no entrance screen at the start of a Club match: ' + JSON.stringify(o.t0));
     if (o.t0.rect && o.t0.rect[1] > 844 * .52) fail.push('W: the entrance screen reaches down over the player view: ' + JSON.stringify(o.t0.rect));
+    await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(150);   /* the tc walk-out at 360 x 740: the bottom stays on the 52% line (Experience 7692e05: was 411 vs 385) */
+    o.walk = await p.evaluate(() => { document.body.classList.add('tc-walking'); const e = document.getElementById('s4Ent'), r = e && e.getBoundingClientRect(); document.body.classList.remove('tc-walking'); return r ? [r.top | 0, Math.round(r.bottom)] : null; });
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(150);
+    if (!o.walk || o.walk[1] > Math.round(740 * .52)) fail.push('W: in the walk-out at 360 x 740 the entrance reaches past 52%: ' + JSON.stringify(o.walk));
     if (o.t0.scr < 200) fail.push('W: the video area is under 200 px tall: ' + o.t0.scr);
     for (let i = 0; i < 60; i++) { const r = await p.evaluate(() => { const st = TOPS_WALKON_API.state(); return { ms: st.ms || 0, ok: st.mode === 'style' && !st.paused && st.vol > .05 }; }); if (r.ok || r.ms > 9000) break; await p.waitForTimeout(200); }
     o.t1 = await p.evaluate(() => { const st = TOPS_WALKON_API.state(), e = document.getElementById('s4Ent'), ban = document.querySelector('#tcWalk .tc-wk-ban span'); return Object.assign(st, { text: e && e.textContent, ifr: !!(e && e.querySelector('iframe')), banner: ban && ban.textContent }); });

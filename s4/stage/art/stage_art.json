@@ -1,0 +1,203 @@
+{
+ "plates": {
+  "walkon_pub": {
+   "file": "walkon_pub.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     0.5,
+     0.62
+    ]
+   ],
+   "regulars": [
+    [
+     0.16,
+     0.72
+    ],
+    [
+     0.69,
+     0.68
+    ],
+    [
+     0.8,
+     0.76
+    ],
+    [
+     0.06,
+     1.0
+    ],
+    [
+     0.92,
+     1.0
+    ]
+   ],
+   "board": [
+    0.46,
+    0.29
+   ]
+  },
+  "walkway_palace": {
+   "file": "walkway_palace.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "player_path": [
+    [
+     0.62,
+     0.6
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "stands_left": [
+    [
+     0,
+     0.42
+    ],
+    [
+     0.34,
+     0.58
+    ]
+   ],
+   "stands_right": [
+    [
+     0.66,
+     0.42
+    ],
+    [
+     1,
+     0.58
+    ]
+   ],
+   "barrier_top": 0.55,
+   "tunnel": [
+    0.62,
+    0.52
+   ]
+  },
+  "stage_palace": {
+   "file": "stage_palace.webp",
+   "size": [
+    1280,
+    853
+   ],
+   "mc_spot": [
+    0.64,
+    0.69
+   ],
+   "oche": [
+    0.47,
+    0.66
+   ],
+   "board": [
+    0.35,
+    0.41
+   ],
+   "front_rows_y": 1.0
+  }
+ },
+ "mc": {
+  "atlas": "mc.webp",
+  "size": [
+   1024,
+   512
+  ],
+  "poses": {
+   "mc_announce": {
+    "px": [
+     0,
+     0,
+     222,
+     360
+    ],
+    "uv": [
+     0.0,
+     0.29688,
+     0.1084,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_introduce": {
+    "px": [
+     228,
+     0,
+     270,
+     360
+    ],
+    "uv": [
+     0.11133,
+     0.29688,
+     0.13184,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_card": {
+    "px": [
+     504,
+     0,
+     165,
+     360
+    ],
+    "uv": [
+     0.24609,
+     0.29688,
+     0.08057,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   },
+   "mc_celebrate": {
+    "px": [
+     675,
+     0,
+     239,
+     360
+    ],
+    "uv": [
+     0.32959,
+     0.29688,
+     0.1167,
+     0.70312
+    ],
+    "feet": [
+     0.5,
+     1.0
+    ]
+   }
+  },
+  "use": {
+   "mc_announce": "opening line, \"Ladies and gentlemen\"",
+   "mc_introduce": "player name call as the walk-on starts",
+   "mc_card": "reads the match format",
+   "mc_celebrate": "winner announcement"
+  },
+  "levels": [
+   "regional",
+   "tasman",
+   "tour",
+   "palace"
+  ],
+  "note": "Pub and club have no MC: the barman or club secretary line is text only"
+ }
+}

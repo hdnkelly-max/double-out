@@ -175,7 +175,8 @@ window.TOPS_S4FLAG = (() => { try { const q = new URLSearchParams(location.searc
       + `<div class="row"><span class="mk"><i></i></span><div class="nm"><b>${esc(name)}</b><small></small></div><button type="button" class="sk" aria-label="Skip the walk-on"><b>Skip</b><small>or tap</small></button></div>`
       + `<div class="ft"><span class="nt">♪</span><span class="tx"></span></div><i class="tm"></i></div>`;
     document.body.appendChild(e); head(e, who); setTimeout(() => { if (tok === W.tok) head(e, who); }, 400);
-    requestAnimationFrame(() => requestAnimationFrame(() => { e.classList.add('on'); try { document.body.style.setProperty('--wobH', e.offsetHeight + 'px'); } catch (x) {}
+    const fitH = () => { if (!e.isConnected) { removeEventListener('resize', fitH); return; } try { document.body.style.setProperty('--wobH', e.offsetHeight + 'px'); } catch (x) {} }; addEventListener('resize', fitH);   /* measured on build and on resize (Engine b2f5b41) */
+    requestAnimationFrame(() => requestAnimationFrame(() => { e.classList.add('on'); fitH();
       const tm = e.querySelector('.tm'); if (tm) { tm.style.transitionDuration = W.max + 'ms'; tm.style.width = '0%'; } }));
     e.querySelector('.sk').onclick = ev => { ev.stopPropagation(); walkStop(500, 'skip'); };
     // the foot says what's playing: kind 'yt' (title, artist), 'style' (the stand-in, never the song), 'house' (the venue's own)
