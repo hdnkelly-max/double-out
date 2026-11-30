@@ -31,14 +31,18 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
     if (s.bank !== 120 || s.eq.paint !== 'pa_white' || !s.owned.includes('pa_white')) fail.push('buy the paint ' + JSON.stringify(s));
     // stage-locked: blocked with Career's reason; the bank untouched
     e = await pick('display', 'trophy', 'tr_rack'); if (e) fail.push(e); await p.waitForTimeout(200); s = out.dear = await st(); if (!s.ok || !s.ok.dis || !/stage 2/i.test(s.ok.t) || s.bank !== 120) fail.push('a flat item at the shack is locked ' + JSON.stringify(s.ok));
-    // a short buy through the button
+    // a short buy through the button: off, with the tour money named; nothing charged
+    await p.evaluate(() => { const c = career(); c.bank = TOPS_HOME.reserve(c.circuit) + 10; persist(); }); e = await pick('darts', 'oche', 'oc_mat'); if (e) fail.push(e); await p.waitForTimeout(200); s = out.btnShort = await st();
+    await p.evaluate(() => { const b = document.querySelector('.s4hs-sh [data-buy]'); if (b && !b.disabled) b.click(); }); await p.waitForTimeout(200); const s2 = await st();
+    if (!s.ok || !s.ok.dis || s2.bank !== s.bank || s2.owned.includes('oc_mat')) fail.push('a short buy through the button is off and charges nothing ' + JSON.stringify([s.ok, s.bank, s2.bank]));
+    // the API path too
     const dear = await p.evaluate(() => { const c = career(); c.bank = TOPS_HOME.reserve(c.circuit) + 10; persist(); return TOPS_HOME.buyCosmetic(c, 'su_foam'); });
     const bank2 = await p.evaluate(() => career().bank); out.short = { dear, bank2 };
     if (dear.ok || !dear.short || !/tour money stays/.test(dear.why) || bank2 !== out.cat.rs + 10) fail.push('a $15 item with $10 over the tour money: blocked with the reason, nothing charged ' + JSON.stringify(out.short));
     // Engine's own keys survive Career's save normalising; a reload keeps it all
-    await p.evaluate(() => { career().home.equipped.hub_future = 'x'; persist(); TOPS_HOMEITEMS.stateOf(career()); persist(); });
+    await p.evaluate(() => { const h = career().home; h.equipped.hub_future = 'x'; h.equipped.board = 'board_from_a_newer_version'; persist(); TOPS_HOMEITEMS.stateOf(career()); persist(); });
     await p.reload(); await ready(); await p.waitForTimeout(800); await openHome(null); s = out.reload = await st();
-    if (s.eq.paint !== 'pa_white' || s.eq.hub_future !== 'x' || s.lay.indexOf('paint') < 0) fail.push('reload keeps the paint, the hub\'s keys and draws it ' + JSON.stringify(s));
+    if (s.eq.paint !== 'pa_white' || s.eq.hub_future !== 'x' || s.eq.board !== 'board_from_a_newer_version' || s.lay.indexOf('paint') < 0) fail.push('reload keeps the paint, the hub\'s keys and an unknown board id (drawn as the stage\'s own, no error) and draws it ' + JSON.stringify(s));
   } catch (e) { fail.push('threw ' + e.message); }
   if (pe.length) fail.push('page errors ' + pe.slice(0, 3).join(' | '));
   await b.close(); srv.close(); console.log(JSON.stringify(out).slice(0, 1500)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS s4-homecat-page (Engine\'s hub on Career\'s catalogue)'); process.exit(fail.length ? 1 : 0);

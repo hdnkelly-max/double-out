@@ -25,7 +25,7 @@ const car = (bank, stage, lvl) => { const c = { bank, circuit: C.newCareer({ wee
 let c = car(200); let r = I.buy(c, 'db_ring'); ok(!r.ok && /Not in the shop yet/.test(r.why) && c.bank === 200 && !I.hasArt('db_ring') && I.hasArt('db_fresh'), 'hidden without art: not for sale (Director\'s drawn ones are)', r);
 I.setArt(I.ITEMS.map(x => x.id)); ok(I.view(c).cats.every(k => k.items.length >= 6), 'setArt shows them in the sheet');
 r = I.buy(c, 'db_fresh'); const r2 = I.buy(c, 'db_fresh'); ok(r.ok && r.charged === 25 && r2.ok && r2.already && r2.charged === 0 && c.bank === 175 && c.home.owned.filter(x => x === 'db_fresh').length === 1 && c.home.log.length === 1, 'bought once; a second tap charges nothing', { r, r2, bank: c.bank });
-ok(c.home.equipped.board === 'db_fresh' && I.equip(c, 'db_pub').ok && c.home.equipped.board === 'db_pub' && I.equip(c, 'db_fresh').ok && c.bank === 175, 'equip is free, back and forth');
+ok(I.on(c, 'board') === 'db_fresh' && I.equip(c, 'db_pub').ok && I.on(c, 'board') === 'db_pub' && I.equip(c, 'db_fresh').ok && c.bank === 175, 'equip is free, back and forth');
 ok(!I.equip(c, 'db_pro').ok, 'can\'t equip what you don\'t own');
 // stage, never level
 let pal = car(1e6, 0, 6); r = I.buy(pal, 'db_pro'); ok(!r.ok && r.stage, 'a Palace player in the shack: stage-gated', r);
@@ -35,11 +35,11 @@ c = car(60); r = I.buy(c, 'su_red'); ok(!r.ok && r.short && /tour money stays/.t
 c = car(80); r = I.buy(c, 'su_red', { tonight: 30 }); ok(!r.ok && r.reserve === 30 && /tonight’s entry/.test(r.why), 'the hub\'s tonight cost is kept', r);
 c = car(95); r = I.buy(c, 'su_red', { tonight: 30 }); ok(r.ok && c.bank === 35, '...and it buys with enough above it', r);
 // renovating keeps items; a cloud round trip; migration
-c = car(5000); I.buy(c, 'pl_pothos'); I.buy(c, 'wd_scarf'); const rn = HM.renovate(c); ok(rn.ok && c.home.stage === 1 && c.home.tier === 1 && c.home.owned.includes('pl_pothos') && c.home.equipped.plant_shelf === 'pl_pothos', 'renovating keeps owned and equipped items; stage follows', c.home);
+c = car(5000); I.buy(c, 'pl_pothos'); I.buy(c, 'wd_scarf'); const rn = HM.renovate(c); ok(rn.ok && c.home.stage === 1 && c.home.tier === 1 && c.home.owned.includes('pl_pothos') && I.on(c, 'plant_shelf') === 'pl_pothos', 'renovating keeps owned and equipped items; stage follows', c.home);
 const cloud = JSON.parse(JSON.stringify(c)); I.stateOf(cloud); ok(JSON.stringify(cloud.home) === JSON.stringify(c.home), 'a cloud round trip keeps everything');
 const old = { bank: 10, circuit: C.newCareer({}), home: { tier: 2, items: { board: 1, lighting: 1, cabinet: 1, car: 1 }, log: [{ what: 'Do-up villa' }] } }; I.stateOf(old);
-ok(old.home.stage === 2 && old.home.owned.join() === 'su_cabinet,li_clamp,tr_shelf' && old.home.equipped.surround === 'su_cabinet' && old.home.equipped.light === 'li_clamp' && old.home.equipped.board === 'db_pub' && old.home.items.board === 1 && old.home.log.length === 1 && old.bank === 10, 'migration: the old ladder steps become owned catalogue items, free, equipped; ladder data kept', old.home);
-I.equip(old, 'su_none'); old.home.items.lighting = 2; I.stateOf(old); ok(old.home.owned.includes('li_arm') && old.home.equipped.surround === 'su_none' && old.home.equipped.light === 'li_clamp', 'migration: later ladder steps still land (once), the player\'s choices are never overridden', old.home);
+ok(old.home.stage === 2 && old.home.owned.join() === 'su_cabinet,li_clamp,tr_shelf' && I.on(old, 'surround') === 'su_cabinet' && I.on(old, 'light') === 'li_clamp' && I.on(old, 'board') === 'db_pub' && old.home.items.board === 1 && old.home.log.length === 1 && old.bank === 10, 'migration: the old ladder steps become owned catalogue items, free, equipped; ladder data kept', old.home);
+I.equip(old, 'su_none'); old.home.items.lighting = 2; I.stateOf(old); ok(old.home.owned.includes('li_arm') && I.on(old, 'surround') === 'su_none' && I.on(old, 'light') === 'li_clamp', 'migration: later ladder steps still land (once), the player\'s choices are never overridden', old.home);
 const man = { bank: 0, circuit: C.newCareer({}), home: { tier: 6 } }; I.stateOf(man); const mr = I.buy(man, 'tr_hall');
 ok(man.home.owned.includes('tr_hall') && mr.ok && mr.charged === 0, 'the trophy hall comes with the mansion', { owned: man.home.owned, mr });
 const fresh5 = car(1e6, 5); ok(!I.buy(fresh5, 'tr_hall').ok, 'the trophy hall isn\'t for sale before the mansion');
@@ -48,9 +48,9 @@ I.useHome({ reserveOf: () => { throw new Error('x'); } }); c = car(5000); r = I.
 I.useHome({ reserveOf: () => ({ ok: false, rs: 0 }) }); r = I.buy(c, 'pl_cactus'); ok(!r.ok && c.bank === 5000, 'reserveOf says not ok: no purchase', r);
 I.useHome(HM); c.bank = NaN; r = I.buy(c, 'pl_cactus'); ok(!r.ok && !c.home.owned.length, 'a broken bank: no purchase', r);
 // art pulled: the owned item stays owned, the default shows
-c = car(500); I.buy(c, 'pl_pothos'); I.setArt(['pl_pothos'], false); ok(I.scene(c).plant_shelf === I.BY.pl_noshelf.asset && c.home.owned.includes('pl_pothos') && c.home.equipped.plant_shelf === 'pl_pothos', 'art pulled: the default shows, ownership and the choice kept'); I.setArt(['pl_pothos']);
+c = car(500); I.buy(c, 'pl_pothos'); I.setArt(['pl_pothos'], false); ok(I.scene(c).plant_shelf === I.BY.pl_noshelf.asset && c.home.owned.includes('pl_pothos') && I.on(c, 'plant_shelf') === 'pl_pothos', 'art pulled: the default shows, ownership and the choice kept'); I.setArt(['pl_pothos']);
 const junk = { bank: 0, circuit: C.newCareer({}), home: { tier: 9, owned: ['db_fresh', 'db_fresh', 7, null, 'zz_future'], equipped: { board: 'db_gold', light: 'db_fresh', floor: 'ru_mat', walls: 5 } } }; I.stateOf(junk);
-ok(junk.home.tier === 0 && junk.home.owned.join() === 'db_fresh,zz_future' && junk.home.equipped.board === 'db_pub' && junk.home.equipped.light === 'li_bulb' && junk.home.equipped.rug === 'ru_bare' && junk.home.equipped.paint === 'pa_bare' && !('floor' in junk.home.equipped) && !('walls' in junk.home.equipped), 'junk cleaned: dupes gone, unknown ids kept but never equipped, unowned/mis-slotted equips back to the default', junk.home);
+ok(junk.home.tier === 0 && junk.home.owned.join() === 'db_fresh,zz_future' && I.on(junk, 'board') === 'db_pub' && I.on(junk, 'light') === 'li_bulb' && I.on(junk, 'rug') === 'ru_bare' && I.on(junk, 'paint') === 'pa_bare' && JSON.stringify(junk.home.equipped) === '{}', 'junk cleaned: dupes gone, unknown owned ids kept, unowned/mis-slotted/garbage equips removed (= the stage\'s own)', junk.home);
 const sc = I.scene(c); ok(Object.keys(sc).length === 11 && sc.plant_shelf === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);
 // the economy: what a whole set costs vs the ladder
 const total = I.ITEMS.reduce((a, x) => a + x.price, 0), stages = HM.HOMES.reduce((a, x) => a + x.price, 0); console.error('catalogue total $' + total + ' vs renovation stages $' + stages);

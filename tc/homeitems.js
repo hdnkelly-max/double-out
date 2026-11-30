@@ -74,16 +74,21 @@
   function stateOf(c) { if (!c.home || typeof c.home !== 'object') c.home = {}; const h = c.home;
     const t = Number.isInteger(h.tier) && h.tier >= 0 && h.tier <= 6 ? h.tier : (Number.isInteger(h.stage) && h.stage >= 0 && h.stage <= 6 ? h.stage : 0); h.tier = t; h.stage = t;
     h.owned = Array.isArray(h.owned) ? [...new Set(h.owned.filter(x => typeof x === 'string' && x.length < 40))] : [];
-    // equipped: our slots are checked (owned or the default); any other key (another screen's, a newer version's) is kept as it is
+    /* equipped, the contract shared with Engine's hub (ChatGPT r1): NO KEY = the stage's own look (Director's per-stage default, which gets
+       better with each renovation); a key = an item the player chose. Our slots: an owned item of that slot stays; an included default or a
+       known item that isn't owned (or is in the wrong slot) is removed (= the stage's own); an UNKNOWN id (a newer version's, another
+       screen's) is kept and drawn as the stage's own. Any other key is kept as it is. Career writes this; the hub calls equip/reset/buy. */
     const eq = h.equipped && typeof h.equipped === 'object' && !Array.isArray(h.equipped) ? h.equipped : {}; h.equipped = Object.assign({}, eq);
-    if (eq.walls && !eq.paint) h.equipped.paint = eq.walls; if (eq.floor && !eq.rug) h.equipped.rug = eq.floor; if (eq.shelf && !eq.trophy) h.equipped.trophy = eq.shelf; if (eq.plant && !eq.plant_floor && !eq.plant_shelf && BY[eq.plant]) h.equipped[BY[eq.plant].slot] = eq.plant;   // the first slot names (30 Nov 12:00-13:30 builds)
-    ['walls', 'floor', 'shelf', 'plant'].forEach(k => delete h.equipped[k]);
-    ALLSLOTS.forEach(s => { const id = h.equipped[s], x = BY[id]; h.equipped[s] = x && x.slot === s && (x.included || h.owned.includes(id)) ? id : DEFAULT[s]; });
+    const move = (from, to) => { if (eq[from] != null && h.equipped[to] == null) h.equipped[to] = eq[from]; delete h.equipped[from]; };   // the first slot names (30 Nov 12:00-13:30 builds)
+    move('walls', 'paint'); move('floor', 'rug'); move('shelf', 'trophy'); if (eq.plant != null) { const x = BY[eq.plant]; if (x && h.equipped[x.slot] == null) h.equipped[x.slot] = eq.plant; delete h.equipped.plant; }
+    ALLSLOTS.forEach(s => { const id = h.equipped[s]; if (typeof id !== 'string' || !id || id.length > 40) { delete h.equipped[s]; return; } const x = BY[id]; if (!x) return; if (x.slot !== s || x.included || !h.owned.includes(id)) delete h.equipped[s]; });
     if (!Array.isArray(h.log)) h.log = []; migrate(h);
     ITEMS.forEach(x => { if (x.comes && t >= x.minStage && !h.owned.includes(x.id)) h.owned.push(x.id); });   // comes with the stage
     setPrize(c, h);
     return h; }
   const owns = (h, x) => x.included || h.owned.includes(x.id);
+  const put = (h, x) => { if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
+  const on = (h, s) => { const id = h.equipped[s]; return id != null && BY[id] ? id : DEFAULT[s]; };   // what's on a slot (an unknown id shows the stage's own)
   // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
   // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
   function setPrize(c, h) { try { const C4 = root.TC_CARDS4 || (typeof TC_CARDS4 !== 'undefined' ? TC_CARDS4 : null); if (!C4 || !C4.houseSet || h.owned.includes('wd_setcard')) return;
@@ -94,12 +99,12 @@
   const LEGACY = { board: [null, 'su_cabinet', 'su_led', 'db_stage'], lighting: [null, 'li_clamp', 'li_arm', 'li_truss'], cabinet: [null, 'tr_shelf', 'tr_glass', 'tr_wall', 'tr_hall'] };
   function migrate(h) { const first = !(h.migr >= 1); const it = h.items && typeof h.items === 'object' ? h.items : {};
     Object.entries(LEGACY).forEach(([k, map]) => { const n = Number.isInteger(it[k]) ? Math.min(it[k], map.length - 1) : 0; for (let i = 1; i <= n; i++) if (map[i] && !h.owned.includes(map[i])) h.owned.push(map[i]);
-      const top = map[n]; if (first && top && BY[top]) { const s = BY[top].slot; if (BY[h.equipped[s]] && BY[h.equipped[s]].included) h.equipped[s] = top; } });
+      const top = map[n]; if (first && top && BY[top]) { const s = BY[top].slot; if (h.equipped[s] == null) h.equipped[s] = top; } });
     h.migr = 1; }
   // buy: once, forever; equips it; keeps the tour reserve (and tonight's entry: opt.tonight from the house hub). A second tap on an item you
   // own charges nothing (it equips). Never by career level, only by house stage.
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
-    if (owns(h, x)) { h.equipped[x.slot] = x.id; return { ok: true, already: true, charged: 0, equipped: x.id }; }
+    if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
     if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
@@ -108,19 +113,23 @@
     const spend = Math.floor(c.bank) - r.rs;
     if (spend < x.price) return { ok: false, short: true, need: x.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(x.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) + (r.for === 'tonight' ? ' for tonight’s entry' : ' for your next two trips') };
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
-    c.bank -= x.price; h.owned.push(x.id); h.equipped[x.slot] = x.id; h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
+    c.bank -= x.price; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: x.price, item: x.id });
     return { ok: true, charged: x.price, equipped: x.id, bank: c.bank }; }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
-    h.equipped[x.slot] = x.id; return { ok: true, equipped: x.id }; }
+    put(h, x); return { ok: true, equipped: x.id }; }
+  // reset: the stage's own look on a slot (the hub's 'room's own' tile)
+  function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; delete h.equipped[slot]; return { ok: true }; }
+  // what the player can spend now: the bank less the tour money (and tonight's entry), for the hub's prices and buttons; null = can't tell
+  function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
-    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: h.equipped[C.slot],
+    return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.map(C => ({ cat: C.cat, n: C.n, slot: C.slot, equipped: on(h, C.slot),
       items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
-        return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: h.equipped[x.slot] === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
+        return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= x.price, why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
-  const scene = c => { const h = stateOf(c); return Object.fromEntries(Object.entries(h.equipped).map(([s, id]) => [s, (hasArt(BY[id]) ? BY[id] : BY[DEFAULT[s]]).asset])); };   // art pulled: the default shows, ownership kept
+  const scene = c => { const h = stateOf(c); return Object.fromEntries(ALLSLOTS.map(s => { const x = BY[on(h, s)]; return [s, (x && hasArt(x) ? x : BY[DEFAULT[s]]).asset]; })); };   // art pulled: the default shows, ownership kept
   // a reward item (a card set's prize): owned for free, once; never sold
   function grant(c, id, src) { const h = stateOf(c), x = BY[id]; if (!x || !x.reward) return { ok: false, why: 'Not a reward item' }; if (h.owned.includes(id)) return { ok: true, already: true };
     h.owned.push(id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: 0, item: id, from: src || 'reward' }); return { ok: true, granted: id }; }
@@ -131,8 +140,9 @@
     category: x.cat, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
-  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, homecat, buyCosmetic, stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
+  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
-    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { root.TOPS_HOME.buyCosmetic = buyCosmetic; } catch (e) {} }
+    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
 })(this);
