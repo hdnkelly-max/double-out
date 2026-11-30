@@ -15,3 +15,4 @@ library.json `st_*`, all `starter: true`, sprites in `lib/st_*.webp`:
 | paint | paint (colour, not a sprite) | Career picks a cheap "leftover tin" colour; `lib/st_pt_tin_icon.png` is its shop icon |
 Same compose rules as the other items (no new code). Sheets: `sheets/starter-items-kit.jpg` (all 9 in the shack and flat), `sheets/starter-items-sprites.jpg`.
 - r2 (ChatGPT 8.6 KEEP, P1s fixed): mat 24% narrower with a finer weave (new library key `w_scale` .76 on oche/rug items; compose.py reads it); flight sign recut to a real dart-flight silhouette with a centre fold and shaft stub. Renamed 'Painted Dart Flight'.
+- r3 polish: clip-frame glass glare at 45% so empty frames read as glass, not metal panels (QA P2).
