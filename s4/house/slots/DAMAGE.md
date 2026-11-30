@@ -1,4 +1,4 @@
-# Run-down houses: repair jobs (Hayden 30 Nov 18:49)
+# Run-down houses: repair jobs (Hayden 30 Nov 18:49) · ChatGPT 8.8 SHIP
 
 Hayden: each house starts run-down and you pay to fix it before furniture goes in.
 
@@ -26,13 +26,18 @@ Hayden: each house starts run-down and you pay to fix it before furniture goes i
 
 Career's job list and prices: reconcile when they're posted. The ids above are placeholders Career can rename.
 
-## Stages 2–4
-The same sprites, with fewer and lighter jobs per stage:
-- **Stage 2:** rubbish, walls and cobwebs.
-- **Stage 3:** walls and grime.
-- **Stage 4:** one cosmetic job.
+## Stages 2–4 (in `damage_jobs.json`)
+The same sprites, with fewer and lighter jobs per stage. Sheet: `sheets/rundown-stages-1-4.jpg`.
+- **Stage 2** (4 jobs): grime at 65%, walls, rubbish, cobwebs.
+- **Stage 3** (3 jobs): grime at 40%, walls, unpack the boxes.
+- **Stage 4** (2 jobs): unpack the boxes, touch up the paint.
 
-Manifests follow once the stage 1 look is approved.
+## Drawing rules (from the ChatGPT P2s; `tools/damage.py`)
+- **Peel patches:** tone-matched to the wall under them (about 80% of the wall's average colour, shaded by the patch's own light), edge blurred 1.6 px, 88% alpha.
+- **Window boards:** a soft drop shadow (offset 6, 9 px; blur 5; 55% alpha).
+- **Grime:** sits in the corners and edges only, not over the whole room.
+- **Repeats:** mirror and rescale any repeated rubbish or box sprite (`flip: 1`).
+- **To do (next image batch):** the roof hole becomes bent, rusted tin, not crumbling plaster.
 
 ## Known limit
 The shack plate itself is painted run-down: rusty tin patches, a drip, a bucket. "Fully fixed" therefore still looks rough in places. The stage 1 style options (Kiwi bach, Garage man cave, rendering now) will give a clean fixed-up base.
