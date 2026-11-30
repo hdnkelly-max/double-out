@@ -11,7 +11,7 @@
   /* Producer 10:05: ONE graphic per event. The game's own old callouts for the same event (the #callout '180' / 'Game shot' text, core.js' maximum
      text, v10's CHECKOUT card #coCard, which draws 3.2 s from the leg-winning dart) are hidden for as long as the new moment's event is on screen
      (body.s4sup); they used to show through under the moment, or come back after a short one. */
-  let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
+  let coAt = -1e9; let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
   // sparks on fixed angles (no randomness): 26 around the circle, every third one bigger and further
   const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + (i % 2) * .11, r = 30 + (i % 3) * 9 + (i % 5) * 2; return [Math.cos(a) * r, Math.sin(a) * r * .9, i % 3 === 0]; });
   /* Producer 20:41: nothing may overlap the HR chip or the camera frame. The moment is laid out from the screen as it is: the number in the
@@ -34,7 +34,9 @@
   function afterMoment() { hold = false; hud(true); if (PILL()) return; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { window.achToast.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }   /* through the gate again: a moment that started meanwhile holds them */
   function hud(on) { try { const c = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260);
     const el = c || document.getElementById('hr'); if (el) el.classList.toggle('mx-hide', !on); } catch (e) {} }
-  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null; if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
+  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null;
+      /* the 'The Big Fish · Check out 170' achievement toast repeats the number the checkout moment (or the match-win line) just showed: the unlock still counts, the second display doesn't draw */
+      try { if ((performance.now() - coAt < 5000 || matchWon()) && /check ?out|big fish/i.test(JSON.stringify(arguments[0]).slice(0, 400))) return; } catch (e) {} if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
   function moment(who, mine, big) {
     try {
       if (live) { live.remove(); live = null; }
@@ -66,7 +68,7 @@
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400);
+      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
@@ -134,7 +136,7 @@
   /* ONE checkout number on a winning double (Producer 12:49). The old game drew it twice: the 'Game shot' callout's 'N checkout' line and v10's CHECKOUT
      card, and a match win added Big Stage's cut. Now: 100+ leg out = the new moment alone (above); a smaller leg out = the CHECKOUT card alone (the caller still
      says 'Game shot'); a match win = the 'Game shot, and the match · N out' line alone; under Big Stage's winner cut, neither. */
-  const matchWon = () => { try { return !!(S && S.p && !S.sets && !S.setsTo && S.p.some(p => (p.legs || 0) >= Math.ceil((S.bestOf || 1) / 2))); } catch (e) { return false; } };
+  function matchWon() { try { return !!(S && S.p && !S.sets && !S.setsTo && S.p.some(p => (p.legs || 0) >= Math.ceil((S.bestOf || 1) / 2))); } catch (e) { return false; } }
   if (typeof flash === 'function') { const _f3 = flash; flash = function (txt, cls, sub) { try { if (String(txt) === 'Game shot' && S && !S.drill && !S.online && !/match/i.test(String(sub || ''))) return; } catch (e) {} return _f3.apply(this, arguments); }; }
   try { new MutationObserver(ms => { if (!matchWon()) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.id === 'coCard') n.remove(); })); }).observe(document.body, { childList: true }); } catch (e) {}
   /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
