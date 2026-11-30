@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796025513042";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796026304141";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -14751,7 +14751,7 @@ window.TOPS_matchTeardown=matchTeardown;
   const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{const c=AU&&AU.ctx;const r0=c&&c.__q20r;if(!TOPS_q20has('mute'))unhold();if(r0&&c.state!=='running'&&c.state!=='closed')r0().catch(()=>{});}catch(e){}return r;};}
  if(has('fresh')){let played=0;const bm=beginMatch;beginMatch=function(){played++;return bm.apply(this,arguments);};const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{if(played>=1&&!window.__hubSoft&&!sessionStorage.getItem('tops_q20_fresh')&&S&&S.done){sessionStorage.setItem('tops_q20_fresh','1');try{persist();}catch(e){}setTimeout(()=>location.reload(),400);}}catch(e){}return r;};}
 }
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.52)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.51)</script>
 <script>
 // ===== CAREER V3 "The Grind": Play board, player level + reward track, contracts, fame, revenge, reward overlay =====
 (function(){
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.72';
+window.TOPS_VER='4.73';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -15454,7 +15454,7 @@ const _sp=showPlayer;showPlayer=function(){const r=_sp.apply(this,arguments);try
  const cur=save.walkon||'off';sec.innerHTML=`<div class="c3x-sh"><b>Walk-on music</b><span>Career Club and up, and online when you throw first</span></div><div class="walk-row">${WALK.map(w=>`<button type="button" class="walk-b${w.id===cur?' on':''}" data-id="${w.id}" aria-pressed="${w.id===cur}">${w.n}</button>`).join('')}</div>`;
  sec.querySelectorAll('.walk-b').forEach(b=>b.onclick=()=>{save.walkon=b.dataset.id;persist();try{audioInit&&audioInit();}catch(e){}playWalk(b.dataset.id);showPlayer(true);});}catch(e){}return r;};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style id="v07-css">
 .walk-sec{margin:18px 0}.walk-row{display:flex;flex-wrap:wrap;gap:8px}.walk-b{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(237,236,229,.18);background:#192426;color:#EDECE5;font:700 13px Manrope,sans-serif}.walk-b.on{background:#C6F36B;color:#10191A;border-color:#C6F36B}
 </style>
@@ -15780,7 +15780,7 @@ const _nc9=newCareer;newCareer=function(){const r=_nc9.apply(this,arguments);del
 setTimeout(()=>{try{if(on()){const fresh=!save.st2;st();syncPts();if(fresh&&save.st2.bank>0)save.st2.migNote=1;}}catch(e){}},1500);
 window.TOPS_ST2_API={STATS,TRAITS,kitPts,eff,Lof,ovr,capNow,gainAt,addForm,spend,showStatPick,cardHTML};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.55)</script>
 <style>
 /* v0.95: card draft is a full-screen pick that pauses the match */
 #cardDraft.cd-big{position:fixed;inset:0;left:0;bottom:0;transform:none;width:auto;max-width:none;z-index:80;display:flex;flex-direction:column;justify-content:center;padding:20px 16px;background:rgba(8,10,12,.86);backdrop-filter:blur(3px);border:0;border-radius:0}
@@ -19924,7 +19924,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);
 })(typeof window !== 'undefined' ? window : this);
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.66)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.65)</script>
 <script>/* TOPS Season 4 · THE HOME LADDER (Career). Behind ?s4=1 until launch.
    Hayden (via Producer, 29 Nov 16:48): "Your house should now become something you can upgrade with your money, from a run down shack to a
    mansion in the end." The money sink the economy needs: money buys prestige and looks, never stats. Nothing here is read by the throw,
@@ -32144,7 +32144,7 @@ body.s4m #s4bug{display:block}
 
   window.TOPS_HSLOT = { extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
+</script>
 <style>/* S4 house hub (tc/s4house.js) */
 #rbApp .s4hh{display:flex;flex-direction:column;gap:10px;padding:0 0 12px;min-height:100%;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
 #rbApp.s4hh-on .rb-scr{padding-top:0!important;display:flex;flex-direction:column}#rbApp.s4hh-on .rb-scr>.s4hh{flex:1 0 auto}
@@ -32538,7 +32538,7 @@ body.s4m #s4bug{display:block}
   try { if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { adopt(); const r = _bm.apply(this, arguments); adopt(); return r; }; } } catch (e) {}
   window.TOPS_S4NAME = { adopt };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* S4 outside view (Career): the "Fix up outside" button on the Outside picture; the sheet reuses Engine's .s4hs-sh styles */
 #rbApp .s4hh-room.out .s4xo-btn{position:absolute;left:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(235,211,163,.55);border-radius:22px;background:rgba(15,16,19,.86);color:#fff;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(235,211,163,.25)}
 #rbApp .s4hh-room.out .s4xo-btn b{font-weight:800}
@@ -32687,7 +32687,7 @@ body.s4m #s4bug{display:block}
     return meter + '<div class="rw" role="listbox" aria-label="Outside repairs">' + tiles + '</div><div class="hs-ac"><p class="hs-ln"><span></span><small>' + money(sp.spend) + ' to spend · ' + money(sp.reserve) + ' kept for entries' + (cd && cd.total ? ' · whole house ' + cd.done + '/' + cd.total : '') + '</small></p>' + vb + btn + '</div>'; }
   function draw() { if (!SH) return; const b = SH.querySelector('.s4xo-body'); if (b) b.innerHTML = sheetBody(); }
   function closeSheet() { if (!SH) return; SH.remove(); SH = null; }
-  function openSheet() { const app = document.getElementById('rbApp'); if (!app || SH) return; JOB = null;
+  function openSheet() { const app = document.getElementById('rbApp'); if (SH && !SH.isConnected) SH = null; if (!app || SH) return; JOB = null;
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh s4xo-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Outside repairs');
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
@@ -36388,5 +36388,106 @@ body.s4maxon #callout,body.s4maxon .tc-maxtxt{visibility:hidden!important}
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); check(); };
   watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0));
   window.TOPS_S4RIVAL = { active: () => ST.on || !!ST.pend, check, what, M, skip: () => ST.end && ST.end('api'), _reset: () => { ST.seen = null; } };
+})();
+</script>
+<style>/* S4 PROMOTION POLISH (Experience, ?s4=1): the broadcast sting over set 5's promotion card. Transforms and opacity only. */
+#s3Sheet.s4pm .s4pm-cf{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+#s3Sheet.s4pm .s4pm-bar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 22%);z-index:7;height:64px;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:linear-gradient(90deg,#a51217,#e1262d 30%,#e1262d 70%,#a51217);box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateX(-102%);opacity:1}
+#s3Sheet.s4pm .s4pm-bar span{font:400 46px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#fff;padding-left:.32em}
+#s3Sheet.s4pm .s4pm-bar i{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:#f3d77a}
+#s3Sheet.s4pm.s4pm-bar-go .s4pm-bar{animation:s4pmBar 1s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes s4pmBar{0%{transform:translateX(-102%)}30%,62%{transform:none}100%{transform:translateX(102%)}}
+#s3Sheet.s4pm.s4pm-end .s4pm-bar{animation:none;transform:translateX(102%)}
+/* the crest: gold, the level number, rays behind */
+#s3Sheet.s4pm .s4pm-crest{position:relative;align-self:flex-start;width:84px;height:84px;margin-bottom:2px;opacity:0;transform:scale(.3) rotate(-20deg)}
+#s3Sheet.s4pm .s4pm-crest span{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff6c8 0 10%,#f3d77a 32%,#c99a2e 70%,#8a6414 100%);box-shadow:0 0 0 3px #1a1307 inset,0 0 0 5px #f3d77a inset,0 10px 26px rgba(0,0,0,.5);color:#1a1307}
+#s3Sheet.s4pm .s4pm-crest small{font:800 8.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#s3Sheet.s4pm .s4pm-crest b{font:400 40px/.9 'Bebas Neue','Barlow Condensed',Impact,sans-serif}
+#s3Sheet.s4pm .s4pm-crest .rays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(rgba(243,215,122,.38) 0 7deg,transparent 7deg 19deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+#s3Sheet.s4pm.s4pm-slam .s4pm-crest{animation:s4pmCrest .55s cubic-bezier(.2,1.6,.4,1) forwards}
+#s3Sheet.s4pm.s4pm-slam .s4pm-crest .rays{opacity:1;animation:s4pmSpin 14s linear infinite}
+@keyframes s4pmCrest{0%{opacity:0;transform:scale(.3) rotate(-20deg)}60%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes s4pmSpin{to{rotate:360deg}}
+/* the headline: held back, then slams */
+#s3Sheet.s4pm h1{opacity:0;transform:scale(1.9);transform-origin:0 60%}
+#s3Sheet.s4pm.s4pm-slam h1{animation:s4pmH1 .5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes s4pmH1{0%{opacity:0;transform:scale(1.9);filter:blur(4px)}45%{opacity:1;transform:scale(.96);filter:none}100%{opacity:1;transform:none}}
+#s3Sheet.s4pm.s4pm-slam .low{animation:s4pmShake .4s cubic-bezier(.36,.07,.19,.97) .05s}
+@keyframes s4pmShake{20%,80%{transform:translate(-2px,1px)}40%,60%{transform:translate(4px,-2px)}}
+/* the ladder rungs light up one by one */
+#s3Sheet.s4pm .lad > div{transition:opacity .15s,transform .2s}
+#s3Sheet.s4pm .lad > div.s4pm-off{opacity:.25;transform:translateY(3px)}
+#s3Sheet.s4pm .lad > div.now:not(.s4pm-off) i{animation:s4pmNow .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes s4pmNow{0%{transform:scaleY(2.4)}100%{transform:none}}
+#s3Sheet.s4pm.s4pm-end h1,#s3Sheet.s4pm.s4pm-end .s4pm-crest{animation:none;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#s3Sheet.s4pm *{animation:none!important;transition:none!important}#s3Sheet.s4pm h1,#s3Sheet.s4pm .s4pm-crest{opacity:1;transform:none}#s3Sheet.s4pm .s4pm-bar{display:none}#s3Sheet.s4pm .s4pm-crest .rays{opacity:.5}}
+</style>
+<script>/* S4 PROMOTION POLISH (Experience, behind ?s4=1). Dopamine map #9: moving up a level is a career milestone, and set 5's promotion card
+   (s4set5 .s5promo, the game's own #s3Sheet and its See what's on button) arrived already finished. Now it lands like a broadcast:
+   a red PROMOTED bar wipes across (the TV sting), the ladder lights up rung by rung to your new level, the headline slams in with gold
+   rays behind it and the level crest (LEVEL n OF 7), a gold confetti burst, a brass sting and the crowd, a strong buzz, and the travel
+   grant counts up. ~1.8 s, tap skips; the game's button works at any time. A drop down a level stays quiet (no celebration). Reduced
+   motion: the end state with the sting. Nothing changes the save. */
+(function () {
+  'use strict';
+  const FLAG = window.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
+  if (!FLAG) return;
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
+  function osc(type, f0, f1, dur, gain, delay) { const c = au(); if (!c) return; try { const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(.03, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+  const SFX = {
+    sting: () => { osc('sawtooth', 220, 440, .18, .03); osc('square', 880, 880, .07, .03, .12); osc('square', 1318, 1318, .07, .03, .2); },
+    step: i => osc('triangle', 440 * Math.pow(1.122, i), 460 * Math.pow(1.122, i), .08, .07),
+    slam: () => { osc('sine', 80, 35, .4, .55); [262, 330, 392, 523].forEach((f, i) => osc('sawtooth', f, f, .7, .04, i * .015)); [523, 659, 784, 1046].forEach((f, i) => osc('triangle', f, f, .8, .06, .12 + i * .06));
+      try { typeof sfxCheer === 'function' && sfxCheer(true); } catch (e) {} },
+    tick: () => osc('square', 2200, 2400, .04, .02),
+  };
+  const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  function confetti(host) { if (RM()) return; const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.className = 's4pm-cf'; cv.width = W * dpr; cv.height = H * dpr; host.appendChild(cv);
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); const cols = ['#f3d77a', '#d4af37', '#fff3c4', '#e1262d', '#ffffff'];
+    const P = Array.from({ length: 220 }, (_, i) => { const L = i % 2, a = L ? -Math.PI * (.36 + Math.random() * .12) : -Math.PI * (.52 + Math.random() * .12), s = 800 + Math.random() * 700;
+      return { x: L ? -6 : W + 6, y: H * .62, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: Math.random() * 6, vr: (Math.random() - .5) * 12, w: 5 + Math.random() * 6, h: 8 + Math.random() * 9, c: cols[(Math.random() * cols.length) | 0], ph: Math.random() * 6 }; });
+    let t0 = 0, last = 0; const step = t => { if (!t0) t0 = last = t; const el = (t - t0) / 1000; if (el > 2.8 || !cv.isConnected) { cv.remove(); return; } const dt = Math.min(.033, (t - last) / 1000); last = t; g.clearRect(0, 0, W, H);
+      const fade = el > 2 ? Math.max(0, (2.8 - el) / .8) : 1; for (const p of P) { p.vy += 640 * dt; p.vx *= .988; p.vy *= .988; p.x += (p.vx + Math.sin(el * 3 + p.ph) * 40) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = fade; g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 1.3))); g.restore(); }
+      requestAnimationFrame(step); }; requestAnimationFrame(step); }
+
+  function polish(d) {
+    if (!d || d.dataset.s4pm || !d.classList.contains('s5promo')) return; const low = d.querySelector('.low'), h1 = d.querySelector('h1'), lad = [...d.querySelectorAll('.lad > div')]; if (!low || !h1 || !lad.length) return;
+    d.dataset.s4pm = '1'; const kick = (d.querySelector('.tagp') || {}).textContent || '', down = !/promot/i.test(kick);
+    if (down) return;   // a drop stays quiet
+    const nowI = lad.findIndex(x => x.classList.contains('now')), lvl = nowI + 1;
+    d.classList.add('s4pm');
+    d.insertAdjacentHTML('beforeend', `<div class="s4pm-bar" aria-hidden="true"><span>Promoted</span><i></i></div>`);
+    low.insertAdjacentHTML('afterbegin', `<div class="s4pm-crest" aria-hidden="true"><i class="rays"></i><span><small>Level</small><b>${lvl}</b><small>of 7</small></span></div>`);
+    // the ladder: dark, then lit rung by rung up to the new level
+    lad.forEach(x => x.classList.add('s4pm-off'));
+    const grantB = d.querySelector('.cells .gold b'), gAmt = grantB ? +(grantB.textContent.replace(/[^\d]/g, '')) || 0 : 0;
+    const timers = []; let done = false;
+    const end = how => { if (done) return; done = true; timers.forEach(clearTimeout); d.classList.add('s4pm-bar-go', 's4pm-slam', 's4pm-end'); lad.forEach(x => x.classList.remove('s4pm-off')); if (grantB && gAmt) grantB.textContent = '+$' + gAmt.toLocaleString('en-NZ'); d.removeEventListener('pointerdown', skip, true); LOG('s4_promo', { lvl, how }); };
+    const skip = ev => { if (ev.target.closest && ev.target.closest('#s3Ok')) return; end('tap'); };
+    if (RM()) { SFX.slam(); buzz([40, 60, 40]); end('still'); return; }
+    d.addEventListener('pointerdown', skip, true);
+    if (grantB && gAmt) grantB.textContent = '+$–';   // a dash until it counts (ChatGPT P1 on the prize)
+    const at = (ms, f) => timers.push(setTimeout(() => { if (!done && d.isConnected) f(); }, ms));
+    at(60, () => { d.classList.add('s4pm-bar-go'); SFX.sting(); buzz(10); });
+    lad.slice(0, nowI + 1).forEach((x, i) => at(520 + i * 90, () => { x.classList.remove('s4pm-off'); SFX.step(i); }));
+    lad.slice(nowI + 1).forEach(x => at(520, () => x.classList.remove('s4pm-off')));
+    const slamAt = 520 + (nowI + 1) * 90 + 120;
+    at(slamAt, () => { d.classList.add('s4pm-slam'); SFX.slam(); buzz([45, 50, 90]); confetti(d); });
+    if (grantB && gAmt) at(slamAt + 350, () => { const t0 = performance.now(), D = 600; const f = now => { if (done) return; const k = Math.min(1, (now - t0) / D); grantB.textContent = '+$' + Math.round(gAmt * (1 - Math.pow(1 - k, 3))).toLocaleString('en-NZ'); if ((k * 10 | 0) % 2) SFX.tick(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    at(slamAt + 1100, () => end('end'));
+  }
+  // set 5 shapes the sheet as it's added; dress it right after
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && n.id === 's3Sheet') setTimeout(() => { try { polish(n); } catch (e) { console.warn('s4 promo', e); } }, 0); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  window.TOPS_S4PROMO = { polish };
 })();
 </script>
