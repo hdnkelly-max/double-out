@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796024307128";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796024562836";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15373,7 +15373,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.67';
+window.TOPS_VER='4.68';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -20073,8 +20073,8 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       ['dm_floor', 'floor', 'Replace broken floorboards', 40], ['dm_roof', 'ceiling', 'Fix the roof leak', 60], ['dm_line', 'walls', 'Line and paint the walls', 80, ['dm_line', 'dm_paint']]],
     flat: [['dm_rubbish', 'clutter', 'Clear out and clean', 10, ['dm_rubbish', 'dm_grime', 'dm_cobweb']], ['dm_ceiling', 'ceiling', 'Fix the ceiling', 500],
       ['dm_floor', 'floor', 'Lift the stained carpet', 800], ['dm_walls', 'walls', 'Patch and paint the walls', 1400]],
-    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 680],
-      ['dm_floor', 'floor', 'Re-lay the lifted boards', 1700], ['dm_walls', 'walls', 'Patch and paint the walls', 2400]],
+    villa: [['dm_boxes', 'clutter', 'Unpack the boxes', 25], ['dm_grime', 'clutter', 'Deep clean', 210], ['dm_window', 'window', 'Re-glaze the sash windows', 1900],
+      ['dm_floor', 'floor', 'Re-lay the lifted boards', 4800], ['dm_walls', 'walls', 'Patch and paint the walls', 6700]],
     bungalow: [['dm_boxes', 'clutter', 'Unpack the boxes', 60], ['dm_mess', 'clutter', 'Clear the builders’ mess', 900], ['dm_walls', 'walls', 'Touch up the paint', 7200],
       ['dm_power', 'power', 'Fit the light fittings', 12000]],
     lifestyle: [['dm_barn', 'clutter', 'Clear out the barn', 300], ['dm_doors', 'window', 'Rehang the barn doors', 1500], ['dm_floor', 'floor', 'Polish the barn concrete', 12000],
@@ -20092,8 +20092,8 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
       ['ex_fence', 'fence', 'Fix the fence and letterbox', 40], ['ex_paint', 'facade', 'Patch and paint the weatherboards', 50], ['ex_roof', 'roof', 'Fix the roof (tarp off, new iron)', 60]],
     flat: [['ex_rubbish', 'yard', 'Clear the rubbish', 20], ['ex_garden', 'lawn', 'Mow the lawn and dig the beds', 60], ['ex_window', 'window', 'Fix the window', 100],
       ['ex_path', 'path', 'Relay the path', 280], ['ex_fence', 'fence', 'Fix the fence and letterbox', 600], ['ex_roof', 'roof', 'Fix the roof', 700], ['ex_paint', 'facade', 'Repaint the house', 900]],
-    villa: [['ex_rubbish', 'yard', 'Clear the rubbish', 70], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 170], ['ex_window', 'window', 'Fix the cracked window', 300],
-      ['ex_path', 'path', 'Relay the path', 600], ['ex_roof', 'roof', 'Fix the roof', 1240], ['ex_fence', 'fence', 'Fix the fence and letterbox', 1300], ['ex_paint', 'facade', 'Repaint the house', 1500]],
+    villa: [['ex_rubbish', 'yard', 'Clear the rubbish', 70], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 170], ['ex_window', 'window', 'Fix the cracked window', 840],
+      ['ex_path', 'path', 'Relay the path', 1700], ['ex_roof', 'roof', 'Fix the roof', 3500], ['ex_fence', 'fence', 'Fix the fence and letterbox', 3600], ['ex_paint', 'facade', 'Repaint the house', 4200]],
     bungalow: [['ex_rubbish', 'yard', 'Clear the rubbish', 450], ['ex_garden', 'lawn', 'Mow the lawn and weed the beds', 900], ['ex_window', 'window', 'Fix the cracked window', 1500],
       ['ex_path', 'path', 'Relay the path', 3000], ['ex_fence', 'fence', 'Fix the fence and letterbox', 5000], ['ex_roof', 'roof', 'Fix the roof', 5100], ['ex_paint', 'facade', 'Repaint the house', 7000]],
     lifestyle: [['ex_garden', 'lawn', 'Top the paddock', 1200], ['ex_path', 'path', 'Grade the driveway', 10000], ['ex_paint', 'facade', 'Prep the barn cladding', 15000],
@@ -31708,10 +31708,14 @@ body.s4m #s4bug{display:block}
      nothing until its view is wired, so outside jobs stay off. */
   function repairArt() { const R = HREP(); if (!R || !R.setRepairArt || !R.REPAIRS) return; const m = {}, HM = (window.TOPS_HOME && TOPS_HOME.HOMES) || [];
     Object.entries(R.REPAIRS).forEach(([sid, L]) => { const t = HM.findIndex(x => x.id === sid), have = new Set(DJ(t).map(x => x.id));
-      L.forEach(x => { if (x[6] === 'outside') return; (x[4] || [x[0]]).forEach(a => have.add(a)); }); m[sid] = { classic: [...have] }; });
+      L.forEach(x => { if (x[6] === 'outside') return; (x[4] || [x[0]]).forEach(a => have.add(a)); });
+      /* the outside's art is Career's outside view (tc/s4outside.js, TOPS_S4OUT.man(tier) = Director's exterior manifest): register it too,
+         because setRepairArt replaces a stage's sets and this call would otherwise switch Career's outside jobs off */
+      try { const M = window.TOPS_S4OUT && TOPS_S4OUT.man && TOPS_S4OUT.man(t); if (M && M.jobs) M.jobs.forEach(j => have.add(j.id)); } catch (e) {}
+      m[sid] = { classic: [...have] }; });
     try { R.setRepairArt(m); } catch (e) {} }
   const hasRepairs = () => { const R = HREP(); try { return !!(R && R.condition(career()).total); } catch (e) { return false; } };
-  const openRepairs = () => allJobs().filter(x => !x.done && x.view !== 'outside');
+  const openRepairs = () => allJobs().filter(x => !x.done && x.view === 'inside');
   const tonightCost = () => { try { const t = window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight && TOPS_S4HOUSE.tonight(); return t && !t.live && !t.none && !t.rest ? t.cost || 0 : 0; } catch (e) { return 0; } };
   const BAND = { floor: 'rug', clutter: 'rug', walls: 'paint', window: 'paint', power: 'light', ceiling: 'ceiling' };
   // the placeholder for one job's area, in plate fractions (window = the paint mask's window cut; floor where a rug or mat will cover it)
@@ -32036,7 +32040,8 @@ body.s4m #s4bug{display:block}
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
-  function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost() }); cd = R.condition(c); } catch (e) {}
+  function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost(), view: 'int' }); cd = R.condition(c); } catch (e) {}
+    if (cd && cd.inside) { const i = cd.inside, p = i.total ? i.done / i.total : 1; cd = Object.assign({}, cd, { done: i.done, total: i.total, pct: Math.round(p * 100), word: p >= 1 ? 'Done up' : i.done === 0 ? 'Rundown' : p < .5 ? 'Getting there' : 'Tidy' }); }   /* this sheet is the inside; the outside has Career's own sheet */
     if (!L.length) return `<p class="hs-ok">${cd && cd.total ? 'Done up. Every repair here is finished.' : 'Nothing to fix in this house.'}</p>`;
     const open = L.filter(x => !x.done); if (!SEL.job || !L.some(x => x.id === SEL.job && !x.done)) SEL.job = open[0] ? open[0].id : null;
     const j = L.find(x => x.id === SEL.job), sp = spendable(), IC = { clutter: '🗑', walls: '🧱', floor: '🪵', window: '🪟', power: '💡', ceiling: '🏚' };
