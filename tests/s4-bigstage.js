@@ -95,15 +95,18 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
     //     and released; no record = no replay
     { const { ctx, p } = await open(); await start(p, 6, /worlds/); await disposed(p);
       const o = out.replay = await p.evaluate(async () => { const B = TOPS_BIGSTAGE, mism = []; S.bull = false; S.cur = 0; S.p[0].opened = true;
-        for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, r = Math.random() * 175; S.p[0].score = 501; S.dart = 1; S.visit = []; S.visitStart = 501; S.busy = false; S.anim = false; S.cur = 0;
-          try { land(Math.cos(a) * r, Math.sin(a) * r); } catch (e) {} const d = B.REC.darts[B.REC.darts.length - 1]; if (d) { const mine = B.scoreAt(d.x, d.y), g = d.hit.replace(/^S(?=\d)/, ''); if (mine.replace(/^S/, '') !== g && !(mine === 'MISS' && /MISS|0|·/.test(g))) mism.push([d.x, d.y, d.hit, mine]); } }
+        const pts = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 90) * Math.PI / 180; for (const r of [162.6, 166, 169.4]) for (const da of [-.13, 0, .13]) pts.push([Math.cos(a + da) * r, Math.sin(a + da) * r]); } pts.push([0, 0], [4, -3], [-6, 1]); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, r = Math.random() * 175; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+        for (const [px, py] of pts) { S.p[0].score = 501; S.dart = 1; S.visit = []; S.visitStart = 501; S.busy = false; S.anim = false; S.cur = 0;
+          try { land(px, py); } catch (e) {} const d = B.REC.darts[B.REC.darts.length - 1]; if (d) { const mine = B.scoreAt(d.x, d.y), g = d.hit.replace(/^S(?=\d)/, ''); if (mine.replace(/^S/, '') !== g && !(mine === 'MISS' && /MISS|0|·/.test(g))) mism.push([d.x, d.y, d.hit, mine]); } }
         TOPS_BS_TRACE.length = 0; const need = Math.ceil(S.bestOf / 2); S.cur = 0; S.p[0].legs = need - 1; S.p[0].score = 40; S.dart = 1; S.visit = []; S.visitStart = 40; S.busy = false; S.anim = false; S.bull = false;
         let held = 0; const iv = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) held++; }, 100);
-        land(1.5, -165.5); await new Promise(r => setTimeout(r, 9000)); clearInterval(iv);
-        return { mism: mism.slice(0, 5), n: B.REC.darts.length, shots: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].shot), lines: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), held, hold: document.documentElement.classList.contains('bs-hold'), imgs: Object.keys(B.IMG).length, el: !!document.getElementById('bsCut') }; });
+        let toastsHeld = 0; const iv2 = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) toastsHeld = Math.max(toastsHeld, document.querySelectorAll('#achToasts .ach-t').length); }, 100);
+        land(1.5, -165.5); await new Promise(r => setTimeout(r, 9000)); clearInterval(iv); clearInterval(iv2); window.__toastsHeld = toastsHeld;
+        return { mism: mism.slice(0, 5), n: B.REC.darts.length, shots: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].shot), lines: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), held, toastsHeld: window.__toastsHeld, hold: document.documentElement.classList.contains('bs-hold'), imgs: Object.keys(B.IMG).length, el: !!document.getElementById('bsCut') }; });
       if (o.mism.length) fail.push('replay geometry disagrees with the game ' + JSON.stringify(o.mism));
       if (o.shots.join() !== 'winner,replay' || !/Double 20, for the match/.test(o.lines[1] || '')) fail.push('Palace match-winning D20: ' + JSON.stringify(o));
       if (o.held < 10 || o.hold || o.imgs || o.el) fail.push('replay hold/dispose ' + JSON.stringify(o));
+      if (o.toastsHeld) fail.push('achievement toasts showed over the win cut ' + o.toastsHeld);
       if (p._pe.length) fail.push('replay page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
     // B: a tap skips and is swallowed (slowed cuts so the tap lands on one), at 360 x 740 too

@@ -165,22 +165,29 @@
     c.fillStyle = '#e9e4d8'; c.font = `400 ${Math.round(20 * k)}px 'Bebas Neue',Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let i = 0; i < 20; i++) { const a = (i * 18 - 90) * Math.PI / 180; c.fillText(String(SEG[i]), cx + Math.cos(a) * 196 * k, cy + Math.sin(a) * 196 * k); }
   }
+  // the thrower's own dart: brass or tungsten barrel (from the barrel's own description), the flight in their colour
+  function kitOf(player) { const k = { brass: false, fl: '#e1262d' }; try { if (S && S.p && S.p[0] && player === S.p[0].name) { const B = (typeof BARRELS !== 'undefined' ? BARRELS : []).find(b => b.id === save.barrel) || null;
+      k.brass = !!(B && /brass/i.test(B.n + ' ' + B.s)); if (typeof FLIGHTS !== 'undefined' && FLIGHTS[save.flight | 0]) k.fl = FLIGHTS[save.flight | 0]; } } catch (e) {} return k; }
+  let KIT = { brass: false, fl: '#e1262d' };
   function dartAt(c, x, y, k, a, len) { // a stuck (or flying) dart seen from the oche: tip at (x, y), body toward the viewer, lower right
     c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(.62); const L = (len || 58) * k;
     c.fillStyle = '#cfd3d8'; c.fillRect(0, -1.1 * k, L * .18, 2.2 * k);                          // point
-    const g = c.createLinearGradient(0, -3 * k, 0, 3 * k); g.addColorStop(0, '#f4f5f7'); g.addColorStop(.5, '#8d939b'); g.addColorStop(1, '#3e434a');
+    const g = c.createLinearGradient(0, -3 * k, 0, 3 * k); if (KIT.brass) { g.addColorStop(0, '#fbe7a8'); g.addColorStop(.5, '#b8923e'); g.addColorStop(1, '#5e4718'); } else { g.addColorStop(0, '#f4f5f7'); g.addColorStop(.5, '#8d939b'); g.addColorStop(1, '#3e434a'); }
     c.fillStyle = g; c.fillRect(L * .18, -3.2 * k, L * .34, 6.4 * k);                          // barrel
     c.fillStyle = '#1a1b1f'; c.fillRect(L * .52, -1.6 * k, L * .22, 3.2 * k);                  // shaft
-    c.fillStyle = '#e1262d'; c.beginPath(); c.moveTo(L * .7, 0); c.lineTo(L, -9 * k); c.lineTo(L * .98, 0); c.lineTo(L, 9 * k); c.closePath(); c.fill();   // flight
+    c.fillStyle = KIT.fl; c.beginPath(); c.moveTo(L * .7, 0); c.lineTo(L, -9 * k); c.lineTo(L * .98, 0); c.lineTo(L, 9 * k); c.closePath(); c.fill();   // flight
     c.restore(); }
   function replayDraw(c, W, H, o, t) {
-    const d = o.rec, k = H / 130, cx = W / 2 - d.x * k, cy = H * .44 - d.y * k, x = W / 2, y = H * .44;   // ~130 mm of board, landing centred
+    KIT = o.kit || KIT; const d = o.rec, k = H / 130, cx = W / 2 - d.x * k, cy = H * .44 - d.y * k, x = W / 2, y = H * .44;   // ~130 mm of board, landing centred
     board(c, cx, cy, k);
     (o.before || []).forEach(b => dartAt(c, cx + b.x * k, cy + b.y * k, k, .95));                  // the visit's earlier darts, where they are
     if (d.aim) { const ax = cx + d.aim.x * k, ay = cy + d.aim.y * k; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax - 9, ay); c.lineTo(ax + 9, ay); c.moveTo(ax, ay - 9); c.lineTo(ax, ay + 9); c.stroke(); }
     const fly = 1800, p = Math.min(1, t / fly), e = 1 - Math.pow(1 - p, 2.2);
-    if (p < 1) { [.42, .28, .14].forEach((lag, i) => { const q = Math.max(0, e - lag); if (q > 0) dartAt(c, x + (1 - q) * W * .9, y + (1 - q) * H * .6, k * (1 + (1 - q) * 1.6), [.18, .32, .55][i]); });
-      dartAt(c, x + (1 - e) * W * .9, y + (1 - e) * H * .6, k * (1 + (1 - e) * 1.6), 1); }
+    // only recorded points: the dart comes in along the line to where it was AIMED and settles where it LANDED (no invented physics)
+    const ax = d.aim ? cx + d.aim.x * k : x, ay = d.aim ? cy + d.aim.y * k : y;
+    const at = q => { const m = Math.max(0, (q - .66) / .34), tx = ax + (x - ax) * m, ty = ay + (y - ay) * m; return [tx + (1 - q) * W * .9, ty + (1 - q) * H * .6, k * (1 + (1 - q) * 1.6)]; };
+    if (p < 1) { [.42, .28, .14].forEach((lag, i) => { const q = Math.max(0, e - lag); if (q > 0) { const [gx, gy, gk] = at(q); dartAt(c, gx, gy, gk, [.08, .14, .24][i]); } });
+      const [dx, dy, dk] = at(e); dartAt(c, dx, dy, dk, 1); }
     else { dartAt(c, x, y, k, 1); const q = Math.min(1, (t - fly) / 500); c.strokeStyle = `rgba(255,255,255,${.9 * (1 - q)})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 14 + q * 26, 0, 7); c.stroke();
       c.fillStyle = 'rgba(10,11,14,.86)'; c.font = `400 22px 'Bebas Neue',Impact,sans-serif`; const lb = d.hit === 'BULL' ? 'BULL' : d.hit; const tw = c.measureText(lb).width + 18; c.fillRect(x + 22, y - 34, tw, 28); c.fillStyle = '#f3d77a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lb, x + 31, y - 19); }
     // the chip: REPLAY ×0.25
@@ -314,7 +321,7 @@
     WIN.busy = true; clearTimeout(WIN.safe);
     // the safety: the result is never held longer than 3.6 s (6.8 s at the Palace, with its replay), whatever happens to the cut (a timer only while it's held)
     WIN.safe = setTimeout(() => { if (WIN.busy) { close('safety'); release(); } }, (L === 6 ? 6800 : 3600) * (+window.TOPS_BS_SLOW || 1)); document.documentElement.classList.add('bs-hold'); const S0 = S;
-    Promise.race([load(need(L, 'win')).then(() => prebake(c)), new Promise(r => setTimeout(r, 900))])
+    Promise.race([load(need(L, 'win')).then(() => prebake(c)), new Promise(r => setTimeout(r, 1600))])
       .then(() => run([o2].concat(replayCut(L, meWon ? n : o)), () => S !== S0 && !(S0 && S0.done), 'win'))
       .then(why => { LOG('s4_bs_win', { lv: L, why, meWon }); release(); if (!CUT.on) dispose('win'); });
     return true;
@@ -324,9 +331,13 @@
     if (L !== 6 || window.TOPS_BS_REPLAY === false) return [];
     const d = REC.darts[REC.darts.length - 1]; if (!d || !/^(D\d+|BULL)$/.test(d.hit || '') || (S && S.p && ![S.p[0], S.p[1]].some(p => p && (p.name === d.player) && (p.disp || p.name) === winner))) { LOG('s4_bs_replay', { skip: d ? d.hit : 'none' }); return []; }
     const before = REC.darts.filter(b => b !== d && b.player === d.player).slice(-(Math.max(0, (d.dart || 1) - 1)));
-    return [{ full: true, shot: 'replay', anim: true, rec: d, before, who: 'Referee', line: `"${d.hit === 'BULL' ? 'The bull' : 'Double ' + d.hit.slice(1)}, for the match."`, ms: 3000 }];
+    return [{ full: true, shot: 'replay', anim: true, rec: d, before, kit: kitOf(d.player), who: 'Referee', line: `"${d.hit === 'BULL' ? 'The bull' : 'Double ' + d.hit.slice(1)}, for the match."`, ms: 3000 }];
   }
-  function release() { WIN.busy = false; clearTimeout(WIN.safe); document.documentElement.classList.remove('bs-hold'); }
+  // achievement toasts raised while the win cut holds the result wait for it, then show one after another
+  const TQ = [];
+  if (typeof achToast === 'function') { const _at = achToast; achToast = function () { if (WIN.busy) { TQ.push([this, arguments]); return; } return _at.apply(this, arguments); };
+    WIN.flush = () => { TQ.splice(0).forEach(([th, a], i) => setTimeout(() => { try { _at.apply(th, a); } catch (e) {} }, 250 + i * 600)); }; }
+  function release() { const fl = WIN.busy; WIN.busy = false; if (fl && WIN.flush) WIN.flush(); clearTimeout(WIN.safe); document.documentElement.classList.remove('bs-hold'); }
 
   /* ---------- the dart record for the replay: one small object per dart, this leg only ---------- */
   if (typeof land === 'function') { const _land = land; land = function (x, y, far) {
