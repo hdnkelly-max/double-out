@@ -118,7 +118,7 @@ def compose(stage_id, pick, slots, lib, paint=None):
             fx = {'x': a['x'], 'y': (a['y'] - 0.02) if kind != 'ceiling' else a['y'] + 0.05, 'd': 0.05}
             if kind != 'ring': glow(base, fx, 0.45)
         elif slot in ('oche', 'rug'):
-            a = st[slot]; w = a['w'] * W; s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
+            a = st[slot]; w = a['w'] * W * info.get('w_scale', 1); s = spr.resize((int(w), int(w * spr.height / spr.width)), Image.LANCZOS)
             if info.get('desat'):
                 from PIL import ImageEnhance
                 al = s.split()[3]; s = ImageEnhance.Color(s.convert('RGB')).enhance(1 - info['desat']); s = ImageEnhance.Brightness(s).enhance(0.88).convert('RGBA'); s.putalpha(al)

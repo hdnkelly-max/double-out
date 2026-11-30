@@ -532,12 +532,13 @@
   "slot": "rug",
   "file": "lib/st_ru_bathmat.webp",
   "name": "Faded Blue Mat",
-  "starter": true
+  "starter": true,
+  "w_scale": 0.76
  },
  "st_dc_flight": {
   "slot": "deco",
   "file": "lib/st_dc_flight.webp",
-  "name": "Painted Flight Sign",
+  "name": "Painted Dart Flight",
   "starter": true,
   "w": 0.06
  },
