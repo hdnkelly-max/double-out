@@ -103,10 +103,10 @@ function giftOf(sid){const s=SPONSORS.find(x=>x.id===sid);return s&&s.v12gift;}
 // reservations live on the save: {barrelId: sponsorId}. Granted (free) once your level reaches the barrel's gate.
 function syncReserve(equipNow){const out=[];try{if(!save||!save.owned)return out;if(lvNow()==null)return out;/* never outside a career: a career's reserved set must not leak into The Run (QA 04:21) */const R=save.v12res=save.v12res||{};const g=save.sponsor&&giftOf(save.sponsor);
  if(g&&!save.owned.includes(g)&&!R[g])R[g]=save.sponsor;
- const lv=lvNow();Object.keys(R).forEach(id=>{if(save.owned.includes(id)){delete R[id];return;}if(lv==null||lv>=(LV[id]||1)){save.owned.push(id);if(equipNow)save.barrel=id;out.push({id,sp:R[id]});delete R[id];}});
+ const lv=lvNow();Object.keys(R).forEach(id=>{if(save.owned.includes(id)){delete R[id];return;}if(lv==null||lv>=(LV[id]||1)||window.TOPS_S4FLAG){/* S4 (Hayden 4.98: Shot said 'darts on us' and the set stayed locked to level 25): a sponsor's set is handed over at once, free; barrels are looks, not stats */save.owned.push(id);if(equipNow)save.barrel=id;out.push({id,sp:R[id]});delete R[id];}});
  if(out.length||g)persist();}catch(e){}return out;}
 window.TOPS_v12Res=syncReserve;
-const _os12=offerSponsors;offerSponsors=function(done){try{const sh=SPONSORS.find(x=>x.id==='shot');if(sh){const lv=lvNow();const need=LV[sh.v12gift]||1;sh.lines[1]=(lv!=null&&lv<need)?`We back Kiwi players coming through. A set of Zen Jutsu 23g is put aside for you, no charge, the day you hit level ${need}. 15% off anything in the range now.`:'We back Kiwi players coming through. Set of Zen Jutsu 23g on us, 15% off anything in the range.';}}catch(e){}
+const _os12=offerSponsors;offerSponsors=function(done){try{const sh=SPONSORS.find(x=>x.id==='shot');if(sh){const lv=lvNow();const need=LV[sh.v12gift]||1;sh.lines[1]=(lv!=null&&lv<need&&!window.TOPS_S4FLAG)?`We back Kiwi players coming through. A set of Zen Jutsu 23g is put aside for you, no charge, the day you hit level ${need}. 15% off anything in the range now.`:'We back Kiwi players coming through. Set of Zen Jutsu 23g on us, 15% off anything in the range.';}}catch(e){}
  return _os12.call(this,()=>{const got=syncReserve(true);if(got.length){try{V.setPlayerLook(save.look,save.flight,save.name,career()?career().tier:0);}catch(e){}}done&&done();});};
 const _nc12=newCareer;newCareer=function(){const r=_nc12.apply(this,arguments);try{save.v12res={};save.v12ent=[];save.v12pace=1;persist();}catch(e){}return r;};
 // Pacing (Overseer 05:58, ChatGPT 8.7): Asp moved 30 -> 33 and GA 32 -> 34. A career that had already reached the old level keeps the
@@ -121,6 +121,7 @@ window.TOPS_GATE={LV,EXCL,PART_LV,gateBarrel,gatePart,paceEntitle,nextUnlock,unl
 // migration: a player already signed with Red Dragon, Target or Winmau gets that deal's exclusive set (not equipped). Owned barrels are never taken away.
 function grantSponsorSet(){try{if(!save||!save.owned||!save.sponsor)return false;const id=Object.keys(EXCL).find(k=>EXCL[k]===save.sponsor);if(id&&!save.owned.includes(id)){save.owned.push(id);persist();return true;}}catch(e){}return false;}
 grantSponsorSet();syncReserve(false);paceEntitle();/* QA 06:36: guests never pass the wrapped migrate */
+setTimeout(()=>{try{syncReserve(false);}catch(e){}},0);/* the S4 flag is set by a later script: hand over a sponsor's set already reserved on this save once the page has loaded */
 // rule 17 (QA 21:55 #4): whenever the save is replaced (cloud copy at sign-in: netAdopt; a newer save from another device: adopt),
 // run the same F2 upkeep as page load: sponsor exclusive granted, due reserved gifts handed over. Owned barrels are never removed.
 // Reserved gifts (QA 21:55 #5): a set a sponsor put aside for you stays yours if you later change sponsor; it arrives at its level, no charge.
@@ -153,7 +154,7 @@ function buyPart(key,it){const c=career();const p=price(it.price);if(!c||c.bank<
 function decorate(){paceEntitle();if(grantSponsorSet()|syncReserve(false).length>0&&!decorate.again){decorate.again=1;try{showShop(showShop.tab,true);}finally{decorate.again=0;}return;}
  const rows=[...document.querySelectorAll('#shopList .opt')];
  rows.forEach((el,i)=>{const b=BARRELS[i];if(!b)return;el.dataset.v12id=b.id;const full=clampDesc(el);
-  if(save.owned.includes(b.id)){const sid=EXCL[b.id]||((SPONSORS.find(s=>s.v12gift===b.id&&s.id===save.sponsor)||{}).id);if(EXCL[b.id]){const s0=el.querySelector('.s');if(s0&&!s0.querySelector('.v12why'))s0.insertAdjacentHTML('beforeend',`<span class="v12why spo" style="--bc:${bc(sid)}"><b>${brandOf(sid)}</b> sponsor set · yours to keep</span>`);}}
+  if(save.owned.includes(b.id)){const sid=EXCL[b.id]||((SPONSORS.find(s=>s.v12gift===b.id&&s.id===save.sponsor)||{}).id);if(sid){const s0=el.querySelector('.s');if(s0&&!s0.querySelector('.v12why'))s0.insertAdjacentHTML('beforeend',`<span class="v12why spo" style="--bc:${bc(sid)}"><b>${brandOf(sid)}</b> sponsor set · yours, free</span>`);}}
   else{const g=gateBarrel(b);if(g)lockRow(el,g,money(price(b.price)),true);else buyBtn(el,price(b.price),()=>buyBarrel(b));}
   previewFull(el,full);});
  levelStrip();
