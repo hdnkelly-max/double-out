@@ -14,8 +14,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   // 1 legacy migration: a career signed with the old 'shot' deal
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(); c.bank = 400; $('login').hidden = true; c.circuit.level = 1; c.tier = 1; save.sponsor = 'shot'; save.sp = null; persist(); TOPS_SPONSORS.migrate(); });
   await p.waitForTimeout(500);
-  out.mig = await p.evaluate(() => ({ id: save.sp && save.sp.id, spon: save.sponsor, own: save.owned.filter(x => /^sp_/.test(x)), kit: TOPS_SPONSORS.kit() && TOPS_SPONSORS.kit().brand, flight: !!TC_API.st().unl.flight_sp_possum }));
-  if (out.mig.id !== 'possum' || !out.mig.own.includes('sp_possum') || !out.mig.flight || !out.mig.kit) fail.push('migration ' + JSON.stringify(out.mig));
+  out.mig = await p.evaluate(() => ({ id: save.sp && save.sp.id, spon: save.sponsor, own: save.owned.filter(x => /^sp_/.test(x)), kit: TOPS_SPONSORS.kit() && TOPS_SPONSORS.kit().brand, flight: !!TC_API.st().unl.flight_sp_shot }));
+  if (out.mig.id !== 'shot' || !out.mig.own.includes('sp_shot') || !out.mig.flight || !out.mig.kit) fail.push('migration ' + JSON.stringify(out.mig));
   // 2 offers on a promotion
   await p.evaluate(() => { save.sp.id = null; save.sp.c = null; save.sponsor = null; TOPS_SPONSORS.feed({ won: true, n180: 0, bigCos: [], avg: 30 }, { done: true, fin: 'W', up: { to: 2 } }); });
   out.off = await p.evaluate(() => { const o = save.sp.offers; return o && o.list.map(x => x.id); });
@@ -40,7 +40,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   if (m1.misses !== 1 || out.s2.id || out.s2.spon || !out.s2.offers || !out.s2.offers[0] || out.s2.own.length < 1) fail.push('two misses ' + JSON.stringify([m1, out.s2]));
   // 5 shop: unowned sponsor darts are not listed
   await p.evaluate(() => { try { showShop(); } catch (e) {} }); await p.waitForTimeout(500);
-  const leak = await p.evaluate(() => [...document.querySelectorAll('#shopList .opt')].map(e => e.textContent).filter(t => /Fat Wallet|Nuclear Gnome|Lord Lucky/.test(t)).length); if (leak) fail.push('unowned sponsor darts in shop ' + leak);
+  const leak = await p.evaluate(() => [...document.querySelectorAll('#shopList .opt')].map(e => e.textContent).filter(t => /Fat Wallet Signature|Target Signature Series|Diamond Plus 90%|Phase 3 Gary/.test(t)).length); if (leak) fail.push('unowned sponsor darts in shop ' + leak);
   if (pe.length) fail.push('page errors ' + pe.slice(0, 3).join(' | '));
   console.log(JSON.stringify(out)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS: migration, phone offers, signing kit, contract hit, two misses end softly');
   await b.close(); srv.close(); process.exit(fail.length ? 1 : 0);

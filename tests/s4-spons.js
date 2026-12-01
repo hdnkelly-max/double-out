@@ -10,4 +10,5 @@ const h=R.newContract(s,0,1,false);for(let i=0;i<10;i++)R.count(h,{won:i<4});ok(
 const b=R.newContract(s,0,1,false);for(let i=0;i<10;i++)R.count(b,{won:i<7});ok(R.settle(b,0,1).boost>1,'beat boosts');
 ok(R.offerIds(2,null).length===3&&!R.offerIds(2,'loosescrew').includes('loosescrew'),'offers');
 ok(R.offerIds(0,null).length===2,'pub offers');
+const BY=TOPS_SPONSORS.BY;ok(['shot','reddragon','harrows','unicorn','bulls','target','winmau','targetpro'].every(i=>BY[i]&&BY[i].real&&BY[i].logo===null),'real brands: no logo file');ok(['goldenfry','shank','possum','hokey','loosescrew','fatwallet'].every(i=>BY[i]&&!BY[i].real&&BY[i].logo),'fictional keep logos');ok(Object.values(R.LEGACY).every(i=>BY[i]),'legacy map');ok(R.LEGACY.shot==='shot','shot stays shot');
 console.log(bad?'FAILED '+bad:'ok s4-spons');process.exit(bad?1:0);
