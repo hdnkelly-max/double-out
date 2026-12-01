@@ -138,6 +138,7 @@
     const items = grantKit(s, !quiet); sp.hist.push({ id, lv, at: Date.now(), small: !!small });
     keep(); if (!quiet) { parcel(s, items, 'sign', first ? 1 : 0); note('Signed with ' + s.brand + (left ? '. ' + left.brand + ' wave goodbye; the kit is yours.' : '')); }
     try { V.setPlayerLook(save.look, save.flight, save.name, c.tier); } catch (e) {}
+    try { window.dispatchEvent(new Event('tops-sponsor-change')); } catch (e) {}
     try { TOPS_RB.render(); } catch (e) {} return true; }
   function makeOffers(why, small) {
     const c = circ(), sp = state(); if (!c) return false; const lv = lvNow(); let ids = small ? offerIds(Math.max(0, lv - 1), sp.id).slice(0, 1) : offerIds(lv, sp.id);
@@ -156,7 +157,7 @@
       const items = [r.gift ? money(r.gift) + ' bonus' : null, r.r === 'beat' ? 'Better terms next time' : null].filter(Boolean);
       parcel(s, items, 'renew' + sp.hist.length, r.picks); note(s.brand + ': ' + s.h); if (r.r === 'beat') makeOffers('beat', false);
     }
-    keep(); }
+    keep(); try { V.setPlayerLook(save.look, save.flight, save.name, (circ() || {}).tier); window.dispatchEvent(new Event('tops-sponsor-change')); } catch (e) {} }
   // one finished Circuit match: st = { won, n180, bigCos:[checkout values], avg }, r = the event result from tops:s3 ({ done, fin, up })
   function feed(st, r) {
     try { const c = circ(); if (!c) return; const sp = state(); r = r || {};
