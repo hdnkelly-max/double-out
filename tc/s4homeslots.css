@@ -170,3 +170,17 @@
 #rbApp .s4hs-sh .hs-job.hs-done{opacity:.55}
 #rbApp .s4hs-sh .hs-ok{margin:12px 0;color:#d6d7db;font:600 14px/1.4 Inter,system-ui,sans-serif}
 
+
+/* three phases: Repairs > Renovate > Furnish */
+#rbApp .s4hs-sh .tb.four [data-tb]{font-size:11px;letter-spacing:.04em;padding:0 2px}
+#rbApp .s4hs-sh .hs-phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+#rbApp .s4hs-sh .hs-ph{display:grid;gap:4px;padding:8px 9px;border-radius:10px;background:#0f1013;color:#a3a6ad;font:700 11px/1.1 Inter,system-ui,sans-serif}
+#rbApp .s4hs-sh .hs-ph b{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#d6d7db}
+#rbApp .s4hs-sh .hs-ph span{display:block;height:5px;border-radius:3px;background:#2a2d34;overflow:hidden}
+#rbApp .s4hs-sh .hs-ph span i{display:block;height:100%;background:#EBD3A3}
+#rbApp .s4hs-sh .hs-ph.on{box-shadow:inset 0 0 0 1px #EBD3A3}
+#rbApp .s4hs-sh .hs-ph.lk{opacity:.7}
+#rbApp .s4hs-sh .hs-lockp{display:grid;gap:12px;padding:6px 2px}
+#rbApp .s4hs-sh .hs-lockp p{margin:0;color:#d6d7db;font:500 14px/1.4 Inter,system-ui,sans-serif}
+#rbApp .s4hs-sh .hs-rv.done{opacity:.7}
+#rbApp .s4hs-sh .hs-rv.lock{opacity:.45}

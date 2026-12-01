@@ -31,7 +31,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     if (!(out.z.dmax < out.z.kmin)) fail.push('damage above an item ' + JSON.stringify(out.z));
     if (SH) await p.screenshot({ path: SH + '_hub.png' });
     await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(800); s = out.open = await st();
-    if (s.tab !== 'rp' || s.tabs.join() !== 'rp,cz,rn' || s.jobs.length !== 5 || s.jobs[0] !== 'dm_rubbish' || !/Rundown/.test(s.meter) || s.ok !== 'Fix · $10') fail.push('repairs tab ' + JSON.stringify(s));
+    if (s.tab !== 'rp' || s.tabs.join() !== 'rp,rv,cz,rn' || s.jobs.length !== 5 || s.jobs[0] !== 'dm_rubbish' || !/Rundown/.test(s.meter) || s.ok !== 'Fix · $10') fail.push('repairs tab ' + JSON.stringify(s));
     if (SH) await p.screenshot({ path: SH + '_tab.png' });
     // the floor job frames the floor; fix it with a double tap: one charge, its overlay wipes
     await p.evaluate(() => document.querySelector('.s4hs-sh [data-job="dm_floor"]').click()); await p.waitForTimeout(600);
@@ -61,7 +61,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
       for (let i = 0; i < 6; i++) { const f = S.querySelector('[data-fix]'); if (!f) break; f.click(); await new Promise(r => setTimeout(r, 900)); if (document.querySelector('#rbApp .s4hs-stamp')) stamp = true; }
       return { stamp, cd: TOPS_HOME.condition(career()).line, dmg: document.querySelectorAll('#rbApp .s4hs-dmg[data-job]:not(.wipe)').length, body: S.querySelector('.bd').textContent.replace(/\s+/g, ' ').slice(0, 80) }; });
     /* the inside tab is done up; the whole house (and its stamp) waits on Career's outside jobs (shack 5 inside + 6 outside) */
-    if (!/^Done up\s*5\/5/.test(out.rest.body) || !/5\/11/.test(out.rest.cd) || out.rest.dmg) fail.push('inside done up ' + JSON.stringify(out.rest));
+    if (!/Done up\s*5\/5/.test(out.rest.body) || !/5\/11/.test(out.rest.cd) || out.rest.dmg) fail.push('inside done up ' + JSON.stringify(out.rest));
     await p.keyboard.press('Escape'); await p.waitForTimeout(500); out.play = (await st()).play; if (!out.play) fail.push('tonight’s Play gone');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { ctx, p } = await boot('?s4=0'); out.off = await p.evaluate(() => document.querySelectorAll('.s4hs-dmg').length); if (out.off) fail.push('?s4=0 draws damage'); await ctx.close(); }

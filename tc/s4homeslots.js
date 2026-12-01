@@ -105,7 +105,14 @@
   const DEF_NAME = { frame_matte_black: 'Basic black', trophy_timber_shelf: 'Basic shelf' };   /* and the shop's twins (same picture) aren't sold: the room's own filter compares kit ids */
   /* Director 30 Nov (slots.json phone_safe): one phone-safe layout for every stage (card wall 3x2, trophy unit x .765 y .32 capped by w_max,
      a floor-standing unit at floor_x, deco above it, floor plant x .785), so the engine's own phone lift (PHONE_ADJ) is gone. */
-  const kstage = t => KIT ? KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))] || null : null;
+  /* RENOVATE phase (Hayden 7:43pm): per house, three structural steps. A step swaps the room plate and moves the slots: Director's manifest gives each stage an
+     optional reno: [ {bare, paint_mask?, board?, oche?, rug?, plant_floor?, plant_shelf?, cards?, trophy?, deco?, light?, phone?, feature?, feature_corner?, grade?, wall_ref_luma?, ... } x3 ]
+     (any key of the stage, replaced whole); a step with no entry yet keeps the base plate. Saved on career().home.reno = { <stageId>: 0..3 } (missing = 0). */
+  const VARC = {};
+  const kbase = t => KIT ? KIT.stages[Math.max(0, Math.min(KIT.stages.length - 1, t | 0))] || null : null;
+  const renoSaved = id => { try { const c = career(), r = c && c.home && c.home.reno; return Math.max(0, Math.min(3, (r && r[id]) | 0)); } catch (e) { return 0; } };
+  const renoN = id => { try { if (SH && SEL.tab === 'rv' && SEL.rvPick != null) return SEL.rvPick; } catch (e) {} return renoSaved(id); };
+  const kstage = t => { const b = kbase(t); if (!b) return null; const n = renoN(b.id), v = n && b.reno && b.reno[n - 1]; if (!v) return b; const k = b.id + ':' + n; return VARC[k] || (VARC[k] = Object.assign({}, b, v, { reno_n: n })); };
   // a slot's kit sprite: the item's kit art (Career's kit map), else a library entry under the item's own id (Director's budget items use
   //  Career ids), else the stage default (a library id)
   /* BIG-TICKET ITEMS (Hayden 4.56: 'some upgrades are small and aren't exciting'; Director's BIG-TICKET.md): Career's statement pieces
@@ -165,7 +172,7 @@
       return A.map(x => x.kind === 'grime' ? (D.grime ? `<img class="s4hs-dmg dm" data-job="${j.id}" alt="" decoding="async" src="${asset(KD + D.grime.file)}" style="left:0;top:0;width:100%;height:100%;opacity:${x.a};z-index:5">` : '')
         : x.file ? `<img class="s4hs-dmg dm" data-job="${j.id}" alt="" decoding="async" src="${asset(KD + x.file)}" style="left:${P(x.box[0])};top:${P(x.box[1])};width:${P(x.box[2] - x.box[0])};height:${P(x.box[3] - x.box[1])};z-index:${x.id === 'dm_rubbish' || x.id === 'dm_boxes' ? 7 : 6}">` : '').join(''); }).join(''); }
   // the wipe: the fixed job's overlay is cleared left to right with a little dust, then removed (reduced motion: gone at once)
-  function stamp() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
+  function stamp(txt) { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hs-stamp'; d.setAttribute('role', 'status'); d.textContent = txt || 'Done up'; room.appendChild(d); setTimeout(() => d.remove(), 2400); }
   function wipe(jobId) { const L = [...document.querySelectorAll(`#rbApp .s4hs-dmg[data-job="${jobId}"]`)], t = tierNow();
     // a job that swaps part of the room itself (roof, walls, floor): the old plate is laid over the new one and wiped off the same way
     const pl = document.querySelector('#rbApp .s4hh-room.in .s4hh-pl'), h = document.querySelector('#rbApp .s4hh');
@@ -198,7 +205,7 @@
   const PAINTED = {}, IMGS = {};
   const imgOf = u => IMGS[u] || (IMGS[u] = new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = u; }));
   function painted(t, rgb) {
-    const st = kstage(t); if (!st || !rgb) return null; const key = st.id + ':' + rgb.join(','); if (PAINTED[key] && PAINTED[key].url) return PAINTED[key].url;
+    const st = kstage(t); if (!st || !rgb) return null; const key = st.id + (st.reno_n ? '_r' + st.reno_n : '') + ':' + rgb.join(','); if (PAINTED[key] && PAINTED[key].url) return PAINTED[key].url;
     if (!PAINTED[key]) { PAINTED[key] = {}; Promise.all([imgOf(asset(KD + st.bare)), imgOf(asset(KD + st.paint_mask))]).then(([b, m]) => {
         const W = b.naturalWidth, Hh = b.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.drawImage(m, 0, 0, W, Hh); const md = x.getImageData(0, 0, W, Hh).data;
         x.drawImage(b, 0, 0); const id = x.getImageData(0, 0, W, Hh), d = id.data, ref = Math.max(1, st.wall_ref_luma || 128);
@@ -217,7 +224,7 @@
   function trimComp() { const ks = Object.keys(COMP).filter(k => COMP[k].url); if (ks.length <= 8) return; const keep = new Set(Object.values(LASTP)); document.querySelectorAll('#rbApp .s4hh-pl').forEach(e => keep.add(e.getAttribute('src')));
     ks.filter(k => !keep.has(COMP[k].url)).sort((a, b) => COMP[a].at - COMP[b].at).slice(0, ks.length - 8).forEach(k => { try { URL.revokeObjectURL(COMP[k].url); } catch (e) {} delete COMP[k]; }); }
   function composed(t, st, dp, rgb) { const open = openDm(t), sw = Object.keys(dp.swap).filter(k => !open.has(k)), lk = dp.leak && open.has('dm_roof'), lined = !open.has('dm_line') && !open.has('dm_walls');
-    const key = `${st.id}|${sw.join(',')}|${lk ? (lined ? 'L2' : 'L1') : ''}|${rgb ? rgb.join(',') : ''}`;
+    const key = `${st.id}${st.reno_n ? '_r' + st.reno_n : ''}|${sw.join(',')}|${lk ? (lined ? 'L2' : 'L1') : ''}|${rgb ? rgb.join(',') : ''}`;
     if (COMP[key] && COMP[key].url) return { key, url: COMP[key].url };
     if (!COMP[key]) { COMP[key] = {}; const lf = lk ? (lined && dp.leak_lined ? dp.leak_lined : dp.leak) : null, paintOn = rgb && (dp.lining ? lined : true);
       Promise.all([imgOf(asset(KD + (dp.base || st.bare))), sw.length ? imgOf(asset(KD + dp.finished)) : null, lf ? imgOf(asset(KD + lf.file)) : null,
@@ -241,7 +248,7 @@
     return { key, url: null }; }
   function plate(id, t, eq) { loadKit(); const st = kstage(t); if (!st) return null; eq = eq || resolved(t); const it = eq.paint && itemOf(eq.paint);
     const sty = styleOf(t, eq); if (sty && styleReady(t)) return { src: asset(KD + sty.plate), want: 'style:' + sty.id };   /* a style is the whole finished room */
-    const dp = KIT && KIT.damage && KIT.damage.plates && KIT.damage.plates[t];
+    const dp = !st.reno_n && KIT && KIT.damage && KIT.damage.plates && KIT.damage.plates[t];   /* renovated = repaired: no damage layer */
     if (dp) { const r = composed(t, st, dp, it && it.rgb ? it.rgb : null); if (r.url) LASTP[t] = r.url; return { src: r.url || LASTP[t] || asset(KD + (dp.base || st.bare)), want: r.key }; }
     if (it && it.rgb) { const u = painted(t, it.rgb); return { src: u || asset(KD + st.bare), want: st.id + ':' + it.rgb.join(',') }; }
     return { src: asset(KD + st.bare), want: '' }; }
@@ -500,8 +507,35 @@
     const tiles = L.map(x => `<button type="button" class="hs-tl hs-job${x.done ? ' hs-done' : ''}${x.id === SEL.job ? ' sel' : ''}" role="option" aria-selected="${x.id === SEL.job}" data-job="${x.id}" ${x.done ? 'disabled' : ''} aria-label="${esc(x.n)}, ${x.done ? 'done' : money(x.price)}"><i class="sw ic" aria-hidden="true">${IC[x.area] || '🔧'}</i><span class="nm">${esc(x.n)}</span><small>${x.done ? 'Done' : money(x.price)}</small></button>`).join('');
     const btn = !j ? `<button type="button" class="ok" disabled><b>All fixed</b><small class="af">Time to make it yours</small></button>` : j.canBuy ? `<button type="button" class="ok" data-fix="${j.id}"><b>Fix · ${money(j.price)}</b><small class="af">Bank after: ${money(sp.bank - j.price)}</small></button>` : `<button type="button" class="ok" disabled><b>Not yet</b><small class="af">${esc(j.why || 'Not yet')}</small></button>`;
     return `${meter}<div class="rw" role="listbox" aria-label="Repairs">${tiles}</div><div class="hs-ac"><p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>${btn}</div>`; }
+  /* ---------- three phases: Repairs > Renovate > Furnish ---------- */
+  const repairsDone = () => { if (!HREP()) return true; try { return openRepairs().length === 0; } catch (e) { return true; } };
+  const repCount = () => { try { const cd = HREP().condition(career()), i = cd.inside || cd; return [i.done | 0, i.total | 0]; } catch (e) { return [0, 0]; } };
+  const furnCount = () => { try { const h = hs(); const slots = groups().flatMap(g => g[2]).length; return [Object.keys(h.equipped).filter(k => h.equipped[k]).length, slots]; } catch (e) { return [0, 1]; } };
+  const RN_STEPS = [['Knock through', 'Take out the wall. The room gets wider.'], ['Window and ceiling', 'A bigger window and a raised ceiling.'], ['Extension', 'A second area, with room for a pool table or a bar.']];
+  /* Career sets the prices: TOPS_HOME.renoStepPrice(career, stageId, n) when it lands; until then a share of the next house's price */
+  function renoPrice(id, n) { try { if (typeof H.renoStepPrice === 'function') { const p = H.renoStepPrice(career(), id, n); if (p > 0) return Math.round(p); } } catch (e) {}
+    let base = 1500; try { const hm = H.HOMES || [], t = tierNow(); base = (hm[t + 1] || hm[t] || {}).price || base; } catch (e) {} return Math.max([150, 300, 500][n - 1], Math.round(base * [.12, .2, .3][n - 1] / 10) * 10); }
+  function phaseBar() { const [rd, rt] = repCount(), rn = renoSaved((kbase(tierNow()) || {}).id), [fd, ft] = furnCount(), rdone = repairsDone();
+    const seg = (k, label, a, b, on, lock) => `<div class="hs-ph${on ? ' on' : ''}${lock ? ' lk' : ''}" role="img" aria-label="${label}: ${a} of ${b}${lock ? ', locked until the repairs are done' : ''}"><b>${lock ? '🔒 ' : ''}${label}</b><span><i style="width:${b ? Math.round(100 * a / b) : 100}%"></i></span><small>${a}/${b}</small></div>`;
+    return `<div class="hs-phs" role="group" aria-label="House progress: repairs, renovate, furnish">${seg('rp', 'Repairs', rd, rt, SEL.tab === 'rp', false)}${seg('rv', 'Renovate', rn, 3, SEL.tab === 'rv', !rdone)}${seg('cz', 'Furnish', fd, ft, SEL.tab === 'cz', false)}</div>`; }
+  function renoBody() { const b = kbase(tierNow()); if (!b) return '<p>Loading the house.</p>'; const id = b.id, done = renoSaved(id), sp = spendable();
+    if (!repairsDone()) { const [rd, rt] = repCount(); return `${phaseBar()}<div class="hs-lockp"><p><b>Locked.</b> Finish the repairs first. ${rd} of ${rt} done.</p><button type="button" class="ok" data-tb="rp"><b>Go to Repairs</b></button></div>`; }
+    if (SEL.rvPick != null && SEL.rvPick > done + 1) SEL.rvPick = undefined; const sel = SEL.rvPick != null ? SEL.rvPick : Math.min(3, done + 1);
+    const cards = RN_STEPS.map(([n, d], i) => { const k = i + 1, st = k <= done ? 'done' : k === done + 1 ? 'next' : 'lock', has = !!(b.reno && b.reno[i]);
+      return `<button type="button" class="hs-tl hs-rv ${st}${k === sel ? ' sel' : ''}" data-rvp="${k}" ${st === 'lock' ? 'disabled' : ''} role="option" aria-selected="${k === sel}" aria-label="Step ${k}, ${n}, ${st === 'done' ? 'done' : st === 'lock' ? 'locked until step ' + (k - 1) : money(renoPrice(id, k))}"><i class="sw ic" aria-hidden="true">${['🧱', '🪟', '🏠'][i]}</i><span class="nm">${k}. ${esc(n)}</span><small>${st === 'done' ? 'Done' : st === 'lock' ? 'After step ' + (k - 1) : has ? money(renoPrice(id, k)) : 'Plate coming'}</small></button>`; }).join('');
+    const k = Math.min(3, done + 1), has = !!(b.reno && b.reno[k - 1]), price = renoPrice(id, k);
+    const btn = done >= 3 ? '<button type="button" class="ok" disabled><b>Fully renovated</b><small class="af">Furnish it next</small></button>'
+      : !has ? `<button type="button" class="ok" disabled><b>Coming soon</b><small class="af">${esc(RN_STEPS[k - 1][0])}: the new room is being drawn</small></button>`
+      : sp.spend >= price ? `<button type="button" class="ok" data-rvbuy="${k}"><b>${esc(RN_STEPS[k - 1][0])} · ${money(price)}</b><small class="af">Bank after: ${money(sp.bank - price)}</small></button>`
+      : `<button type="button" class="ok" disabled><b>Not yet</b><small class="af">${money(price)} needed · ${money(sp.spend)} to spend</small></button>`;
+    return `${phaseBar()}<div class="rw" role="listbox" aria-label="Renovation steps">${cards}</div><div class="hs-ac"><p class="hs-ln"><span></span><small>${esc(RN_STEPS[sel - 1] ? RN_STEPS[sel - 1][1] : '')}</small></p>${btn}</div>`; }
+  function buyReno(n) { const b = kbase(tierNow()); if (!b) return { ok: false, why: 'Not yet' }; const id = b.id, done = renoSaved(id);
+    if (!repairsDone()) return { ok: false, why: 'Finish the repairs first' }; if (n !== done + 1 || n > 3) return { ok: false, why: 'Not that step yet' }; if (!(b.reno && b.reno[n - 1])) return { ok: false, why: 'Coming soon' };
+    const price = renoPrice(id, n), sp = spendable(); if (sp.spend < price) return { ok: false, why: 'Not enough yet' };
+    const c = career(), h = hs(); c.bank = Math.floor(c.bank || 0) - price; if (!h.reno || typeof h.reno !== 'object') h.reno = {}; h.reno[id] = n; try { persist(); } catch (e) {} LOG('s4hs_reno', { stage: id, step: n, price }); return { ok: true, n, price }; }
   function body() {
-    if (SEL.tab === 'rp') return repBody();
+    if (SEL.tab === 'rv') return renoBody();
+    if (SEL.tab === 'rp') return phaseBar() + repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
     const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && (x.slot !== 'room_style' || styleList(tierNow()).some(y => y.id === (x.kit || x.id))) && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
@@ -513,9 +547,9 @@
       ${styOn ? `<p class="hs-note">This room style has its own finish. Switch the style back to the room's own to paint.</p>` : `<div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`}`;
   }
   let SH = null;
-  function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
+  function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = (SEL.tab === 'cz' ? phaseBar() : '') + body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
     { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); SH.classList.toggle('rn', SEL.tab === 'rn'); fit(); frameRoom(); }
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); fit(); frameRoom(); }
   /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
      The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
      sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
@@ -538,7 +572,7 @@
   function bandX(sl) { const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
     if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
   function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
-    if (!SH || SEL.tab === 'rn' || (SEL.tab === 'rp' && !repSlot())) { unframe(); return; }
+    if (!SH || SEL.tab === 'rn' || SEL.tab === 'rv' || (SEL.tab === 'rp' && !repSlot())) { unframe(); return; }
     const bx = SH.querySelector('.bx'); if (!bx) return; room.classList.add('cz'); room.querySelectorAll('.s4hh-mk,.s4hh-hit').forEach(m => { m.inert = true; });   /* out of the focus order too */
     if (!FRO && window.ResizeObserver) { FRO = new ResizeObserver(() => { if (FRAF) return; FRAF = requestAnimationFrame(() => { FRAF = 0; if (SH) frameRoom(); }); }); }   /* resize / rotation / the sheet's height: re-frame on the next frame */
     if (FRO && FRO._r !== room) { FRO.disconnect(); FRO.observe(room); FRO.observe(bx); FRO._r = room; } ['--hs-pan', '--hs-cy', '--hs-cz'].forEach(v => stg.style.removeProperty(v));
@@ -558,20 +592,20 @@
     const app = $id('rbApp'); if (!app || SH) return; SEL.view = view === 'ext' && extReady() ? 'ext' : 'int'; if (SEL.view === 'ext') { SEL.grp = GROUPS_EXT[0][0]; SEL.slot = ''; } else if (EXT_SLOTS.has(SEL.slot)) { SEL.grp = 'darts'; SEL.slot = ''; }
     const work = SEL.view === 'int' && openRepairs().length > 0, tk = 'tops_s4hs_tab_' + tierNow(); let last = null; try { last = localStorage.getItem(tk); } catch (e) {}
     /* Repairs first on the first visit to a stage with work; after that, the tab you last used there (ChatGPT P2: not a nagging landlord) */
-    SEL.tab = tab || (last && (last !== 'rp' || work) ? last : work ? 'rp' : 'cz'); SEL.pick = undefined; SEL.job = null;
+    SEL.tab = tab || (last && (last !== 'rp' || work) && last !== 'rv' ? last : work ? 'rp' : (HREP() && renoSaved((kbase(tierNow()) || {}).id) < 3 && ((kbase(tierNow()) || {}).reno || []).length) ? 'rv' : 'cz'); SEL.pick = undefined; SEL.job = null; SEL.rvPick = undefined;
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
-    d.innerHTML = `<div class="bx"><div class="tb${HREP() && (work || hasRepairs()) ? ' three' : ''}" role="tablist">${HREP() && (work || hasRepairs()) ? '<button type="button" role="tab" data-tb="rp">Repairs</button>' : ''}<button type="button" role="tab" data-tb="cz">Customise</button><button type="button" role="tab" data-tb="rn">Renovation</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
+    d.innerHTML = `<div class="bx"><div class="tb four" role="tablist"><button type="button" role="tab" data-tb="rp">Repairs</button><button type="button" role="tab" data-tb="rv">Renovate${repairsDone() ? '' : ' 🔒'}</button><button type="button" role="tab" data-tb="cz">Furnish</button><button type="button" role="tab" data-tb="rn">Move</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
     app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
-    const close = () => { if (!SH) return; SH.remove(); SH = null; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const close = () => { if (!SH) return; SH.remove(); SH = null; SEL.rvPick = undefined; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {
       if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
-      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
+      const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.rvPick = undefined; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
@@ -584,6 +618,8 @@
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
         redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+      const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
+      const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
     });
     try { d.querySelector('[data-tb="' + SEL.tab + '"]').focus(); } catch (e) {}
@@ -594,5 +630,5 @@
     refreshBank(); }
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  window.TOPS_HSLOT = { reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
