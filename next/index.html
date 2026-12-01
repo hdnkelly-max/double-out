@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796104672276";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796106167362";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15479,7 +15479,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.99';
+window.TOPS_VER='5.00';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26593,7 +26593,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
   window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget, skipButton };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <style>/* S4 Palace season screen (Experience wip/s4/palace-season), scoped under #rbApp.s4h .s4p; the hub's tokens (--s4*) */
 #rbApp.s4h{--c-pl:#a35cff;--c-wc:#2bb3a3;--c-pt:#8d96a6;--c-eu:#3d8bff;--c-gs:#f2c14e;--c-wo:#e1262d}
 #rbApp.s4h .s4p{display:flex;flex-direction:column;gap:14px;margin-top:4px}
@@ -26847,7 +26847,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   UI.view = function (tab) { const h = _view.apply(this, arguments); if (tab !== 'circuit') return h; try { return reshape(h); } catch (e) { console.warn('s4 palace', e); return h; } };
   window.TOPS_S4PALACE = { model, reshape, applies };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
 <style>/* S4 living circuit screens (Experience wip/s4/living-circuit v2), under #rbApp.s4h; the hub's tokens (--s4*). Newsprint inside the S4 frame. */
 @font-face{font-family:'TOPS Serif';src:local('Georgia'),local('Times New Roman')}
 #rbApp.s4h{--paper:#f3eee3;--pink:#1b1a17;--ink2:#5a554c;--rag:#9a2a2a;--se:'Source Serif 4','TOPS Serif',Georgia,serif}
@@ -32764,6 +32764,11 @@ body.s4m #s4bug{display:block}
 #rbApp .s4hh-room.out .s4hh-me.hp{left:var(--hx,80%);bottom:4%;height:46%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 #rbApp .s4hh-room.cz .s4hh-me.hp{left:90%;opacity:0}   /* customising: he steps off to the right and fades (Director: to .35; fully out here because Customise zooms onto the slot, and the trophy shelf and corner piece sit where he steps to) */
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh-room .s4hh-me.hp{transition:none}}
+
+/* Free fix chip: a working-bee voucher you hold, on the hub strip beside Upgrade */
+#rbApp .s4hh-strip .bee{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;min-height:44px;padding:5px 10px;border-radius:999px;border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e;cursor:pointer}
+#rbApp .s4hh-strip .bee b{font:400 17px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#rbApp .s4hh-strip .bee small{font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e8e6df}
 </style>
 <script>/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
    spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
@@ -32909,6 +32914,7 @@ body.s4m #s4bug{display:block}
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? 'Stage ' + (tier + 1) + '/7' : 'Stage ' + (tier + 1) + ' of 7'; } catch (e) { return 'Stage ' + (tier + 1) + ' of 7'; } })()}${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? `<span class="cond"> · ${esc(cd.word)} ${cd.done}/${cd.total}</span>` : ''; } catch (e) { return ''; } })()}</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
+      ${(() => { try { const v = H.vouchers && H.vouchers(c); return v && v.held ? `<button type="button" class="bee" data-hh="bee" aria-label="Use a working bee: your mates do one quick repair for free (${v.held} ready)"><b>Free fix</b><small>${v.held} ready</small></button>` : ''; } catch (e) { return ''; } })()}
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
       <button type="button" class="vw lb" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}"><span>${IO !== 'ext' ? 'Outside' : 'Inside'}</span></button></div>`;   // Experience house QA #3: a word, not a house icon that reads as Home
     const inside = IO !== 'ext';
@@ -32985,6 +32991,14 @@ body.s4m #s4bug{display:block}
   function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');
     d.innerHTML = `<span class="a" style="background-image:url(${a})"></span><span class="b" style="background-image:url(${b})"></span><b>Renovated<small>${esc(name)}</small></b>`; room.appendChild(d);
     setTimeout(() => d.classList.add('go'), 60); setTimeout(() => d.classList.add('out'), 2100); setTimeout(() => d.remove(), 2600); }
+  /* Working bee (level reward, tc/levelrewards.js): your mates do ONE quick repair free. It was only usable from one job's button inside the
+     outside-repairs sheet, so most players never found it (Hayden, 4.98: 'free house upgrade, no way to use it'). The hub's Free fix chip uses
+     one now: the dearest job small enough for the mates (inside or outside), done, with a line saying what they fixed. */
+  function bee() { const c = career(); let list = []; try { list = (H.repairs(c) || []).filter(x => x.voucher && !x.done); } catch (e) {}
+    if (!list.length) { let cap = 0; try { cap = H.vouchers(c).cap; } catch (e) {} toast(cap ? 'Your mates only do jobs up to ' + money(cap) + '. None that small is left, so the working bee waits.' : 'No working bee to use'); return; }
+    list.sort((a, b) => b.price - a.price); const j = list[0]; let r = null; try { r = H.useVoucher(c, j.id); } catch (e) { r = { ok: false }; }
+    if (!r || !r.ok) { toast((r && r.why) || 'Not yet'); return; }
+    try { persist(); } catch (e) {} LOG('s4hh_bee', { job: j.id, price: j.price }); render(); setTimeout(() => toast('Your mates fixed it: ' + j.n + '. Free.'), 60); }
   function toast(m) { const app = $id('rbApp'); if (!app) return; const o = app.querySelector('.s4hh-toast'); if (o) o.remove(); const t = document.createElement('div'); t.className = 's4hh-toast'; t.setAttribute('role', 'status'); t.textContent = m; app.appendChild(t); setTimeout(() => t.remove(), 2600); }
   /* the TAB on the phone (it lived in the street's TAB door): tonight's prices, a stake, the return; Career's rules (tc/tab.js) do it all */
   const MKN = { match: 'Win your next match', event: 'Win the event', whitewash: 'Win without losing a leg', '180': 'Hit a 180', co100: 'Checkout over 100' };
@@ -33028,6 +33042,7 @@ body.s4m #s4bug{display:block}
       else if (a === 'shelf') TC_API.cabinet();
       else if (a === 'cards') TC_API.binder();
       else if (a === 'renovate') renovate();
+      else if (a === 'bee') bee();
       else if (a === 'int' || a === 'ext') { if (IO !== a) { IO = a; render(); } }
       else if (a === 'ph-events') { const e = document.querySelector('#rbMain .s4h-post, #rbMain [data-s3book]'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       else if (a === 'ph-tab') { if (window.TOPS_TAB_SHUT) toast('Match bets open in an update soon'); else tabSheet(); }
@@ -37634,5 +37649,71 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     return true; }
   try { navigator.vibrate = vibrate; } catch (e) { try { Object.defineProperty(Navigator.prototype, 'vibrate', { value: vibrate, configurable: true }); } catch (x) {} }
   window.TOPS_S4HAPTIC = { ticks: () => n, vibrate };
+})();
+</script>
+<script>/* S4 trophy cabinet fix (Career, Hayden's 4.98 bug: Pub won, two events won, the cabinet showed 0/7).
+   The cabinet (tc/core.js, shown by tc/s4set3.js) reads tc.troph, and core only fills it from the old Season 2 league (career.seasons) and
+   career.titles. The Season 4 Circuit keeps its results in career.circuit (history rows with fin 'W', titles, level), so nothing ever
+   reached the cabinet. This module counts the Circuit into it, behind the S4 flag, with no change to core.js:
+     - every Circuit event you WIN is a win on the trophy of its level (Pub night -> Kauri Arms Pub League, Club -> RSA Club Singles, ...);
+     - moving up a level lights the trophy of the level you left (Pub is lit once you're promoted), unless an event win at that level
+       already lit it (one achievement is never two plates);
+     - the same count runs on load, on every hub visit and when the cabinet opens, so the wins you already have are backfilled once;
+       each win carries a key (k), so running it again adds nothing. New wins show core's 'Title won' toast.
+   TOPS_S4TROPH.plan(circuit, have) is the pure part (tests/s4-troph.js). */
+(function () {
+  'use strict';
+  const root = typeof window !== 'undefined' ? window : globalThis;
+  const FLAG = root.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!root.TOPS_S4BOOT; } catch (e) { return !!root.TOPS_S4BOOT; } })();
+  if (!FLAG && !root.TOPS_S4TROPH_TEST) return;
+  const clamp = n => Math.max(0, Math.min(6, n | 0));
+  const stamp = x => (x && x.date) || (x && x.week != null ? 'w' + x.week : 'n');
+
+  /* what the cabinet should hold for this Circuit: [{ k, tier, at, n }], oldest first. have = a Set of keys already in the cabinet (unused by
+     the count itself: the caller skips keys it has). */
+  function plan(k) {
+    if (!k || typeof k !== 'object') return [];
+    const out = [], seen = new Set(), won = new Set();
+    const add = (key, tier, at, n) => { if (seen.has(key)) return; seen.add(key); out.push({ k: key, tier, at, n }); };
+    const rows = [];
+    (Array.isArray(k.history) ? k.history : []).forEach(h => { if (h && h.fin === 'W') rows.push({ id: h.id, level: h.level, date: h.date, week: h.week, n: h.n }); });
+    (Array.isArray(k.titles) ? k.titles : []).forEach(t => { if (t && t.finish === 'W') rows.push({ id: t.ev, level: t.level, date: t.date, week: null, n: t.n }); });
+    rows.forEach(r => { if (r.id == null || r.level == null) return; const tier = clamp(r.level); won.add(tier);
+      // a history row and its title row are one win: same event and same date (or, for old rows without a date, the same week)
+      add('ev:' + r.id + ':' + stamp(r), tier, Date.parse(r.date) || 0, r.n || ''); });
+    const lvl = clamp(k.level);
+    for (let L = 0; L < lvl; L++) if (!won.has(L)) add('up:' + L, L, 0, 'Moved up from level ' + (L + 1));
+    return out;
+  }
+
+  const apiSt = () => { try { return root.TC_API && TC_API.st && TC_API.st(); } catch (e) { return null; } };
+  const circ = () => { try { const c = career(); return c && !c.run && c.circuit ? c.circuit : null; } catch (e) { return null; } };
+  let busy = false, primed = false;   // primed: this session has already counted the Circuit once, so a win from now on is news
+  function sync(live) {
+    if (busy) return 0; busy = true;
+    try {
+      const t = apiSt(), k = circ(), D = root.TC_API && TC_API.D; if (!t || !k || !D || !Array.isArray(t.troph)) return 0;
+      const wasPrimed = primed; primed = true;
+      const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); }));
+      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) return 0;
+      fresh.forEach((x, i) => { const T = D.TROPHIES[x.tier]; if (!T) return;
+        const loud = live && wasPrimed && i < 2 && TC_API.addTrophy;   // the first count on load is a backfill: quiet; wins after it toast
+        if (loud) { try { TC_API.addTrophy(x.tier); } catch (e) {} const g = t.troph.find(y => y.id === T.id), w = g && g.wins[g.wins.length - 1]; if (w) { w.k = x.k; if (x.n && !w.venue) w.venue = x.n; } return; }
+        const rec = { at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }, g = t.troph.find(y => y.id === T.id);
+        if (g) g.wins.push(rec); else t.troph.push({ id: T.id, tier: x.tier, wins: [rec] }); });
+      try { persist(); } catch (e) {}
+      return fresh.length;
+    } catch (e) { try { console.warn('s4troph', e); } catch (x) {} return 0; } finally { busy = false; }
+  }
+
+  root.TOPS_S4TROPH = { plan, sync };
+  if (typeof window === 'undefined') return;
+  // 1 on load (the save may not be ready yet: try again a few times) and on every hub visit
+  let n = 0; const boot = setInterval(() => { if (sync(false) || apiSt() && circ() || ++n > 20) clearInterval(boot); }, 700);
+  try { if (typeof showHub === 'function') { const _sh = showHub; window.showHub = showHub = function () { const r = _sh.apply(this, arguments); try { sync(false); } catch (e) {} return r; }; } } catch (e) {}
+  // 2 after a Circuit match that finished an event (core's own endMatch sets the final's details a tick later, so wait for it)
+  window.addEventListener('tops:s3', ev => { const r = ev.detail || {}; if (r.done) setTimeout(() => sync(true), 120); });
+  // 3 when the cabinet opens
+  try { ['cabinet', 'cabinet2D'].forEach(f => { const o = TC_API && TC_API[f]; if (typeof o === 'function') TC_API[f] = function () { sync(false); return o.apply(this, arguments); }; }); } catch (e) {}
 })();
 </script>
