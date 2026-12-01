@@ -67,6 +67,16 @@ let lastCall='';
 function requireTick(){if(!S||S.done||S.practice||!AU.caller)return;const p=S.p[S.cur];if(!p||S.visit&&S.visit.length)return;const f=window.TOPS_finishable;const key=S.cur+':'+p.score+':'+legsPlayed();if(key===lastCall)return;
  if(f&&f(p.score)&&S.cur===0&&!p.ai){lastCall=key;if(clip('r'+p.score))return;speak([{t:`${String(p.name||'You').split(' ')[0]},`,r:.95,p:.8},{t:`you require ${words(p.score)}.`,r:.92,p:.78}]);}else lastCall=key;}
 setInterval(requireTick,400);
+/* NO SPEECH IN A MATCH (Hayden 9:55, v4.97 proved: every speechSynthesis line interrupts the iOS Web Audio session and freezes the page ~0.9 s). The one choke point is
+   speechSynthesis.speak itself: with a match object up (S), every line is mapped to a recording and played through the one context; a line with no clip, or a clip not
+   decoded yet, is silent (no fallback). Outside a match (S null: menus, the warm-up) speech passes through as before. Lines that come in the same tick are one line. */
+try{if('speechSynthesis'in window&&typeof words==='function'){const SY=window.speechSynthesis,orig=SY.speak.bind(SY);const W={};for(let n=0;n<=180;n++){try{W[words(n)]=n;}catch(e){}}
+ const num=t=>{t=t.toLowerCase().replace(/[!.,]/g,'').trim();return t in W?W[t]:null;};
+ window.TOPS_lineClip=function(raw){try{const t=String(raw||'').trim(),l=t.toLowerCase();if(/one hundred and eighty$|^one hundred and eighty[!.]*$|one eighty|eightyy/.test(l)&&!/require/.test(l))return 's180';if(/championship|and the match/.test(l))return 'gsm';if(/^game shot/.test(l))return 'gl'+Math.max(1,Math.min(13,legsPlayed()));if(/^game on/.test(l))return 'gameon';
+  if(t==='No score.'||t==='Bust.')return 'bust';if(l==='nothing'||l==='no score')return 's0';
+  let m=l.match(/you require (.+?)\.?$/);if(m){const n=num(m[1]);return n==null?null:'r'+n;}m=l.match(/^(.+?) (required|you want)$/);if(m){const n=num(m[1]);return n==null?null:'r'+n;}
+  const v=l.replace(/ scored$/,'');const n=num(v);return n==null?null:'s'+n;}catch(e){return null;}};
+ let buf=[],pend=false;SY.speak=function(u){try{if(typeof S==='undefined'||!S)return orig(u);buf.push(u&&u.text||'');if(!pend){pend=true;queueMicrotask(()=>{pend=false;const raw=buf.join(' ').replace(/\s+/g,' ').trim();const parts=buf.slice();buf=[];try{const k=window.TOPS_lineClip(parts.length===1?parts[0]:raw);if(k)clip(k,.9);}catch(e){}});}}catch(e){}};}}catch(e){console.warn('no-speech map',e);}
 })();
 </script>
 <style id="v04-css">
