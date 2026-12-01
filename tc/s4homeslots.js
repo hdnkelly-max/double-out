@@ -513,9 +513,6 @@
     if (!v || !v.held) return ''; const n = v.held, w = n + ' free cleanup' + (n > 1 ? 's' : '');
     return ok ? `<button type="button" class="ok hs-bee" data-bee><b>Use free cleanup · ${n} left</b><small class="af">Your mates do one quick repair, free</small></button>`
       : `<p class="hs-note hs-bee0">${w} ready. They cover small jobs${v.cap ? ' up to ' + money(v.cap) : ''}, and none that small is left in this house.</p>`; }
-  function body() { return beeBar() + body0(); }
-  function body0() {
-    if (SEL.tab === 'rp') return repBody();
   /* ---------- three phases: Repairs > Renovate > Furnish ---------- */
   const repairsDone = () => { if (!HREP()) return true; try { return openRepairs().length === 0; } catch (e) { return true; } };
   const repCount = () => { try { const cd = HREP().condition(career()), i = cd.inside || cd; return [i.done | 0, i.total | 0]; } catch (e) { return [0, 0]; } };
@@ -542,7 +539,8 @@
     if (!repairsDone()) return { ok: false, why: 'Finish the repairs first' }; if (n !== done + 1 || n > 3) return { ok: false, why: 'Not that step yet' }; if (!(b.reno && b.reno[n - 1])) return { ok: false, why: 'Coming soon' };
     const price = renoPrice(id, n), sp = spendable(); if (sp.spend < price) return { ok: false, why: 'Not enough yet' };
     const c = career(), h = hs(); c.bank = Math.floor(c.bank || 0) - price; if (!h.reno || typeof h.reno !== 'object') h.reno = {}; h.reno[id] = n; try { persist(); } catch (e) {} LOG('s4hs_reno', { stage: id, step: n, price }); return { ok: true, n, price }; }
-  function body() {
+  function body() { return beeBar() + body0(); }
+  function body0() {
     if (SEL.tab === 'rv') return renoBody();
     if (SEL.tab === 'rp') return phaseBar() + repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
