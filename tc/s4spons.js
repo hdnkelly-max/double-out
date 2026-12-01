@@ -135,7 +135,7 @@
     const s = BY[id], c = circ(); if (!s || !c) return false; const sp = state(), lv = clampL(c.circuit.level), first = !sp.got[s.id];
     const left = sp.id && sp.id !== id && sp.c && sp.c.m < MATCHES ? BY[sp.id] : null;
     sp.id = id; save.sponsor = id; sp.c = newContract(s, lv, boost != null ? boost : sp.boost, small); sp.offers = null;
-    const items = grantKit(s, true); sp.hist.push({ id, lv, at: Date.now(), small: !!small });
+    const items = grantKit(s, !quiet); sp.hist.push({ id, lv, at: Date.now(), small: !!small });
     keep(); if (!quiet) { parcel(s, items, 'sign', first ? 1 : 0); note('Signed with ' + s.brand + (left ? '. ' + left.brand + ' wave goodbye; the kit is yours.' : '')); }
     try { V.setPlayerLook(save.look, save.flight, save.name, c.tier); } catch (e) {}
     try { TOPS_RB.render(); } catch (e) {} return true; }

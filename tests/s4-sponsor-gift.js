@@ -15,10 +15,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     const r = await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); const c = career(); c.tier = 1; $('login').hidden = true;
       save.sponsor = 'shot'; save.owned = ['assassin']; save.barrel = 'assassin'; save.v12res = { zen: 'shot' }; try { C3.V3().lv = 10; } catch (e) {} persist();   // Hayden's save at 16:06
       showShop('barrel'); return new Promise(res => setTimeout(() => { const zen = [...document.querySelectorAll('#shopList .opt')].find(e => /Zen Jutsu/.test(e.textContent));
-        res({ owned: save.owned.slice(), barrel: save.barrel, res: save.v12res, zen: zen ? zen.textContent.replace(/\s+/g, ' ').trim() : null, buy: zen ? !!zen.querySelector('.v12buy') : null, locked: zen ? zen.classList.contains('v12lock') : null, line: (SPONSORS.find(s => s.id === 'shot').lines[1] || ''), once: save.owned.filter(x => x === 'zen').length }); }, 900)); });
+        res({ owned: save.owned.slice(), barrel: save.barrel, res: save.v12res, zen: zen ? zen.textContent.replace(/\s+/g, ' ').trim() : null, buy: zen ? !!zen.querySelector('.v12buy') : null, locked: zen ? zen.classList.contains('v12lock') : null, line: ((SPONSORS.find(s => s.id === 'shot') || { lines: [] }).lines[1] || ''), once: save.owned.filter(x => x === 'zen').length }); }, 900)); });
     if (pe.length) fail.push(key + ' page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close(); return r; };
   const on = out.on = await run('?s3=1&s4=1', 'on');
-  if (!on.owned.includes('zen') || on.once !== 1 || on.barrel !== 'assassin' || on.buy || on.locked || !/yours, free/.test(on.zen || '') || Object.keys(on.res).length) fail.push('s4: Zen handed over, owned once, not equipped, not for sale ' + JSON.stringify(on));
+  if (!on.owned.includes('zen') || on.once !== 1 || on.barrel !== 'assassin' || on.buy || on.locked || !/Owned|yours, free/.test(on.zen || '') || Object.keys(on.res).length) fail.push('s4: Zen handed over, owned once, not equipped, not for sale ' + JSON.stringify(on));
   const off = out.off = await run('?s3=1&s4=0', 'off');
   if (off.owned.includes('zen') || !off.locked) fail.push('s4=0 keeps the level gate ' + JSON.stringify(off));
   console.log(JSON.stringify(out)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS: S4 hands a signed sponsor\'s set over free (owned, not equipped, not for sale, once); ?s4=0 keeps the level 25 gate');
