@@ -41,18 +41,18 @@
       ['fr_gold', 'Gilt frames', 900, 3], ['fr_case', 'Museum case, lit', 5000, 5] ] },
     { cat: 'trophy', n: 'Trophy display', slot: 'trophy', items: [
       ['tr_plank', 'A plank shelf', 0, 0], ['tr_shelf', 'Wall shelf', 45, 0], ['tr_crate', 'Milk-crate stack', 85, 0], ['tr_rack', 'Three-tier rack', 160, 1], ['tr_glass', 'Glass cabinet, lit', 1500, 2],
-      ['tr_wall', 'Trophy wall', 7500, 4], ['bt_cabinet', 'Floor-to-ceiling trophy cabinet', 18000, 4, false, 'statement'], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6] ] },
+      ['tr_wall', 'Trophy wall', 7500, 4], ['bt_cabinet', 'Floor-to-ceiling trophy cabinet', 18000, 4, false, 'statement'], ['tr_hall', 'Trophy hall plinths (comes with the mansion)', 0, 6], ['sp_possum', 'Possum paint shelf', 0, 0, true, 'reward'], ['sp_fatwallet', 'Fat Wallet gold cabinet', 0, 0, true, 'reward'] ] },
     /* STATEMENT PIECES (Hayden's 4.56 playtest: 'some upgrades are small and aren't exciting'; wip/s4/house-bigticket-styles.md): two new
        floor slots that grow with the house (entertainment from the Flat, furniture from the Villa; the beer fridge fits the Flat's back
        corner), priced at 3-6 good nights at the level a player usually has when the stage opens. Hidden until Director's art lands. */
     { cat: 'entertainment', n: 'Entertainment', slot: 'entertainment', items: [
       ['en_none', 'Nothing here', 0, 0], ['bt_arcade', 'Arcade cabinet', 300, 1, false, 'statement'], ['bt_jukebox', 'Jukebox', 1200, 2, false, 'statement'], ['bt_pool', 'Pool table', 1800, 2, false, 'statement'],
-      ['bt_pinball', 'Pinball machine', 3000, 3, false, 'statement'] ] },
+      ['bt_pinball', 'Pinball machine', 3000, 3, false, 'statement'], ['sp_hokey', 'Hokey Pokey hot tub', 0, 0, true, 'reward'] ] },
     { cat: 'furniture', n: 'Furniture', slot: 'furniture', items: [
-      ['fu_none', 'Nothing here', 0, 0], ['bt_fridge', 'Beer fridge', 200, 1, false, 'statement'], ['bt_couch', 'Leather couch', 900, 2, false, 'statement'], ['bt_bar', 'Home bar with taps', 15000, 4, false, 'statement'] ] },
+      ['fu_none', 'Nothing here', 0, 0], ['bt_fridge', 'Beer fridge', 200, 1, false, 'statement'], ['bt_couch', 'Leather couch', 900, 2, false, 'statement'], ['bt_bar', 'Home bar with taps', 15000, 4, false, 'statement'], ['sp_goldenfry', 'Golden Fry beer fridge', 0, 0, true, 'reward'] ] },
     { cat: 'walldeco', n: 'Wall deco', slot: 'deco', items: [
       ['wd_none', 'Nothing up', 0, 0], ['wd_poster', 'Gig poster', 15, 0], ['wd_scarf', 'Club scarf', 50, 0], ['wd_clock', 'Pub clock', 130, 1], ['wd_neon', 'Neon "180" sign', 180, 1],
-      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 2250, 3, false, 'statement'], ['bt_neon', 'Neon wall', 1350, 3, false, 'statement'], ['bt_videowall', 'Video wall', 33000, 5, false, 'statement'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] },
+      ['wd_shirt', 'Signed shirt, framed', 1200, 2], ['wd_mural', 'Darts mural', 9000, 4], ['wd_chandelier', 'Darts chandelier', 25000, 6], ['bt_tv', 'Big TV showing darts', 2250, 3, false, 'statement'], ['bt_neon', 'Neon wall', 1350, 3, false, 'statement'], ['bt_videowall', 'Video wall', 33000, 5, false, 'statement'], ['sp_shank', 'Shank & Sons workshop board', 0, 0, true, 'reward'], ['sp_loosescrew', 'Loose Screw board surround', 0, 0, true, 'reward'], ['wd_setcard', 'Gold-framed set card (complete Home Sweet Home)', 0, 0, false, 'reward'] ] },
     /* OUTSIDE (Producer 19:17, Hayden: 'outside fixes and renovation and customisation options too'): view 'outside', 9 slots on
        Director's exterior art (dir-s4-art s4/house/exterior: lib/*.webp sprites, paints and path finishes; XKIT below). The first item of
        each slot is the stage's own look (Director's per-stage defaults). A slot is drawn once its outside job is done (gates in

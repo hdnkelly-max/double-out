@@ -14,8 +14,9 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   // 1 legacy migration: a career signed with the old 'shot' deal
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(); c.bank = 400; $('login').hidden = true; c.circuit.level = 1; c.tier = 1; save.sponsor = 'shot'; save.sp = null; persist(); TOPS_SPONSORS.migrate(); });
   await p.waitForTimeout(500);
-  out.mig = await p.evaluate(() => ({ id: save.sp && save.sp.id, spon: save.sponsor, own: save.owned.filter(x => /^sp_/.test(x)), kit: TOPS_SPONSORS.kit() && TOPS_SPONSORS.kit().brand, flight: !!TC_API.st().unl.flight_sp_possum }));
-  if (out.mig.id !== 'possum' || !out.mig.own.includes('sp_possum') || !out.mig.flight || !out.mig.kit) fail.push('migration ' + JSON.stringify(out.mig));
+  out.mig = await p.evaluate(() => ({ id: save.sp && save.sp.id, spon: save.sponsor, own: save.owned.filter(x => /^sp_/.test(x)), kit: TOPS_SPONSORS.kit() && TOPS_SPONSORS.kit().brand, flight: !!TC_API.st().unl.flight_sp_shot }));
+  if (out.mig.id !== 'shot' || !out.mig.own.includes('sp_shot') || !out.mig.flight || !out.mig.kit) fail.push('migration ' + JSON.stringify(out.mig));
+  out.houseShot = await p.evaluate(() => TOPS_HOMEITEMS.stateOf(career()).owned.filter(x => x === 'wd_neon')); if (out.houseShot.length !== 1) fail.push('real-brand house gift (Shot: neon bullseye) ' + JSON.stringify(out.houseShot));
   // 2 offers on a promotion
   await p.evaluate(() => { save.sp.id = null; save.sp.c = null; save.sponsor = null; TOPS_SPONSORS.feed({ won: true, n180: 0, bigCos: [], avg: 30 }, { done: true, fin: 'W', up: { to: 2 } }); });
   out.off = await p.evaluate(() => { const o = save.sp.offers; return o && o.list.map(x => x.id); });
@@ -26,6 +27,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   await p.evaluate(() => document.querySelector('#rbApp [data-sp^="sign:"]').click()); await p.waitForTimeout(800);
   out.signed = await p.evaluate(() => ({ id: save.sp.id, spon: save.sponsor, offers: save.sp.offers, barrel: save.barrel, own: save.owned.filter(x => /^sp_/.test(x)), parcel: !!document.getElementById('s4spParcel') }));
   if (!out.signed.id || out.signed.id !== out.signed.spon || out.signed.offers || !out.signed.own.includes('sp_' + out.signed.id)) fail.push('sign ' + JSON.stringify(out.signed));
+  out.housePossum = await p.evaluate(() => ({ owned: TOPS_HOMEITEMS.stateOf(career()).owned.includes('sp_possum'), enabled: (window.TOPS_HOMECAT || TOPS_HOMEITEMS.homecat()).filter(x => x.id === 'sp_possum').map(x => x.enabled) })); if (!out.housePossum.owned || out.housePossum.enabled[0] !== true) fail.push('Possum shelf granted with art ' + JSON.stringify(out.housePossum));
   if (SH) await p.screenshot({ path: SH + '_parcel.png' });
   // 3 contract: a good run of 10 pays within the cap and settles
   const run = (won, n180) => p.evaluate(([w, n]) => { TOPS_SPONSORS.feed({ won: w, n180: n, bigCos: [], avg: 30 }, {}); return { m: save.sp.c && save.sp.c.m, id: save.sp.id }; }, [won, n180]);
@@ -40,7 +42,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   if (m1.misses !== 1 || out.s2.id || out.s2.spon || !out.s2.offers || !out.s2.offers[0] || out.s2.own.length < 1) fail.push('two misses ' + JSON.stringify([m1, out.s2]));
   // 5 shop: unowned sponsor darts are not listed
   await p.evaluate(() => { try { showShop(); } catch (e) {} }); await p.waitForTimeout(500);
-  const leak = await p.evaluate(() => [...document.querySelectorAll('#shopList .opt')].map(e => e.textContent).filter(t => /Fat Wallet|Nuclear Gnome|Lord Lucky/.test(t)).length); if (leak) fail.push('unowned sponsor darts in shop ' + leak);
+  const leak = await p.evaluate(() => [...document.querySelectorAll('#shopList .opt')].map(e => e.textContent).filter(t => /Fat Wallet Signature|Target Signature Series|Diamond Plus 90%|Phase 3 Gary/.test(t)).length); if (leak) fail.push('unowned sponsor darts in shop ' + leak);
   if (pe.length) fail.push('page errors ' + pe.slice(0, 3).join(' | '));
   console.log(JSON.stringify(out)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS: migration, phone offers, signing kit, contract hit, two misses end softly');
   await b.close(); srv.close(); process.exit(fail.length ? 1 : 0);

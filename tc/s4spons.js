@@ -1,5 +1,5 @@
 /* TOPS Season 4 · SPONSORS, rebuilt (Career; Hayden 4:15pm 1 Dec). Replaces the Season 2 deals (real brands, one modal on promotion) behind the S4 flag.
-   WHAT: 14 fictional sponsors, two per tour level (Pub local businesses ... Palace elite). On a promotion or a big event win two or three
+   WHAT: 14 fictional sponsors, two per tour level (Pub and Club fictional locals; Opens up: real dart brands, plus Loose Screw and Fat Wallet for flavour). On a promotion or a big event win two or three
    competing offers arrive on the PHONE; you pick one; one sponsor at a time. Each gives: exclusive darts (owned, never sold; shown owned in the
    shop), their logo on your shirt chest, branded flights, a branded house item, a signature walk-on from Trans-Tas up, and small CAPPED cash for
    wins, 180s and big checkouts. A contract is 10 competitive matches with one visible target: hit it = a renewal gift (cash + a card pick opened
@@ -30,30 +30,33 @@
       'Possum Panel & Paint. We fix dents and we back players who don’t make them.', 'Stay out of the bins.', 'Smooth finish. Parcel’s on the way.', 'A few dents there. We’ll buff it out.'],
     ['hokey', 'Hokey Pokey Hot Tubs', 1, 'gear', 'avg', '#e07b2a', '#f6e7c8', '#F0A04B', 'Hokey Pokey Steam Room 23g', 'Hokey Pokey hot tub', null,
       'Hokey Pokey Hot Tubs. Back the right players and everyone ends up in hot water.', 'Keep it steady, keep it warm.', 'Lovely and warm. Something damp for the parcel.', 'Gone a bit cold. Dive back in.'],
-    ['loosescrew', 'Loose Screw Darts', 2, 'gear', 's180', '#15151a', '#D4AF37', '#D4AF37', 'Loose Screw Black Gold 23g', 'Loose Screw black-and-gold board surround', null,
+    ['shot', 'Shot', 2, 'gear', 's180', '#0c0c0c', '#F26A1B', '#F26A1B', 'Shot Warrior Spartan 22g', 'Shot trophy shelf', null,
+      'Kia ora. Shot Darts here. Wear the orange and we’ll look after you.', 'Keep it tight.', 'Bang on. Something from the Shot warehouse in the parcel.', 'A bit wide of the mark. We’ll go again.'],
+    ['loosescrew', 'Loose Screw Darts', 2, 'perf', 'co', '#15151a', '#D4AF37', '#D4AF37', 'Loose Screw Black Gold 23g', 'Loose Screw black-and-gold board surround', null,
       'Loose Screw Darts. Black and gold, a few screws loose. You’d fit right in.', 'Don’t lose any more screws.', 'Bang on. Something gold in the parcel.', 'Bit loose. Tighten up.'],
-    ['flatwhite', 'Flat White Flights', 2, 'perf', 'co', '#5a3b24', '#f4efe6', '#C9A27A', 'Flat White Barista Series 23g', 'Flat White espresso corner', null,
-      'Flat White Flights. Made by baristas. Strong finishes only, please.', 'Don’t let it go cold.', 'Perfect pour. Parcel’s on its way.', 'Burnt that one. Try again.'],
-    ['pav', 'Pav Power & Gas', 3, 'cash', 'wins', '#1b4fd8', '#ffffff', '#4B8BFF', 'Pavlova Power 22g', 'Pav Power neon sign', null,
-      'Pav Power & Gas. We keep the lights on. Win and we’ll keep yours on too.', 'No blackouts, please.', 'Lights on. Surge in the parcel.', 'Power cut on that one. We’ll reconnect you.'],
-    ['chillybin', 'Chilly Bin Cider', 3, 'perf', 'avg', '#2c8f5a', '#cfeaf5', '#7FD6F0', 'Chilly Bin Ice Cold 23g', 'Chilly Bin drinks cooler', null,
-      'Chilly Bin Cider. Cold, crisp and ready for the deck. Stay cool and keep the average up.', 'Stay chilled.', 'Ice cold. We’ve stuck a cold one in the parcel.', 'Warm that one. Back in the chilly bin.'],
-    ['wobbly', 'Wobbly Wings Airways', 4, 'cash', 'wins', '#2aa3e0', '#ffffff', '#6AC5F0', 'Wobbly Wings Turbulence 23g', 'Wobbly Wings departure-board scoreboard', 'Seatbelt Sign',
-      'Wobbly Wings Airways. We fly both sides of the ditch. Mostly arriving.', 'Fasten your seatbelt.', 'Smooth landing. Upgrade in the parcel.', 'Bumpy. We’ll call it turbulence.'],
-    ['ute', 'Ute Mate Motors', 4, 'gear', 'co', '#b8141b', '#111111', '#D8232A', 'Ute Mate Tray Back 24g', 'Ute Mate branded ute', 'Burnout',
-      'Ute Mate Motors. Utes on both sides of the ditch. We’ll put you in the tray.', 'Don’t bog it.', 'Rippa. Something for the tray.', 'Stalled. Jump leads are on us.'],
-    ['treble', 'Treble Trust Bank', 5, 'cash', 'avg', '#14264a', '#c0c6cf', '#C0C6CF', 'Treble Trust Compound Interest 23g', 'Treble Trust vault cabinet', 'Opening Bell',
-      'Treble Trust Bank. Trust us, we’re triples. Hold your average and the interest is yours.', 'Don’t default.', 'Healthy returns. A dividend in the parcel.', 'Overdrawn. We’ll review your portfolio.'],
-    ['gnome', 'Nuclear Gnome Energy', 5, 'perf', 's180', '#0d0f0d', '#7CFC3A', '#7CFC3A', 'Nuclear Gnome Meltdown 24g', 'Nuclear Gnome glowing bar fridge', 'Gnome Alone',
-      'Nuclear Gnome Energy. Radioactive green and fully legal in several countries. Hit 180s, we glow.', 'Try not to melt down.', 'Critical mass. Something glowing in the parcel.', 'Half-life on that one. Recharge.'],
-    ['fatwallet', 'Fat Wallet Industries', 6, 'gear', 'wins', '#0b0b0b', '#D4AF37', '#D4AF37', 'Fat Wallet Signature 23g', 'Fat Wallet gold trophy cabinet', 'Cash Rain',
-      'Fat Wallet Industries. We don’t sponsor players, we acquire them. Gold kit, gold darts.', 'Don’t embarrass the wallet.', 'Excellent. We’ve added a little something gold.', 'Disappointing. The wallet is concerned.'],
-    ['lordlucky', 'Lord Lucky Private Jets', 6, 'cash', 'co', '#4a2a6b', '#f3eadb', '#B89AE0', 'Lord Lucky Silver Spoon 23g', 'Lord Lucky jet-seat armchair', 'Wheels Up',
-      'Lord Lucky Private Jets. Tiny dogs, large cheques. Finish well and we’ll fly you in.', 'Do mind the carpet.', 'Splendid. Priority boarding in the parcel.', 'Dreadful. We’ll pretend we weren’t watching.']
+    ['harrows', 'Harrows', 3, 'cash', 'wins', '#14264a', '#E31B23', '#E31B23', 'Harrows Supergrip 23g', 'Harrows display cabinet', null,
+      'Harrows. Proper British darts since way back. Win for us and we’ll pay for it.', 'Keep it classy.', 'Proper job. A Harrows parcel for you.', 'Not good enough. We expect better.'],
+    ['reddragon', 'Red Dragon', 3, 'perf', 's180', '#c8102e', '#111111', '#D11F2A', 'Red Dragon Iceman 24g', 'Red Dragon trophy dragon', null,
+      'Red Dragon here. Fire up the 180s and we’ll make it worth your while.', 'Don’t get burnt.', 'Fired up. Dragon’s hoard in the parcel.', 'Gone out. Light it again.'],
+    ['unicorn', 'Unicorn', 4, 'gear', 'avg', '#5b2a86', '#E8C75A', '#A98BE0', 'Unicorn Phase 3 Gary Anderson 23g', 'Unicorn display stand', 'Seatbelt Sign',
+      'Unicorn Darts. Magic on both sides of the ditch. Keep the average up.', 'Stay on the horn.', 'Magical. Something special in the parcel.', 'Lost the magic. Find it.'],
+    ['bulls', 'Bull’s', 4, 'cash', 'co', '#161616', '#F6C700', '#F6C700', 'Bull’s NL Tungsten 90% 23g', 'Bull’s bullseye lamp', 'Burnout',
+      'Bull’s. Right in the middle. Finish with doubles and we’ll pay up.', 'Hit the centre.', 'Dead centre. Parcel’s on the way.', 'Off the wire. Aim again.'],
+    ['target', 'Target', 5, 'cash', 'avg', '#0b0b0b', '#FF2A2A', '#FF2A2A', 'Target Power 9Five Gen 6 23g', 'Target trophy case', 'Opening Bell',
+      'Target Darts. The big one. Hold your average and the money’s yours.', 'Don’t miss.', 'On target. A Target parcel for you.', 'Missed the mark. We’ll review.'],
+    ['winmau', 'Winmau', 5, 'perf', 's180', '#0b3d91', '#FFFFFF', '#4B8BFF', 'Winmau Diamond Plus 90% 23g', 'Winmau tournament board', 'Gnome Alone',
+      'Winmau. Boards and darts the pros use. Hit 180s and we’ll be generous.', 'Keep it smooth.', 'Smooth. Parcel from Winmau on its way.', 'Rough that one. Smooth it out.'],
+    ['targetpro', 'Target Signature', 6, 'gear', 'wins', '#0b0b0b', '#D4AF37', '#D4AF37', 'Target Signature Series 23g', 'Target signature cabinet', 'Wheels Up',
+      'Target Signature. Palace-level darts made with the elite. Win and the kit’s yours.', 'Do us proud.', 'Elite. A signature parcel for you.', 'Not elite enough. Back to it.'],
+    ['fatwallet', 'Fat Wallet Industries', 6, 'cash', 'co', '#0b0b0b', '#D4AF37', '#D4AF37', 'Fat Wallet Signature 23g', 'Fat Wallet gold trophy cabinet', 'Cash Rain',
+      'Fat Wallet Industries. We don’t sponsor players, we acquire them. Gold kit, gold darts.', 'Don’t embarrass the wallet.', 'Excellent. We’ve added a little something gold.', 'Disappointing. The wallet is concerned.']
   ];
+  const REAL = new Set(['shot', 'harrows', 'reddragon', 'unicorn', 'bulls', 'target', 'winmau', 'targetpro']);   // real dart brands: brand colours + name as a text wordmark, no logo file
   const LIST = RAW.map(([id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m]) => ({ id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m,
-    barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: 's3/sponsors/' + id + '.webp', cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
+    barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: REAL.has(id) ? null : 's3/sponsors/' + id + '.webp', real: REAL.has(id), cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
   const BY = Object.fromEntries(LIST.map(s => [s.id, s]));
+  // real brands have no brand-named sprite (Director's are fictional logos), so their house gift is an item the catalogue already has
+  const REALHOUSE = { shot: 'wd_neon', harrows: 'tr_rack', reddragon: 'wd_clock', unicorn: 'fr_gold', bulls: 'li_arm', target: 'tr_glass', winmau: 'db_blade', targetpro: 'fr_case' };
 
   /* ---------- pure rules ---------- */
   const CAP = [100, 350, 1000, 3000, 8000, 16000, 30000];                  // per contract, by level (about one first prize of the level)
@@ -93,7 +96,7 @@
   function offerIds(lv, haveId) {
     lv = clampL(lv); const own = LIST.filter(s => s.tier === lv && s.id !== haveId).map(s => s.id), below = lv > 0 ? LIST.filter(s => s.tier === lv - 1 && s.id !== haveId).map(s => s.id) : [];
     return own.concat(below.slice(0, 1)).slice(0, 3); }
-  const LEGACY = { shot: 'possum', rd: 'pav', harrows: 'chillybin', target: 'treble', winmau: 'gnome' };
+  const LEGACY = { shot: 'shot', rd: 'reddragon', harrows: 'harrows', target: 'target', winmau: 'winmau' };
   const RULES = { CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
   root.TOPS_SPONSORS = { LIST, BY, RULES };
   if (typeof window === 'undefined') return;
@@ -122,7 +125,10 @@
       if (!g.flight) { t.unl[s.cosFlight] = t.unl[s.cosFlight] || { at: Date.now(), src: 'sponsor:' + s.id }; g.flight = 1; out.push(s.brand + ' flights'); }
       if (equip && T().equip) T().equip(s.cosFlight);
       if (s.cosWalk && !g.walk) { t.unl[s.cosWalk] = t.unl[s.cosWalk] || { at: Date.now(), src: 'sponsor:' + s.id }; g.walk = 1; out.push(s.walk + ' walk-on'); } } } catch (e) {}
-    try { const H = window.TOPS_HOMEITEMS, c = career(); if (H && H.grant && c && !g.house) { const r = H.grant(c, s.houseId, 'sponsor'); if (r && r.ok) { g.house = 1; out.push(s.house); } } } catch (e) {}
+    try { const H = window.TOPS_HOMEITEMS, c = career(); if (H && H.grant && c && !g.house) { const rid = REALHOUSE[s.id]; let ok = false;
+        if (rid) { const h = H.stateOf(c), x = H.BY[rid]; if (x) { if (!h.owned.includes(rid)) { h.owned.push(rid); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: 0, item: rid, from: 'sponsor' }); } ok = true; } }
+        else { const r = H.grant(c, s.houseId, 'sponsor'); ok = !!(r && r.ok); }
+        if (ok) { g.house = 1; out.push(rid ? H.BY[rid].n : s.house); } } } catch (e) {}
     if (!g.shirt) { g.shirt = 1; out.push(s.brand + ' shirt'); }
     return out; }
   function parcel(s, items, why, picks) {
@@ -213,6 +219,6 @@
   try { if (typeof showShop === 'function') { const _ss = showShop; showShop = function () { const r = _ss.apply(this, arguments); hideLocked(); return r; }; } } catch (e) {}
   try { if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { const r = _sh.apply(this, arguments); migrate(); return r; }; } } catch (e) {}
   let n = 0; const boot = setInterval(() => { if (circ() && T() && st()) { migrate(); clearInterval(boot); } else if (++n > 25) clearInterval(boot); }, 700);
-  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo } : null; };
+  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo, real: !!s.real } : null; };
   Object.assign(root.TOPS_SPONSORS, { kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
