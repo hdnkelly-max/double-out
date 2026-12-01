@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796081945404";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796085211451";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15352,6 +15352,16 @@ let lastCall='';
 function requireTick(){if(!S||S.done||S.practice||!AU.caller)return;const p=S.p[S.cur];if(!p||S.visit&&S.visit.length)return;const f=window.TOPS_finishable;const key=S.cur+':'+p.score+':'+legsPlayed();if(key===lastCall)return;
  if(f&&f(p.score)&&S.cur===0&&!p.ai){lastCall=key;if(clip('r'+p.score))return;speak([{t:`${String(p.name||'You').split(' ')[0]},`,r:.95,p:.8},{t:`you require ${words(p.score)}.`,r:.92,p:.78}]);}else lastCall=key;}
 setInterval(requireTick,400);
+/* NO SPEECH IN A MATCH (Hayden 9:55, v4.97 proved: every speechSynthesis line interrupts the iOS Web Audio session and freezes the page ~0.9 s). The one choke point is
+   speechSynthesis.speak itself: with a match object up (S), every line is mapped to a recording and played through the one context; a line with no clip, or a clip not
+   decoded yet, is silent (no fallback). Outside a match (S null: menus, the warm-up) speech passes through as before. Lines that come in the same tick are one line. */
+try{if('speechSynthesis'in window&&typeof words==='function'){const SY=window.speechSynthesis,orig=SY.speak.bind(SY);const W={};for(let n=0;n<=180;n++){try{W[words(n)]=n;}catch(e){}}
+ const num=t=>{t=t.toLowerCase().replace(/[!.,]/g,'').trim();return t in W?W[t]:null;};
+ window.TOPS_lineClip=function(raw){try{const t=String(raw||'').trim(),l=t.toLowerCase();if(/one hundred and eighty$|^one hundred and eighty[!.]*$|one eighty|eightyy/.test(l)&&!/require/.test(l))return 's180';if(/championship|and the match/.test(l))return 'gsm';if(/^game shot/.test(l))return 'gl'+Math.max(1,Math.min(13,legsPlayed()));if(/^game on/.test(l))return 'gameon';
+  if(t==='No score.'||t==='Bust.')return 'bust';if(l==='nothing'||l==='no score')return 's0';
+  let m=l.match(/you require (.+?)\.?$/);if(m){const n=num(m[1]);return n==null?null:'r'+n;}m=l.match(/^(.+?) (required|you want)$/);if(m){const n=num(m[1]);return n==null?null:'r'+n;}
+  const v=l.replace(/ scored$/,'');const n=num(v);return n==null?null:'s'+n;}catch(e){return null;}};
+ let buf=[],pend=false;SY.speak=function(u){try{if(typeof S==='undefined'||!S)return orig(u);buf.push(u&&u.text||'');if(!pend){pend=true;queueMicrotask(()=>{pend=false;const raw=buf.join(' ').replace(/\s+/g,' ').trim();const parts=buf.slice();buf=[];try{const k=window.TOPS_lineClip(parts.length===1?parts[0]:raw);if(k)clip(k,.9);}catch(e){}});}}catch(e){}};}}catch(e){console.warn('no-speech map',e);}
 })();
 </script>
 <style id="v04-css">
@@ -15468,7 +15478,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='4.97';
+window.TOPS_VER='4.98';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -36802,6 +36812,7 @@ body.s4maxon .s4nine{visibility:hidden}
 /* one graphic per event (Producer 10:05): the old text callouts stay hidden while the new moment's event is on screen */
 body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!important}
 .s4max.mx-out{opacity:0!important;transition:opacity .2s linear}
+body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}   /* Big Stage's winner cut is the one display on the match-winning double */
 </style>
 <script>/* S4 dopamine moments (Engine). #1 (Producer 20:18): THE 180 MOMENT, behind ?s4=1. The caller already roars it (callVisit) and the crowd goes up (sfxCheer,
    LOOK.crowd 'one80'); this adds the hit: a gold burst that fills the screen, the score slams in with a shock ring and sparks, a low boom
@@ -36816,7 +36827,7 @@ body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!import
   /* Producer 10:05: ONE graphic per event. The game's own old callouts for the same event (the #callout '180' / 'Game shot' text, core.js' maximum
      text, v10's CHECKOUT card #coCard, which draws 3.2 s from the leg-winning dart) are hidden for as long as the new moment's event is on screen
      (body.s4sup); they used to show through under the moment, or come back after a short one. */
-  let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
+  let coAt = -1e9; let supT = 0; const sup = ms => { try { document.body.classList.add('s4sup'); clearTimeout(supT); supT = setTimeout(() => document.body.classList.remove('s4sup'), ms); } catch (e) {} };
   // sparks on fixed angles (no randomness): 26 around the circle, every third one bigger and further
   const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + (i % 2) * .11, r = 30 + (i % 3) * 9 + (i % 5) * 2; return [Math.cos(a) * r, Math.sin(a) * r * .9, i % 3 === 0]; });
   /* Producer 20:41: nothing may overlap the HR chip or the camera frame. The moment is laid out from the screen as it is: the number in the
@@ -36839,7 +36850,9 @@ body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!import
   function afterMoment() { hold = false; hud(true); if (PILL()) return; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { window.achToast.apply(ctx, a); } catch (e) {} }, 250 + i * 350)); }   /* through the gate again: a moment that started meanwhile holds them */
   function hud(on) { try { const c = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260);
     const el = c || document.getElementById('hr'); if (el) el.classList.toggle('mx-hide', !on); } catch (e) {} }
-  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null; if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
+  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { if (live && !live.isConnected) live = null;
+      /* the 'The Big Fish · Check out 170' achievement toast repeats the number the checkout moment (or the match-win line) just showed: the unlock still counts, the second display doesn't draw */
+      try { if ((performance.now() - coAt < 5000 || matchWon()) && /check ?out|big fish/i.test(JSON.stringify(arguments[0]).slice(0, 400))) return; } catch (e) {} if (hold || live || PILL()) { TQ.push([_at, this, arguments]); return; } return _at.apply(this, arguments); }; }
   function moment(who, mine, big) {
     try {
       if (live) { live.remove(); live = null; }
@@ -36871,7 +36884,7 @@ body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!import
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400);
+      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
@@ -36936,6 +36949,12 @@ body.s4sup #callout,body.s4sup .tc-maxtxt,body.s4sup #coCard{display:none!import
   /* the old text callout for the same event ('180', 'Game shot', 'RESPECT') is not drawn at all while the moment's window is open: the CSS alone let
      it come back when its own timer ran past the moment (a slow phone, a short moment) */
   if (typeof flash === 'function') { const _f = flash; flash = function (txt) { try { if (document.body.classList.contains('s4sup') && /^(180|game shot|respect)$/i.test(String(txt).trim())) return; } catch (e) {} return _f.apply(this, arguments); }; }
+  /* ONE checkout number on a winning double (Producer 12:49). The old game drew it twice: the 'Game shot' callout's 'N checkout' line and v10's CHECKOUT
+     card, and a match win added Big Stage's cut. Now: 100+ leg out = the new moment alone (above); a smaller leg out = the CHECKOUT card alone (the caller still
+     says 'Game shot'); a match win = the 'Game shot, and the match · N out' line alone; under Big Stage's winner cut, neither. */
+  function matchWon() { try { return !!(S && S.p && !S.sets && !S.setsTo && S.p.some(p => (p.legs || 0) >= Math.ceil((S.bestOf || 1) / 2))); } catch (e) { return false; } }
+  if (typeof flash === 'function') { const _f3 = flash; flash = function (txt, cls, sub) { try { if (String(txt) === 'Game shot' && S && !S.drill && !S.online && !/match/i.test(String(sub || ''))) return; } catch (e) {} return _f3.apply(this, arguments); }; }
+  try { new MutationObserver(ms => { if (!matchWon()) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.id === 'coCard') n.remove(); })); }).observe(document.body, { childList: true }); } catch (e) {}
   /* the leg after a ton-plus checkout: the moment gets its payoff beat (~0.65 s from the slam), then it steps out (0.2 s fade) with the old CHECKOUT
      card, so nothing sits over the between-legs card or the next leg's first dart (Producer 10:05: leg-win lag) */
   if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
