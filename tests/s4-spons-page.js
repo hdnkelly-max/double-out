@@ -16,6 +16,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   await p.waitForTimeout(500);
   out.mig = await p.evaluate(() => ({ id: save.sp && save.sp.id, spon: save.sponsor, own: save.owned.filter(x => /^sp_/.test(x)), kit: TOPS_SPONSORS.kit() && TOPS_SPONSORS.kit().brand, flight: !!TC_API.st().unl.flight_sp_shot }));
   if (out.mig.id !== 'shot' || !out.mig.own.includes('sp_shot') || !out.mig.flight || !out.mig.kit) fail.push('migration ' + JSON.stringify(out.mig));
+  out.houseShot = await p.evaluate(() => TOPS_HOMEITEMS.stateOf(career()).owned.filter(x => x === 'wd_neon')); if (out.houseShot.length !== 1) fail.push('real-brand house gift (Shot: neon bullseye) ' + JSON.stringify(out.houseShot));
   // 2 offers on a promotion
   await p.evaluate(() => { save.sp.id = null; save.sp.c = null; save.sponsor = null; TOPS_SPONSORS.feed({ won: true, n180: 0, bigCos: [], avg: 30 }, { done: true, fin: 'W', up: { to: 2 } }); });
   out.off = await p.evaluate(() => { const o = save.sp.offers; return o && o.list.map(x => x.id); });
@@ -26,6 +27,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   await p.evaluate(() => document.querySelector('#rbApp [data-sp^="sign:"]').click()); await p.waitForTimeout(800);
   out.signed = await p.evaluate(() => ({ id: save.sp.id, spon: save.sponsor, offers: save.sp.offers, barrel: save.barrel, own: save.owned.filter(x => /^sp_/.test(x)), parcel: !!document.getElementById('s4spParcel') }));
   if (!out.signed.id || out.signed.id !== out.signed.spon || out.signed.offers || !out.signed.own.includes('sp_' + out.signed.id)) fail.push('sign ' + JSON.stringify(out.signed));
+  out.housePossum = await p.evaluate(() => ({ owned: TOPS_HOMEITEMS.stateOf(career()).owned.includes('sp_possum'), enabled: (window.TOPS_HOMECAT || TOPS_HOMEITEMS.homecat()).filter(x => x.id === 'sp_possum').map(x => x.enabled) })); if (!out.housePossum.owned || out.housePossum.enabled[0] !== true) fail.push('Possum shelf granted with art ' + JSON.stringify(out.housePossum));
   if (SH) await p.screenshot({ path: SH + '_parcel.png' });
   // 3 contract: a good run of 10 pays within the cap and settles
   const run = (won, n180) => p.evaluate(([w, n]) => { TOPS_SPONSORS.feed({ won: w, n180: n, bigCos: [], avg: 30 }, {}); return { m: save.sp.c && save.sp.c.m, id: save.sp.id }; }, [won, n180]);

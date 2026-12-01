@@ -55,6 +55,8 @@
   const LIST = RAW.map(([id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m]) => ({ id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m,
     barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: REAL.has(id) ? null : 's3/sponsors/' + id + '.webp', real: REAL.has(id), cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
   const BY = Object.fromEntries(LIST.map(s => [s.id, s]));
+  // real brands have no brand-named sprite (Director's are fictional logos), so their house gift is an item the catalogue already has
+  const REALHOUSE = { shot: 'wd_neon', harrows: 'tr_rack', reddragon: 'wd_clock', unicorn: 'fr_gold', bulls: 'li_arm', target: 'tr_glass', winmau: 'db_blade', targetpro: 'fr_case' };
 
   /* ---------- pure rules ---------- */
   const CAP = [100, 350, 1000, 3000, 8000, 16000, 30000];                  // per contract, by level (about one first prize of the level)
@@ -123,7 +125,10 @@
       if (!g.flight) { t.unl[s.cosFlight] = t.unl[s.cosFlight] || { at: Date.now(), src: 'sponsor:' + s.id }; g.flight = 1; out.push(s.brand + ' flights'); }
       if (equip && T().equip) T().equip(s.cosFlight);
       if (s.cosWalk && !g.walk) { t.unl[s.cosWalk] = t.unl[s.cosWalk] || { at: Date.now(), src: 'sponsor:' + s.id }; g.walk = 1; out.push(s.walk + ' walk-on'); } } } catch (e) {}
-    try { const H = window.TOPS_HOMEITEMS, c = career(); if (H && H.grant && c && !g.house) { const r = H.grant(c, s.houseId, 'sponsor'); if (r && r.ok) { g.house = 1; out.push(s.house); } } } catch (e) {}
+    try { const H = window.TOPS_HOMEITEMS, c = career(); if (H && H.grant && c && !g.house) { const rid = REALHOUSE[s.id]; let ok = false;
+        if (rid) { const h = H.stateOf(c), x = H.BY[rid]; if (x) { if (!h.owned.includes(rid)) { h.owned.push(rid); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: 0, item: rid, from: 'sponsor' }); } ok = true; } }
+        else { const r = H.grant(c, s.houseId, 'sponsor'); ok = !!(r && r.ok); }
+        if (ok) { g.house = 1; out.push(rid ? H.BY[rid].n : s.house); } } } catch (e) {}
     if (!g.shirt) { g.shirt = 1; out.push(s.brand + ' shirt'); }
     return out; }
   function parcel(s, items, why, picks) {
