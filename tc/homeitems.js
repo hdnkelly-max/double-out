@@ -11,7 +11,7 @@
    (the renovation stage). Migration-safe: an old home gets owned [] and the defaults equipped; unknown ids are kept but never shown/equipped. */
 (function (root) {
   'use strict';
-  const A = id => (/^sp_/.test(id) ? 's3/s4home/items/' : 's4/home/items/') + id + '.webp';   /* release only publishes s3/ and assets/: the sponsor sprites ship from s3/s4home/items (Q&D) */
+  const A = id => (/^sp_/.test(id) ? 's4items/' : 's4/home/items/') + id + '.webp';   /* release only publishes s3/ and assets/: the sponsor sprites ship in s3/town/art/home/s4items, and the room draws s3/town/art/home/ + asset (Q&D) */
   // [id, name, price, minStage, art]   minStage: 0 shack, 1 flat, 2 villa, 3 bungalow, 4 lifestyle, 5 beach, 6 mansion (the renovation stages)
   const CATS = [
     { cat: 'dartboard', n: 'Dartboard', slot: 'board', items: [
