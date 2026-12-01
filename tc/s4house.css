@@ -126,3 +126,8 @@
 #rbApp .s4hh-room.out .s4hh-me.hp{left:var(--hx,80%);bottom:4%;height:46%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 #rbApp .s4hh-room.cz .s4hh-me.hp{left:90%;opacity:0}   /* customising: he steps off to the right and fades (Director: to .35; fully out here because Customise zooms onto the slot, and the trophy shelf and corner piece sit where he steps to) */
 @media (prefers-reduced-motion:reduce){#rbApp .s4hh-room .s4hh-me.hp{transition:none}}
+
+/* Free fix chip: a working-bee voucher you hold, on the hub strip beside Upgrade */
+#rbApp .s4hh-strip .bee{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;min-height:44px;padding:5px 10px;border-radius:999px;border:1px solid #f2c14e;background:rgba(242,193,78,.12);color:#f2c14e;cursor:pointer}
+#rbApp .s4hh-strip .bee b{font:400 17px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#rbApp .s4hh-strip .bee small{font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e8e6df}

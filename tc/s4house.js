@@ -142,6 +142,7 @@
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
     const strip = `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? 'Stage ' + (tier + 1) + '/7' : 'Stage ' + (tier + 1) + ' of 7'; } catch (e) { return 'Stage ' + (tier + 1) + ' of 7'; } })()}${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? `<span class="cond"> · ${esc(cd.word)} ${cd.done}/${cd.total}</span>` : ''; } catch (e) { return ''; } })()}</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
+      ${(() => { try { const v = H.vouchers && H.vouchers(c); return v && v.held ? `<button type="button" class="bee" data-hh="bee" aria-label="Use a working bee: your mates do one quick repair for free (${v.held} ready)"><b>Free fix</b><small>${v.held} ready</small></button>` : ''; } catch (e) { return ''; } })()}
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}">${IC.hammer}<span>Upgrade</span></button>
       <button type="button" class="vw lb" data-hh="${IO !== 'ext' ? 'ext' : 'int'}" aria-label="${IO !== 'ext' ? 'See the outside' : 'Back inside'}"><span>${IO !== 'ext' ? 'Outside' : 'Inside'}</span></button></div>`;   // Experience house QA #3: a word, not a house icon that reads as Home
     const inside = IO !== 'ext';
@@ -218,6 +219,14 @@
   function reveal(a, b, name) { const room = document.querySelector('.s4hh-room'); if (!room) return; const d = document.createElement('div'); d.className = 's4hh-rv'; d.setAttribute('role', 'status');
     d.innerHTML = `<span class="a" style="background-image:url(${a})"></span><span class="b" style="background-image:url(${b})"></span><b>Renovated<small>${esc(name)}</small></b>`; room.appendChild(d);
     setTimeout(() => d.classList.add('go'), 60); setTimeout(() => d.classList.add('out'), 2100); setTimeout(() => d.remove(), 2600); }
+  /* Working bee (level reward, tc/levelrewards.js): your mates do ONE quick repair free. It was only usable from one job's button inside the
+     outside-repairs sheet, so most players never found it (Hayden, 4.98: 'free house upgrade, no way to use it'). The hub's Free fix chip uses
+     one now: the dearest job small enough for the mates (inside or outside), done, with a line saying what they fixed. */
+  function bee() { const c = career(); let list = []; try { list = (H.repairs(c) || []).filter(x => x.voucher && !x.done); } catch (e) {}
+    if (!list.length) { let cap = 0; try { cap = H.vouchers(c).cap; } catch (e) {} toast(cap ? 'Your mates only do jobs up to ' + money(cap) + '. None that small is left, so the working bee waits.' : 'No working bee to use'); return; }
+    list.sort((a, b) => b.price - a.price); const j = list[0]; let r = null; try { r = H.useVoucher(c, j.id); } catch (e) { r = { ok: false }; }
+    if (!r || !r.ok) { toast((r && r.why) || 'Not yet'); return; }
+    try { persist(); } catch (e) {} LOG('s4hh_bee', { job: j.id, price: j.price }); render(); setTimeout(() => toast('Your mates fixed it: ' + j.n + '. Free.'), 60); }
   function toast(m) { const app = $id('rbApp'); if (!app) return; const o = app.querySelector('.s4hh-toast'); if (o) o.remove(); const t = document.createElement('div'); t.className = 's4hh-toast'; t.setAttribute('role', 'status'); t.textContent = m; app.appendChild(t); setTimeout(() => t.remove(), 2600); }
   /* the TAB on the phone (it lived in the street's TAB door): tonight's prices, a stake, the return; Career's rules (tc/tab.js) do it all */
   const MKN = { match: 'Win your next match', event: 'Win the event', whitewash: 'Win without losing a leg', '180': 'Hit a 180', co100: 'Checkout over 100' };
@@ -261,6 +270,7 @@
       else if (a === 'shelf') TC_API.cabinet();
       else if (a === 'cards') TC_API.binder();
       else if (a === 'renovate') renovate();
+      else if (a === 'bee') bee();
       else if (a === 'int' || a === 'ext') { if (IO !== a) { IO = a; render(); } }
       else if (a === 'ph-events') { const e = document.querySelector('#rbMain .s4h-post, #rbMain [data-s3book]'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       else if (a === 'ph-tab') { if (window.TOPS_TAB_SHUT) toast('Match bets open in an update soon'); else tabSheet(); }
