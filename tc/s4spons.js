@@ -1,0 +1,217 @@
+/* TOPS Season 4 · SPONSORS, rebuilt (Career; Hayden 4:15pm 1 Dec). Replaces the Season 2 deals (real brands, one modal on promotion) behind the S4 flag.
+   WHAT: 14 fictional sponsors, two per tour level (Pub local businesses ... Palace elite). On a promotion or a big event win two or three
+   competing offers arrive on the PHONE; you pick one; one sponsor at a time. Each gives: exclusive darts (owned, never sold; shown owned in the
+   shop), their logo on your shirt chest, branded flights, a branded house item, a signature walk-on from Trans-Tas up, and small CAPPED cash for
+   wins, 180s and big checkouts. A contract is 10 competitive matches with one visible target: hit it = a renewal gift (cash + a card pick opened
+   with the pack animation), beat it = a gift and better terms next time, miss two in a row = 'not renewed' (soft) and a smaller offer arrives
+   straight away. Everything earned is kept. Anyone already signed (legacy deal) is moved to a matching sponsor on load.
+   SHAPE: the old SPONSORS array (game4.js) is refilled in place with the 14 in its own shape, so sponsor(), the shop discount hook and the
+   scoreboard label keep working with no game4.js change. State = save.sp (+ save.sponsor = the id). Pure rules are in TOPS_SPONSORS.RULES
+   (tests/s4-spons.js). Money: every number comes from CAP[level]; the cap per contract is ~1 first prize of the level, bonuses are a few % of it.
+   ENGINE: TOPS_SPONSORS.kit() = { id, brand, label, shirt, trim, flight, logo } for the shirt chest and flight print (logo file when Director's art
+   exists in s3/sponsors/<id>.webp, else the label in the trim colour). DIRECTOR: 14 logos, 14 house-item sprites (tc/homeitems.js sp_*). */
+(function () {
+  'use strict';
+  const root = typeof window !== 'undefined' ? window : globalThis;
+  const FLAG = root.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!root.TOPS_S4BOOT; } catch (e) { return !!root.TOPS_S4BOOT; } })();
+  if (!FLAG && !root.TOPS_SPONS_TEST) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
+  const LEVELN = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tas', 'Tour Card', 'Palace'];
+
+  /* ---------- the 14 ---------- lean: cash (guaranteed per match) | perf (bigger bonuses) | gear (smaller cash, bigger gifts) */
+  // [id, brand, tier, lean, target key, shirt, trim, flight, darts name, house item, walk-on (tier 4+), intro, sign-off, hit line, miss line]
+  const RAW = [
+    ['goldenfry', 'Golden Fry', 0, 'cash', 'wins', '#8a3a14', '#f2c14e', '#F2C14E', 'Golden Fry Battered Barrels 22g', 'Golden Fry beer fridge', null,
+      'Golden Fry here, chief. Wear the crown on your chest and we’ll sling you a few bucks a night.', 'Don’t go soggy on us.', 'Crispy work, chief. Extra dim sims in the parcel.', 'A bit under-cooked, chief. We’ll leave the fryer on.'],
+    ['shank', 'Shank & Sons', 0, 'gear', 'co', '#d9642a', '#2b2b2e', '#E8742A', 'Shank & Sons Spirit Level 22g', 'Shank & Sons workshop board', null,
+      'Shank & Sons. Builders. Fully licensed, mostly. We’ll kit you out with tools of the trade.', 'She’ll be right.', 'Top job. We’ve thrown in something from the van.', 'Bit off true. Not our problem, strictly.'],
+    ['possum', 'Possum Panel & Paint', 1, 'perf', 's180', '#2f6f73', '#cfd3d6', '#5EC4C0', 'Possum Dent Dodgers 23g', 'Possum spray-booth shelf', null,
+      'Possum Panel & Paint. We fix dents and we back players who don’t make them.', 'Stay out of the bins.', 'Smooth finish. Parcel’s on the way.', 'A few dents there. We’ll buff it out.'],
+    ['hokey', 'Hokey Pokey Hot Tubs', 1, 'gear', 'avg', '#e07b2a', '#f6e7c8', '#F0A04B', 'Hokey Pokey Steam Room 23g', 'Hokey Pokey hot tub', null,
+      'Hokey Pokey Hot Tubs. Back the right players and everyone ends up in hot water.', 'Keep it steady, keep it warm.', 'Lovely and warm. Something damp for the parcel.', 'Gone a bit cold. Dive back in.'],
+    ['loosescrew', 'Loose Screw Darts', 2, 'gear', 's180', '#15151a', '#D4AF37', '#D4AF37', 'Loose Screw Black Gold 23g', 'Loose Screw black-and-gold board surround', null,
+      'Loose Screw Darts. Black and gold, a few screws loose. You’d fit right in.', 'Don’t lose any more screws.', 'Bang on. Something gold in the parcel.', 'Bit loose. Tighten up.'],
+    ['flatwhite', 'Flat White Flights', 2, 'perf', 'co', '#5a3b24', '#f4efe6', '#C9A27A', 'Flat White Barista Series 23g', 'Flat White espresso corner', null,
+      'Flat White Flights. Made by baristas. Strong finishes only, please.', 'Don’t let it go cold.', 'Perfect pour. Parcel’s on its way.', 'Burnt that one. Try again.'],
+    ['pav', 'Pav Power & Gas', 3, 'cash', 'wins', '#1b4fd8', '#ffffff', '#4B8BFF', 'Pavlova Power 22g', 'Pav Power neon sign', null,
+      'Pav Power & Gas. We keep the lights on. Win and we’ll keep yours on too.', 'No blackouts, please.', 'Lights on. Surge in the parcel.', 'Power cut on that one. We’ll reconnect you.'],
+    ['chillybin', 'Chilly Bin Cider', 3, 'perf', 'avg', '#2c8f5a', '#cfeaf5', '#7FD6F0', 'Chilly Bin Ice Cold 23g', 'Chilly Bin drinks cooler', null,
+      'Chilly Bin Cider. Cold, crisp and ready for the deck. Stay cool and keep the average up.', 'Stay chilled.', 'Ice cold. We’ve stuck a cold one in the parcel.', 'Warm that one. Back in the chilly bin.'],
+    ['wobbly', 'Wobbly Wings Airways', 4, 'cash', 'wins', '#2aa3e0', '#ffffff', '#6AC5F0', 'Wobbly Wings Turbulence 23g', 'Wobbly Wings departure-board scoreboard', 'Seatbelt Sign',
+      'Wobbly Wings Airways. We fly both sides of the ditch. Mostly arriving.', 'Fasten your seatbelt.', 'Smooth landing. Upgrade in the parcel.', 'Bumpy. We’ll call it turbulence.'],
+    ['ute', 'Ute Mate Motors', 4, 'gear', 'co', '#b8141b', '#111111', '#D8232A', 'Ute Mate Tray Back 24g', 'Ute Mate branded ute', 'Burnout',
+      'Ute Mate Motors. Utes on both sides of the ditch. We’ll put you in the tray.', 'Don’t bog it.', 'Rippa. Something for the tray.', 'Stalled. Jump leads are on us.'],
+    ['treble', 'Treble Trust Bank', 5, 'cash', 'avg', '#14264a', '#c0c6cf', '#C0C6CF', 'Treble Trust Compound Interest 23g', 'Treble Trust vault cabinet', 'Opening Bell',
+      'Treble Trust Bank. Trust us, we’re triples. Hold your average and the interest is yours.', 'Don’t default.', 'Healthy returns. A dividend in the parcel.', 'Overdrawn. We’ll review your portfolio.'],
+    ['gnome', 'Nuclear Gnome Energy', 5, 'perf', 's180', '#0d0f0d', '#7CFC3A', '#7CFC3A', 'Nuclear Gnome Meltdown 24g', 'Nuclear Gnome glowing bar fridge', 'Gnome Alone',
+      'Nuclear Gnome Energy. Radioactive green and fully legal in several countries. Hit 180s, we glow.', 'Try not to melt down.', 'Critical mass. Something glowing in the parcel.', 'Half-life on that one. Recharge.'],
+    ['fatwallet', 'Fat Wallet Industries', 6, 'gear', 'wins', '#0b0b0b', '#D4AF37', '#D4AF37', 'Fat Wallet Signature 23g', 'Fat Wallet gold trophy cabinet', 'Cash Rain',
+      'Fat Wallet Industries. We don’t sponsor players, we acquire them. Gold kit, gold darts.', 'Don’t embarrass the wallet.', 'Excellent. We’ve added a little something gold.', 'Disappointing. The wallet is concerned.'],
+    ['lordlucky', 'Lord Lucky Private Jets', 6, 'cash', 'co', '#4a2a6b', '#f3eadb', '#B89AE0', 'Lord Lucky Silver Spoon 23g', 'Lord Lucky jet-seat armchair', 'Wheels Up',
+      'Lord Lucky Private Jets. Tiny dogs, large cheques. Finish well and we’ll fly you in.', 'Do mind the carpet.', 'Splendid. Priority boarding in the parcel.', 'Dreadful. We’ll pretend we weren’t watching.']
+  ];
+  const LIST = RAW.map(([id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m]) => ({ id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m,
+    barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: 's3/sponsors/' + id + '.webp', cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
+  const BY = Object.fromEntries(LIST.map(s => [s.id, s]));
+
+  /* ---------- pure rules ---------- */
+  const CAP = [100, 350, 1000, 3000, 8000, 16000, 30000];                  // per contract, by level (about one first prize of the level)
+  const LEAN = { cash: { g: 1, r: .6, c: 1 }, perf: { g: 0, r: 1.4, c: 1.2 }, gear: { g: 0, r: .5, c: .8 } };
+  const LEANN = { cash: 'Guaranteed cash', perf: 'Performance bonuses', gear: 'Exclusive gear' };
+  const TARGET = {   // [hit, beat] over 10 matches, by level
+    wins: [[4, 6], [4, 6], [5, 7], [5, 7], [5, 7], [6, 8], [6, 8]],
+    s180: [[1, 3], [2, 4], [2, 4], [3, 5], [4, 6], [5, 8], [6, 10]],
+    co: [[1, 3], [2, 3], [2, 4], [3, 5], [3, 5], [4, 6], [5, 7]],
+    avg: [[3, 5], [4, 6], [4, 6], [5, 7], [5, 7], [5, 7], [6, 8]] };
+  const BIGCO = [50, 60, 80, 100, 100, 120, 120];                          // a 'big checkout' is this or more
+  const AVGT = [48, 58, 66, 74, 82, 90, 96];                               // a 'good average' match is this or more
+  const MATCHES = 10, BOOST_MAX = 1.6, SMALL = .6;
+  const clampL = l => Math.max(0, Math.min(6, l | 0));
+  const gkey = k => ({ wins: 'w', s180: 's180', co: 'co', avg: 'av' }[k]);
+  function targetText(key, goal, lv) {
+    return key === 'wins' ? `Win ${goal} of your next ten` : key === 's180' ? `${goal === 1 ? 'One 180' : goal + ' 180s'} in your next ten` : key === 'co' ? `${goal} checkout${goal > 1 ? 's' : ''} of ${BIGCO[lv]} or more in your next ten` : `${goal} matches at ${AVGT[lv]}+ average in your next ten`; }
+  function newContract(sp, lv, boost, small) {
+    lv = clampL(lv); const L = LEAN[sp.lean], T = TARGET[sp.key][lv], b = Math.max(1, Math.min(BOOST_MAX, boost || 1)), cap = Math.max(1, Math.round(CAP[lv] * L.c * b * (small ? SMALL : 1)));
+    return { id: sp.id, lv, lean: sp.lean, key: sp.key, goal: T[0], beat: T[1], cap, earned: 0, boost: b, small: !!small, m: 0, g: { w: 0, s180: 0, co: 0, av: 0 },
+      r: { win: Math.round(cap * .025 * L.r * (L.c ? 1 / L.c : 1)), s180: Math.round(cap * .04 * L.r / L.c), co: Math.round(cap * .03 * L.r / L.c), guar: Math.round(cap * .025 * L.g / L.c) } };
+  }
+  const progress = c => c.g[gkey(c.key)] | 0;
+  // one match in: stats = { won, n180, bigCo (count of checkouts >= BIGCO), avgOk }; returns the cash paid (capped)
+  function count(c, s) {
+    c.m++; if (s.won) c.g.w++; c.g.s180 += s.n180 | 0; c.g.co += s.bigCo | 0; if (s.avgOk) c.g.av++;
+    const due = c.r.guar + (s.won ? c.r.win : 0) + (s.n180 | 0) * c.r.s180 + (s.bigCo | 0) * c.r.co, pay = Math.max(0, Math.min(due, c.cap - c.earned)); c.earned += pay; return pay; }
+  const result = c => { const p = progress(c); return p >= c.beat ? 'beat' : p >= c.goal ? 'hit' : 'miss'; };
+  // what a result does: gift (cash + picks), the boost for the next contract, the miss streak, and whether the sponsor stays
+  function settle(c, misses, boost) {
+    const r = result(c); let m = misses | 0, b = boost || 1;
+    if (r === 'miss') { m++; return { r, gift: 0, picks: 0, boost: 1, misses: m, stay: m < 2, small: m >= 2 }; }
+    b = Math.min(BOOST_MAX, b + (r === 'beat' ? .2 : 0));
+    return { r, gift: Math.round(CAP[c.lv] * (r === 'beat' ? .35 : .2) * (c.lean === 'gear' ? 1.5 : 1)), picks: (r === 'beat' ? 2 : 1), boost: b, misses: 0, stay: true, small: false };
+  }
+  // offers for a level: the two sponsors of the level + one of the level below (never the sponsor you have)
+  function offerIds(lv, haveId) {
+    lv = clampL(lv); const own = LIST.filter(s => s.tier === lv && s.id !== haveId).map(s => s.id), below = lv > 0 ? LIST.filter(s => s.tier === lv - 1 && s.id !== haveId).map(s => s.id) : [];
+    return own.concat(below.slice(0, 1)).slice(0, 3); }
+  const LEGACY = { shot: 'possum', rd: 'pav', harrows: 'chillybin', target: 'treble', winmau: 'gnome' };
+  const RULES = { CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
+  root.TOPS_SPONSORS = { LIST, BY, RULES };
+  if (typeof window === 'undefined') return;
+
+  /* ---------- the game side ---------- */
+  const T = () => window.TC_API, st = () => { try { return T() && T().st(); } catch (e) { return null; } };
+  const circ = () => { try { const c = career(); return c && !c.run && c.circuit ? c : null; } catch (e) { return null; } };
+  const lvNow = () => { const c = circ(); return c ? clampL(c.circuit.level) : null; };
+  const state = () => { const s = save.sp = save.sp && typeof save.sp === 'object' ? save.sp : (save.sp = { v: 1, id: null, c: null, misses: 0, boost: 1, beats: 0, offers: null, got: {}, hist: [], mt: 0, offerMt: -99 }); s.got = s.got || {}; s.hist = s.hist || []; return s; };
+  const keep = () => { try { persist(); } catch (e) {} };
+  const now = () => { const s = save.sp; return s && s.id ? BY[s.id] : null; };
+  const note = m => { try { const d = document.createElement('div'); d.className = 's4sp-note'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); } catch (e) {} };
+
+  // the old array, refilled in its own shape (sponsor(), the scoreboard label and the shop hook keep working; no cash per match here, the contract pays)
+  try { if (typeof SPONSORS !== 'undefined') { SPONSORS.length = 0; LIST.forEach(s => SPONSORS.push({ id: s.id, brand: s.brand, from: s.brand, tier: s.tier, disc: 0, perMatch: 0, free: {}, lines: [s.o], label: s.label })); } } catch (e) {}
+  // the exclusive darts: owned, never sold (TOPS_GATE.EXCL keeps them out of the shop's buy list)
+  try { if (typeof BARRELS !== 'undefined') LIST.forEach(s => { if (!BARRELS.some(b => b.id === s.barrel)) BARRELS.push({ id: s.barrel, n: s.darts, brand: s.brand, s: s.brand + ' sponsor set. Not sold in any shop.', base: 4.2, tol: 1.1, sway: .74, price: 0 }); if (window.TOPS_GATE && TOPS_GATE.EXCL) TOPS_GATE.EXCL[s.barrel] = s.id; }); } catch (e) {}
+  const cosReady = () => { const D = T() && T().D; if (!D || D.COS.flight_sp_goldenfry) return !!D; LIST.forEach(s => { D.COS[s.cosFlight] = { slot: 'flight', n: s.brand + ' flights', kind: 'kit', flight: s.flight }; if (s.cosWalk) D.COS[s.cosWalk] = { slot: 'walkon', n: s.walk + ' (' + s.brand + ' walk-on)', kind: 'cel' }; }); return true; };
+
+  /* ---------- grants (idempotent: what a sponsor already gave you stays given) ---------- */
+  function grantKit(s, equip) {
+    const sp = state(), g = sp.got[s.id] = sp.got[s.id] || {}, out = [];
+    if (!g.darts) { if (!save.owned.includes(s.barrel)) save.owned.push(s.barrel); g.darts = 1; out.push(s.darts); }
+    if (equip && save.owned.includes(s.barrel)) save.barrel = s.barrel;
+    try { if (cosReady() && st()) { const t = st();
+      if (!g.flight) { t.unl[s.cosFlight] = t.unl[s.cosFlight] || { at: Date.now(), src: 'sponsor:' + s.id }; g.flight = 1; out.push(s.brand + ' flights'); }
+      if (equip && T().equip) T().equip(s.cosFlight);
+      if (s.cosWalk && !g.walk) { t.unl[s.cosWalk] = t.unl[s.cosWalk] || { at: Date.now(), src: 'sponsor:' + s.id }; g.walk = 1; out.push(s.walk + ' walk-on'); } } } catch (e) {}
+    try { const H = window.TOPS_HOMEITEMS, c = career(); if (H && H.grant && c && !g.house) { const r = H.grant(c, s.houseId, 'sponsor'); if (r && r.ok) { g.house = 1; out.push(s.house); } } } catch (e) {}
+    if (!g.shirt) { g.shirt = 1; out.push(s.brand + ' shirt'); }
+    return out; }
+  function parcel(s, items, why, picks) {
+    const sp = state(); let n = 0;
+    try { for (let i = 0; i < (picks || 0); i++) if (T() && T().award && T().award('sp:' + s.id + ':' + why + ':' + (sp.mt) + ':' + i, 'level', s.brand + ' parcel')) n++; } catch (e) {}
+    showParcel(s, items, n); }
+
+  /* ---------- the flow ---------- */
+  function sign(id, boost, small, quiet) {
+    const s = BY[id], c = circ(); if (!s || !c) return false; const sp = state(), lv = clampL(c.circuit.level), first = !sp.got[s.id];
+    const left = sp.id && sp.id !== id && sp.c && sp.c.m < MATCHES ? BY[sp.id] : null;
+    sp.id = id; save.sponsor = id; sp.c = newContract(s, lv, boost != null ? boost : sp.boost, small); sp.offers = null;
+    const items = grantKit(s, true); sp.hist.push({ id, lv, at: Date.now(), small: !!small });
+    keep(); if (!quiet) { parcel(s, items, 'sign', first ? 1 : 0); note('Signed with ' + s.brand + (left ? '. ' + left.brand + ' wave goodbye; the kit is yours.' : '')); }
+    try { V.setPlayerLook(save.look, save.flight, save.name, c.tier); } catch (e) {}
+    try { TOPS_RB.render(); } catch (e) {} return true; }
+  function makeOffers(why, small) {
+    const c = circ(), sp = state(); if (!c) return false; const lv = lvNow(); let ids = small ? offerIds(Math.max(0, lv - 1), sp.id).slice(0, 1) : offerIds(lv, sp.id);
+    if (!ids.length) ids = offerIds(lv, null).slice(0, 2); if (!ids.length) return false;
+    sp.offers = { at: Date.now(), why, lv, list: ids.map(id => ({ id, boost: small ? 1 : Math.max(1, sp.boost || 1), small: !!small })) }; sp.offerMt = sp.mt; keep();
+    note(small ? 'A smaller sponsor offer is on your phone' : ids.length + ' sponsor offers on your phone'); try { TOPS_RB.render(); } catch (e) {} return true; }
+  function endContract() {
+    const sp = state(), c = sp.c, s = BY[sp.id]; if (!c || !s) return; const r = settle(c, sp.misses, sp.boost);
+    sp.misses = r.misses; sp.boost = r.boost; if (r.r === 'beat') sp.beats = (sp.beats | 0) + 1; sp.hist.push({ id: s.id, res: r.r, p: progress(c), at: Date.now(), earned: c.earned });
+    const bank = circ(); if (r.gift && bank) bank.bank = (bank.bank || 0) + r.gift;
+    if (r.r === 'miss') {
+      if (r.stay) { sp.c = newContract(s, lvNow(), 1, false); note(s.brand + ': ' + s.m + ' One more like that and we’ll look elsewhere.'); }
+      else { sp.id = null; save.sponsor = null; sp.c = null; note(s.brand + ' won’t be renewing this time. Thanks for the memories. You keep everything.'); makeOffers('miss', true); }
+    } else {
+      sp.c = newContract(s, lvNow(), sp.boost, false);
+      const items = [r.gift ? money(r.gift) + ' bonus' : null, r.r === 'beat' ? 'Better terms next time' : null].filter(Boolean);
+      parcel(s, items, 'renew' + sp.hist.length, r.picks); note(s.brand + ': ' + s.h); if (r.r === 'beat') makeOffers('beat', false);
+    }
+    keep(); }
+  // one finished Circuit match: st = { won, n180, bigCos:[checkout values], avg }, r = the event result from tops:s3 ({ done, fin, up })
+  function feed(st, r) {
+    try { const c = circ(); if (!c) return; const sp = state(); r = r || {};
+      sp.mt = (sp.mt | 0) + 1; const cc = sp.c;
+      if (cc && sp.id) {
+        const pay = count(cc, { won: !!st.won, n180: st.n180 | 0, bigCo: (st.bigCos || []).filter(v => v >= BIGCO[cc.lv]).length, avgOk: (st.avg || 0) >= AVGT[cc.lv] });
+        if (pay) c.bank = (c.bank || 0) + pay;
+        if (cc.m >= MATCHES) endContract(); }
+      const promoted = !!(r.up && typeof r.up.to === 'number'), mid = !sp.id || (sp.c && sp.c.m >= 4);
+      if (!sp.offers && (promoted || (r.done && r.fin === 'W' && mid && sp.mt - (sp.offerMt | 0) >= 6))) makeOffers(promoted ? 'promo' : 'win', false);
+      keep(); try { const a = document.getElementById('rbApp'); if (a && !a.hidden) TOPS_RB.render(); } catch (e) {}
+    } catch (e) { try { console.warn('s4spons', e); } catch (x) {} } }
+  function onMatch(ev) {
+    try { if (typeof S === 'undefined' || !S || !S.s3 || S.practice) return; const me = S.p && S.p[0]; if (!me) return;
+      feed({ won: !!S.won, n180: me.t180 || 0, bigCos: (me.olog || []).map(o => o && o[0]), avg: me.darts ? me.pts / me.darts * 3 : 0 }, (ev && ev.detail) || {});
+    } catch (e) {} }
+  if (typeof window !== 'undefined') window.addEventListener('tops:s3', onMatch);
+
+  // a signed player on an old deal: the matching sponsor, its kit and logo on load; the old deal's reserved gift is handed over (everything earned is kept)
+  function migrate() {
+    try { if (!save || !circ()) return; const sp = state();
+      if (sp.id && BY[sp.id]) { if (!sp.c) sp.c = newContract(BY[sp.id], lvNow(), sp.boost, false); if (save.sponsor !== sp.id) save.sponsor = sp.id; grantKit(BY[sp.id], false); return; }
+      const old = save.sponsor; if (!old) return; const id = BY[old] ? old : LEGACY[old] || null;
+      if (save.v12res) Object.keys(save.v12res).forEach(b => { if (save.v12res[b] === old) { if (!save.owned.includes(b)) save.owned.push(b); delete save.v12res[b]; } });
+      if (!id) return; sign(id, 1, false, true); const s = BY[id]; note(s.brand + ' are now your sponsor. Your kit is in the shop and on your shirt.'); keep(); } catch (e) { try { console.warn('s4spons migrate', e); } catch (x) {} } }
+
+  // the pack-opening: a sponsor's parcel lists what arrived, and Open runs the game's own card-pack animation for the pick inside
+  function showParcel(s, items, picks) {
+    try { const old = document.getElementById('s4spParcel'); if (old) old.remove(); const d = document.createElement('div'); d.id = 's4spParcel'; d.className = 's4sp-parcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.style.setProperty('--sp1', s.shirt); d.style.setProperty('--sp2', s.trim);
+      d.innerHTML = `<div class="bx"><i class="bd" aria-hidden="true">${esc(s.label)}</i><small>Parcel from</small><b>${esc(s.brand)}</b><p>${esc(s.m && picks ? s.h : s.o)}</p><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}${picks ? '<li>A card pick</li>' : ''}</ul><button type="button" class="ok" data-sp="open">${picks ? 'Open the parcel' : 'Great'}</button></div>`;
+      document.body.appendChild(d); } catch (e) {} }
+
+  /* ---------- the phone card ---------- */
+  function card() {
+    const c = circ(), sp = save && save.sp; if (!c || !sp) return ''; const lv = clampL(c.circuit.level);
+    const offerHtml = sp.offers ? `<div class="s4sp-h"><b>Sponsor offers</b><small>${sp.offers.list.length} on your phone · pick one</small></div><div class="s4sp-offers">${sp.offers.list.map(o => { const s = BY[o.id]; if (!s) return ''; const k = newContract(s, lv, o.boost, o.small);
+        return `<div class="s4sp-offer" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><b>${esc(s.brand)}</b><span class="ln">${esc(s.o)}</span><small>${esc(LEANN[s.lean])}${o.small ? ' · smaller offer' : o.boost > 1 ? ' · better terms' : ''}</small><span class="tg">${esc(targetText(s.key, k.goal, lv))}. Up to ${money(k.cap)}.</span></div><button type="button" data-sp="sign:${s.id}">Sign</button></div>`; }).join('')}</div>${sp.id ? '<p class="s4sp-sw">Signing ends your current contract. You keep everything you earned.</p>' : ''}<button type="button" class="s4sp-later" data-sp="later">Not now</button>` : '';
+    const s = sp.id ? BY[sp.id] : null, k = sp.c;
+    const mine = s && k ? `<div class="s4sp-h"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])} · match ${Math.min(k.m + 0, MATCHES)} of ${MATCHES}</small></div><div class="s4sp-me" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><span class="tg">${esc(targetText(k.key, k.goal, k.lv))}</span><div class="bar"><i style="width:${Math.min(100, Math.round(progress(k) / Math.max(1, k.beat) * 100))}%"></i><u style="left:${Math.round(k.goal / Math.max(1, k.beat) * 100)}%"></u></div><small>${progress(k)} so far · hit ${k.goal}, beat ${k.beat} · earned ${money(k.earned)} of ${money(k.cap)}</small></div></div>` : '';
+    if (!offerHtml && !mine) return ''; return `<section class="s4sp" aria-label="Sponsor">${offerHtml}${mine}</section>`; }
+  const UI = window.TOPS_S3UI;
+  if (UI && typeof UI.view === 'function') { const _v = UI.view; UI.view = function (t) { const h = _v.apply(this, arguments); if (t !== 'circuit' || typeof h !== 'string') return h; try { const cd = card(); if (!cd) return h; return h.indexOf('class="s4p-seg"') > -1 ? h.replace('<div class="s4p-seg"', cd + '<div class="s4p-seg"') : h.replace(/(<div class="s4p[^>]*>)/, '$1' + cd); } catch (e) { return h; } }; }
+  document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-sp]'); if (!b) return; const a = b.dataset.sp; ev.preventDefault();
+    if (a.startsWith('sign:')) { const o = save.sp && save.sp.offers && save.sp.offers.list.find(x => x.id === a.slice(5)); if (o) { b.disabled = true; sign(o.id, o.boost, o.small, false); } }
+    else if (a === 'later') { if (save.sp) { save.sp.offers = null; keep(); try { TOPS_RB.render(); } catch (e) {} } }
+    else if (a === 'open') { const d = document.getElementById('s4spParcel'); if (d) d.remove(); try { if (window.tcOpenPicks) setTimeout(() => window.tcOpenPicks(), 150); } catch (e) {} } }, true);
+
+  // the old modal offer (promotion, the town's sponsor door): the phone carries offers now
+  try { if (typeof offerSponsors === 'function') offerSponsors = function (done) { try { const c = circ(); if (c && !state().offers && !(state().c && state().c.m < 4)) makeOffers('door', false); } catch (e) {} if (done) done(); }; } catch (e) {}
+  // the shop: sponsor darts you don't own aren't shown at all
+  function hideLocked() { try { const own = new Set(save.owned || []); document.querySelectorAll('#shopList .opt').forEach(el => { const id = el.dataset.v12id; if (id && /^sp_/.test(id) && !own.has(id)) el.remove(); }); } catch (e) {} }
+  try { if (typeof showShop === 'function') { const _ss = showShop; showShop = function () { const r = _ss.apply(this, arguments); hideLocked(); return r; }; } } catch (e) {}
+  try { if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { const r = _sh.apply(this, arguments); migrate(); return r; }; } } catch (e) {}
+  let n = 0; const boot = setInterval(() => { if (circ() && T() && st()) { migrate(); clearInterval(boot); } else if (++n > 25) clearInterval(boot); }, 700);
+  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo } : null; };
+  Object.assign(root.TOPS_SPONSORS, { kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
+})();

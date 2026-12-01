@@ -1,0 +1,28 @@
+/* S4 sponsors (tc/s4spons.js): phone card, parcel, toast */
+#rbApp .s4sp{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
+#rbApp .s4sp-h{display:flex;flex-direction:column;gap:2px}#rbApp .s4sp-h b{font:400 24px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#rbApp .s4sp-h small{font:600 13px/1.3 Inter,system-ui,sans-serif;color:#c9c6bf}
+#rbApp .s4sp-offers{display:flex;flex-direction:column;gap:8px}
+#rbApp .s4sp-offer,#rbApp .s4sp-me{display:flex;align-items:stretch;gap:10px;padding:10px;border-radius:14px;background:#16171c;border:1px solid #2a2c33;border-left:5px solid var(--sp2,#d4af37)}
+#rbApp .s4sp .bd{flex:0 0 54px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;padding:4px;background:var(--sp1,#333);color:var(--sp2,#fff);font:400 12px/1.05 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;font-style:normal;overflow:hidden}
+#rbApp .s4sp .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+#rbApp .s4sp .tx b{font:700 15px/1.2 Inter,system-ui,sans-serif}#rbApp .s4sp .ln{font:500 13px/1.35 Inter,system-ui,sans-serif;color:#d9d6cf}
+#rbApp .s4sp .tx small{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#c9c6bf}#rbApp .s4sp .tg{font:700 13px/1.3 Inter,system-ui,sans-serif;color:#f4f1ea}
+#rbApp .s4sp-offer button[data-sp^=sign]{flex:0 0 auto;align-self:center;min-width:64px;min-height:44px;border:0;border-radius:12px;background:#e1262d;color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#rbApp .s4sp-offer button:disabled{opacity:.55}
+#rbApp .s4sp-later{min-height:44px;border:0;background:none;color:#e6e3dc;font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+#rbApp .s4sp-sw{margin:0;font:500 12.5px/1.35 Inter,system-ui,sans-serif;color:#c9c6bf}
+#rbApp .s4sp .bar{position:relative;height:8px;border-radius:5px;background:#2a2c33;margin:4px 0;overflow:visible}
+#rbApp .s4sp .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sp2,#d4af37)}
+#rbApp .s4sp .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f4f1ea;text-decoration:none}
+#rbApp .s4sp button:focus-visible,.s4sp-parcel button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.s4sp-parcel{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,9,11,.82)}
+.s4sp-parcel .bx{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px 16px;border-radius:18px;background:#16171c;border:2px solid var(--sp2,#d4af37);color:#f4f1ea;text-align:center;font-family:Inter,system-ui,sans-serif}
+.s4sp-parcel .bd{align-self:stretch;padding:14px 8px;border-radius:12px;background:var(--sp1,#333);color:var(--sp2,#fff);font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;font-style:normal}
+.s4sp-parcel small{font:700 12.5px/1 Inter,system-ui,sans-serif;color:#c9c6bf;text-transform:uppercase;letter-spacing:.08em}
+.s4sp-parcel b{font:400 28px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.s4sp-parcel p{margin:0;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#d9d6cf}
+.s4sp-parcel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;align-self:stretch}.s4sp-parcel li{padding:6px 10px;border-radius:8px;background:#22242b;font:700 13.5px/1.3 Inter,system-ui,sans-serif}
+.s4sp-parcel .ok{align-self:stretch;min-height:50px;border:0;border-radius:12px;background:#e1262d;color:#fff;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.s4sp-note{position:fixed;left:12px;right:12px;bottom:84px;z-index:99991;padding:12px 14px;border-radius:12px;background:#16171c;border:1px solid #d4af37;color:#f4f1ea;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.s4sp-parcel .bx{animation:s4spIn .28s ease-out}@keyframes s4spIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}}
