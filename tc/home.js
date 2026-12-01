@@ -191,10 +191,22 @@
   const liveJobs = tier => ['inside', 'outside'].flatMap(v => { const L = jobsOf(tier, v); return L.length && covered(tier, 'classic', L) ? L : []; });   // per view: all of its art, or none of its jobs
   const repState = h => { if (!h.repair || typeof h.repair !== 'object' || Array.isArray(h.repair)) h.repair = {}; return h.repair; };
   function moveIn(h, tier) { const R = repState(h), sid = HOMES[tier].id; R[sid] = ART_KNOWN ? { jobs: liveJobs(tier), done: [] } : { pending: 1, done: [] }; }
+  /* CLEARED MESS STAYS CLEARED (Hayden 7:21pm, v5.03: 'the upgrade brought back the rubbish bag, the peeling patches and the boxes I'd already
+     cleared, and reset the rundown to 0/8'). Every stage used to start with its whole job list not done, so the same bag came back on the
+     next house. Now a job counts as already done in a new stage when it is the same mess the player cleared before: the same job id (the rubbish,
+     the boxes, the grime, the floor, the power, every outside job), or any inside surface job (walls, floor, ceiling, window, power) whose surface
+     an earlier stage had fixed. Clutter that is a different thing (the builders' mess, the barn, the sand) stays a new job. Read from the earlier
+     stages' own done lists, so a save that already upgraded is backfilled on load, and nothing is charged for a carried job. */
+  function clearedBefore(h, upto) { const R = repState(h), ids = new Set(), areas = new Set();
+    for (let t = 0; t < (upto == null ? h.tier : upto); t++) { const sid = HOMES[t].id, e = R[sid]; if (!e || !Array.isArray(e.done)) continue;
+      e.done.forEach(j => { const x = J(sid, j); if (!x) return; ids.add(j); if (x.view === 'inside' && x.area !== 'clutter') areas.add(x.area); }); }
+    return { ids, areas }; }
+  const carried = (cl, sid, j) => { const x = J(sid, j); return !!x && (cl.ids.has(j) || (x.view === 'inside' && x.area !== 'clutter' && cl.areas.has(x.area))); };
   function repairOf(h) { const R = repState(h), sid = HOMES[h.tier].id; let e = R[sid];
     if (!e || typeof e !== 'object') e = R[sid] = { jobs: [], done: [] };   // a stage reached before repairs existed: nothing to do
     if (e.pending && ART_KNOWN) { e.jobs = liveJobs(h.tier); delete e.pending; }
     e.jobs = Array.isArray(e.jobs) ? [...new Set(e.jobs.filter(j => J(sid, j)))] : []; e.done = Array.isArray(e.done) ? [...new Set(e.done.filter(j => e.jobs.includes(j)))] : [];
+    if (!e.pending && h.tier > 0) { e.jobs.forEach(j => { if (!e.done.includes(j) && carried(clearedBefore(h), sid, j)) e.done.push(j); }); }   // cleared mess stays cleared
     return e; }
   const openJobs = (h, tier) => { if (tier !== h.tier) return liveJobs(tier); const e = repairOf(h); return e.pending ? [] : e.jobs.filter(j => !e.done.includes(j)); };
   const sidOf = h => HOMES[h.tier].id;
@@ -232,7 +244,8 @@
   // a job resolved without its own charge (a new paint colour on unpainted walls; a new fence or path replacing the broken one)
   function resolve(c, id) { const h = stateOf(c), e = repairOf(h), x = J(sidOf(h), id); if (!x || !e.jobs.includes(id) || e.done.includes(id) || blockedBy(e, x)) return false; return markDone(c, h, e, x) || true; }
   // the move-in work the next stage brings (the Renovation card shows it next to the price, so the $60 flat is honest)
-  function work(h, tier) { const sid = HOMES[tier].id, ids = tier === h.tier ? repairOf(h).jobs : liveJobs(tier); return { jobs: ids.length, total: ids.reduce((s, j) => s + J(sid, j).price, 0) }; }
+  function work(h, tier) { const sid = HOMES[tier].id; let ids; if (tier === h.tier) { const e = repairOf(h); ids = e.jobs.filter(j => !e.done.includes(j)); } else { const cl = clearedBefore(h, tier); ids = liveJobs(tier).filter(j => !carried(cl, sid, j)); }   // the work a move brings: what is still to do, never mess already cleared
+    return { jobs: ids.length, total: ids.reduce((s, j) => s + J(sid, j).price, 0) }; }
   const nextWork = c => { const h = stateOf(c); return h.tier + 1 < HOMES.length ? work(h, h.tier + 1) : null; };
   /* WORKING BEE VOUCHERS (tc/levelrewards.js, Hayden 19:42 'level ups more exciting'): every 5k+4 level your mates do one QUICK repair
      job free. Only a job at or under the stage's quick-win cap, so the big jobs stay a real money sink. Held up to 3 (home.vouchers). */

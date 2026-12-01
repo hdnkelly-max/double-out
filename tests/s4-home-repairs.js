@@ -63,8 +63,11 @@ ok(H.gateOf(c, 'pa_white', 'paint').id === 'dm_line', 'inside walls gate on the 
 // finish the shack (both views): 'done up' once
 c = car(1e6); H.repairs(c).forEach(j => H.repair(c, j.id, { tonight: true })); ok(H.condition(c).word === 'Done up' && c.home.log.filter(x => x.doneUp).length === 1, 'all eleven: Done up, logged once', H.condition(c));
 // move: the flat brings its own work; the renovate card shows it
-const fl = H.REPAIRS.flat.reduce((a, x) => a + x[3], 0); ok(H.nextWork(c).jobs === 8 && H.nextWork(c).total === fl, 'the renovate card shows the flat\'s work', H.nextWork(c));
-r = H.renovate(c, { style: 'classic' }); ok(r.ok && r.work.jobs === 8 && H.condition(c).line === 'Rundown · 0/8 repairs', 'the flat arrives with 4 inside + 4 outside', r);
+// (Hayden 7:21pm v5.03: cleared mess never comes back. A fully done-up shack hands the flat over done: nothing of the same rubbish, walls, floor, ceiling or outside work returns)
+ok(H.nextWork(c).jobs === 0 && H.nextWork(c).total === 0, 'the renovate card shows no work for mess already cleared', H.nextWork(c));
+r = H.renovate(c, { style: 'classic' }); ok(r.ok && r.work.jobs === 0 && H.condition(c).total === 8 && H.condition(c).done === 8 && H.condition(c).word === 'Done up', 'the flat arrives with the shack\'s cleared jobs kept done (8/8)', r);
+{ const c2 = car(1e6); ['dm_rubbish', 'dm_line', 'ex_rubbish'].forEach(j => H.repair(c2, j, { tonight: true })); const nw = H.nextWork(c2); const r2 = H.renovate(c2, { style: 'classic' }); const ids = H.repairs(c2).filter(x => !x.done).map(x => x.id).sort();
+  ok(r2.ok && nw.jobs === r2.work.jobs && H.condition(c2).done === 3 && !ids.includes('dm_rubbish') && !ids.includes('dm_walls') && !ids.includes('ex_rubbish') && ids.includes('dm_ceiling') && ids.includes('ex_path'), 'a part-cleared shack: the flat keeps only the cleared ones done, the rest are open', { nw, r2: r2.work, ids }); }
 // styles: Modern's flat art missing -> Modern not offered while inside jobs are open; once done up, offered
 c = car(1e6); H.repairs(c).forEach(j => H.repair(c, j.id, { tonight: true })); H.setStyleArt({ flat: ['modern'], villa: ['modern'] });
 ok(!H.styles(c, 1).some(x => x.id === 'modern'), 'Modern not offered for a flat with open jobs its art doesn\'t cover', H.styles(c, 1));

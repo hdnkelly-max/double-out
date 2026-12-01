@@ -170,3 +170,5 @@
 #rbApp .s4hs-sh .hs-job.hs-done{opacity:.55}
 #rbApp .s4hs-sh .hs-ok{margin:12px 0;color:#d6d7db;font:600 14px/1.4 Inter,system-ui,sans-serif}
 
+
+#rbApp .s4hs-sh .hs-bee{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 0 8px;width:100%;min-height:52px;border-color:#f2c14e}#rbApp .s4hs-sh .hs-bee0{margin:0 0 8px}

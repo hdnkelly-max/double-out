@@ -500,7 +500,14 @@
     const tiles = L.map(x => `<button type="button" class="hs-tl hs-job${x.done ? ' hs-done' : ''}${x.id === SEL.job ? ' sel' : ''}" role="option" aria-selected="${x.id === SEL.job}" data-job="${x.id}" ${x.done ? 'disabled' : ''} aria-label="${esc(x.n)}, ${x.done ? 'done' : money(x.price)}"><i class="sw ic" aria-hidden="true">${IC[x.area] || '🔧'}</i><span class="nm">${esc(x.n)}</span><small>${x.done ? 'Done' : money(x.price)}</small></button>`).join('');
     const btn = !j ? `<button type="button" class="ok" disabled><b>All fixed</b><small class="af">Time to make it yours</small></button>` : j.canBuy ? `<button type="button" class="ok" data-fix="${j.id}"><b>Fix · ${money(j.price)}</b><small class="af">Bank after: ${money(sp.bank - j.price)}</small></button>` : `<button type="button" class="ok" disabled><b>Not yet</b><small class="af">${esc(j.why || 'Not yet')}</small></button>`;
     return `${meter}<div class="rw" role="listbox" aria-label="Repairs">${tiles}</div><div class="hs-ac"><p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>${btn}</div>`; }
-  function body() {
+  /* FREE CLEANUP (Hayden 7:21pm, v5.03: 'got another free cleanup card and can't find where to use it'): the button sits at the top of the sheet on
+     every tab, with the count. It does the dearest open job the voucher covers (TOPS_S4HOUSE.bee, the same call the hub chip makes). */
+  function beeBar() { const R = HREP(), c = career(); let v = null, ok = false; try { v = R && R.vouchers && R.vouchers(c); ok = v && v.held && (R.repairs(c, { tonight: tonightCost() }) || []).some(x => x.voucher && !x.done); } catch (e) {}
+    if (!v || !v.held) return ''; const n = v.held, w = n + ' free cleanup' + (n > 1 ? 's' : '');
+    return ok ? `<button type="button" class="ok hs-bee" data-bee><b>Use free cleanup · ${n} left</b><small class="af">Your mates do one quick repair, free</small></button>`
+      : `<p class="hs-note hs-bee0">${w} ready. They cover small jobs${v.cap ? ' up to ' + money(v.cap) : ''}, and none that small is left in this house.</p>`; }
+  function body() { return beeBar() + body0(); }
+  function body0() {
     if (SEL.tab === 'rp') return repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
@@ -575,6 +582,7 @@
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
+      const bz = t.closest('[data-bee]'); if (bz) { if (bz.disabled) return; bz.disabled = true; try { TOPS_S4HOUSE.bee(); } catch (e) {} try { refreshStrip(); } catch (e) {} SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 300); return; }
       const fx = t.closest('[data-fix]'); if (fx) { if (fx.disabled) return; fx.disabled = true; const R = HREP(); let r = null; try { r = R.repair(career(), fx.dataset.fix, { tonight: tonightCost() }); } catch (e) { r = { ok: false }; }
         if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
         const jn = (jobOf(r.job) || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
