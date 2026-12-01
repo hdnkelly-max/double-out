@@ -265,7 +265,14 @@
   // Engine: which jobs have art, per stage and style ({ shack: { classic: ['dm_rubbish', ...], modern: [...] } }), from Director's manifest
   const setRepairArt = (m, opt) => { ART_KNOWN = true; const merge = !!(opt && opt.merge); Object.entries(m || {}).forEach(([sid, by]) => { if (!merge || !REPAIR_ART[sid]) REPAIR_ART[sid] = {}; Object.entries(by || {}).forEach(([st, L]) => { if (STY[st]) REPAIR_ART[sid][st] = new Set((merge && REPAIR_ART[sid][st] ? [...REPAIR_ART[sid][st]] : []).concat((L || []).filter(a => typeof a === 'string').flatMap(a => { const j = J(sid, a); return j ? [a].concat(j.art) : [a]; }))); }); }); };   // opt.merge: add to what's there (two callers: Engine's hub, Career's outside view)   // art ids (Director's dm_* / ex_*); a JOB id stands for all of its art (Engine passes job ids)
   const setStyleArt = m => { Object.entries(m || {}).forEach(([id, list]) => { STYLE_ART[id] = new Set((list || []).filter(x => STY[x])); }); };
+  /* RENOVATION PRICES (Hayden 1 Dec): the 3 structural steps per house (1 wider room, 2 bigger window + raised ceiling, 3 extension) cost a
+     multiple of that house's whole repair phase (inside + outside), so they scale with the tier and repairs stay the cheapest phase. Prices only:
+     the flow and plates are Engine's and Director's. RENO_SCALE is the one knob. */
+  const RENO_MULT = [1.05, 1.5, 2.0], RENO_SCALE = 1;
+  const renoRound = x => { const st = x < 1000 ? 10 : x < 5000 ? 50 : x < 20000 ? 250 : x < 100000 ? 500 : 2500; return Math.round(x / st) * st; };
+  const repairTotal = sid => [IN[sid], OUT[sid]].reduce((a, L) => a + (L || []).reduce((b, j) => b + (j[3] || 0), 0), 0);
+  function renoPrices(tier) { const x = HOMES[tier]; if (!x) return null; const r = repairTotal(x.id); return RENO_MULT.map(m => renoRound(r * m * RENO_SCALE)); }
   const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
-    REPAIRS, JOB, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
+    REPAIRS, JOB, renoPrices, repairTotal, RENO_MULT, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);
