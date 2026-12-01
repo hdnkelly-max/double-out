@@ -1,0 +1,32 @@
+{
+ "_note": "Renovation plates, S4. 1280x853 (3:2) webp, same camera, light and style as bare/fixed/home_fixed_*.webp. All numbers are fractions of the plate (x of width, y of height), measured by eye, +-0.01. floor_y = where the back wall meets the floor (furniture on the wall sits above it, floor items below it). keep_clear = windows/arches/beams, do not hang wall items there. wall_free = clear wall runs [x0,x1] between floor_y and wall_top. Baked props (sofa far left, crate table x .20-.31, cooler far right) are the same as the fixed plates and stay in every step. Step plates are cumulative: step 2 includes step 1, step 3 includes step 2. Paint masks are NOT supplied for these plates (walls are baked); tell me if the paint slot must work and I will cut masks.",
+ "shack": {
+  "base": "bare/fixed/home_fixed_shack.webp",
+  "steps": {
+   "1": {"file": "reno/home_reno_shack_1.webp", "what": "end wall knocked out, room wider", "floor_y": 0.663, "wall_top": 0.107,
+     "keep_clear": [[0.12,0.165,0.32,0.47],[0.775,0.17,0.95,0.47],[0.69,0.0,0.84,0.18]],
+     "wall_free": [[0.34,0.74],[0.95,0.99]], "floor": [0.0,1.0,0.663,1.0], "new_area": null},
+   "2": {"file": "reno/home_reno_shack_2.webp", "what": "big picture window left, raised timber ceiling", "floor_y": 0.731, "wall_top": 0.124,
+     "keep_clear": [[0.07,0.24,0.47,0.58],[0.775,0.265,0.95,0.55],[0.69,0.0,0.84,0.2]],
+     "wall_free": [[0.5,0.7],[0.97,0.99]], "floor": [0.0,1.0,0.731,1.0], "new_area": null},
+   "3": {"file": "reno/home_reno_shack_3.webp", "what": "archway right into a bright extension (empty, for pool table or bar)", "floor_y": 0.731, "wall_top": 0.124,
+     "keep_clear": [[0.07,0.24,0.47,0.58],[0.65,0.2,0.98,0.735]],
+     "wall_free": [[0.5,0.64]], "floor": [0.0,1.0,0.731,1.0],
+     "new_area": {"box": [0.67,0.38,0.96,1.0], "far_floor_y": 0.585, "back_wall_glazing": [0.69,0.38,0.91,0.58], "note": "floor continues from the front floor through the arch; pool table or bar centre about x .78, y .70"}}
+  }},
+ "flat": {
+  "base": "bare/fixed/home_fixed_flat.webp",
+  "steps": {
+   "1": {"file": "reno/home_reno_flat_1.webp", "what": "right end wall knocked out, room wider, second window", "floor_y": 0.764, "wall_top": 0.136,
+     "keep_clear": [[0.14,0.165,0.34,0.52],[0.58,0.165,0.74,0.52],[0.745,0.0,0.92,0.2]],
+     "wall_free": [[0.36,0.57],[0.76,0.97]], "floor": [0.0,1.0,0.764,1.0], "new_area": null},
+   "2": {"file": "reno/home_reno_flat_2.webp", "what": "big picture window left, raised pitched ceiling", "floor_y": 0.766, "wall_top": 0.125,
+     "keep_clear": [[0.12,0.225,0.53,0.60],[0.58,0.225,0.74,0.595],[0.75,0.0,0.92,0.22]],
+     "wall_free": [[0.55,0.57],[0.77,0.97]], "floor": [0.0,1.0,0.766,1.0], "new_area": null},
+   "3": {"file": "reno/home_reno_flat_3.webp", "what": "wide archway right into a bright extension (empty, for pool table or bar)", "floor_y": 0.766, "wall_top": 0.125,
+     "keep_clear": [[0.12,0.225,0.53,0.60],[0.58,0.227,0.98,0.77]],
+     "wall_free": [[0.55,0.57]], "floor": [0.0,1.0,0.766,1.0],
+     "new_area": {"box": [0.60,0.35,0.96,1.0], "far_floor_y": 0.585, "back_wall_glazing": [0.62,0.36,0.87,0.58], "note": "floor flows from the front floor into the extension; pool table or bar centre about x .76, y .72"}}
+  }},
+ "houses_later": "Houses 3-7 not started (Producer: later)."
+}
