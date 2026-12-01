@@ -13,4 +13,4 @@ await p.evaluate(()=>{S.bull=null;window.__auto=setInterval(()=>{try{if(!S||S.do
 await p.waitForFunction(()=>S&&S.p&&S.p[S.cur]&&S.p[S.cur].ai&&!S.bull,null,{timeout:200000}).catch(()=>{});
 const out=[];for(const f of [false,true,false,true]){await p.evaluate(f=>V.oppV2(f),f);await p.waitForTimeout(600);out.push(await p.evaluate(()=>({v2:V.oppV2(),an:V.paneAngle()})));}
 console.log(JSON.stringify(out),pe.slice(0,2));await b.close();
-const ok=out.length&&out.every(o=>o.an===-25)&&!pe.length;console.log(ok?'PASS opp-pane-angle':'FAIL opp-pane-angle');process.exit(ok?0:1);})()
+const ok=out.length&&out.every(o=>o.an===-4)&&!pe.length;console.log(ok?'PASS opp-pane-angle':'FAIL opp-pane-angle');process.exit(ok?0:1);})()
