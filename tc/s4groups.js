@@ -24,7 +24,10 @@
     const e = CI().eventOf(lv.id), o = CI().nextOpp(k), me = (typeof save !== 'undefined' && save.name) || 'You', rnd = rngOf(lv.id + '|' + k.week + '|grp');
     const pool = []; for (let d = 0; d < 3; d++) { const p = (typeof AINAMES !== 'undefined' && AINAMES[Math.max(0, Math.min(AINAMES.length - 1, k.level - d))]) || []; p.forEach(n => { if (n !== me && !pool.includes(n)) pool.push(n); }); }
     while (pool.length < 3) pool.push('Qualifier ' + (pool.length + 1));
-    const names = []; const p2 = pool.slice(0, Math.max(3, Math.min(pool.length, 8))); while (names.length < 3) { const i = Math.floor(rnd() * p2.length); names.push(p2.splice(i, 1)[0]); }
+    /* FIELD: the whole level field (not the first 8 names), three different faces where the models allow */
+    const FLD = window.TOPS_FIELD ? TOPS_FIELD(k.level).filter(n => n !== me) : null; const names = []; const p2 = FLD && FLD.length >= 3 ? FLD : pool.slice(0, Math.max(3, Math.min(pool.length, 8)));
+    const MD = n => { try { return typeof V !== 'undefined' && V.oppModel ? V.oppModel(n) : ''; } catch (e) { return ''; } }, um = new Set();
+    while (names.length < 3) { let i = Math.floor(rnd() * p2.length); for (let t = 0; t < p2.length && um.has(MD(p2[i])); t++) i = (i + 1) % p2.length; um.add(MD(p2[i])); names.push(p2.splice(i, 1)[0]); }
     const avgs = [null, o.avg + 2, o.avg, o.avg - 2];   // a fixed spread around the field by seed
     const legs = Math.ceil((o.legs || 3) / 2);
     if (k.grpLast) delete k.grpLast;

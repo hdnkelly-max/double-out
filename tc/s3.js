@@ -13,7 +13,15 @@
   function circ(){const c=career();if(!c||c.run)return null;if(!c.circuit){c.circuit=C().newCareer({bank:c.bank||START_BANK});c.bank=c.circuit.bank;c.tier=0;}return c.circuit;}
   // the game's bank is the one bank: copy in before an engine call, back out after
   function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
-  const oppName=(k)=>{const lv=k.live;const pool=(typeof AINAMES!=='undefined'&&AINAMES[Math.min(AINAMES.length-1,k.level)])||['Opponent'];const h=String(lv.id)+'|'+k.week+'|'+lv.round+'|'+(lv.results||[]).length;let x=0;for(let i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;return pool[x%pool.length];};
+  const oppName=(k)=>{const lv=k.live;const F=window.TOPS_FIELD?TOPS_FIELD(k.level):null;
+    if(!F||!F.length){const pool=(typeof AINAMES!=='undefined'&&AINAMES[Math.min(AINAMES.length-1,k.level)])||['Opponent'];const h=String(lv.id)+'|'+k.week+'|'+lv.round+'|'+(lv.results||[]).length;let x=0;for(let i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;return pool[x%pool.length];}
+    /* FIELD: one new face per round from a seeded shuffle of the level's field (same on a reload), never the player or the group stage's three, and a model not yet seen this event where there is one */
+    const me=(typeof save!=='undefined'&&save&&save.name)||'',grp=(lv.grp&&lv.grp.players)||[];let pool=F.filter(n=>n!==me&&grp.indexOf(n)<0);if(!pool.length)pool=F.slice();
+    const sd=String(lv.id)+'|'+k.week;let x=2166136261>>>0;for(let i=0;i<sd.length;i++)x=Math.imul(x^sd.charCodeAt(i),16777619)>>>0;const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}
+    const M=n=>{try{return typeof V!=='undefined'&&V.oppModel?V.oppModel(n):'';}catch(e){return '';}};const seen=new Set(),um=new Set();let pick=pool[0];
+    for(let r=0;r<=Math.max(0,lv.round|0);r++){let c=pool.find(n=>!seen.has(n)&&!um.has(M(n)));if(!c)c=pool.find(n=>!seen.has(n));if(!c){seen.clear();um.clear();c=pool[0];}seen.add(c);um.add(M(c));pick=c;}
+    return pick;};
 
   // ---- a brand new Season 3 career: the Pub, the starter bank, the Circuit state (full reset, Hayden 07:45)
   if(typeof newCareer==='function'){const _nc=newCareer;newCareer=function(){const r=_nc.apply(this,arguments);try{if(on()){const c=career();if(c&&!c.run){c.circuit=C().newCareer({bank:START_BANK});c.bank=START_BANK;c.tier=0;c.stage='circuit';c.s3=1;persist();L('s3_new_career',{bank:START_BANK});}}}catch(e){}return r;};}
@@ -102,7 +110,7 @@
   /* CAR-OPP: v11's save migration re-shifts a queued opponent while the page loads, before this engine (and its Season 3 FIELD_CEN) is
      on the page, so it used the Season 2 centre. Re-derive it once now from its raw rating, the same rule as v11 (never the player). */
   try{const c=typeof career==='function'?career():null,n=c&&c.next;if(on()&&c&&c.circuit&&!c.run&&n&&n.oppRaw!=null&&!n.intro&&window.TOPS_OPP_SHIFT){const a=TOPS_OPP_SHIFT(n.oppRaw,c.tier)+(n.routeAdj||0);if(a!==n.oppAvg){n.oppAvg=a;persist();}}}catch(e){}
-  window.TOPS_S3={on,view,plays,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow};
+  window.TOPS_S3={on,view,plays,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow,_oppName:oppName};
   // ---- CAR-TUNE (Overseer 19:45, Hayden): per-tier perfect-window scale and near-miss ramp width, the same for every player at a tier.
   // Read once at game load from tops_tune (players can read it, only the Overseer's service role can write it); the values below are
   // the baked fallback. beginMatch freezes the values for that match, so a late read or a change applies from the next match.
