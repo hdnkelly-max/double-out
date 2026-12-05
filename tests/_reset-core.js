@@ -138,7 +138,12 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
         C) a clean device (nothing unsent) follows the newer row, as before. */
      const putsNow=()=>puts, stB=()=>{const s=TOPS_S4SAVE.state();return s&&s.behind&&s.behind.kind;};
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
-     const unsentA=!!save.unsent;const cA=JSON.stringify(career()),pu0=putsNow();
+     /* CI-STABILITY 6 Dec: case A's premise is 'unsent set only by the game's own migration persist'. Whether the game persisted in the window after the older
+        pull was timing (about 1 run in 2): without it the device is clean and, correctly, adopts the newer row, which then failed A, B and C as a cascade (no write
+        over the cloud row, nothing lost). The migration persist is now made explicitly, and the premise is asserted. */
+     try{persist();}catch(e){}await rwait(150);
+     const unsentA=!!save.unsent;/* asserted below as A.unsent */
+     const cA=JSON.stringify(career()),pu0=putsNow();
      for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
      const A={unsent:unsentA,stayed:JSON.stringify(career())===cA&&(save.base|0)===base0&&career().bank!==4242,behind:stB(),noWrite:putsNow()===pu0,rowKept:row.sv===base0+5&&row.data.career.bank===4242};
      const bankB=(career().bank|0)+111;career().bank=bankB;persist();const unsentB=!!save.unsent;
