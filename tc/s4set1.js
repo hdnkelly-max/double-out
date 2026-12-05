@@ -27,6 +27,8 @@
     if (!t.querySelector('.s4r-fade')) { const f = document.createElement('div'); f.className = 's4r-fade'; (bg && bg.nextSibling ? bg.parentNode.insertBefore(f, bg.nextSibling) : t.prepend(f)); }
     // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
     const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
+    /* Hayden 6 Dec: the title hero is the current Hayden art (the bearded model the new homes use), not the old rendered figure; the old one stays if the still is missing */
+    if (th) { const hc = asset('s3/town/art/home/home_char_release.webp'); if (th.dataset.hc === hc) { th.src = hc; th.hidden = false; } else { const im = new Image(); im.onload = () => { if (im.naturalWidth > 8) { th.src = hc; th.dataset.hc = hc; th.hidden = false; } }; im.src = hc; } }
     // Sound and Caller: icon buttons that press the game's own (hidden) ones, so the flags and the save are the game's
     if (!t.querySelector('.s4r-top')) { const top = document.createElement('div'); top.className = 's4r-top'; top.innerHTML = '<button type="button" class="s4r-ib" data-k="btnTSound"></button><button type="button" class="s4r-ib" data-k="btnTCaller"></button>';
       top.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const o = $id(b.dataset.k); if (o) o.click(); setTimeout(icons, 0); }); t.appendChild(top); }
