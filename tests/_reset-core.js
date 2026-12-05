@@ -113,10 +113,10 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
       same two checks run on that real path: an S4 sign-in against an in-memory server, then pull() against an older row and a newer row. */
    const s4=await p.evaluate(()=>!!(window.TOPS_S4SAVE&&typeof netSignedIn==='function'&&typeof SEASON!=='undefined'&&/^doubleout_s4:/.test((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.key)||'')));
    let g;
-   if(s4){g=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const row={data:null,sv:0};const uid='11111111-1111-4111-8111-111111111111';
+   if(s4){g=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));let puts=0;const row={data:null,sv:0};const uid='11111111-1111-4111-8111-111111111111';
      NET.sb={rpc:async(n,a)=>{if(n==='tops_s3_mine')return {data:{status:'found',identity:{name:'Test'}},error:null};/* 'found' skips the guest-career question (askGuest waits for a tap) */
        if(n==='tops_init4'){row.data=Object.assign({},a.p_seed,{career:JSON.parse(JSON.stringify(save.career||{})),matches:save.matches||0});delete row.data.owner;row.sv=5;return {data:{ok:true,created:true,data:row.data,sv:5},error:null};}
-       if(n==='tops_save4_put'){row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
+       if(n==='tops_save4_put'){puts++;row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
        return {data:{ok:true},error:null};},
        from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:row.data,sv:row.sv}:null,error:null})})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
      Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);
@@ -131,14 +131,30 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
      /* an older server copy (sv below this device's confirmed base, different career): pull must keep this device's save */
      const old=JSON.parse(JSON.stringify(row.data));old.career=Object.assign({},old.career,{bank:-777});row.data=old;row.sv=base0-1;
      await TOPS_S4SAVE.pull();await wait(300);const kept=JSON.stringify(career())===c0&&(save.base|0)===base0;
-     /* a newer one (another device): adopted */
+     /* A newer one (another device). Save v3 (Producer approved option E, 6 Dec, doc 117): what happens depends on whether THIS device holds unsent changes.
+        A) unsent set only by the game's own migration persist after the older pull (nothing the player did): stays behind, local kept, nothing written
+           over the cloud row, the notice offers Keep my local career / Use cloud copy (a version orders revisions, it does not prove the history).
+        B) the player buys something before the newer row arrives: same, and the purchase survives.
+        C) a clean device (nothing unsent) follows the newer row, as before. */
+     const putsNow=()=>puts, stB=()=>{const s=TOPS_S4SAVE.state();return s&&s.behind&&s.behind.kind;};
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
+     const unsentA=!!save.unsent;const cA=JSON.stringify(career()),pu0=putsNow();
+     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
+     const A={unsent:unsentA,stayed:JSON.stringify(career())===cA&&(save.base|0)===base0&&career().bank!==4242,behind:stB(),noWrite:putsNow()===pu0,rowKept:row.sv===base0+5&&row.data.career.bank===4242};
+     const bankB=(career().bank|0)+111;career().bank=bankB;persist();const unsentB=!!save.unsent;
+     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
+     const B={unsent:unsentB,kept:(career().bank|0)===bankB,base:(save.base|0)===base0,behind:stB(),noWrite:putsNow()===pu0};
+     save.unsent=false;/* a clean device */
      let adopted=false;for(let i=0;i<20&&!adopted;i++){await TOPS_S4SAVE.pull();await rwait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
-     return {kept,adopted,base0,s4:true};});
+     return {kept,adopted,base0,s4:true,A,B,dbg:{unsent:!!save.unsent,base:save.base|0}};});
      if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
      const nw=JSON.parse(JSON.stringify(save));nw.sv=(TOPS_RESETTING.sv||1)+5;nw.season=save.season;let adopted=null;try{netAdopt(nw);adopted=((save.sv||0)>=nw.sv);}catch(e){adopted='err '+e.message;}return {kept,keptLocal:TOPS_RESET.keptLocal|0,adopted};});
-   out.push({tag,olderCopy:g});if(!g.kept||(!g.s4&&g.keptLocal!==1))F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
+   out.push({tag,olderCopy:g});if(!g.kept||(!g.s4&&g.keptLocal!==1))F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.s4){const A=g.A||{},B=g.B||{};
+     if(!(A.unsent&&A.stayed&&A.behind==='unverified'&&A.noWrite&&A.rowKept))F(tag,'newer cloud copy with unsent from the game\'s own migration: must stay behind (unverified), keep local, write nothing: '+JSON.stringify(A));
+     if(!(B.unsent&&B.kept&&B.base&&B.behind==='unverified'&&B.noWrite))F(tag,'a purchase made before the newer cloud copy arrived must survive (stay behind, nothing written): '+JSON.stringify(B));
+     if(g.adopted!==true)F(tag,'a clean device did not follow the newer cloud copy: '+JSON.stringify(g));}
+   else if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
  else{if(adv==='reloaded')F(tag,'reset despite '+mode);else{const shown=await hubShown(p);if(!shown)F(tag,'hub not usable after a skipped reset');if(mode!=='off'&&!(last&&last.skipped))F(tag,'skip not recorded: '+JSON.stringify(last)+' '+JSON.stringify(await p.evaluate(()=>({rl:(window.__rl||[]).slice(-8),ns:TOPS_SAVE_NS&&TOPS_SAVE_NS.rpc,s4:!!(window.TOPS_S4SAVE&&TOPS_S4SAVE.active()),st:TOPS_RESET.state(),user:!!(NET.user),pend:(()=>{try{return !!(window.C3&&C3.pending&&C3.pending());}catch(e){return null;}})(),vis:['#s4Lvl','#rbRGo','#rbApp.rb-resmode','#s3Wel','.tc-sheet'].filter(q=>document.querySelector(q))})))+' taps '+JSON.stringify((advance.log||[]).slice(-8)));}}
  if(st.pe.length)F(tag,'page errors: '+st.pe.slice(0,3).join(' | '));await ctx.close();};
 /* Android runs the iPhone's touch path: opt-in (ONLY=android or ONLY=all) so the default run fits CI's 10 minutes (Engine 30 Nov) */
