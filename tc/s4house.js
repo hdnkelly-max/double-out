@@ -330,6 +330,7 @@
       else if (a === 'change' || a === 'phone') TOPS_RB.open('circuit');
       else if (a === 'board') TOPS_RB.open('practice');
       else if (a === 'shelf') TC_API.cabinet();
+      else if (a === 'cardroom' && window.TOPS_S4CR && nhId() && TOPS_S4CR.open(nhId())) { /* new home: the Card Room screen */ }
       else if (a === 'cards' || a === 'cardroom') TC_API.binder();
       else if (a === 'homes') homesSheet();
       else if (a === 'renovate') renovate();
