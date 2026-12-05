@@ -1,5 +1,5 @@
 // ENG-RESET (Hayden 14:14 / 14:19): after every match, once its result is saved, a fresh page behind a loading screen, on every device.
-// node tests/reset.js <dir>   (served over http; rebrand on; real taps for Walk on, the result/reward/pack/message screens and Quit)
+// node tests/_reset-core.js <dir>   (served over http; rebrand on; real taps for Walk on, the result/reward/pack/message screens and Quit)
 // Per profile (iPhone 390, Android 412, desktop 1366), as a guest:
 //  1. match 1 played to a win (the player's legs are checked out on D20), then through the result and reward screens to the hub: the page
 //     reloads exactly once, only after the match is over (live=false at unload), after the save is written; the hub opens again with no
@@ -27,7 +27,7 @@ const PROF={iphone:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,
  desktop:{viewport:{width:1366,height:768},hasTouch:false,isMobile:false}};
 /* big files the server sent since the last call (what a reset downloads) */
 const big=()=>{const l=srv.log||[];srv.log=[];return l.filter(x=>+x.split(' ').pop()>100000).map(x=>x.replace(/^\//,''));};
-const page=async(prof)=>{const ctx=await b.newContext(PROF[prof]);const p=await ctx.newPage();if(process.env.THROTTLE){const c=await ctx.newCDPSession(p);await c.send('Network.enable');const kb=+process.env.THROTTLE;await c.send('Network.emulateNetworkConditions',{offline:false,latency:120,downloadThroughput:kb*1024/8,uploadThroughput:kb*1024/8});}if(!process.env.PAGES)await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());
+const page=async(prof)=>{const ctx=await b.newContext(PROF[prof]);const p=await ctx.newPage();/* Season 4's first-run welcome sheet (s3Wel) covers the hub until it is dismissed: these tests are about the reset, so the player has already seen it (s3-welcome.js tests the sheet itself) */await p.addInitScript(()=>{try{localStorage.setItem('tops_s3_welcome','1');}catch(e){}});if(process.env.THROTTLE){const c=await ctx.newCDPSession(p);await c.send('Network.enable');const kb=+process.env.THROTTLE;await c.send('Network.emulateNetworkConditions',{offline:false,latency:120,downloadThroughput:kb*1024/8,uploadThroughput:kb*1024/8});}if(!process.env.PAGES)await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());
  const st={loads:0,pe:[]};p.on('pageerror',e=>st.pe.push(e.message));p.on('console',m=>{const t=m.text();if(/reset_|runLaunch|drill/i.test(t))(st.con=st.con||[]).push(t.slice(0,200));});p.on('load',()=>st.loads++);
  await p.addInitScript(()=>{/* speed: no GPU drawing (SwiftShader is CPU) and the game's own timers at 0.2x; the reset's waits run on Date.now, unscaled */
   const iv=setInterval(()=>{try{if(window.V&&V._qa&&V._qa.renderer){V._qa.renderer.render=function(){};clearInterval(iv);}}catch(e){}},50);
