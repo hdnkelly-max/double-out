@@ -40,8 +40,8 @@
     inn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v-5a2 2 0 012-2h12a2 2 0 012 2v5"/><path d="M3 18h18M6 11V8a2 2 0 012-2h8a2 2 0 012 2v3M5 18v2M19 18v2"/></svg>',
     hammer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 003 3L14 10"/></svg>' };
   UI.home = true;
-  /* menu overhaul phase 1 (?menu2=1, remembered): the events tab is called Circuit (the phone object stays in the Home room for messages) */
-  const MENU2 = (() => { try { const q = new URLSearchParams(location.search).get('menu2'); if (q === '1' || q === '0') localStorage.setItem('tops_menu2', q); return localStorage.getItem('tops_menu2') === '1'; } catch (e) { return false; } })(); window.TOPS_MENU2 = MENU2; if (MENU2) document.documentElement.classList.add('menu2');
+  /* menu overhaul phase 1 (on by default; ?menu2=0 turns it off and is remembered): the events tab is called Circuit (the phone object stays in the Home room for messages) */
+  const MENU2 = (() => { try { const q = new URLSearchParams(location.search).get('menu2'); if (q === '1' || q === '0') localStorage.setItem('tops_menu2', q); return localStorage.getItem('tops_menu2') !== '0'; } catch (e) { return true; } })(); window.TOPS_MENU2 = MENU2; if (MENU2) document.documentElement.classList.add('menu2');
   UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', MENU2 ? 'Circuit' : 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
   const _owns = UI.owns; UI.owns = t => t === 'home' || _owns(t);
   const _view = UI.view; UI.view = function (t) { if (t === 'home') { try { return house(); } catch (e) { console.warn('s4 house', e); return '<p class="rb-sub">Your house is on its way.</p>'; } } const h = _view.apply(this, arguments); if (t === 'circuit') { try { return phoneHead() + h; } catch (e) {} } return h; };
