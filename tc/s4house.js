@@ -282,9 +282,12 @@
   // hold a hotspot: its name shows (the first two visits show them all)
   let holdT = 0, HELD = null; document.addEventListener('pointerdown', ev => { const sp = ev.target.closest && ev.target.closest('#rbApp .s4hh-mk'); if (!sp) return; clearTimeout(holdT); holdT = setTimeout(() => { HELD = sp; sp.classList.add('show'); setTimeout(() => sp.classList.remove('show'), 1800); }, 450); }, true);
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(holdT), true));
+  // nav count badge hook: TOPS_NAV.badge('circuit', 3) puts a red count on that tab (0 or none clears it); survives redraws
+  const NAVN = {}; function navPaint() { try { document.querySelectorAll('#rbTabs button[data-t]').forEach(b => { const n = NAVN[b.dataset.t] | 0; if (n > 0) b.dataset.n = n > 9 ? '9+' : String(n); else b.removeAttribute('data-n'); }); } catch (e) {} }
+  window.TOPS_NAV = { badge(t, n) { NAVN[t] = n | 0; navPaint(); }, get: t => NAVN[t] | 0 };
   // after each draw: the Home and Phone icons in the bottom nav, the card art
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try {
-      const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
+      navPaint(); const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
       const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
       if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
