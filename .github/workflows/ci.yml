@@ -11,7 +11,9 @@
 name: ci
 on:
   push:
-    branches-ignore: [main, src, gh-pages]
+    # DQ 6 Dec (Hayden approved): -wip branches carry screenshots or the same commit as their real branch; no duplicate CI run for them
+    # (run one by hand with workflow_dispatch if needed)
+    branches-ignore: [main, src, gh-pages, '*-wip', '*-wip-*', '*-wip*']
   workflow_dispatch:
 concurrency:
   group: ci-${{ github.ref }}
