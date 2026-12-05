@@ -40,7 +40,9 @@
     inn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v-5a2 2 0 012-2h12a2 2 0 012 2v5"/><path d="M3 18h18M6 11V8a2 2 0 012-2h8a2 2 0 012 2v3M5 18v2M19 18v2"/></svg>',
     hammer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 003 3L14 10"/></svg>' };
   UI.home = true;
-  UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
+  /* menu overhaul phase 1 (?menu2=1, remembered): the events tab is called Circuit (the phone object stays in the Home room for messages) */
+  const MENU2 = (() => { try { const q = new URLSearchParams(location.search).get('menu2'); if (q === '1' || q === '0') localStorage.setItem('tops_menu2', q); return localStorage.getItem('tops_menu2') === '1'; } catch (e) { return false; } })(); window.TOPS_MENU2 = MENU2; if (MENU2) document.documentElement.classList.add('menu2');
+  UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', MENU2 ? 'Circuit' : 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
   const _owns = UI.owns; UI.owns = t => t === 'home' || _owns(t);
   const _view = UI.view; UI.view = function (t) { if (t === 'home') { try { return house(); } catch (e) { console.warn('s4 house', e); return '<p class="rb-sub">Your house is on its way.</p>'; } } const h = _view.apply(this, arguments); if (t === 'circuit') { try { return phoneHead() + h; } catch (e) {} } return h; };
 
@@ -288,7 +290,7 @@
   // after each draw: the Home and Phone icons in the bottom nav, the card art
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try {
       navPaint(); const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
-      const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
+      const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph && !MENU2) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
       if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
     } catch (e) {} return r; };
