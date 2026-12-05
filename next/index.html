@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796472494422";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796474953683";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15538,7 +15538,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.12';
+window.TOPS_VER='5.13';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -33016,7 +33016,7 @@ body.s4m #s4bug{display:block}
       ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
   }
   /* ---------- the house ---------- */
-  function trophiesHtml() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-3);
+  function trophiesHtml() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = window.TOPS_S4TROPH && TOPS_S4TROPH.newest ? TOPS_S4TROPH.newest(t, L, 3) : L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-3);   // the newest 3 (was: the 3 highest levels)
       return won.length ? won.map(x => `<img alt="" src="${asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
   function cardsOwned() { try { const t = TC_API.st(), D = TC_API.D; const own = Object.keys(t.own || {}).filter(id => t.own[id] > 0); const ids = own.slice(-6);
       return ids.map(id => { const c = D.CARDS.find(x => (x.id || x[0]) === id); return { id, r: c ? (c.rarity || c[4] || 'common') : 'common' }; }); } catch (e) { return []; } }
@@ -33246,7 +33246,7 @@ body.s4m #s4bug{display:block}
   function view() { try { const hh = document.querySelector('#rbApp .s4hh'); const t = tonight() || {}, v = window.TOPS_S3 && TOPS_S3.view(), lv = v && v.live, b = hh && hh.querySelector('[data-hh="book"],[data-hh="play"],[data-hh="next"]'), k = b && b.dataset.hh;
       const action = !b ? 'none' : k === 'play' ? 'walkon' : k === 'book' ? 'enter' : t.rest ? 'rest' : 'recover';
       const st = TC_API.st(), troph = (st.troph || []).map(x => x.id), L = TC_API.D.TROPHIES, own = Object.keys(st.own || {}).filter(id => st.own[id] > 0);
-      const shelf = hh ? [...hh.querySelectorAll('.s4hh-at-shelf .tro img')].map((e, i) => { const w = L.filter(x => troph.includes(x.id)).slice(-3)[i]; return w ? w.id : '?'; }) : [];
+      const shelf = hh ? [...hh.querySelectorAll('.s4hh-at-shelf .tro img')].map((e, i) => { const w = (window.TOPS_S4TROPH && TOPS_S4TROPH.newest ? TOPS_S4TROPH.newest(st, L, 3) : L.filter(x => troph.includes(x.id)).slice(-3))[i]; return w ? w.id : '?'; }) : [];
       const wall = hh ? [...hh.querySelectorAll('.s4hh-at-cards .cw [data-card]')].map(e => e.dataset.card) : [];
       return { stage: hh ? +hh.dataset.stage : null, home: hh ? hh.dataset.home : null, view: IO === 'ext' ? 'outside' : 'inside',
         tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
@@ -37998,6 +37998,10 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
   const FLAG = root.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!root.TOPS_S4BOOT; } catch (e) { return !!root.TOPS_S4BOOT; } })();
   if (!FLAG && !root.TOPS_S4TROPH_TEST) return;
   const clamp = n => Math.max(0, Math.min(6, n | 0));
+  /* Palace (level 6) wins: only the World Championship lights World Champion. Every other Palace event (Premier League nights, Euro Tour,
+     Pro Tour floor, Grand Slam ...) is kept in t.trophX (a plain list of the same win records, keyed) until each event has its own trophy.
+     Nothing is deleted: a win filed on World Champion by the old rule moves to trophX with its key and date. */
+  const WORLD_EV = 'worlds', isPalaceOther = k => /^ev:/.test(k || '') && k.split(':')[1] !== WORLD_EV;
   const stamp = x => (x && x.date) || (x && x.week != null ? 'w' + x.week : 'n');
 
   /* what the cabinet should hold for this Circuit: [{ k, tier, at, n }], oldest first. have = a Set of keys already in the cabinet (unused by
@@ -38009,7 +38013,7 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     const rows = [];
     (Array.isArray(k.history) ? k.history : []).forEach(h => { if (h && h.fin === 'W') rows.push({ id: h.id, level: h.level, date: h.date, week: h.week, n: h.n }); });
     (Array.isArray(k.titles) ? k.titles : []).forEach(t => { if (t && t.finish === 'W') rows.push({ id: t.ev, level: t.level, date: t.date, week: null, n: t.n }); });
-    rows.forEach(r => { if (r.id == null || r.level == null) return; const tier = clamp(r.level); won.add(tier);
+    rows.forEach(r => { if (r.id == null || r.level == null) return; const tier = clamp(r.level); if (tier === 6 && r.id !== WORLD_EV) { add('ev:' + r.id + ':' + stamp(r), 6, Date.parse(r.date) || 0, r.n || ''); return; } won.add(tier);
       // a history row and its title row are one win: same event and same date (or, for old rows without a date, the same week)
       add('ev:' + r.id + ':' + stamp(r), tier, Date.parse(r.date) || 0, r.n || ''); });
     const lvl = clamp(k.level);
@@ -38017,6 +38021,17 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     return out;
   }
 
+  // wins the old rule filed on World Champion that are not the World Championship: move (never delete) to t.trophX; an emptied group goes
+  function repair(t, D) {
+    const T = D.TROPHIES[6]; if (!T || !Array.isArray(t.troph)) return 0; const g = t.troph.find(y => y.id === T.id); if (!g || !Array.isArray(g.wins)) return 0;
+    const stay = [], go = []; g.wins.forEach(w => (w && isPalaceOther(w.k) ? go : stay).push(w)); if (!go.length) return 0;
+    t.trophX = (t.trophX || []).concat(go.filter(w => !(t.trophX || []).some(x => x && x.k === w.k))); g.wins = stay;
+    if (!stay.length) t.troph = t.troph.filter(y => y !== g); return go.length; }
+  /* the hub's trophy strip: the n NEWEST trophies, oldest of them first. Recency = the latest real win (a promotion plate 'up:N' counts as
+     0, so any real win outranks it); ties go to the higher level. A trophy you own but never won an event for still sorts by level. */
+  function newest(t, L, n) {
+    const rec = g => (g.wins || []).reduce((m, w) => Math.max(m, w && !/^up:/.test(w.k || '') ? +w.at || 0 : 0), 0);
+    return L.map((T, i) => ({ T, i, g: (t.troph || []).find(y => y.id === T.id) })).filter(x => x.g).sort((a, b) => rec(b.g) - rec(a.g) || b.i - a.i).slice(0, n || 3).reverse().map(x => x.T); }
   const apiSt = () => { try { return root.TC_API && TC_API.st && TC_API.st(); } catch (e) { return null; } };
   const circ = () => { try { const c = career(); return c && !c.run && c.circuit ? c.circuit : null; } catch (e) { return null; } };
   let busy = false, primed = false;   // primed: this session has already counted the Circuit once, so a win from now on is news
@@ -38025,9 +38040,11 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     try {
       const t = apiSt(), k = circ(), D = root.TC_API && TC_API.D; if (!t || !k || !D || !Array.isArray(t.troph)) return 0;
       const wasPrimed = primed; primed = true;
-      const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); }));
-      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) return 0;
+      const moved = repair(t, D);
+      const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); })); (t.trophX || []).forEach(w => { if (w && w.k) have.add(w.k); });
+      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) return 0;   // a repair alone is derived data: not persisted here (persist() marks the save 'unsent', which would block save-v3's clean-device recovery); it is re-derived each load and saved with the next real edit
       fresh.forEach((x, i) => { const T = D.TROPHIES[x.tier]; if (!T) return;
+        if (x.tier === 6 && isPalaceOther(x.k)) { (t.trophX = t.trophX || []).push({ at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }); return; }
         const loud = live && wasPrimed && i < 2 && TC_API.addTrophy;   // the first count on load is a backfill: quiet; wins after it toast
         if (loud) { try { TC_API.addTrophy(x.tier); } catch (e) {} const g = t.troph.find(y => y.id === T.id), w = g && g.wins[g.wins.length - 1]; if (w) { w.k = x.k; if (x.n && !w.venue) w.venue = x.n; } return; }
         const rec = { at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }, g = t.troph.find(y => y.id === T.id);
@@ -38037,7 +38054,7 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     } catch (e) { try { console.warn('s4troph', e); } catch (x) {} return 0; } finally { busy = false; }
   }
 
-  root.TOPS_S4TROPH = { plan, sync };
+  root.TOPS_S4TROPH = { plan, sync, repair, newest };
   if (typeof window === 'undefined') return;
   // 1 on load (the save may not be ready yet: try again a few times) and on every hub visit
   let n = 0; const boot = setInterval(() => { if (sync(false) || apiSt() && circ() || ++n > 20) clearInterval(boot); }, 700);
