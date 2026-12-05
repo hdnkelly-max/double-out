@@ -207,3 +207,23 @@ html.menu2 #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:
 @media (prefers-reduced-motion:reduce){#rbApp .s4h-skbox{animation:none}#rbApp .s4h-sktoast{transition:none}}
 #rbApp.s4h .s4h-skip small{font-size:12px;color:#b5b5bc;line-height:1.35}
 #rbApp.s4h .s4h-skip.off small{font-size:12px;line-height:1.4;color:#f3c867}
+
+/* MENU GROUP 2 · SHOP FOCUS (Experience, 6 Dec; behind html.menu2 like group 1, so ?menu2=0 is the rollback).
+   The Equip / Buy button stays on screen while you browse the grid, a Next unlock line says what to chase, and four chips narrow the grid. */
+html.menu2 #rbApp.s4h #rbEquip,html.menu2 #rbApp.s4h #rbBuy{position:sticky;bottom:10px;z-index:6;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+html.menu2 #rbApp.s4h .s4h-nx{display:flex;align-items:baseline;gap:8px;width:calc(100% - 12px);margin:2px 12px 10px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(233,196,106,.35);background:rgba(233,196,106,.07);color:#f1f2f4;text-align:left;min-height:44px}
+html.menu2 #rbApp.s4h .s4h-nx .k{font:700 10.5px/1 var(--s4hb,inherit);letter-spacing:.1em;text-transform:uppercase;color:#e9c46a}
+html.menu2 #rbApp.s4h .s4h-nx b{font:700 15px/1.1 var(--s4hb,inherit);letter-spacing:.03em;text-transform:uppercase;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.menu2 #rbApp.s4h .s4h-nx .g{font-size:12px;color:#a3a6ad;white-space:nowrap}
+html.menu2 #rbApp.s4h .s4h-fl{display:flex;gap:6px;margin:0 12px 10px 0;overflow-x:auto;scrollbar-width:none}
+html.menu2 #rbApp.s4h .s4h-fl button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#a3a6ad;font:700 12px/1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase}
+html.menu2 #rbApp.s4h .s4h-fl button i{font-style:normal;opacity:.7;margin-left:4px}
+html.menu2 #rbApp.s4h .s4h-fl button[aria-selected="true"]{background:#f1f2f4;color:#101114;border-color:#f1f2f4}
+
+/* GROUP 2 · SHOP DARTS tighter (ChatGPT audit 6 Dec: hero ate the first screen). Hero image ~25% shorter, one quiet Looks-only line, the catalogue starts in view. */
+html.menu2 #rbApp.s4h .s4h-shero .rb-slot{aspect-ratio:3/1!important}
+html.menu2 #rbApp.s4h .s4h-shero .rb-big{font-size:38px!important}
+html.menu2 #rbApp.s4h .s4h-note{border:0!important;background:none!important;padding:0 4px!important;display:flex;gap:8px;align-items:baseline}
+html.menu2 #rbApp.s4h .s4h-note .s4h-k{flex:none}
+html.menu2 #rbApp.s4h .s4h-note p{margin:0;font-size:12.5px;line-height:1.35;color:#b9bcc3}
+html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}

@@ -47,7 +47,7 @@
     const cos = D.COS || {};
     const wear = document.createElement('div'); wear.className = 's4c3-wear';
     wear.innerHTML = `<div class="s4c3-lab"><span>What cards unlock</span><em>Looks only</em></div><div class="s4c3-slots">${SHOW.map(([k, n]) => { const cur = slotOf(k), nm = cur && cos[cur] ? cos[cur].n : '';
-        return `<button type="button" class="s4c3-slot${cur ? ' on' : ''}" data-s4slot="${k}"><b>${esc(n)}</b><small>${cur ? esc(nm) : 'Not equipped'}</small></button>`; }).join('')}</div><p class="s4c3-note">Cards unlock wearables, celebrations and walk-ons. They never change how you throw.</p>`;
+        return `<button type="button" class="s4c3-slot${cur ? ' on' : ''}" data-s4slot="${k}"><b>${esc(n)}</b><small>${cur ? esc(nm) : 'Empty'}</small></button>`; }).join('')}</div><p class="s4c3-note">Cards unlock wearables, celebrations and walk-ons. They never change how you throw.</p>`;
     // the loadout sheet comes up after the menus close; wait for its row (at most 1.5 s), then the game's own picker for that slot
     wear.querySelectorAll('[data-s4slot]').forEach(b => b.onclick = () => { const k = b.dataset.s4slot; lo.click(); let n = 0; const go = () => { const r = document.querySelector(`.tc-load .tc-lrow[data-slot="${k}"]`); if (r) r.click(); else if (++n < 30) setTimeout(go, 50); }; setTimeout(go, 0); });
     (g2 || bi).after(wear);
