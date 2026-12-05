@@ -2916,9 +2916,9 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
   if(u.flash){s.intensity=2.4*Math.max(0,1-t/1.2)*(.8+Math.random()*.4);continue;}if(!s.visible){s.visible=true;const e=Math.min(t,.6);s.position.addScaledVector(u.v,e);u.v.y-=5.4*e;}s.position.addScaledVector(u.v,dt);u.v.y-=5.4*dt;const k=t*1000/u.life;s.material.opacity=1-k;s.scale.setScalar(u.sc*(1-k*.6));s.material.color.setHex(k<.35?0xFFD27A:0xF6A33D);}}
  // GFX: crowd as rendered Mixamo cut-outs (blender/crowd.py atlas: 8 characters x sit/cheer/clap). Cheap enough for phones.
  let CROWD_TEX=null,CROWD_WAIT=false;
- // CROWD-NEW: the crowd atlas is the realistic-bobblehead set (8 spectators x seated/cheer/clap). Switch back to the old Mixamo-body atlas with ?crowd=legacy or window.CROWD_LEGACY=true before load (kept as assets/crowd_legacy.webp).
+ // CROWD-NEW: the crowd atlas is the realistic-bobblehead set (8 spectators x seated/cheer/clap). Switch back to the old Mixamo-body atlas with ?crowd=legacy or window.CROWD_LEGACY=true before load (kept in the s3 folder as crowd_legacy.webp).
  function crowdIsLegacy(){let L=window.CROWD_LEGACY===true;try{const q=new URLSearchParams(location.search).get('crowd');if(q==='legacy')L=true;else if(q==='new')L=false;}catch(e){}return L;}
- function crowdAtlasUrl(){return crowdIsLegacy()?'assets/crowd_legacy.webp':'assets/crowd.webp';}
+ function crowdAtlasUrl(){return crowdIsLegacy()?'s3/assets/crowd_legacy.webp':'assets/crowd.webp';}
  function crowdAT(){return crowdIsLegacy()?.45:.85;}   // the new atlas has hard-cut cut-outs with an invisible colour ring (alpha .39), so a high cutoff gives crisp edges with no half-transparent rim
  function loadCrowdTex(){if(CROWD_TEX||CROWD_WAIT||window.GFX_LEGACY)return;CROWD_WAIT=true;new T.TextureLoader().load(crowdAtlasUrl(),tx=>{tx.encoding=T.sRGBEncoding;tx.anisotropy=4;KEEP.add(tx);CROWD_TEX=tx;if(lastTier>=2)buildVenue(lastTier);},undefined,()=>{});}
  function makeSpriteCrowd(spots){const n=Math.min(spots.length,lkPhone()?40:spots.length);const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];const meta=[];
