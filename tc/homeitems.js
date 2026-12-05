@@ -143,7 +143,7 @@
        known item that isn't owned (or is in the wrong slot) is removed (= the stage's own); an UNKNOWN id (a newer version's, another
        screen's) is kept and drawn as the stage's own. Any other key is kept as it is. Career writes this; the hub calls equip/reset/buy. */
     const eq = h.equipped && typeof h.equipped === 'object' && !Array.isArray(h.equipped) ? h.equipped : {}; h.equipped = Object.assign({}, eq);
-    const move = (from, to) => { if (eq[from] != null && h.equipped[to] == null) h.equipped[to] = eq[from]; delete h.equipped[from]; };   // the first slot names (30 Nov 12:00-13:30 builds)
+    const move = (from, to) => { if (eq[from] != null && BY[eq[from]] && BY[eq[from]].slot === from) return; if (eq[from] != null && h.equipped[to] == null) h.equipped[to] = eq[from]; delete h.equipped[from]; };   // the first slot names (30 Nov 12:00-13:30 builds)
     move('walls', 'paint'); move('floor', 'rug'); move('shelf', 'trophy'); if (eq.plant != null) { const x = BY[eq.plant]; if (x && h.equipped[x.slot] == null) h.equipped[x.slot] = eq.plant; delete h.equipped.plant; }
     ALLSLOTS.forEach(s => { const id = h.equipped[s]; if (typeof id !== 'string' || !id || id.length > 40) { delete h.equipped[s]; return; } const x = BY[id]; if (!x) return; if (x.slot !== s || x.included || !h.owned.includes(id)) delete h.equipped[s]; });
     if (!Array.isArray(h.log)) h.log = []; migrate(h);
