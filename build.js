@@ -38,7 +38,7 @@ const v15=fs.existsSync('v15.js')?fs.readFileSync('v15.js','utf8'):'';/* CAR-S c
 const v16=fs.existsSync('v16.js')?fs.readFileSync('v16.js','utf8'):'';/* ENG-RESET fresh page between matches */
 const s3c=fs.existsSync('tc/s3.js')?`<script>${fs.readFileSync('tc/circuit.js','utf8')}\n${fs.readFileSync('tc/s3.js','utf8')}</script>\n`:'';
 /* S4 HOME LADDER (Career): pure functions over career().home; window.TOPS_HOME only with ?s4=1, inert without it */
-const s4h=(fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homeitems.js')?`<script>${fs.readFileSync('tc/homeitems.js','utf8')}</script>\n`:'');/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
+const s4h=(fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homecat2.js')?`<script>${fs.readFileSync('tc/homecat2.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homeitems.js')?`<script>${fs.readFileSync('tc/homeitems.js','utf8')}</script>\n`:'');/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
 /* S4 EVERY FORMAT (Career, Producer 29 Nov: in the branch, Q&D releases it): the match-rules engine, pure functions; it only sets window.TOPS_FORMATS when ?s4=1 is on, so without the flag it is inert */
 /* S4 FACES (Director, docs 99/100/102): the face-kit recipes for the 50 S4 cast and the 16 pros; sets TOPS_FACEKIT only with ?s4=1 */
 const s4fk=fs.existsSync('tc/s4faces.js')?`<script>${fs.readFileSync('tc/s4faces.js','utf8')}</script>\n`:'';
@@ -95,7 +95,7 @@ const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<st
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4out=fs.existsSync('tc/s4outside.js')?`<style>${fs.readFileSync('tc/s4outside.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4outside.js','utf8')}</script>\n`:'';   // Career: the outside view (repairs + picture)
-const s4hs=fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'';
+const s4hs=(fs.existsSync('tc/s4homefx.js')?`<script>${fs.readFileSync('tc/s4homefx.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'');
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
 const s4in=fs.existsSync('tc/s4intro.js')?`<style>${fs.readFileSync('tc/s4intro.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4intro.js','utf8')}</script>\n`:'';   /* S4 match intro (Experience), ?s4=1 only */
@@ -113,12 +113,14 @@ const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheek
 const s4hw=fs.existsSync('tc/s4housewow.js')?`<style>${fs.readFileSync('tc/s4housewow.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4housewow.js','utf8')}</script>\n`:'';   /* S4 house payoff (Experience), ?s4=1 only */
 const s4hp=fs.existsSync('tc/s4haptic.js')?`<script>${fs.readFileSync('tc/s4haptic.js','utf8')}</script>\n`:'';   /* S4 haptics on iPhone (Experience), ?s4=1 only */
 const s4tr=fs.existsSync('tc/s4troph.js')?`<script>${fs.readFileSync('tc/s4troph.js','utf8')}</script>\n`:'';   /* S4 trophy cabinet counts Circuit wins and promotions (Career), ?s4=1 only */
+const s4tv=fs.existsSync('tc/s4tview.js')?`<script>${fs.readFileSync('tc/s4tview.js','utf8')}</script>\n`:'';   /* S4 trophy data model (Career): one trophy per event, read-only view of the save, ?s4=1 only */
 const s4sp=fs.existsSync('tc/s4spons.js')?`<style>${fs.readFileSync('tc/s4spons.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4spons.js','utf8')}</script>\n`:'';   /* S4 sponsor rebuild (Career) */
 /* S4 LAUNCH (Career): tc/launch.js goes in the HEAD, before src's s4boot (the first-open Season 4 dress), so the dress follows the launch's
    one decision (TOPS_LAUNCH) instead of reading ?s4 / tops_s4 on its own; without a loader in head3.html it stays first in the body as before */
 const headHasLoader=s4boot&&head0.indexOf('<div id="loading"')>0;
 const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id="loading"'):head0;
-const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4pm+s4ck+s4hw+s4hp+s4tr+s4sp;
+const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4lv+s4ca+s4be+s4mx+s4rp+s4rv+s4rg+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

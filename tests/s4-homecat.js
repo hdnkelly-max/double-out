@@ -7,17 +7,20 @@
 //  - buyCosmetic = Career's rules: stage, once, tonight's entry kept (fail closed)
 // usage: node tests/s4-homecat.js [dir]
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = []; const ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === undefined ? '' : d).slice(0, 300)); };
-const I = require(path.join(dir, 'tc/homeitems.js')), HM = require(path.join(dir, 'tc/home.js')), C = require(path.join(dir, 'tc/circuit.js')); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
+const I0 = require(path.join(dir, 'tc/homeitems.js')), I = I0.legacy(), HM = require(path.join(dir, 'tc/home.js')), C = require(path.join(dir, 'tc/circuit.js')); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
 const LIB = JSON.parse(fs.readFileSync(path.join(dir, 'wip/s4/house-library.json'), 'utf8'));
 const LSLOT = { cards: 'cards', plant_floor: 'plant_floor', plant_shelf: 'plant_shelf' };
 const KITSLOTS = ['board', 'surround', 'oche', 'paint', 'plant_floor', 'plant_shelf', 'rug', 'deco', 'light', 'cards', 'trophy', 'entertainment', 'furniture', 'ext_colour', 'ext_door', 'ext_fence', 'ext_letterbox', 'ext_plants', 'ext_path', 'ext_porch', 'ext_light', 'ext_flag'];   // + the 9 outside slots (Engine adds them: wip/s4/house-repairs.md)   // GROUPS_KIT + the two statement slots (Engine adds them: wip/s4/house-bigticket-styles.md)
-ok(I.ALLSLOTS.slice().sort().join() === KITSLOTS.slice().sort().join(), 'the catalogue\'s slots are Engine\'s kit slots', I.ALLSLOTS);
+const NEWSL = new Set(require(path.join(dir, 'tc/homecat2.js')).CATS.map(c => c.slot).filter(sl => !KITSLOTS.includes(sl)));   // catalogue 2's own slots (Shed/Penthouse/Lodge fit-out, tests/s4-homecat2.js)
+ok(I.ALLSLOTS.filter(sl => !NEWSL.has(sl)).sort().join() === KITSLOTS.slice().sort().join(), 'the catalogue\'s slots are Engine\'s kit slots (plus catalogue 2\'s own)', I.ALLSLOTS);
 const CAT = I.homecat();
-ok(CAT.every(x => x.id && KITSLOTS.includes(x.slot) && x.name && Number.isFinite(x.price) && x.minStage >= 1 && x.minStage <= 7 && x.category && Number.isInteger(x.sortOrder) && typeof x.enabled === 'boolean'), 'every row has Engine\'s fields (minStage 1-7)', CAT.find(x => !(x.minStage >= 1 && x.minStage <= 7)));
+ok(CAT.filter(x => !x.homes).every(x => x.id && KITSLOTS.includes(x.slot) && x.name && Number.isFinite(x.price) && x.minStage >= 1 && x.minStage <= 7 && x.category && Number.isInteger(x.sortOrder) && typeof x.enabled === 'boolean'), 'every row has Engine\'s fields (minStage 1-7)', CAT.find(x => !(x.minStage >= 1 && x.minStage <= 7)));
 ok(new Set(CAT.map(x => x.id)).size === CAT.length && !CAT.some(x => I.BY[x.id].included), 'unique ids; the included defaults are left out (the stage\'s own look)');
 const kitBad = CAT.filter(x => x.kit && LIB.lib[x.kit] !== (LSLOT[x.slot] || x.slot)).map(x => [x.id, x.kit, LIB.lib[x.kit], x.slot]); ok(!kitBad.length, 'every drawn item points at Director\'s overlay for the same slot', kitBad);
 const paintBad = CAT.filter(x => x.slot === 'paint' && x.rgb).filter(x => JSON.stringify(LIB.paints[I.BY[x.id].paint]) !== JSON.stringify(x.rgb)).map(x => x.id); ok(!paintBad.length && CAT.filter(x => x.slot === 'paint' && x.enabled).every(x => x.rgb), 'paints are Director\'s colours', paintBad);
-ok(CAT.filter(x => x.enabled).every(x => x.kit || x.rgb), 'on sale = drawn (an overlay or a paint colour)');
+ok(CAT.filter(x => x.enabled && !x.homes && !x.reward).every(x => x.kit || x.rgb), 'on sale = drawn (an overlay or a paint colour)');   /* a reward (a sponsor or card-set prize: sp_possum, sp_fatwallet, sp_hokey, sp_goldenfry, sp_shank, sp_loosescrew) is never on sale and draws from its own asset */
+ok(CAT.filter(x => x.reward && /^sp_/.test(x.id)).every(x => require('fs').existsSync(require('path').join(process.argv[2] || '.', 's3/town/art/home', x.asset))), 'every sponsor reward draws from a sprite that ships (s3/town/art/home/s4items)');
+ok(CAT.filter(x => x.reward).every(x => !x.price && !x.comes), 'a reward is never on sale (no price)');
 const NEW10 = ['db_ring', 'su_cork', 'oc_brass', 'li_lamp', 'pa_feature', 'pl_succ', 'ru_jute', 'fr_cork', 'tr_crate', 'wd_clock']; const n10 = NEW10.map(id => CAT.find(x => x.id === id));
 ok(n10.every(x => x && x.price >= 60 && x.price <= 150 && x.minStage <= 2), 'the 10 approved $60-150 items are in the hub\'s catalogue (shack/flat)', NEW10.filter((id, i) => !n10[i]));
 const used = new Set(CAT.map(x => x.kit).filter(Boolean)), unused = Object.keys(LIB.lib).filter(k => !used.has(k) && LIB.lib[k] !== 'trophy_item'); const paintsUnused = Object.keys(LIB.paints).filter(k => !CAT.some(x => x.rgb && I.BY[x.id].paint === k));

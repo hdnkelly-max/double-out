@@ -173,9 +173,9 @@
   #s4Ft .ch{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.16);color:#fff;font:700 13.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;transition:opacity .3s}
   #s4Ft .rg{position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.92);box-shadow:0 0 0 6px rgba(255,255,255,.14);animation:s4ftP 1.8s ease-in-out infinite;transition:opacity .3s}
   @keyframes s4ftP{50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(255,255,255,.06)}}
-  #s4Ft .co{position:absolute;left:12px;right:12px;bottom:16px;display:flex;align-items:center;gap:12px;max-width:380px;margin:0 auto;padding:11px 14px;border-radius:14px;background:rgba(14,15,19,.9);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:opacity .3s}
-  #s4Ft .co b{display:block;font:800 15px/1.2 Inter,system-ui,sans-serif}#s4Ft .co small{display:block;margin-top:3px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#c9c6bf}
-  #s4Ft .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}#s4Ft .ic.r{background:#e1262d}#s4Ft .ic svg{width:22px;height:22px}#s4Ft .ic.b svg{width:40px;height:40px}
+  #s4Ft .co{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:10px;max-width:380px;margin:0 auto;padding:8px 12px;border-radius:14px;background:rgba(14,15,19,.82);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:opacity .3s}
+  #s4Ft .co b{display:block;font:800 14.5px/1.15 Inter,system-ui,sans-serif}#s4Ft .co small{display:block;margin-top:2px;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#d4d1ca}
+  #s4Ft .ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}#s4Ft .ic.r{background:#e1262d}#s4Ft .ic svg{width:20px;height:20px}#s4Ft .ic.b svg{width:34px;height:34px}
   #s4Ft.f-ch .ch{opacity:0}#s4Ft.f-all .ch,#s4Ft.f-all .rg,#s4Ft.f-all .co{opacity:0}
   body.s4ft-on #paLabel{visibility:hidden}
   @media (prefers-reduced-motion:reduce){#s4Ft .rg{animation:none}}`;

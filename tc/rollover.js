@@ -461,6 +461,7 @@
   }
 
   window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
+    invalidate: () => { ++st.gen; st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
     pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
     conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
     guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };

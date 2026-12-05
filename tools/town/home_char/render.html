@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#444">
+<!-- Home still of the Tripo player: hayden.glb in a relaxed pose (Mixamo clip frame from assets/anims.glb, retargeted by bone name) or a pointing pose,
+     lit warm from the front-left, transparent background. Served from the repo root: node tools/town/home_char/render.js -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {MeshoptDecoder} from '/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+import {GLTFLoader} from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search), who=q.get('who')||'hayden', pose=q.get('pose')||'relaxed', clip=q.get('clip')||'', ct=+(q.get('t')||2), yaw=+(q.get('yaw')||-0.22)*Math.PI;
+const W=+(q.get('w')||560), H=+(q.get('h')||1100), key=+(q.get('key')||2.6), fill=+(q.get('fill')||.55);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,H);r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.NoToneMapping;r.setClearColor(0x000000,0);document.body.appendChild(r.domElement);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const [gm,ga]=await Promise.all([L.loadAsync('/assets/chars/'+who+'.glb'),L.loadAsync('/assets/anims.glb')]);
+const o=gm.scene, sc=new THREE.Scene(); sc.add(o);
+// rest pose first, then a clip frame (rotations only: the Tripo bones keep their own lengths), then the pose-specific arm tweaks
+const rest={};o.traverse(n=>{if(n.isBone)rest[n.name]=n.quaternion.clone();});
+const mix=new THREE.AnimationMixer(o);
+if(clip){const c=ga.animations.find(a=>a.name===clip);const tr=c.tracks.filter(t=>/\.quaternion$/.test(t.name)&&!/Hips\./.test(t.name)).map(t=>t.clone());mix.clipAction(new THREE.AnimationClip(clip,c.duration,tr)).play();mix.setTime(ct);}
+o.updateMatrixWorld(true);
+const B=n=>o.getObjectByName('mixamorig'+n), rot=(n,x,y,z)=>{const b=B(n);if(!b)return;b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)));};
+// manual pose: rot=Bone:x,y,z;Bone:x,y,z (radians, local, applied after the rest rotation; bone names without the mixamorig prefix). Mixamo clips tear this baked mesh, so poses are posed by hand.
+(q.get('rot')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [x,y,z]=v.split(',').map(Number);rot(n,x||0,y||0,z||0);});
+o.updateMatrixWorld(true);
+// aim=Bone>Child:x,y,z;... points the bone->child segment along a direction given in the figure's frame (he faces +z, his right is -x, up +y): joint-by-joint posing that does not depend on the odd local axes of the Tripo bones
+const aim=(n,c,v)=>{const b=B(n),ch=B(c);if(!b||!ch)return;o.updateMatrixWorld(true);const V=THREE.Vector3,Q=THREE.Quaternion,d=ch.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize(),dq=new Q().setFromUnitVectors(d,v.clone().normalize()),wq=b.getWorldQuaternion(new Q()),pq=b.parent.getWorldQuaternion(new Q());b.quaternion.copy(pq.invert().multiply(dq.multiply(wq)));o.updateMatrixWorld(true);};
+(q.get('aim')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [bn,cn]=n.split('>');const [x,y,z]=v.split(',').map(Number);aim(bn,cn,new THREE.Vector3(x,y,z));});
+(q.get('post')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [x,y,z]=v.split(',').map(Number);rot(n,x||0,y||0,z||0);});o.updateMatrixWorld(true);
+// a dart in the hand (dart=1): gold barrel, steel point, red flight, held along the fingers
+if(q.get('dart')){const h=B('RightHand');if(h){const g=new THREE.Group(),m=(c,rough)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.3});
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.0062,.0052,.05,10),m(0xd8a93a,.35)),pt=new THREE.Mesh(new THREE.CylinderGeometry(.0008,.004,.03,8),m(0xc9ced4,.3)),sh=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,.03,8),m(0x222222,.6)),fl=new THREE.Mesh(new THREE.BoxGeometry(.026,.04,.0016),m(0xc8202a,.7));
+  pt.position.y=.04;sh.position.y=-.04;fl.position.y=-.068;g.add(bar,pt,sh,fl);const mid=B('RightHandMiddle1');const dir=mid.getWorldPosition(new THREE.Vector3()).sub(h.getWorldPosition(new THREE.Vector3())).normalize();
+  g.position.copy(h.getWorldPosition(new THREE.Vector3()).add(dir.clone().multiplyScalar(.045)));
+  const dv=(q.get('dart')||'0,1,0').split(',').map(Number);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dv[0],dv[1],dv[2]).normalize());g.scale.setScalar(1.6);g.position.y+=.012;sc.add(g);window.DARTG=g;}}
+// the model itself stays untouched (a skinned mesh under a moved or scaled root is transformed twice in three r128): the camera does the framing and the turn
+o.updateMatrixWorld(true);
+const skinBox=()=>{const bx=new THREE.Box3(),v=new THREE.Vector3();o.traverse(n=>{if(!n.isSkinnedMesh)return;n.skeleton.update();const p=n.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);bx.expandByPoint(v);}});return bx;};
+const b2=skinBox(),fh=b2.max.y-b2.min.y,ctr=b2.getCenter(new THREE.Vector3());
+o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{m.metalness=0;m.metalnessMap=null;m.roughnessMap=null;m.roughness=.8;if(m.emissive){m.emissive.setRGB(0,0,0);} m.needsUpdate=true;});}});
+// warm key from the front-left (the plates are lit from the left window), floor bounce from below, soft fill; lights ride with the camera, the figure is turned by orbiting both
+const rigG=new THREE.Group();sc.add(rigG);
+rigG.add(new THREE.HemisphereLight(0xffe9d0,0x6a4a34,fill));
+const kl=new THREE.DirectionalLight(0xffd2a0,key);kl.position.set(-2.2*fh,1.8*fh,2.4*fh);rigG.add(kl);
+const rim=new THREE.DirectionalLight(0xffb070,.5);rim.position.set(2.5*fh,1.4*fh,-1.2*fh);rigG.add(rim);
+const asp=W/H,halfH=0.5*fh*1.06*(+(q.get('zoom')||1));
+const cam=new THREE.OrthographicCamera(-halfH*asp,halfH*asp,halfH,-halfH,0.01,50);cam.position.set(0,0,6*fh);rigG.add(cam);
+rigG.position.copy(ctr);rigG.position.y=b2.min.y+fh*0.5;rigG.rotation.y=-yaw;rigG.updateMatrixWorld(true);
+r.render(sc,cam);
+window.INFO={b2:[b2.min.toArray(),b2.max.toArray()],h:fh,bones:Object.keys(rest).length,url:r.domElement.toDataURL('image/png')};window.DONE=1;
+</script>

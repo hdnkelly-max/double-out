@@ -42,6 +42,9 @@ const st0=window.setTimeout;window.__st0=st0;window.setTimeout=(f,ms,...a)=>st0(
 const ready=p=>p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&window.TOPS_RESET&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:300000});
 const hubShown=p=>p.evaluate(()=>{const a=document.getElementById('rbApp');const l=document.getElementById('loading');return !!(a&&!a.hidden&&a.getClientRects().length)&&!!(l&&l.classList.contains('gone'))&&!(typeof S!=='undefined'&&S&&!S.done);});
 const fresh=async p=>{await ready(p);await p.evaluate(()=>{/* the test drives the game from here (it sets the save up itself), so the boot is over: the loader's 45 s cover (v16) would otherwise put the offline login over the hub of a slow case, because the blocked CDN leaves netBoot unfinished */window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();save.authSeen=true;save.name='Hayden';save.lessonDone=true;$('login').hidden=true;newCareer();save.walkon='off';save.tcIntro=1;save.tcWelcomed=1;try{if(save.tc)delete save.tc.welPend;}catch(e){}try{persist();}catch(e){}document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());showHub();});
+ /* CI-STABILITY 5 Dec: wait (condition, not a sleep) until v16's boot watcher is done (TOPS_BOOT_MS: the loader lifted, or its 45 s cover
+    put the offline login up on a slow runner, research/105). Only then does the recovery below run, so the cover can't land on the hub later */
+ await p.waitForFunction(()=>window.TOPS_BOOT_MS!=null,null,{timeout:120000,polling:100}).catch(()=>{});
  for(let i=0;i<40;i++){const busy=await p.evaluate(()=>{try{const r=TOPS_RIGS();return !!((r.wait&&r.wait.length)||r.loading);}catch(e){return false;}});if(!busy)break;await p.waitForTimeout(250);}await p.waitForTimeout(800);
  /* the first page's own boot (the blocked sign-in ending on the login or title screen) can land after the setup: back to the hub, as a player's Continue would */
  for(let i=0;i<60;i++){if(await vis(p,'#rbGo')||await vis(p,'#s3Go')||await vis(p,'#rbMain .rb-primary')||await vis(p,'#rbApp .s4hh-go'))break;await p.evaluate(()=>{try{/* a first-launch lesson the boot started on its own (seen on desktop with the 0.2x timers) */if(typeof S!=='undefined'&&S&&!S.done){S.done=true;S=null;}}catch(e){}try{$('login').hidden=true;showHub();}catch(e){}});await p.waitForTimeout(500);}};
@@ -118,7 +121,12 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
        from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:row.data,sv:row.sv}:null,error:null})})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
      Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);
      if(!TOPS_S4SAVE.active())return {noS4:true,state:TOPS_S4SAVE.state()};
-     for(let i=0;i<30&&save.unsent;i++){try{await TOPS_S4SAVE.pushNow();}catch(e){}await wait(100);}
+     /* CI-STABILITY 5 Dec: the save layer must be at rest before the copies are planted. 'unsent' alone wasn't enough: a push already in flight, or
+        the hub's own 2.5 s cloudPush timer (0.5 s at this test's 0.2x clock), landed after base0 was read, wrote the stub row over the planted
+        older copy and moved save.base (CI: base0 5 and 6, 'kept':false). Now: real-clock polls until no push is unsent or in flight three times
+        running, then the pending timer is cleared. The checks below are unchanged. */
+     const rwait=ms=>new Promise(r=>(window.__st0||setTimeout)(r,ms));
+     {let calm=0;for(let i=0;i<100&&calm<3;i++){const s=TOPS_S4SAVE.state();if(s.unsent||s.inflight){calm=0;try{await TOPS_S4SAVE.pushNow();}catch(e){}}else calm++;await rwait(300);}clearTimeout(NET.pushT);}
      const base0=save.base|0,c0=JSON.stringify(career());
      /* an older server copy (sv below this device's confirmed base, different career): pull must keep this device's save */
      const old=JSON.parse(JSON.stringify(row.data));old.career=Object.assign({},old.career,{bank:-777});row.data=old;row.sv=base0-1;
@@ -131,13 +139,13 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
      const putsNow=()=>puts, stB=()=>{const s=TOPS_S4SAVE.state();return s&&s.behind&&s.behind.kind;};
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
      const unsentA=!!save.unsent;const cA=JSON.stringify(career()),pu0=putsNow();
-     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await wait(400);}
+     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
      const A={unsent:unsentA,stayed:JSON.stringify(career())===cA&&(save.base|0)===base0&&career().bank!==4242,behind:stB(),noWrite:putsNow()===pu0,rowKept:row.sv===base0+5&&row.data.career.bank===4242};
      const bankB=(career().bank|0)+111;career().bank=bankB;persist();const unsentB=!!save.unsent;
-     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await wait(400);}
+     for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
      const B={unsent:unsentB,kept:(career().bank|0)===bankB,base:(save.base|0)===base0,behind:stB(),noWrite:putsNow()===pu0};
      save.unsent=false;/* a clean device */
-     let adopted=false;for(let i=0;i<10&&!adopted;i++){await TOPS_S4SAVE.pull();await wait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
+     let adopted=false;for(let i=0;i<20&&!adopted;i++){await TOPS_S4SAVE.pull();await rwait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
      return {kept,adopted,base0,s4:true,A,B,dbg:{unsent:!!save.unsent,base:save.base|0}};});
      if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
@@ -154,8 +162,11 @@ for(const prof of ['iphone','android','desktop'])if(ONLY?(ONLY.includes(prof)||O
 const holdCase=async()=>{const tag='iphone reward pending';const {p,ctx,st}=await page('iphone');await fresh(p);/* only this case: Season 4's first-run welcome sheet (s3Wel) would otherwise be the pending card that is never dismissed; seen here, so the reward card is the one under test (every other case keeps the default first run, which the reset handles) */await p.evaluate(()=>{try{localStorage.setItem('tops_s3_welcome','1');}catch(e){}});const a=await toAim(p,true);if(a!=='aim'){F(tag,'aim: '+a);await ctx.close();return;}
  const w=await win(p);if(w!=='done')F(tag,'match: '+w);await p.evaluate(()=>{window.__pd=C3.pending;C3.pending=()=>true;});const l0=st.loads;
  const adv=await advance(p,st,true,'hub');/* 15 s on a clear hub with a reward card still to show */if(adv==='reloaded'||st.loads>l0)F(tag,'reset while a reward card was still to show');
- await p.evaluate(()=>{C3.pending=window.__pd;});for(let i=0;i<40&&st.loads===l0;i++)await p.waitForTimeout(250);if(st.loads===l0)F(tag,'no reset after the reward card was done '+JSON.stringify(await diag(p)));else await afterReload(p,tag);out.push({tag,held:adv});await ctx.close();};
-const staleCase=async()=>{const tag='iphone stale flag';const {p,ctx,st}=await page('iphone');await fresh(p);await p.evaluate(()=>{sessionStorage.setItem('tops_reset_go',JSON.stringify({t:Date.now()-600000,sv:1}));});await p.reload();await ready(p);await p.waitForTimeout(3000);
+ /* CI-STABILITY 5 Dec: before the card is released, the hub must be the screen up (the reset only runs over a clear hub): a late boot cover's
+    login is closed as the player's Continue would (same as fresh()), then the reload is waited for on the condition, up to 60 s (was 10 s) */
+ for(let i=0;i<120&&!(await hubShown(p).catch(()=>false));i++){await p.evaluate(()=>{try{if(!$('login').hidden){$('login').hidden=true;showHub();}}catch(e){}}).catch(()=>{});await p.waitForTimeout(250);}
+ await p.evaluate(()=>{C3.pending=window.__pd;});for(let i=0;i<240&&st.loads===l0;i++)await p.waitForTimeout(250);if(st.loads===l0)F(tag,'no reset after the reward card was done '+JSON.stringify(await diag(p)));else await afterReload(p,tag);out.push({tag,held:adv});await ctx.close();};
+const staleCase=async()=>{const tag='iphone stale flag';const {p,ctx,st}=await page('iphone');await fresh(p);await p.evaluate(()=>{sessionStorage.setItem('tops_reset_go',JSON.stringify({t:Date.now()-600000,sv:1}));});await p.reload();await ready(p);/* plus: the new page's boot watcher has finished (condition) */await p.waitForFunction(()=>window.TOPS_BOOT_MS!=null,null,{timeout:120000,polling:100}).catch(()=>{});await p.waitForTimeout(3000);
  const r=await p.evaluate(()=>({resetting:!!window.TOPS_RESETTING,flag:sessionStorage.getItem('tops_reset_go')}));out.push({tag,r});if(r.resetting)F(tag,'a stale flag forced the reset path');if(r.flag)F(tag,'stale flag not cleared');await ctx.close();};
 /* ENG-RESET-ALL (Overseer 18:55): a match started WITHOUT passing the hub also gets a fresh page, and the same match starts on it.
    career win -> while the result chain is still up, Practice (as from the message screen) -> reload -> practice live on the new page;
