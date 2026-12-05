@@ -18,9 +18,19 @@ const mix=new THREE.AnimationMixer(o);
 if(clip){const c=ga.animations.find(a=>a.name===clip);const tr=c.tracks.filter(t=>/\.quaternion$/.test(t.name)&&!/Hips\./.test(t.name)).map(t=>t.clone());mix.clipAction(new THREE.AnimationClip(clip,c.duration,tr)).play();mix.setTime(ct);}
 o.updateMatrixWorld(true);
 const B=n=>o.getObjectByName('mixamorig'+n), rot=(n,x,y,z)=>{const b=B(n);if(!b)return;b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)));};
-if(pose==='point'){ // right arm up and out toward the board (screen left), forearm straight, index out, left hand on the hip
-  const P=window.PT=(q.get('p')||'0,0,0,0,0,0,0,0,0').split(',').map(Number);
-  rot('RightArm',P[0],P[1],P[2]);rot('RightForeArm',P[3],P[4],P[5]);rot('LeftArm',P[6],P[7],P[8]);}
+// manual pose: rot=Bone:x,y,z;Bone:x,y,z (radians, local, applied after the rest rotation; bone names without the mixamorig prefix). Mixamo clips tear this baked mesh, so poses are posed by hand.
+(q.get('rot')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [x,y,z]=v.split(',').map(Number);rot(n,x||0,y||0,z||0);});
+o.updateMatrixWorld(true);
+// aim=Bone>Child:x,y,z;... points the bone->child segment along a direction given in the figure's frame (he faces +z, his right is -x, up +y): joint-by-joint posing that does not depend on the odd local axes of the Tripo bones
+const aim=(n,c,v)=>{const b=B(n),ch=B(c);if(!b||!ch)return;o.updateMatrixWorld(true);const V=THREE.Vector3,Q=THREE.Quaternion,d=ch.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize(),dq=new Q().setFromUnitVectors(d,v.clone().normalize()),wq=b.getWorldQuaternion(new Q()),pq=b.parent.getWorldQuaternion(new Q());b.quaternion.copy(pq.invert().multiply(dq.multiply(wq)));o.updateMatrixWorld(true);};
+(q.get('aim')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [bn,cn]=n.split('>');const [x,y,z]=v.split(',').map(Number);aim(bn,cn,new THREE.Vector3(x,y,z));});
+(q.get('post')||'').split(';').filter(Boolean).forEach(e=>{const [n,v]=e.split(':');const [x,y,z]=v.split(',').map(Number);rot(n,x||0,y||0,z||0);});o.updateMatrixWorld(true);
+// a dart in the hand (dart=1): gold barrel, steel point, red flight, held along the fingers
+if(q.get('dart')){const h=B('RightHand');if(h){const g=new THREE.Group(),m=(c,rough)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.3});
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.0062,.0052,.05,10),m(0xd8a93a,.35)),pt=new THREE.Mesh(new THREE.CylinderGeometry(.0008,.004,.03,8),m(0xc9ced4,.3)),sh=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,.03,8),m(0x222222,.6)),fl=new THREE.Mesh(new THREE.BoxGeometry(.026,.04,.0016),m(0xc8202a,.7));
+  pt.position.y=.04;sh.position.y=-.04;fl.position.y=-.068;g.add(bar,pt,sh,fl);const mid=B('RightHandMiddle1');const dir=mid.getWorldPosition(new THREE.Vector3()).sub(h.getWorldPosition(new THREE.Vector3())).normalize();
+  g.position.copy(h.getWorldPosition(new THREE.Vector3()).add(dir.clone().multiplyScalar(.045)));
+  const dv=(q.get('dart')||'0,1,0').split(',').map(Number);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dv[0],dv[1],dv[2]).normalize());g.scale.setScalar(1.6);g.position.y+=.012;sc.add(g);window.DARTG=g;}}
 // the model itself stays untouched (a skinned mesh under a moved or scaled root is transformed twice in three r128): the camera does the framing and the turn
 o.updateMatrixWorld(true);
 const skinBox=()=>{const bx=new THREE.Box3(),v=new THREE.Vector3();o.traverse(n=>{if(!n.isSkinnedMesh)return;n.skeleton.update();const p=n.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);bx.expandByPoint(v);}});return bx;};

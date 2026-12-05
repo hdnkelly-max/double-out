@@ -107,12 +107,14 @@
     5: [[1.381, 1.011, .608], .82, [1.386, 1.136, .477], .16, [1.848, .882, .27]], 6: [[1.22, 1.005, .774], 1.035, [1.354, 1.075, .571], .28, [1.539, .955, .506]],
     7: [[1.374, 1.026, .601], .82, [1.376, 1.147, .477], .16, [1.674, .932, .395]] };
   const HPOSES = ['beer', 'cuppa']; let POSE = null; const FIGC = new Map();
-  /* ?homenew=1: the player in a new home is the Tripo character's still (tools/town/home_char: hayden.glb rendered warm from the front-left, soft contact shadow baked in a
-     5% pad under the feet, same pad convention as the old still, so the placement maths below is shared). A pose per visit (cuppa slot = pointing at the board, else relaxed).
+  /* ?homenew=1: the player in a new home is the Tripo character's THROW still (tools/town/home_char: hayden.glb posed by hand, side-on to the board, dart at the cheek, warm front-left key,
+     soft contact shadow baked in a 5% pad under the feet, same pad convention as the old still). He stands on the oche strip under the board (home_new.json anchors.oche), 1.4x the old
+     figure (h .56 of the plate, was .40), feet centred on the strip. 'throw' is the default frame, 'release' (arm out) is there for a later idle swap (QA: __s4homePose = 'release').
      If the webp fails to load the old still (V.homeShot) draws as before. Not graded per room: it is lit once to match all three plates. */
-  const HC_PAD = .05, HCF = new Map();
-  function tripoFig() { const pose = (POSE === 'cuppa' || POSE === 'point') ? 'point' : 'relaxed'; if (HCF.has(pose)) return HCF.get(pose);
-    const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 8 && im.naturalHeight > 8 ? { src: im.src, ar: im.naturalWidth / (im.naturalHeight / (1 + HC_PAD)), pad: HC_PAD, pose: 'tripo-' + pose } : null); im.onerror = () => res(null);
+  const HC_PAD = .05, HCF = new Map(), HC_FEET = { throw: .4794, release: .3605 };   /* feet centre as a share of the still's width (tools/town/home_char/bake.py) */
+  const HC_AT = { penthouse: { x: .385, y: .913, h: .56 }, shed: { x: .385, y: .9315, h: .56 }, lodge: { x: .365, y: .8585, h: .56 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
+  function tripoFig() { const pose = window.__s4homePose === 'release' ? 'release' : 'throw'; if (HCF.has(pose)) return HCF.get(pose);
+    const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 8 && im.naturalHeight > 8 ? { src: im.src, ar: im.naturalWidth / (im.naturalHeight / (1 + HC_PAD)), pad: HC_PAD, pose: 'tripo-' + pose, hc: true, feet: HC_FEET[pose] } : null); im.onerror = () => res(null);
       try { im.src = asset('s3/town/art/home/home_char_' + pose + '.webp'); } catch (e) { res(null); } });
     HCF.set(pose, pr); pr.then(o => { if (!o) HCF.delete(pose); }); return pr; }
   function homeFig(tier, inside) { if (inside && nhId()) return tripoFig().then(o => o || homeFigOld(tier, inside)); return homeFigOld(tier, inside); }
@@ -135,11 +137,13 @@
     FIGC.set(key, pr); if (FIGC.size > 6) FIGC.delete(FIGC.keys().next().value); return pr; }
   // sets the figure on the room: Director's spot, nudged right of the board / card wall if either ever reaches it
   function placeFig(tier, inside, n) { const f = document.querySelector('#rbApp .s4hh-me'); if (!f) return;
-    homeFig(tier, inside).then(o => { const g = document.querySelector('#rbApp .s4hh-me'); if (!g) return; if (!o) { if (n < 8) setTimeout(() => placeFig(tier, inside, n + 1), 900); return; }   /* the rig is still loading */ const na = inside && nhId(), fg = na && NH_FG[na]; let x = fg ? fg.x : .635; const H0 = fg ? fg.h : .5, w = H0 * o.ar / 1.5;
-      try { const na = nhId(), B = inside && na ? { board: HOT[na].board.box, cards: HOT[na].cards.box } : inside && window.TOPS_HSLOT && TOPS_HSLOT.boxes && TOPS_HSLOT.boxes(tier); if (B) { const top = .945 - H0; [B.board, B.cards].forEach(b => { if (b && top < b[3] + .01 && x - w / 2 < b[2] + .01) x = Math.max(x, b[2] + .01 + w / 2); }); } } catch (e) {}
+    homeFig(tier, inside).then(o => { const g = document.querySelector('#rbApp .s4hh-me'); if (!g) return; if (!o) { if (n < 8) setTimeout(() => placeFig(tier, inside, n + 1), 900); return; }   /* the rig is still loading */ const na = inside && nhId(), hc = o.hc && na && HC_AT[na], fg = hc || (na && NH_FG[na]); let x = fg ? fg.x : .635; const H0 = fg ? fg.h : .5, w = H0 * o.ar / 1.5; if (hc) x = hc.x + (.5 - o.feet) * w;   /* the throw still stands ON the oche: feet at the strip, no nudge */
+      try { const na = nhId(), B = inside && na ? { board: HOT[na].board.box, cards: HOT[na].cards.box } : inside && window.TOPS_HSLOT && TOPS_HSLOT.boxes && TOPS_HSLOT.boxes(tier); if (B && !hc) { const top = .945 - H0; [B.board, B.cards].forEach(b => { if (b && top < b[3] + .01 && x - w / 2 < b[2] + .01) x = Math.max(x, b[2] + .01 + w / 2); }); } } catch (e) {}
+      if (hc) { /* a phone shows a window of the plate: keep the whole still inside it (the oche end of the strip can sit past the left edge) */
+        const st = g.closest('.s4hh-stage'), rm = g.closest('.s4hh-room'); if (st && rm) { const S = st.getBoundingClientRect(), R = rm.getBoundingClientRect(); if (S.width > 0) { const vl = (R.left - S.left) / S.width, vr = (R.right - S.left) / S.width, l0 = x - o.feet * w; if (l0 < vl + .012) x += vl + .012 - l0; if (x + (1 - o.feet) * w > vr - .01) x = vr - .01 - (1 - o.feet) * w; } } }
       if (!inside) { /* outside, the picture is wider than the phone (cover crop): stand him at 80% of what you can SEE, on the lawn, not at 80% of the picture (Q&D v4.86 live check: half off the right edge) */
         const st = g.closest('.s4hh-stage'), rm = g.closest('.s4hh-room'); if (st && rm) { const S = st.getBoundingClientRect(), R = rm.getBoundingClientRect(); if (S.width > 0) x = Math.max(.5, Math.min(.92, (R.left + R.width * .8 - S.left) / S.width)); } }
-      g.classList.add('hp'); g.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); g.style.setProperty('--hr', (1 + o.pad).toFixed(4)); if (fg) g.style.setProperty('--hz', (H0 / .5).toFixed(3)); else g.style.removeProperty('--hz'); g.style.setProperty('--hb', o.pad.toFixed(4)); g.dataset.pose = o.pose || ''; g.src = o.src; g.hidden = false; }); }
+      g.classList.add('hp'); g.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); g.style.setProperty('--hr', (1 + o.pad).toFixed(4)); if (fg) g.style.setProperty('--hz', (H0 / .5).toFixed(3)); else g.style.removeProperty('--hz'); g.style.setProperty('--hb', o.pad.toFixed(4)); if (hc) g.style.setProperty('--hy', ((1 - hc.y) * 100).toFixed(2) + '%'); else g.style.removeProperty('--hy'); g.dataset.pose = o.pose || ''; g.src = o.src; g.hidden = false; }); }
   /* the six wall-card frames of a new home: your cards go IN the frames (doc 101: up to 6 wall cards; the auto-pick is your newest six until the rarity pick lands) */
   /* the trophy zone of a new home: ONE data rectangle (home_new.json trophy.zone, in % of the plate) the trophies are laid out in, `cols` across, each sized to its cell;
      a larger lit cabinet in the final art is a change of that rectangle only */
