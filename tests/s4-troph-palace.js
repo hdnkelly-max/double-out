@@ -24,6 +24,8 @@ ok(old.troph.length === 2 && old.troph.find(x => x.id === D.TROPHIES[0].id).wins
 // 4 only wrong wins filed: group removed (so the hub shows nothing for it) yet every win is in trophX
 const only = { troph: [{ id: WC, tier: 6, wins: [{ at: 1, k: 'ev:pt_euro:a' }, { at: 2, k: 'ev:pl_night:b' }] }] }; r = run({ level: 0, history: [], titles: [] }, only); r.api.sync(false);
 ok(only.troph.length === 0 && only.trophX.length === 2, 'emptied World Champion group is dropped, 2 wins held', only);
+// 4b a repair on its own is not persisted (persist marks the save unsent: save-v3 treats that as unsent progress)
+r = run({ level: 0, history: [], titles: [] }, { troph: [{ id: WC, tier: 6, wins: [{ at: 1, k: 'ev:pt_euro:a' }] }] }); r.api.sync(false); ok(r.calls.persist === 0, 'repair-only load does not persist', r.calls.persist);
 // 5 idempotent
 const snap = JSON.stringify(old); r = run({ level: 0, history: [], titles: [] }, old); r.api.sync(false); r.api.sync(false); ok(JSON.stringify(old) === snap, 'second and third run change nothing');
 // 6 hub strip: the NEWEST 3 trophies, oldest first (was the 3 highest levels)
