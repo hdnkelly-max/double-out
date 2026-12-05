@@ -149,14 +149,17 @@
   /* the six wall-card frames of a new home: your cards go IN the frames (doc 101: up to 6 wall cards; the auto-pick is your newest six until the rarity pick lands) */
   /* the trophy zone of a new home: ONE data rectangle (home_new.json trophy.zone, in % of the plate) the trophies are laid out in, `cols` across, each sized to its cell;
      a larger lit cabinet in the final art is a change of that rectangle only */
+  /* the owned trophies, newest first (Career's recency: the latest real win, ties to the higher level): TOPS_S4TROPH.newest returns the n newest oldest-first, so reverse it */
+  function troRanked() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; if (window.TOPS_S4TROPH && TOPS_S4TROPH.newest) return TOPS_S4TROPH.newest(t, L, L.length).reverse(); } catch (e) {} return troList(); }
   function troList() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; return L.filter(x => (t.troph || []).some(y => y.id === x.id)); } catch (e) { return []; } }
   /* the trophy slots (home_new.json trophy.slots, generated from the measured shelf lines): every trophy is an <img> boxed to ITS slot (base ON the shelf line, height capped to the gap above, width to the slot),
      so it can never cross a shelf or leave the display. Fill: cabinet rows top-down, then the wall shelves; a trophy of class 'world' takes the lit plinth; a trophy asks for a size class (standard / premier / major)
      and takes the first free slot of it, else the first free one. More than the slots hold: a '+K more' chip inside the display opens the cabinet. */
-  function trophyZone(id) { const T = NH_TZ[id], P = v => (v * 100).toFixed(2) + '%'; if (!T || !T.slots) return ''; const won = troList(); if (!won.length) return '';
-    const used = new Set(); let imgs = '', over = 0; const box = (sl, x) => { const w = sl.w, h = sl.h; return `<img class="tr" alt="" data-slot="${esc(sl.k)}" src="${asset('assets/cards/' + x.img + '.webp')}" style="left:${P(sl.x - w / 2)};top:${P(sl.base - h)};width:${P(w)};height:${P(h)}">`; };
-    won.forEach(x => { const cls = x.cls || 'standard'; if (cls === 'world' && T.plinth && !used.has('p')) { used.add('p'); imgs += box(T.plinth, x); return; }
-      let i = T.slots.findIndex((sl, j) => !used.has(j) && sl.cls === cls); if (i < 0) i = T.slots.findIndex((sl, j) => !used.has(j)); if (i < 0) { over++; return; } used.add(i); imgs += box(T.slots[i], x); });
+  function trophyZone(id) { const T = NH_TZ[id], P = v => (v * 100).toFixed(2) + '%'; if (!T || !T.slots) return ''; const won = troRanked(); if (!won.length) return '';
+    const used = new Set(); let imgs = '', over = 0; const wallIdx = T.slots.map((sl, j) => sl.k === 'wall' ? j : -1).filter(j => j >= 0); let shelfLeft = 3;   /* Career's live model: your newest 3 stand on the open wall shelf (a room without one: first in the cabinet), the rest in the cabinet, newest first */ const box = (sl, x) => { const w = sl.w, h = sl.h; return `<img class="tr" alt="" data-slot="${esc(sl.k)}" src="${asset('assets/cards/' + x.img + '.webp')}" style="left:${P(sl.x - w / 2)};top:${P(sl.base - h)};width:${P(w)};height:${P(h)}">`; };
+    won.forEach(x => { const cls = x.cls || (x.id === 'palace' ? 'world' : 'standard');   /* the catalogue carries no class: the World Champion (the Palace) is the lit plinth's trophy */ if (cls === 'world' && T.plinth && !used.has('p')) { used.add('p'); imgs += box(T.plinth, x); return; }
+      let i = -1; if (wallIdx.length && shelfLeft > 0) { i = wallIdx.find(j => !used.has(j)); if (i === undefined) i = -1; else shelfLeft--; }
+      if (i < 0) i = T.slots.findIndex((sl, j) => !used.has(j) && sl.cls === cls); if (i < 0) i = T.slots.findIndex((sl, j) => !used.has(j)); if (i < 0) { over++; return; } used.add(i); imgs += box(T.slots[i], x); });
     const pl = used.has('p') ? `<span class="pl" style="left:${P(T.plinth.x - T.plinth.w * .7)};top:${P(T.plinth.base - .004)};width:${P(T.plinth.w * 1.4)}"></span>` : '', I = T.boxes.inner;
     const chip = over ? `<button type="button" class="more" data-hh="shelf" aria-label="${over} more trophies" style="left:${P((I[0] + I[2]) / 2)};top:${P(I[3] - .03)};max-width:${P(I[2] - I[0])}">+${over} more</button>` : '';
     return `<span class="s4hh-tz s4hh-at-shelf">${pl}<span class="tro">${imgs}</span>${chip}</span>`; }

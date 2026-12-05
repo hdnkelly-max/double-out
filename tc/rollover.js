@@ -19,6 +19,20 @@
    NO RESET [r1-4] A save without born4 that has a career is repaired (born4.from 'repaired'), never replaced; only an empty slot gets a new
      local career.
    FAIL CLOSED [r1-6] If the save slot isn't a Season 4 slot (the game4 launch edit missing), nothing is saved and the player is told.
+   SERVER BEHIND [save-v2] A server row OLDER than this device's confirmed save (sv < base: a stale or rolled-back read), a malformed sv, or
+     the same sv with different data than this device last confirmed is never adopted and never written over. The device enters an explicit
+     SERVER-BEHIND state (st.behind, persisted per account in tops_s4_behind:<id>): local data stays as is (saved or unsent), cloud writes
+     are blocked, a capped backup (3 newest, deduped by content hash, tops_s4_behind_bk:<id>:*) is stored, and it stays until the server
+     reads at this device's base with data it can prove (see SAVE-V3), the player keeps this career or starts a new one on purpose, or the account changes. Reads continue, so a
+     server that catches up ends the state by itself. Event: s4_server_version_regression.
+   SAVE-V3 [ChatGPT review 95] Recovery is atomic and needs proof: a server row at or past this device's base does NOT clear the state by its
+     version alone. At the same sv it clears only when the row is what this device last confirmed (tops_s4_conf:<id>), or equals this device's
+     clean save or a clean backup of it. A higher sv while behind is 'unverified' and stays behind when this device has unsent progress (a version
+     orders revisions, it doesn't prove the history); a clean device stores its own copy and follows the server, as one that was never behind does. Writes reopen in one synchronous step after the check, never before. Every deferred push/reconcile carries the
+     sign-in generation it was scheduled in; an in-flight reply that lands while behind changes nothing. A missing row with a confirmed local
+     base is 'missing': nothing is recreated. A new career while behind needs a stored backup first, then waits for a FRESH read (no cached
+     server sv); a server that moved ahead meanwhile leaves the new career in place, behind. The way out: a notice with 'Keep my local
+     career' (TOPS_S4SAVE.keepLocal): fetch, back up both copies (a failed backup stops it), then one compare-and-set write on the sv just read.
    SEASON 3 ARCHIVE (?s4=0): plays on the device only; no server writes.
    window.TOPS_S4SAVE: { active, state, pushNow, pull, conflicts, guestCareer } */
 (function () {
@@ -35,6 +49,9 @@
   const busy = () => (window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : typeof S !== 'undefined' && S && !S.done);   // a match is on (tests set TOPS_S4BUSY_TEST)
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
+  // a version we trust: a whole number >= 0 (a number or a digit string). Anything else (missing, NaN, 'abc', -1, 1.5, '') is not a version.
+  const svOf = v => { if (typeof v === 'number') return Number.isSafeInteger(v) && v >= 0 ? v : null; if (typeof v === 'string' && /^\d{1,16}$/.test(v)) { const n = Number(v); return Number.isSafeInteger(n) ? n : null; } return null; };
+  const hashOf = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; } return a.toString(36) + b.toString(36) + s.length.toString(36); };
 
   if (L.archive) {   // Season 3 archive (?s4=0 and the maintenance build): never write a season to the server
     let told = false;
@@ -62,7 +79,7 @@
 
   const S4_ONLY = ['pub_killer', 'pub_cricket', 'pl_night', 'pl_playoffs', 'wc_pairs', 'pt_floor', 'pt_euro', 'grand_slam'];
   const FIN_ORDER = ['G', 'L128', 'L64', 'L32', 'L16', 'QF', 'SF', 'F', 'W'];
-  const st = { uid: null, gen: 0, edits: 0, ready: false, inflight: null, again: false, paused: false, stopped: false, pendConflict: false, retryT: null, why: null, q: Promise.resolve() };
+  const st = { uid: null, gen: 0, edits: 0, ready: false, inflight: null, again: false, paused: false, stopped: false, pendConflict: false, behind: null, retryT: null, why: null, q: Promise.resolve() };
   const writeLocal = () => lsSet(TOPS_SAVE_NS.key, JSON.stringify(save));
   // one at a time: sign-in, conflicts, coming back
   const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
@@ -95,12 +112,115 @@
 
   function adopt(data, sv, why, gen) {
     if (gen != null && gen !== st.gen) throw STALE;
-    const keep = { authSeen: true, cloudUser: save.cloudUser };
+    if (svOf(sv) == null) { ev('s4_adopt_refused', { why, sv: String(sv).slice(0, 20) }); return false; }   // never a save with a version we can't trust
+    const keep = { authSeen: true, cloudUser: save.cloudUser }; setConf(data, sv);
     save = Object.assign({}, data, keep); save.base = num(sv); save.sv = num(sv); save.unsent = false; writeLocal();
     try { window.TOPS_v11Migrate && TOPS_v11Migrate(); } catch (e) {}
     ev('s4_adopt', { why, sv: num(sv) });
     try { if (document.querySelector('#hub:not([hidden])')) showHub(); else if (document.querySelector('#title:not([hidden])')) showTitle(); } catch (e) {}
+    return true;
   }
+  // ---------- SERVER BEHIND [save-v2, v3] ----------
+  const vsig = o => sig(Object.assign({}, o, { s3sum: 0, born4: 0 }));   // the server carries s3sum and born4 itself: they don't tell versions apart
+  const confKey = uid => 'tops_s4_conf:' + uid, behindKey = uid => 'tops_s4_behind:' + uid, bkPre = uid => 'tops_s4_behind_bk:' + uid + ':';
+  const KINDS = /^(older|diverged|malformed|unverified|missing)$/;
+  const pushLater = () => { const g = st.gen; setTimeout(() => { if (g === st.gen) push(); }, 0); };   // a deferred push belongs to the sign-in that asked for it
+  // what the server held at the last version this device confirmed (adopted or pushed): the same sv with other data is a conflict.
+  // A record that can't be stored is removed, never left stale; recovery then has no proof and stays behind.
+  function setConf(data, sv) { try { if (st.uid && svOf(sv) != null) { if (lsSet(confKey(st.uid), JSON.stringify({ sv: svOf(sv), h: hashOf(vsig(data)) }))) return true; lsDel(confKey(st.uid)); ev('s4_conf_failed', {}); } } catch (e) {} return false; }
+  const confOf = uid => { try { const c = JSON.parse(lsGet(confKey(uid)) || 'null'); return c && typeof c.h === 'string' && svOf(c.sv) != null ? c : null; } catch (e) { return null; } };
+  // A device with no record (it upgraded, or the record couldn't be stored) can only compare the career itself: the game's load-time migrations add fields
+  // to a clean save without marking it unsent, and mirror the bank into the Circuit (a full or Circuit compare would flag such devices), so the core is
+  // the bank, the match count and the Circuit's level, week and number of events.
+  const core = o => { const c = o && o.career, k = c && c.circuit; return hashOf(canon({ b: c && c.bank, m: o && o.matches, lv: k && k.level, wk: k && k.week, h: k && Array.isArray(k.history) ? k.history.length : null })); };
+  function diverged(uid, rsv, data) { try { const c = confOf(uid), h = hashOf(vsig(data));
+    if (c && c.sv === rsv) return c.h !== h;
+    // no record of what the server held at this sv: a clean save here is what the server last confirmed, so another career at the same sv is a conflict
+    return !c && !save.unsent && svOf(save.base) === rsv && core(save) !== core(data); } catch (e) { return false; } }
+  // proof that the server row at sv rsv is the history this device knows: what it confirmed at that sv, or this device's clean save, or a clean backup of it
+  function lineageOk(uid, rsv, data) { try { const h = hashOf(vsig(data)), c = confOf(uid);
+    if (c && c.sv === rsv) return c.h === h;
+    if (!save.unsent && svOf(save.base) === rsv && core(save) === core(data)) return true;
+    return lsKeys(bkPre(uid)).some(k => { try { const b = JSON.parse(lsGet(k)); return !!b && !b.unsent && svOf(b.base) === rsv && core(b) === core(data); } catch (e) { return false; } }); } catch (e) { return false; } }
+  // a device with no record that goes to write unsent progress over a row at its own sv can't tell a restore that reused the sv from its own history: the
+  // server's copy is stored first (nothing is adopted); if it can't be, the write waits (behind, unverified)
+  function legacyKeep(uid, row, gen, where) {
+    if (!save.unsent || confOf(uid) || !row || !row.data) return true;
+    if (backupBehind(uid, clone(row.data)) !== 'failed') return true;
+    enterBehind('unverified', svOf(row.sv), gen, where); return false; }
+  const loadBehind = uid => { try { const b = JSON.parse(lsGet(behindKey(uid)) || 'null'); return b && typeof b === 'object' && KINDS.test(b.kind) ? b : null; } catch (e) { return null; } };
+  const resetPending = () => !!save.unsent && save.reset4 != null && svOf(save.reset4) != null && svOf(save.reset4) === svOf(save.base);   // the player asked for a new career and it hasn't landed yet (a stamp with nothing unsent has nothing to replace the server's row with)
+  // the newest 3 distinct copies. A copy already held (same content, compared, not only the hash) isn't stored again; a hash collision with other
+  // content is stored. Room is made BEFORE giving up on a full store. Returns 'dup' | 'stored' | 'failed'
+  function backupBehind(uid, snap) {
+    try { const val = JSON.stringify(snap), c0 = sig(JSON.parse(val)), h = hashOf(c0), pre = bkPre(uid), keys = lsKeys(pre);   // compared as stored: undefined fields don't survive JSON
+      if (keys.some(k => { if (k.split(':')[3] !== h) return false; try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } })) return 'dup';
+      let t = Date.now(); while (keys.includes(pre + t + ':' + h)) t++;
+      const key = pre + t + ':' + h, byAge = () => lsKeys(pre).sort((a, b) => Number(a.split(':')[2]) - Number(b.split(':')[2]));
+      if (!lsSet(key, val)) { const old = byAge(); if (old.length >= 3) { lsDel(old[0]); if (!lsSet(key, val)) return 'failed'; } else return 'failed'; }   // at the cap the oldest would go anyway
+      const all = byAge(); all.slice(0, Math.max(0, all.length - 3)).forEach(lsDel); return 'stored';
+    } catch (e) { return 'failed'; }
+  }
+  // judge a server row against this device: ok, or the way it is behind. Never adopts, never writes. While behind, 'ok' needs proof (lineageOk):
+  // a higher sv is not proof of anything
+  function judge(row, uid) {
+    const rsv = svOf(row && row.sv), lb = svOf(save.base);
+    if (rsv == null) return { behind: true, kind: 'malformed', server: null };
+    if (lb != null && rsv < lb) return { behind: true, kind: 'older', server: rsv };
+    if (lb != null && rsv === lb && diverged(uid, rsv, row.data)) return { behind: true, kind: 'diverged', server: rsv };
+    if (st.behind && lb != null) {
+      // a higher sv is no proof. With progress here that the server doesn't have, it stays behind; a clean device loses nothing by following the
+      // server (its own copy is in the backups), exactly as a device that was never behind does
+      if (rsv > lb) return save.unsent ? { behind: true, kind: 'unverified', server: rsv } : { behind: false, rsv, lb };
+      if (!lineageOk(uid, rsv, row.data)) return { behind: true, kind: 'diverged', server: rsv }; }
+    return { behind: false, rsv, lb };
+  }
+  // ---- the notice: a small bar in the game's own colours, shown while the state holds and no match is on ----
+  let pill = null;
+  function notice() {
+    try { const show = !!st.behind && !busy() && !st.stopped;
+      if (!show) { if (pill) pill.hidden = true; return; }
+      if (!pill) { if (!document.body) return; const sty = document.createElement('style');
+        sty.textContent = '#s4hold{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel,#0e1116);border:1px solid var(--line,rgba(243,239,230,.12));border-left:3px solid var(--gold,#d9a441);border-radius:10px;color:var(--fg,#f3efe6);font-size:13px;line-height:1.3;box-shadow:0 6px 24px rgba(0,0,0,.45)}#s4hold[hidden]{display:none}#s4hold span{flex:1}#s4hold small{display:block;color:var(--muted,#9aa3ad);font-size:11px}#s4hold button{flex:none;padding:8px 10px;border:0;border-radius:8px;background:var(--acc,#e8382c);color:#fff;font:inherit;font-weight:700}';
+        document.head.appendChild(sty); pill = document.createElement('div'); pill.id = 's4hold'; pill.setAttribute('role', 'status'); pill.innerHTML = '<span><b></b><small></small></span><button type="button">Keep my local career</button>';
+        pill.querySelector('button').onclick = () => askKeep(); document.body.appendChild(pill); }
+      const miss = st.behind.kind === 'missing'; pill.querySelector('b').textContent = miss ? 'Cloud save not found' : 'Cloud save on hold';
+      pill.querySelector('small').textContent = 'This phone’s career is safe and nothing is being replaced.'; pill.hidden = false; } catch (e) {}
+  }
+  function askKeep() {
+    const hub = !!document.querySelector('#hub:not([hidden])'), back = () => { try { hub ? showHub() : showTitle(); } catch (e) {} };
+    try { const miss = st.behind && st.behind.kind === 'missing';
+      const lines = [miss ? 'Your cloud save is missing, so saving is on hold. Your career is safe on this phone.' : 'The cloud save looks older than this phone’s, so saving to the cloud is on hold.', 'Keep this phone’s career? Both copies are backed up on this phone first.'];
+      const replies = miss ? [['Keep my local career', 'keep'], ['Not now', 'no']] : [['Keep my local career', 'keep'], ['Use cloud copy', 'cloud'], ['Not now', 'no']];   // never the default: it is the second choice and asks again
+      showMsg({ from: 'Jonno', lines, replies }, a => {
+        if (a === 'keep') keepLocal().then(back, back);
+        else if (a === 'cloud') showMsg({ from: 'Jonno', lines: ['This replaces the career on this phone with the cloud copy.', 'This phone’s career is backed up first. Sure?'], replies: [['Yes, use the cloud copy', 'yes'], ['Cancel', 'no']] }, b => { if (b === 'yes') useCloud().then(back, back); else back(); });
+        else back(); }); } catch (e) { back(); } }
+  function enterBehind(kind, server, gen, where) {
+    if (gen !== st.gen) throw STALE; const uid = st.uid; if (!uid || !NET.user || NET.user.id !== uid) throw STALE;   // the sign-in this read belonged to is still the current one
+    const bk = resetPending() ? 'dup' : backupBehind(uid, clone(save)), was = st.behind, tag = kind + ':' + server, changed = st.rep !== tag; st.rep = tag;   // told once per page load and per change
+    st.behind = { kind, server, base: svOf(save.base), at: was ? was.at : Date.now() }; const marked = lsSet(behindKey(uid), JSON.stringify(st.behind));
+    clearTimeout(NET.pushT); st.again = false; st.pendConflict = false;
+    if (changed) { ev('s4_server_version_regression', { kind, server, base: svOf(save.base), unsent: !!save.unsent, where, backup: bk, marked });
+      say('Cloud save on hold', 'The server copy looks older than this phone’s. Your progress is kept here and nothing was replaced.'); }
+    else if (bk === 'failed') ev('s4_behind_backup_failed', { where });
+    if (!marked) ev('s4_behind_marker_failed', { where });   // held in memory for this session; a reload reads the server again
+    notice();
+  }
+  function leaveBehind(why) { if (!st.behind) return; st.behind = null; st.rep = null; if (st.uid) lsDel(behindKey(st.uid)); ev('s4_server_behind_cleared', { why }); notice(); }
+  // the player asked for a new career and the server row turned out older or other: the next save replaces its row on purpose. The server's row is stored
+  // first (the career being replaced was stored when the new one was asked for); a backup that fails stops it. row = a FRESH server row {data, sv}. true = rebased.
+  function rebaseReset(row, gen, where) {
+    if (gen !== st.gen) throw STALE; const uid = st.uid; if (!uid || !NET.user || NET.user.id !== uid) throw STALE;
+    const rsv = svOf(row && row.sv); if (rsv == null) { enterBehind('malformed', null, gen, where); return false; }
+    const b2 = row.data ? backupBehind(uid, clone(row.data)) : 'dup';
+    const keep = { base: save.base, sv: save.sv, reset4: save.reset4, unsent: save.unsent };
+    if (b2 === 'failed') { ev('s4_behind_reset_blocked', { where, b2 }); if (!st.behind) enterBehind('unverified', rsv, gen, where); say('Cloud save on hold', 'This phone couldn’t store a backup, so nothing was replaced.'); return false; }
+    save.base = rsv; save.sv = rsv; save.reset4 = rsv; save.unsent = true;
+    if (!writeLocal()) { Object.assign(save, keep); ev('s4_behind_reset_blocked', { where, local: false }); if (!st.behind) enterBehind('unverified', rsv, gen, where); return false; }
+    leaveBehind('reset'); ev('s4_behind_reset_rebased', { server: rsv, where, backup: b2 }); pushLater(); return true;
+  }
+
   // keep this device's session; true only when a copy is stored somewhere durable
   async function keepOnce(snap, reason, serverSv) {
     let server = false; const uid = st.uid, t = Date.now();
@@ -120,11 +240,13 @@
     try { const H = window.TOPS_HOME; if (H && !H.__s4stop) { ['buyHome', 'buyItem'].forEach(k => { const f = H[k]; if (typeof f === 'function') H[k] = function () { if (st.stopped) return { ok: false, why: 'Saving has stopped' }; return f.apply(this, arguments); }; }); H.__s4stop = 1; } } catch (e) {}
     try { if (window.TOPS_TAB && TOPS_TAB.place && !TOPS_TAB.place.__s4stop) { const pl = TOPS_TAB.place; TOPS_TAB.place = function () { if (st.stopped) return { ok: false, why: 'Saving has stopped' }; return pl.apply(this, arguments); }; TOPS_TAB.place.__s4stop = 1; } } catch (e) {} say('Saving stopped', 'This device couldn’t keep its own session safely, so nothing was replaced. Keep the app open and check your connection.'); ev('s4_stopped', { why }); }
   const same = (a, b) => sig(a) === sig(b);
-  function reconcile(serverData, serverSv) {   // another device is ahead
+  function reconcile(serverData, serverSv, gen, uid) {   // another device is ahead. gen/uid: the sign-in that saw it, not whichever is current when the queue gets here
     return serial(async () => {
+      if (gen !== st.gen || uid !== st.uid) return;   // [save-v3] an earlier sign-in's reply never touches a later one
+      if (st.behind) { st.pendConflict = false; return; }   // the server is behind this device: nothing is adopted from it
       if (busy()) { st.pendConflict = true; return; }   // after the match, so the match is in the kept copy
-      const gen = st.gen;
       try { if (!(await keepStable('stale', serverSv, gen))) { stop('keep'); return; }
+        if (st.behind) { st.pendConflict = false; return; }
         if (busy()) { st.pendConflict = true; return; }   // a match started while the copy was stored: adopt after it
         adopt(serverData, serverSv, 'conflict', gen); st.pendConflict = false; say('Your other device was ahead', 'This device’s last session is kept for review.'); } catch (e) { if (e !== STALE) throw e; }
     });
@@ -135,6 +257,7 @@
   persist = function () { if (st.ready && !st.stopped) { save.unsent = true; st.edits++; } return _persist.apply(this, arguments); };
   function push() {
     if (st.inflight) { st.again = true; return st.inflight; }
+    if (st.behind) return Promise.resolve({ ok: false, err: 'server behind' });   // [save-v2] cloud writes are blocked until the server catches up
     if (!st.ready || st.stopped || st.pendConflict || !NET.user || !NET.sb) return Promise.resolve({ ok: false, err: 'not ready' });
     if (st.pulling) { st.again = true; return Promise.resolve({ ok: false, err: 'pulling' }); }   // a pull is deciding: this save goes right after
     if (NET.user.id !== st.uid) return Promise.resolve({ ok: false, err: 'account changed' });
@@ -142,16 +265,26 @@
       const uid = st.uid, gen = st.gen, mark = st.edits, snap = clone(save); snap.base = num(save.base); snap.owner = uid;   // the server refuses it under any other account
       let r; try { const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: snap }); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
+      if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
-      if (r.ok) { if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
+      if (r.ok && svOf(r.sv) == null) { ev('s4_save_err', { err: 'bad version' }); return { ok: false, err: 'bad version' }; }   // an ok we can't place: nothing is marked saved
+      if (r.ok) { setConf(snap, r.sv); if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
         save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
-      if (r.err === 'stale') { st.pendConflict = true; reconcile(r.data, r.sv); return r; }   // queued, not awaited: a sign-in or pull waiting on this save can't deadlock it; no saves until it's done
+      if (r.err === 'stale') {
+        const rs = svOf(r.sv), b = svOf(snap.base);
+        if (rs == null || (b != null && rs <= b)) {   // the server did not move forward of this device: never adopt from it
+          try { if (rs != null && rs < b && resetPending()) { if (!rebaseReset({ sv: rs, data: r.data }, gen, 'push')) return { ok: false, err: 'server behind' }; } else enterBehind(rs == null ? 'malformed' : rs < b ? 'older' : 'diverged', rs, gen, 'push'); } catch (e) { if (e === STALE) return { ok: false, err: 'account changed' }; throw e; }
+          return { ok: false, err: 'server behind' }; }
+        if (resetPending()) {   // [save-v3] a new career is waiting and the server moved on: never adopted over it, never written over; the player decides
+          try { enterBehind('unverified', rs, gen, 'push'); } catch (e) { if (e === STALE) return { ok: false, err: 'account changed' }; throw e; }
+          return { ok: false, err: 'server behind' }; }
+        st.pendConflict = true; reconcile(r.data, r.sv, gen, uid); return r; }   // queued, not awaited: a sign-in or pull waiting on this save can't deadlock it; no saves until it's done
       if (r.err === 'paused' || r.err === 'not open') { if (!st.paused) { st.paused = true; const kept = writeLocal(); say('Season 4 is paused for a fix', kept ? 'Your progress is safe on this device.' : 'Keep the app open: this phone couldn’t store your progress.'); ev('s4_paused', { kept }); } return r; }
       ev('s4_save_err', { err: r.err }); return r;
     })().finally(() => { st.inflight = null; if (st.again && !st.pulling) { st.again = false; push(); } });
     return st.inflight;
   }
-  cloudPush = function (now) { if (!st.ready || !NET.user) return; clearTimeout(NET.pushT); if (now) push(); else NET.pushT = setTimeout(push, 2500); };
+  cloudPush = function (now) { if (!st.ready || !NET.user || st.behind) return; clearTimeout(NET.pushT); if (now) push(); else NET.pushT = setTimeout(push, 2500); };
   async function pushNow() { clearTimeout(NET.pushT); if (st.inflight) { st.again = false; await st.inflight; } return push(); }
 
   // ---------- coming back to the app ----------
@@ -159,24 +292,29 @@
   function pull() {
     return serial(async () => {
       if (!st.ready || !NET.user || st.stopped) return; if (st.inflight) { setTimeout(pull, 300); return; }
-      const uid = st.uid, gen = st.gen, base0 = num(save.base), was = sig(save); st.pulling = true;
+      const uid = st.uid, gen = st.gen, base0 = num(save.base), was = sig(save), wasBehind = !!st.behind; st.pulling = true;
       try {
-        let data; try { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error || !r.data) return; data = r.data; } catch (e) { return; }
+        let data; try { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) return; data = r.data; } catch (e) { return; }
         if (gen !== st.gen || uid !== st.uid || NET.user.id !== uid) return;
-        if (!(num(data.sv) > num(save.base))) { if (save.unsent) setTimeout(push, 0); return; }
+        if (!data) { if (svOf(save.base) != null && hasCareer(save)) enterBehind('missing', null, gen, 'pull'); return; }   // [save-v3] a row this device confirmed is gone: could be a restore or a bad read, never recreated from here
+        const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
+        if (v.behind) { if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) rebaseReset(data, gen, 'pull'); else enterBehind(v.kind, v.server, gen, 'pull'); return; }
+        if (!(num(data.sv) > num(save.base))) { if (save.unsent && !legacyKeep(uid, data, gen, 'pull')) return; if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }   // [save-v3] the proof (judge) is done: one step, no await between it and the writes reopening
         if (busy()) { st.pendConflict = true; return; }                               // never during a match, clean or not
         if (num(save.base) !== base0) return;                                       // a save landed meanwhile: this read is out of date
         const clean = !save.unsent && sig(save) === was;
-        if (clean) { adopt(data.data, data.sv, 'pull', gen); st.pendConflict = false; return; }
+        if (clean) { if (wasBehind && backupBehind(uid, clone(save)) === 'failed') { ev('s4_behind_adopt_blocked', {}); return; }   // behind before: this career is stored before the server's replaces it
+          adopt(data.data, data.sv, 'pull', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); return; }   // (behind with no base at all: nothing to prove, the copy below is kept first)
         if (!(await keepStable('behind', num(data.sv), gen))) { stop('keep'); return; }
+        if (st.behind && !wasBehind) return;
         if (busy()) { st.pendConflict = true; return; }
-        adopt(data.data, data.sv, 'conflict', gen); st.pendConflict = false; say('Your other device was ahead', 'This device’s last session is kept for review.');
+        adopt(data.data, data.sv, 'conflict', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); say('Your other device was ahead', 'This device’s last session is kept for review.');
       } catch (e) { if (e !== STALE) throw e; }
-      finally { st.pulling = false; if (st.again) { st.again = false; setTimeout(push, 0); } }
+      finally { st.pulling = false; if (st.again) { st.again = false; pushLater(); } }
     });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
-  setInterval(() => { try { if (st.pendConflict && !busy()) { st.pendConflict = false; pull(); } else if (st.paused && !busy()) push(); } catch (e) {} }, 15000);
+  setInterval(() => { try { notice(); if (st.pendConflict && !busy()) { st.pendConflict = false; pull(); } else if (st.behind && !busy()) pull(); else if (st.paused && !busy()) push(); } catch (e) {} }, 15000);
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
@@ -187,10 +325,18 @@
     // 1
     let row; try { const { data, error } = await sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
     if (row) {
-      if (save.unsent && num(save.base) === num(row.sv)) { st.ready = true; setTimeout(push, 0); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
+      const v = judge(row, uid);   // [save-v2] a server copy older than this device's confirmed save (saved or unsent), malformed, or the same sv with other data
+      if (v.behind) {
+        if (v.kind === 'malformed' && !hasCareer(save) && !save.unsent) return { ok: false, why: 'bad version' };   // nothing here to protect: read again
+        if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) { return rebaseReset(row, gen, 'signin') ? { ok: true, how: 'rebased' } : { ok: true, how: 'behind' }; }
+        enterBehind(v.kind, v.server, gen, 'signin'); return { ok: true, how: 'behind' }; }
+      // verified (while behind: lineageOk). The state ends in one step below, when nothing is left to wait for [save-v3]
+      if (save.unsent && num(save.base) === num(row.sv)) { if (!legacyKeep(uid, row, gen, 'signin')) return { ok: true, how: 'behind' }; if (st.behind) leaveBehind('recovered'); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
       if (save.unsent || (hasCareer(save) && save.base == null && !same(save, row.data))) {   // progress here the server doesn't have: kept first [r1-1]
         if (!(await keepStable('behind at sign-in', num(row.sv), gen))) return { ok: false, why: 'keep', fatal: true }; }
       adopt(row.data, row.sv, 'signin', gen); return { ok: true, how: 'adopt' }; }
+    // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
+    if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
     // 2
     let mine; try { const { data, error } = await sb.rpc('tops_s3_mine'); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
     if (mine.status !== 'found' && mine.status !== 'none') return { ok: false, why: 'archive ' + mine.status };
@@ -207,6 +353,7 @@
     if (NET.user.id !== uid) throw STALE;
     let r; try { const { data, error } = await sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) }); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
+    if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
   function showFail(why) { st.why = why; try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
@@ -217,32 +364,91 @@
     L.setWho(who); save = repair(readSlot()) || blank(); return true;
   }
   netSignedIn = function (user, g) {
-    const gen = ++st.gen; if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT);   // anything still running for the old account is out of date now [r2-2]
+    const gen = ++st.gen; st.behind = null; st.rep = null; notice(); if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT);   // anything still running for the old account is out of date now [r2-2]
     return serial(async () => {
       const bootStale = () => g != null && NET.bootGen !== g; if (bootStale() || gen !== st.gen) return;
       if (st.inflight) { try { await st.inflight; } catch (e) {} }
       if (gen !== st.gen) return;
       if (!switchSlot(user.id)) { showFail('switch'); ev('s4_switch_blocked', {}); return; }
-      st.uid = user.id; NET.user = user; st.stopped = false; st.paused = false; st.pendConflict = false;
+      st.uid = user.id; NET.user = user; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
       try { const el = document.getElementById('login'); if (el) el.hidden = true; } catch (e) {}
       let r; try { r = await rollover(user.id, gen); } catch (e) { if (e === STALE) return; throw e; }
       if (gen !== st.gen || bootStale()) return;
+      if (r.ok && r.how !== 'behind' && r.how !== 'rebased' && st.behind) { leaveBehind('recovered'); if (save.unsent) pushLater(); }   // every check passed: the state ends here, in the same step that sets ready
       if (!r.ok) { showFail(r.why); if (!r.fatal) st.retryT = setTimeout(() => { if (NET.user && NET.user.id === user.id && gen === st.gen) netSignedIn(user); }, 15000); return; }
       st.ready = true; st.why = null; save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
-      showTitle();
+      showTitle(); notice();
     });
   };
   // signing out: back to the guest slot (the account's career stays in its own)
   const _nso = typeof netSignOut === 'function' ? netSignOut : null;
   if (_nso) netSignOut = async function () {
-    const gen = ++st.gen, wasReady = st.ready; if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(NET.pushT);
+    const gen = ++st.gen, wasReady = st.ready, wasBehind = st.behind; st.behind = null; notice(); if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(NET.pushT);
     const ok = await serial(async () => { if (st.inflight) { try { await st.inflight; } catch (e) {} } if (gen !== st.gen) return false;
       if (!switchSlot('guest')) { st.why = 'signout'; return false; } st.uid = null; return true; });
-    if (!ok) { if (gen === st.gen) st.ready = wasReady; say('Not signed out', 'This phone couldn’t keep your progress, so you’re still signed in. Free some space and try again.'); ev('s4_signout_blocked', {}); return; }
+    if (!ok) { if (gen === st.gen) { st.ready = wasReady; st.behind = wasBehind; notice(); } say('Not signed out', 'This phone couldn’t keep your progress, so you’re still signed in. Free some space and try again.'); ev('s4_signout_blocked', {}); return; }
     return _nso.apply(this, arguments); };
 
   // an explicit career reset (the title's "Start a new career"): the next save tells the server it's deliberate (sql: reset4 = the base)
-  if (typeof newCareer === 'function') { const _nc = newCareer; newCareer = function () { const r = _nc.apply(this, arguments); try { save.reset4 = num(save.base); } catch (e) {} return r; }; }
+  if (typeof newCareer === 'function') { const _nc = newCareer; newCareer = function () {
+    const was = st.behind, uid = st.uid;
+    // [save-v3] a new career while the server is behind replaces this one: it is stored first, and if it can't be, nothing happens
+    if (was && uid) { if (backupBehind(uid, clone(save)) === 'failed') { say('Cloud save on hold', 'This phone couldn’t store a backup of your career, so it wasn’t replaced. Free some space and try again.'); ev('s4_behind_reset_blocked', { where: 'newCareer' }); return; } }
+    const r = _nc.apply(this, arguments);
+    try { save.reset4 = num(save.base); writeLocal(); } catch (e) {}   // the game's own newCareer stored the save before this stamp existed: store it again, or a reload loses the reset
+    // while behind the base is NOT rebased from the old read (the server may have moved since): a fresh read decides, the new career waits, writes stay blocked
+    if (was && uid === st.uid) setTimeout(() => { try { pull(); } catch (e) {} }, 0);
+    return r; }; }
+
+  // ---------- the way out [save-v3]: keep this phone's career as the cloud save ----------
+  // fetch the server row now, store BOTH copies here (a copy that can't be stored stops everything), then one compare-and-set write on the sv just read.
+  // A conflict, a refusal or a lost connection leaves the state as it was. A missing row can't be recreated from here: the server's init only seeds a
+  // fresh career, so a missing row stays behind with the career safe and backed up.
+  function keepLocal() {
+    const gen0 = st.gen, uid0 = st.uid;
+    return serial(async () => {
+      if (!st.behind || gen0 !== st.gen || uid0 !== st.uid || !NET.user || NET.user.id !== uid0 || !NET.sb) return { ok: false, why: 'not behind' };
+      if (busy()) { say('After your match', 'Finish the match, then keep your local career.'); return { ok: false, why: 'busy' }; }
+      const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
+      try {
+        if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
+        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        const snap = clone(save), mark = st.edits, b1 = backupBehind(uid, snap), b2 = row && row.data ? backupBehind(uid, clone(row.data)) : 'dup';
+        if (b1 === 'failed' || b2 === 'failed') { ev('s4_keep_local', { ok: false, why: 'backup', b1, b2 }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
+        if (!row) { ev('s4_keep_local', { ok: false, why: 'missing' }); say('Cloud save still missing', 'Your career is kept and backed up on this phone. The cloud copy needs a restore.'); return { ok: false, why: 'missing' }; }
+        const rsv = svOf(row.sv); if (rsv == null) { ev('s4_keep_local', { ok: false, why: 'bad version' }); say('Nothing was replaced', 'The cloud save reads oddly. Try again later.'); return { ok: false, why: 'bad version' }; }
+        const put = Object.assign({}, snap, { base: rsv, owner: uid }); if (snap.reset4 != null) put.reset4 = rsv; else delete put.reset4;
+        const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: put }); if (error) throw error; chk(); const r = data || {};
+        if (r.ok && svOf(r.sv) != null) {
+          setConf(put, r.sv); if (save.reset4 != null && snap.reset4 != null) delete save.reset4;
+          save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now();
+          leaveBehind('keep local'); ev('s4_keep_local', { ok: true, sv: num(r.sv) }); say('Career kept', 'This phone’s career is now your cloud save.'); if (save.unsent) pushLater(); return { ok: true, sv: num(r.sv) }; }
+        if (r.err === 'stale') { enterBehind('unverified', svOf(r.sv), gen, 'keep'); say('Cloud save changed again', 'Nothing was replaced. Tap again to retry.'); return { ok: false, why: 'stale' }; }
+        ev('s4_keep_local', { ok: false, why: r.err || 'refused' }); say('Nothing was replaced', 'The cloud refused the save (' + (r.err || 'unknown') + ').'); return { ok: false, why: r.err || 'refused' };
+      } catch (e) { if (e === STALE) return { ok: false, why: 'account changed' }; ev('s4_keep_local', { ok: false, why: 'net' }); say('Nothing was replaced', 'Couldn’t reach the cloud. Try again.'); return { ok: false, why: 'net' }; }
+    });
+  }
+
+  // the other way out, only ever asked for behind a confirm: this phone's career is stored (and read back from storage) first, then the cloud row replaces it.
+  // Needs a row that exists and reads as a version; with no row there is nothing to use.
+  function useCloud() {
+    const gen0 = st.gen, uid0 = st.uid;
+    return serial(async () => {
+      if (!st.behind || gen0 !== st.gen || uid0 !== st.uid || !NET.user || NET.user.id !== uid0 || !NET.sb) return { ok: false, why: 'not behind' };
+      if (busy()) { say('After your match', 'Finish the match first.'); return { ok: false, why: 'busy' }; }
+      const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
+      try {
+        if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
+        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        if (!row || !row.data || svOf(row.sv) == null) { ev('s4_use_cloud', { ok: false, why: 'no usable row' }); say('Nothing was replaced', 'There is no readable cloud copy to use.'); return { ok: false, why: 'no row' }; }
+        const snap = clone(save), c0 = sig(JSON.parse(JSON.stringify(snap))), b1 = backupBehind(uid, snap), b2 = backupBehind(uid, clone(row.data));
+        const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup
+        if (b1 === 'failed' || b2 === 'failed' || !held) { ev('s4_use_cloud', { ok: false, why: 'backup' }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
+        if (sig(save) !== c0) { say('Nothing was replaced', 'Your career changed while saving the backup. Try again.'); return { ok: false, why: 'changed' }; }
+        adopt(row.data, row.sv, 'use cloud', gen); leaveBehind('use cloud'); ev('s4_use_cloud', { ok: true, sv: svOf(row.sv) }); say('Cloud copy in use', 'This phone’s career is kept in your backups.'); return { ok: true, sv: svOf(row.sv) };
+      } catch (e) { if (e === STALE) return { ok: false, why: 'account changed' }; ev('s4_use_cloud', { ok: false, why: 'net' }); say('Nothing was replaced', 'Couldn’t reach the cloud. Try again.'); return { ok: false, why: 'net' }; }
+    });
+  }
 
   // ---------- this device at load: repair a stampless career, start a local one only in an empty slot [r1-4] ----------
   if (!save.born4) {
@@ -254,9 +460,9 @@
     }
   }
 
-  window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, why: st.why, inflight: !!st.inflight }),
+  window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
     invalidate: () => { ++st.gen; st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
-    pushNow, pull, _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
-    conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'),
+    pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
+    conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
     guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
 })();
