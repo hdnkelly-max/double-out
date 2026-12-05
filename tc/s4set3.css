@@ -131,3 +131,9 @@
 .s4k3 .s4k3-t img{filter:grayscale(1) brightness(.24)}
 .s4k3 .s4k3-t:not(.won):not(.next) small{color:#a8957f}
 @media (max-width:370px){#rbApp .s4c3-fan{flex-basis:106px}#rbApp .s4c3-fan i{left:18px;width:64px;height:94px}}
+
+/* GROUP 2 · CARDS (ChatGPT audit 6 Dec: six dashed 'Not equipped' boxes dominated). Empty slots go quiet and short; slots with something on keep the weight. */
+html.menu2 #rbApp .s4c3-slot:not(.on){min-height:52px;border:1px solid rgba(255,255,255,.1);background:none;gap:2px}
+html.menu2 #rbApp .s4c3-slot:not(.on) b{font-size:17px;color:#c4c6cc}
+html.menu2 #rbApp .s4c3-slot:not(.on) small{color:#8d8f98}
+html.menu2 #rbApp .s4c3-tile{min-height:76px}
