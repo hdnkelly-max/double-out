@@ -153,3 +153,13 @@
 #rbApp .s4hh-tz .tr{position:absolute;box-sizing:border-box;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 #rbApp .s4hh-tz .pl{position:absolute;height:3.2%;border-radius:50%/60%;background:radial-gradient(ellipse at 50% 30%,#fff3cf,#e2b45a 55%,rgba(226,180,90,0) 72%);filter:blur(.6px)}
 #rbApp .s4hh-tz .more{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:20px;padding:0 3px;box-sizing:border-box;overflow:hidden;border-radius:999px;border:1px solid #f2d58a;background:rgba(14,15,18,.9);color:#fff6e0;font:800 8.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+
+/* HOME BAR FIXES (Hayden's phone, 6 Dec): the name column was squeezed to nothing (T.. / S..) by four buttons in one row. Row 1: the stage name (full) and the Free cleanup pill;
+   row 2: Upgrade / Outside / Homes share the width. The last card clears the nav with room to spare. */
+#rbApp .s4hh-strip{flex-wrap:wrap;row-gap:8px}
+#rbApp .s4hh-strip .pr{flex:1 1 0;min-width:0}
+#rbApp .s4hh-strip .bee{order:1;flex:none}
+#rbApp .s4hh-strip::after{content:'';order:2;flex:0 0 100%;height:0}
+#rbApp .s4hh-strip .rn,#rbApp .s4hh-strip .vw,#rbApp .s4hh-strip .vw.lb{order:3;flex:1 1 0;min-width:0;width:auto;justify-content:center;border-radius:999px;padding:0 10px}
+#rbApp .s4hh-strip .pr b{overflow:visible;text-overflow:clip;white-space:normal}
+#rbApp .s4hh{padding-bottom:28px}
