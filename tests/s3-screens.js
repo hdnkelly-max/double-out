@@ -36,7 +36,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await reload(); out.round2 = await look(); if (!out.round2.go) fail.push('next round not offered after a second reload');
   // 5 win the event out (Pub night, 8-player: QF, SF, F) → result sheet, then promotion if any; reload after OK shows nothing
   const r = await p.evaluate(() => { const k = career().circuit; k.bank = career().bank; let x; do { x = TOPS_CIRCUIT.result(k, true); } while (!x.done); career().bank = k.bank; career().tier = k.level; persist(); return x; });
-  await reload(); out.res = await look(); await shot('4_result'); if (!/winner/i.test(out.res.sheet)) fail.push('event won: no result sheet after reload: ' + out.res.sheet);
+  await reload(); await p.waitForFunction(() => /winner/i.test((document.querySelector('#s3Sheet .s3-sbox') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {}); /* the result sheet lands a beat after the loader lifts on a slow runner; the assertion below is unchanged */ out.res = await look(); await shot('4_result'); if (!/winner/i.test(out.res.sheet)) fail.push('event won: no result sheet after reload: ' + out.res.sheet);
   await tap('#s3Ok'); out.after = await look(); await shot('5_after');
   if (r.up && !/up to club/i.test(out.after.sheet)) fail.push('promotion moment missing: ' + out.after.sheet);
   if (r.up) await tap('#s3Ok');
