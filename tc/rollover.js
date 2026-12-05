@@ -255,6 +255,7 @@
   }
 
   window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, why: st.why, inflight: !!st.inflight }),
+    invalidate: () => { ++st.gen; st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
     pushNow, pull, _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
     conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'),
     guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
