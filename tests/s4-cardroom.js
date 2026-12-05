@@ -16,6 +16,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
     try {
       await p.goto(base + '?s4=1&homenew=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_HSLOT && window.TOPS_S4HOUSE, null, { timeout: 240000 }); await p.waitForTimeout(500);
       await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; career().bank = 3000; persist(); $('login').hidden = true; showHub(); }); await p.waitForTimeout(800);
+      const gone = () => p.waitForFunction(() => !document.querySelector('.s4cr'), null, { timeout: 5000 }).catch(() => {});   /* the room fades out for 170 ms: a slow runner needs longer than a fixed wait */
       const J = JSON.parse(fs.readFileSync(path.join(dir, 's3/s4home/cardroom/cardroom.json'), 'utf8')); const EM = await p.evaluate(() => TOPS_S4CR.CR);
       for (const id of ['shed', 'penthouse', 'lodge']) { const o = J.homes ? J.homes[id] : J[id], e = EM[id]; ['frames', 'binders', 'door'].forEach(k => { const a = (o.boxes || o)[k]; if (!a || a.some((v, i) => Math.abs(v - e[k][i]) > .0015)) fail.push(`${id}: embedded ${k} differs from cardroom.json`); }); }
       await p.evaluate(() => { const t = TC_API.st(); t.own = {}; TC_API.D.CARDS.slice(0, 20).forEach(c => { t.own[c.id || c[0]] = 1; }); persist(); });
@@ -39,9 +40,9 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
         if (!r.col || r.col.h < 44) fail.push(`${t}: no 44px 'Open your collection' button`);
         if (vp.width < 600 && r.cards[0].box.w < 40) fail.push(`${t}: cards too small on a phone (${r.cards[0].box.w.toFixed(0)}px wide)`);
         if (SH) await p.screenshot({ path: path.join(SH, `cardroom_${tag}_${id}.png`) });
-        await p.keyboard.press('Escape'); await p.waitForTimeout(400); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: Escape did not close`);
-        await p.evaluate(() => document.querySelector('#rbApp .s4hh-cr').click()); await p.waitForSelector('.s4cr [data-cr=door]'); await p.evaluate(() => document.querySelector('.s4cr [data-cr=door]').click()); await p.waitForTimeout(400); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: door did not close`);
-        await p.evaluate(() => document.querySelector('#rbApp .s4hh-cr').click()); await p.waitForSelector('.s4cr [data-cr=binders]'); await p.evaluate(() => document.querySelector('.s4cr .s4cr-hit[data-cr=binders]').click()); await p.waitForTimeout(900);
+        await p.keyboard.press('Escape'); await gone(); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: Escape did not close`);
+        await p.evaluate(() => document.querySelector('#rbApp .s4hh-cr').click()); await p.waitForSelector('.s4cr [data-cr=door]'); await p.evaluate(() => document.querySelector('.s4cr [data-cr=door]').click()); await gone(); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: door did not close`);
+        await p.evaluate(() => document.querySelector('#rbApp .s4hh-cr').click()); await p.waitForSelector('.s4cr [data-cr=binders]'); await p.evaluate(() => document.querySelector('.s4cr .s4cr-hit[data-cr=binders]').click()); await gone(); await p.waitForTimeout(600);
         if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: binders left the room open`); if (!await p.evaluate(() => !!document.querySelector('.tc-sheet,.tc-binder,[class*=binder]'))) fail.push(`${t}: binders did not open the collection`);
       }
     } catch (e) { fail.push(tag + ' threw: ' + (e && e.message || e).slice(0, 300)); }
