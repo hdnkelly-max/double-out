@@ -4,7 +4,7 @@
 # requires a successful push run of this workflow on the exact commit. Evidence lives in GitHub (job summaries), not in chats.
 #
 # Speed (19 Nov, 7/7 run 44457680977: 10.5 min = install 2.8 + tests 7.2 one after another):
-#  - the tests run in parallel jobs (4, then 10 from 6 Dec) (public repo: 4-core runners, no minute cost), packed by measured time, so the wall time is
+#  - the tests run in parallel jobs (4, then 12 from 6 Dec) (public repo: 4-core runners, no minute cost), packed by measured time, so the wall time is
 #    roughly the slowest test (s3-creator / s3-screens, ~130 s) rather than the sum;
 #  - each job runs in the Playwright image for the exact Playwright version the tests use, so Chromium and its system libraries are
 #    already there (no 2.8 min browser + apt install).
@@ -19,10 +19,10 @@ concurrency:
 permissions: { contents: read, statuses: write, actions: read }
 env:
   # measured seconds per test (CI runs 47563494878, 47565838778, 47566702394 on 6 Dec; reset parts estimated from their share); a test not listed
-  # counts as 60 s. Used only to balance the shards. DQ 6 Dec (Hayden approved): reset-a, reset-b and reset-c run as 2 + 2 + 3 parts (same cases), 10 shards.
-  TEST_SECS: "checkouts.js:1 asset-refs.js:1 regress.js:180 s3-welcome.js:28 s3-screens.js:230 s3-match.js:95 s3-creator.js:165 reset-b.js:300 reset-b1.js:120 reset-b2.js:170 reset-a1.js:160 reset-a2.js:160 reset-c1.js:150 reset-c2.js:160 reset-c3.js:160 reset-a.js:300 reset-c.js:390"
+  # counts as 60 s. Used only to balance the shards. DQ 6 Dec (Hayden approved): reset-a, reset-b and reset-c run as 2 + 2 + 3 parts (same cases), 12 shards.
+  TEST_SECS: "checkouts.js:1 asset-refs.js:1 regress.js:180 s3-welcome.js:28 s3-screens.js:230 s3-match.js:95 s3-creator.js:165 reset-b.js:300 reset-b1.js:200 reset-b2.js:170 reset-a1.js:160 reset-a2.js:160 reset-c1.js:150 reset-c2.js:160 reset-c3.js:160 reset-a.js:300 reset-c.js:390"
   FAST: "checkouts.js regress.js asset-refs.js s3-welcome.js s3-screens.js s3-match.js s3-creator.js reset-a1.js reset-a2.js reset-b1.js reset-b2.js reset-c1.js reset-c2.js reset-c3.js"
-  SHARDS: 10
+  SHARDS: 12
 jobs:
   pick:
     runs-on: ubuntu-latest
