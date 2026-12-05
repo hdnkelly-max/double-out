@@ -26,10 +26,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     // flag on (same page: the flag is read at load, so reload with it)
     await boot(base + '?s4=1&homenew=1'); await home();
     out.on0 = await p.evaluate(() => ({ hm: !!document.querySelector('[data-hh="homes"]'), home: document.querySelector('.s4hh').dataset.home, cr: !!document.querySelector('.s4hh-cr'), out: !!document.querySelector('.s4hh-strip [data-hh="ext"]') }));
-    if (!out.on0.hm || out.on0.home !== 'shack' || out.on0.cr || !out.on0.out) fail.push('flag on, no pick: the ladder room with a Homes button ' + JSON.stringify(out.on0));
-    await p.click('[data-hh="homes"]'); await p.waitForSelector('.s4hh-hrow', { timeout: 5000 }); out.rows = await p.evaluate(() => [...document.querySelectorAll('.s4hh-hrow')].map(r => r.dataset.nh));
-    if (JSON.stringify(out.rows) !== '["","shed","penthouse","lodge"]') fail.push('home choices ' + JSON.stringify(out.rows));
-    await p.click('.s4hh-hrow[data-nh="penthouse"]'); await p.waitForFunction(() => { const h = document.querySelector('#rbApp .s4hh'); return h && h.dataset.home === 'penthouse' && document.querySelector('#rbApp .s4hh-pl').complete; }, null, { timeout: 20000 }); await p.waitForTimeout(2500);
+    if (out.on0.hm || out.on0.home !== 'shed' || !out.on0.cr) fail.push('flag on, no pick: the Tui shed (the default new home), and NO Homes button ' + JSON.stringify(out.on0));
+    out.rows = null;
+
+    await p.evaluate(() => { TOPS_HOME.setAlt(career(), 'penthouse'); persist(); }); await home(); await p.waitForFunction(() => { const h = document.querySelector('#rbApp .s4hh'); return h && h.dataset.home === 'penthouse' && document.querySelector('#rbApp .s4hh-pl').complete; }, null, { timeout: 20000 }); await p.waitForTimeout(2500);
     out.on = await p.evaluate(async () => { const R = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(), A = document.querySelector('.s4hh-cr'), a = A && A.getBoundingClientRect();
       const mk = [...document.querySelectorAll('.s4hh-mk')].map(m => m.getBoundingClientRect()).every(q => q.left >= R.left - 1 && q.right <= R.right + 1 && q.top >= R.top - 1 && q.bottom <= R.bottom + 1);
       let hit = 0; const o = TC_API.binder; TC_API.binder = () => { hit++; }; if (A) { const e = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2); (e && e.closest('[data-hh]') || A).click(); await new Promise(r => setTimeout(r, 300)); } TC_API.binder = o;
@@ -44,9 +44,17 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (!out.on.tz || out.on.tz.w < 60 || out.on.tz.h < 100) fail.push('the trophy zone is a big rectangle ' + JSON.stringify(out.on.tz));
     // reload: the pick survives
     await boot(base + '?s4=1&homenew=1'); await home(); out.re = await p.evaluate(() => document.querySelector('#rbApp .s4hh').dataset.home); if (out.re !== 'penthouse') fail.push('the pick survives a reload ' + out.re);
-    // back to your stage: the ladder's own room
-    await p.click('[data-hh="homes"]'); await p.waitForSelector('.s4hh-hrow'); await p.click('.s4hh-hrow[data-nh=""]'); await p.waitForTimeout(1500); out.back = await p.evaluate(() => ({ home: document.querySelector('#rbApp .s4hh').dataset.home, cr: !!document.querySelector('.s4hh-cr'), saved: career().home.alt || null }));
-    if (out.back.home !== 'shack' || out.back.cr || out.back.saved) fail.push('back to the ladder room ' + JSON.stringify(out.back));
+    // the sponsor's move-in offer (no switcher): level 0 = no offer; level 2 from the shed = the Lodge offer; Not yet changes nothing; Move in moves one way; level 4 = the Penthouse offer
+    await p.evaluate(() => { TOPS_HOME.setAlt(career(), null); career().circuit = career().circuit || {}; career().circuit.level = 0; persist(); }); await boot(base + '?s4=1'); await home(); await p.waitForTimeout(2500); out.o0 = await p.evaluate(() => !!document.querySelector('.s4hh-sh') );
+    if (out.o0) fail.push('an offer appeared at tour level 0');
+    await p.evaluate(() => { career().circuit.level = 2; persist(); }); await boot(base + '?s4=1'); await home(); await p.waitForSelector('.s4hh-sh [data-ok]', { timeout: 8000 }).catch(() => fail.push('no Lodge offer at tour level 2'));
+    out.o2 = await p.evaluate(() => { const d = document.querySelector('.s4hh-sh'); return d && d.innerText; }); if (!/Lodge/.test(out.o2 || '')) fail.push('the level-2 offer is not the Lodge: ' + out.o2);
+    await p.evaluate(() => document.querySelector('.s4hh-sh [data-x]').click()); await p.waitForTimeout(400); if (await p.evaluate(() => career().home && career().home.alt)) fail.push('Not yet moved the player');
+    await boot(base + '?s4=1'); await home(); await p.waitForSelector('.s4hh-sh [data-ok]', { timeout: 8000 }).catch(() => fail.push('Not yet did not ask again next visit')); await p.evaluate(() => document.querySelector('.s4hh-sh [data-ok]').click()); await p.waitForTimeout(1500);
+    out.moved = await p.evaluate(() => ({ home: document.querySelector('#rbApp .s4hh').dataset.home, saved: career().home.alt, hm: !!document.querySelector('[data-hh="homes"]'), bee: !!document.querySelector('.s4hh-strip .bee'), stage: /Stage \d/.test(document.querySelector('.s4hh-strip').innerText) })); if (out.moved.home !== 'lodge' || out.moved.saved !== 'lodge' || out.moved.hm || out.moved.stage) fail.push('Move in: ' + JSON.stringify(out.moved));
+    await p.evaluate(() => { career().circuit.level = 4; persist(); }); await boot(base + '?s4=1'); await home(); await p.waitForSelector('.s4hh-sh [data-ok]', { timeout: 8000 }).catch(() => fail.push('no Penthouse offer at tour level 4')); out.o4 = await p.evaluate(() => { const d = document.querySelector('.s4hh-sh'); return d && d.innerText; }); if (!/Penthouse/.test(out.o4 || '')) fail.push('the level-4 offer is not the Penthouse: ' + out.o4);
+    await p.evaluate(() => document.querySelector('.s4hh-sh [data-ok]').click()); await p.waitForTimeout(1500); out.back = await p.evaluate(() => ({ home: document.querySelector('#rbApp .s4hh').dataset.home }));
+    if (out.back.home !== 'penthouse') fail.push('Penthouse offer did not move in ' + JSON.stringify(out.back));
   } catch (e) { fail.push('threw: ' + (e && e.message || e).slice(0, 300)); }
   if (pe.length) fail.push('page errors ' + JSON.stringify(pe.slice(0, 3)));
   console.log(JSON.stringify(out)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS: new homes on the hub: off by default; Homes picks the Penthouse; frames, trophy zone and Card Room arrow draw and work at 390 x 844; the pick survives a reload');
