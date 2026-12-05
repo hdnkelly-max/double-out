@@ -1,0 +1,72 @@
+/* TOPS Season 4 · CUSTOMISE SHEET FOR THE NEW ROOMS (Experience, 6 Dec; Producer: 'pick, buy and equip from the catalogue, tints and glows first').
+   Behind ?homenew=1 only: inside a new home (Tui shed, Penthouse, Lodge) the Furnish tab of the house sheet (tc/s4homeslots.js) shows THIS body
+   instead of the legacy kit groups. Same sheet, same buy / equip / reset rules (Career's TOPS_HOME.buyCosmetic / equipCosmetic / resetCosmetic, the
+   tour-money reserve), same tap-to-try: the items are Career's catalogue 2 (tc/homecat2.js), drawn by Engine's tc/s4homefx.js.
+   Only what Engine draws is offered: tints on wall, floor, rug, oche, trophy backdrop and name plates; every glow (trophy lighting, spotlight,
+   ceiling cove). Sprite and unit items stay out of the sheet until Director's art lands. Cosmetic only: nothing here is read by the throw. */
+(function (root) {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const S4H = () => root.TOPS_S4HOUSE || null, FX = () => root.TOPS_S4FX || null;
+  const homeId = () => { try { const H = S4H(); return H && H.nh ? H.nh() : null; } catch (e) { return null; } };
+  const on = () => !!homeId();
+  const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
+  const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight']]]];
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && x.enabled !== false && x.area === 'room' && (x.homes || []).includes(id) && (x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };
+  const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
+  // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
+  function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
+  /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
+  function swatch(it) {
+    const GL = FX() && FX().GL && FX().GL[it.id];
+    if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
+    const c = (it.rgb || [120, 116, 108]).join(','), k = it.slot;
+    return `<i class="sw nht nht-${esc(k)}" style="--c:rgb(${c});background:rgb(${c})"><b></b></i>`;
+  }
+  const ownSw = `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>`;
+  const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
+    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.' };
+  function body(c) {
+    const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
+    const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
+    const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
+    return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
+      <div class="hs-ac">${c.action()}</div>`;
+  }
+  // the try-on: redraw this home's fit-out layer with the previewed item in place of what is equipped (tc/s4homefx.js layers(id, T, prev))
+  function redraw(st, h, prev) {
+    const id = homeId(); if (!id || h.dataset.home !== id || !FX()) return false;
+    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
+    const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
+    if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
+    return true; }
+  /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
+  function band(sl) {
+    const id = homeId(), F = FX() && FX().FX && FX().FX[id]; let T = null; try { T = S4H().tz(id); } catch (e) {} if (!F) return null;
+    const mid = r => (r[0] + r[2]) / 2, inner = T && T.boxes && T.boxes.inner;
+    if (sl === 'floor') return { y: [F.fj, 1], x: .5 };
+    if (sl === 'rug') return { y: [F.rug[1] - .06, F.rug[3] + .02], x: mid(F.rug) };
+    if (sl === 'oche') return { y: [F.oche[1] - .1, F.oche[3] + .05], x: mid(F.oche) };
+    if (sl === 'wall') return { y: [.06, F.fj], x: mid(F.board) };
+    if (sl === 'ceil') return { y: [0, .3], x: .5 };
+    if (/^tro_/.test(sl) && inner) return { y: [inner[1] - .03, inner[3] + .03], x: mid(inner) };
+    return null; }
+  const css = `#rbApp .s4hs-sh .nhg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;padding:3px;border-radius:12px;background:#0f1013;border:1px solid rgba(255,255,255,.08)}
+    #rbApp .s4hs-sh .nhg button{min-height:40px;border-radius:9px;font:700 13px/1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#a3a6ad;background:transparent;border:0}
+    #rbApp .s4hs-sh .nhg button[aria-selected="true"]{background:#f1f2f4;color:#101114}
+    #rbApp .s4hs-sh .nhs .sl{display:contents}
+    #rbApp .s4hs-sh.nh .tb [data-tb="rp"],#rbApp .s4hs-sh.nh .tb [data-tb="rv"],#rbApp .s4hs-sh.nh .hs-phs{display:none}
+    #rbApp .s4hs-sh .hs-tl .sw.nht,#rbApp .s4hs-sh .hs-tl .sw.nhg{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+    #rbApp .s4hs-sh .hs-tl .sw.nhg{background:#14151a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+    #rbApp .s4hs-sh .hs-tl .sw.nhg b{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(var(--g),.95) 0,rgba(var(--g),.55) 38%,rgba(var(--g),0) 74%)}
+    #rbApp .s4hs-sh .hs-tl .sw.nht b{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.28))}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-floor b{background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 9px),linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.25))}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-rug{border-radius:50%/36%}#rbApp .s4hs-sh .hs-tl .sw.nht-rug b{border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22)}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-tro_plate{height:20px;margin:9px 0;border-radius:3px}#rbApp .s4hs-sh .hs-tl .sw.nht-oche{height:12px;margin:13px 0;border-radius:2px}`;
+  try { if (typeof document !== 'undefined' && !document.getElementById('s4czCss')) { const s = document.createElement('style'); s.id = 's4czCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
+  const API = { on, groups, body, redraw, band, itemsOf, swatch };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_NHCZ = API;
+})(typeof window !== 'undefined' ? window : globalThis);

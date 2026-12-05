@@ -22,8 +22,10 @@
   /* an SVG path for a rect with holes (evenodd): the tints cover a region of the plate but leave the board, the cards, the door ... as the artist drew them */
   const rp = (r, o) => { const [x0, y0, x1, y1] = r.map(v => +(v * 100).toFixed(3)); return `M${x0} ${y0}H${x1}V${y1}H${x0}Z`; };
   const grow = (r, g) => [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
+  /* a round hole (the dartboard): an ellipse inside the box, so the wall tint hugs the board and leaves no square patch of the old wall */
+  const ep = r => { const cx = +((r[0] + r[2]) * 50).toFixed(3), cy = +((r[1] + r[3]) * 50).toFixed(3), rx = +((r[2] - r[0]) * 50).toFixed(3), ry = +((r[3] - r[1]) * 50).toFixed(3); return `M${(cx - rx).toFixed(3)} ${cy}a${rx} ${ry} 0 1 0 ${(rx * 2).toFixed(3)} 0a${rx} ${ry} 0 1 0 ${(-rx * 2).toFixed(3)} 0Z`; };
   function tint(f, x, rect, holes, blend, op) { const c = x.rgb || [120, 116, 108], dark = lum(c) < 70, bl = blend || (dark ? 'multiply' : 'color'), o = op != null ? op : dark ? .5 : .55;
-    return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => rp(h)).join('')}"/></svg>`; }
+    return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => h.e ? ep(h.e) : rp(h)).join('')}"/></svg>`; }
   function glow(f, x, T) { const g = GL[x.id]; if (!g) return ''; const c = g.c.join(','), I = T && T.boxes && T.boxes.inner, R = (T && T.boxes && T.boxes.rows) || [], S = (T && T.slots) || [];
     const B = (l, t, w, h, bg, ex) => `<i class="s4fx s4fx-g${g.pulse ? ' pulse' : ''}${ex ? ' ' + ex : ''}" data-fx="${esc(x.id)}" aria-hidden="true" style="left:${P(l)}%;top:${P(t)}%;width:${P(w)}%;height:${P(h)}%;background:${bg}"></i>`;
     const rgba = a => `rgba(${c},${Math.min(.9, a * 1.8).toFixed(3)})`; let h = '';
@@ -40,12 +42,12 @@
     return h; }
   /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
      trophies, the cards and the markers (so a light never covers what it lights) */
-  function layers(id, T) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
-    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && H.on(c, x.slot) === x.id); } catch (e) { return ''; }
+  function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
     on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
-      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), hole(f.board), hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
+      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'color', .5);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
       else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
