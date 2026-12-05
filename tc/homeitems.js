@@ -83,6 +83,18 @@
       ['xs_asis', 'Nothing up', 0, 0], ['xs_sign', 'Hand-painted sign', 25, 0], ['xs_flag', 'Flag on a pole', 60, 1], ['xs_bunting', 'Bunting', 120, 1], ['xs_lamp', 'Garden lamp post', 400, 2],
       ['xs_neon', 'Neon TOPS sign', 2250, 4, false, 'statement'] ] },
   ];
+  /* CATALOGUE 2 (Career, 5 Dec; tc/homecat2.js): the Shed / Penthouse / Lodge fit-out, 29 more categories for the dart and trophy room and the
+     Card Room. Appended here so buy / equip / reset / view / the reserve rule / old-save normalisation all apply unchanged. Each category gets an
+     included default ('the room's own', no key in the save). An item with `homes` shows and buys only in those rooms (c.home.alt, set by the hub's
+     room pick); with no alt (the old ladder rooms) none of them show, so the old rooms are exactly as they were. All start with art: false. */
+  const X2 = (() => { try { return root.TOPS_HOMECAT2 || (typeof require === 'function' ? require('./homecat2.js') : null); } catch (e) { return null; } })();
+  const XT = {};
+  const TONE = [[/black|noir|onyx|graphite|charcoal|iron|steel/, [38, 38, 42]], [/slate|concrete|grey|smoked|alu|mirror/, [92, 98, 104]], [/marble|white|pale|lime|gallery|sheer/, [226, 222, 214]], [/oak|rimu|rātā|walnut|timber|pine|ply|plank|board|crate|rafter|beam|parquet|herring|burl|wood/, [150, 106, 66]],
+    [/tui|navy|royal|blue|sky|ocean/, [46, 78, 140]], [/green|baize|felt|forest|sage|fern/, [58, 96, 70]], [/red|tavern|tour|tartan|velvet|brick|terra/, [138, 48, 42]], [/gold|brass|gilt|copper|amber/, [200, 160, 78]], [/cork|jute|hide|leather|suede|canvas|cow|persian|wool|silk/, [168, 132, 96]], [/tape|chalk|enamel|tin/, [190, 190, 184]]];
+  const toneOf = n => { const k = String(n).toLowerCase(); for (const [re, rgb] of TONE) if (re.test(k)) return rgb; return [120, 116, 108]; };
+  // a slot the old catalogue already has (rug, oche, surround, cards) keeps its own included default; a new slot gets 'the room's own'
+  if (X2) { const have = new Set(CATS.map(C => C.slot)); X2.CATS.forEach(C => { const shared = have.has(C.slot); have.add(C.slot);
+    CATS.push({ cat: C.cat, n: C.n, slot: C.slot, area: C.area, anchor: C.anchor, items: (shared ? [] : [[C.slot + '_own', 'The room’s own', 0, 0]]).concat(C.items.map(i => { XT[i.id] = { homes: i.homes, render: i.render, size: i.size, area: C.area, anchor: C.anchor, rgb: i.render === 't' ? toneOf(i.name) : null }; return shared ? [i.id, i.name, i.price, i.stage, false, 'x2'] : [i.id, i.name, i.price, i.stage]; })) }); }); }
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
      [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
      the name (Producer 30 Nov: use the art's name). Paints are colours from Director's slots.json, drawn with Director's wall shader. */
@@ -112,8 +124,8 @@
     xo_chilly: ['porch', 'po_chilly'], xo_bbq: ['porch', 'po_bbq'], xo_firepit: ['porch', 'po_firepit'], xi_spots: ['lights', 'lt_spots'], xi_facade: ['lights', 'lt_facade'], xs_neon: ['feature', 'ft_neon'] };
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
-  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = i === 0 || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : null, paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null });
+  CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = (i === 0 && kind !== 'x2') || kind === 'default', k = KIT[id], pt = PAINT[id];
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -138,9 +150,12 @@
     ITEMS.forEach(x => { if (x.comes && t >= x.minStage && !h.owned.includes(x.id)) h.owned.push(x.id); });   // comes with the stage
     setPrize(c, h);
     return h; }
+  const NEWH = ['shed', 'penthouse', 'lodge'], altIn = h => (NEWH.indexOf(h.alt) >= 0 ? h.alt : null);
+  // an item with `homes` belongs to those new rooms only (no room picked = the old ladder rooms: none of them); every other item is for every room
+  const inHome = (h, x) => !x.homes || (altIn(h) != null && x.homes.indexOf(altIn(h)) >= 0);
   const owns = (h, x) => x.included || h.owned.includes(x.id);
   const put = (h, x) => { if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
-  const on = (h, s) => { const id = h.equipped[s]; return id != null && BY[id] ? id : DEFAULT[s]; };   // what's on a slot (an unknown id shows the stage's own)
+  const on = (h, s) => { const id = h.equipped[s]; return id != null && BY[id] && inHome(h, BY[id]) ? id : DEFAULT[s]; };   // what's on a slot (an unknown id shows the stage's own)
   // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
   // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
   function setPrize(c, h) { try { const C4 = root.TC_CARDS4 || (typeof TC_CARDS4 !== 'undefined' ? TC_CARDS4 : null); if (!C4 || !C4.houseSet || h.owned.includes('wd_setcard')) return;
@@ -156,6 +171,7 @@
   // buy: once, forever; equips it; keeps the tour reserve (and tonight's entry: opt.tonight from the house hub). A second tap on an item you
   // own charges nothing (it equips). Never by career level, only by house stage.
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
+    if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
     if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
@@ -176,7 +192,7 @@
     return { ok: true, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
-  function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
+  function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
     put(h, x); return { ok: true, equipped: x.id }; }
   // reset: the stage's own look on a slot (the hub's 'room's own' tile)
   function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; delete h.equipped[slot]; return { ok: true }; }
@@ -185,9 +201,9 @@
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
-      items: C.items.map(([id]) => BY[id]).filter(x => ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
-          fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })) }; }
+          fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })).filter(cc => !/^x_/.test(cc.cat) || cc.items.length > 1) }; }   // catalogue 2: a category with nothing but 'the room's own' (no item for this room) is not shown
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
   const scene = c => { const h = stateOf(c); return Object.fromEntries(ALLSLOTS.map(s => { const x = BY[on(h, s)]; return [s, (x && hasArt(x) ? x : BY[DEFAULT[s]]).asset]; })); };   // art pulled: the default shows, ownership kept
   // a reward item (a card set's prize): owned for free, once; never sold
@@ -197,11 +213,12 @@
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes }));
+    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
-  const API = { CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
+  const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
+  const API = { gen2, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
     if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }

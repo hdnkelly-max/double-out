@@ -6,7 +6,7 @@
 //   (JSON) keeps everything; junk in the save is cleaned, unknown ids kept but never equipped; cosmetic only (no stat words in the data)
 // usage: node tests/s4-homeitems.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
-const C = require(path.join(dir, 'tc/circuit.js')), HM = require(path.join(dir, 'tc/home.js')), I = require(path.join(dir, 'tc/homeitems.js')); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
+const C = require(path.join(dir, 'tc/circuit.js')), HM = require(path.join(dir, 'tc/home.js')), I0 = require(path.join(dir, 'tc/homeitems.js')), I = I0.legacy(); C.setS4(true); HM.useCircuit(C); I.useHome(HM);
 const f = [], ok = (c, m, d) => { if (!c) f.push(m + ' ' + JSON.stringify(d === undefined ? '' : d).slice(0, 400)); };
 // data
 const BAND = [[10, 60], [50, 250], [150, 750], [500, 3000], [1500, 8000], [5000, 25000], [15000, 100000]];   // spending bands by stage
@@ -52,7 +52,7 @@ I.useHome(HM); c.bank = NaN; r = I.buy(c, 'pl_cactus'); ok(!r.ok && !c.home.owne
 c = car(500); I.buy(c, 'pl_pothos'); I.setArt(['pl_pothos'], false); ok(I.scene(c).plant_shelf === I.BY.pl_noshelf.asset && c.home.owned.includes('pl_pothos') && I.on(c, 'plant_shelf') === 'pl_pothos', 'art pulled: the default shows, ownership and the choice kept'); I.setArt(['pl_pothos']);
 const junk = { bank: 0, circuit: C.newCareer({}), home: { tier: 9, owned: ['db_fresh', 'db_fresh', 7, null, 'zz_future'], equipped: { board: 'db_gold', light: 'db_fresh', floor: 'ru_mat', walls: 5 } } }; I.stateOf(junk);
 ok(junk.home.tier === 0 && junk.home.owned.join() === 'db_fresh,zz_future' && I.on(junk, 'board') === 'db_pub' && I.on(junk, 'light') === 'li_bulb' && I.on(junk, 'rug') === 'ru_bare' && I.on(junk, 'paint') === 'pa_bare' && JSON.stringify(junk.home.equipped) === '{}', 'junk cleaned: dupes gone, unknown owned ids kept, unowned/mis-slotted/garbage equips removed (= the stage\'s own)', junk.home);
-const sc = I.scene(c); ok(Object.keys(sc).length === 22 && sc.plant_shelf === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);
+const sc = I.scene(c); ok(Object.keys(sc).filter(k => I.ALLSLOTS.includes(k)).length === 22 && sc.plant_shelf === 's4/home/items/pl_pothos.webp', 'scene(): one asset per slot', sc);
 // the economy: what a whole set costs vs the ladder
 const total = I.ITEMS.reduce((a, x) => a + x.price, 0), stages = HM.HOMES.reduce((a, x) => a + x.price, 0); console.error('catalogue total $' + total + ' vs renovation stages $' + stages);
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: house items: 10 categories x 6+ and 2 statement slots (defaults included), prices in their stage bands, choices from the shack in every category, cosmetic only; bought once (no double charge), equip free, stage-gated not level-gated, tour reserve + tonight kept, hidden until art, kept across renovation and a cloud round trip, old and junk saves migrated');
