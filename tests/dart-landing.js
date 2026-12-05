@@ -86,6 +86,32 @@ async function run(lab,x,y,dur){
 /* real match flight length (380 ms) on a virtual 16 ms clock: 24 frames per throw on any runner */
 for(const [i,[l,x,y]] of grid.entries()){if(quick&&i%4)continue;await run(l,x,y,FLY_MS);}
 for(const [l,x,y] of slow)await run(l,x,y,2400);
+/* IRREGULAR CLOCK: mixed 16/33/50/100 ms frames, a 500 ms stall before landing, a 2000 ms background pause. done() fires once, every value stays finite,
+   the handoff to the stuck dart is still 0 mm / 0 deg, and the bed flash count returns to 0 (after expiry, and at once after clearDarts). */
+const irr=[['mixed',[16,33,50,100,16,16,33,50,100,16,33,50,100,16,33,50,100,16,33,50,100,16,33,50,100],166,90,0],['stall500',[16,16,33,16,50,500],103,90,0],['pause2000',[16,33,2000],0,0,0],['stall+teardown',[16,33,50,500],166,90,1]];
+for(const [lab,seq,rr,ang,td] of irr){
+ const x=rr?pol(rr,ang)[0]:0,y=rr?pol(rr,ang)[1]:0;
+ const r=await p.evaluate(([x,y,seq,td])=>new Promise(res=>{const C=window.__vc,R=window.__rec;S.boNext=false;S.aiBo=false;R.dart=null;R.steps=[];R.flash=null;R.t0=performance.now();R.dur=380;R.on=true;
+  let dn=0,out={doneCount:0,peak:0};
+  V.fly(V.handWorld(),x,y,0,380,.05,()=>{dn++;if(dn>1)return;const st=V.stuck[V.stuck.length-1];const dd=st.children[0];st.updateWorldMatrix(true,true);const q=new THREE.Quaternion();dd.getWorldQuaternion(q);const tip=new THREE.Vector3(0,0,dd.userData.tipZ||-.07).applyMatrix4(dd.matrixWorld);R.on=false;out.stuckQ=q.toArray();out.tip=[tip.x*1000,(1.73-tip.y)*1000];out.afterDone=V._qa.darts().beds;});
+  (async()=>{let i=0;const step=async dt=>{C.t+=dt;const q=C.q;C.q=[];for(const cb of q)cb(C.t);await Promise.resolve();out.peak=Math.max(out.peak,V._qa.darts().beds);};
+   for(;i<seq.length&&!dn;i++)await step(seq[i]);for(let j=0;j<40&&!dn;j++)await step(16);
+   await new Promise(r=>setTimeout(r,30));
+   if(td){out.tdBefore=V._qa.darts().beds;V.clearDarts();out.tdAfter=V._qa.darts().beds;}
+   else{for(let j=0;j<80;j++)await step(16);out.endBeds=V._qa.darts().beds;V.clearDarts();}
+   out.doneCount=dn;out.steps=R.steps.map(s=>({tip:s.tip,q:s.q.toArray()}));out.lastQ=R.steps.length?R.steps[R.steps.length-1].q.toArray():null;res(out);})();}),[x,y,seq,td]);
+ const fin=v=>Array.isArray(v)?v.every(fin):Number.isFinite(v);
+ if(r.doneCount!==1)fails.push('irregular '+lab+': done() fired '+r.doneCount+' times');
+ if(!r.stuckQ||!fin(r.stuckQ)||!fin(r.tip))fails.push('irregular '+lab+': non-finite stuck pose');
+ else{if(!r.steps.length||!r.steps.every(s=>s.tip&&fin(s.tip)&&fin(s.q)))fails.push('irregular '+lab+': non-finite airborne value');
+  else{const lt=r.steps[r.steps.length-1];const hT=Math.hypot(lt.tip[0]-r.tip[0],lt.tip[1]-r.tip[1]);const dot=Math.abs(r.lastQ[0]*r.stuckQ[0]+r.lastQ[1]*r.stuckQ[1]+r.lastQ[2]*r.stuckQ[2]+r.lastQ[3]*r.stuckQ[3]);const dg=2*Math.acos(Math.min(1,dot))*180/Math.PI;
+   if(!(hT<=TIP_MM))fails.push('irregular '+lab+': handoff tip snap '+hT.toFixed(3)+' mm');if(!(dg<=POSE_DEG))fails.push('irregular '+lab+': handoff pose snap '+dg.toFixed(3)+' deg');
+   if(!(Math.hypot(r.tip[0]-x,r.tip[1]-y)<=TIP_MM))fails.push('irregular '+lab+': stuck tip off the board point');}}
+ if(r.peak<1)fails.push('irregular '+lab+': no bed flash drawn');
+ if(td){if(r.tdAfter!==0)fails.push('irregular '+lab+': '+r.tdAfter+' bed flashes left after clearDarts');}
+ else if(r.endBeds!==0)fails.push('irregular '+lab+': '+r.endBeds+' bed flashes left after expiry');
+ console.log('irregular',lab,JSON.stringify({done:r.doneCount,peakBeds:r.peak,endBeds:r.endBeds,tdAfter:r.tdAfter}));
+}
 if(n&&checked/n<.9)fails.push('only '+checked+' of '+n+' throws were continuity-checked (need >= 90%)');
 if(pe.length)fails.push('page errors: '+pe.slice(0,2).join(' | '));
 const mx=k=>Math.max(...res.filter(r=>r[k]!==undefined).map(r=>r[k]));
