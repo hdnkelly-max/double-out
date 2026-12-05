@@ -121,14 +121,19 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
        from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:row.data,sv:row.sv}:null,error:null})})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
      Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);
      if(!TOPS_S4SAVE.active())return {noS4:true,state:TOPS_S4SAVE.state()};
-     for(let i=0;i<30&&save.unsent;i++){try{await TOPS_S4SAVE.pushNow();}catch(e){}await wait(100);}
+     /* CI-STABILITY 5 Dec: the save layer must be at rest before the copies are planted. 'unsent' alone wasn't enough: a push already in flight, or
+        the hub's own 2.5 s cloudPush timer (0.5 s at this test's 0.2x clock), landed after base0 was read, wrote the stub row over the planted
+        older copy and moved save.base (CI: base0 5 and 6, 'kept':false). Now: real-clock polls until no push is unsent or in flight three times
+        running, then the pending timer is cleared. The checks below are unchanged. */
+     const rwait=ms=>new Promise(r=>(window.__st0||setTimeout)(r,ms));
+     {let calm=0;for(let i=0;i<100&&calm<3;i++){const s=TOPS_S4SAVE.state();if(s.unsent||s.inflight){calm=0;try{await TOPS_S4SAVE.pushNow();}catch(e){}}else calm++;await rwait(300);}clearTimeout(NET.pushT);}
      const base0=save.base|0,c0=JSON.stringify(career());
      /* an older server copy (sv below this device's confirmed base, different career): pull must keep this device's save */
      const old=JSON.parse(JSON.stringify(row.data));old.career=Object.assign({},old.career,{bank:-777});row.data=old;row.sv=base0-1;
      await TOPS_S4SAVE.pull();await wait(300);const kept=JSON.stringify(career())===c0&&(save.base|0)===base0;
      /* a newer one (another device): adopted */
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
-     let adopted=false;for(let i=0;i<10&&!adopted;i++){await TOPS_S4SAVE.pull();await wait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
+     let adopted=false;for(let i=0;i<20&&!adopted;i++){await TOPS_S4SAVE.pull();await rwait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
      return {kept,adopted,base0,s4:true};});
      if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
