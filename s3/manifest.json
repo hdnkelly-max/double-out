@@ -621,7 +621,9 @@
   "s3/town/art/home/home_int_penthouse.hot.json",
   "s3/town/art/home/home_int_lodge.webp",
   "s3/town/art/home/home_int_lodge.hot.json",
-  "s3/town/art/home/home_new.json"
+  "s3/town/art/home/home_new.json",
+  "s3/town/art/home/home_char_relaxed.webp",
+  "s3/town/art/home/home_char_point.webp"
  ],
  "optional": [
   "s3/pros/pros.json"

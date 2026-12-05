@@ -107,7 +107,16 @@
     5: [[1.381, 1.011, .608], .82, [1.386, 1.136, .477], .16, [1.848, .882, .27]], 6: [[1.22, 1.005, .774], 1.035, [1.354, 1.075, .571], .28, [1.539, .955, .506]],
     7: [[1.374, 1.026, .601], .82, [1.376, 1.147, .477], .16, [1.674, .932, .395]] };
   const HPOSES = ['beer', 'cuppa']; let POSE = null; const FIGC = new Map();
-  function homeFig(tier, inside) { let s = null; const look = save.look, nm = save.name || 'You', lv = career().tier | 0;
+  /* ?homenew=1: the player in a new home is the Tripo character's still (tools/town/home_char: hayden.glb rendered warm from the front-left, soft contact shadow baked in a
+     5% pad under the feet, same pad convention as the old still, so the placement maths below is shared). A pose per visit (cuppa slot = pointing at the board, else relaxed).
+     If the webp fails to load the old still (V.homeShot) draws as before. Not graded per room: it is lit once to match all three plates. */
+  const HC_PAD = .05, HCF = new Map();
+  function tripoFig() { const pose = (POSE === 'cuppa' || POSE === 'point') ? 'point' : 'relaxed'; if (HCF.has(pose)) return HCF.get(pose);
+    const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 8 && im.naturalHeight > 8 ? { src: im.src, ar: im.naturalWidth / (im.naturalHeight / (1 + HC_PAD)), pad: HC_PAD, pose: 'tripo-' + pose } : null); im.onerror = () => res(null);
+      try { im.src = asset('s3/town/art/home/home_char_' + pose + '.webp'); } catch (e) { res(null); } });
+    HCF.set(pose, pr); pr.then(o => { if (!o) HCF.delete(pose); }); return pr; }
+  function homeFig(tier, inside) { if (inside && nhId()) return tripoFig().then(o => o || homeFigOld(tier, inside)); return homeFigOld(tier, inside); }
+  function homeFigOld(tier, inside) { let s = null; const look = save.look, nm = save.name || 'You', lv = career().tier | 0;
     try { if (V.homeShot) { s = V.homeShot(look, nm, lv, POSE); if (!s && POSE !== 'relaxed') s = V.homeShot(look, nm, lv, 'relaxed'); } } catch (e) { s = null; }
     if (!s || !s.url) return Promise.resolve(null); const key = s.url.length + ':' + s.url.slice(-48) + '|' + (inside ? tier : 'out');
     if (FIGC.has(key)) return FIGC.get(key);
