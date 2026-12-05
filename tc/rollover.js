@@ -149,7 +149,7 @@
     if (backupBehind(uid, clone(row.data)) !== 'failed') return true;
     enterBehind('unverified', svOf(row.sv), gen, where); return false; }
   const loadBehind = uid => { try { const b = JSON.parse(lsGet(behindKey(uid)) || 'null'); return b && typeof b === 'object' && KINDS.test(b.kind) ? b : null; } catch (e) { return null; } };
-  const resetPending = () => save.reset4 != null && svOf(save.reset4) != null && svOf(save.reset4) === svOf(save.base);   // the player asked for a new career and it hasn't landed yet
+  const resetPending = () => !!save.unsent && save.reset4 != null && svOf(save.reset4) != null && svOf(save.reset4) === svOf(save.base);   // the player asked for a new career and it hasn't landed yet (a stamp with nothing unsent has nothing to replace the server's row with)
   // the newest 3 distinct copies. A copy already held (same content, compared, not only the hash) isn't stored again; a hash collision with other
   // content is stored. Room is made BEFORE giving up on a full store. Returns 'dup' | 'stored' | 'failed'
   function backupBehind(uid, snap) {
