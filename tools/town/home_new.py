@@ -19,7 +19,11 @@ PLAQUE = {'shed': [.349, .176, .487, .396], 'penthouse': [.35, .34, .473, .523],
 PHONE = {'shed': [.254, .463, .293, .502], 'penthouse': [.225, .40, .26, .45], 'lodge': [.185, .445, .23, .475]}
 # the Card Room arrow: centre of the painted door; pin_y = where it sits on a phone-width crop that cuts the door off (on the floor line, clear of every marker) (the door stays the architectural cue)
 # where the arrow sits when the crop cuts the door off (every phone and the narrow desktop room): level with the door, at or above its top, never over the floor, clear of the player-still box and the board/phone/cards markers (tests/s4-home-new-arrow.js)
-PIN = {'shed': .30, 'penthouse': .21, 'lodge': .165}
+PIN = {'shed': .063, 'penthouse': .21, 'lodge': .165}
+# phone window, left edge: where the player's still stands left of the board (lodge) the window opens further left, the trophy unit's frame loses its right rim
+BOARD_DY = {'shed': .05}   # shed: the board marker sits a little lower on the board's left edge so the Card Room arrow (pinned top-left on a phone) clears it
+FOCUS_L = {'lodge': .255, 'penthouse': .23}
+FOCUS_R = {'penthouse': .845}
 def mid(b): return [round((b[0] + b[2]) / 2, 4), round((b[1] + b[3]) / 2, 4)]
 def arrow(b): return [round((b[0] + b[2]) / 2, 4), round(b[1] + .20 * (b[3] - b[1]), 4)]   # upper part of the door: clear of the phone marker when a phone crop pins the arrow at the left edge
 # clean upgrade zones, VERIFIED by eye on overlays (the art pass's first guesses overlapped objects on the final plates; see 'asked')
@@ -78,7 +82,7 @@ for hid, a in raw.items():
     trophy = {'zone': TROPHY[hid]['zone'], 'boxes': boxes, 'slots': slots, 'plinth': dict(plin, cls='world', k='plinth'), 'classes': CLASS, 'pad': PAD, 'scale': SCALE, 'overflow': 'chip'}
     tz = TROPHY[hid]['zone']; shelf_box = tz; tro_at = mid(tz)
     spots = {
-      'board': {'x': r4(pq[0] - .02), 'y': r4(pq[1] - .01), 'c': a['board']['c'], 'gr': [r4((pq[2] - pq[0]) * .6), r4((pq[3] - pq[1]) * .6)], 'box': pq},
+      'board': {'x': r4(pq[0] - .02), 'y': r4(pq[1] + BOARD_DY.get(hid, -.01)), 'c': a['board']['c'], 'gr': [r4((pq[2] - pq[0]) * .6), r4((pq[3] - pq[1]) * .6)], 'box': pq},
       'cards': {'x': r4(gx1), 'y': r4(gy0), 'c': mid(grid), 'gr': [r4((gx1 - gx0) * .6), r4((gy1 - gy0) * .6)], 'box': [r4(v) for v in grid], 'at': mid(grid)},
       'shelf': {'x': r4(shelf_box[0] - .015), 'y': r4((shelf_box[1] + shelf_box[3]) / 2), 'c': mid(shelf_box), 'gr': [r4((shelf_box[2] - shelf_box[0]) * .6), r4((shelf_box[3] - shelf_box[1]) * .6)], 'box': [r4(v) for v in shelf_box], 'at': tro_at},
       'phone': {'x': r4(ph[2]), 'y': r4(ph[1]), 'c': mid(ph), 'gr': [r4((ph[2] - ph[0]) * .6), r4((ph[3] - ph[1]) * .6)], 'box': ph}}
@@ -87,7 +91,7 @@ for hid, a in raw.items():
                   'frames': {'cols': 3, 'rows': 2, 'order': 'row-major', 'grid': [r4(v) for v in grid], 'boxes': fr, 'inner': [inset(b) for b in fr]},
                   'shelves': sh, 'cabinet': cab, 'door': a['door'], 'phone': ph, 'rug': a['rug'], 'oche': a['oche'], 'floor_join': a['join'], 'window': a['window']},
       'cardroom': {'at': arrow(a['door']), 'pin_y': PIN[hid], 'door': a['door'], 'label': 'Card Room'},
-      'figure': FIG, 'still': FIG, 'focus_x': [r4(pq[0] - .02), r4(tz[2] + .02)], 'trophy': trophy, 'zones': ZONES[hid], 'spots': spots}
+      'figure': FIG, 'still': FIG, 'focus_x': [FOCUS_L.get(hid, r4(pq[0] - .01)), FOCUS_R.get(hid, r4(tz[2]))], 'trophy': trophy, 'zones': ZONES[hid], 'spots': spots}
     if hid in ASKED: homes[hid]['zones_note'] = ASKED[hid]
 doc = {'note': 'Per-home anchors measured by pixel on the final ChatGPT plates (tools/town/home_new/anchors.py). Fractions of the plate (0..1). Plates differ from the shared guide: use these, not the guide. Frame slots and the Card Room arrow live here so slots can grow.', 'homes': homes}
 for d in ('tools/town/src/art/home', 's3/town/art/home'):

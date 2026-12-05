@@ -18,7 +18,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
       await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; career().bank = 3000; persist(); $('login').hidden = true; showHub(); }); await p.waitForTimeout(800);
       for (const id of ['shed', 'penthouse', 'lodge']) {
         await p.evaluate(id => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s4hh-sh').forEach(e => e.remove()); TOPS_HOME.setAlt(career(), id); TOPS_RB.open('home'); }, id);
-        await p.waitForFunction(id => { const h = document.querySelector('#rbApp .s4hh'); const pl = document.querySelector('#rbApp .s4hh-pl'); const me = document.querySelector('#rbApp .s4hh-me'); return h && h.dataset.home === id && pl && pl.complete && pl.naturalWidth && me && me.getBoundingClientRect().height > 20; }, id, { timeout: 60000 }); await p.waitForTimeout(1800);
+        await p.waitForFunction(id => { const h = document.querySelector('#rbApp .s4hh'); const pl = document.querySelector('#rbApp .s4hh-pl'); const me = document.querySelector('#rbApp .s4hh-me'); return h && h.dataset.home === id && pl && pl.complete && pl.naturalWidth && me && me.getBoundingClientRect().height > 20; }, id, { timeout: 60000 }); await p.waitForTimeout(3500);
         const r = await p.evaluate(() => { const rc = e => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, w: q.width, h: q.height }; };
           const P = rc(document.querySelector('#rbApp .s4hh-pl')), R = rc(document.querySelector('#rbApp .s4hh-room')), ar = document.querySelector('#rbApp .s4hh-cr'), me = document.querySelector('#rbApp .s4hh-me');
           return { P, R, A: rc(ar), me: rc(me), mk: [...document.querySelectorAll('#rbApp .s4hh-mk')].filter(m => m.offsetParent).map(m => ({ n: m.dataset.hh, b: rc(m) })) }; });
@@ -26,8 +26,13 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
         if (r.A.w < 44 || r.A.h < 44) fail.push(`${t}: arrow smaller than 44px ${r.A.w}x${r.A.h}`);
         if (r.A.left < r.R.left || r.A.right > r.R.right || r.A.top < r.R.top || r.A.bottom > r.R.bottom) fail.push(`${t}: arrow leaves the room`);
         if (cy > dBot - (dBot - dTop) * .5) fail.push(`${t}: arrow is not on or above the door (centre y ${cy.toFixed(0)} door ${dTop.toFixed(0)}-${dBot.toFixed(0)})`);
+        const pq = DATA[id].anchors.board.plaque, pqR = { left: r.P.left + pq[0] * r.P.w, right: r.P.left + pq[2] * r.P.w, top: r.P.top + pq[1] * r.P.h, bottom: r.P.top + pq[3] * r.P.h };
+        const ov = Math.max(0, Math.min(r.me.right, pqR.right, r.R.right) - Math.max(r.me.left, pqR.left, r.R.left)) * Math.max(0, Math.min(r.me.bottom, pqR.bottom) - Math.max(r.me.top, pqR.top)) / ((pqR.right - pqR.left) * (pqR.bottom - pqR.top));
+        console.log(t, 'still covers', (ov * 100).toFixed(0) + '% of the board (image box, transparent corners included)');
+        if (ov > .3) fail.push(`${t}: the player still covers ${(ov * 100).toFixed(0)}% of the dartboard`);
+        if (hit(r.A, pqR, 0)) fail.push(`${t}: arrow covers the dartboard`);
         if (hit(r.A, r.me, 2)) fail.push(`${t}: arrow overlaps the player still`);
-        r.mk.forEach(m => { if (hit(r.A, m.b, 0)) fail.push(`${t}: arrow overlaps the ${m.n} hotspot`); });
+        r.mk.forEach(m => { if (hit(r.A, m.b, 0)) fail.push(`${t}: arrow overlaps the ${m.n} hotspot A ${JSON.stringify([r.A.left, r.A.top, r.A.right, r.A.bottom].map(Math.round))} M ${JSON.stringify([m.b.left, m.b.top, m.b.right, m.b.bottom].map(Math.round))}`); });
         if (SH) await p.screenshot({ path: path.join(SH, `arrow_${tag}_${id}.png`) });
       }
     } catch (e) { fail.push(tag + ' threw: ' + (e && e.message || e).slice(0, 300)); }
