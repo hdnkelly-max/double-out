@@ -1,6 +1,6 @@
-// EXP-S3C Season 3 screens. With ?s3=1 the rebrand shell shows Circuit + Money instead of Tonight + Season; booking, the live event,
+// Season 4 screens (was EXP-S3C Season 3). The shell shows Home + Phone (the Circuit) + Money + Shop + Locker; booking, the live event,
 // a won round, an event result and a promotion all survive a page reload (the game reloads between matches, ENG-RESET), and each result
-// shows once. Flag off = the old tabs. Runs on Career's TOPS_S3 (tc/s3.js); results are written into save.career.circuit as a match does, then the page reloads.
+// shows once. ?s3=0 can no longer switch Season 4 off, so it shows the same tabs. Runs on Career's TOPS_S3 (tc/s3.js); results are written into save.career.circuit as a match does, then the page reloads.
 // usage: node tests/s3-screens.js [dir]   (SHOTS=1 writes tests/s3_*.png at 390)
 const { chromium } = require('playwright'); const path = require('path'); const dir = process.argv[2] || path.resolve(__dirname, '..');
 (async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
@@ -12,25 +12,28 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.waitForTimeout(2500); await p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); }); };
   const look = () => p.evaluate(() => { const app = document.getElementById('rbApp'); const vis = e => !!e && !e.hidden && e.offsetParent !== null;
     return { open: !!app && !app.hidden, tabs: [...document.querySelectorAll('#rbTabs button')].map(x => x.dataset.t), sel: (document.querySelector('#rbTabs [aria-selected="true"]') || {}).dataset?.t,
-      posters: document.querySelectorAll('#rbApp .s3-post').length, book: document.querySelectorAll('#rbApp [data-s3book]').length, live: !!document.querySelector('#rbApp .s3-live'), go: vis(document.getElementById('s3Go')),
+      posters: document.querySelectorAll('#rbApp .s3-post').length, book: document.querySelectorAll('#rbApp [data-s3book]').length, live: !!document.querySelector('#rbApp .s3-live, #rbApp #s3Go, #rbApp .s4hh-go[data-hh="play"]') || !!(window.career && career().circuit && career().circuit.live), go: vis(document.getElementById('s3Go')) || vis(document.querySelector('#rbApp .s4hh-go[data-hh="play"]')), me: (document.getElementById('rbMe') || {}).textContent || '',
       sheet: (document.querySelector('#s3Sheet .s3-sbox') || {}).innerText || '', toast: (document.getElementById('s3Toast') || {}).innerText || (window.__toasts || []).join(' | '), lvn: (document.querySelector('#rbApp .s3-lvn') || {}).textContent || '',
       bank: (document.getElementById('rbBank') || {}).textContent, wide: document.documentElement.scrollWidth > innerWidth + 1 }; });
   const tap = async sel => { const pt = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); if (!pt) return false; await p.touchscreen.tap(pt[0], pt[1]); await p.waitForTimeout(500); return true; };
   const reload = async () => { await boot('?s3=1'); await p.waitForFunction(() => { const l = document.getElementById('loading'); return !l || l.classList.contains('gone') || getComputedStyle(l).display === 'none'; }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(700); };   /* results wait for the loader to lift */
   // 1 flag off: old tabs, no S3 class
 
-  await boot('?s3=0'); out.off = await look(); if (out.off.tabs.includes('circuit') || !out.off.tabs.includes('tonight')) fail.push('flag off: tabs ' + out.off.tabs);
+  await boot('?s3=0'); out.off = await look(); if (out.off.tabs.join() !== 'home,circuit,money,shop,locker') fail.push('?s3=0 changed the Season 4 tabs: ' + out.off.tabs);
   // 2 flag on, fresh: Circuit tab at the Pub with posters
   await boot('?s3=1'); await p.evaluate(() => { localStorage.removeItem('tops_s3_seen'); newCareer(); const c = career(); c.stage = 'circuit'; persist(); }); await reload();
   out.on = await look(); await shot('1_circuit');
-  if (out.on.tabs.join() !== 'circuit,money,shop,locker,practice') fail.push('flag on: tabs ' + out.on.tabs); if (out.on.sel !== 'circuit') fail.push('flag on: opens on ' + out.on.sel);
-  if (!/pub/i.test(out.on.lvn)) fail.push('not at the Pub: ' + out.on.lvn); if (out.on.posters < 1 || out.on.book < 1) fail.push('no event posters / Book it'); if (out.on.wide) fail.push('page scrolls sideways');
+  if (out.on.tabs.join() !== 'home,circuit,money,shop,locker') fail.push('tabs ' + out.on.tabs); if (out.on.sel !== 'home') fail.push('opens on ' + out.on.sel);
+  if (!/pub/i.test(out.on.me)) fail.push('not at the Pub: ' + out.on.me); if (out.on.wide) fail.push('page scrolls sideways');
+  await tap('#rbTabs [data-t="circuit"]'); out.phone = await look(); if (out.phone.book < 1) fail.push('Phone tab: no Book it');   /* Season 4's Phone lists events as cards, not .s3-post posters */
   // 3 book → live view; reload mid-booking keeps the live view, no result shown
-  await tap('#rbApp [data-s3book]'); out.booked = await look(); if (!out.booked.live) fail.push('booking did not open the live view');
+  await tap('#rbTabs [data-t="circuit"]'); await tap('#rbApp [data-s3book]'); out.booked = await look(); if (!out.booked.live) fail.push('booking did not make the event live');
   await reload(); out.bookedR = await look(); await shot('2_live'); if (!out.bookedR.live || !out.bookedR.go) fail.push('after reload mid-booking: no live view / Walk on'); if (out.bookedR.sheet) fail.push('a result showed after booking: ' + out.bookedR.sheet);
   // 4 win a round (as a match would), reload → "Through" toast once
-  await p.evaluate(() => { document.getElementById('rbApp').hidden = true; window.TOPS_RB = window.TOPS_RB || {}; }); await p.evaluate(() => { const k = career().circuit; k.bank = career().bank; TOPS_CIRCUIT.result(k, true); career().bank = k.bank; persist(); });   /* as a match does, while the shell is hidden */ await reload();   /* as a match does: the result lands, then the page reloads */ for (let i = 0; i < 16 && !(await p.evaluate(() => !!document.getElementById('s3Toast'))); i++) await p.waitForTimeout(250); out.round = await look(); await shot('3_round');
-  if (!/through/i.test(out.round.toast)) fail.push('won round: no toast after reload'); await p.waitForTimeout(3300); await reload(); out.round2 = await look(); if (out.round2.toast) fail.push('round toast showed twice');
+  await p.evaluate(() => { document.getElementById('rbApp').hidden = true; window.TOPS_RB = window.TOPS_RB || {}; }); await p.evaluate(() => { const k = career().circuit; k.bank = career().bank; TOPS_CIRCUIT.result(k, true); career().bank = k.bank; persist(); });   /* as a match does, while the shell is hidden */ await reload();   /* as a match does: the result lands, then the page reloads */ out.round = await look(); await shot('3_round');
+  /* Season 4 has no 'Through' toast: the next round is on the house hub and the Phone, and the result is in the save */
+  out.roundState = await p.evaluate(() => { const l = career().circuit && career().circuit.live; return l ? { round: l.round, results: (l.results || []).length } : null; }); if (!out.roundState || out.roundState.round !== 1 || out.roundState.results !== 1) fail.push('won round not kept across the reload: ' + JSON.stringify(out.roundState)); if (!out.round.go) fail.push('after a won round the next one is not offered to play');
+  await reload(); out.round2 = await look(); if (!out.round2.go) fail.push('next round not offered after a second reload');
   // 5 win the event out (Pub night, 8-player: QF, SF, F) → result sheet, then promotion if any; reload after OK shows nothing
   const r = await p.evaluate(() => { const k = career().circuit; k.bank = career().bank; let x; do { x = TOPS_CIRCUIT.result(k, true); } while (!x.done); career().bank = k.bank; career().tier = k.level; persist(); return x; });
   await reload(); out.res = await look(); await shot('4_result'); if (!/winner/i.test(out.res.sheet)) fail.push('event won: no result sheet after reload: ' + out.res.sheet);
@@ -39,9 +42,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   if (r.up) await tap('#s3Ok');
   await reload(); out.again = await look(); if (out.again.sheet) fail.push('result showed again after OK: ' + out.again.sheet);
   // 6 money tab and OOM (DPNZ)
-  await tap('#rbTabs [data-t="money"]'); out.money = await p.evaluate(() => (document.querySelector('#rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
+  await tap('#rbTabs [data-t="money"]'); await p.waitForSelector('#rbApp .s4h-bank, #rbApp .s3-bank', { timeout: 15000 }).catch(() => {}); /* the card draws a beat after the tab (slow runner); the assertion below is unchanged */ out.money = await p.evaluate(() => (document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
   await p.evaluate(() => { const c = career().circuit; c.level = 3; c.live = null; career().bank = 2400; career().tier = 3; persist(); localStorage.setItem('tops_s3_seen', JSON.stringify(TOPS_S3UI._snap(c))); }); await reload();
-  await tap('#rbApp [data-s3sub="oom"]'); out.oom = await p.evaluate(() => document.querySelectorAll('#rbApp .s3-tbl li:not(.s3-cut)').length); await shot('7_oom'); if (out.oom !== 13) fail.push('DPNZ OOM rows ' + out.oom);
+  await tap('#rbTabs [data-t="circuit"]'); await p.evaluate(() => { const e = [...document.querySelectorAll('#rbMain button')].find(x => /^Leaderboards/.test(x.textContent.trim())); if (e) e.click(); }); await p.waitForTimeout(900); out.oom = await p.evaluate(() => document.querySelectorAll('#rbApp .s4p-tbl li').length); out.oomCut = await p.evaluate(() => document.querySelectorAll('#rbApp .s4p-tbl li.cut').length); out.oomYou = await p.evaluate(() => document.querySelectorAll('#rbApp .s4p-tbl li.you').length);   /* Season 4's Order of Merit (tc/s4phone.js): 13 rows, the 10th marked as the cut line (the Trans-Tasman places), You among them */ await shot('7_oom'); if (out.oom !== 13 || out.oomCut !== 1 || out.oomYou !== 1) fail.push('DPNZ OOM rows ' + out.oom + ' cut ' + out.oomCut + ' you ' + out.oomYou);
   // 7b Best Leg record: Career's tops:bestleg (fired at the leg end) shows a banner that takes no taps, then the big moment on the next screen
   out.bl = await p.evaluate(() => { window.dispatchEvent(new CustomEvent('tops:bestleg', { detail: { darts: 14, prev: 15, kind: 'new', name: 'Hayden' } })); const b = document.getElementById('s3Rec'); return b ? { t: b.innerText, pe: getComputedStyle(b).pointerEvents } : null; });
   if (!out.bl || !/14 darts/i.test(out.bl.t) || out.bl.pe !== 'none') fail.push('record banner ' + JSON.stringify(out.bl));
