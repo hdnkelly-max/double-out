@@ -48,7 +48,8 @@
      would never show: the outside groups are offered only on a stage whose exterior draws them (a manifest that is not baked) */
   const extDrawn = () => { try { const O = window.TOPS_S4OUT, M = O && O.man ? O.man(tierNow()) : null; return !!M && !M.baked; } catch (e) { return false; } };
   const extReady = () => { try { return extDrawn() && allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
-  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : KIT ? GROUPS_KIT : GROUPS;
+  const NHZ = () => { try { return window.TOPS_NHCZ && TOPS_NHCZ.on(); } catch (e) { return false; } };   /* ?homenew=1 inside a new home: tc/s4homecz.js owns the Furnish groups */
+  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : NHZ() ? TOPS_NHCZ.groups() : KIT ? GROUPS_KIT : GROUPS;
   const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
   // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
   const PH = [
@@ -450,7 +451,8 @@
     gs.forEach(g => { const r = span(g); let dx = 0; if (r && r.r > R0.right - M) dx = R0.right - M - r.r; if (r && r.l + dx < R0.left + M) dx = R0.left + M - r.l; if (Math.abs(dx) >= .5) { g.style.transform = `translateX(${dx.toFixed(1)}px)`; LOG('s4hs_slide', { grp: g.dataset.grp, dx: Math.round(dx), w: innerWidth }); } else dx = 0;   /* the last-resort slide: logged so it shows up if it ever becomes routine */
       if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
   addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
-  function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
+  function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return;
+    if (NHZ() && TOPS_NHCZ.redraw(st, h, prev)) return; const old = st.querySelector('.s4hs-lay');
     if (!st.closest('.s4hh-room.in')) { if (old) old.remove(); return; }   /* the room's slots draw on the interior only, never on the outside picture */
     if (KIT && st.closest('.s4hh-room.in')) { const pl = st.querySelector('.s4hh-pl'), p = plate(h.dataset.home, +h.dataset.stage || 0, resolved(+h.dataset.stage || 0, prev)); if (pl && p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; pl.classList.toggle('fx', !!(prev && prev.fx && prev.slot === 'paint')); } }
     const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
@@ -473,7 +475,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -493,7 +495,7 @@
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
-    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
+    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
@@ -544,6 +546,7 @@
     if (SEL.tab === 'rv') return renoBody();
     if (SEL.tab === 'rp') return phaseBar() + repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
+    if (NHZ()) return TOPS_NHCZ.body({ SEL, tileHtml, state, action });
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
     const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && (x.slot !== 'room_style' || styleList(tierNow()).some(y => y.id === (x.kit || x.id))) && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     /* Hayden 18:30: a shorter sheet, so the room keeps its height. One chip row: the groups, with the open group's slots inline after it
@@ -556,13 +559,13 @@
   let SH = null;
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = (SEL.tab === 'cz' ? phaseBar() : '') + body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
     { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); fit(); frameRoom(); }
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); SH.classList.toggle('nh', NHZ()); { const z = SH.querySelector('.tb [data-tb="cz"]'); if (z && NHZ()) z.textContent = 'Customise'; } fit(); frameRoom(); }
   /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
      The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
      sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
      Bands are fractions of the plate from Director's anchors. Undone on close (fitKit pans the room back). */
   const repSlot = () => { if (SEL.tab !== 'rp' || !SEL.job) return null; const x = jobOf(SEL.job); return x ? (x.area === 'ceiling' ? 'ceiling' : BAND[x.area] || 'paint') : null; };
-  function bandOf(sl) { if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
+  function bandOf(sl) { if (NHZ()) { const nb = TOPS_NHCZ.band(sl); if (nb) return nb.y; } if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
     if (!st) return /^(rug|oche|plant_floor)$/.test(sl) ? floor : wall;
     const y = (a, d) => [Math.max(0, a - d), Math.min(1, a + d)], kl = sl === 'light' ? kitOf(eq, 'light') : null;
     if (sl === 'rug' && st.rug) return [st.rug.y - .16, Math.min(1, st.rug.y + .1)];
@@ -576,7 +579,7 @@
     if (sl === 'plant_shelf' && st.plant_shelf) return [st.plant_shelf.y - (st.plant_shelf.max_h || .17) - .03, st.plant_shelf.y + .05];
     if (sl === 'light' && st.light) return [.05, Math.max(st.board ? st.board.y + .12 : .5, .45)];
     return wall; }
-  function bandX(sl) { const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
+  function bandX(sl) { if (NHZ()) { const nb = TOPS_NHCZ.band(sl); if (nb) return nb.x; } const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
     if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
   function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
     if (!SH || SEL.tab === 'rn' || SEL.tab === 'rv' || (SEL.tab === 'rp' && !repSlot())) { unframe(); return; }
@@ -600,6 +603,7 @@
     const work = SEL.view === 'int' && openRepairs().length > 0, tk = 'tops_s4hs_tab_' + tierNow(); let last = null; try { last = localStorage.getItem(tk); } catch (e) {}
     /* Repairs first on the first visit to a stage with work; after that, the tab you last used there (ChatGPT P2: not a nagging landlord) */
     SEL.tab = tab || (last && (last !== 'rp' || work) && last !== 'rv' ? last : work ? 'rp' : (HREP() && renoSaved((kbase(tierNow()) || {}).id) < 3 && ((kbase(tierNow()) || {}).reno || []).length) ? 'rv' : 'cz'); SEL.pick = undefined; SEL.job = null; SEL.rvPick = undefined;
+    if (NHZ() && SEL.tab !== 'cz' && SEL.tab !== 'rn') SEL.tab = 'cz';   /* the new homes arrive done: no repairs, no renovation steps */
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
@@ -638,5 +642,7 @@
     refreshBank(); }
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  /* a hub re-render while the sheet is open (the bank, a message) rebuilds the room from what is saved: put the try-on back (new homes) */
+  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined) redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
+  window.TOPS_HSLOT = { reapply, reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
