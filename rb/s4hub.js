@@ -175,12 +175,13 @@
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
     const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
     return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
-      <span class="s4h-k s4h-tixk">Trips you can afford</span><div class="s4h-tix" aria-hidden="true">${tix}</div>
+      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} spare` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
-      ${next ? `<div class="s4h-next"><span>Next entry · ${esc(next.n)}</span><b>${next.funded && !next.cost ? 'Paid' : money(next.cost)}</b></div>` : ''}</section>
-      <span class="s4h-k s4h-sec">Every dollar has a job</span><div class="s4h-mts">${tiles}</div>
+      </section>
+      <p class="s4h-mcap">Entry and travel are paid when you book. Prizes grow the further you go. Each new level pays a travel grant.</p>
       <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">Money in &amp; out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
+        <div class="s4h-net"><span><small>In</small><b class="pos">+${money(tin)}</b></span><span><small>Out</small><b class="neg">−${money(tout)}</b></span><span><small>Net</small><b class="${tin - tout < 0 ? 'neg' : 'pos'}">${tin - tout < 0 ? '−' : '+'}${money(Math.abs(tin - tout))}</b></span></div>
         ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
   }
   const _view = UI.view;

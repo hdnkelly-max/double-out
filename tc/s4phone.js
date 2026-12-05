@@ -138,7 +138,7 @@
   }
   function results(c, C) {
     const hs = (c.history || []).slice().reverse().slice(0, 20);
-    if (!hs.length) return `<div class="s4p-empty">No results yet. Every event you play shows here.</div>`;
+    if (!hs.length) return `<div class="s4p-empty"><b>No results yet</b><span>Every event you play shows here: finish, prize money and points.</span><div class="s4p-r0g" aria-hidden="true"><span><small>Played</small><b>0</b></span><span><small>Best finish</small><b>–</b></span><span><small>Prizes</small><b>$0</b></span></div><button type="button" class="s4p-r0b" data-s4p="now">Play your first event</button></div>`;
     return `<ol class="s4p-res">${hs.map(h => `<li class="${h.fin === 'W' ? 'win' : ''}"><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.LEVELS[h.level].n)}</small></span><span class="r"><b>${esc((C.FIN_NAME || {})[h.fin] || h.fin)}</b><small>${h.prize ? '+' + money(h.prize) : '$0'}${h.pts ? ' · +' + h.pts + ' pts' : ''}</small></span></li>`).join('')}</ol>`;
   }
   function boards(c, C, A) {
