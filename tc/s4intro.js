@@ -46,6 +46,7 @@
       try { const n = c && c.next, boss = !!(c && c.run && n && n.boss && n.oppName === p1.name);
         if (boss) { o.boss = true; o.fact = c.tier >= 6 ? `Beat ${first(p1.name)} to finish the run` : `Beat ${first(p1.name)}: ${TIERS[c.tier + 1].n} unlocks`; }
         else { const h = c && c.h2h && c.h2h[p1.name]; if (h && h.res && h.res.length) { o.fact = h.w > h.l ? `You lead ${h.w}–${h.l} head to head` : h.l > h.w ? `${first(p1.name)} leads ${h.l}–${h.w} head to head` : `Level ${h.w}–${h.l} head to head`; } else o.fact = 'First meeting'; } } catch (e) {}
+      try { const rf = window.TOPS_RIVALCARD && TOPS_RIVALCARD.introFact(p1.name); if (rf && !o.boss) o.fact = rf; } catch (e) {}   // the rival's line beats the plain head-to-head (flag off by default); a mini boss's stakes still win
     }
     return o;
   }

@@ -215,7 +215,7 @@
         ${inside ? `${alt ? trophyZone(id) : at('shelf', tro ? `<span class="tro">${tro}</span>` : '')}${alt ? wallCards(id, cards) : at('cards', cards.length && !(window.TOPS_HSLOT && TOPS_HSLOT.equipped('frames')) ? `<span class="cw">${cards.slice(0, 4).map(x => `<i data-r="${esc(x.r)}" data-card="${esc(x.id)}"></i>`).join('')}</span>` : '')}` : ''}
         <img class="s4hh-me" alt="" ${me ? `src="${me}"` : 'hidden'}>
         ${inside ? hitWall() + KS.map(k => mk(k)).join('') + (alt ? cardRoomArrow(id) : '') : ''}</div></div>
-      ${strip}${tn}</div>`;
+      ${strip}${window.TOPS_RIVALCARD ? TOPS_RIVALCARD.html() : ''}${tn}</div>`;
   }
   // the room crops the picture to fit the phone (cover): a marker the crop would cut slides back inside, next to its object
   function fitMarks() { const room = document.querySelector('#rbApp .s4hh-room'); if (!room) return; const R = room.getBoundingClientRect();
