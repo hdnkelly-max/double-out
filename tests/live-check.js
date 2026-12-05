@@ -50,7 +50,10 @@ async function sweep() {
       r.s3 = await p.evaluate(() => !!window.TOPS_S3FLAG).catch(() => null);
       // ChatGPT P2: a CDN edge can lag a release by a little: reload up to 3 times, 20 s apart, before calling a wrong version
       for (let k = 0; k < 3 && want && want !== '-' && String(r.version) !== String(want); k++) { await p.waitForTimeout(20000); await p.goto(URL0 + '?qa=' + Date.now() + 'r' + k, { timeout: 120000 }); await p.waitForFunction(() => { const l = document.getElementById('loading'); return !l || l.classList.contains('gone') || getComputedStyle(l).display === 'none'; }, null, { timeout: 120000 }); r.version = await p.evaluate(() => window.TOPS_VER || null).catch(() => null); r.reloads = k + 1; }
-      if (want && want !== '-' && String(r.version) !== String(want)) r.fails.push(`page is version ${r.version}, release is ${want}`);
+      // DQ 6 Dec: a newer release that went live while this check ran (5.35 during 5.34's check, run 47568625370) supersedes this one; its own check covers the site
+      const vnum = v => { const m = String(v || '').match(/^(\d+)\.(\d+)$/); return m ? (+m[1]) * 1000 + (+m[2]) : NaN; };
+      if (want && want !== '-' && String(r.version) !== String(want) && vnum(r.version) > vnum(want)) r.note = `superseded: page is ${r.version}, newer than ${want}`;
+      else if (want && want !== '-' && String(r.version) !== String(want)) r.fails.push(`page is version ${r.version}, release is ${want}`);
       await p.waitForTimeout(2000); await p.screenshot({ path: path.join(outDir, `${tag}_1_open.png`) });
       // a brand-new player first sees the Season 3 welcome sheet: tap its start button like a finger (what is on top at its centre)
       const wel = await p.evaluate(() => { const g = document.getElementById('s3WelGo'); if (!g || !g.offsetParent) return null; const bb = g.getBoundingClientRect(); return { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; });
