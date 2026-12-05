@@ -38,7 +38,7 @@ const v15=fs.existsSync('v15.js')?fs.readFileSync('v15.js','utf8'):'';/* CAR-S c
 const v16=fs.existsSync('v16.js')?fs.readFileSync('v16.js','utf8'):'';/* ENG-RESET fresh page between matches */
 const s3c=fs.existsSync('tc/s3.js')?`<script>${fs.readFileSync('tc/circuit.js','utf8')}\n${fs.readFileSync('tc/s3.js','utf8')}</script>\n`:'';
 /* S4 HOME LADDER (Career): pure functions over career().home; window.TOPS_HOME only with ?s4=1, inert without it */
-const s4h=(fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homeitems.js')?`<script>${fs.readFileSync('tc/homeitems.js','utf8')}</script>\n`:'');/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
+const s4h=(fs.existsSync('tc/home.js')?`<script>${fs.readFileSync('tc/home.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homecat2.js')?`<script>${fs.readFileSync('tc/homecat2.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/homeitems.js')?`<script>${fs.readFileSync('tc/homeitems.js','utf8')}</script>\n`:'');/* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
 /* S4 EVERY FORMAT (Career, Producer 29 Nov: in the branch, Q&D releases it): the match-rules engine, pure functions; it only sets window.TOPS_FORMATS when ?s4=1 is on, so without the flag it is inert */
 /* S4 FACES (Director, docs 99/100/102): the face-kit recipes for the 50 S4 cast and the 16 pros; sets TOPS_FACEKIT only with ?s4=1 */
 const s4fk=fs.existsSync('tc/s4faces.js')?`<script>${fs.readFileSync('tc/s4faces.js','utf8')}</script>\n`:'';
@@ -95,7 +95,7 @@ const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<st
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4out=fs.existsSync('tc/s4outside.js')?`<style>${fs.readFileSync('tc/s4outside.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4outside.js','utf8')}</script>\n`:'';   // Career: the outside view (repairs + picture)
-const s4hs=fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'';
+const s4hs=(fs.existsSync('tc/s4homefx.js')?`<script>${fs.readFileSync('tc/s4homefx.js','utf8')}</script>\n`:'')+(fs.existsSync('tc/s4house.js')?`<style>${fs.readFileSync('tc/s4house.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4house.js','utf8')}</script>\n`:'');
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
 const s4in=fs.existsSync('tc/s4intro.js')?`<style>${fs.readFileSync('tc/s4intro.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4intro.js','utf8')}</script>\n`:'';   /* S4 match intro (Experience), ?s4=1 only */

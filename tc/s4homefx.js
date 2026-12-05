@@ -1,0 +1,65 @@
+/* TOPS Season 4 · HOME FIT-OUT RENDERING (Engine, 5 Dec; Hayden: 'a large amount of upgrades and customisation' for the dart and trophy room).
+   Draws the tint ('t') and glow ('g') items of Career's catalogue 2 (tc/homecat2.js) over the NEW homes' plates (?homenew=1). They need no
+   art from Director: a tint recolours the plate's own wall / floor / rug / cabinet back, a glow is a light wash over the trophy display.
+   Sprite ('s') and unit ('u') items wait for Director's art; their slots simply show the room's own look until it lands.
+   Cosmetic only: nothing here is read by the throw, the timing window, opponents, cards or any chance.
+   Everything is plate space: percentages of the 1280x853 plate, like the trophy slots and the card frames, so it sits right at 390 and 1280.
+   Data (the rectangles) comes from s3/town/art/home/home_new.json by tools/town/home_fx.py. */
+(function (root) {
+  'use strict';
+  /*FX-DATA*/ const FX = {"penthouse":{"fj":0.703,"rug":[0.154,0.758,0.715,0.897],"win":[0.875,0.0,1.0,0.75],"door":[0.0645,0.3027,0.2057,0.7041],"board":[0.35,0.34,0.473,0.523],"cards":[0.4935,0.3369,0.6159,0.499],"phone":[0.225,0.4,0.26,0.45],"oche":[0.388,0.908,0.492,0.914],"cab":[0.655,0.2147,0.8624,0.708]},"shed":{"fj":0.707,"rug":[0.17,0.805,0.86,0.949],"win":[0.0,0.2,0.045,0.42],"door":[0.0605,0.2588,0.1621,0.7227],"board":[0.349,0.176,0.487,0.396],"cards":[0.5189,0.1367,0.6764,0.3184],"phone":[0.254,0.463,0.293,0.502],"oche":[0.32,0.724,0.54,0.729],"cab":[0.7023,0.2396,0.9427,0.7124]},"lodge":{"fj":0.697,"rug":[0.12,0.742,0.682,0.898],"win":[0.9,0.1,1.0,0.75],"door":[0.0547,0.3428,0.1634,0.6953],"board":[0.357,0.295,0.49,0.5],"cards":[0.5091,0.3037,0.6289,0.4814],"phone":[0.185,0.445,0.23,0.475],"oche":[0.342,0.909,0.474,0.914],"cab":[0.6575,0.2306,0.8626,0.69]}}; /*END-FX-DATA*/
+  const P = v => (v * 100).toFixed(2), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const HI = () => root.TOPS_HOMEITEMS || null;
+  const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]);
+  /* the glow recipes: kind = what shape the light takes over the display (rows: a wash under each shelf's top edge; under: a thin band under
+     each shelf; slots: a pool round each trophy; wash: the whole display; edge: a lit border; fire: a low flicker) */
+  const GL = {
+    tl_clip: { k: 'rows', c: [255, 218, 160], a: .20, w: .22 }, tl_strip: { k: 'rows', c: [255, 206, 130], a: .30 }, tl_spot: { k: 'slots', c: [255, 238, 205], a: .22, r: .05 },
+    tl_rail: { k: 'rows', c: [255, 236, 200], a: .26, w: .12, first: 1 }, tl_cool: { k: 'under', c: [190, 226, 255], a: .42 }, tl_amber: { k: 'wash', c: [255, 168, 66], a: .26 },
+    tl_fire: { k: 'fire', c: [255, 116, 40], a: .36 }, tl_neon: { k: 'edge', c: [70, 150, 255], a: .8 }, tl_halo: { k: 'slots', c: [255, 224, 150], a: .24, r: .07 },
+    tl_gold: { k: 'wash', c: [255, 208, 110], a: .24, rows: 1 }, tl_pulse: { k: 'wash', c: [120, 90, 255], a: .30, pulse: 1 },
+    tm_spot: { k: 'slots', c: [255, 244, 214], a: .34, r: .085, cls: 'major' }, ce_cove: { k: 'ceil', c: [255, 190, 120], a: .34 } };
+  /* an SVG path for a rect with holes (evenodd): the tints cover a region of the plate but leave the board, the cards, the door ... as the artist drew them */
+  const rp = (r, o) => { const [x0, y0, x1, y1] = r.map(v => +(v * 100).toFixed(3)); return `M${x0} ${y0}H${x1}V${y1}H${x0}Z`; };
+  const grow = (r, g) => [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
+  function tint(f, x, rect, holes, blend, op) { const c = x.rgb || [120, 116, 108], dark = lum(c) < 70, bl = blend || (dark ? 'multiply' : 'color'), o = op != null ? op : dark ? .5 : .55;
+    return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => rp(h)).join('')}"/></svg>`; }
+  function glow(f, x, T) { const g = GL[x.id]; if (!g) return ''; const c = g.c.join(','), I = T && T.boxes && T.boxes.inner, R = (T && T.boxes && T.boxes.rows) || [], S = (T && T.slots) || [];
+    const B = (l, t, w, h, bg, ex) => `<i class="s4fx s4fx-g${g.pulse ? ' pulse' : ''}${ex ? ' ' + ex : ''}" data-fx="${esc(x.id)}" aria-hidden="true" style="left:${P(l)}%;top:${P(t)}%;width:${P(w)}%;height:${P(h)}%;background:${bg}"></i>`;
+    const rgba = a => `rgba(${c},${Math.min(.9, a * 1.8).toFixed(3)})`; let h = '';
+    if (g.k === 'wash' && T) { const z = T.boxes.inner; h += B(z[0] - .01, z[1] - .01, z[2] - z[0] + .02, z[3] - z[1] + .02, `radial-gradient(ellipse at 50% 45%,${rgba(g.a)},${rgba(g.a * .35)} 70%,transparent 100%)`);
+      if (g.rows) R.forEach(r => { h += B(I[0], r.top, I[2] - I[0], (r.base - r.top) * .5, `linear-gradient(${rgba(g.a * 1.1)},transparent)`); }); }
+    else if (g.k === 'rows' && I) { R.forEach((r, i) => { if (g.first && i) return; const wd = I[2] - I[0], hh = (r.base - r.top) * .62;
+      if (g.w) { const n = g.first ? 4 : 3; for (let j = 0; j < n; j++) { const cx = I[0] + wd * (j + .5) / n; h += B(cx - wd * g.w / 2, r.top - .004, wd * g.w, hh, `radial-gradient(ellipse at 50% 0%,${rgba(g.a * 1.5)},transparent 72%)`); } }
+      else h += B(I[0], r.top - .002, wd, hh, `linear-gradient(${rgba(g.a * 1.25)},${rgba(g.a * .35)} 55%,transparent)`); }); }
+    else if (g.k === 'under' && I) { R.forEach(r => { h += B(I[0], r.base - .012, I[2] - I[0], .03, `linear-gradient(transparent,${rgba(g.a)} 45%,transparent)`); h += B(I[0], r.top, I[2] - I[0], r.base - r.top, `linear-gradient(transparent 60%,${rgba(g.a * .28)})`); }); }
+    else if (g.k === 'slots') { const ss = S.filter(s => !g.cls || s.cls === g.cls); (ss.length ? ss : S).forEach(s => { const r = g.r; h += B(s.x - r, s.base - s.h * .5 - r * 1.15, r * 2, r * 2.3, `radial-gradient(ellipse at 50% 50%,${rgba(g.a)},${rgba(g.a * .3)} 55%,transparent 75%)`); }); }
+    else if (g.k === 'edge' && I) h += `<i class="s4fx s4fx-g edge" data-fx="${esc(x.id)}" aria-hidden="true" style="left:${P(I[0] - .004)}%;top:${P(I[1] - .004)}%;width:${P(I[2] - I[0] + .008)}%;height:${P(I[3] - I[1] + .008)}%;box-shadow:inset 0 0 14px 2px ${rgba(g.a)},0 0 18px 2px ${rgba(g.a * .45)};border:1px solid ${rgba(.9)}"></i>`;
+    else if (g.k === 'fire' && I) h += B(I[0], I[1] + (I[3] - I[1]) * .45, I[2] - I[0], (I[3] - I[1]) * .6, `radial-gradient(ellipse at 50% 100%,${rgba(g.a)},${rgba(g.a * .4)} 55%,transparent 80%)`, 'fire');
+    else if (g.k === 'ceil') h += B(0, 0, 1, .16, `linear-gradient(${rgba(g.a)},transparent)`);
+    return h; }
+  /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
+     trophies, the cards and the markers (so a light never covers what it lights) */
+  function layers(id, T) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && H.on(c, x.slot) === x.id); } catch (e) { return ''; }
+    if (!on.length) return ''; let out = '';
+    const hole = r => grow(r, .004);
+    on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
+      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), hole(f.board), hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
+      else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'color', .5);
+      else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
+      else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
+      else if (s === 'tro_plate' && T && T.slots) out += T.slots.map(sl => tint(f, x, [sl.x - sl.w * .42, sl.base + .001, sl.x + sl.w * .42, sl.base + .012], [], 'normal', .85)).join('');
+      else if (s === 'oche') out += tint(f, x, [f.oche[0], f.oche[1] - .004, f.oche[2], f.oche[3] + .006], [], 'normal', .8); });
+    on.forEach(x => { if (x.render === 'g') out += glow(f, x, T); });
+    return out ? `<span class="s4fx-l" aria-hidden="true">${out}</span>` : ''; }
+  /* the tint and glow items need no art, so they are switched on (the shop and the equip rule treat 'no art' as hidden) */
+  function enable() { const H = HI(); if (!H || !H.setArt || !H.homecat) return 0; let ids = []; try { ids = H.homecat().filter(x => (x.render === 't' || x.render === 'g') && x.homes && x.homes.length).map(x => x.id); H.setArt(ids); } catch (e) { return 0; } return ids.length; }
+  const css = `#rbApp .s4fx-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden;isolation:isolate}#rbApp .s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}#rbApp .s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}#rbApp .s4fx-l .s4fx-g{mix-blend-mode:screen}#rbApp .s4fx-l .s4fx-g.edge{background:none;mix-blend-mode:normal}
+    #rbApp .s4fx-l .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}#rbApp .s4fx-l .s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
+    @keyframes s4fxFire{from{opacity:.82}to{opacity:1}}@keyframes s4fxPulse{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(150deg)}}
+    @media (prefers-reduced-motion:reduce){#rbApp .s4fx-l .s4fx-g.fire,#rbApp .s4fx-l .s4fx-g.pulse{animation:none}}`;
+  try { if (typeof document !== 'undefined' && !document.getElementById('s4fxCss')) { const s = document.createElement('style'); s.id = 's4fxCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
+  const API = { layers, enable, GL, FX };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_S4FX = API;
+})(typeof window !== 'undefined' ? window : globalThis);

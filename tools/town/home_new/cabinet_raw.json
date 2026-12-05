@@ -1,0 +1,80 @@
+{
+ "shed": {
+  "panes": [
+   [
+    0.724,
+    0.9212
+   ]
+  ],
+  "glass_top": 0.2607,
+  "shelf_lines": [
+   0.3389,
+   0.4326,
+   0.5273,
+   0.623
+  ],
+  "floor_line": 0.6865,
+  "shelf_thick": 0.011,
+  "wall_x": [
+   0,
+   0
+  ],
+  "wall_shelf_lines": [],
+  "wall_above": [
+   0,
+   0
+  ]
+ },
+ "penthouse": {
+  "panes": [
+   [
+    0.6562,
+    0.8633
+   ]
+  ],
+  "glass_top": 0.2139,
+  "shelf_lines": [
+   0.3271,
+   0.4385,
+   0.5508
+  ],
+  "floor_line": 0.6709,
+  "shelf_thick": 0.011,
+  "wall_x": [
+   0.22,
+   0.385
+  ],
+  "wall_shelf_lines": [
+   0.5781
+  ],
+  "wall_above": [
+   0.5,
+   0.56
+  ]
+ },
+ "lodge": {
+  "panes": [
+   [
+    0.6569,
+    0.8561
+   ]
+  ],
+  "glass_top": 0.2373,
+  "shelf_lines": [
+   0.3271,
+   0.4443,
+   0.5537
+  ],
+  "floor_line": 0.6709,
+  "shelf_thick": 0.012,
+  "wall_x": [
+   0,
+   0
+  ],
+  "wall_shelf_lines": [],
+  "wall_above": [
+   0,
+   0
+  ]
+ }
+}
