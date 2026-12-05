@@ -58,7 +58,7 @@
       const wasPrimed = primed; primed = true;
       const moved = repair(t, D);
       const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); })); (t.trophX || []).forEach(w => { if (w && w.k) have.add(w.k); });
-      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) { if (moved) { try { persist(); } catch (e) {} } return 0; }
+      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) return 0;   // a repair alone is derived data: not persisted here (persist() marks the save 'unsent', which would block save-v3's clean-device recovery); it is re-derived each load and saved with the next real edit
       fresh.forEach((x, i) => { const T = D.TROPHIES[x.tier]; if (!T) return;
         if (x.tier === 6 && isPalaceOther(x.k)) { (t.trophX = t.trophX || []).push({ at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }); return; }
         const loud = live && wasPrimed && i < 2 && TC_API.addTrophy;   // the first count on load is a backfill: quiet; wins after it toast
