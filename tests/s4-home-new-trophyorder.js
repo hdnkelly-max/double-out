@@ -16,23 +16,24 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
     try {
       await p.goto(base + '?s4=1&homenew=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_HSLOT && window.TOPS_S4HOUSE, null, { timeout: 240000 }); await p.waitForTimeout(500);
       await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; career().bank = 3000; persist(); $('login').hidden = true; showHub();
-        const D = TC_API.D, base = D.TROPHIES.slice(0, 7); window.__tr7 = base; D.TROPHIES.length = 0; for (let i = 0; i < 20; i++) D.TROPHIES.push(Object.assign({}, base[i % base.length], { id: 'tt' + i })); }); await p.waitForTimeout(800);
+        /* the real catalogue: 6 plain trophies and the World Champion (the Palace) */ }); await p.waitForTimeout(800);
       for (const id of ['shed', 'penthouse', 'lodge']) {
-        const set = await p.evaluate(([id]) => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s4hh-sh').forEach(e => e.remove());
-          const L = TC_API.D.TROPHIES.filter(x => (x.cls || 'standard') !== 'world').slice(0, 8), now = Date.now();
+        let set = await p.evaluate(([id]) => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s4hh-sh').forEach(e => e.remove());
+          const W = TC_API.D.TROPHIES.find(x => x.id === 'palace'), L = TC_API.D.TROPHIES.filter(x => x.id !== 'palace').slice(0, 8), now = Date.now();
           /* won in a scrambled order so neither catalogue order nor array order gives the right answer */
-          const order = [3, 0, 6, 1, 7, 2, 5, 4]; TC_API.st().troph = L.map((x, i) => ({ id: x.id, tier: i, wins: [{ at: now - order[i] * 86400000, k: 'w' + i }] }));
-          TOPS_HOME.setAlt(career(), id); persist(); TOPS_RB.open('home'); return L.map((x, i) => ({ id: x.id, img: x.img, age: order[i] })); }, [id]);
+          const order = [3, 0, 6, 1, 7, 2, 5, 4]; TC_API.st().troph = L.map((x, i) => ({ id: x.id, tier: i, wins: [{ at: now - order[i] * 86400000, k: 'w' + i }] })); if (W) TC_API.st().troph.push({ id: W.id, tier: 9, wins: [{ at: now - 400 * 86400000, k: 'wW' }] });   /* the OLDEST win is the world trophy: it still takes the lit plinth, never a cabinet or wall slot */
+          TOPS_HOME.setAlt(career(), id); persist(); TOPS_RB.open('home'); return { set: L.map((x, i) => ({ id: x.id, img: x.img, age: order[i] })), world: W ? W.img : null, ids: TC_API.D.TROPHIES.map(x => x.id).join() }; }, [id]);
         await p.waitForFunction(([id]) => { const h = document.querySelector('#rbApp .s4hh'); const pl = document.querySelector('#rbApp .s4hh-pl'); return h && h.dataset.home === id && pl && pl.complete && pl.naturalWidth && document.querySelectorAll('.s4hh-tz .tr').length; }, [id], { timeout: 30000 }); await p.waitForTimeout(400);
         const got = await p.evaluate(() => [...document.querySelectorAll('.s4hh-tz .tr')].map(e => ({ slot: e.dataset.slot, src: e.getAttribute('src') })));
         const T = DATA[id].trophy, hasWall = T.slots.some(s => s.k === 'wall'), tag2 = `${tag} ${id}`;
-        const newest = set.slice().sort((a, b) => a.age - b.age).map(x => x.img);   // newest first
+        const world = set.world, ids = set.ids; set = set.set; const newest = set.slice().sort((a, b) => a.age - b.age).map(x => x.img);   // newest first
         const at = n => got.findIndex(g => g.src.includes('/' + newest[n] + '.webp'));
         const idx = [0, 1, 2].map(at);
         if (idx.some(i => i < 0)) { fail.push(`${tag2}: a newest-3 trophy is not drawn ${JSON.stringify(idx)}`); continue; }
         if (hasWall) { if (!idx.every(i => got[i].slot === 'wall')) fail.push(`${tag2}: the newest 3 are not on the wall shelf ${JSON.stringify(idx.map(i => got[i].slot))}`);
           const rest = newest.slice(3).map((_, k) => at(k + 3)); if (rest.some(i => i < 0 || got[i].slot !== 'cab')) fail.push(`${tag2}: the older trophies are not all in the cabinet ${JSON.stringify(rest.map(i => got[i] && got[i].slot))}`); }
         else if (!(idx[0] < idx[1] && idx[1] < idx[2] && idx[2] < at(3))) fail.push(`${tag2}: newest first in the cabinet (positions ${JSON.stringify([0, 1, 2, 3].map(at))})`);
+        if (!world) fail.push(`${tag2}: no palace (world) trophy in the catalogue: ${ids}`); if (world) { const wi = got.findIndex(g => g.src.includes('/' + world + '.webp')); if (wi < 0 || got[wi].slot !== 'plinth') fail.push(`${tag2}: the oldest (world) trophy is not on the plinth ${JSON.stringify(wi < 0 ? null : got[wi].slot)}`); }
         out[tag2] = idx.join(',');
       }
     } catch (e) { fail.push(tag + ' threw: ' + (e && e.message || e).slice(0, 300)); }
