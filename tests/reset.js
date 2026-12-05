@@ -105,10 +105,32 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
  const a=await toAim(p,true);if(a!=='aim'){F(tag,'aim: '+a);await ctx.close();return;}const w=await win(p);if(w!=='done')F(tag,'match: '+w);
  const adv=await advance(p,st,true,'hub');const last=adv==='reloaded'?null:await p.evaluate(()=>TOPS_RESET.last).catch(()=>null);out.push({tag,after:adv,last});
  if(mode==='ok'){if(adv!=='reloaded')F(tag,'no reset with the cloud save confirmed ('+adv+')');else{await afterReload(p,tag);
-   /* ChatGPT P1: a cloud copy older than the confirmed save must not replace it on the new page; a newer one (another device) still does */
-   const g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
+   /* ChatGPT P1: a cloud copy older than the confirmed save must not replace it on the new page; a newer one (another device) still does.
+      Season 4 keeps saves in tops_saves_s4 and meets the cloud through TOPS_S4SAVE (tc/rollover.js), not netAdopt (the old netSignedIn is replaced), so the
+      same two checks run on that real path: an S4 sign-in against an in-memory server, then pull() against an older row and a newer row. */
+   const s4=await p.evaluate(()=>!!(window.TOPS_S4SAVE&&typeof netSignedIn==='function'&&typeof SEASON!=='undefined'&&/^doubleout_s4:/.test((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.key)||'')));
+   let g;
+   if(s4){g=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const row={data:null,sv:0};const uid='11111111-1111-4111-8111-111111111111';
+     NET.sb={rpc:async(n,a)=>{if(n==='tops_s3_mine')return {data:{status:'none'},error:null};
+       if(n==='tops_init4'){row.data=Object.assign({},a.p_seed,{career:JSON.parse(JSON.stringify(save.career||{})),matches:save.matches||0});delete row.data.owner;row.sv=5;return {data:{ok:true,created:true,data:row.data,sv:5},error:null};}
+       if(n==='tops_save4_put'){row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
+       return {data:{ok:true},error:null};},
+       from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:row.data,sv:row.sv}:null,error:null})})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
+     await netSignedIn({id:uid,user_metadata:{full_name:'Test'}});for(let i=0;i<50&&!TOPS_S4SAVE.active();i++)await wait(100);
+     if(!TOPS_S4SAVE.active())return {noS4:true,state:TOPS_S4SAVE.state()};
+     for(let i=0;i<30&&save.unsent;i++){try{await TOPS_S4SAVE.pushNow();}catch(e){}await wait(100);}
+     const base0=save.base|0,c0=JSON.stringify(career());
+     /* an older server copy (sv below this device's confirmed base, different career): pull must keep this device's save */
+     const old=JSON.parse(JSON.stringify(row.data));old.career=Object.assign({},old.career,{bank:-777});row.data=old;row.sv=base0-1;
+     await TOPS_S4SAVE.pull();await wait(300);const kept=JSON.stringify(career())===c0&&(save.base|0)===base0;
+     /* a newer one (another device): adopted */
+     const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
+     await TOPS_S4SAVE.pull();await wait(300);const adopted=(save.base|0)===base0+5&&(career().bank===4242);
+     return {kept,adopted,base0,s4:true};});
+     if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
+   else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
      const nw=JSON.parse(JSON.stringify(save));nw.sv=(TOPS_RESETTING.sv||1)+5;nw.season=save.season;let adopted=null;try{netAdopt(nw);adopted=((save.sv||0)>=nw.sv);}catch(e){adopted='err '+e.message;}return {kept,keptLocal:TOPS_RESET.keptLocal|0,adopted};});
-   out.push({tag,olderCopy:g});if(!g.kept||g.keptLocal!==1)F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
+   out.push({tag,olderCopy:g});if(!g.kept||(!g.s4&&g.keptLocal!==1))F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
  else{if(adv==='reloaded')F(tag,'reset despite '+mode);else{const shown=await hubShown(p);if(!shown)F(tag,'hub not usable after a skipped reset');if(mode!=='off'&&!(last&&last.skipped))F(tag,'skip not recorded: '+JSON.stringify(last));}}
  if(st.pe.length)F(tag,'page errors: '+st.pe.slice(0,3).join(' | '));await ctx.close();};
 /* Android runs the iPhone's touch path: opt-in (ONLY=android or ONLY=all) so the default run fits CI's 10 minutes (Engine 30 Nov) */
@@ -140,7 +162,7 @@ const startCase=async(prof)=>{const touch=prof!=='desktop';const tag=prof+' star
    /* a start made mid result chain skips the hub's first-visit setup on the old page (the card welcome picks, the skill defaults); the new
       page's boot adds them, as any relaunch would. Additions are fine: nothing the old page had may be lost or changed. */
    const deepIn=(a,b)=>{if(a===b)return true;if(Array.isArray(a))return Array.isArray(b)&&a.every(x=>b.some(y=>deepIn(x,y)&&deepIn(y,x)));if(a&&typeof a==='object')return !!b&&typeof b==='object'&&Object.keys(a).every(k=>deepIn(a[k],b[k]));return false;};
-   const same=k=>{if(k==='saveKeys'){const o=String(A[k]).split(' '),n=String(B[k]).split(' ');return o.every(x=>n.includes(x));}if(k==='tc'){try{const x=JSON.parse(A[k]),y=JSON.parse(B[k]);/* the cards' welcome backfill runs on the first hub it sees: when the start was held, that's the new page's (new picks, seq up); nothing of the old page's may go */if(x&&y&&typeof x.seq==='number'&&y.seq>=x.seq){delete x.seq;delete y.seq;}return deepIn(x,y);}catch(e){return false;}}return JSON.stringify(A[k])===JSON.stringify(B[k]);};
+   const same=k=>{if(k==='saveKeys'){/* game4.js migrateV3 (line 292) deletes the old skill-tree keys on load; nothing else may disappear */const gone=['skills','sp'],o=String(A[k]).split(' ').filter(x=>!gone.includes(x)),n=String(B[k]).split(' ');return o.every(x=>n.includes(x));}if(k==='tc'){try{const x=JSON.parse(A[k]),y=JSON.parse(B[k]);/* the cards' welcome backfill runs on the first hub it sees: when the start was held, that's the new page's (new picks, seq up); nothing of the old page's may go */if(x&&y&&typeof x.seq==='number'&&y.seq>=x.seq){delete x.seq;delete y.seq;}return deepIn(x,y);}catch(e){return false;}}return JSON.stringify(A[k])===JSON.stringify(B[k]);};
    const ks=Object.keys(Object.assign({},A,B)).filter(k=>!same(k));if(ks.length)F(tag,label+': state changed across the reload: '+ks.map(k=>{const a=String(A[k]),b=String(B[k]);let i=0;while(i<a.length&&a[i]===b[i])i++;let miss='';if(k==='tc'){try{const walk=(x,y,pa)=>{if(deepIn(x,y))return null;if(Array.isArray(x)){for(let j=0;j<x.length;j++)if(!(Array.isArray(y)&&y.some(z=>deepIn(x[j],z)&&deepIn(z,x[j]))))return pa+'['+j+'] '+JSON.stringify(x[j]).slice(0,300);return pa;}if(x&&typeof x==='object'){for(const q of Object.keys(x)){const r=walk(x[q],y&&y[q],pa+'.'+q);if(r)return r;}return pa;}return pa+' '+JSON.stringify(x)+' -> '+JSON.stringify(y);};miss=' missing on the new page: '+walk(JSON.parse(A[k]),JSON.parse(B[k]),'tc')+' | ';}catch(e){}}return k+miss+' @'+i+': '+a.slice(Math.max(0,i-40),i+200)+' -> '+b.slice(Math.max(0,i-40),i+200);}).join(' | '));}return true;};
  const cur=()=>({ok:typeof S!=='undefined'&&!!S&&!S.done,practice:!!(S&&S.practice),opp:S&&S.p&&S.p[1]&&S.p[1].name,exh:!!(S&&S.tcExh)});
  if(!(await step('career result -> Practice (tapped twice)',()=>{playPractice();playPractice();/* ChatGPT P1: a second tap while the fresh start is under way must not start it on the old page */},()=>{const c={ok:typeof S!=='undefined'&&!!S&&!S.done&&!!S.practice,practice:!!(S&&S.practice),opp:S&&S.p&&S.p[1]&&S.p[1].name};return c;}))){await ctx.close();return;}

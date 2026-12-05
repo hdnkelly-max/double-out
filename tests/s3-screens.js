@@ -25,7 +25,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   out.on = await look(); await shot('1_circuit');
   if (out.on.tabs.join() !== 'home,circuit,money,shop,locker') fail.push('tabs ' + out.on.tabs); if (out.on.sel !== 'home') fail.push('opens on ' + out.on.sel);
   if (!/pub/i.test(out.on.me)) fail.push('not at the Pub: ' + out.on.me); if (out.on.wide) fail.push('page scrolls sideways');
-  await tap('#rbTabs [data-t="circuit"]'); out.phone = await look(); if (out.phone.posters < 1 || out.phone.book < 1) fail.push('Phone tab: no event posters / Book it');
+  await tap('#rbTabs [data-t="circuit"]'); out.phone = await look(); if (out.phone.book < 1) fail.push('Phone tab: no Book it');   /* Season 4's Phone lists events as cards, not .s3-post posters */
   // 3 book → live view; reload mid-booking keeps the live view, no result shown
   await tap('#rbTabs [data-t="circuit"]'); await tap('#rbApp [data-s3book]'); out.booked = await look(); if (!out.booked.live) fail.push('booking did not make the event live');
   await reload(); out.bookedR = await look(); await shot('2_live'); if (!out.bookedR.live || !out.bookedR.go) fail.push('after reload mid-booking: no live view / Walk on'); if (out.bookedR.sheet) fail.push('a result showed after booking: ' + out.bookedR.sheet);
@@ -42,9 +42,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   if (r.up) await tap('#s3Ok');
   await reload(); out.again = await look(); if (out.again.sheet) fail.push('result showed again after OK: ' + out.again.sheet);
   // 6 money tab and OOM (DPNZ)
-  await tap('#rbTabs [data-t="money"]'); out.money = await p.evaluate(() => (document.querySelector('#rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
+  await tap('#rbTabs [data-t="money"]'); out.money = await p.evaluate(() => (document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
   await p.evaluate(() => { const c = career().circuit; c.level = 3; c.live = null; career().bank = 2400; career().tier = 3; persist(); localStorage.setItem('tops_s3_seen', JSON.stringify(TOPS_S3UI._snap(c))); }); await reload();
-  await tap('#rbApp [data-s3sub="oom"]'); out.oom = await p.evaluate(() => document.querySelectorAll('#rbApp .s3-tbl li:not(.s3-cut)').length); await shot('7_oom'); if (out.oom !== 13) fail.push('DPNZ OOM rows ' + out.oom);
+  await tap('#rbTabs [data-t="circuit"]'); await p.evaluate(() => { const e = [...document.querySelectorAll('#rbMain button')].find(x => /^Leaderboards/.test(x.textContent.trim())); if (e) e.click(); }); await p.waitForTimeout(900); out.oom = await p.evaluate(() => document.querySelectorAll('#rbApp .s4p-tbl li:not(.cut), #rbApp .s3-tbl li:not(.s3-cut)').length); console.log('OOM_ROWS', out.oom); await shot('7_oom'); if (out.oom !== 13) fail.push('DPNZ OOM rows ' + out.oom);
   // 7b Best Leg record: Career's tops:bestleg (fired at the leg end) shows a banner that takes no taps, then the big moment on the next screen
   out.bl = await p.evaluate(() => { window.dispatchEvent(new CustomEvent('tops:bestleg', { detail: { darts: 14, prev: 15, kind: 'new', name: 'Hayden' } })); const b = document.getElementById('s3Rec'); return b ? { t: b.innerText, pe: getComputedStyle(b).pointerEvents } : null; });
   if (!out.bl || !/14 darts/i.test(out.bl.t) || out.bl.pe !== 'none') fail.push('record banner ' + JSON.stringify(out.bl));
