@@ -101,8 +101,15 @@ jobs:
                QT=$(git rev-parse HEAD^{tree})
                case "$QT" in "$TREE"*) ;; *) echo "::error::REFUSED: base + commit gives tree $QT, not QA's $TREE (wrong base or commit)"; exit 1;; esac
                git checkout -q --detach "$CAND"
+               if [ "$RISK" = R3 ]; then
+                 # DQ 6 Dec (Hayden approved): R3 = art, UI, text, visuals. Its tests passed in CI on its own commit and QA's tree is
+                 # reproduced above; the release does not re-run them on the moved src. R0-R2 (saves, gameplay, migration) keep the re-run.
+                 echo "recheck=false" >> $GITHUB_OUTPUT
+                 echo "R3: no new-combination re-run (QA tree reproduced from base + commit; merged cleanly onto the moved src)" >> $GITHUB_STEP_SUMMARY
+               else
                [ -n "${{ inputs.tests }}" ] || { echo "::error::REFUSED: src has moved since the pass, so the item's tests must be named (tests=tests/x.js ...) for the new-combination check"; exit 1; }
                echo "recheck=true" >> $GITHUB_OUTPUT
+               fi
                { echo "QA's tree $TREE reproduced from base $(git rev-parse --short $B) + commit."; echo "src has moved: new combination $(git rev-parse --short HEAD) tree $GOT, so the item's tests + regress.js 2 run before release."; } >> $GITHUB_STEP_SUMMARY ;;
           esac
           CH=$(git diff --name-only origin/src HEAD -- sql/ | tr '\n' ' ')
@@ -330,7 +337,7 @@ jobs:
         if: steps.deploy.outcome == 'success' || steps.deploy2.outcome == 'success' || steps.deploy3.outcome == 'success'
         run: |
           U="${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.page_url || steps.deploy2.outcome == 'success' && steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}"
-          ok=; for i in $(seq 1 36); do g=$(curl -fsS "${U}version.json?cb=$RANDOM$i" | grep -o '"v":"[0-9.]*"' | cut -d'"' -f4); [ "$g" = "$V" ] && { ok=1; break; }; sleep 5; done
+          ok=; for i in $(seq 1 60); do g=$(curl -fsS "${U}version.json?cb=$RANDOM$i" | grep -o '"v":"[0-9.]*"' | cut -d'"' -f4); [ "$g" = "$V" ] && { ok=1; break; }; sleep 3; done
           [ -n "$ok" ] || { echo "::error::LIVE: version.json never showed $V (last: $g)"; exit 1; }
           # R-1: the live version.json must be the released one (its "build" is what the page's update check compares); parsed, not grepped
           curl -fsS -o live_version.json "${U}version.json?cb=b$RANDOM" || { echo "::error::LIVE: version.json did not download"; exit 1; }
@@ -341,9 +348,15 @@ jobs:
             [ "$(sha256sum < live_rig.glb)" = "$(sha256sum < "out/$RIG")" ] || { echo "::error::LIVE: ${U}${RIG} is not the released rig ($(wc -c < live_rig.glb) bytes)"; exit 1; }
             echo "LIVE: $RIG served, sha256 matches ($(wc -c < live_rig.glb) bytes)" >> $GITHUB_STEP_SUMMARY
           fi
-          npm i --no-save playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          node -e "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('${U}?cb='+Date.now());await p.waitForTimeout(8000);const v=await p.evaluate(()=>window.TOPS_VER);await b.close();console.log('TOPS_VER',v,'errors',e.length);if(v!=='$V'||e.length){console.error(e.join('\n'));process.exit(1)}})()"
-          echo "LIVE: $U shows $V, no page errors" >> $GITHUB_STEP_SUMMARY
+          # DQ 6 Dec (Hayden approved, target under 1 min): no browser install. The page must load (200, carries TOPS_VER '$V') and every
+          # file the manifests list must be served (200), checked in parallel. Rig sha and version.json checks above are unchanged.
+          curl -fsS -o live_index.html "${U}?cb=p$RANDOM" || { echo "::error::LIVE: the page did not load"; exit 1; }
+          grep -q "TOPS_VER='$V'" live_index.html || { echo "::error::LIVE: the page does not carry TOPS_VER '$V'"; exit 1; }
+          : > live_files.txt
+          for m in s3/manifest.json; do [ -f "out/$m" ] || continue; python3 -c "import json,sys;d=json.load(open('out/$m'));fs=d.get('files',d) if isinstance(d,dict) else d;[print(x if '/' in x else '$m'.rsplit('/',1)[0]+'/'+x) for x in fs]" >> live_files.txt; done
+          N=$(wc -l < live_files.txt); BAD=$(xargs -P 16 -I{} sh -c 'c=$(curl -s -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$"); [ "$c" = 200 ] || echo "$c {}"' < live_files.txt | head -20)
+          [ -z "$BAD" ] || { echo "::error::LIVE: manifest files not served: $BAD"; exit 1; }
+          echo "LIVE: $U shows $V; page loads; $N manifest files served" >> $GITHUB_STEP_SUMMARY
           if [ "${{ inputs.mode }}" = "test_rollback" ]; then echo "::error::TEST: live check passed; failing on purpose (test_rollback) to exercise the rollback"; exit 1; fi
       - uses: actions/checkout@v4
         with: { ref: src, path: srcrepo, fetch-depth: 0 }
