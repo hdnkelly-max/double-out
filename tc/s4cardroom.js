@@ -71,7 +71,9 @@
     try { if (!CR[id] || open_) return !!open_; const app = $id('rbApp'); if (!app) return false; inject();
       const cards = best(CR.grid.cols * CR.grid.rows), d = document.createElement('div'); d.className = 's4cr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Card Room'); d.dataset.home = id; d.innerHTML = html(id, cards);
       const prev = document.activeElement; app.appendChild(d);
-      const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(d, prev); } }, rs = () => fit(d, id);
+      const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(d, prev); return; }
+        if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')].filter(b => b.offsetParent !== null); if (!f.length) return; const i = f.indexOf(document.activeElement);   /* a modal keeps Tab inside it */
+          if (i < 0 || (ev.shiftKey && i === 0) || (!ev.shiftKey && i === f.length - 1)) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } } }, rs = () => fit(d, id);
       open_ = { key, rs }; document.addEventListener('keydown', key, true); addEventListener('resize', rs);
       const pl = d.querySelector('.s4cr-pl'); pl.addEventListener('error', () => { /* the plate did not load: never leave a blank room, go to the collection */ close(d, prev); try { root.TC_API.binder(); } catch (e) {} });
       d.addEventListener('click', ev => { const b = ev.target.closest('[data-cr]'); if (!b) return; const k = b.dataset.cr;

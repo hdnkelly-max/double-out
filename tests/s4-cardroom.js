@@ -39,6 +39,9 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
         r.cards.forEach((c, i) => { if (c.box.l < r.V.l - 1 || c.box.r > r.V.r + 1 || c.box.t < r.V.t - 1 || c.box.b > r.V.b + 1) fail.push(`${t}: card ${i} outside the view when opened`); });
         if (!r.col || r.col.h < 44) fail.push(`${t}: no 44px 'Open your collection' button`);
         if (vp.width < 600 && r.cards[0].box.w < 40) fail.push(`${t}: cards too small on a phone (${r.cards[0].box.w.toFixed(0)}px wide)`);
+        { const seen = new Set(); for (let i = 0; i < 8; i++) { await p.keyboard.press('Tab'); seen.add(await p.evaluate(() => { const a = document.activeElement; return a && a.closest('.s4cr') ? (a.dataset.cr || a.className) : 'OUTSIDE'; })); }
+          if (seen.has('OUTSIDE')) fail.push(`${t}: Tab left the dialog`); if (seen.size < 3) fail.push(`${t}: Tab reaches only ${[...seen].join(',')}`);
+          await p.keyboard.press('Shift+Tab'); if (await p.evaluate(() => { const a = document.activeElement; return !(a && a.closest('.s4cr')); })) fail.push(`${t}: Shift+Tab left the dialog`); }
         if (SH) await p.screenshot({ path: path.join(SH, `cardroom_${tag}_${id}.png`) });
         await p.keyboard.press('Escape'); await gone(); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: Escape did not close`);
         await p.evaluate(() => document.querySelector('#rbApp .s4hh-cr').click()); await p.waitForSelector('.s4cr [data-cr=door]'); await p.evaluate(() => document.querySelector('.s4cr [data-cr=door]').click()); await gone(); if (await p.evaluate(() => !!document.querySelector('.s4cr'))) fail.push(`${t}: door did not close`);
