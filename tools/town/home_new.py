@@ -11,6 +11,7 @@ usage (repo root): python3 tools/town/home_new.py [plates_dir]     plates_dir ho
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 raw = json.load(open(os.path.join(HERE, 'home_new', 'anchors_raw.json')))
+CAB = json.load(open(os.path.join(HERE, 'home_new', 'cabinet_raw.json')))   # tools/town/home_new/cabinet.py: panes, shelf lines, wall shelves (re-run it on replacement plates)
 NAME = {'shed': 'Tui shed', 'penthouse': 'Penthouse', 'lodge': 'Lodge'}
 # board plaque (the whole painted board incl. its backing), read off the 0.025 grid; the face is anchors.board.d
 PLAQUE = {'shed': [.3386, .241, .4857, .467], 'penthouse': [.354, .343, .470, .517], 'lodge': [.3561, .301, .4671, .468]}
@@ -30,17 +31,46 @@ ZONES = {
 ASKED = {'penthouse': 'asked: wall above arch .02-.15/.02-.25 (hits the mezzanine rail and soffit), floor left of rug .05-.25/.70-.95 (rug starts x .15), wall right of shelves .70-.80/.10-.60 (is the shelves and cabinet), ceiling .55-.90/0-.12 (hits the chandelier ring), glass .88-1/.05-.80 (floor from y .72), ledge under card grid (none painted)'}
 # TROPHY ZONE: one data rectangle per home (not a hard-coded shelf width): the trophies render inside it, in `cols` columns, sized to its cells, so a bigger lit cabinet in the final
 # art is a data change (Hayden 5 Dec: trophies must be a focal zone, about x .70-.97, y .15-.72 in the final plates). Today: the painted shelves + cabinet of each plate.
-TROPHY = {'penthouse': {'zone': [.6556, .3078, .8625, .714], 'cols': 3}, 'shed': {'zone': [.6992, .2666, .9674, .7627], 'cols': 3}, 'lodge': {'zone': [.7065, .186, .825, .670], 'cols': 3}}
+TROPHY = {'penthouse': {'zone': [.6556, .3078, .8625, .714], 'plinth': {'x': .70, 'base': .775, 'w': .045, 'h': .105}}, 'shed': {'zone': [.6992, .2666, .9674, .7627], 'plinth': {'x': .78, 'base': .81, 'w': .045, 'h': .105}}, 'lodge': {'zone': [.7065, .186, .825, .670], 'plinth': {'x': .68, 'base': .745, 'w': .045, 'h': .105}}}   # per_pane / wall_n override the fit
 # the player's still stands under the card frames, left of the trophy zone, a little smaller than on the old plates (h .40 of the plate, was .50) so it never covers the board, the frames or the cabinet
 def inset(b, f=.1):
     w, h = b[2] - b[0], b[3] - b[1]; return [round(b[0] + w * f, 4), round(b[1] + h * f, 4), round(b[2] - w * f, 4), round(b[3] - h * f, 4)]
 def r4(v): return round(v, 4)
+
+# TROPHY SLOTS (Hayden 5 Dec: trophies must sit IN the display, each base ON a shelf line). Generated from the measured unit: `panes` (glass or open bays, x ranges), `shelf_lines`
+# (y of each shelf's top edge), glass_top / floor_line, and the wall shelves. Per row and pane the slots are spread evenly with padding; a slot's height is capped to the gap above its
+# shelf and its width to its slot, so a trophy can never cross a shelf or leave the unit. cls = size class (standard / premier / major) a trophy can ask for; one lit plinth slot is for World trophies.
+PAD = .10; SCALE = .94; ASPECT = .75       # padding inside a pane (fraction), height used of the gap, a trophy's w/h
+def n_fit(w, gap): return max(1, int(w / max(.001, gap * (2 / 3) * ASPECT * .9)))   # how many trophies fit side by side (w in plate widths, gap in plate heights; plate is 1.5:1)
+def build_slots(c, per_pane=None, wall_n=3):
+    slots = []; rows = []; th = c['shelf_thick']
+    lines = list(c['shelf_lines']) + [c['floor_line']]
+    tops = [c['glass_top']] + [round(y + th, 4) for y in c['shelf_lines']]
+    for r, (top, base) in enumerate(zip(tops, lines)):
+        gap = base - top; rows.append({'top': top, 'base': base})
+        for pi, (x0, x1) in enumerate(c['panes']):
+            w = x1 - x0; n = (per_pane or n_fit(w * (1 - 2 * PAD), gap)); sw = w * (1 - 2 * PAD) / n
+            for k in range(n):
+                cx = x0 + w * PAD + sw * (k + .5)
+                slots.append({'k': 'cab', 'row': r, 'pane': pi, 'x': round(cx, 4), 'base': round(base - .001, 4), 'w': round(sw * .96, 4), 'h': round(gap * SCALE, 4), 'cls': 'standard'})
+    wall = []; wl = c['wall_shelf_lines']; wx0, wx1 = c['wall_x']; above = c['wall_above']
+    for i, base in enumerate(wl):
+        top = above[0] if i == 0 else round(wl[i - 1] + th + .004, 4); gap = base - top; ww = wx1 - wx0; sw = ww * (1 - 2 * PAD) / wall_n
+        wall.append({'x': [wx0, wx1], 'top': round(top, 4), 'base': base})
+        for k in range(wall_n):
+            slots.append({'k': 'wall', 'row': i, 'x': round(wx0 + ww * PAD + sw * (k + .5), 4), 'base': round(base - .001, 4), 'w': round(sw * .96, 4), 'h': round(gap * SCALE, 4), 'cls': 'premier'})
+    inner = [round(min(p[0] for p in c['panes']), 4), c['glass_top'], round(max(p[1] for p in c['panes']), 4), c['floor_line']]
+    return slots, {'inner': inner, 'panes': c['panes'], 'rows': rows, 'wall': wall}
+CLASS = {'standard': 1.0, 'premier': 1.0, 'major': 1.0}   # size classes the 36-trophy plan (doc 104) will fill; a class can widen its slot later, the cap to the gap always wins
 homes = {}
 for hid, a in raw.items():
     fr = a['frames']; gx0, gy0 = min(b[0] for b in fr), min(b[1] for b in fr); gx1, gy1 = max(b[2] for b in fr), max(b[3] for b in fr); grid = [gx0, gy0, gx1, gy1]
     sh = a['shelves']; sx0, sy0 = min(b[0] for b in sh), min(b[1] for b in sh); sx1, sy1 = max(b[2] for b in sh), max(b[3] for b in sh)
     cab = a['cabinet']; ph = PHONE[hid]; pq = PLAQUE[hid]
     # trophies stand on the top shelf (or on the top of the unit when the shelf is above it): 'at' is the centre of the row, about one trophy above the surface
+    slots, boxes = build_slots(CAB[hid], TROPHY[hid].get('per_pane'), TROPHY[hid].get('wall_n', 3))
+    plin = TROPHY[hid]['plinth']
+    trophy = {'zone': TROPHY[hid]['zone'], 'boxes': boxes, 'slots': slots, 'plinth': dict(plin, cls='world', k='plinth'), 'classes': CLASS, 'pad': PAD, 'scale': SCALE, 'overflow': 'chip'}
     tz = TROPHY[hid]['zone']; shelf_box = tz; tro_at = mid(tz)
     spots = {
       'board': {'x': r4(pq[0] - .02), 'y': r4(pq[1] - .01), 'c': a['board']['c'], 'gr': [r4((pq[2] - pq[0]) * .6), r4((pq[3] - pq[1]) * .6)], 'box': pq},
@@ -52,7 +82,7 @@ for hid, a in raw.items():
                   'frames': {'cols': 3, 'rows': 2, 'order': 'row-major', 'grid': [r4(v) for v in grid], 'boxes': fr, 'inner': [inset(b) for b in fr]},
                   'shelves': sh, 'cabinet': cab, 'door': a['door'], 'phone': ph, 'rug': a['rug'], 'oche': a['oche'], 'floor_join': a['join'], 'window': a['window']},
       'cardroom': {'at': arrow(a['door']), 'pin_y': r4(a['join'] + .06), 'door': a['door'], 'label': 'Card Room'},
-      'figure': {'x': .55, 'h': .40}, 'focus_x': [r4(pq[0] - .02), r4(tz[2] + .02)], 'trophy': {'zone': tz, 'cols': TROPHY[hid]['cols'], 'max': 6}, 'zones': ZONES[hid], 'spots': spots}
+      'figure': {'x': .55, 'h': .40}, 'focus_x': [r4(pq[0] - .02), r4(tz[2] + .02)], 'trophy': trophy, 'zones': ZONES[hid], 'spots': spots}
     if hid in ASKED: homes[hid]['zones_note'] = ASKED[hid]
 doc = {'note': 'Per-home anchors measured by pixel on the final ChatGPT plates (tools/town/home_new/anchors.py). Fractions of the plate (0..1). Plates differ from the shared guide: use these, not the guide. Frame slots and the Card Room arrow live here so slots can grow.', 'homes': homes}
 for d in ('tools/town/src/art/home', 's3/town/art/home'):

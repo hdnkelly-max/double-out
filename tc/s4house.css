@@ -148,7 +148,8 @@
 #rbApp .s4hh-hrow.on{border-color:#f2c14e;box-shadow:inset 0 0 0 1px #f2c14e}
 #rbApp .s4hh-hrow .th{flex:none;width:84px;aspect-ratio:3/2;border-radius:8px;background:center/cover}
 #rbApp .s4hh-hrow .tx{display:flex;flex-direction:column;gap:3px}#rbApp .s4hh-hrow .tx b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}#rbApp .s4hh-hrow .tx small{font:700 11px/1.2 Inter,system-ui,sans-serif;color:#a7a39b;letter-spacing:.06em;text-transform:uppercase}
-/* the trophy zone (new homes): trophies fill the zone's cells, --tc columns, sized to the zone (container units), standing on the cell floor */
-#rbApp .s4hh-tz{position:absolute;z-index:2;pointer-events:none;container-type:size;display:block}
-#rbApp .s4hh-tz .tro{position:absolute;inset:6% 8% 14% 8%;display:grid;grid-template-columns:repeat(var(--tc,3),1fr);grid-auto-rows:1fr;gap:3% 2%;align-items:end;justify-items:center}
-#rbApp .s4hh-tz .tro img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+/* the trophy slots (new homes): each trophy is boxed to its measured slot, in % of the plate; the chip is the overflow */
+#rbApp .s4hh-tz{position:absolute;inset:0;z-index:2;pointer-events:none}#rbApp .s4hh-tz .tro{display:contents}
+#rbApp .s4hh-tz .tr{position:absolute;box-sizing:border-box;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#rbApp .s4hh-tz .pl{position:absolute;height:3.2%;border-radius:50%/60%;background:radial-gradient(ellipse at 50% 30%,#fff3cf,#e2b45a 55%,rgba(226,180,90,0) 72%);filter:blur(.6px)}
+#rbApp .s4hh-tz .more{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:20px;padding:0 3px;box-sizing:border-box;overflow:hidden;border-radius:999px;border:1px solid #f2d58a;background:rgba(14,15,18,.9);color:#fff6e0;font:800 8.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
