@@ -18,7 +18,7 @@
 #title.s4r .tl .hero img{width:230px!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))!important}
 #title.s4r .wm-sub{font:800 11px/1 var(--r-hb)!important;letter-spacing:.28em!important;text-transform:uppercase;color:#f3e6c4!important;text-shadow:0 2px 8px #000;margin:0!important}
 #title.s4r .s4r-low{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-direction:column;gap:10px}
-#title.s4r #btnNewCareer,#title.s4r #btnContinue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:58px;min-height:0;margin:0;padding:0;border:0;border-radius:14px;background:var(--r-red)!important;color:#fff;font:400 28px/1 var(--r-hd)!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 22px rgba(225,38,45,.3)}
+#title.s4r #btnNewCareer,#title.s4r #btnContinue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:auto;min-height:62px;margin:0;padding:8px 10px 10px;box-sizing:border-box;border:0;border-radius:14px;background:var(--r-red)!important;color:#fff;font:400 28px/1 var(--r-hd)!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 22px rgba(225,38,45,.3)}
 #title.s4r #btnNewCareer[hidden],#title.s4r #btnContinue[hidden]{display:none}
 #title.s4r #btnContinue:not([hidden])~#btnNewCareer{height:46px;background:transparent!important;border:1.5px solid #3a3d45;box-shadow:none;font-size:22px!important}
 #title.s4r #btnContinue:not([hidden])~#btnNewCareer .s4r-sub{display:none}
@@ -117,3 +117,7 @@
 #rbMenuSheet .s4r-hz{position:absolute;left:0;right:0;top:0;height:44px;touch-action:none;z-index:2;cursor:grab}
 #rbMenuSheet .s4r-x{position:absolute;top:6px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;z-index:3;padding:0;cursor:pointer}
 #rbMenuSheet .s4r-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* the current Hayden art is a tall still (about 1:2): sized by width so the figure stands on the walkway above the button */
+#title.s4r .tl-hero[data-hc]{width:146px!important;top:190px!important}
+@media (max-height:760px){#title.s4r .tl-hero[data-hc]{width:78px!important;top:162px!important}}
