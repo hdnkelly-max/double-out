@@ -14,11 +14,11 @@
   /* the glow recipes: kind = what shape the light takes over the display (rows: a wash under each shelf's top edge; under: a thin band under
      each shelf; slots: a pool round each trophy; wash: the whole display; edge: a lit border; fire: a low flicker) */
   const GL = {
-    tl_clip: { k: 'rows', c: [255, 218, 160], a: .20, w: .22 }, tl_strip: { k: 'rows', c: [255, 206, 130], a: .30 }, tl_spot: { k: 'slots', c: [255, 238, 205], a: .30, r: .052 },
+    tl_clip: { k: 'rows', c: [255, 218, 160], a: .20, w: .22 }, tl_strip: { k: 'rows', c: [255, 206, 130], a: .30 }, tl_spot: { k: 'slots', c: [255, 238, 205], a: .22, r: .05 },
     tl_rail: { k: 'rows', c: [255, 236, 200], a: .26, w: .12, first: 1 }, tl_cool: { k: 'under', c: [190, 226, 255], a: .42 }, tl_amber: { k: 'wash', c: [255, 168, 66], a: .26 },
-    tl_fire: { k: 'fire', c: [255, 116, 40], a: .36 }, tl_neon: { k: 'edge', c: [70, 150, 255], a: .8 }, tl_halo: { k: 'slots', c: [255, 224, 150], a: .38, r: .075 },
+    tl_fire: { k: 'fire', c: [255, 116, 40], a: .36 }, tl_neon: { k: 'edge', c: [70, 150, 255], a: .8 }, tl_halo: { k: 'slots', c: [255, 224, 150], a: .24, r: .07 },
     tl_gold: { k: 'wash', c: [255, 208, 110], a: .24, rows: 1 }, tl_pulse: { k: 'wash', c: [120, 90, 255], a: .30, pulse: 1 },
-    tm_spot: { k: 'slots', c: [255, 244, 214], a: .46, r: .09, cls: 'major' }, ce_cove: { k: 'ceil', c: [255, 190, 120], a: .34 } };
+    tm_spot: { k: 'slots', c: [255, 244, 214], a: .34, r: .085, cls: 'major' }, ce_cove: { k: 'ceil', c: [255, 190, 120], a: .34 } };
   /* an SVG path for a rect with holes (evenodd): the tints cover a region of the plate but leave the board, the cards, the door ... as the artist drew them */
   const rp = (r, o) => { const [x0, y0, x1, y1] = r.map(v => +(v * 100).toFixed(3)); return `M${x0} ${y0}H${x1}V${y1}H${x0}Z`; };
   const grow = (r, g) => [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
@@ -55,10 +55,10 @@
     return out ? `<span class="s4fx-l" aria-hidden="true">${out}</span>` : ''; }
   /* the tint and glow items need no art, so they are switched on (the shop and the equip rule treat 'no art' as hidden) */
   function enable() { const H = HI(); if (!H || !H.setArt || !H.homecat) return 0; let ids = []; try { ids = H.homecat().filter(x => (x.render === 't' || x.render === 'g') && x.homes && x.homes.length).map(x => x.id); H.setArt(ids); } catch (e) { return 0; } return ids.length; }
-  const css = `.s4fx-l{position:absolute;inset:0;pointer-events:none;display:block}.s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}.s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}.s4fx-g{mix-blend-mode:screen}.s4fx-g.edge{background:none;mix-blend-mode:normal}
-    .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}.s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
+  const css = `#rbApp .s4fx-l{position:absolute;inset:0;pointer-events:none;display:block}#rbApp .s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}#rbApp .s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}#rbApp .s4fx-l .s4fx-g{mix-blend-mode:screen}#rbApp .s4fx-l .s4fx-g.edge{background:none;mix-blend-mode:normal}
+    #rbApp .s4fx-l .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}#rbApp .s4fx-l .s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
     @keyframes s4fxFire{from{opacity:.82}to{opacity:1}}@keyframes s4fxPulse{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(150deg)}}
-    @media (prefers-reduced-motion:reduce){.s4fx-g.fire,.s4fx-g.pulse{animation:none}}`;
+    @media (prefers-reduced-motion:reduce){#rbApp .s4fx-l .s4fx-g.fire,#rbApp .s4fx-l .s4fx-g.pulse{animation:none}}`;
   try { if (typeof document !== 'undefined' && !document.getElementById('s4fxCss')) { const s = document.createElement('style'); s.id = 's4fxCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
   const API = { layers, enable, GL, FX };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_S4FX = API;
