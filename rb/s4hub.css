@@ -227,3 +227,16 @@ html.menu2 #rbApp.s4h .s4h-note{border:0!important;background:none!important;pad
 html.menu2 #rbApp.s4h .s4h-note .s4h-k{flex:none}
 html.menu2 #rbApp.s4h .s4h-note p{margin:0;font-size:12.5px;line-height:1.35;color:#b9bcc3}
 html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
+
+/* GROUP 3 · MONEY and RESULTS (ChatGPT audit 6 Dec: ten ticket icons said nothing; Results was a dead end). The bar is balance against the next entry; In / Out / Net are the numbers; Results shows what it will fill with and one action. */
+#rbApp.s4h .s4h-aff{display:flex;flex-direction:column;gap:8px}
+#rbApp.s4h .s4h-affb{height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+#rbApp.s4h .s4h-affb i{display:block;height:100%;border-radius:5px;background:#e9e9ec}
+#rbApp.s4h .s4h-aff.short .s4h-affb i{background:#e9c46a}
+#rbApp.s4h .s4h-aff>span{font:600 14px/1.35 var(--s4hb);color:#e4e5e8}
+#rbApp.s4h .s4h-mcap{margin:2px 4px 6px;font:500 12.5px/1.45 var(--s4hb);color:#b4b7be}
+#rbApp.s4h .s4h-net,#rbApp .s3-r0g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
+#rbApp.s4h .s4h-net span,#rbApp .s3-r0g span{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+#rbApp.s4h .s4h-net small,#rbApp .s3-r0g small{font:700 10.5px/1 var(--s4hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
+#rbApp.s4h .s4h-net b,#rbApp .s3-r0g b{font:400 24px/1 var(--s4hd,inherit);letter-spacing:.02em}
+#rbApp .s3-r0{gap:10px}

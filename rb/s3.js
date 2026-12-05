@@ -271,7 +271,7 @@
   }
   function results(c) {
     const C = CI(), hs = (c.history || []).slice().reverse().slice(0, 20);
-    if (!hs.length) return `<div class="rb-card"><span class="rb-t2">No events yet</span><span class="rb-sub">Book one from This week. Every result shows here.</span></div>`;
+    if (!hs.length) return `<div class="rb-card s3-r0"><span class="rb-t2">No events yet</span><span class="rb-sub">Book one from This week. Every result shows here.</span><div class="s3-r0g" aria-hidden="true"><span><small>Played</small><b>0</b></span><span><small>Best finish</small><b>–</b></span><span><small>Prizes</small><b>$0</b></span></div><button class="rb-primary" type="button" data-s3sub="week"><b>Play your first event</b></button></div>`;
     return `<div class="rb-card"><ol class="s3-res">${hs.map(h => `<li><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.LEVELS[h.level].n)}</small></span><span style="text-align:right"><b>${esc(C.FIN_NAME[h.fin])}</b><small>${h.prize ? '+' + money(h.prize) : '$0'}${h.pts ? ' · +' + h.pts + ' pts' : ''}</small></span></li>`).join('')}</ol></div>`;
   }
   const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');

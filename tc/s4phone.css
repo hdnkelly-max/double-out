@@ -116,3 +116,12 @@
 #rbApp .s4p-hero.qs .qsbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 #rbApp .s4p-hero.qs .qsbar i{display:block;height:100%;background:linear-gradient(90deg,#c99a2e,#f3d77a)}
 #rbApp .s4p-hero.qs>.fmt{font-size:12px;color:#9a9da5}
+
+/* GROUP 3 · RESULTS empty state (ChatGPT audit 6 Dec: a dead end). Says what fills in, shows the empty season numbers, one action. */
+#rbApp .s4p-empty{display:flex;flex-direction:column;gap:10px}
+#rbApp .s4p-empty>b{font:400 24px/1 var(--hd);letter-spacing:.03em;text-transform:uppercase;color:#f1f2f4}
+#rbApp .s4p-r0g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#rbApp .s4p-r0g span{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+#rbApp .s4p-r0g small{font:700 10.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
+#rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
+#rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
