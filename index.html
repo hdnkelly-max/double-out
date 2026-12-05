@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796508256460";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796508951624";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.38';
+window.TOPS_VER='5.39';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -25118,7 +25118,7 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
   }
   function results(c) {
     const C = CI(), hs = (c.history || []).slice().reverse().slice(0, 20);
-    if (!hs.length) return `<div class="rb-card"><span class="rb-t2">No events yet</span><span class="rb-sub">Book one from This week. Every result shows here.</span></div>`;
+    if (!hs.length) return `<div class="rb-card s3-r0"><span class="rb-t2">No events yet</span><span class="rb-sub">Book one from This week. Every result shows here.</span><div class="s3-r0g" aria-hidden="true"><span><small>Played</small><b>0</b></span><span><small>Best finish</small><b>–</b></span><span><small>Prizes</small><b>$0</b></span></div><button class="rb-primary" type="button" data-s3sub="week"><b>Play your first event</b></button></div>`;
     return `<div class="rb-card"><ol class="s3-res">${hs.map(h => `<li><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.LEVELS[h.level].n)}</small></span><span style="text-align:right"><b>${esc(C.FIN_NAME[h.fin])}</b><small>${h.prize ? '+' + money(h.prize) : '$0'}${h.pts ? ' · +' + h.pts + ' pts' : ''}</small></span></li>`).join('')}</ol></div>`;
   }
   const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -26963,6 +26963,19 @@ html.menu2 #rbApp.s4h .s4h-note{border:0!important;background:none!important;pad
 html.menu2 #rbApp.s4h .s4h-note .s4h-k{flex:none}
 html.menu2 #rbApp.s4h .s4h-note p{margin:0;font-size:12.5px;line-height:1.35;color:#b9bcc3}
 html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
+
+/* GROUP 3 · MONEY and RESULTS (ChatGPT audit 6 Dec: ten ticket icons said nothing; Results was a dead end). The bar is balance against the next entry; In / Out / Net are the numbers; Results shows what it will fill with and one action. */
+#rbApp.s4h .s4h-aff{display:flex;flex-direction:column;gap:8px}
+#rbApp.s4h .s4h-affb{height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+#rbApp.s4h .s4h-affb i{display:block;height:100%;border-radius:5px;background:#e9e9ec}
+#rbApp.s4h .s4h-aff.short .s4h-affb i{background:#e9c46a}
+#rbApp.s4h .s4h-aff>span{font:600 14px/1.35 var(--s4hb);color:#e4e5e8}
+#rbApp.s4h .s4h-mcap{margin:2px 4px 6px;font:500 12.5px/1.45 var(--s4hb);color:#b4b7be}
+#rbApp.s4h .s4h-net,#rbApp .s3-r0g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
+#rbApp.s4h .s4h-net span,#rbApp .s3-r0g span{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+#rbApp.s4h .s4h-net small,#rbApp .s3-r0g small{font:700 10.5px/1 var(--s4hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
+#rbApp.s4h .s4h-net b,#rbApp .s3-r0g b{font:400 24px/1 var(--s4hd,inherit);letter-spacing:.02em}
+#rbApp .s3-r0{gap:10px}
 </style>
 <script>/* S4 hub redesign (Experience's wip/s4/hub, ChatGPT 9.4), built in by Engine behind the S4 test flag (?s4=1, kept in tops_s4).
    Piece 1: the top bar, the tab bar at the bottom, and the Circuit tab (career card with the level ladder, event posters, Results).
@@ -27141,12 +27154,13 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
     const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
     return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
-      <span class="s4h-k s4h-tixk">Trips you can afford</span><div class="s4h-tix" aria-hidden="true">${tix}</div>
+      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} spare` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
-      ${next ? `<div class="s4h-next"><span>Next entry · ${esc(next.n)}</span><b>${next.funded && !next.cost ? 'Paid' : money(next.cost)}</b></div>` : ''}</section>
-      <span class="s4h-k s4h-sec">Every dollar has a job</span><div class="s4h-mts">${tiles}</div>
+      </section>
+      <p class="s4h-mcap">Entry and travel are paid when you book. Prizes grow the further you go. Each new level pays a travel grant.</p>
       <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">Money in &amp; out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
+        <div class="s4h-net"><span><small>In</small><b class="pos">+${money(tin)}</b></span><span><small>Out</small><b class="neg">−${money(tout)}</b></span><span><small>Net</small><b class="${tin - tout < 0 ? 'neg' : 'pos'}">${tin - tout < 0 ? '−' : '+'}${money(Math.abs(tin - tout))}</b></span></div>
         ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
   }
   const _view = UI.view;
@@ -35323,6 +35337,15 @@ html.s4in #intro{display:none!important}
 #rbApp .s4p-hero.qs .qsbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 #rbApp .s4p-hero.qs .qsbar i{display:block;height:100%;background:linear-gradient(90deg,#c99a2e,#f3d77a)}
 #rbApp .s4p-hero.qs>.fmt{font-size:12px;color:#9a9da5}
+
+/* GROUP 3 · RESULTS empty state (ChatGPT audit 6 Dec: a dead end). Says what fills in, shows the empty season numbers, one action. */
+#rbApp .s4p-empty{display:flex;flex-direction:column;gap:10px}
+#rbApp .s4p-empty>b{font:400 24px/1 var(--hd);letter-spacing:.03em;text-transform:uppercase;color:#f1f2f4}
+#rbApp .s4p-r0g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#rbApp .s4p-r0g span{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+#rbApp .s4p-r0g small{font:700 10.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
+#rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
+#rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
 </style>
 <script>/* S4 Phone tab (Experience, behind ?s4=1). Hayden's playtest on 4.56: "That screen with your choices to play needs a redesign."
    The Phone tab was the old Circuit screen under a phone header: a wall of dark cards (the points goal as a sentence, a Playing now /
@@ -35464,7 +35487,7 @@ html.s4in #intro{display:none!important}
   }
   function results(c, C) {
     const hs = (c.history || []).slice().reverse().slice(0, 20);
-    if (!hs.length) return `<div class="s4p-empty">No results yet. Every event you play shows here.</div>`;
+    if (!hs.length) return `<div class="s4p-empty"><b>No results yet</b><span>Every event you play shows here: finish, prize money and points.</span><div class="s4p-r0g" aria-hidden="true"><span><small>Played</small><b>0</b></span><span><small>Best finish</small><b>–</b></span><span><small>Prizes</small><b>$0</b></span></div><button type="button" class="s4p-r0b" data-s4p="now">Play your first event</button></div>`;
     return `<ol class="s4p-res">${hs.map(h => `<li class="${h.fin === 'W' ? 'win' : ''}"><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.LEVELS[h.level].n)}</small></span><span class="r"><b>${esc((C.FIN_NAME || {})[h.fin] || h.fin)}</b><small>${h.prize ? '+' + money(h.prize) : '$0'}${h.pts ? ' · +' + h.pts + ' pts' : ''}</small></span></li>`).join('')}</ol>`;
   }
   function boards(c, C, A) {
