@@ -119,14 +119,14 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
      Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);
      if(!TOPS_S4SAVE.active())return {noS4:true,state:TOPS_S4SAVE.state()};
      for(let i=0;i<30&&save.unsent;i++){try{await TOPS_S4SAVE.pushNow();}catch(e){}await wait(100);}
-     const base0=save.base|0,c0=JSON.stringify(career());
+     const base0=save.base|0,c0=JSON.stringify(career());/*TRACE (logging only)*/const T0=Date.now(),tr={ps:[],ev:[],pre:{unsent:save.unsent,r4:save.reset4,base:save.base,st:TOPS_S4SAVE.state()}};try{const p0=persist;persist=function(){tr.ps.push([Date.now()-T0,new Error().stack.split('\n').slice(2,4).map(x=>x.trim().slice(0,70)).join('|')]);return p0.apply(this,arguments);};const l0=TOPS_LOG.log;TOPS_LOG.log=function(k,d){tr.ev.push([Date.now()-T0,k,JSON.stringify(d||{}).slice(0,100)]);return l0.apply(this,arguments);};}catch(e){tr.err=String(e);}
      /* an older server copy (sv below this device's confirmed base, different career): pull must keep this device's save */
      const old=JSON.parse(JSON.stringify(row.data));old.career=Object.assign({},old.career,{bank:-777});row.data=old;row.sv=base0-1;
-     await TOPS_S4SAVE.pull();await wait(300);const kept=JSON.stringify(career())===c0&&(save.base|0)===base0;
+     await TOPS_S4SAVE.pull();await wait(300);const c1=JSON.stringify(career());const kept=c1===c0&&(save.base|0)===base0;tr.cmpAt=Date.now()-T0;tr.post={unsent:save.unsent,r4:save.reset4,base:save.base,st:TOPS_S4SAVE.state(),sameCareer:c1===c0,len:[c0.length,c1.length]};try{const A=JSON.parse(c0),B=JSON.parse(c1),d=[];const w=(x,y,q)=>{if(typeof x!=='object'||x===null||typeof y!=='object'||y===null){if(JSON.stringify(x)!==JSON.stringify(y))d.push(q+':'+JSON.stringify(x)+'>'+JSON.stringify(y));return;}for(const k of new Set([...Object.keys(x),...Object.keys(y)]))w(x[k],y[k],q+'.'+k);};w(A,B,'');tr.diff=d.slice(0,8);}catch(e){}
      /* a newer one (another device): adopted */
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
      let adopted=false;for(let i=0;i<10&&!adopted;i++){await TOPS_S4SAVE.pull();await wait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
-     return {kept,adopted,base0,s4:true};});
+     return {kept,adopted,base0,s4:true,trace:tr};});
      if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
      const nw=JSON.parse(JSON.stringify(save));nw.sv=(TOPS_RESETTING.sv||1)+5;nw.season=save.season;let adopted=null;try{netAdopt(nw);adopted=((save.sv||0)>=nw.sv);}catch(e){adopted='err '+e.message;}return {kept,keptLocal:TOPS_RESET.keptLocal|0,adopted};});
