@@ -305,15 +305,20 @@
   function spendable() { const c = career(), bank = Math.floor(c.bank || 0);
     try { if (typeof H.spendCosmetic === 'function') { const r = H.spendCosmetic(c); if (r) return { bank, reserve: r.reserve, spend: r.spend, for: r.for }; return { bank, reserve: 0, spend: 0, unknown: 1 }; } } catch (e) {}
     const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
+  /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Tour Card, The Palace) */
+  const lvReq = it => Math.max(0, Math.min(5, (it.minStage | 0) - 1));
+  const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
+  const lvLocked = it => { try { return lvReq(it) > (career().level | 0); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
     if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
+    if (NHZ()) { if (lvLocked(it)) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short'; }   /* new rooms: no house stages, plain buy or locked by tour level */
     if (it.comes) return 'locked';   // comes free with a later stage
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
-    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
     if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
@@ -475,7 +480,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -495,6 +500,7 @@
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
+    if (s === 'locked' && NHZ()) return B('Unlocks at ' + lvName(lvReq(it)), 'Reach ' + lvName(lvReq(it)) + ' on the tour to fit this');
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
@@ -541,7 +547,7 @@
     if (!repairsDone()) return { ok: false, why: 'Finish the repairs first' }; if (n !== done + 1 || n > 3) return { ok: false, why: 'Not that step yet' }; if (!(b.reno && b.reno[n - 1])) return { ok: false, why: 'Coming soon' };
     const price = renoPrice(id, n), sp = spendable(); if (sp.spend < price) return { ok: false, why: 'Not enough yet' };
     const c = career(), h = hs(); c.bank = Math.floor(c.bank || 0) - price; if (!h.reno || typeof h.reno !== 'object') h.reno = {}; h.reno[id] = n; try { persist(); } catch (e) {} LOG('s4hs_reno', { stage: id, step: n, price }); return { ok: true, n, price }; }
-  function body() { return beeBar() + body0(); }
+  function body() { return (NHZ() ? '' : beeBar()) + body0(); }   /* the new rooms arrive done: no repair banner in Customise */
   function body0() {
     if (SEL.tab === 'rv') return renoBody();
     if (SEL.tab === 'rp') return phaseBar() + repBody();

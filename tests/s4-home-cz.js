@@ -15,11 +15,15 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   const home = async () => { await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s4hh-sh').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh-pl'), null, { timeout: 30000 }); await p.waitForTimeout(1800); };
   try {
   const open = async () => { await home(); await p.evaluate(() => document.querySelector('[data-hh="renovate"]').click()); await p.waitForSelector('.s4hs-sh .rw', { timeout: 10000 }); await p.waitForTimeout(900); };
-  const seed = alt => p.evaluate(a => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(); c.bank = 60000; c.home = c.home || {}; c.home.tier = 3; c.home.stage = 3; if (a) TOPS_HOME.setAlt(c, a); persist(); $('login').hidden = true; showHub(); }, alt);
+  const seed = alt => p.evaluate(a => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(); c.bank = 60000; c.home = c.home || {}; c.home.tier = 3; c.home.stage = 3; c.level = 3; if (a) TOPS_HOME.setAlt(c, a); persist(); $('login').hidden = true; showHub(); }, alt);
     await boot(base + '?s4=1&homenew=1'); await seed('penthouse'); await open();
     out.tabs = await p.evaluate(() => { const v = e => !!e && getComputedStyle(e).display !== 'none'; const q = s => document.querySelector('.s4hs-sh ' + s); return { rp: v(q('[data-tb="rp"]')), rv: v(q('[data-tb="rv"]')), cz: (q('[data-tb="cz"]') || {}).textContent, mv: v(q('[data-tb="rn"]')), ph: v(q('.hs-phs')), gp: [...document.querySelectorAll('.s4hs-sh [data-gp]')].map(e => e.textContent), sl: [...document.querySelectorAll('.s4hs-sh [data-sl]')].map(e => e.textContent) }; });
     if (out.tabs.rp || out.tabs.rv || out.tabs.ph || out.tabs.cz !== 'Customise' || !out.tabs.mv) fail.push('new home tabs: Customise + Move only ' + JSON.stringify(out.tabs));
     if (out.tabs.gp.join() !== 'Room,Trophies' || out.tabs.sl.join() !== 'Walls,Floor,Rug,Oche,Ceiling light') fail.push('groups ' + JSON.stringify(out.tabs));
+    // no repair banner inside Customise, and a locked item names a tour level (no house stages)
+    out.nb = await p.evaluate(() => ({ bee: !!document.querySelector('.s4hs-sh [data-bee], .s4hs-sh .hs-bee0'), txt: document.querySelector('.s4hs-sh').innerText }));
+    if (out.nb.bee) fail.push('no cleanup banner in new homes');
+    if (/stage \d/i.test(out.nb.txt)) fail.push('no stage wording in new homes: ' + out.nb.txt.match(/.{0,20}stage \d.{0,20}/i));
     // every offered tile is a tint or a glow of this home, never a sprite or a unit
     out.kinds = await p.evaluate(() => { const bad = []; const slots = ['wall', 'floor', 'rug', 'oche', 'ceil', 'tro_back', 'tro_plate', 'tro_light', 'tro_major']; slots.forEach(s => TOPS_NHCZ.itemsOf('penthouse', s).forEach(x => { if (x.render !== 't' && x.render !== 'g') bad.push(x.id); if (!x.homes.includes('penthouse')) bad.push(x.id + ' home'); })); return { bad, n: slots.map(s => TOPS_NHCZ.itemsOf('penthouse', s).length) }; });
     if (out.kinds.bad.length) fail.push('only tints and glows: ' + out.kinds.bad.join());
