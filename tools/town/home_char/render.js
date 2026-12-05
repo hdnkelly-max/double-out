@@ -1,5 +1,5 @@
 // Renders the home stills of the Tripo player (transparent webp + png) with three.js in Playwright (swiftshader, deviceScaleFactor 2 equivalent: the canvas is drawn at 2x).
-// usage (repo root, after tests/setup.sh): HC_GLB_DIR=/path/with/hayden.glb node tools/town/home_char/render.js [rawDir=tools/town/home_char/out] [pose=throw|release|all]
+// usage (repo root, after tests/setup.sh): HC_GLB_DIR=/path/with/hayden.glb node tools/town/home_char/render.js [rawDir=tools/town/home_char/out] [pose=throw|release|idle|all]
 // The Tripo glbs are not on main yet (assets/chars is gitignored), so HC_GLB_DIR points at the checkout that has them. The result is a static still: no glb at runtime.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '../../..'), glbDir = process.env.HC_GLB_DIR || path.join(root, 'assets/chars'), out = path.resolve(process.argv[2] || path.join(root, 'tools/town/home_char/out')), which = process.argv[3] || 'all';
@@ -9,6 +9,7 @@ const LEGS = 'RightUpLeg>RightLeg:-0.04,-0.93,0.36;RightLeg>RightFoot:0,-0.99,-0
 const qs0 = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
 const POSES = {
   throw: qs0({ pose: 'rest', yaw: 0.66, dart: '0,0.3,1', post: 'RightHand:-1.5,0,0;Neck:0,-0.4,0', aim: LEGS + ';RightArm>RightForeArm:-0.5,0.0,0.8;RightForeArm>RightHand:-0.35,0.85,-0.2;RightHand>RightHandMiddle1:-0.1,0.2,1' }),
+  idle: qs0({ pose: 'rest', yaw: 0.66, post: 'Neck:0,-0.4,0', aim: LEGS + ';RightArm>RightForeArm:-0.15,-0.98,0.06;RightForeArm>RightHand:-0.05,-0.97,0.2' }),
   release: qs0({ pose: 'rest', yaw: 0.66, dart: '0,0.15,1', post: 'RightHand:-0.6,0,0;Neck:0,-0.4,0', aim: LEGS + ';RightArm>RightForeArm:-0.45,0.1,0.9;RightForeArm>RightHand:-0.2,0.3,0.95;RightHand>RightHandMiddle1:-0.05,0.0,1' }) };
 (async () => {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary' };

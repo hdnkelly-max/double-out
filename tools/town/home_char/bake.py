@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter, ImageDraw
 rd = sys.argv[1] if len(sys.argv) > 1 else 'tools/town/home_char/out'; d = sys.argv[2] if len(sys.argv) > 2 else 's3/town/art/home'
 FIG_H, PAD, Q = 760, .05, int(os.environ.get('HC_Q', 84))
 meta = {}
-for pose in ('throw', 'release'):
+for pose in ('throw', 'release', 'idle'):
     src = os.path.join(rd, f'home_char_{pose}_raw.png')
     if not os.path.exists(src): continue
     im = Image.open(src).convert('RGBA'); bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox(); im = im.crop(bb)
