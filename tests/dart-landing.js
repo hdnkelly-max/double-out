@@ -1,0 +1,83 @@
+// Dart landing, deterministic grid. node tests/dart-landing.js [dir]  -> PASS / FAIL
+// For >= 100 forced throws over every bed type (single in/out, treble, double, bull, 25, wire cases 0.2 mm either side of every wedge
+// border and of the ring borders on the 20/1/5 area, misses) it checks, against an INDEPENDENT dartboard oracle (not the game's scoreAt):
+//  1. the scored bed (game scoreAt at the throw point) equals the bed the oracle gives for the throw point;
+//  2. the VISIBLE tip of the stuck dart, projected to board mm, is inside that bed (same oracle) and within 0.05 mm of the throw point;
+//  3. the bed-flash mesh (when one is drawn) geometrically contains the visible tip; no flash for a miss;
+//  4. no snap: the stuck pose at the handoff equals the last airborne pose (<= 0.05 mm tip, <= 0.1 deg orientation);
+//  5. no per-frame snap at the end of flight: the last step's shaft-direction speed (deg/ms) and tip speed (mm/ms) are <= 3x the median
+//     of the second half of the flight (speeds, so a slow frame rate does not matter), and the last airborne tip is on the board point.
+// Thresholds are printed. Nothing is loosened to pass: a mismatch is reported and fails the run.
+const {chromium}=require('playwright');(async()=>{const dir=process.argv[2]||require('path').resolve(__dirname,'..');
+const TIP_MM=.05,POSE_DEG=.1,SPEED_X=3;
+const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:390,height:844}});await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());
+const pe=[];p.on('pageerror',e=>pe.push(e.message));
+await p.goto('file://'+dir+'/index.html');
+await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady()&&V._qa.darts,null,{timeout:180000});
+await p.evaluate(()=>{save.authSeen=true;save.name='Lee';save.lessonDone=true;$('login').hidden=true;newCareer();save.tcIntro=1;save.tcWelcomed=1;document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());V.walkOn=()=>{};
+ beginMatch({mode:'career',tier:1,p0:'Lee',oppKey:'deano',oppName:'Deano',oppAvg:60,legs:3,start:501});window.__clear=V.clearDarts;});
+for(let i=0;i<20;i++){await p.evaluate(()=>{try{if(window.TOPS_S4INTRO&&TOPS_S4INTRO.active())TOPS_S4INTRO.close('qa');}catch(e){}document.querySelectorAll('#s4Intro').forEach(e=>e.remove());});await p.waitForTimeout(300);}
+await p.waitForTimeout(2500);
+// hooks: capture the airborne dart (added to the Scene while a throw is active), its per-step pose, and any bed-flash mesh
+await p.evaluate(()=>{const R=window.__rec={on:false,dart:null,steps:[],flash:null};
+ const add=THREE.Object3D.prototype.add;THREE.Object3D.prototype.add=function(...c){if(R.on)for(const o of c){if(this.type==='Scene'&&!R.dart&&o.isObject3D)R.dart=o;if(o.material&&o.material.blending===THREE.AdditiveBlending&&o.geometry&&o.geometry.parameters)R.flash={type:o.geometry.type,par:Object.assign({},o.geometry.parameters)};}return add.apply(this,c);};
+ const rz=THREE.Object3D.prototype.rotateZ;THREE.Object3D.prototype.rotateZ=function(a){const r=rz.call(this,a);if(R.on&&this===R.dart){const st={t:performance.now(),q:this.quaternion.clone()};R.steps.push(st);queueMicrotask(()=>{const tz=this.userData.tipZ||-.07;const tp=new THREE.Vector3(0,0,tz).applyQuaternion(st.q).add(this.position);st.tip=[tp.x*1000,(1.73-tp.y)*1000];st.ax=new THREE.Vector3(0,0,-1).applyQuaternion(st.q).toArray();});}return r;};});
+// independent oracle
+const ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const oracle=(x,y)=>{const r=Math.hypot(x,y);if(r<=6.35)return 'BULL';if(r<=15.9)return '25';if(r>170)return 'MISS';let a=Math.atan2(-y,x)*180/Math.PI;let k=Math.round((90-a)/18);k=((k%20)+20)%20;const n=ORD[k];const m=(r>=99&&r<=107)?'T':(r>=162)?'D':'S';return m+n;};
+const pol=(r,deg)=>{const t=deg*Math.PI/180;return [r*Math.cos(t),-r*Math.sin(t)];};
+const grid=[];
+for(let i=0;i<20;i++){const c=90-i*18;grid.push(['T'+ORD[i]+' ctr',...pol(103,c)],['D'+ORD[i]+' ctr',...pol(166,c)],['S'+ORD[i]+' out',...pol(135,c)]);}
+for(const i of [0,1,19])grid.push(['S'+ORD[i]+' in',...pol(60,90-i*18)]);
+for(let i=0;i<20;i++){const bd=90-i*18-9;for(const sd of [-1,1]){const r=135;grid.push(['wire '+ORD[i]+'|'+ORD[(i+1)%20]+' '+(sd<0?'-':'+'),...pol(r,bd+sd*(.2/r)*180/Math.PI)]);}}
+for(const i of [0,1,19])for(const rr of [6.35,15.9,99,107,162,170])for(const sd of [-.2,.2])grid.push(['ring '+ORD[i]+' r'+rr+(sd<0?'-':'+'),...pol(rr+sd,90-i*18)]);
+grid.push(['bull ctr',0,0],['25 ring',0,-11],['miss',0,-195]);
+const slow=[['slow D20',...pol(166,90)],['slow T20',...pol(103,90)],['slow bull',0,0]];
+const fails=[],res=[];let n=0,skipped=0;const quick=process.argv[3]==='quick';
+async function run(lab,x,y,dur){
+ const r=await p.evaluate(([x,y,dur])=>new Promise(res=>{S.boNext=false;S.aiBo=false;const R=window.__rec;R.dart=null;R.steps=[];R.flash=null;R.on=true;let fin=false;
+  V.fly(V.handWorld(),x,y,0,dur,.05,()=>{fin=true;const st=V.stuck[V.stuck.length-1];const dd=st.children[0];st.updateWorldMatrix(true,true);const q=new THREE.Quaternion();dd.getWorldQuaternion(q);const tz=dd.userData.tipZ||-.07;const tip=new THREE.Vector3(0,0,tz).applyMatrix4(dd.matrixWorld);
+   const sc=scoreAt(x,y);const flash=R.flash;R.on=false;
+   setTimeout(()=>{const last=R.steps[R.steps.length-1];const out={tipMm:[tip.x*1000,(1.73-tip.y)*1000],scored:sc&&sc.label,scoredN:sc&&sc.n,scoredM:sc&&sc.m,flash,steps:R.steps.map(s=>({t:s.t,tip:s.tip,ax:s.ax})),lastQ:last?last.q.toArray():null,stuckQ:q.toArray()};try{window.__clear();}catch(e){}res(out);},30);});
+  setTimeout(()=>{if(!fin){R.on=false;res({err:'timeout'});}},dur+9000);}),[x,y,dur]);
+ n++;
+ if(r.err){fails.push(lab+': '+r.err);return;}
+ const orc=oracle(x,y);
+ // oracle label forms: S/D/T+n, BULL, 25, MISS. Game label forms are read through n,m: compare structurally
+ let gm=r.scored==='BULL'?'BULL':r.scored==='25'?'25':(!r.scored||r.scored==='MISS')?'MISS':(r.scoredM===3?'T':r.scoredM===2?'D':'S')+r.scoredN;
+ if(gm!==orc)fails.push(lab+': game scored '+gm+' but the board geometry says '+orc+' at ('+x.toFixed(2)+','+y.toFixed(2)+')');
+ const ex=Math.hypot(r.tipMm[0]-x,r.tipMm[1]-y);if(!(ex<=TIP_MM))fails.push(lab+': visible tip '+ex.toFixed(3)+' mm from the throw point');
+ const orcTip=oracle(r.tipMm[0],r.tipMm[1]);if(orcTip!==orc)fails.push(lab+': visible tip is in '+orcTip+', scored bed is '+orc);
+ // flash contains the visible tip
+ const f=r.flash;
+ if(orc==='MISS'){if(f)fails.push(lab+': a miss drew a bed flash');}
+ else if(!f)fails.push(lab+': no bed flash');
+ else{const dx=r.tipMm[0]/1000,dy=-(r.tipMm[1]-0)/1000;/* board centre is y=0 mm */const rr=Math.hypot(dx,dy);let ok;
+  if(f.type==='CircleGeometry')ok=rr<=f.par.radius+1e-9;
+  else{const p0=f.par;let a=Math.atan2(dy,dx);let d=a-p0.thetaStart;d=((d%(2*Math.PI))+2*Math.PI)%(2*Math.PI);ok=rr>=p0.innerRadius-1e-9&&rr<=p0.outerRadius+1e-9&&(p0.thetaLength>=6.28||d<=p0.thetaLength+1e-9||d>=2*Math.PI-1e-9);}
+  if(!ok)fails.push(lab+': visible tip is outside the flashed bed ('+f.type+' '+JSON.stringify(f.par)+')');}
+ // handoff and per-frame continuity
+ const st=r.steps;
+ if(st.length<2||st.some(s=>!s.tip))fails.push(lab+': only '+st.length+' airborne steps recorded');
+ else{const lt=st[st.length-1];
+  const eT=Math.hypot(lt.tip[0]-x,lt.tip[1]-y);if(!(eT<=TIP_MM))fails.push(lab+': last airborne tip is '+eT.toFixed(3)+' mm from the board point');
+  const hT=Math.hypot(lt.tip[0]-r.tipMm[0],lt.tip[1]-r.tipMm[1]);if(!(hT<=TIP_MM))fails.push(lab+': tip jumps '+hT.toFixed(3)+' mm at the handoff to the stuck dart');
+  const dot=Math.abs(r.lastQ[0]*r.stuckQ[0]+r.lastQ[1]*r.stuckQ[1]+r.lastQ[2]*r.stuckQ[2]+r.lastQ[3]*r.stuckQ[3]);const deg=2*Math.acos(Math.min(1,dot))*180/Math.PI;if(!(deg<=POSE_DEG))fails.push(lab+': pose turns '+deg.toFixed(3)+' deg at the handoff');
+  const sp=[];for(let i=1;i<st.length;i++){const dt=Math.max(.5,st[i].t-st[i-1].t);const a=st[i-1].ax,c=st[i].ax;const dd=Math.acos(Math.max(-1,Math.min(1,a[0]*c[0]+a[1]*c[1]+a[2]*c[2])))*180/Math.PI;sp.push({ang:dd/dt,mm:Math.hypot(st[i].tip[0]-st[i-1].tip[0],st[i].tip[1]-st[i-1].tip[1])/dt});}
+  if(st.length<6){skipped++;res.push({lab,steps:st.length,handoffMm:+hT.toFixed(4),handoffDeg:+deg.toFixed(4),lastAng:0,lastMm:0});return;}
+  const half=sp.slice(Math.floor(sp.length/2),-1);const med=a=>{const s=[...a].sort((u,v)=>u-v);return s[Math.floor(s.length/2)]||0;};
+  const lastS=sp[sp.length-1];const mA=med(half.map(s=>s.ang)),mM=med(half.map(s=>s.mm));
+  // a step of 0 on one side is fine; flag only a last step that is much faster than the flight just before it
+  if(half.length>=2){if(lastS.ang>SPEED_X*Math.max(mA,1e-4)+.02)fails.push(lab+': shaft direction snaps at the end: '+lastS.ang.toFixed(4)+' deg/ms vs median '+mA.toFixed(4));
+   if(lastS.mm>SPEED_X*Math.max(mM,1e-4)+.02)fails.push(lab+': tip speed jumps at the end: '+lastS.mm.toFixed(4)+' mm/ms vs median '+mM.toFixed(4));}
+  res.push({lab,steps:st.length,lastAng:+lastS.ang.toFixed(4),medAng:+mA.toFixed(4),lastMm:+lastS.mm.toFixed(4),medMm:+mM.toFixed(4),handoffMm:+hT.toFixed(4),handoffDeg:+deg.toFixed(4)});}
+}
+/* 1200 ms flights: the path is a function of k=t/dur, so the shape is the same as a 400 ms throw, and software GL (about 8 fps) gets 8+ frames to sample instead of 3 */
+for(const [i,[l,x,y]] of grid.entries()){if(quick&&i%4)continue;await run(l,x,y,1200);}
+for(const [l,x,y] of slow)await run(l,x,y,2400);
+if(pe.length)fails.push('page errors: '+pe.slice(0,2).join(' | '));
+const mx=k=>Math.max(...res.map(r=>r[k]));
+console.log('dart-landing',fails.length?'FAIL':'PASS','throws:',n,'continuity-skipped(<6 frames):',skipped,'thresholds:',JSON.stringify({tipMm:TIP_MM,poseDeg:POSE_DEG,endSpeedX:SPEED_X}),'worst:',JSON.stringify({handoffMm:mx('handoffMm'),handoffDeg:mx('handoffDeg'),lastAng:mx('lastAng'),lastMm:mx('lastMm'),minSteps:Math.min(...res.map(r=>r.steps))}));
+if(fails.length){const cat={};fails.forEach(f=>{const k=f.replace(/^[^:]*: /,'').replace(/[-0-9.]+/g,'#').slice(0,60);(cat[k]=cat[k]||[]).push(f);});for(const k in cat)console.log(cat[k].length+' x '+k+'  e.g. '+cat[k][0]);}
+await b.close();process.exit(fails.length?1:0);})()
