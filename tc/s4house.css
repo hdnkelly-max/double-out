@@ -153,3 +153,15 @@
 #rbApp .s4hh-tz .tr{position:absolute;box-sizing:border-box;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 #rbApp .s4hh-tz .pl{position:absolute;height:3.2%;border-radius:50%/60%;background:radial-gradient(ellipse at 50% 30%,#fff3cf,#e2b45a 55%,rgba(226,180,90,0) 72%);filter:blur(.6px)}
 #rbApp .s4hh-tz .more{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:20px;padding:0 3px;box-sizing:border-box;overflow:hidden;border-radius:999px;border:1px solid #f2d58a;background:rgba(14,15,18,.9);color:#fff6e0;font:800 8.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+
+/* DESKTOP HOME (Hayden 6 Dec, 1280x800: 'a 520px strip with black either side'): on a wide, landscape window the Home screen is two columns,
+   the room large on the left, tonight's match and the house strip on the right. Phones and tablets in portrait are untouched; other tabs keep the 520 column. */
+@media (min-width:1000px) and (min-height:560px){
+  #rbApp.s4hh-on{--rbside:max(0px,calc((100vw - 1180px) / 2));
+    background:linear-gradient(rgba(8,10,12,.8),rgba(8,10,12,.86)),url(assets/rb/venue_t1.jpg) center/cover no-repeat,var(--bg)}
+  #rbApp.s4hh-on .s4hh{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;column-gap:20px;row-gap:10px;align-items:start}
+  #rbApp.s4hh-on .s4hh-room{grid-column:1;grid-row:1 / span 2;margin:0;height:calc(100vh - 190px);min-height:420px;border-radius:14px}
+  #rbApp.s4hh-on .s4hh-strip{grid-column:2;grid-row:1}
+  #rbApp.s4hh-on .s4hh-tn{grid-column:2;grid-row:2}
+  #rbApp.s4hh-on #rbTabs{max-width:520px;margin-left:auto;margin-right:auto}
+}
