@@ -14,6 +14,10 @@
   const FLAG = root.TOPS_LAUNCH ? !!TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!root.TOPS_S4BOOT; } catch (e) { return !!root.TOPS_S4BOOT; } })();
   if (!FLAG && !root.TOPS_S4TROPH_TEST) return;
   const clamp = n => Math.max(0, Math.min(6, n | 0));
+  /* Palace (level 6) wins: only the World Championship lights World Champion. Every other Palace event (Premier League nights, Euro Tour,
+     Pro Tour floor, Grand Slam ...) is kept in t.trophX (a plain list of the same win records, keyed) until each event has its own trophy.
+     Nothing is deleted: a win filed on World Champion by the old rule moves to trophX with its key and date. */
+  const WORLD_EV = 'worlds', isPalaceOther = k => /^ev:/.test(k || '') && k.split(':')[1] !== WORLD_EV;
   const stamp = x => (x && x.date) || (x && x.week != null ? 'w' + x.week : 'n');
 
   /* what the cabinet should hold for this Circuit: [{ k, tier, at, n }], oldest first. have = a Set of keys already in the cabinet (unused by
@@ -25,7 +29,7 @@
     const rows = [];
     (Array.isArray(k.history) ? k.history : []).forEach(h => { if (h && h.fin === 'W') rows.push({ id: h.id, level: h.level, date: h.date, week: h.week, n: h.n }); });
     (Array.isArray(k.titles) ? k.titles : []).forEach(t => { if (t && t.finish === 'W') rows.push({ id: t.ev, level: t.level, date: t.date, week: null, n: t.n }); });
-    rows.forEach(r => { if (r.id == null || r.level == null) return; const tier = clamp(r.level); won.add(tier);
+    rows.forEach(r => { if (r.id == null || r.level == null) return; const tier = clamp(r.level); if (tier === 6 && r.id !== WORLD_EV) { add('ev:' + r.id + ':' + stamp(r), 6, Date.parse(r.date) || 0, r.n || ''); return; } won.add(tier);
       // a history row and its title row are one win: same event and same date (or, for old rows without a date, the same week)
       add('ev:' + r.id + ':' + stamp(r), tier, Date.parse(r.date) || 0, r.n || ''); });
     const lvl = clamp(k.level);
@@ -33,6 +37,17 @@
     return out;
   }
 
+  // wins the old rule filed on World Champion that are not the World Championship: move (never delete) to t.trophX; an emptied group goes
+  function repair(t, D) {
+    const T = D.TROPHIES[6]; if (!T || !Array.isArray(t.troph)) return 0; const g = t.troph.find(y => y.id === T.id); if (!g || !Array.isArray(g.wins)) return 0;
+    const stay = [], go = []; g.wins.forEach(w => (w && isPalaceOther(w.k) ? go : stay).push(w)); if (!go.length) return 0;
+    t.trophX = (t.trophX || []).concat(go.filter(w => !(t.trophX || []).some(x => x && x.k === w.k))); g.wins = stay;
+    if (!stay.length) t.troph = t.troph.filter(y => y !== g); return go.length; }
+  /* the hub's trophy strip: the n NEWEST trophies, oldest of them first. Recency = the latest real win (a promotion plate 'up:N' counts as
+     0, so any real win outranks it); ties go to the higher level. A trophy you own but never won an event for still sorts by level. */
+  function newest(t, L, n) {
+    const rec = g => (g.wins || []).reduce((m, w) => Math.max(m, w && !/^up:/.test(w.k || '') ? +w.at || 0 : 0), 0);
+    return L.map((T, i) => ({ T, i, g: (t.troph || []).find(y => y.id === T.id) })).filter(x => x.g).sort((a, b) => rec(b.g) - rec(a.g) || b.i - a.i).slice(0, n || 3).reverse().map(x => x.T); }
   const apiSt = () => { try { return root.TC_API && TC_API.st && TC_API.st(); } catch (e) { return null; } };
   const circ = () => { try { const c = career(); return c && !c.run && c.circuit ? c.circuit : null; } catch (e) { return null; } };
   let busy = false, primed = false;   // primed: this session has already counted the Circuit once, so a win from now on is news
@@ -41,9 +56,11 @@
     try {
       const t = apiSt(), k = circ(), D = root.TC_API && TC_API.D; if (!t || !k || !D || !Array.isArray(t.troph)) return 0;
       const wasPrimed = primed; primed = true;
-      const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); }));
-      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) return 0;
+      const moved = repair(t, D);
+      const have = new Set(); t.troph.forEach(g => (g.wins || []).forEach(w => { if (w && w.k) have.add(w.k); })); (t.trophX || []).forEach(w => { if (w && w.k) have.add(w.k); });
+      const fresh = plan(k).filter(x => !have.has(x.k)); if (!fresh.length) { if (moved) { try { persist(); } catch (e) {} } return 0; }
       fresh.forEach((x, i) => { const T = D.TROPHIES[x.tier]; if (!T) return;
+        if (x.tier === 6 && isPalaceOther(x.k)) { (t.trophX = t.trophX || []).push({ at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }); return; }
         const loud = live && wasPrimed && i < 2 && TC_API.addTrophy;   // the first count on load is a backfill: quiet; wins after it toast
         if (loud) { try { TC_API.addTrophy(x.tier); } catch (e) {} const g = t.troph.find(y => y.id === T.id), w = g && g.wins[g.wins.length - 1]; if (w) { w.k = x.k; if (x.n && !w.venue) w.venue = x.n; } return; }
         const rec = { at: x.at || Date.now(), opp: '', score: x.n || '', venue: x.n || '', k: x.k }, g = t.troph.find(y => y.id === T.id);
@@ -53,7 +70,7 @@
     } catch (e) { try { console.warn('s4troph', e); } catch (x) {} return 0; } finally { busy = false; }
   }
 
-  root.TOPS_S4TROPH = { plan, sync };
+  root.TOPS_S4TROPH = { plan, sync, repair, newest };
   if (typeof window === 'undefined') return;
   // 1 on load (the save may not be ready yet: try again a few times) and on every hub visit
   let n = 0; const boot = setInterval(() => { if (sync(false) || apiSt() && circ() || ++n > 20) clearInterval(boot); }, 700);

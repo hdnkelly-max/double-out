@@ -32,6 +32,6 @@ r = run(H, [{ id: 'dpnz', tier: 3, wins: [{ at: 5, opp: 'x', score: '1-0' }] }])
 // not a Circuit career (a Run, or none): nothing happens
 r = run(null); ok(r.api.sync(true) === 0 && r.t.troph.length === 0, 'no Circuit: nothing added');
 // the build includes it
-ok(/s4tr=fs\.existsSync\('tc\/s4troph\.js'\)/.test(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')) && /\+s4hp\+s4tr;/.test(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')), 'build.js ships tc/s4troph.js');
+ok(/s4tr=fs\.existsSync\('tc\/s4troph\.js'\)/.test(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')) && /\+s4hp\+s4tr[+;]/.test(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')), 'build.js ships tc/s4troph.js');
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: the cabinet counts Circuit wins and promotions (Hayden\'s save: Pub lit with 2 wins), backfilled once and quietly, keyed so nothing doubles, live wins toast, old cabinet kept, flag-gated build');
 process.exit(f.length ? 1 : 0);

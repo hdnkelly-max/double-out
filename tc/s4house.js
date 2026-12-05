@@ -72,7 +72,7 @@
       ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
   }
   /* ---------- the house ---------- */
-  function trophiesHtml() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-3);
+  function trophiesHtml() { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = window.TOPS_S4TROPH && TOPS_S4TROPH.newest ? TOPS_S4TROPH.newest(t, L, 3) : L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-3);   // the newest 3 (was: the 3 highest levels)
       return won.length ? won.map(x => `<img alt="" src="${asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
   function cardsOwned() { try { const t = TC_API.st(), D = TC_API.D; const own = Object.keys(t.own || {}).filter(id => t.own[id] > 0); const ids = own.slice(-6);
       return ids.map(id => { const c = D.CARDS.find(x => (x.id || x[0]) === id); return { id, r: c ? (c.rarity || c[4] || 'common') : 'common' }; }); } catch (e) { return []; } }
@@ -299,7 +299,7 @@
   function view() { try { const hh = document.querySelector('#rbApp .s4hh'); const t = tonight() || {}, v = window.TOPS_S3 && TOPS_S3.view(), lv = v && v.live, b = hh && hh.querySelector('[data-hh="book"],[data-hh="play"],[data-hh="next"]'), k = b && b.dataset.hh;
       const action = !b ? 'none' : k === 'play' ? 'walkon' : k === 'book' ? 'enter' : t.rest ? 'rest' : 'recover';
       const st = TC_API.st(), troph = (st.troph || []).map(x => x.id), L = TC_API.D.TROPHIES, own = Object.keys(st.own || {}).filter(id => st.own[id] > 0);
-      const shelf = hh ? [...hh.querySelectorAll('.s4hh-at-shelf .tro img')].map((e, i) => { const w = L.filter(x => troph.includes(x.id)).slice(-3)[i]; return w ? w.id : '?'; }) : [];
+      const shelf = hh ? [...hh.querySelectorAll('.s4hh-at-shelf .tro img')].map((e, i) => { const w = (window.TOPS_S4TROPH && TOPS_S4TROPH.newest ? TOPS_S4TROPH.newest(st, L, 3) : L.filter(x => troph.includes(x.id)).slice(-3))[i]; return w ? w.id : '?'; }) : [];
       const wall = hh ? [...hh.querySelectorAll('.s4hh-at-cards .cw [data-card]')].map(e => e.dataset.card) : [];
       return { stage: hh ? +hh.dataset.stage : null, home: hh ? hh.dataset.home : null, view: IO === 'ext' ? 'outside' : 'inside',
         tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
