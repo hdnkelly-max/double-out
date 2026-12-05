@@ -272,7 +272,13 @@
   const renoRound = x => { const st = x < 1000 ? 10 : x < 5000 ? 50 : x < 20000 ? 250 : x < 100000 ? 500 : 2500; return Math.round(x / st) * st; };
   const repairTotal = sid => [IN[sid], OUT[sid]].reduce((a, L) => a + (L || []).reduce((b, j) => b + (j[3] || 0), 0), 0);
   function renoPrices(tier) { const x = HOMES[tier]; if (!x) return null; const r = repairTotal(x.id); return RENO_MULT.map(m => renoRound(r * m * RENO_SCALE)); }
-  const API = { HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
+  /* NEW HOMES (Hayden 5 Dec: Shed, Penthouse, Lodge; wip doc 101). A PICK, not a stage: c.home.alt = 'shed' | 'penthouse' | 'lodge' | null. It only
+     chooses which painted room the hub draws (behind the hub's ?homenew flag); it never touches tier, items, prices, repairs or the bank, so the
+     Shack-to-Mansion ladder and every save stay as they were. Free for now (cosmetic); a bad value reads as null. */
+  const NEWHOMES = ['shed', 'penthouse', 'lodge'];
+  const altOf = c => { const h = c && c.home && typeof c.home === 'object' ? c.home : null; return h && NEWHOMES.indexOf(h.alt) >= 0 ? h.alt : null; };
+  function setAlt(c, id) { if (id != null && NEWHOMES.indexOf(id) < 0) return { ok: false, why: 'No such home' }; const h = stateOf(c); if (id == null) delete h.alt; else h.alt = id; return { ok: true, alt: id == null ? null : id }; }
+  const API = { NEWHOMES, altOf, setAlt, HOMES, ITEMS, CATS, fresh, view, buyHome, buyItem, renovate, card, props, preview, art, reserve, reserveOf, champion, useCircuit, STYLES, styles, styleOf, styleFee, buyStyle, setStyle, setStyleArt,
     REPAIRS, JOB, renoPrices, repairTotal, RENO_MULT, repairs, repair, resolve, grantVoucher, useVoucher, cashVoucher, vouchers, VOUCHER_CAP, paintDone: (c, id) => resolve(c, id), condition, AREAS, gateOf, nextWork, setRepairArt, fixedArea: (c, a) => fixedArea(stateOf(c), a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_HOME = API;   // the page: only with ?s4=1
 })(this);

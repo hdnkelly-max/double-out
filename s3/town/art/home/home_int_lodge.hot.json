@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_lodge.webp",
+ "stage": 0,
+ "name": "Lodge",
+ "note": "New home (tools/town/home_new.py). x, y = the marker on a corner of the object's box; c, gr = glow centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. Fractions of the plate.",
+ "spots": {
+  "board": {
+   "x": 0.3361,
+   "y": 0.291,
+   "c": [
+    0.4114,
+    0.3844
+   ],
+   "gr": [
+    0.0666,
+    0.1002
+   ],
+   "box": [
+    0.3561,
+    0.301,
+    0.4671,
+    0.468
+   ]
+  },
+  "cards": {
+   "x": 0.6732,
+   "y": 0.2969,
+   "c": [
+    0.597,
+    0.3789
+   ],
+   "gr": [
+    0.0914,
+    0.0984
+   ],
+   "box": [
+    0.5208,
+    0.2969,
+    0.6732,
+    0.4609
+   ],
+   "at": [
+    0.597,
+    0.3789
+   ]
+  },
+  "shelf": {
+   "x": 0.6915,
+   "y": 0.428,
+   "c": [
+    0.7657,
+    0.428
+   ],
+   "gr": [
+    0.0711,
+    0.2904
+   ],
+   "box": [
+    0.7065,
+    0.186,
+    0.825,
+    0.67
+   ],
+   "at": [
+    0.7657,
+    0.428
+   ]
+  },
+  "phone": {
+   "x": 0.204,
+   "y": 0.592,
+   "c": [
+    0.1745,
+    0.6175
+   ],
+   "gr": [
+    0.0354,
+    0.0306
+   ],
+   "box": [
+    0.145,
+    0.592,
+    0.204,
+    0.643
+   ]
+  }
+ }
+}

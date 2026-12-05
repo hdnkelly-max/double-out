@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_penthouse.webp",
+ "stage": 0,
+ "name": "Penthouse",
+ "note": "New home (tools/town/home_new.py). x, y = the marker on a corner of the object's box; c, gr = glow centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. Fractions of the plate.",
+ "spots": {
+  "board": {
+   "x": 0.334,
+   "y": 0.333,
+   "c": [
+    0.4119,
+    0.4329
+   ],
+   "gr": [
+    0.0696,
+    0.1044
+   ],
+   "box": [
+    0.354,
+    0.343,
+    0.47,
+    0.517
+   ]
+  },
+  "cards": {
+   "x": 0.6211,
+   "y": 0.3359,
+   "c": [
+    0.5579,
+    0.4169
+   ],
+   "gr": [
+    0.0758,
+    0.0973
+   ],
+   "box": [
+    0.4948,
+    0.3359,
+    0.6211,
+    0.498
+   ],
+   "at": [
+    0.5579,
+    0.4169
+   ]
+  },
+  "shelf": {
+   "x": 0.6406,
+   "y": 0.5109,
+   "c": [
+    0.7591,
+    0.5109
+   ],
+   "gr": [
+    0.1241,
+    0.2437
+   ],
+   "box": [
+    0.6556,
+    0.3078,
+    0.8625,
+    0.714
+   ],
+   "at": [
+    0.7591,
+    0.5109
+   ]
+  },
+  "phone": {
+   "x": 0.275,
+   "y": 0.52,
+   "c": [
+    0.2525,
+    0.55
+   ],
+   "gr": [
+    0.027,
+    0.036
+   ],
+   "box": [
+    0.23,
+    0.52,
+    0.275,
+    0.58
+   ]
+  }
+ }
+}
