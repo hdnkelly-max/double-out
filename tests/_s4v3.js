@@ -1,5 +1,5 @@
 // Shared helpers for the save-v3 tests (s4-v3-*.js). Not a test itself (CI skips files starting with _). Builds on tests/_s4v2.js (pure-JS server, no Postgres).
-const mk = require('./_s4v2.js'); mk.U.u9 = '99999999-9999-4999-8999-999999999999';
+const mk = require('./_s4v2.js'); mk.U.u9 = '99999999-9999-4999-8999-999999999999'; ['a', 'b', 'c', 'd'].forEach((c, i) => { mk.U['x' + i] = c.repeat(8) + '-' + c.repeat(4) + '-4' + c.repeat(3) + '-8' + c.repeat(3) + '-' + c.repeat(12); });
 module.exports = async function harness(dir, tag) {
   const H = await mk(dir, tag); const { srv } = H; const J = o => JSON.parse(JSON.stringify(o));
   H.J = J;

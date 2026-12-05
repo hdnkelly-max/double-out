@@ -190,8 +190,12 @@
   function askKeep() {
     const hub = !!document.querySelector('#hub:not([hidden])'), back = () => { try { hub ? showHub() : showTitle(); } catch (e) {} };
     try { const miss = st.behind && st.behind.kind === 'missing';
-      showMsg({ from: 'Jonno', lines: [miss ? 'Your cloud save is missing, so saving is on hold. Your career is safe on this phone.' : 'The cloud save looks older than this phone’s, so saving to the cloud is on hold.', 'Keep this phone’s career? Both copies are backed up on this phone first.'], replies: [['Keep my local career', 'keep'], ['Not now', 'no']] },
-        a => { if (a === 'keep') keepLocal().then(back, back); else back(); }); } catch (e) { keepLocal(); } }
+      const lines = [miss ? 'Your cloud save is missing, so saving is on hold. Your career is safe on this phone.' : 'The cloud save looks older than this phone’s, so saving to the cloud is on hold.', 'Keep this phone’s career? Both copies are backed up on this phone first.'];
+      const replies = miss ? [['Keep my local career', 'keep'], ['Not now', 'no']] : [['Keep my local career', 'keep'], ['Use cloud copy', 'cloud'], ['Not now', 'no']];   // never the default: it is the second choice and asks again
+      showMsg({ from: 'Jonno', lines, replies }, a => {
+        if (a === 'keep') keepLocal().then(back, back);
+        else if (a === 'cloud') showMsg({ from: 'Jonno', lines: ['This replaces the career on this phone with the cloud copy.', 'This phone’s career is backed up first. Sure?'], replies: [['Yes, use the cloud copy', 'yes'], ['Cancel', 'no']] }, b => { if (b === 'yes') useCloud().then(back, back); else back(); });
+        else back(); }); } catch (e) { back(); } }
   function enterBehind(kind, server, gen, where) {
     if (gen !== st.gen) throw STALE; const uid = st.uid; if (!uid || !NET.user || NET.user.id !== uid) throw STALE;   // the sign-in this read belonged to is still the current one
     const bk = resetPending() ? 'dup' : backupBehind(uid, clone(save)), was = st.behind, tag = kind + ':' + server, changed = st.rep !== tag; st.rep = tag;   // told once per page load and per change
@@ -425,6 +429,27 @@
     });
   }
 
+  // the other way out, only ever asked for behind a confirm: this phone's career is stored (and read back from storage) first, then the cloud row replaces it.
+  // Needs a row that exists and reads as a version; with no row there is nothing to use.
+  function useCloud() {
+    const gen0 = st.gen, uid0 = st.uid;
+    return serial(async () => {
+      if (!st.behind || gen0 !== st.gen || uid0 !== st.uid || !NET.user || NET.user.id !== uid0 || !NET.sb) return { ok: false, why: 'not behind' };
+      if (busy()) { say('After your match', 'Finish the match first.'); return { ok: false, why: 'busy' }; }
+      const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
+      try {
+        if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
+        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        if (!row || !row.data || svOf(row.sv) == null) { ev('s4_use_cloud', { ok: false, why: 'no usable row' }); say('Nothing was replaced', 'There is no readable cloud copy to use.'); return { ok: false, why: 'no row' }; }
+        const snap = clone(save), c0 = sig(JSON.parse(JSON.stringify(snap))), b1 = backupBehind(uid, snap), b2 = backupBehind(uid, clone(row.data));
+        const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup
+        if (b1 === 'failed' || b2 === 'failed' || !held) { ev('s4_use_cloud', { ok: false, why: 'backup' }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
+        if (sig(save) !== c0) { say('Nothing was replaced', 'Your career changed while saving the backup. Try again.'); return { ok: false, why: 'changed' }; }
+        adopt(row.data, row.sv, 'use cloud', gen); leaveBehind('use cloud'); ev('s4_use_cloud', { ok: true, sv: svOf(row.sv) }); say('Cloud copy in use', 'This phone’s career is kept in your backups.'); return { ok: true, sv: svOf(row.sv) };
+      } catch (e) { if (e === STALE) return { ok: false, why: 'account changed' }; ev('s4_use_cloud', { ok: false, why: 'net' }); say('Nothing was replaced', 'Couldn’t reach the cloud. Try again.'); return { ok: false, why: 'net' }; }
+    });
+  }
+
   // ---------- this device at load: repair a stampless career, start a local one only in an empty slot [r1-4] ----------
   if (!save.born4) {
     if (hasCareer(save)) { repair(save); writeLocal(); }
@@ -436,7 +461,7 @@
   }
 
   window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
-    pushNow, pull, keepLocal, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
+    pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
     conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
     guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
 })();

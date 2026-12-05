@@ -47,12 +47,14 @@ module.exports = async function harness(dir, tag) {
   H.sign = (p, uid) => p.evaluate(async uid => { await netSignedIn({ id: uid, user_metadata: { full_name: 'Test' } }); for (let i = 0; i < 40 && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active()); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 200)); return TOPS_S4SAVE.state(); }, uid);
   H.quiet = (p, ms) => p.evaluate(async ms => { for (let i = 0; i < 80; i++) { const s = TOPS_S4SAVE.state(); if (!s.inflight) break; await new Promise(r => setTimeout(r, 50)); } await new Promise(r => setTimeout(r, ms || 400)); return TOPS_S4SAVE.state(); }, ms);
   // play: change the career (a visible number) and save; returns the reply of the push
-  H.play = (p, bank) => p.evaluate(async bank => { if (!career()) newCareer(); const c = career(); c.bank = bank; if (!c.circuit) c.circuit = { level: 0, week: 2, bank, history: [{ id: 'pub_night', fin: 'SF' }] }; persist(); try { return await TOPS_S4SAVE.pushNow(); } catch (e) { return { err: String(e) }; } }, bank);
+  H.play = (p, bank) => p.evaluate(async bank => { if (!career()) newCareer(); const c = career(); c.bank = bank; if (!c.circuit) c.circuit = { level: 0, week: 2, bank, history: [{ id: 'pub_night', fin: 'SF' }] }; c.circuit.bank = bank; /* the game mirrors the bank into the Circuit after a load: both set here, so a reload does not make a second version of the same career */ persist(); try { return await TOPS_S4SAVE.pushNow(); } catch (e) { return { err: String(e) }; } }, bank);
   // get a signed-in device to base N (N-1 pushes after the init at sv 1), bank = 100 * sv
   // (the game itself saves a little after a load, so the version can pass n: callers use the base they get back, not n)
   H.upTo = async (p, uid, n) => { await H.sign(p, uid); for (let i = 0; i < 12; i++) { const s = await H.quiet(p, 100); if (s.base >= n) break; await H.play(p, 100 * (s.base + 1)); } await H.settle(p); await H.quiet(p, 300); return H.local(p); };
   H.bkBanks = p => p.evaluate(() => TOPS_S4SAVE.behindBackups().map(k => (JSON.parse(localStorage.getItem(k)).career || {}).bank));
   H.local = p => p.evaluate(() => ({ base: save.base, bank: (career() || {}).bank, unsent: !!save.unsent, st: TOPS_S4SAVE.state(), bk: TOPS_S4SAVE.behindBackups(), puts: window.__calls.filter(x => x === 'tops_save4_put').length, ev: window.__ev.filter(e => e[0] === 's4_server_version_regression').length, err: null }));
+  // wait until the game has finished its own load-time changes to the save (migrations, the bank mirrored into the Circuit): 6 looks in a row 150 ms apart see the same save
+  H.stable = p => p.evaluate(async () => { let last = '', same = 0; for (let i = 0; i < 80 && same < 6; i++) { const j = JSON.stringify(save); same = j === last ? same + 1 : 0; last = j; await new Promise(r => setTimeout(r, 150)); } return same >= 6; });
   H.evs = (p, k) => p.evaluate(k => window.__ev.filter(e => e[0] === k).map(e => e[1]), k);
   return H;
 };

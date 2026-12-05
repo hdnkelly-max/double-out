@@ -118,6 +118,23 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await H.pull(p); await H.quiet(p, 300); L = await H.local(p);
     ok(!L.st.behind && L.base === B9 + 5 && L.bank === 4242 && H.putsFor(U.u9) === pu9, '9 a higher sv and nothing unsent: the other device\'s career is followed, the state ends, no write', [L.st.behind, L.base, L.bank]);
     ok((await H.bkBanks(p)).includes(K9), '9 this device\'s career is in the backups', await H.bkBanks(p));
+
+    // ---- 9b unsent progress never takes the clean-device path ----
+    L = await H.upTo(p, U.x0, 5); const B10 = L.base; H.rollBack(U.x0, 3, 300); await H.pull(p); await H.quiet(p, 200); await H.play(p, 9191);
+    const hi10 = J(srv.rows[U.x0]); hi10.sv = B10 + 5; hi10.data.sv = B10 + 5; hi10.data.career.bank = 4243; srv.rows[U.x0] = hi10; const pu10 = H.putsFor(U.x0), cf10 = srv.conflicts.length;
+    for (let i = 0; i < 3; i++) { await H.pull(p); await H.quiet(p, 150); } await p.evaluate(async () => { cloudPush(true); await TOPS_S4SAVE.pushNow(); }); L = await H.local(p);
+    ok(L.st.behind && L.st.behind.kind === 'unverified' && L.bank === 9191 && L.base === B10 && L.unsent, '9b unsent progress + a higher sv: stays behind (unverified), nothing adopted', [L.st.behind, L.bank, L.base]);
+    ok(H.putsFor(U.x0) === pu10 && srv.conflicts.length === cf10 && H.bankOf(U.x0) === 4243, '9b no write, no conflict copy, server row untouched', [H.putsFor(U.x0) - pu10]);
+
+    // ---- 10 legacy compare: only bank, matches, Circuit level, week and history count are compared ----
+    const legacy = async (uid, change) => { L = await H.upTo(p, uid, 5); await p.evaluate(u => localStorage.removeItem('tops_s4_conf:' + u), uid);
+      const r = J(srv.rows[uid]); change(r.data); srv.rows[uid] = r; await H.pull(p); await H.quiet(p, 300); return H.local(p); };
+    L = await legacy(U.x1, d => { d.career.circuit.level = (d.career.circuit.level | 0) + 1; });
+    ok(L.st.behind && L.st.behind.kind === 'diverged', '10a only the Circuit level differs (a compared field): diverged', L.st.behind);
+    L = await legacy(U.x2, d => { d.career.circuit.history = (d.career.circuit.history || []).concat([{ id: 'extra', fin: 'W' }]); });
+    ok(L.st.behind && L.st.behind.kind === 'diverged', '10b only the number of events differs: diverged', L.st.behind);
+    L = await legacy(U.x3, d => { d.career.pts = 987654; d.name = 'Somebody else'; d.look = { other: 1 }; d.career.circuit.week = d.career.circuit.week; });
+    ok(!L.st.behind, '10c only fields that are NOT compared differ (pts, name, look): not detected (documented limit in docs/save-v3-notes.md)', L.st.behind);
   } catch (e) { return H.crash(e); }
   return H.done('save v3 recovery: a deciding pull blocks pushes, a higher sv is no proof, a failed copy leaves writes blocked, an in-flight reply changes nothing, recovery needs the confirmed row, legacy equal-sv is caught, sv boundaries hold, a switch drops the scheduled push');
 })();

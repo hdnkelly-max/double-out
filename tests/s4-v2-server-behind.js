@@ -34,8 +34,8 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(L.st.behind && L.st.behind.kind === 'older', '1 still SERVER-BEHIND', L.st.behind);
 
     // ---- 5 persistent across reloads, one backup per content, then recovery when the server reaches the base again ----
-    await H.reload2(p); await H.sign(p, U.u1); const n1 = (await H.local(p)).bk.length;
-    await H.reload2(p); await H.sign(p, U.u1); L = await H.local(p); const banks = await H.bkBanks(p);
+    await H.reload2(p); ok(await H.stable(p), '5 setup: the page settled after the reload'); await H.sign(p, U.u1); const n1 = (await H.local(p)).bk.length;   // settled first: the game's own load-time changes to the save are not racing the backup
+    await H.reload2(p); await H.stable(p); await H.sign(p, U.u1); L = await H.local(p); const banks = await H.bkBanks(p);
     ok(L.st.behind && L.st.behind.kind === 'older' && L.bank === 600 && L.base === B1 && L.puts === 0, '5 reloads: still SERVER-BEHIND, bank 600 kept, no writes', [L.st.behind, L.bank, L.puts]);
     ok(await p.evaluate(() => !!localStorage.getItem('tops_s4_behind:' + TOPS_S4SAVE.state().uid)), '5 the state is stored for the account');
     ok(L.bk.length === n1 && n1 <= 3, '5 a reload with the same content stores no new backup', [n1, L.bk.length]);

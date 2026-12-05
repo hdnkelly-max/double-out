@@ -24,8 +24,8 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await H.play(p, K1 + 7); const pu1 = H.putsFor(U.u1);
     await p.evaluate(() => document.querySelector('#s4hold button').click()); await sleep(300);
     const ask = await p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')].map(x => x.textContent); if (b.length) return b; await new Promise(r => setTimeout(r, 200)); } return []; });
-    ok(ask.length === 2 && ask[0] === 'Keep my local career' && ask[1] === 'Not now', '1 the button opens Jonno\'s chat with "Keep my local career" and "Not now"', ask);
-    await p.evaluate(() => [...document.querySelectorAll('#msgReplies button')][1].click()); await sleep(900);
+    ok(ask.length === 3 && ask[0] === 'Keep my local career' && ask[1] === 'Use cloud copy' && ask[2] === 'Not now', '1 the button opens Jonno\'s chat with "Keep my local career" first, then "Use cloud copy", then "Not now"', ask);
+    await p.evaluate(() => [...document.querySelectorAll('#msgReplies button')][2].click()); await sleep(900);
     L = await H.local(p); ok(L.st.behind && H.putsFor(U.u1) === pu1, '1 "Not now" changes nothing', [L.st.behind, H.putsFor(U.u1) - pu1]);
     await p.evaluate(() => document.querySelector('#s4hold button').click()); await sleep(300);
     await p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')]; if (b.length) { b[0].click(); return; } await new Promise(r => setTimeout(r, 200)); } });
@@ -76,6 +76,27 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await H.pull(p); await H.quiet(p, 300); await H.play(p, K6 + 5); await p.evaluate(() => { cloudPush(true); }); await H.quiet(p, 300); L = await H.local(p);
     ok(H.sv(U.u6) === 1 && H.bankOf(U.u6) === 1 && H.putsFor(U.u6) === pu6 && initCalls() === ic1, '5b the other device\'s new row is not overwritten (no write, no init)', [H.sv(U.u6), H.bankOf(U.u6), H.putsFor(U.u6) - pu6]);
     ok(L.st.behind && L.bank === K6 + 5 && L.base === B6, '5b this device stays behind with its career kept', [L.st.behind, L.bank]);
+
+    // ---- 6 Use cloud copy: second choice, a confirm, a read-back backup first ----
+    const askK = async () => { await p.evaluate(() => document.querySelector('#s4hold button').click()); await sleep(300);
+      return p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')].map(x => x.textContent); if (b.length) return b; await new Promise(r => setTimeout(r, 200)); } return []; }); };
+    const tap = i => p.evaluate(i => [...document.querySelectorAll('#msgReplies button')][i].click(), i);
+    g = await H.goBehind(p, U.x0, 5); const K0 = g.K; await H.play(p, K0 + 3); let L6 = await H.local(p); const pu0 = H.putsFor(U.x0);
+    let b6 = await askK(); ok(b6[0] === 'Keep my local career' && b6[1] === 'Use cloud copy' && b6[2] === 'Not now', '6 the cloud copy is the second choice, never the default', b6);
+    await tap(1); b6 = await p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')].map(x => x.textContent); if (b.length) return b; await new Promise(r => setTimeout(r, 200)); } return []; });
+    ok(b6.length === 2 && /^Yes/.test(b6[0]) && b6[1] === 'Cancel', '6 it asks again before replacing anything', b6);
+    await tap(1); await sleep(900); L6 = await H.local(p); ok(L6.st.behind && L6.bank === K0 + 3, '6 Cancel changes nothing', [L6.st.behind, L6.bank]);
+    // a backup that can't be stored: nothing replaced
+    await p.evaluate(() => { window.__lsFail = /tops_s4_behind_bk/; }); const rF = await p.evaluate(() => TOPS_S4SAVE.useCloud()); await p.evaluate(() => { window.__lsFail = null; }); L6 = await H.local(p);
+    ok(rF.ok === false && rF.why === 'backup' && L6.st.behind && L6.bank === K0 + 3, '6 no backup possible: nothing replaced', [rF, L6.bank]);
+    b6 = await askK(); await tap(1); await sleep(400); await p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')]; if (b.length) { b[0].click(); return; } await new Promise(r => setTimeout(r, 200)); } });
+    for (let i = 0; i < 40 && (await H.state(p)).behind; i++) await sleep(250); await H.quiet(p, 300); L6 = await H.local(p);
+    ok(!L6.st.behind && L6.bank === 300 && L6.base === 3 && H.putsFor(U.x0) === pu0 && H.sv(U.x0) === 3, '6 Yes: the cloud copy is in use (bank 300, sv 3), no write to the server', [L6.st.behind, L6.bank, L6.base]);
+    ok((await H.bkBanks(p)).includes(K0 + 3), '6 this phone\'s career (with its unsent play) is in the backups', await H.bkBanks(p));
+    // no row: not offered, and useCloud refuses
+    L = await H.upTo(p, U.x1, 5); delete srv.rows[U.x1]; await H.reload2(p); await H.sign(p, U.x1); await H.quiet(p, 300);
+    const b7 = await askK(); ok(b7.length === 2 && !b7.includes('Use cloud copy'), '6 a missing row: only Keep my local career and Not now', b7); await tap(1); await sleep(700);
+    const r7 = await p.evaluate(() => TOPS_S4SAVE.useCloud()); ok(r7.ok === false && r7.why === 'no row', '6 useCloud with no row refuses', r7);
   } catch (e) { return H.crash(e); }
   return H.done('save v3 escape: the notice and Keep my local career back up both copies and write once on the sv just read; a missing row is never recreated');
 })();
