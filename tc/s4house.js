@@ -356,7 +356,7 @@
       navPaint(); const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
       const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph && !MENU2) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
-      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} try { fitNew(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
+      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} try { fitNew(); } catch (e) {} try { window.TOPS_HSLOT && TOPS_HSLOT.reapply && TOPS_HSLOT.reapply(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
     } catch (e) {} return r; };
   // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
@@ -374,7 +374,7 @@
         tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
         hotspots: hh ? [...hh.querySelectorAll('.s4hh-mk')].map(e => e.dataset.hh === 'cards' ? 'wall' : e.dataset.hh) : [], shelf, wall, wallKind: window.TOPS_HSLOT && TOPS_HSLOT.equipped && TOPS_HSLOT.equipped('frames') ? 'prints' : 'cards',
         own: { trophies: troph.length, cards: own.length }, pose: (hh && (hh.querySelector('.s4hh-me') || {}).dataset || {}).pose || null }; } catch (e) { return { err: e.message }; } }
-  window.TOPS_S4HOUSE = { on: true, bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  window.TOPS_S4HOUSE = { on: true, nh: nhId, tz: id => NH_TZ[id], bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
   if (!window.TOPS_HOUSE) window.TOPS_HOUSE = { view };   /* the name Q&D's gate harness reads first */
 })();
 /* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
