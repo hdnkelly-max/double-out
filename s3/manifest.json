@@ -623,7 +623,11 @@
   "s3/town/art/home/home_int_lodge.hot.json",
   "s3/town/art/home/home_new.json",
   "s3/town/art/home/home_char_throw.webp",
-  "s3/town/art/home/home_char_release.webp"
+  "s3/town/art/home/home_char_release.webp",
+  "s3/s4home/cardroom/cardroom.json",
+  "s3/s4home/cardroom/home_cardroom_lodge.webp",
+  "s3/s4home/cardroom/home_cardroom_penthouse.webp",
+  "s3/s4home/cardroom/home_cardroom_shed.webp"
  ],
  "optional": [
   "s3/pros/pros.json"
