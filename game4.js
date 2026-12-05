@@ -4624,15 +4624,20 @@ function showLogin(){const el=$('login');if(!el)return showTitle();el.hidden=fal
 /* ENG-RIGCACHE (ChatGPT P1): a boot the loader gave up on (v16, 45 s, the player is on the offline login) is cancelled by bumping NET.bootGen:
    its late answers neither sign in, adopt a save nor change the screen. A sign-in the player starts afterwards is a new path (no generation). */
 async function netBoot(){const hashAuth=/access_token=|refresh_token=|code=/.test(location.hash+location.search);const g=NET.bootGen=(NET.bootGen||0)+1;
- try{const sb=await netLoad();const {data}=await sb.auth.getSession();if(NET.bootGen!==g)return;if(data&&data.session){await netSignedIn(data.session.user,g);if(NET.bootGen!==g)return;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();if(hashAuth)history.replaceState(null,'',location.pathname);}else{showLogin();window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}
+ /* 5 Dec (doc 105): a boot the loader covered at 45 s (v16) is no longer cancelled. Its late answer still counts while the player is where the boot would have
+    put them (the login screen, no game screen opened): a late session signs in, and the sign-in listener is always registered. Once the player has moved on
+    (Guest, the hub, a match) a late answer changes nothing on screen and adopts no save, and a failed boot never draws the login over a hub or a match. */
+ const be0=window.TOPS_BOOTEND;const moved=NET.bootMoved=()=>{if(window.TOPS_BOOTEND!==be0)return true;/* someone else declared this boot over while it waited (netBoot only sets it at its own end, after these checks): a late answer touches no screen */if(!window.TOPS_BOOT_COVERED)return false;try{const l=$('login');if(l&&!l.hidden)return false;const a=document.getElementById('rbApp'),h=$('hub');return !!((a&&!a.hidden&&a.getClientRects().length)||(h&&!h.hidden)||(typeof S!=='undefined'&&S&&!S.done));}catch(e){return false;}};
+ try{const sb=await netLoad();const {data}=await sb.auth.getSession();if(NET.bootGen!==g)return;
+  if(data&&data.session&&!moved()){await netSignedIn(data.session.user,g);if(NET.bootGen!==g)return;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();if(hashAuth)history.replaceState(null,'',location.pathname);}else{if(!moved())showLogin();window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}
   sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_IN'&&sess&&(!NET.user||NET.user.id!==sess.user.id))netSignedIn(sess.user);if(ev==='SIGNED_OUT'){NET.user=null;save.cloudUser=null;persist();showLogin();}});
- }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
-async function netSignedIn(user,g){const stale=()=>g!=null&&NET.bootGen!==g;if(stale())return;NET.user=user;save.cloudUser={id:user.id,name:netUserName()};persist();const el=$('login');if(el)el.hidden=true;
+ }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
+async function netSignedIn(user,g){const stale=()=>g!=null&&(NET.bootGen!==g||!!(NET.bootMoved&&NET.bootMoved()));/* doc 105: a boot answer that comes after the player moved on (hub, match) adopts nothing */if(stale())return;NET.user=user;save.cloudUser={id:user.id,name:netUserName()};persist();const el=$('login');if(el)el.hidden=true;
  // pull cloud save
  try{const sb=NET.sb;const {data,error}=await sb.from(TOPS_SAVE_NS.table).select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;
   const cloud=data&&data.data;const localMatches=(save.matches||0);const cloudMatches=cloud?(cloud.matches||0):0;
   // cloud only: when signed in, the cloud save always wins; the device copy is never offered
-  if(stale())return;/* given up on: no adopt, no push, no screen change */
+  if(stale()){/* the player moved on while the cloud read was out (doc 105): signed out again, so the device save is never pushed over the cloud copy */if(NET.bootGen===g){NET.user=null;save.cloudUser=null;try{persist();}catch(e){}}return;}/* given up on: no adopt, no push, no screen change */
   if(cloud&&(cloudMatches>0||cloud.career)){netAdopt(cloud);}
   else cloudPush(true);
  }catch(e){console.warn('cloud pull',e);}
