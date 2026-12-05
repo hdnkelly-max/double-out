@@ -110,6 +110,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const h5 = J(srv.rows[U.u5]); H.rollBack(U.u5, 3, 300); await H.pull(p); await H.quiet(p, 150); srv.rows[U.u5] = J(h5); const pa2 = H.putsFor(U.u5);
     await p.evaluate(async b => { await TOPS_S4SAVE.pull(); netSignedIn({ id: b, user_metadata: {} }); }, U.u6); await H.quiet(p, 800); L = await H.local(p);
     ok(H.putsFor(U.u5) === pa2 && L.st.uid === U.u6 && !srv.puts.slice(pb).some(x => x.uid === U.u6 && x.bank === 8890), '8 the push scheduled by the recovery of A never ran against B', [H.putsFor(U.u5) - pa2, L.st.uid]);
+
+    // ---- 9 a CLEAN device that was behind follows a higher sv (nothing unsent to lose; its own copy is stored first) ----
+    L = await H.upTo(p, U.u9, 5); const B9 = L.base, K9 = L.bank; H.rollBack(U.u9, 3, 300); await H.pull(p); await H.quiet(p, 200); L = await H.local(p);
+    ok(L.st.behind && L.st.behind.kind === 'older' && !L.unsent, '9 setup: clean and SERVER-BEHIND (older)', [L.st.behind, L.unsent]);
+    const hi9 = J(srv.rows[U.u9]); hi9.sv = B9 + 5; hi9.data.sv = B9 + 5; hi9.data.career.bank = 4242; srv.rows[U.u9] = hi9; const pu9 = H.putsFor(U.u9);
+    await H.pull(p); await H.quiet(p, 300); L = await H.local(p);
+    ok(!L.st.behind && L.base === B9 + 5 && L.bank === 4242 && H.putsFor(U.u9) === pu9, '9 a higher sv and nothing unsent: the other device\'s career is followed, the state ends, no write', [L.st.behind, L.base, L.bank]);
+    ok((await H.bkBanks(p)).includes(K9), '9 this device\'s career is in the backups', await H.bkBanks(p));
   } catch (e) { return H.crash(e); }
   return H.done('save v3 recovery: a deciding pull blocks pushes, a higher sv is no proof, a failed copy leaves writes blocked, an in-flight reply changes nothing, recovery needs the confirmed row, legacy equal-sv is caught, sv boundaries hold, a switch drops the scheduled push');
 })();

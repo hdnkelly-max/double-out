@@ -26,9 +26,9 @@
      reads at this device's base with data it can prove (see SAVE-V3), the player keeps this career or starts a new one on purpose, or the account changes. Reads continue, so a
      server that catches up ends the state by itself. Event: s4_server_version_regression.
    SAVE-V3 [ChatGPT review 95] Recovery is atomic and needs proof: a server row at or past this device's base does NOT clear the state by its
-     version alone. It clears only when the row at the same sv is what this device last confirmed (tops_s4_conf:<id>), or equals this device's
-     clean save or a clean backup of it; a higher sv while behind is 'unverified' and stays behind (a version orders revisions, it doesn't
-     prove the history). Writes reopen in one synchronous step after the check, never before. Every deferred push/reconcile carries the
+     version alone. At the same sv it clears only when the row is what this device last confirmed (tops_s4_conf:<id>), or equals this device's
+     clean save or a clean backup of it. A higher sv while behind is 'unverified' and stays behind when this device has unsent progress (a version
+     orders revisions, it doesn't prove the history); a clean device stores its own copy and follows the server, as one that was never behind does. Writes reopen in one synchronous step after the check, never before. Every deferred push/reconcile carries the
      sign-in generation it was scheduled in; an in-flight reply that lands while behind changes nothing. A missing row with a confirmed local
      base is 'missing': nothing is recreated. A new career while behind needs a stored backup first, then waits for a FRESH read (no cached
      server sv); a server that moved ahead meanwhile leaves the new career in place, behind. The way out: a notice with 'Keep my local
@@ -169,7 +169,9 @@
     if (lb != null && rsv < lb) return { behind: true, kind: 'older', server: rsv };
     if (lb != null && rsv === lb && diverged(uid, rsv, row.data)) return { behind: true, kind: 'diverged', server: rsv };
     if (st.behind && lb != null) {
-      if (rsv > lb) return { behind: true, kind: 'unverified', server: rsv };
+      // a higher sv is no proof. With progress here that the server doesn't have, it stays behind; a clean device loses nothing by following the
+      // server (its own copy is in the backups), exactly as a device that was never behind does
+      if (rsv > lb) return save.unsent ? { behind: true, kind: 'unverified', server: rsv } : { behind: false, rsv, lb };
       if (!lineageOk(uid, rsv, row.data)) return { behind: true, kind: 'diverged', server: rsv }; }
     return { behind: false, rsv, lb };
   }
@@ -297,7 +299,8 @@
         if (busy()) { st.pendConflict = true; return; }                               // never during a match, clean or not
         if (num(save.base) !== base0) return;                                       // a save landed meanwhile: this read is out of date
         const clean = !save.unsent && sig(save) === was;
-        if (clean) { adopt(data.data, data.sv, 'pull', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); return; }   // (behind with no base at all: nothing to prove, the copy below is kept first)
+        if (clean) { if (wasBehind && backupBehind(uid, clone(save)) === 'failed') { ev('s4_behind_adopt_blocked', {}); return; }   // behind before: this career is stored before the server's replaces it
+          adopt(data.data, data.sv, 'pull', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); return; }   // (behind with no base at all: nothing to prove, the copy below is kept first)
         if (!(await keepStable('behind', num(data.sv), gen))) { stop('keep'); return; }
         if (st.behind && !wasBehind) return;
         if (busy()) { st.pendConflict = true; return; }
