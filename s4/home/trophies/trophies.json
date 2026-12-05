@@ -74,7 +74,7 @@
   "grand_slam": {
    "file": "tr_ev_grand_slam.webp",
    "cls": "major",
-   "w": 318,
+   "w": 315,
    "h": 494,
    "dormant": false
   },
@@ -130,7 +130,7 @@
   "pc_wigan": {
    "file": "tr_ev_pc_wigan.webp",
    "cls": "prem",
-   "w": 334,
+   "w": 371,
    "h": 480,
    "dormant": false
   },
