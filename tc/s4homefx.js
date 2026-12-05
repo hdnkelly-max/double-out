@@ -55,7 +55,7 @@
     return out ? `<span class="s4fx-l" aria-hidden="true">${out}</span>` : ''; }
   /* the tint and glow items need no art, so they are switched on (the shop and the equip rule treat 'no art' as hidden) */
   function enable() { const H = HI(); if (!H || !H.setArt || !H.homecat) return 0; let ids = []; try { ids = H.homecat().filter(x => (x.render === 't' || x.render === 'g') && x.homes && x.homes.length).map(x => x.id); H.setArt(ids); } catch (e) { return 0; } return ids.length; }
-  const css = `#rbApp .s4fx-l{position:absolute;inset:0;pointer-events:none;display:block}#rbApp .s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}#rbApp .s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}#rbApp .s4fx-l .s4fx-g{mix-blend-mode:screen}#rbApp .s4fx-l .s4fx-g.edge{background:none;mix-blend-mode:normal}
+  const css = `#rbApp .s4fx-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden;isolation:isolate}#rbApp .s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}#rbApp .s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}#rbApp .s4fx-l .s4fx-g{mix-blend-mode:screen}#rbApp .s4fx-l .s4fx-g.edge{background:none;mix-blend-mode:normal}
     #rbApp .s4fx-l .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}#rbApp .s4fx-l .s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
     @keyframes s4fxFire{from{opacity:.82}to{opacity:1}}@keyframes s4fxPulse{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(150deg)}}
     @media (prefers-reduced-motion:reduce){#rbApp .s4fx-l .s4fx-g.fire,#rbApp .s4fx-l .s4fx-g.pulse{animation:none}}`;
