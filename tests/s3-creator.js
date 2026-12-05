@@ -9,7 +9,7 @@ const {chromium,devices}=require('playwright');const http=require('http'),fs=req
 const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist']});const fails=[];const F=m=>{fails.push(m);console.log('FAIL '+m);};
 for(const dev of ['iPhone 13','Pixel 5'])for(const sl of [false,true]){slow=sl;const tag=dev+(sl?' slow':'');const cx=await b.newContext({...devices[dev]});const p=await cx.newPage();const pe=[];p.on('pageerror',e=>pe.push(e.message));
  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());
- await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
+ await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?tripo=0`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
  if(!await p.evaluate(()=>!!window.TOPS_S3FLAG)){F(tag+': Season 3 is not on by default');await cx.close();continue;}
  await p.evaluate(()=>{const w=document.getElementById('s3WelGo');if(w&&w.offsetParent)w.click();});await p.waitForTimeout(1200);
  /* signed in (Google is outside the test): the game's own next step for a new player, with a typed name not saved yet */
