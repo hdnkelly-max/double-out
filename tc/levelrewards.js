@@ -88,7 +88,11 @@
         else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, big: r.big || 1 }); }
       } catch (e) {} });
       c.lvrew = L; }
-    if (c.lvrew !== lv0 && !d.career && typeof persist === 'function') { try { persist(); } catch (e) {} }   // lvrew must reach the stored save, or a reload pays the same level's voucher again
+    if (c.lvrew !== lv0 && !d.career && typeof persist === 'function') {   // lvrew must reach the stored save, or a reload pays the same level's voucher again
+      // persist() swallows storage errors itself, so the stored copy is read back: a failure is reported (event + notice), never silent. The voucher lives in the same save
+      // as lvrew, so a save that didn't land loses both together and the next extras() pays that level once, not twice.
+      let kept = false; try { persist(); const ns = root.TOPS_SAVE_NS, raw = ns && ns.key ? root.localStorage.getItem(ns.key) : null, sv = raw ? JSON.parse(raw) : null; kept = !ns || !!(sv && sv.career && sv.career.lvrew === c.lvrew); } catch (e) {}
+      if (!kept) { out.persisted = false; try { root.TOPS_LOG && root.TOPS_LOG.log && root.TOPS_LOG.log('lvrew_persist_failed', { lvrew: c.lvrew, from: from | 0, to: to | 0 }); } catch (e) {} try { typeof flash === 'function' && flash('Progress not saved', '', 'This phone couldn’t store your level reward. Free some space.'); } catch (e) {} } }
     return out; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
   function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
