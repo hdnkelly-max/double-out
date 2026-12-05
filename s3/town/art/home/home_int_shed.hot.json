@@ -1,0 +1,88 @@
+{
+ "plate": "home_int_shed.webp",
+ "stage": 0,
+ "name": "Tui shed",
+ "note": "New home (tools/town/home_new.py). x, y = the marker on a corner of the object's box; c, gr = glow centre and ellipse radii; box = the object; at = where the game draws your cards / trophies. Fractions of the plate.",
+ "spots": {
+  "board": {
+   "x": 0.329,
+   "y": 0.226,
+   "c": [
+    0.4186,
+    0.286
+   ],
+   "gr": [
+    0.0828,
+    0.132
+   ],
+   "box": [
+    0.349,
+    0.176,
+    0.487,
+    0.396
+   ]
+  },
+  "cards": {
+   "x": 0.6764,
+   "y": 0.1367,
+   "c": [
+    0.5977,
+    0.2276
+   ],
+   "gr": [
+    0.0945,
+    0.109
+   ],
+   "box": [
+    0.5189,
+    0.1367,
+    0.6764,
+    0.3184
+   ],
+   "at": [
+    0.5977,
+    0.2276
+   ]
+  },
+  "shelf": {
+   "x": 0.6873,
+   "y": 0.476,
+   "c": [
+    0.8225,
+    0.476
+   ],
+   "gr": [
+    0.1442,
+    0.2837
+   ],
+   "box": [
+    0.7023,
+    0.2396,
+    0.9427,
+    0.7124
+   ],
+   "at": [
+    0.8225,
+    0.476
+   ]
+  },
+  "phone": {
+   "x": 0.293,
+   "y": 0.463,
+   "c": [
+    0.2735,
+    0.4825
+   ],
+   "gr": [
+    0.0234,
+    0.0234
+   ],
+   "box": [
+    0.254,
+    0.463,
+    0.293,
+    0.502
+   ]
+  }
+ }
+}
