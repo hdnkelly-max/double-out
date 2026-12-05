@@ -1,4 +1,4 @@
-// New homes: every trophy lies inside its display (doc 101, Hayden 5 Dec). usage: node tests/s4-home-new-trophies.js [dir]   (SHOTS=<folder> saves a screenshot per home and size with 7 trophies)
+// New homes: every trophy lies inside its display (doc 101, Hayden 5 Dec). usage: node tests/s4-home-new-trophies.js [dir]   (SHOTS=<folder> saves a screenshot per home and size with 7 and 20 trophies)
 //  shed, penthouse, lodge x 390x844, 1280x800 x 1, 7, 12 and 20 trophies: each trophy's box lies inside the display's inner box or its wall-shelf box (from home_new.json), never across a shelf line;
 //  up to the slot count they all show; beyond it a '+K more' chip sits inside the display and no trophy spills out.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -32,7 +32,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
         const lines = T.boxes.rows.map(rw => rw.base); r.tr.forEach((q, i) => { const cx = (q[0] + q[2]) / 2; if (cx > T.boxes.inner[0] && cx < T.boxes.inner[2] && q[1] > T.boxes.inner[1] - e) lines.forEach(L => { if (q[1] + e < L && q[3] - e > L + .006) fail.push(`${tag2}: trophy ${i} crosses a shelf line`); }); });
         if (n > slots) { if (!r.chip || r.chip.text !== '+' + (n - slots) + ' more' || !inside(r.chip.box, T.boxes.inner, e)) fail.push(`${tag2}: '+${n - slots} more' chip inside the display ${JSON.stringify(r.chip)}`); } else if (r.chip) fail.push(`${tag2}: no chip while everything fits`);
         out[tag2] = r.tr.length;
-        if (SH && n === 7) await p.screenshot({ path: path.join(SH, `trophies_${tag}_${id}.png`) });
+        if (SH && (n === 7 || n === 20)) await p.screenshot({ path: path.join(SH, `open_${tag}_${id}_${n}tr.png`) });
       }
     } catch (e) { fail.push(tag + ' threw: ' + (e && e.message || e).slice(0, 300)); }
     if (pe.length) fail.push(tag + ' page errors ' + JSON.stringify(pe.slice(0, 3))); await ctx.close();

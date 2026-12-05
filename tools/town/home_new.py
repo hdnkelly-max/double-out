@@ -14,24 +14,26 @@ raw = json.load(open(os.path.join(HERE, 'home_new', 'anchors_raw.json')))
 CAB = json.load(open(os.path.join(HERE, 'home_new', 'cabinet_raw.json')))   # tools/town/home_new/cabinet.py: panes, shelf lines, wall shelves (re-run it on replacement plates)
 NAME = {'shed': 'Tui shed', 'penthouse': 'Penthouse', 'lodge': 'Lodge'}
 # board plaque (the whole painted board incl. its backing), read off the 0.025 grid; the face is anchors.board.d
-PLAQUE = {'shed': [.3386, .241, .4857, .467], 'penthouse': [.354, .343, .470, .517], 'lodge': [.3561, .301, .4671, .468]}
+PLAQUE = {'shed': [.349, .176, .487, .396], 'penthouse': [.35, .34, .473, .523], 'lodge': [.357, .295, .49, .5]}
 # phone: the painted phone where there is one; the penthouse has none, so its marker sits on the marble beside the arch
-PHONE = {'shed': [.24, .50, .292, .548], 'penthouse': [.23, .52, .275, .58], 'lodge': [.145, .592, .204, .643]}
+PHONE = {'shed': [.254, .463, .293, .502], 'penthouse': [.225, .40, .26, .45], 'lodge': [.185, .445, .23, .475]}
 # the Card Room arrow: centre of the painted door; pin_y = where it sits on a phone-width crop that cuts the door off (on the floor line, clear of every marker) (the door stays the architectural cue)
+# where the arrow sits when the crop cuts the door off (every phone and the narrow desktop room): level with the door, at or above its top, never over the floor, clear of the player-still box and the board/phone/cards markers (tests/s4-home-new-arrow.js)
+PIN = {'shed': .30, 'penthouse': .21, 'lodge': .165}
 def mid(b): return [round((b[0] + b[2]) / 2, 4), round((b[1] + b[3]) / 2, 4)]
 def arrow(b): return [round((b[0] + b[2]) / 2, 4), round(b[1] + .20 * (b[3] - b[1]), 4)]   # upper part of the door: clear of the phone marker when a phone crop pins the arrow at the left edge
 # clean upgrade zones, VERIFIED by eye on overlays (the art pass's first guesses overlapped objects on the final plates; see 'asked')
 ZONES = {
- 'penthouse': {'wall_above_arch': [.01, .25, .21, .30], 'floor_left_of_rug': [.02, .74, .14, .97], 'slat_wall_above_cabinet': [.66, .215, .87, .30],
+ 'penthouse': {'wall_above_arch': [.01, .25, .21, .30], 'floor_left_of_rug': [.02, .74, .14, .97], 'header_band_above_unit': [.12, .172, .64, .2],
                'ceiling_right_of_rings': [.73, 0, .875, .15], 'glass_view': [.885, .05, 1, .72], 'marble_below_cards': [.49, .515, .635, .70]},
- 'shed': {'wall_left_of_board': [.20, .20, .32, .45], 'wall_between_board_and_cards': [.49, .45, .66, .66], 'floor_left_of_rug': [.02, .80, .14, .97], 'floor_below_rug': [.15, .93, .74, .99],
-          'wall_below_shelves': [.70, .48, .81, .66], 'rafters_left': [.0, .0, .30, .12]},
- 'lodge': {'floor_left_of_rug': [.02, .70, .11, .97], 'floor_below_rug': [.02, .86, .34, .97], 'ceiling_left': [0, 0, .12, .09], 'alps_view': [.865, .14, 1, .70], 'stone_wall_above_wainscot': [.34, .50, .72, .56]},
+ 'shed': {'wall_left_of_board': [.20, .20, .32, .45], 'wall_between_board_and_cards': [.49, .45, .66, .66], 'floor_left_of_rug': [.02, .80, .14, .97], 'floor_below_rug': [.15, .96, .80, .995],
+          'wall_below_cards': [.50, .34, .68, .53], 'rafters_left': [.0, .0, .30, .12]},
+ 'lodge': {'floor_left_of_rug': [.02, .70, .11, .97], 'floor_below_rug': [.02, .92, .34, .985], 'ceiling_left': [0, 0, .12, .09], 'alps_view': [.88, .14, 1, .70], 'stone_wall_above_wainscot': [.34, .50, .65, .565]},
 }
 ASKED = {'penthouse': 'asked: wall above arch .02-.15/.02-.25 (hits the mezzanine rail and soffit), floor left of rug .05-.25/.70-.95 (rug starts x .15), wall right of shelves .70-.80/.10-.60 (is the shelves and cabinet), ceiling .55-.90/0-.12 (hits the chandelier ring), glass .88-1/.05-.80 (floor from y .72), ledge under card grid (none painted)'}
 # TROPHY ZONE: one data rectangle per home (not a hard-coded shelf width): the trophies render inside it, in `cols` columns, sized to its cells, so a bigger lit cabinet in the final
 # art is a data change (Hayden 5 Dec: trophies must be a focal zone, about x .70-.97, y .15-.72 in the final plates). Today: the painted shelves + cabinet of each plate.
-TROPHY = {'penthouse': {'zone': [.6556, .3078, .8625, .714], 'plinth': {'x': .70, 'base': .775, 'w': .045, 'h': .105}}, 'shed': {'zone': [.6992, .2666, .9674, .7627], 'plinth': {'x': .78, 'base': .81, 'w': .045, 'h': .105}}, 'lodge': {'zone': [.7065, .186, .825, .670], 'plinth': {'x': .68, 'base': .745, 'w': .045, 'h': .105}}}   # per_pane / wall_n override the fit
+TROPHY = {'penthouse': {'zone': [.655, .2147, .8624, .708], 'plinth': {'x': .63, 'base': .78, 'w': .045, 'h': .105}}, 'shed': {'zone': [.7023, .2396, .9427, .7124], 'plinth': {'x': .66, 'base': .80, 'w': .045, 'h': .105}}, 'lodge': {'zone': [.6575, .2306, .8626, .69], 'plinth': {'x': .635, 'base': .78, 'w': .045, 'h': .105}}}   # per_pane / wall_n override the fit
 # the player's still stands under the card frames, left of the trophy zone, a little smaller than on the old plates (h .40 of the plate, was .50) so it never covers the board, the frames or the cabinet
 def inset(b, f=.1):
     w, h = b[2] - b[0], b[3] - b[1]; return [round(b[0] + w * f, 4), round(b[1] + h * f, 4), round(b[2] - w * f, 4), round(b[3] - h * f, 4)]
@@ -40,7 +42,7 @@ def r4(v): return round(v, 4)
 # TROPHY SLOTS (Hayden 5 Dec: trophies must sit IN the display, each base ON a shelf line). Generated from the measured unit: `panes` (glass or open bays, x ranges), `shelf_lines`
 # (y of each shelf's top edge), glass_top / floor_line, and the wall shelves. Per row and pane the slots are spread evenly with padding; a slot's height is capped to the gap above its
 # shelf and its width to its slot, so a trophy can never cross a shelf or leave the unit. cls = size class (standard / premier / major) a trophy can ask for; one lit plinth slot is for World trophies.
-PAD = .10; SCALE = .94; ASPECT = .75       # padding inside a pane (fraction), height used of the gap, a trophy's w/h
+MIN_GAP = .06; PAD = .10; SCALE = .94; ASPECT = .75       # padding inside a pane (fraction), height used of the gap, a trophy's w/h
 def n_fit(w, gap): return max(1, int(w / max(.001, gap * (2 / 3) * ASPECT * .9)))   # how many trophies fit side by side (w in plate widths, gap in plate heights; plate is 1.5:1)
 def build_slots(c, per_pane=None, wall_n=3):
     slots = []; rows = []; th = c['shelf_thick']
@@ -48,6 +50,7 @@ def build_slots(c, per_pane=None, wall_n=3):
     tops = [c['glass_top']] + [round(y + th, 4) for y in c['shelf_lines']]
     for r, (top, base) in enumerate(zip(tops, lines)):
         gap = base - top; rows.append({'top': top, 'base': base})
+        if gap < MIN_GAP: continue   # a sliver bay (the shed's bottom board) holds nothing
         for pi, (x0, x1) in enumerate(c['panes']):
             w = x1 - x0; n = (per_pane or n_fit(w * (1 - 2 * PAD), gap)); sw = w * (1 - 2 * PAD) / n
             for k in range(n):
@@ -62,6 +65,8 @@ def build_slots(c, per_pane=None, wall_n=3):
     inner = [round(min(p[0] for p in c['panes']), 4), c['glass_top'], round(max(p[1] for p in c['panes']), 4), c['floor_line']]
     return slots, {'inner': inner, 'panes': c['panes'], 'rows': rows, 'wall': wall}
 CLASS = {'standard': 1.0, 'premier': 1.0, 'major': 1.0}   # size classes the 36-trophy plan (doc 104) will fill; a class can widen its slot later, the cap to the gap always wins
+# the player's still (eng-home-char reads this): x = centre, feet_y = where the feet stand (floor, plate fraction), h = height (plate-height fraction), box = approx w x h on the plate
+FIG = {'x': .55, 'h': .40, 'feet_y': .945, 'box': [.49, .545, .61, .945]}
 homes = {}
 for hid, a in raw.items():
     fr = a['frames']; gx0, gy0 = min(b[0] for b in fr), min(b[1] for b in fr); gx1, gy1 = max(b[2] for b in fr), max(b[3] for b in fr); grid = [gx0, gy0, gx1, gy1]
@@ -81,8 +86,8 @@ for hid, a in raw.items():
       'anchors': {'board': {'c': a['board']['c'], 'd': a['board']['d'], 'plaque': pq},
                   'frames': {'cols': 3, 'rows': 2, 'order': 'row-major', 'grid': [r4(v) for v in grid], 'boxes': fr, 'inner': [inset(b) for b in fr]},
                   'shelves': sh, 'cabinet': cab, 'door': a['door'], 'phone': ph, 'rug': a['rug'], 'oche': a['oche'], 'floor_join': a['join'], 'window': a['window']},
-      'cardroom': {'at': arrow(a['door']), 'pin_y': r4(a['join'] + .06), 'door': a['door'], 'label': 'Card Room'},
-      'figure': {'x': .55, 'h': .40}, 'focus_x': [r4(pq[0] - .02), r4(tz[2] + .02)], 'trophy': trophy, 'zones': ZONES[hid], 'spots': spots}
+      'cardroom': {'at': arrow(a['door']), 'pin_y': PIN[hid], 'door': a['door'], 'label': 'Card Room'},
+      'figure': FIG, 'still': FIG, 'focus_x': [r4(pq[0] - .02), r4(tz[2] + .02)], 'trophy': trophy, 'zones': ZONES[hid], 'spots': spots}
     if hid in ASKED: homes[hid]['zones_note'] = ASKED[hid]
 doc = {'note': 'Per-home anchors measured by pixel on the final ChatGPT plates (tools/town/home_new/anchors.py). Fractions of the plate (0..1). Plates differ from the shared guide: use these, not the guide. Frame slots and the Card Room arrow live here so slots can grow.', 'homes': homes}
 for d in ('tools/town/src/art/home', 's3/town/art/home'):
@@ -95,7 +100,14 @@ if len(sys.argv) > 1:
     from PIL import Image
     for hid in homes:
         im = Image.open(os.path.join(sys.argv[1], hid + '.png')).convert('RGB').resize((1280, 853), Image.LANCZOS)
-        for d in ('tools/town/src/art/home', 's3/town/art/home'): im.save(os.path.join(ROOT, d, 'home_int_%s.webp' % hid), 'WEBP', quality=82, method=6)
+        import io
+        q = 82
+        while True:   # the busiest plate (lodge) goes a notch lower so all sit in the size band of the existing plates (<= 215 KB)
+            b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6)
+            if len(b.getvalue()) <= 215000 or q <= 60: break
+            q -= 2
+        for d in ('tools/town/src/art/home', 's3/town/art/home'): open(os.path.join(ROOT, d, 'home_int_%s.webp' % hid), 'wb').write(b.getvalue())
+        print(hid, 'q', q, len(b.getvalue()))
 # the inline first-paint tables in tc/s4house.js (same numbers; tests/s4-home-new.js checks they match)
 import re
 J = lambda o: json.dumps(o, separators=(',', ':'))
