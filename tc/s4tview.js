@@ -50,6 +50,17 @@
   // wins carrying an ev: key no def knows: kept in the save, listed here so a test (and any later screen) can see them
   function unmapped(st, opt) { const known = new Set(defs(opt).map(d => d.ev).filter(Boolean)), seen = new Set(), out = [];
     allWins(st).forEach(({ w }) => { const ev = evOf(w.k); if (ev !== null && !known.has(ev) && !seen.has(w.k)) { seen.add(w.k); out.push(w); } }); return out; }
-  const API = { defs, view, unmapped, evOf, badge, clsOf, BADGE_CAP };
+  /* SHELF RULES (Hayden 6 Dec: "shelf upgrade adds slots", no stage gates). The wall shelf holds the newest N trophies, newest first; the rest go in the
+     cabinet in the same order; World Champion always stands on the plinth (never counts against the shelf). N starts at 3 and each shelf upgrade you own
+     (a paid item in the trophy-style category x_tro_style) adds a step of the old stage ladder 3,4,7,8,9,11,11, so six upgrades = 11. Pure: Engine passes counts and a ranked list. */
+  const SHELF_LADDER = [3, 4, 7, 8, 9, 11, 11];
+  const shelfSlots = ups => SHELF_LADDER[Math.max(0, Math.min(SHELF_LADDER.length - 1, Math.floor(+ups) || 0))];
+  // ranked = trophy groups newest first (Engine's troRanked()); returns { plinth, wall, cabinet } with every trophy exactly once
+  function shelfSplit(ranked, ups) {
+    const list = Array.isArray(ranked) ? ranked : [], isW = g => g && (g.id === 'worlds' || g.id === 'ev_worlds' || g.worlds === true), n = shelfSlots(ups);
+    const plinth = list.filter(isW).slice(0, 1), rest = list.filter(g => g && !plinth.includes(g));
+    return { plinth, wall: rest.slice(0, n), cabinet: rest.slice(n) };
+  }
+  const API = { defs, view, unmapped, evOf, badge, clsOf, BADGE_CAP, SHELF_LADDER, shelfSlots, shelfSplit };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_S4TVIEW = API;
 })(typeof window !== 'undefined' ? window : globalThis);
