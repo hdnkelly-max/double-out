@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796498575414";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796499052759";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15538,7 +15538,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.26';
+window.TOPS_VER='5.27';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -16729,7 +16729,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
  if(!el){if(!on){document.body.classList.remove('spectating');return;}el=document.createElement('div');el.id='liveCam';el.innerHTML='<i></i><b>LIVE</b><span></span><em></em>';pa.appendChild(el);}
  if(on){const p=S.p[S.cur];const nm=String(p.disp||p.name||'Mate');el.querySelector('span').textContent=nm+(nm.endsWith('s')?"' throw":"'s throw");el.querySelector('em').textContent=p.score!=null?p.score+' left':'';}
  el.classList.toggle('on',!!on);document.body.classList.toggle('spectating',!!on);}catch(e){}},300);})();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style id="v10-cup">
 /* ===== v1.33 cup night ===== */
 #cupBox{margin:0 0 14px;border:1px solid #34423d;border-radius:12px;background:linear-gradient(180deg,rgba(217,173,82,.08),rgba(0,0,0,0) 40%),#121a19;padding:14px}
@@ -16798,7 +16798,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
   const go=$('cupGo');if(go)go.onclick=startTie;const en=$('cupEnd');if(en)en.onclick=()=>{if(!c.champ&&!confirm('End the cup? The bracket will be cleared.'))return;NET.cup=null;try{netSend('cup',{cup:null});}catch(e){}renderLobby();};}
  window.TOPS_cup={build,advance,nextTie,record,paint};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <style id="v10-season">
 /* ===== v1.47 season board ===== */
 #sbBox{display:block!important;grid-column:1/-1;width:100%}
@@ -24213,7 +24213,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.7)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.69)</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
@@ -32564,7 +32564,8 @@ body.s4m #s4bug{display:block}
      would never show: the outside groups are offered only on a stage whose exterior draws them (a manifest that is not baked) */
   const extDrawn = () => { try { const O = window.TOPS_S4OUT, M = O && O.man ? O.man(tierNow()) : null; return !!M && !M.baked; } catch (e) { return false; } };
   const extReady = () => { try { return extDrawn() && allItems().some(x => x && x.enabled !== false && EXT_SLOTS.has(x.slot)); } catch (e) { return false; } };
-  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : KIT ? GROUPS_KIT : GROUPS;
+  const NHZ = () => { try { return window.TOPS_NHCZ && TOPS_NHCZ.on(); } catch (e) { return false; } };   /* ?homenew=1 inside a new home: tc/s4homecz.js owns the Furnish groups */
+  const groups = () => SEL.view === 'ext' ? GROUPS_EXT : NHZ() ? TOPS_NHCZ.groups() : KIT ? GROUPS_KIT : GROUPS;
   const slotName = k => Object.fromEntries(groups().flatMap(g => g[2]))[k] || k;
   // the placeholder catalogue (Career's TOPS_HOMECAT replaces it): small prices so the first ones land in the first weeks
   const PH = [
@@ -32966,7 +32967,8 @@ body.s4m #s4bug{display:block}
     gs.forEach(g => { const r = span(g); let dx = 0; if (r && r.r > R0.right - M) dx = R0.right - M - r.r; if (r && r.l + dx < R0.left + M) dx = R0.left + M - r.l; if (Math.abs(dx) >= .5) { g.style.transform = `translateX(${dx.toFixed(1)}px)`; LOG('s4hs_slide', { grp: g.dataset.grp, dx: Math.round(dx), w: innerWidth }); } else dx = 0;   /* the last-resort slide: logged so it shows up if it ever becomes routine */
       if (g.dataset.grp === 'trophy') { const m = room.querySelector('.s4hh-shelf'); if (m) { m.style.translate = dx ? `${dx.toFixed(1)}px 0` : ''; } } }); }
   addEventListener('resize', () => { try { fitKit(); } catch (e) {} });
-  function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return; const old = st.querySelector('.s4hs-lay');
+  function redraw(prev) { const st = document.querySelector('#rbApp .s4hh-stage'), h = document.querySelector('#rbApp .s4hh'); if (!st || !h) return;
+    if (NHZ() && TOPS_NHCZ.redraw(st, h, prev)) return; const old = st.querySelector('.s4hs-lay');
     if (!st.closest('.s4hh-room.in')) { if (old) old.remove(); return; }   /* the room's slots draw on the interior only, never on the outside picture */
     if (KIT && st.closest('.s4hh-room.in')) { const pl = st.querySelector('.s4hh-pl'), p = plate(h.dataset.home, +h.dataset.stage || 0, resolved(+h.dataset.stage || 0, prev)); if (pl && p) { pl.dataset.want = p.want; if (pl.getAttribute('src') !== p.src) pl.src = p.src; pl.classList.toggle('fx', !!(prev && prev.fx && prev.slot === 'paint')); } }
     const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
@@ -32989,7 +32991,7 @@ body.s4m #s4bug{display:block}
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? 'On' : sel ? 'Previewing' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -33009,7 +33011,7 @@ body.s4m #s4bug{display:block}
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
-    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, 'Renovate to stage ' + it.minStage + ' to fit this');
+    if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
@@ -33060,6 +33062,7 @@ body.s4m #s4bug{display:block}
     if (SEL.tab === 'rv') return renoBody();
     if (SEL.tab === 'rp') return phaseBar() + repBody();
     if (SEL.tab === 'rn') { const r = window.TOPS_S4HOUSE && TOPS_S4HOUSE.renoPanel ? TOPS_S4HOUSE.renoPanel() : ''; return r || '<p>Fully renovated.</p>'; }
+    if (NHZ()) return TOPS_NHCZ.body({ SEL, tileHtml, state, action });
     const GG = groups(), g = GG.find(x => x[0] === SEL.grp) || GG[0]; if (!g[2].some(x => x[0] === SEL.slot)) SEL.slot = g[2][0][0];
     const own = KIT ? defOf(tierNow(), SEL.slot) : null, items = catalogue().filter(x => x.slot === SEL.slot && (x.slot !== 'room_style' || styleList(tierNow()).some(y => y.id === (x.kit || x.id))) && x.id !== own && (x.kit || x.id) !== own)   /* the stage's own item is the first tile, free */.sort((a, b) => (a.sortOrder != null && b.sortOrder != null ? a.sortOrder - b.sortOrder : 0) || (a.minStage || 1) - (b.minStage || 1) || a.price - b.price);
     /* Hayden 18:30: a shorter sheet, so the room keeps its height. One chip row: the groups, with the open group's slots inline after it
@@ -33072,13 +33075,13 @@ body.s4m #s4bug{display:block}
   let SH = null;
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = (SEL.tab === 'cz' ? phaseBar() : '') + body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx;
     { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); fit(); frameRoom(); }
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); SH.classList.toggle('nh', NHZ()); { const z = SH.querySelector('.tb [data-tb="cz"]'); if (z && NHZ()) z.textContent = 'Customise'; } fit(); frameRoom(); }
   /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
      The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
      sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
      Bands are fractions of the plate from Director's anchors. Undone on close (fitKit pans the room back). */
   const repSlot = () => { if (SEL.tab !== 'rp' || !SEL.job) return null; const x = jobOf(SEL.job); return x ? (x.area === 'ceiling' ? 'ceiling' : BAND[x.area] || 'paint') : null; };
-  function bandOf(sl) { if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
+  function bandOf(sl) { if (NHZ()) { const nb = TOPS_NHCZ.band(sl); if (nb) return nb.y; } if (sl === 'ceiling') return [0, .58]; const st = KIT ? kstage(tierNow()) : null, eq = resolved(tierNow()), wall = [.1, .62], floor = [.5, .96];
     if (!st) return /^(rug|oche|plant_floor)$/.test(sl) ? floor : wall;
     const y = (a, d) => [Math.max(0, a - d), Math.min(1, a + d)], kl = sl === 'light' ? kitOf(eq, 'light') : null;
     if (sl === 'rug' && st.rug) return [st.rug.y - .16, Math.min(1, st.rug.y + .1)];
@@ -33092,7 +33095,7 @@ body.s4m #s4bug{display:block}
     if (sl === 'plant_shelf' && st.plant_shelf) return [st.plant_shelf.y - (st.plant_shelf.max_h || .17) - .03, st.plant_shelf.y + .05];
     if (sl === 'light' && st.light) return [.05, Math.max(st.board ? st.board.y + .12 : .5, .45)];
     return wall; }
-  function bandX(sl) { const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
+  function bandX(sl) { if (NHZ()) { const nb = TOPS_NHCZ.band(sl); if (nb) return nb.x; } const st = KIT ? kstage(tierNow()) : null; if (!st) return .5; const a = st[sl === 'surround' ? 'board' : sl === 'paint' ? 'board' : sl];
     if (sl === 'cards' && st.cards) return (Math.min(...st.cards.cols) + Math.max(...st.cards.cols)) / 2; return a && a.x != null ? a.x : .5; }
   function frameRoom() { const room = document.querySelector('#rbApp .s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!room || !stg) return;
     if (!SH || SEL.tab === 'rn' || SEL.tab === 'rv' || (SEL.tab === 'rp' && !repSlot())) { unframe(); return; }
@@ -33116,6 +33119,7 @@ body.s4m #s4bug{display:block}
     const work = SEL.view === 'int' && openRepairs().length > 0, tk = 'tops_s4hs_tab_' + tierNow(); let last = null; try { last = localStorage.getItem(tk); } catch (e) {}
     /* Repairs first on the first visit to a stage with work; after that, the tab you last used there (ChatGPT P2: not a nagging landlord) */
     SEL.tab = tab || (last && (last !== 'rp' || work) && last !== 'rv' ? last : work ? 'rp' : (HREP() && renoSaved((kbase(tierNow()) || {}).id) < 3 && ((kbase(tierNow()) || {}).reno || []).length) ? 'rv' : 'cz'); SEL.pick = undefined; SEL.job = null; SEL.rvPick = undefined;
+    if (NHZ() && SEL.tab !== 'cz' && SEL.tab !== 'rn') SEL.tab = 'cz';   /* the new homes arrive done: no repairs, no renovation steps */
     try { const m = $id('rbMain') || document.scrollingElement; if (m) m.scrollTop = 0; } catch (e) {}
     const room = document.querySelector('#rbApp .s4hh-room'), rb = room ? room.getBoundingClientRect().bottom : innerHeight * .45;
     const d = document.createElement('div'); d.className = 's4hh-sh s4hs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Your house');
@@ -33154,8 +33158,83 @@ body.s4m #s4bug{display:block}
     refreshBank(); }
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
-  window.TOPS_HSLOT = { reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
+  /* a hub re-render while the sheet is open (the bank, a message) rebuilds the room from what is saved: put the try-on back (new homes) */
+  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined) redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
+  window.TOPS_HSLOT = { reapply, reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
+</script>
+<script>/* TOPS Season 4 · CUSTOMISE SHEET FOR THE NEW ROOMS (Experience, 6 Dec; Producer: 'pick, buy and equip from the catalogue, tints and glows first').
+   Behind ?homenew=1 only: inside a new home (Tui shed, Penthouse, Lodge) the Furnish tab of the house sheet (tc/s4homeslots.js) shows THIS body
+   instead of the legacy kit groups. Same sheet, same buy / equip / reset rules (Career's TOPS_HOME.buyCosmetic / equipCosmetic / resetCosmetic, the
+   tour-money reserve), same tap-to-try: the items are Career's catalogue 2 (tc/homecat2.js), drawn by Engine's tc/s4homefx.js.
+   Only what Engine draws is offered: tints on wall, floor, rug, oche, trophy backdrop and name plates; every glow (trophy lighting, spotlight,
+   ceiling cove). Sprite and unit items stay out of the sheet until Director's art lands. Cosmetic only: nothing here is read by the throw. */
+(function (root) {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const S4H = () => root.TOPS_S4HOUSE || null, FX = () => root.TOPS_S4FX || null;
+  const homeId = () => { try { const H = S4H(); return H && H.nh ? H.nh() : null; } catch (e) { return null; } };
+  const on = () => !!homeId();
+  const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
+  const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight']]]];
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && x.enabled !== false && x.area === 'room' && (x.homes || []).includes(id) && (x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };
+  const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
+  // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
+  function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
+  /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
+  function swatch(it) {
+    const GL = FX() && FX().GL && FX().GL[it.id];
+    if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
+    const c = (it.rgb || [120, 116, 108]).join(','), k = it.slot;
+    return `<i class="sw nht nht-${esc(k)}" style="--c:rgb(${c});background:rgb(${c})"><b></b></i>`;
+  }
+  const ownSw = `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>`;
+  const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
+    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.' };
+  function body(c) {
+    const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
+    const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
+    const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
+    return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
+      <div class="hs-ac">${c.action()}</div>`;
+  }
+  // the try-on: redraw this home's fit-out layer with the previewed item in place of what is equipped (tc/s4homefx.js layers(id, T, prev))
+  function redraw(st, h, prev) {
+    const id = homeId(); if (!id || h.dataset.home !== id || !FX()) return false;
+    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
+    const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
+    if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
+    return true; }
+  /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
+  function band(sl) {
+    const id = homeId(), F = FX() && FX().FX && FX().FX[id]; let T = null; try { T = S4H().tz(id); } catch (e) {} if (!F) return null;
+    const mid = r => (r[0] + r[2]) / 2, inner = T && T.boxes && T.boxes.inner;
+    if (sl === 'floor') return { y: [F.fj, 1], x: .5 };
+    if (sl === 'rug') return { y: [F.rug[1] - .06, F.rug[3] + .02], x: mid(F.rug) };
+    if (sl === 'oche') return { y: [F.oche[1] - .1, F.oche[3] + .05], x: mid(F.oche) };
+    if (sl === 'wall') return { y: [.06, F.fj], x: mid(F.board) };
+    if (sl === 'ceil') return { y: [0, .3], x: .5 };
+    if (/^tro_/.test(sl) && inner) return { y: [inner[1] - .03, inner[3] + .03], x: mid(inner) };
+    return null; }
+  const css = `#rbApp .s4hs-sh .nhg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;padding:3px;border-radius:12px;background:#0f1013;border:1px solid rgba(255,255,255,.08)}
+    #rbApp .s4hs-sh .nhg button{min-height:40px;border-radius:9px;font:700 13px/1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#a3a6ad;background:transparent;border:0}
+    #rbApp .s4hs-sh .nhg button[aria-selected="true"]{background:#f1f2f4;color:#101114}
+    #rbApp .s4hs-sh .nhs .sl{display:contents}
+    #rbApp .s4hs-sh.nh .tb [data-tb="rp"],#rbApp .s4hs-sh.nh .tb [data-tb="rv"],#rbApp .s4hs-sh.nh .hs-phs{display:none}
+    #rbApp .s4hs-sh .hs-tl .sw.nht,#rbApp .s4hs-sh .hs-tl .sw.nhg{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+    #rbApp .s4hs-sh .hs-tl .sw.nhg{background:#14151a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+    #rbApp .s4hs-sh .hs-tl .sw.nhg b{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(var(--g),.95) 0,rgba(var(--g),.55) 38%,rgba(var(--g),0) 74%)}
+    #rbApp .s4hs-sh .hs-tl .sw.nht b{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.28))}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-floor b{background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 9px),linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.25))}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-rug{border-radius:50%/36%}#rbApp .s4hs-sh .hs-tl .sw.nht-rug b{border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22)}
+    #rbApp .s4hs-sh .hs-tl .sw.nht-tro_plate{height:20px;margin:9px 0;border-radius:3px}#rbApp .s4hs-sh .hs-tl .sw.nht-oche{height:12px;margin:13px 0;border-radius:2px}`;
+  try { if (typeof document !== 'undefined' && !document.getElementById('s4czCss')) { const s = document.createElement('style'); s.id = 's4czCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
+  const API = { on, groups, body, redraw, band, itemsOf, swatch };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_NHCZ = API;
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* TOPS Season 4 · HOME FIT-OUT RENDERING (Engine, 5 Dec; Hayden: 'a large amount of upgrades and customisation' for the dart and trophy room).
    Draws the tint ('t') and glow ('g') items of Career's catalogue 2 (tc/homecat2.js) over the NEW homes' plates (?homenew=1). They need no
@@ -33181,8 +33260,10 @@ body.s4m #s4bug{display:block}
   /* an SVG path for a rect with holes (evenodd): the tints cover a region of the plate but leave the board, the cards, the door ... as the artist drew them */
   const rp = (r, o) => { const [x0, y0, x1, y1] = r.map(v => +(v * 100).toFixed(3)); return `M${x0} ${y0}H${x1}V${y1}H${x0}Z`; };
   const grow = (r, g) => [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
+  /* a round hole (the dartboard): an ellipse inside the box, so the wall tint hugs the board and leaves no square patch of the old wall */
+  const ep = r => { const cx = +((r[0] + r[2]) * 50).toFixed(3), cy = +((r[1] + r[3]) * 50).toFixed(3), rx = +((r[2] - r[0]) * 50).toFixed(3), ry = +((r[3] - r[1]) * 50).toFixed(3); return `M${(cx - rx).toFixed(3)} ${cy}a${rx} ${ry} 0 1 0 ${(rx * 2).toFixed(3)} 0a${rx} ${ry} 0 1 0 ${(-rx * 2).toFixed(3)} 0Z`; };
   function tint(f, x, rect, holes, blend, op) { const c = x.rgb || [120, 116, 108], dark = lum(c) < 70, bl = blend || (dark ? 'multiply' : 'color'), o = op != null ? op : dark ? .5 : .55;
-    return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => rp(h)).join('')}"/></svg>`; }
+    return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => h.e ? ep(h.e) : rp(h)).join('')}"/></svg>`; }
   function glow(f, x, T) { const g = GL[x.id]; if (!g) return ''; const c = g.c.join(','), I = T && T.boxes && T.boxes.inner, R = (T && T.boxes && T.boxes.rows) || [], S = (T && T.slots) || [];
     const B = (l, t, w, h, bg, ex) => `<i class="s4fx s4fx-g${g.pulse ? ' pulse' : ''}${ex ? ' ' + ex : ''}" data-fx="${esc(x.id)}" aria-hidden="true" style="left:${P(l)}%;top:${P(t)}%;width:${P(w)}%;height:${P(h)}%;background:${bg}"></i>`;
     const rgba = a => `rgba(${c},${Math.min(.9, a * 1.8).toFixed(3)})`; let h = '';
@@ -33199,12 +33280,12 @@ body.s4m #s4bug{display:block}
     return h; }
   /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
      trophies, the cards and the markers (so a light never covers what it lights) */
-  function layers(id, T) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
-    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && H.on(c, x.slot) === x.id); } catch (e) { return ''; }
+  function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
     on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
-      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), hole(f.board), hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
+      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'color', .5);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
       else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
@@ -33737,7 +33818,7 @@ body.s4m #s4bug{display:block}
       navPaint(); const h = document.querySelector('#rbTabs [data-t="home"]'); if (h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', IC.home);
       const p = document.querySelector('#rbTabs [data-t="circuit"]'); if (p && !p.dataset.s4ph && !MENU2) { p.dataset.s4ph = '1'; const s = p.querySelector('svg'); if (s) s.outerHTML = IC.phone.replace('<svg ', '<svg aria-hidden="true" '); else p.insertAdjacentHTML('afterbegin', IC.phone); }
       if (document.querySelector('#rbMain button.rb-row[data-drill]') && window.TOPS_S4HUB && TOPS_S4HUB.practice) TOPS_S4HUB.practice();   /* Practice is off the nav now (the dartboard opens it): its S4 look still applies */
-      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} try { fitNew(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
+      if (document.querySelector('.s4hh')) { $id('rbApp').classList.add('s4hh-on'); setTimeout(cardArt, 400); fitMarks(); try { window.TOPS_HSLOT && TOPS_HSLOT.fit(); } catch (e) {} try { fitNew(); } catch (e) {} try { window.TOPS_HSLOT && TOPS_HSLOT.reapply && TOPS_HSLOT.reapply(); } catch (e) {} clearTimeout(window.__s4hhLbl); window.__s4hhLbl = setTimeout(() => { const h = document.querySelector('#rbApp .s4hh.lbl'); if (h) h.classList.add('lbl-out'); }, 5000); } else { const a = $id('rbApp'); if (a) a.classList.remove('s4hh-on'); }
     } catch (e) {} return r; };
   // a match starts: the room goes (its plate and card art are freed; the hub draws it again when you're back)
   if (typeof window.beginMatch === 'function') { const _bm = window.beginMatch; window.beginMatch = function () { try { const h = document.querySelector('#rbApp .s4hh'); if (h) { h.querySelectorAll('img').forEach(i => { i.removeAttribute('src'); }); h.remove(); } } catch (e) {} return _bm.apply(this, arguments); }; }
@@ -33755,7 +33836,7 @@ body.s4m #s4bug{display:block}
         tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
         hotspots: hh ? [...hh.querySelectorAll('.s4hh-mk')].map(e => e.dataset.hh === 'cards' ? 'wall' : e.dataset.hh) : [], shelf, wall, wallKind: window.TOPS_HSLOT && TOPS_HSLOT.equipped && TOPS_HSLOT.equipped('frames') ? 'prints' : 'cards',
         own: { trophies: troph.length, cards: own.length }, pose: (hh && (hh.querySelector('.s4hh-me') || {}).dataset || {}).pose || null }; } catch (e) { return { err: e.message }; } }
-  window.TOPS_S4HOUSE = { on: true, bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  window.TOPS_S4HOUSE = { on: true, nh: nhId, tz: id => NH_TZ[id], bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
   if (!window.TOPS_HOUSE) window.TOPS_HOUSE = { view };   /* the name Q&D's gate harness reads first */
 })();
 /* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
