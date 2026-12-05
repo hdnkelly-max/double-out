@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const fail = []; for (const k of ['hayden', 'tdavid', 'tlee']) for (const d of ['assets/chars', 'assets/m/chars']) { let s = 0; try { const b = fs.readFileSync(path.join(dir, d, k + '.glb')); s = b.length; if (b.slice(0, 4).toString() !== 'glTF') fail.push(`${d}/${k}.glb is not a GLB`); } catch (e) {} if (s < 500000) fail.push(`${d}/${k}.glb missing or tiny (${s})`); }
+  const fail = []; for (const k of ['hayden', 'tdavid', 'tlee', 'tgene']) for (const d of ['assets/chars', 'assets/m/chars']) { let s = 0; try { const b = fs.readFileSync(path.join(dir, d, k + '.glb')); s = b.length; if (b.slice(0, 4).toString() !== 'glTF') fail.push(`${d}/${k}.glb is not a GLB`); } catch (e) {} if (s < 500000) fail.push(`${d}/${k}.glb missing or tiny (${s})`); }
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.css': 'text/css' };
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1');
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
