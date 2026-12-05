@@ -2916,12 +2916,16 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
   if(u.flash){s.intensity=2.4*Math.max(0,1-t/1.2)*(.8+Math.random()*.4);continue;}if(!s.visible){s.visible=true;const e=Math.min(t,.6);s.position.addScaledVector(u.v,e);u.v.y-=5.4*e;}s.position.addScaledVector(u.v,dt);u.v.y-=5.4*dt;const k=t*1000/u.life;s.material.opacity=1-k;s.scale.setScalar(u.sc*(1-k*.6));s.material.color.setHex(k<.35?0xFFD27A:0xF6A33D);}}
  // GFX: crowd as rendered Mixamo cut-outs (blender/crowd.py atlas: 8 characters x sit/cheer/clap). Cheap enough for phones.
  let CROWD_TEX=null,CROWD_WAIT=false;
- function loadCrowdTex(){if(CROWD_TEX||CROWD_WAIT||window.GFX_LEGACY)return;CROWD_WAIT=true;new T.TextureLoader().load('assets/crowd.webp',tx=>{tx.encoding=T.sRGBEncoding;tx.anisotropy=4;KEEP.add(tx);CROWD_TEX=tx;if(lastTier>=2)buildVenue(lastTier);},undefined,()=>{});}
+ // CROWD-NEW: the crowd atlas is the realistic-bobblehead set (8 spectators x seated/cheer/clap). Switch back to the old Mixamo-body atlas with ?crowd=legacy or window.CROWD_LEGACY=true before load (kept as assets/crowd_legacy.webp).
+ function crowdIsLegacy(){let L=window.CROWD_LEGACY===true;try{const q=new URLSearchParams(location.search).get('crowd');if(q==='legacy')L=true;else if(q==='new')L=false;}catch(e){}return L;}
+ function crowdAtlasUrl(){return crowdIsLegacy()?'assets/crowd_legacy.webp':'assets/crowd.webp';}
+ function crowdAT(){return crowdIsLegacy()?.45:.85;}   // the new atlas has hard-cut cut-outs with an invisible colour ring (alpha .39), so a high cutoff gives crisp edges with no half-transparent rim
+ function loadCrowdTex(){if(CROWD_TEX||CROWD_WAIT||window.GFX_LEGACY)return;CROWD_WAIT=true;new T.TextureLoader().load(crowdAtlasUrl(),tx=>{tx.encoding=T.sRGBEncoding;tx.anisotropy=4;KEEP.add(tx);CROWD_TEX=tx;if(lastTier>=2)buildVenue(lastTier);},undefined,()=>{});}
  function makeSpriteCrowd(spots){const n=Math.min(spots.length,lkPhone()?40:spots.length);const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];const meta=[];
   for(let i=0;i<n;i++){const s=spots[i];const h=.95+((i*37)%11)/100;const w=1.05*h,ht=2.1*h;const dx=0-s[0],dz=1.6-s[2];const a=Math.atan2(dx,dz);const cx=Math.cos(a),sx=-Math.sin(a);const ch=(i*5+Math.floor(i/3))%8;meta.push({ch,base:s[1]+.34,h:ht,w,cx,sx,x:s[0],z:s[2],pose:0,ph:i*1.7});
    idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
-  const dim=[1,1,.62,.7,.7,.8,.72][lastTier]||.7;const m=new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:.45,side:T.DoubleSide,color:new T.Color().setRGB(dim,dim,dim)});
+  const dim=[1,1,.62,.7,.7,.8,.72][lastTier]||.7;const m=new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:crowdAT(),side:T.DoubleSide,color:new T.Color().setRGB(dim,dim,dim)});
   const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;venue.add(mesh);const C={sprite:mesh,meta,spots};spriteLayout(C,0);
   // seating: a riser under each row and a row of seat backs behind the people, so nobody floats
   const rows={};spots.slice(0,n).forEach(sp=>{const k=Math.round(sp[2]*10)+'|'+(Math.abs(sp[0])>6.5?Math.sign(sp[0]):0);(rows[k]=rows[k]||[]).push(sp);});
@@ -3064,7 +3068,7 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
   // touch more. The LED wall is smaller, sits toward the board end so its title clears the thrower's head, stripes softer.
   if((t===2||t===3)&&CROWD_TEX){
    led.scale.setScalar(.82);frame.scale.setScalar(.82);led.position.z-=.6;frame.position.z-=.6;   // the face camera sees only z ~1.2-3.6 here; this moves the title off the head without cutting it
-   const cellW=1.08,cellH=2.16,mk=k=>new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:.45,side:T.DoubleSide,fog:false,color:new T.Color().setRGB(k,k*.97,k*.93)});
+   const cellW=1.08,cellH=2.16,mk=k=>new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:crowdAT(),side:T.DoubleSide,fog:false,color:new T.Color().setRGB(k,k*.97,k*.93)});
    const person=(x,yb,z,col,row,mat,sc)=>{const g=new T.PlaneGeometry(cellW*sc,cellH*sc),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(col+uv.getX(i))/8,1-(row+1-uv.getY(i))/3);const m=new T.Mesh(g,mat);m.position.set(x,yb+cellH*sc/2,z);m.rotation.y=-Math.PI/2;G.add(m);};
    const dark=new T.MeshStandardMaterial({color:0x0b0d12,roughness:.85});
    if(t===2){const front=mk(.6),chair=new T.MeshStandardMaterial({color:0x2a2f38,roughness:.6});
@@ -3076,7 +3080,7 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
     [[.96,3,.04,0],[2.9,0,-.04,.3],[3.26,5,.06,.3],[3.62,6,.03,.3]].forEach(([z,c,jx,yb],k)=>person(3.0+jx,yb,z,c,2,front,.96+((k*7)%5)*.02));
     [[3.08,2,.04],[3.44,7,-.05],[3.8,1,-.03],[4.15,3,0]].forEach(([z,c,jx],k)=>person(3.45+jx,.55,z,c,2,back,.94+((k*3)%5)*.02));}}
   if(t===4&&rows&&CROWD_TEX){   // the hall's side wall is at x 5.5, so the arena stands sit behind it: put the people in front of it instead
-   const cellW=1.08,cellH=2.16,mk=k=>new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:.45,side:T.DoubleSide,fog:false,color:new T.Color().setRGB(k,k*.97,k*.92)});
+   const cellW=1.08,cellH=2.16,mk=k=>new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:crowdAT(),side:T.DoubleSide,fog:false,color:new T.Color().setRGB(k,k*.97,k*.92)});
    const back=mk(.5),front=mk(.66);   // spectators sit a step below the lit lane: secondary, not competing with the thrower
    const person=(x,yb,z,col,row,mat,sc)=>{const g=new T.PlaneGeometry(cellW*sc,cellH*sc),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(col+uv.getX(i))/8,1-(row+1-uv.getY(i))/3);const m=new T.Mesh(g,mat);m.position.set(x,yb+cellH*sc/2,z);m.rotation.y=-Math.PI/2;G.add(m);};
    const dark=new T.MeshStandardMaterial({color:0x0b0d12,roughness:.85});
@@ -3100,7 +3104,7 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
    spots.forEach(([x,y,z,r],i)=>{const hs=((i*2654435761)>>>0)/4294967296,h=(.9+((i*37)%11)/110)*1.02,band=Math.max(0,1-Math.abs(z-2.0)/1.1),k=(.42-.035*r-(r>=4?.03*(r-3):0))*(1-.28*band*(r<4?1:.5));meta.push({ch:((hs*8)|0)%8,base:y-.02,h:2.1*h*.98,w:1.05*h*.98,cx:0,sx:(i*7)%2?-1:1,x,z,pose:0,idle:band<.5&&r<3&&hs>.88?2:0,ph:i*1.7});
     for(let v=0;v<4;v++)cl.set([k*.86,k*.88,k],i*12+v*3);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);});
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(cl,3));g.setIndex(idx);
-   const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:.45,side:T.DoubleSide,vertexColors:true}));mesh.frustumCulled=false;G.add(mesh);
+   const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map:CROWD_TEX,transparent:true,alphaTest:crowdAT(),side:T.DoubleSide,vertexColors:true}));mesh.frustumCulled=false;G.add(mesh);
    SIDE_C={sprite:mesh,meta};SIDE_C.meta.forEach(q=>q.pose=q.idle);spriteLayout(SIDE_C,0);
    if(phones.length){const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(phones.flat(),3));G.add(new T.Points(pg,new T.PointsMaterial({color:0xfff6e0,size:.05,sizeAttenuation:true,transparent:true,opacity:.85})));}}
   else if(rows){const SH=[0x2a3550,0x5a1f22,0x1f3a2a,0x3c3c44,0x50402a,0x223048,0x472447,0x606068,0x1a1a1e,0x6a4a20];
