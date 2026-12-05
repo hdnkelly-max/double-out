@@ -505,7 +505,7 @@
     /* nor while the loading screen still covers the page (the fresh page after the reset): wait for it to lift, then show it once */
     const resetting = () => { try { const r = window.TOPS_RESET && TOPS_RESET.state && TOPS_RESET.state(); if (r && (r.played || r.busy)) return true; const l = $id('loading'); return !!(l && !l.classList.contains('gone') && getComputedStyle(l).display !== 'none'); } catch (e) { return false; } };
     clearTimeout(annT); let tries = 0;
-    const tryAnn = () => { if (!$id('rbApp') || $id('rbApp').hidden) return; if (resetting()) { if (++tries < 40) annT = setTimeout(tryAnn, 400); return; } const c2 = D.st(); if (c2) announce(c2); bestLeg(); };
+    const tryAnn = () => { if (!$id('rbApp') || $id('rbApp').hidden) return; if (resetting()) { /* a reset about to reload gives up after 16 s; the loading screen still covering a slow boot is waited out (5 min), or the result sheet is lost (doc 105) */ const cov = (() => { try { const l = $id('loading'); return !!(l && !l.classList.contains('gone') && getComputedStyle(l).display !== 'none'); } catch (e) { return false; } })(); if (++tries < (cov ? 750 : 40)) annT = setTimeout(tryAnn, 400); return; } const c2 = D.st(); if (c2) announce(c2); bestLeg(); };
     annT = setTimeout(tryAnn, 0);
   }
   /* ---------- EXP-IDLE 1 · first night (behind s3x=1): before the first Circuit match, one screen that says what tonight is, who's first up,
