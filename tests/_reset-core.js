@@ -126,7 +126,7 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
      /* a newer one (another device): adopted */
      const nw=JSON.parse(JSON.stringify(row.data));nw.career=Object.assign({},nw.career,{bank:4242});row.data=nw;row.sv=base0+5;
      let adopted=false;for(let i=0;i<10&&!adopted;i++){await TOPS_S4SAVE.pull();await wait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
-     return {kept,adopted,base0,s4:true};});
+     return {kept,adopted,base0,s4:true,dbg:{unsent:!!save.unsent,reset4:!!save.reset4,base:save.base|0,sv:save.sv|0,cloudSv:(window.TOPS_S4SAVE&&TOPS_S4SAVE.dbg&&TOPS_S4SAVE.dbg())||null}};});
      if(g.noS4)F(tag,'S4 sign-in did not become active, cannot check the older/newer copy rules: '+JSON.stringify(g));}
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
      const nw=JSON.parse(JSON.stringify(save));nw.sv=(TOPS_RESETTING.sv||1)+5;nw.season=save.season;let adopted=null;try{netAdopt(nw);adopted=((save.sv||0)>=nw.sv);}catch(e){adopted='err '+e.message;}return {kept,keptLocal:TOPS_RESET.keptLocal|0,adopted};});
