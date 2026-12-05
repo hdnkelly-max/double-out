@@ -78,7 +78,7 @@
      A voucher you can't hold (3 held) shows nothing: S4 pays no level cash, so there's nothing honest to swap it for. */
   const EXTRA = new Set(['pick', 'voucher', 'cel', 'cos']);
   function extras(from, to, deps) { const d = deps || {}, c = d.career || (typeof career === 'function' ? career() : null), TC = d.TC || root.TC_API, HM = d.HOME || root.TOPS_HOME, out = [];
-    if (!c) return out; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
+    if (!c) return out; const lv0 = c.lvrew; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
     // if Hayden applies wip/s4/levelrewards-career3.patch, career3 grants these itself (its level record carries parts): never pay twice
     const v3 = d.v3 || (() => { try { return root.C3 && root.C3.V3 ? root.C3.V3() : null; } catch (e) { return null; } })(), hooked = L => !!(v3 && (v3.unl || []).some(u => u && u.lv === L && u.parts));
     for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier); if (hooked(L)) { c.lvrew = L; continue; }
@@ -88,6 +88,7 @@
         else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, big: r.big || 1 }); }
       } catch (e) {} });
       c.lvrew = L; }
+    if (c.lvrew !== lv0 && !d.career && typeof persist === 'function') { try { persist(); } catch (e) {} }   // lvrew must reach the stored save, or a reload pays the same level's voucher again
     return out; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
   function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
