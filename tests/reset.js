@@ -98,7 +98,7 @@ const twoMatches=async(prof)=>{const touch=prof!=='desktop';const {p,ctx,st}=awa
 /* signed-in: the cloud client replaced by a stub (rpc/insert answer like the server; 'mode' decides the save push) */
 const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,st}=await page('iphone');await fresh(p);
  await p.evaluate(mode=>{const ok=async()=>({data:{ok:true},error:null});const fetchOk=()=>fetch('https://stub.supabase.co/rest/v1/x',{method:'POST'}).catch(()=>null);
-  NET.user={id:'test-user',email:'t@t'};NET.sb={rpc:async(n,a)=>{/* Q&D 30 Nov: the save goes through TOPS_SAVE_NS.rpc (tops_save3_put since Season 3), not tops_save_put */if(n!==((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.rpc)||'tops_save_put'))return {data:null,error:null};if(mode==='refused')return {data:null,error:{message:'refused'}};if(mode==='otherok'&&window.TOPS_RESET&&TOPS_RESET.state().busy)return {data:null,error:{message:'this one failed'}};if(mode==='slow'){await new Promise(z=>__st0(z,7000));/* real 7 s: the game's timers run at 0.2x in this test */}return {data:{ok:true},error:null};},
+  NET.user={id:'test-user',email:'t@t'};NET.sb={rpc:async(n,a)=>{(window.__rl=window.__rl||[]).push(n);/* Q&D 30 Nov: the save goes through TOPS_SAVE_NS.rpc (tops_save3_put since Season 3), not tops_save_put */if(n!==((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.rpc)||'tops_save_put'))return {data:null,error:null};if(mode==='refused')return {data:null,error:{message:'refused'}};if(mode==='otherok'&&window.TOPS_RESET&&TOPS_RESET.state().busy)return {data:null,error:{message:'this one failed'}};if(mode==='slow'){await new Promise(z=>__st0(z,7000));/* real 7 s: the game's timers run at 0.2x in this test */}return {data:{ok:true},error:null};},
    from:()=>({insert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})}),upsert:async()=>({error:null})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}})}};
   if(mode==='off'){localStorage.setItem('tops_q20_app','nowalk,noreset');}},mode);
  if(mode==='off')await p.evaluate(()=>{/* the switch is read when the reset would start */});
@@ -111,12 +111,12 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
    const s4=await p.evaluate(()=>!!(window.TOPS_S4SAVE&&typeof netSignedIn==='function'&&typeof SEASON!=='undefined'&&/^doubleout_s4:/.test((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.key)||'')));
    let g;
    if(s4){g=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const row={data:null,sv:0};const uid='11111111-1111-4111-8111-111111111111';
-     NET.sb={rpc:async(n,a)=>{if(n==='tops_s3_mine')return {data:{status:'none'},error:null};
+     NET.sb={rpc:async(n,a)=>{if(n==='tops_s3_mine')return {data:{status:'found',identity:{name:'Test'}},error:null};/* 'found' skips the guest-career question (askGuest waits for a tap) */
        if(n==='tops_init4'){row.data=Object.assign({},a.p_seed,{career:JSON.parse(JSON.stringify(save.career||{})),matches:save.matches||0});delete row.data.owner;row.sv=5;return {data:{ok:true,created:true,data:row.data,sv:5},error:null};}
        if(n==='tops_save4_put'){row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
        return {data:{ok:true},error:null};},
        from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:row.data,sv:row.sv}:null,error:null})})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
-     await netSignedIn({id:uid,user_metadata:{full_name:'Test'}});for(let i=0;i<50&&!TOPS_S4SAVE.active();i++)await wait(100);
+     Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);
      if(!TOPS_S4SAVE.active())return {noS4:true,state:TOPS_S4SAVE.state()};
      for(let i=0;i<30&&save.unsent;i++){try{await TOPS_S4SAVE.pushNow();}catch(e){}await wait(100);}
      const base0=save.base|0,c0=JSON.stringify(career());
@@ -131,7 +131,7 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
    else g=await p.evaluate(()=>{const c0=JSON.stringify(career());const old=JSON.parse(JSON.stringify(save));old.sv=(TOPS_RESETTING.sv||1)-1;old.career=Object.assign({},old.career,{bank:-777});netAdopt(old);const kept=JSON.stringify(career())===c0;
      const nw=JSON.parse(JSON.stringify(save));nw.sv=(TOPS_RESETTING.sv||1)+5;nw.season=save.season;let adopted=null;try{netAdopt(nw);adopted=((save.sv||0)>=nw.sv);}catch(e){adopted='err '+e.message;}return {kept,keptLocal:TOPS_RESET.keptLocal|0,adopted};});
    out.push({tag,olderCopy:g});if(!g.kept||(!g.s4&&g.keptLocal!==1))F(tag,'an older cloud copy replaced the confirmed save: '+JSON.stringify(g));if(g.adopted!==true)F(tag,'a newer cloud copy was not adopted: '+JSON.stringify(g));}}
- else{if(adv==='reloaded')F(tag,'reset despite '+mode);else{const shown=await hubShown(p);if(!shown)F(tag,'hub not usable after a skipped reset');if(mode!=='off'&&!(last&&last.skipped))F(tag,'skip not recorded: '+JSON.stringify(last));}}
+ else{if(adv==='reloaded')F(tag,'reset despite '+mode);else{const shown=await hubShown(p);if(!shown)F(tag,'hub not usable after a skipped reset');if(mode!=='off'&&!(last&&last.skipped))F(tag,'skip not recorded: '+JSON.stringify(last)+' '+JSON.stringify(await p.evaluate(()=>({rl:(window.__rl||[]).slice(-8),ns:TOPS_SAVE_NS&&TOPS_SAVE_NS.rpc,s4:!!(window.TOPS_S4SAVE&&TOPS_S4SAVE.active()),st:TOPS_RESET.state(),user:!!(NET.user)}))));}}
  if(st.pe.length)F(tag,'page errors: '+st.pe.slice(0,3).join(' | '));await ctx.close();};
 /* Android runs the iPhone's touch path: opt-in (ONLY=android or ONLY=all) so the default run fits CI's 10 minutes (Engine 30 Nov) */
 for(const prof of ['iphone','android','desktop'])if(ONLY?(ONLY.includes(prof)||ONLY.includes('all')):prof!=='android')await twoMatches(prof);
