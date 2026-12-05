@@ -1,4 +1,4 @@
-// New homes on the hub (doc 101; behind ?homenew=1, OFF by default). usage: node tests/s4-home-new-ui.js [dir]
+// New homes on the hub (doc 101; ON by default since 6 Dec, ?homenew=0 opts out). usage: node tests/s4-home-new-ui.js [dir]
 //  390x844, a new career with 8 cards and 6 trophies. Flag off: nothing new on the hub (no Homes button, no Card Room arrow). Flag on: the Homes sheet picks
 //  Penthouse; the hub draws that plate, the 3x2 frames hold 6 cards, the trophies stand in the trophy zone, the Card Room arrow is on screen, 44 px or more,
 //  labelled, and opens the card screen (the binder); the markers stay inside the room; the pick survives a reload; picking the stage again restores the ladder's room.

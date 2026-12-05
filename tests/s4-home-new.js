@@ -48,7 +48,7 @@ H.NEWHOMES.forEach(id => { const h = D[id]; if (!h) return ok(0, 'data for ' + i
   // VP8 (lossy) frame: 14-bit width and height at bytes 26..29
   const fmt = w.slice(12, 16).toString(); if (fmt === 'VP8 ') { const W = w.readUInt16LE(26) & 0x3fff, Hh = w.readUInt16LE(28) & 0x3fff; ok(W === 1280 && Hh === 853, id + ': 1280 x 853', [W, Hh]); }
 });
-ok(/tops_homenew/.test(S) && /localStorage\.getItem\('tops_homenew'\) === '1'/.test(S) && /catch \(e\) \{ return false; \}/.test(S.split("const NH_FLAG")[1].split('\n')[0]), 'the flag is off unless ?homenew=1 was set (and off when storage is unavailable)');
+ok(/tops_homenew/.test(S) && /localStorage\.getItem\('tops_homenew'\) !== '0'/.test(S) && /catch \(e\) \{ return true; \}/.test(S.split("const NH_FLAG")[1].split('\n')[0]), 'the flag is ON unless ?homenew=0 was set (and on when storage is unavailable)');
 ok(/nhId = \(\) => \{ if \(!NH_FLAG\) return null;/.test(S), 'no new home is drawn while the flag is off');
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: new homes: the pick changes only the room; the ladder keeps its art; per-home anchors, hot spots, arrow and plates agree');
 process.exit(f.length ? 1 : 0);
