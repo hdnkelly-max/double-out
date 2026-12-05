@@ -18,7 +18,7 @@
     tl_rail: { k: 'rows', c: [255, 236, 200], a: .26, w: .12, first: 1 }, tl_cool: { k: 'under', c: [190, 226, 255], a: .42 }, tl_amber: { k: 'wash', c: [255, 168, 66], a: .26 },
     tl_fire: { k: 'fire', c: [255, 116, 40], a: .36 }, tl_neon: { k: 'edge', c: [70, 150, 255], a: .8 }, tl_halo: { k: 'slots', c: [255, 224, 150], a: .24, r: .07 },
     tl_gold: { k: 'wash', c: [255, 208, 110], a: .24, rows: 1 }, tl_pulse: { k: 'wash', c: [120, 90, 255], a: .30, pulse: 1 },
-    tm_spot: { k: 'slots', c: [255, 244, 214], a: .34, r: .085, cls: 'major' }, ce_cove: { k: 'ceil', c: [255, 190, 120], a: .34 } };
+    tm_spot: { k: 'slots', c: [255, 218, 160], a: .26, r: .085, cls: 'major' }, ce_cove: { k: 'ceil', c: [255, 190, 120], a: .34 } };
   /* an SVG path for a rect with holes (evenodd): the tints cover a region of the plate but leave the board, the cards, the door ... as the artist drew them */
   const rp = (r, o) => { const [x0, y0, x1, y1] = r.map(v => +(v * 100).toFixed(3)); return `M${x0} ${y0}H${x1}V${y1}H${x0}Z`; };
   const grow = (r, g) => [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
@@ -28,7 +28,7 @@
     return `<svg class="s4fx s4fx-t" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="mix-blend-mode:${bl};opacity:${o}"><path fill-rule="evenodd" fill="rgb(${c.map(Math.round).join(',')})" d="${rp(rect) + (holes || []).map(h => h.e ? ep(h.e) : rp(h)).join('')}"/></svg>`; }
   function glow(f, x, T) { const g = GL[x.id]; if (!g) return ''; const c = g.c.join(','), I = T && T.boxes && T.boxes.inner, R = (T && T.boxes && T.boxes.rows) || [], S = (T && T.slots) || [];
     const B = (l, t, w, h, bg, ex) => `<i class="s4fx s4fx-g${g.pulse ? ' pulse' : ''}${ex ? ' ' + ex : ''}" data-fx="${esc(x.id)}" aria-hidden="true" style="left:${P(l)}%;top:${P(t)}%;width:${P(w)}%;height:${P(h)}%;background:${bg}"></i>`;
-    const rgba = a => `rgba(${c},${Math.min(.9, a * 1.8).toFixed(3)})`; let h = '';
+    const rgba = a => `rgba(${c},${Math.min(.8, a * 1.5).toFixed(3)})`; let h = '';
     if (g.k === 'wash' && T) { const z = T.boxes.inner; h += B(z[0] - .01, z[1] - .01, z[2] - z[0] + .02, z[3] - z[1] + .02, `radial-gradient(ellipse at 50% 45%,${rgba(g.a)},${rgba(g.a * .35)} 70%,transparent 100%)`);
       if (g.rows) R.forEach(r => { h += B(I[0], r.top, I[2] - I[0], (r.base - r.top) * .5, `linear-gradient(${rgba(g.a * 1.1)},transparent)`); }); }
     else if (g.k === 'rows' && I) { R.forEach((r, i) => { if (g.first && i) return; const wd = I[2] - I[0], hh = (r.base - r.top) * .62;
@@ -43,12 +43,13 @@
   /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
      trophies, the cards and the markers (so a light never covers what it lights) */
   function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    if (T && T.boxes && T.boxes.inner) { const I = T.boxes.inner; T = Object.assign({}, T, { boxes: Object.assign({}, T.boxes, { inner: [I[0] - .004, I[1], Math.min(1, I[2] + .02), I[3]] }) }); }   /* the measured inner box stops short of the right post: a thin untinted gap (Hayden's phone) */
     let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
     on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
-      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'color', .5);
-      else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'color', .5);
+      if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'soft-light', .65);
+      else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'soft-light', .65);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
       else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
       else if (s === 'tro_plate' && T && T.slots) out += T.slots.map(sl => tint(f, x, [sl.x - sl.w * .42, sl.base + .001, sl.x + sl.w * .42, sl.base + .012], [], 'normal', .85)).join('');
@@ -58,7 +59,7 @@
   /* the tint and glow items need no art, so they are switched on (the shop and the equip rule treat 'no art' as hidden) */
   function enable() { const H = HI(); if (!H || !H.setArt || !H.homecat) return 0; let ids = []; try { ids = H.homecat().filter(x => (x.render === 't' || x.render === 'g') && x.homes && x.homes.length).map(x => x.id); H.setArt(ids); } catch (e) { return 0; } return ids.length; }
   const css = `#rbApp .s4fx-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden;isolation:isolate}#rbApp .s4fx-l .s4fx{position:absolute;display:block;pointer-events:none}#rbApp .s4fx-l svg.s4fx{left:0;top:0;width:100%;height:100%}#rbApp .s4fx-l .s4fx-g{mix-blend-mode:screen}#rbApp .s4fx-l .s4fx-g.edge{background:none;mix-blend-mode:normal}
-    #rbApp .s4fx-l .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}#rbApp .s4fx-l .s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
+    #rbApp .s4fx-l .s4fx-g{mix-blend-mode:soft-light}#rbApp .s4fx-l .s4fx-g.fire{animation:s4fxFire 3.2s ease-in-out infinite alternate}#rbApp .s4fx-l .s4fx-g.pulse{animation:s4fxPulse 14s linear infinite}
     @keyframes s4fxFire{from{opacity:.82}to{opacity:1}}@keyframes s4fxPulse{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(150deg)}}
     @media (prefers-reduced-motion:reduce){#rbApp .s4fx-l .s4fx-g.fire,#rbApp .s4fx-l .s4fx-g.pulse{animation:none}}`;
   try { if (typeof document !== 'undefined' && !document.getElementById('s4fxCss')) { const s = document.createElement('style'); s.id = 's4fxCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
