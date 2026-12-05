@@ -174,7 +174,7 @@
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
-    if (x.minStage > h.tier) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
+    if (x.minStage > h.tier && !(opt && opt.lvl)) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
     if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
