@@ -60,3 +60,4 @@
 .s4sp-reveal .rv i{left:26%;right:26%;top:44px;font-size:16px;line-height:1.05}
 body:has(.s4sp-sheet) .s4sp-note{display:none}.s4sp-sheet{outline:0}
 @media (max-height:700px){.s4sp-sheet .shirt{display:none}}
+.s4sp-sheet .bdy{background:linear-gradient(#16171c 30%,transparent) top/100% 24px no-repeat local,linear-gradient(transparent,#000a 90%) bottom/100% 22px no-repeat scroll}.s4sp-sheet .ft .wr{margin-bottom:6px}

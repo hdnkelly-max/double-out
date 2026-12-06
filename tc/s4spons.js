@@ -240,11 +240,11 @@
           <div class="shirt" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><span>${esc(s.label)}</span></div>
           <b class="nm">${esc(s.brand)}</b><div class="bdy"><dl><div><dt>Sponsor shirt</dt><dd>${esc(s.brand)} logo on your chest and flights</dd></div>
           <div><dt>Exclusive darts</dt><dd>${esc(s.darts)}. Yours to keep, never sold.</dd></div>
-          <div><dt>${esc(LEANN[s.lean])}</dt><dd>${k.r.guar ? money(k.r.guar) + ' a match, ' : 'No pay just for playing. '}${money(k.r.win)} a win. Up to ${money(k.cap)} over ${MATCHES} matches.</dd></div>
+          <div><dt>${esc(LEANN[s.lean])}</dt><dd>${k.r.guar ? 'Guaranteed ' + money(Math.min(k.cap, k.r.guar * MATCHES)) + ' over ' + MATCHES + ' matches (' + money(k.r.guar) + ' a match). Wins and big scores add more, up to ' + money(k.cap) + ' in total.' : 'Nothing guaranteed. Each win pays ' + money(k.r.win) + ', and big scores pay extra, up to ' + money(k.cap) + ' over ' + MATCHES + ' matches.'}</dd></div>
           <div><dt>Bonus terms</dt><dd>${k.bn ? esc((t => t.charAt(0).toUpperCase() + t.slice(1))(bonusText(k.bn).replace('Bonus clause: ', ''))) + '. Prestige only, no cash.' : 'None this time.'}</dd></div>
-          <div><dt>Objective</dt><dd>${esc(targetText(k.key, k.goal, lv))}. Hit it for a renewal gift. Miss twice and they move on.</dd></div></dl>
-          ${left ? `<p class="wr">Signing ends your ${esc(left.brand)} contract (match ${left.id ? Math.min(sp.c.m, MATCHES) : 0} of ${MATCHES}). You keep everything you earned.</p>` : ''}</div>
-          <div class="ft"><button type="button" class="ok" data-sp="sign:${s.id}">Sign with ${esc(s.brand)}</button><button type="button" class="ln2" data-sp="sheet-back">Not this one</button></div></div>`; }
+          <div><dt>Objective</dt><dd>${esc(targetText(k.key, k.goal, lv))}. Hit it for a renewal gift. Miss two contracts in a row and they move on.</dd></div></dl>
+</div>
+          <div class="ft">${left ? `<p class="wr">Signing ends your ${esc(left.brand)} contract (match ${left.id ? Math.min(sp.c.m, MATCHES) : 0} of ${MATCHES}). You keep everything you earned.</p>` : ''}<button type="button" class="ok" data-sp="sign:${s.id}">Sign with ${esc(s.brand)}</button><button type="button" class="ln2" data-sp="sheet-back">Not this one</button></div></div>`; }
       else { h = `<div class="bx"><div class="hd"><small>${o.list.length} offers</small><button type="button" class="bk" data-sp="sheet-close">Close</button></div><b class="nm">Sponsor offers</b><p class="in">Pick one. You sign nothing until you read the contract.${sp.id ? ' Signing ends your current deal; you keep everything you earned.' : ''}</p>
           <div class="cmp">${o.list.map(x => { const s = BY[x.id]; if (!s) return ''; const k = newContract(s, lv, x.boost, x.small);
             return `<div class="of" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])}${x.small ? ' · smaller offer' : x.boost > 1 ? ' · better terms' : ''}</small><span>${esc(targetText(s.key, k.goal, lv))}</span><em>Up to ${money(k.cap)}</em></div><button type="button" data-sp="view:${s.id}">View Offer</button></div>`; }).join('')}</div>
@@ -275,6 +275,7 @@
     else if (a === 'sheet-close') closeSheet();
     else if (a === 'sheet-back') openSheet('list');
     else if (a.startsWith('sign:')) { const o = save.sp && save.sp.offers && save.sp.offers.list.find(x => x.id === a.slice(5)); if (o && b.closest('#s4spSheet') && !signing) { signing = true; b.disabled = true; confirmSign(o); } }   // Sign only exists on the contract confirm: one tap on the phone card never commits
+    else if (a === 'later' && b.closest('#s4spSheet') && !b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Tap again to decline. They won’t come back'; }
     else if (a === 'later') { if (save.sp) { save.sp.offers = null; keep(); closeSheet(); try { TOPS_RB.render(); } catch (e) {} } }
     else if (a === 'open') { const d = document.getElementById('s4spParcel'); if (d) d.remove(); try { if (window.tcOpenPicks) setTimeout(() => window.tcOpenPicks(), 150); } catch (e) {} } }, true);
 
