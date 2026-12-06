@@ -1,0 +1,51 @@
+/* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
+   selected or achievement only, standard buttons are flat (no glow, bevel or gradient), radius 8, 44px minimum touch. Cinematic stays in the art. */
+:root{--bt-red:#e2232a;--bt-red-d:#bd1920;--bt-gold:#f2c14e;--bt-surf:#17181c;--bt-surf-p:#292b30;--bt-line:#484a50;--bt-card:#34363c;--bt-t1:#f4f4f5;--bt-t2:#b9bbc2;--bt-t3:#92959e}
+/* title */
+#title.s4r #btnContinue{height:64px;min-height:64px;padding:6px 14px;border-radius:8px;background:var(--bt-red)!important;box-shadow:none!important;border:0}
+#title.s4r #btnContinue,#title.s4r #btnContinue b{font-size:26px}
+#title.s4r #btnContinue .s4r-sub{color:#fff!important;font-size:12px;margin-top:2px}
+#title.s4r #btnContinue:not([hidden])~#btnNewCareer{height:44px;min-height:44px;border-radius:8px;background:var(--bt-surf)!important;border:1px solid var(--bt-line);font-size:20px!important;padding:0 10px}
+#title.s4r #btnNewCareer{border-radius:8px}
+#title.s4r .s4r-low{gap:8px}
+#title.s4r #mmTiles{gap:8px}
+#title.s4r .s4r-tile{height:104px!important;border-radius:8px!important;border:1px solid var(--bt-card)!important;box-shadow:none!important;padding:8px!important}
+#title.s4r .s4r-tile b{font-size:18px!important}
+#title.s4r .s4r-tile small{font-size:11px!important;min-height:2.6em}
+#title.s4r .s4r-mmRun{background:#0f1013!important}
+/* footer: account line on its own row, then How to throw / Sign out / Credits */
+#title.s4r .s4r-foot{flex-wrap:wrap;justify-content:space-between;row-gap:0;gap:0 8px}
+#title.s4r #tlAuth{order:1;flex:0 0 100%;text-align:center;min-height:24px;line-height:24px;font-size:12px!important;color:var(--bt-t2)!important}
+#title.s4r #btnLesson{order:2}#title.s4r .s4r-so{order:3;flex:1;text-align:center}#title.s4r #btnCredits{order:4}
+#title.s4r .s4r-foot .tl-link{min-height:44px;padding:0 4px;font-size:12px!important;color:var(--bt-t2)!important}
+#title.s4r #tlVer{font-size:10px!important;color:var(--bt-t3)!important}
+/* Home: label row carries a quiet Customise; the event card keeps the one red button; gold only on selected / trophy */
+#rbApp .s4hh .s4hh-strip{flex-wrap:nowrap;align-items:center}
+#rbApp .s4hh .s4hh-strip .rn{order:2;flex:0 0 auto;width:auto;min-width:44px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--bt-line);background:var(--bt-surf);color:var(--bt-t2);font-weight:700;box-shadow:none}
+#rbApp .s4hh .s4hh-strip .rn.can{border-color:var(--bt-line);color:var(--bt-t1)}
+#rbApp .s4hh .s4hh-strip .pr{order:1;flex:1 1 0}
+#rbApp .s4hh .s4hh-strip .pr b{font-size:20px;letter-spacing:.06em;color:var(--bt-t1)}
+/* hotspots: 34px visible circle in a 44px target, dark fill, grey ring, white icon, gold only on the trophy */
+#rbApp .s4hh-mk .gl{display:none}
+#rbApp .s4hh-mk .rg{left:5px;top:5px;width:34px;height:34px;background:rgba(21,22,26,.95);border:1.5px solid #8a8d94;color:#f4f4f5;box-shadow:none}
+#rbApp .s4hh-mk .rg svg{width:18px;height:18px}
+#rbApp .s4hh-mk.tap .rg{background:#34363c}
+#rbApp .s4hh-mk.s4hh-shelf .rg{color:var(--bt-gold)}
+#rbApp .s4hh-mk .dot{width:8px;height:8px;background:var(--bt-red)}
+#rbApp .s4hh-mk .tg{background:rgba(21,22,26,.92);color:var(--bt-t1);border-radius:8px}
+/* nav: flat, gold icon + label and a 30x3 gold line on the selected tab, no filled block */
+html.menu2 #rbApp.s4h .rb-tabs{background:#101114;border-top:1px solid var(--bt-card);box-shadow:none;gap:0;padding:4px 4px max(6px,env(safe-area-inset-bottom,0px))}
+html.menu2 #rbApp.s4h .rb-tabs button{color:var(--bt-t3);text-shadow:none;font-weight:500;letter-spacing:.04em;border-radius:8px;min-height:52px}
+html.menu2 #rbApp.s4h .rb-tabs button svg{filter:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--bt-gold);background:#24221b;text-shadow:none;box-shadow:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"] svg{filter:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block;content:"";position:absolute;left:calc(50% - 15px);right:auto;width:30px;top:-5px;bottom:auto;height:3px;border-radius:0 0 2px 2px;background:var(--bt-gold)}
+#title.s4r #btnContinue small,#title.s4r #btnContinue .s4r-sub{color:#fff!important;opacity:1!important}
+#title.s4r #btnContinue{background-image:none!important;border-bottom:0!important}
+#title.s4r .s4r-fan{top:6px;transform:translateX(-50%) scale(.78);transform-origin:50% 0}
+#rbApp .s4hh .s4hh-strip::after{display:none}
+#rbApp .s4hh .s4hh-strip .rn{order:3;flex:0 0 auto}
+#title.s4r #btnContinue .mm-next,#title.s4r #btnContinue .mm-next *{color:#fff!important}
+#title.s4r #btnContinue:not(#zz),#title.s4r #btnNewCareer:not(#zz){box-shadow:none!important}
+#title.s4r #btnContinue::before{display:none!important}
+#title.s4r #btnContinue::after{display:block!important;content:'\203A'!important;position:absolute!important;right:16px!important;left:auto!important;top:50%!important;bottom:auto!important;width:auto!important;height:auto!important;transform:translateY(-54%)!important;background:none!important;font:400 34px/1 Inter,system-ui,sans-serif!important;color:#fff!important;animation:none!important}
