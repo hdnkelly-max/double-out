@@ -354,7 +354,9 @@ jobs:
           grep -q "TOPS_VER='$V'" live_index.html || { echo "::error::LIVE: the page does not carry TOPS_VER '$V'"; exit 1; }
           : > live_files.txt
           for m in s3/manifest.json; do [ -f "out/$m" ] || continue; python3 -c "import json,sys;d=json.load(open('out/$m'));fs=d.get('files',d) if isinstance(d,dict) else d;[print(x if '/' in x else '$m'.rsplit('/',1)[0]+'/'+x) for x in fs]" >> live_files.txt; done
-          N=$(wc -l < live_files.txt); BAD=$(xargs -P 16 -I{} sh -c 'c=$(curl -s -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$"); [ "$c" = 200 ] || echo "$c {}"' < live_files.txt | head -20)
+          # DQ 7 Dec: 16 parallel requests got Pages 503s on 5.73/5.74 (one file each, different files): 6 at a time, and a non-200 is retried
+          # twice (2 s, 5 s) before it counts. A file that is really missing still fails (404 three times).
+          N=$(wc -l < live_files.txt); BAD=$(xargs -P 6 -I{} sh -c 'for w in 0 2 5; do sleep $w; c=$(curl -s -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$$w"); [ "$c" = 200 ] && exit 0; done; echo "$c {}"' < live_files.txt | head -20)
           [ -z "$BAD" ] || { echo "::error::LIVE: manifest files not served: $BAD"; exit 1; }
           echo "LIVE: $U shows $V; page loads; $N manifest files served" >> $GITHUB_STEP_SUMMARY
           if [ "${{ inputs.mode }}" = "test_rollback" ]; then echo "::error::TEST: live check passed; failing on purpose (test_rollback) to exercise the rollback"; exit 1; fi
