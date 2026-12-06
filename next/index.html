@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796580409354";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796580920858";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.87';
+window.TOPS_VER='5.88';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17188,7 +17188,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
  const _rr=renderRecords;renderRecords=async function(){const r=await _rr.apply(this,arguments);try{await paint();}catch(e){console.warn('season board',e);}return r;};
  window.TOPS_seasonBoard=paint;
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>
 // ===== v1.50 telemetry: per-match first dart + exit, and frame-time summary per match (stored in the save funnel, cloud-synced) =====
 // Note: the old 'first_dart' event fired once per SESSION while 'mode_entry' fired per MATCH, which made the funnel look like 41% never threw.
@@ -17208,7 +17208,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
  window.addEventListener('pagehide',()=>fin('closed'));
  window.TOPS_perfNow=()=>({live:on,...(()=>{const a=on;const r=stopS();if(a)run();return r;})()});
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>
 // ===== v1.51 server referee for online matches =====
 // The server (Supabase tops_ref_*) owns turn order, darts per visit, scores and legs. Every dart I throw is submitted;
@@ -19763,7 +19763,44 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const firstNight = sv => { const c = sv && sv.career; const played = !!(c && c.circuit && (c.circuit.history || []).length); return { show: !!(played && !(sv.s4 && sv.s4.firstNightSeen)), played }; };
   function markFirstNight(sv) { if (!sv) return false; sv.s4 = Object.assign({}, sv.s4 || {}, { firstNightSeen: true, firstNightAt: sv.s4 && sv.s4.firstNightAt || new Date().toISOString() }); return true; }
 
-  const API = { logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row', emerging: '2+ big meetings: a final, a semi or a last-leg decider' }, LOG_MAX, ED_MAX };
+  /* ---------- 5 COMMENTARY CAPTIONS (Hayden 7 Dec: shown in the walk-on strip, under the walk-on song) ----------
+     One short narrator line while you walk on for a Circuit singles match, chosen from what the match log says about THIS opponent:
+       rival   they are one of your rivals (nemesis, banker, shadow, emerging)       avenge  you lost the last time you met
+       streak  you have won your last 3 or more (your form, any opponents)           repeat  you won the last time you met
+       slump   you have lost your last 2 or more (any opponents)
+     Never met and no run either way: no caption (the match intro card already says 'First meeting'). Order of preference: rival, avenge, streak, slump, repeat. Four lines each. Rules: the narrator speaks, nobody is quoted (some opponents carry
+     real players' names); no money, average or count in a line; no line twice in a row; pairs and killer nights get none. Pure: captionFor(k, opp, last). */
+  const CAP = {
+    rival: ['This one has history.', 'Old rivals meet again.', 'The crowd knows this pairing.', 'Rivals share the oche again.'],
+    avenge: ['Last time went their way.', 'A chance to even it up.', 'Unfinished business.', 'Time to settle the score.'],
+    streak: ['On a run, and it shows.', 'You are in good form.', 'Wins are stacking up.', 'Keep the run going.'],
+    slump: ['Time to turn it around.', 'One win changes the mood.', 'A fresh chance tonight.', 'Back to basics.'],
+    repeat: ['You have beaten them before.', 'They will want that one back.', 'Another familiar contest.', 'You know how this one goes.']
+  };
+
+  const capHash = str => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
+  function captionFor(k, opp, last) {
+    if (!k || typeof opp !== 'string' || !opp || / & /.test(opp)) return null;
+    const log = Array.isArray(k.mlog) ? k.mlog : [], met = log.filter(l => l && l.opp === opp);
+    let trig = null;
+    if (rivalOf(k.rivals, opp)) trig = 'rival';
+    else if (met.length && !met[met.length - 1].won) trig = 'avenge';
+    else if (log.length >= 3 && log.slice(-3).every(l => l && l.won)) trig = 'streak';
+    else if (log.length >= 2 && log.slice(-2).every(l => l && !l.won)) trig = 'slump';
+    else if (met.length) trig = 'repeat';
+    if (!trig) return null;
+    let i = capHash(opp + '|' + log.length) % CAP[trig].length; if (last === trig + ':' + i) i = (i + 1) % CAP[trig].length;
+    return { trig, i, key: trig + ':' + i, text: CAP[trig][i] };
+  }
+  let capLast = null;
+  function caption(k, opp) {
+    let last = capLast; try { last = last || sessionStorage.getItem('tops_capseen'); } catch (e) {}
+    const r = captionFor(k, opp, last); if (!r) return null;
+    capLast = r.key; try { sessionStorage.setItem('tops_capseen', r.key); } catch (e) {}
+    return r.text;
+  }
+
+  const API = { captionFor, CAP, logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row', emerging: '2+ big meetings: a final, a semi or a last-leg decider' }, LOG_MAX, ED_MAX };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
   /* ---------- page glue (?s4=1 only) ---------- */
@@ -19785,6 +19822,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     return r; }; }
   const rest = async q => { const r = await fetch(LB.url + '/rest/v1/' + q, { headers: { apikey: LB.key, Authorization: 'Bearer ' + LB.key } }); if (!r.ok) throw new Error(q + ' ' + r.status); return r.json(); };
   root.TOPS_LIVING = Object.assign({}, API, {
+    caption: opp => caption(k0(), opp),
     log: () => (k0() || {}).mlog || [], rivals: () => (k0() || {}).rivals || null, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
     seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
     rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },
@@ -21645,6 +21683,7 @@ body.tc-walking #scene{visibility:visible!important}
 .tc-wk-ban b{font:800 clamp(48px,15vw,72px)/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}
 .tc-wk-ban em{font:800 20px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--gold,#C49A52);margin-top:4px}
 .tc-wk-ban span{font-size:13px;color:rgba(237,236,229,.75);margin-top:6px}
+.tc-wk-ban .tc-wk-cap{margin:8px 0 0;font:500 14px/1.25 Manrope,sans-serif;font-style:italic;letter-spacing:.01em;color:rgba(237,236,229,.92);max-width:100%}
 .tc-wk-skip{position:fixed;right:16px;top:calc(9vh + 12px);font:700 12px Manrope,sans-serif;color:rgba(237,236,229,.6)}
 body:has(.tcpk) .ach-toasts,body.tc-walking .ach-toasts{visibility:hidden}
 
@@ -23443,8 +23482,10 @@ window.TC_FX = (function () {
     const myName = (() => { if (!window.TOPS_S4FLAG) return save.name || 'You'; try { const p = S && S.p && S.p[0]; const n = p && (p.disp || p.name); if (n && !/^you$/i.test(n)) return n; } catch (e) {} return save.name || 'You'; })();
     WK = { t0: performance.now() + 300, dur: window.TOPS_S4FLAG ? 6500 : 4800,   /* Q&D: the slower walk-on is S4-preview only (flag off = as before) */ fx: cel.walkon || null, fired: false, name: myName };
     window.TOPS_WALKFULL = true; document.body.classList.add('tc-walking');
+    /* commentary caption (doc 112 item 2): one narrator line from the match log, Circuit singles only, S4 flag only */
+    let cap = ''; try { if (opts.mode === 'career' && !opts.online && !opts.tcExh && window.TOPS_LIVING && !TOPS_LIVING.off && S && S.p && S.p[1]) cap = TOPS_LIVING.caption(S.p[1].name || S.p[1].disp) || ''; } catch (e) { cap = ''; }
     const ov = document.createElement('div'); ov.id = 'tcWalk';
-    ov.innerHTML = `<div class="tc-wk-bars"></div><div class="tc-wk-ban"><small>Now walking on</small><b>${esc(WK.name)}</b>${title ? `<em>${esc(title.n)}</em>` : ''}${song && song.id !== 'off' ? `<span>♪ ${esc(song.n)}</span>` : ''}</div><div class="tc-wk-skip">Tap to skip</div>`;
+    ov.innerHTML = `<div class="tc-wk-bars"></div><div class="tc-wk-ban"><small>Now walking on</small><b>${esc(WK.name)}</b>${title ? `<em>${esc(title.n)}</em>` : ''}${song && song.id !== 'off' ? `<span>♪ ${esc(song.n)}</span>` : ''}${cap ? `<p class="tc-wk-cap">${esc(cap)}</p>` : ''}</div><div class="tc-wk-skip">Tap to skip</div>`;
     ov.onclick = () => { if (WK) { WK.t0 = performance.now() - WK.dur; WK.holdSkip = true; WK.hold0 = 0; } };   // EXP-1d: a tap during the hold lands straight on the end (k = 1), never on an unposed frame
     document.body.appendChild(ov);
     WK.ov = ov;
