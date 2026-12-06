@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796521445200";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796523897099";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -11915,7 +11915,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
     return net().then(b=>{if(okGlb(b)){try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}}return {b};});});})
    .catch(()=>net().then(b=>({b})))
    .then(r=>parse(r.b,r.hit?(()=>{const c=r.c;Promise.resolve().then(()=>c.delete(abs)).catch(()=>{}).then(()=>net()).then(b=>{if(okGlb(b)){try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}}parse(b);},onErr);}):null),onErr);}
- window.TOPS_GLBLOAD=glbLoad;window.TOPS_CHARKEY=(l,n)=>window.TOPS_S3FLAG?S3_RIG:charKey(l,n);window.TOPS_LOADCHAR=k=>{if(k&&k!=='remy')loadChar(k);};window.TOPS_LOADHAIR=()=>{try{if(window.TOPS_S3FLAG)return;/* S3 figures grow their own hair */loadHair();}catch(e){}};
+ window.TOPS_GLBLOAD=glbLoad;window.TOPS_TRME=()=>{try{return window.TOPS_TRIPO?trMeKey():null;}catch(e){return null;}};window.TOPS_CHARKEY=(l,n)=>window.TOPS_S3FLAG?S3_RIG:charKey(l,n);window.TOPS_LOADCHAR=k=>{if(k&&k!=='remy')loadChar(k);};window.TOPS_LOADHAIR=()=>{try{if(window.TOPS_S3FLAG)return;/* S3 figures grow their own hair */loadHair();}catch(e){}};
  /* the player's and the next opponent's character files are requested as soon as a page is up (the hub), so the figures a match builds are
     real ones, not the stand-in (a file that lands once the match is live waits for the hub, ENG-7) */
  window.TOPS_PRELOAD=list=>{try{if(window.TOPS_S3FLAG){if(!RIGS[S3_RIG])loadChar(S3_RIG);if(window.TOPS_TRIPO){{const mk=trMeKey();if(!RIGS[mk])loadChar(mk);};}return;}/* friends load on demand, when an opponent maps to them *//* S3: every figure is built on the one S3 rig; the 3.55 character files are never used */(list||[]).forEach(([look,name])=>{const ck=charKey(look,name);if(ck&&ck!=='remy'&&!RIGS[ck])loadChar(ck);});}catch(e){}};
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.53';
+window.TOPS_VER='5.54';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -27906,15 +27906,19 @@ setTimeout(preload,0);document.addEventListener('visibilitychange',()=>{if(docum
    figures were the stand-in for the whole match. It now waits for the player's file and the opponent's when the start names it (practice, drill,
    next fixture, revenge, exhibition), at most 6 s; the hair library comes after them and isn't waited for (a dead network still starts). An opponent the launcher picks itself
    is swapped in when its file lands (V.swapOppStand). */
-const figsThen=(L,go)=>{let keys=[],done=false;const t0=Date.now();
+const figsThen=(L,go)=>{let keys=[],done=false,meK=null;const t0=Date.now();
  try{const lookOf=n=>{try{return window.oppLookFor?oppLookFor(n):(window.lookFor?lookFor(n.oppName):null);}catch(e){return null;}};
-  const CK=window.TOPS_CHARKEY;if(!CK)throw new Error('no charKey');keys.push(CK(save.look||null,save.name||'You'));
+  const CK=window.TOPS_CHARKEY;if(!CK)throw new Error('no charKey');keys.push(CK(save.look||null,save.name||'You'));meK=[keys[0]];try{const tk=window.TOPS_TRME&&TOPS_TRME();if(tk){keys.push(tk);meK.push(tk);}}catch(e){}
   const bm=L.bm;let n=null;if(bm&&bm.oppName)n=bm;else if(L.fn==='playNext'){const c=career();n=c&&(c.next||(window.nextOpponent&&nextOpponent()));}
   else if(L.fn==='playPractice')n={oppName:'Practice'};else if(L.fn==='startDrill')n={oppName:'Drill'};else if(L.fn==='playRevenge'){try{const v=window.V3?V3():null,R=v&&v.rev;if(R&&R.name)n={oppName:R.name};}catch(e){}}
   if(n&&n.oppName){const lk=(L.bm&&L.bm.oppLook)||(L.fn==='playNext'?lookOf(n):(window.lookFor?lookFor(n.oppName):null));keys.push(window.TOPS_OPPKEY?TOPS_OPPKEY(lk,n.oppName):CK(lk,n.oppName));}}catch(e){console.warn('reset_figs keys',e&&e.message);}
  keys=keys.filter((k,i,a)=>k&&k!=='remy'&&a.indexOf(k)===i);try{keys.forEach(k=>{const r=TOPS_RIGS();if(!r.ids.includes(k)&&!r.waitIds.includes(k)&&window.TOPS_LOADCHAR)TOPS_LOADCHAR(k);});}catch(e){}
  const ready=()=>{try{const r=TOPS_RIGS();return keys.every(k=>r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
- const step=()=>{if(done)return;const ok=ready(),ms=Date.now()-t0;if(ok||ms>=6000){done=true;try{const d={ms,ok,keys:keys.join(',')};window.TOPS_LOG&&TOPS_LOG.log('reset_figs',d);console.info('reset_figs '+JSON.stringify(d));}catch(e){}go();return;}setTimeout(step,50);};
+ const meReady=()=>{try{const r=TOPS_RIGS();return (meK||[]).every(k=>!keys.includes(k)||r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
+ /* DQ 6 Dec: the player's own figure is never swapped in mid-match (only the opponent is, V.swapOppStand), so on a slow phone a player
+    file that misses 6 s means the whole match on the stand-in. The opponent keeps the 6 s cap; the player's own files (the rig and, with Tripo, their own model) get up to 12 s.
+    Only waits while that file is still loading: a failed or dead load drops out of waitIds and starts at once, as before. */
+ const step=()=>{if(done)return;const ok=ready(),ms=Date.now()-t0;if(ok||(ms>=6000&&meReady())||ms>=12000){done=true;try{const d={ms,ok,me:meReady(),keys:keys.join(',')};window.TOPS_LOG&&TOPS_LOG.log('reset_figs',d);console.info('reset_figs '+JSON.stringify(d));}catch(e){}go();return;}setTimeout(step,50);};
  setTimeout(step,60);};
 /* ---- the fresh page: straight to the hub ---- */
 let flag=null;try{flag=JSON.parse(sessionStorage.getItem(FK)||'null');sessionStorage.removeItem(FK);}catch(e){flag=null;}
