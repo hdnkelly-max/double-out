@@ -141,8 +141,11 @@
 #title.s4r .tl-hero[data-pose="walkon"]{top:27.2vh!important;height:28.6vh!important;width:auto!important;left:48%!important;transform-origin:50% 100%!important;filter:drop-shadow(0 0 12px rgba(255,181,107,.22)) drop-shadow(0 10px 14px rgba(0,0,0,.45))!important;animation:tlBreath 4.6s ease-in-out infinite!important}
 @keyframes tlBreath{0%,100%{transform:translateX(-50%) scaleY(1) rotate(0deg)}50%{transform:translateX(-50%) scaleY(1.011) rotate(.25deg)}}
 @media (prefers-reduced-motion:reduce){#title.s4r .tl-hero[data-pose="walkon"]{animation:none!important}}
-#title.s4r .tl-pool{position:absolute;left:48%;top:27.2vh;height:28.6vh;width:46vw;max-width:190px;transform:translateX(-50%);z-index:1;pointer-events:none;background:radial-gradient(ellipse 50% 46% at 50% 44%,rgba(255,183,107,.14),rgba(255,183,107,0) 100%),radial-gradient(ellipse 62% 9% at 50% 98%,rgba(217,154,88,.2),rgba(217,154,88,0) 100%)}
+#title.s4r .tl-pool{position:absolute;left:48%;top:25.2vh;height:min(30.8vh,calc(100vh - 361px - 25.2vh));width:46vw;max-width:190px;transform:translateX(-50%);z-index:1;pointer-events:none;background:radial-gradient(ellipse 50% 46% at 50% 44%,rgba(255,183,107,.1),rgba(255,183,107,0) 100%),radial-gradient(ellipse 62% 9% at 50% 98%,rgba(217,154,88,.14),rgba(217,154,88,0) 100%),radial-gradient(ellipse 26% 3.2% at 50% 97.5%,rgba(0,0,0,.6),rgba(0,0,0,0) 100%)}
 @media (max-height:760px){#title.s4r .tl-hero[data-hc][data-pose="release"]{width:78px!important;top:162px!important}}
 /* Walk-On: on short phones the Continue button rises, so the figure's height is whatever is left between the tagline and the button (feet always above it, never cropped) */
-#title.s4r .tl-hero[data-pose="walkon"]{height:min(28.6vh,calc(100vh - 361px - 27.2vh))!important}
+#title.s4r .tl-hero[data-pose="walkon"]{top:25.2vh!important;height:min(30.8vh,calc(100vh - 361px - 25.2vh))!important}
 @media (max-height:760px){#title.s4r .tl-hero[data-pose="walkon"]{top:27vh!important;height:calc(100vh - 361px - 27vh)!important}#title.s4r .tl-pool{top:27vh;height:calc(100vh - 361px - 27vh)}}
+/* ChatGPT verdict (6 Dec, SHIP WITH CHANGES): compact top on short phones so the figure keeps 100px+ and clears the tagline */
+@media (max-height:650px){#title.s4r .tl .hero{top:calc(44px + env(safe-area-inset-top,0px));gap:6px}#title.s4r .tl .hero img{width:176px!important}
+#title.s4r .tl-hero[data-pose="walkon"]{top:140px!important;height:calc(100vh - 361px - 140px)!important}#title.s4r .tl-pool{top:140px;height:calc(100vh - 361px - 140px)}}
