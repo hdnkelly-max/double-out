@@ -97,3 +97,6 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 #rbApp .s4c3-tile{border-radius:8px;border:1px solid var(--bt-card);background:var(--bt-surf)}
 #rbApp .s4c3-slot{border-radius:8px}
 #rbApp .s4c3-fan i{border-radius:6px}
+/* group 6b: Binder help link neutral gold (red stays on primary buttons) */
+.tc-sheet.s4b3 .tc-whatbtn{color:var(--bt-gold)}.tc-sheet.s4b3 .tc-whatbtn i{border-color:var(--bt-gold);color:var(--bt-gold)}
+.tc-sheet.s4b3 .tc-whatbtn{min-height:44px}.tc-sheet.s4b3 .tc-chips button{min-height:44px}
