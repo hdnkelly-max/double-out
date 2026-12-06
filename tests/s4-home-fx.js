@@ -27,7 +27,7 @@ const LIGHTS = { shed: ['tl_clip', 'tl_strip', 'tl_spot', 'tl_rail', 'tl_cool', 
       for (const id of ['shed', 'penthouse', 'lodge']) {
         const t2 = `${tag} ${id}`; await show(id, []); let r = await look(); if (r.ids.length) fail.push(`${t2}: an empty fit-out drew ${r.ids.length} layers`);
         await show(id, SETS[id]); r = await look(); const set = new Set(r.ids);
-        SETS[id].forEach(i => { if (!set.has(i)) fail.push(`${t2}: no layer for ${i}`); });
+        SETS[id].forEach(i => { if (id === 'penthouse' && (i === 'ru_geo' || i === 'tb_mirror')) return; /* Penthouse: Director's rug sprite and the cabinet backing panels draw these, not an fx layer */ if (!set.has(i)) fail.push(`${t2}: no layer for ${i}`); });
         if (r.fi < 0) fail.push(`${t2}: no fx layer`); if (r.me >= 0 && r.fi > r.me) fail.push(`${t2}: the light is drawn over the figure`); if (r.tz >= 0 && r.fi > r.tz) fail.push(`${t2}: the light is drawn over the trophies`);
         r.glows.forEach(g => { if (g.box[2] - g.box[0] < .005 || g.box[3] - g.box[1] < .003) fail.push(`${t2}: ${g.id} has no size on screen ${JSON.stringify(g.box.map(v => +v.toFixed(3)))}`);  if (g.box[0] < -.02 || g.box[1] < -.02 || g.box[2] > 1.02 || g.box[3] > 1.02) fail.push(`${t2}: ${g.id} spills off the plate ${JSON.stringify(g.box.map(v => +v.toFixed(3)))}`); });
         r.tints.forEach(t => { if (t.w < .9 || t.h < .9) fail.push(`${t2}: tint ${t.id} is not plate-sized on screen (${t.w.toFixed(2)} x ${t.h.toFixed(2)})`); });

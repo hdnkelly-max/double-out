@@ -21,13 +21,13 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     out[tag + 'none'] = await L(); if (out[tag + 'none']) fail.push(tag + ' no preview layer before a pick');
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(2)'); await p.waitForTimeout(1200); const a = out[tag + 'a'] = await L();
     if (SH) await p.screenshot({ path: `${SH}/shelf_${tag}_1_glass_3to4.png` }); if (process.env.DBG) console.log(tag, JSON.stringify(await global.__dbg()));
-    { const t = await ST(); if (a) fail.push(tag + ' no ghost block on the wall ' + JSON.stringify(a)); if (!/3\s*(→|->|to)\s*4/.test(t.card) || t.eq !== '{}' || t.own !== '' || t.bank !== 60000) fail.push(tag + ' 3 to 4 card and nothing written ' + JSON.stringify(t).slice(0, 300)); }
+    { const t = await ST(); if (a) fail.push(tag + ' no ghost block on the wall ' + JSON.stringify(a)); if (!/3\s*(→|->|to)\s*5/.test(t.card) || t.eq !== '{}' || t.own !== '' || t.bank !== 60000) fail.push(tag + ' 3 to 4 card and nothing written ' + JSON.stringify(t).slice(0, 300)); }
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(1)'); await p.waitForTimeout(900); if (await L()) fail.push(tag + ' the room’s own tile clears the preview');
-    // own the first style: the next one shows 4 to 7 (two rows)
+    // own the first style: the next one shows 5 to 7 (two rows)
     await p.evaluate(() => { const c = career(); c.home.owned.push('ts_glassf'); persist(); }); await p.click('.s4hs-sh [data-sl="tro_light"]'); await p.waitForTimeout(500); await p.click('.s4hs-sh [data-sl="tro_style"]'); await p.waitForTimeout(700);
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(3)'); await p.waitForTimeout(1200); const c2 = out[tag + 'c'] = await L();
     if (SH) await p.screenshot({ path: `${SH}/shelf_${tag}_2_next_4to7.png` });
-    { const t = await ST(); if (c2) fail.push(tag + ' no ghost block, 4 to 7 ' + JSON.stringify(c2)); if (!/4\s*(→|->|to)\s*7/.test(t.card)) fail.push(tag + ' 4 to 7 card ' + t.card.slice(0, 120)); }
+    { const t = await ST(); if (c2) fail.push(tag + ' no ghost block, 5 to 7 ' + JSON.stringify(c2)); if (!/5\s*(→|->|to)\s*7/.test(t.card)) fail.push(tag + ' 5 to 7 card ' + t.card.slice(0, 120)); }
     await p.keyboard.press('Escape'); await p.waitForTimeout(900); if (await L()) fail.push(tag + ' closing the sheet clears the preview');
     if (pe.length) fail.push(tag + ' page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close();
   }

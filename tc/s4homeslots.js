@@ -498,7 +498,7 @@
     const B = (t, sub, go) => `<button type="button" class="ok"${go ? ' data-buy' : ' disabled'}><b>${t}</b><small class="af">${sub}</small></button>`;
     const it0 = SEL.pick ? itemOf(SEL.pick) : null, pv = SEL.pick !== undefined && !(it0 && state(it0) === 'equipped') && !(SEL.pick === null && s === 'equipped');
     /* previewing: just the item's name (Hayden 18:30: 'Charcoal weave r...' truncated); otherwise what you can spend */
-    const line = pv ? `<p class="hs-ln pvl"><b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}${(() => { try { const Z = window.TOPS_CZ2; return it0 && Z && Z.on('penthouse') && (it0.slot === 'rug' || it0.slot === 'oche') && !Z.has('penthouse', it0) ? ' · temporary look, art coming' : ''; } catch (e) { return ''; } })()}</span></p>` : `<p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
+    const line = pv ? `<p class="hs-ln pvl"><b class="pv">Preview</b><span>${esc(it0 ? it0.name : 'The room\u2019s own')}${(() => { try { const Z = window.TOPS_CZ2; return it0 && Z && Z.on('penthouse') && (it0.slot === 'rug' || it0.slot === 'oche') && !Z.has('penthouse', it0) ? ' · temporary look, art coming' : (window.TOPS_CAB ? TOPS_CAB.note(it0) : ''); } catch (e) { return ''; } })()}</span></p>` : `<p class="hs-ln"><span></span><small>${money(sp.spend)} to spend · ${money(sp.reserve)} kept for entries</small></p>`;
     return line + act(it, s, sp, B);
   }
   const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { const g = R.gateOf(career(), it.id, it.slot); return g && g.id ? g : null; } catch (e) { return null; } };

@@ -1,4 +1,4 @@
-// CZ2 tint-only rug items (ru_geo, ru_silk): kept in the shop with the renderer on, drawn as a clean tint inside the true rug quad (no rectangle), nothing written by a try-on.  usage: node tests/cz2-tint.js [dir]   (SHOTS=<folder> saves screenshots at 390x844 and 390x600)
+// CZ2 rug items ru_geo/ru_silk: Director's real sprites now draw them (the tint rectangle is gone); kept in the shop, nothing written by a try-on. History: CZ2 tint-only rug items (ru_geo, ru_silk): kept in the shop with the renderer on, drawn as a clean tint inside the true rug quad (no rectangle), nothing written by a try-on.  usage: node tests/cz2-tint.js [dir]   (SHOTS=<folder> saves screenshots at 390x844 and 390x600)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH = process.env.SHOTS, fail = [], out = {};
 (async () => {
@@ -20,12 +20,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     if (!ids.includes('ru_geo') || !ids.includes('ru_silk')) fail.push(tag + ' the shop keeps ru_geo and ru_silk ' + ids);
     for (const it of ['ru_geo', 'ru_silk']) {
       await p.click(`.s4hs-sh .rw [data-it="${it}"]`); await p.waitForTimeout(1200); const a = out[tag + it] = await Q(); if (SH) await p.screenshot({ path: `${SH}/tint_${tag}_${it}.png` });
-      if (!a.q || !a.bb || a.bb[0] < .28 || a.bb[2] > .63 || a.bb[1] < .73 || a.bb[3] > .94 || a.sp.length) fail.push(tag + ' ' + it + ' draws inside the rug quad, no sprite ' + JSON.stringify(a));
+      if (a.q || a.sp.join() !== it) fail.push(tag + ' ' + it + ' draws its own rug sprite (Director art), no tint rectangle ' + JSON.stringify(a));
       if (a.eq !== '{}' || a.own !== '' || a.bank !== 60000) fail.push(tag + ' ' + it + ' try-on writes nothing ' + JSON.stringify(a)); }
     await p.click('.s4hs-sh .rw [data-it="ru_tour"]'); await p.waitForTimeout(1200); const t = await Q(); if (t.q || t.sp.join() !== 'rug_pub_runner') fail.push(tag + ' a sprite item replaces the tint ' + JSON.stringify(t));
     await p.click('.s4hs-sh .rw [data-it="ru_geo"]'); await p.waitForTimeout(900); await p.click('.s4hs-sh [data-buy]'); await p.waitForTimeout(1200); const b2 = out[tag + 'buy'] = await Q();
-    if (!/"rug":"ru_geo"/.test(b2.eq) || b2.own !== 'ru_geo' || !b2.q) fail.push(tag + ' buy and equip, tint stays ' + JSON.stringify(b2));
-    await p.keyboard.press('Escape'); await p.waitForTimeout(1200); const c2 = await Q(); if (!c2.q || c2.sp.length) fail.push(tag + ' equipped tint draws after close ' + JSON.stringify(c2));
+    if (!/"rug":"ru_geo"/.test(b2.eq) || b2.own !== 'ru_geo' || b2.q || b2.sp.join() !== 'ru_geo') fail.push(tag + ' buy and equip, tint stays ' + JSON.stringify(b2));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(1200); const c2 = await Q(); if (c2.q || c2.sp.join() !== 'ru_geo') fail.push(tag + ' equipped tint draws after close ' + JSON.stringify(c2));
     await ctx.close();
   }
   await b.close(); srv.close(); console.log(JSON.stringify(out).slice(0, 700));

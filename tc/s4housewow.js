@@ -56,7 +56,7 @@
     const jobName = (c, id, area) => { try { const j = (H.repairs(c) || []).find(x => x.id === id); if (j && j.n) return j.n; } catch (e) {} return AREA[area] || 'Done'; };
     wrap('repair', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), r.charged, r.doneUp));
     wrap('useVoucher', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), 0, r.doneUp));
-    wrap('buyCosmetic', (r, a) => r.charged > 0 && play('Bought', itemName(r.equipped || a[1]) || 'New', r.charged, false));
+    wrap('buyCosmetic', (r, a) => r.charged > 0 && !(r.shelf && r.shelf.gained > 0 && window.TOPS_CAB && TOPS_CAB.on(TOPS_CAB.HOME)) /* a shelf upgrade in the Penthouse has its own reveal (tc/s4homecz.js TOPS_CAB): no second poster over the dartboard */ && play('Bought', itemName(r.equipped || a[1]) || 'New', r.charged, false));
     wrap('renovate', r => setTimeout(() => play('Renovated', r.home || 'New stage', r.price || 0, true), 2300));   // after the house's own before/after reveal (2.1 s)
     return true; }
   // buyCosmetic is added to TOPS_HOME by the catalogue after it loads: hook once both are there

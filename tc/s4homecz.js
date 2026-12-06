@@ -22,6 +22,8 @@
   const PLATE_FILE = 'penthouse_empty.webp', PLATE_W = 1280, PLATE_H = 853;   /* Director's 6 Dec re-delivery on the live 3:2 home_int_penthouse framing (doc director/20) */
   const S = {
     rug_pub_runner: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    ru_geo: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    ru_silk: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     mat_rubber_practice: { px: [417, 153], at: [0.2898, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     mat_precision_oche: { px: [424, 153], at: [0.2867, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     oche_timber_raised: { px: [432, 167], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
@@ -29,7 +31,7 @@
     bar_led_toe: { px: [614, 164], at: [0.2133, 0.6741], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
     line_painted_throw: { px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
-  const MAP = { ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
+  const MAP = { ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
   const SLOTS = { rug: 1, oche: 1 };
   const on = id => FLAG && id === 'penthouse';
   const file = sid => asset(DIR + 'items/' + sid + '_penthouse.webp');
@@ -92,6 +94,7 @@
     { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im fl"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
+    if (it.slot === 'tro_style' && root.TOPS_CAB && root.TOPS_CAB.on(homeId())) { const u = root.TOPS_CAB.thumb(it); if (u) return `<i class="sw im th"><img alt="" src="${esc(u)}"></i>`; }   /* Director's before / after for each stage */
     if (it.slot === 'tro_style') return `<i class="sw nhsoon"><b>Look<br>coming</b></i>`;   /* the shelf look arrives with Director's art: say so instead of a grey chip */
     const c = (it.rgb || [120, 116, 108]).join(','), k = it.slot;
     return `<i class="sw nht nht-${esc(k)}" style="--c:rgb(${c});background:rgb(${c})"><b></b></i>`;
@@ -123,7 +126,8 @@
     const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
     { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null } : null); }
-    try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
+    try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}
+    try { root.TOPS_CAB && root.TOPS_CAB.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* the Penthouse cabinet ladder: stage looks, backing panels, open slots */   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
     return true; }
   /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
   function band(sl) {
@@ -134,6 +138,7 @@
     if (sl === 'oche') return { y: [F.oche[1] - .1, F.oche[3] + .05], x: mid(F.oche) };
     if (sl === 'wall') return { y: [.06, F.fj], x: mid(F.board) };
     if (sl === 'ceil') return { y: [0, .3], x: .5 };
+    if (/^tro_(style|back)$/.test(sl) && inner && root.TOPS_CAB && root.TOPS_CAB.on(id)) return { y: [inner[1] - .04, inner[3] + .05], x: mid(inner) };   /* the cabinet ladder frames the whole cabinet */
     if (sl === 'tro_style' && T && T.slots) { const w = T.slots.filter(q => q.k === 'wall'); if (w.length) { const cx = w.reduce((t, q) => t + q.x, 0) / w.length, bs = w[0].base; return { y: [bs - .24, bs + .05], x: cx }; } }   /* the shelf style frames the wall shelf it changes */
     if (/^tro_/.test(sl) && inner) return { y: [inner[1] - .03, inner[3] + .03], x: mid(inner) };
     return null; }
@@ -199,4 +204,108 @@
     @keyframes s4sxP{from{background:rgba(242,195,91,.08)}to{background:rgba(242,195,91,.26)}}@media (prefers-reduced-motion:reduce){#rbApp .s4sx-l .s4sx-s.nw{animation:none}}`;
   try { if (typeof document !== 'undefined' && !document.getElementById('s4sxCss')) { const s = document.createElement('style'); s.id = 's4sxCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
   root.TOPS_SHELFX = { redraw, layerFor, ART };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* TOPS Season 4 · THE TROPHY CABINET LADDER (Engine, 7 Dec; Hayden approved Career doc 132 + Director doc 21). The Penthouse cabinet on the right is the display: the wall ledge holds 3, and each
+   shelf stage opens 2 more cabinet slots, bottom bay first, left to right; unopened slots stay under a dust sheet. The six stage LOOKS (lit bay, plinths, spots, nameplates, glass doors, crown) are
+   Director's sprites layered over the empty plate; the backdrop is a real panel behind the shelves. Preview and equipped are separate (nothing here writes); the reveal on a real upgrade is under 2 s
+   and skippable by tap. Table-driven: another home's ladder is a new HOME row. Penthouse only until Director delivers Lodge and Shed. */
+(function (root) {
+  'use strict';
+  const HOME = 'penthouse', DIR = 's3/town/art/home/cabinet/', PW = 1280, PH = 853, REVEAL_MS = 1900;
+  const asset = u => { try { return root.TOPS_S3_IMG ? root.TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
+  const I = () => root.TOPS_HOMEITEMS || null, V = () => root.TOPS_S4TVIEW || null;
+  const on = id => id === HOME && !!(root.TOPS_CZ2 && root.TOPS_CZ2.on(id));
+  const BX = 845, BW = 262, BAYTOP = [196, 289, 386, 483], SX = [902, 972, 1043], BASE = [278, 373, 469, 571];   /* bay sprites are 262 wide at x 845; slot x and base rows in plate px */
+  const ORDER = [9, 10, 11, 6, 7, 8, 3, 4, 5, 0, 1, 2];   /* home_new.json trophy.slots index, in the order a cabinet opens: bottom bay first, left to right */
+  const CROP = [0, 92, 162, 262];   /* where a dust sheet starts (px from the bay's left) with 0 / 1 / 2 / 3 slots open */
+  const BACK = { tb_felt: 'felt', tb_navy: 'navy', tb_mirror: 'mirror', tb_silk: 'silk', tb_royal: 'royal', tb_gold: 'gold' };
+  const RAISE = 10;   /* a trophy on a plinth stands 10 px higher */
+  const f = n => asset(DIR + n + '_penthouse.webp'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pos = (x, y, w) => `left:${(x / PW * 100).toFixed(3)}%;top:${(y / PH * 100).toFixed(3)}%;width:${(w / PW * 100).toFixed(3)}%`;
+  const rowOpen = (r, open) => clamp(open - 3 * (3 - r), 0, 3);
+  let PREV = null, RV = null, TOK = 0, TMR = 0;
+  /* what the cabinet shows: equipped state with one slot's preview laid over it */
+  function state(prev) {
+    let c = null; try { c = root.career(); } catch (e) { return null; } const It = I(), Vv = V(); if (!It || !Vv || !It.shelfStage) return null;
+    let n = 0, look = 0, back = null; try { n = It.shelfUps(c); } catch (e) {} try { look = It.shelfStage(It.on(c, 'tro_style')) | 0; } catch (e) {} try { back = BACK[It.on(c, 'tro_back')] || null; } catch (e) {}
+    let cap = Vv.shelfSlots(n), show = false, showNote = '';
+    if (prev && prev.slot === 'tro_style') { look = prev.id ? It.shelfStage(prev.id) | 0 : 0;
+      if (look === n + 1) cap = Vv.shelfSlots(look); else if (look > n + 1) { show = true; showNote = 'showroom'; } }   /* a stage you cannot buy yet is shown with the whole cabinet open, so you see the look */
+    if (prev && prev.slot === 'tro_back') { back = BACK[prev.id] || null; show = true; }   /* a backdrop is judged on open bays, not under a dust sheet */
+    if (look === 5) back = 'black'; if (look >= 6) back = 'bronze';   /* the glass and the crown fix their own backing */
+    const openT = clamp(cap - 3, 0, 12);
+    return { n, look, back, cap, openT, openV: show ? 12 : openT, showNote, forced: look >= 5 };
+  }
+  const img = (cls, n, x, y, w, extra) => `<img class="cab ${cls}" alt="" src="${f(n)}" style="${pos(x, y, w)};${extra || ''}">`;
+  const maskFor = (a, b, hemA) => { const h = 3.8, A = (a / BW * 100), B = (b / BW * 100), st = [];
+    st.push(a > 0 ? `transparent ${A.toFixed(2)}%,#000 ${(A + h).toFixed(2)}%` : '#000 0%'); st.push(b < BW ? `#000 ${B.toFixed(2)}%,transparent ${(B + h).toFixed(2)}%` : '#000 100%');
+    const g = `linear-gradient(90deg,${st.join(',')})`; return `-webkit-mask-image:${g};mask-image:${g};`; };
+  /* a dust sheet's lower hem is the art's own jagged edge: fade it out so it reads as cloth, not a stair-stepped cut (ChatGPT 7 Dec: ragged lower edges) */
+  const sheetMask = (a, b) => { const x = maskFor(a, b).replace(/^-webkit-mask-image:([^;]+);mask-image:[^;]+;$/, '$1'), v = 'linear-gradient(180deg,#000 0,#000 86%,transparent 99%)'; return `-webkit-mask-image:${x},${v};mask-image:${x},${v};-webkit-mask-composite:source-in;mask-composite:intersect;`; };
+  const sheet = (r, from, to, cls, extra) => img('sh' + (cls ? ' ' + cls : ''), 'bay_locked_' + (r + 1), BX, BAYTOP[r], BW, sheetMask(CROP[from], CROP[to]) + (extra || ''));
+  function build(S, rv) {
+    let b = '', t = '';
+    if (S.back) b += img('cb', 'back_' + S.back, BX, 196, BW);
+    for (let r = 0; r < 4; r++) { const op = rowOpen(r, S.openV), was = rv ? rowOpen(r, rv.oldOpen) : op;
+      if (op < 3) b += sheet(r, op, 3);
+      if (rv && was < op) b += sheet(r, was, op, 'gh', `--d:${(.05 + .08 * (3 - r)).toFixed(2)}s;`);   /* the sheet that lifts */
+      if (S.look >= 3 && op > 0) { const e = op < 3 ? SX[op - 1] + 35 - BX : BW; b += img('sp', 'spot_bay_' + (r + 1), BX, BAYTOP[r], BW, maskFor(0, e)); }
+      for (let c = 0; c < op; c++) { const nw = rv && c >= was && was < op, d = nw ? `--d:${(.45 + .1 * (c - was) + .08 * (3 - r)).toFixed(2)}s;` : '';
+        if (S.look >= 2) b += img('pl' + (nw ? ' nw' : ''), 'plinth', SX[c] - 30, BASE[r] - 12, 60, d);
+        if (S.look >= 4) { b += img('np' + (nw ? ' nw' : ''), 'nameplate2', SX[c] - 25, BASE[r] - 9, 50, d); b += `<i class="cab gl${nw ? ' nw' : ''}" style="left:${((SX[c] - 30) / PW * 100).toFixed(3)}%;top:${((BASE[r] - 12) / PH * 100).toFixed(3)}%;width:${(60 / PW * 100).toFixed(3)}%;${d}"></i>`; } } }
+    if (S.look >= 5) { t += img('dr', S.look >= 6 ? 'cab_doors_crown2' : 'cab_doors', BX, 196, BW); if (S.look === 5) t += img('wl', 'white_light', BX, 196, BW); }
+    if (S.look >= 6) { t += img('cd', 'crown_downlights', BX, 196, BW); t += img('cf', 'crown_frame2', 822, 164, 308); t += img('fg', 'crown_floor_glow', 766, 578, 420); }
+    if (rv) t += `<span class="cab-chip" role="status"><b>DISPLAY UPGRADED</b><small>${rv.from} to ${rv.to} · +${rv.to - rv.from} trophy slots</small></span><span class="cab-skip" aria-hidden="true"></span>`;
+    const lk = rv && rv.look ? ' lk' : '';
+    return `<span class="s4cab-b${rv ? ' rv' : ''}${lk}" aria-hidden="true" data-look="${S.look}" data-open="${S.openV}">${b}</span><span class="s4cab-t${rv ? ' rv' : ''}${lk}" aria-hidden="true">${t}</span>`;
+  }
+  const live = () => RV && Date.now() < RV.until;
+  function layers(id) { if (!on(id)) return ''; const S = state(null); if (!S) return ''; const rv = live() ? RV : null; if (rv) arm(); return build(S, rv); }
+  /* the trophies: which slots may hold one, and how high they stand */
+  function plan() { const S = state(PREV); if (!S) return null; return { open: ORDER.slice(0, S.openT), raise: S.look >= 2 ? RAISE / PH : 0, newIx: live() ? new Set(ORDER.slice(RV.oldOpen, RV.newOpen)) : null }; }
+  const srcs = html => (html.match(/src="[^"]+"/g) || []).map(s => s.slice(5, -1));
+  const DEC = {};
+  const decode = u => DEC[u] || (DEC[u] = new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { try { im.decode ? im.decode().then(() => res(true), () => res(true)) : res(true); } catch (e) { res(true); } }; im.onerror = () => { delete DEC[u]; res(false); }; im.src = u; }));
+  function put(st, html) {
+    const tmp = document.createElement('div'); tmp.innerHTML = html; const nb = tmp.querySelector('.s4cab-b'), nt = tmp.querySelector('.s4cab-t');
+    const ob = st.querySelector('.s4cab-b'), ot = st.querySelector('.s4cab-t');
+    if (ob) ob.replaceWith(nb); else { const a = st.querySelector('.s4cz2-l') || st.querySelector('.s4hh-pl'); if (a) a.after(nb); }
+    if (ot) ot.replaceWith(nt); else if (nb) nb.after(nt); }
+  function trophies(st, id) { try { const H = root.TOPS_S4HOUSE; if (!H || !H.trophyHtml) return; const old = st.querySelector('.s4hh-tz'); if (!old) return;
+    const sig = JSON.stringify((plan() || {}).open || []) + (live() ? 'r' : ''); if (old.dataset.cabSig === sig) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = H.trophyHtml(id) || ''; const n = tmp.firstChild; if (!n) return; n.dataset.cabSig = sig; old.replaceWith(n); } catch (e) {} }
+  /* try-on or restore: decode every sprite first, then swap, only if this is still the latest request */
+  function redraw(st, id, prev) {
+    if (!st || !on(id)) return false; PREV = prev && (prev.slot === 'tro_style' || prev.slot === 'tro_back') ? { slot: prev.slot, id: prev.id || null } : null;
+    const S = state(PREV); if (!S) return false; const my = ++TOK, html = build(S, live() ? RV : null);
+    const cur = st.querySelector('.s4cab-b'); if (cur && !live() && cur.outerHTML + (st.querySelector('.s4cab-t') || { outerHTML: '' }).outerHTML === html) { trophies(st, id); return true; }
+    Promise.all(srcs(html).map(decode)).then(ok => { if (my !== TOK) return; if (ok.some(x => !x)) return; put(st, html); trophies(st, id); if (live()) arm(); }); return true; }
+  /* the reveal: on a real upgrade the new state is already saved; the sheet lifts, the new plinths settle, the trophies step up, a chip says what changed. Skippable by tap. */
+  function end() { clearTimeout(TMR); RV = null; try { document.querySelectorAll('#rbApp .s4cab-b,#rbApp .s4cab-t').forEach(e => e.classList.remove('rv', 'lk')); document.querySelectorAll('#rbApp .cab.gh,#rbApp .cab-chip,#rbApp .cab-skip').forEach(e => e.remove()); document.querySelectorAll('#rbApp .cab.nw,#rbApp .tr.cab-nw').forEach(e => e.classList.remove('nw', 'cab-nw')); } catch (e) {} }
+  function arm() { clearTimeout(TMR); TMR = setTimeout(end, Math.max(60, RV ? RV.until - Date.now() : 0)); }
+  function reveal(d) {
+    try { if (!d || !(d.gained > 0)) return; const id = root.TOPS_S4HOUSE && root.TOPS_S4HOUSE.nh && root.TOPS_S4HOUSE.nh(); if (!on(id)) return;
+      let look = false; try { const c = root.career(); look = !!(d.id && I().on(c, 'tro_style') === d.id); } catch (e) {}
+      RV = { oldOpen: clamp(d.slotsFrom - 3, 0, 12), newOpen: clamp(d.slotsTo - 3, 0, 12), from: d.slotsFrom, to: d.slotsTo, look, until: Date.now() + REVEAL_MS }; arm();
+      setTimeout(() => { const st = document.querySelector('#rbApp .s4hh-stage'); if (st && live()) { PREV = null; const S = state(null); if (S) { put(st, build(S, RV)); trophies(st, id); } } }, 0);
+    } catch (e) {} }
+  try { if (typeof window !== 'undefined') { window.addEventListener('tops:shelf-upgrade', e => reveal(e && e.detail)); document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('.cab-skip')) { e.stopPropagation(); e.preventDefault(); end(); } }, true); } } catch (e) {}
+  /* a one-line note for the Customise preview when it is not the whole story */
+  function note(it) { try { if (!on(HOME) || !it) return ''; const S = state(null); if (it.slot === 'tro_back' && S && S.forced) return ' · your glass cabinet keeps its own backing';
+    if (it.slot === 'tro_style') { const st = I().shelfStage(it.id) | 0, n = I().shelfUps(root.career()); if (st > n + 1) return ' · shown fully open, buy the stage before first'; } } catch (e) {} return ''; }
+  function thumb(it) { try { const st = I().shelfStage(it.id) | 0; return st ? asset(DIR + 'thumb_ba_stage' + st + '.webp') : ''; } catch (e) { return ''; } }
+  const css = `#rbApp .s4cab-b,#rbApp .s4cab-t{position:absolute;inset:0;pointer-events:none;display:block}#rbApp .s4cab-b{z-index:1}#rbApp .s4cab-t{z-index:3}
+    #rbApp .s4cab-b .cab,#rbApp .s4cab-t .cab{position:absolute;display:block;height:auto;pointer-events:none;user-select:none}#rbApp .s4cab-b .cab.gl{height:max(1px,.12%);background:#d9b45e;opacity:.9}
+    #rbApp .s4cab-b.rv .cab.gh{animation:cabLift .7s ease-in .05s both;animation-delay:var(--d,.05s)}#rbApp .s4cab-b.rv .cab.nw{animation:cabIn .45s ease-out both;animation-delay:var(--d,.5s)}
+    #rbApp .s4cab-b.lk,#rbApp .s4cab-t.lk{animation:cabFade .7s ease-out both}#rbApp .s4hh-tz .tr.cab-nw{animation:cabPop .38s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d,.8s)}
+    #rbApp .cab-chip{position:absolute;left:76%;top:35%;transform:translateX(-50%);z-index:4;text-align:center;white-space:nowrap;padding:5px 9px;border-radius:9px;background:rgba(14,15,18,.9);border:1px solid #f2d58a;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;animation:cabChip .62s ease-out 1.25s both;pointer-events:none}
+    #rbApp .cab-chip b{display:block;font:800 10px/1.1 var(--s4hb,inherit);letter-spacing:.1em;color:#f2d58a}#rbApp .cab-chip small{display:block;margin-top:2px;font:700 11px/1.1 var(--s4hb,inherit)}
+    #rbApp .cab-skip{position:absolute;inset:0;z-index:9;pointer-events:auto;cursor:pointer}
+    #rbApp .s4hs-sh .hs-tl .sw.im.th{width:78px;height:44px;border-radius:8px;overflow:hidden;background:#14151a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#rbApp .s4hs-sh .hs-tl .sw.im.th img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes cabLift{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-16%)}}@keyframes cabIn{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+    @keyframes cabFade{from{opacity:.25}to{opacity:1}}@keyframes cabPop{from{opacity:0;transform:translateY(7px) scale(.92)}to{opacity:1;transform:none}}@keyframes cabChip{0%{opacity:0;transform:translate(-50%,6px)}30%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){#rbApp .s4cab-b.rv .cab,#rbApp .s4cab-b.lk,#rbApp .s4cab-t.lk,#rbApp .s4hh-tz .tr.cab-nw{animation:none!important}#rbApp .s4cab-b.rv .cab.gh{display:none}}`;
+  try { if (typeof document !== 'undefined' && !document.getElementById('s4cabCss')) { const s = document.createElement('style'); s.id = 's4cabCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
+  root.TOPS_CAB = { on, layers, redraw, plan, note, thumb, state, reveal, end, ORDER, HOME };
 })(typeof window !== 'undefined' ? window : globalThis);
