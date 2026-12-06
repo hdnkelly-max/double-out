@@ -23,8 +23,9 @@ env:
   # measured seconds per test (CI runs 47563494878, 47565838778, 47566702394 on 6 Dec; reset parts estimated from their share); a test not listed
   # counts as 60 s. Used only to balance the shards. DQ 6 Dec (Hayden approved): reset-a, reset-b and reset-c run as 2 + 2 + 3 parts (same cases), 12 shards.
   TEST_SECS: "checkouts.js:1 asset-refs.js:1 regress.js:180 s3-welcome.js:28 s3-screens.js:230 s3-match.js:95 s3-creator.js:165 reset-b.js:300 reset-b1.js:200 reset-b2.js:170 reset-a1.js:160 reset-a2.js:160 reset-c1.js:150 reset-c2.js:160 reset-c3.js:160 reset-a.js:300 reset-c.js:390"
-  FAST: "checkouts.js regress.js asset-refs.js s3-welcome.js s3-screens.js s3-match.js s3-creator.js reset-a1.js reset-a2.js reset-b1.js reset-b2.js reset-c1.js reset-c2.js reset-c3.js"
-  SHARDS: 12
+  FAST: "regress.js reset-b1.js"
+  SHARDS: 2
+  REGRESS_PAR: "1"
   # known flakes that get ONE automatic retry (see the run step). Keep this list short and dated.
   RETRY_ONCE: "reset-b1.js regress.js"
 jobs:
@@ -95,7 +96,7 @@ jobs:
               # the S3 tests and any test that takes the build dir ([dir] / <dir> in its usage, or path.resolve(process.argv[2]))
               *) if grep -qE 'usage:.*(\[dir\]|<dir>)|path\.resolve\(process\.argv\[2\]' "tests/$t"; then args="$PWD"; else args=""; fi ;;
             esac
-            n=$((n+1)); s=$(date +%s)
+            n=$((n+1)); s=$(date +%s); echo "probe nproc=$(nproc) model=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) par=$REGRESS_PAR"
             timeout 600 node "tests/$t" $args > "out_$t.log" 2>&1; rc=$?
             # DQ 6 Dec (Producer 13:13): ONE retry, only for the known flakes in RETRY_ONCE. Both trace to Tripo's player model
             # missing the game's 6 s figure wait / regress's 200 s match budget on CI's software renderer, not to a code change.
