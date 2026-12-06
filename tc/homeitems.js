@@ -179,7 +179,7 @@
     if (o.owned) return { ok: true, kind: 'owned' };
     if (x.reward) return { ok: false, kind: 'reward', why: 'A reward: complete the Home Sweet Home card set' };
     if (x.comes) return { ok: false, kind: 'comes', stage: true, why: 'Comes with the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
-    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.shelfSlots && T.shelfSlots(o.ups + 1) <= T.shelfSlots(o.ups)) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: a style that adds no slot is not for sale (the same rule the sheet uses)
+    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.SHELF_LADDER && o.ups >= T.SHELF_LADDER.length - 1) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: the ladder has 6 purchasable steps (3,4,7,8,9,11 then 11 = the last is a prestige look); a 7th style is not for sale (the same rule the sheet uses)
     if (!o.newRooms && (x.minStage | 0) > (o.tier | 0)) return { ok: false, kind: 'stage', stage: true, why: 'Needs the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
     return { ok: true, kind: 'open' }; }
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
