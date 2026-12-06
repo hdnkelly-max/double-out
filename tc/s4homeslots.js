@@ -627,7 +627,7 @@
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
     d.innerHTML = `<div class="bx"><div class="tb four" role="tablist"><button type="button" role="tab" data-tb="rp">Repairs</button><button type="button" role="tab" data-tb="rv">Renovate${repairsDone() ? '' : ' 🔒'}</button><button type="button" role="tab" data-tb="cz">Furnish</button><button type="button" role="tab" data-tb="rn">Move</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
     app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
-    const close = () => { if (!SH) return; SH.remove(); SH = null; SEL.rvPick = undefined; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const close = () => { if (!SH) return; SH.remove(); SH = null; SEL.rvPick = undefined; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { const g = document.querySelector('#rbApp .s4hh-go[data-hh="book"] small'), t = g && window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight(); if (t && t.after != null) g.textContent = 'Bank after entry: $' + Math.round(t.after).toLocaleString('en-US'); } catch (e) {}   /* a purchase in the sheet changed the bank: the home card's 'Bank after entry' must follow (ChatGPT, 7 Dec) */ try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {
