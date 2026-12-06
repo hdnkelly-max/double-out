@@ -305,21 +305,20 @@
   function spendable() { const c = career(), bank = Math.floor(c.bank || 0);
     try { if (typeof H.spendCosmetic === 'function') { const r = H.spendCosmetic(c); if (r) return { bank, reserve: r.reserve, spend: r.spend, for: r.for }; return { bank, reserve: 0, spend: 0, unknown: 1 }; } } catch (e) {}
     const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
-  /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Tour Card, The Palace) */
-  const lvReq = it => Math.max(0, Math.min(5, (it.minStage | 0) - 1));
-  const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
+  /* ONE fit check with the purchase path (tc/homeitems.js canFit): new rooms have no tour-level or house-stage gate, so an ordinary item is money only. Locked = a reward
+     (earned by its card set) or an item that comes with a house stage. Old hub: the house stage rule as before. The sheet and buyEquip ask the same function. */
+  const fitOf = it => { try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.canFit) return HI.canFit({ id: it.id, cat: it.category, minStage: (it.minStage | 0) - 1, comes: it.comes, reward: it.reward }, { tier: tierNow(), newRooms: NHZ(), ups: shelfN() }); } catch (e) {} return { ok: !(it.comes || it.reward), kind: it.reward ? 'reward' : it.comes ? 'comes' : 'open' }; };
   /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
   const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
-  const lvLocked = it => { try { return lvReq(it) > (career().level | 0); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
     if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
-    if (NHZ()) { if (lvLocked(it)) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short'; }   /* new rooms: no house stages, plain buy or locked by tour level */
-    if (it.comes) return 'locked';   // comes free with a later stage
-    if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
+    { const ft = fitOf(it); if (!ft.ok && ft.kind !== 'shelffull') return 'locked'; }   /* a full wall keeps its own 'Wall is full' label (shelfFull) */
+      /* the shared check: reward, comes-with-a-stage, or (old hub only) the house stage */
+    return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
     if (shelfFull(it) && hs().owned.indexOf(it.id) < 0) return { ok: false, why: 'Your wall already holds the most trophies, 11' };
@@ -485,7 +484,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : shelfFull(it) ? 'Full' : (NHZ() && it.slot === 'tro_style' && it.price) ? '+1 · ' + money(it.price) : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : shelfFull(it) ? 'Full' : (NHZ() && it.slot === 'tro_style' && it.price) ? '+1 · ' + money(it.price) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -506,7 +505,8 @@
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
     if (shelfFull(it) && s !== 'locked') return B('Wall is full', 'A wall holds 11 trophies at most. Nothing more to add.');
-    if (s === 'locked' && NHZ()) return B('Unlocks at ' + lvName(lvReq(it)), 'Reach ' + lvName(lvReq(it)) + ' on the tour to fit this');
+    if (s === 'locked' && it.reward) return B('A reward', 'Earned by completing its card set. It is not for sale.');
+    if (s === 'locked' && NHZ()) return B('Comes with your home', 'Included with your room. It is not for sale.');
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
