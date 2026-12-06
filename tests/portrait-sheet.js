@@ -1,0 +1,27 @@
+// Nine-portrait sheet (Hayden: the portraits look washed out). Renders V.portrait for the nine Tripo figures (the player Hayden, the friends Gene, David and Lee, the cast
+// Matt, Aroha, Graham, Tane, Priya) at the size the game shows them and writes one contact sheet PNG. Run it on two builds to get before and after.
+// usage: node tests/portrait-sheet.js [dir] [out.png]   (dir = built page + assets; ~2 min). Also prints each portrait's mean luminance and saturation so the sheet is backed by numbers.
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..')); const OUT = process.argv[3] || '/tmp/portrait-sheet.png';
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.css': 'text/css' };
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1');
+const KEYS = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'ttane', 'tgraham', 'taroha', 'tpriya'];
+(async () => { await new Promise(r => srv.on('listening', r)); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--no-sandbox'] });
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage(); const THREEJS = path.resolve(__dirname, '..', 'node_modules/three/build/three.min.js');
+  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort()); await p.route(/cdnjs\.cloudflare\.com.*three/, r => fs.existsSync(THREEJS) ? r.fulfill({ path: THREEJS, contentType: 'application/javascript' }) : r.continue());
+  await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1`, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && typeof lookFor === 'function', null, { timeout: 300000 });
+  await p.evaluate(() => { save.authSeen = true; save.name = 'P'; save.lessonDone = true; $('login').hidden = true; newCareer(); V.walkOn = () => {}; });
+  const NAMES = ['Gene', 'David', 'Lee', 'Hayden', 'Brian Corbett', 'Mere Hohepa', 'Kev Marsh', 'Craig Caldwell', 'Ian Makuch', 'Sam Wilson', 'Tama Rua', 'Jess Park', 'Anna Lowe', 'Rangi Tait', 'Holly Ng', 'Pete Dunn', 'Niko Ford', 'Wiremu Cole', 'Sione Faa', 'Dave Hart', 'Lisa Moe', 'Tom Reid', 'Ella Fox', 'Joe Kane', 'Amy Lau', 'Ben Cho'];
+  const got = {}; const shots = {};
+  for (const n of NAMES) { if (Object.keys(got).length >= KEYS.length) break;
+    const ck = await p.evaluate(async n => { try { V.setOpponentLook(lookFor(n), n, 0); } catch (e) { return 'ERR ' + e.message; } for (let i = 0; i < 160; i++) { await new Promise(r => setTimeout(r, 250)); const o = window.TOPS_DBG && TOPS_DBG.opp && TOPS_DBG.opp(); const k = o && o.userData && o.userData.ck; if (k && /^(hayden|t[a-z]+)$/.test(k) && k !== 'tripo') return k; if (i > 20 && k) return k; } return null; }, n);
+    if (!ck || got[ck] || !KEYS.includes(ck)) continue;
+    const r = await p.evaluate(async n => { await new Promise(r => setTimeout(r, 600)); const u = V.portrait(lookFor(n), n, 3, 0); return u; }, n); if (!r) continue; got[ck] = n; shots[ck] = r; console.log('portrait', ck, '<-', n); }
+  const missing = KEYS.filter(k => !got[k]); console.log('missing keys (no name drew them):', missing.join(',') || 'none');
+  const sheet = await p.evaluate(async ({ keys, shots }) => { const imgs = await Promise.all(keys.map(k => shots[k] ? new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = shots[k]; }) : null)); const w = 240, h = 300, c = document.createElement('canvas'); c.width = w * 3; c.height = (h + 24) * 3; const g = c.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, c.width, c.height); const st = {};
+    keys.forEach((k, i) => { const x = (i % 3) * w, y = Math.floor(i / 3) * (h + 24); g.fillStyle = '#fff'; g.font = '16px sans-serif'; g.fillText(k, x + 8, y + 17); const im = imgs[i]; if (!im) { g.fillStyle = '#a33'; g.fillText('not drawn', x + 8, y + 60); return; } g.drawImage(im, x, y + 24, w, h);
+      const t = document.createElement('canvas'); t.width = 64; t.height = 80; const tg = t.getContext('2d'); tg.drawImage(im, 0, 0, 64, 80); const d = tg.getImageData(0, 0, 64, 80).data; let L = 0, S = 0, n = 0; for (let j = 0; j < d.length; j += 4) { if (d[j + 3] < 200) continue; const mx = Math.max(d[j], d[j + 1], d[j + 2]), mn = Math.min(d[j], d[j + 1], d[j + 2]); L += (0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]); S += mx ? (mx - mn) / mx : 0; n++; } st[k] = { lum: Math.round(L / n), sat: +(S / n).toFixed(2) }; });
+    return { png: c.toDataURL('image/png'), st }; }, { keys: KEYS, shots });
+  fs.writeFileSync(OUT, Buffer.from(sheet.png.split(',')[1], 'base64')); console.log('stats (mean luminance 0-255, mean saturation 0-1):', JSON.stringify(sheet.st)); console.log('wrote', OUT);
+  await b.close(); srv.close(); process.exit(0); })().catch(e => { console.log('CRASH', e.message); process.exit(2); });
