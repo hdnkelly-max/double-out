@@ -124,12 +124,12 @@
 
 /* title figure placement (doc 16). All in vh so the band between the tagline (24%) and Continue Career (54%) holds on any height.
    step 2: size and place; 3: frozen pre-release still (JS); 4: key + rim + contact shadow; 5: floor pool + back glow */
-#title.s4r[data-tp="2"] .tl-hero[data-hc],#title.s4r[data-tp="3"] .tl-hero[data-hc],#title.s4r[data-tp="4"] .tl-hero[data-hc],#title.s4r[data-tp="5"] .tl-hero[data-hc]{width:auto!important;height:var(--tph,26vh)!important;top:var(--tpt,25.5vh)!important;left:48%!important;filter:none!important}
-#title.s4r[data-tp="4"] .tl-hero[data-hc],#title.s4r[data-tp="5"] .tl-hero[data-hc]{filter:brightness(1.38) contrast(1.06) saturate(1.1) drop-shadow(1.5px -.5px 0 rgba(255,181,107,.95)) drop-shadow(0 0 3px rgba(255,181,107,.45))!important}
+#title.s4r[data-tp="2"] .tl-hero[data-hc],#title.s4r[data-tp="3"] .tl-hero[data-hc],#title.s4r[data-tp="4"] .tl-hero[data-hc],#title.s4r[data-tp="5"] .tl-hero[data-hc]{width:auto!important;height:var(--tph,28vh)!important;top:var(--tpt,23.6vh)!important;left:48%!important;filter:none!important}
+#title.s4r[data-tp="4"] .tl-hero[data-hc],#title.s4r[data-tp="5"] .tl-hero[data-hc]{filter:brightness(1.3) contrast(1.05) drop-shadow(1.5px -.5px 0 rgba(255,181,107,.6))!important}
 .s4tp-fx{display:none}
 #title.s4r[data-tp="4"] .s4tp-fx,#title.s4r[data-tp="5"] .s4tp-fx{display:block;position:absolute;inset:0;pointer-events:none;z-index:1}
 .s4tp-fx i{position:absolute;left:48%;transform:translateX(-50%);border-radius:50%;display:none}
-#title.s4r[data-tp="4"] .s4tp-fx .s,#title.s4r[data-tp="5"] .s4tp-fx .s{display:block;top:calc(var(--tpf,51.5vh) - 6px);width:65px;height:12px;background:rgba(0,0,0,.35);filter:blur(3px)}
+#title.s4r[data-tp="4"] .s4tp-fx .s,#title.s4r[data-tp="5"] .s4tp-fx .s{display:block;top:calc(var(--tpf,51.6vh) - 23px);width:62px;height:11px;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,transparent 72%)}
 #title.s4r[data-tp="5"] .s4tp-fx .p{display:block;top:calc(var(--tpf,51.5vh) - 17px);width:125px;height:35px;background:radial-gradient(ellipse at center,rgba(217,154,88,.18),transparent 70%)}
-#title.s4r[data-tp="5"] .s4tp-fx .g{display:block;top:calc(var(--tpt,25.5vh) - 5px);width:180px;height:190px;background:radial-gradient(ellipse at center,rgba(255,183,107,.14),transparent 70%)}
+#title.s4r[data-tp="5"] .s4tp-fx .g{display:block;top:calc(var(--tpt,23.6vh) - 5px);width:180px;height:190px;background:radial-gradient(ellipse at center,rgba(255,183,107,.14),transparent 70%)}
 #title.s4r[data-tpv="29"]{--tph:29vh;--tpt:24.3vh;--tpf:53.3vh}
