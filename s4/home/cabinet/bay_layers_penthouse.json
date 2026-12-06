@@ -1,0 +1,94 @@
+{
+ "plate": "s4/home/penthouse_empty.webp",
+ "px": [
+  1280,
+  853
+ ],
+ "bays": [
+  {
+   "x": [
+    0.6602,
+    0.8648
+   ],
+   "y": [
+    0.2298,
+    0.3259
+   ],
+   "px": [
+    845,
+    196,
+    1107,
+    278
+   ]
+  },
+  {
+   "x": [
+    0.6602,
+    0.8648
+   ],
+   "y": [
+    0.3388,
+    0.4396
+   ],
+   "px": [
+    845,
+    289,
+    1107,
+    375
+   ]
+  },
+  {
+   "x": [
+    0.6602,
+    0.8648
+   ],
+   "y": [
+    0.4525,
+    0.5522
+   ],
+   "px": [
+    845,
+    386,
+    1107,
+    471
+   ]
+  },
+  {
+   "x": [
+    0.6602,
+    0.8648
+   ],
+   "y": [
+    0.5662,
+    0.6659
+   ],
+   "px": [
+    845,
+    483,
+    1107,
+    568
+   ]
+  }
+ ],
+ "sprite_extent": [
+  845,
+  196,
+  1107,
+  568
+ ],
+ "styles": {
+  "felt": "s4/home/bay/back_felt_penthouse.webp",
+  "navy": "s4/home/bay/back_navy_penthouse.webp",
+  "mirror": "s4/home/bay/back_mirror_penthouse.webp",
+  "silk": "s4/home/bay/back_silk_penthouse.webp",
+  "royal": "s4/home/bay/back_royal_penthouse.webp",
+  "gold": "s4/home/bay/back_gold_penthouse.webp"
+ },
+ "locked": [
+  "s4/home/bay/bay_locked_1_penthouse.webp",
+  "s4/home/bay/bay_locked_2_penthouse.webp",
+  "s4/home/bay/bay_locked_3_penthouse.webp",
+  "s4/home/bay/bay_locked_4_penthouse.webp"
+ ],
+ "glass_front": "s4/home/bay/cab_glass_front_penthouse.webp"
+}
