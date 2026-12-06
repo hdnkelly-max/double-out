@@ -13,12 +13,14 @@
   const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
     ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]]];
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
+  const CZ = id => root.TOPS_CZ2 && root.TOPS_CZ2.on(id) ? root.TOPS_CZ2 : null;   /* Customise 2.0 (flag): rug and oche offer only the items Director has a sprite for */
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? cz.has(id, x) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
   const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
   /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
   function swatch(it) {
+    { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
     const c = (it.rgb || [120, 116, 108]).join(','), k = it.slot;
@@ -50,6 +52,7 @@
     let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
     const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
+    { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null } : null); }
     return true; }
   /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
   function band(sl) {

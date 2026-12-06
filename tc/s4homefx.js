@@ -47,7 +47,8 @@
     let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
-    on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
+    const _cz = root.TOPS_CZ2 && root.TOPS_CZ2.on(id);   /* Customise 2.0: the rug and oche are sprites on the empty plate, never a tint over a baked one */
+    on.forEach(x => { if (x.render === 'g') return; const s = x.slot; if (_cz && (s === 'rug' || s === 'oche')) return;
       if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'soft-light', .65);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'soft-light', .65);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
