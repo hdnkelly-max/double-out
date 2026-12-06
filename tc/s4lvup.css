@@ -60,7 +60,8 @@
 #s4Lvl .lv-back{flex-direction:column;justify-content:center;gap:4px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,#1c1e24,#101216);
   border:1px solid color-mix(in srgb,var(--acc2) 55%,#2a2d34);box-shadow:0 10px 22px rgba(0,0,0,.45)}
 #s4Lvl.all .lv-back,#s4Lvl.chase .lv-back{animation:s4lvBreath 1.4s ease-in-out infinite}
-@keyframes s4lvBreath{50%{box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 34px color-mix(in srgb,var(--acc2) 70%,transparent)}}
+@keyframes s4lvBreath{50%{border-color:var(--acc2)}}
+#s4Lvl .lv-stage:empty{flex:0 1 140px}
 #s4Lvl .lv-q{font:400 54px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;font-style:normal;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.4)}
 #s4Lvl.mile .lv-q{color:#1a1307;text-shadow:none}
 #s4Lvl .lv-back small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
