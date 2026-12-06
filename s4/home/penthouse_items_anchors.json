@@ -1,0 +1,213 @@
+{
+ "plate": {
+  "master": "1170x2532",
+  "runtime": "780x1688",
+  "file": "s4/home/penthouse_empty.webp",
+  "coords": "normalised 0-1 against the plate"
+ },
+ "items": {
+  "rug_pub_runner": {
+   "file": "s4/home/items/rug_pub_runner_penthouse.webp",
+   "spritePx": [
+    411,
+    473
+   ],
+   "spriteOriginPlate": [
+    0.2064,
+    0.654
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3586,
+     0.655
+    ],
+    "farRight": [
+     0.5822,
+     0.655
+    ],
+    "nearRight": [
+     0.73,
+     0.93
+    ],
+    "nearLeft": [
+     0.21,
+     0.93
+    ]
+   }
+  },
+  "mat_rubber_practice": {
+   "file": "s4/home/items/mat_rubber_practice_penthouse.webp",
+   "spritePx": [
+    406,
+    474
+   ],
+   "spriteOriginPlate": [
+    0.209,
+    0.654
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3625,
+     0.655
+    ],
+    "farRight": [
+     0.5775,
+     0.655
+    ],
+    "nearRight": [
+     0.73,
+     0.93
+    ],
+    "nearLeft": [
+     0.21,
+     0.93
+    ]
+   }
+  },
+  "mat_precision_oche": {
+   "file": "s4/home/items/mat_precision_oche_penthouse.webp",
+   "spritePx": [
+    414,
+    474
+   ],
+   "spriteOriginPlate": [
+    0.2038,
+    0.654
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3606,
+     0.655
+    ],
+    "farRight": [
+     0.5785,
+     0.655
+    ],
+    "nearRight": [
+     0.73,
+     0.93
+    ],
+    "nearLeft": [
+     0.21,
+     0.93
+    ]
+   }
+  },
+  "oche_timber_raised": {
+   "file": "s4/home/items/oche_timber_raised_penthouse.webp",
+   "spritePx": [
+    418,
+    474
+   ],
+   "spriteOriginPlate": [
+    0.2013,
+    0.654
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3623,
+     0.655
+    ],
+    "farRight": [
+     0.5802,
+     0.655
+    ],
+    "nearRight": [
+     0.73,
+     0.93
+    ],
+    "nearLeft": [
+     0.21,
+     0.93
+    ]
+   }
+  },
+  "rail_aluminium_toe": {
+   "file": "s4/home/items/rail_aluminium_toe_penthouse.webp",
+   "spritePx": [
+    172,
+    18
+   ],
+   "spriteOriginPlate": [
+    0.359,
+    0.6558
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3629,
+     0.6564
+    ],
+    "farRight": [
+     0.5781,
+     0.6564
+    ],
+    "nearRight": [
+     0.5785,
+     0.663
+    ],
+    "nearLeft": [
+     0.3606,
+     0.663
+    ]
+   }
+  },
+  "bar_led_toe": {
+   "file": "s4/home/items/bar_led_toe_penthouse.webp",
+   "spritePx": [
+    415,
+    97
+   ],
+   "spriteOriginPlate": [
+    0.2038,
+    0.644
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3632,
+     0.6572
+    ],
+    "farRight": [
+     0.5755,
+     0.6572
+    ],
+    "nearRight": [
+     0.5785,
+     0.663
+    ],
+    "nearLeft": [
+     0.3606,
+     0.663
+    ]
+   }
+  },
+  "line_painted_throw": {
+   "file": "s4/home/items/line_painted_throw_penthouse.webp",
+   "spritePx": [
+    174,
+    11
+   ],
+   "spriteOriginPlate": [
+    0.3577,
+    0.66
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3603,
+     0.6611
+    ],
+    "farRight": [
+     0.5782,
+     0.6611
+    ],
+    "nearRight": [
+     0.5782,
+     0.6647
+    ],
+    "nearLeft": [
+     0.3603,
+     0.6647
+    ]
+   }
+  }
+ }
+}
