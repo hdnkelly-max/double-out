@@ -68,3 +68,5 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 /* short phones (ChatGPT 7 Dec audit P2): the cards and footer give back ~35px so the Walk-On figure grows from ~99px to ~134px */
 @media (max-height:650px){#title.s4r .s4r-tile{height:84px!important;padding:6px 8px!important}#title.s4r .s4r-tile small{min-height:2.4em;font-size:10.5px!important}#title.s4r .s4r-foot .tl-link{min-height:36px}#title.s4r .s4r-low{bottom:calc(8px + env(safe-area-inset-bottom,0px))}#title.s4r .s4r-fan{top:-3px;transform:translateX(-50%) scale(.56)}
 #title.s4r .tl-hero[data-pose="walkon"]{height:calc(100vh - 326px - 140px)!important}#title.s4r .tl-pool{height:calc(100vh - 326px - 140px)}}
+/* Walk-On stands on a real runway now: no legacy bottom fade on the figure, so legs and shoes are solid and sit on the floor */
+#title.s4r .tl-hero[data-pose="walkon"]{-webkit-mask-image:none!important;mask-image:none!important}
