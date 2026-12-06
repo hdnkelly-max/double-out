@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796518203711";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796520322548";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.50';
+window.TOPS_VER='5.51';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26146,7 +26146,7 @@ html.rb-on.rb-preres #result{visibility:hidden!important}
 #rbApp .rbw-sec .rbw-x b{font-size:22px}
 #rbApp .rbw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:52px;font:600 15px var(--b);color:var(--ink)}
 #rbApp .rbw-row em{font-style:normal;color:var(--good);font-weight:700}
-#rbApp .rbw-pin{display:flex;flex-direction:column;gap:8px;padding:18px 0 4px;background:linear-gradient(180deg,rgba(18,21,23,0),var(--bg) 40%)}
+#rbApp .rbw-pin{display:flex;flex-direction:column;gap:8px;padding:12px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -14px 14px -4px var(--bg)}
 #rbApp .rbw-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;border:0;cursor:pointer;color:#fff;font:italic 800 34px var(--d);text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#ff3a40,#d7232d 45%,#8e0710);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);filter:drop-shadow(0 0 18px rgba(227,16,27,.45))}
 #rbApp .rbw-go:active{transform:translateY(1px)}
 
@@ -37564,7 +37564,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   color:var(--ink);font-family:Inter,system-ui,sans-serif;opacity:0;transition:opacity .22s ease;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:pointer}
 #s4Lvl.mile{--acc:#d4af37;--acc2:#f3d77a}
 #s4Lvl.on{opacity:1}#s4Lvl.out{opacity:0;transition-duration:.24s}
-#s4Lvl .bgv{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 22%,color-mix(in srgb,var(--acc) calc(var(--glow) * 42%),#0b0c10) 0%,#07080b 70%);z-index:0;transition:background .3s}
+#s4Lvl .bgv{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 22%,color-mix(in srgb,var(--acc) calc(var(--glow) * 16%),#0b0c10) 0%,#07080b 70%);z-index:0;transition:background .3s}
 #s4Lvl>*:not(.bgv):not(canvas):not(.lv-rays):not(.lv-frame){position:relative;z-index:3}
 #s4Lvl canvas.cf{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 /* the rays: a slow-turning fan behind the number */
@@ -37583,7 +37583,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 #s4Lvl .lv-bar{width:min(72%,300px);height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:6px;transition:opacity .3s}
 #s4Lvl .lv-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--acc2)}
 #s4Lvl.slam .lv-bar{opacity:0}
-#s4Lvl .lv-num{font:400 150px/.84 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.01em;color:#fff;font-variant-numeric:tabular-nums;
+#s4Lvl .lv-num{font:400 112px/.86 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.01em;color:#fff;font-variant-numeric:tabular-nums;
   text-shadow:0 6px 30px rgba(0,0,0,.55),0 0 calc(var(--glow) * 40px) color-mix(in srgb,var(--acc2) 70%,transparent)}
 #s4Lvl .lv-num.tk{animation:s4lvTick .14s ease-out}
 @keyframes s4lvTick{from{transform:scale(1.3)}to{transform:none}}
@@ -37615,10 +37615,11 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 #s4Lvl .lv-in{position:relative;display:block;height:100%;min-height:inherit;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 #s4Lvl .lv-tile.flip .lv-in{transform:rotateY(180deg)}
 #s4Lvl .lv-back,#s4Lvl .lv-face{position:absolute;inset:0;border-radius:14px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;align-items:center;overflow:hidden}
-#s4Lvl .lv-back{flex-direction:column;justify-content:center;gap:4px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,color-mix(in srgb,var(--acc) 85%,#000),color-mix(in srgb,var(--acc) 45%,#000));
-  border:2px solid var(--acc2);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--acc) 45%,transparent)}
+#s4Lvl .lv-back{flex-direction:column;justify-content:center;gap:4px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,#1c1e24,#101216);
+  border:1px solid color-mix(in srgb,var(--acc2) 55%,#2a2d34);box-shadow:0 10px 22px rgba(0,0,0,.45)}
 #s4Lvl.all .lv-back,#s4Lvl.chase .lv-back{animation:s4lvBreath 1.4s ease-in-out infinite}
-@keyframes s4lvBreath{50%{box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 34px color-mix(in srgb,var(--acc2) 70%,transparent)}}
+@keyframes s4lvBreath{50%{border-color:var(--acc2)}}
+#s4Lvl .lv-stage:empty{flex:0 1 140px}
 #s4Lvl .lv-q{font:400 54px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;font-style:normal;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.4)}
 #s4Lvl.mile .lv-q{color:#1a1307;text-shadow:none}
 #s4Lvl .lv-back small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
@@ -37660,7 +37661,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 #s4Lvl.mile.slam .lv-num{animation-duration:.8s}
 #s4Lvl.mile .lv-stage{margin-top:-36px}
 /* short phones */
-@media (max-height:760px){#s4Lvl{gap:7px}#s4Lvl .lv-num{font-size:118px}#s4Lvl.mile .lv-num{font-size:150px}#s4Lvl .lv-kick span{font-size:30px}#s4Lvl .lv-hero{max-height:28vh}
+@media (max-height:760px){#s4Lvl{gap:7px}#s4Lvl .lv-num{font-size:92px}#s4Lvl.mile .lv-num{font-size:150px}#s4Lvl .lv-kick span{font-size:30px}#s4Lvl .lv-hero{max-height:28vh}
   #s4Lvl .lv-tile{min-height:108px}#s4Lvl .lv-tile .ri{width:66px;height:66px}#s4Lvl .lv-tile.hero .ri{width:92px;height:84px}#s4Lvl .lv-tile.hero .lv-tx b{font-size:27px}#s4Lvl .lv-rays{top:calc(env(safe-area-inset-top,0px) + 96px)}#s4Lvl .lv-ribbon span{font-size:24px}}
 @media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in{opacity:1;transform:none}#s4Lvl .lv-hero{opacity:1;transform:none}#s4Lvl.slam .lv-rays{opacity:.35;transform:none}}
 #s4Lvl .lv-next .ri,#s4Lvl .lv-next .ri.ri-dart{width:46px!important;height:46px!important;max-width:46px}
@@ -37713,7 +37714,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
   function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
   const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star', pick: 'star', voucher: 'star', cos: 'star' };
-  function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return h; } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt=""></span>`; }
+  function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
@@ -37791,7 +37792,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
       tick(); });
     function slam() { if (el.classList.contains('skip')) return; num.textContent = String(lv); el.classList.add('slam'); el.style.setProperty('--glow', '1'); SFX.slam(); buzz(mile ? [50, 60, 110, 60, 50] : [35, 45, 70]);
       if (!RM()) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), mile ? 620 : 440); }
-      confetti(el, mile ? 520 : 340, mile); if (mile) { confetti(el, 300, true, .65); SFX.chord(); SFX.crowd(); }
+      confetti(el, mile ? 360 : 200, mile); if (mile) { confetti(el, 300, true, .65); SFX.chord(); SFX.crowd(); }
       el.classList.add('burst', 'p' + ((Math.random() * 3) | 0));
       const r0 = mile ? 1100 : 750; T.forEach((t, i) => at(r0 + i * 170, () => deal(i)));
       at(r0 + T.length * 170 + 250, () => el.classList.add('chase')); }
