@@ -270,26 +270,29 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   /* ---------- 5 COMMENTARY CAPTIONS (Hayden 7 Dec: shown in the walk-on strip, under the walk-on song) ----------
      One short narrator line while you walk on for a Circuit singles match, chosen from what the match log says about THIS opponent:
        rival   they are one of your rivals (nemesis, banker, shadow, emerging)       avenge  you lost the last time you met
-       streak  you have won your last 3 or more                                      repeat  you won the last time you met
-       first   you have never met
-     Order of preference: rival, avenge, streak, repeat, first. Four lines each. Rules: the narrator speaks, nobody is quoted (some opponents carry
+       streak  you have won your last 3 or more (your form, any opponents)           repeat  you won the last time you met
+       slump   you have lost your last 2 or more (any opponents)
+     Never met and no run either way: no caption (the match intro card already says 'First meeting'). Order of preference: rival, avenge, streak, slump, repeat. Four lines each. Rules: the narrator speaks, nobody is quoted (some opponents carry
      real players' names); no money, average or count in a line; no line twice in a row; pairs and killer nights get none. Pure: captionFor(k, opp, last). */
   const CAP = {
-    rival: ['This one has history.', 'Old rivals meet again.', 'The crowd knows this pairing.', 'A familiar face across the oche.'],
-    avenge: ['Last time went their way.', 'A chance to even it up.', 'Unfinished business.', 'Time for a better night.'],
-    streak: ['On a run, and it shows.', 'The form is with you.', 'Confidence is high tonight.', 'Momentum walks on with you.'],
-    repeat: ['You have beaten them before.', 'They will want that one back.', 'Round two, and they remember.', 'Familiar ground for you.'],
-    first: ['A first meeting.', 'A new face at the oche.', 'Nobody knows how this one goes.', 'Fresh opponent, fresh start.']
+    rival: ['This one has history.', 'Old rivals meet again.', 'The crowd knows this pairing.', 'Rivals share the oche again.'],
+    avenge: ['Last time went their way.', 'A chance to even it up.', 'Unfinished business.', 'Time to settle the score.'],
+    streak: ['On a run, and it shows.', 'You are in good form.', 'Wins are stacking up.', 'Keep the run going.'],
+    slump: ['Time to turn it around.', 'One win changes the mood.', 'A fresh chance tonight.', 'Back to basics.'],
+    repeat: ['You have beaten them before.', 'They will want that one back.', 'Another familiar contest.', 'You know how this one goes.']
   };
+
   const capHash = str => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
   function captionFor(k, opp, last) {
     if (!k || typeof opp !== 'string' || !opp || / & /.test(opp)) return null;
     const log = Array.isArray(k.mlog) ? k.mlog : [], met = log.filter(l => l && l.opp === opp);
-    let trig = 'first';
+    let trig = null;
     if (rivalOf(k.rivals, opp)) trig = 'rival';
     else if (met.length && !met[met.length - 1].won) trig = 'avenge';
     else if (log.length >= 3 && log.slice(-3).every(l => l && l.won)) trig = 'streak';
+    else if (log.length >= 2 && log.slice(-2).every(l => l && !l.won)) trig = 'slump';
     else if (met.length) trig = 'repeat';
+    if (!trig) return null;
     let i = capHash(opp + '|' + log.length) % CAP[trig].length; if (last === trig + ':' + i) i = (i + 1) % CAP[trig].length;
     return { trig, i, key: trig + ':' + i, text: CAP[trig][i] };
   }

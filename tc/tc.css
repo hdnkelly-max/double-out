@@ -258,7 +258,7 @@ body.tc-walking #scene{visibility:visible!important}
 .tc-wk-ban b{font:800 clamp(48px,15vw,72px)/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff}
 .tc-wk-ban em{font:800 20px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--gold,#C49A52);margin-top:4px}
 .tc-wk-ban span{font-size:13px;color:rgba(237,236,229,.75);margin-top:6px}
-.tc-wk-ban .tc-wk-cap{margin:8px 0 0;font:600 14px/1.25 Manrope,sans-serif;font-style:italic;letter-spacing:.01em;color:rgba(237,236,229,.92);max-width:100%}
+.tc-wk-ban .tc-wk-cap{margin:8px 0 0;font:500 14px/1.25 Manrope,sans-serif;font-style:italic;letter-spacing:.01em;color:rgba(237,236,229,.92);max-width:100%}
 .tc-wk-skip{position:fixed;right:16px;top:calc(9vh + 12px);font:700 12px Manrope,sans-serif;color:rgba(237,236,229,.6)}
 body:has(.tcpk) .ach-toasts,body.tc-walking .ach-toasts{visibility:hidden}
 
