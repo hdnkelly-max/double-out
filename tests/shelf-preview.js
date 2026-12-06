@@ -1,4 +1,4 @@
-// SHELF PREVIEW interim (tc/s4shelf.js): trying a shelf style on shows the capacity, with the new slots lit and a 'Look coming' tag; writes nothing. usage: node tests/shelf-preview.js [dir]   (SHOTS=<folder> saves screenshots at 390x844 and 390x600)
+// SHELF PREVIEW interim: trying a shelf style on draws NOTHING on the wall (Hayden, v5.87: the ghost block sat over the dartboard); the sheet's capacity card carries the 3 -> 4 story; writes nothing. usage: node tests/shelf-preview.js [dir]   (SHOTS=<folder> saves screenshots at 390x844 and 390x600)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH = process.env.SHOTS;
 (async () => {
@@ -15,18 +15,19 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(3000);
     await p.evaluate(() => document.querySelector('[data-hh="renovate"]').click()); await p.waitForSelector('.s4hs-sh .rw'); await p.waitForTimeout(700);
     await p.click('.s4hs-sh [data-gp="display"]'); await p.waitForTimeout(400); await p.click('.s4hs-sh [data-sl="tro_style"]'); await p.waitForTimeout(900);
+    const ST = () => p.evaluate(() => ({ eq: JSON.stringify(career().home.equipped), own: career().home.owned.join(), bank: career().bank, card: ((document.querySelector('.s4hs-sh .bx') || {}).textContent || '') }));
     const L = () => p.evaluate(() => { const l = document.querySelector('#rbApp .s4sx-l'); return l ? { slots: l.querySelectorAll('.s4sx-s').length, nw: l.querySelectorAll('.s4sx-s.nw').length, withTrophy: l.querySelectorAll('.s4sx-s img').length, tag: (l.querySelector('.s4sx-t') || {}).textContent, eq: JSON.stringify(career().home.equipped), own: career().home.owned.join(), bank: career().bank } : null; });
     const tag = `${W}x${Hh}`; global.__dbg = async () => p.evaluate(() => { const l = document.querySelector("#rbApp .s4sx-l"); const st = l && l.parentElement; const r = e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(","); }; return l ? { stage: st.className + " " + r(st), l: r(l), p: r(l.querySelector(".s4sx-p")), s: [...l.querySelectorAll(".s4sx-s")].map(r), t: r(l.querySelector(".s4sx-t")) } : null; }); if (SH) await p.screenshot({ path: `${SH}/shelf_${tag}_0_before.png` });
     out[tag + 'none'] = await L(); if (out[tag + 'none']) fail.push(tag + ' no preview layer before a pick');
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(2)'); await p.waitForTimeout(1200); const a = out[tag + 'a'] = await L();
     if (SH) await p.screenshot({ path: `${SH}/shelf_${tag}_1_glass_3to4.png` }); if (process.env.DBG) console.log(tag, JSON.stringify(await global.__dbg()));
-    if (!a || a.slots !== 4 || a.nw !== 1 || a.withTrophy < 3 || !/Look coming/.test(a.tag) || a.eq !== '{}' || a.own !== '' || a.bank !== 60000) fail.push(tag + ' 3 to 4 preview ' + JSON.stringify(a));
+    { const t = await ST(); if (a) fail.push(tag + ' no ghost block on the wall ' + JSON.stringify(a)); if (!/3\s*(→|->|to)\s*4/.test(t.card) || t.eq !== '{}' || t.own !== '' || t.bank !== 60000) fail.push(tag + ' 3 to 4 card and nothing written ' + JSON.stringify(t).slice(0, 300)); }
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(1)'); await p.waitForTimeout(900); if (await L()) fail.push(tag + ' the room’s own tile clears the preview');
     // own the first style: the next one shows 4 to 7 (two rows)
     await p.evaluate(() => { const c = career(); c.home.owned.push('ts_glassf'); persist(); }); await p.click('.s4hs-sh [data-sl="tro_light"]'); await p.waitForTimeout(500); await p.click('.s4hs-sh [data-sl="tro_style"]'); await p.waitForTimeout(700);
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(3)'); await p.waitForTimeout(1200); const c2 = out[tag + 'c'] = await L();
     if (SH) await p.screenshot({ path: `${SH}/shelf_${tag}_2_next_4to7.png` });
-    if (!c2 || c2.slots !== 7 || c2.nw !== 3) fail.push(tag + ' 4 to 7 preview ' + JSON.stringify(c2));
+    { const t = await ST(); if (c2) fail.push(tag + ' no ghost block, 4 to 7 ' + JSON.stringify(c2)); if (!/4\s*(→|->|to)\s*7/.test(t.card)) fail.push(tag + ' 4 to 7 card ' + t.card.slice(0, 120)); }
     await p.keyboard.press('Escape'); await p.waitForTimeout(900); if (await L()) fail.push(tag + ' closing the sheet clears the preview');
     if (pe.length) fail.push(tag + ' page errors ' + pe.slice(0, 2).join(' | ')); await ctx.close();
   }

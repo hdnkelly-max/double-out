@@ -43,6 +43,7 @@
   /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
      trophies, the cards and the markers (so a light never covers what it lights) */
   function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    const RAW = T && T.boxes && T.boxes.inner ? T.boxes.inner.slice() : null;   /* the measured cabinet interior: the backdrop panel stays inside it (Hayden, v5.87: the backdrop washed the wall) */
     if (T && T.boxes && T.boxes.inner) { const I = T.boxes.inner; T = Object.assign({}, T, { boxes: Object.assign({}, T.boxes, { inner: [I[0] - .004, I[1], Math.min(1, I[2] + .02), I[3]] }) }); }   /* the measured inner box stops short of the right post: a thin untinted gap (Hayden's phone) */
     let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
@@ -52,7 +53,8 @@
       if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'soft-light', .65);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'soft-light', .65);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
-      else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
+      else if (s === 'tro_back' && T && T.boxes && RAW) { const rows = T.boxes.rows && T.boxes.rows.length ? T.boxes.rows : [{ top: RAW[1], base: RAW[3] }], dk = lum(x.rgb || [120, 116, 108]) < 70;   /* a backing panel in each bay, behind the glass: never the wall, the posts or the window */
+        rows.forEach(r => { out += tint(f, x, [RAW[0] + .006, r.top + .004, RAW[2] - .004, r.base], [], dk ? 'multiply' : 'soft-light', .72); }); }
       else if (s === 'tro_plate' && T && T.slots) out += T.slots.map(sl => tint(f, x, [sl.x - sl.w * .42, sl.base + .001, sl.x + sl.w * .42, sl.base + .012], [], 'normal', .85)).join('');
       else if (s === 'oche') out += tint(f, x, [f.oche[0], f.oche[1] - .004, f.oche[2], f.oche[3] + .006], [], 'normal', .8); });
     on.forEach(x => { if (x.render === 'g') out += glow(f, x, T); });
