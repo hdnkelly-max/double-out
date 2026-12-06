@@ -111,15 +111,19 @@ setTimeout(preload,0);document.addEventListener('visibilitychange',()=>{if(docum
    figures were the stand-in for the whole match. It now waits for the player's file and the opponent's when the start names it (practice, drill,
    next fixture, revenge, exhibition), at most 6 s; the hair library comes after them and isn't waited for (a dead network still starts). An opponent the launcher picks itself
    is swapped in when its file lands (V.swapOppStand). */
-const figsThen=(L,go)=>{let keys=[],done=false;const t0=Date.now();
+const figsThen=(L,go)=>{let keys=[],done=false,meK=null;const t0=Date.now();
  try{const lookOf=n=>{try{return window.oppLookFor?oppLookFor(n):(window.lookFor?lookFor(n.oppName):null);}catch(e){return null;}};
-  const CK=window.TOPS_CHARKEY;if(!CK)throw new Error('no charKey');keys.push(CK(save.look||null,save.name||'You'));
+  const CK=window.TOPS_CHARKEY;if(!CK)throw new Error('no charKey');keys.push(CK(save.look||null,save.name||'You'));meK=[keys[0]];try{const tk=window.TOPS_TRME&&TOPS_TRME();if(tk){keys.push(tk);meK.push(tk);}}catch(e){}
   const bm=L.bm;let n=null;if(bm&&bm.oppName)n=bm;else if(L.fn==='playNext'){const c=career();n=c&&(c.next||(window.nextOpponent&&nextOpponent()));}
   else if(L.fn==='playPractice')n={oppName:'Practice'};else if(L.fn==='startDrill')n={oppName:'Drill'};else if(L.fn==='playRevenge'){try{const v=window.V3?V3():null,R=v&&v.rev;if(R&&R.name)n={oppName:R.name};}catch(e){}}
   if(n&&n.oppName){const lk=(L.bm&&L.bm.oppLook)||(L.fn==='playNext'?lookOf(n):(window.lookFor?lookFor(n.oppName):null));keys.push(window.TOPS_OPPKEY?TOPS_OPPKEY(lk,n.oppName):CK(lk,n.oppName));}}catch(e){console.warn('reset_figs keys',e&&e.message);}
  keys=keys.filter((k,i,a)=>k&&k!=='remy'&&a.indexOf(k)===i);try{keys.forEach(k=>{const r=TOPS_RIGS();if(!r.ids.includes(k)&&!r.waitIds.includes(k)&&window.TOPS_LOADCHAR)TOPS_LOADCHAR(k);});}catch(e){}
  const ready=()=>{try{const r=TOPS_RIGS();return keys.every(k=>r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
- const step=()=>{if(done)return;const ok=ready(),ms=Date.now()-t0;if(ok||ms>=6000){done=true;try{const d={ms,ok,keys:keys.join(',')};window.TOPS_LOG&&TOPS_LOG.log('reset_figs',d);console.info('reset_figs '+JSON.stringify(d));}catch(e){}go();return;}setTimeout(step,50);};
+ const meReady=()=>{try{const r=TOPS_RIGS();return (meK||[]).every(k=>!keys.includes(k)||r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
+ /* DQ 6 Dec: the player's own figure is never swapped in mid-match (only the opponent is, V.swapOppStand), so on a slow phone a player
+    file that misses 6 s means the whole match on the stand-in. The opponent keeps the 6 s cap; the player's own files (the rig and, with Tripo, their own model) get up to 12 s.
+    Only waits while that file is still loading: a failed or dead load drops out of waitIds and starts at once, as before. */
+ const step=()=>{if(done)return;const ok=ready(),ms=Date.now()-t0;if(ok||(ms>=6000&&meReady())||ms>=12000){done=true;try{const d={ms,ok,me:meReady(),keys:keys.join(',')};window.TOPS_LOG&&TOPS_LOG.log('reset_figs',d);console.info('reset_figs '+JSON.stringify(d));}catch(e){}go();return;}setTimeout(step,50);};
  setTimeout(step,60);};
 /* ---- the fresh page: straight to the hub ---- */
 let flag=null;try{flag=JSON.parse(sessionStorage.getItem(FK)||'null');sessionStorage.removeItem(FK);}catch(e){flag=null;}
