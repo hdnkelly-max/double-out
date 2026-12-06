@@ -57,5 +57,5 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block
 #title.s4r .s4r-mmRun{background:linear-gradient(#17181c,#0b0b0d)!important}
 /* doc 17: tighter header (64px, content centred) and hotspot labels off on short rooms so the four dots never collide */
 html.menu2 #rbApp .rb-hd{height:64px;min-height:64px;padding-top:0;padding-bottom:0;align-items:center}
-@media (max-height:760px){#rbApp .s4hh-mk .tg{display:none}}
+@media (max-height:760px){#rbApp .s4hh-mk.s4hh-board .tg,#rbApp .s4hh-mk.s4hh-phone .tg{display:none}#rbApp .s4hh-mk .tg{font-size:10px}}
 #rbApp .s4hh-mk.s4hh-phone .tg{left:0;right:auto;top:calc(100% - 2px);transform:none}
