@@ -116,7 +116,7 @@
      figure (h .56 of the plate, was .40), feet centred on the strip. 'throw' is the default frame, 'release' (arm out) is there for a later idle swap (QA: __s4homePose = 'release').
      If the webp fails to load the old still (V.homeShot) draws as before. Not graded per room: it is lit once to match all three plates. */
   const HC_PAD = .05, HCF = new Map(), HC_FEET = { throw: .4794, release: .3605, relaxed: .5 };   /* feet centre as a share of the still's width (tools/town/home_char/bake.py) */
-  const HC_AT = { penthouse: { x: .27, y: .913, h: .42 }, shed: { x: .265, y: .9315, h: .42 }, lodge: { x: .27, y: .8585, h: .42 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
+  const HC_AT = { penthouse: { x: .50, y: .913, h: .42 }, shed: { x: .265, y: .9315, h: .42 }, lodge: { x: .27, y: .8585, h: .42 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
   function tripoFig() { /* doc 17 (6 Dec): the home pose is a relaxed three-quarter front stand with the dart low, no throw; one frame per Tripo player; the throw still stays as the fallback and for QA (__s4homePose = 'throw'|'release') */
     const q = window.__s4homePose, who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })();
     if (q === 'release' || q === 'throw') return tripoPose(q);
