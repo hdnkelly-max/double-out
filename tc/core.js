@@ -927,8 +927,10 @@
     const myName = (() => { if (!window.TOPS_S4FLAG) return save.name || 'You'; try { const p = S && S.p && S.p[0]; const n = p && (p.disp || p.name); if (n && !/^you$/i.test(n)) return n; } catch (e) {} return save.name || 'You'; })();
     WK = { t0: performance.now() + 300, dur: window.TOPS_S4FLAG ? 6500 : 4800,   /* Q&D: the slower walk-on is S4-preview only (flag off = as before) */ fx: cel.walkon || null, fired: false, name: myName };
     window.TOPS_WALKFULL = true; document.body.classList.add('tc-walking');
+    /* commentary caption (doc 112 item 2): one narrator line from the match log, Circuit singles only, S4 flag only */
+    let cap = ''; try { if (opts.mode === 'career' && !opts.online && !opts.tcExh && window.TOPS_LIVING && !TOPS_LIVING.off && S && S.p && S.p[1]) cap = TOPS_LIVING.caption(S.p[1].name || S.p[1].disp) || ''; } catch (e) { cap = ''; }
     const ov = document.createElement('div'); ov.id = 'tcWalk';
-    ov.innerHTML = `<div class="tc-wk-bars"></div><div class="tc-wk-ban"><small>Now walking on</small><b>${esc(WK.name)}</b>${title ? `<em>${esc(title.n)}</em>` : ''}${song && song.id !== 'off' ? `<span>♪ ${esc(song.n)}</span>` : ''}</div><div class="tc-wk-skip">Tap to skip</div>`;
+    ov.innerHTML = `<div class="tc-wk-bars"></div><div class="tc-wk-ban"><small>Now walking on</small><b>${esc(WK.name)}</b>${title ? `<em>${esc(title.n)}</em>` : ''}${song && song.id !== 'off' ? `<span>♪ ${esc(song.n)}</span>` : ''}${cap ? `<p class="tc-wk-cap">${esc(cap)}</p>` : ''}</div><div class="tc-wk-skip">Tap to skip</div>`;
     ov.onclick = () => { if (WK) { WK.t0 = performance.now() - WK.dur; WK.holdSkip = true; WK.hold0 = 0; } };   // EXP-1d: a tap during the hold lands straight on the end (k = 1), never on an unposed frame
     document.body.appendChild(ov);
     WK.ov = ov;
