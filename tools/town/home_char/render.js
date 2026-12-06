@@ -10,6 +10,14 @@ const qs0 = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(
 const POSES = {
   throw: qs0({ pose: 'rest', yaw: 0.66, dart: '0,0.3,1', post: 'RightHand:-1.5,0,0;Neck:0,-0.4,0', aim: LEGS + ';RightArm>RightForeArm:-0.5,0.0,0.8;RightForeArm>RightHand:-0.35,0.85,-0.2;RightHand>RightHandMiddle1:-0.1,0.2,1' }),
   release: qs0({ pose: 'rest', yaw: 0.66, dart: '0,0.15,1', post: 'RightHand:-0.6,0,0;Neck:0,-0.4,0', aim: LEGS + ';RightArm>RightForeArm:-0.45,0.1,0.9;RightForeArm>RightHand:-0.2,0.3,0.95;RightHand>RightHandMiddle1:-0.05,0.0,1' }) };
+
+// Title walk-on and Home relaxed (doc 16/17, 6 Dec): three-quarter front, dart low in the right hand, arms down. Frozen frames: the Mixamo clips tear this baked rig, so no walking clip.
+const STAND = 'RightUpLeg>RightLeg:-0.05,-0.99,0.12;RightLeg>RightFoot:0,-0.99,0.02;LeftUpLeg>LeftLeg:0.05,-0.99,-0.06;LeftLeg>LeftFoot:0,-0.99,0.0';
+const WALK = 'RightUpLeg>RightLeg:-0.04,-0.96,0.27;RightLeg>RightFoot:0,-0.99,-0.04;LeftUpLeg>LeftLeg:0.04,-0.98,-0.17;LeftLeg>LeftFoot:0,-0.99,0.02';
+const ARMS = (rs, ls) => `RightArm>RightForeArm:${rs[0]};RightForeArm>RightHand:${rs[1]};LeftArm>LeftForeArm:${ls[0]};LeftForeArm>LeftHand:${ls[1]}`;
+Object.assign(POSES, {
+  relaxed: qs0({ pose: 'rest', yaw: +(process.env.HC_YAW || 0.2), dart: '0.1,-0.5,0.85', post: 'Neck:0,0.08,0', aim: STAND + ';' + ARMS(['-0.22,-0.96,0.1', '-0.1,-0.85,0.5'], ['0.2,-0.97,0.08', '0.12,-0.9,0.35]'.replace(']', '')]) }),
+  walkon: qs0({ pose: 'rest', yaw: +(process.env.HC_YAW || 0.2), dart: '0.1,-0.5,0.85', post: 'Neck:0,0.05,0', aim: WALK + ';' + ARMS(['-0.2,-0.95,-0.2', '-0.1,-0.8,0.55'], ['0.2,-0.96,0.22', '0.12,-0.88,0.45']) }) });
 (async () => {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary' };
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(root, u); const m = u.match(/^\/assets\/chars\/([a-z]+\.glb)$/); if (m && fs.existsSync(path.join(glbDir, m[1]))) f = path.join(glbDir, m[1]);
@@ -18,9 +26,9 @@ const POSES = {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); fs.mkdirSync(out, { recursive: true });
   for (const [k, qs] of Object.entries(POSES)) { if (which !== 'all' && which !== k) continue;
     const p = await b.newPage({ viewport: { width: 700, height: 1100 }, deviceScaleFactor: 2 }); const pe = []; p.on('pageerror', e => pe.push(e.message)); p.on('console', x => { if (x.type() === 'error') pe.push(x.text()); });
-    await p.goto(base + '?' + qs + '&w=700&h=1100&' + (process.env.HC_QS || ''));
+    await p.goto(base + '?' + qs + '&w=700&h=1100&' + (process.env.HC_QS || '') + (process.env.HC_WHO ? '&who=' + process.env.HC_WHO : ''));
     await p.waitForFunction(() => window.DONE, null, { timeout: 120000 }).catch(() => console.log('timeout', pe.slice(0, 3)));
     console.log(JSON.stringify(await p.evaluate(() => { const i = Object.assign({}, window.INFO); delete i.url; return i; }))); const url = await p.evaluate(() => window.INFO && window.INFO.url); if (!url) { console.log('no image', k, pe.slice(0, 3)); continue; }
-    fs.writeFileSync(path.join(out, `home_char_${k}_raw.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('raw', k, pe.slice(0, 2)); await p.close(); }
+    fs.writeFileSync(path.join(out, `home_char_${k}${process.env.HC_WHO ? '_' + process.env.HC_WHO : ''}_raw.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('raw', k, pe.slice(0, 2)); await p.close(); }
   await b.close(); srv.close();
 })();

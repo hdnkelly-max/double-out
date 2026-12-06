@@ -119,5 +119,10 @@
 #rbMenuSheet .s4r-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 /* the current Hayden art is a tall still (about 1:2): sized by width so the figure stands on the walkway above the button */
-#title.s4r .tl-hero[data-hc]{width:146px!important;top:190px!important}
-@media (max-height:760px){#title.s4r .tl-hero[data-hc]{width:78px!important;top:162px!important}}
+#title.s4r .tl-hero[data-hc][data-pose="release"]{width:146px!important;top:190px!important}
+/* Walk-On Hero (doc 16/17): player band 27-56% of the screen height, centred a touch left of the middle; breathing only (scale from the feet), amber rim glow, warm floor pool and back light behind */
+#title.s4r .tl-hero[data-pose="walkon"]{top:27.2vh!important;height:28.6vh!important;width:auto!important;left:48%!important;transform-origin:50% 100%!important;filter:drop-shadow(0 0 12px rgba(255,181,107,.22)) drop-shadow(0 10px 14px rgba(0,0,0,.45))!important;animation:tlBreath 4.6s ease-in-out infinite!important}
+@keyframes tlBreath{0%,100%{transform:translateX(-50%) scaleY(1) rotate(0deg)}50%{transform:translateX(-50%) scaleY(1.011) rotate(.25deg)}}
+@media (prefers-reduced-motion:reduce){#title.s4r .tl-hero[data-pose="walkon"]{animation:none!important}}
+#title.s4r .tl-pool{position:absolute;left:48%;top:27.2vh;height:28.6vh;width:46vw;max-width:190px;transform:translateX(-50%);z-index:1;pointer-events:none;background:radial-gradient(ellipse 50% 46% at 50% 44%,rgba(255,183,107,.14),rgba(255,183,107,0) 100%),radial-gradient(ellipse 62% 9% at 50% 98%,rgba(217,154,88,.2),rgba(217,154,88,0) 100%)}
+@media (max-height:760px){#title.s4r .tl-hero[data-hc][data-pose="release"]{width:78px!important;top:162px!important}}

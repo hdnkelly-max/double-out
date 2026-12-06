@@ -28,7 +28,11 @@
     // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
     const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
     /* Hayden 6 Dec: the title hero is the current Hayden art (the bearded model the new homes use), not the old rendered figure; the old one stays if the still is missing */
-    if (th) { const hc = asset('s3/town/art/home/home_char_release.webp'); if (th.dataset.hc === hc) { th.src = hc; th.hidden = false; } else { const im = new Image(); im.onload = () => { if (im.naturalWidth > 8) { th.src = hc; th.dataset.hc = hc; th.hidden = false; } }; im.src = hc; } }
+    /* doc 16/17 (6 Dec): Walk-On Hero. A frozen walk-on frame (three-quarter front, dart low in the right hand, breathing only), one per Tripo player: Hayden, David, Lee, Gene each get their own.
+       Falls back to the Hayden release still, then to the game's own hero, if a file is missing. Frozen because the baked Tripo rig tears under walking clips. */
+    if (th) { const who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })(), hc = asset('s3/town/art/home/home_char_walkon_' + who + '.webp'), hc0 = asset('s3/town/art/home/home_char_release.webp');
+      if (th.dataset.hc === hc) { th.src = hc; th.hidden = false; } else { const put = (u, k) => { th.src = u; th.dataset.hc = u; th.dataset.pose = k; th.hidden = false; }, im = new Image(); im.onload = () => { if (im.naturalWidth > 8) put(hc, 'walkon'); }; im.onerror = () => { const i2 = new Image(); i2.onload = () => { if (i2.naturalWidth > 8) put(hc0, 'release'); }; i2.src = hc0; }; im.src = hc; }
+      if (!t.querySelector('.tl-pool')) { const pool = document.createElement('div'); pool.className = 'tl-pool'; pool.setAttribute('aria-hidden', 'true'); th.before(pool); } }
     // Sound and Caller: icon buttons that press the game's own (hidden) ones, so the flags and the save are the game's
     if (!t.querySelector('.s4r-top')) { const top = document.createElement('div'); top.className = 's4r-top'; top.innerHTML = '<button type="button" class="s4r-ib" data-k="btnTSound"></button><button type="button" class="s4r-ib" data-k="btnTCaller"></button>';
       top.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const o = $id(b.dataset.k); if (o) o.click(); setTimeout(icons, 0); }); t.appendChild(top); }
