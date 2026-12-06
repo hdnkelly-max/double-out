@@ -7,7 +7,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1');
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
+  const ctx = await b.newContext({ viewport: { width: 390, height: +(process.env.H || 844) }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
   await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); localStorage.setItem('tops_s4hh_v', '9'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
   await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort()); await p.goto(base + '?s3=1&s4=1', { timeout: 180000 });
   await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.TOPS_RB && window.TOPS_SPONSORS, null, { timeout: 240000 }); await p.waitForTimeout(800);
@@ -22,9 +22,19 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   out.off = await p.evaluate(() => { const o = save.sp.offers; return o && o.list.map(x => x.id); });
   if (!out.off || out.off.length < 2) fail.push('offers ' + JSON.stringify(out.off));
   await p.evaluate(() => { career().circuit.level = 2; TOPS_RB.open('circuit'); }); await p.waitForTimeout(1500);
-  const btn = await p.evaluate(() => document.querySelectorAll('#rbApp [data-sp^="sign:"]').length); out.btns = btn; if (btn < 2) fail.push('offer buttons on the phone ' + btn);
+  // doc 133 pass 2: ONE collapsed row on the phone; View Offer -> contract; nothing is signed until the contract's Sign button
+  const btn = await p.evaluate(() => ({ row: document.querySelectorAll('#rbApp [data-sp="offers"]').length, sign: document.querySelectorAll('#rbApp [data-sp^="sign:"]').length })); out.btns = btn; if (btn.row !== 1 || btn.sign) fail.push('one offers row, no Sign on the phone ' + JSON.stringify(btn));
   if (SH) await p.screenshot({ path: SH + '_offers.png' });
-  await p.evaluate(() => document.querySelector('#rbApp [data-sp^="sign:"]').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => document.querySelector('#rbApp [data-sp="offers"]').click()); await p.waitForTimeout(300);
+  const views = await p.evaluate(() => document.querySelectorAll('#s4spSheet [data-sp^="view:"]').length); if (views < 2) fail.push('comparison sheet offers ' + views);
+  if (SH) await p.screenshot({ path: SH + '_compare.png' });
+  await p.evaluate(() => document.querySelector('#s4spSheet [data-sp^="view:"]').click()); await p.waitForTimeout(300);
+  out.preSign = await p.evaluate(() => ({ id: save.sp.id, offers: !!save.sp.offers, sign: document.querySelectorAll('#s4spSheet [data-sp^="sign:"]').length, dl: document.querySelectorAll('#s4spSheet dt').length }));
+  if (out.preSign.id || !out.preSign.offers || out.preSign.sign !== 1 || out.preSign.dl !== 5) fail.push('viewing an offer must not sign: ' + JSON.stringify(out.preSign));
+  if (SH) await p.screenshot({ path: SH + '_contract.png' });
+  await p.evaluate(() => document.querySelector('#s4spSheet [data-sp^="sign:"]').click()); await p.waitForTimeout(300);
+  out.reveal = await p.evaluate(() => !!document.getElementById('s4spReveal')); if (!out.reveal) fail.push('signing reveal');
+  if (SH) await p.screenshot({ path: SH + '_reveal.png' }); await p.waitForTimeout(1800);
   out.signed = await p.evaluate(() => ({ id: save.sp.id, spon: save.sponsor, offers: save.sp.offers, barrel: save.barrel, own: save.owned.filter(x => /^sp_/.test(x)), parcel: !!document.getElementById('s4spParcel') }));
   if (!out.signed.id || out.signed.id !== out.signed.spon || out.signed.offers || !out.signed.own.includes('sp_' + out.signed.id)) fail.push('sign ' + JSON.stringify(out.signed));
   out.housePossum = await p.evaluate(() => ({ owned: TOPS_HOMEITEMS.stateOf(career()).owned.includes('sp_possum'), enabled: (window.TOPS_HOMECAT || TOPS_HOMEITEMS.homecat()).filter(x => x.id === 'sp_possum').map(x => x.enabled) })); if (!out.housePossum.owned || out.housePossum.enabled[0] !== true) fail.push('Possum shelf granted with art ' + JSON.stringify(out.housePossum));
