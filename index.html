@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796524594659";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796524942346";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.55';
+window.TOPS_VER='5.56';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17040,7 +17040,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
    if(m.res==='live'||m.res==='queued'||c.ty==='chaos'||c.ty==='self'||c.drink){setTimeout(()=>impact(m.id,iTarget),recent?150:700);}
   }catch(e){console.warn('slam',e);}return r;};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style id="v10-live">
 /* ===== v1.32 spectator live cam chip ===== */
 #liveCam{position:absolute;left:14px;top:12px;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-radius:8px;background:rgba(8,12,12,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
@@ -17058,7 +17058,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
  if(!el){if(!on){document.body.classList.remove('spectating');return;}el=document.createElement('div');el.id='liveCam';el.innerHTML='<i></i><b>LIVE</b><span></span><em></em>';pa.appendChild(el);}
  if(on){const p=S.p[S.cur];const nm=String(p.disp||p.name||'Mate');el.querySelector('span').textContent=nm+(nm.endsWith('s')?"' throw":"'s throw");el.querySelector('em').textContent=p.score!=null?p.score+' left':'';}
  el.classList.toggle('on',!!on);document.body.classList.toggle('spectating',!!on);}catch(e){}},300);})();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <style id="v10-cup">
 /* ===== v1.33 cup night ===== */
 #cupBox{margin:0 0 14px;border:1px solid #34423d;border-radius:12px;background:linear-gradient(180deg,rgba(217,173,82,.08),rgba(0,0,0,0) 40%),#121a19;padding:14px}
@@ -34095,9 +34095,12 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
      Asked at most once per page load; Not yet asks again next visit. Only the player's move (career().home.alt) is saved, exactly as the old chooser did. */
   const MOVE_LV = 2, MOVES = [{ id: 'lodge', line: 'Timber, a stone fire, a real card room and a proper bar' }, { id: 'penthouse', line: 'Marble and gold, a city view and room for the whole trophy cabinet' }];
   let ASKED = false;
-  function moveOffer() { try { const here = nhId(); if (ASKED || here !== 'shed' || IO !== 'int' || document.querySelector('.s4hh-sh')) return; const c = career(), lv = (c.circuit && c.circuit.level) | 0; if (lv < MOVE_LV) return;
+  function moveOffer() { try { const here = nhId(); const MO = window.TOPS_MOVEOFFER; let moKey = null;
+      if (MO && MO.due) { let sid = null; try { sid = window.TOPS_SPONSORS && TOPS_SPONSORS.state && (TOPS_SPONSORS.state() || {}).id || null; } catch (e) {} const cc = career(), r = MO.due({ here, io: IO, level: (cc.circuit && cc.circuit.level) | 0, sponsorId: sid, sheetOpen: !!document.querySelector('.s4hh-sh'), midMatch: false }); if (!r.offer) return; moKey = r.key; }
+      else { if (ASKED || here !== 'shed' || IO !== 'int' || document.querySelector('.s4hh-sh')) return; const c0 = career(), lv0 = (c0.circuit && c0.circuit.level) | 0; if (lv0 < MOVE_LV) return; }
       ASKED = true; let brand = 'A sponsor'; try { const k = window.TOPS_SPONSORS && TOPS_SPONSORS.kit && TOPS_SPONSORS.kit(); if (k && k.brand) brand = k.brand; } catch (e) {}
       const d = sheet(`<span class="k">Sponsor offer</span><h3>${esc(brand)} will move you up</h3><p>Pick your new home. It is yours for good and you can’t go back to the shed.</p><div class="s4hh-mv">${MOVES.map(m => `<button type="button" class="mv" data-mv="${m.id}" aria-label="Move into the ${esc(nhName[m.id])}. ${esc(m.line)}"><span class="th" style="background-image:url(${asset('s3/town/art/home/home_int_' + m.id + '.webp')})"></span><b>${esc(nhName[m.id])}</b><small>${esc(m.line)}</small></button>`).join('')}</div><button type="button" class="no" data-x>Not yet</button>`, () => {});
+      if (d && moKey) MO.shown(moKey);
       if (d) d.addEventListener('click', ev => { const b = ev.target.closest('[data-mv]'); if (!b) return; ev.stopPropagation(); const id = b.dataset.mv; d.querySelector('[data-x]').click(); pickHome(id); }); } catch (e) {} }
   function pickHome(k) { const c = career(), before = nhId(); if (window.__s4homeAlt !== undefined) window.__s4homeAlt = k; const r = H.setAlt(c, k); if (!r.ok) return;
     const f0 = window.TOPS_PERSIST_FAIL ? window.TOPS_PERSIST_FAIL.n || 0 : 0; try { persist(); } catch (e) {}
@@ -38678,6 +38681,42 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
   const API = { flag, render, html, introFact };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.TOPS_RIVALCARD = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* S4 sponsor move-out offer: WHEN it fires (Career, doc 123 section A). Pure rules, no DOM, never writes the save.
+   The offer shows the Lodge and the Penthouse side by side, one way out of the Tui shed (tc/s4house.js moveOffer draws it and tc/home.js setAlt saves the pick).
+     TOPS_MOVEOFFER.due(ctx) -> { offer:boolean, why:string, key:string }
+       ctx = { here:'shed'|..., io:'int'|'ext', level:number, sponsorId:string|null, sheetOpen:boolean, midMatch:boolean }
+     TOPS_MOVEOFFER.shown(key)  call when the sheet is drawn: that key is not asked again this page load (a "Not yet" = not now)
+     TOPS_MOVEOFFER.reset()     forget what was shown (tests)
+   Rules:
+     1 only from the Tui shed, indoors, no sheet already open, never mid-match
+     2 level 2 or more AND a signed sponsor (the sponsor earns the offer); fallback level 3 with no sponsor so a player who never signs is not stuck
+     3 key = level + sponsor: after a "Not yet" it asks again only when the key changes (a promotion or a new sponsor signing), else not this tab session (sessionStorage, so the between-match reload does not nag)
+   Session only: no save field, no migration. Money, stats and opponent averages are not touched. */
+(function (root) {
+  'use strict';
+  const MIN_SPONSOR_LV = 2, MIN_FALLBACK_LV = 3; let seen = Object.create(null); const SK = 'tops_moveoffer_seen';
+  // kept for this browser tab session (survives the between-match reload, gone when the tab closes); never the save, never localStorage
+  const load = () => { try { const o = JSON.parse(root.sessionStorage.getItem(SK) || '{}'); seen = Object.create(null); if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, 50)) if (/^\d{1,2}\|[^|]{1,40}$/.test(k)) seen[k] = 1; } catch (e) { seen = Object.create(null); } };
+  const save = () => { try { root.sessionStorage.setItem(SK, JSON.stringify(seen)); } catch (e) {} };
+  const lvOf = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, 99) : 0; };
+  const sidOf = v => typeof v === 'string' && v ? v : null;
+  const keyOf = c => lvOf(c && c.level) + '|' + (sidOf(c && c.sponsorId) || '-');
+  function due(ctx) {
+    const c = ctx && typeof ctx === 'object' ? ctx : {}, key = keyOf(c), no = why => ({ offer: false, why, key });
+    if (c.here !== 'shed') return no('not in the shed');
+    if (c.io !== 'int') return no('not indoors');
+    if (c.midMatch) return no('mid match');
+    if (c.sheetOpen) return no('a sheet is open');
+    const lv = lvOf(c.level), sid = sidOf(c.sponsorId);
+    if (sid ? lv < MIN_SPONSOR_LV : lv < MIN_FALLBACK_LV) return no(sid ? 'level too low' : 'no sponsor and level too low');
+    load();
+    if (seen[key]) return no('already shown for this level and sponsor');
+    return { offer: true, why: sid ? 'sponsor offer' : 'no sponsor fallback', key };
+  }
+  const API = { due, shown(key) { if (typeof key === 'string' && key.length < 60) { load(); seen[key] = 1; save(); } }, reset() { seen = Object.create(null); try { root.sessionStorage.removeItem(SK); } catch (e) {} }, MIN_SPONSOR_LV, MIN_FALLBACK_LV, keyOf };
+  root.TOPS_MOVEOFFER = API; if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <style>/* S4 PROMOTION POLISH (Experience, ?s4=1): the broadcast sting over set 5's promotion card. Transforms and opacity only. */
