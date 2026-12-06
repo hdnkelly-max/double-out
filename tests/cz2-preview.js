@@ -48,6 +48,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await tile('ru_oche'); const t2 = await st(); if (t2.ids !== 'mat_precision_oche') fail.push('try combined over runner ' + t2.ids);
     await p.keyboard.press('Escape'); await p.waitForTimeout(1500); out.closed = await st();
     if (out.closed.ids !== 'rug_pub_runner') fail.push('closing restores equipped: ' + out.closed.ids);
+    const bt = await p.evaluate(() => { const e = document.querySelector('#rbApp .s4hh-go[data-hh="book"] small'); return { t: e ? e.textContent : null, bank: career().bank }; }); if (bt.t && bt.t !== 'Bank after entry: $' + (bt.bank - 5).toLocaleString('en-US')) fail.push('home card bank after entry follows a purchase: ' + JSON.stringify(bt));
     if (pe.length) fail.push('page errors ' + pe.slice(0, 2).join(' | '));
   } catch (e) { fail.push('exception ' + e.message); }
   await b.close(); srv.close(); console.log(JSON.stringify(out).slice(0, 1800));
