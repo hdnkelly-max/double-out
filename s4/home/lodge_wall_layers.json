@@ -6,7 +6,7 @@
  ],
  "layers": {
   "board": {
-   "file": "s4/home/wall/wall_board_lodge.webp",
+   "file": "s4/home/items/wall_board_surround_lodge.webp",
    "spritePx": [
     181,
     181
@@ -22,7 +22,7 @@
    "radiusPx": 87
   },
   "frames": {
-   "file": "s4/home/wall/wall_frames_lodge.webp",
+   "file": "s4/home/items/wall_frames_lodge.webp",
    "spritePx": [
     160,
     158
@@ -72,5 +72,10 @@
    "order": "row-major 3x2",
    "note": "six frames in one transparent layer"
   }
+ },
+ "ids": {
+  "board": "wall_board_surround",
+  "frames": "wall_frames",
+  "shelf": "wall_shelf_small"
  }
 }

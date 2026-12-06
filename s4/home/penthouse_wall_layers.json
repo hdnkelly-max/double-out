@@ -6,7 +6,7 @@
  ],
  "layers": {
   "board": {
-   "file": "s4/home/wall/wall_board_penthouse.webp",
+   "file": "s4/home/items/wall_board_surround_penthouse.webp",
    "spritePx": [
     159,
     159
@@ -22,7 +22,7 @@
    "radiusPx": 76
   },
   "frames": {
-   "file": "s4/home/wall/wall_frames_penthouse.webp",
+   "file": "s4/home/items/wall_frames_penthouse.webp",
    "spritePx": [
     164,
     145
@@ -73,7 +73,7 @@
    "note": "six frames in one transparent layer"
   },
   "shelf": {
-   "file": "s4/home/wall/wall_shelf_penthouse.webp",
+   "file": "s4/home/items/wall_shelf_small_penthouse.webp",
    "spritePx": [
     234,
     27
@@ -84,5 +84,10 @@
    ],
    "note": "small floating wall shelf; its LED glow stays in the plate"
   }
+ },
+ "ids": {
+  "board": "wall_board_surround",
+  "frames": "wall_frames",
+  "shelf": "wall_shelf_small"
  }
 }

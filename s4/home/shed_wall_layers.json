@@ -6,7 +6,7 @@
  ],
  "layers": {
   "board": {
-   "file": "s4/home/wall/wall_board_shed.webp",
+   "file": "s4/home/items/wall_board_surround_shed.webp",
    "spritePx": [
     187,
     187
@@ -22,7 +22,7 @@
    "radiusPx": 90
   },
   "frames": {
-   "file": "s4/home/wall/wall_frames_shed.webp",
+   "file": "s4/home/items/wall_frames_shed.webp",
    "spritePx": [
     208,
     162
@@ -72,5 +72,10 @@
    "order": "row-major 3x2",
    "note": "six cork boards in one transparent layer"
   }
+ },
+ "ids": {
+  "board": "wall_board_surround",
+  "frames": "wall_frames",
+  "shelf": "wall_shelf_small"
  }
 }
