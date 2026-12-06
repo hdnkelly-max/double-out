@@ -13,11 +13,13 @@
    own, no sprite). The stand-ins are Engine's; Career/Producer give the final rows. */
 (function (root) {
   'use strict';
-  const PLATE_W = 780, PLATE_H = 1688, DIR = 's3/town/art/home/cz2/';
+  const DIR = 's3/town/art/home/cz2/';
   const FLAG = (() => { try { return new URLSearchParams(location.search).get('cz2') === '1' || localStorage.getItem('tops_cz2') === '1'; } catch (e) { return false; } })();
   const asset = u => { try { return root.TOPS_S3_IMG ? root.TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
   const HI = () => root.TOPS_HOMEITEMS || null;
-  /* sprite id -> file, size (px at the 780-wide plate), origin on the plate (0-1), the floor quad (kept for tests), and the slots it occupies */
+  /* PER-HOME TABLE: swapping the plate or the anchors is a change here and nothing else. plate = file in s3/town/art/home/cz2/, w/h = its pixel size (the sprite sizes below are px at that size),
+     sprites: id -> size px, origin on the plate (0-1), the floor quad (kept for tests), and the slots it occupies */
+  const PLATE_FILE = 'penthouse_empty.webp', PLATE_W = 780, PLATE_H = 1688;   /* current Director plate (portrait); the live room is the 3:2 home_int_penthouse.webp: waiting for Director's re-anchor */
   const S = {
     rug_pub_runner: { px: [411, 473], at: [.2064, .654], q: { fl: [.3586, .655], fr: [.5822, .655], nr: [.73, .93], nl: [.21, .93] }, occ: ['rug'] },
     mat_rubber_practice: { px: [406, 474], at: [.209, .654], q: { fl: [.3625, .655], fr: [.5775, .655], nr: [.73, .93], nl: [.21, .93] }, occ: ['rug'] },
@@ -31,7 +33,7 @@
   const SLOTS = { rug: 1, oche: 1 };
   const on = id => FLAG && id === 'penthouse';
   const file = sid => asset(DIR + 'items/' + sid + '_penthouse.webp');
-  const plate = () => asset(DIR + 'penthouse_empty.webp');
+  const plate = () => asset(DIR + PLATE_FILE);
   const has = (id, it) => on(id) && !!it && !!MAP[it.id];
   const spriteOf = catId => (catId && MAP[catId]) || null;
   const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP)); } catch (e) {} };
