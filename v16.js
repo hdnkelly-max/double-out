@@ -34,7 +34,9 @@ const RS=window.TOPS_RESET={state:()=>({played,busy,off:off(),pending:!!watchT})
 const bm=beginMatch;beginMatch=function(o){if(watchT){clearInterval(watchT);watchT=null;}const r=bm.apply(this,arguments);try{played=true;lastOnline=!!((o&&o.online)||(typeof S!=='undefined'&&S&&S.online));watch();}catch(e){}return r;};
 /* the hub must stay clear for 2.5 s: the reward card opens ~0.85 s after the result screen and the card welcome 0.7 s after the hub, and a
    reward card still to show (C3.pending) blocks it outright, since its achievement payout runs when the card opens */
-function watch(){if(watchT)clearInterval(watchT);const t0=Date.now();let clearSince=0;watchT=setInterval(()=>{try{if(busy)return;if(live()){clearSince=0;return;}/* cheap while a match is live */
+function watch(){if(watchT)clearInterval(watchT);const t0=Date.now();let clearSince=0;let doneAt=0;watchT=setInterval(()=>{try{if(busy)return;if(live()){clearSince=0;doneAt=0;return;}/* cheap while a match is live */
+  /* Gene's phone (6 Dec): the hub counted as clear for 2.5 s before a slow result screen had drawn, so the reload came first and the recap, level-up and cards never showed. While the finished match is still the current one (the result Continue hands it on), wait for it, for at most 20 s. */
+  if(!doneAt)doneAt=Date.now();if(typeof S!=='undefined'&&S&&S.done&&!S.online&&Date.now()-doneAt<20000){clearSince=0;return;}
   if(Date.now()-t0>3600000||!played){clearInterval(watchT);watchT=null;return;}
   if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;go('match');}}else clearSince=0;}catch(e){}},300);}
 const hubClear=()=>{try{if(document.visibilityState!=='visible')return false;const rbOn=!!document.getElementById('rbApp')&&!document.getElementById('rbApp').hidden;if(!rbOn&&$('hub').hidden)return false;
