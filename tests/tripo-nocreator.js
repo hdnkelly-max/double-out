@@ -17,6 +17,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await p.evaluate(() => { $('login') && ($('login').hidden = true); }); await p.evaluate(() => $('btnNewCareer').click()); await p.waitForTimeout(2500);
     const sc = await p.evaluate(seen); if (sc !== wantCreator) fail.push(`${name}: creator ${sc ? 'shown' : 'not shown'} (want ${wantCreator ? 'shown' : 'skipped'})`);
     if (!wantCreator) { const r = await p.evaluate(() => { let c = null; try { c = career(); } catch (e) {} return { career: !!c, name: save.name }; }); if (!r.career) fail.push(`${name}: no career started after skipping the creator`); if (r.name !== name) fail.push(`${name}: name changed to ${r.name}`);
+      const kept = await p.evaluate(() => { career().wins = 7; persist(); showCreator(false); return { wins: career().wins }; }); if (kept.wins !== 7) fail.push(`${name}: an existing career was overwritten by Start a new career`);
       await p.reload({ timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }); await p.waitForTimeout(2500); if (await p.evaluate(seen)) fail.push(`${name}: creator shown again on the next open`); }
     if (pe.length) fail.push(`${name}: page errors ${pe.join(' | ').slice(0, 200)}`); await ctx.close();
   }
