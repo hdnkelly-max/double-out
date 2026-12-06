@@ -170,14 +170,23 @@
     h.migr = 1; }
   // buy: once, forever; equips it; keeps the tour reserve (and tonight's entry: opt.tonight from the house hub). A second tap on an item you
   // own charges nothing (it equips). Never by career level, only by house stage.
+  /* THE ONE FIT CHECK (Hayden 6 Dec, doc 121: no stage gates in Customise). The catalogue (tc/s4homeslots.js) and buy() both ask this, so what the sheet shows
+     and what a tap does cannot disagree. Pure: no save read, no write.
+     New rooms (o.newRooms): NO tour-level and NO house-stage gate; ordinary items are money only. What still gates: owned (always fits), a reward (earned by
+     its card set, never sold) and an item that comes with a house stage (never sold). Old hub (not new rooms): the house stage rule as before.
+     Shelf sequence and the 11-trophy cap stay in the hub (shelfFull). */
+  function canFit(x, o) { o = o || {}; if (!x) return { ok: false, kind: 'none', why: 'No such item' };
+    if (o.owned) return { ok: true, kind: 'owned' };
+    if (x.reward) return { ok: false, kind: 'reward', why: 'A reward: complete the Home Sweet Home card set' };
+    if (x.comes) return { ok: false, kind: 'comes', stage: true, why: 'Comes with the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
+    if (!o.newRooms && (x.minStage | 0) > (o.tier | 0)) return { ok: false, kind: 'stage', stage: true, why: 'Needs the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
+    return { ok: true, kind: 'open' }; }
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
-    if (x.minStage > h.tier && !(opt && opt.lvl)) return { ok: false, stage: true, why: 'Needs the house at stage ' + (x.minStage + 1) + ' of 7' };
+    const fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl) }); if (!fit.ok) return fit.kind === 'reward' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
-    if (x.comes) return { ok: false, stage: true, why: 'Comes with the house at stage ' + (x.minStage + 1) + ' of 7' };
-    if (x.reward) return { ok: false, why: 'A reward: complete the Home Sweet Home card set' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
     const g = gateOf(c, x), gp = g ? g.price : 0, rep = !!(g && g.replaces && g.id);   // rep: this item IS the fix (a new fence, a new path): the greater, not both
     if (g && g.id && !rep && !(opt && opt.fix)) return { ok: false, needsFix: g.id, fixJobs: g.jobs, fixPrice: gp, why: g.n + ' first (' + money(gp) + ')' };
@@ -218,7 +227,7 @@
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
   const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
-  const API = { gen2, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; return ITEMS.filter(x => x.cat === 'x_tro_style' && !x.included && o.includes(x.id)).length;   // read only: never normalises or writes the save
+  const API = { canFit, gen2, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; return ITEMS.filter(x => x.cat === 'x_tro_style' && !x.included && o.includes(x.id)).length;   // read only: never normalises or writes the save
  } catch (e) { return 0; } }, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
