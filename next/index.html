@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796581444592";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796587406067";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.89';
+window.TOPS_VER='5.90';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -33779,7 +33779,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
       const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
-      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next style: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next capacity: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
   }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
@@ -33824,6 +33824,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     #rbApp .s4hs-sh .hs-tl .sw.nht b{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.28))}
     #rbApp .s4hs-sh .hs-tl .sw.nht-floor b{background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 9px),linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.25))}
     #rbApp .s4hs-sh .hs-tl .sw.nht-rug{border-radius:50%/36%}#rbApp .s4hs-sh .hs-tl .sw.nht-rug b{border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22)}
+    @media (max-height:650px){#rbApp .s4hs-sh .nh-shelf small{display:none}#rbApp .s4hs-sh .nh-shelf{padding-top:8px;padding-bottom:8px}}
     #rbApp .s4hs-sh .hs-tl .sw.nht-tro_plate{height:20px;margin:9px 0;border-radius:3px}#rbApp .s4hs-sh .hs-tl .sw.nht-oche{height:12px;margin:13px 0;border-radius:2px}`;
   try { if (typeof document !== 'undefined' && !document.getElementById('s4czCss')) { const s = document.createElement('style'); s.id = 's4czCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
   const API = { on, groups, body, redraw, band, itemsOf, swatch };
@@ -33852,6 +33853,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     const n = ups(), now = v.shelfSlots(n), nx = owned ? now : v.shelfSlots(n + 1);
     const w0 = walls[0], sw = w0.w, sh = w0.h, pitch = walls.length > 1 ? Math.abs(walls[1].x - walls[0].x) : sw * 1.1, cx = walls.reduce((a, s) => a + s.x, 0) / walls.length, base = w0.base;
     const COLS = 3, cols = Math.min(COLS, nx), rows = Math.ceil(nx / COLS), rowH = sh + .014, art = ART[prev.id] && ART[prev.id][id];
+    if (!art) return '';   /* no Director art yet: draw nothing on the wall (Hayden, v5.87: the ghost block sat over the dartboard); the sheet's capacity card says what the style adds */
     let ranked = []; try { ranked = h.ranked().filter(x => (x.cls || (x.id === 'palace' ? 'world' : 'standard')) !== 'world'); } catch (e) {}
     const px0 = cx - cols * pitch / 2 - .012, pw = cols * pitch + .024, py0 = base - rows * rowH - .012, ph = rows * rowH + .02;
     let out = `<span class="s4sx-p${art ? ' art' : ''}" style="left:${P(px0)};top:${P(py0)};width:${P(pw)};height:${P(ph)}"></span>`;
@@ -33918,6 +33920,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   /* what is on, and the HTML for it: called by the hub (tc/s4house.js) for a new home, drawn right over the bare plate and under the figure, the
      trophies, the cards and the markers (so a light never covers what it lights) */
   function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
+    const RAW = T && T.boxes && T.boxes.inner ? T.boxes.inner.slice() : null;   /* the measured cabinet interior: the backdrop panel stays inside it (Hayden, v5.87: the backdrop washed the wall) */
     if (T && T.boxes && T.boxes.inner) { const I = T.boxes.inner; T = Object.assign({}, T, { boxes: Object.assign({}, T.boxes, { inner: [I[0] - .004, I[1], Math.min(1, I[2] + .02), I[3]] }) }); }   /* the measured inner box stops short of the right post: a thin untinted gap (Hayden's phone) */
     let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
@@ -33927,7 +33930,8 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
       if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'soft-light', .65);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'soft-light', .65);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);
-      else if (s === 'tro_back' && T && T.boxes) out += tint(f, x, T.boxes.inner, [], 'color', .5);
+      else if (s === 'tro_back' && T && T.boxes && RAW) { const rows = T.boxes.rows && T.boxes.rows.length ? T.boxes.rows : [{ top: RAW[1], base: RAW[3] }], dk = lum(x.rgb || [120, 116, 108]) < 70;   /* a backing panel in each bay, behind the glass: never the wall, the posts or the window */
+        rows.forEach(r => { out += tint(f, x, [RAW[0] + .006, r.top + .004, RAW[2] - .004, r.base], [], dk ? 'multiply' : 'soft-light', .72); }); }
       else if (s === 'tro_plate' && T && T.slots) out += T.slots.map(sl => tint(f, x, [sl.x - sl.w * .42, sl.base + .001, sl.x + sl.w * .42, sl.base + .012], [], 'normal', .85)).join('');
       else if (s === 'oche') out += tint(f, x, [f.oche[0], f.oche[1] - .004, f.oche[2], f.oche[3] + .006], [], 'normal', .8); });
     on.forEach(x => { if (x.render === 'g') out += glow(f, x, T); });
