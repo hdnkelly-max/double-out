@@ -312,7 +312,7 @@
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
   const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
-  const tourLv = () => { try { const n = Math.floor(Number(career().circuit.level)); return Number.isFinite(n) && n > 0 ? Math.min(n, 6) : 0; } catch (e) { return 0; } };   /* the Circuit level is career().circuit.level (career().level does not exist: it made every item look locked) */
+  const tourLv = () => { try { const n = Math.floor(Number(career().circuit.level)); return Number.isFinite(n) && n > 0 && n <= 6 ? n : 0; } catch (e) { return 0; } };   /* the Circuit level is career().circuit.level (career().level does not exist: it made every item look locked) */
   const lvLocked = it => { try { return lvReq(it) > tourLv(); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';

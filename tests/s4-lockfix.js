@@ -17,5 +17,10 @@ const it = s => ({ minStage: s });
 // a stray career.level never unlocks or locks anything; junk never throws and never locks someone out forever
 { const A = api({ level: 6, circuit: { level: 0 } }); if (!A.lvLocked(it(3))) f.push('career.level must be ignored'); }
 for (const c of [null, undefined, {}, { circuit: null }, { circuit: { level: 'x' } }, { circuit: { level: NaN } }, { circuit: { level: -4 } }, { circuit: { level: 99 } }]) { let r; try { r = api(c).lvLocked(it(3)); } catch (e) { r = 'threw'; } if (typeof r !== 'boolean') f.push('junk threw ' + JSON.stringify(c)); }
+// ChatGPT P2: corrupt levels never grant access (above 6, Infinity, negative, text = treated as level 0); a fraction rounds down
+for (const [lv, want] of [[99, 0], [7, 0], [Infinity, 0], [-1, 0], ['x', 0], [null, 0], [3.9, 3], ['3', 3], [6, 6]]) { const A = api({ circuit: { level: lv } }); if (A.tourLv() !== want) f.push('tourLv(' + String(lv) + ') = ' + A.tourLv() + ', want ' + want); }
+if (api({ circuit: { level: 99 } }).lvLocked(it(7)) !== true) f.push('a corrupt level must not open the Palace items');
+// ChatGPT P1: ownership beats the lock. state() answers equipped, then owned, BEFORE it asks lvLocked, so a player keeps what he owns whatever his level
+{ const st = src.slice(src.indexOf('function state(it)'), src.indexOf('function buyEquip')); const iE = st.indexOf("return 'equipped'"), iO = st.indexOf("h.owned.indexOf(it.id) >= 0) return 'owned'"), iL = st.indexOf('lvLocked(it)'); if (!(iE > 0 && iO > iE && iL > iO)) f.push('state(): equipped and owned must be answered before lvLocked'); }
 if (/career\(\)\.level\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) f.push('career().level must not be read');
 if (f.length) { console.log('s4-lockfix FAIL\n' + f.map(x => ' - ' + x).join('\n')); process.exit(1); } console.log('s4-lockfix PASS');
