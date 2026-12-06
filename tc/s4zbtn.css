@@ -90,3 +90,10 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 #rbApp .s4p-go{box-shadow:none;border-radius:8px}#rbApp .s4p.L6 .s4p-go{box-shadow:none}
 #rbApp .s4p-sc .ic{box-shadow:inset 0 0 0 1.5px var(--bt-line)}#rbApp .s4p-sc button{border-radius:8px;border-color:var(--bt-card);background:var(--bt-surf)}
 @media (max-height:650px){#rbApp .s4p{--gap:8px}#rbApp .s4p-goal{padding:10px 12px;gap:6px}#rbApp .s4p-sc button{min-height:60px}#rbApp .s4p-hero{min-height:0;padding:11px 12px;gap:6px}#rbApp .s4p-hero .evn{font-size:32px}}
+/* group 6: cards / binder surfaces onto the button-style pass (flat panels, 8px radii, no red glow) */
+#rbApp .s4c3-pack{border-radius:8px;background:var(--bt-surf);border:1px solid var(--bt-card)}
+#rbApp .s4c3-pa .s4c3-open{border-radius:8px;box-shadow:none;min-height:48px}
+#rbApp .s4c3-ghost{border-radius:8px}
+#rbApp .s4c3-tile{border-radius:8px;border:1px solid var(--bt-card);background:var(--bt-surf)}
+#rbApp .s4c3-slot{border-radius:8px}
+#rbApp .s4c3-fan i{border-radius:6px}
