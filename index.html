@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796532585698";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796533976009";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -12507,12 +12507,15 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  /* S3: when the S3 rig lands mid-match, every figure not yet the S3-rig Vinyl build (primitive stand-in, in-page-rig carrier) is rebuilt at a
     moment it's off screen: the opponent during the player's visit (not on the opponent camera), the player during the opponent's visit;
     never in the walk-on or under the intro card; same match only; gives up after 3 minutes */
- function s3Ok(f){return !!(f&&f.userData&&f.userData.s3fig&&f.userData.ck===S3_RIG);}
- function s3SwapLive(){if(typeof S==='undefined'||!S)return;const S0=S,t0=Date.now();const tryNow=()=>{if(typeof S==='undefined'||!S||S!==S0||S.done)return;let busy=false;try{busy=!!(window.V&&V.walking&&V.walking());const it=document.getElementById('intro');busy=busy||!!(it&&it.classList.contains('show'));}catch(e){}
-   const needO=!!(lastOpp&&!s3Ok(opp)),needM=!!(lastMe&&(!s3Ok(me)||!s3Ok(fpFig)));if(!needO&&!needM)return;
-   if(!busy){if(needO&&S.cur===0&&S.view!==1){setOpponentLook(lastOpp[0],lastOpp[1],lastOpp[2]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'opp',ms:Date.now()-t0});}catch(e){}}
-    if(needM&&S.cur===1){setPlayerLook(lastMe[0],lastMe[1],lastMe[2],lastMe[3]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'me',ms:Date.now()-t0});}catch(e){}}}
-   if(Date.now()-t0<180000&&((lastOpp&&!s3Ok(opp))||(lastMe&&(!s3Ok(me)||!s3Ok(fpFig)))))setTimeout(tryNow,300);};tryNow();}
+ /* 6 Dec perf (Hayden's DPNZ match unplayable, v5.58): the swap loop below asked for the S3 rig (leonard) as the 'finished' figure. A Tripo figure (the player, a cast opponent) is finished at its own key, so s3Ok was false for ever, the loop rebuilt the figure every 300 ms for 3 minutes, and every GLB that landed started another loop (13.8k s3_swap events in one session). Finished = the key s3Rigged would build now. */
+ function s3Want(isMe){if(window.TOPS_TRIPO){try{const k=isMe?((window.TOPS_DEBUGHOOKS&&window.TOPS_TRMEKEY)||trMeKey()):(lastOpp?trOppKey(lastOpp[0],lastOpp[1]):null);if(k&&RIGS[k])return k;}catch(e){}}return RIGS[S3_RIG]?S3_RIG:'remy';}
+ function s3Ok(f,isMe){return !!(f&&f.userData&&f.userData.s3fig&&f.userData.ck===s3Want(!!isMe));}
+ let s3Loop=0;
+ function s3SwapLive(){if(typeof S==='undefined'||!S)return;const S0=S,t0=Date.now();const id=++s3Loop;/* one loop at a time: a newer call replaces an older one */const tryNow=()=>{if(id!==s3Loop||typeof S==='undefined'||!S||S!==S0||S.done)return;let busy=false;try{busy=!!(window.V&&V.walking&&V.walking());const it=document.getElementById('intro');busy=busy||!!(it&&it.classList.contains('show'));}catch(e){}
+   const needO=!!(lastOpp&&!s3Ok(opp,false)),needM=!!(lastMe&&(!s3Ok(me,true)||!s3Ok(fpFig,true)));if(!needO&&!needM)return;
+   if(!busy){const SW=S0.__s3n||(S0.__s3n={opp:0,me:0});/* ChatGPT 6 Dec: circuit breaker, three rebuilds per figure per match, then the loop leaves it alone */if(needO&&SW.opp<3&&S.cur===0&&S.view!==1){SW.opp++;setOpponentLook(lastOpp[0],lastOpp[1],lastOpp[2]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'opp',ms:Date.now()-t0});}catch(e){}}
+    if(needM&&SW.me<3&&S.cur===1){SW.me++;setPlayerLook(lastMe[0],lastMe[1],lastMe[2],lastMe[3]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'me',ms:Date.now()-t0});}catch(e){}}}
+   if(Date.now()-t0<180000&&((lastOpp&&!s3Ok(opp,false))||(lastMe&&(!s3Ok(me,true)||!s3Ok(fpFig,true)))))setTimeout(tryNow,300);};tryNow();}
  window.TOPS_S3SWAP=()=>s3SwapLive();
  function swapOppStand(key){if(window.TOPS_S3FLAG)return false;if(!opp||!opp.userData||!opp.userData.stand||opp.userData.ck!==key||!lastOpp)return false;const L=lastOpp,S0=typeof S!=='undefined'?S:null;const t0=Date.now();
   /* ChatGPT P1: only for the same match (S is a new object per match, lastOpp a new array per setOpponentLook) and only while the
@@ -15875,7 +15878,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.61';
+window.TOPS_VER='5.62';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
