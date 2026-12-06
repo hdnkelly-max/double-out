@@ -9,7 +9,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fails = [], out = {}; let baseCnt = null;
   for (const mode of ['slow', 'dead', 'fast', 'stuck', 'dup']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const pe = [], logs = []; p.on('pageerror', e => pe.push(e.message)); p.on('console', m => { if (/match_gate/.test(m.text())) logs.push(m.text()); });
-    await p.addInitScript(() => { try { localStorage.setItem('tops_q20_app', 'noreset'); } catch (e) {} });
+    await p.addInitScript(() => { try { window.__MG_FORCE=1;localStorage.setItem('tops_q20_app', 'noreset'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     let held = true; if (mode !== 'fast') await p.route(/chars\/hayden\.glb/, async r => { if (mode === 'dead') { r.abort(); return; } while (held) await new Promise(s => setTimeout(s, 100)); r.continue(); });
     await p.goto(base); await p.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3 && window.TOPS_RIGS, null, { timeout: 180000 }); await p.waitForTimeout(1500);
