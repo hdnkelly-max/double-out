@@ -27,7 +27,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     // flag on
     await boot(base + '?s4=1&homenew=1&cz2=1'); await seed(); await open();
     out.start = await st(); if (!/cz2\/penthouse_empty/.test(out.start.pl)) fail.push('empty plate used: ' + out.start.pl); if (out.start.ids !== '') fail.push('bare floor at first, got ' + out.start.ids);
-    await slot('room', 'rug'); out.rugTiles = (await st()).tl; if (out.rugTiles.join() !== ',ru_tour,ru_slim,ru_oche' && out.rugTiles.slice().sort().join() !== ',ru_oche,ru_slim,ru_tour') fail.push('rug offers only sprite items: ' + out.rugTiles);
+    await slot('room', 'rug'); out.rugTiles = (await st()).tl; if (out.rugTiles.filter(x => x).sort().join() !== 'ru_geo,ru_oche,ru_silk,ru_slim,ru_tour') fail.push('rug offers the 3 sprite items AND the tint-only ones (nobody loses an item): ' + out.rugTiles);
     await slot('room', 'oche'); out.ocheTiles = (await st()).tl; if (out.ocheTiles.filter(x => x).sort().join() !== 'oc_alu,oc_inlay,oc_led,oc_paint') fail.push('oche offers only sprite items: ' + out.ocheTiles);
     // try-on writes nothing
     await slot('room', 'rug'); await tile('ru_tour'); out.try = await st();

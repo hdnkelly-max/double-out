@@ -47,8 +47,17 @@
     let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
-    const _cz = root.TOPS_CZ2 && root.TOPS_CZ2.on(id);   /* Customise 2.0: the rug and oche are sprites on the empty plate, never a tint over a baked one */
-    on.forEach(x => { if (x.render === 'g') return; const s = x.slot; if (_cz && (s === 'rug' || s === 'oche')) return;
+    const _cz = root.TOPS_CZ2 && root.TOPS_CZ2.on(id);   /* Customise 2.0: the rug and oche are sprites on the empty plate, never a tint over a baked one; a tint-only item (no sprite yet) draws as a clean tint inside the true rug / throw-line quad */
+    let _cov = []; if (_cz) { try { _cov = root.TOPS_CZ2.resolve(prev).map(k => root.TOPS_CZ2.SPRITES[k].occ).reduce((a, b) => a.concat(b), []); } catch (e) {} }
+    const czQuad = (x, q, op, edge) => { const pts = q.map(p => (p[0] * 100).toFixed(3) + ' ' + (p[1] * 100).toFixed(3)).join(' L'), c = (x.rgb || [120, 116, 108]).map(Math.round).join(',');
+      return `<svg class="s4fx s4fx-t s4fx-q" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="opacity:${op};filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))"><defs><pattern id="pw${esc(x.id)}" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H1.4" stroke="rgba(255,255,255,.16)" stroke-width=".35"/></pattern></defs><path d="M${pts}Z" fill="rgb(${c})"${edge ? ' stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"' : ''}/>${edge ? `<path d="M${pts}Z" fill="url(#pw${esc(x.id)})"/>` : ''}</svg>`; };
+    on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
+      if (_cz && (s === 'rug' || s === 'oche')) {
+        if (_cov.indexOf(s) >= 0 || root.TOPS_CZ2.has(id, x)) return;   /* a sprite already draws this slot */
+        const D = root.TOPS_CZ2.SPRITES;
+        if (s === 'rug') { const q = D.rug_pub_runner.q; out += czQuad(x, [q.fl, q.fr, q.nr, q.nl], .98, true); }
+        else { const q = D.line_painted_throw.q, t = .0085; out += czQuad(x, [q.fl, q.fr, [q.fr[0], q.fr[1] + t], [q.fl[0], q.fl[1] + t]], .92, false); }
+        return; }
       if (s === 'wall') out += tint(f, x, [0, 0, 1, f.fj + .004], [hole(f.cab), { e: hole(f.board) }, hole(f.cards), hole(f.win), hole(f.door), hole(f.phone)], 'soft-light', .65);
       else if (s === 'floor') out += tint(f, x, [0, f.fj, 1, 1], [grow(f.rug, .006)], 'soft-light', .65);
       else if (s === 'rug') out += tint(f, x, [f.rug[0] + .012, f.rug[1] + .01, f.rug[2] - .012, f.rug[3] - .01], [], 'color', .62);

@@ -25,7 +25,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     if (out.nb.bee) fail.push('no cleanup banner in new homes');
     if (/stage \d/i.test(out.nb.txt)) fail.push('no stage wording in new homes: ' + out.nb.txt.match(/.{0,20}stage \d.{0,20}/i));
     // every offered tile is a tint or a glow of this home, never a sprite or a unit
-    out.kinds = await p.evaluate(() => { const bad = []; const slots = ['wall', 'floor', 'rug', 'oche', 'ceil', 'tro_back', 'tro_plate', 'tro_light', 'tro_major']; slots.forEach(s => TOPS_NHCZ.itemsOf('penthouse', s).forEach(x => { if (x.render !== 't' && x.render !== 'g') bad.push(x.id); if (!x.homes.includes('penthouse')) bad.push(x.id + ' home'); })); return { bad, n: slots.map(s => TOPS_NHCZ.itemsOf('penthouse', s).length) }; });
+    out.kinds = await p.evaluate(() => { const bad = []; const slots = ['wall', 'floor', 'rug', 'oche', 'ceil', 'tro_back', 'tro_plate', 'tro_light', 'tro_major']; slots.forEach(s => TOPS_NHCZ.itemsOf('penthouse', s).forEach(x => { if (x.render !== 't' && x.render !== 'g' && !(window.TOPS_CZ2 && TOPS_CZ2.has('penthouse', x))) bad.push(x.id); if (!x.homes.includes('penthouse')) bad.push(x.id + ' home'); })); return { bad, n: slots.map(s => TOPS_NHCZ.itemsOf('penthouse', s).length) }; });
     if (out.kinds.bad.length) fail.push('only tints and glows: ' + out.kinds.bad.join());
     // try one on: the room changes, nothing is saved or charged
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(2)'); await p.waitForTimeout(700);
