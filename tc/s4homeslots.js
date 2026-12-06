@@ -311,7 +311,8 @@
   /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
-  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
+  const shelfSteps = () => { try { return TOPS_S4TVIEW.SHELF_LADDER.length - 1; } catch (e) { return 6; } };   /* 6 purchasable steps: 3,4,7,8,9,11, then 11 again (the last step is a prestige look, doc 123) */
+  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfN() >= shelfSteps());
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
