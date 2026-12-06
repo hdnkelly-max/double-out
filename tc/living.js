@@ -267,7 +267,44 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const firstNight = sv => { const c = sv && sv.career; const played = !!(c && c.circuit && (c.circuit.history || []).length); return { show: !!(played && !(sv.s4 && sv.s4.firstNightSeen)), played }; };
   function markFirstNight(sv) { if (!sv) return false; sv.s4 = Object.assign({}, sv.s4 || {}, { firstNightSeen: true, firstNightAt: sv.s4 && sv.s4.firstNightAt || new Date().toISOString() }); return true; }
 
-  const API = { logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row', emerging: '2+ big meetings: a final, a semi or a last-leg decider' }, LOG_MAX, ED_MAX };
+  /* ---------- 5 COMMENTARY CAPTIONS (Hayden 7 Dec: shown in the walk-on strip, under the walk-on song) ----------
+     One short narrator line while you walk on for a Circuit singles match, chosen from what the match log says about THIS opponent:
+       rival   they are one of your rivals (nemesis, banker, shadow, emerging)       avenge  you lost the last time you met
+       streak  you have won your last 3 or more (your form, any opponents)           repeat  you won the last time you met
+       slump   you have lost your last 2 or more (any opponents)
+     Never met and no run either way: no caption (the match intro card already says 'First meeting'). Order of preference: rival, avenge, streak, slump, repeat. Four lines each. Rules: the narrator speaks, nobody is quoted (some opponents carry
+     real players' names); no money, average or count in a line; no line twice in a row; pairs and killer nights get none. Pure: captionFor(k, opp, last). */
+  const CAP = {
+    rival: ['This one has history.', 'Old rivals meet again.', 'The crowd knows this pairing.', 'Rivals share the oche again.'],
+    avenge: ['Last time went their way.', 'A chance to even it up.', 'Unfinished business.', 'Time to settle the score.'],
+    streak: ['On a run, and it shows.', 'You are in good form.', 'Wins are stacking up.', 'Keep the run going.'],
+    slump: ['Time to turn it around.', 'One win changes the mood.', 'A fresh chance tonight.', 'Back to basics.'],
+    repeat: ['You have beaten them before.', 'They will want that one back.', 'Another familiar contest.', 'You know how this one goes.']
+  };
+
+  const capHash = str => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
+  function captionFor(k, opp, last) {
+    if (!k || typeof opp !== 'string' || !opp || / & /.test(opp)) return null;
+    const log = Array.isArray(k.mlog) ? k.mlog : [], met = log.filter(l => l && l.opp === opp);
+    let trig = null;
+    if (rivalOf(k.rivals, opp)) trig = 'rival';
+    else if (met.length && !met[met.length - 1].won) trig = 'avenge';
+    else if (log.length >= 3 && log.slice(-3).every(l => l && l.won)) trig = 'streak';
+    else if (log.length >= 2 && log.slice(-2).every(l => l && !l.won)) trig = 'slump';
+    else if (met.length) trig = 'repeat';
+    if (!trig) return null;
+    let i = capHash(opp + '|' + log.length) % CAP[trig].length; if (last === trig + ':' + i) i = (i + 1) % CAP[trig].length;
+    return { trig, i, key: trig + ':' + i, text: CAP[trig][i] };
+  }
+  let capLast = null;
+  function caption(k, opp) {
+    let last = capLast; try { last = last || sessionStorage.getItem('tops_capseen'); } catch (e) {}
+    const r = captionFor(k, opp, last); if (!r) return null;
+    capLast = r.key; try { sessionStorage.setItem('tops_capseen', r.key); } catch (e) {}
+    return r.text;
+  }
+
+  const API = { captionFor, CAP, logMatch, updateRivals, rivalOf, sledgeFor, buildEdition, pushEdition, hallOfFame, s3Summary, firstNight, markFirstNight, nick, RULE_TEXT: { nemesis: '4+ meetings, they lead by 2+', banker: '4+ meetings, you win 80%+', shadow: 'met in 4+ events in a row', emerging: '2+ big meetings: a final, a semi or a last-leg decider' }, LOG_MAX, ED_MAX };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
   /* ---------- page glue (?s4=1 only) ---------- */
@@ -289,6 +326,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     return r; }; }
   const rest = async q => { const r = await fetch(LB.url + '/rest/v1/' + q, { headers: { apikey: LB.key, Authorization: 'Bearer ' + LB.key } }); if (!r.ok) throw new Error(q + ' ' + r.status); return r.json(); };
   root.TOPS_LIVING = Object.assign({}, API, {
+    caption: opp => caption(k0(), opp),
     log: () => (k0() || {}).mlog || [], rivals: () => (k0() || {}).rivals || null, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
     seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
     rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },

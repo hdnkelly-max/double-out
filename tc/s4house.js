@@ -216,7 +216,7 @@
     /* Producer + ChatGPT (30 Nov, 9.2 plan, from Hayden's 'soft obvious clickable glow'): a 28 px marker beside each object (never over it)
        with a soft static warm glow behind it; a name beside the marker on your first two home visits (gone after 5 s or your first tap),
        or while you hold it (450 ms; a hold never opens). The phone pulses twice when a new message lands. */
-    const KS = ['board', 'shelf', 'cards', 'phone'], NAMES = { board: 'Practice', shelf: 'Trophies', cards: 'Cards', phone: 'Phone' };
+    const KS = ['board', 'shelf', 'cards', 'phone'], NAMES = { board: 'Practice', shelf: 'Trophies', cards: (window.TOPS_S4CR && nhId()) ? 'Card Room' : 'Cards', phone: 'Phone' };
     const mk = (k, extra) => { const o = sp[k]; return `<button type="button" class="s4hh-mk s4hh-${k}${o.x > .8 || o.lr ? ' lr' : ''}" data-hh="${k}" aria-label="${NAMES[k]}${k === 'phone' && msg ? ', 1 new message' : ''}" style="left:${(o.x * 100).toFixed(2)}%;top:${(o.y * 100).toFixed(2)}%;--gl:${o.glow || 72}px">${o.c ? '' : '<span class="gl" aria-hidden="true"></span>'}<span class="rg" aria-hidden="true">${IC[k]}${k === 'phone' && msg ? '<em class="dot"></em>' : ''}</span><span class="tg" aria-hidden="true">${NAMES[k]}</span></button>`; };
     /* Director's ChatGPT P2: the whole card wall is one big tap target (under the markers; the marker stays the labelled, focusable one) */
     const hitWall = () => { const b = sp.cards && sp.cards.box; if (!b) return ''; const P = v => (v * 100).toFixed(2) + '%';
@@ -365,7 +365,7 @@
       else if (a === 'change' || a === 'phone') TOPS_RB.open('circuit');
       else if (a === 'board') TOPS_RB.open('practice');
       else if (a === 'shelf') TC_API.cabinet();
-      else if (a === 'cardroom' && window.TOPS_S4CR && nhId() && TOPS_S4CR.open(nhId())) { /* new home: the Card Room screen */ }
+      else if ((a === 'cardroom' || a === 'cards') && window.TOPS_S4CR && nhId() && TOPS_S4CR.open(nhId())) { /* new home: the Card Room screen */ }
       else if (a === 'cards' || a === 'cardroom') TC_API.binder();
       else if (a === 'homes') homesSheet();
       else if (a === 'renovate') renovate();
