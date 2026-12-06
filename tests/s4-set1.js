@@ -1,5 +1,5 @@
 // S4 older screens set 1 (tc/s4set1.js): Title, Login, Play online, Menu restyled behind ?s4=1. node tests/s4-set1.js [dir] -> PASS/FAIL
-// OFF: nothing changes (no .s4r anywhere). ON at 390 and 360: Title has the walkway plate, the one red button, the three tiles and the footer
+// OFF: nothing changes (no .s4r anywhere). ON at 390 and 360: Title has the tunnel (or walkway) plate, the one red button, the three tiles and the footer
 // in the low block, nothing wider than the screen; the Sound icon presses the game's own button (its aria-pressed flips and back);
 // Login has the headline, perks and the Google button; Play online has the band; the Menu sheet has the profile, both switches and the four
 // rows, its Sound switch flips the game's flag, and Main menu still goes to the title.
@@ -20,7 +20,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await p.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; const l = $('login'); if (l) l.hidden = true; try { showTitle(); } catch (e) {} }); await p.waitForTimeout(1200);
     for (let i = 0; i < 20 && qs.includes('s4=1') && !(await p.evaluate(() => document.querySelectorAll('#title .s4r-tile').length === 3)); i++) await p.waitForTimeout(300);   /* the tiles come on an older layer's 700 ms tick (slower on CI) */
     o.title = await p.evaluate(() => { const t = document.getElementById('title'), low = t.querySelector('.s4r-low');
-      return { s4r: t.classList.contains('s4r'), plate: /palace_walk/.test((document.getElementById('titleBg') || {}).src || ''), inLow: ['btnNewCareer', 'mmTiles', 'btnLesson', 'btnCredits', 'tlAuth'].filter(id => low && low.contains(document.getElementById(id))).length,
+      return { s4r: t.classList.contains('s4r'), plate: /title_tunnel|palace_walk/.test((document.getElementById('titleBg') || {}).src || ''), inLow: ['btnNewCareer', 'mmTiles', 'btnLesson', 'btnCredits', 'tlAuth'].filter(id => low && low.contains(document.getElementById(id))).length,
         tiles: document.querySelectorAll('#title .s4r-tile').length, wide: [...t.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).display !== 'none' && (r.right > innerWidth + 1 || r.left < -1) && !e.matches('#titleBg,.s4r-fade'); }).map(e => e.id || e.className).slice(0, 4),
         calib: !!(document.getElementById('btnCalib') && document.getElementById('btnCalib').offsetParent) }; });
     if (qs.includes('s4=1')) {

@@ -48,13 +48,13 @@
     'fl_concrete|Polished concrete|1|2|P|t', 'fl_oakp|Pale oak parquet|2|2|P|t', 'fl_herring|Walnut herringbone|3|3|P|t', 'fl_marble|Marble inlay|5|4|P|t', 'fl_black|Black resin|4|3|P|t',
     'fl_rimu|Rimu boards|1|2|L|t', 'fl_slate|Slate flags|2|2|L|t', 'fl_oakw|Wide oak planks|3|3|L|t', 'fl_flag|Stone flagstones|4|3|L|t', 'fl_tartan|Tartan carpet|3|2|L|t']],
   ['rug', 'Rug', 'rug', 'room', 'rug', [
-    'ru_oche|Oche-line rug|1|1|*|t', 'ru_tui|Tui blue runner|0|1|S|t', 'ru_beer|Beer-mat rug|0|1|S|t', 'ru_tour|Tour-red runner|2|2|*|t', 'ru_hide|Cowhide rug|3|3|L|s', 'ru_tartan|Tartan rug|2|2|L|t', 'ru_bear|Bearskin-look rug|5|3|L|s',
-    'ru_geo|Graphite geometric|2|2|P|t', 'ru_silk|Silk-weave rug|5|3|P|t', 'ru_brass|Brass-inlay rug|6|4|P|s', 'ru_persian|Persian wool rug|4|3|L|t', 'ru_champ|Champion crest rug|6|4|*|s', 'ru_slim|Slim entry mat|0|1|P|t']],
+    'ru_oche|Precision oche mat|1|1|*|t', 'ru_tui|Tui blue runner|0|1|S|t', 'ru_beer|Beer-mat rug|0|1|S|t', 'ru_tour|Pub carpet runner|2|2|*|t', 'ru_hide|Cowhide rug|3|3|L|s', 'ru_tartan|Tartan rug|2|2|L|t', 'ru_bear|Bearskin-look rug|5|3|L|s',
+    'ru_geo|Graphite geometric|2|2|P|t', 'ru_silk|Silk-weave rug|5|3|P|t', 'ru_brass|Brass-inlay rug|6|4|P|s', 'ru_persian|Persian wool rug|4|3|L|t', 'ru_champ|Champion crest rug|6|4|*|s', 'ru_slim|Rubber practice mat|0|1|P|t']],
   ['sign', 'Signs and neon', 'sign', 'room', 'zones', [
     'sg_tin|Tin beer sign|0|1|S|s', 'sg_enamel|Enamel pub sign|0|2|S|s', 'sg_180|Neon "180"|1|2|*|s', 'sg_oche|Lit "OCHE" sign|1|2|*|s', 'sg_tavern|Tui Tavern sign|1|2|S|s', 'sg_bull|Neon bullseye|2|3|*|s', 'sg_open|Open-all-hours neon|2|2|S|s',
     'sg_brass|Brass club plaque|2|2|P|s', 'sg_sky|Skyline neon|3|3|P|s', 'sg_led|LED "WORLD CHAMPION"|5|4|P|s', 'sg_burn|Branded timber sign|2|2|L|s', 'sg_antl|Antler sign|3|3|L|s', 'sg_lodge|Carved lodge sign|4|3|L|s', 'sg_tops|Neon TOPS sign|4|3|*|s', 'sg_slim|Slim brass number plate|0|1|P|s', 'sg_plank|Plank welcome sign|0|1|L|s']],
   ['oche', 'Oche', 'oche', 'room', 'oche', [
-    'oc_chalk|Chalk line|0|1|S|t', 'oc_ply|Plywood throw board|0|1|S|t', 'oc_paint|Painted red oche|1|1|*|t', 'oc_alu|Brushed aluminium strip|2|2|P|t', 'oc_inlay|Brass inlay oche|3|3|P|t', 'oc_led|LED edge oche|4|3|P|s',
+    'oc_chalk|Chalk line|0|1|S|t', 'oc_ply|Plywood throw board|0|1|S|t', 'oc_paint|Painted red throw line|1|1|*|t', 'oc_alu|Aluminium toe rail|2|2|P|t', 'oc_inlay|Raised timber oche|3|3|P|t', 'oc_led|Illuminated toe bar|4|3|P|s',
     'oc_oak|Oak oche board|2|2|L|t', 'oc_slate|Slate oche step|3|2|L|t', 'oc_flag|Flagstone oche|4|3|L|t', 'oc_champ|Champions oche, engraved|6|4|*|s']],
   ['board', 'Board and surround', 'surround', 'room', 'board', [
     'bs_beer|Beer-mat surround|0|1|S|s', 'bs_ply|Plywood catcher|0|1|S|s', 'bs_tin|Tin-sign surround|1|2|S|s', 'bs_black|Black pro catcher|1|2|*|s', 'bs_slim|Slim black ring|2|2|P|s', 'bs_light|Lit glass surround|4|3|P|s', 'bs_oak|Oak cabinet doors|2|2|L|s',

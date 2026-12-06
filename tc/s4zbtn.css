@@ -65,3 +65,35 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 /* ChatGPT verdict (6 Dec, Home clear of board): Cards and Trophies labels sit under their icon, right-aligned, so they never run off the room's right edge; a tight contact shadow under the player's shoes */
 @media (min-height:761px){#rbApp .s4hh-mk.s4hh-cards .tg,#rbApp .s4hh-mk.s4hh-shelf .tg{left:auto;right:0;top:calc(100% + 2px);transform:none}}
 #rbApp .s4hh-room.in .s4hh-me.hp{filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.5))}
+/* short phones (ChatGPT 7 Dec audit P2): the cards and footer give back ~35px so the Walk-On figure grows from ~99px to ~134px */
+@media (max-height:650px){#title.s4r .s4r-tile{height:84px!important;padding:6px 8px!important}#title.s4r .s4r-tile small{min-height:2.4em;font-size:10.5px!important}#title.s4r .s4r-foot .tl-link{min-height:36px}#title.s4r .s4r-low{bottom:calc(8px + env(safe-area-inset-bottom,0px))}#title.s4r .s4r-fan{top:-3px;transform:translateX(-50%) scale(.56)}
+#title.s4r .tl-hero[data-pose="walkon"]{height:calc(100vh - 326px - 140px)!important}#title.s4r .tl-pool{height:calc(100vh - 326px - 140px)}}
+/* Walk-On stands on a real runway now: no legacy bottom fade on the figure, so legs and shoes are solid and sit on the floor */
+#title.s4r .tl-hero[data-pose="walkon"]{-webkit-mask-image:none!important;mask-image:none!important}
+/* Menu group 5 (welcome and the menu sheet): the Start button loses its glow (8px radius), the Season tag is an outline status chip, switches are gold when ON (red stays for the one main action), sheet rows and switches use the 8px radius */
+.s3-wel.s4w #s3WelGo{box-shadow:none!important;border-radius:8px!important}
+.s3-wel.s4w .s3-welk{background:transparent;border:1px solid var(--bt-gold);color:var(--bt-gold)}
+#rbMenuSheet .s4r-tg{border-radius:8px;background:var(--bt-surf);border:1px solid var(--bt-card)}
+#rbMenuSheet .s4r-tg[aria-checked="true"] i{background:var(--bt-gold)}#rbMenuSheet .s4r-tg[aria-checked="true"] i::after{background:#17181c}
+.s3-wel.s4w .s4fr-in button{min-height:44px;padding:0 6px}#rbMenuSheet.s4r-sheet{max-height:calc(100dvh - 84px)}
+/* Menu group 1, Circuit (doc menu-audit-6-dec): one progress bar (the seven tour labels are out), flat surface panels, the event facts as one line instead of three boxes, no glow on the event card */
+#rbApp .s4p-goal{background:var(--bt-surf);border:1px solid var(--bt-card);border-radius:8px;padding:12px 14px}
+#rbApp .s4p-goal .lad{display:none}
+#rbApp .s4p-goal .lvl .k{color:var(--bt-t2)}
+#rbApp .s4p-goal .gb{height:8px}
+#rbApp .s4p-goal .gb i,#rbApp .s4p.L6 .s4p-goal .gb i{background:var(--bt-gold)}
+#rbApp .s4p-seg{border-radius:8px;background:var(--bt-surf);border-color:var(--bt-card)}
+#rbApp .s4p-hero{box-shadow:none;border:1px solid var(--bt-card);border-radius:8px}
+#rbApp .s4p-hero .kv{display:flex;flex-wrap:wrap;gap:4px 16px}
+#rbApp .s4p-hero .kv div{flex-direction:row;align-items:baseline;gap:5px;padding:0;background:none;border:0;border-radius:0}
+#rbApp .s4p-hero .kv b{font-size:21px}#rbApp .s4p-hero .kv small{font-size:12px;color:var(--bt-t2)}
+#rbApp .s4p-go{box-shadow:none;border-radius:8px}#rbApp .s4p.L6 .s4p-go{box-shadow:none}
+#rbApp .s4p-sc .ic{box-shadow:inset 0 0 0 1.5px var(--bt-line)}#rbApp .s4p-sc button{border-radius:8px;border-color:var(--bt-card);background:var(--bt-surf)}
+@media (max-height:650px){#rbApp .s4p{--gap:8px}#rbApp .s4p-goal{padding:10px 12px;gap:6px}#rbApp .s4p-sc button{min-height:60px}#rbApp .s4p-hero{min-height:0;padding:11px 12px;gap:6px}#rbApp .s4p-hero .evn{font-size:32px}}
+/* group 6: cards / binder surfaces onto the button-style pass (flat panels, 8px radii, no red glow) */
+#rbApp .s4c3-pack{border-radius:8px;background:var(--bt-surf);border:1px solid var(--bt-card)}
+#rbApp .s4c3-pa .s4c3-open{border-radius:8px;box-shadow:none;min-height:48px}
+#rbApp .s4c3-ghost{border-radius:8px}
+#rbApp .s4c3-tile{border-radius:8px;border:1px solid var(--bt-card);background:var(--bt-surf)}
+#rbApp .s4c3-slot{border-radius:8px}
+#rbApp .s4c3-fan i{border-radius:6px}

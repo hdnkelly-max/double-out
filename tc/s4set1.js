@@ -23,7 +23,7 @@
 
   /* ---------- Title ---------- */
   function title() { const t = $id('title'); if (!t) return; t.classList.add('s4r');
-    const bg = $id('titleBg'); if (bg && bg.dataset.s4 !== '1') { bg.dataset.s4 = '1'; bg.src = asset('s3/plates/palace_walk.webp'); } if (bg) bg.hidden = false;
+    const bg = $id('titleBg'); if (bg && bg.dataset.s4 !== '1') { bg.dataset.s4 = '1'; bg.src = asset('s3/town/art/title/title_tunnel.webp'); } if (bg) bg.hidden = false;
     if (!t.querySelector('.s4r-fade')) { const f = document.createElement('div'); f.className = 's4r-fade'; (bg && bg.nextSibling ? bg.parentNode.insertBefore(f, bg.nextSibling) : t.prepend(f)); }
     // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
     const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
