@@ -196,7 +196,10 @@
     const kp = !alt && IO !== 'ext' && window.TOPS_HSLOT && TOPS_HSLOT.plate ? TOPS_HSLOT.plate(id, tier) : null;
     if (alt) IO = 'int';   /* the new homes have no outside plate */
     if (alt) try { window.TOPS_S4FX && TOPS_S4FX.enable(); } catch (e) {}   /* the tint and glow fit-out items need no art: switch them on (tc/s4homefx.js) */
-    const pl = kp ? kp.src : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
+    /* the Tui shed grows with its shelf upgrades (Hayden 6 Dec, stages 1-4): 0 ups = 1 shelf, then 2, 3 and 4 glowing shelves (s4/home/stages) */
+    const shedStage = () => { if (id !== 'shed' || IO === 'ext') return 0; try { const n = window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; return n >= 5 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 1; } catch (e) { return 1; } };
+    const sg = alt ? shedStage() : 0;
+    const pl = kp ? kp.src : sg ? asset(`s4/home/stages/home_int_shed_s${sg}.webp`) : asset(`s3/town/art/home/home_${IO === 'ext' ? 'out' : 'int'}_${id}.webp`);
     if (!document.querySelector('#rbApp .s4hh')) POSE = window.__s4homePose || HPOSES[Math.floor(Math.random() * HPOSES.length)];   /* QA: __s4homePose */   /* a new pose each time you come home (not a throw path) */
     const homePose = typeof V !== 'undefined' && !!V.homeShot; if (homePose) { const go = () => placeFig(tier, IO !== 'ext', 0); try { requestAnimationFrame(() => setTimeout(go, 30)); } catch (e) { setTimeout(go, 0); } }   /* ChatGPT P2: the first render of a visit reads the GPU back; let the hub paint first */
     let me = ''; try { V.preview(false); } catch (e) {} if (!homePose) try { me = V.heroShot(save.look, save.name || 'You', (c.tier | 0), { stand: true, flight: save.flight || '' }) || ''; } catch (e) {}
