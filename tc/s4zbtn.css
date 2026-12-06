@@ -49,3 +49,9 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block
 #title.s4r #btnContinue:not(#zz),#title.s4r #btnNewCareer:not(#zz){box-shadow:none!important}
 #title.s4r #btnContinue::before{display:none!important}
 #title.s4r #btnContinue::after{display:block!important;content:'\203A'!important;position:absolute!important;right:16px!important;left:auto!important;top:50%!important;bottom:auto!important;width:auto!important;height:auto!important;transform:translateY(-54%)!important;background:none!important;font:400 34px/1 Inter,system-ui,sans-serif!important;color:#fff!important;animation:none!important}
+/* ChatGPT 9/10 follow-ups: flat Play button, no gold on the Card Room pill, The Run card matches the other two */
+#rbApp .s4hh-go{box-shadow:none!important;background-image:none!important;border-radius:8px}
+#rbApp .s4hh-tn{box-shadow:none}
+#rbApp .s4hh-cr{border:1.5px solid #8a8d94!important;color:var(--bt-t1)!important;box-shadow:none!important;border-radius:8px}
+#title.s4r .s4r-mmRun::before{display:none}
+#title.s4r .s4r-mmRun{background:linear-gradient(#17181c,#0b0b0d)!important}
