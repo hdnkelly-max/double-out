@@ -1,0 +1,15 @@
+// Polo colour for all nine Tripo figures (hayden, tdavid, tlee, tgene + the cast tmatt/ttane/tgraham/taroha/tpriya).
+// Reads each GLB's base-colour atlas straight from the build (no game, no GPU): share of near-black pixels per figure.
+// Proxy only: the atlas also holds hair, trousers and shoes, so this says "black is present in quantity", not "the polo is black".
+// usage: node tests/journey-polo9.js [dir]   env JSHEET=path.png writes a contact sheet of the nine atlases
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..')); const KEYS = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'ttane', 'tgraham', 'taroha', 'tpriya']; const BLACK = (process.env.JBLACK || 'hayden,tdavid,tlee').split(','); const MIN = +(process.env.JMIN || 25);
+(async () => { const b = await chromium.launch({ args: ['--no-sandbox'] }); const p = await b.newPage(); await p.setContent('<canvas id=sheet width=1200 height=400></canvas>'); const fails = [];
+  for (let i = 0; i < KEYS.length; i++) { const k = KEYS[i]; const f = path.join(dir, 'assets/chars', k + '.glb'); if (!fs.existsSync(f)) { fails.push(k + ': glb missing'); console.log(k, 'MISSING'); continue; }
+    const r = await p.evaluate(async ([b64, i]) => { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const dv = new DataView(u.buffer); const jl = dv.getUint32(12, true); const js = JSON.parse(new TextDecoder().decode(u.slice(20, 20 + jl))); const bin = 20 + jl + 8;
+      const mat = js.materials[0], ti = mat.pbrMetallicRoughness.baseColorTexture; if (!ti) return { err: 'no base colour texture' }; const im = js.images[js.textures[ti.index].source], bv = js.bufferViews[im.bufferView];
+      const blob = new Blob([u.slice(bin + (bv.byteOffset || 0), bin + (bv.byteOffset || 0) + bv.byteLength)], { type: im.mimeType }); const img = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 128, 128); const d = g.getImageData(0, 0, 128, 128).data; let n = 0, dark = 0; for (let j = 0; j < d.length; j += 4) { if (d[j + 3] < 200) continue; n++; if (d[j] < 64 && d[j + 1] < 64 && d[j + 2] < 64) dark++; }
+      document.getElementById('sheet').getContext('2d').drawImage(img, (i % 5) * 240, Math.floor(i / 5) * 200, 240, 200); return { dark: Math.round(100 * dark / n), w: img.width, h: img.height }; }, [fs.readFileSync(f).toString('base64'), i]);
+    console.log(k.padEnd(8), r.err ? r.err : r.dark + '% near-black (atlas ' + r.w + 'x' + r.h + ')'); if (r.err) fails.push(k + ': ' + r.err); else if (BLACK.includes(k) && r.dark < MIN) fails.push(`${k}: only ${r.dark}% near-black, expected a black polo (>= ${MIN}%)`); }
+  if (process.env.JSHEET) { const data = await p.evaluate(() => document.getElementById('sheet').toDataURL('image/png')); fs.writeFileSync(process.env.JSHEET, Buffer.from(data.split(',')[1], 'base64')); }
+  await b.close(); console.log(fails.length ? 'POLO9 FAIL:\n' + fails.join('\n') : 'POLO9 PASS'); process.exit(fails.length ? 1 : 0); })();
