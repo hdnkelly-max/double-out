@@ -1,0 +1,224 @@
+{
+ "note": "Sprites share one scale (same ChatGPT sheet camera). Engine scales by class height (std .06, prem .08, major .12, world .18). Bottom of plinth is the sprite bottom edge; anchor bottom-centre.",
+ "sprites": {
+  "akl_open": {
+   "file": "tr_ev_akl_open.webp",
+   "cls": "prem",
+   "w": 297,
+   "h": 458,
+   "dormant": false
+  },
+  "assoc_open": {
+   "file": "tr_ev_assoc_open.webp",
+   "cls": "prem",
+   "w": 318,
+   "h": 459,
+   "dormant": false
+  },
+  "bop": {
+   "file": "tr_ev_bop.webp",
+   "cls": "prem",
+   "w": 341,
+   "h": 457,
+   "dormant": false
+  },
+  "club_night": {
+   "file": "tr_ev_club_night.webp",
+   "cls": "std",
+   "w": 321,
+   "h": 467,
+   "dormant": false
+  },
+  "dpnz_akl": {
+   "file": "tr_ev_dpnz_akl.webp",
+   "cls": "prem",
+   "w": 339,
+   "h": 474,
+   "dormant": false
+  },
+  "dpnz_chc": {
+   "file": "tr_ev_dpnz_chc.webp",
+   "cls": "prem",
+   "w": 356,
+   "h": 445,
+   "dormant": false
+  },
+  "dpnz_dun": {
+   "file": "tr_ev_dpnz_dun.webp",
+   "cls": "prem",
+   "w": 354,
+   "h": 440,
+   "dormant": false
+  },
+  "dpnz_ham": {
+   "file": "tr_ev_dpnz_ham.webp",
+   "cls": "prem",
+   "w": 264,
+   "h": 473,
+   "dormant": false
+  },
+  "dpnz_rot": {
+   "file": "tr_ev_dpnz_rot.webp",
+   "cls": "prem",
+   "w": 347,
+   "h": 381,
+   "dormant": false
+  },
+  "dpnz_wlg": {
+   "file": "tr_ev_dpnz_wlg.webp",
+   "cls": "prem",
+   "w": 269,
+   "h": 462,
+   "dormant": false
+  },
+  "grand_slam": {
+   "file": "tr_ev_grand_slam.webp",
+   "cls": "major",
+   "w": 315,
+   "h": 494,
+   "dormant": false
+  },
+  "hb": {
+   "file": "tr_ev_hb.webp",
+   "cls": "prem",
+   "w": 323,
+   "h": 448,
+   "dormant": false
+  },
+  "interclub": {
+   "file": "tr_ev_interclub.webp",
+   "cls": "std",
+   "w": 367,
+   "h": 445,
+   "dormant": false
+  },
+  "kauri_cup": {
+   "file": "tr_ev_kauri_cup.webp",
+   "cls": "prem",
+   "w": 342,
+   "h": 460,
+   "dormant": false
+  },
+  "manawatu": {
+   "file": "tr_ev_manawatu.webp",
+   "cls": "prem",
+   "w": 337,
+   "h": 391,
+   "dormant": false
+  },
+  "northland": {
+   "file": "tr_ev_northland.webp",
+   "cls": "prem",
+   "w": 329,
+   "h": 459,
+   "dormant": false
+  },
+  "pc_hild": {
+   "file": "tr_ev_pc_hild.webp",
+   "cls": "prem",
+   "w": 249,
+   "h": 487,
+   "dormant": false
+  },
+  "pc_mk": {
+   "file": "tr_ev_pc_mk.webp",
+   "cls": "prem",
+   "w": 359,
+   "h": 455,
+   "dormant": false
+  },
+  "pc_wigan": {
+   "file": "tr_ev_pc_wigan.webp",
+   "cls": "prem",
+   "w": 371,
+   "h": 480,
+   "dormant": false
+  },
+  "pl_night": {
+   "file": "tr_ev_pl_night.webp",
+   "cls": "prem",
+   "w": 364,
+   "h": 433,
+   "dormant": false
+  },
+  "pl_playoffs": {
+   "file": "tr_ev_pl_playoffs.webp",
+   "cls": "major",
+   "w": 342,
+   "h": 428,
+   "dormant": false
+  },
+  "pt_euro": {
+   "file": "tr_ev_pt_euro.webp",
+   "cls": "prem",
+   "w": 264,
+   "h": 508,
+   "dormant": false
+  },
+  "pt_floor": {
+   "file": "tr_ev_pt_floor.webp",
+   "cls": "prem",
+   "w": 303,
+   "h": 450,
+   "dormant": false
+  },
+  "pub_cricket": {
+   "file": "tr_ev_pub_cricket.webp",
+   "cls": "std",
+   "w": 362,
+   "h": 375,
+   "dormant": true
+  },
+  "pub_killer": {
+   "file": "tr_ev_pub_killer.webp",
+   "cls": "std",
+   "w": 349,
+   "h": 467,
+   "dormant": true
+  },
+  "pub_night": {
+   "file": "tr_ev_pub_night.webp",
+   "cls": "std",
+   "w": 360,
+   "h": 429,
+   "dormant": false
+  },
+  "qschool": {
+   "file": "tr_ev_qschool.webp",
+   "cls": "prem",
+   "w": 283,
+   "h": 441,
+   "dormant": false
+  },
+  "tt_bne": {
+   "file": "tr_ev_tt_bne.webp",
+   "cls": "major",
+   "w": 387,
+   "h": 450,
+   "dormant": false
+  },
+  "waikato": {
+   "file": "tr_ev_waikato.webp",
+   "cls": "prem",
+   "w": 267,
+   "h": 442,
+   "dormant": false
+  },
+  "wc_pairs": {
+   "file": "tr_ev_wc_pairs.webp",
+   "cls": "major",
+   "w": 368,
+   "h": 400,
+   "dormant": false
+  },
+  "worlds": {
+   "file": "tr_ev_worlds.webp",
+   "cls": "world",
+   "w": 373,
+   "h": 511,
+   "dormant": false
+  }
+ },
+ "plinth": "tr_plinth.webp",
+ "extra": "tr_promo_plaque.webp"
+}
