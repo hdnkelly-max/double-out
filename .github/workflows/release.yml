@@ -219,6 +219,9 @@ jobs:
           fi
           # Season 3: src's s3/ folder (plates at s3/plates/, redone art under s3/) is published next to assets/. Whole folder, as is.
           if [ -d s3 ]; then mkdir -p ../out/s3 && cp -r s3/. ../out/s3/ && echo "s3: $(find ../out/s3 -type f | wc -l) files, $(du -sk ../out/s3 | cut -f1) KB" >> $GITHUB_STEP_SUMMARY; fi
+          # Season 4 (DQ 7 Dec, Hayden yes): src's s4/ (homes, Card Room, items, trophies, Penthouse) is published the same way. Season 4 is
+          # live (LAUNCH_ON) and the new homes are on by default, so without this the Home room image 404s on the live site.
+          if [ -d s4 ]; then mkdir -p ../out/s4 && cp -r s4/. ../out/s4/ && echo "s4: $(find ../out/s4 -type f | wc -l) files, $(du -sk ../out/s4 | cut -f1) KB" >> $GITHUB_STEP_SUMMARY; fi
           # Delivery QA asset gate: every file the page names must exist in what Pages will serve = main's files + what this build
           # publishes (../out, copied over main in the publish job). Missing art fails here instead of showing broken on phones.
           # The test lives in src; a src without it fails too, so deleting the test can't make a release pass.
@@ -283,11 +286,13 @@ jobs:
           # s3/ is replaced as a whole from this build, so a file removed from src's s3/ is removed from main and Pages too
           # (cp -r only adds). Only when the build publishes an s3/ folder; an older build leaves main's s3/ alone.
           if [ -d ../out/s3 ]; then git rm -rq --ignore-unmatch -- s3; rm -rf -- ./s3; fi
+          if [ -d ../out/s4 ]; then git rm -rq --ignore-unmatch -- s4; rm -rf -- ./s4; fi   # s4/: same rule as s3/
           cp -r ../out/. .
           echo "$(date -u +%FT%TZ) prepared version=$V tag=$TAG tree=$QTREE commit=$QCOMMIT risk=$RISK by=$BY${CI:+ ci=$CI} run=${{ github.run_id }} item=$ITEM" >> RELEASES.log
           git add -A index.html version.json next assets img RELEASES.log
           if [ -d rig ]; then git add -A rig; fi   # rig/: hashed rig files, only ever added; a rollback leaves them (the previous page keeps its own)
           if [ -d s3 ]; then git add -A s3; fi     # s3/: Season 3 art; a rollback to an older page leaves it (unused there)
+          if [ -d s4 ]; then git add -A s4; fi     # s4/: Season 4 art; same as s3/
           git commit -qm "v$V: $ITEM (release run ${{ github.run_id }}, prepared)"
           git tag -a "$TAG" -m "v$V $ITEM tree $QTREE"
           git push -q origin HEAD:main "$TAG" || { echo "::error::SYNC: push to main failed; nothing deployed"; exit 1; }
@@ -354,6 +359,8 @@ jobs:
           grep -q "TOPS_VER='$V'" live_index.html || { echo "::error::LIVE: the page does not carry TOPS_VER '$V'"; exit 1; }
           : > live_files.txt
           for m in s3/manifest.json; do [ -f "out/$m" ] || continue; python3 -c "import json,sys;d=json.load(open('out/$m'));fs=d.get('files',d) if isinstance(d,dict) else d;[print(x if '/' in x else '$m'.rsplit('/',1)[0]+'/'+x) for x in fs]" >> live_files.txt; done
+          # Season 4 has no manifest: every file the build published under s4/ must be served
+          if [ -d out/s4 ]; then (cd out && find s4 -type f | sort) >> live_files.txt; fi
           # DQ 7 Dec: 16 parallel requests got Pages 503s on 5.73/5.74 (one file each, different files): 6 at a time, and a non-200 is retried
           # twice (2 s, 5 s) before it counts. A file that is really missing still fails (404 three times).
           N=$(wc -l < live_files.txt); BAD=$(xargs -P 6 -I{} sh -c 'for w in 0 2 5; do sleep $w; c=$(curl -s -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$$w"); [ "$c" = 200 ] && exit 0; done; echo "$c {}"' < live_files.txt | head -20)
