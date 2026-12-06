@@ -308,6 +308,10 @@
   /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Tour Card, The Palace) */
   const lvReq = it => Math.max(0, Math.min(5, (it.minStage | 0) - 1));
   const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
+  /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
+  const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
+  const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
+  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
   const lvLocked = it => { try { return lvReq(it) > (career().level | 0); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
@@ -318,6 +322,7 @@
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
+    if (shelfFull(it) && hs().owned.indexOf(it.id) < 0) return { ok: false, why: 'Your wall already holds the most trophies, 11' };
     if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true, any: it.slot === 'tro_style' } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
@@ -480,7 +485,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : shelfFull(it) ? 'Full' : (NHZ() && it.slot === 'tro_style' && it.price) ? '+1 · ' + money(it.price) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -496,14 +501,16 @@
   function act(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
-    if (s === 'equipped') return B('Currently on', esc(it.name));
+    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
+    if (shelfFull(it) && s !== 'locked') return B('Wall is full', 'A wall holds 11 trophies at most. Nothing more to add.');
     if (s === 'locked' && NHZ()) return B('Unlocks at ' + lvName(lvReq(it)), 'Reach ' + lvName(lvReq(it)) + ' on the tour to fit this');
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
+    if (NHZ() && it.slot === 'tro_style') return B('Buy shelf · ' + money(it.price) + ' · holds ' + shelfCapAt(shelfN() + 1), 'Trophy capacity upgrade: your wall holds ' + shelfCapAt(shelfN() + 1) + ' trophies. Bank after: ' + money(sp.bank - it.price), 1);
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
   function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost(), view: 'int' }); cd = R.condition(c); } catch (e) {}

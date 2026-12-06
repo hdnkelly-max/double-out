@@ -44,10 +44,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await p.evaluate(() => { const a = document.querySelector('.s4hs-sh [data-gp="display"]'); a && a.click(); }); await p.waitForTimeout(300);
     await p.evaluate(() => { const b = document.querySelector('.s4hs-sh [data-sl="tro_style"]'); b && b.click(); }); await p.waitForTimeout(500);
     out.shelf0 = await p.evaluate(() => ({ bar: (document.querySelector('.nh-shelf .hd b') || {}).textContent, tiles: document.querySelectorAll('.s4hs-sh .rw .hs-tl').length, ups: TOPS_HOMEITEMS.shelfUps(career()) }));
-    if (!/3 trophies/.test(out.shelf0.bar || '') || out.shelf0.tiles < 2 || out.shelf0.ups) fail.push('shelf bar before ' + JSON.stringify(out.shelf0));
+    if (!/3 → 4/.test(out.shelf0.bar || '') || out.shelf0.tiles < 2 || out.shelf0.ups) fail.push('shelf bar before ' + JSON.stringify(out.shelf0));
     await p.click('.s4hs-sh .rw .hs-tl:nth-child(2)'); await p.waitForTimeout(400); await p.click('.s4hs-sh [data-buy]'); await p.waitForTimeout(800);
     out.shelf1 = await p.evaluate(() => ({ bar: (document.querySelector('.nh-shelf .hd b') || {}).textContent, ups: TOPS_HOMEITEMS.shelfUps(career()), cap: TOPS_S4TVIEW.shelfSlots(TOPS_HOMEITEMS.shelfUps(career())) }));
-    if (out.shelf1.ups !== 1 || out.shelf1.cap !== 4 || !/4 trophies/.test(out.shelf1.bar || '')) fail.push('shelf upgrade did not add a slot ' + JSON.stringify(out.shelf1));
+    if (out.shelf1.ups !== 1 || out.shelf1.cap !== 4 || !/4 → 7/.test(out.shelf1.bar || '')) fail.push('shelf upgrade did not add a slot ' + JSON.stringify(out.shelf1));
     // flag off: the legacy sheet and groups
     await boot(base + '?s4=1&homenew=0'); await seed(null); await open();
     out.off = await p.evaluate(() => ({ gp: [...document.querySelectorAll('.s4hs-sh [data-gp]')].map(e => e.textContent), rp: getComputedStyle(document.querySelector('.s4hs-sh [data-tb="rp"]')).display !== 'none' }));

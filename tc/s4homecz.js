@@ -32,7 +32,7 @@
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
       const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
-      return `<div class="nh-shelf" role="status"><div class="hd"><b>Wall shelf: ${now} trophies</b><span>${nx > now ? `Next style holds ${nx}` : `Full house, ${max} is the most`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Your newest ${now} stand on the wall. The rest stay in the cabinet. Each shelf style you own adds slots.</small></div>`; } catch (e) { return ''; }
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next style: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
   }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
