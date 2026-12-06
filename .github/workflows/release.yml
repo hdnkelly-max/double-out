@@ -221,6 +221,8 @@ jobs:
           if [ -d s3 ]; then mkdir -p ../out/s3 && cp -r s3/. ../out/s3/ && echo "s3: $(find ../out/s3 -type f | wc -l) files, $(du -sk ../out/s3 | cut -f1) KB" >> $GITHUB_STEP_SUMMARY; fi
           # Season 4 (DQ 7 Dec, Hayden yes): src's s4/ (homes, Card Room, items, trophies, Penthouse) is published the same way. Season 4 is
           # live (LAUNCH_ON) and the new homes are on by default, so without this the Home room image 404s on the live site.
+          # ChatGPT P1: Season 4 is live, so a src without s4/ art is an error, not a skip
+          [ -n "$(find s4 -type f 2>/dev/null | head -1)" ] || { echo "::error::BUILD: src has no s4/ files; Season 4 art is required"; exit 1; }
           if [ -d s4 ]; then mkdir -p ../out/s4 && cp -r s4/. ../out/s4/ && echo "s4: $(find ../out/s4 -type f | wc -l) files, $(du -sk ../out/s4 | cut -f1) KB" >> $GITHUB_STEP_SUMMARY; fi
           # Delivery QA asset gate: every file the page names must exist in what Pages will serve = main's files + what this build
           # publishes (../out, copied over main in the publish job). Missing art fails here instead of showing broken on phones.
@@ -361,9 +363,10 @@ jobs:
           for m in s3/manifest.json; do [ -f "out/$m" ] || continue; python3 -c "import json,sys;d=json.load(open('out/$m'));fs=d.get('files',d) if isinstance(d,dict) else d;[print(x if '/' in x else '$m'.rsplit('/',1)[0]+'/'+x) for x in fs]" >> live_files.txt; done
           # Season 4 has no manifest: every file the build published under s4/ must be served
           if [ -d out/s4 ]; then (cd out && find s4 -type f | sort) >> live_files.txt; fi
+          grep -q '^s4/' live_files.txt || { echo "::error::LIVE: no s4/ files to check; the build published no Season 4 art"; exit 1; }
           # DQ 7 Dec: 16 parallel requests got Pages 503s on 5.73/5.74 (one file each, different files): 6 at a time, and a non-200 is retried
           # twice (2 s, 5 s) before it counts. A file that is really missing still fails (404 three times).
-          N=$(wc -l < live_files.txt); BAD=$(xargs -P 6 -I{} sh -c 'for w in 0 2 5; do sleep $w; c=$(curl -s -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$$w"); [ "$c" = 200 ] && exit 0; done; echo "$c {}"' < live_files.txt | head -20)
+          N=$(wc -l < live_files.txt); BAD=$(xargs -P 6 -I{} sh -c 'for w in 0 2 5; do sleep $w; c=$(curl -s --max-time 20 -o /dev/null -w "%{http_code}" "'"$U"'{}?cb=m$$$w"); [ "$c" = 200 ] && exit 0; done; echo "$c {}"' < live_files.txt | head -20)
           [ -z "$BAD" ] || { echo "::error::LIVE: manifest files not served: $BAD"; exit 1; }
           echo "LIVE: $U shows $V; page loads; $N manifest files served" >> $GITHUB_STEP_SUMMARY
           if [ "${{ inputs.mode }}" = "test_rollback" ]; then echo "::error::TEST: live check passed; failing on purpose (test_rollback) to exercise the rollback"; exit 1; fi
