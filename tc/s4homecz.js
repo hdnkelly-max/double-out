@@ -104,7 +104,7 @@
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
       const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
-      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next style: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} to ${nx} trophy slots` : `${now} trophy slots, the most`}</b><span>${nx > now ? `Next style: +${nx - now}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each new shelf stage adds 2 slots, one step at a time.</small></div>`; } catch (e) { return ''; }
   }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
@@ -174,7 +174,7 @@
     const h = H(), v = V(); if (!h || !v || !h.tz || !h.ranked) return ''; const T = h.tz(id); if (!T || !T.slots) return '';
     const walls = T.slots.filter(s => s.k === 'wall'); if (!walls.length) return '';
     let owned = false; try { owned = root.career().home.owned.indexOf(prev.id) >= 0; } catch (e) {}
-    const n = ups(), now = v.shelfSlots(n), nx = owned ? now : v.shelfSlots(n + 1);
+    const n = ups(), now = v.shelfSlots(n); let st = 0; try { st = I().shelfStage(prev.id); } catch (e) {} const nx = !owned && st === n + 1 ? v.shelfSlots(n + 1) : now;   /* doc 132: only the NEXT stage adds slots; any other look shows the wall you have */
     const w0 = walls[0], sw = w0.w, sh = w0.h, pitch = walls.length > 1 ? Math.abs(walls[1].x - walls[0].x) : sw * 1.1, cx = walls.reduce((a, s) => a + s.x, 0) / walls.length, base = w0.base;
     const COLS = 3, cols = Math.min(COLS, nx), rows = Math.ceil(nx / COLS), rowH = sh + .014, art = ART[prev.id] && ART[prev.id][id];
     let ranked = []; try { ranked = h.ranked().filter(x => (x.cls || (x.id === 'palace' ? 'world' : 'standard')) !== 'world'); } catch (e) {}

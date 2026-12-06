@@ -52,8 +52,8 @@
     allWins(st).forEach(({ w }) => { const ev = evOf(w.k); if (ev !== null && !known.has(ev) && !seen.has(w.k)) { seen.add(w.k); out.push(w); } }); return out; }
   /* SHELF RULES (Hayden 6 Dec: "shelf upgrade adds slots", no stage gates). The wall shelf holds the newest N trophies, newest first; the rest go in the
      cabinet in the same order; World Champion always stands on the plinth (never counts against the shelf). N starts at 3 and each shelf upgrade you own
-     (a paid item in the trophy-style category x_tro_style) adds a step of the old stage ladder 3,4,7,8,9,11,11, so six upgrades = 11. Pure: Engine passes counts and a ranked list. */
-  const SHELF_LADDER = [3, 4, 7, 8, 9, 11, 11];
+     (a paid item in the trophy-style category x_tro_style) reaches the next stage of the ladder 3,5,7,9,11,13,15 (capacity = highest stage owned), so stage 6 = 15. Pure: Engine passes counts and a ranked list. */
+  const SHELF_LADDER = [3, 5, 7, 9, 11, 13, 15];   // doc 132 (Hayden 7 Dec): even steps; index = highest shelf stage you own, 0..6
   const shelfSlots = ups => SHELF_LADDER[Math.max(0, Math.min(SHELF_LADDER.length - 1, Math.floor(+ups) || 0))];
   // ranked = trophy groups newest first (Engine's troRanked()); returns { plinth, wall, cabinet } with every trophy exactly once
   function shelfSplit(ranked, ups) {
