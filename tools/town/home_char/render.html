@@ -40,7 +40,7 @@ o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;const ms=Array.isArray(n.mater
 const rigG=new THREE.Group();sc.add(rigG);
 rigG.add(new THREE.HemisphereLight(0xffe9d0,0x6a4a34,fill));
 const kl=new THREE.DirectionalLight(0xffd2a0,key);kl.position.set(-2.2*fh,1.8*fh,2.4*fh);rigG.add(kl);
-const rim=new THREE.DirectionalLight(0xffb070,.5);rim.position.set(2.5*fh,1.4*fh,-1.2*fh);rigG.add(rim);
+const rim=new THREE.DirectionalLight(parseInt(q.get('rimc')||'ffb070',16),+(q.get('rim')||.5));rim.position.set(2.5*fh,1.4*fh,-1.2*fh);rigG.add(rim);
 const asp=W/H,halfH=0.5*fh*1.06*(+(q.get('zoom')||1));
 const cam=new THREE.OrthographicCamera(-halfH*asp,halfH*asp,halfH,-halfH,0.01,50);cam.position.set(0,0,6*fh);rigG.add(cam);
 rigG.position.copy(ctr);rigG.position.y=b2.min.y+fh*0.5;rigG.rotation.y=-yaw;rigG.updateMatrixWorld(true);
