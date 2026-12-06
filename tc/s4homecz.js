@@ -24,16 +24,18 @@
     rug_pub_runner: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     mat_rubber_practice: { px: [417, 153], at: [0.2898, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     mat_precision_oche: { px: [424, 153], at: [0.2867, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
-    oche_timber_raised: { px: [432, 167], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    oche_timber_raised: { px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     rail_aluminium_toe: { px: [262, 24], at: [0.3492, 0.7409], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
     bar_led_toe: { px: [614, 164], at: [0.2133, 0.6741], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
     line_painted_throw: { px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
   const MAP = { ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
   const SLOTS = { rug: 1, oche: 1 };
-  const on = id => FLAG && id === 'penthouse';
-  const file = sid => asset(DIR + 'items/' + sid + '_penthouse.webp');
-  const plate = () => asset(DIR + PLATE_FILE);
+  const HOMES = ['penthouse', 'lodge', 'shed'];   /* Director's three 3:2 plates share one floor geometry (same anchors), so one sprite table serves all three; only the files differ (lodge/shed: dir-home-plates 43cf29b6) */
+  let CUR = 'penthouse';
+  const on = id => { if (FLAG && HOMES.indexOf(id) >= 0) { CUR = id; return true; } return false; };
+  const file = sid => asset(DIR + 'items/' + sid + '_' + CUR + '.webp');
+  const plate = () => asset(DIR + (CUR === 'penthouse' ? PLATE_FILE : CUR + '_empty.webp'));
   const has = (id, it) => on(id) && !!it && !!MAP[it.id];
   const spriteOf = catId => (catId && MAP[catId]) || null;
   const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP)); } catch (e) {} };

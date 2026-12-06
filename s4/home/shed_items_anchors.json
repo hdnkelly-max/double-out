@@ -1,0 +1,216 @@
+{
+ "plate": {
+  "file": "s4/home/shed_empty.webp",
+  "px": [
+   1280,
+   853
+  ],
+  "framing": "live 3:2 home_int_shed camera",
+  "note": "normalised 0-1 against the plate; same floor quads as Penthouse"
+ },
+ "items": {
+  "rug_pub_runner": {
+   "file": "s4/home/items/rug_pub_runner_shed.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "mat_rubber_practice": {
+   "file": "s4/home/items/mat_rubber_practice_shed.webp",
+   "spritePx": [
+    417,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2898,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "mat_precision_oche": {
+   "file": "s4/home/items/mat_precision_oche_shed.webp",
+   "spritePx": [
+    424,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2867,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "oche_timber_raised": {
+   "file": "s4/home/items/oche_timber_raised_shed.webp",
+   "spritePx": [
+    432,
+    174
+   ],
+   "spriteOriginPlate": [
+    0.2836,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "rail_aluminium_toe": {
+   "file": "s4/home/items/rail_aluminium_toe_shed.webp",
+   "spritePx": [
+    262,
+    24
+   ],
+   "spriteOriginPlate": [
+    0.3492,
+    0.7409
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7433
+    ],
+    "farRight": [
+     0.5526,
+     0.7433
+    ],
+    "nearRight": [
+     0.5526,
+     0.7597
+    ],
+    "nearLeft": [
+     0.3536,
+     0.7597
+    ]
+   }
+  },
+  "bar_led_toe": {
+   "file": "s4/home/items/bar_led_toe_shed.webp",
+   "spritePx": [
+    614,
+    164
+   ],
+   "spriteOriginPlate": [
+    0.2133,
+    0.6741
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7433
+    ],
+    "farRight": [
+     0.5526,
+     0.7433
+    ],
+    "nearRight": [
+     0.5526,
+     0.7597
+    ],
+    "nearLeft": [
+     0.3536,
+     0.7597
+    ]
+   }
+  },
+  "line_painted_throw": {
+   "file": "s4/home/items/line_painted_throw_shed.webp",
+   "spritePx": [
+    259,
+    13
+   ],
+   "spriteOriginPlate": [
+    0.3516,
+    0.7444
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7468
+    ],
+    "farRight": [
+     0.5526,
+     0.7468
+    ],
+    "nearRight": [
+     0.5526,
+     0.7562
+    ],
+    "nearLeft": [
+     0.3536,
+     0.7562
+    ]
+   }
+  }
+ }
+}
