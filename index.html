@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796517542238";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796518203711";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.49';
+window.TOPS_VER='5.50';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -27977,7 +27977,7 @@ if(flag&&Date.now()-flag.t<120000){
    if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
 }
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <script>/* SEASON 4 SAVE LAYER + THE ONCE-ONLY ROLLOVER (Career, wip/s4/launch-plan.md §3; sql/s4/B_s4_namespace.sql is its server side).
    Inert unless tc/launch.js turned the launch on (window.TOPS_LAUNCH). Rules (ChatGPT impl review r1 fixes marked [r1-n]):
    SLOTS [r1-2] Each account's career lives in its own local slot (doubleout_s4:<id>; doubleout_s4:guest signed out): TOPS_SAVE_NS.key
@@ -28446,7 +28446,7 @@ if(flag&&Date.now()-flag.t<120000){
     conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
     guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
 <script>// Season 4 LEGENDS (Engine). SLICE 1: the final ceremony. ON for everyone; it has its own switch, tops_s4cer ('0' = off; ?s4cer=0
 // turns it off on this device, ?s4cer=1 back on). It doesn't read or write the shared S4 test flag (tops_s4), which is only for
 // S4 work still in testing.
@@ -33210,6 +33210,10 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Tour Card, The Palace) */
   const lvReq = it => Math.max(0, Math.min(5, (it.minStage | 0) - 1));
   const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
+  /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
+  const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
+  const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
+  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
   const lvLocked = it => { try { return lvReq(it) > (career().level | 0); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
@@ -33220,7 +33224,8 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     if ((it.minStage || 1) > tierNow() + 1) return 'locked'; return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
-    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
+    if (shelfFull(it) && hs().owned.indexOf(it.id) < 0) return { ok: false, why: 'Your wall already holds the most trophies, 11' };
+    if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true, any: it.slot === 'tro_style' } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
     if (s === 'locked') return { ok: false, why: 'Unlocks at stage ' + it.minStage }; if (s === 'equipped') return { ok: true };
@@ -33382,7 +33387,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (NHZ() ? lvName(lvReq(it)) : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : shelfFull(it) ? 'Full' : (NHZ() && it.slot === 'tro_style' && it.price) ? '+1 · ' + money(it.price) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -33398,14 +33403,16 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   function act(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
-    if (s === 'equipped') return B('Currently on', esc(it.name));
+    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
     if (s === 'owned') return B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
+    if (shelfFull(it) && s !== 'locked') return B('Wall is full', 'A wall holds 11 trophies at most. Nothing more to add.');
     if (s === 'locked' && NHZ()) return B('Unlocks at ' + lvName(lvReq(it)), 'Reach ' + lvName(lvReq(it)) + ' on the tour to fit this');
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
+    if (NHZ() && it.slot === 'tro_style') return B('Buy shelf · ' + money(it.price) + ' · holds ' + shelfCapAt(shelfN() + 1), 'Trophy capacity upgrade: your wall holds ' + shelfCapAt(shelfN() + 1) + ' trophies. Bank after: ' + money(sp.bank - it.price), 1);
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
   function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost(), view: 'int' }); cd = R.condition(c); } catch (e) {}
@@ -33569,8 +33576,8 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const on = () => !!homeId();
   const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
-    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight']]]];
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && x.enabled !== false && x.area === 'room' && (x.homes || []).includes(id) && (x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]]];
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
   const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
@@ -33583,13 +33590,21 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   }
   const ownSw = `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>`;
   const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
-    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.' };
+    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.', tro_style: 'A new shelf style holds more trophies on the wall.' };
+  /* the shelf upgrade adds slots (Hayden 6 Dec, doc 121/123): say what the wall holds now and what the next style adds. The numbers are Career's pure ladder, the count is Engine's shelfUps. */
+  function shelfBar() {
+    try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
+      const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
+      const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next style: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
+  }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
     const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
     const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
     return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      ${S.slot === 'tro_style' ? shelfBar() : ''}
       <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
       <div class="hs-ac">${c.action()}</div>`;
   }
@@ -33879,6 +33894,16 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   #rbApp.s4hh-on .s4hh-tn{grid-column:2;grid-row:2}
   #rbApp.s4hh-on #rbTabs{max-width:520px;margin-left:auto;margin-right:auto}
 }
+
+/* CUSTOMISE · SHELF SLOTS: what the wall holds now and what the next style adds */
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.06)}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f1f2f4}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd span{font:700 12px/1.2 Inter,system-ui,sans-serif;color:#e9c46a}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots{display:flex;gap:5px}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i.on{background:#e9c46a}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}
 </style>
 <script>/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
    spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
