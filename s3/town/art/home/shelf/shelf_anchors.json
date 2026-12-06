@@ -1,0 +1,338 @@
+{
+ "note": "Shelf style sprites, Penthouse, live 3:2 plate. ART[styleId][homeId]={file,w,at}. at is bottom-centre of the sprite (fractions of the plate); the sprite bottom sits slightly below the shelf line (shadow margin), shelf surface is at base y 0.5771 for the lowest row. sockets = trophy base points (x,y) in slot order i, same layout as s4homecz shelf preview (3 per row, newest row on top, partial row centred).",
+ "styles": {
+  "ts_glassf": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_glassf_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     378
+    ],
+    "slots": 4,
+    "rows": [
+     3,
+     1
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.4897
+     ]
+    ]
+   }
+  },
+  "ts_brassl": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_brassl_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     527
+    ],
+    "slots": 7,
+    "rows": [
+     3,
+     3,
+     1
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.2585,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4897
+     ],
+     [
+      0.3465,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4023
+     ]
+    ]
+   }
+  },
+  "ts_marble": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_marble_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     527
+    ],
+    "slots": 8,
+    "rows": [
+     3,
+     3,
+     2
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.2585,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4897
+     ],
+     [
+      0.3465,
+      0.4897
+     ],
+     [
+      0.2805,
+      0.4023
+     ],
+     [
+      0.3245,
+      0.4023
+     ]
+    ]
+   }
+  },
+  "ts_onyx": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_onyx_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     527
+    ],
+    "slots": 9,
+    "rows": [
+     3,
+     3,
+     3
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.2585,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4897
+     ],
+     [
+      0.3465,
+      0.4897
+     ],
+     [
+      0.2585,
+      0.4023
+     ],
+     [
+      0.3025,
+      0.4023
+     ],
+     [
+      0.3465,
+      0.4023
+     ]
+    ]
+   }
+  },
+  "ts_vitr": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_vitr_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     677
+    ],
+    "slots": 11,
+    "rows": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.2585,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4897
+     ],
+     [
+      0.3465,
+      0.4897
+     ],
+     [
+      0.2585,
+      0.4023
+     ],
+     [
+      0.3025,
+      0.4023
+     ],
+     [
+      0.3465,
+      0.4023
+     ],
+     [
+      0.2805,
+      0.3149
+     ],
+     [
+      0.3245,
+      0.3149
+     ]
+    ]
+   }
+  },
+  "ts_gallery": {
+   "penthouse": {
+    "file": "s3/town/art/home/shelf/ts_gallery_penthouse.webp",
+    "w": 0.1711,
+    "at": [
+     0.3025,
+     0.6216
+    ],
+    "spritePx": [
+     438,
+     677
+    ],
+    "slots": 11,
+    "rows": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "sockets": [
+     [
+      0.2585,
+      0.5771
+     ],
+     [
+      0.3025,
+      0.5771
+     ],
+     [
+      0.3465,
+      0.5771
+     ],
+     [
+      0.2585,
+      0.4897
+     ],
+     [
+      0.3025,
+      0.4897
+     ],
+     [
+      0.3465,
+      0.4897
+     ],
+     [
+      0.2585,
+      0.4023
+     ],
+     [
+      0.3025,
+      0.4023
+     ],
+     [
+      0.3465,
+      0.4023
+     ],
+     [
+      0.2805,
+      0.3149
+     ],
+     [
+      0.3245,
+      0.3149
+     ]
+    ]
+   }
+  }
+ }
+}
