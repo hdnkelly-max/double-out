@@ -1,0 +1,41 @@
+{
+ "penthouse": {
+  "mask": "s4/home/wall/back_mask_penthouse.webp",
+  "goldLayer": "s4/home/wall/back_gold_penthouse.webp",
+  "spritePx": [
+   273,
+   396
+  ],
+  "spriteOriginPlate": [
+   0.6531,
+   0.211
+  ],
+  "blend": "normal alpha-over at layer alpha as baked; or use the mask for a soft-light tint of the backing"
+ },
+ "lodge": {
+  "mask": "s4/home/wall/back_mask_lodge.webp",
+  "goldLayer": "s4/home/wall/back_gold_lodge.webp",
+  "spritePx": [
+   262,
+   376
+  ],
+  "spriteOriginPlate": [
+   0.6539,
+   0.2345
+  ],
+  "blend": "normal alpha-over at layer alpha as baked; or use the mask for a soft-light tint of the backing"
+ },
+ "shed": {
+  "mask": "s4/home/wall/back_mask_shed.webp",
+  "goldLayer": "s4/home/wall/back_gold_shed.webp",
+  "spritePx": [
+   260,
+   369
+  ],
+  "spriteOriginPlate": [
+   0.7219,
+   0.2579
+  ],
+  "blend": "normal alpha-over at layer alpha as baked; or use the mask for a soft-light tint of the backing"
+ }
+}

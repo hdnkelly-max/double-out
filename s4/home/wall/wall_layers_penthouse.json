@@ -1,0 +1,88 @@
+{
+ "plate": "s4/home/penthouse_empty.webp",
+ "px": [
+  1280,
+  853
+ ],
+ "layers": {
+  "board": {
+   "file": "s4/home/wall/wall_board_penthouse.webp",
+   "spritePx": [
+    159,
+    159
+   ],
+   "spriteOriginPlate": [
+    0.3492,
+    0.3388
+   ],
+   "centrePlate": [
+    0.4115,
+    0.4315
+   ],
+   "radiusPx": 76
+  },
+  "frames": {
+   "file": "s4/home/wall/wall_frames_penthouse.webp",
+   "spritePx": [
+    164,
+    145
+   ],
+   "spriteOriginPlate": [
+    0.4906,
+    0.3329
+   ],
+   "boxesPlate": [
+    [
+     0.4935,
+     0.3369,
+     0.5326,
+     0.4121
+    ],
+    [
+     0.5384,
+     0.3369,
+     0.5768,
+     0.4121
+    ],
+    [
+     0.5827,
+     0.3369,
+     0.6159,
+     0.4121
+    ],
+    [
+     0.4935,
+     0.4219,
+     0.5326,
+     0.499
+    ],
+    [
+     0.5384,
+     0.4219,
+     0.5768,
+     0.499
+    ],
+    [
+     0.5827,
+     0.4219,
+     0.6159,
+     0.499
+    ]
+   ],
+   "order": "row-major 3x2",
+   "note": "six frames in one transparent layer"
+  },
+  "shelf": {
+   "file": "s4/home/wall/wall_shelf_penthouse.webp",
+   "spritePx": [
+    234,
+    27
+   ],
+   "spriteOriginPlate": [
+    0.2125,
+    0.5686
+   ],
+   "note": "small floating wall shelf; its LED glow stays in the plate"
+  }
+ }
+}
