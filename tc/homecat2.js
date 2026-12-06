@@ -112,9 +112,12 @@
   ['cr_extra', 'Card Room extras', 'cr_extra', 'cardroom', 'cardroom.zone', [
     'cx_fridge|Beer fridge|0|2|S|s', 'cx_heater|Bar heater|0|1|S|s', 'cx_cart|Drinks trolley|2|2|P|s', 'cx_globe|Antique globe|3|3|L|s', 'cx_fire|Wood burner|3|3|L|s', 'cx_bar|Mini bar|3|3|P|s', 'cx_plant|Statement plant|2|2|*|s', 'cx_rack|Cue and dart rack|2|2|*|s', 'cx_tv|Match highlights screen|4|3|*|s', 'cx_juke|Jukebox|4|3|S|s', 'cx_stag|Stag bust|5|3|L|s']],
   ];
+  /* explicit tint colour: 'r,g,b' (three whole numbers 0-255) on a tint row and ONLY there; anything else is recorded in BAD and the row draws no tint (a test fails on any entry) */
+  const BAD = [];
+  const okRgb = (t, r) => { if (r !== 't') { if (t) BAD.push('rgb on non-tint ' + t); return null; } const v = String(t || '').split(',').map(x => (/^\d{1,3}$/.test(x.trim()) ? +x : NaN)); if (v.length === 3 && v.every(x => x >= 0 && x <= 255)) return v; BAD.push('bad tint rgb ' + t); return null; };
   const HOMES = { S: 'shed', P: 'penthouse', L: 'lodge' };
   const CATS = D.map(([cat, n, slot, area, anchor, lines]) => ({ cat: 'x_' + cat, n, slot, area, anchor, items: lines.map(l => { const [id, name, stage, size, h, r, rg] = l.split('|'); const s = +stage, z = +size;
-    return { id, name, stage: s, size: z, homes: h === '*' ? ['shed', 'penthouse', 'lodge'] : h.split('').map(c => HOMES[c]), render: r, rgb: rg ? rg.split(',').map(Number) : null, price: price(s, z) }; }) }));
-  const API = { BAND, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
+    return { id, name, stage: s, size: z, homes: h === '*' ? ['shed', 'penthouse', 'lodge'] : h.split('').map(c => HOMES[c]), render: r, rgb: okRgb(rg, r), price: price(s, z) }; }) }));
+  const API = { BAND, BAD, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_HOMECAT2 = API;
 })(typeof window !== 'undefined' ? window : globalThis);

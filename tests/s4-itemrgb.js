@@ -1,13 +1,135 @@
-// Tint colours are explicit per item id (not derived from the name): every tint row carries r,g,b, and the 115 colours are pinned. Node only.
-const path = require('path'), crypto = require('crypto'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
+// Tint colours are explicit per item id (never read from the name). Node only.
+const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const C2 = require(path.join(dir, 'tc/homecat2.js')), HI = require(path.join(dir, 'tc/homeitems.js'));
+/* the 115 tint colours as of 7 Dec, one per id, so a failure names the item that changed */
+const FIX = {
+  bn_black: [38, 38, 42],
+  bn_canvas: [168, 132, 96],
+  bn_card: [150, 106, 66],
+  bn_croc: [168, 132, 96],
+  bn_gold: [200, 160, 78],
+  bn_green: [58, 96, 70],
+  bn_leather: [168, 132, 96],
+  bn_ring: [120, 116, 108],
+  bn_tui: [46, 78, 140],
+  bn_white: [226, 222, 214],
+  cf_black: [38, 38, 42],
+  cf_brass: [200, 160, 78],
+  cf_clip: [120, 116, 108],
+  cf_cork: [150, 106, 66],
+  cf_gilt: [200, 160, 78],
+  cf_oak: [150, 106, 66],
+  cf_pin: [150, 106, 66],
+  cf_walnut: [150, 106, 66],
+  cf_white: [226, 222, 214],
+  cg_carpet: [120, 116, 108],
+  cg_conc: [92, 98, 104],
+  cg_herr: [150, 106, 66],
+  cg_lino: [120, 116, 108],
+  cg_marble: [226, 222, 214],
+  cg_oak: [150, 106, 66],
+  cg_rimu: [150, 106, 66],
+  cg_slab: [120, 116, 108],
+  cg_slate: [92, 98, 104],
+  cg_tartan: [138, 48, 42],
+  cu_beer: [120, 116, 108],
+  cu_geo: [120, 116, 108],
+  cu_mat: [120, 116, 108],
+  cu_pers: [168, 132, 96],
+  cu_stripe: [120, 116, 108],
+  cw_book: [120, 116, 108],
+  cw_char: [38, 38, 42],
+  cw_green: [58, 96, 70],
+  cw_grey: [92, 98, 104],
+  cw_iron: [38, 38, 42],
+  cw_noir: [38, 38, 42],
+  cw_oak: [150, 106, 66],
+  cw_ply: [226, 222, 214],
+  cw_suede: [168, 132, 96],
+  cw_tui: [46, 78, 140],
+  cw_wain: [120, 116, 108],
+  fl_black: [38, 38, 42],
+  fl_carpet: [120, 116, 108],
+  fl_checker: [38, 38, 42],
+  fl_concrete: [92, 98, 104],
+  fl_flag: [120, 116, 108],
+  fl_herring: [150, 106, 66],
+  fl_lino: [120, 116, 108],
+  fl_marble: [226, 222, 214],
+  fl_oakp: [226, 222, 214],
+  fl_oakw: [150, 106, 66],
+  fl_ply: [150, 106, 66],
+  fl_rimu: [150, 106, 66],
+  fl_slab: [92, 98, 104],
+  fl_slate: [92, 98, 104],
+  fl_tartan: [138, 48, 42],
+  oc_alu: [92, 98, 104],
+  oc_chalk: [190, 190, 184],
+  oc_flag: [120, 116, 108],
+  oc_inlay: [150, 106, 66],
+  oc_oak: [150, 106, 66],
+  oc_paint: [138, 48, 42],
+  oc_ply: [150, 106, 66],
+  oc_slate: [92, 98, 104],
+  ru_beer: [120, 116, 108],
+  ru_geo: [38, 38, 42],
+  ru_oche: [38, 38, 42],
+  ru_persian: [168, 132, 96],
+  ru_silk: [168, 132, 96],
+  ru_slim: [52, 48, 44],
+  ru_tartan: [138, 48, 42],
+  ru_tour: [138, 48, 42],
+  ru_tui: [46, 78, 140],
+  rw_oak: [150, 106, 66],
+  rw_slim: [38, 38, 42],
+  rw_tape: [190, 190, 184],
+  tb_brick: [138, 48, 42],
+  tb_cork: [168, 132, 96],
+  tb_felt: [58, 96, 70],
+  tb_gold: [200, 160, 78],
+  tb_mirror: [92, 98, 104],
+  tb_navy: [46, 78, 140],
+  tb_ply: [226, 222, 214],
+  tb_royal: [138, 48, 42],
+  tb_silk: [38, 38, 42],
+  tb_stone: [120, 116, 108],
+  tb_tartan: [138, 48, 42],
+  tb_timber: [150, 106, 66],
+  tm_ledge: [120, 116, 108],
+  tp_black: [38, 38, 42],
+  tp_brass: [200, 160, 78],
+  tp_burl: [150, 106, 66],
+  tp_chalk: [92, 98, 104],
+  tp_enamel: [190, 190, 184],
+  tp_gold: [200, 160, 78],
+  tp_silver: [190, 192, 198],
+  tp_tape: [190, 190, 184],
+  tw_marble: [38, 38, 42],
+  tw_timber: [150, 106, 66],
+  wl_brick: [226, 222, 214],
+  wl_char: [38, 38, 42],
+  wl_green: [58, 96, 70],
+  wl_iron: [38, 38, 42],
+  wl_oak: [150, 106, 66],
+  wl_ply: [226, 222, 214],
+  wl_slate: [92, 98, 104],
+  wl_suede: [168, 132, 96],
+  wl_tartan: [138, 48, 42],
+  wl_tui: [46, 78, 140],
+  wl_wains: [120, 116, 108],
+  wn_none: [120, 116, 108]
+};
 const all = []; C2.CATS.forEach(c => c.items.forEach(i => all.push(i)));
 const tints = all.filter(i => i.render === 't');
-if (tints.length !== 115) f.push('tint rows: want 115 got ' + tints.length);
-tints.forEach(i => { if (!Array.isArray(i.rgb) || i.rgb.length !== 3 || i.rgb.some(v => !Number.isInteger(v) || v < 0 || v > 255)) f.push(i.id + ' has no explicit r,g,b'); });
+if (tints.length !== Object.keys(FIX).length) f.push('tint rows: want ' + Object.keys(FIX).length + ' got ' + tints.length);
+if (C2.BAD.length) f.push('parse rejected: ' + C2.BAD.join('; '));
+tints.forEach(i => { const w = FIX[i.id]; if (!w) { f.push(i.id + ' is a new tint row, add it to the fixture on purpose'); return; } if (JSON.stringify(i.rgb) !== JSON.stringify(w)) f.push(i.id + ' row colour ' + JSON.stringify(i.rgb) + ' want ' + JSON.stringify(w)); if (JSON.stringify(HI.BY[i.id].rgb) !== JSON.stringify(w)) f.push(i.id + ' shop colour ' + JSON.stringify(HI.BY[i.id].rgb) + ' want ' + JSON.stringify(w)); });
 all.filter(i => i.render !== 't' && i.rgb).forEach(i => f.push(i.id + ' is not a tint but carries rgb'));
-const o = {}; tints.map(i => i.id).sort().forEach(id => { o[id] = HI.BY[id].rgb; });
-const h = crypto.createHash('sha1').update(JSON.stringify(o)).digest('hex'); if (h !== 'dfc682ef61a91e5b150cea482d04ffb30af20e7d') f.push('a tint colour changed (hash ' + h + ')');
-tints.forEach(i => { if (JSON.stringify(HI.BY[i.id].rgb) !== JSON.stringify(i.rgb)) f.push(i.id + ' shop colour differs from its row'); });
-const src = require('fs').readFileSync(path.join(dir, 'tc/homeitems.js'), 'utf8'); if (!/i\.rgb \|\| toneOf\(i\.name\)/.test(src)) f.push('homeitems must prefer the explicit row colour');
+/* rename independence: the shop never reads a name to pick a colour */
+const src = fs.readFileSync(path.join(dir, 'tc/homeitems.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+if (/toneOf|TONE\b/.test(src)) f.push('homeitems must not derive a colour from a name');
+const probe = JSON.parse(JSON.stringify(tints[0])); probe.name = 'Totally different words'; if (JSON.stringify(HI.BY[probe.id].rgb) !== JSON.stringify(FIX[probe.id])) f.push('rename moved a colour');
+/* export parity */
+const J = JSON.parse(fs.readFileSync(path.join(dir, 'docs/home-catalogue2.json'), 'utf8')); const ex = {}; J.cats.forEach(c => c.items.forEach(i => { ex[i.id] = i.rgb; }));
+tints.forEach(i => { if (JSON.stringify(ex[i.id]) !== JSON.stringify(i.rgb)) f.push(i.id + ' export differs (run node tools/export-homecat2.js)'); });
 if (f.length) { console.log('s4-itemrgb FAIL\n' + f.map(x => ' - ' + x).join('\n')); process.exit(1); } console.log('s4-itemrgb PASS');

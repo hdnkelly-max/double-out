@@ -89,12 +89,9 @@
      room pick); with no alt (the old ladder rooms) none of them show, so the old rooms are exactly as they were. All start with art: false. */
   const X2 = (() => { try { return root.TOPS_HOMECAT2 || (typeof require === 'function' ? require('./homecat2.js') : null); } catch (e) { return null; } })();
   const XT = {};
-  const TONE = [[/rubber/, [52, 48, 44]], [/royal red/, [138, 48, 42]], [/silver/, [190, 192, 198]], [/black|noir|onyx|graphite|charcoal|iron|steel|precision/, [38, 38, 42]], [/slate|concrete|grey|smoked|alu|mirror/, [92, 98, 104]], [/marble|white|pale|lime|gallery|sheer/, [226, 222, 214]], [/oak|rimu|rātā|walnut|timber|pine|ply|plank|board|crate|rafter|beam|parquet|herring|burl|wood/, [150, 106, 66]],
-    [/tui|navy|royal|blue|sky|ocean/, [46, 78, 140]], [/green|baize|felt|forest|sage|fern/, [58, 96, 70]], [/red|tavern|tour|tartan|velvet|brick|terra|pub carpet/, [138, 48, 42]], [/gold|brass|gilt|copper|amber/, [200, 160, 78]], [/cork|jute|hide|leather|suede|canvas|cow|persian|wool|silk/, [168, 132, 96]], [/tape|chalk|enamel|tin/, [190, 190, 184]]];
-  const toneOf = n => { const k = String(n).toLowerCase(); for (const [re, rgb] of TONE) if (re.test(k)) return rgb; return [120, 116, 108]; };
   // a slot the old catalogue already has (rug, oche, surround, cards) keeps its own included default; a new slot gets 'the room's own'
   if (X2) { const have = new Set(CATS.map(C => C.slot)); X2.CATS.forEach(C => { const shared = have.has(C.slot); have.add(C.slot);
-    CATS.push({ cat: C.cat, n: C.n, slot: C.slot, area: C.area, anchor: C.anchor, items: (shared ? [] : [[C.slot + '_own', 'The room’s own', 0, 0]]).concat(C.items.map(i => { XT[i.id] = { homes: i.homes, render: i.render, size: i.size, area: C.area, anchor: C.anchor, rgb: i.render === 't' ? (i.rgb || toneOf(i.name)) : null }; return shared ? [i.id, i.name, i.price, i.stage, false, 'x2'] : [i.id, i.name, i.price, i.stage]; })) }); }); }
+    CATS.push({ cat: C.cat, n: C.n, slot: C.slot, area: C.area, anchor: C.anchor, items: (shared ? [] : [[C.slot + '_own', 'The room’s own', 0, 0]]).concat(C.items.map(i => { XT[i.id] = { homes: i.homes, render: i.render, size: i.size, area: C.area, anchor: C.anchor, rgb: i.render === 't' ? i.rgb : null }; return shared ? [i.id, i.name, i.price, i.stage, false, 'x2'] : [i.id, i.name, i.price, i.stage]; })) }); }); }
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
      [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
      the name (Producer 30 Nov: use the art's name). Paints are colours from Director's slots.json, drawn with Director's wall shader. */
