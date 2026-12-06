@@ -154,12 +154,12 @@
   "bar_led_toe": {
    "file": "s4/home/items/bar_led_toe_penthouse.webp",
    "spritePx": [
-    415,
-    97
+    473,
+    139
    ],
    "spriteOriginPlate": [
-    0.2038,
-    0.644
+    0.1667,
+    0.6315
    ],
    "floorCorners": {
     "farLeft": [
