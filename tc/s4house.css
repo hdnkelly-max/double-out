@@ -180,3 +180,13 @@
   #rbApp.s4hh-on .s4hh-tn{grid-column:2;grid-row:2}
   #rbApp.s4hh-on #rbTabs{max-width:520px;margin-left:auto;margin-right:auto}
 }
+
+/* CUSTOMISE · SHELF SLOTS: what the wall holds now and what the next style adds */
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.06)}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd b{font:400 20px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f1f2f4}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .hd span{font:700 12px/1.2 Inter,system-ui,sans-serif;color:#e9c46a}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots{display:flex;gap:5px}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i.on{background:#e9c46a}
+#rbApp .s4hh-sh.s4hs-sh .nh-shelf small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}

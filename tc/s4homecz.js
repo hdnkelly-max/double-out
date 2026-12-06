@@ -12,8 +12,8 @@
   const on = () => !!homeId();
   const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
-    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight']]]];
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && x.enabled !== false && x.area === 'room' && (x.homes || []).includes(id) && (x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]]];
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot)))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
   const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
@@ -26,13 +26,21 @@
   }
   const ownSw = `<i class="sw stock"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg></i>`;
   const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
-    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.' };
+    tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.', tro_style: 'A new shelf style holds more trophies on the wall.' };
+  /* the shelf upgrade adds slots (Hayden 6 Dec, doc 121/123): say what the wall holds now and what the next style adds. The numbers are Career's pure ladder, the count is Engine's shelfUps. */
+  function shelfBar() {
+    try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
+      const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
+      const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>Wall shelf: ${now} trophies</b><span>${nx > now ? `Next style holds ${nx}` : `Full house, ${max} is the most`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Your newest ${now} stand on the wall. The rest stay in the cabinet. Each shelf style you own adds slots.</small></div>`; } catch (e) { return ''; }
+  }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
     const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
     const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
     return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      ${S.slot === 'tro_style' ? shelfBar() : ''}
       <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
       <div class="hs-ac">${c.action()}</div>`;
   }
