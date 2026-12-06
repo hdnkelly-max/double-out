@@ -25,6 +25,8 @@ env:
   TEST_SECS: "checkouts.js:1 asset-refs.js:1 regress.js:180 s3-welcome.js:28 s3-screens.js:230 s3-match.js:95 s3-creator.js:165 reset-b.js:300 reset-b1.js:200 reset-b2.js:170 reset-a1.js:160 reset-a2.js:160 reset-c1.js:150 reset-c2.js:160 reset-c3.js:160 reset-a.js:300 reset-c.js:390"
   FAST: "checkouts.js regress.js asset-refs.js s3-welcome.js s3-screens.js s3-match.js s3-creator.js reset-a1.js reset-a2.js reset-b1.js reset-b2.js reset-c1.js reset-c2.js reset-c3.js"
   SHARDS: 12
+  # known flakes that get ONE automatic retry (see the run step). Keep this list short and dated.
+  RETRY_ONCE: "reset-b1.js regress.js"
 jobs:
   pick:
     runs-on: ubuntu-latest
@@ -95,7 +97,17 @@ jobs:
             esac
             n=$((n+1)); s=$(date +%s)
             timeout 600 node "tests/$t" $args > "out_$t.log" 2>&1; rc=$?
-            last=$(grep -v '^\s*$' "out_$t.log" | tail -1 | cut -c1-160)
+            # DQ 6 Dec (Producer 13:13): ONE retry, only for the known flakes in RETRY_ONCE. Both trace to Tripo's player model
+            # missing the game's 6 s figure wait / regress's 200 s match budget on CI's software renderer, not to a code change.
+            # The first failure stays visible (warning + its log kept). Remove a test from the list once Engine's fix lands.
+            note=""
+            if [ $rc != 0 ] && echo " $RETRY_ONCE " | grep -q " $t "; then
+              cp "out_$t.log" "out_$t.first.log"
+              echo "::warning title=flaky retry::$t failed once (rc $rc: $(grep -v '^\s*$' "out_$t.log" | tail -1 | cut -c1-200)); retrying once"
+              timeout 600 node "tests/$t" $args > "out_$t.log" 2>&1; rc=$?
+              note="[passed on retry; first run failed] "
+            fi
+            last="$note$(grep -v '^\s*$' "out_$t.log" | tail -1 | cut -c1-160)"
             if [ $rc = 0 ]; then pass=$((pass+1)); r=PASS; else r="FAIL($rc)"; failed="$failed $t"; fi
             printf '%-16s %-8s %4ss  %s\n' "${t%.js}" "$r" "$(( $(date +%s)-s ))" "$last" | tee -a ci.log
           done
