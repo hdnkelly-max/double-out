@@ -94,7 +94,7 @@
   const toneOf = n => { const k = String(n).toLowerCase(); for (const [re, rgb] of TONE) if (re.test(k)) return rgb; return [120, 116, 108]; };
   // a slot the old catalogue already has (rug, oche, surround, cards) keeps its own included default; a new slot gets 'the room's own'
   if (X2) { const have = new Set(CATS.map(C => C.slot)); X2.CATS.forEach(C => { const shared = have.has(C.slot); have.add(C.slot);
-    CATS.push({ cat: C.cat, n: C.n, slot: C.slot, area: C.area, anchor: C.anchor, items: (shared ? [] : [[C.slot + '_own', 'The room’s own', 0, 0]]).concat(C.items.map(i => { XT[i.id] = { homes: i.homes, render: i.render, size: i.size, area: C.area, anchor: C.anchor, rgb: i.render === 't' ? toneOf(i.name) : null }; return shared ? [i.id, i.name, i.price, i.stage, false, 'x2'] : [i.id, i.name, i.price, i.stage]; })) }); }); }
+    CATS.push({ cat: C.cat, n: C.n, slot: C.slot, area: C.area, anchor: C.anchor, items: (shared ? [] : [[C.slot + '_own', 'The room’s own', 0, 0]]).concat(C.items.map(i => { XT[i.id] = { homes: i.homes, render: i.render, size: i.size, area: C.area, anchor: C.anchor, rgb: i.render === 't' ? (i.rgb || toneOf(i.name)) : null }; return shared ? [i.id, i.name, i.price, i.stage, false, 'x2'] : [i.id, i.name, i.price, i.stage]; })) }); }); }
   /* Director's drawn overlays (dir-s4-art s4/house/slots/library.json, as Engine ships them to s3/town/art/home/slots): catalogue id ->
      [library id, the art's name (null: ours fits it)]. The id stays ours (it's in saves); the art decides the look and, where it differs,
      the name (Producer 30 Nov: use the art's name). Paints are colours from Director's slots.json, drawn with Director's wall shader. */
