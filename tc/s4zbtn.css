@@ -55,3 +55,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block
 #rbApp .s4hh-cr{border:1.5px solid #8a8d94!important;color:var(--bt-t1)!important;box-shadow:none!important;border-radius:8px}
 #title.s4r .s4r-mmRun::before{display:none}
 #title.s4r .s4r-mmRun{background:linear-gradient(#17181c,#0b0b0d)!important}
+/* doc 17: tighter header (64px, content centred) and hotspot labels off on short rooms so the four dots never collide */
+html.menu2 #rbApp .rb-hd{height:64px;min-height:64px;padding-top:0;padding-bottom:0;align-items:center}
+@media (max-height:760px){#rbApp .s4hh-mk .tg{display:none}}
+#rbApp .s4hh-mk.s4hh-phone .tg{left:0;right:auto;top:calc(100% - 2px);transform:none}
