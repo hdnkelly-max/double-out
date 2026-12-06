@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796546088585";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796548797225";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15879,7 +15879,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.66';
+window.TOPS_VER='5.67';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -34093,7 +34093,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
      figure (h .56 of the plate, was .40), feet centred on the strip. 'throw' is the default frame, 'release' (arm out) is there for a later idle swap (QA: __s4homePose = 'release').
      If the webp fails to load the old still (V.homeShot) draws as before. Not graded per room: it is lit once to match all three plates. */
   const HC_PAD = .05, HCF = new Map(), HC_FEET = { throw: .4794, release: .3605, relaxed: .5 };   /* feet centre as a share of the still's width (tools/town/home_char/bake.py) */
-  const HC_AT = { penthouse: { x: .42, y: .913, h: .56 }, shed: { x: .5, y: .9315, h: .56 }, lodge: { x: .4, y: .8585, h: .56 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
+  const HC_AT = { penthouse: { x: .27, y: .913, h: .42 }, shed: { x: .265, y: .9315, h: .42 }, lodge: { x: .27, y: .8585, h: .42 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
   function tripoFig() { /* doc 17 (6 Dec): the home pose is a relaxed three-quarter front stand with the dart low, no throw; one frame per Tripo player; the throw still stays as the fallback and for QA (__s4homePose = 'throw'|'release') */
     const q = window.__s4homePose, who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })();
     if (q === 'release' || q === 'throw') return tripoPose(q);
@@ -39775,5 +39775,11 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block
 /* doc 17: tighter header (64px, content centred) and hotspot labels off on short rooms so the four dots never collide */
 html.menu2 #rbApp .rb-hd{height:64px;min-height:64px;padding-top:0;padding-bottom:0;align-items:center}
 @media (max-height:760px){#rbApp .s4hh-mk.s4hh-board .tg,#rbApp .s4hh-mk.s4hh-phone .tg{display:none}#rbApp .s4hh-mk .tg{font-size:10px}}
-#rbApp .s4hh-mk.s4hh-phone .tg{left:0;right:auto;top:calc(100% - 2px);transform:none}
+#rbApp .s4hh-mk.s4hh-phone .tg{left:0;right:auto;top:auto;bottom:calc(100% - 2px);transform:none}
+
+/* Customise open (any tab, any preview): the player is out of the picture so every board, rug and surround preview is unobstructed */
+html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!important;transition:opacity .2s,visibility 0s .2s}
+/* ChatGPT verdict (6 Dec, Home clear of board): Cards and Trophies labels sit under their icon, right-aligned, so they never run off the room's right edge; a tight contact shadow under the player's shoes */
+@media (min-height:761px){#rbApp .s4hh-mk.s4hh-cards .tg,#rbApp .s4hh-mk.s4hh-shelf .tg{left:auto;right:0;top:calc(100% + 2px);transform:none}}
+#rbApp .s4hh-room.in .s4hh-me.hp{filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.5))}
 </style>
