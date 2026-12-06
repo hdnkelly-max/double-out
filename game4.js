@@ -2884,8 +2884,8 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  let s3Loop=0;
  function s3SwapLive(){if(typeof S==='undefined'||!S)return;const S0=S,t0=Date.now();const id=++s3Loop;/* one loop at a time: a newer call replaces an older one */const tryNow=()=>{if(id!==s3Loop||typeof S==='undefined'||!S||S!==S0||S.done)return;let busy=false;try{busy=!!(window.V&&V.walking&&V.walking());const it=document.getElementById('intro');busy=busy||!!(it&&it.classList.contains('show'));}catch(e){}
    const needO=!!(lastOpp&&!s3Ok(opp,false)),needM=!!(lastMe&&(!s3Ok(me,true)||!s3Ok(fpFig,true)));if(!needO&&!needM)return;
-   if(!busy){if(needO&&S.cur===0&&S.view!==1){setOpponentLook(lastOpp[0],lastOpp[1],lastOpp[2]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'opp',ms:Date.now()-t0});}catch(e){}}
-    if(needM&&S.cur===1){setPlayerLook(lastMe[0],lastMe[1],lastMe[2],lastMe[3]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'me',ms:Date.now()-t0});}catch(e){}}}
+   if(!busy){const SW=S0.__s3n||(S0.__s3n={opp:0,me:0});/* ChatGPT 6 Dec: circuit breaker, three rebuilds per figure per match, then the loop leaves it alone */if(needO&&SW.opp<3&&S.cur===0&&S.view!==1){SW.opp++;setOpponentLook(lastOpp[0],lastOpp[1],lastOpp[2]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'opp',ms:Date.now()-t0});}catch(e){}}
+    if(needM&&SW.me<3&&S.cur===1){SW.me++;setPlayerLook(lastMe[0],lastMe[1],lastMe[2],lastMe[3]);try{window.TOPS_LOG&&TOPS_LOG.log('s3_swap',{who:'me',ms:Date.now()-t0});}catch(e){}}}
    if(Date.now()-t0<180000&&((lastOpp&&!s3Ok(opp,false))||(lastMe&&(!s3Ok(me,true)||!s3Ok(fpFig,true)))))setTimeout(tryNow,300);};tryNow();}
  window.TOPS_S3SWAP=()=>s3SwapLive();
  function swapOppStand(key){if(window.TOPS_S3FLAG)return false;if(!opp||!opp.userData||!opp.userData.stand||opp.userData.ck!==key||!lastOpp)return false;const L=lastOpp,S0=typeof S!=='undefined'?S:null;const t0=Date.now();
