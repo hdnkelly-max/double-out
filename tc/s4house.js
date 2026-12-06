@@ -115,10 +115,14 @@
      soft contact shadow baked in a 5% pad under the feet, same pad convention as the old still). He stands on the oche strip under the board (home_new.json anchors.oche), 1.4x the old
      figure (h .56 of the plate, was .40), feet centred on the strip. 'throw' is the default frame, 'release' (arm out) is there for a later idle swap (QA: __s4homePose = 'release').
      If the webp fails to load the old still (V.homeShot) draws as before. Not graded per room: it is lit once to match all three plates. */
-  const HC_PAD = .05, HCF = new Map(), HC_FEET = { throw: .4794, release: .3605 };   /* feet centre as a share of the still's width (tools/town/home_char/bake.py) */
-  const HC_AT = { penthouse: { x: .31, y: .913, h: .56 }, shed: { x: .385, y: .9315, h: .56 }, lodge: { x: .29, y: .8585, h: .56 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
-  function tripoFig() { const pose = window.__s4homePose === 'release' ? 'release' : 'throw'; if (HCF.has(pose)) return HCF.get(pose);
-    const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 8 && im.naturalHeight > 8 ? { src: im.src, ar: im.naturalWidth / (im.naturalHeight / (1 + HC_PAD)), pad: HC_PAD, pose: 'tripo-' + pose, hc: true, feet: HC_FEET[pose] } : null); im.onerror = () => res(null);
+  const HC_PAD = .05, HCF = new Map(), HC_FEET = { throw: .4794, release: .3605, relaxed: .5 };   /* feet centre as a share of the still's width (tools/town/home_char/bake.py) */
+  const HC_AT = { penthouse: { x: .42, y: .913, h: .56 }, shed: { x: .5, y: .9315, h: .56 }, lodge: { x: .4, y: .8585, h: .56 } };   /* feet x, y on the oche strip, figure height: fractions of the plate */
+  function tripoFig() { /* doc 17 (6 Dec): the home pose is a relaxed three-quarter front stand with the dart low, no throw; one frame per Tripo player; the throw still stays as the fallback and for QA (__s4homePose = 'throw'|'release') */
+    const q = window.__s4homePose, who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })();
+    if (q === 'release' || q === 'throw') return tripoPose(q);
+    return tripoPose('relaxed_' + who).then(o => o || tripoPose('throw')); }
+  function tripoPose(pose) { if (HCF.has(pose)) return HCF.get(pose);
+    const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth > 8 && im.naturalHeight > 8 ? { src: im.src, ar: im.naturalWidth / (im.naturalHeight / (1 + HC_PAD)), pad: HC_PAD, pose: 'tripo-' + pose, hc: true, feet: HC_FEET[pose.split('_')[0]] } : null); im.onerror = () => res(null);
       try { im.src = asset('s3/town/art/home/home_char_' + pose + '.webp'); } catch (e) { res(null); } });
     HCF.set(pose, pr); pr.then(o => { if (!o) HCF.delete(pose); }); return pr; }
   function homeFig(tier, inside) { if (inside && nhId()) return tripoFig().then(o => o || homeFigOld(tier, inside)); return homeFigOld(tier, inside); }

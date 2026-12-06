@@ -6,9 +6,10 @@ from PIL import Image, ImageFilter, ImageDraw
 rd = sys.argv[1] if len(sys.argv) > 1 else 'tools/town/home_char/out'; d = sys.argv[2] if len(sys.argv) > 2 else 's3/town/art/home'
 FIG_H, PAD, Q = 760, .05, int(os.environ.get('HC_Q', 84))
 meta = {}
-for pose in ('throw', 'release'):
-    src = os.path.join(rd, f'home_char_{pose}_raw.png')
-    if not os.path.exists(src): continue
+import glob, re
+files = sorted(glob.glob(os.path.join(rd, 'home_char_*_raw.png')))
+for src in files:
+    nm = re.match(r'home_char_(.+)_raw\.png', os.path.basename(src)).group(1); pose = nm
     im = Image.open(src).convert('RGBA'); bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox(); im = im.crop(bb)
     k = FIG_H / im.height; im = im.resize((round(im.width * k), FIG_H), Image.LANCZOS)
     # feet centre = middle of the lowest 4% of opaque pixels
@@ -19,7 +20,11 @@ for pose in ('throw', 'release'):
     g.ellipse((cx - fw * .62, cy - FIG_H * .02, cx + fw * .62, cy + FIG_H * .026), fill=(12, 7, 4, 150)); g.ellipse((cx - fw * .38, cy - FIG_H * .01, cx + fw * .38, cy + FIG_H * .014), fill=(12, 7, 4, 200))
     sh = sh.filter(ImageFilter.GaussianBlur(FIG_H * .008)); out.alpha_composite(sh); out.alpha_composite(im, (shift, 0))
     # crop the side margin we do not use
-    ab = out.getchannel('A').getbbox(); out = out.crop((ab[0], 0, ab[2], H)); fxc = cx - ab[0]
+    ab = out.getchannel('A').getbbox()
+    if nm.split('_')[0] in ('relaxed', 'walkon'):   # centred frames: feet centre in the middle of the file, so the engine can plant them by one number (.5)
+        half = max(cx - ab[0], ab[2] - cx); out = out.crop((0, 0, W, H)); canvas = Image.new('RGBA', (int(2 * half) + 2, H), (0, 0, 0, 0)); canvas.paste(out, (int(half - cx) + 1, 0), out); out = canvas; fxc = out.width / 2
+    else:
+        out = out.crop((ab[0], 0, ab[2], H)); fxc = cx - ab[0]
     o = os.path.join(d, f'home_char_{pose}.webp'); out.save(o, 'WEBP', quality=Q, method=6)
     meta[pose] = {'file': f'home_char_{pose}.webp', 'w': out.width, 'h': FIG_H, 'pad': round(pad / FIG_H, 4), 'ar': round(out.width / FIG_H, 4), 'feet_x': round(fxc / out.width, 4), 'bytes': os.path.getsize(o)}
     print(pose, meta[pose])
