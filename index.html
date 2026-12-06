@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796526324862";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796529150501";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15867,7 +15867,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.57';
+window.TOPS_VER='5.58';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17058,7 +17058,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
  if(!el){if(!on){document.body.classList.remove('spectating');return;}el=document.createElement('div');el.id='liveCam';el.innerHTML='<i></i><b>LIVE</b><span></span><em></em>';pa.appendChild(el);}
  if(on){const p=S.p[S.cur];const nm=String(p.disp||p.name||'Mate');el.querySelector('span').textContent=nm+(nm.endsWith('s')?"' throw":"'s throw");el.querySelector('em').textContent=p.score!=null?p.score+' left':'';}
  el.classList.toggle('on',!!on);document.body.classList.toggle('spectating',!!on);}catch(e){}},300);})();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style id="v10-cup">
 /* ===== v1.33 cup night ===== */
 #cupBox{margin:0 0 14px;border:1px solid #34423d;border-radius:12px;background:linear-gradient(180deg,rgba(217,173,82,.08),rgba(0,0,0,0) 40%),#121a19;padding:14px}
@@ -17127,7 +17127,7 @@ body.fx-jolt canvas{animation:fxJolt .45s cubic-bezier(.2,.8,.3,1) both}
   const go=$('cupGo');if(go)go.onclick=startTie;const en=$('cupEnd');if(en)en.onclick=()=>{if(!c.champ&&!confirm('End the cup? The bracket will be cleared.'))return;NET.cup=null;try{netSend('cup',{cup:null});}catch(e){}renderLobby();};}
  window.TOPS_cup={build,advance,nextTie,record,paint};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <style id="v10-season">
 /* ===== v1.47 season board ===== */
 #sbBox{display:block!important;grid-column:1/-1;width:100%}
@@ -24543,7 +24543,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.69)</script>
+</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
@@ -25579,7 +25579,7 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     _snap: snap, _seen: seenGet
   };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.71)</script>
 <style>/* generated by rb/gen-lime.js · old lime accents → v9.1 colours (html.rb-on only) */
 html.rb-on #hub.c3 .ttbl tr.you td,html.rb-on #hub.c3 .tbl .you{background:rgba(215,35,45,.12)!important}
 html.rb-on #hub.c3 table.lt tr.you td{background:rgba(215,35,45,.12)!important}
@@ -30957,6 +30957,11 @@ body.s4m #s4bug{display:block}
     const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Have a throw', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
       if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
+    /* doc 18: the footer splits the account line (who you are) from the links (How to throw, Sign out with a confirm tap, Credits) */
+    try { const au = $id('tlAuth'), u = typeof save !== 'undefined' && save.cloudUser; if (au && u && au.querySelector('#tlOut')) { au.innerHTML = 'Signed in as <b>' + String(u.name || 'you').replace(/[<&]/g, '') + '</b>'; }
+      let so = foot.querySelector('.s4r-so'); if (u && !so) { so = document.createElement('button'); so.type = 'button'; so.className = 'tl-link s4r-so'; so.textContent = 'Sign out'; let tm = 0;
+        so.onclick = () => { if (so.dataset.arm) { clearTimeout(tm); delete so.dataset.arm; try { netSignOut(); } catch (e) {} return; } so.dataset.arm = '1'; so.textContent = 'Tap to confirm'; tm = setTimeout(() => { delete so.dataset.arm; so.textContent = 'Sign out'; }, 3500); };
+        const cr = $id('btnCredits'); foot.insertBefore(so, cr || null); } if (!u && so) so.remove(); } catch (e) {}
     const a = $id('tlAuth'); if (a) { const g = guest(), inl = $id('tlIn'); a.classList.toggle('s4r-guest', g);
       if (g && inl && a.contains(inl) && a.textContent.trim() !== 'Guest · sign in to save') { [...a.childNodes].forEach(n => { if (n !== inl) n.remove(); }); a.prepend('Guest · '); inl.textContent = 'sign in to save'; } }
   }
@@ -31490,7 +31495,7 @@ body.s4m #s4bug{display:block}
 
   window.TOPS_S4SET2 = { reshapeResult: () => { const a = $id('rbApp'); if (a) reshapeResult(a); }, creator: () => crShape(), tiers: () => tiersShape(document.querySelector('.tc-sheet.tc-tiers')) };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <style>/* S4 older screens, set 3 (Locker Cards, Binder, Locker Trophies, Cabinet), behind the S4 flag: only under classes tc/s4set3.js sets. */
 #rbApp .s4c3,#rbApp .s4t3,.tc-sheet.s4b3,.tc-sheet.s4k3{--z-card:#14161b;--z-card2:#1b1e24;--z-line:rgba(255,255,255,.08);--z-ink:#f2f2f2;--z-mut:#8f929a;--z-sub:#a3a6ad;--z-red:#e1262d;--z-gold:#e9c46a;
   --z-hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--z-hb:Inter,Barlow,system-ui,-apple-system,sans-serif}
@@ -31751,7 +31756,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     .observe(document.body, { childList: true });
   window.TOPS_S4SET3 = { onMain };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <style>/* S4 older screens, set 4 (Setup & gear, parts pages, New look, S4 welcome, Match loading), behind the S4 flag: only under classes tc/s4set4.js sets. */
 #rbApp .s4g{--g-card:#14161b;--g-card2:#1b1e24;--g-line:rgba(255,255,255,.08);--g-ink:#f2f2f2;--g-mut:#8f929a;--g-sub:#a3a6ad;--g-red:#e1262d;--g-blue:#9fd3ff;
   --g-hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--g-hb:Inter,Barlow,system-ui,-apple-system,sans-serif}
@@ -39647,3 +39652,61 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
   Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? cnt(s.bw) : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
 </script>
+<style>/* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
+   selected or achievement only, standard buttons are flat (no glow, bevel or gradient), radius 8, 44px minimum touch. Cinematic stays in the art. */
+:root{--bt-red:#e2232a;--bt-red-d:#bd1920;--bt-gold:#f2c14e;--bt-surf:#17181c;--bt-surf-p:#292b30;--bt-line:#484a50;--bt-card:#34363c;--bt-t1:#f4f4f5;--bt-t2:#b9bbc2;--bt-t3:#92959e}
+/* title */
+#title.s4r #btnContinue{height:64px;min-height:64px;padding:6px 14px;border-radius:8px;background:var(--bt-red)!important;box-shadow:none!important;border:0}
+#title.s4r #btnContinue,#title.s4r #btnContinue b{font-size:26px}
+#title.s4r #btnContinue .s4r-sub{color:#fff!important;font-size:12px;margin-top:2px}
+#title.s4r #btnContinue:not([hidden])~#btnNewCareer{height:44px;min-height:44px;border-radius:8px;background:var(--bt-surf)!important;border:1px solid var(--bt-line);font-size:20px!important;padding:0 10px}
+#title.s4r #btnNewCareer{border-radius:8px}
+#title.s4r .s4r-low{gap:8px}
+#title.s4r #mmTiles{gap:8px}
+#title.s4r .s4r-tile{height:104px!important;border-radius:8px!important;border:1px solid var(--bt-card)!important;box-shadow:none!important;padding:8px!important}
+#title.s4r .s4r-tile b{font-size:18px!important}
+#title.s4r .s4r-tile small{font-size:11px!important;min-height:2.6em}
+#title.s4r .s4r-mmRun{background:#0f1013!important}
+/* footer: account line on its own row, then How to throw / Sign out / Credits */
+#title.s4r .s4r-foot{flex-wrap:wrap;justify-content:space-between;row-gap:0;gap:0 8px}
+#title.s4r #tlAuth{order:1;flex:0 0 100%;text-align:center;min-height:24px;line-height:24px;font-size:12px!important;color:var(--bt-t2)!important}
+#title.s4r #btnLesson{order:2}#title.s4r .s4r-so{order:3;flex:1;text-align:center}#title.s4r #btnCredits{order:4}
+#title.s4r .s4r-foot .tl-link{min-height:44px;padding:0 4px;font-size:12px!important;color:var(--bt-t2)!important}
+#title.s4r #tlVer{font-size:10px!important;color:var(--bt-t3)!important}
+/* Home: label row carries a quiet Customise; the event card keeps the one red button; gold only on selected / trophy */
+#rbApp .s4hh .s4hh-strip{flex-wrap:nowrap;align-items:center}
+#rbApp .s4hh .s4hh-strip .rn{order:2;flex:0 0 auto;width:auto;min-width:44px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--bt-line);background:var(--bt-surf);color:var(--bt-t2);font-weight:700;box-shadow:none}
+#rbApp .s4hh .s4hh-strip .rn.can{border-color:var(--bt-line);color:var(--bt-t1)}
+#rbApp .s4hh .s4hh-strip .pr{order:1;flex:1 1 0}
+#rbApp .s4hh .s4hh-strip .pr b{font-size:20px;letter-spacing:.06em;color:var(--bt-t1)}
+/* hotspots: 34px visible circle in a 44px target, dark fill, grey ring, white icon, gold only on the trophy */
+#rbApp .s4hh-mk .gl{display:none}
+#rbApp .s4hh-mk .rg{left:5px;top:5px;width:34px;height:34px;background:rgba(21,22,26,.95);border:1.5px solid #8a8d94;color:#f4f4f5;box-shadow:none}
+#rbApp .s4hh-mk .rg svg{width:18px;height:18px}
+#rbApp .s4hh-mk.tap .rg{background:#34363c}
+#rbApp .s4hh-mk.s4hh-shelf .rg{color:var(--bt-gold)}
+#rbApp .s4hh-mk .dot{width:8px;height:8px;background:var(--bt-red)}
+#rbApp .s4hh-mk .tg{background:rgba(21,22,26,.92);color:var(--bt-t1);border-radius:8px}
+/* nav: flat, gold icon + label and a 30x3 gold line on the selected tab, no filled block */
+html.menu2 #rbApp.s4h .rb-tabs{background:#101114;border-top:1px solid var(--bt-card);box-shadow:none;gap:0;padding:4px 4px max(6px,env(safe-area-inset-bottom,0px))}
+html.menu2 #rbApp.s4h .rb-tabs button{color:var(--bt-t3);text-shadow:none;font-weight:500;letter-spacing:.04em;border-radius:8px;min-height:52px}
+html.menu2 #rbApp.s4h .rb-tabs button svg{filter:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--bt-gold);background:#24221b;text-shadow:none;box-shadow:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"] svg{filter:none}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block;content:"";position:absolute;left:calc(50% - 15px);right:auto;width:30px;top:-5px;bottom:auto;height:3px;border-radius:0 0 2px 2px;background:var(--bt-gold)}
+#title.s4r #btnContinue small,#title.s4r #btnContinue .s4r-sub{color:#fff!important;opacity:1!important}
+#title.s4r #btnContinue{background-image:none!important;border-bottom:0!important}
+#title.s4r .s4r-fan{top:6px;transform:translateX(-50%) scale(.78);transform-origin:50% 0}
+#rbApp .s4hh .s4hh-strip::after{display:none}
+#rbApp .s4hh .s4hh-strip .rn{order:3;flex:0 0 auto}
+#title.s4r #btnContinue .mm-next,#title.s4r #btnContinue .mm-next *{color:#fff!important}
+#title.s4r #btnContinue:not(#zz),#title.s4r #btnNewCareer:not(#zz){box-shadow:none!important}
+#title.s4r #btnContinue::before{display:none!important}
+#title.s4r #btnContinue::after{display:block!important;content:'\203A'!important;position:absolute!important;right:16px!important;left:auto!important;top:50%!important;bottom:auto!important;width:auto!important;height:auto!important;transform:translateY(-54%)!important;background:none!important;font:400 34px/1 Inter,system-ui,sans-serif!important;color:#fff!important;animation:none!important}
+/* ChatGPT 9/10 follow-ups: flat Play button, no gold on the Card Room pill, The Run card matches the other two */
+#rbApp .s4hh-go{box-shadow:none!important;background-image:none!important;border-radius:8px}
+#rbApp .s4hh-tn{box-shadow:none}
+#rbApp .s4hh-cr{border:1.5px solid #8a8d94!important;color:var(--bt-t1)!important;box-shadow:none!important;border-radius:8px}
+#title.s4r .s4r-mmRun::before{display:none}
+#title.s4r .s4r-mmRun{background:linear-gradient(#17181c,#0b0b0d)!important}
+</style>
