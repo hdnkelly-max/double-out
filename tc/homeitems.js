@@ -89,8 +89,8 @@
      room pick); with no alt (the old ladder rooms) none of them show, so the old rooms are exactly as they were. All start with art: false. */
   const X2 = (() => { try { return root.TOPS_HOMECAT2 || (typeof require === 'function' ? require('./homecat2.js') : null); } catch (e) { return null; } })();
   const XT = {};
-  const TONE = [[/black|noir|onyx|graphite|charcoal|iron|steel/, [38, 38, 42]], [/slate|concrete|grey|smoked|alu|mirror/, [92, 98, 104]], [/marble|white|pale|lime|gallery|sheer/, [226, 222, 214]], [/oak|rimu|rātā|walnut|timber|pine|ply|plank|board|crate|rafter|beam|parquet|herring|burl|wood/, [150, 106, 66]],
-    [/tui|navy|royal|blue|sky|ocean/, [46, 78, 140]], [/green|baize|felt|forest|sage|fern/, [58, 96, 70]], [/red|tavern|tour|tartan|velvet|brick|terra/, [138, 48, 42]], [/gold|brass|gilt|copper|amber/, [200, 160, 78]], [/cork|jute|hide|leather|suede|canvas|cow|persian|wool|silk/, [168, 132, 96]], [/tape|chalk|enamel|tin/, [190, 190, 184]]];
+  const TONE = [[/rubber/, [52, 48, 44]], [/royal red/, [138, 48, 42]], [/silver/, [190, 192, 198]], [/black|noir|onyx|graphite|charcoal|iron|steel|precision/, [38, 38, 42]], [/slate|concrete|grey|smoked|alu|mirror/, [92, 98, 104]], [/marble|white|pale|lime|gallery|sheer/, [226, 222, 214]], [/oak|rimu|rātā|walnut|timber|pine|ply|plank|board|crate|rafter|beam|parquet|herring|burl|wood/, [150, 106, 66]],
+    [/tui|navy|royal|blue|sky|ocean/, [46, 78, 140]], [/green|baize|felt|forest|sage|fern/, [58, 96, 70]], [/red|tavern|tour|tartan|velvet|brick|terra|pub carpet/, [138, 48, 42]], [/gold|brass|gilt|copper|amber/, [200, 160, 78]], [/cork|jute|hide|leather|suede|canvas|cow|persian|wool|silk/, [168, 132, 96]], [/tape|chalk|enamel|tin/, [190, 190, 184]]];
   const toneOf = n => { const k = String(n).toLowerCase(); for (const [re, rgb] of TONE) if (re.test(k)) return rgb; return [120, 116, 108]; };
   // a slot the old catalogue already has (rug, oche, surround, cards) keeps its own included default; a new slot gets 'the room's own'
   if (X2) { const have = new Set(CATS.map(C => C.slot)); X2.CATS.forEach(C => { const shared = have.has(C.slot); have.add(C.slot);
@@ -179,7 +179,7 @@
     if (o.owned) return { ok: true, kind: 'owned' };
     if (x.reward) return { ok: false, kind: 'reward', why: 'A reward: complete the Home Sweet Home card set' };
     if (x.comes) return { ok: false, kind: 'comes', stage: true, why: 'Comes with the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
-    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.shelfSlots && T.shelfSlots(o.ups + 1) <= T.shelfSlots(o.ups)) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: a style that adds no slot is not for sale (the same rule the sheet uses)
+    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.SHELF_LADDER && o.ups >= T.SHELF_LADDER.length - 1) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: the ladder has 6 purchasable steps (3,4,7,8,9,11 then 11 = the last is a prestige look); a 7th style is not for sale (the same rule the sheet uses)
     if (!o.newRooms && (x.minStage | 0) > (o.tier | 0)) return { ok: false, kind: 'stage', stage: true, why: 'Needs the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
     return { ok: true, kind: 'open' }; }
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };

@@ -190,3 +190,8 @@
 #rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
 #rbApp .s4hh-sh.s4hs-sh .nh-shelf .dots i.on{background:#e9c46a}
 #rbApp .s4hh-sh.s4hs-sh .nh-shelf small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}
+
+/* doc 17 Home hierarchy (draft): the event card is the main content, Customise second, the home name a small label; no Card Room pill (the Cards dot opens it) */
+#rbApp .s4hh-cr{display:none!important}
+#rbApp .s4hh-strip .pr b{font-size:14px;letter-spacing:.08em;color:#c9c5bb}
+#rbApp .s4hh-strip .pr small{font-size:10px}

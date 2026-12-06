@@ -55,3 +55,16 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{display:block
 #rbApp .s4hh-cr{border:1.5px solid #8a8d94!important;color:var(--bt-t1)!important;box-shadow:none!important;border-radius:8px}
 #title.s4r .s4r-mmRun::before{display:none}
 #title.s4r .s4r-mmRun{background:linear-gradient(#17181c,#0b0b0d)!important}
+/* doc 17: tighter header (64px, content centred) and hotspot labels off on short rooms so the four dots never collide */
+html.menu2 #rbApp .rb-hd{height:64px;min-height:64px;padding-top:0;padding-bottom:0;align-items:center}
+@media (max-height:760px){#rbApp .s4hh-mk.s4hh-board .tg,#rbApp .s4hh-mk.s4hh-phone .tg{display:none}#rbApp .s4hh-mk .tg{font-size:10px}}
+#rbApp .s4hh-mk.s4hh-phone .tg{left:0;right:auto;top:auto;bottom:calc(100% - 2px);transform:none}
+
+/* Customise open (any tab, any preview): the player is out of the picture so every board, rug and surround preview is unobstructed */
+html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!important;transition:opacity .2s,visibility 0s .2s}
+/* ChatGPT verdict (6 Dec, Home clear of board): Cards and Trophies labels sit under their icon, right-aligned, so they never run off the room's right edge; a tight contact shadow under the player's shoes */
+@media (min-height:761px){#rbApp .s4hh-mk.s4hh-cards .tg,#rbApp .s4hh-mk.s4hh-shelf .tg{left:auto;right:0;top:calc(100% + 2px);transform:none}}
+#rbApp .s4hh-room.in .s4hh-me.hp{filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.5))}
+/* short phones (ChatGPT 7 Dec audit P2): the cards and footer give back ~35px so the Walk-On figure grows from ~99px to ~134px */
+@media (max-height:650px){#title.s4r .s4r-tile{height:84px!important;padding:6px 8px!important}#title.s4r .s4r-tile small{min-height:2.4em;font-size:10.5px!important}#title.s4r .s4r-foot .tl-link{min-height:36px}#title.s4r .s4r-low{bottom:calc(8px + env(safe-area-inset-bottom,0px))}#title.s4r .s4r-fan{top:-3px;transform:translateX(-50%) scale(.56)}
+#title.s4r .tl-hero[data-pose="walkon"]{height:calc(100vh - 326px - 140px)!important}#title.s4r .tl-pool{height:calc(100vh - 326px - 140px)}}
