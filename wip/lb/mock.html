@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Bebas Neue';src:url(bebas.woff2) format('woff2')}
+:root{--bg:#0a0b0e;--card:#14161b;--card2:#1b1e24;--line:rgba(255,255,255,.08);--ink:#f2f2f2;--mut:#a6aab1;--dim:#7d818a;--red:#e1262d;--gold:#e9c46a;--hd:'Bebas Neue',Impact,sans-serif;--hb:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink);font:500 14px/1.3 var(--hb);display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
+.back{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.back svg{width:20px;height:20px;stroke:#e6e6e6;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{flex:1}.ttl h1{font:400 28px/1 var(--hd);letter-spacing:.04em}.ttl small{display:block;margin-top:3px;font:600 12px/1 var(--hb);color:var(--mut);letter-spacing:.02em}
+.live{font:700 11px/1 var(--hb);color:var(--mut);display:flex;align-items:center;gap:6px;letter-spacing:.06em;text-transform:uppercase}.live i{width:7px;height:7px;border-radius:50%;background:#3ccf6e}
+.tabs{display:flex;gap:8px;padding:6px 12px 12px;overflow:hidden}
+.tabs b{flex:none;height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;font:700 13px/1 var(--hb);color:var(--mut);background:var(--card);border:1px solid var(--line)}
+.tabs b.on{background:var(--ink);color:#0a0b0e;border-color:var(--ink)}
+.lead{margin:0 12px 14px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.av{width:52px;height:52px;border-radius:50%;background:#2a2d34;display:grid;place-items:center;font:400 24px/1 var(--hd);flex:none;position:relative}
+.av .cr{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--gold);display:grid;place-items:center}
+.av .cr svg{width:14px;height:14px;fill:#1a1204}
+.lead .k{font:700 11px/1 var(--hb);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.lead .n{font:400 26px/1 var(--hd);letter-spacing:.04em;margin-top:5px}.lead .s{font:600 12px/1 var(--hb);color:var(--mut);margin-top:4px}
+.lead .v{margin-left:auto;text-align:right}.lead .v b{display:block;font:400 44px/.9 var(--hd)}.lead .v small{font:600 11px/1 var(--hb);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.colh{display:flex;padding:0 16px 6px;font:700 11px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.colh span:last-child{margin-left:auto}
+.list{flex:1;overflow:hidden;padding:0 12px}
+.r{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.rk{width:22px;text-align:center;font:400 22px/1 var(--hd);color:var(--mut)}
+.r .av{width:36px;height:36px;font-size:18px}
+.mid{flex:1;min-width:0}.nm{font:700 15px/1.1 var(--hb);display:flex;align-items:center;gap:6px}
+.sub{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 12px/1 var(--hb);color:var(--mut)}
+.tier{padding:3px 6px;border-radius:4px;background:var(--card2);color:var(--ink);font:700 10.5px/1 var(--hb);letter-spacing:.08em;text-transform:uppercase}
+.tr{display:flex;gap:2px}.tr svg{width:14px;height:14px}
+.bd{font:700 10.5px/1 var(--hb);color:#1a1204;background:var(--gold);border-radius:4px;padding:3px 5px;letter-spacing:.04em}
+.val{text-align:right}.val b{display:block;font:400 30px/1 var(--hd)}.val small{font:600 11px/1 var(--hb);color:var(--dim)}
+.r.none .val b{font:600 12px/1 var(--hb);color:var(--mut)}.r.none .nm{color:var(--mut)}
+.x{margin:2px 0 8px;padding:12px;border-radius:10px;background:var(--card);display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.x div b{display:block;font:400 22px/1 var(--hd)}.x div small{font:600 11px/1.2 var(--hb);color:var(--mut)}
+.me{margin:0 12px 10px;border-radius:12px;background:var(--card2);border:1px solid rgba(233,196,106,.55);padding:0 10px}
+.me .r{border:0}
+.nav{height:66px;border-top:2px solid #b98a2e;background:#121009;display:grid;grid-template-columns:repeat(5,1fr);padding:6px}
+.nav span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 11px/1 var(--hb);color:#a58c55;letter-spacing:.08em;text-transform:uppercase;border-radius:4px}
+.nav span i{width:20px;height:20px;border:2px solid currentColor;border-radius:5px}
+.nav span.on{background:linear-gradient(#f0d27c,#c99a37 55%,#a97c24);color:#1a1204}
+.hint{font:600 11px/1 var(--hb);color:var(--dim);text-align:center;padding:4px 0 8px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-10 0z M7 5H4a3 3 0 0 0 3 4 M17 5h3a3 3 0 0 1-3 4 M12 12v4 M8 20h8 M10 16h4v4h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M3 18 4 7l5 4 3-6 3 6 5-4 1 11z"/></symbol></defs></svg>
+<div class="hd"><div class="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+<div class="ttl"><h1>SEASON 4 · FRIENDS</h1><small>7 players · updated 1 min ago</small></div>
+<div class="live"><i></i>Live</div></div>
+<div class="tabs"><b class="on">Average</b><b>Best leg</b><b>Nine-dart</b><b>180s</b><b>Wins</b><b>Tier</b></div>
+<div class="lead"><div class="av">L<span class="cr"><svg><use href="#crown"/></svg></span></div>
+<div><div class="k">Season average leader</div><div class="n">LEE</div><div class="s">Regional · 23 matches</div></div>
+<div class="v"><b>72.8</b><small>3-dart avg</small></div></div>
+<div class="colh"><span>Rank · player</span><span>Season avg</span></div>
+<div class="list">
+<div class="r"><div class="rk">1</div><div class="av">L</div><div class="mid"><div class="nm">Lee <span class="bd">AVG</span><span class="bd">180s</span></div><div class="sub"><span class="tier">Regional</span><span class="tr" style="color:#e9c46a"><svg><use href="#cup"/></svg><svg><use href="#cup"/></svg><svg style="color:#c0c4ca"><use href="#cup"/></svg></span>+2</div></div><div class="val"><b>72.8</b><small>23 played</small></div></div>
+<div class="x"><div><b>14</b><small>Best leg (darts)</small></div><div><b>6 / 9</b><small>Nine-dart best</small></div><div><b>31</b><small>180s</small></div><div><b>132</b><small>High finish</small></div><div><b>17–6</b><small>Wins · 74%</small></div><div><b>5</b><small>Trophies</small></div></div>
+<div class="r"><div class="rk">2</div><div class="av">B</div><div class="mid"><div class="nm">BussyBoy <span class="bd">BEST LEG</span></div><div class="sub"><span class="tier">Club</span><span class="tr" style="color:#e9c46a"><svg><use href="#cup"/></svg></span></div></div><div class="val"><b>61.4</b><small>18 played</small></div></div>
+<div class="r"><div class="rk">3</div><div class="av">D</div><div class="mid"><div class="nm">David <span class="bd">9-DART</span></div><div class="sub"><span class="tier">Club</span><span class="tr" style="color:#c0c4ca"><svg><use href="#cup"/></svg></span></div></div><div class="val"><b>58.9</b><small>15 played</small></div></div>
+<div class="r"><div class="rk">5</div><div class="av">G</div><div class="mid"><div class="nm">Gene</div><div class="sub"><span class="tier">Pub</span></div></div><div class="val"><b>51.2</b><small>6 played</small></div></div>
+<div class="r"><div class="rk">6</div><div class="av">P</div><div class="mid"><div class="nm">Phil</div><div class="sub"><span class="tier">Pub</span></div></div><div class="val"><b>47.6</b><small>4 played</small></div></div>
+<div class="r none"><div class="rk">–</div><div class="av">J</div><div class="mid"><div class="nm">Joel</div><div class="sub"><span class="tier">Pub</span></div></div><div class="val"><b>No matches yet</b></div></div>
+</div>
+
+<div class="me"><div class="r"><div class="rk" style="color:#e9c46a">4</div><div class="av">H</div><div class="mid"><div class="nm">You · Hayden</div><div class="sub"><span class="tier">Club</span><span class="tr" style="color:#e9c46a"><svg><use href="#cup"/></svg><svg style="color:#c0c4ca"><use href="#cup"/></svg></span>1.3 behind David</div></div><div class="val"><b>57.6</b><small>20 played</small></div></div></div>
+<div class="nav"><span><i></i>Home</span><span class="on"><i></i>Circuit</span><span><i></i>Money</span><span><i></i>Shop</span><span><i></i>Locker</span></div>
+</body></html>
