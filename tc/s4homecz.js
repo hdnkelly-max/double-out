@@ -104,7 +104,7 @@
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
       const dots = L.map((v, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
-      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next style: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
+      return `<div class="nh-shelf" role="status"><div class="hd"><b>${nx > now ? `${now} → ${nx} trophies` : `${now} trophies, the most`}</b><span>${nx > now ? `Next capacity: ${nx}` : `MAX CAPACITY`}</span></div><div class="dots" aria-hidden="true">${dots}</div><small>Wall now holds ${now}. Your newest trophies stand there and the rest stay safe in the cabinet. Each shelf style you buy adds slots; the look arrives with the art.</small></div>`; } catch (e) { return ''; }
   }
   function body(c) {
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
@@ -150,6 +150,7 @@
     #rbApp .s4hs-sh .hs-tl .sw.nht b{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.28))}
     #rbApp .s4hs-sh .hs-tl .sw.nht-floor b{background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 9px),linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.25))}
     #rbApp .s4hs-sh .hs-tl .sw.nht-rug{border-radius:50%/36%}#rbApp .s4hs-sh .hs-tl .sw.nht-rug b{border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22)}
+    @media (max-height:650px){#rbApp .s4hs-sh .nh-shelf small{display:none}#rbApp .s4hs-sh .nh-shelf{padding-top:8px;padding-bottom:8px}}
     #rbApp .s4hs-sh .hs-tl .sw.nht-tro_plate{height:20px;margin:9px 0;border-radius:3px}#rbApp .s4hs-sh .hs-tl .sw.nht-oche{height:12px;margin:13px 0;border-radius:2px}`;
   try { if (typeof document !== 'undefined' && !document.getElementById('s4czCss')) { const s = document.createElement('style'); s.id = 's4czCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
   const API = { on, groups, body, redraw, band, itemsOf, swatch };
@@ -178,6 +179,7 @@
     const n = ups(), now = v.shelfSlots(n), nx = owned ? now : v.shelfSlots(n + 1);
     const w0 = walls[0], sw = w0.w, sh = w0.h, pitch = walls.length > 1 ? Math.abs(walls[1].x - walls[0].x) : sw * 1.1, cx = walls.reduce((a, s) => a + s.x, 0) / walls.length, base = w0.base;
     const COLS = 3, cols = Math.min(COLS, nx), rows = Math.ceil(nx / COLS), rowH = sh + .014, art = ART[prev.id] && ART[prev.id][id];
+    if (!art) return '';   /* no Director art yet: draw nothing on the wall (Hayden, v5.87: the ghost block sat over the dartboard); the sheet's capacity card says what the style adds */
     let ranked = []; try { ranked = h.ranked().filter(x => (x.cls || (x.id === 'palace' ? 'world' : 'standard')) !== 'world'); } catch (e) {}
     const px0 = cx - cols * pitch / 2 - .012, pw = cols * pitch + .024, py0 = base - rows * rowH - .012, ph = rows * rowH + .02;
     let out = `<span class="s4sx-p${art ? ' art' : ''}" style="left:${P(px0)};top:${P(py0)};width:${P(pw)};height:${P(ph)}"></span>`;
