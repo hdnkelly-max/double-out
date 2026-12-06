@@ -316,7 +316,7 @@
   const shelfKind = it => { const st = shelfStageOf(it), n = shelfN(); return !st ? 'plain' : st === n + 1 ? 'next' : st > n + 1 ? 'wait' : 'look'; };
   const shelfNextNm = it => { try { return TOPS_HOMEITEMS.shelfNextName(it.id, shelfN()); } catch (e) { return ''; } };
   const shelfGain = () => Math.max(0, shelfCapAt(shelfN() + 1) - shelfCapAt(shelfN()));
-  const shelfPill = it => { const k = shelfKind(it); return k === 'next' ? '+' + shelfGain() + ' slots \u00b7 ' + money(it.price) : k === 'wait' ? 'Step ' + shelfStageOf(it) + ' \u00b7 ' + money(it.price) : 'Look \u00b7 ' + money(it.price); };
+  const shelfPill = it => { const k = shelfKind(it); return k === 'next' ? '+' + shelfGain() + ' slots \u00b7 ' + money(it.price) : k === 'wait' ? 'Stage ' + shelfStageOf(it) + ' \u00b7 ' + money(it.price) : 'Look \u00b7 ' + money(it.price); };
   const shelfWait = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfKind(it) === 'wait');
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
