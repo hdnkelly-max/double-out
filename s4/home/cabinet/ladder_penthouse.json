@@ -1,0 +1,11 @@
+{"home":"penthouse","plate":[1280,853],"cabinetSlots":{"order":"bottom bay first, left to right","bayBases":[571,469,373,278],"slotX":[902,972,1043],"cabinetSlotsOpen":"capacity-3"},
+ "capacityByStage":[3,5,7,9,11,13,15],
+ "lockedSheet":{"files":"bay_locked_{1-4}_penthouse.webp","origin":[845,"bay top"],"bayTops":[196,289,386,483],"partial":"crop x from 937 (1 slot open) or 1007 (2 open) to 1107, 10px soft left hem"},
+ "layers":{"back":{"file":"back_<style>_penthouse.webp","origin":[845,196],"styles":["felt","navy","mirror","silk","royal","gold","black(look5)","bronze(look6)"]},
+  "plinth":{"file":"plinth_penthouse.webp","size":[60,16],"origin":"(slotX-30, base-12)","trophyRaise":10,"fromLook":2},
+  "spots":{"file":"spot_bay_{1-4}_penthouse.webp","origin":[845,"bay top"],"fromLook":3},
+  "nameplate":{"file":"nameplate2_penthouse.webp","size":[50,13],"origin":"(slotX-25, base-9)","fromLook":4,"plinthGoldLine":"y=base-12, x slotX-30..+29"},
+  "doors":{"file":"cab_doors_penthouse.webp","origin":[845,196],"look":5,"look6":"cab_doors_crown2_penthouse.webp"},
+  "whiteLight":{"file":"white_light_penthouse.webp","origin":[845,196],"look":5},
+  "crown":{"downlights":["crown_downlights_penthouse.webp",845,196],"frame":["crown_frame2_penthouse.webp",822,164],"floorGlow":["crown_floor_glow_penthouse.webp",766,578],"look":6}},
+ "drawOrder":["plate","wallShelf","back(look5-6)","sheets","spots","plinths+nameplates","trophies","doors(look5-6)","crown(look6)"]}

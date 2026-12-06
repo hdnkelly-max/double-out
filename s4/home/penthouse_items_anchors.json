@@ -211,6 +211,64 @@
      0.7562
     ]
    }
+  },
+  "ru_geo": {
+   "file": "s4/home/items/ru_geo_penthouse.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "ru_silk": {
+   "file": "s4/home/items/ru_silk_penthouse.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
   }
  }
 }
