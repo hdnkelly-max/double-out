@@ -14,7 +14,7 @@
 (function (root) {
   'use strict';
   const DIR = 's3/town/art/home/cz2/';
-  const FLAG = (() => { try { return new URLSearchParams(location.search).get('cz2') === '1' || localStorage.getItem('tops_cz2') === '1'; } catch (e) { return false; } })();
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('cz2'), l = localStorage.getItem('tops_cz2'); if (q === '0' || l === '0') return false; return true; } catch (e) { return true; } })();   /* ON for the Penthouse (7 Dec, after ChatGPT): kill switch ?cz2=0 or localStorage tops_cz2=0 */
   const asset = u => { try { return root.TOPS_S3_IMG ? root.TOPS_S3_IMG(u) : u; } catch (e) { return u; } };
   const HI = () => root.TOPS_HOMEITEMS || null;
   /* PER-HOME TABLE: swapping the plate or the anchors is a change here and nothing else. plate = file in s3/town/art/home/cz2/, w/h = its pixel size (the sprite sizes below are px at that size),
@@ -89,7 +89,7 @@
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
   /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
   function swatch(it) {
-    { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
+    { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im fl"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
     if (it.slot === 'tro_style') return `<i class="sw nhsoon"><b>Look<br>coming</b></i>`;   /* the shelf look arrives with Director's art: say so instead of a grey chip */
@@ -141,6 +141,7 @@
     #rbApp .s4hs-sh .nhg button{min-height:40px;border-radius:9px;font:700 13px/1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#a3a6ad;background:transparent;border:0}
     #rbApp .s4hs-sh .nhg button[aria-selected="true"]{background:#f1f2f4;color:#101114}
     #rbApp .s4hs-sh .nhs .sl{display:contents}
+    #rbApp .s4hs-sh .hs-tl .sw.im.fl{width:78px;height:36px;border-radius:8px;background:radial-gradient(120% 140% at 50% 20%,#3a3d46,#1d1f25)}#rbApp .s4hs-sh .hs-tl .sw.im.fl img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
     #rbApp .s4hs-sh .hs-tl .sw.nhsoon{position:relative;display:flex;align-items:center;justify-content:center;background:#14151a;box-shadow:inset 0 0 0 1px rgba(242,195,91,.5)}#rbApp .s4hs-sh .hs-tl .sw.nhsoon b{font:700 9px/1.1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#f2c35b;text-align:center}
     #rbApp .s4hs-sh.nh .tb [data-tb="rp"],#rbApp .s4hs-sh.nh .tb [data-tb="rv"],#rbApp .s4hs-sh.nh .hs-phs{display:none}
     #rbApp .s4hs-sh .hs-tl .sw.nht,#rbApp .s4hs-sh .hs-tl .sw.nhg{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}

@@ -21,8 +21,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
   const slot = async (gp, sl) => { await p.click(`.s4hs-sh [data-gp="${gp}"]`); await p.waitForTimeout(250); await p.click(`.s4hs-sh [data-sl="${sl}"]`); await p.waitForTimeout(500); };
   const tile = async id => { await p.click(`.s4hs-sh .rw [data-it="${id}"]`); await p.waitForTimeout(900); };
   try {
-    // flag off: the baked plate, no sprite layer
-    await boot(base + '?s4=1&homenew=1'); await seed(); await home();
+    // kill switch (?cz2=0): the baked plate, no sprite layer
+    await boot(base + '?s4=1&homenew=1&cz2=0'); await seed(); await home();
     out.off = await st(); if (out.off.ids !== null || /cz2\/penthouse_empty/.test(out.off.pl)) fail.push('flag off: nothing changes ' + JSON.stringify(out.off));
     // flag on
     await boot(base + '?s4=1&homenew=1&cz2=1'); await seed(); await open();
