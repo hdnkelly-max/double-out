@@ -314,7 +314,7 @@
   const shelfSteps = () => { try { return TOPS_S4TVIEW.SHELF_LADDER.length - 1; } catch (e) { return 6; } };   /* 6 purchasable steps: 3,4,7,8,9,11, then 11 again (the last step is a prestige look, doc 123) */
   /* true slots the NEXT shelf style adds, read off the ladder (3,4,7,8,9,11,11): +1, +3, +1, +1, +2, then 0 (the last step is a look, not slots) */
   const shelfGain = () => Math.max(0, shelfCapAt(shelfN() + 1) - shelfCapAt(shelfN()));
-  const shelfPill = it => { const g = shelfGain(); return (g > 0 ? '+' + g : 'Look') + ' \u00b7 ' + money(it.price); };
+  const shelfPill = it => { const g = shelfGain(); return (g > 0 ? '+' + g : 'Style only') + ' \u00b7 ' + money(it.price); };
   const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfN() >= shelfSteps());
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
@@ -514,7 +514,7 @@
     if (s === 'locked') return it.comes ? B('Comes with stage ' + it.minStage, 'Free when the house gets there') : B('Unlocks at stage ' + it.minStage, NHZ() ? 'Upgrade your house to stage ' + it.minStage + ' to fit this' : 'Renovate to stage ' + it.minStage + ' to fit this');
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays');
     const g = gateFor(it); if (g) { const tot = g.replaces ? Math.max(it.price, g.price) : it.price + g.price; return sp.spend >= tot ? `<button type="button" class="ok" data-buy data-fixbuy><b>Fix + buy · ${money(tot)}</b><small class="af">${esc(g.n)} first (${money(g.price)}) · bank after ${money(sp.bank - tot)}</small></button>` : B('Need ' + money(tot - sp.spend) + ' more', esc(g.n) + ' first (' + money(g.price) + ')'); }
-    if (NHZ() && it.slot === 'tro_style') return B('Buy shelf · ' + money(it.price) + (shelfGain() > 0 ? ' · +' + shelfGain() + (shelfGain() === 1 ? ' slot' : ' slots') : ' · the look'), 'Trophy capacity upgrade: your wall holds ' + shelfCapAt(shelfN() + 1) + ' trophies. Bank after: ' + money(sp.bank - it.price), 1);
+    if (NHZ() && it.slot === 'tro_style') return B('Buy shelf · ' + money(it.price) + (shelfGain() > 0 ? ' · +' + shelfGain() + (shelfGain() === 1 ? ' slot' : ' slots') : ' · style only'), (shelfGain() > 0 ? 'Trophy capacity upgrade: your wall holds ' + shelfCapAt(shelfN() + 1) + ' trophies. Bank after: ' : 'Prestige look. Your wall stays at ' + shelfCapAt(shelfN() + 1) + ' trophies. Bank after: ') + money(sp.bank - it.price), 1);
     return B('Buy &amp; equip · ' + money(it.price), 'Bank after purchase: ' + money(sp.bank - it.price), 1);
   }
   function repBody() { const R = HREP(), c = career(); if (!R) return '<p>Nothing to fix.</p>'; let L = [], cd = null; try { L = R.repairs(c, { tonight: tonightCost(), view: 'int' }); cd = R.condition(c); } catch (e) {}
