@@ -21,6 +21,7 @@
   function swatch(it) {
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
+    if (it.slot === 'tro_style') return `<i class="sw nhsoon"><b>Look<br>coming</b></i>`;   /* the shelf look arrives with Director's art: say so instead of a grey chip */
     const c = (it.rgb || [120, 116, 108]).join(','), k = it.slot;
     return `<i class="sw nht nht-${esc(k)}" style="--c:rgb(${c});background:rgb(${c})"><b></b></i>`;
   }
@@ -50,6 +51,7 @@
     let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
     const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
+    try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
     return true; }
   /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
   function band(sl) {
@@ -60,12 +62,14 @@
     if (sl === 'oche') return { y: [F.oche[1] - .1, F.oche[3] + .05], x: mid(F.oche) };
     if (sl === 'wall') return { y: [.06, F.fj], x: mid(F.board) };
     if (sl === 'ceil') return { y: [0, .3], x: .5 };
+    if (sl === 'tro_style' && T && T.slots) { const w = T.slots.filter(q => q.k === 'wall'); if (w.length) { const cx = w.reduce((t, q) => t + q.x, 0) / w.length, bs = w[0].base; return { y: [bs - .24, bs + .05], x: cx }; } }   /* the shelf style frames the wall shelf it changes */
     if (/^tro_/.test(sl) && inner) return { y: [inner[1] - .03, inner[3] + .03], x: mid(inner) };
     return null; }
   const css = `#rbApp .s4hs-sh .nhg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;padding:3px;border-radius:12px;background:#0f1013;border:1px solid rgba(255,255,255,.08)}
     #rbApp .s4hs-sh .nhg button{min-height:40px;border-radius:9px;font:700 13px/1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#a3a6ad;background:transparent;border:0}
     #rbApp .s4hs-sh .nhg button[aria-selected="true"]{background:#f1f2f4;color:#101114}
     #rbApp .s4hs-sh .nhs .sl{display:contents}
+    #rbApp .s4hs-sh .hs-tl .sw.nhsoon{position:relative;display:flex;align-items:center;justify-content:center;background:#14151a;box-shadow:inset 0 0 0 1px rgba(242,195,91,.5)}#rbApp .s4hs-sh .hs-tl .sw.nhsoon b{font:700 9px/1.1 var(--s4hb,inherit);letter-spacing:.06em;text-transform:uppercase;color:#f2c35b;text-align:center}
     #rbApp .s4hs-sh.nh .tb [data-tb="rp"],#rbApp .s4hs-sh.nh .tb [data-tb="rv"],#rbApp .s4hs-sh.nh .hs-phs{display:none}
     #rbApp .s4hs-sh .hs-tl .sw.nht,#rbApp .s4hs-sh .hs-tl .sw.nhg{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
     #rbApp .s4hs-sh .hs-tl .sw.nhg{background:#14151a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}

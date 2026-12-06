@@ -406,7 +406,7 @@
         tonight: { label: t.ev || null, cost: action === 'walkon' ? 0 : (t.cost != null ? t.cost : null), opp: lv && lv.opp ? lv.opp.name : null, round: lv ? lv.roundName : null, action, cardText: b ? b.textContent.replace(/\s+/g, ' ').trim() : '' },
         hotspots: hh ? [...hh.querySelectorAll('.s4hh-mk')].map(e => e.dataset.hh === 'cards' ? 'wall' : e.dataset.hh) : [], shelf, wall, wallKind: window.TOPS_HSLOT && TOPS_HSLOT.equipped && TOPS_HSLOT.equipped('frames') ? 'prints' : 'cards',
         own: { trophies: troph.length, cards: own.length }, pose: (hh && (hh.querySelector('.s4hh-me') || {}).dataset || {}).pose || null }; } catch (e) { return { err: e.message }; } }
-  window.TOPS_S4HOUSE = { on: true, nh: nhId, tz: id => NH_TZ[id], bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
+  window.TOPS_S4HOUSE = { on: true, nh: nhId, tz: id => NH_TZ[id], ranked: troRanked, bee, tonight, npc, house, STAGE, renoPanel, renovate: renovateNow, toast, view, open: () => { try { TOPS_RB.open('home'); } catch (e) {} } };
   if (!window.TOPS_HOUSE) window.TOPS_HOUSE = { view };   /* the name Q&D's gate harness reads first */
 })();
 /* Hayden 18:30 (live 4.56): the header, the walk-on strap and the pre-match card said "YOU". Source: a player who never typed a name in
