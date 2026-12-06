@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796549952307";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796550416546";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15879,7 +15879,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.68';
+window.TOPS_VER='5.69';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -21056,7 +21056,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (o.owned) return { ok: true, kind: 'owned' };
     if (x.reward) return { ok: false, kind: 'reward', why: 'A reward: complete the Home Sweet Home card set' };
     if (x.comes) return { ok: false, kind: 'comes', stage: true, why: 'Comes with the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
-    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.shelfSlots && T.shelfSlots(o.ups + 1) <= T.shelfSlots(o.ups)) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: a style that adds no slot is not for sale (the same rule the sheet uses)
+    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.SHELF_LADDER && o.ups >= T.SHELF_LADDER.length - 1) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: the ladder has 6 purchasable steps (3,4,7,8,9,11 then 11 = the last is a prestige look); a 7th style is not for sale (the same rule the sheet uses)
     if (!o.newRooms && (x.minStage | 0) > (o.tier | 0)) return { ok: false, kind: 'stage', stage: true, why: 'Needs the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
     return { ok: true, kind: 'open' }; }
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
@@ -33278,7 +33278,8 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
-  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
+  const shelfSteps = () => { try { return TOPS_S4TVIEW.SHELF_LADDER.length - 1; } catch (e) { return 6; } };   /* 6 purchasable steps: 3,4,7,8,9,11, then 11 again (the last step is a prestige look, doc 123) */
+  const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfN() >= shelfSteps());
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
