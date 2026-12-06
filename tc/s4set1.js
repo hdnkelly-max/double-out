@@ -50,6 +50,11 @@
     const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Have a throw', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
       if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
+    /* doc 18: the footer splits the account line (who you are) from the links (How to throw, Sign out with a confirm tap, Credits) */
+    try { const au = $id('tlAuth'), u = typeof save !== 'undefined' && save.cloudUser; if (au && u && au.querySelector('#tlOut')) { au.innerHTML = 'Signed in as <b>' + String(u.name || 'you').replace(/[<&]/g, '') + '</b>'; }
+      let so = foot.querySelector('.s4r-so'); if (u && !so) { so = document.createElement('button'); so.type = 'button'; so.className = 'tl-link s4r-so'; so.textContent = 'Sign out'; let tm = 0;
+        so.onclick = () => { if (so.dataset.arm) { clearTimeout(tm); delete so.dataset.arm; try { netSignOut(); } catch (e) {} return; } so.dataset.arm = '1'; so.textContent = 'Tap to confirm'; tm = setTimeout(() => { delete so.dataset.arm; so.textContent = 'Sign out'; }, 3500); };
+        const cr = $id('btnCredits'); foot.insertBefore(so, cr || null); } if (!u && so) so.remove(); } catch (e) {}
     const a = $id('tlAuth'); if (a) { const g = guest(), inl = $id('tlIn'); a.classList.toggle('s4r-guest', g);
       if (g && inl && a.contains(inl) && a.textContent.trim() !== 'Guest · sign in to save') { [...a.childNodes].forEach(n => { if (n !== inl) n.remove(); }); a.prepend('Guest · '); inl.textContent = 'sign in to save'; } }
   }

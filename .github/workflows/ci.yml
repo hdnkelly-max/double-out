@@ -29,7 +29,7 @@ env:
   # vary (EPYC 9V45 / 9V74): 2 at a time took 105-231 s against the 200 s per-match budget; 1 at a time took 124-137 s. Same checks and budget.
   REGRESS_PAR: "1"
   # known flakes that get ONE automatic retry (see the run step). Keep this list short and dated.
-  RETRY_ONCE: "reset-b1.js regress.js"
+  RETRY_ONCE: ""   # DQ 6 Dec 16:5x: emptied after 12 clean runs, 0 retries, once v5.54 (player figure wait) and v5.55 (REGRESS_PAR=1) landed
 jobs:
   pick:
     runs-on: ubuntu-latest
