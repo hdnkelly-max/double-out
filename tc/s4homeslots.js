@@ -305,14 +305,15 @@
   function spendable() { const c = career(), bank = Math.floor(c.bank || 0);
     try { if (typeof H.spendCosmetic === 'function') { const r = H.spendCosmetic(c); if (r) return { bank, reserve: r.reserve, spend: r.spend, for: r.for }; return { bank, reserve: 0, spend: 0, unknown: 1 }; } } catch (e) {}
     const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
-  /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Tour Card, The Palace) */
-  const lvReq = it => Math.max(0, Math.min(5, (it.minStage | 0) - 1));
-  const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
+  /* new rooms: an item is bought, or locked until the tour level that matches its old stage (Pub, Club, Regional Opens, DPNZ Tour, Trans-Tasman, Tour Card, The Palace) */
+  const lvReq = it => Math.max(0, Math.min(6, (it.minStage | 0) - 1));
+  const lvName = n => { try { return TOPS_CIRCUIT.LEVELS[n].n; } catch (e) { return ['Pub', 'Club', 'Regional Opens', 'DPNZ Tour', 'Trans-Tasman', 'Tour Card', 'The Palace'][n] || 'a higher level'; } };
   /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
   const shelfFull = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfCapAt(shelfN() + 1) <= shelfCapAt(shelfN()));
-  const lvLocked = it => { try { return lvReq(it) > (career().level | 0); } catch (e) { return false; } };
+  const tourLv = () => { try { const n = Math.floor(Number(career().circuit.level)); return Number.isFinite(n) && n > 0 ? Math.min(n, 6) : 0; } catch (e) { return 0; } };   /* the Circuit level is career().circuit.level (career().level does not exist: it made every item look locked) */
+  const lvLocked = it => { try { return lvReq(it) > tourLv(); } catch (e) { return false; } };
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
