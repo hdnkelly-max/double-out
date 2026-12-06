@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796589764427";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796600194153";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.91';
+window.TOPS_VER='5.92';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -31021,7 +31021,7 @@ body.s4m #s4bug{display:block}
     dev: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), devices: SVG('<rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="10" rx="1"/><path d="M7 19h6"/>'),
     trophy: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'), back: SVG('<path d="M15 5l-7 7 7 7"/>') };
   const lvName = () => { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return { n: v.level.n, wk: v.week, lv: v.level.i + 1 }; } catch (e) {} return null; };
-  const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && save.uid); } catch (e) { return true; } };
+  const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && (save.uid || (save.cloudUser && save.cloudUser.id))); } catch (e) { return true; } };
 
   /* ---------- Title ---------- */
   function title() { const t = $id('title'); if (!t) return; t.classList.add('s4r');
@@ -31098,7 +31098,7 @@ body.s4m #s4bug{display:block}
     const sw = k => { const o = $id(k), on = !o || o.getAttribute('aria-pressed') !== 'false'; return { on, k }; }, s1 = sw('btnTSound'), s2 = sw('btnTCaller');
     const row = (a, ic, b, sm) => `<button type="button" class="s4r-row" data-s4m="${a}"><span class="ic">${ic}</span><span class="tx"><b>${b}</b><small>${sm}</small></span><span class="ch">›</span></button>`;
     const wrap = document.createElement('div'); wrap.className = 's4r-in';
-    wrap.innerHTML = `<i class="s4r-grab" aria-hidden="true"></i><div class="s4r-prof">${av ? `<img alt="" src="${av}">` : '<span class="av"></span>'}<div><b>${esc(save.name || 'You')}</b><small>${L ? `Level ${L.lv} · ${esc(L.n)} · Week ${L.wk}` : ''}</small></div></div>
+    wrap.innerHTML = `<i class="s4r-grab" aria-hidden="true"></i><div class="s4r-prof">${av ? `<img alt="" src="${av}">` : '<span class="av"></span>'}<div><b>${esc(save.name || 'You')}</b><small>${L ? `Tour ${L.lv} of 7 · Week ${L.wk}` : ''}</small></div></div>
       <div class="s4r-sw">${[[s1, IC.sound, 'Sound'], [s2, IC.mic, 'Caller']].map(([s, ic, n]) => `<button type="button" class="s4r-tg" data-s4k="${s.k}" role="switch" aria-checked="${s.on}">${ic}<b>${n}</b><small>${s.on ? 'On' : 'Off'}</small><i></i></button>`).join('')}</div>
       <div class="s4r-rows">${row('lesson', IC.play, 'How to throw', 'Replay the 1-minute lesson')}${guest() ? row('google', IC.cloud, 'Sign in with Google', 'Save your career to the cloud') : ''}${row('credits', IC.star, 'Credits', 'Who made TOPS')}</div>`;
     d.prepend(wrap);
@@ -40000,4 +40000,14 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 /* group 6b: Binder help link neutral gold (red stays on primary buttons) */
 .tc-sheet.s4b3 .tc-whatbtn{color:var(--bt-gold)}.tc-sheet.s4b3 .tc-whatbtn i{border-color:var(--bt-gold);color:var(--bt-gold)}
 .tc-sheet.s4b3 .tc-whatbtn{min-height:44px}.tc-sheet.s4b3 .tc-chips button{min-height:44px}
+/* site review pass 1 (7 Dec): secondary text, permanent Home labels, hidden scrollbars with edge fades */
+:root{--bt-t3:#a1a1aa}
+#rbApp .s4hh .s4hh-mk .tg,#rbApp .s4hh.lbl.lbl-out .s4hh-mk:not(.show) .tg{opacity:1!important}
+@media (max-height:760px){#rbApp .s4hh-mk.s4hh-board .tg,#rbApp .s4hh-mk.s4hh-phone .tg{display:block}}
+#rbApp *,.tc-sheet *,#title *{scrollbar-width:none}
+#rbApp *::-webkit-scrollbar,.tc-sheet *::-webkit-scrollbar,#title *::-webkit-scrollbar{display:none;width:0;height:0}
+#rbApp [class*="chips"],.tc-sheet [class*="chips"],.s4hh-sh [class*="chips"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+/* pass 1 review fixes: Phone tag under its icon, Card Room tag above its icon so neither touches a neighbour */
+#rbApp .s4hh-mk.s4hh-phone .tg{top:calc(100% + 2px);bottom:auto;left:0;right:auto;transform:none}
+@media (min-height:761px){#rbApp .s4hh-mk.s4hh-cards .tg{top:auto;bottom:calc(100% + 2px);left:auto;right:0;transform:none}}
 </style>
