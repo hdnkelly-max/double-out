@@ -307,7 +307,7 @@
     const rs = H.reserve(c.circuit) || 0; return { bank, reserve: rs, spend: Math.max(0, bank - rs) }; }
   /* ONE fit check with the purchase path (tc/homeitems.js canFit): new rooms have no tour-level or house-stage gate, so an ordinary item is money only. Locked = a reward
      (earned by its card set) or an item that comes with a house stage. Old hub: the house stage rule as before. The sheet and buyEquip ask the same function. */
-  const fitOf = it => { try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.canFit) return HI.canFit({ id: it.id, minStage: (it.minStage | 0) - 1, comes: it.comes, reward: it.reward }, { tier: tierNow(), newRooms: NHZ() }); } catch (e) {} return { ok: !(it.comes || it.reward), kind: it.reward ? 'reward' : it.comes ? 'comes' : 'open' }; };
+  const fitOf = it => { try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.canFit) return HI.canFit({ id: it.id, cat: it.category, minStage: (it.minStage | 0) - 1, comes: it.comes, reward: it.reward }, { tier: tierNow(), newRooms: NHZ(), ups: shelfN() }); } catch (e) {} return { ok: !(it.comes || it.reward), kind: it.reward ? 'reward' : it.comes ? 'comes' : 'open' }; };
   /* shelf styles (doc 123): each one owned adds a step of Career's ladder; at the top (11 trophies) another style adds nothing, so it is not for sale */
   const shelfN = () => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_HOMEITEMS.shelfUps(career()) : 0; } catch (e) { return 0; } };
   const shelfCapAt = n => { try { return TOPS_S4TVIEW.shelfSlots(n); } catch (e) { return 3; } };
@@ -316,7 +316,8 @@
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
     if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
-    if (!fitOf(it).ok) return 'locked';   /* the shared check: reward, comes-with-a-stage, or (old hub only) the house stage */
+    { const ft = fitOf(it); if (!ft.ok && ft.kind !== 'shelffull') return 'locked'; }   /* a full wall keeps its own 'Wall is full' label (shelfFull) */
+      /* the shared check: reward, comes-with-a-stage, or (old hub only) the house stage */
     return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
