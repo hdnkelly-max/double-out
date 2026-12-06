@@ -172,18 +172,24 @@
      New rooms (o.newRooms): NO tour-level and NO house-stage gate; ordinary items are money only. What still gates: owned (always fits), a reward (earned by
      its card set, never sold) and an item that comes with a house stage (never sold). Old hub (not new rooms): the house stage rule as before.
      Shelf sequence and the 11-trophy cap stay in the hub (shelfFull). */
+  /* SHELF STAGES (doc 132, Hayden 7 Dec: even steps 3,5,7,9,11,13,15). Each home has six shelf looks in price order = stage 1..6. Capacity = slots of the HIGHEST stage you
+     own (equipping a lower look never lowers it). Next-stage-only: stage N is sold once you own stage N-1 or better; a lower unowned look is a Look (no slots). */
+  const SHELF_STAGES = { P: ['ts_glassf', 'ts_brassl', 'ts_marble', 'ts_onyx', 'ts_vitr', 'ts_gallery'], L: ['ts_rimu', 'ts_slate', 'ts_antler', 'ts_beam', 'ts_stone', 'ts_hall'], S: ['ts_ply', 'ts_pine', 'ts_crate', 'ts_scaff', 'ts_pipe', 'ts_rata'] };
+  const SHELF_STAGE_OF = {}; Object.keys(SHELF_STAGES).forEach(k => SHELF_STAGES[k].forEach((id, i) => { SHELF_STAGE_OF[id] = i + 1; }));
+  const shelfStage = id => SHELF_STAGE_OF[id] | 0;
+  function shelfNextName(id, ups) { const st = shelfStage(id); if (!st) return ''; for (const k in SHELF_STAGES) if (SHELF_STAGES[k][st - 1] === id) { const nid = SHELF_STAGES[k][(ups | 0)], nx = nid && BY[nid]; return nx ? nx.n : ''; } return ''; }
   function canFit(x, o) { o = o || {}; if (!x) return { ok: false, kind: 'none', why: 'No such item' };
     if (o.owned) return { ok: true, kind: 'owned' };
     if (x.reward) return { ok: false, kind: 'reward', why: 'A reward: complete the Home Sweet Home card set' };
     if (x.comes) return { ok: false, kind: 'comes', stage: true, why: 'Comes with the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
-    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null); try { if (T && T.SHELF_LADDER && o.ups >= T.SHELF_LADDER.length - 1) return { ok: false, kind: 'shelffull', why: 'Your wall already holds the most trophies, 11' }; } catch (e) {} }   // shelf sequence: the ladder has 6 purchasable steps (3,4,7,8,9,11 then 11 = the last is a prestige look); a 7th style is not for sale (the same rule the sheet uses)
+    if (o.newRooms && x.cat === 'x_tro_style' && Number.isFinite(o.ups)) { const st = shelfStage(x.id); if (st > (o.ups | 0) + 1) { const nm = shelfNextName(x.id, o.ups); return { ok: false, kind: 'shelfnext', why: nm ? 'Buy ' + nm + ' first' : 'Buy the next shelf style first' }; } }   // next-stage-only: a look below your stage is a Look purchase (no slots), one above the next step waits
     if (!o.newRooms && (x.minStage | 0) > (o.tier | 0)) return { ok: false, kind: 'stage', stage: true, why: 'Needs the house at stage ' + ((x.minStage | 0) + 1) + ' of 7' };
     return { ok: true, kind: 'open' }; }
   function buy(c, id, opt) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' };
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
-    const fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelffull' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
+    const upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
     const g = gateOf(c, x), gp = g ? g.price : 0, rep = !!(g && g.replaces && g.id);   // rep: this item IS the fix (a new fence, a new path): the greater, not both
@@ -196,7 +202,11 @@
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= itemCharge; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: itemCharge, item: x.id });
     if (rep) g.jobs.forEach(j => H().resolve(c, j)); if (g && g.paints) H().resolve(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
-    return { ok: true, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+    let shelf; if (x.cat === 'x_tro_style' && shelfStage(x.id)) { const after = API.shelfUps(c), T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null), sl = u => (T && T.shelfSlots ? T.shelfSlots(u) : 3 + 2 * u);
+      shelf = { from: upsBefore, to: after, slotsFrom: sl(upsBefore), slotsTo: sl(after), gained: sl(after) - sl(upsBefore), id: x.id };   // reveal hook for Engine (doc 132): gained > 0 = a real upgrade; text is the chip line
+      shelf.text = shelf.gained > 0 ? 'DISPLAY UPGRADED  ' + shelf.slotsFrom + ' to ' + shelf.slotsTo + ', +' + shelf.gained + ' trophy slots' : '';
+      if (shelf.gained > 0) try { if (root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:shelf-upgrade', { detail: shelf })); } catch (e) {} }
+    return { ok: true, shelf, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
@@ -225,7 +235,8 @@
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
   const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
-  const API = { canFit, gen2, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; return ITEMS.filter(x => x.cat === 'x_tro_style' && !x.included && o.includes(x.id)).length;   // read only: never normalises or writes the save
+  const API = { canFit, gen2, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
+ ITEMS.forEach(x => { if (x.cat === 'x_tro_style' && !x.included && o.includes(x.id)) { n++; hi = Math.max(hi, shelfStage(x.id)); } }); return Math.min(6, Math.max(hi, n));   /* highest owned stage; the owned COUNT is a floor so a save from the old count ladder (or looks from two rooms) never loses slots */
  } catch (e) { return 0; } }, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
