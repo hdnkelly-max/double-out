@@ -28,8 +28,8 @@
     // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
     const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
     /* Hayden 6 Dec: the title hero is the current Hayden art (the bearded model the new homes use), not the old rendered figure; the old one stays if the still is missing */
-    /* Hayden 6 Dec (doc 16): the figure is placed in the band between the tagline and Continue Career, in the frozen pre-release frame of the throw (dart beside the eye), with warm key and rim light, a contact shadow, a floor pool and a back glow. QA: window.__s4tp = step 1..5 (default 5) */
-    const tp = (() => { const q = /[?&]tp=(\d)/.exec(location.search); return +(q && q[1]) || window.__s4tp || 5; })(); t.dataset.tp = tp;
+    /* Hayden 6 Dec (doc 16): the figure is placed in the band between the tagline and Continue Career, in the frozen pre-release frame of the throw (dart beside the eye), with warm key and rim light, a contact shadow, a floor pool and a back glow. QA: window.__s4tp = step 1..5 (default 4, ChatGPT 6 Dec: step 4 ships, step 5 adds nothing) */
+    const tp = (() => { const q = /[?&]tp=(\d)/.exec(location.search); return +(q && q[1]) || window.__s4tp || 4; })(); t.dataset.tp = tp;
     if (!t.querySelector('.s4tp-fx')) { const f = document.createElement('div'); f.className = 's4tp-fx'; f.innerHTML = '<i class="g"></i><i class="p"></i><i class="s"></i>'; const h0 = $id('tlHero'); if (h0) h0.before(f); }
     if (th) { const hc = asset('s3/town/art/home/home_char_' + (tp >= 3 ? 'throw' : 'release') + '.webp'); if (th.dataset.hc === hc) { th.src = hc; th.hidden = false; } else { const im = new Image(); im.onload = () => { if (im.naturalWidth > 8) { th.src = hc; th.dataset.hc = hc; th.hidden = false; } }; im.src = hc; } }
     // Sound and Caller: icon buttons that press the game's own (hidden) ones, so the flags and the save are the game's
