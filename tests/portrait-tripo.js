@@ -18,7 +18,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await p.evaluate(ids => { ids.forEach(i => window.TOPS_LOADCHAR(i)); }, ids);
   await p.waitForFunction(ids => ids.every(i => window.TOPS_RIGS().ids.includes(i)), ids, { timeout: 120000 });
   const out = await p.evaluate(async ids => {
-    const R = {}; const LK = id => (id === 'taroha' || id === 'tpriya') ? Object.assign({}, save.look, { sex: 'f' }) : save.look;
+    const R = {}; R.__l0 = TOPS_DBG.pLights(); const LK = id => (id === 'taroha' || id === 'tpriya') ? Object.assign({}, save.look, { sex: 'f' }) : save.look;
     for (const id of ids) {
       const nm = id === 'hayden' ? save.name : ({ tdavid: 'DAVID', tlee: 'LEE', tgene: 'GENE' })[id] || (() => { for (let i = 0; i < 20000; i++) { const n = 'ZQ' + i; if (TOPS_DBG.trOppKey(LK(id), n) === id) return n; } return null; })();
       let u = ''; for (let k = 0; k < 40 && !u.startsWith('data:'); k++) { try { u = TOPS_DBG.url('p', LK(id), nm, 0); } catch (e) { u = 'ERR' + e.message; } if (!u.startsWith('data:')) await new Promise(r => setTimeout(r, 500)); }
@@ -28,9 +28,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
       for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const i = (yy * W + xx) * 4, r = d[i], g = d[i + 1], bl = d[i + 2]; const skin = r > 120 && r > g && g > bl && r - bl > 25; if (skin && yy < H * .75) { if (xx < W / 2) sl++; else sr++; } if (yy > H * .9 && !(Math.abs(r - 18) < 8 && Math.abs(g - 22) < 8)) { polo += (r + g + bl) / 3; pn++; } }
       R[id] = { W, H, sl, sr, polo: pn ? polo / pn : -1 };
     }
-    return R;
+    R.__l1 = TOPS_DBG.pLights(); return R;
   }, ids);
   console.log(JSON.stringify(out));
+  if (out.__l0 !== out.__l1) fails.push('portrait scene lights not restored exactly: ' + out.__l0 + ' vs ' + out.__l1);
   ids.forEach(id => { const o = out[id]; if (!o || o.err) { fails.push(id + ': no portrait ' + (o && o.err)); return; } const tot = o.sl + o.sr; if (tot < 500) fails.push(id + ': almost no skin pixels (' + tot + ')'); else if (Math.abs(o.sl - o.sr) / tot > .22) fails.push(id + ': face off-centre, skin L/R ' + o.sl + '/' + o.sr); if (o.polo > 105) fails.push(id + ': kit band washed, mean ' + o.polo.toFixed(0)); });
   if (pe.length) fails.push('page errors: ' + pe.slice(0, 2).join(' | '));
   await b.close(); srv.close();
