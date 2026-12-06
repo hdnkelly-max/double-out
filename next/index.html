@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796565386578";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796566545775";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15879,7 +15879,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.76';
+window.TOPS_VER='5.79';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -33594,7 +33594,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     d.style.setProperty('--top', Math.round(Math.max(120, rb)) + 'px');
     d.innerHTML = `<div class="bx"><div class="tb four" role="tablist"><button type="button" role="tab" data-tb="rp">Repairs</button><button type="button" role="tab" data-tb="rv">Renovate${repairsDone() ? '' : ' 🔒'}</button><button type="button" role="tab" data-tb="cz">Furnish</button><button type="button" role="tab" data-tb="rn">Move</button><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"></div></div>`;
     app.appendChild(d); SH = d; const prevF = document.activeElement; draw();
-    const close = () => { if (!SH) return; SH.remove(); SH = null; SEL.rvPick = undefined; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
+    const close = () => { if (!SH) return; SH.remove(); SH = null; SEL.rvPick = undefined; document.removeEventListener('keydown', key, true); redraw(null); unframe(); try { const g = document.querySelector('#rbApp .s4hh-go[data-hh="book"] small'), t = g && window.TOPS_S4HOUSE && TOPS_S4HOUSE.tonight(); if (t && t.after != null) g.textContent = 'Bank after entry: $' + Math.round(t.after).toLocaleString('en-US'); } catch (e) {}   /* a purchase in the sheet changed the bank: the home card's 'Bank after entry' must follow (ChatGPT, 7 Dec) */ try { prevF && prevF.focus && prevF.focus(); } catch (e) {} };
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', ev => {
