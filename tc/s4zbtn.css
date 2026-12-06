@@ -70,3 +70,9 @@ html:has(.s4hh-sh) #rbApp .s4hh-me{opacity:0!important;visibility:hidden!importa
 #title.s4r .tl-hero[data-pose="walkon"]{height:calc(100vh - 326px - 140px)!important}#title.s4r .tl-pool{height:calc(100vh - 326px - 140px)}}
 /* Walk-On stands on a real runway now: no legacy bottom fade on the figure, so legs and shoes are solid and sit on the floor */
 #title.s4r .tl-hero[data-pose="walkon"]{-webkit-mask-image:none!important;mask-image:none!important}
+/* Menu group 5 (welcome and the menu sheet): the Start button loses its glow (8px radius), the Season tag is an outline status chip, switches are gold when ON (red stays for the one main action), sheet rows and switches use the 8px radius */
+.s3-wel.s4w #s3WelGo{box-shadow:none!important;border-radius:8px!important}
+.s3-wel.s4w .s3-welk{background:transparent;border:1px solid var(--bt-gold);color:var(--bt-gold)}
+#rbMenuSheet .s4r-tg{border-radius:8px;background:var(--bt-surf);border:1px solid var(--bt-card)}
+#rbMenuSheet .s4r-tg[aria-checked="true"] i{background:var(--bt-gold)}#rbMenuSheet .s4r-tg[aria-checked="true"] i::after{background:#17181c}
+.s3-wel.s4w .s4fr-in button{min-height:44px;padding:0 6px}#rbMenuSheet.s4r-sheet{max-height:calc(100dvh - 84px)}
