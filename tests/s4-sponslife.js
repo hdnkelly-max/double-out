@@ -27,4 +27,13 @@ for (const s of LIST.slice(0, 6)) for (let lv = 0; lv < 7; lv += 3) { const a = 
 ok(R.wallGear(0, 'X').length === 0 && R.wallGear(1, 'X').length === 1 && R.wallGear(3, 'X').length === 2 && R.wallGear(6, 'X').length === 3 && R.wallGear(10, 'X').length === 4 && R.wallGear(99, 'X').length === 4, 'wall steps 1,3,6,10');
 ok(R.wallGear(10, 'Shank').every(g => /^spw_/.test(g.id) && g.name.startsWith('Shank ')) && new Set(R.wallGear(10, 'S').map(g => g.id)).size === 4, 'wall ids');
 ok(R.wallGear('x').length === 0 && R.wallGear(undefined).length === 0, 'garbage count');
+// 5: ChatGPT review P2s: odd saves and thresholds
+ok(R.cnt(-5) === 0 && R.cnt('7') === 7 && R.cnt('abc') === 0 && R.cnt(NaN) === 0 && R.cnt(Infinity) === 0 && R.cnt(2 ** 40) === 9999 && R.cnt(3.9) === 3 && R.cnt(null) === 0 && R.cnt({}) === 0, 'cnt sanitises');
+ok(R.wallGear(-3).length === 0 && R.wallGear('6').length === 3 && R.wallGear(2 ** 40).length === 4 && R.wallGear(Infinity).length === 0, 'wall gear with odd counts');
+for (const s of LIST) for (let lv = -3; lv < 12; lv++) for (let n = 0; n < 6; n++) { const b = R.bonusFor(s, lv, n); ok(R.bnOk(b), 'every generated clause is valid ' + s.id + lv); if (b.k === 'bigco') ok(b.t <= 170 && b.t > 0, 'bigco target in range'); if (b.k === 'avg') ok(b.t <= 140 && b.t > 0, 'avg target in range'); }
+for (const junk of [{ k: 'nope', need: 1 }, { k: 'run', need: 'x' }, { k: 'run', need: 99 }, { k: 'bigco', need: 1, t: NaN }, { k: 'bigco', need: 1, t: 999 }, { k: 'avg', need: 1, t: -4 }, 'str', 7, [], { k: 'title', need: 0 }]) {
+  let r; try { r = R.bonusFeed(junk, { won: true, n180: 9, bigCos: [170], avg: 130 }, { done: true, fin: 'W' }); } catch (e) { r = 'threw'; } ok(r === false, 'malformed clause is inactive: ' + JSON.stringify(junk)); }
+{ const b = R.bonusFor(LIST[0], 3, 0); b.k = 'run'; b.need = 3; b.run = 'zz'; R.bonusFeed(b, { won: true }); ok(b.run === 1, 'bad run counter restarts'); b.run = -9; R.bonusFeed(b, { won: true }); ok(b.run === 1, 'negative run counter restarts'); }
+// the same qualifying match fed twice only completes the clause once
+{ const b = R.bonusFor(LIST[0], 3, 0); b.k = 'pair180'; let n = 0; for (let i = 0; i < 3; i++) if (R.bonusFeed(b, { n180: 2 })) n++; ok(n === 1 && b.done, 'completes exactly once'); }
 console.log(bad ? 'FAILED ' + bad : 'ok s4-sponslife'); process.exit(bad ? 1 : 0);

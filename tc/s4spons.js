@@ -98,30 +98,34 @@
      from the sponsor and how many contracts you have had with it. */
   const BN_KINDS = ['title', 'bigco', 'pair180', 'run', 'avg'];
   const bnHash = str => { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  // hand-edited or odd saves: counts are finite, non-negative whole numbers (numeric strings ok, garbage = 0); a clause that is not valid is simply inactive
+  const cnt = v => { const x = Math.floor(Number(v)); return Number.isFinite(x) && x > 0 ? Math.min(x, 9999) : 0; };
+  const bnOk = bn => !!bn && typeof bn === 'object' && BN_KINDS.includes(bn.k) && Number.isFinite(bn.need) && bn.need >= 1 && bn.need <= 3
+    && (bn.k === 'bigco' ? Number.isFinite(bn.t) && bn.t > 0 && bn.t <= 170 : bn.k === 'avg' ? Number.isFinite(bn.t) && bn.t > 0 && bn.t <= 140 : true);
   function bonusFor(sp, lv, n) {
     const k = BN_KINDS[bnHash(sp.id + '|' + (n | 0)) % BN_KINDS.length]; lv = clampL(lv);
-    return { k, need: k === 'run' ? 3 : 1, got: 0, done: false, run: 0, t: k === 'bigco' ? BIGCO[lv] + 20 : k === 'avg' ? AVGT[lv] + 8 : 0 };
+    return { k, need: k === 'run' ? 3 : 1, got: 0, done: false, run: 0, t: k === 'bigco' ? Math.min(170, BIGCO[lv] + 20) : k === 'avg' ? Math.min(140, AVGT[lv] + 8) : 0 };
   }
   const bonusText = bn => !bn ? '' : bn.k === 'title' ? 'Bonus clause: win an event' : bn.k === 'bigco' ? `Bonus clause: hit a ${bn.t}+ checkout` : bn.k === 'pair180' ? 'Bonus clause: two 180s in one match' : bn.k === 'run' ? 'Bonus clause: win three matches in a row' : `Bonus clause: one match at ${bn.t}+ average`;
   // one match in: st = { won, n180, bigCos:[values], avg }, ev = the event result ({ done, fin }). Returns true on the match that completes the clause.
   function bonusFeed(bn, st, ev) {
-    if (!bn || bn.done) return false; st = st || {}; ev = ev || {}; let hit = false;
+    if (!bnOk(bn) || bn.done) return false; st = st || {}; ev = ev || {}; let hit = false;
     if (bn.k === 'title') hit = !!(ev.done && ev.fin === 'W');
     else if (bn.k === 'bigco') hit = (st.bigCos || []).some(v => v >= bn.t);
     else if (bn.k === 'pair180') hit = (st.n180 | 0) >= 2;
-    else if (bn.k === 'run') { bn.run = st.won ? (bn.run | 0) + 1 : 0; hit = bn.run >= bn.need; }
+    else if (bn.k === 'run') { bn.run = st.won ? cnt(bn.run) + 1 : 0; hit = bn.run >= bn.need; }
     else if (bn.k === 'avg') hit = (st.avg || 0) >= bn.t;
     if (hit) { bn.got = bn.need; bn.done = true; } return hit;
   }
   // sponsor gear for the home wall, by clauses completed over your whole career: the first unlocks the banner, then plaque, neon sign, board surround
   const WALL = [[1, 'banner', 'Sponsor banner'], [3, 'plaque', 'Sponsor plaque'], [6, 'neon', 'Sponsor neon sign'], [10, 'surround', 'Sponsor board surround']];
-  const wallGear = (count, brand) => WALL.filter(w => (count | 0) >= w[0]).map(w => ({ id: 'spw_' + w[1], name: (brand ? brand + ' ' : '') + w[2].replace('Sponsor ', '').toLowerCase(), need: w[0] }));
+  const wallGear = (count, brand) => WALL.filter(w => cnt(count) >= w[0]).map(w => ({ id: 'spw_' + w[1], name: (brand ? brand + ' ' : '') + w[2].replace('Sponsor ', '').toLowerCase(), need: w[0] }));
   // offers for a level: the two sponsors of the level + one of the level below (never the sponsor you have)
   function offerIds(lv, haveId) {
     lv = clampL(lv); const own = LIST.filter(s => s.tier === lv && s.id !== haveId).map(s => s.id), below = lv > 0 ? LIST.filter(s => s.tier === lv - 1 && s.id !== haveId).map(s => s.id) : [];
     return own.concat(below.slice(0, 1)).slice(0, 3); }
   const LEGACY = { shot: 'shot', rd: 'reddragon', harrows: 'harrows', target: 'target', winmau: 'winmau' };
-  const RULES = { BN_KINDS, bonusFor, bonusText, bonusFeed, WALL, wallGear, CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
+  const RULES = { cnt, bnOk, BN_KINDS, bonusFor, bonusText, bonusFeed, WALL, wallGear, CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
   root.TOPS_SPONSORS = { LIST, BY, RULES };
   if (typeof window === 'undefined') return;
 
@@ -129,7 +133,7 @@
   const T = () => window.TC_API, st = () => { try { return T() && T().st(); } catch (e) { return null; } };
   const circ = () => { try { const c = career(); return c && !c.run && c.circuit ? c : null; } catch (e) { return null; } };
   const lvNow = () => { const c = circ(); return c ? clampL(c.circuit.level) : null; };
-  const state = () => { const s = save.sp = save.sp && typeof save.sp === 'object' ? save.sp : (save.sp = { v: 1, id: null, c: null, misses: 0, boost: 1, beats: 0, offers: null, got: {}, hist: [], mt: 0, offerMt: -99, bw: 0 }); s.got = s.got || {}; s.bw = s.bw | 0; s.hist = s.hist || []; return s; };
+  const state = () => { const s = save.sp = save.sp && typeof save.sp === 'object' ? save.sp : (save.sp = { v: 1, id: null, c: null, misses: 0, boost: 1, beats: 0, offers: null, got: {}, hist: [], mt: 0, offerMt: -99, bw: 0 }); s.got = s.got || {}; s.bw = cnt(s.bw); s.hist = s.hist || []; return s; };
   const keep = () => { try { persist(); } catch (e) {} };
   const now = () => { const s = save.sp; return s && s.id ? BY[s.id] : null; };
   const note = m => { try { const d = document.createElement('div'); d.className = 's4sp-note'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); } catch (e) {} };
@@ -195,7 +199,7 @@
       if (cc && sp.id) {
         const pay = count(cc, { won: !!st.won, n180: st.n180 | 0, bigCo: (st.bigCos || []).filter(v => v >= BIGCO[cc.lv]).length, avgOk: (st.avg || 0) >= AVGT[cc.lv] });
         if (pay) c.bank = (c.bank || 0) + pay;
-        if (cc.bn && !cc.bn.done && bonusFeed(cc.bn, st, r)) { sp.bw = (sp.bw | 0) + 1; const sx = BY[sp.id]; note((sx ? sx.brand + ': ' : '') + 'Bonus clause met. Sponsor gear for your wall.'); }   // prestige only: no cash, no stat
+        if (cc.bn && !cc.bn.done && bonusFeed(cc.bn, st, r)) { sp.bw = cnt(sp.bw) + 1; const sx = BY[sp.id]; note((sx ? sx.brand + ': ' : '') + 'Bonus clause met. Sponsor gear for your wall.'); }   // prestige only: no cash, no stat
         if (cc.m >= MATCHES) endContract(); }
       const promoted = !!(r.up && typeof r.up.to === 'number'), mid = !sp.id || (sp.c && sp.c.m >= 4);
       if (!sp.offers && (promoted || (r.done && r.fin === 'W' && mid && sp.mt - (sp.offerMt | 0) >= 6))) makeOffers(promoted ? 'promo' : 'win', false);
@@ -245,5 +249,5 @@
   try { if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { const r = _sh.apply(this, arguments); migrate(); return r; }; } } catch (e) {}
   let n = 0; const boot = setInterval(() => { if (circ() && T() && st()) { migrate(); clearInterval(boot); } else if (++n > 25) clearInterval(boot); }, 700);
   const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo, real: !!s.real } : null; };
-  Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? s.bw : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
+  Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? cnt(s.bw) : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
