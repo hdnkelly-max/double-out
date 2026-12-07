@@ -20,16 +20,17 @@
   /* PER-HOME TABLE: swapping the plate or the anchors is a change here and nothing else. plate = file in s3/town/art/home/cz2/, w/h = its pixel size (the sprite sizes below are px at that size),
      sprites: id -> size px, origin on the plate (0-1), the floor quad (kept for tests), and the slots it occupies */
   const PLATE_FILE = 'penthouse_empty.webp', PLATE_W = 1280, PLATE_H = 853;   /* Director's 6 Dec re-delivery on the live 3:2 home_int_penthouse framing (doc director/20) */
+  const VX = 0.4531, VH = 0.442, FJ = 0.703, OCHE_AT = FJ + 0.65 * (1 - FJ);
   const S = {
     rug_pub_runner: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     ru_geo: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     ru_silk: { px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     mat_rubber_practice: { px: [417, 153], at: [0.2898, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
-    mat_precision_oche: { px: [424, 153], at: [0.2867, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
-    oche_timber_raised: { px: [432, 167], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
-    rail_aluminium_toe: { px: [262, 24], at: [0.3492, 0.7409], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
-    bar_led_toe: { px: [614, 164], at: [0.2133, 0.6741], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
-    line_painted_throw: { px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
+    mat_precision_oche: { os: 1.07, px: [424, 153], at: [0.2867, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    oche_timber_raised: { os: 1.07, px: [432, 167], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    rail_aluminium_toe: { oy: OCHE_AT, ya: 0.7523, px: [262, 24], at: [0.3492, 0.7409], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
+    bar_led_toe: { oy: OCHE_AT, ya: 0.7718, px: [614, 164], at: [0.2133, 0.6741], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
+    line_painted_throw: { oy: OCHE_AT, ya: 0.7500, px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
   const MAP = { ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
   const SLOTS = { rug: 1, oche: 1 };
@@ -49,7 +50,13 @@
     /* an equipped combined item hides the separate oche item beneath it */
     if (eq.rug && S[eq.rug].occ.indexOf('oche') >= 0) eq.oche = null;
     return [eq.rug, eq.oche].filter(Boolean); }
-  const imgHtml = sid => { const d = S[sid]; return `<img class="s4cz2-i" data-sp="${sid}" alt="" src="${file(sid)}" decoding="async" style="left:${(d.at[0] * 100).toFixed(3)}%;top:${(d.at[1] * 100).toFixed(3)}%;width:${(d.px[0] / PLATE_W * 100).toFixed(3)}%">`; };
+  /* OCHE DISTANCE (Hayden, 7 Dec, "oche too close to the wall again"): Director's anchors put every oche item on the far edge of the floor quad, 5% of the floor depth from the board wall, which reads
+     as a skirting strip. A real oche is 2.37 m from the board, so the item is moved to ~65% of the way down the floor and scaled with the floor's perspective: a homothety about the floor's
+     vanishing point (VX, VH, measured from the quad: floor width is linear in y and reaches 0 at y = VH), so the sprite keeps its own proportions and grows as it comes toward the camera.
+     oy = the y the item's contact line should land on; ya = where Director drew it; os = a plain scale for the combined rug-and-oche platforms (they are already deep). */
+  const ocheXf = d => { if (d.occ.indexOf('oche') < 0) return null; const s = d.oy ? (d.oy - VH) / (d.ya - VH) : d.os || 1; return { s, x: VX + (d.at[0] - VX) * s, y: VH + (d.at[1] - VH) * s, w: d.px[0] / PLATE_W * s }; };
+  const placed = d => { const t = ocheXf(d); return t ? { l: t.x, t: t.y, w: t.w } : { l: d.at[0], t: d.at[1], w: d.px[0] / PLATE_W }; };
+  const imgHtml = sid => { const d = S[sid], p = placed(d); return `<img class="s4cz2-i" data-sp="${sid}" alt="" src="${file(sid)}" decoding="async" style="left:${(p.l * 100).toFixed(3)}%;top:${(p.t * 100).toFixed(3)}%;width:${(p.w * 100).toFixed(3)}%">`; };
   const layerHtml = ids => `<span class="s4cz2-l" aria-hidden="true" data-ids="${ids.join(',')}">${ids.map(imgHtml).join('')}</span>`;
   /* first paint (the house render): drawn straight from the equipped state */
   function layers(id) { if (!on(id)) return ''; return layerHtml(resolve(null)); }
