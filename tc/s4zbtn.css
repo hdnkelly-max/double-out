@@ -142,3 +142,8 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+
+/* exp-logo (8 Dec): TOPS logo v2. Mark in the header at 36 to 44px, wordmark on title and sign-in. No recolour, no effects. */
+.wm .wm-img,.hx-wm .wm-img{filter:none!important}
+.hx-wm .wm-img,.wm .wm-img{height:40px!important;width:auto!important}
+.lgn-wm .wm-img{height:auto!important;width:min(200px,56vw)!important}
