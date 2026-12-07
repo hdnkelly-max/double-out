@@ -142,3 +142,6 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+/* empty states (8 Dec, site review item 4): say what to do, not "Nobody yet" four times */
+#rbApp .s4l-empty{padding:14px 14px 6px}#rbApp .s4l-empty>b{display:block;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f4f4f5}
+#rbApp .s4l-empty>p{margin:6px 0 10px;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#b9bbc2}
