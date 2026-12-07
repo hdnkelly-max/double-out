@@ -207,3 +207,11 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* empty states (8 Dec, site review item 4): say what to do, not "Nobody yet" four times */
 #rbApp .s4l-empty{padding:14px 14px 6px}#rbApp .s4l-empty>b{display:block;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f4f4f5}
 #rbApp .s4l-empty>p{margin:6px 0 10px;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#b9bbc2}
+
+/* exp-ui-release P1 fixes (ChatGPT 8.7): green owned chips, category scroll affordance, no outlined Customise header */
+#rbApp .rb-chip.rb-ok{background:rgba(63,185,110,.2)!important;color:#8fe3a0!important;border:0!important}
+#rbApp .s4hs-sh:focus{outline:none}
+#rbApp .s4hs-sh .gp.one{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);padding-right:36px}
+/* P2: secondary text in Shop and Locker one step lighter */
+#rbApp .rb-card small,#rbApp .s4h-dcard small,#rbApp .rb-sub{color:#b4b7bf!important}
+#rbApp .rb-eqok,#rbApp .rb-th small:has(.rb-eqok){color:#8fe3a0!important}
