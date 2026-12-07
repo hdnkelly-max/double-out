@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796626321197";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796665309804";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.99';
+window.TOPS_VER='6.00';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17461,7 +17461,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  window.topsPickDiff=()=>{};
  const _pn=playNext;playNext=function(){try{if(!save.diff){save.diff={lv:'club',darts:0,pts:0,place:0};persist();}}catch(e){}return _pn.apply(this,arguments);};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <style>.v11diff{margin:0 8px 0 auto;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid rgba(214,178,94,.5);background:rgba(14,16,20,.6);color:#e9d9a8;cursor:pointer}</style>
 <script>
 // ===== v1.56 versioned cloud saves: an older device can never overwrite newer progress =====
@@ -17552,7 +17552,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
 // v1.68 avatars: portraits drawn before your chosen character loaded were cached as the default bloke. Redraw once it's in.
 let __avN=0;setInterval(()=>{try{if(!window.__avPending||__avN>12)return;__avN++;window.__avPending=0;document.dispatchEvent(new Event('tops-avatars'));}catch(e){}},2500);
 document.addEventListener('tops-avatars',()=>{try{if(typeof S!=='undefined'&&S&&!S.done)return;if(document.querySelector('#hub:not([hidden])')){const t=hubTab.cur;window.__hubSoft=1;/* #19: redraw the hub's portraits only: no teardown, figure or venue rebuild (they hadn't changed) */try{showHub();}finally{window.__hubSoft=0;}try{if(t)hubTab(t);}catch(e){}}else if(document.querySelector('#title:not([hidden])'))showTitle();}catch(e){}});
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>
 // v1.69 one-time migration: collectible kit slots moved from look.kit (clashed with the shirt kit picker) to look.tkit
 (function(){try{const L=save.look;if(L&&L.kit&&typeof L.kit==='object'){L.tkit=Object.assign({},L.tkit||{},L.kit);L.kit=null;persist();}}catch(e){}})();
@@ -20844,11 +20844,12 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     'fl_rimu|Rimu boards|1|2|L|t|150,106,66', 'fl_slate|Slate flags|2|2|L|t|92,98,104', 'fl_oakw|Wide oak planks|3|3|L|t|150,106,66', 'fl_flag|Stone flagstones|4|3|L|t|120,116,108', 'fl_tartan|Tartan carpet|3|2|L|t|138,48,42']],
   ['rug', 'Rug', 'rug', 'room', 'rug', [
     'ru_oche|Precision oche mat|1|1|*|t|38,38,42', 'ru_tui|Tui blue runner|0|1|S|t|46,78,140', 'ru_beer|Beer-mat rug|0|1|S|t|120,116,108', 'ru_tour|Pub carpet runner|2|2|*|t|138,48,42', 'ru_hide|Cowhide rug|3|3|L|s', 'ru_tartan|Tartan rug|2|2|L|t|138,48,42', 'ru_bear|Bearskin-look rug|5|3|L|s',
-    'ru_geo|Graphite geometric|2|2|P|t|38,38,42', 'ru_silk|Silk-weave rug|5|3|P|t|168,132,96', 'ru_brass|Brass-inlay rug|6|4|P|s', 'ru_persian|Persian wool rug|4|3|L|t|168,132,96', 'ru_champ|Champion crest rug|6|4|*|s', 'ru_slim|Rubber practice mat|0|1|P|t|52,48,44']],
+    'ru_geo|Graphite geometric|2|2|P|t|38,38,42', 'mp_rug_midnight|Midnight Club rug|4|3|P|s', 'ru_silk|Silk-weave rug|5|3|P|t|168,132,96', 'ru_brass|Brass-inlay rug|6|4|P|s', 'ru_persian|Persian wool rug|4|3|L|t|168,132,96', 'ru_champ|Champion crest rug|6|4|*|s', 'ru_slim|Rubber practice mat|0|1|P|t|52,48,44']],
   ['sign', 'Signs and neon', 'sign', 'room', 'zones', [
     'sg_tin|Tin beer sign|0|1|S|s', 'sg_enamel|Enamel pub sign|0|2|S|s', 'sg_180|Neon "180"|1|2|*|s', 'sg_oche|Lit "OCHE" sign|1|2|*|s', 'sg_tavern|Tui Tavern sign|1|2|S|s', 'sg_bull|Neon bullseye|2|3|*|s', 'sg_open|Open-all-hours neon|2|2|S|s',
     'sg_brass|Brass club plaque|2|2|P|s', 'sg_sky|Skyline neon|3|3|P|s', 'sg_led|LED "WORLD CHAMPION"|5|4|P|s', 'sg_burn|Branded timber sign|2|2|L|s', 'sg_antl|Antler sign|3|3|L|s', 'sg_lodge|Carved lodge sign|4|3|L|s', 'sg_tops|Neon TOPS sign|4|3|*|s', 'sg_slim|Slim brass number plate|0|1|P|s', 'sg_plank|Plank welcome sign|0|1|L|s']],
   ['oche', 'Oche', 'oche', 'room', 'oche', [
+    'mp_oche_midnight|Midnight Club oche|4|3|P|s',
     'oc_chalk|Chalk line|0|1|S|t|190,190,184', 'oc_ply|Plywood throw board|0|1|S|t|150,106,66', 'oc_paint|Painted red throw line|1|1|*|t|138,48,42', 'oc_alu|Aluminium toe rail|2|2|P|t|92,98,104', 'oc_inlay|Raised timber oche|3|3|P|t|150,106,66', 'oc_led|Illuminated toe bar|4|3|P|s',
     'oc_oak|Oak oche board|2|2|L|t|150,106,66', 'oc_slate|Slate oche step|3|2|L|t|92,98,104', 'oc_flag|Flagstone oche|4|3|L|t|120,116,108', 'oc_champ|Champions oche, engraved|6|4|*|s']],
   ['board', 'Board and surround', 'surround', 'room', 'board', [
@@ -20858,7 +20859,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     'wn_none|Bare glass|0|1|*|t|120,116,108', 'wn_net|Net curtain|0|1|S|s', 'wn_blind|Roller blind|1|1|*|s', 'wn_ven|Venetian blinds|1|2|PS|s', 'wn_sheer|Sheer drapes|2|2|P|s', 'wn_motor|Motorised blackout|4|3|P|s', 'wn_wool|Heavy wool curtains|2|2|L|s',
     'wn_tartan|Tartan drapes|3|2|L|s', 'wn_pelmet|Velvet curtains, pelmet|5|3|L|s']],
   ['ceil', 'Ceiling and rafters', 'ceil', 'room', 'zones', [
-    'ce_bulbs|Festoon bulbs|0|1|S|s', 'ce_flags|Club flags|0|1|S|s', 'ce_fan|Ceiling fan|1|2|*|s', 'ce_pend|Pendant lamps|2|2|*|s', 'ce_cage|Cage lights|1|1|S|s',
+    'mp_light_midnight|Midnight Club ceiling light|4|3|P|s', 'ce_bulbs|Festoon bulbs|0|1|S|s', 'ce_flags|Club flags|0|1|S|s', 'ce_fan|Ceiling fan|1|2|*|s', 'ce_pend|Pendant lamps|2|2|*|s', 'ce_cage|Cage lights|1|1|S|s',
     'ce_track|Track lighting|3|2|P|s', 'ce_cove|Cove lighting|4|3|P|g', 'ce_chand|Crystal chandelier|5|4|P|s',
     'ce_antlers|Antler chandelier|3|3|L|s', 'ce_beams|Dark oak beams|4|3|L|s', 'ce_wheel|Cartwheel light|3|3|L|s', 'ce_clip|Clip-on spot rail|0|1|P|s', 'ce_lamp|Hanging oil lamp|0|1|L|s']],
   ['wall', 'Wall paint and panels', 'wall', 'room', 'walls', [
@@ -20913,7 +20914,20 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const HOMES = { S: 'shed', P: 'penthouse', L: 'lodge' };
   const CATS = D.map(([cat, n, slot, area, anchor, lines]) => ({ cat: 'x_' + cat, n, slot, area, anchor, items: lines.map(l => { const [id, name, stage, size, h, r, rg] = l.split('|'); const s = +stage, z = +size;
     return { id, name, stage: s, size: z, homes: h === '*' ? ['shed', 'penthouse', 'lodge'] : h.split('').map(c => HOMES[c]), render: r, rgb: okRgb(rg, r), price: price(s, z) }; }) }));
-  const API = { BAND, BAD, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
+  /* HIDDEN FROM SALE (Customise value review, doc 135/136, Hayden 7 Dec: 'nothing worth spending money on'). 41 tints that promise a material they cannot show (parquet, tartan, brick, marble, silk), tints priced above the
+     basic tier, flat floor bands, and a wash priced as prestige. Unowned: not shown, not buyable. OWNED: nothing changes (still listed, equippable, no refund). The rows stay in the catalogue; this is a sale flag only. */
+  const HIDDEN = new Set(['tl_gold', 'tl_pulse', 'tm_ledge', 'tp_black', 'tp_burl', 'tp_silver', 'tp_gold', 'tb_brick', 'tb_mirror', 'tb_silk', 'tb_timber', 'tb_stone', 'tb_tartan', 'tb_royal', 'tb_gold', 'fl_checker', 'fl_carpet', 'fl_lino', 'fl_rimu', 'fl_slate', 'fl_oakw', 'fl_flag', 'fl_tartan', 'ru_beer', 'ru_tartan', 'ru_persian', 'oc_slate', 'oc_flag', 'wl_brick', 'wl_iron', 'wl_char', 'wl_suede', 'wl_wains', 'wl_tartan', 'wl_oak']);
+  /* SETS (Customise value review, doc 135/136): a named set of items that already exist and fit one room, sold together at a clear saving (price = the set's own, below the sum of its parts). One item per slot. Parts you already own are free to equip
+     and come off the price in proportion. Tiers: basic up to about $850, premium $1,650-4,600, renovation $8,000-14,500, luxury $25,000-50,000. No $100,000 prestige set: that tier is for real art only. Cosmetic only, never read by the throw.
+     Line: id | name | home | tier | price | parts (comma list of item ids) */
+  /* PACK ONLY (Director's Midnight Club style pack, 7 Dec): sold only inside its set, never alone; owned parts keep working. */
+  const PACK_ONLY = new Set(['mp_rug_midnight', 'mp_oche_midnight', 'mp_light_midnight']);
+  const BUNDLE_LINES = [
+    'bn_s_garage|Garage Starter|shed|basic|50|wl_tui,fl_ply,ru_tui,oc_chalk,tb_ply,tl_clip', 'bn_s_club|Club Shed|shed|basic|600|wl_tui,fl_ply,ru_tour,oc_paint,tb_navy,tp_enamel,tl_spot', 'bn_s_trophy|Trophy Shed|shed|renovation|11500|wl_tui,fl_ply,ru_tour,oc_paint,tb_navy,tp_brass,tl_halo',
+    'bn_l_snug|Lodge Snug|lodge|basic|580|wl_green,ru_tour,oc_oak,tb_cork,tp_chalk,tl_strip', 'bn_l_room|Lodge Trophy Room|lodge|premium|1650|wl_green,ru_tour,oc_oak,tb_navy,tp_brass,tl_rail', 'bn_l_fire|Firelight Lodge|lodge|renovation|14500|wl_green,ru_tour,oc_oak,tb_navy,tp_brass,tl_fire,tm_spot', 'bn_l_hall|Hall of Heroes|lodge|luxury|25000|wl_green,ru_tour,oc_oak,tb_navy,tp_brass,tl_halo,tm_spot',
+    'bn_p_practice|Practice Studio|penthouse|basic|450|wl_slate,fl_concrete,ru_slim,oc_paint,tb_navy,tl_strip', 'bn_p_pro|Pro Studio|penthouse|premium|2100|wl_slate,fl_concrete,ru_oche,oc_inlay,tb_navy,tp_brass,tl_spot', 'bn_p_midnight|Night Shift|penthouse|renovation|11500|wl_slate,fl_concrete,ru_oche,oc_led,ce_cove,tb_navy,tp_brass,tl_neon', 'bn_p_mclub|Midnight Club|penthouse|renovation|8000|mp_rug_midnight,mp_oche_midnight,mp_light_midnight|pk_midnight', 'bn_p_players|Players Club|penthouse|luxury|29500|wl_slate,fl_concrete,ru_oche,oc_led,ce_cove,tb_navy,tp_brass,tl_halo,tm_spot'];
+  const BUNDLES = BUNDLE_LINES.map(l => { const [id, name, home, tier, pr, parts, plate] = l.split('|'); return Object.assign({ id, name, home, tier, price: +pr, parts: parts.split(',') }, plate ? { plate } : {}); });
+  const API = { BAND, BAD, HIDDEN, PACK_ONLY, BUNDLES, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_HOMECAT2 = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -21041,7 +21055,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = (i === 0 && kind !== 'x2') || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, hidden: !!(X2 && ((X2.HIDDEN && X2.HIDDEN.has(id)) || (X2.PACK_ONLY && X2.PACK_ONLY.has(id)))), homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -21108,7 +21122,8 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
-    const upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
+    if (x.hidden) return { ok: false, why: 'Not in the shop any more' };   // doc 136: a hidden item cannot be bought; an owned one returned above and still equips
+    const prB = prestigeOf(c), upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
     const g = gateOf(c, x), gp = g ? g.price : 0, rep = !!(g && g.replaces && g.id);   // rep: this item IS the fix (a new fence, a new path): the greater, not both
@@ -21121,11 +21136,63 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= itemCharge; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: itemCharge, item: x.id });
     if (rep) g.jobs.forEach(j => H().resolve(c, j)); if (g && g.paints) H().resolve(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
+    if (h.target === x.id) delete h.target;
     let shelf; if (x.cat === 'x_tro_style' && shelfStage(x.id)) { const after = API.shelfUps(c), T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null), sl = u => (T && T.shelfSlots ? T.shelfSlots(u) : 3 + 2 * u);
       shelf = { from: upsBefore, to: after, slotsFrom: sl(upsBefore), slotsTo: sl(after), gained: sl(after) - sl(upsBefore), id: x.id };   // reveal hook for Engine (doc 132): gained > 0 = a real upgrade; text is the chip line
       shelf.text = shelf.gained > 0 ? 'DISPLAY UPGRADED  ' + shelf.slotsFrom + ' to ' + shelf.slotsTo + ', +' + shelf.gained + ' trophy slots' : '';
       if (shelf.gained > 0) try { if (root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:shelf-upgrade', { detail: shelf })); } catch (e) {} }
-    return { ok: true, shelf, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+    return { ok: true, shelf, prestige: prestigeNote(c, prB), charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+  /* ---------- HOME PRESTIGE (doc 137, Hayden 7 Dec): derived from the save, read-only, no new save fields ----------
+     Points once per item or set id: what you paid, by band (under $100 0, to $849 1, to $4,600 3, to $14,500 8, to $50,000 20, above 40); a set is ONE purchase (its log row carries the set price, its other parts 0);
+     rewards and free items 0; owned items with no log row (old saves) count at their list price. Plus 5 x N for each house stage N from 2 up, and 2 per shelf stage reached.
+     Ranks (thresholds are tunable, one table): Tour Professional 0, Elite Residence 40, Champion's Retreat 120, Hall of Fame 300. Cosmetic only. */
+  const PRESTIGE_RANKS = [['Tour Professional', 0], ['Elite Residence', 40], ["Champion's Retreat", 120], ['Hall of Fame', 300]];
+  const prestigePts = p => !(p >= 100) ? 0 : p < 850 ? 1 : p < 5000 ? 3 : p < 15000 ? 8 : p < 50000 ? 20 : 40;
+  function prestigeOf(c) {
+    const h = stateOf(c), seen = {}, rows = {}; let buy = 0, sets = 0;
+    (h.log || []).forEach(e => { if (e && e.item && !rows[e.item]) rows[e.item] = e; });
+    (h.owned || []).forEach(id => { if (seen[id]) return; seen[id] = 1; const x = BY[id]; if (!x || x.reward || x.comes || x.included) return; const e = rows[id];
+      const paid = e ? (e.from && String(e.from).indexOf('set:') === 0 ? (e.price > 0 ? e.price : 0) : e.price) : x.price; const pt = prestigePts(paid); buy += pt; if (e && e.from) sets += pt; });
+    const tier = Math.max(0, h.tier | 0); let house = 0; for (let n = 2; n <= tier + 1; n++) house += 5 * n;
+    const shelfMax = (h.owned || []).reduce((m, id) => Math.max(m, shelfStage(id)), 0), shelf = 2 * shelfMax, points = buy + house + shelf;
+    let ri = 0; PRESTIGE_RANKS.forEach((r, i) => { if (points >= r[1]) ri = i; }); const nx = PRESTIGE_RANKS[ri + 1] || null, cur = PRESTIGE_RANKS[ri];
+    return { points, rank: cur[0], rankIndex: ri, next: nx ? nx[0] : null, toNext: nx ? nx[1] - points : 0, pct: nx ? Math.floor((points - cur[1]) / (nx[1] - cur[1]) * 100) : 100, breakdown: { purchases: buy, house, shelf }, ranks: PRESTIGE_RANKS.map(r => ({ name: r[0], at: r[1] })) }; }
+  function prestigeNote(c, before) { try { const a = prestigeOf(c); if (a.rankIndex > before.rankIndex && root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:prestige-rank', { detail: { from: before.rank, to: a.rank, points: a.points } })); return a.rankIndex > before.rankIndex ? { from: before.rank, to: a.rank, points: a.points } : undefined; } catch (e) { return undefined; } }
+  /* ---------- SETS and SAVE-FOR-THIS (doc 135/136) ---------- */
+  const BUNDLES = (X2 && X2.BUNDLES) || [], BUNDLE_BY = {}; BUNDLES.forEach(b => { BUNDLE_BY[b.id] = b; });
+  function bundleView(c, b) {
+    const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
+    const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+  function buyBundle(c, id, opt) {
+    const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
+    const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };
+    if (parts.some(x => !inHome(h, x))) return { ok: false, why: 'Not for this room' };
+    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
+    for (const x of parts) { if (!owns(h, x) && (!hasArt(x) && !(opt && opt.any))) return { ok: false, why: 'Not in the shop yet' }; const ft = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!owns(h, x) && !ft.ok) return { ok: false, stage: true, why: ft.why }; }
+    const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    for (const x of parts) { if (owns(h, x)) continue; const g = gateOf(c, x); if (g && g.id) return { ok: false, needsFix: g.id, why: g.n + ' first (' + money(g.price) + ')' }; }
+    const spend = Math.floor(c.bank) - r.rs; if (spend < v.price) return { ok: false, short: true, need: v.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(v.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) };
+    if (!Number.isFinite(c.bank - v.price) || c.bank - v.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    const prB = prestigeOf(c); c.bank -= v.price; let first = true;
+    parts.forEach(x => { if (!owns(h, x)) { h.owned.push(x.id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: first ? b.name + ' (set)' : x.n, price: first ? v.price : 0, item: x.id, from: 'set:' + b.id }); first = false; } put(h, x); });
+    if (h.target === b.id) delete h.target;
+    return { ok: true, prestige: prestigeNote(c, prB), charged: v.price, bundle: b.id, equipped: parts.map(x => x.id), saved: v.save, bank: c.bank }; }
+  // 'about N events away': your own last 8 events when you have 3 or more, else the level's typical event (an estimate: 12% of the purse less entry and travel)
+  function netPerEvent(c) {
+    try { const k = c.circuit || {}, hs = (k.history || []).slice(-8); if (hs.length >= 3) { const n = hs.reduce((t, e) => t + (e.prize || 0) - (e.cost || 0), 0) / hs.length; return n > 0 ? { net: n, basis: 'recent' } : null; }
+      const C = root.TOPS_CIRCUIT, L = C && C.LEVELS && C.LEVELS[k.level | 0]; if (!L) return null; const ev = L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())), n = ev.reduce((t, e) => t + e.purse * .12 - e.entry - e.travel, 0) / (ev.length || 1); return n > 0 ? { net: n, basis: 'level' } : null; } catch (e) { return null; } }
+  function targetOf(c, id) { if (BUNDLE_BY[id]) return { kind: 'set', b: BUNDLE_BY[id] }; return BY[id] ? { kind: 'item', x: BY[id] } : null; }
+  function setTarget(c, id) {
+    const h = stateOf(c); if (id == null) { delete h.target; return { ok: true, cleared: true }; } const t = targetOf(c, id); if (!t) return { ok: false, why: 'No such item' };
+    if (t.kind === 'item') { const x = t.x; if (owns(h, x)) return { ok: false, why: 'You own it already' }; if (x.hidden || x.reward || x.comes || !hasArt(x)) return { ok: false, why: 'Not for sale' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; }
+    else { if (t.b.home !== h.alt) return { ok: false, why: 'Not for this room' }; if (bundleView(c, t.b).owned) return { ok: false, why: 'You own it already' }; }
+    h.target = id; return { ok: true, id }; }
+  function target(c) {
+    const h = stateOf(c), id = h.target; if (!id) return null; const t = targetOf(c, id); if (!t) { delete h.target; return null; }
+    let price, name; if (t.kind === 'item') { if (owns(h, t.x)) { delete h.target; return null; } price = t.x.price; name = t.x.n; } else { const v = bundleView(c, t.b); if (v.owned) { delete h.target; return null; } price = v.price; name = v.name; }
+    const sp = spendable(c), spend = sp ? sp.spend : 0, left = Math.max(0, price - spend), np = netPerEvent(c), events = left === 0 ? 0 : np ? Math.max(1, Math.ceil(left / np.net)) : null;
+    return { id, kind: t.kind, name, price, spend, left, pct: price ? Math.min(100, Math.floor(spend / price * 100)) : 100, events, ready: left === 0, estimate: np ? np.basis : null }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
@@ -21137,7 +21204,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
-      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.hidden || owns(h, x) || (opt && opt.all)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })).filter(cc => !/^x_/.test(cc.cat) || cc.items.length > 1) }; }   // catalogue 2: a category with nothing but 'the room's own' (no item for this room) is not shown
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
@@ -21149,17 +21216,18 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
+    hidden: !!x.hidden, category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
+  const buyBundleCosmetic = (c, id, opt) => { const r = buyBundle(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); };
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
   const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
-  const API = { canFit, gen2, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
+  const API = { canFit, gen2, prestige: prestigeOf, PRESTIGE_RANKS, BUNDLES, buyBundleCosmetic: (c, id, o) => buyBundleCosmetic(c, id, o), bundleView, buyBundle, setTarget, target, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
  ITEMS.forEach(x => { if (x.cat === 'x_tro_style' && !x.included && o.includes(x.id)) { n++; hi = Math.max(hi, shelfStage(x.id)); } }); return Math.min(6, Math.max(hi, n));   /* highest owned stage; the owned COUNT is a floor so a save from the old count ladder (or looks from two rooms) never loses slots */
  } catch (e) { return 0; } }, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
-    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
+    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, buyBundleCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
 })(this);
 </script>
 <style>/* TOPS collectible cards. After Hours tokens. Standalone; plugs into the game as-is. */
@@ -27061,6 +27129,12 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
 #rbApp.s4h .s4h-tl li.more{display:none}
 #rbApp.s4h .s4h-tl.open li.more{display:flex}
 #rbApp.s4h .s4h-hist{width:100%;min-height:44px;margin-top:10px;background:transparent;border:1px solid var(--s4line);border-radius:12px;color:#e4e5e8;font:700 14px/1 var(--s4hb);letter-spacing:.04em;cursor:pointer}
+/* Save for this: target card on Money */
+#rbApp.s4h .s4h-tgt{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.06)}
+#rbApp.s4h .s4h-tgt b{font:700 15px/1.2 Inter,system-ui,sans-serif;color:#f1f2f4}
+#rbApp.s4h .s4h-tgt .s4h-tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#rbApp.s4h .s4h-tgt .s4h-tbar i{display:block;height:100%;background:#e9c46a}
+#rbApp.s4h .s4h-tgt small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}
 </style>
 <script>/* S4 hub redesign (Experience's wip/s4/hub, ChatGPT 9.4), built in by Engine behind the S4 test flag (?s4=1, kept in tops_s4).
    Piece 1: the top bar, the tab bar at the bottom, and the Circuit tab (career card with the level ladder, event posters, Results).
@@ -27245,7 +27319,9 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     const tiles = [[TICKET, 'Pay to play', 'Pay entry and travel when you book.'], [ICON.cup, 'Win it back', 'Prizes grow the further you go.'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'Get a travel grant at each new level.']]
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
     const rows = hs.map((h, i) => `<li${i > 2 ? ' class="more"' : ''}><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
-    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>${spendBlock(c, next, avg)}
+    const tgt = (() => { try { const t = window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.target && TOPS_HOMEITEMS.target(window.career()); if (!t) return ''; const when = t.ready ? 'You can afford it now' : t.events ? 'About ' + t.events + ' event' + (t.events === 1 ? '' : 's') + ' away' : 'Win some events to get there';
+      return `<section class="s4h-tgt" aria-label="Saving for ${esc(t.name)}"><span class="s4h-k">Saving for</span><b>${esc(t.name)}</b><div class="s4h-tbar" aria-hidden="true"><i style="width:${t.pct}%"></i></div><small>${money(t.spend)} of ${money(t.price)} \u00b7 ${when}</small></section>`; } catch (e) { return ''; } })();
+    return tgt + `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>${spendBlock(c, next, avg)}
       <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} left after entry` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
@@ -33315,7 +33391,9 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     /* Director (BIG-TICKET r5): a piece that hides the plate's phone (home bar, TV stand: covers_phone) carries the phone marker on its top */
     const F = featOf(eq).fwd; let phone = st.phone.box; if (F && F[1][1].covers_phone) { const G = featGeom(st, F[1][1]), top = G.fy - G.h; phone = [G.cx - .06, top + .02, G.cx + .02, top + .08]; }
     return { board, cards, shelf, phone }; }
-  const itemOf = id => allItems().find(x => x.id === id) || null;
+  /* SETS (doc 135/136): a set is a pseudo item in the 'sets' slot: price is what you would pay now (parts you own come off), parts come from Career's bundleView */
+  const setItem = id => { try { const HI = window.TOPS_HOMEITEMS, b = HI.BUNDLES.find(x => x.id === id); if (!b) return null; const v = HI.bundleView(career(), b); return { id: b.id, slot: 'sets', name: b.name, price: v.price, isSet: true, set: v, enabled: true, minStage: 1, category: 'set', homes: [b.home], area: 'room' }; } catch (e) { return null; } };
+  const itemOf = id => allItems().find(x => x.id === id) || setItem(id);
 
   // ---------- slots per stage ----------
   // Director's manifests (home_int_<id>.slots.json) are fetched only once listed here
@@ -33359,6 +33437,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const shelfWait = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfKind(it) === 'wait');
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
+    if (it.isSet) { const v = it.set; if (v.owned) return v.parts.every(p => h.equipped[p.slot] === p.id) ? 'equipped' : 'owned'; return spendable().spend >= v.price ? 'buy' : 'short'; }
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
     if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
     { const ft = fitOf(it); if (!ft.ok) return 'locked'; }   /* a shelf style two steps ahead is 'locked' too: shelfWait gives it the 'Buy X first' label */
@@ -33366,6 +33445,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
+    if (it && it.isSet) { const r = window.TOPS_HOME && TOPS_HOME.buyBundleCosmetic ? TOPS_HOME.buyBundleCosmetic(career(), it.id, { lvl: true }) : { ok: false, why: 'The shop is closed for a moment' }; try { persist(); } catch (e) {} return r; }
     if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true, any: it.slot === 'tro_style' } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
@@ -33528,7 +33608,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -33541,7 +33621,15 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     return line + act(it, s, sp, B);
   }
   const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { const g = R.gateOf(career(), it.id, it.slot); return g && g.id ? g : null; } catch (e) { return null; } };
+  const saveBtn = (it, s) => { try { const HI = window.TOPS_HOMEITEMS; if (!NHZ() || !it || !HI || !HI.setTarget || s !== 'short') return ''; const t = HI.target(career()), on = t && t.id === it.id; return `<button type="button" class="hs-save${on ? ' on' : ''}" data-save="${esc(it.id)}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Saving up for this \u00b7 tap to stop' : 'Save up for this'}</button>`; } catch (e) { return ''; } };
+  const setAct = (it, s, sp, B) => { const v = it.set, no = v.parts.filter(p => p.owned).length, parts = `<details class="hs-pd"><summary>${v.parts.length} matching items${no ? ' \u00b7 ' + no + ' owned (taken off the price)' : ''}</summary><ul class="hs-parts">${v.parts.map(p => `<li class="${p.owned ? 'own' : ''}"><span>${esc(p.name)}</span><small>${p.owned ? 'Owned' : money(p.price)}</small></li>`).join('')}</ul></details>`;
+    if (s === 'equipped') return B('Set on', 'Every part is on') + parts; if (s === 'owned') return B('Equip set \u00b7 free', 'You own every part', 1) + parts;
+    if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays') + parts;
+    return B('BUY SET \u00b7 ' + money(it.price), 'Save ' + money(v.save) + ' on the parts. Bank after: ' + money(sp.bank - it.price), 1) + parts; };
   function act(it, s, sp, B) {
+    if (it && it.isSet && SEL.pick !== undefined) return setAct(it, s, sp, B) + saveBtn(it, s);
+    return act0(it, s, sp, B) + saveBtn(it, s); }
+  function act0(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
     if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
@@ -33682,11 +33770,13 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
         if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
         const jn = (jobOf(r.job) || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
-      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      const sv = t.closest('[data-save]'); if (sv) { const HI = window.TOPS_HOMEITEMS, cur = HI && HI.target(career()), id = sv.dataset.save; const r = HI.setTarget(career(), cur && cur.id === id ? null : id); try { persist(); } catch (e) {} draw(); toast(r.ok ? (cur && cur.id === id ? 'Stopped saving' : 'Saving for ' + (itemOf(id) || { name: 'this' }).name) : (r.why || 'Not yet')); return; }
+      const sc = t.closest('[data-save-clear]'); if (sc) { try { TOPS_HOMEITEMS.setTarget(career(), null); persist(); } catch (e) {} draw(); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
-        redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
       const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
@@ -33750,7 +33840,8 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   function resolve(prev) {
     let c = null; try { c = root.career(); } catch (e) { return []; } const H = HI(); if (!H) return [];
     const eq = {}; Object.keys(SLOTS).forEach(sl => { try { eq[sl] = spriteOf(H.on(c, sl)); } catch (e) { eq[sl] = null; } });
-    if (prev && SLOTS[prev.slot]) { eq[prev.slot] = spriteOf(prev.id);
+    if (prev && prev.set) { Object.keys(prev.set).forEach(sl => { if (SLOTS[sl]) eq[sl] = spriteOf(prev.set[sl]); }); }   /* a set try-on: every part of the set at once */
+    else if (prev && SLOTS[prev.slot]) { eq[prev.slot] = spriteOf(prev.id);
       /* a combined item sitting in the OTHER slot that also covers this one is displaced by what is being tried on */
       Object.keys(SLOTS).forEach(o => { if (o !== prev.slot && eq[o] && S[eq[o]].occ.indexOf(prev.slot) >= 0 && prev.id) eq[o] = null; }); }
     /* an equipped combined item hides the separate oche item beneath it */
@@ -33796,14 +33887,16 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const on = () => !!homeId();
   const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
-    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]]];
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]], ['sets', 'Sets', [['sets', 'Sets']]]];
   const CZ = id => root.TOPS_CZ2 && root.TOPS_CZ2.on(id) ? root.TOPS_CZ2 : null;   /* Customise 2.0 (flag): rug and oche offer the sprite items AND the tint-only ones (nobody loses an item, 7 Dec); the tint-only ones draw inside the true rug / throw-line quad until Director's sprites land */
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
-  const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); let own = []; try { own = root.career().home.owned || []; } catch (e) {} return C.filter(x => x && (!x.hidden || own.indexOf(x.id) >= 0) && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
+  const setsOf = id => { try { const H = root.TOPS_HOMEITEMS, c = root.career(); return (H.BUNDLES || []).filter(b => b.home === id).map(b => { const v = H.bundleView(c, b); return { id: b.id, slot: 'sets', name: b.name, price: v.price, isSet: true, set: v, enabled: true, minStage: 0, category: 'set', homes: [b.home], area: 'room' }; }); } catch (e) { return []; } };
+  const itemsOf = (id, slot) => slot === 'sets' ? setsOf(id) : itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
   /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
   function swatch(it) {
+    if (it.isSet) { const H = root.TOPS_HOMEITEMS, cols = it.set.parts.slice(0, 4).map(p => { const x = (H.homecat() || []).find(y => y.id === p.id); return (x && x.rgb ? x.rgb : [120, 116, 108]).join(','); }); while (cols.length < 4) cols.push(cols[0] || '120,116,108'); return `<i class="sw nhset">${cols.map(k => `<b style="background:rgb(${k})"></b>`).join('')}</i>`; }
     { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im fl"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
@@ -33816,6 +33909,10 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
     tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.', tro_style: 'A new shelf style holds more trophies on the wall.' };
   /* the shelf upgrade adds slots (Hayden 6 Dec, doc 121/123): say what the wall holds now and what the next style adds. The numbers are Career's pure ladder, the count is Engine's shelfUps. */
+  /* SAVE FOR THIS (doc 135/136): one pinned item or set, with progress and 'about N events away' (Career's target() does the maths) */
+  function targetBar() { try { const H = root.TOPS_HOMEITEMS, t = H && H.target && H.target(root.career()); if (!t) return '';
+    const when = t.ready ? 'You can afford it now' : t.events ? 'About ' + t.events + ' event' + (t.events === 1 ? '' : 's') + ' away' : 'Win some events to get there';
+    return `<div class="nh-tgt" role="group" aria-label="Saving for ${esc(t.name)}"><div class="hd"><b>Saving for ${esc(t.name)}</b><button type="button" data-save-clear="1" aria-label="Stop saving for this">Stop</button></div><div class="bar" aria-hidden="true"><i style="width:${t.pct}%"></i></div><small>$${Math.round(t.spend).toLocaleString('en-NZ')} of $${Math.round(t.price).toLocaleString('en-NZ')} \u00b7 ${when}</small></div>`; } catch (e) { return ''; } }
   function shelfBar() {
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
@@ -33826,19 +33923,19 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
     const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
     const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
-    return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
-      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
-      ${S.slot === 'tro_style' ? shelfBar() : ''}
-      <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
+    return `<div class="nhg${G.length > 2 ? ' n3' : ''}" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"${S.slot === 'sets' ? ' hidden' : ''}><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      ${S.slot === 'tro_style' ? shelfBar() : ''}${targetBar()}
+      <div class="rw" role="listbox" aria-label="${esc(nm)}">${S.slot === 'sets' ? '' : c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
       <div class="hs-ac">${c.action()}</div>`;
   }
   // the try-on: redraw this home's fit-out layer with the previewed item in place of what is equipped (tc/s4homefx.js layers(id, T, prev))
   function redraw(st, h, prev) {
     const id = homeId(); if (!id || h.dataset.home !== id || !FX()) return false;
-    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
+    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null, set: prev.set } : null) || ''; } catch (e) {}
     const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
-    { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null } : null); }
+    { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null, set: prev.set } : null); }
     try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}
     try { root.TOPS_CAB && root.TOPS_CAB.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* the Penthouse cabinet ladder: stage looks, backing panels, open slots */   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
     return true; }
@@ -34104,7 +34201,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
     const RAW = T && T.boxes && T.boxes.inner ? T.boxes.inner.slice() : null;   /* the measured cabinet interior: the backdrop panel stays inside it (Hayden, v5.87: the backdrop washed the wall) */
     if (T && T.boxes && T.boxes.inner) { const I = T.boxes.inner; T = Object.assign({}, T, { boxes: Object.assign({}, T.boxes, { inner: [I[0] - .004, I[1], Math.min(1, I[2] + .02), I[3]] }) }); }   /* the measured inner box stops short of the right post: a thin untinted gap (Hayden's phone) */
-    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
+    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.set && prev.set[x.slot] ? prev.set[x.slot] : prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
     const _cz = root.TOPS_CZ2 && root.TOPS_CZ2.on(id);   /* Customise 2.0: the rug and oche are sprites on the empty plate, never a tint over a baked one; a tint-only item (no sprite yet) draws as a clean tint inside the true rug / throw-line quad */
@@ -34335,6 +34432,28 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
 #rbApp .s4hh-cr{display:none!important}
 #rbApp .s4hh-strip .pr b{font-size:14px;letter-spacing:.08em;color:#c9c5bb}
 #rbApp .s4hh-strip .pr small{font-size:10px}
+
+/* Customise value Phase 1 (doc 135/136): Sets tiles, parts list, Save for this, target strip */
+#rbApp .s4hs-sh .hs-tl .sw.nhset{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;overflow:hidden;padding:0;width:44px;height:38px;background:#0f1013;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#rbApp .s4hs-sh .hs-tl .sw.nhset b{display:block;min-height:0;border-radius:0}
+#rbApp .s4hs-sh .nhg.n3{grid-template-columns:repeat(3,1fr)}
+#rbApp .s4hs-sh .nhg.n3 button{padding:0 4px;letter-spacing:.04em}
+#rbApp .s4hh-sh.s4hs-sh .hs-parts{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}
+#rbApp .s4hh-sh.s4hs-sh .hs-parts li{padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);font:600 11px/1.3 Inter,system-ui,sans-serif;color:#d6d8dc}
+#rbApp .s4hh-sh.s4hs-sh .hs-parts li.own{color:#8fd6a0}
+#rbApp .s4hh-sh.s4hs-sh .hs-parts small{display:none}
+#rbApp .s4hh-sh.s4hs-sh .hs-save{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:12px;border:1px solid rgba(233,196,106,.45);background:transparent;color:#e9c46a;font:700 13px/1 Inter,system-ui,sans-serif}
+#rbApp .s4hh-sh.s4hs-sh .hs-save.on{background:rgba(233,196,106,.14)}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;padding:8px 12px;border-radius:12px;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.06)}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt .hd b{font:700 13px/1.2 Inter,system-ui,sans-serif;color:#f1f2f4}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt .hd button{min-width:44px;min-height:44px;margin:-10px -6px -10px 0;background:none;border:0;color:#b9bcc3;font:600 12px/1 Inter,system-ui,sans-serif}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt .bar i{display:block;height:100%;background:#e9c46a}
+#rbApp .s4hh-sh.s4hs-sh .nh-tgt small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}
+#rbApp .s4hs-sh .gp[hidden]{display:none}
+#rbApp .s4hh-sh.s4hs-sh .hs-pd{margin-top:6px}#rbApp .s4hh-sh.s4hs-sh .hs-pd summary{min-height:36px;display:flex;align-items:center;font:600 12px/1.3 Inter,system-ui,sans-serif;color:#b9bcc3;cursor:pointer}
+@media (max-height:700px){#rbApp .s4hh-sh.s4hs-sh .nh-tgt{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:4px 0;padding:4px 12px}#rbApp .s4hh-sh.s4hs-sh .nh-tgt .hd{flex:1 1 auto}#rbApp .s4hh-sh.s4hs-sh .nh-tgt .bar{order:3;flex:1 0 100%;height:4px}#rbApp .s4hh-sh.s4hs-sh .nh-tgt small{order:2;flex:none}}
 </style>
 <script>/* S4 HOUSE HUB (Producer 30 Nov 10:06, Hayden's playtest: the street felt disconnected; he loves the house and upgrading it; ChatGPT launch
    spec 9.1). Behind ?s4=1. The landing is your house: one fixed picture of the room (pre-rendered plate, no real-time 3D), your player's
