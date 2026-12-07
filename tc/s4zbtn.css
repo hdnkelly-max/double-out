@@ -197,3 +197,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp.s4h .s4h-net small{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important;font-weight:600!important}
 #rbApp.s4h .s4h-empty>b{text-transform:none!important;font:600 18px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important}
 #rbApp .s4hs-sh .hs-tl.sel>*:last-child:not(.nm){color:#fff!important}
+/* exp-logo (8 Dec): TOPS logo v2. Mark in the header at 36 to 44px, wordmark on title and sign-in. No recolour, no effects. */
+.wm .wm-img,.hx-wm .wm-img{filter:none!important}
+.hx-wm .wm-img,.wm .wm-img{height:40px!important;width:auto!important}
+.lgn-wm .wm-img{height:auto!important;width:min(200px,56vw)!important}
