@@ -221,24 +221,62 @@
 
   // the pack-opening: a sponsor's parcel lists what arrived, and Open runs the game's own card-pack animation for the pick inside
   function showParcel(s, items, picks) {
+    if (heldParcel) { heldParcel.push([s, items, picks]); return; }   // the signing reveal is playing: the parcel opens right after it
     try { const old = document.getElementById('s4spParcel'); if (old) old.remove(); const d = document.createElement('div'); d.id = 's4spParcel'; d.className = 's4sp-parcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
       d.style.setProperty('--sp1', s.shirt); d.style.setProperty('--sp2', s.trim);
       d.innerHTML = `<div class="bx"><i class="bd" aria-hidden="true">${esc(s.label)}</i><small>Parcel from</small><b>${esc(s.brand)}</b><p>${esc(s.m && picks ? s.h : s.o)}</p><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}${picks ? '<li>A card pick</li>' : ''}</ul><button type="button" class="ok" data-sp="open">${picks ? 'Open the parcel' : 'Great'}</button></div>`;
       document.body.appendChild(d); } catch (e) {} }
 
+  /* ---------- doc 133 pass 2: comparison sheet -> contract confirm -> short signing reveal. Nothing is signed until 'Sign with <brand>' on the contract. ---------- */
+  let signing = false, heldParcel = null;
+  const closeSheet = () => { const d = document.getElementById('s4spSheet'); if (d) d.remove(); signing = false; };
+  function openSheet(view, id) {
+    try { const sp = state(), o = sp.offers; if (!o) { closeSheet(); return; } const lv = clampL((circ() || { circuit: { level: 0 } }).circuit.level);
+      let d = document.getElementById('s4spSheet'); if (!d) { d = document.createElement('div'); d.id = 's4spSheet'; d.className = 's4sp-sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); document.body.appendChild(d); }
+      signing = false; let h = '';
+      if (view === 'contract') { const of = o.list.find(x => x.id === id), s = of && BY[of.id]; if (!s) { openSheet('list'); return; } const k = newContract(s, lv, of.boost, of.small, sp.hist.length), left = sp.id && sp.id !== s.id && sp.c && sp.c.m < MATCHES ? BY[sp.id] : null;
+        d.style.setProperty('--sp1', s.shirt); d.style.setProperty('--sp2', s.trim);
+        h = `<div class="bx"><div class="hd"><button type="button" class="bk" data-sp="sheet-back">Back</button><small>Contract</small></div>
+          <div class="shirt" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><span>${esc(s.label)}</span></div>
+          <b class="nm">${esc(s.brand)}</b><div class="bdy"><dl><div><dt>Sponsor shirt</dt><dd>${esc(s.brand)} logo on your chest and flights</dd></div>
+          <div><dt>Exclusive darts</dt><dd>${esc(s.darts)}. Yours to keep, never sold.</dd></div>
+          <div><dt>${esc(LEANN[s.lean])}</dt><dd>${k.r.guar ? 'Guaranteed ' + money(Math.min(k.cap, k.r.guar * MATCHES)) + ' over ' + MATCHES + ' matches (' + money(k.r.guar) + ' a match). Wins and big scores add more, up to ' + money(k.cap) + ' in total.' : 'Nothing guaranteed. Each win pays ' + money(k.r.win) + ', and big scores pay extra, up to ' + money(k.cap) + ' over ' + MATCHES + ' matches.'}</dd></div>
+          <div><dt>Bonus terms</dt><dd>${k.bn ? esc((t => t.charAt(0).toUpperCase() + t.slice(1))(bonusText(k.bn).replace('Bonus clause: ', ''))) + '. Prestige only, no cash.' : 'None this time.'}</dd></div>
+          <div><dt>Objective</dt><dd>${esc(targetText(k.key, k.goal, lv))}. Hit it for a renewal gift. Miss two contracts in a row and they move on.</dd></div></dl>
+</div>
+          <div class="ft">${left ? `<p class="wr">Signing ends your ${esc(left.brand)} contract (match ${left.id ? Math.min(sp.c.m, MATCHES) : 0} of ${MATCHES}). You keep everything you earned.</p>` : ''}<button type="button" class="ok" data-sp="sign:${s.id}">Sign with ${esc(s.brand)}</button><button type="button" class="ln2" data-sp="sheet-back">Not this one</button></div></div>`; }
+      else { h = `<div class="bx"><div class="hd"><small>${o.list.length} offers</small><button type="button" class="bk" data-sp="sheet-close">Close</button></div><b class="nm">Sponsor offers</b><p class="in">Pick one. You sign nothing until you read the contract.${sp.id ? ' Signing ends your current deal; you keep everything you earned.' : ''}</p>
+          <div class="cmp">${o.list.map(x => { const s = BY[x.id]; if (!s) return ''; const k = newContract(s, lv, x.boost, x.small);
+            return `<div class="of" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])}${x.small ? ' · smaller offer' : x.boost > 1 ? ' · better terms' : ''}</small><span>${esc(targetText(s.key, k.goal, lv))}</span><em>Up to ${money(k.cap)}</em></div><button type="button" data-sp="view:${s.id}">View Offer</button></div>`; }).join('')}</div>
+          <button type="button" class="ln2" data-sp="later">Decline all offers</button></div>`; }
+      d.innerHTML = h; d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {} } catch (e) { try { console.warn('s4spons sheet', e); } catch (x) {} } }
+  // the reveal after Sign: the contract is committed on the tap, then the shirt and brand play for ~1.4 s (tap to skip) before the parcel opens
+  function confirmSign(o) {
+    const s = BY[o.id]; closeSheet(); signing = true; heldParcel = [];
+    const done = () => { const r = document.getElementById('s4spReveal'); if (r) r.remove(); const q = heldParcel; heldParcel = null; signing = false; if (q && q.length) showParcel.apply(null, q[q.length - 1]); };
+    const ok = sign(o.id, o.boost, o.small, false);
+    if (!ok || !s) { done(); return; }
+    const r = document.createElement('div'); r.id = 's4spReveal'; r.className = 's4sp-reveal'; r.setAttribute('role', 'status'); r.style.setProperty('--sp1', s.shirt); r.style.setProperty('--sp2', s.trim);
+    r.innerHTML = `<div class="rv"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><i>${esc(s.label)}</i></div><small>Signed</small><b>${esc(s.brand)}</b><p>${esc(s.o)}</p>`;
+    document.body.appendChild(r); let fin = false; const end = () => { if (fin) return; fin = true; done(); }; r.addEventListener('click', end); setTimeout(end, 1500); }
   /* ---------- the phone card ---------- */
   function card() {
     const c = circ(), sp = save && save.sp; if (!c || !sp) return ''; const lv = clampL(c.circuit.level);
-    const offerHtml = sp.offers ? `<div class="s4sp-h"><b>Sponsor offers</b><small>${sp.offers.list.length} on your phone · pick one</small></div><div class="s4sp-offers">${sp.offers.list.map(o => { const s = BY[o.id]; if (!s) return ''; const k = newContract(s, lv, o.boost, o.small);
-        return `<div class="s4sp-offer" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><b>${esc(s.brand)}</b><span class="ln">${esc(s.o)}</span><small>${esc(LEANN[s.lean])}${o.small ? ' · smaller offer' : o.boost > 1 ? ' · better terms' : ''}</small><span class="tg">${esc(targetText(s.key, k.goal, lv))}. Up to ${money(k.cap)}.</span></div><button type="button" data-sp="sign:${s.id}">Sign</button></div>`; }).join('')}</div>${sp.id ? '<p class="s4sp-sw">Signing ends your current contract. You keep everything you earned.</p>' : ''}<button type="button" class="s4sp-later" data-sp="later">Not now</button>` : '';
+    const offerHtml = sp.offers ? `<button type="button" class="s4sp-row" data-sp="offers" aria-label="${sp.offers.list.length} sponsor offers, compare and pick one"><span class="chips" aria-hidden="true">${sp.offers.list.map(o => { const s = BY[o.id]; return s ? `<i style="background:${s.shirt};color:${s.trim}">${esc(s.brand.charAt(0))}</i>` : ''; }).join('')}</span><span class="tx"><b>${sp.offers.list.length} sponsor offer${sp.offers.list.length === 1 ? '' : 's'}</b><small>${sp.small ? 'A smaller offer' : 'Compare and pick one'}</small></span><span class="go" aria-hidden="true">View</span></button>` : '';
     const s = sp.id ? BY[sp.id] : null, k = sp.c;
     const mine = s && k ? `<div class="s4sp-h"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])} · match ${Math.min(k.m + 0, MATCHES)} of ${MATCHES}</small></div><div class="s4sp-me" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><span class="tg">${esc(targetText(k.key, k.goal, k.lv))}</span><div class="bar"><i style="width:${Math.min(100, Math.round(progress(k) / Math.max(1, k.beat) * 100))}%"></i><u style="left:${Math.round(k.goal / Math.max(1, k.beat) * 100)}%"></u></div><small>${progress(k)} so far · hit ${k.goal}, beat ${k.beat} · earned ${money(k.earned)} of ${money(k.cap)}</small></div></div>` : '';
     if (!offerHtml && !mine) return ''; return `<section class="s4sp" aria-label="Sponsor">${offerHtml}${mine}</section>`; }
   const UI = window.TOPS_S3UI;
-  if (UI && typeof UI.view === 'function') { const _v = UI.view; UI.view = function (t) { const h = _v.apply(this, arguments); if (t !== 'circuit' || typeof h !== 'string') return h; try { const cd = card(); if (!cd) return h; return h.indexOf('class="s4p-seg"') > -1 ? h.replace('<div class="s4p-seg"', cd + '<div class="s4p-seg"') : h.replace(/(<div class="s4p[^>]*>)/, '$1' + cd); } catch (e) { return h; } }; }
+  if (UI && typeof UI.view === 'function') { const _v = UI.view; UI.view = function (t) { const h = _v.apply(this, arguments); if (t !== 'circuit' || typeof h !== 'string') return h; try { const cd = card(); if (!cd) return h; if (/<article class="s4p-hero"[\s\S]*?<\/article>/.test(h)) return h.replace(/(<article class="s4p-hero"[\s\S]*?<\/article>)/, (m) => m + cd);   /* doc 133: the next event sits right under career progress; the sponsor row follows it */
+        return h.indexOf('class="s4p-seg"') > -1 ? h.replace('<div class="s4p-seg"', cd + '<div class="s4p-seg"') : h.replace(/(<div class="s4p[^>]*>)/, '$1' + cd); } catch (e) { return h; } }; }
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-sp]'); if (!b) return; const a = b.dataset.sp; ev.preventDefault();
-    if (a.startsWith('sign:')) { const o = save.sp && save.sp.offers && save.sp.offers.list.find(x => x.id === a.slice(5)); if (o) { b.disabled = true; sign(o.id, o.boost, o.small, false); } }
-    else if (a === 'later') { if (save.sp) { save.sp.offers = null; keep(); try { TOPS_RB.render(); } catch (e) {} } }
+    if (a === 'offers') openSheet('list');
+    else if (a.startsWith('view:')) openSheet('contract', a.slice(5));
+    else if (a === 'sheet-close') closeSheet();
+    else if (a === 'sheet-back') openSheet('list');
+    else if (a.startsWith('sign:')) { const o = save.sp && save.sp.offers && save.sp.offers.list.find(x => x.id === a.slice(5)); if (o && b.closest('#s4spSheet') && !signing) { signing = true; b.disabled = true; confirmSign(o); } }   // Sign only exists on the contract confirm: one tap on the phone card never commits
+    else if (a === 'later' && b.closest('#s4spSheet') && !b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Tap again to decline. They won’t come back'; }
+    else if (a === 'later') { if (save.sp) { save.sp.offers = null; keep(); closeSheet(); try { TOPS_RB.render(); } catch (e) {} } }
     else if (a === 'open') { const d = document.getElementById('s4spParcel'); if (d) d.remove(); try { if (window.tcOpenPicks) setTimeout(() => window.tcOpenPicks(), 150); } catch (e) {} } }, true);
 
   // the old modal offer (promotion, the town's sponsor door): the phone carries offers now
