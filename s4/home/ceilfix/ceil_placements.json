@@ -162,24 +162,28 @@
  "penthouse": {
   "fan": {
    "file": "ce_fan_penthouse.webp",
-   "wf": 0.15,
+   "wf": 0.12,
    "cx": 0.28,
    "top": 0.205,
-   "note": "left of ring chandelier, hangs from soffit"
+   "note": "left of ring chandelier, hangs from soffit",
+   "bottom_frac": 0.291
   },
   "pend": {
    "file": "ce_pend_penthouse.webp",
    "wf": 0.11,
    "cx": 0.28,
    "top": 0.205,
-   "note": "left of ring chandelier, hangs from soffit"
+   "note": "left of ring chandelier, hangs from soffit",
+   "bottom_frac": 0.333
   },
   "clip": {
    "file": "ce_clip_penthouse.webp",
-   "wf": 0.13,
-   "cx": 0.28,
+   "wf": 0.15,
+   "cx": 0.25,
    "top": 0.205,
-   "note": "left of ring chandelier, hangs from soffit"
-  }
+   "note": "left of ring chandelier, hangs from soffit",
+   "bottom_frac": 0.292
+  },
+  "_note": "all clear of board column x .355-.49; each is an alternative, not combined"
  }
 }
