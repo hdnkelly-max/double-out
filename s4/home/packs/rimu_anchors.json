@@ -1,0 +1,85 @@
+{
+ "pack": "pk_rimu",
+ "name": "Rimu Hunter's Lodge",
+ "plate": {
+  "file": "s4/home/packs/lodge_rimu_empty.webp",
+  "px": [
+   1280,
+   853
+  ]
+ },
+ "items": {
+  "pp_rug_rimu": {
+   "file": "s4/home/packs/pk_rug_rimu.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   },
+   "note": "same quad/origin as rug_pub_runner"
+  },
+  "pp_oche_rimu": {
+   "file": "s4/home/packs/pk_oche_rimu.webp",
+   "spritePx": [
+    432,
+    174
+   ],
+   "spriteOriginPlate": [
+    0.2836,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   },
+   "note": "same origin as oche_timber_raised; warm amber toe-bar glow baked in"
+  },
+  "pp_light_rimu": {
+   "file": "s4/home/packs/pk_light_rimu.webp",
+   "spritePx": [
+    230,
+    183
+   ],
+   "spriteOriginPlate": [
+    0.3688,
+    0.0
+   ],
+   "note": "pack ceiling fixture; plate drawn without one; hangs from top edge; sits clear of board top (y~252px)"
+  }
+ }
+}
