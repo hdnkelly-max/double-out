@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796667937164";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796670714636";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.02';
+window.TOPS_VER='6.03';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -21084,7 +21084,10 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   // an item with `homes` belongs to those new rooms only (no room picked = the old ladder rooms: none of them); every other item is for every room
   const inHome = (h, x) => !x.homes || (altIn(h) != null && x.homes.indexOf(altIn(h)) >= 0);
   const owns = (h, x) => x.included || h.owned.includes(x.id);
-  const put = (h, x) => { if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
+  /* PACKS: a set with a plate equips the plate id in equipped.pack (Engine draws the whole room from it); changing or clearing any part's slot drops the pack. */
+  const packBy = () => { const m = {}; (root.TOPS_HOMECAT2 && root.TOPS_HOMECAT2.BUNDLES || (X2 && X2.BUNDLES) || []).forEach(b => { if (b.plate) m[b.plate] = b.parts; }); return m; };
+  const packDrop = (h, x) => { const pk = h.equipped.pack; if (!pk) return; const parts = packBy()[pk]; if (!parts || (parts.some(i => BY[i] && BY[i].slot === x.slot) && parts.indexOf(x.id) < 0)) delete h.equipped.pack; };
+  const put = (h, x) => { packDrop(h, x); if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
   const on = (h, s) => { const id = h.equipped[s]; return id != null && BY[id] && inHome(h, BY[id]) ? id : DEFAULT[s]; };   // what's on a slot (an unknown id shows the stage's own)
   // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
   // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
@@ -21163,12 +21166,12 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   function bundleView(c, b) {
     const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
     const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
-    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: b.plate ? 0 : Math.max(0, unSum - price), owned: !un.length }; }
   function buyBundle(c, id, opt) {
     const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
     const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };
     if (parts.some(x => !inHome(h, x))) return { ok: false, why: 'Not for this room' };
-    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
+    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); if (b.plate) h.equipped.pack = b.plate; return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
     for (const x of parts) { if (!owns(h, x) && (!hasArt(x) && !(opt && opt.any))) return { ok: false, why: 'Not in the shop yet' }; const ft = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!owns(h, x) && !ft.ok) return { ok: false, stage: true, why: ft.why }; }
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     for (const x of parts) { if (owns(h, x)) continue; const g = gateOf(c, x); if (g && g.id) return { ok: false, needsFix: g.id, why: g.n + ' first (' + money(g.price) + ')' }; }
@@ -21176,6 +21179,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (!Number.isFinite(c.bank - v.price) || c.bank - v.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     const prB = prestigeOf(c); c.bank -= v.price; let first = true;
     parts.forEach(x => { if (!owns(h, x)) { h.owned.push(x.id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: first ? b.name + ' (set)' : x.n, price: first ? v.price : 0, item: x.id, from: 'set:' + b.id }); first = false; } put(h, x); });
+    if (b.plate) h.equipped.pack = b.plate;
     if (h.target === b.id) delete h.target;
     return { ok: true, prestige: prestigeNote(c, prB), charged: v.price, bundle: b.id, equipped: parts.map(x => x.id), saved: v.save, bank: c.bank }; }
   // 'about N events away': your own last 8 events when you have 3 or more, else the level's typical event (an estimate: 12% of the purse less entry and travel)
@@ -21198,7 +21202,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
     put(h, x); return { ok: true, equipped: x.id }; }
   // reset: the stage's own look on a slot (the hub's 'room's own' tile)
-  function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; delete h.equipped[slot]; return { ok: true }; }
+  function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; if (h.equipped.pack) { const pp = packBy()[h.equipped.pack]; if (pp && pp.some(i => BY[i] && BY[i].slot === slot)) delete h.equipped.pack; } delete h.equipped[slot]; return { ok: true }; }
   // what the player can spend now: the bank less the tour money (and tonight's entry), for the hub's prices and buttons; null = can't tell
   function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
@@ -33625,7 +33629,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const setAct = (it, s, sp, B) => { const v = it.set, no = v.parts.filter(p => p.owned).length, parts = `<details class="hs-pd"><summary>${v.parts.length} matching items${no ? ' \u00b7 ' + no + ' owned (taken off the price)' : ''}</summary><ul class="hs-parts">${v.parts.map(p => `<li class="${p.owned ? 'own' : ''}"><span>${esc(p.name)}</span><small>${p.owned ? 'Owned' : money(p.price)}</small></li>`).join('')}</ul></details>`;
     if (s === 'equipped') return B('Set on', 'Every part is on') + parts; if (s === 'owned') return B('Equip set \u00b7 free', 'You own every part', 1) + parts;
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays') + parts;
-    return B('BUY SET \u00b7 ' + money(it.price), 'Save ' + money(v.save) + ' on the parts. Bank after: ' + money(sp.bank - it.price), 1) + parts; };
+    return B('BUY SET \u00b7 ' + money(it.price), (v.save ? 'Save ' + money(v.save) + ' on the parts. ' : 'The whole room in one go. ') + 'Bank after: ' + money(sp.bank - it.price), 1) + parts; };
   function act(it, s, sp, B) {
     if (it && it.isSet && SEL.pick !== undefined) return setAct(it, s, sp, B) + saveBtn(it, s);
     return act0(it, s, sp, B) + saveBtn(it, s); }
@@ -33794,7 +33798,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
       const sv = t.closest('[data-save]'); if (sv) { const HI = window.TOPS_HOMEITEMS, cur = HI && HI.target(career()), id = sv.dataset.save; const r = HI.setTarget(career(), cur && cur.id === id ? null : id); try { persist(); } catch (e) {} draw(); toast(r.ok ? (cur && cur.id === id ? 'Stopped saving' : 'Saving for ' + (itemOf(id) || { name: 'this' }).name) : (r.why || 'Not yet')); return; }
       const sc = t.closest('[data-save-clear]'); if (sc) { try { TOPS_HOMEITEMS.setTarget(career(), null); persist(); } catch (e) {} draw(); return; }
-      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id: pi.set.plate || id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
