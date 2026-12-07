@@ -258,6 +258,7 @@
           m.style.marginLeft = ((parseFloat(m.style.marginLeft) || 0) + x - r.left).toFixed(1) + 'px'; m.style.marginTop = ((parseFloat(m.style.marginTop) || 0) + y - r.top).toFixed(1) + 'px'; return; } }); } catch (e) {} }
   /* a new home on a phone: the room shows the board, the card frames and the trophy zone (data focus_x) by panning the plate, never past its edges; the door side shows when it fits */
   function fitNew() { const hh = document.querySelector('#rbApp .s4hh'), id = hh && hh.dataset.home; if (!nhId() || !NH_FO[id]) return; const room = hh.querySelector('.s4hh-room.in'), stg = room && room.querySelector('.s4hh-stage'); if (!stg) return;
+    if (room.classList.contains('cz')) return;   /* the Customise sheet is framing the room: it owns the pan (a late redraw must not re-pan) */
     stg.style.removeProperty('--hs-pan'); const Rr = room.getBoundingClientRect(), Wp = stg.getBoundingClientRect().width; if (!Wp || !Rr.width || Wp <= Rr.width + 1) return;
     const [a, b] = NH_FO[id], need = (b - a) * Wp; let c = (a + b) / 2; if (need > Rr.width) c = b - Rr.width / 2 / Wp;   /* too wide: the trophy side wins */
     { const hc = HC_AT[id], FL = hc ? hc.x - .105 : null; if (FL != null) { const left = c - Rr.width / 2 / Wp; if (left > FL - .012) c = FL - .012 + Rr.width / 2 / Wp; } }   /* the player stands inside the window, with room to spare on his left */
