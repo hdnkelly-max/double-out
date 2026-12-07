@@ -44,7 +44,8 @@
   function resolve(prev) {
     let c = null; try { c = root.career(); } catch (e) { return []; } const H = HI(); if (!H) return [];
     const eq = {}; Object.keys(SLOTS).forEach(sl => { try { eq[sl] = spriteOf(H.on(c, sl)); } catch (e) { eq[sl] = null; } });
-    if (prev && SLOTS[prev.slot]) { eq[prev.slot] = spriteOf(prev.id);
+    if (prev && prev.set) { Object.keys(prev.set).forEach(sl => { if (SLOTS[sl]) eq[sl] = spriteOf(prev.set[sl]); }); }   /* a set try-on: every part of the set at once */
+    else if (prev && SLOTS[prev.slot]) { eq[prev.slot] = spriteOf(prev.id);
       /* a combined item sitting in the OTHER slot that also covers this one is displaced by what is being tried on */
       Object.keys(SLOTS).forEach(o => { if (o !== prev.slot && eq[o] && S[eq[o]].occ.indexOf(prev.slot) >= 0 && prev.id) eq[o] = null; }); }
     /* an equipped combined item hides the separate oche item beneath it */
@@ -90,14 +91,16 @@
   const on = () => !!homeId();
   const DRAWN_T = new Set(['wall', 'floor', 'rug', 'oche', 'tro_back', 'tro_plate']);   // the tint slots Engine draws today
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
-    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]]];
+    ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]], ['sets', 'Sets', [['sets', 'Sets']]]];
   const CZ = id => root.TOPS_CZ2 && root.TOPS_CZ2.on(id) ? root.TOPS_CZ2 : null;   /* Customise 2.0 (flag): rug and oche offer the sprite items AND the tint-only ones (nobody loses an item, 7 Dec); the tint-only ones draw inside the true rug / throw-line quad until Director's sprites land */
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); return C.filter(x => x && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
-  const itemsOf = (id, slot) => itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); let own = []; try { own = root.career().home.owned || []; } catch (e) {} return C.filter(x => x && (!x.hidden || own.indexOf(x.id) >= 0) && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
+  const setsOf = id => { try { const H = root.TOPS_HOMEITEMS, c = root.career(); return (H.BUNDLES || []).filter(b => b.home === id).map(b => { const v = H.bundleView(c, b); return { id: b.id, slot: 'sets', name: b.name, price: v.price, isSet: true, set: v, enabled: true, minStage: 0, category: 'set', homes: [b.home], area: 'room' }; }); } catch (e) { return []; } };
+  const itemsOf = (id, slot) => slot === 'sets' ? setsOf(id) : itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
   function groups() { const id = homeId(); if (!id) return GROUPS; const out = GROUPS.map(g => [g[0], g[1], g[2].filter(s => itemsOf(id, s[0]).length)]).filter(g => g[2].length); return out.length ? out : GROUPS; }
   /* swatches: a tint is its own colour in the shape of the thing it recolours; a glow is the light itself */
   function swatch(it) {
+    if (it.isSet) { const H = root.TOPS_HOMEITEMS, cols = it.set.parts.slice(0, 4).map(p => { const x = (H.homecat() || []).find(y => y.id === p.id); return (x && x.rgb ? x.rgb : [120, 116, 108]).join(','); }); while (cols.length < 4) cols.push(cols[0] || '120,116,108'); return `<i class="sw nhset">${cols.map(k => `<b style="background:rgb(${k})"></b>`).join('')}</i>`; }
     { const cz = CZ(homeId()); if (cz && cz.has(homeId(), it)) return `<i class="sw im fl"><img alt="" src="${esc(cz.file(cz.MAP[it.id]))}"></i>`; }
     const GL = FX() && FX().GL && FX().GL[it.id];
     if (it.render === 'g') { const c = (GL && GL.c || [255, 214, 140]).join(','); return `<i class="sw nhg" style="--g:${c}"><b></b></i>`; }
@@ -110,6 +113,10 @@
   const hint = { wall: 'Recolours the back wall. The board, cards and door stay as drawn.', floor: 'Recolours the floor round the rug.', rug: 'Recolours the rug.', oche: 'The throw line.', ceil: 'A warm wash from the ceiling.',
     tro_back: 'The wall behind your trophies.', tro_plate: 'The plate under each trophy.', tro_light: 'How your trophies are lit.', tro_major: 'A spotlight on your Major wins.', tro_style: 'A new shelf style holds more trophies on the wall.' };
   /* the shelf upgrade adds slots (Hayden 6 Dec, doc 121/123): say what the wall holds now and what the next style adds. The numbers are Career's pure ladder, the count is Engine's shelfUps. */
+  /* SAVE FOR THIS (doc 135/136): one pinned item or set, with progress and 'about N events away' (Career's target() does the maths) */
+  function targetBar() { try { const H = root.TOPS_HOMEITEMS, t = H && H.target && H.target(root.career()); if (!t) return '';
+    const when = t.ready ? 'You can afford it now' : t.events ? 'About ' + t.events + ' event' + (t.events === 1 ? '' : 's') + ' away' : 'Win some events to get there';
+    return `<div class="nh-tgt" role="group" aria-label="Saving for ${esc(t.name)}"><div class="hd"><b>Saving for ${esc(t.name)}</b><button type="button" data-save-clear="1" aria-label="Stop saving for this">Stop</button></div><div class="bar" aria-hidden="true"><i style="width:${t.pct}%"></i></div><small>$${Math.round(t.spend).toLocaleString('en-NZ')} of $${Math.round(t.price).toLocaleString('en-NZ')} \u00b7 ${when}</small></div>`; } catch (e) { return ''; } }
   function shelfBar() {
     try { const V = window.TOPS_S4TVIEW, I = window.TOPS_HOMEITEMS; if (!V || !V.shelfSlots || !I || !I.shelfUps) return '';
       const n = I.shelfUps(career()), L = V.SHELF_LADDER, now = V.shelfSlots(n), nx = V.shelfSlots(n + 1), max = L[L.length - 1];
@@ -120,19 +127,19 @@
     const id = homeId(), G = groups(), S = c.SEL, g = G.find(x => x[0] === S.grp) || G[0]; S.grp = g[0]; if (!g[2].some(x => x[0] === S.slot)) S.slot = g[2][0][0];
     const items = itemsOf(id, S.slot), sls = g[2].length > 1 ? `<span class="sl" role="tablist" aria-label="${esc(g[1])}">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span>` : '';
     const nm = (g[2].find(x => x[0] === S.slot) || [0, S.slot])[1];
-    return `<div class="nhg" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
-      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
-      ${S.slot === 'tro_style' ? shelfBar() : ''}
-      <div class="rw" role="listbox" aria-label="${esc(nm)}">${c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
+    return `<div class="nhg${G.length > 2 ? ' n3' : ''}" role="tablist" aria-label="Groups">${G.map(x => `<button type="button" role="tab" aria-selected="${x[0] === g[0]}" data-gp="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+      <div class="gp one nhs" role="tablist" aria-label="${esc(g[1])}"${S.slot === 'sets' ? ' hidden' : ''}><span class="sl">${g[2].map(x => `<button type="button" role="tab" aria-selected="${x[0] === S.slot}" data-sl="${x[0]}">${esc(x[1])}</button>`).join('')}</span></div>
+      ${S.slot === 'tro_style' ? shelfBar() : ''}${targetBar()}
+      <div class="rw" role="listbox" aria-label="${esc(nm)}">${S.slot === 'sets' ? '' : c.tileHtml(ownSw, c.state(null), null, 'Room’s own')}${items.map(it => c.tileHtml(swatch(it), c.state(it), it)).join('')}</div>
       <div class="hs-ac">${c.action()}</div>`;
   }
   // the try-on: redraw this home's fit-out layer with the previewed item in place of what is equipped (tc/s4homefx.js layers(id, T, prev))
   function redraw(st, h, prev) {
     const id = homeId(); if (!id || h.dataset.home !== id || !FX()) return false;
-    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null } : null) || ''; } catch (e) {}
+    let T = null, html = ''; try { T = S4H().tz(id); } catch (e) {} try { html = FX().layers(id, T, prev ? { slot: prev.slot, id: prev.id || null, set: prev.set } : null) || ''; } catch (e) {}
     const old = st.querySelector('.s4fx-l'), tmp = document.createElement('div'); tmp.innerHTML = html; const n = tmp.firstChild;
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
-    { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null } : null); }
+    { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null, set: prev.set } : null); }
     try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}
     try { root.TOPS_CAB && root.TOPS_CAB.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* the Penthouse cabinet ladder: stage looks, backing panels, open slots */   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
     return true; }

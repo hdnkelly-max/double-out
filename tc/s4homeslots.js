@@ -276,7 +276,9 @@
     /* Director (BIG-TICKET r5): a piece that hides the plate's phone (home bar, TV stand: covers_phone) carries the phone marker on its top */
     const F = featOf(eq).fwd; let phone = st.phone.box; if (F && F[1][1].covers_phone) { const G = featGeom(st, F[1][1]), top = G.fy - G.h; phone = [G.cx - .06, top + .02, G.cx + .02, top + .08]; }
     return { board, cards, shelf, phone }; }
-  const itemOf = id => allItems().find(x => x.id === id) || null;
+  /* SETS (doc 135/136): a set is a pseudo item in the 'sets' slot: price is what you would pay now (parts you own come off), parts come from Career's bundleView */
+  const setItem = id => { try { const HI = window.TOPS_HOMEITEMS, b = HI.BUNDLES.find(x => x.id === id); if (!b) return null; const v = HI.bundleView(career(), b); return { id: b.id, slot: 'sets', name: b.name, price: v.price, isSet: true, set: v, enabled: true, minStage: 1, category: 'set', homes: [b.home], area: 'room' }; } catch (e) { return null; } };
+  const itemOf = id => allItems().find(x => x.id === id) || setItem(id);
 
   // ---------- slots per stage ----------
   // Director's manifests (home_int_<id>.slots.json) are fetched only once listed here
@@ -320,6 +322,7 @@
   const shelfWait = it => !!(NHZ() && it && it.slot === 'tro_style' && shelfKind(it) === 'wait');
   function state(it) {   // 'equipped' | 'owned' | 'buy' | 'short' | 'locked'
     const h = hs(); if (!it) return h.equipped[SEL.slot] ? 'owned' : 'equipped';
+    if (it.isSet) { const v = it.set; if (v.owned) return v.parts.every(p => h.equipped[p.slot] === p.id) ? 'equipped' : 'owned'; return spendable().spend >= v.price ? 'buy' : 'short'; }
     if (h.equipped[it.slot] === it.id) return 'equipped'; if (h.owned.indexOf(it.id) >= 0) return 'owned';
     if (it.preview) return 'soon';   // Director's style before Career's shop has it: try it on only
     { const ft = fitOf(it); if (!ft.ok) return 'locked'; }   /* a shelf style two steps ahead is 'locked' too: shelfWait gives it the 'Buy X first' label */
@@ -327,6 +330,7 @@
     return spendable().spend >= it.price ? 'buy' : 'short';
   }
   function buyEquip(it) {
+    if (it && it.isSet) { const r = window.TOPS_HOME && TOPS_HOME.buyBundleCosmetic ? TOPS_HOME.buyBundleCosmetic(career(), it.id, { lvl: true }) : { ok: false, why: 'The shop is closed for a moment' }; try { persist(); } catch (e) {} return r; }
     if (window.TOPS_HOME && typeof TOPS_HOME.buyCosmetic === 'function') { const g = gateFor(it), r = TOPS_HOME.buyCosmetic(career(), it.id, g ? { fix: true } : NHZ() ? { lvl: true, any: it.slot === 'tro_style' } : undefined); try { persist(); } catch (e) {} if (r && r.ok && g) { (g.jobs && g.jobs.length ? g.jobs : [g.id]).forEach(wipe); refreshStrip(); } return r; }   // Career's (Fix + buy: one charge)
     if (Array.isArray(window.TOPS_HOMECAT) && window.TOPS_HOMECAT.length) return { ok: false, why: 'The shop is closed for a moment' };   /* Career's catalogue without its buy: never charge with the hub's own code */
     const h = hs(), c = career(), s = state(it);
@@ -489,7 +493,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -502,7 +506,15 @@
     return line + act(it, s, sp, B);
   }
   const gateFor = it => { const R = HREP(); if (!R || !R.gateOf || !it) return null; try { const g = R.gateOf(career(), it.id, it.slot); return g && g.id ? g : null; } catch (e) { return null; } };
+  const saveBtn = (it, s) => { try { const HI = window.TOPS_HOMEITEMS; if (!NHZ() || !it || !HI || !HI.setTarget || s !== 'short') return ''; const t = HI.target(career()), on = t && t.id === it.id; return `<button type="button" class="hs-save${on ? ' on' : ''}" data-save="${esc(it.id)}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Saving up for this \u00b7 tap to stop' : 'Save up for this'}</button>`; } catch (e) { return ''; } };
+  const setAct = (it, s, sp, B) => { const v = it.set, no = v.parts.filter(p => p.owned).length, parts = `<details class="hs-pd"><summary>${v.parts.length} matching items${no ? ' \u00b7 ' + no + ' owned (taken off the price)' : ''}</summary><ul class="hs-parts">${v.parts.map(p => `<li class="${p.owned ? 'own' : ''}"><span>${esc(p.name)}</span><small>${p.owned ? 'Owned' : money(p.price)}</small></li>`).join('')}</ul></details>`;
+    if (s === 'equipped') return B('Set on', 'Every part is on') + parts; if (s === 'owned') return B('Equip set \u00b7 free', 'You own every part', 1) + parts;
+    if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays') + parts;
+    return B('BUY SET \u00b7 ' + money(it.price), 'Save ' + money(v.save) + ' on the parts. Bank after: ' + money(sp.bank - it.price), 1) + parts; };
   function act(it, s, sp, B) {
+    if (it && it.isSet && SEL.pick !== undefined) return setAct(it, s, sp, B) + saveBtn(it, s);
+    return act0(it, s, sp, B) + saveBtn(it, s); }
+  function act0(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
     if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
@@ -656,7 +668,7 @@
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
       const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.rvPick = undefined; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
       if (t.closest('[data-mini]')) { SEL.mini = !SEL.mini; SEL.camLock = null; syncPv(); fit(); frameRoom(); LOG('s4hs_mini', { on: SEL.mini }); return; }
-      const cm = t.closest('[data-cmp]'); if (cm) { { const g = document.querySelector('#rbApp .s4hh-stage'), r = document.querySelector('#rbApp .s4hh-room'); if (g && r && !SEL.camLock) SEL.camLock = { key: SEL.slot + '|' + Math.round(r.getBoundingClientRect().height) + '|' + (SEL.mini ? 1 : 0), P: ['--hs-pan', '--hs-cy', '--hs-cz'].map(v => g.style.getPropertyValue(v)) }; } SEL.cmp = cm.dataset.cmp; if (SEL.cmp === 'cur') redraw(null); else redraw({ slot: SEL.slot, id: SEL.pick }); syncPv(); LOG('s4hs_cmp', { v: SEL.cmp }); return; }
+      const cm = t.closest('[data-cmp]'); if (cm) { { const g = document.querySelector('#rbApp .s4hh-stage'), r = document.querySelector('#rbApp .s4hh-room'); if (g && r && !SEL.camLock) SEL.camLock = { key: SEL.slot + '|' + Math.round(r.getBoundingClientRect().height) + '|' + (SEL.mini ? 1 : 0), P: ['--hs-pan', '--hs-cy', '--hs-cz'].map(v => g.style.getPropertyValue(v)) }; } SEL.cmp = cm.dataset.cmp; if (SEL.cmp === 'cur') redraw(null); else { const pi = SEL.pick ? itemOf(SEL.pick) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(q => { mp[q.slot] = q.id; }); redraw({ slot: 'sets', id: SEL.pick, set: mp }); } else redraw({ slot: SEL.slot, id: SEL.pick }); } syncPv(); LOG('s4hs_cmp', { v: SEL.cmp }); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
@@ -665,11 +677,13 @@
         if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
         const jn = (jobOf(r.job) || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
-      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      const sv = t.closest('[data-save]'); if (sv) { const HI = window.TOPS_HOMEITEMS, cur = HI && HI.target(career()), id = sv.dataset.save; const r = HI.setTarget(career(), cur && cur.id === id ? null : id); try { persist(); } catch (e) {} draw(); toast(r.ok ? (cur && cur.id === id ? 'Stopped saving' : 'Saving for ' + (itemOf(id) || { name: 'this' }).name) : (r.why || 'Not yet')); return; }
+      const sc = t.closest('[data-save-clear]'); if (sc) { try { TOPS_HOMEITEMS.setTarget(career(), null); persist(); } catch (e) {} draw(); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
-        redraw(still() ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
       const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
