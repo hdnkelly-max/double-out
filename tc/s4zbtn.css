@@ -165,3 +165,6 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--tk-white);color:#17181c}
 #rbApp .s4hs-sh .sl button[aria-selected="true"],#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{border-color:var(--tk-white);color:#fff}
 #rbApp .s4hs-sh .hs-tl.sel{border-color:var(--tk-white);box-shadow:0 0 0 1px var(--tk-white) inset}
+
+/* exp-entries2: three Circuit shortcuts now (Practice lives on title and home) */
+#rbApp .s4p-sc{grid-template-columns:repeat(3,1fr)}

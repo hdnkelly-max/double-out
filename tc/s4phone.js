@@ -134,7 +134,7 @@
   function shortcuts() {
     const Lv = window.TOPS_LIVING, ed = (() => { try { return Lv && !Lv.off && Lv.latest ? Lv.latest() : null; } catch (e) { return null; } })(), shut = !!window.TOPS_TAB_SHUT;
     const b = (attr, ic, t, sub, off) => `<button type="button" ${attr}${off ? ' class="off"' : ''}><span class="ic">${ic}</span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'Back Page', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}${b('data-s3="toprac"', IC.board, 'Practice')}</nav>`;
+    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'Back Page', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}</nav>`;
   }
   function results(c, C) {
     const hs = (c.history || []).slice().reverse().slice(0, 20);

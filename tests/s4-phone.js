@@ -39,7 +39,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await seat(p, { lv: 2, week: 7, bank: 307, pts: 92 }); let v = out.A = await look(p); const jA = await junk(p); if (jA) fail.push('H junk text (nothing booked): ' + jA);
     if (v.hero !== 1 || !v.heroBook) fail.push('A one hero with Book it ' + JSON.stringify(v));
     if (!/150 Opens points for a DPNZ Tour place/.test(v.goal) || !/92/.test(v.goal)) fail.push('A goal bar ' + v.goal);
-    if (v.sc.join() !== 'rivals,gazette,ph-tab,toprac') fail.push('A shortcuts ' + v.sc);
+    if (v.sc.join() !== 'rivals,gazette,ph-tab') fail.push('A shortcuts ' + v.sc);
     if (v.oldPost || v.bl) fail.push('A the old posters / Best Leg should be off This week ' + JSON.stringify([v.oldPost, v.bl]));
     const k0 = await k(p); await p.click('.s4p-hero [data-s3book]'); await p.waitForTimeout(600); const k1 = out.Abook = await k(p);
     if (!k1.live || !(k1.bank < k0.bank)) fail.push('A Book it should book through the game ' + JSON.stringify([k0, k1]));
