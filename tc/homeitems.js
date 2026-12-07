@@ -151,7 +151,10 @@
   // an item with `homes` belongs to those new rooms only (no room picked = the old ladder rooms: none of them); every other item is for every room
   const inHome = (h, x) => !x.homes || (altIn(h) != null && x.homes.indexOf(altIn(h)) >= 0);
   const owns = (h, x) => x.included || h.owned.includes(x.id);
-  const put = (h, x) => { if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
+  /* PACKS: a set with a plate equips the plate id in equipped.pack (Engine draws the whole room from it); changing or clearing any part's slot drops the pack. */
+  const packBy = () => { const m = {}; (root.TOPS_HOMECAT2 && root.TOPS_HOMECAT2.BUNDLES || (X2 && X2.BUNDLES) || []).forEach(b => { if (b.plate) m[b.plate] = b.parts; }); return m; };
+  const packDrop = (h, x) => { const pk = h.equipped.pack; if (!pk) return; const parts = packBy()[pk]; if (!parts || (parts.some(i => BY[i] && BY[i].slot === x.slot) && parts.indexOf(x.id) < 0)) delete h.equipped.pack; };
+  const put = (h, x) => { packDrop(h, x); if (x.included) delete h.equipped[x.slot]; else h.equipped[x.slot] = x.id; };   // an included default = the stage's own (no key)
   const on = (h, s) => { const id = h.equipped[s]; return id != null && BY[id] && inHome(h, BY[id]) ? id : DEFAULT[s]; };   // what's on a slot (an unknown id shows the stage's own)
   // the Home Sweet Home card set's prize (tc/cards4.js): when every live card of that set is in the collection (save.tc.own, the game's own
   // record, synced with the server), the gold-framed set card is the player's, free, once. Read only from the collection; never sold.
@@ -230,12 +233,12 @@
   function bundleView(c, b) {
     const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
     const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
-    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: b.plate ? 0 : Math.max(0, unSum - price), owned: !un.length }; }
   function buyBundle(c, id, opt) {
     const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
     const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };
     if (parts.some(x => !inHome(h, x))) return { ok: false, why: 'Not for this room' };
-    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
+    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); if (b.plate) h.equipped.pack = b.plate; return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
     for (const x of parts) { if (!owns(h, x) && (!hasArt(x) && !(opt && opt.any))) return { ok: false, why: 'Not in the shop yet' }; const ft = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!owns(h, x) && !ft.ok) return { ok: false, stage: true, why: ft.why }; }
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     for (const x of parts) { if (owns(h, x)) continue; const g = gateOf(c, x); if (g && g.id) return { ok: false, needsFix: g.id, why: g.n + ' first (' + money(g.price) + ')' }; }
@@ -243,6 +246,7 @@
     if (!Number.isFinite(c.bank - v.price) || c.bank - v.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     const prB = prestigeOf(c); c.bank -= v.price; let first = true;
     parts.forEach(x => { if (!owns(h, x)) { h.owned.push(x.id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: first ? b.name + ' (set)' : x.n, price: first ? v.price : 0, item: x.id, from: 'set:' + b.id }); first = false; } put(h, x); });
+    if (b.plate) h.equipped.pack = b.plate;
     if (h.target === b.id) delete h.target;
     return { ok: true, prestige: prestigeNote(c, prB), charged: v.price, bundle: b.id, equipped: parts.map(x => x.id), saved: v.save, bank: c.bank }; }
   // 'about N events away': your own last 8 events when you have 3 or more, else the level's typical event (an estimate: 12% of the purse less entry and travel)
@@ -265,7 +269,7 @@
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
     put(h, x); return { ok: true, equipped: x.id }; }
   // reset: the stage's own look on a slot (the hub's 'room's own' tile)
-  function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; delete h.equipped[slot]; return { ok: true }; }
+  function reset(c, slot) { const h = stateOf(c); if (!ALLSLOTS.includes(slot)) return { ok: false, why: 'No such slot' }; if (h.equipped.pack) { const pp = packBy()[h.equipped.pack]; if (pp && pp.some(i => BY[i] && BY[i].slot === slot)) delete h.equipped.pack; } delete h.equipped[slot]; return { ok: true }; }
   // what the player can spend now: the bank less the tour money (and tonight's entry), for the hub's prices and buttons; null = can't tell
   function spendable(c, opt) { const r = reserveSafe(c, Object.assign({ tonight: true }, opt || {})); return r ? { spend: Math.max(0, Math.floor(c.bank) - r.rs), reserve: r.rs, for: r.for } : null; }
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought

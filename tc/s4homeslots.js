@@ -510,7 +510,7 @@
   const setAct = (it, s, sp, B) => { const v = it.set, no = v.parts.filter(p => p.owned).length, parts = `<details class="hs-pd"><summary>${v.parts.length} matching items${no ? ' \u00b7 ' + no + ' owned (taken off the price)' : ''}</summary><ul class="hs-parts">${v.parts.map(p => `<li class="${p.owned ? 'own' : ''}"><span>${esc(p.name)}</span><small>${p.owned ? 'Owned' : money(p.price)}</small></li>`).join('')}</ul></details>`;
     if (s === 'equipped') return B('Set on', 'Every part is on') + parts; if (s === 'owned') return B('Equip set \u00b7 free', 'You own every part', 1) + parts;
     if (s === 'short') return B('Need ' + money(it.price - sp.spend) + ' more', 'Your tour money (' + money(sp.reserve) + ') always stays') + parts;
-    return B('BUY SET \u00b7 ' + money(it.price), 'Save ' + money(v.save) + ' on the parts. Bank after: ' + money(sp.bank - it.price), 1) + parts; };
+    return B('BUY SET \u00b7 ' + money(it.price), (v.save ? 'Save ' + money(v.save) + ' on the parts. ' : 'The whole room in one go. ') + 'Bank after: ' + money(sp.bank - it.price), 1) + parts; };
   function act(it, s, sp, B) {
     if (it && it.isSet && SEL.pick !== undefined) return setAct(it, s, sp, B) + saveBtn(it, s);
     return act0(it, s, sp, B) + saveBtn(it, s); }
@@ -679,7 +679,7 @@
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
       const sv = t.closest('[data-save]'); if (sv) { const HI = window.TOPS_HOMEITEMS, cur = HI && HI.target(career()), id = sv.dataset.save; const r = HI.setTarget(career(), cur && cur.id === id ? null : id); try { persist(); } catch (e) {} draw(); toast(r.ok ? (cur && cur.id === id ? 'Stopped saving' : 'Saving for ' + (itemOf(id) || { name: 'this' }).name) : (r.why || 'Not yet')); return; }
       const sc = t.closest('[data-save-clear]'); if (sc) { try { TOPS_HOMEITEMS.setTarget(career(), null); persist(); } catch (e) {} draw(); return; }
-      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; const pi = id ? itemOf(id) : null; if (pi && pi.isSet) { const mp = {}; pi.set.parts.forEach(p => { mp[p.slot] = p.id; }); redraw({ slot: 'sets', id: pi.set.plate || id, set: mp }); } else redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
