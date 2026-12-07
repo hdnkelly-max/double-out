@@ -1,0 +1,84 @@
+{
+ "pack": "pk_players",
+ "name": "Players Club",
+ "plate": {
+  "file": "s4/home/packs/players_empty.webp",
+  "px": [
+   1280,
+   853
+  ]
+ },
+ "items": {
+  "pc_rug_players": {
+   "file": "s4/home/packs/pc_rug_players.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "pc_oche_players": {
+   "file": "s4/home/packs/pc_oche_players.webp",
+   "spritePx": [
+    432,
+    186
+   ],
+   "spriteOriginPlate": [
+    0.2836,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   },
+   "note": "12px taller than oche_timber_raised: contact shadow baked below base; warm amber toe-bar glow"
+  },
+  "pc_light_players": {
+   "file": "s4/home/packs/pc_light_players.webp",
+   "spritePx": [
+    401,
+    132
+   ],
+   "spriteOriginPlate": [
+    0.3215,
+    0.0
+   ],
+   "note": "pack default ceiling fixture; plate drawn without one"
+  }
+ }
+}
