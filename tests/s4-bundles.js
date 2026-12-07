@@ -7,7 +7,7 @@ const B = HI.BUNDLES; if (B.length < 9) f.push('sets ' + B.length);
 B.forEach(b => { const it = b.parts.map(i => HI.BY[i]); if (it.some(x => !x)) { f.push(b.id + ' missing part'); return; }
   const sl = it.map(x => x.slot); if (new Set(sl).size !== sl.length) f.push(b.id + ' two items in one slot'); it.forEach(x => { if (x.hidden && !(require(path.join(dir, 'tc/homecat2.js')).PACK_ONLY && require(path.join(dir, 'tc/homecat2.js')).PACK_ONLY.has(x.id))) f.push(b.id + ' sells a hidden item ' + x.id); if (!x.homes.includes(b.home)) f.push(b.id + ' part not for ' + b.home + ': ' + x.id); if (x.reward || x.comes || THROW.has(x.slot)) f.push(b.id + ' bad part ' + x.id); });
   const sum = it.reduce((t, x) => t + x.price, 0), t = TIER[b.tier]; if (!t) f.push(b.id + ' tier'); else if (b.price < t[0] || b.price > t[1]) f.push(b.id + ' price ' + b.price + ' outside ' + b.tier);
-  if (b.price > sum * .91) f.push(b.id + ' saving under 9%: ' + b.price + ' of ' + sum); if (b.price >= 100000) f.push(b.id + ' prestige is for real art only'); });
+  if (!b.plate && b.price > sum * .91) f.push(b.id + ' saving under 9%: ' + b.price + ' of ' + sum); if (b.price >= 100000) f.push(b.id + ' prestige is for real art only'); });
 const mk = (own, home, bank) => ({ bank: bank == null ? 1e9 : bank, circuit: { level: 3, week: 15, history: [], mlog: [] }, home: { tier: 2, alt: home, owned: own.slice(), equipped: {}, log: [] } });
 // buy a set: charged once, every part owned and equipped, a repeat is free, no other item removed
 { const b = B.find(x => x.id === 'bn_p_pro'); const c = mk(['wl_char'], 'penthouse'); globalThis.__c = c; const r = HI.buyBundleCosmetic(c, b.id, { lvl: true, any: true });
@@ -31,4 +31,6 @@ const mk = (own, home, bank) => ({ bank: bank == null ? 1e9 : bank, circuit: { l
   c.home.owned.push('ru_oche'); HI.buyCosmetic(c, 'ru_oche', { lvl: true, any: true }); if (c.home.equipped.pack) f.push('changing a part keeps the pack');
   HI.buyBundleCosmetic(c, 'bn_p_mclub', { lvl: true, any: true }); HI.reset(c, 'oche'); if (c.home.equipped.pack) f.push('reset a part keeps the pack'); } }
 { const v = HI.bundleView(mk([], 'penthouse'), HI.BUNDLES.find(x => x.id === 'bn_p_mclub')); if (v.plate !== 'pk_midnight' || v.save !== 0) f.push('pack set shows a fake saving or no plate'); }
+{ const X = require(path.join(dir, 'tc/homecat2.js')), want = { bn_l_rimu: ['lodge', 4600, 'pk_rimu'], bn_l_schist: ['lodge', 14500, 'pk_schist'], bn_l_trophy: ['lodge', 25000, 'pk_trophy'], bn_s_tidy: ['shed', 440, 'pk_tidy'], bn_s_bach: ['shed', 1650, 'pk_bach'], bn_s_club: ['shed', 4600, 'pk_club'] };
+  Object.keys(want).forEach(id => { const b = X.BUNDLES.find(x => x.id === id), w = want[id]; if (!b || b.home !== w[0] || b.price !== w[1] || b.plate !== w[2] || b.parts.length !== 3 || b.parts.some(p => !X.PACK_ONLY.has(p))) f.push('lodge/shed pack set wrong: ' + id); }); }
 if (f.length) { console.log('s4-bundles FAIL\n' + f.map(x => ' - ' + x).join('\n')); process.exit(1); } console.log('s4-bundles PASS');
