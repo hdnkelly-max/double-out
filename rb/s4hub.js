@@ -165,6 +165,13 @@
   }
   /* ---------- the Money tab (piece 2): the same numbers as rb/s3.js moneyTab(), in the new skin ---------- */
   const TICKET = SVG('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>');
+  /* doc 133 pass 4: the same spendable() Customise uses, so the two screens agree by construction. Reserve = the larger of two cheapest trips and tonight's entry. */
+  function spendBlock(c, next, avg) {
+    try { const HI = window.TOPS_HOMEITEMS, HM = window.TOPS_HOME; if (!HI || !HI.spendable || !HM || !HM.reserveOf) return '';
+      const sp = HI.spendable(window.career()); if (!sp) return ''; const r = HM.reserveOf(c, { tonight: next && next.cost ? next.cost : avg }), per = r.base / 2;
+      const why = r.for === 'tonight' ? `Reserved for your next entry (${money(r.tonight)}).` : `Two ${money(per)} trips reserved for upcoming entries.`;
+      return `<div class="s4h-sp"><span><small>Spendable</small><b>${money(sp.spend)}</b></span><span><small>Kept for entries</small><b>${money(sp.reserve)}</b></span></div><p class="s4h-spw">${why} Shop and room purchases leave it untouched.</p>`; } catch (e) { return ''; }
+  }
   function moneyView() {
     const C = CI(), c = ST(); if (!C || !c) return null;
     const L = C.LEVELS[c.level], avg = L.events.reduce((t, e) => t + C.cost(e), 0) / L.events.length, run = avg ? c.bank / avg : 0, trips = Math.max(0, Math.floor(run));
@@ -173,17 +180,18 @@
     const tix = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.min(10, trips) ? 'on' : ''}"></i>`).join('');
     const tiles = [[TICKET, 'Pay to play', 'Pay entry and travel when you book.'], [ICON.cup, 'Win it back', 'Prizes grow the further you go.'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'Get a travel grant at each new level.']]
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
-    const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
-    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
-      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} spare` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
+    const rows = hs.map((h, i) => `<li${i > 2 ? ' class="more"' : ''}><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
+    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>${spendBlock(c, next, avg)}
+      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} left after entry` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
       </section>
       <p class="s4h-mcap">Entry and travel are paid when you book. Prizes grow the further you go. Each new level pays a travel grant.</p>
       <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">Money in &amp; out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
         <div class="s4h-net"><span><small>In</small><b class="pos">+${money(tin)}</b></span><span><small>Out</small><b class="neg">−${money(tout)}</b></span><span><small>Net</small><b class="${tin - tout < 0 ? 'neg' : 'pos'}">${tin - tout < 0 ? '−' : '+'}${money(Math.abs(tin - tout))}</b></span></div>
-        ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
+        ${rows ? `<ol class="s4h-tl">${rows}</ol>${hs.length > 3 ? `<button type="button" class="s4h-hist" data-s4hist aria-expanded="false">View all ${hs.length} transactions</button>` : ''}` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
   }
+  document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-s4hist]'); if (!b) return; const ol = b.parentNode.querySelector('.s4h-tl'); if (!ol) return; const o = ol.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Show last 3' : 'View all ' + ol.children.length + ' transactions'; });
   const _view = UI.view;
   UI.view = function (tab) { const h = _view.apply(this, arguments);
     try { if (tab === 'circuit') return reshapeCircuit(h); if (tab === 'money') return moneyView() || h; } catch (e) { console.warn('s4 hub', e); }
