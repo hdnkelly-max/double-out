@@ -13,8 +13,8 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
  const mats=await p.evaluate(()=>{const f=V._qa.fpFig(),o={};f.traverse(m=>{if(m.isMesh){(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.roughness!=null)o[x.name]=+x.roughness.toFixed(2);});}});return o;});
  const band={hayden_skin:[.65,.8],hayden_hair:[.65,.85],hayden_cloth:[.85,.95]};
  for(const k in band){if(mats[k]==null)fail.push('material '+k+' missing: '+JSON.stringify(mats));else if(mats[k]<band[k][0]||mats[k]>band[k][1])fail.push(k+' roughness '+mats[k]+' outside '+band[k]);}
- const q=async oa=>p.evaluate(o=>{window.TOPS_FORCEOA=o;return new Promise(r=>setTimeout(()=>{const f=V._qa.fpFig(),B=f.userData.B;window.__g=f.userData._grip+'|'+f.userData.ck+'|'+(f.userData._dtFist?1:0);r(['RightHandIndex1','RightHandMiddle2','RightHandPinky1'].map(n=>B[n].quaternion.toArray().map(v=>+v.toFixed(3))));},400));},oa);
- const hold=await q({phase:'pull',pull:.5}),rel=await q({phase:'follow',k:1});
+ const q=async(oa,want)=>p.evaluate(([o,want])=>{window.TOPS_FORCEOA=o;return new Promise(r=>{const t0=Date.now(),rd=()=>{const f=V._qa.fpFig(),B=f.userData.B;window.__g=f.userData._grip+'|'+f.userData.ck+'|'+(f.userData._dtFist?1:0);return ['RightHandIndex1','RightHandMiddle2','RightHandPinky1'].map(n=>B[n].quaternion.toArray().map(v=>+v.toFixed(3)));},tick=()=>{const a=rd();if(Math.abs(a[0][0]-want)<.02||Date.now()-t0>12000)r(a);else setTimeout(tick,150);};setTimeout(tick,400);});},[oa,want]);   /* poll until the pose lands: the CI software renderer drops frames */
+ const hold=await q({phase:'pull',pull:.5},.281),rel=await q({phase:'follow',k:1},-.029);
  const wantH=[.281,.022,.015,.959],wantR=[-.029,.016,.021,.999];
  const close=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<.02);
  console.log(await p.evaluate(()=>window.__g));
