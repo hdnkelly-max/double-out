@@ -676,6 +676,6 @@
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
   /* a hub re-render while the sheet is open (the bank, a message) rebuilds the room from what is saved: put the try-on back (new homes) */
-  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined) redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
+  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined && SEL.cmp !== 'cur') redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
   window.TOPS_HSLOT = { reapply, reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
