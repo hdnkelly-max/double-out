@@ -122,7 +122,7 @@
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = (i === 0 && kind !== 'x2') || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, hidden: !!(X2 && ((X2.HIDDEN && X2.HIDDEN.has(id)) || (X2.PACK_ONLY && X2.PACK_ONLY.has(id)))), homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -189,7 +189,8 @@
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
-    const upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
+    if (x.hidden) return { ok: false, why: 'Not in the shop any more' };   // doc 136: a hidden item cannot be bought; an owned one returned above and still equips
+    const prB = prestigeOf(c), upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
     const g = gateOf(c, x), gp = g ? g.price : 0, rep = !!(g && g.replaces && g.id);   // rep: this item IS the fix (a new fence, a new path): the greater, not both
@@ -202,11 +203,63 @@
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= itemCharge; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: itemCharge, item: x.id });
     if (rep) g.jobs.forEach(j => H().resolve(c, j)); if (g && g.paints) H().resolve(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
+    if (h.target === x.id) delete h.target;
     let shelf; if (x.cat === 'x_tro_style' && shelfStage(x.id)) { const after = API.shelfUps(c), T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null), sl = u => (T && T.shelfSlots ? T.shelfSlots(u) : 3 + 2 * u);
       shelf = { from: upsBefore, to: after, slotsFrom: sl(upsBefore), slotsTo: sl(after), gained: sl(after) - sl(upsBefore), id: x.id };   // reveal hook for Engine (doc 132): gained > 0 = a real upgrade; text is the chip line
       shelf.text = shelf.gained > 0 ? 'DISPLAY UPGRADED  ' + shelf.slotsFrom + ' to ' + shelf.slotsTo + ', +' + shelf.gained + ' trophy slots' : '';
       if (shelf.gained > 0) try { if (root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:shelf-upgrade', { detail: shelf })); } catch (e) {} }
-    return { ok: true, shelf, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+    return { ok: true, shelf, prestige: prestigeNote(c, prB), charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+  /* ---------- HOME PRESTIGE (doc 137, Hayden 7 Dec): derived from the save, read-only, no new save fields ----------
+     Points once per item or set id: what you paid, by band (under $100 0, to $849 1, to $4,600 3, to $14,500 8, to $50,000 20, above 40); a set is ONE purchase (its log row carries the set price, its other parts 0);
+     rewards and free items 0; owned items with no log row (old saves) count at their list price. Plus 5 x N for each house stage N from 2 up, and 2 per shelf stage reached.
+     Ranks (thresholds are tunable, one table): Tour Professional 0, Elite Residence 40, Champion's Retreat 120, Hall of Fame 300. Cosmetic only. */
+  const PRESTIGE_RANKS = [['Tour Professional', 0], ['Elite Residence', 40], ["Champion's Retreat", 120], ['Hall of Fame', 300]];
+  const prestigePts = p => !(p >= 100) ? 0 : p < 850 ? 1 : p < 5000 ? 3 : p < 15000 ? 8 : p < 50000 ? 20 : 40;
+  function prestigeOf(c) {
+    const h = stateOf(c), seen = {}, rows = {}; let buy = 0, sets = 0;
+    (h.log || []).forEach(e => { if (e && e.item && !rows[e.item]) rows[e.item] = e; });
+    (h.owned || []).forEach(id => { if (seen[id]) return; seen[id] = 1; const x = BY[id]; if (!x || x.reward || x.comes || x.included) return; const e = rows[id];
+      const paid = e ? (e.from && String(e.from).indexOf('set:') === 0 ? (e.price > 0 ? e.price : 0) : e.price) : x.price; const pt = prestigePts(paid); buy += pt; if (e && e.from) sets += pt; });
+    const tier = Math.max(0, h.tier | 0); let house = 0; for (let n = 2; n <= tier + 1; n++) house += 5 * n;
+    const shelfMax = (h.owned || []).reduce((m, id) => Math.max(m, shelfStage(id)), 0), shelf = 2 * shelfMax, points = buy + house + shelf;
+    let ri = 0; PRESTIGE_RANKS.forEach((r, i) => { if (points >= r[1]) ri = i; }); const nx = PRESTIGE_RANKS[ri + 1] || null, cur = PRESTIGE_RANKS[ri];
+    return { points, rank: cur[0], rankIndex: ri, next: nx ? nx[0] : null, toNext: nx ? nx[1] - points : 0, pct: nx ? Math.floor((points - cur[1]) / (nx[1] - cur[1]) * 100) : 100, breakdown: { purchases: buy, house, shelf }, ranks: PRESTIGE_RANKS.map(r => ({ name: r[0], at: r[1] })) }; }
+  function prestigeNote(c, before) { try { const a = prestigeOf(c); if (a.rankIndex > before.rankIndex && root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:prestige-rank', { detail: { from: before.rank, to: a.rank, points: a.points } })); return a.rankIndex > before.rankIndex ? { from: before.rank, to: a.rank, points: a.points } : undefined; } catch (e) { return undefined; } }
+  /* ---------- SETS and SAVE-FOR-THIS (doc 135/136) ---------- */
+  const BUNDLES = (X2 && X2.BUNDLES) || [], BUNDLE_BY = {}; BUNDLES.forEach(b => { BUNDLE_BY[b.id] = b; });
+  function bundleView(c, b) {
+    const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
+    const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+  function buyBundle(c, id, opt) {
+    const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
+    const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };
+    if (parts.some(x => !inHome(h, x))) return { ok: false, why: 'Not for this room' };
+    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
+    for (const x of parts) { if (!owns(h, x) && (!hasArt(x) && !(opt && opt.any))) return { ok: false, why: 'Not in the shop yet' }; const ft = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!owns(h, x) && !ft.ok) return { ok: false, stage: true, why: ft.why }; }
+    const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    for (const x of parts) { if (owns(h, x)) continue; const g = gateOf(c, x); if (g && g.id) return { ok: false, needsFix: g.id, why: g.n + ' first (' + money(g.price) + ')' }; }
+    const spend = Math.floor(c.bank) - r.rs; if (spend < v.price) return { ok: false, short: true, need: v.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(v.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) };
+    if (!Number.isFinite(c.bank - v.price) || c.bank - v.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    const prB = prestigeOf(c); c.bank -= v.price; let first = true;
+    parts.forEach(x => { if (!owns(h, x)) { h.owned.push(x.id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: first ? b.name + ' (set)' : x.n, price: first ? v.price : 0, item: x.id, from: 'set:' + b.id }); first = false; } put(h, x); });
+    if (h.target === b.id) delete h.target;
+    return { ok: true, prestige: prestigeNote(c, prB), charged: v.price, bundle: b.id, equipped: parts.map(x => x.id), saved: v.save, bank: c.bank }; }
+  // 'about N events away': your own last 8 events when you have 3 or more, else the level's typical event (an estimate: 12% of the purse less entry and travel)
+  function netPerEvent(c) {
+    try { const k = c.circuit || {}, hs = (k.history || []).slice(-8); if (hs.length >= 3) { const n = hs.reduce((t, e) => t + (e.prize || 0) - (e.cost || 0), 0) / hs.length; return n > 0 ? { net: n, basis: 'recent' } : null; }
+      const C = root.TOPS_CIRCUIT, L = C && C.LEVELS && C.LEVELS[k.level | 0]; if (!L) return null; const ev = L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())), n = ev.reduce((t, e) => t + e.purse * .12 - e.entry - e.travel, 0) / (ev.length || 1); return n > 0 ? { net: n, basis: 'level' } : null; } catch (e) { return null; } }
+  function targetOf(c, id) { if (BUNDLE_BY[id]) return { kind: 'set', b: BUNDLE_BY[id] }; return BY[id] ? { kind: 'item', x: BY[id] } : null; }
+  function setTarget(c, id) {
+    const h = stateOf(c); if (id == null) { delete h.target; return { ok: true, cleared: true }; } const t = targetOf(c, id); if (!t) return { ok: false, why: 'No such item' };
+    if (t.kind === 'item') { const x = t.x; if (owns(h, x)) return { ok: false, why: 'You own it already' }; if (x.hidden || x.reward || x.comes || !hasArt(x)) return { ok: false, why: 'Not for sale' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; }
+    else { if (t.b.home !== h.alt) return { ok: false, why: 'Not for this room' }; if (bundleView(c, t.b).owned) return { ok: false, why: 'You own it already' }; }
+    h.target = id; return { ok: true, id }; }
+  function target(c) {
+    const h = stateOf(c), id = h.target; if (!id) return null; const t = targetOf(c, id); if (!t) { delete h.target; return null; }
+    let price, name; if (t.kind === 'item') { if (owns(h, t.x)) { delete h.target; return null; } price = t.x.price; name = t.x.n; } else { const v = bundleView(c, t.b); if (v.owned) { delete h.target; return null; } price = v.price; name = v.name; }
+    const sp = spendable(c), spend = sp ? sp.spend : 0, left = Math.max(0, price - spend), np = netPerEvent(c), events = left === 0 ? 0 : np ? Math.max(1, Math.ceil(left / np.net)) : null;
+    return { id, kind: t.kind, name, price, spend, left, pct: price ? Math.min(100, Math.floor(spend / price * 100)) : 100, events, ready: left === 0, estimate: np ? np.basis : null }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
@@ -218,7 +271,7 @@
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
-      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.hidden || owns(h, x) || (opt && opt.all)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })).filter(cc => !/^x_/.test(cc.cat) || cc.items.length > 1) }; }   // catalogue 2: a category with nothing but 'the room's own' (no item for this room) is not shown
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
@@ -230,15 +283,16 @@
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
+    hidden: !!x.hidden, category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
+  const buyBundleCosmetic = (c, id, opt) => { const r = buyBundle(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); };
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
   const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
-  const API = { canFit, gen2, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
+  const API = { canFit, gen2, prestige: prestigeOf, PRESTIGE_RANKS, BUNDLES, buyBundleCosmetic: (c, id, o) => buyBundleCosmetic(c, id, o), bundleView, buyBundle, setTarget, target, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
  ITEMS.forEach(x => { if (x.cat === 'x_tro_style' && !x.included && o.includes(x.id)) { n++; hi = Math.max(hi, shelfStage(x.id)); } }); return Math.min(6, Math.max(hi, n));   /* highest owned stage; the owned COUNT is a floor so a save from the old count ladder (or looks from two rooms) never loses slots */
  } catch (e) { return 0; } }, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
-    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
+    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, buyBundleCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
 })(this);
