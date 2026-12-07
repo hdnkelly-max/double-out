@@ -203,11 +203,47 @@
     if (!Number.isFinite(c.bank - x.price) || c.bank - x.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     c.bank -= itemCharge; h.owned.push(x.id); put(h, x); h.log.push({ week: c.circuit ? c.circuit.week : null, what: x.n, price: itemCharge, item: x.id });
     if (rep) g.jobs.forEach(j => H().resolve(c, j)); if (g && g.paints) H().resolve(c, g.paints);   // a new colour on unpainted walls is the paint job, no second charge
+    if (h.target === x.id) delete h.target;
     let shelf; if (x.cat === 'x_tro_style' && shelfStage(x.id)) { const after = API.shelfUps(c), T = root.TOPS_S4TVIEW || (typeof globalThis !== 'undefined' ? globalThis.TOPS_S4TVIEW : null), sl = u => (T && T.shelfSlots ? T.shelfSlots(u) : 3 + 2 * u);
       shelf = { from: upsBefore, to: after, slotsFrom: sl(upsBefore), slotsTo: sl(after), gained: sl(after) - sl(upsBefore), id: x.id };   // reveal hook for Engine (doc 132): gained > 0 = a real upgrade; text is the chip line
       shelf.text = shelf.gained > 0 ? 'DISPLAY UPGRADED  ' + shelf.slotsFrom + ' to ' + shelf.slotsTo + ', +' + shelf.gained + ' trophy slots' : '';
       if (shelf.gained > 0) try { if (root.dispatchEvent && typeof root.CustomEvent === 'function') root.dispatchEvent(new root.CustomEvent('tops:shelf-upgrade', { detail: shelf })); } catch (e) {} }
     return { ok: true, shelf, charged: price, fixed: g && g.jobs && g.jobs.length ? g.jobs : undefined, replaced: rep || undefined, painted: g && g.paints ? g.paints : undefined, equipped: x.id, bank: c.bank }; }
+  /* ---------- SETS and SAVE-FOR-THIS (doc 135/136) ---------- */
+  const BUNDLES = (X2 && X2.BUNDLES) || [], BUNDLE_BY = {}; BUNDLES.forEach(b => { BUNDLE_BY[b.id] = b; });
+  function bundleView(c, b) {
+    const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
+    const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+  function buyBundle(c, id, opt) {
+    const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
+    const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };
+    if (parts.some(x => !inHome(h, x))) return { ok: false, why: 'Not for this room' };
+    const v = bundleView(c, b); if (v.owned) { parts.forEach(x => put(h, x)); return { ok: true, already: true, charged: 0, equipped: parts.map(x => x.id) }; }
+    for (const x of parts) { if (!owns(h, x) && (!hasArt(x) && !(opt && opt.any))) return { ok: false, why: 'Not in the shop yet' }; const ft = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: API.shelfUps(c) }); if (!owns(h, x) && !ft.ok) return { ok: false, stage: true, why: ft.why }; }
+    const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    for (const x of parts) { if (owns(h, x)) continue; const g = gateOf(c, x); if (g && g.id) return { ok: false, needsFix: g.id, why: g.n + ' first (' + money(g.price) + ')' }; }
+    const spend = Math.floor(c.bank) - r.rs; if (spend < v.price) return { ok: false, short: true, need: v.price - Math.max(0, spend), reserve: r.rs, why: 'You need ' + money(v.price - Math.max(0, spend)) + ' more. Your tour money stays: ' + money(r.rs) };
+    if (!Number.isFinite(c.bank - v.price) || c.bank - v.price < r.rs) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
+    c.bank -= v.price; let first = true;
+    parts.forEach(x => { if (!owns(h, x)) { h.owned.push(x.id); h.log.push({ week: c.circuit ? c.circuit.week : null, what: first ? b.name + ' (set)' : x.n, price: first ? v.price : 0, item: x.id, from: 'set:' + b.id }); first = false; } put(h, x); });
+    if (h.target === b.id) delete h.target;
+    return { ok: true, charged: v.price, bundle: b.id, equipped: parts.map(x => x.id), saved: v.save, bank: c.bank }; }
+  // 'about N events away': your own last 8 events when you have 3 or more, else the level's typical event (an estimate: 12% of the purse less entry and travel)
+  function netPerEvent(c) {
+    try { const k = c.circuit || {}, hs = (k.history || []).slice(-8); if (hs.length >= 3) { const n = hs.reduce((t, e) => t + (e.prize || 0) - (e.cost || 0), 0) / hs.length; return n > 0 ? { net: n, basis: 'recent' } : null; }
+      const C = root.TOPS_CIRCUIT, L = C && C.LEVELS && C.LEVELS[k.level | 0]; if (!L) return null; const ev = L.events.filter(e => !e.s4 || (C.isS4 && C.isS4())), n = ev.reduce((t, e) => t + e.purse * .12 - e.entry - e.travel, 0) / (ev.length || 1); return n > 0 ? { net: n, basis: 'level' } : null; } catch (e) { return null; } }
+  function targetOf(c, id) { if (BUNDLE_BY[id]) return { kind: 'set', b: BUNDLE_BY[id] }; return BY[id] ? { kind: 'item', x: BY[id] } : null; }
+  function setTarget(c, id) {
+    const h = stateOf(c); if (id == null) { delete h.target; return { ok: true, cleared: true }; } const t = targetOf(c, id); if (!t) return { ok: false, why: 'No such item' };
+    if (t.kind === 'item') { const x = t.x; if (owns(h, x)) return { ok: false, why: 'You own it already' }; if (x.hidden || x.reward || x.comes || !hasArt(x)) return { ok: false, why: 'Not for sale' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; }
+    else { if (t.b.home !== h.alt) return { ok: false, why: 'Not for this room' }; if (bundleView(c, t.b).owned) return { ok: false, why: 'You own it already' }; }
+    h.target = id; return { ok: true, id }; }
+  function target(c) {
+    const h = stateOf(c), id = h.target; if (!id) return null; const t = targetOf(c, id); if (!t) { delete h.target; return null; }
+    let price, name; if (t.kind === 'item') { if (owns(h, t.x)) { delete h.target; return null; } price = t.x.price; name = t.x.n; } else { const v = bundleView(c, t.b); if (v.owned) { delete h.target; return null; } price = v.price; name = v.name; }
+    const sp = spendable(c), spend = sp ? sp.spend : 0, left = Math.max(0, price - spend), np = netPerEvent(c), events = left === 0 ? 0 : np ? Math.max(1, Math.ceil(left / np.net)) : null;
+    return { id, kind: t.kind, name, price, spend, left, pct: price ? Math.min(100, Math.floor(spend / price * 100)) : 100, events, ready: left === 0, estimate: np ? np.basis : null }; }
   function gateOf(c, x) { try { const hm = H(); return hm && hm.gateOf ? hm.gateOf(c, x.id, x.slot) : null; } catch (e) { return null; } }
   // equip: free, any owned item (or the included one); put back the default with the slot's default id
   function equip(c, id) { const h = stateOf(c), x = BY[id]; if (!x) return { ok: false, why: 'No such item' }; if (!inHome(h, x)) return { ok: false, why: 'Not for this room' }; if (!owns(h, x)) return { ok: false, why: 'Buy it first' };
@@ -234,12 +270,13 @@
     hidden: !!x.hidden, category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
+  const buyBundleCosmetic = (c, id, opt) => { const r = buyBundle(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); };
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
   const gen2 = x => !!XT[x.id] || /_own$/.test(x.id) && x.included && !!(X2 && X2.CATS.some(C => C.slot + '_own' === x.id));
-  const API = { canFit, gen2, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
+  const API = { canFit, gen2, BUNDLES, buyBundleCosmetic: (c, id, o) => buyBundleCosmetic(c, id, o), bundleView, buyBundle, setTarget, target, shelfStage, shelfNextName, SHELF_STAGES, shelfUps(c) { try { const o = (c || career()).home && (c || career()).home.owned; if (!Array.isArray(o)) return 0; let hi = 0, n = 0;   // read only: never normalises or writes the save
  ITEMS.forEach(x => { if (x.cat === 'x_tro_style' && !x.included && o.includes(x.id)) { n++; hi = Math.max(hi, shelfStage(x.id)); } }); return Math.min(6, Math.max(hi, n));   /* highest owned stage; the owned COUNT is a floor so a save from the old count ladder (or looks from two rooms) never loses slots */
  } catch (e) { return 0; } }, legacy() { const it = ITEMS.filter(x => !gen2(x)), sl = ALLSLOTS.filter(sl => it.some(x => x.slot === sl)), ct = API.CATS.filter(c => it.some(x => x.cat === c)); return Object.assign({}, API, { ITEMS: it, ALLSLOTS: sl, CATS: ct }); }, STAGES: X2 ? X2.STAGES : [], stageInfo: t => (X2 && X2.STAGES[Math.max(0, Math.min(6, t | 0))]) || null, CATS: CATS.map(C => C.cat), SLOTS, ALLSLOTS, ITEMS, BY, DEFAULT, KIT, PAINT, XKIT, homecat, buyCosmetic, resetCosmetic, equipCosmetic, reset, spendable, on: (c, s) => on(stateOf(c), s), stateOf, buy, equip, grant, view, scene, setArt: (ids, on) => { (ids || []).forEach(i => on === false ? ART.delete(i) : ART.add(i)); return ART.size; }, hasArt: id => !!BY[id] && hasArt(BY[id]), useHome };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) { root.TOPS_HOMEITEMS = API;
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
-    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
+    if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, buyBundleCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
 })(this);
