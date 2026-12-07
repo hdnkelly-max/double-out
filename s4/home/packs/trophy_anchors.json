@@ -72,11 +72,11 @@
   "pp_light_trophy": {
    "file": "s4/home/packs/pk_light_trophy.webp",
    "spritePx": [
-    340,
-    169
+    285,
+    141
    ],
    "spriteOriginPlate": [
-    0.3258,
+    0.3473,
     0.0
    ],
    "note": "pack ceiling fixture; plate drawn without one; hangs from top edge; sits clear of board top (y~252px)"
