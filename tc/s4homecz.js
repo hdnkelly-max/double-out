@@ -39,6 +39,7 @@
     mg_oche_gallery: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     mg_wall_gallery: { pk: 1, px: [400, 210], at: [0.33594, 0.29308], occ: ['wall'] },   /* board and card frames cut from the Penthouse plate (the Gallery plate has none) */
     mg_light_gallery: { pk: 1, px: [341, 171], at: [0.3449, 0.0], occ: ['ceil'] },
+    pc_wall_players: { pk: 1, px: [400, 330], at: [0.33594, 0.19930], occ: ['wall'] },   /* board, frames and a leather panel widened to the right so the frames sit inside it */
     pc_rug_players: { pk: 1, px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     pc_oche_players: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     pc_light_players: { pk: 1, px: [401, 132], at: [0.3215, 0.0], occ: ['ceil'] },
@@ -49,7 +50,7 @@
   /* PACKS: the pack id (Career's plate item) -> its plate and parts. A pack is active when its id is equipped in any slot (Career's bundle equips the plate id and the three parts) or is being tried on. */
   const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' },
     pk_gallery: { plate: 'gallery_empty.webp', wall: 'mg_wall_gallery', rug: 'mg_rug_gallery', oche: 'mg_oche_gallery', light: 'mg_light_gallery' },
-    pk_players: { plate: 'players_empty.webp', wall: 'mp_wall_midnight', rug: 'pc_rug_players', oche: 'pc_oche_players', light: 'pc_light_players' } };
+    pk_players: { plate: 'players_empty.webp', wall: 'pc_wall_players', rug: 'pc_rug_players', oche: 'pc_oche_players', light: 'pc_light_players' } };
   const PK_DIR = 's3/town/art/home/packs/';
   const packIn = (c, prev) => { if (prev && prev.id && PACKS[prev.id]) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v]) || null; } catch (e) { return null; } };
   const curPack = prev => { let c = null; try { c = root.career(); } catch (e) {} return packIn(c, prev); };
