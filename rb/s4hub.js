@@ -20,6 +20,7 @@
   const SVG = (d, extra) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra || ''}>${d}</svg>`;
   const ICON = {
     circuit: SVG('<path d="M4 20V14M9 20V10M14 20V6M19 20V3"/>'),
+    mate: SVG('<circle cx="9" cy="9" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="10" r="2.4"/><path d="M16 14.2c2.7-.3 4.5 1.5 4.5 4.3"/>'),
     money: SVG('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9v.01M17.5 15v.01"/>'),
     shop: SVG('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
     locker: SVG('<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.6 1.6-2.2 2.6-4 2.6S8.6 4.6 8 3z"/>'),

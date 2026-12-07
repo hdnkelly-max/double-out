@@ -142,3 +142,7 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+
+/* NAV (8 Dec, site review item 4): the bank balance is the way into Money. 44px, a chevron says it opens */
+#rbApp .rb-bank{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+#rbApp .rb-bank::after{content:"\203A";font:700 18px/1 Inter,system-ui,sans-serif;color:#92959e}

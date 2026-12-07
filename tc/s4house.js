@@ -55,7 +55,7 @@
   UI.home = true;
   /* menu overhaul phase 1 (on by default; ?menu2=0 turns it off and is remembered): the events tab is called Circuit (the phone object stays in the Home room for messages) */
   const MENU2 = (() => { try { const q = new URLSearchParams(location.search).get('menu2'); if (q === '1' || q === '0') localStorage.setItem('tops_menu2', q); return localStorage.getItem('tops_menu2') !== '0'; } catch (e) { return true; } })(); window.TOPS_MENU2 = MENU2; if (MENU2) document.documentElement.classList.add('menu2');
-  UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', MENU2 ? 'Circuit' : 'Phone'], ['money', 'Money'], ['shop', 'Shop'], ['locker', 'Locker']);
+  UI.TABS.splice(0, UI.TABS.length, ['home', 'Home'], ['circuit', MENU2 ? 'Circuit' : 'Phone'], ['mate', 'Mates'], ['shop', 'Shop'], ['locker', 'Locker']);   /* NAV (8 Dec): Money moves behind the bank balance, Play a Mate takes its tab */
   const _owns = UI.owns; UI.owns = t => t === 'home' || _owns(t);
   const _view = UI.view; UI.view = function (t) { if (t === 'home') { try { return house(); } catch (e) { console.warn('s4 house', e); return '<p class="rb-sub">Your house is on its way.</p>'; } } const h = _view.apply(this, arguments); if (t === 'circuit') { try { return phoneHead() + h; } catch (e) {} } return h; };
 
