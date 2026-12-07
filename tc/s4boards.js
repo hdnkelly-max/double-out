@@ -17,7 +17,7 @@
      and killer show a compact grid (both sides' marks on every number / every double, lives and killer status). Between your visits
      (the opponent's throw, your partner's) the full board shows. */
   const DOCK = '.dock .pan{bottom:calc(4px + env(safe-area-inset-bottom,0px));border-radius:14px}.dock .rot2,.dock .foot,.dock .cktip{display:none!important}' +
-    '.dock .side{padding:6px 10px 4px;gap:1px}.dock .sc{font-size:46px}.dock .mid{padding:4px 8px;gap:2px}.dock .mid .big{font-size:24px}.dock .meta{font-size:10px}' +
+    '.dock .side{padding:6px 10px 4px;gap:1px}.dock .sc{font-size:44px;color:#b6b9c0}.dock .side.on .sc{font-size:66px;color:#fff;line-height:.9}.dock .side:not(.on) .nm{opacity:.7}@media (max-height:700px){.dock .side.on .sc{font-size:56px}}.dock .mid{padding:4px 8px;gap:2px}.dock .mid .big{font-size:24px}.dock .meta{font-size:10px}' +
     '.cpt{position:absolute;left:6px;right:6px;bottom:calc(4px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;background:var(--panel);border:1px solid #262830;border-radius:14px;padding:6px 8px;font:600 12px/1.2 Inter,system-ui,sans-serif;color:var(--ink)}' +
     '.cpt table{width:100%;border-collapse:collapse}.cpt td{padding:2px 3px;text-align:center;white-space:nowrap;font:800 17px/1 \'Barlow Condensed\',\'Saira Condensed\',sans-serif}.cpt td.nm{text-align:left;font:800 12px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.3px;max-width:70px;overflow:hidden;text-overflow:ellipsis}' +
     '.cpt td.pt{font-size:22px}.cpt tr.n td{color:var(--mut);font-size:15px;background:#17181c}.cpt td.mine{color:#9ff0b9}.cpt td.his{color:#ffb4b8}.cpt td.dead{opacity:.35}.cpt tr.on td.nm{color:var(--red)}' +
