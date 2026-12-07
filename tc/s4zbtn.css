@@ -165,3 +165,20 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--tk-white);color:#17181c}
 #rbApp .s4hs-sh .sl button[aria-selected="true"],#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{border-color:var(--tk-white);color:#fff}
 #rbApp .s4hs-sh .hs-tl.sel{border-color:var(--tk-white);box-shadow:0 0 0 1px var(--tk-white) inset}
+/* TOKEN SWEEP (8 Dec, site review item 1b): fewer borders, nested containers and badges. Surfaces separate by fill, not outline.
+   Circuit: the level card, the tab bar and the shortcut chips lose their outlines; the chip icon discs go; the "also on" cards lose their gold outline (gold = prestige only). */
+#rbApp .s4p-goal,#rbApp .s4p-seg{border-color:transparent;background:#14161a}
+#rbApp .s4p-seg button{border-color:transparent}
+#rbApp .s4p-sc button{border-color:transparent;background:#14161a}
+#rbApp .s4p-sc button .ic{background:none}
+#rbApp .s4p-mini{border-color:transparent}
+#rbApp .s4p-hero{border-color:transparent}
+#rbApp .s4p-mini,#rbApp .s4p-hero{box-shadow:none!important;outline:0}
+#rbApp .s4p-sc button .ic{background:transparent!important;box-shadow:none!important}
+#rbApp .s4p-mini,#rbApp .s4p-hero,#rbApp .s4p-goal,#rbApp .s4p-seg,#rbApp .s4p-sc button{border-color:transparent!important}
+/* TOKEN SWEEP part 2 (8 Dec): Shop and Locker. Cards separate by fill, the selected dart keeps its white outline, "Looks only" is plain text, Next unlock loses the gold box (gold = prestige) */
+#rbApp .rb-seg,#rbApp .rb-card,#rbApp .s4h-shero,#rbApp .s4h-dcard,#rbApp .s4h-lhero{border-color:transparent!important}
+#rbApp .rb-th.rb-lk{border-color:transparent!important}
+#rbApp .s4h-lo{border-color:transparent!important;background:none!important;padding-left:0!important;color:#92959e!important}
+#rbApp .s4h-nx{border-color:transparent!important;background:#1b1d22!important}
+#rbApp .s4h-nx>:first-child,#rbApp .s4h-nx small:first-child{color:#b9bbc2!important}
