@@ -12,6 +12,8 @@
     penthouse: { frames: [0.340, 0.234, 0.600, 0.574], binders: [0.703, 0.210, 0.894, 0.680], table: [0.300, 0.560, 0.700, 0.800], door: [0.094, 0.220, 0.234, 0.680], floor: [0.0, 0.80, 1.0, 1.0] },
     lodge: { frames: [0.328, 0.205, 0.647, 0.563], binders: [0.715, 0.199, 0.963, 0.762], table: [0.248, 0.610, 0.734, 0.862], door: [0.074, 0.307, 0.217, 0.762], floor: [0.0, 0.80, 1.0, 1.0] },
     grid: { cols: 4, rows: 3, cardAspect: 0.72 } }; /*END-CR-DATA*/
+  /* v5.9x: the real frames are a uniform grid with gutters, measured from the plate pixels (the json 'frames' box was by eye, so cards sat off-centre). cells = box whose 4 x 3 equal cells centre on the real frames; ch = card height as a fraction of a cell so a card sits inside its frame */
+  const CELLS = { penthouse: { box: [.3310, .2305, .6113, .5814], ch: .70 }, lodge: { box: [.3204, .2034, .6542, .5657], ch: .84 }, shed: { box: [.3250, .1228, .6750, .5536], ch: .78 } };
   const RANK = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $id = id => document.getElementById(id);
@@ -31,9 +33,13 @@
     #rbApp .s4cr-view{flex:1;min-height:0;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
     #rbApp .s4cr-st{position:relative}
     #rbApp .s4cr-pl{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-    #rbApp .s4cr-fr{position:absolute;display:grid;pointer-events:none}
+    #rbApp .s4cr-fr{position:absolute;display:grid;pointer-events:none}#rbApp .s4cr-c{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}#rbApp .s4cr-c:focus-visible{outline:3px solid #f1f2f4;outline-offset:2px}
+    #rbApp .s4cr-zm{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:rgba(8,9,12,.92);opacity:0;transition:opacity .16s ease}#rbApp .s4cr-zm.in{opacity:1}
+    #rbApp .s4cr-zm .cd{flex:0 1 auto;min-height:0;max-height:calc(100% - 150px);aspect-ratio:.72;width:min(78vw,340px);border-radius:10px;background:#2a2c33 center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 2px var(--rc,#8b8f99)}
+    #rbApp .s4cr-zm b{font:800 20px/1.15 inherit;text-align:center;letter-spacing:.02em}#rbApp .s4cr-zm em{font:800 12px/1 inherit;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--rc,#a3a6ad)}
+    #rbApp .s4cr-zm button{min-height:44px;padding:0 22px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#f1f2f4;font:700 14px/1 inherit}
     #rbApp .s4cr-ce{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-    #rbApp .s4cr-c{height:88%;aspect-ratio:.72;display:block;border-radius:2px;background:#2a2c33 center/cover;box-shadow:0 1px 3px rgba(0,0,0,.6);box-sizing:border-box}
+    #rbApp .s4cr-c{height:var(--ch,88%);aspect-ratio:.72;display:block;border-radius:2px;background:#2a2c33 center/cover;box-shadow:0 1px 3px rgba(0,0,0,.6);box-sizing:border-box}
     #rbApp .s4cr-c[data-r="uncommon"]{box-shadow:0 0 0 1px #6fae8a,0 1px 3px rgba(0,0,0,.6)}#rbApp .s4cr-c[data-r="rare"]{box-shadow:0 0 0 1px #b9b4d8,0 1px 3px rgba(0,0,0,.6)}
     #rbApp .s4cr-c[data-r="epic"],#rbApp .s4cr-c[data-r="legendary"]{box-shadow:0 0 0 1px #e9c46a,0 1px 4px rgba(0,0,0,.65)}
     #rbApp .s4cr-hit{position:absolute;display:block;border:0;background:transparent;padding:0;border-radius:6px}
@@ -52,32 +58,41 @@
     if (wide > W) W = Math.min(wide, vh * PW / PH, 1500); if (W < vw && W * PH / PW > vh) W = vh * PW / PH;
     if (vw >= 900) W = Math.min(vw, vh * PW / PH);   /* a desktop shows the whole room */
     const H = W * PH / PW; st.style.width = W.toFixed(1) + 'px'; st.style.height = H.toFixed(1) + 'px'; st.style.margin = `${Math.max(0, (vh - H) / 2).toFixed(1)}px ${Math.max(0, (vw - W) / 2).toFixed(1)}px`;
-    const hp = d.querySelector('.s4cr-bot p'); if (hp && cardsN(d)) hp.style.visibility = (W > vw + 4 || H > vh + 4) ? 'visible' : 'hidden';
     const f = C.frames; v.scrollLeft = Math.max(0, ((f[0] + f[2]) / 2) * W - vw / 2); v.scrollTop = Math.max(0, ((f[1] + f[3]) / 2) * H - vh / 2); }
   function html(id, cards) {
-    const C = CR[id], G = CR.grid, f = C.frames, hit = (k, b, label, txt) => `<button type="button" class="s4cr-hit" data-cr="${k}" aria-label="${esc(label)}" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2] - b[0])};height:${pc(b[3] - b[1])}">${txt ? `<span>${esc(txt)}</span>` : ''}</button>`;
-    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c" data-card="${esc(c.id)}" data-r="${esc(c.r)}" role="img" aria-label="${esc(c.n)}" style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})"></i>` : ''}</span>`; };
+    const C = CR[id], CE = CELLS[id] || { box: C.frames, ch: .88 }, G = CR.grid, f = C.frames, hit = (k, b, label, txt) => `<button type="button" class="s4cr-hit" data-cr="${k}" aria-label="${esc(label)}" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2] - b[0])};height:${pc(b[3] - b[1])}">${txt ? `<span>${esc(txt)}</span>` : ''}</button>`;
+    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})"></i>` : ''}</span>`; };
     const n = G.cols * G.rows;
     return `<div class="s4cr-top"><button type="button" class="s4cr-back" data-cr="back" aria-label="Back to the house"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Back</button>
       <div class="s4cr-ti"><b>Card Room</b><small>${cards.length ? cards.length + ' of your best on the wall' : 'Your wall is empty'}</small></div></div>
       <div class="s4cr-view"><div class="s4cr-st"><img class="s4cr-pl" alt="" decoding="async" src="${asset('s3/s4home/cardroom/home_cardroom_' + id + '.webp')}">
-        <span class="s4cr-fr" style="left:${pc(f[0])};top:${pc(f[1])};width:${pc(f[2] - f[0])};height:${pc(f[3] - f[1])};grid-template-columns:repeat(${G.cols},1fr);grid-template-rows:repeat(${G.rows},1fr)">${Array.from({ length: n }, (_, i) => cell(i)).join('')}</span>
+        <span class="s4cr-fr" style="--ch:${CE.ch * 100}%;left:${pc(CE.box[0])};top:${pc(CE.box[1])};width:${pc(CE.box[2] - CE.box[0])};height:${pc(CE.box[3] - CE.box[1])};grid-template-columns:repeat(${G.cols},1fr);grid-template-rows:repeat(${G.rows},1fr)">${Array.from({ length: n }, (_, i) => cell(i)).join('')}</span>
         ${hit('binders', C.binders, 'Your binders: open your collection', 'Binders')}${hit('door', C.door, 'The door: back to the house', '')}</div></div>
-      <div class="s4cr-bot"><p>${cards.length ? 'Drag to look around.' : 'Open packs and win cards to fill the wall.'}</p><button type="button" class="s4cr-col" data-cr="binders">Open your collection</button></div>`;
+      <div class="s4cr-bot"><p>${cards.length ? 'Tap a card to see it.' : 'Open packs and win cards to fill the wall.'}</p><button type="button" class="s4cr-col" data-cr="binders">Open your collection</button></div>`;
   }
+  const RC = { legendary: '#e9c46a', epic: '#e9c46a', rare: '#b9b4d8', uncommon: '#6fae8a', common: '#a3a6ad' };
+  /* tap a card: it opens big with its name and rarity (read only; nothing is saved) */
+  function zoom(d, c) { try { const old = d.querySelector('.s4cr-zm'); if (old) old.remove(); const r = c.dataset.r || 'common', z = document.createElement('div'); z.className = 's4cr-zm'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.dataset.n || 'Card'); z.style.setProperty('--rc', RC[r] || RC.common);
+      z.innerHTML = `<div class="cd"></div><b>${esc(c.dataset.n || '')}</b><em>${esc(r)}</em><button type="button" data-z="x">Close</button>`;
+      z.querySelector('.cd').style.backgroundImage = c.style.backgroundImage;
+      const x = () => { z.classList.remove('in'); setTimeout(() => { try { z.remove(); } catch (e) {} }, 170); try { c.focus({ preventScroll: true }); } catch (e) {} };
+      z.addEventListener('click', ev => { ev.stopPropagation(); x(); }); z.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); x(); } }, true);
+      d.appendChild(z); requestAnimationFrame(() => z.classList.add('in')); try { z.querySelector('button').focus({ preventScroll: true }); } catch (e) {} } catch (e) {} }
   function close(d, prev) { try { d.classList.remove('in'); } catch (e) {} setTimeout(() => { try { d.remove(); } catch (e) {} }, 170); document.removeEventListener('keydown', open_ && open_.key, true); removeEventListener('resize', open_ && open_.rs); open_ = null; try { prev && prev.focus && prev.focus(); } catch (e) {} }
   /* open the Card Room of a new home; returns true when it opened (the caller falls back to the binder otherwise) */
   function open(id) {
     try { if (!CR[id] || open_) return !!open_; const app = $id('rbApp'); if (!app) return false; inject();
       const cards = best(CR.grid.cols * CR.grid.rows), d = document.createElement('div'); d.className = 's4cr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Card Room'); d.dataset.home = id; d.innerHTML = html(id, cards);
       const prev = document.activeElement; app.appendChild(d);
-      const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(d, prev); return; }
+      const key = ev => { if (ev.key === 'Escape') { if (d.querySelector('.s4cr-zm')) return; ev.preventDefault(); close(d, prev); return; }
         if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')].filter(b => b.offsetParent !== null); if (!f.length) return; const i = f.indexOf(document.activeElement);   /* a modal keeps Tab inside it */
           if (i < 0 || (ev.shiftKey && i === 0) || (!ev.shiftKey && i === f.length - 1)) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } } }, rs = () => fit(d, id);
       open_ = { key, rs }; document.addEventListener('keydown', key, true); addEventListener('resize', rs);
       const pl = d.querySelector('.s4cr-pl'); pl.addEventListener('error', () => { /* the plate did not load: never leave a blank room, go to the collection */ close(d, prev); try { root.TC_API.binder(); } catch (e) {} });
+      /* a wall card is also a [data-card] the binder screen wires to open the collection: take the tap first (capture) so it zooms instead */
+      d.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('.s4cr-c'); if (c && d.contains(c)) { ev.stopPropagation(); ev.preventDefault(); zoom(d, c); } }, true);
       d.addEventListener('click', ev => { const b = ev.target.closest('[data-cr]'); if (!b) return; const k = b.dataset.cr;
-        if (k === 'back' || k === 'door') close(d, prev); else if (k === 'binders') { close(d, prev); try { root.TC_API.binder(); } catch (e) {} } });
+        if (k === 'card') zoom(d, b); else if (k === 'back' || k === 'door') close(d, prev); else if (k === 'binders') { close(d, prev); try { root.TC_API.binder(); } catch (e) {} } });
       fit(d, id); requestAnimationFrame(() => { fit(d, id); d.classList.add('in'); }); try { d.querySelector('.s4cr-back').focus({ preventScroll: true }); } catch (e) {}
       return true; } catch (e) { try { console.warn('s4 cardroom', e); } catch (x) {} return false; } }
   root.TOPS_S4CR = { open, best, CR, isOpen: () => !!open_ };
