@@ -79,7 +79,7 @@
   function layers(id, T, prev) { const H = HI(), f = FX[id]; if (!H || !f || !H.homecat) return ''; let c; try { c = root.career(); } catch (e) { return ''; }
     const RAW = T && T.boxes && T.boxes.inner ? T.boxes.inner.slice() : null;   /* the measured cabinet interior: the backdrop panel stays inside it (Hayden, v5.87: the backdrop washed the wall) */
     if (T && T.boxes && T.boxes.inner) { const I = T.boxes.inner; T = Object.assign({}, T, { boxes: Object.assign({}, T.boxes, { inner: [I[0] - .004, I[1], Math.min(1, I[2] + .02), I[3]] }) }); }   /* the measured inner box stops short of the right post: a thin untinted gap (Hayden's phone) */
-    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
+    let on = []; try { on = H.homecat().filter(x => x.area === 'room' && (x.render === 't' || x.render === 'g') && (x.homes || []).includes(id) && (prev && prev.set && prev.set[x.slot] ? prev.set[x.slot] : prev && prev.slot === x.slot ? prev.id : H.on(c, x.slot)) === x.id); } catch (e) { return ''; }
     if (!on.length) return ''; let out = '';
     const hole = r => grow(r, .004);
     const _cz = root.TOPS_CZ2 && root.TOPS_CZ2.on(id);   /* Customise 2.0: the rug and oche are sprites on the empty plate, never a tint over a baked one; a tint-only item (no sprite yet) draws as a clean tint inside the true rug / throw-line quad */
