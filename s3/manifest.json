@@ -687,7 +687,12 @@
   "s3/town/art/home/packs/mp_rug_midnight.webp",
   "s3/town/art/home/packs/mp_oche_midnight.webp",
   "s3/town/art/home/packs/mp_light_midnight.webp",
-    "s3/town/art/home/packs/mp_wall_midnight.webp"
+    "s3/town/art/home/packs/mp_wall_midnight.webp",
+    "s3/town/art/home/packs/mg_wall_gallery.webp",
+    "s3/town/art/home/packs/mg_light_gallery.webp",
+    "s3/town/art/home/packs/mg_oche_gallery.webp",
+    "s3/town/art/home/packs/mg_rug_gallery.webp",
+    "s3/town/art/home/packs/gallery_empty.webp"
  ],
  "optional": [
   "s3/pros/pros.json"

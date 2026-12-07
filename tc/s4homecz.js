@@ -35,12 +35,17 @@
     mp_oche_midnight: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     mp_wall_midnight: { pk: 1, px: [400, 210], at: [0.33594, 0.29308], occ: ['wall'] },   /* the dartboard and the six card frames: Director's Midnight plate has none, so they are cut from the Penthouse plate */
     mp_light_midnight: { pk: 1, px: [442, 141], at: [0.3055, 0.0], occ: ['ceil'] },
+    mg_rug_gallery: { pk: 1, px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    mg_oche_gallery: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    mg_wall_gallery: { pk: 1, px: [400, 210], at: [0.33594, 0.29308], occ: ['wall'] },   /* board and card frames cut from the Penthouse plate (the Gallery plate has none) */
+    mg_light_gallery: { pk: 1, px: [341, 171], at: [0.3449, 0.0], occ: ['ceil'] },
     line_painted_throw: { oy: OCHE_AT, ya: 0.7500, px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
-  const MAP = { mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
+  const MAP = { mg_rug_gallery: 'mg_rug_gallery', mg_oche_gallery: 'mg_oche_gallery', mg_light_gallery: 'mg_light_gallery', mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
   const SLOTS = { rug: 1, oche: 1 };
   /* PACKS: the pack id (Career's plate item) -> its plate and parts. A pack is active when its id is equipped in any slot (Career's bundle equips the plate id and the three parts) or is being tried on. */
-  const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' } };
+  const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' },
+    pk_gallery: { plate: 'gallery_empty.webp', wall: 'mg_wall_gallery', rug: 'mg_rug_gallery', oche: 'mg_oche_gallery', light: 'mg_light_gallery' } };
   const PK_DIR = 's3/town/art/home/packs/';
   const packIn = (c, prev) => { if (prev && prev.id && PACKS[prev.id]) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v]) || null; } catch (e) { return null; } };
   const curPack = prev => { let c = null; try { c = root.career(); } catch (e) {} return packIn(c, prev); };
