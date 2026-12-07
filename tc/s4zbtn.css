@@ -168,3 +168,15 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 
 /* exp-entries2: three Circuit shortcuts now (Practice lives on title and home) */
 #rbApp .s4p-sc{grid-template-columns:repeat(3,1fr)}
+
+/* exp-sweep2 (8 Dec): Money and Customise token pass. Fewer boxes inside boxes, gold only for prestige, fewer all-caps labels. */
+#rbApp.s4h .s4h-sp span{background:none!important;border:0!important;padding:4px 2px!important}
+#rbApp.s4h .s4h-sp small,#rbApp.s4h .s4h-bank .s4h-k,#rbApp.s4h .s4h-io .s4h-k{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important;font-weight:600!important}
+#rbApp.s4h .s4h-io .s4h-iohd+*{border-color:transparent}
+#rbApp.s4h .s4h-book{background:var(--tk-red,#e0222b)!important;color:#fff!important;border:0!important;min-height:48px}
+#rbApp.s4h .s4h-hist{border-color:transparent!important;background:rgba(255,255,255,.07)!important}
+#rbApp .s4hs-sh .hs-ln .pv{background:none!important;color:#a3a6ad!important;padding:0!important;letter-spacing:.04em!important;text-transform:none!important;font-size:12px!important}
+#rbApp.s4h .s4h-net span{background:none!important;border:0!important;padding:2px 4px!important}
+#rbApp.s4h .s4h-net small{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important;font-weight:600!important}
+#rbApp.s4h .s4h-empty>b{text-transform:none!important;font:600 18px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important}
+#rbApp .s4hs-sh .hs-tl.sel>*:last-child:not(.nm){color:#fff!important}
