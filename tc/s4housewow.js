@@ -48,7 +48,10 @@
     d.innerHTML = `<i class="fl"></i><i class="sh"></i>${sp}<b class="bd"><small>${esc(kind)}</small>${esc(what)}</b>${price ? `<em class="pr">−${money(price)}</em>` : ''}`;
     r.appendChild(d); if (!RM()) SFX.swish(); setTimeout(() => SFX.pop(), 0);
     const st = document.createElement('span'); st.className = 's4w-sr'; st.setAttribute('role', 'status'); st.textContent = `${kind} ${what}`; d.appendChild(st);
-    setTimeout(() => d.classList.add('out'), gold ? 2100 : small ? 1000 : 1600); setTimeout(() => d.remove(), gold ? 2500 : small ? 1400 : 2000);
+    /* Customise value (7 Dec): hold 0.5 s for a small item, 1.2 s for a premium one, 2.5 s for a room style, a set or a renovation; a tap anywhere on the room skips it */
+    const hold = gold ? 2500 : small ? 500 : 1200; let gone = false;
+    const fin = () => { if (gone) return; gone = true; d.classList.add('out'); setTimeout(() => d.remove(), 350); };
+    d.addEventListener('click', e => { e.stopPropagation(); if (!gone) LOG('s4hw_skip', { kind, why: 'tap' }); fin(); }); setTimeout(fin, hold);
   }
   // Career's own calls: react to what they did, return exactly what they returned
   function hook() { const H = window.TOPS_HOME; if (!H || H.__s4hw) return !!(H && H.__s4hw); H.__s4hw = 1;
@@ -56,7 +59,8 @@
     const jobName = (c, id, area) => { try { const j = (H.repairs(c) || []).find(x => x.id === id); if (j && j.n) return j.n; } catch (e) {} return AREA[area] || 'Done'; };
     wrap('repair', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), r.charged, r.doneUp));
     wrap('useVoucher', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), 0, r.doneUp));
-    wrap('buyCosmetic', (r, a) => r.charged > 0 && !(r.shelf && r.shelf.gained > 0 && window.TOPS_CAB && TOPS_CAB.on(TOPS_CAB.HOME)) /* a shelf upgrade in the Penthouse has its own reveal (tc/s4homecz.js TOPS_CAB): no second poster over the dartboard */ && play('Bought', itemName(r.equipped || a[1]) || 'New', r.charged, false));
+    wrap('buyCosmetic', (r, a) => r.charged > 0 && !(r.shelf && r.shelf.gained > 0 && window.TOPS_CAB && TOPS_CAB.on(TOPS_CAB.HOME)) /* a shelf upgrade in the Penthouse has its own reveal (tc/s4homecz.js TOPS_CAB): no second poster over the dartboard */ && play('Installed', itemName(r.equipped || a[1]) || 'New', r.charged, /^st_/.test(String(r.equipped || a[1] || ''))));
+    wrap('buyBundleCosmetic', (r, a) => { let nm = ''; try { const b = (window.TOPS_HOMEITEMS.BUNDLES || []).find(x => x.id === a[1]); nm = b && (b.name || b.n); } catch (e) {} play('Installed', nm || 'New set', r.charged || r.price || 0, true); });   // a set: the big one
     wrap('renovate', r => setTimeout(() => play('Renovated', r.home || 'New stage', r.price || 0, true), 2300));   // after the house's own before/after reveal (2.1 s)
     return true; }
   // buyCosmetic is added to TOPS_HOME by the catalogue after it loads: hook once both are there

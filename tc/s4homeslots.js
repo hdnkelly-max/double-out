@@ -683,7 +683,7 @@
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
-        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); if (was !== 'buy') toast(it.name + ' · on'); refreshStrip(); return; }   /* a purchase has its own Installed moment (tc/s4housewow.js): no second toast on top */
       const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }

@@ -142,3 +142,4 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+#rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus,#rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus-visible{outline:none;box-shadow:none}

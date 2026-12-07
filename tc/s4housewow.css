@@ -1,5 +1,5 @@
 /* S4 HOUSE PAYOFF (Experience, ?s4=1): the shine wipe over the room, the badge, the price. Transforms and opacity only. */
-#rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;transition:opacity .4s}
+#rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;transition:opacity .3s}
 #rbApp .s4w.out{opacity:0}
 #rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.6),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
 @keyframes s4wFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
