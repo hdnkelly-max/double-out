@@ -154,5 +154,10 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel.hs-buy small{color:var(--sel)}
 /* Home Prestige: rank line + thin bar under the home's name */
 #rbApp .s4hh-strip .pr .pz{color:#EBD3A3}
-#rbApp .s4hh-strip .pr .pzb{display:block;width:min(160px,100%);height:3px;margin-top:5px;border-radius:2px;background:#2a2d34;overflow:hidden}
+#rbApp .s4hh-strip .pr .pzb{display:block;width:min(160px,100%);height:3px;margin-top:5px;border-radius:2px;background:#3b3f49;box-shadow:0 0 0 1px #4a4e59 inset;overflow:hidden}
 #rbApp .s4hh-strip .pr .pzb u{display:block;height:100%;background:#EBD3A3;border-radius:2px}
+
+/* ChatGPT custC pass (8 Dec): selected category tab stays gold in every state; right-edge fade on the category tabs; prestige points to next rank */
+#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:hover,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:active,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:focus,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:focus-visible,
+#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:hover,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:active,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:focus,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:focus-visible{background:var(--sel)!important;border-color:var(--sel)!important;color:var(--sel-ink)!important}
+#rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%)}
