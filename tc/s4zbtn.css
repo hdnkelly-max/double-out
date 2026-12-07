@@ -143,3 +143,12 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
 #rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus,#rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus-visible{outline:none;box-shadow:none}
+/* one selection rule across Customise (7 Dec, site review pass 4): gold = selected, charcoal = inactive, green = owned / on, red = the one primary action */
+#rbApp .s4hh-sh.s4hs-sh{--sel:#EBD3A3;--sel-ink:#17181c;--own:#8fe3a0;--prim:#e1262d}
+#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+#rbApp .s4hh-sh.s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink)}
+#rbApp .s4hh-sh.s4hs-sh .gp.one .sl [aria-selected="true"]{border-color:var(--sel);color:var(--sel);background:#1d2027}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl small{color:#a3a6ad}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-owned small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-on small{color:var(--own)}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel.hs-buy small{color:var(--sel)}
