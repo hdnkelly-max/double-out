@@ -142,3 +142,26 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+
+/* DESIGN TOKENS v2 (Experience, 8 Dec, site review item 1). One rule set across the site:
+   red = primary action and progression; gold = championships, rare rewards and prestige only; green = owned, equipped, ready, on, success;
+   white = secondary and selected; charcoal = inactive. 44px tap targets. Decorative gold outlines come off ordinary controls. */
+:root{--tk-red:#e2232a;--tk-gold:#f2c14e;--tk-green:#8fe3a0;--tk-white:#f4f4f5;--tk-off:#2a2d34;--tk-line:#484a50;--tk-tap:44px}
+/* walk-on confirm (green lime) is the primary action: red. Disabled reads charcoal, not a dim lime */
+#waDone{background:var(--tk-red)!important;color:#fff!important;min-height:var(--tk-tap)}
+#waDone:disabled{background:var(--tk-off)!important;color:#92959e!important;opacity:1}
+#waNone{min-height:var(--tk-tap)}
+/* welcome "Sign in" and the Binder help link: secondary white, not a gold outline */
+.s3-wel.s4w .s3-welk{border-color:var(--tk-line);color:var(--tk-white)}
+.tc-sheet.s4b3 .tc-whatbtn{color:var(--tk-white)}.tc-sheet.s4b3 .tc-whatbtn i{border-color:var(--tk-white);color:var(--tk-white)}
+/* five-tab nav: the selected tab is white with the red bar (gold was decoration) */
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--tk-white);background:#24262c}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:var(--tk-red)}
+/* switches: ON is green */
+#rbMenuSheet .s4r-tg[aria-checked="true"] i{background:var(--tk-green)}
+/* progress bars are progression: red */
+#rbApp .s4p-goal .gb i,#rbApp .s4p.L6 .s4p-goal .gb i{background:var(--tk-red)}
+/* Customise selection and Current/New: white, not gold (prestige keeps gold) */
+#rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--tk-white);color:#17181c}
+#rbApp .s4hs-sh .sl button[aria-selected="true"],#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{border-color:var(--tk-white);color:#fff}
+#rbApp .s4hs-sh .hs-tl.sel{border-color:var(--tk-white);box-shadow:0 0 0 1px var(--tk-white) inset}
