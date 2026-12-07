@@ -68,6 +68,8 @@
     const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; el.innerHTML = html(o, p0, p1, opts); document.body.appendChild(el);
     I.on = true; I.t0 = performance.now(); try { if (S) S.noPullUntil = performance.now() + 60000; } catch (e) {}
     requestAnimationFrame(() => el.classList.add('on')); setTimeout(() => { if (I.el === el) el.classList.add('ready'); }, 1200);
+    /* blank portrait while loading (ChatGPT review, 8 Dec): V.portrait() returns '' until the opponent art is ready, which left an empty square on the versus card. Re-ask every 250 ms until each side has its face (6 s cap). */
+    { let tries = 0; const fill = () => { if (I.el !== el) return; let miss = 0; try { [['.pl.me .ph', save.look, o.me], ['.pl.op .ph', p1 && p1.look, o.them]].forEach(([q, lk, nm]) => { const ph = el.querySelector(q); if (!ph || !nm || !ph.querySelector('span.pt')) return; const h = face(lk, nm, opts.tier); if (h && h.indexOf('<img') === 0) ph.innerHTML = h; else miss++; }); } catch (e) {} if (miss && ++tries < 24) setTimeout(fill, 250); }; setTimeout(fill, 120); }
     clearTimeout(I.safe); I.safe = setTimeout(() => close('safety'), 30000);
     LOG('s4_intro_show', { lv: o.lv, ev: o.ev, fmt: o.fmt, fact: o.fact, me: o.meAvg, them: o.themAvg });
     I.S = S0;
