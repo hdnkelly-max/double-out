@@ -1,0 +1,182 @@
+{
+ "lodge_stock": {
+  "fan": {
+   "file": "ce_fan_lodge_stock.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_lodge_stock.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_lodge_stock.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "shed_stock": {
+  "fan": {
+   "file": "ce_fan_shed_stock.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_shed_stock.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_shed_stock.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "rimu": {
+  "fan": {
+   "file": "ce_fan_rimu.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_rimu.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_rimu.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "schist": {
+  "fan": {
+   "file": "ce_fan_schist.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_schist.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_schist.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "trophy": {
+  "fan": {
+   "file": "ce_fan_trophy.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_trophy.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_trophy.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "tidy": {
+  "fan": {
+   "file": "ce_fan_tidy.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_tidy.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_tidy.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "bach": {
+  "fan": {
+   "file": "ce_fan_bach.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_bach.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_bach.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "club": {
+  "fan": {
+   "file": "ce_fan_club.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_club.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_club.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ },
+ "penthouse": {
+  "fan": {
+   "file": "ce_fan_penthouse.webp",
+   "wf": 0.2,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "pend": {
+   "file": "ce_pend_penthouse.webp",
+   "wf": 0.15,
+   "cx": 0.4586,
+   "top": 0
+  },
+  "clip": {
+   "file": "ce_clip_penthouse.webp",
+   "wf": 0.17,
+   "cx": 0.4586,
+   "top": 0
+  }
+ }
+}
