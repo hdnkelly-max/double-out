@@ -120,3 +120,16 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp.s4h .s4h-shero .rb-slot,#rbApp.s4h .s4h-shero .rb-slot .rb-im{height:68px!important}
 @media (max-height:760px){#rbApp.s4h .s4h-shero .rb-slot,#rbApp.s4h .s4h-shero .rb-slot .rb-im{height:52px!important}#rbApp.s4h .s4h-shero .rb-sub{display:none}#rbApp.s4h .s4h-shero .rb-big{font-size:28px!important}#rbApp.s4h .s4h-note p{display:none}#rbApp.s4h .s4h-note{margin:2px 4px 6px}#rbApp.s4h .s4h-note .s4h-k::after{content:" · every set throws the same";letter-spacing:.04em;text-transform:none;font-weight:600;color:var(--bt-t3)}#rbApp.s4h .s4h-grid-h{margin-bottom:4px}}
 #rbApp.s4h .s4h-shero .rb-slot .rb-im{background-size:contain!important;background-repeat:no-repeat!important}
+/* Customise: collapse handle, Current / New toggle, Move as an icon (site review pass 3, Customise half) */
+#rbApp .s4hs-sh .tb .hs-grab{flex:0 0 auto;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid var(--bt-line,rgba(255,255,255,.14));border-radius:10px;background:transparent;color:var(--bt-t2,#c4c6cc);font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.02em}
+#rbApp .s4hs-sh .tb .hs-grab[hidden]{display:none}
+#rbApp .s4hs-sh .hs-grab i{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+#rbApp .s4hs-sh.mini .hs-grab i{transform:rotate(-135deg) translateY(1px)}
+#rbApp .s4hs-sh .hs-pv{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a3a6ad}
+#rbApp .s4hs-sh .hs-cmp{flex:0 0 auto;margin:-9px 0 -9px auto;position:relative;z-index:1;display:inline-flex;border:1px solid var(--bt-line,rgba(255,255,255,.14));border-radius:10px;overflow:hidden;vertical-align:middle}
+#rbApp .s4hs-sh .hs-cmp button{min-height:36px;min-width:68px;padding:0 12px;border:0;background:transparent;color:var(--bt-t2,#c4c6cc);font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--bt-gold,#e9c46a);color:#17181c}
+#rbApp .s4hs-sh .pvl{display:flex;align-items:center;gap:8px}
+#rbApp .s4hs-sh.mini .bd{display:none}
+#rbApp .s4hs-sh .tb [data-tb="rn"].mvi{flex:0 0 48px;width:48px;padding:0;font-size:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4c6cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M9 15h6M13 12l3 3-3 3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:24px}
+#rbApp .s4hs-sh .gp.one .sl,#rbApp .s4hs-sh .rw{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}

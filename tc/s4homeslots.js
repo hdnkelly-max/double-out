@@ -472,7 +472,7 @@
     const tmp = document.createElement('div'); tmp.innerHTML = layers(h.dataset.home, +h.dataset.stage || 0, prev); const n = tmp.firstChild; if (old) old.replaceWith(n); else st.querySelector('.s4hh-pl').after(n); try { fitKit(); } catch (e) {} }
 
   // ---------- the sheet ----------
-  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined, view: 'int' };
+  const SEL = { tab: 'cz', grp: 'darts', slot: 'board', pick: undefined, view: 'int', cmp: 'new', mini: false };
   function tile(it) {
     const s = state(it), L = (it && it.look) || {};
     /* the room's own, on the kit: the stage's default item's own picture and name (none: an empty slot); paint: the plate's wall */
@@ -575,9 +575,22 @@
       ${styOn ? `<p class="hs-note">This room style has its own finish. Switch the style back to the room's own to paint.</p>` : `<div class="rw" role="listbox" aria-label="${esc(slotName(SEL.slot))}">${tile(null)}${items.map(tile).join('')}</div><div class="hs-ac">${action()}</div>`}`;
   }
   let SH = null;
+  /* Customise value work (7 Dec, Experience): a collapse handle so the whole room can be seen, a Current / New toggle so the change is judged before buying,
+     and the picked tile / chip always fully on screen. Presentation only: nothing here touches save, ownership or the bank. */
+  function syncPv() { if (!SH) return; const bx = SH.querySelector('.bx'); if (!bx) return; const tb = bx.querySelector('.tb');
+    const can = SEL.tab === 'cz' && !!SEL.pick, rn = SEL.tab === 'rn' || SEL.tab === 'rv' || SEL.tab === 'rp';
+    SH.classList.toggle('mini', !!SEL.mini && !rn); if (!can) SEL.cmp = 'new';
+    const mv = tb && tb.querySelector('[data-tb="rn"]'); if (mv) { mv.setAttribute('aria-label', 'Move house'); mv.classList.add('mvi'); }
+    let g = tb && tb.querySelector('.hs-grab'); if (tb && !g) { g = document.createElement('button'); g.type = 'button'; g.className = 'hs-grab'; g.setAttribute('data-mini', ''); const x = tb.querySelector('[data-x]'); tb.insertBefore(g, x || null); }
+    if (g) { g.hidden = rn; g.setAttribute('aria-expanded', String(!SEL.mini)); g.innerHTML = `<i aria-hidden="true"></i>${SEL.mini ? 'Options' : 'See room'}`; }
+    const cmp = `<span class="hs-cmp" role="group" aria-label="Preview"><button type="button" data-cmp="cur" aria-pressed="${SEL.cmp === 'cur'}">Current</button><button type="button" data-cmp="new" aria-pressed="${SEL.cmp !== 'cur'}">New</button></span>`;
+    bx.querySelectorAll('.hs-cmp,.hs-pv').forEach(e => e.remove());
+    if (can) { const pvl = bx.querySelector('.pvl'); if (SEL.mini) { const pv = document.createElement('div'); pv.className = 'hs-pv'; pv.innerHTML = `<b>Preview</b>${cmp}`; if (tb && tb.nextSibling) bx.insertBefore(pv, tb.nextSibling); else bx.appendChild(pv); } else if (pvl) pvl.insertAdjacentHTML('beforeend', cmp); }
+    try { const row = bx.querySelector('.gp.one .sl'), on = row && row.querySelector('[aria-selected="true"]'); if (row && on) { const a = on.offsetLeft - 14, z = on.offsetLeft + on.offsetWidth + 14; if (a < row.scrollLeft) row.scrollLeft = a; else if (z > row.scrollLeft + row.clientWidth) row.scrollLeft = z - row.clientWidth; } } catch (e) {}
+    try { const rw = bx.querySelector('.rw'), t = rw && (rw.querySelector('.hs-tl.sel,.hs-tl[aria-selected="true"]')); if (rw && t) { const a = t.offsetLeft - 14, z = t.offsetLeft + t.offsetWidth + 14; if (a < rw.scrollLeft) rw.scrollLeft = a; else if (z > rw.scrollLeft + rw.clientWidth) rw.scrollLeft = z - rw.clientWidth; } } catch (e) {} }
   function draw() { if (!SH) return; const b = SH.querySelector('.bd'); const sx = (b.querySelector('.rw') || {}).scrollLeft || 0; b.innerHTML = (SEL.tab === 'cz' ? phaseBar() : '') + body(); const rw = b.querySelector('.rw'); if (rw) rw.scrollLeft = sx; if (rw) { const t = rw.querySelector('.hs-tl.sel'); if (t) { const pad = Math.max(16, rw.clientWidth * .1), l = t.offsetLeft - rw.offsetLeft; if (l < rw.scrollLeft + 4) rw.scrollLeft = Math.max(0, l - 4); else if (l + t.offsetWidth > rw.scrollLeft + rw.clientWidth - pad) rw.scrollLeft = l + t.offsetWidth - rw.clientWidth + pad; } }   /* the picked tile is always fully in view (the row fades at its right edge) */
     { const row = b.querySelector('.gp.one'), on = row && (row.querySelector('.sl [aria-selected="true"]') || row.querySelector('[data-gp][aria-selected="true"]')); if (row && on) { const g = row.querySelector('[data-gp][aria-selected="true"]') || on, R = on.offsetLeft + on.offsetWidth + 24; let x = g.offsetLeft - 8; if (R - x > row.clientWidth) x = R - row.clientWidth; row.scrollLeft = Math.max(0, x); } }   /* the open group and its chosen slot in view */
-    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); SH.classList.toggle('nh', NHZ()); { const z = SH.querySelector('.tb [data-tb="cz"]'); if (z && NHZ()) z.textContent = 'Customise'; } fit(); frameRoom(); }
+    SH.querySelectorAll('.tb [data-tb]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tb === SEL.tab))); { const rv = SH.querySelector('.tb [data-tb="rv"]'); if (rv) rv.textContent = 'Renovate' + (repairsDone() ? '' : ' \u{1F512}'); } SH.classList.toggle('rn', SEL.tab === 'rn' || SEL.tab === 'rv'); SH.classList.toggle('nh', NHZ()); { const z = SH.querySelector('.tb [data-tb="cz"]'); if (z && NHZ()) z.textContent = 'Customise'; } try { syncPv(); } catch (e) {} fit(); frameRoom(); }
   /* Hayden 18:30 ('I can't see the rug because I can't see the floor'): while the sheet is open the room reframes on the slot being edited.
      The plate moves (and if it must, zooms out, never below covering the room's width) so that slot's band sits in the room left above the
      sheet: the floor for rug / oche / floor plant / a floor lamp, the wall for the rest; the player and the tap markers fade out meanwhile.
@@ -635,6 +648,8 @@
       if (SH !== d) return;   // Q&D P1: a closed sheet's buttons do nothing (a double tap's second click lands on the detached sheet)
       const t = ev.target; if (t === d || t.closest('[data-x]')) { close(); return; }
       const tb = t.closest('[data-tb]'); if (tb) { SEL.tab = tb.dataset.tb; SEL.rvPick = undefined; try { localStorage.setItem('tops_s4hs_tab_' + tierNow(), SEL.tab); } catch (e) {} SEL.pick = undefined; redraw(null); draw(); return; }
+      if (t.closest('[data-mini]')) { SEL.mini = !SEL.mini; syncPv(); fit(); frameRoom(); LOG('s4hs_mini', { on: SEL.mini }); return; }
+      const cm = t.closest('[data-cmp]'); if (cm) { SEL.cmp = cm.dataset.cmp; if (SEL.cmp === 'cur') redraw(null); else redraw({ slot: SEL.slot, id: SEL.pick }); syncPv(); LOG('s4hs_cmp', { v: SEL.cmp }); return; }
       const gp = t.closest('[data-gp]'); if (gp) { SEL.grp = gp.dataset.gp; SEL.slot = ''; SEL.pick = undefined; redraw(null); draw(); return; }
       const sl = t.closest('.sl [data-sl]'); if (sl) { SEL.slot = sl.dataset.sl; SEL.pick = undefined; redraw(null); draw(); return; }
       const jb = t.closest('[data-job]'); if (jb && !jb.disabled) { SEL.job = jb.dataset.job; draw(); return; }
@@ -643,7 +658,7 @@
         if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; } try { persist(); } catch (e) {} LOG('s4hs_repair', { job: r.job, price: r.charged });
         const jn = (jobOf(r.job) || {}).n || 'Fixed'; wipe(r.job); refreshStrip(); SEL.job = null; setTimeout(() => { if (SH === d) draw(); }, 700);
         if (r.doneUp) { stamp(); toast((TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE ? TOPS_S4HOUSE.STAGE[tierNow()] : 'The house') + ' · done up'); } else if (r.charged) toast(jn + ' · done'); return; }
-      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
+      const ti = t.closest('[data-it]'); if (ti) { const id = ti.dataset.it || null; SEL.pick = id; SEL.cmp = 'new'; redraw({ slot: SEL.slot, id }); draw(); LOG('s4hs_try', { id: id || 'stock', slot: SEL.slot }); return; }
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
@@ -661,6 +676,6 @@
   function refreshBank() { /* the money in the header follows the bank (no re-render: the sheet stays open) */ try { const bk = $id('rbBank'), i = bk && bk.querySelector('i'); if (bk) { bk.textContent = money(Math.floor(career().bank || 0)); if (i) bk.prepend(i); } } catch (e) {} }
 
   /* a hub re-render while the sheet is open (the bank, a message) rebuilds the room from what is saved: put the try-on back (new homes) */
-  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined) redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
+  function reapply() { try { if (SH && NHZ() && SEL.tab === 'cz' && SEL.pick !== undefined && SEL.cmp !== 'cur') redraw({ slot: SEL.slot, id: SEL.pick }); } catch (e) {} }
   window.TOPS_HSLOT = { reapply, reno: { n: id => renoSaved(id), steps: RN_STEPS.length, price: renoPrice, buy: buyReno, repairsDone, base: kbase }, extReady, EXT: GROUPS_EXT, fit: () => { try { fitKit(); } catch (e) {} }, kit: () => KIT, plate: (id, t) => KIT ? plate(id, t) : null, boxes: (t) => KIT ? kitBoxes(t | 0) : null, resolved: t => KIT ? resolved(t | 0) : null, load: loadKit, equipped: slot => { try { const id = hs().equipped[slot]; return id && itemOf(id) ? id : null; } catch (e) { return null; } }, layers, open, close: () => { if (SH) SH.querySelector('[data-x]').click(); }, slotsFor, catalogue, state, buyEquip, GROUPS, _sel: SEL, HAVE };
 })();
