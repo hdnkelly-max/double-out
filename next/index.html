@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796625201399";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796625733547";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15880,7 +15880,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='5.97';
+window.TOPS_VER='5.98';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26924,7 +26924,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:
 /* ---- Money (piece 2) ---- */
 #rbApp.s4h .s4h-sec{margin:4px 2px -4px}
 #rbApp.s4h .s4h-bank{background:var(--s4card);border:1px solid var(--s4line);border-radius:16px;padding:14px}
-#rbApp.s4h .s4h-huge{display:block;font:400 92px/.9 var(--s4hd);letter-spacing:.01em;margin:6px 0 10px}
+#rbApp.s4h .s4h-huge{display:block;font:400 40px/1 var(--s4hd);letter-spacing:.01em;margin:4px 0 10px}
 #rbApp.s4h .s4h-tix{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
 #rbApp.s4h .s4h-tix i{height:24px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid var(--s4line);position:relative}
 #rbApp.s4h .s4h-tix i.on{background:linear-gradient(180deg,#f2f2f2,#cfd1d6);border-color:#fff}
@@ -26959,7 +26959,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:
 #rbApp.s4h .s4h-drill.xp .s4h-play{background:var(--s4red);box-shadow:none}
 #rbApp.s4h .s4h-xpk{font-style:normal;margin-left:8px;padding:2px 5px;border-radius:4px;background:#e9c46a;color:#1a1406;letter-spacing:.1em}
 #rbApp.s4h .s4h-dhero .rb-im{background-size:150% auto!important;background-position:16% 34%!important}
-@media (max-width:370px){#rbApp.s4h .s4h-huge{font-size:76px}#rbApp.s4h .s4h-mt b{font-size:19px}#rbApp.s4h .s4h-dtx b{font-size:23px}}
+@media (max-width:370px){#rbApp.s4h .s4h-huge{font-size:36px}#rbApp.s4h .s4h-mt b{font-size:19px}#rbApp.s4h .s4h-dtx b{font-size:23px}}
 /* ---- Shop (piece 3): the selected dart big, looks-only note, all darts in two columns ---- */
 #rbApp.s4h .s4h-shero .rb-big{font:400 44px/.95 var(--s4hd)!important;letter-spacing:.02em;text-transform:uppercase}
 #rbApp.s4h .s4h-shero .rb-kick{font:800 10px/1 var(--s4hb);letter-spacing:.16em;text-transform:uppercase;color:var(--s4mut)}
@@ -27052,6 +27052,15 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
 #rbApp.s4h .s4h-net small,#rbApp .s3-r0g small{font:700 10.5px/1 var(--s4hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
 #rbApp.s4h .s4h-net b,#rbApp .s3-r0g b{font:400 24px/1 var(--s4hd,inherit);letter-spacing:.02em}
 #rbApp .s3-r0{gap:10px}
+
+#rbApp.s4h .s4h-sp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+#rbApp.s4h .s4h-sp span{background:rgba(255,255,255,.05);border:1px solid var(--s4line);border-radius:12px;padding:8px 10px}
+#rbApp.s4h .s4h-sp small{display:block;font:700 11px/1.2 var(--s4hb);letter-spacing:.08em;text-transform:uppercase;color:#b4b6bd}
+#rbApp.s4h .s4h-sp b{display:block;font:400 26px/1.1 var(--s4hd);margin-top:2px}
+#rbApp.s4h .s4h-spw{margin:0 0 12px;font:500 13px/1.4 var(--s4hb);color:#c4c6cc}
+#rbApp.s4h .s4h-tl li.more{display:none}
+#rbApp.s4h .s4h-tl.open li.more{display:flex}
+#rbApp.s4h .s4h-hist{width:100%;min-height:44px;margin-top:10px;background:transparent;border:1px solid var(--s4line);border-radius:12px;color:#e4e5e8;font:700 14px/1 var(--s4hb);letter-spacing:.04em;cursor:pointer}
 </style>
 <script>/* S4 hub redesign (Experience's wip/s4/hub, ChatGPT 9.4), built in by Engine behind the S4 test flag (?s4=1, kept in tops_s4).
    Piece 1: the top bar, the tab bar at the bottom, and the Circuit tab (career card with the level ladder, event posters, Results).
@@ -27220,6 +27229,13 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
   }
   /* ---------- the Money tab (piece 2): the same numbers as rb/s3.js moneyTab(), in the new skin ---------- */
   const TICKET = SVG('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>');
+  /* doc 133 pass 4: the same spendable() Customise uses, so the two screens agree by construction. Reserve = the larger of two cheapest trips and tonight's entry. */
+  function spendBlock(c, next, avg) {
+    try { const HI = window.TOPS_HOMEITEMS, HM = window.TOPS_HOME; if (!HI || !HI.spendable || !HM || !HM.reserveOf) return '';
+      const sp = HI.spendable(window.career()); if (!sp) return ''; const r = HM.reserveOf(c, { tonight: next && next.cost ? next.cost : avg }), per = r.base / 2;
+      const why = r.for === 'tonight' ? `Reserved for your next entry (${money(r.tonight)}).` : `Two ${money(per)} trips reserved for upcoming entries.`;
+      return `<div class="s4h-sp"><span><small>Spendable</small><b>${money(sp.spend)}</b></span><span><small>Kept for entries</small><b>${money(sp.reserve)}</b></span></div><p class="s4h-spw">${why} Shop and room purchases leave it untouched.</p>`; } catch (e) { return ''; }
+  }
   function moneyView() {
     const C = CI(), c = ST(); if (!C || !c) return null;
     const L = C.LEVELS[c.level], avg = L.events.reduce((t, e) => t + C.cost(e), 0) / L.events.length, run = avg ? c.bank / avg : 0, trips = Math.max(0, Math.floor(run));
@@ -27228,17 +27244,18 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     const tix = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.min(10, trips) ? 'on' : ''}"></i>`).join('');
     const tiles = [[TICKET, 'Pay to play', 'Pay entry and travel when you book.'], [ICON.cup, 'Win it back', 'Prizes grow the further you go.'], [SVG('<path d="M12 20V5M6 11l6-6 6 6"/>'), 'Move up', 'Get a travel grant at each new level.']]
       .map(([ic, b, t]) => `<div class="s4h-mt">${ic}<b>${b}</b><span>${t}</span></div>`).join('');
-    const rows = hs.map(h => `<li><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
-    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>
-      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} spare` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
+    const rows = hs.map((h, i) => `<li${i > 2 ? ' class="more"' : ''}><i></i><span><b>${esc(h.n)}</b><small>Week ${h.week} · ${esc(C.FIN_NAME[h.fin])}</small></span><em class="neg">−${money(h.cost)}</em><em class="pos">${h.prize ? '+' + money(h.prize) : '$0'}</em></li>`).join('');
+    return `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>${spendBlock(c, next, avg)}
+      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} left after entry` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
       </section>
       <p class="s4h-mcap">Entry and travel are paid when you book. Prizes grow the further you go. Each new level pays a travel grant.</p>
       <section class="s4h-io"><div class="s4h-iohd"><span class="s4h-k">Money in &amp; out</span><span class="s4h-k">${hs.length ? `<em class="pos">+${money(tin)}</em> · <em class="neg">−${money(tout)}</em>` : `Week ${c.week}`}</span></div>
         <div class="s4h-net"><span><small>In</small><b class="pos">+${money(tin)}</b></span><span><small>Out</small><b class="neg">−${money(tout)}</b></span><span><small>Net</small><b class="${tin - tout < 0 ? 'neg' : 'pos'}">${tin - tout < 0 ? '−' : '+'}${money(Math.abs(tin - tout))}</b></span></div>
-        ${rows ? `<ol class="s4h-tl">${rows}</ol>` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
+        ${rows ? `<ol class="s4h-tl">${rows}</ol>${hs.length > 3 ? `<button type="button" class="s4h-hist" data-s4hist aria-expanded="false">View all ${hs.length} transactions</button>` : ''}` : c.live ? `<div class="s4h-empty"><b>Event in progress</b><p>You're in ${esc((C.eventOf(c.live.id) || {}).n || 'an event')}. Its entry cost and winnings show here when it's done.</p></div>` : `<div class="s4h-empty"><b>No events yet</b><p>Your first event's entry cost and winnings show here.</p><button type="button" class="s4h-book" data-go="circuit"><b>Book on the Circuit</b></button></div>`}</section>`;
   }
+  document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-s4hist]'); if (!b) return; const ol = b.parentNode.querySelector('.s4h-tl'); if (!ol) return; const o = ol.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Show last 3' : 'View all ' + ol.children.length + ' transactions'; });
   const _view = UI.view;
   UI.view = function (tab) { const h = _view.apply(this, arguments);
     try { if (tab === 'circuit') return reshapeCircuit(h); if (tab === 'money') return moneyView() || h; } catch (e) { console.warn('s4 hub', e); }
