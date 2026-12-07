@@ -204,3 +204,6 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* NAV (8 Dec, site review item 4): the bank balance is the way into Money. 44px, a chevron says it opens */
 #rbApp .rb-bank{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px}
 #rbApp .rb-bank::after{content:"\203A";font:700 18px/1 Inter,system-ui,sans-serif;color:#92959e}
+/* empty states (8 Dec, site review item 4): say what to do, not "Nobody yet" four times */
+#rbApp .s4l-empty{padding:14px 14px 6px}#rbApp .s4l-empty>b{display:block;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f4f4f5}
+#rbApp .s4l-empty>p{margin:6px 0 10px;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#b9bbc2}
