@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="200" viewBox="0 0 440 200">
 <style>@font-face{font-family:An;src:url(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff)}@font-face{font-family:BC;font-weight:800;src:url(node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff)}</style>
 <rect width="440" height="200" fill="#0e1413"/>
-<path d="M64 40 Q220 -16 376 40 L358 92 Q220 46 82 92 Z" fill="#e02a2a"/>
-<text x="220" y="56" text-anchor="middle" font-family="BC" font-weight="800" font-size="44" fill="#f4e6c8" letter-spacing="6">20</text>
+<path d="M88 40 Q220 -10 352 40 L335 92 Q220 48 105 92 Z" fill="#e02a2a"/>
+<text x="220" y="58" text-anchor="middle" font-family="BC" font-weight="800" font-size="44" fill="#f4e6c8" letter-spacing="6">20</text>
 <text x="220" y="190" text-anchor="middle" font-family="An" font-size="104" fill="#f4e6c8" letter-spacing="3" style="font-style:italic">TOPS</text></svg>
