@@ -44,6 +44,14 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
  // leaving on purpose clears
  await p.evaluate(()=>{window.__hubSoft=0;showHub();});await p.waitForTimeout(4500);
  const gone=await p.evaluate(()=>localStorage.getItem(TOPS_SAVE_NS.key+':live'));if(gone)fail.push('live record kept after leaving the match');
+ // abandon needs a confirm, and a restored save never offers a live match
+ await p.evaluate(([k,l])=>{localStorage.setItem(k+':live',JSON.stringify(Object.assign(l,{t:Date.now()})));},[snaps.k,live]);await boot();
+ await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.name='Hayden';try{$('login').hidden=true;}catch(e){}showHub();});
+ await p.waitForSelector('#sgResume',{timeout:15000}).catch(()=>fail.push('offer 2 not shown'));
+ await p.click('#sgNo').catch(()=>{});const conf=await p.evaluate(()=>!!document.getElementById('sgSure')&&!!localStorage.getItem(TOPS_SAVE_NS.key+':live'));if(!conf)fail.push('abandon did not ask to confirm (or cleared early)');
+ await p.click('#sgSure').catch(()=>{});await p.waitForTimeout(300);if(await p.evaluate(()=>localStorage.getItem(TOPS_SAVE_NS.key+':live')))fail.push('abandon did not clear the live record');
+ await p.evaluate(([k,l])=>{localStorage.setItem(k+':live',JSON.stringify(Object.assign(l,{t:Date.now()})));localStorage.setItem(k,'broken{');localStorage.setItem(k+':snap1',localStorage.getItem(k+':corrupt')&&JSON.stringify({composure:1,name:'Snap'}));},[snaps.k,live]);await boot();
+ if(await p.evaluate(()=>!!window.TOPS_LIVE_PENDING))fail.push('live match offered after a rollback');
  if(errs.length)fail.push('page errors '+errs.slice(0,2).join(' | '));
  await b.close();srv.close();console.log(JSON.stringify({snaps,r2,live:live&&live.p.map(q=>q.score),res}));
  if(fail.length){console.log('save-net: FAIL\n'+fail.join('\n'));process.exit(1);}console.log('save-net: PASS');})().catch(e=>{console.log('save-net: ERROR',e.message);process.exit(1);});
