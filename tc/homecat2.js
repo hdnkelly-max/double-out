@@ -118,6 +118,9 @@
   const HOMES = { S: 'shed', P: 'penthouse', L: 'lodge' };
   const CATS = D.map(([cat, n, slot, area, anchor, lines]) => ({ cat: 'x_' + cat, n, slot, area, anchor, items: lines.map(l => { const [id, name, stage, size, h, r, rg] = l.split('|'); const s = +stage, z = +size;
     return { id, name, stage: s, size: z, homes: h === '*' ? ['shed', 'penthouse', 'lodge'] : h.split('').map(c => HOMES[c]), render: r, rgb: okRgb(rg, r), price: price(s, z) }; }) }));
-  const API = { BAND, BAD, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
+  /* HIDDEN FROM SALE (Customise value review, doc 135/136, Hayden 7 Dec: 'nothing worth spending money on'). 41 tints that promise a material they cannot show (parquet, tartan, brick, marble, silk), tints priced above the
+     basic tier, flat floor bands, and a wash priced as prestige. Unowned: not shown, not buyable. OWNED: nothing changes (still listed, equippable, no refund). The rows stay in the catalogue; this is a sale flag only. */
+  const HIDDEN = new Set(['tl_gold', 'tl_pulse', 'tm_ledge', 'tp_black', 'tp_burl', 'tp_silver', 'tp_gold', 'tb_brick', 'tb_mirror', 'tb_silk', 'tb_timber', 'tb_stone', 'tb_tartan', 'tb_royal', 'tb_gold', 'fl_checker', 'fl_carpet', 'fl_lino', 'fl_oakp', 'fl_herring', 'fl_marble', 'fl_black', 'fl_rimu', 'fl_slate', 'fl_oakw', 'fl_flag', 'fl_tartan', 'ru_beer', 'ru_tartan', 'ru_geo', 'ru_silk', 'ru_persian', 'oc_slate', 'oc_flag', 'wl_brick', 'wl_iron', 'wl_char', 'wl_suede', 'wl_wains', 'wl_tartan', 'wl_oak']);
+  const API = { BAND, BAD, HIDDEN, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_HOMECAT2 = API;
 })(typeof window !== 'undefined' ? window : globalThis);

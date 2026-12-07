@@ -122,7 +122,7 @@
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = (i === 0 && kind !== 'x2') || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, hidden: !!(X2 && X2.HIDDEN && X2.HIDDEN.has(id)), homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -189,6 +189,7 @@
     if (!inHome(h, x)) return { ok: false, why: 'Not for this room' };
     if (owns(h, x)) { put(h, x); return { ok: true, already: true, charged: 0, equipped: x.id }; }
     if (!hasArt(x) && !(opt && opt.any)) return { ok: false, why: 'Not in the shop yet' };
+    if (x.hidden) return { ok: false, why: 'Not in the shop any more' };   // doc 136: a hidden item cannot be bought; an owned one returned above and still equips
     const upsBefore = API.shelfUps(c), fit = canFit(x, { tier: h.tier, newRooms: !!(opt && opt.lvl), ups: upsBefore }); if (!fit.ok) return fit.kind === 'reward' || fit.kind === 'shelfnext' ? { ok: false, why: fit.why } : { ok: false, stage: true, why: fit.why };
     const r = reserveSafe(c, opt); if (!r) return { ok: false, why: 'Can’t check your tour money right now. Nothing was charged.' };
     // move-in repairs (tc/home.js): a NEW item on an unfixed area waits on that job; opt.fix = 'Fix + buy', one charge for both
@@ -218,7 +219,7 @@
   // what the Customise sheet shows: per category, the items with art (all with opt.all), each with its state and why it can't be bought
   function view(c, opt) { const h = stateOf(c), r = reserveSafe(c, opt), spend = r ? Math.max(0, Math.floor(c.bank) - r.rs) : 0;
     return { stage: h.tier, spendable: spend, reserve: r ? r.rs : null, reserveOk: !!r, cats: CATS.filter(C => !(opt && opt.view) || (C.view || 'inside') === (opt.view === 'ext' ? 'outside' : opt.view === 'int' ? 'inside' : opt.view)).map(C => ({ cat: C.cat, n: C.n, slot: C.slot, view: C.view || 'inside', equipped: on(h, C.slot),
-      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
+      items: C.items.map(([id]) => BY[id]).filter(x => inHome(h, x) && ((opt && opt.all) || hasArt(x)) && (!x.hidden || owns(h, x) || (opt && opt.all)) && (!x.reward || owns(h, x) || (opt && opt.all))).map(x => { const o = owns(h, x);
         return { id: x.id, n: x.n, price: x.price, minStage: x.minStage, asset: x.asset, state: on(h, x.slot) === x.id ? 'equipped' : o ? 'owned' : x.minStage > h.tier ? 'locked' : 'shop',
           fix: o ? null : (g => g && g.id ? { id: g.id, jobs: g.jobs, n: g.n, price: g.price, replaces: !!g.replaces, total: g.replaces ? Math.max(x.price, g.price) : x.price + g.price } : null)(gateOf(c, x)), canBuy: !!r && !o && !x.comes && x.minStage <= h.tier && spend >= (g => !g || o ? x.price : g.replaces && g.id ? Math.max(x.price, g.price) : x.price + g.price)(gateOf(c, x)), why: o ? null : x.comes ? 'Comes with stage ' + (x.minStage + 1) + ' of 7' : x.minStage > h.tier ? 'Needs stage ' + (x.minStage + 1) + ' of 7' : !r ? 'Can’t check your tour money right now' : spend < x.price ? 'You need ' + money(x.price - spend) + ' more' : null }; }) })).filter(cc => !/^x_/.test(cc.cat) || cc.items.length > 1) }; }   // catalogue 2: a category with nothing but 'the room's own' (no item for this room) is not shown
   // what the renderer draws: slot -> asset of the equipped item (the default when nothing else)
@@ -230,7 +231,7 @@
      category, sortOrder, enabled}. The included defaults aren't in it: an empty slot shows the stage's own look (Director's per-stage
      defaults), which is what 'included' means here. enabled = the art has landed; an item without art is hidden (owned stays owned). */
   const homecat = () => ITEMS.filter(x => !x.included).map((x, i) => Object.freeze({ id: x.id, slot: x.slot, name: x.n, price: x.price, minStage: x.minStage + 1, asset: x.kit ? null : x.asset, kit: x.kit, rgb: x.rgb,
-    category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
+    hidden: !!x.hidden, category: x.cat, view: x.view, xkit: x.xkit, sortOrder: i, enabled: hasArt(x), reward: x.reward, comes: x.comes, homes: x.homes, render: x.render, size: x.size, area: x.area, anchor: x.anchor }));
   // the hub's buy button: Career's rules (stage, once, the tour reserve and tonight's entry), the result in the hub's shape
   function buyCosmetic(c, id, opt) { const r = buy(c, id, Object.assign({ tonight: true }, opt || {})); return Object.assign({}, r, { ok: !!r.ok }); }
   const resetCosmetic = (c, slot) => reset(c, slot), equipCosmetic = (c, id) => equip(c, id), spendCosmetic = (c, opt) => spendable(c, opt);
