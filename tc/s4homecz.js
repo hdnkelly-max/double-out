@@ -43,10 +43,17 @@
     pc_rug_players: { pk: 1, px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
     pc_oche_players: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     pc_light_players: { pk: 1, px: [401, 132], at: [0.3215, 0.0], occ: ['ceil'] },
+    /* CEILING LIGHTS (Penthouse, 8 Dec): hung from the soffit on the right, clear of the board and the built-in rings; wf = width as a fraction of the plate, at = left/top. kv = the same sprite placed for a pack room (no soffit: hangs from the top edge, room centre). */
+    ce_clip: { f: 'ce_clip', wf: .14, px: [445, 184], at: [.60, .205], kv: 'ce_clip_k', occ: ['ceil'] },
+    ce_clip_k: { f: 'ce_clip', wf: .12, px: [445, 184], at: [.41, 0], occ: ['ceil'] },
+    ce_fan: { f: 'ce_fan', wf: .22, px: [501, 240], at: [.56, .205], kv: 'ce_fan_k', occ: ['ceil'] },
+    ce_fan_k: { f: 'ce_fan', wf: .22, px: [501, 240], at: [.36, 0], occ: ['ceil'] },
+    ce_pend: { f: 'ce_pend', wf: .26, px: [461, 358], at: [.54, .205], kv: 'ce_pend_k', occ: ['ceil'] },
+    ce_pend_k: { f: 'ce_pend', wf: .26, px: [461, 358], at: [.34, 0], occ: ['ceil'] },
     line_painted_throw: { oy: OCHE_AT, ya: 0.7500, px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
-  const MAP = { pc_rug_players: 'pc_rug_players', pc_oche_players: 'pc_oche_players', pc_light_players: 'pc_light_players', mg_rug_gallery: 'mg_rug_gallery', mg_oche_gallery: 'mg_oche_gallery', mg_light_gallery: 'mg_light_gallery', mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
-  const SLOTS = { rug: 1, oche: 1 };
+  const MAP = { pc_rug_players: 'pc_rug_players', pc_oche_players: 'pc_oche_players', pc_light_players: 'pc_light_players', mg_rug_gallery: 'mg_rug_gallery', mg_oche_gallery: 'mg_oche_gallery', mg_light_gallery: 'mg_light_gallery', mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw', ce_clip: 'ce_clip', ce_fan: 'ce_fan', ce_pend: 'ce_pend' };
+  const SLOTS = { rug: 1, oche: 1, ceil: 1 };
   /* PACKS: the pack id (Career's plate item) -> its plate and parts. A pack is active when its id is equipped in any slot (Career's bundle equips the plate id and the three parts) or is being tried on. */
   const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' },
     pk_gallery: { plate: 'gallery_empty.webp', wall: 'mg_wall_gallery', rug: 'mg_rug_gallery', oche: 'mg_oche_gallery', light: 'mg_light_gallery' },
@@ -55,12 +62,14 @@
   const packIn = (c, prev) => { if (prev && prev.id && PACKS[prev.id]) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v]) || null; } catch (e) { return null; } };
   const curPack = prev => { let c = null; try { c = root.career(); } catch (e) {} return packIn(c, prev); };
   const on = id => FLAG && id === 'penthouse';
-  const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + sid + '.webp') : asset(DIR + 'items/' + sid + '_penthouse.webp');
+  const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + sid + '.webp') : asset(DIR + 'items/' + (S[sid] && S[sid].f || sid) + '_penthouse.webp');
   const plateOf = pk => pk && PACKS[pk] ? asset(PK_DIR + PACKS[pk].plate) : asset(DIR + PLATE_FILE);
   const plate = prev => plateOf(curPack(prev));
   const has = (id, it) => on(id) && !!it && !!MAP[it.id];
   const spriteOf = catId => (catId && MAP[catId]) || null;
-  const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP).concat(Object.keys(PACKS))); } catch (e) {} };
+  /* HELD_ART: fan and pendant are sold in Lodge and Shed too (setArt is by id for every home) where nothing draws them yet; the clip rail is too small and dark to read against the stock Penthouse plate at 390 wide. All three draw (equip, try-on, packs) but stay off the shelf until Director places them. */
+  const HELD_ART = ['ce_clip', 'ce_fan', 'ce_pend'];
+  const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP).filter(k => HELD_ART.indexOf(k) < 0).concat(Object.keys(PACKS))); } catch (e) {} };
   /* what the floor shows: equipped state, with one slot's preview laid over it. Returns the sprites to draw, back to front. */
   function resolve(prev) {
     let c = null; try { c = root.career(); } catch (e) { return []; } const H = HI(); if (!H) return [];
@@ -70,8 +79,9 @@
       /* a combined item sitting in the OTHER slot that also covers this one is displaced by what is being tried on */
       Object.keys(SLOTS).forEach(o => { if (o !== prev.slot && eq[o] && S[eq[o]].occ.indexOf(prev.slot) >= 0 && prev.id) eq[o] = null; }); }
     /* a pack brings its own rug, oche platform and ceiling fixture (its default light; the plate has none); a try-on of the pack shows all three */
-    const pk = packIn(c, prev), P = pk && PACKS[pk]; let light = null;
-    if (P) { if (prev && prev.id === pk) { eq.rug = P.rug; eq.oche = P.oche; } else { if (!eq.rug) eq.rug = P.rug; if (!eq.oche) eq.oche = P.oche; } light = P.light; }   /* a pack with no separate rug or oche equipped brings its own */
+    const pk = packIn(c, prev), P = pk && PACKS[pk]; let light = null; const ce = eq.ceil && S[eq.ceil] ? eq.ceil : null;   /* the equipped ceiling light replaces a pack's default one; on the stock plate (it has its own rings) a pack's light part is not drawn */
+    if (ce && !S[ce].pk) light = P ? (S[ce].kv || ce) : ce; else if (ce && P) light = ce;
+    if (P) { if (prev && prev.id === pk) { eq.rug = P.rug; eq.oche = P.oche; } else { if (!eq.rug) eq.rug = P.rug; if (!eq.oche) eq.oche = P.oche; } if (!light || (prev && prev.id === pk)) light = P.light; }   /* a pack with no separate rug or oche equipped brings its own */
     if (eq.rug && S[eq.rug].occ.indexOf('oche') >= 0) eq.oche = null;
     return [P && P.wall, eq.rug, eq.oche, light].filter(Boolean); }
   /* OCHE DISTANCE (Hayden, 7 Dec, "oche too close to the wall again"): Director's anchors put every oche item on the far edge of the floor quad, 5% of the floor depth from the board wall, which reads
@@ -79,7 +89,7 @@
      vanishing point (VX, VH, measured from the quad: floor width is linear in y and reaches 0 at y = VH), so the sprite keeps its own proportions and grows as it comes toward the camera.
      oy = the y the item's contact line should land on; ya = where Director drew it; os = a plain scale for the combined rug-and-oche platforms (they are already deep). */
   const ocheXf = d => { if (d.occ.indexOf('oche') < 0) return null; const s = d.oy ? (d.oy - VH) / (d.ya - VH) : d.os || 1; return { s, x: VX + (d.at[0] - VX) * s, y: VH + (d.at[1] - VH) * s, w: d.px[0] / PLATE_W * s }; };
-  const placed = d => { const t = ocheXf(d); return t ? { l: t.x, t: t.y, w: t.w } : { l: d.at[0], t: d.at[1], w: d.px[0] / PLATE_W }; };
+  const placed = d => { const t = ocheXf(d); return t ? { l: t.x, t: t.y, w: t.w } : { l: d.at[0], t: d.at[1], w: d.wf || d.px[0] / PLATE_W }; };
   const imgHtml = sid => { const d = S[sid], p = placed(d); return `<img class="s4cz2-i" data-sp="${sid}" alt="" src="${file(sid)}" decoding="async" style="left:${(p.l * 100).toFixed(3)}%;top:${(p.t * 100).toFixed(3)}%;width:${(p.w * 100).toFixed(3)}%">`; };
   const layerHtml = ids => `<span class="s4cz2-l" aria-hidden="true" data-ids="${ids.join(',')}">${ids.map(imgHtml).join('')}</span>`;
   /* first paint (the house render): drawn straight from the equipped state */
@@ -119,7 +129,7 @@
   const GROUPS = [['room', 'Room', [['wall', 'Walls'], ['floor', 'Floor'], ['rug', 'Rug'], ['oche', 'Oche'], ['ceil', 'Ceiling light']]],
     ['display', 'Trophies', [['tro_back', 'Backdrop'], ['tro_plate', 'Name plates'], ['tro_light', 'Lighting'], ['tro_major', 'Spotlight'], ['tro_style', 'Shelf']]], ['sets', 'Sets', [['sets', 'Sets']]]];
   const CZ = id => root.TOPS_CZ2 && root.TOPS_CZ2.on(id) ? root.TOPS_CZ2 : null;   /* Customise 2.0 (flag): rug and oche offer the sprite items AND the tint-only ones (nobody loses an item, 7 Dec); the tint-only ones draw inside the true rug / throw-line quad until Director's sprites land */
-  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); let own = []; try { own = root.career().home.owned || []; } catch (e) {} return C.filter(x => x && (!x.hidden || own.indexOf(x.id) >= 0) && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
+  const itemsAll = id => { let C = []; try { C = root.TOPS_HOMECAT || []; } catch (e) {} const cz = CZ(id); let own = []; try { own = root.career().home.owned || []; } catch (e) {} return C.filter(x => x && (!x.hidden || own.indexOf(x.id) >= 0) && (x.enabled !== false || x.slot === 'tro_style') && x.area === 'room' && (x.homes || []).includes(id) && (cz && (x.slot === 'rug' || x.slot === 'oche') ? (cz.has(id, x) || (x.render === 't' && DRAWN_T.has(x.slot))) : cz && x.slot === 'ceil' ? (cz.has(id, x) || x.render === 'g') : (x.slot === 'tro_style' || x.render === 'g' || (x.render === 't' && DRAWN_T.has(x.slot))))); };   // shelf styles are bought for the slots they add (Career's ladder), whether or not the sprite is drawn yet
   const setsOf = id => { try { const H = root.TOPS_HOMEITEMS, c = root.career(); return (H.BUNDLES || []).filter(b => b.home === id).map(b => { const v = H.bundleView(c, b); return { id: b.id, slot: 'sets', name: b.name, price: v.price, isSet: true, set: v, enabled: true, minStage: 0, category: 'set', homes: [b.home], area: 'room' }; }); } catch (e) { return []; } };
   const itemsOf = (id, slot) => slot === 'sets' ? setsOf(id) : itemsAll(id).filter(x => x.slot === slot).sort((a, b) => (a.minStage - b.minStage) || (a.price - b.price));
   // the groups this home can show: a slot with nothing to pick is left out, so is a group with no slots
