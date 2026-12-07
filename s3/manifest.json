@@ -682,7 +682,12 @@
   "s3/town/art/home/cabinet/thumb_ba_stage6.webp",
   "s3/town/art/home/cabinet/white_light_penthouse.webp",
   "s3/town/art/home/cz2/items/ru_geo_penthouse.webp",
-  "s3/town/art/home/cz2/items/ru_silk_penthouse.webp"
+  "s3/town/art/home/cz2/items/ru_silk_penthouse.webp",
+  "s3/town/art/home/packs/midnight_empty.webp",
+  "s3/town/art/home/packs/mp_rug_midnight.webp",
+  "s3/town/art/home/packs/mp_oche_midnight.webp",
+  "s3/town/art/home/packs/mp_light_midnight.webp",
+    "s3/town/art/home/packs/mp_wall_midnight.webp"
  ],
  "optional": [
   "s3/pros/pros.json"
