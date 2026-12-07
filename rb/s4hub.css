@@ -249,3 +249,9 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
 #rbApp.s4h .s4h-tl li.more{display:none}
 #rbApp.s4h .s4h-tl.open li.more{display:flex}
 #rbApp.s4h .s4h-hist{width:100%;min-height:44px;margin-top:10px;background:transparent;border:1px solid var(--s4line);border-radius:12px;color:#e4e5e8;font:700 14px/1 var(--s4hb);letter-spacing:.04em;cursor:pointer}
+/* Save for this: target card on Money */
+#rbApp.s4h .s4h-tgt{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.06)}
+#rbApp.s4h .s4h-tgt b{font:700 15px/1.2 Inter,system-ui,sans-serif;color:#f1f2f4}
+#rbApp.s4h .s4h-tgt .s4h-tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#rbApp.s4h .s4h-tgt .s4h-tbar i{display:block;height:100%;background:#e9c46a}
+#rbApp.s4h .s4h-tgt small{font:500 12px/1.35 Inter,system-ui,sans-serif;color:#b9bcc3}
