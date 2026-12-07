@@ -16,6 +16,7 @@ def grade_base(path,outp,var):
     sk=sk*1.04
     k=skin[...,None]
     out=out*(1-k)+sk*k
+    hk=hair[...,None];l2=out.mean(2,keepdims=True);out=out*(1-hk)+(l2+(out-l2)*0.92)*hk
     # shirt grey (low sat, mid-dark) -> a bit brighter and cooler for readable separation; trousers lifted separately
     low=((sat<.12)&(mx>.2)).astype(np.float32)[...,None]
     out=out*(1-low)+np.clip(out*1.10,0,1)*low
@@ -49,4 +50,4 @@ def run(var):
             mn=m.node_tree.nodes.new('ShaderNodeMath');mn.operation='MAXIMUM';mn.inputs[1].default_value=0.68
             src_s=rl[0].from_socket;m.node_tree.links.remove(rl[0]);m.node_tree.links.new(src_s,mn.inputs[0]);m.node_tree.links.new(mn.outputs[0],bsdf.inputs['Roughness'])
     bpy.ops.export_scene.gltf(filepath=f'/home/claude/cast3/matt/01_matt_rig_{var}.glb',export_format='GLB',export_skins=True,export_animations=False,export_yup=True,export_image_format='JPEG',export_jpeg_quality=88)
-for v in ('A','B'): run(v)
+run('A')
