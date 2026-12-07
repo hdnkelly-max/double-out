@@ -27,4 +27,10 @@ if (new Set(fd.map(e => e.id)).size !== fd.length) f.push('duplicate event ids')
 if (H.feed(rows, { limit: 3 }).length !== 3) f.push('limit');
 // read-only
 const snap = JSON.stringify(rows); H.build(rows); H.feed(rows); H.record(rows, 'h', 'j'); if (JSON.stringify(rows) !== snap) f.push('mutated input');
+// ChatGPT review: canonical pids, bad stats, deterministic order
+{ const mk = (pa, pb, o) => Object.assign({ created_at: '2026-12-01T10:00:00Z', room: 'rz', players: [{ pid: pa, name: 'A', legs: 2, avg: 60, coA: 4, coH: 9, hf: -5, t180: NaN }, { pid: pb, name: 'B', legs: 1, avg: 55 }], winner: pa }, o || {});
+  const rows = [mk('AAA', 'bbb'), mk('aaa', 'BBB', { room: 'rz2', created_at: '2026-12-02T10:00:00Z', winner: 'AAA' })]; const B = H.build(rows); const ks = Object.keys(B.pairs); if (ks.length !== 1) f.push('upper and lower case pids are one pair: ' + ks);
+  const P = B.pairs[ks[0]]; if (P && P.life.coHitA > P.life.coAttA) f.push('hits never above attempts'); if (P && (P.life.bestHfA !== 0 || P.life.t180A !== 0)) f.push('negative or NaN stats count as 0');
+  { const R = H.record(rows, 'AAA', 'BBB'); if (!R || R.lifetime.w !== 2) f.push('record() accepts any pid case ' + JSON.stringify(R && R.lifetime).slice(0, 80)); }
+  const same = [mk('a', 'b', { room: 'r2' }), mk('a', 'b', { room: 'r1' })], o1 = H.clean(same).map(r => r.room).join(), o2 = H.clean(same.slice().reverse()).map(r => r.room).join(); if (o1 !== o2) f.push('same timestamp: order must not depend on input order ' + o1 + ' vs ' + o2); }
 if (f.length) { console.log('s4-h2h FAIL\n' + f.map(x => ' - ' + x).join('\n')); process.exit(1); } console.log('s4-h2h PASS');

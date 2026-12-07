@@ -9,13 +9,18 @@
   const ts = r => { const t = Date.parse(r && r.created_at); return Number.isFinite(t) ? t : 0; };
   const key = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const blank = () => ({ p: 0, wA: 0, wB: 0, legsA: 0, legsB: 0, avgSumA: 0, avgSumB: 0, avgNA: 0, avgNB: 0, bestAvgA: 0, bestAvgB: 0, bestHfA: 0, bestHfB: 0, t180A: 0, t180B: 0, coAttA: 0, coHitA: 0, coAttB: 0, coHitB: 0, last: 0 });
+  const cnt = v => { v = +v; return Number.isFinite(v) && v > 0 ? v : 0; };   // counts: negative, NaN or junk becomes 0
+  const pidOf = v => String(v).trim().toLowerCase();   // one spelling of a pid (ChatGPT review)
+  function norm(r) {   // a clean COPY of a row: canonical pids, sane stats, hits never above attempts
+    const players = r.players.map(x => { const coA = cnt(x.coA); return Object.assign({}, x, { pid: pidOf(x.pid), legs: cnt(x.legs), avg: cnt(x.avg), hf: cnt(x.hf), t180: cnt(x.t180), coA, coH: Math.min(cnt(x.coH), coA) }); });
+    return Object.assign({}, r, { players, winner: r.winner ? pidOf(r.winner) : r.winner }); }
   function clean(rows) {   // 1v1 only (a pair record needs two sides), valid pids, sorted oldest first, exact duplicates (same room and time) dropped
     const seen = {}, out = [];
     (Array.isArray(rows) ? rows : []).forEach(r => { try {
-      const ps = r && Array.isArray(r.players) ? r.players : []; if (ps.length !== 2) return; const a = ps[0], b = ps[1]; if (!a || !b || !a.pid || !b.pid || a.pid === b.pid) return;
-      if (r.winner && r.winner !== a.pid && r.winner !== b.pid) return;
-      const id = (r.room || '') + '@' + (r.created_at || ''); if (r.room && seen[id]) return; seen[id] = 1; out.push(r); } catch (e) {} });
-    return out.sort((x, y) => ts(x) - ts(y)); }
+      const ps = r && Array.isArray(r.players) ? r.players : []; if (ps.length !== 2) return; const a = ps[0], b = ps[1]; if (!a || !b || !a.pid || !b.pid || pidOf(a.pid) === pidOf(b.pid)) return;
+      if (r.winner && pidOf(r.winner) !== pidOf(a.pid) && pidOf(r.winner) !== pidOf(b.pid)) return;
+      const id = (r.room || '') + '@' + (r.created_at || ''); if (r.room && seen[id]) return; seen[id] = 1; out.push(norm(r)); } catch (e) {} });
+    return out.sort((x, y) => ts(x) - ts(y) || ((x.room || '') < (y.room || '') ? -1 : (x.room || '') > (y.room || '') ? 1 : 0) || (x.players[0].pid < y.players[0].pid ? -1 : 1)); }
   function add(rec, r, aFirst) {   // aFirst: the pair's A is the lexically smaller pid
     const ps = r.players, p = {}; ps.forEach(x => { p[x.pid] = x; });
     const ids = Object.keys(p).sort(), A = p[ids[0]], B = p[ids[1]];
@@ -39,6 +44,7 @@
     return { pairs, players, count: rs.length, names }; }
   // me against one mate, from my side: { p, w, l, legsFor, legsAgainst, avgMe, avgThem, bestHfMe, ... , form:['W','L',...] (newest last), streak:{ who:'me'|'them'|null, n } }
   function record(rows, me, other, opts) {
+    me = pidOf(me); other = pidOf(other);
     const B = build(rows, opts), P = B.pairs[key(me, other)]; if (!P) return null; const mine = P.a === me, side = rec => mine ? { p: rec.p, w: rec.wA, l: rec.wB, legsFor: rec.legsA, legsAgainst: rec.legsB, avgMe: rec.avgA, avgThem: rec.avgB, bestAvgMe: rec.bestAvgA, bestAvgThem: rec.bestAvgB, bestHfMe: rec.bestHfA, bestHfThem: rec.bestHfB, t180Me: rec.t180A, t180Them: rec.t180B, coPctMe: rec.coPctA, coPctThem: rec.coPctB, last: rec.last } : { p: rec.p, w: rec.wB, l: rec.wA, legsFor: rec.legsB, legsAgainst: rec.legsA, avgMe: rec.avgB, avgThem: rec.avgA, bestAvgMe: rec.bestAvgB, bestAvgThem: rec.bestAvgA, bestHfMe: rec.bestHfB, bestHfThem: rec.bestHfA, t180Me: rec.t180B, t180Them: rec.t180A, coPctMe: rec.coPctB, coPctThem: rec.coPctA, last: rec.last };
     return { lifetime: side(P.life), season: side(P.season), form: P.recent.map(w => w === me ? 'W' : w ? 'L' : 'D'), streak: { who: P.streak.pid ? (P.streak.pid === me ? 'me' : 'them') : null, n: P.streak.n }, otherName: P.names[other], meName: P.names[me] }; }
   /* ACTIVITY FEED: one event per match plus milestones, newest first. Plain data: Experience writes the words and the look.
