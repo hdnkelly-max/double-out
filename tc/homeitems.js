@@ -122,7 +122,7 @@
   const ITEMS = [], BY = {}, DEFAULT = {}, SLOTS = {}, ALLSLOTS = [];
   // [id, name, price, minStage, art, kind, slot]: kind 'reward' (a card set's prize) or 'default' (an included default for a second slot in the category)
   CATS.forEach(C => { SLOTS[C.cat] = C.slot; C.items.forEach(([id, n, price, minStage, art, kind, slot], i) => { const sl = slot || C.slot, inc = (i === 0 && kind !== 'x2') || kind === 'default', k = KIT[id], pt = PAINT[id];
-    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, hidden: !!(X2 && X2.HIDDEN && X2.HIDDEN.has(id)), homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
+    const x = Object.freeze({ id, cat: C.cat, n: (k && k[1]) || (pt && pt[2]) || n, price, minStage, slot: sl, asset: A(id), included: inc, comes: !inc && price === 0 && kind !== 'reward', reward: kind === 'reward', statement: kind === 'statement', art: art === true || !!k || !!pt, kit: k ? k[0] : null, rgb: pt ? pt[1] : (XT[id] ? XT[id].rgb : null), paint: pt ? pt[0] : null, view: C.view || 'inside', xkit: XKIT[id] || null, hidden: !!(X2 && ((X2.HIDDEN && X2.HIDDEN.has(id)) || (X2.PACK_ONLY && X2.PACK_ONLY.has(id)))), homes: XT[id] ? XT[id].homes : null, render: XT[id] ? XT[id].render : null, size: XT[id] ? XT[id].size : null, area: XT[id] ? XT[id].area : (C.area || 'room'), anchor: XT[id] ? XT[id].anchor : null });
     ITEMS.push(x); BY[id] = x; if (inc) DEFAULT[sl] = id; if (!ALLSLOTS.includes(sl)) ALLSLOTS.push(sl); }); });
   const ART = new Set();   // ids whose overlay has landed (Engine: TOPS_HOMEITEMS.setArt([...]) or art: true in the data)
   const hasArt = x => x.included || x.art || ART.has(x.id);
@@ -214,7 +214,7 @@
   function bundleView(c, b) {
     const h = stateOf(c), parts = b.parts.map(i => BY[i]).filter(Boolean), un = parts.filter(x => !owns(h, x)), sum = parts.reduce((t, x) => t + x.price, 0), unSum = un.reduce((t, x) => t + x.price, 0);
     const price = un.length === parts.length ? b.price : un.length ? Math.max(1, Math.round(b.price * unSum / sum)) : 0;   // parts you own come off the price in proportion
-    return { id: b.id, name: b.name, tier: b.tier, home: b.home, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
+    return { id: b.id, name: b.name, tier: b.tier, home: b.home, plate: b.plate || null, parts: parts.map(x => ({ id: x.id, name: x.n, price: x.price, slot: x.slot, owned: owns(h, x) })), sum, price, listPrice: b.price, save: Math.max(0, unSum - price), owned: !un.length }; }
   function buyBundle(c, id, opt) {
     const b = BUNDLE_BY[id], h = stateOf(c); if (!b) return { ok: false, why: 'No such set' };
     const parts = b.parts.map(i => BY[i]); if (parts.some(x => !x)) return { ok: false, why: 'Not in the shop yet' };

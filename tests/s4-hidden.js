@@ -7,7 +7,7 @@ const KEEP = ['wl_tui', 'wl_ply', 'wl_green', 'wl_slate', 'fl_slab', 'fl_ply', '
 KEEP.forEach(id => { if (!HI.BY[id]) f.push('kept id missing ' + id); else if (HI.BY[id].hidden) f.push('real art / acceptable item hidden: ' + id); });
 hid.forEach(id => { const x = HI.BY[id]; if (!x) { f.push('hidden id not in catalogue ' + id); return; } if (!x.hidden) f.push(id + ' flag'); });
 // every row stays in the catalogue (a sale flag only), the shop list drops unowned hidden ones
-if (HI.homecat().filter(x => x.hidden).length !== 41) f.push('catalogue lost rows or flags');
+if (HI.homecat().filter(x => x.hidden).length !== 41 + X2.PACK_ONLY.size) f.push('catalogue lost rows or flags');
 const mk = own => ({ bank: 1e9, circuit: { level: 3, week: 15, history: [], mlog: [] }, home: { tier: 2, alt: 'penthouse', owned: own.slice(), equipped: {}, log: [] } });
 // 1 unowned hidden: refused, no charge, whatever the room
 for (const id of hid) { globalThis.__c = mk([]); const homes = HI.BY[id].homes || ['penthouse']; globalThis.__c.home.alt = homes[0]; const r = HI.buyCosmetic(globalThis.__c, id, { lvl: true, any: true }); if (r.ok || globalThis.__c.bank !== 1e9 || globalThis.__c.home.owned.length) f.push('hidden item sold: ' + id + ' ' + JSON.stringify(r).slice(0, 80)); }
