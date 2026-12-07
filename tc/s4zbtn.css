@@ -152,3 +152,7 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hh-sh.s4hs-sh .rw .hs-tl small{color:#a3a6ad}
 #rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-owned small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-on small{color:var(--own)}
 #rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel.hs-buy small{color:var(--sel)}
+/* Home Prestige: rank line + thin bar under the home's name */
+#rbApp .s4hh-strip .pr .pz{color:#EBD3A3}
+#rbApp .s4hh-strip .pr .pzb{display:block;width:min(160px,100%);height:3px;margin-top:5px;border-radius:2px;background:#2a2d34;overflow:hidden}
+#rbApp .s4hh-strip .pr .pzb u{display:block;height:100%;background:#EBD3A3;border-radius:2px}
