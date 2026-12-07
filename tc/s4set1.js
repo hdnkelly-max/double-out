@@ -19,7 +19,7 @@
     dev: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), devices: SVG('<rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="10" rx="1"/><path d="M7 19h6"/>'),
     trophy: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'), back: SVG('<path d="M15 5l-7 7 7 7"/>') };
   const lvName = () => { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return { n: v.level.n, wk: v.week, lv: v.level.i + 1 }; } catch (e) {} return null; };
-  const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && save.uid); } catch (e) { return true; } };
+  const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && (save.uid || (save.cloudUser && save.cloudUser.id))); } catch (e) { return true; } };
 
   /* ---------- Title ---------- */
   function title() { const t = $id('title'); if (!t) return; t.classList.add('s4r');
@@ -96,7 +96,7 @@
     const sw = k => { const o = $id(k), on = !o || o.getAttribute('aria-pressed') !== 'false'; return { on, k }; }, s1 = sw('btnTSound'), s2 = sw('btnTCaller');
     const row = (a, ic, b, sm) => `<button type="button" class="s4r-row" data-s4m="${a}"><span class="ic">${ic}</span><span class="tx"><b>${b}</b><small>${sm}</small></span><span class="ch">›</span></button>`;
     const wrap = document.createElement('div'); wrap.className = 's4r-in';
-    wrap.innerHTML = `<i class="s4r-grab" aria-hidden="true"></i><div class="s4r-prof">${av ? `<img alt="" src="${av}">` : '<span class="av"></span>'}<div><b>${esc(save.name || 'You')}</b><small>${L ? `Level ${L.lv} · ${esc(L.n)} · Week ${L.wk}` : ''}</small></div></div>
+    wrap.innerHTML = `<i class="s4r-grab" aria-hidden="true"></i><div class="s4r-prof">${av ? `<img alt="" src="${av}">` : '<span class="av"></span>'}<div><b>${esc(save.name || 'You')}</b><small>${L ? `Tour ${L.lv} of 7 · Week ${L.wk}` : ''}</small></div></div>
       <div class="s4r-sw">${[[s1, IC.sound, 'Sound'], [s2, IC.mic, 'Caller']].map(([s, ic, n]) => `<button type="button" class="s4r-tg" data-s4k="${s.k}" role="switch" aria-checked="${s.on}">${ic}<b>${n}</b><small>${s.on ? 'On' : 'Off'}</small><i></i></button>`).join('')}</div>
       <div class="s4r-rows">${row('lesson', IC.play, 'How to throw', 'Replay the 1-minute lesson')}${guest() ? row('google', IC.cloud, 'Sign in with Google', 'Save your career to the cloud') : ''}${row('credits', IC.star, 'Credits', 'Who made TOPS')}</div>`;
     d.prepend(wrap);
