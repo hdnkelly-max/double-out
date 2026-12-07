@@ -68,6 +68,7 @@
     document.body.appendChild(el);
     const back = document.createElement('button'); back.id = 'rbBack'; back.type = 'button'; back.hidden = true; back.textContent = 'New look ›'; back.onclick = () => open('tonight'); document.body.appendChild(back);
     el.querySelector('#rbMe').onclick = () => { tab = 'locker'; lk = 'load'; render(); };
+    el.querySelector('#rbBank').onclick = () => { if (S3 && S3.navClear) S3.navClear(); tab = 'money'; render(); };   /* NAV (8 Dec): Money lives behind the bank balance */
     el.querySelector('#rbMenu').onclick = () => { const m = $id('rbMenuSheet'); if (m) { m.remove(); return; } const d = document.createElement('div'); d.id = 'rbMenuSheet'; d.className = 'rb-msheet'; d.innerHTML = `<button type="button" data-m="look">Edit look</button><button type="button" data-m="title">Main menu</button>`; el.appendChild(d);
       setTimeout(() => { const off = ev => { if (!d.isConnected) { document.removeEventListener('pointerdown', off, true); return; } if (!d.contains(ev.target) && ev.target.id !== 'rbMenu' && !ev.target.closest('#rbMenu')) { d.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
       d.onclick = e => { const kb = e.target.closest && e.target.closest('[data-m]'), k = kb && kb.dataset.m; if (!k) return;   /* a tap on the row's text (a span inside the button) counts: the S4 sheet rebuilt Main menu with spans, so only the edge of the row worked */ d.remove(); if (k === 'title') { close(); try { if (window.TOPS_USERNAV) TOPS_USERNAV(showTitle); else showTitle(); } catch (x) {} }   /* BUG-MENU: the player's own Main menu, not the boot's */ else if (k === 'look') { close(); const b = $id('btnLook'); if (b) b.click(); } }; };
@@ -84,7 +85,7 @@
     $id('rbName').textContent = M.name; $id('rbBank').textContent = money(M.bank); $id('rbRing').innerHTML = ring(M.pct, M.v.lv, 30);
     try { const p = V.portrait(save.look, save.name, M.c.tier, 0); if (p) $id('rbFace').style.backgroundImage = `url(${p})`; } catch (e) {}
     $id('rbTabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('');
-    qa('#rbTabs button').forEach(b => b.onclick = () => { const k = b.dataset.t; if (S3 && S3.navClear) S3.navClear(); if (BUILT[k]) { tab = k; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; } else toOld(k); });
+    qa('#rbTabs button').forEach(b => b.onclick = () => { const k = b.dataset.t; if (S3 && S3.navClear) S3.navClear(); if (k === 'mate') { try { window.__mateFromHub = 1; close(); const fb = $id('btnFriends'); if (fb) fb.click(); } catch (e) { console.warn('rb mate', e); } return; } if (BUILT[k]) { tab = k; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; } else toOld(k); });
     let html = ''; try { html = S3 && S3.owns(tab) ? S3.view(tab) : tab === 'season' ? season(M) : tab === 'locker' ? locker(M) : tab === 'shop' ? shop(M) : tab === 'practice' ? practice(M) : tonight(M); } catch (e) { console.warn('rb tonight', e); close(); return; }
     $id('rbMain').innerHTML = `<section class="rb-scr">${html}</section>`; wire(M); if (S3) { try { S3.wire(); } catch (e) { console.warn('s3 wire', e); } }
   }
