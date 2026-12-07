@@ -50,23 +50,55 @@
     ce_fan_k: { f: 'ce_fan', wf: .22, px: [501, 240], at: [.36, 0], occ: ['ceil'] },
     ce_pend: { f: 'ce_pend', wf: .26, px: [461, 358], at: [.54, .205], kv: 'ce_pend_k', occ: ['ceil'] },
     ce_pend_k: { f: 'ce_pend', wf: .26, px: [461, 358], at: [.34, 0], occ: ['ceil'] },
+    /* LODGE AND SHED PACKS (Director 8 Dec, dir-pack-lodge / dir-pack-shed): the same floor quad and origins as the Penthouse; home = the room the sprite belongs to. Wall sprites (board surround, six frames) are Director's dir-home-plates layers, drawn at the stock plate's own positions. */
+    pp_rug_rimu: { pk: 1, home: 'lodge', f: 'pk_rug_rimu', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_rimu: { pk: 1, home: 'lodge', f: 'pk_oche_rimu', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_rimu: { pk: 1, home: 'lodge', f: 'pk_light_rimu', px: [230, 183], at: [0.3688, 0.0], occ: ['ceil'] },
+    pp_rug_schist: { pk: 1, home: 'lodge', f: 'pk_rug_schist', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_schist: { pk: 1, home: 'lodge', f: 'pk_oche_schist', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_schist: { pk: 1, home: 'lodge', f: 'pk_light_schist', px: [340, 129], at: [0.3258, 0.0], occ: ['ceil'] },
+    pp_rug_trophy: { pk: 1, home: 'lodge', f: 'pk_rug_trophy', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_trophy: { pk: 1, home: 'lodge', f: 'pk_oche_trophy', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_trophy: { pk: 1, home: 'lodge', f: 'pk_light_trophy', px: [285, 141], at: [0.3473, 0.0], occ: ['ceil'] },
+    pp_rug_tidy: { pk: 1, home: 'shed', f: 'pk_rug_tidy', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_tidy: { pk: 1, home: 'shed', f: 'pk_oche_tidy', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_tidy: { pk: 1, home: 'shed', f: 'pk_light_tidy', px: [340, 81], at: [0.3258, 0.0], occ: ['ceil'] },
+    pp_rug_bach: { pk: 1, home: 'shed', f: 'pk_rug_bach', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_bach: { pk: 1, home: 'shed', f: 'pk_oche_bach', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_bach: { pk: 1, home: 'shed', f: 'pk_light_bach', px: [340, 140], at: [0.3258, 0.0], occ: ['ceil'] },
+    pp_rug_club: { pk: 1, home: 'shed', f: 'pk_rug_club', px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    pp_oche_club: { pk: 1, home: 'shed', f: 'pk_oche_club', os: 1.07, px: [432, 174], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    pp_light_club: { pk: 1, home: 'shed', f: 'pk_light_club', px: [340, 122], at: [0.3258, 0.0], occ: ['ceil'] },
+    pw_board_lodge: { pk: 1, home: 'lodge', px: [181, 181], at: [0.3531, 0.2919], occ: ['wall'] },
+    pw_frames_lodge: { pk: 1, home: 'lodge', px: [160, 158], at: [0.5062, 0.3001], occ: ['wall'] },
+    pw_board_shed: { pk: 1, home: 'shed', px: [187, 187], at: [0.3453, 0.1758], occ: ['wall'] },
+    pw_frames_shed: { pk: 1, home: 'shed', px: [208, 162], at: [0.5164, 0.1325], occ: ['wall'] },
     line_painted_throw: { oy: OCHE_AT, ya: 0.7500, px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
   const MAP = { pc_rug_players: 'pc_rug_players', pc_oche_players: 'pc_oche_players', pc_light_players: 'pc_light_players', mg_rug_gallery: 'mg_rug_gallery', mg_oche_gallery: 'mg_oche_gallery', mg_light_gallery: 'mg_light_gallery', mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw', ce_clip: 'ce_clip', ce_fan: 'ce_fan', ce_pend: 'ce_pend' };
   const SLOTS = { rug: 1, oche: 1, ceil: 1 };
   /* PACKS: the pack id (Career's plate item) -> its plate and parts. A pack is active when its id is equipped in any slot (Career's bundle equips the plate id and the three parts) or is being tried on. */
-  const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' },
-    pk_gallery: { plate: 'gallery_empty.webp', wall: 'mg_wall_gallery', rug: 'mg_rug_gallery', oche: 'mg_oche_gallery', light: 'mg_light_gallery' },
-    pk_players: { plate: 'players_empty.webp', wall: 'pc_wall_players', rug: 'pc_rug_players', oche: 'pc_oche_players', light: 'pc_light_players' } };
+  const PACKS = {
+    pk_midnight: { home: 'penthouse', plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' },
+    pk_rimu: { home: 'lodge', plate: 'lodge_rimu_empty.webp', wall: ['pw_board_lodge', 'pw_frames_lodge'], rug: 'pp_rug_rimu', oche: 'pp_oche_rimu', light: 'pp_light_rimu' },
+    pk_schist: { home: 'lodge', plate: 'lodge_schist_empty.webp', wall: ['pw_board_lodge', 'pw_frames_lodge'], rug: 'pp_rug_schist', oche: 'pp_oche_schist', light: 'pp_light_schist' },
+    pk_trophy: { home: 'lodge', plate: 'lodge_trophy_empty.webp', wall: ['pw_board_lodge', 'pw_frames_lodge'], rug: 'pp_rug_trophy', oche: 'pp_oche_trophy', light: 'pp_light_trophy' },
+    pk_tidy: { home: 'shed', plate: 'shed_tidy_empty.webp', wall: ['pw_board_shed', 'pw_frames_shed'], rug: 'pp_rug_tidy', oche: 'pp_oche_tidy', light: 'pp_light_tidy' },
+    pk_bach: { home: 'shed', plate: 'shed_bach_empty.webp', wall: ['pw_board_shed', 'pw_frames_shed'], rug: 'pp_rug_bach', oche: 'pp_oche_bach', light: 'pp_light_bach' },
+    pk_club: { home: 'shed', plate: 'shed_club_empty.webp', wall: ['pw_board_shed', 'pw_frames_shed'], rug: 'pp_rug_club', oche: 'pp_oche_club', light: 'pp_light_club' },
+    pk_gallery: { home: 'penthouse', plate: 'gallery_empty.webp', wall: 'mg_wall_gallery', rug: 'mg_rug_gallery', oche: 'mg_oche_gallery', light: 'mg_light_gallery' },
+    pk_players: { home: 'penthouse', plate: 'players_empty.webp', wall: 'pc_wall_players', rug: 'pc_rug_players', oche: 'pc_oche_players', light: 'pc_light_players' } };
   const PK_DIR = 's3/town/art/home/packs/';
-  const packIn = (c, prev) => { if (prev && prev.id && PACKS[prev.id]) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v]) || null; } catch (e) { return null; } };
+  const packIn = (c, prev) => { const hm = homeNow(), here = v => PACKS[v] && PACKS[v].home === hm; if (prev && prev.id && here(prev.id)) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(here) || null; } catch (e) { return null; } };   /* only a pack of the room you are in */
   const curPack = prev => { let c = null; try { c = root.career(); } catch (e) {} return packIn(c, prev); };
-  const on = id => FLAG && id === 'penthouse';
-  const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + sid + '.webp') : asset(DIR + 'items/' + (S[sid] && S[sid].f || sid) + '_penthouse.webp');
+  const homeNow = () => { try { return (root.TOPS_S4HOUSE && root.TOPS_S4HOUSE.nh && root.TOPS_S4HOUSE.nh()) || 'penthouse'; } catch (e) { return 'penthouse'; } };
+  const homePack = id => { try { const eq = (root.career().home || {}).equipped || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v] && PACKS[v].home === id) || null; } catch (e) { return null; } };
+  const on = id => FLAG && (id === 'penthouse' || ((id === 'lodge' || id === 'shed') && !!homePack(id)));   /* Lodge and Shed run Customise 2.0 only while one of their packs is equipped (8 Dec); their stock plates stay as they are */
+  const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + (S[sid].f || sid) + '.webp') : asset(DIR + 'items/' + (S[sid] && S[sid].f || sid) + '_penthouse.webp');
   const plateOf = pk => pk && PACKS[pk] ? asset(PK_DIR + PACKS[pk].plate) : asset(DIR + PLATE_FILE);
   const plate = prev => plateOf(curPack(prev));
-  const has = (id, it) => on(id) && !!it && !!MAP[it.id];
-  const spriteOf = catId => (catId && MAP[catId]) || null;
+  const has = (id, it) => { const sp = it && MAP[it.id]; return on(id) && !!sp && (id === 'penthouse' ? !S[sp].home : S[sp].home === id); };
+  const spriteOf = catId => { const sp = catId && MAP[catId]; if (!sp) return null; const hm = homeNow(); return (S[sp].home ? S[sp].home === hm : hm === 'penthouse') ? sp : null; };   /* a sprite only draws in its own room */
   /* HELD_ART: fan and pendant are sold in Lodge and Shed too (setArt is by id for every home) where nothing draws them yet; the clip rail is too small and dark to read against the stock Penthouse plate at 390 wide. All three draw (equip, try-on, packs) but stay off the shelf until Director places them. */
   const HELD_ART = ['ce_clip', 'ce_fan', 'ce_pend'];
   const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP).filter(k => HELD_ART.indexOf(k) < 0).concat(Object.keys(PACKS))); } catch (e) {} };
@@ -83,7 +115,7 @@
     if (ce && !S[ce].pk) light = P ? (S[ce].kv || ce) : ce; else if (ce && P) light = ce;
     if (P) { if (prev && prev.id === pk) { eq.rug = P.rug; eq.oche = P.oche; } else { if (!eq.rug) eq.rug = P.rug; if (!eq.oche) eq.oche = P.oche; } if (!light || (prev && prev.id === pk)) light = P.light; }   /* a pack with no separate rug or oche equipped brings its own */
     if (eq.rug && S[eq.rug].occ.indexOf('oche') >= 0) eq.oche = null;
-    return [P && P.wall, eq.rug, eq.oche, light].filter(Boolean); }
+    return [].concat(P ? P.wall : [], eq.rug, eq.oche, light).filter(Boolean); }
   /* OCHE DISTANCE (Hayden, 7 Dec, "oche too close to the wall again"): Director's anchors put every oche item on the far edge of the floor quad, 5% of the floor depth from the board wall, which reads
      as a skirting strip. A real oche is 2.37 m from the board, so the item is moved to ~65% of the way down the floor and scaled with the floor's perspective: a homothety about the floor's
      vanishing point (VX, VH, measured from the quad: floor width is linear in y and reaches 0 at y = VH), so the sprite keeps its own proportions and grows as it comes toward the camera.
@@ -108,7 +140,7 @@
       if (bg && !samePlate) bg.setAttribute('src', want);
       if (old) old.replaceWith(n); else { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); } });
     return true; }
-  const css = `#rbApp .s4cz2-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden}#rbApp .s4cz2-l .s4cz2-i{position:absolute;display:block;height:auto;pointer-events:none;user-select:none}`;
+  const css = `#rbApp .s4cz2-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden}#rbApp .s4cz2-l .s4cz2-i{position:absolute;display:block;height:auto;pointer-events:none;user-select:none}#rbApp .s4cz2-l .s4cz2-i[data-sp^="pw_frames"]{filter:drop-shadow(0 0 .6px rgba(10,6,2,.85)) drop-shadow(0 1.5px 2px rgba(10,6,2,.5))}#rbApp .s4cz2-l .s4cz2-i[data-sp^="pw_board"]{filter:drop-shadow(0 2px 3px rgba(10,6,2,.45))}`;   /* ChatGPT 8 Dec: frames dissolve into timber walls; a dark hairline and a contact shadow separate them */
   try { if (typeof document !== 'undefined' && FLAG && !document.getElementById('s4cz2Css')) { const s = document.createElement('style'); s.id = 's4cz2Css'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
   root.TOPS_CZ2 = { flag: FLAG, on, has, plate, pack: curPack, PACKS, layers, redraw, resolve, enable, MAP, SPRITES: S, file, PLATE_W, PLATE_H };
 })(typeof window !== 'undefined' ? window : globalThis);
