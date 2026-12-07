@@ -1,0 +1,69 @@
+# Site review stills, 390x844 @2x, v6.02 src (37af67f3)
+
+Rig caveats: 3D player models and online server do not load (CDN and Supabase blocked), so creator preview is blank and the online lobby is simulated. Not yet captured: win result recap, card pick reveal, perk pick, Back Page edition, friends board, phone/trophies/practice hotspot sub-screens (c20 to c22 may show home).
+
+- 01-welcome.png: Welcome page, first thing a new install sees. START YOUR CAREER (red) goes to sign-in; "Played before? Sign in" link for returning players.
+- 02-signin.png: Sign-in. One button, CONTINUE WITH GOOGLE (saves career to the cloud). Error line shows if server unreachable.
+- 03-title.png: Title screen. Sound and caller toggles top corners. NEW CAREER (red), PLAY A MATE (online 2 to 5), THE RUN (3 lives, card per win), HAVE A THROW (practice). Links: How to throw, Credits, sign in.
+- 04-creator-look.png: Creator, Look tab. Pick starting character, skin, build, hair, facial hair, extras, shirt. SPIN rotates, pencil edits name, THAT'S ME confirms. 3D preview blank here (CDN blocked in rig).
+- 05-creator-darts.png: Creator, Darts tab. Starting darts, owned list, flight colour picker.
+- 06-creator-game.png: Creator, Game tab. Preferred double picker (D20, D16, D18, D12, D10, D8, Bull) drives checkout routes.
+- 07-creator-walkon.png: Creator, Walk-on tab. Venue house track, own YouTube link, or anthems and pub singalongs with filter chips.
+- 08-how-to-throw.png: How to throw tutorial. Coach card, press and hold the pad when crosshair is on T20. SKIP leaves, MENU opens menu.
+- 09-credits.png: Credits sheet over title. Tools and 3D credits. CLOSE returns.
+- 10-practice-throw.png: Have a throw (practice) 501 vs the board. Score strip, hold pad to aim, release to throw. MENU opens options.
+- 11-the-run.png: The Run entry. Same ladder, draft a card after each match, lose 3 and it is over. FRESH RUN starts, TODAY'S DAILY plays the shared seed.
+- 12-run.png: The Run opening draft. Pick 1 of 3 cards (suits stack, 3 of a kind is a flush), REROLL ALL free once per run.
+- 13-play-online.png: Play Online lobby entry. Name (Edit), CREATE A ROOM, JOIN A MATE by code, RECORDS of past matches.
+- 14-online-walkon-picker.png: Online walk-on picker sheet on first room entry. Seven styles, green Choose one, No walk-on to skip. Room was simulated (server unreachable in rig).
+- 15-lobby.png: Online lobby (simulated 3 players). Room code KAURI, SHARE INVITE, LEAVE, START A CUP NIGHT, player rows with READY / CHOOSING PRO states.
+- 16-lobby-rules.png: Lobby match rules (host only). Ability cards, Pub rules (drinking game), legs, game 501/301/170, start in, players (FFA or 2v2), standard.
+- 17-lobby-pros.png: Lobby, Choose your pro carousel with stat bars, Choose your darts sets A to D (unknown until thrown), Records.
+- 18-lobby-venue.png: Lobby bottom of rules: Standard (Pub/Club/Pro) and Venue chips. Note REGIONAL and STAGE chip labels cramp and overlap.
+- 19-home-shed.png: Home, Shed. Room view with hotspots (Practice, Trophies, Card Room, Phone, Customise) and Play Tonight card.
+- 20-home-lodge.png: Home, Lodge. Same layout, upgraded room.
+- 21-home-penthouse.png: Home, Penthouse. Top tier room.
+- 22-customise-open.png: Customise sheet open. Tabs by category, item strip, Current/New preview switch.
+- 23-customise-preview.png: Customise, previewing a new item on the room (Current/New switch).
+- 24-customise-current.png: Customise, Current selected (shows what you own now).
+- 25-customise-collapsed.png: Customise sheet collapsed. Room takes freed space, bar shows item name.
+- 26-customise-floor.png: Customise, Floor tab.
+- 27-customise-rug.png: Customise, Rug tab.
+- 28-customise-oche.png: Customise, Oche tab.
+- 29-customise-light.png: Customise, Light tab.
+- 30-customise-trophies.png: Customise, Trophies tab.
+- 31-customise-sets.png: Customise, Sets tab (bundled looks).
+- 32-customise-move.png: Customise, move/pan mode for the room.
+- 33-circuit-week.png: Circuit, This week. Level progress, tabs (This week, Results, Leaderboards), chips (Rivals, Back Page, Bets, Practice), recommended event card with BOOK IT.
+- 34-event-booked.png: Circuit after booking. PLAYING NOW, QF/SF/F chips, opponent card, WALK ON (red).
+- 35-circuit-results.png: Circuit, Results tab.
+- 36-circuit-leaderboards.png: Circuit, Leaderboards tab.
+- 37-circuit-rivals.png: Rivals. Nemesis, Banker, Shadow, Rival in the making slots; all "Nobody yet" on a new save.
+- 38-circuit-backpage.png: Back Page. Empty state, Gazette prints the week after first Circuit night.
+- 39-circuit-bets.png: Bets. Match bets sheet, game money only. BACK closes.
+- 40-circuit-practice.png: Practice (Drills) page. Doubles Ladder (earns XP), Scoring 20s, Release Rhythm, each with a play button.
+- 41-money.png: Money tab.
+- 42-shop-darts.png: Shop, Darts section.
+- 43-shop-yours.png: Shop, Yours (owned items).
+- 44-shop-locked.png: Shop, Locked items.
+- 45-shop-gear.png: Shop, Setup and gear.
+- 46-shop-dart-detail.png: Shop, dart detail sheet.
+- 47-locker-loadout.png: Locker, Loadout.
+- 48-locker-stats.png: Locker, Stats.
+- 49-locker-cards.png: Locker, Cards.
+- 50-locker-trophies.png: Locker, Trophies.
+- 51-card-room.png: Card Room hotspot.
+- 52-card-zoom.png: Card zoom view.
+- 53-phone.png: Phone hotspot (home). NOTE: may show home, check hotspot nav.
+- 54-trophies.png: Trophies hotspot (home). NOTE: may show home, check hotspot nav.
+- 55-practice.png: Practice hotspot (home). NOTE: may show home, check hotspot nav.
+- 56-menu.png: Menu drawer (hamburger).
+- 57-win-01-walkon0.png: Match intro card. Quarter-final, Hayden v Big Mal, first to 2 legs 501, TAP TO START. Score bug dimmed behind. Walk-on animation skipped in rig.
+- 58-win-03-myturn.png: Match screen, your turn. Board top, pitch bottom with aim ring, "Drag the board to aim", score bug (501, legs 0-0, avg), HR chip top left of board.
+- 59-win-04-dart-landed.png: Match, dart landed. Leg dart chip (D20), score bug updates to 40.
+- 60-win-08-after-throw2.png: Match, leg 2 after a win. Legs 1-0, opponent avg shown.
+- 61-win-post00.png: Level up celebration (milestone 7, +6 levels is a rig artefact of forced XP). Gold sunburst, confetti, reward slots, CLAIM ALL.
+- 62-win-post03.png: Level up, rewards waiting to be claimed (? slots), next unlock Hot Pink Flights.
+- 63-win-post05.png: "What are cards?" explainer sheet over the Card Picks screen. OPEN MY PICKS (red), X closes.
+- 64-loss-post00.png: Lost recap. LOST banner, legs 0-2, stats, prize money +$5, XP +60, circuit points +10. CONTINUE returns to Circuit.
+- 65-loss-04-dart-landed.png: Match, loss flow: opponent walk-on pose Big Mal waving, score 501 v 501.
