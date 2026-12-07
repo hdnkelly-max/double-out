@@ -86,7 +86,8 @@
     let _cov = []; if (_cz) { try { _cov = root.TOPS_CZ2.resolve(prev).map(k => root.TOPS_CZ2.SPRITES[k].occ).reduce((a, b) => a.concat(b), []); } catch (e) {} }
     const czQuad = (x, q, op, edge) => { const pts = q.map(p => (p[0] * 100).toFixed(3) + ' ' + (p[1] * 100).toFixed(3)).join(' L'), c = (x.rgb || [120, 116, 108]).map(Math.round).join(',');
       return `<svg class="s4fx s4fx-t s4fx-q" data-fx="${esc(x.id)}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="opacity:${op};filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))"><defs><pattern id="pw${esc(x.id)}" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H1.4" stroke="rgba(255,255,255,.16)" stroke-width=".35"/></pattern></defs><path d="M${pts}Z" fill="rgb(${c})"${edge ? ' stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"' : ''}/>${edge ? `<path d="M${pts}Z" fill="url(#pw${esc(x.id)})"/>` : ''}</svg>`; };
-    on.forEach(x => { if (x.render === 'g') return; const s = x.slot;
+    const _pk = _cz && root.TOPS_CZ2.pack && root.TOPS_CZ2.pack(prev);   /* a whole-room pack owns the wall and the floor: its plate replaces them, so no wall or floor tint over it */
+    on.forEach(x => { if (x.render === 'g') return; const s = x.slot; if (_pk && (s === 'wall' || s === 'floor')) return;
       if (_cz && (s === 'rug' || s === 'oche')) {
         if (_cov.indexOf(s) >= 0 || root.TOPS_CZ2.has(id, x)) return;   /* a sprite already draws this slot */
         const D = root.TOPS_CZ2.SPRITES;

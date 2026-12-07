@@ -30,16 +30,27 @@
     oche_timber_raised: { os: 1.07, px: [432, 167], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
     rail_aluminium_toe: { oy: OCHE_AT, ya: 0.7523, px: [262, 24], at: [0.3492, 0.7409], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
     bar_led_toe: { oy: OCHE_AT, ya: 0.7718, px: [614, 164], at: [0.2133, 0.6741], q: { fl: [0.3536, 0.7433], fr: [0.5526, 0.7597], nr: [0.5526, 0.7597], nl: [0.3536, 0.7433] }, occ: ['oche'] },
+    /* WHOLE-ROOM PACKS (Director 7 Dec, s4/home/packs): a pack swaps the plate and brings its own rug, oche platform and ceiling fixture. pk = the file lives in the packs folder; occ 'ceil' = hangs from the ceiling. */
+    mp_rug_midnight: { pk: 1, px: [421, 153], at: [0.2883, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug'] },
+    mp_oche_midnight: { pk: 1, os: 1.07, px: [432, 186], at: [0.2836, 0.7491], q: { fl: [0.3536, 0.7503], fr: [0.5526, 0.7503], nr: [0.6094, 0.9261], nl: [0.2969, 0.9261] }, occ: ['rug', 'oche'] },
+    mp_wall_midnight: { pk: 1, px: [400, 210], at: [0.33594, 0.29308], occ: ['wall'] },   /* the dartboard and the six card frames: Director's Midnight plate has none, so they are cut from the Penthouse plate */
+    mp_light_midnight: { pk: 1, px: [442, 141], at: [0.3055, 0.0], occ: ['ceil'] },
     line_painted_throw: { oy: OCHE_AT, ya: 0.7500, px: [259, 13], at: [0.3516, 0.7444], q: { fl: [0.3536, 0.7468], fr: [0.5526, 0.7562], nr: [0.5526, 0.7562], nl: [0.3536, 0.7468] }, occ: ['oche'] } };
   /* Career's catalogue id (Penthouse) -> sprite. Stand-ins until Career adds the final rows (Engine's call, to be confirmed). */
-  const MAP = { ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
+  const MAP = { mp_rug_midnight: 'mp_rug_midnight', mp_oche_midnight: 'mp_oche_midnight', mp_light_midnight: 'mp_light_midnight', ru_geo: 'ru_geo', ru_silk: 'ru_silk', ru_tour: 'rug_pub_runner', ru_slim: 'mat_rubber_practice', ru_oche: 'mat_precision_oche', oc_inlay: 'oche_timber_raised', oc_alu: 'rail_aluminium_toe', oc_led: 'bar_led_toe', oc_paint: 'line_painted_throw' };
   const SLOTS = { rug: 1, oche: 1 };
+  /* PACKS: the pack id (Career's plate item) -> its plate and parts. A pack is active when its id is equipped in any slot (Career's bundle equips the plate id and the three parts) or is being tried on. */
+  const PACKS = { pk_midnight: { plate: 'midnight_empty.webp', wall: 'mp_wall_midnight', rug: 'mp_rug_midnight', oche: 'mp_oche_midnight', light: 'mp_light_midnight' } };
+  const PK_DIR = 's3/town/art/home/packs/';
+  const packIn = (c, prev) => { if (prev && prev.id && PACKS[prev.id]) return prev.id; try { const eq = (c && c.home && c.home.equipped) || {}; return Object.keys(eq).map(k => eq[k]).find(v => PACKS[v]) || null; } catch (e) { return null; } };
+  const curPack = prev => { let c = null; try { c = root.career(); } catch (e) {} return packIn(c, prev); };
   const on = id => FLAG && id === 'penthouse';
-  const file = sid => asset(DIR + 'items/' + sid + '_penthouse.webp');
-  const plate = () => asset(DIR + PLATE_FILE);
+  const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + sid + '.webp') : asset(DIR + 'items/' + sid + '_penthouse.webp');
+  const plateOf = pk => pk && PACKS[pk] ? asset(PK_DIR + PACKS[pk].plate) : asset(DIR + PLATE_FILE);
+  const plate = prev => plateOf(curPack(prev));
   const has = (id, it) => on(id) && !!it && !!MAP[it.id];
   const spriteOf = catId => (catId && MAP[catId]) || null;
-  const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP)); } catch (e) {} };
+  const enable = () => { try { const H = HI(); if (FLAG && H && H.setArt) H.setArt(Object.keys(MAP).concat(Object.keys(PACKS))); } catch (e) {} };
   /* what the floor shows: equipped state, with one slot's preview laid over it. Returns the sprites to draw, back to front. */
   function resolve(prev) {
     let c = null; try { c = root.career(); } catch (e) { return []; } const H = HI(); if (!H) return [];
@@ -47,9 +58,11 @@
     if (prev && SLOTS[prev.slot]) { eq[prev.slot] = spriteOf(prev.id);
       /* a combined item sitting in the OTHER slot that also covers this one is displaced by what is being tried on */
       Object.keys(SLOTS).forEach(o => { if (o !== prev.slot && eq[o] && S[eq[o]].occ.indexOf(prev.slot) >= 0 && prev.id) eq[o] = null; }); }
-    /* an equipped combined item hides the separate oche item beneath it */
+    /* a pack brings its own rug, oche platform and ceiling fixture (its default light; the plate has none); a try-on of the pack shows all three */
+    const pk = packIn(c, prev), P = pk && PACKS[pk]; let light = null;
+    if (P) { if (prev && prev.id === pk) { eq.rug = P.rug; eq.oche = P.oche; } else { if (!eq.rug) eq.rug = P.rug; if (!eq.oche) eq.oche = P.oche; } light = P.light; }   /* a pack with no separate rug or oche equipped brings its own */
     if (eq.rug && S[eq.rug].occ.indexOf('oche') >= 0) eq.oche = null;
-    return [eq.rug, eq.oche].filter(Boolean); }
+    return [P && P.wall, eq.rug, eq.oche, light].filter(Boolean); }
   /* OCHE DISTANCE (Hayden, 7 Dec, "oche too close to the wall again"): Director's anchors put every oche item on the far edge of the floor quad, 5% of the floor depth from the board wall, which reads
      as a skirting strip. A real oche is 2.37 m from the board, so the item is moved to ~65% of the way down the floor and scaled with the floor's perspective: a homothety about the floor's
      vanishing point (VX, VH, measured from the quad: floor width is linear in y and reaches 0 at y = VH), so the sprite keeps its own proportions and grows as it comes toward the camera.
@@ -63,17 +76,20 @@
   /* a try-on or a restore: decode every sprite first, then swap, and only if this is still the latest request (selection token) */
   let TOK = 0; const DEC = {};
   const decode = sid => DEC[sid] || (DEC[sid] = new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { try { im.decode ? im.decode().then(() => res(true), () => res(true)) : res(true); } catch (e) { res(true); } }; im.onerror = () => { delete DEC[sid]; res(false); }; im.src = file(sid); }));
+  const decodeUrl = u => DEC['u:' + u] || (DEC['u:' + u] = new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { try { im.decode ? im.decode().then(() => res(true), () => res(true)) : res(true); } catch (e) { res(true); } }; im.onerror = () => { delete DEC['u:' + u]; res(false); }; im.src = u; }));
   function redraw(st, prev) {
-    if (!st) return false; const my = ++TOK, ids = resolve(prev);
-    const cur = st.querySelector('.s4cz2-l'); if (cur && cur.dataset.ids === ids.join(',')) return true;   /* nothing to change */
-    Promise.all(ids.map(decode)).then(ok => { if (my !== TOK) return;   /* a later pick replaced this one: drop the late load */
-      if (ok.some(x => !x)) return;   /* a sprite failed to load: keep what is showing, never a hole */
+    if (!st) return false; const my = ++TOK, ids = resolve(prev), want = plate(prev), bg = st.querySelector('.s4hh-pl');
+    const cur = st.querySelector('.s4cz2-l'), samePlate = !bg || bg.getAttribute('src') === want; if (cur && cur.dataset.ids === ids.join(',') && samePlate) return true;   /* nothing to change */
+    /* the plate and the sprites change together, after everything has decoded, and only if this is still the latest request (selection token): a pack never shows half a room */
+    Promise.all(ids.map(decode).concat(samePlate ? [] : [decodeUrl(want)])).then(ok => { if (my !== TOK) return;   /* a later pick replaced this one: drop the late load */
+      if (ok.some(x => !x)) return;   /* a sprite or plate failed to load: keep what is showing, never a hole */
       const tmp = document.createElement('div'); tmp.innerHTML = layerHtml(ids); const n = tmp.firstChild, old = st.querySelector('.s4cz2-l');
+      if (bg && !samePlate) bg.setAttribute('src', want);
       if (old) old.replaceWith(n); else { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); } });
     return true; }
   const css = `#rbApp .s4cz2-l{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden}#rbApp .s4cz2-l .s4cz2-i{position:absolute;display:block;height:auto;pointer-events:none;user-select:none}`;
   try { if (typeof document !== 'undefined' && FLAG && !document.getElementById('s4cz2Css')) { const s = document.createElement('style'); s.id = 's4cz2Css'; s.textContent = css; (document.head || document.documentElement).appendChild(s); } } catch (e) {}
-  root.TOPS_CZ2 = { flag: FLAG, on, has, plate, layers, redraw, resolve, enable, MAP, SPRITES: S, file, PLATE_W, PLATE_H };
+  root.TOPS_CZ2 = { flag: FLAG, on, has, plate, pack: curPack, PACKS, layers, redraw, resolve, enable, MAP, SPRITES: S, file, PLATE_W, PLATE_H };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* TOPS Season 4 · CUSTOMISE SHEET FOR THE NEW ROOMS (Experience, 6 Dec; Producer: 'pick, buy and equip from the catalogue, tints and glows first').
