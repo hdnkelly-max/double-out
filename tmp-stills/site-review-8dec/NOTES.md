@@ -67,3 +67,8 @@ Rig caveats: 3D player models and online server do not load (CDN and Supabase bl
 - 63-win-post05.png: "What are cards?" explainer sheet over the Card Picks screen. OPEN MY PICKS (red), X closes.
 - 64-loss-post00.png: Lost recap. LOST banner, legs 0-2, stats, prize money +$5, XP +60, circuit points +10. CONTINUE returns to Circuit.
 - 65-loss-04-dart-landed.png: Match, loss flow: opponent walk-on pose Big Mal waving, score 501 v 501.
+- 66-levelup-milestone-reveal.png: Milestone level up (rig forces +6 levels). Gold sunburst, confetti, five reward slots still hidden (?), CLAIM ALL. Full gold, which fits Major, but five slots at once is the batching problem.
+- 67-levelup-milestone-claimed.png: Same screen after claiming: card pick, racing green shirt plus 2 card picks, card pick, working bee all CLAIMED. Next unlock Hot Pink Flights at Level 9. CONTINUE.
+- 68-next-match-intro-after-claim.png: Intro for the next match (Semi-final v Old Trev) after Continue.
+- 69 and 70: Customise pick and Money from exp-sweep2 a8bb80fe (token pass).
+Not captured in the rig (needs the real server or the iPhone): Card Pick screen reveal (picks show CLAIMED instantly in the forced flow), perk pick, Back Page edition (marked Soon), friends board, win recap with legs table. Hotspot sub-screens 53 to 55 still show home in the rig.
