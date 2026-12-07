@@ -1,0 +1,84 @@
+{
+ "pack": "pk_gallery",
+ "name": "Modern Gallery",
+ "plate": {
+  "file": "s4/home/packs/gallery_empty.webp",
+  "px": [
+   1280,
+   853
+  ]
+ },
+ "items": {
+  "mg_rug_gallery": {
+   "file": "s4/home/packs/mg_rug_gallery.webp",
+   "spritePx": [
+    421,
+    153
+   ],
+   "spriteOriginPlate": [
+    0.2883,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   }
+  },
+  "mg_oche_gallery": {
+   "file": "s4/home/packs/mg_oche_gallery.webp",
+   "spritePx": [
+    432,
+    186
+   ],
+   "spriteOriginPlate": [
+    0.2836,
+    0.7491
+   ],
+   "floorCorners": {
+    "farLeft": [
+     0.3536,
+     0.7503
+    ],
+    "farRight": [
+     0.5526,
+     0.7503
+    ],
+    "nearRight": [
+     0.6094,
+     0.9261
+    ],
+    "nearLeft": [
+     0.2969,
+     0.9261
+    ]
+   },
+   "note": "12px taller than oche_timber_raised: contact shadow baked below base"
+  },
+  "mg_light_gallery": {
+   "file": "s4/home/packs/mg_light_gallery.webp",
+   "spritePx": [
+    341,
+    171
+   ],
+   "spriteOriginPlate": [
+    0.3449,
+    0.0
+   ],
+   "note": "pack default ceiling fixture; plate has a track but no pendant"
+  }
+ }
+}
