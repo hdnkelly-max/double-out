@@ -368,3 +368,5 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 #lsSkip{min-height:44px!important;min-width:56px}
 /* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
 @media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
+/* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
+@media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
