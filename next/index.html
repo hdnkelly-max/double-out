@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796729574013";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796732002009";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.31';
+window.TOPS_VER='6.32';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -28607,7 +28607,7 @@ const figsThen=(L,go)=>{let keys=[],done=false,meK=null;const t0=Date.now();
   if(n&&n.oppName){const lk=(L.bm&&L.bm.oppLook)||(L.fn==='playNext'?lookOf(n):(window.lookFor?lookFor(n.oppName):null));keys.push(window.TOPS_OPPKEY?TOPS_OPPKEY(lk,n.oppName):CK(lk,n.oppName));}}catch(e){console.warn('reset_figs keys',e&&e.message);}
  keys=keys.filter((k,i,a)=>k&&k!=='remy'&&a.indexOf(k)===i);try{keys.forEach(k=>{const r=TOPS_RIGS();if(!r.ids.includes(k)&&!r.waitIds.includes(k)&&window.TOPS_LOADCHAR)TOPS_LOADCHAR(k);});}catch(e){}
  try{window.TOPS_LOADANIMS&&TOPS_LOADANIMS();}catch(e){}/* the walk clips are part of 'ready' (6 s cap like the opponent): without them the walk-on holds on an empty shot */
- const animsOk=()=>{try{return !window.TOPS_ANIMSREADY||TOPS_ANIMSREADY();}catch(e){return true;}};
+ const noWalk=L.fn==='playPractice'||L.fn==='startDrill'||L.fn==='moneyMatch';/* practice, drills and money matches never walk on (walkOnStart returns for them): they do not wait for the clip file */ const animsOk=()=>{try{return noWalk||!window.TOPS_ANIMSREADY||TOPS_ANIMSREADY();}catch(e){return true;}};
  const ready=()=>{try{const r=TOPS_RIGS();return animsOk()&&keys.every(k=>r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
  const meReady=()=>{try{const r=TOPS_RIGS();return (meK||[]).every(k=>!keys.includes(k)||r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
  /* DQ 6 Dec: the player's own figure is never swapped in mid-match (only the opponent is, V.swapOppStand), so on a slow phone a player
