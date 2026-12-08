@@ -997,7 +997,7 @@
       else {
         /* HARD RULE (Hayden's iPhone, 8 Dec): never show an empty stage. If the walk clip file is not in at the very first frame, skip the walk-on
            cleanly (the match start gate in v16 already waited for it, 6 s) instead of holding an establishing shot with no character. */
-        if (!WK.ever && window.TOPS_ANIMSREADY && !TOPS_ANIMSREADY()) { try { walkAbort(); sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} return null; }   /* a skipped walk-on doesn't count as seen: the next match gets it */
+        if (!WK.ever && window.TOPS_ANIMSLOADED && !TOPS_ANIMSLOADED()) {   /* not in yet, or failed for good (blocked, offline): either way no walk clip, so no walk-on */ try { walkAbort(); sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} return null; }   /* a skipped walk-on doesn't count as seen: the next match gets it */
         if (!WK.hold0) WK.hold0 = now;
         if ((WK.held || 0) + now - WK.hold0 < 4000) {
           WK.holding = true; v.me.visible = false; if (v.fpFig) v.fpFig.visible = false;
