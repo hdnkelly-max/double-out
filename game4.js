@@ -3467,7 +3467,7 @@ function lkSafe(){if(!lkProbe){lkProbe=document.createElement('div');lkProbe.sty
  //  and camera, so the rows that show are unchanged. Conservative: the cut must cover the pane's full width and top edge exactly, only at full
  //  opacity (a fading cut still shows the room), and 1 CSS px is kept back at its bottom edge for DPR rounding. Season 4 preview only;
  //  TOPS_PANECOVER=0 turns it off. Returns covered CSS px from the pane's top (0 = none). No cut on the page: one querySelector a frame.
- function bpHid(PP){const n=performance.now();if(!bpHid.t||n-bpHid.t>500){bpHid.t=n;try{const e=document.querySelector('.sb');const r=e&&e.getBoundingClientRect();bpHid.v=r&&r.height>0?Math.max(0,Math.min(PP.h*.35,PP.y+PP.h-r.top)):0;}catch(e){bpHid.v=0;}}return bpHid.v||0;}
+ function bpHid(PP){const n=performance.now();if(!bpHid.t||n-bpHid.t>500){bpHid.t=n;try{const e=document.querySelector('.s4bug')||document.querySelector('.sb');const r=e&&e.getBoundingClientRect();/* S4 mobile: the score bug (.s4bug, ~148 px) replaces .sb and overlaps the pane */bpHid.v=r&&r.height>0?Math.max(0,Math.min(PP.h*.35,PP.y+PP.h-r.top)):0;}catch(e){bpHid.v=0;}}return bpHid.v||0;}
  function paneCover(PP){try{if(!window.TOPS_S4FLAG||window.TOPS_PANECOVER===0)return 0;const e=document.querySelector('#bsCut.on');if(!e||e.classList.contains('out')||+getComputedStyle(e).opacity<.999)return 0;
   const r=e.getBoundingClientRect(),c=renderer.domElement.getBoundingClientRect(),L=r.left-c.left,R=r.right-c.left,Tp=r.top-c.top,B=r.bottom-c.top;
   if(L>PP.x||R<PP.x+PP.w||Tp>PP.y)return 0;return Math.max(0,Math.min(PP.h,Math.floor(B-PP.y)-1));}catch(e){return 0;}}
