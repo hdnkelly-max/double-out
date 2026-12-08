@@ -108,3 +108,4 @@
 @media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in{opacity:1;transform:none}#s4Lvl .lv-hero{opacity:1;transform:none}#s4Lvl.slam .lv-rays{opacity:.35;transform:none}}
 #s4Lvl .lv-next .ri,#s4Lvl .lv-next .ri.ri-dart{width:46px!important;height:46px!important;max-width:46px}
 #s4Lvl .lv-tile .ri.ri-dart{max-width:100%}#s4Lvl .lv-next .lv-nn{flex:1}
+#s4Lvl .lv-tx .lv-why{font:500 11px/1.25 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:0;text-transform:none;color:#9a9da5;text-wrap:balance}
