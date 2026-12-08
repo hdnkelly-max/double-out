@@ -35,10 +35,27 @@
     return { opp: o, kind, lab: KIND[kind] || 'Rival', w: h.w, l: h.l, head: (HEAD[kind] || HEAD.emerging)(meName(), o) }; }
 
   const ST = { on: false, pend: 0, seen: null, end: null };
-  function run(scr, x) {
+  const DONE = 's4rival:done';
+  /* REWARD DIRECTOR step 4 (doc 143, behind ?rwdir=1): this surface asks TOPS_RWDIR for its slot (Career's moment id) before it draws, and frees it when it is really gone.
+     No gold under the flag (the model says gold:false). Flag off or director missing: exactly as before. Presentation only, nothing paid or saved. */
+  function viaDir(kind, scr, go) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, id: kind + '-' + Date.now(), group: 'result-' + kind }); } catch (e) { h = null; }
+    if (!h || !h.live) { go(false); return; }
+    let drawn = false, t0 = 0;
+    /* a drop (the model's same-group rule) must never swallow the stamp or stall the chain: if the slot has not come in 4 s, draw as today */
+    const fb = setTimeout(() => { if (drawn) return; drawn = true; try { h.cancel(); } catch (e) {} go(false); }, 4000);
+    h.onEvict(() => { try { ST.end && ST.end('evict'); } catch (e) {} });
+    h.onStart(p => { if (drawn) return; drawn = true; clearTimeout(fb);
+      if (!scr.isConnected) { h.cancel(); try { window.dispatchEvent(new CustomEvent(DONE, { detail: {} })); } catch (e) {} return; }
+      t0 = performance.now(); go(true);
+      try { LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!ST.on || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  function run(scr, x, rwd) {
     ST.on = true; let done = false; const timers = [];
     const lead = x.w > x.l ? `You lead ${x.w}–${x.l}` : x.w === x.l ? `Level at ${x.w}–${x.l}` : `${x.w}–${x.l}, closing in`;
-    const card = document.createElement('div'); card.className = 's4rv'; card.setAttribute('role', 'status');
+    const card = document.createElement('div'); card.className = 's4rv' + (rwd ? ' rwd' : ''); card.setAttribute('role', 'status');
     card.innerHTML = `<span class="s4rv-stamp" aria-hidden="true">Rival<br>beaten</span><span class="s4rv-tx"><small>${esc(x.lab)} · ${esc(x.opp)}</small><b>${esc(lead)}</b><em>Back Page: “${esc(x.head)}”</em></span>`;
     const anchor = scr.querySelector('.s4b-line') || scr.querySelector('.rbw-tiles') || scr.querySelector('.rbw-rw');
     if (anchor) anchor.after(card); else scr.prepend(card);
@@ -60,7 +77,7 @@
     if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
     if (window.TOPS_S4BEST) { try { TOPS_S4BEST.check(); } catch (e) {} if (TOPS_S4BEST.active()) return; }   // money, then NEW BEST, then this
     ST.seen = scr; const x = what(gS()); if (!x) return;
-    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) run(scr, x); else try { window.dispatchEvent(new CustomEvent('s4rival:done', { detail: {} })); } catch (e) {} }, 200);
+    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) { ST.pend = -1; viaDir('rivalBeaten', scr, rwd => { ST.pend = 0; run(scr, x, rwd); }); } else try { window.dispatchEvent(new CustomEvent('s4rival:done', { detail: {} })); } catch (e) {} }, 200);
   } catch (e) { console.warn('s4 rival', e); } }
   const watch = () => { const app = $id('rbApp'); if (!app) return setTimeout(watch, 500);
     new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
