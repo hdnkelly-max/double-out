@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796728083293";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796729574013";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.30';
+window.TOPS_VER='6.31';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -41285,4 +41285,10 @@ body.lk-phone .tc-wk-bars{display:none!important}
 body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
 body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
 body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
+
+/* 9 Dec (Quality iPhone checklist): tap targets of at least 44px on the Shop filter chips and the Darts / Setup tabs (were 36 and 40) */
+#rbApp .s4h-fl button,#rbApp .s4h-fl [role="tab"]{min-height:44px!important}
+#rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
+#rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
+#rbApp .s4p-seg button{min-height:44px!important}
 </style>
