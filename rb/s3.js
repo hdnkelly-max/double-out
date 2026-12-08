@@ -51,7 +51,7 @@
   {
     const wrapSet = (proto, prop, fn) => { const d = Object.getOwnPropertyDescriptor(proto, prop); if (!d || !d.set) return;
       Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { return d.set.call(this, fn(v, this)); } }); };
-    try { wrapSet(HTMLImageElement.prototype, 'src', (v, img) => { const n = swap(v); if (n !== v && n.indexOf('s3/') >= 0) img.addEventListener('error', function back() { miss(n); img.src = PH; }, { once: true }); return n; }); } catch (e) {}
+    try { wrapSet(HTMLImageElement.prototype, 'src', (v, img) => { const n = swap(v); if (n !== v && n.indexOf('s3/') >= 0) { /* 8 Dec: one fallback listener per image, not one per src set (they piled up on images that reload every match) */ if (img.__s3back) img.removeEventListener('error', img.__s3back); const back = function () { miss(n); img.__s3back = null; img.src = PH; }; img.__s3back = back; img.addEventListener('error', back, { once: true }); } return n; }); } catch (e) {}
     try { wrapSet(Element.prototype, 'innerHTML', v => swap(v)); } catch (e) {}
     try { const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { return sa.call(this, k, (k === 'src' || k === 'style') ? swap(v) : v); }; } catch (e) {}
     try { const sp = CSSStyleDeclaration.prototype.setProperty; CSSStyleDeclaration.prototype.setProperty = function (k, v, p) { return sp.call(this, k, swap(v), p); };
