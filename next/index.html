@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796703953823";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796704247028";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15919,7 +15919,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.23';
+window.TOPS_VER='6.24';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17800,7 +17800,7 @@ window.TOPS_v12Reward=onReward;
 // career3 calls TOPS_REWARD(el) right after the reward overlay opens (no page-wide observer: older iPhones already struggle)
 {const prev=window.TOPS_REWARD;window.TOPS_REWARD=function(el){try{if(prev)prev(el);}catch(e){}try{onReward();}catch(e){console.warn('v12 reward',e);}};}
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>
 (function(){
 // ===== v13: live performance telemetry (Hayden 06:54, 12 Nov; ChatGPT design review 7.9 -> 9.0) =====
@@ -17987,7 +17987,7 @@ setTimeout(()=>idle(()=>{if(qGet().length)send([]);}),8000);
 {const b0=build;build=function(){const r=b0.apply(this,arguments);try{window.TOPS_LOG_PERF&&TOPS_LOG_PERF(r);}catch(e){}return r;};}/* v14 flight recorder keeps a summary of each row */
 window.TOPS_perf={flush(){send([]);},_eng9:()=>({due:!!(M&&M.cTry),cnt:!!(M&&M.cnt),at:M&&M.cnt?M.cnt.at:null,noPull:noPull(),why:noPull.why||null,vis:M?Math.round(M.vis):null}),bad:()=>+(localStorage.getItem(BAD_KEY)||0),_hold:rows=>{held=held.concat(rows||[]);},/* tests: a row held in memory during play */_car5:()=>({held:held.length,relPend:relPend.length,brkIn:brkUntil-Date.now(),playOk:playOk()}),kaTest(){const keep=KA;KA={u:'https://example.supabase.co',k:'k',t:'t'};try{keepalive([{sample_id:'ka-test'}]);}finally{KA=keep;}},fitTest(){const inc=[];for(let i=0;i<40;i++)inc.push({s:i,ph:'aim',f:250+i,cpu:12.3,cpu_prev:11.1,lat:40,au:1234,note:'x'.repeat(60)});return fit({ver:VER(),incidents:inc,mem:{now:{geo:1},start:{geo:1}},audio:{log:'y'.repeat(800)}});},get m(){return M;},bench,build:(p,s)=>M&&build(p,s),queue:qGet,send,dev,_hook:typeof V!=='undefined'&&!!V.frame};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>
 (function(){
 // ===== v14: flight recorder (Hayden via Overseer 08:01, 12 Nov; ChatGPT design 8.1 and code review 7.4 -> fixes below) =====
@@ -19012,6 +19012,287 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const matePreset = i => MATE_PRESETS[i | 0] || null;
   const API = { KINDS, CAP, MATE_PER_HOUR, make, clean, add, read, done, actionable, unread, byKind, view, MATE_PRESETS, matePreset };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_INBOX = API;
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TOPS Home event link data hook (Career, 8 Dec; Producer: "a data hook so the Home event link can read the live event name and state for the 'View Circuit' label").
+   READ ONLY and PURE: describe(t) turns the Home's own 'tonight' read (TOPS_S4HOUSE.tonight(), the shape tc/s4house.js builds from the Circuit) into one
+   small object Experience can print. It never books, never pays, never writes a save and never changes what the Circuit offers. Nothing here is stored.
+   describe(t) -> { state, name, where, line, week, next, cost, bank, after, canPlay, label, sub } where
+     state  'live'    you are in an event (mid = at least one match played)      name, where, line (round v opponent), mid
+            'open'    an event is on tonight and not booked yet                  name, where, cost, bank, after
+            'rest'    nothing this week; next = the week of the next event (null = none left this season)
+            'none'    events exist but none is affordable tonight                bank
+            'idle'    no Circuit yet or bad input (a new player before the first booking): the link shows the plain label only
+     label  always 'View Circuit' (the link's label; Experience owns any other copy)
+     sub    one plain line to print under or beside the label, built only from the above: the event name and its state, or '' when there is nothing to say
+     booked true only when you are in the event (state live). open is an offer, never a confirmed entry.
+     canPlay true when the Home's main button can act now (live, or open with a known bank that covers a known entry), else false. Unknown money never implies affordable.
+     sub is a fallback line only: Experience prints its own copy from the fields and no logic may parse sub
+   read(root) -> describe(root.TOPS_S4HOUSE.tonight()) in the page, with every failure caught (never throws, never touches the DOM). */
+(function (root) {
+  'use strict';
+  const LABEL = 'View Circuit';
+  const STATES = Object.freeze(['live', 'open', 'rest', 'none', 'idle']);
+  const FIELDS = Object.freeze(['state', 'name', 'where', 'line', 'mid', 'week', 'next', 'cost', 'bank', 'after', 'booked', 'canPlay', 'label', 'sub']);
+  const str = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 60) : '';
+  const num = v => typeof v === 'number' && isFinite(v) ? v : null;
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');   // en-US so a test and a phone print the same
+  const base = state => ({ state, name: '', where: '', line: '', mid: false, week: null, next: null, cost: null, bank: null, after: null, booked: false, canPlay: false, label: LABEL, sub: '' });
+  function describe(t) {
+    if (!t || typeof t !== 'object') return base('idle');
+    if ([t.live, t.rest, t.none].filter(x => x === true).length > 1) return base('idle');   // contradictory flags: say nothing rather than guess
+    const o = base('idle'); o.week = num(t.week); o.bank = num(t.bank);
+    if (t.live === true) {
+      const name = str(t.ev); if (!name) return base('idle');
+      o.state = 'live'; o.name = name; o.where = str(t.where); o.line = str(t.line, 80); o.mid = t.label === 'Continue event'; o.booked = true; o.canPlay = true;
+      o.sub = name + (o.mid ? ' · in progress' : ' · you’re in'); return o; }
+    if (t.rest === true) { o.state = 'rest'; o.next = num(t.next); o.sub = o.next != null ? 'Rest week · next event in week ' + o.next : 'Rest week · no more events this season'; return o; }
+    if (t.none === true) { o.state = 'none'; o.sub = 'Nothing you can afford tonight'; return o; }
+    const name = str(t.ev), cost = num(t.cost), bank = num(t.bank);
+    if (name && cost != null && cost >= 0) { o.state = 'open'; o.name = name; o.where = str(t.where); o.cost = cost; o.after = bank != null ? bank - cost : null;
+      /* after is worked out here, never trusted; a bad cost is not an open event (never shows a paid event as free) */
+      o.canPlay = bank != null && bank >= cost;
+      /* eligible to enter, NOT booked: booked stays false until the Circuit has the event live */
+      o.sub = name + ' · ' + (o.cost ? 'entry ' + money(o.cost) : 'free entry'); return o; }
+    return base('idle');
+  }
+  function read(r) {
+    try { const R = r || (typeof window !== 'undefined' ? window : null), H = R && R.TOPS_S4HOUSE; return describe(H && typeof H.tonight === 'function' ? H.tonight() : null); } catch (e) { return base('idle'); }
+  }
+  const API = { LABEL, STATES, FIELDS, describe, read };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_CIRCLINK = API;
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TOPS first-dart-in-30-seconds onboarding state model (Career, 8 Dec; Experience draft claude/experience/onboarding-flow-draft-8dec.md).
+   PURE: no DOM, no save, no network, no clock. The caller (Experience) passes timestamps in, keeps the returned state wherever it likes, and draws view(state).
+   Nothing here is persistent game data: it never touches a career, a season or a save. It holds only where this player is in the first-run flow.
+   Flow:   title (welcome) > name > preset > tutorial > match > recap > setup cards (signin, darts, double, walkon, one at a time) > done
+   Budget: the first dart should land within 30 s of the first tap (BUDGET_MS). Three or four taps get there; every optional decision is AFTER match one.
+   Skip rules (each is recorded in state.skipped with its reason, so Experience can measure drop-off and never nags again inside this flow):
+   - Not a new player (circuit history, a live match or any dart thrown): the whole flow is done at once ('returning'). The title's 'Played before? Sign in' does the same.
+   - name: skipped when a valid name is already known ('prefilled'); the player can also skip it (default name You).
+   - preset: skipped when the player already has a COMPLETE, usable look from the old creator (ctx.hasLook true; a half-made one is false, so they still pick; nobody loses look data); the player can skip it (default Ray).
+   - tutorial: always skippable. The first match then shows the throw hint instead (view.hint). Not mandatory.
+   - signin card: skipped when already signed in. First career runs on a guest save (state.guest) and upgrades on sign-in (Engine's save safety net owns the merge).
+   - darts, double, walkon cards: skippable ('Not now'), each falls back to a free default. Defaults are free; nothing is bought here.
+   NO ADVANTAGE: every default is free, and a darts or walk-on choice is accepted only if it is the free default or is in the caller's own allowed list
+   (ctx.allowed.darts / ctx.allowed.walkOn, built from what the player already owns). The model prices nothing, grants nothing and unlocks nothing. Presets are looks only.
+   API: start(ctx) > state;  next(state, action) > new state (never mutates);  view(state);  metrics(state);  restore(raw, ctx);  enabled({query, stored}) for the flag.
+   action: { type, at, data? } where type is continue | skip | back | signIn | signedIn | dart | matchEnd | customise. at = caller's ms clock (monotonic; a lower number is clamped). */
+(function (root) {
+  'use strict';
+  const FLAG = Object.freeze({ name: 'ob30', query: 'ob30', storageKey: 'tops_ob30' });   // ?ob30=1 / ?ob30=0 sets it for the device; default off
+  const BUDGET_MS = 30000;
+  const STEPS = Object.freeze(['title', 'name', 'preset', 'tutorial', 'match', 'recap', 'signin', 'darts', 'double', 'walkon', 'done']);
+  const FIRST30 = Object.freeze(['title', 'name', 'preset', 'tutorial']);   // everything the player does before the first dart
+  const SETUP = Object.freeze(['signin', 'darts', 'double', 'walkon']);
+  const PRESETS = Object.freeze(['ray', 'kai', 'tama', 'dazza', 'mia']);
+  const DEFAULTS = Object.freeze({ name: 'You', preset: 'ray', double: 20, darts: 'harrows_club_brass', walkOn: 'house' });
+  const DOUBLES = Object.freeze(Array.from({ length: 20 }, (_, i) => i + 1).concat([25]));   // D1 to D20, 25 = bullseye
+  const ID = /^[a-z0-9_]{1,40}$/;
+  const NAME_MAX = 14;   // the creator's own limit (body4.html)
+  const isNum = v => typeof v === 'number' && isFinite(v);
+
+  // names: collapse spaces, drop control characters and markup characters, 1 to 14 characters, or null
+  function cleanName(v) {
+    if (typeof v !== 'string') return null;
+    const s = v.replace(/[\u0000-\u001f\u007f<>&"]/g, '').replace(/\s+/g, ' ').trim();
+    const s2 = Array.from(s).slice(0, NAME_MAX).join('').trim();   // by whole characters, never splitting an emoji or an accent
+    return s2 ? s2 : null;
+  }
+  function enabled(src) {   // flag: an explicit ?ob30=1/0 wins, else the stored device value
+    const q = src && src.query, s = src && src.stored;
+    if (q === '1') return true; if (q === '0') return false; return s === '1';
+  }
+  const list = (ctx, k) => { const a = ctx && ctx.allowed && ctx.allowed[k]; return Array.isArray(a) ? a.filter(x => typeof x === 'string' && ID.test(x)) : []; };
+  const stamp = (st, at) => { const t = isNum(at) ? at : st.last; return Math.max(st.last, t < 0 ? 0 : t); };
+
+  function fresh(ctx, at) {
+    return { v: 1, step: 'title', started: null, last: isNum(at) ? Math.max(0, at) : 0, firstDartAt: null, firstDartIn: null, at: {}, choices: {}, skipped: [], done: [], reason: null, guest: !(ctx && ctx.signedIn), signedIn: !!(ctx && ctx.signedIn), customise: false, tutorialSkipped: false,
+      known: { name: cleanName(ctx && ctx.knownName), hasLook: !!(ctx && ctx.hasLook) }, allowed: { darts: list(ctx, 'darts'), walkOn: list(ctx, 'walkOn') } };
+  }
+  function finish(st, reason, at) { st.step = 'done'; st.reason = reason; st.at.done = at; return st; }
+  function start(ctx, at) {
+    const st = fresh(ctx, at);
+    if (ctx && ctx.isNew === false) return finish(st, 'returning', st.last);   // anyone who has played: nothing to show
+    return st;
+  }
+  const clone = st => JSON.parse(JSON.stringify(st));
+  const skip = (st, step, why) => { if (st.skipped.every(s => s.step !== step)) st.skipped.push({ step, why }); };
+  const complete = (st, step) => { if (st.done.indexOf(step) < 0) st.done.push(step); };
+
+  // where to go after a first-30 step, applying the skip rules
+  function after(st, step, at) {
+    let nx = STEPS[STEPS.indexOf(step) + 1];
+    if (nx === 'name' && st.known.name) { st.choices.name = st.known.name; skip(st, 'name', 'prefilled'); nx = 'preset'; }
+    if (nx === 'preset' && st.known.hasLook) { skip(st, 'preset', 'hasLook'); nx = 'tutorial'; }
+    if (nx === 'signin' && st.signedIn) { skip(st, 'signin', 'signedIn'); nx = 'darts'; }
+    if (nx === 'done') { st.step = 'done'; st.reason = 'complete'; st.at.done = at; return st; }
+    st.step = nx; st.at[nx] = at; return st;
+  }
+
+  function next(state, action) {
+    if (!state || typeof state !== 'object' || !action || typeof action.type !== 'string') return state;
+    if (state.step === 'done') return state;   // finished or never started: nothing moves it
+    const st = clone(state), at = stamp(st, action.at), t = action.type, d = action.data || {}; st.last = at;
+    const step = st.step;
+    if (st.started === null && step === 'title' && t === 'continue') st.started = at;   // the clock starts at the first tap
+    // leave the whole flow: a returning player signs in from the title (or a mid-flow sign-in cancels the welcome)
+    if (t === 'signIn' && step === 'title') return finish(st, 'returning', at);
+    if (t === 'signedIn') {   // idempotent: a late or repeated callback changes nothing. d.hasCareer = the account already has a career: it wins, onboarding is over and nothing of the guest defaults is applied (Engine's save safety net owns the merge)
+      if (state.signedIn) return state;
+      st.signedIn = true; st.guest = false;
+      if (d.hasCareer === true) { st.reason = 'existing-account'; return finish(st, 'existing-account', at); }
+      if (step === 'signin') { complete(st, 'signin'); return after(st, 'signin', at); } return st; }
+    if (t === 'customise' && step === 'preset') { st.customise = !st.customise; return st; }
+    if (t === 'dart') {   // the first RELEASED dart (the caller sends it on release, never for an aim or an aborted throw); recorded once, with where it landed
+      if ((step === 'tutorial' || step === 'match') && st.firstDartAt === null) { st.firstDartAt = at; st.firstDartIn = step; } return st; }
+    if (t === 'matchEnd') { if (step === 'match') { complete(st, 'match'); return after(st, 'match', at); } return st; }
+    if (t === 'back') {
+      if (step === 'name') { st.step = 'title'; return st; }
+      if (step === 'preset') { st.step = st.known.name ? 'title' : 'name'; return st; }
+      return st; }   // nothing after the preset goes back: the match has begun
+    if (t === 'skip') {
+      if (step === 'title' || step === 'match' || step === 'recap') return st;   // a skip means nothing there
+      if (step === 'name') { st.choices.name = DEFAULTS.name; skip(st, 'name', 'player'); return after(st, 'name', at); }
+      if (step === 'preset') { st.choices.preset = DEFAULTS.preset; skip(st, 'preset', 'player'); return after(st, 'preset', at); }
+      if (step === 'tutorial') { st.tutorialSkipped = true; skip(st, 'tutorial', 'player'); return after(st, 'tutorial', at); }
+      if (SETUP.indexOf(step) >= 0) { skip(st, step, 'player'); return after(st, step, at); }
+      return st; }
+    if (t === 'continue') {
+      if (step === 'title') { complete(st, 'title'); return after(st, 'title', at); }
+      if (step === 'name') { const n = cleanName(d.name); if (!n) { st.error = 'name'; return st; } delete st.error; st.choices.name = n; complete(st, 'name'); return after(st, 'name', at); }
+      if (step === 'preset') { if (PRESETS.indexOf(d.preset) < 0) { st.error = 'preset'; return st; } delete st.error; st.choices.preset = d.preset; complete(st, 'preset'); return after(st, 'preset', at); }
+      if (step === 'tutorial') { complete(st, 'tutorial'); return after(st, 'tutorial', at); }
+      if (step === 'match') return st;   // the match ends with matchEnd
+      if (step === 'recap') { complete(st, 'recap'); return after(st, 'recap', at); }
+      if (step === 'signin') { complete(st, 'signin'); return after(st, 'signin', at); }   // the sign-in itself arrives later as signedIn
+      if (step === 'darts' || step === 'walkon') {
+        const key = step === 'darts' ? 'darts' : 'walkOn', pool = st.allowed[key], v = d[key];
+        if (typeof v !== 'string' || !ID.test(v) || (v !== DEFAULTS[key] && pool.indexOf(v) < 0)) { st.error = key; return st; }   // only the free default or something the caller says they own
+        delete st.error; st.choices[key] = v; complete(st, step); return after(st, step, at); }
+      if (step === 'double') { if (DOUBLES.indexOf(d.double) < 0) { st.error = 'double'; return st; } delete st.error; st.choices.double = d.double; complete(st, 'double'); return after(st, 'double', at); }
+    }
+    return st;
+  }
+
+  // the effective choices at any time: what the player picked, else the free default (so the match can always start)
+  function effective(state) {
+    const c = (state && state.choices) || {};
+    return { name: c.name || DEFAULTS.name, preset: c.preset || DEFAULTS.preset, double: c.double || DEFAULTS.double, darts: c.darts || DEFAULTS.darts, walkOn: c.walkOn || DEFAULTS.walkOn };
+  }
+  // what to draw. Copy belongs to Experience: these are keys, not words. Red is for the next step only.
+  function view(state) {
+    const step = state.step, i = STEPS.indexOf(step), inFirst = FIRST30.indexOf(step) >= 0;
+    const first = STEPS.slice(0, 4).filter(s => !(s === 'name' && state.known.name) && !(s === 'preset' && state.known.hasLook));
+    const key = { title: ['startCareer', 'signIn'], name: ['continue', 'skip'], preset: ['continue', 'skip'], tutorial: ['throw', 'skip'], match: [null, null], recap: ['continue', null], signin: ['signIn', 'notNow'], darts: ['save', 'notNow'], double: ['save', 'notNow'], walkon: ['save', 'notNow'], done: [null, null] }[step];
+    return { step, index: i, phase: step === 'done' ? 'done' : inFirst ? 'first30' : step === 'match' ? 'match' : step === 'recap' ? 'recap' : 'setup',
+      primary: key[0], secondary: key[1], canSkip: ['name', 'preset', 'tutorial'].concat(SETUP).indexOf(step) >= 0, canBack: step === 'name' || step === 'preset',
+      progress: inFirst ? { of: first.length, at: first.indexOf(step) + 1 } : null,   // dots for the first 30 s only; no progress bar after the match
+      hint: state.tutorialSkipped && step === 'match', customise: state.customise, error: state.error || null, choices: effective(state), presets: PRESETS, guest: state.guest, redOn: 'primary' };
+  }
+  function metrics(state) {
+    const s = state.started, f = state.firstDartAt, t = f !== null && s !== null ? f - s : null;
+    return { timeToFirstDartMs: t, firstDartIn: state.firstDartIn || null,   // 'tutorial' or 'match': report them apart
+       withinBudget: t === null ? null : t <= BUDGET_MS, budgetMs: BUDGET_MS, step: state.step, reason: state.reason, skipped: state.skipped.slice(), stepAt: Object.assign({}, state.at),
+      dropOff: state.step !== 'done' ? state.step : null };   // where a player who left was last seen
+  }
+  const remainingMs = (state, now) => state.started === null || !isNum(now) ? BUDGET_MS : Math.max(0, BUDGET_MS - Math.max(0, now - state.started));
+  // untrusted saved state (storage, the cloud): rebuild a clean one or start over. Never trusts a step the player could not have reached.
+  function restore(raw, ctx, at) {
+    if (ctx && ctx.isNew === false) return start(ctx, at);
+    if (!raw || typeof raw !== 'object' || raw.v !== 1 || STEPS.indexOf(raw.step) < 0) return start(ctx, at);
+    const st = fresh(ctx, at); st.step = raw.step; st.reason = typeof raw.reason === 'string' ? raw.reason.slice(0, 20) : null;
+    ['started', 'firstDartAt'].forEach(k => { st[k] = isNum(raw[k]) && raw[k] >= 0 ? raw[k] : null; });
+    st.last = isNum(raw.last) && raw.last >= 0 ? raw.last : st.last; st.tutorialSkipped = !!raw.tutorialSkipped; st.customise = false;
+    const c = raw.choices || {}, nm = cleanName(c.name); if (nm) st.choices.name = nm;
+    if (PRESETS.indexOf(c.preset) >= 0) st.choices.preset = c.preset;
+    if (DOUBLES.indexOf(c.double) >= 0) st.choices.double = c.double;
+    if (typeof c.darts === 'string' && ID.test(c.darts) && (c.darts === DEFAULTS.darts || st.allowed.darts.indexOf(c.darts) >= 0)) st.choices.darts = c.darts;   // an item no longer owned falls back to the free default
+    if (typeof c.walkOn === 'string' && ID.test(c.walkOn) && (c.walkOn === DEFAULTS.walkOn || st.allowed.walkOn.indexOf(c.walkOn) >= 0)) st.choices.walkOn = c.walkOn;
+    st.done = Array.isArray(raw.done) ? raw.done.filter(s => STEPS.indexOf(s) >= 0) : [];
+    st.skipped = Array.isArray(raw.skipped) ? raw.skipped.filter(o => o && STEPS.indexOf(o.step) >= 0).map(o => ({ step: o.step, why: String(o.why || '').slice(0, 20) })) : [];
+    if (st.step === 'name' && st.known.name) st.step = 'preset';   // now prefilled
+    // prerequisites: nothing after the match is reachable unless the match was finished (a corrupted save cannot jump to recap or done)
+    const late = ['recap', 'signin', 'darts', 'double', 'walkon'].indexOf(st.step) >= 0 || (st.step === 'done' && st.reason === 'complete');
+    if (late && st.done.indexOf('match') < 0) { st.step = st.firstDartAt !== null ? 'match' : 'tutorial'; st.reason = null; }
+    if (st.step === 'match' && st.firstDartAt === null && st.done.indexOf('tutorial') < 0 && !st.tutorialSkipped) st.step = 'tutorial';
+    if (st.step === 'preset' && st.known.hasLook) st.step = 'tutorial';
+    st.firstDartIn = raw.firstDartIn === 'tutorial' || raw.firstDartIn === 'match' ? raw.firstDartIn : null;
+    return st;
+  }
+  const API = { FLAG, BUDGET_MS, STEPS, FIRST30, SETUP, PRESETS, DEFAULTS, DOUBLES, NAME_MAX, enabled, cleanName, start, next, view, effective, metrics, remainingMs, restore };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_ONBOARD = API;
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TOPS reward-moment tiers model (Career, 8 Dec; doc 26 Director, Experience reward-hierarchy draft). PURE: no DOM, no save, no payment.
+   Says WHICH tier a moment is, how big it is and which of Director's tier art it uses (s4/reward/tiers). Experience draws it; Engine owns the motion.
+   Rules:
+   - Three tiers. Gold only in MAJOR. A tier never reuses the tier below's gold flash.
+   - A tier is PRESENTATION ONLY: it never pays, never changes a price, an odds table, a card pool or a score. No purchasable advantage:
+     the answer depends only on the moment (what happened in play), never on money, owned items or anything bought. The test pins the field list.
+   - Seasons are not persistent: nothing here is stored. A moment is shown, then gone.
+   forMoment(id, ctx) -> { id, tier, beat, art, durationMs, skipAfterMs, blocks, gold, motion, matchPause, room } or null for an unknown moment.
+   ctx (all optional, play facts only): first (first 180 of this match), roll (an integer the caller draws, for the rare Helicopter), score (checkout), final + matchWin (a match-winning double in a final), lv (level), reduced (reduced motion). */
+(function (root) {
+  'use strict';
+  const DIR = 's4/reward/tiers/';
+  const ART = { micro: { toast: 'micro_toast' }, medium: { plate180: 'medium_180_plate', plateBlank: 'medium_plate_blank' }, major: { banner: 'major_banner' } };
+  const T = {
+    micro: { screen: 'toast', durationMs: [600, 900], skipAfterMs: 0, blocks: 'none', gold: false, matchPause: false, room: 'none', lead: '#F4E6C8', accent: '#E02A2A', sound: 'click', haptic: 0 },
+    medium: { screen: 'board', durationMs: [2000, 2800], skipAfterMs: 0, blocks: 'board', gold: false, matchPause: false, room: 'flicker', lead: '#E02A2A', accent: '#F4E6C8', sound: 'stinger', haptic: 1 },
+    major: { screen: 'full', durationMs: [5000, 9000], skipAfterMs: 2000, blocks: 'screen', gold: true, matchPause: true, room: 'dim', lead: '#E02A2A', accent: '#C9A24A', sound: 'fanfare', haptic: 3 }
+  };
+  // moment -> tier (doc 26; where Experience's draft disagrees, Director's table wins: a ton checkout is Medium, not Micro)
+  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro',
+    m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium',
+    promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
+  const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
+  const artOf = tier => { const o = {}; Object.keys(ART[tier]).forEach(k => { o[k] = { svg: DIR + ART[tier][k] + '.svg', png: asset(ART[tier][k], 1), png2: asset(ART[tier][k], 2), png3: asset(ART[tier][k], 3) }; }); return o; };
+  function out(id, tier, o, ctx) {
+    const t = T[tier], long = !!(o && o.longMs), ms = long ? o.longMs : (o && o.ms) || t.durationMs[1];
+    const still = !!(ctx && ctx.reduced);   // reduced motion: a still card, same words, same reward information
+    return { id, tier, beat: (o && o.beat) || id, art: artOf(tier), durationMs: still && tier !== 'micro' ? Math.min(ms, 2000) : ms, skipAfterMs: still && tier === 'medium' ? 0 : t.skipAfterMs, blocks: t.blocks, gold: t.gold, motion: !still, matchPause: t.matchPause, room: t.room, variant: (o && o.variant) || null }; }
+  // ONLY these play facts can change an answer (ChatGPT review). Anything else in ctx (money, items, purchases, career level) is ignored.
+  const CTX = ['first', 'roll', 'score', 'final', 'matchWin', 'lv', 'reduced'], IMPOSSIBLE = [159, 162, 163, 165, 166, 168, 169];
+  const isInt = v => typeof v === 'number' && Number.isInteger(v);
+  function forMoment(id, ctx) {
+    const c = {}; if (ctx && typeof ctx === 'object') CTX.forEach(k => { if (k in ctx) c[k] = ctx[k]; });
+    const s = c.score;
+    if (id === 'm180') { const first = c.first !== false, heli = first && isInt(c.roll) && c.roll === 0;   // roll is an integer 0 to 4 drawn by the caller; 0 is the 1 in 5. Missing or bad = the normal animation   // later 180s in a match stay short (never punish a good player)
+      return out(id, 'medium', { ms: first ? 2400 : 1000, variant: heli ? 'helicopter' : null }, c); }
+    if (id === 'checkout') {
+      if (!isInt(s) || s < 2 || s > 170 || IMPOSSIBLE.indexOf(s) >= 0) return null;   // not a real finish: no celebration
+      if (c.final && c.matchWin) return out(id, 'major', { beat: 'finalDouble', ms: 6000 }, c);
+      if (s === 170) return out(id, 'medium', { beat: 'bigFish', ms: 3500 }, c);   // its own beat, not a Major; the fish-scale glint is on the number only, not gold UI
+      if (s >= 100) return out(id, 'medium', { beat: 'checkout100', ms: 2400 }, c);
+      return out(id, 'micro', { beat: 'checkout', ms: 800 }, c); }
+    if (id === 'level') { const L = c.lv; if (!isInt(L) || L < 1 || L > 100) return null; const ms = L % 5 === 0; return out(id, ms ? 'major' : 'medium', { beat: ms ? 'milestoneLevel' : 'levelUp', ms: ms ? 6000 : 2400 }, c); }
+    if (id === 'championship') return out(id, 'major', { ms: 9000 }, c);
+    if (id === 'promotion') return out(id, 'major', { ms: 5000 }, c);
+    if (id === 'trophy') return out(id, 'major', { ms: 7000 }, c);
+    if (id === 'nineDart') return out(id, 'major', { ms: 8000 }, c);
+    const t = M[id]; if (!t) return null;
+    return out(id, t, { ms: t === 'micro' ? 800 : t === 'medium' ? 2400 : 6000 }, c); }
+  // Which beat wins when one throw triggers several (ChatGPT review). Same group = same throw; only the highest stays, the rest are dropped.
+  const RANK = ['championship', 'nineDart', 'finalDouble', 'bigFish', 'checkout100', 'checkout'], rank = m => { const i = RANK.indexOf(m && m.beat); return i < 0 ? RANK.length : i; };
+  // One celebration at a time. Two Majors never back to back: the second waits 3 s from when the first REALLY ended (endedAt if the caller has it, else the planned end).
+  // Micro never blocks and never queues; max 2 toasts, a new one pushes the oldest off (no backlog). Same event id twice = one.
+  function schedule(events) {
+    const raw = (Array.isArray(events) ? events : []).filter(e => e && e.moment && e.moment.tier), seen = {}, best = {};
+    raw.forEach(e => { if (e.group != null) { const k = String(e.group); if (!best[k] || rank(e.moment) < rank(best[k].moment)) best[k] = e; } });
+    const list = [], res = [];
+    raw.forEach(e => { if (e.id != null) { if (seen[e.id]) return; seen[e.id] = 1; } if (e.group != null && best[String(e.group)] !== e) { res.push({ moment: e.moment, startMs: null, endMs: null, dropped: true, why: 'outranked' }); return; } list.push(e); });
+    list.sort((x, y) => (+x.at || 0) - (+y.at || 0));
+    let free = 0, lastMajorEnd = -1e9; const toasts = [];
+    list.forEach(e => { const at = +e.at || 0, m = e.moment;
+      if (m.tier === 'micro') { const live = toasts.filter(t => t.endMs > at); if (live.length >= 2) { live.sort((p, q) => p.startMs - q.startMs)[0].endMs = at; live[0].evicted = true; } const r = { moment: m, startMs: at, endMs: at + m.durationMs }; toasts.push(r); res.push(r); return; }
+      let start = Math.max(at, free); if (m.tier === 'major') start = Math.max(start, lastMajorEnd + 3000);
+      const end = e.endedAt != null && +e.endedAt >= start ? +e.endedAt : start + m.durationMs, r = { moment: m, startMs: start, endMs: end }; free = end; if (m.tier === 'major') lastMajorEnd = end; res.push(r); });
+    return res; }
+  const FIELDS = Object.freeze(['id', 'tier', 'beat', 'art', 'durationMs', 'skipAfterMs', 'blocks', 'gold', 'motion', 'matchPause', 'room', 'variant']);
+  const API = { TIERS: T, MOMENTS: M, ART, DIR, FIELDS, CTX, RANK, forMoment, schedule, asset };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_RWTIERS = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>/* TOPS Season 4 · EVERY FORMAT · match-rules engine (Career). Behind ?s4=1 until launch.
