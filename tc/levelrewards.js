@@ -42,10 +42,12 @@
   const flightDrop = L => { const i = Math.floor(L / 3) % FL_X.length, o = [0, 1, 2].map(d => (i + d) % FL_X.length); return { k: 'flight', v: FL_HEX[o[0]], n: 'Flight drop: pick 1 of 3', options: o.map(j => ({ v: FL_HEX[j], n: FL_X[j] + ' flights' })) }; };
   const cash = t => ({ k: 'cash', v: CASHR[tierOk(t)], n: money(CASHR[tierOk(t)]) + ' bonus' });
   const pick = n => ({ k: 'pick', v: n, n: n === 1 ? 'Card pick' : n + ' card picks' });
+  // a cosmetic for the levels that only paid cash: a shirt colour, never anything that touches throwing. It walks the shirt list from the far end, so it meets the milestone shirts (which walk from the start) as late as possible
+  const quietShirt = L => { const s = SH_X[SH_X.length - 1 - ((((L - 6) / 5) | 0) % SH_X.length)]; return { k: 'shirt', v: s[0], n: s[1] + ' shirt' }; };
   const voucher = () => ({ k: 'voucher', v: 1, n: 'Working bee: a quick repair on the house' });
-  function at(L, tier) { L = Math.max(1, Math.min(100, L | 0)); const t = tierOk(tier), m = L % 5;
+  function at(L, tier, opts) { L = Math.max(1, Math.min(100, L | 0)); const t = tierOk(tier), m = L % 5, nc = !!(opts && opts.noCash);
     let parts;
-    if (m === 1) parts = [cash(t)];
+    if (m === 1) parts = [nc && L > 1 ? quietShirt(L) : cash(t)];   // S4 pays no level cash: a cash-only level (6, 11, 16...) showed nothing, now it gives a shirt colour (Producer 9 Dec, doc 142 fix 3)
     else if (m === 2) parts = [Math.floor(L / 5) % 4 === 3 ? Object.assign(pick(2), { n: 'Lucky pick: 2 card picks', lucky: 1 }) : pick(1)];   // every 4th card-pick level
     else if (m === 3) parts = [flightDrop(L)];
     else if (m === 4) parts = [voucher()];
@@ -55,8 +57,8 @@
       if (PRESTIGE[L]) parts.splice(TITLES[L] ? 1 : 0, 0, { k: 'cos', v: PRESTIGE[L][0], n: PRESTIGE[L][1], prestige: 1 }); }
     const head = parts[0], ms = m === 0;
     return { lv: L, k: head.k, v: head.v, n: parts.map(p => p.n).join(' + '), parts, milestone: ms, big: ms ? (CELS[L] || PRESTIGE[L] ? 3 : TITLES[L] ? 2 : 1) : 0 }; }
-  function teaser(L, tier) { L = L | 0; const next = L < 100 ? at(L + 1, tier) : null; let ms = null, inLevels = null;
-    for (let x = L + 1; x <= 100; x++) if (x % 5 === 0) { ms = at(x, tier); inLevels = x - L; break; }
+  function teaser(L, tier, opts) { L = L | 0; const next = L < 100 ? at(L + 1, tier, opts) : null; let ms = null, inLevels = null;
+    for (let x = L + 1; x <= 100; x++) if (x % 5 === 0) { ms = at(x, tier, opts); inLevels = x - L; break; }
     return { next, milestone: ms, inLevels, line: next ? 'Next level: ' + next.n + (ms && ms.lv !== next.lv ? ' · Level ' + ms.lv + ': ' + ms.n : '') : null }; }
   // the page: the parts career3.js doesn't do itself (it pays cash, sets the title, unlocks flight/shirt by r.k as today)
   function apply(r, deps) { const d = deps || {}; if (d.noCash) (r.parts || []).forEach(p => { if (p.k === 'cash') p.v = 0; }); const TC = d.TC || root.TC_API, HM = d.HOME || root.TOPS_HOME, c = d.career || (typeof career === 'function' ? career() : null);
@@ -81,7 +83,7 @@
     if (!c) return out; const lv0 = c.lvrew; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
     // if Hayden applies wip/s4/levelrewards-career3.patch, career3 grants these itself (its level record carries parts): never pay twice
     const v3 = d.v3 || (() => { try { return root.C3 && root.C3.V3 ? root.C3.V3() : null; } catch (e) { return null; } })(), hooked = L => !!(v3 && (v3.unl || []).some(u => u && u.lv === L && u.parts));
-    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier); if (hooked(L)) { c.lvrew = L; continue; }
+    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier, { noCash: true }); if (hooked(L)) { c.lvrew = L; continue; }
       r.parts.forEach(p => { if (!EXTRA.has(p.k)) return; try {
         if (p.k === 'pick') { let n = 0; if (TC && TC.award) for (let j = 0; j < p.v; j++) if (TC.award('lvl:' + L + ':' + j, 'level', 'Level ' + L)) n++; if (n) out.push({ lv: L, k: 'pick', v: n, n: p.lucky ? 'Lucky pick: 2 cards' : n > 1 ? n + ' card picks' : 'Pick 1 of 3 cards', big: r.big }); }
         else if (p.k === 'voucher') { if (HM && HM.grantVoucher && HM.grantVoucher(c, VOUCHER_MAX).ok) out.push({ lv: L, k: 'voucher', v: 1, n: 'Your mates do a quick house job free' }); }
@@ -106,7 +108,7 @@
      Tier: a milestone level (5, 10, ... 100) is MAJOR (gold allowed, Skip after 2 s); every other level is MEDIUM (no gold, tap to skip any time).
      Picks run back to back on one pack screen: ids are the award ids ('lvl:<L>:<j>'), 'Pick 1 of N' is built from count. rarityFloor stays null until the
      server's drop table can guarantee a rarer card (Hayden's call). Pure: nothing is paid or saved here. */
-  function moment(L, tier, got, opts) { const o = opts || {}, noCash = o.noCash !== false, r = at(L, tier), ms = r.milestone, g = Array.isArray(got) ? got : null; L = r.lv;
+  function moment(L, tier, got, opts) { const o = opts || {}, noCash = o.noCash !== false, r = at(L, tier, { noCash }), ms = r.milestone, g = Array.isArray(got) ? got : null; L = r.lv;
     const paid = k => g ? g.filter(x => x.k === k && (x.lv == null || x.lv === L)) : null, lines = [];
     let planned = 0, count = 0, lucky = false;
     r.parts.forEach(p => { if (p.k === 'pick') { planned += p.v; lucky = lucky || !!p.lucky; return; } if (p.k === 'cash' && noCash) return;
