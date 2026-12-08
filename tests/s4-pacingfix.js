@@ -38,7 +38,7 @@ const lose1 = (id, c) => { c = c || mk(); C.book(c, id); return { c, r: C.result
 // ---- fix 2: Level 1 costs 120
 const c3 = fs.readFileSync(path.join(dir, 'career3.js'), 'utf8'); const need = AUD.lvNeedNew;
 ok(need(1) === 120 && [2, 3, 4, 5, 6, 10, 50, 99].every(L => need(L) === Math.round(150 + 25 * L + .6 * L * L)), 'Level 1 costs 120; every other level is unchanged', [1, 2, 3, 4, 5].map(need));
-ok(/LR\.at\(v\.lv,tierOf\(\),\{noCash:!!noCash\}\)/.test(c3), 'career3.js gainLevels passes noCash to the level table');
+ok(/LR\.at\(v\.lv,tierOf\(\),\{noCash:!!noCash,/.test(c3), 'career3.js gainLevels passes noCash to the level table');
 // ---- fix 3: the cosmetic on 6, 11, 16...
 const quiet = []; for (let L = 6; L <= 96; L += 5) quiet.push(L);
 ok(quiet.every(L => { const r = LV.at(L, 0, { noCash: true }); return r.parts.length === 1 && r.parts[0].k === 'shirt' && r.k === 'shirt' && /^#[0-9a-f]{6}$/i.test(r.parts[0].v) && !r.milestone && !r.parts.some(p => p.k === 'cash'); }), 'levels 6, 11 ... 96 give one shirt colour and no cash when Season 4 pays none');
@@ -53,6 +53,49 @@ ok(LV.batch(4, 7, 0, null, {}).moments.map(m => m.lv).join() === '5,6,7', 'a bat
   ok(new Set(shirts.slice(0, 8)).size === 8, 'the first eight quiet-level shirts are all different'); ok(!shirts.slice(0, 8).some(v => ms.includes(v)), 'and none repeats a milestone shirt up to level 50', { shirts: shirts.slice(0, 8), ms }); }
 { const t = LV.teaser(5, 0, { noCash: true }); ok(t.next.lv === 6 && t.next.k === 'shirt' && /shirt/.test(t.line), 'the teaser before level 6 names the shirt', t.line); }
 ok(!LV.chase || (() => { const x = LV.chase(5); return x && x.lv === 7; })(), 'chase still points at the next pick, voucher or celebration (a shirt is not a chase target)');
+// ---- fix 4 (Producer 9 Dec): Level 4 (and 9, 14...) gives a flight colour when the home has no open quick repair
+const H = require(path.join(dir, 'tc/home.js')); H.useCircuit(C);
+{ const l4 = LV.at(4, 0, { noCash: true }), l4n = LV.at(4, 0, { noCash: true, noRepair: true });
+  ok(l4.parts[0].k === 'voucher', 'default Level 4 is still the working bee'); ok(l4n.parts.length === 1 && l4n.parts[0].k === 'flight' && !l4n.parts[0].options && /^#[0-9a-f]{6}$/i.test(l4n.parts[0].v) && l4n.k === 'flight', 'no open repair: Level 4 is one flight colour', l4n);
+  const ids = [4, 9, 14, 19, 24, 29, 34, 39].map(L => LV.at(L, 0, { noRepair: true }).parts[0].v); ok(new Set(ids).size === 8, 'the quiet flights are all different', ids);
+  const drop = new Set([3, 8, 13].flatMap(L => LV.at(L, 0).parts[0].options.map(o => o.v))); ok(![4, 9, 14].some(L => drop.has(LV.at(L, 0, { noRepair: true }).parts[0].v)), 'and none repeats the flight drops of levels 3, 8 and 13');
+  ok([4, 9, 14, 24].every(L => LV.at(L, 0, { noRepair: true }).parts[0].k === 'flight') && [5, 10, 7].every(L => JSON.stringify(LV.at(L, 0, { noRepair: true })) === JSON.stringify(LV.at(L, 0))), 'only the working-bee levels change');
+  const m = LV.moment(4, 0, null, { noRepair: true }); ok(!m.quiet && m.lines.length === 1 && m.lines[0].k === 'flight' && m.tier === 'medium', 'moment: Medium, one flight line', m.lines);
+  const got = [{ lv: 4, k: 'flight', v: l4n.parts[0].v, n: l4n.parts[0].n }], m2 = LV.moment(4, 0, got, {}); ok(m2.lines.length === 1 && m2.lines[0].k === 'flight', 'moment follows what was paid (a flight in got shows the flight)');
+  const m3 = LV.moment(4, 0, [{ lv: 4, k: 'voucher', v: 1 }], {}); ok(m3.lines[0].k === 'voucher', 'moment follows what was paid (a voucher in got shows the voucher)');
+  const m4 = LV.moment(4, 0, [], {}); ok(m4.quiet, 'nothing paid (3 vouchers held): nothing shown, as before'); }
+{ // ChatGPT: an owned colour is skipped, the next one down the list is given; all owned = it stays
+  const r = LV.at(4, 0, { noCash: true, noRepair: true }), first = r.parts[0].v, own = new Set([first]);
+  LV.apply(r, { noCash: true, owns: x => own.has(x), career: { bank: 0, tier: 0 }, TC: null, HOME: null }); ok(r.parts[0].v !== first && r.v === r.parts[0].v && !own.has(r.v) && r.parts[0].k === 'flight', 'Level 4 flight: an owned colour moves to the next free one', [first, r.parts[0].v]);
+  const r2 = LV.at(4, 0, { noCash: true, noRepair: true }); LV.apply(r2, { noCash: true, owns: () => true, career: { bank: 0, tier: 0 } }); ok(r2.parts[0].k === 'flight' && r2.v === first, 'every colour owned: it stays a flight, nothing is lost or turned into cash', r2.parts[0]);
+  const ml = LV.moment(4, 0, null, { noRepair: true }).lines[0]; ok(ml.why === 'Your home needs no quick repairs.', 'the plate line carries the reason for Experience'); }
+{ const c = C.newCareer({}); ok(LV.noRepair(c, H) === false, 'a new shack whose repair list has not loaded is NOT swapped (unknown is the default voucher)');
+  H.setAlt(c, 'shed'); ok(LV.noRepair(c, H) === true, 'a new home (shed) has no repairs: flight'); H.setAlt(c, null); ok(LV.noRepair(c, H) === false, 'back to the shack: voucher');
+  const fk = (cond, jobs, cap) => ({ altOf: () => null, condition: () => cond, vouchers: () => ({ cap }), repairs: () => jobs });
+  ok(LV.noRepair({}, fk({ total: 4 }, [{ done: false, price: 20 }], 25)) === false, 'an open quick job: voucher');
+  ok(LV.noRepair({}, fk({ total: 4 }, [{ done: true, price: 20 }, { done: false, price: 90 }], 25)) === true, 'only big jobs left, or all done: flight');
+  ok(LV.noRepair({}, fk({ total: 0 }, [], 25)) === false, 'still loading (total 0): voucher');
+  ok(LV.noRepair({}, { altOf() { throw new Error('x'); } }) === false, 'an error is never a swap'); ok(LV.noRepair(null, null) === false, 'no home module: voucher'); }
+ok(/noRepair:LR\.noRepair\?LR\.noRepair\(career\(\)\):false/.test(c3), 'career3.js gainLevels passes noRepair');
+// ---- achievement XP stacking (ChatGPT 9 Dec): 150 / 300 / 600 XP (and a bigger 1200) at any level, several levels at once
+{ let bad = [], cases = 0;
+  for (let L0 = 1; L0 <= 60; L0++) [0, 40, 119].forEach(x0 => [150, 300, 600, 1200].forEach(gain => { if (L0 > 1 && x0 >= need(L0)) return; let lv = L0, xp = x0 + gain; while (xp >= need(lv) && lv < 100) { xp -= need(lv); lv++; } if (lv === L0) return; cases++;
+    [true, false].forEach(nr => { const o = { noCash: true, noRepair: nr }, b = LV.batch(L0, lv, 0, null, o), want = []; for (let L = L0 + 1; L <= lv; L++) want.push(L);
+      const have = b.moments.map(m => m.lv), ids = b.picks.ids, planned = b.moments.reduce((t, m) => t + m.picks.planned, 0), majors = b.moments.filter(m => m.present === 'major').length, ms = want.filter(L => L % 5 === 0).length;
+      if (have.join() !== want.join()) bad.push(['levels lost', L0, lv, have.join(), want.join()]);   // every level 2+ now has a reward, so none may be dropped
+      if (new Set(ids).size !== ids.length || ids.length !== planned) bad.push(['pick ids', L0, lv, ids.length, planned]);
+      if (majors > 1 || (ms > 0 && majors !== 1)) bad.push(['majors', L0, lv, majors, ms]);
+      if (b.moments.some(m => m.tier === 'major' && m.present !== 'major') !== (ms > 1)) bad.push(['demoted', L0, lv, ms]);
+      if (b.moments.some(m => m.present === 'medium' && (m.gold || m.skipAfterMs))) bad.push(['medium has gold', L0, lv]);
+      if (b.major !== (ms > 0)) bad.push(['major flag', L0, lv]); }); }));
+  ok(cases > 100 && bad.length === 0, 'stacking: every level gained gets exactly one moment, picks are unique and add up, one Major at most (later ones shown Medium)', { cases, bad: bad.slice(0, 5) });
+  // the worked example: a Legendary (600 XP) at level 1 with no XP: levels 2, 3, 4
+  const b = LV.batch(1, 4, 0, null, { noCash: true }); ok(b.moments.map(m => m.lv).join() === '2,3,4' && b.picks.count === 1 && !b.major, 'Legendary at Level 1: Levels 2, 3, 4 as one run (1 card pick, a flight drop, a working bee), no Major', b.moments.map(m => [m.lv, m.lines.map(l => l.k)]));
+  // across a Major with a quiet-level shirt: Level 4 to 7
+  const c4 = LV.batch(3, 7, 0, null, { noCash: true }); ok(c4.moments.map(m => m.lv + ':' + m.tier).join() === '4:medium,5:major,6:medium,7:medium' && c4.picks.count === 3 && c4.moments[2].lines[0].k === 'shirt', 'a Major (5) between a working bee (4), a quiet-level shirt (6) and a card pick (7): all four kept, pick run of 3', c4.moments.map(m => [m.lv, m.tier]));
+  // paid: the real 'got' for the same batch (what extras and career3 grant) keeps every line
+  const got = [{ lv: 4, k: 'voucher', v: 1 }, { lv: 5, k: 'shirt', v: '#0b3d2e' }, { lv: 5, k: 'pick', v: 2 }, { lv: 6, k: 'shirt', v: '#000000' }, { lv: 7, k: 'pick', v: 1 }], g = LV.batch(3, 7, 0, got, { noCash: true });
+  ok(g.moments.length === 4 && g.picks.count === 3 && g.moments[0].lines.length === 1 && g.moments[2].lines.length === 1, 'with what was paid, nothing earned is dropped', g.moments.map(m => [m.lv, m.lines.length])); }
 // ---- the sequences, before and after, through the real code
 const R = AUD.runs;
 ok(R.rough.before.worstDeadRun === 3 && R.typical.before.worstDeadRun === 1 && R.strong.before.worstDeadRun === 1, 'before: dead runs 3, 1, 1 (doc 142)', [R.rough.before.worstDeadRun, R.typical.before.worstDeadRun, R.strong.before.worstDeadRun]);
