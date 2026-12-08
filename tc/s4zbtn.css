@@ -290,3 +290,16 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+
+/* Taps round 2 (Quality second pass, 9 Dec): nothing tappable under 44px. Visual size stays, the hit grows. */
+#title.s4r .s4r-ib{width:44px;height:44px}
+#title #tlIn,#title.s4r #tlAuth a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;box-sizing:border-box}
+#rbApp .nhg button,#rbApp .sl button,#rbApp .s4hs-sh .nhg button,#rbApp .s4hs-sh .sl button{min-height:44px}
+#rbApp .s4p-mini{min-height:44px}
+#friends #btnFriendsBack,#btnFriendsBack{min-width:44px;min-height:44px}
+#credits a,#credits .cr-x,#btnCreditsClose{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+#btnTSound,#btnTCaller{min-width:44px;min-height:44px}
+#rbApp .sl button,#rbApp .sl>*{min-height:44px!important;height:auto}
+#rbApp .s4hs-sh .sl button{height:44px!important}
+#btnFriendsBack{min-width:44px!important;width:auto!important;padding-inline:12px!important}
+#lsSkip{min-height:44px!important;min-width:56px}
