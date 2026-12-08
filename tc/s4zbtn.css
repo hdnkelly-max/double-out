@@ -298,3 +298,27 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp.s4rs .s4rs-scr .rbw-bar i em{background:#8d9097}
 #rbApp.s4rs .s4rs-scr .rbw-bar i em.rbw-gain{background:#fff;opacity:1}
 #rbApp.s4rs .s4rs-scr .rbw-left{display:block;font:700 12px/1.2 Inter,system-ui,sans-serif;font-style:normal;color:#b5b5bc;letter-spacing:0;text-transform:none}
+
+/* Result screen, short phones (ChatGPT HOLD 9 Dec): under 700px tall the sticky Continue sat on top of the prize and XP block. The hero and rows tighten so the whole
+   screen fits above the button, and what can't fit scrolls with room reserved above it. XP text is 12px or more everywhere; the Continue glow is softer. */
+#rbApp.s4rs .s4rs-scr .rbw-rw small,#rbApp.s4rs .s4rs-scr .rbw-t small{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-left{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 4px 12px rgba(225,38,45,.18)}
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:linear-gradient(180deg,rgba(10,11,14,0),var(--q-bg) 22%)}
+@media (max-height:699px){
+ #rbApp.s4rs .s4rs-scr{gap:6px}
+ #rbApp.s4rs .s4rs-scr .rbw-hero{min-height:0;padding-top:calc(env(safe-area-inset-top,0px) + 6px);margin-bottom:0}
+ #rbApp.s4rs .s4rs-scr .rbw-res{font-size:68px;margin:2px 0 -4px -2px}
+ #rbApp.s4rs .s4rs-r{min-height:40px}
+ #rbApp.s4rs .s4rs-nm{padding:3px 0}
+ #rbApp.s4rs .s4rs-nm b{font-size:19px}
+ #rbApp.s4rs .s4rs-n{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-t{padding:7px 12px 6px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-t b{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw>div{padding:8px 14px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw b{font-size:30px!important}
+ #rbApp.s4rs .s4rs-scr .rbw-bar i{height:5px}
+ #rbApp.s4rs .s4rs-scr .rbw-pin{padding-top:8px}
+ #rbApp.s4rs .s4rs-scr .rbw-go{min-height:52px;padding:6px 12px}
+ #rbApp.s4rs .s4rs-scr{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}

@@ -40,7 +40,7 @@
     // stat cells: the number first, the label under it, NONE when there's nothing
     sc.querySelectorAll('.rbw-t').forEach(t => { const b = t.querySelector('b'), sm = t.querySelector('small'); if (!b || !sm) return;
       const best = sm.querySelector('i'); if (best) { best.remove(); b.insertAdjacentHTML('beforeend', '<i class="s4rs-pb">Best</i>'); }
-      if (/^[–-]?$/.test(b.textContent.trim())) { b.textContent = 'None'; t.classList.add('s4rs-none'); }
+      if (/^[–-]?$/.test(b.textContent.trim())) { b.textContent = '–'; t.classList.add('s4rs-none'); }
       t.appendChild(sm); });
     // rewards: one figure per cell; the level goes in the XP label (the bar lives on the level-up screen)
     const xpB = sc.querySelector('#rbRXp'), xpS = xpB && xpB.parentNode.querySelector('small');
