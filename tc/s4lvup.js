@@ -94,7 +94,19 @@
   /* 8 Dec, reward hierarchy (exp-rw-queue): one celebration on screen at a time, and two Majors never back to back. A level card waits while a promotion sheet or another level card is up, then waits a further 3 s after a promotion closes. */
   let _lastMajor = 0;
   const _busy = () => { const pr = document.querySelector('.s5promo'); if (pr && pr.getClientRects().length) { _lastMajor = Date.now(); return true; } return !!document.getElementById('s4Lvl') || (Date.now() - _lastMajor < 3000 && _lastMajor > 0); };
+  /* ?rwdir=1 (doc 143 step 2): the reward director replaces _busy / _lastMajor. Same behaviour as v6.25: the card waits for a promotion sheet or another card, then 3 s after it
+     REALLY closes. The promotion sheet is watched, not driven: it keeps its own timing and the game's own button. */
+  let _rq = null, _rqOn = false, _ph = null, _pw = null, _seq = 0;
+  const _promoTick = () => { try { const D = window.TOPS_RWDIR, pr = document.querySelector('.s5promo'), up = !!(pr && pr.getClientRects().length);
+    if (up && !_ph) { _ph = D.request({ id: 'promo' + (++_seq), kind: 'promotion' }); } else if (!up && _ph) { _ph.end(); _ph = null; } } catch (e) {} };
+  const _promoWatch = () => { _promoTick(); if (_pw) return; _pw = setInterval(_promoTick, 100); };
   function show(from, v, _try) {
+    const D = window.TOPS_RWDIR;
+    if (D && D.live()) {
+      _promoWatch();
+      if (!_rq) { _rqOn = false; _rq = D.request({ id: 'lv' + (++_seq), kind: 'milestoneLevel' }); _rq.onStart(() => { _rqOn = true; }); }
+      if ((!_rqOn || document.getElementById('s4Lvl')) && (_try || 0) < 120) { setTimeout(() => show(from, v, (_try || 0) + 1), 150); return; }
+    } else
     if ((_try || 0) < 40 && _busy()) { setTimeout(() => show(from, v, (_try || 0) + 1), 400); return; } _lastMajor = Date.now();
     const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
     const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
@@ -141,7 +153,7 @@
     const claimAll = () => { const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i), RM() ? 0 : j * 160)); };
     // tap before the cards are dealt: jump to the end (dealt, face down, ready to claim)
     const end = () => { if (el.classList.contains('skip')) return; el.classList.add('skip', 'full', 'slam', 'burst', 'chase'); timers.forEach(clearTimeout); num.textContent = String(lv); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; } el.style.setProperty('--glow', '1'); el.querySelectorAll('.lv-tile').forEach(b => b.classList.add('in')); LOG('s4_lvup_skip', {}); };
-    const close = why => { timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
+    const close = why => { timers.forEach(clearTimeout); try { if (_rq) { _rq.end(why === 'skip'); _rq = null; _rqOn = false; } } catch (e) {} el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
     el.addEventListener('click', ev => { ev.stopPropagation(); const tl = ev.target.closest('.lv-tile'), g2 = ev.target.closest('.lv-go');
       if (!el.classList.contains('chase')) { end(); return; }
       if (g2) { if (claimed() < T.length) claimAll(); else close('continue'); return; }

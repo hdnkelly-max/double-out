@@ -33,7 +33,7 @@
     list = list.filter((e) => !e.gone && !(e.endedAt != null && t - e.endedAt > 6000) && !(e.plan && t - e.plan.endMs > 9000));
   }
   function fire(e) { if (!e.cb || e.fired) return; e.fired = true; const m = e.moment; try { e.cb({ tier: m.tier, durationMs: m.durationMs, art: m.art, motion: m.motion, variant: m.variant || null, skipAfterMs: m.skipAfterMs, beat: m.beat, gold: m.gold }); } catch (x) {} }
-  function ensureTick() { if (!iv) iv = setInterval(tick, 250); }
+  function ensureTick() { if (!iv) iv = setInterval(tick, 100); }
   function request(o) {
     const handle = { onStart() { return handle; }, onEvict() { return handle; }, end() {}, cancel() {}, live: false };
     if (!live() || !o || !o.kind) return handle;
