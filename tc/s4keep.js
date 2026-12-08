@@ -11,7 +11,7 @@
   const vis = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   const ctx = () => { let nightOver = false, cid = null; try { const c = career(); nightOver = !(c && c.circuit && c.circuit.live); cid = c && (c.created || c.cid || c.id) ? String(c.created || c.cid || c.id).replace(/[^A-Za-z0-9_:.-]/g, '').slice(0, 40) || null : null; } catch (e) {}
     const r = $('result'), t = $('title'), up = vis($('rbApp')) && vis($('c3Go')) && !(r && !r.hidden) && !(t && !t.hidden);
-    const over = !!($('s4Lvl') || $('s4intro') || $('s4Keep') || document.querySelector('.s4rs.on,#login:not([hidden])'));
+    const over = !!($('s4Lvl') || $('s4intro') || $('s4Keep') || document.querySelector('.s4rs.on,#login:not([hidden]),.tc-sheet:not(.out),#s4tcw,#s4tc'));   /* any open Cards sheet (welcome, intro, picks) counts: the pill and card never stack on it */
     return { guest: guest(), nightOver, matches: matches(), cid, screen: up ? 'hub' : 'other', inMatch: /\blk-match\b/.test(document.body.className), overlay: over }; };
   const st = () => { try { return SN().restore(save.guestNudge); } catch (e) { return null; } };
   const put = (ev) => { try { save.guestNudge = SN().record(save.guestNudge, Object.assign({ matches: matches() }, ev)); persist(); } catch (e) {} };
