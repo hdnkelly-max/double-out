@@ -46,6 +46,19 @@ Object.keys(R.ART).forEach(tier => Object.keys(R.ART[tier]).forEach(k => { const
   const noMed = R.schedule([{ at: 0, moment: tr }, { at: 50, moment: mk('m180', { first: true }) }]); if (noMed[1].startMs < noMed[0].endMs) f.push('a Medium never overlaps a Major'); }
 { const base = R.forMoment('m180', { first: false }), still = R.forMoment('m180', { first: false, reduced: true }); if (still.durationMs > base.durationMs) f.push('reduced motion must not make a short moment longer'); if (R.forMoment('visit100', { reduced: true }).blocks !== 'none') f.push('reduced motion keeps Micro non-blocking'); if (R.forMoment('trophy', { reduced: true }).durationMs !== 2000) f.push('a long moment becomes a 2 s still card'); }
 { const clean = R.forMoment('m180', { first: true }), noisy = R.forMoment('m180', { first: true, tier: 'major', gold: true, durationMs: 99999, career: 9, level: 99, wealth: 1e9, equipped: ['x'], bought: true }); if (JSON.stringify(clean) !== JSON.stringify(noisy)) f.push('ctx whitelist: unknown inputs (tier, gold, wealth, equipment, career) must be ignored'); }
+// 8c. doc 143 step 4 (Producer 9 Dec): NEW BEST (Micro stamp) and RIVAL BEATEN (Medium) are moment ids, so the coordinator can queue them
+{ const nb = R.forMoment('newBest'), rb = R.forMoment('rivalBeaten'), tr = R.forMoment('trophy'), md = R.forMoment('m180', { first: true });
+  if (!nb || nb.tier !== 'micro' || nb.gold || nb.blocks !== 'none' || nb.matchPause || nb.durationMs > 900) f.push('newBest is a Micro stamp: no gold, never blocks, under 0.9 s', nb);
+  if (!rb || rb.tier !== 'medium' || rb.gold || rb.blocks !== 'board' || rb.matchPause || rb.durationMs < 2000 || rb.durationMs > 2800 || rb.skipAfterMs !== 0) f.push('rivalBeaten is a Medium plate: no gold, 2 to 2.8 s, no match pause', rb);
+  if (!nb.art.toast || !rb.art.plateBlank && !rb.art.plate180) f.push('both use Director art that exists');
+  const mid = R.schedule([{ at: 0, moment: tr }, { at: 100, moment: nb }, { at: 200, moment: rb }]);
+  if (mid[1].startMs !== 100 || mid[1].dropped) f.push('NEW BEST never waits for a Major');
+  if (mid[2].startMs < mid[0].endMs) f.push('RIVAL BEATEN never overlaps a Major');
+  const chain = R.schedule([{ at: 0, id: 'best', moment: nb }, { at: 0, id: 'rival', moment: rb }, { at: 0, id: 'lvl', moment: md }]);
+  if (chain[0].startMs !== 0 || chain[1].startMs !== 0 || chain[2].startMs !== chain[1].endMs) f.push('stamp at once, then the Medium moments one at a time ' + JSON.stringify(chain.map(x => [x.startMs, x.endMs])));
+  const dup = R.schedule([{ at: 0, id: 'best:m1', moment: nb }, { at: 5, id: 'best:m1', moment: nb }]); if (dup.length !== 1) f.push('the same NEW BEST event twice is one');
+  const rich2 = Object.assign({ first: true }, { money: 1e9, bought: true, owned: ['x'], cash: 5, xp: 99 }); if (JSON.stringify(R.forMoment('newBest', rich2)) !== JSON.stringify(R.forMoment('newBest')) || JSON.stringify(R.forMoment('rivalBeaten', rich2)) !== JSON.stringify(R.forMoment('rivalBeaten'))) f.push('NO ADVANTAGE: the two new moments ignore money and purchases');
+  const rd = R.forMoment('rivalBeaten', { reduced: true }); if (rd.motion !== false || rd.durationMs > 2000 || rd.tier !== 'medium') f.push('reduced motion: still card, at most 2 s'); }
 // 9. pure: tables are not changed by calling it
 const s0 = JSON.stringify(R.TIERS); R.forMoment('trophy'); R.schedule([]); if (JSON.stringify(R.TIERS) !== s0) f.push('tables must not change');
 if (f.length) { console.log('s4-rwtiers FAIL\n- ' + f.join('\n- ')); process.exit(1); } console.log('s4-rwtiers PASS');
