@@ -303,3 +303,5 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .s4hs-sh .sl button{height:44px!important}
 #btnFriendsBack{min-width:44px!important;width:auto!important;padding-inline:12px!important}
 #lsSkip{min-height:44px!important;min-width:56px}
+/* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
+@media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
