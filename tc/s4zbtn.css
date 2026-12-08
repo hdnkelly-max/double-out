@@ -252,6 +252,6 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* exp-labels (8 Dec, ChatGPT): the Phone label sits above its ring so it never touches the character's head at the Tui shed. */
 #rbApp .s4hh-mk.s4hh-phone .tg{top:auto!important;bottom:calc(100% + 2px)!important;left:0!important;right:auto!important;transform:none!important}
 /* exp-matchscore (8 Dec, ChatGPT full-site ask): the score you are throwing at dominates the scoreboard; the other side and the dock chrome step back. */
-body.lk-match .pl.on .sc{font-size:76px!important;line-height:.9!important;letter-spacing:-.02em;color:#fff!important}
+body.lk-match .pl.on .sc{font-size:64px!important;line-height:.9!important;letter-spacing:-.02em;color:#fff!important}
 body.lk-match .pl:not(.on) .sc{font-size:36px!important;color:#a9adb6!important}
-@media (max-height:700px){body.lk-match .pl.on .sc{font-size:60px!important}body.lk-match .pl:not(.on) .sc{font-size:30px!important}}
+@media (max-height:700px){body.lk-match .pl.on .sc{font-size:54px!important}body.lk-match .pl:not(.on) .sc{font-size:30px!important}}
