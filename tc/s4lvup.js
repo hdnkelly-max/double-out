@@ -45,7 +45,9 @@
   if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
   function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
   const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star', pick: 'star', voucher: 'star', cos: 'star' };
-  function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
+  function tileFb(h) { try { const m = /class="sw" style="background:([^";]+)/.exec(h); return m ? String(h).replace('<span class="ri"', `<span class="ri" style="background:${m[1]}"`) : h; } catch (e) { return h; } }   /* a flat colour behind the picture: a tile is never blank */
+  function tileArt(r) { return tileFb(tileArt0(r)); }
+  function tileArt0(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
