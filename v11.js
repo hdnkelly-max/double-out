@@ -306,7 +306,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
 </style>
 <script>
 // v1.68 avatars: portraits drawn before your chosen character loaded were cached as the default bloke. Redraw once it's in.
-let __avN=0;setInterval(()=>{try{if(!window.__avPending||__avN>12)return;__avN++;window.__avPending=0;document.dispatchEvent(new Event('tops-avatars'));}catch(e){}},2500);
+let __avN=0,__avSeen=-1;setInterval(()=>{try{if(!window.__avPending||__avN>12)return;/* cold start 2: after two tries, only redraw when a character file has actually landed since the last one */if(__avN>=2&&(window.__avLanded||0)===__avSeen)return;__avSeen=window.__avLanded||0;__avN++;window.__avPending=0;document.dispatchEvent(new Event('tops-avatars'));}catch(e){}},2500);
 document.addEventListener('tops-avatars',()=>{try{if(typeof S!=='undefined'&&S&&!S.done)return;if(document.querySelector('#hub:not([hidden])')){const t=hubTab.cur;window.__hubSoft=1;/* #19: redraw the hub's portraits only: no teardown, figure or venue rebuild (they hadn't changed) */try{showHub();}finally{window.__hubSoft=0;}try{if(t)hubTab(t);}catch(e){}}else if(document.querySelector('#title:not([hidden])'))showTitle();}catch(e){}});
 </script>
 <script>

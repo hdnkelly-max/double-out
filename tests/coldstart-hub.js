@@ -1,0 +1,31 @@
+// ENG-COLDSTART 2: portrait refreshes do not re-poll the leaderboard; polls are shared and a failed one backs off 20 s; the refresh timer waits for a character file to land after two tries.
+// usage: node tests/coldstart-hub.js [dir]
+const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const http=require('http');
+const dir=path.resolve(process.argv[2]||path.resolve(__dirname,'..'));
+(async()=>{const f=[];const ok=(c,m,d)=>{if(!c)f.push(m+(d!==undefined?' '+JSON.stringify(d).slice(0,300):''));};
+ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
+ let log=[];const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);log.push(u);const fp=path.join(dir,u==='/'?'index.html':u);fs.readFile(fp,(e,d)=>{if(e){r.statusCode=404;return r.end();}r.setHeader('Content-Type',mime[path.extname(fp)]||'application/octet-stream');r.end(d);});});
+  await new Promise(x=>srv.listen(0,x));const base='http://127.0.0.1:'+srv.address().port+'/';
+ const b=await chromium.launch({args:['--use-gl=swiftshader']});
+ const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
+ let polls=0;await p.route(/supabase\.co/,r=>{if(/tops_players_s4/.test(r.request().url())){polls++;return r.fulfill({status:500,body:'x'});}r.abort();});
+ await p.route(/jsdelivr|googleapis|gstatic/,r=>r.abort());
+ await p.goto(base);await p.waitForTimeout(5000);
+ await p.evaluate(()=>{save.name=save.name||'Tester';if(!career())newCareer();showHub();});await p.waitForTimeout(1500);
+ const p0=polls;ok(p0>=1,'setup: opening the hub polls the board',p0);
+ await p.evaluate(()=>{for(let i=0;i<4;i++)document.dispatchEvent(new Event('tops-avatars'));});await p.waitForTimeout(1500);
+ ok(polls===p0,'1 four portrait refreshes made no new board poll',[p0,polls]);
+ await p.evaluate(()=>{LB.cache=null;});const q0=polls;
+ await p.evaluate(()=>Promise.all([lbFetch(),lbFetch(),lbFetch()]));await p.waitForTimeout(300);
+ ok(polls-q0<=1,'2 three calls at once make at most one request',polls-q0);
+ await p.evaluate(()=>lbFetch());await p.waitForTimeout(300);
+ ok(polls-q0<=1,'2 a failed poll is not repeated at once',polls-q0);
+ await p.evaluate(()=>renderBoard(true));await p.waitForTimeout(600);
+ ok(polls-q0>=1&&polls>p0,'3 Retry (forced) polls again',[q0,polls]);
+ await p.evaluate(()=>{window.__avCount=0;document.addEventListener('tops-avatars',()=>window.__avCount++);setInterval(()=>{window.__avPending=1;},400);});
+ await p.waitForTimeout(13000);
+ const n1=await p.evaluate(()=>window.__avCount);ok(n1>=2&&n1<=3,'5 with nothing landing it stops after two or three tries',n1);
+ await p.evaluate(()=>{window.__avLanded=(window.__avLanded||0)+1;});await p.waitForTimeout(3200);
+ const n2=await p.evaluate(()=>window.__avCount);ok(n2===n1+1,'5 a landed character file starts it again',[n1,n2]);
+ await b.close();srv.close();
+ if(f.length){console.log('FAIL');f.forEach(x=>console.log('- '+x));process.exit(1);}console.log('PASS: portrait refreshes do not re-poll the board; the timer waits for a landed file');})();
