@@ -1,0 +1,8 @@
+#s4Toasts{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 96px);display:flex;flex-direction:column;gap:6px}
+.s4tt{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:200px;max-width:min(320px,86vw);height:44px;padding:0 16px 0 20px;
+  background:#16201e url("s3/assets/reward/micro_toast.svg") left center/100% 100% no-repeat;color:#F4E6C8;
+  font:700 18px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;animation:s4ttin .2s ease-out both}
+.s4tt .v{font:inherit;color:#fff}
+.s4tt.out{opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
+@keyframes s4ttin{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.s4tt{animation:none}.s4tt.out{transform:none}}
