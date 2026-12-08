@@ -251,6 +251,9 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 @media (orientation:landscape) and (max-height:520px){body.lk-match .hr canvas{display:none!important}body.lk-match .hr small{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
 /* exp-labels (8 Dec, ChatGPT): the Phone label sits above its ring so it never touches the character's head at the Tui shed. */
 #rbApp .s4hh-mk.s4hh-phone .tg{top:auto!important;bottom:calc(100% + 2px)!important;left:0!important;right:auto!important;transform:none!important}
+/* exp-shopnames (8 Dec, Quality): dart names and brands wrap to two lines instead of ending in an ellipsis at 390 wide. */
+#rbApp.s4h .s4h-dn b,#rbApp.s4h .s4h-dn span{white-space:normal!important;overflow:hidden;text-overflow:clip!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+#rbApp.s4h .s4h-dn b{line-height:1.05!important}
 /* exp-labels2 (8 Dec, ChatGPT): the header profile button shows a chevron, so it reads as a button that opens the Locker. */
 #rbApp .rb-me{position:relative;padding-right:24px!important}
 #rbApp .rb-me::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-52%);font:600 22px/1 Inter,system-ui,sans-serif;color:#b4b7bf;pointer-events:none}
