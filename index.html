@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796749714204";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796751045327";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -13922,7 +13922,7 @@ function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=t
  else if(S.breathe)feelPadSet('breathe','Breathe…');
  else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
  else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:'Hold to pull');
- else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Aim on the board · then hold here':'Hold here to throw');}
+ else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Drag board to aim · Hold here to throw':'Hold here to throw');}
  if(PAV){if(paVerdT&&now>paVerdT){paVerdT=0;PAV.classList.remove('show');}else if(!paVerdT&&S.pulling&&S.over){if(PAV.textContent!=='Wide'){PAV.textContent='Wide';PAV.className='pa-verdict show wide';}}else if(!paVerdT&&PAV.classList.contains('wide')){PAV.className='pa-verdict';}}}
 function feelVerdictText(){const n=S&&S.perfStreak||0;return (S.lastTiming==='Perfect'&&n>=2)?'Perfect ×'+n:S.lastTiming+(S.lastTiming==='Flush'||S.lastTiming==='Perfect'?'':(S.lastArrow||''));}
 function feelAfterRelease(perf){S.perfStreak=perf?(S.perfStreak||0)+1:0;if(S.online&&S.fx){const h=S.fx.find(f=>f.hot&&!f.hotOn);if(h){if(perf)h.hotOn=1;else S.fx=S.fx.filter(f=>f!==h);}try{cardFxAfterDart();}catch(e){}}if(perf&&!window.TH_LEGACY)try{sfxPerfect(S.perfStreak-1);}catch(e){}if(S.perfStreak>=10&&!S.practice&&!S.drill)try{achUnlock('streak10');}catch(e){}S.pullSrc=null;if(PAV){PAV.textContent=feelVerdictText();PAV.className='pa-verdict show'+((S.lastTiming==='Late'||S.lastTiming==='Held')?' late':'');paVerdT=performance.now()+400;}}
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.40';
+window.TOPS_VER='6.41';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17990,7 +17990,7 @@ setTimeout(()=>idle(()=>{if(qGet().length)send([]);}),8000);
 {const b0=build;build=function(){const r=b0.apply(this,arguments);try{window.TOPS_LOG_PERF&&TOPS_LOG_PERF(r);}catch(e){}return r;};}/* v14 flight recorder keeps a summary of each row */
 window.TOPS_perf={flush(){send([]);},_eng9:()=>({due:!!(M&&M.cTry),cnt:!!(M&&M.cnt),at:M&&M.cnt?M.cnt.at:null,noPull:noPull(),why:noPull.why||null,vis:M?Math.round(M.vis):null}),bad:()=>+(localStorage.getItem(BAD_KEY)||0),_hold:rows=>{held=held.concat(rows||[]);},/* tests: a row held in memory during play */_car5:()=>({held:held.length,relPend:relPend.length,brkIn:brkUntil-Date.now(),playOk:playOk()}),kaTest(){const keep=KA;KA={u:'https://example.supabase.co',k:'k',t:'t'};try{keepalive([{sample_id:'ka-test'}]);}finally{KA=keep;}},fitTest(){const inc=[];for(let i=0;i<40;i++)inc.push({s:i,ph:'aim',f:250+i,cpu:12.3,cpu_prev:11.1,lat:40,au:1234,note:'x'.repeat(60)});return fit({ver:VER(),incidents:inc,mem:{now:{geo:1},start:{geo:1}},audio:{log:'y'.repeat(800)}});},get m(){return M;},bench,build:(p,s)=>M&&build(p,s),queue:qGet,send,dev,_hook:typeof V!=='undefined'&&!!V.frame};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>
 (function(){
 // ===== v14: flight recorder (Hayden via Overseer 08:01, 12 Nov; ChatGPT design 8.1 and code review 7.4 -> fixes below) =====
@@ -18213,7 +18213,7 @@ if(typeof V!=='undefined'&&V&&typeof V.frame==='function'){const vf2=V.frame;V.f
 if(typeof beginMatch==='function'){const bm2=beginMatch;beginMatch=function(){const r=bm2.apply(this,arguments);try{slowRun=0;slowFired=false;const t=now();hDue=[{w:'start',at:t+1000},{w:'5s',at:t+5000}];}catch(e){}return r;};}
 window.TOPS_LOG={log,events,slow:(it)=>slow(it),_car6:()=>({progLen,fails,thumbN,h1:!!h1,hDue:hDue.length,board:!!boardFace}),_health:()=>{hDue=[{w:'5s',at:0}];},_tick:t=>frameTick(t),res,row,retry,incident,upload,queue:qGet,_keep:keep,get dropped(){return dropped;},get failures(){return {n:failN,last:lastFail};},_brk:()=>({atBreak:atBreak.length,held:held.size,brkIn:brkUntil-Date.now(),inMatch,quiet:quiet(),pend:!!pendBuild}),_err:()=>({errUps,timer:!!errTimer,dirty,lastErrUp,inflight:inflight.size,q:qGet().map(r=>r.reason)}),sid:SID,page:PAGE};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>
 (function(){
 // ===== v15 · CAR-S (Overseer 07:16 / 07:20, 13 Nov): nobody loses a career to "Start a new career" =====
@@ -19336,9 +19336,10 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
     medium: { screen: 'board', durationMs: [2000, 2800], skipAfterMs: 0, blocks: 'board', gold: false, matchPause: false, room: 'flicker', lead: '#E02A2A', accent: '#F4E6C8', sound: 'stinger', haptic: 1 },
     major: { screen: 'full', durationMs: [5000, 9000], skipAfterMs: 2000, blocks: 'screen', gold: true, matchPause: true, room: 'dim', lead: '#E02A2A', accent: '#C9A24A', sound: 'fanfare', haptic: 3 }
   };
+  // newBest (a stamp on its own stat cell, result screen) and rivalBeaten (result screen, after NEW BEST) take a slot in the queue so the coordinator (doc 143 step 4) can count them; they were stamps outside it before.
   // moment -> tier (doc 26; where Experience's draft disagrees, Director's table wins: a ton checkout is Medium, not Micro)
-  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro',
-    m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium',
+  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro',
+    m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium', rivalBeaten: 'medium',
     promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
   const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
   const artOf = tier => { const o = {}; Object.keys(ART[tier]).forEach(k => { o[k] = { svg: DIR + ART[tier][k] + '.svg', png: asset(ART[tier][k], 1), png2: asset(ART[tier][k], 2), png3: asset(ART[tier][k], 3) }; }); return o; };
@@ -29971,7 +29972,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
     dbg: (() => { try { const Q = q(), me = CER.me, B = me && me.userData.B; return { me: me ? r2(me.position) : null, head: B && B.Head ? r2(B.Head.getWorldPosition(new T.Vector3())) : null, cam: r2(Q.camera.position), fov: +Q.camera.fov.toFixed(1), st: !!CER.stage, tr: CER.stage ? r2(CER.stage.trophy.getWorldPosition(new T.Vector3())) : null, act: CER.act ? CER.act.getClip().name + '@' + CER.act.time.toFixed(2) : null, hooked: !!(Q.renderer && Q.renderer.__s4), pyro: CER.pyro ? (() => { const Z = CER.pyro.geometry.attributes.size.array; let n = 0, i0 = -1; for (let i = 0; i < Z.length; i++) if (Z[i] > 0) { n++; if (i0 < 0) i0 = i; } return { n, k: Math.round(CER.pyro.material.uniforms.k.value), p0: i0 >= 0 ? Array.from(CER.pyro.geometry.attributes.position.array.slice(i0 * 3, i0 * 3 + 3)).map(x => +x.toFixed(2)) : null, inScene: !!CER.pyro.parent }; })() : null }; } catch (e) { return String(e.message); } })() } : { idle: true, last: API._last || null, stage: !!STAGE };
   API.wall = wall; API.skip = skip; API._cfg = LV; API._slot = SLOT; API._POSE = POSE;
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
 <script>// Music (Engine): the menus play the venue's own track. Six original tracks, one per venue, made in code (tools/music/gen.py,
 // ours outright): your Circuit level's venue first, then the other five in a fresh shuffle, round and round. Replaces Lee's
 // two-track menu loop (v09 stands down while TOPS_MUSIC is set). On for everyone; its own switch is tops_music ('0' = off:
@@ -39430,6 +39431,12 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   transform:rotate(-6deg) scale(2);opacity:0;transition:transform .32s cubic-bezier(.2,1.6,.4,1),opacity .15s}
 #rbApp .s4b-tag.in{transform:rotate(-6deg) scale(1);opacity:1}
 @media (prefers-reduced-motion:reduce){#rbApp .s4b-line,#rbApp .s4b-it,#rbApp .s4b-tag{transition:none}#rbApp .s4b-stamp{animation:none!important;transform:rotate(-12deg);opacity:1}}
+/* reward director (?rwdir=1): the model says no gold for NEW BEST. Neutral white stamp, the tag a white chip, the line a plain dark card. */
+#rbApp .s4b-line.rwd{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+#rbApp .s4b-line.rwd .s4b-stamp{border-color:#fff;color:#fff}
+#rbApp .s4b-cell.rwd .s4b-tag{background:#fff;color:#14161a;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#rbApp .s4b-line.rwd .s4b-it small{color:#aeb3bb}
+#rbApp .s4b-cell.rwd{box-shadow:0 0 0 1px rgba(255,255,255,.4) inset}
 </style>
 <script>/* S4 NEW BEST (Experience, behind ?s4=1). Dopamine map #3: beating yourself counts, even in a loss. On the result screen, after the
    prize has been paid into the bank (TOPS_S4CASH) and before the level-up (which waits for this), a gold NEW BEST stamp slams onto each
@@ -39474,17 +39481,34 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   }
 
   const ST = { on: false, pend: 0, seen: null, end: null };
-  function run(scr, list) {
+  const DONE = 's4best:done';
+  /* REWARD DIRECTOR step 4 (doc 143, behind ?rwdir=1): this surface asks TOPS_RWDIR for its slot (Career's moment id) before it draws, and frees it when it is really gone.
+     No gold under the flag (the model says gold:false). Flag off or director missing: exactly as before. Presentation only, nothing paid or saved. */
+  function viaDir(kind, scr, go) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, id: kind + '-' + Date.now(), group: 'result-' + kind }); } catch (e) { h = null; }
+    if (!h || !h.live) { go(false); return; }
+    let drawn = false, t0 = 0;
+    /* a drop (the model's same-group rule) must never swallow the stamp or stall the chain: if the slot has not come in 4 s, draw as today */
+    const fb = setTimeout(() => { if (drawn) return; drawn = true; try { h.cancel(); } catch (e) {} go(false); }, 4000);
+    h.onEvict(() => { try { ST.end && ST.end('evict'); } catch (e) {} });
+    h.onStart(p => { if (drawn) return; drawn = true; clearTimeout(fb);
+      if (!scr.isConnected) { h.cancel(); try { window.dispatchEvent(new CustomEvent(DONE, { detail: {} })); } catch (e) {} return; }
+      t0 = performance.now(); go(true);
+      try { LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!ST.on || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  function run(scr, list, rwd) {
     ST.on = true; let done = false; const timers = [];
     const show = list.slice(0, 2), more = list.length - show.length;
     // the line: NEW BEST and what, under the stat cells
-    const tiles = scr.querySelector('.rbw-tiles'), line = document.createElement('div'); line.className = 's4b-line'; line.setAttribute('role', 'status');
+    const tiles = scr.querySelector('.rbw-tiles'), line = document.createElement('div'); line.className = 's4b-line' + (rwd ? ' rwd' : ''); line.setAttribute('role', 'status');
     line.innerHTML = `<span class="s4b-stamp" aria-hidden="true">New best</span><span class="s4b-its">${show.map(x => `<span class="s4b-it"><b>${esc(x.t)} ${esc(x.v)}</b>${x.was ? `<small>was ${esc(x.was)}</small>` : ''}</span>`).join('')}${more > 0 ? `<span class="s4b-it more"><small>+${more} more</small></span>` : ''}</span>`;
     if (tiles) tiles.after(line); else { const rw = scr.querySelector('.rbw-rw'); if (rw) rw.before(line); else scr.prepend(line); }
     // the stamp on the cell it belongs to
     const cells = [...scr.querySelectorAll('.rbw-t')];
     // every best that has a cell gets its tag (the line lists the first two); the cell's own 'Best' chip (better than the opponent) steps aside
-    const stamps = list.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell');
+    const stamps = list.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell'); if (rwd) c.classList.add('rwd');
       c.querySelectorAll('.s4rs-pb').forEach(e => { e.hidden = true; });
       const st = document.createElement('i'); st.className = 's4b-tag'; st.textContent = 'New best'; st.setAttribute('aria-hidden', 'true'); c.appendChild(st); return st; });
     const finish = how => { if (done) return; done = true; timers.forEach(clearTimeout); line.classList.add('in', 'set'); line.querySelectorAll('.s4b-it').forEach(e => e.classList.add('in')); stamps.forEach(s => s && s.classList.add('in'));
@@ -39506,7 +39530,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     if (ST.on || ST.pend) return; const scr = app.querySelector('#rbMain .rb-scr'); if (!scr || scr === ST.seen || !scr.querySelector('.rbw-rw')) return;
     if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }   // money first
     ST.seen = scr; const list = found(gS(), M.b0); if (!list.length) return;
-    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) run(scr, list); else { try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: {} })); } catch (e) {} } }, 250);
+    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) { ST.pend = -1; viaDir('newBest', scr, rwd => { ST.pend = 0; run(scr, list, rwd); }); } else { try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: {} })); } catch (e) {} } }, 250);
   } catch (e) { console.warn('s4 best', e); } }
   const watch = () => { const app = $id('rbApp'); if (!app) return setTimeout(watch, 500);
     new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
@@ -39962,10 +39986,27 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
     return { opp: o, kind, lab: KIND[kind] || 'Rival', w: h.w, l: h.l, head: (HEAD[kind] || HEAD.emerging)(meName(), o) }; }
 
   const ST = { on: false, pend: 0, seen: null, end: null };
-  function run(scr, x) {
+  const DONE = 's4rival:done';
+  /* REWARD DIRECTOR step 4 (doc 143, behind ?rwdir=1): this surface asks TOPS_RWDIR for its slot (Career's moment id) before it draws, and frees it when it is really gone.
+     No gold under the flag (the model says gold:false). Flag off or director missing: exactly as before. Presentation only, nothing paid or saved. */
+  function viaDir(kind, scr, go) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, id: kind + '-' + Date.now(), group: 'result-' + kind }); } catch (e) { h = null; }
+    if (!h || !h.live) { go(false); return; }
+    let drawn = false, t0 = 0;
+    /* a drop (the model's same-group rule) must never swallow the stamp or stall the chain: if the slot has not come in 4 s, draw as today */
+    const fb = setTimeout(() => { if (drawn) return; drawn = true; try { h.cancel(); } catch (e) {} go(false); }, 4000);
+    h.onEvict(() => { try { ST.end && ST.end('evict'); } catch (e) {} });
+    h.onStart(p => { if (drawn) return; drawn = true; clearTimeout(fb);
+      if (!scr.isConnected) { h.cancel(); try { window.dispatchEvent(new CustomEvent(DONE, { detail: {} })); } catch (e) {} return; }
+      t0 = performance.now(); go(true);
+      try { LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!ST.on || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  function run(scr, x, rwd) {
     ST.on = true; let done = false; const timers = [];
     const lead = x.w > x.l ? `You lead ${x.w}–${x.l}` : x.w === x.l ? `Level at ${x.w}–${x.l}` : `${x.w}–${x.l}, closing in`;
-    const card = document.createElement('div'); card.className = 's4rv'; card.setAttribute('role', 'status');
+    const card = document.createElement('div'); card.className = 's4rv' + (rwd ? ' rwd' : ''); card.setAttribute('role', 'status');
     card.innerHTML = `<span class="s4rv-stamp" aria-hidden="true">Rival<br>beaten</span><span class="s4rv-tx"><small>${esc(x.lab)} · ${esc(x.opp)}</small><b>${esc(lead)}</b><em>Back Page: “${esc(x.head)}”</em></span>`;
     const anchor = scr.querySelector('.s4b-line') || scr.querySelector('.rbw-tiles') || scr.querySelector('.rbw-rw');
     if (anchor) anchor.after(card); else scr.prepend(card);
@@ -39987,7 +40028,7 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
     if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
     if (window.TOPS_S4BEST) { try { TOPS_S4BEST.check(); } catch (e) {} if (TOPS_S4BEST.active()) return; }   // money, then NEW BEST, then this
     ST.seen = scr; const x = what(gS()); if (!x) return;
-    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) run(scr, x); else try { window.dispatchEvent(new CustomEvent('s4rival:done', { detail: {} })); } catch (e) {} }, 200);
+    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) { ST.pend = -1; viaDir('rivalBeaten', scr, rwd => { ST.pend = 0; run(scr, x, rwd); }); } else try { window.dispatchEvent(new CustomEvent('s4rival:done', { detail: {} })); } catch (e) {} }, 200);
   } catch (e) { console.warn('s4 rival', e); } }
   const watch = () => { const app = $id('rbApp'); if (!app) return setTimeout(watch, 500);
     new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
@@ -41518,7 +41559,7 @@ html.s4 body.lk-phone.lk-match{background:#16171a}
 body.lk-phone .tc-wk-bars{display:none!important}
 
 /* 8 Dec (ChatGPT focus: throw control). While you hold, a one-line caption sits on the board edge (same slot as the first-run pills) and says what to do: let go when the ring is tightest, "Now" inside the release window, "Late" past it. The ring itself is the cue and stays; no timing bar. Timing and windows are untouched. */
-body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel,body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
 body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
 body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
 
@@ -41527,6 +41568,8 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+/* 9dec (ChatGPT 8/10): the first-throw hint sits in the lower practice pane over the hold target (the pull pad), never on the board's scoring area. One line, 360 wide fits. */
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 24px)!important;display:block!important;pointer-events:none!important;padding:6px 12px!important;min-height:0!important;font:800 12px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;white-space:nowrap!important;border-radius:12px!important;background:rgba(14,15,19,.82)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;text-shadow:none!important;z-index:31}
 
 /* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
 #rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
@@ -41603,4 +41646,6 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #lsSkip{min-height:44px!important;min-width:56px}
 /* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
 @media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
+/* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
+@media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
 </style>
