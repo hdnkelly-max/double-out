@@ -51,7 +51,7 @@
     const t = [];
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
       const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
-      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
+      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
     if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
     const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
@@ -101,7 +101,7 @@
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
     const el = document.createElement('div'); el.id = 's4Lvl'; el.className = 'v2' + (mile ? ' mile' : '') + (hero ? ' has-hero' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);
     const card = (t, i) => `<button type="button" class="lv-tile k-${t.k}${t.hero ? ' hero' : ''}${t.wide ? ' wide' : ''}" data-i="${i}" data-k="${t.k}"${t.pack ? ` data-pack="${esc(t.pack)}"` : ''} aria-label="${esc(t.lab + ': ' + t.n)}">
-        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b></span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
+        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b>${t.why ? `<em class="lv-why">${esc(t.why)}</em>` : ''}</span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
     el.innerHTML = `<div class="bgv"></div><div class="lv-rays" aria-hidden="true"></div>${mile ? '<div class="lv-frame" aria-hidden="true"></div>' : ''}
       <div class="lv-top">
         <div class="lv-bar" aria-hidden="true"><i style="width:${(p0 * 100).toFixed(1)}%"></i></div>
