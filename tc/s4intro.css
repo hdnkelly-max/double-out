@@ -38,3 +38,14 @@ html.s4in #intro{display:none!important}
 @media (max-width:370px){#s4Intro .ph{width:88px;height:88px}#s4Intro .nm{font-size:26px}#s4Intro .fm{font-size:24px}}
 @media (max-height:560px){#s4Intro .ph{width:64px;height:64px}#s4Intro .vs{padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){#s4Intro,#s4Intro .card{transition:none}#s4Intro.ready .go span{animation:none}}
+/* site review item 2 (8 Dec): a shorter versus card. Smaller portraits (face-first crop), format as a plain line not a boxed bar, tighter rhythm */
+#s4Intro .evn{padding-top:8px;font-size:28px}
+#s4Intro .vs{padding:10px 12px 6px}
+#s4Intro .ph{width:84px;height:84px;border-radius:50%}
+#s4Intro .ph img,#s4Intro .ph canvas{object-position:50% 14%}
+#s4Intro .nm{font-size:26px}#s4Intro .nm.long{font-size:23px}#s4Intro .nm.xl{font-size:20px}
+#s4Intro .v{margin-top:-26px}
+#s4Intro .fm{margin:0 12px;padding:2px 0 0;background:none;border:0;font-size:22px;color:#d9dce1;letter-spacing:.08em}
+#s4Intro .fact{margin-top:4px;font-size:13px;color:#9a9da5}
+#s4Intro .go{padding:10px 12px 12px}
+#s4Intro .go span{font-size:20px;padding:10px 26px 8px}

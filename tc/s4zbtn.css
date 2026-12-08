@@ -142,3 +142,76 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 #rbApp .s4hs-sh .hs-cmp button::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
 #rbApp .s4hs-sh.mini .hs-cmp button{min-height:44px}
+
+/* DESIGN TOKENS v2 (Experience, 8 Dec, site review item 1). One rule set across the site:
+   red = primary action and progression; gold = championships, rare rewards and prestige only; green = owned, equipped, ready, on, success;
+   white = secondary and selected; charcoal = inactive. 44px tap targets. Decorative gold outlines come off ordinary controls. */
+:root{--tk-red:#e2232a;--tk-gold:#f2c14e;--tk-green:#8fe3a0;--tk-white:#f4f4f5;--tk-off:#2a2d34;--tk-line:#484a50;--tk-tap:44px}
+/* walk-on confirm (green lime) is the primary action: red. Disabled reads charcoal, not a dim lime */
+#waDone{background:var(--tk-red)!important;color:#fff!important;min-height:var(--tk-tap)}
+#waDone:disabled{background:var(--tk-off)!important;color:#92959e!important;opacity:1}
+#waNone{min-height:var(--tk-tap)}
+/* welcome "Sign in" and the Binder help link: secondary white, not a gold outline */
+.s3-wel.s4w .s3-welk{border-color:var(--tk-line);color:var(--tk-white)}
+.tc-sheet.s4b3 .tc-whatbtn{color:var(--tk-white)}.tc-sheet.s4b3 .tc-whatbtn i{border-color:var(--tk-white);color:var(--tk-white)}
+/* five-tab nav: the selected tab is white with the red bar (gold was decoration) */
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--tk-white);background:#24262c}
+html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:var(--tk-red)}
+/* switches: ON is green */
+#rbMenuSheet .s4r-tg[aria-checked="true"] i{background:var(--tk-green)}
+/* progress bars are progression: red */
+#rbApp .s4p-goal .gb i,#rbApp .s4p.L6 .s4p-goal .gb i{background:var(--tk-red)}
+/* Customise selection and Current/New: white, not gold (prestige keeps gold) */
+#rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--tk-white);color:#17181c}
+#rbApp .s4hs-sh .sl button[aria-selected="true"],#rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{border-color:var(--tk-white);color:#fff}
+#rbApp .s4hs-sh .hs-tl.sel{border-color:var(--tk-white);box-shadow:0 0 0 1px var(--tk-white) inset}
+/* TOKEN SWEEP (8 Dec, site review item 1b): fewer borders, nested containers and badges. Surfaces separate by fill, not outline.
+   Circuit: the level card, the tab bar and the shortcut chips lose their outlines; the chip icon discs go; the "also on" cards lose their gold outline (gold = prestige only). */
+#rbApp .s4p-goal,#rbApp .s4p-seg{border-color:transparent;background:#14161a}
+#rbApp .s4p-seg button{border-color:transparent}
+#rbApp .s4p-sc button{border-color:transparent;background:#14161a}
+#rbApp .s4p-sc button .ic{background:none}
+#rbApp .s4p-mini{border-color:transparent}
+#rbApp .s4p-hero{border-color:transparent}
+#rbApp .s4p-mini,#rbApp .s4p-hero{box-shadow:none!important;outline:0}
+#rbApp .s4p-sc button .ic{background:transparent!important;box-shadow:none!important}
+#rbApp .s4p-mini,#rbApp .s4p-hero,#rbApp .s4p-goal,#rbApp .s4p-seg,#rbApp .s4p-sc button{border-color:transparent!important}
+/* TOKEN SWEEP part 2 (8 Dec): Shop and Locker. Cards separate by fill, the selected dart keeps its white outline, "Looks only" is plain text, Next unlock loses the gold box (gold = prestige) */
+#rbApp .rb-seg,#rbApp .rb-card,#rbApp .s4h-shero,#rbApp .s4h-dcard,#rbApp .s4h-lhero{border-color:transparent!important}
+#rbApp .rb-th.rb-lk{border-color:transparent!important}
+#rbApp .s4h-lo{border-color:transparent!important;background:none!important;padding-left:0!important;color:#92959e!important}
+#rbApp .s4h-nx{border-color:transparent!important;background:#1b1d22!important}
+#rbApp .s4h-nx>:first-child,#rbApp .s4h-nx small:first-child{color:#b9bbc2!important}
+
+/* exp-entries2: three Circuit shortcuts now (Practice lives on title and home) */
+#rbApp .s4p-sc{grid-template-columns:repeat(3,1fr)}
+
+/* exp-sweep2 (8 Dec): Money and Customise token pass. Fewer boxes inside boxes, gold only for prestige, fewer all-caps labels. */
+#rbApp.s4h .s4h-sp span{background:none!important;border:0!important;padding:4px 2px!important}
+#rbApp.s4h .s4h-sp small,#rbApp.s4h .s4h-bank .s4h-k,#rbApp.s4h .s4h-io .s4h-k{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important;font-weight:600!important}
+#rbApp.s4h .s4h-io .s4h-iohd+*{border-color:transparent}
+#rbApp.s4h .s4h-book{background:var(--tk-red,#e0222b)!important;color:#fff!important;border:0!important;min-height:48px}
+#rbApp.s4h .s4h-hist{border-color:transparent!important;background:rgba(255,255,255,.07)!important}
+#rbApp .s4hs-sh .hs-ln .pv{background:none!important;color:#a3a6ad!important;padding:0!important;letter-spacing:.04em!important;text-transform:none!important;font-size:12px!important}
+#rbApp.s4h .s4h-net span{background:none!important;border:0!important;padding:2px 4px!important}
+#rbApp.s4h .s4h-net small{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important;font-weight:600!important}
+#rbApp.s4h .s4h-empty>b{text-transform:none!important;font:600 18px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important}
+#rbApp .s4hs-sh .hs-tl.sel>*:last-child:not(.nm){color:#fff!important}
+/* exp-logo (8 Dec): TOPS logo v2. Mark in the header at 36 to 44px, wordmark on title and sign-in. No recolour, no effects. */
+.wm .wm-img,.hx-wm .wm-img{filter:none!important}
+.hx-wm .wm-img,.wm .wm-img{height:40px!important;width:auto!important}
+.lgn-wm .wm-img{height:auto!important;width:min(200px,56vw)!important}
+/* NAV (8 Dec, site review item 4): the bank balance is the way into Money. 44px, a chevron says it opens */
+#rbApp .rb-bank{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+#rbApp .rb-bank::after{content:"\203A";font:700 18px/1 Inter,system-ui,sans-serif;color:#92959e}
+/* empty states (8 Dec, site review item 4): say what to do, not "Nobody yet" four times */
+#rbApp .s4l-empty{padding:14px 14px 6px}#rbApp .s4l-empty>b{display:block;font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f4f4f5}
+#rbApp .s4l-empty>p{margin:6px 0 10px;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#b9bbc2}
+
+/* exp-ui-release P1 fixes (ChatGPT 8.7): green owned chips, category scroll affordance, no outlined Customise header */
+#rbApp .rb-chip.rb-ok{background:rgba(63,185,110,.2)!important;color:#8fe3a0!important;border:0!important}
+#rbApp .s4hs-sh:focus{outline:none}
+#rbApp .s4hs-sh .gp.one{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);padding-right:36px}
+/* P2: secondary text in Shop and Locker one step lighter */
+#rbApp .rb-card small,#rbApp .s4h-dcard small,#rbApp .rb-sub{color:#b4b7bf!important}
+#rbApp .rb-eqok,#rbApp .rb-th small:has(.rb-eqok){color:#8fe3a0!important}

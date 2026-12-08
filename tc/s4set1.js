@@ -48,7 +48,7 @@
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
     sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
-    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Have a throw', 'Practice and drills'] };
+    const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Practice', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
       if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
     /* doc 18: the footer splits the account line (who you are) from the links (How to throw, Sign out with a confirm tap, Credits) */

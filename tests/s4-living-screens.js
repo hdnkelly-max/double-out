@@ -81,7 +81,7 @@ const HIST = [{ who: 'David Fraser', season: 2, tier: 6, title: 'World Champions
     out.wide390 = await wide(p); if (out.wide390) fail.push('390: sideways scroll');
     await click(p, '#rbApp .s4l-pane [data-s4lback]'); await click(p, '#rbApp .s4l-pane [data-s4lback]');
     // tab change closes the pane
-    await click(p, '#rbMain [data-s4l="rivals"]'); await p.evaluate(() => { const t = document.querySelector('#rbTabs [data-t="money"]'); t && t.click(); }); await p.waitForTimeout(500);
+    await click(p, '#rbMain [data-s4l="rivals"]'); await p.evaluate(() => { const t = document.querySelector('#rbBank'); t && t.click(); }); await p.waitForTimeout(500);
     if (await p.evaluate(() => { const x = document.querySelector('#rbApp .s4l-pane'); return x && !x.hidden; })) fail.push('another tab closes the pane');
     await p.evaluate(() => { const t = document.querySelector('#rbTabs [data-t="circuit"]'); t && t.click(); }); await p.waitForTimeout(400);
     // 6 walk-on: prepared on the hub while the match is booked, once per match (the sledge rotates and is saved then, never at page exit)
