@@ -279,3 +279,8 @@ body.lk-phone.s4m #s4bug{left:0!important;right:0!important;bottom:0!important;b
 html.s4 body.lk-phone.lk-match{background:#16171a}
 /* 8 Dec: no cinematic black bars on the phone walk-on (read as a letterbox bug on Hayden's iPhone); the scene runs edge to edge */
 body.lk-phone .tc-wk-bars{display:none!important}
+
+/* 8 Dec (ChatGPT focus: throw control). While you hold, a one-line caption sits on the board edge (same slot as the first-run pills) and says what to do: let go when the ring is tightest, "Now" inside the release window, "Late" past it. The ring itself is the cue and stays; no timing bar. Timing and windows are untouched. */
+body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
+body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
+body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
