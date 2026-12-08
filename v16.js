@@ -192,4 +192,20 @@ if(flag&&Date.now()-flag.t<120000){
    if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
 }
 })();
+
+/* time to first throw (Engine, 9 Dec): how long a player takes from opening the game, and from the match going live, to their first dart. Telemetry only (TOPS_LOG
+   ttft_match / ttft). open_s counts from the first page of this tab session (it survives the fresh-page reloads between matches); match_s from the match going live. */
+;(function(){try{
+ const t0=Math.round(performance.timeOrigin||0)||Date.now();let tab=0;try{tab=+sessionStorage.getItem('tops_open_t')||0;if(!tab){tab=t0;sessionStorage.setItem('tops_open_t',''+tab);}}catch(e){tab=t0;}/* from the navigation start (a slow load ran 40+ s before this script did, and open_s read short by that) */
+ const L=(k,d)=>{try{window.TOPS_LOG&&TOPS_LOG.log(k,d);}catch(e){}};const r1=ms=>Math.round(ms/100)/10;
+ let mAt=0,d0=0,nM=0;const list=[];window.TOPS_TTFT={list,last:()=>list[list.length-1]||null};
+ setInterval(()=>{try{
+  if(typeof S==='undefined'||!S||typeof save==='undefined'||!save)return;
+  const now=Date.now();
+  if(S.done){mAt=0;return;}
+  const mode=S.drill?'drill':S.practice?'practice':(S.opts&&S.opts.mode)||'match',tier=S.opts?S.opts.tier:null;
+  if(!mAt){mAt=now;d0=save.darts|0;nM++;L('ttft_match',{open_s:r1(now-tab),page_s:r1(performance.now()),mode,tier,n:nM});return;}
+  if((save.darts|0)>d0){const e={open_s:r1(now-tab),match_s:r1(now-mAt),page_s:r1(performance.now()),mode,tier,n:nM,first:nM===1};list.push(e);L('ttft',e);mAt=-1;d0=1e12;}
+ }catch(e){}},250);
+}catch(e){}})();
 </script>
