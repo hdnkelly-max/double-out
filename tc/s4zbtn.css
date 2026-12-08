@@ -348,3 +348,7 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:0 -1px 0 var(--q-line)!important}
 #s4Lvl .ri img[src*="assets/ui/ic_"]{filter:brightness(3.4) contrast(.95)}
 #s4Lvl .lv-tile:not(.hero):not(.wide) .lv-ok{top:5px;right:5px;font-size:8px;padding:3px 5px;letter-spacing:.1em}
+/* 9dec claimed2: no player figure (no hero shot) means no empty stage between the heading and the tiles; the tile art keeps a flat colour behind it */
+#s4Lvl:not(.has-hero) .lv-stage{flex:0 0 18px;margin-top:0}
+#s4Lvl .lv-tile .ri,#s4Lvl .lv-next .ri{background-clip:padding-box}
+#s4Lvl.v2:not(.has-hero){justify-content:center;gap:14px}
