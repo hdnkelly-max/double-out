@@ -194,7 +194,7 @@ if(flag&&Date.now()-flag.t<120000){
 /* time to first throw (Engine, 9 Dec): how long a player takes from opening the game, and from the match going live, to their first dart. Telemetry only (TOPS_LOG
    ttft_match / ttft). open_s counts from the first page of this tab session (it survives the fresh-page reloads between matches); match_s from the match going live. */
 ;(function(){try{
- let tab=0;try{tab=+sessionStorage.getItem('tops_open_t')||0;if(!tab){tab=Date.now();sessionStorage.setItem('tops_open_t',''+tab);}}catch(e){tab=Date.now();}
+ const t0=Math.round(performance.timeOrigin||0)||Date.now();let tab=0;try{tab=+sessionStorage.getItem('tops_open_t')||0;if(!tab){tab=t0;sessionStorage.setItem('tops_open_t',''+tab);}}catch(e){tab=t0;}/* from the navigation start (a slow load ran 40+ s before this script did, and open_s read short by that) */
  const L=(k,d)=>{try{window.TOPS_LOG&&TOPS_LOG.log(k,d);}catch(e){}};const r1=ms=>Math.round(ms/100)/10;
  let mAt=0,d0=0,nM=0;const list=[];window.TOPS_TTFT={list,last:()=>list[list.length-1]||null};
  setInterval(()=>{try{
