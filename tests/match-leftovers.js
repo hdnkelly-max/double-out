@@ -9,7 +9,7 @@ await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());const pe=
 await p.addInitScript(()=>{window.__IV=new Map();const si=setInterval,ci=clearInterval;window.setInterval=function(f,ms){const id=si.apply(this,arguments);const st=(new Error().stack||'').split('\n').slice(2,4).map(l=>l.trim().replace(/^at /,'').replace(/file:\/\/[^ )]*index\.html/,'L')).join(' < ');__IV.set(id,{ms,st,src:String(f).slice(0,70)});return id;};window.clearInterval=function(id){__IV.delete(id);return ci.apply(this,arguments);};
  const st=setTimeout;window.setTimeout=(f,ms,...a)=>st(f,Math.max(0,(ms||0)*0.3),...a);});
 await p.goto('file://'+dir+'/index.html');
-await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:300000});
+await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&typeof V!=='undefined',null,{timeout:60000});
 await p.evaluate(()=>{V._qa.renderer.render=function(){};save.authSeen=true;save.name='Hayden';save.lessonDone=true;$('login').hidden=true;newCareer();save.tcIntro=1;save.tcWelcomed=1;showHub();});
 const click=sel=>p.evaluate(sel=>{const e=document.querySelector(sel);if(e&&e.getClientRects().length&&!e.disabled){e.click();return true;}return false;},sel);
 const ev=(f,a)=>p.evaluate(f,a);
