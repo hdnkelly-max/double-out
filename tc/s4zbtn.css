@@ -256,3 +256,11 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp .rb-me::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-52%);font:600 22px/1 Inter,system-ui,sans-serif;color:#b4b7bf;pointer-events:none}
 /* exp-labels2: Mates tiles, the price fits on the title line */
 #rbApp .rb-tile .rb-t1{white-space:normal!important;line-height:1.1}
+/* exp-matchscore (8 Dec, ChatGPT full-site ask): the score you are throwing at dominates the scoreboard; the other side and the dock chrome step back. */
+body.lk-match .pl.on .sc{font-size:64px!important;line-height:.9!important;letter-spacing:-.02em;color:#fff!important}
+body.lk-match .pl:not(.on) .sc{font-size:36px!important;color:#a9adb6!important}
+@media (max-height:700px){body.lk-match .pl.on .sc{font-size:54px!important}body.lk-match .pl:not(.on) .sc{font-size:30px!important}}
+/* exp-matchscore (ChatGPT 9/10): the small Avg label under the big score is hidden outright, and the other side's stats centre against the larger score. */
+body.lk-match .pl.on .av{display:none!important}
+body.lk-match .pl{align-items:center!important}
+body.lk-match .pl .sc{text-align:left}
