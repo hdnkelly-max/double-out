@@ -4165,7 +4165,11 @@ const DRILLS=[
   line:'30 darts at one target. Only the release is marked.',
   how:'Scored on median timing error in milliseconds. Lower is better.',feed:'Feeds Consistency. Shows whether you let go early or late.',
   target:()=>'T20',fmt:v=>Math.round(v)+' ms',perf:v=>1-v/150},
- {id:'clock',n:'Round the clock',kick:'Accuracy',soon:true,line:'1 to 20 in order. Fewest darts wins.'},
+ {id:'clock',n:'Round the clock',attr:'sc',kick:'Accuracy',darts:90,hi:false,dartsTxt:'Up to 90',dartsSub:'ends at 20',
+  line:'1 to 20 in order. Fewest darts wins.',
+  how:'Hit any part of each number, in order. Scored on darts used. Lower is better.',feed:'Feeds Scoring. Shows the number that costs you darts.',
+  target:()=>{const D=S&&S.drill;return 'S'+((D&&D.cur)||1);},
+  fmt:v=>v>90?(20-(v-90))+' of 20':v+' darts',perf:v=>(90-v)/60},
  {id:'builder',n:'Checkout builder',attr:'fi',kick:'Finishing',darts:30,hi:true,
   line:'Ten finishes, three darts each, easy to hard. Hit the double to check out. 170 is the last one.',
   how:'Scored on finishes out of 10.',feed:'Feeds Finishing. Shows the finish that stops you.',
@@ -4179,17 +4183,22 @@ function drillTarget(){const D=S.drill;return drillDef(D.id).target(Math.min(D.n
 function drillAttrName(d){return ATTRS.find(a=>a.id===d.attr).n;}
 function startDrill(id){const d=drillDef(id);const c=career();if(!d||d.soon||!c||c.run)return;const rewarded=drillRewardOpen(c);
  beginMatch({mode:'career',tier:c.tier,p0:save.name||'You',oppName:'Drill',oppAvg:0,legs:1,purse:0,practice:true,start:5001});
- S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded,rewarded};if(id==='builder'){S.drill.vi=0;S.drill.vd=0;S.drill.rem=BUILDER_LADDER[0];S.drill.chk=0;S.drill.vis=[];}
+ S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded,rewarded};if(id==='builder'){S.drill.vi=0;S.drill.vd=0;S.drill.rem=BUILDER_LADDER[0];S.drill.chk=0;S.drill.vis=[];}if(id==='clock'){S.drill.cur=1;S.drill.hit=0;S.drill.fin=false;S.drill.per=Array(21).fill(0);}
  $('eventTier').textContent='Drill';$('eventName').textContent=d.n;$('introStakes').textContent=rewarded?d.n+' · rewarded drill this week':d.n+' · retry, best kept, no XP';drillBar();}
 function drillLive(D){const d=drillDef(D.id);const n=D.darts.length;if(!n)return '';
  if(D.id==='doubles')return D.darts.filter(x=>x.l===x.t).length+' hits';
  if(D.id==='builder')return D.chk+' of '+Math.min(10,D.vi)+' out';
+ if(D.id==='clock')return Math.round(D.hit/n*100)+'% hit';
  if(D.id==='scoring')return (D.darts.reduce((a,x)=>a+x.v,0)/n*3).toFixed(1)+' avg';
  const e=D.darts.filter(x=>x.tm<-.03).length,l=D.darts.filter(x=>x.tm>.03).length;return `${n-e-l} flush · ${e} early · ${l} late`;}
-function drillBar(){const el=$('drillBar');if(!el)return;if(!S||!S.drill){el.hidden=true;return;}const D=S.drill,d=drillDef(D.id);el.hidden=false;const done=D.n>=D.max;
- el.innerHTML=D.id==='builder'?`<b>${d.n}</b><span>${done?'Done':'Finish '+(D.vi+1)+' of 10 · '+D.rem+' left'}</span><span>Target <i>${drillTarget()}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`:`<b>${d.n}</b><span>${done?'Done':'Dart '+(D.n+1)+' of '+D.max}</span><span>Target <i>${drillTarget()}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`;}
-function drillDart(h,x,y){const D=S.drill;if(D.n>=D.max)return;const tgt=drillTarget();const tm=D.timings[D.n];D.darts.push({t:tgt,l:h.label,v:h.v,n:h.n,m:h.m,x:+x,y:+y,tm:tm==null?0:tm});D.n++;if(D.id==='builder')drillBuilderStep(D,h);drillBar();
- if(D.n>=D.max){S.done=true;const snap=S;setTimeout(()=>{if(S===snap)endDrill();},1700);}}
+function drillBar(){const el=$('drillBar');if(!el)return;if(!S||!S.drill){el.hidden=true;return;}const D=S.drill,d=drillDef(D.id);el.hidden=false;const done=D.n>=D.max||!!D.fin;
+ const mid=done?'Done':D.id==='builder'?'Finish '+(D.vi+1)+' of 10 · '+D.rem+' left':D.id==='clock'?'Number '+D.cur+' of 20 · dart '+(D.n+1):'Dart '+(D.n+1)+' of '+D.max;
+ const tg=D.id==='clock'?(done?'20':D.cur):drillTarget();
+ el.innerHTML=`<b>${d.n}</b><span>${mid}</span><span>Target <i>${tg}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`;}
+function drillDart(h,x,y){const D=S.drill;if(D.n>=D.max)return;const tgt=drillTarget();const tm=D.timings[D.n];D.darts.push({t:tgt,l:h.label,v:h.v,n:h.n,m:h.m,x:+x,y:+y,tm:tm==null?0:tm});D.n++;if(D.id==='builder')drillBuilderStep(D,h);if(D.id==='clock')drillClockStep(D,h);drillBar();
+ if(D.n>=D.max||D.fin){S.done=true;const snap=S;setTimeout(()=>{if(S===snap)endDrill();},1700);}}
+function drillClockStep(D,h){/* round the clock: any part of the current number moves on to the next; 20 ends the drill */
+ if(D.cur>20)return;D.per[D.cur]++;if(h&&h.n===D.cur){D.hit++;D.cur++;if(D.cur>20)D.fin=true;}}
 function drillBuilderStep(D,h){/* checkout builder: a visit ends on a checkout, a bust or the third dart; the next finish starts on a fresh visit */
  const dbl=/^(D|BULL)/.test(String(h.label||''));const left=D.rem-(h.v||0);D.vd++;let end=false,ok=false;
  if(left===0&&dbl){ok=true;end=true;}else if(left<=1){end=true;}else{D.rem=left;if(D.vd>=3)end=true;}
@@ -4202,6 +4211,10 @@ function drillResult(D){const d=drillDef(D.id);const ds=D.darts,n=ds.length;let 
  else if(D.id==='scoring'){const pts=ds.reduce((a,x)=>a+x.v,0);const av=pts/n*3;const in20=ds.filter(x=>x.n===20).length,tr=ds.filter(x=>x.l==='T20').length;const miss=ds.filter(x=>x.n!==20);const left=miss.filter(x=>x.x<0).length,right=miss.length-left;score=av;
   keys=[['3-dart avg',av.toFixed(1),tr+' trebles'],['In the 20',Math.round(in20/n*100)+'%',in20+' of '+n],['Miss bias','L '+left+' · R '+right,miss.length?'outside the 20':'no misses']];
   obs=miss.length>=4&&left>=right*2?`Misses went left ${left} to ${right}. You are pulling across the 20; square the shoulder.`:miss.length>=4&&right>=left*2?`Misses went right ${right} to ${left}. You are pushing the dart; finish toward the target.`:`${tr} trebles and ${in20} in the bed. Misses split evenly; it is the grouping, not the line.`;}
+ else if(D.id==='clock'){const fin=!!D.fin,done=fin?20:Math.max(0,D.cur-1),per=(D.per||[]).slice(),tried=[];for(let k=1;k<=20;k++)if(per[k]>0)tried.push(k);score=fin?n:90+(20-done);
+  let slow=0;tried.forEach(k=>{if(!slow||per[k]>per[slow])slow=k;});const sk=slow?per[slow]:0,rest=tried.length>1?(n-sk)/(tried.length-1):0,pc=n?Math.round(D.hit/n*100):0;
+  keys=[['Darts',fin?String(n):n+' darts',fin?'to reach 20':done+' of 20 numbers'],['Hit rate',pc+'%',D.hit+' of '+n+' darts'],['Slowest',slow?String(slow):'–',slow?sk+' darts':'']];
+  obs=!D.hit?'No number landed. Aim at the fat part of the single and let the dart settle.':(fin?'':'Reached '+done+' of 20. ')+(sk>=5&&sk>=rest*2?`The ${slow} cost ${sk} darts; the rest averaged ${rest.toFixed(1)}. That is the number to rehearse.`:`Even run. The ${slow} was slowest at ${sk} darts; the rest averaged ${rest.toFixed(1)}. Nothing to fix, just more darts.`);}
  else if(D.id==='builder'){const vs=D.vis||[],ok=vs.filter(v=>v.ok);score=D.chk||0;const best=ok.length?Math.max(...ok.map(v=>v.s)):0,first=vs.find(v=>!v.ok),dd=ok.length?(ok.reduce((a,v)=>a+v.d,0)/ok.length).toFixed(1):'–';
   keys=[['Finishes',score+' / 10','checked out'],['Biggest',best?String(best):'–',best?'out of '+best:'no finish yet'],['Darts per out',dd,ok.length?'on a finish':'']];
   obs=!score?'No finish landed. Pick the double you want, aim it first, and let the singles set it up.':first?`${score} of 10 out. The ${first.s} stopped you first; that is the one to rehearse.`:'Ten from ten. Nothing to fix here: next time, beat it with fewer darts.';}
@@ -4230,15 +4243,15 @@ function renderPractice(){const host=$('hxPractice');if(!host)return;const c=car
  const bestLine=d=>{const sv=(save.drills||{})[d.id];return sv&&sv.best!=null?`Best ${d.fmt(sv.best)} · ${sv.runs} run${sv.runs===1?'':'s'}`:'Not run yet';};
  if(v.kind==='list'){const rec=recommendDrill(c);const rd=rec.id?drillDef(rec.id):null;
   host.innerHTML=`<div class="pr-top"><div><div class="hx-kicker">Practice room</div><h2 class="pr-h1">Drills</h2></div>${badge}</div>
-  <div class="pr-rec ${rd?'':'none'}"><div class="label">Recommended</div><b>${rd?rd.n:'Try a baseline drill'}</b><span class="pr-ev">${rec.ev}</span><p>${rec.why}</p>${rd?`<button class="pr-btn" type="button" data-start="${rd.id}">Start ${rd.n}<small>${drillAttrName(rd)} · 30 darts</small></button>`:`<button class="pr-btn" type="button" data-start="scoring">Start Scoring 20s<small>Baseline · 30 darts</small></button>`}</div>
+  <div class="pr-rec ${rd?'':'none'}"><div class="label">Recommended</div><b>${rd?rd.n:'Try a baseline drill'}</b><span class="pr-ev">${rec.ev}</span><p>${rec.why}</p>${rd?`<button class="pr-btn" type="button" data-start="${rd.id}">Start ${rd.n}<small>${drillAttrName(rd)} · ${rd.dartsTxt||rd.darts} darts</small></button>`:`<button class="pr-btn" type="button" data-start="scoring">Start Scoring 20s<small>Baseline · 30 darts</small></button>`}</div>
   <div class="pr-grid">${DRILLS.map(d=>`<button class="pr-card ${d.soon?'soon':''} ${rd&&rd.id===d.id?'rec':''}" type="button" ${d.soon?'disabled':`data-brief="${d.id}"`}><span class="k">${d.kick}${d.soon?' · soon':''}${rd&&rd.id===d.id?' · recommended':''}</span><b>${d.n}</b><small>${d.line}</small>${d.soon?'':`<em>${bestLine(d)}</em>`}</button>`).join('')}</div>
   <p class="pr-note">One drill a week earns XP and arm, same as the spare night. Retries keep your best and give nothing else.</p>`;}
  else if(v.kind==='brief'){const d=drillDef(v.id);if(!d||d.soon){PR.view=null;return renderPractice();}const sv=(save.drills||{})[d.id];
   host.innerHTML=`<button class="hx-link pr-back" type="button" data-list="1">← All drills</button>
   <div class="pr-top"><div><div class="hx-kicker">${d.kick} drill</div><h2 class="pr-h1">${d.n}</h2></div>${badge}</div>
   <ul class="pr-brief"><li>${d.line}</li><li>${d.how}</li><li>${d.feed}</li><li>The aim snaps to each target. You can still adjust before you throw.</li></ul>
-  ${prKeys([['Personal best',sv&&sv.best!=null?d.fmt(sv.best):'–',sv&&sv.runs?sv.runs+' run'+(sv.runs===1?'':'s'):'first time'],['Darts',String(d.darts),'ten visits'],['Tonight',open?'Rewarded':'Retry',open?drillAttrName(d)+' XP and arm':'best kept, no XP']])}
-  <div class="pr-actions"><button class="pr-btn" type="button" data-start="${d.id}">Start drill<small>${d.darts} darts · ${drillAttrName(d)}</small></button></div>`;}
+  ${prKeys([['Personal best',sv&&sv.best!=null?d.fmt(sv.best):'–',sv&&sv.runs?sv.runs+' run'+(sv.runs===1?'':'s'):'first time'],['Darts',d.dartsTxt||String(d.darts),d.dartsSub||'ten visits'],['Tonight',open?'Rewarded':'Retry',open?drillAttrName(d)+' XP and arm':'best kept, no XP']])}
+  <div class="pr-actions"><button class="pr-btn" type="button" data-start="${d.id}">Start drill<small>${d.dartsTxt||d.darts} darts · ${drillAttrName(d)}</small></button></div>`;}
  else if(v.kind==='result'){const r=v.r,d=drillDef(r.id);const rec=recommendDrill(c);
   const rbadge=`<span class="hx-badge ${r.rewarded?'':'used'}">${r.rewarded?'Rewarded · spare night used':'Retry · no XP'}</span>`;
   host.innerHTML=`<div class="pr-top"><div><div class="hx-kicker">Drill result · ${d.kick}</div><h2 class="pr-h1">${d.n}</h2></div>${rbadge}</div>
