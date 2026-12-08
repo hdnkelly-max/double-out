@@ -15,12 +15,12 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(sa.ready && sb.ready && sa.uid === U.u1 && sb.uid === U.u1, 'both devices signed in to one Season 4 save', [sa, sb]);
     const base = (await H.row(U.u1)).sv;
     // set both up with a career, both on the same base
-    await A.evaluate(() => { if (!career() || !career().circuit) newCareer(); career().bank = 500; persist(); TOPS_S4SAVE.pushNow(); }); await H.settle(A);
+    await A.evaluate(() => { if (!career() || !career().circuit) newCareer(); career().bank = 500; career().circuit.bank = 500; persist(); TOPS_S4SAVE.pushNow(); }); await H.settle(A);
     await B.evaluate(() => TOPS_S4SAVE.pull && TOPS_S4SAVE.pull()); await H.settle(B);
     const b0 = await B.evaluate(() => ({ bank: career() && career().bank, base: save.base })), r0 = await H.row(U.u1);
     ok(b0.bank === 500 && b0.base === r0.sv, '1 B adopted A\'s career (same base)', { b0, sv: r0.sv });
     // the race: different purchases and matches, pushed at the same moment
-    const act = (p, item, opp) => p.evaluate(([item, opp]) => { const c = career(); c.bank -= 30; save.shopBought = (save.shopBought || []).concat(item); c.circuit.history = (c.circuit.history || []).concat({ week: c.circuit.week, id: 'club_night', fin: 'QF', opp, level: 1, cost: 30 }); persist(); window.__calls = []; window.__fl = []; if (!window.__flw) { window.__flw = 1; const f0 = window.flash; window.flash = (t, x) => { window.__fl.push(t); return f0 && f0(t, x); }; } TOPS_S4SAVE.pushNow(); }, [item, opp]);
+    const act = (p, item, opp) => p.evaluate(([item, opp]) => { const c = career(); c.bank -= 30; c.circuit.bank = c.bank; save.shopBought = (save.shopBought || []).concat(item); c.circuit.history = (c.circuit.history || []).concat({ week: c.circuit.week, id: 'club_night', fin: 'QF', opp, level: 1, cost: 30 }); persist(); window.__calls = []; window.__fl = []; if (!window.__flw) { window.__flw = 1; const f0 = window.flash; window.flash = (t, x) => { window.__fl.push(t); return f0 && f0(t, x); }; } TOPS_S4SAVE.pushNow(); }, [item, opp]);
     await Promise.all([act(A, 'chalk_A', 'Opp A'), act(B, 'chalk_B', 'Opp B')]);
     const stA = await H.settle(A), stB = await H.settle(B); await A.waitForTimeout(800);
     const row = await H.row(U.u1), bought = row.data.shopBought || [];
@@ -30,20 +30,22 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const lo = out.loser = await Lz.evaluate(lose => ({ st: TOPS_S4SAVE.state(), bought: save.shopBought || [], base: save.base, conflicts: TOPS_S4SAVE.conflicts(), puts: (window.__calls || []).filter(x => x === 'tops_save4_put').length, msg: (window.__fl || []).includes('Your other device was ahead') }), lose);
     ok(!lo.bought.includes(lose) && lo.base === row.sv && !lo.st.unsent && !lo.st.pendConflict, '1 the losing device adopted the winner', lo);
     ok(lo.conflicts.length >= 1, '1 the losing session is kept on the device', lo.conflicts);
-    const cf = await H.conflicts(U.u1); ok(cf.length === 1 && (cf[0].data.shopBought || []).includes(lose) && cf[0].reason === 'stale', '1 ...and on the server (tops_s4_conflict)', cf.map(x => [x.reason, x.data.shopBought]));
+    const cfAll = await H.conflicts(U.u1);
+    /* 9 Dec: the loser's own archive-seeded career is also kept (reason 'behind') when it adopts the winner's: that is the never-lose-progress path, not part of this race. The race itself leaves exactly one 'stale' copy, the losing purchase. */
+    const cf = cfAll.filter(x => x.reason === 'stale'); ok(cf.length === 1 && (cf[0].data.shopBought || []).includes(lose) && cfAll.every(x => x.reason === 'stale' || x.reason === 'behind'), '1 ...and on the server (tops_s4_conflict)', cfAll.map(x => [x.reason, x.data.shopBought]));
     ok(lo.puts === 1, '1 the stale payload was sent once, never retried', lo.puts);
     ok(lo.msg, '1 the device says the other one was ahead');
     // later saves from the loser carry on from the winner (nothing of its stale session sneaks back)
-    await Lz.evaluate(() => { career().bank -= 5; persist(); TOPS_S4SAVE.pushNow(); }); await H.settle(Lz); const row2 = await H.row(U.u1);
+    await Lz.evaluate(() => { career().bank -= 5; career().circuit.bank = career().bank; persist(); TOPS_S4SAVE.pushNow(); }); await H.settle(Lz); const row2 = await H.row(U.u1);
     ok(!(row2.data.shopBought || []).includes(lose) && row2.sv === row.sv + 1 && row2.data.career.bank === row.data.career.bank - 5, '1 the next save builds on the winner', { sv: row2.sv, bank: row2.data.career.bank });
     // 2 a lost reply: the server accepted; the phone never heard
     await W.evaluate(() => TOPS_S4SAVE.pull && TOPS_S4SAVE.pull()); await H.settle(W);
     const before = await H.row(U.u1), cf0 = (await H.conflicts(U.u1)).length;
-    await W.evaluate(() => { window.__drop.tops_save4_put = 1; career().bank -= 40; save.shopBought = (save.shopBought || []).concat('dartboard_lost'); persist(); TOPS_S4SAVE.pushNow(); });
+    await W.evaluate(() => { window.__drop.tops_save4_put = 1; career().bank -= 40; career().circuit.bank = career().bank; save.shopBought = (save.shopBought || []).concat('dartboard_lost'); persist(); TOPS_S4SAVE.pushNow(); });
     await W.waitForTimeout(1200); await W.evaluate(() => TOPS_S4SAVE.pushNow()); const stW = await H.settle(W); const after = await H.row(U.u1);
     const n = (after.data.shopBought || []).filter(x => x === 'dartboard_lost').length;
     ok(n === 1 && after.data.career.bank === before.data.career.bank - 40 && after.sv === before.sv + 1, '2 the purchase reached the server once, the money taken once', { n, bank: [before.data.career.bank, after.data.career.bank], sv: [before.sv, after.sv] });
-    ok(!stW.unsent && (await H.conflicts(U.u1)).length === cf0, '2 counted as saved, no conflict copy', stW);
+    const cfN = await H.conflicts(U.u1); ok(!stW.unsent && cfN.length === cf0, '2 counted as saved, no conflict copy', { stW, cf0, now: cfN.map(x => [x.id, x.reason, x.sv, (x.data.shopBought || []).slice(-2)]) });
     const loc = await W.evaluate(() => ({ base: save.base, bank: career().bank })); ok(loc.base === after.sv && loc.bank === after.data.career.bank, '2 the device is on the committed save', loc);
   } catch (e) { return H.crash(e); }
   return H.done('two devices: one save wins, the loser keeps its session (server + device), adopts the winner, says so, never resends the stale payload, carries on from the winner; a lost reply counts as saved once (one purchase, one charge, no conflict copy)');
