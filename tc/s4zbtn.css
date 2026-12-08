@@ -267,3 +267,9 @@ body.lk-match .pl:not(.on) .sc{font-size:36px!important;color:#a9adb6!important}
 body.lk-match .pl.on .av{display:none!important}
 body.lk-match .pl{align-items:center!important}
 body.lk-match .pl .sc{text-align:left}
+/* exp-matchfit (8 Dec, Hayden's iPhone): the score dock runs down through the home-indicator zone instead of leaving a black strip under it. Controls stay above the indicator (padding), the surface fills the screen bottom. */
+body.lk-phone.lk-match .sb{left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb) + var(--lk-pull))!important;padding-bottom:var(--lk-pull)!important;box-sizing:border-box;border-radius:16px 16px 0 0!important;border-bottom:0!important}
+body.lk-phone.lk-match .lk-pull{display:none!important}
+/* exp-matchfit (P2, Hayden's iPhone): the intro card's venue line (AUCKLAND) was muted grey at wide tracking with a 1px chalk glow, so it read softer than the tier line. Solid light colour, no glow, crisp rendering. */
+.intro .intro-venue,.intro.chalk .intro-venue{color:#e3dfd3!important;text-shadow:none!important;opacity:1!important;letter-spacing:.14em!important;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.intro .intro-tier,.intro.chalk .intro-tier{text-shadow:none!important}
