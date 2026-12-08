@@ -249,3 +249,5 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* exp-s4-custC (8 Dec, Quality nits): the last category label (Ceiling light) sits clear of the fade even when the row barely fits; landscape heart-rate chip keeps its whole note (Settled) by dropping the ECG trace before it clips the word. */
 #rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{padding-right:56px!important;box-sizing:border-box}
 @media (orientation:landscape) and (max-height:520px){body.lk-match .hr canvas{display:none!important}body.lk-match .hr small{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
+/* exp-labels (8 Dec, ChatGPT): the Phone label sits above its ring so it never touches the character's head at the Tui shed. */
+#rbApp .s4hh-mk.s4hh-phone .tg{top:auto!important;bottom:calc(100% + 2px)!important;left:0!important;right:auto!important;transform:none!important}
