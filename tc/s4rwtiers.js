@@ -16,9 +16,10 @@
     medium: { screen: 'board', durationMs: [2000, 2800], skipAfterMs: 0, blocks: 'board', gold: false, matchPause: false, room: 'flicker', lead: '#E02A2A', accent: '#F4E6C8', sound: 'stinger', haptic: 1 },
     major: { screen: 'full', durationMs: [5000, 9000], skipAfterMs: 2000, blocks: 'screen', gold: true, matchPause: true, room: 'dim', lead: '#E02A2A', accent: '#C9A24A', sound: 'fanfare', haptic: 3 }
   };
+  // newBest (a stamp on its own stat cell, result screen) and rivalBeaten (result screen, after NEW BEST) take a slot in the queue so the coordinator (doc 143 step 4) can count them; they were stamps outside it before.
   // moment -> tier (doc 26; where Experience's draft disagrees, Director's table wins: a ton checkout is Medium, not Micro)
-  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro',
-    m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium',
+  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro',
+    m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium', rivalBeaten: 'medium',
     promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
   const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
   const artOf = tier => { const o = {}; Object.keys(ART[tier]).forEach(k => { o[k] = { svg: DIR + ART[tier][k] + '.svg', png: asset(ART[tier][k], 1), png2: asset(ART[tier][k], 2), png3: asset(ART[tier][k], 3) }; }); return o; };

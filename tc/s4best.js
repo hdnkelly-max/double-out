@@ -41,17 +41,34 @@
   }
 
   const ST = { on: false, pend: 0, seen: null, end: null };
-  function run(scr, list) {
+  const DONE = 's4best:done';
+  /* REWARD DIRECTOR step 4 (doc 143, behind ?rwdir=1): this surface asks TOPS_RWDIR for its slot (Career's moment id) before it draws, and frees it when it is really gone.
+     No gold under the flag (the model says gold:false). Flag off or director missing: exactly as before. Presentation only, nothing paid or saved. */
+  function viaDir(kind, scr, go) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, id: kind + '-' + Date.now(), group: 'result-' + kind }); } catch (e) { h = null; }
+    if (!h || !h.live) { go(false); return; }
+    let drawn = false, t0 = 0;
+    /* a drop (the model's same-group rule) must never swallow the stamp or stall the chain: if the slot has not come in 4 s, draw as today */
+    const fb = setTimeout(() => { if (drawn) return; drawn = true; try { h.cancel(); } catch (e) {} go(false); }, 4000);
+    h.onEvict(() => { try { ST.end && ST.end('evict'); } catch (e) {} });
+    h.onStart(p => { if (drawn) return; drawn = true; clearTimeout(fb);
+      if (!scr.isConnected) { h.cancel(); try { window.dispatchEvent(new CustomEvent(DONE, { detail: {} })); } catch (e) {} return; }
+      t0 = performance.now(); go(true);
+      try { LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!ST.on || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  function run(scr, list, rwd) {
     ST.on = true; let done = false; const timers = [];
     const show = list.slice(0, 2), more = list.length - show.length;
     // the line: NEW BEST and what, under the stat cells
-    const tiles = scr.querySelector('.rbw-tiles'), line = document.createElement('div'); line.className = 's4b-line'; line.setAttribute('role', 'status');
+    const tiles = scr.querySelector('.rbw-tiles'), line = document.createElement('div'); line.className = 's4b-line' + (rwd ? ' rwd' : ''); line.setAttribute('role', 'status');
     line.innerHTML = `<span class="s4b-stamp" aria-hidden="true">New best</span><span class="s4b-its">${show.map(x => `<span class="s4b-it"><b>${esc(x.t)} ${esc(x.v)}</b>${x.was ? `<small>was ${esc(x.was)}</small>` : ''}</span>`).join('')}${more > 0 ? `<span class="s4b-it more"><small>+${more} more</small></span>` : ''}</span>`;
     if (tiles) tiles.after(line); else { const rw = scr.querySelector('.rbw-rw'); if (rw) rw.before(line); else scr.prepend(line); }
     // the stamp on the cell it belongs to
     const cells = [...scr.querySelectorAll('.rbw-t')];
     // every best that has a cell gets its tag (the line lists the first two); the cell's own 'Best' chip (better than the opponent) steps aside
-    const stamps = list.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell');
+    const stamps = list.map(x => { const c = x.cell && cells.find(t => x.cell.test(((t.querySelector('small') || {}).textContent || '').trim())); if (!c) return null; c.classList.add('s4b-cell'); if (rwd) c.classList.add('rwd');
       c.querySelectorAll('.s4rs-pb').forEach(e => { e.hidden = true; });
       const st = document.createElement('i'); st.className = 's4b-tag'; st.textContent = 'New best'; st.setAttribute('aria-hidden', 'true'); c.appendChild(st); return st; });
     const finish = how => { if (done) return; done = true; timers.forEach(clearTimeout); line.classList.add('in', 'set'); line.querySelectorAll('.s4b-it').forEach(e => e.classList.add('in')); stamps.forEach(s => s && s.classList.add('in'));
@@ -73,7 +90,7 @@
     if (ST.on || ST.pend) return; const scr = app.querySelector('#rbMain .rb-scr'); if (!scr || scr === ST.seen || !scr.querySelector('.rbw-rw')) return;
     if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }   // money first
     ST.seen = scr; const list = found(gS(), M.b0); if (!list.length) return;
-    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) run(scr, list); else { try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: {} })); } catch (e) {} } }, 250);
+    ST.pend = setTimeout(() => { ST.pend = 0; if (scr.isConnected) { ST.pend = -1; viaDir('newBest', scr, rwd => { ST.pend = 0; run(scr, list, rwd); }); } else { try { window.dispatchEvent(new CustomEvent('s4best:done', { detail: {} })); } catch (e) {} } }, 250);
   } catch (e) { console.warn('s4 best', e); } }
   const watch = () => { const app = $id('rbApp'); if (!app) return setTimeout(watch, 500);
     new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
