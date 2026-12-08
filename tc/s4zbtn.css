@@ -255,3 +255,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 body.lk-match .pl.on .sc{font-size:64px!important;line-height:.9!important;letter-spacing:-.02em;color:#fff!important}
 body.lk-match .pl:not(.on) .sc{font-size:36px!important;color:#a9adb6!important}
 @media (max-height:700px){body.lk-match .pl.on .sc{font-size:54px!important}body.lk-match .pl:not(.on) .sc{font-size:30px!important}}
+/* exp-matchscore (ChatGPT 9/10): the small Avg label under the big score is hidden outright, and the other side's stats centre against the larger score. */
+body.lk-match .pl.on .av{display:none!important}
+body.lk-match .pl{align-items:center!important}
+body.lk-match .pl .sc{text-align:left}
