@@ -19,7 +19,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
     await boot(base + '?s4=1&homenew=1'); await seed('penthouse'); await open();
     out.tabs = await p.evaluate(() => { const v = e => !!e && getComputedStyle(e).display !== 'none'; const q = s => document.querySelector('.s4hs-sh ' + s); return { rp: v(q('[data-tb="rp"]')), rv: v(q('[data-tb="rv"]')), cz: (q('[data-tb="cz"]') || {}).textContent, mv: v(q('[data-tb="rn"]')), ph: v(q('.hs-phs')), gp: [...document.querySelectorAll('.s4hs-sh [data-gp]')].map(e => e.textContent), sl: [...document.querySelectorAll('.s4hs-sh [data-sl]')].map(e => e.textContent) }; });
     if (out.tabs.rp || out.tabs.rv || out.tabs.ph || out.tabs.cz !== 'Customise' || !out.tabs.mv) fail.push('new home tabs: Customise + Move only ' + JSON.stringify(out.tabs));
-    if (out.tabs.gp.join() !== 'Room,Trophies,Sets' || out.tabs.sl.join() !== 'Walls,Floor,Rug,Oche,Ceiling light') fail.push('groups ' + JSON.stringify(out.tabs));
+    if (out.tabs.gp.join() !== 'Room,Trophies,Room Packs' || out.tabs.sl.join() !== 'Walls,Floor,Rug,Oche,Ceiling light') fail.push('groups ' + JSON.stringify(out.tabs));
     // no repair banner inside Customise, and a locked item names a tour level (no house stages)
     out.nb = await p.evaluate(() => ({ bee: !!document.querySelector('.s4hs-sh [data-bee], .s4hs-sh .hs-bee0'), txt: document.querySelector('.s4hs-sh').innerText }));
     if (out.nb.bee) fail.push('no cleanup banner in new homes');

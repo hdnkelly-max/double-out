@@ -94,9 +94,38 @@
       let kept = false; try { persist(); const ns = root.TOPS_SAVE_NS, raw = ns && ns.key ? root.localStorage.getItem(ns.key) : null, sv = raw ? JSON.parse(raw) : null; kept = !ns || !!(sv && sv.career && sv.career.lvrew === c.lvrew); } catch (e) {}
       if (!kept) { out.persisted = false; try { root.TOPS_LOG && root.TOPS_LOG.log && root.TOPS_LOG.log('lvrew_persist_failed', { lvrew: c.lvrew, from: from | 0, to: to | 0 }); } catch (e) {} try { typeof flash === 'function' && flash('Progress not saved', '', 'This phone couldn’t store your level reward. Free some space.'); } catch (e) {} } }
     return out; }
+  /* MOMENT (reward hierarchy draft, Experience 8 Dec): ONE object per level for one reward screen, so a milestone is one card, not five.
+     moment(L, tier, got, opts) -> { lv, tier: 'medium'|'major', gold, skipAfterMs, title, lines: [{ k, n, v, prestige? }], picks: { planned, count, lucky, ids, capped, rarityFloor }, quiet }
+       got   = what extras() actually paid for this level (optional; omit to preview the plan). A voucher you can't hold (3 held) or a pick the server's
+               daily cap refused is NOT shown as earned: picks.count is the number really awarded, picks.capped says the cap cut it short.
+       opts  = { noCash: true (default: S4 pays no level cash) }
+     confirmed: true only when 'got' was passed (what extras() really paid). Render rewards ONLY when confirmed; an unconfirmed moment is a PREVIEW (the teaser), never
+       a reward screen. key is season-namespaced ('s4:lvl:15') for the UI's own dedupe; ids stay the real award ids so card redemption stays idempotent. Consume the moment;
+       never call extras() again to draw it. Skip dismisses the celebration only: picks.pending stays outstanding until chosen or 'Open later'. quiet = nothing earned: draw nothing.
+       Reduced motion: same lines and picks, no motion (Experience). durationMs/skipAfterMs are the contract timings.
+     Tier: a milestone level (5, 10, ... 100) is MAJOR (gold allowed, Skip after 2 s); every other level is MEDIUM (no gold, tap to skip any time).
+     Picks run back to back on one pack screen: ids are the award ids ('lvl:<L>:<j>'), 'Pick 1 of N' is built from count. rarityFloor stays null until the
+     server's drop table can guarantee a rarer card (Hayden's call). Pure: nothing is paid or saved here. */
+  function moment(L, tier, got, opts) { const o = opts || {}, noCash = o.noCash !== false, r = at(L, tier), ms = r.milestone, g = Array.isArray(got) ? got : null; L = r.lv;
+    const paid = k => g ? g.filter(x => x.k === k && (x.lv == null || x.lv === L)) : null, lines = [];
+    let planned = 0, count = 0, lucky = false;
+    r.parts.forEach(p => { if (p.k === 'pick') { planned += p.v; lucky = lucky || !!p.lucky; return; } if (p.k === 'cash' && noCash) return;
+      if (EXTRA.has(p.k) && g && !(paid(p.k) || []).length) return;   // an extra that was not paid (voucher held, nothing granted) is not shown as earned
+      lines.push(p.prestige ? { k: p.k, n: p.n, v: p.v, prestige: true } : { k: p.k, n: p.n, v: p.v }); });
+    if (g) { const pk = paid('pick') || []; count = pk.reduce((t, x) => t + (+x.v || 0), 0); } else count = planned;
+    const ids = []; for (let j = 0; j < count; j++) ids.push('lvl:' + L + ':' + j);
+    const lk = lucky && count > 0, season = o.season == null ? 4 : o.season | 0;
+    return { lv: L, key: 's' + season + ':lvl:' + L, confirmed: !!g, tier: ms ? 'major' : 'medium', present: ms ? 'major' : 'medium', demoted: false, gold: ms, skipAfterMs: ms ? 2000 : 0, durationMs: ms ? 6000 : 2400, title: 'Level ' + L, lines,
+      picks: { planned, count, lucky: lk, ids, pending: ids.slice(), items: ids.map(id => ({ id, lucky: lk })), capped: g ? count < planned : false, rarityFloor: null }, quiet: !lines.length && !count }; }
+  // several levels in one go (two level-ups at once, a reload after an offline gain): one moment per level, oldest first, plus ONE pick run for the whole batch
+  function batch(from, to, tier, got, opts) { const has = Array.isArray(got), list = has ? got : [], out = [];
+    for (let L = Math.max(1, (from | 0) + 1); L <= Math.min(100, to | 0); L++) { const m = moment(L, tier, has ? list.filter(x => x.lv === L) : null, opts); if (!m.quiet) out.push(m); }
+    let seenMajor = false; out.forEach(m => { if (m.tier === 'major') { if (seenMajor) { m.present = 'medium'; m.demoted = true; m.gold = false; m.skipAfterMs = 0; m.durationMs = 2400; } seenMajor = true; } });   // two Majors in one batch: the later ones are shown as Medium, nothing earned is dropped
+    const ids = out.reduce((a, m) => a.concat(m.picks.ids), []);
+    return { moments: out, picks: { count: ids.length, ids, capped: out.some(m => m.picks.capped) }, major: out.some(m => m.tier === 'major') }; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
   function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
-  const API = { at, teaser, apply, choose, cashVoucher, extras, chase, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
+  const API = { at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);

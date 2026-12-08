@@ -54,7 +54,7 @@ const OUT = path.join(__dirname, 'e2e'); fs.mkdirSync(OUT, { recursive: true });
     if (!(await vis('#s3Go'))) break; }
   out.circ = await p.evaluate(() => { const k = career().circuit; return { level: k.level, week: k.week, bank: career().bank, hist: k.history.map(h => h.n + ' ' + h.fin + ' +$' + h.prize) }; });
   // 4 Money tab
-  await tap('#rbTabs [data-t="money"]'); await shot('money', 'Money tab'); await check('money');
+  await tap('#rbBank'); await shot('money', 'Money tab'); await check('money');
   // 5 Best Leg record (forced: Career fires tops:bestleg at a leg end; Supabase is unreachable here)
   await tap('#rbTabs [data-t="circuit"]'); await p.evaluate(() => window.dispatchEvent(new CustomEvent('tops:bestleg', { detail: { darts: 13, prev: 15, kind: 'new', name: 'Hayden' } }))); await p.waitForTimeout(400); await shot('record_banner', 'record banner (in a match it shows over the board)');
   await p.evaluate(() => { try { showHub(); } catch (e) {} }); await p.waitForTimeout(1500); await shot('record_moment', 'the record moment'); await tap('#s3Ok'); await p.waitForTimeout(800);

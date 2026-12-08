@@ -688,7 +688,7 @@
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
     });
-    try { d.querySelector('[data-tb="' + SEL.tab + '"]').focus(); } catch (e) {}
+    try { d.tabIndex = -1; d.focus({ preventScroll: true }); } catch (e) {}   /* 8 Dec: focus the sheet, not the Customise tab (its focus ring read as a button) */
     LOG('s4hs_open', { tab: SEL.tab }); return d;
   }
   function toast(m) { try { if (window.TOPS_S4HOUSE && TOPS_S4HOUSE.toast) return TOPS_S4HOUSE.toast(m); } catch (e) {} }
