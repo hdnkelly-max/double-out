@@ -993,8 +993,11 @@
     if (!WK.walking && !WK.holdSkip && (k < WA || WK.hold0)) {   // once holding, the timeline is paused: a slow frame mustn't carry k past the walk and show an unposed figure
       if (WK.vis0 === undefined) WK.vis0 = !!v.me.visible;
       const a = clipOn(v, v.me, 'walk', false);
-      if (a) { WK.walking = true; WK.me = v.me; if (WK.hold0) { const d = now - WK.hold0; WK.held = (WK.held || 0) + d; WK.t0 += d; WK.hold0 = 0; } WK.holding = false; k = (now - WK.t0) / WK.dur; }
+      if (a) { WK.walking = true; WK.ever = true; WK.me = v.me; if (WK.hold0) { const d = now - WK.hold0; WK.held = (WK.held || 0) + d; WK.t0 += d; WK.hold0 = 0; } WK.holding = false; k = (now - WK.t0) / WK.dur; }
       else {
+        /* HARD RULE (Hayden's iPhone, 8 Dec): never show an empty stage. If the walk clip file is not in at the very first frame, skip the walk-on
+           cleanly (the match start gate in v16 already waited for it, 6 s) instead of holding an establishing shot with no character. */
+        if (!WK.ever && window.TOPS_ANIMSREADY && !TOPS_ANIMSREADY()) { try { walkAbort(); sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} return null; }   /* a skipped walk-on doesn't count as seen: the next match gets it */
         if (!WK.hold0) WK.hold0 = now;
         if ((WK.held || 0) + now - WK.hold0 < 4000) {
           WK.holding = true; v.me.visible = false; if (v.fpFig) v.fpFig.visible = false;
