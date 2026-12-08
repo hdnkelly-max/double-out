@@ -64,7 +64,7 @@
       if (CELS[L]) parts.push({ k: 'cel', v: CELS[L][0], n: CELS[L][1] });
       if (PRESTIGE[L]) parts.splice(TITLES[L] ? 1 : 0, 0, { k: 'cos', v: PRESTIGE[L][0], n: PRESTIGE[L][1], prestige: 1 }); }
     const head = parts[0], ms = m === 0;
-    return { lv: L, k: head.k, v: head.v, n: parts.map(p => p.n).join(' + '), parts, milestone: ms, big: ms ? (CELS[L] || PRESTIGE[L] ? 3 : TITLES[L] ? 2 : 1) : 0 }; }
+    return { lv: L, k: head.k, v: head.v, n: parts.map(p => p.n).join(' + '), ...(head.why ? { why: head.why } : {}), parts, milestone: ms, big: ms ? (CELS[L] || PRESTIGE[L] ? 3 : TITLES[L] ? 2 : 1) : 0 }; }
   function teaser(L, tier, opts) { L = L | 0; const next = L < 100 ? at(L + 1, tier, opts) : null; let ms = null, inLevels = null;
     for (let x = L + 1; x <= 100; x++) if (x % 5 === 0) { ms = at(x, tier, opts); inLevels = x - L; break; }
     return { next, milestone: ms, inLevels, line: next ? 'Next level: ' + next.n + (ms && ms.lv !== next.lv ? ' · Level ' + ms.lv + ': ' + ms.n : '') : null }; }
@@ -97,7 +97,7 @@
       r.parts.forEach(p => { if (!EXTRA.has(p.k)) return; try {
         if (p.k === 'pick') { let n = 0; if (TC && TC.award) for (let j = 0; j < p.v; j++) if (TC.award('lvl:' + L + ':' + j, 'level', 'Level ' + L)) n++; if (n) out.push({ lv: L, k: 'pick', v: n, n: p.lucky ? 'Lucky pick: 2 cards' : n > 1 ? n + ' card picks' : 'Pick 1 of 3 cards', big: r.big }); }
         else if (p.k === 'voucher') { if (HM && HM.grantVoucher && HM.grantVoucher(c, VOUCHER_MAX).ok) out.push({ lv: L, k: 'voucher', v: 1, n: 'Your mates do a quick house job free' }); }
-        else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, big: r.big || 1 }); }
+        else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, ...(p.why ? { why: p.why } : {}), big: r.big || 1 }); }
       } catch (e) {} });
       c.lvrew = L; }
     if (c.lvrew !== lv0 && !d.career && typeof persist === 'function') {   // lvrew must reach the stored save, or a reload pays the same level's voucher again

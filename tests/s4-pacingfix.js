@@ -86,6 +86,14 @@ const H = require(path.join(dir, 'tc/home.js')); H.useCircuit(C);
   ok(LV.noRepair({}, fk({ total: 0 }, [], 25)) === false, 'still loading (total 0): voucher');
   ok(LV.noRepair({}, { altOf() { throw new Error('x'); } }) === false, 'an error is never a swap'); ok(LV.noRepair(null, null) === false, 'no home module: voucher'); }
 ok(/noRepair:LR\.noRepair\?LR\.noRepair\(career\(\)\):false/.test(c3), 'career3.js gainLevels passes noRepair');
+// ---- the reason line must reach the tile (Quality HOLD 9 Dec): the Level 4 unlock entry career3 saves is the at() record itself, so why has to sit on it, not only on the part
+{ const r4 = LV.at(4, 0, { noCash: true, noRepair: true }), r9 = LV.at(9, 0, { noCash: true, noRepair: true }), rv = LV.at(4, 0, { noCash: true, noRepair: false });
+  ok(r4.why === 'Your home needs no quick repairs.' && r9.why === r4.why, 'Level 4 and 9 with a no-repair home: the reward record itself carries why (what s4lvup tiles() reads from v.unl)', [r4.why, r9.why]);
+  ok(rv.why === undefined, 'a home with a quick job (voucher) has no why on the record', rv.why);
+  const moved = LV.at(4, 0, { noCash: true, noRepair: true }); LV.apply(moved, { owns: x => x === moved.v }); ok(moved.why === r4.why && moved.v !== r4.v, 'an owned flight moves on and keeps its reason line', [moved.v, moved.why]);
+  ok(/p\.why\?\{why:p\.why\}/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'career3.js'), 'utf8')), 'gainLevels keeps why when it copies extra parts into the unlock list');
+  ok(LV.at(5, 0, { noCash: true }).why === undefined, 'other levels carry no why'); }
+
 // ---- skip owned shirts at model level (Producer 9 Dec): the model moves an owned colour on, so Experience does nothing
 { const mk2 = (L, ownSet, extra) => { const r = LV.at(L, 0, Object.assign({ noCash: true }, extra || {})); LV.apply(r, { noCash: true, owns: () => false, ownsShirt: x => ownSet.has(x), career: { bank: 0, tier: 0 } }); return r; };
   const q0 = LV.at(6, 0, { noCash: true }).parts[0].v, q = mk2(6, new Set([q0])); ok(q.parts[0].v !== q0 && q.v === q.parts[0].v && q.k === 'shirt', 'quiet level: an owned shirt moves to the next free one', [q0, q.parts[0].v]);
