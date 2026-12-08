@@ -14,15 +14,15 @@
 #rbBank.s4c-flash{animation:s4cFlash .9s ease-out}
 @keyframes s4cFlash{0%{transform:scale(1.3);color:#f3d77a;text-shadow:0 0 16px rgba(243,215,122,.9)}35%{transform:scale(1.05);color:#f3d77a}100%{transform:none}}
 /* the bank pill (the result screen hides the header): top right, under the safe area */
-#s4cBank{position:fixed;z-index:2147481750;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;
-  padding:6px 14px 6px 7px;border-radius:999px;background:rgba(12,13,17,.92);border:1px solid rgba(243,215,122,.45);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#fff;
+#s4cBank{position:fixed;z-index:2147481750;top:calc(4px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;
+  padding:3px 11px 3px 4px;border-radius:999px;background:rgba(12,13,17,.92);border:1px solid rgba(243,215,122,.45);box-shadow:0 4px 10px rgba(0,0,0,.4);color:#fff;
   font-family:Inter,system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateY(-16px) scale(.9);transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
 #s4cBank.in{opacity:1;transform:none}
-#s4cBank .s4c-ic{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);box-shadow:0 0 0 1.5px #a67a1c inset}
+#s4cBank .s4c-ic{width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);box-shadow:0 0 0 1.5px #a67a1c inset}
 #s4cBank span{display:flex;flex-direction:column;line-height:1}
-#s4cBank small{font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a9da5;margin-bottom:3px}
-#s4cBank b{font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#s4cBank small{font:800 8px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a9da5;margin-bottom:2px}
+#s4cBank b{font:400 18px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 #s4cBank.s4c-hit .s4c-ic{animation:s4cHit .16s ease-out}
 #s4cBank.s4c-flash{animation:s4cPill .9s ease-out}#s4cBank.s4c-flash b{color:#f3d77a}
-@keyframes s4cPill{0%{transform:scale(1.14);box-shadow:0 0 0 2px #f3d77a,0 0 26px rgba(243,215,122,.7)}100%{transform:none}}
+@keyframes s4cPill{0%{transform:scale(1.14);box-shadow:0 0 0 1px rgba(243,215,122,.6)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.s4c-layer,#s4cBank{display:none}#rbBank.s4c-hit,#rbBank.s4c-flash,#rbApp .s4c-paid #rbRCash{animation:none}}

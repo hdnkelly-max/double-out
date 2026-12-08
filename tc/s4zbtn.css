@@ -331,3 +331,6 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 /* 9dec footer: scroll container has no bottom padding, the opaque pin carries the inset, so nothing shows below or behind Continue */
 #rbApp.s4rs .s4rs-scr{padding-bottom:0!important}
 #rbApp.s4rs .s4rs-scr .rbw-pin{bottom:0!important;margin-top:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--q-bg)!important;box-shadow:0 -1px 0 var(--q-line)}
+/* 9dec: quieter Continue glow, neutral shop-availability label */
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 2px 8px rgba(225,38,45,.12)!important}
+#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:#d9dce2!important}
