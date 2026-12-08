@@ -2299,7 +2299,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
     fails to parse is deleted and the file downloaded once more, so a damaged entry can't repeat the stand-in on every fresh page. Only
     whole GLBs are stored. */
  const okGlb=b=>{try{if(!b||b.byteLength<20)return false;const v=new DataView(b);return v.getUint32(0,true)===0x46546C67&&v.getUint32(8,true)===b.byteLength;}catch(e){return false;}};
- function glbLoad(url,onLoad,onErr){const abs=new URL(url,location.href).href;const base=abs.replace(/[^/]*$/,'');let loaded=false;
+ function glbLoad0(url,onLoad,onErr){const abs=new URL(url,location.href).href;const base=abs.replace(/[^/]*$/,'');let loaded=false;
   const ok=g=>{loaded=true;onLoad(g);};
   const parse=(b,retry)=>{const fail=e=>{if(retry&&!loaded){const r=retry;retry=null;r(e);}else if(onErr)onErr(e);};try{new THREE.GLTFLoader().parse(b,base,ok,fail);}catch(e){fail(e);}};
   const net=()=>fetch(abs).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);return r.arrayBuffer();});
@@ -2309,6 +2309,10 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
     return net().then(b=>{if(okGlb(b)){try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}}return {b};});});})
    .catch(()=>net().then(b=>({b})))
    .then(r=>parse(r.b,r.hit?(()=>{const c=r.c;Promise.resolve().then(()=>c.delete(abs)).catch(()=>{}).then(()=>net()).then(b=>{if(okGlb(b)){try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}}parse(b);},onErr);}):null),onErr);}
+ /* ENG-GLBZ: meshopt copies (assets/z/..., same pixels, 25-60% smaller) are tried first; the original file stays where it was and is the fallback on any fetch or parse error. TOPS_GLBZ=0 (or ?glbz=0) turns the copies off. */
+ const GLBZ=new Set(['chars/hayden','chars/taroha','chars/tdavid','chars/tgene','chars/tgraham','chars/tlee','chars/tmatt','chars/tpriya','chars/ttane','anims','hair']);
+ function glbZUrl(url){try{if(window.TOPS_GLBZ===0||/[?&]glbz=0/.test(location.search))return null;const m=/^(.*\/)?((?:chars\/\w+)|anims|hair)\.glb$/.exec(String(url));return m&&GLBZ.has(m[2])?(m[1]||'')+'z/'+m[2]+'.glb':null;}catch(e){return null;}}
+ function glbLoad(url,onLoad,onErr){const z=glbZUrl(url);if(!z)return glbLoad0(url,onLoad,onErr);let got=false;glbLoad0(z,g=>{got=true;onLoad(g);},e=>{if(got)return;try{console.warn('glb z fallback',z,e&&e.message||e);}catch(x){}glbLoad0(url,onLoad,onErr);});}
  window.TOPS_GLBLOAD=glbLoad;window.TOPS_TRME=()=>{try{return window.TOPS_TRIPO?trMeKey():null;}catch(e){return null;}};window.TOPS_CHARKEY=(l,n)=>window.TOPS_S3FLAG?S3_RIG:charKey(l,n);window.TOPS_LOADCHAR=k=>{if(k&&k!=='remy')loadChar(k);};window.TOPS_LOADHAIR=()=>{try{if(window.TOPS_S3FLAG)return;/* S3 figures grow their own hair */loadHair();}catch(e){}};
  /* the player's and the next opponent's character files are requested as soon as a page is up (the hub), so the figures a match builds are
     real ones, not the stand-in (a file that lands once the match is live waits for the hub, ENG-7) */
