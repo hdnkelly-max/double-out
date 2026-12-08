@@ -242,3 +242,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp .s4hh-sh.s4hs-sh button[data-gp]{white-space:nowrap;letter-spacing:.02em;font-size:15px;padding-left:8px;padding-right:8px}
 #rbApp .s4hh-sh.s4hs-sh .gp[role="tablist"]:not(.nhs){-webkit-mask-image:none;mask-image:none;padding-right:0}
 #rbApp.s4h .s4h-sp b{font-size:30px!important;color:#fff!important}
+/* exp-p2-money (8 Dec, ChatGPT P2): the budget bar says what it measures. Green when the bank covers the next entry, red when it does not. */
+#rbApp .s4h-afl{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#b4b7bf}
+#rbApp .s4h-aff .s4h-affb i{background:#3fb96e!important}
+#rbApp .s4h-aff.short .s4h-affb i{background:var(--tk-red,#e0222b)!important}
