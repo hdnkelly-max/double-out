@@ -6,3 +6,5 @@
 .s4tt.out{opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
 @keyframes s4ttin{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.s4tt{animation:none}.s4tt.out{transform:none}}
+.s4tt.rwd{width:232px;min-width:0;height:46px;padding:0 20px 0 24px;background:url(s4/reward/tiers/micro_toast.svg) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.s4tt.rwd .l{color:#F4E6C8}

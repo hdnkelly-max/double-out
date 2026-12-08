@@ -116,6 +116,21 @@
   }
   const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return ((me.legs || 0) + 1) >= need; } catch (e) { return false; } };
   const _av = achVisit;
+  /* REWARD DIRECTOR step 3 (doc 143, behind ?rwdir=1): your 180 and your 100+ checkout ask TOPS_RWDIR for their slot, so the Major gap and the one-at-a-time rule
+     see them, and the real end of the moment frees the slot. Flag off or director missing: exactly as before. The draw, the timings and the art are NOT changed
+     here (the model's 2.4 s / 1.0 s plate lengths are logged as plan_ms next to the real length, to be tuned from the data). */
+  function viaDir(kind, ctx, id, draw) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, ctx, id, group: 'throw' }); } catch (e) { h = null; }
+    if (!h || !h.live) { draw(); return; }
+    let drawn = false;
+    h.onStart(p => { if (drawn) return; drawn = true; const t0 = performance.now(); draw();
+      try { window.LOG && LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!live || !live.isConnected || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { window.LOG && LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  const _moment = moment, _checkout = checkout;
+  moment = function (who, mine, big) { if (!mine) return _moment(who, mine, big); viaDir('m180', { first: !!big, roll: 1 }, 'm180-' + Date.now(), () => _moment(who, mine, big)); };
+  checkout = function (who, mine, n, labels) { if (!mine) return _checkout(who, mine, n, labels); viaDir('checkout', { score: n | 0 }, 'co-' + Date.now(), () => _checkout(who, mine, n, labels)); };
   window.achVisit = achVisit = function (tc, R, vs0) {
     /* ChatGPT 8.2 P1: a routine 180 clears in ~850 ms (the next dart unlocks ~950 ms after a 180, so the board is clear to aim); the full
        1.6 s is for your first ever 180 and a back-to-back 180 (read before the game's own hook marks them) */
