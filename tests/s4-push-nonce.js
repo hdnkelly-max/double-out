@@ -51,6 +51,37 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(cfs.length === cf0 + 1 && (cfs[cfs.length - 1].data.shopBought || []).includes('n_b'), '4 a real second device is still a conflict', cfs.map(x => [x.reason, (x.data.shopBought || []).slice(-1)]));
     await push(A); await H.settle(A);
     ok((await H.conflicts(U.u1)).length === cf0 + 1, '4 and A\'s own retry adds none', (await H.conflicts(U.u1)).length - cf0);
+
+    // 5
+    const cf5 = (await H.conflicts(U.u1)).length, ids5 = [];
+    for (let i = 0; i < 20; i++) { const id = 'ch_' + i; ids5.push(id); await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, id, 1); await push(A); }
+    await push(A); await H.settle(A); await push(A); await H.settle(A);
+    const b5 = (await H.row(U.u1)).data.shopBought || [];
+    ok(ids5.every(x => b5.filter(y => y === x).length === 1) && (await H.conflicts(U.u1)).length === cf5 && (await msg(A)) === 0, '5 20 lost replies: every purchase once, no conflict', { missing: ids5.filter(x => b5.filter(y => y === x).length !== 1), cf: (await H.conflicts(U.u1)).length - cf5 });
+
+    // 6: an edit lands in the middle of the recovery push
+    await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'rc_one', 2); await push(A); await A.waitForTimeout(600);
+    await buy(A, 'rc_two', 2);
+    const racing = A.evaluate(() => TOPS_S4SAVE.pushNow()); await buy(A, 'rc_three', 2); await racing;
+    const mid = await A.evaluate(() => TOPS_S4SAVE.state().unsent);
+    await push(A); await H.settle(A); await push(A); await H.settle(A);
+    const b6 = (await H.row(U.u1)).data.shopBought || [], fin6 = await A.evaluate(() => ({ un: TOPS_S4SAVE.state().unsent, bought: save.shopBought || [] }));
+    ok(['rc_one', 'rc_two', 'rc_three'].every(x => b6.filter(y => y === x).length === 1 && fin6.bought.includes(x)) && !fin6.un && (await H.conflicts(U.u1)).length === cf5 && (await msg(A)) === 0, '6 an edit during recovery is kept and saved once', { b6: b6.slice(-4), fin6, mid, cf: (await H.conflicts(U.u1)).length - cf5 });
+
+    // 7: reload with an unresolved push
+    await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'rl_one', 2); await push(A); await A.waitForTimeout(500); await buy(A, 'rl_two', 2);
+    const cf7 = (await H.conflicts(U.u1)).length;
+    await A.evaluate(() => { clearTimeout(NET.pushT); }); await H.reload(A); await H.fake(A); await H.signIn(A, U.u1); await H.settle(A);
+    const r7 = await H.row(U.u1), c7 = await H.conflicts(U.u1), have7 = x => (r7.data.shopBought || []).includes(x) || c7.some(c => (c.data.shopBought || []).includes(x)) || false;
+    const l7 = await A.evaluate(() => ({ b: save.shopBought || [], un: TOPS_S4SAVE.state().unsent, kept: (TOPS_S4SAVE.conflicts() || []).length }));
+    ok((r7.data.shopBought || []).filter(x => x === 'rl_one').length === 1 && (have7('rl_two') || l7.b.includes('rl_two')), '7 after a reload nothing is lost: the landed purchase once, the unsent one kept somewhere', { srv: (r7.data.shopBought || []).slice(-3), cf: c7.length - cf7, l7 });
+    ok(!l7.un || l7.b.includes('rl_two'), '7 unsent edits are never cleared by a reload', l7);
+
+    // 8: an outside sign-out and back in
+    await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'so_one', 2); await push(A); await A.waitForTimeout(500); await buy(A, 'so_two', 2);
+    await A.evaluate(() => { clearTimeout(NET.pushT); TOPS_S4SAVE.invalidate(); }); await H.signIn(A, U.u1); await H.settle(A);
+    const r8 = await H.row(U.u1), c8 = await H.conflicts(U.u1), l8 = await A.evaluate(() => ({ b: save.shopBought || [], un: TOPS_S4SAVE.state().unsent }));
+    ok((r8.data.shopBought || []).filter(x => x === 'so_one').length === 1 && ((r8.data.shopBought || []).includes('so_two') || c8.some(c => (c.data.shopBought || []).includes('so_two')) || l8.b.includes('so_two')), '8 after sign-out and back in nothing is lost, the landed purchase is there once', { srv: (r8.data.shopBought || []).slice(-3), l8 });
   } catch (e) { return H.crash(e); }
   return H.done('a lost reply followed by more edits on the same device counts as our own save (no conflict copy, no "other device was ahead"); offline replays land once; a real second device is still a conflict');
 })();
