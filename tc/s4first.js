@@ -289,3 +289,16 @@
 
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
+
+/* TIMING (ChatGPT 9 Dec): how long from opening TOPS to the first throw, the first leg done and the first reward. Logged once each per device
+   via TOPS_LOG (ms since the page opened). Read-only: wraps endLeg and watches for the level-up screen, changes nothing about them. */
+(function () {
+  const K = 'tops_tm', done = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
+  const mark = (k) => { try { const d = done(); if (d[k]) return; d[k] = Math.round(performance.now()); localStorage.setItem(K, JSON.stringify(d)); window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('first_' + k, { ms: d[k], s: Math.round(d[k] / 1000) }); } catch (e) {} };
+  try { new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 's4Lvl') mark('reward'); }).observe(document.body || document.documentElement, { childList: true }); } catch (e) {}   /* the level-up screen is the first reward the player sees */
+  const iv = setInterval(() => { try {
+    if (typeof save !== 'undefined' && save && save.totThrows > 0) mark('throw');
+    if (typeof endLeg === 'function' && !endLeg.__tm) { const o = endLeg; const w = function () { mark('leg'); return o.apply(this, arguments); }; w.__tm = 1; endLeg = w; }
+    const d = done(); if (d.throw && d.leg && d.reward) clearInterval(iv);
+  } catch (e) {} }, 500);
+})();
