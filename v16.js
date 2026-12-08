@@ -121,7 +121,7 @@ const figsThen=(L,go)=>{let keys=[],done=false,meK=null;const t0=Date.now();
   if(n&&n.oppName){const lk=(L.bm&&L.bm.oppLook)||(L.fn==='playNext'?lookOf(n):(window.lookFor?lookFor(n.oppName):null));keys.push(window.TOPS_OPPKEY?TOPS_OPPKEY(lk,n.oppName):CK(lk,n.oppName));}}catch(e){console.warn('reset_figs keys',e&&e.message);}
  keys=keys.filter((k,i,a)=>k&&k!=='remy'&&a.indexOf(k)===i);try{keys.forEach(k=>{const r=TOPS_RIGS();if(!r.ids.includes(k)&&!r.waitIds.includes(k)&&window.TOPS_LOADCHAR)TOPS_LOADCHAR(k);});}catch(e){}
  try{window.TOPS_LOADANIMS&&TOPS_LOADANIMS();}catch(e){}/* the walk clips are part of 'ready' (6 s cap like the opponent): without them the walk-on holds on an empty shot */
- const animsOk=()=>{try{return !window.TOPS_ANIMSREADY||TOPS_ANIMSREADY();}catch(e){return true;}};
+ const noWalk=L.fn==='playPractice'||L.fn==='startDrill'||L.fn==='moneyMatch';/* practice, drills and money matches never walk on (walkOnStart returns for them): they do not wait for the clip file */ const animsOk=()=>{try{return noWalk||!window.TOPS_ANIMSREADY||TOPS_ANIMSREADY();}catch(e){return true;}};
  const ready=()=>{try{const r=TOPS_RIGS();return animsOk()&&keys.every(k=>r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
  const meReady=()=>{try{const r=TOPS_RIGS();return (meK||[]).every(k=>!keys.includes(k)||r.ids.includes(k)||!r.waitIds.includes(k));}catch(e){return true;}};
  /* DQ 6 Dec: the player's own figure is never swapped in mid-match (only the opponent is, V.swapOppStand), so on a slow phone a player
