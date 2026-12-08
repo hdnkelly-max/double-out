@@ -150,7 +150,15 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
   const AUD = { buf: {}, want: {} };
   function audLoad(name, url) { try { if (AUD.buf[name] || AUD.want[name] || typeof AU === 'undefined' || !AU.ctx) return; AUD.want[name] = 1; fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b ? AU.ctx.decodeAudioData(b) : null).then(x => { if (x) AUD.buf[name] = x; }).catch(() => {}); } catch (e) {} }
   /* FREEZE: the ceremony's crowd takes are decoded at boot with the caller clips, not on the match's last leg */
-  window.TOPS_S4PRE = () => { try { if (!AUD.buf.crowd) audLoad('crowd', 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); if (!AUD.buf.pub) audLoad('pub', 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3'); } catch (e) {} };
+  /* 9 Dec (Engine, slow-network run): these takes are for the ceremony at a leg's end, but the boot asked for them first, so on a slow line (0.7 Mbps) they took the bandwidth
+     the opponent's figure needed (0.85 MB of crowd takes landed just before the opponent and delayed the first playable throw by about ten seconds). Wait for the first dart
+     of this page (or 40 s) and load them then; the ceremony asks for them itself if they are still missing. */
+  let preWait = 0;
+  window.TOPS_S4PRE = () => { try {
+    const go = () => { try { if (!AUD.buf.crowd) audLoad('crowd', 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); if (!AUD.buf.pub) audLoad('pub', 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3'); } catch (e) {} };
+    if (preWait) return; preWait = 1; const d0 = (typeof save !== 'undefined' && save && save.darts) | 0, cap = (+window.TOPS_S4PRE_CAP || 40), t0 = Date.now();
+    const iv = setInterval(() => { try { const d = (typeof save !== 'undefined' && save && save.darts) | 0; if (d > d0 || Date.now() - t0 > cap * 1000) { clearInterval(iv); go(); } } catch (e) { clearInterval(iv); go(); } }, 500);
+  } catch (e) {} };
   function audPlay(name, vol, at, rate) { try { if (typeof AU === 'undefined' || !AU.on || !AU.ctx || !AUD.buf[name]) return null; const c = AU.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = AUD.buf[name]; if (rate) s.playbackRate.value = rate; g.gain.value = vol || 1; s.connect(g); g.connect(AU.master || c.destination); s.start(c.currentTime + (at || 0)); return { s, g }; } catch (e) { return null; } }
   // a crowd take swelling over the ceremony (Lee's recordings: pub takes at the Pub, the big crowd elsewhere)
   function crowdSwell(lv, dur) { const n = lv === 0 ? 'pub' : 'crowd'; const r = audPlay(n, 0); if (!r) return null; try { const c = AU.ctx, t = c.currentTime, G = r.g.gain, top = lv === 0 ? .55 : .5 + lv * .05; G.setValueAtTime(0, t); G.linearRampToValueAtTime(top, t + .6); G.setValueAtTime(top, t + dur / 1000 - 1.2); G.linearRampToValueAtTime(0, t + dur / 1000); r.s.stop(t + dur / 1000 + .1); } catch (e) {} return r; }
