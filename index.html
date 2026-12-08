@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796736208875";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796738079928";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15301,7 +15301,7 @@ function rIco(r){if(!r)return '';
  const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<span class="ri"><img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}</span>`;}
 function bigIco(r){if(!r)return '';const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}`;}
 function heroImg(cls){let u='';try{u=V.heroShot&&V.heroShot(save.look,save.name||'You',tierOf(),save.flight);}catch(e){}return u?`<img class="c3x-pl ${cls||''}" src="${u}" alt="">`:'';}
-function lvNeed(L){return Math.round(150+25*L+.6*L*L);}
+function lvNeed(L){return L===1?120:L===2?160:L===3?190:Math.round(150+25*L+.6*L*L);}/* Levels 1, 2, 3 cost 120, 160, 190 XP (were 176, 202, 230): a player who loses every night levels at matches 2, 5 and 8 (Producer 9 Dec, doc 142 fix 2 then Option X, doc 146). Level 4 stays 260, Level 5 and up unchanged. A save already past the new line levels once on load (c3Norm) */
 // reward for reaching level L: deterministic so the track can be previewed
 function rewardAt(L){if(TITLES[L])return {k:'title',v:TITLES[L],n:`Title: ${TITLES[L]}`,big:1};
  if(L%5===0){const s=SH_X[(L/5-1)%SH_X.length];return {k:'shirt',v:s[0],n:`${s[1]} shirt`,big:1};}
@@ -15366,7 +15366,7 @@ function xpBreakdown(m,ranked,side){const t=tierOf(),mul=XPMUL[t];const L=[];con
  (S.featsNew||[]).forEach(f=>add('Feat: '+f.n,80*mul)); if(m.won&&S.rival)add('Beat your rival',75);if(m.won&&S.revenge)add('Revenge',75);
  if(S.after==='promo')add('Promotion',350);if(S.after==='champion')add('Title',250);
  return L;}
-function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf()):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push({lv:v.lv,k:p.k,v:p.v,n:p.n});if(p.k==='title')v.title=p.v;});try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x)})}catch(e){}}ups.push(r);}applyUnlocks();return ups;}
+function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf(),{noCash:!!noCash,noRepair:LR.noRepair?LR.noRepair(career()):false}):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x),ownsShirt:x=>SHIRTS.includes(x)||v.unl.some(u=>u!==r&&u.k==='shirt'&&u.v===x)})}catch(e){}/* apply first: it moves an owned colour to the next free one before the extra parts are copied into the unlock list */(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push(Object.assign({lv:v.lv,k:p.k,v:p.v,n:p.n},p.why?{why:p.why}:{}));if(p.k==='title')v.title=p.v;});}ups.push(r);}applyUnlocks();return ups;}
 // ----- after every career match -----
 let pre=null;
 const _cam=careerAfterMatch;careerAfterMatch=function(){const c=career();const v=V3();if(!v||S.practice||S.drill){return _cam.apply(this,arguments);}
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.33';
+window.TOPS_VER='6.34';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -18491,10 +18491,19 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     if (r === 'F') return finish(c, 'W');
     lv.round++; return { next: true };
   }
+  // Pub first-round exit floor (Producer 9 Dec, doc 142 fix 1): losing your FIRST match at a Pub knockout pays the entry back plus $5 instead of just the entry, for your first 5 events of
+  // the season. A match that was played and lost (lv.results holds only played matches), a plain knockout (no group stage, no ranking-free night), Season 4 only. Never more than the
+  // floor, never on a better finish, and prizeFor itself is unchanged, so every other number in the game stays put.
+  const FLOOR_EVENTS = 5, FLOOR_BONUS = 5;
+  function firstExitFloor(c, e, fin, base) {
+    if (!S4 || !e || e.level !== 0 || e.noRank || e.kind !== 'ko' || e.format && e.format.kind !== 'x01') return base;
+    const lv = c.live; if (!lv || !lv.rounds || fin !== lv.rounds[0] || !lv.results || lv.results.length !== 1 || lv.results[0].won !== false) return base;
+    if ((c.history || []).length >= FLOOR_EVENTS) return base;
+    return Math.max(base, (e.entry | 0) + FLOOR_BONUS); }
   // the event is over: pay prize money, award points, move the week on, check promotion
   function finish(c, fin) {
     const lv = c.live, e = eventOf(lv.id), L = LEVELS[e.level];
-    const prize = prizeFor(e, fin), pts = pointsFor(e, fin);
+    const base = prizeFor(e, fin), prize = firstExitFloor(c, e, fin, base), pts = pointsFor(e, fin);
     c.bank += prize; repay(c, prize);
     c.res = c.res || {}; (c.res[L.id] = c.res[L.id] || []).push(pts);
     c.pts[L.id] = c.res[L.id].slice().sort((a, b) => b - a).slice(0, BEST_N[L.id] || 99).reduce((s, x) => s + x, 0);
@@ -18682,7 +18691,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
 
@@ -20935,27 +20944,40 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const flightDrop = L => { const i = Math.floor(L / 3) % FL_X.length, o = [0, 1, 2].map(d => (i + d) % FL_X.length); return { k: 'flight', v: FL_HEX[o[0]], n: 'Flight drop: pick 1 of 3', options: o.map(j => ({ v: FL_HEX[j], n: FL_X[j] + ' flights' })) }; };
   const cash = t => ({ k: 'cash', v: CASHR[tierOk(t)], n: money(CASHR[tierOk(t)]) + ' bonus' });
   const pick = n => ({ k: 'pick', v: n, n: n === 1 ? 'Card pick' : n + ' card picks' });
+  // a cosmetic for the levels that only paid cash: a shirt colour, never anything that touches throwing. It walks the shirt list from the far end, so it meets the milestone shirts (which walk from the start) as late as possible
+  const quietShirt = L => { const s = SH_X[SH_X.length - 1 - ((((L - 6) / 5) | 0) % SH_X.length)]; return { k: 'shirt', v: s[0], n: s[1] + ' shirt', quiet: 1, from: SH_X.indexOf(s), dir: -1 }; };
+  // a flight colour for Level 4, 9, 14... when the home has no quick repair to give the working bee: it walks the colour list from the far end (the drops on 5k+3 walk from the front)
+  const quietFlight = L => { const i = FL_X.length - 1 - ((((L - 4) / 5) | 0) % FL_X.length); return { k: 'flight', v: FL_HEX[i], n: FL_X[i] + ' flights', quiet: 1, why: 'Your home needs no quick repairs.', from: i }; };
+  // true when the player's home has no open quick repair the free working bee could do: a new home (shed, penthouse, lodge arrive done), or a house whose quick jobs are all done.
+  // Unknown (the repair list has not loaded, or no home module) is FALSE: the voucher is the default and is never swapped on a guess.
+  function noRepair(c, HM) { try { c = c || (typeof career === 'function' ? career() : null); HM = HM || root.TOPS_HOME; if (!c || !HM) return false;
+    if (HM.altOf && HM.altOf(c)) return true;
+    const cd = HM.condition && HM.condition(c); if (!cd || !(cd.total > 0)) return false;   // total 0 = still loading
+    const cap = HM.vouchers && HM.vouchers(c).cap; return !(HM.repairs(c, {}) || []).some(x => !x.done && x.price <= cap); } catch (e) { return false; } }
   const voucher = () => ({ k: 'voucher', v: 1, n: 'Working bee: a quick repair on the house' });
-  function at(L, tier) { L = Math.max(1, Math.min(100, L | 0)); const t = tierOk(tier), m = L % 5;
+  function at(L, tier, opts) { L = Math.max(1, Math.min(100, L | 0)); const t = tierOk(tier), m = L % 5, nc = !!(opts && opts.noCash);
     let parts;
-    if (m === 1) parts = [cash(t)];
+    if (m === 1) parts = [nc && L > 1 ? quietShirt(L) : cash(t)];   // S4 pays no level cash: a cash-only level (6, 11, 16...) showed nothing, now it gives a shirt colour (Producer 9 Dec, doc 142 fix 3)
     else if (m === 2) parts = [Math.floor(L / 5) % 4 === 3 ? Object.assign(pick(2), { n: 'Lucky pick: 2 card picks', lucky: 1 }) : pick(1)];   // every 4th card-pick level
     else if (m === 3) parts = [flightDrop(L)];
-    else if (m === 4) parts = [voucher()];
-    else { const s = SH_X[(L / 5 - 1) % SH_X.length]; parts = [{ k: 'shirt', v: s[0], n: s[1] + ' shirt' }, pick(2), cash(t)];
+    else if (m === 4) parts = [opts && opts.noRepair ? quietFlight(L) : voucher()];   // Producer 9 Dec: no open quick repair, no working bee: a flight colour instead
+    else { const s = SH_X[(L / 5 - 1) % SH_X.length]; parts = [{ k: 'shirt', v: s[0], n: s[1] + ' shirt', from: SH_X.indexOf(s), dir: 1 }, pick(2), cash(t)];
       if (TITLES[L]) parts.unshift({ k: 'title', v: TITLES[L], n: 'Title: ' + TITLES[L] });
       if (CELS[L]) parts.push({ k: 'cel', v: CELS[L][0], n: CELS[L][1] });
       if (PRESTIGE[L]) parts.splice(TITLES[L] ? 1 : 0, 0, { k: 'cos', v: PRESTIGE[L][0], n: PRESTIGE[L][1], prestige: 1 }); }
     const head = parts[0], ms = m === 0;
-    return { lv: L, k: head.k, v: head.v, n: parts.map(p => p.n).join(' + '), parts, milestone: ms, big: ms ? (CELS[L] || PRESTIGE[L] ? 3 : TITLES[L] ? 2 : 1) : 0 }; }
-  function teaser(L, tier) { L = L | 0; const next = L < 100 ? at(L + 1, tier) : null; let ms = null, inLevels = null;
-    for (let x = L + 1; x <= 100; x++) if (x % 5 === 0) { ms = at(x, tier); inLevels = x - L; break; }
+    return { lv: L, k: head.k, v: head.v, n: parts.map(p => p.n).join(' + '), ...(head.why ? { why: head.why } : {}), parts, milestone: ms, big: ms ? (CELS[L] || PRESTIGE[L] ? 3 : TITLES[L] ? 2 : 1) : 0 }; }
+  function teaser(L, tier, opts) { L = L | 0; const next = L < 100 ? at(L + 1, tier, opts) : null; let ms = null, inLevels = null;
+    for (let x = L + 1; x <= 100; x++) if (x % 5 === 0) { ms = at(x, tier, opts); inLevels = x - L; break; }
     return { next, milestone: ms, inLevels, line: next ? 'Next level: ' + next.n + (ms && ms.lv !== next.lv ? ' · Level ' + ms.lv + ': ' + ms.n : '') : null }; }
   // the page: the parts career3.js doesn't do itself (it pays cash, sets the title, unlocks flight/shirt by r.k as today)
   function apply(r, deps) { const d = deps || {}; if (d.noCash) (r.parts || []).forEach(p => { if (p.k === 'cash') p.v = 0; }); const TC = d.TC || root.TC_API, HM = d.HOME || root.TOPS_HOME, c = d.career || (typeof career === 'function' ? career() : null);
     (r.parts || []).forEach((p, i) => { try {
       if (p.k === 'pick' && TC && TC.award) for (let j = 0; j < p.v; j++) TC.award('lvl:' + r.lv + ':' + j, 'level', 'Level ' + r.lv);
       else if (p.k === 'voucher' && HM && HM.grantVoucher && c) { const g = HM.grantVoucher(c, VOUCHER_MAX); if (!g.ok && i === 0 && !d.noCash) { const cb = cash(c.tier); c.bank += cb.v; p.paid = cb.v; p.n = cb.n + ' (you hold ' + VOUCHER_MAX + ' working bees)'; } }
+      else if (p.k === 'flight' && p.quiet && d.owns) { let j = p.from, n = 0; while (n < FL_X.length && d.owns(FL_HEX[j])) { j = (j - 1 + FL_X.length) % FL_X.length; n++; } if (n < FL_X.length) { p.v = FL_HEX[j]; p.n = FL_X[j] + ' flights'; r.v = i === 0 ? p.v : r.v; if (i === 0) r.n = p.n; } }   // a colour you already own: the next one down the list (every colour owned: it stays, nothing is lost)
+      else if (p.k === 'shirt' && p.dir && d.ownsShirt) { let j = p.from, n = 0; while (n < SH_X.length && d.ownsShirt(SH_X[j][0])) { j = (j + p.dir + SH_X.length) % SH_X.length; n++; } if (n > 0 && n < SH_X.length) { p.v = SH_X[j][0]; p.n = SH_X[j][1] + ' shirt'; if (i === 0) r.v = p.v; r.n = r.parts.map(x => x.n).join(' + '); }
+        else if (n >= SH_X.length && d.owns) { let f = FL_X.length - 1, m = 0; while (m < FL_X.length && d.owns(FL_HEX[f])) { f--; m++; } if (m < FL_X.length) { p.k = 'flight'; p.v = FL_HEX[f]; p.n = FL_X[f] + ' flights'; p.why = 'You own every shirt colour.'; delete p.dir; delete p.from; if (i === 0) { r.k = 'flight'; r.v = p.v; r.why = p.why; } r.n = r.parts.map(x => x.n).join(' + '); } } }   // every shirt owned: a free flight colour with a reason line (every flight owned too: it stays)   // a shirt you already own: the next free one (milestones walk forward, quiet levels back); every shirt owned: it stays, nothing is lost
       else if (p.k === 'flight' && p.options && d.owns) { const f = p.options.find(o => !d.owns(o.v)); if (f) { p.v = f.v; if (i === 0) r.v = f.v; } else { const cb = cash(c ? c.tier : 0); if (c && !d.noCash) { c.bank += cb.v; p.paid = cb.v; } p.n = cb.n + ' (you own every flight in this drop)'; p.k = 'cash'; } }
       else if ((p.k === 'cel' || p.k === 'cos') && TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) { t.unl[p.v] = { at: Date.now(), src: 'level:' + r.lv }; } }
       else if (p.k === 'cash' && i > 0 && c && p.v > 0) { c.bank += p.v; p.paid = p.v; }   // a milestone's extra cash (career3 pays only the head part)
@@ -20974,11 +20996,11 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     if (!c) return out; const lv0 = c.lvrew; if (!(c.lvrew >= 0)) c.lvrew = from | 0;
     // if Hayden applies wip/s4/levelrewards-career3.patch, career3 grants these itself (its level record carries parts): never pay twice
     const v3 = d.v3 || (() => { try { return root.C3 && root.C3.V3 ? root.C3.V3() : null; } catch (e) { return null; } })(), hooked = L => !!(v3 && (v3.unl || []).some(u => u && u.lv === L && u.parts));
-    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier); if (hooked(L)) { c.lvrew = L; continue; }
+    for (let L = Math.max(from | 0, c.lvrew) + 1; L <= (to | 0) && L <= 100; L++) { const r = at(L, c.tier, { noCash: true, noRepair: noRepair(c, HM) }); if (hooked(L)) { c.lvrew = L; continue; }
       r.parts.forEach(p => { if (!EXTRA.has(p.k)) return; try {
         if (p.k === 'pick') { let n = 0; if (TC && TC.award) for (let j = 0; j < p.v; j++) if (TC.award('lvl:' + L + ':' + j, 'level', 'Level ' + L)) n++; if (n) out.push({ lv: L, k: 'pick', v: n, n: p.lucky ? 'Lucky pick: 2 cards' : n > 1 ? n + ' card picks' : 'Pick 1 of 3 cards', big: r.big }); }
         else if (p.k === 'voucher') { if (HM && HM.grantVoucher && HM.grantVoucher(c, VOUCHER_MAX).ok) out.push({ lv: L, k: 'voucher', v: 1, n: 'Your mates do a quick house job free' }); }
-        else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, big: r.big || 1 }); }
+        else if (TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) t.unl[p.v] = { at: Date.now(), src: 'level:' + L }; out.push({ lv: L, k: p.k, v: p.v, n: p.n, ...(p.why ? { why: p.why } : {}), big: r.big || 1 }); }
       } catch (e) {} });
       c.lvrew = L; }
     if (c.lvrew !== lv0 && !d.career && typeof persist === 'function') {   // lvrew must reach the stored save, or a reload pays the same level's voucher again
@@ -20999,12 +21021,14 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
      Tier: a milestone level (5, 10, ... 100) is MAJOR (gold allowed, Skip after 2 s); every other level is MEDIUM (no gold, tap to skip any time).
      Picks run back to back on one pack screen: ids are the award ids ('lvl:<L>:<j>'), 'Pick 1 of N' is built from count. rarityFloor stays null until the
      server's drop table can guarantee a rarer card (Hayden's call). Pure: nothing is paid or saved here. */
-  function moment(L, tier, got, opts) { const o = opts || {}, noCash = o.noCash !== false, r = at(L, tier), ms = r.milestone, g = Array.isArray(got) ? got : null; L = r.lv;
+  function moment(L, tier, got, opts) { const o = opts || {}, noCash = o.noCash !== false, g = Array.isArray(got) ? got : null, r = at(L, tier, { noCash, noRepair: g ? g.some(x => x.k === 'flight' && (x.lv == null || x.lv === L) && L % 5 === 4) : o.noRepair === true }), ms = r.milestone; L = r.lv;
     const paid = k => g ? g.filter(x => x.k === k && (x.lv == null || x.lv === L)) : null, lines = [];
     let planned = 0, count = 0, lucky = false;
     r.parts.forEach(p => { if (p.k === 'pick') { planned += p.v; lucky = lucky || !!p.lucky; return; } if (p.k === 'cash' && noCash) return;
       if (EXTRA.has(p.k) && g && !(paid(p.k) || []).length) return;   // an extra that was not paid (voucher held, nothing granted) is not shown as earned
-      lines.push(p.prestige ? { k: p.k, n: p.n, v: p.v, prestige: true } : { k: p.k, n: p.n, v: p.v }); });
+      if (g && p.dir && p.k === 'shirt' && !(paid('shirt') || []).length) { const f = (paid('flight') || []).find(x => x.v); if (f) { const k2 = FL_HEX.indexOf(f.v); p = { k: 'flight', v: f.v, n: k2 >= 0 ? FL_X[k2] + ' flights' : f.n || 'Flight colour', why: f.why || 'You own every shirt colour.' }; } }   // every shirt owned: the level paid a flight colour, so that is what the plate shows
+      if (g && (p.quiet || p.dir)) { const e = (paid(p.k) || []).find(x => x.v && x.v !== p.v); if (e) { const tb = p.k === 'shirt' ? SH_X.map(a => [a[0], a[1] + ' shirt']) : FL_HEX.map((h, k) => [h, FL_X[k] + ' flights']), t = tb.find(a => a[0] === e.v); if (t) p = Object.assign({}, p, { v: t[0], n: t[1] }); } }
+      lines.push(p.prestige ? { k: p.k, n: p.n, v: p.v, prestige: true } : p.why ? { k: p.k, n: p.n, v: p.v, why: p.why } : { k: p.k, n: p.n, v: p.v }); });
     if (g) { const pk = paid('pick') || []; count = pk.reduce((t, x) => t + (+x.v || 0), 0); } else count = planned;
     const ids = []; for (let j = 0; j < count; j++) ids.push('lvl:' + L + ':' + j);
     const lk = lucky && count > 0, season = o.season == null ? 4 : o.season | 0;
@@ -21017,8 +21041,8 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     const ids = out.reduce((a, m) => a.concat(m.picks.ids), []);
     return { moments: out, picks: { count: ids.length, ids, capped: out.some(m => m.picks.capped) }, major: out.some(m => m.tier === 'major') }; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
-  function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
-  const API = { at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
+  function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0, { noRepair: noRepair() }).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
+  const API = { noRepair, at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);
@@ -38897,6 +38921,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in{opacity:1;transform:none}#s4Lvl .lv-hero{opacity:1;transform:none}#s4Lvl.slam .lv-rays{opacity:.35;transform:none}}
 #s4Lvl .lv-next .ri,#s4Lvl .lv-next .ri.ri-dart{width:46px!important;height:46px!important;max-width:46px}
 #s4Lvl .lv-tile .ri.ri-dart{max-width:100%}#s4Lvl .lv-next .lv-nn{flex:1}
+#s4Lvl .lv-tx .lv-why{font:500 11px/1.25 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:0;text-transform:none;color:#9a9da5;text-wrap:balance}
 </style>
 <script>/* S4 LEVEL UP (Experience, behind ?s4=1). Hayden 30 Nov 19:42: "Level up animation and what you get with that level should be more
    exciting and more dopamine." Levelling up was a small 'Level 12 unlocked' card on the result screen. Now it's the best 5 seconds in the
@@ -38920,7 +38945,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   const C3x = () => window.C3 || null;
   const V3 = () => { try { return C3x() && C3x().V3 ? C3x().V3() : (window.c3State ? c3State() : null); } catch (e) { return null; } };
-  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return Math.round(150 + 25 * lv + .6 * lv * lv); } };
+  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return lv === 1 ? 120 : lv === 2 ? 160 : lv === 3 ? 190 : Math.round(150 + 25 * lv + .6 * lv * lv); } };
 
   /* ---------- sound + haptics (the game's own audio context; silent when sound is off) ---------- */
   const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
@@ -38951,7 +38976,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     const t = [];
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
       const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
-      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
+      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
     if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
     const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
@@ -39001,7 +39026,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
     const el = document.createElement('div'); el.id = 's4Lvl'; el.className = 'v2' + (mile ? ' mile' : '') + (hero ? ' has-hero' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);
     const card = (t, i) => `<button type="button" class="lv-tile k-${t.k}${t.hero ? ' hero' : ''}${t.wide ? ' wide' : ''}" data-i="${i}" data-k="${t.k}"${t.pack ? ` data-pack="${esc(t.pack)}"` : ''} aria-label="${esc(t.lab + ': ' + t.n)}">
-        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b></span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
+        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b>${t.why ? `<em class="lv-why">${esc(t.why)}</em>` : ''}</span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
     el.innerHTML = `<div class="bgv"></div><div class="lv-rays" aria-hidden="true"></div>${mile ? '<div class="lv-frame" aria-hidden="true"></div>' : ''}
       <div class="lv-top">
         <div class="lv-bar" aria-hidden="true"><i style="width:${(p0 * 100).toFixed(1)}%"></i></div>
