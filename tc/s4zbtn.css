@@ -339,5 +339,5 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-bank,#rbApp #rbBank,#rbApp .rb-bank.s4c-flash{text-shadow:none!important;filter:none!important}
 #s4cBank,#s4cBank.s4c-flash{box-shadow:0 2px 6px rgba(0,0,0,.4)!important}
 /* 9dec xp5: CLAIMED badge never sits on the tile label (reserve its width on left-aligned tiles) */
-#s4Lvl .lv-tile.hero .lv-tx,#s4Lvl .lv-tile.wide .lv-tx{padding-right:68px}
+#s4Lvl .lv-tile.hero .lv-tx small,#s4Lvl .lv-tile.wide .lv-tx small{padding-right:72px;box-sizing:border-box;max-width:100%}
 #s4Lvl .lv-tile .lv-ok{z-index:2}
