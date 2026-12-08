@@ -36,11 +36,14 @@
     if (!on) { if (p) p.classList.remove('on'); return; }
     if (!p) { p = document.createElement('button'); p.id = 's4KeepPill'; p.type = 'button'; p.innerHTML = 'Career not backed up.<b>Sign in to save it</b>'; p.onclick = () => { LOG('keep_pill', {}); signIn(); }; document.body.appendChild(p); }
     const hb = [...document.querySelectorAll('#rbApp button')].find((b) => /^home$/i.test((b.textContent || '').trim())), tb = hb && hb.parentElement, top = tb ? tb.getBoundingClientRect().top : innerHeight - 70;
+    const short = innerHeight < 700, hd = short && (document.getElementById('rbBank') || document.getElementById('rbMe')), hb2 = hd ? Math.round(hd.getBoundingClientRect().bottom) : 0;
+    p.classList.toggle('sm', !!short);   /* short phones: a one-line text pill in the empty strip under the header, clear of View Circuit and the room hotspots */
+    if (short && hb2 > 0) { p.style.bottom = 'auto'; p.style.top = (hb2 + 2) + 'px'; p.classList.add('on'); return; }
     p.style.top = 'auto'; p.style.bottom = Math.max(8, Math.round(innerHeight - top + 4)) + 'px'; p.classList.add('on');   /* rides just above the tab bar, clear of the room hotspots */
   }
   setInterval(() => { try {
     const d = decide();
-    pill(d.pill && innerHeight >= 700);   /* on a short phone it would sit on View Circuit: the card alone carries it there */
+    pill(d.pill);
     if (!d.card) { stable = 0; return; }
     stable++;
     if (stable >= 2 && !$('s4Keep')) card();   /* the hub has to stay up 2 s first */

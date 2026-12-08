@@ -12,3 +12,6 @@
 #s4KeepPill b{color:#fff;margin-left:4px;text-decoration:underline;text-underline-offset:3px}
 #s4KeepPill::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 #s4Keep .kd{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:0;background:none;color:#7d8088;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
+/* short phones: muted one-line text in the strip under the header; the hit area still reaches 44px */
+#s4KeepPill.sm{min-height:28px;padding:0 10px;border-color:transparent;background:transparent;font-size:12px;white-space:nowrap}
+#s4KeepPill.sm::before{top:-8px;bottom:-8px;left:-6px;right:-6px}
