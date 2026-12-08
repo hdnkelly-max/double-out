@@ -193,10 +193,19 @@
     if (r === 'F') return finish(c, 'W');
     lv.round++; return { next: true };
   }
+  // Pub first-round exit floor (Producer 9 Dec, doc 142 fix 1): losing your FIRST match at a Pub knockout pays the entry back plus $5 instead of just the entry, for your first 5 events of
+  // the season. A match that was played and lost (lv.results holds only played matches), a plain knockout (no group stage, no ranking-free night), Season 4 only. Never more than the
+  // floor, never on a better finish, and prizeFor itself is unchanged, so every other number in the game stays put.
+  const FLOOR_EVENTS = 5, FLOOR_BONUS = 5;
+  function firstExitFloor(c, e, fin, base) {
+    if (!S4 || !e || e.level !== 0 || e.noRank || e.kind !== 'ko' || e.format && e.format.kind !== 'x01') return base;
+    const lv = c.live; if (!lv || !lv.rounds || fin !== lv.rounds[0] || !lv.results || lv.results.length !== 1 || lv.results[0].won !== false) return base;
+    if ((c.history || []).length >= FLOOR_EVENTS) return base;
+    return Math.max(base, (e.entry | 0) + FLOOR_BONUS); }
   // the event is over: pay prize money, award points, move the week on, check promotion
   function finish(c, fin) {
     const lv = c.live, e = eventOf(lv.id), L = LEVELS[e.level];
-    const prize = prizeFor(e, fin), pts = pointsFor(e, fin);
+    const base = prizeFor(e, fin), prize = firstExitFloor(c, e, fin, base), pts = pointsFor(e, fin);
     c.bank += prize; repay(c, prize);
     c.res = c.res || {}; (c.res[L.id] = c.res[L.id] || []).push(pts);
     c.pts[L.id] = c.res[L.id].slice().sort((a, b) => b - a).slice(0, BEST_N[L.id] || 99).reduce((s, x) => s + x, 0);
@@ -384,6 +393,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
+  const API = { FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);

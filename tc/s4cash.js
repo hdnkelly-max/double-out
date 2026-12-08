@@ -38,7 +38,7 @@
   // top right, catches the coins, and slides away once paid
   const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   function pill(from) { let p = $id('s4cBank'); if (p) p.remove(); p = document.createElement('div'); p.id = 's4cBank'; p.setAttribute('aria-hidden', 'true');
-    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); void p.offsetWidth; p.classList.add('in'); return p; }
+    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); try{const sc=document.querySelector('#rbApp .s4rs-scr');if(sc)sc.addEventListener('scroll',()=>{p.style.opacity='0'},{once:true,passive:true});}catch(e){} void p.offsetWidth; p.classList.add('in'); return p; }
   function run(cashEl, amt, bankTo) {
     const hdr = $id('rbBank'), usePill = !shown(hdr), pl = usePill && !RM() ? pill(Math.max(0, bankTo - amt)) : null;
     const bankEl = pl ? pl.querySelector('b') : hdr, bump = pl || hdr; const app = $id('rbApp');

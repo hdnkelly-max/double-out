@@ -14,8 +14,9 @@
   background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--acc2) 55%,transparent) 0deg 6deg,transparent 6deg 18deg);
   -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);
   opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .6s cubic-bezier(.2,1.2,.4,1)}
-#s4Lvl.slam .lv-rays{opacity:.5;transform:scale(1);animation:s4lvSpin 16s linear infinite}
+#s4Lvl.slam .lv-rays{opacity:.14;transform:scale(1);animation:s4lvSpin 16s linear infinite}
 #s4Lvl.mile.slam .lv-rays{opacity:.75}
+#s4Lvl:not(.mile).slam .lv-rays{animation:none}
 @keyframes s4lvSpin{to{rotate:360deg}}
 #s4Lvl.shake .lv-top,#s4Lvl.shake .lv-stage{animation:s4lvShake .44s cubic-bezier(.36,.07,.19,.97)}
 #s4Lvl.mile.shake .lv-top,#s4Lvl.mile.shake .lv-stage{animation-duration:.62s}
@@ -47,7 +48,7 @@
 @keyframes s4lvHop{0%,100%{opacity:1;transform:none}45%{opacity:1;transform:translateY(-22px) scale(1.02,.98)}}
 #s4Lvl.skip .lv-hero{animation:none;opacity:1;transform:none}
 /* the cards: dealt face down with a pop, tap to flip and claim */
-#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none}
+#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none;max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain}
 #s4Lvl .lv-tiles.n1{grid-template-columns:minmax(0,1fr)}
 #s4Lvl .lv-tile{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;perspective:800px;min-height:128px;opacity:0;transform:scale(.3) translateY(40px)}
 #s4Lvl .lv-tile.hero,#s4Lvl .lv-tile.wide{grid-column:1 / -1}
@@ -108,3 +109,4 @@
 @media (prefers-reduced-motion:reduce){#s4Lvl *{animation:none!important;transition:none!important}#s4Lvl .lv-tile.in{opacity:1;transform:none}#s4Lvl .lv-hero{opacity:1;transform:none}#s4Lvl.slam .lv-rays{opacity:.35;transform:none}}
 #s4Lvl .lv-next .ri,#s4Lvl .lv-next .ri.ri-dart{width:46px!important;height:46px!important;max-width:46px}
 #s4Lvl .lv-tile .ri.ri-dart{max-width:100%}#s4Lvl .lv-next .lv-nn{flex:1}
+#s4Lvl .lv-tx .lv-why{font:500 11px/1.25 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:0;text-transform:none;color:#9a9da5;text-wrap:balance}

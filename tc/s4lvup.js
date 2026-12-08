@@ -20,7 +20,7 @@
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   const C3x = () => window.C3 || null;
   const V3 = () => { try { return C3x() && C3x().V3 ? C3x().V3() : (window.c3State ? c3State() : null); } catch (e) { return null; } };
-  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return Math.round(150 + 25 * lv + .6 * lv * lv); } };
+  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return lv === 1 ? 120 : lv === 2 ? 160 : lv === 3 ? 190 : Math.round(150 + 25 * lv + .6 * lv * lv); } };
 
   /* ---------- sound + haptics (the game's own audio context; silent when sound is off) ---------- */
   const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };
@@ -45,18 +45,21 @@
   if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
   function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
   const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star', pick: 'star', voucher: 'star', cos: 'star' };
-  function tileArt(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
+  function tileFb(h) { try { const m = /class="sw" style="background:([^";]+)/.exec(h); return m ? String(h).replace('<span class="ri"', `<span class="ri" style="background:${m[1]}"`) : h; } catch (e) { return h; } }   /* a flat colour behind the picture: a tile is never blank */
+  function tileArt(r) { return tileFb(tileArt0(r)); }
+  function tileArt0(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
+    list = list.map(r => r && r.k === 'cash' ? Object.assign({}, r) : r); { const cs = list.filter(r => r.k === 'cash' && r.v > 0); if (cs.length > 1) { const tot = cs.reduce((a, r) => a + r.v, 0); let first = true; list = list.filter(r => { if (r.k !== 'cash' || !(r.v > 0)) return true; if (first) { first = false; r.v = tot; return true; } return false; }); } }
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
       const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
-      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
+      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
     if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
     const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
-    { const rest = t.slice(0, 4).filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
-    return t.slice(0, 4);
+    { const rest = t.filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
+    return t;   /* a multi-level run keeps every reward: all tiles show, the grid scrolls if it must (doc 142) */
   }
   /* the chase: the next level that gives you something. In S4 a cash level pays nothing (gainLevels noCash: the Circuit purses are the
      prize money), so a 'Cash bonus' teaser would promise money that never comes (Producer 20:12 #6): skip to the next real reward and say
@@ -94,14 +97,26 @@
   /* 8 Dec, reward hierarchy (exp-rw-queue): one celebration on screen at a time, and two Majors never back to back. A level card waits while a promotion sheet or another level card is up, then waits a further 3 s after a promotion closes. */
   let _lastMajor = 0;
   const _busy = () => { const pr = document.querySelector('.s5promo'); if (pr && pr.getClientRects().length) { _lastMajor = Date.now(); return true; } return !!document.getElementById('s4Lvl') || (Date.now() - _lastMajor < 3000 && _lastMajor > 0); };
+  /* ?rwdir=1 (doc 143 step 2): the reward director replaces _busy / _lastMajor. Same behaviour as v6.25: the card waits for a promotion sheet or another card, then 3 s after it
+     REALLY closes. The promotion sheet is watched, not driven: it keeps its own timing and the game's own button. */
+  let _rq = null, _rqOn = false, _ph = null, _pw = null, _seq = 0;
+  const _promoTick = () => { try { const D = window.TOPS_RWDIR, pr = document.querySelector('.s5promo'), up = !!(pr && pr.getClientRects().length);
+    if (up && !_ph) { _ph = D.request({ id: 'promo' + (++_seq), kind: 'promotion' }); } else if (!up && _ph) { _ph.end(); _ph = null; } } catch (e) {} };
+  const _promoWatch = () => { _promoTick(); if (_pw) return; _pw = setInterval(_promoTick, 100); };
   function show(from, v, _try) {
+    const D = window.TOPS_RWDIR;
+    if (D && D.live()) {
+      _promoWatch();
+      if (!_rq) { _rqOn = false; _rq = D.request({ id: 'lv' + (++_seq), kind: 'milestoneLevel' }); _rq.onStart(() => { _rqOn = true; }); }
+      if ((!_rqOn || document.getElementById('s4Lvl')) && (_try || 0) < 120) { setTimeout(() => show(from, v, (_try || 0) + 1), 150); return; }
+    } else
     if ((_try || 0) < 40 && _busy()) { setTimeout(() => show(from, v, (_try || 0) + 1), 400); return; } _lastMajor = Date.now();
     const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
     const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
     const el = document.createElement('div'); el.id = 's4Lvl'; el.className = 'v2' + (mile ? ' mile' : '') + (hero ? ' has-hero' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);
     const card = (t, i) => `<button type="button" class="lv-tile k-${t.k}${t.hero ? ' hero' : ''}${t.wide ? ' wide' : ''}" data-i="${i}" data-k="${t.k}"${t.pack ? ` data-pack="${esc(t.pack)}"` : ''} aria-label="${esc(t.lab + ': ' + t.n)}">
-        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b></span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
+        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b>${t.why ? `<em class="lv-why">${esc(t.why)}</em>` : ''}</span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
     el.innerHTML = `<div class="bgv"></div><div class="lv-rays" aria-hidden="true"></div>${mile ? '<div class="lv-frame" aria-hidden="true"></div>' : ''}
       <div class="lv-top">
         <div class="lv-bar" aria-hidden="true"><i style="width:${(p0 * 100).toFixed(1)}%"></i></div>
@@ -141,7 +156,7 @@
     const claimAll = () => { const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i), RM() ? 0 : j * 160)); };
     // tap before the cards are dealt: jump to the end (dealt, face down, ready to claim)
     const end = () => { if (el.classList.contains('skip')) return; el.classList.add('skip', 'full', 'slam', 'burst', 'chase'); timers.forEach(clearTimeout); num.textContent = String(lv); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; } el.style.setProperty('--glow', '1'); el.querySelectorAll('.lv-tile').forEach(b => b.classList.add('in')); LOG('s4_lvup_skip', {}); };
-    const close = why => { timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
+    const close = why => { timers.forEach(clearTimeout); try { if (_rq) { _rq.end(why === 'skip'); _rq = null; _rqOn = false; } } catch (e) {} el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
     el.addEventListener('click', ev => { ev.stopPropagation(); const tl = ev.target.closest('.lv-tile'), g2 = ev.target.closest('.lv-go');
       if (!el.classList.contains('chase')) { end(); return; }
       if (g2) { if (claimed() < T.length) claimAll(); else close('continue'); return; }

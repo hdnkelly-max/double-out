@@ -29,7 +29,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
   // the staging page: today's build plus the game4 launch edit and the staging switch (exactly what TOPS_GAME4_LAUNCH=1 builds), written next
   // to index.html so its assets resolve; a build that already has them is used as it is
   const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  if (G.status(html) === 'none') html = G.apply(html); html = html.replace('const STAGING = false;', 'const STAGING = true;');
+  if (G.status(html) === 'none') html = G.apply(html); html = html.replace('const STAGING = false;', 'const STAGING = true;').replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;'); /* launch is live (LAUNCH_ON true) since 6.2x: the staging page starts with it off so case 0 means what it says; the prod page below switches it back on */
   if (G.status(html) !== 'applied' || !html.includes('const STAGING = true;')) { console.log('FAIL: could not make the staging page'); process.exit(1); }
   const PAGE = 'index_s4launch_test_' + PART + process.pid + '.html'; fs.writeFileSync(path.join(dir, PAGE), html); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PAGE)); } catch (e) {} });
   // the production page: the launch switched on in code, no staging override, no query parameter
@@ -73,7 +73,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
 
     if (PART === 'a') {
     // ---------- 0 launch off ----------
-    { const p = await open('', L3); out.off = await p.evaluate(() => ({ L: window.TOPS_LAUNCH, key: TOPS_SAVE_NS.key, s4: !!window.TOPS_S4FLAG, save4: !!window.TOPS_S4SAVE }));
+    { const p = await open('', L3, PAGE); out.off = await p.evaluate(() => ({ L: window.TOPS_LAUNCH, key: TOPS_SAVE_NS.key, s4: !!window.TOPS_S4FLAG, save4: !!window.TOPS_S4SAVE }));
       ok(out.off.L === null && out.off.key === 'doubleout_s3' && !out.off.s4 && !out.off.save4, '0 launch off: nothing changes', out.off); }
 
     // ---------- 1 + 2 ----------
@@ -254,6 +254,25 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     if (pg2._errs.length) f.push('page errors pg2: ' + pg2._errs.slice(0, 2).join(' | ')); pg2._errsReported = true; await pg2.context().close();
     const r10 = await dbRow(U.u5), g10 = await pr.evaluate(() => JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null'));
     ok(asked && r10 && r10.data.born4.from === 'guest' && r10.data.name === 'Guesty' && r10.data.career.circuit.history.length === 1 && g10 && g10.name === 'Guesty', '10 a brand-new account is asked, keeps its offline career; the guest copy stays on the phone', { asked, born: r10 && r10.data.born4 });
+    // ---------- 12 fast guest start: a guest career and an account that already has one. The account wins, the guest career stays on the phone, the player is told once ----------
+    const pk = await open('', null, PROD); await pk.evaluate(() => { localStorage.setItem('tops_s4_who', 'guest'); localStorage.setItem('doubleout_s4:guest', JSON.stringify({ composure: 3, season: 1, name: 'GuestKept', look: {}, matches: 4, schema4: 1, born4: { from: 'local', at: 'z', v: 1 }, career: { tier: 0, wins: 3, losses: 1, bank: 90, circuit: { level: 0, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } })); });
+    await pk.reload({ timeout: 180000 }); await pk.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await pk.waitForTimeout(600); await fake(pk);
+    await pk.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), U.u5); await settle(pk); await pk.waitForFunction(() => /Sign out to return to it/i.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {}); await pk.waitForTimeout(500);
+    const k12 = await pk.evaluate(() => ({ name: save.name, who: TOPS_S4SAVE.state().who, guest: (JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null') || {}).name, note: document.body.innerText || '', btns: [...document.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.textContent.trim()), flag: Object.keys(localStorage).filter(k => /^tops_s4_guestnote:/.test(k)).length }));
+    ok(k12.name === 'Guesty' && k12.guest === 'GuestKept' && /Your guest career is safe/i.test(k12.note) && /Your account career is now active/i.test(k12.note) && /still saved on this device/i.test(k12.note) && /Sign out to return to it/i.test(k12.note) && k12.btns.includes('Continue') && !k12.btns.some(x => /sign out/i.test(x)) && k12.flag === 1, '12 an account with its own career wins; the guest career stays on the phone and the player is told', k12);
+    await pk.evaluate(() => { [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'Continue').forEach(x => x.click()); }); await pk.waitForTimeout(500); await pk.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), U.u5); await settle(pk); await pk.waitForTimeout(1500);
+    const k12b = await pk.evaluate(() => document.body.innerText || '');
+    ok(!/Your guest career is safe/i.test(k12b), '12 the note shows once per account', k12b);
+    // ---------- 12c one overlay at a time: the guest-kept note and the 'New look' card never show together (an iPhone stacked them); the note goes first, the card follows ----------
+    { const q = await open('', null, PROD); await q.evaluate(() => { localStorage.setItem('tops_s4_who', 'guest'); localStorage.setItem('doubleout_s4:guest', JSON.stringify({ composure: 3, season: 1, name: 'GuestKept', look: {}, matches: 4, schema4: 1, born4: { from: 'local', at: 'z', v: 1 }, career: { tier: 0, wins: 3, losses: 1, bank: 90, circuit: { level: 0, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } })); });
+      await q.reload({ timeout: 180000 }); await q.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await q.waitForTimeout(600); await fake(q);
+      await q.evaluate(() => { window.__both = 0; window.__seen = { note: 0, card: 0 }; const vis = e => !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); setInterval(() => { const card = vis(document.getElementById('s3V3New')), note = /Your guest career is safe/i.test(document.body.innerText || '') && vis(document.getElementById('msgThread')); if (card) window.__seen.card++; if (note) window.__seen.note++; if (card && note) window.__both++; }, 50); });
+      await q.evaluate(uid => { delete save.v3NewLook; return netSignedIn({ id: uid, user_metadata: {} }); }, U.u5); await settle(q); await q.waitForTimeout(6000);
+      await q.evaluate(() => { [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'Continue').forEach(x => x.click()); }); await q.waitForTimeout(4000);
+      const k12c = await q.evaluate(() => ({ both: window.__both, seen: window.__seen }));
+      ok(k12c.both === 0 && k12c.seen.note > 0, '12c the guest-kept note and the New look card are never on screen together', k12c);
+      if (q._errs.length) f.push('page errors q: ' + q._errs.slice(0, 2).join(' | ')); q._errsReported = true; await q.context().close(); }
+    if (pk._errs.length) f.push('page errors pk: ' + pk._errs.slice(0, 2).join(' | ')); pk._errsReported = true; await pk.context().close();
     }
     for (const pp of allPages) if (pp._errs.length && !pp._errsReported) f.push('page errors: ' + pp._errs.slice(0, 2).join(' | '));
   } catch (e) { f.push('crashed: ' + (e.stack || e.message)); }

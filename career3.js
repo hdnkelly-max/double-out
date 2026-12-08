@@ -14,7 +14,7 @@ function rIco(r){if(!r)return '';
  const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<span class="ri"><img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}</span>`;}
 function bigIco(r){if(!r)return '';const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}`;}
 function heroImg(cls){let u='';try{u=V.heroShot&&V.heroShot(save.look,save.name||'You',tierOf(),save.flight);}catch(e){}return u?`<img class="c3x-pl ${cls||''}" src="${u}" alt="">`:'';}
-function lvNeed(L){return Math.round(150+25*L+.6*L*L);}
+function lvNeed(L){return L===1?120:L===2?160:L===3?190:Math.round(150+25*L+.6*L*L);}/* Levels 1, 2, 3 cost 120, 160, 190 XP (were 176, 202, 230): a player who loses every night levels at matches 2, 5 and 8 (Producer 9 Dec, doc 142 fix 2 then Option X, doc 146). Level 4 stays 260, Level 5 and up unchanged. A save already past the new line levels once on load (c3Norm) */
 // reward for reaching level L: deterministic so the track can be previewed
 function rewardAt(L){if(TITLES[L])return {k:'title',v:TITLES[L],n:`Title: ${TITLES[L]}`,big:1};
  if(L%5===0){const s=SH_X[(L/5-1)%SH_X.length];return {k:'shirt',v:s[0],n:`${s[1]} shirt`,big:1};}
@@ -79,7 +79,7 @@ function xpBreakdown(m,ranked,side){const t=tierOf(),mul=XPMUL[t];const L=[];con
  (S.featsNew||[]).forEach(f=>add('Feat: '+f.n,80*mul)); if(m.won&&S.rival)add('Beat your rival',75);if(m.won&&S.revenge)add('Revenge',75);
  if(S.after==='promo')add('Promotion',350);if(S.after==='champion')add('Title',250);
  return L;}
-function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf()):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push({lv:v.lv,k:p.k,v:p.v,n:p.n});if(p.k==='title')v.title=p.v;});try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x)})}catch(e){}}ups.push(r);}applyUnlocks();return ups;}
+function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf(),{noCash:!!noCash,noRepair:LR.noRepair?LR.noRepair(career()):false}):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x),ownsShirt:x=>SHIRTS.includes(x)||v.unl.some(u=>u!==r&&u.k==='shirt'&&u.v===x)})}catch(e){}/* apply first: it moves an owned colour to the next free one before the extra parts are copied into the unlock list */(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push(Object.assign({lv:v.lv,k:p.k,v:p.v,n:p.n},p.why?{why:p.why}:{}));if(p.k==='title')v.title=p.v;});}ups.push(r);}applyUnlocks();return ups;}
 // ----- after every career match -----
 let pre=null;
 const _cam=careerAfterMatch;careerAfterMatch=function(){const c=career();const v=V3();if(!v||S.practice||S.drill){return _cam.apply(this,arguments);}

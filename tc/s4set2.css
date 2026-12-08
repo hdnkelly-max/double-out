@@ -69,7 +69,7 @@
 #rbApp.s4rs .s4rs-th.s4rs-dart{background:#0c0d10;display:grid;place-items:center;overflow:hidden}
 #rbApp.s4rs .s4rs-th.s4rs-dart img{width:42px;height:42px;object-fit:contain}
 #rbApp.s4rs .s4rs-scr .s4rs-lossart .rb-im{background-position:center 30%}
-#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:var(--q-gold)}
+#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:#d9dce2}
 #rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x b{font-size:20px}
 #rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x span{font-size:12px}
 #rbApp.s4rs .s4rs-scr .rbw-row{background:var(--q-card);border-radius:14px;font:600 14px var(--q-hb)}

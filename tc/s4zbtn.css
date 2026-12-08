@@ -290,3 +290,79 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+
+/* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
+#rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
+#rbApp.s4rs .s4rs-scr .rbw-bar span{display:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-bar i{height:6px;background:#2a2d34}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em{background:#8d9097}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em.rbw-gain{background:#fff;opacity:1}
+#rbApp.s4rs .s4rs-scr .rbw-left{display:block;font:700 12px/1.2 Inter,system-ui,sans-serif;font-style:normal;color:#b5b5bc;letter-spacing:0;text-transform:none}
+
+/* Result screen, short phones (ChatGPT HOLD 9 Dec): under 700px tall the sticky Continue sat on top of the prize and XP block. The hero and rows tighten so the whole
+   screen fits above the button, and what can't fit scrolls with room reserved above it. XP text is 12px or more everywhere; the Continue glow is softer. */
+#rbApp.s4rs .s4rs-scr .rbw-rw small,#rbApp.s4rs .s4rs-scr .rbw-t small{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-left{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 4px 12px rgba(225,38,45,.18)}
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:linear-gradient(180deg,rgba(10,11,14,0),var(--q-bg) 22%)}
+@media (max-height:699px){
+ #rbApp.s4rs .s4rs-scr{gap:6px}
+ #rbApp.s4rs .s4rs-scr .rbw-hero{min-height:0;padding-top:calc(env(safe-area-inset-top,0px) + 6px);margin-bottom:0}
+ #rbApp.s4rs .s4rs-scr .rbw-res{font-size:68px;margin:2px 0 -4px -2px}
+ #rbApp.s4rs .s4rs-r{min-height:40px}
+ #rbApp.s4rs .s4rs-nm{padding:3px 0}
+ #rbApp.s4rs .s4rs-nm b{font-size:19px}
+ #rbApp.s4rs .s4rs-n{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-t{padding:7px 12px 6px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-t b{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw>div{padding:8px 14px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw b{font-size:30px!important}
+ #rbApp.s4rs .s4rs-scr .rbw-bar i{height:5px}
+ #rbApp.s4rs .s4rs-scr .rbw-pin{padding-top:8px;padding-bottom:8px}
+ #rbApp.s4rs .s4rs-scr .rbw-go{min-height:52px;padding:6px 12px}
+ #rbApp.s4rs .s4rs-scr{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Result screen footer (ChatGPT 8.5, 9 Dec): Continue sits in its own opaque footer, so nothing scrolling behind it is readable and the last tile ends above it. */
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:var(--q-bg)!important;border-top:1px solid var(--q-line);padding:10px 12px 10px;margin-top:4px}
+#rbApp.s4rs .s4rs-scr .rbw-rw small{white-space:nowrap}
+/* ordinary level (not a milestone): the first level-up screen's reward icon is neutral, gold stays for milestones */
+#lvFirst:not(.mile) .ri img,#lvFirst:not(.mile) .ri-dart img{filter:grayscale(1) brightness(1.25) contrast(.95)}
+/* 9dec footer: scroll container has no bottom padding, the opaque pin carries the inset, so nothing shows below or behind Continue */
+#rbApp.s4rs .s4rs-scr{padding-bottom:0!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{bottom:0!important;margin-top:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--q-bg)!important;box-shadow:0 -1px 0 var(--q-line)}
+/* 9dec: quieter Continue glow, neutral shop-availability label */
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 2px 8px rgba(225,38,45,.06)!important}
+#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:#d9dce2!important}
+/* 9dec xp5: neutral promotion/season text, no gold halo on the bank chip */
+#rbApp.s4rs .s4rs-scr .rbw-row em{color:var(--q-fg,#f2f3f5)!important}
+#rbApp .rb-bank,#rbApp #rbBank,#rbApp .rb-bank.s4c-flash{text-shadow:none!important;filter:none!important}
+#s4cBank,#s4cBank.s4c-flash{box-shadow:0 2px 6px rgba(0,0,0,.4)!important}
+/* 9dec xp5: CLAIMED badge never sits on the tile label (reserve its width on left-aligned tiles) */
+#s4Lvl .lv-tile.hero .lv-tx,#s4Lvl .lv-tile.wide .lv-tx{padding-top:16px;box-sizing:border-box}
+/* the dart art is wide: cap it so the label column keeps its room and the CLAIMED badge never lands on FLIGHTS / the name */
+#s4Lvl .lv-tile.hero .ri.ri-dart,#s4Lvl .lv-tile.wide .ri.ri-dart{width:104px!important;height:84px!important;flex:none}
+#s4Lvl .lv-tile .lv-ok{z-index:2}
+/* 9dec xp6: flat Continue (no glow), fallback reward icons readable on dark tiles */
+#rbApp.s4rs .s4rs-scr .rbw-go,#rbApp.s4rs .s4rs-scr .rbw-go::before,#rbApp.s4rs .s4rs-scr .rbw-go::after,#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:0 -1px 0 var(--q-line)!important}
+#s4Lvl .ri img[src*="assets/ui/ic_"]{filter:brightness(3.4) contrast(.95)}
+#s4Lvl .lv-tile:not(.hero):not(.wide) .lv-ok{top:5px;right:5px;font-size:8px;padding:3px 5px;letter-spacing:.1em}
+/* 9dec claimed2: no player figure (no hero shot) means no empty stage between the heading and the tiles; the tile art keeps a flat colour behind it */
+#s4Lvl:not(.has-hero) .lv-stage{flex:0 0 18px;margin-top:0}
+#s4Lvl .lv-tile .ri,#s4Lvl .lv-next .ri{background-clip:padding-box}
+#s4Lvl.v2:not(.has-hero){justify-content:center;gap:14px}
+/* Taps round 2 (Quality second pass, 9 Dec): nothing tappable under 44px. Visual size stays, the hit grows. */
+#title.s4r .s4r-ib{width:44px;height:44px}
+#title #tlIn,#title.s4r #tlAuth a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;box-sizing:border-box}
+#rbApp .nhg button,#rbApp .sl button,#rbApp .s4hs-sh .nhg button,#rbApp .s4hs-sh .sl button{min-height:44px}
+#rbApp .s4p-mini{min-height:44px}
+#friends #btnFriendsBack,#btnFriendsBack{min-width:44px;min-height:44px}
+#credits a,#credits .cr-x,#btnCreditsClose{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+#btnTSound,#btnTCaller{min-width:44px;min-height:44px}
+#rbApp .sl button,#rbApp .sl>*{min-height:44px!important;height:auto}
+#rbApp .s4hs-sh .sl button{height:44px!important}
+#btnFriendsBack{min-width:44px!important;width:auto!important;padding-inline:12px!important}
+#lsSkip{min-height:44px!important;min-width:56px}
+/* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
+@media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
