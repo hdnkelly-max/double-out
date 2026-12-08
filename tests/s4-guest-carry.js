@@ -4,6 +4,7 @@
 //  2 the card sync does not run while the guest question is open (it used to import the blank slot as the account's collection, so the kept cards were wiped)
 //  3 choosing "Start fresh" carries nothing, and the guest copy stays on the phone untouched
 //  4 an account that already has a career keeps it; the guest career is untouched and not merged
+//  5 sign out of that existing account: the guest career is back whole (cash, level, cards, picks), repeated card syncs keep it, and the account's own cards never reach the guest
 // usage: node tests/s4-guest-carry.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
@@ -52,6 +53,21 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(500);
       const s = await p.evaluate(() => ({ name: save.name, bank: save.career.bank, who: TOPS_S4SAVE.state().who, guest: (JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null') || {}).career })), asked = await p.evaluate(() => [...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent));
       ok(!asked && s.name === 'Account' && s.bank === 500 && s.guest && s.guest.bank === 102, 'an account that already has a career wins; the guest career is not merged and not asked about', s); }
+    { // 5 guest -> existing account -> sign out: the guest career comes back with its cards, and later card syncs keep them
+      const p = await H.open2('', { tops_s4_who: 'guest', ['doubleout_s4:guest']: JSON.stringify(guest(6)) }); const A = '99999999-9999-4999-8999-999999999999'; const g = guest(6);
+      srv.rows[A] = { sv: 4, data: Object.assign(J(guest(2)), { name: 'Account', sv: 4, born4: { from: 'none', at: 'q', v: 1 }, career: Object.assign(J(guest(2).career), { bank: 500 }), tc: { v: 1, own: { a1: 1, a2: 3 }, unl: {}, paid: {}, troph: [], picks: [], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } }) };
+      srv.tc[A] = { own: { a1: 1, a2: 3 }, unl: {}, picks: [] };
+      await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(6000);
+      const inn = await p.evaluate(() => ({ name: save.name, bank: save.career.bank, own: (save.tc || {}).own })); ok(inn.name === 'Account' && inn.bank === 500, '5: signed in, the account career is live', inn);
+      await p.evaluate(() => netSignOut()); await H.settle(p); await p.waitForTimeout(500);
+      const back = async () => p.evaluate(() => ({ name: save.name, bank: save.career.bank, lv: save.career.v3 && save.career.v3.lv, own: (save.tc || {}).own, picks: ((save.tc || {}).picks || []).length, unl: Object.keys((save.tc || {}).unl || {}), who: TOPS_S4SAVE.state().who, guest: (JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null') || {}) }));
+      const b1 = await back(); ok(b1.name === 'Guesty' && b1.bank === g.career.bank && b1.lv >= g.career.v3.lv && b1.who === 'guest', '5: signing out restores the guest career', b1);
+      ok(b1.own && b1.own.c1 === 1 && b1.own.c2 === 2 && !b1.own.a1 && b1.picks >= 1 && b1.unl.includes('cos1'), '5: the guest cards, picks and cosmetics come back and none of the account\'s cards leaked in', b1);
+      const n0 = srv.log.filter(l => /tc_import/.test(l)).length; await p.waitForTimeout(9000); const b2 = await back(); const gcalls = srv.log.filter(l => /tc_(state|import)/.test(l)).length;
+      ok(b2.own && b2.own.c1 === 1 && b2.own.c2 === 2 && !b2.own.a1 && b2.name === 'Guesty' && srv.log.filter(l => /tc_import/.test(l)).length === n0, '5: repeated card syncs while signed out keep the guest collection and import nothing', { b2, n0, gcalls });
+      ok(srv.tc[A].own.a1 === 1 && !srv.tc[A].own.c1 && b2.guest.tc && b2.guest.tc.own.c2 === 2, '5: the account\'s server cards are untouched and the guest slot still holds its cards', { srv: srv.tc[A], guest: b2.guest.tc });
+      // signing back in to the same account later: still the account's own career, no guest question
+      await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(3000); const again = await p.evaluate(() => ({ name: save.name, bank: save.career.bank, own: (save.tc || {}).own })); ok(again.name === 'Account' && again.bank === 500 && !(again.own && again.own.c1), '5: signing back in returns the account career, not a merge', again); }
   } catch (e) { await H.crash(e); }
   await H.done('guest to account: what carries, what does not, no card wipe');
 })();
