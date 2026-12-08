@@ -18,15 +18,13 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     const kids = [...e.querySelectorAll('.ch,.rg,.co')].map(k => { const r = k.getBoundingClientRect(); return { k: k.className, o: +getComputedStyle(k).opacity, inPane: r.top >= pa.top - 1 && r.bottom <= pa.bottom + 1 }; });
     return { el: true, cls: e.className, t: e.textContent.replace(/\s+/g, ' ').trim(), kids, pal: getComputedStyle(document.getElementById('paLabel')).visibility }; });
   { const { p, ctx } = await match('?s4=1'); const o = out.on = {};
-    o.d1 = await st(p); if (!o.d1.el || !/\bon\b/.test(o.d1.cls) || !/Drag the board to aim/.test(o.d1.t) || !/Hold your player to pull back/.test(o.d1.t) || o.d1.kids.length !== 3 || o.d1.kids.some(k => !k.inPane) || o.d1.pal !== 'hidden') fail.push('dart 1 ' + JSON.stringify(o.d1));
-    await p.evaluate(() => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 195, clientY: 200 })); c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 195, clientY: 200 })); }); await p.waitForTimeout(450);
-    o.board = await st(p); if (!/f-ch/.test(o.board.cls) || /f-all/.test(o.board.cls)) fail.push('a board touch fades the chip only ' + JSON.stringify(o.board));
-    await p.evaluate(() => { save.totThrows = 1; }); for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); const k = await st(p); if (/\bn1\b/.test(k.cls || '') && /Aim higher/.test(k.t)) break; }   /* the prompt checks the count on its own timer (slow CI) */
-    o.d2 = await st(p); if (!/\bn1\b/.test(o.d2.cls || '') || !/Aim higher for the big scores/.test(o.d2.t) || o.d2.kids.length !== 1 || !o.d2.kids[0].inPane) fail.push('dart 2 ' + JSON.stringify(o.d2));
-    await p.evaluate(() => document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 195, clientY: 560 }))); await p.waitForTimeout(450);
-    o.pad = await st(p); if (!/f-all/.test(o.pad.cls) || o.pad.pal !== 'visible') fail.push('a pad touch fades the lot ' + JSON.stringify(o.pad));
-    await p.evaluate(() => { document.getElementById('pullArea').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); save.totThrows = 2; }); for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); const k = await st(p); if (!k.el) break; }   /* its own timer (slow CI) */
-    o.gone = await st(p); if (o.gone.el || o.gone.pal !== 'visible') fail.push('after two darts ' + JSON.stringify(o.gone));
+    o.d1 = await st(p); if (!o.d1.el || !/\bon\b/.test(o.d1.cls) || !/\baim\b/.test(o.d1.cls) || !/Drag the board to aim/.test(o.d1.t) || !/3 to go/.test(o.d1.t) || o.d1.kids.length !== 0 || o.d1.pal !== 'hidden') fail.push('dart 1 aim step ' + JSON.stringify(o.d1));
+    await p.evaluate(() => { localStorage.setItem('tops_ft_aim', '1'); }); for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); const k = await st(p); if (/2 to go/.test(k.t || '')) break; }   /* the count lives in localStorage; a real drag bumps it (needs a touch rig to drive) */
+    o.board = await st(p); if (!/2 to go/.test(o.board.t || '')) fail.push('one aim use leaves 2 to go ' + JSON.stringify(o.board));
+    await p.evaluate(() => { localStorage.setItem('tops_ft_aim', '3'); }); for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); const k = await st(p); if (/pull/.test(k.cls || '')) break; }
+    o.d2 = await st(p); if (!/\bpull\b/.test(o.d2.cls || '') || !/Hold your player to pull back/.test(o.d2.t) || !/3 to go/.test(o.d2.t) || o.d2.kids.length !== 1 || !/rg/.test(o.d2.kids[0].k)) fail.push('pull step ' + JSON.stringify(o.d2));
+    await p.evaluate(() => { localStorage.setItem('tops_ft_pull', '3'); }); for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); const k = await st(p); if (!k.el) break; }
+    o.gone = await st(p); if (o.gone.el || o.gone.pal !== 'visible') fail.push('after both steps ' + JSON.stringify(o.gone));
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   { const { p, ctx } = await match('?s4=0'); out.off = await st(p); if (out.off.el) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close();
