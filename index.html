@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796747117362";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796748370172";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -13002,7 +13002,7 @@ let lkProbeT=null;
 function lkSafe(){if(!lkProbe){lkProbe=document.createElement('div');lkProbe.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';document.body.appendChild(lkProbe);}return lkProbe.offsetHeight||0;}
  let lkKey='';const lkR={phone:false,hdr:48,sb:112,pull:0,pad:72,diam:400,board:{x:0,y:48,w:100,h:100},player:{x:100,y:48,w:100,h:100}};
  function lkRects(){const W=innerWidth,H=innerHeight;const phone=lkPhone();const key=W+'x'+H+(phone?'p':'d');if(key===lkKey)return lkR;lkKey=key;lkSafeB=lkSafe();const sat=lkSafeTop();/* read only when the size changes: no per-frame layout */
-  if(phone){const hdr=44+sat,sb=H<700?154:116/* 8 Dec (ChatGPT): the taller dock only on short phones (under 700 px); the board stays the aiming surface on tall ones */,pull=lkSafeB;const avail=Math.max(300,H-hdr-sb-pull);let board=Math.round(Math.min(W*1.05,Math.max(300,H-40-sb-pull)*.52));board=Math.max(190,board);const ph=Math.max(0,avail-board);
+  if(phone){const hdr=44+sat,sb=H<700?136:116/* 8 Dec (ChatGPT): the taller dock only on short phones (under 700 px); the board stays the aiming surface on tall ones */,pull=lkSafeB;const avail=Math.max(300,H-hdr-sb-pull);let board=Math.round(Math.min(W*1.05,Math.max(300,H-40-sb-pull)*.52));board=Math.max(190,board);const ph=Math.max(0,avail-board);
    Object.assign(lkR,{phone,hdr,sb,pull,pad:0,diam:Math.round(Math.min(W,board)*.897),board:{x:0,y:hdr,w:W,h:board},player:{x:0,y:hdr+board,w:W,h:ph}});}
   else{const hdr=48+sat,sb=112,pad=0;const bh=Math.max(240,H-hdr-sb-pad);const bw=Math.round(W*840/1440);Object.assign(lkR,{phone,hdr,sb,pull:0,pad,diam:Math.round(Math.min(bw,bh)*.842),board:{x:0,y:hdr,w:bw,h:bh},player:{x:bw,y:hdr,w:W-bw,h:bh}});}
   const st=document.documentElement.style;st.setProperty('--lk-hdr',lkR.hdr+'px');st.setProperty('--lk-sb',lkR.sb+'px');st.setProperty('--lk-pull',lkR.pull+'px');st.setProperty('--lk-pad',lkR.pad+'px');st.setProperty('--lk-bw',lkR.board.w+'px');st.setProperty('--lk-bh',lkR.board.h+'px');st.setProperty('--lk-px',lkR.player.x+'px');st.setProperty('--lk-py',lkR.player.y+'px');st.setProperty('--lk-pw',lkR.player.w+'px');st.setProperty('--lk-ph',lkR.player.h+'px');st.setProperty('--lk-diam',lkR.diam+'px');document.body.classList.toggle('lk-phone',phone);return lkR;}
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.38';
+window.TOPS_VER='6.39';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19387,6 +19387,64 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const API = { TIERS: T, MOMENTS: M, ART, DIR, FIELDS, CTX, RANK, forMoment, schedule, asset };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_RWTIERS = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TOPS REWARD DIRECTOR (Experience, doc 143 step 1). The one place that decides when a reward surface may start. Behind ?rwdir=1 (and ?s4=1); with the flag off
+   this file does nothing and every surface runs exactly as today. It adds NO rules of its own: tier, duration, order, the 3 s gap between Majors, the toast
+   cap and dedupe all come from Career's tested model (TOPS_RWTIERS.schedule). It only keeps the list and the clock.
+     RWDIR.request({ id, kind, ctx, group }) -> handle     kind = a TOPS_RWTIERS moment id ('visit100', 'm180', 'checkout', 'level', 'promotion' ...)
+     handle.onStart(cb)   cb({ tier, durationMs, art, motion, variant, skipAfterMs, beat }) when the surface may draw it (at once if it already may)
+     handle.onEvict(cb)   a Micro toast pushed off by a third one: remove it now
+     handle.end(skipped)  the surface is really gone: the real end time frees the slot (a skipped Major lets the next start 3 s later)
+     handle.cancel()      the screen went away before it started
+   Presentation only: nothing here grants, prices or stores anything. Telemetry through TOPS_LOG: rw_request, rw_start, rw_end, rw_evict, rw_drop. */
+(function (root) {
+  'use strict';
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search); return q.get('rwdir') === '1'; } catch (e) { return false; } })();
+  const T = () => root.TOPS_RWTIERS;
+  let clock = null;   /* tests drive time by hand */
+  const now = () => clock ? clock() : (root.performance && performance.now) ? performance.now() : Date.now();
+  const LOG = (k, d) => { try { root.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
+  const reduced = () => { try { return !!(root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+  let list = [], iv = null, uid = 0;
+  const live = () => !!(FLAG && T() && T().forMoment && T().schedule);
+  function tick() {
+    if (!list.length) { clearInterval(iv); iv = null; return; }
+    const t = now();
+    const res = T().schedule(list.map((e) => ({ id: e.key, moment: e.moment, at: e.at, endedAt: e.endedAt, group: e.group })));
+    list.forEach((e) => {
+      const r = res.find((x) => x.moment === e.moment); if (!r) return;
+      if (r.dropped) { e.gone = true; LOG('rw_drop', { id: e.id, why: r.why || 'dropped' }); return; }
+      e.plan = r;
+      if (r.evicted && !e.evicted) { e.evicted = true; LOG('rw_evict', { id: e.id }); try { e.evCb && e.evCb(); } catch (x) {} }
+      if (!e.started && !e.evicted && r.startMs != null && r.startMs <= t) { e.started = true; e.startedAt = t; LOG('rw_start', { id: e.id, tier: e.moment.tier, waitMs: Math.round(t - e.at) }); fire(e); }
+      if (e.moment.tier === 'micro' && e.started && !e.endedAt && t >= r.endMs) { e.endedAt = t; }
+    });
+    // forget what is long over (the model only needs recent Majors for the 3 s gap)
+    list = list.filter((e) => !e.gone && !(e.endedAt != null && t - e.endedAt > 6000) && !(e.plan && t - e.plan.endMs > 9000));
+  }
+  function fire(e) { if (!e.cb || e.fired) return; e.fired = true; const m = e.moment; try { e.cb({ tier: m.tier, durationMs: m.durationMs, art: m.art, motion: m.motion, variant: m.variant || null, skipAfterMs: m.skipAfterMs, beat: m.beat, gold: m.gold }); } catch (x) {} }
+  function ensureTick() { if (!iv) iv = setInterval(tick, 100); }
+  function request(o) {
+    const handle = { onStart() { return handle; }, onEvict() { return handle; }, end() {}, cancel() {}, live: false };
+    if (!live() || !o || !o.kind) return handle;
+    const ctx = Object.assign({}, o.ctx || {}, { reduced: reduced() }), moment = T().forMoment(o.kind, ctx);
+    if (!moment) return handle;
+    const e = { key: (o.id != null ? String(o.id) : 'rw' + (++uid)), id: o.id != null ? o.id : o.kind, moment, at: now(), group: o.group, started: false };
+    if (list.some((x) => x.key === e.key && !x.gone)) { LOG('rw_drop', { id: e.id, why: 'duplicate' }); return handle; }
+    list.push(e); LOG('rw_request', { id: e.id, tier: moment.tier });
+    handle.live = true;
+    handle.onStart = (cb) => { e.cb = cb; if (e.started) fire(e); return handle; };
+    handle.onEvict = (cb) => { e.evCb = cb; return handle; };
+    handle.end = (skipped) => { if (e.endedAt == null) { e.endedAt = now(); LOG('rw_end', { id: e.id, skipped: !!skipped }); } };
+    handle.cancel = () => { e.gone = true; };
+    handle.moment = moment;
+    tick(); ensureTick();
+    return handle;
+  }
+  const API = { flag: FLAG, live, request, _list: () => list, _tick: tick, _clock: (f) => { clock = f; }, _reset: () => { list = []; } };
+  root.TOPS_RWDIR = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* TOPS Season 4 · EVERY FORMAT · match-rules engine (Career). Behind ?s4=1 until launch.
    Producer 29 Nov 14:43 (Hayden's headline pick): real formats inside the career. Pub: team league nights with pairs, Killer, Cricket;
@@ -39127,7 +39185,19 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   /* 8 Dec, reward hierarchy (exp-rw-queue): one celebration on screen at a time, and two Majors never back to back. A level card waits while a promotion sheet or another level card is up, then waits a further 3 s after a promotion closes. */
   let _lastMajor = 0;
   const _busy = () => { const pr = document.querySelector('.s5promo'); if (pr && pr.getClientRects().length) { _lastMajor = Date.now(); return true; } return !!document.getElementById('s4Lvl') || (Date.now() - _lastMajor < 3000 && _lastMajor > 0); };
+  /* ?rwdir=1 (doc 143 step 2): the reward director replaces _busy / _lastMajor. Same behaviour as v6.25: the card waits for a promotion sheet or another card, then 3 s after it
+     REALLY closes. The promotion sheet is watched, not driven: it keeps its own timing and the game's own button. */
+  let _rq = null, _rqOn = false, _ph = null, _pw = null, _seq = 0;
+  const _promoTick = () => { try { const D = window.TOPS_RWDIR, pr = document.querySelector('.s5promo'), up = !!(pr && pr.getClientRects().length);
+    if (up && !_ph) { _ph = D.request({ id: 'promo' + (++_seq), kind: 'promotion' }); } else if (!up && _ph) { _ph.end(); _ph = null; } } catch (e) {} };
+  const _promoWatch = () => { _promoTick(); if (_pw) return; _pw = setInterval(_promoTick, 100); };
   function show(from, v, _try) {
+    const D = window.TOPS_RWDIR;
+    if (D && D.live()) {
+      _promoWatch();
+      if (!_rq) { _rqOn = false; _rq = D.request({ id: 'lv' + (++_seq), kind: 'milestoneLevel' }); _rq.onStart(() => { _rqOn = true; }); }
+      if ((!_rqOn || document.getElementById('s4Lvl')) && (_try || 0) < 120) { setTimeout(() => show(from, v, (_try || 0) + 1), 150); return; }
+    } else
     if ((_try || 0) < 40 && _busy()) { setTimeout(() => show(from, v, (_try || 0) + 1), 400); return; } _lastMajor = Date.now();
     const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
     const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
@@ -39174,7 +39244,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     const claimAll = () => { const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i), RM() ? 0 : j * 160)); };
     // tap before the cards are dealt: jump to the end (dealt, face down, ready to claim)
     const end = () => { if (el.classList.contains('skip')) return; el.classList.add('skip', 'full', 'slam', 'burst', 'chase'); timers.forEach(clearTimeout); num.textContent = String(lv); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; } el.style.setProperty('--glow', '1'); el.querySelectorAll('.lv-tile').forEach(b => b.classList.add('in')); LOG('s4_lvup_skip', {}); };
-    const close = why => { timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
+    const close = why => { timers.forEach(clearTimeout); try { if (_rq) { _rq.end(why === 'skip'); _rq = null; _rqOn = false; } } catch (e) {} el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
     el.addEventListener('click', ev => { ev.stopPropagation(); const tl = ev.target.closest('.lv-tile'), g2 = ev.target.closest('.lv-go');
       if (!el.classList.contains('chase')) { end(); return; }
       if (g2) { if (claimed() < T.length) claimAll(); else close('continue'); return; }
@@ -39638,6 +39708,21 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
   }
   const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return ((me.legs || 0) + 1) >= need; } catch (e) { return false; } };
   const _av = achVisit;
+  /* REWARD DIRECTOR step 3 (doc 143, behind ?rwdir=1): your 180 and your 100+ checkout ask TOPS_RWDIR for their slot, so the Major gap and the one-at-a-time rule
+     see them, and the real end of the moment frees the slot. Flag off or director missing: exactly as before. The draw, the timings and the art are NOT changed
+     here (the model's 2.4 s / 1.0 s plate lengths are logged as plan_ms next to the real length, to be tuned from the data). */
+  function viaDir(kind, ctx, id, draw) {
+    const D = window.TOPS_RWDIR; let h = null;
+    try { if (D && D.live && D.live()) h = D.request({ kind, ctx, id, group: 'throw' }); } catch (e) { h = null; }
+    if (!h || !h.live) { draw(); return; }
+    let drawn = false;
+    h.onStart(p => { if (drawn) return; drawn = true; const t0 = performance.now(); draw();
+      try { window.LOG && LOG('rw_surface', { kind, plan_ms: p && p.durationMs, tier: p && p.tier }); } catch (e) {}
+      const iv = setInterval(() => { if (!live || !live.isConnected || performance.now() - t0 > 6000) { clearInterval(iv); h.end(false); try { window.LOG && LOG('rw_surface_end', { kind, real_ms: Math.round(performance.now() - t0) }); } catch (e) {} } }, 100); });
+  }
+  const _moment = moment, _checkout = checkout;
+  moment = function (who, mine, big) { if (!mine) return _moment(who, mine, big); viaDir('m180', { first: !!big, roll: 1 }, 'm180-' + Date.now(), () => _moment(who, mine, big)); };
+  checkout = function (who, mine, n, labels) { if (!mine) return _checkout(who, mine, n, labels); viaDir('checkout', { score: n | 0 }, 'co-' + Date.now(), () => _checkout(who, mine, n, labels)); };
   window.achVisit = achVisit = function (tc, R, vs0) {
     /* ChatGPT 8.2 P1: a routine 180 clears in ~850 ms (the next dart unlocks ~950 ms after a 180, so the board is clear to aim); the full
        1.6 s is for your first ever 180 and a back-to-back 180 (read before the game's own hook marks them) */
@@ -39680,6 +39765,8 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
 .s4tt.out{opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
 @keyframes s4ttin{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.s4tt{animation:none}.s4tt.out{transform:none}}
+.s4tt.rwd{width:232px;min-width:0;height:46px;padding:0 20px 0 24px;background:url(s4/reward/tiers/micro_toast.svg) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.s4tt.rwd .l{color:#F4E6C8}
 </style>
 <script>/* S4 MICRO TOAST (Experience, exp-rw-toast; reward hierarchy slice 4, claude/experience/reward-hierarchy-draft-8dec.md). Behind ?s4=1.
    Micro tier of Director doc 26: a corner toast, 0.6 to 0.9 s, never blocks input, never joins the celebration queue, max two on screen.
@@ -39697,7 +39784,20 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
     host = document.createElement('div'); host.id = 's4Toasts'; host.setAttribute('aria-live', 'polite'); host.style.pointerEvents = 'none';
     document.body.appendChild(host); return host;
   };
+  /* ?rwdir=1: the toast asks the reward director (doc 143 step 1) and runs for the Micro tier's own length (0.6 to 0.9 s), on Director's micro_toast art */
+  const draw = (label, value, ms, evictFn) => {
+    const h = ensure();
+    while (h.children.length >= MAX) h.firstChild.remove();
+    const t = document.createElement('div'); t.className = 's4tt' + (ms < MS ? ' rwd' : '');
+    const l = document.createElement('span'); l.className = 'l'; l.textContent = String(label || '');
+    const v = document.createElement('b'); v.className = 'v'; v.textContent = value == null ? '' : String(value);
+    t.append(l, v); h.appendChild(t);
+    const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 220); };
+    setTimeout(kill, ms); if (evictFn) evictFn(() => { try { t.remove(); } catch (e) {} });
+    return t;
+  };
   const show = (label, value) => {
+    try { const D = window.TOPS_RWDIR; if (D && D.live()) { const hd = D.request({ kind: 'visit100' }); if (hd.live) { let el = null; hd.onStart((m) => { el = draw(label, value, Math.max(600, Math.min(900, m.durationMs)), (f) => hd.onEvict(f)); setTimeout(() => hd.end(), Math.max(600, Math.min(900, m.durationMs))); }); return el; } } } catch (e) {}
     const h = ensure();
     while (h.children.length >= MAX) h.firstChild.remove();
     const t = document.createElement('div'); t.className = 's4tt';
@@ -41489,4 +41589,18 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #s4Lvl:not(.has-hero) .lv-stage{flex:0 0 18px;margin-top:0}
 #s4Lvl .lv-tile .ri,#s4Lvl .lv-next .ri{background-clip:padding-box}
 #s4Lvl.v2:not(.has-hero){justify-content:center;gap:14px}
+/* Taps round 2 (Quality second pass, 9 Dec): nothing tappable under 44px. Visual size stays, the hit grows. */
+#title.s4r .s4r-ib{width:44px;height:44px}
+#title #tlIn,#title.s4r #tlAuth a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;box-sizing:border-box}
+#rbApp .nhg button,#rbApp .sl button,#rbApp .s4hs-sh .nhg button,#rbApp .s4hs-sh .sl button{min-height:44px}
+#rbApp .s4p-mini{min-height:44px}
+#friends #btnFriendsBack,#btnFriendsBack{min-width:44px;min-height:44px}
+#credits a,#credits .cr-x,#btnCreditsClose{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+#btnTSound,#btnTCaller{min-width:44px;min-height:44px}
+#rbApp .sl button,#rbApp .sl>*{min-height:44px!important;height:auto}
+#rbApp .s4hs-sh .sl button{height:44px!important}
+#btnFriendsBack{min-width:44px!important;width:auto!important;padding-inline:12px!important}
+#lsSkip{min-height:44px!important;min-width:56px}
+/* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
+@media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
 </style>
