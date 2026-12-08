@@ -91,7 +91,11 @@
      level and slams; middle: you, out in front and big, celebrating; below: a big card per reward (a large picture of the thing), dealt
      face down with a pop, tap one to flip and claim it; the next real reward; one button (Claim all, then Continue). A milestone is its
      own bigger layout: gold takeover, MILESTONE banner, a bigger number, two confetti waves, the crowd. ---------- */
-  function show(from, v) {
+  /* 8 Dec, reward hierarchy (exp-rw-queue): one celebration on screen at a time, and two Majors never back to back. A level card waits while a promotion sheet or another level card is up, then waits a further 3 s after a promotion closes. */
+  let _lastMajor = 0;
+  const _busy = () => { const pr = document.querySelector('.s5promo'); if (pr && pr.getClientRects().length) { _lastMajor = Date.now(); return true; } return !!document.getElementById('s4Lvl') || (Date.now() - _lastMajor < 3000 && _lastMajor > 0); };
+  function show(from, v, _try) {
+    if ((_try || 0) < 40 && _busy()) { setTimeout(() => show(from, v, (_try || 0) + 1), 400); return; } _lastMajor = Date.now();
     const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
     const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
@@ -158,5 +162,5 @@
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
   watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
-  window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3()), check, M, tiles, teaser };
+  window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3(), 0), check, M, tiles, teaser };
 })();
