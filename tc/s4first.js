@@ -23,6 +23,12 @@
   const STEPS = ['Your player', 'Tūī Downs', 'First throw'];
   const stepChip = i => `<span class="s4fr-steps" aria-label="Step ${i + 1} of 3: ${STEPS[i]}">${STEPS.map((s, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}<b>${STEPS[i]}</b></span>`;
 
+  /* ---------- 0 one welcome (8 Dec, ChatGPT: the sign-in splash and the welcome say the same thing) ----------
+     A new player is already looking at the sign-in splash (START AT THE LOCAL. AIM FOR THE PALACE.) and then the title's New career; the
+     welcome overlay on top repeated both. Mark it seen before it opens (rb/s3.js checks tops_s3_welcome when it is about to show it).
+     Returning players keep Season 4's welcome. Nothing else changes: the title's New career goes on to the creator as before. */
+  try { if (isNew() && !localStorage.getItem('tops_s3_welcome')) { localStorage.setItem('tops_s3_welcome', '1'); LOG('s4fr_nowel', {}); } } catch (e) {}
+
   /* ---------- 1 the welcome, for a new player ---------- */
   function welcomeFirst(d) {
     if (!d || d.dataset.s4fr || !isNew()) return; const box = d.querySelector('.s3-welbox'), go = d.querySelector('#s3WelGo'); if (!box || !go) return;

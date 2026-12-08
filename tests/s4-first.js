@@ -16,10 +16,11 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   const until = async (p, fn, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(150); } return false; };
   const sr = (p, sel) => p.evaluate(sel => { const h = document.getElementById('s4Town'), r = h && h.shadowRoot; const e = r && r.querySelector(sel); return e ? { t: e.textContent.replace(/\s+/g, ' ').trim(), cls: e.className } : null; }, sel);
   { const { p, ctx } = await open('?s4=1'); const o = out.fresh = {};
-    o.wel = await until(p, () => { const d = document.getElementById('s3Wel'); return d && d.classList.contains('s4fr-wel'); }, 20000);
-    o.welTxt = await p.evaluate(() => { const d = document.getElementById('s3Wel'); return d ? { h: d.querySelector('h2').textContent, go: d.querySelector('#s3WelGo').textContent, sign: !!d.querySelector('.s4fr-in button') } : null; });
-    if (!o.wel || !/Every career\s*starts at the pub\./i.test(o.welTxt.h) || !/Start your career/i.test(o.welTxt.go) || !o.welTxt.sign) fail.push('welcome ' + JSON.stringify(o));
-    await p.evaluate(() => document.getElementById('s3WelGo').click());
+    /* 8 Dec: one welcome. A new player gets no welcome overlay (the sign-in splash and the title already say it): New career goes straight on */
+    await p.waitForTimeout(3500);
+    o.wel = await p.evaluate(() => ({ overlay: !!document.getElementById('s3Wel'), seen: localStorage.getItem('tops_s3_welcome') }));
+    if (o.wel.overlay || o.wel.seen !== '1') fail.push('new player still gets the welcome ' + JSON.stringify(o.wel));
+    await p.evaluate(() => document.getElementById('btnNewCareer').click());
     o.cr = await until(p, () => { const c = document.getElementById('creator'); return c && !c.hidden && !!c.querySelector('.s4fr-steps'); }, 15000); if (!o.cr) fail.push('creator step chip');
     await p.evaluate(() => document.getElementById('btnCreate').click());
     // the house hub is the landing (the street is behind ?town=1): That's me goes home, Jonno is on the phone, PLAY TONIGHT is the next tap
