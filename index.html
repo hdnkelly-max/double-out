@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796689054704";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796692752549";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15919,7 +15919,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.14';
+window.TOPS_VER='6.15';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -27464,7 +27464,7 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     const tgt = (() => { try { const t = window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.target && TOPS_HOMEITEMS.target(window.career()); if (!t) return ''; const when = t.ready ? 'You can afford it now' : t.events ? 'About ' + t.events + ' event' + (t.events === 1 ? '' : 's') + ' away' : 'Win some events to get there';
       return `<section class="s4h-tgt" aria-label="Saving for ${esc(t.name)}"><span class="s4h-k">Saving for</span><b>${esc(t.name)}</b><div class="s4h-tbar" aria-hidden="true"><i style="width:${t.pct}%"></i></div><small>${money(t.spend)} of ${money(t.price)} \u00b7 ${when}</small></section>`; } catch (e) { return ''; } })();
     return tgt + `<section class="s4h-bank"><span class="s4h-k">Tour budget</span><b class="s4h-huge">${money(c.bank)}</b>${spendBlock(c, next, avg)}
-      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} left after entry` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
+      <span class="s4h-k s4h-tixk">Next entry</span>${(() => { const need = next && next.cost ? next.cost : avg, ok = c.bank >= need; return `<div class="s4h-aff${ok ? '' : ' short'}"><div class="s4h-afl" aria-hidden="true"><span>Your bank ${money(c.bank)}</span><span>${next ? esc(next.n) : 'Entry'} ${money(need)}</span></div><div class="s4h-affb" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, need ? c.bank / need * 100 : 100)).toFixed(0)}%"></i></div><span>${ok ? `Covers ${next ? esc(next.n) : 'a trip'} (${money(need)}) with ${money(c.bank - need)} left after entry` : `${money(need - c.bank)} short of ${next ? esc(next.n) : 'a trip'} (${money(need)})`}</span></div>`; })()}
       <div class="s4h-run"><span><b>${run < 1 ? 'Not enough for a trip' : `About ${trips} trip${trips === 1 ? '' : 's'}`}</b> at this level<i class="s4h-cv"> (costs vary)</i></span><span>Avg trip <b>${Math.abs(avg - Math.round(avg)) < .005 ? money(avg) : '$' + avg.toFixed(2)}</b></span></div>
       ${c.debt ? `<p class="s4h-debt">You owe ${money(c.debt)}. Half of each prize goes to it until it's clear.</p>` : ''}
       </section>
@@ -40751,4 +40751,8 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* P2: secondary text in Shop and Locker one step lighter */
 #rbApp .rb-card small,#rbApp .s4h-dcard small,#rbApp .rb-sub{color:#b4b7bf!important}
 #rbApp .rb-eqok,#rbApp .rb-th small:has(.rb-eqok){color:#8fe3a0!important}
+/* exp-p2-money (8 Dec, ChatGPT P2): the budget bar says what it measures. Green when the bank covers the next entry, red when it does not. */
+#rbApp .s4h-afl{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#b4b7bf}
+#rbApp .s4h-aff .s4h-affb i{background:#3fb96e!important}
+#rbApp .s4h-aff.short .s4h-affb i{background:var(--tk-red,#e0222b)!important}
 </style>
