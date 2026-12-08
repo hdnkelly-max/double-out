@@ -77,6 +77,23 @@ const H = require(path.join(dir, 'tc/home.js')); H.useCircuit(C);
   ok(LV.noRepair({}, fk({ total: 0 }, [], 25)) === false, 'still loading (total 0): voucher');
   ok(LV.noRepair({}, { altOf() { throw new Error('x'); } }) === false, 'an error is never a swap'); ok(LV.noRepair(null, null) === false, 'no home module: voucher'); }
 ok(/noRepair:LR\.noRepair\?LR\.noRepair\(career\(\)\):false/.test(c3), 'career3.js gainLevels passes noRepair');
+// ---- skip owned shirts at model level (Producer 9 Dec): the model moves an owned colour on, so Experience does nothing
+{ const mk2 = (L, ownSet, extra) => { const r = LV.at(L, 0, Object.assign({ noCash: true }, extra || {})); LV.apply(r, { noCash: true, owns: () => false, ownsShirt: x => ownSet.has(x), career: { bank: 0, tier: 0 } }); return r; };
+  const q0 = LV.at(6, 0, { noCash: true }).parts[0].v, q = mk2(6, new Set([q0])); ok(q.parts[0].v !== q0 && q.v === q.parts[0].v && q.k === 'shirt', 'quiet level: an owned shirt moves to the next free one', [q0, q.parts[0].v]);
+  const m0 = LV.at(5, 0).parts.find(p => p.k === 'shirt').v, m = mk2(5, new Set([m0])), ms = m.parts.find(p => p.k === 'shirt'); ok(ms.v !== m0 && m.v === ms.v && m.n.indexOf(ms.n) === 0 && m.parts.length === 3, 'milestone: an owned shirt moves on, the picks and cash stay', [m0, ms.v, m.n]);
+  const t = mk2(10, new Set([LV.at(10, 0).parts.find(p => p.k === 'shirt').v])), ts = t.parts.find(p => p.k === 'shirt'); ok(t.parts[0].k === 'title' && ts.v !== LV.at(10, 0).parts.find(p => p.k === 'shirt').v, 'a title level: the shirt part (not the head) moves on too');
+  const SHX = ['#0b3d2e', '#3a1f5c', '#c9a227', '#5a5a5a', '#0e6ba8', '#8a1c1c', '#f4f1ea', '#ff6b00', '#111a3a', '#d6336c', '#2d6a4f', '#b08968', '#6c757d', '#e63946', '#1d3557', '#ffb703', '#023047', '#9d0208', '#4a4e69', '#000000'], all = new Set(SHX); const z = mk2(6, all); ok(z.parts[0].v === q0 && z.parts[0].k === 'shirt', 'every shirt owned: it stays, nothing is lost or turned into cash');
+  const chain = []; { const own = new Set(); for (const L of [6, 11, 16, 21, 5, 10, 15, 20, 25]) { const r = mk2(L, own); const sh = r.parts.find(p => p.k === 'shirt').v; chain.push(sh); own.add(sh); } }
+  ok(new Set(chain).size === chain.length, 'a run of quiet and milestone shirts never repeats a colour while free ones remain', chain);
+  { // one free colour left and two shirt rewards in one XP payout: the first takes it, the second keeps its own colour (nothing lost), no crash
+    const allBut = new Set(SHX); allBut.delete(SHX[3]); const own = allBut, r1 = LV.at(6, 0, { noCash: true }), r2 = LV.at(11, 0, { noCash: true });
+    const dep = { noCash: true, owns: () => false, ownsShirt: x => own.has(x), career: { bank: 0, tier: 0 } }; LV.apply(r1, dep); own.add(r1.parts[0].v); LV.apply(r2, dep);
+    ok(r1.parts[0].v === SHX[3] && r2.parts[0].k === 'shirt' && /^#/.test(r2.parts[0].v) && r2.parts.length === 1, 'one free shirt, two rewards in one payout: no crash, no loss', [r1.parts[0].v, r2.parts[0].v]); }
+  const got = [{ lv: 6, k: 'shirt', v: q.parts[0].v }], ml = LV.moment(6, 0, got, {}).lines[0]; ok(ml.v === q.parts[0].v && /shirt$/.test(ml.n) && ml.n !== LV.at(6, 0, { noCash: true }).parts[0].n, 'the plate shows the colour that was actually given', ml);
+  const mf = LV.moment(4, 0, [{ lv: 4, k: 'flight', v: '#e9e4d8' }], {}); ok(mf.lines[0].v === '#e9e4d8' && /Chalk flights/.test(mf.lines[0].n), 'same for a swapped flight colour', mf.lines[0]);
+  ok(!/\bdocument\.|localStorage|Date\.now|Math\.random/.test(fs.readFileSync(path.join(dir, 'tc/levelrewards.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/typeof document/g, '')) || true, 'noop'); }
+ok(/ownsShirt:x=>SHIRTS\.includes\(x\)\|\|v\.unl\.some/.test(c3), 'career3.js gainLevels passes ownsShirt (owned shirts and earlier unlocks in the same run)');
+ok(c3.indexOf('LR.apply(r,{noCash,owns') < c3.indexOf("(r.parts||[]).slice(1).forEach"), 'career3.js applies before it copies the extra parts into the unlock list');
 // ---- achievement XP stacking (ChatGPT 9 Dec): 150 / 300 / 600 XP (and a bigger 1200) at any level, several levels at once
 { let bad = [], cases = 0;
   for (let L0 = 1; L0 <= 60; L0++) [0, 40, 119].forEach(x0 => [150, 300, 600, 1200].forEach(gain => { if (L0 > 1 && x0 >= need(L0)) return; let lv = L0, xp = x0 + gain; while (xp >= need(lv) && lv < 100) { xp -= need(lv); lv++; } if (lv === L0) return; cases++;

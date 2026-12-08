@@ -43,7 +43,7 @@
   const cash = t => ({ k: 'cash', v: CASHR[tierOk(t)], n: money(CASHR[tierOk(t)]) + ' bonus' });
   const pick = n => ({ k: 'pick', v: n, n: n === 1 ? 'Card pick' : n + ' card picks' });
   // a cosmetic for the levels that only paid cash: a shirt colour, never anything that touches throwing. It walks the shirt list from the far end, so it meets the milestone shirts (which walk from the start) as late as possible
-  const quietShirt = L => { const s = SH_X[SH_X.length - 1 - ((((L - 6) / 5) | 0) % SH_X.length)]; return { k: 'shirt', v: s[0], n: s[1] + ' shirt' }; };
+  const quietShirt = L => { const s = SH_X[SH_X.length - 1 - ((((L - 6) / 5) | 0) % SH_X.length)]; return { k: 'shirt', v: s[0], n: s[1] + ' shirt', quiet: 1, from: SH_X.indexOf(s), dir: -1 }; };
   // a flight colour for Level 4, 9, 14... when the home has no quick repair to give the working bee: it walks the colour list from the far end (the drops on 5k+3 walk from the front)
   const quietFlight = L => { const i = FL_X.length - 1 - ((((L - 4) / 5) | 0) % FL_X.length); return { k: 'flight', v: FL_HEX[i], n: FL_X[i] + ' flights', quiet: 1, why: 'Your home needs no quick repairs.', from: i }; };
   // true when the player's home has no open quick repair the free working bee could do: a new home (shed, penthouse, lodge arrive done), or a house whose quick jobs are all done.
@@ -59,7 +59,7 @@
     else if (m === 2) parts = [Math.floor(L / 5) % 4 === 3 ? Object.assign(pick(2), { n: 'Lucky pick: 2 card picks', lucky: 1 }) : pick(1)];   // every 4th card-pick level
     else if (m === 3) parts = [flightDrop(L)];
     else if (m === 4) parts = [opts && opts.noRepair ? quietFlight(L) : voucher()];   // Producer 9 Dec: no open quick repair, no working bee: a flight colour instead
-    else { const s = SH_X[(L / 5 - 1) % SH_X.length]; parts = [{ k: 'shirt', v: s[0], n: s[1] + ' shirt' }, pick(2), cash(t)];
+    else { const s = SH_X[(L / 5 - 1) % SH_X.length]; parts = [{ k: 'shirt', v: s[0], n: s[1] + ' shirt', from: SH_X.indexOf(s), dir: 1 }, pick(2), cash(t)];
       if (TITLES[L]) parts.unshift({ k: 'title', v: TITLES[L], n: 'Title: ' + TITLES[L] });
       if (CELS[L]) parts.push({ k: 'cel', v: CELS[L][0], n: CELS[L][1] });
       if (PRESTIGE[L]) parts.splice(TITLES[L] ? 1 : 0, 0, { k: 'cos', v: PRESTIGE[L][0], n: PRESTIGE[L][1], prestige: 1 }); }
@@ -74,6 +74,7 @@
       if (p.k === 'pick' && TC && TC.award) for (let j = 0; j < p.v; j++) TC.award('lvl:' + r.lv + ':' + j, 'level', 'Level ' + r.lv);
       else if (p.k === 'voucher' && HM && HM.grantVoucher && c) { const g = HM.grantVoucher(c, VOUCHER_MAX); if (!g.ok && i === 0 && !d.noCash) { const cb = cash(c.tier); c.bank += cb.v; p.paid = cb.v; p.n = cb.n + ' (you hold ' + VOUCHER_MAX + ' working bees)'; } }
       else if (p.k === 'flight' && p.quiet && d.owns) { let j = p.from, n = 0; while (n < FL_X.length && d.owns(FL_HEX[j])) { j = (j - 1 + FL_X.length) % FL_X.length; n++; } if (n < FL_X.length) { p.v = FL_HEX[j]; p.n = FL_X[j] + ' flights'; r.v = i === 0 ? p.v : r.v; if (i === 0) r.n = p.n; } }   // a colour you already own: the next one down the list (every colour owned: it stays, nothing is lost)
+      else if (p.k === 'shirt' && p.dir && d.ownsShirt) { let j = p.from, n = 0; while (n < SH_X.length && d.ownsShirt(SH_X[j][0])) { j = (j + p.dir + SH_X.length) % SH_X.length; n++; } if (n > 0 && n < SH_X.length) { p.v = SH_X[j][0]; p.n = SH_X[j][1] + ' shirt'; if (i === 0) r.v = p.v; r.n = r.parts.map(x => x.n).join(' + '); } }   // a shirt you already own: the next free one (milestones walk forward, quiet levels back); every shirt owned: it stays, nothing is lost
       else if (p.k === 'flight' && p.options && d.owns) { const f = p.options.find(o => !d.owns(o.v)); if (f) { p.v = f.v; if (i === 0) r.v = f.v; } else { const cb = cash(c ? c.tier : 0); if (c && !d.noCash) { c.bank += cb.v; p.paid = cb.v; } p.n = cb.n + ' (you own every flight in this drop)'; p.k = 'cash'; } }
       else if ((p.k === 'cel' || p.k === 'cos') && TC && TC.st) { const t = TC.st(); if (t && t.unl && !t.unl[p.v]) { t.unl[p.v] = { at: Date.now(), src: 'level:' + r.lv }; } }
       else if (p.k === 'cash' && i > 0 && c && p.v > 0) { c.bank += p.v; p.paid = p.v; }   // a milestone's extra cash (career3 pays only the head part)
@@ -122,6 +123,7 @@
     let planned = 0, count = 0, lucky = false;
     r.parts.forEach(p => { if (p.k === 'pick') { planned += p.v; lucky = lucky || !!p.lucky; return; } if (p.k === 'cash' && noCash) return;
       if (EXTRA.has(p.k) && g && !(paid(p.k) || []).length) return;   // an extra that was not paid (voucher held, nothing granted) is not shown as earned
+      if (g && (p.quiet || p.dir)) { const e = (paid(p.k) || []).find(x => x.v && x.v !== p.v); if (e) { const tb = p.k === 'shirt' ? SH_X.map(a => [a[0], a[1] + ' shirt']) : FL_HEX.map((h, k) => [h, FL_X[k] + ' flights']), t = tb.find(a => a[0] === e.v); if (t) p = Object.assign({}, p, { v: t[0], n: t[1] }); } }
       lines.push(p.prestige ? { k: p.k, n: p.n, v: p.v, prestige: true } : p.why ? { k: p.k, n: p.n, v: p.v, why: p.why } : { k: p.k, n: p.n, v: p.v }); });
     if (g) { const pk = paid('pick') || []; count = pk.reduce((t, x) => t + (+x.v || 0), 0); } else count = planned;
     const ids = []; for (let j = 0; j < count; j++) ids.push('lvl:' + L + ':' + j);

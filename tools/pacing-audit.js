@@ -12,17 +12,18 @@ const PLAYED = 60, WIN = 100;   // career3.js xpBreakdown, ranked match, tier 0 
 const PERF = { rough: { loss: 0, win: 12 }, typical: { loss: 12, win: 36 }, strong: { loss: 24, win: 72 } };
 const SEQ = { rough: 'LLLLLLLL', typical: 'WLWWLWLL', strong: 'WWWWWWWW' };
 // mode 'before' | 'after'. Money goes through the real circuit (book/result); 'before' removes the floor by pricing the event with prizeFor() alone.
-function play(name, seq, mode) { const after = mode === 'after', need = after ? lvNeedNew : lvNeedOld, perf = PERF[name];
+function play(name, seq, mode, opt) { opt = opt || {}; const after = mode === 'after', need = opt.need || (after ? lvNeedNew : lvNeedOld), perf = PERF[name];
   const k = C.newCareer({}); let xp = 0, lv = 1, ev = false; const rows = [];
   seq.split('').forEach((r, i) => { const won = r === 'W', note = []; let rnd = null, fin = null, prize = 0;
     if (!ev) { const e = C.calendar(k)[0]; const b = C.book(k, e.id); if (!b.ok) throw new Error('cannot book ' + e.id); ev = true; note.push('entry -$' + C.cost(e)); }
     rnd = k.live.rounds[k.live.round]; const bank0 = k.bank, live = k.live, e0 = C.eventOf(live.id);
     const res = C.result(k, won); if (res.done) { fin = res.fin; prize = res.prize; if (!after) { const base = C.prizeFor(e0, fin); k.bank += base - prize; prize = base; } ev = false; note.push('event over (' + C.FIN_NAME[fin] + '): +$' + prize); }
+    const extra = k.bank - bank0 - prize;   // money that is not the prize: the promotion payout when a night lifts you to the next level
     const gain = PLAYED + (won ? WIN : 0) + (won ? perf.win : perf.loss), ups = []; xp += gain;
-    while (xp >= need(lv) && lv < 100) { xp -= need(lv); lv++; ups.push(after ? LV.at(lv, 0, { noCash: true }) : LV.at(lv, 0)); }
+    while (xp >= need(lv) && lv < 100) { xp -= need(lv); lv++; ups.push(after ? LV.at(lv, 0, { noCash: true, noRepair: !!opt.noRepair }) : LV.at(lv, 0)); }
     // Season 4 pays no level cash: a part counts as something to show only if it is not cash. Before the fix a cash-only level shows nothing at all.
     const shown = ups.filter(u => u.parts.some(p => p.k !== 'cash')), net = fin ? prize - C.cost(e0) : 0;
-    rows.push({ m: i + 1, round: rnd, r, gain, lv, xpIn: xp, need: need(lv), bank: k.bank, prize, fin, net, ups: ups.map(u => 'L' + u.lv + ': ' + u.parts.filter(p => p.k !== 'cash').map(p => p.n).join(' + ')), reward: shown.length > 0 || net > 0, note: note.join('; ') }); });
+    rows.push({ extra, m: i + 1, round: rnd, r, gain, lv, xpIn: xp, need: need(lv), bank: k.bank, prize, fin, net, ups: ups.map(u => 'L' + u.lv + ': ' + u.parts.filter(p => p.k !== 'cash').map(p => p.n).join(' + ')), reward: shown.length > 0 || net > 0, note: note.join('; ') }); });
   let run = 0, worst = 0; rows.forEach(r => { run = r.reward ? 0 : run + 1; worst = Math.max(worst, run); });
   return { name, mode, rows, worstDeadRun: worst, levels: rows.map(r => r.lv), banks: rows.map(r => r.bank), firstReward: (rows.find(r => r.reward) || {}).m || null };
 }
