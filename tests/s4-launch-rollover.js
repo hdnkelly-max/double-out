@@ -254,7 +254,6 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     if (pg2._errs.length) f.push('page errors pg2: ' + pg2._errs.slice(0, 2).join(' | ')); pg2._errsReported = true; await pg2.context().close();
     const r10 = await dbRow(U.u5), g10 = await pr.evaluate(() => JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null'));
     ok(asked && r10 && r10.data.born4.from === 'guest' && r10.data.name === 'Guesty' && r10.data.career.circuit.history.length === 1 && g10 && g10.name === 'Guesty', '10 a brand-new account is asked, keeps its offline career; the guest copy stays on the phone', { asked, born: r10 && r10.data.born4 });
-    }
     // ---------- 12 fast guest start: a guest career and an account that already has one. The account wins, the guest career stays on the phone, the player is told once ----------
     const pk = await open('', null, PROD); await pk.evaluate(() => { localStorage.setItem('tops_s4_who', 'guest'); localStorage.setItem('doubleout_s4:guest', JSON.stringify({ composure: 3, season: 1, name: 'GuestKept', look: {}, matches: 4, schema4: 1, born4: { from: 'local', at: 'z', v: 1 }, career: { tier: 0, wins: 3, losses: 1, bank: 90, circuit: { level: 0, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } })); });
     await pk.reload({ timeout: 180000 }); await pk.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await pk.waitForTimeout(600); await fake(pk);
@@ -265,6 +264,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     const k12b = await pk.evaluate(() => document.body.innerText || '');
     ok(!/Your guest career is safe/i.test(k12b), '12 the note shows once per account', k12b);
     if (pk._errs.length) f.push('page errors pk: ' + pk._errs.slice(0, 2).join(' | ')); pk._errsReported = true; await pk.context().close();
+    }
     for (const pp of allPages) if (pp._errs.length && !pp._errsReported) f.push('page errors: ' + pp._errs.slice(0, 2).join(' | '));
   } catch (e) { f.push('crashed: ' + (e.stack || e.message)); }
   for (const ctx of pages) { try { await ctx.close(); } catch (e) {} } await b.close(); await own.end();
