@@ -25,7 +25,7 @@ const snap=()=>p.evaluate(async()=>{const G=window.__G;const r0=G.raf;await new 
  return {lis:live,rafPerS:Math.round(rafPerS),iv:G.iv.size,to:G.to.size,nodes:G.nodes,srcs:G.src,actx:G.ctx,audioEl:G.audioEl||0,geo:R.memory.geometries,tex:R.memory.textures,progs:R.programs.length,lisLive};});
 const rows=[Object.assign({m:0},await snap())];
 for(let i=1;i<=N;i++){await p.evaluate(()=>{beginMatch({mode:'career',tier:1,p0:'H',oppName:'Deano Marsh',oppAvg:60,legs:3});});await p.waitForTimeout(6000);
- const q=await p.evaluate(async()=>{const b=$('btnQuit');if(!b)return 'no quit button';b.click();await new Promise(z=>setTimeout(z,200));b.click();await new Promise(z=>setTimeout(z,1500));return (!S||S.done)?'quit':'still playing';});
+ const q=await p.evaluate(async()=>{const b=$('btnQuit');if(!b)return 'no quit button';/* 8 Dec: call the button's own handler; a synthetic .click() is swallowed by the s4intro window-capture tap trap, so Quit never ran */b.onclick();await new Promise(z=>setTimeout(z,200));b.onclick();await new Promise(z=>setTimeout(z,1500));return (!S||S.done)?'quit':'still playing';});
  rows.push(Object.assign({m:i,q},await snap()));}
 const f=[];const a=rows[1],z=rows[rows.length-1];const K={lis:3,rafPerS:12,iv:1,to:6,actx:0,audioEl:0,geo:30,tex:8,progs:3};
 Object.keys(K).forEach(k=>{if(z[k]-a[k]>K[k])f.push(`${k} grows start→quit to start→quit: ${rows.map(r=>r[k]).join(' → ')}`);});
