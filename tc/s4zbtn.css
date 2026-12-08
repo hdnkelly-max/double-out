@@ -352,3 +352,5 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #s4Lvl:not(.has-hero) .lv-stage{flex:0 0 18px;margin-top:0}
 #s4Lvl .lv-tile .ri,#s4Lvl .lv-next .ri{background-clip:padding-box}
 #s4Lvl.v2:not(.has-hero){justify-content:center;gap:14px}
+/* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
+@media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
