@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796738079928";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796741164866";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.34';
+window.TOPS_VER='6.35';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -17335,6 +17335,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
 #lvFirst .n{font:900 88px/1 Barlow,system-ui,sans-serif;background:linear-gradient(180deg,#fff1bf,#d6a640 60%,#9a6d1e);-webkit-background-clip:text;background-clip:text;color:transparent;animation:lvBig .7s .25s cubic-bezier(.2,.75,.2,1);filter:drop-shadow(0 6px 18px rgba(214,166,64,.45))}
 #lvFirst .s{font:600 15px/1.4 Manrope,system-ui,sans-serif;max-width:300px;margin-top:14px;animation:lvUp .5s .8s}#lvFirst .s2{margin-top:8px;font-size:14px;color:#d9ccaa}
 #lvFirst .t{margin-top:26px;font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d6b25e;animation:lvUp .5s 1.4s}
+#lvFirst:not(.mile){background:radial-gradient(circle at 50% 42%,#23262d,#0b0c0f 72%);color:#e8e9ec}#lvFirst:not(.mile) .k,#lvFirst:not(.mile) .t{color:#b9bcc4}#lvFirst:not(.mile) .n{background:linear-gradient(180deg,#ffffff,#d5d7dc 60%,#9a9ea8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 18px rgba(255,255,255,.14))}#lvFirst:not(.mile) .s b{color:#fff!important}#lvFirst:not(.mile) .s2{color:#b9bcc4}#lvFirst:not(.mile) .ring{border-color:rgba(255,255,255,.35)}
 #lvFirst .ring{position:absolute;width:220px;height:220px;border-radius:50%;border:2px solid rgba(246,220,146,.6);opacity:0;animation:lvRing 1.2s .25s ease-out forwards}
 @keyframes lvUp{from{transform:translateY(8px)}to{transform:none}}
 @keyframes lvBig{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -17428,7 +17429,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  // ---- 4. a bigger first level-up: full-screen reveal the first time the reward card unlocks something ----
  const lvReveal=(unl)=>{const lab=(unl.querySelector('small')||{}).textContent||'';const m=lab.match(/Level (\d+)/);const lv=m?m[1]:'2';
    const item=(unl.querySelector('b')||{}).textContent||'';const ico=unl.querySelector('.ri');
-   const o=document.createElement('div');o.id='lvFirst';o.innerHTML=`<div class="ring"></div><div class="k">Level up</div><div class="n">${lv}</div>${item?`<div class="s"><b style="display:block;font:800 22px Barlow,system-ui,sans-serif;letter-spacing:.04em;color:#fff1bf">${item}</b></div>`:''}<div class="s s2">Your first unlock. Every level adds something new.</div><div class="t">Tap to continue</div>`;
+   const o=document.createElement('div');o.id='lvFirst';if(+lv%5===0)o.classList.add('mile');o.innerHTML=`<div class="ring"></div><div class="k">Level up</div><div class="n">${lv}</div>${item?`<div class="s"><b style="display:block;font:800 22px Barlow,system-ui,sans-serif;letter-spacing:.04em;color:#fff1bf">${item}</b></div>`:''}<div class="s s2">Every level adds something new.</div><div class="t">Tap to continue</div>`;
    // the unlocked item is the star: the dart render 210 px wide straight under its name, angled like the reward card, on a soft spotlight (ChatGPT 00:08)
    if(ico){const c=ico.cloneNode(true);const dart=c.classList.contains('ri-dart');const im=c.querySelector('img');
      if(dart){c.style.cssText='display:block;position:relative;width:210px;height:66px;margin:22px auto 4px;background:radial-gradient(ellipse at 50% 55%,rgba(214,166,64,.22),transparent 70%);animation:lvUp .5s .6s';if(im)im.style.cssText='width:210px;height:66px;object-fit:contain;transform:rotate(-9deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))';}
@@ -27268,7 +27269,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     const need = M.need, pNow = Math.min(1, v.xp / need), pPrev = up ? 0 : Math.max(0, Math.min(pNow, (v.xp - xp) / need));
     const s3b = s3m && S3 && S3.resultBlock ? S3.resultBlock(S, c) : null;   /* EXP-IDLE 2 (s3x=1): progress + move-up bar */
     const cashLab = s3b ? s3b.cashLab : s3m ? (s3m.done ? 'Prize money' : 'Prize money · paid at the end') : won || cash <= 0 ? 'Prize' : 'Appearance money';
-    const rw = `<div class="rbw-rw${won && cash > 0 ? ' rbw-gold' : ''}"><div class="rbw-cash"><small>${cashLab}</small><b class="rb-num" id="rbRCash">${s3b ? s3b.cashVal : cash < 0 ? '−' + money(-cash) : '+' + money(cash)}</b></div><div class="rbw-xp"><small>Career XP</small><b class="rb-num" id="rbRXp">+${xp} XP</b><div class="rbw-bar"><span>Lv ${v.lv}</span><i><em style="width:${pPrev * 100}%"></em><em class="rbw-gain" style="left:${pPrev * 100}%;width:${(pNow - pPrev) * 100}%"></em></i><span class="rbw-nx">${v.lv + 1}</span></div></div></div>`;
+    const rw = `<div class="rbw-rw${won && cash > 0 ? ' rbw-gold' : ''}"><div class="rbw-cash"><small>${cashLab}</small><b class="rb-num" id="rbRCash">${s3b ? s3b.cashVal : cash < 0 ? '−' + money(-cash) : '+' + money(cash)}</b></div><div class="rbw-xp"><small>Career XP</small><b class="rb-num" id="rbRXp">+${xp} XP</b><div class="rbw-bar"><span>Lv ${v.lv}</span><i><em style="width:${pPrev * 100}%"></em><em class="rbw-gain" style="left:${pPrev * 100}%;width:${(pNow - pPrev) * 100}%"></em></i><span class="rbw-nx">${v.lv + 1}</span></div><em class="rbw-left">${Math.max(0, Math.round(need - v.xp))} XP to Level ${v.lv + 1}</em></div></div>`;
     // unlock cards: the level reward big (image for its kind), the next dart and achievements quieter
     let main = '';
     if (up) { const { rs, pick } = pickUnlock(pre0.lv, v.lv);
@@ -27277,11 +27278,15 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     let want = '';
     const nb = BARRELS.filter(x => { const d = dState(x); return !d.own && !d.g; }).sort((x, y) => x.price - y.price)[0];
     if (nb) { const cost = price(nb.price), left = Math.max(0, cost - c.bank); want = `<div class="rbw-uc rbw-sec" style="background-image:url(${IMG}w_rw_darts.jpg)"><div class="rbw-x"><small class="rbw-gk">Next dart</small><b>${esc(nb.n.replace(/ \d+g$/, '').replace(new RegExp('^' + nb.brand + ' '), ''))}</b><span>${left ? money(left) + ' to go' : 'You can buy it now'}</span></div></div>`; }
-    const ach = won && extra ? `<div class="rbw-uc rbw-sec" style="background-image:url(${IMG}w_rw_trophy.jpg)"><div class="rbw-x"><small class="rbw-gk">${extra} achievement${extra > 1 ? 's' : ''} and contracts</small><b>Nice work</b><span>See them in Locker · Trophies</span></div></div>` : '';
+    const achN = ov ? [...ov.querySelectorAll('.c3rw-ach b')].map(x => x.textContent.trim()).filter(Boolean) : [];
+    const conN = ov ? [...ov.querySelectorAll('#c3rwCon span')].map(x => x.textContent.replace(/^\s*✓\s*/, '').replace(/\s*[+$−-]?\s*\$.*$/, '').trim()).filter(Boolean) : [];
+    const ach = won && extra ? `<div class="rbw-uc rbw-sec" style="background-image:url(${IMG}w_rw_trophy.jpg)"><div class="rbw-x"><small class="rbw-gk">${achN.length > 1 ? achN.length + ' achievements unlocked' : achN.length ? 'Achievement unlocked' : 'Contract complete'}</small><b>${achN.length ? esc(achN[0]) + (achN.length > 1 ? ' + ' + (achN.length - 1) + ' more' : '') : esc(conN[0] || 'Contract done')}</b><span>${achN.length ? 'See them in Locker · Trophies' : 'Paid into your bank'}</span></div></div>` : '';
     let tbl = '';
     if (s3b) tbl = s3b.html;
     else if (s3m) tbl = s3m.line ? `<div class="rbw-row"><span>${esc(s3m.line)}</span><em>${esc(s3m.sub)}</em></div>` : '';
-    else if (!money0 && M.rows && M.yi >= 0) tbl = `<div class="rbw-row"><span>Season · ${won ? 'now' : 'still'} ${ord(M.yi + 1)}</span><em>${M.yi <= 1 ? 'Top two go up' : (M.rows[1].pts - M.rows[M.yi].pts) + ' pts off 2nd'}</em></div>`;
+    else if (!money0 && M.rows && M.yi >= 0) tbl = `<div class="rbw-row"><span>Season · ${won ? 'now' : 'still'} ${ord(M.yi + 1)}</span><em>${M.yi <= 1 ? 'Top two go up' : (() => { const g = M.rows[1].pts - M.rows[M.yi].pts; return g <= 0 ? 'Level on points with 2nd' : g + (g === 1 ? ' pt' : ' pts') + ' off 2nd'; })()}</em></div>`;
+    /* 9 Dec (doc 142): after a finished night, show where promotion stands, win or lose, so a first-round loser still sees a reason to come back */
+    try { if (s3m && s3m.done && window.TOPS_CIRCUIT && c.circuit) { const cc = c.circuit, LV = TOPS_CIRCUIT.LEVELS, L0 = LV[cc.level], nx = LV[cc.level + 1]; if (L0 && nx && L0.need) { const pp = Math.min(L0.need, Math.round((cc.pts && cc.pts[L0.id]) || 0)); tbl += `<div class="rbw-row rbw-promo"><span>Next level</span><em>${esc(nx.n)} promotion · ${pp}/${L0.need} points</em></div>`; } } } catch (e) {}
     const act = `<div class="rb-pin rbw-pin${s3b && s3b.pin ? ' ' + s3b.pin : ''}"><button class="rbw-go${(go ? go.textContent.trim() : 'Continue').length > 13 ? ' rbw-go-l' : ''}" type="button" id="rbRGo">${esc(go ? go.textContent.trim() : 'Continue')}</button>${keep ? `<button class="rb-ghost" type="button" id="rbRKeep" style="align-self:center">${esc(keep.textContent)}</button>` : ''}</div>`;
     if (s3b) return head + tbl + tiles + rw + main + want + ach + act;   /* EXP-IDLE 2: where you are in the event comes first */
     return head + tiles + rw + main + want + ach + tbl + act;
@@ -31872,7 +31877,7 @@ body.s4m #s4bug{display:block}
 #rbApp.s4rs .s4rs-th.s4rs-dart{background:#0c0d10;display:grid;place-items:center;overflow:hidden}
 #rbApp.s4rs .s4rs-th.s4rs-dart img{width:42px;height:42px;object-fit:contain}
 #rbApp.s4rs .s4rs-scr .s4rs-lossart .rb-im{background-position:center 30%}
-#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:var(--q-gold)}
+#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:#d9dce2}
 #rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x b{font-size:20px}
 #rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x span{font-size:12px}
 #rbApp.s4rs .s4rs-scr .rbw-row{background:var(--q-card);border-radius:14px;font:600 14px var(--q-hb)}
@@ -32089,11 +32094,11 @@ body.s4m #s4bug{display:block}
     // stat cells: the number first, the label under it, NONE when there's nothing
     sc.querySelectorAll('.rbw-t').forEach(t => { const b = t.querySelector('b'), sm = t.querySelector('small'); if (!b || !sm) return;
       const best = sm.querySelector('i'); if (best) { best.remove(); b.insertAdjacentHTML('beforeend', '<i class="s4rs-pb">Best</i>'); }
-      if (/^[–-]?$/.test(b.textContent.trim())) { b.textContent = 'None'; t.classList.add('s4rs-none'); }
+      if (/^[–-]?$/.test(b.textContent.trim())) { b.textContent = '–'; t.classList.add('s4rs-none'); }
       t.appendChild(sm); });
     // rewards: one figure per cell; the level goes in the XP label (the bar lives on the level-up screen)
     const xpB = sc.querySelector('#rbRXp'), xpS = xpB && xpB.parentNode.querySelector('small');
-    if (xpB) { xpB.textContent = xpB.textContent.replace(/\s*XP$/, ''); try { const v = C3.V3(); if (xpS && v) xpS.textContent = `Career XP · level ${v.lv}`; } catch (e) {} }
+    if (xpB) { xpB.textContent = xpB.textContent.replace(/\s*XP$/, ''); try { const v = C3.V3(); if (xpS && v) xpS.textContent = `XP · Level ${v.lv}`; } catch (e) {} }
     sc.querySelectorAll('.rbw-cash,.rbw-xp').forEach(c => { const sm = c.querySelector('small'); if (sm) c.appendChild(sm); });
     // a round mid-event: the prize isn't nothing, it's not paid yet (ChatGPT r1 P2-1)
     const cashB = sc.querySelector('#rbRCash'), cashS = cashB && cashB.parentNode.querySelector('small');
@@ -38827,8 +38832,9 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--acc2) 55%,transparent) 0deg 6deg,transparent 6deg 18deg);
   -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);
   opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .6s cubic-bezier(.2,1.2,.4,1)}
-#s4Lvl.slam .lv-rays{opacity:.5;transform:scale(1);animation:s4lvSpin 16s linear infinite}
+#s4Lvl.slam .lv-rays{opacity:.14;transform:scale(1);animation:s4lvSpin 16s linear infinite}
 #s4Lvl.mile.slam .lv-rays{opacity:.75}
+#s4Lvl:not(.mile).slam .lv-rays{animation:none}
 @keyframes s4lvSpin{to{rotate:360deg}}
 #s4Lvl.shake .lv-top,#s4Lvl.shake .lv-stage{animation:s4lvShake .44s cubic-bezier(.36,.07,.19,.97)}
 #s4Lvl.mile.shake .lv-top,#s4Lvl.mile.shake .lv-stage{animation-duration:.62s}
@@ -38860,7 +38866,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 @keyframes s4lvHop{0%,100%{opacity:1;transform:none}45%{opacity:1;transform:translateY(-22px) scale(1.02,.98)}}
 #s4Lvl.skip .lv-hero{animation:none;opacity:1;transform:none}
 /* the cards: dealt face down with a pop, tap to flip and claim */
-#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none}
+#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none;max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain}
 #s4Lvl .lv-tiles.n1{grid-template-columns:minmax(0,1fr)}
 #s4Lvl .lv-tile{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;perspective:800px;min-height:128px;opacity:0;transform:scale(.3) translateY(40px)}
 #s4Lvl .lv-tile.hero,#s4Lvl .lv-tile.wide{grid-column:1 / -1}
@@ -38974,14 +38980,15 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
+    list = list.map(r => r && r.k === 'cash' ? Object.assign({}, r) : r); { const cs = list.filter(r => r.k === 'cash' && r.v > 0); if (cs.length > 1) { const tot = cs.reduce((a, r) => a + r.v, 0); let first = true; list = list.filter(r => { if (r.k !== 'cash' || !(r.v > 0)) return true; if (first) { first = false; r.v = tot; return true; } return false; }); } }
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
       const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
       t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
     if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
     const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
-    { const rest = t.slice(0, 4).filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
-    return t.slice(0, 4);
+    { const rest = t.filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
+    return t;   /* a multi-level run keeps every reward: all tiles show, the grid scrolls if it must (doc 142) */
   }
   /* the chase: the next level that gives you something. In S4 a cash level pays nothing (gainLevels noCash: the Circuit purses are the
      prize money), so a 'Cash bonus' teaser would promise money that never comes (Producer 20:12 #6): skip to the next real reward and say
@@ -39094,29 +39101,29 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 .s4c-layer{position:fixed;inset:0;z-index:2147481700;pointer-events:none;overflow:hidden}
 .s4c-coin{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;will-change:transform,opacity;
   background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);
-  box-shadow:0 0 0 1.5px #a67a1c inset,0 0 10px rgba(243,215,122,.65)}
+  box-shadow:0 0 0 1.5px #a67a1c inset}
 .s4c-coin::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(120,86,14,.55)}
 #rbApp .s4c-cell #rbRCash{font-variant-numeric:tabular-nums}
-#rbApp .s4c-run #rbRCash{color:#f3d77a;text-shadow:0 0 14px rgba(243,215,122,.45)}
+#rbApp .s4c-run #rbRCash{color:#f3d77a}
 #rbApp .s4c-paid #rbRCash{animation:s4cPaid .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes s4cPaid{0%{transform:scale(1.18)}100%{transform:none}}
 #rbBank{display:inline-block;transform-origin:50% 50%;font-variant-numeric:tabular-nums}
 #rbBank.s4c-hit{animation:s4cHit .16s ease-out}
 @keyframes s4cHit{0%{transform:scale(1.16)}100%{transform:none}}
 #rbBank.s4c-flash{animation:s4cFlash .9s ease-out}
-@keyframes s4cFlash{0%{transform:scale(1.3);color:#f3d77a;text-shadow:0 0 16px rgba(243,215,122,.9)}35%{transform:scale(1.05);color:#f3d77a}100%{transform:none}}
+@keyframes s4cFlash{0%{transform:scale(1.3);color:#f3d77a;text-shadow:none}35%{transform:scale(1.05);color:#f3d77a}100%{transform:none}}
 /* the bank pill (the result screen hides the header): top right, under the safe area */
-#s4cBank{position:fixed;z-index:2147481750;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;
-  padding:6px 14px 6px 7px;border-radius:999px;background:rgba(12,13,17,.92);border:1px solid rgba(243,215,122,.45);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#fff;
+#s4cBank{position:fixed;z-index:2147481750;top:calc(4px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;
+  padding:3px 11px 3px 4px;border-radius:999px;background:rgba(12,13,17,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 10px rgba(0,0,0,.4);color:#fff;
   font-family:Inter,system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateY(-16px) scale(.9);transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
 #s4cBank.in{opacity:1;transform:none}
-#s4cBank .s4c-ic{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#f3d77a 30%,#d4af37 62%,#9c7718 100%);box-shadow:0 0 0 1.5px #a67a1c inset}
+#s4cBank .s4c-ic{width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0 14%,#d9dce2 34%,#a9adb6 68%,#7d818b 100%);box-shadow:0 0 0 1.5px #6c707a inset}
 #s4cBank span{display:flex;flex-direction:column;line-height:1}
-#s4cBank small{font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a9da5;margin-bottom:3px}
-#s4cBank b{font:400 22px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#s4cBank small{font:800 8px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a9da5;margin-bottom:2px}
+#s4cBank b{font:400 18px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 #s4cBank.s4c-hit .s4c-ic{animation:s4cHit .16s ease-out}
-#s4cBank.s4c-flash{animation:s4cPill .9s ease-out}#s4cBank.s4c-flash b{color:#f3d77a}
-@keyframes s4cPill{0%{transform:scale(1.14);box-shadow:0 0 0 2px #f3d77a,0 0 26px rgba(243,215,122,.7)}100%{transform:none}}
+#s4cBank.s4c-flash{animation:s4cPill .9s ease-out}#s4cBank.s4c-flash b{color:#fff}
+@keyframes s4cPill{0%{transform:scale(1.14);box-shadow:0 0 0 1px rgba(243,215,122,.6)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.s4c-layer,#s4cBank{display:none}#rbBank.s4c-hit,#rbBank.s4c-flash,#rbApp .s4c-paid #rbRCash{animation:none}}
 </style>
 <script>/* S4 PRIZE MONEY (Experience, behind ?s4=1). Dopamine map #2 (Producer 19:43, ChatGPT ranked): the prize used to just sit there as
@@ -39159,7 +39166,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   // top right, catches the coins, and slides away once paid
   const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   function pill(from) { let p = $id('s4cBank'); if (p) p.remove(); p = document.createElement('div'); p.id = 's4cBank'; p.setAttribute('aria-hidden', 'true');
-    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); void p.offsetWidth; p.classList.add('in'); return p; }
+    p.innerHTML = `<i class="s4c-ic"></i><span><small>Bank</small><b>${money(from)}</b></span>`; document.body.appendChild(p); try{const sc=document.querySelector('#rbApp .s4rs-scr');if(sc)sc.addEventListener('scroll',()=>{p.style.opacity='0'},{once:true,passive:true});}catch(e){} void p.offsetWidth; p.classList.add('in'); return p; }
   function run(cashEl, amt, bankTo) {
     const hdr = $id('rbBank'), usePill = !shown(hdr), pl = usePill && !RM() ? pill(Math.max(0, bankTo - amt)) : null;
     const bankEl = pl ? pl.querySelector('b') : hdr, bump = pl || hdr; const app = $id('rbApp');
@@ -41319,4 +41326,60 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+
+/* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
+#rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
+#rbApp.s4rs .s4rs-scr .rbw-bar span{display:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-bar i{height:6px;background:#2a2d34}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em{background:#8d9097}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em.rbw-gain{background:#fff;opacity:1}
+#rbApp.s4rs .s4rs-scr .rbw-left{display:block;font:700 12px/1.2 Inter,system-ui,sans-serif;font-style:normal;color:#b5b5bc;letter-spacing:0;text-transform:none}
+
+/* Result screen, short phones (ChatGPT HOLD 9 Dec): under 700px tall the sticky Continue sat on top of the prize and XP block. The hero and rows tighten so the whole
+   screen fits above the button, and what can't fit scrolls with room reserved above it. XP text is 12px or more everywhere; the Continue glow is softer. */
+#rbApp.s4rs .s4rs-scr .rbw-rw small,#rbApp.s4rs .s4rs-scr .rbw-t small{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-left{font-size:12px}
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 4px 12px rgba(225,38,45,.18)}
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:linear-gradient(180deg,rgba(10,11,14,0),var(--q-bg) 22%)}
+@media (max-height:699px){
+ #rbApp.s4rs .s4rs-scr{gap:6px}
+ #rbApp.s4rs .s4rs-scr .rbw-hero{min-height:0;padding-top:calc(env(safe-area-inset-top,0px) + 6px);margin-bottom:0}
+ #rbApp.s4rs .s4rs-scr .rbw-res{font-size:68px;margin:2px 0 -4px -2px}
+ #rbApp.s4rs .s4rs-r{min-height:40px}
+ #rbApp.s4rs .s4rs-nm{padding:3px 0}
+ #rbApp.s4rs .s4rs-nm b{font-size:19px}
+ #rbApp.s4rs .s4rs-n{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-t{padding:7px 12px 6px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-t b{font-size:26px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw>div{padding:8px 14px;gap:3px}
+ #rbApp.s4rs .s4rs-scr .rbw-rw b{font-size:30px!important}
+ #rbApp.s4rs .s4rs-scr .rbw-bar i{height:5px}
+ #rbApp.s4rs .s4rs-scr .rbw-pin{padding-top:8px;padding-bottom:8px}
+ #rbApp.s4rs .s4rs-scr .rbw-go{min-height:52px;padding:6px 12px}
+ #rbApp.s4rs .s4rs-scr{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Result screen footer (ChatGPT 8.5, 9 Dec): Continue sits in its own opaque footer, so nothing scrolling behind it is readable and the last tile ends above it. */
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:var(--q-bg)!important;border-top:1px solid var(--q-line);padding:10px 12px 10px;margin-top:4px}
+#rbApp.s4rs .s4rs-scr .rbw-rw small{white-space:nowrap}
+/* ordinary level (not a milestone): the first level-up screen's reward icon is neutral, gold stays for milestones */
+#lvFirst:not(.mile) .ri img,#lvFirst:not(.mile) .ri-dart img{filter:grayscale(1) brightness(1.25) contrast(.95)}
+/* 9dec footer: scroll container has no bottom padding, the opaque pin carries the inset, so nothing shows below or behind Continue */
+#rbApp.s4rs .s4rs-scr{padding-bottom:0!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{bottom:0!important;margin-top:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--q-bg)!important;box-shadow:0 -1px 0 var(--q-line)}
+/* 9dec: quieter Continue glow, neutral shop-availability label */
+#rbApp.s4rs .s4rs-scr .rbw-go{box-shadow:0 2px 8px rgba(225,38,45,.06)!important}
+#rbApp.s4rs .s4rs-scr .rbw-sec .rbw-x small.rbw-gk{color:#d9dce2!important}
+/* 9dec xp5: neutral promotion/season text, no gold halo on the bank chip */
+#rbApp.s4rs .s4rs-scr .rbw-row em{color:var(--q-fg,#f2f3f5)!important}
+#rbApp .rb-bank,#rbApp #rbBank,#rbApp .rb-bank.s4c-flash{text-shadow:none!important;filter:none!important}
+#s4cBank,#s4cBank.s4c-flash{box-shadow:0 2px 6px rgba(0,0,0,.4)!important}
+/* 9dec xp5: CLAIMED badge never sits on the tile label (reserve its width on left-aligned tiles) */
+#s4Lvl .lv-tile.hero .lv-tx small,#s4Lvl .lv-tile.wide .lv-tx small{padding-right:72px;box-sizing:border-box;max-width:100%}
+#s4Lvl .lv-tile .lv-ok{z-index:2}
+/* 9dec xp6: flat Continue (no glow), fallback reward icons readable on dark tiles */
+#rbApp.s4rs .s4rs-scr .rbw-go,#rbApp.s4rs .s4rs-scr .rbw-go::before,#rbApp.s4rs .s4rs-scr .rbw-go::after,#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:0 -1px 0 var(--q-line)!important}
+#s4Lvl .ri img[src*="assets/ui/ic_"]{filter:brightness(3.4) contrast(.95)}
+#s4Lvl .lv-tile:not(.hero):not(.wide) .lv-ok{top:5px;right:5px;font-size:8px;padding:3px 5px;letter-spacing:.1em}
 </style>
