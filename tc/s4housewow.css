@@ -1,10 +1,10 @@
 /* S4 HOUSE PAYOFF (Experience, ?s4=1): the shine wipe over the room, the badge, the price. Transforms and opacity only. */
 #rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;transition:opacity .3s}
 #rbApp .s4w.out{opacity:0}
-#rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.3),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
+#rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.12),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
 @keyframes s4wFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 #rbApp .s4w .sh{position:absolute;top:-30%;bottom:-30%;left:-80%;width:70%;transform:skewX(-18deg) translateX(0);
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.09) 30%,rgba(255,255,255,.45) 50%,rgba(255,240,190,.09) 70%,rgba(255,255,255,0));animation:s4wWipe .72s cubic-bezier(.5,0,.3,1) forwards}
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.05) 30%,rgba(255,255,255,.2) 50%,rgba(255,240,190,.05) 70%,rgba(255,255,255,0));animation:s4wWipe .72s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes s4wWipe{to{transform:skewX(-18deg) translateX(330%)}}
 #rbApp .s4w .sp{position:absolute;width:14px;height:14px;margin:-7px;opacity:0;background:radial-gradient(circle,#fff 0 18%,rgba(255,236,170,.9) 30%,transparent 62%);animation:s4wTw .7s ease-out forwards}
 #rbApp .s4w .sp::before,#rbApp .s4w .sp::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:linear-gradient(transparent,#fff,transparent)}
