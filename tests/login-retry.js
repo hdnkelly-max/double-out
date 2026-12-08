@@ -14,6 +14,8 @@ const dir=path.resolve(process.argv[2]||path.resolve(__dirname,'..'));
  await p.waitForFunction(()=>{const l=document.getElementById('login');return l&&!l.hidden&&/reach the server/.test((document.getElementById('loginStatus')||{}).textContent||'');},null,{timeout:60000}).catch(()=>{});
  const s1=await p.evaluate(()=>{const r=document.getElementById('btnRetry'),st=document.getElementById('loginStatus');return{msg:st&&st.textContent,btn:!!r&&!r.hidden&&r.offsetParent!==null,h:r&&Math.round(r.getBoundingClientRect().height),guest:getComputedStyle(document.getElementById('btnGuest')).display};});
  ok(/reach the server/.test(s1.msg||'')&&s1.btn&&s1.h>=44,'1 message and a Try again button at least 44 px tall',s1);ok(s1.guest==='none','1 the guest door stays hidden',s1);
+ await p.waitForFunction(()=>{const l=document.getElementById('loading');return !l||l.hidden||getComputedStyle(l).display==='none'||+getComputedStyle(l).opacity===0;},null,{timeout:120000}).catch(()=>{});await p.waitForTimeout(800);/* the still is of the login door, not the loading cover */
+ const cov=await p.evaluate(()=>{const r=document.getElementById('btnRetry'),b=r.getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return !(e===r||r.contains(e));});ok(!cov,'1 nothing covers the Try again button (loading cover gone, button is the top element)');
  const n0=lib;await p.screenshot({path:path.resolve(dir,'wip/login_retry_down.png')}).catch(()=>{});
  mode='slow';
  await p.evaluate(()=>{const r=document.getElementById('btnRetry');r.click();r.click();});await p.waitForTimeout(250);
