@@ -431,7 +431,7 @@
     let tbl = '';
     if (s3b) tbl = s3b.html;
     else if (s3m) tbl = s3m.line ? `<div class="rbw-row"><span>${esc(s3m.line)}</span><em>${esc(s3m.sub)}</em></div>` : '';
-    else if (!money0 && M.rows && M.yi >= 0) tbl = `<div class="rbw-row"><span>Season · ${won ? 'now' : 'still'} ${ord(M.yi + 1)}</span><em>${M.yi <= 1 ? 'Top two go up' : (M.rows[1].pts - M.rows[M.yi].pts) + ' pts off 2nd'}</em></div>`;
+    else if (!money0 && M.rows && M.yi >= 0) tbl = `<div class="rbw-row"><span>Season · ${won ? 'now' : 'still'} ${ord(M.yi + 1)}</span><em>${M.yi <= 1 ? 'Top two go up' : (() => { const g = M.rows[1].pts - M.rows[M.yi].pts; return g <= 0 ? 'Level on points with 2nd' : g + (g === 1 ? ' pt' : ' pts') + ' off 2nd'; })()}</em></div>`;
     /* 9 Dec (doc 142): after a finished night, show where promotion stands, win or lose, so a first-round loser still sees a reason to come back */
     try { if (s3m && s3m.done && window.TOPS_CIRCUIT && c.circuit) { const cc = c.circuit, LV = TOPS_CIRCUIT.LEVELS, L0 = LV[cc.level], nx = LV[cc.level + 1]; if (L0 && nx && L0.need) { const pp = Math.min(L0.need, Math.round((cc.pts && cc.pts[L0.id]) || 0)); tbl += `<div class="rbw-row rbw-promo"><span>Next level</span><em>${esc(nx.n)} promotion · ${pp}/${L0.need} points</em></div>`; } } } catch (e) {}
     const act = `<div class="rb-pin rbw-pin${s3b && s3b.pin ? ' ' + s3b.pin : ''}"><button class="rbw-go${(go ? go.textContent.trim() : 'Continue').length > 13 ? ' rbw-go-l' : ''}" type="button" id="rbRGo">${esc(go ? go.textContent.trim() : 'Continue')}</button>${keep ? `<button class="rb-ghost" type="button" id="rbRKeep" style="align-self:center">${esc(keep.textContent)}</button>` : ''}</div>`;
