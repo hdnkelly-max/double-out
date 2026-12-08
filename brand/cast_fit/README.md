@@ -27,3 +27,6 @@ ChatGPT: SHIP, keep the spread (18 cm top to bottom), Tane needs the shoulder an
 3. Oche distance and board height stay fixed. A shorter player still throws at 1.73 m board height. Check the release arc at 1.68 does not look like a reach.
 4. 660 ms throw untouched. Clips are shared, only the rig scale changes.
 5. Grip frames: recheck at 1.68 and 1.86 (doc 134 grip work).
+
+## Walk-on frame (390x844 @2x): walkon_390x844.png
+Aroha on the Tui Shed pub plate (s4/venues/pub_oche_s4.webp), cutout walkon_aroha_cutout.png (rest pose, so no walk motion in the still). Lower-third: red tick, Anton name 52 px, sub 15 px, catchphrase 20 px italic, three stat chips (sample numbers only). Colours: red primary, ivory and white secondary, no gold (gold stays for prestige moments). Built by walkon.py. Figure is graded warm (brightness .8, sepia .3) with a soft amber rim so it sits in the plate. Cast scale is the proposed 1.70 m.
