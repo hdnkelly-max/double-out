@@ -284,3 +284,9 @@ body.lk-phone .tc-wk-bars{display:none!important}
 body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
 body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
 body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
+
+/* 9 Dec (Quality iPhone checklist): tap targets of at least 44px on the Shop filter chips and the Darts / Setup tabs (were 36 and 40) */
+#rbApp .s4h-fl button,#rbApp .s4h-fl [role="tab"]{min-height:44px!important}
+#rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
+#rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
+#rbApp .s4p-seg button{min-height:44px!important}
