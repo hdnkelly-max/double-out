@@ -15,7 +15,7 @@ const SEQ = { rough: 'LLLLLLLL', typical: 'WLWWLWLL', strong: 'WWWWWWWW' };
 function play(name, seq, mode, opt) { opt = opt || {}; const after = mode === 'after', need = opt.need || (after ? lvNeedNew : lvNeedOld), perf = PERF[name];
   const k = C.newCareer({}); let xp = 0, lv = 1, ev = false; const rows = [];
   seq.split('').forEach((r, i) => { const won = r === 'W', note = []; let rnd = null, fin = null, prize = 0;
-    if (!ev) { const e = C.calendar(k)[0]; const b = C.book(k, e.id); if (!b.ok) throw new Error('cannot book ' + e.id); ev = true; note.push('entry -$' + C.cost(e)); }
+    if (!ev) { let g = 0; while (!C.calendar(k).length && g++ < 60) k.week++;   /* a quiet week: wait for the next night */ const e = C.calendar(k)[0]; const b = C.book(k, e.id); if (!b.ok) throw new Error('cannot book ' + e.id); ev = true; note.push('entry -$' + C.cost(e)); }
     rnd = k.live.rounds[k.live.round]; const bank0 = k.bank, live = k.live, e0 = C.eventOf(live.id);
     const res = C.result(k, won); if (res.done) { fin = res.fin; prize = res.prize; if (!after) { const base = C.prizeFor(e0, fin); k.bank += base - prize; prize = base; } ev = false; note.push('event over (' + C.FIN_NAME[fin] + '): +$' + prize); }
     const extra = k.bank - bank0 - prize;   // money that is not the prize: the promotion payout when a night lifts you to the next level

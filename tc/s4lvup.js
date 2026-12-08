@@ -20,7 +20,7 @@
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   const C3x = () => window.C3 || null;
   const V3 = () => { try { return C3x() && C3x().V3 ? C3x().V3() : (window.c3State ? c3State() : null); } catch (e) { return null; } };
-  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return lv === 1 ? 120 : Math.round(150 + 25 * lv + .6 * lv * lv); } };
+  const need = lv => { try { return C3x().lvNeed(lv); } catch (e) { return lv === 1 ? 120 : lv === 2 ? 160 : lv === 3 ? 190 : Math.round(150 + 25 * lv + .6 * lv * lv); } };
 
   /* ---------- sound + haptics (the game's own audio context; silent when sound is off) ---------- */
   const au = () => { try { return typeof AU !== 'undefined' && AU && AU.ctx && AU.on !== false ? AU.ctx : null; } catch (e) { return null; } };

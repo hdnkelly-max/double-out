@@ -14,7 +14,7 @@ function rIco(r){if(!r)return '';
  const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<span class="ri"><img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}</span>`;}
 function bigIco(r){if(!r)return '';const f={flight:'flights',shirt:'shirt',title:'title',cash:'cash'}[r.k]||'star';return `<img src="assets/ui/ic_${f}.webp" alt="">${(r.k==='flight'||r.k==='shirt')?`<i class="sw" style="background:${r.v}"></i>`:''}`;}
 function heroImg(cls){let u='';try{u=V.heroShot&&V.heroShot(save.look,save.name||'You',tierOf(),save.flight);}catch(e){}return u?`<img class="c3x-pl ${cls||''}" src="${u}" alt="">`:'';}
-function lvNeed(L){return L===1?120:Math.round(150+25*L+.6*L*L);}/* Level 1 costs 120 XP (was 176): a player who loses twice levels at match 2 (Producer 9 Dec, doc 142 fix 2) */
+function lvNeed(L){return L===1?120:L===2?160:L===3?190:Math.round(150+25*L+.6*L*L);}/* Levels 1, 2, 3 cost 120, 160, 190 XP (were 176, 202, 230): a player who loses every night levels at matches 2, 5 and 8 (Producer 9 Dec, doc 142 fix 2 then Option X, doc 146). Level 4 stays 260, Level 5 and up unchanged. A save already past the new line levels once on load (c3Norm) */
 // reward for reaching level L: deterministic so the track can be previewed
 function rewardAt(L){if(TITLES[L])return {k:'title',v:TITLES[L],n:`Title: ${TITLES[L]}`,big:1};
  if(L%5===0){const s=SH_X[(L/5-1)%SH_X.length];return {k:'shirt',v:s[0],n:`${s[1]} shirt`,big:1};}

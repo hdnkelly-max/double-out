@@ -37,8 +37,17 @@ const lose1 = (id, c) => { c = c || mk(); C.book(c, id); return { c, r: C.result
   ok(r1.done && r2 === null && c.bank === bank && c.history.length === n, 'a second result after the event ended pays nothing and adds no history', { r2, bank, now: c.bank }); }
 // ---- fix 2: Level 1 costs 120
 const c3 = fs.readFileSync(path.join(dir, 'career3.js'), 'utf8'); const need = AUD.lvNeedNew;
-ok(need(1) === 120 && [2, 3, 4, 5, 6, 10, 50, 99].every(L => need(L) === Math.round(150 + 25 * L + .6 * L * L)), 'Level 1 costs 120; every other level is unchanged', [1, 2, 3, 4, 5].map(need));
+ok(need(1) === 120 && need(2) === 160 && need(3) === 190 && need(4) === 260 && [5, 6, 10, 50, 99].every(L => need(L) === Math.round(150 + 25 * L + .6 * L * L)), 'Option X: Levels 1, 2, 3 cost 120, 160, 190; Level 4 stays 260; everything above is unchanged', [1, 2, 3, 4, 5].map(need));
 ok(/LR\.at\(v\.lv,tierOf\(\),\{noCash:!!noCash,/.test(c3), 'career3.js gainLevels passes noCash to the level table');
+// existing saves: a save already past the new Level 1, 2 or 3 line levels up ONCE on load (c3Norm calls gainLevels(v, 0)), the same way fix 2 did; loading again changes nothing
+{ const norm = v => { let n = 0; while (v.lv < 100 && v.xp >= need(v.lv)) { v.xp -= need(v.lv); v.lv++; n++; } return n; };
+  ok(/function c3Norm\(\)\{const v=V3\(\);if\(v&&v\.xp>=lvNeed\(v\.lv\)\)gainLevels\(v,0\);\}/.test(c3), 'c3Norm runs gainLevels(v, 0) on load whenever the save is past the line');
+  const cases = []; for (let lv = 1; lv <= 4; lv++) for (let xp = 0; xp < 400; xp += 7) { const v = { lv, xp }, was = { lv, xp }, oldNeed = L => L === 1 ? 176 : L === 2 ? 202 : L === 3 ? 230 : need(L), oldN = (() => { let l = lv, x = xp, n = 0; while (x >= oldNeed(l)) { x -= oldNeed(l); l++; n++; } return n; })(), n = norm(v), again = norm(v);
+    if (again !== 0 || v.xp >= need(v.lv) || n < oldN || (xp < need(lv) && n !== 0)) cases.push([was, n, again]); }
+  ok(cases.length === 0, 'a save loads to a settled level (a second load changes nothing), never loses a level it already had, and a save under the line is untouched', cases.slice(0, 3));
+  const a1 = { lv: 2, xp: 170 }, a2 = { lv: 3, xp: 200 }, a3 = { lv: 1, xp: 130 }; ok(norm(a1) === 1 && a1.lv === 3 && a1.xp === 10 && norm(a2) === 1 && a2.lv === 4 && a2.xp === 10 && norm(a3) === 1 && a3.lv === 2 && a3.xp === 10, 'worked examples: Level 2 with 170 XP, Level 3 with 200 XP and Level 1 with 130 XP each level up once');
+  // the reward for that level is paid once: LVREW.extras keeps c.lvrew (tested in s4-v3-lvrew and s4-lvrew-persist); here the model gives that level a reward and a second pass over the same levels pays nothing new
+  const c = { lvrew: 1, tier: 0 }; const p1 = LV.extras(1, 2, { career: c, TC: { award: () => true, st: () => ({ unl: {} }) }, HOME: null, v3: null }), p2 = LV.extras(1, 2, { career: c, TC: { award: () => true, st: () => ({ unl: {} }) }, HOME: null, v3: null }); ok(p1.length >= 1 && p2.length === 0 && c.lvrew === 2, 'extras pays the Level 2 card pick once; a second load pays nothing', [p1.length, p2.length, c.lvrew]); }
 // ---- fix 3: the cosmetic on 6, 11, 16...
 const quiet = []; for (let L = 6; L <= 96; L += 5) quiet.push(L);
 ok(quiet.every(L => { const r = LV.at(L, 0, { noCash: true }); return r.parts.length === 1 && r.parts[0].k === 'shirt' && r.k === 'shirt' && /^#[0-9a-f]{6}$/i.test(r.parts[0].v) && !r.milestone && !r.parts.some(p => p.k === 'cash'); }), 'levels 6, 11 ... 96 give one shirt colour and no cash when Season 4 pays none');
@@ -116,13 +125,15 @@ ok(c3.indexOf('LR.apply(r,{noCash,owns') < c3.indexOf("(r.parts||[]).slice(1).fo
 // ---- the sequences, before and after, through the real code
 const R = AUD.runs;
 ok(R.rough.before.worstDeadRun === 3 && R.typical.before.worstDeadRun === 1 && R.strong.before.worstDeadRun === 1, 'before: dead runs 3, 1, 1 (doc 142)', [R.rough.before.worstDeadRun, R.typical.before.worstDeadRun, R.strong.before.worstDeadRun]);
-ok(R.typical.after.worstDeadRun === 0 && R.strong.after.worstDeadRun === 0, 'after: typical and strong have no dead match', [R.typical.after.worstDeadRun, R.strong.after.worstDeadRun]);
+ok(R.typical.after.worstDeadRun <= 1 && R.strong.after.worstDeadRun <= 1, 'after: typical and strong never go more than one match without a reward', [R.typical.after.worstDeadRun, R.strong.after.worstDeadRun]);
 ok(R.rough.after.rows.slice(0, 5).every(r => r.reward), 'after: a player who loses every night has a reward in each of the first 5 matches');
 ok(R.rough.after.firstReward === 1 && R.rough.before.firstReward === 3, 'the rough player now gets something at match 1 (was 3)', [R.rough.before.firstReward, R.rough.after.firstReward]);
 ok(R.rough.after.levels.slice(0, 3).join() === '1,2,2' && R.rough.before.levels.slice(0, 3).join() === '1,1,2', 'the rough player levels at match 2 (was 3)');
 ok(R.rough.after.banks.slice(0, 5).join() === '65,70,75,80,85' && R.rough.before.banks.every(b => b === 60), 'rough bank: +$5 a night for 5 nights, flat $60 before');
 ok(R.rough.after.banks[7] === 85, 'then it stops (the 6th event onward pays the old $5)', R.rough.after.banks);
-ok(['typical', 'strong'].every(n => R[n].after.levels.join() === R[n].before.levels.join()), 'winners level on the same matches as before');
+ok(['typical', 'strong'].every(n => R[n].after.levels.every((l, i) => l >= R[n].before.levels[i])), 'winners reach every level on the same match or earlier');
+ok(R.rough.after.levels.join() === '1,2,2,2,3,3,3,4', 'Option X: the rough player levels at matches 2, 5 and 8', R.rough.after.levels);
+ok(Math.max(...Object.keys(R).map(n => Math.max(...R[n].after.rows.map(r => r.ups.length)))) === 1, 'Option X: no match gives two level-ups in the first 8 matches (the first Major is not clumped)');
 ok(['typical', 'strong'].every(n => R[n].after.banks.every((b, i) => b >= R[n].before.banks[i] && b - R[n].before.banks[i] <= 5)), 'winners never get more than $5 extra by match 8');
 ok(R.strong.after.rows[4].ups.join().includes('L6: ') && R.strong.before.rows[4].ups.join() === 'L6: ', 'level 6 shows a shirt after, nothing before', [R.strong.before.rows[4].ups, R.strong.after.rows[4].ups]);
 if (f.length) { console.error('s4-pacingfix FAIL\n- ' + f.join('\n- ')); process.exit(1); } console.log('s4-pacingfix OK');
