@@ -493,7 +493,7 @@
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'Equipped') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'Equipped' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -517,7 +517,7 @@
   function act0(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
-    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
+    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Equipped', esc(it.name));
     if (s === 'owned') return NHZ() && it.slot === 'tro_style' ? B('Equip look · free', 'Your wall still holds ' + shelfCapAt(shelfN()) + ' trophies', 1) : B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
@@ -683,7 +683,7 @@
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
-        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); if (was !== 'buy') toast(it.name + ' · on'); refreshStrip(); return; }   /* a purchase has its own Installed moment (tc/s4housewow.js): no second toast on top */
       const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }

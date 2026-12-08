@@ -1,6 +1,6 @@
 // S4 house payoff (Experience, tc/s4housewow.js, ?s4=1). usage: node tests/s4-housewow.js [dir]   (~40 s)
 //  A. An inside repair: the shine, sparkles, the FIXED badge with the job's name and −price over the room; the game's own result returned
-//  unchanged.  B. An item buy: BOUGHT + the item's name.  C. A refused buy (short of money): nothing.  D. Over the level-up: nothing (no stacking).
+//  unchanged.  B. An item buy: INSTALLED + the item's name.  C. A refused buy (short of money): nothing.  D. Over the level-up: nothing (no stacking).
 //  E. Reduced motion: the badge, no wipe.  F. ?s4=0: off.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -28,7 +28,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     out.Br = await p.evaluate(() => { const c = career(), I = TOPS_HOMEITEMS, it = I.ITEMS.find(x => x.price > 0 && !x.comes && !x.reward && I.hasArt(x.id) && (x.minStage || 0) <= TOPS_HOMEITEMS.stateOf(c).tier && !(I.stateOf(c).owned || []).includes(x.id)); if (!it) return { none: true };
       const r = TOPS_HOME.buyCosmetic(c, it.id, { fix: true }); return { n: it.name || it.n, ok: r.ok, charged: r.charged, why: r.why }; });
     if (out.Br.none || !out.Br.ok) fail.push('B no buyable item ' + JSON.stringify(out.Br)); else { await p.waitForTimeout(500); const s = out.B = await st(p);
-      if (!s || !/bought/i.test(s.bd) || s.bd.toLowerCase().indexOf(String(out.Br.n).toLowerCase()) < 0) fail.push('B BOUGHT + the item ' + JSON.stringify(s)); }
+      if (!s || !/installed/i.test(s.bd) || s.bd.toLowerCase().indexOf(String(out.Br.n).toLowerCase()) < 0) fail.push('B INSTALLED + the item ' + JSON.stringify(s)); }
     await p.waitForTimeout(2600);
     // C
     out.C = await p.evaluate(() => { const c = career(); c.bank = 0; const j = TOPS_HOME.repairs(c).find(x => !x.done && !x.needs); return j ? TOPS_HOME.repair(c, j.id, {}).ok : null; }); await p.waitForTimeout(500);
