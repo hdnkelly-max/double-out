@@ -13,3 +13,6 @@ Title screen: place the wordmark about 230 px wide, left aligned at x 20, replac
 Header: mark at 36 to 44 px tall inside the 60 px bar, with the screen title in text beside it if needed.
 Do not recolour, outline or add effects. Minimum wordmark width 120 px.
 Context mock: brand/tops-logo-v2/tops_logo_in_context.png
+
+## 9 Dec: Android sizes
+tops_appicon_dark_192.png (plain square) and tops_appicon_dark_maskable.svg / _192.png / _512.png (mark scaled to 82% so the red arc stays inside a circle or squircle mask). icon_mockup_180_192.png shows 180 and 192 px, a circle mask and a home-screen test at 60 px.
