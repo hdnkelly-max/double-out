@@ -380,7 +380,8 @@
       showTitle(); notice();
       /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
       try { let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {} const gk = 'tops_s4_guestnote:' + user.id;
-        if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { lsSet(gk, '1'); setTimeout(() => { try { showMsg({ from: 'Your guest career is safe', lines: ['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.'], replies: [['Continue', 'ok']] }, () => {}); } catch (e) { say('Your guest career is safe', 'Sign out to return to it.'); } }, 900); ev('s4_guest_kept_note', {}); } } catch (e) {}
+        if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { window.__s4NotePending = 1;   /* one overlay at a time: the 'New look' card (rb/s3.js) waits while this is pending or up, and this waits while that card is up */
+          let tries = 0; const go = () => { if (document.getElementById('s3V3New') && ++tries < 150) return setTimeout(go, 400); lsSet(gk, '1'); window.__s4NotePending = 0; try { showMsg({ from: 'Your guest career is safe', lines: ['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.'], replies: [['Continue', 'ok']] }, () => {}); } catch (e) { say('Your guest career is safe', 'Sign out to return to it.'); } ev('s4_guest_kept_note', {}); }; setTimeout(go, 900); } } catch (e) {}
     });
   };
   // signing out: back to the guest slot (the account's career stays in its own)

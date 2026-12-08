@@ -263,6 +263,15 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     await pk.evaluate(() => { [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'Continue').forEach(x => x.click()); }); await pk.waitForTimeout(500); await pk.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), U.u5); await settle(pk); await pk.waitForTimeout(1500);
     const k12b = await pk.evaluate(() => document.body.innerText || '');
     ok(!/Your guest career is safe/i.test(k12b), '12 the note shows once per account', k12b);
+    // ---------- 12c one overlay at a time: the guest-kept note and the 'New look' card never show together (an iPhone stacked them); the note goes first, the card follows ----------
+    { const q = await open('', null, PROD); await q.evaluate(() => { localStorage.setItem('tops_s4_who', 'guest'); localStorage.setItem('doubleout_s4:guest', JSON.stringify({ composure: 3, season: 1, name: 'GuestKept', look: {}, matches: 4, schema4: 1, born4: { from: 'local', at: 'z', v: 1 }, career: { tier: 0, wins: 3, losses: 1, bank: 90, circuit: { level: 0, week: 5, bank: 90, history: [{ id: 'pub_night', fin: 'W' }] } } })); });
+      await q.reload({ timeout: 180000 }); await q.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await q.waitForTimeout(600); await fake(q);
+      await q.evaluate(() => { window.__both = 0; window.__seen = { note: 0, card: 0 }; const vis = e => !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); setInterval(() => { const card = vis(document.getElementById('s3V3New')), note = /Your guest career is safe/i.test(document.body.innerText || '') && vis(document.getElementById('msgThread')); if (card) window.__seen.card++; if (note) window.__seen.note++; if (card && note) window.__both++; }, 50); });
+      await q.evaluate(uid => { delete save.v3NewLook; return netSignedIn({ id: uid, user_metadata: {} }); }, U.u5); await settle(q); await q.waitForTimeout(6000);
+      await q.evaluate(() => { [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'Continue').forEach(x => x.click()); }); await q.waitForTimeout(4000);
+      const k12c = await q.evaluate(() => ({ both: window.__both, seen: window.__seen }));
+      ok(k12c.both === 0 && k12c.seen.note > 0, '12c the guest-kept note and the New look card are never on screen together', k12c);
+      if (q._errs.length) f.push('page errors q: ' + q._errs.slice(0, 2).join(' | ')); q._errsReported = true; await q.context().close(); }
     if (pk._errs.length) f.push('page errors pk: ' + pk._errs.slice(0, 2).join(' | ')); pk._errsReported = true; await pk.context().close();
     }
     for (const pp of allPages) if (pp._errs.length && !pp._errsReported) f.push('page errors: ' + pp._errs.slice(0, 2).join(' | '));
