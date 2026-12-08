@@ -279,5 +279,19 @@
     if (how) how.remove(); s.querySelectorAll('.tc-wel > p:not(.s4fr-cp)').forEach(p => p.remove());
     if (go) go.innerHTML = `<b>Open ${esc(n)} pick${n === '1' ? '' : 's'}</b><small>Takes about 20 seconds</small>`; if (lt) lt.textContent = 'Later · they’ll wait in Locker'; }).observe(document.body, { childList: true });
 
+  /* ---------- 8 fast start (behind ?fast=1, stored as tops_fast; ?fast=0 clears it) ----------
+     A new player is not walled behind the sign-in splash before the first dart: the title is the welcome, the save is a guest save (the same one
+     the splash's own Play as guest makes), and a small "Played before? Sign in" link on the title opens the splash for returning players.
+     Signed-in players and everyone with the flag off are untouched. tests/onboard-fast.js. */
+  try {
+    const q = new URLSearchParams(location.search).get('fast'); if (q === '1' || q === '0') localStorage.setItem('tops_fast', q);
+    const FAST = localStorage.getItem('tops_fast') === '1';
+    if (FAST && typeof showLogin === 'function' && typeof showTitle === 'function') {
+      const _login = showLogin, _title = showTitle;
+      showLogin = function () { if (!save.authSeen && isNew()) { save.authSeen = true; try { persist(); } catch (e) {} LOG('s4fast_guest', {}); return showTitle(); } return _login.apply(this, arguments); };
+      showTitle = function () { const r = _title.apply(this, arguments); try { const t = document.getElementById('title'); if (t && !t.querySelector('[data-fast-signin]') && isNew()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tl-link'; b.dataset.fastSignin = '1'; b.textContent = 'Played before? Sign in'; b.onclick = () => { t.hidden = true; _login(); }; const cr = document.getElementById('btnCredits'); (cr && cr.parentNode ? cr.parentNode : t).insertBefore(b, cr || null); } } catch (e) {} return r; };
+    }
+  } catch (e) {}
+
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
