@@ -4166,7 +4166,12 @@ const DRILLS=[
   how:'Scored on median timing error in milliseconds. Lower is better.',feed:'Feeds Consistency. Shows whether you let go early or late.',
   target:()=>'T20',fmt:v=>Math.round(v)+' ms',perf:v=>1-v/150},
  {id:'clock',n:'Round the clock',kick:'Accuracy',soon:true,line:'1 to 20 in order. Fewest darts wins.'},
- {id:'builder',n:'Checkout builder',kick:'Finishing',soon:true,line:'Reachable finishes first. 170 is the advanced tier.'}];
+ {id:'builder',n:'Checkout builder',attr:'fi',kick:'Finishing',darts:30,hi:true,
+  line:'Ten finishes, three darts each, easy to hard. Hit the double to check out. 170 is the last one.',
+  how:'Scored on finishes out of 10.',feed:'Feeds Finishing. Shows the finish that stops you.',
+  target:()=>{const D=S&&S.drill;return D&&D.rem?aimFor(D.rem,3-(D.vd||0)):'D20';},
+  fmt:v=>v+' / 10',perf:v=>v/6}];
+const BUILDER_LADDER=[32,40,24,36,50,60,81,100,121,170];
 function drillDef(id){return DRILLS.find(d=>d.id===id);}
 function drillSave(id){save.drills=save.drills||{};return save.drills[id]||(save.drills[id]={best:null,runs:0});}
 function drillRewardOpen(c){return !!(c&&!c.run&&c.season&&!c.season.side);}
@@ -4174,16 +4179,21 @@ function drillTarget(){const D=S.drill;return drillDef(D.id).target(Math.min(D.n
 function drillAttrName(d){return ATTRS.find(a=>a.id===d.attr).n;}
 function startDrill(id){const d=drillDef(id);const c=career();if(!d||d.soon||!c||c.run)return;const rewarded=drillRewardOpen(c);
  beginMatch({mode:'career',tier:c.tier,p0:save.name||'You',oppName:'Drill',oppAvg:0,legs:1,purse:0,practice:true,start:5001});
- S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded,rewarded};
+ S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded,rewarded};if(id==='builder'){S.drill.vi=0;S.drill.vd=0;S.drill.rem=BUILDER_LADDER[0];S.drill.chk=0;S.drill.vis=[];}
  $('eventTier').textContent='Drill';$('eventName').textContent=d.n;$('introStakes').textContent=rewarded?d.n+' · rewarded drill this week':d.n+' · retry, best kept, no XP';drillBar();}
 function drillLive(D){const d=drillDef(D.id);const n=D.darts.length;if(!n)return '';
  if(D.id==='doubles')return D.darts.filter(x=>x.l===x.t).length+' hits';
+ if(D.id==='builder')return D.chk+' of '+Math.min(10,D.vi)+' out';
  if(D.id==='scoring')return (D.darts.reduce((a,x)=>a+x.v,0)/n*3).toFixed(1)+' avg';
  const e=D.darts.filter(x=>x.tm<-.03).length,l=D.darts.filter(x=>x.tm>.03).length;return `${n-e-l} flush · ${e} early · ${l} late`;}
 function drillBar(){const el=$('drillBar');if(!el)return;if(!S||!S.drill){el.hidden=true;return;}const D=S.drill,d=drillDef(D.id);el.hidden=false;const done=D.n>=D.max;
- el.innerHTML=`<b>${d.n}</b><span>${done?'Done':'Dart '+(D.n+1)+' of '+D.max}</span><span>Target <i>${drillTarget()}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`;}
-function drillDart(h,x,y){const D=S.drill;if(D.n>=D.max)return;const tgt=drillTarget();const tm=D.timings[D.n];D.darts.push({t:tgt,l:h.label,v:h.v,n:h.n,m:h.m,x:+x,y:+y,tm:tm==null?0:tm});D.n++;drillBar();
+ el.innerHTML=D.id==='builder'?`<b>${d.n}</b><span>${done?'Done':'Finish '+(D.vi+1)+' of 10 · '+D.rem+' left'}</span><span>Target <i>${drillTarget()}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`:`<b>${d.n}</b><span>${done?'Done':'Dart '+(D.n+1)+' of '+D.max}</span><span>Target <i>${drillTarget()}</i></span>${drillLive(D)?`<span>${drillLive(D)}</span>`:''}`;}
+function drillDart(h,x,y){const D=S.drill;if(D.n>=D.max)return;const tgt=drillTarget();const tm=D.timings[D.n];D.darts.push({t:tgt,l:h.label,v:h.v,n:h.n,m:h.m,x:+x,y:+y,tm:tm==null?0:tm});D.n++;if(D.id==='builder')drillBuilderStep(D,h);drillBar();
  if(D.n>=D.max){S.done=true;const snap=S;setTimeout(()=>{if(S===snap)endDrill();},1700);}}
+function drillBuilderStep(D,h){/* checkout builder: a visit ends on a checkout, a bust or the third dart; the next finish starts on a fresh visit */
+ const dbl=/^(D|BULL)/.test(String(h.label||''));const left=D.rem-(h.v||0);D.vd++;let end=false,ok=false;
+ if(left===0&&dbl){ok=true;end=true;}else if(left<=1){end=true;}else{D.rem=left;if(D.vd>=3)end=true;}
+ if(end){D.vis.push({s:BUILDER_LADDER[D.vi],ok,d:D.vd});if(ok)D.chk++;D.vi++;D.vd=0;D.n=Math.max(D.n,D.vi*3);D.rem=BUILDER_LADDER[D.vi]||0;}}
 function median(a){if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 function drillResult(D){const d=drillDef(D.id);const ds=D.darts,n=ds.length;let score=0,keys=[],obs='';
  if(D.id==='doubles'){const hits=ds.filter(x=>x.l===x.t).length;const per={};ds.forEach(x=>{per[x.t]=per[x.t]||{t:x.t,a:0,h:0};per[x.t].a++;if(x.l===x.t)per[x.t].h++;});const list=Object.values(per).sort((p,q)=>p.h/p.a-q.h/q.a||q.a-p.a);const worst=list[0],best=list[list.length-1];score=hits;
@@ -4192,6 +4202,9 @@ function drillResult(D){const d=drillDef(D.id);const ds=D.darts,n=ds.length;let 
  else if(D.id==='scoring'){const pts=ds.reduce((a,x)=>a+x.v,0);const av=pts/n*3;const in20=ds.filter(x=>x.n===20).length,tr=ds.filter(x=>x.l==='T20').length;const miss=ds.filter(x=>x.n!==20);const left=miss.filter(x=>x.x<0).length,right=miss.length-left;score=av;
   keys=[['3-dart avg',av.toFixed(1),tr+' trebles'],['In the 20',Math.round(in20/n*100)+'%',in20+' of '+n],['Miss bias','L '+left+' · R '+right,miss.length?'outside the 20':'no misses']];
   obs=miss.length>=4&&left>=right*2?`Misses went left ${left} to ${right}. You are pulling across the 20; square the shoulder.`:miss.length>=4&&right>=left*2?`Misses went right ${right} to ${left}. You are pushing the dart; finish toward the target.`:`${tr} trebles and ${in20} in the bed. Misses split evenly; it is the grouping, not the line.`;}
+ else if(D.id==='builder'){const vs=D.vis||[],ok=vs.filter(v=>v.ok);score=D.chk||0;const best=ok.length?Math.max(...ok.map(v=>v.s)):0,first=vs.find(v=>!v.ok),dd=ok.length?(ok.reduce((a,v)=>a+v.d,0)/ok.length).toFixed(1):'–';
+  keys=[['Finishes',score+' / 10','checked out'],['Biggest',best?String(best):'–',best?'out of '+best:'no finish yet'],['Darts per out',dd,ok.length?'on a finish':'']];
+  obs=!score?'No finish landed. Pick the double you want, aim it first, and let the singles set it up.':first?`${score} of 10 out. The ${first.s} stopped you first; that is the one to rehearse.`:'Ten from ten. Nothing to fix here: next time, beat it with fewer darts.';}
  else{const ms=ds.map(x=>x.tm*1000);const abs=ms.map(Math.abs);const med=median(abs);const early=ms.filter(v=>v<-30).length,late=ms.filter(v=>v>30).length;const first=median(abs.slice(0,10)),last=median(abs.slice(-10));score=med;
   keys=[['Median error',Math.round(med)+' ms','off the stop'],['Early · late',early+' · '+late,(n-early-late)+' flush'],['First ten → last',Math.round(first)+' → '+Math.round(last),'ms, median']];
   const side=early>=late?'early':'late',big=Math.max(early,late);obs=big/n>=.6?`${big} of ${n} releases were ${side}; your last ten were ${last<first?'closer':'further off'}.`:`Early and late split ${early} to ${late}. ${last<first?'Last ten tighter than the first: you settle in.':'Last ten looser than the first: you drift as you go.'}`;}
