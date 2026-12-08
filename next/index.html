@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796699270015";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796703711524";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15919,7 +15919,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.21';
+window.TOPS_VER='6.22';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26644,11 +26644,11 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     const h2h = `<div class="rb-line">${me != null ? `You ${me} (last ${(c.tierAvgs || []).length})` : (n.intro ? 'Your fill-in night' : 'Your first average comes tonight')} · <span style="white-space:nowrap">${n.oppName2 ? 'Them' : esc(String(n.oppName || '').split(' ')[0])} · avg ${op}</span> · Best of ${n.legs}</div>`;
     const cta = short
       ? `<div class="rb-card"><div class="rb-lock"><span class="rb-ic">${IC.cash}</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="rb-t2">${money(tot - c.bank)} short of the ${money(tot)} entry</span><div class="rb-chips">${chip('Entry ' + money(tot))}${chip('You have ' + money(c.bank), 'l')}</div></div></div><div class="rb-bar"><i style="width:${Math.min(100, c.bank / tot * 100)}%"></i></div></div><button class="rb-primary" type="button" id="rbMoney"><b>Play the money match</b><small>Back room · best of 1</small></button>`
-      : `<button class="rb-primary" type="button" id="rbGo"><b>Walk on</b><small>${tot ? `Entry ${money(tot)} · leaves ${money(c.bank - tot)}` : 'Free entry'}</small></button>`;
+      : `<button class="rb-primary" type="button" id="rbGo"><b>Play tonight · ${tot ? money(tot) : 'Free'}</b><small>${tot ? `Leaves ${money(c.bank - tot)}` : 'Free entry'}</small></button>`;
     let season = '';
     if (rows && yi >= 0) { const gap = yi <= 1 ? 0 : rows[1].pts - rows[yi].pts; season = `<button class="rb-link" type="button" id="rbSeason">Week ${wk} of ${sn.len} · ${ord(yi + 1)}${yi <= 1 ? ' · promotion places' : ` · ${gap} pt${gap === 1 ? '' : 's'} off 2nd`} ›</button>`; }
     const used = !!(sn && sn.side), nd = nextDart(M.v.lv);
-    const side = n.intro ? '' : `<div class="rb-g2 rb-tiles"><button class="rb-card rb-tile" type="button" id="rbMoneyTile" ${used ? 'disabled' : ''}><span class="rb-t1">Money match</span><span class="rb-sub">${used ? 'Used this week' : 'Back room · ' + money(MM_PAY[c.tier] || 30)}</span></button><button class="rb-card rb-tile" type="button" id="rbNext"><span class="rb-t1">${nd ? 'Next dart' : 'Next level'}</span><span class="rb-sub">${nd ? esc(nd.b.n.replace(/ \d+g$/, '').replace(/^(Harrows|Red Dragon|Target|Shot|Winmau|Unicorn) /, '')) + ' · Lv ' + nd.lv : 'Level ' + (M.v.lv + 1)}</span>${nd ? `<span class="rb-tdart" style="background-image:url(${dartImg(nd.b, 'ds')})"></span>` : ''}</button></div>`;
+    const side = n.intro ? '' : `<div class="rb-g2 rb-tiles"><button class="rb-card rb-tile" type="button" id="rbMoneyTile" ${used ? 'disabled' : ''}><span class="rb-t1">Money match${used ? '' : ' · ' + money(MM_PAY[c.tier] || 30)}</span><span class="rb-sub">${used ? 'Used this week' : 'Play a mate in the back room'}</span></button><button class="rb-card rb-tile" type="button" id="rbNext"><span class="rb-t1">Shop</span><span class="rb-sub">${nd ? 'Next dart: ' + esc(nd.b.n.replace(/ \d+g$/, '').replace(/^(Harrows|Red Dragon|Target|Shot|Winmau|Unicorn) /, '')) + ' · Lv ' + nd.lv : 'Next level: ' + (M.v.lv + 1)}</span>${nd ? `<span class="rb-tdart" style="background-image:url(${dartImg(nd.b, 'ds')})"></span>` : ''}</button></div>`;
     return hero + h2h + cta + season + side;
   }
   /* ---------- Season (live data) ---------- */
@@ -27020,7 +27020,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   }
   // Walk on mirrors the game's two-tap state; kept at module level so a re-render can't lose it
   let armT = 0, goBusy = 0;
-  function armSync() { const g = $id('c3Go'), go = $id('rbGo'); const armed = !!(g && g.dataset.arm); if (go) { go.querySelector('b').textContent = armed ? 'Tap again' : 'Walk on'; if (armed) go.querySelector('small').textContent = g.textContent; } return armed && !!go; }
+  function armSync() { const g = $id('c3Go'), go = $id('rbGo'); const armed = !!(g && g.dataset.arm); if (go) { const gb = go.querySelector('b'); if (!go.dataset.t0) go.dataset.t0 = gb.textContent; gb.textContent = armed ? 'Tap again' : go.dataset.t0; if (armed) go.querySelector('small').textContent = g.textContent; } return armed && !!go; }
 
   /* ---------- Trophies (live data from TC_API; the cabinet button opens the game's own 3D cabinet) ---------- */
   function trophies(M) {
@@ -34876,7 +34876,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   function phoneHead() {
     const m = npc(), latest = (() => { try { return window.TOPS_LIVING && !TOPS_LIVING.off && TOPS_LIVING.latest(); } catch (e) { return null; } })();
     return `<div class="s4ph"><div class="s4ph-hd"><span class="s4ph-ic">${IC.phone}</span><b>My Phone</b></div>
-      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>Bets${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">Back Page${latest ? '' : '<small>Soon</small>'}</button></div>
+      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>Bets${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">News${latest ? '' : '<small>Soon</small>'}</button></div>
       ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
   }
   /* ---------- the house ---------- */
@@ -36382,7 +36382,7 @@ html.s4in #intro{display:none!important}
       <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>
       <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}${o.round === 'G' ? ' · win 2 to go through' : ''}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
-      <button class="s4p-go" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
+      <button class="s4p-go" type="button" id="s3Go"><b>Play tonight</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
   }
   /* set 5 carried over (Q&D 4.59): the once-a-year Trans-Tasman night in its own voice: gold ONCE A YEAR · BRISBANE tag, the selling line,
      the green-and-gold Brisbane oche art */
@@ -36395,7 +36395,7 @@ html.s4in #intro{display:none!important}
       <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
       <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
-      ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book it</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
+      ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book · ${e.cost ? money(e.cost) : 'Free'}</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;
   }
   /* set 5 carried over (Q&D 4.59): waiting for Q-School is a Q-School poster: art, the week, ONE TOUR CARD, the facts, what you have
@@ -36438,12 +36438,12 @@ html.s4in #intro{display:none!important}
     const tt = isTT(e);
     return `<article class="s4p-mini${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || '')}"><div class="sh"></div><span class="tg${tt ? ' s5gold' : ''}">${tt ? 'Once a year · Brisbane' : e.jump ? 'Move up' : e.card ? 'Tour Card' : esc(e.where || '')}</span><b class="n">${esc(e.n)}</b>
       <span class="m"><b>${e.card ? 'Card' : money(win)}</b>${C.pointsFor(e, 'W') ? ' · ' + C.pointsFor(e, 'W') + ' pts' : ''} · ${e.funded && !e.cost ? 'paid' : money(e.cost) + ' in'}</span>
-      ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
+      ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book · ${e.cost ? money(e.cost) : 'Free'}</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
   }
   function shortcuts() {
     const Lv = window.TOPS_LIVING, ed = (() => { try { return Lv && !Lv.off && Lv.latest ? Lv.latest() : null; } catch (e) { return null; } })(), shut = !!window.TOPS_TAB_SHUT;
     const b = (attr, ic, t, sub, off) => `<button type="button" ${attr}${off ? ' class="off"' : ''}><span class="ic">${ic}</span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'Back Page', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}</nav>`;
+    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'News', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}</nav>`;
   }
   function results(c, C) {
     const hs = (c.history || []).slice().reverse().slice(0, 20);
@@ -40952,4 +40952,9 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 @media (orientation:landscape) and (max-height:520px){body.lk-match .hr canvas{display:none!important}body.lk-match .hr small{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
 /* exp-labels (8 Dec, ChatGPT): the Phone label sits above its ring so it never touches the character's head at the Tui shed. */
 #rbApp .s4hh-mk.s4hh-phone .tg{top:auto!important;bottom:calc(100% + 2px)!important;left:0!important;right:auto!important;transform:none!important}
+/* exp-labels2 (8 Dec, ChatGPT): the header profile button shows a chevron, so it reads as a button that opens the Locker. */
+#rbApp .rb-me{position:relative;padding-right:24px!important}
+#rbApp .rb-me::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-52%);font:600 22px/1 Inter,system-ui,sans-serif;color:#b4b7bf;pointer-events:none}
+/* exp-labels2: Mates tiles, the price fits on the title line */
+#rbApp .rb-tile .rb-t1{white-space:normal!important;line-height:1.1}
 </style>
