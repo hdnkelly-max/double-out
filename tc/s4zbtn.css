@@ -290,3 +290,11 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+
+/* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
+#rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
+#rbApp.s4rs .s4rs-scr .rbw-bar span{display:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-bar i{height:6px;background:#2a2d34}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em{background:#8d9097}
+#rbApp.s4rs .s4rs-scr .rbw-bar i em.rbw-gain{background:#fff;opacity:1}
+#rbApp.s4rs .s4rs-scr .rbw-left{display:block;font:700 12px/1.2 Inter,system-ui,sans-serif;font-style:normal;color:#b5b5bc;letter-spacing:0;text-transform:none}

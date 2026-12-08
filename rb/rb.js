@@ -416,7 +416,7 @@
     const need = M.need, pNow = Math.min(1, v.xp / need), pPrev = up ? 0 : Math.max(0, Math.min(pNow, (v.xp - xp) / need));
     const s3b = s3m && S3 && S3.resultBlock ? S3.resultBlock(S, c) : null;   /* EXP-IDLE 2 (s3x=1): progress + move-up bar */
     const cashLab = s3b ? s3b.cashLab : s3m ? (s3m.done ? 'Prize money' : 'Prize money · paid at the end') : won || cash <= 0 ? 'Prize' : 'Appearance money';
-    const rw = `<div class="rbw-rw${won && cash > 0 ? ' rbw-gold' : ''}"><div class="rbw-cash"><small>${cashLab}</small><b class="rb-num" id="rbRCash">${s3b ? s3b.cashVal : cash < 0 ? '−' + money(-cash) : '+' + money(cash)}</b></div><div class="rbw-xp"><small>Career XP</small><b class="rb-num" id="rbRXp">+${xp} XP</b><div class="rbw-bar"><span>Lv ${v.lv}</span><i><em style="width:${pPrev * 100}%"></em><em class="rbw-gain" style="left:${pPrev * 100}%;width:${(pNow - pPrev) * 100}%"></em></i><span class="rbw-nx">${v.lv + 1}</span></div></div></div>`;
+    const rw = `<div class="rbw-rw${won && cash > 0 ? ' rbw-gold' : ''}"><div class="rbw-cash"><small>${cashLab}</small><b class="rb-num" id="rbRCash">${s3b ? s3b.cashVal : cash < 0 ? '−' + money(-cash) : '+' + money(cash)}</b></div><div class="rbw-xp"><small>Career XP</small><b class="rb-num" id="rbRXp">+${xp} XP</b><div class="rbw-bar"><span>Lv ${v.lv}</span><i><em style="width:${pPrev * 100}%"></em><em class="rbw-gain" style="left:${pPrev * 100}%;width:${(pNow - pPrev) * 100}%"></em></i><span class="rbw-nx">${v.lv + 1}</span></div><em class="rbw-left">${Math.max(0, Math.round(need - v.xp))} XP to Level ${v.lv + 1}</em></div></div>`;
     // unlock cards: the level reward big (image for its kind), the next dart and achievements quieter
     let main = '';
     if (up) { const { rs, pick } = pickUnlock(pre0.lv, v.lv);
@@ -430,6 +430,8 @@
     if (s3b) tbl = s3b.html;
     else if (s3m) tbl = s3m.line ? `<div class="rbw-row"><span>${esc(s3m.line)}</span><em>${esc(s3m.sub)}</em></div>` : '';
     else if (!money0 && M.rows && M.yi >= 0) tbl = `<div class="rbw-row"><span>Season · ${won ? 'now' : 'still'} ${ord(M.yi + 1)}</span><em>${M.yi <= 1 ? 'Top two go up' : (M.rows[1].pts - M.rows[M.yi].pts) + ' pts off 2nd'}</em></div>`;
+    /* 9 Dec (doc 142): after a finished night, show where promotion stands, win or lose, so a first-round loser still sees a reason to come back */
+    try { if (s3m && s3m.done && window.TOPS_CIRCUIT && c.circuit) { const cc = c.circuit, LV = TOPS_CIRCUIT.LEVELS, L0 = LV[cc.level], nx = LV[cc.level + 1]; if (L0 && nx && L0.need) { const pp = Math.min(L0.need, Math.round((cc.pts && cc.pts[L0.id]) || 0)); tbl += `<div class="rbw-row rbw-promo"><span>Next level up · ${esc(nx.n)}</span><em>${pp} of ${L0.need} points</em></div>`; } } } catch (e) {}
     const act = `<div class="rb-pin rbw-pin${s3b && s3b.pin ? ' ' + s3b.pin : ''}"><button class="rbw-go${(go ? go.textContent.trim() : 'Continue').length > 13 ? ' rbw-go-l' : ''}" type="button" id="rbRGo">${esc(go ? go.textContent.trim() : 'Continue')}</button>${keep ? `<button class="rb-ghost" type="button" id="rbRKeep" style="align-self:center">${esc(keep.textContent)}</button>` : ''}</div>`;
     if (s3b) return head + tbl + tiles + rw + main + want + ach + act;   /* EXP-IDLE 2: where you are in the event comes first */
     return head + tiles + rw + main + want + ach + tbl + act;

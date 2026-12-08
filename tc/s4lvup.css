@@ -47,7 +47,7 @@
 @keyframes s4lvHop{0%,100%{opacity:1;transform:none}45%{opacity:1;transform:translateY(-22px) scale(1.02,.98)}}
 #s4Lvl.skip .lv-hero{animation:none;opacity:1;transform:none}
 /* the cards: dealt face down with a pop, tap to flip and claim */
-#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none}
+#s4Lvl .lv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);flex:none;max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain}
 #s4Lvl .lv-tiles.n1{grid-template-columns:minmax(0,1fr)}
 #s4Lvl .lv-tile{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;perspective:800px;min-height:128px;opacity:0;transform:scale(.3) translateY(40px)}
 #s4Lvl .lv-tile.hero,#s4Lvl .lv-tile.wide{grid-column:1 / -1}
