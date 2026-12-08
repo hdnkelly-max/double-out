@@ -57,7 +57,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
     NET.sb = { rpc: (n, a) => call('rpc', n, a), from: t => ({ select: () => ({ eq: (c, v) => ({ maybeSingle: () => call('sel', t, { v }) }) }) }), auth: { getSession: async () => ({ data: {} }), signOut: async () => {} } }; });
   const signIn = (p, uid) => p.evaluate(async uid => { await netSignedIn({ id: uid, user_metadata: { full_name: 'Test' } }); for (let i = 0; i < 40 && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active()); i++) await new Promise(r => setTimeout(r, 100)); return TOPS_S4SAVE.state(); }, uid);
   const dbRow = async uid => (await own.query(`select sv, data from public.tops_saves_s4 where user_id = $1`, [uid])).rows[0];
-  const otherDevice = async (uid, change) => { const r = await dbRow(uid); const d = Object.assign({}, r.data, change, { base: +r.sv, owner: uid }); return asCall(uid, 'rpc', 'tops_save4_put', { p_data: d }); };
+  const otherDevice = async (uid, change) => { const r = await dbRow(uid); const d = Object.assign({}, r.data, change, { base: +r.sv, owner: uid, pn: 'other-device' }); return asCall(uid, 'rpc', 'tops_save4_put', { p_data: d }); };
   const settle = p => p.evaluate(async () => { for (let i = 0; i < 50; i++) { const s = TOPS_S4SAVE.state(); if (!s.inflight && !s.unsent) break; await new Promise(r => setTimeout(r, 100)); } await new Promise(r => setTimeout(r, 200)); return TOPS_S4SAVE.state(); });
   try {
     await own.query(sqlf('test/00_supabase_scaffold.sql')); await own.query(sqlf('test/01_s3_as_live.sql'));
