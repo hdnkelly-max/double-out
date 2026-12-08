@@ -438,6 +438,7 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
  {const es=new T.Scene();es.background=new T.Color(0x1a1d22);const mk=(c,w,h,x,y,z,rx,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m);};mk(0xfff4e0,3,1,0,3,0,Math.PI/2,0);mk(0xffe8c8,1.2,.6,-2,2.2,1,0,Math.PI/2);mk(0xcfe0ff,1.2,.6,2,2.2,-1,0,Math.PI/2);mk(0xe8382c,.8,.4,0,1.5,-3,0,0);mk(0x2a2e36,8,8,0,-.5,0,-Math.PI/2,0);const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.04).texture;pm.dispose();}
  // GFX: real HDRI image-based lighting per venue band (CC0, pmndrs/assets). Falls back to the synthetic room above.
  const ENVTEX={};let envKind=null;
+ window.TOPS_ENV_READY=function(){try{const k=envKind;if(k){envKind=null;setEnv(k);}}catch(e){}};/* ENG-HTMLSPLIT: the light maps are a separate file now; a venue asked for before it landed gets its map when it does */
  function setEnv(kind){if(envKind===kind)return;envKind=kind;if(window.TOPS_LIGHT22&&window.TOPS_V3FLAG===true&&window.TOPS_V2LIGHT&&TOPS_V2LIGHT.rebuild22)try{TOPS_V2LIGHT.rebuild22();}catch(e){}/* doc 58: the v3 figures' venue rig follows the venue */if(ENVTEX[kind]){scene.environment=ENVTEX[kind];return;}
   try{if(!window.TOPS_ENV||!T.EXRLoader||!TOPS_ENV[kind])return;const bin=Uint8Array.from(atob(TOPS_ENV[kind]),c=>c.charCodeAt(0));const L=new T.EXRLoader();L.setDataType(T.HalfFloatType);const d=L.parse(bin.buffer);
    const tx=new T.DataTexture(d.data,d.width,d.height,d.format,d.type);tx.encoding=T.LinearEncoding;tx.minFilter=tx.magFilter=T.LinearFilter;tx.generateMipmaps=false;tx.flipY=false;tx.needsUpdate=true;
@@ -5327,7 +5328,7 @@ window.TOPS_matchTeardown=matchTeardown;
   const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{const c=AU&&AU.ctx;const r0=c&&c.__q20r;if(!TOPS_q20has('mute'))unhold();if(r0&&c.state!=='running'&&c.state!=='closed')r0().catch(()=>{});}catch(e){}return r;};}
  if(has('fresh')){let played=0;const bm=beginMatch;beginMatch=function(){played++;return bm.apply(this,arguments);};const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{if(played>=1&&!window.__hubSoft&&!sessionStorage.getItem('tops_q20_fresh')&&S&&S.done){sessionStorage.setItem('tops_q20_fresh','1');try{persist();}catch(e){}setTimeout(()=>location.reload(),400);}}catch(e){}return r;};}
 }
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.5)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.36)</script>
 <script>
 // ===== CAREER V3 "The Grind": Play board, player level + reward track, contracts, fame, revenge, reward overlay =====
 (function(){

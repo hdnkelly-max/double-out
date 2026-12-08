@@ -14,11 +14,15 @@ const BUILD=String(Date.now());
 // has loaded (never competing with the player model download), never on a between-match reset page (v16 sets TOPS_RESETTING), never mid-match,
 // once per build per session; offline or missing = silent.
 const upd=`<script>window.TOPS_BUILD="${BUILD}";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>\n`;
+/* ENG-HTMLSPLIT: the two big data blobs (the venue light maps, the dart model) are their own files named by their contents, like the player model (rig/remy-<sha8>.glb),
+   so the page itself is about 28% lighter on the wire and the menus no longer wait for them. Both are read lazily (setEnv, dartGeo) and retry when the file lands. */
+const crypto0=require('crypto');
+const EXT=[];const extScript=(kind,js,attrs)=>{const h=crypto0.createHash('sha256').update(js).digest('hex').slice(0,8);fs.mkdirSync('rig',{recursive:true});fs.writeFileSync(`rig/${kind}-${h}.js`,js);EXT.push(`<script src="rig/${kind}-${h}.js" async ${attrs||''}></script>\n`);return '';};
 const NM='node_modules/three/examples/js/';
 const exr=fs.readFileSync(NM+'libs/fflate.min.js','utf8')+';\n'+fs.readFileSync(NM+'loaders/EXRLoader.js','utf8');
 const envB64=n=>fs.readFileSync('env/'+n+'.exr.js','utf8').split('base64,')[1].split("'")[0];
 const mo=fs.readFileSync(NM+'libs/meshopt_decoder.js','utf8');
-const envs=`<script>${exr}</script>\n<script>${mo}\n;(function(){const G=THREE.GLTFLoader;if(!G)return;THREE.GLTFLoader=function(m){const l=new G(m);if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;};THREE.GLTFLoader.prototype=G.prototype;})();window.TOPS_ASSETS=(Math.min(screen.width,screen.height)<700)?'assets/m/':'assets/';</script>\n<script>window.TOPS_ENV=${JSON.stringify({pub:envB64('apartment'),club:envB64('lobby'),stage:envB64('hall')})};</script>\n`;
+const envs=`<script>${exr}</script>\n<script>${mo}\n;(function(){const G=THREE.GLTFLoader;if(!G)return;THREE.GLTFLoader=function(m){const l=new G(m);if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;};THREE.GLTFLoader.prototype=G.prototype;})();window.TOPS_ASSETS=(Math.min(screen.width,screen.height)<700)?'assets/m/':'assets/';</script>\n${extScript('env','window.TOPS_ENV='+JSON.stringify({pub:envB64('apartment'),club:envB64('lobby'),stage:envB64('hall')})+';','onload="window.TOPS_ENV_READY&&TOPS_ENV_READY()"')}`;
 const c3=fs.readFileSync('career3.js','utf8');
 const v3=fs.existsSync('v03.js')?fs.readFileSync('v03.js','utf8'):'';
 const v4=fs.existsSync('v04.js')?fs.readFileSync('v04.js','utf8'):'';
@@ -49,7 +53,7 @@ const s4rt=fs.existsSync('tc/s4rwtiers.js')?`<script>${fs.readFileSync('tc/s4rwt
 const s4ob=fs.existsSync('tc/s4onboard.js')?`<script>${fs.readFileSync('tc/s4onboard.js','utf8')}</script>\n`:'';
 const s4cl=fs.existsSync('tc/s4circlink.js')?`<script>${fs.readFileSync('tc/s4circlink.js','utf8')}</script>\n`:'';
 const s4f=fs.existsSync('tc/formats.js')?`<script>${fs.readFileSync('tc/formats.js','utf8')}\n${fs.existsSync('tc/s4match.js')?fs.readFileSync('tc/s4match.js','utf8'):''}\n${['tc/boards.js','tc/s4boards.js'].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n')}\n${['tc/living.js','tc/s4groups.js','tc/s4league.js','tc/tab.js','tc/towncareer.js','tc/introcard.js','tc/levelrewards.js'].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n')}</script>\n`:'';   /* + tc/s4match.js: the formats in the real match, also ?s4=1 only *//* S3 Circuit career (Career): engine + wiring, off unless the s3 flag is on */
-const dg=fs.existsSync('dartgeo.json')?`<script>window.TOPS_DG_RAW=${fs.readFileSync('dartgeo.json','utf8')}</script>\n`:'';
+const dg=fs.existsSync('dartgeo.json')?extScript('dg','window.TOPS_DG_RAW='+fs.readFileSync('dartgeo.json','utf8')+';',''):'';
 // collectibles (cards, packs, cabinet, exhibitions): tc/
 const tcf=n=>fs.existsSync('tc/'+n)?fs.readFileSync('tc/'+n,'utf8'):'';
 const tc=tcf('core.js')?`<style>${tcf('cards.css')}\n${tcf('tc.css')}</style>\n<script>${tcf('cards.js')}\n${tcf('data.js')}\n${tcf('cards4.js')}\n${tcf('fx.js')}\n${tcf('core.js')}\n${tcf('venue.js')}\n${tcf('pubfx.js')}\n${tcf('cab3d.js')}</script>\n`:'';
@@ -137,7 +141,7 @@ const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+
 // the player model (32 %); the game's own #loading.gone → 100 %. Q&D 18:23: the standalone file (what ships) had its 3.2 MB player model BEFORE the
 // loader (first paint 15 s on iOS). The model now goes at <!--TOPS_RIG-->, right after the loader, in ten chunks, so the bar moves while it loads.
 const RIGMARK=/<!--TOPS_RIG:[^>]*-->/;
-const finish=(p0,rig)=>{let p=p0.replace(RIGMARK,()=>rig||'');const L=p.indexOf('id="loading"');if(L<0)throw new Error('build: no loader');let out='',from=0,last=0;
+const finish=(p0,rig)=>{let p=p0.replace(RIGMARK,()=>(rig||'')+EXT.join(''));   /* ENG-HTMLSPLIT: after the loader, like the model */const L=p.indexOf('id="loading"');if(L<0)throw new Error('build: no loader');let out='',from=0,last=0;
   for(let k=1;k<=12;k++){const at=Math.max(L,Math.floor(p.length*k/13));const e=p.indexOf('</script>',at);if(e<0||e<from)continue;const cut=e+9,f=+(cut/p.length).toFixed(2);if(f<=last)continue;last=f;
     out+=p.slice(from,cut)+`<script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',${f})</script>`;from=cut;}
   out+=p.slice(from);
