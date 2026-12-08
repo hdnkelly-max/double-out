@@ -156,33 +156,41 @@
   const PIC = { hand: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 013 0V12m0-1.5v-5a1.5 1.5 0 013 0V12m0-4.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4.6 14a1.5 1.5 0 012.5-1.7L8 13.5"/></svg>',
     board: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#141518" stroke="#f4f1ea" stroke-width="1.5"/><circle cx="20" cy="20" r="15" fill="#e9e4d6"/><path d="M20 20 L17.2 5.3 A15 15 0 0 1 22.8 5.3 Z" fill="#141518"/><path d="M17.6 7.9 A12.2 12.2 0 0 1 22.4 7.9 L21.9 10.4 A9.6 9.6 0 0 0 18.1 10.4 Z" fill="#e1262d"/><circle cx="20" cy="20" r="2.6" fill="#2a9d55"/><circle cx="20" cy="20" r="1.1" fill="#e1262d"/><path d="M20 26v-7M17.5 21.5 20 19l2.5 2.5" stroke="#e1262d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>' };
   function ftOn() { try { return typeof S !== 'undefined' && S && !S.done && !S.online && !S.practice && S.view === 0 && S.cur === 0 && !S.busy && document.body.classList.contains('lk-match'); } catch (e) { return false; } }
+  /* 8 Dec (ChatGPT 8.2): one compact two-line prompt at a time, on the bottom edge of the board pane (above the HR / score chips, clear of the player's hair, torso and the dock). Aim first, then the pull-back; each goes away after it has been done correctly 3 times (a drag on the board; a hold on the player that ends in a throw), not after 30 throws. */
+  const FTK = { aim: 'tops_ft_aim', pull: 'tops_ft_pull' }, ftN = k => { try { return +localStorage.getItem(FTK[k]) || 0; } catch (e) { return 0; } }, ftInc = k => { try { localStorage.setItem(FTK[k], String(ftN(k) + 1)); } catch (e) {} };
+  const ftPhase = () => ftN('aim') < 3 ? 'aim' : ftN('pull') < 3 ? 'pull' : 'done';
   function ftDraw(n) {
     const pa = $id('pullArea'), r = pa && pa.getBoundingClientRect(); if (!r || r.height < 120) { if (FT.el && FT.el.className) { FT.el.className = ''; document.body.classList.remove('s4ft-on'); FT.n = -1; } return; }
+    const ph = ftPhase(); if (ph === 'done') { ftHide(true); FT.n = -2; return; }
     if (!FT.el) { FT.el = document.createElement('div'); FT.el.id = 's4Ft'; FT.el.setAttribute('aria-live', 'polite'); document.body.appendChild(FT.el); }
-    const e = FT.el; e.style.left = r.left + 'px'; e.style.top = r.top + 'px'; e.style.width = r.width + 'px'; e.style.height = r.height + 'px';
-    if (FT.n === n) return; FT.n = n; FT.faded = {};
-    e.innerHTML = n === 0
-      ? `<span class="ch">↑ Drag the board to aim</span><i class="rg" aria-hidden="true"></i><div class="co"><span class="ic r">${PIC.hand}</span><span><b>Hold your player to pull back</b><small>Let go to throw · pull straight for straight</small></span></div>`
-      : `<div class="co"><span class="ic b">${PIC.board}</span><span><b>Aim higher for the big scores</b><small>Drag up until the cross sits in the red band at 20</small></span></div>`;
-    e.className = 'on n' + n; document.body.classList.add('s4ft-on');
+    const e = FT.el; e.style.setProperty('--rg-x', (r.left + r.width / 2) + 'px'); e.style.setProperty('--rg-y', (r.top + r.height * .46) + 'px');
+    const key = ph + ftN(ph); if (FT.k === key && e.className) return; FT.k = key; FT.n = n; FT.faded = {};
+    const left = 3 - ftN(ph);
+    e.innerHTML = ph === 'aim'
+      ? `<div class="pk"><span class="ic b">${PIC.board}</span><span><b>Drag the board to aim</b><small>Cross on the bed you want · ${left} to go</small></span></div>`
+      : `<i class="rg" aria-hidden="true"></i><div class="pk"><span class="ic r">${PIC.hand}</span><span><b>Hold your player to pull back</b><small>Pull straight to throw straight · ${left} to go</small></span></div>`;
+    e.className = 'on ' + ph; document.body.classList.add('s4ft-on');
   }
   function ftHide(done) { if (FT.el) { FT.el.className = ''; if (done) { FT.el.remove(); FT.el = null; } } document.body.classList.remove('s4ft-on'); if (done) FT.n = -1; }
   const ftIv = setInterval(() => { try {
-    const n = (typeof save !== 'undefined' && save && save.totThrows) || 0; if (n >= 2 && FT.n !== -2) { if (FT.el || FT.n >= 0) ftHide(true); if (n >= 2) { FT.n = -2; clearInterval(ftIv); } return; }
+    const n = (typeof save !== 'undefined' && save && save.totThrows) || 0; if (FT.n === -2) { clearInterval(ftIv); return; }
     if (!ftOn()) { if (FT.el && FT.el.className) { FT.el.className = ''; document.body.classList.remove('s4ft-on'); FT.n = -1; } return; }
     ftDraw(n);
   } catch (e) {} }, 200);
-  document.addEventListener('pointerdown', ev => { if (!FT.el || !FT.el.className) return; const onPad = !!(ev.target.closest && ev.target.closest('#pullArea'));
-    if (FT.n === 0 && !onPad) { FT.el.classList.add('f-ch'); return; } FT.el.classList.add('f-all'); document.body.classList.remove('s4ft-on'); }, true);
+  let ftDown = null;
+  document.addEventListener('pointerdown', ev => { if (!FT.el || !FT.el.className) return; const onPad = !!(ev.target.closest && ev.target.closest('#pullArea')); ftDown = { pad: onPad, x: ev.clientX, y: ev.clientY, thr: (save && save.totThrows) || 0, moved: 0 }; if (onPad) document.body.classList.remove('s4ft-on'); }, true);
+  document.addEventListener('pointermove', ev => { if (ftDown) ftDown.moved = Math.max(ftDown.moved, Math.hypot(ev.clientX - ftDown.x, ev.clientY - ftDown.y)); }, true);
+  document.addEventListener('pointerup', ev => { const d = ftDown; ftDown = null; if (!d) return; const ph = ftPhase();
+    if (!d.pad && ph === 'aim' && d.moved > 16) { ftInc('aim'); FT.k = null; }
+    if (d.pad && ph === 'pull') setTimeout(() => { try { if (((save && save.totThrows) || 0) > d.thr) { ftInc('pull'); FT.k = null; } } catch (e) {} }, 1800);
+    setTimeout(() => { if (ftOn() && ftPhase() !== 'done') document.body.classList.add('s4ft-on'); }, 400); }, true);
   const ftCss = document.createElement('style');
-  ftCss.textContent = `#s4Ft{position:fixed;z-index:30;pointer-events:none;display:none;font-family:Inter,system-ui,sans-serif}#s4Ft.on{display:block}
-  #s4Ft .ch{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.16);color:#fff;font:700 13.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;transition:opacity .3s}
-  #s4Ft .rg{position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.92);box-shadow:0 0 0 6px rgba(255,255,255,.14);animation:s4ftP 1.8s ease-in-out infinite;transition:opacity .3s}
-  @keyframes s4ftP{50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(255,255,255,.06)}}
-  #s4Ft .co{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:10px;max-width:380px;margin:0 auto;padding:8px 12px;border-radius:14px;background:rgba(14,15,19,.82);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:opacity .3s}
-  #s4Ft .co b{display:block;font:800 14.5px/1.15 Inter,system-ui,sans-serif}#s4Ft .co small{display:block;margin-top:2px;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#d4d1ca}
-  #s4Ft .ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}#s4Ft .ic.r{background:#e1262d}#s4Ft .ic svg{width:20px;height:20px}#s4Ft .ic.b svg{width:34px;height:34px}
-  #s4Ft.f-ch .ch{opacity:0}#s4Ft.f-all .ch,#s4Ft.f-all .rg,#s4Ft.f-all .co{opacity:0}
+  ftCss.textContent = `#s4Ft{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;font-family:Inter,system-ui,sans-serif}#s4Ft.on{display:block}
+  #s4Ft .pk{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 46px);display:flex!important;flex-direction:row!important;align-items:center;text-align:left;gap:8px;width:max-content;max-width:calc(100vw - 20px);padding:4px 12px 4px 6px;border-radius:14px;background:rgba(14,15,19,.88);border:1px solid rgba(255,255,255,.14);color:#fff;text-transform:none!important;letter-spacing:0!important}#s4Ft .pk *{text-transform:none!important;letter-spacing:0!important}
+  #s4Ft .pk b{color:#fff!important;opacity:1!important;display:block;font:800 12.5px/1.15 Inter,system-ui,sans-serif;white-space:nowrap}#s4Ft .pk small{display:block;margin-top:1px;font:600 10.5px/1.15 Inter,system-ui,sans-serif;color:#d4d1ca;white-space:nowrap}
+  #s4Ft .ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%}#s4Ft .ic.r{background:#e1262d}#s4Ft .ic.b{background:#2a2c33}#s4Ft .ic svg{width:16px;height:16px}#s4Ft .ic.b{background:none}#s4Ft .ic.b svg{width:28px;height:28px}
+  #s4Ft .rg{position:absolute;left:var(--rg-x,50%);top:var(--rg-y,70%);width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 0 0 4px rgba(255,255,255,.05);animation:s4ftP 1.8s ease-in-out infinite}
+  @keyframes s4ftP{50%{transform:scale(1.06);opacity:.7}}
   body.s4ft-on #paLabel{visibility:hidden}
   @media (prefers-reduced-motion:reduce){#s4Ft .rg{animation:none}}`;
   document.head.appendChild(ftCss);
