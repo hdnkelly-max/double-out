@@ -318,7 +318,16 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
  #rbApp.s4rs .s4rs-scr .rbw-rw>div{padding:8px 14px;gap:3px}
  #rbApp.s4rs .s4rs-scr .rbw-rw b{font-size:30px!important}
  #rbApp.s4rs .s4rs-scr .rbw-bar i{height:5px}
- #rbApp.s4rs .s4rs-scr .rbw-pin{padding-top:8px}
+ #rbApp.s4rs .s4rs-scr .rbw-pin{padding-top:8px;padding-bottom:8px}
  #rbApp.s4rs .s4rs-scr .rbw-go{min-height:52px;padding:6px 12px}
  #rbApp.s4rs .s4rs-scr{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Result screen footer (ChatGPT 8.5, 9 Dec): Continue sits in its own opaque footer, so nothing scrolling behind it is readable and the last tile ends above it. */
+#rbApp.s4rs .s4rs-scr .rbw-pin{background:var(--q-bg)!important;border-top:1px solid var(--q-line);padding:10px 12px 10px;margin-top:4px}
+#rbApp.s4rs .s4rs-scr .rbw-rw small{white-space:nowrap}
+/* ordinary level (not a milestone): the first level-up screen's reward icon is neutral, gold stays for milestones */
+#lvFirst:not(.mile) .ri img,#lvFirst:not(.mile) .ri-dart img{filter:grayscale(1) brightness(1.25) contrast(.95)}
+/* 9dec footer: scroll container has no bottom padding, the opaque pin carries the inset, so nothing shows below or behind Continue */
+#rbApp.s4rs .s4rs-scr{padding-bottom:0!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{bottom:0!important;margin-top:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--q-bg)!important;box-shadow:0 -1px 0 var(--q-line)}

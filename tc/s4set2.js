@@ -44,7 +44,7 @@
       t.appendChild(sm); });
     // rewards: one figure per cell; the level goes in the XP label (the bar lives on the level-up screen)
     const xpB = sc.querySelector('#rbRXp'), xpS = xpB && xpB.parentNode.querySelector('small');
-    if (xpB) { xpB.textContent = xpB.textContent.replace(/\s*XP$/, ''); try { const v = C3.V3(); if (xpS && v) xpS.textContent = `Career XP · level ${v.lv}`; } catch (e) {} }
+    if (xpB) { xpB.textContent = xpB.textContent.replace(/\s*XP$/, ''); try { const v = C3.V3(); if (xpS && v) xpS.textContent = `XP · Level ${v.lv}`; } catch (e) {} }
     sc.querySelectorAll('.rbw-cash,.rbw-xp').forEach(c => { const sm = c.querySelector('small'); if (sm) c.appendChild(sm); });
     // a round mid-event: the prize isn't nothing, it's not paid yet (ChatGPT r1 P2-1)
     const cashB = sc.querySelector('#rbRCash'), cashS = cashB && cashB.parentNode.querySelector('small');
