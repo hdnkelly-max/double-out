@@ -148,7 +148,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
 
   // ---------- audio ----------
   const AUD = { buf: {}, want: {} };
-  function audLoad(name, url) { try { if (AUD.buf[name] || AUD.want[name] || typeof AU === 'undefined' || !AU.ctx) return; AUD.want[name] = 1; fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b ? AU.ctx.decodeAudioData(b) : null).then(x => { if (x) AUD.buf[name] = x; }).catch(() => {}); } catch (e) {} }
+  function audLoad(name, url) { try { if (AUD.buf[name] || AUD.want[name] || typeof AU === 'undefined' || !AU.ctx) return; AUD.want[name] = 1; const _go = f => (window.TOPS_AFTERTHROW ? TOPS_AFTERTHROW(f) : f()); _go(() => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b ? AU.ctx.decodeAudioData(b) : null).then(x => { if (x) AUD.buf[name] = x; }).catch(() => {})); } catch (e) {} }
   /* FREEZE: the ceremony's crowd takes are decoded at boot with the caller clips, not on the match's last leg */
   window.TOPS_S4PRE = () => { try { if (!AUD.buf.crowd) audLoad('crowd', 'assets/voice/crowd_' + (1 + (Math.random() * 4 | 0)) + '.mp3'); if (!AUD.buf.pub) audLoad('pub', 'assets/voice/pub_' + (1 + (Math.random() * 5 | 0)) + '.mp3'); } catch (e) {} };
   function audPlay(name, vol, at, rate) { try { if (typeof AU === 'undefined' || !AU.on || !AU.ctx || !AUD.buf[name]) return null; const c = AU.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = AUD.buf[name]; if (rate) s.playbackRate.value = rate; g.gain.value = vol || 1; s.connect(g); g.connect(AU.master || c.destination); s.start(c.currentTime + (at || 0)); return { s, g }; } catch (e) { return null; } }
