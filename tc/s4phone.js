@@ -73,7 +73,7 @@
       <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>
       <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}${o.round === 'G' ? ' · win 2 to go through' : ''}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
-      <button class="s4p-go" type="button" id="s3Go"><b>Walk on</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
+      <button class="s4p-go" type="button" id="s3Go"><b>Play tonight</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
   }
   /* set 5 carried over (Q&D 4.59): the once-a-year Trans-Tasman night in its own voice: gold ONCE A YEAR · BRISBANE tag, the selling line,
      the green-and-gold Brisbane oche art */
@@ -86,7 +86,7 @@
       <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
       <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
-      ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book it</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
+      ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book · ${e.cost ? money(e.cost) : 'Free'}</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;
   }
   /* set 5 carried over (Q&D 4.59): waiting for Q-School is a Q-School poster: art, the week, ONE TOUR CARD, the facts, what you have
@@ -129,12 +129,12 @@
     const tt = isTT(e);
     return `<article class="s4p-mini${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || '')}"><div class="sh"></div><span class="tg${tt ? ' s5gold' : ''}">${tt ? 'Once a year · Brisbane' : e.jump ? 'Move up' : e.card ? 'Tour Card' : esc(e.where || '')}</span><b class="n">${esc(e.n)}</b>
       <span class="m"><b>${e.card ? 'Card' : money(win)}</b>${C.pointsFor(e, 'W') ? ' · ' + C.pointsFor(e, 'W') + ' pts' : ''} · ${e.funded && !e.cost ? 'paid' : money(e.cost) + ' in'}</span>
-      ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
+      ${e.canAfford ? `<button type="button" data-s3book="${esc(e.id)}">Book · ${e.cost ? money(e.cost) : 'Free'}</button>` : `<button type="button" disabled>Need ${money(e.cost)}</button>`}</article>`;
   }
   function shortcuts() {
     const Lv = window.TOPS_LIVING, ed = (() => { try { return Lv && !Lv.off && Lv.latest ? Lv.latest() : null; } catch (e) { return null; } })(), shut = !!window.TOPS_TAB_SHUT;
     const b = (attr, ic, t, sub, off) => `<button type="button" ${attr}${off ? ' class="off"' : ''}><span class="ic">${ic}</span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'Back Page', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}</nav>`;
+    return `<nav class="s4p-sc" aria-label="Shortcuts">${b('data-s4l="rivals"', IC.rivals, 'Rivals')}${b('data-s4l="gazette"', IC.paper, 'News', ed ? '' : 'Soon', !ed)}${b('data-hh="ph-tab"', IC.bets, 'Bets', shut ? 'Soon' : '', shut)}</nav>`;
   }
   function results(c, C) {
     const hs = (c.history || []).slice().reverse().slice(0, 20);

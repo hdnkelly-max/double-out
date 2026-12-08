@@ -83,7 +83,7 @@
   function phoneHead() {
     const m = npc(), latest = (() => { try { return window.TOPS_LIVING && !TOPS_LIVING.off && TOPS_LIVING.latest(); } catch (e) { return null; } })();
     return `<div class="s4ph"><div class="s4ph-hd"><span class="s4ph-ic">${IC.phone}</span><b>My Phone</b></div>
-      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>Bets${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">Back Page${latest ? '' : '<small>Soon</small>'}</button></div>
+      <div class="s4ph-sc" role="group" aria-label="Shortcuts"><button type="button" data-hh="ph-events">Events</button><button type="button" data-hh="ph-tab"${window.TOPS_TAB_SHUT ? ' aria-disabled="true" class="off"' : ''}>Bets${window.TOPS_TAB_SHUT ? '<small>Soon</small>' : ''}</button><button type="button" data-hh="ph-rivals">Rivals</button><button type="button" data-hh="ph-back">News${latest ? '' : '<small>Soon</small>'}</button></div>
       ${m ? `<div class="s4ph-msg"><span class="av" aria-hidden="true">${esc(m.from[0])}</span><span><small>${esc(m.from)}</small>${esc(m.t)}</span></div>` : ''}</div>`;
   }
   /* ---------- the house ---------- */

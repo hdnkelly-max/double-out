@@ -102,11 +102,11 @@
     const h2h = `<div class="rb-line">${me != null ? `You ${me} (last ${(c.tierAvgs || []).length})` : (n.intro ? 'Your fill-in night' : 'Your first average comes tonight')} · <span style="white-space:nowrap">${n.oppName2 ? 'Them' : esc(String(n.oppName || '').split(' ')[0])} · avg ${op}</span> · Best of ${n.legs}</div>`;
     const cta = short
       ? `<div class="rb-card"><div class="rb-lock"><span class="rb-ic">${IC.cash}</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="rb-t2">${money(tot - c.bank)} short of the ${money(tot)} entry</span><div class="rb-chips">${chip('Entry ' + money(tot))}${chip('You have ' + money(c.bank), 'l')}</div></div></div><div class="rb-bar"><i style="width:${Math.min(100, c.bank / tot * 100)}%"></i></div></div><button class="rb-primary" type="button" id="rbMoney"><b>Play the money match</b><small>Back room · best of 1</small></button>`
-      : `<button class="rb-primary" type="button" id="rbGo"><b>Walk on</b><small>${tot ? `Entry ${money(tot)} · leaves ${money(c.bank - tot)}` : 'Free entry'}</small></button>`;
+      : `<button class="rb-primary" type="button" id="rbGo"><b>Play tonight · ${tot ? money(tot) : 'Free'}</b><small>${tot ? `Leaves ${money(c.bank - tot)}` : 'Free entry'}</small></button>`;
     let season = '';
     if (rows && yi >= 0) { const gap = yi <= 1 ? 0 : rows[1].pts - rows[yi].pts; season = `<button class="rb-link" type="button" id="rbSeason">Week ${wk} of ${sn.len} · ${ord(yi + 1)}${yi <= 1 ? ' · promotion places' : ` · ${gap} pt${gap === 1 ? '' : 's'} off 2nd`} ›</button>`; }
     const used = !!(sn && sn.side), nd = nextDart(M.v.lv);
-    const side = n.intro ? '' : `<div class="rb-g2 rb-tiles"><button class="rb-card rb-tile" type="button" id="rbMoneyTile" ${used ? 'disabled' : ''}><span class="rb-t1">Money match</span><span class="rb-sub">${used ? 'Used this week' : 'Back room · ' + money(MM_PAY[c.tier] || 30)}</span></button><button class="rb-card rb-tile" type="button" id="rbNext"><span class="rb-t1">${nd ? 'Next dart' : 'Next level'}</span><span class="rb-sub">${nd ? esc(nd.b.n.replace(/ \d+g$/, '').replace(/^(Harrows|Red Dragon|Target|Shot|Winmau|Unicorn) /, '')) + ' · Lv ' + nd.lv : 'Level ' + (M.v.lv + 1)}</span>${nd ? `<span class="rb-tdart" style="background-image:url(${dartImg(nd.b, 'ds')})"></span>` : ''}</button></div>`;
+    const side = n.intro ? '' : `<div class="rb-g2 rb-tiles"><button class="rb-card rb-tile" type="button" id="rbMoneyTile" ${used ? 'disabled' : ''}><span class="rb-t1">Money match${used ? '' : ' · ' + money(MM_PAY[c.tier] || 30)}</span><span class="rb-sub">${used ? 'Used this week' : 'Play a mate in the back room'}</span></button><button class="rb-card rb-tile" type="button" id="rbNext"><span class="rb-t1">Shop</span><span class="rb-sub">${nd ? 'Next dart: ' + esc(nd.b.n.replace(/ \d+g$/, '').replace(/^(Harrows|Red Dragon|Target|Shot|Winmau|Unicorn) /, '')) + ' · Lv ' + nd.lv : 'Next level: ' + (M.v.lv + 1)}</span>${nd ? `<span class="rb-tdart" style="background-image:url(${dartImg(nd.b, 'ds')})"></span>` : ''}</button></div>`;
     return hero + h2h + cta + season + side;
   }
   /* ---------- Season (live data) ---------- */
@@ -478,7 +478,7 @@
   }
   // Walk on mirrors the game's two-tap state; kept at module level so a re-render can't lose it
   let armT = 0, goBusy = 0;
-  function armSync() { const g = $id('c3Go'), go = $id('rbGo'); const armed = !!(g && g.dataset.arm); if (go) { go.querySelector('b').textContent = armed ? 'Tap again' : 'Walk on'; if (armed) go.querySelector('small').textContent = g.textContent; } return armed && !!go; }
+  function armSync() { const g = $id('c3Go'), go = $id('rbGo'); const armed = !!(g && g.dataset.arm); if (go) { const gb = go.querySelector('b'); if (!go.dataset.t0) go.dataset.t0 = gb.textContent; gb.textContent = armed ? 'Tap again' : go.dataset.t0; if (armed) go.querySelector('small').textContent = g.textContent; } return armed && !!go; }
 
   /* ---------- Trophies (live data from TC_API; the cabinet button opens the game's own 3D cabinet) ---------- */
   function trophies(M) {
