@@ -246,3 +246,6 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 #rbApp .s4h-afl{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#b4b7bf}
 #rbApp .s4h-aff .s4h-affb i{background:#3fb96e!important}
 #rbApp .s4h-aff.short .s4h-affb i{background:var(--tk-red,#e0222b)!important}
+/* exp-s4-custC (8 Dec, Quality nits): the last category label (Ceiling light) sits clear of the fade even when the row barely fits; landscape heart-rate chip keeps its whole note (Settled) by dropping the ECG trace before it clips the word. */
+#rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{padding-right:56px!important;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:520px){body.lk-match .hr canvas{display:none!important}body.lk-match .hr small{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
