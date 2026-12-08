@@ -345,7 +345,7 @@
     const pk = 'tops_s4_pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
     if (!seed || !seed.born4) {
       let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {}
-      if (mine.status === 'none' && hasCareer(g) && await askGuest()) { chk(); seed = Object.assign(clone(g), { schema4: 1, born4: { at: new Date().toISOString(), from: 'guest', v: 1 } }); delete seed.cloudUser; delete seed.base; delete seed.unsent; delete seed.s3sum; }
+      if (mine.status === 'none' && hasCareer(g) && await askGuest()) { chk(); st.seededGuest = uid; seed = Object.assign(clone(g), { schema4: 1, born4: { at: new Date().toISOString(), from: 'guest', v: 1 } }); delete seed.cloudUser; delete seed.base; delete seed.unsent; delete seed.s3sum; }
       else { chk(); seed = seedFrom(mine.status === 'found' ? mine.identity : { name: save.name, look: save.look }, mine.status === 'found' ? 'archive' : 'none', null); }
       if (!lsSet(pk, JSON.stringify(seed))) return { ok: false, why: 'storage' };
     }
@@ -378,6 +378,9 @@
       if (!r.ok) { showFail(r.why); if (!r.fatal) st.retryT = setTimeout(() => { if (NET.user && NET.user.id === user.id && gen === st.gen) netSignedIn(user); }, 15000); return; }
       st.ready = true; st.why = null; save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
       showTitle(); notice();
+      /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
+      try { let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {} const gk = 'tops_s4_guestnote:' + user.id;
+        if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { lsSet(gk, '1'); setTimeout(() => say('Your guest career is kept', 'It is still on this phone. Sign out to play it.'), 900); ev('s4_guest_kept_note', {}); } } catch (e) {}
     });
   };
   // signing out: back to the guest slot (the account's career stays in its own)
