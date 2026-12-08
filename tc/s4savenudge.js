@@ -3,7 +3,8 @@
    state object this returns wherever the guest save lives (`guestNudge`). Nothing here touches a career, a season, a bank or a sign-in.
    WHEN
    - Guests only (a signed-in player never sees it).
-   - CARD: the first time after the 3rd finished match (win or loss), then once every 5 finished matches after the last time it was SHOWN, at most MAX_CARDS (4) times, then never again.
+   - CARD: the first time after the 3rd finished match (win or loss), then 3 finished matches after that showing, then 10 after the next, MAX_CARDS (3) in all, then never again (Engine's 3, +3, +10, stop).
+     Only once a night is over (ctx.nightOver): never between two matches of one event.
      Counting from the last time it was shown (not from the tap) means a reload, a crash or a dismissal can never bring it back early, and it can never nag on every visit.
    - Never during a match, and never over the walk-on, a result screen, a reward celebration, the level-up queue or any other overlay: the caller says so with ctx.screen and ctx.overlay.
      It is only ever offered on the hub (ctx.screen 'hub'). If the moment is wrong the card is simply not due YET and is offered the next time the hub is clear (state does not change).
@@ -14,13 +15,14 @@
    COPY is Engine's (spec 141). Experience may tweak it. It never promises a sync before sign-in.
    API: decide(state, ctx) > { card, pill, why };  record(state, event) > new state;  restore(raw) > clean state;  nextCardAt(state) > match number or null;  planSignIn(outcome);
         events: { type: 'shown', matches, cid? } | 'notNow' | 'dontAsk' | 'signInTapped' | 'signedIn' (outcome) | 'signedOut'.
-   ctx: { guest (true when no signed-in account), matches (finished matches in this career), cid (a stable id for this career, so a new season starts a new schedule), screen, inMatch, overlay }
+   ctx: { guest (true when no signed-in account), nightOver (true when no event is in progress), matches (finished matches in this career), cid (a stable id for this career, so a new season starts a new schedule), screen, inMatch, overlay }
    CALLER RULES (Experience): record 'shown' the moment the card becomes visible, before the player does anything, so a crash or a reload cannot bring it back early. Offer 'Don't remind me again' (dontAsk)
    on the card from the second showing. The pill is muted text: no animation, no red badge. */
 (function (root) {
   'use strict';
-  const FIRST = 3, GAP = 5, MAX_CARDS = 4;
+  const FIRST = 3, GAPS = Object.freeze([3, 10]), MAX_CARDS = 3;   // Engine's schedule (spec 141, chosen by Producer 9 Dec): 3, then +3, then +10, then stop
   const COPY = Object.freeze({
+    guestKept: Object.freeze({ title: 'Your guest career is safe', lines: Object.freeze(['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.']), button: 'Continue' }),   // Engine's eng-save-guard notice (b0c064c1), shown once per account
     title: 'Keep your career safe',
     body: 'Your career only lives on this phone right now. Sign in and it saves to your account, so a phone change or a cleared browser can’t lose it.',
     primary: 'Sign in to save', secondary: 'Not now', pill: 'Career not backed up. Sign in to save it.' });
@@ -36,7 +38,7 @@
     if (other || (isInt(c.matches) && c.matches < s.last)) { const r = fresh(); r.mute = s.mute; r.cid = cidOk(c.cid) ? c.cid : null; return r; }   // 'Don't remind me again' is the player's word and survives
     if (cidOk(c.cid) && s.cid === null) s.cid = c.cid; return s; }
   // the match number at which the next card is due, or null when there will be none
-  function nextCardAt(state) { const s = clean(state); if (s.mute || s.n >= MAX_CARDS) return null; return s.n === 0 ? FIRST : s.last + GAP; }
+  function nextCardAt(state) { const s = clean(state); if (s.mute || s.n >= MAX_CARDS) return null; return s.n === 0 ? FIRST : s.last + GAPS[s.n - 1]; }
   function decide(state, ctx) {
     const s = rebase(state, ctx), c = ctx && typeof ctx === 'object' ? ctx : {}, off = (why) => ({ card: false, pill: false, why });
     if (c.guest !== true) return off('signed-in');   // anything but a clear guest: say nothing
@@ -47,6 +49,7 @@
     if (s.n >= MAX_CARDS) return { card: false, pill, why: 'max-cards' };
     const due = nextCardAt(s);
     if (c.matches < due) return { card: false, pill, why: 'not-due' };
+    if (clear && c.nightOver !== true) return { card: false, pill, why: 'night-not-over' };   // only after a completed night (ChatGPT): never between two matches of one night. Not stated = not over
     if (!clear) return { card: false, pill: false, why: c.inMatch === true ? 'in-match' : c.overlay === true ? 'overlay' : 'not-hub' };   // due, but not now: nothing recorded, offered at the next clear hub
     return { card: true, pill, why: 'due' };
   }
@@ -72,6 +75,6 @@
     else { plan.guestCareer = 'untouched'; plan.prompt = 'schedule'; }   // cancelled, failed or unknown: nothing changed, the schedule goes on
     return plan;
   }
-  const API = { FIRST, GAP, MAX_CARDS, COPY, OUTCOMES, decide, record, restore, nextCardAt, planSignIn };
+  const API = { FIRST, GAPS, MAX_CARDS, COPY, OUTCOMES, decide, record, restore, nextCardAt, planSignIn };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_SAVENUDGE = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
