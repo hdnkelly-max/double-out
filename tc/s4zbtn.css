@@ -341,3 +341,8 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 /* 9dec xp5: CLAIMED badge never sits on the tile label (reserve its width on left-aligned tiles) */
 #s4Lvl .lv-tile.hero .lv-tx small,#s4Lvl .lv-tile.wide .lv-tx small{padding-right:72px;box-sizing:border-box;max-width:100%}
 #s4Lvl .lv-tile .lv-ok{z-index:2}
+/* 9dec xp6: flat Continue (no glow), fallback reward icons readable on dark tiles */
+#rbApp.s4rs .s4rs-scr .rbw-go,#rbApp.s4rs .s4rs-scr .rbw-go::before,#rbApp.s4rs .s4rs-scr .rbw-go::after,#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+#rbApp.s4rs .s4rs-scr .rbw-pin{box-shadow:0 -1px 0 var(--q-line)!important}
+#s4Lvl .ri img[src*="assets/ui/ic_"]{filter:brightness(3.4) contrast(.95)}
+#s4Lvl .lv-tile:not(.hero):not(.wide) .lv-ok{top:5px;right:5px;font-size:8px;padding:3px 5px;letter-spacing:.1em}

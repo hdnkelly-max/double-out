@@ -14,8 +14,9 @@
   background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--acc2) 55%,transparent) 0deg 6deg,transparent 6deg 18deg);
   -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.55) 22%,transparent 62%);
   opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .6s cubic-bezier(.2,1.2,.4,1)}
-#s4Lvl.slam .lv-rays{opacity:.5;transform:scale(1);animation:s4lvSpin 16s linear infinite}
+#s4Lvl.slam .lv-rays{opacity:.14;transform:scale(1);animation:s4lvSpin 16s linear infinite}
 #s4Lvl.mile.slam .lv-rays{opacity:.75}
+#s4Lvl:not(.mile).slam .lv-rays{animation:none}
 @keyframes s4lvSpin{to{rotate:360deg}}
 #s4Lvl.shake .lv-top,#s4Lvl.shake .lv-stage{animation:s4lvShake .44s cubic-bezier(.36,.07,.19,.97)}
 #s4Lvl.mile.shake .lv-top,#s4Lvl.mile.shake .lv-stage{animation-duration:.62s}
