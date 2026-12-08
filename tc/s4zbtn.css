@@ -273,3 +273,9 @@ body.lk-phone.lk-match .lk-pull{display:none!important}
 /* exp-matchfit (P2, Hayden's iPhone): the intro card's venue line (AUCKLAND) was muted grey at wide tracking with a 1px chalk glow, so it read softer than the tier line. Solid light colour, no glow, crisp rendering. */
 .intro .intro-venue,.intro.chalk .intro-venue{color:#e3dfd3!important;text-shadow:none!important;opacity:1!important;letter-spacing:.14em!important;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 .intro .intro-tier,.intro.chalk .intro-tier{text-shadow:none!important}
+
+/* 8 Dec (Quality HOLD, Hayden's iPhone): the career/computer dock (#s4bug) is its own element, not .sb. On phones it runs flush to the screen bottom and paints through the home-indicator inset, so no black strip shows under it */
+body.lk-phone.s4m #s4bug{left:0!important;right:0!important;bottom:0!important;border-radius:10px 10px 0 0!important;padding-bottom:var(--lk-pull,env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;background:#16171a!important}
+html.s4 body.lk-phone.lk-match{background:#16171a}
+/* 8 Dec: no cinematic black bars on the phone walk-on (read as a letterbox bug on Hayden's iPhone); the scene runs edge to edge */
+body.lk-phone .tc-wk-bars{display:none!important}
