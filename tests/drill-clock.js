@@ -13,7 +13,7 @@ const {chromium}=require('playwright');const path=require('path');
  const f=[];const ok=(c,m,d)=>{if(!c)f.push(m+(d!==undefined?' '+JSON.stringify(d).slice(0,300):''));};
  const r=await p.evaluate(()=>{const out={};const def=drillDef('clock');out.def={live:!!def&&!def.soon,hi:def.hi,max:def.darts};
   const mk=()=>({id:'clock',n:0,max:90,darts:[],timings:[],cur:1,hit:0,fin:false,per:Array(21).fill(0)});
-  const keep=window.S;const D=mk();window.S={drill:D,done:false};
+  const keep=S;const D=mk();S={drill:D,done:false};
   const dart=(label,n,v)=>{drillDart({label,v:v==null?n:v,n,m:0},0,0);};
   out.t1=def.target();dart('S1',1);out.a={cur:D.cur,hit:D.hit,n:D.n,t:def.target()};          // 1 hit -> 2
   dart('S5',5);dart('BULL',0,50);out.b={cur:D.cur,hit:D.hit,n:D.n};                           // misses
@@ -22,17 +22,17 @@ const {chromium}=require('playwright');const path=require('path');
   // 4: the 4 takes seven darts, then every other number goes first time
   for(let i=0;i<6;i++)dart('S9',9);dart('S4',4);
   for(let k=5;k<=20;k++)dart('S'+k,k);
-  out.end={cur:D.cur,fin:D.fin,n:D.n,over:window.S.done,per4:D.per[4]};
+  out.end={cur:D.cur,fin:D.fin,n:D.n,over:S.done,per4:D.per[4]};
   out.res=drillResult(D);
   // 4: capped, twelve done
-  const C=mk();window.S={drill:C,done:false};C.max=90;for(let k=1;k<=12;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);while(C.n<90&&!C.fin)drillDart({label:'S20',v:20,n:20,m:0},0,0);
-  out.cap={cur:C.cur,n:C.n,fin:C.fin,over:window.S.done};out.capRes=drillResult(C);
-  const C2=mk();window.S={drill:C2,done:false};for(let k=1;k<=15;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);while(C2.n<90&&!C2.fin)drillDart({label:'S20',v:20,n:20,m:0},0,0);out.capRes2=drillResult(C2);
+  const C=mk();S={drill:C,done:false};C.max=90;for(let k=1;k<=12;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);while(C.n<90&&!C.fin)drillDart({label:'S20',v:20,n:20,m:0},0,0);
+  out.cap={cur:C.cur,n:C.n,fin:C.fin,over:S.done};out.capRes=drillResult(C);
+  const C2=mk();S={drill:C2,done:false};for(let k=1;k<=15;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);while(C2.n<90&&!C2.fin)drillDart({label:'S20',v:20,n:20,m:0},0,0);out.capRes2=drillResult(C2);
   // a clean run: 20 darts
-  const E=mk();window.S={drill:E,done:false};for(let k=1;k<=20;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);out.fast=drillResult(E);
+  const E=mk();S={drill:E,done:false};for(let k=1;k<=20;k++)drillDart({label:'S'+k,v:k,n:k,m:0},0,0);out.fast=drillResult(E);
   // none landed
-  const Z=mk();window.S={drill:Z,done:false};drillDart({label:'S20',v:20,n:20,m:0},0,0);out.zero=drillResult(Z);
-  window.S=keep;return out;});
+  const Z=mk();S={drill:Z,done:false};drillDart({label:'S20',v:20,n:20,m:0},0,0);out.zero=drillResult(Z);
+  S=keep;return out;});
  ok(r.def.live&&r.def.hi===false&&r.def.max===90,'5 the card is live, lower is better, 90 dart cap',r.def);
  ok(r.t1==='S1','1 the target is the current number',r.t1);
  ok(r.a.cur===2&&r.a.hit===1&&r.a.n===1&&r.a.t==='S2','1 a hit moves on and the target follows',r.a);
