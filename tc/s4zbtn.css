@@ -290,3 +290,8 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+
+/* 9 Dec (TOPS 0): short phones left a 12px black strip between the camera pane and the career/computer dock, plus slack under it. The dock now fills
+   the 154px the layout gives it (rows 6px taller each), so the strip is gone and the scores read bigger. Under 700px tall only. */
+@media (max-height:699px){body.lk-phone.s4m #s4bug{min-height:calc(var(--lk-sb,154px) + var(--lk-pull,0px))!important}
+ body.lk-phone.s4m #s4bug .brow{min-height:50px!important;box-sizing:border-box}}
