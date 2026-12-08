@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796694594110";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796695780039";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15919,7 +15919,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.17';
+window.TOPS_VER='6.18';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -33853,7 +33853,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   }
   function tileHtml(sw, s, it, ownNm) {
     const sel = SEL.pick === (it ? it.id : null);
-    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'On') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'On' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
+    const tag = !it ? (s === 'equipped' ? (NHZ() && SEL.pick ? 'Current' : 'Equipped') : sel ? 'Previewing' : NHZ() ? 'Reset' : 'Room\u2019s own') : s === 'equipped' ? 'Equipped' : sel && s !== 'locked' ? 'Previewing' : s === 'owned' ? 'Owned' : s === 'locked' ? (shelfWait(it) ? shelfPill(it) : it.reward ? 'Reward' : NHZ() ? 'Comes free' : (it.comes ? 'Free at stage ' : 'Stage ') + it.minStage) : s === 'soon' ? 'Soon' : it.isSet ? 'Set \u00b7 ' + money(it.price) : (NHZ() && it.slot === 'tro_style' && it.price) ? shelfPill(it) : it.price ? money(it.price) : 'Free';
     const nm = it ? it.name : ownNm;
     return `<button type="button" class="hs-tl hs-${s}${sel ? ' sel' : ''}${it ? '' : ' own'}" role="option" aria-selected="${sel}" data-it="${it ? esc(it.id) : ''}" aria-label="${esc(nm)}, ${s === 'locked' ? 'locked, ' : ''}${esc(tag)}">${sw}<span class="nm">${esc(nm)}</span><small>${esc(tag)}</small></button>`;
   }
@@ -33877,7 +33877,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   function act0(it, s, sp, B) {
     if (SEL.pick === undefined) return B('Tap one to try it', 'It shows in the room before you buy');
     if (!it) return s === 'equipped' ? B('The room\u2019s own', 'As the room came') : B('Use the room\u2019s own', 'Free · you keep what you bought', 1);
-    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Currently on', esc(it.name));
+    if (s === 'equipped') return NHZ() && it.slot === 'tro_style' ? B('Shelf upgraded', 'Your wall holds ' + shelfCapAt(shelfN()) + ' trophies') : B('Equipped', esc(it.name));
     if (s === 'owned') return NHZ() && it.slot === 'tro_style' ? B('Equip look · free', 'Your wall still holds ' + shelfCapAt(shelfN()) + ' trophies', 1) : B('Equip · free', 'You own it', 1);
     if (it.slot === 'room_style' && !styleReady(tierNow())) return B('Finish the inside repairs first', 'A style is the whole finished room');
     if (s === 'soon') return B('Preview only', 'Coming soon · nothing is charged or saved');
@@ -34043,7 +34043,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
       if (t.closest('[data-buy]')) { const it = SEL.pick ? itemOf(SEL.pick) : null;
         if (!it) { unequip(SEL.slot); redraw(null); draw(); return; }
         const was = state(it), r = buyEquip(it); if (!r || !r.ok) { draw(); toast((r && r.why) || 'Not yet'); return; }
-        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); toast(was === 'buy' ? it.name + ' · bought and on' : it.name + ' · on'); refreshStrip(); return; }
+        redraw(still() || it.isSet ? null : { slot: it.slot, id: it.id, fx: 1 }); draw(); if (was !== 'buy') toast(it.name + ' · on'); refreshStrip(); return; }   /* a purchase has its own Installed moment (tc/s4housewow.js): no second toast on top */
       const rp = t.closest('[data-rvp]'); if (rp) { if (rp.disabled) return; SEL.rvPick = +rp.dataset.rvp; redraw(null); draw(); LOG('s4hs_rv_try', { n: SEL.rvPick }); return; }
       const rb = t.closest('[data-rvbuy]'); if (rb) { if (rb.disabled) return; rb.disabled = true; const r = buyReno(+rb.dataset.rvbuy); SEL.rvPick = undefined; redraw(null); draw(); refreshStrip(); if (!r.ok) toast(r.why || 'Not yet'); else { stamp('Renovated'); toast(RN_STEPS[r.n - 1][0] + ' · done'); } return; }
       const rv = t.closest('[data-reno]'); if (rv) { if (rv.disabled) return; rv.disabled = true; const forTier = +rv.dataset.reno; close(); try { TOPS_S4HOUSE.renovate(isNaN(forTier) ? undefined : forTier); } catch (e) {} }
@@ -35020,7 +35020,10 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     const at = (k, html) => { const a = sp[k] && sp[k].at; return a && html ? `<span class="s4hh-at s4hh-at-${k}" aria-hidden="true" style="left:${(a[0] * 100).toFixed(2)}%;top:${(a[1] * 100).toFixed(2)}%">${html}</span>` : ''; };
     const msgKey = msg ? msg.from + ':' + msg.t : '', newMsg = (() => { if (!msgKey) return false; try { const o = localStorage.getItem('tops_s4hh_msg'); if (o !== msgKey) { localStorage.setItem('tops_s4hh_msg', msgKey); return true; } } catch (e) {} return false; })();
     const pct = nx ? Math.max(0, Math.min(1, hv.spendable / Math.max(1, nx.price))) : 1;
-    const strip = alt ? `<div class="s4hh-strip"><div class="pr"><b>${esc(nhName[alt] || 'Your home')}</b><small>Your home</small></div>
+    /* Home Prestige (Career's TOPS_HOMEITEMS.prestige, read only): the rank and a thin bar to the next rank, under the home's name */
+    const PZ = (() => { try { return window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.prestige ? TOPS_HOMEITEMS.prestige(c) : null; } catch (e) { return null; } })();
+    const pzHtml = PZ ? `<small class="pz" title="${esc(PZ.next ? PZ.toNext + ' points to ' + PZ.next : 'Top rank')}">${esc(PZ.rank)} · ${PZ.points} pts${PZ.next ? ' · ' + PZ.toNext + ' to ' + esc(PZ.next) : ''}</small><i class="pzb" role="img" aria-label="${esc(PZ.next ? PZ.pct + '% of the way to ' + PZ.next : 'Top rank')}"><u style="width:${Math.max(0, Math.min(100, PZ.pct | 0))}%"></u></i>` : '<small>Your home</small>';
+    const strip = alt ? `<div class="s4hh-strip"><div class="pr"><b>${esc(nhName[alt] || 'Your home')}</b>${pzHtml}</div>
       <button type="button" class="rn can" data-hh="renovate" aria-label="Customise your home">${IC.hammer}<span>Customise</span></button></div>` : `<div class="s4hh-strip"><div class="pr"><b>${esc(STAGE[tier])}</b><small>${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total && !MENU2 ? 'Stage ' + (tier + 1) + '/7' : 'Stage ' + (tier + 1) + ' of 7'; } catch (e) { return 'Stage ' + (tier + 1) + ' of 7'; } })()}${(() => { try { const cd = H.condition && H.condition(c); return cd && cd.total ? `<span class="cond"> · ${MENU2 ? cd.done + ' of ' + cd.total + ' fixed' : esc(cd.word) + ' ' + cd.done + '/' + cd.total}</span>` : ''; } catch (e) { return ''; } })()}</small>${nx ? `<i style="--p:${(pct * 100).toFixed(0)}%"></i>` : ''}</div>
       ${(() => { try { const v = H.vouchers && H.vouchers(c); return v && v.held ? `<button type="button" class="bee" data-hh="bee" aria-label="Use a free cleanup: your mates do one quick repair for free (${v.held} ready)"><b>Free cleanup</b><small>${v.held} ready</small></button>` : ''; } catch (e) { return ''; } })()}
       <button type="button" class="rn can" data-hh="renovate" aria-label="Upgrade your house: customise it or renovate${nx ? ' (next stage ' + money(nx.price) + ')' : ''}${(() => { try { const v = H.vouchers && H.vouchers(c); return v && v.held ? '. ' + v.held + ' free cleanup' + (v.held > 1 ? 's' : '') + ' ready inside' : ''; } catch (e) { return ''; } })()}">${IC.hammer}<span>Upgrade</span>${(() => { try { const v = H.vouchers && H.vouchers(c); return v && v.held ? `<i class="vb" aria-hidden="true">${v.held}</i>` : ''; } catch (e) { return ''; } })()}</button>
@@ -40009,12 +40012,12 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
 })();
 </script>
 <style>/* S4 HOUSE PAYOFF (Experience, ?s4=1): the shine wipe over the room, the badge, the price. Transforms and opacity only. */
-#rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;transition:opacity .4s}
+#rbApp .s4w{position:absolute;inset:0;z-index:7;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;transition:opacity .3s}
 #rbApp .s4w.out{opacity:0}
-#rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.6),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
+#rbApp .s4w .fl{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 45%,rgba(255,246,208,.12),rgba(255,246,208,0) 75%);opacity:0;animation:s4wFlash .7s ease-out .25s}
 @keyframes s4wFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 #rbApp .s4w .sh{position:absolute;top:-30%;bottom:-30%;left:-80%;width:70%;transform:skewX(-18deg) translateX(0);
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.18) 30%,rgba(255,255,255,.9) 50%,rgba(255,240,190,.18) 70%,rgba(255,255,255,0));animation:s4wWipe .72s cubic-bezier(.5,0,.3,1) forwards}
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.05) 30%,rgba(255,255,255,.2) 50%,rgba(255,240,190,.05) 70%,rgba(255,255,255,0));animation:s4wWipe .72s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes s4wWipe{to{transform:skewX(-18deg) translateX(330%)}}
 #rbApp .s4w .sp{position:absolute;width:14px;height:14px;margin:-7px;opacity:0;background:radial-gradient(circle,#fff 0 18%,rgba(255,236,170,.9) 30%,transparent 62%);animation:s4wTw .7s ease-out forwards}
 #rbApp .s4w .sp::before,#rbApp .s4w .sp::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:linear-gradient(transparent,#fff,transparent)}
@@ -40024,7 +40027,7 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
   color:#fff;font:400 clamp(24px,7.4cqw,34px)/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:normal;text-align:center;text-wrap:balance;max-width:86%;width:max-content;transform:translate(-50%,-50%) scale(0);animation:s4wPop .45s cubic-bezier(.2,1.7,.4,1) .3s forwards}
 #rbApp .s4w .bd small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#ff6b70}
 #rbApp .s4w.gold .bd{border-color:#f3d77a;box-shadow:0 0 0 1px #f3d77a inset,0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(243,215,122,.45)}#rbApp .s4w.gold .bd small{color:#f3d77a}
-#rbApp .s4w.gold .sh{background:linear-gradient(90deg,rgba(243,215,122,0),rgba(243,215,122,.3) 30%,rgba(255,246,208,.85) 50%,rgba(243,215,122,.3) 70%,rgba(243,215,122,0));width:60%}
+#rbApp .s4w.gold .sh{background:linear-gradient(90deg,rgba(243,215,122,0),rgba(243,215,122,.15) 30%,rgba(255,246,208,.43) 50%,rgba(243,215,122,.15) 70%,rgba(243,215,122,0));width:60%}
 @keyframes s4wPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-6deg)}65%{transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 #rbApp .s4w .pr{position:absolute;left:50%;top:calc(44% + 46px);font:400 26px/1 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.04em;color:#f3d77a;font-style:normal;text-shadow:0 2px 8px rgba(0,0,0,.6);
   transform:translate(-50%,0);opacity:0;animation:s4wPr 1.3s ease-out .5s forwards}
@@ -40038,6 +40041,11 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
 #rbApp .s4w.sm .sh{width:40%;animation-duration:.5s}#rbApp .s4w.sm .fl{display:none}
 #rbApp .s4w.sm .bd{font-size:clamp(20px,6cqw,26px);padding:8px 14px 6px;border-width:1.5px}
 #rbApp .s4w .pr{color:#e6e7ea}
+
+/* ChatGPT custC pass (8 Dec): compact badge, Installed label green (gold stays gold for the big ones) */
+#rbApp .s4w .bd{padding:7px 14px 6px;border-radius:10px;gap:1px;font-size:clamp(20px,6.2cqw,28px);border-width:1.5px}
+#rbApp .s4w .bd small{font-size:9px;letter-spacing:.18em;color:#8fe3a0}
+#rbApp .s4w.gold .bd small{color:#f3d77a}
 </style>
 <script>/* S4 HOUSE PAYOFF (Experience, behind ?s4=1). Dopamine map #4 (Producer 20:41): spending your winnings on the house should feel like it.
    Every successful buy or fix (inside repairs, outside repairs, the Bee voucher, item buys, renovating) plays over the room view you're
@@ -40089,7 +40097,10 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     d.innerHTML = `<i class="fl"></i><i class="sh"></i>${sp}<b class="bd"><small>${esc(kind)}</small>${esc(what)}</b>${price ? `<em class="pr">−${money(price)}</em>` : ''}`;
     r.appendChild(d); if (!RM()) SFX.swish(); setTimeout(() => SFX.pop(), 0);
     const st = document.createElement('span'); st.className = 's4w-sr'; st.setAttribute('role', 'status'); st.textContent = `${kind} ${what}`; d.appendChild(st);
-    setTimeout(() => d.classList.add('out'), gold ? 2100 : small ? 1000 : 1600); setTimeout(() => d.remove(), gold ? 2500 : small ? 1400 : 2000);
+    /* Customise value (7 Dec): hold 0.5 s for a small item, 1.2 s for a premium one, 2.5 s for a room style, a set or a renovation; a tap anywhere on the room skips it */
+    const hold = gold ? 2500 : small ? 500 : 1200; let gone = false;
+    const fin = () => { if (gone) return; gone = true; d.classList.add('out'); setTimeout(() => d.remove(), 350); };
+    d.addEventListener('click', e => { e.stopPropagation(); if (!gone) LOG('s4hw_skip', { kind, why: 'tap' }); fin(); }); setTimeout(fin, hold);
   }
   // Career's own calls: react to what they did, return exactly what they returned
   function hook() { const H = window.TOPS_HOME; if (!H || H.__s4hw) return !!(H && H.__s4hw); H.__s4hw = 1;
@@ -40097,7 +40108,8 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     const jobName = (c, id, area) => { try { const j = (H.repairs(c) || []).find(x => x.id === id); if (j && j.n) return j.n; } catch (e) {} return AREA[area] || 'Done'; };
     wrap('repair', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), r.charged, r.doneUp));
     wrap('useVoucher', (r, a) => play(r.doneUp ? 'Done up' : 'Fixed', jobName(a[0], r.job || a[1], r.area), 0, r.doneUp));
-    wrap('buyCosmetic', (r, a) => r.charged > 0 && !(r.shelf && r.shelf.gained > 0 && window.TOPS_CAB && TOPS_CAB.on(TOPS_CAB.HOME)) /* a shelf upgrade in the Penthouse has its own reveal (tc/s4homecz.js TOPS_CAB): no second poster over the dartboard */ && play('Bought', itemName(r.equipped || a[1]) || 'New', r.charged, false));
+    wrap('buyCosmetic', (r, a) => r.charged > 0 && !(r.shelf && r.shelf.gained > 0 && window.TOPS_CAB && TOPS_CAB.on(TOPS_CAB.HOME)) /* a shelf upgrade in the Penthouse has its own reveal (tc/s4homecz.js TOPS_CAB): no second poster over the dartboard */ && play('Installed', itemName(r.equipped || a[1]) || 'New', r.charged, /^st_/.test(String(r.equipped || a[1] || ''))));
+    wrap('buyBundleCosmetic', (r, a) => { let nm = ''; try { const b = (window.TOPS_HOMEITEMS.BUNDLES || []).find(x => x.id === a[1]); nm = b && (b.name || b.n); } catch (e) {} play('Installed', nm || 'New set', r.charged || r.price || 0, true); });   // a set: the big one
     wrap('renovate', r => setTimeout(() => play('Renovated', r.home || 'New stage', r.price || 0, true), 2300));   // after the house's own before/after reveal (2.1 s)
     return true; }
   // buyCosmetic is added to TOPS_HOME by the catalogue after it loads: hook once both are there
@@ -40854,8 +40866,38 @@ html.menu2 #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{background:va
 /* P2: secondary text in Shop and Locker one step lighter */
 #rbApp .rb-card small,#rbApp .s4h-dcard small,#rbApp .rb-sub{color:#b4b7bf!important}
 #rbApp .rb-eqok,#rbApp .rb-th small:has(.rb-eqok){color:#8fe3a0!important}
+#rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus,#rbApp .s4hs-sh.nh .tb [data-tb="cz"][aria-selected="true"]:focus-visible{outline:none;box-shadow:none}
+/* one selection rule across Customise (7 Dec, site review pass 4): gold = selected, charcoal = inactive, green = owned / on, red = the one primary action */
+#rbApp .s4hh-sh.s4hs-sh{--sel:#f4f4f5;--sel-ink:#17181c;--own:#8fe3a0;--prim:#e1262d}
+#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+#rbApp .s4hh-sh.s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink)}
+#rbApp .s4hh-sh.s4hs-sh .gp.one .sl [aria-selected="true"]{border-color:var(--sel);color:var(--sel);background:#1d2027}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl small{color:#a3a6ad}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-owned small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped small,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-on small{color:var(--own)}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel.hs-buy small{color:var(--sel)}
+/* Home Prestige: rank line + thin bar under the home's name */
+#rbApp .s4hh-strip .pr .pz{color:#EBD3A3}
+#rbApp .s4hh-strip .pr .pzb{display:block;width:min(160px,100%);height:3px;margin-top:5px;border-radius:2px;background:#3b3f49;box-shadow:0 0 0 1px #4a4e59 inset;overflow:hidden}
+#rbApp .s4hh-strip .pr .pzb u{display:block;height:100%;background:#EBD3A3;border-radius:2px}
+
+/* ChatGPT custC pass (8 Dec): selected category tab stays gold in every state; right-edge fade on the category tabs; prestige points to next rank */
+#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:hover,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:active,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:focus,#rbApp .s4hh-sh.s4hs-sh .gp button[aria-selected="true"]:focus-visible,
+#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"],#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:hover,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:active,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:focus,#rbApp .s4hh-sh.s4hs-sh .nhg button[aria-selected="true"]:focus-visible{background:var(--sel)!important;border-color:var(--sel)!important;color:var(--sel-ink)!important}
+#rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%)}
+
+/* ChatGPT custC 8.3 (8 Dec): selection is white (gold stays on prestige), equipped tiles green, Ceiling light scroll cue, Spendable readable */
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped:not(.sel){border-color:#8fe3a0;box-shadow:inset 0 0 0 1px #8fe3a0}
+#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped .tg,#rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.hs-equipped small{color:#8fe3a0!important}
+#rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent 100%);padding-right:48px;scroll-padding-right:48px}
+#rbApp .s4hh-sh.s4hs-sh button[data-gp]{white-space:nowrap;letter-spacing:.02em;font-size:15px;padding-left:8px;padding-right:8px}
+#rbApp .s4hh-sh.s4hs-sh .gp[role="tablist"]:not(.nhs){-webkit-mask-image:none;mask-image:none;padding-right:0}
+#rbApp.s4h .s4h-sp b{font-size:30px!important;color:#fff!important}
 /* exp-p2-money (8 Dec, ChatGPT P2): the budget bar says what it measures. Green when the bank covers the next entry, red when it does not. */
 #rbApp .s4h-afl{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#b4b7bf}
 #rbApp .s4h-aff .s4h-affb i{background:#3fb96e!important}
 #rbApp .s4h-aff.short .s4h-affb i{background:var(--tk-red,#e0222b)!important}
+/* exp-s4-custC (8 Dec, Quality nits): the last category label (Ceiling light) sits clear of the fade even when the row barely fits; landscape heart-rate chip keeps its whole note (Settled) by dropping the ECG trace before it clips the word. */
+#rbApp .s4hh-sh.s4hs-sh .gp.one,#rbApp .s4hh-sh.s4hs-sh .nhg{padding-right:56px!important;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:520px){body.lk-match .hr canvas{display:none!important}body.lk-match .hr small{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
 </style>
