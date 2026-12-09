@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796842253990";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796844998435";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.42';
+window.TOPS_VER='6.43';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -31626,7 +31626,7 @@ body.s4m #s4bug{display:block}
     const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
     const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
     let ft;
-    if (S.bull) ft = `<div class="bft"><span class="bwho">Bull up<small>Closest to the bull throws first</small></span></div>`;
+    if (S.bull) ft = S.bull.me == null ? `<div class="bft"><span class="bwho">Throw one dart at the bull<small>Closest throws first</small></span></div>` : `<div class="bft"><span class="bwho">Bull up<small>${S.bull.op == null ? 'Opponent throwing' : 'Closest throws first'}</small></span></div>`;   /* 10 Dec (friction 6): say the action, not only the rule */
     else if (mine) {
       const s = me.score, opened = !(S.din && !me.opened);
       const rt = opened && s <= 170 && left ? ((S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null)) : null;
@@ -31673,6 +31673,8 @@ body.s4m #s4bug{display:block}
   window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
+  /* bull up: the footer follows the bull darts (Quality hold: it stayed on 'Throw one dart' after yours landed). Neither bull dart goes through updateUI, so redraw after each. */
+  if (typeof bullLand === 'function') { const _bl = bullLand; bullLand = function () { const r = _bl.apply(this, arguments); try { render(); } catch (e) {} return r; }; }
   window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
 })();
 </script>
@@ -33309,7 +33311,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
 
   window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape, exhShape };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <style>/* S4 first run: the welcome for a new player, the creator's step chip (the street's styles live in tc/s4first.js, inside its shadow root) */
 .s3-wel.s4w.s4fr-wel .s3-welart{background-position:center 40%!important}
 .s3-wel.s4w.s4fr-wel h2{font-size:56px!important;margin:12px 0 14px!important}
@@ -33660,7 +33662,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
 
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <style>/* House hub slot renderer + Customise/Renovation sheet (tc/s4homeslots.js). All layer boxes are % of the plate. */
 #rbApp .s4hs-lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #rbApp .s4hs-it{position:absolute;display:block;box-sizing:border-box}
@@ -41290,7 +41292,19 @@ body:has(.s4sp-sheet) .s4sp-note{display:none}.s4sp-sheet{outline:0}
   Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? cnt(s.bw) : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
 </script>
-<style>/* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
+<style>/* TOPS DESIGN TOKENS (10 Dec, ChatGPT art-director review). One place for the system. Nothing reads these yet: later branches move each screen onto them (hud, empty-feel, buttons, type, motion), so this block changes no pixel.
+   Colour roles: red = primary action and the active rule; ivory = primary text and the active score; gold = prestige and milestones only; green = earnings and positive movement only. */
+:root{
+  --tp-red:#e2232a;--tp-ivory:#f1ece2;--tp-canvas:#101114;--tp-surface:#191a1e;--tp-border:#2b2d32;--tp-muted:#a3a5ab;--tp-gold:#f2c14e;--tp-green:#44c878;
+  --tp-s1:4px;--tp-s2:8px;--tp-s3:16px;--tp-s4:24px;       /* 4px base: related 8, gutter 16, section 24 */
+  --tp-gutter:16px;--tp-related:8px;--tp-section:24px;
+  --tp-btn-primary:56px;--tp-btn-secondary:44px;--tp-r-btn:8px;--tp-r-card:10px;--tp-pad-card:16px;--tp-line:1px;
+  --tp-font-display:'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;   /* event titles, player names, big scores, primary buttons only */
+  --tp-font-ui:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;               /* everything functional */
+  --tp-ls-caps:1px;                                                              /* max tracking on small caps */
+  --tp-press-ms:80ms;--tp-tab-ms:160ms;--tp-sheet-ms:240ms;--tp-pop-ms:180ms;--tp-turn-ms:200ms;--tp-press-scale:.98;
+}
+/* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
    selected or achievement only, standard buttons are flat (no glow, bevel or gradient), radius 8, 44px minimum touch. Cinematic stays in the art. */
 :root{--bt-red:#e2232a;--bt-red-d:#bd1920;--bt-gold:#f2c14e;--bt-surf:#17181c;--bt-surf-p:#292b30;--bt-line:#484a50;--bt-card:#34363c;--bt-t1:#f4f4f5;--bt-t2:#b9bbc2;--bt-t3:#92959e}
 /* title */
@@ -41662,4 +41676,6 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 @media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
 /* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
 @media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
+/* 10 Dec (ChatGPT art-director review): the first-throw caption sat on the HR / target chip row at the foot of the board. It rides 8px clear above that row now. */
+#s4Ft .pk{top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 88px)!important}
 </style>
