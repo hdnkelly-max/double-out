@@ -384,3 +384,5 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 @media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
 /* 10 Dec (ChatGPT art-director review): the first-throw caption sat on the HR / target chip row at the foot of the board. It rides 8px clear above that row now. */
 #s4Ft .pk{top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 88px)!important}
+/* 10 Dec (ChatGPT P2): "Opponent / Partner throwing" pad text was .55 and lost to the room props. 88% ivory on a quiet plate; still not a button (no border, no hit state). */
+body.lk-match .pa.opp #paLabel,body.lk-match .pa.off #paLabel{opacity:.88!important;color:#f1ece2!important;background:rgba(16,17,20,.6)!important;border-color:transparent!important}
