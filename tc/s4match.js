@@ -58,7 +58,11 @@
   startTurn = function () {
     try { if (S && S.s4 && S.s4.pair && S.cur === 1 && !S.done) { const i = ((S.oppVisit || 0) + 1) % 2 === 1 ? 0 : 1, p1 = S.p[1], P = S.s4.pair;
       p1.name = P.names[i]; p1.look = P.looks[i] || p1.look; p1.sigma = P.sig[i]; P.on = i; } } catch (x) {}
-    const r = _st.apply(this, arguments); emit(); return r; };
+    const r = _st.apply(this, arguments);
+    /* pairs (Gene, 9 Dec: 'my turn is automatically thrown'): when your partner's visit starts, say so on screen, once per visit */
+    try { if (S && S.pairs && S.mateTurn && !S.done && S.p[0] && S.p[0].mate) { const snap = S, mt = String(S.p[0].mate.name || 'Partner').split(' ')[0];
+      setTimeout(() => { if (S === snap && !S.done && S.mateTurn) { const nm = mt.toUpperCase().replace(/[<>&]/g, ''); if (window.LOOK && LOOK.band) LOOK.band('<em>Pairs night</em><b>' + nm + "'S VISIT</b><small>throwing for your team</small>", 'lk-mate', 1500); else flash(mt + "'s visit", 'gold', 'throwing for your team'); } }, 120); } } catch (x) {}
+    emit(); return r; };
 
   // sets on top of the game's legs
   const _el = endLeg;
