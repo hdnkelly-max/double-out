@@ -11,8 +11,8 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
  await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;});await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());
  await p.goto(`http://localhost:${port}/index.html?s3=1&s4=1`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady()&&window.TOPS_DBG&&TOPS_DBG.trOppKey,null,{timeout:240000});
  const r=await p.evaluate(async()=>{const F=['taroha','tpriya'],M=['tmatt','ttane','tgraham'],out={women:[],men:[],flag:[],fig:null};
-  for(const n of ['Shazza','Bev','Kiri','Mere','Tash','Jess','Sharon','Tina','Deb','Marg','Liz','Megan'])for(const look of [null,{},{style:'x'}]){const k=TOPS_DBG.trOppKey(look,n);if(!F.includes(k))out.women.push([n,k]);}
-  for(const n of ['Tama','Deano Marsh','Jonno','Mo Rangi','Gaz','Kev Marsh'])for(const look of [null,{}]){const k=TOPS_DBG.trOppKey(look,n);if(!M.includes(k))out.men.push([n,k]);}
+  for(const n of ['Shazza','Bev','Kiri','Mere','Tash','Jess','Sharon','Tina','Deb','Marg','Liz','Megan','Shazza Bell','Debbie','Tasha'])for(const look of [null,{},{style:'x'}]){const k=TOPS_DBG.trOppKey(look,n);if(!F.includes(k))out.women.push([n,k]);}
+  for(const n of ['Tama','Deano Marsh','Jonno','Mo Rangi','Gaz','Kev Marsh','Kimball','Jesse James','Marcus','Debo','Meredith Smith','Tashi'])for(const look of [null,{}]){const k=TOPS_DBG.trOppKey(look,n);if(!M.includes(k))out.men.push([n,k]);}
   if(!F.includes(TOPS_DBG.trOppKey({sex:'f'},'Tama')))out.flag.push('sex f on a men\'s name');if(!M.includes(TOPS_DBG.trOppKey({sex:'m'},'Shazza')))out.flag.push('sex m on Shazza');
   for(const me of ['tmatt','taroha','tpriya','tgraham','ttane','hayden']){save.vlook=Object.assign({},save.vlook||{},{me});if(!F.includes(TOPS_DBG.trOppKey({},'Shazza')))out.women.push(['Shazza with pick '+me,TOPS_DBG.trOppKey({},'Shazza')]);}
   const k=TOPS_DBG.trOppKey(typeof lookFor==='function'?lookFor('Shazza'):{},'Shazza');out.fig=k;return out;});
