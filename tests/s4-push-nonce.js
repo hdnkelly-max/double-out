@@ -93,6 +93,21 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const kept9 = (r9.data.shopBought || []).includes('od_old_device') || c9.slice(cf9).some(c => (c.data.shopBought || []).includes('od_old_device'));
     ok(kept9, '9 the old client\'s edit is never lost (on the server or kept as a conflict copy)', { srv: (r9.data.shopBought || []).slice(-3), cf: c9.length - cf9 });
     ok(c9.length > cf9, '9 a carried-over pn is still a real second-device conflict', c9.length - cf9);
+
+    // 10: the server side, straight through the RPC (no browser): an OLD client sends no pn at all
+    {
+      const r = await H.row(U.u1), body = Object.assign({}, r.data, { shopBought: (r.data.shopBought || []).concat('old_nopn'), base: r.sv, owner: U.u1 }); delete body.pn;
+      const a1 = await H.as(U.u1, 'rpc', 'tops_save4_put', { p_data: body }), r1 = await H.row(U.u1);
+      ok(a1 && a1.ok === true && r1.sv === r.sv + 1 && (r1.data.shopBought || []).includes('old_nopn') && !('pn' in r1.data), '10 a save with no pn lands through the same RPC, one version up, no pn stored', { a1, sv: [r.sv, r1.sv] });
+      // 11: the same push sent twice (a retry after a lost reply): the version moves once, the second answer is stale with the stored save
+      const a2 = await H.as(U.u1, 'rpc', 'tops_save4_put', { p_data: body }), r2 = await H.row(U.u1);
+      ok(a2 && a2.ok === false && a2.err === 'stale' && r2.sv === r1.sv && (r2.data.shopBought || []).filter(x => x === 'old_nopn').length === 1, '11 a duplicate push does not bump the version twice and does not write twice', { a2: a2 && a2.err, sv: [r1.sv, r2.sv] });
+      // 12: a new client's pn rides in the row; the RPC keeps it, an old client's save of that row loses nothing (the row only gains/keeps keys)
+      const body3 = Object.assign({}, r2.data, { pn: 'abc123', base: r2.sv, owner: U.u1 }); const a3 = await H.as(U.u1, 'rpc', 'tops_save4_put', { p_data: body3 }), r3 = await H.row(U.u1);
+      ok(a3 && a3.ok === true && r3.data.pn === 'abc123', '12 the server stores pn with the save and changes nothing else', { a3, pn: r3.data.pn });
+      const keys2 = Object.keys(r2.data).filter(k => !['sv'].includes(k)), lost = keys2.filter(k => !(k in r3.data));
+      ok(lost.length === 0, '12 no field of the old row is missing after a save carrying pn', lost);
+    }
   } catch (e) { return H.crash(e); }
   return H.done('a lost reply followed by more edits on the same device counts as our own save (no conflict copy, no "other device was ahead"); offline replays land once; a real second device is still a conflict');
 })();

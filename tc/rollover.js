@@ -278,6 +278,7 @@
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
+      if (r.err === 'stale' && r.data && ownPn(uid, gen, r.data.pn) && !sentSave(uid, gen, r.data)) ev('s4_pn_carried', {});   // our mark on a save we did not send (another build carried it): a real conflict, logged without any save contents
       if (r.err === 'stale' && r.data && ownPn(uid, gen, r.data.pn) && sentSave(uid, gen, r.data) && svOf(r.sv) != null && svOf(snap.base) != null && svOf(r.sv) > svOf(snap.base)) {   // our own earlier push is the newest save on the server (its ok was lost) and this device has moved on since: that save is the base now, the newer edits go next
         setConf(r.data, r.sv); save.base = num(r.sv); save.sv = num(r.sv); save.unsent = true; st.again = true; writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', {}); return { ok: true, sv: r.sv, lost: true, ahead: true }; }
       if (r.ok && svOf(r.sv) == null) { ev('s4_save_err', { err: 'bad version' }); return { ok: false, err: 'bad version' }; }   // an ok we can't place: nothing is marked saved
