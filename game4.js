@@ -803,10 +803,17 @@ function trKitTint(fig,ck,hex){try{if(!/^#[0-9a-f]{6}$/i.test(hex||''))return fa
   if(!tex){const img=mt.map.image,W=img&&(img.width||img.naturalWidth),H=img&&(img.height||img.naturalHeight);if(!W||!H)return;
    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(img,0,0);const mk=document.createElement('canvas');mk.width=W;mk.height=H;const mx=mk.getContext('2d');mx.fillStyle='#fff';mx.strokeStyle='#fff';mx.lineWidth=2;
    const vi=k=>ix?ix.getX(k):k;let n=0;
-   for(let k=gr.start;k+2<gr.start+gr.count;k+=3){const a=vi(k),b=vi(k+1),c=vi(k+2),names=[dom(a),dom(b),dom(c)];let shirt=0;
-    names.forEach((q,j)=>{if(/^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(q))shirt++;else if(/^(Left|Right)Arm$/.test(q)){const A=byName(q),F=byName(q.replace('Arm','ForeArm'));if(A&&F){const v=[a,b,c][j];P.fromBufferAttribute(pos,v).applyMatrix4(bm);const d=F.clone().sub(A),t=P.clone().sub(A).dot(d)/Math.max(1e-9,d.lengthSq());if(t<.5)shirt++;}}});
-    if(shirt>=2){mx.beginPath();mx.moveTo(uv.getX(a)*W,uv.getY(a)*H);mx.lineTo(uv.getX(b)*W,uv.getY(b)*H);mx.lineTo(uv.getX(c)*W,uv.getY(c)*H);mx.closePath();mx.fill();mx.stroke();n++;}}
-   if(!n)return;const od=cx.getImageData(0,0,W,H),md=mx.getImageData(0,0,W,H).data,d=od.data,tc=[parseInt(hx.slice(1,3),16),parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16)];
+   /* per-pixel shirt field: each vertex gets a signed value (torso +, legs/head/hands -, hips and arms graded by height / distance along the arm); it is interpolated across every triangle so the hem and cuff edges are smooth lines, not triangle teeth */
+   const hp=byName('Hips'),hd=byName('Head'),UU=hp&&hd?Math.max(1e-6,Math.abs(hd.y-hp.y)):1,HEM=(hp?hp.y:0)+(window.TOPS_KIT_HEM!=null?+window.TOPS_KIT_HEM:-.1)*UU;
+   const fcache=new Map(),fv=v=>{let r=fcache.get(v);if(r!==undefined)return r;const q=dom(v);if(/^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(q))r=.5;else if(q==='Hips'){P.fromBufferAttribute(pos,v).applyMatrix4(bm);r=Math.max(-.5,Math.min(.5,(P.y-HEM)/UU));}else if(/^(Left|Right)Arm$/.test(q)){const A=byName(q),F=byName(q.replace('Arm','ForeArm'));if(A&&F){P.fromBufferAttribute(pos,v).applyMatrix4(bm);const dd=F.clone().sub(A),t=P.clone().sub(A).dot(dd)/Math.max(1e-9,dd.lengthSq());r=Math.max(-.5,Math.min(.5,(.5-t)*.6));}else r=-.5;}else r=-.5;fcache.set(v,r);return r;};
+   const mkf=new Float32Array(W*H),EW=.03;
+   for(let k=gr.start;k+2<gr.start+gr.count;k+=3){const a=vi(k),b=vi(k+1),c=vi(k+2),va=fv(a),vb=fv(b),vc=fv(c);if(va<=-.5&&vb<=-.5&&vc<=-.5)continue;
+    const ax=uv.getX(a)*W,ay=uv.getY(a)*H,bx=uv.getX(b)*W,by=uv.getY(b)*H,cx2=uv.getX(c)*W,cy=uv.getY(c)*H,den=(by-cy)*(ax-cx2)+(cx2-bx)*(ay-cy);if(Math.abs(den)<1e-9)continue;
+    const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx2)-1)),x1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx2)+1)),y0=Math.max(0,Math.floor(Math.min(ay,by,cy)-1)),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)+1));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,l1=((by-cy)*(px-cx2)+(cx2-bx)*(py-cy))/den,l2=((cy-ay)*(px-cx2)+(ax-cx2)*(py-cy))/den,l3=1-l1-l2,e=-.04;if(l1<e||l2<e||l3<e)continue;const val=l1*va+l2*vb+l3*vc,m=Math.max(0,Math.min(1,val/EW*.5+.5));if(m>mkf[y*W+x]){mkf[y*W+x]=m;}}
+    n++;}
+   const mdA=new Uint8ClampedArray(W*H*4);for(let q=0;q<W*H;q++)mdA[q*4]=mkf[q]*255;
+   if(!n)return;const od=cx.getImageData(0,0,W,H),md=mdA,d=od.data,tc=[parseInt(hx.slice(1,3),16),parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16)];
    const ls=[];for(let q=0;q<d.length;q+=16){if(md[q]>200)ls.push(.299*d[q]+.587*d[q+1]+.114*d[q+2]);}ls.sort((x,y)=>x-y);const p95=Math.max(24,ls[Math.floor(ls.length*.95)]||24);let cover=0;const sum=[0,0,0];
    for(let q=0;q<d.length;q+=4){const al=md[q]/255;if(al<=0)continue;const lm=Math.min(1,(.299*d[q]+.587*d[q+1]+.114*d[q+2])/p95),f=.62+.55*lm;for(let j=0;j<3;j++){const tv=Math.min(255,tc[j]*f);d[q+j]=d[q+j]+(tv-d[q+j])*al;}if(al>.5){cover++;sum[0]+=d[q];sum[1]+=d[q+1];sum[2]+=d[q+2];}}
    cx.putImageData(od,0,0);tex=new T.CanvasTexture(cv);tex.flipY=mt.map.flipY;if(mt.map.colorSpace!==undefined)tex.colorSpace=mt.map.colorSpace;else if(mt.map.encoding!==undefined)tex.encoding=mt.map.encoding;tex.wrapS=mt.map.wrapS;tex.wrapT=mt.map.wrapT;tex.anisotropy=mt.map.anisotropy||1;tex.needsUpdate=true;
