@@ -8,3 +8,6 @@ Scene probe (current): pub spots about f3c17c (about 3700K) at x +2.3, y 3.1 (ri
 2. Match characters not lit like the room: key colour 3800K to 4200K (about ffd2a4 to ffdcb4, today fee2c4 is close), key from the same side as the pub spots (right, front, above), key intensity about 0.8 of today (x 0.84 in my test), rim kept warm (ffc080) from behind, keep hemisphere fill. Same shadow rule as the hub.
 3. Skin roughness clamp 0.65 to 0.80 on head, neck, arms and hands. The hub character's forearm and hand look washed yellow-green: check the skin material (likely over-bright warm light on a low-roughness skin).
 4. Creator: exposure down about 15 percent (face 192 to 176 of 255), see CREATOR_HERO.md on dir-portrait-rig.
+
+## STATUS: AFTER IS A MOCK, UNVERIFIED
+hub_lighting_before_after.png AFTER is a composite (contact shadow and warm grade drawn in PIL), not an in-game render. Engine to verify in game.
