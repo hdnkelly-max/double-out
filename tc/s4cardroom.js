@@ -39,6 +39,7 @@
     #rbApp .s4cr-zm b{font:800 20px/1.15 inherit;text-align:center;letter-spacing:.02em}#rbApp .s4cr-zm em{font:800 12px/1 inherit;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--rc,#a3a6ad)}
     #rbApp .s4cr-zm button{min-height:44px;padding:0 22px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#f1f2f4;font:700 14px/1 inherit}
     #rbApp .s4cr-ce{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+    #rbApp .s4cr-ce:empty::before{content:"";height:var(--ch,88%);aspect-ratio:.72;display:block;border-radius:2px;box-sizing:border-box;background:linear-gradient(180deg,#25272d,#1b1c21);box-shadow:inset 0 0 0 1px rgba(241,236,226,.14),inset 0 2px 6px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5)}
     #rbApp .s4cr-c{height:var(--ch,88%);aspect-ratio:.72;display:block;border-radius:2px;background:#2a2c33 center/cover;box-shadow:0 1px 3px rgba(0,0,0,.6);box-sizing:border-box}
     #rbApp .s4cr-c[data-r="uncommon"]{box-shadow:0 0 0 1px #6fae8a,0 1px 3px rgba(0,0,0,.6)}#rbApp .s4cr-c[data-r="rare"]{box-shadow:0 0 0 1px #b9b4d8,0 1px 3px rgba(0,0,0,.6)}
     #rbApp .s4cr-c[data-r="epic"],#rbApp .s4cr-c[data-r="legendary"]{box-shadow:0 0 0 1px #e9c46a,0 1px 4px rgba(0,0,0,.65)}
