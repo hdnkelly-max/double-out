@@ -82,6 +82,17 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await A.evaluate(() => { clearTimeout(NET.pushT); TOPS_S4SAVE.invalidate(); }); await H.signIn(A, U.u1); await H.settle(A);
     const r8 = await H.row(U.u1), c8 = await H.conflicts(U.u1), l8 = await A.evaluate(() => ({ b: save.shopBought || [], un: TOPS_S4SAVE.state().unsent }));
     ok((r8.data.shopBought || []).filter(x => x === 'so_one').length === 1 && ((r8.data.shopBought || []).includes('so_two') || c8.some(c => (c.data.shopBought || []).includes('so_two')) || l8.b.includes('so_two')), '8 after sign-out and back in nothing is lost, the landed purchase is there once', { srv: (r8.data.shopBought || []).slice(-3), l8 });
+
+    // 9: an OLD client (no nonce code) pulled the row and saved it back: it carries A's pn forward with its own edit. A's stale retry must NOT take that save for its own.
+    await push(A); await H.settle(A); const cf9 = (await H.conflicts(U.u1)).length;
+    await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'od_a1', 3); await push(A); await A.waitForTimeout(600);
+    const rr = await H.row(U.u1);   // A's save is on the server, carrying A's pn
+    await H.as(U.u1, 'rpc', 'tops_save4_put', { p_data: Object.assign({}, rr.data, { shopBought: (rr.data.shopBought || []).concat('od_old_device'), base: rr.sv, owner: U.u1 }) });   // what an old client sends: the pulled save + its edit, pn carried
+    await buy(A, 'od_a2', 3); await push(A); await H.settle(A); await push(A); await H.settle(A);
+    const r9 = await H.row(U.u1), c9 = await H.conflicts(U.u1);
+    const kept9 = (r9.data.shopBought || []).includes('od_old_device') || c9.slice(cf9).some(c => (c.data.shopBought || []).includes('od_old_device'));
+    ok(kept9, '9 the old client\'s edit is never lost (on the server or kept as a conflict copy)', { srv: (r9.data.shopBought || []).slice(-3), cf: c9.length - cf9 });
+    ok(c9.length > cf9, '9 a carried-over pn is still a real second-device conflict', c9.length - cf9);
   } catch (e) { return H.crash(e); }
   return H.done('a lost reply followed by more edits on the same device counts as our own save (no conflict copy, no "other device was ahead"); offline replays land once; a real second device is still a conflict');
 })();
