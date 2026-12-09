@@ -234,6 +234,18 @@
     const p = c.partner; if (p && p.id !== id && c.week < p.until) return { ok: false, why: 'You can swap partners when the league season ends (week ' + p.until + ')' };
     c.partner = { id, since: c.week, until: p && p.id === id && c.week < p.until ? p.until : seasonEnd(c.week) }; return { ok: true, partner: Object.assign({}, x), until: c.partner.until }; }
 
+  /* ---------- Kauri Arms partner picker: DATA for Experience's sheet (doc 150, Producer 10 Dec: optional, strength in WORDS not numbers) ----------
+     partnerCards(c) -> { title, sub, cards: [...], current, chosen, locked, lockedUntil, lockNote }. No numbers ever leave here (avg/spread stay internal), so no number reads as a
+     stat to chase; the words come from the fixed style table, never the player. pickPartner(c, id) -> { ok, toast | why }. Nothing here draws, stores a default, or locks until the player picks. */
+  const scoreWord = a => a >= 58 ? 'Strong scorer' : a >= 55 ? 'Solid scorer' : 'Slower scorer', steadyWord = sp => sp === 'low' ? 'Very steady' : sp === 'high' ? 'Streaky' : 'Steady';
+  const nick = n => { const m = /'([^']+)'/.exec(n || ''); return m ? m[1] : ''; };
+  function partnerCards(c) { const o = partnerOptions(c), pf = partnerFor(c);
+    return { title: 'Pick your partner', sub: 'You take turns throwing and share one score. Your pick stays for the ' + SEASON_WEEKS + ' week league season.',
+      cards: PARTNERS.map(x => ({ id: x.id, name: x.name, first: firstName(x.name), nick: nick(x.name), style: x.style, strength: scoreWord(x.avg), consistency: steadyWord(x.spread), line: x.line, rivalMate: !!x.rivalMate,
+        chosen: o.current === x.id, playing: pf.partner.id === x.id, isDefault: !pf.chosen && x.id === PARTNERS[0].id, canPick: !o.locked || o.current === x.id })),
+      current: pf.partner.id, chosen: o.current, locked: o.locked, lockedUntil: o.swapFrom, lockNote: o.locked ? 'Locked until week ' + o.swapFrom + '.' : null }; }
+  function pickPartner(c, id) { const r = choosePartner(c, id); return r.ok ? { ok: true, partner: r.partner.id, until: r.until, toast: firstName(r.partner.name) + ' is your partner until week ' + r.until + '.' } : { ok: false, why: r.why }; }
+
   /* ---------- Views for Experience's match scoreboards (exp-s4-menus wip/s4/scoreboards: pairs, sets & legs, killer, cricket, group) ----------
      Plain data in the shape each mock card draws; no layout here. strip = the top bar; flag = the one big call-out (BUST, leg/set/match dart,
      killer, out); foot = the darts of the visit in progress or the last visit. Checkout routes stay with the game's own picker (route: null). */
@@ -270,6 +282,6 @@
     return { format: 'group', strip: { title: o.title || 'Group', sub: 'Top ' + g.spec.advance + ' go through' }, done, round: Math.min(g.round + 1, g.rounds.length),
       rows: t.map(r => ({ pos: r.pos, name: r.name, p: r.p, w: r.w, l: r.l, diff: (r.diff > 0 ? '+' : '') + r.diff, pts: r.pts, through: r.through, cut: r.cut })), next: groupNext(g).map(x => x.names) }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, isPairs, partnerFor, pairsLine, isPairs, partnerFor, pairsLine, x01View, cricketView, killerView, groupView };
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, isPairs, partnerFor, pairsLine, partnerCards, pickPartner, isPairs, partnerFor, pairsLine, x01View, cricketView, killerView, groupView };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_FORMATS = API;   // the page: only with ?s4=1 (v09 sets the flag before this loads)
 })(this);
