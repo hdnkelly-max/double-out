@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796844998435";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796847244275";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -6854,7 +6854,7 @@ body.lk-phone.lk-match .pl.r{padding-right:15px}
 #title #tlAuth a{color:#C6F36B!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style>
 <style id="ah2-r6b">#title .tl-sec{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:flex-start;gap:4px}</style>
-<style id="s1-login">#btnGuest{display:none!important}</style>
+<style id="s1-login">#btnGuest{display:none!important}#btnRetry{display:block;box-sizing:border-box;width:100%;max-width:320px;align-self:center;height:44px;min-height:44px;padding:0 20px;margin-top:10px;border:0;border-radius:12px;background:#d7232d;color:#fff;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}#btnRetry:active{background:#b81c25}#btnRetry[hidden]{display:none!important}</style>
 <style id="callout-side">
 /* v0.22: per-dart chips and visit totals sit in the board's top-left corner, never over the aim point (Lee) */
 body.lk-match .mid.side{top:calc(var(--lk-hdr,40px) + 10px)!important;bottom:auto!important;left:10px!important;right:auto!important;width:auto!important;text-align:left!important}
@@ -9302,6 +9302,7 @@ else
       <button class="ghost wide" id="btnGuest" type="button" hidden>Play as guest</button>
       <p class="lgn-help">Season 1. Your career saves to the cloud.</p>
       <p class="lgn-status" id="loginStatus"></p>
+      <button class="lgn-retry" id="btnRetry" type="button" hidden>Try again</button>
     </div>
     <div class="tl-venue lgn-venue"><b>The Kauri Arms</b><small>Aotearoa New Zealand</small></div>
   </div>
@@ -13686,7 +13687,7 @@ function s3Creator(refresh){const sec=document.querySelector('#creator .cx-sec[d
  const cur={skin:hex(V3.skin??B.skin),hair:V3.hair||B.hair||'bald',hairC:hex(V3.hairC??B.hairC),face:V3.face||B.face||'clean',body:V3.body||B.body,shirt:hex(V3.shirt??B.shirt),acc:V3.acc.length||V3.accSet?V3.acc:[B.glasses&&'glasses',B.band&&'band',window.TOPS_V2FLAG&&B.cap&&'cap'].filter(Boolean)};
  const set=(k,v)=>{const o=s3vlook();o[k]=v;if(k==='hairC'&&o.faceC==null)o.faceC=v;o.at=Date.now();persist();refresh();};
  const seg=(lab,opts,val,fn,extra)=>`<div class="field"><span class="label">${lab}</span><div class="seg char-pick${extra||''}">`+opts.map(([v,t])=>`<button type="button" data-f="${fn}" data-v="${v}" aria-pressed="${Array.isArray(val)?val.includes(v):String(val)===String(v)}">${t}</button>`).join('')+'</div></div>';
- const sw=(lab,list,val,fn)=>`<div class="field"><span class="label">${lab}</span><div class="swatches">`+list.map(c=>`<button type="button" class="sw" data-f="${fn}" data-v="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${String(val).toLowerCase()===c.toLowerCase()}"></button>`).join('')+'</div></div>';
+ const sw=(lab,list,val,fn)=>{const L=String(val).toLowerCase();let near=list.find(c=>c.toLowerCase()===L);if(!near&&/^#[0-9a-f]{6}$/.test(L)&&list.length){const d=(a,b)=>{let t=0;for(let i=1;i<7;i+=2)t+=Math.pow(parseInt(a.substr(i,2),16)-parseInt(b.substr(i,2),16),2);return t;};near=list.reduce((m,c)=>/^#[0-9a-f]{6}$/i.test(c)&&d(L,c.toLowerCase())<d(L,String(m).toLowerCase())?c:m,list[0]);}return `<div class="field"><span class="label">${lab}</span><div class="swatches">`+list.map(c=>`<button type="button" class="sw" data-f="${fn}" data-v="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c===near}"></button>`).join('')+'</div></div>';};
  const bases=(window.TOPS_S3_BASES||[]);const O=window.TOPS_S3_OPTIONS||{};
  box.innerHTML=`<div class="field"><span class="label">Player</span><div class="s3c-bases">`+bases.map(b=>`<button type="button" class="s3c-base" data-f="base" data-v="${b.id}" aria-pressed="${b.id===V3.base}"><i data-pt="${b.id}"></i><b>${b.name}</b><small>${b.tag}</small></button>`).join('')+'</div></div>'
   +sw('Skin tone',O.skin||[],cur.skin,'skin')+seg('Build',S3C_BODY,cur.body,'body')+seg('Hair',S3C_HAIR,cur.hair,'hair',' wrap')+sw('Hair colour',O.hairC||[],cur.hairC,'hairC')
@@ -13918,7 +13919,7 @@ function feelPadWindow(){if(!PA)return;const w=perfectWin();const key=w.toFixed(
 function feelPadSet(st,label){if(st!=='pulling'&&PA.classList.contains('inwin'))PA.classList.remove('inwin');if(paState!==st){paState=st;PA.className='pa '+st+(PA.classList.contains('haswin')?' haswin':'');}if(PAL.textContent!==label)PAL.textContent=label;}
 function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=true;return;}if(PA.hidden)PA.hidden=false;if(S.bull&&S.bull.me!=null&&S.bull.op==null){feelPadSet('opp','Opponent throwing');return;}
  const me=S.p[S.cur];const opp=me.ai||S.mateTurn;
- if(opp)feelPadSet('opp','Opponent throwing');
+ if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
  else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
  else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:'Hold to pull');
@@ -14298,15 +14299,20 @@ async function renderRecords(){const host=$('mpRecords');if(!host)return;host.in
 // ===== NET: Google sign-in, cloud save, live online matches (Supabase) =====
 window.NET={sb:null,user:null,chan:null,room:null,seat:0,queue:[],seq:0,seen:{},loading:null,pushT:null,cloudAt:0};const NET=window.NET;
 function netLoad(){if(window.supabase&&window.supabase.createClient){if(!NET.sb)NET.sb=window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});return Promise.resolve(NET.sb);}
- if(NET.loading)return NET.loading;NET.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';s.onload=()=>{try{NET.sb=window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});res(NET.sb);}catch(e){rej(e);}};s.onerror=()=>rej(new Error('net load'));document.head.appendChild(s);});return NET.loading;}
+ if(NET.loading)return NET.loading;NET.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';s.onload=()=>{try{NET.sb=window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});res(NET.sb);}catch(e){rej(e);}};s.onerror=()=>{NET.loading=null;try{s.remove();}catch(e){}rej(new Error('net load'));};/* a failed load is asked for again next time (the login's Try again) */document.head.appendChild(s);});return NET.loading;}
 function netUserName(){const u=NET.user;if(!u)return '';const m=u.user_metadata||{};return (m.full_name||m.name||(u.email||'').split('@')[0]||'You').split(' ')[0];}
 // ----- login splash -----
-function showLogin(){const el=$('login');if(!el)return showTitle();el.hidden=false;$('title').hidden=true;$('loginBg').src='img/splash.jpg';$('loginBg').hidden=false;const st=$('loginStatus');st.textContent='';
+function showLogin(){const el=$('login');if(!el)return showTitle();el.hidden=false;$('title').hidden=true;$('loginBg').src='img/splash.jpg';$('loginBg').hidden=false;const st=$('loginStatus');st.textContent='';{const rb=$('btnRetry');if(rb)rb.hidden=true;}
  $('btnGoogle').onclick=async()=>{st.textContent='Opening Google…';try{const sb=await netLoad();save.authSeen=true;persist();const redirectTo=location.origin+location.pathname;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error;}catch(e){st.textContent='Sign-in didn’t work. Try again in a minute.';console.warn(e);}};
  $('btnGuest').onclick=()=>{save.authSeen=true;persist();el.hidden=true;showTitle();};}
 /* ENG-FLASH: TOPS_BOOTEND marks the screen the boot lands on (title after the cloud pull, or login): the loading screen is held until then (v16) */
 /* ENG-RIGCACHE (ChatGPT P1): a boot the loader gave up on (v16, 45 s, the player is on the offline login) is cancelled by bumping NET.bootGen:
    its late answers neither sign in, adopt a save nor change the screen. A sign-in the player starts afterwards is a new path (no generation). */
+/* ENG-RETRY: "Can't reach the server" gets a Try again. One run at a time (NET.retrying): a double tap is one netBoot, the button is off while it runs. */
+function loginRetry(on){const b=$('btnRetry');if(!b)return;b.hidden=!on;b.disabled=!!NET.retrying;b.textContent=NET.retrying?'Trying…':'Try again';
+ if(!b.__w){b.__w=1;b.onclick=async()=>{if(NET.retrying)return;NET.retrying=true;b.disabled=true;b.textContent='Trying…';const st=$('loginStatus');if(st)st.textContent='Trying again…';
+  try{await netBoot();}catch(e){}finally{NET.retrying=false;b.disabled=false;b.textContent='Try again';}};}}
+window.TOPS_LOGIN_RETRY=loginRetry;
 async function netBoot(){const hashAuth=/access_token=|refresh_token=|code=/.test(location.hash+location.search);const g=NET.bootGen=(NET.bootGen||0)+1;
  /* 5 Dec (doc 105): a boot the loader covered at 45 s (v16) is no longer cancelled. Its late answer still counts while the player is where the boot would have
     put them (the login screen, no game screen opened): a late session signs in, and the sign-in listener is always registered. Once the player has moved on
@@ -14315,7 +14321,7 @@ async function netBoot(){const hashAuth=/access_token=|refresh_token=|code=/.tes
  try{const sb=await netLoad();const {data}=await sb.auth.getSession();if(NET.bootGen!==g)return;
   if(data&&data.session&&!moved()){await netSignedIn(data.session.user,g);if(NET.bootGen!==g)return;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();if(hashAuth)history.replaceState(null,'',location.pathname);}else{if(!moved())showLogin();window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}
   /* DQ R2: supabase-js fires SIGNED_IN on every return to the app; a player who moved on as a guest (hub, match) is not signed in behind their back and the device save is kept. Signing in from the login screen still works. */try{NET.authSub&&NET.authSub.unsubscribe&&NET.authSub.unsubscribe();}catch(e){}/* ChatGPT 6 Dec P2: 'Try again' re-runs netBoot; one listener at a time */const sub=sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_IN'&&sess&&(!NET.user||NET.user.id!==sess.user.id)&&!(!NET.user&&NET.playerOn()))netSignedIn(sess.user);if(ev==='SIGNED_OUT'){/* ChatGPT 6 Dec P1: a sign-out supersedes a sign-in still reading the cloud (Season 4 save layer, tc/rollover.js) */try{window.TOPS_S4SAVE&&TOPS_S4SAVE.invalidate&&TOPS_S4SAVE.invalidate();}catch(e){}NET.user=null;save.cloudUser=null;persist();showLogin();}});try{NET.authSub=sub&&sub.data&&sub.data.subscription;}catch(e){}
- }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
+ }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';loginRetry(true);}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
 async function netSignedIn(user,g){const stale=()=>g!=null&&(NET.bootGen!==g||!!(NET.bootMoved&&NET.bootMoved()));/* doc 105: a boot answer that comes after the player moved on (hub, match) adopts nothing */if(stale())return;NET.user=user;save.cloudUser={id:user.id,name:netUserName()};persist();const el=$('login');if(el)el.hidden=true;
  // pull cloud save
  try{const sb=NET.sb;const {data,error}=await sb.from(TOPS_SAVE_NS.table).select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;
@@ -15921,7 +15927,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.43';
+window.TOPS_VER='6.44';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -28851,7 +28857,7 @@ if(flag&&Date.now()-flag.t<120000){
    if(!end&&el>15000&&!slow){slow=1;try{TOPS_LOAD.set(0,'Slow connection · still loading…');}catch(e){}try{window.TOPS_LOG&&TOPS_LOG.log('boot_slow',{ms:el,rig:!!rig});}catch(e){}}
    if(!end&&el>45000){clearInterval(tick);window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
     window.TOPS_BOOT_COVERED=1;/* 5 Dec (doc 105): the boot is NOT cancelled any more (it used to bump NET.bootGen here, which dropped a late session and the sign-in listener); netBoot itself ignores a late answer once the player has moved on */
-    try{showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';}catch(e){}lift();return;}
+    try{showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';window.TOPS_LOGIN_RETRY&&TOPS_LOGIN_RETRY(true);}catch(e){}lift();return;}
    if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
 }
 })();
@@ -33528,7 +33534,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
   const FT = { el: null, n: -1, faded: {} };
   const PIC = { hand: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 013 0V12m0-1.5v-5a1.5 1.5 0 013 0V12m0-4.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4.6 14a1.5 1.5 0 012.5-1.7L8 13.5"/></svg>',
     board: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#141518" stroke="#f4f1ea" stroke-width="1.5"/><circle cx="20" cy="20" r="15" fill="#e9e4d6"/><path d="M20 20 L17.2 5.3 A15 15 0 0 1 22.8 5.3 Z" fill="#141518"/><path d="M17.6 7.9 A12.2 12.2 0 0 1 22.4 7.9 L21.9 10.4 A9.6 9.6 0 0 0 18.1 10.4 Z" fill="#e1262d"/><circle cx="20" cy="20" r="2.6" fill="#2a9d55"/><circle cx="20" cy="20" r="1.1" fill="#e1262d"/><path d="M20 26v-7M17.5 21.5 20 19l2.5 2.5" stroke="#e1262d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>' };
-  function ftOn() { try { return typeof S !== 'undefined' && S && !S.done && !S.online && !S.practice && S.view === 0 && S.cur === 0 && !S.busy && document.body.classList.contains('lk-match'); } catch (e) { return false; } }
+  function ftOn() { try { return typeof S !== 'undefined' && S && !S.done && !S.online && !S.practice && S.view === 0 && S.cur === 0 && !S.busy && !S.mateTurn && document.body.classList.contains('lk-match'); } catch (e) { return false; } }
   /* 8 Dec (ChatGPT 8.2): one compact two-line prompt at a time, on the bottom edge of the board pane (above the HR / score chips, clear of the player's hair, torso and the dock). Aim first, then the pull-back; each goes away after it has been done correctly 3 times (a drag on the board; a hold on the player that ends in a throw), not after 30 throws. */
   const FTK = { aim: 'tops_ft_aim', pull: 'tops_ft_pull' }, ftN = k => { try { return +localStorage.getItem(FTK[k]) || 0; } catch (e) { return 0; } }, ftInc = k => { try { localStorage.setItem(FTK[k], String(ftN(k) + 1)); } catch (e) {} };
   const ftPhase = () => ftN('aim') < 3 ? 'aim' : ftN('pull') < 3 ? 'pull' : 'done';
@@ -41678,4 +41684,9 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 @media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
 /* 10 Dec (ChatGPT art-director review): the first-throw caption sat on the HR / target chip row at the foot of the board. It rides 8px clear above that row now. */
 #s4Ft .pk{top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 88px)!important}
+/* 10 Dec (ChatGPT): the login lockup rides about 88px higher so it sits in the scene, not on the thumb edge and the home bar. */
+#login.s4r.s4p-lgn .lgn-wrap{bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+@media (max-height:760px){#login.s4r.s4p-lgn .lgn-wrap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
+/* 10 Dec (ChatGPT): selected creator swatch (skin tone, hair, shirt) = 2px ivory outline, 3px offset, no gold ring. */
+#creator.s4cr .swatches .sw[aria-pressed="true"]{outline:2px solid #f1ece2!important;outline-offset:3px!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}
 </style>
