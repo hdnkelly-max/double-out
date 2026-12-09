@@ -86,6 +86,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:
 #rbApp.s4h .s4h-post:not(.rec) h3{font-size:34px}
 #rbApp.s4h .s4h-meta{font:600 12.5px/1.2 var(--s4hb);color:#d4d6da}
 #rbApp.s4h .s4h-why{margin:0;font:600 13.5px/1.35 var(--s4hb);color:#fff;border-left:3px solid var(--s4red);padding-left:8px}
+#rbApp.s4h .s4h-pairs{margin:0;font:600 13px/1.35 var(--s4hb);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}
 #rbApp.s4h .s4h-why.g{border-color:var(--s4gold)}
 #rbApp.s4h .s4h-row{display:flex;gap:8px;align-items:stretch}
 #rbApp.s4h .s4h-cells{flex:1;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--s4line);border-radius:10px;overflow:hidden;background:rgba(10,11,14,.6)}
