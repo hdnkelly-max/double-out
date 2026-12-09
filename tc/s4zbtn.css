@@ -281,7 +281,7 @@ html.s4 body.lk-phone.lk-match{background:#16171a}
 body.lk-phone .tc-wk-bars{display:none!important}
 
 /* 8 Dec (ChatGPT focus: throw control). While you hold, a one-line caption sits on the board edge (same slot as the first-run pills) and says what to do: let go when the ring is tightest, "Now" inside the release window, "Late" past it. The ring itself is the cue and stays; no timing bar. Timing and windows are untouched. */
-body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel,body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
 body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
 body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
 
@@ -290,6 +290,8 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+/* 9dec (ChatGPT 8/10): the first-throw hint sits in the lower practice pane over the hold target (the pull pad), never on the board's scoring area. One line, 360 wide fits. */
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 24px)!important;display:block!important;pointer-events:none!important;padding:6px 12px!important;min-height:0!important;font:800 12px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;white-space:nowrap!important;border-radius:12px!important;background:rgba(14,15,19,.82)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;text-shadow:none!important;z-index:31}
 
 /* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
 #rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
@@ -366,3 +368,5 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #lsSkip{min-height:44px!important;min-width:56px}
 /* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
 @media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
+/* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
+@media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
