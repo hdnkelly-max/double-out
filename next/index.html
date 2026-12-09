@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796751045327";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796842253990";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15921,7 +15921,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.41';
+window.TOPS_VER='6.42';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19774,7 +19774,14 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   startTurn = function () {
     try { if (S && S.s4 && S.s4.pair && S.cur === 1 && !S.done) { const i = ((S.oppVisit || 0) + 1) % 2 === 1 ? 0 : 1, p1 = S.p[1], P = S.s4.pair;
       p1.name = P.names[i]; p1.look = P.looks[i] || p1.look; p1.sigma = P.sig[i]; P.on = i; } } catch (x) {}
-    const r = _st.apply(this, arguments); emit(); return r; };
+    const r = _st.apply(this, arguments);
+    /* pairs (Gene, 9 Dec: 'my turn is automatically thrown'): say whose visit it is. Your partner's visit: PARTNER'S TURN (1.5 s the first time, 1 s after);
+       when control comes back to you: YOUR TURN (0.9 s). Pairs nights only; singles nights show neither (ChatGPT 8.5, 9 Dec) */
+    try { if (S && S.pairs && !S.done && S.p[0] && S.p[0].mate && window.LOOK && LOOK.band) { const snap = S;
+      if (S.mateTurn) { const mt = String(S.p[0].mate.name || 'Partner').split(' ')[0].toUpperCase().replace(/[<>&]/g, ''); S.pairBn = (S.pairBn || 0) + 1; const ms = S.pairBn === 1 ? 1500 : 1000;
+        setTimeout(() => { if (S === snap && !S.done && S.mateTurn) LOOK.band('<em>Pairs night · ' + mt + '</em><b>PARTNER\'S TURN</b><small>throwing for your team</small>', 'lk-mate', ms); }, 120); }
+      else if (S.cur === 0 && (S.sideVisit || 0) > 1 && (S.sideVisit || 0) % 2 === 1) setTimeout(() => { if (S === snap && !S.done && S.cur === 0 && !S.mateTurn) LOOK.band('<em>Pairs night</em><b>YOUR TURN</b><small>you throw this visit</small>', 'lk-mate', 900); }, 120); } } catch (x) {}
+    emit(); return r; };
 
   // sets on top of the game's legs
   const _el = endLeg;
@@ -36562,6 +36569,10 @@ html.s4in #intro{display:none!important}
 #s4Intro .fact{margin-top:4px;font-size:13px;color:#9a9da5}
 #s4Intro .go{padding:10px 12px 12px}
 #s4Intro .go span{font-size:20px;padding:10px 26px 8px}
+
+/* pairs rule line (Gene, 9 Dec) */
+#s4Intro .rule{margin:6px 16px 0;text-align:center;font:700 13px/1.3 Inter,system-ui,sans-serif;color:#eef0f3}
+.lk-band.lk-mate b{font-size:38px;letter-spacing:.02em}
 </style>
 <script>/* S4 match intro (Experience, behind ?s4=1). Hayden's playtest 30 Nov: "When you go into a match it gives an overview before the match
    begins but it's a lot of text on screen, looks outdated and doesn't give you long enough to even read it."
@@ -36592,10 +36603,11 @@ html.s4in #intro{display:none!important}
   const I = { el: null, on: false, pending: null, t0: 0, safe: 0, guard: 0 };
 
   function info(p0, p1, opts, t) {
-    const o = { lv: 1, ev: '', round: '', at: '', me: '', them: '', meAvg: null, themAvg: null, fmt: '', fact: '', boss: false };
+    const o = { lv: 1, ev: '', round: '', at: '', me: '', them: '', meAvg: null, themAvg: null, fmt: '', fact: '', rule: '', boss: false };
     const c = (() => { try { return career(); } catch (e) { return null; } })();
     try { o.lv = Math.max(0, Math.min(6, opts.mode === 'career' ? (c && c.circuit ? c.circuit.level | 0 : opts.tier | 0) : 1)); } catch (e) {}
-    const short = n => / & /.test(n) ? n.split(' & ').map(x => typeof shortName === 'function' ? shortName(x) : first(x)).join(' & ') : n;
+    const keep = x => /^(Big|Old|Little|Young|Mad|Wee) \S+$/.test(x);   /* 'Big Mal' is a name, not 'Big' (ChatGPT, 9 Dec) */
+    const short = n => / & /.test(n) ? n.split(' & ').map(x => keep(x) ? x : typeof shortName === 'function' ? shortName(x) : first(x)).join(' & ') : n;
     o.me = short((p0 && (p0.disp || p0.name)) || save.name || 'You'); o.them = opts.practice ? '' : short((p1 && (p1.disp || p1.name)) || '');
     try { const C = window.TOPS_CIRCUIT; if (S && S.s3 && C) { const e = C.eventOf(S.s3.id); if (e) { o.ev = e.n.split(' · ')[0]; o.at = local(e.where || ''); } o.round = ROUND[S.s3.round] || ''; } } catch (e) {}
     if (!o.ev) { o.ev = opts.mode === 'career' ? (t && t.n) || '' : opts.online ? 'Online match' : 'Friendly'; o.at = o.at || (opts.mode === 'career' ? local(t && t.venue) : ''); }
@@ -36603,6 +36615,8 @@ html.s4in #intro{display:none!important}
     const legs = opts.legs === 1 ? 'ONE LEG' : 'FIRST TO ' + Math.ceil((opts.legs || 3) / 2) + ' LEGS';
     o.fmt = [legs, String(opts.start || 501), opts.din ? 'DOUBLE IN' : '', opts.pairs ? 'PAIRS' : ''].filter(Boolean).join(' · ');
     try { const h = (document.querySelector('.s4m-ev span') || {}).textContent || ''; const m = h.match(/first to [^·]+/i); if (m && /set/i.test(m[0])) o.fmt = m[0].trim().toUpperCase() + ' · ' + (opts.start || 501); } catch (e) {}
+    // pairs (Gene, 9 Dec: a partner visit read as the game throwing for him): say the rule on the card, in plain words
+    if (opts.pairs) { const mt = (opts.mateName || (p0 && p0.mate && p0.mate.name) || 'Your partner').split(' ')[0]; o.rule = 'You and ' + mt + ' take turns throwing. You share one score.'; }
     if (opts.mode === 'career' && !opts.practice && p1) {
       try { o.themAvg = num(typeof oppSeasonAvg === 'function' ? oppSeasonAvg(c, p1.name, opts.oppAvg) : opts.oppAvg); } catch (e) { o.themAvg = num(opts.oppAvg); }
       try { const d = window.TOPS_INTRO && TOPS_INTRO.now && TOPS_INTRO.now(); if (d && d.you && num(d.you.avg) != null) o.meAvg = num(d.you.avg); } catch (e) {}
@@ -36622,7 +36636,7 @@ html.s4in #intro{display:none!important}
     return `<div class="card" role="dialog" aria-label="Match intro"><div class="hdr"><span class="t">${esc(o.boss ? 'Mini boss' : o.round || 'Match')}</span><span class="ev">${esc(o.at)}</span></div>
       <div class="evn${o.ev.length > 24 ? ' long' : ''}">${esc(o.ev)}</div>
       <div class="vs">${side('me', o.me, save.look, o.meAvg)}${o.them ? `<i class="v">V</i>${side('op', o.them, p1 && p1.look, o.themAvg)}` : ''}</div>
-      <div class="fm${o.fmt.length > 22 ? ' long' : ''}">${esc(o.fmt)}</div>${o.fact ? `<div class="fact">${esc(o.fact)}</div>` : ''}
+      <div class="fm${o.fmt.length > 22 ? ' long' : ''}">${esc(o.fmt)}</div>${o.rule ? `<div class="rule">${esc(o.rule)}</div>` : ''}${o.fact ? `<div class="fact">${esc(o.fact)}</div>` : ''}
       <div class="go"><span>Tap to start</span></div></div>`;
   }
   const busy = () => { try { const ld = document.getElementById('loading'); if (ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none' && +getComputedStyle(ld).opacity > .05) return 'loading';
