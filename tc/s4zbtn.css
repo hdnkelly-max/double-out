@@ -390,3 +390,5 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 /* 10 Dec (ChatGPT): the login lockup rides about 88px higher so it sits in the scene, not on the thumb edge and the home bar. */
 #login.s4r.s4p-lgn .lgn-wrap{bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
 @media (max-height:760px){#login.s4r.s4p-lgn .lgn-wrap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
+/* 10 Dec (ChatGPT): selected creator swatch (skin tone, hair, shirt) = 2px ivory outline, 3px offset, no gold ring. */
+#creator.s4cr .swatches .sw[aria-pressed="true"]{outline:2px solid #f1ece2!important;outline-offset:3px!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}
