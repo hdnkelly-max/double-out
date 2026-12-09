@@ -12,7 +12,7 @@ function run(name, seq, pick) { const o = A.play(name, seq, 'after', {}); let lv
 const out = []; PROF.forEach(([n, q]) => Object.keys(VAR).forEach(v => { const r = run(n, q, VAR[v]); out.push({ n, v, ...r }); }));
 // E = drought consolation: the 3rd quiet match in a row pays one small cosmetic (a flight colour), at most 3 per career; any reward resets the count.
 function runE(name, seq, cap) { const o = A.play(name, seq, 'after', {}); let q = 0, given = 0; const marks = [];
-  o.rows.forEach(r => { const lvl = !!r.ups.length || !!r.reward; let hit = false; if (lvl) q = 0; else { q++; if (q >= 3 && given < cap) { hit = true; given++; q = 0; } } marks.push({ m: r.m, level: lvl, hit }); });
+  o.rows.forEach(r => { const lvl = r.ups.some(u => !/^L\d+: $/.test(u)) || r.net > 5;   /* Producer 10 Dec: the first-5-events entry refund (+$5 over the entry) is money back, not a moment, so it does not reset the quiet count */ let hit = false; if (lvl) q = 0; else { q++; if (q >= 3 && given < cap) { hit = true; given++; q = 0; } } marks.push({ m: r.m, level: lvl, hit }); });
   let run = 0, worst = 0, rewarded = 0; marks.forEach(x => { if (x.level || x.hit) { rewarded++; run = 0; } else { run++; worst = Math.max(worst, run); } });
   return { rewarded, worst, extras: marks.filter(x => x.hit).map(x => x.m), quiet: marks.filter(x => !(x.level || x.hit)).map(x => x.m) }; }
 PROF.forEach(([n, q]) => out.push(Object.assign({ n, v: 'E' }, runE(n, q, 3))));
