@@ -49,3 +49,7 @@ html.s4in #intro{display:none!important}
 #s4Intro .fact{margin-top:4px;font-size:13px;color:#9a9da5}
 #s4Intro .go{padding:10px 12px 12px}
 #s4Intro .go span{font-size:20px;padding:10px 26px 8px}
+
+/* pairs rule line (Gene, 9 Dec) */
+#s4Intro .rule{margin:6px 16px 0;text-align:center;font:700 13px/1.3 Inter,system-ui,sans-serif;color:#eef0f3}
+.lk-band.lk-mate b{font-size:38px;letter-spacing:.02em}
