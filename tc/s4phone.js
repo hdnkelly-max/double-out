@@ -81,7 +81,7 @@
   const TT_ART = 'background-image:url(s3/plates/tt_oche.webp)';
   /* pairs nights (Producer 10 Dec): only real pairs nights say Pairs, and the partner is named once */
   const isPairsNight = (c, e) => { try { return !!(window.TOPS_FORMATS && TOPS_FORMATS.isPairs(e, c.week)); } catch (x) { return false; } };
-  const pairsP = (c, e) => { try { const l = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine(c, e); return l ? `<p class="s4h-pairs">${esc(l)}</p>` : ''; } catch (x) { return ''; } };
+  const pairsP = (c, e) => { try { const l = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine(c, e); return l ? `<p class="s4h-pairs">${esc(l)}</p>` + (window.TOPS_PICK ? TOPS_PICK.row(c, e) : '') : ''; } catch (x) { return ''; } };
   function posterHero(c, C, A, e) {
     const L = C.LEVELS[e.level], win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W'), fmt = e.kind === 'groupko' ? `Groups, then last ${e.size / 2}` : `${e.size}-player knockout`;
     const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight', tt = isTT(e);
