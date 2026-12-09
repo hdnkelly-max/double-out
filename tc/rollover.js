@@ -244,7 +244,12 @@
      The server keeps it with the save. "Our own save is the newest on the server" is then one comparison, whatever number of pushes were in flight or lost. A reload, a sign-out
      and a second tab all have another mark, so their unresolved pushes are conflicts, as before. */
   const mintPn = (uid, gen) => { if (!st.sent || st.sent.uid !== uid || st.sent.gen !== gen) { let n = ''; try { const a = new Uint8Array(16); crypto.getRandomValues(a); n = Array.prototype.map.call(a, x => (x < 16 ? '0' : '') + x.toString(16)).join(''); } catch (e) { n = ''; } st.sent = { uid, gen, n: n || null }; } return st.sent.n; };
-  const ownPn = (uid, gen, n) => !!(n && st.sent && st.sent.uid === uid && st.sent.gen === gen && st.sent.n === n);   // gen: a sign-out and back in is another sign-in, so another mark
+  const ownPn = (uid, gen, n) => !!(n && st.sent && st.sent.uid === uid && st.sent.gen === gen && st.sent.n === n);
+  /* the mark alone is not enough: an OLD client (no nonce code) that pulled this row and saved it back carries our pn forward with its own edit, and that save would read as ours.
+     So the newest save on the server must also BE one of the saves this instance sent (its content hash, bookkeeping fields excluded), not just carry our mark. */
+  const hashStr = x => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < x.length; i++) { const c = x.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16); };
+  const noteSent = (uid, gen, o) => { try { if (!st.sent || st.sent.uid !== uid || st.sent.gen !== gen) return; const L = st.sent.h || (st.sent.h = []); L.push(hashStr(sig(o))); if (L.length > 64) L.shift(); } catch (e) {} };
+  const sentSave = (uid, gen, o) => { try { return !!(st.sent && st.sent.uid === uid && st.sent.gen === gen && st.sent.h && st.sent.h.indexOf(hashStr(sig(o))) >= 0); } catch (e) { return false; } };   // gen: a sign-out and back in is another sign-in, so another mark
   function reconcile(serverData, serverSv, gen, uid) {   // another device is ahead. gen/uid: the sign-in that saw it, not whichever is current when the queue gets here
     return serial(async () => {
       if (gen !== st.gen || uid !== st.uid) return;   // [save-v3] an earlier sign-in's reply never touches a later one
@@ -268,12 +273,12 @@
     if (NET.user.id !== st.uid) return Promise.resolve({ ok: false, err: 'account changed' });
     st.inflight = (async () => {
       const uid = st.uid, gen = st.gen, mark = st.edits, snap = clone(save); snap.base = num(save.base); snap.owner = uid;   // pn: this push's own mark, kept by the server with the save, so a reply lost after the server took it is recognised later even when the device has changed again
-      { const pn = mintPn(uid, gen); if (pn) snap.pn = pn; else delete snap.pn; }   // the server refuses it under any other account
+      { const pn = mintPn(uid, gen); if (pn) snap.pn = pn; else delete snap.pn; }   noteSent(uid, gen, snap);   // the server refuses it under any other account
       let r; try { const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: snap }); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
-      if (r.err === 'stale' && r.data && ownPn(uid, gen, r.data.pn) && svOf(r.sv) != null && svOf(snap.base) != null && svOf(r.sv) > svOf(snap.base)) {   // our own earlier push is the newest save on the server (its ok was lost) and this device has moved on since: that save is the base now, the newer edits go next
+      if (r.err === 'stale' && r.data && ownPn(uid, gen, r.data.pn) && sentSave(uid, gen, r.data) && svOf(r.sv) != null && svOf(snap.base) != null && svOf(r.sv) > svOf(snap.base)) {   // our own earlier push is the newest save on the server (its ok was lost) and this device has moved on since: that save is the base now, the newer edits go next
         setConf(r.data, r.sv); save.base = num(r.sv); save.sv = num(r.sv); save.unsent = true; st.again = true; writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', {}); return { ok: true, sv: r.sv, lost: true, ahead: true }; }
       if (r.ok && svOf(r.sv) == null) { ev('s4_save_err', { err: 'bad version' }); return { ok: false, err: 'bad version' }; }   // an ok we can't place: nothing is marked saved
       if (r.ok) { setConf(snap, r.sv); if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
