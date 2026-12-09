@@ -20,5 +20,6 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
    ['Index','Middle','Ring','Pinky'].forEach(f=>{const k=W(B['LeftHand'+f+'1']),m=W(B['LeftHand'+f+'2']),t=W(B['LeftHand'+f+'3']);const hv=k.clone().sub(hp).normalize();const seg=t.clone().sub(k);out[f]={ang:+(Math.acos(Math.max(-1,Math.min(1,m.clone().sub(k).normalize().dot(hv))))*180/Math.PI).toFixed(0),tipToPalm:+t.distanceTo(hp).toFixed(3),knToPalm:+k.distanceTo(hp).toFixed(3)};});
    const fa=W(B.LeftForeArm);out.wristAng=+(Math.acos(Math.max(-1,Math.min(1,hp.clone().sub(fa).normalize().dot(mid.clone().sub(hp).normalize())))) *180/Math.PI).toFixed(0);return out;});
   await p.screenshot({path:`${OUT}/${TAG}_${nm.replace(/ /g,"_")}_390x844.png`,scale:"css"});await p.screenshot({path:`${OUT}/${TAG}_${nm.replace(/ /g,"_")}_hands.png`,clip:{x:40,y:470,width:310,height:230}});
+  if(process.env.EVAL)res[nm].ev=await p.evaluate(process.env.EVAL);
   if(errs.length)res[nm].errs=errs.slice(0,2);await p.close();}
  await b.close();srv.close();console.log(JSON.stringify(res,null,1));})();
