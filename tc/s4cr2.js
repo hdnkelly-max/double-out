@@ -45,6 +45,7 @@
     const cr = $id('creator'); if (!cr || !cr.classList.contains('s4cr')) return;
     if (!applies()) { cr.classList.remove('s4cr2'); window.__s4cr2 = 0; return; }
     cr.classList.add('s4cr2'); window.__s4cr2 = 1;
+    if (!$id('s4c2Sm')) document.body.insertAdjacentHTML('beforeend', '<svg id="s4c2Sm" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="s4c2Edge" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feComponentTransfer in="b" result="a"><feFuncA type="linear" slope="4" intercept="-1.5"/></feComponentTransfer><feComposite in="SourceGraphic" in2="a" operator="in"/></filter></svg>');
     const bk = $id('btnCreatorBack'); cr.classList.toggle('s4c2-first', !bk || bk.hidden);
     const sec = cr.querySelector('.cx-sec[data-s="look"]'); if (!sec) return;
     let box = $id('s4c2');

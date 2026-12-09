@@ -1,9 +1,9 @@
 /* S4 creator v2 (doc 152). Tokens: canvas #101114, surface #191a1e, stage #1c1d21, ivory #f1ece2, red #e2232a, 8px buttons, 44px targets, 16px gutters. */
 #creator.s4cr.s4cr2 .s4cr-art{display:none}
 #creator.s4cr.s4cr2 .cx-stage{background:#1c1d21}
-#creator.s4cr.s4cr2 .s4cr-shade{background:linear-gradient(180deg,rgba(28,29,33,.5) 0,rgba(28,29,33,0) 22%,rgba(28,29,33,0) 62%,rgba(28,29,33,.78) 100%)}
+#creator.s4cr.s4cr2 .s4cr-shade{background:linear-gradient(180deg,rgba(28,29,33,.5) 0,rgba(28,29,33,0) 22%,rgba(28,29,33,0) 58%,rgba(28,29,33,.86) 100%)}
 #creator.s4cr.s4cr2 .s4cr-fig{transition:opacity .25s}
-#creator.s4cr.s4cr2 .s4cr-fig img{filter:brightness(.84) drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+#creator.s4cr.s4cr2 .s4cr-fig img{filter:url(#s4c2Edge) brightness(.84) drop-shadow(0 12px 16px rgba(0,0,0,.45))}
 #creator.s4cr.s4cr2 .s4cr-fig.pend{opacity:.5}
 #creator.s4cr.s4cr2 .s4cr-fig::after{width:190px;height:22px;bottom:6px;background:radial-gradient(rgba(0,0,0,.5),transparent 70%)}
 #creator.s4cr.s4cr2 .s4cr-hd h1,#creator.s4cr.s4cr2 #s4crBase{display:none}
@@ -35,7 +35,9 @@
 @media (prefers-reduced-motion:reduce){#creator.s4cr.s4cr2 .s4cr-fig{transition:none}}
 #creator.s4cr.s4cr2 .s4p-spin{display:none!important}
 #creator.s4cr.s4cr2 .s4fr-crk{left:auto;right:16px;top:calc(12px + env(safe-area-inset-top,0px));transform:none}
-#creator.s4cr.s4cr2 .s4cr-nf input#cName::placeholder{color:rgba(241,236,226,.55)}
+#creator.s4cr.s4cr2 .s4cr-nf input#cName::placeholder{color:rgba(241,236,226,.78)}
+#creator.s4cr.s4cr2 .s4cr-nf input#cName{color:#f1ece2!important;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
+#creator.s4cr.s4cr2 .s4cr-pen{color:#f1ece2;opacity:1}
 @media (max-width:370px){#creator.s4cr.s4cr2 .s4fr-crk{right:12px}}
 #creator.s4cr.s4cr2.s4c2-first .s4cr-k{display:none}
 #creator.s4cr.s4cr2 #btnCreate:disabled{opacity:.55}
