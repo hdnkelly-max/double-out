@@ -47,11 +47,11 @@
     </section>`;
   }
   // what kind of night it is, in one line: Killer and Cricket by their rules, pairs and sets by theirs, the rest by field and legs
-  const META = (e, L) => { const f = e.format || {};
+  const META = (e, L, c) => { const f = e.format || {}; const pairs = (typeof TOPS_FORMATS !== 'undefined' && TOPS_FORMATS.isPairs) ? TOPS_FORMATS.isPairs(e, c && c.week) : !!f.pairs && f.pairs !== 'even';
     if (f.kind === 'killer') return `Killer · ${f.players || e.size} players · ${f.lives || 3} lives`;
     if (f.kind === 'cricket') return `Cricket · first to ${f.legs || 2} legs`;
     const lg = f.sets ? `first to ${f.sets} sets of ${f.legs} legs` : f.legs ? `first to ${f.legs} legs` : `best of ${L.legs}`;
-    return `${f.pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
+    return `${pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
   const FMT = (e) => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
   // the recommended event: the cheapest you can afford this week, unless a move-up event is affordable and your form beats its field
   function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
@@ -90,7 +90,8 @@
       a.className = 's4h-post' + (isRec ? ' rec' : '');
       a.innerHTML = `<div class="s4h-pbg" style="${esc(bg)}"></div><div class="s4h-psh"></div><div class="s4h-pin">
         <div class="s4h-tags">${tags}</div><h3>${esc(e.n)}</h3>
-        <span class="s4h-meta">${esc(META(e, L))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        <span class="s4h-meta">${esc(META(e, L, c))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        ${(() => { try { const pl = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine && TOPS_FORMATS.pairsLine(c, e); return pl && e.id === 'pub_night' ? `<p class="s4h-pairs">${esc(pl)}</p>` : ''; } catch (x) { return ''; } })()}
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
     // the recommended event goes first, so its Book button is on the first screen however many events the week has

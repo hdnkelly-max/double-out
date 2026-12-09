@@ -59,8 +59,8 @@
     const wd = C.eventOf('worlds'), ww = (() => { for (let w = c.week; w <= c.week + 52; w++) if (on(wd, w)) return w; return null; })();
     return { L, y0, w0, evs, lane, cal, now, ups, done, titles, won, best, ww, wd };
   }
-  function facts(e, L) { const f = e.format || {}, out = [];
-    out.push(e.kind === 'groupko' ? [ICO.grid, 'Groups', 'of 4, then KO'] : f.pairs ? [ICO.pair, 'Pairs', 'you + a Kiwi'] : [ICO.people, e.size, 'players']);
+  function facts(e, L, wk) { const f = e.format || {}, out = []; const pr = (window.TOPS_FORMATS && TOPS_FORMATS.isPairs) ? TOPS_FORMATS.isPairs(e, wk) : !!f.pairs && f.pairs !== 'even';
+    out.push(e.kind === 'groupko' ? [ICO.grid, 'Groups', 'of 4, then KO'] : pr ? [ICO.pair, 'Pairs', 'you + a Kiwi'] : [ICO.people, e.size, 'players']);
     out.push(f.sets ? [ICO.sets, 'First to ' + f.sets, 'sets'] : [ICO.legs, 'First to ' + (f.legs || Math.ceil((L.legs || 9) / 2)), 'legs']);
     out.push([ICO.cash, kmoney(e.purse), 'prize pool']); return out; }
   const FINS = { W: 'Won', F: 'Final', SF: 'Semi', QF: 'QF', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128', G: 'Groups' };
@@ -80,7 +80,7 @@
       if (peeked) act += `<button type="button" class="s4p-btn back" data-s4pnow><b>Back to this week${peeked !== true ? ' · ' + esc(peeked) : ''}</b></button>`; }
     return `<div class="s4p-next${isW ? ' wo' : ''}"><div class="art" style="background-image:url(${art(e.id)})"><span class="ch">${chips}</span>
       <span class="nm">${esc(nm(e))}<small>${esc(e.where)}</small></span></div>
-      <div class="nb"><div class="facts">${facts(e, M.L).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
+      <div class="nb"><div class="facts">${facts(e, M.L, c.week + (inW || 0)).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
         <div class="win">${ICO.cup}<span><b>Win it:</b> ${isW ? 'World Champion, and Champion’s Year' : 'a title for your shelf'} · <b>${kmoney(win)}</b></span></div>
         <div class="why${isW ? ' big' : ''}">${isW ? ICO.flag : ICO.star}<span>${isW ? 'Lose it and it’s back to the DPNZ Tour.' : esc(WHY[e.id] || '')}</span></div>
         <div class="cost"><span>${e.funded && !cost ? 'Trip' : 'Entry + travel'} <b>${e.funded && !cost ? 'paid' : money(cost)}</b></span><span>Leaves <b>${money(c.bank - cost)}</b></span></div>
