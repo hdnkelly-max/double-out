@@ -37,3 +37,5 @@
 #creator.s4cr.s4cr2 .s4fr-crk{left:auto;right:16px;top:calc(12px + env(safe-area-inset-top,0px));transform:none}
 #creator.s4cr.s4cr2 .s4cr-nf input#cName::placeholder{color:rgba(241,236,226,.55)}
 @media (max-width:370px){#creator.s4cr.s4cr2 .s4fr-crk{right:12px}}
+#creator.s4cr.s4cr2.s4c2-first .s4cr-k{display:none}
+#creator.s4cr.s4cr2 #btnCreate:disabled{opacity:.55}

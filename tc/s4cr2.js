@@ -26,10 +26,12 @@
 
   /* the hero keeps the last figure (dimmed) until the new model has loaded and rendered */
   function waitFigure(old) {
-    const fig = $id('s4crFig'); if (!fig) return; fig.classList.add('pend'); clearInterval(pend); let n = 0;
-    pend = setInterval(() => { const cr = $id('creator'); n++; if (!cr || cr.hidden || n > 60) { clearInterval(pend); fig.classList.remove('pend'); return; }
-      if (fig.dataset.u && fig.dataset.u.split('|')[0] !== old) { clearInterval(pend); fig.classList.remove('pend'); } else if (n % 4 === 0) document.dispatchEvent(new Event('tops-avatars')); }, 300);
+    const fig = $id('s4crFig'); if (!fig) return; fig.classList.add('pend'); busy(true); clearInterval(pend); let n = 0;
+    pend = setInterval(() => { const cr = $id('creator'); n++; if (!cr || cr.hidden || n > 60) { clearInterval(pend); fig.classList.remove('pend'); busy(false); return; }
+      if (fig.dataset.u && fig.dataset.u.split('|')[0] !== old) { clearInterval(pend); fig.classList.remove('pend'); busy(false); } else if (n % 4 === 0) document.dispatchEvent(new Event('tops-avatars')); }, 300);
   }
+  /* That's me waits while a newly picked model loads (a few seconds at most; released after 18 s whatever happens) */
+  function busy(on) { const b = $id('btnCreate'); if (!b) return; if (on) { b.disabled = true; b.dataset.c2 = 1; } else if (b.dataset.c2) { b.disabled = false; delete b.dataset.c2; } }
   function pick(k) {
     if (!keys().includes(k) || k === mine()) return;
     const fig = $id('s4crFig'), old = fig && fig.dataset.u ? fig.dataset.u.split('|')[0] : '';
