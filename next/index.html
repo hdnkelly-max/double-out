@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796851382060";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796852508667";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15374,7 +15374,7 @@ function xpBreakdown(m,ranked,side){const t=tierOf(),mul=XPMUL[t];const L=[];con
  (S.featsNew||[]).forEach(f=>add('Feat: '+f.n,80*mul)); if(m.won&&S.rival)add('Beat your rival',75);if(m.won&&S.revenge)add('Revenge',75);
  if(S.after==='promo')add('Promotion',350);if(S.after==='champion')add('Title',250);
  return L;}
-function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf(),{noCash:!!noCash,noRepair:LR.noRepair?LR.noRepair(career()):false}):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x),ownsShirt:x=>SHIRTS.includes(x)||v.unl.some(u=>u!==r&&u.k==='shirt'&&u.v===x)})}catch(e){}/* apply first: it moves an owned colour to the next free one before the extra parts are copied into the unlock list */(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push(Object.assign({lv:v.lv,k:p.k,v:p.v,n:p.n},p.why?{why:p.why}:{}));if(p.k==='title')v.title=p.v;});}ups.push(r);}applyUnlocks();return ups;}
+function gainLevels(v,xp,noCash){const ups=[];v.xp+=xp;while(v.lv<100&&v.xp>=lvNeed(v.lv)){v.xp-=lvNeed(v.lv);v.lv++;const LR=window.TOPS_LVREW,r=Object.assign({lv:v.lv},LR?LR.at(v.lv,tierOf(),{noCash:!!noCash,noRepair:LR.noRepair?LR.noRepair(career()):false}):rewardAt(v.lv));if(r.k==='cash'){if(noCash){r.v=0;r.n='Level up';r.s3=1;}else{r.v=CASHR[tierOf()];r.n=`${money(r.v)} bonus`;career().bank+=r.v;}}if(r.k==='title')v.title=r.v;v.unl.push(r);if(LR){try{LR.apply(r,{noCash,owns:x=>FLIGHTS.includes(x),ownsShirt:x=>SHIRTS.includes(x)||v.unl.some(u=>u!==r&&u.k==='shirt'&&u.v===x)})}catch(e){}/* apply first: it moves an owned colour to the next free one before the extra parts are copied into the unlock list */(r.parts||[]).slice(1).forEach(p=>{if(p.k==='shirt'||p.k==='flight')v.unl.push(Object.assign({lv:v.lv,k:p.k,v:p.v,n:p.n},p.why?{why:p.why}:{}));if(p.k==='title')v.title=p.v;});}ups.push(r);}try{if(window.TOPS_LVREW&&TOPS_LVREW.resetDry)TOPS_LVREW.resetDry(v,ups);}catch(e){}applyUnlocks();return ups;}
 // ----- after every career match -----
 let pre=null;
 const _cam=careerAfterMatch;careerAfterMatch=function(){const c=career();const v=V3();if(!v||S.practice||S.drill){return _cam.apply(this,arguments);}
@@ -15602,7 +15602,7 @@ window.TOPS_LUX={items:()=>{const L=luxRead();return LUX.map(x=>Object.assign({}
    player XP and levels (and so the stat points and level unlocks). s3MatchXP is the same match XP as Season 2 (xpBreakdown, ranked, tier
    multiplier, promotion/title), called by tc/s3.js after the Circuit result. Season 3 money stays the Circuit's: no contract or pool payouts
    and no level-up cash (noCash), so the Circuit purses are still the only prize money. */
-function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per match object (S is new for every match); the XP, the Circuit result and the counters are saved in the same persist() */if(S&&S._s3xpDone)return S.s3xp||null;if(S)S._s3xpDone=1;if(!v.s3xp){try{s3CatchUp({won:!!(S&&S.won)});}catch(e){}}/* a match played before any hub view: catch up first, without this match */const before={lv:v.lv,xp:v.xp};const L=xpBreakdown(summary(),true,false);const xp=L.reduce((a,b)=>a+b[1],0);const ups=gainLevels(v,xp,true);if(v&&S&&S.p&&S.p[0]){const a=avg(S.p[0]);if(a>v.best)v.best=+a.toFixed(1);}return {xp,L,ups,before,after:{lv:v.lv,xp:v.xp}};}
+function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per match object (S is new for every match); the XP, the Circuit result and the counters are saved in the same persist() */if(S&&S._s3xpDone)return S.s3xp||null;if(S)S._s3xpDone=1;if(!v.s3xp){try{s3CatchUp({won:!!(S&&S.won)});}catch(e){}}/* a match played before any hub view: catch up first, without this match */const before={lv:v.lv,xp:v.xp};const L=xpBreakdown(summary(),true,false);const xp=L.reduce((a,b)=>a+b[1],0);const ups=gainLevels(v,xp,true);let consol=null;try{const LR=window.TOPS_LVREW;if(LR&&LR.drought){consol=LR.drought(v,ups,{owns:x=>FLIGHTS.includes(x)});if(consol)applyUnlocks();}}catch(e){}/* drought consolation (off by default, doc 151): one small flight colour after 3 quiet matches in a row */if(v&&S&&S.p&&S.p[0]){const a=avg(S.p[0]);if(a>v.best)v.best=+a.toFixed(1);}return {xp,L,ups,consol,before,after:{lv:v.lv,xp:v.xp}};}
 /* CAR-XP catch-up, once per Season 3 career: the matches already played without XP get the base match XP (played 60 + win 100, x the
    Pub multiplier); tons, checkouts and quick legs from those matches aren't recorded, so they aren't counted. No cash. */
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
@@ -15929,7 +15929,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.45';
+window.TOPS_VER='6.46';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19346,7 +19346,7 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   };
   // newBest (a stamp on its own stat cell, result screen) and rivalBeaten (result screen, after NEW BEST) take a slot in the queue so the coordinator (doc 143 step 4) can count them; they were stamps outside it before.
   // moment -> tier (doc 26; where Experience's draft disagrees, Director's table wins: a ton checkout is Medium, not Micro)
-  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro',
+  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro', consolation: 'micro',
     m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium', rivalBeaten: 'medium',
     promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
   const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
@@ -21198,7 +21198,24 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     return { moments: out, picks: { count: ids.length, ids, capped: out.some(m => m.picks.capped) }, major: out.some(m => m.tier === 'major') }; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
   function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0, { noRepair: noRepair() }).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
-  const API = { noRepair, at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
+  /* DROUGHT CONSOLATION (Producer approved 10 Dec, doc 151). OFF by default. A player who has gone 3 finished matches in a row with no level-up moment (a level that shows
+     something other than cash: a shirt, flight, card pick, title, voucher) gets ONE small flight colour on the 3rd quiet match, at most DROUGHT_CAP per career. The first-5-events entry
+     refund is money back, not a moment, so it never resets the count. Typical and strong players never reach 3 quiet matches, so for them nothing changes.
+     Cosmetic only: no cash, no XP, no card pick, no voucher, no price or odds change; never equips. Seasons: v.dry and v.dryN live on the career and wipe with it.
+     drought(v, ups, deps): v = career.v3; ups = the level-ups this match paid (gainLevels result); deps.owns(hex) = flight owned, deps.on (override the flag). Returns the unlock record or null. */
+  const DROUGHT_AFTER = 3, DROUGHT_CAP = 3, DROUGHT_START = 10;   // the walk starts mid-list (Grape onward) so it never lands on the far-end colours the no-repair home swaps use
+  const droughtOn = () => { try { return !!(root.TOPS_S4DROUGHT || (typeof location !== 'undefined' && /[?&]drought=1\b/.test(location.search)) || (typeof localStorage !== 'undefined' && localStorage.getItem('tops_s4_drought') === '1')); } catch (e) { return false; } };
+  const isMoment = u => !!u && (u.parts || [u]).some(p => p && p.k && p.k !== 'cash');
+  /* a level-up moment from ANY source (achievement XP between matches included) restarts the count; writes nothing when there is no count */
+  const resetDry = (v, ups) => { if (v && v.dry && Array.isArray(ups) && ups.some(isMoment)) v.dry = 0; };
+  function drought(v, ups, deps) { const d = deps || {}; if (!v || !(d.on === undefined ? droughtOn() : d.on)) return null;
+    if (Array.isArray(ups) && ups.some(isMoment)) { v.dry = 0; return null; }
+    v.dry = (v.dry | 0) + 1; if (v.dry < DROUGHT_AFTER || (v.dryN | 0) >= DROUGHT_CAP) return null;
+    const owned = hex => (typeof d.owns === 'function' && d.owns(hex)) || (v.unl || []).some(u => u.k === 'flight' && u.v === hex);
+    for (let j = 0; j < FL_X.length; j++) { const i = (DROUGHT_START + j) % FL_X.length; if (owned(FL_HEX[i])) continue;
+      v.dry = 0; v.dryN = (v.dryN | 0) + 1; const rec = { lv: v.lv, k: 'flight', v: FL_HEX[i], n: FL_X[i] + ' flights', why: 'Flight unlocked.', drought: 1 }; (v.unl = v.unl || []).push(rec); return rec; }
+    return null; }   // every flight owned: nothing to give, the count keeps going and nothing is lost
+  const API = { noRepair, at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, drought, resetDry, droughtOn, DROUGHT_AFTER, DROUGHT_CAP, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);
