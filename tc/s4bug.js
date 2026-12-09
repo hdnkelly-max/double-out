@@ -61,7 +61,7 @@
     const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
     const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
     let ft;
-    if (S.bull) ft = `<div class="bft"><span class="bwho">Bull up<small>Closest to the bull throws first</small></span></div>`;
+    if (S.bull) ft = S.bull.me == null ? `<div class="bft"><span class="bwho">Throw one dart at the bull<small>Closest throws first</small></span></div>` : `<div class="bft"><span class="bwho">Bull up<small>${S.bull.op == null ? 'Opponent throwing' : 'Closest throws first'}</small></span></div>`;   /* 10 Dec (friction 6): say the action, not only the rule */
     else if (mine) {
       const s = me.score, opened = !(S.din && !me.opened);
       const rt = opened && s <= 170 && left ? ((S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null)) : null;
