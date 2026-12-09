@@ -150,6 +150,11 @@
     const hof = window.TOPS_LIVING && !TOPS_LIVING.off ? `<button type="button" class="s4p-row" data-s4l="hof"><span class="ic">${IC.fame}</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to 4</small></span><i>›</i></button>` : '';
     return oom + `<div class="s4p-recs">${A.rec}</div>` + hof;
   }
+  /* Day-2 return row (doc 149 section 5): level progress + the next unlock in reach, under the hero. OFF by default (?s4return=1, localStorage tops_s4_return=1, or window.TOPS_S4RETURN_ON).
+     Reads tc/s4return.js only; no new currency, no timer, no streak, no advantage. The fixture is the hero itself, so the row repeats only what the hero does not. */
+  const retOn = () => { try { return !!(window.TOPS_S4RETURN_ON || /[?&]s4return=1\b/.test(location.search) || localStorage.getItem('tops_s4_return') === '1'); } catch (e) { return false; } };
+  const nextUp = () => { if (!retOn() || !window.TOPS_S4RETURN) return ''; try { const v = TOPS_S4RETURN.view(career(), { circuit: CI(), lvrew: window.TOPS_LVREW, noRepair: () => { try { return window.TOPS_LVREW && TOPS_LVREW.noRepair ? TOPS_LVREW.noRepair() : false; } catch (e) { return false; } }, ownsShirt: x => { try { return (window.SHIRTS || []).includes(x); } catch (e) { return false; } }, ownsFlight: x => { try { return (window.FLIGHTS || []).includes(x); } catch (e) { return false; } } }); if (!v.show || (!v.level && !v.next)) return '';
+    return `<div class="s4p-nu" role="group" aria-label="Next up"><div class="s4p-sh">Next up</div>${v.level ? `<p><b>${esc(v.level.text)}</b></p><div class="gb" aria-hidden="true"><i style="width:${v.level.pct}%"></i></div>` : ''}${v.next ? `<p class="nx"><span>Next unlock</span> ${esc(v.next.text)}</p>` : ''}</div>`; } catch (e) { return ''; } };
   function phone(h) {
     const C = CI(), c = K(); if (!C || !c || c.level == null || !C.LEVELS[c.level]) return h;
     const A = artFrom(h, c.level), tabs = [['now', c.live ? 'Playing now' : 'This week'], ['results', 'Results'], ['boards', 'Leaderboards']];
@@ -163,7 +168,7 @@
       else if (!cal.length) body = restHero(c, C, A);
       else if (C.broke(c)) body = brokeHero(c, C, A) + `<div class="s4p-sh">On this week</div><div class="s4p-rail">${cal.map(e => mini(c, C, A, e)).join('')}</div>`;
       else { const pick = cal.find(e => isTT(e) && e.canAfford) || cal.find(e => e.id === A.recId) || cal.find(e => e.canAfford && (e.jump || e.card)) || cal.find(e => e.canAfford) || cal[0], rest = cal.filter(e => e !== pick);
-        body = posterHero(c, C, A, pick) + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
+        body = posterHero(c, C, A, pick) + nextUp() + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
     }
     LOG('s4_phone_view', { sub: SUB, live: !!c.live, lv: c.level });
     return `<div class="s4p L${TRIM[c.level]}">${goal(c, C)}${seg}${SUB === 'now' ? shortcuts() : ''}${body}</div>`;

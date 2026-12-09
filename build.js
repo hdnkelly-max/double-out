@@ -45,6 +45,7 @@ const s4h2=fs.existsSync('tc/s4h2h.js')?`<script>${fs.readFileSync('tc/s4h2h.js'
 const s4mst=fs.existsSync('tc/s4masters.js')?`<script>${fs.readFileSync('tc/s4masters.js','utf8')}</script>\n`:'';
 const s4fk=fs.existsSync('tc/s4faces.js')?`<script>${fs.readFileSync('tc/s4faces.js','utf8')}</script>\n`:'';
 const s4ib=fs.existsSync('tc/s4inbox.js')?`<script>${fs.readFileSync('tc/s4inbox.js','utf8')}</script>\n`:'';
+const s4ret=fs.existsSync('tc/s4return.js')?`<script>${fs.readFileSync('tc/s4return.js','utf8')}</script>\n`:'';
 const s4rt=fs.existsSync('tc/s4rwtiers.js')?`<script>${fs.readFileSync('tc/s4rwtiers.js','utf8')}</script>\n`:'';
 const s4rd=fs.existsSync('tc/s4rwdir.js')?`<script>${fs.readFileSync('tc/s4rwdir.js','utf8')}</script>\n`:'';
 const s4ob=fs.existsSync('tc/s4onboard.js')?`<script>${fs.readFileSync('tc/s4onboard.js','utf8')}</script>\n`:'';
@@ -142,7 +143,7 @@ const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id=
 const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
 const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4rivalcard.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rivalcard.js','utf8')}</script>\n`:'';   /* S4 rival card (Career), flag off */
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
-const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb;
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
