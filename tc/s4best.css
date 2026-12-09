@@ -16,3 +16,9 @@
   transform:rotate(-6deg) scale(2);opacity:0;transition:transform .32s cubic-bezier(.2,1.6,.4,1),opacity .15s}
 #rbApp .s4b-tag.in{transform:rotate(-6deg) scale(1);opacity:1}
 @media (prefers-reduced-motion:reduce){#rbApp .s4b-line,#rbApp .s4b-it,#rbApp .s4b-tag{transition:none}#rbApp .s4b-stamp{animation:none!important;transform:rotate(-12deg);opacity:1}}
+/* reward director (?rwdir=1): the model says no gold for NEW BEST. Neutral white stamp, the tag a white chip, the line a plain dark card. */
+#rbApp .s4b-line.rwd{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+#rbApp .s4b-line.rwd .s4b-stamp{border-color:#fff;color:#fff}
+#rbApp .s4b-cell.rwd .s4b-tag{background:#fff;color:#14161a;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#rbApp .s4b-line.rwd .s4b-it small{color:#aeb3bb}
+#rbApp .s4b-cell.rwd{box-shadow:0 0 0 1px rgba(255,255,255,.4) inset}

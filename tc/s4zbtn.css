@@ -1,3 +1,15 @@
+/* TOPS DESIGN TOKENS (10 Dec, ChatGPT art-director review). One place for the system. Nothing reads these yet: later branches move each screen onto them (hud, empty-feel, buttons, type, motion), so this block changes no pixel.
+   Colour roles: red = primary action and the active rule; ivory = primary text and the active score; gold = prestige and milestones only; green = earnings and positive movement only. */
+:root{
+  --tp-red:#e2232a;--tp-ivory:#f1ece2;--tp-canvas:#101114;--tp-surface:#191a1e;--tp-border:#2b2d32;--tp-muted:#a3a5ab;--tp-gold:#f2c14e;--tp-green:#44c878;
+  --tp-s1:4px;--tp-s2:8px;--tp-s3:16px;--tp-s4:24px;       /* 4px base: related 8, gutter 16, section 24 */
+  --tp-gutter:16px;--tp-related:8px;--tp-section:24px;
+  --tp-btn-primary:56px;--tp-btn-secondary:44px;--tp-r-btn:8px;--tp-r-card:10px;--tp-pad-card:16px;--tp-line:1px;
+  --tp-font-display:'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;   /* event titles, player names, big scores, primary buttons only */
+  --tp-font-ui:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;               /* everything functional */
+  --tp-ls-caps:1px;                                                              /* max tracking on small caps */
+  --tp-press-ms:80ms;--tp-tab-ms:160ms;--tp-sheet-ms:240ms;--tp-pop-ms:180ms;--tp-turn-ms:200ms;--tp-press-scale:.98;
+}
 /* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
    selected or achievement only, standard buttons are flat (no glow, bevel or gradient), radius 8, 44px minimum touch. Cinematic stays in the art. */
 :root{--bt-red:#e2232a;--bt-red-d:#bd1920;--bt-gold:#f2c14e;--bt-surf:#17181c;--bt-surf-p:#292b30;--bt-line:#484a50;--bt-card:#34363c;--bt-t1:#f4f4f5;--bt-t2:#b9bbc2;--bt-t3:#92959e}
@@ -281,7 +293,7 @@ html.s4 body.lk-phone.lk-match{background:#16171a}
 body.lk-phone .tc-wk-bars{display:none!important}
 
 /* 8 Dec (ChatGPT focus: throw control). While you hold, a one-line caption sits on the board edge (same slot as the first-run pills) and says what to do: let go when the ring is tightest, "Now" inside the release window, "Late" past it. The ring itself is the cue and stays; no timing bar. Timing and windows are untouched. */
-body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel,body.s4m.lk-phone.lk-match .pa.pulling #paLabel,body.s4m.lk-phone.lk-match .pa.late #paLabel{display:block!important;position:fixed!important;left:50%;top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 40px);bottom:auto!important;transform:translateX(-50%);padding:6px 14px;font:800 13px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important;background:rgba(14,15,19,.9)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;white-space:nowrap;z-index:31}
 body.s4m.lk-phone.lk-match .pa.pulling.inwin #paLabel{background:#f4efe3!important;color:#14151a!important;border-color:#fff;box-shadow:0 0 14px rgba(244,239,227,.65)}
 body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;color:#ff8c90!important}
 
@@ -290,6 +302,8 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #rbApp .rb-seg{height:44px!important;flex-basis:44px!important}
 #rbApp .rb-seg button,#rbApp .rb-seg [role="tab"]{min-height:44px!important}
 #rbApp .s4p-seg button{min-height:44px!important}
+/* 9dec (ChatGPT 8/10): the first-throw hint sits in the lower practice pane over the hold target (the pull pad), never on the board's scoring area. One line, 360 wide fits. */
+body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 24px)!important;display:block!important;pointer-events:none!important;padding:6px 12px!important;min-height:0!important;font:800 12px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;white-space:nowrap!important;border-radius:12px!important;background:rgba(14,15,19,.82)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;text-shadow:none!important;z-index:31}
 
 /* 9 Dec (doc 142): the result shows XP progress after every match, a loss too: a thin white bar and "N XP to Level X" under the XP figure */
 #rbApp.s4rs .s4rs-scr .rbw-bar{display:flex!important;gap:0;margin-top:2px}
@@ -366,3 +380,7 @@ body.s4m.lk-phone.lk-match .pa.late #paLabel{border-color:#e1262d!important;colo
 #lsSkip{min-height:44px!important;min-width:56px}
 /* 9dec taps3: Customise tabs, Move house and Close stay 44px on short phones too (the 650px block shrank them to 40) */
 @media (max-height:650px){#rbApp .s4hs-sh .tb [data-tb]{min-height:44px}#rbApp .s4hs-sh .tb .x{width:44px;height:44px}#rbApp .s4hs-sh .tb .mvi{min-height:44px}}
+/* 9dec: How to throw and Credits stay 44px on short phones (was 36px under 650px high) */
+@media (max-height:650px){#title.s4r .s4r-foot .tl-link{min-height:44px!important}}
+/* 10 Dec (ChatGPT art-director review): the first-throw caption sat on the HR / target chip row at the foot of the board. It rides 8px clear above that row now. */
+#s4Ft .pk{top:calc(var(--lk-hdr,44px) + var(--lk-bh,300px) - 88px)!important}

@@ -1,0 +1,94 @@
+{
+ "cell": 48,
+ "cols": [
+  "strip",
+  "square",
+  "tri",
+  "ribbon"
+ ],
+ "rows": [
+  "s",
+  "m",
+  "l"
+ ],
+ "longEdgePx": {
+  "s": 8,
+  "m": 14,
+  "l": 22
+ },
+ "frames": {
+  "strip_s": [
+   0,
+   0,
+   48,
+   48
+  ],
+  "square_s": [
+   48,
+   0,
+   48,
+   48
+  ],
+  "tri_s": [
+   96,
+   0,
+   48,
+   48
+  ],
+  "ribbon_s": [
+   144,
+   0,
+   48,
+   48
+  ],
+  "strip_m": [
+   0,
+   48,
+   48,
+   48
+  ],
+  "square_m": [
+   48,
+   48,
+   48,
+   48
+  ],
+  "tri_m": [
+   96,
+   48,
+   48,
+   48
+  ],
+  "ribbon_m": [
+   144,
+   48,
+   48,
+   48
+  ],
+  "strip_l": [
+   0,
+   96,
+   48,
+   48
+  ],
+  "square_l": [
+   48,
+   96,
+   48,
+   48
+  ],
+  "tri_l": [
+   96,
+   96,
+   48,
+   48
+  ],
+  "ribbon_l": [
+   144,
+   96,
+   48,
+   48
+  ]
+ },
+ "note": "default = red/ivory/white (Medium and Major). major_gold adds gold (Major only). white_tint is for the player shirt colour: multiply-tint in code. Rotation baked in is a start pose; rotate in code."
+}
