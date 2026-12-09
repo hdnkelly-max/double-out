@@ -30,7 +30,8 @@
     const o = { lv: 1, ev: '', round: '', at: '', me: '', them: '', meAvg: null, themAvg: null, fmt: '', fact: '', rule: '', boss: false };
     const c = (() => { try { return career(); } catch (e) { return null; } })();
     try { o.lv = Math.max(0, Math.min(6, opts.mode === 'career' ? (c && c.circuit ? c.circuit.level | 0 : opts.tier | 0) : 1)); } catch (e) {}
-    const short = n => / & /.test(n) ? n.split(' & ').map(x => typeof shortName === 'function' ? shortName(x) : first(x)).join(' & ') : n;
+    const keep = x => /^(Big|Old|Little|Young|Mad|Wee) \S+$/.test(x);   /* 'Big Mal' is a name, not 'Big' (ChatGPT, 9 Dec) */
+    const short = n => / & /.test(n) ? n.split(' & ').map(x => keep(x) ? x : typeof shortName === 'function' ? shortName(x) : first(x)).join(' & ') : n;
     o.me = short((p0 && (p0.disp || p0.name)) || save.name || 'You'); o.them = opts.practice ? '' : short((p1 && (p1.disp || p1.name)) || '');
     try { const C = window.TOPS_CIRCUIT; if (S && S.s3 && C) { const e = C.eventOf(S.s3.id); if (e) { o.ev = e.n.split(' · ')[0]; o.at = local(e.where || ''); } o.round = ROUND[S.s3.round] || ''; } } catch (e) {}
     if (!o.ev) { o.ev = opts.mode === 'career' ? (t && t.n) || '' : opts.online ? 'Online match' : 'Friendly'; o.at = o.at || (opts.mode === 'career' ? local(t && t.venue) : ''); }
@@ -39,7 +40,7 @@
     o.fmt = [legs, String(opts.start || 501), opts.din ? 'DOUBLE IN' : '', opts.pairs ? 'PAIRS' : ''].filter(Boolean).join(' · ');
     try { const h = (document.querySelector('.s4m-ev span') || {}).textContent || ''; const m = h.match(/first to [^·]+/i); if (m && /set/i.test(m[0])) o.fmt = m[0].trim().toUpperCase() + ' · ' + (opts.start || 501); } catch (e) {}
     // pairs (Gene, 9 Dec: a partner visit read as the game throwing for him): say the rule on the card, in plain words
-    if (opts.pairs) { const mt = (opts.mateName || (p0 && p0.mate && p0.mate.name) || 'Your partner').split(' ')[0]; o.rule = mt + ' throws every second visit for your team. One team score.'; }
+    if (opts.pairs) { const mt = (opts.mateName || (p0 && p0.mate && p0.mate.name) || 'Your partner').split(' ')[0]; o.rule = 'You and ' + mt + ' take turns throwing. You share one score.'; }
     if (opts.mode === 'career' && !opts.practice && p1) {
       try { o.themAvg = num(typeof oppSeasonAvg === 'function' ? oppSeasonAvg(c, p1.name, opts.oppAvg) : opts.oppAvg); } catch (e) { o.themAvg = num(opts.oppAvg); }
       try { const d = window.TOPS_INTRO && TOPS_INTRO.now && TOPS_INTRO.now(); if (d && d.you && num(d.you.avg) != null) o.meAvg = num(d.you.avg); } catch (e) {}
