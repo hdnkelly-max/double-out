@@ -2521,10 +2521,12 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  const _v2g=[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Matrix4(),new T.Quaternion(),new T.Vector3()],_v2fi=new T.Matrix4(),_v2e=new T.Euler();
 /* TRIPO-ME: a relaxed cupped holding hand for the image-to-3D figure. The finger bones of that rig bend about their local X (negative for the left hand, positive for the right: measured at the bind pose by moving each fingertip toward the palm). Every joint is set from its own bind-pose rotation (RIG.rest), so nothing accumulates frame to frame. */
  window.TOPS_TRH=window.TOPS_TRH||{f:[[.35,.65,.25],[.4,.7,.3],[.55,.8,.35],[.65,.85,.4]],th:[.2,.2,.3,.15]};
+ /* the off hand's finger rig: every Tripo figure (hayden, tdavid, tlee and the cast tmatt / ttane / tgraham / taroha / tpriya / tgene), not only the three isTb() names; the Mixamo-signed rotateX curled the cast's fingers OUTWARD */
+ function isTbHand(b){return !!(b&&b.name&&/^t?(hayden|david|lee|matt|tane|graham|aroha|priya|gene)_/.test(b.name));}
  function trHold(B,sd){const H=window.TOPS_TRH,sg=sd==='Left'?-1:1;['Index','Middle','Ring','Pinky'].forEach((f,i)=>{for(let j=1;j<=3;j++){const b=B[sd+'Hand'+f+j],rs=b&&RIG.rest[b.name];if(!rs)continue;b.quaternion.copy(rs.lq);b.rotateX(sg*H.f[i][j-1]);}});
   const t=[1,2,3].map(j=>B[sd+'HandThumb'+j]);t.forEach((b,k)=>{const rs=b&&RIG.rest[b.name];if(!rs)return;b.quaternion.copy(rs.lq);const tx=sd==='Left'?sg:-1,zm=sd==='Left'?1:2;if(k===0){b.rotateZ(-sg*H.th[0]*zm);b.rotateX(tx*H.th[1]);}else b.rotateX(tx*H.th[k+1]);});}
  if(window.TOPS_DEBUGHOOKS)window.TOPS_TRHOLDFN=trHold;if(window.TOPS_DEBUGHOOKS)window.TOPS_DBG=window.TOPS_DBG||{};
- function v2Close(B,sd){['Index','Middle','Ring','Pinky'].forEach((f,i)=>{for(let j=1;j<=3;j++){const b=B[sd+'Hand'+f+j],rs=b&&RIG.rest[b.name];if(!rs)continue;b.quaternion.copy(rs.lq);{const am=V2SPARE.curl[i]*(j===1?1:V2SPARE.curl2);if(isTb(b)){/* Tripo hand: handled below */}else b.rotateX(am);}}});if(isTb(B[sd+'Hand']))trHold(B,sd);}
+ function v2Close(B,sd){['Index','Middle','Ring','Pinky'].forEach((f,i)=>{for(let j=1;j<=3;j++){const b=B[sd+'Hand'+f+j],rs=b&&RIG.rest[b.name];if(!rs)continue;b.quaternion.copy(rs.lq);{const am=V2SPARE.curl[i]*(j===1?1:V2SPARE.curl2);if(isTbHand(b)&&(sd==='Left'||isTb(b))){/* Tripo hand: handled below */}else b.rotateX(am);}}});if(isTbHand(B[sd+'Hand'])&&(sd==='Left'||isTb(B[sd+'Hand'])))trHold(B,sd);}
  /* the angle (deg) between the hand's across-the-knuckles axis (where the darts lie) and its forearm */
  function v2WristAng(B,sd){const H=B[sd+'Hand'],F=B[sd+'ForeArm'];const x=_v2g[0].set(1,0,0).transformDirection(H.matrixWorld),f=_v2g[1].subVectors(H.getWorldPosition(_v2g[2]),F.getWorldPosition(_v2g[5])).normalize();return Math.acos(Math.min(1,Math.abs(x.dot(f))))*180/Math.PI;}
  function v2Grip(fig){const u=fig.userData,B=u.B;if(!B||!B.LeftHand)return;let has=false;for(const c of B.LeftHand.children)if(c.userData.spare&&c.visible){has=true;break;}
@@ -2701,7 +2703,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
   if(B.LeftArm&&B.LeftForeArm){setW(B.LeftArm,_pv[14].copy(DN).addScaledVector(fwdC,.24).addScaledVector(rtC,-.26),restAxisTo(_ra,B.LeftArm,up),fwdC);setW(B.LeftForeArm,_pv[15].copy(fwdC).multiplyScalar(.8).addScaledVector(rtC,.52).addScaledVector(up,.12),restAxisTo(_ra,B.LeftForeArm,DN),DN);
    if(B.LeftHand){setW(B.LeftHand,_pv[16].copy(rtC).multiplyScalar(.6).addScaledVector(fwdC,.6).addScaledVector(up,-.15),restAxisTo(_ra,B.LeftHand,DN),_pv[17].copy(fwdC).negate().addScaledVector(up,-.4));
     for(let f=0;f<4;f++){const nm=PD_LF[f];for(let j=0;j<3;j++){const bn=B[nm[j]];if(!bn)continue;bn.quaternion.copy(R[bn.name].lq);bn.rotateX((.75+f*.08)*(j===0?1:.85));}}}}
-  if(B.LeftHand&&isTb(B.LeftHand)){try{trHold(B,"Left");}catch(e){}}
+  if(B.LeftHand&&isTbHand(B.LeftHand)){try{trHold(B,"Left");}catch(e){}}
   // head steady, eyes on the board
   if(B.Head&&B.HeadTop_End){const HD=boneWTo(_pv[18],B.Head);const look=_pv[19].subVectors(boardTarget,HD).normalize();aimBone(B.Head,B.HeadTop_End,_pv[20].copy(up).addScaledVector(look,.12).normalize(),0);}
   if(fig.userData.s3v2&&!TRK[fig.userData.ck]&&!fpv)try{v2PostClear(fig,['Right']);}catch(e){}/* Vinyl v2.2: fingers round the dart clear of the 2x head before the dart is put in them */
