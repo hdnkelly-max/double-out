@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796852508667";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796854765262";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15929,7 +15929,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.46';
+window.TOPS_VER='6.47';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19678,6 +19678,15 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const SEASON_WEEKS = 12;   // a pub pairs league season: 12 weeks
   const seasonEnd = w => (Math.floor((w - 1) / SEASON_WEEKS) + 1) * SEASON_WEEKS + 1;
   function partnerOptions(c) { const p = c && c.partner; const locked = !!(p && c.week < p.until); return { options: PARTNERS.map(x => Object.assign({}, x)), current: p ? p.id : null, locked, swapFrom: locked ? p.until : null }; }
+  /* Is this event a pairs night this week? 'even' (the Kauri Arms league) means the even weeks only; true means always (World Cup). Pure. */
+  const isPairs = (e, week) => { const f = e && e.format; if (!f || !f.pairs) return false; return f.pairs === 'even' ? (week | 0) % 2 === 0 : true; };
+  /* The partner the player will get, WITHOUT choosing for them: the chosen one, else the default (the first local). Never writes c.partner, so
+     the 12-week lock only starts when the player picks (or, later, when a pairs night is actually played with no pick: see s4match). */
+  function partnerFor(c) { const p = c && c.partner && PARTNERS.find(x => x.id === c.partner.id); return { partner: Object.assign({}, p || PARTNERS[0]), chosen: !!p }; }
+  const firstName = n => String(n || '').replace(/ '.*?'/, '').split(/\s+/)[0];
+  /* the one hub line for a pairs night (Producer 10 Dec): null when it is not a pairs night */
+  function pairsLine(c, e) { if (!e || e.id !== 'pub_night' || !isPairs(e, c && c.week)) return null;   /* the World Cup partner is fixed (Haupai Puha) and has its own copy */
+    const n = firstName(partnerFor(c).partner.name); return 'Pairs night: you and ' + n + ' take turns throwing. You share one score.'; }
   function choosePartner(c, id) { const x = PARTNERS.find(q => q.id === id); if (!x) return { ok: false, why: 'Not at the Kauri Arms' };
     const p = c.partner; if (p && p.id !== id && c.week < p.until) return { ok: false, why: 'You can swap partners when the league season ends (week ' + p.until + ')' };
     c.partner = { id, since: c.week, until: p && p.id === id && c.week < p.until ? p.until : seasonEnd(c.week) }; return { ok: true, partner: Object.assign({}, x), until: c.partner.until }; }
@@ -19718,7 +19727,7 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
     return { format: 'group', strip: { title: o.title || 'Group', sub: 'Top ' + g.spec.advance + ' go through' }, done, round: Math.min(g.round + 1, g.rounds.length),
       rows: t.map(r => ({ pos: r.pos, name: r.name, p: r.p, w: r.w, l: r.l, diff: (r.diff > 0 ? '+' : '') + r.diff, pts: r.pts, through: r.through, cut: r.cut })), next: groupNext(g).map(x => x.names) }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, x01View, cricketView, killerView, groupView };
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, isPairs, partnerFor, pairsLine, isPairs, partnerFor, pairsLine, x01View, cricketView, killerView, groupView };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_FORMATS = API;   // the page: only with ?s4=1 (v09 sets the flag before this loads)
 })(this);
 
@@ -19747,7 +19756,7 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const fmtOf = () => { try { const k = career() && career().circuit; if (!k || !k.live) return null; const e = CI().eventOf(k.live.id); if (!e || !e.format) return null; const f = Object.assign({}, e.format); if (f.pairs === 'even') f.pairs = k.week % 2 === 0; return { e, f, k }; } catch (x) { return null; } };
   const pick = (pool, seed, not) => { const a = (pool || []).filter(n => n !== not); if (!a.length) return 'Opponent'; let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return a[h % a.length]; };
   const partnerFor = (e, k) => { if (e.id === 'wc_pairs') return WC_PARTNER;
-    let p = k.partner && F && F.PARTNERS.find(x => x.id === k.partner.id); if (!p && F) { F.choosePartner(k, F.PARTNERS[0].id); p = F.PARTNERS[0]; try { persist(); } catch (x) {} }   // no choice yet: Tama until the player picks at the Kauri Arms
+    const p = F && F.partnerFor ? F.partnerFor(k).partner : null;   // no pick yet: Tama is the default for the night, but nothing is stored, so the 12-week lock only starts when the player chooses at the Kauri Arms (Producer 10 Dec)
     return p ? { name: p.name.replace(/ '.*?'/, ''), avg: p.avg } : { name: 'Tama Ngata', avg: 56 }; };
 
   const _bm = beginMatch;
@@ -27692,6 +27701,7 @@ html.menu2 #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:
 #rbApp.s4h .s4h-post:not(.rec) h3{font-size:34px}
 #rbApp.s4h .s4h-meta{font:600 12.5px/1.2 var(--s4hb);color:#d4d6da}
 #rbApp.s4h .s4h-why{margin:0;font:600 13.5px/1.35 var(--s4hb);color:#fff;border-left:3px solid var(--s4red);padding-left:8px}
+#rbApp.s4h .s4h-pairs{margin:0;font:600 13px/1.35 var(--s4hb);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}
 #rbApp.s4h .s4h-why.g{border-color:var(--s4gold)}
 #rbApp.s4h .s4h-row{display:flex;gap:8px;align-items:stretch}
 #rbApp.s4h .s4h-cells{flex:1;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--s4line);border-radius:10px;overflow:hidden;background:rgba(10,11,14,.6)}
@@ -27911,11 +27921,11 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     </section>`;
   }
   // what kind of night it is, in one line: Killer and Cricket by their rules, pairs and sets by theirs, the rest by field and legs
-  const META = (e, L) => { const f = e.format || {};
+  const META = (e, L, c) => { const f = e.format || {}; const pairs = (typeof TOPS_FORMATS !== 'undefined' && TOPS_FORMATS.isPairs) ? TOPS_FORMATS.isPairs(e, c && c.week) : !!f.pairs && f.pairs !== 'even';
     if (f.kind === 'killer') return `Killer · ${f.players || e.size} players · ${f.lives || 3} lives`;
     if (f.kind === 'cricket') return `Cricket · first to ${f.legs || 2} legs`;
     const lg = f.sets ? `first to ${f.sets} sets of ${f.legs} legs` : f.legs ? `first to ${f.legs} legs` : `best of ${L.legs}`;
-    return `${f.pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
+    return `${pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
   const FMT = (e) => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
   // the recommended event: the cheapest you can afford this week, unless a move-up event is affordable and your form beats its field
   function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
@@ -27954,7 +27964,8 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
       a.className = 's4h-post' + (isRec ? ' rec' : '');
       a.innerHTML = `<div class="s4h-pbg" style="${esc(bg)}"></div><div class="s4h-psh"></div><div class="s4h-pin">
         <div class="s4h-tags">${tags}</div><h3>${esc(e.n)}</h3>
-        <span class="s4h-meta">${esc(META(e, L))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        <span class="s4h-meta">${esc(META(e, L, c))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        ${(() => { try { const pl = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine && TOPS_FORMATS.pairsLine(c, e); return pl && e.id === 'pub_night' ? `<p class="s4h-pairs">${esc(pl)}</p>` : ''; } catch (x) { return ''; } })()}
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
     // the recommended event goes first, so its Book button is on the first screen however many events the week has
@@ -28247,8 +28258,8 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     const wd = C.eventOf('worlds'), ww = (() => { for (let w = c.week; w <= c.week + 52; w++) if (on(wd, w)) return w; return null; })();
     return { L, y0, w0, evs, lane, cal, now, ups, done, titles, won, best, ww, wd };
   }
-  function facts(e, L) { const f = e.format || {}, out = [];
-    out.push(e.kind === 'groupko' ? [ICO.grid, 'Groups', 'of 4, then KO'] : f.pairs ? [ICO.pair, 'Pairs', 'you + a Kiwi'] : [ICO.people, e.size, 'players']);
+  function facts(e, L, wk) { const f = e.format || {}, out = []; const pr = (window.TOPS_FORMATS && TOPS_FORMATS.isPairs) ? TOPS_FORMATS.isPairs(e, wk) : !!f.pairs && f.pairs !== 'even';
+    out.push(e.kind === 'groupko' ? [ICO.grid, 'Groups', 'of 4, then KO'] : pr ? [ICO.pair, 'Pairs', 'you + a Kiwi'] : [ICO.people, e.size, 'players']);
     out.push(f.sets ? [ICO.sets, 'First to ' + f.sets, 'sets'] : [ICO.legs, 'First to ' + (f.legs || Math.ceil((L.legs || 9) / 2)), 'legs']);
     out.push([ICO.cash, kmoney(e.purse), 'prize pool']); return out; }
   const FINS = { W: 'Won', F: 'Final', SF: 'Semi', QF: 'QF', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128', G: 'Groups' };
@@ -28268,7 +28279,7 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
       if (peeked) act += `<button type="button" class="s4p-btn back" data-s4pnow><b>Back to this week${peeked !== true ? ' · ' + esc(peeked) : ''}</b></button>`; }
     return `<div class="s4p-next${isW ? ' wo' : ''}"><div class="art" style="background-image:url(${art(e.id)})"><span class="ch">${chips}</span>
       <span class="nm">${esc(nm(e))}<small>${esc(e.where)}</small></span></div>
-      <div class="nb"><div class="facts">${facts(e, M.L).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
+      <div class="nb"><div class="facts">${facts(e, M.L, c.week + (inW || 0)).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
         <div class="win">${ICO.cup}<span><b>Win it:</b> ${isW ? 'World Champion, and Champion’s Year' : 'a title for your shelf'} · <b>${kmoney(win)}</b></span></div>
         <div class="why${isW ? ' big' : ''}">${isW ? ICO.flag : ICO.star}<span>${isW ? 'Lose it and it’s back to the DPNZ Tour.' : esc(WHY[e.id] || '')}</span></div>
         <div class="cost"><span>${e.funded && !cost ? 'Trip' : 'Entry + travel'} <b>${e.funded && !cost ? 'paid' : money(cost)}</b></span><span>Leaves <b>${money(c.bank - cost)}</b></span></div>
@@ -36833,6 +36844,7 @@ html.s4in #intro{display:none!important}
 #rbApp .s4p-r0g small{font:700 10.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
 #rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
 #rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
+#rbApp .s4h-pairs{margin:6px 0 0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}
 </style>
 <script>/* S4 Phone tab (Experience, behind ?s4=1). Hayden's playtest on 4.56: "That screen with your choices to play needs a redesign."
    The Phone tab was the old Circuit screen under a phone header: a wall of dark cards (the points goal as a sentence, a Playing now /
@@ -36906,7 +36918,7 @@ html.s4in #intro{display:none!important}
     if (!fc && name) fc = face(name, o.avg, c.level);
     return `<article class="s4p-hero live" style="${esc(A.lv)}"><div class="sh"></div>
       <div class="top"><span class="tag">Playing now</span><span class="at">${esc(e.where || '')}</span></div>
-      <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>
+      <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>${pairsP(c, e)}
       <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}${o.round === 'G' ? ' · win 2 to go through' : ''}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
       <button class="s4p-go" type="button" id="s3Go"><b>Play tonight</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
@@ -36915,12 +36927,15 @@ html.s4in #intro{display:none!important}
      the green-and-gold Brisbane oche art */
   const isTT = e => e && (e.id === 'tt_bne' || /^Trans-Tasman Championship$/i.test(e.n || ''));
   const TT_ART = 'background-image:url(s3/plates/tt_oche.webp)';
+  /* pairs nights (Producer 10 Dec): only real pairs nights say Pairs, and the partner is named once */
+  const isPairsNight = (c, e) => { try { return !!(window.TOPS_FORMATS && TOPS_FORMATS.isPairs(e, c.week)); } catch (x) { return false; } };
+  const pairsP = (c, e) => { try { const l = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine(c, e); return l ? `<p class="s4h-pairs">${esc(l)}</p>` : ''; } catch (x) { return ''; } };
   function posterHero(c, C, A, e) {
     const L = C.LEVELS[e.level], win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W'), fmt = e.kind === 'groupko' ? `Groups, then last ${e.size / 2}` : `${e.size}-player knockout`;
     const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight', tt = isTT(e);
     return `<article class="s4p-hero${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || A.lv)}"><div class="sh"></div>
       <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
-      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
+      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : (isPairsNight(c, e) ? 'Pairs · ' : '') + fmt + ' · best of ' + L.legs)}</span>${pairsP(c, e)}
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
       ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book · ${e.cost ? money(e.cost) : 'Free'}</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;
@@ -41708,4 +41723,6 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 @media (max-height:760px){#login.s4r.s4p-lgn .lgn-wrap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
 /* 10 Dec (ChatGPT): selected creator swatch (skin tone, hair, shirt) = 2px ivory outline, 3px offset, no gold ring. */
 #creator.s4cr .swatches .sw[aria-pressed="true"]{outline:2px solid #f1ece2!important;outline-offset:3px!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}
+/* 10 Dec (ChatGPT P2): "Opponent / Partner throwing" pad text was .55 and lost to the room props. 88% ivory on a quiet plate; still not a button (no border, no hit state). */
+body.lk-match .pa.opp #paLabel,body.lk-match .pa.off #paLabel{opacity:.88!important;color:#f1ece2!important;background:rgba(16,17,20,.6)!important;border-color:transparent!important}
 </style>
