@@ -108,5 +108,7 @@
   window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
+  /* bull up: the footer follows the bull darts (Quality hold: it stayed on 'Throw one dart' after yours landed). Neither bull dart goes through updateUI, so redraw after each. */
+  if (typeof bullLand === 'function') { const _bl = bullLand; bullLand = function () { const r = _bl.apply(this, arguments); try { render(); } catch (e) {} return r; }; }
   window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
 })();
