@@ -35,3 +35,12 @@
 .s4pk .s4pk-c .ln{display:block;margin-top:4px}
 .s4pk-c .ph img{object-position:50% 0!important}
 #rbApp .s4pk-row em{font-style:normal!important;color:#a3a5ab!important}
+
+/* sheet = fixed header + scrolling list + pinned footer, so Not now never clips on short phones */
+.s4pk .s4pk-in{display:flex;flex-direction:column;overflow:hidden;max-height:92%;padding:8px 0 0!important}
+.s4pk .hd{flex:none;padding:0 16px}
+.s4pk .cs{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
+.s4pk .ft{flex:none;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#191a1e;border-top:1px solid #2b2d32}
+.s4pk .ft .s4pk-go{margin-top:0}
+.s4pk .ft .msg{min-height:0;margin:4px 0 0}.s4pk .ft .msg:empty{display:none}
+.s4pk .sub{margin:8px 0 12px}

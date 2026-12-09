@@ -21,7 +21,7 @@
       const n = first(s.p.name);
       return s.o.locked
         ? `<p class="s4pk-row lk"><span>Your partner: <b>${esc(n)}</b></span><em>Locked until week ${s.o.swapFrom}</em></p>`
-        : `<p class="s4pk-row"><span>Your partner: <b>${esc(n)}</b></span><button type="button" class="s4pk-chg" data-s4pick="1">${s.chosen ? 'Change' : 'Choose'}</button></p>`;
+        : `<p class="s4pk-row"><span>Your partner: <b>${esc(n)}</b></span><button type="button" class="s4pk-chg" data-s4pick="1">Change</button></p>`;
     } catch (x) { return ''; }
   }
 
@@ -30,17 +30,16 @@
   function card(p, on) {
     return `<button type="button" class="s4pk-c${on ? ' on' : ''}" data-id="${esc(p.id)}" aria-pressed="${on}">
       <i class="ph" data-nm="${esc(full(p.name))}" data-av="${p.avg}">${face(full(p.name), p.avg)}</i>
-      <span class="tx"><b>${esc(first(p.name))}</b><span class="st">${esc(p.style)}</span>${WORDS[p.id] && WORDS[p.id].toLowerCase() !== String(p.style).toLowerCase() ? `<span class="wd">${esc(WORDS[p.id])}</span>` : ''}<span class="ln">${esc(p.line)}</span></span></button>`;
+      <span class="tx"><b>${esc(first(p.name))}</b><span class="st">${esc(p.style)}</span>${WORDS[p.id] && WORDS[p.id].toLowerCase() !== String(p.style).toLowerCase() && String(p.line).toLowerCase().indexOf(WORDS[p.id].toLowerCase()) < 0 ? `<span class="wd">${esc(WORDS[p.id])}</span>` : ''}<span class="ln">${esc(p.line)}</span></span></button>`;
   }
   function draw() {
     const c = circ(), s = state(c); if (!el || !s) return;
     const cur = sel || s.p.id, nm = first((s.o.options.find(x => x.id === cur) || s.p).name), ro = s.o.locked;
-    el.querySelector('.s4pk-in').innerHTML = `<div class="gr"></div><h3>Pick your partner</h3>
-      <p class="sub">You take turns throwing and share one score. Your pick stays for the 12 week league season.</p>
-      <div class="cs">${s.o.options.map(p => card(p, p.id === cur)).join('')}</div>
-      ${ro ? `<p class="lkd">Locked until week ${s.o.swapFrom}.</p>` : ''}
-      <button type="button" class="s4pk-go" id="s4pkGo"${ro ? ' disabled' : ''}><b>Play with ${esc(nm)}</b></button>
-      <button type="button" class="s4pk-no" id="s4pkNo">Not now</button><p class="msg" id="s4pkMsg" role="status"></p>`;
+    el.querySelector('.s4pk-in').innerHTML = `<div class="hd"><div class="gr"></div><h3>Pick your partner</h3>
+      <p class="sub">You take turns throwing and share one score. Your pick stays for the 12-week league season.</p></div>
+      <div class="cs">${s.o.options.map(p => card(p, p.id === cur)).join('')}${ro ? `<p class="lkd">Locked until week ${s.o.swapFrom}.</p>` : ''}</div>
+      <div class="ft"><button type="button" class="s4pk-go" id="s4pkGo"${ro ? ' disabled' : ''}><b>Play with ${esc(nm)}</b></button>
+      <button type="button" class="s4pk-no" id="s4pkNo">Not now</button><p class="msg" id="s4pkMsg" role="status"></p></div>`;
   }
   /* the 3D head renders a moment after the sheet opens: ask again until it is there (the same wait the versus card uses) */
   function fill(n) { if (!el) return; let miss = 0; el.querySelectorAll('.ph').forEach(h => { if (h.firstChild) return; const f = face(h.dataset.nm, +h.dataset.av); if (f) h.innerHTML = f; else miss++; }); if (miss && n < 24) setTimeout(() => fill(n + 1), 250); }
