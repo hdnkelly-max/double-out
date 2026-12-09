@@ -1,3 +1,15 @@
+/* TOPS DESIGN TOKENS (10 Dec, ChatGPT art-director review). One place for the system. Nothing reads these yet: later branches move each screen onto them (hud, empty-feel, buttons, type, motion), so this block changes no pixel.
+   Colour roles: red = primary action and the active rule; ivory = primary text and the active score; gold = prestige and milestones only; green = earnings and positive movement only. */
+:root{
+  --tp-red:#e2232a;--tp-ivory:#f1ece2;--tp-canvas:#101114;--tp-surface:#191a1e;--tp-border:#2b2d32;--tp-muted:#a3a5ab;--tp-gold:#f2c14e;--tp-green:#44c878;
+  --tp-s1:4px;--tp-s2:8px;--tp-s3:16px;--tp-s4:24px;       /* 4px base: related 8, gutter 16, section 24 */
+  --tp-gutter:16px;--tp-related:8px;--tp-section:24px;
+  --tp-btn-primary:56px;--tp-btn-secondary:44px;--tp-r-btn:8px;--tp-r-card:10px;--tp-pad-card:16px;--tp-line:1px;
+  --tp-font-display:'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;   /* event titles, player names, big scores, primary buttons only */
+  --tp-font-ui:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;               /* everything functional */
+  --tp-ls-caps:1px;                                                              /* max tracking on small caps */
+  --tp-press-ms:80ms;--tp-tab-ms:160ms;--tp-sheet-ms:240ms;--tp-pop-ms:180ms;--tp-turn-ms:200ms;--tp-press-scale:.98;
+}
 /* BUTTON STYLE PASS (Hayden 6 Dec, doc 18): one set of tokens on the title, Home and the five-tab nav. Red is the one primary, gold means
    selected or achievement only, standard buttons are flat (no glow, bevel or gradient), radius 8, 44px minimum touch. Cinematic stays in the art. */
 :root{--bt-red:#e2232a;--bt-red-d:#bd1920;--bt-gold:#f2c14e;--bt-surf:#17181c;--bt-surf-p:#292b30;--bt-line:#484a50;--bt-card:#34363c;--bt-t1:#f4f4f5;--bt-t2:#b9bbc2;--bt-t3:#92959e}
