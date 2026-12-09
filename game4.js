@@ -4285,7 +4285,7 @@ function feelPadWindow(){if(!PA)return;const w=perfectWin();const key=w.toFixed(
 function feelPadSet(st,label){if(st!=='pulling'&&PA.classList.contains('inwin'))PA.classList.remove('inwin');if(paState!==st){paState=st;PA.className='pa '+st+(PA.classList.contains('haswin')?' haswin':'');}if(PAL.textContent!==label)PAL.textContent=label;}
 function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=true;return;}if(PA.hidden)PA.hidden=false;if(S.bull&&S.bull.me!=null&&S.bull.op==null){feelPadSet('opp','Opponent throwing');return;}
  const me=S.p[S.cur];const opp=me.ai||S.mateTurn;
- if(opp)feelPadSet('opp','Opponent throwing');
+ if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
  else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
  else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:'Hold to pull');
