@@ -44,3 +44,5 @@
 .s4pk .ft .s4pk-go{margin-top:0}
 .s4pk .ft .msg{min-height:0;margin:4px 0 0}.s4pk .ft .msg:empty{display:none}
 .s4pk .sub{margin:8px 0 12px}
+.s4pk .ft{position:relative}.s4pk .ft::before{content:"";position:absolute;left:0;right:0;top:-13px;height:12px;background:linear-gradient(to top,#191a1e,rgba(25,26,30,0));pointer-events:none}
+.s4pk .ft{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
