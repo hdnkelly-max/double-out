@@ -12,14 +12,14 @@
 .s4tw-x{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:#f3d77a;color:#1a1307;font:800 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .s4tw-p{position:fixed;inset:0;z-index:9200;display:flex;align-items:center;justify-content:center;background:#07090a;animation:s4twIn .35s ease-out;cursor:pointer;touch-action:manipulation}
 .s4tw-p.out{opacity:0;transition:opacity .2s}
-.s4tw-p .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.78;animation:s4twZoom 3s ease-out forwards}
+.s4tw-p .s4tw-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.78;animation:s4twZoom 3s ease-out forwards}
 .s4tw-p::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,10,.55),rgba(7,9,10,.1) 38%,rgba(7,9,10,.85))}
-.s4tw-p .mid{position:relative;z-index:1;padding:0 22px;text-align:center;color:#fff}
-.s4tw-p .k{display:block;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3d77a}
+.s4tw-p .s4tw-mid{position:relative;z-index:1;padding:0 22px;text-align:center;color:#fff}
+.s4tw-p .s4tw-pk{display:block;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3d77a}
 .s4tw-p h2{margin:8px 0 6px;font:400 56px/.95 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;color:#f7e08e;text-shadow:0 0 28px rgba(243,215,122,.5),0 4px 18px rgba(0,0,0,.8);animation:s4twPop .6s cubic-bezier(.2,1.5,.4,1) both}
 .s4tw-p p{margin:0 auto;max-width:300px;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#edece5;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .s4tw-p small{display:block;margin-top:22px;font:600 12px/1 Inter,system-ui,sans-serif;color:#c9cfcd;letter-spacing:.08em}
 @keyframes s4twIn{from{opacity:0}to{opacity:1}}
 @keyframes s4twPop{0%{opacity:0;transform:scale(1.6)}60%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
 @keyframes s4twZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.s4tw-d,.s4tw-p,.s4tw-p .bg,.s4tw-p h2{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.s4tw-d,.s4tw-p,.s4tw-p .s4tw-bg,.s4tw-p h2{animation:none!important}}

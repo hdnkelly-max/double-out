@@ -34,7 +34,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), AS = process.env.T
     await p.evaluate(() => { try { TC_API.promo; } catch (e) {} }); await ctx.close(); }
   // B and C share one flag-on page (the game is heavy; one load, the viewport switched), C ends with one reload
   { const { p, ctx } = await open(390, 844, '?s3=1&s4=1&cab2d=1&trophy=1', { tops_trophy_lv: '0' }); await career(p, { level: 0, troph: [REAL, FILLED] });
-    const st = () => p.evaluate(() => { const e = document.getElementById('s4twPromo'); return e ? { name: (e.querySelector('h2') || {}).textContent, k: (e.querySelector('.k') || {}).textContent, bg: (e.querySelector('.bg') || {}).style.backgroundImage, fs: Math.min(...[...e.querySelectorAll('h2,p,.k,small')].map(x => parseFloat(getComputedStyle(x).fontSize))) } : null; });
+    const st = () => p.evaluate(() => { const e = document.getElementById('s4twPromo'); return e ? { name: (e.querySelector('h2') || {}).textContent, k: (e.querySelector('.s4tw-pk') || {}).textContent, bg: (e.querySelector('.s4tw-bg') || {}).style.backgroundImage, fs: Math.min(...[...e.querySelectorAll('h2,p,.s4tw-pk,small')].map(x => parseFloat(getComputedStyle(x).fontSize))) } : null; });
     const shot = (n) => process.env.STILLS ? p.screenshot({ path: path.join(process.env.STILLS, n) }) : Promise.resolve();
     for (const [W, H] of [[390, 844], [360, 640]].filter(v => !process.env.VP || +process.env.VP === v[0])) { await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(500);
       await p.evaluate(() => document.querySelectorAll('.tc-sheet').forEach(e => e.remove())); await cab(p);

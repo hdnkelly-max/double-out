@@ -47,7 +47,7 @@
   function promo(n) {
     const C = window.TOPS_CIRCUIT, L = C && C.LEVELS && C.LEVELS[n]; if (!L) return false; dismiss();
     const d = document.createElement('div'); d.id = 's4twPromo'; d.className = 's4tw-p'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
-    d.innerHTML = `<div class="bg" style="background-image:url(${esc(s3a('s3/img/v' + n + '.jpg'))})"></div><div class="mid"><span class="k">Promoted · Level ${n + 1} of 7</span><h2>${esc(L.n)}</h2><p>${esc(L.s)}</p><small>Tap to continue</small></div>`;
+    d.innerHTML = `<div class="s4tw-bg" style="background-image:url(${esc(s3a('s3/img/v' + n + '.jpg'))})"></div><div class="s4tw-mid"><span class="s4tw-pk">Promoted · Level ${n + 1} of 7</span><h2>${esc(L.n)}</h2><p>${esc(L.s)}</p><small>Tap to continue</small></div>`;
     d.addEventListener('pointerdown', dismiss); document.body.appendChild(d); shown = n; tm = setTimeout(dismiss, RM() ? 2000 : 2800); LOG('s4_trophy_promo', { level: n }); return true;
   }
   function tick() {
