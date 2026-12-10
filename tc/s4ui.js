@@ -58,6 +58,15 @@
   const go = () => { run(); setTimeout(run, 1500); setTimeout(run, 6000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 
+
+  /* S13 icon family: the 24-grid line icons (46 of them) were drawn at stroke 1.5 to 3 with mixed caps. One weight, round caps and joins.
+     CSS beats the presentation attribute, so no markup changes. Filled and non-24 icons are left alone. */
+  try {
+    const st = document.createElement('style');
+    st.textContent = 'html.s4ui svg[viewBox="0 0 24 24"] [stroke]:not([stroke="none"]){stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}' +
+      'html.s4ui svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]){stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}';
+    (document.head || root).appendChild(st);
+  } catch (e) {}
   /* S14 empty states: a dead-end "No X yet" gets one short next step. Exact text match only; text nodes only (no markup, no handlers touched). */
   const EMPTY = {
     'No results yet': 'No results yet. Play a match and it lands here.',
