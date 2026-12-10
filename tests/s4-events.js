@@ -63,6 +63,11 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   if (p2.excl) f.push('online / multiplayer darts were recorded ' + p2.excl); if (!p2.copyOk) f.push('mutating the returned debrief changed the next read');
   { const two = await p.evaluate(async () => { const got = []; addEventListener('tops-milestone', e => got.push(e.detail)); for (const l of [4, 5, 6, 9, 10, 11]) TOPS_LVREW.apply({ lv: l, k: 'title', n: 'x', parts: [] }, { noCash: true }); await new Promise(r => setTimeout(r, 600)); return got.filter(g => g.kind === 'level').map(g => g.level); });
     if (two.join() !== '5,10') f.push('a jump over two milestones should list 5 and 10 ' + two); }
+  // ---- ChatGPT P2: late XP is a new event by contract; a flush at match start delivers once, cancels the timer, and nothing fires a second time ----
+  const lt = await p.evaluate(async () => { const got = []; addEventListener('tops-levelup', e => got.push(e.detail)); const w = ms => new Promise(r => setTimeout(r, ms)); const q = TOPS_EVENTS.levelQuietMs;
+    TOPS_LVREW.apply({ lv: 20, k: 'title', n: 'x', parts: [] }, { noCash: true }); await w(q + 250); TOPS_LVREW.apply({ lv: 21, k: 'title', n: 'x', parts: [] }, { noCash: true }); await w(q + 250); const late = got.length;
+    got.length = 0; TOPS_LVREW.apply({ lv: 30, k: 'title', n: 'x', parts: [] }, { noCash: true }); const bm = window.beginMatch; try { bm({ practice: true }); } catch (e) {} await w(q + 400); return { q, late, flushed: got.length, flag: got[0] && got[0].flushed, levels: got[0] && got[0].levels }; });
+  if (lt.q !== 350) f.push('levelQuietMs contract ' + lt.q); if (lt.late !== 2) f.push('XP after the quiet gap should be its own event ' + lt.late); if (lt.flushed !== 1 || lt.flag !== true || String(lt.levels) !== '30') f.push('flush at match start: once, flagged ' + JSON.stringify(lt));
   // flag off: nothing fires
   if (errs.length) f.push('page errors: ' + errs.slice(0, 3).join(' | '));
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-events (recorder, summary, copy, levelup, trophy, milestones, seq)'); await b.close(); process.exit(f.length ? 1 : 0);
