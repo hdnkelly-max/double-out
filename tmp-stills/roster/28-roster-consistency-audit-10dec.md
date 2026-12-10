@@ -98,3 +98,6 @@ Done, stills only (not engine models): `restyle/` has Big Mal and Pete re-render
 - Lisa Tane, Mere Hohepa: same reason (female reads).
 - Dave Hurring, Gaz Tapsell, Tama Rewiri: no card spec in `V3CARD`, so a restyle has nothing to aim at. They need a one-line look from Experience (hair, beard, skin, build) first; then Hayden-rig restyle is about 1 h each, or a rebuild 4 to 5 h each.
 - Retry of ChatGPT image generation is scheduled every 20 minutes.
+
+## Update 11 Dec 00:15: wave 1 rebuilds landed (ChatGPT image generation came back)
+Big Mal, Shazza and Pete the Plumber are real rebuilds now: casting image, Tripo HD (20000 polys, 2K, PBR, 45 cr), retopo triangle 20000 (35 cr), Mixamo rig (20 cr), GLB with skeleton. 100 credits each, 300 total (1815 to 1515). Files and portrait sheets (256, 48, 24 against the old stand-in) in `wave1/`. Raw Tripo exports: the engine still needs its tint mask, meshopt and 512 px texture step, then explicit cast ids (`OPP_CAST`). Pete has no tiara (the template bans props; add it as a separate mesh later). Dave Hurring, Gaz Tapsell and Tama Rewiri wait on a one-line look spec each. The Hayden-rig restyles for Big Mal and Pete are superseded.

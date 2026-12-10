@@ -6,3 +6,4 @@ Raw Tripo exports, not yet through the engine tint mask, meshopt or 512 px textu
 | Big Mal | bigmal/01_bigmal.png | bigmal/07_bigmal_rig.glb | rigged, portraits rendered |
 Portrait sheet: bigmal/bigmal_sheet.png (old stand-in Tane, new Big Mal at 256, 48, 24).
 | Shazza | shazza/02_shazza.png | shazza/08_shazza_rig.glb | rigged, portraits rendered (reads female, spiky blonde) |
+| Pete the Plumber | pete/03_pete.png | pete/09_pete_rig.glb | rigged, portraits rendered (ginger beard; tiara not built, template bans props) |
