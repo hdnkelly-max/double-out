@@ -4776,7 +4776,7 @@ async function agProbe(){if(NET.agBusy)return;if(document.visibilityState!=='vis
   netListen(sb);
   /* recovered means the save layer is ready (or there is nothing to sync: no session). A reachable auth server alone is not recovery. Sign in only if the player has not moved on and changed
      nothing offline (the cloud copy would replace it); the Season 4 save layer (tc/rollover.js) does the pull and keeps the device career safe */
-  if(s&&(!NET.user||NET.pullLate||!agReady())){full=false;if(!(NET.playerOn&&NET.playerOn())&&(window.__prRev||0)===(NET.offRev||0))await agSignIn(s.user);}
+  if(s&&(!NET.user||NET.pullLate||!agReady())){full=false;if(!(NET.playerOn&&NET.playerOn())&&(window.__prRev||0)===(NET.offRev||0)){await agSignIn(s.user);full=agReady()&&!NET.pullLate&&!!NET.user;/* ChatGPT round 4: look again after the await; a recovery that agSignIn already declared must not schedule another retry */}}
   else if(NET.user&&!agReady())full=false;
   if(full)agOnline(sb);else agSchedule();
  }catch(e){NET.agBusy=0;agSchedule();return;}NET.agBusy=0;}
