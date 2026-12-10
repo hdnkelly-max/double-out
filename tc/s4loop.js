@@ -253,7 +253,7 @@
           stage.appendChild(m);
         }
         { const dd = debData(), lab = dd ? 'Practise D' + dd.d : 'Practise doubles'; let pm = stage && stage.querySelector('.s4hh-prac');
-          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; pm.style.cssText = 'left:' + PIN.prac[0] * 100 + '%;top:' + PIN.prac[1] * 100 + '%;--gl:72px'; pm.dataset.ty = PIN.prac[1];
+          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; const pp = stage.clientHeight < 500 ? [.52, .64] : PIN.prac; pm.style.cssText = 'left:' + pp[0] * 100 + '%;top:' + pp[1] * 100 + '%;--gl:72px'; pm.dataset.ty = pp[1];
             pm.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + BOARDIC + '</span><span class="tg" aria-hidden="true"></span>'; stage.appendChild(pm); }
           if (pm) { const t = pm.querySelector('.tg'); if (t && t.textContent !== lab) t.textContent = lab; pm.setAttribute('aria-label', dd ? lab + ': your worst double last match, ' + dd.hit + ' of ' + dd.n + ' darts hit' : lab); } }
         const tn = hh.querySelector('.s4hh-tn');
