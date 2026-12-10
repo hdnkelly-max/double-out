@@ -33,11 +33,13 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const C = TOPS_CIRCUIT, e0 = C.LEVELS ? 0 : 0; const id = TOPS_S3.view().calendar[0].id; S.s3 = { id, round: 0, level: 0 };
     career().circuit = career().circuit || {}; (career().circuit.history = career().circuit.history || []).push({ fin: 'W' });
     window.dispatchEvent(new CustomEvent('tops:s3', { detail: { done: true, fin: 'W', prize: 120, up: { to: 1, n: 'Club', msg: 'Up', grant: 0 } } }));
+    window.dispatchEvent(new CustomEvent('tops:s3', { detail: { done: true, fin: 'W', prize: 120, up: { to: 1, n: 'Club' } } }));
     return { got, recent: TOPS_EVENTS.recent().map(x => x.name), seq: TOPS_EVENTS.recent().map(x => x.detail.seq) }; });
   const names = ev.got.map(x => x[0]); if (!names.includes('tops-levelup')) f.push('no levelup ' + JSON.stringify(ev.got.filter(x => x[0] === 'err')));
   const lu = ev.got.find(x => x[0] === 'tops-levelup'); if (lu && !(lu[1].from === 4 && lu[1].to === 6 && lu[1].levels.join() === '5,6' && lu[1].milestone === true && lu[1].milestoneLevels.includes(5))) f.push('levelup detail ' + JSON.stringify(lu[1]));
   if (!names.includes('tops-trophy')) f.push('no trophy'); const tr = ev.got.find(x => x[0] === 'tops-trophy'); if (tr && !(tr[1].fin === 'W' && tr[1].first === true && tr[1].prize === 120)) f.push('trophy detail ' + JSON.stringify(tr[1]));
   const kinds = ev.got.filter(x => x[0] === 'tops-milestone').map(x => x[1].kind); for (const k of ['level', 'first-title', 'promotion']) if (!kinds.includes(k)) f.push('milestone ' + k + ' missing ' + kinds);
+  if (ev.got.filter(x => x[0] === 'tops-trophy').length !== 1) f.push('duplicate trophy on repeated result');
   if (ev.seq.some((s, i) => i && s <= ev.seq[i - 1])) f.push('seq not rising');
   // flag off: nothing fires
   if (errs.length) f.push('page errors: ' + errs.slice(0, 3).join(' | '));

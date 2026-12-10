@@ -20,6 +20,7 @@
   'use strict';
   const root = window;
   const on = () => !!root.TOPS_S4FLAG;
+  const dev = e => { try { if (root.TOPS_DEV || /[?&]dev=1/.test(location.search)) console.warn('s4events', e); } catch (x) {} };
   const RING = []; let seq = 0;
   function emit(name, detail) { if (!on()) return; const d = Object.assign({ seq: ++seq, at: Date.now() }, detail || {}); RING.push({ name, detail: d }); if (RING.length > 40) RING.shift(); try { root.dispatchEvent(new CustomEvent(name, { detail: d })); } catch (e) {} }
   root.TOPS_EVENTS = { names: ['tops-levelup', 'tops-trophy', 'tops-milestone', 'tops-retainer-paid'], recent: n => RING.slice(-(n || 40)).map(x => ({ name: x.name, detail: JSON.parse(JSON.stringify(x.detail)) })), last: name => { for (let i = RING.length - 1; i >= 0; i--) if (RING[i].name === name) return JSON.parse(JSON.stringify(RING[i].detail)); return null; }, _emit: emit };
@@ -33,12 +34,13 @@
   hookLv(); root.addEventListener('DOMContentLoaded', hookLv); root.addEventListener('load', hookLv);
 
   /* ---------- trophy and promotion: from the Circuit result tc/s3.js already announces ---------- */
-  root.addEventListener('tops:s3', ev => { try { if (!on()) return; const r = ev && ev.detail; if (!r || !r.done) return; const C = root.TOPS_CIRCUIT, id = S && S.s3 && S.s3.id, e = C && id ? C.eventOf(id) : null; if (!e) return;
+  let SEEN = '';
+  root.addEventListener('tops:s3', ev => { try { if (!on()) return; const r = ev && ev.detail; if (!r || !r.done) return; { const k0 = career() && career().circuit, key = (k0 && k0.history ? k0.history.length : 0) + ':' + (S && S.s3 ? S.s3.id : ''); if (key === SEEN) return; SEEN = key; } const C = root.TOPS_CIRCUIT, id = S && S.s3 && S.s3.id, e = C && id ? C.eventOf(id) : null; if (!e) return;
     const lvName = (C.LEVELS[e.level] || {}).n || ''; const k = career() && career().circuit;
     if (r.fin === 'W') { const first = !!k && (k.history || []).filter(h => h && h.fin === 'W').length === 1;
       emit('tops-trophy', { id: e.id, name: e.n, level: e.level, levelName: lvName, fin: 'W', prize: r.prize || 0, first }); if (first) emit('tops-milestone', { kind: 'first-title', id: e.id, name: e.n }); }
     if (r.up && r.up.champion) emit('tops-milestone', { kind: 'champion', msg: r.up.msg || '' });
-    else if (r.up && r.up.to > e.level) emit('tops-milestone', { kind: 'promotion', to: r.up.to, name: r.up.n || '', msg: r.up.msg || '', grant: r.up.grant || 0 }); } catch (x) {} });
+    else if (r.up && r.up.to > e.level) emit('tops-milestone', { kind: 'promotion', to: r.up.to, name: r.up.n || '', msg: r.up.msg || '', grant: r.up.grant || 0 }); } catch (x) { dev(x); } });
 
   /* ---------- debrief recorder: wraps land() read-only; one record per human dart in S.dbf ---------- */
   const r1 = n => Math.round(n * 10) / 10;
@@ -76,6 +78,7 @@
       insightInputs: { worstDouble: dt.length ? { target: dt[0].target, att: dt[0].att, hit: dt[0].hit } : null, bestDouble: dt.length ? (({ target, att, hit }) => ({ target, att, hit }))(dt[dt.length - 1]) : null, biasWord, lateShare: tn ? Math.round(100 * lateN / tn) / 100 : null, earlyShare: tn ? Math.round(100 * earlyN / tn) / 100 : null, avgErrMm: summary.avgErrMm, doublePct: summary.doubles.pct, treblePct: summary.trebles.pct, nervesAvg: summary.nervesAvg } };
     return JSON.parse(JSON.stringify(out)); }
   let LAST = null;
+  if (typeof beginMatch === 'function' && !beginMatch.__s4ev) { const _b = beginMatch; beginMatch = function () { LAST = null; return _b.apply(this, arguments); }; beginMatch.__s4ev = 1; try { window.beginMatch = beginMatch; } catch (e) {} }
   if (typeof endMatch === 'function' && !endMatch.__s4ev) { const _e = endMatch; endMatch = function () { const r = _e.apply(this, arguments); try { if (on()) LAST = build(S); } catch (e) {} return r; }; endMatch.__s4ev = 1; try { window.endMatch = endMatch; } catch (e) {} }
   root.TOPS_DEBRIEF = { data() { try { const live = typeof S !== 'undefined' && S && S.p ? build(S) : null; if (live && live.ok && (live.darts.length || !LAST)) return live; return LAST ? JSON.parse(JSON.stringify(LAST)) : { ok: false }; } catch (e) { return { ok: false }; } }, _build: build };
 })();
