@@ -1,0 +1,17 @@
+#s4Keep{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,8,.55);opacity:0;transition:opacity .2s;font-family:Inter,system-ui,sans-serif}
+#s4Keep.on{opacity:1}
+#s4Keep .kc{width:min(100%,430px);box-sizing:border-box;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));padding:18px 18px 10px;border-radius:18px;background:#14161b;border:1px solid rgba(255,255,255,.12);color:#f4f4f6;transform:translateY(14px);transition:transform .22s}
+#s4Keep.on .kc{transform:none}
+#s4Keep h3{margin:0 0 6px;font:800 20px/1.15 Inter,system-ui,sans-serif}
+#s4Keep p{margin:0 0 14px;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#b5b5bc}
+#s4Keep .kp{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:12px;background:#e1262d;color:#fff;font:800 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#s4Keep .kn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:#9a9ca4;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+@media (max-height:660px){#s4Keep .kc{padding:14px 16px 6px}#s4Keep p{margin-bottom:10px}}
+#s4KeepPill{position:fixed;left:50%;transform:translateX(-50%);z-index:60;display:none;align-items:center;justify-content:center;min-height:36px;max-width:calc(100vw - 24px);padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(20,22,27,.94);color:#d6d7db;font:700 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#s4KeepPill.on{display:flex}
+#s4KeepPill b{color:#fff;margin-left:4px;text-decoration:underline;text-underline-offset:3px}
+#s4KeepPill::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+#s4Keep .kd{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:0;background:none;color:#7d8088;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
+/* short phones: muted one-line text in the strip under the header; the hit area still reaches 44px */
+#s4KeepPill.sm{min-height:28px;padding:0 10px;border-color:transparent;background:transparent;font-size:12px;white-space:nowrap}
+#s4KeepPill.sm::before{top:-8px;bottom:-8px;left:-6px;right:-6px}

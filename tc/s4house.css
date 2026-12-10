@@ -106,6 +106,9 @@
 /* the card wall's big tap target (Director P2): invisible, under the markers, over the kit layers */
 #rbApp .s4hh-hit{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
+/* keep-card flag only (?s4keep=1): the room's tap targets reach 44 px; the live phone is unchanged until it is on */
+.s4keep-on #rbApp .s4hh-hit{min-width:44px;min-height:44px}
+
 /* customising (Hayden 18:30): the room frames the slot being edited (TOPS_HSLOT frameRoom); the player and the tap markers step aside */
 #rbApp .s4hh-room.cz .s4hh-me{opacity:0;transition:opacity .25s}
 #rbApp .s4hh-room .s4hh-me{transition:opacity .25s}
