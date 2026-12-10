@@ -347,3 +347,5 @@ html.s4scene .s4k3 .s4k3-t em:not(.n){background:#f1ece2;color:#1a1408}
 html.s4scene .s4k3 .s4k3-shelf:last-of-type .s4k3-t img{transform:scale(1.18);transform-origin:50% 100%}
 html.s4scene .s4k3 .s4k3-cards{opacity:.82}
 html.s4scene .s4k3 .s4k3-t.won .s4k3-spot{background:radial-gradient(60% 60% at 50% 25%,rgba(255,214,150,.4),transparent 72%)}
+/* hub character lighting (scene flag only, CSS): tone the bright, yellow-lit figure down into the room's warm dusk, plus a contact shadow */
+html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.hp,html.s4scene #rbApp .s4hh-room.out .s4hh-me.hp{filter:brightness(.8) saturate(.78) sepia(.1) hue-rotate(-6deg) contrast(1.06) drop-shadow(0 7px 8px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(20,10,4,.35))}
