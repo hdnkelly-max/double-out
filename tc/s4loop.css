@@ -524,3 +524,4 @@ html.s4scene #s4deb .s4d-oa.sil{display:none}
 html.s4scene #s4deb .s4d-hero>svg{max-width:82%}
 @media (max-height:700px){html.s4scene #s4deb .s4d-hero>svg{max-width:88%}html.s4scene #s4deb .s4d-hero>.s4d-in+svg{max-height:226px}}
 html.s4scene #s4deb .s4d-lg{bottom:-12px}
+@media (max-height:700px){html.s4scene #s4deb.s4lost .s4d-prize{margin-top:10px}}
