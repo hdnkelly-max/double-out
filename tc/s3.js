@@ -76,7 +76,7 @@
     const was=c.circuit.level;const r=sync(k=>C().result(k,!!S.won))||{};
     if(r.done){/* trophy records from day one (Overseer 08:12, for the trophy cabinet later): every finished event keeps its date; wins and finals also go in titles */
       try{const k=c.circuit,h=k.history[k.history.length-1];if(h){h.date=new Date().toISOString();h.season=3;}if(r.fin==='W'||r.fin==='F'){const e=C().eventOf(S.s3.id);(k.titles=k.titles||[]).push({ev:e.id,n:e.n,level:e.level,season:3,finish:r.fin,prize:r.prize||0,date:new Date().toISOString()});}}catch(e){}
-      if(r.ret){try{window.dispatchEvent(new CustomEvent('tops-retainer-paid',{detail:{amount:r.ret,sponsor:r.retBy,week:c.circuit.week-1,level:was,total:c.circuit.retTotal|0}}));}catch(e){}}
+      if(r.ret){try{const d={amount:r.ret,sponsor:r.retBy,week:c.circuit.week-1,level:was,total:c.circuit.retTotal|0};/* through TOPS_EVENTS so it is also in recent()/last() for a UI that mounts late (Quality, 10 Dec); the bare window event only when the events module is absent */if(window.TOPS_EVENTS&&TOPS_EVENTS._emit)TOPS_EVENTS._emit('tops-retainer-paid',d);else window.dispatchEvent(new CustomEvent('tops-retainer-paid',{detail:d}));}catch(e){}}
       S.earned=r.prize||0;if(r.up&&r.up.to>was)S.after='promo';if(r.up&&r.up.champion)S.after='champion';}
     try{S.s3xp=(window.C3&&C3.s3MatchXP)?C3.s3MatchXP():null;}catch(e){S.s3xp=null;}/* CAR-XP: player XP + levels, no cash (career3.js) */
     S.s3res=r;persist();setTimeout(()=>{try{lbPost();}catch(e){}},1500);
