@@ -30,6 +30,11 @@ def mark(slug,c1,c2):
     'apparel':f'<circle cx="32" cy="32" r="26" fill="{c1}"/><path d="M32 6 Q50 32 32 58" fill="none" stroke="{c2}" stroke-width="4"/><path d="M6 32 H58" stroke="{c2}" stroke-width="3"/>',
     'precision':f'<path d="M8 46 L8 20 L22 32 L32 12 L42 32 L56 20 L56 46 Z" fill="{c1}"/><rect x="8" y="50" width="48" height="6" fill="{c2}"/>',
     'marine':f'<path d="M32 6 V50" stroke="{c1}" stroke-width="5"/><path d="M32 10 L54 42 H32 Z" fill="{c1}"/><path d="M32 18 L16 42 H32 Z" fill="{c2}"/><path d="M8 54 Q20 48 32 54 T56 54" fill="none" stroke="{c1}" stroke-width="3.5"/>',
+    'darts_mono':f'<path d="M10 12 V34 A22 22 0 0 0 54 34 V12" fill="none" stroke="{c1}" stroke-width="7"/><rect x="29" y="6" width="6" height="42" fill="{c2}"/><path d="M32 54 L27 60 H37 Z" fill="{c1}"/>',
+    'boards':f'<circle cx="32" cy="32" r="25" fill="none" stroke="{c1}" stroke-width="11" stroke-dasharray="15 4.6" transform="rotate(-11 32 32)"/><circle cx="32" cy="32" r="7" fill="{c2}"/>',
+    'darts_pro':f'<path d="M6 42 A26 26 0 0 1 58 42 Z" fill="{c1}"/><rect x="6" y="46" width="52" height="6" fill="{c2}"/><rect x="14" y="55" width="36" height="5" fill="{c2}"/>',
+    'cases':f'<rect x="4" y="19" width="56" height="30" rx="12" fill="{c1}"/><path d="M6 31 H58" stroke="{c2}" stroke-width="3.5"/><rect x="40" y="26" width="12" height="10" rx="4" fill="{c2}"/>',
+    'darts_spare':f'<path d="M12 6 H29 V40 H56 V58 H12 Z" fill="{c1}"/><path d="M36 6 H56 V26 Z" fill="{c2}"/>',
     }
     return M[slug]
 B=[
@@ -43,6 +48,11 @@ B=[
  dict(slug='apparel',name='Parallel Sportswear',l1='PARALLEL',l2='SPORTSWEAR',font='inter',c1='#C6F135',c2='#111111',bg='#111111',fg='#C6F135',sector='apparel',tier=4,role='shirt sponsor, the kit shop and the player shirt',note='lime on black'),
  dict(slug='precision',name='Crown Precision',l1='CROWN',l2='PRECISION',font='play',c1='#C9CED6',c2='#8A919C',bg='#16181D',fg='#E4E7EC',sector='precision darts',tier=6,role='Palace title sponsor (silver, not gold: gold stays TOPS prestige)',note='platinum silver on black'),
  dict(slug='marine',name='Lanyard Marine',l1='LANYARD',l2='MARINE',font='jos',c1='#C86B85',c2='#F1ECE2',bg='#2A2327',fg='#F1ECE2',sector='boats and marine',tier=5,role='Pro Tour bay board',note='slate rose on aubergine charcoal'),
+ dict(slug='darts_mono',name='Oxbow Darts',l1='OXBOW',l2='DARTS',font='bebas',c1='#F1ECE2',c2='#CFCAC0',bg='#15151A',fg='#F1ECE2',sector='steel-tip barrels and sets',tier=4,role='Pro Tour set sponsor, Unicorn slot (doc 157)',note='bone on black, the one monochrome brand'),
+ dict(slug='boards',name='Tarnwick Boards',l1='TARNWICK',l2='BOARDS',font='arch',c1='#D6409F',c2='#F1ECE2',bg='#1A1020',fg='#F5C6E4',sector='bristle and electronic boards',tier=4,role='board sponsor, venue wall and Bull\'s slot (doc 157)',note='fuchsia on plum black'),
+ dict(slug='darts_pro',name='Skerry Darts',l1='SKERRY',l2='DARTS',font='barlow',c1='#9BAA5E',c2='#E9EDD2',bg='#1D2216',fg='#E9EDD2',sector='pro-grade barrels and flights',tier=5,role='Pro Tour barrel sponsor, Target slot (doc 157)',note='lichen olive on dark moss'),
+ dict(slug='cases',name='Corvane Cases',l1='CORVANE',l2='CASES & KIT',font='mont',c1='#7C93A8',c2='#263340',bg='#E6EAEE',fg='#263340',sector='cases, wallets and kit',tier=5,role='second tier 5 sponsor, Winmau slot (doc 157)',note='steel blue on pale grey, the second light-ground brand after Kauri'),
+ dict(slug='darts_spare',name='Larkhill Darts',l1='LARKHILL',l2='DARTS',font='osw',c1='#2F6BFF',c2='#F1ECE2',bg='#0A0E1F',fg='#DCE6FF',sector='all-round darts',tier=4,role='SPARE: flex for tier 4 or 5, unassigned',note='cobalt on night blue'),
 ]
 os.makedirs('svg',exist_ok=True)
 for b in B:
