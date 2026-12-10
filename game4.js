@@ -4243,7 +4243,7 @@ function recommendDrill(c){const a=(c&&c.dr)||{};const pct=(x,y)=>y?Math.round(x
 function prKeys(keys){return `<div class="rx-keys pr-keys">${keys.map(([s,b,x])=>`<div><small>${s}</small><b>${b}</b><span>${x||''}</span></div>`).join('')}</div>`;}
 /* doubles drill screens (flag on only). Picture first: ring, nine dart pips, two numbers, one line. Green = hits, gold = a new personal best only. Text 12px and up, taps 44px and up. */
 function d9Css(){if(document.getElementById('d9css'))return;const st=document.createElement('style');st.id='d9css';st.textContent=`
-.d9{display:flex;flex-direction:column;gap:14px;color:#eef2f3}
+.d9{display:flex;flex-direction:column;gap:14px;color:#eef2f3;padding:14px;background:rgba(10,12,14,.86);border-radius:12px;margin-bottom:84px}
 .d9-k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#aab6b9;font-weight:700}
 .d9-h{margin:2px 0 0;font-size:28px;line-height:1;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 .d9-p{margin:0;font-size:15px;line-height:1.4;color:#c9d2d4}
