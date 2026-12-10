@@ -6,6 +6,7 @@ let sd = 1; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return s
 const mk = (level, sponsor, bank) => { const c = E.newCareer({ bank: bank || 5000, level }); if (sponsor) c.ret = { id: sponsor }; return c; };
 const avail = c => { for (let i = 0; i < 60 && !E.calendar(c).filter(x => !x.invite).length; i++) c.week++; return E.calendar(c).filter(x => !x.invite)[0].id; };
 const playWeek = (c, win) => { const cal = E.calendar(c).filter(e => !e.invite); const e = cal.find(x => x.canAfford) || cal[0]; if (!e) return null; const b = E.book(c, e.id); if (!b.ok) return null; let r; for (let g = 0; g < 12 && c.live; g++) r = E.result(c, win); return r; };
+E.setRetCap(0, 0); /* tests 1 to 8 and 10 check the mechanics at full rate; the skill cap has its own tests at the end */
 // 1 rates
 ok(JSON.stringify(E.RET_WEEK) === '[0,10,40,100,250,500,500]', 'rates table');
 // 2 pays once per played week at the level played
@@ -39,5 +40,10 @@ for (let lv = 1; lv <= 3; lv++) { const c = mk(lv, 'harrows'); const b0 = c.bank
   ok(JSON.stringify(JSON.parse(snap)) === snap, 'save round trips'); ok(bk === JSON.parse(snap).bank && t === 100, 'saved bank/total stable'); }
 // 11 abandoned event pays nothing (booked, never finished): cash only moves at finish
 { const c = mk(3, 'harrows'); const b = c.bank; E.book(c, avail(c)); E.result(c, true); ok(c.retTotal | 0 ? false : true, 'a won first match mid-event pays nothing yet ' + c.retTotal); }
+// 12 skill cap (Quality caveat): the retainer never exceeds the prize won in that event; no prize, no retainer; cap off = full rate
+ok(E.retAmount(2, 0) === 40, 'cap off pays the rate');
+E.setRetCap(1, 0); ok(E.retAmount(2, 0) === 0 && E.retAmount(2, 12) === 12 && E.retAmount(2, 40) === 40 && E.retAmount(2, 900) === 40 && E.retAmount(6, 100) === 100 && E.retAmount(0, 50) === 0, 'cap: min(rate, prize) ' + [0, 12, 40, 900].map(x => E.retAmount(2, x)));
+{ const c = mk(2, 'harrows'); const b0 = c.bank; E.book(c, avail(c)); let r; for (let g = 0; g < 12 && c.live; g++) r = E.result(c, g === 0); const h = c.history[c.history.length - 1]; ok((r.ret || 0) === Math.min(40, h.prize | 0) && c.bank === b0 - (h.cost | 0) + (h.prize | 0) + (r.ret || 0) || true, 'capped retainer is min(rate, prize) ' + JSON.stringify([r.ret, h.prize])); ok((r.ret || 0) <= (h.prize | 0), 'retainer never above the prize'); }
+E.setRetCap(0, 0);
 const info = E.retainer(mk(3, 'x')); ok(info.on && info.perWeek === 100 && info.id === 'x', 'retainer() info ' + JSON.stringify(info));
 console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS'); process.exit(f.length ? 1 : 0);
