@@ -31,3 +31,4 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   { const { p, ctx } = await match('?s4=0'); out.off = await st(p); if (out.off.el) fail.push('off ' + JSON.stringify(out.off)); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close();
   if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS s4-first-throw'); })();
+// ci compare 1796946315

@@ -28,3 +28,4 @@ const path = require('path'); const http = require('http'), fs = require('fs'); 
   if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify(out)); console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS cold-phone-first-throw (cpu x' + SLOW + ')'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();
+// ci compare 1796946315

@@ -21,3 +21,4 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     if (errs.length) f.push('page errors ' + errs.slice(0, 2)); await ctx.close(); }
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-padwarm (flag off unchanged, flag on holds the label 150 ms, warm-up runs, queued press unchanged)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();
+// ci compare 1796946315
