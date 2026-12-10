@@ -86,3 +86,15 @@ Order inside a wave: Big Mal, Shazza, Pete, Dave, Gaz, Tama. Each one lands as i
 
 ## Status
 Not yet run past ChatGPT. Not live. Per project rules it goes to ChatGPT before any push to live; this is stills only.
+
+## Update 10 Dec 23:30: what the Blender rig can do without image generation (TOPS 0 order 23:23)
+Done, stills only (not engine models): `restyle/` has Big Mal and Pete re-rendered on the Hayden rig through the portrait camera. Method: material tints in Blender (skin multiply, hair and beard re-hued by luminance, polo to near-black), smile deformation, belly bulge for the heavy build (not visible in the portrait crop). Scripts: `restyle/restyle.py`, `restyle/r_style.py`. Sheet: `restyle/restyle_sheet.png` (stand-in, then restyle, for each).
+- Big Mal: grey hair, grey beard, darker skin, black polo. Pete: ginger hair and beard.
+- Limits: still the Hayden face shape. The side hair and lower hair layer stay brown (baked into the skin texture). Skin does not read olive under the warm key. Tiara, stripe and cap props are not built. These are a stopgap for portraits and cards, not a replacement for a rebuild.
+- To ship in the game these need a GLB export with the tint baked into the texture (engine then maps a cast id). About 1 to 2 h per character to bake and test. Not done.
+
+### Blocked on image generation (needs a new casting image, then Tripo, cost from doc 154 about 4 to 5 h each)
+- Shazza: must read female. The Hayden mesh is male, so no restyle can fix it.
+- Lisa Tane, Mere Hohepa: same reason (female reads).
+- Dave Hurring, Gaz Tapsell, Tama Rewiri: no card spec in `V3CARD`, so a restyle has nothing to aim at. They need a one-line look from Experience (hair, beard, skin, build) first; then Hayden-rig restyle is about 1 h each, or a rebuild 4 to 5 h each.
+- Retry of ChatGPT image generation is scheduled every 20 minutes.
