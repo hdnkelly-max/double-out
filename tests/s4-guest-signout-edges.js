@@ -3,7 +3,7 @@
 //  8  server unreachable at sign-out (every call throws): the guest career, cards and picks are back at once from the phone; once the server is back, syncs import nothing and the account's cards are untouched
 //  9  the session dies while signed in (the server rejects every write and read): sign out still restores the guest career whole, and the account's server row is not overwritten
 //  10 two tabs: tab 1 signs out while tab 2 still thinks it is the account: tab 2's later saves and card syncs never write the account's career or cards into the guest slot
-//  11 reload straight after tapping sign out: the phone is consistent (guest or account, never a mix), and the guest slot always keeps the guest career and cards
+//  11 reload at 0, 60, 250 and 900 ms after tapping sign out: the phone is consistent (guest or account, never a mix), and the guest slot always keeps the guest career and cards
 // usage: node tests/s4-guest-signout-edges.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
@@ -56,13 +56,18 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       await p.evaluate(() => netSignOut()); await H.settle(p); await p.waitForTimeout(800);
       await q.evaluate(() => { try { save.career.bank += 1; persist(); } catch (e) {} }); await q.waitForTimeout(9000);
       const sl = await slot(p); guestWhole(sl, '10', 'tab 2 (still the account) never wrote the account\'s career or cards into the guest slot');
-      ok(!srv.tc[A].own.c1, '10: the guest cards never reached the account\'s server collection', srv.tc[A]); }
-    { // 11 reload straight after sign out
+      ok(!srv.tc[A].own.c1, '10: the guest cards never reached the account\'s server collection', srv.tc[A]);
+      // sign tab 1 back in as the account: the account keeps its own career and cards (tab 2's +1 may or may not have synced), the guest slot stays whole
+      await signIn(p); const again = await live(p);
+      ok(again.name === 'Account' && (again.bank === 500 || again.bank === 501) && again.own && again.own.a1 === 1 && !again.own.c1, '10: signing back in gives the account its own career and cards, nothing of the guest', again);
+      guestWhole(await slot(p), '10', 'and the guest slot still holds the guest career, cards and picks after the round trip'); }
+    for (const dly of [0, 60, 250, 900]) { // 11 reload at several moments around sign out
       const p = await seedGuest(6); mkAcct(); await signIn(p);
-      p.evaluate(() => netSignOut()).catch(() => {}); await p.waitForTimeout(60); await H.reload2(p); await p.waitForTimeout(6000); await H.settle(p).catch(() => {});
-      const l = await live(p); ok((l.who === 'guest' && l.name === 'Guesty') || (l.who !== 'guest' && l.name === 'Account'), '11: after the reload the phone is one person or the other, never a mix', l);
-      guestWhole(await slot(p), '11', 'the guest slot keeps the guest career and cards whichever way it fell');
-      if (l.who === 'guest') guestWhole(l, '11', 'signed out: the live save is the guest career whole'); else ok(l.own && l.own.a1 === 1 && !l.own.c1, '11: still signed in: the account\'s own cards, none of the guest\'s', l); }
+      p.evaluate(() => netSignOut()).catch(() => {}); await p.waitForTimeout(dly); await H.reload2(p); await p.waitForTimeout(6000); await H.settle(p).catch(() => {});
+      const l = await live(p), tag = '11 (+' + dly + 'ms)'; ok((l.who === 'guest' && l.name === 'Guesty') || (l.who !== 'guest' && l.name === 'Account'), tag + ': after the reload the phone is one person or the other, never a mix', l);
+      guestWhole(await slot(p), tag, 'the guest slot keeps the guest career and cards whichever way it fell');
+      if (l.who === 'guest') guestWhole(l, tag, 'signed out: the live save is the guest career whole'); else ok(l.own && l.own.a1 === 1 && !l.own.c1 && l.bank === 500, tag + ': still signed in: the account\'s own career and cards, none of the guest\'s', l);
+      ok(srv.rows[A].data.career.bank === 500 && !srv.tc[A].own.c1, tag + ': the account\'s server row and cards are untouched', { bank: srv.rows[A].data.career.bank, tc: srv.tc[A] }); }
   } catch (e) { await H.crash(e); }
   await H.done('guest sign-out edges: server down, session dead, two tabs, reload mid sign-out');
 })();
