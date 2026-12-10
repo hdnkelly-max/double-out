@@ -54,6 +54,14 @@
   const REAL = new Set(['shot', 'harrows', 'reddragon', 'unicorn', 'bulls', 'target', 'winmau', 'targetpro']);   // real dart brands: brand colours + name as a text wordmark, no logo file
   const LIST = RAW.map(([id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m]) => ({ id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m,
     barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: REAL.has(id) ? null : 's3/sponsors/' + id + '.webp', real: REAL.has(id), cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
+  /* BRAND KEYS (doc 31 / doc 157, TOPS 0 11 Dec): engine sponsor id -> Director's fictional brand key for the mark. Names are placeholders until they clear a
+     trademark search, so code reads the KEY, never the name. The six fictional sponsors keep their own logo files (null). winmau waits for the new tier 5 brand
+     (Director is adding three darts-sector brands for tiers 4 and 5); until then it has no key and falls back to its text wordmark. Marks are read from
+     s4/brands/mark_<key>.svg only with ?brandmarks=1, so the default build is unchanged. */
+  const BRAND_KEY = { shot: 'darts_premium', harrows: 'barrels', reddragon: 'flights', unicorn: 'apparel', bulls: 'freight', target: 'marine', targetpro: 'precision', winmau: null };
+  const brandsOn = () => { try { return !!root.TOPS_BRANDMARKS || new URLSearchParams(root.location.search).get('brandmarks') === '1'; } catch (e) { return false; } };
+  LIST.forEach(s => { s.brandKey = BRAND_KEY[s.id] || null; });
+  const markFor = s => (s && s.brandKey && brandsOn()) ? 's4/brands/mark_' + s.brandKey + '.svg' : (s ? s.logo : null);
   const BY = Object.fromEntries(LIST.map(s => [s.id, s]));
   // real brands have no brand-named sprite (Director's are fictional logos), so their house gift is an item the catalogue already has
   const REALHOUSE = { shot: 'wd_neon', harrows: 'tr_rack', reddragon: 'wd_clock', unicorn: 'fr_gold', bulls: 'li_arm', target: 'tr_glass', winmau: 'db_blade', targetpro: 'fr_case' };
@@ -126,7 +134,7 @@
     return own.concat(below.slice(0, 1)).slice(0, 3); }
   const LEGACY = { shot: 'shot', rd: 'reddragon', harrows: 'harrows', target: 'target', winmau: 'winmau' };
   const RULES = { cnt, bnOk, BN_KINDS, bonusFor, bonusText, bonusFeed, WALL, wallGear, CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
-  root.TOPS_SPONSORS = { LIST, BY, RULES };
+  root.TOPS_SPONSORS = { LIST, BY, RULES, BRAND_KEY, markFor };
   if (typeof window === 'undefined') return;
 
   /* ---------- the game side ---------- */
@@ -286,6 +294,6 @@
   try { if (typeof showShop === 'function') { const _ss = showShop; showShop = function () { const r = _ss.apply(this, arguments); hideLocked(); return r; }; } } catch (e) {}
   try { if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { const r = _sh.apply(this, arguments); migrate(); return r; }; } } catch (e) {}
   let n = 0; const boot = setInterval(() => { if (circ() && T() && st()) { migrate(); clearInterval(boot); } else if (++n > 25) clearInterval(boot); }, 700);
-  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo, real: !!s.real } : null; };
+  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: markFor(s), brandKey: s.brandKey || null, real: !!s.real } : null; };
   Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? cnt(s.bw) : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
