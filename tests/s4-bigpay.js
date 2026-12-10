@@ -12,10 +12,13 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     o.on = TOPS_BSP.on(); o.kinds = ['60', '100', '139', '140', '179', '180', 'Bust', 'T20'].map(t => [t, TOPS_BSP.kindOf(t)]);
     flash('180', 'gold', null); o.s180 = st(); flash('45', '', null); o.s45 = st(); flash('100', '', null); o.s100 = st(); flash('140', '', null); o.s140 = st(); o.ptr = getComputedStyle(document.getElementById('bsPay') || document.body).pointerEvents;
     o.callout = document.getElementById('callout').className; await w(1100); o.after = st(); o.hidden = document.getElementById('bsPay') ? document.getElementById('bsPay').hidden : null; o.nKids = document.getElementById('bsPay') ? document.getElementById('bsPay').children.length : 0;
+    S.p[S.cur].ai = true; flash('140', '', null); o.ai = st(); S.p[S.cur].ai = false; await w(1000); S.mateTurn = true; flash('140', '', null); o.mate = st(); S.mateTurn = false; await w(1000);
+    flash('100', '', null); flash('140', '', null); flash('100', '', null); o.kids = document.querySelectorAll('#bsPay').length; await w(1100); o.stale = st();
     return o; });
   const on = await run('?s3=1&s4=1&bsp=1', probe);
   if (!on.on) f.push('flag on but TOPS_BSP.on() false'); if (on.s45) f.push('a 45 got a payoff ' + on.s45); if (on.s100 !== 't100') f.push('100 -> ' + on.s100); if (on.s140 !== 't140') f.push('140 -> ' + on.s140); if (on.s180) f.push('180 belongs to s4max, got ' + on.s180);
   if (JSON.stringify(on.kinds) !== JSON.stringify([['60', null], ['100', 't100'], ['139', 't100'], ['140', 't140'], ['179', 't140'], ['180', null], ['Bust', null], ['T20', null]])) f.push('kinds ' + JSON.stringify(on.kinds));
+  if (on.ai || on.mate) f.push('AI or partner turn celebrated ' + on.ai + ' ' + on.mate); if (on.kids !== 1 || on.stale) f.push('rapid callouts stacked or left a stale overlay ' + on.kids + ' ' + on.stale);
   if (on.ptr !== 'none') f.push('payoff layer takes pointer events: ' + on.ptr); if (on.after || on.hidden !== true) f.push('payoff not removed after 1.1 s ' + on.after); if (!/show/.test(on.callout)) f.push('the callout itself stopped showing: ' + on.callout);
   if (on.errs.length) f.push('page errors ' + on.errs.slice(0, 2));
   const off = await run('?s3=1&s4=1', p => p.evaluate(() => { flash('180', 'gold', null); return { on: TOPS_BSP.on(), el: !!document.getElementById('bsPay'), callout: document.getElementById('callout').className }; }));
