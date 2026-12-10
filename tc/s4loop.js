@@ -124,6 +124,54 @@
     };
   } catch (e) {}
 
+
+  /* ================= 2. POST-MATCH DEBRIEF (same flag). Reads the match the game already finished; changes nothing. ================= */
+  const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
+  const money0 = v => '$' + Math.round(v || 0);
+  function debrief() {
+    try {
+      if (document.getElementById('s4deb') || !S || S.practice) return;
+      const p0 = S.p[0], p1 = S.p[1]; if (!p0 || !p1) return;
+      const won = p0.legs > p1.legs, c = career();
+      let xp = null; try { xp = window.C3 && C3.s3MatchXP ? C3.s3MatchXP() : null; } catch (e) {}
+      const v3 = (() => { try { return C3.V3(); } catch (e) { return null; } })();
+      const need = v3 ? C3.lvNeed(v3.lv) : 1, aft = xp ? xp.after : v3 ? { lv: v3.lv, xp: v3.xp } : null, bef = xp ? xp.before : aft;
+      const up = xp && xp.ups && xp.ups.length ? 1 : 0;
+      const fl = S.formLog || {}; let top = null; try { const A = TOPS_ST2_API; Object.keys(fl).forEach(id => { if (!top || fl[id] > fl[top]) top = id; }); if (top) { const st = A.STATS.find(x => x.id === top); top = { id: top, n: st ? st.n : top, gain: fl[top], size: 100 * (1 + (save.st2 ? save.st2.v[top] : 20) / 60), now: save.st2 ? save.st2.form[top] : 0 }; } } catch (e) { top = null; }
+      const lit = (S.formLit || []).filter(x => x && x.up);
+      const co = a => a.coAtt ? Math.round(a.coHit / a.coAtt * 100) + '%' : '–';
+      const av = a => { try { return avg(a).toFixed(1); } catch (e) { return '–'; } };
+      const oppTripo = !!TRF[String(p1.name || '').toUpperCase()];
+      const initials = String(p1.disp || p1.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Highest checkout', p0.hf || '–', p1.hf || '–'], ['Doubles hit', co(p0), co(p1)], ['Legs', p0.legs, p1.legs]];
+      const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
+      const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
+      d.innerHTML = `
+      <div class="s4d-body">
+        <p class="s4d-k">${esc((S.tier && S.tier.n) || '')}${S.tier && S.tier.venue ? ' · ' + esc(S.tier.venue) : ''}</p>
+        <h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1>
+        <p class="s4d-s">${won && p0.hf ? 'Checked out ' + p0.hf : esc(S.after === 'promo' ? 'That is the promotion.' : (won ? 'Another one in the book.' : 'Back at it next week.'))}</p>
+        <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
+          <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
+          <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${esc(initials)}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
+        <div class="s4d-t">
+          <div class="s4d-tile"><small>Cash earned</small><b>${money0(S.earned)}</b></div>
+          <div class="s4d-tile"><small>${up ? 'Level up' : 'Level'}</small><div class="s4d-lv"><span class="s4d-badge${up ? ' up' : ''}">${aft ? aft.lv : 1}</span><div class="s4d-xb"><i style="width:${aft ? Math.min(100, aft.xp / C3.lvNeed(aft.lv) * 100) : 0}%"></i></div></div><small>${xp ? '+' + xp.xp + ' XP' : ''}</small></div>
+        </div>
+        ${top ? `<div class="s4d-form"><div><small>Form</small><b>${esc(top.n)}</b></div><div class="s4d-fb"><i style="width:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></i><u style="width:${Math.min(100, top.gain / top.size * 100)}%;left:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></u></div><span>${lit.length ? '+1 ' + esc(top.n) : '+' + Math.round(top.gain)}</span></div>` : ''}
+        <div class="s4d-st">${rows.map(([n, a, b]) => `<div><b>${a}</b><span>${n}</span><b>${b}</b></div>`).join('')}</div>
+      </div>
+      <div class="s4d-f"><button type="button" class="s4d-go" id="s4dGo">Continue</button>${nxt ? `<p>Next up: ${esc(nxt)}</p>` : ''}</div>`;
+      document.body.appendChild(d);
+      d.querySelector('#s4dGo').onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); };
+    } catch (e) {}
+  }
+  try {
+    const rs = document.getElementById('result');
+    if (rs) new MutationObserver(() => { if (!rs.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(rs, { attributes: true, attributeFilter: ['hidden'] });
+    else document.addEventListener('DOMContentLoaded', () => { const r2 = document.getElementById('result'); if (r2) new MutationObserver(() => { if (!r2.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(r2, { attributes: true, attributeFilter: ['hidden'] }); });
+  } catch (e) {}
+
   /* entry points: a Setup bench button on the hub, and window.TOPS_BENCH_OPEN() */
   function entry() {
     try {
