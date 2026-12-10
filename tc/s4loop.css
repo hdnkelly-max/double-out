@@ -490,3 +490,10 @@ html.s4scene #s4bench .s4b-arc .g{stroke:rgba(241,236,226,.62);stroke-width:2}
 html.s4scene #s4bench .s4b-arc .c{stroke-width:3.5}
 html.s4scene #s4bench .s4b-cap{display:inline-block;align-self:center;margin:0 auto;padding:4px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);color:var(--tk-text);font:600 12px var(--tk-font-body)}
 @media (max-height:700px){html.s4scene #s4bench .s4b-cap{display:none}}
+
+/* hub fixes, short phones (360x640): bigger figure on the right, readable pin labels (dark pill) so Play tonight and the left cluster stop fighting the room art */
+@media (max-height:700px){
+html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:68%;height:56%;bottom:9%}
+html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:68%;bottom:calc(10% - 1.2cqh)}
+html.s4scene #rbApp .s4hh-mk .tg{background:rgba(16,17,20,.72);padding:2px 7px;border-radius:8px;font-size:11px;letter-spacing:.1em;text-shadow:none}
+}
