@@ -70,5 +70,10 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   if (lt.q !== 350) f.push('levelQuietMs contract ' + lt.q); if (lt.late !== 2) f.push('XP after the quiet gap should be its own event ' + lt.late); if (lt.flushed !== 1 || lt.flag !== true || String(lt.levels) !== '30') f.push('flush at match start: once, flagged ' + JSON.stringify(lt));
   // flag off: nothing fires
   if (errs.length) f.push('page errors: ' + errs.slice(0, 3).join(' | '));
+  // ---- retainer-paid (Quality, 10 Dec): the debrief line needs the event in recent()/last(), not only on window; one window dispatch, no double ----
+  { const src = require('fs').readFileSync(path.join(dir, 'tc/s3.js'), 'utf8'); if (!/TOPS_EVENTS\._emit\('tops-retainer-paid'/.test(src)) f.push('tc/s3.js must route tops-retainer-paid through TOPS_EVENTS._emit');
+    const rp = await p.evaluate(() => { const got = []; addEventListener('tops-retainer-paid', e => got.push(e.detail)); const d = { amount: 40, sponsor: 'x', week: 3, level: 2, total: 40 }; TOPS_EVENTS._emit('tops-retainer-paid', d);
+      const last = TOPS_EVENTS.last('tops-retainer-paid'); const rec = TOPS_EVENTS.recent(5).filter(x => x.name === 'tops-retainer-paid'); return { win: got.length, amount: got[0] && got[0].amount, last, rec: rec.length, seq: got[0] && got[0].seq }; });
+    if (rp.win !== 1) f.push('retainer-paid window dispatches: ' + rp.win); if (!rp.last || rp.last.amount !== 40) f.push('retainer-paid missing from last() ' + JSON.stringify(rp.last)); if (rp.rec < 1) f.push('retainer-paid missing from recent()'); if (!(rp.seq > 0)) f.push('retainer-paid has no seq'); }
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-events (recorder, summary, copy, levelup, trophy, milestones, seq)'); await b.close(); process.exit(f.length ? 1 : 0);
 })();

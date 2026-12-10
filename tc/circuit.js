@@ -121,6 +121,11 @@
      sponsor signed when the event was booked (c.live.ret), so signing after booking never pays retroactively. Rate = the level of the event just played. */
   const RET_WEEK = [0, 10, 40, 100, 250, 500, 500]; // Pub, Club, Opens, DPNZ, Trans-Tasman, Tour Card, Palace (NZD per played week)
   const RET_IDLE_PAYS = false; const RET_NEEDS_WIN = true; /* paid only for an event where you won at least one match (ChatGPT, doc 153): losing round 1 on purpose pays no retainer */
+  /* skill cap (Quality caveat, 10 Dec): the retainer may not out-earn the prize you won in that event by more than a small floor, so skill still pays most.
+     amount = min(rate, max(floor, mult x prize)); floor = FLOOR_PCT of the rate. mult 0 = no cap. Env TOPS_RETCAP='mult,floorPct' only for the dry run. */
+  let RET_CAP = { mult: 1, floorPct: 0 }; try { if (typeof process !== 'undefined' && process.env && process.env.TOPS_RETCAP != null) { const a = String(process.env.TOPS_RETCAP).split(','); RET_CAP = { mult: +a[0] || 0, floorPct: +a[1] || 0 }; } } catch (e) {}
+  const retAmount = (level, prize) => { const rate = RET_WEEK[level] || 0; if (!rate || !(RET_CAP.mult > 0)) return rate; return Math.min(rate, Math.max(Math.round(rate * RET_CAP.floorPct), Math.round(RET_CAP.mult * (prize | 0)))); };
+  const setRetCap = (mult, floorPct) => { RET_CAP = { mult: +mult || 0, floorPct: +floorPct || 0 }; };
   let RET = false; try { RET = !!(typeof process !== 'undefined' && process.env && process.env.TOPS_SPRET === '1'); if (typeof window !== 'undefined' && typeof location !== 'undefined') { const q = new URLSearchParams(location.search).get('spret'); if (q === '1' || q === '0') localStorage.setItem('tops_spret', q); RET = RET || localStorage.getItem('tops_spret') === '1'; } } catch (e) {}
   const setRet = v => { RET = !!v; return RET; };
   const retOn = () => RET && S4;
@@ -221,7 +226,7 @@
     if (OOM_BY_MONEY[L.id]) c.oom[L.id] = (c.oom[L.id] || 0) + prize;
     if (e.card && cardWon(fin)) c.card = true;
     const rec = { week: c.week, id: e.id, n: e.n, level: e.level, fin, prize, pts, cost: lv.paid != null ? lv.paid : cost(e) }; if (lv.funded) rec.funded = 1; if (e.every >= 52) rec.ed = edition(e, c.week);
-    if (retOn() && lv.ret && (c.week | 0) > (c.retWk | 0)) { const r = (!RET_NEEDS_WIN || (lv.results || []).some(x => x && x.won)) ? (RET_WEEK[e.level] || 0) : 0; if (r > 0) { c.bank += r; c.retTotal = (c.retTotal | 0) + r; c.retLast = r; rec.ret = r; rec.retBy = lv.ret; } c.retWk = c.week | 0; } /* one credit per played week; replay-proof by retWk */
+    if (retOn() && lv.ret && (c.week | 0) > (c.retWk | 0)) { const r = (!RET_NEEDS_WIN || (lv.results || []).some(x => x && x.won)) ? retAmount(e.level, prize) : 0; if (r > 0) { c.bank += r; c.retTotal = (c.retTotal | 0) + r; c.retLast = r; rec.ret = r; rec.retBy = lv.ret; } c.retWk = c.week | 0; } /* one credit per played week; replay-proof by retWk */
     c.history.push(rec); c.live = null; c.booked = null; c.week++;
     const up = checkUp(c, e, fin);
     return Object.assign({ done: true, fin, finName: FIN_NAME[fin], prize, pts }, rec.ret ? { ret: rec.ret, retBy: rec.retBy } : {}, up ? { up } : {});
@@ -403,6 +408,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { RET_WEEK, RET_IDLE_PAYS, RET_NEEDS_WIN, setRet, retOn, retainer, FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
+  const API = { RET_WEEK, RET_IDLE_PAYS, RET_NEEDS_WIN, retAmount, setRetCap, setRet, retOn, retainer, FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
