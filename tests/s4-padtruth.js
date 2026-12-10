@@ -39,6 +39,12 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
       await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 400; down(37); __cancel(37); await pastNp(); await w(300); o.cancelQ = !S.pulling && !PADQ.q && __starts === s0;
       // pointercancel during a queued pull: pull dropped, no throw
       await __reset(); S.noPullUntil = performance.now() + 300; down(38); await until(() => S.pulling, 6000); o.cancelPulling = !!S.pulling; const tm1 = S.throwsMade; __cancel(38); up(38); await w(300); o.cancelAfter = !S.pulling && S.throwsMade === tm1 && !S.busy;
+      // window ends while busy: queue dropped, no late pull
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 300; down(41); S.busy = true; await pastNp(); o.busyDropQ = !PADQ.q; S.busy = false; await w(300); o.busyDrop = !S.pulling && __starts === s0; up(41);
+      // another pull owns the pad when the queue fires: queue dropped, padPtr untouched
+      await __reset(); S.noPullUntil = performance.now() + 300; down(42); S.pulling = true; S.pullSrc = 'key'; S.padPtr = 999; await pastNp(); o.ownQ = !PADQ.q; o.ownPtr = S.padPtr; S.pulling = false; S.pullSrc = null; up(42);
+      // turn changes while queued: dropped
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 300; down(43); const cur0 = S.cur; S.cur = 1 - cur0; await pastNp(); S.cur = cur0; await w(200); o.turnDrop = !S.pulling && !PADQ.q && __starts === s0; up(43);
       // opponent turn: not queued
       await __reset(); S.noPullUntil = performance.now() + 300; S.cur = 1; S.p[1].ai = true; down(39); o.aiQ = !!PADQ.q || !!S.pulling; S.p[1].ai = false; S.cur = 0; PADQ.off();
       // real throw: label while busy
@@ -59,7 +65,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     if (!r.shortPulling || r.shortSrc !== 'pad' || r.shortOwner !== 33) f.push('queued press did not start the pull ' + JSON.stringify([r.shortPulling, r.shortSrc, r.shortOwner])); if (!r.shortAfterEnd) f.push('queued pull started before the window ended'); if (!(r.shortLag < 60)) f.push('queued pull should time from its start, lag ' + r.shortLag);
     if (r.shortStarts !== 1) f.push('double-fire: ' + r.shortStarts + ' pulls started'); if (r.secondUpIgnored !== true) f.push('second finger release ended the pull'); if (!r.shortReleased || r.shortThrew !== 1) f.push('release of queued pull ' + JSON.stringify([r.shortReleased, r.shortThrew])); if (!ready.test(r.afterShort)) f.push('ready not back after queued throw ' + r.afterShort);
     if (r.midQ || r.midPulled) f.push('press in a 600 ms window should drop ' + JSON.stringify([r.midQ, r.midPulled])); if (!r.upFirst) f.push('release before window end still started a pull'); if (!r.cancelQ) f.push('pointercancel while queued still pulled');
-    if (!r.cancelPulling) f.push('queued pull did not start for cancel test'); if (!r.cancelAfter) f.push('throw or busy after pointercancel'); if (r.aiQ) f.push('opponent turn press was queued');
+    if (!r.cancelPulling) f.push('queued pull did not start for cancel test'); if (!r.cancelAfter) f.push('throw or busy after pointercancel'); if (r.aiQ) f.push('opponent turn press was queued'); if (!r.busyDropQ || !r.busyDrop) f.push('queue should drop when busy at window end ' + JSON.stringify([r.busyDropQ, r.busyDrop])); if (!r.ownQ || r.ownPtr !== 999) f.push('queue overwrote another pull ' + JSON.stringify([r.ownQ, r.ownPtr])); if (!r.turnDrop) f.push('turn change did not drop the queue');
     if (!r.busy0 || ready.test(r.busyLabel0) || /(^| )ready( |$)/.test(r.busyCls0)) f.push('busy label looks ready ' + r.busyLabel0 + ' / ' + r.busyCls0);
     if (r.busy0 && !(r.busyLabel0 === r.timing && /ptim/.test(r.busyCls0))) f.push('timing feedback not shown distinct ' + r.busyLabel0 + ' / ' + r.timing + ' / ' + r.busyCls0); if (r.busy1 && (!gr.test(r.busyLabel1) || /ptim/.test(r.busyCls1))) f.push('stale timing still on busy pad ' + r.busyLabel1 + ' / ' + r.busyCls1);
     if (!ready.test(r.endLabel) || /ptim/.test(r.endCls) || !/ready/.test(r.endCls)) f.push('ready not back after throw ' + r.endLabel + ' / ' + r.endCls);
