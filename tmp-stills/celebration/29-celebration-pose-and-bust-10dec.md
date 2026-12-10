@@ -26,7 +26,7 @@ Not fixed: skin warmth. It comes from the Tui Shed key colour (2900K) on purpose
 The animation clips in `anims.glb` are stored as node animation on empties, not on an armature, and did not bind to the Hayden rig in Blender. So this is NOT a clip frame. I posed the Mixamo bones by hand: upper arms rotated about 135 degrees to a V, forearms opened 12 degrees, fingers curled to fists, spine leaned back 4 degrees. It reads as a joyful "yes".
 
 ## Honest limits
-- Mouth stays in the rest smile. There is no open-mouth shout, because the face has no morph targets I could drive. A real celebration frame wants an open mouth. Experience can take the in-game clip frame for that and use these stills as the layout guide.
+- Mouth: was the rest smile in v1 to v4. v5 adds a smile deformation (see v5). There is no open-mouth shout, because the face has no morph targets I could drive. A real celebration frame wants an open mouth. Experience can take the in-game clip frame for that and use these stills as the layout guide.
 - Fists are rough up close: the finger curl is a single angle and looks a little clawed at full size. Fine at hub scale and below.
 - Rest and celebrate share one camera, so the head sits in the same place. The V-arms leave a lot of empty space beside the head, so a bust crop of the celebration is wider than a rest bust.
 - Framed busts are for the home wall only. On match won, results and lists use the unframed ones.
