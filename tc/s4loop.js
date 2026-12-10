@@ -60,13 +60,22 @@
     const L = 2.37, W = 300, H = 56, pts = g => { const a = (.105 + g), A = Math.max(0, (L * Math.tan(a)) / Math.PI); let d = ''; for (let i = 0; i <= 24; i++) { const k = i / 24, y = Math.sin(k * Math.PI) * A; d += (i ? 'L' : 'M') + (k * W).toFixed(1) + ' ' + (H - 6 - y * 330).toFixed(1); } return d; };
     return `<svg class="s4b-arc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pts(-GRIP_MAX)}" class="g"/><path d="${pts(GRIP_MAX)}" class="g"/><path d="${pts((pos - .5) * 2 * GRIP_MAX)}" class="c"/></svg>`;
   }
+  /* Engine's kit effects lines (TOPS_KITFX, s4kit): one line, only for the selected part, trade-off wording as written. Absent when the kit flag is off. */
+  function fxLine() {
+    try {
+      const F = window.TOPS_KITFX; if (!F || !window.TOPS_S4KIT) return '';
+      const on = items().find(o => o.on); if (!on) return '';
+      const t = on.k === 'barrel' ? F.barrel : (F[on.k] || {})[on.it.id];
+      return typeof t === 'string' ? t : '';
+    } catch (e) { return ''; }
+  }
   function draw() {
     if (!root) return;
     const R = ranges(), p = params(...cur()), g = gripOf(); if (!p) return;
     if (!base) base = p;
     const sp = setupParts();
     let img = ''; try { img = V.dartShot(save.flight, Object.assign({ barrel: barrel() }, sp)); } catch (e) {}
-    const rows = [['Spread', 's0', 'mm', true, 1, 'Your barrel, flight and point'], ['Drift', 'A', 'mm', true, 0, 'Set by your Control stat'], ['Release window', 'P', 'ms', false, 1, 'Set by your Rhythm stat']];
+    const rows = [['Spread', 's0', 'mm', true, 1, 'Your barrel, flight and point'], ['Drift', 'A', 'mm', true, 0, 'Set by your Control stat'], ['Timing window', 'P', 'ms', false, 1, 'Set by your Rhythm stat']];
     const cards = items().map((o, i) => `<button type="button" class="s4b-c${o.on ? ' on' : ''}${o.own ? '' : ' lock'}" data-i="${i}" aria-pressed="${o.on}"><b>${esc(o.it.n)}</b><small>${esc(lines(o.it, o.k))}</small><span>${o.on ? 'Equipped' : o.own ? 'Tap to equip' : '$' + o.it.price + ' · in the shop'}</span></button>`).join('');
     const gl = g.pos < .34 ? 'Front grip: flatter flight' : g.pos > .66 ? 'Rear grip: nose-down flight' : 'Middle grip: the standard 6° arrival';
     const TK = { shaft: 'shaft', flight: 'fl', point: 'pt' };
@@ -77,12 +86,13 @@
     <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2></header>
     <div class="s4b-body">
       <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
-        ${arcSvg(g.pos)}<p class="s4b-gl"><b>Grip</b> ${gw}</p>
+        ${arcSvg(g.pos)}<p class="s4b-cap">Flight paths: grey is the front and rear limit, white is your grip</p><p class="s4b-gl"><b>Grip</b> ${gw}</p>
         <div class="s4b-sp" role="group" aria-label="Grip position">${[['.12', 'Front', 'flatter flight'], ['.5', 'Middle', 'standard 6°'], ['.88', 'Rear', 'nose-down']].map(([v, n, h]) => `<button type="button" data-gp="${v}" aria-pressed="${gw === n}"><span>${n}</span><small>${h}</small></button>`).join('')}</div>
         ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts"><small>Last 3</small>${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
       <div class="s4b-row" data-tab="${tab}">${tiles}</div>
+      ${fxLine() ? `<p class="s4b-fx">${esc(fxLine())}</p>` : ''}
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
     root.querySelector('#s4bX').onclick = close;
