@@ -21,7 +21,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   try { const { ctx, p } = await open('?s4=1');
 
     const seed = (pp, lv, xp, wins) => pp.evaluate(([lv, xp, wins]) => { const k = career(); k.v3 = Object.assign(k.v3 || {}, { lv, xp }); k.wins = wins; }, [lv, xp, wins]);
-    const calm = pp => pp.evaluate(() => { try { save.s4cheeky = { on: false }; } catch (e) {} document.querySelectorAll('#s4Hm').forEach(e => e.remove()); }); // the 'Someone is in your house' dialog (tc/s4cheeky.js) can cover the tabs; this test is not about it
+    let dlgSeen = 0; const calm = async pp => { dlgSeen += await pp.evaluate(() => { try { save.s4cheeky = { on: false }; } catch (e) {} const n = document.querySelectorAll('#s4Hm').length; document.querySelectorAll('#s4Hm').forEach(e => e.remove()); return n; }); }; // the 'Someone is in your house' dialog (tc/s4cheeky.js) can cover the tabs; this test is not about it
     const bounce = async pp => { await calm(pp); await pp.click('[data-s4p="results"]'); await pp.waitForTimeout(300); await calm(pp); await pp.click('[data-s4p="now"]'); await pp.waitForTimeout(500); };
     const grab = pp => pp.evaluate(() => { const n = [...document.querySelectorAll('#rbMain .s4p-nu')]; return { n: n.length, txt: n.map(x => x.innerText.replace(/\s+/g, ' ')), prev: n[0] && n[0].previousElementSibling ? n[0].previousElementSibling.className : null, ov: document.documentElement.scrollWidth > 392 }; });
     await at(p, 2, 100, 0); await seed(p, 3, 42, 1); await bounce(p); const off = await grab(p); out.off = off; if (off.n) fail.push('off by default: no Next up row ' + JSON.stringify(off)); await ctx.close();
@@ -32,6 +32,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await seed(q, 9, 236, 1); await bounce(q); await q.setViewportSize({ width: 360, height: 800 }); await q.waitForTimeout(400); const w360 = await q.evaluate(() => ({ ov: document.documentElement.scrollWidth > 362, txt: (document.querySelector('#rbMain .s4p-nu') || { innerText: '' }).innerText.replace(/\s+/g, ' ') })); out.w360 = w360; if (w360.ov) fail.push('no horizontal scroll at 360 with the longest unlock line: ' + w360.txt); if (process.env.SHOT_DIR) await q.screenshot({ path: path.join(process.env.SHOT_DIR, 'nextup360.png') }); await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300);
     await calm(q); await q.click('[data-s4p="results"]'); await q.waitForTimeout(300); if ((await grab(q)).n) fail.push('the row is on the This week tab only'); if (o2.p._pe.length) fail.push('page errors: ' + o2.p._pe.slice(0, 2).join(' | ')); await o2.ctx.close();
     if (p._pe.length) fail.push('page errors: ' + p._pe.slice(0, 2).join(' | ')); await ctx.close();
+    if (dlgSeen) fail.push('the house-visit dialog (#s4Hm) appeared ' + dlgSeen + ' time(s) after the test switched cheeky mode off: it must stay off');
   } catch (e) { fail.push('crash ' + e.message); }
   await b.close(); srv.close(); console.log(fail.length ? 's4-return-page FAIL\n- ' + fail.join('\n- ') + '\n' + JSON.stringify(out).slice(0, 900) : 's4-return-page PASS'); process.exit(fail.length ? 1 : 0);
 })();
