@@ -103,7 +103,7 @@
     <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2></header>
     <div class="s4b-body">
       <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
-        ${arcSvg(g.pos)}<p class="s4b-cap">Flight arcs: dashed is the front and rear limit, red is your grip</p><p class="s4b-gl"><b>Grip</b> ${gw}</p>
+        ${arcSvg(g.pos)}<p class="s4b-cap">Dashed: front and rear limits. Red: your grip.</p><p class="s4b-gl"><b>Grip</b> ${gw}</p>
         <div class="s4b-sp" role="group" aria-label="Grip position">${[['.12', 'Front', 'flatter flight'], ['.5', 'Middle', 'standard 6°'], ['.88', 'Rear', 'nose-down']].map(([v, n, h]) => `<button type="button" data-gp="${v}" aria-pressed="${gw === n}"><span>${n}</span><small>${h}</small></button>`).join('')}</div>
         ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts"><small>Last 3</small>${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>

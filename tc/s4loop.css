@@ -484,3 +484,9 @@ html.s4scene #rbApp .s4sc-ch{top:62px}
 #s4deb .s4d-pz .s4d-rt{display:block;font:600 14px/1.2 var(--tk-font-label);letter-spacing:.06em;text-transform:uppercase;color:var(--tk-green);font-style:normal;margin-top:4px}
 html.s4scene #rbApp .s4sc-fx .l em{font:600 11px/1.2 var(--tk-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-green);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.s4scene #rbApp .s4hh.s4rt .s4hh-room{height:calc(100dvh - 109px - 95px - 100px);min-height:316px}
+/* bench arcs readable on the plate (ChatGPT): dark backing strip, stronger lines, short caption */
+html.s4scene #s4bench .s4b-arc{background:linear-gradient(180deg,rgba(16,17,20,0),rgba(16,17,20,.62) 40%,rgba(16,17,20,.62) 100%)}
+html.s4scene #s4bench .s4b-arc .g{stroke:rgba(241,236,226,.62);stroke-width:2}
+html.s4scene #s4bench .s4b-arc .c{stroke-width:3.5}
+html.s4scene #s4bench .s4b-cap{display:inline-block;align-self:center;margin:0 auto;padding:4px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);color:var(--tk-text);font:600 12px var(--tk-font-body)}
+@media (max-height:700px){html.s4scene #s4bench .s4b-cap{display:none}}
