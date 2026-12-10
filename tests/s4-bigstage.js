@@ -97,6 +97,7 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
     //     label for 40 random darts), a real match-winning D20 at the Palace gets the crowd then the replay, the result held through both
     //     and released; no record = no replay
     { const { ctx, p } = await open(); await start(p, 6, /worlds/); await disposed(p);
+      await p.evaluate(n => { window.__bsArt = n; }, fs.readdirSync(path.join(dir, 's3/s4stage/art')).filter(f => /\.webp$/.test(f)).map(f => f.replace(/\.webp$/, '')));
       const o = out.replay = await p.evaluate(async () => { const B = TOPS_BIGSTAGE, mism = []; S.bull = false; S.cur = 0; S.p[0].opened = true;
         const pts = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 90) * Math.PI / 180; for (const r of [162.6, 166, 169.4]) for (const da of [-.13, 0, .13]) pts.push([Math.cos(a + da) * r, Math.sin(a + da) * r]); } pts.push([0, 0], [4, -3], [-6, 1]); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, r = Math.random() * 175; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
         for (const [px, py] of pts) { S.p[0].score = 501; S.dart = 1; S.visit = []; S.visitStart = 501; S.busy = false; S.anim = false; S.cur = 0;
@@ -104,6 +105,7 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
         TOPS_BS_TRACE.length = 0; const need = Math.ceil(S.bestOf / 2); S.cur = 0; S.p[0].legs = need - 1; S.p[0].score = 40; S.dart = 1; S.visit = []; S.visitStart = 40; S.busy = false; S.anim = false; S.bull = false;
         let held = 0; const iv = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) held++; }, 100);
         let toastsHeld = 0; const iv2 = setInterval(() => { if (document.documentElement.classList.contains('bs-hold')) toastsHeld = Math.max(toastsHeld, document.querySelectorAll('#achToasts .ach-t').length); }, 100);
+        await B.load(window.__bsArt || []); /* decode the win cut's art first: a slow runner drops a cut whose art is not ready in 1.6 s, which is the product's rule, so the test must not race it (Engine 11 Dec) */
         land(1.5, -165.5); await new Promise(r => setTimeout(r, 9000)); clearInterval(iv); clearInterval(iv2); window.__toastsHeld = toastsHeld;
         return { mism: mism.slice(0, 5), n: B.REC.darts.length, shots: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].shot), lines: TOPS_BS_TRACE.filter(t => t[1] === 's4_bs_cut').map(t => t[2].line), held, toastsHeld: window.__toastsHeld, hold: document.documentElement.classList.contains('bs-hold'), imgs: Object.keys(B.IMG).length, el: !!document.getElementById('bsCut') }; });
       if (o.mism.length) fail.push('replay geometry disagrees with the game ' + JSON.stringify(o.mism));
