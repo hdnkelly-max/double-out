@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796886776864";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796890301292";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15929,7 +15929,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.55';
+window.TOPS_VER='6.56';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -27644,7 +27644,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   window.TOPS_RB = { open, close, render, model, showResult, pickUnlock, shirtImg, recolour, fixReward, myShirt, meFem, v3Lk, lkFig, lkInfo: () => { const w = $id('rbLkFig'), u = w && w.querySelector('img').src, m = u && lkTop[u]; if (!w || w.hidden || !m) return null; const H = parseFloat(w.style.height); return { head: Math.round(parseFloat(w.style.top) + m[0] * H), H, u }; } };
 })();
 ;try { if (window.TOPS_PRE) TOPS_PRE.ready(window.TOPS_REBRAND !== false); } catch (e) {}   // EXP-OLDOUT: the new look is installed (or off); only reached if the block above didn't throw
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.72)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.71)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* S4 hub redesign (Experience wip/s4/hub, ChatGPT 9.4), behind the S4 flag: everything is under #rbApp.s4h, which only rb/s4hub.js sets.
    One system with the match screen's TV score bug: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one
@@ -32493,6 +32493,10 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
     const a = by[best], hit = a.filter(r => r.score === r.scoreBefore && /^D/i.test(String(r.hit))).length, out = a.filter(r => Math.hypot(r.x, r.y) > 170).length;
     return { d: best, n: a.length, hit, out, text: `${hit} of your ${a.length} darts at D${best} hit the double` + (out ? `, ${out} went outside the wire.` : '.') };
   }
+  /* TOPS_DEBRIEF.data(): what the last debrief found (worst double and its counts); the hub's Practise pin reads it. Local to this phone, presentation only. */
+  const DEBK = 'tops_lastdeb';
+  const debData = () => { try { const o = JSON.parse(localStorage.getItem(DEBK) || 'null'); return o && o.d >= 1 && o.d <= 20 ? o : null; } catch (e) { return null; } };
+  window.TOPS_DEBRIEF = { data: debData };
   const SIL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z"/></svg>';
   const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
   const money0 = v => '$' + Math.round(v || 0);
@@ -32512,7 +32516,7 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
       const oppTripo = !!TRF[String(p1.name || '').toUpperCase()];
       const initials = String(p1.disp || p1.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Doubles hit', co(p0), co(p1)]];
-      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins);
+      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins); try { if (ins) localStorage.setItem(DEBK, JSON.stringify({ d: ins.d, n: ins.n, hit: ins.hit, out: ins.out, t: Date.now() })); } catch (e) {}
       const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
@@ -32552,7 +32556,8 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
   if (SCN) {
     document.documentElement.classList.add('s4scene');
     const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
-    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55] };
+    const BOARDIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>';
+    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55], prac: [.425, .74] };
     const snapNow = () => { try { const c = career(), v = C3.V3(), f = (save.st2 && save.st2.form) ? Object.keys(save.st2.form).reduce((t, k) => t + (save.st2.form[k] || 0), 0) : 0; return { bank: (c && c.bank) || 0, lv: v ? v.lv : 0, m: save.matches || 0, f: Math.round(f), t: Date.now() }; } catch (e) { return null; } };
     const saveSnap = () => { try { const n = snapNow(); if (n) localStorage.setItem('tops_s4snap', JSON.stringify(n)); } catch (e) {} };
     addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
@@ -32582,13 +32587,17 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
           m.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + WRENCH + '</span><span class="tg" aria-hidden="true">Setup</span>';
           stage.appendChild(m);
         }
+        { const dd = debData(), lab = dd ? 'Practise D' + dd.d : 'Practise doubles'; let pm = stage && stage.querySelector('.s4hh-prac');
+          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; const pp = stage.clientHeight < 500 ? [.52, .64] : PIN.prac; pm.style.cssText = 'left:' + pp[0] * 100 + '%;top:' + pp[1] * 100 + '%;--gl:72px'; pm.dataset.ty = pp[1];
+            pm.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + BOARDIC + '</span><span class="tg" aria-hidden="true"></span>'; stage.appendChild(pm); }
+          if (pm) { const t = pm.querySelector('.tg'); if (t && t.textContent !== lab) t.textContent = lab; pm.setAttribute('aria-label', dd ? lab + ': your worst double last match, ' + dd.hit + ' of ' + dd.n + ' darts hit' : lab); } }
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
         if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
       } catch (e) {}
     };
     setInterval(fix, 600);
-    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); } }, true);
+    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); return; } const pr = e.target.closest && e.target.closest('.s4hh-prac'); if (pr) { e.stopPropagation(); e.preventDefault(); try { saveSnap(); startDrill('doubles'); } catch (x) {} } }, true);
   }
 
   /* entry points: a Setup bench button on the hub, and window.TOPS_BENCH_OPEN() */
@@ -32680,8 +32689,15 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
     setTimeout(() => { if (!el.dataset.gone) sk.hidden = false; }, RM() ? 0 : 2000);
     setTimeout(() => end(el), RM() ? 5000 : 7500);
     return el; }
+  /* level-up lead-in: a plate, then s4lvup's own screen (rewards, picks, stat points) runs unchanged. Milestone levels (every 5th) keep s4lvup's own gold screen, no plate. Returns true if it took over. */
+  function lead(from, v, go) {
+    const lv = v && v.lv | 0, f = from && from.lv | 0; if (!lv || lv <= f) return false;
+    for (let L = f + 1; L <= lv; L++) if (L % 5 === 0) return false;
+    let line = ''; try { const ev = window.TOPS_EVENTS && TOPS_EVENTS.recent ? TOPS_EVENTS.recent(12).filter(e => e.name === 'tops-levelup').pop() : null; const r = ev && ev.detail && ev.detail.rewards && ev.detail.rewards.find(x => x && x.n); if (r) line = r.n; } catch (e) {}
+    medium({ kicker: lv - f > 1 ? 'Levels +' + (lv - f) : 'Level up', big: String(lv), line });
+    setTimeout(go, RM() ? 600 : 1700); return true; }
   const show = (t, d) => (t === 'micro' ? micro : t === 'medium' ? medium : major)(d || {});
-  window.TOPS_MOM = { show, micro, medium, major };
+  window.TOPS_MOM = { show, micro, medium, major, lead };
   /* real hook: core.js raises a 'Title won' toast when a season is won; replace it with the major moment, using the cabinet's own record */
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
     try {
@@ -40235,6 +40251,8 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     if (up && !_ph) { _ph = D.request({ id: 'promo' + (++_seq), kind: 'promotion' }); } else if (!up && _ph) { _ph.end(); _ph = null; } } catch (e) {} };
   const _promoWatch = () => { _promoTick(); if (_pw) return; _pw = setInterval(_promoTick, 100); };
   function show(from, v, _try) {
+    /* loop flag (?bench=1): a non-milestone level leads in with a 2.4 s medium plate (tc/s4mom.js), then this screen runs as normal. _try is only undefined on the first call from check(). */
+    if (_try == null && window.TOPS_MOM && TOPS_MOM.lead) { try { if (TOPS_MOM.lead(from, v, () => show(from, v, 1))) return; } catch (e) {} }
     const D = window.TOPS_RWDIR;
     if (D && D.live()) {
       _promoWatch();
