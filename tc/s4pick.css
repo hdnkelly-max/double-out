@@ -1,0 +1,48 @@
+/* Kauri Arms partner picker (doc 150). Tokens: red primary 56px, ivory secondary, 8px buttons, 10px cards, 16px padding, 1px borders, no glows. */
+#rbApp .s4pk-row,.s4pk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#e9e4d8}
+.s4pk-row b{color:#f1ece2;font-weight:800}.s4pk-row em{font-style:normal;color:#a3a5ab;font-weight:600}
+.s4pk-chg{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(241,236,226,.5);background:transparent;color:#f1ece2;font:700 13px Inter,system-ui,sans-serif}
+.s4pk-chg:active{transform:scale(.98)}
+.s4pk{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;font-family:Inter,system-ui,sans-serif}
+.s4pk .bd{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:s4pkF .24s ease-out}
+.s4pk-in{position:relative;width:100%;max-height:92%;overflow:auto;background:#191a1e;border:1px solid #2b2d32;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f1ece2;animation:s4pkU .24s ease-out}
+.s4pk.out .s4pk-in{transform:translateY(100%);transition:transform .24s ease-in}.s4pk.out .bd{opacity:0;transition:opacity .24s}
+.s4pk .gr{width:40px;height:4px;border-radius:2px;background:#2b2d32;margin:0 auto 12px}
+.s4pk h3{margin:0;font:400 28px/1.05 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.5px}
+.s4pk .sub{margin:8px 0 16px;font:500 13px/1.4 Inter,system-ui,sans-serif;color:#a3a5ab}
+.s4pk .cs{display:flex;flex-direction:column;gap:8px}
+.s4pk-c{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px;border-radius:10px;border:1px solid #2b2d32;background:#101114;color:#f1ece2;font:inherit}
+.s4pk-c.on{border-color:#f1ece2;background:#1f2025}
+.s4pk-c .ph{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#26272c;display:block}.s4pk-c .ph img,.s4pk-c .ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.s4pk-c .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.s4pk-c b{font:400 24px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.5px}
+.s4pk-c .st{font:700 11px/1.2 Inter,system-ui,sans-serif;color:#a3a5ab;letter-spacing:.8px;text-transform:uppercase}
+.s4pk-c .ln{font:500 12.5px/1.35 Inter,system-ui,sans-serif;color:#d9d5cb}
+.s4pk .lkd{margin:12px 0 0;font:700 13px Inter,system-ui,sans-serif;color:#a3a5ab}
+.s4pk-go{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:8px;background:#e2232a;color:#fff;cursor:pointer}
+.s4pk-go b{font:400 26px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.5px}
+.s4pk-go:active{transform:scale(.98)}.s4pk-go:disabled{background:#2b2d32;color:#a3a5ab}
+.s4pk-no{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid #2b2d32;border-radius:8px;background:transparent;color:#f1ece2;font:700 14px Inter,system-ui,sans-serif}
+.s4pk .msg{min-height:18px;margin:8px 0 0;font:600 12px/1.3 Inter,system-ui,sans-serif;color:#f1ece2;text-align:center}
+@keyframes s4pkU{from{transform:translateY(100%)}to{transform:none}}@keyframes s4pkF{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.s4pk .bd,.s4pk-in{animation:none}}
+
+#rbApp .s4pk-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;margin:8px 0 0!important;padding:0!important;background:none!important;border:0!important;font:600 13px/1.35 Inter,system-ui,sans-serif!important;color:#e9e4d8!important}
+#rbApp .s4pk-row .s4pk-chg{width:auto!important;min-height:44px!important;min-width:44px;padding:0 16px!important;margin:0!important;border-radius:8px!important;border:1px solid rgba(241,236,226,.5)!important;background:rgba(16,17,20,.55)!important;color:#f1ece2!important;font:700 13px Inter,system-ui,sans-serif!important;box-shadow:none!important;text-transform:none!important}
+.s4pk .s4pk-c .tx{flex:1 1 auto;min-width:0}
+.s4pk .s4pk-c .st,.s4pk .s4pk-c .wd{display:block!important;white-space:normal;width:auto!important}
+.s4pk .s4pk-c .wd{font:600 12px/1.3 Inter,system-ui,sans-serif;color:#f1ece2;opacity:.85}
+.s4pk .s4pk-c .ln{display:block;margin-top:4px}
+.s4pk-c .ph img{object-position:50% 0!important}
+#rbApp .s4pk-row em{font-style:normal!important;color:#a3a5ab!important}
+
+/* sheet = fixed header + scrolling list + pinned footer, so Not now never clips on short phones */
+.s4pk .s4pk-in{display:flex;flex-direction:column;overflow:hidden;max-height:92%;padding:8px 0 0!important}
+.s4pk .hd{flex:none;padding:0 16px}
+.s4pk .cs{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
+.s4pk .ft{flex:none;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#191a1e;border-top:1px solid #2b2d32}
+.s4pk .ft .s4pk-go{margin-top:0}
+.s4pk .ft .msg{min-height:0;margin:4px 0 0}.s4pk .ft .msg:empty{display:none}
+.s4pk .sub{margin:8px 0 12px}
+.s4pk .ft{position:relative}.s4pk .ft::before{content:"";position:absolute;left:0;right:0;top:-13px;height:12px;background:linear-gradient(to top,#191a1e,rgba(25,26,30,0));pointer-events:none}
+.s4pk .ft{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}

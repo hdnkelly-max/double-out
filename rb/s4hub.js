@@ -91,7 +91,7 @@
       a.innerHTML = `<div class="s4h-pbg" style="${esc(bg)}"></div><div class="s4h-psh"></div><div class="s4h-pin">
         <div class="s4h-tags">${tags}</div><h3>${esc(e.n)}</h3>
         <span class="s4h-meta">${esc(META(e, L, c))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
-        ${(() => { try { const pl = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine && TOPS_FORMATS.pairsLine(c, e); return pl && e.id === 'pub_night' ? `<p class="s4h-pairs">${esc(pl)}</p>` : ''; } catch (x) { return ''; } })()}
+        ${(() => { try { const pl = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine && TOPS_FORMATS.pairsLine(c, e); return pl && e.id === 'pub_night' ? `<p class="s4h-pairs">${esc(pl)}</p>` + (window.TOPS_PICK ? TOPS_PICK.row(c, e) : '') : ''; } catch (x) { return ''; } })()}
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
     // the recommended event goes first, so its Book button is on the first screen however many events the week has
