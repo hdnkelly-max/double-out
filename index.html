@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796890301292";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796892069304";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15292,7 +15292,7 @@ function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per ma
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
 window.C3={pending:()=>!!pre,s3MatchXP,s3CatchUp,/* ENG-RESET: a reward card still to show (its achievement payout runs when it opens) */conList,poolLive,makePool,_poolAfter:(m,L)=>poolAfter(m,L||[]),gainLevels,lvNeed,rewardAt,V3,fillContracts,renderPlay,rIco,lvFlights,showRewardTest:p=>{pre=p;showReward();}};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
+</script>
 <script>
 // ===== CAREER V3 "The Grind": Play board, player level + reward track, contracts, fame, revenge, reward overlay =====
 (function(){
@@ -15929,7 +15929,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.56';
+window.TOPS_VER='6.57';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -32332,6 +32332,61 @@ html.s4scene .s4k3 .s4k3-cards{opacity:.82}
 html.s4scene .s4k3 .s4k3-t.won .s4k3-spot{background:radial-gradient(60% 60% at 50% 25%,rgba(255,214,150,.4),transparent 72%)}
 /* hub character lighting (scene flag only, CSS): tone the bright, yellow-lit figure down into the room's warm dusk, plus a contact shadow */
 html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.hp,html.s4scene #rbApp .s4hh-room.out .s4hh-me.hp{filter:brightness(.8) saturate(.78) sepia(.1) hue-rotate(-6deg) contrast(1.06) drop-shadow(0 7px 8px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(20,10,4,.35))}
+
+/* round 8: one big number instead of pill chips */
+#s4deb .s4d-prize{display:flex;flex-direction:column;align-items:center;gap:2px}
+#s4deb .s4d-prize b{font:400 44px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em;color:#3ecf7a}
+#s4deb .s4d-prize span{font:600 13px/1.2 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b9b4aa}
+#s4deb .s4d-in{margin:0 0 4px}
+@media (max-height:700px){#s4deb .s4d-prize b{font-size:34px}}
+#s4deb .s4d-hero>.s4d-in{position:relative;margin:56px 0 0;padding:0 22px;font-size:15px;text-align:center}
+#s4deb .s4d-hero>.s4d-in+svg{margin-top:8px}
+@media (max-height:700px){#s4deb .s4d-hero>.s4d-in{margin-top:42px;font-size:13px}#s4deb .s4d-hero>.s4d-in+svg{max-height:250px}}
+
+/* round 8: bench lower half = bench mat with the real dart large + 3 icon rows */
+#s4bench .s4b-show{margin:4px 0 0;display:flex;flex-direction:column;gap:8px;flex:none}
+#s4bench .s4b-mat{position:relative;height:80px;border-radius:8px;overflow:hidden;background:radial-gradient(120% 140% at 50% 30%,#2a2c32,#101114 70%);border-top:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-mat img{position:absolute;left:50%;top:50%;width:230%;max-width:none;transform:translate(-50%,-50%) rotate(-4deg);filter:drop-shadow(0 10px 8px rgba(0,0,0,.6))}
+#s4bench .s4b-show ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#s4bench .s4b-show li{display:flex;align-items:center;gap:12px;min-height:40px;border-top:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-show li svg{width:22px;height:22px;flex:none;fill:none;stroke:#f1ece2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#s4bench .s4b-show li span{flex:1;display:flex;flex-direction:column;min-width:0}
+#s4bench .s4b-show li b{font:600 15px/1.2 Inter,sans-serif;color:#f1ece2}
+#s4bench .s4b-show li small{font:500 12px/1.3 Inter,sans-serif;color:#b9b4aa}
+#s4bench .s4b-show li em{font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391;font-style:normal}
+@media (max-height:700px){#s4bench .s4b-mat{height:60px}#s4bench .s4b-show li{min-height:38px}#s4bench .s4b-show li b{font-size:14px}}
+#s4bench .s4b-body>*{flex:none}
+#s4bench .s4b-body .s4b-mat{height:56px}
+@media (max-height:700px){#s4bench .s4b-body .s4b-mat{height:44px}}
+
+/* readout as one compact strip, no tiles */
+#s4bench .s4b-ro{display:flex;justify-content:space-between;gap:0;padding:0 2px;background:none;border:0}
+#s4bench .s4b-ro span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;min-height:0;padding:0;background:none;border:0;border-radius:0;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d9391}
+#s4bench .s4b-ro span+span{border-left:1px solid rgba(241,236,226,.1)}
+#s4bench .s4b-ro b{font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;color:#f1ece2}
+#s4bench .s4b-show li{min-height:36px}
+#s4bench .s4b-show li small{font-size:11px;line-height:1.2}
+#s4bench .s4b-show li b{font-size:14px}
+#s4bench .s4b-body{gap:8px}
+#s4bench .s4b-mat{display:none}
+#s4bench .s4b-ro{flex-direction:row!important}
+#s4bench .s4b-ro span{flex-direction:row!important;align-items:baseline!important}
+#s4bench .s4b-t{flex-basis:112px;height:104px}
+#s4bench .s4b-show{border-top:0}
+#s4bench .s4b-fx{display:none}
+@media (max-height:700px){#s4bench .s4b-show li{min-height:30px}#s4bench .s4b-show li small{display:none}#s4bench .s4b-t{height:88px}#s4bench .s4b-t b{font-size:12px}}
+@media (max-height:700px){#s4bench .s4b-sp button small{display:none}#s4bench .s4b-sp button{min-height:34px}#s4bench .s4b-tabs button{padding-block:2px}}
+
+/* round 9: character reacts next to the prize */
+#s4deb .s4d-prize{flex-direction:row;justify-content:center;align-items:flex-end;gap:14px}
+#s4deb .s4d-pz{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:8px}
+#s4deb .s4d-me{display:block;width:104px;height:128px;flex:none;overflow:hidden}
+#s4deb .s4d-me img,#s4deb .s4d-me svg{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+@media (max-height:700px){#s4deb .s4d-me{width:70px;height:84px}}
+#s4deb .s4d-me{border:0;background:none;-webkit-mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%)}
+#s4deb .s4d-me img{border:0;background:none;outline:0;filter:none}
+#s4deb .s4d-me{width:132px;height:132px}
+@media (max-height:700px){#s4deb .s4d-me{width:84px;height:84px}}
 </style>
 <script>/* TOPS S4 · THE LOOP SLICE (proof, flag ?bench=1 or localStorage tops_bench=1). Hayden 10 Dec: the in-between should feel like playing.
    1. SETUP BENCH: barrel, shaft, flight, point from what you own; the three readouts are the REAL throwParams() for the setup on screen (it is
@@ -32404,6 +32459,23 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
       return typeof t === 'string' ? t : '';
     } catch (e) { return ''; }
   }
+  /* the dead lower half: your real barrel large on a bench mat, shaft / flight / point as three icon rows */
+  function showcase(img, sp) {
+    try {
+      const ic = {
+        shaft: '<svg viewBox="0 0 24 24"><path d="M3 12h18M7 9v6M11 9v6M15 9v6"/></svg>',
+        flight: '<svg viewBox="0 0 24 24"><path d="M4 12l8-7 8 7-8 7z"/></svg>',
+        point: '<svg viewBox="0 0 24 24"><path d="M3 12h13l5-1v2l-5-1"/></svg>'
+      };
+      const F = window.TOPS_KITFX, kit = !!(F && window.TOPS_S4KIT), sv = save.setup || {};
+      const nm = (L, id) => { const x = (L || []).find(y => y.id === id) || (L || [])[0]; return x ? x.n : ''; };
+      const rows = [['Shaft', 'shaft', nm(SHAFTS, sv.shaft)], ['Flight', 'flight', nm(FSHAPES, sv.flight)], ['Point', 'point', nm(POINTS, sv.point)]].map(([t, k, n]) => {
+        let ln = ''; try { const v = kit && F[k] ? F[k][sv[k]] : ''; ln = typeof v === 'string' ? v : ''; } catch (e) {}
+        return `<li data-k="${k}">${ic[k]}<span><b>${esc(n)}</b>${ln ? `<small>${esc(ln)}</small>` : ''}</span><em>${t}</em></li>`;
+      }).join('');
+      return `<section class="s4b-show" aria-label="Your dart on the bench"><div class="s4b-mat"><img alt="" src="${img}"></div><ul>${rows}</ul></section>`;
+    } catch (e) { return ''; }
+  }
   function draw() {
     if (!root) return;
     const R = ranges(), p = params(...cur()), g = gripOf(); if (!p) return;
@@ -32427,6 +32499,7 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
       <div class="s4b-row" data-tab="${tab}">${tiles}</div>
+      ${showcase(img, sp)}
       ${fxLine() ? `<p class="s4b-fx">${esc(fxLine())}</p>` : ''}
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
@@ -32521,9 +32594,9 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
-        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
-        ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
-        <div class="s4d-chips">
+        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
+        <div class="s4d-prize"><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
+        <div class="s4d-chips" hidden>
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
           <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
           ${top ? `<span class="ch"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>${esc(top.n)} +${lit.length ? '1' : Math.round(top.gain)}</span>` : ''}
