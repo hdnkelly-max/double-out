@@ -336,3 +336,14 @@ html.s4scene #rbApp .s4hh-stage::after{content:"";position:absolute;left:0;top:0
 @media (max-height:700px){#s4bench .s4b-cap{display:none}#s4bench .s4b-fx{margin-top:6px;font-size:12px}}
 @media (max-height:700px){html.s4scene #rbApp .s4hh-trp .tg{top:36px!important}}
 html.s4scene #rbApp .s4hh-mk .tg{translate:var(--tgx,0px) 0}
+/* M10 trophy cabinet: fit title, three shelves and the case on one phone screen (scene flag only) */
+@media (max-height:900px){html.s4scene .s4k3 .s4k3-hd h2{font-size:36px}html.s4scene .s4k3 .s4k3-n{margin-top:6px;font-size:26px}html.s4scene .s4k3 .s4k3-t{height:126px}html.s4scene .s4k3 .s4k3-t img{max-height:92px}html.s4scene .s4k3 .s4k3-case{margin-top:10px}html.s4scene .s4k3 .s4k3-stand{margin-top:8px}html.s4scene .s4k3 .s4k3-cards{--card-w:72px}}
+@media (max-height:700px){html.s4scene .s4k3 .s4k3-hd h2{font-size:30px}html.s4scene .s4k3 .s4k3-t{height:96px;padding-bottom:4px}html.s4scene .s4k3 .s4k3-t img{max-height:68px}html.s4scene .s4k3 .s4k3-shelf{margin-bottom:4px}html.s4scene .s4k3 .s4k3-cards{--card-w:60px}}
+@media (max-height:700px){html.s4scene .s4k3 .s4k3-t.next img{max-height:58px}}
+/* M10 cabinet, ChatGPT P1s (scene flag only): locked silhouettes lighter, NEXT TITLE ivory and dimmer so it never reads as earned, Palace bigger, case less loud */
+html.s4scene .s4k3 .s4k3-t:not(.won):not(.next) img{filter:brightness(.3) opacity(.85)}
+html.s4scene .s4k3 .s4k3-t.next img{filter:brightness(.36) saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+html.s4scene .s4k3 .s4k3-t em:not(.n){background:#f1ece2;color:#1a1408}
+html.s4scene .s4k3 .s4k3-shelf:last-of-type .s4k3-t img{transform:scale(1.18);transform-origin:50% 100%}
+html.s4scene .s4k3 .s4k3-cards{opacity:.82}
+html.s4scene .s4k3 .s4k3-t.won .s4k3-spot{background:radial-gradient(60% 60% at 50% 25%,rgba(255,214,150,.4),transparent 72%)}
