@@ -71,18 +71,18 @@
     const gl = g.pos < .34 ? 'Front grip: flatter flight' : g.pos > .66 ? 'Rear grip: nose-down flight' : 'Middle grip: the standard 6° arrival';
     const TK = { shaft: 'shaft', flight: 'fl', point: 'pt' };
     const tile = o => { let im = ''; try { const o2 = Object.assign({ barrel: barrel() }, sp); if (o.k === 'barrel') o2.barrel = o.it; else o2[TK[o.k]] = o.it; im = V.dartShot(save.flight, o2); } catch (e) {} return im; };
-    const tiles = items().map((o, i) => `<button type="button" class="s4b-t${o.on ? ' on' : ''}${o.own ? '' : ' lock'}${tab === 'barrel' ? '' : ' wide'}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.it.n)}${o.own ? '' : ', $' + o.it.price + ' in the shop'}"><img alt="" src="${tile(o)}">${o.on ? `<b>${esc(o.it.n)}</b>` : ''}${o.own ? '' : `<em>$${o.it.price}</em>`}</button>`).join('');
+    const tiles = items().map((o, i) => `<button type="button" class="s4b-t${o.on ? ' on' : ''}${o.own ? '' : ' lock'}${tab === 'barrel' ? '' : ' wide'}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.it.n)}${o.own ? '' : ', $' + o.it.price + ' in the shop'}"><img alt="" src="${tile(o)}"><b>${esc(o.it.n)}</b>${o.on ? '<i class="eq">Equipped</i>' : ''}${o.own ? '' : `<em>$${o.it.price}</em>`}</button>`).join('');
     const gw = g.pos < .34 ? 'Front' : g.pos > .66 ? 'Rear' : 'Middle';
     root.innerHTML = `
     <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2></header>
     <div class="s4b-body">
       <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
         ${arcSvg(g.pos)}<p class="s4b-gl"><b>Grip</b> ${gw}</p>
-        <div class="s4b-sp" role="group" aria-label="Finger spread">${[['tight', 'Tight'], ['mid', 'Standard'], ['open', 'Open']].map(([k, n]) => `<button type="button" data-sp="${k}" aria-pressed="${g.spread === k}">${n}</button>`).join('')}</div>
-        ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts">${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
+        <div class="s4b-sp" role="group" aria-label="Grip position">${[['.12', 'Front', 'flatter flight'], ['.5', 'Middle', 'standard 6°'], ['.88', 'Rear', 'nose-down']].map(([v, n, h]) => `<button type="button" data-gp="${v}" aria-pressed="${gw === n}"><span>${n}</span><small>${h}</small></button>`).join('')}</div>
+        ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts"><small>Last 3</small>${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
-      <div class="s4b-row">${tiles}</div>
+      <div class="s4b-row" data-tab="${tab}">${tiles}</div>
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
     root.querySelector('#s4bX').onclick = close;
@@ -90,7 +90,7 @@
     root.querySelectorAll('.s4b-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
     root.querySelectorAll('.s4b-c').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
     root.querySelectorAll('.s4b-t').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
-    root.querySelectorAll('.s4b-sp button').forEach(b => b.onclick = () => { save.grip = Object.assign({ pos: .5 }, save.grip, { spread: b.dataset.sp }); try { persist(); } catch (e) {} draw(); });
+    root.querySelectorAll('.s4b-sp button').forEach(b => b.onclick = () => { save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: +b.dataset.gp }); applyGrip(); try { persist(); } catch (e) {} draw(); });
     const tr = root.querySelector('#s4bTrack'); let drag = false;
     const mv = e => { const r = tr.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width * 100 - 12) / 76; save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: Math.max(0, Math.min(1, x)) }); applyGrip(); root.querySelectorAll('.s4b-pt').forEach((el, i) => { const gp = gripOf().pos; el.style.left = (12 + (i === 0 ? gp : i === 1 ? Math.max(0, gp - .12) : Math.min(1, gp + .12)) * 76) + '%'; }); const gl2 = root.querySelector('.s4b-gl'); const q = gripOf().pos; gl2.innerHTML = '<b>Grip</b> ' + (q < .34 ? 'Front' : q > .66 ? 'Rear' : 'Middle'); };
     tr.addEventListener('pointerdown', e => { drag = true; try { tr.setPointerCapture(e.pointerId); } catch (x) {} mv(e); });
@@ -136,7 +136,7 @@
   function myDarts(p0) { try { return (S.log || []).filter(r => r.player === p0.name && isFinite(r.x) && isFinite(r.y)); } catch (e) { return []; } }
   function scatterSvg(ds, hi) {
     const R = 170, wires = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 9) * Math.PI / 180; wires.push(`<line x1="${(15.9 * Math.sin(a)).toFixed(1)}" y1="${(-15.9 * Math.cos(a)).toFixed(1)}" x2="${(R * Math.sin(a)).toFixed(1)}" y2="${(-R * Math.cos(a)).toFixed(1)}"/>`); }
-    const dots = ds.map(r => { const miss = !(r.score > 0), on = hi && r.scoreBefore === hi * 2; const cx = Math.max(-205, Math.min(205, r.x)), cy = Math.max(-205, Math.min(205, r.y)); return miss ? `<circle class="m" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>` : `<circle class="h${on ? ' on' : ''}" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>`; }).join('');
+    const dots = ds.map(r => { const miss = !(r.score > 0), on = hi && r.scoreBefore === hi * 2; const cx = Math.max(-205, Math.min(205, r.x)), cy = Math.max(-205, Math.min(205, r.y)); return miss ? `<circle class="m" cx="${cx}" cy="${cy}" r="${on ? 6 : 4.8}"/>` : `<circle class="h${on ? ' on' : ''}" cx="${cx}" cy="${cy}" r="${on ? 6 : 4.8}"/>`; }).join('');
     let nums = ''; try { for (let i = 0; i < 20; i++) { const c = (90 - i * 18) * Math.PI / 180; nums += `<text class="nm" x="${(191 * Math.cos(c)).toFixed(1)}" y="${(-191 * Math.sin(c) + 6).toFixed(1)}" text-anchor="middle">${ORDER[i]}</text>`; } } catch (e) {}
     let wedge = ''; try { if (hi) { const i = ORDER.indexOf(hi), c = (90 - i * 18) * Math.PI / 180, a0 = c - 9 * Math.PI / 180, a1 = c + 9 * Math.PI / 180, P = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (-r * Math.sin(a)).toFixed(1); wedge = `<path class="wd" d="M${P(162, a0)} A162 162 0 0 0 ${P(162, a1)} L${P(170, a1)} A170 170 0 0 1 ${P(170, a0)}Z"/>`; } } catch (e) {}
     return `<svg viewBox="-210 -210 420 420" role="img" aria-label="Where your darts landed"><circle r="170" class="bd"/><circle r="166" class="dr"/><circle r="103" class="tr"/><circle r="99" class="bd2"/><g class="wr">${wires.join('')}</g><circle r="15.9" class="ob"/><circle r="6.35" class="ib"/>${nums}${wedge}${dots}</svg>`;
@@ -148,6 +148,7 @@
     const a = by[best], hit = a.filter(r => r.score === r.scoreBefore && /^D/i.test(String(r.hit))).length, out = a.filter(r => Math.hypot(r.x, r.y) > 170).length;
     return { d: best, n: a.length, hit, out, text: `${hit} of your ${a.length} darts at D${best} hit the double` + (out ? `, ${out} went outside the wire.` : '.') };
   }
+  const SIL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z"/></svg>';
   const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
   const money0 = v => '$' + Math.round(v || 0);
   function debrief() {
@@ -171,11 +172,11 @@
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
-        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
+        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
         ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
         <div class="s4d-chips">
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
-          <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'L' + aft.lv : ''}${xp ? ' +' + xp.xp : ''}</span>
+          <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
           ${top ? `<span class="ch"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>${esc(top.n)} +${lit.length ? '1' : Math.round(top.gain)}</span>` : ''}
           ${won && p0.hf ? `<span class="ch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Out ${p0.hf}</span>` : ''}
         </div>
@@ -183,7 +184,7 @@
         <div class="s4d-det" hidden>
           <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
             <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
-            <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${esc(initials)}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
+            <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${SIL}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
           <div class="s4d-st">${rows.map(([n, a2, b2]) => `<div><b>${a2}</b><span>${n}</span><b>${b2}</b></div>`).join('')}</div>
         </div>
       </div>
@@ -212,7 +213,7 @@
     addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
     window.TOPS_SNAPSAVE = saveSnap;
     const changed = () => { try { const o = JSON.parse(localStorage.getItem('tops_s4snap') || 'null'), n = snapNow(); if (!o || !n) return null; const it = [];
-      if (n.bank !== o.bank) it.push(['Cash change', (n.bank > o.bank ? '+$' : '-$') + Math.abs(n.bank - o.bank), n.bank > o.bank ? 'up' : '']);
+      if (n.bank !== o.bank) it.push([n.bank > o.bank ? 'Earned' : 'Spent', (n.bank > o.bank ? '+$' : '-$') + Math.abs(n.bank - o.bank), n.bank > o.bank ? 'up' : '']);
       if (n.lv > o.lv) it.push(['Level', o.lv + ' to ' + n.lv, 'gd']); if (n.m > o.m) it.push(['Matches', '+' + (n.m - o.m), '']); if (n.f > o.f) it.push(['Form', '+' + (n.f - o.f), '']);
       return it.length ? it.slice(0, 3) : null; } catch (e) { return null; } };
     const fix = () => {
@@ -222,12 +223,12 @@
         const put = (m, k) => { if (m && PIN[k]) { m.style.left = (PIN[k][0] * 100) + '%'; m.style.top = (PIN[k][1] * 100) + '%'; m.dataset.ty = PIN[k][1]; } };
         if (board && !board.dataset.sc) {
           board.dataset.sc = '1';
-          if (go) { board.dataset.hh = go.dataset.hh; const b = go.querySelector('b'); const tg = board.querySelector('.tg'); if (tg && b) tg.textContent = b.textContent.replace(/\s*·.*/, ''); board.setAttribute('aria-label', b ? b.textContent : 'Play'); }
+          if (go) { board.dataset.hh = go.dataset.hh; const b = go.querySelector('b'); const tg = board.querySelector('.tg'); if (tg && b) tg.textContent = b.textContent; board.setAttribute('aria-label', b ? b.textContent : 'Play'); }
           board.classList.add('s4sc-play'); put(board, 'board');
         }
         if (phone && !phone.dataset.sc) { phone.dataset.sc = '1'; const tg = phone.querySelector('.tg'); if (tg) tg.textContent = 'Circuit'; phone.setAttribute('aria-label', 'Circuit and phone'); put(phone, 'phone'); }
         const sh = hh.querySelector('.s4hh-shelf'); if (sh && !sh.dataset.sc && stage) { sh.dataset.sc = '1'; sh.style.display = 'none'; const m = sh.cloneNode(true); m.className = 's4hh-mk s4hh-trp'; m.dataset.sc = '1'; m.style.cssText = 'left:' + PIN.shelf[0] * 100 + '%;top:' + PIN.shelf[1] * 100 + '%'; m.style.removeProperty('margin-left'); const tg = m.querySelector('.tg'); if (tg) tg.textContent = 'Trophies'; stage.appendChild(m); }
-        const cr = hh.querySelector('.s4hh-cards'); if (cr && !cr.dataset.sc) { cr.dataset.sc = '1'; put(cr, 'cards'); }
+        const cr = hh.querySelector('.s4hh-cards'); if (cr && !cr.dataset.sc) { cr.dataset.sc = '1'; const ct = cr.querySelector('.tg'); if (ct) ct.textContent = 'Cards'; put(cr, 'cards'); }
         if (stage && !stage.querySelector('.s4hh-bench')) {
           const m = document.createElement('button'); m.type = 'button'; m.className = 's4hh-mk s4hh-bench'; m.dataset.hh = 'bench'; m.setAttribute('aria-label', 'Setup bench'); m.style.cssText = 'left:' + PIN.bench[0] * 100 + '%;top:' + PIN.bench[1] * 100 + '%;--gl:72px';
           m.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + WRENCH + '</span><span class="tg" aria-hidden="true">Setup</span>';
@@ -235,7 +236,7 @@
         }
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
-        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}">${v}</b></span>`).join(''); tn.after(d); } }
+        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
       } catch (e) {}
     };
     setInterval(fix, 600);
