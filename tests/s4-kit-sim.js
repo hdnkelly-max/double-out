@@ -12,10 +12,10 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await p.evaluate(() => { if (S && S.bull) { S.bull = null; S.cur = 0; S.legStarter = 0; startTurn(); } const it = document.getElementById('intro'); if (it) it.classList.remove('show'); });
     await p.waitForTimeout(3500); return { p, errs }; };
   const SNAP = `(set)=>{ save.barrel=set.barrel||'assassin'; save.owned=[save.barrel]; save.setup=Object.assign({shaft:'med',flight:'standard',point:'std'},set.setup||{}); save.gear=Object.assign({},set.gear||{});
-    save.grip={pos:set.pos==null?.5:set.pos,spread:'mid'}; const v=save.st2.v; for(const k of ['sc','fi','ct','rh','co'])v[k]=set.st; S.barrel=barrel(); S.aim={x:0,y:-103}; S.myForm=0; S.over=false; S.cur=0; const tp=throwParams(); const o={}; for(const k in tp)if(typeof tp[k]==='number')o[k]=+tp[k].toFixed(6); return o; }`;
+    save.grip={pos:set.pos==null?.5:set.pos,spread:'mid'}; const v=save.st2.v; S.kitSnap=null; for(const k of ['sc','fi','ct','rh','co'])v[k]=(set.stats&&set.stats[k]!=null)?set.stats[k]:set.st; S.barrel=barrel(); S.aim={x:0,y:-103}; S.myForm=0; S.over=false; S.cur=0; const tp=throwParams(); const o={}; for(const k in tp)if(typeof tp[k]==='number')o[k]=+tp[k].toFixed(6); return o; }`;
   // ---------- flag ON ----------
   const on = await page('&s4kit=1'); const off = await page('&s4kit=0');
-  const tpOf = async (p, set) => { await p.evaluate(`(${SNAP})(${JSON.stringify(set)})`); await p.waitForTimeout(150); return p.evaluate(`(${SNAP})(${JSON.stringify(set)})`); };
+  const tpOf = async (p, set) => { let prev = null, cur = null; for (let i = 0; i < 12; i++) { cur = JSON.stringify(await p.evaluate(`(${SNAP})(${JSON.stringify(set)})`)); if (cur === prev) break; prev = cur; await p.waitForTimeout(400); } return JSON.parse(cur); };   // the match opens with a short settling transient (nerves), so wait for two equal reads
   const SKILL = { rough: { st: 25, sd: 40, sy: 110 }, typical: { st: 45, sd: 22, sy: 60 }, strong: { st: 70, sd: 10, sy: 30 } };   // sd: release timing error ms; sy: how far (ms) from the drift centre the press lands
   const GRIPS = [0, .25, .5, .75, 1];
   // ---------- (2) neutral kit + central grip == flag off == today ----------
@@ -58,6 +58,44 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   const dom = (t, label) => { const keys = Object.keys(t); const win = {}; for (const s of Object.keys(SKILL)) { const best = keys.reduce((a, k) => t[k][s].ppd > t[a][s].ppd ? k : a, keys[0]); win[s] = best; }
     out['best_' + label] = win; const u = new Set(Object.values(win)); if (u.size === 1 && label !== 'barrels' && label !== 'parts_all') f.push('3 ' + label + ': ' + [...u][0] + ' wins in every profile'); };
   dom(G, 'grips'); dom(T, 'tradeoffs'); dom(C, 'combos'); dom(K, 'parts_all'); dom(BL, 'barrels');
+  // ---------- doubles, checkouts, full 501 legs, mixed stat profiles ----------
+  const MIX = { scorer: { sc: 70, fi: 30, ct: 40, rh: 40 }, finisher: { sc: 30, fi: 70, ct: 40, rh: 40 }, steady: { sc: 40, fi: 40, ct: 70, rh: 30 }, rhythm: { sc: 40, fi: 40, ct: 30, rh: 70 } };
+  const PROF = Object.assign({}, Object.fromEntries(Object.entries(SKILL).map(([k, v]) => [k, { stats: { sc: v.st, fi: v.st, ct: v.st, rh: v.st, co: v.st }, sd: v.sd, sy: v.sy }])), Object.fromEntries(Object.entries(MIX).map(([k, v]) => [k, { stats: Object.assign({ co: 40 }, v), sd: 22, sy: 60 }])));
+  const legs = (p, cfgs, nLegs) => p.evaluate(({ cfgs, SNAP, nLegs }) => {
+    const snap = eval(SNAP); let seed = 777; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; const realRand = Math.random; Math.random = rnd; const res = [];
+    for (const c of cfgs) { snap(Object.assign({}, c, { st: 40 })); seed = 4242; let darts = 0, won = 0, dtry = 0, dhit = 0, ctry = 0, cwin = 0, d16 = 0, d20 = 0, nd = 4000;
+      const throwAt = (lbl) => { const T = targetPoint(lbl); S.aim = { x: T.x, y: T.y }; S.cur = 0; const tp = throwParams(); const th = gauss() * tp.w * c.sy / 1000; const lock = { x: T.x + tp.A * Math.sin(th) + gauss() * tp.tr * .6, y: T.y + .55 * tp.A * Math.sin(2 * th) + gauss() * tp.tr * .6 }; const r = landFrom(lock, tp, gauss() * c.sd); return scoreAt(r.x, r.y); };
+      for (let i = 0; i < nd; i++) { const h = throwAt(i % 2 ? 'D16' : 'D20'); if (h.dbl) { if (i % 2) d16++; else d20++; } }
+      for (let l = 0; l < nLegs; l++) { let rem = 501, n = 0; while (rem > 0 && n < 150) { const start = rem; for (let d = 3; d >= 1; d--) { S.p[0].score = rem; const lbl = aimFor(rem, d); const isFin = rem <= 170 && rem >= 2; const h = throwAt(lbl); n++; const out = (h.dbl || h.label === 'BULL'); const nr = rem - (h.v || 0); if (isFin && /^D|BULL/.test(lbl)) { dtry++; if (nr === 0 && out) dhit++; }
+          if (nr < 0 || nr === 1 || (nr === 0 && !out)) { rem = start; break; } rem = nr; if (rem === 0) break; } if (rem === 0) break; } darts += n; if (rem === 0) won++; }
+      res.push({ k: c.k, prof: c.prof, avg3: +(won ? 501 * 3 / (darts / won) : 0).toFixed(2), darts: +(darts / nLegs).toFixed(2), dtry, finishPct: +(100 * dhit / Math.max(1, dtry)).toFixed(2), d16: +(100 * d16 / (nd / 2)).toFixed(1), d20: +(100 * d20 / (nd / 2)).toFixed(1) }); }
+    Math.random = realRand; return res; }, { cfgs, SNAP, nLegs });
+  const legRun = async (name, defs) => { const cfgs = []; for (const [k, ex] of defs) for (const [pn, pv] of Object.entries(PROF)) cfgs.push(Object.assign({ k, prof: pn, stats: pv.stats, sd: pv.sd, sy: pv.sy }, ex)); const r = await legs(on.p, cfgs, 1000); const t = {}; for (const x of r) (t[x.k] = t[x.k] || {})[x.prof] = x; out[name] = t; return t; };
+  const LG = await legRun('legs_grips', GRIPS.map(g => ['grip' + g, { pos: g }]));
+  const LT = await legRun('legs_parts', [['base', {}], ['short', { setup: { shaft: 'short' } }], ['long', { setup: { shaft: 'long' } }], ['carbon', { setup: { shaft: 'carbon' } }], ['spin', { setup: { shaft: 'spin' } }], ['slim', { setup: { flight: 'slim' } }], ['kite', { setup: { flight: 'kite' } }], ['pear', { setup: { flight: 'pear' } }], ['gold', { setup: { point: 'gold' } }], ['case', { gear: { case: 1 } }], ['power', { barrel: 'power' }], ['razor', { barrel: 'razor' }], ['iceman', { barrel: 'iceman' }]]);
+  const legDom = (t, label) => { const keys = Object.keys(t), pr = Object.keys(PROF); const win = {}; for (const q of pr) win[q] = keys.reduce((a, k) => t[k][q].avg3 > t[a][q].avg3 ? k : a, keys[0]); out['legbest_' + label] = win; if (new Set(Object.values(win)).size === 1) f.push('4 legs ' + label + ': ' + Object.values(win)[0] + ' wins every profile'); };
+  legDom(LG, 'grips'); legDom(LT, 'parts');
+  // no purchasable performance: case/gold/carbon/barrels never beat the base kit by more than noise in the mean over all profiles
+  const meanAvg = k => Object.values(LT[k]).reduce((a, x) => a + x.avg3, 0) / Object.keys(PROF).length; out.legMeanVsBase = Object.fromEntries(Object.keys(LT).map(k => [k, +(meanAvg(k) - meanAvg('base')).toFixed(2)]));
+  for (const k of ['case', 'gold', 'carbon', 'power', 'razor', 'iceman']) if (out.legMeanVsBase[k] > 1.0) f.push('5 ' + k + ' buys performance: mean 3-dart avg +' + out.legMeanVsBase[k]);
+  // case cosmetic, barrel net zero, snapshot, human check
+  out.checks = await on.p.evaluate(`(() => { const o = {}; const sn = ${SNAP};
+    sn({ st: 45, gear: { case: 1 } }); o.caseCt = TOPS_kitPts().ct;
+    for (const b of ['power', 'razor', 'iceman']) { sn({ st: 45, barrel: b }); const k = TOPS_kitPts(); o['sum_' + b] = k.sc + k.fi + k.ct + k.rh; o['k_' + b] = [k.sc, k.fi, k.ct, k.rh]; }
+    // snapshot: change the loadout and grip mid-match, the throw must not move
+    sn({ st: 45, barrel: 'power', setup: { shaft: 'carbon', flight: 'slim', point: 'gold' }, pos: 1 }); const a = JSON.stringify(throwParams());
+    save.barrel = 'assassin'; save.setup = { shaft: 'long', flight: 'kite', point: 'std' }; save.grip = { pos: 0 }; const b2 = JSON.stringify(throwParams()); o.snapStable = a === b2;
+    // human check
+    sn({ st: 45, pos: 1 }); const base = JSON.stringify(throwParams()); S.p[1].ai = true;
+    S.cur = 1; S.kitSnap = null; save.grip = { pos: 0 }; const ai1 = JSON.stringify(throwParams()); save.grip = { pos: 1 }; o.aiTurnIgnoresGrip = ai1 === JSON.stringify(throwParams());
+    S.cur = 0; const mt = S.mateTurn; S.mateTurn = true; S.kitSnap = null; const m1 = JSON.stringify(throwParams()); save.grip = { pos: .5 }; S.kitSnap = null; o.mateTurnIgnoresGrip = m1 === JSON.stringify(throwParams()); S.mateTurn = mt;
+    S.online = true; S.kitSnap = null; save.grip = { pos: 1 }; const on1 = JSON.stringify(throwParams()); save.grip = { pos: .5 }; S.kitSnap = null; o.onlineIgnoresGrip = on1 === JSON.stringify(throwParams()); S.online = false;
+    // bad grip values fall back to centre
+    for (const bad of [NaN, 'x', -3, 9, null, undefined]) { S.kitSnap = null; save.grip = { pos: bad }; o['bad_' + String(bad)] = TOPS_GRIP.g(); } save.grip = { pos: .5 }; S.kitSnap = null;
+    return o; })()`);
+  const ck = out.checks; if (ck.caseCt !== 0) f.push('1 case still gives Control ' + ck.caseCt); for (const b of ['power', 'razor', 'iceman']) if (Math.abs(ck['sum_' + b]) > 2) f.push('1 barrel ' + b + ' is not a trade-off: net ' + ck['sum_' + b]);
+  if (!ck.snapStable) f.push('3 loadout/grip change mid-match moved the throw'); if (!ck.aiTurnIgnoresGrip) f.push('3 AI turn reads grip'); if (!ck.mateTurnIgnoresGrip) f.push('3 partner turn reads grip'); if (!ck.onlineIgnoresGrip) f.push('3 online reads grip');
+  for (const k of Object.keys(ck)) if (/^bad_/.test(k) && ck[k] !== 0 && !(k === 'bad_-3' || k === 'bad_9')) f.push('3 bad grip ' + k + ' -> ' + ck[k]);
   // ---------- (3) AI unchanged: AI dart never reads throwParams; sigma is per-opponent ----------
   out.ai = await on.p.evaluate(() => { const src = aiDart.toString(); const o = { reads: /throwParams|kitPts|gripG|TOPS_GRIP/.test(src) };
     const th = S.p[1]; const s0 = th.sigma * aiSigMult(th); save.grip = { pos: 1, spread: 'mid' }; save.barrel = 'power'; save.setup = { shaft: 'carbon', flight: 'slim', point: 'gold' }; const s1 = th.sigma * aiSigMult(th); o.same = s0 === s1; o.s = s0; return o; });
