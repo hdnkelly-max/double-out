@@ -47,7 +47,7 @@
   if (typeof land === 'function' && !land.__s4ev) {
     const _l = land;
     land = function (x, y, far) { let pre = null;
-      try { if (on() && S && !S.bull && !far && S.cur === 0 && S.p && S.p[0] && !S.p[0].ai && S.aim) { const t = scoreAt(S.aim.x, S.aim.y), me = S.p[0];
+      try { if (on() && S && !S.bull && !far && S.cur === 0 && S.p && S.p[0] && S.p[S.cur] === S.p[0] && !S.p[0].ai && !S.mateTurn && !S.online && !S.mp && S.aim) { const t = scoreAt(S.aim.x, S.aim.y), me = S.p[0];
         pre = { leg: (typeof legsPlayed === 'function' ? legsPlayed() : 0) + 1, dart: S.dart | 0, aim: t.label, ax: S.aim.x, ay: S.aim.y, dblTry: !!t.dbl, trebTry: t.m === 3, before: me.score, relMs: typeof S.relMs === 'number' ? S.relMs : null, timing: S.lastTiming || null, ln: S.log ? S.log.length : 0 }; } } catch (e) { pre = null; }
       const r = _l.apply(this, arguments);
       try { if (pre) { const last = S.log && S.log.length > pre.ln ? S.log[S.log.length - 1] : null, hit = last ? last.hit : scoreAt(x, y).label, isD = /^D\d|^BULL$/.test(hit), isT = /^T\d/.test(hit);

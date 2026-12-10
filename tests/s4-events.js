@@ -41,6 +41,17 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   const kinds = ev.got.filter(x => x[0] === 'tops-milestone').map(x => x[1].kind); for (const k of ['level', 'first-title', 'promotion']) if (!kinds.includes(k)) f.push('milestone ' + k + ' missing ' + kinds);
   if (ev.got.filter(x => x[0] === 'tops-trophy').length !== 1) f.push('duplicate trophy on repeated result');
   if (ev.seq.some((s, i) => i && s <= ev.seq[i - 1])) f.push('seq not rising');
+  // ---- full match: a real endMatch that crosses a level fires tops-levelup exactly once; AI darts, partner darts and bull-off darts are not recorded ----
+  const fm = await p.evaluate(async () => { const o = {}; const got = []; addEventListener('tops-levelup', e => got.push(e.detail)); const w = ms => new Promise(r => setTimeout(r, ms));
+    const aimAt = l => { const t = targetPoint(l); S.aim = { x: t.x, y: t.y }; S.aimLabel = l; S.aimWasDbl = scoreAt(t.x, t.y).dbl; return t; };
+    const n0 = (S.dbf || []).length; S.cur = 1; if (S.p[1]) S.p[1].ai = true; const a = aimAt('T20'); try { land(a.x, a.y); } catch (e) {} o.aiAdded = (S.dbf || []).length - n0;
+    S.cur = 0; S.mateTurn = true; const b = aimAt('T20'); try { land(b.x, b.y); } catch (e) {} S.mateTurn = false; o.mateAdded = (S.dbf || []).length - n0 - o.aiAdded;
+    const keep = S.bull; S.bull = { me: null, op: null }; const c = aimAt('BULL'); try { land(c.x, c.y); } catch (e) {} S.bull = keep; o.bullAdded = (S.dbf || []).length - n0 - o.aiAdded - o.mateAdded;
+    S.cur = 0; const v = C3.V3(); v.lv = 9; v.xp = C3.lvNeed(9) - 1; got.length = 0; S.p[0].legs = Math.ceil(S.bestOf / 2); S.p[1].legs = 0; S.done = false; endMatch(); await w(150);
+    o.lv = v.lv; o.ups = got.length; o.detail = got[0] || null; endMatch.__x = 1; o.last = TOPS_DEBRIEF.data(); return o; });
+  if (fm.aiAdded || fm.mateAdded || fm.bullAdded) f.push('recorder took non-human darts ' + JSON.stringify([fm.aiAdded, fm.mateAdded, fm.bullAdded]));
+  if (fm.lv < 10) f.push('match did not cross a level (lv ' + fm.lv + ')'); else if (fm.ups !== 1) f.push('level-up events for one match: ' + fm.ups); else if (!(fm.detail.from === 9 && fm.detail.levels[0] === 10 && fm.detail.milestone === true)) f.push('real level-up detail ' + JSON.stringify(fm.detail));
+  if (!fm.last.ok || !fm.last.final) f.push('debrief after endMatch should be final');
   // flag off: nothing fires
   if (errs.length) f.push('page errors: ' + errs.slice(0, 3).join(' | '));
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-events (recorder, summary, copy, levelup, trophy, milestones, seq)'); await b.close(); process.exit(f.length ? 1 : 0);
