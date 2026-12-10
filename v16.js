@@ -191,6 +191,7 @@ if(flag&&Date.now()-flag.t<120000){
     const ld=document.getElementById('loading');if(inApp&&ld&&(/[?&]authguard=1(&|$)/.test(location.search)||window.TOPS_AUTHGUARD)){const b=/Android/.test(UA)?'Chrome':'Safari',n=document.createElement('div');n.id='ldIab';n.setAttribute('role','status');
      n.style.cssText='position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#101819;border:1px solid rgba(255,255,255,.18);color:#eef3f2;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
      n.innerHTML='This app’s browser may block Google sign-in.<br>Tap ••• or the share icon, then <b>Open in '+b+'</b>.';ld.appendChild(n);}}catch(e){}}
+   if(end&&iabN){try{const nb=document.getElementById('ldIab');if(nb)nb.remove();}catch(e){}}/* the boot finished: the note goes with it */
    if(!end&&el>15000&&!slow){slow=1;try{TOPS_LOAD.set(0,'Slow connection · still loading…');}catch(e){}try{window.TOPS_LOG&&TOPS_LOG.log('boot_slow',{ms:el,rig:!!rig});}catch(e){}}
    if(!end&&el>45000){clearInterval(tick);window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
     window.TOPS_BOOT_COVERED=1;/* 5 Dec (doc 105): the boot is NOT cancelled any more (it used to bump NET.bootGen here, which dropped a late session and the sign-in listener); netBoot itself ignores a late answer once the player has moved on */
