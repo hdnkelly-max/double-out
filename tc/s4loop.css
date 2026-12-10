@@ -497,3 +497,12 @@ html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:68%;height:56%;bottom:9
 html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:68%;bottom:calc(10% - 1.2cqh)}
 html.s4scene #rbApp .s4hh-mk .tg{background:rgba(16,17,20,.72);padding:2px 7px;border-radius:8px;font-size:11px;letter-spacing:.1em;text-shadow:none}
 }
+
+/* bench as a workbench (ChatGPT BENCH2): dart rests on a timber bench top with a contact shadow, parts sit in recessed slots, items lie on a dark mat with one ring for the equipped item. CSS only. */
+#s4bench .s4b-img::before{content:"";position:absolute;left:-22px;right:-22px;top:calc(50% + 4px);height:11px;border-radius:3px;background:linear-gradient(180deg,#8a6238 0,#5a3d22 45%,#2f2012 100%);box-shadow:0 1px 0 rgba(255,225,170,.22) inset,0 8px 14px rgba(0,0,0,.6);z-index:0;pointer-events:none}
+#s4bench .s4b-img::after{content:"";position:absolute;left:12%;right:12%;top:calc(50% + 1px);height:9px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(2px);z-index:0;pointer-events:none}
+#s4bench .s4b-img img{position:relative;z-index:1}
+#s4bench .s4b-track{z-index:2}
+#s4bench .s4b-tabs button{border-radius:8px;box-shadow:inset 0 3px 9px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,235,200,.08)}
+#s4bench .s4b-row{background:rgba(0,0,0,.34);border-radius:10px;box-shadow:inset 0 2px 10px rgba(0,0,0,.55);padding:10px;margin:0}
+#s4bench .s4b-c:not(.on){border-color:transparent;background:rgba(28,29,33,.55)}
