@@ -21,5 +21,6 @@ const off=await run('?x=1');off.forEach((r,t)=>{if(r.n)F('flag off: tier '+t+' h
 const on=await run('?vlit=1');on.forEach((r,t)=>{if(r.rim!==1)F('tier '+t+' rim count '+r.rim);if(r.blob!==2)F('tier '+t+' blob count '+r.blob);if(r.lights>40)F('tier '+t+' light count '+r.lights);});
 const keys=on.map(r=>r.last&&r.last.key),rims=on.map(r=>r.last&&r.last.rim);if(new Set(rims).size<7)F('rim colours not distinct '+rims);if(new Set(keys).size<7)F('key colours not distinct '+keys);
 const bl=h=>{const r=(h>>16)&255,g=(h>>8)&255,bb=h&255;return bb-r;};for(let t=1;t<7;t++)if(bl(keys[t])<bl(keys[t-1])-1)F('key colour got warmer at tier '+t);
+{const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(base+'?vlit=1&vlitfps=1');await p.waitForTimeout(9000);const t=await p.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>/^avg |^frames/.test(x.textContent||'')&&x.style.position==='fixed');return e?e.textContent:null;});if(!t||!/avg [\d.]+ ms +p95/.test(t))F('frame meter shows no numbers: '+t);await p.close();}
 console.log(JSON.stringify({off:off.map(r=>r.n),on:on.map(r=>[r.rim,r.blob,r.lights]),keys:keys.map(k=>k&&k.toString(16))}));
 await b.close();srv.close();if(fails.length){console.log('FAIL '+fails.length);process.exit(1);}console.log('PASS vlit');})().catch(e=>{console.log('ERR',e);process.exit(2);});
