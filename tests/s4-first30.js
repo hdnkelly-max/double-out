@@ -49,7 +49,10 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     ok(s.gb && !s.used && s.login, 'A+authSeen: normal path (login shows)', s); await ctx.close(); }
   // ---- A on, sign-in library held back: the title inside about 5 s of the request
   { const { p, ctx } = await open('?gboot=1', { mode: 'hang' }); for (let i = 0; i < 240 && !p._libAt; i++) await p.waitForTimeout(500); await booted(p, 90000); await p.waitForTimeout(500); const s = out.aHang = await state(p); const dt = s.gms; out.aHangMs = dt;
-    ok(s.used === 'hung', 'A hang: fell through to guest', s); ok(dt > 3500 && dt < 6500, 'A hang: guest title about 4 s after netBoot asks for the library (not 45 s)', dt); ok(!s.login && (s.title || s.hub || s.app), 'A hang: title showing, no login splash', s); await ctx.close(); }
+    ok(!s.used, 'A hang: no auto guest (a hung library is not proof of no session)', s); ok(s.login && !s.title, 'A hang: login screen shows, no guest title', s); const f = await p.evaluate(() => window.TOPS_GBOOT_FALL || null); ok(f === 'hung', 'A hang: race timed out and fell through', f); const lt = await p.evaluate(() => { const l = document.getElementById('loginStatus'); return l ? l.textContent : ''; }); ok(/reach the server/i.test(lt), 'A hang: Can\u2019t reach the server shown', lt); await ctx.close(); }
+  // ---- A on, no session, library down (load error): no auto guest, login with Can't reach the server
+  { const { p, ctx } = await open('?gboot=1', { mode: 'down' }); await booted(p); await p.waitForTimeout(600); const s = out.aErr = await state(p);
+    ok(s.gb && !s.used, 'A err: no auto guest', s); ok(s.login && !s.title, 'A err: login screen shows, no guest title', s); const lt = await p.evaluate(() => { const l = document.getElementById('loginStatus'); return l ? l.textContent : ''; }); ok(/reach the server/i.test(lt), 'A err: Can\u2019t reach the server shown', lt); await ctx.close(); }
   }
   console.log('boot checks done', fail.length ? fail : 'ok');
   // ---- B: match 1 timings (flag on), match 2 normal, flag off normal
