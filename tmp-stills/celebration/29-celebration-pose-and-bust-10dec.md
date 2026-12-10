@@ -5,6 +5,11 @@ Order: TOPS 0 22:03 NZ item 2, for Experience. Branch `tmp-stills-10dec-roster`,
 ## v2 (after ChatGPT review): fist pump replaces the V
 ChatGPT scored v1 (arms up in a V) 4 to 5.5 out of 10: "arms appear to be surrendering", claw hands, no weight. The neutral crops scored 7 to 8.5. v2 is a single bent-arm fist pump (right arm out, forearm up), torso turned 10 degrees, head tilted 8 degrees and turned 6, left arm relaxed, loose fists (curl cut to about half), key light cut from 260 to 215 to take the yellow and the forehead glare down. Files: `pump_A_full.png`, `pump_B_waist.png`, `pump_C_bust.png`. v1 files are in `v1_rejected/`. v2 has NOT been re-reviewed by ChatGPT. The skin still runs a little warm, and the bust is still a hard cut at the chest (needs the panel or frame to sit in, so it must not float on a plain ground). The framed celebration bust was dropped: use the unframed `pump_C_bust.png` in a panel, and the rest framed bust for the wall.
 
+## v3 (after ChatGPT re-review of v2)
+ChatGPT re-review of the fist pump (v2): full body 7/10, waist-up 8/10, bust 6/10, verdict FIX. Fixed: surrender look. Improved, not fixed: claw hands. Still open: skin too warm, forehead glare, hard torso crop. "Use waist-up for Match Won." Its top change: make the raised hand a real closed fist (it read as a dart grip).
+v3 changes: fingers curled harder, thumb tucked (first try made the thumb stick out sideways, fixed by leaving the thumb at rest), and the waist and bust crops now fade out at the bottom instead of a hard cut. Files: `pump3_A_full.png`, `pump3_B_waist_fade.png` (and hard-cut `pump3_B_waist.png`), `pump3_C_bust_fade.png`, `sheet_pump3.png`. v2 is in `v2_superseded/`.
+Not fixed: skin warmth. It comes from the Tui Shed key colour (2900K) on purpose, so on a cooler screen background it will look orange. Experience should grade it per screen. v3 not yet re-reviewed.
+
 ## What is in the folder (v1 list, rest-pose files are still current)
 | File | Use |
 |---|---|

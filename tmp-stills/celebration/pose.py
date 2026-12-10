@@ -53,9 +53,10 @@ def fist(arm,side):
         for k,a in ((1,75),(2,85),(3,60)):
             pb=arm.pose.bones[f'mixamorig:{side}Hand{f}{k}'];pb.rotation_mode='XYZ';pb.rotation_euler=(math.radians(a*FS),0,0)
     for k,a in ((1,25),(2,35)):
-        pb=arm.pose.bones[f'mixamorig:{side}HandThumb{k}'];pb.rotation_mode='XYZ';pb.rotation_euler=(0,0,math.radians(a*FS))
+        pb=arm.pose.bones[f'mixamorig:{side}HandThumb{k}'];pb.rotation_mode='XYZ';pb.rotation_euler=(0,0,math.radians(a*FS*TH))
 FS=1
 KEYV=260
+TH=1.0
 REST=(0,1)
 def go2(spec,mode,out,res,fists=True,fs=1):
     global FS,REST;FS=fs
