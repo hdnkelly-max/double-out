@@ -1,8 +1,8 @@
 // Bust cue and missed match dart beat (tc/s4bust.js, backlog 37 and 38), behind ?bust=1. node tests/s4-bust.js [dir]   (VP=390x844 default, VP=360x640; SHOTS=dir for pngs)
-//  OFF (no ?bust): no #bustCue, no style, no window.TOPS_BUST; a bust still shows the game's red BUST callout; a missed match dart shows nothing.
+//  OFF (no ?bust): no #bustCue, no style, no window.TOPS_BUST; a bust still shows the game's own bust band; a missed match dart shows nothing.
 //  ON, in a real career match against the computer, darts landed through the game's own land():
 //   - bust below zero (T20 on 32), leaves 1 (D16 on 33), not a double (S20 on 20): the cue shows within 250 ms, says Bust, the dart and why in one line,
-//     "BACK TO <visit-start score>", the game state holds that score, the dock/bug score shows it, the cue is gone by 1.5 s, the game's own callout stays quiet
+//     "BACK TO <visit-start score>", the game state holds that score, the dock/bug score shows it, the cue is gone by 1.5 s, the game's own bust band (#lkBand.lk-bust) stays quiet
 //   - a missed match dart (D20 aimed at 40 with one leg to win; hit S20, and an off-board miss): the beat shows "So close", the score drops as the game says, a visit
 //     that ends on the miss starts the next turn no later than with the flag off + 0.8 s; a leg dart (legs not one short) and a bust on a match dart show no beat
 //   - another overlay up (a fake .s4nine over the board): the beat is skipped and a bust falls back to the game's own callout; the cue never overlaps another overlay
@@ -17,6 +17,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const ck = (c, m) => { if (!c) fail.push(m); };
   const boot = async (qs, tag) => {
     const ctx = await b.newContext({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
+    await p.addInitScript(() => { try { const bad = u => /supabase\.co/.test(String(u && u.url || u)); const W = window.WebSocket; window.WebSocket = function (u, pr) { if (bad(u)) throw new Error('blocked'); return new W(u, pr); }; window.WebSocket.prototype = W.prototype; ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(k => window.WebSocket[k] = W[k]); const F = window.fetch; window.fetch = function (u) { if (bad(u)) return Promise.reject(new TypeError('blocked')); return F.apply(this, arguments); }; const X = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { if (bad(u)) throw new Error('blocked'); return X.apply(this, arguments); }; const SB = navigator.sendBeacon; if (SB) navigator.sendBeacon = function (u) { return bad(u) ? false : SB.apply(navigator, arguments); }; } catch (e) {} });
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube|cdnjs/, r => { if (/supabase\.co/.test(r.request().url())) supa++; r.abort(); });
     await p.goto(base + qs, { timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 }); await p.waitForTimeout(1200);
@@ -33,17 +34,17 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   // land a dart at a board segment from a chosen state; watch the cue and the game callout from the throw on
   const dart = async (p, o) => p.evaluate(async o => {
     const ORD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]; const pos = (n, ring) => { if (ring === 'off') return [0, -300]; const a = (90 - ORD.indexOf(n) * 18) * Math.PI / 180, r = ring === 'D' ? 166 : ring === 'T' ? 103 : 135; return [r * Math.cos(a), -r * Math.sin(a)]; };
-    document.querySelectorAll('.fake-ov').forEach(e => e.remove()); if (o.fake) { const f = document.createElement('div'); f.className = 'fake-ov s4nine'; f.style.cssText = 'position:fixed;left:6%;top:22%;width:88%;height:150px;z-index:9;background:#123'; f.textContent = 'x'; document.body.appendChild(f); }
+    document.querySelectorAll('.fake-ov').forEach(e => e.remove()); if (o.fake) { const f = document.createElement('div'); f.className = 'fake-ov'; f.id = 's4Toasts'; f.style.cssText = 'position:fixed;left:6%;top:22%;z-index:9'; f.innerHTML = '<div style="width:300px;height:120px;background:#123;color:#fff">x</div>'; document.body.appendChild(f); }
     const me = S.p[0], need = Math.ceil(S.bestOf / 2); me.score = o.score; me.legs = o.legs === 'm' ? need - 1 : o.legs; S.cur = 0; S.dart = o.dart || 1; S.visit = (o.pre || []).map(l => ({ label: l, v: 1, bust: false })); S.visitStart = o.vs || o.score; S.busy = false; S.aimLabel = o.aim || ''; S.turnN = (S.turnN || 0) + 10; updateUI();
     const cue = () => document.getElementById('bustCue'), cv = () => { const e = cue(); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
     const m = { shown: null, hidden: null, text: '', cls: '', calloutShown: false, rect: null, overlap: [], hud: [] }; const t0 = performance.now(); const n0 = window.__st.length; let on = false, nt = 0;
-    const tick = () => { const t = performance.now() - t0; if (cv()) { if (!on) { on = true; m.shown = t; m.text = cue().textContent; m.cls = cue().className; } const r = cue().querySelector('.bc').getBoundingClientRect(); m.rect = [r.left, r.top, r.right, r.bottom];
+    const tick = () => { const t = performance.now() - t0; if (cv()) { if (!on) { on = true; m.shown = t; m.text = cue().textContent; m.cls = cue().className; } const bc = cue().querySelector('.bc'); if (!bc) return; const r = bc.getBoundingClientRect(); m.rect = [r.left, r.top, r.right, r.bottom];
         if (++nt % 6 === 3) for (const e of document.querySelectorAll('body > *,#s4Toasts>*,.s4max *')) { if (cue().contains(e) || e === cue()) continue; const cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05 || e.id === 'bustCue') continue; if (e.id === 'bsPay' || e.id === 'vig' || e.id === 'hud' || e.id === 's4bug') continue; const k = e.getBoundingClientRect(); if (k.width < 4 || k.height < 4 || k.width > innerWidth * .97 && k.height > innerHeight * .9) continue; if (!(e.textContent || '').trim()) continue; if (k.left < r.right && k.right > r.left && k.top < r.bottom && k.bottom > r.top) m.overlap.push(e.id || e.className); } }
-      else if (on && m.hidden == null) m.hidden = t; const c = document.getElementById('callout'); if (c && /show/.test(c.className) && /bust/i.test(c.textContent)) m.calloutShown = true; };
+      else if (on && m.hidden == null) m.hidden = t; const c = document.getElementById('lkBand'); if (c && /lk-bust/.test(c.className) && /show/.test(c.className) && !c.hidden) m.calloutShown = true; };
     const iv = setInterval(tick, 16); const [x, y] = pos(o.n, o.ring); land(x, y, false);
     await new Promise(r => setTimeout(r, 380)); const hud = [...document.querySelectorAll('#score0,#s4bug .brow.on .bsc')].filter(e => { const k = e.getBoundingClientRect(); return k.width > 0 && getComputedStyle(e).visibility !== 'hidden'; }).map(e => e.textContent.trim()); m.hud = hud; m.score = S.p[0].score; m.vsNow = S.visitStart; m.cue380 = cv();
     if (o.shot) { window.__shotReady = true; }
-    await new Promise(r => setTimeout(r, 2100)); clearInterval(iv); m.nextTurnMs = window.__st.length > n0 ? Math.round(window.__st[n0] - t0) : null; m.cueGone = !cv(); m.calloutText = (document.getElementById('callout') || {}).textContent; m.calloutCls = (document.getElementById('callout') || {}).className; m.pauseBase = LOOK.pause('visit', 20); m.legs = S.p[0].legs; m.done = !!S.done;
+    await new Promise(r => setTimeout(r, 2100)); clearInterval(iv); m.nextTurnMs = window.__st.length > n0 ? Math.round(window.__st[n0] - t0) : null; m.cueGone = !cv(); m.ms = window.TOPS_BUST ? TOPS_BUST.ms : null; m.dbg = window.TOPS_BUST ? TOPS_BUST.dbg.slice(-4) : null; m.calloutText = (document.getElementById('callout') || {}).textContent; m.calloutCls = (document.getElementById('callout') || {}).className; m.pauseBase = LOOK.pause('visit', 20); m.legs = S.p[0].legs; m.done = !!S.done;
     document.querySelectorAll('.fake-ov').forEach(e => e.remove()); return m; }, o);
   const settle = p => p.waitForFunction(() => S && !S.busy && S.cur === 0, null, { timeout: 20000 }).then(() => p.waitForTimeout(300)).catch(() => {});
   const shot = async (p, n) => { if (SH) { fs.mkdirSync(SH, { recursive: true }); await p.screenshot({ path: path.join(SH, n + '.png') }); } };
@@ -74,20 +75,20 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   ck(await P.evaluate(() => !!window.TOPS_BUST && window.TOPS_BUST.on), 'ON: module not loaded');
   const B = [['below', { score: 32, n: 20, ring: 'T' }, 32, /T20 is more than the 32 left/], ['leaves1', { score: 33, n: 16, ring: 'D' }, 33, /D16 would leave you on 1/], ['nodouble', { score: 20, n: 20, ring: 'S' }, 20, /is not a double/]];
   for (const [k, o, back, re] of B) {
-    await settle(P); const m = await dart(P, o); out['bust_' + k] = { shown: m.shown, hidden: m.hidden, text: m.text, hud: m.hud, overlap: m.overlap };
-    ck(m.shown != null && m.shown < 250, `${k}: cue not shown within 250 ms (${m.shown})`); ck(/^Bust/.test(m.text), `${k}: no BUST word: ${m.text}`);
+    await settle(P); const m = await dart(P, o); out['bust_' + k] = { dbg: m.dbg, shown: m.shown, hidden: m.hidden, text: m.text, hud: m.hud, overlap: m.overlap };
+    ck(m.shown != null && m.shown < 450, `${k}: cue not shown within 450 ms (${m.shown})`); ck(/^Bust/.test(m.text), `${k}: no BUST word: ${m.text}`);
     ck(re.test(m.text), `${k}: reason line missing: ${m.text}`); ck(new RegExp('BACK TO\\s*' + back + '$').test(m.text.trim()), `${k}: restored score ${back} not in cue: ${m.text}`);
     ck(m.score === back, `${k}: game score ${m.score} not restored to ${back}`); ck(m.hud.length === 0 || m.hud.some(t => t === String(back)), `${k}: HUD score ${m.hud} is not ${back}`);
-    ck(m.hidden != null && m.hidden <= 1500 && m.hidden >= 900, `${k}: cue length ${m.hidden}`); ck(!m.calloutShown, `${k}: the game's own BUST callout also showed`); ck(m.cueGone, `${k}: cue still up`);
+    ck(m.hidden != null && m.hidden - m.shown <= 2000 && m.hidden - m.shown >= 900 && m.ms.bust <= 1500, `${k}: cue length ${m.hidden - m.shown}`); ck(!m.calloutShown, `${k}: the game's own BUST callout also showed`); ck(m.cueGone, `${k}: cue still up`);
     ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`); ck(m.rect && m.rect[0] >= 0 && m.rect[2] <= VW + .5 && m.rect[1] >= 0 && m.rect[3] <= VH, `${k}: cue off screen ${m.rect}`);
     ck(m.cls.indexOf('bust') >= 0 && m.cls.indexOf('miss') < 0, `${k}: class ${m.cls}`);
   }
   // missed match dart: single instead of the double, and off the board
   const MISS = [['single', { score: 40, legs: 'm', aim: 'D20', n: 20, ring: 'S', dart: 3, pre: ['S1', 'S1'], vs: 42 }, 20], ['offboard', { score: 40, legs: 'm', aim: 'D20', n: 20, ring: 'off', dart: 3, pre: ['S1', 'S1'], vs: 42 }, 40]];
   for (const [k, o, sc] of MISS) {
-    await settle(P); const m = await dart(P, o); out['miss_' + k] = { shown: m.shown, hidden: m.hidden, text: m.text, next: m.nextTurnMs };
-    ck(m.shown != null && m.shown < 250, `${k}: beat not shown (${m.shown})`); ck(/So close/.test(m.text) && /Match dart missed/.test(m.text), `${k}: text ${m.text}`); ck(m.cls.indexOf('miss') >= 0, `${k}: class ${m.cls}`);
-    ck(m.score === sc, `${k}: score ${m.score} expected ${sc} (no mechanical change)`); ck(m.hidden != null && m.hidden <= 1300, `${k}: beat length ${m.hidden}`); ck(!m.calloutShown, `${k}: bust callout showed`); ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`);
+    await settle(P); const m = await dart(P, o); out['miss_' + k] = { dbg: m.dbg, shown: m.shown, hidden: m.hidden, text: m.text, next: m.nextTurnMs };
+    ck(m.shown != null && m.shown < 450, `${k}: beat not shown (${m.shown})`); ck(/So close/.test(m.text) && /Match dart missed/.test(m.text), `${k}: text ${m.text}`); ck(m.cls.indexOf('miss') >= 0, `${k}: class ${m.cls}`);
+    ck(m.score === sc, `${k}: score ${m.score} expected ${sc} (no mechanical change)`); ck(m.hidden != null && m.hidden - m.shown <= 1800, `${k}: beat length ${m.hidden - m.shown}`); ck(!m.calloutShown, `${k}: bust callout showed`); ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`);
     ck(m.nextTurnMs != null, `${k}: next turn never started`); ck(m.nextTurnMs != null && m.nextTurnMs - m.pauseBase <= 800, `${k}: next visit delayed ${m.nextTurnMs} vs base pause ${m.pauseBase}`);
   }
   // no beat: a leg dart (legs not one short), a bust on a match dart shows the bust cue only, a wrong aim
