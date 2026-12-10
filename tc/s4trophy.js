@@ -9,6 +9,7 @@
   'use strict';
   const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('trophy'); if (q === '1' || q === '0') localStorage.setItem('tops_trophy', q); return localStorage.getItem('tops_trophy') === '1'; } catch (e) { return false; } })();
   if (!FLAG) return;
+  try { const st = document.createElement('style'); st.textContent = /*S4TP_CSS*/''; document.head.appendChild(st); } catch (e) {}   /* the css rides in this file (build.js), so flag off adds nothing to the page */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const LOG = (e, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
@@ -25,13 +26,13 @@
     if (typeof w.score === 'string' && SCORE.test(w.score)) out.lines.push(['Final score', w.score.trim()]);
     return out;
   }
-  function close() { const e = document.getElementById('s4tpDetail'); if (e) e.remove(); }
+  function close() { const e = document.getElementById('s4twDetail'); if (e) e.remove(); }
   function openDetail(id) {
     const A = api(); if (!A) return null; const T = A.D.TROPHIES.find(x => x.id === id), got = T && (A.st().troph || []).find(x => x.id === id); if (!got) return null;
-    close(); const f = facts(T, got), d = document.createElement('div'); d.id = 's4tpDetail'; d.className = 's4tp-d'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', T.n);
-    d.innerHTML = `<div class="s4tp-card"><div class="s4tp-art"><img alt="" src="assets/cards/${esc(T.img)}.webp"></div><span class="s4tp-k">${f.wins > 1 ? 'Won ' + f.wins + ' times · latest' : 'Won'}</span><h2>${esc(T.n)}</h2>`
-      + (f.lines.length ? `<dl>${f.lines.map(l => `<div><dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>` : '') + `<button type="button" class="s4tp-x">Close</button></div>`;
-    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.s4tp-x')) close(); }); document.body.appendChild(d); LOG('s4_trophy_detail', { id, n: f.lines.length }); return f;
+    close(); const f = facts(T, got), d = document.createElement('div'); d.id = 's4twDetail'; d.className = 's4tw-d'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', T.n);
+    d.innerHTML = `<div class="s4tw-card"><div class="s4tw-art"><img alt="" src="assets/cards/${esc(T.img)}.webp"></div><span class="s4tw-k">${f.wins > 1 ? 'Won ' + f.wins + ' times · latest' : 'Won'}</span><h2>${esc(T.n)}</h2>`
+      + (f.lines.length ? `<dl>${f.lines.map(l => `<div><dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd></div>`).join('')}</dl>` : '') + `<button type="button" class="s4tw-x">Close</button></div>`;
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.s4tw-x')) close(); }); document.body.appendChild(d); LOG('s4_trophy_detail', { id, n: f.lines.length }); return f;
   }
   document.addEventListener('click', e => {   // capture: the cabinet's own trophy buttons (2D cabinet, and the Season 4 case that clicks them)
     try { const b = e.target.closest && e.target.closest('.tc-sheet.tc-cab .tc-tro, .tc-sheet.tc-cab .s4k3-t.won'); if (!b) return; const A = api(); if (!A) return; let id = null;
@@ -42,10 +43,10 @@
   const KEY = 'tops_trophy_lv', lvNow = () => { try { const k = career().circuit; return k && typeof k.level === 'number' ? Math.max(0, Math.min(6, k.level | 0)) : null; } catch (e) { return null; } };
   const s3a = p => p + (window.TOPS_S3V && TOPS_S3V[p] ? '?v=' + TOPS_S3V[p] : '');
   let shown = null, tm = null;
-  function dismiss() { clearTimeout(tm); const e = document.getElementById('s4tpPromo'); if (e) { e.classList.add('out'); setTimeout(() => e.remove(), 220); } shown = null; }
+  function dismiss() { clearTimeout(tm); const e = document.getElementById('s4twPromo'); if (e) { e.classList.add('out'); setTimeout(() => e.remove(), 220); } shown = null; }
   function promo(n) {
     const C = window.TOPS_CIRCUIT, L = C && C.LEVELS && C.LEVELS[n]; if (!L) return false; dismiss();
-    const d = document.createElement('div'); d.id = 's4tpPromo'; d.className = 's4tp-p'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+    const d = document.createElement('div'); d.id = 's4twPromo'; d.className = 's4tw-p'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
     d.innerHTML = `<div class="bg" style="background-image:url(${esc(s3a('s3/img/v' + n + '.jpg'))})"></div><div class="mid"><span class="k">Promoted · Level ${n + 1} of 7</span><h2>${esc(L.n)}</h2><p>${esc(L.s)}</p><small>Tap to continue</small></div>`;
     d.addEventListener('pointerdown', dismiss); document.body.appendChild(d); shown = n; tm = setTimeout(dismiss, RM() ? 2000 : 2800); LOG('s4_trophy_promo', { level: n }); return true;
   }
