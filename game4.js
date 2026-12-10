@@ -4611,14 +4611,14 @@ function mpBoardRender(){try{chatSync();}catch(e){}const el=$('mpBoard');if(!el)
 
 // ===== MP: multiplayer as its own mode (pros, lobby, invite links, records, rematch) =====
 const PROS=[
- {id:'jet',n:'Luke Lidl-er',k:'The Nook',sc:9,fi:4,cmp:6,rhy:5,line:'Fearless on the 20s. Doubles come and go.',look:{skin:'#f1c9a5',hair:'#2a1d14',hairStyle:'short',shirt:'#1e5fb3',beard:0}},
- {id:'ivy',n:'Luke Humfrees',k:'Cool Han',sc:5,fi:9,cmp:6,rhy:5,line:'Steady scorer. Takes doubles out like a surgeon.',look:{skin:'#f1c9a5',hair:'#5a3a22',hairStyle:'short',shirt:'#2a7a4b',beard:1}},
- {id:'tui',n:'Gerwyn Prize',k:'The Niceman',sc:6,fi:6,cmp:9,rhy:4,line:'Ice cold under pressure. Release can drift.',look:{skin:'#d9a06f',hair:'#111111',hairStyle:'buzz',shirt:'#222831',beard:2}},
- {id:'rex',n:'Gary Henderson',k:'The Flying Scotchman',sc:6,fi:5,cmp:5,rhy:9,line:'Smoothest throw in the game. Biggest perfect window.',look:{skin:'#f1c9a5',hair:'#c9c4b8',hairStyle:'short',shirt:'#7a2d2d',beard:0}},
- {id:'shane',n:'Phil Tailor',k:'The Flower',sc:6,fi:7,cmp:7,rhy:5,line:'Sixteen-time legend energy. Nothing flashy, nothing missing.',look:{skin:'#f1c9a5',hair:'#3a2a1a',hairStyle:'short',shirt:'#c9a227',beard:0}},
- {id:'lola',n:'Peter Right',k:'Snakebait',sc:7,fi:7,cmp:3,rhy:7,line:'Hair like a parrot, nerves like jelly. Brilliant when it flows.',look:{skin:'#f1c9a5',hair:'#3fa34d',hairStyle:'short',shirt:'#6b2fa3',beard:0}},
- {id:'hemi',n:'Michael van Gherkin',k:'Mighty Pickle',sc:8,fi:6,cmp:4,rhy:6,line:'Scores in bunches, roars every treble, wobbles on match darts.',look:{skin:'#f1c9a5',hair:'#111111',hairStyle:'buzz',shirt:'#2a8a4a',beard:0}},
- {id:'ray',n:'Fallon Sherlock',k:'Queen of the Pallets',sc:4,fi:8,cmp:6,rhy:7,line:'Weak on the 20, deadly on doubles and the bull.',look:{skin:'#f1c9a5',hair:'#b5402a',hairStyle:'long',shirt:'#e9e4d8',beard:0}}];
+ {id:'jet',n:'Luke Littler',k:'The Nuke',sc:9,fi:4,cmp:6,rhy:5,line:'Fearless on the 20s. Doubles come and go.',look:{skin:'#f1c9a5',hair:'#2a1d14',hairStyle:'short',shirt:'#1e5fb3',beard:0}},
+ {id:'ivy',n:'Luke Humphries',k:'Cool Hand Luke',sc:5,fi:9,cmp:6,rhy:5,line:'Steady scorer. Takes doubles out like a surgeon.',look:{skin:'#f1c9a5',hair:'#5a3a22',hairStyle:'short',shirt:'#2a7a4b',beard:1}},
+ {id:'tui',n:'Gerwyn Price',k:'The Iceman',sc:6,fi:6,cmp:9,rhy:4,line:'Ice cold under pressure. Release can drift.',look:{skin:'#d9a06f',hair:'#111111',hairStyle:'buzz',shirt:'#222831',beard:2}},
+ {id:'rex',n:'Gary Anderson',k:'The Flying Scotsman',sc:6,fi:5,cmp:5,rhy:9,line:'Smoothest throw in the game. Biggest perfect window.',look:{skin:'#f1c9a5',hair:'#c9c4b8',hairStyle:'short',shirt:'#7a2d2d',beard:0}},
+ {id:'shane',n:'Phil Taylor',k:'The Power',sc:6,fi:7,cmp:7,rhy:5,line:'Sixteen-time legend energy. Nothing flashy, nothing missing.',look:{skin:'#f1c9a5',hair:'#3a2a1a',hairStyle:'short',shirt:'#c9a227',beard:0}},
+ {id:'lola',n:'Peter Wright',k:'Snakebite',sc:7,fi:7,cmp:3,rhy:7,line:'Hair like a parrot, nerves like jelly. Brilliant when it flows.',look:{skin:'#f1c9a5',hair:'#3fa34d',hairStyle:'short',shirt:'#6b2fa3',beard:0}},
+ {id:'hemi',n:'Michael van Gerwen',k:'Mighty Mike',sc:8,fi:6,cmp:4,rhy:6,line:'Scores in bunches, roars every treble, wobbles on match darts.',look:{skin:'#f1c9a5',hair:'#111111',hairStyle:'buzz',shirt:'#2a8a4a',beard:0}},
+ {id:'ray',n:'Fallon Sherrock',k:'Queen of the Palace',sc:4,fi:8,cmp:6,rhy:7,line:'Weak on the 20, deadly on doubles and the bull.',look:{skin:'#f1c9a5',hair:'#b5402a',hairStyle:'long',shirt:'#e9e4d8',beard:0}}];
 const MP_LEVELS=[{v:0,n:'Pub',arm:.35,tier:0},{v:1,n:'Club',arm:.6,tier:2},{v:2,n:'Pro',arm:.85,tier:6}];
 const MP_BARREL={id:'mp',n:'Match darts',base:4.6,tol:1.08,sway:.9,price:0};
 const SK_ZERO=(()=>{const z={};['spread','score','dbl','sway','win','comp','press','prize','fee','chase','fin','groove','cover','jit','xp','armGrow','t20','first','third','afterTon','setup','bigDbl','bull','behind','ahead','lastLife','floor','decay','opp','hand','reroll','perC','perD','perS','perH'].forEach(k=>z[k]=0);return z;})();
