@@ -39,8 +39,15 @@
     setTimeout(() => { if (!el.dataset.gone) sk.hidden = false; }, RM() ? 0 : 2000);
     setTimeout(() => end(el), RM() ? 5000 : 7500);
     return el; }
+  /* level-up lead-in: a plate, then s4lvup's own screen (rewards, picks, stat points) runs unchanged. Milestone levels (every 5th) keep s4lvup's own gold screen, no plate. Returns true if it took over. */
+  function lead(from, v, go) {
+    const lv = v && v.lv | 0, f = from && from.lv | 0; if (!lv || lv <= f) return false;
+    for (let L = f + 1; L <= lv; L++) if (L % 5 === 0) return false;
+    let line = ''; try { const ev = window.TOPS_EVENTS && TOPS_EVENTS.recent ? TOPS_EVENTS.recent(12).filter(e => e.name === 'tops-levelup').pop() : null; const r = ev && ev.detail && ev.detail.rewards && ev.detail.rewards.find(x => x && x.n); if (r) line = r.n; } catch (e) {}
+    medium({ kicker: lv - f > 1 ? 'Levels +' + (lv - f) : 'Level up', big: String(lv), line });
+    setTimeout(go, RM() ? 600 : 1700); return true; }
   const show = (t, d) => (t === 'micro' ? micro : t === 'medium' ? medium : major)(d || {});
-  window.TOPS_MOM = { show, micro, medium, major };
+  window.TOPS_MOM = { show, micro, medium, major, lead };
   /* real hook: core.js raises a 'Title won' toast when a season is won; replace it with the major moment, using the cabinet's own record */
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
     try {
