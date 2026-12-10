@@ -122,10 +122,21 @@ window.TOPS_S4FLAG=window.TOPS_LAUNCH?TOPS_LAUNCH.s4:(()=>{try{const q=new URLSe
  document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#rbMenu'))setTimeout(add,40);}catch(er){}},true);
  window.TOPS_S4PV={on,flip,add};})();
 const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
-function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
+/* S4 KIT STATS (Hayden 10 Dec, flag OFF by default, no save-format change): TOPS_S4KIT gives the kit real stat points in Season 4 (the v09 table below: up to +10 per stat,
+   penalties to -3; Scoring/Finishing from barrel, flight, point; Control from barrel, shaft, case; Rhythm from barrel, shaft, flight) and turns on the grip offset.
+   ?s4kit=1 / ?s4kit=0 (kept in localStorage tops_s4kit). Off: Season 4's kit stays looks-only, byte for byte. Only matters when TOPS_S4FLAG is on. */
+window.TOPS_S4KIT=(()=>{try{const q=new URLSearchParams(location.search).get('s4kit');if(q==='1'||q==='0')localStorage.setItem('tops_s4kit',q);return localStorage.getItem('tops_s4kit')==='1';}catch(e){return false;}})();
+/* grip position (Experience save.grip.pos 0..1, default .5) -> five steps -1, -.5, 0, .5, 1 (front .. rear) */
+function gripG(){try{const g=save&&save.grip;const pos=g&&g.pos!=null?+g.pos:.5;if(!(pos>=0&&pos<=1))return 0;return Math.round(Math.max(-1,Math.min(1,(pos-.5)*2))*2)/2;}catch(e){return 0;}}
+/* grip modifier, bounded (prototype numbers, tune): front (-1) = sway -8%, tremor +12%, group +6%; rear (+1) = sway +8%, tremor -12%, group -6%; window -4 ms at either extreme (linear in |g|) */
+const GRIP_FX=Object.freeze({sway:.12,tremor:.10,group:.05,winMs:4});
+function gripMod(g){g=+g||0;return {A:1+GRIP_FX.sway*g,tr:1-GRIP_FX.tremor*g,s0:1-GRIP_FX.group*g,dP:-GRIP_FX.winMs*Math.abs(g)};}
+window.TOPS_GRIP={g:gripG,mod:gripMod,FX:GRIP_FX};
+function kitPts(){if(window.TOPS_S4FLAG&&!window.TOPS_S4KIT)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=(window.TOPS_S4KIT&&window.__realBarrel)?window.__realBarrel():barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
  if(gearCount('case'))k.ct+=2;k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
+ if(window.TOPS_S4FLAG)k.co=0;/* S4: coaching stays out */
  Object.keys(k).forEach(x=>k[x]=Math.max(-3,Math.min(10,k[x])));return k;}
 /* #20 (hunt c): kitPts ran several times a frame (eff <- throwParams/perfectWin/currentSigma/feelPadTick/effNerves), ~5.6 KB of garbage per frame; it depends only on the kit, so cache it per kit (barrel, shaft, flight, point, case, coach). Callers only read the result (frozen, so a stray write can't change the cached kit). */
 {const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;try{const su=save.setup||{};a=save.barrel;b=su.shaft;c=su.flight;d=su.point;e=gearCount('case');f=gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
@@ -140,7 +151,7 @@ window.TOPS_kitPts=kitPts;
    Online matches keep their own fixed barrel (MP_BARREL) and pros, unchanged. Off (no flag): exactly as before. */
 if(window.TOPS_S4FLAG){
  const STD=BARRELS[0];const KB=new Map();
- const _barrel=barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
+ const _barrel=barrel;window.__realBarrel=_barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
  setupBaseMult=()=>1;setupTolMult=()=>1;setupSwayMult=()=>1;
  swayMult=function(){if(S&&S.mp)return pubSway();return 1+SK().sway;};
  swayMultRaw=function(){return 1+SK().sway;};
@@ -220,6 +231,7 @@ const _tp9=throwParams;throwParams=function(){const tp=_tp9.apply(this,arguments
  if(tr==='steady')tp.w/=(1+.08*nv);
  if(tr==='metro')tp.P+=Math.min(6,3*(S.visPerf||0));
  tp.s0=Math.max(4.2,qs.s0*m);
+ if(window.TOPS_S4FLAG&&window.TOPS_S4KIT&&S.cur===0&&!S.online&&!S.mp&&!me.ai){const g=gripG();if(g){const gm=gripMod(g);tp.A*=gm.A;tp.tr*=gm.tr;tp.s0=Math.max(4.2,tp.s0*gm.s0);tp.P=Math.max(8,tp.P+gm.dP);}}
 }catch(e){}return tp;};
 const _ce9=compEff;compEff=function(){if(!on())return _ce9.apply(this,arguments);const c=career();return (eff('co')-20)/7.5+((c&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
 const _en9=effNerves;effNerves=function(){const n=_en9.apply(this,arguments);if(!n||!on()||!S||!S.p)return n;try{const t=trait();if(!t)return n;const L=lastLegs();if(t==='clutch'&&(L.dec||L.md))return n*.5;if(t==='comeback'&&L.trail)return n*.65;}catch(e){}return n;};
