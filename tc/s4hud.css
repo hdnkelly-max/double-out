@@ -5,7 +5,7 @@
    success (the checkout hint, the purse), gold is for prestige only (the Worlds trim). Nothing takes a touch except the alternative route. */
 html.hud2{--hbg:#14161b;--hink:#f4f4f5;--hmut:#a9acb4;--hline:rgba(255,255,255,.1);--hred:#e1262d;--hgrn:#6fd896;--hgold:#d4af37}
 /* the format board of a pairs night gives way to the bug; the routes sheet and the corner chips are folded into the bug */
-html.hud2 body.s4m #s4Boards,html.hud2 body.s4m #routes{display:none!important}
+html.hud2 body.s4m #s4Boards,html.hud2 body.s4m #routes:not(.lk-open){display:none!important}   /* the routes list shows only after More routes (the existing lk-open toggle) */
 html.hud2 body.s4m .hud .top{box-shadow:none!important}
 html.hud2 body.s4m.s4m-L6 .hud .top{box-shadow:inset 0 -2px 0 var(--hgold)!important}
 /* top strip: venue and format, 12 px and up */
@@ -25,6 +25,10 @@ html.hud2 body.s4m #s4bug.s4bug:not(.nosets) .bg{grid-template-columns:12px 1fr 
 html.hud2 body.s4m #s4bug .bhdr{height:18px;box-sizing:border-box;align-items:center;border-bottom:1px solid var(--hline);background:none}
 html.hud2 body.s4m #s4bug .bhdr .bt{grid-column:1/3;display:flex;align-items:center;gap:6px;padding-left:10px;background:none;clip-path:none;box-shadow:none;font:700 12px/1 var(--s4mhb);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hmut)}
 html.hud2 body.s4m #s4bug .bhdr .bt b{color:var(--hink);font-weight:700}
+html.hud2 body.s4m #s4bug .bhdr .bt{overflow:visible}
+html.hud2 body.s4m #s4bug .bhdr .btx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.hud2 body.s4m #s4bug .bmore{position:relative;z-index:3;flex:none;margin-left:auto;margin-right:4px;height:16px;padding:0 8px;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:transparent;color:var(--hink);font:700 12px/16px var(--s4mhb);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+html.hud2 body.s4m #s4bug .bmore::before{content:'';position:absolute;left:-6px;right:-6px;top:0;bottom:-26px}   /* 44 px tall: the bug clips at its top edge, so the target grows downward over the first row */
 html.hud2 body.s4m #s4bug:not(.nosets) .bhdr .bt{grid-column:1/3}
 html.hud2 body.s4m #s4bug .bhdr .bc{font:700 12px/1 var(--s4mhb);letter-spacing:.06em;text-align:center;color:var(--hmut)}
 html.hud2 body.s4m #s4bug .bhdr .bc.l{text-align:center;padding:0}
@@ -78,7 +82,7 @@ html.hud2 body.s4m #s4bug .bhint b.db{background:var(--hred);color:#fff}
 html.hud2 body.s4m #s4bug .bhint b.a{background:transparent;color:#d6d8dd;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 html.hud2 body.s4m #s4bug .bhint b.a.db{box-shadow:inset 0 0 0 1px var(--hred);color:#ff8a90;background:transparent}
 html.hud2 body.s4m #s4bug .bhint .hlt{pointer-events:auto;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.hud2 body.s4m #s4bug .bhint .hlt::before{content:'';position:absolute;left:-14px;right:-8px;top:-18px;bottom:-9px}
+html.hud2 body.s4m #s4bug .bhint .hlt::before{content:'';position:absolute;left:-14px;right:-8px;top:-28px;bottom:-1px}   /* 44 px tall: the bug clips at its bottom edge, so the target grows upward into the row above */
 html.hud2 body.s4m #s4bug .bhint .hlt .hk{color:var(--hmut)}
 /* the other trims fold into one: only the Worlds trim (L6) keeps gold */
 html.hud2 body.s4m #s4bug.s4bug.L2,html.hud2 body.s4m #s4bug.s4bug.L3,html.hud2 body.s4m #s4bug.s4bug.L4,html.hud2 body.s4m #s4bug.s4bug.L5{--bg:var(--hbg)}

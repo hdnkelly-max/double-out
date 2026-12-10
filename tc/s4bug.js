@@ -89,6 +89,7 @@
   const chipsH = (r, cls) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${cls ? ' ' + cls : ''}">${esc(x)}</b>`).join('');
   function hudHtml() {
     const z = S.s4 && S.s4.sets, pair = S.s4 && S.s4.pair, need = z ? z.legs : Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], L = level(), nm = names();
+    if (money() && innerWidth <= 370) nm.where = 'Money match';   /* 360 wide: the strip clipped 'MONEY MATCH · BACK R…'; the venue stays in the line under it */
     const mine = S.cur === 0 && !S.bull && !S.mateTurn, mateT = !!(pair && S.cur === 0 && S.mateTurn);
     const winsSet = i => S.p[i].legs === need - 1, winsMatch = i => winsSet(i) && (!z || z.won[i] === z.toWin - 1), stake = i => winsMatch(i) ? 'match' : z && winsSet(i) ? 'set' : '';
     const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
@@ -96,7 +97,7 @@
     const hr = Math.round(S.hr || 0), st = (S.s4 && S.s4.stat) || {}, pA = n => st[n] && st[n].d ? (st[n].p / st[n].d * 3).toFixed(1) : '–';
     const mateN = pair && me.mate ? me.mate.name : '', theirs = pair && pair.names ? pair.names : [];
     const label = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).join(' & ') : short(S.p[i]);
-    const sub = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).map((n, k) => `${esc(n)} ${pA(i === 0 ? (k ? mateN : nameOf(me)) : theirs[k])}`).join(' · ')
+    const sub = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).map((n, k) => { const v = pA(i === 0 ? (k ? mateN : nameOf(me)) : theirs[k]); return v === '–' ? esc(n) : `${esc(n)} ${v}`; }).join(' · ')
       : `Avg ${avgOf(S.p[i], i)} · 180s ${S.p[i].t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}`;
     const row = (i, extra) => `<div class="bg brow${!S.bull && S.cur === i ? ' on' : ''}"><span class="bmk"><i></i></span><span class="bnm"><span class="bnl"><b>${esc(label(i))}</b>${extra || ''}</span><small>${sub(i)}</small></span>${z ? `<span class="bn s">${z.won[i] || 0}</span>` : ''}<span class="bn">${S.p[i].legs || 0}</span><span class="bsc">${S.p[i].score}</span></div>`;
     const slots = S.bull ? '' : `<span class="bsl">${[0, 1, 2].map(k => { const v = S.visit[k]; return v ? `<i class="d${v.bust ? ' bu' : ''}">${v.bust ? 'BUST' : esc(v.label)}</i>` : `<i class="${!over && k === S.visit.length ? 'nx' : ''}"></i>`; }).join('')}</span>`;
@@ -118,8 +119,11 @@
     else ft = `<div class="bft${mine || mateT ? '' : ' opt'}${hint ? ' hh' : ''}"><span class="bwho">${who}<small>${small}</small></span>${slots}${hint ? `<span class="br">${hint}</span>` : ''}</div>`;
     const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
     const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to win</span>` : '';
+    // More routes: opens the existing #routes list (the same LOOK.routesOpen toggle as the Routes button); only on my own throw, with routes on offer
+    const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
+    const more = rtOn ? `<button type="button" class="bmore" data-s4rt aria-expanded="${!!(window.LOOK && LOOK.routesOpen)}">More routes</button>` : '';
     const ttl = money() ? '' : esc(nm.comp) + ' · ';
-    const hdr = `<div class="bg bhdr"><span class="bt">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
+    const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
     return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
   }
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
