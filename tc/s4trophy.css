@@ -1,0 +1,25 @@
+/* S4 TROPHY detail + promotion moment (?trophy=1). Text 12px and up, taps 44px and up. */
+.s4tp-d{position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,9,10,.82);font-family:Inter,system-ui,sans-serif;animation:s4tpIn .2s ease-out}
+.s4tp-card{width:min(340px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:18px 18px 16px;border-radius:16px;background:linear-gradient(180deg,#1b2224,#10191a);border:1px solid rgba(243,215,122,.45);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#edece5;text-align:center}
+.s4tp-art{display:flex;align-items:flex-end;justify-content:center;height:34vh;max-height:240px;min-height:120px;background:radial-gradient(ellipse at 50% 70%,rgba(243,215,122,.28),transparent 65%)}
+.s4tp-art img{max-width:80%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.s4tp-k{display:block;margin-top:10px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f3d77a}
+.s4tp-card h2{margin:4px 0 10px;font:400 30px/1.05 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;color:#fff}
+.s4tp-card dl{margin:0 0 12px;text-align:left}
+.s4tp-card dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.1)}
+.s4tp-card dt{font:600 13px/1.3 Inter,system-ui,sans-serif;color:#aab3b1}
+.s4tp-card dd{margin:0;font:700 14px/1.3 Inter,system-ui,sans-serif;color:#f3d77a;text-align:right}
+.s4tp-x{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:#f3d77a;color:#1a1307;font:800 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.s4tp-p{position:fixed;inset:0;z-index:9200;display:flex;align-items:center;justify-content:center;background:#07090a;animation:s4tpIn .35s ease-out;cursor:pointer;touch-action:manipulation}
+.s4tp-p.out{opacity:0;transition:opacity .2s}
+.s4tp-p .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.78;animation:s4tpZoom 3s ease-out forwards}
+.s4tp-p::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,10,.55),rgba(7,9,10,.1) 38%,rgba(7,9,10,.85))}
+.s4tp-p .mid{position:relative;z-index:1;padding:0 22px;text-align:center;color:#fff}
+.s4tp-p .k{display:block;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3d77a}
+.s4tp-p h2{margin:8px 0 6px;font:400 56px/.95 'Bebas Neue','Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;color:#f7e08e;text-shadow:0 0 28px rgba(243,215,122,.5),0 4px 18px rgba(0,0,0,.8);animation:s4tpPop .6s cubic-bezier(.2,1.5,.4,1) both}
+.s4tp-p p{margin:0 auto;max-width:300px;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#edece5;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.s4tp-p small{display:block;margin-top:22px;font:600 12px/1 Inter,system-ui,sans-serif;color:#c9cfcd;letter-spacing:.08em}
+@keyframes s4tpIn{from{opacity:0}to{opacity:1}}
+@keyframes s4tpPop{0%{opacity:0;transform:scale(1.6)}60%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
+@keyframes s4tpZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.s4tp-d,.s4tp-p,.s4tp-p .bg,.s4tp-p h2{animation:none!important}}
