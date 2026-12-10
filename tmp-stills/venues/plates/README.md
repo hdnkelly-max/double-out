@@ -5,7 +5,7 @@ Six 9:16 match plates, one per tier (doc 30, Experience doc 155). Same camera an
 |---|---|---|---|
 | 1 | tier1_rsa.webp | RSA club hall: lino, honours boards, trestles, bar hatch | Voltmere Electrical |
 | 2 | tier2_theatre.webp | grand civic theatre: parquet, plaster ceiling, gallery, proscenium and red curtain | Northline Darts, Vanewright, event name REGIONAL SUPER LEAGUE |
-| 3 | tier3_dpnz.webp | conference stage: black drape, truss, LED side screens, dark house | DPNZ Protour (fictional league), Tungsten Works, Northline Darts, Ridgeback Tools |
+| 3 | tier3_dpnz.webp | conference stage (v2 11 Dec: wider stage, about 150 phone-holding audience): black drape, truss, LED side screens, dark house | DPNZ Protour (fictional league), Tungsten Works, Northline Darts, Ridgeback Tools |
 | 4 | tier4_tasman.webp | arena walk-on lane: invented green and gold flags, pyro, 300+ crowd | Tidewater Freight, Parallel Sportswear, Oxbow Darts, Tarnwick Boards, TRANS-TASMAN TOUR |
 | 5 | tier5_arena.webp | televised Pro Tour arena: two-level grandstand, curved LED wall, camera jib | Skerry Darts, Corvane Cases, Lanyard Marine, PRO TOUR |
 | 6 | tier6_palace.webp | Alexandra Palace style: vaulted hall, tiered crowd of about 2000, pyro, LED ring | Crown Precision (title board and rail boards) |
@@ -22,3 +22,8 @@ Superseded: `superseded/t2_regional_v1.webp` (read as the RSA hall with a curtai
 - Not tested with the real Tripo player in frame. Check feet and shadow against the empty floor, and the red oche line position, before wiring.
 - All text on the boards is baked art. Brand names are unsearched placeholders (doc 31). If a name changes the plate needs a repaint or a board overlay.
 - The tier 4 flags are invented (gold fern-like emblem on green). Do not swap in real national flags.
+
+
+## 11 Dec update
+- tier3_dpnz.webp redrawn (v2). ChatGPT 9.3 SHIP, up from 8.6. Old one in superseded/t3_dpnz_v1.webp. Optional note: brighten a few phone screens.
+- Engine eng-vlit 61880370 (?vlit=1) check on tiers 3 and 6: plates load, floor stays clear, lights per tier apply. See doc 30 for the player check.
