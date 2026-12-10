@@ -79,3 +79,9 @@ Files: `sponsor_sheet_v4.png` (all 15), `sheet_new5.png`, `marks_small_new5.png`
 Oxbow 9.2 SHIP, Skerry 9.0 SHIP, Corvane 8.4 SHIP, Tarnwick 8.2 FIX, Larkhill 7.6 FIX. Visual resemblance to real dart brands: low for all except Tarnwick (moderate to Target and Bull's through bullseye imagery) and Larkhill (mild Harrows through arrow and naming). Not trademark clearance.
 Fixes applied exactly as asked, not re-rated: Oxbow centre bar lightened; Tarnwick ring cut to eight thick segments with the inner ring dropped (also removes the clash with Kauri's rings); Skerry bottom strokes thickened; Corvane briefcase replaced by a rounded wallet; Larkhill arrow replaced by an angular L, which also ends the Northline clash.
 Open: Tarnwick still carries a board-ring idea, so keep it off any surface that shows a real board. The fifteen names are unsearched.
+
+## Update 11 Dec 03:10: reversed Tidewater lockup, board checks
+- Reversed Tidewater Freight drawn: sand bars and wordmark on navy `#10384F`, wave line light ocean `#5E9EC4`. Files `svg/brand_freight_rev.svg` and `svg/mark_freight_rev.svg`, preview `tidewater_reversed.png`. Use it on any dark board.
+- Bug fixed in the normal Tidewater lockup: the wave line was sand on a sand ground, so it never showed. It is now `#5E9EC4` in `gen.py` and both SVGs.
+- Boards on the venue plates: Voltmere (tier 1), Northline and Vanewright (2), Tungsten, Northline, Ridgeback (3), Tidewater, Parallel, Oxbow, Tarnwick (4), Skerry, Corvane, Lanyard (5), Crown (6). All drawn by ChatGPT into the plates from the brand colours, text legible at 390 px. See doc 30 update.
+- The Club plate and Pro Tour crowd items from the earlier list are the tier 1 and tier 5 plates in doc 30, now done.

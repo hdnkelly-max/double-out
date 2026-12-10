@@ -26,7 +26,7 @@ def mark(slug,c1,c2):
     'brew':f'<circle cx="32" cy="32" r="27" fill="{c1}"/><circle cx="32" cy="32" r="19" fill="none" stroke="{c2}" stroke-width="3"/><circle cx="32" cy="32" r="11" fill="none" stroke="{c2}" stroke-width="3"/><circle cx="32" cy="32" r="3.5" fill="{c2}"/>',
     'electric':f'<circle cx="32" cy="32" r="27" fill="none" stroke="{c1}" stroke-width="5"/><path d="M36 10 L20 36 H31 L27 54 L44 27 H33 Z" fill="{c1}"/>',
     'tools':f'<path d="M4 54 L24 16 L34 34 L42 22 L60 54 Z" fill="{c1}"/><path d="M24 16 L30 27 L24 32 L18 27 Z" fill="{c2}"/>',
-    'freight':f'<rect x="6" y="14" width="52" height="10" fill="{c1}"/><rect x="6" y="27" width="52" height="10" fill="{c1}" opacity=".75"/><rect x="6" y="40" width="52" height="8" fill="{c1}" opacity=".5"/><path d="M6 58 Q19 52 32 58 T58 58" fill="none" stroke="{c2}" stroke-width="3.5"/>',
+    'freight':f'<rect x="6" y="14" width="52" height="10" fill="{c1}"/><rect x="6" y="27" width="52" height="10" fill="{c1}" opacity=".75"/><rect x="6" y="40" width="52" height="8" fill="{c1}" opacity=".5"/><path d="M6 58 Q19 52 32 58 T58 58" fill="none" stroke="#5E9EC4" stroke-width="3.5"/>',
     'apparel':f'<circle cx="32" cy="32" r="26" fill="{c1}"/><path d="M32 6 Q50 32 32 58" fill="none" stroke="{c2}" stroke-width="4"/><path d="M6 32 H58" stroke="{c2}" stroke-width="3"/>',
     'precision':f'<path d="M8 46 L8 20 L22 32 L32 12 L42 32 L56 20 L56 46 Z" fill="{c1}"/><rect x="8" y="50" width="48" height="6" fill="{c2}"/>',
     'marine':f'<path d="M32 6 V50" stroke="{c1}" stroke-width="5"/><path d="M32 10 L54 42 H32 Z" fill="{c1}"/><path d="M32 18 L16 42 H32 Z" fill="{c2}"/><path d="M8 54 Q20 48 32 54 T56 54" fill="none" stroke="{c1}" stroke-width="3.5"/>',

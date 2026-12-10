@@ -56,3 +56,10 @@ Total: about 12 to 15 h of art. These are my estimates, not measured.
 - No new plates drawn. This is a spec from captures.
 - The player in these captures is the old toy figure, not the Tripo Hayden, so these shots cannot judge character-to-room fit.
 - Not yet through ChatGPT.
+
+## Update 11 Dec 03:10: plates built (TOPS 0 order 02:52)
+All six plates are drawn: tier 1 RSA hall, tier 2 civic theatre, tier 3 DPNZ stage, tier 4 Trans-Tasman lane, tier 5 televised Pro Tour arena (crowd added), tier 6 Palace. Files, room descriptions, sponsor boards and checks in `venues/plates/README.md`. 
+- ChatGPT ladder score 8.6 on the first pass (tier 2 too close to tier 1, tier 5 dipped below tier 4), both redrawn, second pass 9.1 with the 390 px phone crop: tiers 9.2, 9.0, 8.6, 9.1, 9.3, 9.4. Tier 3 is the weakest (audience size and stage width), non-blocking.
+- The light ladder in the spec (warm and dark at the pub, brighter every step) did not hold: measured upper-55% luminance is 104, 55, 47, 63, 51, 71. ChatGPT says keep it: only the RSA hall is a daylight-style room, the rest are lit stage venues, and prestige comes from production and spectacle. Spec rule changed to: temperature cools every step, brightness does not have to rise.
+- Not yet checked with the real 3D player in frame (feet, shadow, oche line). Engine or Experience should run that before wiring.
+- Hub strip, light recipe for the thrower and sponsor board overlays are still open.
