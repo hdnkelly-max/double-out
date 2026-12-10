@@ -326,3 +326,7 @@ html.s4scene #rbApp .s4hh-trp .tg{left:-4px!important;top:48px!important}
 html.s4scene #rbApp .s4hh-cards .tg{left:50%!important;right:auto!important;top:-24px!important;transform:translateX(-50%)!important}
 html.s4scene #rbApp .s4hh-trp .tg{left:0!important;transform:none!important}
 html.s4scene #rbApp .s4hh-trp .tg{margin-left:12px}
+/* hub P2: warm light falloff + vignette so the room has depth; heading clear of the character on short phones */
+html.s4scene #rbApp .s4hh-room::after{content:none!important}
+html.s4scene #rbApp .s4hh-stage::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;background:radial-gradient(38% 34% at 62% 22%,rgba(255,190,100,.16),transparent 70%),radial-gradient(95% 85% at 50% 42%,transparent 58%,rgba(6,7,9,.5) 100%),linear-gradient(to top,rgba(8,9,11,.6),transparent 30%)}
+@media (max-height:700px){html.s4scene #rbApp .s4hh-tn{bottom:84px}html.s4scene #rbApp .s4hh-tn .hd b{font-size:26px}}
