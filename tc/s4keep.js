@@ -7,6 +7,7 @@
   /* OFF BY DEFAULT (Producer 10 Dec): the live phone stays exactly as it is until this is turned on. ?s4keep=1 (or localStorage tops_s4_keep=1, or window.TOPS_S4KEEP_ON) turns it on, ?s4keep=0 turns it off again. */
   const ON = (() => { try { const q = new URLSearchParams(location.search).get('s4keep'); if (q === '1' || q === '0') localStorage.setItem('tops_s4_keep', q); return window.TOPS_S4KEEP_ON === true || localStorage.getItem('tops_s4_keep') === '1'; } catch (e) { return window.TOPS_S4KEEP_ON === true; } })();
   if (!ON) return;
+  try { document.documentElement.classList.add('s4keep-on'); } catch (e) {}
   const $ = (id) => document.getElementById(id);
   const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && (save.uid || (save.cloudUser && save.cloudUser.id))); } catch (e) { return false; } };
   const SN = () => window.TOPS_SAVENUDGE;   /* Career's model (tc/s4savenudge.js, spec 141): 3, +3, +10 matches then stop, max 3 cards */
