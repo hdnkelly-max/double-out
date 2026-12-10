@@ -153,7 +153,7 @@
   const SEG = ORDER;   /* the game's one board: engine.js ORDER and R (scoring, 3D board, this replay all read them) */
   const REC = { leg: null, darts: [] }, COST = { n: 0, ms: 0, max: 0 };
   // the board in board mm (x right, y down), standard ring radii; the same geometry scores the dart back to its label (tests)
-  function scoreAt(x, y) { const l = (window.scoreAt || (() => ({ label: 'MISS' })))(x, y).label; return /^\d+$/.test(l) ? 'S' + l : l; }   /* the engine's own scoreAt, same labels as before */
+  function scoreAt(x, y) { const l = (window.scoreAt || (() => ({ label: 'MISS' })))(x, y).label; return /^\d+$/.test(l) && l !== '25' ? 'S' + l : l; }   /* singles are 'S20' as before; the outer bull stays '25', the label the game records */   /* the engine's own scoreAt, same labels as before */
   function board(c, cx, cy, k) { // k px per mm; (cx, cy) = screen px of the board centre
     const seg = (r0, r1, i, col) => { const a0 = (i * 18 - 9 - 90) * Math.PI / 180, a1 = a0 + 18 * Math.PI / 180; c.beginPath(); c.arc(cx, cy, r1 * k, a0, a1); c.arc(cx, cy, r0 * k, a1, a0, true); c.closePath(); c.fillStyle = col; c.fill(); };
     c.fillStyle = '#111214'; c.beginPath(); c.arc(cx, cy, 226 * k, 0, 7); c.fill();
