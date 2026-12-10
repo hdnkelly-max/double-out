@@ -31,6 +31,7 @@
 #bustCue.miss .bi{display:none}
 @keyframes bcIn{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:none}}
 @keyframes bcOut{0%{opacity:1}100%{opacity:0}}
+body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.out .bc{animation:none}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const first = n => String(n || '').trim().split(/\s+/)[0] || 'He';
@@ -60,12 +61,12 @@
   }
   function show(kind, html) {
     const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
-    e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false;
+    e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
     const ms = kind === 'miss' ? MISS_MS : BUST_MS;
     tm2 = setTimeout(() => { e.classList.add('out'); }, ms - 160);
-    tm = setTimeout(() => { e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
+    tm = setTimeout(() => { document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
   }
-  function hide() { if (!el) return; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
+  function hide() { document.body.classList.remove('bustcue-on'); if (!el) return; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
   const nice = l => l === 'BULL' ? 'Bull' : String(l);
   /* why the visit ended: same sums as the game's own visitReceipt */
   function why() {
