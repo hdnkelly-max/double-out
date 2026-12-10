@@ -104,6 +104,8 @@
     if (up && !_ph) { _ph = D.request({ id: 'promo' + (++_seq), kind: 'promotion' }); } else if (!up && _ph) { _ph.end(); _ph = null; } } catch (e) {} };
   const _promoWatch = () => { _promoTick(); if (_pw) return; _pw = setInterval(_promoTick, 100); };
   function show(from, v, _try) {
+    /* loop flag (?bench=1): a non-milestone level leads in with a 2.4 s medium plate (tc/s4mom.js), then this screen runs as normal. _try is only undefined on the first call from check(). */
+    if (_try == null && window.TOPS_MOM && TOPS_MOM.lead) { try { if (TOPS_MOM.lead(from, v, () => show(from, v, 1))) return; } catch (e) {} }
     const D = window.TOPS_RWDIR;
     if (D && D.live()) {
       _promoWatch();
