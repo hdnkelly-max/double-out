@@ -17,6 +17,8 @@
 #bsPay.t100 i{background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(233,228,216,.18) 100%);animation:bpf .42s ease-out}
 #bsPay.t140 i{background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(232,56,44,.26) 100%);animation:bpf .55s ease-out}
 #bsPay.t140 .bp-ring{animation:bpr .55s ease-out}
+@keyframes bpp{0%{transform:scale(1)}45%{transform:scale(var(--bpk,1.12))}100%{transform:scale(1)}}
+.bp-punch{animation:bpp .16s ease-out;transform-origin:50% 60%}
 @keyframes bpf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 @keyframes bpr{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(1.5)}}`;
   /* ChatGPT P1 (11 Dec): only the local human's visits celebrate, never an AI or partner turn */
@@ -25,7 +27,12 @@
   function ensure() { if (el) return el; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'bsPay'; el.setAttribute('aria-hidden', 'true'); el.hidden = true; el.innerHTML = '<i></i><b class="bp-ring"></b>'; document.body.appendChild(el); return el; }
   function fire(kind) { if (!on()) return false; const e = ensure(); clearTimeout(tm); e.hidden = false; e.className = ''; void e.offsetWidth; e.className = kind;
-    tm = setTimeout(() => { e.hidden = true; e.className = ''; }, 900); return true; }
+    punch(kind); tm = setTimeout(() => { e.hidden = true; e.className = ''; }, 900); return true; }
+  /* ChatGPT (11 Dec, 9/10): a 160 ms scale punch on the dock score of the player who scored; the real number is already on screen (no count-up, no delay).
+     Transform only, so no layout. 100 to 139 punches 1.10, 140 to 179 punches 1.16. */
+  let pt = 0, pe = null;
+  function punch(kind) { try { const who = (typeof S !== 'undefined' && S) ? S.cur : 0; const n = document.getElementById('score' + who); if (!n) return; clearTimeout(pt); if (pe) pe.classList.remove('bp-punch'); pe = n;
+      n.style.setProperty('--bpk', kind === 't140' ? '1.16' : '1.10'); n.classList.remove('bp-punch'); void n.offsetWidth; n.classList.add('bp-punch'); pt = setTimeout(() => { n.classList.remove('bp-punch'); }, 220); } catch (e) {} }
   window.TOPS_BSP = { fire, on, kindOf: (txt, sub) => { const s = String(txt); if (/^\d+$/.test(s)) { const n = +s; return n >= 180 ? null : n >= 140 ? 't140' : n >= 100 ? 't100' : null; } return null; } };
   try { const _f = window.flash || (typeof flash === 'function' ? flash : null); if (!_f) return;
     const wrapped = function (txt, cls, sub) { const r = _f.apply(this, arguments); try { const k = TOPS_BSP.kindOf(txt, sub); if (k && mine()) fire(k); } catch (e) {} return r; };

@@ -12,12 +12,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     o.on = TOPS_BSP.on(); o.kinds = ['60', '100', '139', '140', '179', '180', 'Bust', 'T20'].map(t => [t, TOPS_BSP.kindOf(t)]);
     flash('180', 'gold', null); o.s180 = st(); flash('45', '', null); o.s45 = st(); flash('100', '', null); o.s100 = st(); flash('140', '', null); o.s140 = st(); o.ptr = getComputedStyle(document.getElementById('bsPay') || document.body).pointerEvents;
     o.callout = document.getElementById('callout').className; await w(1100); o.after = st(); o.hidden = document.getElementById('bsPay') ? document.getElementById('bsPay').hidden : null; o.nKids = document.getElementById('bsPay') ? document.getElementById('bsPay').children.length : 0;
+    S.cur = 0; const sc = document.getElementById('score0'); flash('140', '', null); o.punch = !!sc && sc.classList.contains('bp-punch'); o.k140 = sc && sc.style.getPropertyValue('--bpk'); o.txt = sc && sc.textContent; await w(300); o.punchGone = !sc.classList.contains('bp-punch'); flash('45', '', null); o.no45 = !sc.classList.contains('bp-punch'); await w(1000);
     S.p[S.cur].ai = true; flash('140', '', null); o.ai = st(); S.p[S.cur].ai = false; await w(1000); S.mateTurn = true; flash('140', '', null); o.mate = st(); S.mateTurn = false; await w(1000);
     flash('100', '', null); flash('140', '', null); flash('100', '', null); o.kids = document.querySelectorAll('#bsPay').length; await w(1100); o.stale = st();
     return o; });
   const on = await run('?s3=1&s4=1&bsp=1', probe);
   if (!on.on) f.push('flag on but TOPS_BSP.on() false'); if (on.s45) f.push('a 45 got a payoff ' + on.s45); if (on.s100 !== 't100') f.push('100 -> ' + on.s100); if (on.s140 !== 't140') f.push('140 -> ' + on.s140); if (on.s180) f.push('180 belongs to s4max, got ' + on.s180);
   if (JSON.stringify(on.kinds) !== JSON.stringify([['60', null], ['100', 't100'], ['139', 't100'], ['140', 't140'], ['179', 't140'], ['180', null], ['Bust', null], ['T20', null]])) f.push('kinds ' + JSON.stringify(on.kinds));
+  if (!on.punch || on.k140 !== '1.16' || !on.punchGone || !on.no45) f.push('score punch ' + JSON.stringify([on.punch, on.k140, on.punchGone, on.no45]));
   if (on.ai || on.mate) f.push('AI or partner turn celebrated ' + on.ai + ' ' + on.mate); if (on.kids !== 1 || on.stale) f.push('rapid callouts stacked or left a stale overlay ' + on.kids + ' ' + on.stale);
   if (on.ptr !== 'none') f.push('payoff layer takes pointer events: ' + on.ptr); if (on.after || on.hidden !== true) f.push('payoff not removed after 1.1 s ' + on.after); if (!/show/.test(on.callout)) f.push('the callout itself stopped showing: ' + on.callout);
   if (on.errs.length) f.push('page errors ' + on.errs.slice(0, 2));
@@ -26,5 +28,5 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   const rm = await (async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const p = await ctx.newPage(); await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); } catch (e) {} }); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     await p.goto('file://' + path.join(dir, 'index.html') + '?s3=1&s4=1&bsp=1'); await p.waitForFunction(() => window.TOPS_BSP && typeof flash === 'function', null, { timeout: 180000 }); const r = await p.evaluate(() => ({ on: TOPS_BSP.on() })); await ctx.close(); return r; })();
   if (rm.on) f.push('reduced motion: payoff must be off');
-  console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-bigpay (tiers 100 and 140, none for 180 (s4max owns it), no pointer events, removed after 0.9 s, off without the flag and under reduced motion, callout unchanged)'); await b.close(); process.exit(f.length ? 1 : 0);
+  console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-bigpay (tiers 100 and 140, none for 180 (s4max owns it), a 160 ms score punch on 100+, no pointer events, removed after 0.9 s, off without the flag and under reduced motion, callout unchanged)'); await b.close(); process.exit(f.length ? 1 : 0);
 })();
