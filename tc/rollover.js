@@ -84,6 +84,8 @@
   // one at a time: sign-in, conflicts, coming back
   const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
   const STALE = { stale: true };
+  /* ?authguard=1: a cloud read that never answers must not hold the serial queue; it fails after 15 s and the normal retry runs it again. Guard off: the read is untouched. */
+  const agRead = p => (typeof AUTHG !== 'undefined' && AUTHG.on) ? Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('read timeout')), 15000))]) : p;
   // what the player's career is, without the bookkeeping fields (telemetry, versions)
   const canon = v => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   // key order doesn't matter (Postgres jsonb reorders keys), and the bookkeeping fields don't count
@@ -264,7 +266,7 @@
 
   // ---------- saving ----------
   const _persist = persist;
-  persist = function () { if ((st.ready || NET.pullLate) && !st.stopped) { save.unsent = true; st.edits++; } return _persist.apply(this, arguments); };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
+  persist = function () { if ((st.ready || NET.pullLate || NET.offline) && !st.stopped) { save.unsent = true; st.edits++; } return _persist.apply(this, arguments); };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
   function push() {
     if (st.inflight) { st.again = true; return st.inflight; }
     if (st.behind) return Promise.resolve({ ok: false, err: 'server behind' });   // [save-v2] cloud writes are blocked until the server catches up
@@ -337,7 +339,8 @@
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
     // 1
-    let row; try { const { data, error } = await sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
+    let row; try { const { data, error } = await agRead(sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
+    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // a late read (guard on) never swaps the save under a match: it asks again in 15 s
     if (row) {
       const v = judge(row, uid);   // [save-v2] a server copy older than this device's confirmed save (saved or unsent), malformed, or the same sv with other data
       if (v.behind) {
@@ -370,7 +373,7 @@
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if (NET.pullLate) return; /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -390,8 +393,10 @@
       if (gen !== st.gen || bootStale()) return;
       if (r.ok && r.how !== 'behind' && r.how !== 'rebased' && st.behind) { leaveBehind('recovered'); if (save.unsent) pushLater(); }   // every check passed: the state ends here, in the same step that sets ready
       if (!r.ok) { showFail(r.why); if (!r.fatal) st.retryT = setTimeout(() => { if (NET.user && NET.user.id === user.id && gen === st.gen) netSignedIn(user); }, 15000); return; }
-      st.ready = true; st.why = null; save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
-      showTitle(); notice();
+      const wasLate = !!NET.pullLate;   // captured first: agOnline clears it, and the screen guard below needs the late state
+      st.ready = true; st.why = null; if (wasLate && typeof agOnline === 'function') { try { agOnline(); } catch (e) {} }   // a late read that this retry finished: clear the offline note now (the guard's own wait exits when a newer sign-in bumps the generation)
+      save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
+      if (!(wasLate && NET.playerOn && NET.playerOn())) showTitle(); notice();   // a late read does not move a player who is already in the hub or a match
       /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
       try { let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {} const gk = 'tops_s4_guestnote:' + user.id;
         if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { window.__s4NotePending = 1;   /* one overlay at a time: the 'New look' card (rb/s3.js) waits while this is pending or up, and this waits while that card is up */
