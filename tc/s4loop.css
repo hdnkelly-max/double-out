@@ -335,3 +335,4 @@ html.s4scene #rbApp .s4hh-stage::after{content:"";position:absolute;left:0;top:0
 #s4bench .s4b-fx{margin:10px 16px 0;font:500 13px/1.35 'Inter',sans-serif;color:#d8d3c8;text-align:center}
 @media (max-height:700px){#s4bench .s4b-cap{display:none}#s4bench .s4b-fx{margin-top:6px;font-size:12px}}
 @media (max-height:700px){html.s4scene #rbApp .s4hh-trp .tg{top:36px!important}}
+html.s4scene #rbApp .s4hh-mk .tg{translate:var(--tgx,0px) 0}
