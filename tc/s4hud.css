@@ -78,7 +78,7 @@ html.hud2 body.s4m #s4bug .bhint b.db{background:var(--hred);color:#fff}
 html.hud2 body.s4m #s4bug .bhint b.a{background:transparent;color:#d6d8dd;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 html.hud2 body.s4m #s4bug .bhint b.a.db{box-shadow:inset 0 0 0 1px var(--hred);color:#ff8a90;background:transparent}
 html.hud2 body.s4m #s4bug .bhint .hlt{pointer-events:auto;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.hud2 body.s4m #s4bug .bhint .hlt::before{content:'';position:absolute;left:-14px;right:-8px;top:-8px;bottom:-9px}
+html.hud2 body.s4m #s4bug .bhint .hlt::before{content:'';position:absolute;left:-14px;right:-8px;top:-18px;bottom:-9px}
 html.hud2 body.s4m #s4bug .bhint .hlt .hk{color:var(--hmut)}
 /* the other trims fold into one: only the Worlds trim (L6) keeps gold */
 html.hud2 body.s4m #s4bug.s4bug.L2,html.hud2 body.s4m #s4bug.s4bug.L3,html.hud2 body.s4m #s4bug.s4bug.L4,html.hud2 body.s4m #s4bug.s4bug.L5{--bg:var(--hbg)}
