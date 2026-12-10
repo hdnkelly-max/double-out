@@ -1,0 +1,39 @@
+// cold-start trace: what keeps S.busy true after a match starts, under CPU 4x. Test only. usage: node tests/s4-busy-profile.js [dir]
+const path = require('path'), http = require('http'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css' };
+(async () => {
+  const srv = http.createServer((q, s) => { const fp = path.join(dir, decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0])); fs.readFile(fp, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': T[path.extname(fp)] || 'application/octet-stream' }); s.end(d); }); }); await new Promise(r => srv.listen(0, r)); const port = srv.address().port;
+  const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] });
+  const open = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} }); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
+    await p.goto(`http://127.0.0.1:${port}/index.html${qs}`, { timeout: 240000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1000);
+    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 0; persist(); $('login').hidden = true; playNext(); });
+    await p.waitForFunction(() => typeof S !== 'undefined' && S && S.p && document.getElementById('pullPad'), null, { timeout: 120000 }); return { ctx, p, errs }; };
+  const closeIntro = async p => { await p.waitForFunction(() => document.getElementById('s4Intro'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500); await p.evaluate(() => { const e = document.getElementById('s4Intro'); if (e) { window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); } }); await p.waitForFunction(() => !document.getElementById('s4Intro'), null, { timeout: 8000 }).catch(() => f.push('intro did not close')); await p.waitForFunction(() => S && !S.busy && S.bull !== undefined, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500); };
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage();
+  await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
+  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, rt => rt.abort());
+  await p.goto(`http://127.0.0.1:${port}/index.html?s3=1&s4=1${process.env.QS||""}`, { timeout: 240000 });
+  await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1000);
+  const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
+  await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 0; persist(); $('login').hidden = true; });
+  await p.evaluate(() => { const L = window.__L = []; const t0 = performance.now(); window.__t0 = t0; const lab = document.getElementById('paLabel'); let lastLab = '', lastBusy = null, lastIntro = null, lastBull = null; const tick = () => { const n = Math.round(performance.now() - t0); const l = lab.textContent, bz = typeof S !== 'undefined' && S ? !!S.busy : null, it = !!document.getElementById('s4Intro'); if (l !== lastLab || bz !== lastBusy || it !== lastIntro) { L.push([n, l, bz, it, typeof S !== 'undefined' && S && S.bull ? 'bull' : '']); lastLab = l; lastBusy = bz; lastIntro = it; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await p.evaluate(() => { const o = window.portraitImg; window.__pi = []; window.portraitImg = function () { const t = performance.now(); try { return o.apply(this, arguments); } finally { window.__pi.push([Math.round(t - window.__t0), Math.round(performance.now() - t)]); } }; });await cdp.send('Profiler.start'); await p.evaluate(() => { window.__t1 = performance.now(); playNext(); });
+  await p.waitForFunction(() => document.getElementById('s4Intro'), null, { timeout: 120000 }).catch(() => {});
+  await p.waitForTimeout(1500); await p.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); });
+  await p.evaluate(() => { window.__tIntroClose = Math.round(performance.now() - window.__t0); });
+  await p.waitForFunction(() => S && !S.busy && !document.getElementById('s4Intro'), null, { timeout: 120000 }).catch(() => {}); await p.waitForTimeout(800);
+  const { profile } = await cdp.send('Profiler.stop');
+  const tl = await p.evaluate(() => ({ L: window.__L, t1: Math.round(window.__t1 - window.__t0), close: window.__tIntroClose }));
+  console.log('TIMELINE (ms since t0; label; busy; introCard; bull)'); tl.L.forEach(r => console.log(JSON.stringify(r))); console.log('playNext at', tl.t1, 'intro close tap at', tl.close);
+  // busy window = first time busy turns true until the last time it turns false, in page time; profile time starts at t1 (playNext)
+  const bs = tl.L.find(r => r[2] === true), be = tl.L.find(r => r[2] === false && bs && r[0] > bs[0]); const w0 = bs ? bs[0] - tl.t1 : 0, w1 = be ? be[0] - tl.t1 : 1e9; console.log('PORTRAITS [start ms, cost ms]', JSON.stringify(await p.evaluate(() => window.__pi))); console.log('RESULT', process.env.QS||'(off)', 'busy ms', be && bs ? be[0] - bs[0] : '?', 'warmed', await p.evaluate(() => [window.TOPS_COLDWARM, window.TOPS_COLDWARM_N, window.TOPS_COLDWARM_RAN, window.TOPS_COLDWARM_ERR, typeof TOPS_S4INTRO])); console.log('BUSY WINDOW', bs && bs[0], '->', be && be[0], 'ms =', be && bs ? be[0] - bs[0] : '?', 'ms (page time, CPU 4x)');
+  const nodes = new Map(profile.nodes.map(n => [n.id, n])); const parent = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => parent.set(c, n.id)));
+  const key = n => { const cf = n.callFrame; return (cf.functionName || '(anon)') + ' ' + (cf.url || '').split('/').pop().replace(/\?.*/, '') + ':' + cf.lineNumber; };
+  const selfT = {}, incT = {}; let t = 0; const dt = profile.timeDeltas; let tot = 0;
+  profile.samples.forEach((id, i) => { t += (dt[i] || 0) / 1000; if (t < w0 || t > w1) return; const d = (dt[i] || 0) / 1000; tot += d; const n = nodes.get(id); selfT[key(n)] = (selfT[key(n)] || 0) + d; const seen = new Set(); for (let c = id; c != null; c = parent.get(c)) { const k = key(nodes.get(c)); if (!seen.has(k)) { seen.add(k); incT[k] = (incT[k] || 0) + d; } } });
+  const top = (o, n) => Object.entries(o).sort((a, c) => c[1] - a[1]).slice(0, n);
+  console.log('IN BUSY WINDOW: sampled', tot.toFixed(0), 'ms'); console.log('TOP SELF (ms)'); top(selfT, 18).forEach(([k, v]) => console.log(v.toFixed(0).padStart(7), k));
+  console.log('TOP INCLUSIVE (ms, includes callees)'); top(incT, 30).forEach(([k, v]) => console.log(v.toFixed(0).padStart(7), k));
+  await b.close(); srv.close();
+})();
