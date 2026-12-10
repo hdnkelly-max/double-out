@@ -515,3 +515,12 @@ html.s4scene #s4deb.s4lost .s4d-wf img{filter:blur(.3px) brightness(.8) saturate
 html.s4scene #s4deb.s4lost .s4d-bt:has(.s4d-pr){grid-template-columns:1.15fr 1fr}
 html.s4scene #s4deb.s4lost .s4d-wf{height:auto;aspect-ratio:520/548;-webkit-mask-image:linear-gradient(#000 52%,transparent 97%);mask-image:linear-gradient(#000 52%,transparent 97%)}
 @media (max-height:700px){html.s4scene #s4deb.s4lost .s4d-wf{width:80px}}
+/* debrief pass 2 (ChatGPT): legend names the red wedge, no generic avatar, short phones keep Details clear of the buttons */
+#s4deb .s4d-lg i.d{width:12px;height:5px;border-radius:2px;background:var(--tk-red);margin-left:8px}
+html.s4scene #s4deb .s4d-oa.sil{display:none}
+@media (max-height:700px){html.s4scene #s4deb:not(.s4lost) .s4d-wf{width:80px;height:114px}}
+#s4deb .s4d-hero svg{width:92%;margin:40px auto 0}
+@media (max-height:700px){#s4deb .s4d-hero svg{width:88%;margin-top:34px}}
+html.s4scene #s4deb .s4d-hero>svg{max-width:82%}
+@media (max-height:700px){html.s4scene #s4deb .s4d-hero>svg{max-width:88%}html.s4scene #s4deb .s4d-hero>.s4d-in+svg{max-height:226px}}
+html.s4scene #s4deb .s4d-lg{bottom:-12px}
