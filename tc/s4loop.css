@@ -468,3 +468,7 @@ html.s4scene #rbApp .s4sc-ch>p{display:none}
 html.s4scene #rbApp .s4hh-bench .tg{left:auto;right:40px;text-align:right}
 @media (max-height:700px){html.s4scene #rbApp .s4hh-bench .tg{left:40px;right:auto;text-align:left}}
 @media (max-width:380px){html.s4scene #rbApp .s4sc-fx{padding:10px 12px;gap:8px}html.s4scene #rbApp .s4sc-fx .l>b{font-size:19px}html.s4scene #rbApp .s4sc-fx .r{gap:10px}html.s4scene #rbApp .s4sc-fx .r b{font-size:21px}}
+/* fist-pump waist crop (Director doc 29): smaller so the pose reads, toned to the room */
+html.s4scene #s4deb .s4d-wf{width:132px;height:176px}
+html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.78) saturate(.7) sepia(.1) hue-rotate(-8deg) contrast(1.06)}
+@media (max-height:700px){html.s4scene #s4deb .s4d-wf{width:96px;height:128px}}
