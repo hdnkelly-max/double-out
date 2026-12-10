@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796931137975";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796940615110";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -14245,14 +14245,14 @@ function mpBoardRender(){try{chatSync();}catch(e){}const el=$('mpBoard');if(!el)
 
 // ===== MP: multiplayer as its own mode (pros, lobby, invite links, records, rematch) =====
 const PROS=[
- {id:'jet',n:'Luke Lidl-er',k:'The Nook',sc:9,fi:4,cmp:6,rhy:5,line:'Fearless on the 20s. Doubles come and go.',look:{skin:'#f1c9a5',hair:'#2a1d14',hairStyle:'short',shirt:'#1e5fb3',beard:0}},
- {id:'ivy',n:'Luke Humfrees',k:'Cool Han',sc:5,fi:9,cmp:6,rhy:5,line:'Steady scorer. Takes doubles out like a surgeon.',look:{skin:'#f1c9a5',hair:'#5a3a22',hairStyle:'short',shirt:'#2a7a4b',beard:1}},
- {id:'tui',n:'Gerwyn Prize',k:'The Niceman',sc:6,fi:6,cmp:9,rhy:4,line:'Ice cold under pressure. Release can drift.',look:{skin:'#d9a06f',hair:'#111111',hairStyle:'buzz',shirt:'#222831',beard:2}},
- {id:'rex',n:'Gary Henderson',k:'The Flying Scotchman',sc:6,fi:5,cmp:5,rhy:9,line:'Smoothest throw in the game. Biggest perfect window.',look:{skin:'#f1c9a5',hair:'#c9c4b8',hairStyle:'short',shirt:'#7a2d2d',beard:0}},
- {id:'shane',n:'Phil Tailor',k:'The Flower',sc:6,fi:7,cmp:7,rhy:5,line:'Sixteen-time legend energy. Nothing flashy, nothing missing.',look:{skin:'#f1c9a5',hair:'#3a2a1a',hairStyle:'short',shirt:'#c9a227',beard:0}},
- {id:'lola',n:'Peter Right',k:'Snakebait',sc:7,fi:7,cmp:3,rhy:7,line:'Hair like a parrot, nerves like jelly. Brilliant when it flows.',look:{skin:'#f1c9a5',hair:'#3fa34d',hairStyle:'short',shirt:'#6b2fa3',beard:0}},
- {id:'hemi',n:'Michael van Gherkin',k:'Mighty Pickle',sc:8,fi:6,cmp:4,rhy:6,line:'Scores in bunches, roars every treble, wobbles on match darts.',look:{skin:'#f1c9a5',hair:'#111111',hairStyle:'buzz',shirt:'#2a8a4a',beard:0}},
- {id:'ray',n:'Fallon Sherlock',k:'Queen of the Pallets',sc:4,fi:8,cmp:6,rhy:7,line:'Weak on the 20, deadly on doubles and the bull.',look:{skin:'#f1c9a5',hair:'#b5402a',hairStyle:'long',shirt:'#e9e4d8',beard:0}}];
+ {id:'jet',n:'Luke Littler',k:'The Nuke',sc:9,fi:4,cmp:6,rhy:5,line:'Fearless on the 20s. Doubles come and go.',look:{skin:'#f1c9a5',hair:'#2a1d14',hairStyle:'short',shirt:'#1e5fb3',beard:0}},
+ {id:'ivy',n:'Luke Humphries',k:'Cool Hand Luke',sc:5,fi:9,cmp:6,rhy:5,line:'Steady scorer. Takes doubles out like a surgeon.',look:{skin:'#f1c9a5',hair:'#5a3a22',hairStyle:'short',shirt:'#2a7a4b',beard:1}},
+ {id:'tui',n:'Gerwyn Price',k:'The Iceman',sc:6,fi:6,cmp:9,rhy:4,line:'Ice cold under pressure. Release can drift.',look:{skin:'#d9a06f',hair:'#111111',hairStyle:'buzz',shirt:'#222831',beard:2}},
+ {id:'rex',n:'Gary Anderson',k:'The Flying Scotsman',sc:6,fi:5,cmp:5,rhy:9,line:'Smoothest throw in the game. Biggest perfect window.',look:{skin:'#f1c9a5',hair:'#c9c4b8',hairStyle:'short',shirt:'#7a2d2d',beard:0}},
+ {id:'shane',n:'Phil Taylor',k:'The Power',sc:6,fi:7,cmp:7,rhy:5,line:'Sixteen-time legend energy. Nothing flashy, nothing missing.',look:{skin:'#f1c9a5',hair:'#3a2a1a',hairStyle:'short',shirt:'#c9a227',beard:0}},
+ {id:'lola',n:'Peter Wright',k:'Snakebite',sc:7,fi:7,cmp:3,rhy:7,line:'Hair like a parrot, nerves like jelly. Brilliant when it flows.',look:{skin:'#f1c9a5',hair:'#3fa34d',hairStyle:'short',shirt:'#6b2fa3',beard:0}},
+ {id:'hemi',n:'Michael van Gerwen',k:'Mighty Mike',sc:8,fi:6,cmp:4,rhy:6,line:'Scores in bunches, roars every treble, wobbles on match darts.',look:{skin:'#f1c9a5',hair:'#111111',hairStyle:'buzz',shirt:'#2a8a4a',beard:0}},
+ {id:'ray',n:'Fallon Sherrock',k:'Queen of the Palace',sc:4,fi:8,cmp:6,rhy:7,line:'Weak on the 20, deadly on doubles and the bull.',look:{skin:'#f1c9a5',hair:'#b5402a',hairStyle:'long',shirt:'#e9e4d8',beard:0}}];
 const MP_LEVELS=[{v:0,n:'Pub',arm:.35,tier:0},{v:1,n:'Club',arm:.6,tier:2},{v:2,n:'Pro',arm:.85,tier:6}];
 const MP_BARREL={id:'mp',n:'Match darts',base:4.6,tol:1.08,sway:.9,price:0};
 const SK_ZERO=(()=>{const z={};['spread','score','dbl','sway','win','comp','press','prize','fee','chase','fin','groove','cover','jit','xp','armGrow','t20','first','third','afterTon','setup','bigDbl','bull','behind','ahead','lastLife','floor','decay','opp','hand','reroll','perC','perD','perS','perH'].forEach(k=>z[k]=0);return z;})();
@@ -15947,7 +15947,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.71';
+window.TOPS_VER='6.72';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -33286,6 +33286,126 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
   } catch (e) {}
 })();
 </script>
+<script>/* TOPS S4 CAREER OBJECTIVE (Experience/Career, 11 Dec; backlog 17 and 48). Behind ?objective=1 (localStorage tops_objective, ?objective=0 clears it).
+   One line and a small progress bar on the post-match debrief (#s4deb, Match won and Match lost): what the next short step in the career is.
+   It only READS the save and the Circuit rules the game already has; it invents no target and writes nothing.
+     1. an event is still running (c.live): the next round and how many wins are left to the title (first trophy while you have no win yet);
+        a group stage says which game of 3; a Premier League night adds the table place from the feed
+     2. between events, Pub / Club / Regional Opens: points to the next level's promotion (c.pts[level] vs LEVELS[level].need, best-N already applied by the Circuit),
+        or the ranked events still to play when the points are there but the minimum is not; "win the EVENT" only when the Circuit's own points sum
+        (best-N included) says winning a ranked event you can pay for on this week's calendar clears it
+     3. DPNZ Tour: DPNZ_ROUTE points toward the Trans-Tasman (the Circuit's own route, with its two-event minimum)
+     4. anything else (Trans-Tasman, Tour Card, Palace, a quiet week with no ranked event): nothing is drawn. Never a made-up target.
+   objective(career, deps) is PURE (no DOM, no clock, no writes) and never throws; it returns null or
+     { kind: 'round'|'group'|'promo'|'route'|'events', text, have, need, pct (0..100), gold (promotion only), icon: 'trophy'|'up'|'dart' }.
+   Colours: green bar for progress, white text, gold only on a promotion line (icon). Text is 12px and up. Flag off: this file does nothing. */
+(function (root) {
+  'use strict';
+  const num = n => (n == null || isNaN(+n) ? 0 : +n);
+  const str = s => String(s == null ? '' : s);
+  const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const pct = (h, n) => (n > 0 ? Math.max(0, Math.min(100, Math.round(h / n * 100))) : 0);
+  const dep = (deps, k, g) => { const d = deps && deps[k]; if (d != null) return d; try { return g(); } catch (e) { return null; } };
+
+  // the Circuit's own best-N sum for one level, with one more result added (what finish() will compute)
+  function sumWith(CIR, c, L, add) {
+    const res = ((c.res && c.res[L.id]) || []).slice(); if (add != null) res.push(add);
+    return res.sort((a, b) => b - a).slice(0, (CIR.BEST_N || {})[L.id] || 99).reduce((s, x) => s + num(x), 0);
+  }
+  const rankedPlayed = (CIR, c, lvl) => (c.history || []).filter(h => h && h.level === lvl && !(CIR.eventOf(h.id) || {}).noRank).length;
+  const ranked = (CIR, c) => { let cal = []; try { cal = CIR.calendar(c) || []; } catch (e) {} return cal.filter(e => e && !e.noRank && !e.invite && (e.level == null || e.level === c.level)); };
+
+  function liveObjective(CIR, c, deps, hasWin) {
+    const lv = c.live; if (!lv || !Array.isArray(lv.rounds) || !lv.rounds.length) return null;
+    const e = CIR.eventOf(lv.id); if (!e) return null;
+    const round = lv.round | 0, total = lv.rounds.length; if (round >= total || round < 0) return null;
+    const cur = lv.rounds[round];
+    if (cur === 'G') { // S4 group stage: three games, the table decides
+      const p = lv.g ? num(lv.g.p) : 0; if (p >= 3) return null;
+      return { kind: 'group', text: 'Group stage: game ' + (p + 1) + ' of 3 at ' + str(e.n), have: p, need: 3, pct: pct(p, 3), gold: false, icon: 'dart' };
+    }
+    const knock = lv.rounds.filter(r => r !== 'G'), idx = knock.indexOf(cur); if (idx < 0) return null;
+    const left = knock.length - idx, name = (CIR.FIN_NAME || {})[cur] || str(cur);
+    let text = left === 1 ? (hasWin ? 'Final next: win it for the ' + str(e.n) + ' title' : 'Final next: win it for your first trophy')
+      : (hasWin ? plural(left, 'win', 'wins') + ' to the ' + str(e.n) + ' title' : 'First trophy: ' + plural(left, 'win', 'wins') + ' to go');
+    if (left > 1 && name && name !== 'Final') text += ' (' + name + ' next)';
+    let league = null; try { const F = dep(deps, 'feed', () => root.TOPS_S4FEED); const fx = F && F.fixtures ? F.fixtures({ circuit: c }, deps) : null; league = fx && fx.live && fx.live.stakes && fx.live.stakes.league; } catch (x) {}
+    if (league && league.pos && league.of) text = 'League night, place ' + league.pos + ' of ' + league.of + '. ' + text;
+    return { kind: 'round', text, have: idx, need: knock.length, pct: pct(idx, knock.length), gold: false, icon: 'trophy' };
+  }
+
+  function objective(career, deps) {
+    try {
+      const c = career && career.circuit; if (!c || typeof c !== 'object') return null;
+      const CIR = dep(deps, 'circuit', () => root.TOPS_CIRCUIT); if (!CIR || !CIR.LEVELS) return null;
+      const lvl = c.level | 0, L = CIR.LEVELS[lvl]; if (!L) return null;
+      const hasWin = (c.history || []).some(h => h && h.fin === 'W');
+      if (c.live) return liveObjective(CIR, c, deps, hasWin);   // an event is mid-run: that is the next step, whatever the level
+      const next = CIR.LEVELS[lvl + 1];
+      const pts = num((c.pts || {})[L.id]);
+      if (L.id === 'dpnz') {   // the Trans-Tasman route: DPNZ_ROUTE points with the two-event minimum (a semi-final or better is also needed; the card says only what is a number)
+        const need = num(CIR.DPNZ_ROUTE); if (!need || !next || !ranked(CIR, c).length) return null;
+        if (pts >= need) return null;   // the route also needs a semi-final or better and two events (circuit.js checkUp): the line never says points alone promote
+        return { kind: 'route', text: 'Trans-Tasman route: ' + plural(need - pts, 'point', 'points') + ' to go, then a semi-final', have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
+      }
+      if (!(L.id === 'pub' || L.id === 'club' || L.id === 'opens') || !next || !(num(L.need) > 0)) return null;
+      const cal = ranked(CIR, c); if (!cal.length) return null;   // nothing ranked to play this week: no target to point at
+      const need = num(L.need), minEv = num(L.minEv), played = rankedPlayed(CIR, c, lvl);
+      // a jump event (Kauri Cup, Waitakere Open, Auckland Open) promotes on a win whatever the points, once the event minimum is met (circuit.js checkUp)
+      const afford = e => { try { return num(CIR.costFor ? CIR.costFor(c, e) : CIR.cost(e)) <= num(c.bank); } catch (x) { return false; } };
+      const jump = played + 1 >= minEv ? cal.filter(e => e.jump && afford(e)).sort((a, b) => num(CIR.pointsFor(b, 'W')) - num(CIR.pointsFor(a, 'W')))[0] : null;
+      if (pts >= need && played >= minEv) return null;
+      if (jump) return { kind: 'promo', text: next.n + ' promotion: win the ' + str(jump.n).replace(/^the\s+/i, ''), have: Math.min(pts, need), need, pct: pct(pts, need), gold: true, icon: 'up' };
+      if (pts >= need) {   // the Circuit promotes inside finish(); nothing is left to chase
+        const left = minEv - played;
+        return { kind: 'events', text: next.n + ' promotion: play ' + plural(left, 'more ranked event', 'more ranked events'), have: played, need: minEv, pct: pct(played, minEv), gold: true, icon: 'up' };
+      }
+      // an event win clears it: the Circuit's own sum with the best ranked title on this week's calendar (one you can pay for) added
+      let best = null; cal.forEach(e => { let w = 0, pay = 0; try { w = num(CIR.pointsFor(e, 'W')); pay = num(CIR.costFor ? CIR.costFor(c, e) : CIR.cost(e)); } catch (x) {} if (pay <= num(c.bank) && (!best || w > best.w)) best = { e, w }; });
+      const oneWin = best && best.w > 0 && sumWith(CIR, c, L, best.w) >= need && played + 1 >= minEv;
+      const text = oneWin ? next.n + ' promotion: win the ' + str(best.e.n).replace(/^the\s+/i, '') : next.n + ' promotion: ' + plural(need - pts, 'point', 'points') + ' to go';
+      return { kind: 'promo', text, have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
+    } catch (e) { return null; }
+  }
+
+  /* ---------------- the line on the debrief (browser only) ---------------- */
+  function flagOn() {
+    try { const q = /[?&]objective=(\d)/.exec(location.search); if (q) { if (q[1] === '1') localStorage.setItem('tops_objective', '1'); else localStorage.removeItem('tops_objective'); return q[1] === '1'; } return localStorage.getItem('tops_objective') === '1'; } catch (e) { return false; }
+  }
+  const ICON = {
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M5 19l7-7 7 7"/></svg>',
+    dart: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+  const CSS = '#s4deb .s4o{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}' +
+    '#s4deb .s4o-ic{flex:0 0 28px;width:28px;height:28px;color:#fff}#s4deb .s4o-ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
+    '#s4deb .s4o.gold .s4o-ic{color:var(--tk-gold,#F2C14E)}' +
+    '#s4deb .s4o-tx{flex:1 1 auto;min-width:0}#s4deb .s4o-t{display:block;margin:0 0 6px;font:600 14px/1.2 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.04em;color:#fff}' +
+    '#s4deb .s4o-b{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}#s4deb .s4o-b i{display:block;height:100%;border-radius:4px;background:var(--tk-green,#47B881)}' +
+    '@media (max-height:700px){#s4deb .s4o{margin-bottom:6px;padding:6px 10px}#s4deb .s4o-ic{flex-basis:24px;width:24px;height:24px}#s4deb .s4o-t{margin-bottom:4px}}';
+  function draw(d) {
+    try {
+      if (!d || d.querySelector('.s4o')) return;
+      // only a finished Circuit match: the game sets S.s3res in the Circuit's after-match hook (tc/s3.js). A friend, multiplayer, local, practice or drill match never has it, so never a stale Circuit line.
+      if (typeof S === 'undefined' || !S || !S.s3res || S.practice || S.mp || S.drill) return;
+      const o = objective(typeof career === 'function' ? career() : null); if (!o) return;
+      const f = d.querySelector('.s4d-f'); if (!f) return;
+      if (!document.getElementById('s4o-css')) { const s = document.createElement('style'); s.id = 's4o-css'; s.textContent = CSS; document.head.appendChild(s); }
+      const el = document.createElement('div'); el.className = 's4o' + (o.gold ? ' gold' : ''); el.setAttribute('role', 'status'); el.dataset.kind = o.kind;
+      const t = document.createElement('span'); t.className = 's4o-t'; t.textContent = o.text;
+      el.innerHTML = '<span class="s4o-ic">' + (ICON[o.icon] || ICON.dart) + '</span><span class="s4o-tx"></span>';
+      const tx = el.querySelector('.s4o-tx'); tx.appendChild(t);
+      tx.insertAdjacentHTML('beforeend', '<span class="s4o-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + o.pct + '"><i style="width:' + o.pct + '%"></i></span>');
+      f.insertBefore(el, f.firstChild);
+    } catch (e) {}
+  }
+  const API = { objective };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_S4OBJ = API;
+  if (typeof document === 'undefined' || !flagOn()) return;
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && (n.id === 's4deb' || (n.querySelector && n.querySelector('#s4deb')))) setTimeout(() => draw(document.getElementById('s4deb')), 0); } }).observe(document.documentElement, { childList: true, subtree: true });
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
    the hub and the match screen: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one action. */
 .s4r{--r-bg:#0a0b0e;--r-card:#14161b;--r-line:rgba(255,255,255,.08);--r-ink:#f2f2f2;--r-mut:#8f929a;--r-dim:#5d6068;--r-red:#e1262d;
@@ -34924,7 +35044,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
 
   window.TOPS_S4SET5 = { offer, mmData, compareShape, promoShape, exhShape };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
 <style>/* S4 first run: the welcome for a new player, the creator's step chip (the street's styles live in tc/s4first.js, inside its shadow root) */
 .s3-wel.s4w.s4fr-wel .s3-welart{background-position:center 40%!important}
 .s3-wel.s4w.s4fr-wel h2{font-size:56px!important;margin:12px 0 14px!important}
@@ -35275,7 +35395,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
 
   window.TOPS_S4FIRST = { isNew, firstTown, card: () => card(), state: () => FR ? { b2: !!FR.b2, card: !!FR.card } : null };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.85)</script>
+</script>
 <style>#s4Keep{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,8,.55);opacity:0;transition:opacity .2s;font-family:Inter,system-ui,sans-serif}
 #s4Keep.on{opacity:1}
 #s4Keep .kc{width:min(100%,430px);box-sizing:border-box;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));padding:18px 18px 10px;border-radius:18px;background:#14161b;border:1px solid rgba(255,255,255,.12);color:#f4f4f6;transform:translateY(14px);transition:transform .22s}
