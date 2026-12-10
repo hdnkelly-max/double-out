@@ -15,6 +15,7 @@ const run=async(q)=>{const p=await b.newPage({viewport:{width:390,height:844}});
   const info=await p.evaluate(()=>{const L=TOPS_DBG.scene().children;let n=0,rim=0,blob=0,lights=0;const walk=o=>{if(o.userData&&o.userData.vlit){n++;if(o.isDirectionalLight)rim++;if(o.isMesh)blob++;}if(o.isLight)lights++;o.children.forEach(walk);};TOPS_DBG.scene().children.forEach(walk);return {n,rim,blob,lights,last:window.TOPS_VLIT_LAST||null};});
   if(out)await p.screenshot({path:path.join(out,(/vlit=1/.test(q)?'on':'off')+'_t'+t+'.png')});
   res.push(info);}
+ if(/vlit=1/.test(q)){const sum=()=>p.evaluate(()=>{let s=0,n=0;TOPS_DBG.scene().traverse(o=>{if(o.isLight){s+=o.intensity;n++;}});return {s:+s.toFixed(3),n};});await p.evaluate(()=>{beginMatch({mode:'career',tier:3,p0:'Hayden',oppName:'Kev Marsh',oppAvg:40,legs:3,start:501});});await p.waitForTimeout(2000);const a=await sum();for(let i=0;i<3;i++){await p.evaluate(()=>{beginMatch({mode:'career',tier:3,p0:'Hayden',oppName:'Kev Marsh',oppAvg:40,legs:3,start:501});});await p.waitForTimeout(1500);}const c=await sum();if(Math.abs(a.s-c.s)>0.01||a.n!==c.n)F('rebuild compounds lights '+JSON.stringify([a,c]));}
  await p.close();return res;};
 const off=await run('?x=1');off.forEach((r,t)=>{if(r.n)F('flag off: tier '+t+' has '+r.n+' vlit objects');});
 const on=await run('?vlit=1');on.forEach((r,t)=>{if(r.rim!==1)F('tier '+t+' rim count '+r.rim);if(r.blob!==2)F('tier '+t+' blob count '+r.blob);if(r.lights>40)F('tier '+t+' light count '+r.lights);});
