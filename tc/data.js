@@ -80,7 +80,7 @@ window.TC_DATA = (function () {
     ['wright', 59, 'Peter Wright', 'legends', 'epic', 'title_snakebite'],
     ['smith', 60, 'Michael Smith', 'legends', 'epic', 'title_bullyboy'],
     ['barneveld', 61, 'Raymond van Barneveld', 'legends', 'epic', 'title_barney'],
-    ['sherlock', 62, 'Fallon Sherlock', 'legends', 'epic', 'title_queen'],
+    ['sherlock', 62, 'Fallon Sherrock', 'legends', 'epic', 'title_queen'],
     ['humphries', 63, 'Luke Humphries', 'legends', 'legendary', 'cel_cool'],
     ['anderson', 64, 'Gary Anderson', 'legends', 'legendary', 'walk_saltire'],
     ['phil', 65, 'Phil', 'regulars', 'uncommon', null],
@@ -267,7 +267,7 @@ window.TC_DATA = (function () {
     { id: 'wright', name: 'Peter Wright', nick: 'Snakebite', avg: 96, card: 'wright', cos: 'title_xwright', blurb: 'Two world titles and a new hairdo every night. Do not watch the mohawk.' },
     { id: 'smith', name: 'Michael Smith', nick: 'Bully Boy', avg: 98, card: 'smith', cos: 'title_xsmith', blurb: 'Hit the greatest leg ever thrown on his way to the world title.' },
     { id: 'barneveld', name: 'Raymond van Barneveld', nick: 'Barney', avg: 94, card: 'barneveld', cos: 'title_xbarney', blurb: 'Five world titles. The crowd will be on his side, all of it.' },
-    { id: 'sherlock', name: 'Fallon Sherlock', nick: 'Queen of the Palace', avg: 88, card: 'sherlock', cos: 'title_xsherlock', blurb: 'Beat the men at the Palace. Will not be taking it easy on you.' },
+    { id: 'sherlock', name: 'Fallon Sherrock', nick: 'Queen of the Palace', avg: 88, card: 'sherlock', cos: 'title_xsherlock', blurb: 'Beat the men at the Palace. Will not be taking it easy on you.' },
     { id: 'humphries', name: 'Luke Humphries', nick: 'Cool Hand Luke', avg: 101, card: 'humphries', cos: 'title_xcool', blurb: 'World number one. Never looks rattled, never misses a big double.' },
     { id: 'anderson', name: 'Gary Anderson', nick: 'The Flying Scotsman', avg: 97, card: 'anderson', cos: 'title_xanderson', blurb: 'Two world titles and the smoothest throw in the game.' },
   ];
