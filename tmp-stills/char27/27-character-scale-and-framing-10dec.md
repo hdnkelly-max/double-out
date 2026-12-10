@@ -4,8 +4,10 @@ Branch for art: `tmp-stills-10dec-char27` (sha 14504f33), folder `tmp-stills/cha
 
 ## Answer first
 - **Hub: A (full body, room scale).** Not B.
-- **Match won: B (waist-up, cropped by the stat panel).**
-- **Debrief and lists (results detail, locker header, level-up plate): C (bust in a frame).**
+- **Match won and match lost: B (waist-up, cropped by the stat panel).**
+- **Debrief: compact waist-up beside the insight. Lists, rivals, standings, locker header: unframed head-and-shoulders bust, 40 to 48 px.**
+
+ChatGPT run on the mocks (8/10, SHIP WITH CHANGES): A 6/10 B 4/10 C 6 to 7/10 for the hub with A preferred, B 7.5/10 for match won. It agrees with A for the hub and B for match won. It overrules my C: no picture frames on functional screens, so I drop the framed bust. Its added fixes are folded in below.
 Challenge to the B-for-hub lean: the hub is a navigation room. Phone, Practice, Card Room and Trophies are hotspots on the plate. A foreground figure big enough to be B hides the room, the hotspots and the scale cue that tells the player this is HIS shed. In the mock at head 30% of plate height it already covers the board and the phone table. B belongs where the room is only a backdrop and the face is the point: the win.
 
 ## 1. Lighting values for the Tui Shed plate
@@ -36,12 +38,18 @@ Shirt: the hub figure wears a flat grey polo. Use the TOPS kit (charcoal with th
 |---|---|---|---|
 | A full body | **Pick.** Right scale, keeps hotspots, reads as a room with a person in it. | Wrong: the header is 250 px tall, a full body is 60 px and unreadable. | Wrong. |
 | B waist-up | Wrong: covers the room and the hotspots. | **Pick.** The face is the reward. Right half of the header, cut by the stat panel. | Too big beside tables. |
-| C bust in frame | Weak: a face on the wall is a profile chip, not a person. | Fine but small. | **Pick.** Becomes the player's face on the results header, locker and level-up plate. |
+| C bust | Weak: a face on the wall is a profile chip, not a person. | Fine but small. | Lists only, unframed (40 to 48 px). Debrief uses a compact waist-up instead. |
 
 The one thing that makes each look wrong:
 - **A, hub:** a floating figure. Without both shadow blobs, the 14% plate tint and the kit shirt he looks stuck on. Also check the feet sit on the rug, not on the strip in front of it.
 - **B, match won:** the crop line. Cut at the panel edge with the panel in front, never a fade. In the mock the figure collides with the kicker ("KAURI ARMS LEAGUE NIGHT . QUARTER-FINAL"), so the kicker must wrap to two lines or the figure sits lower. Needs a celebration pose from the in-game rig; my render is the rest pose.
-- **C, anywhere:** the frame. A bust inside a UI rounded box is an avatar chip, which is the AI-made tell. Frame it as an object in the world (wood frame with brass plate on the plate wall, photo on the locker door) and keep head size the same as the opponent portraits (about 70% of height).
+- **C, lists:** no frame (ChatGPT: a frame reads as an ID photo and collides with the card display). Keep head size the same as the opponent portraits (about 70% of height).
+
+### Added from ChatGPT
+- Hub A: lower face brightness 15 to 20% to match the overhead bulb, turn the body 10 to 15 degrees off dead-on, height +8 to 10% (it asked for 8 to 10, I measured 12 in doc 25, test 8 and 12 side by side). Keep all four hotspots clear.
+- Match won B: extend the figure behind the stat panel so the panel masks the crop (the mock does this, check it in game), face darker and warm side light to match the venue, widen the figure about 10% if text clearance allows, existing smile is fine, a celebration clip is not a ship blocker.
+- Existing bug it spotted: the prize text collides with the XP bar on the result screen.
+- Blur on the plate behind B makes the composite more obvious: use a darkening vignette, not blur, for B.
 
 Hub plus match-won use one face, so keep one lighting rig (table above) for the A, B and C art. It is one Blender script (`r27.py`).
 
@@ -50,4 +58,4 @@ Hub plus match-won use one face, so keep one lighting rig (table above) for the 
 
 ## 4. Open
 - Celebration pose for B: Engine to give a victory frame from the in-game rig (Blender did not bind the anims clips to the Hayden rig).
-- Ask ChatGPT to rank A, B and C on the Tui Shed mock before Experience commits.
+- ChatGPT review done (above). Debrief and Match Lost were scored as concepts, no mock exists.
