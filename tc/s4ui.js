@@ -81,7 +81,7 @@
   };
   function copy(root) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t.length < 40 && EMPTY[t]) n.nodeValue = n.nodeValue.replace(t, EMPTY[t]); }
+    let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t.length < 40 && EMPTY[t] && n.parentElement && n.parentElement.textContent.trim() === t && (!n.parentElement.nextElementSibling || !/\S/.test(n.parentElement.nextElementSibling.textContent)) && (!n.parentElement.parentElement || n.parentElement.parentElement.textContent.trim().length < t.length + 8)) n.nodeValue = n.nodeValue.replace(t, EMPTY[t]); }
   }
   const cpy = () => { try { copy(document.body); } catch (e) {} };
   try { new MutationObserver(() => { clearTimeout(window.__s4uiC); window.__s4uiC = setTimeout(cpy, 150); }).observe(document.body || root, { childList: true, subtree: true }); } catch (e) {}
