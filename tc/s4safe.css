@@ -1,0 +1,11 @@
+/* S4 SAFE (backlog 61/62): bottom controls clear of the iPhone home indicator and Safari toolbar. Every rule sits under body.s4safe, which build.js sets only for ?safe=1, so flag off is src. */
+body.s4safe #cardDraft{bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}
+body.s4safe #cardDraft.cd-big{bottom:0;padding-bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px))}
+body.s4safe #hubTabs{padding-bottom:max(0px,env(safe-area-inset-bottom,0px))}
+body.s4safe .br-foot{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+body.s4safe #btnResAction{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 10px))}
+body.s4safe .lgn-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@supports (height:100dvh){
+ @media (max-width:900px){body.s4safe .cx-main{grid-template-rows:38dvh minmax(0,1fr)}}
+ body.s4safe .br-panel{max-height:calc(100dvh - 48px - env(safe-area-inset-bottom,0px))}
+}
