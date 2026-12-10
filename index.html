@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796873967643";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796883213003";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -12980,14 +12980,14 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
  function stepMarks2(now){stepBeds(now);}
  const stuck=[];/* #15b: every thrown dart, hit ring and puff is built fresh, so free it when it leaves the board (before, each one stayed in GPU memory: ~8 geometries + a flight texture per dart) */function drop(o){dartsG.remove(o);disposeTree(o);}function dropPuff(sp){dartsG.remove(sp);sp.material.dispose();}/* a Sprite's geometry is three's one shared sprite quad: only the material is the puff's own */function clearBeds(){while(beds.length){const m=beds.pop();dartsG.remove(m);try{m.geometry.dispose();m.material.dispose();}catch(e){}}}function clearDarts(){clearBeds();marks.forEach(drop);marks.length=0;puffs.forEach(dropPuff);puffs.length=0;stuck.forEach(drop);stuck.length=0;}
  /* the pose a stuck dart ends in: nose down about 6 deg, barrel pointing back along the line to the player's camera, so the flights sit right behind the tip and the segment it is in reads true (a dart leaning sideways shows its flights over the next wedge) */
- function dartStuckDir(px,pz){const h=new T.Vector3(px-camPlayer.pos.x,0,pz-camPlayer.pos.z);if(h.lengthSq()<1e-9)h.set(0,0,-1);h.normalize();const c=Math.cos(.105);return new T.Vector3(h.x*c,-Math.sin(.105),h.z*c);}
+ function dartStuckDir(px,pz){const h=new T.Vector3(px-camPlayer.pos.x,0,pz-camPlayer.pos.z);if(h.lengthSq()<1e-9)h.set(0,0,-1);h.normalize();const gd=.105+(window.TOPS_GRIPD||0),c=Math.cos(gd);return new T.Vector3(h.x*c,-Math.sin(gd),h.z*c);}
  function stickDart(x,y,who,q){const d=who===0?myDart(save.flight):oppDart(S&&S.p[1]&&S.p[1].name);const p=mmToWorld(x,y,BOARD_Z+.003);if(q){/* exactly the last airborne pose (tip, shaft and flight roll), the wobble below does the settling */d.quaternion.copy(q);}else d.rotation.set(-.12+Math.random()*.1,(Math.random()-.5)*.1,Math.random()*6);const tip=new T.Vector3(0,0,d.userData.tipZ||-.07).applyQuaternion(d.quaternion);
   // LOOK: pivot group sits at the tip so the wobble never moves the tip; narrow contact shadow offset down-right of the key light
   const piv=new T.Group();piv.position.copy(p);d.position.copy(tip).negate();piv.add(d);const sh=new T.Mesh(new T.CircleGeometry(.0032,12),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42,depthWrite:false}));sh.scale.set(1.7,.75,1);sh.position.set(.0016,-.0014,-.0024);piv.add(sh);
   const hh=scoreAt(x,y);if(hh.m===3||hh.label==='BULL')hitMark(p);puff(p,4);piv.userData={t0:performance.now(),amp:.045+Math.random()*.03,ax:(Math.random()-.5)*.8};dartsG.add(piv);stuck.push(piv);try{flashBed(x,y);}catch(e){}}
  function wobble(now){for(const d of stuck){const u=d.userData;if(!u.t0)continue;const t=(now-u.t0)/1000;if(RM||t>.55){d.rotation.x=0;d.rotation.y=0;u.t0=0;continue;}const w=Math.sin(t*2*Math.PI*9)*u.amp*Math.exp(-t*7.5);d.rotation.x=w;d.rotation.y=w*u.ax;}}
  const flights=[];
- function fly(from,x,y,who,dur,arc,done){const d=who===0?myDart(save.flight):oppDart(S&&S.p[1]&&S.p[1].name);scene.add(d);const to=mmToWorld(x,y,BOARD_Z+.003);/* DART ARC: a thrown dart rises, peaks, then drops and arrives point down, flights up. The tip is what travels (it ends exactly on the scored point, the dart origin is derived from it each frame, so landing needs no position fix). Arc height is solved from the geometry so the arrival slope is -tan(6 deg); the .6 m cap can override that for an extreme rise. Heading: the horizontal path is a Hermite curve that leaves along the line to the board and arrives along the stuck pose (barrel pointing back at the player's camera, anchored ONCE here so turning the phone mid-flight changes nothing). Bad inputs fall back to the old straight lerp. */const _dx=to.x-from.x,_dz=to.z-from.z,_L=Math.hypot(_dx,_dz),_rise=to.y-from.y;const ok=[from.x,from.y,from.z,to.x,to.y,to.z,dur].every(Number.isFinite)&&_L>.05&&dur>0;const A=ok?Math.max(0,Math.min(.6,(_rise+_L*Math.tan(.105))/Math.PI)):(Number.isFinite(arc)?arc:.05);const sd=ok?dartStuckDir(to.x,to.z):null;const hl=sd?Math.hypot(sd.x,sd.z):0;flights.push({d,from:from.clone(),to:to.clone(),t0:performance.now(),dur:(Number.isFinite(dur)&&dur>0)?dur:1,arc:A,done,who,x,y,rise:Number.isFinite(_rise)?_rise:0,m1x:hl>1e-6?sd.x/hl*_L:_dx,m1z:hl>1e-6?sd.z/hl*_L:_dz,roll0:Math.random()*6.283,qEnd:new T.Quaternion()});}
+ function fly(from,x,y,who,dur,arc,done){const d=who===0?myDart(save.flight):oppDart(S&&S.p[1]&&S.p[1].name);scene.add(d);const to=mmToWorld(x,y,BOARD_Z+.003);/* DART ARC: a thrown dart rises, peaks, then drops and arrives point down, flights up. The tip is what travels (it ends exactly on the scored point, the dart origin is derived from it each frame, so landing needs no position fix). Arc height is solved from the geometry so the arrival slope is -tan(6 deg); the .6 m cap can override that for an extreme rise. Heading: the horizontal path is a Hermite curve that leaves along the line to the board and arrives along the stuck pose (barrel pointing back at the player's camera, anchored ONCE here so turning the phone mid-flight changes nothing). Bad inputs fall back to the old straight lerp. */const _dx=to.x-from.x,_dz=to.z-from.z,_L=Math.hypot(_dx,_dz),_rise=to.y-from.y;const ok=[from.x,from.y,from.z,to.x,to.y,to.z,dur].every(Number.isFinite)&&_L>.05&&dur>0;const A=ok?Math.max(0,Math.min(.6,(_rise+_L*Math.tan(.105+(window.TOPS_GRIPD||0)))/Math.PI)):(Number.isFinite(arc)?arc:.05);const sd=ok?dartStuckDir(to.x,to.z):null;const hl=sd?Math.hypot(sd.x,sd.z):0;flights.push({d,from:from.clone(),to:to.clone(),t0:performance.now(),dur:(Number.isFinite(dur)&&dur>0)?dur:1,arc:A,done,who,x,y,rise:Number.isFinite(_rise)?_rise:0,m1x:hl>1e-6?sd.x/hl*_L:_dx,m1z:hl>1e-6?sd.z/hl*_L:_dz,roll0:Math.random()*6.283,qEnd:new T.Quaternion()});}
  function stepFlights(now){for(let i=flights.length-1;i>=0;i--){const f=flights[i];const k=Math.max(0,Math.min(1,(now-f.t0)/f.dur));const k2=k*k,k3=k2*k;
   /* tip path: horizontal Hermite (start tangent = line to the board, end tangent = stuck heading), vertical = straight line plus the sine arc; the nose follows the exact tangent so the dart never slides sideways */
   const h00=2*k3-3*k2+1,h10=k3-2*k2+k,h01=-2*k3+3*k2,h11=k3-k2,d00=6*k2-6*k,d10=3*k2-4*k+1,d01=-6*k2+6*k,d11=3*k2-2*k;const m0x=f.to.x-f.from.x,m0z=f.to.z-f.from.z;
@@ -15292,7 +15292,7 @@ function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per ma
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
 window.C3={pending:()=>!!pre,s3MatchXP,s3CatchUp,/* ENG-RESET: a reward card still to show (its achievement payout runs when it opens) */conList,poolLive,makePool,_poolAfter:(m,L)=>poolAfter(m,L||[]),gainLevels,lvNeed,rewardAt,V3,fillContracts,renderPlay,rIco,lvFlights,showRewardTest:p=>{pre=p;showReward();}};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
 <script>
 // ===== CAREER V3 "The Grind": Play board, player level + reward track, contracts, fame, revenge, reward overlay =====
 (function(){
@@ -15929,7 +15929,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.52';
+window.TOPS_VER='6.53';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -16138,13 +16138,41 @@ window.TOPS_S4FLAG=window.TOPS_LAUNCH?TOPS_LAUNCH.s4:(()=>{try{const q=new URLSe
  document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#rbMenu'))setTimeout(add,40);}catch(er){}},true);
  window.TOPS_S4PV={on,flip,add};})();
 const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
-function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
+/* S4 KIT STATS (Hayden 10 Dec, flag OFF by default, no save-format change): TOPS_S4KIT gives the kit real stat points in Season 4 (the v09 table below: up to +10 per stat,
+   penalties to -3; Scoring/Finishing from barrel, flight, point; Control from barrel, shaft, case; Rhythm from barrel, shaft, flight) and turns on the grip offset.
+   ?s4kit=1 / ?s4kit=0 (kept in localStorage tops_s4kit). Off: Season 4's kit stays looks-only, byte for byte. Only matters when TOPS_S4FLAG is on. */
+window.TOPS_S4KIT=(()=>{try{const q=new URLSearchParams(location.search).get('s4kit');if(q==='1'||q==='0')localStorage.setItem('tops_s4kit',q);return localStorage.getItem('tops_s4kit')==='1';}catch(e){return false;}})();
+/* grip position (Experience save.grip.pos 0..1, default .5) -> five steps -1, -.5, 0, .5, 1 (front .. rear) */
+function gripG(){try{const sn=kitSnap();const g=save&&save.grip;const pos=sn?+sn.pos:(g&&g.pos!=null?+g.pos:.5);if(!(pos>=0&&pos<=1))return 0;return Math.round(Math.max(-1,Math.min(1,(pos-.5)*2))*2)/2;}catch(e){return 0;}}
+/* grip modifier, bounded (prototype numbers, tune): front (-1) = sway -12%, tremor +10%, group +5%; rear (+1) = sway +12%, tremor -10%, group -5%; window -3 ms at either extreme (linear in |g|) */
+const GRIP_FX=Object.freeze({sway:.12,tremor:.10,group:.05,winMs:3});
+function gripMod(g){g=+g||0;return {A:1+GRIP_FX.sway*g,tr:1-GRIP_FX.tremor*g,s0:1-GRIP_FX.group*g,dP:-GRIP_FX.winMs*Math.abs(g)};}
+window.TOPS_GRIP={g:gripG,mod:gripMod,FX:GRIP_FX};
+/* match-start loadout snapshot (s4kit only): taken the first time the throw maths runs in a match, so a change in the menus never moves a match already begun */
+function kitSnap(){try{if(!window.TOPS_S4KIT||!window.TOPS_S4FLAG||typeof S==='undefined'||!S||S.done)return null;if(!S.kitSnap){const g=save.grip;S.kitSnap=Object.freeze({barrel:save.barrel,setup:Object.freeze(Object.assign({},save.setup||{})),gear:Object.freeze(Object.assign({},save.gear||{})),pos:(g&&g.pos!=null)?g.pos:.5});}return S.kitSnap;}catch(e){return null;}}
+/* the one local human: the first seat of an offline match, on their own turn (not the AI, not a partner's turn, not online or multiplayer) */
+function localHumanTurn(){try{return !!(S&&S.p&&S.p[0]&&S.cur===0&&S.p[S.cur]===S.p[0]&&!S.p[0].ai&&!S.mateTurn&&!S.online&&!S.mp);}catch(e){return false;}}
+/* Kit effects readout (s4kit): one line per part, numbers from tests/s4-kit-sim.js (typical player, stats 45; 3-dart average is the mean over 7 stat profiles vs the base kit, +-0.3 noise). Describes the trade-off; never claims an upgrade. */
+window.TOPS_KITFX=Object.freeze({
+ shaft:Object.freeze({short:'Drift -1%, window -0.2 ms, tremor +2%. Steadier, tighter timing. Avg +0.2.',med:'The baseline.',long:'Drift +1%, window +0.3 ms, tremor -3%. Looser sway, kinder timing. Avg 0.',carbon:'Drift -1%, window -0.1 ms, tremor +1%. Avg +0.1.',spin:'Window +0.2 ms, tremor -2%, spread +1%. Best for scorers and finishers. Avg +0.2.'}),
+ flight:Object.freeze({standard:'The baseline.',slim:'Window -0.3 ms, spread -1%, tremor +3%. Tighter group, tougher timing. Avg +0.1.',kite:'Window +0.3 ms, spread +1%, tremor -3%. Kinder timing, wider group. Avg +0.2.',pear:'Window -0.1 ms, spread -1%, tremor +1%. Avg +0.1.'}),
+ point:Object.freeze({std:'The baseline.',long:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.',black:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.',gold:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.'}),
+ gear:Object.freeze({case:'Looks only. No effect on the throw.'}),
+ barrel:'Shifts a point or two between stats (net zero). Looks, weight and feel, no power gain.',
+ grip:Object.freeze({'-1':'Front grip: drift -12%, tremor +10%, spread +5%, window -3 ms. Helps rough throwers.','-0.5':'Mid-front grip: drift -6%, tremor +5%, spread +2.5%, window -1.5 ms.','0':'Centre grip: the baseline. Best for most players.','0.5':'Mid-rear grip: drift +6%, tremor -5%, spread -2.5%, window -1.5 ms.','1':'Rear grip: drift +12%, tremor -10%, spread -5%, window -3 ms. Helps strong throwers.'})
+});
+function kitPts(){if(window.TOPS_S4FLAG&&!window.TOPS_S4KIT)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=(window.TOPS_S4KIT&&window.__realBarrel)?window.__realBarrel():barrel();let acc=Math.round((5.6-b.base)/1.8*7),rhb=Math.round((b.tol-1)/.15*6),ctb=Math.round((1.25-b.sway)/.6*7);
+ if(window.TOPS_S4KIT){/* purchasable items do not buy performance (Hayden 10 Dec): a barrel only moves points between stats (net zero), so the price ladder is looks plus a shape, not a power ramp */const m=(2*acc+rhb+ctb)/4;acc=Math.round(acc-m);rhb=Math.round(rhb-m);ctb=Math.round(ctb-m);ctb-=2*acc+rhb+ctb;/* rounding residual goes to Control so the barrel is exactly net zero */}
+ k.sc+=acc;k.fi+=acc;k.rh+=rhb;k.ct+=ctb;
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,sc:-1,fi:-1};PT.long=PT.black=PT.gold={fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
- if(gearCount('case'))k.ct+=2;k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
+ if(gearCount('case')&&!window.TOPS_S4KIT)k.ct+=2;/* case stays cosmetic under s4kit */k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
+ if(window.TOPS_S4FLAG)k.co=0;/* S4: coaching stays out */
  Object.keys(k).forEach(x=>k[x]=Math.max(-3,Math.min(10,k[x])));return k;}
 /* #20 (hunt c): kitPts ran several times a frame (eff <- throwParams/perfectWin/currentSigma/feelPadTick/effNerves), ~5.6 KB of garbage per frame; it depends only on the kit, so cache it per kit (barrel, shaft, flight, point, case, coach). Callers only read the result (frozen, so a stray write can't change the cached kit). */
-{const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;try{const su=save.setup||{};a=save.barrel;b=su.shaft;c=su.flight;d=su.point;e=gearCount('case');f=gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
+{const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;const sn=kitSnap();try{const su=sn?sn.setup:(save.setup||{});a=sn?sn.barrel:save.barrel;b=su.shaft;c=su.flight;d=su.point;e=sn?(sn.gear.case||0):gearCount('case');f=sn?(sn.gear.coach||0):gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;
+  if(sn&&(save.barrel!==sn.barrel||JSON.stringify(save.setup||{})!==JSON.stringify(sn.setup)||JSON.stringify(save.gear||{})!==JSON.stringify(sn.gear))){/* the menu changed since the match began: compute from the match-start loadout, then put the live save back */const o={barrel:save.barrel,setup:save.setup,gear:save.gear};try{save.barrel=sn.barrel;save.setup=sn.setup;save.gear=sn.gear;kv=Object.freeze(_kp());}finally{save.barrel=o.barrel;save.setup=o.setup;save.gear=o.gear;}}else kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
 window.TOPS_kitPts=kitPts;
 /* S4 KIT STAT-NEUTRAL (Producer 29 Nov 20:04, ?s4=1): kit and darts are looks only. Nothing you buy changes the throw or the win
    chance, in any mode (career, practice, friendlies): kitPts is zero (above) and the kit's physics are the starter set's for everyone.
@@ -16156,14 +16184,15 @@ window.TOPS_kitPts=kitPts;
    Online matches keep their own fixed barrel (MP_BARREL) and pros, unchanged. Off (no flag): exactly as before. */
 if(window.TOPS_S4FLAG){
  const STD=BARRELS[0];const KB=new Map();
- const _barrel=barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
+ const _barrel=barrel;window.__realBarrel=_barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
  setupBaseMult=()=>1;setupTolMult=()=>1;setupSwayMult=()=>1;
  swayMult=function(){if(S&&S.mp)return pubSway();return 1+SK().sway;};
  swayMultRaw=function(){return 1+SK().sway;};
  compEff=function(){const c=career();return SK().comp+((c&&!c.run&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
  const _rel=release;release=function(){const g=gearCount;if(!g('board'))return _rel.apply(this,arguments);gearCount=id=>id==='board'?0:g(id);try{return _rel.apply(this,arguments);}finally{gearCount=g;}};
  window.TOPS_KIT_NEUTRAL={std:{base:STD.base,tol:STD.tol,sway:STD.sway}};}
-function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
+function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,sc:-1,fi:-1};PT.long=PT.black=PT.gold={fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
 function barrelPts(b){const acc=Math.round((5.6-b.base)/1.8*7);return {sc:acc,fi:acc,rh:Math.round((b.tol-1)/.15*6),ct:Math.round((1.25-b.sway)/.6*7)};}
 function ptsTxt(o){const parts=STATS.filter(s=>o[s.id]).map(s=>`<span class="${o[s.id]<0?'neg':''}">${SN(s.id)} ${o[s.id]>0?'+':''}${o[s.id]}</span>`);return parts.length?parts.join(' · '):'No stat change';}
 function eff(id){const s=st();const hot=(S&&S.hot&&S.hot[id])?3:0;return Math.max(0,Math.min(100,s.v[id]+kitPts()[id]+hot));}
@@ -16236,6 +16265,7 @@ const _tp9=throwParams;throwParams=function(){const tp=_tp9.apply(this,arguments
  if(tr==='steady')tp.w/=(1+.08*nv);
  if(tr==='metro')tp.P+=Math.min(6,3*(S.visPerf||0));
  tp.s0=Math.max(4.2,qs.s0*m);
+ if(window.TOPS_S4FLAG&&window.TOPS_S4KIT&&localHumanTurn()&&!me.ai){const g=gripG();if(g){const gm=gripMod(g);tp.A*=gm.A;tp.tr*=gm.tr;tp.s0=Math.max(4.2,tp.s0*gm.s0);tp.P=Math.max(8,tp.P+gm.dP);}}
 }catch(e){}return tp;};
 const _ce9=compEff;compEff=function(){if(!on())return _ce9.apply(this,arguments);const c=career();return (eff('co')-20)/7.5+((c&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
 const _en9=effNerves;effNerves=function(){const n=_en9.apply(this,arguments);if(!n||!on()||!S||!S.p)return n;try{const t=trait();if(!t)return n;const L=lastLegs();if(t==='clutch'&&(L.dec||L.md))return n*.5;if(t==='comeback'&&L.trail)return n*.65;}catch(e){}return n;};
@@ -18221,7 +18251,7 @@ if(typeof V!=='undefined'&&V&&typeof V.frame==='function'){const vf2=V.frame;V.f
 if(typeof beginMatch==='function'){const bm2=beginMatch;beginMatch=function(){const r=bm2.apply(this,arguments);try{slowRun=0;slowFired=false;const t=now();hDue=[{w:'start',at:t+1000},{w:'5s',at:t+5000}];}catch(e){}return r;};}
 window.TOPS_LOG={log,events,slow:(it)=>slow(it),_car6:()=>({progLen,fails,thumbN,h1:!!h1,hDue:hDue.length,board:!!boardFace}),_health:()=>{hDue=[{w:'5s',at:0}];},_tick:t=>frameTick(t),res,row,retry,incident,upload,queue:qGet,_keep:keep,get dropped(){return dropped;},get failures(){return {n:failN,last:lastFail};},_brk:()=>({atBreak:atBreak.length,held:held.size,brkIn:brkUntil-Date.now(),inMatch,quiet:quiet(),pend:!!pendBuild}),_err:()=>({errUps,timer:!!errTimer,dirty,lastErrUp,inflight:inflight.size,q:qGet().map(r=>r.reason)}),sid:SID,page:PAGE};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>
 (function(){
 // ===== v15 · CAR-S (Overseer 07:16 / 07:20, 13 Nov): nobody loses a career to "Start a new career" =====
@@ -18304,7 +18334,7 @@ rb.onclick=()=>{try{audioInit();}catch(e){}showRestore();};
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{rb.hidden=!list().length||!!window.__noGL;}catch(e){}return r;};
 window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>/* TOPS Season 3 · The Circuit (career rework) · data + engine
    Brief: claude/director/08-circuit-economy.md. Owner: Director (prototype), Career (wiring).
    Pure functions over a plain state object, so it runs in the game, in the prototype page and in node tests.
@@ -21652,7 +21682,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const API = { BAND, BAD, HIDDEN, PACK_ONLY, BUNDLES, price, STAGES, CATS, HOMES: ['shed', 'penthouse', 'lodge'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_HOMECAT2 = API;
 })(typeof window !== 'undefined' ? window : globalThis);
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
+</script>
 <script>/* TOPS Season 4 · HOUSE ITEMS (Career; Hayden via Producer 30 Nov 11:46). The catalogue of small upgrades inside the one house: GAME DATA,
    never in the save. 10 categories in 11 slots (Engine's kit slots; plants have a floor and a shelf slot), each slot with an included default and paid alternatives (74 items: the 10 at $60-150 in the shack/flat added 30 Nov, Producer), one fixed overlay slot per category.
    Rules (agreed with ChatGPT): cosmetic only (nothing here is read by the throw, the timing window, opponents or any chance); bought once,
@@ -21955,7 +21985,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     try { Object.defineProperty(root, 'TOPS_HOMECAT', { configurable: true, get: homecat }); } catch (e) { root.TOPS_HOMECAT = homecat(); }
     if (root.TOPS_HOME && !root.TOPS_HOME.buyCosmetic) try { Object.assign(root.TOPS_HOME, { buyCosmetic, buyBundleCosmetic, resetCosmetic, equipCosmetic, spendCosmetic }); } catch (e) {} }
 })(this);
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.62)</script>
 <style>/* TOPS collectible cards. After Hours tokens. Standalone; plugs into the game as-is. */
 :root{
   --base:#10191A;--surface:#192426;--raised:#263335;--text:#EDECE5;--muted:#9AA7A5;
@@ -26452,7 +26482,7 @@ html.s3-on.s3x #rbApp .rb-tabs{padding:0 4px}html.s3-on.s3x #rbApp .rb-tabs butt
     _snap: snap, _seen: seenGet
   };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.7)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.69)</script>
 <style>/* generated by rb/gen-lime.js · old lime accents → v9.1 colours (html.rb-on only) */
 html.rb-on #hub.c3 .ttbl tr.you td,html.rb-on #hub.c3 .tbl .you{background:rgba(215,35,45,.12)!important}
 html.rb-on #hub.c3 table.lt tr.you td{background:rgba(215,35,45,.12)!important}
@@ -27267,7 +27297,9 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     'flight:standard': 'Standard shape. The default.', 'flight:slim': 'Slim shape. The pros’ look.', 'flight:kite': 'Kite shape. Stands out on stage.', 'flight:pear': 'Pear shape. Between standard and slim.',
     'point:std': 'The default.', 'point:long': 'Longer 41 mm steel.', 'point:black': 'Grip-cut, black finish.', 'point:gold': 'Titanium gold. Shines on stage.',
     'gear:case': 'Pro case with spare shafts. Looks the part on stage.', 'gear:shirt': 'Unlocks shirt patterns and extra colours in the creator.' };
-  const LOOK_LINE = 'Looks only. Every dart throws the same: your levels decide your darts, and kit changes how you look on the oche.';
+  const KITFX_ON = () => !!window.TOPS_S4KIT;
+  const LOOK_LINE0 = 'Looks only. Every dart throws the same: your levels decide your darts, and kit changes how you look on the oche.';
+  const lookLine = () => KITFX_ON() ? 'Every part trades something: a little more of one thing, a little less of another. No part is an upgrade, and the fine print is on each part.' : LOOK_LINE0;
   const lookS = (k, it) => S4K() && LOOK_COPY[k] ? LOOK_COPY[k] : (it && it.s) || '';
   const GEAR_S4_HIDE = ['coach', 'board'];   // stat-only gear: not sold in S4 (anything already bought stays in the save, with no effect)
   function dState(b) { const G = window.TOPS_GATE, own = (save.owned || []).includes(b.id), eq = save.barrel === b.id || (!save.barrel && b.id === BARRELS[0].id), g = !own && G ? G.gateBarrel(b) : null; return { own, eq, g, sp: !!(g && g.sp), lockLv: g && g.lv && !g.res ? g.lv : 0, res: !!(g && g.res), cost: price(b.price) }; }
@@ -27289,7 +27321,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     const b = barrel(); let img = ''; try { img = V.dartShot(save.flight, Object.assign({ barrel: b }, setupParts())); } catch (e) { img = dartImg(b, 'ds'); }
     const A = window.TOPS_ST2_API, st = window.TOPS_st && TOPS_st(); let bars = '';
     if (A && st && window.TOPS_ST2 && TOPS_ST2()) { const kp = A.kitPts(), cap = Math.min(85, A.capNow()), pc = x => Math.max(0, Math.min(100, x / cap * 100)); bars = `<div class="rb-sbars">${A.STATS.map(x => { const me = st.v[x.id], k = kp[x.id] || 0; return `<div class="rb-sbr"><span>${esc(x.n)}</span><div class="rb-sbar"><i class="rb-f" style="width:${pc(me)}%"></i>${k > 0 ? `<i class="rb-gh" style="width:${pc(me + k) - pc(me)}%"></i>` : ''}</div><b class="rb-num">${me + k}</b></div>`; }).join('')}</div>`; }
-    const hero = `<div class="rb-card">${sh('Your setup · ' + esc(b.n))}<div class="rb-slot rb-dart rb-r8" style="aspect-ratio:3.2/1;background:var(--dartbg)"><div class="rb-im" style="background-image:url(${img});background-size:92% auto"></div></div>${S4K() ? `<span class="rb-sub" id="rbLooksOnly">${LOOK_LINE}</span>` : ''}${bars}</div>`;
+    const hero = `<div class="rb-card">${sh('Your setup · ' + esc(b.n))}<div class="rb-slot rb-dart rb-r8" style="aspect-ratio:3.2/1;background:var(--dartbg)"><div class="rb-im" style="background-image:url(${img});background-size:92% auto"></div></div>${S4K() ? `<span class="rb-sub" id="rbLooksOnly">${lookLine()}</span>` : ''}${bars}</div>`;
     const msg = shopMsg ? `<div class="rb-card" role="status" style="padding:10px 14px"><span class="rb-sub">${esc(shopMsg)}</span></div>` : ''; shopMsg = '';
     const thumb = `<span class="rb-slot rb-dart rb-r8 rb-sth" style="background:var(--dartbg)"><span class="rb-im" style="background-image:url(${img});background-size:96% auto"></span></span>`;
     const row = (key, title, sub, right, open, body) => `<div class="rb-strow"><button type="button" class="rb-acc" data-acc="${key}" aria-expanded="${open}">${key === 'gear' ? `<span class="rb-slot rb-r8 rb-sth"><span class="rb-im" style="background-image:url(${IMG}backroom.jpg);background-position:70% 50%"></span></span>` : thumb}<span class="rb-optx"><b>${title}</b><small>${sub}</small></span>${right}<span class="rb-chev" style="transform:rotate(${open ? 90 : 0}deg)">›</span></button>${open ? `<div class="rb-opts">${body}</div>` : ''}</div>`;
@@ -27352,7 +27384,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
     const A = window.TOPS_ST2_API, names = A ? Object.fromEntries(A.STATS.map(x => [x.id, x.n])) : { sc: 'Scoring', fi: 'Finishing', ct: 'Control', rh: 'Rhythm' };
     const pa = bPts(mine), pb = bPts(b), mx = 10;
     const bars = id => { const a = pa[id], v = pb[id], dv = v - a; return `<div class="rb-cmp"><span>${names[id]}</span><div class="rb-bars"><div class="rb-bar"><i class="rb-prev" style="width:${Math.max(2, (a + 3) / (mx + 3) * 100)}%"></i></div><div class="rb-bar"><i style="width:${Math.max(2, (v + 3) / (mx + 3) * 100)}%"></i></div></div><span class="rb-d ${dv > 0 ? 'rb-up' : dv < 0 ? 'rb-dn' : 'rb-eq'}">${dv > 0 ? '+' : dv < 0 ? '−' : '±'}${Math.abs(dv)}</span></div>`; };
-    const cmp = S4K() ? `<div class="rb-card">${sh(st.eq ? 'Equipped now' : 'What it changes')}<span class="rb-sub">${st.eq ? 'This is the dart on your oche. Every dart throws the same: your levels decide your darts.' : 'How you look on the oche. Nothing else: every dart throws the same, and your levels decide your darts.'}</span></div>` : st.eq ? `<div class="rb-card">${sh('Equipped now')}<span class="rb-sub">This is the dart you throw. Pick another to compare.</span></div>` : `<div class="rb-card">${sh('vs your ' + esc(mine.n.replace(/ \d+g$/, '')))}<div class="rb-mlab"><span><span class="rb-key" style="background:#4a5156"></span>Yours</span><span><span class="rb-key rb-kt"></span>This dart</span></div>${['sc', 'fi', 'ct', 'rh'].map(bars).join('')}<span class="rb-sub" style="font-size:12px">Stat points the dart adds on top of yours.</span></div>`;
+    const cmp = S4K() ? `<div class="rb-card">${sh(st.eq ? 'Equipped now' : 'What it changes')}<span class="rb-sub">${KITFX_ON() ? ((window.TOPS_KITFX && TOPS_KITFX.barrel) || 'Shifts a point or two between stats. No power gain.') : st.eq ? 'This is the dart on your oche. Every dart throws the same: your levels decide your darts.' : 'How you look on the oche. Nothing else: every dart throws the same, and your levels decide your darts.'}</span></div>` : st.eq ? `<div class="rb-card">${sh('Equipped now')}<span class="rb-sub">This is the dart you throw. Pick another to compare.</span></div>` : `<div class="rb-card">${sh('vs your ' + esc(mine.n.replace(/ \d+g$/, '')))}<div class="rb-mlab"><span><span class="rb-key" style="background:#4a5156"></span>Yours</span><span><span class="rb-key rb-kt"></span>This dart</span></div>${['sc', 'fi', 'ct', 'rh'].map(bars).join('')}<span class="rb-sub" style="font-size:12px">Stat points the dart adds on top of yours.</span></div>`;
     let act = '';
     if (st.eq) act = '';
     else if (st.own) act = `<button class="rb-primary" type="button" id="rbEquip"><b>Equip</b><small>${S4K() ? 'On your oche from your next match' : 'Throw with it from your next match'}</small></button>`;
@@ -28098,9 +28130,9 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     th.querySelectorAll('.rb-th[data-bid]').forEach(bt => { const x = (typeof BARRELS !== 'undefined' ? BARRELS : []).find(d => d.id === bt.dataset.bid); if (!x || bt.querySelector('.s4h-dn')) return;
       const wt = (x.n.match(/(\d+)g$/) || [])[1], nm = x.n.replace(/ \d+g$/, '').replace(new RegExp('^' + (x.brand || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), '');
       const sm = bt.querySelector('small'); const d = document.createElement('span'); d.className = 's4h-dn'; d.innerHTML = `<b>${esc(nm)}</b><span>${esc(x.brand || '')}${wt ? ' · ' + wt + ' g' : ''}</span>`; if (sm) sm.before(d); else bt.appendChild(d); });
-    const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same/i.test(e.textContent));
+    const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same|trades something/i.test(e.textContent));
     const go = scr.querySelector('.rb-link[data-go="tonight"]'); if (go) { go.textContent = 'Play on the Circuit ›'; go.classList.add('s4h-golink'); const lab = go.parentNode && go.parentNode.querySelector('.rb-mlab'); if (lab && lab.firstElementChild) { const m = lab.textContent.match(/level (\d+)[\s\S]*?(\d+) levels? to go/i); if (m) lab.firstElementChild.textContent = `Level ${m[1]} of ${+m[1] + +m[2]}`; } }
-    if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
+    if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = window.TOPS_S4KIT ? '<span class="s4h-k">Trade-offs</span><p>Every part gives a little and costs a little. None of them is an upgrade.</p>' : '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
   function lockerShape() { const scr = document.querySelector('#rbMain .rb-scr'), hero = scr && scr.querySelector('#rbLkHero'); if (!hero || scr.dataset.s4h) return; scr.dataset.s4h = '1';
     const hc = hero.closest('.rb-hero'); if (hc) hc.classList.add('s4h-lhero');
     const ring = scr.querySelector('.rb-ring'), lv = ring && ring.closest('.rb-card'); if (lv) { lv.classList.add('s4h-lvl'); const bi = ring.querySelector('.rb-lvb i'), t2 = lv.querySelector('.rb-t2');
@@ -28108,7 +28140,7 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
     const game = [...scr.querySelectorAll('.rb-card')].find(e => { const h = e.querySelector('.rb-sh h3'); return h && /your game/i.test(h.textContent); });
     if (game) { game.classList.add('s4h-game'); game.querySelector('.rb-sh h3').textContent = 'How you throw';
       const lab = game.querySelector('.rb-mlab'); if (lab && neutral()) { const cap = [...lab.children].map(x => x.textContent).find(x => /^Cap /.test(x)) || ''; const m = cap.match(/^Cap (\d+) at (.+)$/); lab.innerHTML = `<span>Skills grow with XP and practice${m ? ` · ${esc(m[2])} cap: ${m[1]}` : ''}</span>`; } }
-    if (neutral()) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
+    if (neutral() && !window.TOPS_S4KIT) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
 
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');
@@ -30029,7 +30061,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
     dbg: (() => { try { const Q = q(), me = CER.me, B = me && me.userData.B; return { me: me ? r2(me.position) : null, head: B && B.Head ? r2(B.Head.getWorldPosition(new T.Vector3())) : null, cam: r2(Q.camera.position), fov: +Q.camera.fov.toFixed(1), st: !!CER.stage, tr: CER.stage ? r2(CER.stage.trophy.getWorldPosition(new T.Vector3())) : null, act: CER.act ? CER.act.getClip().name + '@' + CER.act.time.toFixed(2) : null, hooked: !!(Q.renderer && Q.renderer.__s4), pyro: CER.pyro ? (() => { const Z = CER.pyro.geometry.attributes.size.array; let n = 0, i0 = -1; for (let i = 0; i < Z.length; i++) if (Z[i] > 0) { n++; if (i0 < 0) i0 = i; } return { n, k: Math.round(CER.pyro.material.uniforms.k.value), p0: i0 >= 0 ? Array.from(CER.pyro.geometry.attributes.position.array.slice(i0 * 3, i0 * 3 + 3)).map(x => +x.toFixed(2)) : null, inScene: !!CER.pyro.parent }; })() : null }; } catch (e) { return String(e.message); } })() } : { idle: true, last: API._last || null, stage: !!STAGE };
   API.wall = wall; API.skip = skip; API._cfg = LV; API._slot = SLOT; API._POSE = POSE;
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <script>// Music (Engine): the menus play the venue's own track. Six original tracks, one per venue, made in code (tools/music/gen.py,
 // ours outright): your Circuit level's venue first, then the other five in a fresh shuffle, round and round. Replaces Lee's
 // two-track menu loop (v09 stands down while TOPS_MUSIC is set). On for everyone; its own switch is tops_music ('0' = off:
@@ -30467,7 +30499,7 @@ window.TOPS_S4FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const 
   window.TOPS_WALKON_API = { parseLink, toSecs, SONGS, MOODS, STYLE, moodOf, openWalk, walkStart, walkStop, enc: encWalk, _el: el,
     state: () => ({ on: !!W.el, mode: W.mode, fb: W.fb, why: W.why, ms: W.t0 ? Math.round(performance.now() - W.t0) : null, yt: !!W.p, src: MP.el && MP.el.src, paused: !MP.el || MP.el.paused, vol: MP.el ? +MP.el.volume.toFixed(2) : 0, t: MP.el ? +MP.el.currentTime.toFixed(1) : 0 }) };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
 <script>// Tūī Downs: the street (S4, behind ?s4=1). GENERATED by tools/town/build.py from Director's town art and
 // Experience's town layer: edit those sources (or tools/town/patch_engine.py), not this file.
 (function(){if(!(window.TOPS_LAUNCH?TOPS_LAUNCH.s4:window.TOPS_S4FLAG||(function(){try{const q=new URLSearchParams(location.search).get("s4");return q==="1"||(q!=="0"&&localStorage.getItem("tops_s4")==="1")}catch(e){return false}})()))return;
@@ -31949,6 +31981,612 @@ body.s4m #s4bug{display:block}
   setInterval(() => { try { const cr = $id('creator'); if (cr && !cr.hidden && cr.classList.contains('s4cr')) shape(); } catch (e) { console.warn('s4 creator v2', e); } }, 300);
 })();
 </script>
+<style>/* TOPS S4 loop slice (flag ?bench=1): bench screen. Same system as the rest: red primary 56px, ivory secondary, 8px radius, 44px taps, Bebas display, Barlow numerals. */
+#s4bench{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#101114;color:#f1ece2;font-family:Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0)}
+#s4bench .s4b-h{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+#s4bench .s4b-h h2{margin:0;flex:1;font:400 28px/1 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.06em}
+#s4bench .s4b-x{width:44px;height:44px;border-radius:8px;border:1px solid rgba(241,236,226,.2);background:transparent;color:#f1ece2;font-size:26px;line-height:1}
+#s4bench .s4b-bank{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#b3bdbb}
+#s4bench .s4b-body{flex:1 1 auto;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:14px}
+#s4bench .s4b-dart{background:#17181d;border-radius:8px;padding:10px 12px 12px;border:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-img{position:relative;height:76px}
+#s4bench .s4b-img img{width:100%;height:100%;object-fit:contain;display:block}
+#s4bench .s4b-track{position:absolute;inset:-6px 0;touch-action:none;cursor:ew-resize}
+#s4bench .s4b-pt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f1ece2;box-shadow:0 0 0 3px rgba(226,35,42,.35),0 0 14px rgba(226,35,42,.7)}
+#s4bench .s4b-pt.d{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#e2232a;box-shadow:0 0 10px rgba(226,35,42,.6)}
+#s4bench .s4b-gl{margin:8px 0 8px;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#b3bdbb}
+#s4bench .s4b-gl b{color:#f1ece2;margin-right:8px}
+#s4bench .s4b-sp{display:flex;gap:8px}
+#s4bench .s4b-sp button{flex:1;min-height:44px;border-radius:8px;border:1px solid rgba(241,236,226,.18);background:transparent;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#s4bench .s4b-sp button[aria-pressed=true]{background:#f1ece2;color:#101114}
+#s4bench .s4b-rd{display:flex;flex-direction:column;gap:9px}
+#s4bench .s4b-r{display:grid;grid-template-columns:96px 1fr 70px 48px;align-items:center;gap:8px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#s4bench .s4b-r span{color:#b3bdbb}
+#s4bench .s4b-r b{text-align:right;font-size:15px;color:#f1ece2;letter-spacing:.04em}
+#s4bench .s4b-b{height:6px;border-radius:3px;background:#24262c;overflow:hidden}
+#s4bench .s4b-b i{display:block;height:100%;background:#f1ece2;border-radius:3px;transition:width .25s}
+#s4bench .s4b-r i.up{font-style:normal;font-size:11px;color:#f1ece2}
+#s4bench .s4b-r i.dn{font-style:normal;font-size:11px;color:#e2232a}
+#s4bench .s4b-rd small{font:500 12px/1.35 Inter,sans-serif;color:#8d9391}
+#s4bench .s4b-tabs{display:flex;gap:6px}
+#s4bench .s4b-tabs button{flex:1;min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8d9391;font:400 20px 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.08em}
+#s4bench .s4b-tabs button[aria-selected=true]{color:#f1ece2;border-bottom-color:#e2232a}
+#s4bench .s4b-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity;margin:0 -16px;padding-inline:16px}
+#s4bench .s4b-c{flex:0 0 150px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;border:1px solid rgba(241,236,226,.1);background:#17181d;color:#f1ece2;min-height:132px}
+#s4bench .s4b-c b{font:700 15px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#s4bench .s4b-c small{font:500 12px/1.3 Inter,sans-serif;color:#8d9391;flex:1}
+#s4bench .s4b-c span{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#b3bdbb}
+#s4bench .s4b-c.on{border-color:#f1ece2;background:#1d1f25}
+#s4bench .s4b-c.on span{color:#f1ece2}
+#s4bench .s4b-c.lock{opacity:.6}
+#s4bench .s4b-last{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#17181d;border:1px solid rgba(241,236,226,.08);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;flex-wrap:wrap}
+#s4bench .s4b-last span{display:flex;flex-direction:column;align-items:center;min-width:44px}
+#s4bench .s4b-last em{font:400 22px 'Bebas Neue',sans-serif;font-style:normal;letter-spacing:.04em}
+#s4bench .s4b-last small{margin-left:auto;color:#b3bdbb}
+#s4bench .s4b-f{display:flex;flex-direction:column;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,rgba(16,17,20,0),#101114 24%)}
+#s4bench .s4b-go{min-height:56px;border:0;border-radius:8px;background:#e2232a;color:#fff;font:400 24px 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.1em}
+#s4bench .s4b-done{min-height:44px;border:1px solid rgba(241,236,226,.25);border-radius:8px;background:transparent;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#s4benchBtn{position:fixed;right:14px;bottom:calc(98px + env(safe-area-inset-bottom,0));z-index:30;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(241,236,226,.35);background:rgba(16,17,20,.88);color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#s4bench .s4b-arc{display:block;width:100%;height:34px;margin-top:2px}
+#s4bench .s4b-arc path{fill:none;stroke-linecap:round}
+#s4bench .s4b-arc .g{stroke:rgba(241,236,226,.22);stroke-width:1.5;stroke-dasharray:3 4}
+#s4bench .s4b-arc .c{stroke:#e2232a;stroke-width:2.5}
+#s4bench .s4b-r{grid-template-columns:96px 1fr 70px 48px;row-gap:2px}
+#s4bench .s4b-r em{grid-column:2/-1;font:500 11px Inter,sans-serif;font-style:normal;color:#8d9391;letter-spacing:0;text-transform:none;margin-top:-3px}
+#s4bench .s4b-r.fx .s4b-b i{background:#4a4d55}
+#s4bench .s4b-r .note{font:700 11px 'Barlow Condensed',sans-serif;font-style:normal;color:#8d9391;letter-spacing:.1em}
+#s4bench .s4b-r .note{border:0!important;box-shadow:none!important;background:none!important;padding:0!important}#s4bench .s4b-r .note::before,#s4bench .s4b-r .note::after{content:none!important}
+
+/* ---- debrief ---- */
+#s4deb{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#101114;color:#f1ece2;font-family:Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0)}
+#s4deb .s4d-body{flex:1 1 auto;overflow-y:auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:12px}
+#s4deb .s4d-k{margin:0;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8d9391}
+#s4deb .s4d-h{margin:0;font:400 64px/.95 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.03em;color:#f1ece2;border-left:4px solid #e2232a;padding-left:12px}
+#s4deb .s4d-h.l{color:#b3bdbb;border-left-color:#4a4d55}
+#s4deb .s4d-s{margin:-4px 0 0 16px;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#b3bdbb}
+#s4deb .s4d-sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#17181d;border-radius:8px;padding:14px 10px;border:1px solid rgba(241,236,226,.08)}
+#s4deb .s4d-p{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+#s4deb .s4d-p b{font:400 20px/1 'Bebas Neue',sans-serif;letter-spacing:.06em;text-align:center;overflow-wrap:anywhere}
+#s4deb .s4d-pt,#s4deb .s4d-plate{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#24262c;display:block}
+#s4deb .s4d-pt img,#s4deb .s4d-pt canvas{width:100%;height:100%;object-fit:cover;display:block}
+#s4deb .s4d-plate{border-radius:8px;display:flex;align-items:center;justify-content:center;font:400 28px 'Bebas Neue',sans-serif;letter-spacing:.06em;color:#b3bdbb;border:1px solid rgba(241,236,226,.18)}
+#s4deb .s4d-l{display:flex;align-items:center;gap:8px;font:400 52px/1 'Bebas Neue',sans-serif}
+#s4deb .s4d-l i{font-style:normal;color:#5d6068}
+#s4deb .s4d-t{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#s4deb .s4d-tile{background:#17181d;border-radius:8px;padding:10px 12px;border:1px solid rgba(241,236,226,.08);display:flex;flex-direction:column;gap:4px}
+#s4deb .s4d-tile small,#s4deb .s4d-form small{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391}
+#s4deb .s4d-tile>b{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#7fd49a}
+#s4deb .s4d-lv{display:flex;align-items:center;gap:10px}
+#s4deb .s4d-badge{flex:0 0 36px;height:36px;border-radius:50%;border:2px solid #f1ece2;display:flex;align-items:center;justify-content:center;font:400 20px 'Bebas Neue',sans-serif}
+#s4deb .s4d-badge.up{border-color:#e9c46a;color:#e9c46a}
+#s4deb .s4d-xb,#s4deb .s4d-fb{position:relative;flex:1;height:8px;border-radius:4px;background:#24262c;overflow:hidden}
+#s4deb .s4d-xb i{display:block;height:100%;background:#f1ece2}
+#s4deb .s4d-form{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:#17181d;border-radius:8px;padding:10px 12px;border:1px solid rgba(241,236,226,.08)}
+#s4deb .s4d-form div:first-child{display:flex;flex-direction:column}
+#s4deb .s4d-form b{font:400 20px/1 'Bebas Neue',sans-serif;letter-spacing:.06em}
+#s4deb .s4d-fb i{position:absolute;left:0;top:0;height:100%;background:#8d9391}
+#s4deb .s4d-fb u{position:absolute;top:0;height:100%;background:#e2232a;text-decoration:none}
+#s4deb .s4d-form span{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em}
+#s4deb .s4d-st{display:flex;flex-direction:column;gap:0}
+#s4deb .s4d-st div{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;min-height:34px;border-bottom:1px solid rgba(241,236,226,.07);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#s4deb .s4d-st span{text-align:center;color:#8d9391}
+#s4deb .s4d-st b{font:400 22px 'Bebas Neue',sans-serif;letter-spacing:.04em}
+#s4deb .s4d-st b:last-child{text-align:right}
+#s4deb .s4d-f{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,rgba(16,17,20,0),#101114 22%);text-align:center}
+#s4deb .s4d-go{width:100%;min-height:56px;border:0;border-radius:8px;background:#e2232a;color:#fff;font:400 24px 'Bebas Neue',sans-serif;letter-spacing:.1em}
+#s4deb .s4d-f p{margin:8px 0 0;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391}
+#s4deb .s4d-l em{font-style:normal}#s4deb .s4d-l{gap:10px}
+@media (max-height:700px){#s4deb .s4d-body{gap:8px;padding-top:6px}#s4deb .s4d-k{display:none}#s4deb .s4d-h{font-size:44px}#s4deb .s4d-s{margin-top:-2px}#s4deb .s4d-sc{padding:8px}#s4deb .s4d-pt,#s4deb .s4d-plate{width:44px;height:44px}#s4deb .s4d-p b{font-size:17px}#s4deb .s4d-l{font-size:38px}#s4deb .s4d-tile{padding:6px 10px;gap:2px}#s4deb .s4d-tile>b{font-size:26px}#s4deb .s4d-badge{flex-basis:30px;height:30px;font-size:17px}#s4deb .s4d-form{padding:6px 10px}#s4deb .s4d-st div{min-height:26px}#s4deb .s4d-st b{font-size:18px}#s4deb .s4d-f{padding-top:6px}}
+
+/* ---- scene as menu ---- */
+html.s4scene #rbApp .s4hh{position:relative;gap:0;padding:0}
+html.s4scene #rbApp .s4hh-room{height:calc(100dvh - 52px - 0px);min-height:560px;margin:0 -16px}
+html.s4scene #rbApp .s4hh-room::after{height:46%;background:linear-gradient(180deg,rgba(10,11,14,0),rgba(10,11,14,.9))}
+html.s4scene #rbApp .s4hh-mk .tg{opacity:1;background:none;padding:0;border:0;font:700 12px 'Barlow Condensed',Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f1ece2;text-shadow:0 1px 6px #000,0 0 3px #000}
+html.s4scene #rbApp .s4hh-mk .rg{width:26px;height:26px;background:rgba(16,18,21,.55);border:1.5px solid rgba(241,236,226,.7)}
+html.s4scene #rbApp .s4hh-mk.s4sc-play .rg{background:#e2232a;border-color:#fff}
+html.s4scene #rbApp .s4hh-tn{position:absolute;left:0;right:0;bottom:calc(14px);padding:0 16px;background:none;border:0;border-radius:0;z-index:5;pointer-events:none}
+html.s4scene #rbApp .s4hh-tn .hd{margin:0;align-items:flex-start}
+html.s4scene #rbApp .s4hh-tn .hd b{font-size:34px;text-shadow:0 2px 12px #000}
+html.s4scene #rbApp .s4hh-tn .hd small{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d8d3c8;text-shadow:0 1px 8px #000}
+html.s4scene #rbApp .s4hh-go,html.s4scene #rbApp .s4hh-ch{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+html.s4scene #rbApp .s4hh .s4hh-strip,html.s4scene #rbApp .s4hh>.rn{display:none}
+
+/* debrief v2: scatter + insight + two actions */
+#s4deb .s4d-mid{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch}
+#s4deb .s4d-bd{background:#17181d;border:1px solid rgba(241,236,226,.08);border-radius:8px;padding:6px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#s4deb .s4d-bd svg{width:100%;height:auto;display:block}
+#s4deb .s4d-bd .bd{fill:#0c0d0f;stroke:#2a2c33;stroke-width:3}
+#s4deb .s4d-bd .dr{fill:none;stroke:#e2232a;stroke-opacity:.35;stroke-width:8}
+#s4deb .s4d-bd .tr{fill:none;stroke:#f1ece2;stroke-opacity:.14;stroke-width:8}
+#s4deb .s4d-bd .bd2{fill:#14161a}
+#s4deb .s4d-bd .wr{stroke:#f1ece2;stroke-opacity:.12;stroke-width:1.2}
+#s4deb .s4d-bd .ob{fill:none;stroke:#f1ece2;stroke-opacity:.25;stroke-width:3}
+#s4deb .s4d-bd .ib{fill:#e2232a;fill-opacity:.7}
+#s4deb .s4d-bd circle.h{fill:#f1ece2;stroke:#101114;stroke-width:2}
+#s4deb .s4d-bd circle.h.on{fill:#f1ece2;stroke:#e2232a;stroke-width:4}
+#s4deb .s4d-bd circle.m{fill:none;stroke:#e2232a;stroke-width:3.5}
+#s4deb .s4d-bd p{margin:0;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d9391;display:flex;gap:4px;align-items:center}
+#s4deb .s4d-bd p i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#s4deb .s4d-bd p i.h{background:#f1ece2}
+#s4deb .s4d-bd p i.m{border:2px solid #e2232a;margin-left:6px}
+#s4deb .s4d-r{display:flex;flex-direction:column;gap:8px}
+#s4deb .s4d-r .s4d-tile{flex:1;justify-content:center}
+#s4deb .s4d-in{margin:0;padding:10px 12px;background:#17181d;border-left:3px solid #e2232a;border-radius:0 8px 8px 0;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#f1ece2}
+#s4deb .s4d-bt{display:grid;gap:10px;grid-template-columns:1fr}
+#s4deb .s4d-bt:has(.s4d-pr){grid-template-columns:1fr 1.15fr}
+#s4deb .s4d-pr{min-height:56px;border:1.5px solid rgba(241,236,226,.55);border-radius:8px;background:none;color:#f1ece2;font:400 22px 'Bebas Neue',sans-serif;letter-spacing:.08em}
+@media (max-height:700px){#s4deb .s4d-mid{grid-template-columns:118px 1fr}#s4deb .s4d-in{font-size:13px;padding:7px 10px}#s4deb .s4d-st div{min-height:28px}}
+
+/* bench v2: dart is the hero on a charcoal equipment stage */
+#s4bench .s4b-dart{background:radial-gradient(120% 90% at 50% 38%,#272a31 0%,#17181d 62%,#121316 100%);border:1px solid rgba(241,236,226,.1);padding:14px 12px 12px;position:relative;overflow:hidden}
+#s4bench .s4b-dart::before{content:"";position:absolute;left:0;right:0;top:calc(14px + 92px);height:1px;background:linear-gradient(90deg,transparent,rgba(241,236,226,.28),transparent)}
+#s4bench .s4b-img{width:310px;max-width:100%;height:auto;margin:6px auto 0}
+#s4bench .s4b-img img{width:100%;height:auto;max-height:84px;-webkit-box-reflect:below 3px linear-gradient(transparent 40%,rgba(255,255,255,.2));filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+#s4bench .s4b-track{inset:-10px 0}
+#s4bench .s4b-pt{width:22px;height:22px;margin:-11px 0 0 -11px;background:#f1ece2;box-shadow:0 0 0 4px rgba(226,35,42,.4),0 0 18px rgba(226,35,42,.85)}
+#s4bench .s4b-pt.d{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+#s4bench .s4b-arc{height:26px;margin-top:22px}
+#s4bench .s4b-gl{margin:4px 0 8px;font-size:12px}
+#s4bench .s4b-sp button{min-height:44px}
+#s4bench .s4b-body{gap:10px}
+#s4bench .s4b-rd>small{display:none}
+#s4bench .s4b-r{row-gap:0}
+#s4bench .s4b-r em{display:none}
+#s4bench .s4b-c{min-height:0;flex-basis:140px;padding:10px}
+#s4bench .s4b-c small{display:none}
+@media (max-height:700px){#s4bench .s4b-img{width:250px}#s4bench .s4b-sp button{min-height:40px}}
+#s4bench .s4b-img{width:310px;overflow:visible}
+#s4bench .s4b-img img{width:440px;max-width:none;max-height:none;margin-left:-65px;height:auto}
+#s4bench .s4b-dart::before{top:calc(14px + 126px)}
+#s4bench .s4b-arc{margin-top:34px}
+@media (max-height:700px){#s4bench .s4b-img{width:250px}#s4bench .s4b-img img{width:355px;margin-left:-52px}}
+#s4bench .s4b-dart{flex:none}
+#s4bench .s4b-dart::before{display:none}
+#s4bench .s4b-img img{width:392px;margin-left:-52px;margin-top:-10px}
+#s4bench .s4b-arc{margin-top:26px}
+@media (max-height:700px){#s4bench .s4b-img img{width:340px;margin-left:-45px}}
+
+/* scene v2: room sized so every object stays on screen; text sits on the floor, no cards */
+html.s4scene #rbApp .s4hh-room{height:min(470px,calc(100dvh - 300px));min-height:300px;margin:0 -16px}
+html.s4scene #rbApp .s4hh-room::after{height:30%}
+html.s4scene #rbApp .s4hh-tn{position:relative;left:auto;right:auto;bottom:auto;padding:0;margin-top:-34px;z-index:5;pointer-events:none}
+html.s4scene #rbApp .s4hh-tn .hd{gap:2px;display:flex;flex-direction:column}
+html.s4scene #rbApp .s4hh-tn .hd b{font:400 32px/1 'Bebas Neue',sans-serif;letter-spacing:.04em}
+html.s4scene #rbApp .s4sc-hint{margin:0;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d8d3c8}
+html.s4scene #rbApp .s4hh-strip,html.s4scene #rbApp .s4hh>.bee{display:none}
+html.s4scene #rbApp .s4sc-ch{margin-top:12px;padding-top:10px;border-top:1px solid rgba(241,236,226,.14)}
+html.s4scene #rbApp .s4sc-ch>small{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391}
+html.s4scene #rbApp .s4sc-ch>div{display:flex;gap:22px;margin-top:4px}
+html.s4scene #rbApp .s4sc-ch span{display:flex;flex-direction:column}
+html.s4scene #rbApp .s4sc-ch em{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#b3bdbb;font-style:normal}
+html.s4scene #rbApp .s4sc-ch b{font:400 24px 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#f1ece2}
+html.s4scene #rbApp .s4sc-ch b.up{color:#7fd49a}
+html.s4scene #rbApp .s4sc-ch b.gd{color:#e9c46a}
+
+#s4deb .s4d-bd .wr{stroke-opacity:.3}
+#s4deb .s4d-bd .bd{fill:#15171b;stroke:#4a4d55}
+#s4deb .s4d-bd .dr{stroke-opacity:.7;stroke-width:9}
+#s4deb .s4d-bd .tr{stroke-opacity:.35}
+#s4deb .s4d-bd .wd{fill:#e2232a;fill-opacity:.95}
+#s4deb .s4d-bd .wl{fill:#f1ece2;font:700 26px 'Barlow Condensed',sans-serif}
+#s4deb .s4d-fn{margin:-4px 0 0;font:500 12px Inter,sans-serif;color:#8d9391}
+/* bench P1s: whole dart inside the stage, quiet contact points */
+#s4bench .s4b-img img{width:340px;margin-left:-15px}
+#s4bench .s4b-pt{width:14px;height:14px;margin:-7px 0 0 -7px;box-shadow:0 0 0 2px rgba(16,17,20,.7)}
+#s4bench .s4b-pt.d{width:8px;height:8px;margin:-4px 0 0 -4px;background:#e2232a;box-shadow:none}
+@media (max-height:700px){#s4bench .s4b-img img{width:300px;margin-left:-25px}}
+html.s4scene #rbApp .s4sc-play .rg{width:40px;height:40px}
+html.s4scene #rbApp .s4hh-mk .tg{text-shadow:0 1px 4px #000}
+html.s4scene #rbApp .s4hh-trp .tg{left:50%!important;right:auto!important;top:-22px!important;bottom:auto!important;transform:translateX(-50%)}
+html.s4scene #rbApp .s4hh-trp .tg{left:-6px!important;transform:none}
+
+/* ===== v3: picture carries the screen ===== */
+#s4deb .s4d-v3{gap:10px;padding-top:0}
+#s4deb .s4d-hero{position:relative;margin:0 -16px}
+#s4deb .s4d-hero .s4d-h{position:absolute;left:16px;top:6px;margin:0;font-size:46px;z-index:2;padding-left:10px}
+#s4deb .s4d-big{position:absolute;right:16px;top:8px;font:400 46px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#f1ece2;z-index:2}
+#s4deb .s4d-big i{color:#5d6168;font-style:normal;padding:0 4px}
+#s4deb .s4d-hero svg{display:block;width:100%;height:auto;margin-top:40px}
+#s4deb .s4d-hero .bd{fill:#14161a;stroke:#4a4d55;stroke-width:3}
+#s4deb .s4d-hero .dr{fill:none;stroke:#e2232a;stroke-opacity:.7;stroke-width:9}
+#s4deb .s4d-hero .tr{fill:none;stroke:#f1ece2;stroke-opacity:.3;stroke-width:8}
+#s4deb .s4d-hero .bd2{fill:#181a1f}
+#s4deb .s4d-hero .wr{stroke:#f1ece2;stroke-opacity:.28;stroke-width:1.2}
+#s4deb .s4d-hero .ob{fill:none;stroke:#f1ece2;stroke-opacity:.35;stroke-width:3}
+#s4deb .s4d-hero .ib{fill:#e2232a}
+#s4deb .s4d-hero .nm{fill:#8d9391;font:700 15px 'Barlow Condensed',sans-serif}
+#s4deb .s4d-hero .wd{fill:#e2232a}
+#s4deb .s4d-hero .wl{fill:#f1ece2;font:700 22px 'Barlow Condensed',sans-serif}
+#s4deb .s4d-hero circle.h{fill:#f1ece2;stroke:#101114;stroke-width:2.5}
+#s4deb .s4d-hero circle.h.on{stroke:#e2232a;stroke-width:4}
+#s4deb .s4d-hero circle.m{fill:none;stroke:#e2232a;stroke-width:4}
+#s4deb .s4d-lg{position:absolute;left:16px;bottom:4px;margin:0;display:flex;gap:6px;align-items:center;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d9391}
+#s4deb .s4d-lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#s4deb .s4d-lg i.h{background:#f1ece2}#s4deb .s4d-lg i.m{border:2px solid #e2232a;margin-left:8px}
+#s4deb .s4d-v3 .s4d-in{background:none;border-left:0;padding:0;text-align:center;font-size:16px}
+#s4deb .s4d-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#s4deb .ch{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;background:#17181d;border:1px solid rgba(241,236,226,.1);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f1ece2}
+#s4deb .ch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s4deb .ch.cash{color:#7fd49a}#s4deb .ch.up{color:#e9c46a}
+#s4deb .s4d-dt{align-self:center;min-height:44px;padding:0 18px;background:none;border:0;color:#b3bdbb;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+#s4deb .s4d-det{display:flex;flex-direction:column;gap:10px}
+@media (max-height:700px){#s4deb .s4d-hero .s4d-h{font-size:36px}#s4deb .s4d-big{font-size:36px}#s4deb .s4d-hero svg{margin-top:30px;max-height:300px}}
+/* bench v3 */
+#s4bench .s4b-dart{padding:12px 0 10px;background:radial-gradient(120% 90% at 50% 40%,#2a2d34 0%,#17181d 60%,#111215 100%)}
+#s4bench .s4b-img{width:100%;margin:0}
+#s4bench .s4b-img img{width:118%;margin-left:-9%;margin-top:-4px;max-height:none;filter:drop-shadow(0 14px 16px rgba(0,0,0,.6))}
+#s4bench .s4b-gl{position:absolute;left:14px;top:12px;margin:0;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#b3bdbb}
+#s4bench .s4b-gl b{display:none}
+#s4bench .s4b-sp{padding:0 12px;margin-top:8px}
+#s4bench .s4b-l3{position:absolute;right:14px;top:10px;margin:0;display:flex;gap:8px;font:400 22px 'Bebas Neue',sans-serif;color:#f1ece2}
+#s4bench .s4b-ro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#s4bench .s4b-ro span{display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:8px;background:#17181d;border:1px solid rgba(241,236,226,.08);font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d9391}
+#s4bench .s4b-ro b{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;color:#f1ece2}
+#s4bench .s4b-row{gap:10px}
+#s4bench .s4b-t{position:relative;flex:0 0 112px;height:112px;padding:0;border-radius:8px;border:1.5px solid rgba(241,236,226,.1);background:radial-gradient(100% 100% at 50% 40%,#25272d,#14151a);overflow:hidden;scroll-snap-align:start}
+#s4bench .s4b-t img{position:absolute;left:50%;top:44%;width:300%;max-width:none;transform:translate(-50%,-50%)}
+#s4bench .s4b-t.wide img{width:200%}
+#s4bench .s4b-t.on{border-color:#f1ece2}
+#s4bench .s4b-t.lock img{opacity:.45}
+#s4bench .s4b-t b{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;background:linear-gradient(180deg,transparent,rgba(10,11,13,.92));font:700 12px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f1ece2;text-align:left}
+#s4bench .s4b-t em{position:absolute;right:6px;top:6px;font:700 11px 'Barlow Condensed',sans-serif;font-style:normal;letter-spacing:.08em;color:#f1ece2;background:rgba(10,11,13,.75);padding:2px 6px;border-radius:4px}
+
+#s4deb .s4d-hero svg .wl{display:none}
+#s4bench .s4b-img img{width:106%;margin-left:-3%}
+#s4bench .s4b-t{flex-basis:136px;height:136px}
+/* hub v3: the room is the screen, text floats on the floor */
+html.s4scene #rbApp .s4hh{position:relative}
+html.s4scene #rbApp .s4hh-room{height:calc(100dvh - 196px);min-height:420px}
+html.s4scene #rbApp .s4hh-room::after{height:34%}
+html.s4scene #rbApp .s4hh-tn{position:absolute;left:16px;right:16px;bottom:56px;margin:0}
+html.s4scene #rbApp .s4hh-tn .hd b{font-size:28px}
+html.s4scene #rbApp .s4sc-hint{display:none}
+html.s4scene #rbApp .s4sc-ch{position:absolute;left:16px;bottom:12px;margin:0;padding:0;border:0;display:flex;gap:8px}
+html.s4scene #rbApp .s4sc-ch>*{display:inline-flex}
+html.s4scene #rbApp .s4sc-ch b{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;background:rgba(16,17,20,.78);border:1px solid rgba(241,236,226,.14);font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#f1ece2}
+html.s4scene #rbApp .s4sc-ch b.up{color:#7fd49a}
+
+/* v3.1 */
+#s4deb .s4d-hero .dr{stroke:#5a5d65;stroke-opacity:.8}
+#s4deb .s4d-hero circle.m{stroke-width:3}
+#s4deb .s4d-chips{flex-wrap:nowrap;gap:6px}
+#s4deb .ch{padding:0 9px;font-size:13px;gap:4px;white-space:nowrap}
+#s4deb .s4d-big{display:flex;align-items:center;gap:8px}
+#s4deb .s4d-oa{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#23252b;display:inline-flex;align-items:center;justify-content:center}
+#s4deb .s4d-oa img{width:100%;height:100%;object-fit:cover}
+#s4deb .s4d-oa svg,#s4deb .s4d-plate svg{width:70%;height:70%;fill:#5d6168}
+#s4deb .s4d-plate{display:flex;align-items:center;justify-content:center}
+#s4deb .s4d-plate svg{width:60%;height:60%}
+#s4deb .s4d-det{margin-bottom:8px}
+#s4bench .s4b-img img{width:104%;margin-left:-9%}
+#s4bench .s4b-sp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 2px;line-height:1.1}
+#s4bench .s4b-sp button small{font:500 10px Inter,sans-serif;letter-spacing:0;text-transform:none;opacity:.7}
+#s4bench .s4b-t img{transition:none}
+#s4bench .s4b-row[data-tab=shaft] .s4b-t img{width:300%;left:calc(50% + (.5 - .66)*300%)}
+#s4bench .s4b-row[data-tab=flight] .s4b-t img{width:300%;left:calc(50% + (.5 - .87)*300%);top:46%}
+#s4bench .s4b-row[data-tab=point] .s4b-t img{width:300%;left:calc(50% + (.5 - .13)*300%)}
+html.s4scene #rbApp .s4sc-ch b{flex-direction:column;align-items:flex-start;justify-content:center;padding:4px 12px;line-height:1}
+html.s4scene #rbApp .s4sc-ch b small{font:700 10px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b3bdbb}
+html.s4scene #rbApp .s4hh-cards .tg{left:auto!important;right:-4px!important;transform:none!important}
+html.s4scene #rbApp .s4hh-mk{min-width:44px;min-height:44px}
+#s4deb .ch{padding:0 8px;font-size:12px;letter-spacing:.04em}
+#s4deb .s4d-chips{margin:0 -6px}
+#s4deb .s4d-oa svg{width:88%;height:88%;fill:#7b8087}
+#s4bench .s4b-img img{width:110%;margin-left:-8%}
+#s4deb .s4d-oa svg{width:30px;height:30px;fill:#8d9391}
+@media (max-height:700px){
+#s4bench .s4b-body{gap:8px}
+#s4bench .s4b-img img{width:100%;margin-left:-4%}
+#s4bench .s4b-arc{display:none}
+#s4bench .s4b-dart{padding:8px 0 8px}
+#s4bench .s4b-sp{margin-top:0}
+#s4bench .s4b-sp button{min-height:40px}
+#s4bench .s4b-ro span{padding:4px 0}#s4bench .s4b-ro b{font-size:24px}
+#s4bench .s4b-tabs button{min-height:36px;font-size:18px}
+#s4bench .s4b-t{flex-basis:104px;height:96px}
+#s4bench .s4b-h{min-height:48px;padding:4px 16px}
+}
+html.s4scene #rbApp .s4hh-trp .tg{left:46px!important;top:12px!important;transform:none!important}
+
+#s4deb .s4d-hero>svg{display:block;width:100%;height:auto;margin-top:40px}
+#s4deb .s4d-hero svg{margin-top:0}
+#s4deb .s4d-hero>svg{margin-top:40px}
+#s4deb .s4d-hero circle.m{stroke-width:2.2}
+#s4deb .s4d-hero circle.h{stroke-width:2}
+#s4bench .s4b-img img{width:100%;margin-left:-4%}
+#s4bench .s4b-gl{display:none}
+#s4bench .s4b-l3{align-items:baseline}
+#s4bench .s4b-l3 small{font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391;margin-right:2px}
+#s4bench .s4b-row{margin:0 -16px;padding:2px 16px 6px;scroll-padding-left:16px}
+#s4bench .s4b-t .eq{position:absolute;right:6px;top:6px;font:700 11px 'Barlow Condensed',sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7fd49a;background:rgba(10,11,13,.75);padding:2px 6px;border-radius:4px}
+html.s4scene #rbApp .s4sc-ch{flex-direction:column;gap:4px}
+html.s4scene #rbApp .s4sc-ch>p{margin:0;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d8d3c8;text-shadow:0 1px 4px #000}
+html.s4scene #rbApp .s4sc-ch>div{display:flex;gap:8px;margin:0}
+html.s4scene #rbApp .s4hh-trp .tg{left:-4px!important;top:-24px!important}
+html.s4scene #rbApp .s4hh-tn{bottom:92px}
+html.s4scene #rbApp .s4hh-trp .tg{left:-4px!important;top:48px!important}
+html.s4scene #rbApp .s4hh-cards .tg{left:50%!important;right:auto!important;top:-24px!important;transform:translateX(-50%)!important}
+html.s4scene #rbApp .s4hh-trp .tg{left:0!important;transform:none!important}
+html.s4scene #rbApp .s4hh-trp .tg{margin-left:12px}
+/* hub P2: warm light falloff + vignette so the room has depth; heading clear of the character on short phones */
+html.s4scene #rbApp .s4hh-room::after{content:none!important}
+html.s4scene #rbApp .s4hh-stage::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;background:radial-gradient(38% 34% at 62% 22%,rgba(255,190,100,.16),transparent 70%),radial-gradient(95% 85% at 50% 42%,transparent 58%,rgba(6,7,9,.5) 100%),linear-gradient(to top,rgba(8,9,11,.6),transparent 30%)}
+@media (max-height:700px){html.s4scene #rbApp .s4hh-tn{bottom:84px}html.s4scene #rbApp .s4hh-tn .hd b{font-size:26px}}
+/* bench: trajectory caption and the one-line kit effect for the selected part */
+#s4bench .s4b-cap{margin:2px 0 0;text-align:center;font:600 12px 'Inter',sans-serif;color:#8d9391;letter-spacing:.01em}
+#s4bench .s4b-fx{margin:10px 16px 0;font:500 13px/1.35 'Inter',sans-serif;color:#d8d3c8;text-align:center}
+@media (max-height:700px){#s4bench .s4b-cap{display:none}#s4bench .s4b-fx{margin-top:6px;font-size:12px}}
+@media (max-height:700px){html.s4scene #rbApp .s4hh-trp .tg{top:36px!important}}
+</style>
+<script>/* TOPS S4 · THE LOOP SLICE (proof, flag ?bench=1 or localStorage tops_bench=1). Hayden 10 Dec: the in-between should feel like playing.
+   1. SETUP BENCH: barrel, shaft, flight, point from what you own; the three readouts are the REAL throwParams() for the setup on screen (it is
+      evaluated against a throwaway match stub, then everything is put back). Grip position (front to rear) is a small, bounded VISUAL release
+      angle: +/-0.04 rad on the 6 degree arrival slope in dartStuckDir/fly (game4.js, window.TOPS_GRIPD). It never reaches scoring, aim or throwParams.
+   2. THROW 3: three practice darts in the existing scoring drill (no XP, no best, no season flag), then back to the bench with the result.
+   Nothing here runs without the flag. No scoring, aim, throw-maths, economy or reward code is changed. */
+(function () {
+  'use strict';
+  let on = false; try { on = /[?&]bench=1/.test(location.search) || localStorage.getItem('tops_bench') === '1'; if (/[?&]bench=1/.test(location.search)) localStorage.setItem('tops_bench', '1'); if (/[?&]bench=0/.test(location.search)) { localStorage.removeItem('tops_bench'); on = false; } } catch (e) {}
+  if (!on && !/[?&]scene=1/.test(location.search)) { try { if (localStorage.getItem('tops_scene') !== '1') return; } catch (e) { return; } }
+  window.TOPS_BENCH = 1;
+  const GRIP_MAX = 0.04;
+  const gripOf = () => { const g = (save && save.grip) || {}; return { pos: Math.max(0, Math.min(1, g.pos == null ? .5 : g.pos)), spread: g.spread || 'mid' }; };
+  const applyGrip = () => { window.TOPS_GRIPD = (gripOf().pos - .5) * 2 * GRIP_MAX; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tick = setInterval(() => { try { if (typeof save !== 'undefined' && save) { applyGrip(); clearInterval(tick); } } catch (e) {} }, 400);
+
+  /* ---- real params for any setup ---- */
+  function params(b, sh, fl, pt) {
+    const sv = { barrel: save.barrel, setup: save.setup }, sS = S;
+    try {
+      save.barrel = b.id; save.setup = { shaft: sh.id, flight: fl.id, point: pt.id };
+      S = { done: true, practice: true, mp: null, barrel: b, aim: { x: 0, y: 0 }, cur: 0, adren: 0, dart: 1 };
+      return throwParams();
+    } catch (e) { return null; } finally { S = sS; save.barrel = sv.barrel; save.setup = sv.setup; }
+  }
+  const cur = () => { const sp = setupParts(); return [barrel(), sp.shaft, sp.fl, sp.pt]; };
+  let range = null;
+  function ranges() {
+    if (range) return range; const r = { s0: [1e9, -1e9], A: [1e9, -1e9], P: [1e9, -1e9] };
+    BARRELS.forEach(b => SHAFTS.forEach(sh => FSHAPES.forEach(fl => POINTS.forEach(pt => { const p = params(b, sh, fl, pt); if (!p) return; ['s0', 'A', 'P'].forEach(k => { r[k][0] = Math.min(r[k][0], p[k]); r[k][1] = Math.max(r[k][1], p[k]); }); }))));
+    return (range = r);
+  }
+  const ownB = b => (save.owned || []).includes(b.id);
+  const ownS = (k, id) => (save.ownedSetup || []).includes(k + ':' + id);
+  const TABS = [['barrel', 'Barrel'], ['shaft', 'Shaft'], ['flight', 'Flight'], ['point', 'Point']];
+  let tab = 'barrel', base = null, last = null, root = null;
+
+  function lines(item, k) {
+    if (k === 'barrel') return `${item.base.toFixed(1)} base · sway ${item.sway.toFixed(2)}`;
+    if (k === 'shaft') return `${Math.round(item.len * 1000)} mm · sway ${item.sway >= 0 ? '+' : ''}${Math.round(item.sway * 100)}% · window ${item.tol >= 0 ? '+' : ''}${Math.round(item.tol * 100)}%`;
+    if (k === 'flight') return `spread ${item.base >= 0 ? '+' : ''}${Math.round(item.base * 100)}% · window ${item.tol >= 0 ? '+' : ''}${Math.round(item.tol * 100)}%`;
+    return `spread ${item.base >= 0 ? '+' : ''}${Math.round(item.base * 100)}%`;
+  }
+  function items() {
+    if (tab === 'barrel') return BARRELS.map(b => ({ it: b, own: ownB(b), on: save.barrel === b.id, k: 'barrel' }));
+    const L = tab === 'shaft' ? SHAFTS : tab === 'flight' ? FSHAPES : POINTS, sv = (save.setup || {})[tab];
+    return L.map(x => ({ it: x, own: ownS(tab, x.id), on: sv === x.id, k: tab }));
+  }
+  function equip(o) {
+    if (!o.own) { try { showShop(o.k === 'barrel' ? 'barrel' : o.k); } catch (e) {} close(); return; }
+    if (o.k === 'barrel') save.barrel = o.it.id; else { save.setup = save.setup || {}; save.setup[o.k] = o.it.id; }
+    try { persist(); } catch (e) {} draw();
+  }
+  const bar = (v, r, lowGood) => { const f = (v - r[0]) / Math.max(1e-6, r[1] - r[0]); return Math.round((lowGood ? 1 - f : f) * 100); };
+  function arrow(d, lowGood) { if (Math.abs(d) < .05) return ''; const better = lowGood ? d < 0 : d > 0; return `<i class="${better ? 'up' : 'dn'}">${better ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}</i>`; }
+
+  /* side view of the tip path, same formula as fly(): linear rise plus a sine arc whose height is solved from the arrival slope (0.105 rad + grip offset) */
+  function arcSvg(pos) {
+    const L = 2.37, W = 300, H = 56, pts = g => { const a = (.105 + g), A = Math.max(0, (L * Math.tan(a)) / Math.PI); let d = ''; for (let i = 0; i <= 24; i++) { const k = i / 24, y = Math.sin(k * Math.PI) * A; d += (i ? 'L' : 'M') + (k * W).toFixed(1) + ' ' + (H - 6 - y * 330).toFixed(1); } return d; };
+    return `<svg class="s4b-arc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pts(-GRIP_MAX)}" class="g"/><path d="${pts(GRIP_MAX)}" class="g"/><path d="${pts((pos - .5) * 2 * GRIP_MAX)}" class="c"/></svg>`;
+  }
+  /* Engine's kit effects lines (TOPS_KITFX, s4kit): one line, only for the selected part, trade-off wording as written. Absent when the kit flag is off. */
+  function fxLine() {
+    try {
+      const F = window.TOPS_KITFX; if (!F || !window.TOPS_S4KIT) return '';
+      const on = items().find(o => o.on); if (!on) return '';
+      const t = on.k === 'barrel' ? F.barrel : (F[on.k] || {})[on.it.id];
+      return typeof t === 'string' ? t : '';
+    } catch (e) { return ''; }
+  }
+  function draw() {
+    if (!root) return;
+    const R = ranges(), p = params(...cur()), g = gripOf(); if (!p) return;
+    if (!base) base = p;
+    const sp = setupParts();
+    let img = ''; try { img = V.dartShot(save.flight, Object.assign({ barrel: barrel() }, sp)); } catch (e) {}
+    const rows = [['Spread', 's0', 'mm', true, 1, 'Your barrel, flight and point'], ['Drift', 'A', 'mm', true, 0, 'Set by your Control stat'], ['Timing window', 'P', 'ms', false, 1, 'Set by your Rhythm stat']];
+    const cards = items().map((o, i) => `<button type="button" class="s4b-c${o.on ? ' on' : ''}${o.own ? '' : ' lock'}" data-i="${i}" aria-pressed="${o.on}"><b>${esc(o.it.n)}</b><small>${esc(lines(o.it, o.k))}</small><span>${o.on ? 'Equipped' : o.own ? 'Tap to equip' : '$' + o.it.price + ' · in the shop'}</span></button>`).join('');
+    const gl = g.pos < .34 ? 'Front grip: flatter flight' : g.pos > .66 ? 'Rear grip: nose-down flight' : 'Middle grip: the standard 6° arrival';
+    const TK = { shaft: 'shaft', flight: 'fl', point: 'pt' };
+    const tile = o => { let im = ''; try { const o2 = Object.assign({ barrel: barrel() }, sp); if (o.k === 'barrel') o2.barrel = o.it; else o2[TK[o.k]] = o.it; im = V.dartShot(save.flight, o2); } catch (e) {} return im; };
+    const tiles = items().map((o, i) => `<button type="button" class="s4b-t${o.on ? ' on' : ''}${o.own ? '' : ' lock'}${tab === 'barrel' ? '' : ' wide'}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.it.n)}${o.own ? '' : ', $' + o.it.price + ' in the shop'}"><img alt="" src="${tile(o)}"><b>${esc(o.it.n)}</b>${o.on ? '<i class="eq">Equipped</i>' : ''}${o.own ? '' : `<em>$${o.it.price}</em>`}</button>`).join('');
+    const gw = g.pos < .34 ? 'Front' : g.pos > .66 ? 'Rear' : 'Middle';
+    root.innerHTML = `
+    <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2></header>
+    <div class="s4b-body">
+      <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
+        ${arcSvg(g.pos)}<p class="s4b-cap">Flight arcs: dashed is the front and rear limit, red is your grip</p><p class="s4b-gl"><b>Grip</b> ${gw}</p>
+        <div class="s4b-sp" role="group" aria-label="Grip position">${[['.12', 'Front', 'flatter flight'], ['.5', 'Middle', 'standard 6°'], ['.88', 'Rear', 'nose-down']].map(([v, n, h]) => `<button type="button" data-gp="${v}" aria-pressed="${gw === n}"><span>${n}</span><small>${h}</small></button>`).join('')}</div>
+        ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts"><small>Last 3</small>${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
+      <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
+      <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
+      <div class="s4b-row" data-tab="${tab}">${tiles}</div>
+      ${fxLine() ? `<p class="s4b-fx">${esc(fxLine())}</p>` : ''}
+    </div>
+    <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
+    root.querySelector('#s4bX').onclick = close;
+    root.querySelector('#s4bGo').onclick = throw3;
+    root.querySelectorAll('.s4b-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+    root.querySelectorAll('.s4b-c').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
+    root.querySelectorAll('.s4b-t').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
+    root.querySelectorAll('.s4b-sp button').forEach(b => b.onclick = () => { save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: +b.dataset.gp }); applyGrip(); try { persist(); } catch (e) {} draw(); });
+    const tr = root.querySelector('#s4bTrack'); let drag = false;
+    const mv = e => { const r = tr.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width * 100 - 12) / 76; save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: Math.max(0, Math.min(1, x)) }); applyGrip(); root.querySelectorAll('.s4b-pt').forEach((el, i) => { const gp = gripOf().pos; el.style.left = (12 + (i === 0 ? gp : i === 1 ? Math.max(0, gp - .12) : Math.min(1, gp + .12)) * 76) + '%'; }); const gl2 = root.querySelector('.s4b-gl'); const q = gripOf().pos; gl2.innerHTML = '<b>Grip</b> ' + (q < .34 ? 'Front' : q > .66 ? 'Rear' : 'Middle'); };
+    tr.addEventListener('pointerdown', e => { drag = true; try { tr.setPointerCapture(e.pointerId); } catch (x) {} mv(e); });
+    tr.addEventListener('pointermove', e => { if (drag) mv(e); });
+    tr.addEventListener('pointerup', () => { drag = false; try { persist(); } catch (e) {} });
+  }
+  function open(res) {
+    if (root) return; base = null; if (res) last = res;
+    root = document.createElement('div'); root.id = 's4bench'; root.className = 's4b'; document.body.appendChild(root); draw();
+    try { const c = career(); } catch (e) {}
+  }
+  function close() { if (root) { root.remove(); root = null; } }
+  window.TOPS_BENCH_OPEN = open;
+
+  function throw3() {
+    try {
+      close();
+      startDrill('scoring');
+      if (!S || !S.drill) return;
+      S.drill.max = 3; S.drill.noXP = true; S.drill.rewarded = false; S.drill.bench = 1;
+      const t = $('introStakes'); if (t) t.textContent = 'Three darts with this setup';
+      drillBar();
+    } catch (e) { open(); }
+  }
+  /* finish: skip the drill result screen (no best, no XP, no season flag), go back to the bench with what happened */
+  try {
+    const _ed = endDrill;
+    endDrill = function () {
+      if (S && S.drill && S.drill.bench) {
+        const D = S.drill, res = D.darts.slice(0, 3).map(d => ({ l: d.l, v: d.v, tm: d.tm }));
+        S.done = true; try { $('drillBar').hidden = true; } catch (e) {} S = null;
+        try { showHub('play'); } catch (e) {}
+        setTimeout(() => open(res), 60); return;
+      }
+      return _ed.apply(this, arguments);
+    };
+  } catch (e) {}
+
+
+  /* ================= 2. POST-MATCH DEBRIEF (same flag). Reads the match the game already finished; changes nothing. ================= */
+
+  /* scatter + insight from the engine's own S.log (x,y in mm from the bull, hit label, score, scoreBefore). Nothing recorded here, nothing invented. */
+  function myDarts(p0) { try { return (S.log || []).filter(r => r.player === p0.name && isFinite(r.x) && isFinite(r.y)); } catch (e) { return []; } }
+  function scatterSvg(ds, hi) {
+    const R = 170, wires = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 9) * Math.PI / 180; wires.push(`<line x1="${(15.9 * Math.sin(a)).toFixed(1)}" y1="${(-15.9 * Math.cos(a)).toFixed(1)}" x2="${(R * Math.sin(a)).toFixed(1)}" y2="${(-R * Math.cos(a)).toFixed(1)}"/>`); }
+    const dots = ds.map(r => { const miss = !(r.score > 0), on = hi && r.scoreBefore === hi * 2; const cx = Math.max(-205, Math.min(205, r.x)), cy = Math.max(-205, Math.min(205, r.y)); return miss ? `<circle class="m" cx="${cx}" cy="${cy}" r="${on ? 6 : 4.8}"/>` : `<circle class="h${on ? ' on' : ''}" cx="${cx}" cy="${cy}" r="${on ? 6 : 4.8}"/>`; }).join('');
+    let nums = ''; try { for (let i = 0; i < 20; i++) { const c = (90 - i * 18) * Math.PI / 180; nums += `<text class="nm" x="${(191 * Math.cos(c)).toFixed(1)}" y="${(-191 * Math.sin(c) + 6).toFixed(1)}" text-anchor="middle">${ORDER[i]}</text>`; } } catch (e) {}
+    let wedge = ''; try { if (hi) { const i = ORDER.indexOf(hi), c = (90 - i * 18) * Math.PI / 180, a0 = c - 9 * Math.PI / 180, a1 = c + 9 * Math.PI / 180, P = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (-r * Math.sin(a)).toFixed(1); wedge = `<path class="wd" d="M${P(162, a0)} A162 162 0 0 0 ${P(162, a1)} L${P(170, a1)} A170 170 0 0 1 ${P(170, a0)}Z"/>`; } } catch (e) {}
+    return `<svg viewBox="-210 -210 420 420" role="img" aria-label="Where your darts landed"><circle r="170" class="bd"/><circle r="166" class="dr"/><circle r="103" class="tr"/><circle r="99" class="bd2"/><g class="wr">${wires.join('')}</g><circle r="15.9" class="ob"/><circle r="6.35" class="ib"/>${nums}${wedge}${dots}</svg>`;
+  }
+  function insight(ds) {
+    const by = {}; ds.forEach(r => { const b = r.scoreBefore; if (b >= 2 && b <= 40 && b % 2 === 0) (by[b / 2] = by[b / 2] || []).push(r); });
+    let best = 0; Object.keys(by).forEach(k => { if (!best || by[k].length > by[best].length) best = +k; });
+    if (!best || by[best].length < 3) return null;
+    const a = by[best], hit = a.filter(r => r.score === r.scoreBefore && /^D/i.test(String(r.hit))).length, out = a.filter(r => Math.hypot(r.x, r.y) > 170).length;
+    return { d: best, n: a.length, hit, out, text: `${hit} of your ${a.length} darts at D${best} hit the double` + (out ? `, ${out} went outside the wire.` : '.') };
+  }
+  const SIL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z"/></svg>';
+  const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
+  const money0 = v => '$' + Math.round(v || 0);
+  function debrief() {
+    try {
+      if (document.getElementById('s4deb') || !S || S.practice) return;
+      const p0 = S.p[0], p1 = S.p[1]; if (!p0 || !p1) return;
+      const won = p0.legs > p1.legs, c = career();
+      let xp = null; try { xp = window.C3 && C3.s3MatchXP ? C3.s3MatchXP() : null; } catch (e) {}
+      const v3 = (() => { try { return C3.V3(); } catch (e) { return null; } })();
+      const need = v3 ? C3.lvNeed(v3.lv) : 1, aft = xp ? xp.after : v3 ? { lv: v3.lv, xp: v3.xp } : null, bef = xp ? xp.before : aft;
+      const up = xp && xp.ups && xp.ups.length ? 1 : 0;
+      const fl = S.formLog || {}; let top = null; try { const A = TOPS_ST2_API; Object.keys(fl).forEach(id => { if (!top || fl[id] > fl[top]) top = id; }); if (top) { const st = A.STATS.find(x => x.id === top); top = { id: top, n: st ? st.n : top, gain: fl[top], size: 100 * (1 + (save.st2 ? save.st2.v[top] : 20) / 60), now: save.st2 ? save.st2.form[top] : 0 }; } } catch (e) { top = null; }
+      const lit = (S.formLit || []).filter(x => x && x.up);
+      const co = a => a.coAtt ? Math.round(a.coHit / a.coAtt * 100) + '%' : '–';
+      const av = a => { try { return avg(a).toFixed(1); } catch (e) { return '–'; } };
+      const oppTripo = !!TRF[String(p1.name || '').toUpperCase()];
+      const initials = String(p1.disp || p1.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Doubles hit', co(p0), co(p1)]];
+      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins);
+      const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
+      const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
+      d.innerHTML = `
+      <div class="s4d-body s4d-v3">
+        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
+        ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
+        <div class="s4d-chips">
+          <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
+          <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
+          ${top ? `<span class="ch"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>${esc(top.n)} +${lit.length ? '1' : Math.round(top.gain)}</span>` : ''}
+          ${won && p0.hf ? `<span class="ch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Out ${p0.hf}</span>` : ''}
+        </div>
+        <button type="button" class="s4d-dt" id="s4dDt" aria-expanded="false">Details</button>
+        <div class="s4d-det" hidden>
+          <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
+            <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
+            <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${SIL}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
+          <div class="s4d-st">${rows.map(([n, a2, b2]) => `<div><b>${a2}</b><span>${n}</span><b>${b2}</b></div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="s4d-f"><div class="s4d-bt">${canDrill ? `<button type="button" class="s4d-pr" id="s4dPr">Practise D${ins.d}</button>` : ''}<button type="button" class="s4d-go" id="s4dGo">Next match</button></div></div>`;
+      document.body.appendChild(d);
+      d.querySelector('#s4dGo').onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); };
+      d.querySelector('#s4dDt').onclick = e => { const dt = d.querySelector('.s4d-det'); dt.hidden = !dt.hidden; e.currentTarget.setAttribute('aria-expanded', String(!dt.hidden)); e.currentTarget.textContent = dt.hidden ? 'Details' : 'Hide details'; };
+      const pr = d.querySelector('#s4dPr'); if (pr) pr.onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); let n = 0; const t = setInterval(() => { n++; try { if (!S || S.done) { clearInterval(t); startDrill('doubles'); } } catch (e) {} if (n > 25) clearInterval(t); }, 300); };
+    } catch (e) {}
+  }
+  try {
+    const rs = document.getElementById('result');
+    if (rs) new MutationObserver(() => { if (!rs.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(rs, { attributes: true, attributeFilter: ['hidden'] });
+    else document.addEventListener('DOMContentLoaded', () => { const r2 = document.getElementById('result'); if (r2) new MutationObserver(() => { if (!r2.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(r2, { attributes: true, attributeFilter: ['hidden'] }); });
+  } catch (e) {}
+
+
+  /* ================= 3. SCENE AS MENU (hub test, flag ?scene=1): the room is the screen; objects are the buttons. ================= */
+  let SCN = false; try { SCN = /[?&]scene=1/.test(location.search) || localStorage.getItem('tops_scene') === '1'; if (/[?&]scene=1/.test(location.search)) localStorage.setItem('tops_scene', '1'); if (/[?&]scene=0/.test(location.search)) { localStorage.removeItem('tops_scene'); SCN = false; } } catch (e) {}
+  if (SCN) {
+    document.documentElement.classList.add('s4scene');
+    const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
+    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55] };
+    const snapNow = () => { try { const c = career(), v = C3.V3(), f = (save.st2 && save.st2.form) ? Object.keys(save.st2.form).reduce((t, k) => t + (save.st2.form[k] || 0), 0) : 0; return { bank: (c && c.bank) || 0, lv: v ? v.lv : 0, m: save.matches || 0, f: Math.round(f), t: Date.now() }; } catch (e) { return null; } };
+    const saveSnap = () => { try { const n = snapNow(); if (n) localStorage.setItem('tops_s4snap', JSON.stringify(n)); } catch (e) {} };
+    addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
+    window.TOPS_SNAPSAVE = saveSnap;
+    const changed = () => { try { const o = JSON.parse(localStorage.getItem('tops_s4snap') || 'null'), n = snapNow(); if (!o || !n) return null; const it = [];
+      if (n.bank !== o.bank) it.push([n.bank > o.bank ? 'Earned' : 'Spent', (n.bank > o.bank ? '+$' : '-$') + Math.abs(n.bank - o.bank), n.bank > o.bank ? 'up' : '']);
+      if (n.lv > o.lv) it.push(['Level', o.lv + ' to ' + n.lv, 'gd']); if (n.m > o.m) it.push(['Matches', '+' + (n.m - o.m), '']); if (n.f > o.f) it.push(['Form', '+' + (n.f - o.f), '']);
+      return it.length ? it.slice(0, 3) : null; } catch (e) { return null; } };
+    const fix = () => {
+      try {
+        const hh = document.querySelector('#rbApp .s4hh'); if (!hh) return;
+        const go = hh.querySelector('.s4hh-go'), board = hh.querySelector('.s4hh-board'), phone = hh.querySelector('.s4hh-phone'), stage = hh.querySelector('.s4hh-room.in .s4hh-stage');
+        const put = (m, k) => { if (m && PIN[k]) { m.style.left = (PIN[k][0] * 100) + '%'; m.style.top = (PIN[k][1] * 100) + '%'; m.dataset.ty = PIN[k][1]; } };
+        if (board && !board.dataset.sc) {
+          board.dataset.sc = '1';
+          if (go) { board.dataset.hh = go.dataset.hh; const b = go.querySelector('b'); const tg = board.querySelector('.tg'); if (tg && b) tg.textContent = b.textContent; board.setAttribute('aria-label', b ? b.textContent : 'Play'); }
+          board.classList.add('s4sc-play'); put(board, 'board');
+        }
+        { const cm = hh.querySelector('.s4hh-cards'), ht = hh.querySelector('.s4hh-hit[data-hh="cards"]'); if (cm && ht && !cm.dataset.cp) { const f = v => parseFloat(v) / 100, L = f(ht.style.left), T = f(ht.style.top), W = f(ht.style.width), H = f(ht.style.height); if (isFinite(L + T + W + H)) { cm.dataset.cp = '1'; cm.style.left = ((L + W / 2) * 100).toFixed(2) + '%'; cm.style.top = ((T + H / 2) * 100).toFixed(2) + '%'; cm.dataset.ty = (T + H / 2).toFixed(4); } }
+          if (cm.dataset.cp && ht) { try { const R = hh.querySelector('.s4hh-room').getBoundingClientRect(), hr = ht.getBoundingClientRect(); cm.style.marginLeft = '0px'; const r = cm.getBoundingClientRect(); let tx = (Math.max(hr.left, R.left) + Math.min(hr.right, R.right)) / 2; tx = Math.min(tx, R.right - 8 - r.width / 2); const d = tx - (r.left + r.width / 2); cm.style.marginLeft = d.toFixed(1) + 'px'; } catch (e) {} } }
+        if (phone && !phone.dataset.sc) { phone.dataset.sc = '1'; const tg = phone.querySelector('.tg'); if (tg) tg.textContent = 'Circuit'; phone.setAttribute('aria-label', 'Circuit and phone'); put(phone, 'phone'); }
+        const sh = hh.querySelector('.s4hh-shelf'); if (sh && !sh.dataset.sc && stage) { sh.dataset.sc = '1'; sh.style.display = 'none'; const m = sh.cloneNode(true); m.className = 's4hh-mk s4hh-trp'; m.dataset.sc = '1'; m.style.cssText = 'left:' + PIN.shelf[0] * 100 + '%;top:' + PIN.shelf[1] * 100 + '%'; m.style.removeProperty('margin-left'); const tg = m.querySelector('.tg'); if (tg) tg.textContent = 'Trophies'; stage.appendChild(m); }
+        const cr = hh.querySelector('.s4hh-cards'); if (cr && !cr.dataset.sc) { cr.dataset.sc = '1'; const ct = cr.querySelector('.tg'); if (ct) ct.textContent = 'Cards'; put(cr, 'cards'); }
+        if (stage && !stage.querySelector('.s4hh-bench')) {
+          const m = document.createElement('button'); m.type = 'button'; m.className = 's4hh-mk s4hh-bench'; m.dataset.hh = 'bench'; m.setAttribute('aria-label', 'Setup bench'); m.style.cssText = 'left:' + PIN.bench[0] * 100 + '%;top:' + PIN.bench[1] * 100 + '%;--gl:72px';
+          m.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + WRENCH + '</span><span class="tg" aria-hidden="true">Setup</span>';
+          stage.appendChild(m);
+        }
+        const tn = hh.querySelector('.s4hh-tn');
+        if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
+        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
+      } catch (e) {}
+    };
+    setInterval(fix, 600);
+    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); } }, true);
+  }
+
+  /* entry points: a Setup bench button on the hub, and window.TOPS_BENCH_OPEN() */
+  function entry() {
+    try {
+      const hub = document.getElementById('hub'); if (!hub || hub.hidden || document.getElementById('s4benchBtn')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.id = 's4benchBtn'; b.className = 's4b-entry'; b.textContent = 'Setup bench'; b.onclick = () => open();
+      hub.appendChild(b);
+    } catch (e) {}
+  }
+  setInterval(entry, 1200);
+})();
+</script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
    the hub and the match screen: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one action. */
 .s4r{--r-bg:#0a0b0e;--r-card:#14161b;--r-line:rgba(255,255,255,.08);--r-ink:#f2f2f2;--r-mut:#8f929a;--r-dim:#5d6068;--r-red:#e1262d;
@@ -33203,7 +33841,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
       : p.s.short || left < 0 ? `<button type="button" class="s4g-go off" disabled><b>${money(p.s.price)} · ${money(Math.max(0, -left))} short</b></button>`
       : `<button type="button" class="s4g-go" id="s4gGo"><b>Buy &amp; equip · ${money(p.s.price)}</b><small>Leaves ${money(left)} in the bank</small></button>`;
     pg.innerHTML = `<div class="s4g-ph"><button type="button" class="s4g-back" id="s4gBack" aria-label="Back to setup">${SVG('<path d="M19 7l-9 9 9 9"/>')}</button><div><span class="s4g-k">Setup · ${NAMES[page]}</span><h2>${NAMES[page]}</h2></div></div>`
-      + `<div class="s4g-prev"><i style="background-image:url(${img})"></i><span>Preview · ${esc(strip(p.nm))}${mm && !/\bmm\b/i.test(p.nm) ? ' · ' + mm + ' mm' : ''}</span></div><div class="s4g-note"><span class="s4g-lo">Looks only</span><span>${LOOKS[page] || ''}</span></div>`
+      + `<div class="s4g-prev"><i style="background-image:url(${img})"></i><span>Preview · ${esc(strip(p.nm))}${mm && !/\bmm\b/i.test(p.nm) ? ' · ' + mm + ' mm' : ''}</span></div><div class="s4g-note"><span class="s4g-lo">${window.TOPS_S4KIT ? 'Trade-offs' : 'Looks only'}</span><span>${window.TOPS_S4KIT ? 'Every part gives a little and costs a little. The line under the selected part says which.' : (LOOKS[page] || '')}</span></div>`
       + `<div class="s4g-rows">${st.map(x => `<button type="button" class="s4g-row${x.id === p.id ? ' sel' : ''}" data-pid="${esc(x.id)}" aria-pressed="${x.id === p.id}"><i class="s4g-ic">${IC[page]}</i><span><b>${esc(strip(x.nm))}</b><small>${esc(x.sub)}</small></span>${pill(x.s)}</button>`).join('')}</div>`
       + `<div class="s4g-act">${act}</div>`;
     pg.querySelector('#s4gBack').onclick = () => { page = null; prev = null; sc.classList.remove('s4g-paged'); pg.remove(); };
