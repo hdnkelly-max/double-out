@@ -140,7 +140,24 @@
     return { moments: out, picks: { count: ids.length, ids, capped: out.some(m => m.picks.capped) }, major: out.some(m => m.tier === 'major') }; }
   // the chase for the tiles: the next level (within 12) that gives one of the extras above -> { lv, away, k, n }
   function chase(lv) { for (let L = (lv | 0) + 1; L <= Math.min(100, (lv | 0) + 12); L++) { const p = at(L, 0, { noRepair: noRepair() }).parts.find(x => EXTRA.has(x.k)); if (p) return { lv: L, away: L - lv, k: p.k, n: p.k === 'voucher' ? 'Working bee: a free house job' : p.n }; } return null; }
-  const API = { noRepair, at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
+  /* DROUGHT CONSOLATION (Producer approved 10 Dec, doc 151). OFF by default. A player who has gone 3 finished matches in a row with no level-up moment (a level that shows
+     something other than cash: a shirt, flight, card pick, title, voucher) gets ONE small flight colour on the 3rd quiet match, at most DROUGHT_CAP per career. The first-5-events entry
+     refund is money back, not a moment, so it never resets the count. Typical and strong players never reach 3 quiet matches, so for them nothing changes.
+     Cosmetic only: no cash, no XP, no card pick, no voucher, no price or odds change; never equips. Seasons: v.dry and v.dryN live on the career and wipe with it.
+     drought(v, ups, deps): v = career.v3; ups = the level-ups this match paid (gainLevels result); deps.owns(hex) = flight owned, deps.on (override the flag). Returns the unlock record or null. */
+  const DROUGHT_AFTER = 3, DROUGHT_CAP = 3, DROUGHT_START = 10;   // the walk starts mid-list (Grape onward) so it never lands on the far-end colours the no-repair home swaps use
+  const droughtOn = () => { try { return !!(root.TOPS_S4DROUGHT || (typeof location !== 'undefined' && /[?&]drought=1\b/.test(location.search)) || (typeof localStorage !== 'undefined' && localStorage.getItem('tops_s4_drought') === '1')); } catch (e) { return false; } };
+  const isMoment = u => !!u && (u.parts || [u]).some(p => p && p.k && p.k !== 'cash');
+  /* a level-up moment from ANY source (achievement XP between matches included) restarts the count; writes nothing when there is no count */
+  const resetDry = (v, ups) => { if (v && v.dry && Array.isArray(ups) && ups.some(isMoment)) v.dry = 0; };
+  function drought(v, ups, deps) { const d = deps || {}; if (!v || !(d.on === undefined ? droughtOn() : d.on)) return null;
+    if (Array.isArray(ups) && ups.some(isMoment)) { v.dry = 0; return null; }
+    v.dry = (v.dry | 0) + 1; if (v.dry < DROUGHT_AFTER || (v.dryN | 0) >= DROUGHT_CAP) return null;
+    const owned = hex => (typeof d.owns === 'function' && d.owns(hex)) || (v.unl || []).some(u => u.k === 'flight' && u.v === hex);
+    for (let j = 0; j < FL_X.length; j++) { const i = (DROUGHT_START + j) % FL_X.length; if (owned(FL_HEX[i])) continue;
+      v.dry = 0; v.dryN = (v.dryN | 0) + 1; const rec = { lv: v.lv, k: 'flight', v: FL_HEX[i], n: FL_X[i] + ' flights', why: 'Flight unlocked.', drought: 1 }; (v.unl = v.unl || []).push(rec); return rec; }
+    return null; }   // every flight owned: nothing to give, the count keeps going and nothing is lost
+  const API = { noRepair, at, teaser, apply, choose, cashVoucher, extras, chase, moment, batch, drought, resetDry, droughtOn, DROUGHT_AFTER, DROUGHT_CAP, CASHR, VOUCHER_MAX, CELS, PRESTIGE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (!root.TOPS_S4FLAG) return;
   root.TOPS_LVREW = Object.assign({ on: () => true }, API);

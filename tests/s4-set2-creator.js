@@ -21,7 +21,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   for (const [W, H] of [[360, 640], [390, 844]]) { const k = W + 'x' + H; const { p, ctx } = await page(W, H, '?s4=1'); const o = out[k] = {};
     for (let i = 0; i < 40 && !(await p.evaluate(() => { const f = document.getElementById('s4crFig'); return !!(f && f.classList.contains('on')); })); i++) await p.waitForTimeout(300);
     o.shaped = await p.evaluate(() => document.getElementById('creator').classList.contains('s4cr')); o.head = await headTop(p);
-    if (!o.shaped) fail.push(k + ': not reshaped'); if (o.head == null || Math.abs(o.head - 56) > 8) fail.push(k + ': head top ' + o.head);
+    if (!o.shaped) fail.push(k + ': not reshaped'); const exp = (await p.evaluate(() => document.getElementById('creator').classList.contains('s4cr2'))) ? 92 : 56; /* creator v2 clears the step chip row */
+    if (o.head == null || Math.abs(o.head - exp) > 8) fail.push(k + ': head top ' + o.head + ' expected ' + exp);
     o.nameOnStage = await p.evaluate(() => !!document.querySelector('#creator .cx-stage #cName'));
     await p.evaluate(() => { const i = document.getElementById('cName'); i.value = 'Tama Jr'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(900);
     o.sumName = await p.evaluate(() => document.getElementById('btnCreate').dataset.sum || '');

@@ -18,7 +18,7 @@
   };
   // newBest (a stamp on its own stat cell, result screen) and rivalBeaten (result screen, after NEW BEST) take a slot in the queue so the coordinator (doc 143 step 4) can count them; they were stamps outside it before.
   // moment -> tier (doc 26; where Experience's draft disagrees, Director's table wins: a ton checkout is Medium, not Micro)
-  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro',
+  const M = { visit100: 'micro', first140: 'micro', goodLeg: 'micro', streak3: 'micro', cashLevel: 'micro', flightDrop: 'micro', newBest: 'micro', consolation: 'micro',
     m180: 'medium', nineAttempt: 'medium', levelUp: 'medium', legFinal: 'medium', rivalBeaten: 'medium',
     promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
   const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';

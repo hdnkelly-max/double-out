@@ -23,7 +23,7 @@
   const fmtOf = () => { try { const k = career() && career().circuit; if (!k || !k.live) return null; const e = CI().eventOf(k.live.id); if (!e || !e.format) return null; const f = Object.assign({}, e.format); if (f.pairs === 'even') f.pairs = k.week % 2 === 0; return { e, f, k }; } catch (x) { return null; } };
   const pick = (pool, seed, not) => { const a = (pool || []).filter(n => n !== not); if (!a.length) return 'Opponent'; let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return a[h % a.length]; };
   const partnerFor = (e, k) => { if (e.id === 'wc_pairs') return WC_PARTNER;
-    let p = k.partner && F && F.PARTNERS.find(x => x.id === k.partner.id); if (!p && F) { F.choosePartner(k, F.PARTNERS[0].id); p = F.PARTNERS[0]; try { persist(); } catch (x) {} }   // no choice yet: Tama until the player picks at the Kauri Arms
+    const p = F && F.partnerFor ? F.partnerFor(k).partner : null;   // no pick yet: Tama is the default for the night, but nothing is stored, so the 12-week lock only starts when the player chooses at the Kauri Arms (Producer 10 Dec)
     return p ? { name: p.name.replace(/ '.*?'/, ''), avg: p.avg } : { name: 'Tama Ngata', avg: 56 }; };
 
   const _bm = beginMatch;
@@ -58,7 +58,14 @@
   startTurn = function () {
     try { if (S && S.s4 && S.s4.pair && S.cur === 1 && !S.done) { const i = ((S.oppVisit || 0) + 1) % 2 === 1 ? 0 : 1, p1 = S.p[1], P = S.s4.pair;
       p1.name = P.names[i]; p1.look = P.looks[i] || p1.look; p1.sigma = P.sig[i]; P.on = i; } } catch (x) {}
-    const r = _st.apply(this, arguments); emit(); return r; };
+    const r = _st.apply(this, arguments);
+    /* pairs (Gene, 9 Dec: 'my turn is automatically thrown'): say whose visit it is. Your partner's visit: PARTNER'S TURN (1.5 s the first time, 1 s after);
+       when control comes back to you: YOUR TURN (0.9 s). Pairs nights only; singles nights show neither (ChatGPT 8.5, 9 Dec) */
+    try { if (S && S.pairs && !S.done && S.p[0] && S.p[0].mate && window.LOOK && LOOK.band) { const snap = S;
+      if (S.mateTurn) { const mt = String(S.p[0].mate.name || 'Partner').split(' ')[0].toUpperCase().replace(/[<>&]/g, ''); S.pairBn = (S.pairBn || 0) + 1; const ms = S.pairBn === 1 ? 1500 : 1000;
+        setTimeout(() => { if (S === snap && !S.done && S.mateTurn) LOOK.band('<em>Pairs night · ' + mt + '</em><b>PARTNER\'S TURN</b><small>throwing for your team</small>', 'lk-mate', ms); }, 120); }
+      else if (S.cur === 0 && (S.sideVisit || 0) > 1 && (S.sideVisit || 0) % 2 === 1) setTimeout(() => { if (S === snap && !S.done && S.cur === 0 && !S.mateTurn) LOOK.band('<em>Pairs night</em><b>YOUR TURN</b><small>you throw this visit</small>', 'lk-mate', 900); }, 120); } } catch (x) {}
+    emit(); return r; };
 
   // sets on top of the game's legs
   const _el = endLeg;

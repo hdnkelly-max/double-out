@@ -221,6 +221,15 @@
   const SEASON_WEEKS = 12;   // a pub pairs league season: 12 weeks
   const seasonEnd = w => (Math.floor((w - 1) / SEASON_WEEKS) + 1) * SEASON_WEEKS + 1;
   function partnerOptions(c) { const p = c && c.partner; const locked = !!(p && c.week < p.until); return { options: PARTNERS.map(x => Object.assign({}, x)), current: p ? p.id : null, locked, swapFrom: locked ? p.until : null }; }
+  /* Is this event a pairs night this week? 'even' (the Kauri Arms league) means the even weeks only; true means always (World Cup). Pure. */
+  const isPairs = (e, week) => { const f = e && e.format; if (!f || !f.pairs) return false; return f.pairs === 'even' ? (week | 0) % 2 === 0 : true; };
+  /* The partner the player will get, WITHOUT choosing for them: the chosen one, else the default (the first local). Never writes c.partner, so
+     the 12-week lock only starts when the player picks (or, later, when a pairs night is actually played with no pick: see s4match). */
+  function partnerFor(c) { const p = c && c.partner && PARTNERS.find(x => x.id === c.partner.id); return { partner: Object.assign({}, p || PARTNERS[0]), chosen: !!p }; }
+  const firstName = n => String(n || '').replace(/ '.*?'/, '').split(/\s+/)[0];
+  /* the one hub line for a pairs night (Producer 10 Dec): null when it is not a pairs night */
+  function pairsLine(c, e) { if (!e || e.id !== 'pub_night' || !isPairs(e, c && c.week)) return null;   /* the World Cup partner is fixed (Haupai Puha) and has its own copy */
+    const n = firstName(partnerFor(c).partner.name); return 'Pairs night: you and ' + n + ' take turns throwing. You share one score.'; }
   function choosePartner(c, id) { const x = PARTNERS.find(q => q.id === id); if (!x) return { ok: false, why: 'Not at the Kauri Arms' };
     const p = c.partner; if (p && p.id !== id && c.week < p.until) return { ok: false, why: 'You can swap partners when the league season ends (week ' + p.until + ')' };
     c.partner = { id, since: c.week, until: p && p.id === id && c.week < p.until ? p.until : seasonEnd(c.week) }; return { ok: true, partner: Object.assign({}, x), until: c.partner.until }; }
@@ -261,6 +270,6 @@
     return { format: 'group', strip: { title: o.title || 'Group', sub: 'Top ' + g.spec.advance + ' go through' }, done, round: Math.min(g.round + 1, g.rounds.length),
       rows: t.map(r => ({ pos: r.pos, name: r.name, p: r.p, w: r.w, l: r.l, diff: (r.diff > 0 ? '+' : '') + r.diff, pts: r.pts, through: r.through, cut: r.cut })), next: groupNext(g).map(x => x.names) }; }
 
-  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, x01View, cricketView, killerView, groupView };
+  const API = { BULL, pts, isDouble, label, ok, x01, x01Turn, x01Visit, x01Avg, x01Board, CRICKET: CR, cricket, crTurn, crVisit, crDart, crNewLeg, crMpr, crBoard, killer, kTurn, kVisit, kDart, kBoard, rrRounds, group, groupResult, groupTable, groupNext, league, leagueTable, leagueDraw, leagueNight, leaguePlayoff, NIGHT_PTS, PARTNERS, partnerOptions, choosePartner, isPairs, partnerFor, pairsLine, isPairs, partnerFor, pairsLine, x01View, cricketView, killerView, groupView };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_S4FLAG) root.TOPS_FORMATS = API;   // the page: only with ?s4=1 (v09 sets the flag before this loads)
 })(this);

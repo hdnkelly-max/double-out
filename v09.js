@@ -122,13 +122,41 @@ window.TOPS_S4FLAG=window.TOPS_LAUNCH?TOPS_LAUNCH.s4:(()=>{try{const q=new URLSe
  document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#rbMenu'))setTimeout(add,40);}catch(er){}},true);
  window.TOPS_S4PV={on,flip,add};})();
 const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
-function kitPts(){if(window.TOPS_S4FLAG)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=barrel();const acc=Math.round((5.6-b.base)/1.8*7);k.sc+=acc;k.fi+=acc;k.rh+=Math.round((b.tol-1)/.15*6);k.ct+=Math.round((1.25-b.sway)/.6*7);
+/* S4 KIT STATS (Hayden 10 Dec, flag OFF by default, no save-format change): TOPS_S4KIT gives the kit real stat points in Season 4 (the v09 table below: up to +10 per stat,
+   penalties to -3; Scoring/Finishing from barrel, flight, point; Control from barrel, shaft, case; Rhythm from barrel, shaft, flight) and turns on the grip offset.
+   ?s4kit=1 / ?s4kit=0 (kept in localStorage tops_s4kit). Off: Season 4's kit stays looks-only, byte for byte. Only matters when TOPS_S4FLAG is on. */
+window.TOPS_S4KIT=(()=>{try{const q=new URLSearchParams(location.search).get('s4kit');if(q==='1'||q==='0')localStorage.setItem('tops_s4kit',q);return localStorage.getItem('tops_s4kit')==='1';}catch(e){return false;}})();
+/* grip position (Experience save.grip.pos 0..1, default .5) -> five steps -1, -.5, 0, .5, 1 (front .. rear) */
+function gripG(){try{const sn=kitSnap();const g=save&&save.grip;const pos=sn?+sn.pos:(g&&g.pos!=null?+g.pos:.5);if(!(pos>=0&&pos<=1))return 0;return Math.round(Math.max(-1,Math.min(1,(pos-.5)*2))*2)/2;}catch(e){return 0;}}
+/* grip modifier, bounded (prototype numbers, tune): front (-1) = sway -12%, tremor +10%, group +5%; rear (+1) = sway +12%, tremor -10%, group -5%; window -3 ms at either extreme (linear in |g|) */
+const GRIP_FX=Object.freeze({sway:.12,tremor:.10,group:.05,winMs:3});
+function gripMod(g){g=+g||0;return {A:1+GRIP_FX.sway*g,tr:1-GRIP_FX.tremor*g,s0:1-GRIP_FX.group*g,dP:-GRIP_FX.winMs*Math.abs(g)};}
+window.TOPS_GRIP={g:gripG,mod:gripMod,FX:GRIP_FX};
+/* match-start loadout snapshot (s4kit only): taken the first time the throw maths runs in a match, so a change in the menus never moves a match already begun */
+function kitSnap(){try{if(!window.TOPS_S4KIT||!window.TOPS_S4FLAG||typeof S==='undefined'||!S||S.done)return null;if(!S.kitSnap){const g=save.grip;S.kitSnap=Object.freeze({barrel:save.barrel,setup:Object.freeze(Object.assign({},save.setup||{})),gear:Object.freeze(Object.assign({},save.gear||{})),pos:(g&&g.pos!=null)?g.pos:.5});}return S.kitSnap;}catch(e){return null;}}
+/* the one local human: the first seat of an offline match, on their own turn (not the AI, not a partner's turn, not online or multiplayer) */
+function localHumanTurn(){try{return !!(S&&S.p&&S.p[0]&&S.cur===0&&S.p[S.cur]===S.p[0]&&!S.p[0].ai&&!S.mateTurn&&!S.online&&!S.mp);}catch(e){return false;}}
+/* Kit effects readout (s4kit): one line per part, numbers from tests/s4-kit-sim.js (typical player, stats 45; 3-dart average is the mean over 7 stat profiles vs the base kit, +-0.3 noise). Describes the trade-off; never claims an upgrade. */
+window.TOPS_KITFX=Object.freeze({
+ shaft:Object.freeze({short:'Drift -1%, window -0.2 ms, tremor +2%. Steadier, tighter timing. Avg +0.2.',med:'The baseline.',long:'Drift +1%, window +0.3 ms, tremor -3%. Looser sway, kinder timing. Avg 0.',carbon:'Drift -1%, window -0.1 ms, tremor +1%. Avg +0.1.',spin:'Window +0.2 ms, tremor -2%, spread +1%. Best for scorers and finishers. Avg +0.2.'}),
+ flight:Object.freeze({standard:'The baseline.',slim:'Window -0.3 ms, spread -1%, tremor +3%. Tighter group, tougher timing. Avg +0.1.',kite:'Window +0.3 ms, spread +1%, tremor -3%. Kinder timing, wider group. Avg +0.2.',pear:'Window -0.1 ms, spread -1%, tremor +1%. Avg +0.1.'}),
+ point:Object.freeze({std:'The baseline.',long:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.',black:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.',gold:'Finishing +1, Control -1: doubles a touch tighter, drift +1%. Avg -0.2.'}),
+ gear:Object.freeze({case:'Looks only. No effect on the throw.'}),
+ barrel:'Shifts a point or two between stats (net zero). Looks, weight and feel, no power gain.',
+ grip:Object.freeze({'-1':'Front grip: drift -12%, tremor +10%, spread +5%, window -3 ms. Helps rough throwers.','-0.5':'Mid-front grip: drift -6%, tremor +5%, spread +2.5%, window -1.5 ms.','0':'Centre grip: the baseline. Best for most players.','0.5':'Mid-rear grip: drift +6%, tremor -5%, spread -2.5%, window -1.5 ms.','1':'Rear grip: drift +12%, tremor -10%, spread -5%, window -3 ms. Helps strong throwers.'})
+});
+function kitPts(){if(window.TOPS_S4FLAG&&!window.TOPS_S4KIT)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=(window.TOPS_S4KIT&&window.__realBarrel)?window.__realBarrel():barrel();let acc=Math.round((5.6-b.base)/1.8*7),rhb=Math.round((b.tol-1)/.15*6),ctb=Math.round((1.25-b.sway)/.6*7);
+ if(window.TOPS_S4KIT){/* purchasable items do not buy performance (Hayden 10 Dec): a barrel only moves points between stats (net zero), so the price ladder is looks plus a shape, not a power ramp */const m=(2*acc+rhb+ctb)/4;acc=Math.round(acc-m);rhb=Math.round(rhb-m);ctb=Math.round(ctb-m);ctb-=2*acc+rhb+ctb;/* rounding residual goes to Control so the barrel is exactly net zero */}
+ k.sc+=acc;k.fi+=acc;k.rh+=rhb;k.ct+=ctb;
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,sc:-1,fi:-1};PT.long=PT.black=PT.gold={fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
- if(gearCount('case'))k.ct+=2;k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
+ if(gearCount('case')&&!window.TOPS_S4KIT)k.ct+=2;/* case stays cosmetic under s4kit */k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
+ if(window.TOPS_S4FLAG)k.co=0;/* S4: coaching stays out */
  Object.keys(k).forEach(x=>k[x]=Math.max(-3,Math.min(10,k[x])));return k;}
 /* #20 (hunt c): kitPts ran several times a frame (eff <- throwParams/perfectWin/currentSigma/feelPadTick/effNerves), ~5.6 KB of garbage per frame; it depends only on the kit, so cache it per kit (barrel, shaft, flight, point, case, coach). Callers only read the result (frozen, so a stray write can't change the cached kit). */
-{const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;try{const su=save.setup||{};a=save.barrel;b=su.shaft;c=su.flight;d=su.point;e=gearCount('case');f=gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
+{const _kp=kitPts;let kk=null,kv=null;kitPts=function(){let a,b,c,d,e,f;const sn=kitSnap();try{const su=sn?sn.setup:(save.setup||{});a=sn?sn.barrel:save.barrel;b=su.shaft;c=su.flight;d=su.point;e=sn?(sn.gear.case||0):gearCount('case');f=sn?(sn.gear.coach||0):gearCount('coach');}catch(x){return _kp();}if(kk&&kk[0]===a&&kk[1]===b&&kk[2]===c&&kk[3]===d&&kk[4]===e&&kk[5]===f)return kv;
+  if(sn&&(save.barrel!==sn.barrel||JSON.stringify(save.setup||{})!==JSON.stringify(sn.setup)||JSON.stringify(save.gear||{})!==JSON.stringify(sn.gear))){/* the menu changed since the match began: compute from the match-start loadout, then put the live save back */const o={barrel:save.barrel,setup:save.setup,gear:save.gear};try{save.barrel=sn.barrel;save.setup=sn.setup;save.gear=sn.gear;kv=Object.freeze(_kp());}finally{save.barrel=o.barrel;save.setup=o.setup;save.gear=o.gear;}}else kv=Object.freeze(_kp());kk=[a,b,c,d,e,f];return kv;};}
 window.TOPS_kitPts=kitPts;
 /* S4 KIT STAT-NEUTRAL (Producer 29 Nov 20:04, ?s4=1): kit and darts are looks only. Nothing you buy changes the throw or the win
    chance, in any mode (career, practice, friendlies): kitPts is zero (above) and the kit's physics are the starter set's for everyone.
@@ -140,14 +168,15 @@ window.TOPS_kitPts=kitPts;
    Online matches keep their own fixed barrel (MP_BARREL) and pros, unchanged. Off (no flag): exactly as before. */
 if(window.TOPS_S4FLAG){
  const STD=BARRELS[0];const KB=new Map();
- const _barrel=barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
+ const _barrel=barrel;window.__realBarrel=_barrel;barrel=function(){const b=_barrel();if(!b||(b.base===STD.base&&b.tol===STD.tol&&b.sway===STD.sway))return b;let n=KB.get(b);if(!n){n=Object.freeze(Object.assign({},b,{base:STD.base,tol:STD.tol,sway:STD.sway,kitLook:true}));KB.set(b,n);}return n;};
  setupBaseMult=()=>1;setupTolMult=()=>1;setupSwayMult=()=>1;
  swayMult=function(){if(S&&S.mp)return pubSway();return 1+SK().sway;};
  swayMultRaw=function(){return 1+SK().sway;};
  compEff=function(){const c=career();return SK().comp+((c&&!c.run&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
  const _rel=release;release=function(){const g=gearCount;if(!g('board'))return _rel.apply(this,arguments);gearCount=id=>id==='board'?0:g(id);try{return _rel.apply(this,arguments);}finally{gearCount=g;}};
  window.TOPS_KIT_NEUTRAL={std:{base:STD.base,tol:STD.tol,sway:STD.sway}};}
-function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
+function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,sc:-1,fi:-1};PT.long=PT.black=PT.gold={fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
 function barrelPts(b){const acc=Math.round((5.6-b.base)/1.8*7);return {sc:acc,fi:acc,rh:Math.round((b.tol-1)/.15*6),ct:Math.round((1.25-b.sway)/.6*7)};}
 function ptsTxt(o){const parts=STATS.filter(s=>o[s.id]).map(s=>`<span class="${o[s.id]<0?'neg':''}">${SN(s.id)} ${o[s.id]>0?'+':''}${o[s.id]}</span>`);return parts.length?parts.join(' · '):'No stat change';}
 function eff(id){const s=st();const hot=(S&&S.hot&&S.hot[id])?3:0;return Math.max(0,Math.min(100,s.v[id]+kitPts()[id]+hot));}
@@ -220,6 +249,7 @@ const _tp9=throwParams;throwParams=function(){const tp=_tp9.apply(this,arguments
  if(tr==='steady')tp.w/=(1+.08*nv);
  if(tr==='metro')tp.P+=Math.min(6,3*(S.visPerf||0));
  tp.s0=Math.max(4.2,qs.s0*m);
+ if(window.TOPS_S4FLAG&&window.TOPS_S4KIT&&localHumanTurn()&&!me.ai){const g=gripG();if(g){const gm=gripMod(g);tp.A*=gm.A;tp.tr*=gm.tr;tp.s0=Math.max(4.2,tp.s0*gm.s0);tp.P=Math.max(8,tp.P+gm.dP);}}
 }catch(e){}return tp;};
 const _ce9=compEff;compEff=function(){if(!on())return _ce9.apply(this,arguments);const c=career();return (eff('co')-20)/7.5+((c&&c.buffComp&&S&&!S.practice&&!S.local&&!S_money)?c.buffComp:0);};
 const _en9=effNerves;effNerves=function(){const n=_en9.apply(this,arguments);if(!n||!on()||!S||!S.p)return n;try{const t=trait();if(!t)return n;const L=lastLegs();if(t==='clutch'&&(L.dec||L.md))return n*.5;if(t==='comeback'&&L.trail)return n*.65;}catch(e){}return n;};

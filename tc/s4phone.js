@@ -70,7 +70,7 @@
     if (!fc && name) fc = face(name, o.avg, c.level);
     return `<article class="s4p-hero live" style="${esc(A.lv)}"><div class="sh"></div>
       <div class="top"><span class="tag">Playing now</span><span class="at">${esc(e.where || '')}</span></div>
-      <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>
+      <h2 class="evn">${esc(e.n)}</h2><ol class="draw" aria-label="The draw">${draw}</ol>${pairsP(c, e)}
       <div class="vs"><div class="ph">${fc}</div><div class="who"><span class="k">${esc(rn)}${o.round === 'G' ? ' · win 2 to go through' : ''}</span><b class="nm">${esc(name || 'Your opponent')}</b><span class="av"><small>AVG</small>${esc(String(avg))}</span></div>
         <div class="pz"><span class="k">${e.card ? 'On the line' : 'Winner takes'}</span><b>${e.card ? 'Tour Card' : money(win)}</b>${safe && !e.card ? `<small>Lose now: ${money(safe)}</small>` : ''}</div></div>
       <button class="s4p-go" type="button" id="s3Go"><b>Play tonight</b><small>${esc(rn)}${L.legs ? ' · best of ' + L.legs : ''}</small></button></article>`;
@@ -79,12 +79,15 @@
      the green-and-gold Brisbane oche art */
   const isTT = e => e && (e.id === 'tt_bne' || /^Trans-Tasman Championship$/i.test(e.n || ''));
   const TT_ART = 'background-image:url(s3/plates/tt_oche.webp)';
+  /* pairs nights (Producer 10 Dec): only real pairs nights say Pairs, and the partner is named once */
+  const isPairsNight = (c, e) => { try { return !!(window.TOPS_FORMATS && TOPS_FORMATS.isPairs(e, c.week)); } catch (x) { return false; } };
+  const pairsP = (c, e) => { try { const l = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine(c, e); return l ? `<p class="s4h-pairs">${esc(l)}</p>` + (window.TOPS_PICK ? TOPS_PICK.row(c, e) : '') : ''; } catch (x) { return ''; } };
   function posterHero(c, C, A, e) {
     const L = C.LEVELS[e.level], win = C.prizeFor(e, 'W'), pts = C.pointsFor(e, 'W'), fmt = e.kind === 'groupko' ? `Groups, then last ${e.size / 2}` : `${e.size}-player knockout`;
     const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight', tt = isTT(e);
     return `<article class="s4p-hero${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || A.lv)}"><div class="sh"></div>
       <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
-      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : fmt + ' · best of ' + L.legs)}</span>
+      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : (isPairsNight(c, e) ? 'Pairs · ' : '') + fmt + ' · best of ' + L.legs)}</span>${pairsP(c, e)}
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
       ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book · ${e.cost ? money(e.cost) : 'Free'}</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;

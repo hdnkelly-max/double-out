@@ -112,11 +112,16 @@
   function crFigure() {
     const fig = $id('s4crFig'); if (!fig) return; let u = '';
     try { V.preview(false); } catch (e) {}
-    try { let tier = 0; try { tier = (career() && career().tier) | 0; } catch (e) {} u = V.heroShot(save.look, crName(), tier, save.flight) || ''; } catch (e) { u = ''; }
-    if (!u) { if (crTry++ < 20) { clearTimeout(crFigure.t); crFigure.t = setTimeout(crFigure, 400); } return; } crTry = 0;
-    if (fig.dataset.u === u) return; fig.dataset.u = u;
-    crMeasure(u, m => { if (fig.dataset.u !== u) return; const H = Math.round(CR_FIG / Math.max(.2, m[1] - m[0])); const img = fig.querySelector('img');
-      img.style.height = H + 'px'; img.style.width = Math.round(H * m[2]) + 'px'; img.style.top = Math.round(CR_HEAD - m[0] * H) + 'px'; img.src = u; fig.classList.add('on'); });
+    /* creator v2: no vinyl stand-in while the chosen Tripo model is still loading (it would be drawn, then swapped) */
+    let hold = false; if (window.__s4cr2 && window.TOPS_TRME && window.TOPS_RIGS) { try { const k = TOPS_TRME(); if (k && crTry < 20 && !TOPS_RIGS().ids.includes(k)) { hold = true; window.TOPS_LOADCHAR && TOPS_LOADCHAR(k); } } catch (e) {} }
+    if (!hold) try { let tier = 0; try { tier = (career() && career().tier) | 0; } catch (e) {} u = V.heroShot(save.look, crName(), tier, window.__s4cr2 ? { stand: true, flight: save.flight || '' } : save.flight) || ''; } catch (e) { u = ''; }
+    if (!u) { if (crTry++ < (window.__s4cr2 ? 90 : 20)) { clearTimeout(crFigure.t); crFigure.t = setTimeout(crFigure, 400); } return; } crTry = 0;
+    const sh2 = window.__s4cr2 ? fig.clientHeight : 0, key2 = u + '|' + sh2;
+    if (fig.dataset.u === key2) return; fig.dataset.u = key2;
+    /* creator v2 (10 Dec, Director's framing): the stage fills the screen above the picks; waist up, head 16 px under the top edge area */
+    const hd2 = window.__s4cr2 ? 92 : CR_HEAD, figPx = sh2 > 120 ? sh2 - hd2 + 4 : CR_FIG;/* the render is already waist up: its feet-end is the stage's bottom edge */
+    crMeasure(u, m => { if (fig.dataset.u !== key2) return; const H = Math.round(figPx / Math.max(.2, m[1] - m[0])); const img = fig.querySelector('img');
+      img.style.height = H + 'px'; img.style.width = Math.round(H * m[2]) + 'px'; img.style.top = Math.round(hd2 - m[0] * H) + 'px'; img.src = u; fig.classList.add('on'); });
   }
   // the name field is as wide as the name, so the pencil sits right after it (Bebas: about .46 em a letter)
   function crFit() { const ni = $id('cName'); if (!ni || !ni.dataset.s4) return; const w = `${(Math.max(2, (ni.value || ni.placeholder || '').length) * .47 + .25).toFixed(2)}em`; if (ni.style.width !== w) ni.style.width = w; }

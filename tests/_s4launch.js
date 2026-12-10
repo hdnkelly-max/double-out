@@ -55,7 +55,7 @@ module.exports = async function harness(dir, tag) {
       if (kind === 'rest') { const r = await c.query(a.sql); return { data: r.rows, error: null }; }
     } catch (e) { return { data: null, error: { message: e.message } }; } finally { await c.end(); } };
   H.row = async uid => { const r = (await own.query(`select sv, data from public.tops_saves_s4 where user_id = $1`, [uid])).rows[0]; return r ? { sv: +r.sv, data: r.data } : null; };
-  H.otherDevice = async (uid, change) => { const r = await H.row(uid); return H.as(uid, 'rpc', 'tops_save4_put', { p_data: Object.assign({}, r.data, change, { base: r.sv, owner: uid }) }); };
+  H.otherDevice = async (uid, change) => { const r = await H.row(uid); return H.as(uid, 'rpc', 'tops_save4_put', { p_data: Object.assign({}, r.data, change, { base: r.sv, owner: uid, pn: 'other-device' }) }); };
   H.conflicts = async uid => (await own.query(`select data, reason from public.tops_s4_conflict where user_id = $1 order by id`, [uid])).rows;
   // ---------- pages ----------
   H.open = async (page, qs, init) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); ctxs.push(ctx); const p = await ctx.newPage(); const errs = []; p._errs = errs; allPages.push(p);

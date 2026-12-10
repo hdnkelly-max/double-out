@@ -125,3 +125,4 @@
 #rbApp .s4p-r0g small{font:700 10.5px/1 var(--hb);letter-spacing:.1em;text-transform:uppercase;color:#a3a6ad}
 #rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
 #rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
+#rbApp .s4h-pairs{margin:6px 0 0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}

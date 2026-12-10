@@ -47,11 +47,11 @@
     </section>`;
   }
   // what kind of night it is, in one line: Killer and Cricket by their rules, pairs and sets by theirs, the rest by field and legs
-  const META = (e, L) => { const f = e.format || {};
+  const META = (e, L, c) => { const f = e.format || {}; const pairs = (typeof TOPS_FORMATS !== 'undefined' && TOPS_FORMATS.isPairs) ? TOPS_FORMATS.isPairs(e, c && c.week) : !!f.pairs && f.pairs !== 'even';
     if (f.kind === 'killer') return `Killer · ${f.players || e.size} players · ${f.lives || 3} lives`;
     if (f.kind === 'cricket') return `Cricket · first to ${f.legs || 2} legs`;
     const lg = f.sets ? `first to ${f.sets} sets of ${f.legs} legs` : f.legs ? `first to ${f.legs} legs` : `best of ${L.legs}`;
-    return `${f.pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
+    return `${pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
   const FMT = (e) => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
   // the recommended event: the cheapest you can afford this week, unless a move-up event is affordable and your form beats its field
   function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
@@ -90,7 +90,8 @@
       a.className = 's4h-post' + (isRec ? ' rec' : '');
       a.innerHTML = `<div class="s4h-pbg" style="${esc(bg)}"></div><div class="s4h-psh"></div><div class="s4h-pin">
         <div class="s4h-tags">${tags}</div><h3>${esc(e.n)}</h3>
-        <span class="s4h-meta">${esc(META(e, L))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        <span class="s4h-meta">${esc(META(e, L, c))} · field avg ${PLAYS(L.avg + (e.field || 0), e.invite ? c.level : e.level)}</span>
+        ${(() => { try { const pl = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine && TOPS_FORMATS.pairsLine(c, e); return pl && e.id === 'pub_night' ? `<p class="s4h-pairs">${esc(pl)}</p>` + (window.TOPS_PICK ? TOPS_PICK.row(c, e) : '') : ''; } catch (x) { return ''; } })()}
         ${why ? `<p class="s4h-why${e.jump || e.card ? ' g' : ''}">${why}</p>` : ''}
         <div class="s4h-row${isRec || !btn || btn.disabled ? ' full' : ''}"><div class="s4h-cells">${cells}</div>${isRec || !btn || btn.disabled ? '' : b}</div>${isRec || (btn && btn.disabled) ? b : ''}</div>`; });
     // the recommended event goes first, so its Book button is on the first screen however many events the week has
@@ -223,9 +224,9 @@
     th.querySelectorAll('.rb-th[data-bid]').forEach(bt => { const x = (typeof BARRELS !== 'undefined' ? BARRELS : []).find(d => d.id === bt.dataset.bid); if (!x || bt.querySelector('.s4h-dn')) return;
       const wt = (x.n.match(/(\d+)g$/) || [])[1], nm = x.n.replace(/ \d+g$/, '').replace(new RegExp('^' + (x.brand || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), '');
       const sm = bt.querySelector('small'); const d = document.createElement('span'); d.className = 's4h-dn'; d.innerHTML = `<b>${esc(nm)}</b><span>${esc(x.brand || '')}${wt ? ' · ' + wt + ' g' : ''}</span>`; if (sm) sm.before(d); else bt.appendChild(d); });
-    const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same/i.test(e.textContent));
+    const note = [...scr.children].find(e => e.classList.contains('rb-card') && /every dart throws the same|trades something/i.test(e.textContent));
     const go = scr.querySelector('.rb-link[data-go="tonight"]'); if (go) { go.textContent = 'Play on the Circuit ›'; go.classList.add('s4h-golink'); const lab = go.parentNode && go.parentNode.querySelector('.rb-mlab'); if (lab && lab.firstElementChild) { const m = lab.textContent.match(/level (\d+)[\s\S]*?(\d+) levels? to go/i); if (m) lab.firstElementChild.textContent = `Level ${m[1]} of ${+m[1] + +m[2]}`; } }
-    if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
+    if (note && neutral()) { note.className = 's4h-note'; note.innerHTML = window.TOPS_S4KIT ? '<span class="s4h-k">Trade-offs</span><p>Every part gives a little and costs a little. None of them is an upgrade.</p>' : '<span class="s4h-k">Looks only</span><p>Every set throws the same. Pick the one you like the look of.</p>'; if (grid) grid.before(note); } }
   function lockerShape() { const scr = document.querySelector('#rbMain .rb-scr'), hero = scr && scr.querySelector('#rbLkHero'); if (!hero || scr.dataset.s4h) return; scr.dataset.s4h = '1';
     const hc = hero.closest('.rb-hero'); if (hc) hc.classList.add('s4h-lhero');
     const ring = scr.querySelector('.rb-ring'), lv = ring && ring.closest('.rb-card'); if (lv) { lv.classList.add('s4h-lvl'); const bi = ring.querySelector('.rb-lvb i'), t2 = lv.querySelector('.rb-t2');
@@ -233,7 +234,7 @@
     const game = [...scr.querySelectorAll('.rb-card')].find(e => { const h = e.querySelector('.rb-sh h3'); return h && /your game/i.test(h.textContent); });
     if (game) { game.classList.add('s4h-game'); game.querySelector('.rb-sh h3').textContent = 'How you throw';
       const lab = game.querySelector('.rb-mlab'); if (lab && neutral()) { const cap = [...lab.children].map(x => x.textContent).find(x => /^Cap /.test(x)) || ''; const m = cap.match(/^Cap (\d+) at (.+)$/); lab.innerHTML = `<span>Skills grow with XP and practice${m ? ` · ${esc(m[2])} cap: ${m[1]}` : ''}</span>`; } }
-    if (neutral()) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
+    if (neutral() && !window.TOPS_S4KIT) scr.querySelectorAll('.rb-g2 > .rb-card').forEach(t => { const box = t.lastElementChild; if (box && !t.querySelector('.s4h-lo')) box.insertAdjacentHTML('beforeend', '<span class="s4h-lo">Looks only</span>'); }); }
 
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');

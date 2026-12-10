@@ -82,7 +82,7 @@
       : p.s.short || left < 0 ? `<button type="button" class="s4g-go off" disabled><b>${money(p.s.price)} · ${money(Math.max(0, -left))} short</b></button>`
       : `<button type="button" class="s4g-go" id="s4gGo"><b>Buy &amp; equip · ${money(p.s.price)}</b><small>Leaves ${money(left)} in the bank</small></button>`;
     pg.innerHTML = `<div class="s4g-ph"><button type="button" class="s4g-back" id="s4gBack" aria-label="Back to setup">${SVG('<path d="M19 7l-9 9 9 9"/>')}</button><div><span class="s4g-k">Setup · ${NAMES[page]}</span><h2>${NAMES[page]}</h2></div></div>`
-      + `<div class="s4g-prev"><i style="background-image:url(${img})"></i><span>Preview · ${esc(strip(p.nm))}${mm && !/\bmm\b/i.test(p.nm) ? ' · ' + mm + ' mm' : ''}</span></div><div class="s4g-note"><span class="s4g-lo">Looks only</span><span>${LOOKS[page] || ''}</span></div>`
+      + `<div class="s4g-prev"><i style="background-image:url(${img})"></i><span>Preview · ${esc(strip(p.nm))}${mm && !/\bmm\b/i.test(p.nm) ? ' · ' + mm + ' mm' : ''}</span></div><div class="s4g-note"><span class="s4g-lo">${window.TOPS_S4KIT ? 'Trade-offs' : 'Looks only'}</span><span>${window.TOPS_S4KIT ? 'Every part gives a little and costs a little. The line under the selected part says which.' : (LOOKS[page] || '')}</span></div>`
       + `<div class="s4g-rows">${st.map(x => `<button type="button" class="s4g-row${x.id === p.id ? ' sel' : ''}" data-pid="${esc(x.id)}" aria-pressed="${x.id === p.id}"><i class="s4g-ic">${IC[page]}</i><span><b>${esc(strip(x.nm))}</b><small>${esc(x.sub)}</small></span>${pill(x.s)}</button>`).join('')}</div>`
       + `<div class="s4g-act">${act}</div>`;
     pg.querySelector('#s4gBack').onclick = () => { page = null; prev = null; sc.classList.remove('s4g-paged'); pg.remove(); };
