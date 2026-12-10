@@ -101,6 +101,7 @@ const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollove
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
 const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
 const s4ev=fs.existsSync('tc/s4events.js')?`<script>${fs.readFileSync('tc/s4events.js','utf8')}</script>\n`:'';
+const s4tk=fs.existsSync('tc/s4hubtk.css')?`<style>${fs.readFileSync('tc/s4hubtk.css','utf8')}</style>\n<script>try{if(new URLSearchParams(location.search).get('hubtk')==='1')document.body.classList.add('hubtk')}catch(e){}</script>\n`:'';   /* backlog 46: hub design tokens, every rule under body.hubtk, on only with ?hubtk=1 */
 const s4zb=fs.existsSync('tc/s4zbtn.css')?`<style>${fs.readFileSync('tc/s4zbtn.css','utf8')}</style>\n`:'';
 const s4s3=fs.existsSync('tc/s4set3.js')?`<style>${fs.readFileSync('tc/s4set3.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set3.js','utf8')}</script>\n`:'';
 const s4s4=fs.existsSync('tc/s4set4.js')?`<style>${fs.readFileSync('tc/s4set4.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set4.js','utf8')}</script>\n`:'';
@@ -146,7 +147,7 @@ const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id=
 const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
 const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4rivalcard.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rivalcard.js','utf8')}</script>\n`:'';   /* S4 rival card (Career), flag off */
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
-const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb;
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb+s4tk;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

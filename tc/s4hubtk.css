@@ -1,0 +1,117 @@
+/* Backlog 46, hub first (11 Dec): the hub on the design tokens. EVERY rule sits under body.hubtk, which build.js's one-line script adds only for ?hubtk=1,
+   so with the flag off this file does nothing and the hub is the src hub. Colour rules: gold = prestige only, red = primary, green = owned / equipped / success,
+   white = selected and secondary, charcoal = inactive. Tap targets use --tk-tap (44px), text uses --tk-text-min (12px); both tokens live in tc/s4tok.css.
+   No layout order or content changes: only sizes, colours and the min-heights the audit named. */
+
+/* ---------- tc/s4house.css: Home hub ---------- */
+/* markers, strip, chips: nothing under 12px */
+body.hubtk #rbApp .s4hh-mk .tg,
+body.hubtk #rbApp .s4hh-strip .pr small,
+body.hubtk #rbApp .s4hh-strip .bee small,
+body.hubtk #rbApp .s4hh-hrow .tx small,
+body.hubtk #rbApp .s4hh-sh .k,
+body.hubtk #rbApp .s4hh-sh .ba small,
+body.hubtk #rbApp .s4hh-tab .tb-m button b small,
+body.hubtk #rbApp .s4hh-tab p.disc,
+body.hubtk #rbApp .s4hh-sh.s4hs-sh .hs-parts li,
+body.hubtk #rbApp .s4hh-tz .more,
+body.hubtk #rbApp .s4ph-sc button small,
+body.hubtk #rbApp .s4ph-sc button,
+body.hubtk #rbApp .s4ph-msg small{font-size:var(--tk-text-min)}
+body.hubtk #rbApp .s4hh-tz .more{min-height:var(--tk-tap);min-width:var(--tk-tap)}
+/* selected tile and row: white selection, not gold (the Homes chooser row, the Tab menu row) */
+body.hubtk #rbApp .s4hh-hrow.on{border-color:var(--tk-white,#f4f4f5);box-shadow:inset 0 0 0 1px var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hh-tab .tb-m button.on{border-color:var(--tk-white,#f4f4f5);background:#24262c;box-shadow:inset 0 0 0 1px var(--tk-white,#f4f4f5)}
+/* the Tab menu rows keep 48px; its stake chips 44px */
+body.hubtk #rbApp .s4hh-tab .tb-s button{min-height:var(--tk-tap)}
+
+/* ---------- tc/s4homeslots.css: Customise / Renovation sheet ---------- */
+/* buttons 44px: group and slot chips, Repairs / Customise tabs and the close button (the short-phone rule took them to 40px), the Preview details row */
+body.hubtk #rbApp .s4hs-sh .gp button,
+body.hubtk #rbApp .s4hs-sh .sl button,
+body.hubtk #rbApp .s4hs-sh .gp.one .sl button,
+body.hubtk #rbApp .s4hs-sh .tb [data-tb],
+body.hubtk #rbApp .s4hs-sh .hs-pd summary{min-height:var(--tk-tap)}
+body.hubtk #rbApp .s4hs-sh .tb .x{width:var(--tk-tap);height:var(--tk-tap)}
+@media (max-height:650px){
+  body.hubtk #rbApp .s4hs-sh .tb [data-tb]{min-height:var(--tk-tap)}
+  body.hubtk #rbApp .s4hs-sh .tb .x{width:var(--tk-tap);height:var(--tk-tap)}
+}
+/* text 12px and up: tile names and tags, preview line, condition, phases, tab labels */
+body.hubtk #rbApp .s4hs-sh .hs-tl .nm,
+body.hubtk #rbApp .s4hs-sh .hs-tl small,
+body.hubtk #rbApp .s4hs-sh .hs-tl.sel small,
+body.hubtk #rbApp .s4hs-sh .hs-tl.own small,
+body.hubtk #rbApp .s4hs-sh .hs-ac .ok small,
+body.hubtk #rbApp .s4hs-sh .hs-ln .pv,
+body.hubtk #rbApp .s4hs-sh .hs-ln small,
+body.hubtk #rbApp .s4hs-sh .hs-cond small,
+body.hubtk #rbApp .s4hs-sh .hs-ph,
+body.hubtk #rbApp .s4hs-sh .hs-pv,
+body.hubtk #rbApp .s4hs-sh .tb.three [data-tb],
+body.hubtk #rbApp .s4hs-sh .tb.four [data-tb]{font-size:var(--tk-text-min)}
+/* the Move tab is an icon: its text stays hidden (font-size:0 in s4zbtn.css) */
+body.hubtk #rbApp .s4hs-sh .tb [data-tb].mvi{font-size:0}
+/* four tabs on a 360px phone: keep them on one line at 12px */
+body.hubtk #rbApp .s4hs-sh .tb.four [data-tb]{letter-spacing:0}
+/* painted-in room labels: the clamp() floors were 6px and 7px; they stop at 12px */
+body.hubtk #rbApp .s4hs-oche b,
+body.hubtk #rbApp .s4hs-deco.mirror i{font-size:var(--tk-text-min)}
+body.hubtk #rbApp .s4hs-deco.neon b{font-size:clamp(var(--tk-text-min),5cqh,34px)}
+/* selected tile, tab and chip: white, never gold (the 8 Dec rules in s4zbtn.css already do it for most; these are the ones still on the base gold) */
+body.hubtk #rbApp .s4hs-sh .tb [data-tb]:focus-visible,
+body.hubtk #rbApp .s4hs-sh .tb [data-tb][aria-selected="true"]:focus-visible{outline-color:var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hs-sh .hs-tl.sel,
+body.hubtk #rbApp .s4hh-sh.s4hs-sh .rw .hs-tl.sel{border-color:var(--tk-white,#f4f4f5);box-shadow:inset 0 0 0 1px var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hs-sh .hs-tl.sel small,
+body.hubtk #rbApp .s4hs-sh .hs-tl.sel.hs-buy small{color:var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hs-sh .hs-tl.hs-equipped small,
+body.hubtk #rbApp .s4hs-sh .hs-tl.own.hs-equipped small{color:var(--tk-green)}
+body.hubtk #rbApp .s4hs-sh .sl button[aria-selected="true"],
+body.hubtk #rbApp .s4hs-sh .gp.one .sl button[aria-selected="true"]{border-color:var(--tk-white,#f4f4f5);color:var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hs-sh .hs-ph.on{box-shadow:inset 0 0 0 1px var(--tk-white,#f4f4f5)}
+body.hubtk #rbApp .s4hs-sh .hs-ph span i,
+body.hubtk #rbApp .s4hs-sh .hs-cond span i{background:var(--tk-green)}
+
+/* ---------- tc/s4zbtn.css: Current / New compare toggle ---------- */
+/* 44px tall; the negative margins grow with it (-9 at 36px, -13 at 44px) so the preview row keeps its height */
+body.hubtk #rbApp .s4hs-sh .hs-cmp{margin-top:-13px;margin-bottom:-13px}
+body.hubtk #rbApp .s4hs-sh .hs-cmp button{min-height:var(--tk-tap)}
+body.hubtk #rbApp .s4hs-sh.mini .hs-cmp{margin:0}
+body.hubtk #rbApp .s4hs-sh .hs-cmp button[aria-pressed="true"]{background:var(--tk-white,#f4f4f5);color:#17181c}
+/* goal bar: progression is red, never gold */
+body.hubtk #rbApp .s4p-goal .gb i,
+body.hubtk #rbApp .s4p.L6 .s4p-goal .gb i{background:var(--tk-red)}
+
+/* ---------- rb/s4hub.css: hub shell (Shop filter pills, Next unlock) ---------- */
+html.menu2 body.hubtk #rbApp.s4h .s4h-fl button{min-height:var(--tk-tap);border-radius:22px;border-color:var(--tk-divider);color:var(--tk-sub)}
+html.menu2 body.hubtk #rbApp.s4h .s4h-fl button[aria-selected="true"]{background:var(--tk-text);border-color:var(--tk-text);color:var(--tk-canvas)}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx .k,
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx .g,
+body.hubtk #rbApp.s4h .s4h-net small,
+body.hubtk #rbApp.s4h .s4h-dtx em,
+body.hubtk #rbApp .s4h-skbox .s4h-k{font-size:var(--tk-text-min)}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx .g{color:var(--tk-sub)}
+body.hubtk #rbApp.s4h .s4h-net small{color:var(--tk-sub)}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx{min-height:var(--tk-tap)}
+
+/* ---------- tc/tc.css:302 trade icon ---------- */
+body.hubtk #rbApp .tc-tradebtn>i:first-child{color:var(--tk-text)}
+
+/* ---------- hub shell: bottom tabs, Shop kickers and chips ---------- */
+body.hubtk #rbApp.s4h .rb-tabs button{font-size:var(--tk-text-min)!important}
+body.hubtk #rbApp.s4h .s4h-k,
+body.hubtk #rbApp.s4h .rb-kick,
+body.hubtk #rbApp.s4h .rb-chip,
+body.hubtk #rbApp.s4h .s4h-lhero .rb-sub{font-size:var(--tk-text-min)}
+body.hubtk #rbApp.s4h #s4hSub,
+body.hubtk #rbApp.s4h .rb-seg button{font-size:var(--tk-text-min)}
+body.hubtk #rbApp.s4h .rb-chip.rb-ok,
+body.hubtk #rbApp .rb-chip.rb-ok{font-size:var(--tk-text-min)}
+
+/* Shop Next unlock: at 12px the name ran into the level text at 360px; the row may wrap, with a gap between the lines */
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx{flex-wrap:wrap;column-gap:8px;row-gap:2px}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx b{flex:1 1 auto;min-width:0}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx .g{white-space:normal;flex:0 1 auto}
+/* Home strip stage line: 12px may wrap to two lines on a 360px phone; it keeps its words (no ellipsis) and a tight line height so the strip grows by one short line only */
+body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
