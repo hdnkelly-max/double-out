@@ -4857,7 +4857,7 @@ function achGridHTML(){const got=ACH.filter(a=>achHas(a.id)).length;const esc=x=
 
 // ===== BOUNCE-OUTS: PDC data ~1 in 290 darts (0.35%); far rarer on dart 1 (0.02%) than darts 2 (0.12%) and 3 (0.21%) of all darts, i.e. per-dart ≈0.05% / 0.35% / 0.64%.
 // Wire strikes cause most of them, so darts landing on a wire are ~4x likelier, clean beds ~0.5x. Pub boards bounce more than stage boards.
-function boNearWire(x,y){const d=Math.hypot(x,y);const rings=[6.35,15.9,99,107,162,170];if(rings.some(r=>Math.abs(d-r)<1.4))return true;if(d<15.9||d>170)return false;let a=Math.atan2(x,-y)*180/Math.PI;a=(a+360+9)%18;const off=Math.min(a,18-a)*Math.PI/180;return d*Math.sin(off)<1.1;}
+function boNearWire(x,y){const d=Math.hypot(x,y);const rings=[R.bull,R.obull,R.tIn,R.tOut,R.dIn,R.dOut];if(rings.some(r=>Math.abs(d-r)<1.4))return true;if(d<15.9||d>170)return false;let a=Math.atan2(x,-y)*180/Math.PI;a=(a+360+9)%18;const off=Math.min(a,18-a)*Math.PI/180;return d*Math.sin(off)<1.1;}
 function boDecide(x,y,dartNo){if(!S||S.bull||S.drill)return false;const base=[.0005,.0035,.0064][Math.max(0,Math.min(2,(dartNo||1)-1))];const tierK=[1.5,1.4,1.3,1.2,1.1,1,.9][Math.max(0,Math.min(6,(S.tier&&S.tier.idx!=null?S.tier.idx:ui.tier)||0))];const wire=boNearWire(x,y)?3:.5;return Math.random()<base*tierK*wire;}
 
 // ===== THE FLY: now and then a fly walks across the board. Hit it and you're an Ant Killer for life. =====

@@ -150,19 +150,17 @@
   /* ---------- the replay (Palace match finish): the RECORDED winning dart only, never re-simulated ----------
      Every dart's landing is the game's own S.log row (x, y in board mm, the hit); the aim is the thrower's aim at release. Kept for the
      current leg only. No record (an old save, an interrupted leg, a different last dart): no replay. */
-  const SEG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const SEG = ORDER;   /* the game's one board: engine.js ORDER and R (scoring, 3D board, this replay all read them) */
   const REC = { leg: null, darts: [] }, COST = { n: 0, ms: 0, max: 0 };
   // the board in board mm (x right, y down), standard ring radii; the same geometry scores the dart back to its label (tests)
-  function scoreAt(x, y) { const r = Math.hypot(x, y); if (r <= 6.35) return 'BULL'; if (r <= 15.9) return '25'; if (r > 170) return 'MISS';
-    let a = Math.atan2(x, -y) * 180 / Math.PI; a = (a + 360 + 9) % 360; const n = SEG[Math.floor(a / 18) % 20];
-    return (r >= 162 ? 'D' : r >= 99 && r <= 107 ? 'T' : 'S') + n; }
+  function scoreAt(x, y) { const l = (window.scoreAt || (() => ({ label: 'MISS' })))(x, y).label; return /^\d+$/.test(l) ? 'S' + l : l; }   /* the engine's own scoreAt, same labels as before */
   function board(c, cx, cy, k) { // k px per mm; (cx, cy) = screen px of the board centre
     const seg = (r0, r1, i, col) => { const a0 = (i * 18 - 9 - 90) * Math.PI / 180, a1 = a0 + 18 * Math.PI / 180; c.beginPath(); c.arc(cx, cy, r1 * k, a0, a1); c.arc(cx, cy, r0 * k, a1, a0, true); c.closePath(); c.fillStyle = col; c.fill(); };
     c.fillStyle = '#111214'; c.beginPath(); c.arc(cx, cy, 226 * k, 0, 7); c.fill();
-    for (let i = 0; i < 20; i++) { const dark = i % 2 === 0; seg(15.9, 99, i, dark ? '#17181a' : '#ece2c6'); seg(107, 162, i, dark ? '#17181a' : '#ece2c6'); seg(99, 107, i, dark ? '#c8202a' : '#1f8a3c'); seg(162, 170, i, dark ? '#c8202a' : '#1f8a3c'); }
-    c.fillStyle = '#1f8a3c'; c.beginPath(); c.arc(cx, cy, 15.9 * k, 0, 7); c.fill(); c.fillStyle = '#c8202a'; c.beginPath(); c.arc(cx, cy, 6.35 * k, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(200,205,212,.75)'; c.lineWidth = Math.max(1, .9 * k); [6.35, 15.9, 99, 107, 162, 170].forEach(r => { c.beginPath(); c.arc(cx, cy, r * k, 0, 7); c.stroke(); });
-    for (let i = 0; i < 20; i++) { const a = (i * 18 - 9 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(a) * 15.9 * k, cy + Math.sin(a) * 15.9 * k); c.lineTo(cx + Math.cos(a) * 170 * k, cy + Math.sin(a) * 170 * k); c.stroke(); }
+    for (let i = 0; i < 20; i++) { const dark = i % 2 === 0; seg(R.obull, R.tIn, i, dark ? '#17181a' : '#ece2c6'); seg(R.tOut, R.dIn, i, dark ? '#17181a' : '#ece2c6'); seg(R.tIn, R.tOut, i, dark ? '#c8202a' : '#1f8a3c'); seg(R.dIn, R.dOut, i, dark ? '#c8202a' : '#1f8a3c'); }
+    c.fillStyle = '#1f8a3c'; c.beginPath(); c.arc(cx, cy, R.obull * k, 0, 7); c.fill(); c.fillStyle = '#c8202a'; c.beginPath(); c.arc(cx, cy, R.bull * k, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(200,205,212,.75)'; c.lineWidth = Math.max(1, .9 * k); [R.bull, R.obull, R.tIn, R.tOut, R.dIn, R.dOut].forEach(r => { c.beginPath(); c.arc(cx, cy, r * k, 0, 7); c.stroke(); });
+    for (let i = 0; i < 20; i++) { const a = (i * 18 - 9 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(a) * R.obull * k, cy + Math.sin(a) * R.obull * k); c.lineTo(cx + Math.cos(a) * R.dOut * k, cy + Math.sin(a) * R.dOut * k); c.stroke(); }
     c.fillStyle = '#e9e4d8'; c.font = `400 ${Math.round(20 * k)}px 'Bebas Neue',Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let i = 0; i < 20; i++) { const a = (i * 18 - 90) * Math.PI / 180; c.fillText(String(SEG[i]), cx + Math.cos(a) * 196 * k, cy + Math.sin(a) * 196 * k); }
   }
