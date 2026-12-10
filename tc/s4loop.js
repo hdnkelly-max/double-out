@@ -278,6 +278,16 @@
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
         if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
+        { const F = window.TOPS_S4FEED; if (F && tn) { let fx = null, pn = null; try { const c = typeof career === 'function' ? career() : null; fx = F.fixtures(c); pn = F.pins(c); } catch (e) {}
+          const money = n => '$' + Number(n || 0).toLocaleString('en-NZ'), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+          let card = hh.querySelector('.s4sc-fx'); const ev = fx && fx.show ? (fx.live || (fx.board || []).find(x => x.id === fx.recommended) || (fx.board || [])[0]) : null;
+          const key = ev ? [ev.id, ev.opponent && ev.opponent.name, ev.opponent && ev.opponent.roundName].join('|') : 'q';
+          if (!card || card.dataset.k !== key) { if (card) card.remove(); card = document.createElement('div'); card.className = 's4sc-fx'; card.dataset.k = key;
+            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small></div><div class="r"><span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span></div>'; }
+            else card.innerHTML = '<p>This week</p><b>' + esc((fx && fx.text) || 'Quiet week') + '</b>';
+            const ch = hh.querySelector('.s4sc-ch'); (ch || tn).after(card); }
+          if (pn) { const tg = hh.querySelector('.s4hh-trp .tg'); if (tg && pn.trophy && !pn.trophy.promo) { const t = String(pn.trophy.name || '').slice(0, 22); if (tg.textContent !== t) tg.textContent = t; }
+            const bt = hh.querySelector('.s4hh-bench .tg'); if (bt && pn.darts) { const d = String(pn.darts.brand || (pn.darts.name || '').split(' ')[0] || 'Setup').slice(0, 12); const bm = hh.querySelector('.s4hh-bench'); if (bm && pn.darts.name) bm.setAttribute('aria-label', 'Setup bench: ' + pn.darts.name + (pn.darts.grams ? ' ' + pn.darts.grams + 'g' : '')); if (bt.textContent !== d) bt.textContent = d; } } } }
       } catch (e) {}
     };
     setInterval(fix, 600);
