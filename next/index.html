@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796908832193";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796912875124";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -10423,7 +10423,9 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
   const dt=Rr.hd.userData.dart;
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});g.userData={pint:!!look.pint,sho:Rr.sho,elb:Rr.elb,dt,hand:Rr.hd,L,R:Rr,hips:g.children.filter(c=>c.isGroup&&c.position.y>.9&&c.position.y<1)};return g;}
  // --- rigged character (Mixamo GLB). Falls back to the primitive figure until loaded.
- const RIG={base:null,rest:null,ready:false,shirtImg:null,waiting:[]};/* Tripo characters: image-to-3D figures, one baked mesh each. hayden is the player; friends are locked to their own name. */const TRK={hayden:1,tdavid:1,tlee:1,tgene:1,tmatt:1,taroha:1,tgraham:1,ttane:1,tpriya:1},TRFRIEND={DAVID:'tdavid',LEE:'tlee',GENE:'tgene'},TRH={hayden:1.78,tdavid:1.78,tlee:1.78,tgene:1.78,tmatt:1.78,taroha:1.78,tgraham:1.78,ttane:1.78,tpriya:1.78};const TRCAST=[{id:'tmatt',sex:'m'},{id:'ttane',sex:'m'},{id:'tgraham',sex:'m'},{id:'taroha',sex:'f'},{id:'tpriya',sex:'f'}];function trOppKey(look,name){/* friends keep their own model; every other opponent gets a stable, sex-matched cast model by name hash */try{if(!name)return null;const u=String(name).toUpperCase();if(TRFRIEND[u])return TRFRIEND[u];const f=!!(look&&(look.sex==='f'||look.body==='female'));const pool=TRCAST.filter(c=>(c.sex==='f')===f);if(!pool.length)return null;let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;let i0=h%pool.length;/* creator (10 Dec): the player's own model is never drawn as an opponent or partner: the next model in the same pool fills the slot (a name that never landed on it keeps the model it has today; the player's pick is part of the save, so it is stable per save) */const me=trMeKey();if(pool[i0].id===me&&pool.length>1)i0=(i0+1)%pool.length;return pool[i0].id;}catch(e){return null;}}function trFixedLogin(){/* a login that already has its own Tripo model (Hayden, David, Lee, Gene) never builds a character */try{if(!window.TOPS_TRIPO||typeof save==='undefined'||!save)return false;const u=String(save.name||'').trim().toUpperCase();return !!TRFRIEND[u];}catch(e){return false;}}window.TOPS_FIXEDLOGIN=trFixedLogin;const TR_PLAYERS=['hayden','tmatt','taroha','tgraham','ttane','tpriya'];window.TOPS_PLAYERS=TR_PLAYERS.slice();function trMeKey(){/* the player's own model: David, Lee and Gene get their own when they log in; everyone else is hayden */try{const k=TRFRIEND[String((typeof save!=='undefined'&&save&&save.name)||'').trim().toUpperCase()];if(k)return k;/* creator (10 Dec): the player's own pick from the six player models; unset or unknown means hayden, so every existing save keeps exactly the model it has today */const m=save&&save.vlook&&save.vlook.me;return TR_PLAYERS.includes(m)?m:'hayden';}catch(e){return'hayden';}}function trLitApply(fig,Lt){/* Tripo emissive lift: own cloned materials per figure (the template's are shared and kept), applied once at construction, TOPS_TRLIT updates live */try{if(fig._trMats===undefined){const mats=[];fig.traverse(o=>{if(o.isMesh&&o.material){const one=m=>{if(!m||!m.map||!m.emissive)return m;const c=m.clone();c.emissive.setRGB(1,1,1);c.emissiveMap=c.map;c.needsUpdate=true;mats.push(c);return c;};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);}});fig._trMats=mats;fig._trLit=null;}if(fig._trLit!==Lt){fig._trLit=Lt;fig._trMats.forEach(m=>{m.emissiveIntensity=Lt;});}}catch(e){}}function isTb(b){return !!(b&&b.name&&/^(hayden|tdavid|tlee)_/.test(b.name));}
+ const RIG={base:null,rest:null,ready:false,shirtImg:null,waiting:[]};/* Tripo characters: image-to-3D figures, one baked mesh each. hayden is the player; friends are locked to their own name. */const TRK={hayden:1,tdavid:1,tlee:1,tgene:1,tmatt:1,taroha:1,tgraham:1,ttane:1,tpriya:1,tshazza:1,tdave:1,tgaz:1,ttama:1,tbigmal:1,tpete:1},TRFRIEND={DAVID:'tdavid',LEE:'tlee',GENE:'tgene'},TRH={hayden:1.78,tdavid:1.78,tlee:1.78,tgene:1.78,tmatt:1.78,taroha:1.78,tgraham:1.78,ttane:1.78,tpriya:1.78,tshazza:1.78,tdave:1.78,tgaz:1.78,ttama:1.78,tbigmal:1.78,tpete:1.78};const TRCAST=[{id:'tmatt',sex:'m'},{id:'ttane',sex:'m'},{id:'tgraham',sex:'m'},{id:'taroha',sex:'f'},{id:'tpriya',sex:'f'}];/* CAST-G (11 Dec, Director doc 28 wave 1): six restyled characters, behind ?castg=1 (off by default). OPP_CAST names the opponent a model is for; tint is a per-character multiplier on the baked skin (Director's fixes: Tama deeper, Dave less pale) and shirt a multiplier on the grey cloth between waist and shoulders only (Gaz, Tama and Dave already have their own shirt colour baked in, so they have none). Files: assets/chars/<key>.glb, 512 px, matte, no extensions. */const CASTG={tshazza:{sex:'f',skin:[1,1,1],shirt:[1,.62,.8]},tdave:{sex:'m',skin:[.97,.9,.84],shirt:null},tgaz:{sex:'m',skin:[1,1,1],shirt:null},ttama:{sex:'m',skin:[.84,.74,.68],shirt:null},tbigmal:{sex:'m',skin:[1,1,1],shirt:[.35,.35,.4]},tpete:{sex:'m',skin:[1,1,1],shirt:[.7,1,.95]}},OPP_CAST={'BIG MAL':'tbigmal','SHAZZA':'tshazza','PETE THE PLUMBER':'tpete','DAVE HURRING':'tdave','GAZ TAPSELL':'tgaz','GAZ PRITCHARD':'tgaz','TAMA REWIRI':'ttama'};window.TOPS_CASTG=window.TOPS_CASTG!=null?window.TOPS_CASTG:/[?&]castg=1(&|#|$)/.test(location.search);window.TOPS_CASTG_INFO={keys:Object.keys(CASTG),opp:OPP_CAST,tbl:CASTG};const CASTG_F=/^(Shazza|Bev|Kiri|Mere|Aroha|Lisa|Fallon|Tash|Jess|Sharon|Kim|Tina|Deb|Marg|Liz|Megan)/i;
+function castgTint(root,key){/* skin: a multiplier on the material colour. shirt: baked into a copy of the colour texture, so the emissive lift (same map) carries it too. The mask is the grey cloth (low saturation) on triangles between the waist and the shoulders, rasterised into UV space; skin, hair and trousers keep their colour. Own cloned materials and map; the template's are shared and kept. */try{const C=CASTG[key];if(!C)return;root.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material.clone();o.material=m;if(C.skin&&m.color)m.color.setRGB(C.skin[0],C.skin[1],C.skin[2]);const g=o.geometry;if(!(C.shirt&&g&&g.attributes.uv&&m.map&&m.map.image))return;const im=m.map.image,W=Math.min(512,im.width||512),cv=document.createElement('canvas');cv.width=cv.height=W;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,W);const mk=document.createElement('canvas');mk.width=mk.height=W;const mx2=mk.getContext('2d',{willReadFrequently:true});const P=g.attributes.position,U=g.attributes.uv,n=P.count;let y0=1e9,y1=-1e9;for(let v=0;v<n;v++){const y=P.getY(v);if(y<y0)y0=y;if(y>y1)y1=y;}const H=y1-y0,ix=g.index?g.index.array:null,nt=(ix?ix.length:n)/3,fl=m.map.flipY;mx2.fillStyle='#fff';mx2.strokeStyle='#fff';mx2.lineWidth=2;for(let t=0;t<nt;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2;const fa=(P.getY(a)-y0)/H,fb=(P.getY(b)-y0)/H,fc=(P.getY(c)-y0)/H;if(Math.min(fa,fb,fc)<.4||Math.max(fa,fb,fc)>.74)continue;mx2.beginPath();[a,b,c].forEach((q,k)=>{const u=U.getX(q)*W,w=(fl?1-U.getY(q):U.getY(q))*W;k?mx2.lineTo(u,w):mx2.moveTo(u,w);});mx2.closePath();mx2.fill();mx2.stroke();}const md=mx2.getImageData(0,0,W,W).data,id=cx.getImageData(0,0,W,W),d=id.data;let hit=0;for(let q=0;q<d.length;q+=4){if(md[q+3]<128)continue;const r=d[q],gg=d[q+1],bb=d[q+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(mx>25&&(mx-mn)/mx<.2){d[q]=Math.min(255,r*C.shirt[0]);d[q+1]=Math.min(255,gg*C.shirt[1]);d[q+2]=Math.min(255,bb*C.shirt[2]);hit++;}}o.userData.castgShirt=hit;if(!hit)return;cx.putImageData(id,0,0);const tx=new T.CanvasTexture(cv);tx.flipY=m.map.flipY;if(m.map.colorSpace!==undefined)tx.colorSpace=m.map.colorSpace;if(m.map.encoding!==undefined)tx.encoding=m.map.encoding;tx.wrapS=m.map.wrapS;tx.wrapT=m.map.wrapT;tx.anisotropy=m.map.anisotropy;m.map=tx;m.needsUpdate=true;});}catch(e){}}
+function trOppKey(look,name){/* friends keep their own model; every other opponent gets a stable, sex-matched cast model by name hash */try{if(!name)return null;const u=String(name).toUpperCase();if(TRFRIEND[u])return TRFRIEND[u];if(window.TOPS_CASTG){const cu=u.replace(/\s+/g," ").trim();if(OPP_CAST[cu]&&OPP_CAST[cu]!==trMeKey())return OPP_CAST[cu];}const f=!!(look&&(look.sex==='f'||look.body==='female'))||!!(window.TOPS_CASTG&&!(look&&look.sex)&&CASTG_F.test(String(name)));const pool=TRCAST.filter(c=>(c.sex==='f')===f);if(!pool.length)return null;let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;let i0=h%pool.length;/* creator (10 Dec): the player's own model is never drawn as an opponent or partner: the next model in the same pool fills the slot (a name that never landed on it keeps the model it has today; the player's pick is part of the save, so it is stable per save) */const me=trMeKey();if(pool[i0].id===me&&pool.length>1)i0=(i0+1)%pool.length;return pool[i0].id;}catch(e){return null;}}function trFixedLogin(){/* a login that already has its own Tripo model (Hayden, David, Lee, Gene) never builds a character */try{if(!window.TOPS_TRIPO||typeof save==='undefined'||!save)return false;const u=String(save.name||'').trim().toUpperCase();return !!TRFRIEND[u];}catch(e){return false;}}window.TOPS_FIXEDLOGIN=trFixedLogin;const TR_PLAYERS=['hayden','tmatt','taroha','tgraham','ttane','tpriya'];window.TOPS_PLAYERS=TR_PLAYERS.slice();function trMeKey(){/* the player's own model: David, Lee and Gene get their own when they log in; everyone else is hayden */try{const k=TRFRIEND[String((typeof save!=='undefined'&&save&&save.name)||'').trim().toUpperCase()];if(k)return k;/* creator (10 Dec): the player's own pick from the six player models; unset or unknown means hayden, so every existing save keeps exactly the model it has today */const m=save&&save.vlook&&save.vlook.me;return TR_PLAYERS.includes(m)?m:'hayden';}catch(e){return'hayden';}}function trLitApply(fig,Lt){/* Tripo emissive lift: own cloned materials per figure (the template's are shared and kept), applied once at construction, TOPS_TRLIT updates live */try{if(fig._trMats===undefined){const mats=[];fig.traverse(o=>{if(o.isMesh&&o.material){const one=m=>{if(!m||!m.map||!m.emissive)return m;const c=m.clone();c.emissive.setRGB(1,1,1);c.emissiveMap=c.map;c.needsUpdate=true;mats.push(c);return c;};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);}});fig._trMats=mats;fig._trLit=null;}if(fig._trLit!==Lt){fig._trLit=Lt;fig._trMats.forEach(m=>{m.emissiveIntensity=Lt;});}}catch(e){}}function isTb(b){return !!(b&&b.name&&/^(hayden|tdavid|tlee)_/.test(b.name));}
  function keepAssets(root){try{root.traverse(o=>{if(o.geometry)KEEP.add(o.geometry);if(o.isSkinnedMesh&&o.skeleton)KEEP.add(o.skeleton);const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);ms.forEach(m=>{if(!m)return;KEEP.add(m);TEX_KEYS.forEach(k=>{if(m[k])KEEP.add(m[k]);});});});}catch(e){}return root;}
  // GFX: character registry. Every Mixamo model shares the skeleton; bones get a per-model prefix so rest poses never collide.
  const CHARS=['brian','bryce','pete','lewis','david','leonard','megan','elizabeth'],CHAR_F={megan:1,elizabeth:1},RIGS={},RIG_WAIT={};
@@ -10434,7 +10436,7 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
   const root=new T.Group();sc.rotation.y=Math.PI;root.add(sc);root.updateMatrixWorld(true);
   root.traverse(o=>{if(o.isBone){o.updateWorldMatrix(true,false);RIG.rest[o.name]={q:o.getWorldQuaternion(new T.Quaternion()),p:o.getWorldPosition(new T.Vector3()),lq:o.quaternion.clone()};}});
   let shirtImg=null;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(/Helmet/i.test(o.name)||(key==='pete'&&/Hair/i.test(o.name)))o.visible=false;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(key!=='remy'&&!/Hair|Eyelash/i.test(m.name||'')&&!/Hair|Eyelash/i.test(o.name)){m.transparent=false;m.alphaTest=0;m.depthWrite=true;m.opacity=1;}if(key!=='remy'){m.metalness=0;m.metalnessMap=null;m.roughnessMap=null;if(m.specularIntensity!==undefined)m.specularIntensity=.3;const skin=/body/i.test(m.name||'')&&/body/i.test(o.name);m.roughness=/^hayden_skin$/.test(m.name||'')?.72:/^hayden_hair$/.test(m.name||'')?.75:/^hayden_cloth$/.test(m.name||'')?.9:/hair/i.test(m.name||'')?.6:skin?.62:.86;if(m.specularMap)m.specularMap=null;m.needsUpdate=true;}if(m.map&&/Top/i.test(m.name||o.name))shirtImg=m.map.image;if(/Hair|Eyelash/i.test(m.name||'')){m.transparent=true;m.alphaTest=.4;m.side=T.DoubleSide;m.depthWrite=true;}});}});
-  keepAssets(root);return {base:root,shirtImg,key};}
+  if(window.TOPS_CASTG&&CASTG[key])castgTint(root,key);keepAssets(root);return {base:root,shirtImg,key};}
  // GFX: Mixamo clips (idles, drinking, talking, reactions), retargeted by bone name to each model.
  let ANIMS=null,ANIM_WAIT=false,ANIM_FAIL=false;const ANIM_CACHE={};
  let animsPend=false;function animsFlush(){if(!animsPend)return;animsPend=false;try{charsChanged();}catch(e){}}
@@ -12175,7 +12177,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  function v2DtFist(fig){const u=fig.userData,B=u.B,dt=u.dt;if(!u._dtFist||!dt)return;{
    const q=V2SPARE,TRh=isTb(B.RightHand),m=TRh?_v2g[3].compose(_v2g[0].set(.0004,.0389,.0131),_v2g[4].set(.2641,.3530,0,.8976),_v2g[1].set(1,1,1)):_v2g[3].compose(_v2g[0].set(-q.p[0],q.p[1],q.p[2]),_v2g[4].setFromEuler(_v2e.set(q.rot[0],-q.rot[1],q.rot[2])),_v2g[1].set(1,1,1));
    m.premultiply(B.RightHand.matrixWorld).premultiply(_v2fi.copy(fig.matrixWorld).invert());m.decompose(dt.position,dt.quaternion,_v2g[2]);dt.scale.setScalar(TRh?.7*(_v2g[2].x||1):S3_DART*V2DARTK*(_v2g[2].x||1));dt.updateMatrixWorld(true);}}
- if(window.TOPS_DEBUGHOOKS){window.TOPS_DBG.dtFist=v2DtFist;window.TOPS_DBG.close=v2Close;window.TOPS_DBG.opp=()=>opp;window.TOPS_DBG.rigs=()=>Object.keys(RIGS).join(",")+"|wait:"+Object.keys(RIG_WAIT).join(",")+"|freed:"+(window.__charsFreed||0);window.TOPS_DBG.me=()=>fpFig;window.TOPS_DBG.dph=()=>DPH;window.TOPS_DBG.load=k=>loadChar(k);TOPS_DBG.oppLook=()=>lastOpp;TOPS_DBG.url=(kind,l,n,t)=>kind==='h'?heroShot(l,n,t):headshot(l,n,t);TOPS_DBG.trOppKey=trOppKey;TOPS_DBG.pLights=()=>[pHemi.intensity,pHemi.color.getHex(),pKey.intensity,pKey.color.getHex(),pKey.position.toArray().join(),pRim.intensity,pRim.color.getHex(),pRim.position.toArray().join()].join('|');TOPS_DBG.fig=(l,n,t)=>makeShotFigure(l,n,t);TOPS_DBG.scene=()=>scene;TOPS_DBG.rend=()=>renderer;TOPS_DBG.hshot=(l,n,t)=>{const a=heroCache.st.sets||0,u1=heroShot(l,n,t),b=heroCache.st.sets||0,u2=heroShot(l,n,t),c=heroCache.st.sets||0;return {len:u1.length,w1:b-a,w2:c-b,same:u1===u2};};window.TOPS_DBG.mem=()=>{const m=renderer.info.memory;return {geo:m.geometries,tex:m.textures,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null};};window.TOPS_DBG.shot=(l,n,t)=>{const a=portraitCache.st.sets||0,u1=headshot(l,n,t),b=portraitCache.st.sets||0,u2=headshot(l,n,t),c=portraitCache.st.sets||0;return {len:u1.length,w1:b-a,w2:c-b,same:u1===u2};};}
+ if(window.TOPS_DEBUGHOOKS){window.TOPS_DBG.dtFist=v2DtFist;window.TOPS_DBG.close=v2Close;window.TOPS_DBG.opp=()=>opp;window.TOPS_DBG.rigs=()=>Object.keys(RIGS).join(",")+"|wait:"+Object.keys(RIG_WAIT).join(",")+"|freed:"+(window.__charsFreed||0);window.TOPS_DBG.me=()=>fpFig;window.TOPS_DBG.dph=()=>DPH;window.TOPS_DBG.load=k=>loadChar(k);window.TOPS_DBG.rigOf=k=>RIGS[k]&&RIGS[k].base;TOPS_DBG.oppLook=()=>lastOpp;TOPS_DBG.url=(kind,l,n,t)=>kind==='h'?heroShot(l,n,t):headshot(l,n,t);TOPS_DBG.trOppKey=trOppKey;TOPS_DBG.pLights=()=>[pHemi.intensity,pHemi.color.getHex(),pKey.intensity,pKey.color.getHex(),pKey.position.toArray().join(),pRim.intensity,pRim.color.getHex(),pRim.position.toArray().join()].join('|');TOPS_DBG.fig=(l,n,t)=>makeShotFigure(l,n,t);TOPS_DBG.scene=()=>scene;TOPS_DBG.rend=()=>renderer;TOPS_DBG.hshot=(l,n,t)=>{const a=heroCache.st.sets||0,u1=heroShot(l,n,t),b=heroCache.st.sets||0,u2=heroShot(l,n,t),c=heroCache.st.sets||0;return {len:u1.length,w1:b-a,w2:c-b,same:u1===u2};};window.TOPS_DBG.mem=()=>{const m=renderer.info.memory;return {geo:m.geometries,tex:m.textures,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null};};window.TOPS_DBG.shot=(l,n,t)=>{const a=portraitCache.st.sets||0,u1=headshot(l,n,t),b=portraitCache.st.sets||0,u2=headshot(l,n,t),c=portraitCache.st.sets||0;return {len:u1.length,w1:b-a,w2:c-b,same:u1===u2};};}
  const V2TIPS=['Index','Middle','Ring','Pinky','Thumb'].flatMap(f=>[2,3,4].map(j=>f+j));
  /* the shirt's own outline in chest space (the lathe in s3BuildV2): radius x, radius z at height y, or null above the collar / below the hem */
  function v2TorsoR(y,BK){const t=V2P.torso,y0=t.y0-V2P.leg.hipY-.3,h=t.y1-t.y0,v=(y-y0)/h;if(v<0||v>1)return null;let r=.97+.05*Math.sin(v*Math.PI*.9)+(t.belly+BK[2])*Math.sin(v*Math.PI)*2+.06*Math.max(0,1-v/.18);if(v>.78)r*=Math.cos((v-.78)/.22*Math.PI*.42);r=Math.max(.06,r);return [t.rx*BK[0]*r,t.rz*BK[1]*r];}
@@ -15936,7 +15938,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.66';
+window.TOPS_VER='6.67';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19448,6 +19450,46 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const FIELDS = Object.freeze(['id', 'tier', 'beat', 'art', 'durationMs', 'skipAfterMs', 'blocks', 'gold', 'motion', 'matchPause', 'room', 'variant']);
   const API = { TIERS: T, MOMENTS: M, ART, DIR, FIELDS, CTX, RANK, forMoment, schedule, asset };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_RWTIERS = API;
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TOPS day-2 return row model (Career, 9 Dec; doc 149 section 5). PURE: no DOM, no save writes, no clock, no network. NOT WIRED: Experience draws it later.
+   view(career, deps) -> { show, fixture, level, next, row }
+   - fixture: the next event on this week's calendar { id, name, where, cost, canAfford } or { quiet: true, text } when nothing is on.
+   - level:   { lv, xp, need, pct, text } from career.v3 and lvNeed ('Level 3: 42 of 190 XP').
+   - next:    one unlock in reach from TOPS_LVREW.teaser(lv, tier, { noCash: true }): { lv, text, milestone } or null at the top.
+   - show:    true only on a RETURN visit, i.e. at least one match is finished. The caller still decides about overlays and save-nudge cards.
+   - row:     the three lines in order, ready to draw.
+   Rules: reads only; every field comes from what the save already holds (calendar, XP, level reward table). No new currency, no timer, no streak, no
+   login reward, no purchasable shortcut: the answer never looks at what a player bought (the test pins the field list and runs an owns-everything career).
+   Seasons are not persistent: nothing is stored here. deps (optional): { circuit, lvrew, lvNeed } so node can run it; the page's globals are the default. */
+(function (root) {
+  'use strict';
+  const QUIET = 'Quiet week: play a practice match for XP';
+  // career3.js's lvNeed, copied so the row can be tested without the page (the page's own is used when it is there)
+  const needOf = L => L === 1 ? 120 : L === 2 ? 160 : L === 3 ? 190 : Math.round(150 + 25 * L + .6 * L * L);
+  const FIELDS = Object.freeze(['show', 'fixture', 'level', 'next', 'row']);
+  function dep(deps, k, g) { const d = deps && deps[k]; if (d) return d; try { return g(); } catch (e) { return null; } }
+  function view(career, deps) {
+    const c = career || {}, cc = c.circuit || null, v = c.v3 || null;
+    const CIR = dep(deps, 'circuit', () => root.TOPS_CIRCUIT), LR = dep(deps, 'lvrew', () => root.TOPS_LVREW);
+    const nd = (deps && typeof deps.lvNeed === 'function') ? deps.lvNeed : (root && root.C3 && typeof root.C3.lvNeed === 'function' ? root.C3.lvNeed : needOf);
+    const played = ((c.wins | 0) + (c.losses | 0)) > 0 || !!(cc && Array.isArray(cc.history) && cc.history.length);
+    let fixture = { quiet: true, text: QUIET };
+    try { const cal = CIR && cc ? CIR.calendar(cc).filter(e => !e.invite) : []; const e = cal[0];
+      if (e) fixture = { id: e.id, name: e.n || e.id, where: e.where || '', cost: e.cost | 0, canAfford: !!e.canAfford }; } catch (e) {}
+    let level = null;
+    if (v && v.lv >= 1) { const need = nd(v.lv), xp = Math.max(0, Math.min(v.xp | 0, need)); level = { lv: v.lv, xp, need, pct: need ? Math.round(xp / need * 100) : 0, text: 'Level ' + v.lv + ' · ' + xp + '/' + need + ' XP' }; }
+    let next = null;
+    if (v && v.lv >= 1 && v.lv < 100 && LR && typeof LR.teaser === 'function') { try { const nr = deps && deps.noRepair !== undefined ? (typeof deps.noRepair === 'function' ? !!deps.noRepair() : !!deps.noRepair) : false;   /* a home with no quick repairs previews the flight it will really get */
+      const t = LR.teaser(v.lv, c.tier | 0, { noCash: true, noRepair: nr }), r = t && t.next;
+      if (r) { const ow = k => (deps && typeof deps[k] === 'function') ? deps[k] : () => false, osh = ow('ownsShirt'), ofl = ow('ownsFlight'), unl = (v.unl || []);
+        const names = (r.parts || []).filter(p => p.k !== 'cash').map(p => p.k === 'shirt' && (osh(p.v) || unl.some(u => u.k === 'shirt' && u.v === p.v)) ? 'a new shirt colour' : p.k === 'flight' && (ofl(p.v) || unl.some(u => u.k === 'flight' && u.v === p.v)) ? 'a new flight colour' : p.n);   /* an owned colour moves to the next free one when it is paid, so never name one you already have */
+        next = { lv: r.lv, text: 'Level ' + r.lv + ' · ' + (names.length ? names.join(' + ') : 'Cash bonus'), milestone: !!r.milestone }; } } catch (e) {} }
+    const row = [fixture.quiet ? fixture.text : fixture.name + (fixture.where ? ' · ' + fixture.where : '') + (fixture.cost ? ', $' + fixture.cost + ' entry' : ''), level && level.text, next && next.text].filter(Boolean);
+    return { show: played, fixture, level, next, row };
+  }
+  const API = { view, FIELDS, QUIET };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_S4RETURN = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>/* TOPS REWARD DIRECTOR (Experience, doc 143 step 1). The one place that decides when a reward surface may start. Behind ?rwdir=1 (and ?s4=1); with the flag off
@@ -33076,6 +33118,97 @@ html.s4scene #s4mom .s4m-med.v5 .tx span{font:500 13px/1.25 var(--tk-font-body);
   }))).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script>/* TOPS S4 · SHARED UI REMAP (flag ?ui=1, localStorage tops_ui=1, ?ui=0 clears). M11.
+   The shell (cards, rebrand, house, settings...) grew its own palette: teal-black surfaces, a lime accent, five golds, six reds, Manrope.
+   With the flag on, this walks the loaded stylesheets once and rewrites those literals to the s4tok.css tokens IN PLACE (CSSOM), so the
+   cascade order is exactly what it was. Lime fills become a deeper red (#C81E25, ivory text 4.86:1) with ivory text (red is the one primary). Flag off: nothing runs, no style is touched.
+   No gameplay, scoring, throw, economy or reward code. */
+(function () {
+  'use strict';
+  let on = false;
+  try {
+    on = /[?&]ui=1/.test(location.search) || localStorage.getItem('tops_ui') === '1';
+    if (/[?&]ui=1/.test(location.search)) localStorage.setItem('tops_ui', '1');
+    if (/[?&]ui=0/.test(location.search)) { localStorage.removeItem('tops_ui'); on = false; }
+  } catch (e) {}
+  if (!on) return;
+  const root = document.documentElement; root.classList.add('s4ui');
+  const rgb = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  const MAP = {}; const put = (list, tok) => list.split(' ').forEach(h => MAP[rgb(h).join(',')] = tok);
+  const TOK = { red: 'E2232A', gold: 'F2C14E', text: 'F1ECE2', sub: 'B9B4AA', muted: '8D9391', canvas: '101114', surface: '1C1D21', raised: '24262B', divider: '34363C' };
+  put('E1262D D7232D E2232A C9554A D8353A E0262C', 'red');
+  put('F3D77A E9C46A D4AF37 C99A2E C49A52 EBD3A3 F2C14E E6C35C DDB44A', 'gold');
+  put('F2F2F2 F4F1EA EDECE5 E6E7EA F1ECE2 F4F4F5', 'text');
+  put('D6D7DB CFD0D4 C9C6BF C9CCD2 D6DBE2 C4C6CC B3BDBB A3A6AD A3A5AB B9B4AA', 'sub');
+  put('9A9DA5 9AA7A5 9AA5A0 8F929A 8D9391', 'muted');
+  put('0A0B0E 0F1013 10191A 101114', 'canvas');
+  put('16171C 14161B 192426 1C1D21', 'surface');
+  put('2A2C33 2A2D34 2A2D35 2B2D32 263335 24262B', 'raised');
+  put('34413F 34363C', 'divider');
+  const LIME = { '198,243,107': 1, '216,242,90': 1 };
+  const V = { base: 'canvas', surface: 'surface', raised: 'raised', text: 'text', muted: 'muted', red: 'red', gold: 'gold', divider: 'divider', lime: 'text' };
+  Object.keys(V).forEach(k => root.style.setProperty('--' + k, '#' + TOK[V[k]]));
+  const reC = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/g;
+  const swap = (val) => val.replace(reC, (m, r, g, b, a) => {
+    const k = r + ',' + g + ',' + b; if (LIME[k]) { const t = rgb(TOK.text); return a == null ? 'rgb(' + t + ')' : 'rgba(' + t + ',' + a + ')'; }
+    const t = MAP[k]; if (!t) return m; const c = rgb(TOK[t]); return a == null ? 'rgb(' + c + ')' : 'rgba(' + c + ',' + a + ')';
+  });
+  const done = new WeakSet();
+  function fix(rules) {
+    for (const rule of rules) {
+      if (rule.cssRules && !rule.style) { try { fix(rule.cssRules); } catch (e) {} continue; }
+      const st = rule.style; if (!st || rule.type === 5 /* font-face */ || done.has(rule)) continue; done.add(rule);
+      const len = st.length, props = []; let pend = false; for (let i = 0; i < len; i++) props.push(st[i]);
+      for (const p of props) {
+        if (p.startsWith('--')) continue;
+        let v = st.getPropertyValue(p); if (!v) { pend = true; continue; } const pr = st.getPropertyPriority(p);
+        if ((p === 'background' || p === 'background-color') && !/gradient|url/i.test(v)) {
+          const mm = v.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+          if ((mm && LIME[mm[1] + ',' + mm[2] + ',' + mm[3]]) || /var\(\s*--lime/.test(v)) {
+            st.setProperty(p, '#C81E25', 'important'); st.setProperty('color', '#' + TOK.text, 'important'); continue;
+          }
+        }
+        let nv = swap(v);
+        if (p.indexOf('font') === 0 && /manrope/i.test(nv)) nv = nv.replace(/["']?Manrope["']?/gi, 'Inter');
+        if (nv !== v) { try { st.setProperty(p, nv, pr); } catch (e) {} }
+      }
+      if (pend) { try { const ct = st.cssText, nt = swap(ct); if (nt !== ct) st.cssText = nt; } catch (e) {} }   /* shorthands holding var() read back empty; rewrite them through cssText */
+    }
+  }
+  function run() { for (const sh of Array.from(document.styleSheets)) { try { fix(sh.cssRules); } catch (e) {} } }
+  const go = () => { run(); setTimeout(run, 1500); setTimeout(run, 6000); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+
+
+  /* S13 icon family: the 24-grid line icons (46 of them) were drawn at stroke 1.5 to 3 with mixed caps. One weight, round caps and joins.
+     CSS beats the presentation attribute, so no markup changes. Filled and non-24 icons are left alone. */
+  try {
+    const st = document.createElement('style');
+    st.textContent = 'html.s4ui svg[viewBox="0 0 24 24"] [stroke]:not([stroke="none"]){stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}' +
+      'html.s4ui svg[viewBox="0 0 24 24"][stroke]:not([stroke="none"]){stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}';
+    (document.head || root).appendChild(st);
+  } catch (e) {}
+  /* S14 empty states: a dead-end "No X yet" gets one short next step. Exact text match only; text nodes only (no markup, no handlers touched). */
+  const EMPTY = {
+    'No results yet': 'No results yet. Play a match and it lands here.',
+    'No events yet': 'No events yet. Your next event shows here once it is booked.',
+    'No season running yet': 'No season yet. Enter an event to start one.',
+    'No rivals yet': 'No rivals yet. They show up as you play.',
+    'No one on the board yet.': 'Nobody on the board yet. Be the first.',
+    'No perks yet.': 'No perks yet. Perks you unlock show up here.',
+    'No cards yet.': 'No cards yet. Packs you open fill this.',
+    'No form yet': 'No form yet. Play a match to build it.',
+    'No match data yet': 'No match data yet. Finish a match to see it.'
+  };
+  function copy(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t.length < 40 && EMPTY[t] && n.parentElement && n.parentElement.textContent.trim() === t && (!n.parentElement.nextElementSibling || !/\S/.test(n.parentElement.nextElementSibling.textContent)) && (!n.parentElement.parentElement || n.parentElement.parentElement.textContent.trim().length < t.length + 8)) n.nodeValue = n.nodeValue.replace(t, EMPTY[t]); }
+  }
+  const cpy = () => { try { copy(document.body); } catch (e) {} };
+  try { new MutationObserver(() => { clearTimeout(window.__s4uiC); window.__s4uiC = setTimeout(cpy, 150); }).observe(document.body || root, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(() => { clearTimeout(window.__s4uiT); window.__s4uiT = setTimeout(run, 120); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+</script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
    the hub and the match screen: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one action. */
 .s4r{--r-bg:#0a0b0e;--r-card:#14161b;--r-line:rgba(255,255,255,.08);--r-ink:#f2f2f2;--r-mut:#8f929a;--r-dim:#5d6068;--r-red:#e1262d;
@@ -38316,6 +38449,12 @@ html.s4in #intro{display:none!important}
 #rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
 #rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
 #rbApp .s4h-pairs{margin:6px 0 0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}
+#rbApp .s4p-nu{display:grid;gap:6px;margin-top:10px}
+#rbApp .s4p-nu p{margin:0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8}
+#rbApp .s4p-nu .nx{color:#cfc9ba;font-weight:500}
+#rbApp .s4p-nu .nx span{color:var(--mut,#9a9486);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+#rbApp .s4p-nu .gb{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#rbApp .s4p-nu .gb i{display:block;height:100%;background:#e9e4d8}
 </style>
 <script>/* S4 Phone tab (Experience, behind ?s4=1). Hayden's playtest on 4.56: "That screen with your choices to play needs a redesign."
    The Phone tab was the old Circuit screen under a phone header: a wall of dark cards (the points goal as a sentence, a Playing now /
@@ -38469,6 +38608,11 @@ html.s4in #intro{display:none!important}
     const hof = window.TOPS_LIVING && !TOPS_LIVING.off ? `<button type="button" class="s4p-row" data-s4l="hof"><span class="ic">${IC.fame}</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to 4</small></span><i>›</i></button>` : '';
     return oom + `<div class="s4p-recs">${A.rec}</div>` + hof;
   }
+  /* Day-2 return row (doc 149 section 5): level progress + the next unlock in reach, under the hero. OFF by default (?s4return=1, localStorage tops_s4_return=1, or window.TOPS_S4RETURN_ON).
+     Reads tc/s4return.js only; no new currency, no timer, no streak, no advantage. The fixture is the hero itself, so the row repeats only what the hero does not. */
+  const retOn = () => { try { return !!(window.TOPS_S4RETURN_ON || /[?&]s4return=1\b/.test(location.search) || localStorage.getItem('tops_s4_return') === '1'); } catch (e) { return false; } };
+  const nextUp = () => { if (!retOn() || !window.TOPS_S4RETURN) return ''; try { const v = TOPS_S4RETURN.view(career(), { circuit: CI(), lvrew: window.TOPS_LVREW, noRepair: () => { try { return window.TOPS_LVREW && TOPS_LVREW.noRepair ? TOPS_LVREW.noRepair() : false; } catch (e) { return false; } }, ownsShirt: x => { try { return (window.SHIRTS || []).includes(x); } catch (e) { return false; } }, ownsFlight: x => { try { return (window.FLIGHTS || []).includes(x); } catch (e) { return false; } } }); if (!v.show || (!v.level && !v.next)) return '';
+    return `<div class="s4p-nu" role="group" aria-label="Next up"><div class="s4p-sh">Next up</div>${v.level ? `<p><b>${esc(v.level.text)}</b></p><div class="gb" aria-hidden="true"><i style="width:${v.level.pct}%"></i></div>` : ''}${v.next ? `<p class="nx"><span>Next unlock</span> ${esc(v.next.text)}</p>` : ''}</div>`; } catch (e) { return ''; } };
   function phone(h) {
     const C = CI(), c = K(); if (!C || !c || c.level == null || !C.LEVELS[c.level]) return h;
     const A = artFrom(h, c.level), tabs = [['now', c.live ? 'Playing now' : 'This week'], ['results', 'Results'], ['boards', 'Leaderboards']];
@@ -38482,7 +38626,7 @@ html.s4in #intro{display:none!important}
       else if (!cal.length) body = restHero(c, C, A);
       else if (C.broke(c)) body = brokeHero(c, C, A) + `<div class="s4p-sh">On this week</div><div class="s4p-rail">${cal.map(e => mini(c, C, A, e)).join('')}</div>`;
       else { const pick = cal.find(e => isTT(e) && e.canAfford) || cal.find(e => e.id === A.recId) || cal.find(e => e.canAfford && (e.jump || e.card)) || cal.find(e => e.canAfford) || cal[0], rest = cal.filter(e => e !== pick);
-        body = posterHero(c, C, A, pick) + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
+        body = posterHero(c, C, A, pick) + nextUp() + (rest.length ? `<div class="s4p-sh">Also on this week</div><div class="s4p-rail">${rest.map(e => mini(c, C, A, e)).join('')}</div>` : ''); }
     }
     LOG('s4_phone_view', { sub: SUB, live: !!c.live, lv: c.level });
     return `<div class="s4p L${TRIM[c.level]}">${goal(c, C)}${seg}${SUB === 'now' ? shortcuts() : ''}${body}</div>`;
