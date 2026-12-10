@@ -57,14 +57,18 @@
       const pts = num((c.pts || {})[L.id]);
       if (L.id === 'dpnz') {   // the Trans-Tasman route: DPNZ_ROUTE points with the two-event minimum (a semi-final or better is also needed; the card says only what is a number)
         const need = num(CIR.DPNZ_ROUTE); if (!need || !next || !ranked(CIR, c).length) return null;
-        if (pts >= need) return null;
-        return { kind: 'route', text: next.n + ': ' + (need - pts) + ' DPNZ points to go', have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
+        if (pts >= need) return null;   // the route also needs a semi-final or better and two events (circuit.js checkUp): the line never says points alone promote
+        return { kind: 'route', text: 'Trans-Tasman route: ' + plural(need - pts, 'point', 'points') + ' to go, then a semi-final', have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
       }
       if (!(L.id === 'pub' || L.id === 'club' || L.id === 'opens') || !next || !(num(L.need) > 0)) return null;
       const cal = ranked(CIR, c); if (!cal.length) return null;   // nothing ranked to play this week: no target to point at
       const need = num(L.need), minEv = num(L.minEv), played = rankedPlayed(CIR, c, lvl);
-      if (pts >= need) {
-        if (played >= minEv) return null;   // the Circuit promotes inside finish(); nothing is left to chase
+      // a jump event (Kauri Cup, Waitakere Open, Auckland Open) promotes on a win whatever the points, once the event minimum is met (circuit.js checkUp)
+      const afford = e => { try { return num(CIR.costFor ? CIR.costFor(c, e) : CIR.cost(e)) <= num(c.bank); } catch (x) { return false; } };
+      const jump = played + 1 >= minEv ? cal.filter(e => e.jump && afford(e)).sort((a, b) => num(CIR.pointsFor(b, 'W')) - num(CIR.pointsFor(a, 'W')))[0] : null;
+      if (pts >= need && played >= minEv) return null;
+      if (jump) return { kind: 'promo', text: next.n + ' promotion: win the ' + str(jump.n).replace(/^the\s+/i, ''), have: Math.min(pts, need), need, pct: pct(pts, need), gold: true, icon: 'up' };
+      if (pts >= need) {   // the Circuit promotes inside finish(); nothing is left to chase
         const left = minEv - played;
         return { kind: 'events', text: next.n + ' promotion: play ' + plural(left, 'more ranked event', 'more ranked events'), have: played, need: minEv, pct: pct(played, minEv), gold: true, icon: 'up' };
       }
@@ -94,6 +98,8 @@
   function draw(d) {
     try {
       if (!d || d.querySelector('.s4o')) return;
+      // only a finished Circuit match: the game sets S.s3res in the Circuit's after-match hook (tc/s3.js). A friend, multiplayer, local, practice or drill match never has it, so never a stale Circuit line.
+      if (typeof S === 'undefined' || !S || !S.s3res || S.practice || S.mp || S.drill) return;
       const o = objective(typeof career === 'function' ? career() : null); if (!o) return;
       const f = d.querySelector('.s4d-f'); if (!f) return;
       if (!document.getElementById('s4o-css')) { const s = document.createElement('style'); s.id = 's4o-css'; s.textContent = CSS; document.head.appendChild(s); }

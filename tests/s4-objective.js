@@ -32,8 +32,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
     if (o.gold !== (o.kind === 'promo' || o.kind === 'route' || o.kind === 'events')) bad('gold only for promotion');
     if (o.kind === 'promo') {
       if (!['pub', 'club', 'opens'].includes(L.id)) bad('promotion line at a level with no points rule');
-      const pts = (c.pts || {})[L.id] | 0; if (o.have !== pts || o.need !== L.need) bad('not the save: pts ' + pts + ' need ' + L.need);
+      const pts = (c.pts || {})[L.id] | 0; if (o.have !== Math.min(pts, L.need) || o.need !== L.need) bad('not the save: pts ' + pts + ' need ' + L.need);
       const m = /: (\d+) points? to go$/.exec(o.text); if (m && +m[1] !== L.need - pts) bad('points to go wrong');
+      { const pl = c.history.filter(h => h.level === c.level && !(C.eventOf(h.id) || {}).noRank).length; if (!/win the /.test(o.text) && pl + 1 >= L.minEv && C.calendar(c).some(e => e.jump && !e.noRank && !e.invite && C.costFor(c, e) <= c.bank)) bad('under-claim: an affordable jump event wins promotion but the line does not say so'); }
       if (/win the /.test(o.text)) { // claim check: play that exact event to the title on a copy, the Circuit must promote
         seen.win++; const ev = C.calendar(c).filter(e => !e.noRank && !e.invite && o.text.toLowerCase().endsWith(String(e.n).replace(/^the\s+/i, '').toLowerCase()))[0]; if (!ev) { bad('named event is not on this week\'s calendar'); return; }
         const k = clone(c); k.bank = 1e6; const bk = C.book(k, ev.id); if (!bk.ok) { bad('named event cannot be booked'); return; } let g = 0, up = null; while (k.live && g++ < 12) { const r = C.result(k, true); if (r && r.up) up = r.up; }
@@ -61,7 +62,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
     document.querySelectorAll('.s3-wel').forEach(e => e.remove()); /* the first-open welcome is not part of a finished match */ const c = career(), k = c.circuit; eval(setup);
     const me = { name: 'H', disp: 'H', legs: 2, darts: 30, pts: 501, hf: 0, t180: 0, coAtt: 0, coHit: 0 }, op = { name: 'Dave', disp: 'Dave', legs: 1, darts: 30, pts: 300, t180: 0, coAtt: 0, coHit: 0 };
     const won = window.__won; me.legs = won ? 2 : 0; op.legs = won ? 0 : 2;
-    S = Object.assign(S && typeof S === 'object' ? S : {}, { p: [me, op], practice: false, log: [], won, s3: null }); const r = document.getElementById('result'); r.hidden = true; await new Promise(z => setTimeout(z, 100)); r.hidden = false;
+    S = Object.assign(S && typeof S === 'object' ? S : {}, { p: [me, op], practice: false, log: [], won, s3: null, s3res: window.__noCirc ? null : {}, mp: window.__mp ? {} : null }); const r = document.getElementById('result'); r.hidden = true; await new Promise(z => setTimeout(z, 100)); r.hidden = false;
     for (let i = 0; i < 20 && !document.getElementById('s4deb'); i++) await new Promise(z => setTimeout(z, 150)); await new Promise(z => setTimeout(z, 400)); return !!document.getElementById('s4deb'); }, setup);
   const read = (p) => p.evaluate(() => { const d = document.getElementById('s4deb'), o = d && d.querySelector('.s4o'); if (!o) return { deb: !!d, line: null };
     const t = o.querySelector('.s4o-t'), bar = o.querySelector('.s4o-b i'), ic = o.querySelector('.s4o-ic'), nx = d.querySelector('#s4dGo'), r = o.getBoundingClientRect(), nr = nx ? nx.getBoundingClientRect() : null;
@@ -96,9 +97,13 @@ const clone = o => JSON.parse(JSON.stringify(o));
     // D near promotion
     await p.evaluate(() => { window.__won = true; });
     await debrief(p, "k.live=null;k.booked=null;k.week=1;k.bank=500;k.level=0;k.res={pub:[60,5]};k.pts={pub:65};k.history=[{week:1,id:'pub_night',n:'x',level:0,fin:'QF',prize:0,pts:30},{week:2,id:'pub_night',n:'x',level:0,fin:'QF',prize:0,pts:35}];persist();"); r = await read(p);
-    pass('D', r, /^Club promotion: (10 points to go|win the .+)$/, { gold: true }); await shot(p, 'D-near-promo-' + w + 'x' + h);
+    pass('D', r, /^Club promotion: win the .+$/, { gold: true }); await shot(p, 'D-near-promo-' + w + 'x' + h);
     await debrief(p, "k.pts={pub:20};k.res={pub:[20]};k.bank=0;persist();"); r = await read(p);
     pass('D2', r, /^Club promotion: 55 points to go$/, { gold: true }); if (r.barW !== '27%') f.push(tag + 'D2 bar width ' + r.barW + ' want 27%');
+    // G friend / multiplayer / non-circuit matches never get the line, even with an event live in the save
+    for (const [nm, fl] of [['friend (no circuit result)', '__noCirc'], ['multiplayer', '__mp']]) { await p.evaluate(fl => { window.__won = true; window[fl] = true; }, fl);
+      await debrief(p, "k.week=1;k.bank=500;k.live=null;k.booked=null;TOPS_CIRCUIT.book(k,'pub_night');persist();"); r = await read(p); if (!r.deb) f.push(tag + 'G setup: debrief did not open'); if (r.line) f.push(tag + 'G ' + nm + ' match got a Circuit line: ' + r.line);
+      await p.evaluate(fl => { window[fl] = false; }, fl); }
     // E no target: Trans-Tasman level, and a quiet-week style state with no ranked event
     await debrief(p, "k.level=4;k.live=null;persist();"); r = await read(p); if (r.line) f.push(tag + 'E Trans-Tasman level should show no line: ' + r.line);
     await debrief(p, "k.level=6;k.live=null;persist();"); r = await read(p); if (r.line) f.push(tag + 'E Palace should show no line: ' + r.line);
