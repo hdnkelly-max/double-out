@@ -10,9 +10,8 @@
    localStorage 'tops_settle_snap' (our own key, never the save). Without a snapshot it is worked back from the bank now, so the lines still add up. */
 (function () {
   'use strict';
-  if (window.TOPS_SETTLE_LOADED) return; window.TOPS_SETTLE_LOADED = true;
   const FLAG = (() => { try { return new URLSearchParams(location.search).get('settle') === '1'; } catch (e) { return false; } })();
-  if (!FLAG) return;
+  if (!FLAG || window.TOPS_SETTLE_LOADED) return; window.TOPS_SETTLE_LOADED = true; /* flag off: nothing is defined, not even the marker */
   const SNAP = 'tops_settle_snap', TOP_LEVEL = 4; /* gold only for winning an event at level 4 (Trans-Tasman) or above */
   const money = n => '$' + Math.round(Math.abs(+n || 0)).toLocaleString('en-NZ');
   const signed = n => (n < 0 ? '−' : '+') + money(n);
@@ -59,7 +58,7 @@
     if (d.prize > 0) { rows.push(row(d.top ? 'gold' : 'in', I.prize, 'Prize', d.fin, signed(d.prize))); st.push(d.prize); }
     if (d.ret > 0) { const img = d.sp ? `<img alt="" src="s3/sponsors/${String(d.sp).replace(/[^a-z0-9_-]/gi, '')}.webp" onerror="this.remove()">` : ''; rows.push(row('in', I.sponsor + img, 'Sponsor', '', signed(d.ret))); st.push(d.ret); }
     if (d.repaid > 0) { rows.push(row('out', I.debt, 'Debt paid', '', signed(-d.repaid))); st.push(-d.repaid); }
-    if (d.other) { rows.push(row(d.other > 0 ? 'in' : 'out', I.other, 'Other', '', signed(d.other))); st.push(d.other); }
+    if (d.other) { rows.push(row(d.other > 0 ? 'in' : 'out', I.other, 'Bonus', '', signed(d.other))); st.push(d.other); }
     const mx = Math.max(d.before, d.bank, 1), pb = Math.max(2, Math.round(d.before / mx * 100)), pa = Math.max(2, Math.round(d.bank / mx * 100));
     const up = d.change > 0, flat = d.change === 0;
     return `<ul class="st-lines">${rows.join('')}</ul>

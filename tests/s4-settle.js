@@ -10,7 +10,7 @@ const STEP = (...a) => { if (process.env.DBG) console.log('    ' + a.join(' '));
 const SLOW = +process.env.SLOW || 1; const wt = (p, ms) => p.waitForTimeout(ms * SLOW);
 const SIZES = [[390, 844], [360, 640]].filter(([w]) => !process.env.SIZE || process.env.SIZE === String(w));
 const SCEN = { win: { level: 0, spret: 0, win: true }, loss: { level: 1, spret: 0, win: false }, sponsor: { level: 1, spret: 1, win: true } };
-const base = 'file://' + dir + '/index.html?s3=1&s4=1&rebrand=1&homenew=1&cz2=1';
+const base = 'file://' + dir + '/index.html?s3=1&s4=1&rebrand=1&homenew=1&cz2=1&bench=1'; /* the debrief (tc/s4loop.js) only exists with ?bench=1 */
 async function night(browser, name, w, h, settle) { let last; for (let t = 0; t < 4; t++) { try { return await night1(browser, name, w, h, settle); } catch (e) { last = e; log('  retry ' + name + ' ' + w + ' after: ' + String(e.message).split('\n')[0].slice(0, 80)); await new Promise(r => setTimeout(r, 15000)); } } throw last; }
 async function night1(_b, name, w, h, settle) {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--disable-dev-shm-usage', '--renderer-process-limit=1'] }); try { return await night2(browser, name, w, h, settle); } finally { await browser.close().catch(() => {}); } }
@@ -30,6 +30,7 @@ async function night2(browser, name, w, h, settle) {
       if (sc.win) { const k = c.circuit; while (k.live && k.live.round < k.live.rounds.length - 1) TOPS_CIRCUIT.result(k, true); persist(); } }, sc);
     STEP('booked'); await wt(p, 800); await p.evaluate(() => { V.walkOn = () => {}; TOPS_S3._playNow(); }); STEP('playNow'); await wt(p, process.env.QUICK ? 1800 : 5000); STEP('playing');
     const win = sc.win; await p.evaluate(win => { const hh = S.p.findIndex(q => !q.ai); S.p[hh].legs = win ? 9 : 0; S.p[1 - hh].legs = win ? 0 : 9; endMatch(); }, win); STEP('endMatch'); await wt(p, process.env.QUICK ? 2500 : 4500);
+    for (let t = 0; t < 8; t++) { const sk = await p.evaluate(() => { const e = [...document.querySelectorAll('button,div,span,a')].filter(x => x.children.length === 0 && /^skip/i.test((x.textContent || '').trim()) && x.getBoundingClientRect().width > 0)[0]; if (e) { e.click(); return true; } return false; }); if (!sk) break; await wt(p, 1200); } /* the win cinematic covers the debrief until skipped */ await wt(p, 1500);
     done = await p.evaluate(() => !!(S.s3res && S.s3res.done)); if (process.env.DBG) log('  match ' + m + ' done=' + done);
   }
   const out = await p.evaluate(() => {
@@ -41,8 +42,9 @@ async function night2(browser, name, w, h, settle) {
     const btns = d ? [...d.querySelectorAll('button')].filter(b => b.getBoundingClientRect().height > 0).map(b => ({ t: b.innerText.trim(), h: Math.round(b.getBoundingClientRect().height) })) : [];
     const me = d && d.querySelector('.s4d-me'), oa = d && d.querySelector('.s4d-oa');
     const fig = e => e ? [...e.querySelectorAll('img,canvas')].map(x => x.tagName + ':' + (x.currentSrc || x.src || '').slice(-60) + ':' + x.getBoundingClientRect().width + 'x' + x.getBoundingClientRect().height).join(' | ') : null;
-    return { has: !!d, st: !!(d && d.querySelector('.st-wrap')), loaded: !!window.TOPS_SETTLE_LOADED, rows, chg: bank ? num(bank.querySelector('.st-chg').innerText) : null, bars, up: !!(bank && bank.classList.contains('up')), small, btns, bankNow: c.bank, hist: { prize: hst.prize, cost: hst.cost, ret: hst.ret || 0, fin: hst.fin }, done: !!(S.s3res && S.s3res.done), me: fig(me), opp: fig(oa), mdl: (() => { try { return { look: JSON.stringify(save.look || null).slice(0, 80), tier: ui.tier }; } catch (e) { return null; } })(), debrief: d ? d.className : null, legit: d ? d.querySelector('.s4d-hero h1').innerText : null };
+    return { snap: localStorage.getItem('tops_settle_snap'), debt: k.debt, retTotal: k.retTotal, has: !!d, st: !!(d && d.querySelector('.st-wrap')), loaded: !!window.TOPS_SETTLE_LOADED, rows, chg: bank ? num(bank.querySelector('.st-chg').innerText) : null, bars, up: !!(bank && bank.classList.contains('up')), small, btns, bankNow: c.bank, hist: { prize: hst.prize, cost: hst.cost, ret: hst.ret || 0, fin: hst.fin }, done: !!(S.s3res && S.s3res.done), me: fig(me), opp: fig(oa), mdl: (() => { try { return { look: JSON.stringify(save.look || null).slice(0, 80), tier: ui.tier }; } catch (e) { return null; } })(), debrief: d ? d.className : null, legit: d ? d.querySelector('.s4d-hero h1').innerText : null };
   });
+  if (STILLS && settle) { out.covers = await p.evaluate(() => { const d = document.getElementById('s4deb'); const z = +getComputedStyle(d).zIndex || 0; const r = []; document.querySelectorAll('body *').forEach(e => { if (d.contains(e) || e === d) return; const cs = getComputedStyle(e); if (cs.position === 'fixed' && cs.display !== 'none' && cs.visibility !== 'hidden' && e.getBoundingClientRect().width > 100 && e.getBoundingClientRect().height > 100 && +cs.zIndex >= z) r.push((e.id || e.className || e.tagName) + ':' + cs.zIndex); }); return r; }); log('  covers (z>=debrief): ' + out.covers.join(', ')); await p.evaluate(() => { ['s4Intro', 's4mom'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }); /* the intro card is left over from the quick endMatch; the moment overlay is the win cut the player skips */ await wt(p, 600); }
   out.bankBefore = bankBefore; out.errs = errs; out.hits = hits; out.w = w; out.h = h;
   if (STILLS && settle) { fs.mkdirSync(STILLS, { recursive: true }); const fp = path.join(STILLS, `settle-${name}-${w}x${h}.png`); await p.screenshot({ path: fp }); out.still = fp; }
   await ctx.close(); return out;
@@ -79,7 +81,7 @@ function baseBuildEqual() {
       if (name === 'win' && !(o.hist.prize > 0)) f.push(`${tag}: win paid no prize`);
       o.rows.forEach(r => { if (/gold/.test(r.cls)) f.push(`${tag}: gold on a non-top-tier night`); if (r.amt > 0 && !/rgb\(71, 184, 129\)/.test(r.col)) f.push(`${tag}: money in not green (${r.col})`); if (r.amt < 0 && /rgb\(71, 184, 129\)|rgb\(242, 193, 78\)/.test(r.col)) f.push(`${tag}: money out is coloured (${r.col})`); });
       if (o.small.length) f.push(`${tag}: text under 12px ${o.small.join(', ')}`); const sb = o.btns.filter(b => b.h < 44); if (sb.length) f.push(`${tag}: buttons under 44px ${JSON.stringify(sb)}`); if (!o.btns.length) f.push(`${tag}: no buttons`);
-      log(`${tag}: ${o.legit} rows ${o.rows.map(r => r.label.split('\n')[0] + ' ' + r.amt).join(', ')} | change ${o.chg} (bank ${o.bankBefore} to ${o.bankNow}) | player ${o.me} | opp ${o.opp}${o.still ? ' | ' + o.still : ''}`);
+      log(`  snap ${o.snap} debt ${o.debt} hist ${JSON.stringify(o.hist)}`); log(`${tag}: ${o.legit} rows ${o.rows.map(r => r.label.split('\n')[0] + ' ' + r.amt).join(', ')} | change ${o.chg} (bank ${o.bankBefore} to ${o.bankNow}) | player ${o.me} | opp ${o.opp}${o.still ? ' | ' + o.still : ''}`);
     }
   }
   await browser.close(); if (f.length) { console.log('s4-settle FAIL\n- ' + f.join('\n- ')); process.exit(1); } console.log('s4-settle PASS');

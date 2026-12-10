@@ -25,8 +25,10 @@
 #s4deb.s4st .st-bank.up .st-chg{color:var(--tk-green)}
 /* the scatter is the match story; on a settled night the money is the story, so it shrinks to leave room for the ledger */
 #s4deb.s4st .s4d-hero>svg{max-height:200px;width:auto;max-width:70%}
-#s4deb.s4st .s4d-prize{flex-direction:row;align-items:center;gap:10px}
-#s4deb.s4st .s4d-me{width:84px;height:84px}
-@media (max-height:700px){#s4deb.s4st .s4d-hero>svg{max-height:120px}#s4deb.s4st .s4d-me{width:56px;height:56px}#s4deb.s4st .st-r{min-height:44px}#s4deb.s4st .st-a{font-size:24px}}
+#s4deb.s4st .s4d-prize{flex-direction:column;align-items:stretch;gap:6px}
+#s4deb.s4st .s4d-me{align-self:center;width:84px;height:84px}
+@media (max-height:700px){#s4deb.s4st .s4d-hero>svg{max-height:120px}#s4deb.s4st .s4d-me{width:52px;height:52px}#s4deb.s4st .st-r{min-height:44px}#s4deb.s4st .st-a{font-size:24px}}
 @media (prefers-reduced-motion:no-preference){#s4deb.s4st .st-r,#s4deb.s4st .st-bank{animation:stIn .28s ease-out both}#s4deb.s4st .st-r:nth-child(2){animation-delay:.06s}#s4deb.s4st .st-r:nth-child(3){animation-delay:.12s}#s4deb.s4st .st-r:nth-child(4){animation-delay:.18s}#s4deb.s4st .st-bank{animation-delay:.24s}}
 @keyframes stIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#s4deb.s4st .st-bank.flat .st-bar.now i{opacity:.5}
+#s4deb.s4st .st-lines,#s4deb.s4st .st-r,#s4deb.s4st .st-bank{width:100%;box-sizing:border-box}
