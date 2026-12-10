@@ -1,6 +1,6 @@
 [
  {
-  "slug": "northline",
+  "slug": "darts_premium",
   "name": "Northline Darts",
   "l1": "NORTHLINE",
   "l2": "DARTS",
@@ -15,7 +15,7 @@
   "note": "ice blue on ink navy"
  },
  {
-  "slug": "tungsten",
+  "slug": "barrels",
   "name": "Tungsten Works",
   "l1": "TUNGSTEN",
   "l2": "WORKS",
@@ -30,9 +30,9 @@
   "note": "molten orange on gunmetal"
  },
  {
-  "slug": "flightcraft",
-  "name": "Flightcraft",
-  "l1": "FLIGHTCRAFT",
+  "slug": "flights",
+  "name": "Vanewright",
+  "l1": "VANEWRIGHT",
   "l2": "FLIGHTS & SHAFTS",
   "font": "mont",
   "c1": "#19B3A6",
@@ -45,7 +45,7 @@
   "note": "teal on deep green-black"
  },
  {
-  "slug": "kauri",
+  "slug": "brew",
   "name": "Kauri Brewing Co",
   "l1": "KAURI",
   "l2": "BREWING CO",
@@ -60,9 +60,9 @@
   "note": "kauri green on cream"
  },
  {
-  "slug": "westline",
-  "name": "Westline Electrical",
-  "l1": "WESTLINE",
+  "slug": "electric",
+  "name": "Voltmere Electrical",
+  "l1": "VOLTMERE",
   "l2": "ELECTRICAL",
   "font": "raj",
   "c1": "#6D4AFF",
@@ -75,9 +75,9 @@
   "note": "electric violet on white"
  },
  {
-  "slug": "summit",
-  "name": "Summit Tools",
-  "l1": "SUMMIT",
+  "slug": "tools",
+  "name": "Ridgeback Tools",
+  "l1": "RIDGEBACK",
   "l2": "TOOLS",
   "font": "osw",
   "c1": "#B4532A",
@@ -90,9 +90,9 @@
   "note": "burnt sienna on stone"
  },
  {
-  "slug": "pacific",
-  "name": "Pacific Freight",
-  "l1": "PACIFIC",
+  "slug": "freight",
+  "name": "Tidewater Freight",
+  "l1": "TIDEWATER",
   "l2": "FREIGHT",
   "font": "arch",
   "c1": "#1B5E8A",
@@ -105,9 +105,9 @@
   "note": "ocean blue on sand"
  },
  {
-  "slug": "meridian",
-  "name": "Meridian Sportswear",
-  "l1": "MERIDIAN",
+  "slug": "apparel",
+  "name": "Parallel Sportswear",
+  "l1": "PARALLEL",
   "l2": "SPORTSWEAR",
   "font": "inter",
   "c1": "#C6F135",
@@ -120,7 +120,7 @@
   "note": "lime on black"
  },
  {
-  "slug": "crown",
+  "slug": "precision",
   "name": "Crown Precision",
   "l1": "CROWN",
   "l2": "PRECISION",
@@ -135,9 +135,9 @@
   "note": "platinum silver on black"
  },
  {
-  "slug": "halyard",
-  "name": "Halyard Marine",
-  "l1": "HALYARD",
+  "slug": "marine",
+  "name": "Lanyard Marine",
+  "l1": "LANYARD",
   "l2": "MARINE",
   "font": "jos",
   "c1": "#C86B85",

@@ -2,7 +2,7 @@
 
 Order: TOPS 0 22:03 NZ item 4. Ten invented brands with marks, wordmarks and colours, for the venue boards (doc 30), the shirt and kit, the shop and the weekly retainer system (doc 154 decision 5). Branch `tmp-stills-10dec-roster`, folder `tmp-stills/sponsors/`.
 
-Files: `sponsor_sheet.png` (all ten), `svg/brand_<slug>.svg` (lockup), `svg/mark_<slug>.svg` (mark only), `marks_small.png` (48 and 24 px test), `brands.json` (data), `gen.py` (regenerates everything). Wordmarks are outlined paths, so the SVGs need no fonts. v2 uses eight type identities (Bebas, Barlow Condensed, Montserrat, Alfa Slab One, Rajdhani, Oswald, Archivo Black, Inter, Playfair Display, Josefin Sans) after ChatGPT said v1 looked like one designer's afternoon.
+Files: `sponsor_sheet.png` (all ten), `svg/brand_<key>.svg` (lockup), `svg/mark_<key>.svg` (mark only), `marks_small.png` (48 and 24 px test), `brands.json` (data), `gen.py` (regenerates everything). Wordmarks are outlined paths, so the SVGs need no fonts. v2 uses eight type identities (Bebas, Barlow Condensed, Montserrat, Alfa Slab One, Rajdhani, Oswald, Archivo Black, Inter, Playfair Display, Josefin Sans) after ChatGPT said v1 looked like one designer's afternoon.
 
 ## Rules I set
 1. Credible, not comic. Each mark is one flat shape plus one accent, readable at 24 px. No gradients, no gloss (ChatGPT audit: concept art was too ornate).
@@ -10,19 +10,21 @@ Files: `sponsor_sheet.png` (all ten), `svg/brand_<slug>.svg` (lockup), `svg/mark
 3. Never use the TOPS semantic colours as a brand primary. No brand uses TOPS red #E2232A, and none uses gold #F2C14E, because gold means real prestige in the game (doc 153). Crown Precision, the top sponsor, is platinum silver for that reason.
 4. Sector words are real darts or Kiwi pub-and-trade life, so the set reads as the world around the sport.
 
-## The set
-| Brand | Sector | Mark | Colours | Unlocks (tier) | Where it shows |
+## The set (v3, 10 Dec 22:35 decision by TOPS 0)
+Names are PLACEHOLDERS until a real trademark search. Code must use the brand `key`, never the name. The six names ChatGPT found as real businesses are replaced with the coined names from the list below; the other four stay.
+
+| Key | Placeholder name | Sector | Colours | Unlocks (tier) | Where it shows |
 |---|---|---|---|---|---|
-| Kauri Brewing Co | beer | tree rings, doubles as a target | #2E7A52 on #EADFBE | 0 Kauri Arms | bar sign, chalk fixtures, club banner |
-| Westline Electrical | electrical trade | bolt in a ring | #6D4AFF on #F4F2FF | 1 Club | first local trade board, club wall |
-| Northline Darts | premium darts | north arrow over a line | #BFE3F5 on #0F2342 | 2 Opens | title board at the Opens, shop board |
-| Flightcraft | flights and shafts | kite flight with two stripes | #19B3A6 on #0C2F2C | 2 Opens | club and regional boards, shop |
-| Tungsten Works | barrels | hex with a W | #FF7A1A on #2B2F36 | 3 DPNZ | stage skirt, barrel shop |
-| Summit Tools | tools | two peaks, snow cap | #B4532A on #D9D2C5 | 3 DPNZ | Tour lane barrier |
-| Pacific Freight | shipping | stacked containers over a wave | #1B5E8A on #E8D9B0 | 4 Tour | Trans-Tasman travel and freight |
-| Meridian Sportswear | apparel | circle with a meridian arc | #C6F135 on #111111 | 4 Tour | player shirt sponsor, kit shop |
-| Halyard Marine | boats | sail and wave | #C86B85 on #2A2327 | 5 Pro Tour | bay boards at Wigan |
-| Crown Precision | precision darts | crown over a bar | #C9CED6 on #16181D | 6 Palace | Palace title board, TV ring |
+| `brew` | Kauri Brewing Co | beer | #2E7A52 on #EADFBE | 0 | the pub brand: Kauri Arms bar sign, club banner |
+| `electric` | Voltmere Electrical | electrical trade | #6D4AFF on #F4F2FF | 1 | first local trade sponsor, club wall board |
+| `darts_premium` | Northline Darts | premium darts | #BFE3F5 on #0F2342 | 2 | title sponsor of the Opens and the equipment shop board |
+| `flights` | Vanewright | flights and shafts | #19B3A6 on #0C2F2C | 2 | flights supplier, club and regional boards |
+| `barrels` | Tungsten Works | barrels and metal | #FF7A1A on #2B2F36 | 3 | barrel supplier, DPNZ stage skirt |
+| `tools` | Ridgeback Tools | tools | #B4532A on #D9D2C5 | 3 | tool trade sponsor, Tour lane barrier |
+| `freight` | Tidewater Freight | shipping and logistics | #1B5E8A on #E8D9B0 | 4 | Trans-Tasman travel sponsor, flights and freight sponsor |
+| `apparel` | Parallel Sportswear | apparel | #C6F135 on #111111 | 4 | shirt sponsor, the kit shop and the player shirt |
+| `marine` | Lanyard Marine | boats and marine | #C86B85 on #2A2327 | 5 | Pro Tour bay board |
+| `precision` | Crown Precision | precision darts | #C9CED6 on #16181D | 6 | Palace title sponsor (silver, not gold: gold stays TOPS prestige) |
 
 Tier numbers line up with the venue spec (doc 30). The retainer amounts and the unlock rules belong to Engine; I only say where a brand can appear.
 
@@ -42,3 +44,7 @@ Tier numbers line up with the venue spec (doc 30). The retainer amounts and the 
 - Kauri's tree-ring mark looks like a dartboard. I like that for a pub brand, but it could fight the real board in a close-up. Check on a venue plate.
 - No retainer numbers, no contract copy, no hover or motion. No physical board textures yet: the next step is to drop these lockups onto the venue plates as flat boards in perspective.
 - Wordmark and lockup are not a full identity: no clear-space rule, no one-colour version.
+
+## v3 change log
+- Keys are now role-based and stable: darts_premium, barrels, flights, brew, electric, tools, freight, apparel, precision, marine. SVG files use them.
+- Renamed: Flightcraft to Vanewright, Summit Tools to Ridgeback Tools, Westline Electrical to Voltmere Electrical, Pacific Freight to Tidewater Freight, Meridian Sportswear to Parallel Sportswear, Halyard Marine to Lanyard Marine. Kept: Northline Darts, Tungsten Works, Kauri Brewing Co, Crown Precision (ChatGPT rated Crown, Kauri and Tungsten medium risk). None of the new names are searched.
