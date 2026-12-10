@@ -1,0 +1,26 @@
+# 29 Celebration pose and framed bust (Director, 10 Dec 2026, TOPS 7)
+
+Order: TOPS 0 22:03 NZ item 2, for Experience. Branch `tmp-stills-10dec-roster`, folder `tmp-stills/celebration/`. Hayden model, lit by the Tui Shed rig from doc 27 (warm 2900K key, teal fill, amber rim, rug bounce). Transparent PNG, 776 to 987 px wide, cropped to the figure.
+
+## What is in the folder
+| File | Use |
+|---|---|
+| `cel_A_full.png` | celebration, full body, arms up in a V with fists |
+| `cel_B_waist.png` | celebration, waist-up (match won, level-up, trophy) |
+| `cel_C_bust.png` | celebration, bust with fists beside the head (result header, reward plate) |
+| `rest_A_full.png`, `rest_B_waist.png` | the matching rest pose, same camera and light, so a swap rest to celebrate does not jump |
+| `bust_rest_unframed.png`, `bust_cel_framed.png` | unframed bust for lists and functional screens (ChatGPT: no frames there) |
+| `bust_rest_framed.png`, `bust_cel_framed.png` | framed bust for the home wall and trophy shelf only: dark walnut frame, charcoal mat |
+| `sheet_celebration.png` | everything on one sheet |
+| `pose.py` | the Blender script that poses the Hayden rig by hand |
+
+## How the pose was made, and what it is not
+The animation clips in `anims.glb` are stored as node animation on empties, not on an armature, and did not bind to the Hayden rig in Blender. So this is NOT a clip frame. I posed the Mixamo bones by hand: upper arms rotated about 135 degrees to a V, forearms opened 12 degrees, fingers curled to fists, spine leaned back 4 degrees. It reads as a joyful "yes".
+
+## Honest limits
+- Mouth stays in the rest smile. There is no open-mouth shout, because the face has no morph targets I could drive. A real celebration frame wants an open mouth. Experience can take the in-game clip frame for that and use these stills as the layout guide.
+- Fists are rough up close: the finger curl is a single angle and looks a little clawed at full size. Fine at hub scale and below.
+- Rest and celebrate share one camera, so the head sits in the same place. The V-arms leave a lot of empty space beside the head, so a bust crop of the celebration is wider than a rest bust.
+- Framed busts are for the home wall only. On match won, results and lists use the unframed ones.
+- One character only (Hayden). The other five playable models need the same pose script run on their rigs: about 15 minutes each once the bone names are confirmed. Not done.
+- Not yet through ChatGPT.
