@@ -158,7 +158,7 @@ html.menu2 #rbApp.s4h .s4h-nx b{white-space:normal;overflow:visible;text-overflo
 /* DESIGN TOKENS v2 (Experience, 8 Dec, site review item 1). One rule set across the site:
    red = primary action and progression; gold = championships, rare rewards and prestige only; green = owned, equipped, ready, on, success;
    white = secondary and selected; charcoal = inactive. 44px tap targets. Decorative gold outlines come off ordinary controls. */
-:root{--tk-red:#e2232a;--tk-gold:#f2c14e;--tk-green:#8fe3a0;--tk-white:#f4f4f5;--tk-off:#2a2d34;--tk-line:#484a50;--tk-tap:44px}
+:root{--tk-white:#f4f4f5;--tk-off:#2a2d34;--tk-line:#484a50}
 /* walk-on confirm (green lime) is the primary action: red. Disabled reads charcoal, not a dim lime */
 #waDone{background:var(--tk-red)!important;color:#fff!important;min-height:var(--tk-tap)}
 #waDone:disabled{background:var(--tk-off)!important;color:#92959e!important;opacity:1}
