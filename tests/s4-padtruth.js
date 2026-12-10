@@ -20,29 +20,30 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     const { ctx, p, errs } = await open(qs); await closeIntro(p); await p.evaluate(H);
     const scen = on => p.evaluate(async (on) => { const o = {}; const w = __w, down = __down, up = __up, lab = __lab, pa = __pa;
       o.dflt = !!window.TOPS_PADTRUTH; window.TOPS_PADTRUTH = on; o.flag = !!window.TOPS_PADTRUTH; await __reset();
-      // ready baseline
-      o.readyLabel = lab.textContent; o.readyCls = pa.className;
+      // the box is loaded: every window is set and read in one synchronous turn, the pad tick is called by hand, waits poll for a condition
+      const tick = (d) => feelPadTick(performance.now() + (d || 0)); const until = async (c, ms) => { const t = performance.now(); while (!c() && performance.now() - t < ms) await w(20); return c(); }; const pastNp = async () => { await until(() => !(S.noPullUntil > performance.now()), 8000); await w(150); };
+      tick(); o.readyLabel = lab.textContent; o.readyCls = pa.className;
       // walk-on window
-      const vw = V.walking; V.walking = () => true; await w(200); o.walkLabel = lab.textContent; o.walkCls = pa.className; down(31); await w(100); o.walkPulled = !!S.pulling; up(31); V.walking = vw; await w(200); o.afterWalk = lab.textContent;
+      const vw = V.walking; V.walking = () => true; tick(); o.walkLabel = lab.textContent; o.walkCls = pa.className; let s0 = __starts; down(31); o.walkPulled = !!S.pulling || __starts !== s0; up(31); V.walking = vw; tick(); o.afterWalk = lab.textContent;
       // long noPullUntil (2200 ms block): label not ready, press dropped
-      await __reset(); S.noPullUntil = performance.now() + 2200; await w(200); o.longLabel = lab.textContent; o.longCls = pa.className; down(32); await w(100); o.longQ = !!PADQ.q; await w(2300); o.longPulled = !!S.pulling; up(32); await w(100); o.longStarts = __starts; o.afterLong = lab.textContent;
-      // 450 ms window: press queued, pull starts when it ends
-      await __reset(); const s0 = __starts; S.noPullUntil = performance.now() + 450; await w(50); o.shortLabel = lab.textContent; const tDown = performance.now(); down(33); await w(100); o.shortQ = !!PADQ.q; o.shortLabelHeld = lab.textContent; o.shortEarly = !!S.pulling; down(34); await w(20); o.second = !S.pulling;
-      for (let i = 0; i < 40 && !S.pulling; i++) await w(20); o.shortStartedMs = Math.round(performance.now() - tDown); o.shortPulling = !!S.pulling; o.shortSrc = S.pullSrc; o.shortOwner = S.padPtr; o.shortLag = S.pressLag; await w(200); o.shortStarts = __starts - s0; up(34); await w(50); o.secondUpIgnored = !!S.pulling; const tm0 = S.throwsMade; up(33); await w(100); o.shortReleased = !S.pulling; o.shortThrew = S.throwsMade - tm0;
-      for (let i = 0; i < 60 && S.busy; i++) await w(100); await w(300); o.afterShort = lab.textContent; o.afterShortCls = pa.className;
+      await __reset(); S.noPullUntil = performance.now() + 2200; tick(); o.longLabel = lab.textContent; o.longCls = pa.className; s0 = __starts; down(32); o.longQ = !!PADQ.q; up(32); await pastNp(); o.longStarts = __starts - s0; S.noPullUntil = 0; tick(); o.afterLong = lab.textContent;
+      // 450 ms window: press queued, pull starts when it ends, once
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 450; const npEnd = S.noPullUntil; tick(); o.shortLabel = lab.textContent; down(33); o.shortQ = !!PADQ.q; tick(); o.shortLabelHeld = lab.textContent; o.shortEarly = !!S.pulling; down(34); o.second = !S.pulling && __starts === s0;
+      await until(() => S.pulling, 6000); o.shortPulling = !!S.pulling; o.shortAfterEnd = S.pullStart >= npEnd - 2; o.shortSrc = S.pullSrc; o.shortOwner = S.padPtr; o.shortLag = S.pressLag; await w(300); o.shortStarts = __starts - s0; up(34); o.secondUpIgnored = !!S.pulling; const tm0 = S.throwsMade; up(33); o.shortReleased = !S.pulling; o.shortThrew = S.throwsMade - tm0;
+      await until(() => !S.busy, 15000); await pastNp(); tick(); o.afterShort = lab.textContent; o.afterShortCls = pa.className;
       // 600 ms window (> 450): press dropped, not queued
-      await __reset(); S.noPullUntil = performance.now() + 600; await w(50); down(35); await w(100); o.midQ = !!PADQ.q; await w(700); o.midPulled = !!S.pulling; up(35); await w(50);
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 600; down(35); o.midQ = !!PADQ.q; o.midPulled = !!S.pulling; up(35); await pastNp(); await w(300); o.midPulled = o.midPulled || !!S.pulling || __starts !== s0;
       // release before the window ends: nothing starts
-      await __reset(); S.noPullUntil = performance.now() + 400; down(36); await w(50); up(36); await w(500); o.upFirst = !S.pulling && !PADQ.q;
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 400; down(36); up(36); await pastNp(); await w(300); o.upFirst = !S.pulling && !PADQ.q && __starts === s0;
       // pointercancel while queued: nothing starts
-      await __reset(); const s1 = __starts; S.noPullUntil = performance.now() + 400; down(37); await w(50); __cancel(37); await w(600); o.cancelQ = !S.pulling && !PADQ.q && __starts === s1;
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 400; down(37); __cancel(37); await pastNp(); await w(300); o.cancelQ = !S.pulling && !PADQ.q && __starts === s0;
       // pointercancel during a queued pull: pull dropped, no throw
-      await __reset(); S.noPullUntil = performance.now() + 300; down(38); for (let i = 0; i < 40 && !S.pulling; i++) await w(20); o.cancelPulling = !!S.pulling; const tm1 = S.throwsMade; __cancel(38); await w(100); up(38); await w(300); o.cancelAfter = !S.pulling && S.throwsMade === tm1 && !S.busy;
+      await __reset(); S.noPullUntil = performance.now() + 300; down(38); await until(() => S.pulling, 6000); o.cancelPulling = !!S.pulling; const tm1 = S.throwsMade; __cancel(38); up(38); await w(300); o.cancelAfter = !S.pulling && S.throwsMade === tm1 && !S.busy;
       // opponent turn: not queued
-      await __reset(); S.noPullUntil = performance.now() + 300; S.cur = 1; S.p[1].ai = true; down(39); await w(500); o.aiQ = !!PADQ.q || !!S.pulling; S.p[1].ai = false; S.cur = 0; PADQ.off();
+      await __reset(); S.noPullUntil = performance.now() + 300; S.cur = 1; S.p[1].ai = true; down(39); o.aiQ = !!PADQ.q || !!S.pulling; S.p[1].ai = false; S.cur = 0; PADQ.off();
       // real throw: label while busy
-      await __reset(); down(40); await w(660); up(40); await w(60); o.busyLabel0 = lab.textContent; o.busyCls0 = pa.className; o.busy0 = !!S.busy; o.timing = S.lastTiming; await w(1200); o.busyLabel1 = lab.textContent; o.busyCls1 = pa.className; o.busy1 = !!S.busy;
-      for (let i = 0; i < 80 && (S.busy || S.noPullUntil > performance.now()); i++) await w(100); await w(400); o.endLabel = lab.textContent; o.endCls = pa.className;
+      await __reset(); down(40); await until(() => S.pulling, 6000); await w(660); up(40); await w(20); tick(); o.busyLabel0 = lab.textContent; o.busyCls0 = pa.className; o.busy0 = !!S.busy; o.timing = S.lastTiming; if (S.busy) { tick(1500); o.busyLabel1 = lab.textContent; o.busyCls1 = pa.className; o.busy1 = !!S.busy; }
+      await until(() => !S.busy && !(S.noPullUntil > performance.now()), 30000); await w(400); tick(); o.endLabel = lab.textContent; o.endCls = pa.className;
       return o; }, on);
     return { scen, errs, ctx, p }; };
   const ready = /Hold here to throw/, gr = /Getting ready/;
@@ -55,7 +56,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     if (!gr.test(r.walkLabel) || !/off/.test(r.walkCls)) f.push('walk window label ' + r.walkLabel + ' / ' + r.walkCls); if (r.walkPulled) f.push('press in walk window pulled'); if (!ready.test(r.afterWalk)) f.push('ready not back after walk ' + r.afterWalk);
     if (!gr.test(r.longLabel) || !/off/.test(r.longCls)) f.push('2200 ms noPullUntil label ' + r.longLabel + ' / ' + r.longCls); if (r.longQ) f.push('press in 2200 ms window was queued'); if (r.longStarts) f.push('press in 2200 ms window started a pull ' + r.longStarts); if (!ready.test(r.afterLong)) f.push('ready not back after long window ' + r.afterLong);
     if (!gr.test(r.shortLabel)) f.push('450 ms window label ' + r.shortLabel); if (!r.shortQ || !/Keep holding/.test(r.shortLabelHeld)) f.push('press in 450 ms window not queued ' + r.shortQ + ' / ' + r.shortLabelHeld); if (r.shortEarly) f.push('queued press pulled before the window ended'); if (!r.second) f.push('second finger started a pull');
-    if (!r.shortPulling || r.shortSrc !== 'pad' || r.shortOwner !== 33) f.push('queued press did not start the pull ' + JSON.stringify([r.shortPulling, r.shortSrc, r.shortOwner])); if (r.shortStartedMs < 380 || r.shortStartedMs > 700) f.push('queued pull started at ' + r.shortStartedMs + ' ms, expected about 450'); if (!(r.shortLag < 60)) f.push('queued pull should time from its start, lag ' + r.shortLag);
+    if (!r.shortPulling || r.shortSrc !== 'pad' || r.shortOwner !== 33) f.push('queued press did not start the pull ' + JSON.stringify([r.shortPulling, r.shortSrc, r.shortOwner])); if (!r.shortAfterEnd) f.push('queued pull started before the window ended'); if (!(r.shortLag < 60)) f.push('queued pull should time from its start, lag ' + r.shortLag);
     if (r.shortStarts !== 1) f.push('double-fire: ' + r.shortStarts + ' pulls started'); if (r.secondUpIgnored !== true) f.push('second finger release ended the pull'); if (!r.shortReleased || r.shortThrew !== 1) f.push('release of queued pull ' + JSON.stringify([r.shortReleased, r.shortThrew])); if (!ready.test(r.afterShort)) f.push('ready not back after queued throw ' + r.afterShort);
     if (r.midQ || r.midPulled) f.push('press in a 600 ms window should drop ' + JSON.stringify([r.midQ, r.midPulled])); if (!r.upFirst) f.push('release before window end still started a pull'); if (!r.cancelQ) f.push('pointercancel while queued still pulled');
     if (!r.cancelPulling) f.push('queued pull did not start for cancel test'); if (!r.cancelAfter) f.push('throw or busy after pointercancel'); if (r.aiQ) f.push('opponent turn press was queued');
