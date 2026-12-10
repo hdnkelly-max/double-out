@@ -1,0 +1,55 @@
+/* TOPS S4 loop slice (flag ?bench=1): bench screen. Same system as the rest: red primary 56px, ivory secondary, 8px radius, 44px taps, Bebas display, Barlow numerals. */
+#s4bench{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#101114;color:#f1ece2;font-family:Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0)}
+#s4bench .s4b-h{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+#s4bench .s4b-h h2{margin:0;flex:1;font:400 28px/1 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.06em}
+#s4bench .s4b-x{width:44px;height:44px;border-radius:8px;border:1px solid rgba(241,236,226,.2);background:transparent;color:#f1ece2;font-size:26px;line-height:1}
+#s4bench .s4b-bank{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#b3bdbb}
+#s4bench .s4b-body{flex:1 1 auto;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:14px}
+#s4bench .s4b-dart{background:#17181d;border-radius:8px;padding:10px 12px 12px;border:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-img{position:relative;height:76px}
+#s4bench .s4b-img img{width:100%;height:100%;object-fit:contain;display:block}
+#s4bench .s4b-track{position:absolute;inset:-6px 0;touch-action:none;cursor:ew-resize}
+#s4bench .s4b-pt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f1ece2;box-shadow:0 0 0 3px rgba(226,35,42,.35),0 0 14px rgba(226,35,42,.7)}
+#s4bench .s4b-pt.d{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#e2232a;box-shadow:0 0 10px rgba(226,35,42,.6)}
+#s4bench .s4b-gl{margin:8px 0 8px;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#b3bdbb}
+#s4bench .s4b-gl b{color:#f1ece2;margin-right:8px}
+#s4bench .s4b-sp{display:flex;gap:8px}
+#s4bench .s4b-sp button{flex:1;min-height:44px;border-radius:8px;border:1px solid rgba(241,236,226,.18);background:transparent;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#s4bench .s4b-sp button[aria-pressed=true]{background:#f1ece2;color:#101114}
+#s4bench .s4b-rd{display:flex;flex-direction:column;gap:9px}
+#s4bench .s4b-r{display:grid;grid-template-columns:96px 1fr 70px 48px;align-items:center;gap:8px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#s4bench .s4b-r span{color:#b3bdbb}
+#s4bench .s4b-r b{text-align:right;font-size:15px;color:#f1ece2;letter-spacing:.04em}
+#s4bench .s4b-b{height:6px;border-radius:3px;background:#24262c;overflow:hidden}
+#s4bench .s4b-b i{display:block;height:100%;background:#f1ece2;border-radius:3px;transition:width .25s}
+#s4bench .s4b-r i.up{font-style:normal;font-size:11px;color:#f1ece2}
+#s4bench .s4b-r i.dn{font-style:normal;font-size:11px;color:#e2232a}
+#s4bench .s4b-rd small{font:500 12px/1.35 Inter,sans-serif;color:#8d9391}
+#s4bench .s4b-tabs{display:flex;gap:6px}
+#s4bench .s4b-tabs button{flex:1;min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8d9391;font:400 20px 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.08em}
+#s4bench .s4b-tabs button[aria-selected=true]{color:#f1ece2;border-bottom-color:#e2232a}
+#s4bench .s4b-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity;margin:0 -16px;padding-inline:16px}
+#s4bench .s4b-c{flex:0 0 150px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;border:1px solid rgba(241,236,226,.1);background:#17181d;color:#f1ece2;min-height:132px}
+#s4bench .s4b-c b{font:700 15px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#s4bench .s4b-c small{font:500 12px/1.3 Inter,sans-serif;color:#8d9391;flex:1}
+#s4bench .s4b-c span{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#b3bdbb}
+#s4bench .s4b-c.on{border-color:#f1ece2;background:#1d1f25}
+#s4bench .s4b-c.on span{color:#f1ece2}
+#s4bench .s4b-c.lock{opacity:.6}
+#s4bench .s4b-last{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#17181d;border:1px solid rgba(241,236,226,.08);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;flex-wrap:wrap}
+#s4bench .s4b-last span{display:flex;flex-direction:column;align-items:center;min-width:44px}
+#s4bench .s4b-last em{font:400 22px 'Bebas Neue',sans-serif;font-style:normal;letter-spacing:.04em}
+#s4bench .s4b-last small{margin-left:auto;color:#b3bdbb}
+#s4bench .s4b-f{display:flex;flex-direction:column;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,rgba(16,17,20,0),#101114 24%)}
+#s4bench .s4b-go{min-height:56px;border:0;border-radius:8px;background:#e2232a;color:#fff;font:400 24px 'Bebas Neue','Barlow Condensed',sans-serif;letter-spacing:.1em}
+#s4bench .s4b-done{min-height:44px;border:1px solid rgba(241,236,226,.25);border-radius:8px;background:transparent;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#s4benchBtn{position:fixed;right:14px;bottom:calc(98px + env(safe-area-inset-bottom,0));z-index:30;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(241,236,226,.35);background:rgba(16,17,20,.88);color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#s4bench .s4b-arc{display:block;width:100%;height:34px;margin-top:2px}
+#s4bench .s4b-arc path{fill:none;stroke-linecap:round}
+#s4bench .s4b-arc .g{stroke:rgba(241,236,226,.22);stroke-width:1.5;stroke-dasharray:3 4}
+#s4bench .s4b-arc .c{stroke:#e2232a;stroke-width:2.5}
+#s4bench .s4b-r{grid-template-columns:96px 1fr 70px 48px;row-gap:2px}
+#s4bench .s4b-r em{grid-column:2/-1;font:500 11px Inter,sans-serif;font-style:normal;color:#8d9391;letter-spacing:0;text-transform:none;margin-top:-3px}
+#s4bench .s4b-r.fx .s4b-b i{background:#4a4d55}
+#s4bench .s4b-r .note{font:700 11px 'Barlow Condensed',sans-serif;font-style:normal;color:#8d9391;letter-spacing:.1em}
+#s4bench .s4b-r .note{border:0!important;box-shadow:none!important;background:none!important;padding:0!important}#s4bench .s4b-r .note::before,#s4bench .s4b-r .note::after{content:none!important}
