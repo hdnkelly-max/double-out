@@ -52,7 +52,8 @@ const goldIn = s => (String(s || '').match(/rgba?\([^)]*\)/g) || []).some(isGold
   const states = async (p, W, H, shot) => {
     const seen = [], snaps = {};
     const grab = async name => { seen.push(name); snaps[name] = await p.evaluate(snapFn); if (shot) await p.screenshot({ path: path.join(stills, `${shot}-${W}x${H}-${name}.png`) }); };
-    await home(p); await grab('home'); out['model' + W] = await p.evaluate(() => [...document.querySelectorAll('#rbApp .s4hh-me, #rbApp .s4hh-pl')].map(i => (i.currentSrc || i.src || i.className || '').split('/').slice(-3).join('/')));
+    await home(p); await grab('home'); out['homeFit' + W] = await p.evaluate(() => { const last = [...document.querySelectorAll('#rbApp .s4hh-tn, #rbApp .s4hh-strip')].map(e => e.getBoundingClientRect().bottom).sort((a, b) => b - a)[0], nav = document.querySelector('#rbTabs').getBoundingClientRect().top; return { contentBottom: Math.round(last), navTop: Math.round(nav) }; }); if (out['homeFit' + W].contentBottom > out['homeFit' + W].navTop) fail.push(`${W}: home content runs under the tab bar ${JSON.stringify(out['homeFit' + W])}`);
+    out['model' + W] = await p.evaluate(() => [...document.querySelectorAll('#rbApp .s4hh-me, #rbApp .s4hh-pl')].map(i => (i.currentSrc || i.src || i.className || '').split('/').slice(-3).join('/')));
     const opened = await p.evaluate(() => { const r = document.querySelector('.s4hh-strip .rn'); if (!r) return false; r.click(); return true; }); await p.waitForTimeout(900);
     if (opened) {
       await p.evaluate(() => { const t = document.querySelector('.s4hs-sh [data-tb="cz"]'); if (t) t.click(); }); await p.waitForTimeout(500);

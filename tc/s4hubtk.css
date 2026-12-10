@@ -96,7 +96,7 @@ body.hubtk #rbApp.s4h .s4h-net small{color:var(--tk-sub)}
 html.menu2 body.hubtk #rbApp.s4h .s4h-nx{min-height:var(--tk-tap)}
 
 /* ---------- tc/tc.css:302 trade icon ---------- */
-body.hubtk .tc-tradebtn>i:first-child{color:var(--tk-text)}
+body.hubtk #rbApp .tc-tradebtn>i:first-child{color:var(--tk-text)}
 
 /* ---------- hub shell: bottom tabs, Shop kickers and chips ---------- */
 body.hubtk #rbApp.s4h .rb-tabs button{font-size:var(--tk-text-min)!important}
@@ -108,3 +108,10 @@ body.hubtk #rbApp.s4h #s4hSub,
 body.hubtk #rbApp.s4h .rb-seg button{font-size:var(--tk-text-min)}
 body.hubtk #rbApp.s4h .rb-chip.rb-ok,
 body.hubtk #rbApp .rb-chip.rb-ok{font-size:var(--tk-text-min)}
+
+/* Shop Next unlock: at 12px the name ran into the level text at 360px; the row may wrap, with a gap between the lines */
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx{flex-wrap:wrap;column-gap:8px;row-gap:2px}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx b{flex:1 1 auto;min-width:0}
+html.menu2 body.hubtk #rbApp.s4h .s4h-nx .g{white-space:normal;flex:0 1 auto}
+/* Home strip stage line: 12px may wrap to two lines on a 360px phone; it keeps its words (no ellipsis) and a tight line height so the strip grows by one short line only */
+body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
