@@ -2,14 +2,17 @@
 
 Order: TOPS 0 22:03 NZ item 2, for Experience. Branch `tmp-stills-10dec-roster`, folder `tmp-stills/celebration/`. Hayden model, lit by the Tui Shed rig from doc 27 (warm 2900K key, teal fill, amber rim, rug bounce). Transparent PNG, 776 to 987 px wide, cropped to the figure.
 
-## What is in the folder
+## v2 (after ChatGPT review): fist pump replaces the V
+ChatGPT scored v1 (arms up in a V) 4 to 5.5 out of 10: "arms appear to be surrendering", claw hands, no weight. The neutral crops scored 7 to 8.5. v2 is a single bent-arm fist pump (right arm out, forearm up), torso turned 10 degrees, head tilted 8 degrees and turned 6, left arm relaxed, loose fists (curl cut to about half), key light cut from 260 to 215 to take the yellow and the forehead glare down. Files: `pump_A_full.png`, `pump_B_waist.png`, `pump_C_bust.png`. v1 files are in `v1_rejected/`. v2 has NOT been re-reviewed by ChatGPT. The skin still runs a little warm, and the bust is still a hard cut at the chest (needs the panel or frame to sit in, so it must not float on a plain ground). The framed celebration bust was dropped: use the unframed `pump_C_bust.png` in a panel, and the rest framed bust for the wall.
+
+## What is in the folder (v1 list, rest-pose files are still current)
 | File | Use |
 |---|---|
 | `cel_A_full.png` | celebration, full body, arms up in a V with fists |
 | `cel_B_waist.png` | celebration, waist-up (match won, level-up, trophy) |
 | `cel_C_bust.png` | celebration, bust with fists beside the head (result header, reward plate) |
 | `rest_A_full.png`, `rest_B_waist.png` | the matching rest pose, same camera and light, so a swap rest to celebrate does not jump |
-| `bust_rest_unframed.png`, `bust_cel_framed.png` | unframed bust for lists and functional screens (ChatGPT: no frames there) |
+| `bust_rest_unframed.png`, `cel_C_bust.png` | unframed bust for lists and functional screens (ChatGPT: no frames there) |
 | `bust_rest_framed.png`, `bust_cel_framed.png` | framed bust for the home wall and trophy shelf only: dark walnut frame, charcoal mat |
 | `sheet_celebration.png` | everything on one sheet |
 | `pose.py` | the Blender script that poses the Hayden rig by hand |
@@ -23,4 +26,4 @@ The animation clips in `anims.glb` are stored as node animation on empties, not 
 - Rest and celebrate share one camera, so the head sits in the same place. The V-arms leave a lot of empty space beside the head, so a bust crop of the celebration is wider than a rest bust.
 - Framed busts are for the home wall only. On match won, results and lists use the unframed ones.
 - One character only (Hayden). The other five playable models need the same pose script run on their rigs: about 15 minutes each once the bone names are confirmed. Not done.
-- Not yet through ChatGPT.
+- v1 went through ChatGPT (chat 6b1a6f7a-...). v2 did not.

@@ -16,7 +16,7 @@ def rot_world(arm,bn,axis,deg):
     pb.matrix=T@M@Ti@pb.matrix
     bpy.context.view_layer.update()
 def render_pose(spec,mode,out,res=(780,1040),H=1.80,fov=28,az=1.0):
-    sc=r27.setup(res);r27.lights(sc,az=az)
+    sc=r27.setup(res);r27.lights(sc,az=az,key=KEYV)
     hg,arm=pose_load()
     arm.rotation_mode='XYZ'
     bpy.context.view_layer.objects.active=arm
@@ -55,6 +55,7 @@ def fist(arm,side):
     for k,a in ((1,25),(2,35)):
         pb=arm.pose.bones[f'mixamorig:{side}HandThumb{k}'];pb.rotation_mode='XYZ';pb.rotation_euler=(0,0,math.radians(a*FS))
 FS=1
+KEYV=260
 REST=(0,1)
 def go2(spec,mode,out,res,fists=True,fs=1):
     global FS,REST;FS=fs

@@ -3,7 +3,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 import os,json
 FD='node_modules/@fontsource/'
-FONTS={'bebas':FD+'bebas-neue/files/bebas-neue-latin-400-normal.woff','barlow':FD+'barlow-condensed/files/barlow-condensed-latin-700-normal.woff','inter':FD+'inter/files/inter-latin-800-normal.woff','barlowsb':FD+'barlow-condensed/files/barlow-condensed-latin-600-normal.woff'}
+FONTS={'bebas':FD+'bebas-neue/files/bebas-neue-latin-400-normal.woff','barlow':FD+'barlow-condensed/files/barlow-condensed-latin-700-normal.woff','inter':FD+'inter/files/inter-latin-800-normal.woff','alfa':FD+'alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff','raj':FD+'rajdhani/files/rajdhani-latin-700-normal.woff','osw':FD+'oswald/files/oswald-latin-700-normal.woff','arch':FD+'archivo-black/files/archivo-black-latin-400-normal.woff','play':FD+'playfair-display/files/playfair-display-latin-700-normal.woff','mont':FD+'montserrat/files/montserrat-latin-800-normal.woff','jos':FD+'josefin-sans/files/josefin-sans-latin-700-normal.woff','barlowsb':FD+'barlow-condensed/files/barlow-condensed-latin-600-normal.woff'}
 _c={}
 def font(k):
     if k not in _c:_c[k]=TTFont(FONTS[k])
@@ -35,14 +35,14 @@ def mark(slug,c1,c2):
 B=[
  dict(slug='northline',name='Northline Darts',l1='NORTHLINE',l2='DARTS',font='bebas',c1='#BFE3F5',c2='#5B8DB8',bg='#0F2342',fg='#BFE3F5',sector='premium darts',tier=2,role='title sponsor of the Opens and the equipment shop board',note='ice blue on ink navy'),
  dict(slug='tungsten',name='Tungsten Works',l1='TUNGSTEN',l2='WORKS',font='barlow',c1='#FF7A1A',c2='#14161A',bg='#2B2F36',fg='#F1ECE2',sector='barrels and metal',tier=3,role='barrel supplier, DPNZ stage skirt',note='molten orange on gunmetal'),
- dict(slug='flightcraft',name='Flightcraft',l1='FLIGHTCRAFT',l2='FLIGHTS & SHAFTS',font='bebas',c1='#19B3A6',c2='#FFFFFF',bg='#0C2F2C',fg='#FFFFFF',sector='flights and shafts',tier=2,role='flights supplier, club and regional boards',note='teal on deep green-black'),
- dict(slug='kauri',name='Kauri Brewing Co',l1='KAURI',l2='BREWING CO',font='barlow',c1='#2E7A52',c2='#EADFBE',bg='#EADFBE',fg='#1E4D35',sector='beer',tier=0,role='the pub brand: Kauri Arms bar sign, club banner',note='kauri green on cream'),
- dict(slug='westline',name='Westline Electrical',l1='WESTLINE',l2='ELECTRICAL',font='barlow',c1='#6D4AFF',c2='#FFFFFF',bg='#F4F2FF',fg='#2A1E80',sector='electrical trade',tier=1,role='first local trade sponsor, club wall board',note='electric violet on white'),
- dict(slug='summit',name='Summit Tools',l1='SUMMIT',l2='TOOLS',font='bebas',c1='#B4532A',c2='#F1ECE2',bg='#D9D2C5',fg='#3A2A22',sector='tools',tier=3,role='tool trade sponsor, Tour lane barrier',note='burnt sienna on stone'),
- dict(slug='pacific',name='Pacific Freight',l1='PACIFIC',l2='FREIGHT',font='barlow',c1='#1B5E8A',c2='#E8D9B0',bg='#E8D9B0',fg='#10384F',sector='shipping and logistics',tier=4,role='Trans-Tasman travel sponsor, flights and freight sponsor',note='ocean blue on sand'),
- dict(slug='meridian',name='Meridian Sportswear',l1='MERIDIAN',l2='SPORTSWEAR',font='barlow',c1='#C6F135',c2='#111111',bg='#111111',fg='#C6F135',sector='apparel',tier=4,role='shirt sponsor, the kit shop and the player shirt',note='lime on black'),
- dict(slug='crown',name='Crown Precision',l1='CROWN',l2='PRECISION',font='bebas',c1='#C9CED6',c2='#8A919C',bg='#16181D',fg='#E4E7EC',sector='precision darts',tier=6,role='Palace title sponsor (silver, not gold: gold stays TOPS prestige)',note='platinum silver on black'),
- dict(slug='halyard',name='Halyard Marine',l1='HALYARD',l2='MARINE',font='barlow',c1='#C86B85',c2='#F1ECE2',bg='#2A2327',fg='#F1ECE2',sector='boats and marine',tier=5,role='Pro Tour bay board',note='slate rose on aubergine charcoal'),
+ dict(slug='flightcraft',name='Flightcraft',l1='FLIGHTCRAFT',l2='FLIGHTS & SHAFTS',font='mont',c1='#19B3A6',c2='#FFFFFF',bg='#0C2F2C',fg='#FFFFFF',sector='flights and shafts',tier=2,role='flights supplier, club and regional boards',note='teal on deep green-black'),
+ dict(slug='kauri',name='Kauri Brewing Co',l1='KAURI',l2='BREWING CO',font='alfa',c1='#2E7A52',c2='#EADFBE',bg='#EADFBE',fg='#1E4D35',sector='beer',tier=0,role='the pub brand: Kauri Arms bar sign, club banner',note='kauri green on cream'),
+ dict(slug='westline',name='Westline Electrical',l1='WESTLINE',l2='ELECTRICAL',font='raj',c1='#6D4AFF',c2='#FFFFFF',bg='#F4F2FF',fg='#2A1E80',sector='electrical trade',tier=1,role='first local trade sponsor, club wall board',note='electric violet on white'),
+ dict(slug='summit',name='Summit Tools',l1='SUMMIT',l2='TOOLS',font='osw',c1='#B4532A',c2='#F1ECE2',bg='#D9D2C5',fg='#3A2A22',sector='tools',tier=3,role='tool trade sponsor, Tour lane barrier',note='burnt sienna on stone'),
+ dict(slug='pacific',name='Pacific Freight',l1='PACIFIC',l2='FREIGHT',font='arch',c1='#1B5E8A',c2='#E8D9B0',bg='#E8D9B0',fg='#10384F',sector='shipping and logistics',tier=4,role='Trans-Tasman travel sponsor, flights and freight sponsor',note='ocean blue on sand'),
+ dict(slug='meridian',name='Meridian Sportswear',l1='MERIDIAN',l2='SPORTSWEAR',font='inter',c1='#C6F135',c2='#111111',bg='#111111',fg='#C6F135',sector='apparel',tier=4,role='shirt sponsor, the kit shop and the player shirt',note='lime on black'),
+ dict(slug='crown',name='Crown Precision',l1='CROWN',l2='PRECISION',font='play',c1='#C9CED6',c2='#8A919C',bg='#16181D',fg='#E4E7EC',sector='precision darts',tier=6,role='Palace title sponsor (silver, not gold: gold stays TOPS prestige)',note='platinum silver on black'),
+ dict(slug='halyard',name='Halyard Marine',l1='HALYARD',l2='MARINE',font='jos',c1='#C86B85',c2='#F1ECE2',bg='#2A2327',fg='#F1ECE2',sector='boats and marine',tier=5,role='Pro Tour bay board',note='slate rose on aubergine charcoal'),
 ]
 os.makedirs('svg',exist_ok=True)
 for b in B:
