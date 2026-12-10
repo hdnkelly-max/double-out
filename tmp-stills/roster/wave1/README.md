@@ -7,3 +7,6 @@ Raw Tripo exports, not yet through the engine tint mask, meshopt or 512 px textu
 Portrait sheet: bigmal/bigmal_sheet.png (old stand-in Tane, new Big Mal at 256, 48, 24).
 | Shazza | shazza/02_shazza.png | shazza/08_shazza_rig.glb | rigged, portraits rendered (reads female, spiky blonde) |
 | Pete the Plumber | pete/03_pete.png | pete/09_pete_rig.glb | rigged, portraits rendered (ginger beard; tiara not built, template bans props) |
+
+## Shazza v2 (11 Dec)
+Regenerated after ChatGPT scored v1 7.5/10 (jaw androgynous). Softer jaw, fuller lips, lashes. Files in `shazza/v2/`. Cost 100 credits. Awaiting ChatGPT re-score; raw GLB still needs engine tint mask, meshopt, 512 px textures.
