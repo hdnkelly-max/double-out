@@ -65,7 +65,8 @@
   }
   const busy = () => { try { const ld = document.getElementById('loading'); if (ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none' && +getComputedStyle(ld).opacity > .05) return 'loading';
       const b = document.body.classList; if (b.contains('tc-walking') || b.contains('tc-oppwalk') || document.getElementById('tcOppWalk')) return 'walk';
-      const e = document.querySelector('#s4Ent'); if (e && !e.classList.contains('s4-out')) return 'walkpanel'; } catch (e) {} return null; };
+      const e = document.querySelector('#s4Ent'); if (e && !e.classList.contains('s4-out')) return 'walkpanel';
+      if (typeof S !== 'undefined' && S && S.pulling) return 'pull';   /* a pull is held: the card waits, so its window-level capture never swallows the release (Engine 11 Dec) */ } catch (e) {} return null; };
   function show(args) {
     const [p0, p1, opts, t] = args, S0 = S; const o = info(p0, p1, opts, t);
     const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; el.innerHTML = html(o, p0, p1, opts); document.body.appendChild(el);
@@ -84,7 +85,7 @@
   }
   // a tap anywhere closes it once it's ready (from 1.2 s); captured at the window so nothing underneath (the pull pad, the old card's
   // own skip) sees it
-  const tap = ev => { if (!I.el) return; ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now(); if (at - I.t0 < 1200) return;   /* when the tap happened, not when a busy phone got to it */ if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
+  const tap = ev => { if (!I.el) return; if ((ev.type === 'pointerup' || ev.type === 'touchend' || ev.type === 'pointercancel') && typeof S !== 'undefined' && S && S.pulling) return;   /* a held pull must still see its release */ ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now(); if (at - I.t0 < 1200) return;   /* when the tap happened, not when a busy phone got to it */ if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => window.addEventListener(t, tap, { capture: true, passive: false })); window.addEventListener('keydown', tap, true);
   // wait for the loading card and any walk-on, then show; the match ending first (or a new one) drops it
   function queue(args) {
