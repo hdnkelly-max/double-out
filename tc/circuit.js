@@ -79,7 +79,7 @@
         { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
-        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, split: { QF: .006 }, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
         /* S4: the Premier League play-offs (one night, week 22): the league table's top four after the last league night (tc/s4league.js
            sets c.pl.top4 for you). Semis and a final, first to 10. Not on the calendar for anyone outside the top four. */
         { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
@@ -104,7 +104,7 @@
   const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return INERT[id] ? Object.assign({}, INERT[id]) : null; };
   const cost = e => e.entry + e.travel;
   const shareTotal = size => { let t = 0; ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128'].forEach((f, i) => { const cnt = i === 0 ? 1 : Math.pow(2, i - 1); if (Math.pow(2, i) <= size) t += PURSE_SPLIT[f] * cnt; }); return t; };
-  const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (PURSE_SPLIT[fin] || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
+  const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (((e.split && e.split[fin] != null) ? e.split[fin] : PURSE_SPLIT[fin]) || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
   const pointsFor = (e, fin) => Math.round(e.pts * (PTS_SPLIT[fin] || 0));
 
   // ---------------------------------------------------------------------------------------------
