@@ -5536,6 +5536,8 @@ body.lk-match .pa.pulling .pa-pad{border-style:solid!important;border-color:#e9e
 body.lk-match .pa.late .pa-pad{border-style:solid!important;border-color:#e8382c!important;animation:none}
 body.lk-match .pa.opp .pa-pad,body.lk-match .pa.off .pa-pad{border-color:transparent!important;background:transparent!important;animation:none}
 body.lk-match .pa.opp #paLabel,body.lk-match .pa.off #paLabel{opacity:.55}
+/* PADTRUTH: last-throw timing while busy reads as feedback, not as a ready pad */
+body.lk-match .pa.off.ptim #paLabel{opacity:1!important;font-style:italic;color:#e1b55a!important}
 body.lk-match .pa.opp .pa-track,body.lk-match .pa.off .pa-track{opacity:0}
 body.lk-match.feel-desk .hint,body.lk-match.feel-phone .hint{display:none!important}
 @media (prefers-reduced-motion:reduce){body.lk-match .pa.ready .pa-pad{animation:none}}
