@@ -20,13 +20,16 @@ const read = async p => { let r = null; for (let i = 0; i < 8 && !r; i++) { r = 
     const p = await mk(w, h); await p.goto(BASE + '&scene=1'); await p.waitForTimeout(7000); await seed(p); for (let i = 0; i < 6 && !(await p.evaluate(() => !!document.querySelector('.s4sc-fx'))); i++) await p.waitForTimeout(1500);
     let r = await read(p); if (!r) { f.push(tag + 'B no fixture card with the flag on ' + await p.evaluate(() => location.search + ' ' + [...document.querySelectorAll('[class*=s4sc]')].map(e => e.className).join(',') + ' scr=' + document.documentElement.className)); await p.context().close(); continue; }
     if (!r.fx || !r.fx.name || r.fx.live || !r.txt.includes(r.fx.name) || !r.txt.includes(r.fx.venue) || !r.txt.includes(r.fx.label) || !r.txt.includes('$' + r.fx.prize) || !r.txt.includes('+' + r.fx.xp) || !/this week/i.test(r.txt)) f.push(tag + 'B the card does not say what the feed says: ' + JSON.stringify({ txt: r.txt, fx: r.fx }));
+    { const exp = ('THIS WEEK ' + r.fx.name + ' ' + r.fx.venue + ' · ' + r.fx.label + ' WIN $' + r.fx.prize + ' XP +' + r.fx.xp).toLowerCase(); if (r.txt.toLowerCase() !== exp) f.push(tag + 'B exact text: got ' + r.txt + ' want ' + exp); }
     if (r.sx || r.clipped || r.box[0] < 0 || r.box[2] > r.vw || r.box[3] > r.tabTop) f.push(tag + 'F layout: ' + JSON.stringify({ box: r.box, tabTop: r.tabTop, sx: r.sx, clipped: r.clipped }));
     // D pairs on an even week, not on an odd one (the card follows the save within 2 s)
     for (const [wk, pairs] of [[2, true], [3, false]]) { await p.evaluate(wk => { const c = career().circuit; c.week = wk; persist(); }, wk); await p.waitForTimeout(2200); r = await read(p);
+      if (r && r.fx && r.txt.includes(pairs ? 'Knockout' : 'Pairs')) f.push(tag + 'D/G stale label still on the card: ' + r.txt);
       if (!r || !r.fx || r.fx.label !== (pairs ? 'Pairs' : 'Knockout') || !r.txt.includes(r.fx.label)) f.push(tag + 'D/G week ' + wk + ' should say ' + (pairs ? 'Pairs' : 'Knockout') + ': ' + JSON.stringify(r && { txt: r.txt, label: r.fx && r.fx.label })); }
     // C booked: Tonight, opponent and round from the feed; the final says Final
     await p.evaluate(() => { const c = career(); c.circuit.week = 4; c.bank = Math.max(c.bank, 60); TOPS_S3.book('pub_night'); persist(); }); await p.waitForTimeout(2200); r = await read(p);
     if (!r || !r.fx || !r.fx.live || !/tonight/i.test(r.txt) || !r.fx.opp || !r.txt.includes('v ' + r.fx.opp) || !r.txt.includes(r.fx.round)) f.push(tag + 'C booked: ' + JSON.stringify(r && { txt: r.txt, fx: r.fx }));
+    if (r && /this week/i.test(r.txt)) f.push(tag + 'C stale This week wording while booked: ' + r.txt);
     await p.evaluate(() => { const l = career().circuit.live; l.round = l.rounds.length - 1; persist(); }); await p.waitForTimeout(2200); r = await read(p);
     if (!r || !r.txt.includes('Final') || /Runner-up/.test(r.txt)) f.push(tag + 'C the final should read Final: ' + (r && r.txt));
     if (r && (r.sx || r.clipped || r.box[3] > r.tabTop)) f.push(tag + 'F layout while booked: ' + JSON.stringify({ box: r.box, tabTop: r.tabTop, clipped: r.clipped }));
