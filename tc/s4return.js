@@ -24,10 +24,13 @@
     try { const cal = CIR && cc ? CIR.calendar(cc).filter(e => !e.invite) : []; const e = cal[0];
       if (e) fixture = { id: e.id, name: e.n || e.id, where: e.where || '', cost: e.cost | 0, canAfford: !!e.canAfford }; } catch (e) {}
     let level = null;
-    if (v && v.lv >= 1) { const need = nd(v.lv), xp = Math.max(0, Math.min(v.xp | 0, need)); level = { lv: v.lv, xp, need, pct: need ? Math.round(xp / need * 100) : 0, text: 'Level ' + v.lv + ': ' + xp + ' of ' + need + ' XP' }; }
+    if (v && v.lv >= 1) { const need = nd(v.lv), xp = Math.max(0, Math.min(v.xp | 0, need)); level = { lv: v.lv, xp, need, pct: need ? Math.round(xp / need * 100) : 0, text: 'Level ' + v.lv + ' · ' + xp + '/' + need + ' XP' }; }
     let next = null;
-    if (v && v.lv >= 1 && v.lv < 100 && LR && typeof LR.teaser === 'function') { try { const t = LR.teaser(v.lv, c.tier | 0, { noCash: true }), r = t && t.next;
-      if (r) { const cashOnly = r.k === 'cash' && (r.parts || []).every(p => p.k === 'cash'); next = { lv: r.lv, text: 'Level ' + r.lv + ': ' + (cashOnly ? 'Cash bonus' : r.n), milestone: !!r.milestone }; } } catch (e) {} }
+    if (v && v.lv >= 1 && v.lv < 100 && LR && typeof LR.teaser === 'function') { try { const nr = deps && deps.noRepair !== undefined ? (typeof deps.noRepair === 'function' ? !!deps.noRepair() : !!deps.noRepair) : false;   /* a home with no quick repairs previews the flight it will really get */
+      const t = LR.teaser(v.lv, c.tier | 0, { noCash: true, noRepair: nr }), r = t && t.next;
+      if (r) { const ow = k => (deps && typeof deps[k] === 'function') ? deps[k] : () => false, osh = ow('ownsShirt'), ofl = ow('ownsFlight'), unl = (v.unl || []);
+        const names = (r.parts || []).filter(p => p.k !== 'cash').map(p => p.k === 'shirt' && (osh(p.v) || unl.some(u => u.k === 'shirt' && u.v === p.v)) ? 'a new shirt colour' : p.k === 'flight' && (ofl(p.v) || unl.some(u => u.k === 'flight' && u.v === p.v)) ? 'a new flight colour' : p.n);   /* an owned colour moves to the next free one when it is paid, so never name one you already have */
+        next = { lv: r.lv, text: 'Level ' + r.lv + ' · ' + (names.length ? names.join(' + ') : 'Cash bonus'), milestone: !!r.milestone }; } } catch (e) {} }
     const row = [fixture.quiet ? fixture.text : fixture.name + (fixture.where ? ' · ' + fixture.where : '') + (fixture.cost ? ', $' + fixture.cost + ' entry' : ''), level && level.text, next && next.text].filter(Boolean);
     return { show: played, fixture, level, next, row };
   }

@@ -126,3 +126,9 @@
 #rbApp .s4p-r0g b{font:400 24px/1 var(--hd);color:#e4e5e8}
 #rbApp .s4p-r0b{min-height:48px;border-radius:12px;border:0;background:#e62a35;color:#fff;font:400 20px/1 var(--hd);letter-spacing:.05em;text-transform:uppercase}
 #rbApp .s4h-pairs{margin:6px 0 0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8;border-left:3px solid #e9e4d8;padding-left:8px;background:rgba(0,0,0,.28)}
+#rbApp .s4p-nu{display:grid;gap:6px;margin-top:10px}
+#rbApp .s4p-nu p{margin:0;font:600 13px/1.35 var(--s4hb,system-ui);color:#e9e4d8}
+#rbApp .s4p-nu .nx{color:#cfc9ba;font-weight:500}
+#rbApp .s4p-nu .nx span{color:var(--mut,#9a9486);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+#rbApp .s4p-nu .gb{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#rbApp .s4p-nu .gb i{display:block;height:100%;background:#e9e4d8}

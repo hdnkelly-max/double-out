@@ -6,7 +6,7 @@ const need = fs.readFileSync(path.join(dir, 'career3.js'), 'utf8').match(/functi
 { const v = R.view(base(), deps);
   if (!v.show) f.push('a career with a finished match is a return visit');
   if (!v.fixture || v.fixture.quiet || !v.fixture.name || v.fixture.id !== CIR.calendar(base().circuit)[0].id) f.push('fixture is the first event of TOPS_CIRCUIT.calendar: ' + JSON.stringify(v.fixture));
-  if (!v.level || v.level.text !== 'Level 3: 42 of 190 XP' || v.level.pct !== 22) f.push('level line: ' + JSON.stringify(v.level));
+  if (!v.level || v.level.text !== 'Level 3 · 42/190 XP' || v.level.pct !== 22) f.push('level line: ' + JSON.stringify(v.level));
   const t = LV.teaser(3, 0, { noCash: true }); if (!v.next || v.next.lv !== 4 || !v.next.text.includes(t.next.n)) f.push('next unlock is the teaser\'s next reward: ' + JSON.stringify(v.next));
   if (v.row.length !== 3) f.push('row has three lines, got ' + v.row.length); }
 // 2. the XP cost table matches career3.js (the module carries a copy); Levels 1 to 4 and a few high ones
@@ -31,4 +31,12 @@ const need = fs.readFileSync(path.join(dir, 'career3.js'), 'utf8').match(/functi
 // 8. pure: the career is not changed, nothing is stored, no globals needed with deps passed
 { const c = base(), s = JSON.stringify(c); R.view(c, deps); R.view(c, deps); if (JSON.stringify(c) !== s) f.push('view must not change the career');
   const src = fs.readFileSync(path.join(dir, 'tc/s4return.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); if (/localStorage|sessionStorage|document\.|fetch\(|Date\.now|Math\.random|persist\(|setTimeout/.test(src)) f.push('pure: no storage, DOM, clock, network or timers'); }
+// 9. dry run (doc 152): after every one of the first 20 matches, for the rough, typical and strong player, the row has a level line and a next unlock exactly one level away, and never quotes a dollar amount
+{ const { out } = require(path.join(dir, 'tools/return-dry-run-152.js')); for (const p of out) for (const r of p.rows) { if (!r.show || !r.level || !r.next) f.push(p.n + ' match ' + r.m + ': the row is complete'); else { if (r.away !== 1) f.push(p.n + ' match ' + r.m + ': the next unlock is the next level'); if (/\$/.test(r.next)) f.push(p.n + ' match ' + r.m + ' quotes a payout: ' + r.next); } }
+  const m5 = out.find(p => p.n === 'rough').rows.find(r => r.m === 8); if (m5.next !== 'Level 5 · Racing green shirt + 2 card picks') f.push('the milestone line drops the $ bonus: ' + m5.next); }
+// 10. reward accuracy (ChatGPT 12:50): a no-repair home previews the flight it will get, not a working bee; an owned colour is never named; no payout; no colons stacked
+{ const c = base(); const nr = R.view(c, Object.assign({ noRepair: true }, deps)).next.text; if (!/Level 4 · .*flights/.test(nr) || /Working bee/.test(nr)) f.push('a home with no quick repairs previews a flight colour: ' + nr);
+  const c4 = Object.assign(base(), { v3: { lv: 4, xp: 5 } }); const os = R.view(c4, Object.assign({ ownsShirt: () => true }, deps)).next.text; if (!/Level 5 · a new shirt colour \+ 2 card picks/.test(os) || /Racing/.test(os)) f.push('an owned shirt colour is never named: ' + os);
+  const c4b = Object.assign(base(), { v3: { lv: 4, xp: 5, unl: [{ k: 'shirt', v: '#0b3d2e' }] } }); if (/Racing/.test(R.view(c4b, deps).next.text)) f.push('a shirt already unlocked in this run is never named');
+  const lv = R.view(base(), deps); if (/:\s/.test(lv.level.text) || /Level \d+:/.test(lv.next.text)) f.push('no repeated colons in the row: ' + lv.level.text + ' / ' + lv.next.text); }
 if (f.length) { console.log('s4-return FAIL\n- ' + f.join('\n- ')); process.exit(1); } console.log('s4-return PASS');
