@@ -79,7 +79,7 @@
         { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
-        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
+        { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, split: { QF: .006 }, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
         /* S4: the Premier League play-offs (one night, week 22): the league table's top four after the last league night (tc/s4league.js
            sets c.pl.top4 for you). Semis and a final, first to 10. Not on the calendar for anyone outside the top four. */
         { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
@@ -104,7 +104,7 @@
   const eventOf = id => { for (let i = 0; i < LEVELS.length; i++) { const e = LEVELS[i].events.find(x => x.id === id); if (e) return Object.assign({ level: i }, e); } return INERT[id] ? Object.assign({}, INERT[id]) : null; };
   const cost = e => e.entry + e.travel;
   const shareTotal = size => { let t = 0; ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128'].forEach((f, i) => { const cnt = i === 0 ? 1 : Math.pow(2, i - 1); if (Math.pow(2, i) <= size) t += PURSE_SPLIT[f] * cnt; }); return t; };
-  const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (PURSE_SPLIT[fin] || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
+  const prizeFor = (e, fin) => { const sz = e.kind === 'groupko' ? e.size / 2 : e.size; return Math.round(e.purse * (((e.split && e.split[fin] != null) ? e.split[fin] : PURSE_SPLIT[fin]) || 0) / Math.max(1, shareTotal(sz)) / 5) * 5; };
   const pointsFor = (e, fin) => Math.round(e.pts * (PTS_SPLIT[fin] || 0));
 
   // ---------------------------------------------------------------------------------------------
@@ -116,6 +116,15 @@
      every event marked s4 is hidden and s4at offsets are ignored. */
   let S4 = false; try { S4 = !!((typeof window !== 'undefined' && window.TOPS_S4FLAG) || (typeof process !== 'undefined' && process.env && process.env.TOPS_S4 === '1')); } catch (e) {}
   const setS4 = v => { S4 = !!v; return S4; };
+  /* SPONSOR RETAINERS (doc 153, Hayden 10 Dec): a signed sponsor pays a weekly retainer for each career week you PLAY. Off by default (?spret=1, S4 only).
+     Paid inside finish() as the week advances: no collect button, no wall-clock accrual. Rest weeks and skip-to pay nothing (RET_IDLE_PAYS). The payer is the
+     sponsor signed when the event was booked (c.live.ret), so signing after booking never pays retroactively. Rate = the level of the event just played. */
+  const RET_WEEK = [0, 10, 40, 100, 250, 500, 500]; // Pub, Club, Opens, DPNZ, Trans-Tasman, Tour Card, Palace (NZD per played week)
+  const RET_IDLE_PAYS = false; const RET_NEEDS_WIN = true; /* paid only for an event where you won at least one match (ChatGPT, doc 153): losing round 1 on purpose pays no retainer */
+  let RET = false; try { RET = !!(typeof process !== 'undefined' && process.env && process.env.TOPS_SPRET === '1'); if (typeof window !== 'undefined' && typeof location !== 'undefined') { const q = new URLSearchParams(location.search).get('spret'); if (q === '1' || q === '0') localStorage.setItem('tops_spret', q); RET = RET || localStorage.getItem('tops_spret') === '1'; } } catch (e) {}
+  const setRet = v => { RET = !!v; return RET; };
+  const retOn = () => RET && S4;
+  function retainer(c) { const lv = c && c.level | 0, id = c && c.ret && c.ret.id || null; return { on: retOn(), id, level: lv, perWeek: retOn() && id ? RET_WEEK[lv] || 0 : 0, paidTotal: c && c.retTotal | 0, lastWeek: c && c.retWk | 0, lastAmount: c && c.retLast | 0 }; }
   // the Q-School finish that wins a Tour Card: a semi-final; S4 the last 16 of 128 (12.5%; the real Q-School is ~8-10% of entrants)
   const CARD_FINS = ['W', 'F', 'SF'], CARD_FINS_S4 = ['W', 'F', 'SF', 'QF', 'L16'];
   const cardWon = fin => (S4 ? CARD_FINS_S4 : CARD_FINS).includes(fin);
@@ -165,7 +174,7 @@
     if (c.bank < pay) return { ok: false, why: 'Not enough in the tour budget' };
     c.bank -= pay; c.booked = id; if (funded) c.wfundUsed = c.wfund; if (e.id === 'qschool' && c.qsOffer && pay === 0) { c.qsUsed = (c.qsUsed || 0) + 1; c.qsOffer = false; } // the package pays this edition's trip once, straight to the travel, never into the bank
     const rounds = e.kind === 'groupko' ? ['G'].concat(roundsFor(e.size / 2)) : roundsFor(e.size);
-    c.live = { id, round: 0, rounds, lost: false, results: [], paid: pay }; if (funded) c.live.funded = 1;
+    c.live = { id, round: 0, rounds, lost: false, results: [], paid: pay }; if (funded) c.live.funded = 1; if (retOn() && c.ret && c.ret.id) c.live.ret = String(c.ret.id); /* the sponsor you had when you booked is the one that pays */
     return { ok: true, live: c.live };
   }
   // the next opponent for the live event: static by level and round
@@ -212,9 +221,10 @@
     if (OOM_BY_MONEY[L.id]) c.oom[L.id] = (c.oom[L.id] || 0) + prize;
     if (e.card && cardWon(fin)) c.card = true;
     const rec = { week: c.week, id: e.id, n: e.n, level: e.level, fin, prize, pts, cost: lv.paid != null ? lv.paid : cost(e) }; if (lv.funded) rec.funded = 1; if (e.every >= 52) rec.ed = edition(e, c.week);
+    if (retOn() && lv.ret && (c.week | 0) > (c.retWk | 0)) { const r = (!RET_NEEDS_WIN || (lv.results || []).some(x => x && x.won)) ? (RET_WEEK[e.level] || 0) : 0; if (r > 0) { c.bank += r; c.retTotal = (c.retTotal | 0) + r; c.retLast = r; rec.ret = r; rec.retBy = lv.ret; } c.retWk = c.week | 0; } /* one credit per played week; replay-proof by retWk */
     c.history.push(rec); c.live = null; c.booked = null; c.week++;
     const up = checkUp(c, e, fin);
-    return Object.assign({ done: true, fin, finName: FIN_NAME[fin], prize, pts }, up ? { up } : {});
+    return Object.assign({ done: true, fin, finName: FIN_NAME[fin], prize, pts }, rec.ret ? { ret: rec.ret, retBy: rec.retBy } : {}, up ? { up } : {});
   }
   // how you move up: a points threshold (with a minimum number of events), or a jump event won, or a route to the Palace
   function checkUp(c, e, fin) {
@@ -393,6 +403,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
+  const API = { RET_WEEK, RET_IDLE_PAYS, RET_NEEDS_WIN, setRet, retOn, retainer, FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);
