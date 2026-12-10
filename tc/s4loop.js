@@ -205,7 +205,7 @@
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
         <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
-        <div class="s4d-prize"><span class="s4d-wf"><img alt="" src="s3/town/art/home/s4char/B_waist.webp"></span><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
+        <div class="s4d-prize"><span class="s4d-wf"><img alt="" src="s3/town/art/home/s4char/${won ? 'B_pump' : 'B_waist'}.webp"></span><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
         <div class="s4d-chips" hidden>
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
           <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
@@ -278,6 +278,16 @@
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
         if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
+        { const F = window.TOPS_S4FEED; if (F && tn) { let fx = null, pn = null; try { const c = typeof career === 'function' ? career() : null; fx = F.fixtures(c); pn = F.pins(c); } catch (e) {}
+          const money = n => '$' + Number(n || 0).toLocaleString('en-NZ'), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+          let card = hh.querySelector('.s4sc-fx'); const ev = fx && fx.show ? (fx.live || (fx.board || []).find(x => x.id === fx.recommended) || (fx.board || [])[0]) : null;
+          const key = ev ? [ev.id, ev.opponent && ev.opponent.name, ev.opponent && ev.opponent.roundName].join('|') : 'q';
+          if (!card || card.dataset.k !== key) { if (card) card.remove(); card = document.createElement('div'); card.className = 's4sc-fx'; card.dataset.k = key;
+            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small></div><div class="r"><span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span></div>'; }
+            else card.innerHTML = '<p>This week</p><b>' + esc((fx && fx.text) || 'Quiet week') + '</b>';
+            const ch = hh.querySelector('.s4sc-ch'); (ch || tn).after(card); }
+          if (pn) { const tg = hh.querySelector('.s4hh-trp .tg'); if (tg && pn.trophy && !pn.trophy.promo) { const t = String(pn.trophy.name || '').slice(0, 22); if (tg.textContent !== t) tg.textContent = t; }
+            const bt = hh.querySelector('.s4hh-bench .tg'); if (bt && pn.darts) { const d = String(pn.darts.brand || (pn.darts.name || '').split(' ')[0] || 'Setup').slice(0, 12); const bm = hh.querySelector('.s4hh-bench'); if (bm && pn.darts.name) bm.setAttribute('aria-label', 'Setup bench: ' + pn.darts.name + (pn.darts.grams ? ' ' + pn.darts.grams + 'g' : '')); if (bt.textContent !== d) bt.textContent = d; } } } }
       } catch (e) {}
     };
     setInterval(fix, 600);

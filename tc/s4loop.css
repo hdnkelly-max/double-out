@@ -427,7 +427,7 @@ html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{filter:blur(.35px) brightnes
 html.s4scene #s4deb .s4d-wf{width:150px;height:150px;-webkit-mask-image:linear-gradient(#000 62%,transparent 100%);mask-image:linear-gradient(#000 62%,transparent 100%)}
 html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.84) saturate(.82) sepia(.08) hue-rotate(-5deg) contrast(1.05)}
 html.s4scene #s4deb .s4d-hero>svg{max-width:90%;margin-left:auto;margin-right:auto}
-@media (max-height:700px){html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:60%;height:38%;bottom:12%}html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:60%;bottom:calc(12% - 1.2cqh)}html.s4scene #s4deb .s4d-wf{width:104px;height:100px}}
+@media (max-height:700px){html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:60%;height:46%;bottom:11%}html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:60%;bottom:calc(12% - 1.2cqh)}html.s4scene #s4deb .s4d-wf{width:104px;height:100px}}
 
 /* round 9: bench as a workbench (scene flag): the painted shed plate behind the dart, the four parts as tools on the bench */
 #s4bench .s4b-tabs .tl{display:none}
@@ -448,3 +448,27 @@ html.s4scene #s4bench .s4b-show{display:none}
 html.s4scene #s4bench .s4b-dart{background-position:6% 62%}
 @media (min-height:760px){html.s4scene #s4bench .s4b-dart{min-height:330px;padding-top:56px;background-size:340% auto;background-position:4% 66%}html.s4scene #s4bench .s4b-sp{margin-top:auto}}
 html.s4scene #s4bench .s4b-dart{display:flex;flex-direction:column}
+
+/* hub dock: room sits above the nav, fixture card below it (scene hub only) */
+html.s4scene #rbApp .s4hh-room{height:calc(100dvh - 109px - 95px - 84px);min-height:340px}
+html.s4scene #rbApp .s4hh-tn{display:none}
+html.s4scene #rbApp .s4sc-fx{margin:8px 16px 0;padding:10px 16px;min-height:68px;box-sizing:border-box;background:var(--tk-surface);border:1px solid var(--tk-divider);border-radius:var(--tk-r);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--tk-text)}
+html.s4scene #rbApp .s4sc-fx .l{display:grid;gap:2px;min-width:0}
+html.s4scene #rbApp .s4sc-fx p{margin:0;font:600 11px/1 var(--tk-font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--tk-muted)}
+html.s4scene #rbApp .s4sc-fx .l>b{font:400 22px/1.05 var(--tk-font-display);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.s4scene #rbApp .s4sc-fx .l small{font:500 13px/1.25 var(--tk-font-body);color:var(--tk-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.s4scene #rbApp .s4sc-fx .r{display:flex;gap:16px;flex:none}
+html.s4scene #rbApp .s4sc-fx .r span{display:grid;gap:2px;text-align:right}
+html.s4scene #rbApp .s4sc-fx .r small{font:600 11px/1 var(--tk-font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--tk-muted)}
+html.s4scene #rbApp .s4sc-fx .r b{font:400 24px/1 var(--tk-font-display);color:var(--tk-green)}
+html.s4scene #rbApp .s4sc-fx:not(:has(.l)){}
+html.s4scene #rbApp .s4sc-ch{top:8px;bottom:auto;z-index:6;pointer-events:none}
+html.s4scene #rbApp .s4sc-ch>p{display:none}
+/* bench pin: label sits to the left so the equipped darts never run into the figure */
+html.s4scene #rbApp .s4hh-bench .tg{left:auto;right:40px;text-align:right}
+@media (max-height:700px){html.s4scene #rbApp .s4hh-bench .tg{left:40px;right:auto;text-align:left}}
+@media (max-width:380px){html.s4scene #rbApp .s4sc-fx{padding:10px 12px;gap:8px}html.s4scene #rbApp .s4sc-fx .l>b{font-size:19px}html.s4scene #rbApp .s4sc-fx .r{gap:10px}html.s4scene #rbApp .s4sc-fx .r b{font-size:21px}}
+/* fist-pump waist crop (Director doc 29): smaller so the pose reads, toned to the room */
+html.s4scene #s4deb .s4d-wf{width:132px;height:176px}
+html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.78) saturate(.7) sepia(.1) hue-rotate(-8deg) contrast(1.06)}
+@media (max-height:700px){html.s4scene #s4deb .s4d-wf{width:96px;height:128px}}
