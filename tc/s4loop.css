@@ -481,3 +481,6 @@ html.s4scene #rbApp .s4sc-xp .t span{font:600 12px/1 var(--tk-font-label);color:
 html.s4scene #rbApp .s4sc-xp small{font:600 12px/1.2 var(--tk-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.s4scene #rbApp .s4sc-ch{top:62px}
 @media (max-height:700px){html.s4scene #rbApp .s4sc-ch{display:none}}
+#s4deb .s4d-pz .s4d-rt{display:block;font:600 14px/1.2 var(--tk-font-label);letter-spacing:.06em;text-transform:uppercase;color:var(--tk-green);font-style:normal;margin-top:4px}
+html.s4scene #rbApp .s4sc-fx .l em{font:600 11px/1.2 var(--tk-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-green);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.s4scene #rbApp .s4hh.s4rt .s4hh-room{height:calc(100dvh - 109px - 95px - 100px);min-height:316px}
