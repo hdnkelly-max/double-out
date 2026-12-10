@@ -393,3 +393,14 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
 #s4bench .s4b-fx{display:none}
 @media (max-height:700px){#s4bench .s4b-show li{min-height:30px}#s4bench .s4b-show li small{display:none}#s4bench .s4b-t{height:88px}#s4bench .s4b-t b{font-size:12px}}
 @media (max-height:700px){#s4bench .s4b-sp button small{display:none}#s4bench .s4b-sp button{min-height:34px}#s4bench .s4b-tabs button{padding-block:2px}}
+
+/* round 9: character reacts next to the prize */
+#s4deb .s4d-prize{flex-direction:row;justify-content:center;align-items:flex-end;gap:14px}
+#s4deb .s4d-pz{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:8px}
+#s4deb .s4d-me{display:block;width:104px;height:128px;flex:none;overflow:hidden}
+#s4deb .s4d-me img,#s4deb .s4d-me svg{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+@media (max-height:700px){#s4deb .s4d-me{width:70px;height:84px}}
+#s4deb .s4d-me{border:0;background:none;-webkit-mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%)}
+#s4deb .s4d-me img{border:0;background:none;outline:0;filter:none}
+#s4deb .s4d-me{width:132px;height:132px}
+@media (max-height:700px){#s4deb .s4d-me{width:84px;height:84px}}
