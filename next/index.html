@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796916031875";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796919206226";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -12665,10 +12665,13 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
   else{/* v1.74: static '501 501' monitor removed (it never updated). A water glass on the high table instead. */const gl=new T.Mesh(new T.CylinderGeometry(.034,.029,.13,16,1,true),new T.MeshStandardMaterial({color:0xcfe6f2,transparent:true,opacity:.35,roughness:.05,side:T.DoubleSide}));gl.position.set(1.1,1.1,OCHE_Z+.32);venue.add(gl);const wt=new T.Mesh(new T.CylinderGeometry(.031,.028,.09,16),new T.MeshStandardMaterial({color:0x9fc4d8,transparent:true,opacity:.28,roughness:0}));wt.position.set(1.1,1.08,OCHE_Z+.32);venue.add(wt);}
   const rim=addLight(new T.PointLight(warm?0xffc98a:0xcfe0ff,warm?.55:.4,4));rim.position.set(1.0,2.2,OCHE_Z+.5);}
  /* VLIT (11 Dec, Director doc 30 and doc 27, Engine doc 156 weakness 2): one light recipe per venue tier, behind ?vlit=1 (off by default). Colour ladder warm and dark at the pub, cooler and brighter every step, saturated colour only at Tour and Palace; each tier gets a rim light on the thrower from behind and a two-blob contact shadow baked as a texture (no shadow map, no per-frame cost). Applied after the venue builds, inside the lights group, so a venue rebuild clears it. Scene lights keep their existing intensities, scaled by k. */
-const VLIT_TBL=[{key:[1,.72,.45],fill:[.45,.62,.66],rim:[.91,.63,.29],rimI:.5,k:.9,tone:1.0},{key:[1,.80,.58],fill:[.55,.68,.72],rim:[.95,.72,.4],rimI:.42,k:.97,tone:1.0},{key:[1,.86,.7],fill:[.7,.62,.8],rim:[.9,.45,.65],rimI:.4,k:1.02,tone:1.0},{key:[1,.92,.82],fill:[.6,.6,.9],rim:[.5,.6,1],rimI:.42,k:1.06,tone:1.0},{key:[.98,.95,.9],fill:[.55,.8,.6],rim:[.3,.9,.5],rimI:.45,k:1.1,tone:1.0},{key:[.97,.975,1],fill:[.8,.85,1],rim:[.85,.9,1],rimI:.4,k:1.14,tone:1.0},{key:[.95,.96,1],fill:[.9,.6,.85],rim:[1,.8,.4],rimI:.5,k:1.18,tone:1.0}];
+const VLIT_TBL=[{key:[1,.72,.45],fill:[.45,.62,.66],rim:[.95,.62,.28],rimI:.34,rp:[1.1,2.3,.8],k:.9},{key:[1,.80,.58],fill:[.55,.68,.72],rim:[.95,.72,.4],rimI:.38,rp:[.2,3,1.8],k:.97},{key:[1,.86,.7],fill:[.7,.62,.8],rim:[.95,.4,.55],rimI:.48,rp:[-1.2,2.4,1],k:1.02},{key:[1,.92,.82],fill:[.6,.6,.9],rim:[.55,.6,1],rimI:.6,rp:[.8,3,.4],r2:{c:[.95,.35,.8],i:.4,p:[-1,2.8,.2]},k:1.06},{key:[.98,.95,.9],fill:[.55,.8,.6],rim:[.3,.95,.5],rimI:.62,rp:[1.2,2.4,.6],r2:{c:[1,.75,.3],i:.55,p:[-1.2,2.4,.6]},k:1.1},{key:[.97,.975,1],fill:[.8,.85,1],rim:[.85,.92,1],rimI:.6,rp:[0,3.2,1.2],r2:{c:[.8,.88,1],i:.3,p:[-1,2.2,.8]},k:1.14},{key:[.95,.96,1],fill:[.9,.6,.85],rim:[1,.78,.35],rimI:.95,rp:[1.3,2.6,.5],r2:{c:[.95,.35,.8],i:.7,p:[-1.3,2.6,.5]},k:1.18}];
 let vlitTex=null;function vlitBlob(){if(vlitTex)return vlitTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(18,8,4,1)');r.addColorStop(.55,'rgba(18,8,4,.55)');r.addColorStop(1,'rgba(18,8,4,0)');g.fillStyle=r;g.fillRect(0,0,64,64);vlitTex=new T.CanvasTexture(c);return vlitTex;}
-function vlitApply(t){try{const R=VLIT_TBL[Math.max(0,Math.min(6,t|0))];if(!R)return;const K=new T.Color().setRGB(R.key[0],R.key[1],R.key[2]),F=new T.Color().setRGB(R.fill[0],R.fill[1],R.fill[2]);lights.children.forEach(L=>{if(L.userData&&L.userData.vlit)return;if(L.isSpotLight||L.isPointLight){L.color.copy(K);L.intensity*=R.k;}else if(L.isHemisphereLight){L.color.lerp(F,.45);L.intensity*=R.k;}else if(L.isAmbientLight){L.color.copy(K).lerp(new T.Color(1,1,1),.5);}L.userData=L.userData||{};L.userData.vlit=1;});const rim=new T.DirectionalLight(new T.Color().setRGB(R.rim[0],R.rim[1],R.rim[2]),R.rimI);rim.position.set(.9,2.6,OCHE_Z+2.4);const rt=new T.Object3D();rt.position.set(.1,1.1,OCHE_Z);lights.add(rt);rim.target=rt;rim.userData={vlit:1};lights.add(rim);const mk=(w,h,op,dx,dz)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:vlitBlob(),transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(.1+dx,.004,OCHE_Z+dz);m.renderOrder=2;m.userData={vlit:1};lights.add(m);return m;};mk(.62,.24,.65,0,.02);mk(.95,.5,.3,.06,.09);window.TOPS_VLIT_LAST={tier:t|0,key:K.getHex(),rim:rim.color.getHex(),blobs:2};}catch(e){}}
-window.TOPS_VLIT=window.TOPS_VLIT!=null?window.TOPS_VLIT:/[?&]vlit=1(&|#|$)/.test(location.search);let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=window.TOPS_HAIRHC_K!=null?window.TOPS_HAIRHC_K:0.6;if(window.TOPS_V2HAIRHC)TOPS_V2HAIRHC.value.x=1-(1-K)*Math.max(0,Math.min(1,(t-2)/3));}/* Ray's silver: valleys scaled to K in the Arena (tier 5), easing in from tier 2 */motes.length=0;sparks.forEach(s=>{if(s!==pyroLight)scene.remove(s);});sparks.length=0;if(pyroLight){scene.remove(pyroLight);pyroLight=null;}if(t>=3){pyroLight=new T.PointLight(0xffb040,0,6);scene.add(pyroLight);}buildVenueInner(t);ocheKit(t);lkRelight(t);if(window.TOPS_VLIT)vlitApply(t);if(window.TOPS_BOARD)try{TOPS_BOARD(t,{boardTex,surround,boardTexture,surroundTex,R,ORDER});}catch(e){console.warn('TOPS_BOARD',e);}try{sideDress(t);}catch(e){console.warn('sideDress',e);}if(window.TOPS_S3FLAG)try{s3Plates(t);}catch(e){console.warn('s3 plates',e);}}
+let vlitBl=[],vlitRaf=0;function vlitLoop(){vlitFollow();vlitRaf=requestAnimationFrame(vlitLoop);}function vlitFollow(){try{const F=fpFig||me;if(!vlitBl.length||!F)return;const p=F.position,vis=!!F.visible;vlitBl.forEach(m=>{const o=m.userData.o;m.visible=vis;m.position.x=p.x+o[0];m.position.z=p.z+o[1];});}catch(e){window.TOPS_VLIT_ERR=String(e)}}
+function vlitApply(t){try{const R=VLIT_TBL[Math.max(0,Math.min(6,t|0))];if(!R)return;const K=new T.Color().setRGB(R.key[0],R.key[1],R.key[2]),F=new T.Color().setRGB(R.fill[0],R.fill[1],R.fill[2]);lights.children.forEach(L=>{if(L.userData&&L.userData.vlit)return;if(L.isSpotLight||L.isPointLight){L.color.copy(K);L.intensity*=R.k;}else if(L.isHemisphereLight){L.color.lerp(F,.45);L.intensity*=R.k;}else if(L.isAmbientLight){L.color.copy(K).lerp(new T.Color(1,1,1),.5);}L.userData=L.userData||{};L.userData.vlit=1;});const rt=new T.Object3D();rt.position.set(.1,1.1,OCHE_Z);lights.add(rt);const mkRim=(c,I,pp)=>{const L=new T.DirectionalLight(new T.Color().setRGB(c[0],c[1],c[2]),I);L.position.set(.1+pp[0],pp[1],OCHE_Z+pp[2]);L.target=rt;L.userData={vlit:1,rim:1};lights.add(L);return L;};/* plate-matched rims (Engine 11 Dec, ChatGPT): direction and colour follow each room's dominant visible light; strength climbs from the pub (subtle) to the Palace (strongest); stage tiers get a second rim from the other side, as stage lights do */const rim=mkRim(R.rim,R.rimI,R.rp);if(R.r2)mkRim(R.r2.c,R.r2.i,R.r2.p);const mk=(w,h,op,dx,dz)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:vlitBlob(),transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(.1+dx,.004,OCHE_Z+dz);m.renderOrder=2;m.userData={vlit:1};lights.add(m);return m;};if(!vlitRaf)vlitLoop();vlitBl=[mk(.62,.24,.65,0,.02),mk(.95,.5,.3,.06,.09),mk(.34,.16,.8,0,0)];vlitBl[0].userData.o=[0,.02];vlitBl[1].userData.o=[.06,.09];vlitBl[2].userData.o=[0,0];window.TOPS_VLIT_LAST={tier:t|0,key:K.getHex(),rim:rim.color.getHex(),blobs:3};}catch(e){}}
+window.TOPS_VLIT=window.TOPS_VLIT!=null?window.TOPS_VLIT:/[?&]vlit=1(&|#|$)/.test(location.search);/* VLIT frame meter (?vlitfps=1, needs ?vlit=1 or not: it only reads frame times): a small readout of average and 95th percentile frame time over the last 120 frames, for the iPhone check without a Mac. Reads only; never touches the render. */
+try{if(/[?&]vlitfps=1/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;font:11px/1.3 monospace;color:#9f9;background:rgba(0,0,0,.6);padding:2px 5px;pointer-events:none';d.textContent='frames...';const add=()=>document.body.appendChild(d);if(document.body)add();else document.addEventListener('DOMContentLoaded',add);const q=[];let last=0;const tick=n=>{if(last){q.push(n-last);if(q.length>120)q.shift();if(q.length>=30&&((n|0)%500)<20){const a=q.slice().sort((x,y)=>x-y);d.textContent='avg '+(q.reduce((x,y)=>x+y,0)/q.length).toFixed(1)+' ms  p95 '+a[Math.floor(a.length*.95)].toFixed(1)+' ms  '+(window.TOPS_VLIT?'vlit on':'vlit off');}}last=n;requestAnimationFrame(tick);};requestAnimationFrame(tick);}}catch(e){}
+let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=window.TOPS_HAIRHC_K!=null?window.TOPS_HAIRHC_K:0.6;if(window.TOPS_V2HAIRHC)TOPS_V2HAIRHC.value.x=1-(1-K)*Math.max(0,Math.min(1,(t-2)/3));}/* Ray's silver: valleys scaled to K in the Arena (tier 5), easing in from tier 2 */motes.length=0;sparks.forEach(s=>{if(s!==pyroLight)scene.remove(s);});sparks.length=0;if(pyroLight){scene.remove(pyroLight);pyroLight=null;}if(t>=3){pyroLight=new T.PointLight(0xffb040,0,6);scene.add(pyroLight);}buildVenueInner(t);ocheKit(t);lkRelight(t);if(window.TOPS_VLIT)vlitApply(t);if(window.TOPS_BOARD)try{TOPS_BOARD(t,{boardTex,surround,boardTexture,surroundTex,R,ORDER});}catch(e){console.warn('TOPS_BOARD',e);}try{sideDress(t);}catch(e){console.warn('sideDress',e);}if(window.TOPS_S3FLAG)try{s3Plates(t);}catch(e){console.warn('s3 plates',e);}}
  /* ===== S3 venue plates (Hayden 19 Nov): a painted plate per level drawn INSIDE the 3D scene as the back wall (a backdrop fixed to the
     camera, drawn first, nothing else changes), so the game canvas stays opaque (one layer for the phone to composite). The 3D room is
     hidden while a plate is up; the board, its surround, the figures, darts and lights stay. Walk-on plate for every view except the
@@ -15942,7 +15945,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.68';
+window.TOPS_VER='6.69';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -32590,6 +32593,9 @@ html.s4scene #s4deb .s4d-hero>svg{max-width:82%}
 @media (max-height:700px){html.s4scene #s4deb .s4d-hero>svg{max-width:88%}html.s4scene #s4deb .s4d-hero>.s4d-in+svg{max-height:226px}}
 html.s4scene #s4deb .s4d-lg{bottom:-12px}
 @media (max-height:700px){html.s4scene #s4deb.s4lost .s4d-prize{margin-top:10px}}
+/* venue on the hub (doc 155): fixture card shows the venue plate for the player's level; retainer line carries the sponsor logo when one exists */
+html.s4scene #rbApp .s4sc-fx .l{flex:1}
+html.s4scene #rbApp .s4sc-fx .l em img{width:16px;height:16px;object-fit:contain;border-radius:3px;vertical-align:-3px;margin-right:6px}
 </style>
 <script>/* TOPS S4 · THE LOOP SLICE (proof, flag ?bench=1 or localStorage tops_bench=1). Hayden 10 Dec: the in-between should feel like playing.
    1. SETUP BENCH: barrel, shaft, flight, point from what you own; the three readouts are the REAL throwParams() for the setup on screen (it is
@@ -32883,7 +32889,7 @@ html.s4scene #s4deb .s4d-lg{bottom:-12px}
           hh.classList.toggle('s4rt', !!retInfo()); let card = hh.querySelector('.s4sc-fx'); const ev = fx && fx.show ? (fx.live || (fx.board || []).find(x => x.id === fx.recommended) || (fx.board || [])[0]) : null;
           const key = (ev ? [ev.id, ev.opponent && ev.opponent.name, ev.opponent && ev.opponent.roundName].join('|') : 'q') + '|' + (retInfo() ? retInfo().perWeek : 0);
           if (!card || card.dataset.k !== key) { if (card) card.remove(); card = document.createElement('div'); card.className = 's4sc-fx'; card.dataset.k = key;
-            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small>' + (retInfo() ? '<em>Retainer ' + money(retInfo().perWeek) + ' with a match win</em>' : '') + '</div><div class="r">' + '<span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span>' + '</div>'; }
+            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small>' + (retInfo() ? '<em><img alt="" src="s3/sponsors/' + retInfo().id + '.webp" onerror="this.remove()">Retainer ' + money(retInfo().perWeek) + ' on a win</em>' : '') + '</div><div class="r">' + '<span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span>' + '</div>'; }
             else card.innerHTML = '<p>This week</p><b>' + esc((fx && fx.text) || 'Quiet week') + '</b>';
             const ch = hh.querySelector('.s4sc-ch'); (ch || tn).after(card); }
           if (pn) { const tg = hh.querySelector('.s4hh-trp .tg'); if (tg && pn.trophy && !pn.trophy.promo) { const t = String(pn.trophy.name || '').slice(0, 22); if (tg.textContent !== t) tg.textContent = t; }
@@ -33230,6 +33236,52 @@ html.s4scene #s4mom .s4m-med.v5 .tx span{font:500 13px/1.25 var(--tk-font-body);
   const cpy = () => { try { copy(document.body); } catch (e) {} };
   try { new MutationObserver(() => { clearTimeout(window.__s4uiC); window.__s4uiC = setTimeout(cpy, 150); }).observe(document.body || root, { childList: true, subtree: true }); } catch (e) {}
   try { new MutationObserver(() => { clearTimeout(window.__s4uiT); window.__s4uiT = setTimeout(run, 120); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+</script>
+<style>/* TOPS S4 · PLAY SCREEN RESTYLE (flag ?play=1, localStorage tops_play=1, ?play=0 clears). Doc 153 + ChatGPT play-screen review (7.4, five P1s).
+   CSS only. The board, the thrower scene, aim, hold-to-throw and throwParams are not touched: no size, position or pointer rule on #scene,
+   #pullArea or #pullPad. Scoped under html.s4play so flag off changes nothing. Tokens come from s4tok.css. */
+html.s4play #hud .top .wm,html.s4play #hud .top .wm-img{display:none!important}
+html.s4play #hud .top{background:var(--tk-canvas);border-bottom:1px solid var(--tk-divider)}
+html.s4play .s4m-ev{border-left:0;padding-left:14px;margin-left:0}
+html.s4play .s4m-ev b{font:400 18px/1 var(--tk-font-display);color:var(--tk-text)}
+html.s4play .s4m-ev span{font:600 11px/1.2 var(--tk-font-body);letter-spacing:.02em;color:var(--tk-sub)}
+html.s4play #hud .top .ghost.menu{background:transparent;border-color:var(--tk-divider);border-radius:var(--tk-r)}
+/* scoreboard: neutral surface, hairline rows, no vertical rules, one red active row */
+html.s4play #s4bug{--bg:var(--tk-surface);--mut:var(--tk-muted);--line:var(--tk-divider);--ink:var(--tk-text);--dim:var(--tk-sub);--cell:transparent;--acc:var(--tk-red);--accS:var(--tk-red);--accI:var(--tk-text);--acc2:var(--tk-red);box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+html.s4play #s4bug .bg{background:var(--tk-surface)}
+html.s4play #s4bug .bhdr .bt{font:600 11px/1 var(--tk-font-label);letter-spacing:.08em;color:var(--tk-muted)}
+html.s4play #s4bug .bhdr .bt b{color:var(--tk-text)}
+html.s4play #s4bug .bhdr .bc{font:600 10px/1 var(--tk-font-label);letter-spacing:.06em;color:var(--tk-muted)}
+html.s4play #s4bug .bn,html.s4play #s4bug .bsc{border-left:0}
+html.s4play #s4bug .bn{font:400 26px/1 var(--tk-font-label);font-weight:600;color:var(--tk-sub)}
+html.s4play #s4bug .bsc{font:600 40px/1 var(--tk-font-label);letter-spacing:0;background:transparent;color:var(--tk-sub)}
+html.s4play #s4bug .brow.on .bsc{background:var(--tk-red);color:var(--tk-text)}
+html.s4play #s4bug .brow.on .bnm b{color:var(--tk-text)}
+html.s4play #s4bug .brow:not(.on) .bnm b{color:var(--tk-sub)}
+html.s4play #s4bug .bnm small{font:500 11px/1.15 var(--tk-font-body);color:var(--tk-muted)}
+html.s4play #s4bug .bhr{color:var(--tk-sub)}
+html.s4play #s4bug .brow.on .bmk i{border-left-color:var(--tk-red)}
+/* instruction strip: sentence case, quieter second line */
+html.s4play #s4bug .bft{border-top:1px solid var(--tk-divider);background:var(--tk-canvas)}
+html.s4play #s4bug .bft .bwho{font:600 14px/1.1 var(--tk-font-body);letter-spacing:0;text-transform:none;color:var(--tk-text)}
+html.s4play #s4bug .bft .bwho small{font:500 11px/1.1 var(--tk-font-body);letter-spacing:0;text-transform:none;color:var(--tk-muted)}
+html.s4play #s4bug .bft.pr{background:var(--tk-red)}
+html.s4play #s4bug .bft.pr .bwho,html.s4play #s4bug .bft.pr .bwho small{color:var(--tk-text)}
+/* aim hint: one line, no illustration */
+html.s4play #s4Ft .pk{padding:6px 12px;min-height:0;border-radius:var(--tk-r);background:rgba(16,17,20,.82);border:1px solid var(--tk-divider)}
+html.s4play #s4Ft .pk .ic{display:none}
+html.s4play #s4Ft .pk b{font:600 13px/1.15 var(--tk-font-body);color:var(--tk-text)}
+html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--tk-sub)}
+</style>
+<script>/* TOPS S4 · PLAY SCREEN RESTYLE flag (?play=1, tops_play=1, ?play=0 clears). Adds html.s4play only; all the work is in s4play.css. */
+(function () {
+  try {
+    let on = /[?&]play=1/.test(location.search) || localStorage.getItem('tops_play') === '1';
+    if (/[?&]play=1/.test(location.search)) localStorage.setItem('tops_play', '1');
+    if (/[?&]play=0/.test(location.search)) { localStorage.removeItem('tops_play'); on = false; }
+    if (on) document.documentElement.classList.add('s4play');
+  } catch (e) {}
 })();
 </script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
