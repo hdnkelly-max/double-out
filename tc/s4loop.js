@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   let on = false; try { on = /[?&]bench=1/.test(location.search) || localStorage.getItem('tops_bench') === '1'; if (/[?&]bench=1/.test(location.search)) localStorage.setItem('tops_bench', '1'); if (/[?&]bench=0/.test(location.search)) { localStorage.removeItem('tops_bench'); on = false; } } catch (e) {}
-  if (!on) return;
+  if (!on && !/[?&]scene=1/.test(location.search)) { try { if (localStorage.getItem('tops_scene') !== '1') return; } catch (e) { return; } }
   window.TOPS_BENCH = 1;
   const GRIP_MAX = 0.04;
   const gripOf = () => { const g = (save && save.grip) || {}; return { pos: Math.max(0, Math.min(1, g.pos == null ? .5 : g.pos)), spread: g.spread || 'mid' }; };
@@ -75,10 +75,10 @@
       <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
         ${arcSvg(g.pos)}<p class="s4b-gl"><b>Grip</b> ${gl}</p>
         <div class="s4b-sp" role="group" aria-label="Finger spread">${[['tight', 'Tight'], ['mid', 'Standard'], ['open', 'Open']].map(([k, n]) => `<button type="button" data-sp="${k}" aria-pressed="${g.spread === k}">${n}</button>`).join('')}</div></section>
-      ${last ? `<section class="s4b-last"><b>Your last 3</b>${last.map(d => `<span><em>${esc(d.l)}</em>${d.tm ? Math.round(Math.abs(d.tm)) + ' ms' : ''}</span>`).join('')}<small>${last.reduce((a, d) => a + (d.v || 0), 0)} scored</small></section>` : ''}
       <section class="s4b-rd" aria-label="Readout">${rows.map(([n, k, u, lg, dp, why]) => { const fx = (R[k][1] - R[k][0]) < .05; return `<div class="s4b-r${fx ? ' fx' : ''}"><span>${n}</span><div class="s4b-b"><i style="width:${fx ? 50 : Math.max(4, bar(p[k], R[k], lg))}%"></i></div><b>${p[k].toFixed(dp)} ${u}</b>${fx ? '<span class="note">fixed</span>' : arrow(p[k] - base[k], lg)}<em>${fx ? why : ''}</em></div>`; }).join('')}<small>Tremor ${p.tr.toFixed(1)} mm · your level ${Math.round(p.L * 100)}%. Drift and spread get smaller as you improve.</small></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
       <div class="s4b-row">${cards}</div>
+      ${last ? `<section class="s4b-last"><b>Your last 3</b>${last.map(d => `<span><em>${esc(d.l)}</em>${d.tm ? Math.round(Math.abs(d.tm)) + ' ms' : ''}</span>`).join('')}<small>${last.reduce((a, d) => a + (d.v || 0), 0)} scored</small></section>` : ''}
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
     root.querySelector('#s4bX').onclick = close;
@@ -126,6 +126,21 @@
 
 
   /* ================= 2. POST-MATCH DEBRIEF (same flag). Reads the match the game already finished; changes nothing. ================= */
+
+  /* scatter + insight from the engine's own S.log (x,y in mm from the bull, hit label, score, scoreBefore). Nothing recorded here, nothing invented. */
+  function myDarts(p0) { try { return (S.log || []).filter(r => r.player === p0.name && isFinite(r.x) && isFinite(r.y)); } catch (e) { return []; } }
+  function scatterSvg(ds, hi) {
+    const R = 170, wires = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 9) * Math.PI / 180; wires.push(`<line x1="${(15.9 * Math.sin(a)).toFixed(1)}" y1="${(-15.9 * Math.cos(a)).toFixed(1)}" x2="${(R * Math.sin(a)).toFixed(1)}" y2="${(-R * Math.cos(a)).toFixed(1)}"/>`); }
+    const dots = ds.map(r => { const miss = !(r.score > 0), on = hi && r.scoreBefore === hi * 2; const cx = Math.max(-205, Math.min(205, r.x)), cy = Math.max(-205, Math.min(205, r.y)); return miss ? `<circle class="m" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>` : `<circle class="h${on ? ' on' : ''}" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>`; }).join('');
+    return `<svg viewBox="-210 -210 420 420" role="img" aria-label="Where your darts landed"><circle r="170" class="bd"/><circle r="166" class="dr"/><circle r="103" class="tr"/><circle r="99" class="bd2"/><g class="wr">${wires.join('')}</g><circle r="15.9" class="ob"/><circle r="6.35" class="ib"/>${dots}</svg>`;
+  }
+  function insight(ds) {
+    const by = {}; ds.forEach(r => { const b = r.scoreBefore; if (b >= 2 && b <= 40 && b % 2 === 0) (by[b / 2] = by[b / 2] || []).push(r); });
+    let best = 0; Object.keys(by).forEach(k => { if (!best || by[k].length > by[best].length) best = +k; });
+    if (!best || by[best].length < 3) return null;
+    const a = by[best], hit = a.filter(r => r.score === r.scoreBefore && /^D/i.test(String(r.hit))).length, out = a.filter(r => Math.hypot(r.x, r.y) > 170).length;
+    return { d: best, n: a.length, hit, out, text: `${hit} of your ${a.length} darts at D${best} hit the double` + (out ? `, ${out} went outside the wire.` : '.') };
+  }
   const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
   const money0 = v => '$' + Math.round(v || 0);
   function debrief() {
@@ -143,7 +158,8 @@
       const av = a => { try { return avg(a).toFixed(1); } catch (e) { return '–'; } };
       const oppTripo = !!TRF[String(p1.name || '').toUpperCase()];
       const initials = String(p1.disp || p1.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Highest checkout', p0.hf || '–', p1.hf || '–'], ['Doubles hit', co(p0), co(p1)], ['Legs', p0.legs, p1.legs]];
+      const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Doubles hit', co(p0), co(p1)]];
+      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins);
       const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
@@ -154,16 +170,21 @@
         <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
           <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
           <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${esc(initials)}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
-        <div class="s4d-t">
-          <div class="s4d-tile"><small>Cash earned</small><b>${money0(S.earned)}</b></div>
-          <div class="s4d-tile"><small>${up ? 'Level up' : 'Level'}</small><div class="s4d-lv"><span class="s4d-badge${up ? ' up' : ''}">${aft ? aft.lv : 1}</span><div class="s4d-xb"><i style="width:${aft ? Math.min(100, aft.xp / C3.lvNeed(aft.lv) * 100) : 0}%"></i></div></div><small>${xp ? '+' + xp.xp + ' XP' : ''}</small></div>
+        <div class="s4d-mid">
+          <div class="s4d-bd">${scatterSvg(ds, ins ? ins.d : 0)}<p><i class="h"></i>Hit <i class="m"></i>Miss</p></div>
+          <div class="s4d-r">
+            <div class="s4d-tile"><small>Cash earned</small><b>${money0(S.earned)}</b></div>
+            <div class="s4d-tile"><small>${up ? 'Level up' : 'Level'}${xp ? ' · +' + xp.xp + ' XP' : ''}</small><div class="s4d-lv"><span class="s4d-badge${up ? ' up' : ''}">${aft ? aft.lv : 1}</span><div class="s4d-xb"><i style="width:${aft ? Math.min(100, aft.xp / C3.lvNeed(aft.lv) * 100) : 0}%"></i></div></div></div>
+          </div>
         </div>
+        ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
         ${top ? `<div class="s4d-form"><div><small>Form</small><b>${esc(top.n)}</b></div><div class="s4d-fb"><i style="width:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></i><u style="width:${Math.min(100, top.gain / top.size * 100)}%;left:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></u></div><span>${lit.length ? '+1 ' + esc(top.n) : '+' + Math.round(top.gain)}</span></div>` : ''}
         <div class="s4d-st">${rows.map(([n, a, b]) => `<div><b>${a}</b><span>${n}</span><b>${b}</b></div>`).join('')}</div>
       </div>
-      <div class="s4d-f"><button type="button" class="s4d-go" id="s4dGo">Continue</button>${nxt ? `<p>Next up: ${esc(nxt)}</p>` : ''}</div>`;
+      <div class="s4d-f"><div class="s4d-bt">${canDrill ? `<button type="button" class="s4d-pr" id="s4dPr">Practise D${ins.d}</button>` : ''}<button type="button" class="s4d-go" id="s4dGo">Next match</button></div>${nxt ? `<p>Next up: ${esc(nxt)}</p>` : ''}</div>`;
       document.body.appendChild(d);
       d.querySelector('#s4dGo').onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); };
+      const pr = d.querySelector('#s4dPr'); if (pr) pr.onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); let n = 0; const t = setInterval(() => { n++; try { if (!S || S.done) { clearInterval(t); startDrill('doubles'); } } catch (e) {} if (n > 25) clearInterval(t); }, 300); };
     } catch (e) {}
   }
   try {
@@ -171,6 +192,48 @@
     if (rs) new MutationObserver(() => { if (!rs.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(rs, { attributes: true, attributeFilter: ['hidden'] });
     else document.addEventListener('DOMContentLoaded', () => { const r2 = document.getElementById('result'); if (r2) new MutationObserver(() => { if (!r2.hidden) setTimeout(debrief, 50); else { const d = document.getElementById('s4deb'); if (d) d.remove(); } }).observe(r2, { attributes: true, attributeFilter: ['hidden'] }); });
   } catch (e) {}
+
+
+  /* ================= 3. SCENE AS MENU (hub test, flag ?scene=1): the room is the screen; objects are the buttons. ================= */
+  let SCN = false; try { SCN = /[?&]scene=1/.test(location.search) || localStorage.getItem('tops_scene') === '1'; if (/[?&]scene=1/.test(location.search)) localStorage.setItem('tops_scene', '1'); if (/[?&]scene=0/.test(location.search)) { localStorage.removeItem('tops_scene'); SCN = false; } } catch (e) {}
+  if (SCN) {
+    document.documentElement.classList.add('s4scene');
+    const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
+    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.682, .425], cards: [.60, .14], bench: [.352, .55] };
+    const snapNow = () => { try { const c = career(), v = C3.V3(), f = (save.st2 && save.st2.form) ? Object.keys(save.st2.form).reduce((t, k) => t + (save.st2.form[k] || 0), 0) : 0; return { bank: (c && c.bank) || 0, lv: v ? v.lv : 0, m: save.matches || 0, f: Math.round(f), t: Date.now() }; } catch (e) { return null; } };
+    const saveSnap = () => { try { const n = snapNow(); if (n) localStorage.setItem('tops_s4snap', JSON.stringify(n)); } catch (e) {} };
+    addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
+    window.TOPS_SNAPSAVE = saveSnap;
+    const changed = () => { try { const o = JSON.parse(localStorage.getItem('tops_s4snap') || 'null'), n = snapNow(); if (!o || !n) return null; const it = [];
+      if (n.bank !== o.bank) it.push([n.bank > o.bank ? 'Bank' : 'Bank', (n.bank > o.bank ? '+$' : '-$') + Math.abs(n.bank - o.bank), n.bank > o.bank ? 'up' : '']);
+      if (n.lv > o.lv) it.push(['Level', o.lv + ' to ' + n.lv, 'gd']); if (n.m > o.m) it.push(['Matches', '+' + (n.m - o.m), '']); if (n.f > o.f) it.push(['Form', '+' + (n.f - o.f), '']);
+      return it.length ? it.slice(0, 3) : null; } catch (e) { return null; } };
+    const fix = () => {
+      try {
+        const hh = document.querySelector('#rbApp .s4hh'); if (!hh) return;
+        const go = hh.querySelector('.s4hh-go'), board = hh.querySelector('.s4hh-board'), phone = hh.querySelector('.s4hh-phone'), stage = hh.querySelector('.s4hh-room.in .s4hh-stage');
+        const put = (m, k) => { if (m && PIN[k]) { m.style.left = (PIN[k][0] * 100) + '%'; m.style.top = (PIN[k][1] * 100) + '%'; m.dataset.ty = PIN[k][1]; } };
+        if (board && !board.dataset.sc) {
+          board.dataset.sc = '1';
+          if (go) { board.dataset.hh = go.dataset.hh; const b = go.querySelector('b'); const tg = board.querySelector('.tg'); if (tg && b) tg.textContent = b.textContent.replace(/\s*·.*/, ''); board.setAttribute('aria-label', b ? b.textContent : 'Play'); }
+          board.classList.add('s4sc-play'); put(board, 'board');
+        }
+        if (phone && !phone.dataset.sc) { phone.dataset.sc = '1'; const tg = phone.querySelector('.tg'); if (tg) tg.textContent = 'Circuit'; phone.setAttribute('aria-label', 'Circuit and phone'); put(phone, 'phone'); }
+        const sh = hh.querySelector('.s4hh-shelf'); if (sh && !sh.dataset.sc) { sh.dataset.sc = '1'; const tg = sh.querySelector('.tg'); if (tg) tg.textContent = 'Trophies'; put(sh, 'shelf'); }
+        const cr = hh.querySelector('.s4hh-cards'); if (cr && !cr.dataset.sc) { cr.dataset.sc = '1'; put(cr, 'cards'); }
+        if (stage && !stage.querySelector('.s4hh-bench')) {
+          const m = document.createElement('button'); m.type = 'button'; m.className = 's4hh-mk s4hh-bench'; m.dataset.hh = 'bench'; m.setAttribute('aria-label', 'Setup bench'); m.style.cssText = 'left:' + PIN.bench[0] * 100 + '%;top:' + PIN.bench[1] * 100 + '%;--gl:72px';
+          m.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + WRENCH + '</span><span class="tg" aria-hidden="true">Setup</span>';
+          stage.appendChild(m);
+        }
+        const tn = hh.querySelector('.s4hh-tn');
+        if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
+        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<small>Since your last visit</small><div>' + it.map(([k, v, c]) => `<span><em>${k}</em><b class="${c}">${v}</b></span>`).join('') + '</div>'; tn.after(d); } }
+      } catch (e) {}
+    };
+    setInterval(fix, 600);
+    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); } }, true);
+  }
 
   /* entry points: a Setup bench button on the hub, and window.TOPS_BENCH_OPEN() */
   function entry() {
