@@ -4,10 +4,10 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
 (async () => {
   const srv = http.createServer((q, s) => { const fp = path.join(dir, decodeURIComponent(q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0])); fs.readFile(fp, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': T[path.extname(fp)] || 'application/octet-stream' }); s.end(d); }); }); await new Promise(r => srv.listen(0, r)); const port = srv.address().port;
   const { chromium } = require('playwright'); let b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
-  const open = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const open = async (qs, vw, tt) => { const ctx = await b.newContext({ viewport: vw || { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} }); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     await p.goto(`http://127.0.0.1:${port}/index.html${qs}`, { timeout: 480000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 480000 }); await p.waitForTimeout(1000);
-    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 40; persist(); $('login').hidden = true; playNext(); });
+    await p.evaluate(tt => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = tt; persist(); $('login').hidden = true; playNext(); }, tt == null ? 40 : tt);
     await p.waitForFunction(() => typeof S !== 'undefined' && S && S.p && document.getElementById('pullPad'), null, { timeout: 120000 }); return { ctx, p, errs }; };
   const closeIntro = async p => { await p.waitForFunction(() => document.getElementById('s4Intro'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500); await p.evaluate(() => { const e = document.getElementById('s4Intro'); if (e) { window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); } }); await p.waitForFunction(() => !document.getElementById('s4Intro'), null, { timeout: 8000 }).catch(() => f.push('intro did not close')); await p.waitForFunction(() => S && !S.busy && S.bull !== undefined, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500); };
   // shared in-page helpers
@@ -15,9 +15,9 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     window.__down = (id, type) => __pad.dispatchEvent(new PointerEvent('pointerdown', { pointerId: id, pointerType: 'touch', bubbles: true, cancelable: true })); window.__up = id => __pad.dispatchEvent(new PointerEvent('pointerup', { pointerId: id, pointerType: 'touch', bubbles: true, cancelable: true })); window.__cancel = id => __pad.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true, cancelable: true }));
     window.__starts = 0; if (!window.__sp) { window.__sp = startPull; startPull = function () { const was = S && S.pulling; const r = window.__sp.apply(this, arguments); if (S && S.pulling && !was) window.__starts++; return r; }; }
     window.__reset = async () => { if (S.bull) { S.bull = null; S.cur = 0; startTurn(); await __w(300); } S.noPullUntil = 0; S.busy = false; if (S.pulling) cancelPull(); PADQ.off(); await __w(150); };`;
-  const run = async (qs) => { for (let a = 0; ; a++) { try { return await run1(qs); } catch (e) { if (a >= 8 || !/crashed|closed|context/.test(String(e.message))) throw e; console.log('renderer crashed (machine overloaded), retry ' + (a + 1)); try { await b.close(); } catch (x) {} b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }); } } };
-  const run1 = async (qs) => {
-    const { ctx, p, errs } = await open(qs); await closeIntro(p); await p.evaluate(H);
+  const run = async (qs, vw, tt) => { for (let a = 0; ; a++) { try { return await run1(qs, vw, tt); } catch (e) { if (a >= 8 || !/crashed|closed|context/.test(String(e.message))) throw e; console.log('renderer crashed (machine overloaded), retry ' + (a + 1)); try { await b.close(); } catch (x) {} b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }); } } };
+  const run1 = async (qs, vw, tt) => {
+    const { ctx, p, errs } = await open(qs, vw, tt); await closeIntro(p); await p.evaluate(H);
     const scen = on => p.evaluate(async (on) => { const o = {}; const w = __w, down = __down, up = __up, lab = __lab, pa = __pa;
       o.dflt = !!window.TOPS_PADTRUTH; window.TOPS_PADTRUTH = on; o.flag = !!window.TOPS_PADTRUTH; await __reset();
       // the box is loaded: every window is set and read in one synchronous turn, the pad tick is called by hand, waits poll for a condition
@@ -79,5 +79,30 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     if (r.midQ) f.push('off: queued in 600 ms window'); if (r.aiQ) f.push('off: AI turn queued');
     if (r.busy0 && r.busyLabel0 !== r.timing) f.push('off: busy label should be the timing as src ' + r.busyLabel0 + ' / ' + r.timing); if (/ptim/.test(r.busyCls0 + r.busyCls1)) f.push('off: ptim class present'); if (r.busy1 && r.busyLabel1 !== r.timing) f.push('off: stale timing should persist as src ' + r.busyLabel1);
     if (errs.length) f.push('off: page errors ' + errs.slice(0, 2)); await ctx.close(); }
+
+  // ---- C: label geometry, both save.totThrows cases, two phones: visible, in the viewport, not under another element, clear of the coach chip ----
+  const shotDir = process.env.PT_SHOTS || ''; if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
+  for (const vw of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) for (const tt of [0, 12]) {
+    const tag = `${vw.width}x${vw.height} totThrows=${tt}`; const g = await run('?s3=1&s4=1', vw, tt);
+    for (const state of ['getting', 'keep', 'timing']) {
+      const o = await g.p.evaluate(async (state) => { const w = ms => new Promise(r => setTimeout(r, ms)); await __reset(); window.TOPS_PADTRUTH = true; const lab = __lab, pa = __pa; const tick = () => feelPadTick(performance.now());
+        if (state === 'getting') { S.noPullUntil = performance.now() + 60000; tick(); }
+        if (state === 'keep') { S.noPullUntil = performance.now() + 60000; tick(); PADQ.q = { id: 1, t: performance.now() + 60000, np: 1 }; tick(); }
+        if (state === 'timing') { S.busy = true; S.lastTiming = 'Flush'; S.throwsMade = (S.throwsMade | 0) + 1; padTT.n = S.throwsMade; padTT.t = performance.now(); tick(); }
+        await w(400); const cs = getComputedStyle(lab), r = lab.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; const pe = lab.style.pointerEvents; lab.style.pointerEvents = 'auto'; const top = document.elementFromPoint(cx, cy); const leftTop = document.elementFromPoint(r.left + 3, cy), rightTop = document.elementFromPoint(r.right - 3, cy); lab.style.pointerEvents = pe;
+        const chip = document.querySelector('#s4Ft .pk'), cr = chip && chip.className !== undefined && getComputedStyle(chip).display !== 'none' && document.getElementById('s4Ft').classList.contains('on') ? chip.getBoundingClientRect() : null;
+        const o = { text: lab.textContent, cls: pa.className, display: cs.display, vis: cs.visibility, op: +cs.opacity, rect: [r.left, r.top, r.right, r.bottom].map(Math.round), vw: innerWidth, vh: innerHeight, seen: document.body.classList.contains('s4m-seen'), ft: document.body.classList.contains('s4ft-on'), chip: cr ? [cr.left, cr.top, cr.right, cr.bottom].map(Math.round) : null,
+          topOk: !!top && (top === lab || lab.contains(top)), edgesOk: [leftTop, rightTop].every(e => e && (e === lab || lab.contains(e))), topTag: top ? (top.id || top.className || top.tagName) : null };
+        S.noPullUntil = 0; S.busy = false; S.lastTiming = null; PADQ.off(); return o; }, state);
+      const want = { getting: /Getting ready/, keep: /Keep holding/, timing: /Flush/ }[state]; const where = `${tag} ${state}`;
+      if (!want.test(o.text)) f.push(`${where}: label text ${o.text}`);
+      if (o.display === 'none' || o.vis !== 'visible' || !(o.op >= 0.5)) f.push(`${where}: label hidden ${o.display}/${o.vis}/${o.op} seen=${o.seen} ft=${o.ft}`);
+      if (!(o.rect[0] >= 0 && o.rect[1] >= 0 && o.rect[2] <= o.vw && o.rect[3] <= o.vh && o.rect[2] - o.rect[0] > 20)) f.push(`${where}: label outside viewport ${o.rect}`);
+      if (!o.topOk || !o.edgesOk) f.push(`${where}: label covered by ${o.topTag}`);
+      if (o.chip && !(o.rect[2] < o.chip[0] || o.rect[0] > o.chip[2] || o.rect[3] < o.chip[1] || o.rect[1] > o.chip[3])) f.push(`${where}: label overlaps the coach chip ${o.rect} vs ${o.chip}`);
+      console.log(where, JSON.stringify(o)); if (shotDir && state !== 'timing') { await g.p.evaluate(async state => { S.noPullUntil = performance.now() + 60000; feelPadTick(performance.now()); if (state === 'keep') { PADQ.q = { id: 1, t: performance.now() + 60000, np: 1 }; feelPadTick(performance.now()); } await new Promise(r => setTimeout(r, 300)); }, state); await g.p.screenshot({ path: path.join(shotDir, `padtruth-${vw.width}x${vw.height}-t${tt}-${state}.png`) }); await g.p.evaluate(() => { S.noPullUntil = 0; PADQ.off(); }); }
+    }
+    if (g.errs.length) f.push(`${tag}: page errors ${g.errs.slice(0, 2)}`); await g.ctx.close();
+  }
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-padtruth (walk and noPullUntil windows say Getting ready, 450 ms press queued and starts once at the end, 600 ms and 2200 ms presses drop, release/cancel/AI never start a pull, timing label distinct while busy then Getting ready then ready, flag off as src)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();
