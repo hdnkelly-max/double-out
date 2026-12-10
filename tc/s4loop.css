@@ -472,3 +472,21 @@ html.s4scene #rbApp .s4hh-bench .tg{left:auto;right:40px;text-align:right}
 html.s4scene #s4deb .s4d-wf{width:132px;height:176px}
 html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.78) saturate(.7) sepia(.1) hue-rotate(-8deg) contrast(1.06)}
 @media (max-height:700px){html.s4scene #s4deb .s4d-wf{width:96px;height:128px}}
+/* hub XP and next unlock (scene hub only) */
+html.s4scene #rbApp .s4sc-xp{position:absolute;left:16px;top:8px;width:min(60%,236px);z-index:6;pointer-events:none;padding:6px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);display:grid;gap:3px}
+html.s4scene #rbApp .s4sc-xp .t{display:flex;align-items:center;gap:8px;font:700 14px/1 var(--tk-font-label);letter-spacing:.06em;color:var(--tk-text)}
+html.s4scene #rbApp .s4sc-xp .t i{flex:1;height:6px;border-radius:3px;background:var(--tk-divider);overflow:hidden}
+html.s4scene #rbApp .s4sc-xp .t u{display:block;height:100%;background:var(--tk-red);border-radius:3px}
+html.s4scene #rbApp .s4sc-xp .t span{font:600 12px/1 var(--tk-font-label);color:var(--tk-muted)}
+html.s4scene #rbApp .s4sc-xp small{font:600 12px/1.2 var(--tk-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.s4scene #rbApp .s4sc-ch{top:62px}
+@media (max-height:700px){html.s4scene #rbApp .s4sc-ch{display:none}}
+#s4deb .s4d-pz .s4d-rt{display:block;font:600 14px/1.2 var(--tk-font-label);letter-spacing:.06em;text-transform:uppercase;color:var(--tk-green);font-style:normal;margin-top:4px}
+html.s4scene #rbApp .s4sc-fx .l em{font:600 11px/1.2 var(--tk-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-green);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.s4scene #rbApp .s4hh.s4rt .s4hh-room{height:calc(100dvh - 109px - 95px - 100px);min-height:316px}
+/* bench arcs readable on the plate (ChatGPT): dark backing strip, stronger lines, short caption */
+html.s4scene #s4bench .s4b-arc{background:linear-gradient(180deg,rgba(16,17,20,0),rgba(16,17,20,.62) 40%,rgba(16,17,20,.62) 100%)}
+html.s4scene #s4bench .s4b-arc .g{stroke:rgba(241,236,226,.62);stroke-width:2}
+html.s4scene #s4bench .s4b-arc .c{stroke-width:3.5}
+html.s4scene #s4bench .s4b-cap{display:inline-block;align-self:center;margin:0 auto;padding:4px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);color:var(--tk-text);font:600 12px var(--tk-font-body)}
+@media (max-height:700px){html.s4scene #s4bench .s4b-cap{display:none}}
