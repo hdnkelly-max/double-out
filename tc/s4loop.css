@@ -470,7 +470,7 @@ html.s4scene #rbApp .s4hh-bench .tg{left:auto;right:40px;text-align:right}
 @media (max-width:380px){html.s4scene #rbApp .s4sc-fx{padding:10px 12px;gap:8px}html.s4scene #rbApp .s4sc-fx .l>b{font-size:19px}html.s4scene #rbApp .s4sc-fx .r{gap:10px}html.s4scene #rbApp .s4sc-fx .r b{font-size:21px}}
 /* fist-pump waist crop (Director doc 29): smaller so the pose reads, toned to the room */
 html.s4scene #s4deb .s4d-wf{width:132px;height:176px}
-html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.78) saturate(.7) sepia(.1) hue-rotate(-8deg) contrast(1.06)}
+html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.92) saturate(.9)}
 @media (max-height:700px){html.s4scene #s4deb .s4d-wf{width:96px;height:128px}}
 /* hub XP and next unlock (scene hub only) */
 html.s4scene #rbApp .s4sc-xp{position:absolute;left:16px;top:8px;width:min(60%,236px);z-index:6;pointer-events:none;padding:6px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);display:grid;gap:3px}
