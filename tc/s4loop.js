@@ -107,7 +107,7 @@
         <div class="s4b-sp" role="group" aria-label="Grip position">${[['.12', 'Front', 'flatter flight'], ['.5', 'Middle', 'standard 6°'], ['.88', 'Rear', 'nose-down']].map(([v, n, h]) => `<button type="button" data-gp="${v}" aria-pressed="${gw === n}"><span>${n}</span><small>${h}</small></button>`).join('')}</div>
         ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts"><small>Last 3</small>${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
-      <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
+      <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => { let im = ''; try { const o2 = Object.assign({ barrel: barrel() }, sp); im = V.dartShot(save.flight, o2); } catch (e) {} return `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}"><i class="tl" data-k="${k}"><img alt="" src="${im}"></i><span>${n}</span></button>`; }).join('')}</nav>
       <div class="s4b-row" data-tab="${tab}">${tiles}</div>
       ${showcase(img, sp)}
       ${fxLine() ? `<p class="s4b-fx">${esc(fxLine())}</p>` : ''}

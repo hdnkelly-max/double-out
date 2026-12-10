@@ -428,3 +428,23 @@ html.s4scene #s4deb .s4d-wf{width:150px;height:150px;-webkit-mask-image:linear-g
 html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.84) saturate(.82) sepia(.08) hue-rotate(-5deg) contrast(1.05)}
 html.s4scene #s4deb .s4d-hero>svg{max-width:90%;margin-left:auto;margin-right:auto}
 @media (max-height:700px){html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:60%;height:38%;bottom:12%}html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:60%;bottom:calc(12% - 1.2cqh)}html.s4scene #s4deb .s4d-wf{width:104px;height:100px}}
+
+/* round 9: bench as a workbench (scene flag): the painted shed plate behind the dart, the four parts as tools on the bench */
+#s4bench .s4b-tabs .tl{display:none}
+html.s4scene #s4bench .s4b-dart{background:linear-gradient(rgba(14,9,5,.2),rgba(14,9,5,.38)),url(s4/home/stages/home_int_shed_s4.webp) 8% 58%/300% auto no-repeat;border:1px solid rgba(232,160,74,.25);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+html.s4scene #s4bench .s4b-img img{filter:drop-shadow(0 10px 8px rgba(0,0,0,.65))!important;-webkit-box-reflect:unset!important}
+html.s4scene #s4bench .s4b-cap{color:#f1d9b4;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+html.s4scene #s4bench .s4b-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 10px 8px;border-radius:6px;background:linear-gradient(#3a2a1b,#241810);box-shadow:inset 0 1px 0 rgba(255,214,160,.28),0 4px 10px rgba(0,0,0,.5);border:0}
+html.s4scene #s4bench .s4b-tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:0;background:none;border:0;color:#d9c3a0}
+html.s4scene #s4bench .s4b-tabs .tl{display:block;position:relative;width:100%;height:46px;overflow:hidden;border-radius:4px;background:radial-gradient(100% 100% at 50% 40%,#4a3523,#2a1d12);box-shadow:inset 0 0 0 1px rgba(255,214,160,.14)}
+html.s4scene #s4bench .s4b-tabs .tl img{position:absolute;left:50%;top:46%;width:300%;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))}
+html.s4scene #s4bench .s4b-tabs .tl[data-k=shaft] img{left:calc(50% + (.5 - .66)*300%)}
+html.s4scene #s4bench .s4b-tabs .tl[data-k=flight] img{left:calc(50% + (.5 - .87)*300%)}
+html.s4scene #s4bench .s4b-tabs .tl[data-k=point] img{left:calc(50% + (.5 - .13)*300%)}
+html.s4scene #s4bench .s4b-tabs button span{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+html.s4scene #s4bench .s4b-tabs button[aria-selected=true] span{color:#f1ece2;box-shadow:0 2px 0 #e2232a}
+html.s4scene #s4bench .s4b-tabs button[aria-selected=true] .tl{box-shadow:inset 0 0 0 1.5px rgba(241,236,226,.85)}
+html.s4scene #s4bench .s4b-show{display:none}
+html.s4scene #s4bench .s4b-dart{background-position:6% 62%}
+@media (min-height:760px){html.s4scene #s4bench .s4b-dart{min-height:330px;padding-top:56px;background-size:340% auto;background-position:4% 66%}html.s4scene #s4bench .s4b-sp{margin-top:auto}}
+html.s4scene #s4bench .s4b-dart{display:flex;flex-direction:column}
