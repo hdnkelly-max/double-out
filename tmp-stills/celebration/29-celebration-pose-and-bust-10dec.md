@@ -32,3 +32,9 @@ The animation clips in `anims.glb` are stored as node animation on empties, not 
 - Framed busts are for the home wall only. On match won, results and lists use the unframed ones.
 - One character only (Hayden). The other five playable models need the same pose script run on their rigs: about 15 minutes each once the bone names are confirmed. Not done.
 - v1 went through ChatGPT (chat 6b1a6f7a-...). v2 did not.
+
+## v5 (10 Dec, after Experience and ChatGPT feedback)
+- ChatGPT on v3: level-up plate 8/10 FIX, waist-up pump 7.5/10 FIX. Skin too yellow, mouth too relaxed, figure slightly big, gold level number breaks the gold-for-prestige rule.
+- Level-up plate spec: figure slot is the right 40% of the plate, bottom and right anchored, bleeding off both edges. Figure height about 84% of plate height. Bust fades over its bottom 14%. Level number gets the left 60%, ivory (gold only on prestige milestones). Mock: `plate5_levelup_bust.png`, `plate5_levelup_waist.png`.
+- Skin: cooler grade (red x0.94, green x0.95, blue x1.08, 8% desaturated) in `plate5.py`.
+- Mouth: smile deformation (vertex lift on mouth corners, strength 1.0) in `pose_smile.py` (`SMILE=1.0`). Art: `pump5_*`, `pump5g_*` (graded).
