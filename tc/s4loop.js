@@ -205,7 +205,7 @@
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
         <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
-        <div class="s4d-prize"><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
+        <div class="s4d-prize"><span class="s4d-wf"><img alt="" src="s3/town/art/home/s4char/B_waist.webp"></span><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
         <div class="s4d-chips" hidden>
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
           <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
@@ -214,7 +214,7 @@
         </div>
         <button type="button" class="s4d-dt" id="s4dDt" aria-expanded="false">Details</button>
         <div class="s4d-det" hidden>
-          <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
+          <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt s4d-fr"><img alt="" src="s3/town/art/home/s4char/C_bust.webp"></span><b>${esc(p0.disp || p0.name)}</b></div>
             <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
             <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${SIL}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
           <div class="s4d-st">${rows.map(([n, a2, b2]) => `<div><b>${a2}</b><span>${n}</span><b>${b2}</b></div>`).join('')}</div>
@@ -240,7 +240,7 @@
     document.documentElement.classList.add('s4scene');
     const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
     const BOARDIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>';
-    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55], prac: [.425, .74] };
+    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55], prac: [.215, .79] };
     const snapNow = () => { try { const c = career(), v = C3.V3(), f = (save.st2 && save.st2.form) ? Object.keys(save.st2.form).reduce((t, k) => t + (save.st2.form[k] || 0), 0) : 0; return { bank: (c && c.bank) || 0, lv: v ? v.lv : 0, m: save.matches || 0, f: Math.round(f), t: Date.now() }; } catch (e) { return null; } };
     const saveSnap = () => { try { const n = snapNow(); if (n) localStorage.setItem('tops_s4snap', JSON.stringify(n)); } catch (e) {} };
     addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
@@ -253,6 +253,7 @@
       try {
         const hh = document.querySelector('#rbApp .s4hh'); if (!hh) return;
         const go = hh.querySelector('.s4hh-go'), board = hh.querySelector('.s4hh-board'), phone = hh.querySelector('.s4hh-phone'), stage = hh.querySelector('.s4hh-room.in .s4hh-stage');
+        if (stage && hh.dataset.home === 'shed' && !stage.querySelector('.s4hh-fig')) { const cs = document.createElement('i'); cs.className = 's4hh-cs'; const f = document.createElement('img'); f.className = 's4hh-fig'; f.alt = ''; f.decoding = 'async'; f.src = 's3/town/art/home/s4char/A_full.webp'; stage.appendChild(cs); stage.appendChild(f); }
         const put = (m, k) => { if (m && PIN[k]) { m.style.left = (PIN[k][0] * 100) + '%'; m.style.top = (PIN[k][1] * 100) + '%'; m.dataset.ty = PIN[k][1]; } };
         if (board && !board.dataset.sc) {
           board.dataset.sc = '1';
@@ -271,7 +272,7 @@
           stage.appendChild(m);
         }
         { const dd = debData(), lab = dd ? 'Practise D' + dd.d : 'Practise doubles'; let pm = stage && stage.querySelector('.s4hh-prac');
-          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; const pp = stage.clientHeight < 500 ? [.52, .64] : PIN.prac; pm.style.cssText = 'left:' + pp[0] * 100 + '%;top:' + pp[1] * 100 + '%;--gl:72px'; pm.dataset.ty = pp[1];
+          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; const pp = stage.clientHeight < 500 ? [.25, .7] : PIN.prac; pm.style.cssText = 'left:' + pp[0] * 100 + '%;top:' + pp[1] * 100 + '%;--gl:72px'; pm.dataset.ty = pp[1];
             pm.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + BOARDIC + '</span><span class="tg" aria-hidden="true"></span>'; stage.appendChild(pm); }
           if (pm) { const t = pm.querySelector('.tg'); if (t && t.textContent !== lab) t.textContent = lab; pm.setAttribute('aria-label', dd ? lab + ': your worst double last match, ' + dd.hit + ' of ' + dd.n + ' darts hit' : lab); } }
         const tn = hh.querySelector('.s4hh-tn');
