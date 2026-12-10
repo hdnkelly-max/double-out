@@ -74,5 +74,8 @@
     stable++;
     if (stable >= 2 && !$('s4Keep')) card();   /* the hub has to stay up 2 s first */
   } catch (e) {} }, 1000);
+  /* a resize or a turn of the phone moves the header, room and tab bar: place the pill again on the new layout (after the layout settles) */
+  let rz = 0; const relayout = () => { clearTimeout(rz); rz = setTimeout(() => { try { pill(decide().pill); } catch (e) {} }, 250); };
+  window.addEventListener('resize', relayout); window.addEventListener('orientationchange', relayout);
   window.TOPS_KEEP = { decide, ctx, guest, card, close, matches };
 })();
