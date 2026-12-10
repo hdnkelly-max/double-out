@@ -69,25 +69,30 @@
     const rows = [['Spread', 's0', 'mm', true, 1, 'Your barrel, flight and point'], ['Drift', 'A', 'mm', true, 0, 'Set by your Control stat'], ['Release window', 'P', 'ms', false, 1, 'Set by your Rhythm stat']];
     const cards = items().map((o, i) => `<button type="button" class="s4b-c${o.on ? ' on' : ''}${o.own ? '' : ' lock'}" data-i="${i}" aria-pressed="${o.on}"><b>${esc(o.it.n)}</b><small>${esc(lines(o.it, o.k))}</small><span>${o.on ? 'Equipped' : o.own ? 'Tap to equip' : '$' + o.it.price + ' · in the shop'}</span></button>`).join('');
     const gl = g.pos < .34 ? 'Front grip: flatter flight' : g.pos > .66 ? 'Rear grip: nose-down flight' : 'Middle grip: the standard 6° arrival';
+    const TK = { shaft: 'shaft', flight: 'fl', point: 'pt' };
+    const tile = o => { let im = ''; try { const o2 = Object.assign({ barrel: barrel() }, sp); if (o.k === 'barrel') o2.barrel = o.it; else o2[TK[o.k]] = o.it; im = V.dartShot(save.flight, o2); } catch (e) {} return im; };
+    const tiles = items().map((o, i) => `<button type="button" class="s4b-t${o.on ? ' on' : ''}${o.own ? '' : ' lock'}${tab === 'barrel' ? '' : ' wide'}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.it.n)}${o.own ? '' : ', $' + o.it.price + ' in the shop'}"><img alt="" src="${tile(o)}">${o.on ? `<b>${esc(o.it.n)}</b>` : ''}${o.own ? '' : `<em>$${o.it.price}</em>`}</button>`).join('');
+    const gw = g.pos < .34 ? 'Front' : g.pos > .66 ? 'Rear' : 'Middle';
     root.innerHTML = `
-    <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2><span class="s4b-bank">$${(career() && career().bank) || 0}</span></header>
+    <header class="s4b-h"><button type="button" class="s4b-x" id="s4bX" aria-label="Back">‹</button><h2>Setup bench</h2></header>
     <div class="s4b-body">
       <section class="s4b-dart"><div class="s4b-img"><img alt="" src="${img}"><div class="s4b-track" id="s4bTrack"><i class="s4b-pt" style="left:${12 + g.pos * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.max(0, g.pos - .12) * 76}%"></i><i class="s4b-pt d" style="left:${12 + Math.min(1, g.pos + .12) * 76}%"></i></div></div>
-        ${arcSvg(g.pos)}<p class="s4b-gl"><b>Grip</b> ${gl}</p>
-        <div class="s4b-sp" role="group" aria-label="Finger spread">${[['tight', 'Tight'], ['mid', 'Standard'], ['open', 'Open']].map(([k, n]) => `<button type="button" data-sp="${k}" aria-pressed="${g.spread === k}">${n}</button>`).join('')}</div></section>
-      <section class="s4b-rd" aria-label="Readout">${rows.map(([n, k, u, lg, dp, why]) => { const fx = (R[k][1] - R[k][0]) < .05; return `<div class="s4b-r${fx ? ' fx' : ''}"><span>${n}</span><div class="s4b-b"><i style="width:${fx ? 50 : Math.max(4, bar(p[k], R[k], lg))}%"></i></div><b>${p[k].toFixed(dp)} ${u}</b>${fx ? '<span class="note">fixed</span>' : arrow(p[k] - base[k], lg)}<em>${fx ? why : ''}</em></div>`; }).join('')}<small>Tremor ${p.tr.toFixed(1)} mm · your level ${Math.round(p.L * 100)}%. Drift and spread get smaller as you improve.</small></section>
+        ${arcSvg(g.pos)}<p class="s4b-gl"><b>Grip</b> ${gw}</p>
+        <div class="s4b-sp" role="group" aria-label="Finger spread">${[['tight', 'Tight'], ['mid', 'Standard'], ['open', 'Open']].map(([k, n]) => `<button type="button" data-sp="${k}" aria-pressed="${g.spread === k}">${n}</button>`).join('')}</div>
+        ${last ? `<p class="s4b-l3" aria-label="Your last 3 darts">${last.map(d => `<span>${esc(d.l)}</span>`).join('')}</p>` : ''}</section>
+      <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
-      <div class="s4b-row">${cards}</div>
-      ${last ? `<section class="s4b-last"><b>Your last 3</b>${last.map(d => `<span><em>${esc(d.l)}</em>${d.tm ? Math.round(Math.abs(d.tm)) + ' ms' : ''}</span>`).join('')}<small>${last.reduce((a, d) => a + (d.v || 0), 0)} scored</small></section>` : ''}
+      <div class="s4b-row">${tiles}</div>
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
     root.querySelector('#s4bX').onclick = close;
     root.querySelector('#s4bGo').onclick = throw3;
     root.querySelectorAll('.s4b-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
     root.querySelectorAll('.s4b-c').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
+    root.querySelectorAll('.s4b-t').forEach(b => b.onclick = () => equip(items()[+b.dataset.i]));
     root.querySelectorAll('.s4b-sp button').forEach(b => b.onclick = () => { save.grip = Object.assign({ pos: .5 }, save.grip, { spread: b.dataset.sp }); try { persist(); } catch (e) {} draw(); });
     const tr = root.querySelector('#s4bTrack'); let drag = false;
-    const mv = e => { const r = tr.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width * 100 - 12) / 76; save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: Math.max(0, Math.min(1, x)) }); applyGrip(); root.querySelectorAll('.s4b-pt').forEach((el, i) => { const gp = gripOf().pos; el.style.left = (12 + (i === 0 ? gp : i === 1 ? Math.max(0, gp - .12) : Math.min(1, gp + .12)) * 76) + '%'; }); const gl2 = root.querySelector('.s4b-gl'); const q = gripOf().pos; gl2.innerHTML = '<b>Grip</b> ' + (q < .34 ? 'Front grip: flatter flight' : q > .66 ? 'Rear grip: nose-down flight' : 'Middle grip: the standard 6° arrival'); };
+    const mv = e => { const r = tr.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width * 100 - 12) / 76; save.grip = Object.assign({ spread: 'mid' }, save.grip, { pos: Math.max(0, Math.min(1, x)) }); applyGrip(); root.querySelectorAll('.s4b-pt').forEach((el, i) => { const gp = gripOf().pos; el.style.left = (12 + (i === 0 ? gp : i === 1 ? Math.max(0, gp - .12) : Math.min(1, gp + .12)) * 76) + '%'; }); const gl2 = root.querySelector('.s4b-gl'); const q = gripOf().pos; gl2.innerHTML = '<b>Grip</b> ' + (q < .34 ? 'Front' : q > .66 ? 'Rear' : 'Middle'); };
     tr.addEventListener('pointerdown', e => { drag = true; try { tr.setPointerCapture(e.pointerId); } catch (x) {} mv(e); });
     tr.addEventListener('pointermove', e => { if (drag) mv(e); });
     tr.addEventListener('pointerup', () => { drag = false; try { persist(); } catch (e) {} });
@@ -132,8 +137,9 @@
   function scatterSvg(ds, hi) {
     const R = 170, wires = []; for (let i = 0; i < 20; i++) { const a = (i * 18 - 9) * Math.PI / 180; wires.push(`<line x1="${(15.9 * Math.sin(a)).toFixed(1)}" y1="${(-15.9 * Math.cos(a)).toFixed(1)}" x2="${(R * Math.sin(a)).toFixed(1)}" y2="${(-R * Math.cos(a)).toFixed(1)}"/>`); }
     const dots = ds.map(r => { const miss = !(r.score > 0), on = hi && r.scoreBefore === hi * 2; const cx = Math.max(-205, Math.min(205, r.x)), cy = Math.max(-205, Math.min(205, r.y)); return miss ? `<circle class="m" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>` : `<circle class="h${on ? ' on' : ''}" cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}"/>`; }).join('');
-    let wedge = ''; try { if (hi) { const i = ORDER.indexOf(hi), c = (90 - i * 18) * Math.PI / 180, a0 = c - 9 * Math.PI / 180, a1 = c + 9 * Math.PI / 180, P = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (-r * Math.sin(a)).toFixed(1); wedge = `<path class="wd" d="M${P(162, a0)} A162 162 0 0 0 ${P(162, a1)} L${P(170, a1)} A170 170 0 0 1 ${P(170, a0)}Z"/><text class="wl" x="${(190 * Math.cos(c)).toFixed(1)}" y="${(-190 * Math.sin(c) + 6).toFixed(1)}" text-anchor="middle">D${hi}</text>`; } } catch (e) {}
-    return `<svg viewBox="-210 -210 420 420" role="img" aria-label="Where your darts landed"><circle r="170" class="bd"/><circle r="166" class="dr"/><circle r="103" class="tr"/><circle r="99" class="bd2"/><g class="wr">${wires.join('')}</g><circle r="15.9" class="ob"/><circle r="6.35" class="ib"/>${wedge}${dots}</svg>`;
+    let nums = ''; try { for (let i = 0; i < 20; i++) { const c = (90 - i * 18) * Math.PI / 180; nums += `<text class="nm" x="${(191 * Math.cos(c)).toFixed(1)}" y="${(-191 * Math.sin(c) + 6).toFixed(1)}" text-anchor="middle">${ORDER[i]}</text>`; } } catch (e) {}
+    let wedge = ''; try { if (hi) { const i = ORDER.indexOf(hi), c = (90 - i * 18) * Math.PI / 180, a0 = c - 9 * Math.PI / 180, a1 = c + 9 * Math.PI / 180, P = (r, a) => (r * Math.cos(a)).toFixed(1) + ' ' + (-r * Math.sin(a)).toFixed(1); wedge = `<path class="wd" d="M${P(162, a0)} A162 162 0 0 0 ${P(162, a1)} L${P(170, a1)} A170 170 0 0 1 ${P(170, a0)}Z"/>`; } } catch (e) {}
+    return `<svg viewBox="-210 -210 420 420" role="img" aria-label="Where your darts landed"><circle r="170" class="bd"/><circle r="166" class="dr"/><circle r="103" class="tr"/><circle r="99" class="bd2"/><g class="wr">${wires.join('')}</g><circle r="15.9" class="ob"/><circle r="6.35" class="ib"/>${nums}${wedge}${dots}</svg>`;
   }
   function insight(ds) {
     const by = {}; ds.forEach(r => { const b = r.scoreBefore; if (b >= 2 && b <= 40 && b % 2 === 0) (by[b / 2] = by[b / 2] || []).push(r); });
@@ -164,27 +170,27 @@
       const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
-      <div class="s4d-body">
-        <p class="s4d-k">${esc((S.tier && S.tier.n) || '')}${S.tier && S.tier.venue ? ' · ' + esc(S.tier.venue) : ''}</p>
-        <h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1>
-        <p class="s4d-s">${won && p0.hf ? 'Checked out ' + p0.hf : esc(S.after === 'promo' ? 'That is the promotion.' : (won ? 'Another one in the book.' : 'Back at it next week.'))}</p>
-        <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
-          <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
-          <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${esc(initials)}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
-        <div class="s4d-mid">
-          <div class="s4d-bd">${scatterSvg(ds, ins ? ins.d : 0)}<p><i class="h"></i>Hit <i class="m"></i>Miss</p></div>
-          <div class="s4d-r">
-            <div class="s4d-tile"><small>Cash earned</small><b>${money0(S.earned)}</b></div>
-            <div class="s4d-tile"><small>${up ? 'Level up' : 'Level'}${xp ? ' · +' + xp.xp + ' XP' : ''}</small><div class="s4d-lv"><span class="s4d-badge${up ? ' up' : ''}">${aft ? aft.lv : 1}</span><div class="s4d-xb"><i style="width:${aft ? Math.min(100, aft.xp / C3.lvNeed(aft.lv) * 100) : 0}%"></i></div></div></div>
-          </div>
-        </div>
+      <div class="s4d-body s4d-v3">
+        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
         ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
-        ${top ? `<div class="s4d-form"><div><small>Form</small><b>${esc(top.n)}</b></div><div class="s4d-fb"><i style="width:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></i><u style="width:${Math.min(100, top.gain / top.size * 100)}%;left:${Math.min(100, Math.max(0, (top.now - top.gain) / top.size * 100))}%"></u></div><span>${lit.length ? '+1 ' + esc(top.n) : '+' + Math.round(top.gain)}</span></div><p class="s4d-fn">Form builds toward your next ${esc(top.n)} point.</p>` : ''}
-        <div class="s4d-st">${rows.map(([n, a, b]) => `<div><b>${a}</b><span>${n}</span><b>${b}</b></div>`).join('')}</div>
+        <div class="s4d-chips">
+          <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
+          <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'L' + aft.lv : ''}${xp ? ' +' + xp.xp : ''}</span>
+          ${top ? `<span class="ch"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>${esc(top.n)} +${lit.length ? '1' : Math.round(top.gain)}</span>` : ''}
+          ${won && p0.hf ? `<span class="ch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Out ${p0.hf}</span>` : ''}
+        </div>
+        <button type="button" class="s4d-dt" id="s4dDt" aria-expanded="false">Details</button>
+        <div class="s4d-det" hidden>
+          <div class="s4d-sc"><div class="s4d-p"><span class="s4d-pt">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'celebrate' : 'defeated'); } catch (e) { return ''; } })()}</span><b>${esc(p0.disp || p0.name)}</b></div>
+            <div class="s4d-l"><em>${p0.legs}</em><i>–</i><em>${p1.legs}</em></div>
+            <div class="s4d-p">${oppTripo ? `<span class="s4d-pt">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-plate">${esc(initials)}</span>`}<b>${esc(p1.disp || p1.name)}</b></div></div>
+          <div class="s4d-st">${rows.map(([n, a2, b2]) => `<div><b>${a2}</b><span>${n}</span><b>${b2}</b></div>`).join('')}</div>
+        </div>
       </div>
-      <div class="s4d-f"><div class="s4d-bt">${canDrill ? `<button type="button" class="s4d-pr" id="s4dPr">Practise D${ins.d}</button>` : ''}<button type="button" class="s4d-go" id="s4dGo">Next match</button></div>${nxt ? `<p>Next up: ${esc(nxt)}</p>` : ''}</div>`;
+      <div class="s4d-f"><div class="s4d-bt">${canDrill ? `<button type="button" class="s4d-pr" id="s4dPr">Practise D${ins.d}</button>` : ''}<button type="button" class="s4d-go" id="s4dGo">Next match</button></div></div>`;
       document.body.appendChild(d);
       d.querySelector('#s4dGo').onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); };
+      d.querySelector('#s4dDt').onclick = e => { const dt = d.querySelector('.s4d-det'); dt.hidden = !dt.hidden; e.currentTarget.setAttribute('aria-expanded', String(!dt.hidden)); e.currentTarget.textContent = dt.hidden ? 'Details' : 'Hide details'; };
       const pr = d.querySelector('#s4dPr'); if (pr) pr.onclick = () => { d.remove(); const b = document.getElementById('btnResultNext'); if (b) b.click(); let n = 0; const t = setInterval(() => { n++; try { if (!S || S.done) { clearInterval(t); startDrill('doubles'); } } catch (e) {} if (n > 25) clearInterval(t); }, 300); };
     } catch (e) {}
   }
@@ -229,7 +235,7 @@
         }
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
-        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<small>Since your last visit</small><div>' + it.map(([k, v, c]) => `<span><em>${k}</em><b class="${c}">${v}</b></span>`).join('') + '</div>'; tn.after(d); } }
+        if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}">${v}</b></span>`).join(''); tn.after(d); } }
       } catch (e) {}
     };
     setInterval(fix, 600);
