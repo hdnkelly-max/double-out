@@ -79,6 +79,15 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       ok(bb.name === 'Bee' && bb.bank === 777 && bb.own && bb.own.b1 === 1 && !bb.own.a1 && !bb.own.c1, '6: account B has its own career and cards, nothing of account A or the guest', bb);
       ok(srv.tc[A].own.a1 === 1 && !srv.tc[A].own.b1 && !srv.tc[A].own.c1 && srv.tc[B].own.b1 === 1 && !srv.tc[B].own.a1 && !srv.tc[B].own.c1, '6: the two server collections stay apart', { A: srv.tc[A], B: srv.tc[B] });
     }
+    { // 7 (Quality HOLD on 985227ef) archive mode (?s3=1&s4=0): the S4 save layer reports active() false for good, so the settling guard must not stop the card sync
+      const p = await H.open2('?s3=1&s4=0'); const A = '66666666-6666-4666-8666-666666666666';
+      srv.tc[A] = { own: { a1: 1, a2: 3 }, unl: {}, picks: [] };
+      const st0 = await p.evaluate(() => ({ active: window.TOPS_S4SAVE && TOPS_S4SAVE.active(), archive: !!(window.TOPS_S4SAVE && TOPS_S4SAVE.state && TOPS_S4SAVE.state().archive) }));
+      ok(st0.archive && st0.active === false, '7: the page is in archive mode (active() false, state.archive)', st0);
+      const n0 = srv.log.filter(l => l === 'rpc:tc_state:' + A).length;
+      await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(7000);
+      ok(srv.log.filter(l => l === 'rpc:tc_state:' + A).length > n0, '7: the card sync ran in archive mode (tc_state was called)', srv.log.filter(l => /tc_/.test(l)).slice(-4));
+    }
   } catch (e) { await H.crash(e); }
   await H.done('guest to account: what carries, what does not, no card wipe');
 })();

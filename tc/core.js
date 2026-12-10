@@ -115,7 +115,7 @@
     const t = st(); if (!t || !sbOk()) return;
     // Season 4 (doc 149): while the sign-in is still settling (the slot may be blank, or a guest career is waiting on the player's choice) the collection is not synced:
     // tc_import runs once per account, so importing the blank slot would make the empty collection the account's and the kept guest cards would be wiped on the next sync
-    try { const S4 = window.TOPS_S4SAVE; if (S4 && typeof S4.active === 'function' && !S4.active()) return; } catch (e) {}
+    try { const S4 = window.TOPS_S4SAVE; if (S4 && typeof S4.active === 'function' && !S4.active()) { const z = typeof S4.state === 'function' ? S4.state() : null; if (!(z && (z.archive || z.broken))) return; } } catch (e) {}   // archive mode (?s3=1&s4=0) and a broken build report active() false for good, not 'still settling': their card sync runs as it always did
     if (t.srv && t.srv !== NET.user.id) { t.srv = null; t.q = []; SRV.seeded = false; }   // a different account took over this save
     let s = await rpc('tc_state');
     if (!s.imported) {
