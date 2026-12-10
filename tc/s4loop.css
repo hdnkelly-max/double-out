@@ -349,3 +349,58 @@ html.s4scene .s4k3 .s4k3-cards{opacity:.82}
 html.s4scene .s4k3 .s4k3-t.won .s4k3-spot{background:radial-gradient(60% 60% at 50% 25%,rgba(255,214,150,.4),transparent 72%)}
 /* hub character lighting (scene flag only, CSS): tone the bright, yellow-lit figure down into the room's warm dusk, plus a contact shadow */
 html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.hp,html.s4scene #rbApp .s4hh-room.out .s4hh-me.hp{filter:brightness(.8) saturate(.78) sepia(.1) hue-rotate(-6deg) contrast(1.06) drop-shadow(0 7px 8px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(20,10,4,.35))}
+
+/* round 8: one big number instead of pill chips */
+#s4deb .s4d-prize{display:flex;flex-direction:column;align-items:center;gap:2px}
+#s4deb .s4d-prize b{font:400 44px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em;color:#3ecf7a}
+#s4deb .s4d-prize span{font:600 13px/1.2 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b9b4aa}
+#s4deb .s4d-in{margin:0 0 4px}
+@media (max-height:700px){#s4deb .s4d-prize b{font-size:34px}}
+#s4deb .s4d-hero>.s4d-in{position:relative;margin:56px 0 0;padding:0 22px;font-size:15px;text-align:center}
+#s4deb .s4d-hero>.s4d-in+svg{margin-top:8px}
+@media (max-height:700px){#s4deb .s4d-hero>.s4d-in{margin-top:42px;font-size:13px}#s4deb .s4d-hero>.s4d-in+svg{max-height:250px}}
+
+/* round 8: bench lower half = bench mat with the real dart large + 3 icon rows */
+#s4bench .s4b-show{margin:4px 0 0;display:flex;flex-direction:column;gap:8px;flex:none}
+#s4bench .s4b-mat{position:relative;height:80px;border-radius:8px;overflow:hidden;background:radial-gradient(120% 140% at 50% 30%,#2a2c32,#101114 70%);border-top:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-mat img{position:absolute;left:50%;top:50%;width:230%;max-width:none;transform:translate(-50%,-50%) rotate(-4deg);filter:drop-shadow(0 10px 8px rgba(0,0,0,.6))}
+#s4bench .s4b-show ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#s4bench .s4b-show li{display:flex;align-items:center;gap:12px;min-height:40px;border-top:1px solid rgba(241,236,226,.08)}
+#s4bench .s4b-show li svg{width:22px;height:22px;flex:none;fill:none;stroke:#f1ece2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#s4bench .s4b-show li span{flex:1;display:flex;flex-direction:column;min-width:0}
+#s4bench .s4b-show li b{font:600 15px/1.2 Inter,sans-serif;color:#f1ece2}
+#s4bench .s4b-show li small{font:500 12px/1.3 Inter,sans-serif;color:#b9b4aa}
+#s4bench .s4b-show li em{font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9391;font-style:normal}
+@media (max-height:700px){#s4bench .s4b-mat{height:60px}#s4bench .s4b-show li{min-height:38px}#s4bench .s4b-show li b{font-size:14px}}
+#s4bench .s4b-body>*{flex:none}
+#s4bench .s4b-body .s4b-mat{height:56px}
+@media (max-height:700px){#s4bench .s4b-body .s4b-mat{height:44px}}
+
+/* readout as one compact strip, no tiles */
+#s4bench .s4b-ro{display:flex;justify-content:space-between;gap:0;padding:0 2px;background:none;border:0}
+#s4bench .s4b-ro span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;min-height:0;padding:0;background:none;border:0;border-radius:0;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d9391}
+#s4bench .s4b-ro span+span{border-left:1px solid rgba(241,236,226,.1)}
+#s4bench .s4b-ro b{font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;color:#f1ece2}
+#s4bench .s4b-show li{min-height:36px}
+#s4bench .s4b-show li small{font-size:11px;line-height:1.2}
+#s4bench .s4b-show li b{font-size:14px}
+#s4bench .s4b-body{gap:8px}
+#s4bench .s4b-mat{display:none}
+#s4bench .s4b-ro{flex-direction:row!important}
+#s4bench .s4b-ro span{flex-direction:row!important;align-items:baseline!important}
+#s4bench .s4b-t{flex-basis:112px;height:104px}
+#s4bench .s4b-show{border-top:0}
+#s4bench .s4b-fx{display:none}
+@media (max-height:700px){#s4bench .s4b-show li{min-height:30px}#s4bench .s4b-show li small{display:none}#s4bench .s4b-t{height:88px}#s4bench .s4b-t b{font-size:12px}}
+@media (max-height:700px){#s4bench .s4b-sp button small{display:none}#s4bench .s4b-sp button{min-height:34px}#s4bench .s4b-tabs button{padding-block:2px}}
+
+/* round 9: character reacts next to the prize */
+#s4deb .s4d-prize{flex-direction:row;justify-content:center;align-items:flex-end;gap:14px}
+#s4deb .s4d-pz{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:8px}
+#s4deb .s4d-me{display:block;width:104px;height:128px;flex:none;overflow:hidden}
+#s4deb .s4d-me img,#s4deb .s4d-me svg{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+@media (max-height:700px){#s4deb .s4d-me{width:70px;height:84px}}
+#s4deb .s4d-me{border:0;background:none;-webkit-mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side at 50% 52%,#000 58%,transparent 100%)}
+#s4deb .s4d-me img{border:0;background:none;outline:0;filter:none}
+#s4deb .s4d-me{width:132px;height:132px}
+@media (max-height:700px){#s4deb .s4d-me{width:84px;height:84px}}
