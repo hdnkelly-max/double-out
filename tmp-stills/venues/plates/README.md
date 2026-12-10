@@ -27,3 +27,4 @@ Superseded: `superseded/t2_regional_v1.webp` (read as the RSA hall with a curtai
 ## 11 Dec update
 - tier3_dpnz.webp redrawn (v2). ChatGPT 9.3 SHIP, up from 8.6. Old one in superseded/t3_dpnz_v1.webp. Optional note: brighten a few phone screens.
 - Engine eng-vlit 61880370 (?vlit=1) check on tiers 3 and 6: plates load, floor stays clear, lights per tier apply. See doc 30 for the player check.
+- vlit check (11 Dec, eng-vlit 61880370, plates swapped in locally, ?s3=1 and ?s3=1&s4=1, 390x844): plates load at all tiers with the flag on and off; floor stays clear, tier light colours apply (cool blue at 3, magenta and gold at 6). NOT judged: feet, shadow, oche line. The 3D player is hidden in the bull-off aim view, so the three vlit blobs report visible=false. Needs a frame with the figure on screen (throw or walk-on). Frames in vlit_check/.
