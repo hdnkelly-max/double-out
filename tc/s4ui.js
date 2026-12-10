@@ -57,5 +57,24 @@
   function run() { for (const sh of Array.from(document.styleSheets)) { try { fix(sh.cssRules); } catch (e) {} } }
   const go = () => { run(); setTimeout(run, 1500); setTimeout(run, 6000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+
+  /* S14 empty states: a dead-end "No X yet" gets one short next step. Exact text match only; text nodes only (no markup, no handlers touched). */
+  const EMPTY = {
+    'No results yet': 'No results yet. Play a match and it lands here.',
+    'No events yet': 'No events yet. Your next event shows here once it is booked.',
+    'No season running yet': 'No season yet. Enter an event to start one.',
+    'No rivals yet': 'No rivals yet. They show up as you play.',
+    'No one on the board yet.': 'Nobody on the board yet. Be the first.',
+    'No perks yet.': 'No perks yet. Perks you unlock show up here.',
+    'No cards yet.': 'No cards yet. Packs you open fill this.',
+    'No form yet': 'No form yet. Play a match to build it.',
+    'No match data yet': 'No match data yet. Finish a match to see it.'
+  };
+  function copy(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t.length < 40 && EMPTY[t]) n.nodeValue = n.nodeValue.replace(t, EMPTY[t]); }
+  }
+  const cpy = () => { try { copy(document.body); } catch (e) {} };
+  try { new MutationObserver(() => { clearTimeout(window.__s4uiC); window.__s4uiC = setTimeout(cpy, 150); }).observe(document.body || root, { childList: true, subtree: true }); } catch (e) {}
   try { new MutationObserver(() => { clearTimeout(window.__s4uiT); window.__s4uiT = setTimeout(run, 120); }).observe(document.head, { childList: true }); } catch (e) {}
 })();
