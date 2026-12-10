@@ -128,7 +128,7 @@ const KIT_ZERO=Object.freeze({sc:0,fi:0,ct:0,rh:0,co:0});
 window.TOPS_S4KIT=(()=>{try{const q=new URLSearchParams(location.search).get('s4kit');if(q==='1'||q==='0')localStorage.setItem('tops_s4kit',q);return localStorage.getItem('tops_s4kit')==='1';}catch(e){return false;}})();
 /* grip position (Experience save.grip.pos 0..1, default .5) -> five steps -1, -.5, 0, .5, 1 (front .. rear) */
 function gripG(){try{const g=save&&save.grip;const pos=g&&g.pos!=null?+g.pos:.5;if(!(pos>=0&&pos<=1))return 0;return Math.round(Math.max(-1,Math.min(1,(pos-.5)*2))*2)/2;}catch(e){return 0;}}
-/* grip modifier, bounded (prototype numbers, tune): front (-1) = sway -8%, tremor +12%, group +6%; rear (+1) = sway +8%, tremor -12%, group -6%; window -4 ms at either extreme (linear in |g|) */
+/* grip modifier, bounded (prototype numbers, tune): front (-1) = sway -12%, tremor +10%, group +5%; rear (+1) = sway +12%, tremor -10%, group -5%; window -4 ms at either extreme (linear in |g|) */
 const GRIP_FX=Object.freeze({sway:.12,tremor:.10,group:.05,winMs:4});
 function gripMod(g){g=+g||0;return {A:1+GRIP_FX.sway*g,tr:1-GRIP_FX.tremor*g,s0:1-GRIP_FX.group*g,dP:-GRIP_FX.winMs*Math.abs(g)};}
 window.TOPS_GRIP={g:gripG,mod:gripMod,FX:GRIP_FX};
