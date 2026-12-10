@@ -391,3 +391,7 @@ body.lk-phone.lk-match.lk-tut .pa.ready #paLabel{position:absolute!important;lef
 #creator.s4cr .swatches .sw[aria-pressed="true"]{outline:2px solid #f1ece2!important;outline-offset:3px!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)!important}
 /* 10 Dec (ChatGPT P2): "Opponent / Partner throwing" pad text was .55 and lost to the room props. 88% ivory on a quiet plate; still not a button (no border, no hit state). */
 body.lk-match .pa.opp #paLabel,body.lk-match .pa.off #paLabel{opacity:.88!important;color:#f1ece2!important;background:rgba(16,17,20,.6)!important;border-color:transparent!important}
+
+/* HUD type (exp-hudtype): micro labels were 9px Manrope; the partner label was light Manrope that wrapped. Match the rest of the HUD: Barlow Condensed 700, 11px floor, ivory. */
+body.lk-phone.lk-match #sbMid small,body.lk-phone.lk-match .pl .av small{font:700 11px/1.1 'Barlow Condensed','Saira Condensed',sans-serif;letter-spacing:.14em;color:#b3bdbb}
+body.lk-phone.lk-match .pa.opp #paLabel,body.lk-phone.lk-match .pa.off #paLabel{font:700 13px/1.2 'Barlow Condensed','Saira Condensed',sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;white-space:nowrap!important;max-width:none!important;color:#f1ece2!important;opacity:.92}
