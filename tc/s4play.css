@@ -1,0 +1,35 @@
+/* TOPS S4 · PLAY SCREEN RESTYLE (flag ?play=1, localStorage tops_play=1, ?play=0 clears). Doc 153 + ChatGPT play-screen review (7.4, five P1s).
+   CSS only. The board, the thrower scene, aim, hold-to-throw and throwParams are not touched: no size, position or pointer rule on #scene,
+   #pullArea or #pullPad. Scoped under html.s4play so flag off changes nothing. Tokens come from s4tok.css. */
+html.s4play #hud .top .wm,html.s4play #hud .top .wm-img{display:none!important}
+html.s4play #hud .top{background:var(--tk-canvas);border-bottom:1px solid var(--tk-divider)}
+html.s4play .s4m-ev{border-left:0;padding-left:14px;margin-left:0}
+html.s4play .s4m-ev b{font:400 18px/1 var(--tk-font-display);color:var(--tk-text)}
+html.s4play .s4m-ev span{font:600 11px/1.2 var(--tk-font-body);letter-spacing:.02em;color:var(--tk-sub)}
+html.s4play #hud .top .ghost.menu{background:transparent;border-color:var(--tk-divider);border-radius:var(--tk-r)}
+/* scoreboard: neutral surface, hairline rows, no vertical rules, one red active row */
+html.s4play #s4bug{--bg:var(--tk-surface);--mut:var(--tk-muted);--line:var(--tk-divider);--ink:var(--tk-text);--dim:var(--tk-sub);--cell:transparent;--acc:var(--tk-red);--accS:var(--tk-red);--accI:var(--tk-text);--acc2:var(--tk-red);box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+html.s4play #s4bug .bg{background:var(--tk-surface)}
+html.s4play #s4bug .bhdr .bt{font:600 11px/1 var(--tk-font-label);letter-spacing:.08em;color:var(--tk-muted)}
+html.s4play #s4bug .bhdr .bt b{color:var(--tk-text)}
+html.s4play #s4bug .bhdr .bc{font:600 10px/1 var(--tk-font-label);letter-spacing:.06em;color:var(--tk-muted)}
+html.s4play #s4bug .bn,html.s4play #s4bug .bsc{border-left:0}
+html.s4play #s4bug .bn{font:400 26px/1 var(--tk-font-label);font-weight:600;color:var(--tk-sub)}
+html.s4play #s4bug .bsc{font:600 40px/1 var(--tk-font-label);letter-spacing:0;background:transparent;color:var(--tk-sub)}
+html.s4play #s4bug .brow.on .bsc{background:var(--tk-red);color:var(--tk-text)}
+html.s4play #s4bug .brow.on .bnm b{color:var(--tk-text)}
+html.s4play #s4bug .brow:not(.on) .bnm b{color:var(--tk-sub)}
+html.s4play #s4bug .bnm small{font:500 11px/1.15 var(--tk-font-body);color:var(--tk-muted)}
+html.s4play #s4bug .bhr{color:var(--tk-sub)}
+html.s4play #s4bug .brow.on .bmk i{border-left-color:var(--tk-red)}
+/* instruction strip: sentence case, quieter second line */
+html.s4play #s4bug .bft{border-top:1px solid var(--tk-divider);background:var(--tk-canvas)}
+html.s4play #s4bug .bft .bwho{font:600 14px/1.1 var(--tk-font-body);letter-spacing:0;text-transform:none;color:var(--tk-text)}
+html.s4play #s4bug .bft .bwho small{font:500 11px/1.1 var(--tk-font-body);letter-spacing:0;text-transform:none;color:var(--tk-muted)}
+html.s4play #s4bug .bft.pr{background:var(--tk-red)}
+html.s4play #s4bug .bft.pr .bwho,html.s4play #s4bug .bft.pr .bwho small{color:var(--tk-text)}
+/* aim hint: one line, no illustration */
+html.s4play #s4Ft .pk{padding:6px 12px;min-height:0;border-radius:var(--tk-r);background:rgba(16,17,20,.82);border:1px solid var(--tk-divider)}
+html.s4play #s4Ft .pk .ic{display:none}
+html.s4play #s4Ft .pk b{font:600 13px/1.15 var(--tk-font-body);color:var(--tk-text)}
+html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--tk-sub)}
