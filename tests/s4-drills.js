@@ -23,6 +23,7 @@ const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAI
     await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); persist(); $('login').hidden = true; showHub('practice'); });
     await p.waitForTimeout(800); return { ctx, p, errs };
   };
+  const diffSnap = (a, b) => { try { const x = JSON.parse(a), y = JSON.parse(b), o = {}; for (const k of Object.keys(x)) { if (x[k] === y[k]) continue; if (k === 'career' || k === 'st2') { const cx = JSON.parse(x[k]) || {}, cy = JSON.parse(y[k]) || {}; for (const q of new Set([...Object.keys(cx), ...Object.keys(cy)])) if (JSON.stringify(cx[q]) !== JSON.stringify(cy[q])) o[k + '.' + q] = [JSON.stringify(cx[q]), JSON.stringify(cy[q])].map(v => (v || '').slice(0, 60)); } else o[k] = [x[k], y[k]]; } return o; } catch (e) { return String(e); } };
   const snap = p => p.evaluate(() => { const c = career(); return JSON.stringify({ bank: c.bank, tier: c.tier, w: c.wins, l: c.losses, pts: c.pts, darts: c.darts, side: c.season && c.season.side, done: c.drillsDone || 0, arm: save.arm, st2: JSON.stringify(save.st2 || null), career: JSON.stringify(c), xp: ATTRS.map(a => attr(a.id).xp + ':' + attr(a.id).lv) }); });
   // throws one dart at (x,y) through the game's own land(); waits for the visit change after every third dart
   const throwAt = (p, spec) => p.evaluate(async spec => { const w = t => new Promise(r => setTimeout(r, t)); const k = S.drill.n; let pt; if (spec === 'MISS') pt = { x: 230, y: 230 }; else if (spec === 'S') pt = targetPoint('S' + (S.drill.tgt === 'BULL' ? 20 : S.drill.tgt.slice(1))); else pt = targetPoint(spec); if (spec === 'B25') pt = { x: 10, y: 0 }; if (window.__stub) { drillDart(scoreAt(pt.x, pt.y), pt.x, pt.y); await w(40); return S && S.drill ? S.drill.darts[S.drill.darts.length - 1].l : 'ended'; } land(pt.x, pt.y);
@@ -71,7 +72,7 @@ const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAI
     ok(res.sv.best === 5 && res.sv.bestStreak === 3 && res.sv.runs === 1 && res.sv.lastTgt === 'D16', 'on: result stored as the personal best in the practice stats', res.sv);
     ok(res.r && res.r.first && !res.r.newBest && !/gold/.test(res.html), 'on: first run is a mark, not gold', { first: res.r && res.r.first });
     ok(/data-dstart="D16"/.test(res.html) && /data-list/.test(res.html) && /data-brief="dbl9"/.test(res.html) && res.drillBarHidden, 'on: end screen offers Again, Pick another and All drills; drill bar hidden', {});
-    const after = await snap(p); ok(after === before, 'on: no money, XP, arm, season or record change from the drill', { before, after });
+    const after = await snap(p); ok(after === before, 'on: no money, XP, arm, season or record change from the drill', diffSnap(before, after));
     const sh = await p.evaluate(() => ({ rings: document.querySelectorAll('#hxPractice .d9-ring').length, pips: document.querySelectorAll('#hxPractice .d9-pips i').length, hit: document.querySelectorAll('#hxPractice .d9-pips i.h').length, ring: document.querySelector('#hxPractice .d9-ring .a').getAttribute('stroke-dasharray') }));
     ok(sh.rings === 1 && sh.pips === 9 && sh.hit === 5, 'end screen: ring, 9 pips, 5 lit', sh);
     const ts = await pxl(p, '#hxPractice .d9 *'), btns = await pxl(p, '#hxPractice .d9 button');
