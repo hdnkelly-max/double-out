@@ -12,7 +12,7 @@
   const SS=()=>(typeof S!=='undefined'&&S)||null;/* S is a top-level let in game4, not a window property */
   function circ(){const c=career();if(!c||c.run)return null;if(!c.circuit){c.circuit=C().newCareer({bank:c.bank||START_BANK});c.bank=c.circuit.bank;c.tier=0;}return c.circuit;}
   // the game's bank is the one bank: copy in before an engine call, back out after
-  function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
+  function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;try{/* sponsor retainers (doc 153, ?spret=1): the engine reads who is signed from here; derived each call, never saved as truth */if(C().retOn&&C().retOn())k.ret=save&&save.sponsor?{id:String(save.sponsor)}:null;}catch(e){}const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
   const oppName=(k)=>{const lv=k.live;const F=window.TOPS_FIELD?TOPS_FIELD(k.level):null;
     if(!F||!F.length){const pool=(typeof AINAMES!=='undefined'&&AINAMES[Math.min(AINAMES.length-1,k.level)])||['Opponent'];const h=String(lv.id)+'|'+k.week+'|'+lv.round+'|'+(lv.results||[]).length;let x=0;for(let i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;return pool[x%pool.length];}
     /* FIELD: one new face per round from a seeded shuffle of the level's field (same on a reload), never the player or the group stage's three, and a model not yet seen this event where there is one */
@@ -76,6 +76,7 @@
     const was=c.circuit.level;const r=sync(k=>C().result(k,!!S.won))||{};
     if(r.done){/* trophy records from day one (Overseer 08:12, for the trophy cabinet later): every finished event keeps its date; wins and finals also go in titles */
       try{const k=c.circuit,h=k.history[k.history.length-1];if(h){h.date=new Date().toISOString();h.season=3;}if(r.fin==='W'||r.fin==='F'){const e=C().eventOf(S.s3.id);(k.titles=k.titles||[]).push({ev:e.id,n:e.n,level:e.level,season:3,finish:r.fin,prize:r.prize||0,date:new Date().toISOString()});}}catch(e){}
+      if(r.ret){try{window.dispatchEvent(new CustomEvent('tops-retainer-paid',{detail:{amount:r.ret,sponsor:r.retBy,week:c.circuit.week-1,level:was,total:c.circuit.retTotal|0}}));}catch(e){}}
       S.earned=r.prize||0;if(r.up&&r.up.to>was)S.after='promo';if(r.up&&r.up.champion)S.after='champion';}
     try{S.s3xp=(window.C3&&C3.s3MatchXP)?C3.s3MatchXP():null;}catch(e){S.s3xp=null;}/* CAR-XP: player XP + levels, no cash (career3.js) */
     S.s3res=r;persist();setTimeout(()=>{try{lbPost();}catch(e){}},1500);
