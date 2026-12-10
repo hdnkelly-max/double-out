@@ -178,8 +178,9 @@
   }
   /* TOPS_DEBRIEF.data(): what the last debrief found (worst double and its counts); the hub's Practise pin reads it. Local to this phone, presentation only. */
   const DEBK = 'tops_lastdeb';
-  const retInfo = () => { try { if (!/[?&]spret=1/.test(location.search)) return null; const CI = window.TOPS_CIRCUIT, c = career(), r = CI && CI.retainer ? CI.retainer(c) : null; return r && r.on && r.id && r.perWeek > 0 ? r : null; } catch (e) { return null; } };
-    const retPaid = () => { try { const ev = window.TOPS_EVENTS && TOPS_EVENTS.recent ? TOPS_EVENTS.recent(20).filter(e => e.name === 'tops-retainer-paid').pop() : null; const d = ev && (ev.detail || ev.data || ev); return d && d.amount > 0 && (!ev.at || Date.now() - ev.at < 60000) ? d.amount : 0; } catch (e) { return 0; } };
+  const retInfo = () => { try { if (!/[?&]spret=1/.test(location.search)) return null; const CI = window.TOPS_CIRCUIT, c = career(), r = CI && CI.retainer && c && c.circuit ? CI.retainer(c.circuit) : null; return r && r.on && r.id && r.perWeek > 0 ? r : null; } catch (e) { return null; } };
+  const RETREC = { amount: 0, at: 0 }; try { window.addEventListener('tops-retainer-paid', e => { const d = e && e.detail; if (d && d.amount > 0) { RETREC.amount = d.amount; RETREC.at = Date.now(); } }); } catch (e) {}
+    const retPaid = () => { if (RETREC.amount > 0 && Date.now() - RETREC.at < 120000) { const a = RETREC.amount; RETREC.amount = 0; return a; } return 0; };
     const debData = () => { try { const o = JSON.parse(localStorage.getItem(DEBK) || 'null'); return o && o.d >= 1 && o.d <= 20 ? o : null; } catch (e) { return null; } };
   window.TOPS_DEBRIEF = { data: debData };
   const SIL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z"/></svg>';
@@ -289,7 +290,7 @@
           hh.classList.toggle('s4rt', !!retInfo()); let card = hh.querySelector('.s4sc-fx'); const ev = fx && fx.show ? (fx.live || (fx.board || []).find(x => x.id === fx.recommended) || (fx.board || [])[0]) : null;
           const key = (ev ? [ev.id, ev.opponent && ev.opponent.name, ev.opponent && ev.opponent.roundName].join('|') : 'q') + '|' + (retInfo() ? retInfo().perWeek : 0);
           if (!card || card.dataset.k !== key) { if (card) card.remove(); card = document.createElement('div'); card.className = 's4sc-fx'; card.dataset.k = key;
-            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small>' + (retInfo() ? '<em>Sponsor retainer ' + money(retInfo().perWeek) + ' a week you win</em>' : '') + '</div><div class="r">' + '<span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span>' + '</div>'; }
+            if (ev) { const s = ev.stakes || {}, o = ev.opponent; card.innerHTML = '<div class="l"><p>' + (fx.live ? 'Tonight' : 'This week') + '</p><b>' + esc(ev.name) + '</b><small>' + (o ? 'v ' + esc(o.name) + ' · ' + esc(o.roundName) : esc(ev.venue && ev.venue.name) + (ev.format && ev.format.label ? ' · ' + esc(ev.format.label) : '')) + '</small>' + (retInfo() ? '<em>Retainer ' + money(retInfo().perWeek) + ' if you win</em>' : '') + '</div><div class="r">' + '<span><small>Win</small><b>' + money(s.winnerPrize) + '</b></span><span><small>XP</small><b>+' + (s.xp && s.xp.ifWin || 0) + '</b></span>' + '</div>'; }
             else card.innerHTML = '<p>This week</p><b>' + esc((fx && fx.text) || 'Quiet week') + '</b>';
             const ch = hh.querySelector('.s4sc-ch'); (ch || tn).after(card); }
           if (pn) { const tg = hh.querySelector('.s4hh-trp .tg'); if (tg && pn.trophy && !pn.trophy.promo) { const t = String(pn.trophy.name || '').slice(0, 22); if (tg.textContent !== t) tg.textContent = t; }
