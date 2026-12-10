@@ -26,11 +26,11 @@
   root.TOPS_EVENTS = { names: ['tops-levelup', 'tops-trophy', 'tops-milestone', 'tops-retainer-paid'], recent: n => RING.slice(-(n || 40)).map(x => ({ name: x.name, detail: JSON.parse(JSON.stringify(x.detail)) })), last: name => { for (let i = RING.length - 1; i >= 0; i--) if (RING[i].name === name) return JSON.parse(JSON.stringify(RING[i].detail)); return null; }, _emit: emit };
 
   /* ---------- level up: gainLevels is private to the page, but it calls TOPS_LVREW.apply(r) once per level it grants; those calls inside one tick are one tops-levelup ---------- */
-  let PEND = null;
-  function flushLv() { const q = PEND; PEND = null; if (!q || !q.length) return; try { const levels = q.map(r => r.lv).filter(n => n > 0), ms = levels.filter(l => l % 5 === 0);
-    emit('tops-levelup', { from: Math.min.apply(null, levels) - 1, to: Math.max.apply(null, levels), levels, rewards: q.map(r => ({ lv: r.lv, k: r.k, n: r.n == null ? '' : String(r.n), v: r.v == null ? null : r.v })), milestone: ms.length > 0, milestoneLevels: ms });
+  let PEND = null, LVT = 0; /* the match XP and the achievement XP pay in separate calls a moment apart (15 to 17, then 17 to 18): one tops-levelup per burst, quiet for 350 ms */
+  function flushLv() { clearTimeout(LVT); const q = PEND; PEND = null; if (!q || !q.length) return; try { const levels = Array.from(new Set(q.map(r => r.lv).filter(n => n > 0))).sort((a, b) => a - b), ms = levels.filter(l => l % 5 === 0);
+    emit('tops-levelup', { from: Math.min.apply(null, levels) - 1, to: Math.max.apply(null, levels), levels, rewards: q.slice().sort((a, b) => a.lv - b.lv).map(r => ({ lv: r.lv, k: r.k, n: r.n == null ? '' : String(r.n), v: r.v == null ? null : r.v })), milestone: ms.length > 0, milestoneLevels: ms });
     ms.forEach(l => emit('tops-milestone', { kind: 'level', level: l })); } catch (e) {} }
-  function hookLv() { const LR = root.TOPS_LVREW; if (!LR || LR.apply.__s4ev) return; const _a = LR.apply; LR.apply = function (r) { try { if (on() && r && r.lv > 0) { (PEND = PEND || []).push({ lv: r.lv, k: r.k, n: r.n, v: r.v }); if (PEND.length === 1) Promise.resolve().then(flushLv); } } catch (e) {} return _a.apply(this, arguments); }; LR.apply.__s4ev = 1; }
+  function hookLv() { const LR = root.TOPS_LVREW; if (!LR || LR.apply.__s4ev) return; const _a = LR.apply; LR.apply = function (r) { try { if (on() && r && r.lv > 0) { (PEND = PEND || []).push({ lv: r.lv, k: r.k, n: r.n, v: r.v }); clearTimeout(LVT); LVT = setTimeout(flushLv, 350); } } catch (e) {} return _a.apply(this, arguments); }; LR.apply.__s4ev = 1; }
   hookLv(); root.addEventListener('DOMContentLoaded', hookLv); root.addEventListener('load', hookLv);
 
   /* ---------- trophy and promotion: from the Circuit result tc/s3.js already announces ---------- */
@@ -78,7 +78,7 @@
       insightInputs: { worstDouble: dt.length ? { target: dt[0].target, att: dt[0].att, hit: dt[0].hit } : null, bestDouble: dt.length ? (({ target, att, hit }) => ({ target, att, hit }))(dt[dt.length - 1]) : null, biasWord, lateShare: tn ? Math.round(100 * lateN / tn) / 100 : null, earlyShare: tn ? Math.round(100 * earlyN / tn) / 100 : null, avgErrMm: summary.avgErrMm, doublePct: summary.doubles.pct, treblePct: summary.trebles.pct, nervesAvg: summary.nervesAvg } };
     return JSON.parse(JSON.stringify(out)); }
   let LAST = null;
-  if (typeof beginMatch === 'function' && !beginMatch.__s4ev) { const _b = beginMatch; beginMatch = function () { LAST = null; return _b.apply(this, arguments); }; beginMatch.__s4ev = 1; try { window.beginMatch = beginMatch; } catch (e) {} }
+  if (typeof beginMatch === 'function' && !beginMatch.__s4ev) { const _b = beginMatch; beginMatch = function () { LAST = null; flushLv(); return _b.apply(this, arguments); }; beginMatch.__s4ev = 1; try { window.beginMatch = beginMatch; } catch (e) {} }
   if (typeof endMatch === 'function' && !endMatch.__s4ev) { const _e = endMatch; endMatch = function () { const r = _e.apply(this, arguments); try { if (on()) LAST = build(S); } catch (e) {} return r; }; endMatch.__s4ev = 1; try { window.endMatch = endMatch; } catch (e) {} }
   root.TOPS_DEBRIEF = { data() { try { const live = typeof S !== 'undefined' && S && S.p ? build(S) : null; if (live && live.ok && (live.darts.length || !LAST)) return live; return LAST ? JSON.parse(JSON.stringify(LAST)) : { ok: false }; } catch (e) { return { ok: false }; } }, _build: build };
 })();
