@@ -1,0 +1,30 @@
+| Profile | Start level | Played wks | Idle wks | Net off | Net on | Retainer paid | Retainer % of income | Net<0 off/on | Idle wks would add | Retainer + max sponsor cash % of income |
+|---|---|---|---|---|---|---|---|---|---|---|
+| rough | Club | 19 | 1 | 46 | 90 | 44 | 7.6% | 101/61 | 10 | 71.9% |
+| rough | Opens | 13 | 7 | -1547 | -1455 | 92 | 89.2% | 200/200 | 280 | 99.8% |
+| rough | DPNZ | 12.1 | 7.9 | -3939 | -3942 | 6 | 0.8% | 200/200 | 794 | 87.4% |
+| rough | Trans-Tas | 13 | 7 | -3923 | -3923 | 2 | 0.1% | 200/200 | 1746 | 91.7% |
+| rough | Tour Card | 12.1 | 7.9 | -3939 | -3942 | 6 | 0.8% | 200/200 | 3970 | 97.4% |
+| rough | Palace | 20 | 0 | 21900 | 21900 | 0 | 0% | 0/0 | 0 | 73.8% |
+| typical | Club | 17.1 | 2.9 | -464 | -35 | 429 | 22.7% | 150/111 | 29 | 66.9% |
+| typical | Opens | 16.1 | 3.9 | -1605 | -1102 | 515 | 24.3% | 192/186 | 158 | 83.2% |
+| typical | DPNZ | 14.3 | 5.7 | -3784 | -3800 | 209 | 12.8% | 199/199 | 571 | 85.8% |
+| typical | Trans-Tas | 13.9 | 6.1 | -3921 | -3910 | 205 | 10.7% | 200/200 | 1514 | 92% |
+| typical | Tour Card | 13.4 | 6.6 | -3913 | -3934 | 183 | 15.1% | 200/200 | 3318 | 97.3% |
+| typical | Palace | 20 | 0 | 22219 | 22364 | 145 | 0.4% | 0/0 | 0 | 73.9% |
+| strong | Club | 19.2 | 0.8 | 33222 | 35554 | 2333 | 6.2% | 1/0 | 8 | 16% |
+| strong | Opens | 18.9 | 1.1 | 34087 | 36596 | 2509 | 6.2% | 5/2 | 44 | 24.6% |
+| strong | DPNZ | 20 | 0 | 26605 | 28817 | 2335 | 6.7% | 25/19 | 0 | 43.8% |
+| strong | Trans-Tas | 20 | 0 | 24844 | 27064 | 2378 | 7% | 29/21 | 1 | 63.8% |
+| strong | Tour Card | 18.9 | 1.1 | 20360 | 22357 | 2022 | 7.2% | 38/28 | 553 | 80.2% |
+| strong | Palace | 20 | 0 | 34796 | 37703 | 2908 | 6.1% | 0/0 | 0 | 73.8% |
+
+Lose-on-purpose farm (book the cheapest event, lose round 1, every week), mean net per played week:
+| Level | Net/week without | Net/week with retainer | Retainer |
+|---|---|---|---|
+| Club | -5 | -5 | 10 |
+| Opens | -89 | -89 | 40 |
+| DPNZ | -115 | -115 | 100 |
+| Trans-Tas | -120 | -120 | 250 |
+| Tour Card | -115 | -115 | 500 |
+| Palace | 1095 | 1095 | 500 |
