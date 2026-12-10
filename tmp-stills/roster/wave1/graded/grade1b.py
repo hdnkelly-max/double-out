@@ -61,19 +61,21 @@ def run(name,src,out,fn):
         if o.name=='r': o.scale=(1,1,1);o.location=(0,0,0)
     bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_skins=True,export_animations=False,export_yup=True,export_image_format='JPEG',export_jpeg_quality=90)
-def regrade_skin(srgb,target,strength=0.9,mesh=None,cam=None,f=None,pts=((255,200),(190,330),(325,330),(255,310)),pw=0.75):
+def regrade_skin(srgb,target,strength=0.9,mesh=None,cam=None,f=None,pts=((255,200),(190,330),(325,330),(255,310)),pw=0.75,tol=0.16):
     W,Hh=srgb.shape[1],srgb.shape[0];refs=[]
     for (px,py) in pts:
         h=ray(mesh,cam,f,px,py)
         if h:
             ix=int(h[0]*W)%W;iy=int(h[1]*Hh)%Hh;refs.append(srgb[max(0,iy-2):iy+3,max(0,ix-2):ix+3].reshape(-1,3).mean(0))
     ref=np.median(np.array(refs),0)
-    dist=np.sqrt(((srgb-ref)**2).sum(2));k=np.clip(1.25-dist/0.16,0,1);k=np.minimum(k,1.0)
+    dist=np.sqrt(((srgb-ref)**2).sum(2));k=np.clip(1.25-dist/tol,0,1);k=np.minimum(k,1.0)
     from PIL import Image as _I,ImageFilter as _F
     k=np.asarray(_I.fromarray((k*255).astype(np.uint8)).filter(_F.GaussianBlur(5))).astype(np.float32)[...,None]/255
     gain=(np.array(target)/np.maximum(ref,1e-3))**pw
     out=srgb*(1-k*strength)+np.clip(srgb*gain,0,1)*k*strength
     print('skin ref',ref,'target',target,'gain',gain,'mask frac',float(k.mean()));return out
+def lisa(mesh,cam,f,s,W,Hh):
+    return regrade_skin(s,hexn('#a8693f'),0.92,mesh,cam,f,pts=((240,215),(150,425),(340,415),(235,385)),pw=0.85,tol=0.34)
 def hexn(h):return np.array([int(h[i:i+2],16)/255 for i in (1,3,5)])
 def tama(mesh,cam,f,s,W,Hh):
     s=regrade_skin(s,hexn('#8a5634'),0.92,mesh,cam,f)
@@ -130,6 +132,6 @@ def shazza(mesh,cam,f,s,W,Hh):
     apply_layers(s,lay);return s
 if __name__=='__main__':
     which=sys.argv[-1]
-    cfg={'tama':('13_tama_rig',tama),'dave':('11_dave_rig',dave),'gaz':('12_gaz_rig',gaz),'shazza2':('10_shazza_v2_rig',shazza)}[which]
+    cfg={'tama':('13_tama_rig',tama),'dave':('11_dave_rig',dave),'gaz':('12_gaz_rig',gaz),'shazza2':('10_shazza_v2_rig',shazza),'lisa':('lisa/14_lisa_rig',lisa)}[which]
     import os;os.makedirs('/home/claude/wave1/graded',exist_ok=True)
     run(which,'/home/claude/wave1/%s.glb'%cfg[0],'/home/claude/wave1/graded/%s_g.glb'%cfg[0],cfg[1]);print('DONE')

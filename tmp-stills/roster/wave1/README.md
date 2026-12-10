@@ -19,3 +19,8 @@ Look specs from Experience (face kit and roster data). Casting art from ChatGPT 
 
 ## Grade pass (11 Dec): `graded/`
 Texture-level fixes baked into the GLBs (`*_g.glb`, base colour only, rig untouched). Script `graded/grade1b.py`: skin regrade by colour cluster sampled from cheek and forehead (soft mask, blurred), plus ray-cast UV painting for the Tama scar, Dave lids, Gaz freckles and Shazza roots. ChatGPT re-rate 9.2/10 overall: Shazza 9.2 SHIP, Gaz 9.6 SHIP, Tama 9.3 SHIP, Dave 8.8 FIX then P1 applied (warmth cut 25%, not re-rated). Engine can take these GLBs as the cast source instead of the raw ones.
+
+## Wave 1c (11 Dec): Lisa Tane and Mere Hohepa
+Look specs from Experience. Lisa (face kit): female, mid brown #a8693f, near-black ponytail, round glasses, silver earring, navy shirt. Mere (name-seeded): fair #f1c9a5, long grey hair, black shirt, older woman, beard flag overridden. Same Tripo pipeline, 100 credits each. Files in `lisa/` and `mere/` (casting, rig GLB, portraits 512 and 256). Lisa's skin came out too light, so `graded/lisa/14_lisa_rig_g.glb` has it regraded to #a8693f (`grade1b.py lisa`, wider cluster tolerance). Mere ships raw. Sheet: `score_sheet_lisa_mere_dave.png` (Lisa graded, Mere, Dave at warmth -25%).
+| Lisa Tane | lisa/casting.png | graded/lisa/14_lisa_rig_g.glb | SHIP |
+| Mere Hohepa | mere/casting.png | mere/15_mere_rig.glb | SHIP |
