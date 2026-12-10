@@ -1,7 +1,7 @@
 /* TOPS S4 · SHARED UI REMAP (flag ?ui=1, localStorage tops_ui=1, ?ui=0 clears). M11.
    The shell (cards, rebrand, house, settings...) grew its own palette: teal-black surfaces, a lime accent, five golds, six reds, Manrope.
    With the flag on, this walks the loaded stylesheets once and rewrites those literals to the s4tok.css tokens IN PLACE (CSSOM), so the
-   cascade order is exactly what it was. Lime fills become red with ivory text (red is the one primary). Flag off: nothing runs, no style is touched.
+   cascade order is exactly what it was. Lime fills become a deeper red (#C81E25, ivory text 4.86:1) with ivory text (red is the one primary). Flag off: nothing runs, no style is touched.
    No gameplay, scoring, throw, economy or reward code. */
 (function () {
   'use strict';
@@ -38,20 +38,21 @@
     for (const rule of rules) {
       if (rule.cssRules && !rule.style) { try { fix(rule.cssRules); } catch (e) {} continue; }
       const st = rule.style; if (!st || rule.type === 5 /* font-face */ || done.has(rule)) continue; done.add(rule);
-      const len = st.length, props = []; for (let i = 0; i < len; i++) props.push(st[i]);
+      const len = st.length, props = []; let pend = false; for (let i = 0; i < len; i++) props.push(st[i]);
       for (const p of props) {
         if (p.startsWith('--')) continue;
-        let v = st.getPropertyValue(p); if (!v) continue; const pr = st.getPropertyPriority(p);
+        let v = st.getPropertyValue(p); if (!v) { pend = true; continue; } const pr = st.getPropertyPriority(p);
         if ((p === 'background' || p === 'background-color') && !/gradient|url/i.test(v)) {
           const mm = v.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
           if ((mm && LIME[mm[1] + ',' + mm[2] + ',' + mm[3]]) || /var\(\s*--lime/.test(v)) {
-            st.setProperty(p, '#' + TOK.red, 'important'); st.setProperty('color', '#' + TOK.text, 'important'); continue;
+            st.setProperty(p, '#C81E25', 'important'); st.setProperty('color', '#' + TOK.text, 'important'); continue;
           }
         }
         let nv = swap(v);
         if (p.indexOf('font') === 0 && /manrope/i.test(nv)) nv = nv.replace(/["']?Manrope["']?/gi, 'Inter');
         if (nv !== v) { try { st.setProperty(p, nv, pr); } catch (e) {} }
       }
+      if (pend) { try { const ct = st.cssText, nt = swap(ct); if (nt !== ct) st.cssText = nt; } catch (e) {} }   /* shorthands holding var() read back empty; rewrite them through cssText */
     }
   }
   function run() { for (const sh of Array.from(document.styleSheets)) { try { fix(sh.cssRules); } catch (e) {} } }
