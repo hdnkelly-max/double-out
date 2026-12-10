@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796907450831";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796908832193";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -13903,9 +13903,16 @@ function feelPaneHold(e){if(feelPhone()||!V.isSplit())return false;return e.clie
 // --- pull pad ---
 const PA=$('pullArea'),PAD=$('pullPad'),PAL=$('paLabel'),PAV=$('paVerdict'),PAM=$('paMark'),PAWIN=$('paWin');let paState='',paVerdT=0,paWinKey='';
 function padCanPull(){return !!(S&&!S.done&&!S.busy&&!S.p[S.cur].ai&&!S.mateTurn&&S.view!==1&&!S.breathe&&!V.walking());}
-if(PAD){PAD.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();if(!padCanPull())return;try{PAD.setPointerCapture(e.pointerId);}catch(x){}S.padPtr=e.pointerId;startPull('pad',e);});
- PAD.addEventListener('pointerup',e=>{if(S&&S.pulling&&S.pullSrc==='pad')release(e,'pad');});
- PAD.addEventListener('pointercancel',()=>{if(S&&S.pullSrc==='pad')cancelPull();});
+/* Cold phone (Engine 11 Dec, S4 only): the pad is dim while S.busy (setup, a dart landing). A press in that gap used to be dropped with no word. Now it is held for up to 1.5 s and starts the pull the moment the game is ready, if the finger is still down; the pull then times from that start, so the timing window is untouched (startPull and throwParams are not changed). */
+const PADQ={q:null,iv:0,MAX:1500,off(){this.q=null;clearInterval(this.iv);this.iv=0;},
+ busyOnly(){return !!(S&&S.busy&&!S.done&&!S.p[S.cur].ai&&!S.mateTurn&&S.view!==1&&!S.breathe&&!S.pulling&&!(S.bull&&S.bull.me!=null&&S.bull.op==null));},
+ hold(e){if(!window.TOPS_S4FLAG||window.TOPS_PADQ===0||!this.busyOnly())return false;if(this.q)return true;/* one finger owns the queued press; a second touch is ignored */this.q={id:e.pointerId,t:performance.now()};try{PAD.setPointerCapture(e.pointerId);}catch(x){}
+  this.iv=setInterval(()=>{const q=this.q;if(!q||!S||S.done||performance.now()-q.t>this.MAX){this.off();return;}if(padCanPull()&&!(S.noPullUntil&&performance.now()<S.noPullUntil)){this.off();S.padPtr=q.id;S.padQd=1;startPull('pad',null);}else if(!S.busy&&!this.busyOnly()){this.off();}},30);return true;}};
+if(PAD){PAD.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();if(!padCanPull()){PADQ.hold(e);return;}try{PAD.setPointerCapture(e.pointerId);}catch(x){}S.padPtr=e.pointerId;S.padQd=0;startPull('pad',e);});
+ PAD.addEventListener('pointerup',e=>{if(PADQ.q&&PADQ.q.id===e.pointerId)PADQ.off();if(S&&S.pulling&&S.pullSrc==='pad'){if(S.padQd&&S.padPtr!=null&&e.pointerId!==S.padPtr)return;release(e,'pad');}});
+ PAD.addEventListener('lostpointercapture',e=>{if(PADQ.q&&PADQ.q.id===e.pointerId)PADQ.off();});
+ window.addEventListener('blur',()=>PADQ.off());document.addEventListener('visibilitychange',()=>{if(document.hidden)PADQ.off();});
+ PAD.addEventListener('pointercancel',()=>{PADQ.off();if(S&&S.pullSrc==='pad')cancelPull();});
  PAD.addEventListener('lostpointercapture',()=>{if(S&&S.pulling&&S.pullSrc==='pad')cancelPull();});
  PAD.addEventListener('contextmenu',e=>e.preventDefault());}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPull();breatheEnd();}});
@@ -13924,7 +13931,7 @@ function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=t
  if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
  else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
- else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:'Hold to pull');
+ else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:(window.TOPS_S4FLAG&&window.TOPS_PADQ!==0?(PADQ.q?'Keep holding…':'Getting ready…'):'Hold to pull'));
  else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Drag board to aim · Hold here to throw':'Hold here to throw');}
  if(PAV){if(paVerdT&&now>paVerdT){paVerdT=0;PAV.classList.remove('show');}else if(!paVerdT&&S.pulling&&S.over){if(PAV.textContent!=='Wide'){PAV.textContent='Wide';PAV.className='pa-verdict show wide';}}else if(!paVerdT&&PAV.classList.contains('wide')){PAV.className='pa-verdict';}}}
 function feelVerdictText(){const n=S&&S.perfStreak||0;return (S.lastTiming==='Perfect'&&n>=2)?'Perfect ×'+n:S.lastTiming+(S.lastTiming==='Flush'||S.lastTiming==='Perfect'?'':(S.lastArrow||''));}
@@ -15929,7 +15936,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.65';
+window.TOPS_VER='6.66';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -32502,6 +32509,22 @@ html.s4scene #s4bench .s4b-arc .g{stroke:rgba(241,236,226,.62);stroke-width:2}
 html.s4scene #s4bench .s4b-arc .c{stroke-width:3.5}
 html.s4scene #s4bench .s4b-cap{display:inline-block;align-self:center;margin:0 auto;padding:4px 10px;border-radius:var(--tk-r);background:rgba(16,17,20,.72);color:var(--tk-text);font:600 12px var(--tk-font-body)}
 @media (max-height:700px){html.s4scene #s4bench .s4b-cap{display:none}}
+
+/* hub fixes, short phones (360x640): bigger figure on the right, readable pin labels (dark pill) so Play tonight and the left cluster stop fighting the room art */
+@media (max-height:700px){
+html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:68%;height:56%;bottom:9%}
+html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:68%;bottom:calc(10% - 1.2cqh)}
+html.s4scene #rbApp .s4hh-mk .tg{background:rgba(16,17,20,.72);padding:2px 7px;border-radius:8px;font-size:11px;letter-spacing:.1em;text-shadow:none}
+}
+
+/* bench as a workbench (ChatGPT BENCH2): dart rests on a timber bench top with a contact shadow, parts sit in recessed slots, items lie on a dark mat with one ring for the equipped item. CSS only. */
+#s4bench .s4b-img::before{content:"";position:absolute;left:-22px;right:-22px;top:calc(50% + 4px);height:11px;border-radius:3px;background:linear-gradient(180deg,#8a6238 0,#5a3d22 45%,#2f2012 100%);box-shadow:0 1px 0 rgba(255,225,170,.22) inset,0 8px 14px rgba(0,0,0,.6);z-index:0;pointer-events:none}
+#s4bench .s4b-img::after{content:"";position:absolute;left:12%;right:12%;top:calc(50% + 1px);height:9px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(2px);z-index:0;pointer-events:none}
+#s4bench .s4b-img img{position:relative;z-index:1}
+#s4bench .s4b-track{z-index:2}
+#s4bench .s4b-tabs button{border-radius:8px;box-shadow:inset 0 3px 9px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,235,200,.08)}
+#s4bench .s4b-row{background:rgba(0,0,0,.34);border-radius:10px;box-shadow:inset 0 2px 10px rgba(0,0,0,.55);padding:10px;margin:0}
+#s4bench .s4b-c:not(.on){border-color:transparent;background:rgba(28,29,33,.55)}
 </style>
 <script>/* TOPS S4 · THE LOOP SLICE (proof, flag ?bench=1 or localStorage tops_bench=1). Hayden 10 Dec: the in-between should feel like playing.
    1. SETUP BENCH: barrel, shaft, flight, point from what you own; the three readouts are the REAL throwParams() for the setup on screen (it is
@@ -38126,7 +38149,8 @@ html.s4in #intro{display:none!important}
   }
   const busy = () => { try { const ld = document.getElementById('loading'); if (ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none' && +getComputedStyle(ld).opacity > .05) return 'loading';
       const b = document.body.classList; if (b.contains('tc-walking') || b.contains('tc-oppwalk') || document.getElementById('tcOppWalk')) return 'walk';
-      const e = document.querySelector('#s4Ent'); if (e && !e.classList.contains('s4-out')) return 'walkpanel'; } catch (e) {} return null; };
+      const e = document.querySelector('#s4Ent'); if (e && !e.classList.contains('s4-out')) return 'walkpanel';
+      if (typeof S !== 'undefined' && S && S.pulling) return 'pull';   /* a pull is held: the card waits, so its window-level capture never swallows the release (Engine 11 Dec) */ } catch (e) {} return null; };
   function show(args) {
     const [p0, p1, opts, t] = args, S0 = S; const o = info(p0, p1, opts, t);
     const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; el.innerHTML = html(o, p0, p1, opts); document.body.appendChild(el);
@@ -38145,7 +38169,7 @@ html.s4in #intro{display:none!important}
   }
   // a tap anywhere closes it once it's ready (from 1.2 s); captured at the window so nothing underneath (the pull pad, the old card's
   // own skip) sees it
-  const tap = ev => { if (!I.el) return; ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now(); if (at - I.t0 < 1200) return;   /* when the tap happened, not when a busy phone got to it */ if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
+  const tap = ev => { if (!I.el) return; if ((ev.type === 'pointerup' || ev.type === 'touchend' || ev.type === 'pointercancel') && typeof S !== 'undefined' && S && S.pulling) return;   /* a held pull must still see its release */ ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now(); if (at - I.t0 < 1200) return;   /* when the tap happened, not when a busy phone got to it */ if (ev.type === 'pointerdown' || ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)) close(ev.type === 'keydown' ? 'key' : 'tap'); };
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'mousedown', 'mouseup'].forEach(t => window.addEventListener(t, tap, { capture: true, passive: false })); window.addEventListener('keydown', tap, true);
   // wait for the loading card and any walk-on, then show; the match ending first (or a new one) drops it
   function queue(args) {
@@ -42585,6 +42609,14 @@ body:has(.s4sp-sheet) .s4sp-note{display:none}.s4sp-sheet{outline:0}
   const REAL = new Set(['shot', 'harrows', 'reddragon', 'unicorn', 'bulls', 'target', 'winmau', 'targetpro']);   // real dart brands: brand colours + name as a text wordmark, no logo file
   const LIST = RAW.map(([id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m]) => ({ id, brand, tier, lean, key, shirt, trim, flight, darts, house, walk, o, tag, h, m,
     barrel: 'sp_' + id, label: brand.toUpperCase().replace(/ & /g, ' & '), logo: REAL.has(id) ? null : 's3/sponsors/' + id + '.webp', real: REAL.has(id), cosFlight: 'flight_sp_' + id, cosWalk: walk ? 'walk_sp_' + id : null, houseId: 'sp_' + id }));
+  /* BRAND KEYS (doc 31 / doc 157, TOPS 0 11 Dec): engine sponsor id -> Director's fictional brand key for the mark. Names are placeholders until they clear a
+     trademark search, so code reads the KEY, never the name. The six fictional sponsors keep their own logo files (null). winmau waits for the new tier 5 brand
+     (Director is adding three darts-sector brands for tiers 4 and 5); until then it has no key and falls back to its text wordmark. Marks are read from
+     s4/brands/mark_<key>.svg only with ?brandmarks=1, so the default build is unchanged. */
+  const BRAND_KEY = { shot: 'darts_premium', harrows: 'barrels', reddragon: 'flights', unicorn: 'apparel', bulls: 'freight', target: 'marine', targetpro: 'precision', winmau: null };
+  const brandsOn = () => { try { return !!root.TOPS_BRANDMARKS || new URLSearchParams(root.location.search).get('brandmarks') === '1'; } catch (e) { return false; } };
+  LIST.forEach(s => { s.brandKey = BRAND_KEY[s.id] || null; });
+  const markFor = s => (s && s.brandKey && brandsOn()) ? 's4/brands/mark_' + s.brandKey + '.svg' : (s ? s.logo : null);
   const BY = Object.fromEntries(LIST.map(s => [s.id, s]));
   // real brands have no brand-named sprite (Director's are fictional logos), so their house gift is an item the catalogue already has
   const REALHOUSE = { shot: 'wd_neon', harrows: 'tr_rack', reddragon: 'wd_clock', unicorn: 'fr_gold', bulls: 'li_arm', target: 'tr_glass', winmau: 'db_blade', targetpro: 'fr_case' };
@@ -42657,7 +42689,7 @@ body:has(.s4sp-sheet) .s4sp-note{display:none}.s4sp-sheet{outline:0}
     return own.concat(below.slice(0, 1)).slice(0, 3); }
   const LEGACY = { shot: 'shot', rd: 'reddragon', harrows: 'harrows', target: 'target', winmau: 'winmau' };
   const RULES = { cnt, bnOk, BN_KINDS, bonusFor, bonusText, bonusFeed, WALL, wallGear, CAP, LEAN, LEANN, TARGET, BIGCO, AVGT, MATCHES, BOOST_MAX, SMALL, newContract, count, result, settle, progress, offerIds, targetText, LEGACY, gkey };
-  root.TOPS_SPONSORS = { LIST, BY, RULES };
+  root.TOPS_SPONSORS = { LIST, BY, RULES, BRAND_KEY, markFor };
   if (typeof window === 'undefined') return;
 
   /* ---------- the game side ---------- */
@@ -42817,7 +42849,7 @@ body:has(.s4sp-sheet) .s4sp-note{display:none}.s4sp-sheet{outline:0}
   try { if (typeof showShop === 'function') { const _ss = showShop; showShop = function () { const r = _ss.apply(this, arguments); hideLocked(); return r; }; } } catch (e) {}
   try { if (typeof showHub === 'function') { const _sh = showHub; showHub = function () { const r = _sh.apply(this, arguments); migrate(); return r; }; } } catch (e) {}
   let n = 0; const boot = setInterval(() => { if (circ() && T() && st()) { migrate(); clearInterval(boot); } else if (++n > 25) clearInterval(boot); }, 700);
-  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: s.logo, real: !!s.real } : null; };
+  const kit = () => { const s = now(); return s ? { id: s.id, brand: s.brand, label: s.label, shirt: s.shirt, trim: s.trim, flight: s.flight, logo: markFor(s), brandKey: s.brandKey || null, real: !!s.real } : null; };
   Object.assign(root.TOPS_SPONSORS, { bonus: () => { const s = save.sp; return s && s.c && s.c.bn ? { text: bonusText(s.c.bn), done: !!s.c.bn.done } : null; }, wall: () => { const s = save.sp, x = s && s.id ? BY[s.id] : null; return wallGear(s ? cnt(s.bw) : 0, x ? x.brand : ''); }, kit, current: () => now(), state: () => save.sp || null, sign, makeOffers, migrate, onMatch, feed, card, endContract });
 })();
 </script>
