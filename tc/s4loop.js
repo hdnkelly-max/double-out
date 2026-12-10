@@ -69,6 +69,23 @@
       return typeof t === 'string' ? t : '';
     } catch (e) { return ''; }
   }
+  /* the dead lower half: your real barrel large on a bench mat, shaft / flight / point as three icon rows */
+  function showcase(img, sp) {
+    try {
+      const ic = {
+        shaft: '<svg viewBox="0 0 24 24"><path d="M3 12h18M7 9v6M11 9v6M15 9v6"/></svg>',
+        flight: '<svg viewBox="0 0 24 24"><path d="M4 12l8-7 8 7-8 7z"/></svg>',
+        point: '<svg viewBox="0 0 24 24"><path d="M3 12h13l5-1v2l-5-1"/></svg>'
+      };
+      const F = window.TOPS_KITFX, kit = !!(F && window.TOPS_S4KIT), sv = save.setup || {};
+      const nm = (L, id) => { const x = (L || []).find(y => y.id === id) || (L || [])[0]; return x ? x.n : ''; };
+      const rows = [['Shaft', 'shaft', nm(SHAFTS, sv.shaft)], ['Flight', 'flight', nm(FSHAPES, sv.flight)], ['Point', 'point', nm(POINTS, sv.point)]].map(([t, k, n]) => {
+        let ln = ''; try { const v = kit && F[k] ? F[k][sv[k]] : ''; ln = typeof v === 'string' ? v : ''; } catch (e) {}
+        return `<li data-k="${k}">${ic[k]}<span><b>${esc(n)}</b>${ln ? `<small>${esc(ln)}</small>` : ''}</span><em>${t}</em></li>`;
+      }).join('');
+      return `<section class="s4b-show" aria-label="Your dart on the bench"><div class="s4b-mat"><img alt="" src="${img}"></div><ul>${rows}</ul></section>`;
+    } catch (e) { return ''; }
+  }
   function draw() {
     if (!root) return;
     const R = ranges(), p = params(...cur()), g = gripOf(); if (!p) return;
@@ -92,6 +109,7 @@
       <section class="s4b-ro" aria-label="Readout"><span><b>${p.s0.toFixed(1)}</b>Spread mm</span><span><b>${p.A.toFixed(0)}</b>Drift mm</span><span><b>${p.P.toFixed(0)}</b>Window ms</span></section>
       <nav class="s4b-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</nav>
       <div class="s4b-row" data-tab="${tab}">${tiles}</div>
+      ${showcase(img, sp)}
       ${fxLine() ? `<p class="s4b-fx">${esc(fxLine())}</p>` : ''}
     </div>
     <footer class="s4b-f"><button type="button" class="s4b-go" id="s4bGo">Throw 3 darts</button></footer>`;
@@ -186,9 +204,9 @@
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
-        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
-        ${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}
-        <div class="s4d-chips">
+        <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
+        <div class="s4d-prize"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div>
+        <div class="s4d-chips" hidden>
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
           <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
           ${top ? `<span class="ch"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>${esc(top.n)} +${lit.length ? '1' : Math.round(top.gain)}</span>` : ''}
