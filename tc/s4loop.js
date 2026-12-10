@@ -158,6 +158,10 @@
     const a = by[best], hit = a.filter(r => r.score === r.scoreBefore && /^D/i.test(String(r.hit))).length, out = a.filter(r => Math.hypot(r.x, r.y) > 170).length;
     return { d: best, n: a.length, hit, out, text: `${hit} of your ${a.length} darts at D${best} hit the double` + (out ? `, ${out} went outside the wire.` : '.') };
   }
+  /* TOPS_DEBRIEF.data(): what the last debrief found (worst double and its counts); the hub's Practise pin reads it. Local to this phone, presentation only. */
+  const DEBK = 'tops_lastdeb';
+  const debData = () => { try { const o = JSON.parse(localStorage.getItem(DEBK) || 'null'); return o && o.d >= 1 && o.d <= 20 ? o : null; } catch (e) { return null; } };
+  window.TOPS_DEBRIEF = { data: debData };
   const SIL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z"/></svg>';
   const TRF = { DAVID: 1, LEE: 1, GENE: 1 };
   const money0 = v => '$' + Math.round(v || 0);
@@ -177,7 +181,7 @@
       const oppTripo = !!TRF[String(p1.name || '').toUpperCase()];
       const initials = String(p1.disp || p1.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const rows = [['3-dart average', av(p0), av(p1)], ['180s', p0.t180 || 0, p1.t180 || 0], ['Doubles hit', co(p0), co(p1)]];
-      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins);
+      const ds = myDarts(p0), ins = insight(ds), canDrill = !!(c && !c.run && ins); try { if (ins) localStorage.setItem(DEBK, JSON.stringify({ d: ins.d, n: ins.n, hit: ins.hit, out: ins.out, t: Date.now() })); } catch (e) {}
       const nxt = c && c.next && c.next.oppName ? c.next.oppName : '';
       const d = document.createElement('div'); d.id = 's4deb'; d.className = 's4d';
       d.innerHTML = `
@@ -217,7 +221,8 @@
   if (SCN) {
     document.documentElement.classList.add('s4scene');
     const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
-    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55] };
+    const BOARDIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>';
+    const PIN = { board: [.409, .295], phone: [.262, .468], shelf: [.186, .53], cards: [.60, .14], bench: [.352, .55], prac: [.425, .74] };
     const snapNow = () => { try { const c = career(), v = C3.V3(), f = (save.st2 && save.st2.form) ? Object.keys(save.st2.form).reduce((t, k) => t + (save.st2.form[k] || 0), 0) : 0; return { bank: (c && c.bank) || 0, lv: v ? v.lv : 0, m: save.matches || 0, f: Math.round(f), t: Date.now() }; } catch (e) { return null; } };
     const saveSnap = () => { try { const n = snapNow(); if (n) localStorage.setItem('tops_s4snap', JSON.stringify(n)); } catch (e) {} };
     addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnap(); });
@@ -247,13 +252,17 @@
           m.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + WRENCH + '</span><span class="tg" aria-hidden="true">Setup</span>';
           stage.appendChild(m);
         }
+        { const dd = debData(), lab = dd ? 'Practise D' + dd.d : 'Practise doubles'; let pm = stage && stage.querySelector('.s4hh-prac');
+          if (stage && !pm) { pm = document.createElement('button'); pm.type = 'button'; pm.className = 's4hh-mk s4hh-prac'; pm.dataset.hh = 'prac'; pm.style.cssText = 'left:' + PIN.prac[0] * 100 + '%;top:' + PIN.prac[1] * 100 + '%;--gl:72px'; pm.dataset.ty = PIN.prac[1];
+            pm.innerHTML = '<span class="gl" aria-hidden="true"></span><span class="rg" aria-hidden="true">' + BOARDIC + '</span><span class="tg" aria-hidden="true"></span>'; stage.appendChild(pm); }
+          if (pm) { const t = pm.querySelector('.tg'); if (t && t.textContent !== lab) t.textContent = lab; pm.setAttribute('aria-label', dd ? lab + ': your worst double last match, ' + dd.hit + ' of ' + dd.n + ' darts hit' : lab); } }
         const tn = hh.querySelector('.s4hh-tn');
         if (tn && !tn.dataset.sc && go) { tn.dataset.sc = '1'; const sm = go.querySelector('small'), bb = go.querySelector('b'); const p = document.createElement('p'); p.className = 's4sc-hint'; p.textContent = (bb ? bb.textContent.replace('Play tonight', 'Tap the board to play') : '') + (sm ? ' · ' + sm.textContent : ''); tn.querySelector('.hd').appendChild(p); }
         if (tn && !hh.querySelector('.s4sc-ch')) { const it = changed(); if (it) { const d = document.createElement('div'); d.className = 's4sc-ch'; d.innerHTML = '<p>Since your last visit</p><div>' + it.map(([k, v, c]) => `<span title="${k} since your last visit"><b class="${c}"><small>${k}</small>${v}</b></span>`).join(''); tn.after(d); } }
       } catch (e) {}
     };
     setInterval(fix, 600);
-    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); } }, true);
+    window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s4hh-bench'); if (b) { saveSnap(); e.stopPropagation(); e.preventDefault(); open(); return; } const pr = e.target.closest && e.target.closest('.s4hh-prac'); if (pr) { e.stopPropagation(); e.preventDefault(); try { saveSnap(); startDrill('doubles'); } catch (x) {} } }, true);
   }
 
   /* entry points: a Setup bench button on the hub, and window.TOPS_BENCH_OPEN() */
