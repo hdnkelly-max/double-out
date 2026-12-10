@@ -16,6 +16,11 @@ async function twenty(b, q) {
       o.rows.push({ m, lv: v.lv, ups: (x.ups || []).length, consol: x.consol ? { v: x.consol.v, n: x.consol.n, why: x.consol.why } : null, dry: v.dry | 0, dryN: v.dryN | 0, unl: (v.unl || []).length }); }
     const v = C3.V3(); o.end = { lv: v.lv, xp: v.xp, dry: v.dry, dryN: v.dryN, fl: (v.unl || []).filter(u => u.drought).map(u => u.v), allFl: (v.unl || []).filter(u => u.k === 'flight').map(u => u.v) };
     persist(); o.saved = JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key) || 'null'); } catch (e) { o.err = String(e.stack || e).slice(0, 500); } return o; });
+  // a literal page reload: the counter and cap come back from the saved career, and 6 more lost matches pay nothing (cap 3 reached) while the level keeps counting
+  if (!r.err) { await p.reload(); await p.waitForTimeout(5000);
+    r.reload = await p.evaluate(() => { const o = {}; try { save.authSeen = true; save.lessonDone = true; try { $('login').hidden = true; } catch (e) {} V.walkOn = () => {}; const v = C3.V3(); o.back = { dry: v.dry | 0, dryN: v.dryN | 0, lv: v.lv, fl: (v.unl || []).filter(u => u.drought).length }; TOPS_S3.view(); o.more = [];
+      for (let m = 1; m <= 6; m++) { const c = career(); if (!c.circuit.live) { c.bank = Math.max(c.bank, 60); TOPS_S3.book(TOPS_CIRCUIT.calendar(c.circuit).filter(e => !e.invite)[0].id); } TOPS_S3._playNow(); S.won = false; S.p[0].pts = 120; S.p[0].darts = 18; S.p[0].legs = 0; careerAfterMatch(); S.done = true; o.more.push(!!(S.s3xp && S.s3xp.consol)); }
+      const w = C3.V3(); o.end = { dry: w.dry | 0, dryN: w.dryN | 0, fl: (w.unl || []).filter(u => u.drought).length }; } catch (e) { o.err = String(e.stack || e).slice(0, 400); } return o; }); }
   r.errs = errs; await p.close(); return r; }
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--allow-file-access-from-files'] }); const f = [];
@@ -27,6 +32,10 @@ async function twenty(b, q) {
     let run = 0, worst = 0; on.rows.forEach(r => { if (r.ups || r.consol) run = 0; else { run++; worst = Math.max(worst, run); } }); if (worst > 2) f.push('longest quiet run with the flag on is ' + worst + ', expected <= 2');
     if (on.end.dryN !== 3) f.push('cap: dryN ' + on.end.dryN); if (new Set(on.end.fl).size !== on.end.fl.length || on.end.allFl.length !== new Set(on.end.allFl).size) f.push('a flight colour was paid twice: ' + JSON.stringify(on.end));
     if (!on.saved || !on.saved.career || !on.saved.career.v3 || on.saved.career.v3.dryN !== 3) f.push('the counter and cap are not in the saved career: ' + JSON.stringify(on.saved && on.saved.career && on.saved.career.v3 && { dry: on.saved.career.v3.dry, dryN: on.saved.career.v3.dryN })); }
+  if (!on.err && !on.reload) f.push('the reload step did not run');
+  if (on.reload) { const rl = on.reload; if (rl.err) f.push('reload crashed: ' + rl.err); else {
+    if (rl.back.dryN !== 3 || rl.back.fl !== 3 || rl.back.dry !== on.end.dry) f.push('after a page reload the counter or cap changed: ' + JSON.stringify(rl.back) + ' vs ' + JSON.stringify({ dry: on.end.dry, dryN: on.end.dryN }));
+    if (rl.more.some(Boolean) || rl.end.dryN !== 3 || rl.end.fl !== 3) f.push('after a reload a 4th consolation was paid ' + JSON.stringify(rl)); } }
   if (!off.err) {
     if (off.rows.some(r => r.consol)) f.push('flag off: a consolation was paid'); if (off.rows.some(r => r.dry || r.dryN)) f.push('flag off: the counter was written'); if (off.end.fl.length) f.push('flag off: drought flights in the save'); }
   if (!on.err && !off.err) { if (on.end.lv !== off.end.lv || on.end.xp !== off.end.xp) f.push('the consolation changed level or XP: on ' + on.end.lv + '/' + on.end.xp + ' off ' + off.end.lv + '/' + off.end.xp);
