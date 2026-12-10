@@ -1,0 +1,10 @@
+/* M11 one shared UI system (doc 153 spec). Tokens only: nothing here draws anything by itself. New and reworked screens use var(--tk-*) and never a literal colour. */
+:root{
+ --tk-canvas:#101114;--tk-surface:#1C1D21;--tk-raised:#24262B;--tk-divider:#34363C;
+ --tk-text:#F1ECE2;--tk-sub:#B9B4AA;--tk-muted:#8D9391;
+ --tk-red:#E2232A;--tk-green:#47B881;--tk-gold:#F2C14E;
+ --tk-font-display:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--tk-font-label:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--tk-font-body:Inter,system-ui,sans-serif;
+ --tk-r:8px;--tk-u:4px;--tk-btn-h:56px;--tk-tap:44px;
+}
+/* the one primary button, used by debrief, bench and moments */
+.s4-btn{min-height:var(--tk-btn-h);border-radius:var(--tk-r);border:0;background:var(--tk-red);color:var(--tk-text);font:400 24px/1 var(--tk-font-display);letter-spacing:.08em;text-transform:uppercase}
