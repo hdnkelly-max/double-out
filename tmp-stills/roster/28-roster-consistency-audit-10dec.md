@@ -101,3 +101,15 @@ Done, stills only (not engine models): `restyle/` has Big Mal and Pete re-render
 
 ## Update 11 Dec 00:15: wave 1 rebuilds landed (ChatGPT image generation came back)
 Big Mal, Shazza and Pete the Plumber are real rebuilds now: casting image, Tripo HD (20000 polys, 2K, PBR, 45 cr), retopo triangle 20000 (35 cr), Mixamo rig (20 cr), GLB with skeleton. 100 credits each, 300 total (1815 to 1515). Files and portrait sheets (256, 48, 24 against the old stand-in) in `wave1/`. Raw Tripo exports: the engine still needs its tint mask, meshopt and 512 px texture step, then explicit cast ids (`OPP_CAST`). Pete has no tiara (the template bans props; add it as a separate mesh later). Dave Hurring, Gaz Tapsell and Tama Rewiri wait on a one-line look spec each. The Hayden-rig restyles for Big Mal and Pete are superseded.
+
+## Update 11 Dec: wave 1 complete (Shazza v2, Dave, Gaz Pritchard, Tama)
+Look specs came from Experience. All rebuilt through the Tripo pipeline (100 credits each, balance about 1115). ChatGPT score (sheet `wave1/score_sheet_1b.png`), overall 9.0/10:
+| Character | Identity | Distinct | 48 px | 24 px | Verdict | Fix |
+|---|---|---|---|---|---|---|
+| Shazza v2 | 9.2 | 9.5 | 8.8 | 7.8 | SHIP | darker roots (engine grade, non-blocking) |
+| Dave Hurring | 8.5 | 9.3 | 8.5 | 7.5 | SHIP | stronger half-squint, skin runs paler than #b97a4b |
+| Gaz Pritchard | 9.8 | 10 | 9.5 | 9.0 | SHIP | stronger freckles (non-blocking) |
+| Tama Rewiri | 8.2 | 9.0 | 8.7 | 7.8 | FIX | skin too light, deepen to #8a5634; scar barely visible |
+ChatGPT: lock the set, no more regeneration cycles for marginal gains. Gaz is the benchmark.
+Fixes are engine tint and grade work, not new art: per-character skin multiplier for Tama and Dave, root darken for Shazza, freckle overlay for Gaz.
+Wave 1 total: Big Mal, Shazza v2, Pete, Dave, Gaz, Tama. Still blocked on image generation: Lisa Tane, Mere Hohepa (retry every 20 minutes; generation is working now, so these are next on the Director list once Experience sends look specs).
