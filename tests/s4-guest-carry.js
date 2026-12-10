@@ -68,6 +68,17 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       ok(srv.tc[A].own.a1 === 1 && !srv.tc[A].own.c1 && b2.guest.tc && b2.guest.tc.own.c2 === 2, '5: the account\'s server cards are untouched and the guest slot still holds its cards', { srv: srv.tc[A], guest: b2.guest.tc });
       // signing back in to the same account later: still the account's own career, no guest question
       await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(3000); const again = await p.evaluate(() => ({ name: save.name, bank: save.career.bank, own: (save.tc || {}).own })); ok(again.name === 'Account' && again.bank === 500 && !(again.own && again.own.c1), '5: signing back in returns the account career, not a merge', again); }
+    { // 6 (ChatGPT P1) guest -> account A -> sign out -> a different account B: neither account inherits the other's cards or career
+      const p = await H.open2('', { tops_s4_who: 'guest', ['doubleout_s4:guest']: JSON.stringify(guest(6)) }); const A = '99999999-9999-4999-8999-999999999999', B = '77777777-7777-4777-8777-777777777777';
+      srv.rows[A] = { sv: 4, data: Object.assign(J(guest(2)), { name: 'Account', sv: 4, born4: { from: 'none', at: 'q', v: 1 }, career: Object.assign(J(guest(2).career), { bank: 500 }), tc: { v: 1, own: { a1: 1, a2: 3 }, unl: {}, paid: {}, troph: [], picks: [], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } }) }; srv.tc[A] = { own: { a1: 1, a2: 3 }, unl: {}, picks: [] };
+      srv.rows[B] = { sv: 4, data: Object.assign(J(guest(2)), { name: 'Bee', sv: 4, born4: { from: 'none', at: 'q', v: 1 }, career: Object.assign(J(guest(2).career), { bank: 777 }), tc: { v: 1, own: { b1: 1 }, unl: {}, paid: {}, troph: [], picks: [], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } }) }; srv.tc[B] = { own: { b1: 1 }, unl: {}, picks: [] };
+      await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(4000);
+      await p.evaluate(() => netSignOut()); await H.settle(p); await p.waitForTimeout(500);
+      await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), B); await H.settle(p); await p.waitForTimeout(6000);
+      const bb = await p.evaluate(() => ({ name: save.name, bank: save.career.bank, own: (save.tc || {}).own }));
+      ok(bb.name === 'Bee' && bb.bank === 777 && bb.own && bb.own.b1 === 1 && !bb.own.a1 && !bb.own.c1, '6: account B has its own career and cards, nothing of account A or the guest', bb);
+      ok(srv.tc[A].own.a1 === 1 && !srv.tc[A].own.b1 && !srv.tc[A].own.c1 && srv.tc[B].own.b1 === 1 && !srv.tc[B].own.a1 && !srv.tc[B].own.c1, '6: the two server collections stay apart', { A: srv.tc[A], B: srv.tc[B] });
+    }
   } catch (e) { await H.crash(e); }
   await H.done('guest to account: what carries, what does not, no card wipe');
 })();
