@@ -1,0 +1,12 @@
+const {boot}=require('./common');
+(async()=>{const {p,b,shot,srv}=await boot('?s4=1',{pfx:'E'});
+await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.totThrows=500;save.name='Hayden Kelly';save.matches=30;newCareer();const c=career();c.tier=1;c.bank=640;c.wins=9;c.losses=3;c.pts=2400;save.tcWelSeen=1;persist();$('login').hidden=true;TOPS_RB.open('home');});await p.waitForTimeout(3500);
+await p.evaluate(()=>{document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e=>e.remove());});
+const clk=async(sel,name,w=1800)=>{try{await p.click(sel,{timeout:4000});}catch(e){console.log('ERR '+name+' '+e.message.slice(0,60));}await shot(name,w);};
+await clk('#rbApp [data-t="mate"]','mates');
+await clk('#rbApp [data-t="locker"]','locker_load',1500);
+await clk('#rbApp [data-t="stats"]','locker_stats');
+await clk('#rbApp [data-t="cards"]','locker_cards');
+await clk('#rbApp [data-t="troph"]','locker_trophies',2500);
+await clk('#rbApp [data-t="circuit"]','circuit',1800);
+console.log('PE',p._pe.slice(0,3));await b.close();srv.close();})();

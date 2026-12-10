@@ -1,0 +1,16 @@
+const {boot}=require('./common');
+(async()=>{const {p,b,shot,step,srv}=await boot('?s4=1',{pfx:'D'});
+const clean=()=>p.evaluate(()=>{try{delete TC_API.st().welPend;}catch(e){}document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel,.s4max,#s4Lvl,#rbMenuSheet').forEach(e=>e.remove());});
+await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.totThrows=500;save.name='Hayden Kelly';save.matches=30;newCareer();const c=career();c.tier=1;c.bank=640;c.wins=9;c.losses=3;c.pts=2400;c.darts=150;c.tierAvgs=[41,45,40,48];try{newSeason(c);}catch(e){}save.tcWelSeen=1;persist();$('login').hidden=true;try{TOPS_TOWNVIEW.close('t');}catch(e){}TOPS_RB.open('home');});await p.waitForTimeout(3500);await clean();
+const nav=(t)=>step('nav_'+t,(t)=>{document.querySelector(`#rbApp [data-t="${t}"]`).click();},1800);
+await nav('mate');await nav('circuit');
+await step('money',()=>document.getElementById('rbBank').click(),1500);
+for(const t of ['load','stats','cards','troph']) await step('locker_'+t,(t)=>{document.querySelector('#rbApp [data-t="locker"]').click();setTimeout(()=>{const b=document.querySelector(`#rbApp [data-t="${t}"]`);if(b)b.click();},300);},1800);
+await step('shop_darts',()=>document.querySelector('#rbApp [data-t="shop"]').click(),1600);
+await step('shop_setup',()=>{const b=[...document.querySelectorAll('#rbApp button')].find(x=>/setup & gear/i.test(x.textContent));if(b)b.click();},1600);
+await step('shop_scrolled',()=>{document.querySelector('#rbApp [data-t="shop"]').click();setTimeout(()=>{const s=document.querySelector('#rbApp .rb-scroll,#rbApp .rb-body,#rbApp');(document.scrollingElement||s).scrollTop=900;document.querySelectorAll('#rbApp *').forEach(e=>{if(e.scrollHeight>e.clientHeight+50&&/(auto|scroll)/.test(getComputedStyle(e).overflowY))e.scrollTop=900;});},300);},1600);
+await step('customise',()=>{document.querySelector('#rbApp [data-t="home"]').click();setTimeout(()=>{const b=[...document.querySelectorAll('button')].find(x=>/customise/i.test(x.textContent));if(b)b.click();},400);},3500);await clean();
+await step('practice_hub_old',()=>{showHub('practice');},1500);
+await step('how_to_throw',()=>{try{lessonStart();}catch(e){}},3500);
+await step('creator_hero_live',()=>{showCreator(false);},2500);
+console.log('PE',p._pe.slice(0,5));await b.close();srv.close();})();

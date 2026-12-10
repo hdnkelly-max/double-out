@@ -1,0 +1,10 @@
+const {boot}=require('./common');
+const tier=+process.argv[2];
+(async()=>{const {p,b,shot,srv}=await boot('?s4=1',{pfx:'G'+tier+'_'});
+await p.evaluate((tier)=>{save.authSeen=true;save.lessonDone=true;save.totThrows=500;save.name='Hayden Kelly';newCareer();save.tcWelSeen=1;const c=career();c.bank=900;c.tier=tier;persist();$('login').hidden=true;try{TOPS_TOWNVIEW.close('t');}catch(e){}document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e=>e.remove());
+ showHub('play');const n=nextOpponent();beginMatch({mode:'career',tier,p0:'Hayden Kelly',oppKey:n.oppKey,oppName:n.oppName,oppAvg:40+tier*5,legs:3,start:501});},tier);
+await p.waitForFunction(()=>typeof S!=='undefined'&&S&&S.p&&S.p.length>=2,null,{timeout:90000});
+await p.waitForTimeout(4500);await shot('intro',100);
+await p.evaluate(()=>{const i=document.getElementById('s4Intro');if(i)i.click();});await p.waitForTimeout(1500);
+await p.evaluate(()=>{const i=document.getElementById('s4Intro');if(i)i.remove();document.body.classList.remove('s4in');document.querySelectorAll('.ach-pop,.achpop,.tc-sheet').forEach(e=>e.remove());});await shot('aiming',1500);
+console.log('PE',p._pe.slice(0,3));await b.close();srv.close();})();
