@@ -1,0 +1,32 @@
+/* S4 night-end settlement (backlog 53). Only with ?settle=1: every rule hangs on #s4deb.s4st, which only that flag adds. Tokens only.
+   Text 12px or more, no button here (the debrief's own buttons stay 44px or more). Green = money in, white = neutral or out, gold = top-tier title only. */
+#s4deb.s4st .st-wrap{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0;padding-bottom:6px}
+#s4deb.s4st .st-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#s4deb.s4st .st-r{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:0 10px 0 6px;background:var(--tk-surface);border-radius:var(--tk-r);border:1px solid var(--tk-divider)}
+#s4deb.s4st .st-i{position:relative;width:36px;height:36px;border-radius:50%;background:var(--tk-raised);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#s4deb.s4st .st-i svg{width:22px;height:22px;fill:none;stroke:var(--tk-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#s4deb.s4st .st-i img{position:absolute;inset:0;width:100%;height:100%;background:var(--tk-raised);height:100%;object-fit:cover;display:block}
+#s4deb.s4st .st-l{display:flex;flex-direction:column;font:700 14px/1.1 var(--tk-font-label);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-text)}
+#s4deb.s4st .st-l small{font:600 12px/1.2 var(--tk-font-label);letter-spacing:.08em;color:var(--tk-sub)}
+#s4deb.s4st .st-a{font:400 26px/1 var(--tk-font-display);letter-spacing:.03em;color:var(--tk-text);white-space:nowrap}
+#s4deb.s4st .st-r.in .st-a{color:var(--tk-green)}
+#s4deb.s4st .st-r.in .st-i svg{stroke:var(--tk-green)}
+#s4deb.s4st .st-r.gold .st-a{color:var(--tk-gold)}
+#s4deb.s4st .st-r.gold .st-i svg{stroke:var(--tk-gold)}
+#s4deb.s4st .st-r.gold{border-color:var(--tk-gold)}
+#s4deb.s4st .st-bank{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:8px 10px 8px 6px;background:var(--tk-raised);border-radius:var(--tk-r);border:1px solid var(--tk-divider)}
+#s4deb.s4st .st-bars{display:flex;flex-direction:column;gap:5px;min-width:0}
+#s4deb.s4st .st-bar{position:relative;height:20px;border-radius:4px;background:var(--tk-surface);overflow:hidden;display:flex;align-items:center}
+#s4deb.s4st .st-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--tk-text);opacity:.28}
+#s4deb.s4st .st-bar.now i{opacity:.9}
+#s4deb.s4st .st-bank.up .st-bar.now i{background:var(--tk-green);opacity:1}
+#s4deb.s4st .st-bar em{position:relative;font:700 13px/1 var(--tk-font-label);font-style:normal;letter-spacing:.06em;padding-left:8px;color:var(--tk-text);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#s4deb.s4st .st-chg{font-size:30px}
+#s4deb.s4st .st-bank.up .st-chg{color:var(--tk-green)}
+/* the scatter is the match story; on a settled night the money is the story, so it shrinks to leave room for the ledger */
+#s4deb.s4st .s4d-hero>svg{max-height:200px;width:auto;max-width:70%}
+#s4deb.s4st .s4d-prize{flex-direction:row;align-items:center;gap:10px}
+#s4deb.s4st .s4d-me{width:84px;height:84px}
+@media (max-height:700px){#s4deb.s4st .s4d-hero>svg{max-height:120px}#s4deb.s4st .s4d-me{width:56px;height:56px}#s4deb.s4st .st-r{min-height:44px}#s4deb.s4st .st-a{font-size:24px}}
+@media (prefers-reduced-motion:no-preference){#s4deb.s4st .st-r,#s4deb.s4st .st-bank{animation:stIn .28s ease-out both}#s4deb.s4st .st-r:nth-child(2){animation-delay:.06s}#s4deb.s4st .st-r:nth-child(3){animation-delay:.12s}#s4deb.s4st .st-r:nth-child(4){animation-delay:.18s}#s4deb.s4st .st-bank{animation-delay:.24s}}
+@keyframes stIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
