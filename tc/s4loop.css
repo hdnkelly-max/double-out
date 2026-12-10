@@ -422,3 +422,9 @@ html.s4scene #s4deb .s4d-wf img{position:absolute;left:0;top:0;width:100%;height
 @media (max-height:700px){html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:52%;height:40%;bottom:13%}html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:52%;bottom:calc(13% - 1.2cqh)}}
 html.s4scene #s4deb .s4d-wf{width:150px;height:124px}
 @media (max-height:700px){html.s4scene #s4deb .s4d-wf{width:110px;height:92px}}
+/* round 9b: ChatGPT: tone the face down, soft fade on Match won, keep figure clear of the heading */
+html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{filter:blur(.35px) brightness(.8) saturate(.78) sepia(.1) hue-rotate(-6deg) contrast(1.06)}
+html.s4scene #s4deb .s4d-wf{width:150px;height:150px;-webkit-mask-image:linear-gradient(#000 62%,transparent 100%);mask-image:linear-gradient(#000 62%,transparent 100%)}
+html.s4scene #s4deb .s4d-wf img{filter:blur(.3px) brightness(.84) saturate(.82) sepia(.08) hue-rotate(-5deg) contrast(1.05)}
+html.s4scene #s4deb .s4d-hero>svg{max-width:90%;margin-left:auto;margin-right:auto}
+@media (max-height:700px){html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-fig{left:60%;height:38%;bottom:12%}html.s4scene #rbApp .s4hh[data-home=shed] .s4hh-cs{left:60%;bottom:calc(12% - 1.2cqh)}html.s4scene #s4deb .s4d-wf{width:104px;height:100px}}
