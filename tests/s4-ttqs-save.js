@@ -21,14 +21,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   const setup = o => p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.tcWelSeen = 1; $('login').hidden = true; V.walkOn = () => {};
     newCareer(); const c = career(), k = c.circuit; c.bank = o.bank; Object.assign(k, o.k); c.tier = k.level; persist(); return !!k; }, o);
   // 1 DPNZ
-  await setup({ bank: 20000, k: { level: 3, week: 52, pts: { dpnz: 250 }, res: { dpnz: [150, 100] }, dpnzEv: 3, dpnzF: 0, dpnzSF: 1, grants: { 1: 1, 2: 1, 3: 1 } } });
+  await setup({ bank: 20000, k: { level: 3, week: 26, pts: { dpnz: 250 }, res: { dpnz: [150, 100] }, dpnzEv: 3, dpnzF: 0, dpnzSF: 1, grants: { 1: 1, 2: 1, 3: 1 } } });
   out.b1 = await p.evaluate(() => TOPS_S3.book('qschool')); const s0 = await snap(); await reload(); const s1 = await snap();
   if (!out.b1.ok || s1.live !== 'qschool' || s1.lv !== 3 || s1.bank !== 20000 - 3700 || s1.dpnz !== 250 || s1.ev !== 3 || JSON.stringify(s0) !== JSON.stringify(s1)) f.push('1 booked Q-School survives a reload ' + JSON.stringify({ b: out.b1, s0, s1 }));
   await p.evaluate(R); out.r1 = await p.evaluate(() => __res([true, true, true, true, true, false])); const s2 = await snap(); await reload(); const s3 = await snap();
   if (s2.lv !== 5 || !s2.card || s2.tier !== 5 || s3.lv !== 5 || !s3.card || s3.live || !s3.cal.some(x => /^pc_/.test(x))) f.push('1 Q-School semi after the reload: Tour Card, kept on reload ' + JSON.stringify({ s2, s3, r: out.r1 }));
   out.dpnz = { s1, s3 };
   // 2 Trans-Tasman
-  await setup({ bank: 20000, k: { level: 4, week: 104, pts: { dpnz: 500 }, grants: { 1: 1, 2: 1, 3: 1, 4: 1 } } });
+  await setup({ bank: 20000, k: { level: 4, week: 78, pts: { dpnz: 500 }, grants: { 1: 1, 2: 1, 3: 1, 4: 1 } } });
   out.v2 = await p.evaluate(() => TOPS_S3.view().calendar.map(e => e.id)); out.b2 = await p.evaluate(() => TOPS_S3.book('qschool')); await reload(); const t1 = await snap();
   if (!out.b2.ok || t1.live !== 'qschool' || t1.lv !== 4) f.push('2 TT: booked Q-School survives a reload ' + JSON.stringify({ v: out.v2, b: out.b2, t1 }));
   await p.evaluate(R); await p.evaluate(() => __res([false])); await reload(); const t2 = await snap();
@@ -41,12 +41,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   await p.evaluate(() => TOPS_S3.book('tt_bne')); await reload(); await p.evaluate(R); out.r4 = await p.evaluate(() => __res([true, true, false])); const m3 = await snap(); // 16 -> QF, SF: lose the final
   if (m3.lv !== 6 || !(out.r4 && out.r4.up && out.r4.up.to === 6)) f.push('3 the Trans-Tasman final then goes to the Palace ' + JSON.stringify({ m3, r: out.r4 }));
   // 4 copy
-  await setup({ bank: 20000, k: { level: 3, week: 52, pts: { dpnz: 250 }, res: { dpnz: [150, 100] }, dpnzEv: 3, grants: { 1: 1, 2: 1, 3: 1 } } });
+  await setup({ bank: 20000, k: { level: 3, week: 26, pts: { dpnz: 250 }, res: { dpnz: [150, 100] }, dpnzEv: 3, grants: { 1: 1, 2: 1, 3: 1 } } });
   await p.evaluate(() => { localStorage.setItem('tops_s3_seen', JSON.stringify({ h: career().circuit.history.length, lv: 3, r: -1, id: '', g: 0 })); try { showHub('play'); } catch (e) {} });
   await p.waitForTimeout(1500);
-  out.copy = await p.evaluate(() => { const t = el => el ? el.innerText.replace(/\s+/g, ' ').trim() : ''; const b = document.querySelector('[data-s3book="qschool"]'); return { line: t(document.querySelector('.s3-qsl')), poster: t(b && b.closest('.s3-post')) }; });
-  if (!/played at your level/.test(out.copy.line) || !/played at your level/.test(out.copy.poster)) f.push('4 Q-School says it plays at your level ' + JSON.stringify(out.copy));
+  // S4 launch default: Q-School is week 26 of each year and the circuit board draws it as an .s4p-mini card (the S3 poster copy is gone)
+  await p.evaluate(() => { const v = [...document.querySelectorAll('#rbMain *')].find(e => /view circuit/i.test(e.textContent) && e.children.length === 0); v && v.click(); }); await p.waitForTimeout(2500);
+  out.copy = await p.evaluate(() => { const bk = document.querySelector('[data-s3book="qschool"]'), a = bk && bk.closest('.s4p-mini'), r = a && a.getBoundingClientRect(); return { has: !!a, txt: a ? a.innerText.replace(/\s+/g, ' ').trim() : '', vis: !!r && r.width > 0 && r.height > 0, cost: TOPS_S3.view().calendar.filter(e => e.id === 'qschool').map(e => e.cost)[0] }; });
+  if (!out.copy.has || !out.copy.vis || !/q-?school/i.test(out.copy.txt) || !/tour card/i.test(out.copy.txt) || !out.copy.cost || !out.copy.txt.includes('$' + out.copy.cost.toLocaleString('en-NZ'))) f.push('4 the circuit board shows the Q-School card with its facts (Tour Card, the cost the calendar says) ' + JSON.stringify(out.copy));
   await b.close(); if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
-  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: booked Q-School survives a reload at the DPNZ Tour and the Trans-Tasman (card won after it, out keeps the TT); a mid-DPNZ save before the qualifying result goes to the Trans-Tasman after a reload, its final to the Palace; Q-School says it plays at your level');
+  console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: booked Q-School survives a reload at the DPNZ Tour and the Trans-Tasman (card won after it, out keeps the TT); a mid-DPNZ save before the qualifying result goes to the Trans-Tasman after a reload, its final to the Palace; the circuit board draws the Q-School card with its facts');
   console.log(JSON.stringify(out)); process.exit(f.length ? 1 : 0);
 })().catch(e => { console.log('FAIL', e); process.exit(1); });
