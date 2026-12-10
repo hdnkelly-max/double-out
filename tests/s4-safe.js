@@ -26,7 +26,7 @@ const probe = ([inset]) => {
     rects.push([id, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]);
     if (r.bottom > H - inset + .5 && !canScroll(el)) bad.push({ id, label, top: Math.round(r.top), bottom: Math.round(r.bottom), over: Math.round(r.bottom - (H - inset)) });
   }
-  return { bad, rects, H, W, cls: document.body.className, lk: getComputedStyle(document.documentElement).getPropertyValue('--lk-pull') };
+  const mid = document.elementFromPoint(W / 2, H / 2), vis = [...document.querySelectorAll('.screen:not([hidden]),.overlay:not([hidden])')].map(e => e.id).join('|'); return { mid: mid ? (mid.id || mid.className) + ' in ' + vis : '', bad, rects, H, W, cls: document.body.className, lk: getComputedStyle(document.documentElement).getPropertyValue('--lk-pull') };
 };
 // the flag-off page must hold nothing the flag-on page would add outside body.s4safe
 const scopeCheck = () => { const out = []; const walk = (rules, sh) => { for (const r of rules) { if (r.cssRules && !r.selectorText) { walk(r.cssRules, sh); continue; } if (sh.ownerNode && sh.ownerNode.id === 's4safe-css' && r.selectorText && !r.selectorText.split(',').every(s => /^\s*body\.s4safe\b/.test(s))) out.push(r.selectorText); } };
@@ -47,7 +47,7 @@ const scopeCheck = () => { const out = []; const walk = (rules, sh) => { for (co
     const audit = async (name, f, wait = 1500, toolbar = true) => {
       if (!should(name)) return; if (process.env.TRACE) console.log('  step', key, name);
       try { if (f) await p.evaluate(f); } catch (e) { rows.push({ name, err: e.message.slice(0, 200) }); console.log('  ERR', key, name, e.message.slice(0, 200)); return; }
-      await p.waitForTimeout(wait); let a = await p.evaluate(probe, [INSET]); rows.push({ name, ...a }); if (PROBE) console.log('  rows', key, name, 'bad:', JSON.stringify(a.bad), 'lk-pull', a.lk, 'n', a.rects.length, JSON.stringify(a.rects.map(r => r[0] + ':' + r[4]))); await shot(name);
+      await p.waitForTimeout(wait); let a = await p.evaluate(probe, [INSET]); rows.push({ name, ...a }); if (PROBE) console.log('  rows', key, name, 'bad:', JSON.stringify(a.bad), 'lk-pull', a.lk, 'mid', a.mid, 'n', a.rects.length, JSON.stringify(a.rects.map(r => r[0] + ':' + r[4]))); await shot(name);
       if (toolbar && process.env.NOTOOLBAR !== '1') { await p.setViewportSize({ width: W, height: H - TOOLBAR }); await p.waitForTimeout(700); const t = await p.evaluate(probe, [INSET]); rows.push({ name: name + '+toolbar', ...t }); if (PROBE) console.log('  rows', key, name + '+toolbar', 'bad:', JSON.stringify(t.bad), 'H', t.H); await shot(name + '_toolbar'); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(500); }
     };
     const clean = () => p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s3x-sheet').forEach(e => e.remove()); }).catch(() => {});
