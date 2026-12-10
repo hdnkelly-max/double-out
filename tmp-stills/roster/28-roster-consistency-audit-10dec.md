@@ -113,3 +113,6 @@ Look specs came from Experience. All rebuilt through the Tripo pipeline (100 cre
 ChatGPT: lock the set, no more regeneration cycles for marginal gains. Gaz is the benchmark.
 Fixes are engine tint and grade work, not new art: per-character skin multiplier for Tama and Dave, root darken for Shazza, freckle overlay for Gaz.
 Wave 1 total: Big Mal, Shazza v2, Pete, Dave, Gaz, Tama. Still blocked on image generation: Lisa Tane, Mere Hohepa (retry every 20 minutes; generation is working now, so these are next on the Director list once Experience sends look specs).
+
+## Update 11 Dec 02:00: grade pass done
+Grade fixes baked into texture (`wave1/graded/`). ChatGPT 9.2/10: Shazza 9.2, Dave 8.8 (P1 skin 25% less warm, applied), Gaz 9.6, Tama 9.3, all SHIP. Tama skin deepened toward #8a5634 and scar painted; Shazza roots darker; Dave half squint stronger; Gaz freckles stronger. Engine can use the `_g.glb` files as the cast source, so the per-character tint list shrinks to the shirt colour and the female flag.

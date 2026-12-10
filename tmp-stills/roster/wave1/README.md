@@ -16,3 +16,6 @@ Look specs from Experience (face kit and roster data). Casting art from ChatGPT 
 | Dave Hurring | dave/11_dave.png | dave/11_dave_rig.glb | rigged, portraits rendered |
 | Gaz Pritchard | gaz/12_gaz.png | gaz/12_gaz_rig.glb | rigged, portraits rendered |
 | Tama Rewiri | tama/13_tama.png | tama/13_tama_rig.glb | rigged, portraits rendered |
+
+## Grade pass (11 Dec): `graded/`
+Texture-level fixes baked into the GLBs (`*_g.glb`, base colour only, rig untouched). Script `graded/grade1b.py`: skin regrade by colour cluster sampled from cheek and forehead (soft mask, blurred), plus ray-cast UV painting for the Tama scar, Dave lids, Gaz freckles and Shazza roots. ChatGPT re-rate 9.2/10 overall: Shazza 9.2 SHIP, Gaz 9.6 SHIP, Tama 9.3 SHIP, Dave 8.8 FIX then P1 applied (warmth cut 25%, not re-rated). Engine can take these GLBs as the cast source instead of the raw ones.
