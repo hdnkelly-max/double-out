@@ -404,24 +404,3 @@ html.s4scene #rbApp .s4hh-room .s4hh-me,html.s4scene #rbApp .s4hh-room .s4hh-me.
 #s4deb .s4d-me img{border:0;background:none;outline:0;filter:none}
 #s4deb .s4d-me{width:132px;height:132px}
 @media (max-height:700px){#s4deb .s4d-me{width:84px;height:84px}}
-
-/* character test A/B/C (?char=), scene flag only */
-html[data-char=A] #rbApp .s4hh-room .s4hh-me{transform:translateX(-50%) scale(1.12);transform-origin:50% 100%;filter:brightness(.88) saturate(.9) drop-shadow(0 0 1px rgba(232,160,74,.9)) drop-shadow(-3px 0 3px rgba(232,160,74,.35))!important}
-#rbApp .s4hh-cs{position:absolute;height:14px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;z-index:0}
-html[data-char=B] #rbApp .s4hh-room .s4hh-me{left:70%!important;transform:translateX(-50%) scale(2.15) translateY(17%);transform-origin:50% 100%;filter:brightness(.86) saturate(.9) drop-shadow(0 0 1px rgba(232,160,74,.8))!important}
-html[data-char=C] #rbApp .s4hh-room .s4hh-me{display:none}
-#rbApp .s4hh-bust{display:none}
-html[data-char=C] #rbApp .s4hh-bust{display:block;position:absolute;right:12px;bottom:18px;width:86px;height:104px;border-radius:8px;border:1.5px solid rgba(241,236,226,.55);background:#16171b;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55);z-index:2}
-html[data-char=C] #rbApp .s4hh-bust img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
-/* match won */
-#s4deb .s4d-fb{display:none}
-html[data-char=A] #s4deb .s4d-me,html[data-char=B] #s4deb .s4d-me{display:none}
-html[data-char=A] #s4deb .s4d-fb,html[data-char=B] #s4deb .s4d-fb{display:block;position:relative;flex:none;overflow:hidden}
-html[data-char=A] #s4deb .s4d-fb{width:96px;height:150px}
-html[data-char=A] #s4deb .s4d-fb img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1px rgba(232,160,74,.9)) drop-shadow(-2px 0 3px rgba(232,160,74,.35))}
-html[data-char=A] #s4deb .s4d-fb::after{content:"";position:absolute;left:5%;right:5%;bottom:0;height:10px;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
-html[data-char=B] #s4deb .s4d-fb{width:170px;height:150px}
-html[data-char=B] #s4deb .s4d-fb img{position:absolute;left:50%;top:0;height:330px;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 1px rgba(232,160,74,.8))}
-html[data-char=C] #s4deb .s4d-me{border:1.5px solid rgba(241,236,226,.55);border-radius:8px;background:#16171b;-webkit-mask-image:none;mask-image:none;width:92px;height:110px}
-html[data-char=C] #s4deb .s4d-me img{object-fit:cover;object-position:50% 20%}
-@media (max-height:700px){html[data-char=A] #s4deb .s4d-fb{height:104px;width:66px}html[data-char=B] #s4deb .s4d-fb{height:104px;width:120px}html[data-char=B] #s4deb .s4d-fb img{height:230px}html[data-char=C] #s4deb .s4d-me{width:64px;height:78px}}

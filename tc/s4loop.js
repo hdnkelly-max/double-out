@@ -205,7 +205,7 @@
       d.innerHTML = `
       <div class="s4d-body s4d-v3">
         <div class="s4d-hero"><h1 class="s4d-h ${won ? 'w' : 'l'}">${won ? 'Match won' : 'Match lost'}</h1><span class="s4d-big">${oppTripo ? `<span class="s4d-oa">${(() => { try { return portraitImg(p1.look, p1.name, ui.tier, '', won ? 'defeated' : 'celebrate'); } catch (e) { return ''; } })()}</span>` : `<span class="s4d-oa sil">${SIL}</span>`}${p0.legs}<i>–</i>${p1.legs}</span>${ins ? `<p class="s4d-in">${esc(ins.text)}</p>` : ''}${scatterSvg(ds, ins ? ins.d : 0)}<p class="s4d-lg"><i class="h"></i>Hit<i class="m"></i>Miss</p></div>
-        <div class="s4d-prize"><span class="s4d-fb">${(() => { try { if (!document.documentElement.dataset.char) return ''; const u = V.heroShot(save.look, save.name || 'You', (c && c.tier | 0) || 0, { stand: true, flight: save.flight || '' }); return u ? '<img alt="" src="' + u + '">' : ''; } catch (e) { return ''; } })()}</span><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
+        <div class="s4d-prize"><span class="s4d-me">${(() => { try { return portraitImg(save.look, save.name, ui.tier, '', won ? 'smile' : 'frown'); } catch (e) { return ''; } })()}</span><div class="s4d-pz"><b>${money0(S.earned)}</b><span>${[aft ? 'Level ' + aft.lv + (xp ? ' · +' + xp.xp + ' XP' : '') : '', won && p0.hf ? 'Out ' + p0.hf : ''].filter(Boolean).join(' · ')}</span></div></div>
         <div class="s4d-chips" hidden>
           <span class="ch cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/></svg>${money0(S.earned)}</span>
           <span class="ch${up ? ' up' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${aft ? 'LV ' + aft.lv : ''}${xp ? ' · +' + xp.xp + ' XP' : ''}</span>
@@ -235,7 +235,6 @@
 
 
   /* ================= 3. SCENE AS MENU (hub test, flag ?scene=1): the room is the screen; objects are the buttons. ================= */
-  try { const m = location.search.match(/[?&]char=([ABC])/); if (m) document.documentElement.dataset.char = m[1]; } catch (e) {}
   let SCN = false; try { SCN = /[?&]scene=1/.test(location.search) || localStorage.getItem('tops_scene') === '1'; if (/[?&]scene=1/.test(location.search)) localStorage.setItem('tops_scene', '1'); if (/[?&]scene=0/.test(location.search)) { localStorage.removeItem('tops_scene'); SCN = false; } } catch (e) {}
   if (SCN) {
     document.documentElement.classList.add('s4scene');
@@ -254,9 +253,6 @@
       try {
         const hh = document.querySelector('#rbApp .s4hh'); if (!hh) return;
         const go = hh.querySelector('.s4hh-go'), board = hh.querySelector('.s4hh-board'), phone = hh.querySelector('.s4hh-phone'), stage = hh.querySelector('.s4hh-room.in .s4hh-stage');
-        { const ch = document.documentElement.dataset.char, me = hh.querySelector('.s4hh-room .s4hh-me'), room = me && me.parentElement;
-          if (ch === 'A' && me && room && !me.hidden) { let cs = room.querySelector('.s4hh-cs'); if (!cs) { cs = document.createElement('i'); cs.className = 's4hh-cs'; room.insertBefore(cs, me); } const R = room.getBoundingClientRect(), M = me.getBoundingClientRect(); if (M.height > 20) cs.style.cssText = 'left:' + (M.left + M.width / 2 - R.left).toFixed(1) + 'px;top:' + (M.bottom - R.top - 5).toFixed(1) + 'px;width:' + (M.width * .9).toFixed(1) + 'px'; }
-          if (ch === 'C' && room && !room.querySelector('.s4hh-bust')) { let u = ''; try { u = V.portrait(save.look, save.name, (career().tier | 0), 0, 'smile'); } catch (e) {} if (u) { const b = document.createElement('div'); b.className = 's4hh-bust'; b.innerHTML = '<img alt="" src="' + u + '">'; room.appendChild(b); } } }
         const put = (m, k) => { if (m && PIN[k]) { m.style.left = (PIN[k][0] * 100) + '%'; m.style.top = (PIN[k][1] * 100) + '%'; m.dataset.ty = PIN[k][1]; } };
         if (board && !board.dataset.sc) {
           board.dataset.sc = '1';
