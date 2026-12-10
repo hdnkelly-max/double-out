@@ -4269,9 +4269,16 @@ function feelPaneHold(e){if(feelPhone()||!V.isSplit())return false;return e.clie
 // --- pull pad ---
 const PA=$('pullArea'),PAD=$('pullPad'),PAL=$('paLabel'),PAV=$('paVerdict'),PAM=$('paMark'),PAWIN=$('paWin');let paState='',paVerdT=0,paWinKey='';
 function padCanPull(){return !!(S&&!S.done&&!S.busy&&!S.p[S.cur].ai&&!S.mateTurn&&S.view!==1&&!S.breathe&&!V.walking());}
-if(PAD){PAD.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();if(!padCanPull())return;try{PAD.setPointerCapture(e.pointerId);}catch(x){}S.padPtr=e.pointerId;startPull('pad',e);});
- PAD.addEventListener('pointerup',e=>{if(S&&S.pulling&&S.pullSrc==='pad')release(e,'pad');});
- PAD.addEventListener('pointercancel',()=>{if(S&&S.pullSrc==='pad')cancelPull();});
+/* Cold phone (Engine 11 Dec, S4 only): the pad is dim while S.busy (setup, a dart landing). A press in that gap used to be dropped with no word. Now it is held for up to 1.5 s and starts the pull the moment the game is ready, if the finger is still down; the pull then times from that start, so the timing window is untouched (startPull and throwParams are not changed). */
+const PADQ={q:null,iv:0,MAX:1500,off(){this.q=null;clearInterval(this.iv);this.iv=0;},
+ busyOnly(){return !!(S&&S.busy&&!S.done&&!S.p[S.cur].ai&&!S.mateTurn&&S.view!==1&&!S.breathe&&!S.pulling&&!(S.bull&&S.bull.me!=null&&S.bull.op==null));},
+ hold(e){if(!window.TOPS_S4FLAG||window.TOPS_PADQ===0||!this.busyOnly())return false;if(this.q)return true;/* one finger owns the queued press; a second touch is ignored */this.q={id:e.pointerId,t:performance.now()};try{PAD.setPointerCapture(e.pointerId);}catch(x){}
+  this.iv=setInterval(()=>{const q=this.q;if(!q||!S||S.done||performance.now()-q.t>this.MAX){this.off();return;}if(padCanPull()&&!(S.noPullUntil&&performance.now()<S.noPullUntil)){this.off();S.padPtr=q.id;S.padQd=1;startPull('pad',null);}else if(!S.busy&&!this.busyOnly()){this.off();}},30);return true;}};
+if(PAD){PAD.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();if(!padCanPull()){PADQ.hold(e);return;}try{PAD.setPointerCapture(e.pointerId);}catch(x){}S.padPtr=e.pointerId;S.padQd=0;startPull('pad',e);});
+ PAD.addEventListener('pointerup',e=>{if(PADQ.q&&PADQ.q.id===e.pointerId)PADQ.off();if(S&&S.pulling&&S.pullSrc==='pad'){if(S.padQd&&S.padPtr!=null&&e.pointerId!==S.padPtr)return;release(e,'pad');}});
+ PAD.addEventListener('lostpointercapture',e=>{if(PADQ.q&&PADQ.q.id===e.pointerId)PADQ.off();});
+ window.addEventListener('blur',()=>PADQ.off());document.addEventListener('visibilitychange',()=>{if(document.hidden)PADQ.off();});
+ PAD.addEventListener('pointercancel',()=>{PADQ.off();if(S&&S.pullSrc==='pad')cancelPull();});
  PAD.addEventListener('lostpointercapture',()=>{if(S&&S.pulling&&S.pullSrc==='pad')cancelPull();});
  PAD.addEventListener('contextmenu',e=>e.preventDefault());}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPull();breatheEnd();}});
@@ -4290,7 +4297,7 @@ function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=t
  if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
  else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
- else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:'Hold to pull');
+ else if(S.busy)feelPadSet('off',S.lastTiming?S.lastTiming:(window.TOPS_S4FLAG&&window.TOPS_PADQ!==0?(PADQ.q?'Keep holding…':'Getting ready…'):'Hold to pull'));
  else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Drag board to aim · Hold here to throw':'Hold here to throw');}
  if(PAV){if(paVerdT&&now>paVerdT){paVerdT=0;PAV.classList.remove('show');}else if(!paVerdT&&S.pulling&&S.over){if(PAV.textContent!=='Wide'){PAV.textContent='Wide';PAV.className='pa-verdict show wide';}}else if(!paVerdT&&PAV.classList.contains('wide')){PAV.className='pa-verdict';}}}
 function feelVerdictText(){const n=S&&S.perfStreak||0;return (S.lastTiming==='Perfect'&&n>=2)?'Perfect ×'+n:S.lastTiming+(S.lastTiming==='Flush'||S.lastTiming==='Perfect'?'':(S.lastArrow||''));}
