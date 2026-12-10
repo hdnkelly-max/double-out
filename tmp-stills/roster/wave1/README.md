@@ -10,3 +10,9 @@ Portrait sheet: bigmal/bigmal_sheet.png (old stand-in Tane, new Big Mal at 256, 
 
 ## Shazza v2 (11 Dec)
 Regenerated after ChatGPT scored v1 7.5/10 (jaw androgynous). Softer jaw, fuller lips, lashes. Files in `shazza/v2/`. Cost 100 credits. Awaiting ChatGPT re-score; raw GLB still needs engine tint mask, meshopt, 512 px textures.
+
+## Wave 1b (11 Dec): Dave Hurring, Gaz Pritchard, Tama Rewiri
+Look specs from Experience (face kit and roster data). Casting art from ChatGPT (anchor: 03_pete), same Tripo pipeline, 100 credits each. Sheet: `wave1b_sheet.png` (256, 48, 24). Raw GLBs, same engine steps pending (tint mask, meshopt, 512 px, OPP_CAST, look.sex).
+| Dave Hurring | dave/11_dave.png | dave/11_dave_rig.glb | rigged, portraits rendered |
+| Gaz Pritchard | gaz/12_gaz.png | gaz/12_gaz_rig.glb | rigged, portraits rendered |
+| Tama Rewiri | tama/13_tama.png | tama/13_tama_rig.glb | rigged, portraits rendered |
