@@ -12,7 +12,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await p.evaluate(() => { if (S && S.bull) { S.bull = null; S.cur = 0; S.legStarter = 0; startTurn(); } const it = document.getElementById('intro'); if (it) it.classList.remove('show'); });
     await p.waitForTimeout(3500); return { p, errs }; };
   const SNAP = `(set)=>{ save.barrel=set.barrel||'assassin'; save.owned=[save.barrel]; save.setup=Object.assign({shaft:'med',flight:'standard',point:'std'},set.setup||{}); save.gear=Object.assign({},set.gear||{});
-    save.grip={pos:set.pos==null?.5:set.pos,spread:'mid'}; const v=save.st2.v; S.kitSnap=null; for(const k of ['sc','fi','ct','rh','co'])v[k]=(set.stats&&set.stats[k]!=null)?set.stats[k]:set.st; S.barrel=barrel(); S.aim={x:0,y:-103}; S.myForm=0; S.over=false; S.cur=0; const tp=throwParams(); const o={}; for(const k in tp)if(typeof tp[k]==='number')o[k]=+tp[k].toFixed(6); return o; }`;
+    save.grip={pos:set.pos==null?.5:set.pos,spread:'mid'}; const v=save.st2.v; S.kitSnap=null; S.adren=0; S.calm=0; for(const k of ['sc','fi','ct','rh','co'])v[k]=(set.stats&&set.stats[k]!=null)?set.stats[k]:set.st; S.barrel=barrel(); S.aim={x:0,y:-103}; S.myForm=0; S.over=false; S.cur=0; const tp=throwParams(); const o={}; for(const k in tp)if(typeof tp[k]==='number')o[k]=+tp[k].toFixed(6); return o; }`;
   // ---------- flag ON ----------
   const on = await page('&s4kit=1'); const off = await page('&s4kit=0');
   const tpOf = async (p, set) => { let prev = null, cur = null; for (let i = 0; i < 12; i++) { cur = JSON.stringify(await p.evaluate(`(${SNAP})(${JSON.stringify(set)})`)); if (cur === prev) break; prev = cur; await p.waitForTimeout(400); } return JSON.parse(cur); };   // the match opens with a short settling transient (nerves), so wait for two equal reads
@@ -93,9 +93,19 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // bad grip values fall back to centre
     for (const bad of [NaN, 'x', -3, 9, null, undefined]) { S.kitSnap = null; save.grip = { pos: bad }; o['bad_' + String(bad)] = TOPS_GRIP.g(); } save.grip = { pos: .5 }; S.kitSnap = null;
     return o; })()`);
-  const ck = out.checks; if (ck.caseCt !== 0) f.push('1 case still gives Control ' + ck.caseCt); for (const b of ['power', 'razor', 'iceman']) if (Math.abs(ck['sum_' + b]) > 2) f.push('1 barrel ' + b + ' is not a trade-off: net ' + ck['sum_' + b]);
+  const ck = out.checks; if (ck.caseCt !== 0) f.push('1 case still gives Control ' + ck.caseCt); for (const b of ['power', 'razor', 'iceman']) if (ck['sum_' + b] !== 0) f.push('1 barrel ' + b + ' is not a trade-off: net ' + ck['sum_' + b]);
   if (!ck.snapStable) f.push('3 loadout/grip change mid-match moved the throw'); if (!ck.aiTurnIgnoresGrip) f.push('3 AI turn reads grip'); if (!ck.mateTurnIgnoresGrip) f.push('3 partner turn reads grip'); if (!ck.onlineIgnoresGrip) f.push('3 online reads grip');
   for (const k of Object.keys(ck)) if (/^bad_/.test(k) && ck[k] !== 0 && !(k === 'bad_-3' || k === 'bad_9')) f.push('3 bad grip ' + k + ' -> ' + ck[k]);
+  // ---------- combined loadouts: every barrel x shaft x flight x point x grip stack (ChatGPT P1) ----------
+  { const BARS = ['assassin', 'power', 'razor'], SH = ['med', 'short', 'long', 'carbon', 'spin'], FLS = ['standard', 'slim', 'kite', 'pear'], PTS = ['std', 'gold'], GR = [0, .5, 1]; const combos = [];
+    for (const b of BARS) for (const s of SH) for (const fl of FLS) for (const pt of PTS) for (const g of GR) combos.push({ barrel: b, setup: { shaft: s, flight: fl, point: pt }, pos: g, k: [b, s, fl, pt, g].join('/') });
+    const res = {}; for (const [pn, pv] of Object.entries(PROF)) { const cfgs = combos.map(c => Object.assign({}, c, { prof: pn, skill: pn, stats: pv.stats, sd: pv.sd, sy: pv.sy })); res[pn] = await sim(on.p, cfgs); }
+    const baseK = 'assassin/med/standard/std/0.5'; const table = {}; let anyDom = null;
+    const ks = combos.map(c => c.k); const prof = Object.keys(PROF); const val = (pn, k) => res[pn].find(x => x.k === k).ppd;
+    const bestK = {}; for (const pn of prof) { bestK[pn] = ks.reduce((a, k) => val(pn, k) > val(pn, a) ? k : a, ks[0]); }
+    const wins = {}; for (const pn of prof) wins[bestK[pn]] = (wins[bestK[pn]] || 0) + 1; out.combined = { n: combos.length, bestPerProfile: bestK, maxGainPct: Object.fromEntries(prof.map(pn => [pn, +(100 * (val(pn, bestK[pn]) / val(pn, baseK) - 1)).toFixed(2)])), worstLossPct: Object.fromEntries(prof.map(pn => [pn, +(100 * (Math.min(...ks.map(k => val(pn, k))) / val(pn, baseK) - 1)).toFixed(2)])) };
+    // a combo that is >= base in every profile and beats it by >0.5% in all of them is a dominant stack
+    const dom = ks.filter(k => prof.every(pn => val(pn, k) >= val(pn, baseK) * 1.005)); out.combined.dominantStacks = dom; if (dom.length) f.push('6 dominant stacks: ' + dom.slice(0, 5).join(', ')); }
   // ---------- (3) AI unchanged: AI dart never reads throwParams; sigma is per-opponent ----------
   out.ai = await on.p.evaluate(() => { const src = aiDart.toString(); const o = { reads: /throwParams|kitPts|gripG|TOPS_GRIP/.test(src) };
     const th = S.p[1]; const s0 = th.sigma * aiSigMult(th); save.grip = { pos: 1, spread: 'mid' }; save.barrel = 'power'; save.setup = { shaft: 'carbon', flight: 'slim', point: 'gold' }; const s1 = th.sigma * aiSigMult(th); o.same = s0 === s1; o.s = s0; return o; });

@@ -137,10 +137,10 @@ function kitSnap(){try{if(!window.TOPS_S4KIT||!window.TOPS_S4FLAG||typeof S==='u
 /* the one local human: the first seat of an offline match, on their own turn (not the AI, not a partner's turn, not online or multiplayer) */
 function localHumanTurn(){try{return !!(S&&S.p&&S.p[0]&&S.cur===0&&S.p[S.cur]===S.p[0]&&!S.p[0].ai&&!S.mateTurn&&!S.online&&!S.mp);}catch(e){return false;}}
 function kitPts(){if(window.TOPS_S4FLAG&&!window.TOPS_S4KIT)return KIT_ZERO;const k={sc:0,fi:0,ct:0,rh:0,co:0};try{const b=(window.TOPS_S4KIT&&window.__realBarrel)?window.__realBarrel():barrel();let acc=Math.round((5.6-b.base)/1.8*7),rhb=Math.round((b.tol-1)/.15*6),ctb=Math.round((1.25-b.sway)/.6*7);
- if(window.TOPS_S4KIT){/* purchasable items do not buy performance (Hayden 10 Dec): a barrel only moves points between stats (net zero), so the price ladder is looks plus a shape, not a power ramp */const m=(2*acc+rhb+ctb)/4;acc=Math.round(acc-m);rhb=Math.round(rhb-m);ctb=Math.round(ctb-m);}
+ if(window.TOPS_S4KIT){/* purchasable items do not buy performance (Hayden 10 Dec): a barrel only moves points between stats (net zero), so the price ladder is looks plus a shape, not a power ramp */const m=(2*acc+rhb+ctb)/4;acc=Math.round(acc-m);rhb=Math.round(rhb-m);ctb=Math.round(ctb-m);ctb-=2*acc+rhb+ctb;/* rounding residual goes to Control so the barrel is exactly net zero */}
  k.sc+=acc;k.fi+=acc;k.rh+=rhb;k.ct+=ctb;
  const su=save.setup||{};const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
- if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,ct:-2};PT.long=PT.black=PT.gold={sc:1,fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,ct:-2};PT.long=PT.black=PT.gold={sc:1,fi:1,ct:-2};}/* no free upgrades: every part trades one stat for another */
  [SH[su.shaft],FL[su.flight],PT[su.point]].forEach(o=>{if(o)Object.keys(o).forEach(x=>k[x]+=o[x]);});
  if(gearCount('case')&&!window.TOPS_S4KIT)k.ct+=2;/* case stays cosmetic under s4kit */k.co+=2*Math.min(5,gearCount('coach'));}catch(e){}
  if(window.TOPS_S4FLAG)k.co=0;/* S4: coaching stays out */
@@ -167,7 +167,7 @@ if(window.TOPS_S4FLAG){
  const _rel=release;release=function(){const g=gearCount;if(!g('board'))return _rel.apply(this,arguments);gearCount=id=>id==='board'?0:g(id);try{return _rel.apply(this,arguments);}finally{gearCount=g;}};
  window.TOPS_KIT_NEUTRAL={std:{base:STD.base,tol:STD.tol,sway:STD.sway}};}
 function partPts(key,id){const SH={short:{ct:1,rh:-2},long:{ct:-1,rh:3},carbon:{ct:1},spin:{rh:2}},FL={slim:{sc:2,fi:2,rh:-3},kite:{sc:-1,fi:-1,rh:3},pear:{sc:1,fi:1,rh:-1}},PT={long:{sc:1,fi:1},black:{sc:1,fi:1},gold:{sc:1,fi:1}};
- if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,ct:-2};PT.long=PT.black=PT.gold={sc:1,fi:1,ct:-1};}/* no free upgrades: every part trades one stat for another */return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
+ if(window.TOPS_S4KIT){SH.carbon={ct:1,rh:-1};SH.spin={rh:2,ct:-2};PT.long=PT.black=PT.gold={sc:1,fi:1,ct:-2};}/* no free upgrades: every part trades one stat for another */return ({shaft:SH,flight:FL,point:PT}[key]||{})[id]||{};}
 function barrelPts(b){const acc=Math.round((5.6-b.base)/1.8*7);return {sc:acc,fi:acc,rh:Math.round((b.tol-1)/.15*6),ct:Math.round((1.25-b.sway)/.6*7)};}
 function ptsTxt(o){const parts=STATS.filter(s=>o[s.id]).map(s=>`<span class="${o[s.id]<0?'neg':''}">${SN(s.id)} ${o[s.id]>0?'+':''}${o[s.id]}</span>`);return parts.length?parts.join(' · '):'No stat change';}
 function eff(id){const s=st();const hot=(S&&S.hot&&S.hot[id])?3:0;return Math.max(0,Math.min(100,s.v[id]+kitPts()[id]+hot));}
