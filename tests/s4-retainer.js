@@ -7,7 +7,7 @@ const mk = (level, sponsor, bank) => { const c = E.newCareer({ bank: bank || 500
 const avail = c => { for (let i = 0; i < 60 && !E.calendar(c).filter(x => !x.invite).length; i++) c.week++; return E.calendar(c).filter(x => !x.invite)[0].id; };
 const playWeek = (c, win) => { const cal = E.calendar(c).filter(e => !e.invite); const e = cal.find(x => x.canAfford) || cal[0]; if (!e) return null; const b = E.book(c, e.id); if (!b.ok) return null; let r; for (let g = 0; g < 12 && c.live; g++) r = E.result(c, win); return r; };
 // 1 rates
-ok(JSON.stringify(E.RET_WEEK) === '[0,15,40,100,250,500,1000]', 'rates table');
+ok(JSON.stringify(E.RET_WEEK) === '[0,10,40,100,250,500,500]', 'rates table');
 // 2 pays once per played week at the level played
 for (let lv = 1; lv <= 3; lv++) { const c = mk(lv, 'harrows'); const b0 = c.bank, w0 = c.week; const e = E.calendar(c).filter(x => !x.invite)[0]; const cost = e.cost; E.book(c, e.id); let r; for (let g = 0; g < 12 && c.live; g++) r = E.result(c, false);
   ok(r && r.ret === E.RET_WEEK[lv], 'level ' + lv + ' retainer paid ' + (r && r.ret)); const hist = c.history[c.history.length - 1]; ok(hist.ret === E.RET_WEEK[lv] && hist.retBy === 'harrows', 'history carries ret');

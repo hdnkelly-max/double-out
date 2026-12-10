@@ -119,7 +119,7 @@
   /* SPONSOR RETAINERS (doc 153, Hayden 10 Dec): a signed sponsor pays a weekly retainer for each career week you PLAY. Off by default (?spret=1, S4 only).
      Paid inside finish() as the week advances: no collect button, no wall-clock accrual. Rest weeks and skip-to pay nothing (RET_IDLE_PAYS). The payer is the
      sponsor signed when the event was booked (c.live.ret), so signing after booking never pays retroactively. Rate = the level of the event just played. */
-  const RET_WEEK = [0, 15, 40, 100, 250, 500, 1000]; // Pub, Club, Opens, DPNZ, Trans-Tasman, Tour Card, Palace (NZD per played week)
+  const RET_WEEK = [0, 10, 40, 100, 250, 500, 500]; // Pub, Club, Opens, DPNZ, Trans-Tasman, Tour Card, Palace (NZD per played week)
   const RET_IDLE_PAYS = false;
   let RET = false; try { RET = !!(typeof process !== 'undefined' && process.env && process.env.TOPS_SPRET === '1'); if (typeof window !== 'undefined' && typeof location !== 'undefined') { const q = new URLSearchParams(location.search).get('spret'); if (q === '1' || q === '0') localStorage.setItem('tops_spret', q); RET = RET || localStorage.getItem('tops_spret') === '1'; } } catch (e) {}
   const setRet = v => { RET = !!v; return RET; };
