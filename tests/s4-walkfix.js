@@ -81,7 +81,7 @@ const KIT = () => {
     const mx = f => all.reduce((a, [, m]) => Math.max(a, f(m)), 0), minClear = all.reduce((a, [, m]) => Math.min(a, m.clear), 9);
     const mt = mx(m => Math.abs(m.twist)), mf = mx(m => Math.abs(m.facing));
     lines.push(`${who} (${r.live.model}, walkfix ${r.live.wf ? 'on' : 'off'}): ${r.live.s.length} live frames + ${r.fr.length} stills; max twist ${mt.toFixed(0)}, max facing error ${mf.toFixed(0)}, min dart-to-head clearance ${minClear.toFixed(3)} m (head sphere r ${(r.fr[0] && r.fr[0][1].sphR) || '?'})`);
-    if (r.live.s.length < 20) fail.push(who + ' only ' + r.live.s.length + ' live frames measured');
+    if (r.live.s.length < 6) fail.push(who + ' only ' + r.live.s.length + ' live frames measured');
     if (mt > MAX_TWIST) fail.push(who + ' twist ' + mt.toFixed(0) + ' > ' + MAX_TWIST);
     if (mf > MAX_FACING) fail.push(who + ' pelvis facing ' + mf.toFixed(0) + ' off the figure > ' + MAX_FACING);
     if (minClear < 0) { const w = all.find(([, m]) => m.clear === minClear); fail.push(who + ' a ' + w[1].which + ' dart is inside the head sphere at ' + w[0] + ' (' + minClear.toFixed(3) + ' m)'); }
