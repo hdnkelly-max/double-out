@@ -33,32 +33,43 @@
 
   // the frame's throw phase for the player's figure. Returns an oa for poseRigged, or the game's own oa with a marker when nothing is changed
   let last = null;   // the last phase handed to the pose (QA reads it)
+  const NOTA = { tr: -1 };   // shared marker: no allocation per frame
+  const withTa = o => { _w.phase = o.phase; _w.pull = o.pull; _w.k = o.k; _w.t0 = o.t0; _w.big = o.big; _w.ta = NOTA; return _w; };
+  const _w = { phase: 'idle', pull: 0, k: 0, ta: NOTA };
+  const _f = { phase: 'follow', pull: 1, k: 0, ta: { tr: 0 } }, _t = { phase: 'throw', pull: 1, k: 0, ta: NOTA }, _id = { phase: 'idle', pull: 0, k: 0, ta: NOTA };
+  const follow = (ph, k, tr) => { _f.phase = ph; _f.pull = ph === 'follow' ? 1 : 0; _f.k = k; _f.ta.tr = tr; return _f; };
+  let lastFig = null, lastS = null;
   function oa(fig, o) { return (last = oa0(fig, o)); }
   function oa0(fig, o) {
+    if (o && (o.celebrate || o.pers || o.phase === 'celebrate')) return o;   // a match moment (miss, celebrate, 180) is the game's, untouched
     if (root.TOPS_DEBUGHOOKS && typeof root.TOPS_TA_T === 'number') {   // QA stills: draw the frame at this many ms from the release (negative = before it, in the throw)
       const tr = root.TOPS_TA_T;
-      if (tr < 0) return { phase: 'throw', pull: 1, k: clamp01(1 + tr / REL_MS), ta: { tr: -1 } };
-      if (tr < FOLLOW) return { phase: 'follow', pull: 1, k: tr / FOLLOW, ta: { tr } };
-      if (tr < FOLLOW + RESET) return { phase: 'reset', k: (tr - FOLLOW) / RESET, ta: { tr } };
-      return Object.assign({}, o, { ta: { tr: -1 } });
+      if (tr < 0) { _t.k = clamp01(1 + tr / REL_MS); return _t; }
+      if (tr < FOLLOW) return follow('follow', tr / FOLLOW, tr);
+      if (tr < FOLLOW + RESET) return follow('reset', (tr - FOLLOW) / RESET, tr);
+      return withTa(o);
     }
-    const s = sNow(), now = performance.now(); if (!s) return Object.assign({}, o, { ta: { tr: -1 } });
-    if (s.pulling) { cur.t0 = 0; cur.rel = 0; return Object.assign({}, o, { ta: { tr: -1 } }); }
+    const s = sNow(), now = performance.now(); if (!s) { cur.t0 = 0; cur.rel = 0; return withTa(o); }
+    if (s !== lastS || fig !== lastFig) { lastS = s; lastFig = fig; cur.t0 = 0; cur.rel = 0; }   // a new match or a rebuilt figure starts clean
+    if (s.pulling) { cur.t0 = 0; cur.rel = 0; return withTa(o); }
     const a = s.anim;
     if (a && a.kind === 'throw' && a.t0 !== cur.t0) { cur.t0 = a.t0; cur.rel = 0; }
     // the release is the frame in which the dart is seen in the air (S.flyingOwn): the game launches it REL_MS after the press, and a slow frame must not skip the opening
     if (cur.rel === 0 && a && a.kind === 'throw' && s.flyingOwn) cur.rel = now;
     if (cur.rel > 0) {
       const tr = now - cur.rel;
-      if (tr < FOLLOW) return { phase: 'follow', pull: 1, k: tr / FOLLOW, ta: { tr } };
-      if (tr < FOLLOW + RESET) return { phase: 'reset', k: (tr - FOLLOW) / RESET, ta: { tr } };
-      cur.rel = -1;   // this throw is drawn out; the game's own pose (idle once the dart has landed) takes over, and the throw is not drawn again
+      if (tr < FOLLOW) return follow('follow', tr / FOLLOW, tr);
+      if (tr < FOLLOW + RESET) return follow('reset', (tr - FOLLOW) / RESET, tr);
+      cur.rel = -1;   // this throw is drawn out
     }
-    if (cur.rel < 0) return a && a.kind === 'throw' && a.t0 === cur.t0 ? { phase: 'idle', pull: 0, k: 0, ta: { tr: -1 } } : Object.assign({}, o, { ta: { tr: -1 } });   // a slow frame can outlast the landing callback: stay on the set, never back to the held dart
-    if (a && a.kind === 'throw') return { phase: 'throw', pull: 1, k: clamp01((now - a.t0) / REL_MS), ta: { tr: -1 } };   // full extension lands on the release
-    return Object.assign({}, o, { ta: { tr: -1 } });
+    if (cur.rel < 0) {
+      // a long flight (the cine follow cam, 2.4 s) outlasts the follow-through: stay on the finished recovery until the dart lands, so the held dart is not drawn back in the hand
+      if (s.flyingOwn) return follow('reset', 1, FOLLOW + RESET);
+      return a && a.kind === 'throw' && a.t0 === cur.t0 ? _id : withTa(o);   // a slow frame can outlast the landing callback: stay on the set
+    }
+    if (a && a.kind === 'throw') { _t.k = clamp01((now - a.t0) / REL_MS); return _t; }   // full extension lands on the release
+    return withTa(o);
   }
-
 
   // tunables (QA): finger rotations about the bone's local X, radians, positive curls on the right hand; thumb is [z, x] on the first joint and x on the others
   const P = root.TOPS_TA_P = root.TOPS_TA_P || {
@@ -75,9 +86,10 @@
     if (!B.RightHand) return;
     if (root.TOPS_DEBUGHOOKS) root.TOPS_TA._R = R;
     const tr = o.ta.tr, wIn = tr < 0 ? 0 : tr < FOLLOW ? outQ(tr / 90) : 1, back = tr > FOLLOW ? ease((tr - FOLLOW) / RESET) : 0;
-    if (tr < 0) { for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) (b.userData._taq || (b.userData._taq = new THREE.Quaternion())).copy(b.quaternion); } return; }
-    for (const n of FING) for (let j = 1; j <= 3; j++) {
-      const b = B['RightHand' + n + j], rs = b && R[b.name]; if (!rs) continue;
+    let L = fig.userData._taB; if (!L || L.B !== B) { L = fig.userData._taB = { B, a: [] }; for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) L.a.push({ b, n, j }); } }   // the finger bones, looked up once per figure
+    if (tr < 0) { for (const e of L.a) (e.b.userData._taq || (e.b.userData._taq = new THREE.Quaternion())).copy(e.b.quaternion); return; }
+    for (const e of L.a) {
+      const b = e.b, n = e.n, j = e.j, rs = R[b.name]; if (!rs) continue;
       _q.copy(rs.lq);
       if (n === 'Thumb') { if (j === 1) _q.multiply(_e2q(P.th[1], 0, P.th[0])); else _q.multiply(_e2q(P.th[j], 0, 0)); }
       else _q.multiply(_e2q(P.f[n][j - 1], 0, 0));
@@ -94,14 +106,14 @@
   const _Y = new THREE.Vector3(0, 1, 0);
   function torso(fig, B, sp, o, rt0) {
     const ph = o.phase, k = o.k || 0, p = o.pull || 0; let lean = 0, yaw = 0;
-    const COIL = -5, DRIVE = 4, THRU = 7;   // yaw: negative turns the throwing shoulder back (coil), positive brings it through
-    if (ph === 'pull') { lean = -2 * outQ(p); yaw = COIL * outQ(p); }
-    else if (ph === 'throw') { const e = Math.pow(clamp01(k), 1.6); lean = -2 + (6 + 2) * e; yaw = COIL + (DRIVE - COIL) * e; }
-    else if (ph === 'follow') { const e = outQ(k); lean = 6 + 3 * e; yaw = DRIVE + (THRU - DRIVE) * e; }
-    else if (ph === 'reset') { const e = ease(k); lean = 9 * (1 - e); yaw = THRU * (1 - e); }
+    const COIL = -3, DRIVE = 2.5, THRU = 4;   // yaw: negative turns the throwing shoulder back (coil), positive brings it through
+    if (ph === 'pull') { lean = -1.2 * outQ(p); yaw = COIL * outQ(p); }
+    else if (ph === 'throw') { const e = Math.pow(clamp01(k), 1.6); lean = -1.2 + (3.5 + 1.2) * e; yaw = COIL + (DRIVE - COIL) * e; }
+    else if (ph === 'follow') { const e = outQ(k); lean = 3.5 + 1.5 * e; yaw = DRIVE + (THRU - DRIVE) * e; }
+    else if (ph === 'reset') { const e = ease(k); lean = 5 * (1 - e); yaw = THRU * (1 - e); }
     else return;
     sp.rotateOnWorldAxis(rt0, -lean * rad); sp.rotateOnWorldAxis(_Y, yaw * rad);
-    const lo = B.Spine; if (lo && lo !== sp) { lo.rotateOnWorldAxis(rt0, -lean * .4 * rad); lo.rotateOnWorldAxis(_Y, yaw * .3 * rad); }   // hips and lower back go with it: weight onto the front foot
+    const lo = B.Spine; if (lo && lo !== sp) { lo.rotateOnWorldAxis(rt0, -lean * .3 * rad); lo.rotateOnWorldAxis(_Y, yaw * .25 * rad); }   // hips and lower back go with it: weight onto the front foot
   }
 
   root.TOPS_TA = { oa, hand, torso, state: cur, last: () => last, REL_MS, FOLLOW, RESET };

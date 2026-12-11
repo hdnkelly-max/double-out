@@ -15,6 +15,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--host-resolver-rules=MAP *.supabase.co ~NOTFOUND'] }); const fail = [], out = {}; let supa = 0;
+  const HEAD_MAX = 0.06; // m: the pane camera frames the head bone and is frozen during the throw
   const ck = (c, m) => { if (!c) fail.push(m); };
   const boot = async (qs, tag, key, name) => {
     const ctx = await b.newContext({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
@@ -39,8 +40,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
 
   // a pose read at a set time from the release (debug override of the clock): finger bones, dart, spine
   const readAt = async (p, T) => { await p.evaluate(t => { window.TOPS_TA_T = t; }, T); await p.waitForTimeout(450); return p.evaluate(() => {
-    const f = V._qa.fpFig(), B = f.userData.B, q = n => B[n].quaternion.toArray(), sp = (B.Spine1 || B.Spine).getWorldQuaternion(new THREE.Quaternion()).toArray();
-    return { idx: q('RightHandIndex1'), idx2: q('RightHandIndex2'), mid: q('RightHandMiddle1'), ring: q('RightHandRing1'), pnk: q('RightHandPinky1'), th1: q('RightHandThumb1'), th2: q('RightHandThumb2'), sp, dart: !!(f.userData.dt && f.userData.dt.visible) }; }); };
+    const f = V._qa.fpFig(), B = f.userData.B, q = n => B[n].quaternion.toArray(), sp = (B.Spine1 || B.Spine).getWorldQuaternion(new THREE.Quaternion()).toArray(), hd = B.Head.getWorldPosition(new THREE.Vector3()).toArray();
+    return { idx: q('RightHandIndex1'), idx2: q('RightHandIndex2'), mid: q('RightHandMiddle1'), ring: q('RightHandRing1'), pnk: q('RightHandPinky1'), th1: q('RightHandThumb1'), th2: q('RightHandThumb2'), sp, hd, dart: !!(f.userData.dt && f.userData.dt.visible) }; }); };
   const ang = (a, c) => { let d = Math.abs(a[0] * c[0] + a[1] * c[1] + a[2] * c[2] + a[3] * c[3]); return 2 * Math.acos(Math.min(1, d)); };
 
   // ---- flag ON, three Tripo characters ----
@@ -49,6 +50,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     ck(await p.evaluate(() => typeof window.TOPS_TA === 'object'), `${key}: TOPS_TA missing with the flag on`);
     const aim = await readAt(p, null); const pre = await readAt(p, -40), rel = await readAt(p, 100), fol = await readAt(p, 220), back = await readAt(p, 1000);
     out[key] = { fingers: +ang(pre.idx, rel.idx).toFixed(2), mid: +ang(pre.mid, rel.mid).toFixed(2), ring: +ang(pre.ring, rel.ring).toFixed(2), thumb: +Math.max(ang(pre.th1, rel.th1), ang(pre.th2, rel.th2)).toFixed(2), spine: +ang(aim.sp, fol.sp).toFixed(3), backIdx: +ang(aim.idx, back.idx).toFixed(3), backSp: +ang(aim.sp, back.sp).toFixed(3) };
+    { const m = Math.max(...[pre, rel, fol, back].map(r => Math.hypot(r.hd[0] - aim.hd[0], r.hd[1] - aim.hd[1], r.hd[2] - aim.hd[2]))); out[key].headMove = +m.toFixed(3); ck(m < HEAD_MAX, `${key}: the head drifts ${m.toFixed(3)} m through the throw (pane frame is fixed while throwing; max ${HEAD_MAX})`); }
     ck(pre.dart, `${key}: the dart is not in the hand just before the release`); ck(!rel.dart, `${key}: the dart is still in the hand 100 ms after the release`);
     ck(ang(pre.idx, rel.idx) > .25 && ang(pre.mid, rel.mid) > .25, `${key}: index/middle did not open at the release (${out[key].fingers}, ${out[key].mid} rad)`);
     ck(ang(pre.ring, rel.ring) > .08 || ang(pre.pnk, rel.pnk) > .08, `${key}: ring/pinky did not change at the release`);
@@ -63,7 +65,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
         Object.defineProperty(S, 'sway', { get: () => ({ x: 0, y: 0 }), set() {}, configurable: true }); S.aim = { x: 14, y: -22 };
         const pa = pullAt, ga = gauss, mr = Math.random; pullAt = () => .93; gauss = () => .35; Math.random = () => .37;
         const rec = []; let run = true; const tick = () => { if (!run) return; rec.push({ t: performance.now(), fly: !!S.flyingOwn, anim: !!S.anim, pull: !!S.pulling, ph: window.TOPS_TA && TOPS_TA.last() ? TOPS_TA.last().phase : '', q: B.RightHandIndex1.quaternion.toArray(), dart: !!(f.userData.dt && f.userData.dt.visible) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-        await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); const tPull = rec.length ? rec[rec.length - 1].q : null; S.lock = { x: 14, y: -22, t: performance.now() }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs };
+        await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); const tPull = rec.length ? rec[rec.length - 1].q : null; S.lock = { x: 14, y: -22, t: performance.now() }; S.relAdd = 0; S.markerShift = 0; S.pullMs = 1000; S.pullMul = 1; S.lockTp = { L: 0, A: 39.95, w: 3.4921, tr: 2.4, P: 9.3975, kv: 1.07, kh: 1.07, s0: 10.5, dl: 0, D: 623.04, R0: 79.18, ramp: 14 }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs, tp: S.lockTp || throwParams() };
         let t = 0; while (S.log.length === log0 && t < 8000) { await new Promise(r => setTimeout(r, 50)); t += 50; } const tLand = performance.now();
         await new Promise(r => setTimeout(r, 1300)); run = false; pullAt = pa; gauss = ga; Math.random = mr;
         const L = S.log[S.log.length - 1] || null; return { rec, tPull, tRel, tLand, inp, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
@@ -81,7 +83,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     Object.defineProperty(S, 'sway', { get: () => ({ x: 0, y: 0 }), set() {}, configurable: true }); S.aim = { x: 14, y: -22 };
     const pa = pullAt, ga = gauss, mr = Math.random; pullAt = () => .93; gauss = () => .35; Math.random = () => .37;
     const rec = []; let run = true; const tick = () => { if (!run) return; rec.push({ t: performance.now(), fly: !!S.flyingOwn, anim: !!S.anim, q: B.RightHandIndex1.quaternion.toArray(), dart: !!(f.userData.dt && f.userData.dt.visible) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); S.lock = { x: 14, y: -22, t: performance.now() }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs };
+    await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); S.lock = { x: 14, y: -22, t: performance.now() }; S.relAdd = 0; S.markerShift = 0; S.pullMs = 1000; S.pullMul = 1; S.lockTp = { L: 0, A: 39.95, w: 3.4921, tr: 2.4, P: 9.3975, kv: 1.07, kh: 1.07, s0: 10.5, dl: 0, D: 623.04, R0: 79.18, ramp: 14 }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs, tp: S.lockTp || throwParams() };
     let t = 0; while (S.log.length === log0 && t < 8000) { await new Promise(r => setTimeout(r, 50)); t += 50; } const tLand = performance.now();
     await new Promise(r => setTimeout(r, 1300)); run = false; pullAt = pa; gauss = ga; Math.random = mr;
     const L = S.log[S.log.length - 1] || null; return { rec, tRel, tLand, inp, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
