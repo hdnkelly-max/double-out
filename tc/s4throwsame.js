@@ -11,7 +11,7 @@
    poseDarts takes the cast path, exactly the code Kayden runs, and s4throwanim's hand() and torso() do nothing. The release / follow-through / recovery phases still come from
    TOPS_TA.oa (s4throwanim), which hands the pose the same sequence and the same durations as the opponent's, from the moments the game already has (S.anim, S.flyingOwn). The hands
    open from the clip's own finger poses. The dart still leaves the first-person arm on the game's own timers: nothing here gates the throw, the release, the flight or the score.
-   The one addition: the pull raises the grip by TOPS_TS.lift degrees (25) so the dart comes up beside the jaw on the player's larger head, as it does on Kayden's (the cast arm angles alone left it at the chest).
+   The one addition: the pull raises the grip by TOPS_TS.lift degrees (38) so the dart comes up beside the jaw on the player's larger head, as it does on Kayden's (the cast arm angles alone left it at the chest).
    Needs TOPS_TA (so ?throwanim=0 also leaves the old pose: that is the "everything off" state). */
 (function (root) {
   'use strict';
@@ -21,5 +21,5 @@
   if (!readFlag()) return;
   // true for the player's own pane figure (built by buildFP: userData.fpv) while it is drawn third person, when the throw-animation module is on
   const same = fig => !!(fig && fig.userData && fig.userData.fpv && !fig.userData.fpvNow && root.TOPS_TA);
-  root.TOPS_TS = { on: true, same, lift: 25, DEFAULT_ON: TS_DEFAULT_ON };
+  root.TOPS_TS = { on: true, same, lift: 38, DEFAULT_ON: TS_DEFAULT_ON };
 })(typeof window !== 'undefined' ? window : this);
