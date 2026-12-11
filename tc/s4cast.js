@@ -1,13 +1,13 @@
-/* S4 CAST PINS (backlog: roster consistency, Director doc 28). DEFAULT OFF (staged: cold-start stand-in being fixed), ?faces=1 on (sticks for the tab), ?faces=0 off (the old name-hash mapping in trOppKey).
+/* S4 CAST PINS (backlog: roster consistency, Director doc 28). DEFAULT ON (cold-start fixes landed, rel9), kill switch ?faces=0 (sticks for the tab; the old name-hash mapping in trOppKey), ?faces=1 forces on.
    Presentation only: every opponent name has a pinned Tripo model, chosen by sex and spread so no tier shows the same face twice where the cast allows it.
    Ratings, fixtures, money and saves are not touched. Unknown names fall back to the old hash in trOppKey, so a name this table has never seen keeps its face.
    TO ADD A MODEL: add one line to MODELS (key + sex), add the key to TRK/TRH in game4.js, then change names in PIN to point at it.
    Friends (DAVID, LEE, GENE) are never in PIN: trOppKey returns their own models first. The player's own model is never an opponent:
    if a pin lands on it the next same-sex model fills the slot (stable per save, as the old rule).
-   Also: TOPS_CASTSTAND picks an already-loaded Tripo model to stand in while an opponent's own file loads, so no opponent is drawn as the toy figure. */
+   Also: TOPS_CASTSTAND picks an already-loaded SAME-SEX Tripo model (never the player's) to stand in while an opponent's own file loads; with none loaded the figure is held undrawn (fxHold) until the file lands. A pinned file that fails twice is replaced by alt(). */
 (function (root) {
   'use strict';
-  const DEFAULT_ON = false;   // <<< the one line a release flips; ?faces=1 / ?faces=0 override it for a tab
+  const DEFAULT_ON = true;    // <<< the one line a release flips; ?faces=1 / ?faces=0 override it for a tab
   const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('faces'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_faces', q); } catch (e) {} return q === '1'; }
     const s = root.sessionStorage && root.sessionStorage.getItem('tops_faces'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return DEFAULT_ON; };
   const ON = readFlag();
@@ -33,14 +33,17 @@
     for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me && !taken.has(c)) return c; }
     for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me) return c; }
     return k; }
-  // pure: a Tripo model that is already loaded, for the moment before the pinned one lands. loaded(k) -> bool.
+  // pure: a loaded Tripo model of the SAME sex as the wanted one, never the player's own; null when there is none (the figure is then held undrawn until its file lands)
   function stand(want, loaded, me) {
-    const sx = sexOf(want), ids = MODELS.map(x => x.id).filter(id => id !== me && loaded(id));
-    const same = ids.filter(id => sexOf(id) === sx); if (same.length) return same[0];
-    if (ids.length) return ids[0];
-    return null; }   // pure picker: never the player's own model (TOPS_CASTSTAND adds it as the very last resort)
-  const API = { on: () => ON, key, stand, PIN, MODELS, norm };
+    const sx = sexOf(want); if (!sx) return null;
+    const ids = MODELS.filter(x => x.sex === sx && x.id !== me && x.id !== want && loaded(x.id)).map(x => x.id);
+    return ids.length ? ids[0] : null; }
+  // pure: the model that replaces a pinned one whose file failed: next same-sex model after it, not the player's and not failed
+  function alt(k, me, failed) {
+    const pool = MODELS.filter(x => x.sex === sexOf(k)).map(x => x.id), i = pool.indexOf(k);
+    for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me && !(failed && failed(c))) return c; }
+    return k; }
+  const API = { on: () => ON, key, stand, alt, PIN, MODELS, norm };
   root.TOPS_CASTPIN = API;
-  // last resort, only when no other Tripo is loaded (a cold start with no portrait warm-up): the player's own model, swapped for the pinned one when it lands
-  root.TOPS_CASTSTAND = (want, loaded, me) => ON ? (stand(want, loaded, me) || (me && loaded(me) ? me : null)) : null;
+  root.TOPS_CASTSTAND = (want, loaded, me) => ON ? stand(want, loaded, me) : null;
 })(typeof window !== 'undefined' ? window : globalThis);
