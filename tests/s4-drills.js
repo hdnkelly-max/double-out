@@ -1,6 +1,6 @@
-// s4-drills (flag ?drills=1, off by default): the optional 9-dart doubles drill in Practice.
-//  flag off: the drill does not exist (DRILLS list, no styles, startDrill('dbl9') does nothing), the other drills are as before
-//  flag on : picker shows (taps 44px+, text 12px+), the drill starts on the chosen double, counts only that double (the bull counts as the 50, not the 25),
+// s4-drills (default ON, ?drills=0 is the kill switch): the optional 9-dart doubles drill in Practice.
+//  ?drills=0: the drill does not exist (DRILLS list, no styles, startDrill('dbl9') does nothing), the other drills are as before
+//  default (no param): picker shows (taps 44px+, text 12px+), the drill starts on the chosen double, counts only that double (the bull counts as the 50, not the 25),
 //            nine darts end it, the result and personal bests persist (hit rate and best streak, gold only on a new best), no XP/money/arm/career change,
 //            quitting mid-drill and finishing both land back on the hub cleanly, a random pick stays one of D1-D20
 // Never contacts supabase.co (every such request is aborted and counted; any one fails the test).
@@ -34,7 +34,7 @@ const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAI
   const pxl = (p, sel) => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(cs.fontSize), t: (e.textContent || '').trim().slice(0, 20) }; }), sel);
 
   // ---------------- flag off ----------------
-  if (PART === 'all' || PART === 'off') { const { ctx, p, errs } = await open('?s3=1&s4=1');
+  if (PART === 'all' || PART === 'off') { const { ctx, p, errs } = await open('?s3=1&s4=1&drills=0');
     const o = await p.evaluate(() => { const before = JSON.stringify(save.drills || null); try { startDrill('dbl9'); } catch (e) { return { err: String(e) }; } return { drl: DRL, ids: DRILLS.map(d => d.id).join(','), d9: !!drillDef('dbl9'), S: !!S, css: !!document.getElementById('d9css'), drills: JSON.stringify(save.drills || null) === before }; });
     ok(!o.err && o.drl === false && o.ids === 'doubles,scoring,rhythm,clock,builder', 'flag off: the drill list is the src list', o);
     ok(!o.d9 && !o.S && !o.css && o.drills, 'flag off: startDrill(dbl9) does nothing, no styles, no stats written', o);
@@ -43,7 +43,7 @@ const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAI
     ok(errs.length === 0, 'flag off: no page errors', errs.slice(0, 2)); await ctx.close(); }
 
   // ---------------- flag on ----------------
-  if (PART === 'all' || PART === 'on' || PART === 'real') { const { ctx, p, errs } = await open('?s3=1&s4=1&drills=1');
+  if (PART === 'all' || PART === 'on' || PART === 'real') { const { ctx, p, errs } = await open('?s3=1&s4=1'); /* no param: the drill is on by default */
     if (PART !== 'real') await p.evaluate(() => { /* the drill's own code runs for real (startDrill, drillDart, endDrill, the hub); only the 3D match is replaced by a bare state, so the box is spared. PART=real throws through the real match. */ window.__stub = true; window.beginMatch = () => { S = { p: [{ score: 5001, name: 'You' }], cur: 0, dart: 1, practice: true, gains: {}, done: false, log: [] }; }; });
     const a = await p.evaluate(() => ({ drl: DRL, ids: DRILLS.map(d => d.id).join(','), n: drillDef('dbl9').darts, hub: !$('hub').hidden }));
     ok(a.drl === true && a.ids === 'doubles,scoring,rhythm,dbl9,clock,builder' && a.n === 9, 'flag on: dbl9 is in the list with 9 darts', a);
