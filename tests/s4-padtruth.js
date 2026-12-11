@@ -106,3 +106,4 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
   }
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-padtruth (walk and noPullUntil windows say Getting ready, 450 ms press queued and starts once at the end, 600 ms and 2200 ms presses drop, release/cancel/AI never start a pull, timing label distinct while busy then Getting ready then ready, flag off as src)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();
+// probe: src unchanged, test touched so CI runs it
