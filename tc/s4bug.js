@@ -11,8 +11,10 @@
   'use strict';
   const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG || typeof updateUI !== 'function' || typeof renderRoutes !== 'function') return;
-  /* HUD readability (backlog 72 and 41), behind ?hud=1 and only with the S4 flag: html.hud2 and tc/s4hud.css come from tc/s4hud.js; flag off, none of the hud code below runs. */
-  const HUD = (() => { try { return new URLSearchParams(location.search).get('hud') === '1'; } catch (e) { return false; } })();
+  /* HUD readability (backlog 72 and 41), DEFAULT ON (kill switch ?hud=0) and only with the S4 flag: html.hud2 and tc/s4hud.css come from tc/s4hud.js; flag off, none of the hud code below runs. */
+  const HUD_DEFAULT_ON = true;   /* same switch as tc/s4hud.js: ?hud=0 kills it for the tab, ?hud=1 turns it on */
+  const HUD = (() => { try { const q = new URLSearchParams(location.search).get('hud'); if (q === '1' || q === '0') { try { sessionStorage.setItem('tops_hud', q); } catch (e) {} return q === '1'; }
+    const s = sessionStorage.getItem('tops_hud'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return HUD_DEFAULT_ON; })();
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TRIM = [1, 2, 3, 3, 4, 5, 6]; // TIERS 0..6 (Pub, Club, Regional, DPNZ, Trans-Tasman, Pro Tour, Worlds) -> the six trims

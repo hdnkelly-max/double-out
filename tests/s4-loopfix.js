@@ -1,4 +1,4 @@
-// Between-match loop fix (audit-loop backlog 8 and 47): tc/s4loopfix.js, flag ?loop=1. usage: node tests/s4-loopfix.js [dir]
+// Between-match loop fix (audit-loop backlog 8 and 47): tc/s4loopfix.js, DEFAULT ON, kill switch ?loop=0. usage: node tests/s4-loopfix.js [dir]
 // The chain after Continue is driven through the game's own afterResult (the screen in front of it, the rb result, is not part of this feature).
 //  A flag off (390x844 and 360x640): no loop-fix element or class; objective sheet, then the pub-line sheet, then the forced stat pick (src behaviour)
 //  B flag on: the objective sheet still shows, the pub-line sheet and the forced stat pick are gone, Continue lands on the hub
@@ -13,7 +13,7 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
   const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); const p = await c.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message)); await c.route(/jsdelivr|googleapis|gstatic|cloudflare|supabase\.co/, r => r.abort()); p.setDefaultTimeout(120000); return p; };
   const open = async (p, on) => {
-    await p.goto('file://' + dir + '/index.html?s3=1&s4=1' + (on ? '&loop=1' : '&loop=0'), { waitUntil: 'commit', timeout: 120000 });
+    await p.goto('file://' + dir + '/index.html?s3=1&s4=1' + (on ? '' : '&loop=0'), { waitUntil: 'commit', timeout: 120000 });
     await p.waitForFunction(() => typeof save !== 'undefined' && typeof newCareer === 'function' && document.getElementById('btnContinue') && window.TOPS_LOOPFIX);
     await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'H'; save.tcWelSeen = 1; save.tcIntro = 1; save.tcWelcomed = 1; try { $('login').hidden = true; } catch (e) {} newCareer(); persist(); });
     await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('btnContinue').click()); await p.waitForTimeout(5500);

@@ -4,11 +4,11 @@ const {chromium}=require('playwright');
 const N=+process.argv[2]||6;
 // B7 (QA, 11 Nov): matches run in parallel when the machine can take it; every check is unchanged. Headless rendering is
 // CPU-bound (SwiftShader), so on a 2-core box two pages starve each other and time out: default 2 at a time on 4+ cores, else 1.
-const PAR=Math.max(1,+process.env.REGRESS_PAR||(require('os').cpus().length>=4?2:1));
+const PAR=Math.max(1,+process.env.REGRESS_PAR||(process.env.GITHUB_ACTIONS?1:(require('os').cpus().length>=4?2:1)));   // QA 11 Dec: one page at a time on CI (the release gate did not set REGRESS_PAR)
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
  const fails=[];const stats=[];
-const one=async(m)=>{
+const run=async(m,fails,stats)=>{
   const p=await b.newPage({viewport:{width:390,height:844}});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,Math.max(0,(ms||0)*0.06),...a);});
@@ -49,6 +49,11 @@ const one=async(m)=>{
   stats.push(r.p.map(q=>(q.ai?'AI ':'P ')+q.avg+'/'+q.legs).join(' vs '));
   await p.close();
  };
+ // QA 11 Dec: a match that runs out of its 200 s budget gets ONE fresh attempt (release-gate runs 48730894036 and 48731992504 timed out on match 0 with two software-rendered pages
+ // sharing a 4-core runner, and passed on 48734488351). Every check is unchanged, and a violation or page error is never retried: only 'did not finish' is, and a match that
+ // fails to finish twice still fails the run.
+ const one=async(m)=>{for(let a=0;a<2;a++){const lf=[],ls=[];await run(m,lf,ls);const unfinished=lf.some(x=>/did not finish/.test(x));
+   if(!unfinished||a===1){lf.forEach(x=>fails.push(x));ls.forEach(x=>stats.push(x));return;}console.log('regress: match '+m+' did not finish in its budget; one fresh attempt');}};
  for(let m=0;m<N;m+=PAR){const batch=[];for(let k=m;k<Math.min(N,m+PAR);k++)batch.push(one(k));await Promise.all(batch);}
  await b.close();
  console.log('regress: '+N+' matches · '+stats.join(' | '));

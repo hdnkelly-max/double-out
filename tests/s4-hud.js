@@ -1,6 +1,6 @@
-// HUD readability (backlog 72 and 41), behind ?hud=1 (with the S4 flag). usage: node tests/s4-hud.js [dir] [WxH ...] [off|x501|pairs|money ...]  (a subset keeps one command short on a busy box)   (default both 390x844 and 360x640; one viewport per command stays well under 10 minutes)
+// HUD readability (backlog 72 and 41), DEFAULT ON, kill switch ?hud=0 (with the S4 flag). usage: node tests/s4-hud.js [dir] [WxH ...] [off|x501|pairs|money ...]  (a subset keeps one command short on a busy box)   (default both 390x844 and 360x640; one viewport per command stays well under 10 minutes)
 //   env HUDSHOTS=<dir> writes stills: <format>_<W>.png for 501, pairs, money and checkout.
-// OFF (no ?hud): no html.hud2, no stylesheet, the bug is src's (38 px score, the old 9-11 px type), no hint element.
+// OFF (?hud=0): no html.hud2, no stylesheet, the bug is src's (38 px score, the old 9-11 px type), no hint element.
 // ON, at 390x844 and 360x640 with a 34 px bottom inset, in a 501 match, a pairs night and a money match, each at my throw:
 //   no text in the HUD (the bug, the top strip) computes under 12 px; the bug does not overlap the board rect (V.lkRects().board) or the pull pad rect;
 //   it ends at the bottom inset and fits inside the screen; one layout (same box, row, foot and type sizes) for all three formats; the score is the
@@ -43,13 +43,13 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
 
   for (const [W, H] of vps) {
     // ---- OFF: src's bug, nothing of the hud ----
-    if (want('off') && W === vps[0][0]) { const { ctx, p } = await R.boot(W, H, '?s3=1&s4=1', 'x501'); const o = await read(p);
+    if (want('off') && W === vps[0][0]) { const { ctx, p } = await R.boot(W, H, '?s3=1&s4=1&hud=0', 'x501'); const o = await read(p);
       const sc = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#s4bug .bsc')).fontSize)), f = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#s4bug .bhdr .bt')).fontSize));
       out['off' + W] = { hud2: o.hud2, css: o.css, hint: o.hint, sc, f, small: o.small.length };
       if (o.hud2 || o.css || o.hint || !o.s4m || sc !== (W <= 370 ? 35 : 38) || f !== 11 || !o.small.length) fail.push(`OFF ${W}: ` + JSON.stringify(out['off' + W])); if (p._pe.length) fail.push('OFF page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
     const sigs = {};
     for (const fmt of ['x501', 'pairs', 'money'].filter(want)) {
-      const k = `${fmt}_${W}`; const { ctx, p, st } = await R.boot(W, H, '?s3=1&s4=1&hud=1', fmt); const o = out[k] = {};
+      const k = `${fmt}_${W}`; const { ctx, p, st } = await R.boot(W, H, '?s3=1&s4=1', fmt); const o = out[k] = {};
       if (st !== 'my') { fail.push(`${k}: never reached my throw (${st})`); await ctx.close(); continue; }
       await set(p, { a: 261, b: 301 }); let r = await read(p); o.mid = { bug: r.bug && [r.bug.t, r.bug.b].map(Math.round), pa: r.pa && Math.round(r.pa.b), pad: r.pad && Math.round(r.pad.b), board: Math.round(r.board.b), small: r.small, hint: r.hint, sig: r.sig, hdr: r.hdr, names: r.names, bmm: r.bmm };
       const bad = []; if (!r.hud2 || !r.css || !r.s4m || !r.bugOn) bad.push('hud bug not showing ' + JSON.stringify({ h: r.hud2, c: r.css, s: r.s4m, b: r.bugOn }));

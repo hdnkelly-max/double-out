@@ -33,11 +33,11 @@
     + 'background:linear-gradient(180deg,rgba(34,28,12,.94),rgba(16,14,8,.94));border:1.5px solid var(--tk-gold,#F2C14E);box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px rgba(242,193,78,.28);white-space:nowrap;max-width:92vw;box-sizing:border-box;animation:dcdIn .22s cubic-bezier(.2,.9,.3,1) both}'
     + '.dcd-ban b{font:800 26px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tk-gold,#F2C14E)}'
     + '.dcd-ban small{font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#e9e2cc}'
-    + '.dcd-ban.out{animation:dcdOut .3s ease-in both}'
+    + '.dcd-ban.dcd-out{animation:dcdOut .3s ease-in both}'
     + '@keyframes dcdIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
     + '@keyframes dcdOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-6px)}}'
     + '@media (max-height:680px){.dcd-ban{padding:6px 18px 6px}.dcd-ban b{font-size:22px}.dcd-ban small{font-size:11px}}'
-    + '@media (prefers-reduced-motion:reduce){.dcd-ban,.dcd-ban.out{animation:none}.dcd-ban.out{opacity:0;transition:opacity .2s}}';
+    + '@media (prefers-reduced-motion:reduce){.dcd-ban,.dcd-ban.dcd-out{animation:none}.dcd-ban.dcd-out{opacity:0;transition:opacity .2s}}';
 
   let ENABLED = false, last = null, timer = 0, styled = false;
   const on = () => ENABLED;
@@ -57,7 +57,7 @@
     clearBanner(); const el = document.createElement('div'); el.id = 'decBanner'; el.className = 'dcd-ban'; el.setAttribute('role', 'status');
     el.innerHTML = '<b>Deciding leg</b><small>Next leg wins the match</small>'; document.body.appendChild(el);
     place(el); [140, 500, 1000].forEach(ms => setTimeout(() => { if (el.isConnected) place(el); }, ms));   // the board redraws for the first turn: measure again
-    timer = setTimeout(() => { el.classList.add('out'); timer = setTimeout(() => { el.remove(); timer = 0; }, 320); }, HOLD_MS); }
+    timer = setTimeout(() => { el.classList.add('dcd-out'); timer = setTimeout(() => { el.remove(); timer = 0; }, 320); }, HOLD_MS); }
   function css() { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'decStyle'; st.textContent = CSS; document.head.appendChild(st); }
 
   // rim: follows the state. banner: once per leg, at the leg's first turn.

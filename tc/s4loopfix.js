@@ -3,11 +3,11 @@
    2. no random pub line: the 45% flavour sheet (tiers 0 and 1) was a message with nothing to act on; the objective and rival sheets stay, they carry news
    Finding (11 Dec): with Season 4 on, players see the rb result screen (rbApp.rb-resmode, Continue #rbRGo); the old #result screen sits hidden behind it,
    so it is left alone here.
-   Flag ?loop=1 (remembered in tops_loop, ?loop=0 clears). LOOP_DEFAULT_ON is the release switch: flip it to true and nothing else changes.
+   DEFAULT ON. Kill switch ?loop=0 (remembered in tops_loop until ?loop=1). LOOP_DEFAULT_ON is the release switch.
    Off: this file adds no element and wraps nothing. Display and flow only: no score, save, economy or throw code changes. */
 (function () {
   'use strict';
-  const LOOP_DEFAULT_ON = false;
+  const LOOP_DEFAULT_ON = true;
   const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('loop'); if (q === '1' || q === '0') localStorage.setItem('tops_loop', q); const v = localStorage.getItem('tops_loop'); return v == null ? LOOP_DEFAULT_ON : v === '1'; } catch (e) { return LOOP_DEFAULT_ON; } })();
   window.TOPS_LOOPFIX = { on: FLAG };
   if (!FLAG) return;

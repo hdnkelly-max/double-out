@@ -19,7 +19,7 @@
   const css = `#bustCue{position:fixed;left:0;width:var(--lk-bw,100vw);top:calc(var(--lk-hdr,40px) + var(--lk-bh,50vh)*.34);z-index:47;display:flex;justify-content:center;pointer-events:none;contain:layout style}
 #bustCue[hidden]{display:none}
 #bustCue .bc{display:flex;align-items:center;gap:12px;max-width:min(92vw,340px);padding:10px 16px 10px 12px;border-radius:14px;background:rgba(12,13,16,.9);border:1px solid rgba(255,107,97,.55);box-shadow:0 8px 28px rgba(0,0,0,.6);font-family:var(--display,inherit);color:#fff;animation:bcIn .14s ease-out both}
-#bustCue.out .bc{animation:bcOut .16s ease-in both}
+#bustCue.bcx .bc{animation:bcOut .16s ease-in both}
 #bustCue .bi{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#ff6b61;display:flex;align-items:center;justify-content:center}
 #bustCue .bi svg{width:24px;height:24px;stroke:#fff;stroke-width:3.4;stroke-linecap:round;fill:none}
 #bustCue .bt{min-width:0}
@@ -34,7 +34,7 @@
 @keyframes bcIn{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:none}}
 @keyframes bcOut{0%{opacity:1}100%{opacity:0}}
 body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.out .bc{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.bcx .bc{animation:none}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const first = n => String(n || '').trim().split(/\s+/)[0] || 'He';
   let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0;
@@ -61,12 +61,18 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
       if (hit) DBG.push('blocked:' + (hit.id || hit.className)); return !!hit;
     } catch (e) { return false; }
   }
-  let lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
+  let dodgeMo = null, lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
   function show(kind, html) {
     const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
     shownAt = performance.now(); lastShow = shownAt; lastLife = null; e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
     const ms = kind === 'miss' ? MISS_MS : BUST_MS;
-    tm2 = setTimeout(() => { e.classList.add('out'); }, ms - 160);
+    /* an achievement or tier toast on screen at the same moment (short phones: the toast reaches the cue's spot): the cue steps down under it, never beneath it. Checked again as the toast can arrive a beat after the cue */
+    const dodge = () => { try { if (e.hidden) return; e.style.top = ''; const bc = e.querySelector('.bc'), ts = [...document.querySelectorAll('.ach-t:not(.out), .s4tt:not(.out)')].filter(t => t.isConnected && t.getClientRects().length);
+      if (bc && ts.length) { const r = bc.getBoundingClientRect(); let lo = 0; ts.forEach(t => { const k = t.getBoundingClientRect(); if (k.bottom > r.top && k.top < r.bottom && k.right > r.left && k.left < r.right) lo = Math.max(lo, k.bottom + 8 - r.top); });
+        if (lo > 0) e.style.top = (parseFloat(getComputedStyle(e).top) + lo) + 'px'; } } catch (x) {} };
+    dodge(); [100, 250, 500, 800].forEach(d => setTimeout(dodge, d));
+    try { if (dodgeMo) dodgeMo.disconnect(); dodgeMo = new MutationObserver(dodge); dodgeMo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => { if (dodgeMo) { dodgeMo.disconnect(); dodgeMo = null; } }, ms); } catch (x) {}
+    tm2 = setTimeout(() => { e.classList.add('bcx'); }, ms - 160);
     tm = setTimeout(() => { lastLife = performance.now() - shownAt; document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
   }
   function hide() { document.body.classList.remove('bustcue-on'); if (!el) return; if (!el.hidden && lastLife == null) lastLife = performance.now() - shownAt; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
