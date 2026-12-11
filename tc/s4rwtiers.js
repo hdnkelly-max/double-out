@@ -23,6 +23,7 @@
     promotion: 'major', trophy: 'major', championship: 'major', finalDouble: 'major', nineDart: 'major', milestoneLevel: 'major' };
   const asset = (name, scale) => DIR + name + (scale > 1 ? '@' + scale + 'x' : '') + '.png';
   const artOf = tier => { const o = {}; Object.keys(ART[tier]).forEach(k => { o[k] = { svg: DIR + ART[tier][k] + '.svg', png: asset(ART[tier][k], 1), png2: asset(ART[tier][k], 2), png3: asset(ART[tier][k], 3) }; }); return o; };
+  function heliOn() { try { return /[?&]heli=1(&|$)/.test(location.search); } catch (e) { return false; } }   // Helicopter is off by default (old-style art); ?heli=1 restores
   function out(id, tier, o, ctx) {
     const t = T[tier], long = !!(o && o.longMs), ms = long ? o.longMs : (o && o.ms) || t.durationMs[1];
     const still = !!(ctx && ctx.reduced);   // reduced motion: a still card, same words, same reward information
@@ -33,7 +34,7 @@
   function forMoment(id, ctx) {
     const c = {}; if (ctx && typeof ctx === 'object') CTX.forEach(k => { if (k in ctx) c[k] = ctx[k]; });
     const s = c.score;
-    if (id === 'm180') { const first = c.first !== false, heli = first && isInt(c.roll) && c.roll === 0;   // roll is an integer 0 to 4 drawn by the caller; 0 is the 1 in 5. Missing or bad = the normal animation   // later 180s in a match stay short (never punish a good player)
+    if (id === 'm180') { const first = c.first !== false, heli = first && isInt(c.roll) && c.roll === 0 && heliOn();   // roll is an integer 0 to 4 drawn by the caller; 0 is the 1 in 5. Missing or bad = the normal animation   // later 180s in a match stay short (never punish a good player)
       return out(id, 'medium', { ms: first ? 2400 : 1000, variant: heli ? 'helicopter' : null }, c); }
     if (id === 'checkout') {
       if (!isInt(s) || s < 2 || s > 170 || IMPOSSIBLE.indexOf(s) >= 0) return null;   // not a real finish: no celebration
