@@ -33,9 +33,9 @@ const f = [];
 }
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { f.push('playwright missing'); return done(); }
-  const STUB = `(function(){const mk=(name,cfg)=>{const key=cfg&&cfg.config&&cfg.config.presence&&cfg.config.presence.key;const ch={_h:{},_st:{},sent:[],on(t,o,cb){this._h[t+':'+o.event]=cb;return this;},subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),20);return this;},async track(m){this._st[key]=[m];const fn=this._h['presence:sync'];fn&&fn();},presenceState(){return this._st;},send(m){this.sent.push(m);},async unsubscribe(){}};window.__ch=ch;return ch;};
+  const STUB = `(function(){const mk=(name,cfg)=>{const key=cfg&&cfg.config&&cfg.config.presence&&cfg.config.presence.key;const ch={_h:{},_st:{},sent:[],on(t,o,cb){this._h[t+':'+o.event]=cb;return this;},subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),20);return this;},async track(m){this._st[key]=[m];const fn=this._h['presence:sync'];fn&&fn();},presenceState(){return this._st;},send(m){this.sent.push(m);},async unsubscribe(){}};if(/^tops-[A-Z]{4}$/.test(name))window.__ch=ch;return ch;};
     window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},channel:mk,from:()=>({insert:async()=>({}),select:()=>({order:()=>({limit:async()=>({data:[]})})})})})};
-    window.__peer=function(key,meta){const ch=window.__ch;ch._st[key]=[Object.assign({name:'Joel',pro:'ray',ready:true,host:false,joined:Date.now()+5,ver:window.TOPS_VER},meta||{})];const fn=ch._h['presence:sync'];fn&&fn();};
+    window.__peer=function(key,meta){const ch=NET.chan;ch._st[key]=[Object.assign({name:'Joel',pro:'ray',ready:true,host:false,joined:Date.now()+5,ver:window.TOPS_VER},meta||{})];const fn=ch._h['presence:sync'];fn&&fn();};
     window.__prompts=0;window.prompt=function(){window.__prompts++;return null;};})();`;
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
   const open = async (w, h, q) => {
