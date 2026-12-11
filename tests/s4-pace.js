@@ -17,7 +17,7 @@ const run = (E, n, how, bank, hook) => { const c = E.newCareer({ bank: bank == n
 
 // ---------- 1. pure rules ----------
 { const { P, E } = fresh(); const e = E.eventOf('pub_night'), base = { s4: true, e, firstMatchLost: true, hist: 5, bank: 80, prize: 5 };
-  ok(P.PACE_DEFAULT_ON === false, 'PACE_DEFAULT_ON must ship false');
+  ok(P.PACE_DEFAULT_ON === true, 'PACE_DEFAULT_ON must ship true (rel4); ?pace=0 forces it off');
   ok(P.extra({ ...base, bank: 90 }) === 5, 'bank 90 + $10 = $100: still pays'); ok(P.extra(base) === 5, 'event 6, bank 80, prize $5 -> +$5 ' + P.extra(base));
   ok(P.extra({ ...base, hist: 11 }) === 5 && P.extra({ ...base, hist: 12 }) === 0, 'window ends at event 12');
   ok(P.extra({ ...base, bank: 90 }) === 5 && P.extra({ ...base, bank: 91 }) === 0 && P.extra({ ...base, bank: 100 }) === 0, 'bank cap: pays only if the bank after the top-up is $100 or less');
@@ -102,11 +102,11 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());   // no live Supabase: every call aborted
     await p.goto(base + '?s3=1&s4=1' + q, { timeout: 180000 }); await p.waitForFunction(() => window.C3 && window.TOPS_RB && typeof career === 'function' && window.TOPS_CIRCUIT, null, { timeout: 240000 }); await p.waitForTimeout(600);
     await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; $('login').hidden = true; document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove()); }); return { ctx, p }; };
-  // flag off (no param): nothing installed
-  { const { ctx, p } = await open('', { width: 390, height: 844 }); const st = await p.evaluate(() => ({ wrapped: !!(TOPS_CIRCUIT.result && TOPS_CIRCUIT.result._pace), api: !!window.TOPS_PACE, on: window.TOPS_PACE && TOPS_PACE.on(), styles: [...document.querySelectorAll('style')].some(s => /s4d-pace/.test(s.textContent)) }));
+  // flag off (?pace=0): nothing installed
+  { const { ctx, p } = await open('&pace=0', { width: 390, height: 844 }); const st = await p.evaluate(() => ({ wrapped: !!(TOPS_CIRCUIT.result && TOPS_CIRCUIT.result._pace), api: !!window.TOPS_PACE, on: window.TOPS_PACE && TOPS_PACE.on(), styles: [...document.querySelectorAll('style')].some(s => /s4d-pace/.test(s.textContent)) }));
     if (st.wrapped || st.on || st.styles) g.push('flag off installed something ' + JSON.stringify(st)); await ctx.close(); }
   for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
-    const { ctx, p } = await open('&pace=1', vp); const tag = vp.width + 'x' + vp.height;
+    const { ctx, p } = await open('', vp); const tag = vp.width + 'x' + vp.height;
     const st = await p.evaluate(() => { const E = TOPS_CIRCUIT; return { wrapped: !!E.result._pace, on: TOPS_PACE.on() }; }); if (!st.wrapped || !st.on) g.push(tag + ' flag on did not install ' + JSON.stringify(st));
     // a real loser at event 7 through the real (wrapped) engine, then the S4 debrief shell as s4loop draws it and the classic panel
     const res = await p.evaluate(() => { const E = TOPS_CIRCUIT, k = E.newCareer({ bank: 60 }); let r, b = [];

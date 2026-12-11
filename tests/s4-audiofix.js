@@ -42,12 +42,13 @@ function world(search, opt = {}) {
 
 (async () => {
   // 1 flag off: the file touches nothing and defines nothing
-  { const w = world('?x=1'); w.run(); eq(w.g.TOPS_AUDIOFIX, undefined, 'off: no global'); eq(w.fake.calls.listeners, 0, 'off: no listener'); eq(w.g.navigator.audioSession.type, 'auto', 'off: session untouched');
+  { const w = world('?audiofix=0'); w.run(); eq(w.g.TOPS_AUDIOFIX, undefined, 'off: no global'); eq(w.fake.calls.listeners, 0, 'off: no listener'); eq(w.g.navigator.audioSession.type, 'auto', 'off: session untouched');
     const l0 = w.g.land.toString(), p0 = w.g.persistAudio.toString(); w.tap(); w.g.persistAudio(); eq(w.g.land.toString(), l0, 'off: land untouched'); eq(w.g.persistAudio.toString(), p0, 'off: persistAudio untouched'); eq(w.g.AU.ctx, null, 'off: no context made');
     const w2 = world('?audiofix=0'); w2.run(); eq(w2.g.TOPS_AUDIOFIX, undefined, 'audiofix=0 off'); }
-  // 1b the release constant is false in the file as shipped
-  if (!/const AUDIOFIX_DEFAULT_ON = false;/.test(SRC)) f.push('AUDIOFIX_DEFAULT_ON must be false as committed');
-  { const flipped = SRC.replace('AUDIOFIX_DEFAULT_ON = false', 'AUDIOFIX_DEFAULT_ON = true'); const w = world('?y=1'); vm.runInContext(flipped, w.g); if (!w.g.TOPS_AUDIOFIX) f.push('flipping the one constant must turn it on'); const w2 = world('?audiofix=0'); vm.runInContext(flipped, w2.g); eq(w2.g.TOPS_AUDIOFIX, undefined, '?audiofix=0 beats the default'); }
+  // 1b the release constant is true in the file as shipped (rel4): no param = on, ?audiofix=0 = off
+  if (!/const AUDIOFIX_DEFAULT_ON = true;/.test(SRC)) f.push('AUDIOFIX_DEFAULT_ON must be true as committed');
+  { const w = world('?y=1'); w.run(); if (!w.g.TOPS_AUDIOFIX) f.push('no param must turn it on by default'); }
+  { const flipped = SRC.replace('AUDIOFIX_DEFAULT_ON = true', 'AUDIOFIX_DEFAULT_ON = false'); const w = world('?y=1'); vm.runInContext(flipped, w.g); if (w.g.TOPS_AUDIOFIX) f.push('flipping the one constant must turn it off'); const w3 = world('?audiofix=1'); vm.runInContext(flipped, w3.g); if (!w3.g.TOPS_AUDIOFIX) f.push('?audiofix=1 must beat a false default'); const w2 = world('?audiofix=0'); vm.runInContext(flipped, w2.g); eq(w2.g.TOPS_AUDIOFIX, undefined, '?audiofix=0 beats the default'); }
   // 2 first tap anywhere: context made, resumed, silent buffer started, session = playback
   { const w = world('?audiofix=1'); w.run(); eq(w.g.navigator.audioSession.type, 'playback', 'session playback at load'); eq(w.g.AU.ctx, null, 'no context before a tap');
     w.tap('touchend'); await sleep(5); eq(w.fake.calls.audioInit, 1, 'first tap makes the context'); eq(w.fake.ctx.state, 'running', 'first tap resumes'); eq(w.fake.calls.start, 1, 'one silent buffer');

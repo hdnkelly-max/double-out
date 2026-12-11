@@ -1,6 +1,6 @@
 // The hub is DOM and 2D plates, so the page runs with WebGL off (no 3D rig): less memory and the same hub.
 // Backlog 46, hub first (Builder, 11 Dec). node tests/s4-hubtokens.js [builtDir] [srcDir|-] [stillsDir]
-//  ?hubtk=1 puts class hubtk on <body>; tc/s4hubtk.css (every rule under body.hubtk) then applies the design tokens to the hub:
+//  (rel4: on by default, ?hubtk=0 forces off) the default puts class hubtk on <body>; tc/s4hubtk.css (every rule under body.hubtk) then applies the design tokens to the hub:
 //  every tappable hub element is >= 44 px tall at 390x844 and 360x640, no hub text under 12 px (computed), selected tile / row / tab are not gold.
 //  Flag off: the computed styles of every hub element equal src (srcDir = a clean build of src; skipped when not given).
 //  No request leaves the machine: every host except 127.0.0.1 (supabase.co, fonts, cdn) is aborted, and any response from one fails the test.
@@ -74,9 +74,11 @@ const goldIn = s => (String(s || '').match(/rgba?\([^)]*\)/g) || []).some(isGold
   const ONLY = process.argv[5] || process.env.HUBTK_W, SIZES = [[390, 844], [360, 640]].filter(z => !ONLY || String(z[0]) === String(ONLY)), R = { on: {}, off: {}, src: {} };
   for (const [W, H] of SIZES) {
     await phase(async () => {
-      const on = await boot(dir, '?s4=1&hubtk=1', W, H);
+      const off0 = await boot(dir, '?s4=1&hubtk=0', W, H);
+      try { if (await off0.p.evaluate(() => document.body.classList.contains('hubtk'))) fail.push(`${W}: ?hubtk=0 still put hubtk on body`); } finally { try { await off0.ctx.close(); } catch (e) {} off0.srv.close(); }
+      const on = await boot(dir, '?s4=1', W, H);
       try {
-        if (!await on.p.evaluate(() => document.body.classList.contains('hubtk'))) fail.push('?hubtk=1 did not put hubtk on body');
+        if (!await on.p.evaluate(() => document.body.classList.contains('hubtk'))) fail.push('no param did not put hubtk on body (default on)');
         // flag off first: same fresh page state as src (the sheet remembers its last tab), then the class goes on
         await on.p.evaluate(() => document.body.classList.remove('hubtk')); R.off[W] = await states(on.p, W, H, stills ? 'off' : null);
         await on.p.evaluate(() => document.body.classList.add('hubtk')); R.on[W] = await states(on.p, W, H, stills ? 'on' : null);

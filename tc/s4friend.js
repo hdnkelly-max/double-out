@@ -11,7 +11,7 @@
    Flag off: this file installs nothing (no css, no element, no wrapper). The pure series helpers are exported for the test either way. */
 (function (root) {
   'use strict';
-  const FRIEND_DEFAULT_ON = false;   // release: flip this one line
+  const FRIEND_DEFAULT_ON = true;   // release: flip this one line
 
   /* ---------------- pure: the series tally ---------------- */
   // series = { room, games, rows: [{ pid, name, wins }] }  (rows keep first-seen order)

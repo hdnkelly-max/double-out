@@ -13,7 +13,7 @@
    Every wrapper is try/catch and calls the original first or last as before; nothing here touches the throw, scoring or turn order. */
 (function () {
   'use strict';
-  const AUDIOFIX_DEFAULT_ON = false;   /* THE one line a release flips */
+  const AUDIOFIX_DEFAULT_ON = true;   /* THE one line a release flips */
   const flagOn = () => { try { const q = new URLSearchParams(location.search).get('audiofix'); if (q === '1') return true; if (q === '0') return false; } catch (e) {} return AUDIOFIX_DEFAULT_ON; };
   if (typeof window === 'undefined' || window.TOPS_AUDIOFIX || !flagOn()) return;
 

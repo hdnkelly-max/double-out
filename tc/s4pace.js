@@ -15,7 +15,7 @@
    Own files: this one. Nothing in the save changes shape except history rows gaining `pace` (the catch-up part of that row's prize) when it paid. */
 (function (root) {
   'use strict';
-  const PACE_DEFAULT_ON = false;   // <<< the one line a release flips. ?pace=1 / ?pace=0 in the page still override it for a test
+  const PACE_DEFAULT_ON = true;   // <<< the one line a release flips. ?pace=1 / ?pace=0 in the page still override it for a test
   const FLOOR_EVENTS = 12;         // the catch-up floor runs while the career has fewer than this many events (src: 5)
   const FLOOR_BONUS = 5;           // entry + this, the same bonus as src
   const BANK_CAP = 100;            // ... and only if the bank (entry already paid) plus the topped-up prize stays at or under this, so it never ends above it: the first home item, Flat $60 + cabinet $40

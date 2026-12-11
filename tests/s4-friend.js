@@ -32,7 +32,7 @@ const f = [];
     const n2 = F.addResult(d, 'D', [{ pid: 'x', name: 'Ann', legs: 2 }, { pid: 'y', name: 'Bo', legs: 0 }], false); if (n2.games !== 1 || F.seriesText(n2) !== 'Ann 1 \u2013 0 Bo') f.push('P a whole new player set kept the old series: ' + F.seriesText(n2));
     const n3 = F.addResult(d, 'D', [{ pid: 'a', name: 'Joel', legs: 0 }, { pid: 'z', name: 'Cy', legs: 2 }], false); if (n3.games !== 2) f.push('P a partly new player set wrongly reset'); }
   if (F.seriesText(null) !== '' || F.seriesText({}) !== '') f.push('P empty series text not empty');
-  if (F.FRIEND_DEFAULT_ON !== false) f.push('P FRIEND_DEFAULT_ON is not false (a release flips it on purpose; this test is for the flag-off ship)');
+  if (F.FRIEND_DEFAULT_ON !== true) f.push('P FRIEND_DEFAULT_ON is not true (rel4 ships it on; ?friend=0 forces it off)');
 }
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { f.push('playwright missing'); return done(); }
@@ -59,9 +59,9 @@ const f = [];
     return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, fs: parseFloat(cs.fontSize), vis: cs.display !== 'none' && cs.visibility !== 'hidden' && !e.hidden && r.width > 0, vw: innerWidth, vh: innerHeight };
   }, sel);
   const SIZES = [[390, 844], [360, 640]];
-  // A flag off
+  // A flag off (?friend=0)
   for (const [w, h] of SIZES) {
-    const p = await open(w, h, ''); await host(p); const tag = 'A ' + w + 'x' + h + ' ';
+    const p = await open(w, h, '&friend=0'); await host(p); const tag = 'A ' + w + 'x' + h + ' ';
     const r = await p.evaluate(() => ({ inv: !!document.getElementById('s4fInv'), css: !!document.getElementById('s4f-css'), you: !!document.querySelector('.s4f-you'), cls: document.getElementById('onLobby').classList.contains('s4f'), ser: !!document.querySelector('[id^=s4fSer]') }));
     if (r.inv || r.css || r.you || r.cls || r.ser) f.push(tag + 'flag off left a trace: ' + JSON.stringify(r));
     const sh = await box(p, '#btnOnShare'); if (!sh || !sh.vis) f.push(tag + 'flag off: the game\'s Share invite button is not shown');
@@ -70,8 +70,10 @@ const f = [];
   }
   for (const [w, h] of SIZES) {
     const tag = 'on ' + w + 'x' + h + ' ';
-    const p = await open(w, h, '&friend=1');
-    const rem = await p.evaluate(() => localStorage.getItem('tops_friend')); if (rem !== '1') f.push('F ' + tag + '?friend=1 not remembered');
+    const p = await open(w, h, '');
+    const rem = await p.evaluate(() => localStorage.getItem('tops_friend')); if (rem !== null) f.push('F ' + tag + 'no param wrote a flag value ' + rem);
+    { const q = await open(w, h, '&friend=1'); const r1 = await q.evaluate(() => localStorage.getItem('tops_friend')); if (r1 !== '1') f.push('F ' + tag + '?friend=1 not remembered'); await q.context().close();
+      const z = await open(w, h, '&friend=0'); const r0 = await z.evaluate(() => localStorage.getItem('tops_friend')); if (r0 !== '0') f.push('F ' + tag + '?friend=0 not remembered'); await z.context().close(); }
     await host(p);
     // B host alone
     const go = await box(p, '#s4fGo'), code = await box(p, '#onCode'), sh = await box(p, '#btnOnShare'), cp = await box(p, '#s4fCopyBtn'), lv = await box(p, '#btnOnLeave');
@@ -145,7 +147,7 @@ const f = [];
   for (const [w, h] of SIZES) {
     const tag = 'G ' + w + 'x' + h + ' ';
     // 3 players: the board You tag at this size, then the real endMatch
-    let p = await open(w, h, '&friend=1'); await host(p); await peers(p, 2); await p.waitForTimeout(300); await begin(p);
+    let p = await open(w, h, ''); await host(p); await peers(p, 2); await p.waitForTimeout(300); await begin(p);
     const bd = await p.evaluate(() => { const b = document.getElementById('mpBoard'), r = b.getBoundingClientRect(), y = b.querySelectorAll('.mpb-row.me .s4f-you'); return { hidden: b.hidden, you: y.length, other: b.querySelectorAll('.mpb-row:not(.me) .s4f-you').length, r: r.right, l: r.left, vw: innerWidth, sx: document.documentElement.scrollWidth > innerWidth, fs: y[0] && parseFloat(getComputedStyle(y[0]).fontSize), over: [...b.querySelectorAll('.mpb-row')].some(x => x.scrollWidth > x.clientWidth + 1) }; });
     if (bd.hidden || bd.you !== 1 || bd.other || bd.r > bd.vw + 0.5 || bd.l < 0 || bd.sx || bd.fs < 12 || bd.over) f.push(tag + '3p board You tag: ' + JSON.stringify(bd));
     await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; S.p[2].legs = 0; endMatch(); }); await p.waitForTimeout(1800);
@@ -156,7 +158,7 @@ const f = [];
     await p.context().close();
   }
   { // 2 players, real endMatch, then a forfeit in the next match of the same room
-    const p = await open(390, 844, '&friend=1'); await host(p); await peers(p, 1); await begin(p);
+    const p = await open(390, 844, ''); await host(p); await peers(p, 1); await begin(p);
     await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
     let r = await ser(p); if (r.games !== 1 || r.rows !== '1,0' || r.t !== 'Series \u00b7 Hayden 1 \u2013 0 Joel') f.push('G real endMatch 1v1: ' + JSON.stringify(r));
     await p.evaluate(() => { const rb = document.getElementById('btnResultNext'); rb.click(); }); await p.waitForTimeout(500);
@@ -173,7 +175,7 @@ const f = [];
     await p.context().close();
   }
   { // teams: seats 0 and 2 are one side
-    const p = await open(390, 844, '&friend=1'); await host(p); await p.evaluate(() => { const bt = document.querySelector('#mpMode button[data-v="1"]'); bt.click(); }); await peers(p, 3); await p.waitForTimeout(400); await begin(p);
+    const p = await open(390, 844, ''); await host(p); await p.evaluate(() => { const bt = document.querySelector('#mpMode button[data-v="1"]'); bt.click(); }); await peers(p, 3); await p.waitForTimeout(400); await begin(p);
     const tm = await p.evaluate(() => S.teams); if (!tm) f.push('G teams: the match did not start as teams (test setup)');
     await p.evaluate(() => { S.p[0].legs = 2; S.p[2].legs = 2; S.p[1].legs = 1; S.p[3].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
     const r = await ser(p); if (r.games !== 1 || r.rows !== '1,0,1,0') f.push('G teams real endMatch: ' + JSON.stringify(r));
