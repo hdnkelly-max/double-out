@@ -36,7 +36,7 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
     if (on) await waitScreen(p, 'hub');
     let sc = await screens(p);
     if (!on) {
-      await p.waitForSelector('#msgReplies button', { timeout: 20000 }); const t2 = await thread(p);
+      try { await p.waitForFunction(() => /Beers Thursday/.test((document.getElementById('msgThread') || {}).textContent || ''), null, { timeout: 20000 }); } catch (e) {} const t2 = await thread(p);
       if (!sc.includes('msg') || !/Beers Thursday/.test(t2)) f.push(tag + 'A flag off: the pub-line sheet should follow, got ' + sc.join(',') + ' ' + t2.slice(0, 60));
       await reply(p); await waitScreen(p, 'perk'); sc = await screens(p);
       if (!sc.includes('perk')) f.push(tag + 'A flag off: the forced stat pick should follow, got ' + sc.join(','));
@@ -51,10 +51,28 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
         if (!/^\d+\s*stat points? to spend/i.test(chip.txt)) f.push(tag + 'C row text: ' + chip.txt);
         const kids = await p.evaluate(() => [...document.querySelectorAll('#lfPts, #lfPts > *')].map(e => parseFloat(getComputedStyle(e).fontSize))); if (kids.some(x => x < 12)) f.push(tag + 'C row text under 12px: ' + kids);
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) f.push(tag + 'C sideways scroll');
+        const gap = await p.evaluate(() => { const c = document.getElementById('lfPts'), n = c.nextElementSibling; return n ? n.getBoundingClientRect().top - c.getBoundingClientRect().bottom : 0; }); if (gap < -1) f.push(tag + 'C row overlaps the content below it by ' + (-gap) + 'px');
         const bank = await p.evaluate(() => TOPS_st().bank); if (bank < 2) f.push(tag + 'C points not banked: ' + bank);
         if (process.env.OBJ_STILLS) { fs.mkdirSync(process.env.OBJ_STILLS, { recursive: true }); await p.screenshot({ path: path.join(process.env.OBJ_STILLS, 'loop-hub-' + w + 'x' + h + '.png') }); }
         await p.evaluate(() => document.getElementById('lfPts').click()); await waitScreen(p, 'perk');
         const sc2 = await screens(p); if (!sc2.includes('perk')) f.push(tag + 'C row did not open the stat pick: ' + sc2.join(','));
+        // E spend both points: the row goes away
+        for (let i = 0; i < 2; i++) { await p.evaluate(() => { const e = document.querySelector('#perkCards .fm-tap'); if (e) e.click(); }); await p.waitForTimeout(600); }   /* the Form pick: tap a stat to add a point */
+        for (let i = 0; i < 3 && !(await screens(p)).includes('hub'); i++) { await p.evaluate(() => document.getElementById('btnPerkLater').click()); await p.waitForTimeout(900); }
+        await waitScreen(p, 'hub'); await p.waitForTimeout(500);
+        if (await p.evaluate(() => !!document.getElementById('lfPts'))) f.push(tag + 'E row still shown after spending every point: ' + JSON.stringify(await p.evaluate(() => ({ s: TOPS_st(), row: document.getElementById('lfPts').textContent, lv: (() => { try { return C3.V3().lv; } catch (e) { return -1; } })() }))));
+        // F every stat at the chapter cap: points cannot be spent, so no row
+        await p.evaluate(() => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = 40; }); s.bank = 2; persist(); career().tier = 0; showHub(); }); await p.waitForTimeout(1200);
+        if (await p.evaluate(() => !!document.getElementById('lfPts'))) f.push(tag + 'F row shown with every stat at the chapter cap');
+        // G a lit form flame keeps its notice (the pick screen) even with no points to spend
+        await p.evaluate(() => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = 20; }); s.bank = 0; persist(); afterResult({ won: true, after: 'money', formLit: [{ id: 'sc', up: true, why: 'test' }] }); });
+        await waitScreen(p, 'perk'); if (!(await screens(p)).includes('perk')) f.push(tag + 'G form-lit notice was suppressed');
+        // H reload before spending: the points are still banked and the row comes back
+        await p.evaluate(() => { const s = TOPS_st(); s.bank = 2; persist(); });
+        await p.waitForTimeout(1500); await p.reload({ waitUntil: 'commit' });
+        await p.waitForFunction(() => typeof save !== 'undefined' && document.getElementById('btnContinue') && window.TOPS_LOOPFIX);
+        await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('btnContinue').click()); await p.waitForTimeout(5500);
+        if (!(await rect(p, '#lfPts'))) f.push(tag + 'H row missing after a reload with unspent points');
       }
     }
     const pe = p._pe.filter(m => !/reading 'press'/.test(m)); if (pe.length) f.push(tag + 'page errors: ' + pe.slice(0, 3).join(' / '));

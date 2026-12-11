@@ -14,14 +14,24 @@
   document.documentElement.classList.add('lf-on');
   const careerNow = () => { try { const c = career(); return c && !c.run ? c : null; } catch (e) { return null; } };
 
-  /* the post-match chain. v09's wrapper shows the stat pick when L.st2Shown is unset; mark it shown so the points just bank */
+  /* the post-match chain. v09's wrapper shows the stat pick when L.st2Shown is unset; mark it shown so the points just bank.
+     Only while the Home row exists to spend them (TOPS_S3UI.home), and not when a form flame is lit (that notice rides on the same screen). */
+  const rowHome = () => { try { return !!(window.TOPS_S3UI && TOPS_S3UI.home); } catch (e) { return false; } };
   try {
     const _ar = afterResult;
-    afterResult = function (L) { try { if (L && !L.lfSeen && careerNow()) { L.lfSeen = true; L.st2Shown = true; L.flavour = null; } } catch (e) {} return _ar.apply(this, arguments); };
+    afterResult = function (L) { try { if (L && !L.lfSeen && careerNow() && rowHome()) { L.lfSeen = true; L.flavour = null; if (!(L.formLit && L.formLit.length)) L.st2Shown = true; } } catch (e) {} return _ar.apply(this, arguments); };
   } catch (e) { console.warn('loopfix after', e); }
 
   /* 1: one tap row on the hub Home when points are waiting. v09 keeps its helpers private, so the count is bank + levels not yet banked from its public state. */
-  const pts = () => { try { if (!careerNow()) return 0; const s = TOPS_st(); if (!s) return 0; let lv = s.lvSeen; try { lv = Math.max(lv, C3.V3().lv); } catch (e) {} return Math.max(0, (s.bank | 0) + (lv - s.lvSeen)); } catch (e) { return 0; } };
+  const CAPS = [40, 50, 60, 68, 75, 80];   /* v09's chapter caps by tier (capNow), mirrored: v09 does not export them */
+  const pts = () => { try {
+    const c = careerNow(); if (!c) return 0; const s = TOPS_st(); if (!s || !s.v) return 0;
+    let lv = s.lvSeen; try { lv = Math.max(lv, C3.V3().lv); } catch (e) {}
+    const n = (s.bank | 0) + (lv - s.lvSeen); if (n <= 0) return 0;
+    const t = c.tier || 0, cap = Math.min(85, t < 6 ? CAPS[t] : ((c.seasonN || 1) >= 2 ? 85 : 82));
+    const vals = Object.keys(s.v).map(k => s.v[k]);
+    return vals.some(v => v < cap) ? n : 0;   /* canSpend(): at the cap (or at 85, where syncPts pays points out as cash) there is nothing to spend */
+  } catch (e) { return 0; } };
   /* installed on load so it sits outside every other Home wrapper (the house view replaces the Home html without calling the one below it) */
   const hook = () => { try {
     const UI = window.TOPS_S3UI; if (!UI || !UI.view || UI.view.lf) return;
