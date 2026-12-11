@@ -1,4 +1,4 @@
-// Season 4 screens (was EXP-S3C Season 3). The shell shows Home + Phone (the Circuit) + Money + Shop + Locker; booking, the live event,
+// Season 4 screens (was EXP-S3C Season 3). The shell shows Home + Phone (the Circuit) + Mate + Shop + Locker (Money opens from the bank balance); booking, the live event,
 // a won round, an event result and a promotion all survive a page reload (the game reloads between matches, ENG-RESET), and each result
 // shows once. ?s3=0 can no longer switch Season 4 off, so it shows the same tabs. Runs on Career's TOPS_S3 (tc/s3.js); results are written into save.career.circuit as a match does, then the page reloads.
 // usage: node tests/s3-screens.js [dir]   (SHOTS=1 writes tests/s3_*.png at 390)
@@ -33,11 +33,11 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const reload = async () => { await boot('?s3=1'); await loaderGone(); await p.waitForTimeout(700); };   /* results wait for the loader to lift (was a 30 s cap); the 700 ms after it stays: the hub retries its result every 400 ms, and the 'no result' checks need that beat */
   // 1 flag off: old tabs, no S3 class
 
-  await boot('?s3=0'); out.off = await look(); if (out.off.tabs.join() !== 'home,circuit,money,shop,locker') fail.push('?s3=0 changed the Season 4 tabs: ' + out.off.tabs);
+  await boot('?s3=0'); out.off = await look(); if (out.off.tabs.join() !== 'home,circuit,mate,shop,locker') fail.push('?s3=0 changed the Season 4 tabs: ' + out.off.tabs);
   // 2 flag on, fresh: Circuit tab at the Pub with posters
   await boot('?s3=1'); await p.evaluate(() => { localStorage.removeItem('tops_s3_seen'); newCareer(); const c = career(); c.stage = 'circuit'; persist(); }); await reload();
   out.on = await look(); await shot('1_circuit');
-  if (out.on.tabs.join() !== 'home,circuit,money,shop,locker') fail.push('tabs ' + out.on.tabs); if (out.on.sel !== 'home') fail.push('opens on ' + out.on.sel);
+  if (out.on.tabs.join() !== 'home,circuit,mate,shop,locker') fail.push('tabs ' + out.on.tabs); if (out.on.sel !== 'home') fail.push('opens on ' + out.on.sel);
   if (!/pub/i.test(out.on.me)) fail.push('not at the Pub: ' + out.on.me); if (out.on.wide) fail.push('page scrolls sideways');
   await tab('circuit'); await until(() => document.querySelectorAll('#rbApp [data-s3book]').length > 0); out.phone = await look(); if (out.phone.book < 1) fail.push('Phone tab: no Book it');   /* Season 4's Phone lists events as cards, not .s3-post posters */
   // 3 book → live view; reload mid-booking keeps the live view, no result shown
@@ -56,7 +56,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   if (r.up) await tap('#s3Ok');
   await reload(); out.again = await look(); if (out.again.sheet) fail.push('result showed again after OK: ' + out.again.sheet);
   // 6 money tab and OOM (DPNZ)
-  await tab('money'); await until(() => /tour budget/i.test((document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || '')); /* the card draws a beat after the tab (slow runner); the assertion below is unchanged */ out.money = await p.evaluate(() => (document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
+  /* NAV (8 Dec): Money lives behind the bank balance (rb.js #rbBank), the tab bar's third slot is Mate (opens Friends) */ await tap('#rbBank'); await until(() => /tour budget/i.test((document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || '')); /* the card draws a beat after the tab (slow runner); the assertion below is unchanged */ out.money = await p.evaluate(() => (document.querySelector('#rbApp .s4h-bank, #rbApp .s3-bank') || {}).innerText || ''); await shot('6_money'); if (!/tour budget/i.test(out.money)) fail.push('Money tab empty');
   await p.evaluate(() => { const c = career().circuit; c.level = 3; c.live = null; career().bank = 2400; career().tier = 3; persist(); localStorage.setItem('tops_s3_seen', JSON.stringify(TOPS_S3UI._snap(c))); }); await reload();
   await tab('circuit');
   /* CI 5 Dec (rc-batch4b: 'DPNZ OOM rows 0 cut 0 you 0' after 229 s): the button and the table were read on fixed sleeps; now each is waited for */
