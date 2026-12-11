@@ -36,18 +36,20 @@
     const ld = cands.filter(m => c.rigs[m.id]); if (ld.length) { if (pick[k] && ld.some(m => m.id === pick[k])) return pick[k]; return (pick[k] = ld[hsh(String(k)) % ld.length].id); }   // sticky: the choice does not flap as more cast files land
     if (allowLoad && cands.length) { const w = cands.find(m => c.wait[m.id]) || cands[0]; try { c.load(w.id); } catch (e) {} }
     return null; }
+  // half-way to the timeout, start fetching a stand-in file when none is loaded, so it is ready when the timeout hits (a slow connection otherwise draws the toy or nothing while it downloads)
+  function prefetch(k) { const c = ctx(); if (ON && c && k && !c.rigs[k] && t0[k] != null && now() - t0[k] >= MS / 2) stand(k, true); }
   // while an opponent figure is held (undrawn): poll, and once the file has landed, or the file is late and a stand-in is loaded, rebuild it (the game waits out a throw in progress)
   function watch(L0, S0) {
     const c = ctx(); if (!ON || !c || !L0 || !S0) return; const s = now();
     const tick = () => { try { if (c.S() !== S0 || S0.done || c.last() !== L0 || now() - s > 180000) return;
-      if (c.held()) { const k = c.key(L0); if (k && (c.rigs[k] || (late(k) && stand(k, true)))) { c.rebuild(L0, S0); return; } }
+      if (c.held()) { const k = c.key(L0); prefetch(k); if (k && (c.rigs[k] || (late(k) && stand(k, true)))) { c.rebuild(L0, S0); return; } }
     } catch (e) { return; } setTimeout(tick, 500); };
     setTimeout(tick, 500); }
   // the player's own figure: when their file is late and a stand-in is loaded, or when the real file lands, rebuild it between throws (a live match included)
   const seenMe = new WeakSet();
   function watchMe(M0) {
     const c = ctx(); if (!ON || !c || !M0 || seenMe.has(M0)) return; seenMe.add(M0); const s = now();
-    const tick = () => { try { if (c.lastMe() !== M0 || now() - s > 180000) return; const k = c.meKey(); if (!k) return;
+    const tick = () => { try { if (c.lastMe() !== M0 || now() - s > 180000) return; const k = c.meKey(); if (!k) return; prefetch(k);
       const w = c.rigs[k] ? k : (late(k) ? stand(k, true) : null); if (w && c.curMe() !== w && c.rebuildMe(M0)) return; if (c.rigs[k] && c.curMe() === k) return;
     } catch (e) { return; } setTimeout(tick, 500); };
     setTimeout(tick, 500); }
