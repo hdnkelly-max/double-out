@@ -35,7 +35,7 @@
     if (hero) { const res = hero.querySelector('.rbw-res'); if (res) res.textContent = s.won ? 'WON' : 'LOST';
       // a loss at the pub: the loss art (the Kauri Arms, head in hand) in place of the darkened win photo; other levels keep theirs
       const im = hero.querySelector('.rb-im'); let t = 0; try { t = career().tier | 0; } catch (e) {}
-      if (!s.won && t === 0 && im) { let u = 'assets/rb/result_loss.jpg'; try { if (typeof window.TOPS_S3_IMG === 'function') u = TOPS_S3_IMG(u); } catch (e) {} im.style.backgroundImage = `url(${u})`; hero.classList.remove('rbw-dim'); hero.classList.add('s4rs-lossart'); }
+      if (!s.won && t === 0 && im && !(window.TOPS_NOTOY && TOPS_NOTOY.on())) { let u = 'assets/rb/result_loss.jpg'; try { if (typeof window.TOPS_S3_IMG === 'function') u = TOPS_S3_IMG(u); } catch (e) {} im.style.backgroundImage = `url(${u})`; hero.classList.remove('rbw-dim'); hero.classList.add('s4rs-lossart'); }
       hero.insertAdjacentHTML('afterend', legsTable(s)); }
     // stat cells: the number first, the label under it, NONE when there's nothing
     sc.querySelectorAll('.rbw-t').forEach(t => { const b = t.querySelector('b'), sm = t.querySelector('small'); if (!b || !sm) return;

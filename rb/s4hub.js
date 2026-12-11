@@ -13,7 +13,7 @@
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   const CI = () => window.TOPS_CIRCUIT, ST = () => { try { return window.TOPS_S3 && TOPS_S3._circ ? TOPS_S3._circ() : null; } catch (e) { return null; } };
   const SHORT = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tas', 'Tour Card', 'Palace'];
-  const art = i => `assets/rb/tn_t${Math.max(0, Math.min(6, i | 0))}.jpg`;
+  const art = i => (window.TOPS_NOTOY && TOPS_NOTOY.on()) ? TOPS_NOTOY.PLATE.ladder(i) : `assets/rb/tn_t${Math.max(0, Math.min(6, i | 0))}.jpg`;   /* s4notoy: people-free venue plates, not the toy back-view figure */
   // the level accent, the same ladder as the match screen's score bug: Pub white, then bronze, red, silver, red, gold (Palace)
   const ACC = ['#f2f2f2', '#c98b4f', '#e1262d', '#c9ced6', '#e1262d', '#d7dbe2', '#e9c46a'];
   const PLAYS = (a, lv) => { try { return window.TOPS_OPP_SHIFT ? TOPS_OPP_SHIFT(a, lv, true) : a; } catch (e) { return a; } };

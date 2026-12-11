@@ -19,6 +19,8 @@
   const ART = __BS_ART__, STA = __BS_STAGE__, BASE = 's3/s4stage/art/';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = (e, d) => { try { if (window.TOPS_BS_TRACE) TOPS_BS_TRACE.push([Math.round(performance.now()), e, d]); if (window.TOPS_BS_DEBUG) console.log('bigstage ' + e + ' ' + JSON.stringify(d)); window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  /* s4notoy (Hayden 12 Dec: only Tripo characters): the toy crowd atlases and the MC are not loaded or drawn; plates, lights, banners and the caption stay. ?oldart=1 restores them */
+  const NT = () => { try { return !!(window.TOPS_NOTOY && TOPS_NOTOY.on()); } catch (e) { return false; } };
   const HOME = 'Tūī Downs';   // the fictional home town (the local is Tūī Downs RSA)
 
   /* ---------- who's on: career level 0..6 -> crowd, caller, MC ---------- */
@@ -37,14 +39,15 @@
   /* ---------- art: load per match, decode before use, dispose after ---------- */
   const IMG = {};
   function need(L, kind) {
-    const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv ? lv.atlases.map(a => 'crowd_' + a) : []);
+    const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv && !NT() ? lv.atlases.map(a => 'crowd_' + a) : []);
+    if (NT() && L >= 1 && L <= 4) want.add('vt' + L);   /* s4notoy: no crowd to draw, so the level's own empty venue plate (s3/assets/rb/venue_tN.jpg, no people) sits behind the lights */
     if (L === 0) want.add('walkon_pub'); if (L === 6) { want.add('walkway_palace'); if (kind === 'intro') want.add('stage_palace'); }
-    if (L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
+    if (!NT() && L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
     return [...want];
   }
   function load(keys) {
     return Promise.all(keys.map(k => { if (IMG[k] && IMG[k].ok) return Promise.resolve(); const i = IMG[k] = new Image(); i.decoding = 'async';
-      return new Promise(r => { i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => { i.ok = true; r(); }); }; i.onerror = () => r(); i.src = BASE + k + '.webp'; }); }));
+      return new Promise(r => { i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => { i.ok = true; r(); }); }; i.onerror = () => r(); i.src = /^vt\d$/.test(k) ? 's3/assets/rb/venue_t' + k.slice(2) + '.jpg' : BASE + k + '.webp'; }); }));
   }
   function dispose(why) {
     Object.keys(IMG).forEach(k => { try { IMG[k].onload = IMG[k].onerror = null; IMG[k].src = ''; } catch (e) {} delete IMG[k]; });
@@ -87,7 +90,7 @@
   const put = (ctx, T, x, y, w, h) => { if (T && T.c) ctx.drawImage(T.c, T.px[0], T.px[1], T.px[2], T.px[3], x, y, w, h); };
   // bake every tint the level can ask for, a few sprites per idle slice, while the match is still loading (nobody can throw yet)
   function prebake(level) {
-    const cfg = LV[level]; if (!cfg) return Promise.resolve(); const P = pools(level), jobs = [];
+    const cfg = LV[level]; if (!cfg || NT()) return Promise.resolve(); const P = pools(level), jobs = [];
     const want = new Set((cfg.rows || []).map(r => { const L = ART.layers[r.L]; return (r.a ? 'a' : 'm') + '|' + L.tint + '|' + (L.blur ? 1 : 0); }));
     if (cfg.far) want.add('a|0.32|1'); if (cfg.spots) want.add('m|0.82|0');
     want.forEach(w => { const [pool, t, b] = w.split('|'); if (+t >= 1 && b === '0') return; (pool === 'a' ? P.alt : P.main).forEach(sp => jobs.push(() => tinted(sp, cfg.amb, +t, +b ? .6 : 0))); });
@@ -97,13 +100,14 @@
   function plate(ctx, W, H, k, fx, fy, zoom) { const im = IMG[k]; if (!im || !im.ok) return null; const s = Math.max(W / im.width, H / im.height) * (zoom || 1), dw = im.width * s, dh = im.height * s;
     let dx = W / 2 - fx * dw, dy = H / 2 - fy * dh; dx = Math.min(0, Math.max(W - dw, dx)); dy = Math.min(0, Math.max(H - dh, dy)); ctx.drawImage(im, dx, dy, dw, dh); return { s, dx, dy, dw, dh }; }
   function compose(ctx, W, H, level, moment, seed) {
-    const cfg = LV[level], r = rng(seed), P = pools(level); if (!P.main.length) return false; const placed = [];
+    const cfg = LV[level], r = rng(seed), P = pools(level), nt = NT(); if (!P.main.length && !nt) return false; const placed = [];
     // the rooms were drawn for a 292 px pane; scale the rows to this one
     const k = H / 292;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cfg.top); g.addColorStop(.7, cfg.amb); g.addColorStop(1, cfg.amb); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (level === 'pub') { plate(ctx, W, H, 'walkon_pub', .5, .42); ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.fillRect(0, 0, W, H); }
     if (level === 'palace') { plate(ctx, W, H, 'walkway_palace', .5, .45, 1.15); ctx.fillStyle = 'rgba(30,8,4,.3)'; ctx.fillRect(0, 0, W, H); }
-    if (level === 'club') {
+    let plated = false; if (nt && (level === 'club' || level === 'regional' || level === 'tasman')) { const vk = level === 'club' ? 'vt1' : level === 'tasman' ? 'vt4' : IMG.vt2 && IMG.vt2.ok ? 'vt2' : 'vt3'; if (plate(ctx, W, H, vk, .5, .5)) { plated = true; ctx.fillStyle = 'rgba(14,10,8,.4)'; ctx.fillRect(0, 0, W, H); } }
+    if (level === 'club' && !plated) {
       for (let x = 0; x < W; x += 26) { ctx.fillStyle = x / 26 % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.04)'; ctx.fillRect(x, 0, 26, H * .6); }
       ctx.fillStyle = '#2b1a0c'; ctx.fillRect(W * .36, H * .06, W * .28, H * .26); ctx.strokeStyle = '#b08a4a'; ctx.lineWidth = 2; ctx.strokeRect(W * .36, H * .06, W * .28, H * .26);
       ctx.fillStyle = 'rgba(232,200,140,.75)'; for (let i = 0; i < 6; i++) ctx.fillRect(W * .39, H * (.12 + i * .032), W * (.16 + (i * 7 % 5) * .01), 2);
@@ -112,11 +116,11 @@
     if (level === 'regional' || level === 'tasman') { ctx.fillStyle = 'rgba(10,12,18,.8)'; ctx.fillRect(0, H * .05, W, 5); for (let x = 20; x < W; x += 52) { ctx.fillStyle = '#1a1d24'; ctx.fillRect(x, H * .05 + 5, 10, 9);
       const b = ctx.createLinearGradient(x + 5, H * .08, x + 5, H * .5); b.addColorStop(0, 'rgba(255,240,210,.22)'); b.addColorStop(1, 'rgba(255,240,210,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + 2, H * .08); ctx.lineTo(x + 8, H * .08); ctx.lineTo(x + 30, H * .5); ctx.lineTo(x - 20, H * .5); ctx.fill(); } }
     if (cfg.split) { const s = ctx.createLinearGradient(0, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.4)'); s.addColorStop(.42, 'rgba(0,0,0,.25)'); s.addColorStop(.58, 'rgba(40,120,55,.25)'); s.addColorStop(1, 'rgba(40,120,55,.4)'); ctx.fillStyle = s; ctx.fillRect(0, 0, W, H); }
-    if (cfg.far) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
+    if (cfg.far && !nt) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
       const T = tinted(s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; put(ctx, T, x, b * H + hh * .6 - sh, sw, sh); } });
-    if (cfg.spots) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
+    if (cfg.spots && !nt) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
       const sh = fh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: fx * W - sw / 2, y: fb * H - sh, w: sw, h: sh, tint: fh < 80 * k ? .82 : 1, blur: 0, row: fh < 80 * k ? 0 : 1 }); });
-    (cfg.rows || []).forEach((row, ri) => {
+    (nt ? [] : cfg.rows || []).forEach((row, ri) => {
       const L = ART.layers[row.L], recent = [], n = row.n, sx = W / n, x = -sx * .35 + (ri % 2 ? sx * .5 : 0), pool = row.a ? P.alt : P.main, slots = [];
       for (let i = 0; i < n + 1; i++) slots.push(x + i * sx);
       slots.map((v, i) => i).sort(() => r() - .5).forEach(i => {
@@ -144,7 +148,7 @@
   /* the MC (an original character, Director doc 93) on a lit riser over the crowd, or on the Palace stage */
   function riser(ctx, W, H, x, y) { const g = ctx.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#2a2320'); g.addColorStop(1, '#0b0908'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 150, H); ctx.lineTo(x - 120, y); ctx.lineTo(x + 120, y); ctx.lineTo(x + 150, H); ctx.fill();
     ctx.fillStyle = 'rgba(243,215,122,.7)'; ctx.fillRect(x - 120, y, 240, 2); const s = ctx.createRadialGradient(x, y, 4, x, y, 120); s.addColorStop(0, 'rgba(255,236,190,.35)'); s.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = s; ctx.fillRect(x - 130, y - 90, 260, 120); }
-  function mc(ctx, pose, x, feet, hh) { const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
+  function mc(ctx, pose, x, feet, hh) { if (NT()) return true; const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x, feet - 2, dw * .42, 7, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(im, sx, sy, sw, sh, x - dw / 2, feet - hh, dw, hh); return true; }
   function confetti(ctx, W, H) { for (let i = 0; i < 70; i++) { const a = (i * 97 % 101) / 101, b = (i * 61 % 89) / 89; ctx.fillStyle = ['#f3d77a', '#e1262d', '#fff', '#c99a2e'][i % 4]; ctx.save(); ctx.translate(a * W, b * H * .7); ctx.rotate(i); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); } }
   /* ---------- the replay (Palace match finish): the RECORDED winning dart only, never re-simulated ----------
@@ -199,13 +203,13 @@
     mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
       const sp = c.createRadialGradient(W * .7, H * .55, 10, W * .7, H * .55, 170); sp.addColorStop(0, 'rgba(255,240,210,.28)'); sp.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H);
       if (o.crowd === 'palace') { c.save(); c.globalCompositeOperation = 'lighter'; [[W * .52, -.32], [W * .92, .32]].forEach(([x, k]) => { const g = c.createLinearGradient(x, 0, W * .72, H); g.addColorStop(0, 'rgba(243,215,122,.55)'); g.addColorStop(1, 'rgba(243,215,122,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 0); c.lineTo(x + 10, 0); c.lineTo(W * .72 + 60 * k + 40, H); c.lineTo(W * .72 + 60 * k - 40, H); c.fill(); }); c.restore(); }
-      riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
+      if (!NT()) riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
     mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
       return mc(c, o.pose, Math.min(W - 70, P.dx + m.mc_spot[0] * P.dw), Math.min(H + 6, P.dy + m.mc_spot[1] * P.dh + 60), H * .86); },
     replay: (c, W, H, o) => replayDraw(c, W, H, o, 0),
     winner: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'big', o.seed)) return false; if (o.confetti) confetti(c, W, H);
-      if (o.pose) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
+      if (o.pose && !NT()) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
   };
 
   /* ---------- the cut: one shot in the camera pane, a voice line, skip on tap ---------- */

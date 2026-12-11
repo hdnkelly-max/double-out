@@ -137,12 +137,13 @@
   async function houseMoment(force) {
     const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
     if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
-    let pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
+    const nt = !!(window.TOPS_NOTOY && TOPS_NOTOY.on());   /* s4notoy: no toy art: no hm_telly, no Boys' Trip crew card; a moment without a picture is the written gag with its icon */
+    let pool = MOMENTS.filter(m => m.id !== s.hmLast && !(nt && m.id === 'telly')), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
     /* Producer 21:16: until Director's hm_*.webp land, the Boys' Trip crew (Director's own S4 card set: its art, name and line) turn up
        at your place instead: a real card's picture and words, nothing invented */
     let icon = '';
     /* no art yet: half the time a written gag with its cartoon icon (the line-of-sugar one included), half the time the Boys' Trip crew card */
-    if (!img && (force === 'gag' || (force !== 'crew' && Math.random() < .5))) { icon = ICON[m.id] || '😬'; kick = "One of the boys is round"; }
+    if (!img && (nt || force === 'gag' || (force !== 'crew' && Math.random() < .5))) { icon = ICON[m.id] || '😬'; kick = "One of the boys is round"; }
     else if (!img) { const B = boys().filter(c => c.id !== s.hmLast); const c = B[(Math.random() * B.length) | 0];
       const ci = c && await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = c.src; });
       if (!ci) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }

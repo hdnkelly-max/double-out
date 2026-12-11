@@ -6,7 +6,7 @@
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
 //  D. The ☰ menu has 'Cheeky mode: On'; a tap turns it off and it's kept in the save.
-//  E. Art missing (404): a house moment uses a Boys' Trip card (its art, name, line); the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
+//  E (runs with ?oldart=1, the old-art switch; the default now never shows a toy, see s4-notoy.js). Art missing (404): a house moment uses a Boys' Trip card (its art, name, line); the Helicopter plays its stand-in (your own render swinging, the flight, the CENSORED tape; Producer 20:53: it's
 //     THE default 180, it can't wait for art); a house moment doesn't play; no page errors.  G. Engine's 'tops:180' hook plays it once.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -67,7 +67,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     else { await p.click('#rbMenuSheet [data-cheeky]'); const s2 = await p.evaluate(() => ({ on: TOPS_S4CHEEKY.on(), saved: save.s4cheeky.on, txt: document.querySelector('#rbMenuSheet [data-cheeky]').getAttribute('aria-label') || document.querySelector('#rbMenuSheet [data-cheeky]').textContent })); if (s2.on || s2.saved !== false || !/Off/.test(s2.txt)) fail.push('D the switch should turn it off and keep it ' + JSON.stringify(s2)); }
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
-  { const { ctx, p } = await open(false, '&heli=1'); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
+  { const { ctx, p } = await open(false, '&heli=1&oldart=1'); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.rotor .bl'), big: Math.round(((e.querySelector('.rx .nan svg') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width / e.getBoundingClientRect().width) * 100), ti: (e.querySelector('.cr .ti') || {}).textContent || '' } : null; });
     if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl || out.E.big < 18 || !/the helicopter/i.test(out.E.ti)) fail.push('E art missing: the stand-in Helicopter (rotor behind the bar, nan big, THE HELICOPTER caption) ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);

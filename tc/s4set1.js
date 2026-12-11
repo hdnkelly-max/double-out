@@ -18,6 +18,7 @@
     star: SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), home: SVG('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
     dev: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), devices: SVG('<rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="10" rx="1"/><path d="M7 19h6"/>'),
     trophy: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'), back: SVG('<path d="M15 5l-7 7 7 7"/>') };
+  const NT = () => { try { return !!(window.TOPS_NOTOY && TOPS_NOTOY.on()); } catch (e) { return false; } };   /* s4notoy: no toy art (?oldart=1 restores it) */
   const lvName = () => { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return { n: v.level.n, wk: v.week, lv: v.level.i + 1 }; } catch (e) {} return null; };
   const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && (save.uid || (save.cloudUser && save.cloudUser.id))); } catch (e) { return true; } };
 
@@ -50,7 +51,7 @@
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
     const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Practice', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
-      if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
+      if (id === 'mmRun' && !NT() && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
     /* doc 18: the footer splits the account line (who you are) from the links (How to throw, Sign out with a confirm tap, Credits) */
     try { const au = $id('tlAuth'), u = typeof save !== 'undefined' && save.cloudUser; if (au && u && au.querySelector('#tlOut')) { au.innerHTML = 'Signed in as <b>' + String(u.name || 'you').replace(/[<&]/g, '') + '</b>'; }
       let so = foot.querySelector('.s4r-so'); if (u && !so) { so = document.createElement('button'); so.type = 'button'; so.className = 'tl-link s4r-so'; so.textContent = 'Sign out'; let tm = 0;
@@ -83,7 +84,7 @@
 
   /* ---------- Play online ---------- */
   function online() { const f = $id('friends'); if (!f) return; f.classList.add('s4r');
-    const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset('s3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
+    const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset(NT() ? TOPS_NOTOY.PLATE.band : 's3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
       const bk = $id('btnFriendsBack'); if (bk) { bk.innerHTML = IC.back; bk.setAttribute('aria-label', 'Back'); } }
     // the fairness line lives in the band now: not twice
     f.querySelectorAll('.mp-grid p, .mp-grid .mp-note').forEach(e => { if (/plays a pro, not their career player/.test(e.textContent) && !e.closest('.s4r-ttl')) e.hidden = true; }); }
