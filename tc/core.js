@@ -975,9 +975,12 @@
       let hip = null; me.traverse(o => { if (!hip && o.isBone && /Hips$/.test(o.name)) hip = o.name; });
       const want = hip ? hip.slice(0, -4) : '', have = (me.userData.ck || '') + '_';
       const inPlace = name === 'walk';
-      if (!hip || (want === have && !inPlace)) { WK.act = r; return r; }
-      const src = r._clip; r.stop();
-      const T = v.T, key = name + '@' + want + (inPlace ? ':ip' : ''); me.userData.tcClips = me.userData.tcClips || {};
+      /* WALKFIX (tc/walkfix.js, ?walkfix=0 off): a Tripo figure's bones sit in other axes than the Mixamo clip's (Hips turned 90 degrees, A pose arms), so the
+         clip copied across twisted the body and swung the darts hand out beside the head. rt = a copy of the clip retargeted by pose, or null (nothing to fix) */
+      const rt = hip && window.TOPS_WALKFIX ? TOPS_WALKFIX.retarget(v.T, me, r._clip) : null;
+      if (!hip || (want === have && !inPlace && !rt)) { WK.act = r; return r; }
+      const src = rt || r._clip; r.stop();
+      const T = v.T, key = name + '@' + want + (inPlace ? ':ip' : '') + (rt ? ':rt' : ''); me.userData.tcClips = me.userData.tcClips || {};
       const clip = me.userData.tcClips[key] || (me.userData.tcClips[key] = new T.AnimationClip(key, src.duration, src.tracks.filter(t => !(inPlace && /Hips\.position$/.test(t.name))).map(t => { const c = t.clone(); c.name = c.name.replace(have, want); return c; })));
       const a = me.userData.mixer.clipAction(clip); if (WK.act && WK.act !== a) WK.act.fadeOut(.2);
       a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat); a.clampWhenFinished = !!once; a.fadeIn(.2).play(); WK.act = a; return a;
