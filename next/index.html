@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796970656104";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796973481139";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15702,7 +15702,7 @@ function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per ma
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
 window.C3={pending:()=>!!pre,s3MatchXP,s3CatchUp,/* ENG-RESET: a reward card still to show (its achievement payout runs when it opens) */conList,poolLive,makePool,_poolAfter:(m,L)=>poolAfter(m,L||[]),gainLevels,lvNeed,rewardAt,V3,fillContracts,renderPlay,rIco,lvFlights,showRewardTest:p=>{pre=p;showReward();}};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
+</script>
 <script>
 /* ===== v0.3: pressure moments + multiplayer live view (separate file so it merges cleanly) ===== */
 (function(){
@@ -15814,7 +15814,7 @@ const _pp=renderProPicker;renderProPicker=function(){const r=_pp.apply(this,argu
  [...host.children].forEach(b=>b.onclick=()=>{save.mpSway=b.dataset.id;persist();renderProPicker();try{mpTrack();}catch(e){}});const sel=$('mpSwSel');if(sel)sel.textContent='· '+({eight:'Set A',pend:'Set B',pump:'Set C',lazy:'Set D'})[cur];}catch(e){}return r;};
 const _meta=mpMeta;mpMeta=function(){const m=_meta.apply(this,arguments);m.sway=save.mpSway||'eight';return m;};
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
 <style id="v03-sway">
 .swsvg{display:block}.swsvg .sw-p{fill:none;stroke:#C6F36B;stroke-width:2.2;stroke-linecap:round;opacity:.55}.swsvg .sw-c{fill:none;stroke:#EDECE5;stroke-width:1.2;opacity:.6}.swsvg .sw-dot{fill:#C6F36B;filter:drop-shadow(0 0 3px rgba(198,243,107,.8))}
 .swtag{display:flex;width:max-content;align-items:center;gap:6px;margin-top:6px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(16,25,26,.6);border:1px solid rgba(237,236,229,.12)}
@@ -16023,7 +16023,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.76';
+window.TOPS_VER='6.77';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19295,7 +19295,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   root.TOPS_DECIDER = API;
   install();
 })(typeof window !== 'undefined' ? window : this);
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>/* TOPS bust feedback and missed match dart beat (Engine, 11 Dec; backlog 37 and 38; DEFAULT ON, kill switch ?bust=0; ?bust=1 forces on).
    Bust (37): the game's red BUST callout is replaced by one short cue in the same spot: a red cross, BUST, one line saying why
    (over the score, would leave 1, not a double) and the score you are back on; the dock score plays the game's own restore animation (lk-restore); the game's 0.45 s bust band is replaced by the cue. 1.2 s, no tap, never blocks a throw.
@@ -19428,7 +19428,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
       window.land = wl; try { land = wl; } catch (e) {} }
   } catch (e) {}
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>/* S4 FACES (Director, docs 99/100/102, branch dir-s4-faces). GENERATED by Director tools/s4faces/mkdata.py from
    s4/cast/facekit/recipes50.json (all 50 S4 cast, blind test 8.8) and s4/pros/pros_s4.json r5 (16 pros, 8.6).
    Behind the S4 test flag (?s4=1, kept in tops_s4): without it TOPS_FACEKIT is never set and every head builds as before.
@@ -32122,7 +32122,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.79)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -32242,6 +32242,8 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
   'use strict';
   const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG || typeof updateUI !== 'function' || typeof renderRoutes !== 'function') return;
+  /* HUD readability (backlog 72 and 41), behind ?hud=1 and only with the S4 flag: html.hud2 and tc/s4hud.css come from tc/s4hud.js; flag off, none of the hud code below runs. */
+  const HUD = (() => { try { return new URLSearchParams(location.search).get('hud') === '1'; } catch (e) { return false; } })();
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TRIM = [1, 2, 3, 3, 4, 5, 6]; // TIERS 0..6 (Pub, Club, Regional, DPNZ, Trans-Tasman, Pro Tour, Worlds) -> the six trims
@@ -32254,7 +32256,8 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
   const short = p => { const n = nameOf(p); return n.length <= 16 ? n : first(p); };
 
   function active() {
-    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match')); } catch (e) { return false; }
+    try { const pr = HUD && !!(S && S.s4 && S.s4.pair && !S.s4.cr && !S.s4.k);   /* hud=1: a pairs night gets the same bug (the format board is hidden by CSS) */
+      return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && (pr || !S.mateTurn) && !(S.s4 && (S.s4.cr || S.s4.k || (S.s4.pair && !pr))) && (pr || !document.body.classList.contains('s4-board')) && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
   const money = () => { try { return typeof S_money !== 'undefined' && !!S_money && !!S && !S.s3; } catch (e) { return false; } };
   const purse = () => { try { return S.purse || 0; } catch (e) { return 0; } };
@@ -32311,19 +32314,65 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
     const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to the winner</span>` : '';
     return { L, nm, need, z, mm: !!mm, body: `${mm}${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
   }
+
+  /* ===== hud=1: the same bug for every format (501, sets, money match, pairs), sized to fit the 116/136 px dock under the pull pad ===== */
+  const nm1 = n => { const w = String(n || '').replace(/'[^']*'\s*/g, '').trim().split(/\s+/); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[0] + ' ' + w[1] : w[0]) || ''; };
+  const chipsH = (r, cls) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${cls ? ' ' + cls : ''}">${esc(x)}</b>`).join('');
+  function hudHtml() {
+    const z = S.s4 && S.s4.sets, pair = S.s4 && S.s4.pair, need = z ? z.legs : Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], L = level(), nm = names();
+    if (money() && innerWidth <= 370) nm.where = 'Money match';   /* 360 wide: the strip clipped 'MONEY MATCH · BACK R…'; the venue stays in the line under it */
+    const mine = S.cur === 0 && !S.bull && !S.mateTurn, mateT = !!(pair && S.cur === 0 && S.mateTurn);
+    const winsSet = i => S.p[i].legs === need - 1, winsMatch = i => winsSet(i) && (!z || z.won[i] === z.toWin - 1), stake = i => winsMatch(i) ? 'match' : z && winsSet(i) ? 'set' : '';
+    const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
+    const lr = S.lastRec, lastPill = mine && !pair && lr && lr.who === nameOf(op) && !lr.won ? `<span class="blv${lr.bust ? ' bust' : ''}">LAST <b>${lr.bust ? 'BUST' : lr.tot}</b></span>` : '';
+    const hr = Math.round(S.hr || 0), st = (S.s4 && S.s4.stat) || {}, pA = n => st[n] && st[n].d ? (st[n].p / st[n].d * 3).toFixed(1) : '–';
+    const mateN = pair && me.mate ? me.mate.name : '', theirs = pair && pair.names ? pair.names : [];
+    const label = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).join(' & ') : short(S.p[i]);
+    const sub = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).map((n, k) => { const v = pA(i === 0 ? (k ? mateN : nameOf(me)) : theirs[k]); return v === '–' ? esc(n) : `${esc(n)} ${v}`; }).join(' · ')
+      : `Avg ${avgOf(S.p[i], i)} · 180s ${S.p[i].t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}`;
+    const row = (i, extra) => `<div class="bg brow${!S.bull && S.cur === i ? ' on' : ''}"><span class="bmk"><i></i></span><span class="bnm"><span class="bnl"><b>${esc(label(i))}</b>${extra || ''}</span><small>${sub(i)}</small></span>${z ? `<span class="bn s">${z.won[i] || 0}</span>` : ''}<span class="bn">${S.p[i].legs || 0}</span><span class="bsc">${S.p[i].score}</span></div>`;
+    const slots = S.bull ? '' : `<span class="bsl">${[0, 1, 2].map(k => { const v = S.visit[k]; return v ? `<i class="d${v.bust ? ' bu' : ''}">${v.bust ? 'BUST' : esc(v.label)}</i>` : `<i class="${!over && k === S.visit.length ? 'nx' : ''}"></i>`; }).join('')}</span>`;
+    const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
+    const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
+    // the checkout hint: a suggested route and, on my own throw, one alternative that differs (tap it to aim at it); only for a finishable score
+    const s = cur.score, opened = mine ? !(S.din && !me.opened) : true, can = !S.bull && opened && left > 0 && s >= 2 && s <= 170;
+    let sug = null, alt = null;
+    if (can) { try {
+      if (mine) { sug = (S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null);
+        const rs = typeof routesFor === 'function' ? routesFor(s, left, typeof prefDbl === 'function' ? prefDbl() : 16) : [], sj = sug ? sug.join(' ') : ''; const a = rs.find(x => x.r.join(' ') !== sj); alt = a ? a.r : null; }
+      else sug = typeof route === 'function' ? route(s, left) : null; } catch (e) { sug = null; alt = null; } }
+    if (sug && !sug.length) sug = null;
+    const hint = sug ? `<span class="bhint${mine || mateT ? '' : ' op'}"><span class="hl"><i class="hk">${mine || mateT ? 'OUT' : 'NEEDS ' + s}</i>${chipsH(sug)}</span>${alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(alt.join(' '))}" aria-label="Aim for ${esc(alt.join(' '))}"><i class="hk">OR</i>${chipsH(alt, 'a')}</button>` : ''}</span>` : '';
+    const who = S.bull ? '' : mine ? 'Your throw' : mateT ? nm1(mateN) + ' throwing' : esc(first(op)) + ' throwing';
+    let ft;
+    if (S.bull) ft = S.bull.me == null ? `<div class="bft"><span class="bwho">Throw one dart at the bull<small>Closest throws first</small></span></div>` : `<div class="bft"><span class="bwho">Bull up<small>${S.bull.op == null ? 'Opponent throwing' : 'Closest throws first'}</small></span></div>`;
+    else if (mine && opened && left && stake(0) && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">${stake(0) === 'set' ? 'Set' : 'Match'} dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
+    else ft = `<div class="bft${mine || mateT ? '' : ' opt'}${hint ? ' hh' : ''}"><span class="bwho">${who}<small>${small}</small></span>${slots}${hint ? `<span class="br">${hint}</span>` : ''}</div>`;
+    const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
+    const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')}${innerWidth <= 370 ? '' : ' to win'}</span>` : '';
+    // More routes: opens the existing #routes list (the hudRt flag, which toggles body.hud-rt; separate from LOOK.routesOpen, which drives the Routes button); only on my own throw, with routes on offer
+    const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
+    if (!rtOn) hudRt = false;
+    const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
+    const ttl = (money() || pair || innerWidth <= 430) ? '' : esc(nm.comp) + ' · ';
+    const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
+    return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
+  }
+  let hudRt = false;   /* hud=1: the existing #routes list (the phone rail) is shown only after More routes */
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
     if (!bug) { const hud = $id('hud'); if (!hud) return false; bug = document.createElement('div'); bug.id = 's4bug'; bug.setAttribute('aria-live', 'polite'); hud.appendChild(bug);
-      bug.addEventListener('click', e => { const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
+      bug.addEventListener('click', e => { const mo = HUD && e.target.closest('[data-s4more]'); if (mo) { e.preventDefault(); e.stopPropagation(); hudRt = !hudRt; try { render(); } catch (x) {} return; } const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && S.cur === 0 && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
     if (!ev) { const top = document.querySelector('#hud .top'), tr = $id('hudTr'); if (top) { ev = document.createElement('div'); ev.className = 's4m-ev'; if (tr && tr.parentNode === top) top.insertBefore(ev, tr); else top.appendChild(ev); } }
     return true;
   }
   let seenK = '', geoK = '';
   function render() {
     const on = active(), b = document.body;
-    if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
+    if (!on) { hudRt = false; b.classList.remove('hud-rt'); if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
     if (!ensure()) return;
-    let h; try { h = html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    let h; try { h = HUD ? hudHtml() : html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    b.classList.toggle('hud-rt', HUD && hudRt);
     const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}${h.mm ? ' mm' : ''}`; b.classList.toggle('s4m-money', !!h.mm); if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
     const evh = `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
@@ -32336,6 +32385,7 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
   }
   // Career's format boards (tc/s4boards.js: pairs, sets, an S4 event's own legs, cricket, killer) own the screen while one is up (body.s4-board);
   // they redraw on 'tops:s4board' after every visit, so the bug checks again then too
+  if (HUD) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#routes .rt')) { hudRt = false; setTimeout(() => { try { render(); } catch (x) {} }, 0); } }, true);   /* picking a route closes the list */
   window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
@@ -33914,6 +33964,57 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
   if (typeof document === 'undefined' || !flagOn()) return;
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && (n.id === 's4deb' || (n.querySelector && n.querySelector('#s4deb')))) setTimeout(() => draw(document.getElementById('s4deb')), 0); } }).observe(document.documentElement, { childList: true, subtree: true });
 })(typeof window !== 'undefined' ? window : this);
+</script>
+<style>/* TOPS S4 LOOP FIX: every rule sits under .lf-pts, which exists only with ?loop=1 */
+#rbApp button.lf-pts{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);min-height:48px;margin:8px 12px 0;padding:0 14px;border-radius:12px;border:1px solid #47b881;background:#12291f;color:#fff;font:600 14px/1.2 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+#rbApp button.lf-pts b{min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#47b881;color:#06130d;font:800 15px Manrope,system-ui,sans-serif}
+#rbApp button.lf-pts span{flex:1}
+#rbApp button.lf-pts i{font:800 13px Manrope,system-ui,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#47b881}
+</style>
+<script>/* TOPS S4 LOOP FIX (11 Dec; audit-loop backlog 8 and 47). Between the result and the next match, two things a player sees:
+   1. no forced stat pick: the points still bank (the level-up card shows them) and the hub Home shows one tap row to spend them
+   2. no random pub line: the 45% flavour sheet (tiers 0 and 1) was a message with nothing to act on; the objective and rival sheets stay, they carry news
+   Finding (11 Dec): with Season 4 on, players see the rb result screen (rbApp.rb-resmode, Continue #rbRGo); the old #result screen sits hidden behind it,
+   so it is left alone here.
+   Flag ?loop=1 (remembered in tops_loop, ?loop=0 clears). LOOP_DEFAULT_ON is the release switch: flip it to true and nothing else changes.
+   Off: this file adds no element and wraps nothing. Display and flow only: no score, save, economy or throw code changes. */
+(function () {
+  'use strict';
+  const LOOP_DEFAULT_ON = false;
+  const FLAG = (() => { try { const q = new URLSearchParams(location.search).get('loop'); if (q === '1' || q === '0') localStorage.setItem('tops_loop', q); const v = localStorage.getItem('tops_loop'); return v == null ? LOOP_DEFAULT_ON : v === '1'; } catch (e) { return LOOP_DEFAULT_ON; } })();
+  window.TOPS_LOOPFIX = { on: FLAG };
+  if (!FLAG) return;
+  document.documentElement.classList.add('lf-on');
+  const careerNow = () => { try { const c = career(); return c && !c.run ? c : null; } catch (e) { return null; } };
+
+  /* the post-match chain. v09's wrapper shows the stat pick when L.st2Shown is unset; mark it shown so the points just bank.
+     Only while the Home row exists to spend them (TOPS_S3UI.home), and not when a form flame is lit (that notice rides on the same screen). */
+  const rowHome = () => { try { return !!(window.TOPS_S3UI && TOPS_S3UI.home); } catch (e) { return false; } };
+  try {
+    const _ar = afterResult;
+    afterResult = function (L) { try { if (L && !L.lfSeen && careerNow() && rowHome()) { L.lfSeen = true; L.flavour = null; if (!(L.formLit && L.formLit.length)) L.st2Shown = true; } } catch (e) {} return _ar.apply(this, arguments); };
+  } catch (e) { console.warn('loopfix after', e); }
+
+  /* 1: one tap row on the hub Home when points are waiting. v09 keeps its helpers private, so the count is bank + levels not yet banked from its public state. */
+  const pts = () => { try {
+    const c = careerNow(); if (!c) return 0; const s = TOPS_st(); if (!s || !s.v) return 0;
+    let lv = s.lvSeen; try { lv = Math.max(lv, C3.V3().lv); } catch (e) {}
+    const n = (s.bank | 0) + (lv - s.lvSeen); if (n <= 0) return 0;
+    const api = window.TOPS_ST2_API; if (!api || typeof api.capNow !== 'function') return 0;   /* no cap source: hide the row rather than guess */
+    const cap = Math.min(85, api.capNow());
+    const vals = Object.keys(s.v).map(k => s.v[k]);
+    return vals.some(v => v < cap) ? n : 0;   /* canSpend(): at the cap (or at 85, where syncPts pays points out as cash) there is nothing to spend */
+  } catch (e) { return 0; } };
+  /* installed on load so it sits outside every other Home wrapper (the house view replaces the Home html without calling the one below it) */
+  const hook = () => { try {
+    const UI = window.TOPS_S3UI; if (!UI || !UI.view || UI.view.lf) return;
+    const _v = UI.view;
+    UI.view = function (t) { const h = _v.apply(this, arguments); if (t !== 'home') return h; const n = pts(); return n ? '<button type="button" class="lf-pts" id="lfPts"><b>' + n + '</b><span>stat point' + (n > 1 ? 's' : '') + ' to spend</span><i>Spend</i></button>' + h : h; };
+    UI.view.lf = 1;
+  } catch (e) { console.warn('loopfix hub', e); } };
+  if (document.readyState === 'complete') hook(); else addEventListener('load', hook);
+  document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#lfPts'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { TOPS_statPick(() => showHub()); } catch (x) { console.warn('loopfix pick', x); } }, true);
+})();
 </script>
 <style>/* S4 older screens, set 1 (Title, Login, Play online, Menu), behind the S4 flag: only under .s4r, which only tc/s4set1.js sets. One system with
    the hub and the match screen: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one action. */
@@ -38865,7 +38966,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
   watch();
   window.TOPS_S4FORM = { render, model, reset, STATE, apply, undo };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
 <style>/* S4 match intro (Experience, ?s4=1): the walk-on panel's family. Three big lines, one fact, tap to start. */
 html.s4in #intro{display:none!important}
 #s4Intro{--bg:#16171a;--ink:#f2f2f2;--mut:#9a9da5;--line:rgba(255,255,255,.09);--acc:#f2f2f2;--accI:#111;--accS:#f2f2f2;--cell:rgba(255,255,255,.06);
@@ -44596,5 +44697,15 @@ body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
   } catch (e) {}
 
   window.TOPS_AUDIOFIX = { stats: ST, unlock, syncMute, applyMute, state: () => ({ session: ST.session, silenced: !!silenced, wakeNow }) };
+})();
+</script>
+<script>/* HUD readability (backlog 72 and 41), behind ?hud=1 (needs the S4 match flag too). Installs the stylesheet and html.hud2; the bug itself is drawn by tc/s4bug.js (hudHtml).
+   Flag off: this file does nothing (no style element, no class), and tc/s4bug.js never reaches its hud code. */
+(function () {
+  'use strict';
+  let on = false; try { on = new URLSearchParams(location.search).get('hud') === '1'; } catch (e) {}
+  if (!on) return;
+  const st = document.createElement('style'); st.id = 's4hudCss'; st.textContent = "/* HUD readability (backlog 72 and 41). Injected by tc/s4hud.js only with ?hud=1 (html.hud2); flag off, none of this is in the page.\n   One bug for every format (501, sets, money match, pairs): 124 px tall, so it sits between the pull pad and the bottom inset\n   (the game keeps 116 px on tall phones and 136 px on phones under 700 px for it, plus the home-indicator inset, which the bug now paints\n   with a shadow outside its own box). Nothing in it is under 12 px. Colour: red is the primary (whose throw, the score to beat), green is\n   success (the checkout hint, the purse), gold is for prestige only (the Worlds trim). Nothing takes a touch except the alternative route. */\nhtml.hud2{--hbg:#14161b;--hink:#f4f4f5;--hmut:#a9acb4;--hline:rgba(255,255,255,.1);--hred:#e1262d;--hgrn:#6fd896;--hgold:#d4af37}\n/* the format board of a pairs night gives way to the bug; the routes sheet and the corner chips are folded into the bug */\nhtml.hud2 body.s4m #s4Boards,html.hud2 body.s4m:not(.hud-rt) #routes:not(.lk-open){display:none!important}   /* the routes list shows only after More routes (the existing lk-open toggle) */\nhtml.hud2 body.s4m.hud-rt #routes .rt-bar{display:flex!important}   /* the phone rail keeps its src place (under the header); the s4 bug CSS hides its bar, More routes shows it */\nhtml.hud2 body.s4m .hud .top{box-shadow:none!important}\nhtml.hud2 body.s4m.s4m-L6 .hud .top{box-shadow:inset 0 -2px 0 var(--hgold)!important}\n/* top strip: venue and format, 12 px and up */\nhtml.hud2 body.s4m .s4m-ev b{font-size:18px}\nhtml.hud2 body.s4m .s4m-ev span{font:600 12px/1.25 var(--s4mhb);letter-spacing:.02em;color:var(--hmut)}\nhtml.hud2 body.s4m .s4m-ev .s4m-pp{font:400 20px/1 var(--s4mhd);color:#06180e;background:var(--hgrn);padding:4px 8px 2px;border-radius:5px}\nhtml.hud2 body.s4m #banter b{font-size:14px}\n/* the bug: flat 124 px box that ends at the inset; the inset is painted by the shadow */\nhtml.hud2 body.s4m #s4bug,html.hud2 body.lk-phone.s4m #s4bug{--bg:var(--hbg);--ink:var(--hink);--mut:var(--hmut);--line:var(--hline);--acc:var(--hred);--accI:#fff;--accS:var(--hred);--cell:rgba(255,255,255,.06);--dim:#d6d8dd;--setc:var(--hink);--bgS:#111;\n  left:0!important;right:0!important;bottom:var(--lk-pull,env(safe-area-inset-bottom,0px))!important;padding:0!important;height:124px;box-sizing:border-box!important;border-radius:10px 10px 0 0!important;overflow:hidden!important;background:var(--hbg)!important;\n  box-shadow:0 -6px 22px rgba(0,0,0,.45),0 var(--lk-pull,env(safe-area-inset-bottom,0px)) 0 var(--hbg)!important;font-variant-numeric:tabular-nums}\nhtml.hud2 body.s4m #s4bug::after{display:none}\nhtml.hud2 body.s4m #s4bug.s4bug.L6{box-shadow:inset 0 1px 0 var(--hgold),0 -6px 22px rgba(0,0,0,.45),0 var(--lk-pull,env(safe-area-inset-bottom,0px)) 0 var(--hbg)!important}\nhtml.hud2 body.s4m #s4bug .bg{display:grid;grid-template-columns:12px 1fr 34px 104px;align-items:stretch}\nhtml.hud2 body.s4m #s4bug.s4bug:not(.nosets) .bg{grid-template-columns:12px 1fr 30px 34px 104px}\n/* header: 18 px, 12 px type */\nhtml.hud2 body.s4m #s4bug .bhdr{height:18px;box-sizing:border-box;align-items:center;border-bottom:1px solid var(--hline);background:none}\nhtml.hud2 body.s4m #s4bug .bhdr .bt{grid-column:1/3;display:flex;align-items:center;gap:6px;padding-left:10px;background:none;clip-path:none;box-shadow:none;font:700 12px/1 var(--s4mhb);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:visible;color:var(--hmut)}\nhtml.hud2 body.s4m #s4bug .bhdr .bt b{color:var(--hink);font-weight:700}\nhtml.hud2 body.s4m #s4bug .bhdr .btx{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\nhtml.hud2 body.s4m #s4bug .bmore{position:relative;z-index:3;flex:none;margin-left:auto;margin-right:4px;height:16px;padding:0 8px;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:transparent;color:var(--hink);font:700 12px/16px var(--s4mhb);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}\nhtml.hud2 body.s4m #s4bug .bmore::before{content:'';position:absolute;left:-6px;right:-6px;top:-1px;bottom:-30px}   /* 44 px tall: the bug clips at its top edge, so the target grows downward over the first row */\nhtml.hud2 body.s4m #s4bug:not(.nosets) .bhdr .bt{grid-column:1/3}\nhtml.hud2 body.s4m #s4bug .bhdr .bc{font:700 12px/1 var(--s4mhb);letter-spacing:.06em;text-align:center;color:var(--hmut)}\nhtml.hud2 body.s4m #s4bug .bhdr .bc.l{text-align:center;padding:0}\nhtml.hud2 body.s4m #s4bug .bmm{flex:none;position:static;display:inline-block;margin-left:2px;padding:0;background:none;color:var(--hgrn);font:700 12px/1 var(--s4mhb);letter-spacing:.06em;border-radius:0;text-transform:uppercase}\nhtml.hud2 body.s4m #s4bug.s4bug.mm{overflow:hidden!important}\nhtml.hud2 body.s4m #s4bug.s4bug.L6 .bhdr .bt{font:700 12px/1 var(--s4mhb);color:var(--hgold)}\nhtml.hud2 body.s4m #s4bug.s4bug.L6 .bhdr .bt b{color:var(--hgold)}\n/* rows: 36 px; the score is the biggest thing in the bug */\nhtml.hud2 body.s4m #s4bug .brow{height:36px;box-sizing:border-box}\nhtml.hud2 body.s4m #s4bug .brow+.brow{border-top:1px solid var(--hline)}\nhtml.hud2 body.s4m #s4bug .brow.on .bmk i{border-left-color:var(--hred)}\nhtml.hud2 body.s4m #s4bug .bnm{padding-right:6px}\nhtml.hud2 body.s4m #s4bug .bnm .bnl{height:20px;overflow:hidden}\nhtml.hud2 body.s4m #s4bug .bnm b{font:400 21px/20px var(--s4mhd);letter-spacing:.05em;color:var(--hink)}\nhtml.hud2 body.s4m #s4bug .brow:not(.on) .bnm b{color:#cdd0d6}\nhtml.hud2 body.s4m #s4bug .bnm small{font:600 12px/13px var(--s4mhb);letter-spacing:0;color:var(--hmut);margin-top:0}\nhtml.hud2 body.s4m #s4bug .bhr,html.hud2 body.s4m #s4bug .bhr.hot{color:#ff8a90;border:0;padding:0;margin:0}\nhtml.hud2 body.s4m #s4bug .bhr.hot{color:#ff5a60}\nhtml.hud2 body.s4m #s4bug .blv{font:700 12px/16px var(--s4mhb);letter-spacing:.04em;height:16px;box-sizing:border-box;padding:0 5px;gap:4px;align-items:center}\nhtml.hud2 body.s4m #s4bug .blv b{font:400 15px/16px var(--s4mhd)}\nhtml.hud2 body.s4m #s4bug .bn{font:400 28px/1 var(--s4mhd);color:var(--hink);border-left:1px solid var(--hline)}\nhtml.hud2 body.s4m #s4bug .bsc{font:400 46px/36px var(--s4mhd);letter-spacing:.01em;background:var(--cell);color:var(--dim);border-left:1px solid var(--hline);overflow:hidden}\nhtml.hud2 body.s4m #s4bug .brow.on .bsc{background:var(--hred);color:#fff}\n/* foot: 34 px, whose throw, the visit's darts, the checkout hint */\nhtml.hud2 body.s4m #s4bug .bft{height:34px;box-sizing:border-box;gap:8px;padding:0 8px 0 10px;border-top:1px solid var(--hline);background:none}\nhtml.hud2 body.s4m #s4bug .bft .bwho{font:400 17px/17px var(--s4mhd);letter-spacing:.06em;color:var(--hink);flex:0 1 auto;min-width:0}\nhtml.hud2 body.s4m #s4bug .bft .bwho small{font:700 12px/13px var(--s4mhb);letter-spacing:.02em;text-transform:none;color:var(--hmut);margin-top:0}\nhtml.hud2 body.s4m #s4bug .bft.opt{box-shadow:none}\nhtml.hud2 body.s4m #s4bug .bsl{flex:none;gap:3px}\nhtml.hud2 body.s4m #s4bug .bsl i{min-width:22px;height:22px;font:400 14px/1 var(--s4mhd)}\nhtml.hud2 body.s4m #s4bug .bsl i.nx,html.hud2 body.s4m #s4bug.s4bug .bsl i.nx{border:1.5px solid var(--hred)}\nhtml.hud2 body.s4m #s4bug .bsl i.nx:after{background:var(--hred)}\nhtml.hud2 body.s4m #s4bug .bsl i.d.bu{background:rgba(225,38,45,.2);color:#ff6a70;font-size:12px}\nhtml.hud2 body.s4m #s4bug .bft .br{margin-left:auto;min-width:0}\n/* match / set dart: the one red-filled foot */\nhtml.hud2 body.s4m #s4bug .bft.pr{background:var(--hred);color:#fff;border-top-color:transparent}\nhtml.hud2 body.s4m #s4bug .bft.pr .bwho,html.hud2 body.s4m #s4bug .bft.pr .bwho small{color:#fff}\nhtml.hud2 body.s4m #s4bug .bft.pr .bwho small{opacity:.9}\nhtml.hud2 body.s4m #s4bug .bft.pr .bsl i{border-color:#fff;opacity:.7}\nhtml.hud2 body.s4m #s4bug .bft.pr .bsl i.d{background:rgba(0,0,0,.2);color:#fff;opacity:1}\nhtml.hud2 body.s4m #s4bug .bft.pr .bsl i.nx{border-color:#fff;opacity:1}\nhtml.hud2 body.s4m #s4bug .bft.pr .bsl i.nx:after{background:#fff}\nhtml.hud2 body.s4m #s4bug .bco b,html.hud2 body.s4m #s4bug .bft.pr .bco b{font:400 19px/1 var(--s4mhd);padding:3px 7px 2px;border-radius:4px;background:#fff;color:var(--hred);border:0}\n/* the checkout hint: line one is the suggested route, line two is one alternative (tap it to aim at it) */\nhtml.hud2 body.s4m #s4bug .bhint{display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-width:0}\nhtml.hud2 body.s4m #s4bug .bhint .hl{display:flex;align-items:center;gap:3px;height:15px;margin:0;padding:0;border:0;background:none;color:var(--hink);font:inherit;white-space:nowrap}\nhtml.hud2 body.s4m #s4bug .bhint .hk{font:800 12px/15px var(--s4mhb);font-style:normal;letter-spacing:.06em;color:var(--hgrn);margin-right:2px}\nhtml.hud2 body.s4m #s4bug .bhint.op .hk{color:var(--hmut)}\nhtml.hud2 body.s4m #s4bug .bhint b{font:400 15px/15px var(--s4mhd);letter-spacing:.04em;padding:0 5px;border-radius:3px;background:rgba(255,255,255,.12);color:var(--hink);border:0}\nhtml.hud2 body.s4m #s4bug .bhint b.db{background:var(--hred);color:#fff}\nhtml.hud2 body.s4m #s4bug .bhint b.a{background:transparent;color:#d6d8dd;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}\nhtml.hud2 body.s4m #s4bug .bhint b.a.db{box-shadow:inset 0 0 0 1px var(--hred);color:#ff8a90;background:transparent}\nhtml.hud2 body.s4m #s4bug .bhint .hlt{pointer-events:auto;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}\nhtml.hud2 body.s4m #s4bug .bhint .hlt::before{content:'';position:absolute;left:-14px;right:-8px;top:-28px;bottom:-1px}   /* 44 px tall: the bug clips at its bottom edge, so the target grows upward into the row above */\nhtml.hud2 body.s4m #s4bug .bhint .hlt .hk{color:var(--hmut)}\n/* the other trims fold into one: only the Worlds trim (L6) keeps gold */\nhtml.hud2 body.s4m #s4bug.s4bug.L2,html.hud2 body.s4m #s4bug.s4bug.L3,html.hud2 body.s4m #s4bug.s4bug.L4,html.hud2 body.s4m #s4bug.s4bug.L5{--bg:var(--hbg)}\nhtml.hud2 body.s4m #s4bug.s4bug.L4 .bhdr,html.hud2 body.s4m #s4bug.s4bug.L4 .bhdr .bt,html.hud2 body.s4m #s4bug.s4bug.L4 .bhdr .bt b,html.hud2 body.s4m #s4bug.s4bug.L4 .bhdr .bc{color:var(--hmut)}\nhtml.hud2 body.s4m #s4bug.s4bug.L4 .bhdr .bt b,html.hud2 body.s4m #s4bug.s4bug.L3 .bhdr .bt b,html.hud2 body.s4m #s4bug.s4bug.L5 .bhdr .bt b{color:var(--hink)}\nhtml.hud2 body.s4m #s4bug.s4bug.L6 .bco b{background:#fff;color:var(--hred);border:0}\n@media (max-width:370px){html.hud2 body.s4m #s4bug .bg{grid-template-columns:12px 1fr 32px 96px}html.hud2 body.s4m #s4bug.s4bug:not(.nosets) .bg{grid-template-columns:12px 1fr 28px 32px 96px}html.hud2 body.s4m #s4bug .bsc{font-size:44px}html.hud2 body.s4m #s4bug .bnm b{font-size:20px}html.hud2 body.s4m #s4bug .bft{gap:6px;padding:0 6px 0 8px}}\n"; document.head.appendChild(st);
+  document.documentElement.classList.add('hud2');
 })();
 </script>
