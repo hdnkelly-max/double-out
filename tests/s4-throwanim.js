@@ -63,10 +63,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
         Object.defineProperty(S, 'sway', { get: () => ({ x: 0, y: 0 }), set() {}, configurable: true }); S.aim = { x: 14, y: -22 };
         const pa = pullAt, ga = gauss, mr = Math.random; pullAt = () => .93; gauss = () => .35; Math.random = () => .37;
         const rec = []; let run = true; const tick = () => { if (!run) return; rec.push({ t: performance.now(), fly: !!S.flyingOwn, anim: !!S.anim, pull: !!S.pulling, ph: window.TOPS_TA && TOPS_TA.last() ? TOPS_TA.last().phase : '', q: B.RightHandIndex1.quaternion.toArray(), dart: !!(f.userData.dt && f.userData.dt.visible) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-        await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); const tPull = rec.length ? rec[rec.length - 1].q : null; const tRel = performance.now(); release('key');
+        await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); const tPull = rec.length ? rec[rec.length - 1].q : null; S.lock = { x: 14, y: -22, t: performance.now() }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs };
         let t = 0; while (S.log.length === log0 && t < 8000) { await new Promise(r => setTimeout(r, 50)); t += 50; } const tLand = performance.now();
         await new Promise(r => setTimeout(r, 1300)); run = false; pullAt = pa; gauss = ga; Math.random = mr;
-        const L = S.log[S.log.length - 1] || null; return { rec, tPull, tRel, tLand, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
+        const L = S.log[S.log.length - 1] || null; return { rec, tPull, tRel, tLand, inp, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
       out.realOn = await real(p);
     }
     ck(on.pe.length === 0, `ON ${key} page errors ${on.pe.slice(0, 2).join(' | ')}`);
@@ -81,10 +81,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     Object.defineProperty(S, 'sway', { get: () => ({ x: 0, y: 0 }), set() {}, configurable: true }); S.aim = { x: 14, y: -22 };
     const pa = pullAt, ga = gauss, mr = Math.random; pullAt = () => .93; gauss = () => .35; Math.random = () => .37;
     const rec = []; let run = true; const tick = () => { if (!run) return; rec.push({ t: performance.now(), fly: !!S.flyingOwn, anim: !!S.anim, q: B.RightHandIndex1.quaternion.toArray(), dart: !!(f.userData.dt && f.userData.dt.visible) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); const tRel = performance.now(); release('key');
+    await new Promise(r => setTimeout(r, 600)); startPull('key'); await new Promise(r => setTimeout(r, 450)); S.lock = { x: 14, y: -22, t: performance.now() }; const tRel = performance.now(); release('key'); const inp = { relMs: S.relMs };
     let t = 0; while (S.log.length === log0 && t < 8000) { await new Promise(r => setTimeout(r, 50)); t += 50; } const tLand = performance.now();
     await new Promise(r => setTimeout(r, 1300)); run = false; pullAt = pa; gauss = ga; Math.random = mr;
-    const L = S.log[S.log.length - 1] || null; return { rec, tRel, tLand, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
+    const L = S.log[S.log.length - 1] || null; return { rec, tRel, tLand, inp, shot: L ? { x: L.x, y: L.y, hit: L.hit, score: L.score } : null, landed: S.log.length > log0 }; });
   ck(off.pe.length === 0, 'OFF page errors ' + off.pe.slice(0, 2).join(' | '));
 
   // ---- the real throw, read ----
@@ -102,7 +102,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     const mv = Math.max(0, ...fl.map(r => ang(s0.q, r.q))); out.realOffInfo.moveMax = +mv.toFixed(3);
     ck(fl.length > 0 && mv < .05 && fl.every(r => r.dart), 'OFF: the old pose changed (hand moved ' + out.realOffInfo.moveMax + ', dart drawn in every flight frame ' + fl.every(r => r.dart) + ')'); }
   // the shot
-  out.shots = { on: ro.shot, off: rf.shot }; ck(ro.shot && rf.shot && JSON.stringify(ro.shot) === JSON.stringify(rf.shot), 'the shot differs flag on vs off: ' + JSON.stringify(out.shots));
+  out.shots = { on: ro.shot, off: rf.shot, inOn: ro.inp, inOff: rf.inp }; ck(JSON.stringify(ro.inp) === JSON.stringify(rf.inp), 'the throw inputs differ flag on vs off (the test is not deterministic): ' + JSON.stringify([ro.inp, rf.inp]));
+  ck(ro.shot && rf.shot && JSON.stringify(ro.shot) === JSON.stringify(rf.shot), 'the shot differs flag on vs off: ' + JSON.stringify(out.shots));
   ck(supa === 0, 'supabase.co requests: ' + supa);
   out.phases = out.realOn.rec.filter((r, i, a) => i === 0 || r.ph !== a[i - 1].ph || r.fly !== a[i - 1].fly).map(r => [Math.round(r.t - out.realOn.tRel), r.ph, r.fly ? 'fly' : '', r.anim ? 'anim' : '', r.pull ? 'pull' : '']); delete out.realOn; console.log(JSON.stringify(out));
   await b.close(); srv.close();
