@@ -1,4 +1,4 @@
-// S4 cast pins (tc/s4cast.js, ?faces=0 off): every opponent name has a pinned, sex-matched Tripo model, spread across the tiers.
+// S4 cast pins (tc/s4cast.js, DEFAULT OFF, ?faces=1 on, ?faces=0 off): every opponent name has a pinned, sex-matched Tripo model, spread across the tiers.
 // usage: node tests/s4-faces.js [dir]     FACES_SHOTS=dir  also writes the 256 px contact sheet and the versus screens (browser part, one page, only when load is low)
 const path = require('path'), fs = require('fs'), vm = require('vm'); const root = path.resolve(__dirname, '..'); const dir = path.resolve(process.argv[2] || root);
 const f = []; const ok = (c, m) => { if (!c) f.push(m); };
@@ -7,8 +7,8 @@ const grab = (s, re) => { const m = s.match(re); if (!m) throw new Error('not fo
 const AINAMES = grab(src, /const AINAMES=(\[\[.*?\]\]);/), EXTRA = grab(src, /const EXTRA_NAMES=(\[\[.*?\]\]);/), DPNZ_FIELD = grab(src, /const DPNZ_FIELD=(\[.*?\]);/), RIVALS = grab(circ, /const DPNZ_RIVALS = (\[\[.*?\]\]);/).map(r => r[0]);
 const TRK = Object.keys(grab(src, /const TRK=(\{.*?\}),TRFRIEND/)), FRIEND = ['tdavid', 'tlee', 'tgene'];
 const load = qs => { const w = { location: { search: qs }, sessionStorage: { getItem: () => null, setItem() {} } }; vm.runInNewContext(fs.readFileSync(path.join(root, 'tc/s4cast.js'), 'utf8'), { window: w, URLSearchParams, globalThis: w }); return w; };
-const onW = load(''), on = onW.TOPS_CASTPIN, offW = load('?faces=0'), off = offW.TOPS_CASTPIN;
-ok(on.on() && !off.on(), 'flag: default on, ?faces=0 off'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in');
+const onW = load('?faces=1'), on = onW.TOPS_CASTPIN, offW = load('?faces=0'), off = offW.TOPS_CASTPIN, defW = load(''), def = defW.TOPS_CASTPIN;
+ok(on.on() && !off.on() && !def.on(), 'flag: ?faces=1 on, ?faces=0 and the plain default off'); ok(defW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, 'default (off): no stand-in'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in');
 const sex = id => (on.MODELS.find(m => m.id === id) || {}).sex; const women = new Set(['SHAZZA', 'LISA TANE', 'MERE HOHEPA', 'PANIA WALTERS', 'NGAIRE POU', 'MAIA TUHOE']);
 const core = AINAMES.flat(), all = [...new Set([...core, ...EXTRA.flat(), ...DPNZ_FIELD, ...RIVALS])];
 ok(core.length === 28, 'AINAMES has 28 names, got ' + core.length);
@@ -40,7 +40,11 @@ const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n +
     const p0 = await page('?faces=0'); const old = await p0.evaluate(n => n.map(x => [x, TOPS_DBG.trOppKey({}, x), TOPS_DBG.trOppKey({ sex: 'f' }, x)]), all);
     const OLD = { m: ['tmatt', 'ttane', 'tgraham'], f: ['taroha', 'tpriya'] }; const hashOld = (n, f) => { const u = n.toUpperCase(); let h = 0; for (let i = 0; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) >>> 0; const pool = f ? OLD.f : OLD.m; let i0 = h % pool.length; if (pool[i0] === 'hayden' && pool.length > 1) i0 = (i0 + 1) % pool.length; return pool[i0]; };
     old.forEach(([n, m, w]) => { if (!['DAVID', 'LEE', 'GENE'].includes(n.toUpperCase())) { ok(m === hashOld(n, false), '?faces=0 ' + n + ' got ' + m + ' not the old ' + hashOld(n, false)); ok(w === hashOld(n, true), '?faces=0 (f) ' + n); } }); ok(!p0.pe.length, 'faces=0 page errors ' + p0.pe); await p0.close();
-    const p = await page(''); const live = await p.evaluate(n => n.map(x => TOPS_DBG.trOppKey({}, x)), all); all.forEach((n, i) => ok(live[i] === on.key(n, 'hayden'), 'page mapping differs from table for ' + n + ': ' + live[i]));
+    // plain default (no flag) = the old game: the old hash mapping, TOPS_CASTPIN off, no sweep state touched
+    { const pd = await page(''); const dflt = await pd.evaluate(n => ({ on: !!(window.TOPS_CASTPIN && TOPS_CASTPIN.on()), keys: n.map(x => [x, TOPS_DBG.trOppKey({}, x), TOPS_DBG.trOppKey({ sex: 'f' }, x)]), sweep: !!(window.FXP && FXP.n) }), all);
+      ok(!dflt.on, 'default: faces is not on'); ok(!dflt.sweep, 'default: no portrait sweep ran');
+      dflt.keys.forEach(([n, m, w], i) => { if (!['DAVID', 'LEE', 'GENE'].includes(n.toUpperCase())) { ok(m === old[i][1] && w === old[i][2], 'default ' + n + ' is not the old hash mapping: ' + m + '/' + w + ' vs ' + old[i][1] + '/' + old[i][2]); } }); await pd.close(); }
+    const p = await page('?faces=1'); const live = await p.evaluate(n => n.map(x => TOPS_DBG.trOppKey({}, x)), all); all.forEach((n, i) => ok(live[i] === on.key(n, 'hayden'), 'page mapping differs from table for ' + n + ': ' + live[i]));
     // no toy: before a pinned file loads a portrait is withheld, then it lands as that Tripo model
     const first = await p.evaluate(() => { const a = TOPS_DBG.url('p', {}, 'Lisa Tane', 1); return a.slice(0, 5); });
     const ids = on.MODELS.map(m => m.id); await p.evaluate(ids => ids.forEach(i => window.TOPS_LOADCHAR(i)), ids); await p.waitForFunction(ids => ids.every(i => window.TOPS_RIGS().ids.includes(i)), ids, { timeout: 180000 });

@@ -1,4 +1,4 @@
-/* S4 CAST PINS (backlog: roster consistency, Director doc 28). DEFAULT ON, ?faces=0 off (restores the old name-hash mapping in trOppKey).
+/* S4 CAST PINS (backlog: roster consistency, Director doc 28). DEFAULT OFF (staged: cold-start stand-in being fixed), ?faces=1 on (sticks for the tab), ?faces=0 off (the old name-hash mapping in trOppKey).
    Presentation only: every opponent name has a pinned Tripo model, chosen by sex and spread so no tier shows the same face twice where the cast allows it.
    Ratings, fixtures, money and saves are not touched. Unknown names fall back to the old hash in trOppKey, so a name this table has never seen keeps its face.
    TO ADD A MODEL: add one line to MODELS (key + sex), add the key to TRK/TRH in game4.js, then change names in PIN to point at it.
@@ -7,7 +7,7 @@
    Also: TOPS_CASTSTAND picks an already-loaded Tripo model to stand in while an opponent's own file loads, so no opponent is drawn as the toy figure. */
 (function (root) {
   'use strict';
-  const DEFAULT_ON = true;
+  const DEFAULT_ON = false;   // <<< the one line a release flips; ?faces=1 / ?faces=0 override it for a tab
   const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('faces'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_faces', q); } catch (e) {} return q === '1'; }
     const s = root.sessionStorage && root.sessionStorage.getItem('tops_faces'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return DEFAULT_ON; };
   const ON = readFlag();

@@ -3,6 +3,7 @@
 //   1 Pub league, fresh save: 12 consecutive fixtures, no immediate repeat, nobody more than twice in any 5, for every result pattern
 //   2 DPNZ ProTour, Hayden's save (level 3, 90 average, history already full): the same, and the stuck-week case (every event drawn from the same week)
 //   3 the live bug: the last opponent of the previous event is not drawn again; a base draw of Kayden Milne is moved off him
+//   5-8 (rel8): the draw ignores history logged mid-event; a pool smaller than the exclusion list; a repeated stuck week with the same event id; a reload mid-event shows the same fixture
 //   4 an event already in progress (no rot) keeps exactly its old draw; an old save's history only feeds the exclusion, nothing is written
 // usage: node tests/s4-opponents.js [dir]
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
@@ -65,6 +66,17 @@ for (const [pn, pf] of Object.entries(P)) { const k = hayden(); const id = C.cal
     const keep = H2H; const k = fresh(3); H2H = keep; k.week = 1; k.bank = 1e6; book(k, 'dpnz_wlg'); const nm = oppName.oppName(k); nw.push(nm); CLOCK += 60000; logH2H(nm, 1); }
   if (new Set(old).size !== 1) f.push('5 P3 the old draw should be one name every time with the week stuck: ' + old); check('5 P3 stuck week 1, one-round events', nw, 12); if (new Set(nw).size < 5) f.push('5 P3 new draw does not rotate: ' + nw);
   console.log('P3 old: ' + old[0] + ' x' + old.length + ' | new: ' + nw.join(', ')); }
+// 6 (ChatGPT, rel8) a pool smaller than the exclusion list: never undefined, always a member of the field, same answer every time, for every round
+{ const small = [['three names, four excluded', ['A1', 'B2', 'C3'], ['A1', 'B2', 'C3', 'D4']], ['two names, all excluded', ['A1', 'B2'], ['B2', 'A1']], ['one name', ['Solo'], ['Solo', 'X']], ['only the player in the field', ['Hayden'], []]];
+  for (const [lab, F, ex] of small) for (let r = 0; r < 5; r++) { const x = oppName.fieldPick({}, F, 'dpnz_wlg', 3, r, ['Hayden'], ex), y = oppName.fieldPick({}, F, 'dpnz_wlg', 3, r, ['Hayden'], ex);
+    if (!x || F.indexOf(x) < 0) f.push('6 ' + lab + ' round ' + r + ': got ' + x); if (x !== y) f.push('6 ' + lab + ' round ' + r + ': not stable ' + x + ' vs ' + y); } }
+// 7 (ChatGPT, rel8) a repeated stuck week with the SAME event id, event after event: no name three times in a row and the draw is stable per event
+{ H2H = {}; const seq = []; for (let i = 0; i < 12; i++) { const keep = H2H; const k = fresh(3); H2H = keep; k.week = 4; k.bank = 1e6; book(k, 'dpnz_wlg'); const nm = oppName.oppName(k); if (nm !== oppName.oppName(k)) f.push('7 the draw moved between two reads of one event'); seq.push(nm); CLOCK += 60000; logH2H(nm, 0); }
+  for (let i = 2; i < seq.length; i++) if (seq[i] === seq[i - 1] || seq[i] === seq[i - 2]) f.push('7 stuck week 4, same id: ' + seq[i] + ' came back inside two matches at ' + i + ' (' + seq.join(', ') + ')'); }
+// 8 (ChatGPT, rel8) a reload mid-event: a fresh load of the same code over the same save shows the same opponent for the displayed fixture, before and after, at every round
+{ const k = hayden(); k.week = 11; k.bank = 1e6; CLOCK += 1e6; book(k, 'dpnz_wlg'); const reload = () => new Function('window', 'C', 'save', 'V', s3.slice(a, b) + '; return {oppName, fieldPick};')(global, CC, global.save, undefined);
+  for (let r = 0; r < 4 && k.live; r++) { k.live.round = r; const before = oppName.oppName(k), snap = JSON.stringify(k); const after = reload().oppName(k); if (before !== after) f.push('8 reload at round ' + r + ': ' + before + ' became ' + after); if (JSON.stringify(k) !== snap) f.push('8 reading the fixture wrote to the save');
+    logH2H(before, 1); const mid = reload().oppName(k); if (mid !== before) f.push('8 reload after the h2h row at round ' + r + ': ' + before + ' became ' + mid); C.result(k, true); } }
 // the Pub's own first run: the markers are set by TOPS_S3.book
 if (!/k\.live\.rot=Date\.now\(\)/.test(s3)) f.push('4 TOPS_S3.book does not mark new events with the booking time');
 console.log(f.length ? f.slice(0, 20).join('\n') : ''); console.log(f.length ? 'FAIL s4-opponents (' + f.length + ')' : 'PASS s4-opponents'); process.exit(f.length ? 1 : 0);
