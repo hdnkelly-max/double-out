@@ -29,6 +29,7 @@ const SHOT = process.env.COEX_SHOTS || ''; const VW = +(process.env.VW || 390), 
       if (bu) { o.cue = o.cue || []; if (o.cue.length < 40) o.cue.push([Math.round(performance.now() % 100000), bu.map(Math.round), getComputedStyle(document.documentElement).getPropertyValue('--lk-bw'), !!ba, (() => { const c = document.getElementById('bustCue'), r = c.getBoundingClientRect(), cs = getComputedStyle(c); return [Math.round(r.left), Math.round(r.width), cs.left, cs.width, cs.transform, c.className, getComputedStyle(c.firstChild).transform]; })()]); }
       if (ba && bu && !o.both) o.both = { ba, bu, rg }; }, 16); });
   await install();
+  const clk = () => p.evaluate(() => (window.TOPS_BUST ? TOPS_BUST.clock().shownAt : 0));
   const bust = (score, dart) => p.evaluate(({ score, dart }) => { const me = S.p[0]; me.score = score; S.cur = 0; S.dart = dart; S.visit = dart === 3 ? [{ label: 'S1', v: 1, bust: false }, { label: 'S1', v: 1, bust: false }] : dart === 2 ? [{ label: 'S1', v: 1, bust: false }] : []; S.visitStart = score + (dart - 1); S.busy = false; S.aimLabel = 'T20'; S.turnN = (S.turnN || 0) + 10; if (typeof updateHud === 'function') try { updateHud(); } catch (e) {} land(0, -103, false); }, { score, dart });
   const shot = async n => { if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await p.screenshot({ path: path.join(SHOT, n + '-' + VW + '.png') }); } };
   // A: bust while the banner is still up (dart 1: the ring hint is up too)
@@ -36,19 +37,19 @@ const SHOT = process.env.COEX_SHOTS || ''; const VW = +(process.env.VW || 390), 
   await settle().catch(() => {});
   // a real achievement toast (the one that reaches the cue's spot on a short phone) arrives with the bust
   await p.evaluate(() => { let h = document.getElementById('achToasts'); if (!h) { h = document.createElement('div'); h.id = 'achToasts'; h.className = 'ach-toasts'; document.body.appendChild(h); } const a = document.createElement('div'); a.className = 'ach-t'; a.innerHTML = '<div><small>Achievement unlocked</small><b>QA toast</b><span>Check out 100 or more</span></div>'; h.appendChild(a); });
-  await bust(32, 1); await p.waitForTimeout(300); await shot('bust-with-banner'); out.a = await p.evaluate(() => JSON.parse(JSON.stringify(window.__ov)));
+  const c0 = await clk(); await bust(32, 1); await p.waitForTimeout(300); out.cueA = (await clk()) > c0; await shot('bust-with-banner'); out.a = await p.evaluate(() => JSON.parse(JSON.stringify(window.__ov)));
   await p.waitForTimeout(2200);
   // B: later bust on dart 3 once the banner has gone
   for (let i = 0; i < 60; i++) { if (!(await p.evaluate(() => !!document.getElementById('decBanner')))) break; await p.waitForTimeout(150); }
   await settle(); await p.evaluate(() => { window.__ov.seen = { ban: 0, bust: 0, ring: 0 }; window.__ov.both = null; });
-  await bust(32, 3); await p.waitForTimeout(250);
+  const c1 = await clk(); await bust(32, 3); await p.waitForTimeout(250); out.cueB = (await clk()) > c1;
   // the ring hint cannot coincide in a real deciding leg (first 2 darts ever only): force it on while the bust cue is up to prove the three do not collide anyway
-  await p.evaluate(() => { const f = () => { try { save.totThrows = 0; } catch (e) {} const pa = document.getElementById('pullArea'); if (pa) { pa.classList.add('pulling'); pa.classList.remove('inwin'); } document.body.classList.add('ring-hint'); }; f(); window.__force = setInterval(f, 30); }); await p.waitForTimeout(250); await shot('bust-dart3-forced-ringhint'); await p.evaluate(() => clearInterval(window.__force)); out.b = await p.evaluate(() => JSON.parse(JSON.stringify(window.__ov)));
+  await p.evaluate(() => { const f = () => { try { save.totThrows = 0; } catch (e) {} const pa = document.getElementById('pullArea'); if (pa) { pa.classList.add('pulling'); pa.classList.remove('inwin'); } document.body.classList.add('ring-hint'); }; f(); window.__force = setInterval(f, 30); }); out.ringOk = await p.waitForFunction(() => { const e = document.querySelector('.pa-ringhint'); return !!e && +getComputedStyle(e).opacity >= .9 && e.getClientRects().length > 0; }, null, { timeout: 5000, polling: 50 }).then(() => true).catch(() => false); await p.waitForTimeout(250); await shot('bust-dart3-forced-ringhint'); await p.evaluate(() => clearInterval(window.__force)); out.b = await p.evaluate(() => JSON.parse(JSON.stringify(window.__ov)));
   await p.waitForTimeout(1500); await p.evaluate(() => clearInterval(window.__ovIv));
   await b.close();
   if (!out.flags.decider || !out.flags.bust || !out.flags.hud || !out.flags.queue || !out.flags.loop) f.push('defaults: ' + JSON.stringify(out.flags));
   if (!out.start.ok || out.start.bestOf !== 3) f.push('set up ' + JSON.stringify(out.start));
-  for (const k of ['a', 'b']) { const o = out[k]; if (Object.keys(o.pairs).length) f.push(k + ': overlap ' + JSON.stringify(o.pairs)); if (k === 'a' && !o.seen.toast) f.push('a: the test toast never showed'); if (k === 'b' && !o.seen.ring) f.push('b: the forced ring hint never rendered'); if (!o.seen.bust) f.push(k + ': the bust cue never showed'); }
+  for (const k of ['a', 'b']) { const o = out[k]; if (Object.keys(o.pairs).length) f.push(k + ': overlap ' + JSON.stringify(o.pairs)); if (k === 'a' && !o.seen.toast) f.push('a: the test toast never showed'); if (k === 'b' && !out.ringOk) f.push('b: the forced ring hint never rendered'); if (!(k === 'a' ? out.cueA : out.cueB)) f.push(k + ': the bust cue never showed (its own clock)'); }
   if (!out.bannerStillUp) f.push('note: the banner was already gone when the bust landed (case A did not test banner + bust)');
   out.supabaseAborted = supa;   // the page tries once at boot; the route aborts it, nothing leaves the box
   if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));

@@ -3,11 +3,11 @@
 //  A flag off (390x844 and 360x640): no loop-fix element or class; objective sheet, then the pub-line sheet, then the forced stat pick (src behaviour)
 //  B flag on: the objective sheet still shows, the pub-line sheet and the forced stat pick are gone, Continue lands on the hub
 //  C flag on: Home has one "stat points to spend" row (44px or more, text 12px or more, inside the screen, no sideways scroll); it opens the pick; the points are still banked
-//  D LOOP_DEFAULT_ON is false in the file (the release switch)
+//  D LOOP_DEFAULT_ON is true in the file (the release switch; ?loop=0 is the kill switch)
 // OBJ_STILLS=dir writes one still of the hub row per size. Never contacts supabase.co (blocked in the page).
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const f = [];
-if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4loopfix.js'), 'utf8'))) f.push('D LOOP_DEFAULT_ON is not false');
+if (!/const LOOP_DEFAULT_ON = true;/.test(fs.readFileSync(path.join(dir, 'tc/s4loopfix.js'), 'utf8'))) f.push('D LOOP_DEFAULT_ON is not true');
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { f.push('playwright missing'); return done(); }
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
