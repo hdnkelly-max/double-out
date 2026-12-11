@@ -33,7 +33,7 @@
     const h = doc.createElement('div'); h.className = 'pa-ringhint'; h.setAttribute('aria-hidden', 'true'); h.textContent = HINT; pa.appendChild(h);
     let last = '';
     const sync = () => { const cl = pa.className; if (cl === last) return; last = cl; if (!/\bpulling\b/.test(cl)) return;
-      let n = 99; try { n = (typeof save !== 'undefined' && save) ? (save.totThrows | 0) : 99; } catch (e) {} doc.body.classList.toggle('ring-hint', n < HINT_DARTS); };
+      let n = 99; try { n = (typeof save !== 'undefined' && save) ? (save.totThrows | 0) : 99; } catch (e) {} doc.body.classList.toggle('ring-hint', n < HINT_DARTS && (!root.TOPS_TIPS || root.TOPS_TIPS.on())); };
     new root.MutationObserver(sync).observe(pa, { attributes: true, attributeFilter: ['class'] }); sync(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window !== 'undefined' ? window : globalThis);
