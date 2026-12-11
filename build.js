@@ -104,6 +104,8 @@ const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.cs
 const s4ev=fs.existsSync('tc/s4events.js')?`<script>${fs.readFileSync('tc/s4events.js','utf8')}</script>\n`:'';
 const s4tk=fs.existsSync('tc/s4hubtk.css')?`<style>${fs.readFileSync('tc/s4hubtk.css','utf8')}</style>\n<script>try{if(new URLSearchParams(location.search).get('hubtk')==='1')document.body.classList.add('hubtk')}catch(e){}</script>\n`:'';   /* backlog 46: hub design tokens, every rule under body.hubtk, on only with ?hubtk=1 */
 const s4zb=fs.existsSync('tc/s4zbtn.css')?`<style>${fs.readFileSync('tc/s4zbtn.css','utf8')}</style>\n`:'';
+/* S4 friend match flow (Experience, backlog 59): one-tap invite, a series score for the rematch, a You tag; ?friend=1 only (FRIEND_DEFAULT_ON at the top of tc/s4friend.js is the release switch). The css goes to the script as a string and is only used when the flag is on. */
+const s4fnd=fs.existsSync('tc/s4friend.js')?`<script>window.TOPS_S4FRIEND_CSS=${JSON.stringify(fs.existsSync('tc/s4friend.css')?fs.readFileSync('tc/s4friend.css','utf8'):'')};\n${fs.readFileSync('tc/s4friend.js','utf8')}</script>\n`:'';
 const s4s3=fs.existsSync('tc/s4set3.js')?`<style>${fs.readFileSync('tc/s4set3.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set3.js','utf8')}</script>\n`:'';
 const s4s4=fs.existsSync('tc/s4set4.js')?`<style>${fs.readFileSync('tc/s4set4.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set4.js','utf8')}</script>\n`:'';
 const s4ftp=fs.existsSync('tc/s4ftp.js')?`<script>${fs.readFileSync('tc/s4ftp.js','utf8')}</script>\n`:'';
@@ -150,7 +152,7 @@ const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4ri
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
 /* AUDIO FIX (Engine 11 Dec, backlog 73/19/36): first-tap unlock, silent-switch session, mute on every path, bull and winning-double impact; ?audiofix=1 (AUDIOFIX_DEFAULT_ON in the file is the release flip); last, after every wrapper it wraps */
 const s4af=fs.existsSync('tc/s4audiofix.js')?`<script>${fs.readFileSync('tc/s4audiofix.js','utf8')}</script>\n`:'';
-const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4pc+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb+s4af+s4tk;
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4pc+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb+s4tk+s4fnd+s4af;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and
