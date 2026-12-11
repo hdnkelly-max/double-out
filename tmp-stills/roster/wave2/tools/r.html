@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0;background:#808080">
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search);const f=q.get('f');
+const W=400,H=600;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
+r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x808080);
+s.add(new THREE.HemisphereLight(0xffffff,0x666666,1.6));
+const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(1,2,3);s.add(d);
+const cam=new THREE.PerspectiveCamera(22,W/H,0.1,50);
+new GLTFLoader().load(f,g=>{
+ const o=g.scene;s.add(o);
+ const h=1.0;cam.position.set(0,h*0.5,h*3.05);cam.lookAt(0,h*0.5,0);
+ r.render(s,cam);window.DONE={ok:1};
+},undefined,e=>{window.DONE={err:String(e)}});
+</script></body></html>
