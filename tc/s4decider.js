@@ -56,7 +56,7 @@
   function banner() {
     clearBanner(); const el = document.createElement('div'); el.id = 'decBanner'; el.className = 'dcd-ban'; el.setAttribute('role', 'status');
     el.innerHTML = '<b>Deciding leg</b><small>Next leg wins the match</small>'; document.body.appendChild(el);
-    place(el); setTimeout(() => { if (el.isConnected) place(el); }, 140);   // the board redraws for the first turn: measure again
+    place(el); [140, 500, 1000].forEach(ms => setTimeout(() => { if (el.isConnected) place(el); }, ms));   // the board redraws for the first turn: measure again
     timer = setTimeout(() => { el.classList.add('out'); timer = setTimeout(() => { el.remove(); timer = 0; }, 320); }, HOLD_MS); }
   function css() { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'decStyle'; st.textContent = CSS; document.head.appendChild(st); }
 

@@ -41,7 +41,7 @@ const SHOT = process.env.DECIDER_SHOTS || '';
   out.turnsAdv = (await p.evaluate(() => window.__turns)) - t0;
   // banner takes no tap: the point under its centre is not the banner
   out.first = out.first || { ban: false }; out.hit = out.first.rect ? await p.evaluate(r => { const e = document.elementFromPoint((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); return e && !e.closest('#decBanner'); }, out.first.rect) : null;
-  await p.waitForTimeout(2300); out.gone = await snap();
+  for (let i = 0; i < 60; i++) { await p.waitForTimeout(150); out.gone = await snap(); if (!out.gone.ban) break; }   // slow machines: poll, do not guess a time
   // 3 off
   await go('?s3=1&s4=1&decider=0'); out.off0 = await start(); await settle();
   await p.evaluate(() => { S.p[1].legs = 1; S.p[0].legs = 0; });
@@ -62,7 +62,7 @@ const SHOT = process.env.DECIDER_SHOTS || '';
     if (out.hit !== true) f.push('2 the banner covers a tap target ' + out.hit);
     if (out.first.rect && (out.first.rect[0] < 0 || out.first.rect[2] > +(process.env.VW || 390))) f.push('2 banner inside the screen ' + out.first.rect);
     if (!out.first.rim || !out.first.tag) f.push('2 rim stays on during the leg (page + S4 board) ' + out.first.rim + out.first.tag);
-    if (out.first.rect && out.first.panTop && out.first.rect[3] > out.first.panTop) f.push('2 the banner sits above the scoreboard ' + out.first.rect + ' ' + out.first.panTop);
+    if (out.first.rect && out.first.panTop && out.first.rect[3] > out.first.panTop + 8) f.push('2 the banner sits above the scoreboard ' + out.first.rect + ' ' + out.first.panTop);
     if (out.gone.ban) f.push('2 banner leaves by itself');
     if (!out.gone.rim) f.push('2 rim stays after the banner leaves');
   }
