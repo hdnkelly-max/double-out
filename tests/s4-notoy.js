@@ -1,9 +1,11 @@
 // S4 No Toy (tc/s4notoy.js, default ON, ?oldart=1 restores the old art). usage: node tests/s4-notoy.js [dir]
 //  Hayden 12 Dec: only Tripo-model characters appear anywhere. Seven small exposures are removed behind ONE flag.
-//  N (node only): the flag (default on, ?oldart=1 off, ?oldart=0 on, sticky per tab), every plate we swap in exists, every site reads the flag,
-//     the module token is the last one in build.js page0.
+//  N (node only): the flag (default on, ?oldart=1 off, ?oldart=0 on, sticky per tab), every plate we swap in is in the module's ALLOW list (images
+//     reviewed full size as people-free: venue_t0..t3 and three Big Stage plates) and exists, every site reads the flag, the module token loads
+//     right after the body in build.js page0 (before any layer that draws).
 //  B (browser, one page at a time, skipped when the box load is >= 1.5 and CI is not set), flag ON: no request for any toy file on the
-//     title, the Circuit tab, a pub loss result, a Big Stage walk-on + win cut (level 2) and a run of house moments; the title's Run tile has no
+//     title, the Circuit tab, a pub loss result, a Big Stage walk-on + win cut (level 2), a run of house moments, and match views at tiers 1, 2, 3, 4 and 6
+//     (no crowd.webp, and at tiers 4 and 6 fewer instanced meshes than the old build: the box-body crowd is not built); the title's Run tile has no
 //     fan and the Mate tile wears a people-free plate; the ladder wears venue_t*.jpg; no page errors.
 //  O (browser): ?oldart=1 gives the old behaviour: fan, th_local, tn_t*, result_loss, crowd atlases and mc, crowd.webp, Boys' Trip crew.
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
@@ -17,6 +19,9 @@ const rd = f => fs.readFileSync(path.join(dir, f), 'utf8');
   const b = load('?oldart=1'); if (b.api.on() || b.ss.tops_oldart !== '1') fail.push('N ?oldart=1 must turn it off and stick');
   const c = load('', { tops_oldart: '1' }); if (c.api.on()) fail.push('N sticky ?oldart=1 per tab');
   const d = load('?oldart=0', { tops_oldart: '1' }); if (!d.api.on() || d.ss.tops_oldart !== '0') fail.push('N ?oldart=0 goes back to the new art');
+  { const P0 = a.api.PLATE, AL = a.api.ALLOW; const used = [P0.mate, P0.run, P0.band, P0.loss].concat([0, 1, 2, 3, 4, 5, 6].map(i => 's3/' + P0.ladder(i))); used.forEach(u => { if (!AL.includes(u)) fail.push('N plate not in the reviewed people-free allowlist: ' + u); });
+    if (AL.some(u => /venue_t[456]|bg_pub|pub_walk|bg_stage|th_backroom|th_local/.test(u))) fail.push('N allowlist holds a plate with people');
+    if (/'vt4'|vt' \+ L\)/.test(rd('tc/bigstage.js'))) fail.push('N bigstage must not use venue_t4+ (crowd heads)'); }
   const P = a.api.PLATE; const files = [P.mate, P.run, P.band, 's3/plates/pub_walk.webp'].map(f => 's3/' + f.replace(/^s3\//, '')).concat([0, 1, 2, 3, 4, 5, 6].map(i => 's3/' + P.ladder(i)));
   files.forEach(f => { if (!fs.existsSync(path.join(dir, f))) fail.push('N plate missing ' + f); });
   const SITES = { 'tc/s4set1.js': 2, 'rb/s4hub.js': 1, 'tc/s4set2.js': 1, 'tc/s4first.js': 1, 'tc/s4cheeky.js': 1, 'game4.js': 2, 'tc/bigstage.js': 1 };
@@ -33,8 +38,9 @@ const TOY = /card_(crowd|gang|heckle)\.webp|th_local\.webp|\/tn_t\d+f?\.jpg|resu
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] });
   const STILLS = process.env.NOTOY_STILLS || '';   // a folder: also write 390x844 stills there
   const open = async (qs, o = {}) => { const ctx = await b.newContext({ viewport: { width: o.W || 390, height: o.H || 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p._rq = []; p.on('pageerror', e => p._pe.push(e.message)); p.on('request', r => p._rq.push(r.url()));
-    await p.addInitScript(() => { window.TOPS_S4INTRO_OFF = 1; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; });
+    await p.addInitScript(() => { window.TOPS_S4INTRO_OFF = 1; window.TOPS_DEBUGHOOKS = 1; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
+    if (o.block) await p.route(o.block, r => r.abort());
     if (o.art404) await p.route(/assets\/s4\/cheeky\//, r => r.fulfill({ status: 404, body: '' }));
     await p.goto(base + '?s3=1&s4=1' + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3 && window.TOPS_NOTOY, null, { timeout: 240000 }); await p.waitForTimeout(800); return { ctx, p }; };
   const toys = p => [...new Set(p._rq.filter(u => TOY.test(u)).map(u => u.replace(/^.*\/(?=[^/]+$)/, '')))];
@@ -50,7 +56,7 @@ const TOY = /card_(crowd|gang|heckle)\.webp|th_local\.webp|\/tn_t\d+f?\.jpg|resu
     { const { ctx, p } = await open(qs); await p.evaluate(() => { try { showTitle(); } catch (e) {} }); await until(p, () => { const t = document.getElementById('title'); return t && !t.hidden && t.classList.contains('s4r') && document.querySelector('#title .s4r-tile'); }, 20000); await p.waitForTimeout(1500);
       o.title = await p.evaluate(() => { const bg = id => { const e = document.getElementById(id); return e ? getComputedStyle(e).backgroundImage : ''; }; return { fan: !!document.querySelector('#title .s4r-fan') && getComputedStyle(document.querySelector('#title .s4r-fan')).display !== 'none', mate: bg('mmMate'), run: bg('mmRun') }; });
       o.titleToys = toys(p); await shot(p, on ? 'title' : 'title-old');
-      if (on) { if (o.title.fan || !/bg_pub/.test(o.title.mate) || !/bg_stage/.test(o.title.run) || o.titleToys.length) fail.push('B title: ' + JSON.stringify([o.title, o.titleToys])); }
+      if (on) { if (o.title.fan || !/venue_t0/.test(o.title.mate) || !/venue_t2/.test(o.title.run) || o.titleToys.length) fail.push('B title: ' + JSON.stringify([o.title, o.titleToys])); }
       else if (!o.title.fan || !/th_local/.test(o.title.mate) || !/card_crowd/.test(o.titleToys.join())) fail.push('O title old behaviour: ' + JSON.stringify([o.title, o.titleToys]));
       if (p._pe.length) fail.push(mode + ' title page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
     // circuit tab + pub loss result + house moments (one page)
@@ -59,7 +65,7 @@ const TOY = /card_(crowd|gang|heckle)\.webp|th_local\.webp|\/tn_t\d+f?\.jpg|resu
       // the old Circuit markup (the ladder with the back-view figure) is what s4hub builds before the phone view takes over: run it directly
       await p.evaluate(() => { window.TOPS_S4PHONE_OFF = true; TOPS_RB.open('home'); }); await p.waitForTimeout(500); await p.evaluate(() => TOPS_RB.open('circuit')); await until(p, () => !!document.querySelector('.s4h-lad .s4h-st i'), 15000); await p.waitForTimeout(1200);
       o.lad = await p.evaluate(() => [...document.querySelectorAll('.s4h-lad .s4h-st i')].map(e => (getComputedStyle(e).backgroundImage.match(/(tn_t\d|venue_t\d)/) || [''])[0])); await shot(p, on ? 'circuit-ladder' : 'circuit-ladder-old');
-      if (on ? !(o.lad.length === 7 && o.lad.every((x, i) => x === 'venue_t' + i)) : !(o.lad.length === 7 && o.lad.every((x, i) => x === 'tn_t' + i))) fail.push(mode + ' circuit ladder ' + JSON.stringify(o.lad));
+      if (on ? !(o.lad.length === 7 && o.lad.every((x, i) => x === 'venue_t' + Math.min(i, 3))) : !(o.lad.length === 7 && o.lad.every((x, i) => x === 'tn_t' + i))) fail.push(mode + ' circuit ladder ' + JSON.stringify(o.lad));
       await p.evaluate(() => { window.TOPS_S4PHONE_OFF = false; });
       // house moments: forced, a run of them; the real art is served (hm_sugar is real, the others have none and 404)
       p._rq.length = 0; const seen = []; for (let i = 0; i < 24; i++) { await p.evaluate(() => { const m = document.getElementById('s4Hm'); if (m) m.remove(); if (save.s4cheeky) delete save.s4cheeky.hmDay; TOPS_RB.open('home'); }); await p.waitForTimeout(450);
@@ -85,6 +91,14 @@ const TOY = /card_(crowd|gang|heckle)\.webp|th_local\.webp|\/tn_t\d+f?\.jpg|resu
       if (on) { if (o.bsToys.length || !o.bs.some(x => /^s4_bs_cut/.test(x))) fail.push('B big stage ' + JSON.stringify([o.bs, o.bsToys])); }
       else if (!o.bsToys.some(x => /crowd_|mc\.webp/.test(x)) || !o.bsToys.some(x => /crowd\.webp/.test(x))) fail.push('O big stage / 3D crowd old behaviour ' + JSON.stringify(o.bsToys));
       if (p._pe.length) fail.push(mode + ' bigstage page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); } }
+  // match views by tier (flag on: stills + no crowd.webp; old build at 4 and 6 for the box-crowd comparison)
+  const inst = p => p.evaluate(() => { let n = 0; TOPS_DBG.scene().traverse(o => { if (o.isInstancedMesh) n++; }); return n; });
+  const tierView = async (qs, lv, still, block) => { const { ctx, p } = await open(qs, { block }); await seat(p, lv); await p.evaluate(() => { const v = TOPS_S3.view(); const e = v.calendar.find(x => x.canAfford) || v.calendar[0]; TOPS_S3.book(e.id); persist(); TOPS_S3._playNow(); });
+    await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 120000); await until(p, () => (window.TOPS_BS_TRACE || []).some(t => t[1] === 's4_bs_cut'), 40000);
+    await until(p, () => { const c = document.getElementById('bsCut'); return !c || !c.classList.contains('on'); }, 25000); await p.waitForTimeout(2500); if (still) await shot(p, still);
+    const r = { inst: await inst(p), crowd: p._rq.some(u => /\/crowd\.webp/.test(u)), pe: p._pe.slice(0, 2) }; await ctx.close(); return r; };
+  out.tiers = {}; for (const lv of [1, 2, 3, 4, 6]) { const r = out.tiers['on' + lv] = await tierView('', lv, 'match-t' + lv, /\/crowd\.webp/); if (r.crowd) fail.push('B tier ' + lv + ' requested crowd.webp'); if (lv >= 4 && r.inst) fail.push('B tier ' + lv + ' built a box crowd (instanced meshes ' + r.inst + ')'); if (r.pe.length) fail.push('B tier ' + lv + ' page errors ' + r.pe.join(' | ')); }
+  for (const lv of [4, 6]) { const r = out.tiers['old' + lv] = await tierView('&oldart=1', lv, '', /\/crowd\.webp/); if (!(out.tiers['on' + lv].inst < r.inst)) fail.push('B tier ' + lv + ' box-body crowd still built: instanced meshes on ' + out.tiers['on' + lv].inst + ' vs old ' + r.inst); }
   await b.close(); srv.close();
   if (fail.length) { console.log('s4-notoy FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out).slice(0, 1800)); process.exit(1); }
   console.log('s4-notoy PASS ' + JSON.stringify(out).slice(0, 700));

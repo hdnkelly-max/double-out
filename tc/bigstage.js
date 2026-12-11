@@ -40,7 +40,7 @@
   const IMG = {};
   function need(L, kind) {
     const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv && !NT() ? lv.atlases.map(a => 'crowd_' + a) : []);
-    if (NT() && L >= 1 && L <= 4) want.add('vt' + L);   /* s4notoy: no crowd to draw, so the level's own empty venue plate (s3/assets/rb/venue_tN.jpg, no people) sits behind the lights */
+    if (NT() && L >= 1 && L <= 4) want.add('vt' + Math.min(L, 3));   /* s4notoy: no crowd to draw, so the level's own empty venue plate (s3/assets/rb/venue_tN.jpg, no people) sits behind the lights */
     if (L === 0) want.add('walkon_pub'); if (L === 6) { want.add('walkway_palace'); if (kind === 'intro') want.add('stage_palace'); }
     if (!NT() && L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
     return [...want];
@@ -106,7 +106,7 @@
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cfg.top); g.addColorStop(.7, cfg.amb); g.addColorStop(1, cfg.amb); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (level === 'pub') { plate(ctx, W, H, 'walkon_pub', .5, .42); ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.fillRect(0, 0, W, H); }
     if (level === 'palace') { plate(ctx, W, H, 'walkway_palace', .5, .45, 1.15); ctx.fillStyle = 'rgba(30,8,4,.3)'; ctx.fillRect(0, 0, W, H); }
-    let plated = false; if (nt && (level === 'club' || level === 'regional' || level === 'tasman')) { const vk = level === 'club' ? 'vt1' : level === 'tasman' ? 'vt4' : IMG.vt2 && IMG.vt2.ok ? 'vt2' : 'vt3'; if (plate(ctx, W, H, vk, .5, .5)) { plated = true; ctx.fillStyle = 'rgba(14,10,8,.4)'; ctx.fillRect(0, 0, W, H); } }
+    let plated = false; if (nt && (level === 'club' || level === 'regional' || level === 'tasman')) { const vk = level === 'club' ? 'vt1' : level === 'tasman' ? 'vt3' : IMG.vt2 && IMG.vt2.ok ? 'vt2' : 'vt3'; if (plate(ctx, W, H, vk, .5, .5)) { plated = true; ctx.fillStyle = 'rgba(14,10,8,.4)'; ctx.fillRect(0, 0, W, H); } }
     if (level === 'club' && !plated) {
       for (let x = 0; x < W; x += 26) { ctx.fillStyle = x / 26 % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.04)'; ctx.fillRect(x, 0, 26, H * .6); }
       ctx.fillStyle = '#2b1a0c'; ctx.fillRect(W * .36, H * .06, W * .28, H * .26); ctx.strokeStyle = '#b08a4a'; ctx.lineWidth = 2; ctx.strokeRect(W * .36, H * .06, W * .28, H * .26);

@@ -247,7 +247,7 @@
     else if (!won && d.nextNight) { go = d.nextNight.wk === 'next week' ? 'Next league night' : 'Play on'; gos = `${esc(d.nextNight.where || d.nextNight.n)} · ${d.nextNight.wk}`; back = 'Practise the throw first'; }
     const el = document.createElement('div'); el.id = 's4Rw'; el.className = 's4rw' + (won ? ' w' : ' l'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 's4RwH');
     const frac = d.need ? d.xp / d.need : 0;
-    el.innerHTML = `<div class="art" style="background-image:url(${asset(won || (window.TOPS_NOTOY && TOPS_NOTOY.on()) ? 's3/plates/pub_walk.webp' : 'assets/rb/result_loss.jpg')})"></div><div class="bd">
+    el.innerHTML = `<div class="art" style="background-image:url(${asset(won ? 's3/plates/pub_walk.webp' : (window.TOPS_NOTOY && TOPS_NOTOY.on()) ? TOPS_NOTOY.PLATE.loss : 'assets/rb/result_loss.jpg')})"></div><div class="bd">
       <span class="k">${esc(evName)}${round ? ' · ' + esc(round) : ''}</span><h2 id="s4RwH">${head}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}
       <div class="lv"><span class="ring">${ringSvg(frac)}<b>${d.lv1}</b></span><span class="t"><small>${d.ups ? `Level up · ${d.at.lv} → ${d.lv1}` : `Level ${d.lv1}`}</small><b>${d.gained ? '+' + d.gained.toLocaleString('en-NZ') + ' XP' : 'XP for the night'}</b><small>${ptsTxt}</small></span></div>
       ${rows.length ? `<div class="rows">${rows.join('')}</div>` : ''}${cells}${nxRow}

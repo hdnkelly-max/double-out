@@ -3103,7 +3103,7 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
    const len=ty-.2;const cone=new T.Mesh(new T.ConeGeometry(big?.85:.6,len,18,1,true),i%2?whiteBeam:beamMat);cone.position.set(TX-.4,ty-.2-len/2,z);cone.rotation.z=-.12;cone.userData.ph=i*1.3;G.add(cone);
    if(big)cone.onBeforeRender=()=>{const s=performance.now()/1000;cone.rotation.z=-.12+Math.sin(s*.18+cone.userData.ph)*.12;cone.rotation.x=Math.cos(s*.14+cone.userData.ph)*.08;};}
   // crowd: stepped seating, varied shirts, rim-lit, phone lights (v1.70)
-  const rows=PLATE?0:({4:4,5:5,6:7}[t]||0),per={4:14,5:16,6:20}[t]||0;
+  const rows=(PLATE||(window.TOPS_NOTOY&&TOPS_NOTOY.on()))?0:({4:4,5:5,6:7}[t]||0),per={4:14,5:16,6:20}[t]||0;
   // Art (Trans-Tasman, ChatGPT 6.5 'too empty, no event identity'): a qualifier, not an arena. The same stepped
   // stands, but ~a dozen believable seated spectators from the crowd atlas instead of 56 box figures, and a
   // trackside hoarding banner at the front of the stands, low enough to read behind the thrower's legs.
@@ -5618,7 +5618,8 @@ function renderPlay(){const c=career(),v=V3();const host=$('c3play');if(!host||!
  let hook='';{const h=hookLine();if(h&&!/wants another go|^Contract/.test(h))hook=h;}
  const big=race.match(/^(\d+(?:st|nd|rd|th))\s*·\s*(.*)$/);const bigA=big?big[1]:(sn&&sn.ko?`Rd ${Math.min(sn.week,sn.len)}`:n.intro?'Fill‑in':'Wk '+(sn?Math.min(sn.week,sn.len):1));const bigB=big?big[2]:(sn&&sn.ko?`of ${sn.len} · lose and you’re out`:race);
  const oppPt=V.portrait(oppLookFor(n),n.oppName2||n.oppName,c.tier,0);const vimg=c.tier<=1?'pub':c.tier<=3?'club':'stage';
- const altArt={rev:oppPt?`url(${oppPt})`:'',money:'url(assets/ui/th_backroom.webp),url(assets/ui/bg_pub.webp)',local:`url(assets/ui/th_local.webp),url(assets/ui/bg_${vimg}.webp)`};
+ const NTX=!!(window.TOPS_NOTOY&&TOPS_NOTOY.on()),vtp=i=>`url(assets/rb/venue_t${Math.max(0,Math.min(3,i|0))}.jpg)`;
+ const altArt={rev:oppPt?`url(${oppPt})`:'',money:NTX?vtp(0):'url(assets/ui/th_backroom.webp),url(assets/ui/bg_pub.webp)',local:NTX?vtp(c.tier):`url(assets/ui/th_local.webp),url(assets/ui/bg_${vimg}.webp)`};
  host.innerHTML=`
  <section class="c3x-hero">${heroImg()}<div class="c3x-copy"><div class="c3x-k">${sn?(sn.ko?'The Palace':`${t.n} · week ${Math.min(sn.week,sn.len)} of ${sn.len}`):t.n}</div><h1 class="c3x-big">${bigA}</h1><div class="c3x-sub">${bigB}</div><div class="c3-pips" aria-label="Season form">${pips}</div></div></section>
  <article class="c3x-fix${promoNight?' promo':''}${n.rival?' rival':''}">
@@ -5641,13 +5642,13 @@ function renderSeason(){const c=career(),v=V3();const host=$('c3season');if(!hos
  const rows=sn&&!sn.ko?seasonPos(sn):null;const yi=rows?rows.findIndex(r=>r.you):-1;
  const rep=REP.filter(r=>v.fame>=r[0]).pop();const nextRep=REP.find(r=>r[0]>v.fame);
  const stake=rows?(yi<=1?`In the promotion places. ${sn.len-sn.week+1} fixture${sn.len-sn.week===0?'':'s'} left.`:(rows[1].pts-rows[yi].pts<=0?`Level on points with the top two. ${sn.len-sn.week+1} fixtures left.`:`${rows[1].pts-rows[yi].pts} pts behind ${rows[1].name} for promotion. ${sn.len-sn.week+1} left.`)):sn&&sn.ko?'Knockout. Lose once and it’s over.':'';
- const ch=String(CHAPTERS[c.tier]).split(' · ');const ROADV=['th_local','bg_pub','bg_club','bg_club','bg_stage','th_arena','bg_stage'];const ROADP=['center','70% 50%','30% 40%','75% 50%','50% 35%','center','80% 40%'];
+ const ch=String(CHAPTERS[c.tier]).split(' · ');const ROADV=['th_local','bg_pub','bg_club','bg_club','bg_stage','th_arena','bg_stage'];const roadArt=i=>NTX?`${vtp(i)},${vtp(0)}`:`url(assets/ui/${ROADV[i]}.webp),url(assets/ui/bg_stage.webp)`;const ROADP=['center','70% 50%','30% 40%','75% 50%','50% 35%','center','80% 40%'];
  const me=rows&&rows[yi];
  host.innerHTML=`<section class="c3x-hero c3x-ch">${heroImg()}<div class="c3x-copy"><div class="c3x-k">${ch[0]}</div><h1 class="c3x-big sm">${ch[1]||TIERS[c.tier].n}</h1><div class="c3x-sub">${stake}</div></div></section>
  <div class="c3x-strip"><div><small>Position</small><b>${rows&&me&&me.p>0?ord(yi+1):'–'}<i>/${rows?rows.length:'–'}</i></b></div><div><small>Points</small><b>${me?me.pts:'–'}</b></div><div><small>Record</small><b>${c.wins}–${c.losses}</b></div><div><small>Next</small><b class="nm">${n?c3First(n.oppName):'–'}</b></div></div>
  <div id="c3TableSlot"></div>
  <div class="c3x-sh"><b>Road to the Palace</b><span>${c.tier+1} of 7</span></div>
- <div class="c3x-road">${TIERS.map((T,i)=>`<div class="c3x-ven${i<c.tier?' done':i===c.tier?' cur':' lock'}" style="--art:url(assets/ui/${ROADV[i]}.webp),url(assets/ui/bg_stage.webp);--pos:${ROADP[i]}"><span class="c3x-vn">${i+1}</span>${i>c.tier?'<img class="lk" src="assets/ui/ic_lock.webp" alt="">':''}<b>${T.venue.split(' · ')[0]}</b><small>${i<c.tier?'Done':i===c.tier?'You are here':T.n}</small></div>`).join('')}</div>
+ <div class="c3x-road">${TIERS.map((T,i)=>`<div class="c3x-ven${i<c.tier?' done':i===c.tier?' cur':' lock'}" style="--art:${roadArt(i)};--pos:${ROADP[i]}"><span class="c3x-vn">${i+1}</span>${i>c.tier?'<img class="lk" src="assets/ui/ic_lock.webp" alt="">':''}<b>${T.venue.split(' · ')[0]}</b><small>${i<c.tier?'Done':i===c.tier?'You are here':T.n}</small></div>`).join('')}</div>
  <div class="c3x-sh"><b>Contracts</b><span>${v.conDone} done</span></div>
  <div class="c3x-cons">${conList().map((k,i)=>`<div class="c3x-crow${i===0?' pin':''}"><img src="assets/ui/ic_${i===0?'star':'cash'}.webp" alt=""><div><small>${i===0?'Pinned · ':''}${k.from}</small><b>${k.t}</b></div><em>${money(k.cash)}<span>+100 XP</span></em></div>`).join('')}</div>
  <div class="c3x-feat c3x-rep"><img src="assets/ui/ic_trophy.webp" alt=""><div><div class="c3-ch"><b>${rep[1]}</b><span>Reputation</span></div><div class="c3-bar"><i style="width:${v.fame}%"></i></div><p class="help">${nextRep?`${nextRep[0]-Math.floor(v.fame)} to “${nextRep[1]}”: ${nextRep[2].toLowerCase()}.`:rep[2]+'.'}</p></div></div>
