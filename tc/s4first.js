@@ -192,6 +192,7 @@
   #s4Ft .rg{position:absolute;left:var(--rg-x,50%);top:var(--rg-y,70%);width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:1.25px solid rgba(255,255,255,.36);box-shadow:0 0 0 4px rgba(255,255,255,.03);animation:s4ftP 1.8s ease-in-out infinite}
   @keyframes s4ftP{50%{transform:scale(1.06);opacity:.7}}
   body.s4ft-on #paLabel{visibility:hidden}
+  body.s4ft-on .pa.pt #paLabel,body.s4ft-on .pa.ptim #paLabel{visibility:visible!important}/* padtruth: the honest pad label stays; the chip sits on the board edge, the label on the pad */
   @media (prefers-reduced-motion:reduce){#s4Ft .rg{animation:none}}`;
   document.head.appendChild(ftCss);
 

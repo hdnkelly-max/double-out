@@ -101,3 +101,5 @@ body.s4m #s4bug{display:block}
 
 .s4bug .brow,.s4bug .bhdr,.s4bug .bft{font-variant-numeric:tabular-nums}
 
+/* PADTRUTH (?padtruth=1): the honest pad label (Getting ready, Keep holding, timing) must show for experienced players too. Only .pt / .ptim exist with the flag on, so flag off is unchanged. */
+body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:block!important;visibility:visible!important}
