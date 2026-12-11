@@ -20,11 +20,17 @@
   const PIN = {'BIG MAL':'tbigmal','SHAZZA':'tshazza','DAVE HURRING':'tdave','PETE THE PLUMBER':'tpete','TAMA REWIRI':'ttama','KEV MARSH':'tmatt','LISA TANE':'taroha','SHANE BELL':'tgraham','TUKINA WEKO':'ttane','LANCE ODGERS':'tgaz','IAN MAKUCH':'tmatt','TERRY JOWETT':'tgraham','HAUPAI PUHA':'ttane','BEN ROBB':'tdave','KAYDEN MILNE':'tgaz','JONNY TATA':'ttama','RAYMOND SMITH':'tbigmal','CRAIG CALDWELL':'tpete','WARREN PARRY':'tmatt','SIMON WHITLOCK':'tgraham','RICKY EVANS':'ttane','JOE CULLEN':'tdave','DIRK VAN DUIJVENBODE':'tgaz','NATHAN ASPINALL':'ttama','LUKE LITTLER':'tbigmal','MICHAEL VAN GERWEN':'tpete','GERWYN PRICE':'tmatt','LUKE HUMPHRIES':'tgraham','GAZ TAPSELL':'tgaz','MERE HOHEPA':'tpriya','SIONE FIFITA':'ttane','OLD TREV':'ttama','PANIA WALTERS':'tpriya','BRETT NUKU':'tdave','CARL MADDOX':'tbigmal','NGAIRE POU':'tshazza','DION HARRIS':'tpete','TAINE KERR':'tdave','LOGAN PRICE':'ttama','MAIA TUHOE':'taroha','STU CRAWFORD':'tbigmal','JORDAN FALE':'tmatt','HONE RATA':'tgraham','BLAIR SIMMONS':'tpete','PITA LELEI':'tmatt','SCOTT MABEY':'tbigmal','RANGI MEIHANA':'ttane','JOSH TEDDY':'tgaz','CODY HARWOOD':'tgraham','KANE LISTER':'ttane','PAUL LIM':'tdave','LUCAS CAVANAGH':'tgaz','DAMON HETA':'ttama','KYLE ANDERSON':'ttane','COREY CADBY':'tpete','KOHA KOKIRI':'tmatt','RYAN SEARLE':'tgraham','JOSH ROCK':'tbigmal','ROSS SMITH':'tpete','DANNY NOPPERT':'tmatt','JONNY CLAYTON':'tdave','MARTIN SCHINDLER':'tgaz','CHRIS DOBEY':'ttama','GABRIEL CLEMENS':'tgraham','PETER WRIGHT':'ttane','GARY ANDERSON':'tdave','STEPHEN BUNTING':'tgaz','JACK SHEPPARD':'ttama','JAYMIE HILTON-JONES':'tbigmal','MARK CLEAVER':'tpete','DAVID BOWERS':'tmatt','MIKE DAY':'tgraham','FRANK BUSH':'ttane','DEAN REYLAND':'tdave','MAX DALLIMORE':'tgaz','ANTHONY BENITEZ':'ttama','JORDAN BENNETT-DAVIES':'tbigmal','NEVIN FILIMOEATU':'tpete','CLINTON JULIES':'tmatt','CRAIG PULLEN':'tgraham','JAMIE HAMILL':'ttane','JOSH ROBERTS':'tdave','SAM NATHAN':'tgaz','NICK BROWN':'ttama','DANIEL HALES':'tbigmal','JOSH WALTERS':'tpete','JOHN HURRING':'tmatt','DARREN DUMMIGAN':'tgraham','BRIAN CORBETT':'ttane','HAUNUI HIRA':'tdave','ALAN SKAYMAN':'tgaz','STU IRWIN':'ttama','MONTE TUHUA':'tbigmal'};
   const norm = n => String(n || '').toUpperCase().replace(/\s+/g, ' ').trim();
   const sexOf = id => { const m = MODELS.find(x => x.id === id); return m ? m.sex : null; };
+  // the named core opponents of each tier (AINAMES): when the player's own model displaces a pin, the stand-in model avoids the others in the tier
+  const CORE = [['BIG MAL', 'SHAZZA', 'DAVE HURRING', 'PETE THE PLUMBER'], ['TAMA REWIRI', 'KEV MARSH', 'LISA TANE', 'SHANE BELL'], ['TUKINA WEKO', 'LANCE ODGERS', 'IAN MAKUCH', 'TERRY JOWETT'], ['HAUPAI PUHA', 'BEN ROBB', 'KAYDEN MILNE', 'JONNY TATA'],
+    ['RAYMOND SMITH', 'CRAIG CALDWELL', 'WARREN PARRY', 'SIMON WHITLOCK'], ['RICKY EVANS', 'JOE CULLEN', 'DIRK VAN DUIJVENBODE', 'NATHAN ASPINALL'], ['LUKE LITTLER', 'MICHAEL VAN GERWEN', 'GERWYN PRICE', 'LUKE HUMPHRIES']];
   // pure: the pinned model for a name, or null (caller keeps the old hash). me = the player's own model key.
   function key(name, me) {
-    const k = PIN[norm(name)]; if (!k) return null;
+    const nm = norm(name), k = PIN[nm]; if (!k) return null;
     if (k !== me) return k;
     const pool = MODELS.filter(x => x.sex === sexOf(k)).map(x => x.id), i = pool.indexOf(k);
+    const tier = CORE.find(t => t.includes(nm)), taken = new Set(tier ? tier.filter(n => n !== nm).map(n => { const q = PIN[n]; return q === me ? null : q; }) : []);
+    // the others in the tier may be displaced too, so the first free model after the pin that is not the player's and not held by another core name of the tier
+    for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me && !taken.has(c)) return c; }
     for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me) return c; }
     return k; }
   // pure: a Tripo model that is already loaded, for the moment before the pinned one lands. loaded(k) -> bool.
@@ -32,7 +38,7 @@
     const sx = sexOf(want), ids = MODELS.map(x => x.id).filter(id => id !== me && loaded(id));
     const same = ids.filter(id => sexOf(id) === sx); if (same.length) return same[0];
     if (ids.length) return ids[0];
-    return me && loaded(me) ? me : null; }
+    return null; }   // never the player's own model: a clone of the player is worse than waiting (beginMatch waits for the file, see TOPS_FXPEND)
   const API = { on: () => ON, key, stand, PIN, MODELS, norm };
   root.TOPS_CASTPIN = API;
   root.TOPS_CASTSTAND = (want, loaded, me) => ON ? stand(want, loaded, me) : null;

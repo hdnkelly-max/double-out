@@ -15,7 +15,7 @@ ok(core.length === 28, 'AINAMES has 28 names, got ' + core.length);
 for (const n of all) { const k = on.key(n, 'hayden'); ok(k, 'no pin: ' + n); if (!k) continue; ok(TRK.includes(k), n + ' -> ' + k + ' not in TRK'); ok(!FRIEND.includes(k) && k !== 'hayden', n + ' uses a friend/player model ' + k); ok((sex(k) === 'f') === women.has(n.toUpperCase()), n + ' sex mismatch (' + k + ')'); }
 ok(on.MODELS.every(m => TRK.includes(m.id)), 'MODELS has a key missing from TRK');
 // tiers: the four named core opponents of a tier never share a model; tier 3 (ProTour) shows four different faces
-AINAMES.forEach((t, i) => { const ks = t.map(n => on.key(n, 'hayden')); ok(new Set(ks).size === ks.length, 'tier ' + i + ' core shares a model: ' + ks); });
+['hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya'].forEach(me => AINAMES.forEach((t, i) => { const ks = t.map(n => on.key(n, me)); ok(new Set(ks).size === ks.length, 'me=' + me + ' tier ' + i + ' core shares a model: ' + ks); ok(!ks.includes(me), 'me=' + me + ' tier ' + i + ' drew the player model'); }));
 // usage caps: the 28 core and the 32 (core + Gaz Tapsell, Mere Hohepa, Pania Walters, Ngaire Pou) at most 4 per model; the whole pool is spread evenly (max - min <= 2 within a sex)
 const use = (names) => names.reduce((a, n) => { const k = on.key(n, 'hayden'); a[k] = (a[k] || 0) + 1; return a; }, {});
 const c32 = use([...core, 'Gaz Tapsell', 'Mere Hohepa', 'Pania Walters', 'Ngaire Pou']), cAll = use(all);
@@ -25,7 +25,7 @@ const cm = on.MODELS.filter(m => m.sex === 'm').map(m => cAll[m.id] || 0); ok(Ma
 for (const me of TRK) for (const n of all) { const k = on.key(n, me); ok(k !== me || on.MODELS.filter(m => m.sex === sex(k)).length < 2, n + ' drew the player model ' + me); ok(sex(k) === sex(on.key(n, 'hayden')), n + ' lost its sex when the player model moved it'); }
 ok(on.key('Nobody Known', 'hayden') === null, 'unknown name must fall back to the hash (null)');
 // stand-in: Tripo only, sex matched, never the player when another is loaded
-ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === 'hayden', 'stand-in falls back to the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded');
+ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === null, 'stand-in never the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded');
 const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n + ':' + on.key(n, 'hayden')) };
 (async () => {
   if (process.env.FACES_SHOTS || process.env.FACES_BROWSER) {
