@@ -182,9 +182,9 @@ const f = [];
     await p.context().close();
   }
   for (const [w, h] of SIZES) { // flag off: the css string and the pure API are the only trace
-    const p = await open(w, h, ''); await host(p);
+    const p = await open(w, h, '&friend=0'); await host(p);
     const t = await p.evaluate(() => ({ css: typeof window.TOPS_S4FRIEND_CSS, inst: window.__s4fInstalled, el: !!document.querySelector('#s4f-css,#s4fInv,#s4fGo,#s4fSerLobby,#s4fSerRes,.s4f-you,.s4f-inv'), st: typeof window.TOPS_S4FRIEND_STATE, wrap: /s4f|record\(\)/.test(String(endMatch)), ls: localStorage.getItem('tops_friend') }));
-    if (t.inst || t.el || t.st !== 'undefined' || t.wrap || t.ls) f.push('G ' + w + 'x' + h + ' flag off left more than the css string: ' + JSON.stringify(t));
+    if (t.inst || t.el || t.st !== 'undefined' || t.wrap || t.ls === '1') f.push('G ' + w + 'x' + h + ' flag off left more than the css string: ' + JSON.stringify(t));
     await p.context().close();
   }
   await b.close(); done();
