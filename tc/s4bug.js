@@ -118,12 +118,12 @@
     else if (mine && opened && left && stake(0) && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">${stake(0) === 'set' ? 'Set' : 'Match'} dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
     else ft = `<div class="bft${mine || mateT ? '' : ' opt'}${hint ? ' hh' : ''}"><span class="bwho">${who}<small>${small}</small></span>${slots}${hint ? `<span class="br">${hint}</span>` : ''}</div>`;
     const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
-    const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to win</span>` : '';
-    // More routes: opens the existing #routes list (the same LOOK.routesOpen toggle as the Routes button); only on my own throw, with routes on offer
+    const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')}${innerWidth <= 370 ? '' : ' to win'}</span>` : '';
+    // More routes: opens the existing #routes list (the hudRt flag, which toggles body.hud-rt; separate from LOOK.routesOpen, which drives the Routes button); only on my own throw, with routes on offer
     const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
     if (!rtOn) hudRt = false;
     const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
-    const ttl = money() ? '' : esc(nm.comp) + ' · ';
+    const ttl = (money() || innerWidth <= 370) ? '' : esc(nm.comp) + ' · ';
     const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
     return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
   }
