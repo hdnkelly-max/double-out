@@ -37,6 +37,8 @@
   const IMG = {};
   const HELI_ART = false; /* heli_*.webp are not shipped yet (Director's art): don't request them (404s on every open); the stand-in plays. Flip to true when the files land in s3/assets/s4/cheeky */
   const load = f => IMG[f] || (IMG[f] = (!HELI_ART && /^heli_/.test(f)) ? Promise.resolve(null) : new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => res(i)); i.onerror = () => res(null); i.src = ART + f; }));
+  /* Hayden 11 Dec: the Helicopter is old-style art and is OFF. Only Tripo-render characters play. ?heli=1 is the kill switch that restores it (default off). */
+  const HELI_ON = (() => { try { return /[?&]heli=1(&|$)/.test(location.search); } catch (e) { return false; } })();
   const HELI = ['heli_1.webp', 'heli_2.webp', 'heli_3.webp', 'heli_flight.webp', 'heli_tape.webp'];
 
   const buzz = p => { try { if (typeof save !== 'undefined' && save && save.haptics === false) return; navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -77,7 +79,7 @@
   function pane() { const s = getComputedStyle(document.documentElement), n = v => parseFloat(s.getPropertyValue(v)) || 0; const r = { x: n('--lk-px'), y: n('--lk-py'), w: n('--lk-pw'), h: n('--lk-ph') }; return r.w > 100 && r.h > 120 ? r : null; }
   function heliDone(why) { document.documentElement.classList.remove('s4heli'); const e = H.el; if (!e) return; H.el = null; clearTimeout(H.t); e.classList.add('out'); setTimeout(() => e.remove(), 260); LOG('s4_cheeky_heli_end', { why }); }
   async function helicopter(name) {
-    if (!on() || H.el || H.busy) return false;
+    if (!HELI_ON || !on() || H.el || H.busy) return false;
     try { if (typeof S !== 'undefined' && S) { if (H.matchS === S) { LOG('s4_cheeky_heli_skip', { why: 'once a match' }); return false; } } } catch (e) {}   /* the first 180 of a match only (ChatGPT P1: repetition fatigue) */
     H.busy = true; try { if (typeof S !== 'undefined' && S) H.matchS = S; } catch (e) {}
     /* Producer 21:27: Big Stage cuts to the crowd on a 180 too; the Helicopter IS the 180 celebration, so while it plays Big Stage's cut and
@@ -123,7 +125,7 @@
     };
   }
   // a match start warms the art, so the first 180 has nothing to wait for (5 small files, only while cheeky and the default)
-  if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { const r = _bm.apply(this, arguments); try { if (on() && mine()) HELI.forEach(load); } catch (e) {} return r; }; }
+  if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { const r = _bm.apply(this, arguments); try { if (HELI_ON && on() && mine()) HELI.forEach(load); } catch (e) {} return r; }; }
 
   /* ---------- 2 house moments ---------- */
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -177,5 +179,5 @@
     (sw || m).appendChild(b); }
   menuObs();
 
-  window.TOPS_S4CHEEKY = { on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; }, _newMatch: () => { H.matchS = null; } };   // _newMatch: tests only
+  window.TOPS_S4CHEEKY = { heliOn: HELI_ON, on, set: v => { st().on = !!v; keep(); }, helicopter, houseMoment, MOMENTS, CROWD, _roll: f => { roll = f; }, _newMatch: () => { H.matchS = null; } };   // _newMatch: tests only
 })();

@@ -1,8 +1,7 @@
 // S4 cheeky moments (Experience, tc/s4cheeky.js, ?s4=1). usage: node tests/s4-cheeky.js [dir]   (~2 min)
 //  Director's art is stood in by a tiny PNG (routed), so the code is tested before the files land; a run with the art 404ing checks that
 //  a missing file means the piece doesn't play.
-//  A. Your 180 with the Locker's 180 slot empty: the Helicopter plays inside your camera pane (never over the board), with the level's crowd
-//     line, and is gone within ~3.2 s (2.9 s play); a tap skips it at once and no dart is thrown.
+//  A. Your 180 with the Locker's 180 slot empty: NO Helicopter (removed 11 Dec, old-style art; ?heli=1 restores it, E and G run with it).
 //  B. Another 180 celebration equipped: no Helicopter. Cheeky mode off: no Helicopter. The opponent's 180: no Helicopter.
 //  C. House moments: a Home visit (forced roll) shows one postcard with one of the six lines and its button; a tap closes it; the same day
 //     no second one; Cheeky mode off: none. Nothing in the career changes (bank, stats).
@@ -17,12 +16,12 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': type(u) }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
-  const open = async (art) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
+  const open = async (art, q) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
     await p.addInitScript(() => { window.TOPS_S4INTRO_OFF = 1; });   /* the match intro card (s4intro) holds taps until it's dismissed; in a real match it's gone before a 180 */
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     await p.route(/assets\/s4\/cheeky\//, r => art ? r.fulfill({ status: 200, contentType: 'image/png', body: PNG }) : r.fulfill({ status: 404, body: '' }));
-    await p.goto(base + '?s3=1&s4=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3 && window.TOPS_S4CHEEKY, null, { timeout: 240000 }); await p.waitForTimeout(600); return { ctx, p }; };
+    await p.goto(base + '?s3=1&s4=1' + (q || ''), { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3 && window.TOPS_S4CHEEKY, null, { timeout: 240000 }); await p.waitForTimeout(600); return { ctx, p }; };
   const seat = (p, week) => p.evaluate(week => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now();
     const c = career(), k = c.circuit; k.level = 0; c.tier = 0; k.week = week; c.bank = 500; save.walkon = 'venue'; save.look = save.look || {}; save.look.cel = {}; persist(); $('login').hidden = true; try { TOPS_TOWNVIEW.close('t'); } catch (e) {} }, week);
   const match = p => p.evaluate(() => { try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
@@ -36,15 +35,11 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match') && !document.querySelector('#s4Intro.on'), 90000); await p.waitForTimeout(1200);
     // A
     const d0 = await p.evaluate(() => (S.log || []).length);
-    await fire(p, 0); const up = await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); const h = out.A = await heli(p);
-    if (!up || !h) fail.push('A the Helicopter should play on your 180');
-    else { if (h.top < h.py - 1) fail.push('A it must sit in the camera pane, not over the board ' + JSON.stringify(h)); if (!/PUT IT AWAY, MATE!|nan|towel|Tuesday|RSA committee|Back Page/i.test(h.txt)) fail.push('A a crowd line (the Pub one or an any-level one) ' + JSON.stringify(h.txt)); }
-    const gone = await until(p, () => !document.getElementById('s4Heli'), 3400); if (!gone) fail.push('A it should be gone within ~3.2 s');
-    await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); await p.evaluate(() => document.getElementById('s4Heli').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
-    const skip = await until(p, () => { const e = document.getElementById('s4Heli'); return !e || e.classList.contains('out'); }, 600); if (!skip) fail.push('A a tap should skip it');
+    // Hayden 11 Dec: the Helicopter is OFF by default (old-style art). Your 180 with the Locker slot empty plays no s4Heli, loads no heli art.
+    await fire(p, 0); await p.waitForTimeout(3300); out.A = !!(await p.evaluate(() => document.getElementById('s4Heli') || document.documentElement.classList.contains('s4heli')));
+    if (out.A) fail.push('A the Helicopter must NOT play on your 180 (default off)');
+    if (await p.evaluate(() => window.TOPS_S4CHEEKY.heliOn)) fail.push('A heliOn should be false by default');
     if ((await p.evaluate(() => (S.log || []).length)) !== d0) fail.push('A a dart was thrown');
-    // A2 (ChatGPT P1): the first 180 of a match only
-    await until(p, () => !document.getElementById('s4Heli'), 3000); await p.evaluate(() => { window.__keepMatch = 1; }); await fire(p, 0); await p.waitForTimeout(900); out.A2 = !!(await heli(p)); if (out.A2) fail.push('A2 a second 180 in the same match: no Helicopter'); await p.evaluate(() => { window.__keepMatch = 0; });
     // B
     await p.evaluate(() => { save.look.cel = { max: 'cel_pyro' }; }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B another 180 celebration equipped: no Helicopter');
     await p.evaluate(() => { save.look.cel = {}; TOPS_S4CHEEKY.set(false); }); await fire(p, 0); await p.waitForTimeout(700); if (await heli(p)) fail.push('B Cheeky mode off: no Helicopter');
@@ -72,7 +67,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     else { await p.click('#rbMenuSheet [data-cheeky]'); const s2 = await p.evaluate(() => ({ on: TOPS_S4CHEEKY.on(), saved: save.s4cheeky.on, txt: document.querySelector('#rbMenuSheet [data-cheeky]').getAttribute('aria-label') || document.querySelector('#rbMenuSheet [data-cheeky]').textContent })); if (s2.on || s2.saved !== false || !/Off/.test(s2.txt)) fail.push('D the switch should turn it off and keep it ' + JSON.stringify(s2)); }
     if (p._pe.length) fail.push('C/D page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // E
-  { const { ctx, p } = await open(false); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
+  { const { ctx, p } = await open(false, '&heli=1'); await seat(p, 3); await match(p); await until(p, () => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('lk-match'), 90000); await p.waitForTimeout(1000);
     await fire(p, 0); await until(p, () => !!document.querySelector('#s4Heli.on'), 3000); out.E = await p.evaluate(() => { const e = document.getElementById('s4Heli'); return e ? { sb: !!e.querySelector('.fig.sb .hero'), tape: (e.querySelector('.tape2') || {}).textContent || '', fl: !!e.querySelector('.rotor .bl'), big: Math.round(((e.querySelector('.rx .nan svg') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width / e.getBoundingClientRect().width) * 100), ti: (e.querySelector('.cr .ti') || {}).textContent || '' } : null; });
     if (!out.E || !out.E.sb || !/censored/i.test(out.E.tape) || !out.E.fl || out.E.big < 18 || !/the helicopter/i.test(out.E.ti)) fail.push('E art missing: the stand-in Helicopter (rotor behind the bar, nan big, THE HELICOPTER caption) ' + JSON.stringify(out.E));
     await p.waitForTimeout(2600);
