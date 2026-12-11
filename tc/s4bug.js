@@ -123,7 +123,7 @@
     const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
     if (!rtOn) hudRt = false;
     const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
-    const ttl = (money() || pair || innerWidth <= 370) ? '' : esc(nm.comp) + ' · ';
+    const ttl = (money() || pair || innerWidth <= 430) ? '' : esc(nm.comp) + ' · ';
     const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
     return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
   }
