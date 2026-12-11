@@ -26,8 +26,8 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
         const win = document.getElementById('paWin'); o.winBg = getComputedStyle(win).backgroundColor; o.winShown = getComputedStyle(win).display !== 'none';
         window.__shot = 1; return o; });
       if (shotDir) await p.screenshot({ path: path.join(shotDir, `ring-${tag0}-${mode}-pulling.png`) });
-      const o2 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); document.getElementById('pullArea').classList.add('inwin'); await w(450); /* the frame loop owns S.inWin, so the window state is shown by its class */ const lab = document.getElementById('paLabel'), hint = document.querySelector('.pa-ringhint');
-        const r = { label: lab.textContent, color: getComputedStyle(lab).color, hintOp: hint ? +getComputedStyle(hint).opacity : -1 }; document.getElementById('pullArea').classList.remove('inwin'); S.inWin = false; S.pulling = false; S.pull = 0; S.pullSrc = null; return r; });
+      const o2 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); Object.defineProperty(S, 'inWin', { get: () => true, set() {}, configurable: true }); feelPadTick(performance.now()); await w(450); /* the frame loop writes S.inWin every frame, so pin it for the read */ const lab = document.getElementById('paLabel'), hint = document.querySelector('.pa-ringhint');
+        const r = { label: lab.textContent, color: getComputedStyle(lab).color, hintOp: hint ? +getComputedStyle(hint).opacity : -1 }; delete S.inWin; S.inWin = false; S.pulling = false; S.pull = 0; S.pullSrc = null; return r; });
       console.log(tag, JSON.stringify(o), JSON.stringify(o2));
       if (mode === 'off') { if (o.flag || o.hasEl || o.hasCss) f.push(`${tag}: ?ring=0 left traces ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`); if (o.label !== 'Release when the ring turns green') f.push(`${tag}: ?ring=0 label ${o.label}`); if (lime(o2.color)) f.push(`${tag}: ?ring=0 in-window label is lime ${o2.color}`); if (lime(o.winBg)) f.push(`${tag}: ?ring=0 window is lime`); }
       else {
