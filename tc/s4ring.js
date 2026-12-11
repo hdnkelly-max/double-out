@@ -23,7 +23,7 @@
   if (!ENABLED || !root.document) return;
   const doc = root.document;
   const css = '.pa-ringhint{display:none}'
-    + 'body.lk-match .pa-ringhint{display:block;position:absolute;left:18px;right:18px;bottom:62px;z-index:2;text-align:center;font:700 11px/1.3 Manrope,sans-serif;letter-spacing:.06em;text-transform:none;color:#c6f36b;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;pointer-events:none}'
+    + 'body.lk-match .pa-ringhint{display:block;position:absolute;left:18px;right:18px;top:34px;z-index:2;text-align:center;font:700 11px/1.3 Manrope,sans-serif;letter-spacing:.06em;text-transform:none;color:#c6f36b;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;pointer-events:none}'
     + 'body.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1}'
     + '.pa.haswin .pa-track .pa-win{background:#c6f36b;box-shadow:0 0 6px rgba(198,243,107,.75);min-width:3px;top:-2px;bottom:-2px;border-radius:1px}'
     + '.pa.haswin .pa-track .pa-tick{background:#c6f36b}'
@@ -34,7 +34,7 @@
     const h = doc.createElement('div'); h.className = 'pa-ringhint'; h.setAttribute('aria-hidden', 'true'); h.textContent = HINT; pa.appendChild(h);
     let last = '';
     const sync = () => { const cl = pa.className; if (cl === last) return; last = cl; if (!/\bpulling\b/.test(cl)) return;
-      let n = 99; try { n = (root.save && root.save.totThrows) | 0; } catch (e) {} doc.body.classList.toggle('ring-hint', n < HINT_DARTS); };
+      let n = 99; try { n = (typeof save !== 'undefined' && save) ? (save.totThrows | 0) : 99; } catch (e) {} doc.body.classList.toggle('ring-hint', n < HINT_DARTS); };
     new root.MutationObserver(sync).observe(pa, { attributes: true, attributeFilter: ['class'] }); sync(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window !== 'undefined' ? window : globalThis);

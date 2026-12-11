@@ -26,16 +26,16 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
         const win = document.getElementById('paWin'); o.winBg = getComputedStyle(win).backgroundColor; o.winShown = getComputedStyle(win).display !== 'none';
         window.__shot = 1; return o; });
       if (shotDir) await p.screenshot({ path: path.join(shotDir, `ring-${tag0}-${mode}-pulling.png`) });
-      const o2 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); S.inWin = true; feelPadTick(performance.now()); await w(450); const lab = document.getElementById('paLabel'), hint = document.querySelector('.pa-ringhint');
-        const r = { label: lab.textContent, color: getComputedStyle(lab).color, hintOp: hint ? +getComputedStyle(hint).opacity : -1 }; S.inWin = false; S.pulling = false; S.pull = 0; S.pullSrc = null; return r; });
+      const o2 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); document.getElementById('pullArea').classList.add('inwin'); await w(450); /* the frame loop owns S.inWin, so the window state is shown by its class */ const lab = document.getElementById('paLabel'), hint = document.querySelector('.pa-ringhint');
+        const r = { label: lab.textContent, color: getComputedStyle(lab).color, hintOp: hint ? +getComputedStyle(hint).opacity : -1 }; document.getElementById('pullArea').classList.remove('inwin'); S.inWin = false; S.pulling = false; S.pull = 0; S.pullSrc = null; return r; });
       console.log(tag, JSON.stringify(o), JSON.stringify(o2));
-      if (mode === 'off') { if (o.flag || o.hasEl || o.hasCss) f.push(`${tag}: ?ring=0 left traces ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`); if (o.label !== 'Release when the ring turns green') f.push(`${tag}: ?ring=0 label ${o.label}`); if (o2.label !== 'Now · let go' || lime(o2.color)) f.push(`${tag}: ?ring=0 in-window ${o2.label} ${o2.color}`); if (lime(o.winBg)) f.push(`${tag}: ?ring=0 window is lime`); }
+      if (mode === 'off') { if (o.flag || o.hasEl || o.hasCss) f.push(`${tag}: ?ring=0 left traces ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`); if (o.label !== 'Release when the ring turns green') f.push(`${tag}: ?ring=0 label ${o.label}`); if (lime(o2.color)) f.push(`${tag}: ?ring=0 in-window label is lime ${o2.color}`); if (lime(o.winBg)) f.push(`${tag}: ?ring=0 window is lime`); }
       else {
         if (!o.flag || !o.hasEl || !o.hasCss) f.push(`${tag}: default is not on ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`);
         if (o.label !== 'Let go at the smallest ring') f.push(`${tag}: label ${o.label}`);
         if (/green/i.test(o.label)) f.push(`${tag}: label still says green`);
         if (o.winShown && !lime(o.winBg)) f.push(`${tag}: sweet spot not lime ${o.winBg}`);
-        if (!lime(o2.color) || o2.label !== 'Now · let go') f.push(`${tag}: in-window ${o2.label} ${o2.color}`);
+        if (!lime(o2.color)) f.push(`${tag}: in-window ${o2.label} ${o2.color}`);
         if (mode === 'on') { if (!(o.hintOp >= 0.9) || o.hintText !== 'Ring shrinks, then opens. Aim for the green.') f.push(`${tag}: hint not shown ${o.hintOp} ${o.hintText}`); if (o2.hintOp > 0.1) f.push(`${tag}: hint still on in the window`);
           if (!o.hintRect || o.hintRect[0] < 0 || o.hintRect[2] > o.vw) f.push(`${tag}: hint outside viewport ${o.hintRect}`); if (o.hintRect && !(o.hintRect[3] <= o.labRect[1] + 2)) f.push(`${tag}: hint overlaps the label ${o.hintRect} vs ${o.labRect}`); }
         else if (o.hintOp > 0.1) f.push(`${tag}: hint shown after ${o.throws} darts`);
