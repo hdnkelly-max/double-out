@@ -4379,7 +4379,7 @@ function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=t
  const me=S.p[S.cur];const opp=me.ai||S.mateTurn;
  if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
- else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
+ else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':(window.TOPS_RING&&TOPS_RING.enabled?TOPS_RING.pullLabel(save.totThrows|0):'Release when the ring turns green'));PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
  else if(window.TOPS_PADTRUTH&&padTruthTick(now)){}
  else if(S.busy){const gr=!S.lastTiming&&window.TOPS_S4FLAG&&window.TOPS_PADQ!==0&&!PADQ.q;let hold=false;if(window.TOPS_PADWARM&&gr){if(!padBusyT)padBusyT=now;hold=now-padBusyT<150;}else padBusyT=0;if(!hold)feelPadSet('off',S.lastTiming?S.lastTiming:(window.TOPS_S4FLAG&&window.TOPS_PADQ!==0?(PADQ.q?'Keep holding…':'Getting ready…'):'Hold to pull'));}
  else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Drag board to aim · Hold here to throw':'Hold here to throw');}
