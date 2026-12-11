@@ -84,7 +84,9 @@ const s4fd=fs.existsSync('tc/s4feed.js')?`<script>${fs.readFileSync('tc/s4feed.j
 const s4ui=fs.existsSync('tc/s4ui.js')?`<script>${fs.readFileSync('tc/s4ui.js','utf8')}</script>\n`:'';
 const s4pl=fs.existsSync('tc/s4play.css')?`<style>${fs.readFileSync('tc/s4play.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4play.js','utf8')}</script>\n`:'';
 const s4obj=fs.existsSync('tc/s4objective.js')?`<script>${fs.readFileSync('tc/s4objective.js','utf8')}</script>\n`:'';   /* S4 career objective line on the debrief (Builder), ?objective=1 only */
-const s4bg=s4bg0+s4pk+s4c2+s4lp+s4fd+s4mom+s4ui+s4pl+s4obj;
+/* S4 loop fix (Experience/Engine, backlog 8 and 47): ?loop=1 only (LOOP_DEFAULT_ON in the file is the release switch) */
+const s4lf=fs.existsSync('tc/s4loopfix.js')?`<style>${fs.readFileSync('tc/s4loopfix.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4loopfix.js','utf8')}</script>\n`:'';
+const s4bg=s4bg0+s4pk+s4c2+s4lp+s4fd+s4mom+s4ui+s4pl+s4obj+s4lf;
 const s4hb=fs.existsSync('rb/s4hub.js')?`<style>${fs.readFileSync('rb/s4hub.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4hub.js','utf8')}</script>\n`:'';
 /* S4 Palace season screen (Career; Experience wip/s4/palace-season): after the hub, behind ?s4=1 */
 const s4pal=fs.existsSync('rb/s4palace.js')?`<style>${fs.readFileSync('rb/s4palace.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4palace.js','utf8')}</script>\n`:'';
