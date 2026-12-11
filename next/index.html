@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1796953846765";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796970656104";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -14016,7 +14016,7 @@ function feelPadTick(now){if(!PA)return;if(!S||S.done){if(!PA.hidden)PA.hidden=t
  const me=S.p[S.cur];const opp=me.ai||S.mateTurn;
  if(opp)feelPadSet('opp',S.mateTurn&&me.mate?'Partner throwing':'Opponent throwing');
  else if(S.breathe)feelPadSet('breathe','Breathe…');
- else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':'Release when the ring turns green');PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
+ else if(S.pulling){feelPadWindow();const iw=!!S.inWin&&!S.over;if(iw&&!S.padWinBuzz){S.padWinBuzz=1;try{LOOK.vib(12);}catch(e){}}if(!iw)S.padWinBuzz=0;PA.classList.toggle('inwin',iw);feelPadSet(S.over?'late':'pulling',S.over?'Late · let go now':iw?'Now · let go':(window.TOPS_RING&&TOPS_RING.enabled?TOPS_RING.pullLabel(save.totThrows|0):'Release when the ring turns green'));PAM.style.left=(Math.max(0,S.pull)/1.3*100)+'%';}
  else if(window.TOPS_PADTRUTH&&padTruthTick(now)){}
  else if(S.busy){const gr=!S.lastTiming&&window.TOPS_S4FLAG&&window.TOPS_PADQ!==0&&!PADQ.q;let hold=false;if(window.TOPS_PADWARM&&gr){if(!padBusyT)padBusyT=now;hold=now-padBusyT<150;}else padBusyT=0;if(!hold)feelPadSet('off',S.lastTiming?S.lastTiming:(window.TOPS_S4FLAG&&window.TOPS_PADQ!==0?(PADQ.q?'Keep holding…':'Getting ready…'):'Hold to pull'));}
  else{feelPadWindow();document.body.classList.toggle('lk-tut',(save.totThrows||0)<30);feelPadSet('ready',(save.totThrows||0)<30?'Drag board to aim · Hold here to throw':'Hold here to throw');}
@@ -16023,7 +16023,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.75';
+window.TOPS_VER='6.76';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19094,7 +19094,341 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
   root.TOPS_PACE = API;
   if (root.TOPS_CIRCUIT && install(root.TOPS_CIRCUIT)) { if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui); }
 })(typeof window !== 'undefined' ? window : this);
+</script>
+<script>/* S4 NOTICE QUEUE (backlog 60, reward queue discipline). DEFAULT OFF (staged until a real-iPhone check), ?queue=1 turns it on (remembered for the tab; ?queue=0 turns it off again).
+   Off = src: the module installs nothing (no observer, no timer).
+   The result chain already runs money, NEW BEST, RIVAL BEATEN and the level card one after another (each waits for the one before). What was not in a
+   queue: the corner notices that fire at the same moment as those and as each other. A trophy ("Title won"), an achievement or tier toast, a 100+ visit
+   toast and a sponsor note each have their own host and timer, so after a match two of them could show together, and any of them could draw on top of the
+   level card, a sponsor parcel, a promotion sheet, a message chat or the "keep your career safe" card.
+   This module is one lane for those notices: ONE on screen at a time, a short gap (350 ms) after each, and while a full-screen moment is up they wait
+   behind it. Nothing is dropped: a held notice is shown, in the order it arrived, once the lane and the screen are clear (a safety cap of 45 s per notice
+   so a stuck overlay can never hide one for good). Notices never block a tap, so nothing here delays the player getting back to the hub.
+   Presentation order only: it moves DOM nodes that other code has already drawn. It reads no save and writes none; money, XP, trophies and rewards are untouched.
+   A held notice is re-drawn from a copy of its markup, so its own fade timers can't cut the second showing short.
+   Not touched: the level card, prize count-up, NEW BEST and RIVAL BEATEN (already chained), and the ?rwdir=1 reward director (when that is on, this stays out of its way). */
+(function (root) {
+  'use strict';
+  const QUEUE_DEFAULT_ON = false;   // <<< the one line a release flips. ?queue=1 / ?queue=0 in the page still override it for a test
+  const GAP = 350, MAXHOLD = 45000, TICK = 120;
+  // kind -> how long it stays (ms) and how long it fades after
+  const KINDS = { ach: { life: 2800, fade: 400, cls: 'ach-t' }, tt: { life: 1500, fade: 220, cls: 's4tt' }, note: { life: 4200, fade: 0, cls: 's4sp-note' } };
+  const kindOf = n => n && n.classList ? (n.classList.contains('ach-t') ? 'ach' : n.classList.contains('s4tt') ? 'tt' : n.classList.contains('s4sp-note') ? 'note' : null) : null;
+
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('queue'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_queue', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_queue'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return QUEUE_DEFAULT_ON; };
+  const rwdirOn = () => { try { return new URLSearchParams(root.location.search).get('rwdir') === '1'; } catch (e) { return false; } };
+  if (typeof document === 'undefined' || !readFlag() || rwdirOn()) { root.TOPS_QUEUE = { on: false }; return; }
+
+  const now = () => (root.performance && performance.now) ? performance.now() : Date.now();
+  const $ = id => document.getElementById(id);
+  const vis = e => !!(e && e.getClientRects && e.getClientRects().length);
+  // a full-screen moment is up: notices wait behind it
+  const majorUp = () => {
+    try {
+      if (['s4Lvl', 's4spParcel', 's4spSheet', 's4spReveal', 's4Keep'].some(i => $(i))) return true;
+      if (vis(document.querySelector('.s5promo')) || vis(document.querySelector('.s4m-maj'))) return true;
+      const m = $('msg'); if (m && !m.hidden) return true;
+      if (root.TOPS_S4CASH && TOPS_S4CASH.active()) return true;
+      if (root.TOPS_S4BEST && TOPS_S4BEST.active()) return true;
+      if (root.TOPS_S4RIVAL && TOPS_S4RIVAL.active()) return true;
+    } catch (e) {}
+    return false;
+  };
+  const q = [];   // held notices: { k, n, parent, t0 }
+  let cur = null, iv = null, passed = 0, held = 0;   // cur: { n, end } the notice the lane is showing
+  const laneBusy = () => !!(cur && cur.n.isConnected && now() < cur.end + GAP);
+  const hostFor = (k, p) => {
+    if (p && p.isConnected) return p;
+    if (k === 'note') return document.body;
+    const id = k === 'ach' ? 'achToasts' : 's4Toasts'; let h = $(id);
+    if (!h) { h = document.createElement('div'); h.id = id; if (k === 'ach') h.className = 'ach-toasts'; else { h.setAttribute('aria-live', 'polite'); h.style.pointerEvents = 'none'; } document.body.appendChild(h); }
+    return h;
+  };
+  function show(item) {
+    const K = KINDS[item.k], c = item.n.cloneNode(true); c.classList.remove('out'); c.dataset.qd = '1';
+    hostFor(item.k, item.parent).appendChild(c);
+    cur = { n: c, end: now() + K.life + K.fade }; passed++;
+    if (item.k === 'ach' || item.k === 'tt') setTimeout(() => { c.classList.add('out'); setTimeout(() => c.remove(), K.fade); }, K.life); else setTimeout(() => c.remove(), K.life);
+  }
+  function tick() {
+    if (!q.length) { clearInterval(iv); iv = null; return; }
+    if (laneBusy()) return;
+    const it = q[0]; if (majorUp() && now() - it.t0 < MAXHOLD) return;
+    q.shift(); show(it);
+  }
+  function hold(n, k) { const p = n.parentNode; n.remove(); q.push({ k, n, parent: p, t0: now() }); held++; if (!iv) iv = setInterval(tick, TICK); }
+  function seen(n) {
+    const k = kindOf(n); if (!k || !n.isConnected || n.dataset.qd) return;
+    if (k === 'ach' && root.TOPS_MOM && /title won/i.test(n.textContent || '')) return;   /* the moments module turns this toast into its own trophy moment: leave it to that */
+    if (q.length || laneBusy() || majorUp()) { hold(n, k); return; }
+    cur = { n, end: now() + KINDS[k].life + KINDS[k].fade }; passed++;
+  }
+  const start = () => {
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) seen(n); }))).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  root.TOPS_QUEUE = { on: true, GAP, pending: () => q.length, stats: () => ({ passed, held, pending: q.length }), majorUp, kindOf };
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>/* S4 RING (backlog 14, timing ring comprehension). DEFAULT ON, kill switch ?ring=0 (sticks for the tab like ?pace=0). Presentation only:
+   no throw timing, no scoring, no release-to-result logic is touched. Off = src: no style, no element, no observer, and the pad says what it said.
+   What was unclear (first match, audit of the pull pad):
+   1. While you hold, the pad said "Release when the ring turns green". The ring on the board is cream and only flashes lime for a moment in the
+      perfect window, and only on Rookie and Club offline. On other levels it never turns green, so the line sent a new player looking for a colour.
+      Now it says "Let go at the smallest ring": true at every level, and it is the whole rule (the ring shrinks, then opens again).
+   2. The pad line turns lime inside the release window ("Now · let go"), the same lime as the ring's own flash. (The timing bar is hidden since
+      the v3 release cue: the ring is the cue, so nothing about the bar is touched.)
+   3. First 2 darts ever (save.totThrows < 2): one extra line while the pull builds, "Release at the smallest ring. Red means late.", gone when
+      the window opens, the dart is let go, or the pad is anything but pulling. After that dart the hint never shows again. It says nothing about
+      colour for the good release, because the lime flash is Rookie and Club only; red (late) is true at every level.
+   Own file: this one, plus one call in game4.js feelPadTick for the pull line (TOPS_RING.pullLabel). */
+(function (root) {
+  'use strict';
+  const RING_DEFAULT_ON = true;   // <<< ?ring=1 / ?ring=0 override it for a test
+  const HINT_DARTS = 2;           // the hint shows while save.totThrows is under this
+  const LABEL = 'Let go at the smallest ring';
+  const HINT = 'Release at the smallest ring. Red means late.';
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('ring'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_ring', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_ring'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return RING_DEFAULT_ON; };
+  const ENABLED = readFlag();
+  const api = { enabled: ENABLED, LABEL, HINT, HINT_DARTS, pullLabel: n => LABEL, hintFor: n => (n | 0) < HINT_DARTS ? HINT : '' };
+  root.TOPS_RING = api;
+  if (!ENABLED || !root.document) return;
+  const doc = root.document;
+  const css = '.pa-ringhint{display:none}'
+    + 'body.lk-match .pa-ringhint{display:block;position:absolute;left:18px;right:18px;top:34px;z-index:2;text-align:center;font:700 11px/1.3 Manrope,sans-serif;letter-spacing:.06em;text-transform:none;color:#c6f36b;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;pointer-events:none}'
+    + 'body.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1}'
+    + 'body .pa.inwin #paLabel{color:#c6f36b!important}';
+  function boot() {
+    const pa = doc.getElementById('pullArea'); if (!pa || pa.querySelector('.pa-ringhint')) return;
+    const st = doc.createElement('style'); st.id = 'ring-css'; st.textContent = css; doc.head.appendChild(st);
+    const h = doc.createElement('div'); h.className = 'pa-ringhint'; h.setAttribute('aria-hidden', 'true'); h.textContent = HINT; pa.appendChild(h);
+    let last = '';
+    const sync = () => { const cl = pa.className; if (cl === last) return; last = cl; if (!/\bpulling\b/.test(cl)) return;
+      let n = 99; try { n = (typeof save !== 'undefined' && save) ? (save.totThrows | 0) : 99; } catch (e) {} doc.body.classList.toggle('ring-hint', n < HINT_DARTS); };
+    new root.MutationObserver(sync).observe(pa, { attributes: true, attributeFilter: ['class'] }); sync(); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* S4 DECIDER (backlog 42, wk-decider): the last leg of a match looks like the last leg. DEFAULT ON, ?decider=0 turns it off (kept in the session).
+   Presentation only. It reads the match (S) and never writes to it: no scoring, turn order, throw logic, timers on the game or save field is touched.
+   Deciding = two sides, a match of more than one leg, and both sides one leg from winning (1-1 in a best of 3, 2-2 in a best of 5 ...).
+   In sets, both sides on toWin-1 sets and legs-1 legs. Not in practice, drills, bull-off, or 3+ player games.
+   1 A gold rim on the scoreboard (the S4 board in its shadow root, or the classic one) and a gold "Decider" tag in the middle cell, from the moment the leg is set up (behind the leg card) to the end of the match.
+   2 A banner, DECIDING LEG / Next leg wins the match, that slides in over the board at the first turn of the leg, holds 1.6 s and leaves.
+     It never takes a tap (pointer-events none), never holds the game (no busy flag, no delay) and is the same whoever starts. Reduced motion: a plain fade.
+   Off = src: the module installs nothing, no wrapper, no style, no node. */
+(function (root) {
+  'use strict';
+  const DECIDER_DEFAULT_ON = true;   // <<< the one line a release flips. ?decider=1 / ?decider=0 in the page still override it
+  const HOLD_MS = 1600;
+
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('decider'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_decider', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_decider'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return DECIDER_DEFAULT_ON; };
+
+  // pure: is this match state in its deciding leg? s = the game's S (read only)
+  function deciding(s) {
+    try {
+      if (!s || s.done || s.practice || s.drill || s.bull || !s.p || s.p.length !== 2) return false;
+      const z = s.s4 && s.s4.sets;
+      if (z) return z.won.every(x => x === z.toWin - 1) && s.p.every(p => p.legs === z.legs - 1) && (z.toWin > 1 || z.legs > 1);
+      const need = Math.ceil((s.bestOf || 1) / 2);
+      return need >= 2 && s.p.every(p => (p.legs | 0) === need - 1);
+    } catch (e) { return false; } }
+
+  const CSS = 'body.dcd-on .sb{box-shadow:0 -2px 16px rgba(242,193,78,.32),0 -10px 28px rgba(0,0,0,.4)!important}'
+    + 'body.dcd-on .sb::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--tk-gold,#F2C14E);border-bottom:0;pointer-events:none;z-index:6;box-sizing:border-box}'
+    + 'body.dcd-on #sbMid small{font-size:0!important;line-height:0!important;letter-spacing:0!important}'
+    + 'body.dcd-on #sbMid small::after{content:"Decider";font:800 10px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tk-gold,#F2C14E)}'
+    + 'body.dcd-on #sbMid b{color:var(--tk-gold,#F2C14E)!important}'
+    + '.dcd-ban{position:fixed;left:50%;bottom:calc(var(--lk-sb,128px) + var(--lk-pull,0px) + 14px);transform:translate(-50%,0);z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 22px 8px;border-radius:12px;'
+    + 'background:linear-gradient(180deg,rgba(34,28,12,.94),rgba(16,14,8,.94));border:1.5px solid var(--tk-gold,#F2C14E);box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px rgba(242,193,78,.28);white-space:nowrap;max-width:92vw;box-sizing:border-box;animation:dcdIn .22s cubic-bezier(.2,.9,.3,1) both}'
+    + '.dcd-ban b{font:800 26px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tk-gold,#F2C14E)}'
+    + '.dcd-ban small{font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#e9e2cc}'
+    + '.dcd-ban.out{animation:dcdOut .3s ease-in both}'
+    + '@keyframes dcdIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
+    + '@keyframes dcdOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-6px)}}'
+    + '@media (max-height:680px){.dcd-ban{padding:6px 18px 6px}.dcd-ban b{font-size:22px}.dcd-ban small{font-size:11px}}'
+    + '@media (prefers-reduced-motion:reduce){.dcd-ban,.dcd-ban.out{animation:none}.dcd-ban.out{opacity:0;transition:opacity .2s}}';
+
+  let ENABLED = false, last = null, timer = 0, styled = false;
+  const on = () => ENABLED;
+  const sNow = () => { try { return typeof S !== 'undefined' ? S : null; } catch (e) { return null; } };
+  const legSum = s => s.p.reduce((a, p) => a + (p.legs | 0), 0) + (s.s4 && s.s4.sets ? s.s4.sets.won[0] + s.s4.sets.won[1] : 0);
+
+  function clearBanner() { if (timer) { clearTimeout(timer); timer = 0; } const o = document.getElementById('decBanner'); if (o) o.remove(); }
+  // sit just above whichever scoreboard is on screen: the S4 board (inside #s4Boards' shadow root) or the classic .sb
+  function panel() { const h = document.getElementById('s4Boards'), q = h && !h.hidden && h.shadowRoot && h.shadowRoot.querySelector('.pan,.cpt'); return q || document.querySelector('.sb'); }
+  function place(el) { try { const q = panel(), r = q && q.getBoundingClientRect(); if (r && r.height > 0 && r.top > 0) el.style.bottom = Math.round(root.innerHeight - r.top + 10) + 'px'; } catch (e) {} }
+  // the S4 board lives in a shadow root: its rim and tag come from a style in that root, switched by data-dcd on the host
+  const SHADOW = ':host([data-dcd]) .pan,:host([data-dcd]) .cpt{border-color:var(--gold,#f2c14e)!important;box-shadow:0 0 0 1px var(--gold,#f2c14e),0 0 20px rgba(242,193,78,.34)}'
+    + ':host([data-dcd]) .mid .big{color:var(--gold,#f2c14e)}'
+    + ':host([data-dcd]) .mid>small:first-child{font-size:0}:host([data-dcd]) .mid>small:first-child::after{content:"Decider";font:800 10px/1 \'Barlow Condensed\',Inter,system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold,#f2c14e)}';
+  function shadowTag(on) { try { const h = document.getElementById('s4Boards'); if (!h) return; h.toggleAttribute('data-dcd', on); const sr = h.shadowRoot; if (sr && !sr.getElementById('dcdShadow')) { const st = document.createElement('style'); st.id = 'dcdShadow'; st.textContent = SHADOW; sr.appendChild(st); } } catch (e) {} }
+  function banner() {
+    clearBanner(); const el = document.createElement('div'); el.id = 'decBanner'; el.className = 'dcd-ban'; el.setAttribute('role', 'status');
+    el.innerHTML = '<b>Deciding leg</b><small>Next leg wins the match</small>'; document.body.appendChild(el);
+    place(el); [140, 500, 1000].forEach(ms => setTimeout(() => { if (el.isConnected) place(el); }, ms));   // the board redraws for the first turn: measure again
+    timer = setTimeout(() => { el.classList.add('out'); timer = setTimeout(() => { el.remove(); timer = 0; }, 320); }, HOLD_MS); }
+  function css() { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'decStyle'; st.textContent = CSS; document.head.appendChild(st); }
+
+  // rim: follows the state. banner: once per leg, at the leg's first turn.
+  function sync(turn) {
+    const s = sNow(), d = deciding(s); document.body.classList.toggle('dcd-on', d); shadowTag(d);
+    if (!d) { if (!s || s.done) clearBanner(); if (s && !s.done) last = null; return; }
+    if (!turn) return; const k = { s, n: legSum(s) };
+    if (last && last.s === k.s && last.n === k.n) return; last = k; banner(); }
+
+  function install(force) {
+    ENABLED = force == null ? readFlag() : !!force; if (!ENABLED || typeof document === 'undefined') return false;
+    if (typeof startTurn !== 'function' || typeof endLeg !== 'function' || typeof endMatch !== 'function') return false;
+    css();
+    const _st = startTurn, _el = endLeg, _em = endMatch;
+    startTurn = function () { const r = _st.apply(this, arguments); if (ENABLED) { try { sync(true); } catch (e) {} } return r; };
+    endLeg = function () { const r = _el.apply(this, arguments); if (ENABLED) { try { sync(false); } catch (e) {} } return r; };
+    endMatch = function () { const r = _em.apply(this, arguments); try { document.body.classList.remove('dcd-on'); shadowTag(false); last = null; clearBanner(); } catch (e) {} return r; };
+    return true; }
+
+  const API = { DECIDER_DEFAULT_ON, HOLD_MS, deciding, install, on, setOn: v => { ENABLED = !!v; if (!ENABLED) { try { document.body.classList.remove('dcd-on'); shadowTag(false); clearBanner(); } catch (e) {} } return ENABLED; } };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_DECIDER = API;
+  install();
+})(typeof window !== 'undefined' ? window : this);
 </script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+<script>/* TOPS bust feedback and missed match dart beat (Engine, 11 Dec; backlog 37 and 38; DEFAULT ON, kill switch ?bust=0; ?bust=1 forces on).
+   Bust (37): the game's red BUST callout is replaced by one short cue in the same spot: a red cross, BUST, one line saying why
+   (over the score, would leave 1, not a double) and the score you are back on; the dock score plays the game's own restore animation (lk-restore); the game's 0.45 s bust band is replaced by the cue. 1.2 s, no tap, never blocks a throw.
+   Missed match dart (38): a dart at a winning double (your legs one short of the match, score a one-dart finish) that neither wins nor busts gets a
+   crowd groan from the game's own audio (sfxSwell, same shape the old groan had) and a small pill below the callout spot, 1.0 s. No timer in the game flow, so the next visit
+   is never delayed.
+   Rules: looks and sound only. No scoring rule, throw code, turn order or save is touched. Reuses the game's bust tone, caller line and groan as they are.
+   One fixed element, pointer-events:none. If another overlay is up the beat is skipped and a bust falls back to the game's own callout.
+   Every wrapper is try/catch; flag off adds no element, no style and no wrapper. */
+(function () {
+  'use strict';
+  if (window.TOPS_BUST_LOADED) return;
+  const BUST_DEFAULT_ON = true;   // <<< the one line a release flips. ?bust=1 / ?bust=0 in the page still override it (kill switch ?bust=0)
+  const bustOn = () => { try { const q = new URLSearchParams(location.search).get('bust'); if (q === '1' || q === '0') { try { sessionStorage.setItem('tops_bust', q); } catch (e) {} return q === '1'; }
+    const s = sessionStorage.getItem('tops_bust'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return BUST_DEFAULT_ON; };
+  if (!bustOn()) return;
+  window.TOPS_BUST_LOADED = true;
+  const BUST_MS = 1200, MISS_MS = 1000, DBG = [];
+  const css = `#bustCue{position:fixed;left:0;width:var(--lk-bw,100vw);top:calc(var(--lk-hdr,40px) + var(--lk-bh,50vh)*.34);z-index:47;display:flex;justify-content:center;pointer-events:none;contain:layout style}
+#bustCue[hidden]{display:none}
+#bustCue .bc{display:flex;align-items:center;gap:12px;max-width:min(92vw,340px);padding:10px 16px 10px 12px;border-radius:14px;background:rgba(12,13,16,.9);border:1px solid rgba(255,107,97,.55);box-shadow:0 8px 28px rgba(0,0,0,.6);font-family:var(--display,inherit);color:#fff;animation:bcIn .14s ease-out both}
+#bustCue.out .bc{animation:bcOut .16s ease-in both}
+#bustCue .bi{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#ff6b61;display:flex;align-items:center;justify-content:center}
+#bustCue .bi svg{width:24px;height:24px;stroke:#fff;stroke-width:3.4;stroke-linecap:round;fill:none}
+#bustCue .bt{min-width:0}
+#bustCue .bh{display:block;font-weight:800;font-size:26px;letter-spacing:.06em;line-height:1;text-transform:uppercase;color:#ff6b61}
+#bustCue .bl{display:block;margin-top:4px;font-weight:600;font-size:14px;line-height:1.2;color:#e9e4d8}
+#bustCue .bk{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#bustCue .bk b{font-size:17px;letter-spacing:.02em;margin-left:4px}
+#bustCue.miss{top:calc(var(--lk-hdr,40px) + var(--lk-bh,50vh)*.34 + 70px)}
+#bustCue.miss .bc{border-color:rgba(233,228,216,.4);padding:8px 16px}
+#bustCue.miss .bh{font-size:20px;color:#e9e4d8}
+#bustCue.miss .bi{display:none}
+@keyframes bcIn{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes bcOut{0%{opacity:1}100%{opacity:0}}
+body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.out .bc{animation:none}}`;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const first = n => String(n || '').trim().split(/\s+/)[0] || 'He';
+  let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0;
+  function ensure() {
+    if (el) return el;
+    const st = document.createElement('style'); st.id = 'bustCueCss'; st.textContent = css; document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'bustCue'; el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el); return el;
+  }
+  /* any other overlay that sits in the board area: the cue never draws over it */
+  const OTHERS = '#intro.show,.s4max,.s4nine,#s4Toasts>*,#bsCut.on,#banter.show,.tc-sheet,.tc-poster,#s4Moment,.s4mom.show';
+  function vis(e) { try { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; } catch (x) { return false; } }
+  /* where the cue will sit (same box the game's .mid callout uses): only an overlay that actually reaches this box blocks it */
+  function spot(kind) {
+    const cs = getComputedStyle(document.documentElement), n = (v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return isFinite(x) ? x : d; };
+    const bw = n('--lk-bw', innerWidth), hdr = n('--lk-hdr', 40), bh = n('--lk-bh', innerHeight * .5), w = Math.min(bw * .92, 340), t = hdr + bh * .34 + (kind === 'miss' ? 70 : 0);
+    return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) };
+  }
+  function blocked(kind) {
+    try {
+      const z = spot(kind);
+      const hit = [...document.querySelectorAll(OTHERS)].find(e => { if (!vis(e)) return false; const kids = e.classList && e.classList.contains('s4max') ? [...e.children].filter(c => vis(c) && c.getBoundingClientRect().width < innerWidth * .98) : [e];
+        return kids.some(c => { const k = c.getBoundingClientRect(); return k.left < z.r && k.right > z.l && k.top < z.b && k.bottom > z.t; }); });
+      if (hit) DBG.push('blocked:' + (hit.id || hit.className)); return !!hit;
+    } catch (e) { return false; }
+  }
+  let lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
+  function show(kind, html) {
+    const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
+    shownAt = performance.now(); lastShow = shownAt; lastLife = null; e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
+    const ms = kind === 'miss' ? MISS_MS : BUST_MS;
+    tm2 = setTimeout(() => { e.classList.add('out'); }, ms - 160);
+    tm = setTimeout(() => { lastLife = performance.now() - shownAt; document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
+  }
+  function hide() { document.body.classList.remove('bustcue-on'); if (!el) return; if (!el.hidden && lastLife == null) lastLife = performance.now() - shownAt; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
+  const nice = l => l === 'BULL' ? 'Bull' : String(l);
+  /* why the visit ended: same sums as the game's own visitReceipt */
+  function why() {
+    const vs = S.visitStart, done = S.visit.filter(v => !v.bust).reduce((a, v) => a + v.v, 0), bv = S.visit.find(v => v.bust); if (!bv) return null;
+    const pre = vs - done, ns = pre - bv.v, l = nice(bv.label);
+    const line = ns < 0 ? `${l} is more than the ${pre} left` : ns === 1 ? `${l} would leave you on 1` : `${l} is not a double`;
+    return { line, back: vs, pre, ns };
+  }
+  const pulse = who => { try { const n = document.getElementById('score' + who); if (n) { n.classList.remove('lk-restore'); void n.offsetWidth; n.classList.add('lk-restore'); } } catch (e) {} };   /* the game's own restore animation on the dock score */
+  /* one guard for both beats: a plain two-player match only (no practice, drill, online, local multiplayer or teams) */
+  const plain = () => !(!S || S.bull || S.done || S.online || S.mp || S.practice || S.drill || S.teams || !S.p || S.p.length !== 2);
+  function bustCue() {
+    if (!plain()) { DBG.push('bust:state'); return false; }
+    const w = why(); if (!w || blocked()) return false;
+    try { const c = document.getElementById('callout'); if (c) c.className = 'callout'; } catch (e) {}   /* the game's own callout must not also show */
+    const me = S.p[S.cur], mine = !me.ai && !S.mateTurn, who = mine ? 'BACK TO' : first(me.disp || me.name) + ' BACK TO';
+    show('bust', `<span class="bi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="bt"><span class="bh">Bust</span><span class="bl">${esc(w.line)}</span><span class="bk">${esc(who)} <b>${w.back}</b></span></span>`);
+    pulse(S.cur); return true;
+  }
+  /* a one-dart finish at the current score: even 2 to 40, or the bull */
+  const winDbl = s => (s >= 2 && s <= 40 && s % 2 === 0) ? 'D' + s / 2 : s === 50 ? 'BULL' : null;
+  function snap() {
+    if (!plain()) { DBG.push('snap:state'); return null; }
+    const me = S.p[S.cur]; if (!me) return null; const need = Math.ceil(S.bestOf / 2); if (me.legs + 1 < need) return null;
+    if (S.din && !me.opened) return null;
+    const d = winDbl(me.score); if (!d) return null;
+    if (me.ai) { DBG.push('snap:ai'); return null; }   /* the computer's aim is not exposed, so its misses get no beat (its busts still get the cue) */
+    if (S.aimLabel !== d) { DBG.push('snap:aim ' + S.aimLabel + ' vs ' + d); return null; }
+    DBG.push('snap:ok'); return { me, cur: S.cur, legs: me.legs, turn: S.turnN };
+  }
+  function missBeat(p) {
+    if (!S || S.done || S.p[p.cur] !== p.me || p.me.legs !== p.legs) { DBG.push('miss:state'); return; }
+    const last = S.visit[S.visit.length - 1]; if (!last || last.bust) { DBG.push('miss:bust/none'); return; }   /* a bust has its own cue */
+    if (p.me.score === 0 || p.turn === lastMissTurn) { DBG.push('miss:won/dup'); return; }
+    if (blocked('miss')) return;
+    lastMissTurn = p.turn;
+    show('miss', '<span class="bt"><span class="bh">So close</span><span class="bl">Match dart missed</span></span>');
+    try { if (typeof AU !== 'undefined' && AU.ctx && typeof sfxSwell === 'function' && window.LOOK && LOOK.crowdLevel) sfxSwell(LOOK.crowdLevel() * .5, .9, 320, 1.2, .03); } catch (e) {}
+  }
+  /* the cue never outlives its moment: a bust cue stays its full 1.2 s across the next turn start, any other cue is gone at it; a new match, quit or leave, any screen change, and when the page is hidden */
+  /* startTurn: on phones quick mode starts the next turn 450 ms after a bust, so a bust cue younger than its full length stays (pointer-events:none, never blocks a throw) */
+  const goneT = f => function () { try { if (!(el && el.className.indexOf('bust') === 0 && performance.now() - shownAt < BUST_MS)) hide(); } catch (e) {} return f.apply(this, arguments); };
+  const gone = f => function () { try { hide(); } catch (e) {} return f.apply(this, arguments); };
+  try { if (typeof startTurn === 'function') { startTurn = goneT(startTurn); window.startTurn = startTurn; } } catch (e) {}
+  try { if (typeof beginMatch === 'function') { beginMatch = gone(beginMatch); window.beginMatch = beginMatch; } } catch (e) {}
+  try { if (typeof showScreen === 'function') { showScreen = gone(showScreen); window.showScreen = showScreen; } } catch (e) {}
+  try { const q = document.getElementById('btnQuit'); if (q) q.addEventListener('click', () => { try { hide(); } catch (e) {} }, true); } catch (e) {}
+  try { document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); }); } catch (e) {}
+  window.TOPS_BUST = { on: true, dbg: DBG, hide, snap: () => { try { return snap(); } catch (e) { return null; } }, why: () => { try { return why(); } catch (e) { return null; } }, ms: { bust: BUST_MS, miss: MISS_MS }, clock: () => ({ shownAt: lastShow, life: lastLife }) };
+  try {
+    const _f = window.flash || (typeof flash === 'function' ? flash : null);
+    if (_f) { const wf = function (txt, cls, sub) { try { if (txt === 'Bust' && bustCue()) return; } catch (e) {} return _f.apply(this, arguments); };
+      window.flash = wf; try { flash = wf; } catch (e) {} }
+  } catch (e) {}
+  try {
+    const _l = window.land || (typeof land === 'function' ? land : null);
+    if (_l) { const wl = function () { let p = null; try { p = snap(); } catch (e) {} const r = _l.apply(this, arguments); try { if (p) missBeat(p); } catch (e) {} return r; };
+      window.land = wl; try { land = wl; } catch (e) {} }
+  } catch (e) {}
+})();
+</script>
 <script>/* S4 FACES (Director, docs 99/100/102, branch dir-s4-faces). GENERATED by Director tools/s4faces/mkdata.py from
    s4/cast/facekit/recipes50.json (all 50 S4 cast, blind test 8.8) and s4/pros/pros_s4.json r5 (16 pros, 8.6).
    Behind the S4 test flag (?s4=1, kept in tops_s4): without it TOPS_FACEKIT is never set and every head builds as before.
@@ -31788,7 +32122,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.79)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
