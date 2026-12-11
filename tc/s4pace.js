@@ -67,13 +67,13 @@
 
   // ---- the result-screen line (both result screens: the S4 debrief and the classic earned panel) ----
   const CSS = '#s4deb .s4d-pz .s4d-pace{display:block;font:500 15px/1.3 var(--tk-font-body,system-ui,sans-serif);color:var(--tk-text-2,#c9ccd3);margin-top:6px;max-width:30ch}'
-    + '#s4deb .s4d-pz .s4d-pace b{color:var(--tk-green,#5fd08a);font-weight:600}.rx-net.pace{white-space:normal}';
+    + '#s4deb .s4d-pz .s4d-pace span{display:block;color:var(--tk-green,#5fd08a);font-weight:600;margin-top:2px}.rx-net.pace{white-space:normal}';
   function current() { try { const s = typeof S !== 'undefined' ? S : null, r = s && s.s3res; return r && r.done && r.pace ? r.pace : null; } catch (e) { return null; } }
   function bankNow() { try { const c = typeof career === 'function' ? career() : null; return c ? c.bank | 0 : 0; } catch (e) { return 0; } }
   function paint() {
     const p = current(); if (!p) return; const ln = lineFor(p, bankNow()); if (!ln) return;
     const pz = document.querySelector('#s4deb .s4d-pz');
-    if (pz && !pz.querySelector('.s4d-pace')) { const em = document.createElement('em'); em.className = 's4d-pace'; em.textContent = ln; if (p.extra > 0) { const b = document.createElement('b'); b.textContent = ' Includes ' + money(p.extra) + ' catch-up pay.'; em.appendChild(b); } pz.appendChild(em); }
+    if (pz && !pz.querySelector('.s4d-pace')) { const em = document.createElement('em'); em.className = 's4d-pace'; em.textContent = ln; if (p.extra > 0) { const b = document.createElement('span'); b.textContent = 'Includes ' + money(p.extra) + ' catch-up pay.'; em.appendChild(b); } pz.appendChild(em); }
     const n = document.getElementById('reNet');
     if (n && n._pace !== p && !n.closest('#resEarn[hidden]')) { n._pace = p; n.classList.add('pace'); n.hidden = false; n.textContent = ln + (p.extra > 0 ? ' Includes ' + money(p.extra) + ' catch-up pay.' : ''); } }
   function ui() {
