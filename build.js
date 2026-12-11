@@ -50,6 +50,7 @@ const s4rt=fs.existsSync('tc/s4rwtiers.js')?`<script>${fs.readFileSync('tc/s4rwt
 const s4rd=fs.existsSync('tc/s4rwdir.js')?`<script>${fs.readFileSync('tc/s4rwdir.js','utf8')}</script>\n`:'';
 const s4ob=fs.existsSync('tc/s4onboard.js')?`<script>${fs.readFileSync('tc/s4onboard.js','utf8')}</script>\n`:'';
 const s4sn=fs.existsSync('tc/s4savenudge.js')?`<script>${fs.readFileSync('tc/s4savenudge.js','utf8')}</script>\n`:'';
+const s4cast=fs.existsSync('tc/s4cast.js')?`<script>${fs.readFileSync('tc/s4cast.js','utf8')}</script>\n`:'';   /* S4 cast pins (default on, ?faces=0 off): a pinned, sex-matched Tripo model per opponent name; Tripo-only stand-in */
 const s4pc=fs.existsSync('tc/s4pace.js')?`<script>${fs.readFileSync('tc/s4pace.js','utf8')}</script>\n`:'';   /* S4 first-session reward pacing (?pace=1, off unless set): loser catch-up floor + net-of-entry result line */
 const s4q=fs.existsSync('tc/s4queue.js')?`<script>${fs.readFileSync('tc/s4queue.js','utf8')}</script>\n`:'';   /* S4 notice queue (backlog 60): one corner notice at a time, held behind full-screen moments. DEFAULT ON, ?queue=0 off */
 const s4rn=fs.existsSync('tc/s4ring.js')?`<script>${fs.readFileSync('tc/s4ring.js','utf8')}</script>\n`:'';   /* S4 timing ring comprehension (default on, ?ring=0 off): honest pull line, lime in the window, 2-dart hint */
@@ -161,7 +162,7 @@ const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4m
 const s4af=fs.existsSync('tc/s4audiofix.js')?`<script>${fs.readFileSync('tc/s4audiofix.js','utf8')}</script>\n`:'';
 /* HUD readability (backlog 72/41): ?hud=1 only; the stylesheet rides inside the script and is added to the page only with the flag, last so it wins ties */
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
-const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4pc+s4q+s4rn+s4dc+s4bu+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb+s4tk+s4fnd+s4af+s4hud;
+const page0=upd+head+envs+dg+body+(headHasLoader?'':s4lh)+g+c3+v3+v4+v41+v5+v51+v6+v7+v8+v9+v10+v11+v12+v13+v14+v15+s3c+s4pc+s4q+s4rn+s4dc+s4bu+s4fk+s4mst+s4h2+s4ib+s4cl+s4ob+s4sn+s4rt+s4ret+s4rd+s4f+s4h+tc+rb+s4hb+s4pal+s4liv+v16+s4l+s4+mu+wo+tn+s4bg+s4s1+s4s2+s4s3+s4s4+s4ftp+s4s5+s4fr+s4kp+s4sl+s4hs+s4out+s4p+s4fm+s4in+s4ph+s4bs+s4bp+s4lv+s4ca+s4be+s4mx+s4tt+s4rp+s4rv+s4rg+s4rc+s4mo+s4pm+s4ck+s4hw+s4hp+s4tr+s4tv+s4sp+s4ev+s4zb+s4tk+s4fnd+s4af+s4hud+s4cast;
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
 // load progress. After the loader, a tiny TOPS_LOAD.part('parse', f) goes in after the first </script> past every 10 % of THAT file (always top
 // level: the HTML parser ends a script at </script>), f = the real fraction at that point; weighted in TOPS_LOAD.part with the page parsed (8 %) and

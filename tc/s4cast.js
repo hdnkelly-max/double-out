@@ -1,0 +1,39 @@
+/* S4 CAST PINS (backlog: roster consistency, Director doc 28). DEFAULT ON, ?faces=0 off (restores the old name-hash mapping in trOppKey).
+   Presentation only: every opponent name has a pinned Tripo model, chosen by sex and spread so no tier shows the same face twice where the cast allows it.
+   Ratings, fixtures, money and saves are not touched. Unknown names fall back to the old hash in trOppKey, so a name this table has never seen keeps its face.
+   TO ADD A MODEL: add one line to MODELS (key + sex), add the key to TRK/TRH in game4.js, then change names in PIN to point at it.
+   Friends (DAVID, LEE, GENE) are never in PIN: trOppKey returns their own models first. The player's own model is never an opponent:
+   if a pin lands on it the next same-sex model fills the slot (stable per save, as the old rule).
+   Also: TOPS_CASTSTAND picks an already-loaded Tripo model to stand in while an opponent's own file loads, so no opponent is drawn as the toy figure. */
+(function (root) {
+  'use strict';
+  const DEFAULT_ON = true;
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('faces'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_faces', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_faces'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return DEFAULT_ON; };
+  const ON = readFlag();
+  // non-player cast and friends-only models are listed apart: friends (tdavid, tlee, tgene) and hayden are never opponents
+  const MODELS = [
+    { id: 'tmatt', sex: 'm' }, { id: 'tgraham', sex: 'm' }, { id: 'ttane', sex: 'm' }, { id: 'tdave', sex: 'm' }, { id: 'tgaz', sex: 'm' },
+    { id: 'ttama', sex: 'm' }, { id: 'tbigmal', sex: 'm' }, { id: 'tpete', sex: 'm' },
+    { id: 'taroha', sex: 'f' }, { id: 'tpriya', sex: 'f' }, { id: 'tshazza', sex: 'f' }
+  ];
+  const PIN = {'BIG MAL':'tbigmal','SHAZZA':'tshazza','DAVE HURRING':'tdave','PETE THE PLUMBER':'tpete','TAMA REWIRI':'ttama','KEV MARSH':'tmatt','LISA TANE':'taroha','SHANE BELL':'tgraham','TUKINA WEKO':'ttane','LANCE ODGERS':'tgaz','IAN MAKUCH':'tmatt','TERRY JOWETT':'tgraham','HAUPAI PUHA':'ttane','BEN ROBB':'tdave','KAYDEN MILNE':'tgaz','JONNY TATA':'ttama','RAYMOND SMITH':'tbigmal','CRAIG CALDWELL':'tpete','WARREN PARRY':'tmatt','SIMON WHITLOCK':'tgraham','RICKY EVANS':'ttane','JOE CULLEN':'tdave','DIRK VAN DUIJVENBODE':'tgaz','NATHAN ASPINALL':'ttama','LUKE LITTLER':'tbigmal','MICHAEL VAN GERWEN':'tpete','GERWYN PRICE':'tmatt','LUKE HUMPHRIES':'tgraham','GAZ TAPSELL':'tgaz','MERE HOHEPA':'tpriya','SIONE FIFITA':'ttane','OLD TREV':'ttama','PANIA WALTERS':'tpriya','BRETT NUKU':'tdave','CARL MADDOX':'tbigmal','NGAIRE POU':'tshazza','DION HARRIS':'tpete','TAINE KERR':'tdave','LOGAN PRICE':'ttama','MAIA TUHOE':'taroha','STU CRAWFORD':'tbigmal','JORDAN FALE':'tmatt','HONE RATA':'tgraham','BLAIR SIMMONS':'tpete','PITA LELEI':'tmatt','SCOTT MABEY':'tbigmal','RANGI MEIHANA':'ttane','JOSH TEDDY':'tgaz','CODY HARWOOD':'tgraham','KANE LISTER':'ttane','PAUL LIM':'tdave','LUCAS CAVANAGH':'tgaz','DAMON HETA':'ttama','KYLE ANDERSON':'ttane','COREY CADBY':'tpete','KOHA KOKIRI':'tmatt','RYAN SEARLE':'tgraham','JOSH ROCK':'tbigmal','ROSS SMITH':'tpete','DANNY NOPPERT':'tmatt','JONNY CLAYTON':'tdave','MARTIN SCHINDLER':'tgaz','CHRIS DOBEY':'ttama','GABRIEL CLEMENS':'tgraham','PETER WRIGHT':'ttane','GARY ANDERSON':'tdave','STEPHEN BUNTING':'tgaz','JACK SHEPPARD':'ttama','JAYMIE HILTON-JONES':'tbigmal','MARK CLEAVER':'tpete','DAVID BOWERS':'tmatt','MIKE DAY':'tgraham','FRANK BUSH':'ttane','DEAN REYLAND':'tdave','MAX DALLIMORE':'tgaz','ANTHONY BENITEZ':'ttama','JORDAN BENNETT-DAVIES':'tbigmal','NEVIN FILIMOEATU':'tpete','CLINTON JULIES':'tmatt','CRAIG PULLEN':'tgraham','JAMIE HAMILL':'ttane','JOSH ROBERTS':'tdave','SAM NATHAN':'tgaz','NICK BROWN':'ttama','DANIEL HALES':'tbigmal','JOSH WALTERS':'tpete','JOHN HURRING':'tmatt','DARREN DUMMIGAN':'tgraham','BRIAN CORBETT':'ttane','HAUNUI HIRA':'tdave','ALAN SKAYMAN':'tgaz','STU IRWIN':'ttama','MONTE TUHUA':'tbigmal'};
+  const norm = n => String(n || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const sexOf = id => { const m = MODELS.find(x => x.id === id); return m ? m.sex : null; };
+  // pure: the pinned model for a name, or null (caller keeps the old hash). me = the player's own model key.
+  function key(name, me) {
+    const k = PIN[norm(name)]; if (!k) return null;
+    if (k !== me) return k;
+    const pool = MODELS.filter(x => x.sex === sexOf(k)).map(x => x.id), i = pool.indexOf(k);
+    for (let j = 1; j < pool.length; j++) { const c = pool[(i + j) % pool.length]; if (c !== me) return c; }
+    return k; }
+  // pure: a Tripo model that is already loaded, for the moment before the pinned one lands. loaded(k) -> bool.
+  function stand(want, loaded, me) {
+    const sx = sexOf(want), ids = MODELS.map(x => x.id).filter(id => id !== me && loaded(id));
+    const same = ids.filter(id => sexOf(id) === sx); if (same.length) return same[0];
+    if (ids.length) return ids[0];
+    return me && loaded(me) ? me : null; }
+  const API = { on: () => ON, key, stand, PIN, MODELS, norm };
+  root.TOPS_CASTPIN = API;
+  root.TOPS_CASTSTAND = (want, loaded, me) => ON ? stand(want, loaded, me) : null;
+})(typeof window !== 'undefined' ? window : globalThis);
