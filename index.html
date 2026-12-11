@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1797023004540";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797025334238";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -12099,7 +12099,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  function curl(B,side,amts){ // amts: [index,middle,ring,pinky,thumb] radians
   const names=['Index','Middle','Ring','Pinky'];names.forEach((n,i)=>{for(let k=1;k<=3;k++){const b=B[side+'Hand'+n+k];if(!b)continue;b.quaternion.copy(RIG.rest[b.name].lq);const hy=isTb(b);b.rotateX((hy&&side==='Left'?-1:1)*amts[i]*(hy?(window.TOPS_TRK||{f:.6}).f:1)*(k===1?.9:1));}});
   for(let k=1;k<=3;k++){const b=B[side+'HandThumb'+k];if(!b)continue;b.quaternion.copy(RIG.rest[b.name].lq);if(isTb(b)){/* Tripo thumb: measured opposition signs (X negative both hands, Z negative right / positive left) */const zs=side==='Right'?-1:1;if(k===1){b.rotateZ(zs*amts[4]*.7);b.rotateX(-amts[4]*.5);}else b.rotateX(-amts[4]*.6);continue;}if(k===1){b.rotateZ((side==='Right'?1:-1)*amts[4]*.7);b.rotateX(amts[4]*.5);}else b.rotateX(amts[4]*.7);}}
- function poseRigged(fig,oa,boardTarget,fpv){fig.userData.fpvNow=!!fpv;if(window.TOPS_DEBUGHOOKS&&window.TOPS_FORCEOA&&!fpv&&fig===fpFig)oa=window.TOPS_FORCEOA;if(window.TOPS_TA&&!fpv&&fig.userData.fpv&&TRK[fig.userData.ck]&&isTb(fig.userData.B.RightHand)){try{oa=TOPS_TA.oa(fig,oa)||oa;}catch(e){}}/* S4 throwanim: the player's Tripo figure gets the same release / follow-through / recovery the opponent has, from the existing throw timestamps (presentation only) */if(fig.userData.persBase&&!fpv){const pm=oa.pers||(oa.phase==='celebrate'?(oa.big?'sig':'celebrate'):null);if(pm&&v3PersApply(fig,pm,Math.max(0,(performance.now()-(oa.t0||performance.now()))/1000)))return;v3PersReset(fig);}/* doc 60: a moment (oa.pers: 'celebrate' | 'miss' | 'defeated' | 'sig'; a big opponent celebration is the signature) *//* the match pane draws fpFig third-person (split view): only a first-person pose skips the v2 clearance */if(fig.userData.ck&&fig.userData.ck!=='remy'&&!oa.celebrate&&!oa.shush&&oa.phase!=='celebrate'){poseDarts(fig,oa,boardTarget,fpv);return;}const B=fig.userData.B;fig.updateWorldMatrix(true,true);const tp=throwPose(oa);if(fpv){tp.lift-=13;tp.phi+=2;}const rad=Math.PI/180;
+ function poseRigged(fig,oa,boardTarget,fpv){fig.userData.fpvNow=!!fpv;if(window.TOPS_DEBUGHOOKS&&window.TOPS_FORCEOA&&!fpv&&fig===fpFig)oa=window.TOPS_FORCEOA;if(window.TOPS_TA&&!fpv&&fig.userData.fpv&&TRK[fig.userData.ck]&&(isTb(fig.userData.B.RightHand)||window.TOPS_TS)){try{oa=TOPS_TA.oa(fig,oa)||oa;}catch(e){}}/* S4 throwanim: the player's Tripo figure gets the same release / follow-through / recovery the opponent has, from the existing throw timestamps (presentation only) */if(fig.userData.persBase&&!fpv){const pm=oa.pers||(oa.phase==='celebrate'?(oa.big?'sig':'celebrate'):null);if(pm&&v3PersApply(fig,pm,Math.max(0,(performance.now()-(oa.t0||performance.now()))/1000)))return;v3PersReset(fig);}/* doc 60: a moment (oa.pers: 'celebrate' | 'miss' | 'defeated' | 'sig'; a big opponent celebration is the signature) *//* the match pane draws fpFig third-person (split view): only a first-person pose skips the v2 clearance */if(fig.userData.ck&&fig.userData.ck!=='remy'&&!oa.celebrate&&!oa.shush&&oa.phase!=='celebrate'){poseDarts(fig,oa,boardTarget,fpv);return;}const B=fig.userData.B;fig.updateWorldMatrix(true,true);const tp=throwPose(oa);if(fpv){tp.lift-=13;tp.phi+=2;}const rad=Math.PI/180;
   // reset posed bones to rest each frame
   ['RightShoulder','RightArm','RightForeArm','RightHand','LeftShoulder','LeftArm','LeftForeArm','LeftHand','Spine','Spine1','Neck','Head'].forEach(n=>{const b=B[n];if(!b)return;b.quaternion.copy(RIG.rest[b.name].lq);});
   const S0=B.RightArm;B.Spine1.rotateX(tp.lean*.8);
@@ -12364,7 +12364,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
  function poseDarts(fig,oa,boardTarget,fpv){const B=fig.userData.B,R=RIG.rest,rad=Math.PI/180;fig.userData._pdT=performance.now();fig.updateWorldMatrix(true,true);
   let rs=fig.userData._pdRest;if(!rs||fig.userData._pdB!==B){rs=[];Object.keys(B).forEach(n=>{const b=B[n];if(b&&b.isBone&&!PD_SKIP.test(n))rs.push(b);});fig.userData._pdRest=rs;fig.userData._pdB=B;}
   for(let i=0;i<rs.length;i++){const b=rs[i],r=R[b.name];if(r)b.quaternion.copy(r.lq);}fig.updateWorldMatrix(true,true);
-  _dpTrNow=!!(!fpv&&B.RightHand&&isTb(B.RightHand));const P=dartPhase(oa);if(fpv){P.lift-=4;}const TA=!fpv&&B.RightHand&&isTb(B.RightHand)?(window.TOPS_TRARM||{u:0,f:0,l:12}):null;let TW=0,TW0=0;if(TA){TW=oa.phase==='pull'?Math.min(1,oa.pull||0):oa.phase==='throw'?1-Math.min(1,oa.k||0):0;TW0=TW;/* Tripo: the upper arm rises with the pull (TOPS_TRLP deg at full pull) so the grip comes up in front of the cheek, off the jaw */TW*=(window.TOPS_TRW!=null?window.TOPS_TRW:.55);P.lift+=(TA.l||0)+(window.TOPS_TRLP!=null?+window.TOPS_TRLP:48)*TW0;}if(TA&&oa.phase==='throw'){const e=Math.min(1,Math.max(0,((oa.k||0)-.35)/.65)),X=window.TOPS_TREND||{phi:.9,ext:.35};P.phi+=(DPH_TR.end.phi-P.phi)*e*X.phi;P.ext+=(DPH_TR.end.ext-P.ext)*e*X.ext;}if(TA&&(oa.phase==='follow'||oa.phase==='fly')){const kf=Math.min(1,oa.k||0),ef=1-Math.pow(1-kf,2),X2=window.TOPS_TREND||{phi:.9,ext:.35},p1=DPH_TR.rel.phi+(DPH_TR.end.phi-DPH_TR.rel.phi)*X2.phi,e1=DPH_TR.rel.ext+(DPH_TR.end.ext-DPH_TR.rel.ext)*X2.ext;P.phi=p1+(DPH_TR.end.phi-p1)*ef;P.ext=e1+(DPH_TR.end.ext-e1)*ef;}/* the wrist stays firm through release and only relaxes down through the follow-through *//* Tripo throw: the arm finishes straight out along the line to the board, wrist dropped so the fingers point at the floor */if(TA){const AM=window.TOPS_TRAIM||{lift:2,phi:72,ext:30},bk=DPH_TR.back,en=DPH_TR.end,ph0=oa.phase,TRLPv=(window.TOPS_TRLP!=null?+window.TOPS_TRLP:48);if(ph0==='idle'){P.lift=AM.lift+(TA.l||0);P.phi=AM.phi;P.ext=AM.ext;}else if(ph0==='pull'){const pp=1-Math.pow(1-Math.min(1,oa.pull||0),1.7);P.lift=AM.lift+(bk.lift-AM.lift)*pp+(TA.l||0)+TRLPv*pp;P.phi=AM.phi+(bk.phi-AM.phi)*pp;P.ext=AM.ext+(bk.ext-AM.ext)*pp;}else if(ph0==='reset'){const bb=_dpEase(Math.min(1,oa.k||0));P.lift=en.lift+(AM.lift-en.lift)*bb+(TA.l||0);P.phi=en.phi+(AM.phi-en.phi)*bb;P.ext=en.ext+(AM.ext-en.ext)*bb;}}/* Tripo aim: from the set the arm is out straight toward the target at eye level (look through the dart), draws back to the eye on the pull, and finishes straight out again */
+  fig.userData.fpvNow=!!fpv;/* a direct call (idle aim pose, hero shot) must not read the last poseRigged's flag */const TsP=!!(B.RightHand&&isTb(B.RightHand)&&window.TOPS_TS&&TOPS_TS.same(fig));const TbR=!!(B.RightHand&&isTb(B.RightHand)&&!TsP);/* S4 throwsame: the player's pane figure runs the cast path (Kayden's) */_dpTrNow=!!(!fpv&&TbR);const P=dartPhase(oa);if(fpv){P.lift-=4;}if(!fpv&&TsP&&TOPS_TS.lift)P.lift+=TOPS_TS.lift*(oa.phase==='pull'?Math.min(1,oa.pull||0):oa.phase==='throw'?1-Math.min(1,oa.k||0):0);/* throwsame: the pull raises the grip toward the cheek on the player's bigger head */const TA=!fpv&&TbR?(window.TOPS_TRARM||{u:0,f:0,l:12}):null;let TW=0,TW0=0;if(TA){TW=oa.phase==='pull'?Math.min(1,oa.pull||0):oa.phase==='throw'?1-Math.min(1,oa.k||0):0;TW0=TW;/* Tripo: the upper arm rises with the pull (TOPS_TRLP deg at full pull) so the grip comes up in front of the cheek, off the jaw */TW*=(window.TOPS_TRW!=null?window.TOPS_TRW:.55);P.lift+=(TA.l||0)+(window.TOPS_TRLP!=null?+window.TOPS_TRLP:48)*TW0;}if(TA&&oa.phase==='throw'){const e=Math.min(1,Math.max(0,((oa.k||0)-.35)/.65)),X=window.TOPS_TREND||{phi:.9,ext:.35};P.phi+=(DPH_TR.end.phi-P.phi)*e*X.phi;P.ext+=(DPH_TR.end.ext-P.ext)*e*X.ext;}if(TA&&(oa.phase==='follow'||oa.phase==='fly')){const kf=Math.min(1,oa.k||0),ef=1-Math.pow(1-kf,2),X2=window.TOPS_TREND||{phi:.9,ext:.35},p1=DPH_TR.rel.phi+(DPH_TR.end.phi-DPH_TR.rel.phi)*X2.phi,e1=DPH_TR.rel.ext+(DPH_TR.end.ext-DPH_TR.rel.ext)*X2.ext;P.phi=p1+(DPH_TR.end.phi-p1)*ef;P.ext=e1+(DPH_TR.end.ext-e1)*ef;}/* the wrist stays firm through release and only relaxes down through the follow-through *//* Tripo throw: the arm finishes straight out along the line to the board, wrist dropped so the fingers point at the floor */if(TA){const AM=window.TOPS_TRAIM||{lift:2,phi:72,ext:30},bk=DPH_TR.back,en=DPH_TR.end,ph0=oa.phase,TRLPv=(window.TOPS_TRLP!=null?+window.TOPS_TRLP:48);if(ph0==='idle'){P.lift=AM.lift+(TA.l||0);P.phi=AM.phi;P.ext=AM.ext;}else if(ph0==='pull'){const pp=1-Math.pow(1-Math.min(1,oa.pull||0),1.7);P.lift=AM.lift+(bk.lift-AM.lift)*pp+(TA.l||0)+TRLPv*pp;P.phi=AM.phi+(bk.phi-AM.phi)*pp;P.ext=AM.ext+(bk.ext-AM.ext)*pp;}else if(ph0==='reset'){const bb=_dpEase(Math.min(1,oa.k||0));P.lift=en.lift+(AM.lift-en.lift)*bb+(TA.l||0);P.phi=en.phi+(AM.phi-en.phi)*bb;P.ext=en.ext+(AM.ext-en.ext)*bb;}}/* Tripo aim: from the set the arm is out straight toward the target at eye level (look through the dart), draws back to the eye on the pull, and finishes straight out again */
   {const sp=B.Spine1||B.Spine;if(sp&&!fpv){const ph=oa.phase||'idle',kk=oa.k||0,tt=performance.now()/1000;const lean=5+(ph==='pull'?-.6*(oa.pull||0):ph==='throw'?1.2*kk:ph==='fly'||ph==='follow'?1.6:ph==='reset'?1.6*(1-kk):.35*Math.sin(tt*1.5));const fq0=fig.getWorldQuaternion(_pq);const rt0=_pv[0].set(1,0,0).applyQuaternion(fq0);sp.rotateOnWorldAxis(rt0,-lean*rad);if(window.TOPS_TA&&oa.ta)try{TOPS_TA.torso(fig,B,sp,oa,rt0);}catch(e){}fig.updateWorldMatrix(true,true);}}const up=_pv[1].set(0,1,0);const fq=fig.getWorldQuaternion(_pq);const fwdC=_pv[2].set(0,0,-1).applyQuaternion(fq),rtC=_pv[3].set(1,0,0).applyQuaternion(fq);
   const S=boneWTo(_pv[4],B.RightArm);const b=_pv[5].subVectors(boardTarget,S);b.y=0;b.normalize();const lat=_pv[6].crossVectors(up,b).normalize();
   const dirU=_pv[7].copy(b).multiplyScalar(Math.cos(P.lift*rad)).addScaledVector(up,Math.sin(P.lift*rad)).addScaledVector(lat,TA?TA.u*(1-TW):.32).normalize();
@@ -12386,7 +12386,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
   // head steady, eyes on the board
   if(B.Head&&B.HeadTop_End){const HD=boneWTo(_pv[18],B.Head);const look=_pv[19].subVectors(boardTarget,HD).normalize();aimBone(B.Head,B.HeadTop_End,_pv[20].copy(up).addScaledVector(look,.12).normalize(),0);}
   if(fig.userData.s3v2&&!TRK[fig.userData.ck]&&!fpv)try{v2PostClear(fig,['Right']);}catch(e){}/* Vinyl v2.2: fingers round the dart clear of the 2x head before the dart is put in them */
-  if(B.RightHand&&isTb(B.RightHand)){/* Tripo hand: the Lab grip angles fold its chunky fingers into sausages; ease every finger and the thumb back toward rest */const KF=window.TOPS_TRK||{f:.55,t:.6};['Index','Middle','Ring','Pinky','Thumb'].forEach(f=>[1,2,3].forEach(j=>{const bn=B['RightHand'+f+j],rs=bn&&R[bn.name];if(rs){const pq=bn.quaternion.clone();bn.quaternion.copy(rs.lq).slerp(pq,f==='Thumb'?KF.t:KF.f);}}));B.RightHand.updateWorldMatrix(false,true);}
+  if(TbR){/* Tripo hand: the Lab grip angles fold its chunky fingers into sausages; ease every finger and the thumb back toward rest */const KF=window.TOPS_TRK||{f:.55,t:.6};['Index','Middle','Ring','Pinky','Thumb'].forEach(f=>[1,2,3].forEach(j=>{const bn=B['RightHand'+f+j],rs=bn&&R[bn.name];if(rs){const pq=bn.quaternion.clone();bn.quaternion.copy(rs.lq).slerp(pq,f==='Thumb'?KF.t:KF.f);}}));B.RightHand.updateWorldMatrix(false,true);}
   if(RIG.grip&&TRK[fig.userData.ck]){const GP=RIG.grip[rel?'release':'hold'];for(const nm in GP){if(nm.indexOf('Right')!==0)continue;const bn=B[nm];if(bn)bn.quaternion.copy(GP[nm]);}fig.userData._grip=rel?'release':'hold';}/* Hayden v4 grip (Director d74033c1): the clip poses are final, so they go on after the Tripo easing above; hold until the dart leaves, open on release */if(B.RightHand&&RIG.grip&&TRK[fig.userData.ck])B.RightHand.updateWorldMatrix(false,true);
   let fo3=0;if(fig.userData.dt){const dt=fig.userData.dt;const mid=g77?boneWTo(_pv[21],B.RightHandIndex2).lerp(boneWTo(_pv77,B.RightHandIndex3),.5).lerp(boneWTo(_pv[22],B.RightHandThumb3),.5):boneWTo(_pv[21],B.RightHandIndex2).lerp(boneWTo(_pv[22],B.RightHandThumb3),.5);if(g77&&F19&&oa.phase==='throw'&&window.TOPS_G77LATE!==0){/* v3 only: in the last of the throw the wrist snaps and doc 77's seat put the flight 0.4-6.6 mm into the forearm (s3-v2-clear forced v3, throw .95-1; doc 77's own thumb too). Over throw .8 -> 1 the seat eases back to the 4.26 one (index middle joint to thumb tip), which clears it; the aim and pull grip are unchanged */const kl=Math.min(1,Math.max(0,((oa.k||0)-.8)/.2));if(kl>0)mid.lerp(boneWTo(_pv78,B.RightHandIndex2).lerp(boneWTo(_pv77,B.RightHandThumb3),.5),kl);}/* doc 77: the barrel sits between the thumb pad and the index's middle joint, inside the hook, not off the fingertips */const dA=(P.dart+(fig.userData.s3v2&&!fpv?v2DartPitch(oa):0))*rad;const dd=_pv[23].copy(b).multiplyScalar(Math.cos(dA)).addScaledVector(up,Math.sin(dA)).normalize();
    const w=_pv[18].copy(mid).addScaledVector(palm,.008);if(g77&&F19&&!rel){const V3O=window.TOPS_G77V3||G77V3;let fo=oa.phase==='throw'?Math.max(0,1-(oa.k||0)/.3):1;/* gone by throw .3: higher in the swing it met Kai's quiff (s3-dart-hair test rig, throw .42) */if(fo>0&&V3O){if(window.TOPS_G77HC!==0)fo*=g77HairRoom(fig,dt,w,dd,up,_pv78.copy(dd).multiplyScalar(V3O.a||0).addScaledVector(palm,V3O.p||0).addScaledVector(up,V3O.u||0),fo);fo3=V3O.u?fo:0;w.addScaledVector(dd,(V3O.a||0)*fo).addScaledVector(palm,(V3O.p||0)*fo).addScaledVector(up,(V3O.u||0)*fo);if(V3O.yaw)dd.applyAxisAngle(_Y77,V3O.yaw*fo).normalize();}}fig.worldToLocal(w);dt.position.copy(w);const m=_pm.lookAt(_pv[19].copy(mid).add(dd),mid,up);const iq=fig.getWorldQuaternion(_pq).invert();dt.quaternion.copy(iq.multiply(_pq2.setFromRotationMatrix(m)));dt.rotateY(Math.PI);{const dk=fig.userData.s3fig?S3_DART*(fig.userData.s3v2?V2DARTK:1):1;dt.scale.set(dk/fig.scale.x,dk/fig.scale.y,dk/fig.scale.z);}dt.visible=!rel;}if(g77){const TT=window.TOPS_GRIP77T||(fo3>0?GRIP77T.map((r,i)=>r.map((v,j)=>v+((window.TOPS_GRIP77T3||GRIP77T3)[i][j]-v)*fo3)):GRIP77T);thumbP(TT);fig.updateMatrixWorld(true);}if(window.TOPS_TA&&oa.ta)try{TOPS_TA.hand(fig,B,oa,R);}catch(e){}}
@@ -15950,7 +15950,7 @@ try{if('speechSynthesis'in window&&typeof words==='function'){const SY=window.sp
   const v=l.replace(/ scored$/,'');const n=num(v);return n==null?null:'s'+n;}catch(e){return null;}};
  let buf=[],pend=false;SY.speak=function(u){try{if(typeof S==='undefined'||!S)return orig(u);buf.push(u&&u.text||'');if(!pend){pend=true;queueMicrotask(()=>{pend=false;const raw=buf.join(' ').replace(/\s+/g,' ').trim();const parts=buf.slice();buf=[];try{const k=window.TOPS_lineClip(parts.length===1?parts[0]:raw);if(k)clip(k,.9);}catch(e){}});}}catch(e){}};}}catch(e){console.warn('no-speech map',e);}
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
+</script>
 <style id="v04-css">
 #btnSettle,.hr .settle{display:none!important}
 .card-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
@@ -15983,7 +15983,7 @@ setInterval(()=>{if(!S||!S.p||S.p.length<2){prev=null;doneSaid=false;return;}
  prev=[S.p[0].score,S.p[1].score];
  if(S.cur===0&&!S.pulling&&S.visit&&S.visit.length===0&&!S.aimSaid){S.aimSaid=1;say('aim',ui.tier>=4?.06:.12);}if(S.cur!==0)S.aimSaid=0;},500);
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
 <script>
 /* ===== v0.5: perfect = tight, AI heart rate, audible heartbeat, 9 new cards ===== */
 (function(){
@@ -16065,7 +16065,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.82';
+window.TOPS_VER='6.83';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26091,7 +26091,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.66)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.65)</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
@@ -44985,8 +44985,20 @@ body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
   // Each frame before the release the grip is remembered, and the open starts from THAT grip (not from the pose the game switches to at the release), so
   // the fingers visibly peel off the dart over OPEN_MS instead of snapping.
   const OPEN_MS = 80, FING = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'];
+  const ts = fig => !!(root.TOPS_TS && root.TOPS_TS.same(fig));   // throwsame: the player's pane figure runs the cast path (Kayden's), these overrides stand down
+  // throwsame: Hayden's own hand keeps the Director's hayden_grip_release clip (index and middle out, ring and pinky curled, which reads as a pointing fist on his mesh) and
+  // opens from it toward the rest hand (flat, fingers out) after the release, so it opens as Kayden's and the other two Tripo hands do. The other models take the clip as it is.
+  const OPEN_REST = 0.7;
+  function handSame(fig, B, o, R) {
+    const tr = o.ta.tr; if (tr < 0 || fig.userData.ck !== 'hayden') return;
+    const w = OPEN_REST * (tr < FOLLOW ? outQ(tr / 90) : 1 - ease((tr - FOLLOW) / RESET)); if (w <= 0) return;
+    let L = fig.userData._tsB; if (!L || L.B !== B) { L = fig.userData._tsB = { B, a: [] }; for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) L.a.push(b); } }
+    for (const b of L.a) { const rs = R[b.name]; if (rs) b.quaternion.slerp(rs.lq, w); }
+    B.RightHand.updateWorldMatrix(false, true);
+  }
   function hand(fig, B, o, R) {
     if (!B.RightHand) return;
+    if (ts(fig)) { handSame(fig, B, o, R); return; }
     if (root.TOPS_DEBUGHOOKS) root.TOPS_TA._R = R;
     const tr = o.ta.tr, wIn = tr < 0 ? 0 : tr < FOLLOW ? outQ(tr / 90) : 1, back = tr > FOLLOW ? ease((tr - FOLLOW) / RESET) : 0;
     let L = fig.userData._taB; if (!L || L.B !== B) { L = fig.userData._taB = { B, a: [] }; for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) L.a.push({ b, n, j }); } }   // the finger bones, looked up once per figure
@@ -45008,6 +45020,7 @@ body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
   // spine: pitch forward and shoulder turn, as degrees by phase. Called inside the lean block of poseDarts, before the arm is solved, so the hand and the dart follow it
   const _Y = new THREE.Vector3(0, 1, 0);
   function torso(fig, B, sp, o, rt0) {
+    if (ts(fig)) return;
     const ph = o.phase, k = o.k || 0, p = o.pull || 0; let lean = 0, yaw = 0;
     const COIL = -3, DRIVE = 2.5, THRU = 4;   // yaw: negative turns the throwing shoulder back (coil), positive brings it through
     if (ph === 'pull') { lean = -1.2 * outQ(p); yaw = COIL * outQ(p); }
@@ -45130,4 +45143,30 @@ body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
   const showDart = me => { const u = me && me.userData; if (!u || u._wfDt === undefined) return; if (u.dt) u.dt.visible = u._wfDt; delete u._wfDt; };
   root.TOPS_WALKFIX = { on: () => ENABLED, retarget, applies, hideDart, showDart, DEFAULT_ON: WALKFIX_DEFAULT_ON };
 })(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* S4 THROWSAME (12 Dec, Hayden: "make the player's throw the SAME as Kayden's"). DEFAULT ON, kill switch ?throwsame=0 (?throwsame=1/0 sticks for the tab). Presentation only.
+   Off = the v6.80 behaviour: window.TOPS_TS is never defined, so the game's hooks do nothing and tc/s4throwanim.js runs its own finger and torso overrides.
+
+   WHAT KAYDEN ACTUALLY RUNS (read from the code, 12 Dec). There is no Mixamo throw clip for any figure: an opponent's throw is poseDarts(), the game's own pose solver, driven by the
+   four-step sequence pull 480 / throw 130 / follow 320 / reset 220 ms (state.oppArm). Kayden Milne is the cast model tgaz. poseDarts has TWO paths for a Tripo figure:
+   - the cast path (tgaz and every other cast model, and the cast when one is the player): the Lab's dartPhase() arm, the Lab grip angles, then the Director's hayden_grip_hold /
+     hayden_grip_release clip poses (RIG.grip, the clip's own finger motion: held on the dart, open after the release), and the shared spine lean;
+   - the hayden path (isTb: hayden, tdavid, tlee only): a hand-tuned arm (TOPS_TRARM, TOPS_TRLP, DPH_TR), finger easing toward rest, and (v6.80) tc/s4throwanim.js's finger and torso overrides.
+   The player's three models were the only figures on the second path, which is why his throw and torso looked unlike Kayden's.
+   WHAT THIS DOES. For the player's own figure (the pane figure, never the first-person arm, the creator, the walk-on or an opponent) the game asks TOPS_TS.same(fig); when it says yes
+   poseDarts takes the cast path, exactly the code Kayden runs, and s4throwanim's hand() and torso() do nothing. The release / follow-through / recovery phases still come from
+   TOPS_TA.oa (s4throwanim), which hands the pose the same sequence and the same durations as the opponent's, from the moments the game already has (S.anim, S.flyingOwn). The hands
+   open from the clip's own finger poses. The dart still leaves the first-person arm on the game's own timers: nothing here gates the throw, the release, the flight or the score.
+   The one addition: the pull raises the grip by TOPS_TS.lift degrees (38) so the dart comes up beside the jaw on the player's larger head, as it does on Kayden's (the cast arm angles alone left it at the chest).
+   Needs TOPS_TA (so ?throwanim=0 also leaves the old pose: that is the "everything off" state). */
+(function (root) {
+  'use strict';
+  const TS_DEFAULT_ON = true;   // <<< the one line a release flips. ?throwsame=1 / ?throwsame=0 in the page still override it for a test
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('throwsame'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_throwsame', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_throwsame'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return TS_DEFAULT_ON; };
+  if (!readFlag()) return;
+  // true for the player's own pane figure (built by buildFP: userData.fpv) while it is drawn third person, when the throw-animation module is on
+  const same = fig => !!(fig && fig.userData && fig.userData.fpv && !fig.userData.fpvNow && root.TOPS_TA);
+  root.TOPS_TS = { on: true, same, lift: 38, DEFAULT_ON: TS_DEFAULT_ON };
+})(typeof window !== 'undefined' ? window : this);
 </script>
