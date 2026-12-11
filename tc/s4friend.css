@@ -1,0 +1,26 @@
+/* TOPS S4 FRIEND MATCH FLOW (tc/s4friend.js, ?friend=1 only). build.js hands this file to the script as a string; it is only put on the page when the flag is on. */
+#onLobby.s4f #btnOnShare{display:none!important}
+#onLobby.s4f .on-lhead{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px}
+#onLobby.s4f .on-lhead>div:first-child{flex:1 1 auto;min-width:0}
+#onLobby.s4f .on-acts{flex:none;width:auto;margin:0 0 0 auto}
+#onLobby.s4f .on-acts #btnOnLeave{min-width:84px;min-height:44px;width:auto}
+.s4f-inv{margin:12px 0 4px}
+.s4f-inv .s4f-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:60px;padding:10px 14px;border-radius:14px;border:0;background:#d7232d;color:#fff;font:700 19px/1.1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.s4f-inv .s4f-go small{font:600 13px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#ffe3e3}
+.s4f-inv .s4f-go:active{transform:translateY(1px)}
+.s4f-inv.mini .s4f-go{min-height:48px;background:transparent;border:1.5px solid rgba(255,255,255,.28);font-size:15px;flex-direction:row;gap:8px}
+.s4f-inv.mini .s4f-go small{display:none}
+.s4f-row{display:flex;gap:8px;margin-top:8px}
+.s4f-row button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.s4f-inv.mini .s4f-row{display:none}
+.s4f-msg{margin:8px 2px 0;font:600 13px/1.3 system-ui,sans-serif;color:#b9f0cf;min-height:0}
+.s4f-msg:empty{display:none}
+.s4f-man{margin-top:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}
+.s4f-man p{margin:0 0 8px;font:600 13px/1.3 system-ui,sans-serif;color:#e8e8ea}
+.s4f-man input{width:100%;box-sizing:border-box;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0c0d10;color:#fff;font:600 14px/1 system-ui,sans-serif}
+.s4f-man button{width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:0;background:#fff;color:#111;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.s4f-ser{margin:6px 0 0;font:700 14px/1.3 system-ui,sans-serif;letter-spacing:.02em;color:#f2c14e}
+.s4f-ser b{font-weight:800;color:#fff}
+.s4f-ser.res{margin:4px 0 10px;font-size:16px}
+.s4f-you{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;background:#fff;color:#111;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;font-style:normal}
+@media (max-height:700px){.s4f-inv{margin-top:8px}.s4f-inv .s4f-go{min-height:52px}}
