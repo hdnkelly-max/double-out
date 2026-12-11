@@ -35,7 +35,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
         if (o.label !== 'Let go at the smallest ring') f.push(`${tag}: label ${o.label}`);
         if (/green/i.test(o.label)) f.push(`${tag}: label still says green`);
         if (!lime(o2.color)) f.push(`${tag}: in-window ${o2.label} ${o2.color}`);
-        if (mode === 'on') { if (!(o.hintOp >= 0.9) || o.hintText !== 'Ring shrinks. Smallest is best. Red is late.') f.push(`${tag}: hint not shown ${o.hintOp} ${o.hintText}`); if (o2.hintOp > 0.1) f.push(`${tag}: hint still on in the window`);
+        if (mode === 'on') { if (!(o.hintOp >= 0.9) || o.hintText !== 'Release at the smallest ring. Red means late.') f.push(`${tag}: hint not shown ${o.hintOp} ${o.hintText}`); if (o2.hintOp > 0.1) f.push(`${tag}: hint still on in the window`);
           if (!o.hintRect || o.hintRect[0] < 0 || o.hintRect[2] > o.vw) f.push(`${tag}: hint outside viewport ${o.hintRect}`); if (o.hintRect && !(o.hintRect[3] <= o.labRect[1] + 2)) f.push(`${tag}: hint overlaps the label ${o.hintRect} vs ${o.labRect}`); }
         else if (o.hintOp > 0.1) f.push(`${tag}: hint shown after ${o.throws} darts`);
       }

@@ -1,4 +1,4 @@
-/* S4 NOTICE QUEUE (backlog 60, reward queue discipline). DEFAULT ON, ?queue=0 turns it off (remembered for the tab; ?queue=1 turns it back on).
+/* S4 NOTICE QUEUE (backlog 60, reward queue discipline). DEFAULT OFF (staged until a real-iPhone check), ?queue=1 turns it on (remembered for the tab; ?queue=0 turns it off again).
    Off = src: the module installs nothing (no observer, no timer).
    The result chain already runs money, NEW BEST, RIVAL BEATEN and the level card one after another (each waits for the one before). What was not in a
    queue: the corner notices that fire at the same moment as those and as each other. A trophy ("Title won"), an achievement or tier toast, a 100+ visit
@@ -12,7 +12,7 @@
    Not touched: the level card, prize count-up, NEW BEST and RIVAL BEATEN (already chained), and the ?rwdir=1 reward director (when that is on, this stays out of its way). */
 (function (root) {
   'use strict';
-  const QUEUE_DEFAULT_ON = true;   // <<< the one line a release flips. ?queue=1 / ?queue=0 in the page still override it for a test
+  const QUEUE_DEFAULT_ON = false;   // <<< the one line a release flips. ?queue=1 / ?queue=0 in the page still override it for a test
   const GAP = 350, MAXHOLD = 45000, TICK = 120;
   // kind -> how long it stays (ms) and how long it fades after
   const KINDS = { ach: { life: 2800, fade: 400, cls: 'ach-t' }, tt: { life: 1500, fade: 220, cls: 's4tt' }, note: { life: 4200, fade: 0, cls: 's4sp-note' } };

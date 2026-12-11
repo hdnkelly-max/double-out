@@ -6,7 +6,7 @@
       Now it says "Let go at the smallest ring": true at every level, and it is the whole rule (the ring shrinks, then opens again).
    2. The pad line turns lime inside the release window ("Now · let go"), the same lime as the ring's own flash. (The timing bar is hidden since
       the v3 release cue: the ring is the cue, so nothing about the bar is touched.)
-   3. First 2 darts ever (save.totThrows < 2): one extra line while the pull builds, "Ring shrinks. Smallest is best. Red is late.", gone when
+   3. First 2 darts ever (save.totThrows < 2): one extra line while the pull builds, "Release at the smallest ring. Red means late.", gone when
       the window opens, the dart is let go, or the pad is anything but pulling. After that dart the hint never shows again. It says nothing about
       colour for the good release, because the lime flash is Rookie and Club only; red (late) is true at every level.
    Own file: this one, plus one call in game4.js feelPadTick for the pull line (TOPS_RING.pullLabel). */
@@ -15,7 +15,7 @@
   const RING_DEFAULT_ON = true;   // <<< ?ring=1 / ?ring=0 override it for a test
   const HINT_DARTS = 2;           // the hint shows while save.totThrows is under this
   const LABEL = 'Let go at the smallest ring';
-  const HINT = 'Ring shrinks. Smallest is best. Red is late.';
+  const HINT = 'Release at the smallest ring. Red means late.';
   const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('ring'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_ring', q); } catch (e) {} return q === '1'; }
     const s = root.sessionStorage && root.sessionStorage.getItem('tops_ring'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return RING_DEFAULT_ON; };
   const ENABLED = readFlag();

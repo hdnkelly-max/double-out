@@ -29,7 +29,8 @@ const SHOT = process.env.DECIDER_SHOTS || '';
     return { on: D.on(), r: [D.deciding(m(3, 1, 1)), D.deciding(m(3, 0, 0)), D.deciding(m(3, 1, 0)), D.deciding(m(1, 0, 0)), D.deciding(m(5, 2, 2)), D.deciding(m(5, 1, 1)),
       D.deciding(m(3, 1, 1, { done: true })), D.deciding(m(3, 1, 1, { practice: true })), D.deciding({ bestOf: 3, p: [{ legs: 1 }, { legs: 1 }, { legs: 1 }] }),
       D.deciding(m(99, 2, 2, { s4: { sets: { toWin: 3, legs: 3, won: [2, 2] } } })), D.deciding(m(99, 2, 2, { s4: { sets: { toWin: 3, legs: 3, won: [2, 1] } } })), D.deciding(m(99, 1, 2, { s4: { sets: { toWin: 3, legs: 3, won: [2, 2] } } }))] }; });
-  out.s0 = await start(); await settle(); out.leg1 = await snap();
+  out.s0 = await start(); await p.evaluate(() => { window.__banAdds = 0; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.id === 'decBanner') window.__banAdds++; }))).observe(document.body, { childList: true }); });
+  await settle(); out.leg1 = await snap();
   // leg 1 won by me, the opponent holding one leg: 1-1 after endLeg
   await p.evaluate(() => { S.p[1].legs = 1; S.p[0].legs = 0; });   // the test sets the opponent up on a leg (state the real game reaches by play); the win below is real
   out.preNoRim = await snap();
@@ -42,6 +43,14 @@ const SHOT = process.env.DECIDER_SHOTS || '';
   // banner takes no tap: the point under its centre is not the banner
   out.first = out.first || { ban: false }; out.hit = out.first.rect ? await p.evaluate(r => { const e = document.elementFromPoint((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); return e && !e.closest('#decBanner'); }, out.first.rect) : null;
   for (let i = 0; i < 60; i++) { await p.waitForTimeout(150); out.gone = await snap(); if (!out.gone.ban) break; }   // slow machines: poll, do not guess a time
+  // 4 once per deciding leg: more turns of the same leg (the game's own startTurn) never bring the banner back
+  const adds1 = await p.evaluate(() => window.__banAdds); out.adds1 = adds1;
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => { if (!S.done) { S.cur = 0; S.busy = false; startTurn(); } }); await p.waitForTimeout(250); }
+  out.adds2 = await p.evaluate(() => window.__banAdds); out.again = await snap();
+  // 5 not into the next match: a new match starts clean (no banner, no gold rim, no tag), and its own leg 1 is plain
+  await p.evaluate(() => { try { endMatch(); } catch (e) {} }); await p.waitForTimeout(400); out.afterEnd = await snap();
+  out.s5 = await p.evaluate(() => { try { const c = career(), n = nextOpponent(); beginMatch({ mode: 'career', tier: 0, p0: 'Hayden', oppKey: n.oppKey, oppName: 'Big Mal', oppAvg: 60, legs: 2, start: 501 }); return S && !S.done ? { ok: true, bestOf: S.bestOf, legs: S.p.map(q => q.legs) } : { skip: 'no match' }; } catch (e) { return { skip: String(e.message || e) }; } });
+  if (out.s5.ok) { await settle(); await p.waitForTimeout(1200); out.next = await snap(); }
   // 3 off
   await go('?s3=1&s4=1&decider=0'); out.off0 = await start(); await settle();
   await p.evaluate(() => { S.p[1].legs = 1; S.p[0].legs = 0; });
@@ -66,6 +75,13 @@ const SHOT = process.env.DECIDER_SHOTS || '';
     if (out.gone.ban) f.push('2 banner leaves by itself');
     if (!out.gone.rim) f.push('2 rim stays after the banner leaves');
   }
+  if (out.adds1 !== 1) f.push('4 the banner shows once for the deciding leg, drawn ' + out.adds1);
+  if (out.adds2 !== out.adds1) f.push('4 the banner came back on a later turn of the same leg: ' + out.adds1 + ' -> ' + out.adds2);
+  if (out.again && !out.again.rim) f.push('4 rim stays for the whole deciding leg');
+  if (out.afterEnd && (out.afterEnd.ban || out.afterEnd.rim || out.afterEnd.tag)) f.push('5 banner or rim survived the end of the match ' + JSON.stringify(out.afterEnd));
+  if (out.s5 && out.s5.ok && out.next && (out.next.ban || out.next.rim || out.next.tag)) f.push('5 banner or rim carried into the next match ' + JSON.stringify(out.next));
+  if (out.s5 && !out.s5.ok) console.log('note: next match could not be started in the rig (' + JSON.stringify(out.s5.skip) + '); only the end-of-match clear was asserted');
+  // sets: the rig has no cheap set-based match here, so sets are rule-tested only (case 1: 2-2 in sets and 2-2 in legs)
   if (!out.off0.ok) f.push('3 off set up'); else if (out.off.ban || out.off.rim || out.off.style || out.off.tag) f.push('3 ?decider=0 is the old game ' + JSON.stringify(out.off));
   if (errs.length) f.push('page errors ' + errs.slice(0, 3).join(' | '));
   console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: decider rule (1-1 Bo3, 2-2 Bo5, sets) ; leg 1 plain ; 1-1 rim behind the leg card, banner once at the first turn, no taps, no wait ; ?decider=0 = old');

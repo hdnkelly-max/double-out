@@ -1,7 +1,7 @@
-// S4 NOTICE QUEUE (tc/s4queue.js, backlog 60; default on, ?queue=0 off). usage: node tests/s4-queue.js [dir]   (~90 s)
+// S4 NOTICE QUEUE (tc/s4queue.js, backlog 60; default OFF, ?queue=1 on). usage: node tests/s4-queue.js [dir]   (~90 s)
 //  A. Three notices raised in one tick (a 100+ visit toast, an achievement/trophy toast, a sponsor note) show ONE AFTER THE OTHER, in the order raised, none dropped.
 //  B. A full-screen moment (the level card) holds a notice behind it; it shows once the card is gone.
-//  C. ?queue=0 is the old behaviour: the same three notices show together, and the module installs nothing.
+//  C. the plain default (queue off; ?queue=0 is the same) is the old behaviour: the same three notices show together, and the module installs nothing.
 //  D. Stills (390x844 and 360x640) to OUT (default /home/claude/out/queue): the level card with three notices waiting, then the first notice after Continue.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..'), OUT = process.env.OUT || '/home/claude/out/queue';
@@ -30,8 +30,8 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
       if (performance.now() - t0 > ms) { clearInterval(iv); res({ max: max.n, order: seenK }); } }, 80); }), ms);
   const vis = p => p.evaluate(() => [...document.querySelectorAll('.ach-t:not(.out), .s4tt:not(.out), .s4sp-note')].filter(e => e.isConnected && e.getClientRects().length).length);
 
-  { const { ctx, p } = await open('');
-    out.on = await p.evaluate(() => !!(window.TOPS_QUEUE && TOPS_QUEUE.on)); if (!out.on) fail.push('default: the queue is on');
+  { const { ctx, p } = await open('&queue=1');
+    out.on = await p.evaluate(() => !!(window.TOPS_QUEUE && TOPS_QUEUE.on)); if (!out.on) fail.push('?queue=1: the queue is on');
     // A
     await raise(p); out.A = await watch(p, 12500); const stA = await p.evaluate(() => TOPS_QUEUE.stats());
     if (out.A.max !== 1) fail.push('A: one notice at a time, saw ' + out.A.max); if (out.A.order.join() !== 'tt,ach,note') fail.push('A: all three, in order raised (tt,ach,note), got ' + out.A.order); if (stA.pending) fail.push('A: nothing left waiting');
@@ -41,11 +41,11 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await p.waitForTimeout(1500); out.B1 = await vis(p); if (out.B1 !== 0) fail.push('B: nothing shows over the level card, saw ' + out.B1);
     await p.evaluate(() => document.getElementById('s4Lvl').remove()); await p.waitForTimeout(700); out.B2 = await vis(p); if (out.B2 !== 1) fail.push('B: the held notice shows once the card is gone, saw ' + out.B2);
     if (p._pe.length) fail.push('A/B page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
-  { const { ctx, p } = await open('&queue=0');
-    out.off = await p.evaluate(() => !!(window.TOPS_QUEUE && TOPS_QUEUE.on)); if (out.off) fail.push('C: ?queue=0 installs nothing');
-    await raise(p); out.C = await watch(p, 1200); if (out.C.max < 2) fail.push('C: ?queue=0 is the old behaviour (notices together), saw max ' + out.C.max + ' ' + out.C.order);
+  { const { ctx, p } = await open('');
+    out.off = await p.evaluate(() => !!(window.TOPS_QUEUE && TOPS_QUEUE.on)); if (out.off) fail.push('C: the default (off) installs nothing');
+    await raise(p); out.C = await watch(p, 1200); if (out.C.max < 2) fail.push('C: the default is the old behaviour (notices together), saw max ' + out.C.max + ' ' + out.C.order);
     if (p._pe.length) fail.push('C page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
-  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) { const { ctx, p } = await open('', vp), tag = vp.width + 'x' + vp.height;
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) { const { ctx, p } = await open('&queue=1', vp), tag = vp.width + 'x' + vp.height;
     await p.evaluate(() => { const v = C3.V3(), from = { lv: v.lv, xp: 10, need: C3.lvNeed(v.lv) }; v.lv = v.lv + 1; try { TOPS_S4LVUP.show(from, v); } catch (e) {} });
     await p.waitForTimeout(500); await raise(p); await p.waitForTimeout(3600); out['lv' + tag] = { card: await p.evaluate(() => !!document.getElementById('s4Lvl')), notices: await vis(p) };
     if (!out['lv' + tag].card) fail.push(tag + ': level card up for the still'); if (out['lv' + tag].notices) fail.push(tag + ': no notice over the level card, saw ' + out['lv' + tag].notices);
