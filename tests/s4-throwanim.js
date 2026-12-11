@@ -1,3 +1,4 @@
+// NOTE (12 Dec): this test pins the v6.80 module itself, so it boots with ?throwsame=0 (the v6.80 finger and torso overrides). The default behaviour (throwsame) is tests/s4-throwsame.js.
 // Visible throwing mechanics (tc/s4throwanim.js, backlog 34), DEFAULT ON, kill switch ?throwanim=0. node tests/s4-throwanim.js [dir]   (VP=390x844 default; SHOTS=dir for pngs)
 //  The player's Tripo figure (hayden, tdavid, tlee all checked) in the match pane:
 //  ON, drawn at set times from the release (TOPS_DEBUGHOOKS TOPS_TA_T): before the release the hand holds the dart (dart drawn); 100 ms after, the finger and thumb bones differ from the grip
@@ -46,7 +47,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
 
   // ---- flag ON, three Tripo characters ----
   for (const [key, name] of [['hayden', 'Hayden'], ['tdavid', 'David'], ['tlee', 'Lee']].filter(c => !process.env.KEYS || process.env.KEYS.split(',').includes(c[0]))) {
-    const on = await boot('?s4=1&throwanim=1', 'on-' + key, key, name); const p = on.p;
+    const on = await boot('?s4=1&throwanim=1&throwsame=0', 'on-' + key, key, name); const p = on.p;
     ck(await p.evaluate(() => typeof window.TOPS_TA === 'object'), `${key}: TOPS_TA missing with the flag on`);
     const aim = await readAt(p, null); const pre = await readAt(p, -40), rel = await readAt(p, 100), fol = await readAt(p, 220), back = await readAt(p, 1000);
     out[key] = { fingers: +ang(pre.idx, rel.idx).toFixed(2), mid: +ang(pre.mid, rel.mid).toFixed(2), ring: +ang(pre.ring, rel.ring).toFixed(2), thumb: +Math.max(ang(pre.th1, rel.th1), ang(pre.th2, rel.th2)).toFixed(2), spine: +ang(aim.sp, fol.sp).toFixed(3), backIdx: +ang(aim.idx, back.idx).toFixed(3), backSp: +ang(aim.sp, back.sp).toFixed(3) };

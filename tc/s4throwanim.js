@@ -82,8 +82,20 @@
   // Each frame before the release the grip is remembered, and the open starts from THAT grip (not from the pose the game switches to at the release), so
   // the fingers visibly peel off the dart over OPEN_MS instead of snapping.
   const OPEN_MS = 80, FING = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'];
+  const ts = fig => !!(root.TOPS_TS && root.TOPS_TS.same(fig));   // throwsame: the player's pane figure runs the cast path (Kayden's), these overrides stand down
+  // throwsame: Hayden's own hand keeps the Director's hayden_grip_release clip (index and middle out, ring and pinky curled, which reads as a pointing fist on his mesh) and
+  // opens from it toward the rest hand (flat, fingers out) after the release, so it opens as Kayden's and the other two Tripo hands do. The other models take the clip as it is.
+  const OPEN_REST = 0.7;
+  function handSame(fig, B, o, R) {
+    const tr = o.ta.tr; if (tr < 0 || fig.userData.ck !== 'hayden') return;
+    const w = OPEN_REST * (tr < FOLLOW ? outQ(tr / 90) : 1 - ease((tr - FOLLOW) / RESET)); if (w <= 0) return;
+    let L = fig.userData._tsB; if (!L || L.B !== B) { L = fig.userData._tsB = { B, a: [] }; for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) L.a.push(b); } }
+    for (const b of L.a) { const rs = R[b.name]; if (rs) b.quaternion.slerp(rs.lq, w); }
+    B.RightHand.updateWorldMatrix(false, true);
+  }
   function hand(fig, B, o, R) {
     if (!B.RightHand) return;
+    if (ts(fig)) { handSame(fig, B, o, R); return; }
     if (root.TOPS_DEBUGHOOKS) root.TOPS_TA._R = R;
     const tr = o.ta.tr, wIn = tr < 0 ? 0 : tr < FOLLOW ? outQ(tr / 90) : 1, back = tr > FOLLOW ? ease((tr - FOLLOW) / RESET) : 0;
     let L = fig.userData._taB; if (!L || L.B !== B) { L = fig.userData._taB = { B, a: [] }; for (const n of FING) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + n + j]; if (b) L.a.push({ b, n, j }); } }   // the finger bones, looked up once per figure
@@ -105,6 +117,7 @@
   // spine: pitch forward and shoulder turn, as degrees by phase. Called inside the lean block of poseDarts, before the arm is solved, so the hand and the dart follow it
   const _Y = new THREE.Vector3(0, 1, 0);
   function torso(fig, B, sp, o, rt0) {
+    if (ts(fig)) return;
     const ph = o.phase, k = o.k || 0, p = o.pull || 0; let lean = 0, yaw = 0;
     const COIL = -3, DRIVE = 2.5, THRU = 4;   // yaw: negative turns the throwing shoulder back (coil), positive brings it through
     if (ph === 'pull') { lean = -1.2 * outQ(p); yaw = COIL * outQ(p); }
