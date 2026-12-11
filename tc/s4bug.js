@@ -11,6 +11,8 @@
   'use strict';
   const FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const q = new URLSearchParams(location.search).get('s4'); if (q === '1' || q === '0') localStorage.setItem('tops_s4', q); return localStorage.getItem('tops_s4') === '1' || !!window.TOPS_S4BOOT; } catch (e) { return !!window.TOPS_S4BOOT; } })();
   if (!FLAG || typeof updateUI !== 'function' || typeof renderRoutes !== 'function') return;
+  /* HUD readability (backlog 72 and 41), behind ?hud=1 and only with the S4 flag: html.hud2 and tc/s4hud.css come from tc/s4hud.js; flag off, none of the hud code below runs. */
+  const HUD = (() => { try { return new URLSearchParams(location.search).get('hud') === '1'; } catch (e) { return false; } })();
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TRIM = [1, 2, 3, 3, 4, 5, 6]; // TIERS 0..6 (Pub, Club, Regional, DPNZ, Trans-Tasman, Pro Tour, Worlds) -> the six trims
@@ -23,7 +25,8 @@
   const short = p => { const n = nameOf(p); return n.length <= 16 ? n : first(p); };
 
   function active() {
-    try { return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && !S.mateTurn && !(S.s4 && (S.s4.cr || S.s4.k || S.s4.pair)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match')); } catch (e) { return false; }
+    try { const pr = HUD && !!(S && S.s4 && S.s4.pair && !S.s4.cr && !S.s4.k);   /* hud=1: a pairs night gets the same bug (the format board is hidden by CSS) */
+      return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && (pr || !S.mateTurn) && !(S.s4 && (S.s4.cr || S.s4.k || (S.s4.pair && !pr))) && (pr || !document.body.classList.contains('s4-board')) && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
   const money = () => { try { return typeof S_money !== 'undefined' && !!S_money && !!S && !S.s3; } catch (e) { return false; } };
   const purse = () => { try { return S.purse || 0; } catch (e) { return 0; } };
@@ -80,19 +83,65 @@
     const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to the winner</span>` : '';
     return { L, nm, need, z, mm: !!mm, body: `${mm}${hdr}${row(me, 0, '')}${row(op, 1, lastPill)}${ft}` };
   }
+
+  /* ===== hud=1: the same bug for every format (501, sets, money match, pairs), sized to fit the 116/136 px dock under the pull pad ===== */
+  const nm1 = n => { const w = String(n || '').replace(/'[^']*'\s*/g, '').trim().split(/\s+/); return (w.length > 1 && /^(the|big|little|old|young|mad|mr|mrs)$/i.test(w[0]) ? w[0] + ' ' + w[1] : w[0]) || ''; };
+  const chipsH = (r, cls) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${cls ? ' ' + cls : ''}">${esc(x)}</b>`).join('');
+  function hudHtml() {
+    const z = S.s4 && S.s4.sets, pair = S.s4 && S.s4.pair, need = z ? z.legs : Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], L = level(), nm = names();
+    if (money() && innerWidth <= 370) nm.where = 'Money match';   /* 360 wide: the strip clipped 'MONEY MATCH · BACK R…'; the venue stays in the line under it */
+    const mine = S.cur === 0 && !S.bull && !S.mateTurn, mateT = !!(pair && S.cur === 0 && S.mateTurn);
+    const winsSet = i => S.p[i].legs === need - 1, winsMatch = i => winsSet(i) && (!z || z.won[i] === z.toWin - 1), stake = i => winsMatch(i) ? 'match' : z && winsSet(i) ? 'set' : '';
+    const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
+    const lr = S.lastRec, lastPill = mine && !pair && lr && lr.who === nameOf(op) && !lr.won ? `<span class="blv${lr.bust ? ' bust' : ''}">LAST <b>${lr.bust ? 'BUST' : lr.tot}</b></span>` : '';
+    const hr = Math.round(S.hr || 0), st = (S.s4 && S.s4.stat) || {}, pA = n => st[n] && st[n].d ? (st[n].p / st[n].d * 3).toFixed(1) : '–';
+    const mateN = pair && me.mate ? me.mate.name : '', theirs = pair && pair.names ? pair.names : [];
+    const label = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).join(' & ') : short(S.p[i]);
+    const sub = i => pair ? (i === 0 ? [first(me), nm1(mateN)] : theirs.map(nm1)).map((n, k) => { const v = pA(i === 0 ? (k ? mateN : nameOf(me)) : theirs[k]); return v === '–' ? esc(n) : `${esc(n)} ${v}`; }).join(' · ')
+      : `Avg ${avgOf(S.p[i], i)} · 180s ${S.p[i].t180 || 0}${i === 0 && hr ? ` · <span class="bhr${S.hr > 105 ? ' hot' : ''}">♥ ${hr}</span>` : ''}`;
+    const row = (i, extra) => `<div class="bg brow${!S.bull && S.cur === i ? ' on' : ''}"><span class="bmk"><i></i></span><span class="bnm"><span class="bnl"><b>${esc(label(i))}</b>${extra || ''}</span><small>${sub(i)}</small></span>${z ? `<span class="bn s">${z.won[i] || 0}</span>` : ''}<span class="bn">${S.p[i].legs || 0}</span><span class="bsc">${S.p[i].score}</span></div>`;
+    const slots = S.bull ? '' : `<span class="bsl">${[0, 1, 2].map(k => { const v = S.visit[k]; return v ? `<i class="d${v.bust ? ' bu' : ''}">${v.bust ? 'BUST' : esc(v.label)}</i>` : `<i class="${!over && k === S.visit.length ? 'nx' : ''}"></i>`; }).join('')}</span>`;
+    const dl = n => `${n} dart${n === 1 ? '' : 's'} left`;
+    const small = over ? (last && last.bust ? 'Bust' : `Visit ${S.visit.reduce((x, v) => x + (v.bust ? 0 : v.v), 0)}`) : dl(left);
+    // the checkout hint: a suggested route and, on my own throw, one alternative that differs (tap it to aim at it); only for a finishable score
+    const s = cur.score, opened = mine ? !(S.din && !me.opened) : true, can = !S.bull && opened && left > 0 && s >= 2 && s <= 170;
+    let sug = null, alt = null;
+    if (can) { try {
+      if (mine) { sug = (S.plan && S.plan.length) ? S.plan : (typeof myRoute === 'function' ? myRoute(s, left) : null);
+        const rs = typeof routesFor === 'function' ? routesFor(s, left, typeof prefDbl === 'function' ? prefDbl() : 16) : [], sj = sug ? sug.join(' ') : ''; const a = rs.find(x => x.r.join(' ') !== sj); alt = a ? a.r : null; }
+      else sug = typeof route === 'function' ? route(s, left) : null; } catch (e) { sug = null; alt = null; } }
+    if (sug && !sug.length) sug = null;
+    const hint = sug ? `<span class="bhint${mine || mateT ? '' : ' op'}"><span class="hl"><i class="hk">${mine || mateT ? 'OUT' : 'NEEDS ' + s}</i>${chipsH(sug)}</span>${alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(alt.join(' '))}" aria-label="Aim for ${esc(alt.join(' '))}"><i class="hk">OR</i>${chipsH(alt, 'a')}</button>` : ''}</span>` : '';
+    const who = S.bull ? '' : mine ? 'Your throw' : mateT ? nm1(mateN) + ' throwing' : esc(first(op)) + ' throwing';
+    let ft;
+    if (S.bull) ft = S.bull.me == null ? `<div class="bft"><span class="bwho">Throw one dart at the bull<small>Closest throws first</small></span></div>` : `<div class="bft"><span class="bwho">Bull up<small>${S.bull.op == null ? 'Opponent throwing' : 'Closest throws first'}</small></span></div>`;
+    else if (mine && opened && left && stake(0) && oneDart(s)) ft = `<div class="bft pr"><span class="bwho">${stake(0) === 'set' ? 'Set' : 'Match'} dart<small>Your throw · ${dl(left)}</small></span>${slots}<span class="br"><span class="bco"><b>${dbl(s)}</b></span></span></div>`;
+    else ft = `<div class="bft${mine || mateT ? '' : ' opt'}${hint ? ' hh' : ''}"><span class="bwho">${who}<small>${small}</small></span>${slots}${hint ? `<span class="br">${hint}</span>` : ''}</div>`;
+    const legNo = (typeof legsPlayed === 'function' ? legsPlayed() : (me.legs + op.legs)) + 1;
+    const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')}${innerWidth <= 370 ? '' : ' to win'}</span>` : '';
+    // More routes: opens the existing #routes list (the hudRt flag, which toggles body.hud-rt; separate from LOOK.routesOpen, which drives the Routes button); only on my own throw, with routes on offer
+    const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
+    if (!rtOn) hudRt = false;
+    const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
+    const ttl = (money() || pair || innerWidth <= 430) ? '' : esc(nm.comp) + ' · ';
+    const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
+    return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
+  }
+  let hudRt = false;   /* hud=1: the existing #routes list (the phone rail) is shown only after More routes */
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
     if (!bug) { const hud = $id('hud'); if (!hud) return false; bug = document.createElement('div'); bug.id = 's4bug'; bug.setAttribute('aria-live', 'polite'); hud.appendChild(bug);
-      bug.addEventListener('click', e => { const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
+      bug.addEventListener('click', e => { const mo = HUD && e.target.closest('[data-s4more]'); if (mo) { e.preventDefault(); e.stopPropagation(); hudRt = !hudRt; try { render(); } catch (x) {} return; } const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && S.cur === 0 && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
     if (!ev) { const top = document.querySelector('#hud .top'), tr = $id('hudTr'); if (top) { ev = document.createElement('div'); ev.className = 's4m-ev'; if (tr && tr.parentNode === top) top.insertBefore(ev, tr); else top.appendChild(ev); } }
     return true;
   }
   let seenK = '', geoK = '';
   function render() {
     const on = active(), b = document.body;
-    if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
+    if (!on) { hudRt = false; b.classList.remove('hud-rt'); if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
     if (!ensure()) return;
-    let h; try { h = html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    let h; try { h = HUD ? hudHtml() : html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    b.classList.toggle('hud-rt', HUD && hudRt);
     const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}${h.mm ? ' mm' : ''}`; b.classList.toggle('s4m-money', !!h.mm); if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
     const evh = `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
@@ -105,6 +154,7 @@
   }
   // Career's format boards (tc/s4boards.js: pairs, sets, an S4 event's own legs, cricket, killer) own the screen while one is up (body.s4-board);
   // they redraw on 'tops:s4board' after every visit, so the bug checks again then too
+  if (HUD) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#routes .rt')) { hudRt = false; setTimeout(() => { try { render(); } catch (x) {} }, 0); } }, true);   /* picking a route closes the list */
   window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
