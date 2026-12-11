@@ -1,4 +1,4 @@
-// ring (backlog 14, default on, ?ring=0 off): the pull pad says Let go at the smallest ring (never 'turns green'), the sweet spot on the timing bar is lime, and the first 2 darts ever get one hint line while the pull builds. ?ring=0 = src: old label, no hint element, no style. Presentation only. No backend: supabase.co is blocked. usage: node tests/s4-ring.js [dir]
+// ring (backlog 14, default on, ?ring=0 off): the pull pad says Let go at the smallest ring (never 'turns green'), the pad line is lime in the window, and the first 2 darts ever get one hint line while the pull builds. ?ring=0 = src: old label, no hint element, no style. Presentation only. No backend: supabase.co is blocked. usage: node tests/s4-ring.js [dir]
 const path = require('path'), http = require('http'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css' };
 (async () => {
@@ -20,28 +20,27 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
       const o = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const pa = document.getElementById('pullArea'), lab = document.getElementById('paLabel');
         if (S.bull) { S.bull = null; S.cur = 0; startTurn(); await w(300); } S.noPullUntil = 0; S.busy = false; if (S.pulling) cancelPull(); await w(150);
         const o = { flag: !!(window.TOPS_RING && TOPS_RING.enabled), hasEl: !!document.querySelector('.pa-ringhint'), hasCss: !!document.getElementById('ring-css'), throws: save.totThrows };
-        S.pulling = true; S.over = false; S.inWin = false; S.pull = 0.3; S.pullSrc = 'pad'; feelPadTick(performance.now()); await w(450);
+        document.body.classList.remove('s4ft-on'); /* a press on the pad clears the first-time chip, as in play */ S.pulling = true; S.over = false; S.inWin = false; S.pull = 0.3; S.pullSrc = 'pad'; feelPadTick(performance.now()); await w(450);
         const hint = document.querySelector('.pa-ringhint'); o.label = lab.textContent; o.cls = pa.className; o.hintOp = hint ? +getComputedStyle(hint).opacity : -1; o.hintText = hint ? hint.textContent : '';
         const hr = hint && hint.getBoundingClientRect(); o.hintRect = hr ? [hr.left, hr.top, hr.right, hr.bottom].map(Math.round) : null; const lr = lab.getBoundingClientRect(); o.labRect = [lr.left, lr.top, lr.right, lr.bottom].map(Math.round); o.vw = innerWidth;
         const win = document.getElementById('paWin'); o.winBg = getComputedStyle(win).backgroundColor; o.winShown = getComputedStyle(win).display !== 'none';
-        window.__shot = 1; return o; });
+        if (window.__dbg !== 0) { const d = {}; for (const id of ['pullArea', 'pullPad', 'paLabel', 'paTrack', 'paWin']) { const e = document.getElementById(id), c = getComputedStyle(e), r = e.getBoundingClientRect(); d[id] = [c.display, c.visibility, c.opacity, c.zIndex, [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')].join(' '); } o.dbg = d; } return o; });
       if (shotDir) await p.screenshot({ path: path.join(shotDir, `ring-${tag0}-${mode}-pulling.png`) });
       const o2 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); Object.defineProperty(S, 'inWin', { get: () => true, set() {}, configurable: true }); feelPadTick(performance.now()); await w(450); /* the frame loop writes S.inWin every frame, so pin it for the read */ const lab = document.getElementById('paLabel'), hint = document.querySelector('.pa-ringhint');
         const r = { label: lab.textContent, color: getComputedStyle(lab).color, hintOp: hint ? +getComputedStyle(hint).opacity : -1 }; delete S.inWin; S.inWin = false; S.pulling = false; S.pull = 0; S.pullSrc = null; return r; });
       console.log(tag, JSON.stringify(o), JSON.stringify(o2));
-      if (mode === 'off') { if (o.flag || o.hasEl || o.hasCss) f.push(`${tag}: ?ring=0 left traces ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`); if (o.label !== 'Release when the ring turns green') f.push(`${tag}: ?ring=0 label ${o.label}`); if (lime(o2.color)) f.push(`${tag}: ?ring=0 in-window label is lime ${o2.color}`); if (lime(o.winBg)) f.push(`${tag}: ?ring=0 window is lime`); }
+      if (mode === 'off') { if (o.flag || o.hasEl || o.hasCss) f.push(`${tag}: ?ring=0 left traces ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`); if (o.label !== 'Release when the ring turns green') f.push(`${tag}: ?ring=0 label ${o.label}`); if (lime(o2.color)) f.push(`${tag}: ?ring=0 in-window label is lime ${o2.color}`); }
       else {
         if (!o.flag || !o.hasEl || !o.hasCss) f.push(`${tag}: default is not on ${JSON.stringify([o.flag, o.hasEl, o.hasCss])}`);
         if (o.label !== 'Let go at the smallest ring') f.push(`${tag}: label ${o.label}`);
         if (/green/i.test(o.label)) f.push(`${tag}: label still says green`);
-        if (o.winShown && !lime(o.winBg)) f.push(`${tag}: sweet spot not lime ${o.winBg}`);
         if (!lime(o2.color)) f.push(`${tag}: in-window ${o2.label} ${o2.color}`);
-        if (mode === 'on') { if (!(o.hintOp >= 0.9) || o.hintText !== 'Ring shrinks, then opens. Aim for the green.') f.push(`${tag}: hint not shown ${o.hintOp} ${o.hintText}`); if (o2.hintOp > 0.1) f.push(`${tag}: hint still on in the window`);
+        if (mode === 'on') { if (!(o.hintOp >= 0.9) || o.hintText !== 'Ring shrinks. Smallest is best. Red is late.') f.push(`${tag}: hint not shown ${o.hintOp} ${o.hintText}`); if (o2.hintOp > 0.1) f.push(`${tag}: hint still on in the window`);
           if (!o.hintRect || o.hintRect[0] < 0 || o.hintRect[2] > o.vw) f.push(`${tag}: hint outside viewport ${o.hintRect}`); if (o.hintRect && !(o.hintRect[3] <= o.labRect[1] + 2)) f.push(`${tag}: hint overlaps the label ${o.hintRect} vs ${o.labRect}`); }
         else if (o.hintOp > 0.1) f.push(`${tag}: hint shown after ${o.throws} darts`);
       }
       if (errs.length) f.push(`${tag}: page errors ${errs.slice(0, 2)}`); await ctx.close();
     }
   }
-  console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-ring (default on: pull line says smallest ring, sweet spot lime, hint on the first 2 darts only, gone in the window; ?ring=0 = old label, no element, no style)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
+  console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-ring (default on: pull line says smallest ring, pad line lime in the window, hint on the first 2 darts only, gone in the window; ?ring=0 = old label, no element, no style)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();

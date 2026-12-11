@@ -4,17 +4,18 @@
    1. While you hold, the pad said "Release when the ring turns green". The ring on the board is cream and only flashes lime for a moment in the
       perfect window, and only on Rookie and Club offline. On other levels it never turns green, so the line sent a new player looking for a colour.
       Now it says "Let go at the smallest ring": true at every level, and it is the whole rule (the ring shrinks, then opens again).
-   2. The sweet spot on the timing bar was a 2 px cream sliver, the same colour as the moving line. It is now the same lime as the ring flash, a
-      little thicker, so the bar and the ring agree. The pad line also turns lime inside the window.
-   3. First 2 darts ever (save.totThrows < 2): one extra line while the pull builds, "Ring shrinks, then opens. Aim for the green.", gone when
-      the window opens, the dart is let go, or the pad is anything but pulling. After that dart the hint never shows again.
+   2. The pad line turns lime inside the release window ("Now · let go"), the same lime as the ring's own flash. (The timing bar is hidden since
+      the v3 release cue: the ring is the cue, so nothing about the bar is touched.)
+   3. First 2 darts ever (save.totThrows < 2): one extra line while the pull builds, "Ring shrinks. Smallest is best. Red is late.", gone when
+      the window opens, the dart is let go, or the pad is anything but pulling. After that dart the hint never shows again. It says nothing about
+      colour for the good release, because the lime flash is Rookie and Club only; red (late) is true at every level.
    Own file: this one, plus one call in game4.js feelPadTick for the pull line (TOPS_RING.pullLabel). */
 (function (root) {
   'use strict';
   const RING_DEFAULT_ON = true;   // <<< ?ring=1 / ?ring=0 override it for a test
   const HINT_DARTS = 2;           // the hint shows while save.totThrows is under this
   const LABEL = 'Let go at the smallest ring';
-  const HINT = 'Ring shrinks, then opens. Aim for the green.';
+  const HINT = 'Ring shrinks. Smallest is best. Red is late.';
   const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('ring'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_ring', q); } catch (e) {} return q === '1'; }
     const s = root.sessionStorage && root.sessionStorage.getItem('tops_ring'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return RING_DEFAULT_ON; };
   const ENABLED = readFlag();
@@ -25,9 +26,7 @@
   const css = '.pa-ringhint{display:none}'
     + 'body.lk-match .pa-ringhint{display:block;position:absolute;left:18px;right:18px;top:34px;z-index:2;text-align:center;font:700 11px/1.3 Manrope,sans-serif;letter-spacing:.06em;text-transform:none;color:#c6f36b;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;pointer-events:none}'
     + 'body.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1}'
-    + '.pa.haswin .pa-track .pa-win{background:#c6f36b;box-shadow:0 0 6px rgba(198,243,107,.75);min-width:3px;top:-2px;bottom:-2px;border-radius:1px}'
-    + '.pa.haswin .pa-track .pa-tick{background:#c6f36b}'
-    + '.pa.inwin #paLabel{color:#c6f36b}';
+    + 'body .pa.inwin #paLabel{color:#c6f36b!important}';
   function boot() {
     const pa = doc.getElementById('pullArea'); if (!pa || pa.querySelector('.pa-ringhint')) return;
     const st = doc.createElement('style'); st.id = 'ring-css'; st.textContent = css; doc.head.appendChild(st);
