@@ -22,6 +22,8 @@
     try {
       if (!series || series.room !== room) series = emptySeries(room);
       if (!Array.isArray(players) || players.length < 2) return series;
+      // a completely different set of players in the same room code is a new series
+      if (series.rows.length && !players.some(p => series.rows.some(r => r.pid === String(p.pid == null || p.pid === '' ? p.name : p.pid)))) series = emptySeries(room);
       let max = -1; players.forEach(p => { const l = +p.legs; if (!isNaN(l) && l > max) max = l; });
       if (max < 0) return series;
       const win = new Set();
@@ -43,7 +45,7 @@
   function seriesText(series) {
     try {
       if (!series || !series.games || !series.rows.length) return '';
-      const rows = series.rows;
+      const seen = {}; const rows = series.rows.map(r => { const k = r.name.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? { name: r.name + ' (' + seen[k] + ')', wins: r.wins } : r; });
       if (rows.length === 2) return rows[0].name + ' ' + rows[0].wins + ' – ' + rows[1].wins + ' ' + rows[1].name;
       return rows.slice().sort((a, b) => b.wins - a.wins).map(r => r.name + ' ' + r.wins).join(' · ');
     } catch (e) { return ''; }
@@ -163,6 +165,7 @@
 
   /* ---------------- wiring ---------------- */
   function install() {
+    if (window.__s4fInstalled) return; window.__s4fInstalled = 1;
     css();
     // the old Share invite button (hidden by css) and the lobby's own invite
     const lob = $id('onLobby');
@@ -173,6 +176,7 @@
     const bd = $id('mpBoard'); if (bd) new MutationObserver(() => boardPaint()).observe(bd, { childList: true });
     const _em = endMatch;
     endMatch = function () { const r = _em.apply(this, arguments); try { record(); resultPaint(); setTimeout(resultPaint, 300); setTimeout(resultPaint, 1500); lobbyPaint(); } catch (e) {} return r; };
+    if (typeof onlineLeave === 'function') { const _ol = onlineLeave; onlineLeave = function () { F.series = emptySeries(''); return _ol.apply(this, arguments); }; const lb = $id('btnOnLeave'); if (lb) lb.onclick = onlineLeave; }
     if (typeof resultOnlineButtons === 'function') { const _rb = resultOnlineButtons; resultOnlineButtons = function (on) { const r = _rb.apply(this, arguments); try { resultPaint(); } catch (e) {} return r; }; }
   }
   Object.assign(API, { _record: record, _resultPaint: resultPaint, _lobbyPaint: lobbyPaint });   // for the test

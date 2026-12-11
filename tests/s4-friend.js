@@ -28,6 +28,9 @@ const f = [];
   for (const bad of [null, undefined, [], [{}], [{ legs: 'x' }, { legs: 'y' }], 'junk', [{ pid: '<b>', name: '<script>', legs: 1 }, { pid: 'z', legs: 0 }]]) {
     try { const r = F.addResult(null, 'Q', bad, false); const tx = F.seriesText(r); if (/[<>]/.test(tx)) f.push('P markup in the text: ' + tx); } catch (e) { f.push('P threw on ' + JSON.stringify(bad)); }
   }
+  { const d = F.addResult(null, 'D', [{ pid: 'a', name: 'Joel', legs: 2 }, { pid: 'b', name: 'Joel', legs: 1 }], false); if (F.seriesText(d) !== 'Joel 1 \u2013 0 Joel (2)') f.push('P same names: ' + F.seriesText(d));
+    const n2 = F.addResult(d, 'D', [{ pid: 'x', name: 'Ann', legs: 2 }, { pid: 'y', name: 'Bo', legs: 0 }], false); if (n2.games !== 1 || F.seriesText(n2) !== 'Ann 1 \u2013 0 Bo') f.push('P a whole new player set kept the old series: ' + F.seriesText(n2));
+    const n3 = F.addResult(d, 'D', [{ pid: 'a', name: 'Joel', legs: 0 }, { pid: 'z', name: 'Cy', legs: 2 }], false); if (n3.games !== 2) f.push('P a partly new player set wrongly reset'); }
   if (F.seriesText(null) !== '' || F.seriesText({}) !== '') f.push('P empty series text not empty');
   if (F.FRIEND_DEFAULT_ON !== false) f.push('P FRIEND_DEFAULT_ON is not false (a release flips it on purpose; this test is for the flag-off ship)');
 }
@@ -132,6 +135,54 @@ const f = [];
     const reset = await p.evaluate(() => document.getElementById('s4fSerLobby').hidden); if (!reset) f.push('D ' + tag + 'series survived a room change');
     const sx = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth); if (sx) f.push('F ' + tag + 'sideways scroll');
     if (p._pe.length) f.push('F ' + tag + 'page errors ' + p._pe.slice(0, 2).join(' | '));
+    await p.context().close();
+  }
+
+  // ---------- G the real endMatch path, forfeit, teams, 3+ board, share cancel, flag-off trace ----------
+  const peers = (p, n) => p.evaluate(n => { const names = [['g-1', 'Joel', 'ray'], ['g-2', 'Phil', 'rex'], ['g-3', 'Dave', 'tui']]; names.slice(0, n).forEach(x => window.__peer(x[0], { name: x[1], pro: x[2] })); }, n);
+  const begin = async p => { await p.evaluate(() => { const e = document.getElementById('walkAsk'); if (e) e.remove(); onlineStart(); }); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.online && S.p && S.p.length >= 2, null, { timeout: 30000 }); await p.waitForTimeout(500); };
+  const ser = p => p.evaluate(() => ({ t: (document.getElementById('s4fSerRes') || {}).textContent, shown: !!document.getElementById('s4fSerRes') && !document.getElementById('s4fSerRes').hidden, rows: TOPS_S4FRIEND_STATE.series.rows.map(r => r.wins).join(), games: TOPS_S4FRIEND_STATE.series.games, btn: document.getElementById('btnResultNext').textContent }));
+  for (const [w, h] of SIZES) {
+    const tag = 'G ' + w + 'x' + h + ' ';
+    // 3 players: the board You tag at this size, then the real endMatch
+    let p = await open(w, h, '&friend=1'); await host(p); await peers(p, 2); await p.waitForTimeout(300); await begin(p);
+    const bd = await p.evaluate(() => { const b = document.getElementById('mpBoard'), r = b.getBoundingClientRect(), y = b.querySelectorAll('.mpb-row.me .s4f-you'); return { hidden: b.hidden, you: y.length, other: b.querySelectorAll('.mpb-row:not(.me) .s4f-you').length, r: r.right, l: r.left, vw: innerWidth, sx: document.documentElement.scrollWidth > innerWidth, fs: y[0] && parseFloat(getComputedStyle(y[0]).fontSize), over: [...b.querySelectorAll('.mpb-row')].some(x => x.scrollWidth > x.clientWidth + 1) }; });
+    if (bd.hidden || bd.you !== 1 || bd.other || bd.r > bd.vw + 0.5 || bd.l < 0 || bd.sx || bd.fs < 12 || bd.over) f.push(tag + '3p board You tag: ' + JSON.stringify(bd));
+    await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; S.p[2].legs = 0; endMatch(); }); await p.waitForTimeout(1800);
+    let r = await ser(p); if (r.games !== 1 || r.rows !== '1,0,0' || !r.shown || !/^Series \u00b7 Hayden 1/.test(r.t || '') || !/Rematch/.test(r.btn)) f.push(tag + 'real endMatch 3p: ' + JSON.stringify(r));
+    await p.evaluate(() => onlineLeave()); await p.waitForTimeout(300);
+    const left = await p.evaluate(() => TOPS_S4FRIEND_STATE.series.games); if (left !== 0) f.push(tag + 'leaving the room kept the series');
+    if (p._pe.length) f.push(tag + 'page errors ' + p._pe.slice(0, 2).join(' | '));
+    await p.context().close();
+  }
+  { // 2 players, real endMatch, then a forfeit in the next match of the same room
+    const p = await open(390, 844, '&friend=1'); await host(p); await peers(p, 1); await begin(p);
+    await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
+    let r = await ser(p); if (r.games !== 1 || r.rows !== '1,0' || r.t !== 'Series \u00b7 Hayden 1 \u2013 0 Joel') f.push('G real endMatch 1v1: ' + JSON.stringify(r));
+    await p.evaluate(() => { const rb = document.getElementById('btnResultNext'); rb.click(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { window.__peer('g-1', { ready: true }); NET.ready = true; }); await begin(p);
+    await p.evaluate(() => { onlineLeft('g-1'); }); await p.waitForTimeout(3000);
+    r = await ser(p); if (r.games !== 2 || r.rows !== '2,0' || r.t !== 'Series \u00b7 Hayden 2 \u2013 0 Joel') f.push('G forfeit (the other side left): ' + JSON.stringify(r));
+    // share cancelled: no copy, no box, no prompt
+    await p.evaluate(() => { document.getElementById('result').hidden = true; });
+    await p.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, 'share', { value: () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })), configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); });
+    await p.evaluate(() => { const lob = document.getElementById('onLobby'); lob.hidden = false; document.getElementById('s4fGo').click(); }); await p.waitForTimeout(500);
+    const ab = await p.evaluate(() => ({ man: !document.getElementById('s4fMan').hidden, msg: document.getElementById('s4fMsg').textContent, copied: window.__copied, prompts: window.__prompts }));
+    if (ab.man || ab.msg || ab.copied || ab.prompts) f.push('G share cancelled showed a fallback: ' + JSON.stringify(ab));
+    if (p._pe.length) f.push('G 1v1 page errors ' + p._pe.slice(0, 2).join(' | '));
+    await p.context().close();
+  }
+  { // teams: seats 0 and 2 are one side
+    const p = await open(390, 844, '&friend=1'); await host(p); await p.evaluate(() => { const bt = document.querySelector('#mpMode button[data-v="1"]'); bt.click(); }); await peers(p, 3); await p.waitForTimeout(400); await begin(p);
+    const tm = await p.evaluate(() => S.teams); if (!tm) f.push('G teams: the match did not start as teams (test setup)');
+    await p.evaluate(() => { S.p[0].legs = 2; S.p[2].legs = 2; S.p[1].legs = 1; S.p[3].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
+    const r = await ser(p); if (r.games !== 1 || r.rows !== '1,0,1,0') f.push('G teams real endMatch: ' + JSON.stringify(r));
+    await p.context().close();
+  }
+  for (const [w, h] of SIZES) { // flag off: the css string and the pure API are the only trace
+    const p = await open(w, h, ''); await host(p);
+    const t = await p.evaluate(() => ({ css: typeof window.TOPS_S4FRIEND_CSS, inst: window.__s4fInstalled, el: !!document.querySelector('#s4f-css,#s4fInv,#s4fGo,#s4fSerLobby,#s4fSerRes,.s4f-you,.s4f-inv'), st: typeof window.TOPS_S4FRIEND_STATE, wrap: /s4f|record\(\)/.test(String(endMatch)), ls: localStorage.getItem('tops_friend') }));
+    if (t.inst || t.el || t.st !== 'undefined' || t.wrap || t.ls) f.push('G ' + w + 'x' + h + ' flag off left more than the css string: ' + JSON.stringify(t));
     await p.context().close();
   }
   await b.close(); done();
