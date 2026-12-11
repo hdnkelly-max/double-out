@@ -1,4 +1,4 @@
-// padtruth (?padtruth=1, off by default): the pull pad never lies. Label is Getting ready while the walk-on window, a noPullUntil window or busy blocks a pull; the timing label after a throw is styled apart from ready; a press in a short (<=450 ms) noPullUntil window is held and starts the pull when it ends (no double-fire, none after pointercancel); longer blocks drop the press. Flag off: nothing changes. No backend: supabase.co is blocked. usage: node tests/s4-padtruth.js [dir]
+// padtruth (default ON, ?padtruth=0 off): the pull pad never lies. Label is Getting ready while the walk-on window, a noPullUntil window or busy blocks a pull; the timing label after a throw is styled apart from ready; a press in a short (<=450 ms) noPullUntil window is held and starts the pull when it ends (no double-fire, none after pointercancel); longer blocks drop the press. Flag off: nothing changes. No backend: supabase.co is blocked. usage: node tests/s4-padtruth.js [dir]
 const path = require('path'), http = require('http'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css' };
 (async () => {
@@ -55,7 +55,8 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
   const ready = /Hold here to throw/, gr = /Getting ready/;
   // ---- A: flag on ----
   const pg = await run('?s3=1&s4=1'); const rOff = await pg.scen(false); const rOn = await pg.scen(true); const errsAll = pg.errs; await pg.ctx.close();
-  if (rOff.dflt) f.push('flag must default off');
+  if (!rOff.dflt) f.push('flag must default ON (?padtruth=0 is the kill switch)');
+  { const k = await run('?s3=1&s4=1&padtruth=0'); const kv = await k.p.evaluate(() => ({ flag: !!window.TOPS_PADTRUTH, pt: document.querySelectorAll('.pa.pt,.pa.ptim').length })); await k.ctx.close(); if (kv.flag || kv.pt) f.push('?padtruth=0 must switch the flag off: ' + JSON.stringify(kv)); }
   { const r = rOn, errs = errsAll, ctx = { close: async () => {} };
     if (!r.flag) f.push('flag not on');
     if (!ready.test(r.readyLabel) || !/ready/.test(r.readyCls)) f.push('ready baseline: ' + r.readyLabel + ' / ' + r.readyCls);
