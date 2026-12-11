@@ -4,7 +4,7 @@
    1. THE LOSER'S BANK NO LONGER FREEZES. A Pub first-round exit already pays the entry back plus $5 for your first 5 events (circuit.js firstExitFloor).
       From event 6 a player who keeps losing got the prize ($5) back against a $5 entry: net $0, the bank stuck at $85, and the cheapest home
       item ($60 Flat + $40 cabinet = $100) out of reach for good. With the flag on the same floor carries on to event 12, but only while the
-      bank is under $100, so it is a catch-up and not an income: at most 7 x $5 = $35 over a whole career, and it stops once you can afford
+      bank after the top-up would still be $100 or less (it never lifts you past $100), so it is a catch-up and not an income: at most 7 x $5 = $35 over a whole career, and it stops once you can afford
       your first item. Same rule as src otherwise (Pub, first match lost, plain knockout, x01, Season 4).
       Paid by wrapping TOPS_CIRCUIT.result: the extra goes through the same three places the prize does (bank, debt repayment, the history row
       and the returned prize), so every screen that reads the prize reads the real figure.
@@ -18,7 +18,7 @@
   const PACE_DEFAULT_ON = false;   // <<< the one line a release flips. ?pace=1 / ?pace=0 in the page still override it for a test
   const FLOOR_EVENTS = 12;         // the catch-up floor runs while the career has fewer than this many events (src: 5)
   const FLOOR_BONUS = 5;           // entry + this, the same bonus as src
-  const BANK_CAP = 100;            // ... and only while the bank (entry already paid) is under this: the first home item, Flat $60 + cabinet $40
+  const BANK_CAP = 100;            // ... and only if the bank (entry already paid) plus the topped-up prize stays at or under this, so it never ends above it: the first home item, Flat $60 + cabinet $40
 
   let ENABLED = false;
   const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('pace'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_pace', q); } catch (e) {} return q === '1'; }
@@ -31,7 +31,7 @@
   function extra(o) {
     const e = o.e; if (!o.s4 || !e || e.level !== 0 || e.noRank || e.kind !== 'ko' || (e.format && e.format.kind !== 'x01')) return 0;
     if (!o.firstMatchLost) return 0;
-    if (!(o.hist < FLOOR_EVENTS) || !(o.bank < BANK_CAP)) return 0;
+    if (!(o.hist < FLOOR_EVENTS) || !((o.bank | 0) + (e.entry | 0) + FLOOR_BONUS <= BANK_CAP)) return 0;
     return Math.max(0, (e.entry | 0) + FLOOR_BONUS - (o.prize | 0)); }
 
   // pure: the result-screen line. p = { prize, cost, extra }, bank = the bank now. Returns '' when there was no entry to explain.
@@ -48,13 +48,13 @@
       const lv = c && c.live;
       const pre = on() && lv && !won && lv.round === 0 && lv.rounds && lv.rounds[0] !== 'G' && lv.results && lv.results.length === 0
         ? { id: lv.id, hist: (c.history || []).length, bank: c.bank } : null;
-      const d0 = c ? c.debt | 0 : 0;
+      const d0 = c ? c.debt | 0 : 0, bk0 = c ? c.bank : 0;
       const r = orig.apply(this, arguments);
-      if (on() && r && r.done) { try { settle(E, c, r, pre, d0); } catch (x) {} }
+      if (on() && r && r.done) { try { settle(E, c, r, pre, d0, bk0); } catch (x) {} }
       return r; };
     w._pace = 1; E.result = w; return true; }
 
-  function settle(E, c, r, pre, d0) {
+  function settle(E, c, r, pre, d0, bk0) {
     const rec = c.history && c.history[c.history.length - 1]; if (!rec) return;
     let add = 0;
     if (pre) { const e = E.eventOf(pre.id); add = extra({ s4: E.isS4(), e, firstMatchLost: true, hist: pre.hist, bank: pre.bank, prize: r.prize }); }
@@ -63,7 +63,9 @@
     const ev = E.eventOf(rec.id);
     // got = what the prize really added to the bank: a recovery debt takes half of it back. A sponsor retainer and a promotion bonus are paid on top and are not part of this line.
     const got = (rec.prize | 0) - (d0 - (c.debt | 0));
-    r.pace = { prize: rec.prize | 0, got, cost: rec.cost | 0, extra: add, travel: ev && ev.travel > 0 ? 1 : 0 }; }
+    // whole = the prize (less any debt share) is the only money that moved at the finish; a retainer, a promotion grant or anything else makes the line leave it out. bank = the bank right after
+    const whole = (c.bank - bk0) === got;
+    r.pace = { whole, bank: c.bank, prize: rec.prize | 0, got, cost: rec.cost | 0, extra: add, travel: ev && ev.travel > 0 ? 1 : 0 }; }
 
   // ---- the result-screen line (both result screens: the S4 debrief and the classic earned panel) ----
   const CSS = '#s4deb .s4d-pz .s4d-pace{display:block;font:500 15px/1.3 var(--tk-font-body,system-ui,sans-serif);color:var(--tk-text-2,#c9ccd3);margin-top:6px;max-width:30ch}'
@@ -71,11 +73,13 @@
   function current() { try { const s = typeof S !== 'undefined' ? S : null, r = s && s.s3res; return r && r.done && r.pace ? r.pace : null; } catch (e) { return null; } }
   function bankNow() { try { const c = typeof career === 'function' ? career() : null; return c ? c.bank | 0 : 0; } catch (e) { return 0; } }
   function paint() {
-    const p = current(); if (!p) return; const ln = lineFor(p, bankNow()); if (!ln) return;
+    const p = current(); if (!p || !p.whole || bankNow() !== p.bank) return; const ln = lineFor(p, bankNow()); if (!ln) return;
     const pz = document.querySelector('#s4deb .s4d-pz');
     if (pz && !pz.querySelector('.s4d-pace')) { const em = document.createElement('em'); em.className = 's4d-pace'; em.textContent = ln; if (p.extra > 0) { const b = document.createElement('span'); b.textContent = 'Includes ' + money(p.extra) + ' catch-up pay.'; em.appendChild(b); } pz.appendChild(em); }
-    const n = document.getElementById('reNet');
-    if (n && n._pace !== p && !n.closest('#resEarn[hidden]')) { n._pace = p; n.classList.add('pace'); n.hidden = false; n.textContent = ln + (p.extra > 0 ? ' Includes ' + money(p.extra) + ' catch-up pay.' : ''); } }
+    applyNet(document.getElementById('reNet'), p, ln); }
+  // the classic panel: write the line when the node's own text differs (the game rewrites #reNet on every result render), never in a hidden panel
+  function applyNet(n, p, ln) { const want = ln + (p.extra > 0 ? ' Includes ' + money(p.extra) + ' catch-up pay.' : '');
+    if (n && !n.closest('#resEarn[hidden]') && (n.textContent !== want || n.hidden)) { n.classList.add('pace'); n.hidden = false; n.textContent = want; return true; } return false; }
   function ui() {
     if (typeof document === 'undefined') return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -83,7 +87,7 @@
     new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); }
 
   function install(E, force) { ENABLED = force == null ? readFlag() : !!force; if (!ENABLED) return false; return wrap(E); }
-  const API = { PACE_DEFAULT_ON, FLOOR_EVENTS, FLOOR_BONUS, BANK_CAP, extra, lineFor, install, wrap, setOn: v => { ENABLED = !!v; return ENABLED; }, on };
+  const API = { PACE_DEFAULT_ON, FLOOR_EVENTS, FLOOR_BONUS, BANK_CAP, extra, lineFor, applyNet, install, wrap, setOn: v => { ENABLED = !!v; return ENABLED; }, on };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.TOPS_PACE = API;
   if (root.TOPS_CIRCUIT && install(root.TOPS_CIRCUIT)) { if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui); }

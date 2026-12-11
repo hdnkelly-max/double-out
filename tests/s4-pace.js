@@ -18,9 +18,9 @@ const run = (E, n, how, bank, hook) => { const c = E.newCareer({ bank: bank == n
 // ---------- 1. pure rules ----------
 { const { P, E } = fresh(); const e = E.eventOf('pub_night'), base = { s4: true, e, firstMatchLost: true, hist: 5, bank: 80, prize: 5 };
   ok(P.PACE_DEFAULT_ON === false, 'PACE_DEFAULT_ON must ship false');
-  ok(P.extra(base) === 5, 'event 6, bank 80, prize $5 -> +$5 ' + P.extra(base));
+  ok(P.extra({ ...base, bank: 90 }) === 5, 'bank 90 + $10 = $100: still pays'); ok(P.extra(base) === 5, 'event 6, bank 80, prize $5 -> +$5 ' + P.extra(base));
   ok(P.extra({ ...base, hist: 11 }) === 5 && P.extra({ ...base, hist: 12 }) === 0, 'window ends at event 12');
-  ok(P.extra({ ...base, bank: 99 }) === 5 && P.extra({ ...base, bank: 100 }) === 0, 'bank cap $100');
+  ok(P.extra({ ...base, bank: 90 }) === 5 && P.extra({ ...base, bank: 91 }) === 0 && P.extra({ ...base, bank: 100 }) === 0, 'bank cap: pays only if the bank after the top-up is $100 or less');
   ok(P.extra({ ...base, prize: 10 }) === 0 && P.extra({ ...base, prize: 35 }) === 0, 'never on top of a bigger prize');
   ok(P.extra({ ...base, firstMatchLost: false }) === 0 && P.extra({ ...base, s4: false }) === 0, 'first-match loss and S4 only');
   ok(P.extra({ ...base, e: E.eventOf('kauri_cup') }) === 10 && P.extra({ ...base, e: E.eventOf('club_night') }) === 0 && P.extra({ ...base, e: E.eventOf('pub_killer') }) === 0 && P.extra({ ...base, e: E.eventOf('pub_cricket') }) === 0, 'Pub knockouts only, as src: the Cup tops up to its own entry + $5; Club, Killer and Cricket never');
@@ -36,16 +36,27 @@ const run = (E, n, how, bank, hook) => { const c = E.newCareer({ bank: bank == n
   const on = fresh(); ok(on.P.install(on.E, true) && on.E.result._pace, 'flag on: wrapped'); const B = run(on.E, 16, 'L'); const onBanks = B.L.map(x => x.b2);
   ok(JSON.stringify(onBanks.slice(0, 5)) === JSON.stringify(offBanks.slice(0, 5)), 'events 1 to 5 identical to src');
   ok(onBanks.slice(5).some((b, i) => b > 85), 'the loser bank moves after event 5 ' + onBanks);
-  const maxB = Math.max(...onBanks); ok(maxB >= 100 && maxB <= 105, 'it reaches the first home item ($100) and stops just past it, got ' + maxB + ' ' + onBanks);
+  const maxB = Math.max(...onBanks); ok(maxB === 100, 'it reaches the first home item ($100) and and never ends above it, got ' + maxB + ' ' + onBanks);
   const paid = B.L.filter(x => x.h.pace), tot = paid.reduce((s, x) => s + x.h.pace, 0);
   ok(paid.length >= 3 && tot <= 7 * 5, 'catch-up events ' + paid.length + ' total $' + tot + ' (cap $35)'); ok(B.L.slice(12).every(x => !x.h.pace), 'nothing after event 12');
-  ok(B.L.every(x => !x.h.pace || x.b1 < 100), 'only ever paid with the bank under $100');
+  ok(B.L.every(x => !x.h.pace || x.b2 <= 100), 'the bank never ends above $100 on a catch-up'); ok(B.L.every(x => x.b2 <= 100 || x.b1 > 90 || !x.h.pace), 'a player at $100 gets no more');
   // the end state differs from src by exactly the catch-up
   ok(B.c.bank - A.c.bank === tot, 'bank differs from src by exactly the catch-up: ' + (B.c.bank - A.c.bank) + ' vs ' + tot); }
 
 // flag off after install (switched off at run time) is src exactly, field for field
 { const a = fresh(); a.P.install(a.E, false); const b = fresh(); b.P.install(b.E, true); b.P.setOn(false); const seq = i => ['L', 'W', 'L', 'C', 'L', 'L'][i % 6];
   const A = run(a.E, 20, seq), B = run(b.E, 20, seq); ok(JSON.stringify(A.c) === JSON.stringify(B.c), 'flag off at run time: the whole career equals src'); ok(B.L.every(x => !x.r.pace && !x.h.pace), 'flag off: no pace fields anywhere'); }
+// (1) whole story: a retainer or a promotion grant on the same finish means the line is not drawn; a plain finish draws it
+{ const on = fresh(); on.P.install(on.E, true); const A = run(on.E, 3, 'L'); ok(A.L.every(x => x.r.pace.whole === true && x.r.pace.bank === x.b2), 'plain losses: whole, bank recorded');
+  const c = on.E.newCareer({ bank: 5000 }); c.ret = { id: 'harrows' }; on.E.setRet(true); on.E.setRetCap(0, 0); const e = on.E.calendar(c).filter(x => !x.invite)[0]; on.E.book(c, e.id); let r; for (let g = 0; g < 12 && c.live; g++) r = on.E.result(c, g === 0);
+  if (r && r.ret) ok(r.pace.whole === false, 'a retainer paid on the finish: not whole, no line'); ok(!r || !r.up || r.pace.whole === false, 'a promotion on the finish: not whole'); on.E.setRet(false);
+  const d = J(A.L[0].r.pace); ok(on.P.lineFor(d, A.L[0].b2) !== '', 'whole result draws a line'); }
+// (2) a redraw: the game rewrites #reNet, the line comes back; an untouched node is not rewritten
+{ const P = fresh().P; const mk = () => ({ textContent: '', hidden: true, classes: [], classList: { add() {} }, closest: () => null }); const n = mk(), p = { prize: 5, got: 5, cost: 5, extra: 0 }, ln = P.lineFor(p, 85);
+  ok(P.applyNet(n, p, ln) === true && n.textContent === ln && n.hidden === false, 'first draw writes the line');
+  ok(P.applyNet(n, p, ln) === false, 'an untouched node is left alone (no loop)');
+  n.textContent = ''; n.hidden = true; ok(P.applyNet(n, p, ln) === true && n.textContent === ln, 'after the game rewrites #reNet the same result gets its line back');
+  n.closest = () => ({}); n.textContent = ''; ok(P.applyNet(n, p, ln) === false, 'a hidden panel is not drawn into'); }
 // ---------- 3. replay-style money: every shown amount equals the real bank change ----------
 { ANY = true; const on = fresh(); on.P.install(on.E, true); let n = 0, sd = 7; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
   const how = () => { const x = rnd(); return x < .55 ? 'L' : x < .85 ? 'W' : 'C'; };
