@@ -150,7 +150,7 @@
     if (!b.classList.contains('s4m')) { b.classList.add('s4m'); }
     const lv = 's4m-L' + h.L; if (!b.classList.contains(lv)) { b.classList.remove('s4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6'); b.classList.add(lv); }
     // "Hold here to throw" only on a player's first three visits ever
-    let seen = false; try { seen = (save.totThrows || 0) >= 9; } catch (e) {} const sk = String(seen); if (sk !== seenK) { b.classList.toggle('s4m-seen', seen); seenK = sk; }
+    let seen = false; try { seen = (save.totThrows || 0) >= 9 || !!(window.TOPS_TIPS && !TOPS_TIPS.on()); } catch (e) {} const sk = String(seen); if (sk !== seenK) { b.classList.toggle('s4m-seen', seen); seenK = sk; }
     // banter sits one line under the release verdict at the top of the player pane; the routes sheet sits on the bug (measured once per size)
     const gk = innerWidth + 'x' + innerHeight; if (gk !== geoK) { geoK = gk; const pa = $id('pullArea'), r = pa && pa.getBoundingClientRect(); if (r && r.height) b.style.setProperty('--s4mbt', Math.round(r.top + 34) + 'px'); const br = bug.getBoundingClientRect(); if (br.height) b.style.setProperty('--s4mh', Math.round(br.height) + 'px'); }
   }
