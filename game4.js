@@ -4181,7 +4181,7 @@ const DRILLS=[
   target:()=>'T20',fmt:v=>Math.round(v)+' ms',perf:v=>1-v/150},
  {id:'clock',n:'Round the clock',kick:'Accuracy',soon:true,line:'1 to 20 in order. Fewest darts wins.'},
  {id:'builder',n:'Checkout builder',kick:'Finishing',soon:true,line:'Reachable finishes first. 170 is the advanced tier.'}];
-/* DOUBLES DRILL (Builder, 11 Dec, backlog 50): the doubles drill adds one optional practice drill, nine darts at one double. Default ON since v6.84; ?drills=0 is the kill switch (URL flag only, never remembered). It reuses the drill camera, board and pad, changes no throw maths, and gives no XP, money or arm growth. ?drills=0: nothing in this block runs. */
+/* DOUBLES DRILL (Builder, 11 Dec, backlog 50): the doubles drill adds one optional practice drill, nine darts at one double. Default ON since v6.85; ?drills=0 is the kill switch (URL flag only, never remembered). It reuses the drill camera, board and pad, changes no throw maths, and gives no XP, money or arm growth. ?drills=0: nothing in this block runs. */
 const DRL=(()=>{try{return new URLSearchParams(location.search).get('drills')!=='0';}catch(e){return false;}})();
 function d9Tgts(){const a=[];for(let i=1;i<=20;i++)a.push('D'+i);a.push('BULL');return a;}
 if(DRL)DRILLS.splice(3,0,{id:'dbl9',n:'Doubles drill',attr:'fi',kick:'Practice',darts:9,hi:true,
