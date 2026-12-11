@@ -17,22 +17,23 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--host-resolver-rules=MAP *.supabase.co ~NOTFOUND'] }); const fail = [], out = {}; let supa = 0;
   const HEAD_MAX = 0.06; // m: the pane camera frames the head bone and is frozen during the throw
   const ck = (c, m) => { if (!c) fail.push(m); };
-  const boot = async (qs, tag, key, name) => {
+  const boot = async (qs, tag, key, name, pre) => {
     const ctx = await b.newContext({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
     await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { const bad = u => /supabase\.co/.test(String(u && u.url || u)); const W = window.WebSocket; window.WebSocket = function (u, pr) { if (bad(u)) throw new Error('blocked'); return new W(u, pr); }; window.WebSocket.prototype = W.prototype; ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(k => window.WebSocket[k] = W[k]); const F = window.fetch; window.fetch = function (u) { if (bad(u)) return Promise.reject(new TypeError('blocked')); return F.apply(this, arguments); }; const X = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { if (bad(u)) throw new Error('blocked'); return X.apply(this, arguments); }; const SB = navigator.sendBeacon; if (SB) navigator.sendBeacon = function (u) { return bad(u) ? false : SB.apply(navigator, arguments); }; } catch (e) {} });
+    if (pre) await p.addInitScript(pre);
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube|cdnjs/, r => { if (/supabase\.co/.test(r.request().url())) supa++; r.abort(); });
     await p.goto(base + qs, { timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 }); await p.waitForTimeout(1200);
     // the name picks the player's model, and the model file is read at page start: save the name, reload, wait for the file, then start the match
-    await p.evaluate(nm => { save.authSeen = true; save.lessonDone = true; save.name = nm; persist(); }, name);
+    await p.evaluate(nm => { save.authSeen = true; save.lessonDone = true; save.name = nm; if (window.__vme) save.vlook = { me: window.__vme }; persist(); }, name);
     await p.reload({ timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 });
-    await p.waitForFunction(k => { try { return TOPS_RIGS().ids.includes(k); } catch (e) { return false; } }, key, { timeout: 200000 }).catch(() => {}); await p.waitForTimeout(1500);
-    await p.evaluate(nm => { save.authSeen = true; save.lessonDone = true; save.name = nm; save.totThrows = 500; save.matches = 30; newCareer(); save.tcWelSeen = 1; persist(); const l = $('login'); if (l) l.hidden = true; document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); }, name);
+    await p.waitForFunction(k => { try { return k === '*' || TOPS_RIGS().ids.includes(k); } catch (e) { return false; } }, key, { timeout: 200000 }).catch(() => {}); await p.waitForTimeout(1500);
+    await p.evaluate(nm => { save.authSeen = true; save.lessonDone = true; save.name = nm; if (window.__vme) save.vlook = { me: window.__vme }; save.totThrows = 500; save.matches = 30; newCareer(); save.tcWelSeen = 1; persist(); const l = $('login'); if (l) l.hidden = true; document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); }, name);
     await p.evaluate(nm => { const c = career(); c.next = null; const n = nextOpponent(); const T = TIERS[1]; beginMatch({ mode: 'career', tier: 1, p0: nm, oppKey: n.oppKey, oppName: 'Kayden Milne', oppAvg: T.avg, legs: T.legs, start: 501 }); }, name);
     const t0 = Date.now(); let st = ''; while (Date.now() - t0 < 300000) { st = await p.evaluate(() => { try { if (S.bull) { if (!window.__forced) { window.__forced = 1; S.bull = null; S.cur = 0; S.busy = false; startTurn(); } return 'bull'; } if (S.cur === 0 && !S.busy && !S.bull) return 'my'; return 'wait'; } catch (e) { return 'err'; } }); if (st === 'my') break; await p.waitForTimeout(400); }
     if (st !== 'my') fail.push(`${tag}: never reached my turn (${st})`);
     // the player's figure is the Tripo model for this name (the model file can land after the match starts)
-    const got = await p.waitForFunction(k => { const f = V._qa.fpFig && V._qa.fpFig(); return !!(f && f.userData && f.userData.B && f.userData.B.RightHandIndex1 && f.userData.ck === k); }, key, { timeout: 120000 }).then(() => true).catch(() => false);
+    const got = await p.waitForFunction(k => { const f = V._qa.fpFig && V._qa.fpFig(); return !!(f && f.userData && f.userData.B && f.userData.B.RightHandIndex1 && (k === '*' ? f.userData.ck !== 'hayden' : f.userData.ck === k)); }, key, { timeout: 120000 }).then(() => true).catch(() => false);
     ck(got, `${tag}: the player figure is not ${key}`); await p.waitForTimeout(1500);
     return { ctx, p, pe };
   };
@@ -67,9 +68,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     ck(ang(aim.sp, fol.sp) < SPINE_MAX, `${key}: the spine still takes the v6.80 lean in the follow-through (${out[key].spine} rad)`);
     ck(ang(aim.idx, back.idx) < .12 && ang(aim.sp, back.sp) < .02, `${key}: not back on the set a second after the release (${out[key].backIdx}, ${out[key].backSp})`);
     if (key === 'hayden') {
-      // Kayden Milne is the cast model tgaz: same phase, same finger bones (the Director's grip clip poses go on both)
-      const oppOk = await p.waitForFunction(() => { const o = V._qa.opp(); return !!(o && o.userData && o.userData.ck === 'tgaz' && o.userData.B && o.userData.B.RightHandIndex1); }, null, { timeout: 90000 }).then(() => true).catch(() => false);
-      out.kayden = { loaded: oppOk };
+      // Kayden Milne is a cast model (tgaz in v6.80, tkayden from v6.81): its file must load, then same phase, same finger bones (the Director's grip clip poses go on both)
+      const oppOk = await p.waitForFunction(() => { const o = V._qa.opp(); return !!(o && o.userData && /^t/.test(o.userData.ck || '') && o.userData.ck !== 'hayden' && o.userData.B && o.userData.B.RightHandIndex1); }, null, { timeout: 120000 }).then(() => true).catch(() => false);
+      out.kayden = { loaded: oppOk, ck: await p.evaluate(() => { const o = V._qa.opp(); return o && o.userData && o.userData.ck; }) };
+      ck(oppOk, 'Kayden (a cast model) did not load as the opponent: ' + out.kayden.ck);
       if (oppOk) {
         const ph = { phase: 'follow', pull: 1, k: .5 };
         const rd = async who => { await p.evaluate(({ ph, who }) => { S.view = who === 'opp' ? 1 : 0; S.cur = who === 'opp' ? 1 : 0; S.busy = true; S.oppArm = Object.assign({}, ph); window.TOPS_TA_T = null; window.TOPS_FORCEOA = Object.assign({}, ph); }, { ph, who }); await p.waitForTimeout(800);
@@ -85,6 +87,20 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     ck(on.pe.length === 0, `ON ${key} page errors ${on.pe.slice(0, 2).join(' | ')}`);
     await on.ctx.close();
   }
+
+  // ---- the windup lift (TOPS_TS.lift) reaches only hayden, tdavid and tlee; a cast model as the player and a non-Tripo player are untouched ----
+  const lifts = {};
+  const liftMove = async p => { const rd = async l => { await p.evaluate(l => { TOPS_TS.lift = l; window.TOPS_TA_T = null; window.TOPS_FORCEOA = { phase: 'pull', pull: 1, k: 1 }; }, l); await p.waitForTimeout(500); return p.evaluate(() => V._qa.fpFig().userData.B.RightHand.getWorldPosition(new THREE.Vector3()).toArray()); };
+    const a = await rd(0), c = await rd(38); await p.evaluate(() => { window.TOPS_FORCEOA = null; }); return Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]); };
+  { const h = await boot('?s4=1&throwanim=1&throwsame=1', 'lift-hayden', 'hayden', 'Hayden'); lifts.hayden = +(await liftMove(h.p)).toFixed(3); ck(lifts.hayden > .02, `hayden: the windup lift does not move the hand (${lifts.hayden} m)`); await h.ctx.close(); }
+  { const h = await boot('?s4=1&throwanim=1&throwsame=1', 'lift-cast', 'tmatt', 'Hayden', () => { window.__vme = 'tmatt'; });
+    const k = await h.p.evaluate(() => V._qa.fpFig().userData.ck); lifts.castKey = k; ck(k === 'tmatt', 'cast-as-player: the player figure is ' + k);
+    lifts.cast = +(await liftMove(h.p)).toFixed(3); ck(lifts.cast < .002, `cast model as player: the windup lift moved the hand (${lifts.cast} m)`);
+    ck(await h.p.evaluate(() => !TOPS_TS.same(V._qa.opp())), 'cast-as-player: TOPS_TS.same is true for the opponent'); ck(h.pe.length === 0, 'cast-as-player page errors ' + h.pe.slice(0, 2).join(' | ')); await h.ctx.close(); }
+  { const h = await boot('?s4=1&throwanim=1&throwsame=1&tripo=0', 'lift-nontripo', '*', 'Hayden');
+    const k = await h.p.evaluate(() => V._qa.fpFig().userData.ck); lifts.nonTripoKey = k; ck(k && !/^(hayden|t[a-z]+)$/.test(k), 'non-Tripo player: the figure is ' + k);
+    lifts.nonTripo = +(await liftMove(h.p)).toFixed(3); ck(lifts.nonTripo < .002, `non-Tripo player: the windup lift moved the hand (${lifts.nonTripo} m)`); ck(h.pe.length === 0, 'non-Tripo page errors ' + h.pe.slice(0, 2).join(' | ')); await h.ctx.close(); }
+  out.lifts = lifts;
 
   // ---- flag OFF (v6.80 behaviour) ----
   const off = await boot('?s4=1&throwanim=1&throwsame=0', 'off', 'hayden', 'Hayden');
