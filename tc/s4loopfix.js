@@ -23,12 +23,12 @@
   } catch (e) { console.warn('loopfix after', e); }
 
   /* 1: one tap row on the hub Home when points are waiting. v09 keeps its helpers private, so the count is bank + levels not yet banked from its public state. */
-  const CAPS = [40, 50, 60, 68, 75, 80];   /* v09's chapter caps by tier (capNow), mirrored: v09 does not export them */
   const pts = () => { try {
     const c = careerNow(); if (!c) return 0; const s = TOPS_st(); if (!s || !s.v) return 0;
     let lv = s.lvSeen; try { lv = Math.max(lv, C3.V3().lv); } catch (e) {}
     const n = (s.bank | 0) + (lv - s.lvSeen); if (n <= 0) return 0;
-    const t = c.tier || 0, cap = Math.min(85, t < 6 ? CAPS[t] : ((c.seasonN || 1) >= 2 ? 85 : 82));
+    const api = window.TOPS_ST2_API; if (!api || typeof api.capNow !== 'function') return 0;   /* no cap source: hide the row rather than guess */
+    const cap = Math.min(85, api.capNow());
     const vals = Object.keys(s.v).map(k => s.v[k]);
     return vals.some(v => v < cap) ? n : 0;   /* canSpend(): at the cap (or at 85, where syncPts pays points out as cash) there is nothing to spend */
   } catch (e) { return 0; } };
@@ -40,5 +40,5 @@
     UI.view.lf = 1;
   } catch (e) { console.warn('loopfix hub', e); } };
   if (document.readyState === 'complete') hook(); else addEventListener('load', hook);
-  document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#lfPts'); if (!t) return; e.preventDefault(); try { TOPS_statPick(() => showHub()); } catch (x) { console.warn('loopfix pick', x); } }, true);
+  document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#lfPts'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { TOPS_statPick(() => showHub()); } catch (x) { console.warn('loopfix pick', x); } }, true);
 })();

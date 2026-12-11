@@ -64,6 +64,18 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
         // F every stat at the chapter cap: points cannot be spent, so no row
         await p.evaluate(() => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = 40; }); s.bank = 2; persist(); career().tier = 0; showHub(); }); await p.waitForTimeout(1200);
         if (await p.evaluate(() => !!document.getElementById('lfPts'))) f.push(tag + 'F row shown with every stat at the chapter cap');
+        // F2 tier 6 and up: cap 82 in season 1, 85 from season 2 (v09's capNow); the row follows it
+        const capCase = async (tier, seasonN, val, want, why) => {
+          await p.evaluate(([tier, seasonN, val]) => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = val; }); s.bank = 2; const c = career(); c.tier = tier; c.seasonN = seasonN; persist(); showHub(); }, [tier, seasonN, val]); await p.waitForTimeout(1200);
+          const has = await p.evaluate(() => !!document.getElementById('lfPts')); if (has !== want) f.push(tag + 'F2 ' + why + ': row ' + (has ? 'shown' : 'hidden') + ', want ' + (want ? 'shown' : 'hidden')); };
+        await capCase(6, 1, 82, false, 'tier 6 season 1, every stat at 82');
+        await capCase(6, 1, 81, true, 'tier 6 season 1, stats at 81');
+        await capCase(6, 2, 82, true, 'tier 6 season 2, stats at 82 (cap 85)');
+        await capCase(6, 2, 85, false, 'tier 6 season 2, stats at 85');
+        await p.evaluate(() => { const c = career(); c.tier = 0; c.seasonN = 1; });
+        // F3 a lit flame with unspent points still shows the pick
+        await p.evaluate(() => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = 20; }); s.bank = 2; persist(); afterResult({ won: true, after: 'money', formLit: [{ id: 'sc', up: true, why: 'test' }] }); });
+        await waitScreen(p, 'perk'); if (!(await screens(p)).includes('perk')) f.push(tag + 'F3 lit flame with unspent points: the pick did not show');
         // G a lit form flame keeps its notice (the pick screen) even with no points to spend
         await p.evaluate(() => { const s = TOPS_st(); Object.keys(s.v).forEach(k => { s.v[k] = 20; }); s.bank = 0; persist(); afterResult({ won: true, after: 'money', formLit: [{ id: 'sc', up: true, why: 'test' }] }); });
         await waitScreen(p, 'perk'); if (!(await screens(p)).includes('perk')) f.push(tag + 'G form-lit notice was suppressed');
