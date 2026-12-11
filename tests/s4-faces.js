@@ -24,8 +24,13 @@ const cm = on.MODELS.filter(m => m.sex === 'm').map(m => cAll[m.id] || 0); ok(Ma
 // the player's own model is never an opponent
 for (const me of TRK) for (const n of all) { const k = on.key(n, me); ok(k !== me || on.MODELS.filter(m => m.sex === sex(k)).length < 2, n + ' drew the player model ' + me); ok(sex(k) === sex(on.key(n, 'hayden')), n + ' lost its sex when the player model moved it'); }
 ok(on.key('Nobody Known', 'hayden') === null, 'unknown name must fall back to the hash (null)');
-// stand-in: Tripo only, sex matched, never the player when another is loaded
-ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === null, 'stand-in never the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded'); ok(offW.TOPS_CASTSTAND('tmatt', k => k === 'hayden', 'hayden') === null && onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden', 'hayden') === 'hayden' && onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden' || k === 'tgaz', 'hayden') === 'tgaz', 'CASTSTAND: non-player first, player last resort, off = null');
+// stand-in: same sex only, never the player's, null when none loaded (the figure is then held undrawn)
+ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tshazza', k => k === 'hayden' || k === 'tmatt', 'hayden') === null, 'a male model never stands in for a woman'); ok(on.stand('tmatt', k => k === 'taroha', 'hayden') === null, 'a female model never stands in for a man');
+ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === null && on.stand('tmatt', k => k === 'tgraham', 'tgraham') === null, 'stand-in never the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded');
+ok(onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden', 'hayden') === null && offW.TOPS_CASTSTAND('tmatt', k => k === 'tgaz', 'hayden') === null && onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden' || k === 'tgaz', 'hayden') === 'tgaz', 'CASTSTAND: same-sex non-player only, off = null');
+// failed pin: the next same-sex model, not the player's, not itself failed, for every pin and every player model
+for (const me of ['hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya']) for (const k of on.MODELS.map(m => m.id)) { const failed = new Set([k]), a = on.alt(k, me, c => failed.has(c)); ok(a !== k && a !== me && sex(a) === sex(k), 'alt(' + k + ',me=' + me + ')=' + a); }
+ok(on.alt('tshazza', 'hayden', c => c !== 'tshazza') === 'tshazza', 'alt: everything failed returns the pin');
 const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n + ':' + on.key(n, 'hayden')) };
 (async () => {
   if (process.env.FACES_SHOTS || process.env.FACES_BROWSER) {
@@ -41,6 +46,18 @@ const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n +
     const OLD = { m: ['tmatt', 'ttane', 'tgraham'], f: ['taroha', 'tpriya'] }; const hashOld = (n, f) => { const u = n.toUpperCase(); let h = 0; for (let i = 0; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) >>> 0; const pool = f ? OLD.f : OLD.m; let i0 = h % pool.length; if (pool[i0] === 'hayden' && pool.length > 1) i0 = (i0 + 1) % pool.length; return pool[i0]; };
     old.forEach(([n, m, w]) => { if (!['DAVID', 'LEE', 'GENE'].includes(n.toUpperCase())) { ok(m === hashOld(n, false), '?faces=0 ' + n + ' got ' + m + ' not the old ' + hashOld(n, false)); ok(w === hashOld(n, true), '?faces=0 (f) ' + n); } }); ok(!p0.pe.length, 'faces=0 page errors ' + p0.pe); await p0.close();
     const p = await page(''); const live = await p.evaluate(n => n.map(x => TOPS_DBG.trOppKey({}, x)), all); all.forEach((n, i) => ok(live[i] === on.key(n, 'hayden'), 'page mapping differs from table for ' + n + ': ' + live[i]));
+    // cold start and a failed download (browser): opponent Haupai Puha is pinned to ttane
+    const pc = async (mode) => { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.pe = []; q.on('pageerror', e => q.pe.push(e.message)); await q.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_s3_welcome', '1'); } catch (e) {} });
+      await q.route(/jsdelivr|googleapis|gstatic|supabase/, r => r.abort()); await q.route(/chars\/ttane\.glb/, r => mode === 'fail' ? r.fulfill({ status: 404, body: '' }) : setTimeout(() => r.continue(), 5000));
+      await q.goto(base); await q.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3 && window.TOPS_DBG, null, { timeout: 240000 }); await q.waitForTimeout(2500);
+      await q.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; save.totThrows = 400; $('login').hidden = true; newCareer(); persist(); });
+      await q.evaluate(() => beginMatch({ mode: 'career', tier: 3, p0: 'Hayden', oppName: 'Haupai Puha', oppAvg: 60, legs: 3, purse: 50, local: true }));
+      const snap = () => q.evaluate(() => { const o = TOPS_DBG.opp(); return { ck: o && o.userData.ck, hold: !!(o && o.userData.fxHold), vis: !!(o && o.visible), tier: o && o.userData.ck, key: TOPS_DBG.trOppKey({}, 'Haupai Puha'), rigs: TOPS_RIGS().ids.join(), stand: !!(o && o.userData.stand), s3: !!(o && o.userData.s3fig) }; });
+      return { q, snap }; };
+    { const { q, snap } = await pc('slow'); const seq = []; for (const ms of [200, 1000, 1500, 1500]) { await q.waitForTimeout(ms); seq.push(await snap()); } report.coldStart = seq; ok(seq.every(x => x.hold || x.ck === 'ttane' || (x.ck && x.ck !== 'hayden' && x.ck !== 'tmatt' && /^t/.test(x.ck))), 'cold start drew a non-Tripo or wrong-sex or player model: ' + JSON.stringify(seq.map(x => x.ck)));
+      ok(seq.every(x => !x.hold || !x.vis), 'a held figure was visible'); ok(seq.every(x => x.ck !== 'hayden'), 'the opponent used the player model'); ok(!seq.some(x => x.stand), 'the toy stand-in was used'); await q.close(); }
+    { const { q, snap } = await pc('fail'); let s = null; for (let i = 0; i < 60; i++) { await q.waitForTimeout(500); s = await snap(); if (s.ck && s.ck !== 'hayden' && !s.hold && s.rigs.includes(s.ck)) break; } report.failed = s;
+      ok(s && s.ck && s.ck !== 'ttane' && s.ck !== 'hayden' && /^t/.test(s.ck) && sex(s.ck) === 'm' && !s.hold, 'failed ttane: opponent should end on a loaded male Tripo that is not the player: ' + JSON.stringify(s)); await q.close(); }
     // no toy: before a pinned file loads a portrait is withheld, then it lands as that Tripo model
     const first = await p.evaluate(() => { const a = TOPS_DBG.url('p', {}, 'Lisa Tane', 1); return a.slice(0, 5); });
     const ids = on.MODELS.map(m => m.id); await p.evaluate(ids => ids.forEach(i => window.TOPS_LOADCHAR(i)), ids); await p.waitForFunction(ids => ids.every(i => window.TOPS_RIGS().ids.includes(i)), ids, { timeout: 180000 });
