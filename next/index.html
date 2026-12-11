@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1797019346262";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797023004540";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -9527,6 +9527,46 @@ else
 <p>3D models used under Creative Commons Attribution 4.0:</p><ul><li>&ldquo;Dart&rdquo; by <a href="https://sketchfab.com/slothisticated" target="_blank" rel="noopener">Kabir</a> &middot; <a href="https://sketchfab.com/3d-models/dart-96aa56cca1ba45a9be5c43c07e696a0a" target="_blank" rel="noopener">Sketchfab</a> &middot; CC BY 4.0 (barrel and point, recoloured and resized per barrel)</li><li>&ldquo;Beer Tap&rdquo; by <a href="https://sketchfab.com/Jessica_Cooper" target="_blank" rel="noopener">Jessica Cooper</a> &middot; <a href="https://sketchfab.com/3d-models/beer-tap-848d23329e76434bba29034a9f508191" target="_blank" rel="noopener">Sketchfab</a> &middot; CC BY 4.0</li><li>&ldquo;Pint of Guinness&rdquo; by <a href="https://sketchfab.com/MatthewForgrave1998" target="_blank" rel="noopener">Matthew Forgrave</a> &middot; <a href="https://sketchfab.com/3d-models/pint-of-guinness-f4aedb44497640fca7e652898c3ff4c5" target="_blank" rel="noopener">Sketchfab</a> &middot; CC BY 4.0</li></ul>
 <button class="big" id="btnCreditsClose" type="button">Close</button></div></div>
 <div id="cardDraft" hidden></div><div id="cardTray" hidden></div><div id="cardFog"></div>
+<script>/* S4 NO TOY (Hayden 12 Dec: only Tripo-model characters appear anywhere; no toy/vinyl/old-style character art). Default ON.
+   ONE module, ONE kill switch: ?oldart=1 restores the old art (sticky per tab, sessionStorage tops_oldart), ?oldart=0 goes back to the new.
+   The module installs a flag and a few CSS rules; each exposure site asks TOPS_NOTOY.on() at the moment it draws (so the flag is read late,
+   after every other layer has loaded). If this file is missing every site falls back to the old behaviour (window.TOPS_NOTOY undefined).
+   LOAD ORDER: build.js puts this token right after the body, before every layer that draws: the title is drawn mid-load (s4set1's 500 ms tick fires
+   between scripts), so a flag defined at the end of the page let the toy fan and th_local be fetched first.
+   Sites (the S list of audit-old-style-characters-12dec):
+     1 title tiles  tc/s4set1.js title() + online() ; the Run fan is not built, Play a mate and the Run tile get a people-free plate (CSS here)
+     2 Big Stage    tc/bigstage.js: crowd atlases and the MC are not loaded or drawn; plates, lights, banners and the caption stay
+     3 Circuit tab  rb/s4hub.js art(): venue_t*.jpg plates (people-free) instead of the tn_t* back-view toy figure
+     4 pub loss     tc/s4set2.js reshapeResult + tc/s4first.js: no result_loss.jpg (first-match loss uses venue_t0)
+     5 3D crowd     game4.js makeCrowd(): no sprite crowd, no primitive crowd (the venue stays lit and seated, nobody in it)
+     6 house moment tc/s4cheeky.js: hm_telly and the Boys' Trip crew fallback are never used; a moment without art is the written gag with its icon
+     7 venue extras game4.js addExtra(): returns null (it built the leonard toy from a null name)
+   Not here: trading-card art, the Helicopter (default off), s3Rigged else-branch (wk-wave2 / wk-faces own it), tc/s4cast.js. */
+(function (root) {
+  'use strict';
+  const DEFAULT_ON = true;   // <<< the default; ?oldart=1 / ?oldart=0 in the page override it for a test (sticky per tab)
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('oldart'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_oldart', q); } catch (e) {} return q === '0'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_oldart'); if (s === '1' || s === '0') return s === '0'; } catch (e) {} return DEFAULT_ON; };
+  let ON = readFlag();
+  const on = () => ON;
+  // plates used where a toy picture was (only the ALLOW list below: each was viewed full size)
+  /* ALLOWLIST of images reviewed full size and found people-free: venue_t0..t3, walkon_pub, walkway_palace, stage_palace, w_win_t0. NOT clean (seated people or crowd heads): bg_pub, pub_walk, bg_stage, venue_t4..t6, th_backroom. */
+  const PLATE = { mate: 's3/assets/rb/venue_t0.jpg', run: 's3/assets/rb/venue_t2.jpg', band: 's3/assets/rb/venue_t0.jpg', loss: 's3/assets/rb/venue_t0.jpg', ladder: i => 'assets/rb/venue_t' + Math.max(0, Math.min(3, i | 0)) + '.jpg' };
+  const ALLOW = ['s3/assets/rb/venue_t0.jpg', 's3/assets/rb/venue_t1.jpg', 's3/assets/rb/venue_t2.jpg', 's3/assets/rb/venue_t3.jpg', 's3/s4stage/art/walkon_pub.webp', 's3/s4stage/art/walkway_palace.webp', 's3/s4stage/art/stage_palace.webp', 's3/assets/rb/w_win_t0.jpg'];
+  const CSS = 'html.s4nt #rbApp #s4Hm .pc.ic{background:linear-gradient(180deg,#1b1d23,#0d0e11);color:#f2f2f2;border:1px solid #2b2d34;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(225,38,45,.25)}'
+    + 'html.s4nt #rbApp #s4Hm .pc.ic .ph.ic{background:radial-gradient(60% 80% at 50% 45%,rgba(225,38,45,.34),rgba(10,11,14,.96)),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 7px,transparent 7px 14px);border-bottom:3px solid #e1262d;border-radius:6px 6px 2px 2px}'
+    + 'html.s4nt #rbApp #s4Hm .pc.ic .k{color:#ff5a62}html.s4nt #rbApp #s4Hm .pc.ic .go{background:#e1262d}'
+    + 'html.s4nt #title.s4r .s4r-fan{display:none!important}'
+    + 'html.s4nt #title.s4r .s4r-mmMate{background-image:url(' + PLATE.mate + ')!important}'
+    + 'html.s4nt #title.s4r .s4r-mmRun{background-image:url(' + PLATE.run + ')!important}';
+  function paint() { try { const h = root.document && root.document.documentElement; if (h) h.classList.toggle('s4nt', ON); } catch (e) {} }
+  function ui() { if (typeof document === 'undefined') return; const st = document.createElement('style'); st.id = 's4ntCss'; st.textContent = CSS; document.head.appendChild(st); paint(); }
+  const API = { DEFAULT_ON, PLATE, ALLOW, on, setOn: v => { ON = !!v; paint(); return ON; } };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_NOTOY = API;
+  if (document.head) ui(); else document.addEventListener('DOMContentLoaded', ui);
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <script>
 /* S3 (Season 3, Hayden 07:45): one flag for the whole Season 3 build. ?s3=1 turns it on and sticks (the home-screen app can't pass a URL flag;
    the Menu switch writes the same key), ?s3=0 turns it off. Season 3 has its own save slot on the device and in the cloud, so Season 2 saves
@@ -12612,7 +12652,7 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
  function spriteLayout(C,t){const P=C.sprite.geometry.attributes.position.array,U=C.sprite.geometry.attributes.uv.array;C.meta.forEach((q,i)=>{const lift=q.pose?-.45:0;const bob=q.pose?Math.abs(Math.sin(t*8+q.ph))*.05:Math.sin(t*1.3+q.ph)*.006;const y0=q.base+lift+bob,y1=y0+q.h;const hx=q.w/2*q.cx,hz=q.w/2*q.sx;
    P.set([q.x-hx,y0,q.z-hz,q.x+hx,y0,q.z+hz,q.x+hx,y1,q.z+hz,q.x-hx,y1,q.z-hz],i*12);const u0=q.ch/8,u1=(q.ch+1)/8,v1=1-q.pose/3,v0=1-(q.pose+1)/3;U.set([u0,v0,u1,v0,u1,v1,u0,v1],i*8);});
   C.sprite.geometry.attributes.position.needsUpdate=true;C.sprite.geometry.attributes.uv.needsUpdate=true;}
- function makeCrowd(spots){if(crowd){crowd.forEach(m=>venue.remove(m));}crowd=[];if(lastTier<2)spots=[];if(!spots.length)return;if(!window.GFX_LEGACY){loadCrowdTex();if(CROWD_TEX){const C=makeSpriteCrowd(spots);crowd=[C.sprite];crowd.C=C;return;}}if(lkPhone())return;
+ function makeCrowd(spots){if(crowd){crowd.forEach(m=>venue.remove(m));}crowd=[];if(lastTier<2||(window.TOPS_NOTOY&&TOPS_NOTOY.on()))spots=[];if(!spots.length)return;if(!window.GFX_LEGACY){loadCrowdTex();if(CROWD_TEX){const C=makeSpriteCrowd(spots);crowd=[C.sprite];crowd.C=C;return;}}if(lkPhone())return;
   const n=spots.length;const headG=new T.SphereGeometry(.1,10,8),bodyG=new T.CylinderGeometry(.14,.17,.52,10),shG=new T.SphereGeometry(.2,10,8),hairG=new T.SphereGeometry(.102,10,6,0,Math.PI*2,0,Math.PI*.5);
   const skinM=new T.MeshLambertMaterial({color:0xffffff}),bodyM=new T.MeshLambertMaterial({color:0xffffff}),hairM=new T.MeshLambertMaterial({color:0xffffff});
   const hm=new T.InstancedMesh(headG,skinM,n),bm=new T.InstancedMesh(bodyG,bodyM,n),sm=new T.InstancedMesh(shG,bodyM,n),hr=new T.InstancedMesh(hairG,hairM,n);
@@ -12653,7 +12693,7 @@ function setPlayerLook0(look,flight,name,tier){lastMe=[look,flight,name,tier];if
    solveArm(u.R,rs.clone().add(new T.Vector3(0,-.55,0)).addScaledVector(fwd,.08).addScaledVector(right,.03),rs.clone().addScaledVector(right,.5).add(down));aimHand(u.R,rs.clone().add(new T.Vector3(0,-2,0)).addScaledVector(fwd,.4),0);
    solveArm(u.L,ls.clone().add(new T.Vector3(0,-.55,0)).addScaledVector(fwd,.08).addScaledVector(right,-.03),ls.clone().addScaledVector(right,-.5).add(down));aimHand(u.L,ls.clone().add(new T.Vector3(0,-2,0)).addScaledVector(fwd,.4),0);}
   if(u.dt)u.dt.visible=kind==='set';}
- function addExtra(name,x,z,ry,kind,tier,lookOverride){if(lkPhone()||/^Pro /.test(name))return null;const look=Object.assign(lookFor(name),lookOverride||{});if(!look.sex&&/^(Shazza|Bev|Kiri|Mere|Aroha|Fallon|Tash|Jess|Sharon|Kim|Tina|Deb|Marg|Liz|Megan)/i.test(name))look.sex='f';if(!look.model)look.model=charKey(look,name);{const used=new Set(extras.map(e=>e.userData.ck));if(lastMe)used.add(charKey(lastMe[0],lastMe[2]));if(lastOpp)used.add(charKey(lastOpp[0],lastOpp[1]));if(used.has(look.model)){const fem=!!CHAR_F[look.model];const free=CHARS.filter(c=>!used.has(c)&&!!CHAR_F[c]===fem);const any=CHARS.filter(c=>!used.has(c));const pick=free[0]||any[0];if(pick)look.model=pick;}}const f=makeFigure(look,null,tier);f.position.set(x,0,z);f.userData.home=[x,z];f.rotation.y=ry;venue.add(f);f.updateWorldMatrix(true,true);poseStand(f,kind);f.userData.kind=kind;f.userData.seed=Math.random()*10;{if(f.userData.dt)f.userData.dt.visible=false;try{f.userData.B.LeftHand.children.forEach(c=>{if(c.userData.spare)c.visible=false;});}catch(e){}const pool=kind==='sit'?['sit','sittalk','sittalk']:kind==='mic'?['idle','breathe']:kind==='chalk'?['look','idle']:tier>=2?['idle','breathe','look','shift']:['drink','talk','idle','breathe','shift','look','bored','argue'];let h=0;String(name).split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);playClip(f,pool[h%pool.length],{t:f.userData.seed*3});}extras.push(f);return f;}
+ function addExtra(name,x,z,ry,kind,tier,lookOverride){if(lkPhone()||/^Pro /.test(name)||(window.TOPS_NOTOY&&TOPS_NOTOY.on()))return null;const look=Object.assign(lookFor(name),lookOverride||{});if(!look.sex&&/^(Shazza|Bev|Kiri|Mere|Aroha|Fallon|Tash|Jess|Sharon|Kim|Tina|Deb|Marg|Liz|Megan)/i.test(name))look.sex='f';if(!look.model)look.model=charKey(look,name);{const used=new Set(extras.map(e=>e.userData.ck));if(lastMe)used.add(charKey(lastMe[0],lastMe[2]));if(lastOpp)used.add(charKey(lastOpp[0],lastOpp[1]));if(used.has(look.model)){const fem=!!CHAR_F[look.model];const free=CHARS.filter(c=>!used.has(c)&&!!CHAR_F[c]===fem);const any=CHARS.filter(c=>!used.has(c));const pick=free[0]||any[0];if(pick)look.model=pick;}}const f=makeFigure(look,null,tier);f.position.set(x,0,z);f.userData.home=[x,z];f.rotation.y=ry;venue.add(f);f.updateWorldMatrix(true,true);poseStand(f,kind);f.userData.kind=kind;f.userData.seed=Math.random()*10;{if(f.userData.dt)f.userData.dt.visible=false;try{f.userData.B.LeftHand.children.forEach(c=>{if(c.userData.spare)c.visible=false;});}catch(e){}const pool=kind==='sit'?['sit','sittalk','sittalk']:kind==='mic'?['idle','breathe']:kind==='chalk'?['look','idle']:tier>=2?['idle','breathe','look','shift']:['drink','talk','idle','breathe','shift','look','bored','argue'];let h=0;String(name).split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);playClip(f,pool[h%pool.length],{t:f.userData.seed*3});}extras.push(f);return f;}
  let _exT=0;function extrasIdle(t){const dt=_exT?Math.min(.1,Math.max(0,t-_exT)):0;_exT=t;for(const f of extras){f.visible=!titleOn;const hm=f.userData.home;if(f.userData.mixer){if(!f.userData.frozen||window.TOPS_EXTRA_ANIM===true){f.userData.mixer.update(f.userData.frozen?dt:.8);f.userData.frozen=true;}if(hm){f.position.x=hm[0];f.position.z=hm[1];f.position.y=0;}continue;}if(hm){f.position.x=hm[0];f.position.z=hm[1];}f.position.y=0;}}
  let ledWall=null;
  const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);})();KEEP.add(glowTex);
@@ -12740,7 +12780,7 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
    const len=ty-.2;const cone=new T.Mesh(new T.ConeGeometry(big?.85:.6,len,18,1,true),i%2?whiteBeam:beamMat);cone.position.set(TX-.4,ty-.2-len/2,z);cone.rotation.z=-.12;cone.userData.ph=i*1.3;G.add(cone);
    if(big)cone.onBeforeRender=()=>{const s=performance.now()/1000;cone.rotation.z=-.12+Math.sin(s*.18+cone.userData.ph)*.12;cone.rotation.x=Math.cos(s*.14+cone.userData.ph)*.08;};}
   // crowd: stepped seating, varied shirts, rim-lit, phone lights (v1.70)
-  const rows=PLATE?0:({4:4,5:5,6:7}[t]||0),per={4:14,5:16,6:20}[t]||0;
+  const rows=(PLATE||(window.TOPS_NOTOY&&TOPS_NOTOY.on()))?0:({4:4,5:5,6:7}[t]||0),per={4:14,5:16,6:20}[t]||0;
   // Art (Trans-Tasman, ChatGPT 6.5 'too empty, no event identity'): a qualifier, not an arena. The same stepped
   // stands, but ~a dozen believable seated spectators from the crowd atlas instead of 56 box figures, and a
   // trackside hoarding banner at the front of the stands, low enough to read behind the thrower's legs.
@@ -15255,7 +15295,8 @@ function renderPlay(){const c=career(),v=V3();const host=$('c3play');if(!host||!
  let hook='';{const h=hookLine();if(h&&!/wants another go|^Contract/.test(h))hook=h;}
  const big=race.match(/^(\d+(?:st|nd|rd|th))\s*·\s*(.*)$/);const bigA=big?big[1]:(sn&&sn.ko?`Rd ${Math.min(sn.week,sn.len)}`:n.intro?'Fill‑in':'Wk '+(sn?Math.min(sn.week,sn.len):1));const bigB=big?big[2]:(sn&&sn.ko?`of ${sn.len} · lose and you’re out`:race);
  const oppPt=V.portrait(oppLookFor(n),n.oppName2||n.oppName,c.tier,0);const vimg=c.tier<=1?'pub':c.tier<=3?'club':'stage';
- const altArt={rev:oppPt?`url(${oppPt})`:'',money:'url(assets/ui/th_backroom.webp),url(assets/ui/bg_pub.webp)',local:`url(assets/ui/th_local.webp),url(assets/ui/bg_${vimg}.webp)`};
+ const NTX=!!(window.TOPS_NOTOY&&TOPS_NOTOY.on()),vtp=i=>`url(assets/rb/venue_t${Math.max(0,Math.min(3,i|0))}.jpg)`;
+ const altArt={rev:oppPt?`url(${oppPt})`:'',money:NTX?vtp(0):'url(assets/ui/th_backroom.webp),url(assets/ui/bg_pub.webp)',local:NTX?vtp(c.tier):`url(assets/ui/th_local.webp),url(assets/ui/bg_${vimg}.webp)`};
  host.innerHTML=`
  <section class="c3x-hero">${heroImg()}<div class="c3x-copy"><div class="c3x-k">${sn?(sn.ko?'The Palace':`${t.n} · week ${Math.min(sn.week,sn.len)} of ${sn.len}`):t.n}</div><h1 class="c3x-big">${bigA}</h1><div class="c3x-sub">${bigB}</div><div class="c3-pips" aria-label="Season form">${pips}</div></div></section>
  <article class="c3x-fix${promoNight?' promo':''}${n.rival?' rival':''}">
@@ -15278,13 +15319,13 @@ function renderSeason(){const c=career(),v=V3();const host=$('c3season');if(!hos
  const rows=sn&&!sn.ko?seasonPos(sn):null;const yi=rows?rows.findIndex(r=>r.you):-1;
  const rep=REP.filter(r=>v.fame>=r[0]).pop();const nextRep=REP.find(r=>r[0]>v.fame);
  const stake=rows?(yi<=1?`In the promotion places. ${sn.len-sn.week+1} fixture${sn.len-sn.week===0?'':'s'} left.`:(rows[1].pts-rows[yi].pts<=0?`Level on points with the top two. ${sn.len-sn.week+1} fixtures left.`:`${rows[1].pts-rows[yi].pts} pts behind ${rows[1].name} for promotion. ${sn.len-sn.week+1} left.`)):sn&&sn.ko?'Knockout. Lose once and it’s over.':'';
- const ch=String(CHAPTERS[c.tier]).split(' · ');const ROADV=['th_local','bg_pub','bg_club','bg_club','bg_stage','th_arena','bg_stage'];const ROADP=['center','70% 50%','30% 40%','75% 50%','50% 35%','center','80% 40%'];
+ const ch=String(CHAPTERS[c.tier]).split(' · ');const ROADV=['th_local','bg_pub','bg_club','bg_club','bg_stage','th_arena','bg_stage'];const NTR=!!(window.TOPS_NOTOY&&TOPS_NOTOY.on()),vtr=i=>`url(assets/rb/venue_t${Math.max(0,Math.min(3,i|0))}.jpg)`,roadArt=i=>NTR?`${vtr(i)},${vtr(0)}`:`url(assets/ui/${ROADV[i]}.webp),url(assets/ui/bg_stage.webp)`;const ROADP=['center','70% 50%','30% 40%','75% 50%','50% 35%','center','80% 40%'];
  const me=rows&&rows[yi];
  host.innerHTML=`<section class="c3x-hero c3x-ch">${heroImg()}<div class="c3x-copy"><div class="c3x-k">${ch[0]}</div><h1 class="c3x-big sm">${ch[1]||TIERS[c.tier].n}</h1><div class="c3x-sub">${stake}</div></div></section>
  <div class="c3x-strip"><div><small>Position</small><b>${rows&&me&&me.p>0?ord(yi+1):'–'}<i>/${rows?rows.length:'–'}</i></b></div><div><small>Points</small><b>${me?me.pts:'–'}</b></div><div><small>Record</small><b>${c.wins}–${c.losses}</b></div><div><small>Next</small><b class="nm">${n?c3First(n.oppName):'–'}</b></div></div>
  <div id="c3TableSlot"></div>
  <div class="c3x-sh"><b>Road to the Palace</b><span>${c.tier+1} of 7</span></div>
- <div class="c3x-road">${TIERS.map((T,i)=>`<div class="c3x-ven${i<c.tier?' done':i===c.tier?' cur':' lock'}" style="--art:url(assets/ui/${ROADV[i]}.webp),url(assets/ui/bg_stage.webp);--pos:${ROADP[i]}"><span class="c3x-vn">${i+1}</span>${i>c.tier?'<img class="lk" src="assets/ui/ic_lock.webp" alt="">':''}<b>${T.venue.split(' · ')[0]}</b><small>${i<c.tier?'Done':i===c.tier?'You are here':T.n}</small></div>`).join('')}</div>
+ <div class="c3x-road">${TIERS.map((T,i)=>`<div class="c3x-ven${i<c.tier?' done':i===c.tier?' cur':' lock'}" style="--art:${roadArt(i)};--pos:${ROADP[i]}"><span class="c3x-vn">${i+1}</span>${i>c.tier?'<img class="lk" src="assets/ui/ic_lock.webp" alt="">':''}<b>${T.venue.split(' · ')[0]}</b><small>${i<c.tier?'Done':i===c.tier?'You are here':T.n}</small></div>`).join('')}</div>
  <div class="c3x-sh"><b>Contracts</b><span>${v.conDone} done</span></div>
  <div class="c3x-cons">${conList().map((k,i)=>`<div class="c3x-crow${i===0?' pin':''}"><img src="assets/ui/ic_${i===0?'star':'cash'}.webp" alt=""><div><small>${i===0?'Pinned · ':''}${k.from}</small><b>${k.t}</b></div><em>${money(k.cash)}<span>+100 XP</span></em></div>`).join('')}</div>
  <div class="c3x-feat c3x-rep"><img src="assets/ui/ic_trophy.webp" alt=""><div><div class="c3-ch"><b>${rep[1]}</b><span>Reputation</span></div><div class="c3-bar"><i style="width:${v.fame}%"></i></div><p class="help">${nextRep?`${nextRep[0]-Math.floor(v.fame)} to “${nextRep[1]}”: ${nextRep[2].toLowerCase()}.`:rep[2]+'.'}</p></div></div>
@@ -15909,7 +15950,7 @@ try{if('speechSynthesis'in window&&typeof words==='function'){const SY=window.sp
   const v=l.replace(/ scored$/,'');const n=num(v);return n==null?null:'s'+n;}catch(e){return null;}};
  let buf=[],pend=false;SY.speak=function(u){try{if(typeof S==='undefined'||!S)return orig(u);buf.push(u&&u.text||'');if(!pend){pend=true;queueMicrotask(()=>{pend=false;const raw=buf.join(' ').replace(/\s+/g,' ').trim();const parts=buf.slice();buf=[];try{const k=window.TOPS_lineClip(parts.length===1?parts[0]:raw);if(k)clip(k,.9);}catch(e){}});}}catch(e){}};}}catch(e){console.warn('no-speech map',e);}
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
 <style id="v04-css">
 #btnSettle,.hr .settle{display:none!important}
 .card-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
@@ -15942,7 +15983,7 @@ setInterval(()=>{if(!S||!S.p||S.p.length<2){prev=null;doneSaid=false;return;}
  prev=[S.p[0].score,S.p[1].score];
  if(S.cur===0&&!S.pulling&&S.visit&&S.visit.length===0&&!S.aimSaid){S.aimSaid=1;say('aim',ui.tier>=4?.06:.12);}if(S.cur!==0)S.aimSaid=0;},500);
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
+</script>
 <script>
 /* ===== v0.5: perfect = tight, AI heart rate, audible heartbeat, 9 new cards ===== */
 (function(){
@@ -16024,7 +16065,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.81';
+window.TOPS_VER='6.82';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -26050,7 +26091,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.65)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.66)</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
@@ -28524,7 +28565,7 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   const CI = () => window.TOPS_CIRCUIT, ST = () => { try { return window.TOPS_S3 && TOPS_S3._circ ? TOPS_S3._circ() : null; } catch (e) { return null; } };
   const SHORT = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tas', 'Tour Card', 'Palace'];
-  const art = i => `assets/rb/tn_t${Math.max(0, Math.min(6, i | 0))}.jpg`;
+  const art = i => (window.TOPS_NOTOY && TOPS_NOTOY.on()) ? TOPS_NOTOY.PLATE.ladder(i) : `assets/rb/tn_t${Math.max(0, Math.min(6, i | 0))}.jpg`;   /* s4notoy: people-free venue plates, not the toy back-view figure */
   // the level accent, the same ladder as the match screen's score bug: Pub white, then bronze, red, silver, red, gold (Palace)
   const ACC = ['#f2f2f2', '#c98b4f', '#e1262d', '#c9ced6', '#e1262d', '#d7dbe2', '#e9c46a'];
   const PLAYS = (a, lv) => { try { return window.TOPS_OPP_SHIFT ? TOPS_OPP_SHIFT(a, lv, true) : a; } catch (e) { return a; } };
@@ -34213,6 +34254,7 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
     star: SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), home: SVG('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
     dev: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), devices: SVG('<rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="10" rx="1"/><path d="M7 19h6"/>'),
     trophy: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>'), back: SVG('<path d="M15 5l-7 7 7 7"/>') };
+  const NT = () => { try { return !!(window.TOPS_NOTOY && TOPS_NOTOY.on()); } catch (e) { return false; } };   /* s4notoy: no toy art (?oldart=1 restores it) */
   const lvName = () => { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return { n: v.level.n, wk: v.week, lv: v.level.i + 1 }; } catch (e) {} return null; };
   const guest = () => { try { return !(window.TOPS_AUTH && TOPS_AUTH.user && TOPS_AUTH.user()) && !(save && (save.uid || (save.cloudUser && save.cloudUser.id))); } catch (e) { return true; } };
 
@@ -34245,7 +34287,7 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
     const les = $id('btnLesson'); if (les && !les.dataset.s4) { les.dataset.s4 = '1'; les.textContent = 'How to throw ›'; }
     const tiles = { mmMate: ['Play a mate', 'Online, 2 to 5'], mmRun: ['The Run', 'Three lives, a card each win'], mmThrow: ['Practice', 'Practice and drills'] };
     for (const id in tiles) { const b = $id(id); if (!b) continue; b.classList.add('s4r-tile', 's4r-' + id); const bb = b.querySelector('b'), sm = b.querySelector('small'); if (bb) bb.textContent = tiles[id][0]; if (sm) sm.textContent = tiles[id][1];
-      if (id === 'mmRun' && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
+      if (id === 'mmRun' && !NT() && !b.querySelector('.s4r-fan')) b.insertAdjacentHTML('afterbegin', `<span class="s4r-fan" aria-hidden="true">${['crowd', 'gang', 'heckle'].map(k => `<i style="background-image:url(${asset('s3/assets/ui/card_' + k + '.webp')})"></i>`).join('')}</span>`); }
     /* doc 18: the footer splits the account line (who you are) from the links (How to throw, Sign out with a confirm tap, Credits) */
     try { const au = $id('tlAuth'), u = typeof save !== 'undefined' && save.cloudUser; if (au && u && au.querySelector('#tlOut')) { au.innerHTML = 'Signed in as <b>' + String(u.name || 'you').replace(/[<&]/g, '') + '</b>'; }
       let so = foot.querySelector('.s4r-so'); if (u && !so) { so = document.createElement('button'); so.type = 'button'; so.className = 'tl-link s4r-so'; so.textContent = 'Sign out'; let tm = 0;
@@ -34278,7 +34320,7 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
 
   /* ---------- Play online ---------- */
   function online() { const f = $id('friends'); if (!f) return; f.classList.add('s4r');
-    const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset('s3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
+    const head = f.querySelector('.mp-head'); if (head && !head.querySelector('.s4r-band')) { head.insertAdjacentHTML('afterbegin', `<div class="s4r-band" style="background-image:url(${asset(NT() ? TOPS_NOTOY.PLATE.band : 's3/assets/ui/th_local.webp')})"></div><div class="s4r-ttl"><span class="s4r-k">Live online · 2 to 5 players</span><h1>Play online</h1><p>Invite mates. Everyone plays a pro, not their career player, so it’s fair.</p></div>`);
       const bk = $id('btnFriendsBack'); if (bk) { bk.innerHTML = IC.back; bk.setAttribute('aria-label', 'Back'); } }
     // the fairness line lives in the band now: not twice
     f.querySelectorAll('.mp-grid p, .mp-grid .mp-note').forEach(e => { if (/plays a pro, not their career player/.test(e.textContent) && !e.closest('.s4r-ttl')) e.hidden = true; }); }
@@ -34619,7 +34661,7 @@ html.s4play #s4Ft .pk small{font:500 11px/1.15 var(--tk-font-body);color:var(--t
     if (hero) { const res = hero.querySelector('.rbw-res'); if (res) res.textContent = s.won ? 'WON' : 'LOST';
       // a loss at the pub: the loss art (the Kauri Arms, head in hand) in place of the darkened win photo; other levels keep theirs
       const im = hero.querySelector('.rb-im'); let t = 0; try { t = career().tier | 0; } catch (e) {}
-      if (!s.won && t === 0 && im) { let u = 'assets/rb/result_loss.jpg'; try { if (typeof window.TOPS_S3_IMG === 'function') u = TOPS_S3_IMG(u); } catch (e) {} im.style.backgroundImage = `url(${u})`; hero.classList.remove('rbw-dim'); hero.classList.add('s4rs-lossart'); }
+      if (!s.won && t === 0 && im && !(window.TOPS_NOTOY && TOPS_NOTOY.on())) { let u = 'assets/rb/result_loss.jpg'; try { if (typeof window.TOPS_S3_IMG === 'function') u = TOPS_S3_IMG(u); } catch (e) {} im.style.backgroundImage = `url(${u})`; hero.classList.remove('rbw-dim'); hero.classList.add('s4rs-lossart'); }
       hero.insertAdjacentHTML('afterend', legsTable(s)); }
     // stat cells: the number first, the label under it, NONE when there's nothing
     sc.querySelectorAll('.rbw-t').forEach(t => { const b = t.querySelector('b'), sm = t.querySelector('small'); if (!b || !sm) return;
@@ -35988,7 +36030,7 @@ html.menu2 #rbApp .s4c3-tile{min-height:76px}
     else if (!won && d.nextNight) { go = d.nextNight.wk === 'next week' ? 'Next league night' : 'Play on'; gos = `${esc(d.nextNight.where || d.nextNight.n)} · ${d.nextNight.wk}`; back = 'Practise the throw first'; }
     const el = document.createElement('div'); el.id = 's4Rw'; el.className = 's4rw' + (won ? ' w' : ' l'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 's4RwH');
     const frac = d.need ? d.xp / d.need : 0;
-    el.innerHTML = `<div class="art" style="background-image:url(${asset(won ? 's3/plates/pub_walk.webp' : 'assets/rb/result_loss.jpg')})"></div><div class="bd">
+    el.innerHTML = `<div class="art" style="background-image:url(${asset(won ? 's3/plates/pub_walk.webp' : (window.TOPS_NOTOY && TOPS_NOTOY.on()) ? TOPS_NOTOY.PLATE.loss : 'assets/rb/result_loss.jpg')})"></div><div class="bd">
       <span class="k">${esc(evName)}${round ? ' · ' + esc(round) : ''}</span><h2 id="s4RwH">${head}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}
       <div class="lv"><span class="ring">${ringSvg(frac)}<b>${d.lv1}</b></span><span class="t"><small>${d.ups ? `Level up · ${d.at.lv} → ${d.lv1}` : `Level ${d.lv1}`}</small><b>${d.gained ? '+' + d.gained.toLocaleString('en-NZ') + ' XP' : 'XP for the night'}</b><small>${ptsTxt}</small></span></div>
       ${rows.length ? `<div class="rows">${rows.join('')}</div>` : ''}${cells}${nxRow}
@@ -41120,6 +41162,8 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 }, BASE = 's3/s4stage/art/';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = (e, d) => { try { if (window.TOPS_BS_TRACE) TOPS_BS_TRACE.push([Math.round(performance.now()), e, d]); if (window.TOPS_BS_DEBUG) console.log('bigstage ' + e + ' ' + JSON.stringify(d)); window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(e, d); } catch (x) {} };
+  /* s4notoy (Hayden 12 Dec: only Tripo characters): the toy crowd atlases and the MC are not loaded or drawn; plates, lights, banners and the caption stay. ?oldart=1 restores them */
+  const NT = () => { try { return !!(window.TOPS_NOTOY && TOPS_NOTOY.on()); } catch (e) { return false; } };
   const HOME = 'Tūī Downs';   // the fictional home town (the local is Tūī Downs RSA)
 
   /* ---------- who's on: career level 0..6 -> crowd, caller, MC ---------- */
@@ -41138,14 +41182,15 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   /* ---------- art: load per match, decode before use, dispose after ---------- */
   const IMG = {};
   function need(L, kind) {
-    const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv ? lv.atlases.map(a => 'crowd_' + a) : []);
+    const c = CROWD[L], lv = c && ART.levels.find(x => x.id === c), want = new Set(lv && !NT() ? lv.atlases.map(a => 'crowd_' + a) : []);
+    if (NT() && L >= 1 && L <= 4) want.add('vt' + Math.min(L, 3));   /* s4notoy: no crowd to draw, so the level's own empty venue plate (s3/assets/rb/venue_tN.jpg, no people) sits behind the lights */
     if (L === 0) want.add('walkon_pub'); if (L === 6) { want.add('walkway_palace'); if (kind === 'intro') want.add('stage_palace'); }
-    if (L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
+    if (!NT() && L >= 2 && L !== 5 && (kind === 'intro' || (kind === 'win' && L === 6))) want.add('mc');
     return [...want];
   }
   function load(keys) {
     return Promise.all(keys.map(k => { if (IMG[k] && IMG[k].ok) return Promise.resolve(); const i = IMG[k] = new Image(); i.decoding = 'async';
-      return new Promise(r => { i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => { i.ok = true; r(); }); }; i.onerror = () => r(); i.src = BASE + k + '.webp'; }); }));
+      return new Promise(r => { i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => { i.ok = true; r(); }); }; i.onerror = () => r(); i.src = /^vt\d$/.test(k) ? 's3/assets/rb/venue_t' + k.slice(2) + '.jpg' : BASE + k + '.webp'; }); }));
   }
   function dispose(why) {
     Object.keys(IMG).forEach(k => { try { IMG[k].onload = IMG[k].onerror = null; IMG[k].src = ''; } catch (e) {} delete IMG[k]; });
@@ -41188,7 +41233,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   const put = (ctx, T, x, y, w, h) => { if (T && T.c) ctx.drawImage(T.c, T.px[0], T.px[1], T.px[2], T.px[3], x, y, w, h); };
   // bake every tint the level can ask for, a few sprites per idle slice, while the match is still loading (nobody can throw yet)
   function prebake(level) {
-    const cfg = LV[level]; if (!cfg) return Promise.resolve(); const P = pools(level), jobs = [];
+    const cfg = LV[level]; if (!cfg || NT()) return Promise.resolve(); const P = pools(level), jobs = [];
     const want = new Set((cfg.rows || []).map(r => { const L = ART.layers[r.L]; return (r.a ? 'a' : 'm') + '|' + L.tint + '|' + (L.blur ? 1 : 0); }));
     if (cfg.far) want.add('a|0.32|1'); if (cfg.spots) want.add('m|0.82|0');
     want.forEach(w => { const [pool, t, b] = w.split('|'); if (+t >= 1 && b === '0') return; (pool === 'a' ? P.alt : P.main).forEach(sp => jobs.push(() => tinted(sp, cfg.amb, +t, +b ? .6 : 0))); });
@@ -41198,13 +41243,14 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   function plate(ctx, W, H, k, fx, fy, zoom) { const im = IMG[k]; if (!im || !im.ok) return null; const s = Math.max(W / im.width, H / im.height) * (zoom || 1), dw = im.width * s, dh = im.height * s;
     let dx = W / 2 - fx * dw, dy = H / 2 - fy * dh; dx = Math.min(0, Math.max(W - dw, dx)); dy = Math.min(0, Math.max(H - dh, dy)); ctx.drawImage(im, dx, dy, dw, dh); return { s, dx, dy, dw, dh }; }
   function compose(ctx, W, H, level, moment, seed) {
-    const cfg = LV[level], r = rng(seed), P = pools(level); if (!P.main.length) return false; const placed = [];
+    const cfg = LV[level], r = rng(seed), P = pools(level), nt = NT(); if (!P.main.length && !nt) return false; const placed = [];
     // the rooms were drawn for a 292 px pane; scale the rows to this one
     const k = H / 292;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cfg.top); g.addColorStop(.7, cfg.amb); g.addColorStop(1, cfg.amb); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (level === 'pub') { plate(ctx, W, H, 'walkon_pub', .5, .42); ctx.fillStyle = 'rgba(20,10,4,.35)'; ctx.fillRect(0, 0, W, H); }
     if (level === 'palace') { plate(ctx, W, H, 'walkway_palace', .5, .45, 1.15); ctx.fillStyle = 'rgba(30,8,4,.3)'; ctx.fillRect(0, 0, W, H); }
-    if (level === 'club') {
+    let plated = false; if (nt && (level === 'club' || level === 'regional' || level === 'tasman')) { const vk = level === 'club' ? 'vt1' : level === 'tasman' ? 'vt3' : IMG.vt2 && IMG.vt2.ok ? 'vt2' : 'vt3'; if (plate(ctx, W, H, vk, .5, .5)) { plated = true; ctx.fillStyle = 'rgba(14,10,8,.4)'; ctx.fillRect(0, 0, W, H); } }
+    if (level === 'club' && !plated) {
       for (let x = 0; x < W; x += 26) { ctx.fillStyle = x / 26 % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.04)'; ctx.fillRect(x, 0, 26, H * .6); }
       ctx.fillStyle = '#2b1a0c'; ctx.fillRect(W * .36, H * .06, W * .28, H * .26); ctx.strokeStyle = '#b08a4a'; ctx.lineWidth = 2; ctx.strokeRect(W * .36, H * .06, W * .28, H * .26);
       ctx.fillStyle = 'rgba(232,200,140,.75)'; for (let i = 0; i < 6; i++) ctx.fillRect(W * .39, H * (.12 + i * .032), W * (.16 + (i * 7 % 5) * .01), 2);
@@ -41213,11 +41259,11 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     if (level === 'regional' || level === 'tasman') { ctx.fillStyle = 'rgba(10,12,18,.8)'; ctx.fillRect(0, H * .05, W, 5); for (let x = 20; x < W; x += 52) { ctx.fillStyle = '#1a1d24'; ctx.fillRect(x, H * .05 + 5, 10, 9);
       const b = ctx.createLinearGradient(x + 5, H * .08, x + 5, H * .5); b.addColorStop(0, 'rgba(255,240,210,.22)'); b.addColorStop(1, 'rgba(255,240,210,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + 2, H * .08); ctx.lineTo(x + 8, H * .08); ctx.lineTo(x + 30, H * .5); ctx.lineTo(x - 20, H * .5); ctx.fill(); } }
     if (cfg.split) { const s = ctx.createLinearGradient(0, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.4)'); s.addColorStop(.42, 'rgba(0,0,0,.25)'); s.addColorStop(.58, 'rgba(40,120,55,.25)'); s.addColorStop(1, 'rgba(40,120,55,.4)'); ctx.fillStyle = s; ctx.fillRect(0, 0, W, H); }
-    if (cfg.far) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
+    if (cfg.far && !nt) [[.3, 16], [.36, 19], [.43, 24]].forEach(([b, hh]) => { hh *= k; const s0 = []; for (let x = -10; x < W + 10; x += hh * .62) { const s = pick(P.alt, want(moment, null, r), s0, r, null, false); s0.push(s.k); if (s0.length > 3) s0.shift();
       const T = tinted(s, cfg.amb, .32, .8), sh = hh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; put(ctx, T, x, b * H + hh * .6 - sh, sw, sh); } });
-    if (cfg.spots) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
+    if (cfg.spots && !nt) cfg.spots.forEach(([fx, fb, fh]) => { fh *= k; const s = pick(P.main, want(moment, null, r), placed.map(p => p.k).slice(-3), r, null, false);
       const sh = fh * (1 + (r() - .5) * .12), sw = sh * s.px[2] / s.px[3]; placed.push({ k: s.k, atlas: s.atlas, px: s.px, x: fx * W - sw / 2, y: fb * H - sh, w: sw, h: sh, tint: fh < 80 * k ? .82 : 1, blur: 0, row: fh < 80 * k ? 0 : 1 }); });
-    (cfg.rows || []).forEach((row, ri) => {
+    (nt ? [] : cfg.rows || []).forEach((row, ri) => {
       const L = ART.layers[row.L], recent = [], n = row.n, sx = W / n, x = -sx * .35 + (ri % 2 ? sx * .5 : 0), pool = row.a ? P.alt : P.main, slots = [];
       for (let i = 0; i < n + 1; i++) slots.push(x + i * sx);
       slots.map((v, i) => i).sort(() => r() - .5).forEach(i => {
@@ -41245,7 +41291,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   /* the MC (an original character, Director doc 93) on a lit riser over the crowd, or on the Palace stage */
   function riser(ctx, W, H, x, y) { const g = ctx.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#2a2320'); g.addColorStop(1, '#0b0908'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 150, H); ctx.lineTo(x - 120, y); ctx.lineTo(x + 120, y); ctx.lineTo(x + 150, H); ctx.fill();
     ctx.fillStyle = 'rgba(243,215,122,.7)'; ctx.fillRect(x - 120, y, 240, 2); const s = ctx.createRadialGradient(x, y, 4, x, y, 120); s.addColorStop(0, 'rgba(255,236,190,.35)'); s.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = s; ctx.fillRect(x - 130, y - 90, 260, 120); }
-  function mc(ctx, pose, x, feet, hh) { const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
+  function mc(ctx, pose, x, feet, hh) { if (NT()) return true; const im = IMG.mc; if (!im || !im.ok) return false; const p = STA.mc.poses[pose], [sx, sy, sw, sh] = p.px, dw = hh * sw / sh;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x, feet - 2, dw * .42, 7, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(im, sx, sy, sw, sh, x - dw / 2, feet - hh, dw, hh); return true; }
   function confetti(ctx, W, H) { for (let i = 0; i < 70; i++) { const a = (i * 97 % 101) / 101, b = (i * 61 % 89) / 89; ctx.fillStyle = ['#f3d77a', '#e1262d', '#fff', '#c99a2e'][i % 4]; ctx.save(); ctx.translate(a * W, b * H * .7); ctx.rotate(i); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); } }
   /* ---------- the replay (Palace match finish): the RECORDED winning dart only, never re-simulated ----------
@@ -41300,13 +41346,13 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     mcCrowd: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'routine', o.seed)) return false; c.fillStyle = 'rgba(8,10,16,.35)'; c.fillRect(0, 0, W, H);
       const sp = c.createRadialGradient(W * .7, H * .55, 10, W * .7, H * .55, 170); sp.addColorStop(0, 'rgba(255,240,210,.28)'); sp.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = sp; c.fillRect(0, 0, W, H);
       if (o.crowd === 'palace') { c.save(); c.globalCompositeOperation = 'lighter'; [[W * .52, -.32], [W * .92, .32]].forEach(([x, k]) => { const g = c.createLinearGradient(x, 0, W * .72, H); g.addColorStop(0, 'rgba(243,215,122,.55)'); g.addColorStop(1, 'rgba(243,215,122,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 0); c.lineTo(x + 10, 0); c.lineTo(W * .72 + 60 * k + 40, H); c.lineTo(W * .72 + 60 * k - 40, H); c.fill(); }); c.restore(); }
-      riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
+      if (!NT()) riser(c, W, H, W * .72, H - 40); return mc(c, o.pose, W * .72, H - 32, H * .84); },
     mcStage: (c, W, H, o) => { const m = STA.plates.stage_palace, P = plate(c, W, H, 'stage_palace', m.mc_spot[0] - .08, .55, 1); if (!P) return false;
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, H * .7, W, H);
       return mc(c, o.pose, Math.min(W - 70, P.dx + m.mc_spot[0] * P.dw), Math.min(H + 6, P.dy + m.mc_spot[1] * P.dh + 60), H * .86); },
     replay: (c, W, H, o) => replayDraw(c, W, H, o, 0),
     winner: (c, W, H, o) => { if (!compose(c, W, H, o.crowd, 'big', o.seed)) return false; if (o.confetti) confetti(c, W, H);
-      if (o.pose) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
+      if (o.pose && !NT()) { riser(c, W, H, W * .73, H - 40); mc(c, o.pose, W * .73, H - 32, H * .84); } return true; }
   };
 
   /* ---------- the cut: one shot in the camera pane, a voice line, skip on tap ---------- */
@@ -43141,12 +43187,13 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
   async function houseMoment(force) {
     const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
     if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
-    let pool = MOMENTS.filter(m => m.id !== s.hmLast), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
+    const nt = !!(window.TOPS_NOTOY && TOPS_NOTOY.on());   /* s4notoy: no toy art: no hm_telly, no Boys' Trip crew card; a moment without a picture is the written gag with its icon */
+    let pool = MOMENTS.filter(m => m.id !== s.hmLast && !(nt && m.id === 'telly')), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
     /* Producer 21:16: until Director's hm_*.webp land, the Boys' Trip crew (Director's own S4 card set: its art, name and line) turn up
        at your place instead: a real card's picture and words, nothing invented */
     let icon = '';
     /* no art yet: half the time a written gag with its cartoon icon (the line-of-sugar one included), half the time the Boys' Trip crew card */
-    if (!img && (force === 'gag' || (force !== 'crew' && Math.random() < .5))) { icon = ICON[m.id] || '😬'; kick = "One of the boys is round"; }
+    if (!img && (nt || force === 'gag' || (force !== 'crew' && Math.random() < .5))) { icon = ICON[m.id] || '😬'; kick = "One of the boys is round"; }
     else if (!img) { const B = boys().filter(c => c.id !== s.hmLast); const c = B[(Math.random() * B.length) | 0];
       const ci = c && await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = c.src; });
       if (!ci) { LOG('s4_cheeky_hm_skip', { id: m.id, why: 'art' }); return false; }
@@ -43154,7 +43201,7 @@ html.s4heli #bsCut .vo,html.s4heli #bsCut{visibility:hidden}
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.querySelector('.s4hh') || busy()) return false;
     s.hmDay = today(); s.hmLast = m.id; keep();
     const d = document.createElement('div'); d.id = 's4Hm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Someone is in your house');
-    d.innerHTML = `<div class="pc"><div class="ph${icon ? ' ic' : ''}">${icon ? `<span aria-hidden="true">${icon}</span>` : `<img src="${src}" alt="">`}</div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
+    d.innerHTML = `<div class="pc${icon ? ' ic' : ''}"><div class="ph${icon ? ' ic' : ''}">${icon ? `<span aria-hidden="true">${icon}</span>` : `<img src="${src}" alt="">`}</div><span class="k">${esc(kick)}</span><p>${esc(m.t)}</p><button type="button" class="go">${esc(m.b)}</button></div>`;
     const close = ev => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } d.classList.add('out'); setTimeout(() => d.remove(), 240); LOG('s4_cheeky_hm_close', { id: m.id }); };
     d.addEventListener('click', close); app.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
     // a little door-knock: sound + haptic
