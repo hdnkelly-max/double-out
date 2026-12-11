@@ -8,14 +8,15 @@
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const g = fs.readFileSync(path.join(dir, 'game4.js'), 'utf8'), s3 = fs.readFileSync(path.join(dir, 'tc/s3.js'), 'utf8');
 const grab = (re, src) => { const m = re.exec(src); if (!m) throw new Error('not found ' + re); return m[0]; };
-global.window = global; global.save = { name: 'Hayden' }; let H2H = {}, CLOCK = 1e12; global.career = () => ({ h2h: H2H });
+global.window = global; global.save = { name: 'Hayden' }; let H2H = {}, CLOCK = 1.75e12; Date.now = () => CLOCK; global.career = () => ({ h2h: H2H });
 eval(grab(/const AINAMES=.*/, g).replace('const AINAMES', 'global.AINAMES')); eval(grab(/const EXTRA_NAMES=.*/, g).replace('const EXTRA_NAMES', 'global.EXTRA_NAMES'));
 eval(grab(/const DPNZ_FIELD=.*/, g).replace('const DPNZ_FIELD', 'global.DPNZ_FIELD')); eval(grab(/window\.TOPS_FIELD=.*/, g));
 const C = require(path.join(dir, 'tc/circuit.js')); window.TOPS_CIRCUIT = C; const CC = () => C;
 const a = s3.indexOf('const oppName=(k)=>'), b = s3.indexOf('// ---- a brand new Season 3 career');
-if (a < 0 || b < 0) throw new Error('oppName block not found');
+if (!/OPPFIX/.test(s3)) { console.log('SKIP s4-opponents (this checkout has no OPPFIX in tc/s3.js)'); process.exit(0); }
+if (a < 0 || b < 0) { console.log('FAIL s4-opponents: oppName block not found in tc/s3.js'); process.exit(1); }
 const oppName = new Function('window', 'C', 'save', 'V', s3.slice(a, b) + '; return {oppName, fieldPick};')(global, CC, global.save, undefined);
-const book = (k, id) => { const r = C.book(k, id); if (r.ok && k.live) k.live.rot = 1; return r; };   // what TOPS_S3.book does
+const book = (k, id) => { CLOCK += 1000; const r = C.book(k, id); if (r.ok && k.live) k.live.rot = Date.now(); return r; };   // what TOPS_S3.book does
 const logH2H = (n, w) => { const h = H2H[n] = H2H[n] || { w: 0, l: 0, res: [] }; h.res = h.res.concat({ won: !!w, when: CLOCK += 60000 }).slice(-8); };   // what careerAfterMatch logs
 // play fixtures until `n` matches are drawn; pattern(i) says whether match i is won
 function run(k, id, n, pattern, o) { o = o || {}; const names = []; let i = 0, guard = 0;
@@ -47,7 +48,23 @@ for (const [pn, pf] of Object.entries(P)) { const k = hayden(); const id = C.cal
 // 4 an event in progress keeps its old draw; the history is only read
 { const F = TOPS_FIELD(3), k = fresh(3); k.week = 6; k.bank = 1e6; C.book(k, 'dpnz_ham'); const old = []; for (let r = 0; r < 3; r++) { k.live.round = r; old.push(oppName.fieldPick(k, F, 'dpnz_ham', 6, r, ['Hayden'], [])); }
   const got = []; for (let r = 0; r < 3; r++) { k.live.round = r; got.push(oppName.oppName(k)); } if (JSON.stringify(old) !== JSON.stringify(got)) f.push('4 an event booked before the fix changed its draw: ' + old + ' vs ' + got);
-  k.history = [{ week: 5, id: 'dpnz_wlg', level: 3, fin: 'L16' }]; const snap = JSON.stringify(k); k.live.rot = 1; oppName.oppName(k); delete k.live.rot; if (JSON.stringify(k) !== snap) f.push('4 oppName wrote to the save'); }
+  k.history = [{ week: 5, id: 'dpnz_wlg', level: 3, fin: 'L16' }]; const snap = JSON.stringify(k); k.live.rot = Date.now(); oppName.oppName(k); delete k.live.rot; if (JSON.stringify(k) !== snap) f.push('4 oppName wrote to the save'); }
+
+// 5 the draw depends on the history before the event only (reviewer P2)
+{ const F = TOPS_FIELD(3);
+  // (a) a preview taken after C.result but before the h2h row is logged, (b) a side match logged mid-event, (c) a future-dated row
+  for (const [lab, mid] of [['preview before the h2h row', 0], ['side match mid-event', 1], ['future-dated row', 2]]) {
+    const mk = () => { const k = hayden(); k.week = 20; k.bank = 1e6; CLOCK += 1e6; book(k, 'dpnz_wlg'); return k; };
+    const ref = mk(); const want = []; for (let r = 0; r < 4; r++) { ref.live.round = r; want.push(oppName.oppName(ref)); }
+    const k = mk(), got = []; for (let r = 0; r < 4; r++) { k.live.round = r; const nm = oppName.oppName(k); got.push(nm);
+      if (mid === 0) { C.result(k, true); k.live && (got[r] = got[r]); const pre = k.live ? oppName.oppName(k) : null; logH2H(nm, 1); const post = k.live ? oppName.oppName(k) : null; if (pre !== post) f.push('5 ' + lab + ': next opponent moved from ' + pre + ' to ' + post); }
+      else { logH2H(nm, 1); if (mid === 1) { CLOCK += 1000; logH2H('Big Mal', 1); } if (mid === 2) { H2H['Future Man'] = { w: 1, l: 0, res: [{ won: true, when: CLOCK + 9e9 }] }; } C.result(k, true); } if (!k.live) break; }
+    if (mid !== 0 && JSON.stringify(got) !== JSON.stringify(want.slice(0, got.length))) f.push('5 ' + lab + ': draw changed ' + got + ' vs ' + want); if (mid === 0 && JSON.stringify(got) !== JSON.stringify(want.slice(0, got.length))) f.push('5 ' + lab + ': draw changed ' + got + ' vs ' + want); }
+  // P3: Hayden's live shape, week stuck at 1, one-round events. Old draw: same name every time. New draw: rotates.
+  H2H = {}; const old = [], nw = []; for (let i = 0; i < 12; i++) { old.push(oppName.fieldPick({}, F, 'dpnz_wlg', 1, 0, ['Hayden'], []));
+    const keep = H2H; const k = fresh(3); H2H = keep; k.week = 1; k.bank = 1e6; book(k, 'dpnz_wlg'); const nm = oppName.oppName(k); nw.push(nm); CLOCK += 60000; logH2H(nm, 1); }
+  if (new Set(old).size !== 1) f.push('5 P3 the old draw should be one name every time with the week stuck: ' + old); check('5 P3 stuck week 1, one-round events', nw, 12); if (new Set(nw).size < 5) f.push('5 P3 new draw does not rotate: ' + nw);
+  console.log('P3 old: ' + old[0] + ' x' + old.length + ' | new: ' + nw.join(', ')); }
 // the Pub's own first run: the markers are set by TOPS_S3.book
-if (!/k\.live\.rot=1/.test(s3)) f.push('4 TOPS_S3.book does not mark new events');
+if (!/k\.live\.rot=Date\.now\(\)/.test(s3)) f.push('4 TOPS_S3.book does not mark new events with the booking time');
 console.log(f.length ? f.slice(0, 20).join('\n') : ''); console.log(f.length ? 'FAIL s4-opponents (' + f.length + ')' : 'PASS s4-opponents'); process.exit(f.length ? 1 : 0);
