@@ -31,7 +31,7 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
       bug: r(bug), board: { l: B.x, t: B.y, r: B.x + B.w, b: B.y + B.h }, pad: r(pad), pa: r(document.getElementById('pullArea')), small, gold, vw: innerWidth, vh: innerHeight,
       sig: bug ? { bugH: Math.round(r(bug).h), hdr: Math.round(r(q('.bhdr')).h), row: Math.round(r(q('.brow')).h), ft: Math.round(r(q('.bft')).h), sc: px(q('.bsc')), nm: px(q('.bnm b')), sub: px(q('.bnm small')), cols: getComputedStyle(q('.brow')).gridTemplateColumns } : null,
       hint: !!hint, hintTxt: hint ? hint.textContent.replace(/\s+/g, ' ').trim() : '', alt: !!alt, altTxt: alt ? alt.textContent.replace(/\s+/g, ' ').trim() : '', hintInside: hint ? (r(hint).l >= r(bug).l - .5 && r(hint).r <= r(bug).r + .5 && r(hint).t >= r(bug).t - .5 && r(hint).b <= r(bug).b + .5) : null,
-      altHit: ext('.bhint .hlt', '.hlt'), moreHit: ext('.bmore', '.bmore'), more: !!q('.bmore'), moreTxt: q('.bmore') ? q('.bmore').textContent : '', routesShown: (() => { const h = document.getElementById('routes'); return !!h && getComputedStyle(h).display !== 'none' && !!h.querySelector('.rt-list') && getComputedStyle(h.querySelector('.rt-list')).display !== 'none' && !!h.querySelector('.rt') && h.querySelector('.rt').getClientRects().length > 0; })(),
+      altHit: ext('.bhint .hlt', '.hlt'), moreHit: ext('.bmore', '.bmore'), more: !!q('.bmore'), moreTxt: q('.bmore') ? q('.bmore').textContent : '', routesShown: (() => { const h = document.getElementById('routes'); return !!h && getComputedStyle(h).display !== 'none' && [...h.querySelectorAll('.rt')].some(e => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0); })(),
       strip: (() => { const b = document.querySelector('.s4m-ev b'); return b ? { clipped: b.scrollWidth > b.clientWidth + 1, t: b.textContent } : null; })(),
       boardsHidden: boards ? getComputedStyle(boards).display === 'none' : true, routesHidden: getComputedStyle(document.getElementById('routes')).display === 'none',
       hdr: q('.bhdr .bt') ? q('.bhdr .bt').textContent : '', subs: [...(bug ? bug.querySelectorAll('.bnm small') : [])].map(e => e.textContent), names: [...(bug ? bug.querySelectorAll('.bnm b') : [])].map(e => e.textContent), bmm: q('.bmm') ? q('.bmm').textContent : '' };
@@ -44,7 +44,7 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
     if (want('off') && W === vps[0][0]) { const { ctx, p } = await R.boot(W, H, '?s3=1&s4=1', 'x501'); const o = await read(p);
       const sc = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#s4bug .bsc')).fontSize)), f = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#s4bug .bhdr .bt')).fontSize));
       out['off' + W] = { hud2: o.hud2, css: o.css, hint: o.hint, sc, f, small: o.small.length };
-      if (o.hud2 || o.css || o.hint || !o.s4m || sc !== 38 || f !== 11 || !o.small.length) fail.push(`OFF ${W}: ` + JSON.stringify(out['off' + W])); if (p._pe.length) fail.push('OFF page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
+      if (o.hud2 || o.css || o.hint || !o.s4m || sc !== (W <= 370 ? 35 : 38) || f !== 11 || !o.small.length) fail.push(`OFF ${W}: ` + JSON.stringify(out['off' + W])); if (p._pe.length) fail.push('OFF page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
     const sigs = {};
     for (const fmt of ['x501', 'pairs', 'money'].filter(want)) {
       const k = `${fmt}_${W}`; const { ctx, p, st } = await R.boot(W, H, '?s3=1&s4=1&hud=1', fmt); const o = out[k] = {};

@@ -121,24 +121,27 @@
     const mm = money() && purse() ? `<span class="bmm">$${purse().toLocaleString('en-NZ')} to win</span>` : '';
     // More routes: opens the existing #routes list (the same LOOK.routesOpen toggle as the Routes button); only on my own throw, with routes on offer
     const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
-    const more = rtOn ? `<button type="button" class="bmore" data-s4rt aria-expanded="${!!(window.LOOK && LOOK.routesOpen)}">More routes</button>` : '';
+    if (!rtOn) hudRt = false;
+    const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
     const ttl = money() ? '' : esc(nm.comp) + ' · ';
     const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
     return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };
   }
+  let hudRt = false;   /* hud=1: the existing #routes list (the phone rail) is shown only after More routes */
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
     if (!bug) { const hud = $id('hud'); if (!hud) return false; bug = document.createElement('div'); bug.id = 's4bug'; bug.setAttribute('aria-live', 'polite'); hud.appendChild(bug);
-      bug.addEventListener('click', e => { const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && S.cur === 0 && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
+      bug.addEventListener('click', e => { const mo = HUD && e.target.closest('[data-s4more]'); if (mo) { e.preventDefault(); e.stopPropagation(); hudRt = !hudRt; try { render(); } catch (x) {} return; } const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && S.cur === 0 && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
     if (!ev) { const top = document.querySelector('#hud .top'), tr = $id('hudTr'); if (top) { ev = document.createElement('div'); ev.className = 's4m-ev'; if (tr && tr.parentNode === top) top.insertBefore(ev, tr); else top.appendChild(ev); } }
     return true;
   }
   let seenK = '', geoK = '';
   function render() {
     const on = active(), b = document.body;
-    if (!on) { if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
+    if (!on) { hudRt = false; b.classList.remove('hud-rt'); if (b.classList.contains('s4m')) b.classList.remove('s4m', 's4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6', 's4m-seen'); return; }
     if (!ensure()) return;
     let h; try { h = HUD ? hudHtml() : html(); } catch (e) { console.warn('s4 match', e); b.classList.remove('s4m'); return; }
+    b.classList.toggle('hud-rt', HUD && hudRt);
     const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}${h.mm ? ' mm' : ''}`; b.classList.toggle('s4m-money', !!h.mm); if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
     const evh = `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
@@ -151,6 +154,7 @@
   }
   // Career's format boards (tc/s4boards.js: pairs, sets, an S4 event's own legs, cricket, killer) own the screen while one is up (body.s4-board);
   // they redraw on 'tops:s4board' after every visit, so the bug checks again then too
+  if (HUD) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#routes .rt')) { hudRt = false; setTimeout(() => { try { render(); } catch (x) {} }, 0); } }, true);   /* picking a route closes the list */
   window.addEventListener('tops:s4board', () => { try { render(); } catch (e) {} });
   const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { render(); } catch (e) {} return r; };
   const _r = renderRoutes; renderRoutes = function () { const r = _r.apply(this, arguments); try { render(); } catch (e) {} return r; };
