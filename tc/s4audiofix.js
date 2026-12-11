@@ -91,7 +91,7 @@
         try {
           const h = AF.last, a = AUo();
           if (kind === 'hit' && h && h.label === 'BULL' && a && a.ctx && typeof LOOK !== 'undefined' && LOOK.tone) {
-            const v = far ? .45 : 1; LOOK.tone(1320, 1320, .24, .07 * v, 'sine', .012); LOOK.tone(1980, 1980, .16, .03 * v, 'sine', .012); if (typeof thump === 'function') thump(68, .14, .34 * v); ST.bull++;
+            const v = far ? .45 : 1; LOOK.tone(1320, 1320, .24, .07 * v, 'sine', .012); LOOK.tone(1980, 1980, .16, .03 * v, 'sine', .012); if (typeof thump === 'function') thump(68, .14, .22 * v); ST.bull++;
           }
         } catch (e) { ST.errors++; }
         return r;
