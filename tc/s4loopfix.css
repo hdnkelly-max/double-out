@@ -1,0 +1,12 @@
+/* TOPS S4 LOOP FIX: every rule sits under .lf-on / .lf-sum / .lf-pts, which exist only with ?loop=1 */
+#result.lf-sum:not(.lf-open) .rx-right{display:none}
+.lf-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 0;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer}
+.lf-more::after{content:"";width:8px;height:8px;border-right:2px solid #47b881;border-bottom:2px solid #47b881;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.lf-more[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-2px)}
+.lf-quip{margin:10px 0 0;padding:8px 12px;border-left:3px solid #47b881;color:#d9dede;font:500 13px/1.35 Manrope,system-ui,sans-serif}
+.lf-quip b{color:#fff}
+.lf-pts{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);min-height:48px;margin:8px 12px 0;padding:0 14px;border-radius:12px;border:1px solid #47b881;background:#12291f;color:#fff;font:600 14px/1.2 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+.lf-pts b{min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#47b881;color:#06130d;font:800 15px Manrope,system-ui,sans-serif}
+.lf-pts span{flex:1}
+.lf-pts i{font:800 13px Manrope,system-ui,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#47b881}
+@media (prefers-reduced-motion:reduce){.lf-more::after{transition:none}}
