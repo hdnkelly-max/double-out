@@ -61,14 +61,15 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
       if (hit) DBG.push('blocked:' + (hit.id || hit.className)); return !!hit;
     } catch (e) { return false; }
   }
+  let lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
   function show(kind, html) {
     const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
-    shownAt = performance.now(); e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
+    shownAt = performance.now(); lastShow = shownAt; lastLife = null; e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
     const ms = kind === 'miss' ? MISS_MS : BUST_MS;
     tm2 = setTimeout(() => { e.classList.add('out'); }, ms - 160);
-    tm = setTimeout(() => { document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
+    tm = setTimeout(() => { lastLife = performance.now() - shownAt; document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
   }
-  function hide() { document.body.classList.remove('bustcue-on'); if (!el) return; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
+  function hide() { document.body.classList.remove('bustcue-on'); if (!el) return; if (!el.hidden && lastLife == null) lastLife = performance.now() - shownAt; clearTimeout(tm); clearTimeout(tm2); el.hidden = true; el.className = ''; el.innerHTML = ''; }
   const nice = l => l === 'BULL' ? 'Bull' : String(l);
   /* why the visit ended: same sums as the game's own visitReceipt */
   function why() {
@@ -117,7 +118,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   try { if (typeof showScreen === 'function') { showScreen = gone(showScreen); window.showScreen = showScreen; } } catch (e) {}
   try { const q = document.getElementById('btnQuit'); if (q) q.addEventListener('click', () => { try { hide(); } catch (e) {} }, true); } catch (e) {}
   try { document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); }); } catch (e) {}
-  window.TOPS_BUST = { on: true, dbg: DBG, hide, snap: () => { try { return snap(); } catch (e) { return null; } }, why: () => { try { return why(); } catch (e) { return null; } }, ms: { bust: BUST_MS, miss: MISS_MS } };
+  window.TOPS_BUST = { on: true, dbg: DBG, hide, snap: () => { try { return snap(); } catch (e) { return null; } }, why: () => { try { return why(); } catch (e) { return null; } }, ms: { bust: BUST_MS, miss: MISS_MS }, clock: () => ({ shownAt: lastShow, life: lastLife }) };
   try {
     const _f = window.flash || (typeof flash === 'function' ? flash : null);
     if (_f) { const wf = function (txt, cls, sub) { try { if (txt === 'Bust' && bustCue()) return; } catch (e) {} return _f.apply(this, arguments); };

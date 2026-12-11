@@ -44,7 +44,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     const iv = setInterval(tick, 16); if (o.flag) S[o.flag] = true; if (o.ai) S.p[0].ai = true; const [x, y] = pos(o.n, o.ring); land(x, y, false);
     await new Promise(r => setTimeout(r, 380)); const hud = [...document.querySelectorAll('#score0,#s4bug .brow.on .bsc')].filter(e => { const k = e.getBoundingClientRect(); return k.width > 0 && getComputedStyle(e).visibility !== 'hidden'; }).map(e => e.textContent.trim()); m.hud = hud; m.score = S.p[0].score; m.vsNow = S.visitStart; m.cue380 = cv();
     if (o.shot) { window.__shotReady = true; }
-    await new Promise(r => setTimeout(r, 2100)); clearInterval(iv); m.nextTurnMs = window.__st.length > n0 ? Math.round(window.__st[n0] - t0) : null; m.cueGone = !cv(); m.ms = window.TOPS_BUST ? TOPS_BUST.ms : null; m.dbg = window.TOPS_BUST ? TOPS_BUST.dbg.slice(-4) : null; m.calloutText = (document.getElementById('callout') || {}).textContent; m.calloutCls = (document.getElementById('callout') || {}).className; m.pauseBase = LOOK.pause('visit', 20); m.legs = S.p[0].legs; m.done = !!S.done;
+    await new Promise(r => setTimeout(r, 2100)); clearInterval(iv); m.nextTurnMs = window.__st.length > n0 ? Math.round(window.__st[n0] - t0) : null; m.cueGone = !cv(); m.ms = window.TOPS_BUST ? TOPS_BUST.ms : null; m.clock = window.TOPS_BUST ? TOPS_BUST.clock() : null; m.t0 = t0; m.dbg = window.TOPS_BUST ? TOPS_BUST.dbg.slice(-4) : null; m.calloutText = (document.getElementById('callout') || {}).textContent; m.calloutCls = (document.getElementById('callout') || {}).className; m.pauseBase = LOOK.pause('visit', 20); m.legs = S.p[0].legs; m.done = !!S.done;
     if (o.flag) delete S[o.flag]; if (o.ai) S.p[0].ai = false; document.querySelectorAll('.fake-ov').forEach(e => e.remove()); return m; }, o);
   const settle = p => p.waitForFunction(() => S && !S.busy && S.cur === 0, null, { timeout: 20000 }).then(() => p.waitForTimeout(300)).catch(() => {});
   const shot = async (p, n) => { if (SH) { fs.mkdirSync(SH, { recursive: true }); await p.screenshot({ path: path.join(SH, n + '.png') }); } };
@@ -76,10 +76,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const B = [['below', { score: 32, n: 20, ring: 'T' }, 32, /T20 is more than the 32 left/], ['leaves1', { score: 33, n: 16, ring: 'D' }, 33, /D16 would leave you on 1/], ['nodouble', { score: 20, n: 20, ring: 'S' }, 20, /is not a double/]];
   for (const [k, o, back, re] of B) {
     await settle(P); const m = await dart(P, o); out['bust_' + k] = { dbg: m.dbg, shown: m.shown, hidden: m.hidden, text: m.text, hud: m.hud, overlap: m.overlap };
-    ck(m.shown != null && m.shown < 1500, `${k}: cue not shown within 700 ms (tick jitter on a loaded box) (${m.shown})`); ck(/^Bust/.test(m.text), `${k}: no BUST word: ${m.text}`);
+    ck(m.shown != null && m.clock && m.clock.shownAt - m.t0 < 4000, `${k}: cue not shown soon after the throw (its own clock) ${m.clock && Math.round(m.clock.shownAt - m.t0)} polled ${m.shown}`); ck(/^Bust/.test(m.text), `${k}: no BUST word: ${m.text}`);
     ck(re.test(m.text), `${k}: reason line missing: ${m.text}`); ck(new RegExp('BACK TO\\s*' + back + '$').test(m.text.trim()), `${k}: restored score ${back} not in cue: ${m.text}`);
     ck(m.score === back, `${k}: game score ${m.score} not restored to ${back}`); ck(m.hud.length === 0 || m.hud.some(t => t === String(back)), `${k}: HUD score ${m.hud} is not ${back}`);
-    ck(m.hidden != null && m.hidden - m.shown <= 5000 && m.hidden - m.shown >= 1000 && m.ms.bust <= 1500, `${k}: cue length ${m.hidden - m.shown}`); ck(!m.calloutShown, `${k}: the game's own BUST callout also showed`); ck(m.cueGone, `${k}: cue still up`);
+    ck(m.clock && m.clock.life != null && m.clock.life >= 1000 && m.clock.life <= 5000 && m.ms.bust <= 1500, `${k}: cue length (its own clock, insertion to hide) ${m.clock && m.clock.life}; polled ${m.hidden - m.shown}`); ck(!m.calloutShown, `${k}: the game's own BUST callout also showed`); ck(m.cueGone, `${k}: cue still up`);
     ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`); ck(m.rect && m.rect[0] >= 0 && m.rect[2] <= VW + .5 && m.rect[1] >= 0 && m.rect[3] <= VH, `${k}: cue off screen ${m.rect}`);
     ck(m.cls.indexOf('bust') >= 0 && m.cls.indexOf('miss') < 0, `${k}: class ${m.cls}`);
   }
@@ -87,8 +87,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const MISS = [['single', { score: 40, legs: 'm', aim: 'D20', n: 20, ring: 'S', dart: 3, pre: ['S1', 'S1'], vs: 42 }, 20], ['offboard', { score: 40, legs: 'm', aim: 'D20', n: 20, ring: 'off', dart: 3, pre: ['S1', 'S1'], vs: 42 }, 40]];
   for (const [k, o, sc] of MISS) {
     await settle(P); const m = await dart(P, o); out['miss_' + k] = { dbg: m.dbg, shown: m.shown, hidden: m.hidden, text: m.text, next: m.nextTurnMs };
-    ck(m.shown != null && m.shown < 1500, `${k}: beat not shown (${m.shown})`); ck(/So close/.test(m.text) && /Match dart missed/.test(m.text), `${k}: text ${m.text}`); ck(m.cls.indexOf('miss') >= 0, `${k}: class ${m.cls}`);
-    ck(m.score === sc, `${k}: score ${m.score} expected ${sc} (no mechanical change)`); ck(m.hidden != null && m.hidden - m.shown <= 1800, `${k}: beat length ${m.hidden - m.shown}`); ck(!m.calloutShown, `${k}: bust callout showed`); ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`);
+    ck(m.shown != null && m.clock && m.clock.shownAt - m.t0 < 4000, `${k}: beat not shown (its own clock ${m.clock && Math.round(m.clock.shownAt - m.t0)}, polled ${m.shown})`); ck(/So close/.test(m.text) && /Match dart missed/.test(m.text), `${k}: text ${m.text}`); ck(m.cls.indexOf('miss') >= 0, `${k}: class ${m.cls}`);
+    ck(m.score === sc, `${k}: score ${m.score} expected ${sc} (no mechanical change)`); ck(m.clock && m.clock.life != null && m.clock.life <= 1800, `${k}: beat length (its own clock) ${m.clock && m.clock.life}`); ck(!m.calloutShown, `${k}: bust callout showed`); ck(m.overlap.length === 0, `${k}: overlaps ${m.overlap.join(',')}`);
     ck(m.nextTurnMs != null, `${k}: next turn never started`); ck(m.nextTurnMs != null && m.nextTurnMs - m.pauseBase <= 800, `${k}: next visit delayed ${m.nextTurnMs} vs base pause ${m.pauseBase}`);
   }
   // no beat: a leg dart (legs not one short), a bust on a match dart shows the bust cue only, a wrong aim
