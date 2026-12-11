@@ -38,8 +38,9 @@
     const sx = sexOf(want), ids = MODELS.map(x => x.id).filter(id => id !== me && loaded(id));
     const same = ids.filter(id => sexOf(id) === sx); if (same.length) return same[0];
     if (ids.length) return ids[0];
-    return null; }   // never the player's own model: a clone of the player is worse than waiting (beginMatch waits for the file, see TOPS_FXPEND)
+    return null; }   // pure picker: never the player's own model (TOPS_CASTSTAND adds it as the very last resort)
   const API = { on: () => ON, key, stand, PIN, MODELS, norm };
   root.TOPS_CASTPIN = API;
-  root.TOPS_CASTSTAND = (want, loaded, me) => ON ? stand(want, loaded, me) : null;
+  // last resort, only when no other Tripo is loaded (a cold start with no portrait warm-up): the player's own model, swapped for the pinned one when it lands
+  root.TOPS_CASTSTAND = (want, loaded, me) => ON ? (stand(want, loaded, me) || (me && loaded(me) ? me : null)) : null;
 })(typeof window !== 'undefined' ? window : globalThis);

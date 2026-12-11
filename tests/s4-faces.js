@@ -7,7 +7,7 @@ const grab = (s, re) => { const m = s.match(re); if (!m) throw new Error('not fo
 const AINAMES = grab(src, /const AINAMES=(\[\[.*?\]\]);/), EXTRA = grab(src, /const EXTRA_NAMES=(\[\[.*?\]\]);/), DPNZ_FIELD = grab(src, /const DPNZ_FIELD=(\[.*?\]);/), RIVALS = grab(circ, /const DPNZ_RIVALS = (\[\[.*?\]\]);/).map(r => r[0]);
 const TRK = Object.keys(grab(src, /const TRK=(\{.*?\}),TRFRIEND/)), FRIEND = ['tdavid', 'tlee', 'tgene'];
 const load = qs => { const w = { location: { search: qs }, sessionStorage: { getItem: () => null, setItem() {} } }; vm.runInNewContext(fs.readFileSync(path.join(root, 'tc/s4cast.js'), 'utf8'), { window: w, URLSearchParams, globalThis: w }); return w; };
-const on = load('').TOPS_CASTPIN, offW = load('?faces=0'), off = offW.TOPS_CASTPIN;
+const onW = load(''), on = onW.TOPS_CASTPIN, offW = load('?faces=0'), off = offW.TOPS_CASTPIN;
 ok(on.on() && !off.on(), 'flag: default on, ?faces=0 off'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in');
 const sex = id => (on.MODELS.find(m => m.id === id) || {}).sex; const women = new Set(['SHAZZA', 'LISA TANE', 'MERE HOHEPA', 'PANIA WALTERS', 'NGAIRE POU', 'MAIA TUHOE']);
 const core = AINAMES.flat(), all = [...new Set([...core, ...EXTRA.flat(), ...DPNZ_FIELD, ...RIVALS])];
@@ -25,7 +25,7 @@ const cm = on.MODELS.filter(m => m.sex === 'm').map(m => cAll[m.id] || 0); ok(Ma
 for (const me of TRK) for (const n of all) { const k = on.key(n, me); ok(k !== me || on.MODELS.filter(m => m.sex === sex(k)).length < 2, n + ' drew the player model ' + me); ok(sex(k) === sex(on.key(n, 'hayden')), n + ' lost its sex when the player model moved it'); }
 ok(on.key('Nobody Known', 'hayden') === null, 'unknown name must fall back to the hash (null)');
 // stand-in: Tripo only, sex matched, never the player when another is loaded
-ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === null, 'stand-in never the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded');
+ok(on.stand('tshazza', k => k === 'hayden' || k === 'tpriya', 'hayden') === 'tpriya', 'stand-in prefers the same sex'); ok(on.stand('tmatt', k => k === 'hayden', 'hayden') === null, 'stand-in never the player model'); ok(on.stand('tmatt', () => false, 'hayden') === null, 'stand-in none loaded'); ok(offW.TOPS_CASTSTAND('tmatt', k => k === 'hayden', 'hayden') === null && onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden', 'hayden') === 'hayden' && onW.TOPS_CASTSTAND('tmatt', k => k === 'hayden' || k === 'tgaz', 'hayden') === 'tgaz', 'CASTSTAND: non-player first, player last resort, off = null');
 const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n + ':' + on.key(n, 'hayden')) };
 (async () => {
   if (process.env.FACES_SHOTS || process.env.FACES_BROWSER) {
