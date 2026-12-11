@@ -15,13 +15,20 @@
   function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;try{/* sponsor retainers (doc 153, ?spret=1): the engine reads who is signed from here; derived each call, never saved as truth */if(C().retOn&&C().retOn())k.ret=save&&save.sponsor?{id:String(save.sponsor)}:null;}catch(e){}const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
   const oppName=(k)=>{const lv=k.live;const F=window.TOPS_FIELD?TOPS_FIELD(k.level):null;
     if(!F||!F.length){const pool=(typeof AINAMES!=='undefined'&&AINAMES[Math.min(AINAMES.length-1,k.level)])||['Opponent'];const h=String(lv.id)+'|'+k.week+'|'+lv.round+'|'+(lv.results||[]).length;let x=0;for(let i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;return pool[x%pool.length];}
-    /* FIELD: one new face per round from a seeded shuffle of the level's field (same on a reload), never the player or the group stage's three, and a model not yet seen this event where there is one */
-    const me=(typeof save!=='undefined'&&save&&save.name)||'',grp=(lv.grp&&lv.grp.players)||[];let pool=F.filter(n=>n!==me&&grp.indexOf(n)<0);if(!pool.length)pool=F.slice();
-    const sd=String(lv.id)+'|'+k.week;let x=2166136261>>>0;for(let i=0;i<sd.length;i++)x=Math.imul(x^sd.charCodeAt(i),16777619)>>>0;const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+    /* FIELD: one new face per round from a seeded shuffle of the level's field (same on a reload), never the player or the group stage's three, and a model not yet seen this event where there is one.
+       OPPFIX (Hayden 11 Dec: "Kayden Milne has been my only opponent"): an event booked from now on (live.rot) also keeps out anyone met in the last four matches (newest first, shrinking by a round each round) from the head-to-head log, so the same face does not come back match after match. Nothing new is saved. */
+    const me=(typeof save!=='undefined'&&save&&save.name)||'',grp=(lv.grp&&lv.grp.players)||[];
+    return fieldPick(k,F,String(lv.id),k.week,lv.round|0,[me].concat(grp),lv.rot?prevOpps(k):[]);};
+  const M=n=>{try{return typeof V!=='undefined'&&V.oppModel?V.oppModel(n):'';}catch(e){return '';}};
+  function fieldPick(k,F,id,week,round,skip,ex){let pool=F.filter(n=>skip.indexOf(n)<0);if(!pool.length)pool=F.slice();
+    const sd=id+'|'+week;let x=2166136261>>>0;for(let i=0;i<sd.length;i++)x=Math.imul(x^sd.charCodeAt(i),16777619)>>>0;const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}
-    const M=n=>{try{return typeof V!=='undefined'&&V.oppModel?V.oppModel(n):'';}catch(e){return '';}};const seen=new Set(),um=new Set();let pick=pool[0];
-    for(let r=0;r<=Math.max(0,lv.round|0);r++){let c=pool.find(n=>!seen.has(n)&&!um.has(M(n)));if(!c)c=pool.find(n=>!seen.has(n));if(!c){seen.clear();um.clear();c=pool[0];}seen.add(c);um.add(M(c));pick=c;}
-    return pick;};
+    const seen=new Set(),um=new Set();let pick=pool[0];
+    for(let r=0;r<=Math.max(0,round|0);r++){const ok=n=>!seen.has(n)&&!(ex.indexOf(n)>=0&&ex.indexOf(n)<=3-r);let c=pool.find(n=>ok(n)&&!um.has(M(n)));if(!c)c=pool.find(ok);if(!c)c=pool.find(n=>!seen.has(n));if(!c){seen.clear();um.clear();c=pool[0];}seen.add(c);um.add(M(c));pick=c;}
+    return pick;}
+  // the last four opponents you met before this event, newest first, from the head-to-head log the game already keeps (c.h2h[name].res[].when); this event's own matches are skipped so a draw never changes mid-event
+  function prevOpps(k){try{const c=typeof career==='function'?career():null,H=c&&c.h2h,rows=[];if(!H)return [];Object.keys(H).forEach(n=>((H[n]&&H[n].res)||[]).forEach(r=>rows.push([+r.when||0,n])));
+      rows.sort((x,y)=>y[0]-x[0]);const skip=((k.live&&k.live.results)||[]).length;return rows.slice(skip,skip+4).map(x=>x[1]);}catch(x){return [];}}
 
   // ---- a brand new Season 3 career: the Pub, the starter bank, the Circuit state (full reset, Hayden 07:45)
   if(typeof newCareer==='function'){const _nc=newCareer;newCareer=function(){const r=_nc.apply(this,arguments);try{if(on()){const c=career();if(c&&!c.run){c.circuit=C().newCareer({bank:START_BANK});c.bank=START_BANK;c.tier=0;c.stage='circuit';c.s3=1;persist();L('s3_new_career',{bank:START_BANK});}}}catch(e){}return r;};}
@@ -42,7 +49,7 @@
       rest:E.restNeeded(k)?(E.restPlan?E.restPlan(k):{next:E.nextEventWeek(k)}):null,recover:k.live?null:E.recoveryOffer(Object.assign({},k,{bank:c.bank||0}))};}
   function book(id){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};if(k.live)return {ok:false,why:'Finish the event you are in first'};
     const e=C().eventOf(id);if(!e||(e.level!==k.level&&!e.card)||/* S4 (c): Q-School is offered below its level, the calendar is the gate */!C().calendar(Object.assign({},k,{bank:career().bank||0})).some(x=>x.id===id))return {ok:false,why:'Not on this week'};
-    const r=sync(k=>C().book(k,id));const k0=career()&&career().circuit,k0paid=()=>k0&&k0.live&&k0.live.paid!=null?k0.live.paid:C().cost(e),k0funded=()=>!!(k0&&k0.live&&k0.live.funded);if(r&&r.ok){persist();L('s3_book',{id,cost:k0paid(),funded:k0funded(),bank:career().bank});}return r&&r.ok?{ok:true}:{ok:false,why:(r&&r.why)||'Could not book'};}
+    const r=sync(k=>{const x=C().book(k,id);if(x&&x.ok&&k.live)k.live.rot=1;/* OPPFIX marker */return x;});const k0=career()&&career().circuit,k0paid=()=>k0&&k0.live&&k0.live.paid!=null?k0.live.paid:C().cost(e),k0funded=()=>!!(k0&&k0.live&&k0.live.funded);if(r&&r.ok){persist();L('s3_book',{id,cost:k0paid(),funded:k0funded(),bank:career().bank});}return r&&r.ok?{ok:true}:{ok:false,why:(r&&r.why)||'Could not book'};}
   // play(): the screens' Play button. It goes through playNext so ENG-RESET gives a fresh page between matches (its launcher replays playNext on the new page)
   function play(){if(!on())return false;const k=circ();if(!k||!k.live)return false;try{window.playNext();}catch(e){return false;}return true;}
   function playNow(){if(!on())return false;const k=circ();if(!k||!k.live)return false;const o=C().nextOpp(k),e=C().eventOf(k.live.id),nm=oppName(k);
