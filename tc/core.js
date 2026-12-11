@@ -961,6 +961,7 @@
     try { if (w.hid) w.hid.forEach(o => { o.visible = true; }); } catch (e) {}
     try { if (w.act) w.act.stop(); } catch (e) {}
     try { if (w.me && w.vis0 !== undefined) w.me.visible = !!w.vis0; } catch (e) {}
+    try { if (window.TOPS_WALKFIX) TOPS_WALKFIX.showDart(w.me); } catch (e) {}
     walkEnd();
   }
   function walkEnd() {
@@ -977,11 +978,12 @@
       const inPlace = name === 'walk';
       /* WALKFIX (tc/walkfix.js, ?walkfix=0 off): a Tripo figure's bones sit in other axes than the Mixamo clip's (Hips turned 90 degrees, A pose arms), so the
          clip copied across twisted the body and swung the darts hand out beside the head. rt = a copy of the clip retargeted by pose, or null (nothing to fix) */
-      const rt = hip && window.TOPS_WALKFIX ? TOPS_WALKFIX.retarget(v.T, me, r._clip) : null;
-      if (!hip || (want === have && !inPlace && !rt)) { WK.act = r; return r; }
-      const src = rt || r._clip; r.stop();
-      const T = v.T, key = name + '@' + want + (inPlace ? ':ip' : '') + (rt ? ':rt' : ''); me.userData.tcClips = me.userData.tcClips || {};
-      const clip = me.userData.tcClips[key] || (me.userData.tcClips[key] = new T.AnimationClip(key, src.duration, src.tracks.filter(t => !(inPlace && /Hips\.position$/.test(t.name))).map(t => { const c = t.clone(); c.name = c.name.replace(have, want); return c; })));
+      const fx = hip && window.TOPS_WALKFIX && TOPS_WALKFIX.applies(v.T, me);   // cheap and cached: the retarget itself runs only on a cache miss below
+      if (!hip || (want === have && !inPlace && !fx)) { WK.act = r; return r; }
+      const src0 = r._clip; r.stop();
+      const T = v.T, key = name + '@' + want + (inPlace ? ':ip' : '') + (fx ? ':rt' : ''); me.userData.tcClips = me.userData.tcClips || {};
+      if (fx) TOPS_WALKFIX.hideDart(me);   // the throwing dart lies at the feet of a Tripo figure here: hidden until the walk-on ends (walkEnd / walkAbort give it back)
+      const clip = me.userData.tcClips[key] || (me.userData.tcClips[key] = (() => { const src = (fx && TOPS_WALKFIX.retarget(T, me, src0)) || src0; return new T.AnimationClip(key, src.duration, src.tracks.filter(t => !(inPlace && /Hips\.position$/.test(t.name))).map(t => { const c = t.clone(); c.name = c.name.replace(have, want); return c; })); })());
       const a = me.userData.mixer.clipAction(clip); if (WK.act && WK.act !== a) WK.act.fadeOut(.2);
       a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat); a.clampWhenFinished = !!once; a.fadeIn(.2).play(); WK.act = a; return a;
     } catch (e) { console.warn('tc clip', e); return null; }
@@ -1052,6 +1054,7 @@
       if (!WK.fired && WK.fx) FX.run(WK.fx, WK.name);
       if (WK.hid) WK.hid.forEach(o => { o.visible = true; });
       walkLights(null);
+      try { if (window.TOPS_WALKFIX) TOPS_WALKFIX.showDart(me); } catch (e) {}
       me.visible = !!WK.vis0;   // #17/#18: hand the figure back as the walk-on found it. Left visible, a whole extra skinned figure rendered every frame for the rest of the match and stood where the opponent throws.
       walkInsertEnd(WK); WK = null; walkEnd(); return null;
     }

@@ -47,7 +47,7 @@
     const root = sc.getWorldQuaternion(new T.Quaternion()).invert().multiply(B.Hips.b.parent.getWorldQuaternion(new T.Quaternion()));
     // how far the Tripo rest frames are from Mixamo's: none (a Mixamo cast figure) means nothing to retarget
     const mq = n => new T.Quaternion(MIX[n][0], MIX[n][1], MIX[n][2], MIX[n][3]);
-    const need = ['Hips', 'LeftUpLeg', 'LeftArm'].some(n => B[n] && B[n].q.angleTo(mq(n)) > .09);
+    const need = ['Hips', 'LeftUpLeg'].some(n => B[n] && B[n].q.angleTo(mq(n)) > .35);
     const order = [], walk = n => { order.push(n); B[n].kids.forEach(walk); }; walk('Hips');
     order.forEach(n => { const m = MIX[n], x = B[n]; x.mq = mq(n); x.mqi = x.mq.clone().invert();
       let S = new T.Quaternion(); const c = NEXT[n] && B[NEXT[n]];
@@ -57,7 +57,7 @@
       x.off = x.par ? new T.Vector3().subVectors(x.p, B[x.par].p).applyQuaternion(B[x.par].q.clone().invert()) : new T.Vector3(); });   // the bone's rest offset in its parent's own rest frame
     // the arms: every bone under LeftArm / RightArm turns together when the arm is raised (see ARM_OUT); armLen scales the "is the hand up" test to this rig
     ['Left', 'Right'].forEach(sd => { const a = B[sd + 'Arm'], h = B[sd + 'Hand']; if (!a || !h) return; const sub = n => { B[n].side = sd; B[n].kids.forEach(sub); }; sub(sd + 'Arm'); a.armLen = h.p.distanceTo(a.p) || 1; });
-    return u._wfRig = { ck, pre, B, order, root, need };
+    return u._wfRig = { ck, pre, B, order, root, need, k: sc.scale.x || 1 };
   };
   // a copy of the clip (hayden_<Bone>.quaternion tracks) that poses the Tripo figure the way the Mixamo clip poses a Mixamo one; null = nothing to fix
   function retarget(T, me, clip) {
@@ -71,7 +71,7 @@
       const tmp = new Float32Array(4);
       R.order.forEach(n => { out[n] = new Float32Array(F * 4); });
       const samp = {}; for (const n in tr) { const t = tr[n]; if (t.times.length === F) samp[n] = t.values; else { const it = t.createInterpolant(), v = new Float32Array(F * 4); for (let f = 0; f < F; f++) { v.set(it.evaluate(times[f]), f * 4); } samp[n] = v; } }
-      const pos = {}, up = new T.Vector3(0, 0, 1), ro = [new T.Quaternion(), new T.Quaternion()], v3 = new T.Vector3(), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+      const pos = {}, up = new T.Vector3(0, 0, 1), ro = [new T.Quaternion(), new T.Quaternion()], v3 = new T.Vector3(), hv = new T.Vector3(), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
       R.order.forEach(n => { pos[n] = new T.Vector3(); W[n] = { m: new T.Quaternion(), t: new T.Quaternion(), a: new T.Quaternion() }; });
       for (let f = 0; f < F; f++) {
         R.order.forEach(n => { const x = R.B[n];
@@ -81,17 +81,28 @@
           if (x.par) pos[n].copy(x.off).applyQuaternion(W[x.par].t).add(pos[x.par]); else pos[n].set(0, 0, 0); });
         // a hand raised above the shoulder (the cheer, the pump) comes up beside a Mixamo head; the Tripo head is far bigger, so the raised arm is opened out
         // sideways (about the figure's front-to-back axis) by up to ARM_OUT, in step with how high the hand is, so the hand and the darts in it clear the face
-        ['Left', 'Right'].forEach((sd, i) => { const a = R.B[sd + 'Arm'], h = R.B[sd + 'Hand']; let k = 0; if (a && h && a.armLen) k = sm(((pos[sd + 'Hand'].y - pos[sd + 'Arm'].y) / a.armLen - .1) / .6);
+        ['Left', 'Right'].forEach((sd, i) => { const a = R.B[sd + 'Arm'], h = R.B[sd + 'Hand']; let k = 0; if (a && h && a.armLen) { k = sm(((pos[sd + 'Hand'].y - pos[sd + 'Arm'].y) / a.armLen - .1) / .6);
+            // and a hand that comes near the head at any height (a pump to the chin): opened out by how far inside 0.55 m of the head's centre (0.19 m above the Head bone) it is
+            const hc = pos.Head ? v3.copy(pos.Head).add(hv.set(0, .19 / R.k, 0)) : null; if (hc) k = Math.max(k, sm((.55 - pos[sd + 'Hand'].distanceTo(hc) * R.k) / .25)); }
           ro[i].setFromAxisAngle(up, (sd === 'Left' ? -1 : 1) * ARM_OUT * k); });
         R.order.forEach(n => { const x = R.B[n]; W[n].a.copy(W[n].t); if (x.side) W[n].a.premultiply(ro[x.side === 'Left' ? 0 : 1]);
           qc.copy(x.par ? W[x.par].a : R.root).invert().multiply(W[n].a);
           if (f > 0) { const o = (f - 1) * 4, d = out[n][o] * qc.x + out[n][o + 1] * qc.y + out[n][o + 2] * qc.z + out[n][o + 3] * qc.w; if (d < 0) qc.set(-qc.x, -qc.y, -qc.z, -qc.w); }
           qc.toArray(out[n], f * 4); });
       }
-      const tracks = clip.tracks.map(t => { if (!t.name.startsWith(R.pre) || !/\.quaternion$/.test(t.name)) return t.clone(); const n = t.name.slice(R.pre.length, -11);
+      const ri = R.root.clone().invert(), pv = new T.Vector3();
+      const tracks = clip.tracks.map(t => {
+        // the Hips position track (cheer, pump, idle sway): metres in the Mixamo frame, but the Tripo Hips parent is turned (root) and the file is 1/k of the figure's size (the scene is scaled by k)
+        if (t.name === R.pre + 'Hips.position') { const v = t.values.slice(), a = v.slice(0, 3); for (let i = 0; i < v.length; i += 3) { pv.set(v[i] - a[0], v[i + 1] - a[1], v[i + 2] - a[2]).applyQuaternion(ri).divideScalar(R.k); v[i] = a[0] + pv.x; v[i + 1] = a[1] + pv.y; v[i + 2] = a[2] + pv.z; } return new T.VectorKeyframeTrack(t.name, Array.from(t.times), Array.from(v)); }
+        if (!t.name.startsWith(R.pre) || !/\.quaternion$/.test(t.name)) return t.clone(); const n = t.name.slice(R.pre.length, -11);
         return R.B[n] && out[n] && tr[n] ? new T.QuaternionKeyframeTrack(t.name, Array.from(times), Array.from(out[n])) : t.clone(); });
       return new T.AnimationClip(clip.name, clip.duration, tracks);
     } catch (e) { try { console.warn('walkfix', e); } catch (x) {} return null; }
   }
-  root.TOPS_WALKFIX = { on: () => ENABLED, retarget, DEFAULT_ON: WALKFIX_DEFAULT_ON };
+  // cheap, cached per figure: does this figure need its clips retargeted (so clipOn can look its cache up before building anything)
+  const applies = (T, me) => { if (!ENABLED || !T || !me) return false; try { const R = rigOf(T, me); return !!(R && R.need); } catch (e) { return false; } };
+  // the throwing dart (u.dt) lies at a Tripo figure's feet during the walk-on: hidden for its duration, then given back as found
+  const hideDart = me => { const u = me && me.userData; if (!ENABLED || !u || !u.dt || u._wfDt !== undefined) return; u._wfDt = !!u.dt.visible; u.dt.visible = false; };
+  const showDart = me => { const u = me && me.userData; if (!u || u._wfDt === undefined) return; if (u.dt) u.dt.visible = u._wfDt; delete u._wfDt; };
+  root.TOPS_WALKFIX = { on: () => ENABLED, retarget, applies, hideDart, showDart, DEFAULT_ON: WALKFIX_DEFAULT_ON };
 })(typeof window !== 'undefined' ? window : globalThis);

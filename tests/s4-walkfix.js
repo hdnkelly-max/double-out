@@ -7,12 +7,13 @@
 //   3. darts: no dart mesh (the spares in the off hand, the throwing dart) is inside the head's bounding sphere (the median and RMS radius of the skinned head vertices, hair included),
 //   4. retarget() of a Tripo clip returns a clip, and ?walkfix=0 gives null (the clip is played as it was).
 // Frame strip: stills at fixed points of the walk-on go to WO_OUT (default tests/out/walkon). WO_Q='&walkfix=0' captures the "before"; WO_NOASSERT=1 prints without failing.
+// ?walkfix=0/1 sticks in sessionStorage for the tab session (like ?pace), so a page opened with =0 stays off until the tab closes or =1 is passed.
 // usage: node tests/s4-walkfix.js [dir]     one browser at a time, load under 1.5 (uptime).
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 const OUT = process.env.WO_OUT || path.join(__dirname, 'out', 'walkon'); fs.mkdirSync(OUT, { recursive: true });
 const EXTRA = process.env.WO_Q || ''; const NOASSERT = process.env.WO_NOASSERT === '1'; const TAG = process.env.WO_TAG || 'after';
-const WHO = (process.env.WO_WHO || 'Hayden,David,Gene').split(',');
+const WHO = (process.env.WO_WHO == null ? 'Hayden,David,Gene' : process.env.WO_WHO).split(',').filter(Boolean);
 const MAX_TWIST = 45, MAX_FACING = 45, KS = [.02, .1, .2, .3, .4, .48, .55, .65, .75, .85, .92, .97];
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'content-type': /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.css$/.test(u) ? 'text/css' : /\.webp$/.test(u) ? 'image/webp' : /\.json$/.test(u) ? 'application/json' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
@@ -37,9 +38,9 @@ const KIT = () => {
     if (u.dt && u.dt.visible) darts.push(['throw', new T.Box3().setFromObject(u.dt)]);
     let minClear = 9, which = "", minD = 9;
     darts.forEach(([n, bx]) => { const cl = bx.distanceToPoint(sph.c) - sph.r; if (cl < minClear) { minClear = cl; which = n; } });
-    return { twist: +twist.toFixed(1), facing: +facing.toFixed(1), clear: +minClear.toFixed(3), which, sphR: sph.r, nd: darts.length }; };
+    return { twist: +twist.toFixed(1), facing: +facing.toFixed(1), clear: +minClear.toFixed(3), which, sphR: sph.r, nd: darts.length, dtVis: !!(u.dt && u.dt.visible), hc: sph.c.toArray().map(x => +x.toFixed(2)), lh: wp(B.LeftHand).toArray().map(x => +x.toFixed(2)), rh: wp(B.RightHand).toArray().map(x => +x.toFixed(2)), sp: darts.filter(d => d[0] === 'spare').map(d => d[1].getCenter(new T.Vector3()).toArray().map(x => +x.toFixed(2))) }; };
 };
-(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }); const fail = [], rep = {};
+(async () => { const lines = []; const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }); const fail = [], rep = {};
   const boot = async (who) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.removeItem('tcWalkSeen'); } catch (x) {} });
@@ -64,6 +65,7 @@ const KIT = () => {
     const walked = await p.waitForFunction(() => document.body.classList.contains('tc-walking'), null, { timeout: 60000 }).then(() => true, () => false);
     await p.waitForFunction(() => !document.body.classList.contains('tc-walking'), null, { timeout: 60000 }).catch(() => {});
     const live = await p.evaluate(() => ({ s: window.__woS, err: window.__woErr || null, model: (() => { try { return V._qa.meFig().userData.ck; } catch (e) { return null; } })(), wf: !!(window.TOPS_WALKFIX && TOPS_WALKFIX.on()) }));
+    const dtAfter = await p.evaluate(() => { try { const u = V._qa.meFig().userData; return u._wfDt === undefined; } catch (e) { return null; } });
     const pe = p._pe.slice(); await ctx.close();
     // part 2: frozen at fixed points of the walk-on (a fresh page), stills and the same measures
     ({ ctx, p } = await boot(who)); await start(p, who, true);
@@ -71,10 +73,9 @@ const KIT = () => {
     const fr = []; if (walked2) for (const k of KS) { await p.evaluate(k => { window.TC_WALK_FREEZE = k; }, k); await p.waitForTimeout(900); const m = await p.evaluate(() => window.__woMeasure()); fr.push([k, m]);
       await p.screenshot({ path: path.join(OUT, `${TAG}_${who.toLowerCase()}_${String(Math.round(k * 100)).padStart(2, '0')}.png`) }); }
     const rt = await p.evaluate(() => { const T = THREE, f = V._qa.meFig(); let r = null; try { const c = new T.AnimationClip('x', 1, [new T.QuaternionKeyframeTrack(f.userData.ck + '_Hips.quaternion', [0, 1], [0, 0, 0, 1, 0, 0, 0, 1])]); const o = TOPS_WALKFIX.retarget(T, f, c); r = o === null ? 'null' : o.tracks.length; } catch (e) { r = 'err ' + e.message; } return r; });
-    pe.push(...p._pe); await ctx.close(); return { walked, walked2, live, fr, rt, pe };
+    pe.push(...p._pe); await ctx.close(); return { walked, walked2, live, fr, rt, pe, dtAfter };
   };
   for (const who of WHO) { let r; try { r = await run(who); } catch (e) { r = { err: String(e).slice(0, 300) }; } rep[who] = r; }
-  const lines = [];
   for (const who of WHO) { const r = rep[who]; if (!r || r.err) { fail.push(who + ' did not run: ' + (r && r.err)); continue; }
     if (!r.walked || !r.walked2) { fail.push(who + ' no walk-on started'); continue; }
     const all = (r.live.s || []).map(m => ['live', m]).concat(r.fr.map(([k, m]) => ['k' + k, m]));
@@ -86,8 +87,38 @@ const KIT = () => {
     if (mf > MAX_FACING) fail.push(who + ' pelvis facing ' + mf.toFixed(0) + ' off the figure > ' + MAX_FACING);
     if (minClear < 0) { const w = all.find(([, m]) => m.clear === minClear); fail.push(who + ' a ' + w[1].which + ' dart is inside the head sphere at ' + w[0] + ' (' + minClear.toFixed(3) + ' m)'); }
     if (r.pe.length) fail.push(who + ' page errors ' + r.pe.slice(0, 2).join('; ').slice(0, 200));
+    if (r.live.wf && all.some(([, m]) => m.dtVis)) fail.push(who + ' the throwing dart showed during the walk-on');
+    if (r.live.wf && r.dtAfter !== true) fail.push(who + ' the throwing dart was not given back after the walk-on');
     if (r.live.wf && r.rt !== 1) fail.push(who + ' retarget of a hips-only clip returned ' + r.rt + ' (expected a clip with 1 track)');
     if (!r.live.wf && r.rt !== 'null') fail.push(who + ' ?walkfix=0 still retargeted (' + r.rt + ')'); }
+
+  // part 3: every Tripo model (the 15 in TRK), each clip the walk-on plays, at three points: the twist/facing bounds hold and nothing throws. One page, no match:
+  // the player model is switched with the debug hooks. Then the Mixamo cast (?tripo=0): retarget() must give null (those figures are untouched).
+  const sweepPage = async (q) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p._pe = []; p._wn = []; p.on('pageerror', e => p._pe.push(e.message)); p.on('console', m => { if (/walkfix/.test(m.text())) p._wn.push(m.text()); });
+    await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (x) {} });
+    await p.route(/supabase\.co|fonts\.(googleapis|gstatic)\.com|jsdelivr|youtube/, r => r.abort());
+    await p.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, r => r.fulfill({ path: dir + '/node_modules/three/build/three.min.js', contentType: 'application/javascript' }));
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?s4=1' + q, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    await p.waitForFunction(() => typeof beginMatch === 'function' && typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API, null, { timeout: 180000 });
+    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; const l = $('login'); if (l) l.hidden = true; newCareer(); persist(); try { showHub('play'); } catch (e) {} try { V.loadAnims(); } catch (e) {} });
+    await p.waitForFunction(() => { try { const a = V._qa.animNames(); return a && a.length > 0; } catch (e) { return false; } }, null, { timeout: 90000 }).catch(() => {});
+    await p.evaluate(KIT); return { ctx, p }; };
+  const KEYS = (process.env.WO_KEYS || 'hayden,tdavid,tlee,tgene,tmatt,taroha,tgraham,ttane,tpriya,tshazza,tdave,tgaz,ttama,tbigmal,tpete').split(',');
+  const sweepRun = async (p, key) => { await p.evaluate(k => { window.TOPS_TRMEKEY = k; TOPS_DBG.load(k); setTimeout(() => { try { if (V._qa.meFig().userData.ck !== k && TOPS_DBG.rigs().split('|')[0].split(',').includes(k)) V.setPlayerLook(save.look, save.flight, save.name, 0); } catch (e) {} }, 1500); }, key);
+    const ok = await p.waitForFunction(k => { try { return V._qa.meFig().userData.ck === k; } catch (e) { return false; } }, key, { timeout: 90000 }).then(() => true, () => false); if (!ok) return { err: 'model ' + key + ' did not load' };
+    return p.evaluate(() => { const T = THREE, f = V._qa.meFig(), out = []; f.rotation.y = 0; let rtNull = 0; TOPS_WALKFIX.hideDart(f);
+      for (const name of ['walk', 'cheer', 'pump', 'idle']) { try { const r = V._qa.playClip(f, name, {}); if (!r) { out.push({ name, err: 'no clip' }); continue; } const c0 = r._clip; r.stop(); const rt = TOPS_WALKFIX.retarget(T, f, c0); if (!rt) rtNull++; const c = rt || c0;
+          const mx = f.userData.mixer; mx.stopAllAction(); const a = mx.clipAction(c); a.reset().play(); for (const q of [.15, .5, .85]) { a.time = c.duration * q; mx.update(0); f.updateMatrixWorld(true); const m = window.__woMeasure(); out.push({ name, q, twist: m.twist, facing: m.facing, clear: m.clear, dbg: [m.hc, m.lh, m.rh, m.sp[0]] }); } mx.stopAllAction(); } catch (e) { out.push({ name, err: String(e).slice(0, 120) }); } }
+      TOPS_WALKFIX.showDart(f); return { out, rtNull, ck: f.userData.ck }; }); };
+  { const { ctx, p } = await sweepPage(EXTRA); const sw = {};
+    for (const k of KEYS) { try { sw[k] = await sweepRun(p, k); } catch (e) { sw[k] = { err: String(e).slice(0, 200) }; } }
+    for (const k of KEYS) { const s = sw[k]; if (!s || s.err) { fail.push(k + ' sweep: ' + (s && s.err)); continue; } const bad = s.out.filter(o => o.err); if (bad.length) fail.push(k + ' sweep clip error ' + JSON.stringify(bad[0]));
+      const g = s.out.filter(o => !o.err), mt = g.reduce((a, o) => Math.max(a, Math.abs(o.twist)), 0), mf = g.reduce((a, o) => Math.max(a, Math.abs(o.facing)), 0), mc = g.reduce((a, o) => Math.min(a, o.clear), 9);
+      const wc = g.reduce((a, o) => o.clear < a.clear ? o : a, g[0]); lines.push(`sweep ${k} (worst ${wc.name} @${wc.q} ${process.env.WO_DBG ? JSON.stringify(wc.dbg) : ''}): max twist ${mt.toFixed(0)}, facing ${mf.toFixed(0)}, dart clearance ${mc.toFixed(3)}, retarget null for ${s.rtNull} of 4 clips`);
+      { if (mt > MAX_TWIST) fail.push(k + ' sweep twist ' + mt.toFixed(0)); if (mf > MAX_FACING) fail.push(k + ' sweep facing ' + mf.toFixed(0)); if (mc < 0) fail.push(k + ' sweep dart inside the head sphere (' + mc.toFixed(3) + ')'); } }
+    if (p._pe.length || p._wn.length) fail.push('sweep page errors/warnings ' + p._pe.concat(p._wn).slice(0, 2).join('; ').slice(0, 200)); await ctx.close(); }
+  { const { ctx, p } = await sweepPage('&tripo=0'); const r = await p.evaluate(() => { const T = THREE, f = V._qa.meFig(); const c = V._qa.playClip(f, 'cheer', {}); return { ck: f.userData.ck, rt: c ? TOPS_WALKFIX.retarget(T, f, c._clip) : 'noclip' }; });
+    lines.push('mixamo cast (' + r.ck + '): retarget ' + (r.rt === null ? 'null' : 'a clip')); if (r.rt !== null) fail.push('a Mixamo-cast figure (' + r.ck + ') was retargeted'); await ctx.close(); }
   fs.writeFileSync(path.join(OUT, TAG + '_metrics.json'), JSON.stringify(rep));
   console.log(lines.join('\n')); console.log(fail.length ? (NOASSERT ? 's4-walkfix (no assert) would FAIL: ' : 's4-walkfix FAIL: ') + fail.join('; ') : 's4-walkfix PASS');
   await b.close(); srv.close(); process.exit(fail.length && !NOASSERT ? 1 : 0); })();
