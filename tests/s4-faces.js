@@ -8,7 +8,7 @@ const AINAMES = grab(src, /const AINAMES=(\[\[.*?\]\]);/), EXTRA = grab(src, /co
 const TRK = Object.keys(grab(src, /const TRK=(\{.*?\}),TRFRIEND/)), FRIEND = ['tdavid', 'tlee', 'tgene'];
 const load = qs => { const w = { location: { search: qs }, sessionStorage: { getItem: () => null, setItem() {} } }; vm.runInNewContext(fs.readFileSync(path.join(root, 'tc/s4cast.js'), 'utf8'), { window: w, URLSearchParams, globalThis: w }); return w; };
 const onW = load('?faces=1'), on = onW.TOPS_CASTPIN, offW = load('?faces=0'), off = offW.TOPS_CASTPIN, defW = load(''), def = defW.TOPS_CASTPIN;
-ok(on.on() && def.on() && !off.on(), 'flag: default ON (rel9), ?faces=1 on, ?faces=0 off'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in'); ok(defW.TOPS_CASTSTAND('tmatt', k => k === 'tpriya', 'hayden') === 'tpriya', 'default (on): stand-in works'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in');
+ok(on.on() && def.on() && !off.on(), 'flag: default ON (rel9), ?faces=1 on, ?faces=0 off'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in'); ok(defW.TOPS_CASTSTAND('tmatt', k => k === 'tgraham', 'hayden') === 'tgraham', 'default (on): the same-sex stand-in works'); ok(offW.TOPS_CASTSTAND('tmatt', () => true, 'hayden') === null, '?faces=0: no stand-in');
 const sex = id => (on.MODELS.find(m => m.id === id) || {}).sex; const women = new Set(['SHAZZA', 'LISA TANE', 'MERE HOHEPA', 'PANIA WALTERS', 'NGAIRE POU', 'MAIA TUHOE']);
 const core = AINAMES.flat(), all = [...new Set([...core, ...EXTRA.flat(), ...DPNZ_FIELD, ...RIVALS])];
 ok(core.length === 28, 'AINAMES has 28 names, got ' + core.length);
