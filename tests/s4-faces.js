@@ -58,6 +58,19 @@ const report = { core: use(core), c32, all: cAll, tier3: AINAMES[3].map(n => n +
       ok(seq.every(x => !x.hold || !x.vis), 'a held figure was visible'); ok(seq.every(x => x.ck !== 'hayden'), 'the opponent used the player model'); ok(!seq.some(x => x.stand), 'the toy stand-in was used'); await q.close(); }
     { const { q, snap } = await pc('fail'); let s = null; for (let i = 0; i < 60; i++) { await q.waitForTimeout(500); s = await snap(); if (s.ck && s.ck !== 'hayden' && !s.hold && s.rigs.includes(s.ck)) break; } report.failed = s;
       ok(s && s.ck && s.ck !== 'ttane' && s.ck !== 'hayden' && /^t/.test(s.ck) && sex(s.ck) === 'm' && !s.hold, 'failed ttane: opponent should end on a loaded male Tripo that is not the player: ' + JSON.stringify(s)); await q.close(); }
+    // P2-1: a friend (LEE) on a file that stalls past the 15 s rule stays held (never the toy, never alt), then lands as tlee
+    { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.pe = []; q.on('pageerror', e => q.pe.push(e.message)); await q.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_s3_welcome', '1'); } catch (e) {} });
+      await q.route(/jsdelivr|googleapis|gstatic|supabase/, r => r.abort()); await q.route(/chars\/tlee\.glb/, r => setTimeout(() => r.continue(), 19000));
+      await q.goto(base); await q.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3 && window.TOPS_DBG, null, { timeout: 240000 }); await q.waitForTimeout(2500);
+      await q.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; save.totThrows = 400; $('login').hidden = true; newCareer(); persist(); });
+      await q.evaluate(() => beginMatch({ mode: 'career', tier: 0, p0: 'Hayden', oppName: 'Lee', oppAvg: 60, legs: 3, purse: 50, local: true }));
+      const sn = () => q.evaluate(() => { const o = TOPS_DBG.opp(); return { ck: o && o.userData.ck, hold: !!(o && o.userData.fxHold), key: TOPS_DBG.trOppKey({}, 'Lee') }; });
+      await q.waitForTimeout(17000); const mid = await sn(); await q.waitForFunction(() => TOPS_RIGS().ids.includes('tlee'), null, { timeout: 60000 }); let end = null; for (let i = 0; i < 40; i++) { await q.waitForTimeout(500); end = await sn(); if (end.ck === 'tlee') break; }
+      report.friendSlow = { mid, end }; ok(mid.key === 'tlee' && mid.hold && mid.ck !== 'remy', 'friend on a slow file: expected held tlee, got ' + JSON.stringify(mid)); ok(end.ck === 'tlee' && !end.hold, 'friend did not land as tlee: ' + JSON.stringify(end)); await q.close(); }
+    // P2-2: with the whole cast loaded (past the 7-model evict threshold) the file of the current opponent is not freed
+    { const q = await page(''); await q.evaluate(() => beginMatch({ mode: 'career', tier: 3, p0: 'Hayden', oppName: 'Kayden Milne', oppAvg: 60, legs: 3, purse: 50, local: true }));
+      await q.evaluate(ids => ids.forEach(i => window.TOPS_LOADCHAR(i)), on.MODELS.map(m => m.id)); await q.waitForTimeout(20000);
+      const ids2 = await q.evaluate(() => TOPS_RIGS().ids); report.evict = ids2.join(); ok(ids2.length >= 1 && ids2.includes('tgaz'), 'the current opponent model (tgaz) was evicted'); await q.close(); }
     // no toy: before a pinned file loads a portrait is withheld, then it lands as that Tripo model
     const first = await p.evaluate(() => { const a = TOPS_DBG.url('p', {}, 'Lisa Tane', 1); return a.slice(0, 5); });
     const ids = on.MODELS.map(m => m.id); await p.evaluate(ids => ids.forEach(i => window.TOPS_LOADCHAR(i)), ids); await p.waitForFunction(ids => ids.every(i => window.TOPS_RIGS().ids.includes(i)), ids, { timeout: 180000 });
