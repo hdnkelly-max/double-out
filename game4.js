@@ -3745,10 +3745,10 @@ function landCore(x,y,far){const me=S.p[S.cur];let h=scoreAt(x,y);if(S.boNow){S.
  let r;if(S.din&&!me.opened){if(h.dbl){me.opened=true;r=applyDart(me.score,h);}else{r={score:me.score,bust:false,won:false};h={...h,v:0,label:h.label+'·',m:h.m,dbl:false,n:h.n};}}else r=applyDart(me.score,h);me.darts++;me.legDarts++;if(me.legDarts<=9)me.f9darts++;
  S.visit.push({label:h.label,v:h.v,bust:r.bust});
  if(!asAI){feelGhostAdd(x,y);if(S.lastTiming&&!S.bull&&!feelPhone())xpPop(feelVerdictText(),S.lastTiming==='Perfect'?'tm perf':'tm');if(S.perfect&&!S.bull){S.perfect=false;noiseBurst({dur:.06,freq:3200,q:6,gain:.12});gainXP('cn',3,S.practice?.5:1);}const pm=S.practice?.5:1;if(!S.practice&&ui.mode==='career'){const nv=S.lastNerves||0;if(nv>2.5)gainXP('co',2);else if(nv>1.2)gainXP('co',1);}if(ui.mode==='career'){if(h.m===3)gainXP('sc',h.n>=19?3:2,pm);if(S.aimWasDbl)gainXP('fi',h.dbl?3:1,pm);}setTimeout(()=>{if(!S)return;if(h.m===3||h.label==='BULL')sledgeOnHit();else sledgeOnMiss(h);},450);addAdrenaline(h,S.dart);const after=me.score-(r.bust?0:h.v);const ld=me.legDarts+1;if(!r.bust&&((ld===6&&after<=170&&route(after,3))||(ld===7&&after<=110&&route(after,2))||(ld===8&&after<=50&&oneDart(after)))){S.adren+=[2.2,1.6,1.2,.9,.7,.5,.4][ui.tier]*(ld-5);S.nineOn=true;if(ld===6)setTimeout(()=>banter(S.tier.caller==='pro'?'Nine-darter on.':'Oi. He\u2019s on a nine.',S.tier.caller==='pro'?'Crowd':'Bar'),600);}S.lastAim=S.aimLabel;S.lastMissDbl=!!(S.aimWasDbl&&!h.dbl);if(S.plan&&S.plan.length){if(h.label===S.plan[0]||valOf(h.label)===valOf(S.plan[0]))S.plan.shift();else S.plan=null;}if(S.aimLabel&&S.aimLabel[0]==='T'&&h.m===1&&h.n!==+S.aimLabel.slice(1)&&S.tier.crowd>.3&&!LOOK.on)sfxSwell(S.tier.crowd*.25,.7,380,1.3,.4);}
- if(!asAI&&window.TOPS_formDart)TOPS_formDart(me,h,x,y);
+ if(!asAI&&window.TOPS_formDart&&!(DRL&&S.drill&&S.drill.id==='dbl9'))TOPS_formDart(me,h,x,y);/* the doubles drill writes no form (?drills=1) */
  if(r.bust){const rem=3-S.dart;me.darts+=rem;me.legDarts+=rem;me.f9darts+=Math.max(0,Math.min(rem,9-(me.legDarts-rem)));me.score=S.visitStart;
   me.busts++;flash('Bust','red',null);callVisit(0,'bust');if(!me.ai)sfxGroan();persHold(me,'miss',1600);updateUI();mt(nextTurn,LOOK.pause('bust'));return;}
- me.score=r.score;const gained=S.visitStart-me.score;if(!asAI&&window.TOPS_formAfter)TOPS_formAfter(me,r,gained,h);
+ me.score=r.score;const gained=S.visitStart-me.score;if(!asAI&&window.TOPS_formAfter&&!(DRL&&S.drill&&S.drill.id==='dbl9'))TOPS_formAfter(me,r,gained,h);
  if(r.won){(me.olog=me.olog||[]).push([S.visitStart,me.legDarts]);me.pts+=gained;me.f9pts+=f9credit(me,gained);me.coHit++;me.hf=Math.max(me.hf,S.visitStart);me.legs++;me.bestLeg=Math.min(me.bestLeg,me.legDarts);S.lastLegWinner={name:me.disp||me.name,out:S.visitStart,darts:me.legDarts};{const labels=S.visit.filter(v=>!v.bust).map(v=>v.label);if(labels[labels.length-1]!==h.label)labels.push(h.label);const sty=routeStyle(labels);me.lastOut=labels;if(!asAI&&sty>=3){me.respect=(me.respect||0)+1;const c=career();if(c&&!S.practice&&ui.mode==='career'){c.respect=(c.respect||0)+1;if(labels[labels.length-1]==='BULL')c.bullOuts=(c.bullOuts||0)+1;if(labels.filter(l=>l==='BULL').length>=2)c.dblBull=(c.dblBull||0)+1;}setTimeout(()=>{flash('RESPECT','gold',labels.join(' · '));V.cheer(Math.min(1,.5+sty*.1));sfxCheer(sty>=5);},700);if(ui.mode==='career'&&!S.practice)gainXP('co',4+sty);}}if(!asAI&&ui.mode==='career'){const pm=S.practice?.5:1;const hf=S.visitStart;gainXP('fi',hf>=170?25:hf>=100?10:hf>=60?4:2,pm);if(gained>=100)gainXP('sc',gained>=140?6:4,pm);if(!S.practice){gainXP('cn',2);const need=Math.ceil(S.bestOf/2);const op=S.p[1];if(me.legs>=need||op.legs===need-1)gainXP('co',6);}}if(me.legDarts===9){setTimeout(()=>{flash('NINE DARTER','gold','perfect leg');confetti(1);confetti(1);V.cheer(1);sfxCheer(true);setTimeout(()=>sfxCheer(true),900);say(S.tier.caller==='pro'?'A NINE DART FINISH!':'NINE DARTER! GET IN!',S.tier.caller);if(!asAI&&ui.mode==='career'){gainXP('sc',40);gainXP('co',20);}},700);}me.bestVisit=Math.max(me.bestVisit,gained);if(gained>=100)me.tons++;
   {const need=Math.ceil(S.bestOf/2);flash('Game shot','gold',me.legs>=need?'and the match · '+S.visitStart+' out':S.visitStart+' checkout');}callVisit(0,'gameshot');V.cheer(me.ai?.4:1);if(!me.ai){confetti(S.tier.crowd);myCelebrate();}else oppCelebrate(true);if(!me.ai){sfxCheer(true);persist();}else sfxClap();
   updateUI();mt(endLeg,(window.TOPS_S4FLAG&&!S.online&&!S.p.some(p=>p.legs>=Math.ceil(S.bestOf/2)))?(LOOK.quick()?300:400):LOOK.pause('checkout'));return;}
@@ -4180,16 +4180,34 @@ const DRILLS=[
   target:()=>'T20',fmt:v=>Math.round(v)+' ms',perf:v=>1-v/150},
  {id:'clock',n:'Round the clock',kick:'Accuracy',soon:true,line:'1 to 20 in order. Fewest darts wins.'},
  {id:'builder',n:'Checkout builder',kick:'Finishing',soon:true,line:'Reachable finishes first. 170 is the advanced tier.'}];
+/* DOUBLES DRILL (Builder, 11 Dec, backlog 50): ?drills=1 adds one optional practice drill, nine darts at one double. URL flag only, never remembered. It reuses the drill camera, board and pad, changes no throw maths, and gives no XP, money or arm growth. Flag off: nothing in this block runs. */
+const DRL=(()=>{try{return new URLSearchParams(location.search).get('drills')==='1';}catch(e){return false;}})();
+function d9Tgts(){const a=[];for(let i=1;i<=20;i++)a.push('D'+i);a.push('BULL');return a;}
+if(DRL)DRILLS.splice(3,0,{id:'dbl9',n:'Doubles drill',attr:'fi',kick:'Practice',darts:9,hi:true,
+ line:'Nine darts at one double. Pick it or go random.',how:'Scored on hits out of 9, plus your best streak.',feed:'No XP, no money, no effect on your career.',
+ target:()=>(S&&S.drill&&S.drill.tgt)||'D20',fmt:v=>v+' / 9',perf:v=>v/9});
+/* a hit is the exact double: the single, the treble and (for the bull) the outer 25 do not count; the bull counts only as the 50 */
+function d9Lbl(t){return t==='BULL'?'Bull':t;}
+function d9Stats(ds){let hits=0,cur=0,best=0;const seq=ds.map(x=>{const h=x.l===x.t;if(h){hits++;cur++;if(cur>best)best=cur;}else cur=0;return h;});return {hits,streak:best,seq};}
+function d9Result(D){const d=drillDef(D.id),ds=D.darts,n=ds.length,s=d9Stats(ds),L=d9Lbl(D.tgt);
+ const obs=!s.hits?`Nothing in the ${L}. Aim at the wire side and let the arm do the rest.`:s.hits===n?`${n} from ${n} at the ${L}. Perfect.`:`${s.hits} of ${n} at the ${L}. Longest run: ${s.streak}.`;
+ return {score:s.hits,keys:[['Hits',s.hits+' / '+n,L],['Hit rate',Math.round(s.hits/n*100)+'%',''],['Best streak',String(s.streak),'in a row']],obs,fmt:d.fmt(s.hits),streak:s.streak,seq:s.seq,tgt:D.tgt,n};}
+function d9Store(sv,r,prev,better){const ps=sv.bestStreak;r.first=prev==null;r.newRate=prev!=null&&better;r.newStreak=ps!=null&&r.streak>ps;if(ps==null||r.streak>ps)sv.bestStreak=r.streak;sv.lastTgt=r.tgt;sv.lastStreak=r.streak;r.prevStreak=ps;r.prevBest=prev;r.newBest=r.newRate||r.newStreak;
+ r.pb=r.first?'First run · that is the mark':r.newBest?'New personal best':'Best '+d9Fmt(sv.best)+' · streak '+sv.bestStreak;}
+function d9Fmt(v){return v+' / 9';}
+
 function drillDef(id){return DRILLS.find(d=>d.id===id);}
 function drillSave(id){save.drills=save.drills||{};return save.drills[id]||(save.drills[id]={best:null,runs:0});}
 function drillRewardOpen(c){return !!(c&&!c.run&&c.season&&!c.season.side);}
 function drillTarget(){const D=S.drill;return drillDef(D.id).target(Math.min(D.n,D.max-1));}
 function drillAttrName(d){return ATTRS.find(a=>a.id===d.attr).n;}
-function startDrill(id){const d=drillDef(id);const c=career();if(!d||d.soon||!c||c.run)return;const rewarded=drillRewardOpen(c);
+function startDrill(id,opt){const d=drillDef(id);const c=career();if(!d||d.soon||!c||c.run)return;const rewarded=drillRewardOpen(c);
  beginMatch({mode:'career',tier:c.tier,p0:save.name||'You',oppName:'Drill',oppAvg:0,legs:1,purse:0,practice:true,start:5001});
- S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded,rewarded};
- $('eventTier').textContent='Drill';$('eventName').textContent=d.n;$('introStakes').textContent=rewarded?d.n+' · rewarded drill this week':d.n+' · retry, best kept, no XP';drillBar();}
+ S.drill={id,n:0,max:d.darts,darts:[],timings:[],noXP:!rewarded||id==='dbl9',rewarded:rewarded&&id!=='dbl9'};
+ $('eventTier').textContent='Drill';$('eventName').textContent=d.n;$('introStakes').textContent=rewarded?d.n+' · rewarded drill this week':d.n+' · retry, best kept, no XP';
+ if(id==='dbl9'){const T=d9Tgts(),w=opt&&opt.tgt;S.drill.tgt=T.includes(w)?w:T[Math.floor(Math.random()*20)];S.drill.rand=!T.includes(w);$('introStakes').textContent=d.n+' · '+d9Lbl(S.drill.tgt)+' · no XP, no money';}drillBar();}
 function drillLive(D){const d=drillDef(D.id);const n=D.darts.length;if(!n)return '';
+ if(D.id==='dbl9'){const s=d9Stats(D.darts);return s.hits+' hits · streak '+s.streak;}
  if(D.id==='doubles')return D.darts.filter(x=>x.l===x.t).length+' hits';
  if(D.id==='scoring')return (D.darts.reduce((a,x)=>a+x.v,0)/n*3).toFixed(1)+' avg';
  const e=D.darts.filter(x=>x.tm<-.03).length,l=D.darts.filter(x=>x.tm>.03).length;return `${n-e-l} flush · ${e} early · ${l} late`;}
@@ -4198,7 +4216,7 @@ function drillBar(){const el=$('drillBar');if(!el)return;if(!S||!S.drill){el.hid
 function drillDart(h,x,y){const D=S.drill;if(D.n>=D.max)return;const tgt=drillTarget();const tm=D.timings[D.n];D.darts.push({t:tgt,l:h.label,v:h.v,n:h.n,m:h.m,x:+x,y:+y,tm:tm==null?0:tm});D.n++;drillBar();
  if(D.n>=D.max){S.done=true;const snap=S;setTimeout(()=>{if(S===snap)endDrill();},1700);}}
 function median(a){if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
-function drillResult(D){const d=drillDef(D.id);const ds=D.darts,n=ds.length;let score=0,keys=[],obs='';
+function drillResult(D){if(D.id==='dbl9')return d9Result(D);const d=drillDef(D.id);const ds=D.darts,n=ds.length;let score=0,keys=[],obs='';
  if(D.id==='doubles'){const hits=ds.filter(x=>x.l===x.t).length;const per={};ds.forEach(x=>{per[x.t]=per[x.t]||{t:x.t,a:0,h:0};per[x.t].a++;if(x.l===x.t)per[x.t].h++;});const list=Object.values(per).sort((p,q)=>p.h/p.a-q.h/q.a||q.a-p.a);const worst=list[0],best=list[list.length-1];score=hits;
   keys=[['Hits',hits+' / '+n,'at five doubles'],['Hit rate',Math.round(hits/n*100)+'%',Math.round(hits/n*100)>=33?'match standard':'under one in three'],['Trouble',worst?worst.t:'–',worst?worst.h+' of '+worst.a:'']];
   obs=!hits?'Nothing dropped in. Aim the wire side of the bed and let the arm do the rest.':(worst&&best&&worst!==best&&best.h/best.a-worst.h/worst.a>=.3)?`${worst.t} was the problem: ${worst.h} of ${worst.a}. ${best.t} went ${best.h} of ${best.a}.`:`Even across the board: ${hits} of ${n}. Nothing to pick on, just more of it.`;}
@@ -4211,7 +4229,7 @@ function drillResult(D){const d=drillDef(D.id);const ds=D.darts,n=ds.length;let 
  return {score,keys,obs,fmt:d.fmt(score)};}
 function endDrill(){if(!S||!S.drill)return;const D=S.drill,d=drillDef(D.id),c=career();S.done=true;const r=drillResult(D);
  const sv=drillSave(D.id);const prev=sv.best;const better=prev==null||(d.hi?r.score>prev:r.score<prev);if(better)sv.best=r.score;sv.runs++;sv.last=r.score;sv.at=Date.now();
- r.pb=prev==null?'First run · that is the mark':better?`New best · was ${d.fmt(prev)}`:`Best ${d.fmt(prev)}`;r.newBest=better&&prev!=null;
+ r.pb=prev==null?'First run · that is the mark':better?`New best · was ${d.fmt(prev)}`:`Best ${d.fmt(prev)}`;r.newBest=better&&prev!=null;if(D.id==='dbl9')d9Store(sv,r,prev,better);
  let xp=0;if(D.rewarded&&c){const perf=Math.max(0,Math.min(1,d.perf(r.score)));xp=Math.round(10+perf*20);if(window.TOPS_ST2&&TOPS_ST2()){const mul=[1,1.25,1.5,2,2.5,3.5,5][Math.min(6,c.tier||0)];xp=Math.round((40+perf*60)*mul);try{C3.gainLevels(C3.V3(),xp);}catch(e){}TOPS_addForm({sc:'sc',fi:'fi',co:'co',cn:'rh'}[d.attr]||'sc',25+perf*45,'drill');}else gainXP(d.attr,xp);if(c.season){c.season.side=true;c.season.sideKind='drill · '+d.n;}c.drillsDone=(c.drillsDone||0)+1;}
  r.xp=xp;r.rewarded=D.rewarded;r.gains=S.gains||{};r.id=D.id;persist();
  $('drillBar').hidden=true;S=null;PR.view={kind:'result',r};showHub('practice');}
@@ -4223,6 +4241,49 @@ function recommendDrill(c){const a=(c&&c.dr)||{};const pct=(x,y)=>y?Math.round(x
  const bits=[];if(a.coAtt)bits.push(`${a.coHit} of ${a.coAtt} doubles · ${pct(a.coHit,a.coAtt)}%`);if(a.legs&&a.f9darts)bits.push(`first nine ${(a.f9pts/a.f9darts*3).toFixed(0)} v ${(a.par/a.legs).toFixed(0)} par`);if(a.throws)bits.push(`${pct(a.early,a.throws)}% early · ${pct(a.late,a.throws)}% late`);
  return {id:null,ev:bits.length?bits.join(' · '):'No match data yet',why:'Complete a drill to set your baseline. After a few matches this picks the drill that fixes your weakest number.'};}
 function prKeys(keys){return `<div class="rx-keys pr-keys">${keys.map(([s,b,x])=>`<div><small>${s}</small><b>${b}</b><span>${x||''}</span></div>`).join('')}</div>`;}
+/* doubles drill screens (flag on only). Picture first: ring, nine dart pips, two numbers, one line. Green = hits, gold = a new personal best only. Text 12px and up, taps 44px and up. */
+function d9Css(){if(document.getElementById('d9css'))return;const st=document.createElement('style');st.id='d9css';st.textContent=`
+.d9{display:flex;flex-direction:column;gap:14px;color:#eef2f3;padding:14px;background:rgba(10,12,14,.86);border-radius:12px;margin-bottom:84px}
+.d9-k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#aab6b9;font-weight:700}
+.d9-h{margin:2px 0 0;font-size:28px;line-height:1;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.d9-p{margin:0;font-size:15px;line-height:1.4;color:#c9d2d4}
+.d9-best{display:flex;gap:18px;font-size:14px;color:#aab6b9}.d9-best b{color:#eef2f3;font-size:16px}
+.d9-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.d9-chip{min-height:44px;border-radius:8px;border:1px solid #2c3a40;background:#13181c;color:#eef2f3;font-size:15px;font-weight:700;padding:0}
+.d9-chip.w{grid-column:1/-1;font-size:16px}
+.d9-chip[aria-pressed=true]{background:#eef2f3;color:#101417;border-color:#eef2f3}
+.d9-go,.d9-g{min-height:48px;border-radius:10px;font-size:16px;font-weight:800;padding:0 16px;width:100%}
+.d9-go{border:0;background:#eef2f3;color:#101417}.d9-g{border:1px solid #2c3a40;background:transparent;color:#c9d2d4;font-weight:700}
+.d9-stick{position:sticky;bottom:0;padding:8px 0 4px;background:linear-gradient(180deg,rgba(10,12,14,0),#0a0c0e 30%)}
+.d9-ring{position:relative;width:176px;height:176px;margin:4px auto 0}.d9-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.d9-ring circle{fill:none;stroke-width:12}.d9-ring .t{stroke:#232d32}.d9-ring .a{stroke:#3ddc84;stroke-linecap:round}
+.d9-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.d9-mid b{font-size:64px;line-height:1;font-weight:800;color:#fff}.d9-mid span{font-size:14px;color:#aab6b9;letter-spacing:.08em}
+.d9-pips{display:flex;justify-content:center;gap:8px}.d9-pips i{width:22px;height:22px;border-radius:50%;background:#232d32;border:2px solid #2c3a40}.d9-pips i.h{background:#3ddc84;border-color:#3ddc84}
+.d9-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d9-st{padding:12px;border-radius:10px;background:#13181c;border:1px solid #232d32;text-align:center}
+.d9-st b{display:block;font-size:34px;line-height:1.05;font-weight:800;color:#fff}.d9-st span{font-size:13px;color:#aab6b9;letter-spacing:.06em}
+.d9-st.gold{border-color:#f5c542}.d9-st.gold b{color:#f5c542}.d9-st.gold span{color:#f5c542}
+.d9-line{margin:0;text-align:center;font-size:15px;line-height:1.35;color:#eef2f3}.d9-line.gold{color:#f5c542;font-weight:700}
+.d9-act{display:flex;flex-direction:column;gap:8px}`;document.head.appendChild(st);}
+function d9BriefHtml(){d9Css();const sv=(save.drills||{}).dbl9,sel=PR.d9||(sv&&sv.lastTgt)||'RANDOM',T=d9Tgts();
+ const chip=(t,l,w)=>`<button class="d9-chip${w?' w':''}" type="button" data-d9="${t}" aria-pressed="${sel===t}">${l}</button>`;
+ const best=sv&&sv.best!=null?`<span>Best <b>${sv.best} / 9</b></span><span>Best streak <b>${sv.bestStreak||0}</b></span><span>${sv.runs} run${sv.runs===1?'':'s'}</span>`:'<span>Not run yet</span>';
+ return `<button class="hx-link pr-back" type="button" data-list="1">← All drills</button>
+ <div class="d9"><div><div class="d9-k">Practice · no XP, no money</div><h2 class="d9-h">Doubles drill</h2></div>
+ <p class="d9-p">Nine darts at one double. Hits only count on the exact double.</p><div class="d9-best">${best}</div>
+ <div class="d9-chips" role="group" aria-label="Pick a double">${chip('RANDOM','Random double',1)}${T.slice(0,20).map(t=>chip(t,t)).join('')}${chip('BULL','Bull (50 only)',1)}</div>
+ <div class="d9-stick"><button class="d9-go" type="button" data-dstart="${sel}">Start · ${sel==='RANDOM'?'random double':d9Lbl(sel)}</button></div></div>`;}
+function d9ResultHtml(r){d9Css();const C=2*Math.PI*76,n=r.n||9,hits=r.seq.filter(Boolean).length,L=d9Lbl(r.tgt),rate=Math.round(hits/n*100);
+ const line=r.first?`First run on the ${L}: ${hits} of ${n}. That is your mark.`:r.newStreak&&r.newRate?`New best: ${hits} of ${n} and a ${r.streak}-dart streak.`:r.newRate?`New best: ${hits} of ${n} at the ${L}.`:r.newStreak?`New best streak: ${r.streak} in a row.`:`${L}: ${hits} of ${n}. Your best is ${r.prevBest!=null&&r.prevBest>hits?r.prevBest:hits} of ${n}.`;
+ return `<div class="d9 d9-res"><div><div class="d9-k">Doubles drill · ${L}</div></div>
+ <div class="d9-ring" role="img" aria-label="${hits} of ${n} hit"><svg viewBox="0 0 176 176"><circle class="t" cx="88" cy="88" r="76"/><circle class="a" cx="88" cy="88" r="76" stroke-dasharray="${(C*hits/n).toFixed(1)} ${C.toFixed(1)}"${hits?'':' style="display:none"'}/></svg><div class="d9-mid"><b>${hits}</b><span>of ${n} hit</span></div></div>
+ <div class="d9-pips" aria-hidden="true">${r.seq.map(h=>`<i class="${h?'h':''}"></i>`).join('')}</div>
+ <div class="d9-row"><div class="d9-st${r.newRate?' gold':''}"><b>${rate}%</b><span>hit rate</span></div><div class="d9-st${r.newStreak?' gold':''}"><b>${r.streak}</b><span>best streak</span></div></div>
+ <p class="d9-line${r.newBest&&!r.first?' gold':''}">${line}</p>
+ <div class="d9-act"><button class="d9-go" type="button" data-dstart="${r.tgt}">Again · ${L}</button><button class="d9-g" type="button" data-brief="dbl9">Pick another double</button><button class="d9-g" type="button" data-list="1">All drills</button></div></div>`;}
+function d9Wire(host){host.querySelectorAll('[data-d9]').forEach(b=>b.onclick=()=>{PR.d9=b.dataset.d9;renderPractice();});
+ host.querySelectorAll('[data-dstart]').forEach(b=>b.onclick=()=>{PR.view=null;startDrill('dbl9',{tgt:b.dataset.dstart});});}
 function renderPractice(){const host=$('hxPractice');if(!host)return;const c=career();if(!c||c.run){host.innerHTML='';return;}
  if(PR.pending){PR.view={kind:'brief',id:PR.pending};PR.pending=null;}
  const v=PR.view||{kind:'list'};const open=drillRewardOpen(c);const sn=c.season;
@@ -4233,12 +4294,14 @@ function renderPractice(){const host=$('hxPractice');if(!host)return;const c=car
   <div class="pr-rec ${rd?'':'none'}"><div class="label">Recommended</div><b>${rd?rd.n:'Try a baseline drill'}</b><span class="pr-ev">${rec.ev}</span><p>${rec.why}</p>${rd?`<button class="pr-btn" type="button" data-start="${rd.id}">Start ${rd.n}<small>${drillAttrName(rd)} · 30 darts</small></button>`:`<button class="pr-btn" type="button" data-start="scoring">Start Scoring 20s<small>Baseline · 30 darts</small></button>`}</div>
   <div class="pr-grid">${DRILLS.map(d=>`<button class="pr-card ${d.soon?'soon':''} ${rd&&rd.id===d.id?'rec':''}" type="button" ${d.soon?'disabled':`data-brief="${d.id}"`}><span class="k">${d.kick}${d.soon?' · soon':''}${rd&&rd.id===d.id?' · recommended':''}</span><b>${d.n}</b><small>${d.line}</small>${d.soon?'':`<em>${bestLine(d)}</em>`}</button>`).join('')}</div>
   <p class="pr-note">One drill a week earns XP and arm, same as the spare night. Retries keep your best and give nothing else.</p>`;}
+ else if(v.kind==='brief'&&DRL&&v.id==='dbl9'){host.innerHTML=d9BriefHtml();}
  else if(v.kind==='brief'){const d=drillDef(v.id);if(!d||d.soon){PR.view=null;return renderPractice();}const sv=(save.drills||{})[d.id];
   host.innerHTML=`<button class="hx-link pr-back" type="button" data-list="1">← All drills</button>
   <div class="pr-top"><div><div class="hx-kicker">${d.kick} drill</div><h2 class="pr-h1">${d.n}</h2></div>${badge}</div>
   <ul class="pr-brief"><li>${d.line}</li><li>${d.how}</li><li>${d.feed}</li><li>The aim snaps to each target. You can still adjust before you throw.</li></ul>
   ${prKeys([['Personal best',sv&&sv.best!=null?d.fmt(sv.best):'–',sv&&sv.runs?sv.runs+' run'+(sv.runs===1?'':'s'):'first time'],['Darts',String(d.darts),'ten visits'],['Tonight',open?'Rewarded':'Retry',open?drillAttrName(d)+' XP and arm':'best kept, no XP']])}
   <div class="pr-actions"><button class="pr-btn" type="button" data-start="${d.id}">Start drill<small>${d.darts} darts · ${drillAttrName(d)}</small></button></div>`;}
+ else if(v.kind==='result'&&DRL&&v.r.id==='dbl9'){host.innerHTML=d9ResultHtml(v.r);}
  else if(v.kind==='result'){const r=v.r,d=drillDef(r.id);const rec=recommendDrill(c);
   const rbadge=`<span class="hx-badge ${r.rewarded?'':'used'}">${r.rewarded?'Rewarded · spare night used':'Retry · no XP'}</span>`;
   host.innerHTML=`<div class="pr-top"><div><div class="hx-kicker">Drill result · ${d.kick}</div><h2 class="pr-h1">${d.n}</h2></div>${rbadge}</div>
@@ -4250,7 +4313,8 @@ function renderPractice(){const host=$('hxPractice');if(!host)return;const c=car
  host.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{PR.view=null;startDrill(b.dataset.start);});
  host.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>{PR.view={kind:'brief',id:b.dataset.brief};renderPractice();});
  host.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{PR.view=null;renderPractice();});
- host.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{PR.view=null;showHub('play');});}
+ host.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{PR.view=null;showHub('play');});
+ if(DRL)d9Wire(host);}
 function renderReceipt(c,posBefore,wasMoney){const host=$('resReceipt');if(!host)return;const show=ui.mode==='career'&&c&&!c.run&&!S.practice;host.hidden=!show;if(!show)return;
  const g=S.gains||{};const ups=S.lvUps||[];const skill=ATTRS.filter(a=>g[a.id]).map(a=>`+${g[a.id]} ${a.n}`).join(' · ')||'No skill XP this match';const upTxt=ups.length?ups.map(u=>`${ATTRS.find(a=>a.id===u.id).n} to ${u.lv}`).join(' · '):'';
  const tr=(!S.local&&!wasMoney&&c._lastTravel)||0;const earned=S.earned||0;const net=earned-tr;

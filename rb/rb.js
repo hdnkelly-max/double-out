@@ -528,7 +528,7 @@
     const bi = $id('rbBinder'); if (bi && T) bi.onclick = () => { try { T.binder(); } catch (e) { console.warn('rb binder', e); } };
     qa('#rbApp [data-card]').forEach(b => b.onclick = () => { try { T.binder(); } catch (e) {} });
     const lo = $id('rbLoad'); if (lo && T) lo.onclick = () => { close(); const bk = $id('rbBack'); if (bk) bk.hidden = false; try { T.loadout(); } catch (e) { console.warn('rb loadout', e); } };
-    qa('#rbApp [data-drill]').forEach(b => b.onclick = () => { try { startDrill(b.dataset.drill); } catch (e) { console.warn('rb drill', e); } });
+    qa('#rbApp [data-drill]').forEach(b => b.onclick = () => { try { if (b.dataset.drill === 'dbl9' && typeof DRL !== 'undefined' && DRL) { PR.view = { kind: 'brief', id: 'dbl9' }; showHub('practice'); return; }   /* ?drills=1: the doubles drill opens its picker first */ startDrill(b.dataset.drill); } catch (e) { console.warn('rb drill', e); } });
     if (v3Lk()) { const nm = document.querySelector('#rbApp .rb-hero #rbLkHero ~ .rb-tx .rb-big'); if (nm) { nm.style.whiteSpace = 'nowrap'; nm.style.display = 'block'; const one = !/[\s-]/.test(nm.textContent.trim()); let fs = 32; const lo = one ? 18 : 22;
       while (fs > lo && nm.scrollWidth > nm.clientWidth + 1) { fs -= 1; nm.style.fontSize = fs + 'px'; } if (nm.scrollWidth > nm.clientWidth + 1) { nm.style.whiteSpace = ''; if (one) nm.style.overflowWrap = 'anywhere'; } } }   /* long names at 360: one line from 32 down to 22 px (18 for one long word), then two lines */
     const cb = $id('rbCab'); if (cb && window.TC_API) cb.onclick = () => { try { TC_API.cabinet(); } catch (e) { console.warn('rb cabinet', e); } };
