@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1796951744694";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1796953846765";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15702,7 +15702,7 @@ function s3MatchXP(){const v=V3();if(!v)return null;/* ChatGPT P1-2: once per ma
 function s3CatchUp(cur){const c=career(),v=V3();if(!c||c.run||!c.circuit||!v||v.s3xp)return null;v.s3xp=1;const mul=XPMUL[0];/* ChatGPT P2-1: past matches' levels aren't kept per match, so the catch-up uses the Pub multiplier (never overpays) */ /* cur: the match being scored now is already in wins/losses, and gets its own full XP */const w=Math.max(0,(c.wins|0)-(cur&&cur.won?1:0)),l=Math.max(0,(c.losses|0)-(cur&&!cur.won?1:0));const xp=Math.round((w*160+l*60)*mul);if(xp<=0)return {xp:0};const ups=gainLevels(v,xp,true);return {xp,w,l,ups};}
 window.C3={pending:()=>!!pre,s3MatchXP,s3CatchUp,/* ENG-RESET: a reward card still to show (its achievement payout runs when it opens) */conList,poolLive,makePool,_poolAfter:(m,L)=>poolAfter(m,L||[]),gainLevels,lvNeed,rewardAt,V3,fillContracts,renderPlay,rIco,lvFlights,showRewardTest:p=>{pre=p;showReward();}};
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
 <script>
 /* ===== v0.3: pressure moments + multiplayer live view (separate file so it merges cleanly) ===== */
 (function(){
@@ -16023,7 +16023,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.74';
+window.TOPS_VER='6.75';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -18999,6 +18999,101 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     const r=_bmt.apply(this,arguments);try{const s=SS();if(s)s.tune=snap;}catch(e){}return r;};}
   window.TOPS_BESTLEG=BESTLEG;window.TOPS_HISTORY=HISTORY;
 })();
+</script>
+<script>/* S4 PACE (first-session reward pacing, backlog 10 and 30; audit-rewards-11dec). Behind ?pace=1. Two small fixes, nothing else moves.
+   Off (the default) = src: the module installs nothing, no wrapper, no style, no observer.
+
+   1. THE LOSER'S BANK NO LONGER FREEZES. A Pub first-round exit already pays the entry back plus $5 for your first 5 events (circuit.js firstExitFloor).
+      From event 6 a player who keeps losing got the prize ($5) back against a $5 entry: net $0, the bank stuck at $85, and the cheapest home
+      item ($60 Flat + $40 cabinet = $100) out of reach for good. With the flag on the same floor carries on to event 12, but only while the
+      bank after the top-up would still be $100 or less (it never lifts you past $100), so it is a catch-up and not an income: at most 7 x $5 = $35 over a whole career, and it stops once you can afford
+      your first item. Same rule as src otherwise (Pub, first match lost, plain knockout, x01, Season 4).
+      Paid by wrapping TOPS_CIRCUIT.result: the extra goes through the same three places the prize does (bank, debt repayment, the history row
+      and the returned prize), so every screen that reads the prize reads the real figure.
+   2. THE RESULT SAYS WHAT HAPPENED TO THE BANK. "+$5" next to a bank that did not move read as a bug. The entry is paid when you book, the
+      prize when you finish, so the honest figure is the net. The result screen gets one line: "$5 prize, $5 entry: net $0. Bank stays at $85."
+      plus "Includes $5 catch-up pay" when the floor paid. Every number in it is a real bank movement (prize and catch-up at the finish, entry
+      at the booking), and the net is their sum; the bank is read from the save at draw time.
+   Own files: this one. Nothing in the save changes shape except history rows gaining `pace` (the catch-up part of that row's prize) when it paid. */
+(function (root) {
+  'use strict';
+  const PACE_DEFAULT_ON = true;   // <<< the one line a release flips. ?pace=1 / ?pace=0 in the page still override it for a test
+  const FLOOR_EVENTS = 12;         // the catch-up floor runs while the career has fewer than this many events (src: 5)
+  const FLOOR_BONUS = 5;           // entry + this, the same bonus as src
+  const BANK_CAP = 100;            // ... and only if the bank (entry already paid) plus the topped-up prize stays at or under this, so it never ends above it: the first home item, Flat $60 + cabinet $40
+
+  let ENABLED = false;
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('pace'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_pace', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_pace'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return PACE_DEFAULT_ON; };
+  const on = () => ENABLED;
+
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
+
+  // pure: what the floor should add on top of the prize the engine already paid. pre = state before the result; e = the event; prize = what finish() paid.
+  function extra(o) {
+    const e = o.e; if (!o.s4 || !e || e.level !== 0 || e.noRank || e.kind !== 'ko' || (e.format && e.format.kind !== 'x01')) return 0;
+    if (!o.firstMatchLost) return 0;
+    if (!(o.hist < FLOOR_EVENTS) || !((o.bank | 0) + (e.entry | 0) + FLOOR_BONUS <= BANK_CAP)) return 0;
+    return Math.max(0, (e.entry | 0) + FLOOR_BONUS - (o.prize | 0)); }
+
+  // pure: the result-screen line. p = { prize, cost, extra }, bank = the bank now. Returns '' when there was no entry to explain.
+  function lineFor(p, bank) {
+    if (!p || !(p.cost > 0)) return '';
+    const got = p.got == null ? p.prize | 0 : p.got | 0, owed = (p.prize | 0) - got, net = got - (p.cost | 0), sg = net < 0 ? '-' : '';
+    const head = money(p.prize) + ' prize' + (owed > 0 ? ' (' + money(owed) + ' to your debt)' : '') + ', ' + money(p.cost) + ' ' + (p.travel ? 'to play' : 'entry') + ': net ' + sg + money(Math.abs(net));
+    return head + (net === 0 ? '. Bank stays at ' : '. Bank ') + (net === 0 ? '' : net > 0 ? 'up to ' : 'down to ') + money(bank) + '.'; }
+
+  function wrap(E) {
+    if (!E || typeof E.result !== 'function' || E.result._pace) return false;
+    const orig = E.result;
+    const w = function (c, won) {
+      const lv = c && c.live;
+      const pre = on() && lv && !won && lv.round === 0 && lv.rounds && lv.rounds[0] !== 'G' && lv.results && lv.results.length === 0
+        ? { id: lv.id, hist: (c.history || []).length, bank: c.bank } : null;
+      const d0 = c ? c.debt | 0 : 0, bk0 = c ? c.bank : 0;
+      const r = orig.apply(this, arguments);
+      if (on() && r && r.done) { try { settle(E, c, r, pre, d0, bk0); } catch (x) {} }
+      return r; };
+    w._pace = 1; E.result = w; return true; }
+
+  function settle(E, c, r, pre, d0, bk0) {
+    const rec = c.history && c.history[c.history.length - 1]; if (!rec) return;
+    let add = 0;
+    if (pre) { const e = E.eventOf(pre.id); add = extra({ s4: E.isS4(), e, firstMatchLost: true, hist: pre.hist, bank: pre.bank, prize: r.prize }); }
+    if (add > 0) { c.bank += add; if (c.debt) { const p = Math.min(c.debt, Math.round(add / 2)); c.debt -= p; c.bank -= p; }   // the same debt rule as src repay()
+      r.prize = (r.prize | 0) + add; rec.prize = (rec.prize | 0) + add; rec.pace = add; }
+    const ev = E.eventOf(rec.id);
+    // got = what the prize really added to the bank: a recovery debt takes half of it back. A sponsor retainer and a promotion bonus are paid on top and are not part of this line.
+    const got = (rec.prize | 0) - (d0 - (c.debt | 0));
+    // whole = the prize (less any debt share) is the only money that moved at the finish; a retainer, a promotion grant or anything else makes the line leave it out. bank = the bank right after
+    const whole = (c.bank - bk0) === got;
+    r.pace = { whole, bank: c.bank, prize: rec.prize | 0, got, cost: rec.cost | 0, extra: add, travel: ev && ev.travel > 0 ? 1 : 0 }; }
+
+  // ---- the result-screen line (both result screens: the S4 debrief and the classic earned panel) ----
+  const CSS = '#s4deb .s4d-pz .s4d-pace{display:block;font:500 15px/1.3 var(--tk-font-body,system-ui,sans-serif);color:var(--tk-text-2,#c9ccd3);margin-top:6px;max-width:30ch}'
+    + '#s4deb .s4d-pz .s4d-pace span{display:block;color:var(--tk-green,#5fd08a);font-weight:600;margin-top:2px}.rx-net.pace{white-space:normal}';
+  function current() { try { const s = typeof S !== 'undefined' ? S : null, r = s && s.s3res; return r && r.done && r.pace ? r.pace : null; } catch (e) { return null; } }
+  function bankNow() { try { const c = typeof career === 'function' ? career() : null; return c ? c.bank | 0 : 0; } catch (e) { return 0; } }
+  function paint() {
+    const p = current(); if (!p || !p.whole || bankNow() !== p.bank) return; const ln = lineFor(p, bankNow()); if (!ln) return;
+    const pz = document.querySelector('#s4deb .s4d-pz');
+    if (pz && !pz.querySelector('.s4d-pace')) { const em = document.createElement('em'); em.className = 's4d-pace'; em.textContent = ln; if (p.extra > 0) { const b = document.createElement('span'); b.textContent = 'Includes ' + money(p.extra) + ' catch-up pay.'; em.appendChild(b); } pz.appendChild(em); }
+    applyNet(document.getElementById('reNet'), p, ln); }
+  // the classic panel: write the line when the node's own text differs (the game rewrites #reNet on every result render), never in a hidden panel
+  function applyNet(n, p, ln) { const want = ln + (p.extra > 0 ? ' Includes ' + money(p.extra) + ' catch-up pay.' : '');
+    if (n && !n.closest('#resEarn[hidden]') && (n.textContent !== want || n.hidden)) { n.classList.add('pace'); n.hidden = false; n.textContent = want; return true; } return false; }
+  function ui() {
+    if (typeof document === 'undefined') return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    let q = 0; const go = () => { if (q) return; q = setTimeout(() => { q = 0; try { paint(); } catch (e) {} }, 60); };
+    new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); }
+
+  function install(E, force) { ENABLED = force == null ? readFlag() : !!force; if (!ENABLED) return false; return wrap(E); }
+  const API = { PACE_DEFAULT_ON, FLOOR_EVENTS, FLOOR_BONUS, BANK_CAP, extra, lineFor, applyNet, install, wrap, setOn: v => { ENABLED = !!v; return ENABLED; }, on };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_PACE = API;
+  if (root.TOPS_CIRCUIT && install(root.TOPS_CIRCUIT)) { if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui); }
+})(typeof window !== 'undefined' ? window : this);
 </script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>/* S4 FACES (Director, docs 99/100/102, branch dir-s4-faces). GENERATED by Director tools/s4faces/mkdata.py from
    s4/cast/facekit/recipes50.json (all 50 S4 cast, blind test 8.8) and s4/pros/pros_s4.json r5 (16 pros, 8.6).
@@ -27797,7 +27892,7 @@ html.rb-on img.rwhero.rb-rwphoto{height:200px!important;width:300px!important;ob
   window.TOPS_RB = { open, close, render, model, showResult, pickUnlock, shirtImg, recolour, fixReward, myShirt, meFem, v3Lk, lkFig, lkInfo: () => { const w = $id('rbLkFig'), u = w && w.querySelector('img').src, m = u && lkTop[u]; if (!w || w.hidden || !m) return null; const H = parseFloat(w.style.height); return { head: Math.round(parseFloat(w.style.top) + m[0] * H), H, u }; } };
 })();
 ;try { if (window.TOPS_PRE) TOPS_PRE.ready(window.TOPS_REBRAND !== false); } catch (e) {}   // EXP-OLDOUT: the new look is installed (or off); only reached if the block above didn't throw
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.71)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.7)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* S4 hub redesign (Experience wip/s4/hub, ChatGPT 9.4), behind the S4 flag: everything is under #rbApp.s4h, which only rb/s4hub.js sets.
    One system with the match screen's TV score bug: black ground, Bebas Neue titles and numbers, Inter small text, TOPS red for the one
@@ -31693,7 +31788,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.79)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -38229,7 +38324,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
 
   window.TOPS_S4POLISH = { shapeCard, inApp, v: 1 };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
+</script>
 <style>/* S4 Form / Level up (Experience, behind ?s4=1): the old #perk stat screen in the Season 4 TV system. One headline, plain rows,
    the gain lit on the bar, maxed stats in one line, one button. */
 #perk.s4fm{--hd:'Bebas Neue','Barlow Condensed',Impact,sans-serif;--hb:Inter,system-ui,sans-serif;--red:#e1262d;--gain:#c6f36b;--card:#14161b;--line:rgba(255,255,255,.1);--mut:#9a9da5;--txt:#f2f2f2}
@@ -38436,7 +38531,7 @@ body.s4m .s4m-ev .s4m-pp{float:right;margin:2px 0 0 8px;font:400 20px/1 var(--s4
   watch();
   window.TOPS_S4FORM = { render, model, reset, STATE, apply, undo };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* S4 match intro (Experience, ?s4=1): the walk-on panel's family. Three big lines, one fact, tap to start. */
 html.s4in #intro{display:none!important}
 #s4Intro{--bg:#16171a;--ink:#f2f2f2;--mut:#9a9da5;--line:rgba(255,255,255,.09);--acc:#f2f2f2;--accI:#111;--accS:#f2f2f2;--cell:rgba(255,255,255,.06);
@@ -43872,4 +43967,300 @@ html.menu2 body.hubtk #rbApp.s4h .s4h-nx .g{white-space:normal;flex:0 1 auto}
 /* Home strip stage line: 12px may wrap to two lines on a 360px phone; it keeps its words (no ellipsis) and a tight line height so the strip grows by one short line only */
 body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
 </style>
-<script>try{if(new URLSearchParams(location.search).get('hubtk')==='1')document.body.classList.add('hubtk')}catch(e){}</script>
+<script>try{if(new URLSearchParams(location.search).get('hubtk')!=='0')document.body.classList.add('hubtk')}catch(e){document.body.classList.add('hubtk')}</script>
+<script>window.TOPS_S4FRIEND_CSS="/* TOPS S4 FRIEND MATCH FLOW (tc/s4friend.js, ?friend=1 only). build.js hands this file to the script as a string; it is only put on the page when the flag is on. */\n#onLobby.s4f #btnOnShare{display:none!important}\n#onLobby.s4f .on-lhead{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px}\n#onLobby.s4f .on-lhead>div:first-child{flex:1 1 auto;min-width:0}\n#onLobby.s4f .on-acts{flex:none;width:auto;margin:0 0 0 auto}\n#onLobby.s4f .on-acts #btnOnLeave{min-width:84px;min-height:44px;width:auto}\n.s4f-inv{margin:12px 0 4px}\n.s4f-inv .s4f-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:60px;padding:10px 14px;border-radius:14px;border:0;background:#d7232d;color:#fff;font:700 19px/1.1 \"Barlow Condensed\",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}\n.s4f-inv .s4f-go small{font:600 13px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#ffe3e3}\n.s4f-inv .s4f-go:active{transform:translateY(1px)}\n.s4f-inv.mini .s4f-go{min-height:48px;background:transparent;border:1.5px solid rgba(255,255,255,.28);font-size:15px;flex-direction:row;gap:8px}\n.s4f-inv.mini .s4f-go small{display:none}\n.s4f-row{display:flex;gap:8px;margin-top:8px}\n.s4f-row button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1 system-ui,sans-serif;cursor:pointer}\n.s4f-inv.mini .s4f-row{display:none}\n.s4f-msg{margin:8px 2px 0;font:600 13px/1.3 system-ui,sans-serif;color:#b9f0cf;min-height:0}\n.s4f-msg:empty{display:none}\n.s4f-man{margin-top:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}\n.s4f-man p{margin:0 0 8px;font:600 13px/1.3 system-ui,sans-serif;color:#e8e8ea}\n.s4f-man input{width:100%;box-sizing:border-box;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0c0d10;color:#fff;font:600 14px/1 system-ui,sans-serif}\n.s4f-man button{width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:0;background:#fff;color:#111;font:700 14px/1 system-ui,sans-serif;cursor:pointer}\n.s4f-ser{margin:6px 0 0;font:700 14px/1.3 system-ui,sans-serif;letter-spacing:.02em;color:#f2c14e}\n.s4f-ser b{font-weight:800;color:#fff}\n.s4f-ser.res{margin:4px 0 10px;font-size:16px}\n.s4f-you{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;background:#fff;color:#111;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;font-style:normal}\n@media (max-height:700px){.s4f-inv{margin-top:8px}.s4f-inv .s4f-go{min-height:52px}}\n";
+/* TOPS S4 FRIEND MATCH FLOW (Experience, 11 Dec; backlog 59). Behind ?friend=1 (localStorage tops_friend, ?friend=0 turns it off for good).
+   The mode Hayden plays with his mates. Three small fixes from the audit, all DOM on top of the game's own multiplayer code; nothing in the netcode, the
+   match rules or the save changes, and nothing is written to the save.
+     1. INVITE IN ONE TAP. The host's lobby had a small ghost "Share invite" next to Leave, and when the share sheet and the clipboard both failed
+        (Messenger and other in-app browsers) the game fell back to prompt(). Now a full-width Invite button sits right under the room code while the host is alone,
+        it shrinks to a compact row once a mate is in, and when sharing fails the link shows in a selectable box with a Copy button. No prompt().
+     2. REMATCH WITH A SCORE. The room keeps a series tally (in this page's memory, keyed by room code, never saved): "Series Hayden 1 – 0 Joel", on the
+        result screen above Rematch and in the lobby under the room code. The host's button reads "Start rematch" once a match has been played.
+     3. WHO IS WHO. Your own row in the lobby and on the 3-plus player board carries a "You" tag, so a room of mates with similar names is never a guess.
+   The flag constant below is the release switch: FRIEND_DEFAULT_ON=true turns it on for everyone (a player can still say ?friend=0).
+   Flag off: this file installs nothing (no css, no element, no wrapper). The pure series helpers are exported for the test either way. */
+(function (root) {
+  'use strict';
+  const FRIEND_DEFAULT_ON = true;   // release: flip this one line
+
+  /* ---------------- pure: the series tally ---------------- */
+  // series = { room, games, rows: [{ pid, name, wins }] }  (rows keep first-seen order)
+  const clean = s => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, 14) || 'Mate';
+  function emptySeries(room) { return { room: room || '', games: 0, rows: [] }; }
+  // players: [{ pid, name, legs, side }] side = 0/1 for teams (winners are the whole side), undefined otherwise. Returns the same series object, never throws.
+  function addResult(series, room, players, teams) {
+    try {
+      if (!series || series.room !== room) series = emptySeries(room);
+      if (!Array.isArray(players) || players.length < 2) return series;
+      // a completely different set of players in the same room code is a new series
+      if (series.rows.length && !players.some(p => series.rows.some(r => r.pid === String(p.pid == null || p.pid === '' ? p.name : p.pid)))) series = emptySeries(room);
+      let max = -1; players.forEach(p => { const l = +p.legs; if (!isNaN(l) && l > max) max = l; });
+      if (max < 0) return series;
+      const win = new Set();
+      players.forEach((p, i) => { if (+p.legs === max) win.add(i); });
+      if (teams) { const sides = new Set([...win].map(i => players[i].side)); players.forEach((p, i) => { if (sides.has(p.side)) win.add(i); }); }
+      if (win.size === players.length) return series;   // nobody ahead: not a result
+      series.games++;
+      players.forEach((p, i) => {
+        const key = String(p.pid == null || p.pid === '' ? p.name : p.pid);
+        let r = series.rows.find(x => x.pid === key);
+        if (!r) { r = { pid: key, name: clean(p.name), wins: 0 }; series.rows.push(r); }
+        r.name = clean(p.name);
+        if (win.has(i)) r.wins++;
+      });
+    } catch (e) {}
+    return series;
+  }
+  // "Hayden 1 – 0 Joel" for two, "Hayden 2 · Joel 1 · Phil 0" for more; leader first when more than two. '' before the first result.
+  function seriesText(series) {
+    try {
+      if (!series || !series.games || !series.rows.length) return '';
+      const seen = {}; const rows = series.rows.map(r => { const k = r.name.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? { name: r.name + ' (' + seen[k] + ')', wins: r.wins } : r; });
+      if (rows.length === 2) return rows[0].name + ' ' + rows[0].wins + ' – ' + rows[1].wins + ' ' + rows[1].name;
+      return rows.slice().sort((a, b) => b.wins - a.wins).map(r => r.name + ' ' + r.wins).join(' · ');
+    } catch (e) { return ''; }
+  }
+  const API = { FRIEND_DEFAULT_ON, emptySeries, addResult, seriesText };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_S4FRIEND = API;
+
+  /* ---------------- the flag ---------------- */
+  function flagOn() {
+    try {
+      const q = /[?&]friend=(\d)/.exec(location.search);
+      if (q) { localStorage.setItem('tops_friend', q[1] === '1' ? '1' : '0'); return q[1] === '1'; }
+      const v = localStorage.getItem('tops_friend');
+      return v === '1' ? true : v === '0' ? false : FRIEND_DEFAULT_ON;
+    } catch (e) { return FRIEND_DEFAULT_ON; }
+  }
+  if (typeof document === 'undefined' || !flagOn()) return;
+  if (typeof renderLobby !== 'function' || typeof shareInvite !== 'function') return;
+
+  const $id = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const F = { series: emptySeries(''), busy: false };
+  window.TOPS_S4FRIEND_STATE = F;
+
+  const CSS = window.TOPS_S4FRIEND_CSS || '';   // tc/s4friend.css, handed over by build.js
+  function css() { if ($id('s4f-css')) return; const s = document.createElement('style'); s.id = 's4f-css'; s.textContent = CSS; document.head.appendChild(s); }
+
+  /* ---------------- 1. invite ---------------- */
+  function inviteBits() {
+    const code = NET.room, o = mpCfgOpts(), url = inviteUrl(code);
+    const text = 'Darts? ' + (save.name || 'I') + ' opened a TOPS room. ' + mpFmtText(o) + ' · ' + mpLevelName(o.level) + ' standard. Tap to join:';
+    return { code, url, text, full: text + ' ' + url };
+  }
+  async function copyText(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand && document.execCommand('copy'); ta.remove(); return !!ok; } catch (e) { return false; }
+  }
+  function say(t) { const m = $id('s4fMsg'); if (m) { m.textContent = t; clearTimeout(say.t); if (t) say.t = setTimeout(() => { const n = $id('s4fMsg'); if (n) n.textContent = ''; }, 3500); } }
+  function manual(b) {
+    const box = $id('s4fMan'); if (!box) return;
+    box.hidden = false; box.innerHTML = '<p>Copy this and paste it in your group chat.</p><input id="s4fManIn" readonly aria-label="Invite link" value="' + esc(b.full) + '"><button type="button" id="s4fManCopy">Copy</button>';
+    const inp = $id('s4fManIn'); setTimeout(() => { try { inp.focus(); inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {} }, 30);
+    $id('s4fManCopy').onclick = async () => { try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {} const ok = await copyText(b.full); say(ok ? 'Copied. Paste it in the group chat.' : 'Press and hold the link, then Copy.'); };
+  }
+  async function invite() {
+    if (!NET.room || F.busy) return; F.busy = true;
+    try {
+      const b = inviteBits();
+      try { if (navigator.share) { await navigator.share({ title: 'TOPS darts', text: b.text, url: b.url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const ok = await copyText(b.full);
+      if (ok) { say('Invite copied. Paste it in the group chat.'); const man = $id('s4fMan'); if (man) man.hidden = true; try { trackEv('invite_copy'); } catch (e) {} }
+      else { manual(b); try { trackEv('invite_manual'); } catch (e) {} }
+    } finally { F.busy = false; }
+  }
+  async function copyLink() {
+    if (!NET.room) return; const b = inviteBits(); const ok = await copyText(b.full);
+    if (ok) { say('Invite copied. Paste it in the group chat.'); const man = $id('s4fMan'); if (man) man.hidden = true; } else manual(b);
+  }
+  function lobbyBuild() {
+    const lob = $id('onLobby'); if (!lob) return null;
+    lob.classList.add('s4f');
+    let inv = $id('s4fInv');
+    if (!inv) {
+      inv = document.createElement('div'); inv.id = 's4fInv'; inv.className = 's4f-inv';
+      inv.innerHTML = '<button type="button" class="s4f-go" id="s4fGo"><span>Invite a mate</span><small>Opens your messages with the link ready</small></button>' +
+        '<div class="s4f-row"><button type="button" id="s4fCopyBtn">Copy link</button></div><p class="s4f-msg" id="s4fMsg" role="status"></p><div class="s4f-man" id="s4fMan" hidden></div>';
+      const head = lob.querySelector('.on-lhead'); head.parentNode.insertBefore(inv, head.nextSibling);
+      $id('s4fGo').onclick = invite; $id('s4fCopyBtn').onclick = copyLink;
+      let ser = $id('s4fSerLobby'); if (!ser) { ser = document.createElement('p'); ser.id = 's4fSerLobby'; ser.className = 's4f-ser'; ser.hidden = true; inv.parentNode.insertBefore(ser, inv); }
+    }
+    return inv;
+  }
+  function lobbyPaint() {
+    if (F.painting) return; F.painting = true;
+    try {
+      const lob = $id('onLobby'); if (!lob || lob.hidden) return;
+      const inv = lobbyBuild(); if (!inv) return;
+      const host = NET.seat === 0, n = (typeof mpPeers === 'function' ? mpPeers().length : 0);
+      const hid = !host || n >= 5 || !!NET.started; if (inv.hidden !== hid) inv.hidden = hid;
+      if (inv.classList.contains('mini') !== (n >= 2)) inv.classList.toggle('mini', n >= 2);
+      const go = $id('s4fGo'); if (go) { const sp = go.querySelector('span'); const want = n >= 2 ? 'Invite another mate' : 'Invite a mate'; if (sp && sp.textContent !== want) sp.textContent = want; }
+      // series under the room code
+      if (F.series.room !== NET.room) F.series = emptySeries(NET.room);
+      const ser = $id('s4fSerLobby'), t = seriesText(F.series);
+      if (ser) { const h = t ? 'Series · <b>' + esc(t) + '</b>' : ''; if (ser.innerHTML !== h) ser.innerHTML = h; if (ser.hidden !== !t) ser.hidden = !t; }
+      // the host's start button: a rematch once a match has been played in this room
+      const st = $id('btnOnStart'), tn = st && st.firstChild;
+      if (st && F.series.games && tn && tn.nodeType === 3 && /^Start match/.test(tn.data)) tn.data = tn.data.replace(/^Start match/, 'Start rematch');
+      // 3. who is who: a You tag on your own row
+      lob.querySelectorAll('.onp.me .onp-n b').forEach(b => { if (!b.querySelector('.s4f-you')) { const y = document.createElement('i'); y.className = 's4f-you'; y.textContent = 'You'; b.appendChild(y); } });
+    } catch (e) {} finally { F.painting = false; }
+  }
+  function boardPaint() {
+    try { document.querySelectorAll('#mpBoard .mpb-row.me .mpb-n b').forEach(b => { if (!b.querySelector('.s4f-you')) { const y = document.createElement('i'); y.className = 's4f-you'; y.textContent = 'You'; b.appendChild(y); } }); } catch (e) {}
+  }
+
+  /* ---------------- 2. series ---------------- */
+  function record() {
+    try {
+      if (typeof S === 'undefined' || !S || !S.online || !S.done || S.s4fRec || !S.p || S.p.length < 2) return;
+      S.s4fRec = 1;
+      const players = S.p.map((p, i) => ({ pid: p.pid || p.key || p.name, name: p.gname || p.name, legs: p.legs, side: S.teams ? i % 2 : undefined }));
+      F.series = addResult(F.series, NET.room, players, !!S.teams);
+    } catch (e) {}
+  }
+  function resultPaint() {
+    try {
+      const t = seriesText(F.series), sub = $id('resSub'); if (!sub) return;
+      let el = $id('s4fSerRes');
+      if (!t) { if (el && !el.hidden) el.hidden = true; return; }
+      if (!el) { el = document.createElement('p'); el.id = 's4fSerRes'; el.className = 's4f-ser res'; sub.parentNode.insertBefore(el, sub.nextSibling); }
+      const nb = $id('btnResultNext'), online = nb && /Rematch/.test(nb.textContent);
+      const h = 'Series · <b>' + esc(t) + '</b>'; if (el.hidden !== !online) el.hidden = !online; if (el.innerHTML !== h) el.innerHTML = h;
+    } catch (e) {}
+  }
+
+  /* ---------------- wiring ---------------- */
+  function install() {
+    if (window.__s4fInstalled) return; window.__s4fInstalled = 1;
+    css();
+    // the old Share invite button (hidden by css) and the lobby's own invite
+    const lob = $id('onLobby');
+    if (lob) {
+      lobbyBuild(); lobbyPaint();
+      new MutationObserver(() => lobbyPaint()).observe(lob, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+    const bd = $id('mpBoard'); if (bd) new MutationObserver(() => boardPaint()).observe(bd, { childList: true });
+    const _em = endMatch;
+    endMatch = function () { const r = _em.apply(this, arguments); try { record(); resultPaint(); setTimeout(resultPaint, 300); setTimeout(resultPaint, 1500); lobbyPaint(); } catch (e) {} return r; };
+    if (typeof onlineLeave === 'function') { const _ol = onlineLeave; onlineLeave = function () { F.series = emptySeries(''); return _ol.apply(this, arguments); }; const lb = $id('btnOnLeave'); if (lb) lb.onclick = onlineLeave; }
+    if (typeof resultOnlineButtons === 'function') { const _rb = resultOnlineButtons; resultOnlineButtons = function (on) { const r = _rb.apply(this, arguments); try { resultPaint(); } catch (e) {} return r; }; }
+  }
+  Object.assign(API, { _record: record, _resultPaint: resultPaint, _lobbyPaint: lobbyPaint });   // for the test
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>/* TOPS AUDIO FIX (Engine, 11 Dec; backlog 73, 19, 36; audit-audio-11dec). Behind ?audiofix=1. Release flip: set AUDIOFIX_DEFAULT_ON to true (one line).
+   ?audiofix=0 forces it off even when the default is on. Off = this file does nothing at all: no listener, no wrapper, no global.
+   What a player hears:
+   1. Unlock. The audio context is made and resumed on the FIRST tap anywhere (menus, hub, title), not only on the pad or Throw, with a silent
+      one-sample buffer started inside the tap (the iOS rule). After an app switch, lock or call the next tap brings it back at once; in a live
+      match the game's own "one resume per 4 s" freeze guard stays. navigator.audioSession.type = 'playback' (iOS 16.4+) so the ringer switch on
+      silent no longer silences the whole game; back to 'auto' while the page is hidden so nothing plays from a backgrounded tab.
+   2. Mute. Sound off now silences every path: the master gain is checked 300 ms after the toggle and forced if the ramp did not land (a suspended
+      iOS context never ramps), the card-pack sounds (their own context, they ignored the toggle), the menu music and a line the caller is
+      speaking. The setting is also restored from the save when localStorage lost it (save.sound was written but never read).
+   3. Dart impact. A bullseye gets its own bright ring and a deep thock on top of the thunk (it reused the generic hit); the dart that wins a
+      leg or the match on a double gets the double accent under the fanfare (the winning branch returned before it).
+   Every wrapper is try/catch and calls the original first or last as before; nothing here touches the throw, scoring or turn order. */
+(function () {
+  'use strict';
+  const AUDIOFIX_DEFAULT_ON = true;   /* THE one line a release flips */
+  const flagOn = () => { try { const q = new URLSearchParams(location.search).get('audiofix'); if (q === '1') return true; if (q === '0') return false; } catch (e) {} return AUDIOFIX_DEFAULT_ON; };
+  if (typeof window === 'undefined' || window.TOPS_AUDIOFIX || !flagOn()) return;
+
+  const ST = { gestures: 0, unlocks: 0, resumes: 0, silent: 0, session: null, muteForced: 0, muteChecks: 0, restored: 0, cardMuted: 0, bull: 0, dblWin: 0, errors: 0 };
+  const guard = f => function () { try { return f.apply(this, arguments); } catch (e) { ST.errors++; } };
+  const AUo = () => { try { return typeof AU !== 'undefined' && AU ? AU : null; } catch (e) { return null; } };
+  const inMatch = () => { try { return typeof S !== 'undefined' && !!S && !S.done; } catch (e) { return false; } };
+  const heldOff = () => { try { return !!(window.TOPS_muteOn && TOPS_muteOn()); } catch (e) { return false; } };   /* the #20 "no game audio" rig: leave it alone */
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  /* ---- 1. unlock and the iOS audio session ---- */
+  const setSession = t => { try { const s = navigator.audioSession; if (s && s.type !== t) { s.type = t; ST.session = t; } } catch (e) {} };
+  let lastTry = -1e9, wakeNow = false, silenced = null;
+  function watchCtx(c) {
+    if (!c || c.__af) return; c.__af = 1;
+    try { c.addEventListener('statechange', guard(() => { if (c.state === 'running') applyMute(false); else wakeNow = true; })); } catch (e) {}
+  }
+  const unlock = guard(function () {
+    ST.gestures++; const a = AUo(); if (!a || heldOff()) return;
+    setSession('playback');
+    if (!a.ctx && typeof audioInit === 'function') audioInit();
+    const c = a.ctx; if (!c) return; watchCtx(c);
+    if (c.state !== 'running' && c.state !== 'closed') {
+      const t = now(), gap = wakeNow ? 0 : (inMatch() ? 4000 : 800);   /* a live match keeps the game's own one-per-4-s guard (FREEZE, iOS 18) */
+      if (t - lastTry >= gap) { lastTry = t; wakeNow = false; ST.resumes++; const p = c.resume(); if (p && p.catch) p.catch(() => {}); }
+    }
+    if (silenced !== c) { silenced = c; try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); ST.silent++; } catch (e) {} }
+    ST.unlocks++; applyMute(false);
+  });
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', guard(() => {
+    if (document.hidden) setSession('auto'); else { setSession('playback'); wakeNow = true; }
+  }));
+  setSession('playback');
+
+  /* ---- 2. mute ---- */
+  function applyMute(force) {
+    const a = AUo(); if (!a || !a.master || !a.ctx) return; const v = a.on ? 1 : 0;
+    try {
+      const gp = a.master.gain;
+      if (force || a.ctx.state !== 'running') { if (Math.abs(gp.value - v) > .01) { try { gp.cancelScheduledValues(a.ctx.currentTime); } catch (e) {} gp.setValueAtTime(v, a.ctx.currentTime); gp.value = v; ST.muteForced++; } }
+    } catch (e) { ST.errors++; }
+  }
+  function syncMute() {
+    const a = AUo(); if (!a) return;
+    applyMute(false);
+    setTimeout(guard(() => { ST.muteChecks++; applyMute(true); }), 300);   /* the 50 ms ramp has landed by now; if not, force it */
+    try { const cs = window.TopsCards && TopsCards.Sfx; if (cs) { const m = !a.on; if (cs.muted !== m) { cs.muted = m; ST.cardMuted++; } } } catch (e) {}
+    if (!a.on) {
+      try { const m = window.TOPS_MUSIC_API; if (m && m.state && !m.state().paused) m._el().pause(); } catch (e) {}
+      try { if (typeof speechSynthesis !== 'undefined' && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+  try { if (typeof persistAudio === 'function') { const _p = persistAudio; persistAudio = function () { const r = _p.apply(this, arguments); try { syncMute(); } catch (e) { ST.errors++; } return r; }; } } catch (e) {}
+  try { const cs = window.TopsCards && TopsCards.Sfx; if (cs && typeof cs.play === 'function') { const _pl = cs.play; cs.play = function () { const a = AUo(); if (a && !a.on) return; return _pl.apply(this, arguments); }; } } catch (e) {}
+  /* the saved setting wins back when localStorage lost the audio key (cleared storage, a new device after a cloud load) */
+  const restore = guard(() => {
+    const a = AUo(); if (!a || localStorage.getItem('doubleout_audio') != null || typeof save === 'undefined' || !save) return;
+    let ch = false; if (typeof save.sound === 'boolean' && a.on !== save.sound) { a.on = save.sound; ch = true; } if (typeof save.caller === 'boolean' && a.caller !== save.caller) { a.caller = save.caller; ch = true; }
+    if (!ch) return; ST.restored++;
+    ['btnSound:on', 'btnCaller:caller'].forEach(p => { const [id, k] = p.split(':'), e = document.getElementById(id); if (e) e.setAttribute('aria-pressed', a[k]); });
+    try { if (typeof syncTitleAudio === 'function') syncTitleAudio(); } catch (e) {} try { if (typeof syncHubAudio === 'function') syncHubAudio(); } catch (e) {}
+    syncMute();
+  });
+  restore(); setTimeout(restore, 1500);
+
+  /* ---- 3. dart impact ---- */
+  const AF = { last: null };
+  try { if (typeof land === 'function' && typeof scoreAt === 'function') { const _l = land; land = function (x, y, far) { try { AF.last = (typeof S !== 'undefined' && S && !S.bull) ? scoreAt(x, y) : null; } catch (e) { AF.last = null; } try { return _l.apply(this, arguments); } finally { AF.last = null; } }; } } catch (e) {}
+  try {
+    if (typeof sfxDartHit === 'function') {
+      const _s = sfxDartHit;
+      sfxDartHit = function (kind, far) {
+        const r = _s.apply(this, arguments);
+        try {
+          const h = AF.last, a = AUo();
+          if (kind === 'hit' && h && h.label === 'BULL' && a && a.ctx && typeof LOOK !== 'undefined' && LOOK.tone) {
+            const v = far ? .45 : 1; LOOK.tone(1320, 1320, .24, .07 * v, 'sine', .012); LOOK.tone(1980, 1980, .16, .03 * v, 'sine', .012); if (typeof thump === 'function') thump(68, .14, .22 * v); ST.bull++;
+          }
+        } catch (e) { ST.errors++; }
+        return r;
+      };
+    }
+  } catch (e) {}
+  try {
+    if (typeof LOOK !== 'undefined' && LOOK.sfx) ['gameShot', 'matchWin'].forEach(k => {
+      const o = LOOK.sfx[k]; if (typeof o !== 'function') return;
+      LOOK.sfx[k] = function () { try { const h = AF.last; if (h && h.dbl && h.v > 0 && h.m !== 3 && typeof LOOK.sfx.double === 'function') { LOOK.sfx.double(); ST.dblWin++; } } catch (e) { ST.errors++; } return o.apply(this, arguments); };
+    });
+  } catch (e) {}
+
+  window.TOPS_AUDIOFIX = { stats: ST, unlock, syncMute, applyMute, state: () => ({ session: ST.session, silenced: !!silenced, wakeNow }) };
+})();
+</script>
