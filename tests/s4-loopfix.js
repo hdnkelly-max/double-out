@@ -22,6 +22,7 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
   const rect = (p, sel) => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, vis: cs.display !== 'none' && cs.visibility !== 'hidden' && !e.hidden && r.height > 0, fs: parseFloat(cs.fontSize), txt: e.textContent.trim() }; }, sel);
   const screens = p => p.evaluate(() => [...document.querySelectorAll('.screen')].filter(e => !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.id));
   const thread = p => p.evaluate(() => (document.getElementById('msgThread') || {}).textContent || '');
+  const waitScreen = async (p, id) => { try { await p.waitForFunction(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }, id, { timeout: 15000 }); } catch (e) {} };
   const reply = async p => { await p.waitForSelector('#msgReplies button', { timeout: 20000 }); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#msgReplies button').click()); await p.waitForTimeout(1000); };
   for (const [w, h] of [[390, 844], [360, 640]]) for (const on of [false, true]) {
     const tag = w + 'x' + h + (on ? ' on ' : ' off '); const p = await mk(w, h);
@@ -32,11 +33,12 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
       flavour: { from: 'Shazza', lines: ['Beers Thursday. You are buying, big shot.'], replies: [['Cheers', 'ok']] } }); });
     try { await p.waitForFunction(() => /Objective done/.test((document.getElementById('msgThread') || {}).textContent || ''), null, { timeout: 20000 }); } catch (e) { f.push(tag + 'objective sheet did not show first: ' + (await thread(p)).slice(0, 80)); }
     await reply(p);
+    if (on) await waitScreen(p, 'hub');
     let sc = await screens(p);
     if (!on) {
       await p.waitForSelector('#msgReplies button', { timeout: 20000 }); const t2 = await thread(p);
       if (!sc.includes('msg') || !/Beers Thursday/.test(t2)) f.push(tag + 'A flag off: the pub-line sheet should follow, got ' + sc.join(',') + ' ' + t2.slice(0, 60));
-      await reply(p); sc = await screens(p);
+      await reply(p); await waitScreen(p, 'perk'); sc = await screens(p);
       if (!sc.includes('perk')) f.push(tag + 'A flag off: the forced stat pick should follow, got ' + sc.join(','));
       const st = await p.evaluate(() => ({ cls: document.documentElement.classList.contains('lf-on'), el: !!document.getElementById('lfPts') })); if (st.cls || st.el) f.push(tag + 'A flag off: loop-fix class or element present');
     } else {
@@ -51,7 +53,7 @@ if (!/const LOOP_DEFAULT_ON = false;/.test(fs.readFileSync(path.join(dir, 'tc/s4
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) f.push(tag + 'C sideways scroll');
         const bank = await p.evaluate(() => TOPS_st().bank); if (bank < 2) f.push(tag + 'C points not banked: ' + bank);
         if (process.env.OBJ_STILLS) { fs.mkdirSync(process.env.OBJ_STILLS, { recursive: true }); await p.screenshot({ path: path.join(process.env.OBJ_STILLS, 'loop-hub-' + w + 'x' + h + '.png') }); }
-        await p.evaluate(() => document.getElementById('lfPts').click()); await p.waitForTimeout(800);
+        await p.evaluate(() => document.getElementById('lfPts').click()); await waitScreen(p, 'perk');
         const sc2 = await screens(p); if (!sc2.includes('perk')) f.push(tag + 'C row did not open the stat pick: ' + sc2.join(','));
       }
     }
