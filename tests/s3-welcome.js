@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort()); await p.goto('file://' + dir + '/index.html' + qs, { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.C3, null, { timeout: 180000 });
     await fn(p); if (pe.length) fail.push(qs + ' page errors ' + pe.join('; ').slice(0, 160)); await ctx.close(); };
   const wel = p => p.evaluate(() => { const w = document.getElementById('s3Wel'); return w ? { t: w.innerText, top: document.elementFromPoint(innerWidth / 2, innerHeight - 40).closest('#s3Wel') ? 1 : 0, wide: document.documentElement.scrollWidth > innerWidth + 1 } : null; });
-  await run('?s3=1', async p => {
+  await run('?s3=1&authguard=0', async p => {/* this case needs the sign-in splash on a dead network; the auth guard (default ON) sends a returning player to the title instead */
     /* 8 Dec, one welcome: a brand-new player gets no welcome overlay (sign-in splash and title already say it). This test covers the welcome a RETURNING player sees, so make the player returning and reload. */
     await p.waitForTimeout(3000); if (await wel(p)) fail.push('new player still gets the welcome');
     await p.evaluate(() => { try { localStorage.removeItem('tops_s3_welcome'); } catch (e) {} save.totThrows = 400; persist(); }); await p.reload(); await p.waitForFunction(() => window.TC_API && window.C3, null, { timeout: 60000 }).catch(() => {});
