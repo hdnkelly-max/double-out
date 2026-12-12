@@ -43,6 +43,8 @@
 #title.s4r #tlAuth{margin:0!important;font:700 12.5px/1.2 var(--r-hb)!important;color:var(--r-mut)!important;text-align:center;flex:1;min-width:0}
 #title.s4r #tlAuth a{color:#d6d7db!important}
 #title.s4r #tlAuth.s4r-guest::before{content:"";display:inline-block;width:14px;height:14px;margin:0 6px -2px 0;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+/* first-30 (review P2-1): a guest has no login splash any more, so Sign in is a visible pill on the title, not a grey link */
+#title.s4r #tlAuth.s4r-guest a{color:#fff!important;text-decoration:none!important;border:1px solid #6a6d78;border-radius:999px;padding:0 14px!important;background:rgba(255,255,255,.08);font-weight:800}
 #title.s4r #tlVer{margin:0!important;font:700 9px/1 var(--r-hb)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--r-dim)!important;text-align:center}
 @media (max-height:760px){#title.s4r .tl-hero{top:150px!important;width:200px!important}}
 /* ---- Login ---- */
