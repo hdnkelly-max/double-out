@@ -179,12 +179,19 @@ if(flag&&Date.now()-flag.t<120000){
     fallback did). Never lifted onto an unfinished boot: see below. */
  const t0=Date.now()-Math.round(performance.now());/* page start */let end=0;/* the boot's end is marked by netBoot itself (TOPS_BOOTEND), which may come before this script is parsed */
  /* the bar on a launch is the loader's own (Experience); Engine only holds and lifts it */
- let slow=0;
+ let slow=0,iabN=0;
  const tick=setInterval(()=>{try{if(!end&&window.TOPS_BOOTEND)end=TOPS_BOOTEND;const rig=V&&V._qa&&V._qa.rigReady&&V._qa.rigReady();
    /* ENG-RIGCACHE (Overseer 19:32): the loader never lifts onto a screen the boot hasn't finished. Past 15 s with the boot unfinished (a session
       or cloud read that hasn't answered) it stays and says so; it lifts when the boot ends, or at 45 s onto the complete offline login screen
       (the same screen as no network). If the cloud answers later, the boot's own showTitle replaces it with the up-to-date title. */
    const el=Date.now()-t0;
+   /* in-app browsers (Messenger, Facebook, Instagram, WhatsApp, Gmail...): past 5 s on the loading screen, say plainly how to get out (AUTHGUARD, 11 Dec) */
+   if(!end&&el>5000&&!iabN){iabN=1;try{const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+    const inApp=/[?&]inapp=1/.test(location.search)||/FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/.test(UA)||(IOS&&!/Safari\//.test(UA)&&!navigator.standalone&&!/CriOS|FxiOS|EdgiOS/.test(UA));
+    const ld=document.getElementById('loading');if(inApp&&ld&&(!/[?&]authguard=0(&|$)/.test(location.search)&&window.TOPS_AUTHGUARD!==0)){const b=/Android/.test(UA)?'Chrome':'Safari',n=document.createElement('div');n.id='ldIab';n.setAttribute('role','status');
+     n.style.cssText='position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#101819;border:1px solid rgba(255,255,255,.18);color:#eef3f2;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
+     n.innerHTML='This app’s browser may block Google sign-in.<br>Tap ••• or the share icon, then <b>Open in '+b+'</b>.';ld.appendChild(n);}}catch(e){}}
+   if(end&&iabN){try{const nb=document.getElementById('ldIab');if(nb)nb.remove();}catch(e){}}/* the boot finished: the note goes with it */
    if(!end&&el>15000&&!slow){slow=1;try{TOPS_LOAD.set(0,'Slow connection · still loading…');}catch(e){}try{window.TOPS_LOG&&TOPS_LOG.log('boot_slow',{ms:el,rig:!!rig});}catch(e){}}
    if(!end&&el>45000){clearInterval(tick);window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
     window.TOPS_BOOT_COVERED=1;/* 5 Dec (doc 105): the boot is NOT cancelled any more (it used to bump NET.bootGen here, which dropped a late session and the sign-in listener); netBoot itself ignores a late answer once the player has moved on */
