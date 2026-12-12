@@ -4,7 +4,7 @@
 // Nothing here contacts supabase.co: every supabase.co request is aborted and the sign-in library is a local mock (or held back, for the hang case).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '..'));
-const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:null}}}}}},upsert:async function(){return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
+const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){var m=window.__SMODE;if(m==='err')return{data:{session:null},error:{message:'boom'}};if(m==='null')return{data:{session:window.__SESS||null}};return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,updated_at:'x'}:null}}}}}},upsert:async function(r){window.__PUSHED=(window.__PUSHED||0)+1;window.__PUSHROW=r;return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
 (async () => {
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.json$/.test(u) ? 'application/json' : /\.css$/.test(u) ? 'text/css' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
@@ -16,13 +16,15 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     const ctx = await b.newContext({ viewport: o.vp || { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p._libAt = 0;
     p.on('pageerror', e => { if (!/setPointerCapture/.test(e.message)) p._pe.push(e.message); });
     p.on('requestfinished', rq => { if (/supabase\.co/.test(rq.url())) sbHits++; });
-    await p.addInitScript(([init, sess]) => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); if (init) for (const k in init) localStorage.setItem(k, init[k]); if (sess) window.__SESS = sess; } catch (e) {} }, [o.ls || null, o.sess || null]);
+    await p.addInitScript(([init, sess]) => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); if (init) for (const k in init) localStorage.setItem(k, init[k]); if (sess) window.__SESS = sess; } catch (e) {} try { const g = k => sessionStorage.getItem(k); if (g('__sess')) window.__SESS = JSON.parse(g('__sess')); if (g('__cloud')) window.__CLOUD = JSON.parse(g('__cloud')); if (g('__smode')) window.__SMODE = g('__smode'); } catch (e) {} }, [o.ls || null, o.sess || null]);
+    if (o.smode) await p.addInitScript(m => { window.__SMODE = m; }, o.smode);
+    if (o.throwStore) await p.addInitScript(() => { const bad = () => { throw new Error('storage blocked'); }; for (const k of ['getItem', 'setItem', 'removeItem', 'key', 'clear']) Storage.prototype[k] = bad; Object.defineProperty(Storage.prototype, 'length', { get: bad }); });
     await p.route(/supabase\.co/, r => r.abort());
-    await p.route(/jsdelivr/, async r => { if (!/supabase/.test(r.request().url())) return r.abort(); p._libAt = Date.now(); if (o.mode === 'hang') { await new Promise(x => setTimeout(x, 25000)); return r.abort().catch(() => {}); } if (o.mode === 'down') return r.abort(); r.fulfill({ contentType: 'text/javascript', body: MOCK }); });
+    await p.route(/jsdelivr/, async r => { if (!/supabase/.test(r.request().url())) return r.abort(); p._libAt = Date.now(); const mode = p._mode || o.mode; if (mode === 'hang') { await new Promise(x => setTimeout(x, 25000)); return r.abort().catch(() => {}); } if (mode === 'down') return r.abort(); r.fulfill({ contentType: 'text/javascript', body: MOCK }); });
     await p.route(/googleapis|gstatic|youtube/, r => r.abort());
     await p.goto(base + qs, { timeout: 180000, waitUntil: 'commit' }); return { p, ctx };
   };
-  const state = p => p.evaluate(() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; const t = document.getElementById('title'), hub = document.getElementById('hub'), app = document.getElementById('rbApp'); return { end: window.TOPS_BOOTEND || 0, gb: window.TOPS_GBOOT === true, used: window.TOPS_GBOOT_USED || null, gms: window.TOPS_GBOOT_MS || 0, login: v(document.getElementById('login')), title: v(t), hub: v(hub), app: !!app && !app.hidden, authSeen: typeof save !== 'undefined' && !!save.authSeen, fi: window.TOPS_FASTINTRO === true }; });
+  const state = p => p.evaluate(() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; const t = document.getElementById('title'), hub = document.getElementById('hub'), app = document.getElementById('rbApp'); return { end: window.TOPS_BOOTEND || 0, gb: window.TOPS_GBOOT === true, used: window.TOPS_GBOOT_USED || null, gms: window.TOPS_GBOOT_MS || 0, login: v(document.getElementById('login')), title: v(t), hub: v(hub), app: !!app && !app.hidden, authSeen: typeof save !== 'undefined' && !!save.authSeen, fi: window.TOPS_FASTINTRO === true, sc: !!document.getElementById('signChoice'), tlIn: v(document.getElementById('tlIn')) }; });
   const booted = (p, ms) => p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: ms || 60000 }).catch(() => {});
   const ONLY = process.env.ONLY || '';   /* ONLY=b runs the timing part alone */
   if (ONLY !== 'b') {
@@ -46,7 +48,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     ok(s.gb && !s.used, 'A+hash: no auto guest', s); ok(s.login, 'A+hash: normal path (no session answered, so the login shows)', s); await ctx.close(); }
   // ---- A on, authSeen already saved: the normal path
   { const { p, ctx } = await open('', { mode: 'mock' }); await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 }); await p.evaluate(() => { save.authSeen = true; persist(); }); await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(600); const s = out.aSeen = await state(p);
-    ok(s.gb && !s.used && s.login, 'A+authSeen: normal path (login shows)', s); await ctx.close(); }
+    ok(s.gb && s.used === 'nosession' && s.title, 'authSeen with no progress and no session: title (P3-3)', s); await ctx.close(); }
   // ---- A on, sign-in library held back: the title inside about 5 s of the request
   { const { p, ctx } = await open('', { mode: 'hang' }); for (let i = 0; i < 240 && !p._libAt; i++) await p.waitForTimeout(500); await booted(p, 90000); await p.waitForTimeout(500); const s = out.aHang = await state(p); const dt = s.gms; out.aHangMs = dt;
     ok(!s.used, 'A hang: no auto guest (a hung library is not proof of no session)', s); ok(s.login && !s.title, 'A hang: login screen shows, no guest title', s); const f = await p.evaluate(() => window.TOPS_GBOOT_FALL || null); ok(f === 'hung', 'A hang: race timed out and fell through', f); const lt = await p.evaluate(() => { const l = document.getElementById('loginStatus'); return l ? l.textContent : ''; }); ok(/reach the server/i.test(lt), 'A hang: Can\u2019t reach the server shown', lt); await ctx.close(); }
@@ -64,23 +66,87 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       await p.addInitScript(() => { window.__seq = []; const f = () => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; const k = ['login', 'title', 'hub'].map(i => v(document.getElementById(i)) ? i[0] : '-').join(''); const q = window.__seq; if (q[q.length - 1] !== k) q.push(k); }; setInterval(f, 40); });
       await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(1500);
       const r = await p.evaluate(() => ({ seq: window.__seq, used: window.TOPS_GBOOT_USED || null, fall: window.TOPS_GBOOT_FALL || null, authSeen: !!save.authSeen, name: save.name, totThrows: save.totThrows })); r.pe = p._pe.slice(0, 2); await ctx.close(); return r; };
-    for (const [label, a] of [['returning guest (authSeen)', true], ['legacy save with progress, no authSeen', false]]) {
+    { const on = await seq('', 40, true), off = await seq('?gboot=0&fastintro=0', 40, true); out.ret_guest = { on, off };
+      ok(on.seq[on.seq.length - 1] === '-t-' && on.used === 'nosession', 'returning guest (authSeen + progress, no session): goes to the title (P3-3)', on); ok(off.seq[off.seq.length - 1] === 'l--' && !off.used, 'returning guest with ?gboot=0: the old login screen', off); ok(on.name === 'Hayden' && on.totThrows === 40 && on.authSeen, 'returning guest: save untouched', on); }
+    for (const [label, a] of [['legacy save with progress, no authSeen', false]]) {
       const on = await seq('', 40, a), off = await seq('?gboot=0&fastintro=0', 40, a); out['ret_' + a] = { on, off };
       ok(JSON.stringify(on.seq) === JSON.stringify(off.seq), label + ': boot screen sequence identical flags on vs off', { on: on.seq, off: off.seq });
       ok(!on.used && !on.fall, label + ': gboot never touched it', on); ok(on.authSeen === a, label + ': authSeen not changed by boot', on); ok(on.name === 'Hayden' && on.totThrows === 40, label + ': save untouched', on); ok(!on.pe.length, label + ': page errors', on.pe);
     }
   }
+
+  // ---- D: review cases (P2-1, P3-3, P3-4 and the missing edge cases)
+  if (ONLY !== 'b') {
+    const seeded = async (qs, patch, o = {}, ss = {}) => {
+      const { p, ctx } = await open(qs, o); await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 }); await booted(p); await p.waitForTimeout(500);
+      await p.evaluate(([f, ss]) => { (new Function('save', f))(save); persist(); for (const k in ss) sessionStorage.setItem(k, JSON.stringify(ss[k])); }, ['' + patch, ss]);
+      await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(1500); return { p, ctx, s: await state(p) }; };
+    const SESS = { user: { id: 'u1', email: 'a@b.c', user_metadata: { name: 'Test' } } };
+    const mkCloud = p => p.evaluate(() => Object.assign({}, JSON.parse(SAVE_FRESH), { season: SEASON, matches: 10, darts: 300, name: 'Cloudy', career: { tier: 2, wins: 5, losses: 3, darts: 100, pts: 3000 } }));
+    // cloudUser set, no authSeen: normal path
+    { const { p, ctx, s: x } = await seeded('', 'save.cloudUser={id:"u9",name:"X"};delete save.authSeen;'); ok(!x.used && x.login, 'cloudUser without authSeen: no auto guest, login shows', x); await ctx.close(); }
+    // expired real session: cloudUser + authSeen + progress, no session: login, never a guest title
+    { const { p, ctx, s: x } = await seeded('', 'save.cloudUser={id:"u9",name:"X"};save.authSeen=true;save.matches=4;save.totThrows=50;'); ok(!x.used && x.login && !x.title, 'expired cloud session (cloudUser, authSeen, progress): login, not a guest title', x); await ctx.close(); }
+    { const { p, ctx, s: x } = await seeded('', 'save.lastCloud="u9";save.authSeen=true;save.matches=4;save.totThrows=50;delete save.cloudUser;'); ok(!x.used && x.login, 'signed-out cloud user (lastCloud): normal login, no auto guest', x); await ctx.close(); }
+    // progress-free save, populated sb token, the real shape {data:{session:null}}
+    { const { p, ctx } = await open('', { mode: 'mock', smode: 'null', ls: { 'sb-test-auth-token': '{"x":1}' } }); await booted(p); await p.waitForTimeout(600); const x = await state(p); ok(!x.used && x.login, 'sb token + {data:{session:null}}: no auto guest, login', x); await ctx.close(); }
+    // the real shape with no token: a definite no-session answer, guest
+    { const { p, ctx } = await open('', { mode: 'mock', smode: 'null' }); await booted(p); await p.waitForTimeout(600); const x = await state(p); ok(x.used === 'nosession' && x.title && !x.login, 'real no-session shape {data:{session:null}}: guest title', x); await ctx.close(); }
+    // getSession returns {error}
+    { const { p, ctx } = await open('', { mode: 'mock', smode: 'err' }); await booted(p); await p.waitForTimeout(600); const x = await state(p); const f = await p.evaluate(() => window.TOPS_GBOOT_FALL || null); ok(!x.used && f === 'err' && x.login, 'getSession {error}: no auto guest, login', [x, f]); await ctx.close(); }
+    // storage throwing
+    { let x = null; try { const { p, ctx } = await open('', { mode: 'mock', throwStore: true }); await booted(p, 45000); await p.waitForTimeout(800); x = await p.evaluate(() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; return { end: !!window.TOPS_BOOTEND, login: v(document.getElementById('login')), title: v(document.getElementById('title')), used: window.TOPS_GBOOT_USED || null }; }).catch(e => ({ err: String(e) })); out.throwStore = x; await ctx.close(); } catch (e) { x = { err: String(e) }; }
+      ok(x && !x.err && x.end && (x.login || x.title) && !x.used, 'storage throwing: boot still ends on a screen (login or title), no auto guest', x); }
+    // OAuth returns: PKCE ?code= and #error=
+    { const { p, ctx } = await open('?code=abc123', { mode: 'mock' }); await booted(p); await p.waitForTimeout(600); const x = await state(p); ok(!x.used && x.login, '?code= PKCE return: normal path, no auto guest', x); await ctx.close(); }
+    { const { p, ctx } = await open('#error=access_denied&error_description=nope', { mode: 'mock' }); await booted(p); await p.waitForTimeout(600); const x = await state(p); ok(!x.used && x.login, 'OAuth #error= return: login shows, no auto guest', x); await ctx.close(); }
+    // slots-only save, no authSeen
+    { const { p, ctx, s: x } = await seeded('', 'save.slots={career:{career:{tier:1}}};delete save.authSeen;'); ok(!x.used && x.login, 'slots-only save (no authSeen): normal path', x); await ctx.close(); }
+    // P3-3: second boot of a guest (authSeen + progress), no session, no cloud trace: straight to the title
+    { const { p, ctx, s: x } = await seeded('', 'save.authSeen=true;save.name="Hayden";save.matches=3;save.totThrows=40;save.darts=40;delete save.cloudUser;delete save.lastCloud;'); ok(x.used === 'nosession' && x.title && !x.login, 'second guest boot (authSeen + progress, no session): title, no login', x); const kept = await p.evaluate(() => ({ n: save.name, m: save.matches })); ok(kept.n === 'Hayden' && kept.m === 3, 'second guest boot keeps the save', kept); await ctx.close(); }
+    // new device, no cloud session: a guest title with a visible Sign in that opens the login
+    { const { p, ctx } = await open('', { mode: 'mock' }); await booted(p); await p.waitForTimeout(1500); const x = await state(p); const r = await p.evaluate(() => { const a = document.getElementById('tlIn'); if (!a) return null; const b = a.getBoundingClientRect(), cs = getComputedStyle(a); return { w: b.width, h: b.height, inView: b.bottom <= innerHeight && b.top >= 0, border: cs.borderTopWidth, txt: a.textContent }; });
+      ok(x.title && x.tlIn && r && r.h >= 40 && r.inView && parseFloat(r.border) >= 1 && /sign in/i.test(r.txt), 'new device: guest title shows a Sign in pill on first paint (>= 40 px tall, in view)', [x, r]);
+      await p.evaluate(() => document.getElementById('tlIn').click()); await p.waitForTimeout(500); const y = await state(p); const g = await p.evaluate(() => { const e = document.getElementById('btnGoogle'); return !!e && e.offsetParent !== null; }); ok(y.login && g, 'tapping Sign in opens the login with the Google button', [y, g]); await p.screenshot({ path: path.join(process.env.OUTD || '/tmp', 'first30_title_signin.png') }).catch(() => {}); await ctx.close(); }
+    // new device + a real session + a cloud save, no local progress: silent adopt, no chooser
+    { const { p, ctx } = await open('', { mode: 'mock' }); await booted(p); await p.waitForTimeout(500); const cloud = await mkCloud(p); await p.evaluate(([c, s]) => { sessionStorage.setItem('__sess', JSON.stringify(s)); sessionStorage.setItem('__cloud', JSON.stringify(c)); }, [cloud, SESS]); await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(1500);
+      const x = await state(p), m = await p.evaluate(() => save.matches); ok(!x.sc && m === 10, 'new-device cloud user (no local progress): cloud career adopted, no chooser', [x, m]); await ctx.close(); }
+    // guest-then-Google with a cloud save: chooser, nothing lost either way
+    for (const pick of ['account', 'guest']) {
+      const { p, ctx } = await open('', { mode: 'mock' }); await booted(p); await p.waitForTimeout(500); const cloud = await mkCloud(p);
+      await p.evaluate(([c, s]) => { save.authSeen = true; save.matches = 2; save.totThrows = 30; save.darts = 30; save.name = 'Guesty'; delete save.cloudUser; delete save.lastCloud; persist(); sessionStorage.setItem('__sess', JSON.stringify(s)); sessionStorage.setItem('__cloud', JSON.stringify(c)); }, [cloud, SESS]);
+      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.getElementById('signChoice'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(400);
+      const k = await p.evaluate(() => ({ sc: !!document.getElementById('signChoice'), txt: (document.getElementById('signChoice') || {}).textContent || '', m: save.matches, n: save.name }));
+      ok(k.sc && /Two careers/i.test(k.txt) && k.m === 2 && k.n === 'Guesty', 'guest-then-Google: chooser shows and the guest save is untouched until the player picks', k);
+      if (pick === 'account') await p.screenshot({ path: path.join(process.env.OUTD || '/tmp', 'first30_chooser.png') }).catch(() => {});
+      await p.evaluate(id => document.getElementById(id).click(), pick === 'account' ? 'scAcct' : 'scGuest'); await p.waitForTimeout(1500);
+      const r = await p.evaluate(() => { const ns = TOPS_SAVE_NS.key; const gb = localStorage.getItem(ns + ':guestbak'), cb = localStorage.getItem(ns + ':cloudbak'); return { m: save.matches, n: save.name, gb: gb ? JSON.parse(gb).matches : null, cb: cb ? JSON.parse(cb).matches : null, pushed: window.__PUSHED || 0, pushM: window.__PUSHROW && window.__PUSHROW.data && window.__PUSHROW.data.matches, sc: !!document.getElementById('signChoice') }; });
+      out['choice_' + pick] = r;
+      if (pick === 'account') ok(r.m === 10 && r.n === 'Cloudy' && r.gb === 2 && !r.sc, 'chooser: keep account career adopts the cloud save and backs up the guest save', r);
+      else ok(r.m === 2 && r.n === 'Guesty' && r.cb === 10 && r.pushed > 0 && r.pushM === 2 && !r.sc, 'chooser: keep guest career keeps it, backs up the cloud save, pushes the guest save', r);
+      await ctx.close(); }
+    // the same account on this device (lastCloud): the old silent adopt, no chooser
+    { const { p, ctx } = await open('', { mode: 'mock' }); await booted(p); await p.waitForTimeout(500); const cloud = await mkCloud(p);
+      await p.evaluate(([c, s]) => { save.authSeen = true; save.matches = 2; save.totThrows = 30; save.lastCloud = 'u1'; delete save.cloudUser; persist(); sessionStorage.setItem('__sess', JSON.stringify(s)); sessionStorage.setItem('__cloud', JSON.stringify(c)); }, [cloud, SESS]); await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(1500);
+      const x = await state(p), m = await p.evaluate(() => save.matches); ok(!x.sc && m === 10, 'same account returning to this phone: silent adopt, no chooser', [x, m]); await ctx.close(); }
+    // P3-4: fastIntroOK refuses legacy saves and fresh slots that have matches or darts
+    { const { p, ctx } = await open('', { mode: 'mock' }); await booted(p); await p.waitForTimeout(400); const r = await p.evaluate(() => { const o = { mode: 'career', tier: 0 }; save.totThrows = 0; save.matches = 0; save.darts = 0; const a = fastIntroOK(o); save.matches = 2; const b = fastIntroOK(o); save.matches = 0; save.darts = 7; const c = fastIntroOK(o); return { a, b, c }; }); ok(r.a === true && r.b === false && r.c === false, 'fastIntroOK: only a save with no throws, matches or darts', r); await ctx.close(); }
+    // Retry after a hung library: Retry works once the library answers, and lands on the title
+    { const { p, ctx } = await open('', { mode: 'hang' }); for (let i = 0; i < 240 && !p._libAt; i++) await p.waitForTimeout(500); await booted(p, 90000); await p.waitForTimeout(500); const a = await state(p); ok(a.login && !a.used, 'hang: login with Retry first', a);
+      p._mode = 'mock'; const rt = await p.evaluate(() => { const b = document.getElementById('btnRetry'); if (!b || b.hidden) return false; b.click(); return true; }); ok(rt, 'hang: the Retry button is there', rt);
+      for (let i = 0; i < 60; i++) { await p.waitForTimeout(500); const z = await state(p); if (z.title || z.hub) break; } const z = await state(p); ok(z.title || z.hub || z.used, 'hang then Retry: the player gets a title, not a dead screen', z); await ctx.close(); }
+  }
   console.log('boot checks done', fail.length ? fail : 'ok');
   // ---- B: match 1 timings (flag on), match 2 normal, flag off normal
-  const timing = async (qs, totThrows) => { for (let k = 0; ; k++) { try { return await timing1(qs, totThrows); } catch (e) { if (k >= 4) throw e; try { await b.close(); } catch (_) {} b = await launch(); console.log('retry after', String(e.message).split('\n')[0]); } } };
-  const timing1 = async (qs, totThrows) => {
+  const timing = async (qs, totThrows, hold) => { for (let k = 0; ; k++) { try { return await timing1(qs, totThrows, hold); } catch (e) { if (k >= 4) throw e; try { await b.close(); } catch (_) {} b = await launch(); console.log('retry after', String(e.message).split('\n')[0]); } } };
+  const timing1 = async (qs, totThrows, hold) => {
     const { p, ctx } = await open(qs, { mode: 'mock', ls: { tops_s3_welcome: '1' } });
     await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 150000 }); await p.waitForTimeout(1200);
-    await p.evaluate(n => { window.__T = { show: 0, hide: 0, start: 0, opAtStart: -1, delays: [] }; { const bm = beginMatch, st = window.setTimeout; beginMatch = function () { const rec = []; window.setTimeout = function (f, d) { rec.push(d); return st.apply(this, arguments); }; try { return bm.apply(this, arguments); } finally { window.setTimeout = st; __T.delays = rec; } }; } const el = document.getElementById('intro'); new MutationObserver(() => { const on = el.classList.contains('show'); const t = performance.now(); if (on && !__T.show) __T.show = t; else if (!on && __T.show && !__T.hide) __T.hide = t; }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    await p.evaluate(([n, hold]) => { if (hold) V._qa.oppWaiting = () => true; window.__T = { show: 0, hide: 0, start: 0, opAtStart: -1, delays: [] }; { const sbu = startBullUp; startBullUp = function () { __T.bull = performance.now(); return sbu.apply(this, arguments); }; } { const bm = beginMatch, st = window.setTimeout; beginMatch = function () { __T.bm = performance.now(); const rec = []; window.setTimeout = function (f, d) { rec.push(d); return st.apply(this, arguments); }; try { return bm.apply(this, arguments); } finally { window.setTimeout = st; __T.delays = rec; } }; } const el = document.getElementById('intro'); new MutationObserver(() => { const on = el.classList.contains('show'); const t = performance.now(); if (on && !__T.show) __T.show = t; else if (!on && __T.show && !__T.hide) __T.hide = t; }).observe(el, { attributes: true, attributeFilter: ['class'] });
       const poll = () => { if (!__T.start && typeof S !== 'undefined' && S && !S.done && S.bull && !S.busy) { __T.start = performance.now(); __T.opAtStart = +getComputedStyle(el).opacity; } if (!__T.start) requestAnimationFrame(poll); }; requestAnimationFrame(poll);
-      save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = n; persist(); document.getElementById('login').hidden = true; playNext(); }, totThrows);
+      save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = n; persist(); document.getElementById('login').hidden = true; playNext(); }, [totThrows, hold]);
     for (let i = 0; i < 120 && !(await p.evaluate(() => __T.start)); i++) await p.waitForTimeout(250);
-    const T = await p.evaluate(() => ({ delays: __T.delays.filter(d => d >= 1000), introMs: Math.round(__T.hide - __T.show), startMs: Math.round(__T.start - __T.show), opAtStart: __T.opAtStart, fi: !!(S && S.fastIntro), tier: S && S.opts && S.opts.tier, intro: !!(S && S.intro), model: (window.TOPS_RIGS && 1) || 0 }));
+    const T = await p.evaluate(() => ({ delays: __T.delays.filter(d => d >= 1000), introMs: Math.round(__T.hide - __T.show), startMs: Math.round(__T.start - __T.show), bullMs: Math.round(__T.bull - __T.bm), opAtStart: __T.opAtStart, fi: !!(S && S.fastIntro), tier: S && S.opts && S.opts.tier, intro: !!(S && S.intro), model: (window.TOPS_RIGS && 1) || 0 }));
     T.pe = p._pe.slice(0, 2); await ctx.close(); return T; };
   out.bOn1 = await timing('?s4=1', 0);
   /* the delays asked for inside beginMatch are exact; wall-clock times below are logged only (the CI box is loaded, so frames stall) */
@@ -91,6 +157,9 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   ok(!out.bOn2.fi && has(out.bOn2, 3000) && has(out.bOn2, 3400) && !has(out.bOn2, 1250), 'B: match 2 keeps normal timings (3 s card, 3.4 s start)', out.bOn2.delays);
   out.bOff1 = await timing('?s4=1&fastintro=0', 0);
   ok(!out.bOff1.fi && has(out.bOff1, 3000) && has(out.bOff1, 3400) && !has(out.bOff1, 1250), 'B off: match 1 keeps normal timings', out.bOff1.delays);
+  out.bHold = await timing('?s4=1', 0, true);
+  ok(out.bHold.fi && out.bHold.bullMs >= 3300 && out.bHold.bullMs < 4500, 'B hold: an opponent figure still loading holds the fast start (to about the old 3.4 s, never earlier than 1.5 s)', out.bHold);
+  ok(out.bOn1.bullMs >= 1450 && out.bOn1.bullMs <= 3700, 'B hold: the fast start is never before 1.5 s and never held past about 3.4 s (the real rig is still loading the opponent for part of that)', [out.bOn1.bullMs, out.bHold.bullMs]);
   ok(sbHits === 0, 'no request reached supabase.co (routes abort them; counted at the request event)', sbHits);
   console.log(JSON.stringify(out)); await b.close(); srv.close();
   if (fail.length) { console.log('FAIL\n- ' + fail.join('\n- ')); process.exit(1); } console.log('PASS s4-first30'); })();
