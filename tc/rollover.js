@@ -48,7 +48,7 @@
   const lsKeys = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre)).sort(); } catch (e) { return []; } };
   const busy = () => (window.TOPS_TESTING === true && window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : (typeof S !== 'undefined' && S && !S.done) || lateAway());   // a match is on (the test hook only answers on a page a test marked with TOPS_TESTING)
   // the auth guard (NET.pullLate): a read that came late never swaps the save while the player is anywhere but the title or the login (creator, lesson, lobby, shop, skills, result, perk, hub, a match): adoption waits for the title
-  const lateAway = () => { try { return !!(NET.pullLate && NET.playerOn && NET.playerOn()); } catch (e) { return false; } };
+  const lateAway = () => { try { return !!(NET.pullLate && !st.asking && NET.playerOn && NET.playerOn()); } catch (e) { return false; } };   // st.asking: the layer's own guest question (a msg screen) is open or just closed
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
   // a version we trust: a whole number >= 0 (a number or a digit string). Anything else (missing, NaN, 'abc', -1, 1.5, '') is not a version.
@@ -336,7 +336,7 @@
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
-    return new Promise(res => { st.guestRes = v => { st.guestRes = null; res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
+    st.asking = true; return new Promise(res => { st.guestRes = v => { st.guestRes = null; setTimeout(() => { st.asking = false; }, 1500); res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
   }
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
@@ -353,6 +353,7 @@
       if (save.unsent && num(save.base) === num(row.sv)) { if (!legacyKeep(uid, row, gen, 'signin')) return { ok: true, how: 'behind' }; if (st.behind) leaveBehind('recovered'); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
       if (save.unsent || (hasCareer(save) && save.base == null && !same(save, row.data))) {   // progress here the server doesn't have: kept first [r1-1]
         if (!(await keepStable('behind at sign-in', num(row.sv), gen))) return { ok: false, why: 'keep', fatal: true }; }
+      if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // the awaits above (keep copy, guest question) took time: a player who moved to the creator, a lobby or a match meanwhile is never swapped; the retry adopts at the title
       adopt(row.data, row.sv, 'signin', gen); return { ok: true, how: 'adopt' }; }
     // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
     if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
@@ -373,6 +374,7 @@
     let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
+    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
   function showFail(why) { st.why = why; if (NET.pullLate && why !== 'keep' && why !== 'switch') return;   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }

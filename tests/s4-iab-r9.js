@@ -16,13 +16,28 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const st0 = await p.evaluate(() => ({ who: TOPS_LAUNCH.who(), on: AUTHG.on })); ok(st0.on && st0.who === 'guest', 'B: guard on, guest slot', st0);
     await p.evaluate(u => { NET.pullLate = 1; NET.offline = 1; showScreen('creator'); window.__si = netSignedIn({ id: u, user_metadata: { full_name: 'Late' } }); }, U.u4);
     await p.evaluate(() => { newCareer(); career().bank = 777; persist(); }); await p.waitForTimeout(3000);
-    const b1 = await p.evaluate(() => ({ bank: (career() || {}).bank, who: TOPS_LAUNCH.who(), cre: !document.getElementById('creator').hidden, ready: TOPS_S4SAVE.state().ready }));
-    ok(b1.bank === 777 && b1.who === 'guest' && b1.cre && !b1.ready, 'B: in the creator the late sign-in swapped nothing', b1);
+    const slotBank = (w) => p.evaluate(w => { try { const g = JSON.parse(localStorage.getItem('doubleout_s4:' + w)); return g && g.career && g.career.bank; } catch (e) { return null; } }, w);
+    const b1 = await p.evaluate(() => ({ who: TOPS_LAUNCH.who(), cre: !document.getElementById('creator').hidden, ready: TOPS_S4SAVE.state().ready })); b1.slot = await slotBank('guest');
+    ok(b1.slot === 777 && b1.who === 'guest' && b1.cre && !b1.ready, 'B: in the creator the late sign-in swapped nothing; the new career is in the guest SLOT', b1);
         const reads = () => srv.log.filter(l => l === 'sel:tops_saves_s4:' + U.u4).length - B0; const r0 = reads(); ok(r0 === 0, 'B: no cloud read while in the creator', r0);
     await p.evaluate(() => { showTitle(); }); for (let i = 0; i < 20 && !reads(); i++) await p.waitForTimeout(1000);
     ok(reads() > 0, 'B: at the title the sign-in went on (read made)', reads()); await p.waitForTimeout(3000);
     const b2 = await p.evaluate(() => { let g = null; try { g = JSON.parse(localStorage.getItem('doubleout_s4:guest')); } catch (e) {} return { guestBank: g && g.career && g.career.circuit && g.career.circuit.bank, guestC: g && g.career && g.career.bank, bank: (career() || {}).bank, who: TOPS_LAUNCH.who() }; });
-    ok(b2.guestC === 777 || b2.guestBank === 777 || b2.bank === 777, 'B: the new career is still kept (in the guest slot or the account slot)', b2);
+    b2.slotG = await slotBank('guest'); ok(b2.slotG === 777, 'B: after the title opened and the sign-in ran, the new career is still in its slot (the cloud career went to the account slot, not over it)', b2);
+    await p.context().close(); }
+  // M: the player enters the creator while the sign-in is already past its first step (mid-read, mid-init) ---------
+  for (const [label, uid, key] of [['read', U.u4, 'tops_saves_s4:' + U.u4], ['init', U.u5, 'tops_init4']]) {
+    const p = await H.open2('');
+    await p.evaluate(() => { NET.pullLate = 1; NET.offline = 1; });
+    srv.delay[key] = 4000;   // the reply of the read (or of the account's creation) is held 4 s
+    await p.evaluate(u => { window.__si = netSignedIn({ id: u, user_metadata: { full_name: 'Mid' } }); }, uid); await p.waitForTimeout(800);
+    await p.evaluate(() => { showScreen('creator'); newCareer(); career().bank = 777; persist(); });
+    await p.waitForTimeout(7000);
+    const m1 = await p.evaluate(() => { const lsAll = Object.keys(localStorage).map(k => localStorage.getItem(k)).filter(v => v && /"bank":777/.test(v)).length; return { bank: (career() || {}).bank, cre: !document.getElementById('creator').hidden, lsAll, who: TOPS_LAUNCH.who() }; });
+    ok(m1.bank === 777 && m1.cre && m1.lsAll > 0, 'M ' + label + ': the reply landed under the creator and adopted nothing; the new career is in a slot', m1);
+    await p.evaluate(() => { showTitle(); }); await p.waitForTimeout(22000);
+    const m2 = await p.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).filter(v => v && /"bank":777/.test(v)).length);
+    ok(m2 > 0, 'M ' + label + ': at the title the retry ran and the new career still exists (slot or kept copy)', m2);
     await p.context().close(); }
   // W ---------------------------------------------------------------------------------------------------------
   { const p = await H.open2(''); await H.upTo(p, U.u1, 2); const s0 = await H.local(p);
@@ -47,11 +62,13 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const slots = await p.evaluate(([a, b]) => { const g = k => { try { return JSON.parse(localStorage.getItem('doubleout_s4:' + k)); } catch (e) { return null; } }; const bk = s => s && s.career && s.career.bank; return { u3: bk(g(a)), u4: bk(g(b)) }; }, [U.u3, U.u4]);
     ok(slots.u4 === 444, 'U: the stale u3 reply wrote nothing into the u4 slot', slots);
     // sign-out with a read in flight
+    srv.rows[U.u2].sv += 50; srv.rows[U.u2].data.sv = srv.rows[U.u2].sv; srv.rows[U.u2].data.career.bank = 999;   /* the stale reply carries a newer, distinguishable career */
     srv.delay['tops_saves_s4:' + U.u2] = 5000;
     await p.evaluate(u => { window.__c = netSignedIn({ id: u, user_metadata: { full_name: 'Two' } }); }, U.u2); await p.waitForTimeout(500);
     const pu0 = srv.puts.filter(x => x.uid === 'x').length; await p.evaluate(() => { TOPS_S4SAVE.invalidate(); NET.user = null; save.cloudUser = null; persist(); }); await p.waitForTimeout(8000);
     const u2 = await p.evaluate(() => ({ uid: NET.user && NET.user.id, ready: TOPS_S4SAVE.ready(), bank: (career() || {}).bank }));
-    /* (this simulates the SIGNED_OUT listener; the slot switch on sign-out is a separate follow-up) */ ok(!u2.uid && !u2.ready, 'U: a sign-out mid-read: the stale reply adopts nothing and signs nobody in', u2);
+    /* (this simulates the SIGNED_OUT listener; the slot switch on sign-out is a separate follow-up) */ const u2s = await p.evaluate(() => { let g = null; try { g = JSON.parse(localStorage.getItem('doubleout_s4:22222222-2222-4222-8222-222222222222')); } catch (e) {} return g && g.career && g.career.bank; }); ok(u2.bank !== 999 && u2s !== 999, 'U: the stale reply after the sign-out adopted nothing (memory and slot)', { mem: u2.bank, slot: u2s });
+    ok(!u2.uid && !u2.ready, 'U: a sign-out mid-read: the stale reply adopts nothing and signs nobody in', u2);
     await p.context().close(); }
   await H.done('IAB r9: late sign-in vs creator, write order, account switch');
 })();
