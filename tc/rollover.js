@@ -85,7 +85,7 @@
   const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
   const STALE = { stale: true };
   /* ?authguard=1: a cloud read that never answers must not hold the serial queue; it fails after 15 s and the normal retry runs it again. Guard off: the read is untouched. */
-  const agRead = p => (typeof AUTHG !== 'undefined' && AUTHG.on) ? Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('read timeout')), 15000))]) : p;
+  const agRead = p => { if (!(typeof AUTHG !== 'undefined' && AUTHG.on)) return p; let t; return Promise.race([p, new Promise((_, j) => { t = setTimeout(() => j(new Error('read timeout')), 15000); })]).finally(() => clearTimeout(t)); };   // reads and writes of the save layer: a call that never answers fails after 15 s (timer cleared when it settles), so it cannot hold the serial queue
   // what the player's career is, without the bookkeeping fields (telemetry, versions)
   const canon = v => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   // key order doesn't matter (Postgres jsonb reorders keys), and the bookkeeping fields don't count
@@ -226,7 +226,7 @@
   // keep this device's session; true only when a copy is stored somewhere durable
   async function keepOnce(snap, reason, serverSv) {
     let server = false; const uid = st.uid, t = Date.now();
-    if (NET.user && NET.user.id === uid) { try { const { data, error } = await NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv }); server = !error && !!(data && data.ok); } catch (e) {} }
+    if (NET.user && NET.user.id === uid) { try { const { data, error } = await agRead(NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv })); server = !error && !!(data && data.ok); } catch (e) {} }
     const pre = 'tops_s4_conflict:' + uid + ':', local = lsSet(pre + t + ':' + (server ? 's' : 'l'), JSON.stringify(snap));
     // only copies the server also holds are trimmed (the newest 5 kept); a local-only copy is never deleted
     const srv = lsKeys(pre).filter(k => k.endsWith(':s')); srv.slice(0, Math.max(0, srv.length - 5)).forEach(lsDel);
@@ -276,7 +276,7 @@
     st.inflight = (async () => {
       const uid = st.uid, gen = st.gen, mark = st.edits, snap = clone(save); snap.base = num(save.base); snap.owner = uid;   // pn: this push's own mark, kept by the server with the save, so a reply lost after the server took it is recognised later even when the device has changed again
       { const pn = mintPn(uid, gen); if (pn) snap.pn = pn; else delete snap.pn; }   noteSent(uid, gen, snap);   // the server refuses it under any other account
-      let r; try { const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: snap }); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
+      let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: snap })); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
@@ -355,7 +355,7 @@
     // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
     if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
     // 2
-    let mine; try { const { data, error } = await sb.rpc('tops_s3_mine'); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
+    let mine; try { const { data, error } = await agRead(sb.rpc('tops_s3_mine')); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
     if (mine.status !== 'found' && mine.status !== 'none') return { ok: false, why: 'archive ' + mine.status };
     if (save.unsent || hasCareer(save)) { if (!(await keepStable('local only at sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; }   // a local career with no server copy: kept, never lost
     // 3
@@ -368,7 +368,7 @@
     }
     // 4
     if (NET.user.id !== uid) throw STALE;
-    let r; try { const { data, error } = await sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) }); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
+    let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
@@ -441,7 +441,7 @@
         if (!row) { ev('s4_keep_local', { ok: false, why: 'missing' }); say('Cloud save still missing', 'Your career is kept and backed up on this phone. The cloud copy needs a restore.'); return { ok: false, why: 'missing' }; }
         const rsv = svOf(row.sv); if (rsv == null) { ev('s4_keep_local', { ok: false, why: 'bad version' }); say('Nothing was replaced', 'The cloud save reads oddly. Try again later.'); return { ok: false, why: 'bad version' }; }
         const put = Object.assign({}, snap, { base: rsv, owner: uid }); if (snap.reset4 != null) put.reset4 = rsv; else delete put.reset4;
-        const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: put }); if (error) throw error; chk(); const r = data || {};
+        const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: put })); if (error) throw error; chk(); const r = data || {};
         if (r.ok && svOf(r.sv) != null) {
           setConf(put, r.sv); if (save.reset4 != null && snap.reset4 != null) delete save.reset4;
           save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now();
