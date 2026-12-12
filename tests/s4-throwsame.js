@@ -77,7 +77,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
         const rd = async who => { await p.evaluate(({ ph, who }) => { S.view = who === 'opp' ? 1 : 0; S.cur = who === 'opp' ? 1 : 0; S.busy = true; S.oppArm = Object.assign({}, ph); window.TOPS_TA_T = null; window.TOPS_FORCEOA = Object.assign({}, ph); }, { ph, who }); await p.waitForTimeout(800);
           return p.evaluate(who => { const f = who === 'opp' ? V._qa.opp() : V._qa.fpFig(), B = f.userData.B; const o = {}; for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) o[n + j] = B['RightHand' + n + j].quaternion.toArray(); return { q: o, dart: !!(f.userData.dt && f.userData.dt.visible) }; }, who); };
         const mine = await rd('me'), kay = await rd('opp'); await p.evaluate(() => { window.TOPS_FORCEOA = null; S.cur = 0; S.view = 0; S.busy = false; S.oppArm = { pull: 0, phase: 'idle' }; });
-        const d = Math.max(...Object.keys(mine.q).map(n => ang(mine.q[n], kay.q[n]))); out.kayden.fingerDiff = +d.toFixed(3);
+        const twx = q => { const sg = q[3] < 0 ? -1 : 1; return 2 * Math.atan2(sg * q[0], sg * q[3]); };
+        // tripopose (default on): Kayden's own rest splay is kept and only the CURL about the bone's X is Hayden's, so compare the curl angle; with ?tripopose=0 the raw quaternions are compared as before
+        const tp = await p.evaluate(() => !!(window.TOPS_TP && TOPS_TP.on));
+        const d = Math.max(...Object.keys(mine.q).filter(n => !tp || /[12]$/.test(n)).map(n => tp ? Math.abs(twx(mine.q[n]) - twx(kay.q[n])) : ang(mine.q[n], kay.q[n]))); out.kayden.fingerDiff = +d.toFixed(3);
         ck(d < .05, `hayden: the right-hand finger bones differ from Kayden's at the same phase (${d.toFixed(3)} rad)`); ck(!mine.dart && !kay.dart, 'the dart is drawn in the hand after the release (player or Kayden)');
         ck(await p.evaluate(() => !TOPS_TS.same(V._qa.opp())), 'TOPS_TS.same is true for the opponent');
       }
