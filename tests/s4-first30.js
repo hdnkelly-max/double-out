@@ -119,7 +119,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       const k = await p.evaluate(() => ({ sc: !!document.getElementById('signChoice'), txt: (document.getElementById('signChoice') || {}).textContent || '', m: save.matches, n: save.name }));
       ok(k.sc && /Two careers/i.test(k.txt) && k.m === 2 && k.n === 'Guesty', 'guest-then-Google: chooser shows and the guest save is untouched until the player picks', k);
       if (pick === 'account') await p.screenshot({ path: path.join(process.env.OUTD || '/tmp', 'first30_chooser.png') }).catch(() => {});
-      await p.evaluate(id => document.getElementById(id).click(), pick === 'account' ? 'scAcct' : 'scGuest'); await p.waitForTimeout(1500);
+      await p.evaluate(id => document.getElementById(id).click(), pick === 'account' ? 'scAcct' : 'scGuest'); await p.waitForTimeout(1500); if (pick === 'guest') await p.waitForFunction(() => window.__PUSHED > 0, null, { timeout: 20000 }).catch(() => {});
       const r = await p.evaluate(() => { const ns = TOPS_SAVE_NS.key; const gb = localStorage.getItem(ns + ':guestbak'), cb = localStorage.getItem(ns + ':cloudbak'); return { m: save.matches, n: save.name, gb: gb ? JSON.parse(gb).matches : null, cb: cb ? JSON.parse(cb).matches : null, pushed: window.__PUSHED || 0, pushM: window.__PUSHROW && window.__PUSHROW.data && window.__PUSHROW.data.matches, sc: !!document.getElementById('signChoice') }; });
       out['choice_' + pick] = r;
       if (pick === 'account') ok(r.m === 10 && r.n === 'Cloudy' && r.gb === 2 && !r.sc, 'chooser: keep account career adopts the cloud save and backs up the guest save', r);
