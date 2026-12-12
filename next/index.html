@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1797057119421";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797064876063";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -9970,7 +9970,7 @@ try{const k=TOPS_SAVE_NS.key,raw=localStorage.getItem(k);let s=null,bad=false;if
  if(s&&typeof s.composure==='number')save=Object.assign(save,s);}catch(e){}
 // Season 1 reset (10 Nov 2026): every old device save is wiped once; progress lives in the cloud only
 if(save.season!==SEASON){save=JSON.parse(SAVE_FRESH);save.season=SEASON;try{/* S3: a Season 3 game never touches the Season 2 device save */if(!TOPS_S3FLAG)Object.keys(localStorage).forEach(k=>{if(/^doubleout/.test(k)&&k!=='doubleout_audio'&&k!=='doubleout_s3'&&!/^doubleout_s4/.test(k))localStorage.removeItem(k);});localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){}}
-function persist(){sgSnap();try{localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){/* a failed write (quota, private mode) must be visible: a flag a test or a banner can read, and a console line */try{window.TOPS_PERSIST_FAIL={at:Date.now(),n:((window.TOPS_PERSIST_FAIL&&window.TOPS_PERSIST_FAIL.n)||0)+1,err:String(e&&e.message||e)};console.warn('persist failed',e);}catch(e2){}}if(window.NET&&window.NET.user)cloudPush(false);hubBankUpdate();}
+function persist(){window.__prRev=(window.__prRev||0)+1;sgSnap();try{localStorage.setItem(TOPS_SAVE_NS.key,JSON.stringify(save));}catch(e){/* a failed write (quota, private mode) must be visible: a flag a test or a banner can read, and a console line */try{window.TOPS_PERSIST_FAIL={at:Date.now(),n:((window.TOPS_PERSIST_FAIL&&window.TOPS_PERSIST_FAIL.n)||0)+1,err:String(e&&e.message||e)};console.warn('persist failed',e);}catch(e2){}}if(window.NET&&window.NET.user)cloudPush(false);hubBankUpdate();}
 /* INTERRUPTED MATCH (8 Dec): at the start of every turn of an offline match the scores are kept under <save key>:live (a clean point: no dart in the air). Close the app, lose power or crash and the hub offers to resume at that turn; leaving the match on purpose, or finishing it, clears it. Online, pairs and practice matches are never kept. */
 const SGL={fields:['score','legs','opened','pts','darts','f9pts','f9darts','t180','coAtt','coHit','hf','legDarts','busts','bestVisit','bestLeg','tons'],maxAge:6*3600*1000};
 const sgLiveKey=()=>TOPS_SAVE_NS.key+':live';
@@ -14443,19 +14443,62 @@ async function renderRecords(){const host=$('mpRecords');if(!host)return;host.in
 
 // ===== NET: Google sign-in, cloud save, live online matches (Supabase) =====
 window.NET={sb:null,user:null,chan:null,room:null,seat:0,queue:[],seq:0,seen:{},loading:null,pushT:null,cloudAt:0};const NET=window.NET;
+/* ENG-AUTHGUARD (11 Dec, Supabase outage): the boot, the sign-in and the cloud pull never wait on the server for more than a few seconds. A call that runs past the
+   timeout ends as an error (e.agTO); the boot then opens the game from the device save with a plain note, and retries auth in the background with backoff (15 s, 30 s,
+   60 s, 2 min, 5 min cap; only while the page is visible). No realtime socket is opened here, and the client's own token refresh is paused while auth is failing.
+   Only a call that is already stuck is changed: a healthy run behaves as before. Default ON; ?authguard=0 (or window.TOPS_AUTHGUARD=0) is the kill switch; ?agfast=1 shortens the times for tests. */
+const AUTHG=(()=>{const q=location.search,fast=/[?&]agfast=1(&|$)/.test(q);return{on:!/[?&]authguard=0(&|$)/.test(q)&&window.TOPS_AUTHGUARD!==0,to:fast?3000:8000,back:fast?[3,6,12,24,24]:[15,30,60,120,300]};})();
+function agTO(p,ms,tag){if(!AUTHG.on)return p;return new Promise((res,rej)=>{const t=setTimeout(()=>{const e=new Error('timeout '+tag);e.agTO=1;rej(e);},ms);Promise.resolve(p).then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});});}
+function agLoad(ms,fresh){/* a stuck script request stays (others may wait on it); a background probe asks again when it is over 15 s old. The old script, if it lands later, finds NET.sb already set */if(fresh&&AUTHG.on&&NET.loading&&!NET.sb&&Date.now()-(NET.sAt||0)>15000)NET.loading=null;return agTO(netLoad(),ms,'load');}
+function agBanner(on){try{let b=document.getElementById('agOff');if(!on){if(b)b.remove();return;}if(b)return;b=document.createElement('div');b.id='agOff';b.setAttribute('role','status');b.textContent='Can’t reach sign-in. Playing offline, will retry.';
+ b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99998;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 12px;border-radius:10px;background:rgba(16,24,25,.94);color:#e8efee;font:600 13px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)';document.body.appendChild(b);}catch(e){}}
+function agOnline(sb){clearTimeout(NET.agT);clearTimeout(NET.agW);try{(sb||NET.sb).auth.startAutoRefresh&&(sb||NET.sb).auth.startAutoRefresh();}catch(e){}NET.offline=0;NET.pullLate=0;NET.agI=0;agBanner(false);}
+/* a change made offline counts as unsent in the Season 4 save layer (tc/rollover.js), so its sign-in resumes or backs it up; only a page with no save layer (archive) still refuses a sign-in over a changed save */
+const agMoved=()=>!agS4()&&(window.__prRev||0)!==(NET.offRev||0);
+function agSchedule(){clearTimeout(NET.agT);try{if(NET.offline&&NET.sb&&NET.sb.auth.stopAutoRefresh)Promise.resolve(NET.sb.auth.stopAutoRefresh()).catch(()=>{});}catch(e){}/* supabase-js restarts its refresh when the tab becomes visible: stop it again while offline */NET.agI=NET.agI||0;const d=Math.round(AUTHG.back[Math.min(NET.agI,AUTHG.back.length-1)]*1000*(0.85+Math.random()*0.3));NET.agI++;NET.agT=setTimeout(agProbe,d);}
+function agFlag(quiet){if(!NET.offline){NET.offline=1;NET.offMatches=save.matches||0;NET.offRev=window.__prRev||0;}if(!quiet)agBanner(true);try{NET.sb&&NET.sb.auth.stopAutoRefresh&&Promise.resolve(NET.sb.auth.stopAutoRefresh()).catch(()=>{});}catch(e){}}
+async function agProbe(){if(NET.agBusy)return;{const L=window.TOPS_LAUNCH;if(L&&!L.archive&&!L.maint&&!window.TOPS_S4SAVE){agSchedule();return;}}/* a failed boot gate: never the legacy sign-in */if(document.visibilityState!=='visible'){NET.agI=Math.max(0,(NET.agI||1)-1);agSchedule();return;}/* a hidden tab does not use up a step */if(NET.retrying||NET.signing){agSchedule();return;}if(NET.pullLate&&NET.user&&agReady()){agOnline();return;}/* the save layer's own retry finished the read: clear the note */NET.agBusy=1;const g0=agTok();/* the probe is bound to the sign-in generation it started under */
+ try{const sb=await agLoad(AUTHG.to,1);const {data,error}=await agTO(sb.auth.getSession(),AUTHG.to,'session');if(error)throw error;
+  if(agTok()!==g0){/* a sign-in, a sign-out or an account switch ran while this probe waited: it owns nothing */NET.agBusy=0;agSchedule();return;}
+  const s=data&&data.session;let full=true;
+  netListen(sb);
+  /* recovered means the save layer is ready (or there is nothing to sync: no session). A reachable auth server alone is not recovery. Sign in only if the player has not moved on and changed
+     nothing offline (the cloud copy would replace it); the Season 4 save layer (tc/rollover.js) does the pull and keeps the device career safe */
+  if(s&&(!NET.user||NET.pullLate||!agReady())){full=false;if(!(NET.playerOn&&NET.playerOn())&&!agMoved()){await agSignIn(s.user);full=agReady()&&!NET.pullLate&&!!NET.user;/* ChatGPT round 4: look again after the await; a recovery that agSignIn already declared must not schedule another retry */}}
+  else if(NET.user&&!agReady())full=false;
+  if(full)agOnline(sb);else agSchedule();
+ }catch(e){NET.agBusy=0;agSchedule();return;}NET.agBusy=0;}
+/* the sign-in (cloud read) is waited for only so long; past that the game opens from the device save and the read carries on in the background (it is serialised and gated by the
+   save layer, so nothing is pushed until it is ready). ONE attempt token covers every branch: the save layer's own sign-in generation (TOPS_S4SAVE.gen, bumped by each netSignedIn
+   and by a sign-out). Recovery is declared only when the save layer says it is ready (TOPS_S4SAVE.ready), never because a promise settled. */
+const agS4=()=>{try{return window.TOPS_S4SAVE&&TOPS_S4SAVE.gen&&TOPS_S4SAVE.ready?TOPS_S4SAVE:null;}catch(e){return null;}};
+function agStorageFail(){try{const S=agS4(),w=S&&S.state&&S.state().why;return w==='switch'||w==='keep';}catch(e){return false;}}
+function agTok(){const S=agS4();return S?S.gen():(NET.lateTok||0);}
+function agReady(){const S=agS4();return S?S.ready():!NET.pullFailed;}/* no save layer (archive page): a pull that timed out is not a recovery, whatever the promise did */
+function agSignIn(user,g,ms){const p=netSignedIn(user,g);if(!AUTHG.on)return p;const S=agS4();const tk=S?S.gen():(NET.lateTok=(NET.lateTok||0)+1);/* read right after netSignedIn started: it bumps the generation synchronously */
+ let to;const late=new Promise(r=>{to=setTimeout(()=>r('late'),ms||AUTHG.to);});
+ const cur=()=>agTok()===tk;
+ const degraded=()=>{if(!cur())return;/* a newer attempt (or a sign-out) owns the state */NET.pullLate=1;agFlag(agStorageFail());/* a storage failure (save layer why switch/keep) is not a connection problem: no 'Can't reach sign-in' banner */ /* the screen changes only if this boot is still current and the player is not already somewhere */if((g==null||NET.bootGen===g)&&!(NET.playerOn&&NET.playerOn())){try{const l=$('login');if(l)l.hidden=true;showTitle();}catch(e){}}agSchedule();agWaitReady(tk,p);};
+ return Promise.race([p,late]).then(v=>{clearTimeout(to);if(!cur())return;if(v==='late'||!agReady())degraded();else if(NET.offline||NET.pullLate)agOnline();},e=>{clearTimeout(to);throw e;});}
+function agWaitReady(tk,p){clearTimeout(NET.agW);if(!agS4()){/* no Season 4 layer (archive page): the sign-in settling is the only signal there is */p.then(()=>{if(agTok()===tk&&NET.pullLate&&NET.user&&agReady())agOnline();},()=>{});return;}const t0=Date.now();const tick=()=>{if(agTok()!==tk||!NET.pullLate)return;if(agReady()&&NET.user){agOnline();return;}if(Date.now()-t0>300000)return;NET.agW=setTimeout(tick,1000);};NET.agW=setTimeout(tick,1000);}
+function netOffline(){const known=!!(save.cloudUser||(save.matches||0)>0);/* a returning player (signed in before, or has played) goes to the title on the device save; a new one stays on the login with Guest */
+ if(known){const l=$('login');if(l)l.hidden=true;const ls=$('loginStatus');if(ls)ls.textContent='';showTitle();}
+ else{showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';loginRetry(true);}/* a new player has no device career to open and the login keeps its guest door hidden (tests/login-retry.js): Try again only */
+ agFlag(!known);agSchedule();}
+function netListen(sb){/* DQ R2: supabase-js fires SIGNED_IN on every return to the app; a player who moved on as a guest (hub, match) is not signed in behind their back and the device save is kept. Signing in from the login screen still works. */try{NET.authSub&&NET.authSub.unsubscribe&&NET.authSub.unsubscribe();}catch(e){}/* ChatGPT 6 Dec P2: 'Try again' re-runs netBoot; one listener at a time */const sub=sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_IN'&&sess&&(!NET.user||NET.user.id!==sess.user.id)&&!(!NET.user&&NET.playerOn())&&!(AUTHG.on&&NET.offline&&agMoved()))(AUTHG.on?agSignIn(sess.user):netSignedIn(sess.user));if(ev==='SIGNED_OUT'){/* ChatGPT 6 Dec P1: a sign-out supersedes a sign-in still reading the cloud (Season 4 save layer, tc/rollover.js) */try{window.TOPS_S4SAVE&&TOPS_S4SAVE.invalidate&&TOPS_S4SAVE.invalidate();}catch(e){}NET.user=null;save.cloudUser=null;persist();showLogin();}});try{NET.authSub=sub&&sub.data&&sub.data.subscription;}catch(e){}}
 function netLoad(){if(window.supabase&&window.supabase.createClient){if(!NET.sb)NET.sb=window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});return Promise.resolve(NET.sb);}
- if(NET.loading)return NET.loading;NET.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';s.onload=()=>{try{NET.sb=window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});res(NET.sb);}catch(e){rej(e);}};s.onerror=()=>{NET.loading=null;try{s.remove();}catch(e){}rej(new Error('net load'));};/* a failed load is asked for again next time (the login's Try again) */document.head.appendChild(s);});return NET.loading;}
+ if(NET.loading)return NET.loading;NET.loading=new Promise((res,rej)=>{const s=document.createElement('script');NET.nLoad=(NET.nLoad||0)+1;s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js'+(AUTHG.on&&NET.nLoad>1?'?r='+NET.nLoad:'');/* a second ask (Try again) is a new URL: the browser does not fold it into a request that is still stuck */s.onload=()=>{try{NET.sb=NET.sb||window.supabase.createClient(LB.url,LB.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:40}}});res(NET.sb);}catch(e){rej(e);}};s.onerror=()=>{NET.loading=null;try{s.remove();}catch(e){}rej(new Error('net load'));};/* a failed load is asked for again next time (the login's Try again) */NET.sEl=s;NET.sAt=Date.now();document.head.appendChild(s);});return NET.loading;}
 function netUserName(){const u=NET.user;if(!u)return '';const m=u.user_metadata||{};return (m.full_name||m.name||(u.email||'').split('@')[0]||'You').split(' ')[0];}
 // ----- login splash -----
 function showLogin(){const el=$('login');if(!el)return showTitle();el.hidden=false;$('title').hidden=true;$('loginBg').src='img/splash.jpg';$('loginBg').hidden=false;const st=$('loginStatus');st.textContent='';{const rb=$('btnRetry');if(rb)rb.hidden=true;}
- $('btnGoogle').onclick=async()=>{st.textContent='Opening Google…';try{const sb=await netLoad();save.authSeen=true;persist();const redirectTo=location.origin+location.pathname;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error;}catch(e){st.textContent='Sign-in didn’t work. Try again in a minute.';console.warn(e);}};
- $('btnGuest').onclick=()=>{save.authSeen=true;persist();el.hidden=true;showTitle();};}
+ $('btnGoogle').onclick=async()=>{if(NET.signing)return;if(AUTHG.on)NET.signing=1;const tok=NET.oauthTok=(NET.oauthTok||0)+1;const gb=$('btnGoogle');st.textContent='Opening Google…';try{const sb=await agLoad(AUTHG.to);save.authSeen=true;persist();const redirectTo=location.origin+location.pathname;if(AUTHG.on){const {data:od,error:oe}=await agTO(sb.auth.signInWithOAuth({provider:'google',options:{redirectTo,skipBrowserRedirect:true}}),AUTHG.to,'oauth');if(oe)throw oe;if(NET.oauthTok===tok&&od&&od.url)location.assign(od.url);}else{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error;}}catch(e){st.textContent=(AUTHG.on&&e&&e.agTO)?'Can’t reach sign-in. Check your connection and try again.':'Sign-in didn’t work. Try again in a minute.';console.warn(e);}finally{NET.signing=0;try{gb.disabled=false;}catch(x){}}};
+ $('btnGuest').onclick=()=>{NET.oauthTok=(NET.oauthTok||0)+1;save.authSeen=true;persist();el.hidden=true;showTitle();};}
 /* ENG-FLASH: TOPS_BOOTEND marks the screen the boot lands on (title after the cloud pull, or login): the loading screen is held until then (v16) */
 /* ENG-RIGCACHE (ChatGPT P1): a boot the loader gave up on (v16, 45 s, the player is on the offline login) is cancelled by bumping NET.bootGen:
    its late answers neither sign in, adopt a save nor change the screen. A sign-in the player starts afterwards is a new path (no generation). */
 /* ENG-RETRY: "Can't reach the server" gets a Try again. One run at a time (NET.retrying): a double tap is one netBoot, the button is off while it runs. */
 function loginRetry(on){const b=$('btnRetry');if(!b)return;b.hidden=!on;b.disabled=!!NET.retrying;b.textContent=NET.retrying?'Trying…':'Try again';
- if(!b.__w){b.__w=1;b.onclick=async()=>{if(NET.retrying)return;NET.retrying=true;b.disabled=true;b.textContent='Trying…';const st=$('loginStatus');if(st)st.textContent='Trying again…';
+ if(!b.__w){b.__w=1;b.onclick=async()=>{if(NET.retrying)return;NET.retrying=true;b.disabled=true;b.textContent='Trying…';const st=$('loginStatus');if(st)st.textContent='Trying again…';if(AUTHG.on&&NET.loading&&!NET.sb)NET.loading=null;/* the player asked again: a library request still stuck from the first try is dropped and asked afresh (if the old one lands later it finds NET.sb set) */
   try{await netBoot();}catch(e){}finally{NET.retrying=false;b.disabled=false;b.textContent='Try again';}};}}
 window.TOPS_LOGIN_RETRY=loginRetry;
 /* GBOOT (DEFAULT ON, kill switch ?gboot=0): a first open with no session, no OAuth hash and no authSeen goes straight on as a guest (what the Guest button does), with no login splash.
@@ -14463,7 +14506,7 @@ window.TOPS_LOGIN_RETRY=loginRetry;
 window.TOPS_GBOOT=window.TOPS_GBOOT!=null?window.TOPS_GBOOT:topsFlag('gboot');
 function gbootProg(){return !!(save.matches>0||save.darts>0||save.totThrows>0||save.sp>0||save.career||save.name||save.lessonDone||(save.slots&&(save.slots.run||save.slots.career)));}
 function gbootOK(hashAuth){try{/* a cloud user (cloudUser) always keeps the normal path, so an expired real session still sees the login; an OAuth return (token, code, or an #error=) too */if(!window.TOPS_GBOOT||hashAuth||/[#?&](error|error_description)=/.test(location.hash+location.search)||!save||save.cloudUser||(window.TOPS_LAUNCH&&TOPS_LAUNCH.who&&TOPS_LAUNCH.who()!=='guest'))return false;/* launch layer: a save slot of an account (tops_s4_who) is never entered as a guest *//* a save with progress but no authSeen is unknown: normal boot. authSeen + progress (a returning guest) and a definite no-session answer goes to the title. */if(!save.authSeen&&gbootProg())return false;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(/^sb-.+-auth-token/.test(k))return false;}return true;}catch(e){return false;}}
-function gbootRace(){window.TOPS_GBOOT_T0=performance.now();return new Promise(res=>{let done=0;const fin=v=>{if(done)return;done=1;clearTimeout(tm);res(v);};const tm=setTimeout(()=>fin({guest:'hung'}),4000);try{netLoad().then(sb=>sb.auth.getSession().then(d=>({sb,d}))).then(r=>fin(r&&r.d&&r.d.error?{guest:'err'}:r),e=>fin({guest:'err'}));/* a getSession error is not proof of no session */}catch(e){fin({guest:'err'});}});}
+function gbootRace(){window.TOPS_GBOOT_T0=performance.now();return new Promise(res=>{let done=0;const fin=v=>{if(done)return;done=1;clearTimeout(tm);res(v);};const tm=setTimeout(()=>fin({guest:'hung'}),4000);try{netLoad().then(sb=>agTO(sb.auth.getSession(),AUTHG.to,'session').then(d=>({sb,d}))).then(r=>fin(r&&r.d&&r.d.error?{guest:'err'}:r),e=>fin({guest:'err'}));/* a getSession error is not proof of no session */}catch(e){fin({guest:'err'});}});}
 function gbootGuest(why){save.authSeen=true;persist();const el=$('login');if(el)el.hidden=true;try{window.TOPS_LOG&&TOPS_LOG.log('gboot',{why});}catch(e){}window.TOPS_GBOOT_USED=why;window.TOPS_GBOOT_MS=Math.round(performance.now()-(window.TOPS_GBOOT_T0||0));showTitle();}
 /* BOOT GATE (launch layer): game4.js runs netBoot() at the end of its own script tag, about 45 inline scripts before tc/rollover.js (the shipping sign-in and save layer) is installed. A fast sign-in library answer used to reach the legacy netSignedIn, which adopted a cloud save into the guest slot. With the launch on, nothing uses the session or draws a screen until DOMContentLoaded (every script is a sync inline tag, so rollover is installed by then) or window.TOPS_S4SAVE appears, capped at 10 s. Resolves false when rollover is still missing: callers refuse the legacy path. The Season 3 archive and the maintenance build skip the gate. */
 function netGate(){const L=window.TOPS_LAUNCH;if(!L||L.archive||L.maint||window.TOPS_S4SAVE)return Promise.resolve(true);return new Promise(res=>{let done=0,iv=0,tm=0;const fin=()=>{if(done)return;done=1;clearInterval(iv);clearTimeout(tm);document.removeEventListener('DOMContentLoaded',onDcl);res(!!window.TOPS_S4SAVE);};const onDcl=()=>setTimeout(fin,0);if(document.readyState!=='loading')return setTimeout(fin,0);document.addEventListener('DOMContentLoaded',onDcl);iv=setInterval(()=>{if(window.TOPS_S4SAVE)fin();},50);tm=setTimeout(fin,+window.TOPS_NETGATE_MS||10000);});}
@@ -14471,24 +14514,24 @@ async function netBoot(){if(window.TOPS_JOIN_PENDING){const jc=window.TOPS_JOIN_
  /* 5 Dec (doc 105): a boot the loader covered at 45 s (v16) is no longer cancelled. Its late answer still counts while the player is where the boot would have
     put them (the login screen, no game screen opened): a late session signs in, and the sign-in listener is always registered. Once the player has moved on
     (Guest, the hub, a match) a late answer changes nothing on screen and adopts no save, and a failed boot never draws the login over a hub or a match. */
- const be0=window.TOPS_BOOTEND;NET.playerOn=()=>{try{const l=$('login');if(l&&!l.hidden)return false;const a=document.getElementById('rbApp'),h=$('hub');return !!((a&&!a.hidden&&a.getClientRects().length)||(h&&!h.hidden)||(typeof S!=='undefined'&&S&&!S.done));}catch(e){return false;}};const moved=NET.bootMoved=()=>{if(window.TOPS_BOOTEND!==be0)return true;/* someone else declared this boot over while it waited (netBoot only sets it at its own end, after these checks): a late answer touches no screen */if(!window.TOPS_BOOT_COVERED)return false;try{const l=$('login');if(l&&!l.hidden)return false;const a=document.getElementById('rbApp'),h=$('hub');return !!((a&&!a.hidden&&a.getClientRects().length)||(h&&!h.hidden)||(typeof S!=='undefined'&&S&&!S.done));}catch(e){return false;}};
+ const be0=window.TOPS_BOOTEND;NET.playerOn=()=>{try{const l=$('login');if(l&&!l.hidden)return false;const a=document.getElementById('rbApp'),h=$('hub');return !!((a&&!a.hidden&&a.getClientRects().length)||(h&&!h.hidden)||(typeof S!=='undefined'&&S&&!S.done)||(AUTHG.on&&['creator','lesson','friends','shop','skills','result','perk','msg'].some(id=>{const e=$(id);return !!(e&&!e.hidden);})));/* guard on: the creator, the lesson, the friends lobby and the other full screens count as the player being somewhere; a late sign-in never calls showTitle() under them */}catch(e){return false;}};const moved=NET.bootMoved=()=>{if(window.TOPS_BOOTEND!==be0)return true;/* someone else declared this boot over while it waited (netBoot only sets it at its own end, after these checks): a late answer touches no screen */if(!window.TOPS_BOOT_COVERED)return false;try{const l=$('login');if(l&&!l.hidden)return false;const a=document.getElementById('rbApp'),h=$('hub');return !!((a&&!a.hidden&&a.getClientRects().length)||(h&&!h.hidden)||(typeof S!=='undefined'&&S&&!S.done));}catch(e){return false;}};
  try{netLoad().catch(()=>{});}catch(e){}/* the library fetch overlaps the wait below */
- if(!(await netGate())){if(NET.bootGen!==g)return;/* rollover never installed: the legacy sign-in is refused, nothing is written */if(!(NET.bootMoved&&NET.bootMoved())){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t start sign-in. Check your connection and try again.';loginRetry(true);}window.TOPS_NETGATE_FAIL=1;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}
+ if(!(await netGate())){if(NET.bootGen!==g)return;/* rollover never installed: the legacy sign-in is refused, nothing is written */if(!(NET.bootMoved&&NET.bootMoved())){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t start sign-in. Check your connection and try again.';loginRetry(true);/* fail closed (tests/s4-first30-d): login with Retry for everyone, never the device-save title without the save layer */}window.TOPS_NETGATE_FAIL=1;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}
  if(NET.bootGen!==g)return;
  let pre=null;if(gbootOK(hashAuth)){pre=await gbootRace();if(NET.bootGen!==g)return;if(pre.guest){/* hung or err is not proof of no session (a returning player on a new device with a flaky link): no auto guest, take the normal path (login / Can't reach the server + Retry) */window.TOPS_GBOOT_FALL=pre.guest;pre=null;}}
- try{const sb=pre?pre.sb:await netLoad();const {data}=pre?pre.d:await sb.auth.getSession();if(NET.bootGen!==g)return;
-  if(data&&data.session&&!moved()){await netSignedIn(data.session.user,g);if(NET.bootGen!==g)return;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();if(hashAuth)history.replaceState(null,'',location.pathname);}else{if(!moved()){if(pre)gbootGuest('nosession');else showLogin();}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}
-  /* DQ R2: supabase-js fires SIGNED_IN on every return to the app; a player who moved on as a guest (hub, match) is not signed in behind their back and the device save is kept. Signing in from the login screen still works. */try{NET.authSub&&NET.authSub.unsubscribe&&NET.authSub.unsubscribe();}catch(e){}/* ChatGPT 6 Dec P2: 'Try again' re-runs netBoot; one listener at a time */const sub=sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_IN'&&sess&&(!NET.user||NET.user.id!==sess.user.id)&&!(!NET.user&&NET.playerOn()))netSignedIn(sess.user);if(ev==='SIGNED_OUT'){/* ChatGPT 6 Dec P1: a sign-out supersedes a sign-in still reading the cloud (Season 4 save layer, tc/rollover.js) */try{window.TOPS_S4SAVE&&TOPS_S4SAVE.invalidate&&TOPS_S4SAVE.invalidate();}catch(e){}NET.user=null;save.cloudUser=null;persist();showLogin();}});try{NET.authSub=sub&&sub.data&&sub.data.subscription;}catch(e){}
- }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';loginRetry(true);}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
+ try{const dl=NET.bootDL=Date.now()+AUTHG.to;/* the budget starts after the gate, so the wait does not use it */const sb=pre?pre.sb:await agLoad(Math.max(1500,dl-Date.now()));const {data,error:se}=pre?pre.d:await agTO(sb.auth.getSession(),Math.max(1500,dl-Date.now()),'session');if(AUTHG.on&&se)throw se;if(NET.bootGen!==g)return;
+  if(data&&data.session&&!moved()){await agSignIn(data.session.user,g,Math.max(2500,dl+3000-Date.now()));if(NET.bootGen!==g)return;window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();if(hashAuth)history.replaceState(null,'',location.pathname);}else{if(!moved()){if(pre)gbootGuest('nosession');else showLogin();}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}
+ netListen(sb);if(AUTHG.on&&!NET.pullLate)agOnline(sb);
+ }catch(e){console.warn('net boot',e);if(NET.bootGen!==g)return;if(AUTHG.on&&e&&!e.agTO&&(e.status===400||e.status===401||e.status===403||/refresh token|invalid.*(grant|session|jwt)/i.test(String(e.message||'')))){/* the stored session is dead (not a network problem): the normal login, no offline banner; same text and Try again as v6.87 */if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';loginRetry(true);}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}if(AUTHG.on&&e){if(!moved())netOffline();else{agFlag();agSchedule();}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}if(!moved()){showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';loginRetry(true);}window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();}}
 async function netSignedIn(user,g){const stale=()=>g!=null&&(NET.bootGen!==g||!!(NET.bootMoved&&NET.bootMoved()));/* doc 105: a boot answer that comes after the player moved on (hub, match) adopts nothing */if(stale())return;NET.user=user;save.cloudUser={id:user.id,name:netUserName()};persist();const el=$('login');if(el)el.hidden=true;
  // pull cloud save
- try{const sb=NET.sb;const {data,error}=await sb.from(TOPS_SAVE_NS.table).select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;
+ try{const sb=NET.sb;const pt=g!=null?Math.max(2500,(NET.bootDL||0)+3000-Date.now()):AUTHG.to;const {data,error}=await agTO(sb.from(TOPS_SAVE_NS.table).select('data,updated_at').eq('user_id',user.id).maybeSingle(),pt,'pull');if(error)throw error;NET.pullFailed=0;
   const cloud=data&&data.data;const localMatches=(save.matches||0);const cloudMatches=cloud?(cloud.matches||0):0;
   // cloud only: when signed in, the cloud save always wins; the device copy is never offered
   if(stale()){/* the player moved on while the cloud read was out (doc 105): signed out again, so the device save is never pushed over the cloud copy */if(NET.bootGen===g){NET.user=null;save.cloudUser=null;try{persist();}catch(e){}}return;}/* given up on: no adopt, no push, no screen change */
   if(cloud&&(cloudMatches>0||cloud.career)){netAdopt(cloud);}
   else cloudPush(true);
- }catch(e){console.warn('cloud pull',e);}
+ }catch(e){console.warn('cloud pull',e);if(AUTHG.on&&e&&e.agTO){NET.pullFailed=1;agFlag();agSchedule();}}
  if(stale())return;showTitle();}
 function netAdopt(cloud){if(!cloud||cloud.season!==SEASON){cloudPush(true);return;}const keep={authSeen:true,cloudUser:save.cloudUser};save=Object.assign({},cloud,keep);if(!save.lb&&cloud.lb)save.lb=cloud.lb;/* #12: a cloud save written by v1.75 carries the old inflated opponents; migrate it too (idempotent) */try{window.TOPS_v11Migrate&&TOPS_v11Migrate();}catch(e){}persist();}
 function cloudPush(now){if(!NET.user||!NET.sb)return;clearTimeout(NET.pushT);const go=async()=>{try{const row={user_id:NET.user.id,data:save,updated_at:new Date().toISOString()};const {error}=await NET.sb.from(TOPS_SAVE_NS.table).upsert(row,{onConflict:'user_id'});if(error)throw error;NET.cloudAt=Date.now();}catch(e){console.warn('cloud push',e);}};if(now)go();else NET.pushT=setTimeout(go,2500);}
@@ -15045,7 +15088,7 @@ function openMultiplayer(){V.setPlayerLook(save.look,save.flight);showScreen('fr
 function mpJoinCode(){const q=new URLSearchParams(location.search);const jc=(q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);return jc.length===4?jc:'';}
 function mpJoinFromUrl(jc){history.replaceState(null,'',location.pathname);save.authSeen=true;persist();const lg=$('login');if(lg)lg.hidden=true;audioInit();openMultiplayer();$('mpOpts').classList.add('locked');const ci=$('onCodeIn');if(ci)ci.value=jc;onlineJoin(jc,1);return true;}
 /* a ?join= link waits for the same boot gate as netBoot (launch layer: tc/rollover.js installed): on a gate failure nothing joins, the login shows with Retry, and Retry joins once the gate passes. A late callback of an older attempt is dropped (bootGen). */
-function mpJoinStart(jc){const g=NET.bootGen=(NET.bootGen||0)+1;try{netLoad().catch(()=>{});}catch(e){}netGate().then(ok=>{if(NET.bootGen!==g)return;if(!ok){window.TOPS_JOIN_PENDING=jc;window.TOPS_NETGATE_FAIL=1;showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t start sign-in. Check your connection and try again.';loginRetry(true);window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}window.TOPS_JOIN_PENDING=null;mpJoinFromUrl(jc);window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();netLoad().then(sb=>sb.auth.getSession()).then(r=>{if(NET.bootGen!==g)return;const s=r&&r.data&&r.data.session;if(s){NET.user=s.user;save.cloudUser={id:s.user.id,name:netUserName()};persist();}}).catch(()=>{});});}
+function mpJoinStart(jc){const g=NET.bootGen=(NET.bootGen||0)+1;try{netLoad().catch(()=>{});}catch(e){}netGate().then(ok=>{if(NET.bootGen!==g)return;if(!ok){window.TOPS_JOIN_PENDING=jc;window.TOPS_NETGATE_FAIL=1;showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t start sign-in. Check your connection and try again.';loginRetry(true);window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();return;}window.TOPS_JOIN_PENDING=null;mpJoinFromUrl(jc);window.TOPS_BOOTEND=window.TOPS_BOOTEND||Date.now();(AUTHG.on?agLoad(AUTHG.to):netLoad()).then(sb=>AUTHG.on?agTO(sb.auth.getSession(),AUTHG.to,'session'):sb.auth.getSession()).then(r=>{if(NET.bootGen!==g)return;const s=r&&r.data&&r.data.session;if(s){NET.user=s.user;save.cloudUser={id:s.user.id,name:netUserName()};persist();}}).catch(()=>{});});}
 {const jc0=mpJoinCode();if(jc0)mpJoinStart(jc0);else netBoot();}
 ;(function(){const o=document.getElementById('btnCredits'),c=document.getElementById('credits');if(o&&c){o.onclick=()=>{c.hidden=false;};const x=document.getElementById('btnCreditsClose');if(x)x.onclick=()=>{c.hidden=true;};}})();
 
@@ -16089,7 +16132,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.88';
+window.TOPS_VER='6.89';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -29580,14 +29623,21 @@ if(flag&&Date.now()-flag.t<120000){
     fallback did). Never lifted onto an unfinished boot: see below. */
  const t0=Date.now()-Math.round(performance.now());/* page start */let end=0;/* the boot's end is marked by netBoot itself (TOPS_BOOTEND), which may come before this script is parsed */
  /* the bar on a launch is the loader's own (Experience); Engine only holds and lifts it */
- let slow=0;
+ let slow=0,iabN=0;
  const tick=setInterval(()=>{try{if(!end&&window.TOPS_BOOTEND)end=TOPS_BOOTEND;const rig=V&&V._qa&&V._qa.rigReady&&V._qa.rigReady();
    /* ENG-RIGCACHE (Overseer 19:32): the loader never lifts onto a screen the boot hasn't finished. Past 15 s with the boot unfinished (a session
       or cloud read that hasn't answered) it stays and says so; it lifts when the boot ends, or at 45 s onto the complete offline login screen
       (the same screen as no network). If the cloud answers later, the boot's own showTitle replaces it with the up-to-date title. */
    const el=Date.now()-t0;
+   /* in-app browsers (Messenger, Facebook, Instagram, WhatsApp, Gmail...): past 5 s on the loading screen, say plainly how to get out (AUTHGUARD, 11 Dec) */
+   if(!end&&el>5000&&!iabN){iabN=1;try{const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+    const inApp=/[?&]inapp=1/.test(location.search)||/FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Twitter|Pinterest|GSA\/|; wv\)/.test(UA)||(IOS&&!/Safari\//.test(UA)&&!navigator.standalone&&!/CriOS|FxiOS|EdgiOS/.test(UA));
+    const ld=document.getElementById('loading');if(inApp&&ld&&(!/[?&]authguard=0(&|$)/.test(location.search)&&window.TOPS_AUTHGUARD!==0)){const b=/Android/.test(UA)?'Chrome':'Safari',n=document.createElement('div');n.id='ldIab';n.setAttribute('role','status');
+     n.style.cssText='position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#101819;border:1px solid rgba(255,255,255,.18);color:#eef3f2;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
+     n.innerHTML='This app’s browser may block Google sign-in.<br>Tap ••• or the share icon, then <b>Open in '+b+'</b>.';ld.appendChild(n);}}catch(e){}}
+   if(end&&iabN){try{const nb=document.getElementById('ldIab');if(nb)nb.remove();}catch(e){}}/* the boot finished: the note goes with it */
    if(!end&&el>15000&&!slow){slow=1;try{TOPS_LOAD.set(0,'Slow connection · still loading…');}catch(e){}try{window.TOPS_LOG&&TOPS_LOG.log('boot_slow',{ms:el,rig:!!rig});}catch(e){}}
-   if(!end&&el>45000){clearInterval(tick);window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
+   if(!end&&el>45000){clearInterval(tick);try{const nb=document.getElementById('ldIab');if(nb)nb.remove();}catch(e){}/* the cover lifts: the in-app note goes with it */window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
     window.TOPS_BOOT_COVERED=1;/* 5 Dec (doc 105): the boot is NOT cancelled any more (it used to bump NET.bootGen here, which dropped a late session and the sign-in listener); netBoot itself ignores a late answer once the player has moved on */
     try{showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';window.TOPS_LOGIN_RETRY&&TOPS_LOGIN_RETRY(true);}catch(e){}lift();return;}
    if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
@@ -29658,7 +29708,9 @@ if(flag&&Date.now()-flag.t<120000){
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
   const lsKeys = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre)).sort(); } catch (e) { return []; } };
-  const busy = () => (window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : typeof S !== 'undefined' && S && !S.done);   // a match is on (tests set TOPS_S4BUSY_TEST)
+  const busy = () => (window.TOPS_TESTING === true && window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : (typeof S !== 'undefined' && S && !S.done) || lateAway());   // a match is on (the test hook only answers on a page a test marked with TOPS_TESTING)
+  // the auth guard (NET.pullLate): a read that came late never swaps the save while the player is anywhere but the title or the login (creator, lesson, lobby, shop, skills, result, perk, hub, a match): adoption waits for the title
+  const lateAway = () => { try { return !!(NET.pullLate && !st.asking && NET.playerOn && NET.playerOn()); } catch (e) { return false; } };   // st.asking: the layer's own guest question (a msg screen) is open or just closed
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
   // a version we trust: a whole number >= 0 (a number or a digit string). Anything else (missing, NaN, 'abc', -1, 1.5, '') is not a version.
@@ -29696,6 +29748,8 @@ if(flag&&Date.now()-flag.t<120000){
   // one at a time: sign-in, conflicts, coming back
   const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
   const STALE = { stale: true };
+  /* ?authguard=1: a cloud read that never answers must not hold the serial queue; it fails after 15 s and the normal retry runs it again. Guard off: the read is untouched. */
+  const agRead = p => { if (!(typeof AUTHG !== 'undefined' && AUTHG.on)) return p; let t; return Promise.race([p, new Promise((_, j) => { t = setTimeout(() => j(new Error('read timeout')), 15000); })]).finally(() => clearTimeout(t)); };   // reads and writes of the save layer: a call that never answers fails after 15 s (timer cleared when it settles), so it cannot hold the serial queue
   // what the player's career is, without the bookkeeping fields (telemetry, versions)
   const canon = v => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   // key order doesn't matter (Postgres jsonb reorders keys), and the bookkeeping fields don't count
@@ -29836,7 +29890,7 @@ if(flag&&Date.now()-flag.t<120000){
   // keep this device's session; true only when a copy is stored somewhere durable
   async function keepOnce(snap, reason, serverSv) {
     let server = false; const uid = st.uid, t = Date.now();
-    if (NET.user && NET.user.id === uid) { try { const { data, error } = await NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv }); server = !error && !!(data && data.ok); } catch (e) {} }
+    if (NET.user && NET.user.id === uid) { try { const { data, error } = await agRead(NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv })); server = !error && !!(data && data.ok); } catch (e) {} }
     const pre = 'tops_s4_conflict:' + uid + ':', local = lsSet(pre + t + ':' + (server ? 's' : 'l'), JSON.stringify(snap));
     // only copies the server also holds are trimmed (the newest 5 kept); a local-only copy is never deleted
     const srv = lsKeys(pre).filter(k => k.endsWith(':s')); srv.slice(0, Math.max(0, srv.length - 5)).forEach(lsDel);
@@ -29876,7 +29930,7 @@ if(flag&&Date.now()-flag.t<120000){
 
   // ---------- saving ----------
   const _persist = persist;
-  persist = function () { if (st.ready && !st.stopped) { save.unsent = true; st.edits++; } return _persist.apply(this, arguments); };
+  persist = function () { if ((st.ready || NET.pullLate || NET.offline) && !st.stopped) { save.unsent = true; st.edits++; } return _persist.apply(this, arguments); };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
   function push() {
     if (st.inflight) { st.again = true; return st.inflight; }
     if (st.behind) return Promise.resolve({ ok: false, err: 'server behind' });   // [save-v2] cloud writes are blocked until the server catches up
@@ -29886,7 +29940,7 @@ if(flag&&Date.now()-flag.t<120000){
     st.inflight = (async () => {
       const uid = st.uid, gen = st.gen, mark = st.edits, snap = clone(save); snap.base = num(save.base); snap.owner = uid;   // pn: this push's own mark, kept by the server with the save, so a reply lost after the server took it is recognised later even when the device has changed again
       { const pn = mintPn(uid, gen); if (pn) snap.pn = pn; else delete snap.pn; }   noteSent(uid, gen, snap);   // the server refuses it under any other account
-      let r; try { const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: snap }); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
+      let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: snap })); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
@@ -29920,7 +29974,7 @@ if(flag&&Date.now()-flag.t<120000){
       if (!st.ready || !NET.user || st.stopped) return; if (st.inflight) { setTimeout(pull, 300); return; }
       const uid = st.uid, gen = st.gen, base0 = num(save.base), was = sig(save), wasBehind = !!st.behind; st.pulling = true;
       try {
-        let data; try { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) return; data = r.data; } catch (e) { return; }
+        let data; try { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) return; data = r.data; } catch (e) { return; }
         if (gen !== st.gen || uid !== st.uid || NET.user.id !== uid) return;
         if (!data) { if (svOf(save.base) != null && hasCareer(save)) enterBehind('missing', null, gen, 'pull'); return; }   // [save-v3] a row this device confirmed is gone: could be a restore or a bad read, never recreated from here
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
@@ -29944,12 +29998,13 @@ if(flag&&Date.now()-flag.t<120000){
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
-    return new Promise(res => { st.guestRes = v => { st.guestRes = null; res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
+    st.asking = true; return new Promise(res => { st.guestRes = v => { st.guestRes = null; setTimeout(() => { st.asking = false; }, 1500); res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
   }
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
     // 1
-    let row; try { const { data, error } = await sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
+    let row; try { const { data, error } = await agRead(sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
+    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // a late read (guard on) never swaps the save under a match: it asks again in 15 s
     if (row) {
       const v = judge(row, uid);   // [save-v2] a server copy older than this device's confirmed save (saved or unsent), malformed, or the same sv with other data
       if (v.behind) {
@@ -29960,11 +30015,12 @@ if(flag&&Date.now()-flag.t<120000){
       if (save.unsent && num(save.base) === num(row.sv)) { if (!legacyKeep(uid, row, gen, 'signin')) return { ok: true, how: 'behind' }; if (st.behind) leaveBehind('recovered'); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
       if (save.unsent || (hasCareer(save) && save.base == null && !same(save, row.data))) {   // progress here the server doesn't have: kept first [r1-1]
         if (!(await keepStable('behind at sign-in', num(row.sv), gen))) return { ok: false, why: 'keep', fatal: true }; }
+      if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // the awaits above (keep copy, guest question) took time: a player who moved to the creator, a lobby or a match meanwhile is never swapped; the retry adopts at the title
       adopt(row.data, row.sv, 'signin', gen); return { ok: true, how: 'adopt' }; }
     // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
     if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
     // 2
-    let mine; try { const { data, error } = await sb.rpc('tops_s3_mine'); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
+    let mine; try { const { data, error } = await agRead(sb.rpc('tops_s3_mine')); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
     if (mine.status !== 'found' && mine.status !== 'none') return { ok: false, why: 'archive ' + mine.status };
     if (save.unsent || hasCareer(save)) { if (!(await keepStable('local only at sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; }   // a local career with no server copy: kept, never lost
     // 3
@@ -29977,12 +30033,13 @@ if(flag&&Date.now()-flag.t<120000){
     }
     // 4
     if (NET.user.id !== uid) throw STALE;
-    let r; try { const { data, error } = await sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) }); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
+    let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
+    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if (NET.pullLate && why !== 'keep' && why !== 'switch') return;   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -29995,6 +30052,7 @@ if(flag&&Date.now()-flag.t<120000){
       const bootStale = () => g != null && NET.bootGen !== g; if (bootStale() || gen !== st.gen) return;
       if (st.inflight) { try { await st.inflight; } catch (e) {} }
       if (gen !== st.gen) return;
+      if (NET.pullLate && L.who() !== user.id && lateAway()) { st.why = 'busy'; st.retryT = setTimeout(() => { if (gen === st.gen) netSignedIn(user); }, 5000); return; }   // a late sign-in never swaps the save slot under a player who is in the creator, a lobby or a match: it waits for the title
       if (!switchSlot(user.id)) { showFail('switch'); ev('s4_switch_blocked', {}); return; }
       st.uid = user.id; NET.user = user; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
       try { const el = document.getElementById('login'); if (el) el.hidden = true; } catch (e) {}
@@ -30002,8 +30060,10 @@ if(flag&&Date.now()-flag.t<120000){
       if (gen !== st.gen || bootStale()) return;
       if (r.ok && r.how !== 'behind' && r.how !== 'rebased' && st.behind) { leaveBehind('recovered'); if (save.unsent) pushLater(); }   // every check passed: the state ends here, in the same step that sets ready
       if (!r.ok) { showFail(r.why); if (!r.fatal) st.retryT = setTimeout(() => { if (NET.user && NET.user.id === user.id && gen === st.gen) netSignedIn(user); }, 15000); return; }
-      st.ready = true; st.why = null; save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
-      showTitle(); notice();
+      const wasLate = !!NET.pullLate;   // captured first: agOnline clears it, and the screen guard below needs the late state
+      st.ready = true; st.why = null; if (wasLate && typeof agOnline === 'function') { try { agOnline(); } catch (e) {} }   // a late read that this retry finished: clear the offline note now (the guard's own wait exits when a newer sign-in bumps the generation)
+      save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
+      if (!(wasLate && NET.playerOn && NET.playerOn())) showTitle(); notice();   // a late read does not move a player who is already in the hub or a match
       /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
       try { let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {} const gk = 'tops_s4_guestnote:' + user.id;
         if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { window.__s4NotePending = 1;   /* one overlay at a time: the 'New look' card (rb/s3.js) waits while this is pending or up, and this waits while that card is up */
@@ -30042,13 +30102,13 @@ if(flag&&Date.now()-flag.t<120000){
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         const snap = clone(save), mark = st.edits, b1 = backupBehind(uid, snap), b2 = row && row.data ? backupBehind(uid, clone(row.data)) : 'dup';
         if (b1 === 'failed' || b2 === 'failed') { ev('s4_keep_local', { ok: false, why: 'backup', b1, b2 }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
         if (!row) { ev('s4_keep_local', { ok: false, why: 'missing' }); say('Cloud save still missing', 'Your career is kept and backed up on this phone. The cloud copy needs a restore.'); return { ok: false, why: 'missing' }; }
         const rsv = svOf(row.sv); if (rsv == null) { ev('s4_keep_local', { ok: false, why: 'bad version' }); say('Nothing was replaced', 'The cloud save reads oddly. Try again later.'); return { ok: false, why: 'bad version' }; }
         const put = Object.assign({}, snap, { base: rsv, owner: uid }); if (snap.reset4 != null) put.reset4 = rsv; else delete put.reset4;
-        const { data, error } = await NET.sb.rpc('tops_save4_put', { p_data: put }); if (error) throw error; chk(); const r = data || {};
+        const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: put })); if (error) throw error; chk(); const r = data || {};
         if (r.ok && svOf(r.sv) != null) {
           setConf(put, r.sv); if (save.reset4 != null && snap.reset4 != null) delete save.reset4;
           save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now();
@@ -30069,7 +30129,7 @@ if(flag&&Date.now()-flag.t<120000){
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         if (!row || !row.data || svOf(row.sv) == null) { ev('s4_use_cloud', { ok: false, why: 'no usable row' }); say('Nothing was replaced', 'There is no readable cloud copy to use.'); return { ok: false, why: 'no row' }; }
         const snap = clone(save), c0 = sig(JSON.parse(JSON.stringify(snap))), b1 = backupBehind(uid, snap), b2 = backupBehind(uid, clone(row.data));
         const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup
@@ -30090,7 +30150,7 @@ if(flag&&Date.now()-flag.t<120000){
     }
   }
 
-  window.TOPS_S4SAVE = { active: () => st.ready, state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
+  window.TOPS_S4SAVE = { active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
     invalidate: () => { ++st.gen; st.ready = false; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
     pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
     conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
