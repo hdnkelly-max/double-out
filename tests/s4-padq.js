@@ -32,10 +32,15 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     if (r.pullingEarly) f.push('a press while busy started a pull at once'); if (!r.queued || r.src !== 'pad') f.push('queued press did not start when ready ' + JSON.stringify([r.queued, r.src])); if (!(r.lag < 60)) f.push('queued pull should time from the start, press lag ' + r.lag); if (!r.released) f.push('release after a queued pull did nothing');
     if (!r.expired) f.push('a press older than 1.5 s still started a pull'); if (!r.upFirst) f.push('a press released before ready still started a pull'); if (r.owner !== 15 || !r.secondIgnored || !r.ownerReleased) f.push('single pointer ownership ' + JSON.stringify([r.owner, r.secondIgnored, r.ownerReleased])); if (!r.blurDrop) f.push('window blur should drop a queued press'); if (!r.aiTurn) f.push('a press during the opponent turn was queued');
     if (errs.length) f.push('page errors ' + errs.slice(0, 2)); await ctx.close(); }
-  // ---- B: S4 off: nothing changes ----
-  { const { ctx, p } = await open('?s3=1&s4=0');
+  // ---- B: S4 off and ?padtruth=0 (the legacy pad): nothing changes ----
+  { const { ctx, p } = await open('?s3=1&s4=0&padtruth=0');
     const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const pad = document.getElementById('pullPad'), lab = document.getElementById('paLabel'); S.bull = null; S.noPullUntil = 0; S.busy = true; await w(300); const o = { label: lab.textContent };
       pad.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 21, pointerType: 'touch', bubbles: true, cancelable: true })); S.busy = false; await w(300); o.pulled = !!S.pulling; return o; });
     if (/Getting ready/.test(r.label) || r.pulled) f.push('S4 off must not change the pad: ' + JSON.stringify(r)); await ctx.close(); }
+  // ---- B2: S4 off, padtruth default (ON): the truthful label shows while busy, a press is not queued (queueing is S4 only) ----
+  { const { ctx, p } = await open('?s3=1&s4=0');
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const pad = document.getElementById('pullPad'), lab = document.getElementById('paLabel'); S.bull = null; S.noPullUntil = 0; S.busy = true; await w(300); const o = { label: lab.textContent, flag: !!window.TOPS_PADTRUTH };
+      pad.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 22, pointerType: 'touch', bubbles: true, cancelable: true })); S.busy = false; await w(300); o.pulled = !!S.pulling; return o; });
+    if (!r.flag || !/Getting ready/.test(r.label) || r.pulled) f.push('S4 off with the default padtruth: label should read Getting ready and no press queued: ' + JSON.stringify(r)); await ctx.close(); }
   console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS s4-padq (Getting ready while busy, early press held 1.5 s then pulls from that start, expiry and early release drop it, AI turn not queued, intro card waits and never swallows a held release, S4 off unchanged)'); await b.close(); srv.close(); process.exit(f.length ? 1 : 0);
 })();
