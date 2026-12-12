@@ -61,7 +61,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   if (ONLY !== 'b') {
     const seq = async (qs, prog, authSeen) => {
       const { p, ctx } = await open(qs, { mode: 'mock' });
-      await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 });
+      await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 }); await booted(p); await p.waitForTimeout(500);   /* let the page's own first boot finish (it may set authSeen) before seeding */
       await p.evaluate(([pr, a]) => { save.name = 'Hayden'; save.totThrows = pr; save.matches = 3; save.darts = pr; if (a) save.authSeen = true; else delete save.authSeen; /* the first boot of this page (flag on, empty save) may already have set it: seed the exact save */ persist(); }, [prog, authSeen]);
       await p.addInitScript(() => { window.__seq = []; const f = () => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; const k = ['login', 'title', 'hub'].map(i => v(document.getElementById(i)) ? i[0] : '-').join(''); const q = window.__seq; if (q[q.length - 1] !== k) q.push(k); }; setInterval(f, 40); });
       await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(1500);
