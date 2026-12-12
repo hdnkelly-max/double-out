@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){return{data:window.__SESS?{session:window.__SESS}:{session:null}}},onAuthStateChange:function(cb){window.__cb=cb;return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,sv:5,updated_at:'x'}:null}}}}}},upsert:async function(){return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
-const UID = '11111111-1111-1111-1111-111111111111', SESS = { user: { id: UID, email: 'a@b.c', user_metadata: { name: 'Test' } } };
+const UID = 'c3b1f2a4-5d6e-4f70-8a91-b2c3d4e5f607', SESS = { user: { id: UID, email: 'a@b.c', user_metadata: { name: 'Test' } } };
 (async () => {
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.json$/.test(u) ? 'application/json' : /\.css$/.test(u) ? 'text/css' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
@@ -14,7 +14,7 @@ const UID = '11111111-1111-1111-1111-111111111111', SESS = { user: { id: UID, em
   const ok = (c, m, d) => { if (!c) fail.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 400) : '')); };
   const open = async qs => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage();
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
-    await p.addInitScript(m => { (0, eval)(m); }, MOCK); await p.route(/supabase\.co|googleapis|gstatic|youtube|jsdelivr/, r => r.abort());
+    await p.addInitScript(m => { (0, eval)(m); }, MOCK); await p.addInitScript(([u, ss]) => { window.__UID = u; window.__SESSX = ss; }, [UID, SESS]); await p.route(/supabase\.co|googleapis|gstatic|youtube|jsdelivr/, r => r.abort());
     await p.goto(base + qs, { timeout: 180000, waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND && window.TOPS_S4SAVE, null, { timeout: 150000 }); await p.waitForTimeout(800); return { p, ctx }; };
   const info = p => p.evaluate(UID => { const g = JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null'), a = JSON.parse(localStorage.getItem('doubleout_s4:' + UID) || 'null'); const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; return { who: TOPS_LAUNCH.who(), lsWho: localStorage.getItem('tops_s4_who'), gName: g && g.name, gBank: g && g.career && g.career.bank, aName: a && a.name, aBank: a && a.career && a.career.bank, cur: save.name, curBank: save.career && save.career.bank, user: !!(window.NET && NET.user), login: v(document.getElementById('login')), title: v(document.getElementById('title')) }; }, UID);
   // seed a guest career (bank 111), sign in to an account whose career (bank 999) is on the server
@@ -44,6 +44,39 @@ const UID = '11111111-1111-1111-1111-111111111111', SESS = { user: { id: UID, em
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { showMsg({ from: 'Test', lines: ['An away screen'], replies: [['OK', 'ok']] }, () => {}); window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(1500); const w = await info(p); ok(w.who === UID, 'deferred sign-out: still on the account slot while away', w);
     await p.evaluate(() => { sessionStorage.clear(); }); await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND && window.TOPS_S4SAVE, null, { timeout: 150000 }); await p.waitForTimeout(1500); const r = await info(p);
     ok(r.who === 'guest' && r.cur === 'Guesty' && r.gBank === 111 && r.aBank === 999 && r.login, 'reload with no session while on an account slot: back to the guest slot, both careers intact, login shows', r); await ctx.close(); }
+  const toGuest = async p => { for (let i = 0; i < 20; i++) { const g = await p.evaluate(() => { if (TOPS_LAUNCH.who() === 'guest') return true; try { showScreen(null); } catch (e) {} const a = document.getElementById('rbApp'); if (a) a.hidden = true; const h = document.getElementById('hub'); if (h) h.hidden = true; return false; }); if (g) break; await p.waitForTimeout(700); } await p.waitForTimeout(600); };
+  // 4. progress played while the switch waits is kept: the account slot is left unsent, and the next sign-in keeps it instead of adopting the older cloud copy
+  { const { p, ctx } = await open(''); await seedAndSignIn(p);
+    /* a synced career: confirmed at sv 5, nothing unsent (the mock server never confirms a push, so the state is set the way a confirmed push leaves it) */
+    const sy = await p.evaluate(UID => { clearTimeout(NET.pushT); save.unsent = false; save.base = 5; localStorage.setItem('doubleout_s4:' + UID, JSON.stringify(save)); return { unsent: save.unsent, base: save.base }; }, UID); ok(sy.unsent === false && sy.base === 5, 'setup: synced at sv 5', sy);
+    await p.evaluate(() => { window.__S0 = typeof S !== 'undefined' ? S : null; S = { done: false, p: [], opts: {} }; window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(1500);
+    await p.evaluate(() => { save.matches += 3; save.career.bank = 1234; save.career.wins += 3; persist(); }); const m = await p.evaluate(UID => ({ who: TOPS_LAUNCH.who(), a: JSON.parse(localStorage.getItem('doubleout_s4:' + UID) || 'null') }), UID);
+    ok(m.who === UID && m.a && m.a.career.bank === 1234 && m.a.unsent === true, 'progress during the wait is written to the account slot as unsent', { who: m.who, bank: m.a && m.a.career.bank, unsent: m.a && m.a.unsent });
+    await p.evaluate(() => { S = window.__S0; }); await toGuest(p); const d = await info(p); const au = await p.evaluate(UID => JSON.parse(localStorage.getItem('doubleout_s4:' + UID)).unsent, UID);
+    ok(d.who === 'guest' && d.gBank === 111 && d.aBank === 1234 && au === true, 'after the switch: guest intact, account slot holds the new progress and unsent=true', { d, au });
+    await p.evaluate(() => { window.__SESS = window.__SESSX; window.__cb('SIGNED_IN', window.__SESSX); }); await p.waitForTimeout(6000); const r = await p.evaluate(UID => ({ who: TOPS_LAUNCH.who(), bank: save.career && save.career.bank, matches: save.matches, name: save.name }), UID); out.b4 = r;
+    ok(r.who === UID && r.bank === 1234 && r.matches === 13, 'sign in again: the progress made after SIGNED_OUT survives (not replaced by the older cloud copy)', r); await ctx.close(); }
+  // 4b. SIGNED_OUT at the title with an account career synced: the account slot is marked unsent, the guest career is untouched, and a progress-free return keeps the career
+  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await toGuest(p);
+    const d = await info(p); ok(d.who === 'guest' && d.gBank === 111 && d.aBank === 999, 'title SIGNED_OUT: both careers intact (v4 UUID)', d);
+    await p.evaluate(() => { window.__SESS = window.__SESSX; window.__cb('SIGNED_IN', window.__SESSX); }); await p.waitForTimeout(5000); const r = await p.evaluate(UID => ({ who: TOPS_LAUNCH.who(), bank: save.career && save.career.bank }), UID); ok(r.who === UID && r.bank === 999, 'sign in again after a plain SIGNED_OUT: the account career is back', r); await ctx.close(); }
+  // 5. a failed switch: nothing is persisted into the wrong slot, the message shows, Guest does not open the account career, and works once storage recovers
+  { const { p, ctx } = await open(''); await seedAndSignIn(p);
+    await p.evaluate(UID => { window.__origSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'doubleout_s4:' + UID) throw new Error('quota'); return window.__origSet.apply(this, arguments); }; }, UID);
+    await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(7500); const f = await info(p); const st = await p.evaluate(() => ({ fail: NET.soFail, msg: (document.getElementById('loginStatus') || {}).textContent || '' }));
+    ok(f.who === UID && f.login && !f.user && st.fail === 1 && /nothing was changed/.test(st.msg), 'failed switch: stays put, login shows the storage message, retries are bounded', { f, st });
+    await p.evaluate(() => document.getElementById('btnGuest').click()); await p.waitForTimeout(800); const g1 = await info(p); ok(!g1.title && g1.cur === 'Cloudy' && g1.who === UID, 'failed switch: Guest does not open the title on the account career', g1);
+    await p.evaluate(() => { Storage.prototype.setItem = window.__origSet; }); await p.evaluate(() => document.getElementById('btnGuest').click()); await p.waitForTimeout(900); const g2 = await info(p);
+    ok(g2.who === 'guest' && g2.cur === 'Guesty' && g2.title && g2.aBank === 999 && g2.gBank === 111, 'after storage recovers Guest switches and opens the guest career', g2); await ctx.close(); }
+  // 6. a sign-in during the wait stops the poll: no switch
+  { const { p, ctx } = await open(''); await seedAndSignIn(p);
+    await p.evaluate(() => { window.__S0 = typeof S !== 'undefined' ? S : null; S = { done: false, p: [], opts: {} }; window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(1200);
+    await p.evaluate(() => { NET.user = { id: window.__UID }; S = window.__S0; }); await p.waitForTimeout(2500); const k = await info(p); ok(k.who === UID && !k.login, 'sign-in during the wait: no switch happens', k); await ctx.close(); }
+  // 7. explicit signOut then the library's SIGNED_OUT: one switch, no second one
+  { const { p, ctx } = await open(''); await seedAndSignIn(p);
+    await p.evaluate(() => { window.__gs = []; const o = TOPS_S4SAVE.guestSwitch; TOPS_S4SAVE.guestSwitch = () => { const r = o(); window.__gs.push(r); return r; }; });
+    await p.evaluate(async () => { try { await netSignOut(); } catch (e) {} window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(2500); const d = await info(p); const gs = await p.evaluate(() => window.__gs);
+    ok(d.who === 'guest' && d.gBank === 111 && d.aBank === 999 && !gs.includes('done'), 'explicit signOut then SIGNED_OUT: one switch only', { d, gs }); await ctx.close(); }
   // 3. kill switch: ?authguard=0 keeps the old behaviour (the account slot stays active)
   { const { p, ctx } = await open('?authguard=0'); await seedAndSignIn(p); await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(2500); const k = await info(p); ok(k.who === UID && k.login && !k.user, '?authguard=0: the old behaviour (no slot switch)', k); await ctx.close(); }
   console.log(JSON.stringify(out)); await b.close(); srv.close();
