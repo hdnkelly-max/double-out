@@ -58,6 +58,6 @@ window.supabase={createClient:()=>({auth:{
   // D: normal browser, healthy backend: no banner, no note, no change
   { const { ctx, p } = await open('?authguard=1&agfast=1', { mode: 'ok' }); await waitFor(p, () => { const l = document.getElementById('loading'); return l && l.classList.contains('gone'); }, 40000); await p.waitForTimeout(3000); const s = await st(p); console.log('D ok', JSON.stringify(s)); if (s.banner || s.ldIab) f.push('D: guard fired on a healthy backend'); await ctx.close(); }
   // E: guard off (?authguard=0): old behaviour, retry sticks (proves the flag is the difference)
-  { const { ctx, p } = await open('', { mode: 'hang' }); await p.waitForTimeout(12000); const s = await st(p); console.log('E off', JSON.stringify({ loading: s.loading, banner: s.banner })); if (!s.loading || s.banner) f.push('E: guard off did not keep the old behaviour'); await ctx.close(); }
+  { const { ctx, p } = await open('?authguard=0', { mode: 'hang' }); await p.waitForTimeout(12000); const s = await st(p); console.log('E off', JSON.stringify({ loading: s.loading, banner: s.banner })); if (!s.loading || s.banner) f.push('E: guard off did not keep the old behaviour'); await ctx.close(); }
   await b.close(); srv.close(); console.log(f.length ? 'FAIL\n' + f.join('\n') : 'PASS'); process.exit(f.length ? 1 : 0);
 })();

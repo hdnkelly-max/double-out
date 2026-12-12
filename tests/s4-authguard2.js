@@ -54,8 +54,8 @@ window.supabase={createClient:()=>({auth:{
   { const { ctx, p } = await late('?authguard=1&agfast=1'); const t = Date.now(); const ok = await waitFor(p, () => window.__c.pull >= 2, 45000);
     await p.evaluate(() => { const d = JSON.parse(JSON.stringify(save)); d.name = 'AfterHang'; d.matches = 7; d.base = 4; d.sv = 4; delete d.unsent; window.__readRes({ data: { data: d, sv: 4 }, error: null }); }); const rec = await waitFor(p, () => !NET.pullLate && TOPS_S4SAVE.ready(), 15000);
     console.log('5 hung read then recovery', ok, rec, Math.round((Date.now() - t) / 1000) + 's'); if (!ok) f.push('5: no second read after the hung one'); if (!rec) f.push('5: no recovery'); await ctx.close(); }
-  // 6: flag off: no offline state, no unsent from persist on a clean device, no banner (hung auth)
-  { const { ctx, p } = await open('', { mode: 'hang' }); await p.waitForTimeout(8000); const o = await p.evaluate(() => { const u0 = !!save.unsent; persist(); return { off: !!NET.offline, late: !!NET.pullLate, banner: !!document.getElementById('agOff'), unsent: !!save.unsent && !u0, rd: typeof window.agRead }; });
+  // 6: kill switch ?authguard=0 (guard is default ON since r2): no offline state, no unsent from persist on a clean device, no banner (hung auth)
+  { const { ctx, p } = await open('?authguard=0', { mode: 'hang' }); await p.waitForTimeout(8000); const o = await p.evaluate(() => { const u0 = !!save.unsent; persist(); return { off: !!NET.offline, late: !!NET.pullLate, banner: !!document.getElementById('agOff'), unsent: !!save.unsent && !u0, rd: typeof window.agRead }; });
     console.log('6 flag off', JSON.stringify(o)); if (o.off || o.late || o.banner || o.unsent) f.push('6: flag off changed state'); await ctx.close(); }
   // 7: join-from-link with the session arriving late: no page error, boot ends
   { const { ctx, p, errs } = await open('?authguard=1&agfast=1&join=ABCD', { mode: 'hang' }); await p.waitForTimeout(4000); await p.evaluate(() => { window.__mode = 'sessread'; }); await p.waitForTimeout(8000);
