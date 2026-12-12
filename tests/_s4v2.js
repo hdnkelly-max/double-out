@@ -7,11 +7,12 @@ const base = require('./_s4launch.js');
 const U = base.U; U.u7 = '77777777-7777-4777-8777-777777777777'; U.u8 = '88888888-8888-4888-8888-888888888888';
 module.exports = async function harness(dir, tag) {
   const H = await base(dir, tag); const srv = H.srv = {
-    rows: {}, puts: [], conflicts: [], readAs: {}, fail: {}, delay: {}, log: [],
+    rows: {}, puts: [], conflicts: [], readAs: {}, fail: {}, delay: {}, holdWork: {}, log: [],
     row(uid) { return this.rows[uid] || null; },
     // the server does its work when the call arrives; a delay holds the REPLY (a slow or late answer, as on a bad connection)
     async handle(uid, kind, name, a) {
-      const dk = name + (a && a.v ? ':' + a.v : ''); const res = await this.work(uid, kind, name, a); const d = this.delay[dk] || this.delay[name];
+      const dk = name + (a && a.v ? ':' + a.v : ''); if (this.holdWork && this.holdWork[name]) { const hw = this.holdWork[name]; delete this.holdWork[name]; await new Promise(r => setTimeout(r, hw)); }   /* holdWork[name] = ms: the request reaches the server that much later (a write that outlives its client's timeout) */
+      const res = await this.work(uid, kind, name, a); const d = this.delay[dk] || this.delay[name];
       if (d) { delete this.delay[dk]; delete this.delay[name]; await new Promise(r => setTimeout(r, d)); } return res; },
     async work(uid, kind, name, a) {
       this.log.push(kind + ':' + name + ':' + (uid || '-'));

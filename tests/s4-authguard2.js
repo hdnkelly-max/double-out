@@ -15,7 +15,7 @@ window.supabase={createClient:()=>({auth:{
   const MSG = UA => UA;
   const iabUA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/450.0.0]';
   const open = async (qs, { ua, mode = 'hang', seen = false } = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, ...(ua ? { userAgent: ua } : {}) }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(([m, seen]) => { window.__mode = m; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} }, [mode, seen]);
+    await p.addInitScript(([m, seen]) => { window.TOPS_TESTING = true; window.__mode = m; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} }, [mode, seen]);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort()); await p.route(/jsdelivr.*supabase/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB }));
     const t0 = Date.now(); await p.goto(`http://127.0.0.1:${port}/index.html${qs}`, { waitUntil: 'commit', timeout: 120000 }); return { ctx, p, errs, t0 }; };
   const st = p => p.evaluate(() => { const q = id => document.getElementById(id), vis = e => !!(e && !e.hidden && e.getClientRects().length); const ld = q('loading'); return { loading: !!(ld && !ld.classList.contains('gone')), login: vis(q('login')), title: vis(q('title')), banner: !!q('agOff'), status: (q('loginStatus') || {}).textContent, retry: vis(q('btnRetry')), retryTxt: q('btnRetry') && q('btnRetry').textContent, ldIab: !!q('ldIab'), c: window.__c }; });
@@ -46,10 +46,14 @@ window.supabase={createClient:()=>({auth:{
     const m = await p.evaluate(() => ({ name: save.name, login: !document.getElementById('login').hidden, ready: !!TOPS_S4SAVE.ready(), hub: !document.getElementById('hub').hidden }));
     console.log('2 late read mid-match', JSON.stringify(m), 'was', keep); if (m.name !== keep) f.push('2: the save was swapped mid-match'); if (m.login) f.push('2: the login was drawn over the match'); if (m.ready) f.push('2: ready while a match is on');
     // match over: the next retry adopts, the note clears
-    await p.evaluate(() => { window.TOPS_S4BUSY_TEST = 0; }); await waitFor(p, () => window.__c.pull >= 3, 40000);
+    await p.evaluate(() => { window.TOPS_S4BUSY_TEST = null; }); await waitFor(p, () => window.__c.pull >= 3, 40000);
+    // match over but the player is still in the hub: a late read adopts nothing until the title (r9)
+    await p.evaluate(`(() => { const d = ${row(cloud)}; window.__readRes({ data: { data: d, sv: 5 }, error: null }); })()`); await p.waitForTimeout(2500);
+    const hb = await p.evaluate(() => ({ name: save.name, late: !!NET.pullLate })); console.log('4a late read in the hub after the match', JSON.stringify(hb)); if (hb.name === 'CloudHayden') f.push('4a: the cloud save was adopted under a player in the hub'); if (!hb.late) f.push('4a: late state cleared in the hub');
+    await p.evaluate(() => { document.getElementById('hub').hidden = true; document.getElementById('title').hidden = false; }); await waitFor(p, () => window.__c.pull >= 4, 40000);
     await p.evaluate(`(() => { const d = ${row(cloud)}; window.__readRes({ data: { data: d, sv: 5 }, error: null }); })()`); await waitFor(p, () => !NET.pullLate, 15000);
     const z = await p.evaluate(() => ({ name: save.name, late: !!NET.pullLate, note: !!document.getElementById('agOff'), ready: !!TOPS_S4SAVE.ready(), hub: !document.getElementById('hub').hidden, title: !document.getElementById('title').hidden }));
-    console.log('4 retry clears the note', JSON.stringify(z)); if (z.late || z.note) f.push('4: note or late state stuck'); if (!z.ready) f.push('4: not ready'); if (z.name !== 'CloudHayden') f.push('4: cloud career not adopted after the match'); if (z.title) f.push('4: the late read moved a player in the hub to the title'); await ctx.close(); }
+    console.log('4 retry clears the note', JSON.stringify(z)); if (z.late || z.note) f.push('4: note or late state stuck'); if (!z.ready) f.push('4: not ready'); if (z.name !== 'CloudHayden') f.push('4: cloud career not adopted after the match');  await ctx.close(); }
   // 5: a hung read times out (15 s) and the retry recovers when the stub answers the second call
   { const { ctx, p } = await late('?authguard=1&agfast=1'); const t = Date.now(); const ok = await waitFor(p, () => window.__c.pull >= 2, 45000);
     await p.evaluate(() => { const d = JSON.parse(JSON.stringify(save)); d.name = 'AfterHang'; d.matches = 7; d.base = 4; d.sv = 4; delete d.unsent; window.__readRes({ data: { data: d, sv: 4 }, error: null }); }); const rec = await waitFor(p, () => !NET.pullLate && TOPS_S4SAVE.ready(), 15000);

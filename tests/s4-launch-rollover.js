@@ -49,7 +49,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
   const open = async (qs, l3, file) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; allPages.push(p); p.on('pageerror', e => errs.push(e.message + ' @' + String(e.stack || '').split('\n').slice(1, 3).join(' ').slice(0, 200))); p._errs = errs;
     await p.exposeFunction('__pg', asCall); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     await p.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__lsFail && window.__lsFail.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; });
-    await p.addInitScript(l3 => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s4', '0'); if (l3 && !localStorage.getItem('doubleout_s3')) localStorage.setItem('doubleout_s3', l3); } catch (e) {} }, l3 || null);
+    await p.addInitScript(l3 => { window.TOPS_TESTING = true; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s4', '0'); if (l3 && !localStorage.getItem('doubleout_s3')) localStorage.setItem('doubleout_s3', l3); } catch (e) {} }, l3 || null);
     await p.goto('file://' + path.join(dir, file || (qs === '' ? 'index.html' : PAGE)) + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); pages.push(ctx); return p; };
   // the page's Supabase client -> Postgres as NET.user (failures injectable: window.__fail[name] = n)
   const fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__calls = [];

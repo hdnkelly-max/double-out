@@ -46,7 +46,9 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
   const lsKeys = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre)).sort(); } catch (e) { return []; } };
-  const busy = () => (window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : typeof S !== 'undefined' && S && !S.done);   // a match is on (tests set TOPS_S4BUSY_TEST)
+  const busy = () => (window.TOPS_TESTING === true && window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : (typeof S !== 'undefined' && S && !S.done) || lateAway());   // a match is on (the test hook only answers on a page a test marked with TOPS_TESTING)
+  // the auth guard (NET.pullLate): a read that came late never swaps the save while the player is anywhere but the title or the login (creator, lesson, lobby, shop, skills, result, perk, hub, a match): adoption waits for the title
+  const lateAway = () => { try { return !!(NET.pullLate && NET.playerOn && NET.playerOn()); } catch (e) { return false; } };
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
   // a version we trust: a whole number >= 0 (a number or a digit string). Anything else (missing, NaN, 'abc', -1, 1.5, '') is not a version.
@@ -310,7 +312,7 @@
       if (!st.ready || !NET.user || st.stopped) return; if (st.inflight) { setTimeout(pull, 300); return; }
       const uid = st.uid, gen = st.gen, base0 = num(save.base), was = sig(save), wasBehind = !!st.behind; st.pulling = true;
       try {
-        let data; try { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) return; data = r.data; } catch (e) { return; }
+        let data; try { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) return; data = r.data; } catch (e) { return; }
         if (gen !== st.gen || uid !== st.uid || NET.user.id !== uid) return;
         if (!data) { if (svOf(save.base) != null && hasCareer(save)) enterBehind('missing', null, gen, 'pull'); return; }   // [save-v3] a row this device confirmed is gone: could be a restore or a bad read, never recreated from here
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
@@ -373,7 +375,7 @@
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; if (NET.pullLate) return; /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if (NET.pullLate && why !== 'keep' && why !== 'switch') return;   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -386,6 +388,7 @@
       const bootStale = () => g != null && NET.bootGen !== g; if (bootStale() || gen !== st.gen) return;
       if (st.inflight) { try { await st.inflight; } catch (e) {} }
       if (gen !== st.gen) return;
+      if (NET.pullLate && L.who() !== user.id && lateAway()) { st.why = 'busy'; st.retryT = setTimeout(() => { if (gen === st.gen) netSignedIn(user); }, 5000); return; }   // a late sign-in never swaps the save slot under a player who is in the creator, a lobby or a match: it waits for the title
       if (!switchSlot(user.id)) { showFail('switch'); ev('s4_switch_blocked', {}); return; }
       st.uid = user.id; NET.user = user; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
       try { const el = document.getElementById('login'); if (el) el.hidden = true; } catch (e) {}
@@ -435,7 +438,7 @@
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         const snap = clone(save), mark = st.edits, b1 = backupBehind(uid, snap), b2 = row && row.data ? backupBehind(uid, clone(row.data)) : 'dup';
         if (b1 === 'failed' || b2 === 'failed') { ev('s4_keep_local', { ok: false, why: 'backup', b1, b2 }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
         if (!row) { ev('s4_keep_local', { ok: false, why: 'missing' }); say('Cloud save still missing', 'Your career is kept and backed up on this phone. The cloud copy needs a restore.'); return { ok: false, why: 'missing' }; }
@@ -462,7 +465,7 @@
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle(); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         if (!row || !row.data || svOf(row.sv) == null) { ev('s4_use_cloud', { ok: false, why: 'no usable row' }); say('Nothing was replaced', 'There is no readable cloud copy to use.'); return { ok: false, why: 'no row' }; }
         const snap = clone(save), c0 = sig(JSON.parse(JSON.stringify(snap))), b1 = backupBehind(uid, snap), b2 = backupBehind(uid, clone(row.data));
         const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup

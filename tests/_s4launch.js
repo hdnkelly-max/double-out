@@ -63,7 +63,7 @@ module.exports = async function harness(dir, tag) {
     if (pg) await p.exposeFunction('__pg', H.as);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     await p.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__lsFail && window.__lsFail.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; });
-    await p.addInitScript(init => { try { localStorage.setItem('tops_s3_welcome', '1'); for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch (e) {} }, init || {});
+    await p.addInitScript(init => { window.TOPS_TESTING = true; try { localStorage.setItem('tops_s3_welcome', '1'); for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch (e) {} }, init || {});
     await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 });
     await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); return p; };
   H.goto = async (p, page, qs) => { await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TOPS_LAUNCH !== undefined, null, { timeout: 180000 }); await p.waitForTimeout(800); };
