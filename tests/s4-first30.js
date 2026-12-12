@@ -29,8 +29,9 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   };
   const state = p => p.evaluate(() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none'; const t = document.getElementById('title'), hub = document.getElementById('hub'), app = document.getElementById('rbApp'); return { end: window.TOPS_BOOTEND || 0, gb: window.TOPS_GBOOT === true, used: window.TOPS_GBOOT_USED || null, gms: window.TOPS_GBOOT_MS || 0, login: v(document.getElementById('login')), title: v(t), hub: v(hub), app: !!app && !app.hidden, authSeen: typeof save !== 'undefined' && !!save.authSeen, fi: window.TOPS_FASTINTRO === true, sc: !!document.getElementById('signChoice'), tlIn: v(document.getElementById('tlIn')) }; });
   const booted = (p, ms) => p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: ms || 60000 }).catch(() => {});
+  const PART = process.env.F30_PART || 'a';   /* 'a' (default): boot, returning-player and timing checks; 'd' (tests/s4-first30-d.js): the review, gate and launch cases. Split to fit CI's 10-minute test limit. */
   const ONLY = process.env.ONLY || '';   /* ONLY=b runs the timing part alone */
-  if (ONLY !== 'b') {
+  if (ONLY !== 'b' && PART === 'a') {
   // ---- flag off: the login splash shows, nothing new runs
   { const { p, ctx } = await open('?gboot=0&fastintro=0', { mode: 'mock' }); await booted(p); await p.waitForTimeout(600); const s = out.off = await state(p);
     ok(!s.gb && !s.fi && !s.used, 'kill switches: ?gboot=0&fastintro=0 turn both off', s); ok(s.login && !s.title, 'kill switch: login splash shows on a first open with no session', s); ok(!s.authSeen, 'off: authSeen not set behind the player', s); await p.reload({ waitUntil: 'commit' }); await booted(p); await p.waitForTimeout(600); const s2 = await state(p); ok(!s2.gb && !s2.fi && s2.login, 'kill switch is sticky for the tab (reload without the param stays off)', s2); ok(!p._pe.length, 'off: page errors', p._pe.slice(0, 2)); await ctx.close(); }
@@ -61,7 +62,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   }
 
   // ---- C: a returning player boots identically with the flags on (default) and off (?gboot=0&fastintro=0)
-  if (ONLY !== 'b') {
+  if (ONLY !== 'b' && PART === 'a') {
     const seq = async (qs, prog, authSeen) => {
       const { p, ctx } = await open(qs, { mode: 'mock' });
       await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 }); await booted(p); await p.waitForTimeout(500);   /* let the page's own first boot finish (it may set authSeen) before seeding */
@@ -79,7 +80,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   }
 
   // ---- D: review cases (P2-1, P3-3, P3-4 and the missing edge cases)
-  if (ONLY !== 'b') {
+  if (ONLY !== 'b' && PART === 'd') {
     const seeded = async (qs, patch, o = {}, ss = {}) => {
       const { p, ctx } = await open(qs, o); await p.waitForFunction(() => typeof save !== 'undefined' && typeof persist === 'function', null, { timeout: 120000 }); await booted(p); await p.waitForTimeout(500);
       await p.evaluate(([f, ss]) => { (new Function('save', f))(save); persist(); for (const k in ss) sessionStorage.setItem(k, JSON.stringify(ss[k])); }, ['' + patch, ss]);
@@ -165,6 +166,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       p._mode = 'mock'; const rt = await p.evaluate(() => { const b = document.getElementById('btnRetry'); if (!b || b.hidden) return false; b.click(); return true; }); ok(rt, 'hang: the Retry button is there', rt);
       for (let i = 0; i < 60; i++) { await p.waitForTimeout(500); const z = await state(p); if (z.title || z.hub) break; } const z = await state(p); ok(z.title || z.hub || z.used, 'hang then Retry: the player gets a title, not a dead screen', z); await ctx.close(); }
   }
+  if (PART === 'd') { ok(sbHits === 0, 'no request reached supabase.co', sbHits); console.log(JSON.stringify(out)); await b.close(); srv.close(); if (fail.length) { console.log('FAIL\n- ' + fail.join('\n- ')); process.exit(1); } console.log('PASS s4-first30-d'); return; }
   console.log('boot checks done', fail.length ? fail : 'ok');
   // ---- B: match 1 timings (flag on), match 2 normal, flag off normal
   const timing = async (qs, totThrows, hold) => { for (let k = 0; ; k++) { try { return await timing1(qs, totThrows, hold); } catch (e) { if (k >= 4) throw e; try { await b.close(); } catch (_) {} b = await launch(); console.log('retry after', String(e.message).split('\n')[0]); } } };
