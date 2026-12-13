@@ -13,16 +13,16 @@
 }
 body.hubsettle #rbApp button.lf-pts.hs-moved{display:none}
 body.hubsettle #rbApp .s4hh-tn .hd{margin-bottom:8px}
-body.hubsettle #rbApp .hs-stk{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.hubsettle #rbApp .hs-stk{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 body.hubsettle #rbApp .hs-stk li{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:var(--tk-r,8px);background:var(--tk-raised,#24262B);border:1px solid var(--tk-divider,#34363C)}
-body.hubsettle #rbApp .hs-stk small{font:600 12px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-sub,#B9B4AA)}
-body.hubsettle #rbApp .hs-stk b{font:400 22px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);letter-spacing:.03em;color:var(--tk-text,#F1ECE2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hubsettle #rbApp .hs-stk small{font:600 12px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-sub,#B9B4AA);overflow-wrap:anywhere}
+body.hubsettle #rbApp .hs-stk b{font:400 22px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);letter-spacing:.03em;color:var(--tk-text,#F1ECE2);overflow-wrap:anywhere}
 body.hubsettle #rbApp .hs-stk li:first-child b{color:var(--tk-green,#47B881)}
 body.hubsettle #rbApp .hs-prep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-body.hubsettle #rbApp .hs-prep .hs-chip,body.hubsettle #rbApp .hs-prep .s4hh-ch{flex:1 1 0;min-width:0;min-height:var(--tk-tap,44px);margin:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--tk-r,8px);border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);font:700 14px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}
+body.hubsettle #rbApp .hs-prep .hs-chip,body.hubsettle #rbApp .hs-prep .s4hh-ch{flex:1 1 128px;min-width:0;min-height:var(--tk-tap,44px);margin:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--tk-r,8px);border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);font:700 14px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:normal}
 body.hubsettle #rbApp .hs-prep .hs-chip.pts{flex-basis:100%;border-color:var(--tk-green,#47B881)}
 body.hubsettle #rbApp .hs-prep .hs-chip.pts b{font:400 22px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);color:var(--tk-green,#47B881)}
-body.hubsettle #rbApp .hs-prep .hs-chip span{overflow:hidden;text-overflow:ellipsis}
+body.hubsettle #rbApp .hs-prep .hs-chip span{overflow-wrap:anywhere;text-align:center}
 @media (max-height:700px){
   body.hubsettle #rbApp .hs-stk{margin-bottom:8px}
   body.hubsettle #rbApp .hs-stk li{padding:4px 8px}

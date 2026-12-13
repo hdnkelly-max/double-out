@@ -8,6 +8,8 @@
 //  D  a finished night through the real game path (book, careerAfterMatch, the rb result screen): the block's lines equal the history row, the bank before equals a
 //     bank captured before booking, the change equals bank now minus before and the sum of the lines; a first-round loss, a night with debt, a night still running.
 //  E  reward queue: the block makes no overlay or notice and waits for the prize count-up (s4cash) before it shows.
+//  F  the count-up is interrupted (tap, redraw, leave, Continue): block shows or hides cleanly, Continue always works, the 4.5 s fallback releases it alone.
+//  G  hub at 360x640 and 360x560 with normal and enlarged text: Play reachable above the tab bar, room kept, no sideways scroll. D5 uses a real sponsor contract.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), stills = process.argv[3] ? path.resolve(process.argv[3]) : null; if (stills) fs.mkdirSync(stills, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css' };
@@ -58,8 +60,9 @@ const quiet = async () => { if (process.env.CI) return; for (let i = 0; i < 30; 
     return { rows, before: +bk.dataset.before, bank: +bk.dataset.bank, change: +bk.dataset.change, bankTxt: bk.querySelector('.hs-a').textContent, wait: s.classList.contains('hs-wait'), fixed: [...s.querySelectorAll('*')].some(e => getComputedStyle(e).position === 'fixed'), cash: (document.getElementById('rbRCash') || {}).textContent, sw: document.documentElement.scrollWidth, iw: innerWidth }; });
 
   // ---------------- A: kill switch ----------------
+  const ONLY = process.env.HS_ONLY || '';   // HS_ONLY=G runs only the small-phone hub checks (for quick local re-runs; CI runs everything)
   await quiet();
-  { const { ctx, p } = await boot('?hubsettle=0', 390, 844); await home(p);
+  if (!ONLY) { const { ctx, p } = await boot('?hubsettle=0', 390, 844); await home(p);
     const a = await p.evaluate(() => ({ cls: document.body.classList.contains('hubsettle'), api: window.TOPS_HUBSETTLE && TOPS_HUBSETTLE.on, wrapped: !!TOPS_CIRCUIT.result._hs, stk: !!document.querySelector('.hs-stk,.hs-prep'), ev: (document.querySelector('.s4hh-tn') || {}).dataset && !!document.querySelector('.s4hh-tn').dataset.hs,
       order: ['.s4hh-room', '.s4hh-strip', '.s4hh-tn'].map(s => { const e = document.querySelector('#rbApp ' + s); return e ? getComputedStyle(e).order : null; }) }));
     out.A = a; ok(!a.cls && !a.api && !a.wrapped && !a.stk && !a.ev, 'A flag off installed something ' + JSON.stringify(a)); ok(a.order.join() === '0,0,0', 'A flag off: flex order untouched ' + a.order);
@@ -69,7 +72,7 @@ const quiet = async () => { if (process.env.CI) return; for (let i = 0; i < 30; 
     ok(!p._pe.filter(x => !/situational|effNerves|requireTick|press/.test(x)).length, 'A page errors ' + p._pe.slice(0, 2)); await ctx.close(); }
 
   // ---------------- B + C: hub, on ----------------
-  for (const [W, H] of [[390, 844], [360, 640]]) {
+  for (const [W, H] of ONLY ? [] : [[390, 844], [360, 640]]) {
     await quiet(); const { ctx, p } = await boot('', W, H); const tag = W + 'x' + H + ' '; await home(p);
     const s = await p.evaluate(() => { const tn = document.querySelector('#rbApp .s4hh-tn'), v = TOPS_S3.view(), e = v.calendar.find(x => x.id === tn.dataset.ev), fx = TOPS_S4FEED.fixtures(career()), f = fx.board.find(x => x.id === tn.dataset.ev);
       return { cls: document.body.classList.contains('hubsettle'), wrapped: !!TOPS_CIRCUIT.result._hs, ev: tn.dataset.ev, cells: [...tn.querySelectorAll('.hs-stk li')].map(li => [li.querySelector('small').textContent, li.querySelector('b').textContent]),
@@ -100,7 +103,7 @@ const quiet = async () => { if (process.env.CI) return; for (let i = 0; i < 30; 
   }
 
   // ---------------- D + E: the settlement on the real result screen ----------------
-  for (const [W, H] of [[390, 844], [360, 640]]) {
+  for (const [W, H] of ONLY ? [] : [[390, 844], [360, 640]]) {
     await quiet(); const { ctx, p } = await boot('', W, H); const tag = W + 'x' + H + ' ';
     // a won Pub night
     let r = await night(p, { win: true }), m; ok(!r.err && r.done && r.hist, tag + 'win night ran ' + JSON.stringify(r)); await showResult(p); m = await block(p); out['D1_' + W] = { r, m };
@@ -134,21 +137,49 @@ const quiet = async () => { if (process.env.CI) return; for (let i = 0; i < 30; 
       // a night with a debt: half the prize goes to it
       await fresh(); await p.waitForTimeout(800); r = await night(p, { win: true, debt: 40 }); await showResult(p); m = await block(p); out.D3 = { r, m }; const db = m && m.rows.find(x => x.k === 'debt');
       ok(r.done && m && db && db.amt === -(r.debt0 - r.debt) && m.change === r.bank - r.before && m.before === r.before && m.rows.reduce((s, x) => s + x.amt, 0) === m.change, tag + 'D3 debt night lines ' + JSON.stringify({ r, m })); await shot(p, 'on-result-debt-390x844');
-      // sponsor pay: with a sponsor signed, the bank movement after the result call (this match) and after an earlier round (kept per event) are the Sponsor line.
-      // The pay itself is simulated here (the sponsor module's contract maths is its own test); what is checked is that the screen attributes and adds up.
+      // sponsor pay, REAL contract: a signed goldenfry contract made by the sponsor module's own newContract is put in the save (the signing sheet itself is not driven: sign() is internal),
+      // and the game's own tops:s3 listener (s4spons feed) pays it after every match. Nothing is added to the bank by hand. The Sponsor line must equal the contract's own earned total.
       await fresh(); await p.waitForTimeout(800);
-      r = await p.evaluate(async () => { try { save.sp = { v: 1, id: 'goldenfry', c: null, misses: 0, boost: 1, beats: 0, offers: null, got: {}, hist: [], mt: 0, offerMt: -99, bw: 0 };
+      r = await p.evaluate(async () => { try { const SP = TOPS_SPONSORS; save.sp = { v: 1, id: 'goldenfry', c: SP.RULES.newContract(SP.BY.goldenfry, 0, 1, false), misses: 0, boost: 1, beats: 0, offers: null, got: {}, hist: [], mt: 0, offerMt: -99, bw: 0 };
         const c0 = career(); c0.bank = 500; c0.circuit.bank = 500; const before = c0.bank, bk = TOPS_S3.book('kauri_cup'); if (!bk.ok) return { err: bk.why }; try { beginMatch(); } catch (e) {}
         const mk = (legs, nm) => ({ name: nm, disp: nm, legs, pts: 1500, darts: 90, coAtt: 4, coHit: 2, hf: 60, t180: 0, bestVisit: 100, look: save.look });
-        const rnd = () => { S = { practice: false, won: true, p: [mk(2, 'Hayden'), mk(0, 'Pete')], earned: 0, s3: { id: 'kauri_cup', round: career().circuit.live.rounds[career().circuit.live.round] } }; careerAfterMatch(); };
-        rnd(); career().bank += 7; await new Promise(r => setTimeout(r, 120));   /* sponsor pay after round one, measured in the timer */
-        let n = 0; while (career().circuit.live && n++ < 8) { if (career().circuit.live.round === career().circuit.live.rounds.length - 1) { rnd(); career().bank += 11; break; } rnd(); }
-        const k = career().circuit, h = k.history[k.history.length - 1]; return { before, bank: career().bank, done: !k.live, prize: h && h.prize, cost: h && h.cost }; } catch (e) { return { err: String(e && e.stack || e) }; } });
+        const rnd = async () => { S = { practice: false, won: true, p: [mk(2, 'Hayden'), mk(0, 'Pete')], earned: 0, s3: { id: 'kauri_cup', round: career().circuit.live.rounds[career().circuit.live.round] } }; careerAfterMatch(); await new Promise(r => setTimeout(r, 150)); };
+        let n = 0; while (career().circuit.live && n++ < 8) await rnd();
+        const k = career().circuit, h = k.history[k.history.length - 1]; return { before, bank: career().bank, done: !k.live, prize: h && h.prize, cost: h && h.cost, earned: save.sp && save.sp.c ? save.sp.c.earned : -1, matches: save.sp && save.sp.c ? save.sp.c.m : -1 }; } catch (e) { return { err: String(e && e.stack || e) }; } });
       await showResult(p); m = await block(p); out.D5 = { r, m }; const sp5 = m && m.rows.find(x => x.k === 'sponsor');
-      ok(r.done && m && sp5 && sp5.amt === 18 && m.before === r.before && m.change === r.bank - r.before && m.rows.reduce((s, x) => s + x.amt, 0) === m.change, tag + 'D5 sponsor line is 7 (earlier round) + 11 (this match) ' + JSON.stringify({ r, m })); await shot(p, 'on-result-sponsor-390x844');
+      ok(r.done && r.earned > 0 && m && sp5 && sp5.amt === r.earned && m.before === r.before && m.change === r.bank - r.before && m.rows.reduce((s, x) => s + x.amt, 0) === m.change, tag + 'D5 the Sponsor line ' + (sp5 && sp5.amt) + ' must equal the real contract earned ' + r.earned + ' ' + JSON.stringify({ r, m }));
+      ok(m && m.rows.filter(x => x.k === 'other').every(x => x.amt >= 0), tag + 'D5 any Other change is shown by name, never negative here ' + JSON.stringify(m && m.rows)); await shot(p, 'on-result-sponsor-390x844');
+      await p.evaluate(() => { save.sp = null; });
       // an event still running (round one won): nothing is settled yet
       await fresh(); await p.waitForTimeout(800); r = await night(p, { id: 'kauri_cup', bank: 500, win: true, rounds: 1 }); await showResult(p); m = await block(p); out.D4 = { r, m }; ok(!r.done && !m, tag + 'D4 a night still running has no money block ' + JSON.stringify({ done: r.done, m: !!m }));
+      // F: the prize count-up is interrupted. The count-up never finishes here (s4cash:done is never sent), so only the 4.5 s fallback can release the block.
+      const hs = () => p.evaluate(() => { const s = document.querySelector('.hs-set'); return s ? { wait: s.classList.contains('hs-wait'), vis: getComputedStyle(s).visibility } : null; });
+      const go = () => p.evaluate(() => { const g = document.getElementById('rbRGo'); if (!g) return null; const r = g.getBoundingClientRect(); return { w: r.width, h: r.height, dis: !!g.disabled }; });
+      await fresh(); await p.waitForTimeout(800); await p.evaluate(() => { TOPS_S4CASH.active = () => true; });
+      await night(p, { win: true }); await showResult(p);
+      const f1 = await hs(), g1 = await go(); await p.evaluate(() => { document.querySelector('#rbRCash').click(); document.querySelector('#rbMain .rb-scr').appendChild(document.createElement('i')); }); await p.waitForTimeout(500);   // tap the prize, redraw
+      const f2 = await hs(), g2 = await go(); ok(f1 && f1.wait && g1 && g1.h >= 40 && !g1.dis && f2 && f2.wait && g2 && !g2.dis, tag + 'F held while counting; Continue present and enabled throughout ' + JSON.stringify({ f1, g1, f2, g2 }));
+      await p.waitForTimeout(4600); const f3 = await hs(); ok(f3 && !f3.wait && f3.vis === 'visible', tag + 'F the 4.5 s fallback released the block with no count-up done ' + JSON.stringify(f3));
+      // Continue works while held
+      await fresh(); await p.waitForTimeout(800); await night(p, { win: true }); await showResult(p); const f5 = await hs();
+      const cont = await p.evaluate(async () => { const g = document.getElementById('rbRGo'); if (!g) return { err: 'no continue' }; const was = document.querySelector('#rbApp.rb-resmode') ? 1 : 0; g.click(); await new Promise(r => setTimeout(r, 900)); return { was, still: document.querySelector('#rbApp.rb-resmode') ? 1 : 0 }; });
+      ok(f5 && f5.wait && cont.was === 1 && cont.still === 0, tag + 'F Continue left the result screen while the block was held ' + JSON.stringify({ f5, cont }));
+      await p.waitForTimeout(4800); const after = await p.evaluate(() => ({ blocks: document.querySelectorAll('.hs-set').length, waits: document.querySelectorAll('.hs-wait').length, hub: !!document.querySelector('#rbApp .s4hh') })); ok(after.waits === 0, tag + 'F after leaving while held and the 4.5 s timer firing, no block is left waiting ' + JSON.stringify(after)); const leftP = p._pe.filter(x => !/situational|effNerves|requireTick|press/.test(x)); ok(!leftP.length, tag + 'F no page error from leaving while held ' + leftP.slice(0, 2));
+      await p.evaluate(() => { TOPS_S4CASH.active = window.__realActive || TOPS_S4CASH.active; });
+      out.F = { f1, f2, f3, after, cont };
     }
+    ok(!p._pe.filter(x => !/situational|effNerves|requireTick|press/.test(x)).length, tag + 'page errors ' + p._pe.slice(0, 2)); await ctx.close();
+  }
+  // ---------------- G: hub at 360x640 and at 360x560 (iOS Safari with its bars up: the visible height is about 560), normal and enlarged text ----------------
+  for (const [W, H, z] of [[360, 640, 1], [360, 560, 1], [360, 640, 1.3], [360, 560, 1.3]]) {
+    await quiet(); const { ctx, p } = await boot('', W, H); const tag = W + 'x' + H + ' text' + z + ' '; await home(p);
+    if (z !== 1) { await p.addStyleTag({ content: '#rbApp .s4hh *{zoom:' + z + '}' }); await p.waitForTimeout(600); }   // enlarged text: iOS Dynamic Type and browser text zoom both raise sizes, approximated by zooming the hub
+    const room = await R(p, '#rbApp .s4hh-room'), tn = await R(p, '#rbApp .s4hh-tn'), go = await R(p, '#rbApp .s4hh-go'), nav = await R(p, '#rbTabs'); const sw = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth, !!document.querySelector('#rbApp .s4hh')]);
+    const reach = await p.evaluate(() => { const g = document.querySelector('#rbApp .s4hh-go'); g.scrollIntoView({ block: 'center' }); const r = g.getBoundingClientRect(), n = document.getElementById('rbTabs').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height, navTop: n.top }; });
+    out['G' + W + 'x' + H + 'z' + z] = { room, go, reach }; await shot(p, 'on-hub-' + W + 'x' + H + '-text' + z);
+    const clipped = await p.evaluate(() => [...document.querySelectorAll('#rbApp .hs-stk b, #rbApp .hs-stk small, #rbApp .hs-prep .hs-chip, #rbApp .hs-prep .hs-chip span, #rbApp .hs-prep .s4hh-ch, #rbApp .s4hh-go')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim())); ok(!clipped.length, tag + 'no stake value, chip or Play label is clipped ' + JSON.stringify(clipped));
+    ok(sw[0] <= sw[1], tag + 'sideways scroll ' + sw); ok(reach.top >= 0 && reach.bottom <= reach.navTop + 1, tag + 'Play can be scrolled fully above the tab bar ' + JSON.stringify(reach));
+    ok(room.h >= (z === 1 ? 150 : 100) || H < 600 && room.h >= 80, tag + 'room height ' + room.h);
     ok(!p._pe.filter(x => !/situational|effNerves|requireTick|press/.test(x)).length, tag + 'page errors ' + p._pe.slice(0, 2)); await ctx.close();
   }
   await b.close(); srv.close();

@@ -35,39 +35,64 @@
     const rec = o.rec || {}, prize = rec.prize | 0, ret = rec.ret | 0;
     const entry = o.recovery ? 0 : (rec.cost | 0);
     const repaid = Math.max(0, (o.debtPre | 0) - (o.debtPost | 0));
-    const prior = Math.max(0, o.sponsorPrior | 0), sponsor = Math.max(0, o.sponsor | 0) + prior;   /* the sponsor line is the whole night: earlier matches (kept per event) plus this one */
-    const before = (o.bankPre | 0) + entry - prior;   /* the bank before booking: entry went out, earlier sponsor pay came in after it */
-    const bank = o.bankNow | 0, change = bank - before;
-    const lines = (-entry) + prize - repaid + ret + sponsor, other = change - lines;
+    const prior = Math.max(0, o.sponsorPrior | 0), sponsor = Math.max(0, o.sponsor | 0) + prior;   /* the sponsor line is the whole night: earlier matches (kept per booking) plus this one */
+    const exact = o.bank0 != null && isFinite(o.bank0);
+    const before = exact ? (o.bank0 | 0) : (o.bankPre | 0) + entry - prior;   /* exact: the bank read at booking. Without it (a recovery entry, a booking made before this page): worked back from the bank at the result call, so it is labelled an estimate */
+    const bank = o.bankNow | 0, change = bank - before, grant = Math.max(0, o.grant | 0);
+    const lines = (-entry) + prize - repaid + ret + sponsor + grant, other = change - lines;   /* other = anything the game moved that is not itemised here (a shop buy between rounds, a level cash reward): shown as it is, never hidden */
     const rows = [];
     if (entry > 0) rows.push({ k: 'entry', amt: -entry });
     if (prize > 0) rows.push({ k: 'prize', amt: prize, pace: rec.pace | 0, fin: rec.fin, level: rec.level | 0 });
     if (ret > 0) rows.push({ k: 'retainer', amt: ret, by: rec.retBy || '' });
     if (sponsor > 0) rows.push({ k: 'sponsor', amt: sponsor });
+    if (grant > 0) rows.push({ k: 'promo', amt: grant });
     if (repaid > 0) rows.push({ k: 'debt', amt: -repaid });
-    if (other) rows.push({ k: 'other', amt: other, promo: !!o.up });
-    return { rows, before, bank, change, sum: rows.reduce((s, r) => s + r.amt, 0), entry, prize, ret, repaid, sponsor, other };
+    if (other) rows.push({ k: 'other', amt: other });
+    return { rows, before, bank, change, exact, sum: rows.reduce((s, r) => s + r.amt, 0), entry, prize, ret, repaid, sponsor, grant, other };
   }
 
-  /* ---------- the night's sponsor pay for earlier matches, kept per event in our own key (a page reload sits between matches) ---------- */
-  const rdNight = () => { try { return JSON.parse(root.localStorage.getItem(NIGHT) || 'null'); } catch (e) { return null; } };
-  const nightGet = key => { const n = rdNight(); return n && n.key === key ? n.sp | 0 : 0; };
-  const nightAdd = (key, d) => { try { const n = rdNight(), cur = n && n.key === key ? n.sp | 0 : 0; root.localStorage.setItem(NIGHT, JSON.stringify({ key, sp: cur + (d | 0) })); } catch (e) {} };
+  /* ---------- per-booking notes in our own key (never the save): the bank at booking and sponsor pay from earlier matches (a page reload sits between matches).
+     Namespaced by owner (guest or account uid, and the save slot) and booking (event id + week); a new booking overwrites; a finished one is dropped;
+     at most MAXB are kept and anything older than MAXAGE goes. Every storage call is wrapped: a throwing localStorage costs the note, never the game. */
+  const MAXB = 6, MAXAGE = 14 * 864e5;
+  const store = () => (API.localStorage || root.localStorage);
+  const ownerNow = () => { try { if (typeof NET !== 'undefined' && NET && NET.user && NET.user.id) return 'u:' + NET.user.id + '/' + slotNow(); } catch (e) {} return 'guest/' + slotNow(); };
+  const slotNow = () => { try { return (typeof save !== 'undefined' && save && save.slot) || 'career'; } catch (e) { return 'career'; } };
+  const bkey = (c, lv) => (API.owner ? API.owner() : ownerNow()) + '|' + lv.id + '|' + (c.week | 0);
+  const rdAll = () => { try { const o = JSON.parse(store().getItem(NIGHT) || 'null'); return o && o.v === 2 && o.b && typeof o.b === 'object' ? o : { v: 2, b: {} }; } catch (e) { return { v: 2, b: {} }; } };
+  const wrAll = o => { try { const now = Date.now(); let ks = Object.keys(o.b).filter(k => !(o.b[k] && now - o.b[k].t < MAXAGE)); ks.forEach(k => delete o.b[k]);
+      ks = Object.keys(o.b).sort((x, y) => o.b[y].t - o.b[x].t); ks.slice(MAXB).forEach(k => delete o.b[k]); store().setItem(NIGHT, JSON.stringify(o)); } catch (e) {} };
+  const bookGet = k => { try { return rdAll().b[k] || null; } catch (e) { return null; } };
+  const bookSet = (k, rec) => { try { const o = rdAll(); o.b[k] = Object.assign({ t: Date.now(), bank0: null, sp: 0 }, rec); wrAll(o); } catch (e) {} };
+  const bookAddSp = (k, d) => { try { const o = rdAll(), r = o.b[k]; if (!r) return; r.sp = (r.sp | 0) + (d | 0); wrAll(o); } catch (e) {} };
+  const bookDrop = k => { try { const o = rdAll(); if (o.b[k]) { delete o.b[k]; wrAll(o); } } catch (e) {} };
+  const nightGet = k => { const r = bookGet(k); return r ? r.sp | 0 : 0; };
 
   /* ---------- raw: the figures only the result call can see (bank and debt before and after it), kept in memory for the screen ---------- */
-  const RAW = { last: null };
+  const RAW = { last: null, n: 0 };
+  const fault = w => { try { if (API._fault) API._fault(w); } catch (e) { throw e; } };   /* test seam: lets a test make the capture step throw */
   const spSigned = () => { try { return typeof save !== 'undefined' && !!(save && save.sp && save.sp.id); } catch (e) { return false; } };   /* sponsor pay can only exist while a sponsor is signed */
+  /* Both wrappers call the engine function exactly once, outside every try, with the same this and arguments, and return its value untouched; an exception from it
+     passes straight through. Everything of ours runs before or after in its own try/catch and can only lose the note. */
   function wrap(E) {
-    if (!E || typeof E.result !== 'function' || E.result._hs) return false;
-    const orig = E.result;
+    if (!E || typeof E.result !== 'function' || E.__hs) return false;
+    E.__hs = true;
+    const orig = E.result, ob = typeof E.book === 'function' ? E.book : null;
     const w = function (c, won) {
-      let pre = null; try { const lv = c && c.live; pre = c && lv ? { key: lv.id + '|' + (c.week | 0) + '|' + (lv.rot || 0), bank: c.bank | 0, debt: c.debt | 0, recovery: !!lv.recovery, prior: 0 } : null; if (pre) pre.prior = nightGet(pre.key); } catch (e) { pre = null; }
+      let pre = null; try { fault('capture'); const lv = c && c.live; if (c && lv) { const key = bkey(c, lv), nb = bookGet(key); pre = { key, bank: c.bank | 0, debt: c.debt | 0, recovery: !!lv.recovery, bank0: nb ? nb.bank0 : null, prior: nb ? nb.sp | 0 : 0 }; } } catch (e) { pre = null; }
       const r = orig.apply(this, arguments);
-      try { if (pre && r) { const rec = r.done ? (c.history || [])[(c.history || []).length - 1] : null;
-          if (r.done && rec) RAW.last = { key: pre.key, id: rec.id, week: rec.week, bankPre: pre.bank, debtPre: pre.debt, debtPost: c.debt | 0, bankPost: c.bank | 0, recovery: pre.recovery, prior: pre.prior, up: !!r.up, grant: r.up ? r.up.grant | 0 : 0, rec: Object.assign({}, rec) };
-          else if (!r.done) { const post = c.bank | 0, key = pre.key; setTimeout(() => { try { const k = root.career && career(); const d = k && spSigned() ? (k.bank | 0) - post : 0; if (d > 0) nightAdd(key, d); } catch (e) {} }, 0); } } } catch (e) {}
+      try { fault('after'); if (pre && r) { const h = c.history || [], rec = r.done ? h[h.length - 1] : null;
+          if (r.done && rec) { RAW.n++; RAW.last = { n: RAW.n, key: pre.key, id: rec.id, week: rec.week, bankPre: pre.bank, debtPre: pre.debt, debtPost: c.debt | 0, bankPost: c.bank | 0, recovery: pre.recovery, bank0: pre.bank0, prior: pre.prior, up: !!r.up, grant: r.up ? r.up.grant | 0 : 0, rec: Object.assign({}, rec) }; bookDrop(pre.key); }
+          else if (!r.done) { const post = c.bank | 0, key = pre.key; setTimeout(() => { try { const k = root.career && career(); const d = k && spSigned() ? (k.bank | 0) - post : 0; if (d > 0) bookAddSp(key, d); } catch (e) {} }, 0); } } } catch (e) {}
       return r; };
-    Object.keys(orig).forEach(k => { try { w[k] = orig[k]; } catch (e) {} }); w._hs = 1; E.result = w; return true; }
+    Object.keys(orig).forEach(k => { try { w[k] = orig[k]; } catch (e) {} }); w._hs = 1; E.result = w;
+    if (ob) { const wb = function (c, id) {
+        let b0 = null; try { fault('book'); b0 = c ? c.bank | 0 : null; } catch (e) { b0 = null; }
+        const r = ob.apply(this, arguments);
+        try { if (r && r.ok && b0 != null && c && c.live) bookSet(bkey(c, c.live), { bank0: b0, sp: 0 }); } catch (e) {}
+        return r; };
+      Object.keys(ob).forEach(k => { try { wb[k] = ob[k]; } catch (e) {} }); wb._hs = 1; E.book = wb; }
+    return true; }
 
   /* ---------- the result screen block ---------- */
   const I = {
@@ -80,31 +105,31 @@
   };
   const brandOf = id => { try { const s = root.TOPS_SPONSORS && TOPS_SPONSORS.BY && TOPS_SPONSORS.BY[id]; return s ? s.brand : ''; } catch (e) { return ''; } };
   const finName = f => { try { return (root.TOPS_CIRCUIT && TOPS_CIRCUIT.FIN_NAME && TOPS_CIRCUIT.FIN_NAME[f]) || ''; } catch (e) { return ''; } };
-  const LAB = { entry: 'Entry fee', prize: 'Prize', retainer: 'Sponsor retainer', sponsor: 'Sponsor pay', debt: 'Debt repaid', other: 'Bonus' };
+  const LAB = { entry: 'Entry fee', prize: 'Prize', retainer: 'Sponsor retainer', sponsor: 'Sponsor pay', promo: 'Promotion grant', debt: 'Debt repaid', other: 'Other change' };
   function rowHtml(r) {
     const dir = r.amt < 0 ? 'out' : 'in', gold = r.k === 'prize' && r.fin === 'W' && r.level >= TOP_LEVEL;
     let sub = '';
     if (r.k === 'prize') sub = [finName(r.fin), r.pace ? 'incl. ' + money(r.pace) + ' catch-up' : ''].filter(Boolean).join(' · ');
     else if (r.k === 'retainer') sub = brandOf(r.by);
     else if (r.k === 'sponsor') { try { sub = brandOf((typeof save !== 'undefined' && save && save.sp && save.sp.id) || ''); } catch (e) { sub = ''; } }
-    else if (r.k === 'other') sub = r.promo ? 'Promotion' : '';
+    else if (r.k === 'other') sub = 'Not itemised';
     const logo = (r.k === 'retainer' && r.by) ? `<img alt="" src="s3/sponsors/${String(r.by).replace(/[^a-z0-9_-]/gi, '')}.webp" onerror="this.remove()">` : '';
     const ic = r.k === 'retainer' ? I.sponsor : I[r.k];
     return `<li class="hs-r ${dir}${gold ? ' gold' : ''}" data-k="${r.k}" data-amt="${r.amt}"><span class="hs-i">${ic}${logo}</span><span class="hs-l">${LAB[r.k]}${sub ? `<small>${esc(sub)}</small>` : ''}</span><b class="hs-a">${signed(r.amt)}</b></li>`; }
   function blockHtml(L) {
     const up = L.change > 0;
     return `<h3 class="hs-h">Tonight’s money</h3><ul class="hs-lines">${L.rows.map(rowHtml).join('')}</ul>
-      <div class="hs-bank${up ? ' up' : L.change < 0 ? ' down' : ''}" data-before="${L.before}" data-bank="${L.bank}" data-change="${L.change}"><span class="hs-i">${I.bank}</span>
-        <span class="hs-l">Bank<small>${money(L.before)} before, ${money(L.bank)} now</small></span><b class="hs-a">${L.change === 0 ? '$0' : signed(L.change)}</b></div>`; }
+      <div class="hs-bank${up ? ' up' : L.change < 0 ? ' down' : ''}" data-exact="${L.exact ? 1 : 0}" data-before="${L.before}" data-bank="${L.bank}" data-change="${L.change}"><span class="hs-i">${I.bank}</span>
+        <span class="hs-l">Bank<small>${money(L.before)} ${L.exact ? 'before booking' : 'before (estimate)'}, ${money(L.bank)} now</small></span><b class="hs-a">${L.change === 0 ? '$0' : signed(L.change)}</b></div>`; }
 
-  let SHOWN = '';
+  let SHOWN = '', HOLD = null;
   const bankNow = () => { try { return career().bank | 0; } catch (e) { return 0; } };
   const raw = () => { const R = RAW.last; if (!R) return null; try { const c = career().circuit, h = c && c.history && c.history[c.history.length - 1]; return h && h.id === R.id && h.week === R.week ? R : null; } catch (e) { return null; } };
   function currentLedger() {
     const R = raw(); if (!R) return null;
     let s3res = null; try { s3res = typeof S !== 'undefined' && S ? S.s3res : null; } catch (e) {} if (!s3res || !s3res.done) return null;
     const now = bankNow(), spThis = spSigned() ? Math.max(0, now - R.bankPost) : 0;   /* what moved the bank after the result call and before this screen: the sponsor module's pay for this match */
-    return ledger({ rec: R.rec, bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bankNow: now, sponsor: spThis + 0, sponsorPrior: R.prior, up: R.up });
+    return ledger({ rec: R.rec, bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bank0: R.bank0, grant: R.grant, bankNow: now, sponsor: spThis + 0, sponsorPrior: R.prior, up: R.up });
   }
   function paintResult() {
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.classList.contains('rb-resmode')) return;
@@ -113,8 +138,12 @@
     /* sponsor pay for THIS match is bank movement after the result call: it is not in the earlier-matches total, so the before figure must not count it.
        ledger() already adds it as a line and takes the bank now, so before = bankPre + entry - prior holds. */
     const sec = document.createElement('section'); sec.className = 'hs-set'; sec.setAttribute('aria-label', 'Tonight’s money'); sec.innerHTML = blockHtml(L);
-    const sk = R.key; let hold = false; try { hold = SHOWN !== sk && (!!(root.TOPS_S4CASH && TOPS_S4CASH.active && TOPS_S4CASH.active()) || document.documentElement.classList.contains('bs-hold')); } catch (e) {}
-    if (hold) { sec.classList.add('hs-wait'); const go = () => { SHOWN = sk; sec.classList.remove('hs-wait'); root.removeEventListener('s4cash:done', go); }; root.addEventListener('s4cash:done', go); setTimeout(go, 4500); }
+    const sk = R.key + '#' + R.n; let hold = false; try { hold = SHOWN !== sk && (!!(root.TOPS_S4CASH && TOPS_S4CASH.active && TOPS_S4CASH.active()) || document.documentElement.classList.contains('bs-hold')); } catch (e) {}
+    if (hold) { sec.classList.add('hs-wait');
+      /* one release per night, however often the screen redraws or is left: it clears every waiting block that is on screen now (none if the player has moved on), and the 4.5 s timer does not depend on the block being visible, attached or on the count-up ever finishing */
+      if (!HOLD || HOLD.key !== sk) { if (HOLD) { clearTimeout(HOLD.t); root.removeEventListener('s4cash:done', HOLD.go); }
+        const go = () => { SHOWN = sk; clearTimeout(h.t); root.removeEventListener('s4cash:done', go); HOLD = null; try { document.querySelectorAll('.hs-set.hs-wait').forEach(e => e.classList.remove('hs-wait')); } catch (e) {} };
+        const h = HOLD = { key: sk, go, t: setTimeout(go, 4500) }; root.addEventListener('s4cash:done', go); } }
     else SHOWN = sk;   /* shown once for this event: a redraw of the screen never holds it again */
     const anchor = app.querySelector('.rb-scr .s4rs-pts') ? rw : rw; anchor.after(sec);
     root.TOPS_HS_LAST = { ledger: L, raw: { id: R.id, week: R.week } };
@@ -150,12 +179,14 @@
   /* ---------- wiring ---------- */
   let ON = false;
   function ui() {
+    if (root.__hsUi) return; root.__hsUi = 1;
     document.body.classList.add('hubsettle');
     let q = 0; const go = () => { if (q) return; q = setTimeout(() => { q = 0; try { paintHub(); paintResult(); } catch (e) {} }, 60); };
     new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
   function install(E, force) { ON = force == null ? readFlag() : !!force; if (!ON) return false; return wrap(E); }
-  const API = { DEFAULT_ON, ledger, install, wrap, raw: RAW, nightGet, nightAdd, on: () => ON, current: currentLedger };
+  const API = { DEFAULT_ON, loaded: true, ledger, install, wrap, raw: RAW, nightGet, bookGet, bookSet, bookAddSp, ownerNow, MAXB, MAXAGE, on: () => ON, current: currentLedger };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  if (root.TOPS_HUBSETTLE && root.TOPS_HUBSETTLE.loaded) return;   /* loaded twice (repeated init): the first copy stays in charge */
   if (!readFlag()) { root.TOPS_HUBSETTLE = { on: false }; return; }
   root.TOPS_HUBSETTLE = API;
   if (root.TOPS_CIRCUIT) install(root.TOPS_CIRCUIT, true);
