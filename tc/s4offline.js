@@ -40,10 +40,11 @@
     const confN = s => { try { return s.conflicts ? s.conflicts().join('|') : ''; } catch (e) { return ''; } };   // the key list, not its length: the layer trims server copies to the newest 5, so a new copy can leave the count unchanged
     const fpr = () => { try { return env.fp ? env.fp() : null; } catch (e) { return null; } };
     // the closing line of an episode. 'told' ends only when it was really shown; a suppressed pill leaves it owed (tick shows it at the next quiet look)
-    function close(kind, at) {
+    function close(kind, at, prev) {
       const m = kind === 'ok' ? ['ok', 'Synced', 'Your progress is saved to your account', 2500] : kind === 'phone' ? ['', 'Back online', 'Saved on this phone', 2500] : ['ok', 'Back online', '', 2000];
       if (env.say(m[0], m[1], m[2], m[3]) !== false) { T.owe = null; T.told = false; return true; }
-      T.owe = { kind, at: at || env.now() }; return false;
+      let cs = null; try { cs = s4() && s4().state(); } catch (e) {}
+      T.owe = prev || { kind, at: at || env.now(), base: cs ? cs.base : null, fp: fpr() }; return false;
     }
     const sleep = ms => new Promise(r => env.after(r, ms));
     async function run(why) {
@@ -69,9 +70,9 @@
         const ok = out === 'ack', handled = out === 'handled';
         if (ok) { T.fails = 0; T.nextAt = 0; T.since = 0; T.kick = false; T.toldFail = false; if (T.told || why === 'online') close('ok'); }
         else if (handled) { T.fails = 0; T.nextAt = 0; T.kick = false; T.told = false; T.owe = null; env.clear(); }
-        else if (out === 'progress') { T.fails = 0; T.nextAt = 0; T.since = 0; T.kick = false; }
-        else if (out === 'unknown') { T.fails = 0; T.nextAt = 0; T.since = 0; T.kick = false; T.toldFail = false; if (T.told || why === 'online') close('phone'); }
-        else { T.fails++; T.nextAt = env.now() + BACK[Math.min(T.fails - 1, BACK.length - 1)];
+        else if (out === 'progress') { T.owe = null; T.fails = 0; T.nextAt = 0; T.since = 0; T.kick = false; }
+        else if (out === 'unknown') { T.owe = null; T.fails = 0; T.nextAt = 0; T.since = 0; T.kick = false; T.toldFail = false; if (T.told || why === 'online') close('phone'); }
+        else { T.owe = null; T.fails++; T.nextAt = env.now() + BACK[Math.min(T.fails - 1, BACK.length - 1)];
           if (T.fails >= BACK.length && ++T.capN >= 3) T.stopped = true;   // a push that keeps failing at the slowest step: stop until a new online event or a save
           if (T.fails >= 2 && !T.toldFail && env.onLine()) { if (env.say('warn', 'Can’t sync yet', 'Saved on this phone. Will keep trying', 5000) !== false) { T.toldFail = true; T.told = true; } } }   // told only when it was really shown
         env.log('off_sync', { ok: ok ? 1 : 0, h: handled ? 1 : 0, w: why2 || null, n: T.fails, ms: Math.round(env.now() - t0), why });
@@ -85,7 +86,9 @@
         const st = eligible();
         if (!env.onLine()) { T.online = false; if (st && !T.shownOff && !env.busy() && !env.hold()) { if (env.say('off', 'Offline', 'Saved on this phone. Syncs when you’re back', 5000) !== false) { T.shownOff = true; T.told = true; } } return; }
         T.online = true;
-        if (T.owe) { if (env.now() - T.owe.at > OWE_MAX) { T.owe = null; T.told = false; } else if (!env.busy() && !env.hold() && !T.cyc) close(T.owe.kind, T.owe.at); }
+        if (T.owe) {   // still owed only while it is still true: eligible, nothing unsent, and for "Synced" the same confirmed base and content as when it was owed
+          const o = T.owe, valid = st && !st.unsent && (o.kind !== 'ok' || (o.fp != null && st.base === o.base && fpr() === o.fp));
+          if (env.now() - o.at > OWE_MAX || !valid) { T.owe = null; T.told = false; } else if (!env.busy() && !env.hold() && !T.cyc) close(o.kind, o.at, o); }
         else if (T.told && st && !st.unsent && !T.cyc && !T.shownOff) close('back');   // told "can't sync yet", then the layer's own push landed: say so plainly, no claim
         if (st && st.base !== T.base) { T.base = st.base; T.since = 0; T.stopped = false; T.capN = 0; }   // a save landed (or another changed it): the clock and the give-up start again
         if (!st || !st.unsent) { T.since = 0; return; }
@@ -143,8 +146,9 @@
       ['nav', '[role="tablist"]', '[role="navigation"]'].forEach(sel => Array.prototype.forEach.call(document.querySelectorAll(sel), add));
       [document.body, q('#hub'), q('#rbApp')].forEach(par => { if (par && par.children) Array.prototype.forEach.call(par.children, e => { try { const pos = root.getComputedStyle(e).position; if (pos !== 'fixed' && pos !== 'sticky') return; const r = rectOf(e); if (r && (r.t <= 1 || r.b >= v.h - 1)) add(e); } catch (e2) {} }); }); } catch (e) {}
     return out; };
-  const put = () => { try { const sz = el.getBoundingClientRect(), v = vp(), ins = insets();
-    const y = place({ w: sz.width || 300, h: sz.height || 44, vw: v.w, vh: v.h, top: ins.top, bottom: ins.bottom, obs: obstacles() });
+  let geo = null;   // insets once per pill; obstacles at show and at most once more while it is up (not every tick)
+  const put = fresh => { try { const sz = el.getBoundingClientRect(), v = vp(); if (fresh || !geo) geo = { ins: insets(), obs: obstacles(), n: 0 }; else if (geo.n < 1 && ++geo.n) geo.obs = obstacles();
+    const y = place({ w: sz.width || 300, h: sz.height || 44, vw: v.w, vh: v.h, top: geo.ins.top, bottom: geo.ins.bottom, obs: geo.obs });
     if (y == null) return false; el.style.top = y + 'px'; return true; } catch (e) { return false; } };
   const CSS = '#s4off{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:8000;max-width:calc(100vw - 32px);box-sizing:border-box;padding:7px 12px 7px 10px;border-radius:10px;background:rgba(16,24,25,.94);color:#e8efee;border-left:3px solid var(--tk-gold,#F2C14E);font:600 13px/1.25 var(--tk-font-body,system-ui,sans-serif);text-align:left;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)}' +
     '#s4off[hidden]{display:none}#s4off.ok{border-left-color:var(--tk-green,#47B881)}#s4off.warn{border-left-color:var(--tk-red,#E5584B)}#s4off small{display:block;font-weight:500;font-size:12px;color:#b9c3c1}';
@@ -154,7 +158,7 @@
         if (!el) { const sty = document.createElement('style'); sty.textContent = CSS; document.head.appendChild(sty); el = document.createElement('div'); el.id = 's4off'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
         el.className = kind === 'ok' || kind === 'warn' ? kind : ''; el.innerHTML = ''; const b = document.createElement('span'); b.textContent = title; el.appendChild(b);
         if (sub) { const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
-        el.style.visibility = 'hidden'; el.hidden = false; const fits = put(); el.style.visibility = ''; if (!fits) { el.hidden = true; return false; }   // measured, then placed clear of the header, tab bar and any edge bar; no clear spot: not shown
+        el.style.visibility = 'hidden'; el.hidden = false; const fits = put(true); el.style.visibility = ''; if (!fits) { el.hidden = true; return false; }   // measured, then placed clear of the header, tab bar and any edge bar; no clear spot: not shown
         clearTimeout(hideT); hideT = setTimeout(ui.clear, ms || 3000);
         clearInterval(watchT); watchT = setInterval(() => { if (hostBusy() || agUp() || holdUp() || !homeScreen()) ui.clear(); else if (!put()) el.hidden = true; else el.hidden = false; }, 300);   // a match, a banner or another screen arriving while it shows: gone
         return true; } catch (e) { return false; }

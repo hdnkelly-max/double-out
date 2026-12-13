@@ -172,6 +172,29 @@ let done = false; process.on('exit', c => { if (!done && !c) { console.error('FA
     W.busy = true; await W.advance(11000); W.every(); await flush(); W.busy = false; await W.advance(31000); W.every(); await W.advance(3000); ck(titles(W).filter(t => t === 'Can’t sync yet').length <= 1, 'warning never twice'); }
   { const W = world({ pull: async w => { W.later(w, false); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.handlers.online(); await W.advance(3000); W.hold = true; await W.advance(12000); W.every(); await W.advance(3000);
     ck(!titles(W).includes('Can’t sync yet') && W.m.state().told === true, 'failure warning suppressed: not counted as told for the warning'); W.hold = false; await W.advance(31000); W.every(); await W.advance(3000); ck(titles(W).filter(t => t === 'Can’t sync yet').length === 1, 'warning shown once when clear: ' + titles(W)); }
+  // 22 (r4) an owed line is shown only while it is still true
+  { const owed = async () => { const W = world({ pull: async w => { W.later(w, true); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.hold = true; W.handlers.online(); await W.advance(4000);
+      ck(W.m.state().owe === 'ok', 'setup: Synced owed'); W.hold = false; return W; };
+    { const W = await owed(); W.st.unsent = true; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null && W.m.state().told === false, 'owed Synced + new unsent: never shown'); }
+    { const W = await owed(); W.user = null; W.st.who = 'guest'; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null, 'owed Synced + guest: never shown'); }
+    { const W = await owed(); W.st.paused = true; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null, 'owed Synced + layer paused: never shown'); }
+    { const W = await owed(); W.st.base += 5; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null, 'base changed since owed: not Synced'); }
+    { const W = await owed(); W.fp = 'other'; W.every(); await flush(); ck(!titles(W).includes('Synced'), 'content changed since owed: not Synced'); }
+    { const W = await owed(); W.pullImpl = async w => { W.later(w, false); }; W.st.unsent = true; const r = W.m.run('x'); await W.advance(30000); await r; W.st.unsent = false; W.hold = false; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null, 'owed ok then a failed cycle: owed cleared'); }
+    { const W = await owed(); W.every(); await flush(); ck(titles(W).pop() === 'Synced', 'untouched, still true: shown'); }
+    { const W = world({ st: { unsent: false } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.every(); await flush(); W.busy = true; W.onLine = true; W.handlers.online(); await W.advance(2000);
+      W.busy = false; W.st.unsent = true; W.every(); await flush(); ck(W.m.state().owe === null && !titles(W).includes('Back online'), 'owed Back online + new unsent: dropped'); } }
+  // 23 (r4) the watch tick does not rebuild insets or obstacles every 300 ms
+  { const o = { hub: true, head: 104 }; const added = [], ivs = [];
+    const mkE = () => ({ style: {}, hidden: true, children: [], setAttribute() {}, appendChild(c) { this.children.push(c); }, set innerHTML(v) {}, set textContent(v) {}, getBoundingClientRect: () => ({ width: 300, height: 44, left: 45, top: 0, right: 345, bottom: 44 }), getClientRects: () => [1] });
+    let created = 0, gcs = 0; const els = {}; const doc = { head: { appendChild() {} }, body: { classList: { contains: () => false }, children: [], appendChild(e) { if (e.id) els[e.id] = e; } }, createElement: () => { created++; return mkE(); }, getElementById: id => els[id] || null, querySelectorAll: () => [],
+      querySelector: sel => (sel === '#hub:not([hidden])' ? {} : null) };
+    const win = { location: { search: '' }, sessionStorage: { getItem: () => null, setItem() {} }, navigator: { onLine: false }, addEventListener: n => added.push(n), NET: { user: { id: 'u1' } }, innerWidth: 390, innerHeight: 844, getComputedStyle: () => { gcs++; return { position: 'static', paddingTop: '0px', paddingBottom: '0px' }; },
+      TOPS_S4SAVE: { state: () => ({ ready: true, uid: 'u1', who: 'u1', unsent: true, inflight: false, base: 1 }), pull: async () => {}, gen: () => 1, conflicts: () => [], _hash: () => 'h' } };
+    const ctx = vm.createContext({ document: doc, setInterval: f => { ivs.push(f); return ivs.length; }, clearInterval() {}, setTimeout: (f, ms) => (ms > 1000 ? 0 : setTimeout(f, ms)), clearTimeout, URLSearchParams, console }); ctx.window = win; win.window = win;
+    vm.runInContext('let S = null;', ctx); vm.runInContext(src.replace(/\}\)\(typeof window !== 'undefined'[^\n]*$/, '})(window);'), ctx);
+    win.TOPS_OFFLINE.tick(); await flush(); ck(els.s4off && els.s4off.hidden === false, 'setup: pill up'); const watch = ivs[ivs.length - 1], c0 = created; for (let i = 0; i < 20; i++) watch();
+    ck(created === c0, 'watch ticks create no probe element (insets cached): ' + (created - c0)); const g1 = gcs; for (let i = 0; i < 20; i++) watch(); ck(gcs === g1, 'no style reads on later ticks'); }
   // 18 (review P2-4) contract with the real save layer: the module relies on these names, so a rename in tc/rollover.js fails here
   { const ro = fs.readFileSync(path.join(__dirname, '..', 'tc', 'rollover.js'), 'utf8');
     for (const [pat, what] of [[/window\.TOPS_S4SAVE = \{[^\n]*\bgen: \(\) => st\.gen\b/, 'gen()'], [/state: \(\) => \(\{[^\n]*\bunsent: !!save\.unsent\b/, 'state().unsent'], [/state: \(\) => \(\{[^\n]*\binflight: !!st\.inflight\b/, 'state().inflight'],
