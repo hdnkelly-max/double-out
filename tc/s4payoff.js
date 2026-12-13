@@ -7,10 +7,11 @@
    second crowd swell plays. The whole moment is 2.6 s from the dart. It sits under the header, clear of the HR chip and the camera frame, and takes no taps.
    Winning double (yours): the whole 3D view (board and camera pane) punches 4 % for 240 ms, a hit flash, a low thud with a crack and a bright ping, and a stamp "DOUBLE 20"
    for 1.25 s. A 100+ leg-out already has the big checkout moment: it gets the punch and the thud only (no second banner).
-   Presentation only: it never touches the throw (660 ms), release, flight, scoring or turn order. The one thing it does with time: a winning double that would end the leg
-   within 550 ms of the dart waits for the rest of that 550 ms (so at most ~250 ms extra; a match win already waits longer, so nothing).
+   Presentation only: it never touches the throw (660 ms), release, flight, scoring, turn order or leg-end timing. endLeg() is NOT wrapped (r2): the stamp and punch run
+   alongside it. Every element and timer is tied to the match it started in: it is removed when that match is quit, ends (S.done), the menu opens, the tab hides, or the
+   next match starts, and a stale callback does nothing to a later match (checked against the S object captured when it was scheduled).
    Notices: toasts (achievements) that unlock with the moment wait until it has gone (then show in order); tc/s4queue.js treats the moment as a full-screen one.
-   Wraps achVisit AFTER tc/s4max.js (it runs after s4max's own wrapper), achToast and endLeg. Every wrapper is try/catch and falls through. */
+   Wraps achVisit AFTER tc/s4max.js (it runs after s4max's own wrapper) and achToast. Every wrapper is try/catch and falls through. */
 (function () {
   'use strict';
   if (window.TOPS_PAYOFF) return;
@@ -20,18 +21,22 @@
   if (!on) { window.TOPS_PAYOFF = { on: false }; return; }
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const LOGIT = (k, d) => { try { window.LOG && LOG(k, d); } catch (e) {} };
-  const TAIL = 2600, STAMP = 1250, BEAT = 550;
-  let live = null, liveUntil = 0, reserve = false, lastAt = 0, beatT0 = 0, hold = 0;
+  const TAIL = 2600, STAMP = 1000;
+  let live = null, liveUntil = 0, reserve = false, lastAt = 0;
   const TQ = [];
 
   function geoTop() { try { const g = TOPS_S4MAX.geo(); return g && g.top ? g.top : 48; } catch (e) { return 48; } }
   function flush() { reserve = false; if (live && live.isConnected) return; live = null; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { f.apply(ctx, a); } catch (e) {} }, 200 + i * 350)); }
-  function end(d) { if (live === d) { try { d.classList.add('py-out'); } catch (e) {} setTimeout(() => { try { d.remove(); } catch (e) {} if (live === d) { live = null; flush(); } }, 170); } }
+  function kill(d) { try { if (!d) return; clearInterval(d._iv); d.remove(); } catch (e) {} if (live === d) { live = null; flush(); } }
+  function end(d) { if (live === d) { try { d.classList.add('py-out'); } catch (e) {} setTimeout(() => kill(d), 170); } }
+  const stale = d => { try { return !d.isConnected || S !== d._S || !S || S.done || document.hidden || !!(document.getElementById('hudTr') && document.getElementById('hudTr').classList.contains('open')); } catch (e) { return true; } };
   function mount(cls, html, ms) {
-    try { if (live) { live.remove(); live = null; }
-      const d = document.createElement('div'); d.className = 's4py ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--py-top', geoTop() + 'px'); d.innerHTML = html; document.body.appendChild(d); live = d; liveUntil = performance.now() + ms;
-      setTimeout(() => { if (window.__pyHold) return; end(d); }, ms - 170);
+    try { if (live) kill(live);
+      const d = document.createElement('div'); d.className = 's4py ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--py-top', geoTop() + 'px'); d.innerHTML = html; d._S = S; document.body.appendChild(d); live = d; liveUntil = performance.now() + ms;
+      /* every exit path: the match is quit / over / replaced, the menu opens, the tab hides, or the timer runs out (a watcher, so a throttled timer can't leave it up) */
+      d._iv = setInterval(() => { if (stale(d)) kill(d); else if (!window.__pyHold && performance.now() > liveUntil) end(d); }, 120);
       return d; } catch (e) { return null; } }
+  try { const gone = () => { if (live) kill(live); }; document.addEventListener('visibilitychange', () => { if (document.hidden) gone(); }); addEventListener('pagehide', gone); } catch (e) {}
 
   // audio helpers (the game's own, so mute and the audio context are respected)
   const thud = () => { try { if (typeof thump === 'function') { thump(46, .22, .6); thump(92, .1, .3, .02); } if (typeof noiseBurst === 'function') noiseBurst({ dur: .06, freq: 2600, q: .7, gain: .2 }); } catch (e) {} };
@@ -41,16 +46,16 @@
     const d = mount('py-180', '<i class="py-edge"></i><div class="py-rib"><span class="py-eq"><i></i><i></i><i></i><i></i><i></i></span><b>ONE HUNDRED AND EIGHTY!</b></div>', TAIL);
     if (!d) return;
     // crowd lift: a second swell and a second cheer as the ribbon lands (the first came with the slam)
-    setTimeout(() => { try { if (!S || S.done) return; const lv = (S.tier && S.tier.crowd) || .5; if (typeof sfxSwell === 'function') sfxSwell(lv * .55, 1.7, 760, .8, 0); if (typeof V !== 'undefined' && V.cheer) V.cheer(.7); } catch (e) {} }, 900);
+    const snap = S; setTimeout(() => { try { if (!S || S !== snap || S.done || document.hidden) return; const lv = (S.tier && S.tier.crowd) || .5; if (typeof sfxSwell === 'function') sfxSwell(lv * .55, 1.7, 760, .8, 0); if (typeof V !== 'undefined' && V.cheer) V.cheer(.7); } catch (e) {} }, 900);
     LOGIT('s4_payoff', { k: '180' });
   }
   const dblName = l => { l = String(l || '').toUpperCase(); if (l === 'BULL' || l === '50' || l === 'DBULL') return 'BULLSEYE'; const m = /^D(\d+)$/.exec(l); return m ? 'DOUBLE ' + m[1] : 'DOUBLE'; };
   function pWin(vs0, labels, match) {
-    const t = performance.now(); if (t - lastAt < 800) return; lastAt = t; beatT0 = t;
+    const t = performance.now(); if (t - lastAt < 800) return; lastAt = t;
     const big = !!document.querySelector('.s4max.s4co');   // s4max's own 100+ checkout moment is on screen: punch and thud only, no second banner
-    try { if (!still()) { const sc = document.getElementById('scene'); if (sc) { sc.classList.remove('py-punch'); void sc.offsetWidth; sc.classList.add('py-punch'); setTimeout(() => sc.classList.remove('py-punch'), 300); } } } catch (e) {}
+    try { if (!still()) { const sc = document.getElementById('scene'); if (sc) { sc.classList.remove('py-punch'); void sc.offsetWidth; sc.classList.add('py-punch'); sc.addEventListener('animationend', () => sc.classList.remove('py-punch'), { once: true }); setTimeout(() => sc.classList.remove('py-punch'), 400); } } } catch (e) {}
     thud();
-    if (!big) setTimeout(() => { try { if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
+    const snapS = S; if (!big) setTimeout(() => { try { if (S !== snapS || document.hidden) return; if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
     try { if (typeof V !== 'undefined' && V.lookReact) V.lookReact(900); } catch (e) {}
     if (!big) { const l = (labels && labels.length) ? labels[labels.length - 1] : '';
       mount('py-win', `<i class="py-hit"></i><div class="py-dbl"><small>${match ? 'GAME SHOT · THE MATCH' : 'GAME SHOT'}</small><b>${dblName(l)}</b></div>`, STAMP); }
@@ -74,9 +79,5 @@
     return r;
   };
   if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { try { if (!window.__pyHold && (reserve || (live && live.isConnected)) && !(live && performance.now() > liveUntil + 400)) { TQ.push([_at, this, arguments]); return; } } catch (e) {} return _at.apply(this, arguments); }; }
-  if (typeof endLeg === 'function') { const _e = endLeg; endLeg = function () { const self = this, args = arguments, snap = S;
-    const go = () => { try { if (live && live.isConnected) { const d = live; d.classList.add('py-out'); setTimeout(() => { try { d.remove(); } catch (e) {} if (live === d) { live = null; flush(); } }, 170); } } catch (e) {} return _e.apply(self, args); };
-    try { if (beatT0 && live && live.isConnected && live.classList.contains('py-win') && !document.querySelector('.s4max')) { const left = BEAT - (performance.now() - beatT0); if (left > 40 && left <= BEAT) { setTimeout(() => { if (S === snap) go(); }, left); return; } } } catch (e) {}
-    return go(); }; }
-  window.TOPS_PAYOFF = { on: true, p180, win: (vs0, labels, match) => pWin(vs0 | 0, labels, !!match), live: () => !!(live && live.isConnected), TAIL, STAMP, BEAT };
+  window.TOPS_PAYOFF = { on: true, isMatch: matchWinNow, p180, win: (vs0, labels, match) => pWin(vs0 | 0, labels, !!match), live: () => !!(live && live.isConnected), TAIL, STAMP };
 })();

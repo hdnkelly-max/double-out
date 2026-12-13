@@ -11,7 +11,7 @@
 .s4py .py-eq i:nth-child(2){animation-delay:.07s}.s4py .py-eq i:nth-child(3){animation-delay:.14s}.s4py .py-eq i:nth-child(4){animation-delay:.05s}.s4py .py-eq i:nth-child(5){animation-delay:.11s}
 .s4py .py-eq i{animation-delay:calc(.4s + var(--d,0s))}
 /* winning double: a stamp in the same strip, green-gold like the checkout moment, plus a short hit flash */
-.s4py .py-dbl{position:absolute;left:50%;top:calc(var(--py-top,48px) + 8px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 22px 7px;border-radius:14px;font-family:var(--display);white-space:nowrap;background:linear-gradient(180deg,rgba(8,36,22,.95),rgba(5,22,13,.97));border:1.5px solid rgba(143,240,178,.9);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 24px rgba(80,220,140,.45);opacity:0;animation:pyDbl 1.25s both}
+.s4py .py-dbl{position:absolute;left:50%;top:calc(var(--py-top,48px) + 8px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 22px 7px;border-radius:14px;font-family:var(--display);white-space:nowrap;background:linear-gradient(180deg,rgba(8,36,22,.95),rgba(5,22,13,.97));border:1.5px solid rgba(143,240,178,.9);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 24px rgba(80,220,140,.45);opacity:0;animation:pyDbl 1s both}
 .s4py .py-dbl small{font-size:11px;line-height:1;font-weight:800;letter-spacing:.3em;text-indent:.3em;color:#cfffe0;text-shadow:0 0 10px rgba(80,230,140,.8)}
 .s4py .py-dbl b{font-size:26px;line-height:1;font-weight:800;font-style:italic;letter-spacing:.05em;color:#f1fff5;text-shadow:0 0 14px rgba(80,230,140,.85),0 2px 0 #06240f}
 .s4py .py-hit{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 52%,rgba(190,255,215,.5) 100%);opacity:0;animation:pyHit .32s ease-out both}
@@ -23,5 +23,5 @@
 @keyframes pyEdge{0%{opacity:0}14%{opacity:1}38%{opacity:.35}56%{opacity:.85}100%{opacity:0}}
 @keyframes pyEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @keyframes pyHit{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.s4py .py-edge,.s4py .py-eq,.s4py .py-hit{display:none}.s4py .py-rib,.s4py .py-dbl{animation:pyFd 2.2s .4s both;transform:translateX(-50%)}.s4py .py-dbl{animation-delay:0s;animation-duration:1.25s}#scene.py-punch{animation:none}}
+@media (prefers-reduced-motion:reduce){.s4py .py-edge,.s4py .py-eq,.s4py .py-hit{display:none}.s4py .py-rib,.s4py .py-dbl{animation:pyFd 2.2s .4s both;transform:translateX(-50%)}.s4py .py-dbl{animation-delay:0s;animation-duration:1s}#scene.py-punch{animation:none}}
 @keyframes pyFd{0%,100%{opacity:0}12%,80%{opacity:1}}
