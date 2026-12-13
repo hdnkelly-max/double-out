@@ -161,6 +161,7 @@ const s4tt=fs.existsSync('tc/s4toast.js')?`<style>${fs.readFileSync('tc/s4toast.
 const s4py=fs.existsSync('tc/s4payoff.js')?`<style>${fs.readFileSync('tc/s4payoff.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4payoff.js','utf8')}</script>\n`:'';   /* S4 payoff (Engine, backlog 12 + 13): the 180 tail (ribbon, crowd lift, 2.6 s) and the winning-double impact beat; DEFAULT ON, ?payoff=0 off; wraps achVisit, achToast and endLeg, so it loads after tc/s4max.js */
 const s4co=fs.existsSync('tc/s4checkout.js')?`<style>${fs.readFileSync('tc/s4checkout.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4checkout.js','utf8')}</script>\n`:'';   /* S4 checkout + bed tag (Engine, backlog 40 + 41): a pill naming the aimed bed and what that dart does to the score; DEFAULT ON, ?checkout=0 off; reads only, loads after tc/s4payoff.js */
 const s4xh=fs.existsSync('tc/s4xphist.js')?`<script>${fs.readFileSync('tc/s4xphist.js','utf8')}</script>\n`:'';   /* backlog 30 + 51: next XP reward line (Locker Loadout, Home hub when it fits) and the personal bests sheet (Locker Stats); read only, ON by default, ?xphist=0 per tab kills; loads late so its UI.wire paints after the hub and Locker are drawn */
+const s4tw=fs.existsSync('tc/s4trophyown.js')?`<script>${fs.readFileSync('tc/s4trophyown.js','utf8')}</script>\n`:'';   /* backlog 44: tap a trophy in Locker > Trophies for the win sheet (event, week, date, opponent and score when the save kept them, what it earned); read only, ON by default, ?trophy=0 per tab kills; loads after s4xphist so its UI.wire paints after the Locker is drawn */
 const s4ca=fs.existsSync('tc/s4cash.js')?`<style>${fs.readFileSync('tc/s4cash.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cash.js','utf8')}</script>\n`:'';   /* S4 prize money count-up (Experience), ?s4=1 only */
 const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4best.js','utf8')}</script>\n`:'';   /* S4 NEW BEST stamps (Experience), ?s4=1 only */
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
@@ -277,6 +278,7 @@ const page0Mods=[
   s4py,
   s4co,
   s4xh,
+  s4tw,
   s4rp,
   s4rv,
   s4rg,
