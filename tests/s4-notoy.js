@@ -26,7 +26,7 @@ const rd = f => fs.readFileSync(path.join(dir, f), 'utf8');
   files.forEach(f => { if (!fs.existsSync(path.join(dir, f))) fail.push('N plate missing ' + f); });
   const SITES = { 'tc/s4set1.js': 2, 'rb/s4hub.js': 1, 'tc/s4set2.js': 1, 'tc/s4first.js': 1, 'tc/s4cheeky.js': 1, 'game4.js': 2, 'tc/bigstage.js': 1 };
   for (const f in SITES) { const n = (rd(f).match(/TOPS_NOTOY/g) || []).length; if (n < SITES[f]) fail.push(`N ${f} reads the flag ${n}x, want >= ${SITES[f]}`); }
-  if (!/\+body\+s4nt\+/.test(rd('build.js'))) fail.push('N s4nt must load before every layer that draws (right after the body in build.js page0): the title is drawn mid-load'); out.N = 'ok'; }
+  if (!/\+body\+s4nt\+/.test(require('./_page0').collapse(rd('build.js')))) fail.push('N s4nt must load before every layer that draws (right after the body in build.js page0): the title is drawn mid-load'); out.N = 'ok'; }
 // ---- browser
 const TOY = /card_(crowd|gang|heckle)\.webp|th_local\.webp|\/tn_t\d+f?\.jpg|result_loss\.jpg|crowd_(pub|club|regional|tasman|tour|palace)\.webp|\/mc\.webp|\/crowd\.webp|hm_telly\.webp|cards\/art\/tn2_/;
 (async () => {

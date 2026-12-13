@@ -17,7 +17,7 @@ M.shown(5); M.shown(undefined);
 const src = fs.readFileSync(path.join(dir, 'tc/s4moveoffer.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); if (/localStorage|persist|\.bank|average|avg/.test(src)) f.push('module must not touch saves, money or averages');
 // wiring: s4house asks the module, keeps the old rule when it is missing, marks shown
 const h = fs.readFileSync(path.join(dir, 'tc/s4house.js'), 'utf8'); if (!/TOPS_MOVEOFFER/.test(h) || !/MO\.due\(/.test(h) || !/MO\.shown\(moKey\)/.test(h) || !/lv0 < MOVE_LV/.test(h)) f.push('s4house moveOffer not wired to TOPS_MOVEOFFER with the old rule as fallback');
-const b = fs.readFileSync(path.join(dir, 'build.js'), 'utf8'); if (!/s4moveoffer\.js/.test(b) || !/\+s4mo\b/.test(b)) f.push('build.js does not include s4moveoffer');
+const b = require('./_page0').collapse(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')); if (!/s4moveoffer\.js/.test(b) || !/\+s4mo\b/.test(b)) f.push('build.js does not include s4moveoffer');
 // the "Not yet" survives a reload (new module instance, same tab session) and a broken store never throws
 { M.reset(); const r2 = M.due(base); M.shown(r2.key); delete require.cache[require.resolve(path.join(dir, 'tc/s4moveoffer.js'))]; const M2 = require(path.join(dir, 'tc/s4moveoffer.js')); if (M2.due(base).offer) f.push('Not yet nagged again after a reload'); if (!M2.due(Object.assign({}, base, { level: 3 })).offer) f.push('promotion after reload asks again');
   store.tops_moveoffer_seen = '{"2|shank":1,"bad":1,"__proto__|x":1}'; if (M2.due(base).offer) f.push('stored key ignored'); store.tops_moveoffer_seen = 'not json'; if (!M2.due(base).offer) f.push('bad store must not block the offer');
