@@ -1,0 +1,33 @@
+/* SMALLPHONE (backlog 61 small-phone layout, 62 iPhone safe area). DEFAULT ON, kill switch ?smallphone=0 (build.js puts class "sp" on <html> unless it is 0).
+   Every selector (and the four --sp-* tokens) starts with html.sp, so with the switch off none of this applies; tests/smallphone-parity.js checks that. Each dvh line follows the original vh line. Shared rules only: four tokens, then one rule per family of screens.
+   The family rules fix the cases where a screen's own CSS took the inset out (padding:0 on the full-screen "hubx" screens) or put it into a box whose
+   contents were then centred across it (the hub header). Throw, release and score code is not touched; this file is presentation only. */
+html.sp{--sp-t:env(safe-area-inset-top,0px);--sp-b:env(safe-area-inset-bottom,0px);--sp-l:env(safe-area-inset-left,0px);--sp-r:env(safe-area-inset-right,0px)}
+
+/* 1. The hub header: s4phone.css sizes it 62px + the top inset, then s4zbtn.css (menu2) zeroes its padding, so the level, bank and menu buttons were
+   centred across the notch zone and started 14px inside it. The inset becomes padding again, so the buttons sit in the 64px below it (64 = the menu2 height, so a phone with no inset is unchanged). */
+html.sp #rbApp.s4h .rb-hd{box-sizing:border-box!important;padding-top:var(--sp-t)!important;height:calc(64px + var(--sp-t))!important;min-height:calc(64px + var(--sp-t))!important;flex-basis:calc(64px + var(--sp-t))!important}
+
+/* 2. Header bars of the full-screen "hubx" screens (creator, result, message): their screen padding is 0, so the bar started at y 0, under the notch. The bar
+   takes the inset itself (it is sticky, so it keeps clear of the notch while the page scrolls under it). */
+html.sp .screen.hubx:not(#hub) .hx-head{padding-top:calc(var(--sp-t) + 10px)!important}   /* 10px / 8px = the bar's own top padding above / below 900px wide, so a zero inset changes nothing */
+@media (max-width:900px){html.sp .screen.hubx:not(#hub) .hx-head{padding-top:calc(var(--sp-t) + 8px)!important}}
+
+/* 3. The same screens end flush with the bottom edge: the last button of the result and message screens sat in the home-indicator zone. */
+html.sp #result.rx{box-sizing:border-box;padding-bottom:var(--sp-b)!important}
+html.sp #msg.msgx .phone{box-sizing:border-box;border-top:var(--sp-t) solid transparent;border-bottom:var(--sp-b) solid transparent;background-origin:border-box}   /* the panel is absolutely placed (top:0, bottom:0), so the screen's padding never reached it. A transparent border keeps its own padding at every width (22px, or 32.8px / 48px on a wide screen), keeps the gradient painting under the notch, and is 0 at a zero inset */
+
+/* 4. Sheets that were capped at 100vh / 92vh: on iPhone Safari that is the height with the toolbar hidden, so with the toolbar showing the sheet's last
+   rows ran below the screen. dvh is the height that is actually visible. */
+@supports (height:100dvh){
+  html.sp #rbApp .s4hh-sh.s4hs-sh .bx{max-height:calc(100vh - var(--top,300px));max-height:calc(100dvh - var(--top,300px))}   /* the vh line first: a browser without dvh (iOS before 15.4) keeps the original cap */
+  html.sp .s4sp-sheet .bx{max-height:92vh;max-height:92dvh}
+}
+
+/* 5. 360 px wide and narrower (small Androids, iPhone SE class in landscape-less use): the menu sheet's switches are two to a row, 161px each. The icon, the
+   label and the On/Off tag did not fit and drew over each other, so the icon goes (the switch and the tag say the state). */
+@media (max-width:400px){
+  html.sp #rbMenuSheet .s4r-tg{gap:6px;padding:12px 9px}
+  html.sp #rbMenuSheet .s4r-tg svg{display:none}
+  html.sp #rbMenuSheet .s4r-tg b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
