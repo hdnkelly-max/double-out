@@ -47,6 +47,15 @@ html.tops-pre #loading.gone{opacity:1!important;visibility:visible!important}
 #loading.gone .ld-bar b::after{animation:none}
 @media (prefers-reduced-motion:reduce){#loading .ld-bar b::after{animation:none}#loading .ld-bar b{transition:none}}
 </style>
+<script>/* MASTER BOARD (backlog 11, gap 5 of the painted-boards audit, 13 Dec): the venue plates carry the playable board's own clean texture composited over every painted board (tools/masterboard/bake.py writes s3/plates/mb/*.webp; the painted originals stay in s3/plates/).
+ TOPS_MBP('s3/plates/x.webp') returns the composited plate's path; default ON, ?masterboard=0 is the kill switch and returns the painted original untouched. The playable 3D board, its scoring and hit detection are not involved. */
+window.TOPS_MB=!/[?&]masterboard=0(&|#|$)/.test(location.search);if(!window.TOPS_MB)document.documentElement.classList.add('mb0');
+/* hard allowlist (r2): only these 14 names ever map to /mb/, so a dynamically built name can never point at a missing composite */
+var MBN={};['pub','club','opens','dpnz','tt','tc','palace'].forEach(function(k){MBN[k+'_walk']=1;MBN[k+'_oche']=1;});
+window.TOPS_MBP=function(p){p=String(p);if(!window.TOPS_MB)return p;var m=p.match(/(^|\/)s3\/plates\/([a-z0-9]+_(?:walk|oche))\.webp(\?.*)?$/);return m&&MBN[m[2]]?p.replace('s3/plates/'+m[2],'s3/plates/mb/'+m[2]):p;};
+/* 404 fallback (r2): CSS cannot see a failed background-image, so one sentinel composite is probed at boot; if it will not load (missing file, stale deploy, offline) the composites are switched off for this page and the painted originals show (class mb0 covers the loader CSS; JS consumers read TOPS_MB when they build). The 3D plate loader also retries each plate with the original on its own error. */
+if(window.TOPS_MB){try{var pi=new Image();pi.onerror=function(){window.TOPS_MB=false;window.TOPS_MBFAIL=1;document.documentElement.classList.add('mb0');};pi.src='s3/plates/mb/palace_walk.webp';}catch(e){}}
+</script>
 <script>/* pre-paint hold (EXP-OLDOUT): on until the new look has installed. rb.js (the last script on the page) calls TOPS_PRE.ready() when it has
  finished installing; it is parsed before DOMContentLoaded, so at DOMContentLoaded we know: ready → release; rebrand off (kill switch,
  ?rebrand=0) → release to the old look as intended; rebrand on but rb.js never finished (it threw) → release anyway so the game stays usable,
