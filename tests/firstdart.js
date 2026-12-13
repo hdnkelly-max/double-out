@@ -34,14 +34,18 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   const tapSel = async (p, sel) => { const c = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null; if (r.bottom > innerHeight || r.right > innerWidth || r.top < 0 || r.left < 0) return null;
       const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)) ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, sel).catch(() => null); if (!c) return false; await p.touchscreen.tap(c[0], c[1]); return true; };
   // the whole cold path. mode: 'run' counts taps until the dart leaves the hand
+  const DIAG = true;   // TEMPORARY diagnostic commit: no retap, instrument the first Play tap, repeat the 360x640 ON case
+  const dump = p => p.evaluate(() => { const g = o => { try { return o(); } catch (e) { return 'ERR ' + e.message; } }; const b = document.querySelector('.s4hh-go'), W = window.__fd || {};
+    const ev = g(() => { const e = typeof TOPS_LOG.events === 'function' ? TOPS_LOG.events() : TOPS_LOG.events; return (e || []).slice(-40).map(x => x.k || x.n || x.name || JSON.stringify(x).slice(0, 40)); });
+    return { ev, clicks: W.clicks, btn: b ? { dis: b.disabled, same: b === W.btn, txt: b.textContent.trim().slice(0, 30), hh: b.dataset.hh } : null, btn0: W.btn0, s3live: g(() => { const v = TOPS_S3.view(); return v && !!v.live; }), career: g(() => !!career()), carLive: g(() => !!(career().circuit && career().circuit.live)), S: g(() => !!S), msgVis: g(() => !document.getElementById('msg').hidden), hubVis: g(() => !document.getElementById('hub').hidden), rb: g(() => getComputedStyle(document.getElementById('rbApp')).display), toast: g(() => (document.querySelector('#s4Toasts, .s4toast, #toast') || {}).textContent), nextOpp: g(() => !!career().next), t: Math.round(performance.now()) }; }).catch(e => 'dumpfail ' + e.message);
   const run = async (vp, qs) => {
     const { p, ctx } = await open(vp, qs); const r = { taps: [], creatorShown: false, tTitle: 0, tRelease: 0, landed: false }; const T = () => Date.now() - p._t0; let phase = 0, cdp = null;
     while (T() < 300000) {
-      const s = await snap(p); if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
+      const s = await snap(p); if (DIAG && phase === 2 && !r.d1 && T() - r.tPlay > 3000) r.d1 = await dump(p); if (DIAG && phase === 2 && !r.d2 && T() - r.tPlay > 12000) r.d2 = await dump(p); if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
       if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
       else if (phase === 1 && s.creator) { if (await tapSel(p, '#btnCreate')) r.taps.push("That's me"); }
-      else if (phase === 1 && s.hub) { if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
-      else if (phase === 2 && s.hub && !s.s4i && T() - (r.lastPlay || r.tPlay) > 6000 && (r.retaps | 0) < 4) { if (await tapSel(p, '.s4hh-go')) { r.retaps = (r.retaps | 0) + 1; r.lastPlay = T(); } }   // a Play tap that landed while the hub was still settling is lost; a player would just tap again
+      else if (phase === 1 && s.hub) { await p.evaluate(() => { window.__fd = { clicks: [] }; const b = document.querySelector('.s4hh-go'); window.__fd.btn = b; window.__fd.btn0 = b ? { dis: b.disabled, hh: b.dataset.hh, txt: b.textContent.trim().slice(0, 30) } : null; document.addEventListener('click', e => { const t = e.target; window.__fd.clicks.push({ cls: String(t.className).slice(0, 30), hh: t.closest && t.closest('[data-hh]') ? t.closest('[data-hh]').dataset.hh : null, at: Math.round(performance.now()) }); }, true); }).catch(() => {}); if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
+      else if (!DIAG && phase === 2 && s.hub && !s.s4i && T() - (r.lastPlay || r.tPlay) > 6000 && (r.retaps | 0) < 4) { if (await tapSel(p, '.s4hh-go')) { r.retaps = (r.retaps | 0) + 1; r.lastPlay = T(); } }   // a Play tap that landed while the hub was still settling is lost; a player would just tap again
       else if (phase === 2 && s.s4i) { r.cardSeen = r.cardSeen || T(); if (/ready/.test(s.s4i) && !/out/.test(s.s4i) && !r.cardTapped && /firstdart=0/.test(qs)) { if (await tapSel(p, '#s4Intro .go')) { r.taps.push('Tap to start'); r.cardTapped = true; } } else if (T() - r.cardSeen > 9000) { r.cardStuck = true; break; } }
       else if (phase === 2 && s.pad && /aim|hold here/i.test(s.pad) && !/ready|keep/i.test(s.pad) && s.busy === false && s.can && !s.intro && !s.s4i && !s.cut) {
         cdp = await ctx.newCDPSession(p); const pc = await p.evaluate(() => { const a = document.getElementById('pullPad').getBoundingClientRect(); return [a.x + a.width / 2, a.y + a.height / 2]; });
@@ -50,12 +54,13 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
         r.landed = await p.waitForFunction(() => (S.throwsMade | 0) > 0 || (S.log || []).length > 0, null, { timeout: 15000 }).then(() => true).catch(() => false); break; }
       await p.waitForTimeout(60);
     }
-    if (!r.landed) r.diag = await snap(p).catch(() => null);   // where the cold path stood when it gave up (a slow box vs a stuck pull)
+    if (!r.landed) { r.diag = await snap(p).catch(() => null); r.d3 = await dump(p); }   // where the cold path stood when it gave up (a slow box vs a stuck pull)
     r.errs = p._pe.slice(0, 3); r.career = await p.evaluate(() => { try { return !!career(); } catch (e) { return null; } }); r.name = await p.evaluate(() => { try { return save.name; } catch (e) { return null; } });
     r.fd = await p.evaluate(() => window.TOPS_FIRSTDART); r.nudge = await p.evaluate(() => localStorage.getItem('tops_fd_nudge')); await ctx.close(); return r;
   };
 
   const ONLY = process.env.ONLY || (/chip/.test(__filename) ? 'c' : 'ab');   // tests/firstdart.js = the cold path (A, B); tests/firstdart-chip.js = the chip and the keep-creator cases (C, D): two files so each stays inside CI's 10 minute cap on a slow runner
+  if (DIAG) { for (let i = 0; i < 5; i++) { const r = await run(VPS[1], ''); console.log('DIAGRUN', i, JSON.stringify(r).slice(0, 2500)); } console.log('DIAG ONLY: failing on purpose so the log is shown'); process.exit(1); }
   const offRuns = {};   // the old path is measured once, at 390 (its four taps do not depend on the width); keeps the whole test inside the CI time cap on a slow box
   if (ONLY !== 'c') for (const vp of VPS) {
     // B first (the old path): the kill switch
