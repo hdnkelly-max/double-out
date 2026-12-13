@@ -202,14 +202,16 @@ async function session(b, W, H) {
       if (!(await waitReady(40000))) R.notes.push(`rig not ready 40 s after the fresh start ${n}: ` + await rigDiag()); await clean(); await tap('#tcWelLater'); await sleep(500); await clean(); return true; }
     const hs = await p.evaluate(HUBSTATE).catch(() => ({})); if (!hs.hub) { fail(`after match ${n} the player never got back to the hub (over=${hs.over || '-'} hubUp=${hs.hubUp} cover=${hs.cover} live=${hs.live}; saw ${seen.join(', ') || 'nothing'})`); return false; }
     return true; };
-  const tab = async key => {
-    const f = await p.evaluate(key => { const bs = [...document.querySelectorAll('#rbTabs button')]; const b = bs.find(x => x.dataset.t === key) || bs.find(x => (x.textContent || '').trim().toLowerCase() === key); if (!b) return null; b.setAttribute('data-acc', 'tab'); return b.dataset.t; }, key).catch(() => null);
-    if (!f) { fail(`the ${key} tab is not on the hub (tabs: ${await p.evaluate(() => [...document.querySelectorAll('#rbTabs button')].map(x => x.dataset.t).join(',')).catch(() => '?')})`); return false; }
-    const diag = () => p.evaluate(() => { const b = document.querySelector('[data-acc="tab"]'); if (!b) return 'no marked tab'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const cs = getComputedStyle(b); return JSON.stringify({ rect: [r.left, r.top, r.width, r.height].map(Math.round), vis: cs.visibility, disp: cs.display, dis: b.disabled, top: e ? (e.id ? '#' + e.id : String(e.className).slice(0, 40)) + '<' + (e.parentElement ? (e.parentElement.id || String(e.parentElement.className).slice(0, 30)) : '') : null, over: (document.querySelector('.tc-sheet,.tcpk,#s3Wel,#hubPop:not([hidden])') || {}).className || null, shown: [...document.querySelectorAll('.screen,#rbApp')].filter(x => !x.hidden && x.getClientRects().length).map(x => x.id).join(',') }); }).catch(() => '?');
-    let ok = await tap('[data-acc="tab"]'); let dg = ''; if (!ok) { dg = await diag(); await clean(); await sleep(1500); ok = await tap('[data-acc="tab"]'); if (ok) R.notes.push(`the ${key} tab needed a second tap (first failed: ${dg})`); }
-    await p.evaluate(() => document.querySelectorAll('[data-acc]').forEach(e => e.removeAttribute('data-acc'))).catch(() => {}); await sleep(1800); await clean(); await sleep(300);
-    const sel = await p.evaluate(() => { const e = document.querySelector('#rbTabs [aria-selected="true"]'); return e ? e.dataset.t : null; }).catch(() => null);
-    if (!ok || sel !== f) { fail(`the ${key} tab did not open (tapped=${ok}, selected tab=${sel}; first try: ${dg || '-'})`); return false; } await checkpoint('hub_' + key, true); return true; };
+  const tab = async key => {   /* the hub can redraw under a tap (settling after the fresh start), so each try finds the tab again; up to 3 tries */
+    let sel = null, why = '';
+    for (let k = 0; k < 3; k++) {
+      const f = await p.evaluate(key => { document.querySelectorAll('[data-acc]').forEach(e => e.removeAttribute('data-acc')); const bs = [...document.querySelectorAll('#rbTabs button')]; const b = bs.find(x => x.dataset.t === key) || bs.find(x => (x.textContent || '').trim().toLowerCase() === key); if (!b) return null; b.setAttribute('data-acc', 'tab'); return b.dataset.t; }, key).catch(() => null);
+      if (!f) { why = 'tab not in the bar (tabs: ' + await p.evaluate(() => [...document.querySelectorAll('#rbTabs button')].map(x => x.dataset.t).join(',') || 'none').catch(() => '?') + ')'; await clean(); await sleep(1500); continue; }
+      const ok = await tap('[data-acc="tab"]'); await sleep(1800); await clean(); await sleep(300);
+      sel = await p.evaluate(() => { const e = document.querySelector('#rbTabs [aria-selected="true"]'); return e ? e.dataset.t : null; }).catch(() => null);
+      if (ok && sel === f) { if (k) R.notes.push(`the ${key} tab needed ${k + 1} tries (${why})`); await checkpoint('hub_' + key, true); return true; }
+      why = `tapped=${ok} selected=${sel}`; await sleep(1500); }
+    fail(`the ${key} tab did not open after 3 tries (${why})`); return false; };
 
   if (await playMatch(1)) {
     if (await afterMatch(1)) {
