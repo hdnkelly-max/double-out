@@ -24,7 +24,7 @@ module.exports = async PART => {
     p.on('pageerror', e => { if (!/setPointerCapture/.test(e.message)) p._pe.push(e.message); });
     await p.route(/supabase\.co|googleapis|gstatic|youtube/, r => r.abort());
     await p.route(/jsdelivr/, r => { if (/supabase/.test(r.request().url())) return r.fulfill({ contentType: 'text/javascript', body: MOCK }); r.abort(); });
-    p._t0 = Date.now(); await p.goto(base + qs, { timeout: 180000, waitUntil: 'commit' }); return { p, ctx };
+    p._t0 = Date.now(); await p.goto(base + qs, { timeout: 90000, waitUntil: 'commit' }); return { p, ctx };
   };
   const snap = p => p.evaluate(() => { const vis = e => { if (!e || e.hidden || e.closest('[hidden]')) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };
     const ld = document.getElementById('loading'), it = document.getElementById('intro'), pad = document.getElementById('pullPad');
@@ -39,7 +39,7 @@ module.exports = async PART => {
     return { ev, clicks: W.clicks, btn: b ? { dis: b.disabled, same: b === W.btn, txt: b.textContent.trim().slice(0, 30), hh: b.dataset.hh } : null, btn0: W.btn0, s3live: g(() => { const v = TOPS_S3.view(); return v && !!v.live; }), career: g(() => !!career()), carLive: g(() => !!(career().circuit && career().circuit.live)), S: g(() => !!S), msgVis: g(() => !document.getElementById('msg').hidden), hubVis: g(() => !document.getElementById('hub').hidden), rb: g(() => getComputedStyle(document.getElementById('rbApp')).display), toast: g(() => (document.querySelector('#s4Toasts, .s4toast, #toast') || {}).textContent), nextOpp: g(() => !!career().next), t: Math.round(performance.now()) }; }).catch(e => 'dumpfail ' + e.message);
   const run = async (vp, qs) => {
     const { p, ctx } = await open(vp, qs); const r = { taps: [], creatorShown: false, tTitle: 0, tRelease: 0, landed: false }; const T = () => Date.now() - p._t0; let phase = 0, cdp = null;
-    while (T() < 120000) {
+    while (T() < 100000) {
       const s = await snap(p); if (phase === 2 && !r.d1 && s.hub && T() - r.tPlay > 4000) r.d1 = await dump(p);   // the Play tap did nothing 4 s on: what the page looked like (only when it happens)
       if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
       if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
@@ -87,8 +87,8 @@ module.exports = async PART => {
   const doD = ONLY === 'd';   // 'd' = the fresh() fail-closed matrix, the partial-skip cases and the account-save check (390 only); 'c' = the chip
   if (ONLY !== 'ab') for (const vp of (doD ? [VPS[0]] : VPS)) {
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
-    await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
-    await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 90000 }).catch(() => {});
+    await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500);
+    await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 60000 }).catch(() => {});
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
     if (doD && vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
         NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
@@ -170,10 +170,10 @@ module.exports = async PART => {
       c.after = await p.evaluate(() => ({ name: save.name, career: !!career(), hub: !document.getElementById('hub').hidden, chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') }));
       c.model1 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null, vme: save.vlook && save.vlook.me || null })); ok(c.model1.me === c.model0.me && c.model1.model === c.model0.model, vp.name + ' C: renaming through the chip never changes the player model', [c.model0, c.model1]);
       ok(c.after.name === 'Hayden' && c.after.career && c.after.hub && !c.after.chip, vp.name + ' C: Save keeps the career, names the player and returns to the hub', c.after);
-      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500);
+      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(2500);
       c.reload = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(c.reload.nudge === '0' && !c.reload.chip, vp.name + ' C: retired for good after a reload', c.reload);
       // D a player with a career, a played match or a thrown dart keeps the creator (each condition on its own, on a save with the career taken out)
-      await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.save, null, { timeout: 90000 }).catch(() => {});
+      await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.save, null, { timeout: 60000 }).catch(() => {});
       c.keep = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), keep = { career: save.career, matches: save.matches, totThrows: save.totThrows, darts: save.darts }, o = {}; o.withCareer = f(); save.career = null; save.matches = 0; save.totThrows = 0; save.darts = 0; o.clean = f();
         save.totThrows = 3; o.thrown = f(); save.totThrows = 0; save.matches = 2; o.played = f(); save.matches = 0; save.darts = 5; o.darts = f(); save.darts = 0; Object.assign(save, keep); return o; });
       ok(c.keep.withCareer === false && c.keep.clean === true && c.keep.thrown === false && c.keep.played === false && c.keep.darts === false, vp.name + ' D: a career, a played match or a thrown dart means the creator stays', c.keep);

@@ -200,12 +200,20 @@
   // after each one, and the game's listener (game4.js: document 'tops-avatars') calls showHub() to redraw: that rebuilds #rbMain.innerHTML, replacing every node,
   // Play tonight included. Seven rebuilds in the hub's first 3.5 s in CI. A finger that goes down on the old button comes up on a new one and the click goes
   // nowhere. Stock exposure for any cold player; the creator used to hide it (the hub came seconds after the tap). Fix, in this module only: while a pointer is
-  // down (or for 350 ms after it lifts) a 'tops-avatars' event is held back, and delivered once, as a fresh event, when the pointer is clear (or after 6 s).
-  // The redraw still happens, just not between touchstart and touchend. ?firstdart=0: this module does nothing and the game behaves as before.
-  let ptrDown = false, ptrUp = -1e9, avT = 0;
-  const ptrBusy = () => ptrDown || performance.now() - ptrUp < 350;
-  document.addEventListener('pointerdown', () => { ptrDown = true; }, true);
-  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { ptrDown = false; ptrUp = performance.now(); }, true));
+  // down (or for 350 ms after it lifts) a 'tops-avatars' event is held back, and delivered once, as a fresh event, when the pointers are clear. A pointer whose
+  // pointerup never comes is forgotten after 8 s, and after a window blur or the page being hidden. The redraw still happens, just not between touchstart and
+  // touchend. ?firstdart=0: this module does nothing and the game behaves as before.
+  // Only while the house hub is the screen in front: with the creator or Look editor (tc/s4cr2.js, tc/s4set2.js wait for the redraw to clear their busy lock),
+  // the Locker (rb/rb.js), the new-card sheet (rb/s3.js) or any sheet/overlay up, the event goes straight to the game's own listeners, with no delay at all.
+  const ptrs = new Set(); let ptrUp = -1e9, avT = 0;
+  const ptrBusy = () => ptrs.size > 0 || performance.now() - ptrUp < 350;
+  document.addEventListener('pointerdown', ev => { ptrs.add(ev.pointerId); }, true);
+  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { ptrs.delete(ev.pointerId); ptrUp = performance.now(); }, true));
+  const dropPtrs = () => { ptrs.clear(); ptrUp = performance.now(); };
+  window.addEventListener('blur', dropPtrs); document.addEventListener('visibilitychange', () => { if (document.hidden) dropPtrs(); });
+  const shown = e => !!e && !e.hidden && e.getClientRects().length > 0;
+  const heroHub = () => { try { return shown($id('hub')) && !shown($id('creator')) && !!document.querySelector('#rbApp .s4hh') && !$id('s3V3New') && !shown($id('rbLkFig'))
+    && !document.querySelector('.tc-sheet, .s4hh-sh, .tcpk, .tc-scrim, .tc-poster, #tcWelLater'); } catch (e) { return false; } };
   // CI layout samples (360x640, the hub in its first 2 s) showed the second half of the problem: every one of those redraws flips the hub between two layouts,
   // one without tc/s4hubsettle.js's stakes/prep strip (Play at y 356, a full-width 'change' button under it at 420-464) and one with it (Play at y 399-461), for
   // 100-400 ms each time until hubsettle's 60 ms debounce paints the strip again. A tap in the wrong half hit 'change' (s4hh_change, the phone view) instead of
@@ -213,12 +221,14 @@
   let avStart = 0, avLast = 0;
   const firstHub = () => { try { return lsGet(NK) === '1' && (save.matches | 0) === 0; } catch (e) { return false; } };
   document.addEventListener('tops-avatars', ev => {
+    if (!heroHub()) return;   // creator, Look, Locker, a sheet or any other screen: immediate, untouched
     const hold = ptrBusy() || firstHub(); if (!hold && !ev.fdRe) return;
-    if (ev.fdRe && !ptrBusy()) return;   // our own delivery, finger clear
+    if (ev.fdRe && !ptrBusy()) return;   // our own delivery, pointers clear
     ev.stopImmediatePropagation();   // the game's own listener (registered earlier, bubble phase) never sees this one
     const now = performance.now(); avLast = now; if (avT) return; avStart = now; let n = 0;
     avT = setInterval(() => { const t = performance.now(); n++;
-      if (n > 80 || (!ptrBusy() && (t - avLast >= 900 || t - avStart >= 5000 || !firstHub()))) { clearInterval(avT); avT = 0; if (n > 80) ptrDown = false; try { const e = new Event('tops-avatars'); e.fdRe = 1; document.dispatchEvent(e); } catch (x) {} } }, 100);
+      // delivered when: the hub is no longer the front screen (the creator opened), or the pointers are clear and 900 ms passed with no newer event / 5 s since the first / the first session is over; the 8 s cap forgets a lost pointerup
+      if (n > 80 || !heroHub() || (!ptrBusy() && (t - avLast >= 900 || t - avStart >= 5000 || !firstHub()))) { clearInterval(avT); avT = 0; if (n > 80) dropPtrs(); try { const e = new Event('tops-avatars'); e.fdRe = 1; document.dispatchEvent(e); } catch (x) {} } }, 100);
   }, true);
   window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
