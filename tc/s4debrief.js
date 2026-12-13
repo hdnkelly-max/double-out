@@ -43,10 +43,10 @@
   /* ---------- pure: the money captions. o = { earned, won, circuit (a Circuit match), done (event over), bank, debt } ---------- */
   function captions(o) {
     o = o || {}; const earned = Math.round(+o.earned || 0), out = { why: '', bank: '' };
-    const kind = o.won ? 'Prize money' : 'Appearance money';
+    /* "Prize money" only where the figure is the prize: a finished Circuit event (S.earned = the event prize). Any other match's figure can include appearance and sponsor pay, so it is "Match earnings". */
     if (o.circuit && o.done === false && earned <= 0) out.why = 'Prize money, paid when the event ends';
-    else if (earned > 0) out.why = kind + ', added to your bank';
-    if (o.bank != null && isFinite(o.bank)) out.bank = 'Bank now ' + money(o.bank) + ((+o.debt || 0) > 0 ? ' · ' + money(o.debt) + ' debt left' : '');
+    else if (earned > 0) out.why = (o.circuit && o.done === true ? 'Prize money' : 'Match earnings') + ', added to your bank';
+    if (o.bank != null && isFinite(o.bank)) out.bank = 'Bank now ' + money(o.bank) + ((+o.debt || 0) > 0 ? ' · ' + money(o.debt) + ' debt left' : '');   /* debt is career().debt read after repayment, so it is what is still owed */
     return out;
   }
 
@@ -55,37 +55,39 @@
   root.TOPS_S4DEBRIEF = API;
   if (typeof document === 'undefined' || !readFlag()) return;
 
-  /* ---------- browser: paint into #s4deb ---------- */
+  /* ---------- browser: paint into #s4deb. Every callback is wrapped: a failure here costs this module's lines, never the debrief or the Next match button.
+     Our nodes go inside #s4deb, and the observer watches only direct children of body for #s4deb being added, so painting can never trigger itself; d.dataset.s4dbf paints a debrief once. ---------- */
   const gS = () => { try { return typeof S !== 'undefined' ? S : null; } catch (e) { return null; } };   /* the game's globals, read only */
   const gC = () => { try { return typeof career === 'function' ? career() : null; } catch (e) { return null; } };
+  const live = el => !!(el && el.isConnected);
+  const safe = fn => function () { try { return fn.apply(this, arguments); } catch (e) {} };
   function paint(d) {
+    if (!live(d) || d.dataset.s4dbf) return; d.dataset.s4dbf = '1';
+    const s = gS(); if (!s || s.practice || !s.p || !s.p[0] || !s.p[1]) return;
+    const p0 = s.p[0], p1 = s.p[1], won = p0.legs > p1.legs, hero = d.querySelector('.s4d-hero');
     try {
-      if (!d || d.dataset.s4dbf) return; d.dataset.s4dbf = '1';
-      const s = gS(); if (!s || s.practice || !s.p || !s.p[0] || !s.p[1]) return;
-      const p0 = s.p[0], p1 = s.p[1], won = p0.legs > p1.legs, hero = d.querySelector('.s4d-hero');
       if (hero && !hero.querySelector('.s4d-wh')) {
         const t = lead({ won, a: p0.legs, b: p1.legs, name: p1.disp || p1.name, avgA: avgOf(p0), avgB: avgOf(p1), coAtt: p0.coAtt, coHit: p0.coHit, t180: p0.t180, hf: won ? p0.hf : 0, ins: !!hero.querySelector('.s4d-in') });
         if (t) { const el = document.createElement('p'); el.className = 's4d-wh'; el.textContent = t; const big = hero.querySelector('.s4d-big'); if (big && big.nextSibling) hero.insertBefore(el, big.nextSibling); else hero.appendChild(el); }
       }
-      const pz = d.querySelector('.s4d-pz'); if (!pz) return;
-      const c = gC();
-      const r = s.s3res, circuit = !!(s.s3 && r);
-      const cap = captions({ earned: s.earned, won, circuit, done: circuit ? !!r.done : true, bank: null, debt: 0 });
-      if (cap.why && !pz.querySelector('.s4d-why')) { const el = document.createElement('em'); el.className = 's4d-why'; el.textContent = cap.why; const b = pz.querySelector('b'); if (b && b.nextSibling) pz.insertBefore(el, b.nextSibling); else pz.appendChild(el); }
-      const bankLine = () => { try { const c2 = gC(); if (!c2 || !isFinite(c2.bank)) return;
-        const txt = captions({ bank: c2.bank, debt: c2.debt }).bank; let el = pz.querySelector('.s4d-bk'); if (!el) { el = document.createElement('em'); el.className = 's4d-bk'; pz.appendChild(el); } if (el.textContent !== txt) el.textContent = txt; } catch (e) {} };
-      if (c && isFinite(c.bank)) {
-        const CA = root.TOPS_S4CASH; let act = false; try { act = !!(CA && CA.active && CA.active()); } catch (e) {}
-        if (act) { let done = false; const go = () => { if (done) return; done = true; root.removeEventListener('s4cash:done', go); if (document.body.contains(pz)) bankLine(); }; root.addEventListener('s4cash:done', go); setTimeout(go, 4500); }
-        else bankLine();
-        root.addEventListener('tops-retainer-paid', function h() { root.removeEventListener('tops-retainer-paid', h); setTimeout(() => { if (document.body.contains(pz) && pz.querySelector('.s4d-bk')) bankLine(); }, 300); });
-      }
     } catch (e) {}
+    const pz = d.querySelector('.s4d-pz'); if (!pz) return;
+    try {
+      const r = s.s3res, circuit = !!(s.s3 && r), cap = captions({ earned: s.earned, won, circuit, done: circuit ? !!r.done : true });
+      if (cap.why && !pz.querySelector('.s4d-why')) { const el = document.createElement('em'); el.className = 's4d-why'; el.textContent = cap.why; const b = pz.querySelector('b'); if (b && b.nextSibling) pz.insertBefore(el, b.nextSibling); else pz.appendChild(el); }
+    } catch (e) {}
+    /* the bank line always shows the game's current bank: read after the count-up, again 1.5 s later and when a retainer is paid; a detached screen is left alone */
+    const bankLine = safe(() => { if (!live(pz)) return; const c2 = gC(); if (!c2 || !isFinite(c2.bank)) return;
+      const txt = captions({ bank: c2.bank, debt: c2.debt }).bank; let el = pz.querySelector('.s4d-bk'); if (!el) { el = document.createElement('em'); el.className = 's4d-bk'; pz.appendChild(el); } if (el.textContent !== txt) el.textContent = txt; });
+    const settle = () => { bankLine(); setTimeout(safe(bankLine), 1500); };
+    const CA = root.TOPS_S4CASH; let act = false; try { act = !!(CA && CA.active && CA.active()); } catch (e) {}
+    if (act) { let done = false; const go = safe(() => { if (done) return; done = true; root.removeEventListener('s4cash:done', go); settle(); }); root.addEventListener('s4cash:done', go); setTimeout(go, 4500); }
+    else settle();
+    const ret = safe(() => { root.removeEventListener('tops-retainer-paid', ret); setTimeout(safe(bankLine), 300); }); root.addEventListener('tops-retainer-paid', ret);
   }
-  const start = () => {
-    const seen = n => { if (n.nodeType !== 1) return; if (n.id === 's4deb') setTimeout(() => paint(n), 0); };
-    new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(seen); }).observe(document.body, { childList: true });
-    const cur = document.getElementById('s4deb'); if (cur) paint(cur);
-  };
+  const start = safe(() => {
+    new MutationObserver(safe(ms => { for (const m of ms) m.addedNodes.forEach(safe(n => { if (n.nodeType === 1 && n.id === 's4deb') setTimeout(safe(() => paint(n)), 0); })); })).observe(document.body, { childList: true });
+    const cur = document.getElementById('s4deb'); if (cur) setTimeout(safe(() => paint(cur)), 0);
+  });
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })(typeof window !== 'undefined' ? window : this);

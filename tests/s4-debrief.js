@@ -37,11 +37,12 @@ const f = []; const ok = (c, m) => { if (!c && f.length < 40) f.push(m); };
   for (const bad of [null, undefined, {}, { won: true }, { won: true, a: 2, b: 2 }, { won: true, a: 1, b: 2 }, { won: false, a: 2, b: 1 }, { won: true, a: NaN, b: 1 }, 5, 'x']) { try { if (D.lead(bad) !== null) f.push('P junk gave a line: ' + JSON.stringify(bad)); } catch (e) { f.push('P lead threw on junk'); } }
   for (const bad of [null, undefined, {}, 5, { bank: 'x' }, { bank: NaN }]) { try { const c = D.captions(bad); if (c.why !== '' && !(bad && bad.earned)) f.push('P caption from nothing: ' + JSON.stringify(bad)); if (c.bank !== '') f.push('P bank line from junk: ' + JSON.stringify(bad)); } catch (e) { f.push('P captions threw on junk'); } }
   // captions
-  const c1 = D.captions({ earned: 120, won: true, bank: 1500, debt: 0 }); ok(c1.why === 'Prize money, added to your bank' && c1.bank === 'Bank now $1,500', 'P won caption ' + JSON.stringify(c1));
-  const c2 = D.captions({ earned: 40, won: false, bank: 80, debt: 250 }); ok(c2.why === 'Appearance money, added to your bank' && c2.bank === 'Bank now $80 · $250 debt left', 'P lost caption ' + JSON.stringify(c2));
+  const c1 = D.captions({ earned: 120, won: true, bank: 1500, debt: 0 }); ok(c1.why === 'Match earnings, added to your bank' && c1.bank === 'Bank now $1,500', 'P won caption ' + JSON.stringify(c1));
+  const c2 = D.captions({ earned: 40, won: false, bank: 80, debt: 250 }); ok(c2.why === 'Match earnings, added to your bank' && c2.bank === 'Bank now $80 · $250 debt left', 'P lost caption ' + JSON.stringify(c2));
   const c3 = D.captions({ earned: 0, won: false, bank: 80 }); ok(c3.why === '', 'P no money, no caption ' + JSON.stringify(c3));
   const c4 = D.captions({ earned: 0, won: true, circuit: true, done: false }); ok(c4.why === 'Prize money, paid when the event ends', 'P mid-event caption ' + JSON.stringify(c4));
-  const c5 = D.captions({ earned: 300, won: true, circuit: true, done: false }); ok(c5.why === 'Prize money, added to your bank', 'P mid-event with money already paid ' + JSON.stringify(c5));
+  const c5 = D.captions({ earned: 300, won: true, circuit: true, done: false }); ok(c5.why === 'Match earnings, added to your bank', 'P mid-event with money already paid ' + JSON.stringify(c5));
+  const c6 = D.captions({ earned: 600, won: false, circuit: true, done: true }); ok(c6.why === 'Prize money, added to your bank', 'P finished event is prize money ' + JSON.stringify(c6));
   ok(D.nice('DAVID') === 'David' && D.nice('MVG') === 'MVG' && D.nice('Lee') === 'Lee' && D.nice('Mr. X') === 'Mr. X', 'P name tidy');
   // off = installs nothing: with the flag off and a document present the module creates, observes and listens to nothing; on, it does observe
   const vm = require('vm'), src = require('fs').readFileSync(path.join(dir, 'tc/s4debrief.js'), 'utf8');
@@ -93,7 +94,7 @@ const f = []; const ok = (c, m) => { if (!c && f.length < 40) f.push(m); };
   { const r = await read(p);
     ok(r.wh === 'You won it in a decider against David.', 'B lead text ' + r.wh);
     ok(r.nWh === 1 && r.nWhy === 1 && r.nBk === 1, 'B painted more than once ' + [r.nWh, r.nWhy, r.nBk]);
-    ok(r.why === 'Prize money, added to your bank', 'B prize caption ' + r.why);
+    ok(r.why === 'Match earnings, added to your bank', 'B earnings caption ' + r.why);
     ok(r.figure === '$120', 'B the figure itself is the game\'s own ' + r.figure);
     ok(r.bk === 'Bank now ' + fmt(r.bankNow), 'B bank line ' + r.bk + ' vs ' + r.bankNow);
     ok(r.whBox && r.h1Box && r.whBox[1] >= r.h1Box[3] - 2, 'B lead sits under the heading ' + JSON.stringify([r.whBox, r.h1Box]));
@@ -101,13 +102,18 @@ const f = []; const ok = (c, m) => { if (!c && f.length < 40) f.push(m); };
     ok(r.whyBox && r.bkBox && r.whyBox[3] <= r.bkBox[1] + 1, 'B money lines in order'); }
   // lost on the averages, no insight
   ok(await debrief(p, { me: { legs: 1, pts: 400 }, op: { legs: 3, pts: 520 }, earned: 40, bank: 80, debt: 250, wantBank: 1 }), 'C no debrief (loss)');
-  { const r = await read(p); ok(/^David averaged \d+\.\d to your \d+\.\d\.$/.test(r.wh), 'C loss lead ' + r.wh); ok(r.why === 'Appearance money, added to your bank', 'C loss caption ' + r.why); ok(r.bk === 'Bank now $80 · $250 debt left', 'C bank + debt ' + r.bk); }
+  { const r = await read(p); ok(/^David averaged \d+\.\d to your \d+\.\d\.$/.test(r.wh), 'C loss lead ' + r.wh); ok(r.why === 'Match earnings, added to your bank', 'C loss caption ' + r.why); ok(r.bk === 'Bank now $80 · $250 debt left', 'C bank + debt ' + r.bk); }
   // no money: no caption (the bank line may still show)
   ok(await debrief(p, { me: { legs: 3, pts: 450 }, op: { legs: 0, pts: 440 }, earned: 0, bank: 500, wantBank: 1 }), 'C no debrief (no money)');
   { const r = await read(p); ok(r.wh === 'You took every leg against David.', 'C whitewash lead ' + r.wh); ok(r.why === null, 'C a caption with no money ' + r.why); }
   // mid-event Circuit match: prize paid at the end
   ok(await debrief(p, { circuit: true, done: false, me: { legs: 2, pts: 450 }, op: { legs: 0, pts: 440 }, earned: 0, bank: 500, wantBank: 1 }), 'C no debrief (circuit)');
   { const r = await read(p); ok(r.why === 'Prize money, paid when the event ends', 'C mid-event caption ' + r.why); }
+  ok(await debrief(p, { circuit: true, done: true, me: { legs: 2, pts: 450 }, op: { legs: 0, pts: 440 }, earned: 300, bank: 800, wantBank: 1 }), 'C no debrief (finished event)');
+  { const r = await read(p); ok(r.why === 'Prize money, added to your bank', 'C finished-event caption ' + r.why); }
+  // the bank line follows the game's bank: it moves after the first paint (a late payment) and the line shows the final figure
+  await p.evaluate(() => { career().bank += 50; career().debt = 0; }); await p.waitForTimeout(2200);
+  { const r = await read(p); ok(r.bk === 'Bank now ' + fmt(r.bankNow), 'C bank line stale after a late change: ' + r.bk + ' vs ' + r.bankNow); }
   ok(!p._pe.length, 'B page errors ' + p._pe.join(' | ')); await p.context().close();
 
   // D layout on two phones
