@@ -47,6 +47,9 @@ html.tops-pre #loading.gone{opacity:1!important;visibility:visible!important}
 #loading.gone .ld-bar b::after{animation:none}
 @media (prefers-reduced-motion:reduce){#loading .ld-bar b::after{animation:none}#loading .ld-bar b{transition:none}}
 </style>
+<script>/* MASTER BOARD (backlog 11, gap 5 of the painted-boards audit, 13 Dec): the venue plates carry the playable board's own clean texture composited over every painted board (tools/masterboard/bake.py writes s3/plates/mb/*.webp; the painted originals stay in s3/plates/).
+ TOPS_MBP('s3/plates/x.webp') returns the composited plate's path; default ON, ?masterboard=0 is the kill switch and returns the painted original untouched. The playable 3D board, its scoring and hit detection are not involved. */
+window.TOPS_MB=!/[?&]masterboard=0(&|#|$)/.test(location.search);if(!window.TOPS_MB)document.documentElement.classList.add('mb0');window.TOPS_MBP=function(p){p=String(p);return window.TOPS_MB?p.replace(/(^|\/)s3\/plates\/(?!mb\/)/,'$1s3/plates/mb/'):p;};</script>
 <script>/* pre-paint hold (EXP-OLDOUT): on until the new look has installed. rb.js (the last script on the page) calls TOPS_PRE.ready() when it has
  finished installing; it is parsed before DOMContentLoaded, so at DOMContentLoaded we know: ready → release; rebrand off (kill switch,
  ?rebrand=0) → release to the old look as intended; rebrand on but rb.js never finished (it threw) → release anyway so the game stays usable,

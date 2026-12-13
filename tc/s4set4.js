@@ -124,7 +124,7 @@
     const head = (p, cls) => `<div class="s4ld-p ${cls}"><span class="s4ld-ring">${p.img ? `<img src="${p.img}" alt="">` : `<em>${esc(String(p.n || '?').split(/\s+/).filter(w => !/^the$/i.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</em>`}</span><b>${esc(p.n)}</b><small>${[p.a != null ? 'Avg ' + p.a : '', cls === 'me' ? p.lv : d.where].filter(Boolean).map(esc).join(' · ')}</small></div>`;
     const cells = [d.prize ? ['Prize', money(d.prize), 'to the winner'] : null, d.pts ? ['Points', '+' + d.pts, 'to the winner'] : null, d.paid ? ['Entry', money(d.paid), 'already paid', 1] : null].filter(Boolean);
     const el = document.createElement('div'); el.id = 's4Ld'; el.className = 's4ld'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="s4ld-bg" style="background-image:url(${asset('s3/plates/' + (PLATE[d.lv] || 'pub') + '_walk.webp')})"></div><div class="s4ld-sh"></div>`
+    el.innerHTML = `<div class="s4ld-bg" style="background-image:url(${asset((window.TOPS_MBP || (u => u))('s3/plates/' + (PLATE[d.lv] || 'pub') + '_walk.webp'))})"></div><div class="s4ld-sh"></div>`
       + `<div class="s4ld-top"><div class="s4ld-vs">${head(d.me, 'me')}<span class="s4ld-x">VS</span>${head(d.op, 'op')}</div></div>`
       + `<div class="s4ld-low"><span class="s4ld-k">Next up · ${esc(d.ev)}${d.round ? ' · ' + esc(d.round) : ''}</span><b class="s4ld-f">${d.legs ? 'Best of ' + d.legs + ' legs' : ''}</b>`
       + (cells.length ? `<div class="s4ld-cells">${cells.map(c => `<div${c[3] ? ' class="dim"' : ''}><small>${c[0]}</small><b>${c[1]}</b><span>${c[2]}</span></div>`).join('')}</div>` : '')
@@ -137,7 +137,7 @@
   /* ---------- 3 Season welcome (the game's #s3Wel, shown once per device) in the Season 4 words and look ---------- */
   function welcomeShape(d) {
     if (!d || d.dataset.s4w) return; d.dataset.s4w = '1'; d.classList.add('s4w');
-    const art = d.querySelector('.s3-welart'); if (art) art.style.backgroundImage = `url(${asset('s3/plates/palace_walk.webp')})`;
+    const art = d.querySelector('.s3-welart'); if (art) art.style.backgroundImage = `url(${asset((window.TOPS_MBP || (u => u))('s3/plates/palace_walk.webp'))})`;
     const box = d.querySelector('.s3-welbox'), go = d.querySelector('#s3WelGo'); if (!box || !go) return;
     const k = box.querySelector('.s3-welk'), h = box.querySelector('h2'), ul = box.querySelector('ul');
     if (k) { k.textContent = 'Season 4'; d.appendChild(k); } if (h) h.innerHTML = 'A new season.<br><em>A new career.</em>';

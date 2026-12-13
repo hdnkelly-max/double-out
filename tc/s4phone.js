@@ -78,7 +78,7 @@
   /* set 5 carried over (Q&D 4.59): the once-a-year Trans-Tasman night in its own voice: gold ONCE A YEAR · BRISBANE tag, the selling line,
      the green-and-gold Brisbane oche art */
   const isTT = e => e && (e.id === 'tt_bne' || /^Trans-Tasman Championship$/i.test(e.n || ''));
-  const TT_ART = 'background-image:url(s3/plates/tt_oche.webp)';
+  const TT_ART = 'background-image:url(' + (window.TOPS_MBP || (u => u))('s3/plates/tt_oche.webp') + ')';
   /* pairs nights (Producer 10 Dec): only real pairs nights say Pairs, and the partner is named once */
   const isPairsNight = (c, e) => { try { return !!(window.TOPS_FORMATS && TOPS_FORMATS.isPairs(e, c.week)); } catch (x) { return false; } };
   const pairsP = (c, e) => { try { const l = window.TOPS_FORMATS && TOPS_FORMATS.pairsLine(c, e); return l ? `<p class="s4h-pairs">${esc(l)}</p>` + (window.TOPS_PICK ? TOPS_PICK.row(c, e) : '') : ''; } catch (x) { return ''; } };
