@@ -54,7 +54,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     r.fd = await p.evaluate(() => window.TOPS_FIRSTDART); r.nudge = await p.evaluate(() => localStorage.getItem('tops_fd_nudge')); await ctx.close(); return r;
   };
 
-  const ONLY = process.env.ONLY || '';   // ONLY=c runs the chip and keep-creator cases alone
+  const ONLY = process.env.ONLY || (/chip/.test(__filename) ? 'c' : 'ab');   // tests/firstdart.js = the cold path (A, B); tests/firstdart-chip.js = the chip and the keep-creator cases (C, D): two files so each stays inside CI's 10 minute cap on a slow runner
   const offRuns = {};   // the old path is measured once, at 390 (its four taps do not depend on the width); keeps the whole test inside the CI time cap on a slow box
   if (ONLY !== 'c') for (const vp of VPS) {
     // B first (the old path): the kill switch
@@ -81,7 +81,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   }
 
   // C the deferred creator (390 wide: the chip's place is the same at 360, checked on the rects)
-  for (const vp of VPS) {
+  if (ONLY !== 'ab') for (const vp of VPS) {
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
     await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
