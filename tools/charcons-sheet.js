@@ -11,7 +11,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
  await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());
  await p.goto(`http://localhost:${port}/index.html?s3=1&s4=1${Q?'&'+Q:''}`);
  await p.waitForFunction(()=>window.TOPS_LOADCHAR&&window.TOPS_DBG&&TOPS_DBG.rigOf&&window.TOPS_CASTG_INFO,null,{timeout:240000});
- const keys=await p.evaluate(()=>{const k=Object.keys(window.TOPS_CASTG_INFO.tbl);return ['hayden','tdavid','tlee','tgene','tmatt','taroha','tgraham','ttane','tpriya'].concat(k);});
+ const only=(process.env.KEYS||'').split(',').filter(Boolean);const keys=await p.evaluate(only=>{const k=Object.keys(window.TOPS_CASTG_INFO.tbl);return only.length?['hayden'].concat(only):['hayden','tdavid','tlee','tgene','tmatt','taroha','tgraham','ttane','tpriya'].concat(k);},only);
  await p.evaluate(ks=>ks.forEach(k=>TOPS_LOADCHAR(k)),keys);
  await p.waitForFunction(ks=>ks.every(k=>TOPS_DBG.rigOf(k)),keys,{timeout:400000});
  const res=await p.evaluate(async(keys)=>{const T=THREE;const TW=200,TH=420,COLS=6,ROWS=Math.ceil(keys.length/COLS);

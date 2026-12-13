@@ -1,7 +1,7 @@
 // Charcons (tc/s4charcons.js, backlog 56), DEFAULT ON, kill switch ?charcons=0.  node tests/charcons.js [dir]   (dir = built index.html + assets/; SHOTS=<dir> keeps a contact sheet)
 //  A (no browser) the table: every key is one of the 28 Tripo models (never the reference hayden), has a file, hand scale in [0.75, 1], shirt multipliers sane.
 //  B (browser, default) all 29 models loaded the way the game builds them: height within 1.5% of the cast height (TRH) and the cast ratio to the reference inside 0.90..1.08 (normalised scale);
-//     hand length / height within 1.2x of Hayden's (it was 1.2 to 1.45x); chest of every shirt no brighter than 0.55 luminance under the venue light
+//     hand length / height within 1.35x of Hayden's (it was 1.2 to 1.45x; the 0.91 floor from tests/charcons-anchor.js keeps the rest); chest of every shirt no brighter than 0.55 luminance under the venue light
 //     (the grey polos measured 0.59..0.86 on the same render before, the reference black polo about 0.1); surface roughness .7 to .9 on every material; Hayden untouched (his hand bones the same on and off, roughness as before); every other model's hand bone scale on/off equals the table.
 //  OFF (?charcons=0): TOPS_CC.on false, hand bones back to their own scale, roughness back to .86, chest of the grey polos as before.   no page errors, no request leaves for supabase.co
 const {chromium} = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -12,7 +12,7 @@ global.window = undefined; delete global.window; require(path.join(dir, 'tc/s4ch
 const CC = globalThis.TOPS_CC; ck(CC && CC.on === true, 'default on'); ck(CC.cfg('hayden', null) === null && CC.hand('hayden') === 1 && CC.lit('hayden') === 1, 'the reference has no entry');
 const files = fs.readdirSync(path.join(dir, 'assets/chars')).filter(f => /^t.*\.glb$/.test(f)).map(f => f.replace('.glb', ''));
 ck(files.length >= 28, 'expected 28 Tripo files, found ' + files.length);
-for (const k of CC.keys()) { ck(files.includes(k), k + ' has no file'); const e = CC.tbl[k]; ck(e.hand >= 0.75 && e.hand <= 1, k + ' hand ' + e.hand); if (e.shirt) ck(e.shirt.length === 3 && e.shirt.every(v => v >= 0 && v <= 1.5), k + ' shirt'); }
+for (const k of CC.keys()) { ck(files.includes(k), k + ' has no file'); const e = CC.tbl[k]; ck(e.hand >= 0.91 && e.hand <= 1, k + ' hand ' + e.hand); if (e.shirt) ck(e.shirt.length === 3 && e.shirt.every(v => v >= 0 && v <= 1.5), k + ' shirt'); }
 for (const k of files) ck(CC.keys().includes(k), k + ' has no charcons entry');
 ck(!CC.keys().includes('hayden'), 'hayden must not be in the table');
 // ---------- browser
@@ -47,9 +47,18 @@ const MEASURE = async (p) => p.evaluate(() => {
     const p = await b.newPage({viewport: {width: 390, height: 844}}); p.on('pageerror', e => ck(false, 'pageerror ' + e.message)); p.on('request', r => { if (/supabase\.co/.test(r.url())) bad.push(r.url()); });
     await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_rebrand', '1'); localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
     await p.goto(base + q); await p.waitForFunction(() => window.TOPS_CASTG_INFO && window.TOPS_CASTG_INFO.trh && window.TOPS_LOADCHAR && window.TOPS_DBG && TOPS_DBG.rigOf, null, {timeout: 120000});
-    const keys = await p.evaluate(() => TOPS_CASTG_INFO.trk); await p.evaluate(ks => ks.forEach(k => TOPS_LOADCHAR(k)), keys);
+    const keys = await p.evaluate(() => TOPS_CASTG_INFO.trk);
+    // texture isolation: Hayden's texture is hashed the moment he is in, before any other model loads or is recoloured, and again after all of them have
+    const HASH = `(() => { const hb = TOPS_DBG.rigOf('hayden'), out = []; hb.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.map || !m.map.image) return; const im = m.map.image, W = Math.min(512, im.width), c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, W, W); const d = x.getImageData(0, 0, W, W).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0; out.push([m.uuid, m.map.uuid, h, m.color.getHex(), m.roughness]); }); }); return JSON.stringify(out); })()`;
+    await p.evaluate(() => TOPS_LOADCHAR('hayden')); await p.waitForFunction(() => TOPS_DBG.rigOf('hayden'), null, {timeout: 120000}); const hBefore = await p.evaluate(HASH);
+    await p.evaluate(ks => ks.forEach(k => TOPS_LOADCHAR(k)), keys);
     await p.waitForFunction(ks => ks.every(k => TOPS_DBG.rigOf(k)), keys, {timeout: 300000});
-    const on = await p.evaluate(() => !!(window.TOPS_CC && TOPS_CC.on)), m = await MEASURE(p); await p.close(); return {on, m, keys};
+    const on = await p.evaluate(() => !!(window.TOPS_CC && TOPS_CC.on)), m = await MEASURE(p);
+    const hAfter = await p.evaluate(HASH);
+    const iso = await p.evaluate(() => { const hay = new Set(), seen = new Map(), dup = []; const H = TOPS_DBG.rigOf('hayden'); H.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { hay.add(m.uuid); if (m.map) { hay.add(m.map.uuid); hay.add(m.map.image); } }); });
+      const canv = []; TOPS_CASTG_INFO.trk.forEach(k => { const b = TOPS_DBG.rigOf(k); if (!b || k === 'hayden') return; b.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (hay.has(m.uuid) || (m.map && (hay.has(m.map.uuid) || hay.has(m.map.image)))) dup.push(k + ' shares a material, texture or image with hayden'); if (m.map) { if (seen.has(m.map.uuid)) dup.push(k + ' shares a texture with ' + seen.get(m.map.uuid)); seen.set(m.map.uuid, k); if (m.map.isCanvasTexture) canv.push(k); } }); }); });
+      return {dup, canv}; });
+    await p.close(); return {on, m, keys, hBefore, hAfter, iso};
   };
   const A = await run('?s3=1&s4=1');
   ck(A.on, 'charcons on by default'); ck(A.keys.length === 29, 'expected 29 Tripo ids, got ' + A.keys.length);
@@ -61,11 +70,15 @@ const MEASURE = async (p) => p.evaluate(() => {
     console.log(k.padEnd(10), (r.H / r.trh).toFixed(3).padStart(7), ratio.toFixed(3).padStart(7), hr.toFixed(2).padStart(8), r.chest.toFixed(3).padStart(7), [...new Set(r.rough)].join('/'));
     ck(Math.abs(r.H / r.trh - 1) <= 0.015, `${k}: model height ${r.H.toFixed(3)} is not the cast height ${r.trh}`);
     ck(ratio >= 0.90 && ratio <= 1.08, `${k}: cast height ratio ${ratio.toFixed(3)} outside 0.90..1.08 of the reference`);
-    ck(hr <= 1.2, `${k}: hand is ${hr.toFixed(2)}x the reference against height (limit 1.2)`);
+    ck(hr <= 1.35, `${k}: hand is ${hr.toFixed(2)}x the reference against height (limit 1.35)`);
     ck(r.chest <= 0.55, `${k}: chest luminance ${r.chest} (washed-out polo)`);
     r.rough.forEach(v => ck(v >= 0.7 && v <= 0.9, `${k}: roughness ${v}`));
     if (k === 'hayden') { ck(JSON.stringify([...new Set(r.rough)].sort()) === JSON.stringify([0.72, 0.75, 0.9]), 'hayden roughness changed: ' + r.rough); }
   }
+  // texture isolation: nothing about Hayden's material or texture changed while 28 models loaded and recoloured, and no other model shares an object with him
+  ck(A.hBefore === A.hAfter, "Hayden's texture or material changed while the other models loaded: " + A.hBefore + ' -> ' + A.hAfter); ck(A.hBefore.length > 5, "Hayden's texture was not hashed");
+  ck(!A.iso.dup.length, 'shared objects: ' + A.iso.dup.slice(0, 3).join('; ')); ['tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tscott', 'tkane'].forEach(k => ck(A.iso.canv.includes(k), k + ' recolour is not its own canvas texture'));
+  console.log('texture isolation: hayden hash unchanged', A.hBefore === A.hAfter, '; recoloured canvas textures', A.iso.canv.length);
   // OFF
   const O = await run('?s3=1&s4=1&charcons=0');
   ck(!O.on, 'charcons=0 did not turn it off');
