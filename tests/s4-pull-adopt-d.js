@@ -74,13 +74,16 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     await p.evaluate(() => { window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); }); await p.waitForFunction(u => TOPS_LAUNCH.who() === u, UID2, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(18000); const d = await info(p);
     ok(d.who === UID2 && d.name === 'Second acct' && d.aName === 'Cloudy', 'account B is not given account A\'s held cloud copy; A\'s slot is intact', d); await ctx.close(); }
 
-  // 4. P2(b): bouncing creator <-> title while a pull keeps the local copy stores that copy once per distinct local state, not once per retry
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__bounce = 4; window.__RPC = (n) => { if (n === 'tops_s4_conflict_put') { if (window.__bounce > 0) { window.__bounce--; showCreator(true); } return { data: { ok: false }, error: null }; } return n === 'tops_save4_put' ? { data: { ok: false, err: 'test' }, error: null } : { data: {}, error: null }; }; save.career.bank = 2468; persist(); });
-    const cnt = async () => (await copies(p)).filter(c => c && c.career && c.career.bank === 2468).length; await serverMoves(p); let n2b = 0;
-    for (let i = 0; i < 4; i++) { await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForTimeout(1200); if (i === 1) n2b = await cnt(); }
-    await goTitle(p); await p.waitForTimeout(500); const n1 = await cnt(); ok(n1 >= 1 && n1 <= 2 && n1 === n2b, 'four creator<->title bounces store the same state once (the count does not grow per retry)', { n2b, n1 });
+  // 4. P2(b): bouncing creator <-> title while a pull keeps the local copy stores that copy once per distinct local state, not once per retry. The 'creator' is un-hidden by the mock (no save change), so the count is exact.
+  for (const serverHolds of [false, true]) { const { p, ctx } = await open(''); await seedAndSignIn(p);
+    await p.evaluate(sh => { window.__bounce = 4; window.__RPC = (n) => { if (n === 'tops_s4_conflict_put') { if (window.__bounce > 0) { window.__bounce--; document.getElementById('creator').hidden = false; } return { data: { ok: sh }, error: null }; } return n === 'tops_save4_put' ? { data: { ok: false, err: 'test' }, error: null } : { data: {}, error: null }; }; save.career.bank = 2468; persist(); }, serverHolds);
+    const cnt = async () => (await copies(p)).filter(c => c && c.career && c.career.bank === 2468).length; await serverMoves(p);
+    for (let i = 0; i < 4; i++) { await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForTimeout(1200); }
+    await goTitle(p); await p.waitForTimeout(500); const n1 = await cnt(); const puts = await p.evaluate(() => window.__calls.filter(c => c === 'rpc:tops_s4_conflict_put').length);
+    ok(n1 === 1, (serverHolds ? "server-held (':s')" : 'local-only (' + "':l')") + ' copy: four creator<->title bounces store the state exactly once', { n1, puts });
+    if (serverHolds) ok(puts === 1, 'a copy the server already holds is not sent again on the next retry', { puts });
     await p.evaluate(() => { window.__bounce = 0; }); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForTimeout(1500); const e = await info(p); const n2 = await cnt();
-    ok(e.name === 'Other device' && n2 === n1, 'and the cloud copy is still adopted once the bouncing stops', { e, n2 }); await ctx.close(); }
+    ok(e.name === 'Other device' && n2 === 1, 'and the cloud copy is still adopted once the bouncing stops', { e, n2 }); await ctx.close(); }
 
   await b.close(); srv.close();
   if (fail.length) { console.log('\nFAIL (' + fail.length + ')'); fail.forEach(f => console.log(' - ' + f)); process.exit(1); } console.log('\nALL PASS');
