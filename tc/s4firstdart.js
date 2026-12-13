@@ -12,9 +12,12 @@
      game's own STORY.intro hand-off (the house hub with PLAY TONIGHT, as before). No second code path for the career: same functions, same order.
    2 Match one's versus card ('Tap to start', tc/s4intro.js) closes itself after 2 s for that one match, instead of waiting for a tap while it
      holds the pull pad shut. A tap still closes it sooner.
-   3 Match one's 3 s crowd cut (tc/bigstage.js, over the pull pad: the first press only skips it) is closed as it is built.
+   3 Match one's opening 3 s crowd cut (tc/bigstage.js, over the pull pad: the first press only skips it) is closed as it is built: only while no dart
+     has gone, so walk-on, win and replay cuts are never touched.
    4 The creator is deferred, not lost: after match one, the hub shows a small 'Name your player' chip once. It opens the creator's own edit mode
      (Save returns to the hub). x or the chip's own tap retires it for good.
+   A signed-in player whose cloud save may still be arriving (late or failed read, save layer not ready, a stored session not yet resolved) is not 'new':
+   they keep the creator path as before.
    Nothing here touches throwing, release, flight, scoring, auth, boot or the save code. It reads save, career(), newCareer(), persist(), showMsg
    and showCreator, and writes only what That's me writes (save.name, the new career) plus one localStorage key (tops_fd_nudge). */
 (function () {
@@ -33,6 +36,14 @@
       if (!window.TOPS_S4FLAG || window.TOPS_RESETTING || window.__noGL) return false;
       if (typeof save === 'undefined' || !save || typeof career !== 'function' || typeof newCareer !== 'function' || typeof showMsg !== 'function' || typeof STORY === 'undefined') return false;
       if (career()) return false;
+      // cloud readiness: a returning player on a new or cleared device is never 'brand-new' while their save may still be on its way. Signed in but the save
+      // layer not ready for this account, a read that is late (NET.pullLate) or failed (NET.pullFailed), or a stored sign-in session the page has not
+      // resolved yet: keep the creator path (the old behaviour), which the sign-in adoption already handles. Guests (no session) are unaffected.
+      if (typeof NET !== 'undefined' && NET) {
+        if (NET.pullLate || NET.pullFailed) return false;
+        if (NET.user && !(window.TOPS_S4SAVE && TOPS_S4SAVE.ready && TOPS_S4SAVE.ready())) return false;
+        if (!NET.user) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) return false; } } catch (e) { return false; } }
+      }
       if ((save.matches | 0) > 0 || (save.darts | 0) > 0 || (save.totThrows | 0) > 0) return false;
       const sl = save.slots; if (sl && (sl.run || sl.career)) return false;
       return true;
@@ -87,11 +98,13 @@
   // the cut's own close(). Later matches keep it.
   // the cut plays its crowd clap (sfxClap / sfxCheer) the instant it is built, before it can be closed. For the cut we are about to close (match one, its element
   // built but not yet shown: 'on' is added a frame later) the sound is skipped; every other call goes through untouched. tc/bigstage.js is not edited.
+  // the OPENING cut only: match one (S.fastIntro), no dart thrown yet, match live. Walk-on, win and replay cuts come later (a dart has gone, or the match is over) and are left alone.
+  const opening = () => { try { return !!(typeof S !== 'undefined' && S && S.fastIntro && !S.done && !(S.throwsMade | 0) && !((S.log || []).length)); } catch (e) { return false; } };
   function muteCutSfx() { ['sfxClap', 'sfxCheer'].forEach(n => { const f = window[n]; if (typeof f !== 'function' || f.__fd) return;
-      const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && typeof S !== 'undefined' && S && S.fastIntro) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
+      const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && opening()) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
   muteCutSfx();
   function watchCut() {
-    const kill = el => { if (!el || el.dataset.fdCut) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdCut = '1'; el.style.display = 'none';
+    const kill = el => { if (!el || el.dataset.fdCut) return; if (!opening()) return; el.dataset.fdCut = '1'; el.style.display = 'none';
       try { if (window.TOPS_BIGSTAGE && TOPS_BIGSTAGE.close) TOPS_BIGSTAGE.close('firstdart'); LOG('fd_cut_skip', {}); } catch (e) { console.warn('firstdart cut', e); } };
     new MutationObserver(() => kill(document.getElementById('bsCut'))).observe(document.body, { childList: true });
   }
@@ -114,7 +127,7 @@
     el = document.createElement('div'); el.id = 'fdNudge'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Name your player');
     el.innerHTML = '<button type="button" class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Name your player</button><button type="button" class="x" aria-label="Dismiss">×</button>';
     document.body.appendChild(el);
-    el.querySelector('.go').onclick = () => { retire('open'); try { const hp = $id('hubPop'); if (hp) hp.hidden = true; showCreator(true); } catch (e) { console.warn('firstdart open creator', e); } };
+    el.querySelector('.go').onclick = () => { try { const hp = $id('hubPop'); if (hp) hp.hidden = true; showCreator(true); retire('open'); } catch (e) { console.warn('firstdart open creator', e); } };   // retired only once the creator has opened: if it throws, the chip stays
     el.querySelector('.x').onclick = () => retire('dismiss');
     return el;
   }

@@ -83,6 +83,16 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
     await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
+    if (vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
+        NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
+        NET.user = { id: '11111111-1111-1111-1111-111111111111' }; o.signedInNotReady = f(); NET.user = sv.user;
+        localStorage.setItem('sb-test-auth-token', '{"x":1}'); o.storedSession = f(); localStorage.removeItem('sb-test-auth-token'); o.after = f(); return o; });
+      ok(c.cloud.guest === true && c.cloud.after === true && c.cloud.pullLate === false && c.cloud.pullFailed === false && c.cloud.signedInNotReady === false && c.cloud.storedSession === false, vp.name + ' D: signed in and not ready, a late or failed cloud read, or an unresolved stored session is never treated as brand-new; guests are', c.cloud);
+      // and the click itself: with a late read the creator opens (nothing is skipped, no career is made)
+      await p.evaluate(() => { NET.pullLate = 1; }); for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300); await p.waitForTimeout(1500);
+      c.lateTap = await p.evaluate(() => ({ creator: !document.getElementById('creator').hidden, career: !!career() })); ok(c.lateTap.creator && !c.lateTap.career, vp.name + ' D: New career with a late cloud read opens the creator and makes no career', c.lateTap);
+      await p.evaluate(() => { NET.pullLate = 0; showTitle(); }); await p.waitForTimeout(800); }
+    c.model0 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null }));
     for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300);
     await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && typeof career === 'function' && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
     c.before = await p.evaluate(() => !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on')); ok(!c.before, vp.name + ' C: no chip before match one', c);
@@ -108,6 +118,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       ok(c.edit.creator && c.edit.back && /Edit your look/.test(c.edit.title), vp.name + ' C: the chip opens the creator in edit mode', c.edit); ok(c.edit.nudge === '0' && !c.edit.chip, vp.name + ' C: opening it retires the chip', c.edit);
       await p.evaluate(() => { document.getElementById('cName').value = 'Hayden'; document.getElementById('btnCreate').click(); }); await p.waitForTimeout(1200);
       c.after = await p.evaluate(() => ({ name: save.name, career: !!career(), hub: !document.getElementById('hub').hidden, chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') }));
+      c.model1 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null, vme: save.vlook && save.vlook.me || null })); ok(c.model1.me === c.model0.me && c.model1.model === c.model0.model, vp.name + ' C: renaming through the chip never changes the player model', [c.model0, c.model1]);
       ok(c.after.name === 'Hayden' && c.after.career && c.after.hub && !c.after.chip, vp.name + ' C: Save keeps the career, names the player and returns to the hub', c.after);
       await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500);
       c.reload = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(c.reload.nudge === '0' && !c.reload.chip, vp.name + ' C: retired for good after a reload', c.reload);
