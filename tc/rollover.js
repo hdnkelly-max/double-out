@@ -281,9 +281,15 @@
 
   // ---------- saving ----------
   // the window's comparison: the career as the player left it, without the field the hub fills in by itself on opening (the next opponent). Progress the player makes (money, equipment, stat points, the creator) all show.
-  /* keepNext: when the baseline had no next opponent, a next opponent that appears is the hub filling it in and is ignored; a player's very first route choice made in that state is ignored with it (low value, accepted: the next opponent is derived, not progress). When the baseline had one, any change to it counts. */
-  const hadNext = o => !!(o && o.career && typeof o.career === 'object' && o.career.next);
-  const wsig = (o, keepNext) => { try { const c = o && o.career; return sig(!keepNext && c && typeof c === 'object' && 'next' in c ? Object.assign({}, o, { career: Object.assign({}, c, { next: 0 }) }) : o); } catch (e) { return String(Math.random()); } };   // keepNext: the baseline already had a next opponent, so a change to it is the player's (a route choice), not the hub filling it in
+  /* The window's comparison ignores three things the game fills in by itself when a career is first shown (measured on a real career, test e 2b): the sponsor set (sp, v12), the home (career.home) and the next opponent (career.next).
+     Each is ignored ONLY while the baseline (the slot as it was when the account's career came into play) did not have it: a baseline that had it counts any change to it as the player's. Low value, accepted: the player's very first
+     route choice, first home purchase or first sponsor change made in a baseline that had none is ignored with the fill-in (money and equipment changes still show in the bank, owned items and the rest of the career). */
+  const nonEmpty = v => !!v && (typeof v !== 'object' || Object.keys(v).length > 0);
+  const hadNext = o => { const c = o && o.career && typeof o.career === 'object' ? o.career : null; return { next: nonEmpty(c && c.next), home: nonEmpty(c && c.home), sp: nonEmpty(o && o.sp) }; };   // what the baseline had (the name is kept: it is passed through as 'keep')
+  const wsig = (o, keep) => { try { const k = keep || {}; let t = o; const c = o && o.career;
+    if (c && typeof c === 'object' && ((!k.next && 'next' in c) || (!k.home && 'home' in c))) { const c2 = Object.assign({}, c); if (!k.next) delete c2.next; if (!k.home) delete c2.home; t = Object.assign({}, t, { career: c2 }); }
+    if (!k.sp && t && 'sp' in t) { t = Object.assign({}, t); delete t.sp; }
+    return sig(t); } catch (e) { return String(Math.random()); } };   /* a key is removed, not blanked: a baseline without it and a save that has it must compare equal */
   const _persist = persist;
   persist = function () { if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)

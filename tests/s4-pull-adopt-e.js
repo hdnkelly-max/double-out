@@ -47,6 +47,10 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
   const otherRow = () => ({ data: null, sv: 6 });
 
   const wnd = p => p.evaluate(() => { try { document.getElementById('login').hidden = true; } catch (e) {} });
+  // a REAL career in an account's slot, made by the game itself (newCareer, the hub): the game's own migrations have nothing left to add to it, so a write in the window that changes nothing compares equal. Synced (base/sv 3, row on the server), no next opponent. The page's own (guest) save is wiped after, so no guest question is asked.
+  const realSlot = (p, uid, name, bank) => p.evaluate(([u, n, bk]) => { newCareer(); showHub(); persist(); const s = JSON.parse(JSON.stringify(save)); s.name = n; s.career.bank = bk; if (s.career.circuit) s.career.circuit.bank = bk; delete s.career.next; s.base = 3; s.sv = 3; s.unsent = false; delete s.reset4; delete s.cloudUser;
+    localStorage.setItem('doubleout_s4:' + u, JSON.stringify(s)); window.__ROWS[u] = { data: JSON.parse(JSON.stringify(s)), sv: 3 }; window.__preset = JSON.parse(JSON.stringify(s)); save.career = null; save.matches = 0; delete save.reset4; persist(); showTitle(); }, [uid, name, bank]);
+  const deepDiff = p => p.evaluate(() => { const o = []; const w = (a, b, pa) => { if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) w(a[k], b[k], pa ? pa + '.' + k : k); } else if (JSON.stringify(a) !== JSON.stringify(b)) o.push(pa); }; w(window.__preset, save, ''); return o.filter(x => !/^(funnel|sv|base|unsent|authSeen|cloudUser|owner|pn|reset4)$/.test(x)); });
   // 1. adopt re-baselines: after a clean adopt in the window, the migrations and the hub's own writes are not marked unsent, so a later cross-device pull is a clean adopt (no kept copy)
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p); await goTitle(p);
     await p.evaluate(() => window.__relRead({ data: window.__mk('Other device', 5000, 6), sv: 6 })); await p.waitForFunction(() => save.base === 6, null, { timeout: 40000 }).catch(() => {});
@@ -57,14 +61,17 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
 
   // 2. a fresh (blank) account slot with an existing cloud row: housekeeping writes at the title and hub are not progress: nothing marked unsent, no kept copy, the cloud copy adopted cleanly
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(u2 => { localStorage.removeItem('doubleout_s4:' + u2); window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; }, UID2);
-    await signInHeld(p, true); await wnd(p); const pre = await p.evaluate(() => { showTitle(); persist(); const t = !!save.unsent; showHub(); persist(); return { t, h: !!save.unsent, career: !!save.career }; });
-    ok(pre.t === false && pre.h === false, 'blank slot: title/hub housekeeping persists are not marked unsent', pre);
+    await signInHeld(p, true); await wnd(p); const pre = await p.evaluate(() => { showTitle(); persist(); const t = !!save.unsent; save.hubSeen = true; save.dailyShown = '2026-12-13'; persist(); return { t, h: !!save.unsent, career: !!save.career };   /* a blank slot has no hub (it needs a career): housekeeping flags written after the title are the stand-in */ });
+    ok(pre.t === false && pre.h === false, 'blank slot: title housekeeping persists and flag writes are not marked unsent', pre);
     await goTitle(p); await p.evaluate(() => window.__relRead({ data: window.__mk('Second acct', 222, 3), sv: 3 })); await p.waitForFunction(u => save.name === 'Second acct' && TOPS_LAUNCH.who() === u, UID2, { timeout: 40000 }).catch(() => {}); const e = await info(p);
     ok(e.name === 'Second acct' && e.bank === 222 && e.base === 3 && e.conflicts === 0, 'blank slot + cloud row: adopted cleanly (the cloud career is in play), no kept copy', e); await ctx.close(); }
-  // 2b. a slot WITH a career: title and hub opening with no player edits is not progress either (the hub fills in the next opponent by itself)
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
-    const r = await p.evaluate(() => { const base = JSON.parse(JSON.stringify(save)); const d = () => { const o = []; for (const k of new Set([...Object.keys(base), ...Object.keys(save)])) { if (k === 'career' && base.career && save.career) { for (const kk of new Set([...Object.keys(base.career), ...Object.keys(save.career)])) if (JSON.stringify(base.career[kk]) !== JSON.stringify(save.career[kk])) o.push('career.' + kk); } else if (JSON.stringify(base[k]) !== JSON.stringify(save[k])) o.push(k); } return o; }; showTitle(); const t = { u: !!save.unsent, d: d() }; showHub(); const h = { u: !!save.unsent, d: d() }; return { t, h }; });
-    ok([...r.t.d, ...r.h.d].every(x => x === 'career.next'), 'career slot: the only key the title/hub changes by themselves is career.next', r); ok(r.t.u === false && r.h.u === false, 'career slot: opening the title and the hub with no edits does not mark unsent (changed keys: ' + JSON.stringify(r.t.d) + ' / ' + JSON.stringify(r.h.d) + ')', r); await ctx.close(); }
+  // 2b. a slot WITH a real career: opening the title and the hub with no player edits. Prints what the game changes by itself (the list is the evidence); marked unsent only if something other than career.next changed
+  /* ?authguard=0: with it on, a sign-in read held for 8 s degrades to the late-read mode (NET.pullLate), which marks EVERY persist unsent by itself; these two tests measure the window's own marking, so the degrade is off */
+  { const { p, ctx } = await open('?authguard=0'); await realSlot(p, UID, 'Real career', 321); await p.evaluate(() => { window.__READ = () => new Promise(r => { window.__relRead = row => r({ data: row, error: null }); }); window.__SESS = window.__SESS1; window.__cb('SIGNED_IN', window.__SESS1); });
+    await p.waitForFunction(u => TOPS_LAUNCH.who() === u && !!window.__relRead, UID, { timeout: 20000 }); await p.waitForTimeout(300); await wnd(p);
+    const t = await p.evaluate(() => { showTitle(); return { u: !!save.unsent }; }); const td = await deepDiff(p); const h = await p.evaluate(() => { showHub(); return { u: !!save.unsent }; }); const hd = await deepDiff(p);
+    ok(t.u === false && td.every(x => x === 'sp'), 'real career slot: the title changes nothing but the sponsor set (sp) and marks nothing', { t, td });
+    ok(hd.every(x => ['sp', 'career.next', 'career.home'].includes(x)), 'real career slot: the keys the hub changes by itself are only sp, career.next, career.home (measured)', { hd }); ok(h.u === false, 'real career slot: opening the hub with no edits does not mark unsent', { h, hd }); await ctx.close(); }
 
   // 3. a BLOCKED sign-out while a sign-in read is outstanding: still signed in, the window keeps marking edits, and the sign-in is run again (not left ready=false with no retry)
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
@@ -79,11 +86,12 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
   { const { p, ctx } = await open('?pulladopt=0'); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
     const m = await p.evaluate(() => { showHub(); save.career.bank = 777; persist(); return { u: !!save.unsent, bank: save.career.bank }; }); ok(m.u === false && m.bank === 777, '?pulladopt=0: a window edit is not marked unsent (old behaviour)', m); await ctx.close(); }
 
-  // 5. A -> B: B's window uses B's own baseline, never A's. Both slots hold careers that differ; A is edited in its window, A signs out, B signs in
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p); await p.evaluate(() => { save.career.bank = 31337; save.name = 'A edited'; persist(); });
+  // 5. A -> B: B's window uses B's own baseline, never A's. Both slots hold REAL careers that differ; A is edited in its window, A signs out, B signs in
+  { const { p, ctx } = await open(''); await realSlot(p, UID2, 'Second acct', 222); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p); await p.evaluate(() => { save.career.bank = 31337; save.name = 'A edited'; persist(); });
     const aMarked = await p.evaluate(() => !!save.unsent); ok(aMarked === true, 'setup: A\'s window edit is marked', { aMarked });
     await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 30000 }).catch(() => {});
-    await p.evaluate(u2 => { localStorage.setItem('doubleout_s4:' + u2, JSON.stringify(window.__mk('Second acct', 222, 3))); window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; }, UID2); await signInHeld(p, true); await wnd(p);
+    await signInHeld(p, true); await wnd(p);
+    await p.evaluate(() => { NET.pullLate = 0; NET.offline = 0; });   /* A's held read degraded to the late-read mode, which stays set until a sign-in completes; B's window is measured without it (the late mode marks every persist unsent by itself) */
     const r = await p.evaluate(() => { persist(); const u1 = !!save.unsent; save.career.bank = 5; persist(); return { who: TOPS_LAUNCH.who(), u1, u2: !!save.unsent, name: save.name, a: (() => { try { const a = JSON.parse(localStorage.getItem('doubleout_s4:' + window.__UID)); return { bank: a.career.bank, name: a.name }; } catch (e) { return null; } })() }; });
     ok(r.who === UID2 && r.name === 'Second acct' && r.a && r.a.bank === 31337 && r.a.name === 'A edited', 'B is in play on its own career, A\'s edited career sits in A\'s slot (the two baselines differ)', r);
     ok(r.u1 === false, 'account B in its window: a write with no change is not marked by A\'s baseline', r); ok(r.u2 === true, 'and B\'s own real edit is marked (the mechanism is live for B)', r); await ctx.close(); }
