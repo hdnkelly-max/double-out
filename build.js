@@ -89,6 +89,7 @@ const s4fd=fs.existsSync('tc/s4feed.js')?`<script>${fs.readFileSync('tc/s4feed.j
 const s4ui=fs.existsSync('tc/s4ui.js')?`<script>${fs.readFileSync('tc/s4ui.js','utf8')}</script>\n`:'';
 const s4pl=fs.existsSync('tc/s4play.css')?`<style>${fs.readFileSync('tc/s4play.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4play.js','utf8')}</script>\n`:'';
 const s4obj=fs.existsSync('tc/s4objective.js')?`<script>${fs.readFileSync('tc/s4objective.js','utf8')}</script>\n`:'';   /* S4 career objective line on the debrief (Builder), ?objective=1 only */
+const s4oh=fs.existsSync('tc/s4objhub.js')?`<script>${fs.readFileSync('tc/s4objhub.js','utf8')}</script>\n`:'';   /* backlog 17 and 48: next-objective line and calendar on the Home hub, ON by default, ?objective=0 kills (Builder, 14 Dec). Loads before the house so its UI.wire runs first */
 /* S4 loop fix (Experience/Engine, backlog 8 and 47): ?loop=1 only (LOOP_DEFAULT_ON in the file is the release switch) */
 const s4lf=fs.existsSync('tc/s4loopfix.js')?`<style>${fs.readFileSync('tc/s4loopfix.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4loopfix.js','utf8')}</script>\n`:'';
 /* same rule as the page0 list (see MODULE LIST RULE below): one module per line, load order */
@@ -258,6 +259,7 @@ const page0Mods=[
   s4fdt,
   s4kp,
   s4sl,
+  s4oh,
   s4hs,
   s4out,
   s4p,
