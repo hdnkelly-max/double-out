@@ -60,11 +60,11 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     await signInHeld(p, true); await wnd(p); const pre = await p.evaluate(() => { showTitle(); persist(); const t = !!save.unsent; showHub(); persist(); return { t, h: !!save.unsent, career: !!save.career }; });
     ok(pre.t === false && pre.h === false, 'blank slot: title/hub housekeeping persists are not marked unsent', pre);
     await goTitle(p); await p.evaluate(() => window.__relRead({ data: window.__mk('Second acct', 222, 3), sv: 3 })); await p.waitForFunction(u => save.name === 'Second acct' && TOPS_LAUNCH.who() === u, UID2, { timeout: 40000 }).catch(() => {}); const e = await info(p);
-    ok(e.name === 'Second acct' && e.conflicts === 0, 'blank slot + cloud row: adopted cleanly, no kept copy', e); await ctx.close(); }
+    ok(e.name === 'Second acct' && e.bank === 222 && e.base === 3 && e.conflicts === 0, 'blank slot + cloud row: adopted cleanly (the cloud career is in play), no kept copy', e); await ctx.close(); }
   // 2b. a slot WITH a career: title and hub opening with no player edits is not progress either (the hub fills in the next opponent by itself)
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
-    const r = await p.evaluate(() => { const base = JSON.parse(JSON.stringify(save)); const d = () => { const o = []; for (const k of new Set([...Object.keys(base), ...Object.keys(save)])) if (JSON.stringify(base[k]) !== JSON.stringify(save[k])) o.push(k); return o; }; showTitle(); const t = { u: !!save.unsent, d: d() }; showHub(); const h = { u: !!save.unsent, d: d() }; return { t, h }; });
-    ok(r.t.u === false && r.h.u === false, 'career slot: opening the title and the hub with no edits does not mark unsent (changed keys: ' + JSON.stringify(r.t.d) + ' / ' + JSON.stringify(r.h.d) + ')', r); await ctx.close(); }
+    const r = await p.evaluate(() => { const base = JSON.parse(JSON.stringify(save)); const d = () => { const o = []; for (const k of new Set([...Object.keys(base), ...Object.keys(save)])) { if (k === 'career' && base.career && save.career) { for (const kk of new Set([...Object.keys(base.career), ...Object.keys(save.career)])) if (JSON.stringify(base.career[kk]) !== JSON.stringify(save.career[kk])) o.push('career.' + kk); } else if (JSON.stringify(base[k]) !== JSON.stringify(save[k])) o.push(k); } return o; }; showTitle(); const t = { u: !!save.unsent, d: d() }; showHub(); const h = { u: !!save.unsent, d: d() }; return { t, h }; });
+    ok([...r.t.d, ...r.h.d].every(x => x === 'career.next'), 'career slot: the only key the title/hub changes by themselves is career.next', r); ok(r.t.u === false && r.h.u === false, 'career slot: opening the title and the hub with no edits does not mark unsent (changed keys: ' + JSON.stringify(r.t.d) + ' / ' + JSON.stringify(r.h.d) + ')', r); await ctx.close(); }
 
   // 3. a BLOCKED sign-out while a sign-in read is outstanding: still signed in, the window keeps marking edits, and the sign-in is run again (not left ready=false with no retry)
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
@@ -79,11 +79,14 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
   { const { p, ctx } = await open('?pulladopt=0'); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p);
     const m = await p.evaluate(() => { showHub(); save.career.bank = 777; persist(); return { u: !!save.unsent, bank: save.career.bank }; }); ok(m.u === false && m.bank === 777, '?pulladopt=0: a window edit is not marked unsent (old behaviour)', m); await ctx.close(); }
 
-  // 5. A -> B: B's window uses B's own baseline, never A's. A's slot is edited in its window, A signs out, B signs in: B's untouched slot is not marked unsent by A's leftovers
+  // 5. A -> B: B's window uses B's own baseline, never A's. Both slots hold careers that differ; A is edited in its window, A signs out, B signs in
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await signOutClean(p); await signInHeld(p); await wnd(p); await p.evaluate(() => { save.career.bank = 31337; save.name = 'A edited'; persist(); });
+    const aMarked = await p.evaluate(() => !!save.unsent); ok(aMarked === true, 'setup: A\'s window edit is marked', { aMarked });
     await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 30000 }).catch(() => {});
-    await p.evaluate(u2 => { localStorage.removeItem('doubleout_s4:' + u2); window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; }, UID2); await signInHeld(p, true); await wnd(p);
-    const r = await p.evaluate(() => { persist(); return { who: TOPS_LAUNCH.who(), u: !!save.unsent, name: save.name }; }); ok(r.who === UID2 && r.u === false, 'account B in its window: not marked unsent by account A\'s baseline', r); await ctx.close(); }
+    await p.evaluate(u2 => { localStorage.setItem('doubleout_s4:' + u2, JSON.stringify(window.__mk('Second acct', 222, 3))); window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; }, UID2); await signInHeld(p, true); await wnd(p);
+    const r = await p.evaluate(() => { persist(); const u1 = !!save.unsent; save.career.bank = 5; persist(); return { who: TOPS_LAUNCH.who(), u1, u2: !!save.unsent, name: save.name, a: (() => { try { const a = JSON.parse(localStorage.getItem('doubleout_s4:' + window.__UID)); return { bank: a.career.bank, name: a.name }; } catch (e) { return null; } })() }; });
+    ok(r.who === UID2 && r.name === 'Second acct' && r.a && r.a.bank === 31337 && r.a.name === 'A edited', 'B is in play on its own career, A\'s edited career sits in A\'s slot (the two baselines differ)', r);
+    ok(r.u1 === false, 'account B in its window: a write with no change is not marked by A\'s baseline', r); ok(r.u2 === true, 'and B\'s own real edit is marked (the mechanism is live for B)', r); await ctx.close(); }
 
   await b.close(); srv.close();
   if (fail.length) { console.log('\nFAIL (' + fail.length + ')'); fail.forEach(f => console.log(' - ' + f)); process.exit(1); } console.log('\nALL PASS');

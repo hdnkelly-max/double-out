@@ -281,12 +281,13 @@
 
   // ---------- saving ----------
   // the window's comparison: the career as the player left it, without the field the hub fills in by itself on opening (the next opponent). Progress the player makes (money, equipment, stat points, the creator) all show.
-  const wsig = o => { try { const c = o && o.career; return sig(c && typeof c === 'object' && 'next' in c ? Object.assign({}, o, { career: Object.assign({}, c, { next: 0 }) }) : o); } catch (e) { return String(Math.random()); } };
+  const hadNext = o => !!(o && o.career && typeof o.career === 'object' && o.career.next);
+  const wsig = (o, keepNext) => { try { const c = o && o.career; return sig(!keepNext && c && typeof c === 'object' && 'next' in c ? Object.assign({}, o, { career: Object.assign({}, c, { next: 0 }) }) : o); } catch (e) { return String(Math.random()); } };   // keepNext: the baseline already had a next opponent, so a change to it is the player's (a route choice), not the hub filling it in
   const _persist = persist;
   persist = function () { if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)
        is unsent progress: the verdict then keeps it first (resume or a kept copy) and never adopts the cloud copy over it. Only a real change counts: the sign-in's own housekeeping writes do not. */
-    else if (PA && st.sw && st.sw.gen === st.gen && !st.ready && !st.stopped) { try { if ((st.sw.had || hasCareer(save)) && wsig(save) !== st.sw.sig0) { save.unsent = true; st.edits++; } } catch (e) {} }   // a blank slot with no career yet has nothing to protect: its housekeeping writes are not progress
+    else if (PA && st.sw && st.sw.gen === st.gen && !st.ready && !st.stopped) { try { if ((st.sw.had || hasCareer(save)) && wsig(save, st.sw.hadNext) !== st.sw.sig0) { save.unsent = true; st.edits++; } } catch (e) {} }   // a blank slot with no career yet has nothing to protect: its housekeeping writes are not progress
     return _persist.apply(this, arguments); };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
   function push() {
     if (st.inflight) { st.again = true; return st.inflight; }
@@ -380,6 +381,7 @@
     let mine; try { const { data, error } = await agRead(sb.rpc('tops_s3_mine')); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
     if (mine.status !== 'found' && mine.status !== 'none') return { ok: false, why: 'archive ' + mine.status };
     if (save.unsent || hasCareer(save)) { if (!(await keepStable('local only at sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; }   // a local career with no server copy: kept, never lost
+    const s0 = wsig(save, hadNext(save)), had0 = hasCareer(save);   // what was kept above; the awaits below (the guest question, the init call) are a gap in which the player can still change things
     // 3
     const pk = 'tops_s4_pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
     if (!seed || !seed.born4) {
@@ -393,6 +395,7 @@
     let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
+    if (PA && (had0 || hasCareer(save)) && wsig(save, hadNext(save)) !== s0) { if (!(await keepStable('changed during sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; chk(); }   // pull-adopt r4: progress made while the guest question and the init call were out is kept first (keepStable returns only on a stable copy; nothing awaits between it and the adopt below)
     if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
@@ -411,7 +414,7 @@
       if (gen !== st.gen) return;
       if (L.who() !== user.id && (PA ? adoptHeld() : (NET.pullLate && lateAway()))) { st.why = 'busy'; st.retryT = setTimeout(() => { if (gen === st.gen) netSignedIn(user); }, 5000); return; }   // a late sign-in never swaps the save slot under a player who is in the creator, a lobby or a match: it waits for the title
       if (!switchSlot(user.id)) { showFail('switch'); ev('s4_switch_blocked', {}); return; }
-      st.uid = user.id; NET.user = user; st.sw = { gen, sig0: wsig(save), had: hasCareer(save) }; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
+      st.uid = user.id; NET.user = user; st.sw = { gen, sig0: wsig(save, hadNext(save)), hadNext: hadNext(save), had: hasCareer(save) }; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
       try { const el = document.getElementById('login'); if (el) el.hidden = true; } catch (e) {}
       let r; try { r = await rollover(user.id, gen); } catch (e) { if (e === STALE) return; throw e; }
       if (gen !== st.gen || bootStale()) return;
@@ -430,13 +433,16 @@
   // signing out: back to the guest slot (the account's career stays in its own)
   const _nso = typeof netSignOut === 'function' ? netSignOut : null;
   if (_nso) netSignOut = async function () {
-    const gen = ++st.gen, wasReady = st.ready, wasBehind = st.behind, wasPend = st.pendConflict, wasSw = st.sw, wasUser = NET.user; st.behind = null; st.pendConflict = false; clearTimeout(st.retryT); notice(); if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(NET.pushT);
+    const gen = ++st.gen, wasReady = st.ready, wasBehind = st.behind, wasPend = st.pendConflict, wasSw = st.sw, wasUser = NET.user, sigAt = PA ? wsig(save, hadNext(save)) : null, hadN = hadNext(save); st.behind = null; st.pendConflict = false; clearTimeout(st.retryT); notice(); if (st.guestRes) st.guestRes(false); st.ready = false; clearTimeout(NET.pushT);
     const ok = await serial(async () => { if (st.inflight) { try { await st.inflight; } catch (e) {} } if (gen !== st.gen) return false;
+      if (PA && sigAt !== null && (wasReady || hasCareer(save)) && wsig(save, hadN) !== sigAt) { save.unsent = true; st.edits++; }   // changed in the gap before this call ran: unsent, so a failing write blocks the switch (switchSlot) and the next sign-in keeps it
       if (!switchSlot('guest')) { st.why = 'signout'; return false; } st.uid = null; return true; });
     if (!ok) { if (gen === st.gen) { st.ready = wasReady; st.behind = wasBehind; st.pendConflict = wasPend; notice();
       /* still signed in: the sign-in this call superseded (its read, or its held retry) is run again under the new generation, and the window's baseline follows the generation, so edits made meanwhile stay marked */
-      if (wasSw) st.sw = Object.assign({}, wasSw, { gen });
-      if (!wasReady && wasUser && NET.user && NET.user.id === wasUser.id) { clearTimeout(st.retryT); st.retryT = setTimeout(() => { if (NET.user && NET.user.id === wasUser.id && gen === st.gen && !st.ready) netSignedIn(wasUser); }, 5000); } } say('Not signed out', 'This phone couldn’t keep your progress, so you’re still signed in. Free some space and try again.'); ev('s4_signout_blocked', {}); return; }
+      /* edits made in the gap (this call's await, before it was known to fail) were not marked: st.ready and the window's generation had both changed. They are now, before anything re-baselines */
+      if (PA && sigAt !== null && (wasReady || hasCareer(save)) && wsig(save, hadN) !== sigAt) { save.unsent = true; st.edits++; writeLocal(); ev('s4_signout_gap_edit', {}); }
+      if (PA && wasSw) st.sw = Object.assign({}, wasSw, { gen });
+      if (PA && !wasReady && wasUser && NET.user && NET.user.id === wasUser.id) { clearTimeout(st.retryT); st.retryT = setTimeout(() => { if (NET.user && NET.user.id === wasUser.id && gen === st.gen && !st.ready) netSignedIn(wasUser); }, 5000); } } say('Not signed out', 'This phone couldn’t keep your progress, so you’re still signed in. Free some space and try again.'); ev('s4_signout_blocked', {}); return; }
     return _nso.apply(this, arguments); };
 
   // an explicit career reset (the title's "Start a new career"): the next save tells the server it's deliberate (sql: reset4 = the base)
