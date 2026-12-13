@@ -44,7 +44,9 @@ async function capture(b, base, W, H, off) {
   const tap = t => `(() => { const b = [...document.querySelectorAll('button')].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight && x.textContent.replace(/\\s+/g, ' ').trim().toLowerCase() === ${JSON.stringify(t)}; }); if (!b) throw new Error('no button ${t}'); b.click(); })()`;
   await shot('creator', () => { $('login').hidden = true; try { showCreator(); } catch (e) { showScreen('creator'); } });
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.totThrows = 5; save.name = 'Hayden'; save.matches = 30; newCareer(); const c = career(); c.tier = 1; c.bank = 640; c.wins = 3; c.losses = 2; c.pts = 2400; c.darts = 150; newSeason(c); save.tcWelSeen = 1; persist(); $('login').hidden = true; });
-  await shot('hub_home', () => showHub('play'), 3000); await clean();
+  // hub_home: tc/s4hubsettle.js repaints the night block (.hs-prep, which moves #lfPts into a chip) on a DOM mutation, so one build can be caught before it and the
+  // other after. The page is nudged with a throwaway node until the block is there (12 s at most), then both builds are compared in the same state.
+  await shot('hub_home', async () => { showHub('play'); await new Promise(r => { const t0 = Date.now(), f = () => { if (document.querySelector('.hs-prep') || Date.now() - t0 > 12000) return r(); const d = document.createElement('i'); d.hidden = true; document.body.appendChild(d); setTimeout(() => d.remove(), 50); setTimeout(f, 500); }; setTimeout(f, 1500); }); }, 1500); await clean();
   for (const t of ['shop', 'locker']) { await shot('hub_' + t, tap(t)); await clean(); }
   await shot('hub_menu_open', () => document.getElementById('rbMenu').click(), 900); await p.evaluate(() => { const m = document.getElementById('rbMenuSheet'); if (m) m.remove(); showHub('play'); }); await p.waitForTimeout(800); await clean();
   await shot('result', () => showScreen('result'));
