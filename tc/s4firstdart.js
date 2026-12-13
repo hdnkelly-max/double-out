@@ -163,14 +163,18 @@
   const vis = e => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; };
   // placement: on the stage floor, bottom-right, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
   // sits bottom-right, where the stage floor is empty (the player stands bottom-left), and never covers Practice, Phone, Card Room or the player at 360 or 390. No strip found: under the header.
-  function place() {
-    // the chip overlaps nothing: first choice is the empty stage floor BELOW the lowest control along the hub's bottom (the Play button, the hub window strip,
-    // the Customise strip); the player stands bottom-left, the chip is bottom-right and narrower on small phones (CSS). If that floor is too short
-    // (a very short screen), it sits above the highest control strip as before.
-    const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), h = el.offsetHeight || 46;
+  // candidate tops, best first: (1) the empty stage floor below the lowest control along the hub's bottom (Play button, hub window strip, Customise strip);
+  // (2) the gap above the Play tonight card; (3) last resort, above the highest control strip. The first one with a clear scene underneath (free()) wins, so the
+  // chip overlaps nothing wherever the hub has room, and never sits over a control. The player stands bottom-left; the chip is bottom-right (narrower on small phones, CSS).
+  function spots() {
+    const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), h = el.offsetHeight || 46, out = [];
     let top = Infinity, bot = -Infinity; [strip, document.querySelector('#rbApp .hs-prep'), document.querySelector('#rbApp .s4hh-go')].forEach(n => { const r = n && n.getBoundingClientRect(); if (r && r.height > 0) { if (r.top < top) top = r.top; if (r.bottom > bot) bot = r.bottom; } });
-    if (bot > -Infinity && bot + 8 + h <= innerHeight - 12) { el.style.top = Math.round(bot + 8) + 'px'; return; }
-    el.style.top = top < Infinity && top > h + 80 ? Math.round(top - h - 10) + 'px' : ''; }
+    if (bot > -Infinity && bot + 8 + h <= innerHeight - 12) out.push(Math.round(bot + 8));
+    const tn = document.querySelector('#rbApp .s4hh-tn'), hd = document.querySelector('#rbApp .rb-hd'), tr = tn && tn.getBoundingClientRect(), hb = hd ? hd.getBoundingClientRect().bottom : 56;
+    if (tr && tr.height > 0 && tr.top - h - 8 >= hb + 4) out.push(Math.round(tr.top - h - 8));
+    if (top < Infinity && top > h + 80) out.push(Math.round(top - h - 10));
+    return out; }
+  function place() { const c = spots(); for (const y of c) { el.style.top = y + 'px'; if (free()) return true; } if (!c.length) el.style.top = ''; return false; }
   // it shows only when the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
   const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;
@@ -184,7 +188,7 @@
       if (named) { retire('named'); return; }   // already named (the Look editor, or a signed-in name)
       const quiet = !window.__pyHold && !document.querySelector('.s4py, #s4Toasts > *, #achToasts > *, #s4Moment, .tc-sheet, .tc-poster, .tcpk, .tc-scrim');   // the payoff moment (tc/s4payoff.js) and the toast queue go first; the chip is neither and never joins them
       const base = quiet && (save.matches | 0) >= 1 && vis($id('hub')) && vis($id('rbApp')) && !(typeof S !== 'undefined' && S && !S.done);
-      if (base) { build(); place(); if (free()) el.classList.add('on'); else el.classList.remove('on'); } else if (el) el.classList.remove('on');
+      if (base) { build(); if (place()) el.classList.add('on'); else el.classList.remove('on'); } else if (el) el.classList.remove('on');
     } catch (e) {}
   }
   let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
