@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1797163863414";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797166458303";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -16019,7 +16019,7 @@ try{if('speechSynthesis'in window&&typeof words==='function'){const SY=window.sp
   const v=l.replace(/ scored$/,'');const n=num(v);return n==null?null:'s'+n;}catch(e){return null;}};
  let buf=[],pend=false;SY.speak=function(u){try{if(typeof S==='undefined'||!S)return orig(u);buf.push(u&&u.text||'');if(!pend){pend=true;queueMicrotask(()=>{pend=false;const raw=buf.join(' ').replace(/\s+/g,' ').trim();const parts=buf.slice();buf=[];try{const k=window.TOPS_lineClip(parts.length===1?parts[0]:raw);if(k)clip(k,.9);}catch(e){}});}}catch(e){}};}}catch(e){console.warn('no-speech map',e);}
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.46)</script>
+</script>
 <style id="v04-css">
 #btnSettle,.hr .settle{display:none!important}
 .card-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
@@ -16052,7 +16052,7 @@ setInterval(()=>{if(!S||!S.p||S.p.length<2){prev=null;doneSaid=false;return;}
  prev=[S.p[0].score,S.p[1].score];
  if(S.cur===0&&!S.pulling&&S.visit&&S.visit.length===0&&!S.aimSaid){S.aimSaid=1;say('aim',ui.tier>=4?.06:.12);}if(S.cur!==0)S.aimSaid=0;},500);
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.47)</script>
 <script>
 /* ===== v0.5: perfect = tight, AI heart rate, audible heartbeat, 9 new cards ===== */
 (function(){
@@ -16134,7 +16134,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.92';
+window.TOPS_VER='6.93';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19248,6 +19248,7 @@ window.TOPS_CAREER_BAK={list,backup,restore,played,_line:line};
     try {
       if (['s4Lvl', 's4spParcel', 's4spSheet', 's4spReveal', 's4Keep'].some(i => vis($(i)))) return true;   /* a card that is mounted but hidden (display none or hidden) holds nothing back */
       if (vis(document.querySelector('.s5promo')) || vis(document.querySelector('.s4m-maj'))) return true;
+      if (vis(document.querySelector('.s4py'))) return true;   /* the 180 tail / winning-double stamp (tc/s4payoff.js) is a full-screen moment: notices wait behind it */
       const m = $('msg'); if (m && !m.hidden) return true;
       if (root.TOPS_S4CASH && TOPS_S4CASH.active()) return true;
       if (root.TOPS_S4BEST && TOPS_S4BEST.active()) return true;
@@ -39607,7 +39608,7 @@ html.s4in #intro{display:none!important}
   if (typeof UI.wire === 'function') { const _w = UI.wire; UI.wire = function () { const r = _w.apply(this, arguments); fixName(); return r; }; }
   window.TOPS_S4PHONE = { realName, fixName, phone, sub: k => { if (k) SUB = k; return SUB; } };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
 <style>/* S4 Big Stage (Experience, behind ?s4=1): the camera pane cut. It sits exactly on the player pane (--lk-* from the game's layout),
    above the pull pad so a skip tap never reaches it, under the score bug, the header and the walk-on. */
 #bsCut{position:fixed;left:var(--lk-px,0);top:var(--lk-py,50%);width:var(--lk-pw,100vw);height:var(--lk-ph,40vh);z-index:31;overflow:hidden;background:#0a0b0e;
@@ -42412,7 +42413,8 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
       try { window.LOG && LOG('s4_nine_on', { mine: !!mine, left: start }); } catch (e) {}
     } catch (e) {}
   }
-  const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return ((me.legs || 0) + 1) >= need; } catch (e) { return false; } };
+  /* payoff-r1 (12 Dec): achVisit runs AFTER landCore has counted the leg (me.legs++ is in the winning dart's own code), so the winning leg is already in me.legs here: a match win is legs >= need, not legs + 1 >= need. The old +1 read every leg before the last one as a match win too (a 121 out in leg 1 of a best of 3 got no checkout moment). */
+  const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return (me.legs || 0) >= need; } catch (e) { return false; } };
   const _av = achVisit;
   /* REWARD DIRECTOR step 3 (doc 143, behind ?rwdir=1): your 180 and your 100+ checkout ask TOPS_RWDIR for their slot, so the Major gap and the one-at-a-time rule
      see them, and the real end of the moment frees the slot. Flag off or director missing: exactly as before. The draw, the timings and the art are NOT changed
@@ -42526,6 +42528,124 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
     } catch (e) {}
     return r;
   };
+})();
+</script>
+<style>/* S4 payoff (backlog 12 + 13, ?payoff=0 off). Every class is py-* and lives under .s4py. Opacity / transform animations only.
+   The 180 tail sits under the header (board area, clear of the HR chip and the camera frame); the winning-double stamp sits in the same strip. */
+.s4py{position:fixed;inset:0;z-index:8995;pointer-events:none;overflow:hidden;contain:strict;background:none!important;border:0!important;box-shadow:none!important}
+.s4py.py-out{opacity:0;transition:opacity .16s linear}
+/* 180: crowd on its feet (edge glow, two waves) + the caller's line as a ribbon with an equaliser. ~2.6 s from the dart */
+.s4py .py-edge{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,196,80,.42) 0,rgba(255,196,80,0) 17%,rgba(255,196,80,0) 83%,rgba(255,196,80,.42) 100%);opacity:0;animation:pyEdge 2.1s .4s ease-out both}
+.s4py .py-rib{position:absolute;left:50%;top:calc(var(--py-top,48px) + 8px);display:flex;align-items:center;gap:11px;padding:6px 18px 6px 13px;border-radius:999px;white-space:nowrap;font-family:var(--display);background:linear-gradient(180deg,rgba(44,30,6,.95),rgba(22,15,3,.97));border:1.5px solid rgba(255,214,107,.88);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(255,190,60,.38);opacity:0;animation:pyRib 2.2s .4s both}
+.s4py .py-rib b{font-size:17px;line-height:1;font-weight:800;font-style:italic;letter-spacing:.07em;color:#ffe08a;text-shadow:0 0 12px rgba(255,190,60,.75),0 2px 0 #3a1f02}
+.s4py .py-eq{display:flex;align-items:flex-end;gap:2.5px;height:20px}
+.s4py .py-eq i{display:block;width:3.5px;height:100%;border-radius:2px;background:linear-gradient(#fff3c2,#e5a52a);transform-origin:50% 100%;transform:scaleY(.3);animation:pyEq .62s ease-in-out 3 both}
+.s4py .py-eq i:nth-child(2){animation-delay:.07s}.s4py .py-eq i:nth-child(3){animation-delay:.14s}.s4py .py-eq i:nth-child(4){animation-delay:.05s}.s4py .py-eq i:nth-child(5){animation-delay:.11s}
+.s4py .py-eq i{animation-delay:calc(.4s + var(--d,0s))}
+/* winning double: a stamp in the same strip, green-gold like the checkout moment, plus a short hit flash */
+.s4py .py-dbl{position:absolute;left:50%;top:calc(var(--py-top,48px) + 8px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 22px 7px;border-radius:14px;font-family:var(--display);white-space:nowrap;background:linear-gradient(180deg,rgba(8,36,22,.95),rgba(5,22,13,.97));border:1.5px solid rgba(143,240,178,.9);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 24px rgba(80,220,140,.45);opacity:0;animation:pyDbl 1s both}
+.s4py .py-dbl small{font-size:11px;line-height:1;font-weight:800;letter-spacing:.3em;text-indent:.3em;color:#cfffe0;text-shadow:0 0 10px rgba(80,230,140,.8)}
+.s4py .py-dbl b{font-size:26px;line-height:1;font-weight:800;font-style:italic;letter-spacing:.05em;color:#f1fff5;text-shadow:0 0 14px rgba(80,230,140,.85),0 2px 0 #06240f}
+.s4py .py-hit{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 52%,rgba(190,255,215,.5) 100%);opacity:0;animation:pyHit .32s ease-out both}
+/* the pane punch: the whole 3D view (board and camera pane) kicks in 4 % and settles. Transform only */
+@keyframes pyPunch{0%{transform:scale(1)}30%{transform:scale(1.045)}100%{transform:scale(1)}}
+#scene.py-punch{animation:pyPunch .24s cubic-bezier(.2,.8,.3,1);transform-origin:50% 32%}
+@keyframes pyRib{0%{opacity:0;transform:translate(-50%,-10px) scale(.85)}9%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%,84%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px) scale(1)}}
+@keyframes pyDbl{0%{opacity:0;transform:translate(-50%,0) scale(1.4)}12%{opacity:1;transform:translate(-50%,0) scale(.96)}20%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px) scale(1)}}
+@keyframes pyEdge{0%{opacity:0}14%{opacity:1}38%{opacity:.35}56%{opacity:.85}100%{opacity:0}}
+@keyframes pyEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes pyHit{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.s4py .py-edge,.s4py .py-eq,.s4py .py-hit{display:none}.s4py .py-rib,.s4py .py-dbl{animation:pyFd 2.2s .4s both;transform:translateX(-50%)}.s4py .py-dbl{animation-delay:0s;animation-duration:1s}#scene.py-punch{animation:none}}
+@keyframes pyFd{0%,100%{opacity:0}12%,80%{opacity:1}}
+</style>
+<script>/* TOPS S4 PAYOFF (backlog 12 the 180 celebration, backlog 13 the winning double). DEFAULT ON, kill switch ?payoff=0 (remembered for the tab; ?payoff=1 turns it back on).
+   Off = src: the module installs nothing (no wrapper, no style, no element).
+   What already exists and is left alone: tc/s4max.js draws the 180 slam (0.85 s routine, 1.6 s first or back-to-back) and the 100+ checkout moment; the old LOOK ladder
+   calls the line, lifts the crowd and plays the game-shot sound; v10's CHECKOUT card shows a smaller out. The gap was after the slam (a 180 was over in under a second,
+   with nothing readable after it) and on the ordinary winning double (no impact beat at all).
+   180 (your own, not a drill): the slam stays; from 0.4 s a ribbon under the header carries the caller's line with an equaliser, the room's edges glow in two waves, and a
+   second crowd swell plays. The whole moment is 2.6 s from the dart. It sits under the header, clear of the HR chip and the camera frame, and takes no taps.
+   Winning double (yours): the whole 3D view (board and camera pane) punches 4 % for 240 ms, a hit flash, a low thud with a crack and a bright ping, and a stamp "DOUBLE 20"
+   for 1.25 s. A 100+ leg-out already has the big checkout moment: it gets the punch and the thud only (no second banner).
+   Presentation only: it never touches the throw (660 ms), release, flight, scoring, turn order or leg-end timing. endLeg() is NOT wrapped (r2): the stamp and punch run
+   alongside it. Every element and timer is tied to the match it started in: it is removed when that match is quit, ends (S.done), the menu opens, the tab hides, or the
+   next match starts, and a stale callback does nothing to a later match (checked against the S object captured when it was scheduled).
+   Notices: toasts (achievements) that unlock with the moment wait until it has gone (then show in order); tc/s4queue.js treats the moment as a full-screen one.
+   Wraps achVisit AFTER tc/s4max.js (it runs after s4max's own wrapper) and achToast. Every wrapper is try/catch and falls through. */
+(function () {
+  'use strict';
+  if (window.TOPS_PAYOFF) return;
+  const readFlag = () => { try { const q = new URLSearchParams(location.search).get('payoff'); if (q === '1' || q === '0') { try { sessionStorage.setItem('tops_payoff', q); } catch (e) {} return q === '1'; }
+    const s = sessionStorage.getItem('tops_payoff'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return true; };
+  const on = readFlag() && !!window.TOPS_S4FLAG && typeof achVisit === 'function' && !!window.TOPS_S4MAX;
+  if (!on) { window.TOPS_PAYOFF = { on: false }; return; }
+  const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const LOGIT = (k, d) => { try { window.LOG && LOG(k, d); } catch (e) {} };
+  const TAIL = 2600, STAMP = 1000;
+  let live = null, liveUntil = 0, reserve = false, lastAt = 0;
+  const TQ = [];
+
+  function geoTop() { try { const g = TOPS_S4MAX.geo(); return g && g.top ? g.top : 48; } catch (e) { return 48; } }
+  function flush() { reserve = false; if (live && live.isConnected) return; live = null; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { f.apply(ctx, a); } catch (e) {} }, 200 + i * 350)); }
+  /* every way out of a moment hands the held notices back to the game's own toast path (_at) exactly once: flush() empties TQ in one splice, and a moment that is being
+     replaced by the next one keeps them (keep = true) so they wait for that one instead of drawing under it */
+  function kill(d, keep) { try { if (!d) return; clearInterval(d._iv); d.remove(); } catch (e) {} if (live === d) live = null; if (!keep) { clearPunch(); flush(); } }
+  function end(d) { if (live === d) { try { d.classList.add('py-out'); } catch (e) {} setTimeout(() => kill(d), 170); } }
+  /* one test for 'this moment's match is no longer the one on screen' (used by the watcher and by every delayed sound) */
+  const gone = snap => { try { return !S || S !== snap || S.done || document.hidden || !!(document.getElementById('hudTr') && document.getElementById('hudTr').classList.contains('open')); } catch (e) { return true; } };
+  const stale = d => !d.isConnected || gone(d._S);
+  let punchId = 0;
+  function clearPunch() { try { punchId++; const sc = document.getElementById('scene'); if (sc) sc.classList.remove('py-punch'); } catch (e) {} }
+  function mount(cls, html, ms) {
+    try { if (live) kill(live, true);
+      const d = document.createElement('div'); d.className = 's4py ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--py-top', geoTop() + 'px'); d.innerHTML = html; d._S = S; document.body.appendChild(d); live = d; liveUntil = performance.now() + ms;
+      /* every exit path: the match is quit / over / replaced, the menu opens, the tab hides, or the timer runs out (a watcher, so a throttled timer can't leave it up) */
+      d._iv = setInterval(() => { if (stale(d)) kill(d); else if (!window.__pyHold && performance.now() > liveUntil) end(d); }, 120);
+      return d; } catch (e) { flush(); return null; } }
+  try { const drop = () => { if (live) kill(live); }; document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); }); addEventListener('pagehide', drop); } catch (e) {}
+
+  // audio helpers (the game's own, so mute and the audio context are respected)
+  const thud = () => { try { if (typeof thump === 'function') { thump(46, .22, .6); thump(92, .1, .3, .02); } if (typeof noiseBurst === 'function') noiseBurst({ dur: .06, freq: 2600, q: .7, gain: .2 }); } catch (e) {} };
+
+  function p180() {
+    const t = performance.now(); if (t - lastAt < 800) return; lastAt = t;
+    const d = mount('py-180', '<i class="py-edge"></i><div class="py-rib"><span class="py-eq"><i></i><i></i><i></i><i></i><i></i></span><b>ONE HUNDRED AND EIGHTY!</b></div>', TAIL);
+    if (!d) return;
+    // crowd lift: a second swell and a second cheer as the ribbon lands (the first came with the slam)
+    const snap = S; setTimeout(() => { try { if (gone(snap)) return; const lv = (S.tier && S.tier.crowd) || .5; if (typeof sfxSwell === 'function') sfxSwell(lv * .55, 1.7, 760, .8, 0); if (typeof V !== 'undefined' && V.cheer) V.cheer(.7); } catch (e) {} }, 900);
+    LOGIT('s4_payoff', { k: '180' });
+  }
+  const dblName = l => { l = String(l || '').toUpperCase(); if (l === 'BULL' || l === '50' || l === 'DBULL') return 'BULLSEYE'; const m = /^D(\d+)$/.exec(l); return m ? 'DOUBLE ' + m[1] : 'DOUBLE'; };
+  function pWin(vs0, labels, match) {
+    const t = performance.now(); if (t - lastAt < 800) return; lastAt = t;
+    const big = !!document.querySelector('.s4max.s4co');   // s4max's own 100+ checkout moment is on screen: punch and thud only, no second banner
+    try { if (!still()) { const sc = document.getElementById('scene'); if (sc) { const id = ++punchId; sc.classList.remove('py-punch'); void sc.offsetWidth; sc.classList.add('py-punch'); const off = () => { if (id === punchId) sc.classList.remove('py-punch'); }; sc.addEventListener('animationend', off, { once: true }); setTimeout(off, 400); } } } catch (e) {}
+    thud();
+    const snapS = S; if (!big) setTimeout(() => { try { if (gone(snapS)) return; if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
+    try { if (typeof V !== 'undefined' && V.lookReact) V.lookReact(900); } catch (e) {}
+    if (!big) { const l = (labels && labels.length) ? labels[labels.length - 1] : '';
+      mount('py-win', `<i class="py-hit"></i><div class="py-dbl"><small>${match ? 'GAME SHOT · THE MATCH' : 'GAME SHOT'}</small><b>${dblName(l)}</b></div>`, STAMP); }
+    else mount('py-win py-quiet', '<i class="py-hit"></i>', 380);
+    LOGIT('s4_payoff', { k: 'win', big, match: !!match });
+  }
+
+  // wrappers
+  /* achVisit runs after the game has counted the winning leg (landCore's me.legs++), so a match win is legs >= need */
+  const matchWinNow = me => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return (me.legs || 0) >= need; } catch (e) { return false; } };
+  const _av = achVisit;
+  window.achVisit = achVisit = function (tc, R, vs0) {
+    let kind = null, me = null;
+    try { me = S && S.p && S.p[tc]; const mine = !!me && tc === 0 && !me.ai && !me.remote && !(S && S.drill);
+      if (mine && R && !R.bust) { if (R.tot === 180) kind = '180'; else if (R.won) kind = 'win'; } } catch (e) {}
+    const match = kind === 'win' ? matchWinNow(me) : false;
+    if (kind) reserve = true;
+    let r; try { r = _av.apply(this, arguments); } catch (e) { reserve = false; flush(); throw e; }
+    try { if (kind === '180') p180(); else if (kind === 'win') pWin(vs0 | 0, R.labels, match); } catch (e) {}
+    if (!live) flush();
+    return r;
+  };
+  if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { try { if (!window.__pyHold && (reserve || (live && live.isConnected)) && !(live && performance.now() > liveUntil + 400)) { TQ.push([_at, this, arguments]); return; } } catch (e) {} return _at.apply(this, arguments); }; }
+  window.TOPS_PAYOFF = { on: true, isMatch: matchWinNow, p180, win: (vs0, labels, match, force) => { if (force) lastAt = 0; pWin(vs0 | 0, labels, !!match); }, live: () => !!(live && live.isConnected), TAIL, STAMP };
 })();
 </script>
 <style>/* S4 PACK RIP (Experience, ?s4=1): a sealed TOPS foil pack over the pick screen until you rip it. Transforms and opacity only. */
