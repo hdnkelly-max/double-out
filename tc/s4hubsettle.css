@@ -1,0 +1,58 @@
+/* Backlog 47 (hub first) and 53 (night settlement). Every rule hangs on body.hubsettle (added by tc/s4hubsettle.js only when the flag is on; ?hubsettle=0 removes it)
+   or on .hs-* nodes that only that script creates, so with the flag off this file changes nothing. Tokens only (tc/s4tok.css). Text 12px or more, taps 44px or more.
+   Colour: green = money in, white = out or neutral, red = the one primary button (the game's own), gold = a top-tier title only. */
+
+/* ---------- 47: the order on a phone: room, tonight (event, stakes, Play, preparation), then the rest, the house strip last ---------- */
+@media (max-width:999px),(max-height:559px){
+  body.hubsettle #rbApp .s4hh>*{order:6}
+  body.hubsettle #rbApp .s4hh>.s4hh-room{order:0}
+  body.hubsettle #rbApp .s4hh>.s4hh-tn{order:1}
+  body.hubsettle #rbApp .s4hh>.s4hh-strip{order:9}
+  /* the room gives up the height the stakes and preparation rows need (it was calc(100dvh - 480px)) */
+  body.hubsettle #rbApp .s4hh-room{height:max(190px,min(46vh,calc(100vh - 560px),calc(100dvh - 560px)))}
+}
+body.hubsettle #rbApp button.lf-pts.hs-moved{display:none}
+body.hubsettle #rbApp .s4hh-tn .hd{margin-bottom:8px}
+body.hubsettle #rbApp .hs-stk{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+body.hubsettle #rbApp .hs-stk li{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:var(--tk-r,8px);background:var(--tk-raised,#24262B);border:1px solid var(--tk-divider,#34363C)}
+body.hubsettle #rbApp .hs-stk small{font:600 12px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-sub,#B9B4AA);overflow-wrap:anywhere}
+body.hubsettle #rbApp .hs-stk b{font:400 22px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);letter-spacing:.03em;color:var(--tk-text,#F1ECE2);overflow-wrap:anywhere}
+body.hubsettle #rbApp .hs-stk li:first-child b{color:var(--tk-green,#47B881)}
+body.hubsettle #rbApp .hs-prep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+body.hubsettle #rbApp .hs-prep .hs-chip,body.hubsettle #rbApp .hs-prep .s4hh-ch{flex:1 1 128px;min-width:0;min-height:var(--tk-tap,44px);margin:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--tk-r,8px);border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);font:700 14px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:normal}
+body.hubsettle #rbApp .hs-prep .hs-chip.pts{flex-basis:100%;border-color:var(--tk-green,#47B881)}
+body.hubsettle #rbApp .hs-prep .hs-chip.pts b{font:400 22px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);color:var(--tk-green,#47B881)}
+body.hubsettle #rbApp .hs-prep .hs-chip span{overflow-wrap:anywhere;text-align:center}
+@media (max-height:700px){
+  body.hubsettle #rbApp .hs-stk{margin-bottom:8px}
+  body.hubsettle #rbApp .hs-stk li{padding:4px 8px}
+  body.hubsettle #rbApp .hs-stk b{font-size:20px}
+  body.hubsettle #rbApp .hs-prep{margin-top:8px;gap:6px}
+}
+
+/* ---------- 53: tonight's money on the result screen ---------- */
+#rbApp .hs-set{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;min-width:0;box-sizing:border-box}
+#rbApp .hs-set.hs-wait{visibility:hidden}
+#rbApp .hs-h{margin:0;font:700 12px/1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--tk-sub,#B9B4AA)}
+#rbApp .hs-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#rbApp .hs-r,#rbApp .hs-bank{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:40px;padding:0 10px 0 4px;box-sizing:border-box;width:100%;background:var(--tk-surface,#1C1D21);border-radius:var(--tk-r,8px);border:1px solid var(--tk-divider,#34363C)}
+#rbApp .hs-i{position:relative;width:32px;height:32px;border-radius:50%;background:var(--tk-raised,#24262B);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#rbApp .hs-i svg{width:20px;height:20px;fill:none;stroke:var(--tk-text,#F1ECE2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rbApp .hs-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--tk-raised,#24262B)}
+#rbApp .hs-l{display:flex;flex-direction:column;gap:2px;min-width:0;font:700 14px/1.1 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-text,#F1ECE2)}
+#rbApp .hs-l small{font:600 12px/1.2 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;color:var(--tk-sub,#B9B4AA);text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbApp .hs-a{font:400 24px/1 var(--tk-font-display,'Bebas Neue',Impact,sans-serif);letter-spacing:.03em;color:var(--tk-text,#F1ECE2);white-space:nowrap}
+#rbApp .hs-r.in .hs-a,#rbApp .hs-r.in .hs-i svg{color:var(--tk-green,#47B881);stroke:var(--tk-green,#47B881)}
+#rbApp .hs-r.in .hs-a{stroke:none}
+#rbApp .hs-r.gold .hs-a{color:var(--tk-gold,#F2C14E)}
+#rbApp .hs-r.gold .hs-i svg{stroke:var(--tk-gold,#F2C14E)}
+#rbApp .hs-r.gold{border-color:var(--tk-gold,#F2C14E)}
+#rbApp .hs-bank{background:var(--tk-raised,#24262B)}
+#rbApp .hs-bank.up .hs-a{color:var(--tk-green,#47B881)}
+#rbApp .hs-bank .hs-a{font-size:28px}
+@media (prefers-reduced-motion:no-preference){
+  #rbApp .hs-set:not(.hs-wait) .hs-r,#rbApp .hs-set:not(.hs-wait) .hs-bank{animation:hsIn .28s ease-out both}
+  #rbApp .hs-set .hs-r:nth-child(2){animation-delay:.06s}#rbApp .hs-set .hs-r:nth-child(3){animation-delay:.12s}#rbApp .hs-set .hs-r:nth-child(4){animation-delay:.18s}#rbApp .hs-set .hs-bank{animation-delay:.24s}
+}
+@keyframes hsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-height:700px){#rbApp .hs-set{gap:4px;margin-top:8px}#rbApp .hs-a{font-size:24px}#rbApp .hs-bank .hs-a{font-size:26px}}
