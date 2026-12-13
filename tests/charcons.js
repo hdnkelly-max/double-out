@@ -19,8 +19,8 @@ ck(!CC.keys().includes('hayden'), 'hayden must not be in the table');
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml'};
 const bad = []; const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; const f = path.join(dir, u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'content-type': types[path.extname(f)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const base = `http://127.0.0.1:${srv.address().port}/index.html`;
-const MEASURE = async (p) => p.evaluate(() => {
-  const T = THREE, I = window.TOPS_CASTG_INFO, keys = ['hayden'].concat(I.trk.filter(k => k !== 'hayden'));
+const MEASURE = async (p, only) => p.evaluate(only => {
+  const T = THREE, I = window.TOPS_CASTG_INFO, keys = only || ['hayden'].concat(I.trk.filter(k => k !== 'hayden'));
   const TW = 200, TH = 420, rr = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); rr.setSize(TW, TH); rr.setPixelRatio(1); if (T.sRGBEncoding) rr.outputEncoding = T.sRGBEncoding;
   const sc = new T.Scene(); sc.background = new T.Color(0x2a3040); const hemi = new T.HemisphereLight(0xffffff, 0x555566, 1.5); sc.add(hemi); const dl = new T.DirectionalLight(0xffffff, 1.6); dl.position.set(1.5, 3, 3); sc.add(dl);
   const cam = new T.OrthographicCamera(-1.05 * TW / TH, 1.05 * TW / TH, 1.05, -1.05, .1, 20); cam.position.set(0, .95, -5); cam.lookAt(0, .95, 0); cam.updateProjectionMatrix();
@@ -40,7 +40,7 @@ const MEASURE = async (p) => p.evaluate(() => {
     out[k] = {H, hand: LH && LM3 ? LH.distanceTo(LM3) : null, rough, hs, chest: +(lum / n).toFixed(3), trh: I.trh[k]};
   });
   return out;
-});
+}, only);
 (async () => {
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9, MAP cdn.jsdelivr.net 127.0.0.1:9, MAP fonts.googleapis.com 127.0.0.1:9, MAP fonts.gstatic.com 127.0.0.1:9']});
   const run = async (q) => {
@@ -53,11 +53,12 @@ const MEASURE = async (p) => p.evaluate(() => {
     await p.evaluate(() => TOPS_LOADCHAR('hayden')); await p.waitForFunction(() => TOPS_DBG.rigOf('hayden'), null, {timeout: 120000}); const hBefore = await p.evaluate(HASH);
     await p.evaluate(ks => ks.forEach(k => TOPS_LOADCHAR(k)), keys);
     await p.waitForFunction(ks => ks.every(k => TOPS_DBG.rigOf(k)), keys, {timeout: 300000});
-    const on = await p.evaluate(() => !!(window.TOPS_CC && TOPS_CC.on)), m = await MEASURE(p);
-    const hAfter = await p.evaluate(HASH);
+    // the game frees cast models nobody is using a few seconds after a load (evictChars): take the cheap snapshots first, then measure, and load again any model that was freed meanwhile
+    const on = await p.evaluate(() => !!(window.TOPS_CC && TOPS_CC.on)), hAfter = await p.evaluate(HASH);
     const iso = await p.evaluate(() => { const hay = new Set(), seen = new Map(), dup = []; const H = TOPS_DBG.rigOf('hayden'); H.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { hay.add(m.uuid); if (m.map) { hay.add(m.map.uuid); hay.add(m.map.image); } }); });
       const canv = []; TOPS_CASTG_INFO.trk.forEach(k => { const b = TOPS_DBG.rigOf(k); if (!b || k === 'hayden') return; b.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (hay.has(m.uuid) || (m.map && (hay.has(m.map.uuid) || hay.has(m.map.image)))) dup.push(k + ' shares a material, texture or image with hayden'); if (m.map) { if (seen.has(m.map.uuid)) dup.push(k + ' shares a texture with ' + seen.get(m.map.uuid)); seen.set(m.map.uuid, k); if (m.map.isCanvasTexture) canv.push(k); } }); }); });
       return {dup, canv}; });
+    let m = await MEASURE(p); for (let t = 0; t < 3; t++) { const miss = keys.filter(k => !m[k]); if (!miss.length) break; await p.evaluate(ks => ks.forEach(k => TOPS_LOADCHAR(k)), miss); await p.waitForFunction(ks => ks.every(k => TOPS_DBG.rigOf(k)), miss, {timeout: 120000}).catch(() => {}); Object.assign(m, await MEASURE(p, miss)); }
     await p.close(); return {on, m, keys, hBefore, hAfter, iso};
   };
   const A = await run('?s3=1&s4=1');
