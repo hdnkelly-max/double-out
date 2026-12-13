@@ -44,7 +44,7 @@
       const m = kind === 'ok' ? ['ok', 'Synced', 'Your progress is saved to your account', 2500] : kind === 'phone' ? ['', 'Back online', 'Saved on this phone', 2500] : ['ok', 'Back online', '', 2000];
       if (env.say(m[0], m[1], m[2], m[3]) !== false) { T.owe = null; T.told = false; return true; }
       let cs = null; try { cs = s4() && s4().state(); } catch (e) {}
-      T.owe = prev || { kind, at: at || env.now(), base: cs ? cs.base : null, fp: fpr() }; return false;
+      T.owe = prev || { kind, at: at || env.now(), base: cs ? cs.base : null, fp: fpr(), uid: cs ? cs.uid : null };   // bound to the account it was owed to return false;
     }
     const sleep = ms => new Promise(r => env.after(r, ms));
     async function run(why) {
@@ -87,7 +87,7 @@
         if (!env.onLine()) { T.online = false; if (st && !T.shownOff && !env.busy() && !env.hold()) { if (env.say('off', 'Offline', 'Saved on this phone. Syncs when you’re back', 5000) !== false) { T.shownOff = true; T.told = true; } } return; }
         T.online = true;
         if (T.owe) {   // still owed only while it is still true: eligible, nothing unsent, and for "Synced" the same confirmed base and content as when it was owed
-          const o = T.owe, valid = st && !st.unsent && (o.kind !== 'ok' || (o.fp != null && st.base === o.base && fpr() === o.fp));
+          const o = T.owe, valid = st && o.uid != null && st.uid === o.uid && !st.unsent && (o.kind !== 'ok' || (o.fp != null && st.base === o.base && fpr() === o.fp));
           if (env.now() - o.at > OWE_MAX || !valid) { T.owe = null; T.told = false; } else if (!env.busy() && !env.hold() && !T.cyc) close(o.kind, o.at, o); }
         else if (T.told && st && !st.unsent && !T.cyc && !T.shownOff) close('back');   // told "can't sync yet", then the layer's own push landed: say so plainly, no claim
         if (st && st.base !== T.base) { T.base = st.base; T.since = 0; T.stopped = false; T.capN = 0; }   // a save landed (or another changed it): the clock and the give-up start again
@@ -128,7 +128,7 @@
   if (root.TOPS_OFFLINE) return;   // loaded twice: one set of listeners only
 
   // ---- the browser side: one small pill, shown only when nothing else owns the screen ----
-  let el = null, hideT = 0, watchT = 0;
+  let el = null, hideT = 0, watchT = 0, noSpot = 0;   // noSpot: when the last look found no clear place (no new measuring for 30 s)
   // a match (bare S: it is a top-level let in game4.js, never a window property), a match screen, or anything but the hub and the title: no pill
   const hostBusy = () => { try { return (typeof S !== 'undefined' && S && !S.done) || !!(document.body && document.body.classList.contains('lk-match')); } catch (e) { return false; } };
   const holdUp = () => { try { const h = document.getElementById('s4hold'); return !!(h && !h.hidden); } catch (e) { return false; } };   // the "cloud save on hold" bar says its own thing
@@ -155,10 +155,11 @@
   const ui = {
     say(kind, title, sub, ms) {   // false when nothing was shown, so the caller does not count it as told
       try { if (hostBusy() || holdUp() || agUp() || !homeScreen() || !document.body) return false;
+        if (noSpot && Date.now() - noSpot < 30000) return false;
         if (!el) { const sty = document.createElement('style'); sty.textContent = CSS; document.head.appendChild(sty); el = document.createElement('div'); el.id = 's4off'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
         el.className = kind === 'ok' || kind === 'warn' ? kind : ''; el.innerHTML = ''; const b = document.createElement('span'); b.textContent = title; el.appendChild(b);
         if (sub) { const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
-        el.style.visibility = 'hidden'; el.hidden = false; const fits = put(true); el.style.visibility = ''; if (!fits) { el.hidden = true; return false; }   // measured, then placed clear of the header, tab bar and any edge bar; no clear spot: not shown
+        el.style.visibility = 'hidden'; el.hidden = false; const fits = put(true); el.style.visibility = ''; if (!fits) { el.hidden = true; noSpot = Date.now(); return false; } noSpot = 0;   // measured, then placed clear of the header, tab bar and any edge bar; no clear spot: not shown
         clearTimeout(hideT); hideT = setTimeout(ui.clear, ms || 3000);
         clearInterval(watchT); watchT = setInterval(() => { if (hostBusy() || agUp() || holdUp() || !homeScreen()) ui.clear(); else if (!put()) el.hidden = true; else el.hidden = false; }, 300);   // a match, a banner or another screen arriving while it shows: gone
         return true; } catch (e) { return false; }

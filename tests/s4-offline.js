@@ -136,7 +136,10 @@ let done = false; process.on('exit', c => { if (!done && !c) { console.error('FA
       ck(ok, tag + ': pill shows'); ck(y >= headH + 4, tag + ': below the header and tab bar (top ' + y + ', header ' + headH + ')'); ck(y >= st + 8 - 0.5, tag + ': inside the top safe area');
       ck(y + 44 <= vh - sb - 4 && (!barH || y + 44 + 4 <= vh - barH), tag + ': clear of the bottom edge and bar (bottom ' + (y + 44) + ')'); }
     // no clear spot at all: nothing shown, and so nothing counted as told
-    b = boot({ hub: true, vw: 360, vh: 640, head: 300, bar: 300 }, 'let S = null;'); ck(!(await shown(b)), 'no clear spot: pill stays hidden'); }
+    b = boot({ hub: true, vw: 360, vh: 640, head: 300, bar: 300 }, 'let S = null;'); ck(!(await shown(b)), 'no clear spot: pill stays hidden');
+    // (r5) no clear spot: the next ticks do not measure again
+    const o = { hub: true, vw: 360, vh: 640, head: 300, bar: 300 }; const b2 = boot(o, 'let S = null;'); b2.win.TOPS_OFFLINE.tick(); await flush(); const c0 = b2.doc.created.length; ck(c0 > 0, 'setup: first look measured');
+    for (let i = 0; i < 5; i++) { b2.win.TOPS_OFFLINE.tick(); await flush(); } ck(b2.doc.created.length === c0, 'no clear spot: later ticks do not measure again (' + (b2.doc.created.length - c0) + ' more)'); }
   // 17b place() on its own: obstacles, margin, null
   { const o = { w: 300, h: 44, vw: 390, vh: 844, top: 0, bottom: 0, obs: [{ l: 0, t: 0, r: 390, b: 104 }, { l: 0, t: 780, r: 390, b: 844 }] };
     ck(M.place(o) === 110, 'place: under the header'); ck(M.place(Object.assign({}, o, { obs: [] })) === 8, 'place: no obstacles, top'); ck(M.place(Object.assign({}, o, { top: 47 })) === 110, 'place: safe top respected');
@@ -195,6 +198,11 @@ let done = false; process.on('exit', c => { if (!done && !c) { console.error('FA
     vm.runInContext('let S = null;', ctx); vm.runInContext(src.replace(/\}\)\(typeof window !== 'undefined'[^\n]*$/, '})(window);'), ctx);
     win.TOPS_OFFLINE.tick(); await flush(); ck(els.s4off && els.s4off.hidden === false, 'setup: pill up'); const watch = ivs[ivs.length - 1], c0 = created; for (let i = 0; i < 20; i++) watch();
     ck(created === c0, 'watch ticks create no probe element (insets cached): ' + (created - c0)); const g1 = gcs; for (let i = 0; i < 20; i++) watch(); ck(gcs === g1, 'no style reads on later ticks'); }
+  // 24 (r5) an owed Synced belongs to the account it was owed to
+  { const W = world({ pull: async w => { W.later(w, true); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.hold = true; W.handlers.online(); await W.advance(4000); ck(W.m.state().owe === 'ok', 'setup: Synced owed to u1');
+    W.hold = false; W.user = { id: 'u2' }; W.st.uid = 'u2'; W.st.who = 'u2'; W.every(); await flush(); ck(!titles(W).includes('Synced') && W.m.state().owe === null && W.m.state().told === false, 'owed Synced, other account with the same base and content: never shown'); }
+  { const W = world({ pull: async w => { W.later(w, true); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.hold = true; W.handlers.online(); await W.advance(4000);
+    W.hold = false; W.user = null; W.st.uid = null; W.st.ready = false; W.every(); await flush(); W.user = { id: 'u1' }; W.st.uid = 'u1'; W.st.ready = true; W.every(); await flush(); ck(!titles(W).includes('Synced'), 'signed out then back in: the old owed line is gone'); }
   // 18 (review P2-4) contract with the real save layer: the module relies on these names, so a rename in tc/rollover.js fails here
   { const ro = fs.readFileSync(path.join(__dirname, '..', 'tc', 'rollover.js'), 'utf8');
     for (const [pat, what] of [[/window\.TOPS_S4SAVE = \{[^\n]*\bgen: \(\) => st\.gen\b/, 'gen()'], [/state: \(\) => \(\{[^\n]*\bunsent: !!save\.unsent\b/, 'state().unsent'], [/state: \(\) => \(\{[^\n]*\binflight: !!st\.inflight\b/, 'state().inflight'],
