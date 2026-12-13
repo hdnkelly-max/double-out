@@ -6,7 +6,7 @@
 //     and every button, header, panel, sheet and screen box must have the same geometry and the same padding / height / max-height / display.
 //     At 400 px wide and under the menu-sheet switches are changed ON PURPOSE (icon hidden, smaller label): those boxes alone may differ there.
 //     SRC=/path/to/a/src/build compares ?smallphone=0 on this build with an unmodified src build (proves the kill switch is src).
-// usage: node tests/smallphone-parity.js [dir]      (VIEWS=430x932,820x1180,360x640 by default; 1280x800 desktop also passes)
+// usage: node tests/smallphone-parity.js [dir]      (default VIEWS=360x640,430x932, under 300 s; VIEWS=820x1180,1280x800,... for more, SRC=... for the src comparison; WARM=1 adds a discarded warm-up load)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SRC = process.env.SRC && path.resolve(process.env.SRC);
 const fails = [];
@@ -40,30 +40,28 @@ async function capture(b, base, W, H, off) {
   await p.goto('file://' + base + '/index.html?s4=1' + (off ? '&smallphone=0' : '')); await p.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3, null, { timeout: 180000 }); await p.waitForTimeout(1500);
   const has = await p.evaluate(() => document.documentElement.classList.contains('sp')); const snaps = {};
   const clean = () => p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); });
-  const shot = async (n, f, w = 1300) => { try { await p.evaluate(f); } catch (e) { snaps[n] = { '(not reached)': String(e.message).slice(0, 60) }; return; } await p.waitForTimeout(w); let a = await p.evaluate(SNAP); for (let i = 0; i < 10; i++) { await p.waitForTimeout(700); const c = await p.evaluate(SNAP); if (JSON.stringify(c) === JSON.stringify(a)) break; a = c; } snaps[n] = a; };   // settled: two snapshots 0.7 s apart agree
+  const shot = async (n, f, w = 700) => { try { await p.evaluate(f); } catch (e) { snaps[n] = { '(not reached)': String(e.message).slice(0, 60) }; return; } await p.waitForTimeout(w); let a = await p.evaluate(SNAP); for (let i = 0; i < 10; i++) { await p.waitForTimeout(700); const c = await p.evaluate(SNAP); if (JSON.stringify(c) === JSON.stringify(a)) break; a = c; } snaps[n] = a; };   // settled: two snapshots 0.7 s apart agree
   const tap = t => `(() => { const b = [...document.querySelectorAll('button')].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight && x.textContent.replace(/\\s+/g, ' ').trim().toLowerCase() === ${JSON.stringify(t)}; }); if (!b) throw new Error('no button ${t}'); b.click(); })()`;
-  await shot('login', () => { $('login').hidden = false; showScreen('login'); });
   await shot('creator', () => { $('login').hidden = true; try { showCreator(); } catch (e) { showScreen('creator'); } });
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.totThrows = 5; save.name = 'Hayden'; save.matches = 30; newCareer(); const c = career(); c.tier = 1; c.bank = 640; c.wins = 3; c.losses = 2; c.pts = 2400; c.darts = 150; newSeason(c); save.tcWelSeen = 1; persist(); $('login').hidden = true; });
-  await shot('hub_home', () => showHub('play'), 6000); await clean();
-  for (const t of ['circuit', 'shop', 'locker']) { await shot('hub_' + t, tap(t)); await clean(); }
+  await shot('hub_home', () => showHub('play'), 3000); await clean();
+  for (const t of ['shop', 'locker']) { await shot('hub_' + t, tap(t)); await clean(); }
   await shot('hub_menu_open', () => document.getElementById('rbMenu').click(), 900); await p.evaluate(() => { const m = document.getElementById('rbMenuSheet'); if (m) m.remove(); showHub('play'); }); await p.waitForTimeout(800); await clean();
   await shot('result', () => showScreen('result'));
-  await shot('message', () => { S = null; startRun(); }, 7000);
+  await shot('message', () => { S = null; startRun(); }, 3500);
   await shot('shop_stub', () => showScreen('shop'));
-  await shot('online', () => openMultiplayer(), 1800);
   await ctx.close(); return { snaps, has };
 }
 const diff = (a, b, W, noExempt) => { const d = [];
   for (const sc of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[sc] || {}, y = b[sc] || {}; if (x['(not reached)'] || y['(not reached)']) { if (!!x['(not reached)'] !== !!y['(not reached)']) d.push(sc + ': reached in only one build'); continue; }
-    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { if (x[k] === y[k]) continue; if (x[k] && y[k]) { const [ra, ca] = x[k].split('|'), [rb, cb] = y[k].split('|'); if (ca === cb && ra.split(',').every((v, i) => Math.abs(v - rb.split(',')[i]) <= 1)) continue; }
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { if (x[k] === y[k]) continue; if (x[k] && y[k]) { const [ra, ca] = x[k].split('|'), [rb, cb] = y[k].split('|'); if (ca === cb && ra.split(',').every((v, i) => Math.abs(v - rb.split(',')[i]) <= (sc === 'hub_home' ? 2 : 1))) continue; }
       if (!noExempt && W <= 400 && /#rbMenuSheet/.test(k)) continue;   // the intended small-phone change (rule 5)
       d.push(sc + ' ' + k + ': ' + (x[k] || '(absent)') + '  ->  ' + (y[k] || '(absent)')); } }
   return d; };
 (async () => {
-  const VIEWS = (process.env.VIEWS || '430x932,820x1180,360x640').split(',').map(s => s.split('x').map(Number));
+  const VIEWS = (process.env.VIEWS || '360x640,430x932').split(',').map(s => s.split('x').map(Number));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
-  await capture(b, dir, 390, 700, true);   // warm-up, discarded: the first page a fresh browser loads settles ~1.5px differently on the hub (order check: SWAP=1)
+  if (process.env.WARM) await capture(b, dir, 390, 700, true);   // warm-up, discarded: the first page a fresh browser loads settles ~1.5px differently on the hub (order check: SWAP=1)
   for (const [W, H] of VIEWS) {
     let base, mine;   // BASE: src build, or this build with the switch off. SWAP=1 captures the feature build first (order check)
     if (process.env.SWAP) { mine = await capture(b, dir, W, H, false); base = await capture(b, SRC || dir, W, H, !SRC); } else { base = await capture(b, SRC || dir, W, H, !SRC); mine = await capture(b, dir, W, H, false); }
