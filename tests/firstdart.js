@@ -95,13 +95,38 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
         window.TOPS_S4SAVE = mk({ who: '99999999-9999-9999-9999-999999999999' }); try { o.notGuestSlot = f(); } finally { window.TOPS_S4SAVE = ss; }
         window.TOPS_S4SAVE = mk({ archive: true }); try { o.archive = f(); } finally { window.TOPS_S4SAVE = ss; }
         window.TOPS_S4SAVE = { state: () => ({ broken: true }), active: () => false }; try { o.broken = f(); } finally { window.TOPS_S4SAVE = ss; }
+        // only a true guest skips: a signed-in user never does, ready and uid-matching included, nor does a stale uid under a signed-in user, nor an OAuth return in the URL
+        const U = '22222222-2222-2222-2222-222222222222', un = window.NET.user;
+        const sg = (uid, who) => ({ state: () => Object.assign({}, ss.state(), { uid, who }), ready: () => true, active: () => true });
+        window.NET.user = { id: U }; window.TOPS_S4SAVE = sg(U, U); try { o.signedInReadyMatching = f(); } finally { window.TOPS_S4SAVE = ss; }
+        window.TOPS_S4SAVE = sg('99999999-9999-9999-9999-999999999999', U); try { o.signedInStaleUid = f(); } finally { window.TOPS_S4SAVE = ss; window.NET.user = un; }
+        const h0 = location.hash; try { for (const h of ['#access_token=abc&token_type=bearer', '#refresh_token=r', '#error=access_denied']) { history.replaceState(null, '', location.pathname + location.search + h); (o.oauth = o.oauth || []).push(f()); } } finally { history.replaceState(null, '', location.pathname + location.search + h0); }
         o.restored = f(); return o; });
+      ok(c.cloud.signedInReadyMatching === false && c.cloud.signedInStaleUid === false && c.cloud.oauth.length === 3 && c.cloud.oauth.every(v => v === false), vp.name + ' D: a signed-in user never skips (ready and uid-matching included; stale uid too), nor does an OAuth return in the URL', c.cloud);
       ok(c.cloud.netMissing === false && c.cloud.saveMissing === false && c.cloud.staleUid === false && c.cloud.notGuestSlot === false && c.cloud.archive === false && c.cloud.broken === false && c.cloud.authPending === false && c.cloud.restored === true, vp.name + ' D: fresh() fails closed: NET missing, save layer missing, stale account uid, a slot that is not the guest\'s, archive or broken save layer, pending auth', c.cloud);
       ok(c.cloud.guest === true && c.cloud.after === true && c.cloud.pullLate === false && c.cloud.pullFailed === false && c.cloud.signedInNotReady === false && c.cloud.storedSession === false, vp.name + ' D: signed in and not ready, a late or failed cloud read, or an unresolved stored session is never treated as brand-new; guests are', c.cloud);
       // and the click itself: with a late read the creator opens (nothing is skipped, no career is made)
       await p.evaluate(() => { NET.pullLate = 1; }); for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300); await p.waitForTimeout(1500);
       c.lateTap = await p.evaluate(() => ({ creator: !document.getElementById('creator').hidden, career: !!career() })); ok(c.lateTap.creator && !c.lateTap.career, vp.name + ' D: New career with a late cloud read opens the creator and makes no career', c.lateTap);
-      await p.evaluate(() => { NET.pullLate = 0; localStorage.setItem('doubleout_s4:11111111-1111-1111-1111-111111111111', 'ACCOUNT-SAVE-SEED'); showTitle(); }); await p.waitForTimeout(800); }
+      await p.evaluate(() => { NET.pullLate = 0; });
+      // skipCreator and a half-made career, and the click being synchronous (so no cloud response can interleave between the click and the career existing)
+      const reset = async () => { await p.waitForTimeout(1800); await p.evaluate(() => { save.career = null; save.matches = 0; save.totThrows = 0; save.darts = 0; localStorage.removeItem('tops_fd_nudge'); localStorage.removeItem('tops_fd_nudge_for'); showTitle(); }); await p.waitForTimeout(600); };
+      const clickNew = () => p.evaluate(() => { window.__fdSC = 0; if (!window.__fdSCw) { const o = window.showCreator; window.showCreator = function () { window.__fdSC++; return o.apply(this, arguments); }; window.__fdSCw = o; }
+        document.getElementById('btnNewCareer').click(); return { career: !!career(), sc: window.__fdSC, creator: !document.getElementById('creator').hidden }; });
+      c.syncSkip = await clickNew(); ok(c.syncSkip.career && c.syncSkip.sc === 0, vp.name + ' D: New career creates the career synchronously inside the click (nothing can interleave), no creator', c.syncSkip); await reset();
+      await p.evaluate(() => { const o = window.newCareer; window.__ncO = o; window.newCareer = function () { o.apply(this, arguments); throw new Error('after'); }; });
+      c.ncThrow = await clickNew(); await p.evaluate(() => { window.newCareer = window.__ncO; });
+      ok(c.ncThrow.career && c.ncThrow.sc === 0 && !c.ncThrow.creator, vp.name + ' D: newCareer() throwing after the career exists leaves it, and opens no creator over it', c.ncThrow); await reset();
+      await p.evaluate(() => { const o = window.showMsg; window.__smO = o; window.showMsg = function () { throw new Error('msg'); }; });
+      c.smThrow = await clickNew(); await p.evaluate(() => { window.showMsg = window.__smO; });
+      ok(c.smThrow.career && c.smThrow.sc === 0 && !c.smThrow.creator, vp.name + ' D: showMsg() throwing after persist() leaves the career, and opens no creator over it', c.smThrow); await reset();
+      await p.evaluate(() => { const o = window.newCareer; window.__ncO = o; window.newCareer = function () { throw new Error('before'); }; });
+      c.ncBefore = await clickNew(); await p.evaluate(() => { window.newCareer = window.__ncO; });
+      ok(!c.ncBefore.career && c.ncBefore.sc === 1, vp.name + ' D: newCareer() throwing before any career exists falls back to the creator', c.ncBefore); await reset();
+      // the intro auto-close stops once the match is abandoned (Quit clears S), finished, or the card is gone
+      c.live = await p.evaluate(() => { const e = document.createElement('div'); document.body.appendChild(e); const L = TOPS_FIRSTDART_API._introLive, s0 = S, o = {}; try { S = { fastIntro: 1, done: false }; o.live = L(e); S = { fastIntro: 1, done: true }; o.done = L(e); S = null; o.quit = L(e); S = { fastIntro: 1, done: false }; e.remove(); o.gone = L(e); } finally { S = s0; e.remove(); } return o; });
+      ok(c.live.live === true && c.live.done === false && c.live.quit === false && c.live.gone === false, vp.name + ' D: the card auto-close stops after Quit (S cleared), after the match is done, and when the card is gone', c.live);
+      await p.evaluate(() => { localStorage.setItem('doubleout_s4:11111111-1111-1111-1111-111111111111', 'ACCOUNT-SAVE-SEED'); showTitle(); }); await p.waitForTimeout(800); }
     c.model0 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null }));
     for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300);
     await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && typeof career === 'function' && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);

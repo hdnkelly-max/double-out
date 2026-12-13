@@ -41,19 +41,18 @@
       // so each of these must hold, and any missing piece (no NET, no save layer, an unknown owner) means the creator path as before:
       //  - NET exists and has no late (pullLate) or failed (pullFailed) cloud read;
       //  - the Season 4 save layer is installed and not in its archive / broken stand-in, and reports who owns the active slot;
-      //  - the owner is the guest slot with no account uid and no signed-in user, and no stored sign-in session the page has not resolved yet;
-      //    or (a signed-in player whose save layer is ready for that same account, uid matching) the account's own empty slot.
+      //  - the owner is the guest slot with no account uid and no signed-in user, no stored sign-in session the page has not resolved yet, and no OAuth
+      //    return in the URL. A signed-in player never skips, whatever the save layer says.
       const N = window.NET; if (!N || typeof N !== 'object') return false;
       if (N.pullLate || N.pullFailed) return false;
       const SV = window.TOPS_S4SAVE; if (!SV || typeof SV.state !== 'function') return false;
       const ss = SV.state(); if (!ss || ss.archive || ss.broken || ss.stopped) return false;
-      if (N.user) {
-        if (!(typeof SV.ready === 'function' && SV.ready())) return false;
-        if (!N.user.id || ss.uid !== N.user.id || ss.who !== N.user.id) return false;
-      } else {
-        if (ss.uid || ss.who !== 'guest') return false;   // a stale account uid, or a slot that is not the guest's
-        try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) return false; } } catch (e) { return false; }
-      }
+      // only a true guest skips the creator: any signed-in user (ready or not, uid matching or not) keeps the creator path, always
+      if (N.user) return false;
+      if (ss.uid || ss.who !== 'guest') return false;   // a stale account uid, or a slot that is not the guest's
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) return false; } } catch (e) { return false; }
+      // an OAuth return in the URL (token, code, error): a sign-in is arriving. Same test as game4.js netBoot / gbootOK.
+      if (/access_token=|refresh_token=|code=/.test(location.hash + location.search) || /[#?&](error|error_description)=/.test(location.hash + location.search)) return false;
       if ((save.matches | 0) > 0 || (save.darts | 0) > 0 || (save.totThrows | 0) > 0) return false;
       const sl = save.slots; if (sl && (sl.run || sl.career)) return false;
       return true;
@@ -102,11 +101,13 @@
   // dart waited on a tap they had to find. For match one only (the game's own S.fastIntro: a new player, tier 0, no dart yet) the card now closes
   // 2 s after it appears (it turns tappable at 1.2 s, so there is time to see who you play); a tap still closes it earlier, exactly as before. Closing is the
   // card's own close(): same fade, same 450 ms no-pull guard, same 's4intro:done'. Never while a pull is held.
+  // the auto-close only ever acts on a live match one: its card still on the page, the match not abandoned (S cleared by Quit) or finished
+  const introLive = el => { try { return !!(el && el.isConnected && typeof S !== 'undefined' && S && S.fastIntro && !S.done); } catch (e) { return false; } };
   function watchIntro() {
     const arm = el => { if (!el || el.dataset.fdArmed) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdArmed = '1';
       const t0 = performance.now(); let tries = 0; const tryClose = () => { try {
         if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active() || ++tries > 100) return;   // already closed (a tap), replaced, the page moved on, or given up
-        if (!(typeof S !== 'undefined' && S && S.fastIntro && !S.done)) return;   // the match was abandoned or is over
+        if (!introLive(el)) return;   // the match was abandoned (quit: S cleared) or is over
         if (typeof S !== 'undefined' && S && S.pulling) { setTimeout(tryClose, 300); return; }
         TOPS_S4INTRO.close('firstdart'); LOG('fd_intro_auto', { ms: Math.round(performance.now() - t0) }); } catch (e) { console.warn('firstdart intro', e); } };
       setTimeout(tryClose, 2000); };
@@ -181,5 +182,5 @@
     } catch (e) {}
   }
   let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
-  window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1' });
+  window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
