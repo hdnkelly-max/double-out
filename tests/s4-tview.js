@@ -63,5 +63,5 @@ for (let n = 0; n < 300; n++) { const st = { troph: [], trophX: [] }; const nk =
     if (!grp) st.trophX.push(rec); else { let gp = st.troph.find(x => x.id === grp.id); if (!gp) st.troph.push(gp = { id: grp.id, wins: [] }); gp.wins.push(rec); } }
   const vv = V.view(st, O), sum = vv.filter(r => r.def.ev).reduce((a, r) => a + r.count, 0); if (sum !== keys.size) bad++; if (accounted(st).length) bad++; }
 ok(bad === 0, 'property: 300 random saves, event counts = distinct keys, nothing lost', bad);
-const bj = fs.readFileSync(path.join(dir, 'build.js'), 'utf8'); ok(/tc\/s4tview\.js/.test(bj) && /\+s4tr\+s4tv\+/.test(bj), 'build.js ships tc/s4tview.js');
+const bj = require('./_page0').collapse(fs.readFileSync(path.join(dir, 'build.js'), 'utf8')); ok(/tc\/s4tview\.js/.test(bj) && /\+s4tr\+s4tv\+/.test(bj), 'build.js ships tc/s4tview.js');
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: 36 live trophies (29 events + 7 titles), classes, x-badges, old saves derive with no win lost (' + Object.keys(fixtures).length + ' fixtures + 300 random)'); process.exit(f.length ? 1 : 0);

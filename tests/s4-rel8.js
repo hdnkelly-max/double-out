@@ -9,9 +9,10 @@ const page = rd('index.html'), count = (h, s) => h.split(s).length - 1;
 const sigs = { 'tc/s4cast.js': 'root.TOPS_CASTPIN = API;', 'tc/s4tips.js': 'root.TOPS_TIPS = api;', 'tc/s4cheeky.js': 'window.TOPS_S4CHEEKY = {', 'tc/s4queue.js': 'root.TOPS_QUEUE = { on: true,', 'tc/s4ring.js': 'root.TOPS_RING = api;', 'tc/s4decider.js': 'TOPS_DECIDER', 'tc/s4bust.js': 'window.TOPS_BUST = {', 'tc/s4loopfix.js': 'window.TOPS_LOOPFIX = {', 'tc/s4throwanim.js': 'root.TOPS_TA = {', 'tc/walkfix.js': 'root.TOPS_WALKFIX = {' };
 for (const [file, sig] of Object.entries(sigs)) { const src = rd(file); if (!src.includes(sig)) { f.push(`1 signature not in ${file}`); continue; } const n = count(page, sig); if (file !== 'tc/s4decider.js' && n !== 1) f.push(`1 ${file}: ${n} copies of its API line in the page (want 1)`); if (file === 'tc/s4decider.js' && n < 1) f.push('1 decider missing'); }
 // 2 page0 token line: no duplicate, s4hud then s4cast then s4tp last
-const b = rd('build.js'), line = b.split('\n').find(l => l.startsWith('const page0=')); const toks = line.slice('const page0='.length).replace(/;\s*$/, '').split('+');
+const b = rd('build.js'), toks = require('./_page0').mods(b, 'page0'); if (!toks) throw new Error('page0Mods list not found in build.js');
 const dup = toks.filter((t, i) => toks.indexOf(t) !== i); if (dup.length) f.push('2 duplicate page0 tokens: ' + dup.join(','));
-const tail = toks.slice(-5).join(','); if (tail !== 's4hud,s4cast,s4tp,s4ta,s4wf') f.push('2 page0 ends ' + tail + ' (want s4hud,s4cast,s4tp,s4ta,s4wf)');
+// the old check wanted page0 to END s4hud,s4cast,s4tp,s4ta,s4wf; later releases append after them (s4ts,s4tpose,s4cc,s4fb,...), so the order is checked instead
+{ const at = ['s4hud', 's4cast', 's4tp', 's4ta', 's4wf'].map(t => toks.indexOf(t)); if (at.some((x, k) => x < 0 || (k && x <= at[k - 1]))) f.push('2 page0 order wrong: want s4hud,s4cast,s4tp,s4ta,s4wf in that order, got indexes ' + at.join(',')); }
 for (const t of ['s4cast', 's4tp', 's4ta', 's4wf']) { const n = (b.match(new RegExp('const ' + t + '=', 'g')) || []).length; if (n !== 1) f.push('2 build.js defines ' + t + ' ' + n + ' times'); }
 for (const t of toks) if (/^s4/.test(t) && !new RegExp('const ' + t + '=').test(b)) f.push('2 page0 token without a definition: ' + t);
 // 3 kill switches at source level

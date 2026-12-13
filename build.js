@@ -185,6 +185,7 @@ const s4cc=fs.existsSync('tc/s4charcons.js')?`<script>${fs.readFileSync('tc/s4ch
 const s4wf=fs.existsSync('tc/walkfix.js')?`<script>${fs.readFileSync('tc/walkfix.js','utf8')}</script>\n`:'';   /* WALKFIX (default on, ?walkfix=0 off): the walk-on clips retargeted onto the Tripo figure (body twist, dart by the head) */
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
 const s4fb=fs.existsSync('tc/s4fallback.js')?`<script>${fs.readFileSync('tc/s4fallback.js','utf8')}</script>\n`:'';   /* S4 FALLBACK (default on, ?fallback=0 off): a late or failed model file (friends included) is drawn as a same-sex Tripo stand-in; last */
+const s4dbf=fs.existsSync('tc/s4debrief.js')?`<style>${fs.readFileSync('tc/s4debrief.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4debrief.js','utf8')}</script>\n`:'';   /* backlog 25 + 26: debrief leads with what happened, money with a purpose. DEFAULT ON, ?debrief=0 off */
 /* MODULE LIST RULE: one module per line, in load order (order matters: later modules wrap earlier ones). Add a module by inserting ONE line
    (name plus trailing comma) next to the module it loads after, and its `const s4xx=...` definition on its own line above this list, next to a
    neighbour's definition rather than at the end of the definitions. Never put two modules on one line: git merges two branches that add
@@ -293,7 +294,8 @@ const page0Mods=[
   s4ts,
   s4tpose,
   s4cc,
-  s4fb
+  s4fb,
+  s4dbf
 ];
 const page0=page0Mods.join('');
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
