@@ -3227,22 +3227,28 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
     saver or a slow link; one file at a time; aborted the moment a match starts. Fetch only: nothing is parsed or put on the GPU here.
     Kill switch: ?memprefetch=0 (also turns off the memprefetch frees above). window.__memPrefetchStat() reports what happened. */
  window.TOPS_MEMPF=/[?&]memprefetch=0(&|$)/.test(location.search)?0:1;
- const MPF={done:{},fail:0,abort:0,why:'',tier:-1,busy:false,ac:null,t:0};window.__memPrefetchStat=()=>({done:Object.keys(MPF.done),fail:MPF.fail,abort:MPF.abort,why:MPF.why,tier:MPF.tier});
+ const MPF={done:{},fail:0,abort:0,why:'',tier:-1,busy:false,ac:null,t:0,bytes:0,tb:0};window.__memPrefetchStat=()=>({done:Object.keys(MPF.done),fail:MPF.fail,abort:MPF.abort,why:MPF.why,tier:MPF.tier,bytes:MPF.bytes});
  const mpfFiles=t=>{const A=window.TOPS_ASSETS||'assets/',L=[];if(VENUE_GLB[t])L.push(A+VENUE_GLB[t]);
   if(t===0)['pub_1','pub_2','pub_3','pub_4'].forEach(n=>L.push('assets/venue/'+n+'.webp'));if(t===1)['club_team','club_brew','club_throw','club_raffle'].forEach(n=>L.push('assets/venue/'+n+'.webp'));
   if(t>=2)L.push('assets/crowd.webp');if(t===5)L.push('assets/venue/plate_5.webp');return L;};
+ /* r2: iOS Safari has no navigator.connection, so the 4g / data-saver guards cannot fire there. Without it only a small queue is fetched (the .glb is dropped when the venue's files total over 1.5 MB), a page never prefetches more than 3 MB, and a tier is prefetched once per session. Sizes are the shipped file sizes (bytes). */
+ const MPF_SZ={'pub2.glb':[2103320,1440984],'club2.glb':[1895844,1240596],'crowd.webp':[125220,125220],'plate_5.webp':[43830,43830],'pub_1.webp':[44702,44702],'pub_2.webp':[40632,40632],'pub_3.webp':[49292,49292],'pub_4.webp':[43534,43534],'club_team.webp':[34528,34528],'club_brew.webp':[55842,55842],'club_throw.webp':[35958,35958],'club_raffle.webp':[54512,54512]};
+ const mpfSz=u=>{const e=MPF_SZ[String(u).split('/').pop()];return e?e[/\/m\//.test(u)?1:0]:300000;};
+ const MPF_CAP_NOCONN=1500000,MPF_CAP_PAGE=3000000,mpfKey=t=>'tops_mpf_t'+t;
  const mpfWhy=()=>{try{if(window.TOPS_MEMPF===0)return 'off';if(window.GFX_LEGACY||window.__noGL)return 'legacy';if(typeof fetch!=='function')return 'nofetch';if(performance.now()<30000)return 'first30s';
   if(document.visibilityState!=='visible')return 'hidden';if(navigator.onLine===false)return 'offline';if(typeof S!=='undefined'&&S&&!S.done)return 'match';if(document.body&&document.body.classList.contains('lk-match'))return 'match';
   const c=navigator.connection;if(c){if(c.saveData)return 'savedata';if(c.effectiveType&&c.effectiveType!=='4g')return 'slow';if(c.downlink!=null&&c.downlink<1.5)return 'slow';}
   if(window.NET&&NET.room)return 'online';return '';}catch(e){return 'err';}};
- function mpfStop(){try{if(MPF.ac){MPF.ac.abort();MPF.abort++;}}catch(e){}MPF.ac=null;MPF.busy=false;}
+ function mpfLog(t){try{if(MPF.tb>0&&window.TOPS_LOG)TOPS_LOG.log('memprefetch',{tier:t,bytes:MPF.tb,total:MPF.bytes,files:Object.keys(MPF.done).length,conn:navigator.connection?(navigator.connection.effectiveType||'?'):'none'});MPF.tb=0;}catch(e){}}
+ function mpfStop(){mpfLog(MPF.tier);try{if(MPF.ac){MPF.ac.abort();MPF.abort++;}}catch(e){}MPF.ac=null;MPF.busy=false;}
  function mpfRun(){MPF.t=0;MPF.why=mpfWhy();if(MPF.why){if(MPF.why==='off'||MPF.why==='legacy'||MPF.why==='nofetch')return;MPF.t=setTimeout(mpfRun,MPF.why==='first30s'?Math.max(1000,30500-performance.now()):6000);return;}
   if(MPF.busy)return;let t=-1;try{const c=career();if(c&&typeof c.tier==='number')t=c.tier;}catch(e){}MPF.tier=t;if(t<0)return void(MPF.t=setTimeout(mpfRun,4000));
-  const seen=u=>{try{return performance.getEntriesByName(new URL(u,location.href).href).length>0;}catch(e){return false;}};/* the page already asked for it (this venue is on screen, or an earlier match loaded it) */const todo=mpfFiles(t).filter(u=>!MPF.done[u]&&!seen(u));if(!todo.length){MPF.t=setTimeout(mpfRun,15000);return;}
+  const seen=u=>{try{return performance.getEntriesByName(new URL(u,location.href).href).length>0;}catch(e){return false;}};/* the page already asked for it (this venue is on screen, or an earlier match loaded it) */let once=false;try{once=!!sessionStorage.getItem(mpfKey(t));}catch(e){}if(once||MPF.bytes>=(window.TOPS_MPF_PAGECAP||MPF_CAP_PAGE)){MPF.t=setTimeout(mpfRun,30000);return;}
+  let todo=mpfFiles(t).filter(u=>!MPF.done[u]&&!seen(u));if(!navigator.connection&&todo.reduce((a,u)=>a+mpfSz(u),0)>MPF_CAP_NOCONN)todo=todo.filter(u=>!/\.glb$/.test(u));if(!todo.length){try{sessionStorage.setItem(mpfKey(t),'1');}catch(e){}mpfLog(t);MPF.t=setTimeout(mpfRun,15000);return;}if(MPF.bytes+mpfSz(todo[0])>(window.TOPS_MPF_PAGECAP||MPF_CAP_PAGE)){MPF.t=setTimeout(mpfRun,30000);return;}
   const go=()=>{if(mpfWhy()){MPF.t=setTimeout(mpfRun,6000);return;}const u=todo[0];MPF.busy=true;const ac=MPF.ac=window.AbortController?new AbortController():null;
    const guard=setInterval(()=>{if(mpfWhy()==='match'||mpfWhy()==='hidden'){clearInterval(guard);mpfStop();MPF.t=setTimeout(mpfRun,6000);}},500);
    const fin=ok=>{clearInterval(guard);if(MPF.ac!==ac)return;/* stopped or replaced: this run no longer owns the state */MPF.ac=null;MPF.busy=false;if(ok){MPF.done[u]=1;}else{MPF.fail++;MPF.done[u]=1;/* a missing file is not asked for again */}MPF.t=setTimeout(mpfRun,800);};
-   fetch(u,{priority:'low',signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();}).then(()=>fin(true),()=>fin(false));};
+   fetch(u,{priority:'low',signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();}).then(b=>{MPF.bytes+=b.byteLength;MPF.tb+=b.byteLength;fin(true);},()=>fin(false));};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,300);}
  setTimeout(mpfRun,1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mpfStop();else if(!MPF.t&&!MPF.busy)MPF.t=setTimeout(mpfRun,3000);});
  function buildVenueInner(t){lastTier=t;setEnv(t<=1?'pub':t<=3?'club':'stage');ledWall=null;clearGroup(venue);clearGroup(lights);extras.length=0;let spots=[];renderer.toneMappingExposure=[1.05,.78,1.05,1.0,1.0,1.1,.95][t]||1.05;if(S3_V2)try{v2LightMode(previewOn?'creator':'match');}catch(e){}document.body.dataset.tier=t;scene.fog=t>=2?new T.FogExp2([0,0,0x0a0c18,0x04101e,0x04101e,0x0a1d3a,0x0a0414][t],t===5?.03:.045):null;
