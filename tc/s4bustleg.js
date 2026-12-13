@@ -65,7 +65,7 @@
   function atmos(ban) {
     killAtm(); if (!live()) return; css();
     atm = document.createElement('div'); atm.id = 'dcdAtm'; atm.setAttribute('aria-hidden', 'true'); document.body.appendChild(atm);
-    const mine = atm; sound();
+    const mine = atm; setTimeout(() => { if (atm === mine) sound(); }, 30);   /* the glow first, the sound a task later: the first audio buffer is not free on a slow box */
     atmIv = setInterval(() => { if (atm !== mine || !ban.isConnected || document.hidden || !live()) killAtm(); }, 120);
     atmTm = setTimeout(killAtm, ATM_MS + 150);
   }

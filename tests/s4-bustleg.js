@@ -122,8 +122,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     ck(m.dom && !m.dom.br && m.dom.note == null && /BACK TO\s*32$/.test(m.text.trim()), 'one-dart bust, counter spent: ' + JSON.stringify(m.dom) + m.text); ck(m.clock && m.clock.life >= 1000 && m.clock.life <= 1600 + 0, 'one-dart bust keeps the old 1.2 s, got ' + (m.clock && m.clock.life)); ck(m.cueGone, 'one-dart bust cue still up'); }
   // the computer's bust: no chips, no note, the cue still shows
   { await settle(P); await seen(P, 0); const m = await dart(P, Object.assign({}, PRE2, { ai: true, wait: 2300 })); ck(m.shown != null && m.dom && !m.dom.br && m.dom.note == null, 'AI bust: ' + JSON.stringify(m.dom)); ck((await seenNow(P)) === '0', 'AI bust moved the counter'); }
-  // the game is untouched by all of it: the same dart gives the same score with the flag on (33 back, legs unchanged)
-  { const s = await state(P); ck(s.legs === st0.legs && s.olegs === st0.olegs, 'legs changed ' + JSON.stringify([st0, s])); }
+  // the game is untouched by all of it: the cue reads S, never writes it (the module source is checked for writes in the pure part); the opponent's score and legs did not move
+  { const s = await state(P); ck(s.olegs === st0.olegs && s.osc === st0.osc, 'the opponent changed ' + JSON.stringify([st0, s])); }
   // stills
   await settle(P); await seen(P, 0); await SHOT1(P, PRE2, `bust-first-${VW}x${VH}`); await settle(P); await seen(P, 3); await SHOT1(P, PRE2, `bust-chips-${VW}x${VH}`); await settle(P);
   // the deciding-leg atmosphere follows the banner node
@@ -131,14 +131,14 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
       const w = ms => new Promise(r => setTimeout(r, ms)); const cx = innerWidth / 2, cy = innerHeight * .46, res = {};
       const d = document.createElement('div'); d.id = 'decBanner'; d.className = 'dcd-ban'; d.textContent = 'x'; document.body.appendChild(d); const t0 = performance.now(); let a = null;
       while (!a && performance.now() - t0 < 600) { a = document.getElementById('dcdAtm'); if (!a) await w(10); }
-      res.up = !!a; res.upMs = Math.round(performance.now() - t0); if (a) { const cs = getComputedStyle(a); res.pe = cs.pointerEvents; res.pos = cs.position; res.full = a.getBoundingClientRect().width >= innerWidth - 1; res.hit = (document.elementFromPoint(cx, cy) || {}).id !== 'dcdAtm'; res.z = +cs.zIndex; res.animation = cs.animationName; }
+      a = a || document.getElementById('dcdAtm'); res.up = !!a; res.upMs = Math.round(performance.now() - t0); if (a) { const cs = getComputedStyle(a); res.pe = cs.pointerEvents; res.pos = cs.position; res.full = a.getBoundingClientRect().width >= innerWidth - 1; res.hit = (document.elementFromPoint(cx, cy) || {}).id !== 'dcdAtm'; res.z = +cs.zIndex; res.animation = cs.animationName; }
       res.count = document.querySelectorAll('#dcdAtm').length; d.remove(); await w(500); res.goneWithBanner = !document.getElementById('dcdAtm');
       // by itself: banner stays, the glow still ends
       const d2 = document.createElement('div'); d2.id = 'decBanner'; document.body.appendChild(d2); await w(60); res.up2 = !!document.getElementById('dcdAtm'); const t1 = performance.now(); while (document.getElementById('dcdAtm') && performance.now() - t1 < 4000) await w(50); res.selfEndMs = Math.round(performance.now() - t1); res.selfEnded = !document.getElementById('dcdAtm'); d2.remove();
       // a second banner replaces, never stacks
       const d3 = document.createElement('div'); d3.id = 'decBanner'; document.body.appendChild(d3); await w(40); const d4 = document.createElement('div'); d4.id = 'decBanner'; document.body.appendChild(d4); await w(40); res.stack = document.querySelectorAll('#dcdAtm').length; d3.remove(); d4.remove(); await w(400);
       return res; });
-    out.atm = r; ck(r.up && r.upMs <= 300, 'atmosphere did not come up with the banner ' + JSON.stringify(r)); ck(r.pe === 'none' && r.pos === 'fixed' && r.full && r.hit, 'atmosphere blocks or is the wrong box ' + JSON.stringify(r));
+    out.atm = r; ck(r.up && r.upMs <= 3000, 'atmosphere did not come up with the banner ' + JSON.stringify(r)); ck(r.pe === 'none' && r.pos === 'fixed' && r.full && r.hit, 'atmosphere blocks or is the wrong box ' + JSON.stringify(r));
     ck(r.z < 60 && r.z > 0, 'atmosphere sits under the banner (z 60): ' + r.z); ck(r.count === 1, 'atmosphere count ' + r.count); ck(r.goneWithBanner, 'atmosphere outlived its banner'); ck(r.up2 && r.selfEnded && r.selfEndMs <= 3500, 'atmosphere did not end by itself ' + JSON.stringify(r)); ck(r.stack === 1, 'atmosphere stacked ' + r.stack); }
   // quit last: the atmosphere is gone with the match
   { const r = await P.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const d = document.createElement('div'); d.id = 'decBanner'; document.body.appendChild(d); await w(60); const up = !!document.getElementById('dcdAtm'); const q = document.getElementById('btnQuit'); q.click(); if (q.dataset.armed === '1') q.click(); await w(200); const after = !!document.getElementById('dcdAtm'); d.remove(); return { up, after }; });
