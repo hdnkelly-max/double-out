@@ -85,6 +85,11 @@
   // It sits over the pull pad, and the first press on it only skips the cut: it never reaches the pad ('the tap that skips a cut never starts a throw'). A new
   // player's first press is lost and the pad looks dead. For match one only (S.fastIntro) the cut is closed the moment it is built, before it paints, with
   // the cut's own close(). Later matches keep it.
+  // the cut plays its crowd clap (sfxClap / sfxCheer) the instant it is built, before it can be closed. For the cut we are about to close (match one, its element
+  // built but not yet shown: 'on' is added a frame later) the sound is skipped; every other call goes through untouched. tc/bigstage.js is not edited.
+  function muteCutSfx() { ['sfxClap', 'sfxCheer'].forEach(n => { const f = window[n]; if (typeof f !== 'function' || f.__fd) return;
+      const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && typeof S !== 'undefined' && S && S.fastIntro) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
+  muteCutSfx();
   function watchCut() {
     const kill = el => { if (!el || el.dataset.fdCut) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdCut = '1'; el.style.display = 'none';
       try { if (window.TOPS_BIGSTAGE && TOPS_BIGSTAGE.close) TOPS_BIGSTAGE.close('firstdart'); LOG('fd_cut_skip', {}); } catch (e) { console.warn('firstdart cut', e); } };
@@ -93,7 +98,7 @@
   if (document.body) watchCut(); else document.addEventListener('DOMContentLoaded', watchCut);
 
   // ---------- 2 the deferred creator: one chip on the hub after match one ----------
-  const CSS = `#fdNudge{position:fixed;left:12px;top:calc(72px + env(safe-area-inset-top,0px));z-index:52;display:flex;visibility:hidden;opacity:0;align-items:stretch;border-radius:999px;background:rgba(18,19,23,.94);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.45);font:700 13px/1 Inter,system-ui,sans-serif;color:#fff}
+  const CSS = `#fdNudge{position:fixed;right:12px;top:calc(72px + env(safe-area-inset-top,0px));z-index:52;display:flex;visibility:hidden;opacity:0;align-items:stretch;border-radius:999px;background:rgba(18,19,23,.94);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.45);font:700 13px/1 Inter,system-ui,sans-serif;color:#fff}
 #fdNudge.on{visibility:visible;opacity:1;animation:fdIn .28s ease-out}
 #fdNudge button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fdNudge .go{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px}
@@ -115,8 +120,8 @@
   }
   function retire(why) { lsSet(NK, '0'); LOG('fd_nudge_' + why, {}); clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); }
   const vis = e => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; };
-  // placement: on the stage floor, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
-  // sits with the player it is about and never covers Practice, Phone or Card Room at 360 or 390. No strip found: under the header.
+  // placement: on the stage floor, bottom-right, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
+  // sits bottom-right, where the stage floor is empty (the player stands bottom-left), and never covers Practice, Phone, Card Room or the player at 360 or 390. No strip found: under the header.
   function place() {
     const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), r = strip && strip.getBoundingClientRect(), h = el.offsetHeight || 46;
     el.style.top = r && r.top > h + 80 ? Math.round(r.top - h - 10) + 'px' : ''; }
@@ -130,7 +135,8 @@
       if (typeof save === 'undefined' || !save) return;
       const named = save.name && !/^you$/i.test(String(save.name).trim());
       if (named) { retire('named'); return; }   // already named (the Look editor, or a signed-in name)
-      const base = (save.matches | 0) >= 1 && vis($id('hub')) && vis($id('rbApp')) && !(typeof S !== 'undefined' && S && !S.done);
+      const quiet = !window.__pyHold && !document.querySelector('.s4py, #s4Toasts > *, #achToasts > *, #s4Moment, .tc-sheet, .tc-poster, .tcpk, .tc-scrim');   // the payoff moment (tc/s4payoff.js) and the toast queue go first; the chip is neither and never joins them
+      const base = quiet && (save.matches | 0) >= 1 && vis($id('hub')) && vis($id('rbApp')) && !(typeof S !== 'undefined' && S && !S.done);
       if (base) { build(); place(); if (free()) el.classList.add('on'); else el.classList.remove('on'); } else if (el) el.classList.remove('on');
     } catch (e) {}
   }
