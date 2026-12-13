@@ -3,6 +3,7 @@
 // point (document.elementFromPoint) must be the pad / the scene, the pad box must sit inside the viewport and clear of the bottom inset, and three
 // press / release cycles on the pad must each start a pull (the pad is forced ready the way tests/s4-padtruth.js does: intro closed, noPullUntil 0).
 // The same run with ?smallphone=0 is taken first as the reference: the pad and board must be reachable there too (so a failure is the feature's, not the harness's).
+// It also fires the winning-double stamp and the 180 ribbon (tc/s4payoff.js) and checks both are inside the safe area, the width and above the pad.
 // usage: node tests/smallphone-pad.js [dir]
 const { chromium } = require('playwright'); const path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const fails = []; const TOP = 47, BOT = 34;
@@ -17,7 +18,7 @@ async function run(b, W, H, off) {
   await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
   await ctx.route(/supabase\.co|jsdelivr|googleapis|gstatic|cdnjs|youtube|ytimg/, r => r.abort());
   const SA = await require('./_safearea').safeArea(p, { top: TOP, bottom: BOT });
-  await p.goto('file://' + dir + '/index.html?s4=1' + (off ? '&smallphone=0' : '')); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1000); await SA.verify(p);
+  await p.goto('file://' + dir + '/index.html?s4=1' + (off ? '&smallphone=0' : ''), { timeout: 120000, waitUntil: 'commit' }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1000); await SA.verify(p);
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 40; persist(); $('login').hidden = true; playNext(); });
   await p.waitForFunction(() => typeof S !== 'undefined' && S && S.p && document.getElementById('pullPad'), null, { timeout: 120000 });
   await p.waitForFunction(() => document.getElementById('s4Intro'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500);
@@ -36,6 +37,13 @@ async function run(b, W, H, off) {
     const by = (96 + ra.top) / 2, bx = W / 2, bt = document.elementFromPoint(bx, by); o.board = { at: [Math.round(bx), Math.round(by)], top: lab(bt), ok: !!bt && (bt === sc || bt.contains(sc) || /^(scene|aim|hud)/.test(bt.id || '')) };
     return o; }, [TOP, BOT]);
   const cyc = await p.evaluate(async () => { const out = []; for (let i = 0; i < 3; i++) { await __reset(); const s0 = __starts; __down(70 + i); await __w(120); const pulling = !!S.pulling; __up(70 + i); await __w(250); out.push({ started: __starts - s0, pulling }); } return out; });
+  // the payoff overlays (backlog 12/13, tc/s4payoff.js): the winning-double stamp and the 180 ribbon must sit inside the safe area, inside the width, and above the pad
+  const pay = await p.evaluate(async () => { const o = { on: !!(window.TOPS_PAYOFF && TOPS_PAYOFF.on) }; if (!o.on) return o; const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+    await __reset(); S.cur = 0; TOPS_PAYOFF.win(40, ['D20'], true, true); await __w(600); o.stamp = R(document.querySelector('.s4py .py-dbl')); o.stampText = (document.querySelector('.s4py .py-dbl') || {}).textContent || null;
+    await __w(1800); try { delete window.__x; save.ach = {}; } catch (e) {} S.cur = 0; achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 0); await __w(1100); o.rib = R(document.querySelector('.s4py .py-rib')); return o; });
+  const sizeOK = (n, r) => { if (!r) { fails.push(tag + ': payoff ' + n + ' was not drawn'); return; } if (r[0] < 0 || r[2] > g.W) fails.push(tag + ': payoff ' + n + ' is past the side edge ' + r); if (r[1] < TOP - 1) fails.push(tag + ': payoff ' + n + ' is under the notch / Dynamic Island (top ' + r[1] + ')'); if (r[3] > g.H - BOT + 1) fails.push(tag + ': payoff ' + n + ' is inside the home-indicator inset'); if (r[3] > g.pad[1]) fails.push(tag + ': payoff ' + n + ' reaches the pad (bottom ' + r[3] + ' over pad top ' + g.pad[1] + ')'); };
+  if (pay.on) { sizeOK('stamp', pay.stamp); sizeOK('180 ribbon', pay.rib); }
+  console.log(tag, 'payoff', JSON.stringify(pay));
   console.log(tag, JSON.stringify(g), JSON.stringify(cyc), pe.length ? 'pageerrors ' + pe.slice(0, 2) : '');
   if (!g.padVisible) fails.push(tag + ': pad not visible');
   if (!g.padInView) fails.push(tag + ': pad box outside the viewport ' + g.pad);
