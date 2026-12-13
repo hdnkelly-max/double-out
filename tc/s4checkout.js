@@ -2,7 +2,7 @@
    Off = src: the module installs nothing (no timer, no style, no element).
    What already exists and is left alone: the #outshot chips ("Out: T20 . T20 . D12" or "Set up: ..."), the #routes rail of alternative finishes, the visit chips, the landed label.
    The gap: nothing says in words which bed the aim cursor is on (the board shows a dot on a crowded wire), and nothing says what that dart would do to the score.
-   What the player sees: on your own turn, while aiming (not busy, no intro, menu shut, no moment up), a small pill under the header (and under the routes rail when it is up):
+   What the player sees: on your own turn, while aiming (not busy, no intro, menu shut, no moment up), a small pill under the header :
      "TREBLE 20 . LEAVES 60"   "DOUBLE 16 . FINISHES"   "SINGLE 5 . BUST"   "BULL"   "OUTER BULL"   "OFF THE BOARD"
    The right half only shows with 170 or less left (the finish zone, where the routes rail shows) and never on bull-up, drills or double-in before you are in.
    Presentation only. It READS S.aim, S.p, S.score through the game's own pure helpers scoreAt() and applyDart(); it writes nothing but its own element and never touches throw, release,
@@ -30,8 +30,8 @@
       return { txt, cls };
     } catch (e) { return null; }
   }
-  function topNow() { let t = 48; try { const g = window.TOPS_S4MAX && TOPS_S4MAX.geo && TOPS_S4MAX.geo(); if (g && g.top) t = g.top; } catch (e) {}
-    try { const r = document.getElementById('routes'); if (r && !r.hidden) { const b = r.getBoundingClientRect(); if (b.height > 0 && b.bottom > t && b.bottom < innerHeight * .5) t = b.bottom; } } catch (e) {} return Math.round(t + 6); }
+  /* the strip under the header (the same one the payoff overlay uses). The routes rail sits mid-screen just above the camera frame, so the pill stays well clear of it */
+  function topNow() { let t = 48; try { const g = window.TOPS_S4MAX && TOPS_S4MAX.geo && TOPS_S4MAX.geo(); if (g && g.top) t = g.top; } catch (e) {} return Math.round(t + 6); }
   function tick() {
     const c = compute();
     if (!c) { if (el) { el.classList.remove('ck-on'); lastTxt = ''; } return; }
