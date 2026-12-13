@@ -114,7 +114,8 @@
       try { window.LOG && LOG('s4_nine_on', { mine: !!mine, left: start }); } catch (e) {}
     } catch (e) {}
   }
-  const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return ((me.legs || 0) + 1) >= need; } catch (e) { return false; } };
+  /* payoff-r1 (12 Dec): achVisit runs AFTER landCore has counted the leg (me.legs++ is in the winning dart's own code), so the winning leg is already in me.legs here: a match win is legs >= need, not legs + 1 >= need. The old +1 read every leg before the last one as a match win too (a 121 out in leg 1 of a best of 3 got no checkout moment). */
+  const matchWin = (me) => { try { if (S.sets || S.setsTo) return false; const need = Math.ceil((S.bestOf || 1) / 2); return (me.legs || 0) >= need; } catch (e) { return false; } };
   const _av = achVisit;
   /* REWARD DIRECTOR step 3 (doc 143, behind ?rwdir=1): your 180 and your 100+ checkout ask TOPS_RWDIR for their slot, so the Major gap and the one-at-a-time rule
      see them, and the real end of the moment frees the slot. Flag off or director missing: exactly as before. The draw, the timings and the art are NOT changed
