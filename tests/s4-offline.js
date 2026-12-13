@@ -10,7 +10,7 @@ const flush = async (n = 12) => { for (let i = 0; i < n; i++) await tick(); };
 function world(o = {}) {
   const W = { t: 1e6, timers: [], seq: 0, onLine: o.onLine !== false, busy: !!o.busy, hold: false, says: [], logs: [], clears: 0, handlers: {}, ev: [] };
   W.st = Object.assign({ ready: true, uid: 'u1', who: 'u1', unsent: true, inflight: false, behind: null, paused: false, stopped: false, pendConflict: false }, o.st || {});
-  W.gen = 1; W.conf = []; W.pulls = 0; W.st.base = 1;
+  W.gen = 1; W.fp = 'f1'; W.sup = []; W.conf = []; W.pulls = 0; W.st.base = 1;
   // the real pull() resolves, then pushLater (setTimeout 0) starts a push; unsent clears only on the network ack (after a delay)
   W.later = (w, ok) => { w.env.after(() => { w.st.inflight = true; w.env.after(() => { w.st.inflight = false; if (ok) { w.st.unsent = false; w.st.base++; } }, 200); }, 0); };
   W.pullImpl = o.pull || (async w => { W.later(w, true); });
@@ -20,7 +20,8 @@ function world(o = {}) {
     win: { addEventListener: (n, f) => { W.handlers[n] = f; } }, onLine: () => W.onLine, now: () => W.t,
     after: (f, ms) => { const h = { f, at: W.t + ms, id: ++W.seq }; W.timers.push(h); return h; }, every: (f, ms) => { W.every = f; },
     s4: () => (o.noS4 ? null : W.s4), user: () => W.user, busy: () => W.busy, hold: () => W.hold,
-    say: (k, t, s, ms) => W.says.push([k, t, s, ms]), clear: () => { W.clears++; }, log: (k, d) => W.logs.push([k, d])
+    fp: () => (o.noFp ? null : W.fp),
+    say: (k, t, s, ms) => { if (W.busy || W.hold) { W.sup.push(t); return false; } W.says.push([k, t, s, ms]); return true; }, clear: () => { W.clears++; }, log: (k, d) => W.logs.push([k, d])
   };
   W.advance = async ms => { await flush(); const end = W.t + ms; for (;;) { W.timers.sort((a, b) => a.at - b.at || a.id - b.id); const n = W.timers[0]; if (!n || n.at > end) break; W.timers.shift(); W.t = Math.max(W.t, n.at); n.f(); await flush(); } W.t = end; await flush(); };
   W.m = M.make(W.env); return W;
@@ -107,29 +108,75 @@ let done = false; process.on('exit', c => { if (!done && !c) { console.error('FA
   // 16 (review P3) the 20 s clock restarts when a save lands between ticks
   { const W = world(); W.every(); await flush(); await W.advance(15000); W.every(); W.st.base++; W.every(); await flush(); await W.advance(10000); W.every(); await flush(); ck(W.pulls === 0, 'a save landed: clock restarted, no redundant pull'); await W.advance(11000); W.every(); await W.advance(3000); ck(W.pulls === 1, 'then 20 s later it pulls'); }
   // 17 (review P2-2, P2-3, P3) the browser side in a vm: S is a top-level let (not window.S), only the hub or title shows the pill, never over a match, the objective line, or the sign-in banner; installs once
-  { const mkDoc = o => { const els = {}; const mk = id => ({ id, hidden: true, style: {}, className: '', children: [], setAttribute() {}, appendChild(c) { this.children.push(c); }, set innerHTML(v) { this.children = []; }, get innerHTML() { return ''; }, set textContent(v) {} });
-      const doc = { head: { appendChild() {} }, body: { classList: { contains: c => o.lk && c === 'lk-match' }, appendChild(e) { els[e.id] = e; } }, created: [],
-        createElement: () => { const e = mk(''); doc.created.push(e); return e; }, getElementById: id => (id === 'agOff' && o.ag ? {} : els[id] || null),
-        querySelector: sel => { if (sel === '#hub:not([hidden])') return o.hub ? {} : null; if (sel === '#title:not([hidden])') return o.title ? {} : null; if (sel === '#rbApp .s4hh > .s4oh') return o.obj ? { getClientRects: () => [1], getBoundingClientRect: () => ({ bottom: 120 }) } : null; return null; }, els };
+  { const rc = r => ({ width: r.r - r.l, height: r.b - r.t, left: r.l, top: r.t, right: r.r, bottom: r.b });
+    const mkDoc = o => { const els = {}; const mk = id => ({ id, hidden: true, style: {}, className: '', children: [], setAttribute() {}, appendChild(c) { this.children.push(c); }, set innerHTML(v) { this.children = []; }, get innerHTML() { return ''; }, set textContent(v) {}, getBoundingClientRect: () => rc({ l: 45, t: 0, r: 345, b: 44 }), getClientRects: () => [1] });
+      const box = (r, pos) => ({ __pos: pos, getClientRects: () => [1], getBoundingClientRect: () => rc(r) });
+      const VW = o.vw || 390, head = o.head ? box({ l: 0, t: 0, r: VW, b: o.head }, 'sticky') : null, obj = o.obj ? box({ l: 0, t: o.head || 0, r: VW, b: o.obj }) : null, bar = o.bar ? box({ l: 0, t: (o.vh || 844) - o.bar, r: VW, b: o.vh || 844 }, 'fixed') : null;
+      const doc = { head: { appendChild() {} }, body: { classList: { contains: c => o.lk && c === 'lk-match' }, children: bar ? [bar] : [], appendChild(e) { els[e.id] = e; } }, created: [],
+        createElement: () => { const e = mk(''); doc.created.push(e); return e; }, getElementById: id => (id === 'agOff' && o.ag ? {} : els[id] || null), querySelectorAll: () => [],
+        querySelector: sel => { if (sel === '#hub:not([hidden])') return o.hub ? {} : null; if (sel === '#title:not([hidden])') return o.title ? {} : null; if (sel === '#hub .hx-head' || sel === '#hubTabs') return head; if (sel === '#rbApp .s4hh > .s4oh') return obj; return null; }, els };
       return doc; };
-    const boot = (o, sline) => { const added = [], ivs = []; const win = { location: { search: '' }, sessionStorage: { getItem: () => null, setItem() {} }, navigator: { onLine: false }, addEventListener: n => added.push(n), NET: { user: { id: 'u1' } },
-        TOPS_S4SAVE: { state: () => ({ ready: true, uid: 'u1', who: 'u1', unsent: true, inflight: false, base: 1 }), pull: async () => {}, gen: () => 1, conflicts: () => [] } };
+    const boot = (o, sline) => { const added = [], ivs = []; const win = { location: { search: '' }, sessionStorage: { getItem: () => null, setItem() {} }, navigator: { onLine: false }, addEventListener: n => added.push(n), NET: { user: { id: 'u1' } }, innerWidth: o.vw || 390, innerHeight: o.vh || 844,
+        getComputedStyle: e => ({ position: e.__pos || 'static', paddingTop: (o.safeTop || 0) + 'px', paddingBottom: (o.safeBot || 0) + 'px' }),
+        TOPS_S4SAVE: { state: () => ({ ready: true, uid: 'u1', who: 'u1', unsent: true, inflight: false, base: 1 }), pull: async () => {}, gen: () => 1, conflicts: () => [], _hash: () => 'h' } };
       const doc = mkDoc(o); const ctx = vm.createContext({ document: doc, setInterval: f => { ivs.push(f); return ivs.length; }, clearInterval() {}, setTimeout: (f, ms) => (ms > 1000 ? 0 : setTimeout(f, ms)), clearTimeout, URLSearchParams, console }); ctx.window = win; win.window = win;
       if (sline) vm.runInContext(sline, ctx); const code = src.replace(/\}\)\(typeof window !== 'undefined'[^\n]*$/, '})(window);'); vm.runInContext(code, ctx); return { win, doc, added, ivs, ctx, code }; };
     const shown = async b => { b.win.TOPS_OFFLINE.tick(); await flush(); return b.doc.els.s4off && b.doc.els.s4off.hidden === false; };
     let b = boot({ hub: true }, 'let S = { done: false };'); ck(!(await shown(b)), 'a match is on (bare let S): no pill');
-    b = boot({ hub: true }, 'let S = { done: true };'); ck(await shown(b), 'S finished, hub up: the pill shows'); ck(b.doc.els.s4off.style.top.includes('env(safe-area-inset-top'), 'no objective line: default top');
-    b = boot({ hub: true, obj: true }, 'let S = null;'); ck(await shown(b) && b.doc.els.s4off.style.top === '126px', 'objective line on screen: pill sits 6 px under its bottom: ' + (b.doc.els.s4off && b.doc.els.s4off.style.top));
+    b = boot({ hub: true }, 'let S = { done: true };'); ck(await shown(b), 'S finished, hub up: the pill shows'); ck(b.doc.els.s4off.style.top === '8px', 'nothing on screen to avoid: 8 px from the top: ' + b.doc.els.s4off.style.top);
+    b = boot({ hub: true, head: 104, obj: 150 }, 'let S = null;'); ck(await shown(b) && b.doc.els.s4off.style.top === '156px', 'header and objective line on screen: pill sits 6 px under the lowest: ' + (b.doc.els.s4off && b.doc.els.s4off.style.top));
     b = boot({ hub: true, lk: true }); ck(!(await shown(b)), 'body.lk-match: no pill');
     b = boot({}, 'let S = null;'); ck(!(await shown(b)), 'neither hub nor title (a pre-match or other screen): no pill');
     b = boot({ title: true }, 'let S = null;'); ck(await shown(b), 'title screen shows it');
     b = boot({ hub: true, ag: true }, 'let S = null;'); ck(!(await shown(b)), 'sign-in banner up: no pill');
-    b = boot({ hub: true }, 'let S = null;'); vm.runInContext(b.code, b.ctx); ck(b.added.length === 2 && b.ivs.length === 1, 'loaded twice: one set of listeners and one interval'); }
+    b = boot({ hub: true }, 'let S = null;'); vm.runInContext(b.code, b.ctx); ck(b.added.length === 2 && b.ivs.length === 1, 'loaded twice: one set of listeners and one interval');
+    // (review 2) never over the hub header and tab bar (no objective line) or a bottom bar, at 390x844 and 360x640, with a notch
+    for (const [vw, vh, headH, barH, st, sb] of [[390, 844, 104, 64, 47, 34], [360, 640, 96, 56, 24, 0], [390, 844, 104, 0, 0, 0], [360, 640, 96, 0, 0, 0]]) {
+      b = boot({ hub: true, vw, vh, head: headH, bar: barH, safeTop: st, safeBot: sb }, 'let S = null;'); const ok = await shown(b), y = ok ? parseFloat(b.doc.els.s4off.style.top) : NaN, tag = vw + 'x' + vh + (barH ? ' +bar' : '');
+      ck(ok, tag + ': pill shows'); ck(y >= headH + 4, tag + ': below the header and tab bar (top ' + y + ', header ' + headH + ')'); ck(y >= st + 8 - 0.5, tag + ': inside the top safe area');
+      ck(y + 44 <= vh - sb - 4 && (!barH || y + 44 + 4 <= vh - barH), tag + ': clear of the bottom edge and bar (bottom ' + (y + 44) + ')'); }
+    // no clear spot at all: nothing shown, and so nothing counted as told
+    b = boot({ hub: true, vw: 360, vh: 640, head: 300, bar: 300 }, 'let S = null;'); ck(!(await shown(b)), 'no clear spot: pill stays hidden'); }
+  // 17b place() on its own: obstacles, margin, null
+  { const o = { w: 300, h: 44, vw: 390, vh: 844, top: 0, bottom: 0, obs: [{ l: 0, t: 0, r: 390, b: 104 }, { l: 0, t: 780, r: 390, b: 844 }] };
+    ck(M.place(o) === 110, 'place: under the header'); ck(M.place(Object.assign({}, o, { obs: [] })) === 8, 'place: no obstacles, top'); ck(M.place(Object.assign({}, o, { top: 47 })) === 110, 'place: safe top respected');
+    ck(M.place(Object.assign({}, o, { obs: [{ l: 0, t: 0, r: 390, b: 400 }, { l: 0, t: 410, r: 390, b: 844 }] })) === null, 'place: nowhere to go is null');
+    ck(M.place(Object.assign({}, o, { obs: [{ l: 0, t: 0, r: 20, b: 800 }] })) === 8, 'place: an obstacle beside the centred pill is ignored'); }
+  // 19 (review 1) Synced only on a positive acknowledgement
+  { const ackWorld = async (o, expectSynced, why) => { const W = world(o); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.handlers.online(); await W.advance(4000); const got = titles(W).includes('Synced'); ck(got === expectSynced, why + ': Synced ' + got + ' (' + titles(W) + ')'); return W; };
+    await ackWorld({}, true, 'server confirmed: base advanced, unsent cleared, content the same');
+    { const W = await ackWorld({ pull: async w => { w.st.unsent = false; } }, false, 'unsent cleared with no base move (no server ack)'); ck(titles(W).includes('Back online') && W.says.some(s => /saved on this phone/i.test(s[2])), 'then it says "Saved on this phone"'); ck(W.m.state().fails === 0, 'and is not a failure'); }
+    await ackWorld({ pull: async () => {} }, false, 'pull() returned and nothing happened');
+    await ackWorld({ noFp: true }, false, 'no content fingerprint: not claimed');
+    { const W = await ackWorld({ pull: async w => { w.env.after(() => { w.st.inflight = true; w.env.after(() => { w.st.inflight = false; w.st.base++; w.fp = 'f2'; w.st.unsent = false; }, 200); }, 0); } }, false, 'server copy adopted over this phone (base moved, content changed)'); ck(W.m.state().fails === 0, 'adopt: no retry loop'); }
+    // a push landed but a newer edit is pending: not synced, not failed, then the next cycle can say it
+    { const W = world({ pull: async w => { w.env.after(() => { w.st.inflight = true; w.env.after(() => { w.st.inflight = false; w.st.base++; }, 200); }, 0); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.st.unsent = true;
+      W.handlers.online(); await W.advance(300); W.st.unsent = true; await W.advance(3000); ck(true, 'edit during the push does not throw'); } }
+  // 20 (review 4) a conflict copy that was only stored on the server (the local write failed): the keys do not change, the content does: never Synced
+  { const W = world({ pull: async w => { w.env.after(() => { w.st.inflight = true; w.env.after(() => { w.st.inflight = false; w.st.base += 2; w.fp = 'server'; w.st.unsent = false; }, 200); }, 0); } });
+    W.conf = ['a:s']; W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.handlers.online(); await W.advance(4000);
+    ck(!titles(W).includes('Synced'), 'server-only conflict copy (local write failed): no Synced: ' + titles(W)); ck(W.m.state().fails === 0 && !W.m.state().running, 'no retry loop');
+    ck(W.logs.some(l => l[0] === 'off_sync' && l[1].w === 'content'), 'logged as content replaced'); }
+  // 21 (review 3) told is not cleared when the pill is only suppressed
+  { const W = world({ st: { unsent: false } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.every(); await flush(); ck(titles(W).join() === 'Offline' && W.m.state().told, 'told after the offline pill');
+    W.busy = true; W.onLine = true; W.handlers.online(); await W.advance(3000); ck(W.m.state().told === true && W.sup.includes('Back online') && W.m.state().owe === 'back', 'match on at reconnect: closing line owed, told kept');
+    W.every(); await flush(); ck(titles(W).join() === 'Offline', 'still nothing during the match'); W.busy = false; W.hold = true; W.every(); await flush(); ck(W.m.state().told === true && titles(W).join() === 'Offline', 'cloud-hold bar up: still owed');
+    W.hold = false; W.every(); await flush(); ck(titles(W).join() === 'Offline,Back online' && W.m.state().told === false && W.m.state().owe === null, 'shown once the screen is clear, then told ends: ' + titles(W)); W.every(); await flush(); ck(titles(W).length === 2, 'and not shown twice'); }
+  { const W = world({ st: { unsent: true } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.busy = true; W.handlers.online(); await W.advance(1000);
+    ck(W.pulls === 0, 'match on: no pull'); W.busy = false; W.every(); await W.advance(4000); ck(titles(W).includes('Synced') && W.m.state().told === false, 'synced line shown after the match'); }
+  { const W = world({ pull: async w => { W.later(w, true); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.hold = true; W.handlers.online(); await W.advance(4000);
+    ck(!titles(W).includes('Synced') && W.m.state().owe === 'ok' && W.m.state().told === true, 'synced while the hold bar is up: owed, told kept'); W.hold = false; W.every(); await flush(); ck(titles(W).pop() === 'Synced' && W.m.state().owe === null, 'owed Synced shown later'); }
+  { const W = world({ st: { unsent: false } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.every(); await flush(); W.onLine = true; W.busy = true; W.handlers.online(); await W.advance(2000);
+    await W.advance(130000); W.busy = false; W.every(); await flush(); ck(!titles(W).includes('Back online') && W.m.state().told === false, 'an owed line is dropped after 2 minutes'); }
+  { const W = world({ pull: async w => { W.later(w, false); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.handlers.online(); await W.advance(2000);
+    W.busy = true; await W.advance(11000); W.every(); await flush(); W.busy = false; await W.advance(31000); W.every(); await W.advance(3000); ck(titles(W).filter(t => t === 'Can’t sync yet').length <= 1, 'warning never twice'); }
+  { const W = world({ pull: async w => { W.later(w, false); } }); W.onLine = false; W.handlers.offline(); await W.advance(2000); W.onLine = true; W.handlers.online(); await W.advance(3000); W.hold = true; await W.advance(12000); W.every(); await W.advance(3000);
+    ck(!titles(W).includes('Can’t sync yet') && W.m.state().told === true, 'failure warning suppressed: not counted as told for the warning'); W.hold = false; await W.advance(31000); W.every(); await W.advance(3000); ck(titles(W).filter(t => t === 'Can’t sync yet').length === 1, 'warning shown once when clear: ' + titles(W)); }
   // 18 (review P2-4) contract with the real save layer: the module relies on these names, so a rename in tc/rollover.js fails here
   { const ro = fs.readFileSync(path.join(__dirname, '..', 'tc', 'rollover.js'), 'utf8');
     for (const [pat, what] of [[/window\.TOPS_S4SAVE = \{[^\n]*\bgen: \(\) => st\.gen\b/, 'gen()'], [/state: \(\) => \(\{[^\n]*\bunsent: !!save\.unsent\b/, 'state().unsent'], [/state: \(\) => \(\{[^\n]*\binflight: !!st\.inflight\b/, 'state().inflight'],
       [/state: \(\) => \(\{[^\n]*\bbase: num\(save\.base\)/, 'state().base'], [/state: \(\) => \(\{[^\n]*\buid: st\.uid\b[^\n]*\bwho: L\.who\(\)/, 'state().uid and who'], [/\bpushNow, pull, keepLocal/, 'pull'], [/conflicts: \(\) => lsKeys\('tops_s4_conflict:' \+ st\.uid \+ ':'\)/, 'conflicts()'],
-      [/pushLater = \(\) => \{[^}]*setTimeout\(\(\) => \{[^}]*push\(\)/, 'pull then pushLater (setTimeout)'], [/srv\.slice\(0, Math\.max\(0, srv\.length - 5\)\)\.forEach\(lsDel\)/, 'conflict trim to 5 (why keys, not length)'], [/if \(st\.edits === mark\) save\.unsent = false/, 'unsent cleared on the push ack']])
+      [/pushLater = \(\) => \{[^}]*setTimeout\(\(\) => \{[^}]*push\(\)/, 'pull then pushLater (setTimeout)'], [/srv\.slice\(0, Math\.max\(0, srv\.length - 5\)\)\.forEach\(lsDel\)/, 'conflict trim to 5 (why keys, not length)'], [/if \(st\.edits === mark\) save\.unsent = false/, 'unsent cleared on the push ack'], [/save\.base = num\(r\.sv\); save\.sv = num\(r\.sv\); if \(st\.edits === mark\)/, 'base set from the server reply on the ack'], [/_hash: o => hashOf\(sig\(o\)\)/, '_hash (content fingerprint)'], [/\bstate: \(\) => \(\{ ready: st\.ready/, 'state().ready']])
       ck(pat.test(ro), 'tc/rollover.js still exposes: ' + what); }
   // 12 text: no em dashes, no en dashes in player text
   ck(!/[—–]/.test(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), 'no em or en dashes in code or player text');
