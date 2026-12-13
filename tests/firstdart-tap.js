@@ -27,9 +27,9 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     ok(phase === 2, tag + ': the hub with Play tonight never showed', r);
     if (phase !== 2) { await ctx.close(); return; }
     // let the hub's own portrait redraws finish first, so only the one fired below can happen under the finger
-    r.samples = await p.evaluate(async () => { const o = []; let last = ''; const t0 = performance.now(); for (let i = 0; i < 80; i++) { const q = s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }; const row = JSON.stringify({ go: q('#rbApp .s4hh-go'), ch: q('#rbApp .s4hh-ch'), prep: q('#rbApp .hs-prep'), tn: q('#rbApp .s4hh-tn'), strip: q('#rbApp .s4hh-strip'), hd: q('#rbApp .rb-hd'), tnKids: (document.querySelector('#rbApp .s4hh-tn') || { children: [] }).children.length, tnHtml: (document.querySelector('#rbApp .s4hh-tn') || { innerHTML: '' }).innerHTML.length }); if (row !== last) { o.push([Math.round(performance.now() - t0), row]); last = row; } await new Promise(r => setTimeout(r, 100)); } return o; });
-    await p.evaluate(() => { window.__fdBtn = document.querySelector('.s4hh-go'); document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hh="book"],[data-hh="play"]'); if (b) { try { localStorage.setItem('fdclicks', String((+localStorage.getItem('fdclicks') || 0) + 1)); } catch (x) {} } }, true); });
-    const c = await centre(p, '.s4hh-go'); const cdp = await ctx.newCDPSession(p);
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hh="book"],[data-hh="play"]'); if (b) { try { localStorage.setItem('fdclicks', String((+localStorage.getItem('fdclicks') || 0) + 1)); } catch (x) {} } }, true); });
+    const c = await p.evaluate(() => { const e = document.querySelector('.s4hh-go'); window.__fdBtn = e; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); const cdp = await ctx.newCDPSession(p);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c[0], y: c[1] }] }); await p.waitForTimeout(150);
     await p.evaluate(() => document.dispatchEvent(new Event('tops-avatars')));   // the redraw, with the finger down
     await p.waitForTimeout(600);
@@ -42,6 +42,6 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   ok(on.during && on.during.same && on.during.connected, 'ON: the Play button node survives a portrait redraw fired while a finger is down', on.during);
   ok(on.after && on.after.clicks === 1 && on.after.live === true, 'ON: Play tonight fires exactly once and the event is booked', on.after);
   ok(off.during && off.during.same === false, 'OFF (?firstdart=0): stock behaviour, the redraw swaps the button under the finger (what the fix removes)', off.during);
-  ok(false, 'DIAG ONLY: failing on purpose so the log shows'); console.log(JSON.stringify(out)); await b.close(); srv.close();
+  console.log(JSON.stringify(out)); await b.close(); srv.close();
   if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS firstdart-tap ' + JSON.stringify({ on: out.on && out.on.during, onAfter: out.on && out.on.after, offStockSwapped: out.off && out.off.during && out.off.during.same === false }));
 })();

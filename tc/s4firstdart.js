@@ -206,11 +206,19 @@
   const ptrBusy = () => ptrDown || performance.now() - ptrUp < 350;
   document.addEventListener('pointerdown', () => { ptrDown = true; }, true);
   ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { ptrDown = false; ptrUp = performance.now(); }, true));
+  // CI layout samples (360x640, the hub in its first 2 s) showed the second half of the problem: every one of those redraws flips the hub between two layouts,
+  // one without tc/s4hubsettle.js's stakes/prep strip (Play at y 356, a full-width 'change' button under it at 420-464) and one with it (Play at y 399-461), for
+  // 100-400 ms each time until hubsettle's 60 ms debounce paints the strip again. A tap in the wrong half hit 'change' (s4hh_change, the phone view) instead of
+  // Play. So in the first session, before match one, the redraws are also coalesced: held until 900 ms pass with no new one (at most 5 s), then one redraw.
+  let avStart = 0, avLast = 0;
+  const firstHub = () => { try { return lsGet(NK) === '1' && (save.matches | 0) === 0; } catch (e) { return false; } };
   document.addEventListener('tops-avatars', ev => {
-    if (!ptrBusy()) return;
+    const hold = ptrBusy() || firstHub(); if (!hold && !ev.fdRe) return;
+    if (ev.fdRe && !ptrBusy()) return;   // our own delivery, finger clear
     ev.stopImmediatePropagation();   // the game's own listener (registered earlier, bubble phase) never sees this one
-    if (avT) return; let n = 0;
-    avT = setInterval(() => { if (++n > 60 || !ptrBusy()) { clearInterval(avT); avT = 0; if (n > 60) ptrDown = false; try { document.dispatchEvent(new Event('tops-avatars')); } catch (e) {} } }, 100);
+    const now = performance.now(); avLast = now; if (avT) return; avStart = now; let n = 0;
+    avT = setInterval(() => { const t = performance.now(); n++;
+      if (n > 80 || (!ptrBusy() && (t - avLast >= 900 || t - avStart >= 5000 || !firstHub()))) { clearInterval(avT); avT = 0; if (n > 80) ptrDown = false; try { const e = new Event('tops-avatars'); e.fdRe = 1; document.dispatchEvent(e); } catch (x) {} } }, 100);
   }, true);
   window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
