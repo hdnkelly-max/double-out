@@ -1,4 +1,4 @@
-/* TOPS S4 CAREER OBJECTIVE (Experience/Career, 11 Dec; backlog 17 and 48). Behind ?objective=1 (localStorage tops_objective, ?objective=0 clears it).
+/* TOPS S4 CAREER OBJECTIVE (Experience/Career, 11 Dec; backlog 17 and 48). Behind ?objective=1 (sessionStorage tops_objective, session only).
    One line and a small progress bar on the post-match debrief (#s4deb, Match won and Match lost): what the next short step in the career is.
    It only READS the save and the Circuit rules the game already has; it invents no target and writes nothing.
      1. an event is still running (c.live): the next round and how many wins are left to the title (first trophy while you have no win yet);
@@ -80,9 +80,120 @@
     } catch (e) { return null; }
   }
 
+  /* ---------------- the career hub line and the calendar (backlog 17 and 48): pure, read-only ----------------
+     hub(career, deps): the NEXT objective as one short line, never null while a career exists. It uses objective() above where that has a
+     rule-backed target, and otherwise falls back to the Circuit's own rules, still without inventing anything:
+       a quiet week at Pub / Club / Opens   the plain points distance (no "win the X" claim: nothing ranked is on the calendar)
+       DPNZ Tour                            400 points route (circuit.js DPNZ_ROUTE), then the two-event and semi-final gate (checkUp)
+       Trans-Tasman                         reach the semi-finals (circuit.js checkUp)
+       Tour Card                            the $30,000 Pro Tour prize money the Circuit calls "top 32" (checkUp), or a Tour Card at Q-School
+       Palace                               win the World Championship
+       anything else                        the first sentence of the level's own "up" rule
+     calendar(career, deps): { week, level, levelName, goal, next, here[], every[], coming[], last, quiet }, read from the fixture feed
+     (this week: recommended, the booked event and its opponent, the last result) and the Circuit calendar shifted by whole weeks (what is on later). */
+  const money = n => '$' + Math.round(num(n)).toLocaleString('en-NZ');
+  const short = n => str(n).replace(/^the\s+/i, '');
+  const TOP32_MONEY = 30000;   // circuit.js checkUp: Tour Card level moves to the Palace at $30,000 of Pro Tour prize money (tc/introcard.js calls it 'top 32')
+  const SEMI = 'a semi-final';
+  const lvName = n => (n === 'Regional Opens' ? 'Opens' : str(n));   // the hub line is short: 'Opens promotion', not 'Regional Opens promotion'
+  const firstSentence = s => { const t = str(s).split(/\.\s/)[0].replace(/\.$/, ''); return t.length > 70 ? t.slice(0, 67).replace(/\s+\S*$/, '') + '...' : t; };
+
+  function hubFallback(CIR, c, L, lvl, next, hasWin) {
+    const pts = num((c.pts || {})[L.id]);
+    if ((L.id === 'pub' || L.id === 'club' || L.id === 'opens') && next && num(L.need) > 0) {
+      const need = num(L.need), minEv = num(L.minEv), played = rankedPlayed(CIR, c, lvl);
+      if (pts < need) return { kind: 'promo', text: lvName(next.n) + ' promotion: ' + plural(need - pts, 'point', 'points') + ' to go', have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
+      if (played < minEv) return { kind: 'events', text: lvName(next.n) + ' promotion: play ' + plural(minEv - played, 'more ranked event', 'more ranked events'), have: played, need: minEv, pct: pct(played, minEv), gold: true, icon: 'up' };
+    }
+    if (L.id === 'dpnz') {
+      const need = num(CIR.DPNZ_ROUTE) || 400, ev = num(c.dpnzEv), minEv = num(CIR.DPNZ_ROUTE_EV) || 2;
+      const known = c.dpnzF != null || c.dpnzSF != null, gate = num(c.dpnzF) + num(c.dpnzSF) >= 1;
+      if (pts < need) return { kind: 'route', text: 'Trans-Tasman route: ' + plural(need - pts, 'point', 'points') + ' to go', have: pts, need, pct: pct(pts, need), gold: true, icon: 'up' };
+      const evLine = () => ({ kind: 'route', text: 'Trans-Tasman route: play ' + plural(minEv - ev, 'more event', 'more events'), have: ev, need: minEv, pct: pct(ev, minEv), gold: true, icon: 'up' });
+      if (ev + 1 < minEv) return evLine();   // two events are needed first: a semi-final in the next one alone would not promote
+      if (known && !gate) return { kind: 'route', text: 'Trans-Tasman route: reach ' + SEMI, have: need, need, pct: 100, gold: true, icon: 'up' };
+      if (ev < minEv) return evLine();
+      return { kind: 'route', text: 'Finish top 10 on the Order of Merit', have: 0, need: 0, pct: null, gold: true, icon: 'up' };
+    }
+    if (L.id === 'tt') return { kind: 'tt', text: 'Trans-Tasman: reach the semi-finals', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' };
+    if (L.id === 'card') {
+      if (!c.card) { let ph = SEMI; try { ph = CIR.cardBar ? CIR.cardBar().short : 'semi-final'; } catch (e) {} return { kind: 'card', text: 'Win a Tour Card: reach the ' + ph + ' at Q-School', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' }; }
+      const have = Math.min(num((c.oom || {}).card), TOP32_MONEY);
+      return { kind: 'card', text: 'Palace place: ' + money(have) + ' of ' + money(TOP32_MONEY) + ' prize money', have, need: TOP32_MONEY, pct: pct(have, TOP32_MONEY), gold: true, icon: 'up' };
+    }
+    if (L.id === 'palace') return { kind: 'palace', text: 'Win the World Championship', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' };
+    const t = firstSentence(L.up || L.s); return t ? { kind: 'level', text: t, have: 0, need: 0, pct: null, gold: false, icon: 'dart' } : null;
+  }
+
+  function hub(career, deps) {
+    try {
+      const c = career && career.circuit; if (!c || typeof c !== 'object') return null;
+      const CIR = dep(deps, 'circuit', () => root.TOPS_CIRCUIT); if (!CIR || !CIR.LEVELS) return null;
+      const lvl = c.level | 0, L = CIR.LEVELS[lvl]; if (!L) return null;
+      const hasWin = (c.history || []).some(h => h && h.fin === 'W'), next = CIR.LEVELS[lvl + 1];
+      const o = objective(career, deps);
+      if (o) {
+        let text = o.text;
+        if (o.kind === 'round') { const left = o.need - o.have; text = left === 1 ? (hasWin ? 'Final next: win the title' : 'Final next: win your first trophy') : (hasWin ? plural(left, 'win', 'wins') + ' to the title' : 'First trophy: ' + plural(left, 'win', 'wins') + ' to go'); }
+        else if (o.kind === 'group') text = 'Group stage: game ' + (o.have + 1) + ' of 3';
+        else if (o.kind === 'route') text = text.replace(/, then a semi-final$/, '');
+        text = text.replace(/^Regional Opens promotion/, 'Opens promotion');
+        return Object.assign({}, o, { text });
+      }
+      if (c.live) { const e = CIR.eventOf(c.live.id); return { kind: 'live', text: 'Finish the ' + short(e && e.n || 'event'), have: 0, need: 0, pct: null, gold: false, icon: 'trophy' }; }
+      return hubFallback(CIR, c, L, lvl, next, hasWin);
+    } catch (e) { return null; }
+  }
+
+  const HORIZON = 8, MAX_HERE = 4, MAX_COMING = 5;
+  function calendar(career, deps) {
+    try {
+      const c = career && career.circuit; if (!c || typeof c !== 'object') return null;
+      const CIR = dep(deps, 'circuit', () => root.TOPS_CIRCUIT); if (!CIR || !CIR.LEVELS) return null;
+      const L = CIR.LEVELS[c.level | 0]; if (!L) return null;
+      const F = dep(deps, 'feed', () => root.TOPS_S4FEED); let fx = null; try { fx = F && F.fixtures ? F.fixtures(career, deps) : null; } catch (e) {}
+      const week = c.week | 0, bank = num(c.bank);
+      const tag = e => e.card ? 'Tour Card' : e.jump ? 'Move up' : (e.every >= 52 || e.span) ? 'Big night' : e.invite ? 'Invite' : '';
+      const row = e => ({ id: e.id, name: short(e.n), where: str(e.where), cost: num(e.cost), canAfford: e.canAfford !== false, tag: tag(e), invite: !!e.invite, every: e.every | 0 });
+      const at = w => { try { return CIR.calendar(Object.assign({}, c, { week: w, live: null, booked: null })) || []; } catch (e) { return []; } };
+      const now = c.live ? [] : (() => { try { return CIR.calendar(c) || []; } catch (e) { return []; } })();
+      let here = now.map(row), every = [];
+      // how long each open event stays open: a 2 to 6 week event is open this week and the next
+      const ahead = at(week + 1), idsAhead = new Set(ahead.map(e => e.id));
+      here.forEach(r => { if (r.every > 1 && r.every < 52 && idsAhead.has(r.id)) r.until = week + 1; });
+      every = here.filter(r => r.every === 1);
+      const live = c.live ? CIR.eventOf(c.live.id) : null;
+      // coming: events that start after this week (an event that runs every week is not "coming", it is always on)
+      const coming = [];
+      let before = new Set(now.map(e => e.id)); if (c.live) before = new Set();
+      const seen = {};
+      for (let w = week + 1; w <= week + HORIZON; w++) {
+        const cal = w === week + 1 ? ahead : at(w), ids = new Set(cal.map(e => e.id));
+        cal.forEach(e => { if (e.every === 1) return; if (before.has(e.id)) { if (seen[e.id] && seen[e.id].to === w - 1) seen[e.id].to = w; return; } if (seen[e.id]) return; const r = Object.assign(row(e), { from: w, to: w }); seen[e.id] = r; coming.push(r); });
+        before = ids;
+      }
+      coming.sort((a, b) => a.from - b.from || a.name.localeCompare(b.name));
+      let nextItem;
+      const cl = fx && fx.live;
+      if (c.live && cl && cl.opponent) { const o = cl.opponent; nextItem = { kind: 'live', text: str(o.roundName) + (o.name ? ' v ' + o.name : ''), sub: str(cl.name) + (cl.venue && cl.venue.name ? ' · ' + cl.venue.name : '') }; }
+      else if (c.live) nextItem = { kind: 'live', text: 'Finish ' + short(live && live.n || 'your event'), sub: str(live && live.where) };
+      else if (here.length) {
+        const rid = fx && fx.recommended, r = here.find(x => x.id === rid) || here.find(x => x.canAfford && !x.invite) || here[0];
+        nextItem = { kind: 'book', id: r.id, text: r.name, sub: r.canAfford ? (r.cost ? money(r.cost) + ' to enter' : 'Free entry') : 'Need ' + money(r.cost) + ', you have ' + money(bank) };
+      } else {
+        let w = null; try { w = CIR.nextEventWeek ? CIR.nextEventWeek(c) : null; } catch (e) {}
+        const nm = w != null ? (at(w)[0] || {}).n : null;
+        nextItem = { kind: 'rest', text: 'Rest week', sub: w != null ? 'Next event' + (nm ? ': ' + short(nm) + ',' : '') + ' week ' + w : 'No event is on for a while' };
+      }
+      const lt = fx && fx.last ? { name: fx.last.name, finName: fx.last.finName, prize: fx.last.prize, week: fx.last.week, won: !!fx.last.won } : null;
+      return { week, level: c.level | 0, levelName: str(L.n), goal: hub(career, deps), next: nextItem, here: here.slice(0, MAX_HERE), hereMore: Math.max(0, here.length - MAX_HERE), live: live ? { name: short(live.n), where: str(live.where) } : null,
+        coming: coming.slice(0, MAX_COMING).map(r => Object.assign(r, { on: r.to >= week + HORIZON && r.to > r.from })), last: lt, quiet: !c.live && !here.length };
+    } catch (e) { return null; }
+  }
+
   /* ---------------- the line on the debrief (browser only) ---------------- */
-  function flagOn() {
-    try { const q = /[?&]objective=(\d)/.exec(location.search); if (q) { if (q[1] === '1') localStorage.setItem('tops_objective', '1'); else localStorage.removeItem('tops_objective'); return q[1] === '1'; } return localStorage.getItem('tops_objective') === '1'; } catch (e) { return false; }
+  function flagOn() {   // opt-in debrief line; session only, like tc/s4payoff.js (no sticky localStorage key)
+    try { const q = new URLSearchParams(location.search).get('objective'); if (q === '0' || q === '1') { try { sessionStorage.setItem('tops_objective', q); } catch (e) {} return q === '1'; } return sessionStorage.getItem('tops_objective') === '1'; } catch (e) { return false; }
   }
   const ICON = {
     trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
@@ -111,7 +222,7 @@
       f.insertBefore(el, f.firstChild);
     } catch (e) {}
   }
-  const API = { objective };
+  const API = { objective, hub, calendar };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.TOPS_S4OBJ = API;
   if (typeof document === 'undefined' || !flagOn()) return;
