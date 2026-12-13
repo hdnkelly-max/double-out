@@ -36,7 +36,7 @@ module.exports = async PART => {
   // the whole cold path. mode: 'run' counts taps until the dart leaves the hand
   const run = async (vp, qs) => {
     const { p, ctx } = await open(vp, qs); const r = { taps: [], creatorShown: false, tTitle: 0, tRelease: 0, landed: false }; const T = () => Date.now() - p._t0; let phase = 0, cdp = null;
-    while (T() < 240000) {
+    while (T() < 120000) {
       const s = await snap(p); if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
       if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
       else if (phase === 1 && s.creator) { if (await tapSel(p, '#btnCreate')) r.taps.push("That's me"); }
@@ -79,13 +79,14 @@ module.exports = async PART => {
     if (on.tTitle <= 15000) ok(on.tRelease <= 30000, vp.name + ' A: page open -> first dart within 30 s', on.openToDartS); else out['skip30_' + vp.name] = 'title tappable at ' + on.titleTappableS + ' s (slow box): 30 s not asserted';
   }
 
-  // C the deferred creator (390 wide: the chip's place is the same at 360, checked on the rects)
-  if (ONLY !== 'ab') for (const vp of VPS) {
+  // C the deferred creator, D the fresh() matrix (390 wide: the chip's place is the same at 360, checked on the rects)
+  const doD = ONLY === 'd';   // 'd' = the fresh() fail-closed matrix, the partial-skip cases and the account-save check (390 only); 'c' = the chip
+  if (ONLY !== 'ab') for (const vp of (doD ? [VPS[0]] : VPS)) {
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
     await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
     await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 90000 }).catch(() => {});
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
-    if (vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
+    if (doD && vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
         NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
         NET.user = { id: '11111111-1111-1111-1111-111111111111' }; o.signedInNotReady = f(); NET.user = sv.user;
         localStorage.setItem('sb-test-auth-token', '{"x":1}'); o.storedSession = f(); o.authPending = f(); localStorage.removeItem('sb-test-auth-token'); o.after = f();
@@ -132,10 +133,11 @@ module.exports = async PART => {
     c.model0 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null }));
     for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300);
     await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && typeof career === 'function' && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
-    if (vp.w === 390) { c.acct = await p.evaluate(() => ({ seed: localStorage.getItem('doubleout_s4:11111111-1111-1111-1111-111111111111'), career: !!career(), who: TOPS_S4SAVE.state().who, nw: localStorage.getItem('tops_fd_nudge_for'), nk: localStorage.getItem('tops_fd_nudge') }));
+    if (doD) { c.acct = await p.evaluate(() => ({ seed: localStorage.getItem('doubleout_s4:11111111-1111-1111-1111-111111111111'), career: !!career(), who: TOPS_S4SAVE.state().who, nw: localStorage.getItem('tops_fd_nudge_for'), nk: localStorage.getItem('tops_fd_nudge') }));
       ok(c.acct.seed === 'ACCOUNT-SAVE-SEED' && c.acct.career && c.acct.who === 'guest' && c.acct.nw === 'guest' && c.acct.nk === '1', vp.name + ' D: skipping the creator leaves an account save untouched, the career is the guest\'s, and the chip is made for that owner', c.acct);
       // a late cloud response after the click: with the career made, fresh() is false for good (a second New career can never skip over it)
       c.late = await p.evaluate(() => { const o = {}; NET.pullLate = 1; o.late = TOPS_FIRSTDART_API.fresh(); NET.pullLate = 0; o.career = TOPS_FIRSTDART_API.fresh(); return o; }); ok(c.late.late === false && c.late.career === false, vp.name + ' D: after the skip, a late cloud response or the existing career never counts as new', c.late); }
+    if (doD) { ok(!p._pe.length, vp.name + ' D: no page errors', p._pe.slice(0, 2)); await ctx.close(); continue; }
     c.before = await p.evaluate(() => !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on')); ok(!c.before, vp.name + ' C: no chip before match one', c);
     await p.evaluate(() => { save.matches = 1; persist(); });   // match one is done (the real match's own save does this; played for real in A)
     await p.waitForTimeout(2200);   // two chip checks (700 ms each); the game may put its own card sheet over the hub after a match

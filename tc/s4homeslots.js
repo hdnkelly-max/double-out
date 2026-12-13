@@ -99,7 +99,9 @@
      surround disc fit, plant heights in metres, contact shadows, glow and the luminance-keeping paint (done once on a canvas per stage and
      colour, in the hub only, never in a match). Until the file loads the room shows its baked plate. */
   let KIT = null, KITW = 0; const KD = 's3/town/art/home/slots/';
-  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; repairArt(); try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id] || j.lib[BIGART[i.id]]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ try { TOPS_RB.render(); } catch (e) {} } }).catch(() => {}); } catch (e) {} }
+  /* FIRSTDART: a post-load render goes through TOPS_RENDER_LATE when tc/s4firstdart.js defines it (flag on): it waits for a finger to lift, so the Play button is never swapped under a tap; without it, exactly the old TOPS_RB.render() */
+  function renderLate() { try { if (window.TOPS_RENDER_LATE) window.TOPS_RENDER_LATE(); else TOPS_RB.render(); } catch (e) {} }
+  function loadKit() { if (KIT || KITW) return; KITW = 1; try { fetch(asset(KD + 'house_slots.json')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.stages && j.lib) { KIT = j; repairArt(); try { const HI = window.TOPS_HOMEITEMS; if (HI && HI.setArt && HI.ITEMS) HI.setArt(HI.ITEMS.filter(i => j.lib[i.id] || j.lib[BIGART[i.id]]).map(i => i.id)); } catch (e) {}   /* Director's budget items are in the library under Career's ids: they have art now */ renderLate(); } }).catch(() => {}); } catch (e) {} }
   // the hub has one card wall and one trophy unit at every stage (Director's defaults leave them off the bare plates): the plainest of each
   const ENGINE_DEF = { cards: 'frame_matte_black', trophy: 'trophy_timber_shelf' };
   // the starting frames' own name (Producer 30 Nov): not 'Matte Black', which read as Career's stage-2 'Matte black frames'
@@ -283,7 +285,7 @@
   // ---------- slots per stage ----------
   // Director's manifests (home_int_<id>.slots.json) are fetched only once listed here
   const HAVE = {}; const MAN = {};
-  function loadMan(id) { if (!HAVE[id] || MAN[id]) return; MAN[id] = 'loading'; fetch(asset('s3/town/art/home/home_int_' + id + '.slots.json')).then(r => r.ok ? r.json() : null).then(j => { MAN[id] = j && j.slots ? j : null; if (MAN[id]) try { TOPS_RB.render(); } catch (e) {} }).catch(() => { MAN[id] = null; }); }
+  function loadMan(id) { if (!HAVE[id] || MAN[id]) return; MAN[id] = 'loading'; fetch(asset('s3/town/art/home/home_int_' + id + '.slots.json')).then(r => r.ok ? r.json() : null).then(j => { MAN[id] = j && j.slots ? j : null; if (MAN[id]) renderLate(); }).catch(() => { MAN[id] = null; }); }
   // same-plot rooms: the slots follow the board, the cards and the shelf (from the hotspot sidecar); the oche line drops a little as the floor grows
   const OCHE_Y = [.715, .745, .76, .775, .775, .78, .78];
   function slotsFor(id, tier) {

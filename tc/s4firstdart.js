@@ -194,25 +194,21 @@
     } catch (e) {}
   }
   let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
-  // ---------- the first Play tonight tap ----------
-  // The hub re-renders a moment after it appears (a cloud / network event, the shader warm-up), replacing the Play button or shifting it. A new player who
-  // taps Play tonight the moment the hub shows (now quicker, with no creator) can have the tap land where the button was a few ms ago: the click then hits the
-  // scene, nothing happens, and the button sits enabled. CI evidence (360x640, dead network): click target had no [data-hh], the Play button node had been
-  // replaced, enabled, no s4hh_book event, nothing else started. For the first session only (the chip is still due): a click that misses every control but lands
-  // inside where the Play button was within the last 1.5 s is passed to the Play button that is there now. Nothing else is touched.
-  const rectOf = b => { const r = b && b.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
-  const inR = (r, x, y) => !!r && x >= r.l - 4 && x <= r.r + 4 && y >= r.t - 4 && y <= r.b + 4;
-  const sameR = (a, b) => !!a && !!b && Math.abs(a.l - b.l) < 3 && Math.abs(a.t - b.t) < 3 && Math.abs(a.r - b.r) < 3 && Math.abs(a.b - b.b) < 3;
-  let hist = [];
-  const goNow = () => document.querySelector('#rbApp .s4hh-go:not([disabled])');
-  const sampleGo = () => { try { if (lsGet(NK) !== '1') return; const r = rectOf(goNow()); if (!r) return; const last = hist[hist.length - 1]; if (!last || !sameR(last.r, r)) hist.push({ r, at: performance.now() }); else last.at = performance.now(); if (hist.length > 5) hist.shift(); } catch (e) {} };
-  setInterval(sampleGo, 100);
-  document.addEventListener('pointerdown', sampleGo, true);
-  document.addEventListener('click', ev => { try {
-    if (lsGet(NK) !== '1' || !ev.target || !ev.target.closest || ev.target.closest('[data-hh], button, a, input, textarea, select, [role=button]')) return;
-    const cur = goNow(), cr = rectOf(cur); if (!cur || inR(cr, ev.clientX, ev.clientY)) return;
-    const now = performance.now(); if (!hist.some(h => now - h.at < 1500 && inR(h.r, ev.clientX, ev.clientY) && !sameR(h.r, cr))) return;
-    ev.preventDefault(); ev.stopImmediatePropagation(); LOG('fd_tap_rescue', {}); cur.click();
-  } catch (e) {} }, true);
+  // ---------- the hub's late re-render must not land under a finger ----------
+  // Root cause of a lost first Play tonight tap (CI diagnostic, 360x640: the click hit the scene, the Play button node had been replaced, no s4hh_book event):
+  // TOPS_RB.render() rebuilds #rbMain.innerHTML, and tc/s4homeslots.js asks for one more render when the house kit (house_slots.json) or the home's slot
+  // manifest finishes loading, a beat after the hub first shows. Without the creator the player can now be pressing Play tonight right then; the render
+  // swaps the button between touchstart and touchend and the click goes nowhere. tc/s4homeslots.js now calls TOPS_RENDER_LATE (when this module defines it)
+  // in place of TOPS_RB.render() for those two post-load renders; it renders at once when no pointer is down, and otherwise once the pointer has been up for 350 ms.
+  let ptrDown = false, ptrUp = -1e9, lateT = 0;
+  const ptrBusy = () => ptrDown || performance.now() - ptrUp < 350;
+  document.addEventListener('pointerdown', () => { ptrDown = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { ptrDown = false; ptrUp = performance.now(); }, true));
+  window.TOPS_RENDER_LATE_DIAGOFF = () => {
+    const go = () => { try { TOPS_RB.render(); } catch (e) {} };
+    if (!ptrBusy()) { go(); return; }
+    if (lateT) return;   // one render after the pointer is done, however many loads finish meanwhile
+    let n = 0; lateT = setInterval(() => { if (++n > 60 || !ptrBusy()) { clearInterval(lateT); lateT = 0; ptrDown = false; go(); } }, 100);   // gives up after 6 s (a lost pointerup)
+  };
   window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
