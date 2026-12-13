@@ -1,0 +1,139 @@
+/* FIRSTDART (Builder, 13 Dec, backlog item 2): a new player throws a dart within 30 seconds of opening the game.
+   DEFAULT ON. Kill switch: ?firstdart=0 (sticks for the tab, like ?fastintro=0) restores the creator screen before match one.
+
+   What the audit found (guest, cold open, nothing pre-seeded; tests/firstdart.js counts it): after ?gboot (no login splash) and ?fastintro, four taps
+   and a 3 s cut stood between the title and the first pull: New career, That's me (the creator: pick one of six models, type a name; it also waits while a
+   newly picked model loads), Play tonight, 'Tap to start' on match one's versus card, then the crowd cut over the pad, whose first press is swallowed.
+   The creator is all editable later (Menu > Look) and its defaults are what That's me saves untouched (name You, the Hayden model, the free starter
+   darts). The card's tap and the cut are only there to be dismissed.
+
+   What this does, for a brand-new player only (no career, no match, no dart thrown, no saved slot):
+   1 New career goes straight on, doing exactly what the creator's That's me does with its defaults: name kept or 'You', newCareer(), then the
+     game's own STORY.intro hand-off (the house hub with PLAY TONIGHT, as before). No second code path for the career: same functions, same order.
+   2 Match one's versus card ('Tap to start', tc/s4intro.js) closes itself after 2 s for that one match, instead of waiting for a tap while it
+     holds the pull pad shut. A tap still closes it sooner.
+   3 Match one's 3 s crowd cut (tc/bigstage.js, over the pull pad: the first press only skips it) is closed as it is built.
+   4 The creator is deferred, not lost: after match one, the hub shows a small 'Name your player' chip once. It opens the creator's own edit mode
+     (Save returns to the hub). x or the chip's own tap retires it for good.
+   Nothing here touches throwing, release, flight, scoring, auth, boot or the save code. It reads save, career(), newCareer(), persist(), showMsg
+   and showCreator, and writes only what That's me writes (save.name, the new career) plus one localStorage key (tops_fd_nudge). */
+(function () {
+  'use strict';
+  let ON = true; try { ON = typeof topsFlag === 'function' ? topsFlag('firstdart') : !/[?&]firstdart=0(&|#|$)/.test(location.search); } catch (e) {}
+  window.TOPS_FIRSTDART = ON; if (!ON) return;
+  const $id = id => document.getElementById(id);
+  const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
+  const NK = 'tops_fd_nudge';   // '1' = the creator was skipped and the chip is still due; '0' = retired
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  // a brand-new player: no career, no match, no dart, no saved slot. Anything else keeps the creator exactly as it was.
+  function fresh() {
+    try {
+      if (!window.TOPS_S4FLAG || window.TOPS_RESETTING || window.__noGL) return false;
+      if (typeof save === 'undefined' || !save || typeof career !== 'function' || typeof newCareer !== 'function' || typeof showMsg !== 'function' || typeof STORY === 'undefined') return false;
+      if (career()) return false;
+      if ((save.matches | 0) > 0 || (save.darts | 0) > 0 || (save.totThrows | 0) > 0) return false;
+      const sl = save.slots; if (sl && (sl.run || sl.career)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  let going = false;
+  function skipCreator() {
+    if (going) return true; going = true;
+    try {
+      try { audioInit(); } catch (e) {}
+      // what the creator's That's me does for an untouched creator (game4.js showCreator): name || 'You', persist, newCareer, the intro hand-off
+      save.name = String(save.name || '').trim() || 'You'; persist(); newCareer();
+      showMsg(STORY.intro, act => { playNext(); });
+      lsSet(NK, '1'); LOG('fd_skip', {}); watch();
+      setTimeout(() => { going = false; }, 1500); return true;
+    } catch (e) {
+      console.warn('firstdart skip', e); going = false;
+      return false;
+    }
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target && ev.target.closest && ev.target.closest('#btnNewCareer'); if (!b || b.disabled) return;
+    if (going) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    if (!fresh()) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if (!skipCreator()) { try { showCreator(false); } catch (e) {} }
+  }, true);
+
+  // ---------- 3 match one: the intro card closes itself ----------
+  // tc/s4intro.js's versus card says 'Tap to start' and waits for that tap (its own safety close is 30 s), holding the pull pad shut for the whole time
+  // (S.noPullUntil +60 s). ?fastintro was meant to give match one a card of about 1.25 s; the old card did, this one does not, so the new player's first
+  // dart waited on a tap they had to find. For match one only (the game's own S.fastIntro: a new player, tier 0, no dart yet) the card now closes
+  // 2 s after it appears (it turns tappable at 1.2 s, so there is time to see who you play); a tap still closes it earlier, exactly as before. Closing is the
+  // card's own close(): same fade, same 450 ms no-pull guard, same 's4intro:done'. Never while a pull is held.
+  function watchIntro() {
+    const arm = el => { if (!el || el.dataset.fdArmed) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdArmed = '1';
+      const t0 = performance.now(), tryClose = () => { try {
+        if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active()) return;   // already closed (a tap), or replaced
+        if (typeof S !== 'undefined' && S && S.pulling) { setTimeout(tryClose, 300); return; }
+        TOPS_S4INTRO.close('firstdart'); LOG('fd_intro_auto', { ms: Math.round(performance.now() - t0) }); } catch (e) { console.warn('firstdart intro', e); } };
+      setTimeout(tryClose, 2000); };
+    new MutationObserver(() => arm(document.getElementById('s4Intro'))).observe(document.body, { childList: true });
+    arm(document.getElementById('s4Intro'));
+  }
+  if (document.body) watchIntro(); else document.addEventListener('DOMContentLoaded', watchIntro);
+
+  // ---------- 4 match one: no crowd cut over the pull pad ----------
+  // tc/bigstage.js plays a 3 s 'crowd' cut (the barman rings the bell) over the camera pane at the start of every career match, once the match screen is up.
+  // It sits over the pull pad, and the first press on it only skips the cut: it never reaches the pad ('the tap that skips a cut never starts a throw'). A new
+  // player's first press is lost and the pad looks dead. For match one only (S.fastIntro) the cut is closed the moment it is built, before it paints, with
+  // the cut's own close(). Later matches keep it.
+  function watchCut() {
+    const kill = el => { if (!el || el.dataset.fdCut) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdCut = '1'; el.style.display = 'none';
+      try { if (window.TOPS_BIGSTAGE && TOPS_BIGSTAGE.close) TOPS_BIGSTAGE.close('firstdart'); LOG('fd_cut_skip', {}); } catch (e) { console.warn('firstdart cut', e); } };
+    new MutationObserver(() => kill(document.getElementById('bsCut'))).observe(document.body, { childList: true });
+  }
+  if (document.body) watchCut(); else document.addEventListener('DOMContentLoaded', watchCut);
+
+  // ---------- 2 the deferred creator: one chip on the hub after match one ----------
+  const CSS = `#fdNudge{position:fixed;left:12px;top:calc(72px + env(safe-area-inset-top,0px));z-index:52;display:flex;visibility:hidden;opacity:0;align-items:stretch;border-radius:999px;background:rgba(18,19,23,.94);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.45);font:700 13px/1 Inter,system-ui,sans-serif;color:#fff}
+#fdNudge.on{visibility:visible;opacity:1;animation:fdIn .28s ease-out}
+#fdNudge button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fdNudge .go{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px}
+#fdNudge .go svg{width:15px;height:15px;flex:none}
+#fdNudge .x{min-width:44px;min-height:44px;font-size:18px;color:#c9ccd2}
+#fdNudge .go:focus-visible,#fdNudge .x:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:999px}
+@keyframes fdIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#fdNudge.on{animation:none}}`;
+  let el = null;
+  function build() {
+    if (el) return el;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'fdNudge'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Name your player');
+    el.innerHTML = '<button type="button" class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Name your player</button><button type="button" class="x" aria-label="Dismiss">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('.go').onclick = () => { retire('open'); try { const hp = $id('hubPop'); if (hp) hp.hidden = true; showCreator(true); } catch (e) { console.warn('firstdart open creator', e); } };
+    el.querySelector('.x').onclick = () => retire('dismiss');
+    return el;
+  }
+  function retire(why) { lsSet(NK, '0'); LOG('fd_nudge_' + why, {}); clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); }
+  const vis = e => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; };
+  // placement: on the stage floor, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
+  // sits with the player it is about and never covers Practice, Phone or Card Room at 360 or 390. No strip found: under the header.
+  function place() {
+    const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), r = strip && strip.getBoundingClientRect(), h = el.offsetHeight || 46;
+    el.style.top = r && r.top > h + 80 ? Math.round(r.top - h - 10) + 'px' : ''; }
+  // it shows only when the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
+  // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
+  const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;
+    return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
+  function tick() {
+    try {
+      if (lsGet(NK) !== '1') { clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); return; }
+      if (typeof save === 'undefined' || !save) return;
+      const named = save.name && !/^you$/i.test(String(save.name).trim());
+      if (named) { retire('named'); return; }   // already named (the Look editor, or a signed-in name)
+      const base = (save.matches | 0) >= 1 && vis($id('hub')) && vis($id('rbApp')) && !(typeof S !== 'undefined' && S && !S.done);
+      if (base) { build(); place(); if (free()) el.classList.add('on'); else el.classList.remove('on'); } else if (el) el.classList.remove('on');
+    } catch (e) {}
+  }
+  let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
+  window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1' });
+})();

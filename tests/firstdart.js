@@ -1,0 +1,130 @@
+// FIRSTDART (Builder, 13 Dec, backlog item 2): a new player throws a dart within 30 s of opening the game.  usage: node tests/firstdart.js [dir]
+// A COLD guest (nothing stored, no pre-seeded welcome / first-night flags), real touches (CDP touch events for the pull), counted from the page opening to the
+// dart leaving the hand, at 390x844 and 360x640. Default ON; ?firstdart=0 is the kill switch and must give the old path (creator screen, one more tap).
+//  A  default: New career -> hub (the creator never opens) -> Play tonight -> the versus card closes itself -> hold the pad and release.  2 taps before the pull, a dart lands.
+//  (A also checks the crowd cut that sits over the pad never shows in match one: its first press would only skip it.)
+//  B  ?firstdart=0: New career -> creator (That's me) -> hub -> Play tonight -> Tap to start on the versus card.  4 taps (this is what the test fails on without the change).
+//  C  the creator is deferred, not lost: after match one the hub shows a 'Name your player' chip once; it opens the creator's edit mode; x retires it for good; a named player never sees it.
+//  D  a player with a career, or a thrown dart, still gets the creator on New career.
+// Time: "to first dart" is page open -> release. The load screen (the game's own 9 s cap, not touched here) is shown separately as "title tappable", because it
+// depends on the box. The 30 s budget is asserted when the title was tappable inside 15 s (a slow box can't say anything about the claim); the in-game part
+// (title tappable -> release) always has its own limit. Nothing here contacts supabase.co: requests are aborted and Chromium uses a dead proxy.
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..'));
+const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){var m=window.__SMODE;if(m==='err')return{data:{session:null},error:{message:'boom'}};if(m==='null')return{data:{session:window.__SESS||null}};return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,sv:5,updated_at:'x'}:null}}}}}},upsert:async function(r){window.__PUSHED=(window.__PUSHED||0)+1;window.__PUSHROW=r;return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
+(async () => {
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.json$/.test(u) ? 'application/json' : /\.css$/.test(u) ? 'text/css' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
+  await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
+  let b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--proxy-server=http://127.0.0.1:9'] }); const fail = [], out = {};
+  const ok = (c, m, d) => { if (!c) fail.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 300) : '')); };
+  const VPS = [{ name: '390x844', w: 390, h: 844 }, { name: '360x640', w: 360, h: 640 }];
+  const open = async (vp, qs) => {
+    if (!b.isConnected()) b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--proxy-server=http://127.0.0.1:9'] });
+    const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = [];
+    p.on('pageerror', e => { if (!/setPointerCapture/.test(e.message)) p._pe.push(e.message); });
+    await p.route(/supabase\.co|googleapis|gstatic|youtube/, r => r.abort());
+    await p.route(/jsdelivr/, r => { if (/supabase/.test(r.request().url())) return r.fulfill({ contentType: 'text/javascript', body: MOCK }); r.abort(); });
+    p._t0 = Date.now(); await p.goto(base + qs, { timeout: 180000, waitUntil: 'commit' }); return { p, ctx };
+  };
+  const snap = p => p.evaluate(() => { const vis = e => { if (!e || e.hidden || e.closest('[hidden]')) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };
+    const ld = document.getElementById('loading'), it = document.getElementById('intro'), pad = document.getElementById('pullPad');
+    return { ld: !!ld && !ld.classList.contains('gone'), title: vis(document.getElementById('title')), creator: vis(document.getElementById('creator')), hub: vis(document.getElementById('hub')) && vis(document.getElementById('rbApp')), intro: !!it && it.classList.contains('show'),
+      cut: (() => { const e = document.getElementById('bsCut'); return !!e && getComputedStyle(e).display !== 'none'; })(), s4i: (() => { const e = document.getElementById('s4Intro'); return e ? e.className : null; })(), busy: typeof S !== 'undefined' && S ? !!S.busy : null, can: typeof padCanPull === 'function' && typeof S !== 'undefined' && S ? (padCanPull() && !(S.noPullUntil && performance.now() < S.noPullUntil + 80)) : false, pad: pad && vis(pad) ? pad.textContent.trim() : null, darts: typeof S !== 'undefined' && S ? (S.throwsMade | 0) + ((S.log || []).length) : 0 }; }).catch(() => ({}));
+  // a real touch tap on the element's centre, only when that element is what the finger would land on
+  const tapSel = async (p, sel) => { const c = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null; if (r.bottom > innerHeight || r.right > innerWidth || r.top < 0 || r.left < 0) return null;
+      const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)) ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, sel).catch(() => null); if (!c) return false; await p.touchscreen.tap(c[0], c[1]); return true; };
+  // the whole cold path. mode: 'run' counts taps until the dart leaves the hand
+  const run = async (vp, qs) => {
+    const { p, ctx } = await open(vp, qs); const r = { taps: [], creatorShown: false, tTitle: 0, tRelease: 0, landed: false }; const T = () => Date.now() - p._t0; let phase = 0, cdp = null;
+    while (T() < 120000) {
+      const s = await snap(p); if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
+      if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
+      else if (phase === 1 && s.creator) { if (await tapSel(p, '#btnCreate')) r.taps.push("That's me"); }
+      else if (phase === 1 && s.hub) { if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
+      else if (phase === 2 && s.s4i) { r.cardSeen = r.cardSeen || T(); if (/ready/.test(s.s4i) && !/out/.test(s.s4i) && !r.cardTapped && /firstdart=0/.test(qs)) { if (await tapSel(p, '#s4Intro .go')) { r.taps.push('Tap to start'); r.cardTapped = true; } } else if (T() - r.cardSeen > 9000) { r.cardStuck = true; break; } }
+      else if (phase === 2 && s.pad && /aim|hold here/i.test(s.pad) && !/ready|keep/i.test(s.pad) && s.busy === false && s.can && !s.intro && !s.s4i && !s.cut) {
+        cdp = await ctx.newCDPSession(p); const pc = await p.evaluate(() => { const a = document.getElementById('pullPad').getBoundingClientRect(); return [a.x + a.width / 2, a.y + a.height / 2]; });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pc[0], y: pc[1] }] }); const tp0 = Date.now(); r.pulling = await p.waitForFunction(() => !!(S && S.pulling), null, { timeout: 2500 }).then(() => true).catch(() => false); r.pullStartMs = Date.now() - tp0; await p.waitForTimeout(450);   /* the pad may queue a press that lands in its short no-pull window (padtruth / PADQ), so the finger stays down until the pull starts */
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); r.tRelease = T(); phase = 3; r.padSeen = s.pad;
+        r.landed = await p.waitForFunction(() => (S.throwsMade | 0) > 0 || (S.log || []).length > 0, null, { timeout: 15000 }).then(() => true).catch(() => false); break; }
+      await p.waitForTimeout(60);
+    }
+    r.errs = p._pe.slice(0, 3); r.career = await p.evaluate(() => { try { return !!career(); } catch (e) { return null; } }); r.name = await p.evaluate(() => { try { return save.name; } catch (e) { return null; } });
+    r.fd = await p.evaluate(() => window.TOPS_FIRSTDART); r.nudge = await p.evaluate(() => localStorage.getItem('tops_fd_nudge')); await ctx.close(); return r;
+  };
+
+  const ONLY = process.env.ONLY || '';   // ONLY=c runs the chip and keep-creator cases alone
+  if (ONLY !== 'c') for (const vp of VPS) {
+    // B first (the old path): the kill switch
+    const off = out['off_' + vp.name] = await run(vp, '?firstdart=0');
+    ok(off.fd === false, vp.name + ' B: ?firstdart=0 turns the flag off', off.fd);
+    ok(off.creatorShown, vp.name + ' B: kill switch: the creator screen is back', off);
+    ok(off.taps.join('>') === "New career>That's me>Play tonight>Tap to start", vp.name + ' B: kill switch: the old 4 taps (the versus card needs its tap again)', off.taps);
+    ok(off.pulling && off.landed && !off.errs.length, vp.name + ' B: a dart lands on the old path, no page errors', off);
+    // A: default on
+    const on = out['on_' + vp.name] = await run(vp, '');
+    ok(on.fd === true, vp.name + ' A: default ON (no parameter)', on.fd);
+    ok(!on.creatorShown, vp.name + ' A: the creator never opens for a new player', on);
+    ok(on.taps.join('>') === 'New career>Play tonight', vp.name + ' A: 2 taps before the pull (New career, Play tonight), the versus card closes itself', on.taps);
+    ok(!on.cardStuck, vp.name + ' A: the versus card did not wait for a tap', on);
+    ok(!on.cutSeen, vp.name + ' A: no crowd cut over the pull pad in match one', on);
+    ok(on.taps.length < off.taps.length, vp.name + ' A: fewer taps than ?firstdart=0', [on.taps.length, off.taps.length]);
+    ok(on.career === true && on.name === 'You', vp.name + ' A: the career exists with the creator defaults (name You)', { career: on.career, name: on.name });
+    ok(on.pulling && on.landed, vp.name + ' A: the pull started and a dart landed', on);
+    ok(!on.errs.length, vp.name + ' A: no page errors', on.errs);
+    ok(on.nudge === '1', vp.name + ' A: the deferred-creator chip is due after match one', on.nudge);
+    const inGame = on.tRelease - on.tTitle; on.inGameS = +(inGame / 1000).toFixed(1); on.openToDartS = +(on.tRelease / 1000).toFixed(1); on.titleTappableS = +(on.tTitle / 1000).toFixed(1); off.openToDartS = +(off.tRelease / 1000).toFixed(1); off.titleTappableS = +(off.tTitle / 1000).toFixed(1); off.inGameS = +((off.tRelease - off.tTitle) / 1000).toFixed(1);
+    ok(inGame <= 20000, vp.name + ' A: title tappable -> dart leaves the hand within 20 s', on.inGameS);
+    if (on.tTitle <= 15000) ok(on.tRelease <= 30000, vp.name + ' A: page open -> first dart within 30 s', on.openToDartS); else out['skip30_' + vp.name] = 'title tappable at ' + on.titleTappableS + ' s (slow box): 30 s not asserted';
+  }
+
+  // C the deferred creator (390 wide: the chip's place is the same at 360, checked on the rects)
+  for (const vp of VPS) {
+    const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
+    await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
+    for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300);
+    await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && typeof career === 'function' && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
+    c.before = await p.evaluate(() => !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on')); ok(!c.before, vp.name + ' C: no chip before match one', c);
+    await p.evaluate(() => { save.matches = 1; persist(); });   // match one is done (the real match's own save does this; played for real in A)
+    await p.waitForTimeout(2200);   // two chip checks (700 ms each); the game may put its own card sheet over the hub after a match
+    c.sheet = await p.evaluate(() => !!document.getElementById('tcWelLater')); if (c.sheet) { c.onUnderSheet = await p.evaluate(() => document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on')); ok(!c.onUnderSheet, vp.name + ' C: the chip stays away while the game\'s own card sheet is over the hub', c.onUnderSheet); ok(await tapSel(p, '#tcWelLater'), vp.name + ' C: the card sheet\'s Later is tappable'); }
+    await p.waitForFunction(() => { const e = document.getElementById('fdNudge'); return e && e.classList.contains('on'); }, null, { timeout: 8000 }).catch(() => {});
+    c.rect = await p.evaluate(() => { const e = document.getElementById('fdNudge'); if (!e || !e.classList.contains('on')) return null; const r = e.getBoundingClientRect(), g = e.querySelector('.go').getBoundingClientRect(), x = e.querySelector('.x').getBoundingClientRect(); const hd = document.querySelector('#rbApp .rb-hd'); const hb = hd ? hd.getBoundingClientRect().bottom : 0; return { l: r.left, t: r.top, r: r.right, b: r.bottom, goH: g.height, xW: x.width, xH: x.height, hdBottom: hb, vw: innerWidth, label: e.textContent.trim() }; });
+    ok(c.rect && c.rect.label.startsWith('Name your player'), vp.name + ' C: the chip shows on the hub after match one', c.rect);
+    if (c.rect) { ok(c.rect.l >= 0 && c.rect.r <= c.rect.vw, vp.name + ' C: the chip is inside the screen', c.rect); ok(c.rect.goH >= 44 && c.rect.xW >= 44 && c.rect.xH >= 44, vp.name + ' C: tap targets are 44 px or more', c.rect); ok(c.rect.t >= c.rect.hdBottom - 1, vp.name + ' C: the chip sits below the hub header', c.rect); }
+    if (vp.w === 390) {
+      ok(await tapSel(p, '#fdNudge .go'), vp.name + ' C: the chip is tappable');
+      await p.waitForFunction(() => { const e = document.getElementById('creator'); return e && !e.hidden; }, null, { timeout: 8000 }).catch(() => {});
+      c.edit = await p.evaluate(() => ({ creator: !document.getElementById('creator').hidden, back: !document.getElementById('btnCreatorBack').hidden, title: document.getElementById('cxTitle').textContent, nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on'), has: !!document.getElementById('fdNudge') }));
+      ok(c.edit.creator && c.edit.back && /Edit your look/.test(c.edit.title), vp.name + ' C: the chip opens the creator in edit mode', c.edit); ok(c.edit.nudge === '0' && !c.edit.chip, vp.name + ' C: opening it retires the chip', c.edit);
+      await p.evaluate(() => { document.getElementById('cName').value = 'Hayden'; document.getElementById('btnCreate').click(); }); await p.waitForTimeout(1200);
+      c.after = await p.evaluate(() => ({ name: save.name, career: !!career(), hub: !document.getElementById('hub').hidden, chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') }));
+      ok(c.after.name === 'Hayden' && c.after.career && c.after.hub && !c.after.chip, vp.name + ' C: Save keeps the career, names the player and returns to the hub', c.after);
+      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500);
+      c.reload = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(c.reload.nudge === '0' && !c.reload.chip, vp.name + ' C: retired for good after a reload', c.reload);
+    } else {
+      ok(await tapSel(p, '#fdNudge .x'), vp.name + ' C: the x is tappable'); await p.waitForTimeout(300);
+      c.x = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on'), has: !!document.getElementById('fdNudge'), hubVis: !document.getElementById('hub').hidden, cr: !document.getElementById('creator').hidden, load: performance.now() | 0 })); ok(c.x.nudge === '0' && !c.x.chip, vp.name + ' C: x retires the chip', c.x);
+    }
+    ok(!p._pe.length, vp.name + ' C: no page errors', p._pe.slice(0, 2)); await ctx.close();
+  }
+  // C2: a player who already has a name never sees the chip
+  { const { p, ctx } = await open(VPS[0], ''); await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
+    for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300); await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
+    await p.evaluate(() => { save.name = 'Riley'; save.matches = 1; persist(); }); await p.waitForTimeout(2200);
+    const n = out.named = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(n.nudge === '0' && !n.chip, 'C2: a named player never sees the chip', n); await ctx.close(); }
+
+  // D a player with a career or a dart keeps the creator
+  { const { p, ctx } = await open(VPS[0], ''); await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
+    const d = out.keep = {}; d.api = await p.evaluate(() => window.TOPS_FIRSTDART_API && (window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null)); ok(d.api === true, 'D: a cold guest counts as new', d.api);
+    await p.evaluate(() => { save.totThrows = 3; persist(); }); d.afterThrow = await p.evaluate(() => (window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null)); ok(d.afterThrow === false, 'D: a thrown dart means not new', d.afterThrow);
+    await p.evaluate(() => { save.totThrows = 0; save.matches = 2; }); d.afterMatch = await p.evaluate(() => (window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null)); ok(d.afterMatch === false, 'D: a played match means not new', d.afterMatch);
+    await p.evaluate(() => { save.matches = 0; newCareer(); persist(); }); d.afterCareer = await p.evaluate(() => (window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null)); ok(d.afterCareer === false, 'D: a career means not new', d.afterCareer);
+    await p.evaluate(() => { showTitle(); }); await p.waitForTimeout(800);
+    for (let i = 0; i < 12 && !(await p.evaluate(() => !document.getElementById('creator').hidden)); i++) { await tapSel(p, '#btnNewCareer'); await p.waitForTimeout(500); if (await p.evaluate(() => !!document.querySelector('.cs-cur'))) break; }
+    d.creatorOrAsk = await p.evaluate(() => ({ creator: !document.getElementById('creator').hidden, ask: !!document.querySelector('.cs-cur') })); ok(d.creatorOrAsk.creator || d.creatorOrAsk.ask, 'D: New career with a career still goes to the creator (or the replace prompt)', d.creatorOrAsk);
+    ok(!p._pe.length, 'D: no page errors', p._pe.slice(0, 2)); await ctx.close(); }
+
+  console.log(JSON.stringify(out)); await b.close(); srv.close();
+  if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS firstdart');
+})();
