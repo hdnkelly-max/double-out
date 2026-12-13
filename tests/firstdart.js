@@ -86,15 +86,29 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     if (vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
         NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
         NET.user = { id: '11111111-1111-1111-1111-111111111111' }; o.signedInNotReady = f(); NET.user = sv.user;
-        localStorage.setItem('sb-test-auth-token', '{"x":1}'); o.storedSession = f(); localStorage.removeItem('sb-test-auth-token'); o.after = f(); return o; });
+        localStorage.setItem('sb-test-auth-token', '{"x":1}'); o.storedSession = f(); o.authPending = f(); localStorage.removeItem('sb-test-auth-token'); o.after = f();
+        // fail closed: no NET, no save layer, a stale account uid or a slot that is not the guest's, an archive / broken stand-in
+        const nn = window.NET; window.NET = undefined; try { o.netMissing = f(); } finally { window.NET = nn; }
+        const ss = window.TOPS_S4SAVE, mk = ov => ({ state: () => Object.assign({}, ss.state(), ov), ready: ss.ready, active: ss.active });
+        window.TOPS_S4SAVE = undefined; try { o.saveMissing = f(); } finally { window.TOPS_S4SAVE = ss; }
+        window.TOPS_S4SAVE = mk({ uid: '99999999-9999-9999-9999-999999999999' }); try { o.staleUid = f(); } finally { window.TOPS_S4SAVE = ss; }
+        window.TOPS_S4SAVE = mk({ who: '99999999-9999-9999-9999-999999999999' }); try { o.notGuestSlot = f(); } finally { window.TOPS_S4SAVE = ss; }
+        window.TOPS_S4SAVE = mk({ archive: true }); try { o.archive = f(); } finally { window.TOPS_S4SAVE = ss; }
+        window.TOPS_S4SAVE = { state: () => ({ broken: true }), active: () => false }; try { o.broken = f(); } finally { window.TOPS_S4SAVE = ss; }
+        o.restored = f(); return o; });
+      ok(c.cloud.netMissing === false && c.cloud.saveMissing === false && c.cloud.staleUid === false && c.cloud.notGuestSlot === false && c.cloud.archive === false && c.cloud.broken === false && c.cloud.authPending === false && c.cloud.restored === true, vp.name + ' D: fresh() fails closed: NET missing, save layer missing, stale account uid, a slot that is not the guest\'s, archive or broken save layer, pending auth', c.cloud);
       ok(c.cloud.guest === true && c.cloud.after === true && c.cloud.pullLate === false && c.cloud.pullFailed === false && c.cloud.signedInNotReady === false && c.cloud.storedSession === false, vp.name + ' D: signed in and not ready, a late or failed cloud read, or an unresolved stored session is never treated as brand-new; guests are', c.cloud);
       // and the click itself: with a late read the creator opens (nothing is skipped, no career is made)
       await p.evaluate(() => { NET.pullLate = 1; }); for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300); await p.waitForTimeout(1500);
       c.lateTap = await p.evaluate(() => ({ creator: !document.getElementById('creator').hidden, career: !!career() })); ok(c.lateTap.creator && !c.lateTap.career, vp.name + ' D: New career with a late cloud read opens the creator and makes no career', c.lateTap);
-      await p.evaluate(() => { NET.pullLate = 0; showTitle(); }); await p.waitForTimeout(800); }
+      await p.evaluate(() => { NET.pullLate = 0; localStorage.setItem('doubleout_s4:11111111-1111-1111-1111-111111111111', 'ACCOUNT-SAVE-SEED'); showTitle(); }); await p.waitForTimeout(800); }
     c.model0 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null }));
     for (let i = 0; i < 20 && !(await tapSel(p, '#btnNewCareer')); i++) await p.waitForTimeout(300);
     await p.waitForFunction(() => { const h = document.getElementById('hub'); return h && !h.hidden && typeof career === 'function' && career(); }, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
+    if (vp.w === 390) { c.acct = await p.evaluate(() => ({ seed: localStorage.getItem('doubleout_s4:11111111-1111-1111-1111-111111111111'), career: !!career(), who: TOPS_S4SAVE.state().who, nw: localStorage.getItem('tops_fd_nudge_for'), nk: localStorage.getItem('tops_fd_nudge') }));
+      ok(c.acct.seed === 'ACCOUNT-SAVE-SEED' && c.acct.career && c.acct.who === 'guest' && c.acct.nw === 'guest' && c.acct.nk === '1', vp.name + ' D: skipping the creator leaves an account save untouched, the career is the guest\'s, and the chip is made for that owner', c.acct);
+      // a late cloud response after the click: with the career made, fresh() is false for good (a second New career can never skip over it)
+      c.late = await p.evaluate(() => { const o = {}; NET.pullLate = 1; o.late = TOPS_FIRSTDART_API.fresh(); NET.pullLate = 0; o.career = TOPS_FIRSTDART_API.fresh(); return o; }); ok(c.late.late === false && c.late.career === false, vp.name + ' D: after the skip, a late cloud response or the existing career never counts as new', c.late); }
     c.before = await p.evaluate(() => !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on')); ok(!c.before, vp.name + ' C: no chip before match one', c);
     await p.evaluate(() => { save.matches = 1; persist(); });   // match one is done (the real match's own save does this; played for real in A)
     await p.waitForTimeout(2200);   // two chip checks (700 ms each); the game may put its own card sheet over the hub after a match
@@ -127,6 +141,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       c.keep = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), keep = { career: save.career, matches: save.matches, totThrows: save.totThrows, darts: save.darts }, o = {}; o.withCareer = f(); save.career = null; save.matches = 0; save.totThrows = 0; save.darts = 0; o.clean = f();
         save.totThrows = 3; o.thrown = f(); save.totThrows = 0; save.matches = 2; o.played = f(); save.matches = 0; save.darts = 5; o.darts = f(); save.darts = 0; Object.assign(save, keep); return o; });
       ok(c.keep.withCareer === false && c.keep.clean === true && c.keep.thrown === false && c.keep.played === false && c.keep.darts === false, vp.name + ' D: a career, a played match or a thrown dart means the creator stays', c.keep);
+      c.nc = await p.evaluate(() => { localStorage.setItem('tops_fd_nudge', '1'); try { newCareer(); } catch (e) {} return localStorage.getItem('tops_fd_nudge'); }); ok(c.nc === '0', vp.name + ' D: another career starting (the game\'s own newCareer) retires the chip made for the old one', c.nc);
     } else {
       ok(await tapSel(p, '#fdNudge .x'), vp.name + ' C: the x is tappable'); await p.waitForTimeout(300);
       c.x = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on'), has: !!document.getElementById('fdNudge'), hubVis: !document.getElementById('hub').hidden, cr: !document.getElementById('creator').hidden, load: performance.now() | 0 })); ok(c.x.nudge === '0' && !c.x.chip, vp.name + ' C: x retires the chip', c.x);

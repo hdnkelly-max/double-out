@@ -26,6 +26,7 @@
   window.TOPS_FIRSTDART = ON; if (!ON) return;
   const $id = id => document.getElementById(id);
   const LOG = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
+  const NW = 'tops_fd_nudge_for';   // the save owner the chip was made for
   const NK = 'tops_fd_nudge';   // '1' = the creator was skipped and the chip is still due; '0' = retired
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -36,13 +37,22 @@
       if (!window.TOPS_S4FLAG || window.TOPS_RESETTING || window.__noGL) return false;
       if (typeof save === 'undefined' || !save || typeof career !== 'function' || typeof newCareer !== 'function' || typeof showMsg !== 'function' || typeof STORY === 'undefined') return false;
       if (career()) return false;
-      // cloud readiness: a returning player on a new or cleared device is never 'brand-new' while their save may still be on its way. Signed in but the save
-      // layer not ready for this account, a read that is late (NET.pullLate) or failed (NET.pullFailed), or a stored sign-in session the page has not
-      // resolved yet: keep the creator path (the old behaviour), which the sign-in adoption already handles. Guests (no session) are unaffected.
-      if (typeof NET !== 'undefined' && NET) {
-        if (NET.pullLate || NET.pullFailed) return false;
-        if (NET.user && !(window.TOPS_S4SAVE && TOPS_S4SAVE.ready && TOPS_S4SAVE.ready())) return false;
-        if (!NET.user) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) return false; } } catch (e) { return false; } }
+      // POSITIVELY a new guest, or fail closed. A returning player on a new or cleared device is never 'brand-new' while their save may still be on its way,
+      // so each of these must hold, and any missing piece (no NET, no save layer, an unknown owner) means the creator path as before:
+      //  - NET exists and has no late (pullLate) or failed (pullFailed) cloud read;
+      //  - the Season 4 save layer is installed and not in its archive / broken stand-in, and reports who owns the active slot;
+      //  - the owner is the guest slot with no account uid and no signed-in user, and no stored sign-in session the page has not resolved yet;
+      //    or (a signed-in player whose save layer is ready for that same account, uid matching) the account's own empty slot.
+      const N = window.NET; if (!N || typeof N !== 'object') return false;
+      if (N.pullLate || N.pullFailed) return false;
+      const SV = window.TOPS_S4SAVE; if (!SV || typeof SV.state !== 'function') return false;
+      const ss = SV.state(); if (!ss || ss.archive || ss.broken || ss.stopped) return false;
+      if (N.user) {
+        if (!(typeof SV.ready === 'function' && SV.ready())) return false;
+        if (!N.user.id || ss.uid !== N.user.id || ss.who !== N.user.id) return false;
+      } else {
+        if (ss.uid || ss.who !== 'guest') return false;   // a stale account uid, or a slot that is not the guest's
+        try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) return false; } } catch (e) { return false; }
       }
       if ((save.matches | 0) > 0 || (save.darts | 0) > 0 || (save.totThrows | 0) > 0) return false;
       const sl = save.slots; if (sl && (sl.run || sl.career)) return false;
@@ -50,21 +60,34 @@
     } catch (e) { return false; }
   }
 
-  let going = false;
+  let going = false, inSkip = false;
+  // true = handled (do not open the creator); false = nothing was created, the caller opens the creator as before.
   function skipCreator() {
     if (going) return true; going = true;
+    let made = false;
     try {
       try { audioInit(); } catch (e) {}
       // what the creator's That's me does for an untouched creator (game4.js showCreator): name || 'You', persist, newCareer, the intro hand-off
-      save.name = String(save.name || '').trim() || 'You'; persist(); newCareer();
+      save.name = String(save.name || '').trim() || 'You'; persist();
+      inSkip = true; try { newCareer(); } finally { inSkip = false; } made = true;
+      lsSet(NK, '1'); lsSet(NW, ownerNow()); watch();
       showMsg(STORY.intro, act => { playNext(); });
-      lsSet(NK, '1'); LOG('fd_skip', {}); watch();
+      LOG('fd_skip', {});
       setTimeout(() => { going = false; }, 1500); return true;
     } catch (e) {
-      console.warn('firstdart skip', e); going = false;
-      return false;
+      console.warn('firstdart skip', e);
+      let have = false; try { have = made || !!career(); } catch (e2) {}
+      if (have) {
+        // newCareer() or the hand-off threw after the career exists: the career is real and saved, so it is left exactly as it is. Opening the creator over it
+        // would let That's me run newCareer() a second time and wipe it. The chip stays due (the player can still name themself) and the failure is logged.
+        LOG('fd_skip_partial', { msg: String(e && e.message || e).slice(0, 120) }); setTimeout(() => { going = false; }, 1500); return true;
+      }
+      going = false; return false;   // nothing was created: the creator opens as before
     }
   }
+  const ownerNow = () => { try { const s = window.TOPS_S4SAVE && TOPS_S4SAVE.state(); return String(s && s.who || ''); } catch (e) { return ''; } };
+  // a different career starting (the game's own newCareer, from anywhere but our skip) retires the chip: it belongs to the career it was made for
+  try { if (typeof window.newCareer === 'function' && !window.newCareer.__fd) { const nc = window.newCareer; const w = function () { if (!inSkip && lsGet(NK) === '1') { lsSet(NK, '0'); LOG('fd_nudge_newcareer', {}); } return nc.apply(this, arguments); }; w.__fd = 1; window.newCareer = w; } } catch (e) {}
   document.addEventListener('click', ev => {
     const b = ev.target && ev.target.closest && ev.target.closest('#btnNewCareer'); if (!b || b.disabled) return;
     if (going) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
@@ -81,8 +104,9 @@
   // card's own close(): same fade, same 450 ms no-pull guard, same 's4intro:done'. Never while a pull is held.
   function watchIntro() {
     const arm = el => { if (!el || el.dataset.fdArmed) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdArmed = '1';
-      const t0 = performance.now(), tryClose = () => { try {
-        if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active()) return;   // already closed (a tap), or replaced
+      const t0 = performance.now(); let tries = 0; const tryClose = () => { try {
+        if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active() || ++tries > 100) return;   // already closed (a tap), replaced, the page moved on, or given up
+        if (!(typeof S !== 'undefined' && S && S.fastIntro && !S.done)) return;   // the match was abandoned or is over
         if (typeof S !== 'undefined' && S && S.pulling) { setTimeout(tryClose, 300); return; }
         TOPS_S4INTRO.close('firstdart'); LOG('fd_intro_auto', { ms: Math.round(performance.now() - t0) }); } catch (e) { console.warn('firstdart intro', e); } };
       setTimeout(tryClose, 2000); };
@@ -104,7 +128,7 @@
       const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && opening()) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
   muteCutSfx();
   function watchCut() {
-    const kill = el => { if (!el || el.dataset.fdCut) return; if (!opening()) return; el.dataset.fdCut = '1'; el.style.display = 'none';
+    const kill = el => { if (!el || !el.isConnected || el.dataset.fdCut) return; if (!opening()) return; el.dataset.fdCut = '1'; el.style.display = 'none';
       try { if (window.TOPS_BIGSTAGE && TOPS_BIGSTAGE.close) TOPS_BIGSTAGE.close('firstdart'); LOG('fd_cut_skip', {}); } catch (e) { console.warn('firstdart cut', e); } };
     new MutationObserver(() => kill(document.getElementById('bsCut'))).observe(document.body, { childList: true });
   }
@@ -148,6 +172,7 @@
     try {
       if (lsGet(NK) !== '1') { clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); return; }
       if (typeof save === 'undefined' || !save) return;
+      const w0 = lsGet(NW); if (w0 && ownerNow() && w0 !== ownerNow()) { retire('owner'); return; }   // another account's or slot's save is active now
       const named = save.name && !/^you$/i.test(String(save.name).trim());
       if (named) { retire('named'); return; }   // already named (the Look editor, or a signed-in name)
       const quiet = !window.__pyHold && !document.querySelector('.s4py, #s4Toasts > *, #achToasts > *, #s4Moment, .tc-sheet, .tc-poster, .tcpk, .tc-scrim');   // the payoff moment (tc/s4payoff.js) and the toast queue go first; the chip is neither and never joins them
