@@ -160,6 +160,7 @@ const s4mx=fs.existsSync('tc/s4max.js')?`<style>${fs.readFileSync('tc/s4max.css'
 const s4tt=fs.existsSync('tc/s4toast.js')?`<style>${fs.readFileSync('tc/s4toast.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4toast.js','utf8')}</script>\n`:'';   /* S4 micro toast (Experience), ?s4=1 only; after s4max */
 const s4py=fs.existsSync('tc/s4payoff.js')?`<style>${fs.readFileSync('tc/s4payoff.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4payoff.js','utf8')}</script>\n`:'';   /* S4 payoff (Engine, backlog 12 + 13): the 180 tail (ribbon, crowd lift, 2.6 s) and the winning-double impact beat; DEFAULT ON, ?payoff=0 off; wraps achVisit, achToast and endLeg, so it loads after tc/s4max.js */
 const s4co=fs.existsSync('tc/s4checkout.js')?`<style>${fs.readFileSync('tc/s4checkout.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4checkout.js','utf8')}</script>\n`:'';   /* S4 checkout + bed tag (Engine, backlog 40 + 41): a pill naming the aimed bed and what that dart does to the score; DEFAULT ON, ?checkout=0 off; reads only, loads after tc/s4payoff.js */
+const s4xh=fs.existsSync('tc/s4xphist.js')?`<script>${fs.readFileSync('tc/s4xphist.js','utf8')}</script>\n`:'';   /* backlog 30 + 51: next XP reward line (Locker Loadout, Home hub when it fits) and the personal bests sheet (Locker Stats); read only, ON by default, ?xphist=0 per tab kills; loads late so its UI.wire paints after the hub and Locker are drawn */
 const s4ca=fs.existsSync('tc/s4cash.js')?`<style>${fs.readFileSync('tc/s4cash.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cash.js','utf8')}</script>\n`:'';   /* S4 prize money count-up (Experience), ?s4=1 only */
 const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4best.js','utf8')}</script>\n`:'';   /* S4 NEW BEST stamps (Experience), ?s4=1 only */
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
@@ -187,6 +188,7 @@ const s4cc=fs.existsSync('tc/s4charcons.js')?`<script>${fs.readFileSync('tc/s4ch
 const s4wf=fs.existsSync('tc/walkfix.js')?`<script>${fs.readFileSync('tc/walkfix.js','utf8')}</script>\n`:'';   /* WALKFIX (default on, ?walkfix=0 off): the walk-on clips retargeted onto the Tripo figure (body twist, dart by the head) */
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
 const s4fb=fs.existsSync('tc/s4fallback.js')?`<script>${fs.readFileSync('tc/s4fallback.js','utf8')}</script>\n`:'';   /* S4 FALLBACK (default on, ?fallback=0 off): a late or failed model file (friends included) is drawn as a same-sex Tripo stand-in; last */
+const s4off=fs.existsSync('tc/s4offline.js')?`<script>${fs.readFileSync('tc/s4offline.js','utf8')}</script>\n`:'';   /* backlog 49: offline and reconnect. DEFAULT ON, ?offline=0 off. Reads the save layer, writes nothing */
 const s4dbf=fs.existsSync('tc/s4debrief.js')?`<style>${fs.readFileSync('tc/s4debrief.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4debrief.js','utf8')}</script>\n`:'';   /* backlog 25 + 26: debrief leads with what happened, money with a purpose. DEFAULT ON, ?debrief=0 off */
 /* MODULE LIST RULE: one module per line, in load order (order matters: later modules wrap earlier ones). Add a module by inserting ONE line
    (name plus trailing comma) next to the module it loads after, and its `const s4xx=...` definition on its own line above this list, next to a
@@ -274,6 +276,7 @@ const page0Mods=[
   s4tt,
   s4py,
   s4co,
+  s4xh,
   s4rp,
   s4rv,
   s4rg,
@@ -301,6 +304,7 @@ const page0Mods=[
   s4cc,
   s4fb,
   s4dbf,
+  s4off,
   s4smp
 ];
 const page0=page0Mods.join('');
