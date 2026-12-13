@@ -31,6 +31,7 @@
     try {
       if (['s4Lvl', 's4spParcel', 's4spSheet', 's4spReveal', 's4Keep'].some(i => vis($(i)))) return true;   /* a card that is mounted but hidden (display none or hidden) holds nothing back */
       if (vis(document.querySelector('.s5promo')) || vis(document.querySelector('.s4m-maj'))) return true;
+      if (vis(document.querySelector('.s4py'))) return true;   /* the 180 tail / winning-double stamp (tc/s4payoff.js) is a full-screen moment: notices wait behind it */
       const m = $('msg'); if (m && !m.hidden) return true;
       if (root.TOPS_S4CASH && TOPS_S4CASH.active()) return true;
       if (root.TOPS_S4BEST && TOPS_S4BEST.active()) return true;
