@@ -1,0 +1,594 @@
+{
+ "_note": "Master board placement per plate. Each board is the painted board's SCORING disc as seen in the plate (plate pixels): c = centre, r = [half width, half height] of the ellipse through the outer double wire. sk = perspective: the near end of the board is (1+sk) of the centre height and the far end (1-sk); near = 'L' or 'R' says which side is nearer the camera. ko = keep-out polygons (plate pixels) for things standing in front of the board (door frames), which the composite must not cover. The master board is drawn so its 170 mm double wire sits on this ellipse; its number ring and surround (out to 225 mm) extend beyond.",
+ "plates": {
+  "pub_oche": {
+   "size": [
+    819,
+    1456
+   ],
+   "boards": [
+    {
+     "c": [
+      83,
+      383
+     ],
+     "r": [
+      32,
+      93.5
+     ],
+     "sk": 0.05,
+     "near": "L",
+     "ko": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        52,
+        0
+       ],
+       [
+        52,
+        1456
+       ],
+       [
+        0,
+        1456
+       ]
+      ]
+     ],
+     "under": 1.38
+    }
+   ]
+  },
+  "pub_walk": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [],
+   "none": "no dartboard in this plate (framed photos only)"
+  },
+  "club_oche": {
+   "size": [
+    819,
+    1456
+   ],
+   "boards": [
+    {
+     "c": [
+      75,
+      390.5
+     ],
+     "r": [
+      34.5,
+      85.5
+     ],
+     "sk": 0.07,
+     "near": "L"
+    },
+    {
+     "c": [
+      254,
+      430
+     ],
+     "r": [
+      12,
+      43
+     ],
+     "sk": 0.04,
+     "near": "L"
+    },
+    {
+     "c": [
+      333.5,
+      438
+     ],
+     "r": [
+      8,
+      34
+     ],
+     "sk": 0.03,
+     "near": "L"
+    }
+   ]
+  },
+  "club_walk": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      28,
+      334
+     ],
+     "r": [
+      16,
+      46
+     ],
+     "sk": 0.06,
+     "near": "L"
+    },
+    {
+     "c": [
+      96,
+      352.5
+     ],
+     "r": [
+      11,
+      32.5
+     ],
+     "sk": 0.04,
+     "near": "L"
+    },
+    {
+     "c": [
+      140,
+      359.6
+     ],
+     "r": [
+      7,
+      27
+     ],
+     "sk": 0.03,
+     "near": "L"
+    },
+    {
+     "c": [
+      167,
+      366.8
+     ],
+     "r": [
+      5,
+      24
+     ],
+     "sk": 0.02,
+     "near": "L"
+    }
+   ]
+  },
+  "opens_oche": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      68,
+      335
+     ],
+     "r": [
+      31,
+      76
+     ],
+     "sk": 0.1,
+     "near": "L"
+    },
+    {
+     "c": [
+      195,
+      376
+     ],
+     "r": [
+      13,
+      47
+     ],
+     "sk": 0.06,
+     "near": "L"
+    },
+    {
+     "c": [
+      261,
+      389
+     ],
+     "r": [
+      8,
+      31.5
+     ],
+     "sk": 0.04,
+     "near": "L"
+    },
+    {
+     "c": [
+      304,
+      398.5
+     ],
+     "r": [
+      5.5,
+      21.5
+     ],
+     "sk": 0.03,
+     "near": "L"
+    },
+    {
+     "c": [
+      334,
+      405
+     ],
+     "r": [
+      4,
+      15
+     ],
+     "sk": 0.02,
+     "near": "L"
+    },
+    {
+     "c": [
+      357,
+      409
+     ],
+     "r": [
+      3,
+      11
+     ],
+     "sk": 0.0,
+     "near": "L"
+    },
+    {
+     "c": [
+      376,
+      411
+     ],
+     "r": [
+      2,
+      8
+     ],
+     "sk": 0.0,
+     "near": "L"
+    }
+   ]
+  },
+  "opens_walk": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [],
+   "none": "no dartboard in this plate (stage, banner, flag)"
+  },
+  "dpnz_oche": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      66.5,
+      378.5
+     ],
+     "r": [
+      33,
+      81
+     ],
+     "sk": 0.06,
+     "near": "L"
+    }
+   ]
+  },
+  "dpnz_walk": {
+   "size": [
+    819,
+    1456
+   ],
+   "boards": [
+    {
+     "c": [
+      412,
+      569
+     ],
+     "r": [
+      25.5,
+      27.5
+     ],
+     "sk": 0,
+     "near": "L"
+    }
+   ]
+  },
+  "tt_oche": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      70,
+      386
+     ],
+     "r": [
+      34,
+      81
+     ],
+     "sk": 0.06,
+     "near": "L"
+    }
+   ]
+  },
+  "tt_walk": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [],
+   "none": "no dartboard in this plate (entrance arch, crowd, fireworks)"
+  },
+  "tc_oche": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      70,
+      384
+     ],
+     "r": [
+      35,
+      80
+     ],
+     "sk": 0.06,
+     "near": "L"
+    },
+    {
+     "c": [
+      251,
+      423
+     ],
+     "r": [
+      12,
+      44
+     ],
+     "sk": 0.04,
+     "near": "L"
+    },
+    {
+     "c": [
+      324.5,
+      437
+     ],
+     "r": [
+      6.5,
+      31
+     ],
+     "sk": 0.03,
+     "near": "L"
+    },
+    {
+     "c": [
+      364.5,
+      445.5
+     ],
+     "r": [
+      5,
+      22
+     ],
+     "sk": 0.02,
+     "near": "L"
+    },
+    {
+     "c": [
+      387,
+      452
+     ],
+     "r": [
+      3,
+      18
+     ],
+     "sk": 0.0,
+     "near": "L"
+    },
+    {
+     "c": [
+      404,
+      454
+     ],
+     "r": [
+      2.5,
+      14
+     ],
+     "sk": 0.0,
+     "near": "L"
+    }
+   ]
+  },
+  "tc_walk": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      44.7,
+      470
+     ],
+     "r": [
+      14.7,
+      40
+     ],
+     "sk": 0.05,
+     "near": "L"
+    },
+    {
+     "c": [
+      128.5,
+      483
+     ],
+     "r": [
+      8,
+      26.5
+     ],
+     "sk": 0.04,
+     "near": "L"
+    },
+    {
+     "c": [
+      177,
+      485
+     ],
+     "r": [
+      5,
+      23
+     ],
+     "sk": 0.03,
+     "near": "L"
+    },
+    {
+     "c": [
+      207.5,
+      490.5
+     ],
+     "r": [
+      3.1,
+      19.5
+     ],
+     "sk": 0.02,
+     "near": "L"
+    },
+    {
+     "c": [
+      230,
+      493
+     ],
+     "r": [
+      2.8,
+      14
+     ],
+     "sk": 0.0,
+     "near": "L"
+    },
+    {
+     "c": [
+      246,
+      491
+     ],
+     "r": [
+      2.6,
+      11
+     ],
+     "sk": 0.0,
+     "near": "L"
+    },
+    {
+     "c": [
+      679.5,
+      465
+     ],
+     "r": [
+      17.7,
+      46
+     ],
+     "sk": 0.05,
+     "near": "R"
+    },
+    {
+     "c": [
+      600,
+      481
+     ],
+     "r": [
+      8.3,
+      28.5
+     ],
+     "sk": 0.04,
+     "near": "R"
+    },
+    {
+     "c": [
+      555,
+      485
+     ],
+     "r": [
+      4.8,
+      23
+     ],
+     "sk": 0.03,
+     "near": "R"
+    },
+    {
+     "c": [
+      526.7,
+      489.5
+     ],
+     "r": [
+      3.9,
+      17.5
+     ],
+     "sk": 0.02,
+     "near": "R"
+    },
+    {
+     "c": [
+      505,
+      491.7
+     ],
+     "r": [
+      3.2,
+      14
+     ],
+     "sk": 0.0,
+     "near": "R"
+    },
+    {
+     "c": [
+      488,
+      494
+     ],
+     "r": [
+      3,
+      11
+     ],
+     "sk": 0.0,
+     "near": "R"
+    }
+   ]
+  },
+  "palace_oche": {
+   "size": [
+    720,
+    1280
+   ],
+   "boards": [
+    {
+     "c": [
+      69.5,
+      360
+     ],
+     "r": [
+      27.5,
+      86
+     ],
+     "sk": 0.08,
+     "near": "L"
+    }
+   ]
+  },
+  "palace_walk": {
+   "size": [
+    819,
+    1456
+   ],
+   "boards": [
+    {
+     "c": [
+      411,
+      427
+     ],
+     "r": [
+      19,
+      18.5
+     ],
+     "sk": 0,
+     "near": "L"
+    }
+   ]
+  }
+ }
+}
