@@ -104,7 +104,9 @@
   // the auto-close only ever acts on a live match one: its card still on the page, the match not abandoned (S cleared by Quit) or finished
   const introLive = el => { try { return !!(el && el.isConnected && typeof S !== 'undefined' && S && S.fastIntro && !S.done); } catch (e) { return false; } };
   function watchIntro() {
-    const arm = el => { if (!el || el.dataset.fdArmed) return; try { if (!(typeof S !== 'undefined' && S && S.fastIntro)) return; } catch (e) { return; } el.dataset.fdArmed = '1';
+    const arm = (el, n) => { if (!el || el.dataset.fdArmed) return; let fi = false; try { fi = !!(typeof S !== 'undefined' && S && S.fastIntro); } catch (e) {}
+      if (!fi) { if ((n | 0) < 40 && el.isConnected) setTimeout(() => arm(el, (n | 0) + 1), 250); return; }   // the card can be built a beat before the match object says it is match one (a slow box): look again for up to 10 s instead of giving up
+      el.dataset.fdArmed = '1';
       const t0 = performance.now(); let tries = 0; const tryClose = () => { try {
         if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active() || ++tries > 100) return;   // already closed (a tap), replaced, the page moved on, or given up
         if (!introLive(el)) return;   // the match was abandoned (quit: S cleared) or is over
@@ -144,6 +146,7 @@
 #fdNudge .x{min-width:44px;min-height:44px;font-size:18px;color:#c9ccd2}
 #fdNudge .go:focus-visible,#fdNudge .x:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:999px}
 @keyframes fdIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:380px){#fdNudge{font-size:12px}#fdNudge .go{gap:0;padding-left:12px}#fdNudge .go svg{display:none}}   /* 360 wide: narrow enough to stay clear of the player (bottom-left) */
 @media (prefers-reduced-motion:reduce){#fdNudge.on{animation:none}}`;
   let el = null;
   function build() {
@@ -161,9 +164,12 @@
   // placement: on the stage floor, bottom-right, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
   // sits bottom-right, where the stage floor is empty (the player stands bottom-left), and never covers Practice, Phone, Card Room or the player at 360 or 390. No strip found: under the header.
   function place() {
-    // above the highest control strip along the hub's bottom: the Customise strip, the hub window strip (.hs-prep) and the Play button, whichever the hub has
+    // the chip overlaps nothing: first choice is the empty stage floor BELOW the lowest control along the hub's bottom (the Play button, the hub window strip,
+    // the Customise strip); the player stands bottom-left, the chip is bottom-right and narrower on small phones (CSS). If that floor is too short
+    // (a very short screen), it sits above the highest control strip as before.
     const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), h = el.offsetHeight || 46;
-    let top = Infinity; [strip, document.querySelector('#rbApp .hs-prep'), document.querySelector('#rbApp .s4hh-go')].forEach(n => { const r = n && n.getBoundingClientRect(); if (r && r.height > 0 && r.top < top) top = r.top; });
+    let top = Infinity, bot = -Infinity; [strip, document.querySelector('#rbApp .hs-prep'), document.querySelector('#rbApp .s4hh-go')].forEach(n => { const r = n && n.getBoundingClientRect(); if (r && r.height > 0) { if (r.top < top) top = r.top; if (r.bottom > bot) bot = r.bottom; } });
+    if (bot > -Infinity && bot + 8 + h <= innerHeight - 12) { el.style.top = Math.round(bot + 8) + 'px'; return; }
     el.style.top = top < Infinity && top > h + 80 ? Math.round(top - h - 10) + 'px' : ''; }
   // it shows only when the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
