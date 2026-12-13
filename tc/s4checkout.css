@@ -1,0 +1,9 @@
+/* S4 checkout + bed tag (backlog 40 + 41, ?checkout=0 off). One element, #s4ck, class s4ck. Opacity only; takes no taps; sits under the header / routes rail, under the payoff overlay (.s4py is 8995). */
+.s4ck{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:34;max-width:calc(100vw - 24px);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 11px;border-radius:999px;font:800 12px/1.1 var(--display,system-ui);letter-spacing:.09em;color:#edece5;background:rgba(10,16,17,.82);border:1px solid rgba(237,236,229,.28);box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transition:opacity .14s linear}
+.s4ck.ck-on{opacity:1}
+.s4ck.ck-t{border-color:rgba(255,214,107,.85);color:#ffe08a}
+.s4ck.ck-d{border-color:rgba(198,243,107,.85);color:#C6F36B}
+.s4ck.ck-x{color:rgba(237,236,229,.6)}
+.s4ck.ck-w{background:#C6F36B;border-color:#C6F36B;color:#10191A}
+.s4ck.ck-b{border-color:rgba(255,120,110,.9);color:#ffb0a8}
+@media (prefers-reduced-motion:reduce){.s4ck{transition:none}}
