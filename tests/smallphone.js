@@ -65,7 +65,7 @@ const CHECK = ([W, H, TOP, BOT]) => {
     const tapStep = async (name, texts, w = 1500) => { for (const t of texts.slice(0, -1)) { try { await p.evaluate(tap(t)); } catch (e) {} await p.waitForTimeout(700); await clean(); } await step(name, tap(texts[texts.length - 1]).replace(/^\(\) => /, ''), w); };
     await step('login', () => { $('login').hidden = false; showScreen('login'); });
     await step('title_first', () => { save.authSeen = true; $('login').hidden = true; showTitle(); });
-    await step('creator', () => showScreen('creator'));
+    await step('creator', () => { try { showCreator(); } catch (e) { showScreen('creator'); } });
     await p.evaluate(() => { save.lessonDone = true; save.totThrows = 5; save.name = 'Hayden'; save.matches = 30; newCareer(); const c = career(); c.tier = 1; c.bank = 640; c.wins = 3; c.losses = 2; c.pts = 2400; c.darts = 150; c.tierAvgs = [41, 45, 40, 48]; newSeason(c); save.tcWelSeen = 1; persist(); });
     await step('title_returning', () => showTitle());
     await step('hub_home', () => showHub('play'), 4000); await clean();
@@ -89,6 +89,7 @@ const CHECK = ([W, H, TOP, BOT]) => {
     if (st !== 'my') results.push({ W, H, name: 'match_play', err: 'never reached my turn (' + st + ')' }); else { await p.waitForTimeout(1500); await step('match_play', () => 0, 300); await step('match_menu', () => $('btnMenu').click(), 600); await p.evaluate(() => $('btnMenu').click()); }
     await step('result', () => showScreen('result'), 1500);
     await step('run_hub', () => { S = null; startRun(); }, 3000);
+    await step('shop_stub_unreachable', () => showScreen('shop'), 800);
     await step('perk_debrief', () => showScreen('perk'), 1000);
     if (pe.length) results.push({ W, H, name: '(page errors)', bad: [], pe: pe.slice(0, 3) });
     await ctx.close();
