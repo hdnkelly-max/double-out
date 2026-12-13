@@ -141,6 +141,7 @@ const s4s5=fs.existsSync('tc/s4set5.js')?`<style>${fs.readFileSync('tc/s4set5.cs
 /* S4 polish (Experience builds, exp-s4-polish): punch-list fixes on top of Engine's screens, behind ?s4=1; last of all */
 const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<style>${fs.readFileSync('tc/s4polish.css','utf8')}</style>\n`:'')+`<script>${fs.readFileSync('tc/s4polish.js','utf8').replace('__S4P_DAIRY__',fs.existsSync('tc/polish/v_dairy.jpg')?'data:image/jpeg;base64,'+fs.readFileSync('tc/polish/v_dairy.jpg').toString('base64'):'')}</script>\n`:'';
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
+const s4fdt=fs.existsSync('tc/s4firstdart.js')?`<script>${fs.readFileSync('tc/s4firstdart.js','utf8')}</script>\n`:'';   /* FIRSTDART (default on, ?firstdart=0 off): a new player's New career skips the creator; the creator comes back as a chip after match one */
 const s4kp=fs.existsSync('tc/s4keep.js')?`<style>${fs.readFileSync('tc/s4keep.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4keep.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4out=fs.existsSync('tc/s4outside.js')?`<style>${fs.readFileSync('tc/s4outside.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4outside.js','utf8')}</script>\n`:'';   // Career: the outside view (repairs + picture)
@@ -261,6 +262,7 @@ const page0Mods=[
   s4ftp,
   s4s5,
   s4fr,
+  s4fdt,
   s4kp,
   s4sl,
   s4oh,
