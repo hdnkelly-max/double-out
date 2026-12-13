@@ -40,11 +40,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   { const { ctx, p } = await boot('?s4=1');
     await p.evaluate(() => { window.__cel = []; TOPS_S4MAX.onCelebrate = d => __cel.push(d.kind + (d.mine ? ':me' : '')); addEventListener('tops:s4celebrate', e => __cel.push('ev:' + e.detail.kind)); addEventListener('tops:180', e => __cel.push('180ev')); const lr = V.lookReact; V.lookReact = ms => { __cel.push('punch:' + ms); return lr && lr.call(V, ms); }; document.querySelectorAll('.ach-t').forEach(e => e.remove()); });
     // your first ever 180 through the game's own hook
-    out.first = await p.evaluate(() => { achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); const m = document.querySelector('.s4max'); return { el: !!m, big: !!(m && m.classList.contains('mx-big')) }; });
+    out.first = await p.evaluate(() => { window.__s4maxHold = 1;/* r5: hold the moment from the first frame; on a loaded runner its own 2.4 s timer could run out before at() paused it (CI shard 11: g was null) */ achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); const m = document.querySelector('.s4max'); return { el: !!m, big: !!(m && m.classList.contains('mx-big')) }; });
     if (!out.first.el || !out.first.big) fail.push('first 180 did not play the full moment ' + JSON.stringify(out.first));
     out.during = await p.evaluate(() => ({ toasts: document.querySelectorAll('.ach-t').length, hr: [...document.querySelectorAll('.mx-hide')].length }));
     if (out.during.toasts) fail.push('an achievement toast shows during the 180'); if (!out.during.hr) fail.push('HR chip not hidden during the 180');
     let g = out.me = await at(p, 220); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
+    if (!g) throw new Error('180 moment gone before it could be measured (runner too slow even with the hold)');
     if (!g || !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg) || g.bgi !== 'none') fail.push('180 overlay has a painted background ' + JSON.stringify(g && [g.bg, g.bgi]));
     clear('your 180', g, ['nm', 'lab']); if (g.hr == null || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
     if (g.callout !== 'hidden') fail.push('the game\'s 180 callout still shows');
