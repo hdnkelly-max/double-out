@@ -49,6 +49,15 @@
   const busy = () => (window.TOPS_TESTING === true && window.TOPS_S4BUSY_TEST != null ? !!window.TOPS_S4BUSY_TEST : (typeof S !== 'undefined' && S && !S.done) || lateAway());   // a match is on (the test hook only answers on a page a test marked with TOPS_TESTING)
   // the auth guard (NET.pullLate): a read that came late never swaps the save while the player is anywhere but the title or the login (creator, lesson, lobby, shop, skills, result, perk, hub, a match): adoption waits for the title
   const lateAway = () => { try { return !!(NET.pullLate && !st.asking && NET.playerOn && NET.playerOn()); } catch (e) { return false; } };   // st.asking: the layer's own guest question (a msg screen) is open or just closed
+  /* PULL-ADOPT (pull-adopt-r1, ?pulladopt=0 or window.TOPS_PULLADOPT=0 is the kill switch): ONE rule for every path that replaces the career in play with a cloud copy
+     (pull, the conflict adopt after a stale push, the sign-in and init adopts, 'use cloud', and the slot swap of a second account): adoptHeld() is true while a match is on or the player
+     is on a screen that keeps its own state in memory (the creator and the other full screens). The copy then waits (pendConflict / the 5 s and 15 s retries) and is adopted at the title or
+     the hub. Before this only a match (and, for a late read, any away screen) held an adoption, so an ordinary pull could swap the career under an open creator.
+     own: the layer's own question (a 'msg' it opened itself) is not an away screen for the adoption that question asks for. lateOnly: the old rule of that call site when the switch is off. */
+  const PA = !/[?&]pulladopt=0(&|$)/.test(location.search) && window.TOPS_PULLADOPT !== 0;
+  const AWAY_IDS = ['creator', 'lesson', 'friends', 'shop', 'skills', 'result', 'perk', 'msg'];   // the same screens NET.playerOn counts (game4.js), without the hub and the title: an adoption is welcome there
+  const awayScreen = own => { try { return AWAY_IDS.some(id => { if (id === 'msg' && (own || st.asking)) return false; const e = document.getElementById(id); return !!(e && !e.hidden); }); } catch (e) { return false; } };
+  const adoptHeld = (own, lateOnly) => PA ? (busy() || awayScreen(own)) : (lateOnly ? !!NET.pullLate && busy() : busy());
   const clone = o => JSON.parse(JSON.stringify(o));
   const num = v => (v == null || v === '' ? null : Number(v));   // server versions are bigints: compared as numbers, never |0
   // a version we trust: a whole number >= 0 (a number or a digit string). Anything else (missing, NaN, 'abc', -1, 1.5, '') is not a version.
@@ -258,10 +267,10 @@
     return serial(async () => {
       if (gen !== st.gen || uid !== st.uid) return;   // [save-v3] an earlier sign-in's reply never touches a later one
       if (st.behind) { st.pendConflict = false; return; }   // the server is behind this device: nothing is adopted from it
-      if (busy()) { st.pendConflict = true; return; }   // after the match, so the match is in the kept copy
+      if (adoptHeld()) { st.pendConflict = true; return; }   // after the match (or the creator), so what was done there is in the kept copy
       try { if (!(await keepStable('stale', serverSv, gen))) { stop('keep'); return; }
         if (st.behind) { st.pendConflict = false; return; }
-        if (busy()) { st.pendConflict = true; return; }   // a match started while the copy was stored: adopt after it
+        if (adoptHeld()) { st.pendConflict = true; return; }   // a match started while the copy was stored: adopt after it
         adopt(serverData, serverSv, 'conflict', gen); st.pendConflict = false; say('Your other device was ahead', 'This device’s last session is kept for review.'); } catch (e) { if (e !== STALE) throw e; }
     });
   }
@@ -318,21 +327,21 @@
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
         if (v.behind) { if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) rebaseReset(data, gen, 'pull'); else enterBehind(v.kind, v.server, gen, 'pull'); return; }
         if (!(num(data.sv) > num(save.base))) { if (save.unsent && !legacyKeep(uid, data, gen, 'pull')) return; if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }   // [save-v3] the proof (judge) is done: one step, no await between it and the writes reopening
-        if (busy()) { st.pendConflict = true; return; }                               // never during a match, clean or not
+        if (adoptHeld()) { st.pendConflict = true; return; }                               // never during a match or on an away screen (the creator...), clean or not
         if (num(save.base) !== base0) return;                                       // a save landed meanwhile: this read is out of date
         const clean = !save.unsent && sig(save) === was;
         if (clean) { if (wasBehind && backupBehind(uid, clone(save)) === 'failed') { ev('s4_behind_adopt_blocked', {}); return; }   // behind before: this career is stored before the server's replaces it
           adopt(data.data, data.sv, 'pull', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); return; }   // (behind with no base at all: nothing to prove, the copy below is kept first)
         if (!(await keepStable('behind', num(data.sv), gen))) { stop('keep'); return; }
         if (st.behind && !wasBehind) return;
-        if (busy()) { st.pendConflict = true; return; }
+        if (adoptHeld()) { st.pendConflict = true; return; }
         adopt(data.data, data.sv, 'conflict', gen); st.pendConflict = false; if (st.behind) leaveBehind('recovered'); say('Your other device was ahead', 'This device’s last session is kept for review.');
       } catch (e) { if (e !== STALE) throw e; }
       finally { st.pulling = false; if (st.again) { st.again = false; pushLater(); } }
     });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
-  setInterval(() => { try { notice(); if (st.pendConflict && !busy()) { st.pendConflict = false; pull(); } else if (st.behind && !busy()) pull(); else if (st.paused && !busy()) push(); } catch (e) {} }, 15000);
+  setInterval(() => { try { notice(); if (st.pendConflict && !adoptHeld()) { st.pendConflict = false; pull(); } else if (st.behind && !busy()) pull(); else if (st.paused && !busy()) push(); } catch (e) {} }, 15000);
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
@@ -342,7 +351,7 @@
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
     // 1
     let row; try { const { data, error } = await agRead(sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
-    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // a late read (guard on) never swaps the save under a match: it asks again in 15 s
+    if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // a late read (guard on) never swaps the save under a match: it asks again in 15 s (pull-adopt: any read, not only a late one, and any away screen)
     if (row) {
       const v = judge(row, uid);   // [save-v2] a server copy older than this device's confirmed save (saved or unsent), malformed, or the same sv with other data
       if (v.behind) {
@@ -353,7 +362,7 @@
       if (save.unsent && num(save.base) === num(row.sv)) { if (!legacyKeep(uid, row, gen, 'signin')) return { ok: true, how: 'behind' }; if (st.behind) leaveBehind('recovered'); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
       if (save.unsent || (hasCareer(save) && save.base == null && !same(save, row.data))) {   // progress here the server doesn't have: kept first [r1-1]
         if (!(await keepStable('behind at sign-in', num(row.sv), gen))) return { ok: false, why: 'keep', fatal: true }; }
-      if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // the awaits above (keep copy, guest question) took time: a player who moved to the creator, a lobby or a match meanwhile is never swapped; the retry adopts at the title
+      if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // the awaits above (keep copy, guest question) took time: a player who moved to the creator, a lobby or a match meanwhile is never swapped; the retry adopts at the title
       adopt(row.data, row.sv, 'signin', gen); return { ok: true, how: 'adopt' }; }
     // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
     if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
@@ -374,10 +383,10 @@
     let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
-    if (NET.pullLate && busy()) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
+    if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; if (NET.pullLate && why !== 'keep' && why !== 'switch') return;   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if ((NET.pullLate || why === 'busy') && why !== 'keep' && why !== 'switch') return;   /* 'busy' (an adoption held for a match or an away screen) never throws the player to the login */   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -390,7 +399,7 @@
       const bootStale = () => g != null && NET.bootGen !== g; if (bootStale() || gen !== st.gen) return;
       if (st.inflight) { try { await st.inflight; } catch (e) {} }
       if (gen !== st.gen) return;
-      if (NET.pullLate && L.who() !== user.id && lateAway()) { st.why = 'busy'; st.retryT = setTimeout(() => { if (gen === st.gen) netSignedIn(user); }, 5000); return; }   // a late sign-in never swaps the save slot under a player who is in the creator, a lobby or a match: it waits for the title
+      if (L.who() !== user.id && (PA ? adoptHeld() : (NET.pullLate && lateAway()))) { st.why = 'busy'; st.retryT = setTimeout(() => { if (gen === st.gen) netSignedIn(user); }, 5000); return; }   // a late sign-in never swaps the save slot under a player who is in the creator, a lobby or a match: it waits for the title
       if (!switchSlot(user.id)) { showFail('switch'); ev('s4_switch_blocked', {}); return; }
       st.uid = user.id; NET.user = user; st.behind = loadBehind(user.id); notice(); st.stopped = false; st.paused = false; st.pendConflict = false;
       try { const el = document.getElementById('login'); if (el) el.hidden = true; } catch (e) {}
@@ -463,7 +472,7 @@
     const gen0 = st.gen, uid0 = st.uid;
     return serial(async () => {
       if (!st.behind || gen0 !== st.gen || uid0 !== st.uid || !NET.user || NET.user.id !== uid0 || !NET.sb) return { ok: false, why: 'not behind' };
-      if (busy()) { say('After your match', 'Finish the match first.'); return { ok: false, why: 'busy' }; }
+      if (adoptHeld(true)) { say('After your match', 'Finish the match first.'); return { ok: false, why: 'busy' }; }
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
@@ -473,6 +482,7 @@
         const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup
         if (b1 === 'failed' || b2 === 'failed' || !held) { ev('s4_use_cloud', { ok: false, why: 'backup' }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
         if (sig(save) !== c0) { say('Nothing was replaced', 'Your career changed while saving the backup. Try again.'); return { ok: false, why: 'changed' }; }
+        if (adoptHeld(true)) { say('Nothing was replaced', 'Finish what you are doing first, then try again.'); return { ok: false, why: 'busy' }; }   // the awaits above took time: same rule, checked in the step that adopts
         adopt(row.data, row.sv, 'use cloud', gen); leaveBehind('use cloud'); ev('s4_use_cloud', { ok: true, sv: svOf(row.sv) }); say('Cloud copy in use', 'This phone’s career is kept in your backups.'); return { ok: true, sv: svOf(row.sv) };
       } catch (e) { if (e === STALE) return { ok: false, why: 'account changed' }; ev('s4_use_cloud', { ok: false, why: 'net' }); say('Nothing was replaced', 'Couldn’t reach the cloud. Try again.'); return { ok: false, why: 'net' }; }
     });
