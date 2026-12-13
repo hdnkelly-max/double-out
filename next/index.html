@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1797199710403";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797201619629";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -15212,7 +15212,7 @@ window.TOPS_matchTeardown=matchTeardown;
   const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{const c=AU&&AU.ctx;const r0=c&&c.__q20r;if(!TOPS_q20has('mute'))unhold();if(r0&&c.state!=='running'&&c.state!=='closed')r0().catch(()=>{});}catch(e){}return r;};}
  if(has('fresh')){let played=0;const bm=beginMatch;beginMatch=function(){played++;return bm.apply(this,arguments);};const sh=showHub;showHub=function(){const r=sh.apply(this,arguments);try{if(played>=1&&!window.__hubSoft&&!sessionStorage.getItem('tops_q20_fresh')&&S&&S.done){sessionStorage.setItem('tops_q20_fresh','1');try{persist();}catch(e){}setTimeout(()=>location.reload(),400);}}catch(e){}return r;};}
 }
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.44)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.43)</script>
 <script>
 // ===== CAREER V3 "The Grind": Play board, player level + reward track, contracts, fame, revenge, reward overlay =====
 (function(){
@@ -16174,7 +16174,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='7.06';
+window.TOPS_VER='7.07';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -19759,7 +19759,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.bcx .bc{animation:none}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const first = n => String(n || '').trim().split(/\s+/)[0] || 'He';
-  let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0;
+  let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0, curMs = BUST_MS;   /* curMs: how long the cue now up lives (the first busts of a new player run longer, tc/s4bustleg.js) */
   function ensure() {
     if (el) return el;
     const st = document.createElement('style'); st.id = 'bustCueCss'; st.textContent = css; document.head.appendChild(st);
@@ -19770,29 +19770,29 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   const OTHERS = '#intro.show,.s4max,.s4nine,#s4Toasts>*,#bsCut.on,#banter.show,.tc-sheet,.tc-poster,#s4Moment,.s4mom.show';
   function vis(e) { try { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; } catch (x) { return false; } }
   /* where the cue will sit (same box the game's .mid callout uses): only an overlay that actually reaches this box blocks it */
-  function spot(kind) {
+  function spot(kind, xh) {
     const cs = getComputedStyle(document.documentElement), n = (v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return isFinite(x) ? x : d; };
     const bw = n('--lk-bw', innerWidth), hdr = n('--lk-hdr', 40), bh = n('--lk-bh', innerHeight * .5), w = Math.min(bw * .92, 340), t = hdr + bh * .34 + (kind === 'miss' ? 70 : 0);
-    return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) };
+    return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) + (xh | 0) };
   }
-  function blocked(kind) {
+  function blocked(kind, xh) {
     try {
-      const z = spot(kind);
+      const z = spot(kind, xh);
       const hit = [...document.querySelectorAll(OTHERS)].find(e => { if (!vis(e)) return false; const kids = e.classList && e.classList.contains('s4max') ? [...e.children].filter(c => vis(c) && c.getBoundingClientRect().width < innerWidth * .98) : [e];
         return kids.some(c => { const k = c.getBoundingClientRect(); return k.left < z.r && k.right > z.l && k.top < z.b && k.bottom > z.t; }); });
       if (hit) DBG.push('blocked:' + (hit.id || hit.className)); return !!hit;
     } catch (e) { return false; }
   }
   let dodgeMo = null, lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
-  function show(kind, html) {
+  function show(kind, html, msOv) {
     const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
     shownAt = performance.now(); lastShow = shownAt; lastLife = null; e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
-    const ms = kind === 'miss' ? MISS_MS : BUST_MS;
+    const ms = kind === 'miss' ? MISS_MS : (msOv > 0 ? msOv : BUST_MS); curMs = ms;
     /* an achievement or tier toast on screen at the same moment (short phones: the toast reaches the cue's spot): the cue steps down under it, never beneath it. Checked again as the toast can arrive a beat after the cue */
     const dodge = () => { try { if (e.hidden) return; e.style.top = ''; const bc = e.querySelector('.bc'), ts = [...document.querySelectorAll('.ach-t:not(.out), .s4tt:not(.out)')].filter(t => t.isConnected && t.getClientRects().length);
       if (bc && ts.length) { const r = bc.getBoundingClientRect(); let lo = 0; ts.forEach(t => { const k = t.getBoundingClientRect(); if (k.bottom > r.top && k.top < r.bottom && k.right > r.left && k.left < r.right) lo = Math.max(lo, k.bottom + 8 - r.top); });
         if (lo > 0) e.style.top = (parseFloat(getComputedStyle(e).top) + lo) + 'px'; } } catch (x) {} };
-    dodge(); [100, 250, 500, 800].forEach(d => setTimeout(dodge, d));
+    dodge(); [100, 250, 500, 800].concat(ms > 1500 ? [1100, 1500, 1900, 2300] : []).forEach(d => setTimeout(dodge, d));   /* a longer cue (tc/s4bustleg.js coaching) keeps checking for a late toast */
     try { if (dodgeMo) dodgeMo.disconnect(); dodgeMo = new MutationObserver(dodge); dodgeMo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => { if (dodgeMo) { dodgeMo.disconnect(); dodgeMo = null; } }, ms); } catch (x) {}
     tm2 = setTimeout(() => { e.classList.add('bcx'); }, ms - 160);
     tm = setTimeout(() => { lastLife = performance.now() - shownAt; document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
@@ -19811,10 +19811,16 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   const plain = () => !(!S || S.bull || S.done || S.online || S.mp || S.practice || S.drill || S.teams || !S.p || S.p.length !== 2);
   function bustCue() {
     if (!plain()) { DBG.push('bust:state'); return false; }
-    const w = why(); if (!w || blocked()) return false;
+    const w = why(); if (!w) return false;
+    const me = S.p[S.cur], mine = !me.ai && !S.mateTurn;
+    /* tc/s4bustleg.js (backlog 37, ?bustleg=0 off): own busts get the dart-by-dart recap and, for a new player's first busts, one line of why the rule exists and a longer hold */
+    let x = null; try { const L = window.TOPS_BUSTLEG; if (mine && L && L.on) x = L.plan({ ns: w.ns, pre: w.pre, back: w.back, visit: S.visit }); } catch (e) { x = null; }
+    if (blocked('bust', x ? x.h : 0)) return false;
     try { const c = document.getElementById('callout'); if (c) c.className = 'callout'; } catch (e) {}   /* the game's own callout must not also show */
-    const me = S.p[S.cur], mine = !me.ai && !S.mateTurn, who = mine ? 'BACK TO' : first(me.disp || me.name) + ' BACK TO';
-    show('bust', `<span class="bi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="bt"><span class="bh">Bust</span><span class="bl">${esc(w.line)}</span><span class="bk">${esc(who)} <b>${w.back}</b></span></span>`);
+    const who = mine ? 'BACK TO' : first(me.disp || me.name) + ' BACK TO';
+    const pill = `<span class="bk">${esc(who)} <b>${w.back}</b></span>`;
+    show('bust', `<span class="bi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="bt"><span class="bh">Bust</span><span class="bl">${esc(w.line)}</span>${x && x.chips ? `<span class="br">${x.chips}<span class="bar">&rarr;</span>${pill}</span>` : pill}${x && x.note ? `<span class="bw">${x.note}</span>` : ''}</span>`, x ? x.ms : 0);
+    try { if (x) window.TOPS_BUSTLEG.commit(x); } catch (e) {}
     pulse(S.cur); return true;
   }
   /* a one-dart finish at the current score: even 2 to 40, or the bull */
@@ -19839,7 +19845,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   }
   /* the cue never outlives its moment: a bust cue stays its full 1.2 s across the next turn start, any other cue is gone at it; a new match, quit or leave, any screen change, and when the page is hidden */
   /* startTurn: on phones quick mode starts the next turn 450 ms after a bust, so a bust cue younger than its full length stays (pointer-events:none, never blocks a throw) */
-  const goneT = f => function () { try { if (!(el && el.className.indexOf('bust') === 0 && performance.now() - shownAt < BUST_MS)) hide(); } catch (e) {} return f.apply(this, arguments); };
+  const goneT = f => function () { try { if (!(el && el.className.indexOf('bust') === 0 && performance.now() - shownAt < curMs)) hide(); } catch (e) {} return f.apply(this, arguments); };
   const gone = f => function () { try { hide(); } catch (e) {} return f.apply(this, arguments); };
   try { if (typeof startTurn === 'function') { startTurn = goneT(startTurn); window.startTurn = startTurn; } } catch (e) {}
   try { if (typeof beginMatch === 'function') { beginMatch = gone(beginMatch); window.beginMatch = beginMatch; } } catch (e) {}
@@ -19858,6 +19864,87 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
       window.land = wl; try { land = wl; } catch (e) {} }
   } catch (e) {}
 })();
+</script>
+<script>/* TOPS bust restore and deciding-leg atmosphere (Feel and Juice, backlog 37 and 42). DEFAULT ON, kill switch ?bustleg=0 (kept for the tab in sessionStorage; ?bustleg=1 turns it back on).
+   Off = src: the module installs nothing (no style, no observer, no element, no wrap); tc/s4bust.js and tc/s4decider.js behave exactly as before.
+   Presentation only: no scoring rule, throw code, turn order, timer on the game or save is touched. engine.js is not read or changed.
+
+   37 BUST. tc/s4bust.js already shows the red cue (BUST, the one line why, BACK TO <score>) in the game's callout spot. This module adds, for YOUR OWN busts in a plain two-player match:
+     a) the visit's darts as small struck-through chips, the dart that busted in red, then an arrow into the BACK TO pill. A bust cancels every dart of the visit, and
+        that was the thing a beginner could not see (only the last dart was named). Shown when the visit had two or more darts. Same row as the pill, so the cue gets no taller.
+     b) for a new player's first three busts (a counter in localStorage 'tops_bustleg_seen', never the save): one line on the rule behind it and that the whole visit cancels,
+        and a longer hold (2.6 s the first time, 2.0 s the second and third). The next turn is the opponent's, so no input is waiting on the cue (it takes no taps).
+        From the fourth bust on: chips only, 1.5 s with chips, 1.2 s without (unchanged).
+     The cue's position, z-order, toast dodge and "another overlay is up" fallback stay tc/s4bust.js's.
+   42 DECIDING LEG. tc/s4decider.js already puts the gold rim, the Decider tag and the DECIDING LEG banner up. This module adds the atmosphere under that banner: a gold glow at the
+     screen edges that rises and fades over 1.9 s (centre clear, so the board, the pad and the score are never covered), and one low crowd swell with a soft thump.
+     It follows the banner: it is removed the moment the banner goes, the match ends or is quit, or the tab hides. pointer-events none.
+   Every wrapper and callback is try/catch. */
+(function (root) {
+  'use strict';
+  const MS_FIRST = 2600, MS_COACH = 2000, MS_CHIPS = 1500, MS_BASE = 1200, COACH_N = 3, KEY = 'tops_bustleg_seen', NOTE_H = 34;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clean = l => String(l == null ? '' : l).replace(/[^\w ]/g, '').trim();
+
+  /* pure: the one line of why, by cause (ns = what the visit would have left: below zero, 1, or a score that needs a double) */
+  function note(ns) {
+    return ns < 0 ? 'Going past zero cancels the whole visit.' : ns === 1 ? 'You cannot finish from 1. The whole visit cancels.' : 'You must finish on a double. The whole visit cancels.';
+  }
+  /* pure: what the cue adds. in = { ns, pre, back, visit:[{label, bust}], seen } -> { ms, h, chips, note, coached } */
+  function plan(o) {
+    o = o || {}; const seen = Math.max(0, o.seen == null ? 0 : o.seen | 0), v = Array.isArray(o.visit) ? o.visit.filter(d => d && d.label != null).slice(0, 3) : [];
+    const coached = seen < COACH_N, many = v.length >= 2;
+    const chips = many ? v.map(d => `<i class="bd${d.bust ? ' bx' : ''}">${esc(clean(d.label) || '-')}</i>`).join('') : '';
+    return { ms: coached ? (seen === 0 ? MS_FIRST : MS_COACH) : (many ? MS_CHIPS : MS_BASE), h: coached ? NOTE_H : 0, chips, note: coached ? esc(note(o.ns)) : '', coached };
+  }
+  /* pure: the deciding leg's atmosphere. who gets it: a banner node was added to the page and the match is live */
+  const ATM_MS = 1900;
+  const API = { plan, note, MS_FIRST, MS_COACH, MS_CHIPS, MS_BASE, COACH_N, ATM_MS, KEY };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  if (typeof window === 'undefined' || !root.document) return;
+  if (root.TOPS_BUSTLEG) return;
+
+  const readFlag = () => { try { const q = new URLSearchParams(location.search).get('bustleg'); if (q === '1' || q === '0') { try { sessionStorage.setItem('tops_bustleg', q); } catch (e) {} return q === '1'; }
+    const s = sessionStorage.getItem('tops_bustleg'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return true; };
+  if (!readFlag()) { root.TOPS_BUSTLEG = { on: false }; return; }
+
+  const CSS = '#bustCue .br{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:nowrap}'
+    + '#bustCue .br .bk{margin-top:0;white-space:nowrap}'
+    + '#bustCue .bd{display:inline-block;font-style:normal;font-weight:800;font-size:12px;line-height:1;letter-spacing:.02em;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.1);color:#a8a397;text-decoration:line-through;text-decoration-thickness:1.5px}'
+    + '#bustCue .bd.bx{background:rgba(255,107,97,.2);color:#ff8a80}'
+    + '#bustCue .br .bd+.bd{margin-left:-2px}'
+    + '#bustCue .bar{flex:0 0 auto;font-weight:800;font-size:14px;color:#a8a397;line-height:1}'
+    + '#bustCue .bw{display:block;margin-top:6px;font-weight:600;font-size:12px;line-height:1.25;color:#cfc9b9;max-width:250px}'
+    + '#dcdAtm{position:fixed;inset:0;z-index:58;pointer-events:none;contain:strict;background:radial-gradient(ellipse at 50% 46%,rgba(242,193,78,0) 56%,rgba(242,193,78,.22) 100%);box-shadow:inset 0 0 64px rgba(242,193,78,.2);animation:dcdAtm ' + ATM_MS + 'ms ease-out both}'
+    + '@keyframes dcdAtm{0%{opacity:0}24%{opacity:1}100%{opacity:0}}'
+    + '@media (prefers-reduced-motion:reduce){#dcdAtm{animation:none;opacity:.6}}';
+  let styled = false, atm = null, atmIv = 0, atmTm = 0, mo = null;
+  const css = () => { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'bustlegCss'; st.textContent = CSS; document.head.appendChild(st); };
+  const seenN = () => { try { const n = parseInt(localStorage.getItem(KEY), 10); return n >= 0 ? n : 0; } catch (e) { return 0; } };
+  const bump = () => { try { localStorage.setItem(KEY, String(Math.min(9, seenN() + 1))); } catch (e) {} };
+
+  function killAtm() { clearInterval(atmIv); clearTimeout(atmTm); atmIv = 0; atmTm = 0; try { if (atm) atm.remove(); } catch (e) {} atm = null; const o = document.getElementById('dcdAtm'); if (o) o.remove(); }
+  const live = () => { try { return !!S && !S.done; } catch (e) { return false; } };
+  function sound() {
+    try { if (typeof AU === 'undefined' || !AU.ctx || AU.on === false) return; const lv = (S && S.tier && S.tier.crowd) || .5;
+      if (typeof sfxSwell === 'function') sfxSwell(lv * .5, 1.5, 560, .9, .05); if (typeof thump === 'function') thump(52, .2, .3, .04); } catch (e) {}
+  }
+  function atmos(ban) {
+    killAtm(); if (!live()) return; css();
+    atm = document.createElement('div'); atm.id = 'dcdAtm'; atm.setAttribute('aria-hidden', 'true'); document.body.appendChild(atm);
+    const mine = atm; setTimeout(() => { if (atm === mine) sound(); }, 30);   /* the glow first, the sound a task later: the first audio buffer is not free on a slow box */
+    atmIv = setInterval(() => { if (atm !== mine || !ban.isConnected || document.hidden || !live()) killAtm(); }, 120);
+    atmTm = setTimeout(killAtm, ATM_MS + 150);
+  }
+  function watch() {
+    try { mo = new MutationObserver(ms => { try { for (const m of ms) for (const n of m.addedNodes) if (n && n.id === 'decBanner') atmos(n); } catch (e) {} }); mo.observe(document.body, { childList: true }); } catch (e) {}
+    try { document.addEventListener('visibilitychange', () => { if (document.hidden) killAtm(); }); addEventListener('pagehide', killAtm); } catch (e) {}
+    try { const q = document.getElementById('btnQuit'); if (q) q.addEventListener('click', killAtm, true); } catch (e) {}
+  }
+  css();
+  if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch, { once: true });
+  root.TOPS_BUSTLEG = { on: true, plan: o => plan(Object.assign({ seen: seenN() }, o)), note, commit: x => { if (x && x.coached) bump(); }, seen: seenN, atmosphere: () => !!document.getElementById('dcdAtm'), killAtm, ATM_MS, MS_FIRST, MS_COACH, MS_CHIPS, MS_BASE, COACH_N };
+})(typeof window !== 'undefined' ? window : this);
 </script>
 <script>/* S4 FACES (Director, docs 99/100/102, branch dir-s4-faces). GENERATED by Director tools/s4faces/mkdata.py from
    s4/cast/facekit/recipes50.json (all 50 S4 cast, blind test 8.8) and s4/pros/pros_s4.json r5 (16 pros, 8.6).
@@ -26464,7 +26551,7 @@ window.TC_CAB3D = (function () {
   }
   return { mount };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.64)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.65)</script>
 <style>/* EXP-S3C Season 3 screens (Circuit, Money, results, records). Same tokens as rb.css (single dark look). */
 .s3-on #rbApp .s3-lv{position:relative;height:178px;border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
 #rbApp .s3-lvart,#rbApp .s3-lvsh{position:absolute;inset:0}
