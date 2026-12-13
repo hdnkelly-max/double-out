@@ -66,7 +66,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     out.co = await p.evaluate(() => { S.p[0].legs = 0; S.bestOf = 3; achVisit(0, { tot: 121, bust: false, won: true, labels: ['T20', 'T11', 'D14'] }, 121); const m = document.querySelector('.s4max.s4co'); return { el: !!m, txt: m && m.textContent }; });
     if (!out.co.el || !/CHECKOUT\s*121\s*T20\s*T11\s*D14/.test(out.co.txt)) fail.push('checkout ' + JSON.stringify(out.co));
     g = out.coG = await at(p, 900); if (SH) await p.screenshot({ path: SH + '_checkout.png' }); clear('checkout', g, ['nm', 'lab', 'ch']); await rel(p);
-    out.mw = await p.evaluate(() => { S.p[0].legs = 1; S.bestOf = 3; achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
+    out.mw = await p.evaluate(() => { S.p[0].legs = 2; S.bestOf = 3;/* payoff-r1: achVisit runs after the winning leg is counted, so the match-winning leg is legs 2 of 3 */ achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
     if (out.mw) fail.push('a match-winning checkout played over Big Stage');
     // #10 '9-darter on': two 180s from 501 (the second is back-to-back, so its own moment plays first), then the moment, then the pill
     out.nine = await p.evaluate(() => { document.querySelectorAll('.ach-t').forEach(e => e.remove()); const me = S.p[0]; S.start = 501; me.score = 141; me.legDarts = 6; S.ach = S.ach || {}; S.ach.last180 = true; achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 321); return { first: (document.querySelector('.s4max') || {}).className }; });
