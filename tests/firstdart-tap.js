@@ -42,6 +42,6 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   ok(on.during && on.during.same && on.during.connected, 'ON: the Play button node survives a portrait redraw fired while a finger is down', on.during);
   ok(on.after && on.after.clicks === 1 && on.after.live === true, 'ON: Play tonight fires exactly once and the event is booked', on.after);
   ok(off.during && off.during.same === false, 'OFF (?firstdart=0): stock behaviour, the redraw swaps the button under the finger (what the fix removes)', off.during);
-  console.log(JSON.stringify(out)); await b.close(); srv.close();
+  ok(false, 'DIAG ONLY: failing on purpose so the log shows'); console.log(JSON.stringify(out)); await b.close(); srv.close();
   if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS firstdart-tap ' + JSON.stringify({ on: out.on && out.on.during, onAfter: out.on && out.on.after, offStockSwapped: out.off && out.off.during && out.off.during.same === false }));
 })();
