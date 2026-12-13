@@ -85,6 +85,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   if (ONLY !== 'ab') for (const vp of VPS) {
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
     await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(500);
+    await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 90000 }).catch(() => {});
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
     if (vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
         NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
