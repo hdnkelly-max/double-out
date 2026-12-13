@@ -5,8 +5,8 @@
 :root{--sp-t:env(safe-area-inset-top,0px);--sp-b:env(safe-area-inset-bottom,0px);--sp-l:env(safe-area-inset-left,0px);--sp-r:env(safe-area-inset-right,0px)}
 
 /* 1. The hub header: s4phone.css sizes it 62px + the top inset, then s4zbtn.css (menu2) zeroes its padding, so the level, bank and menu buttons were
-   centred across the notch zone and started 14px inside it. The inset becomes padding again, so the buttons sit in the 62px below it. */
-html.sp #rbApp.s4h .rb-hd{box-sizing:border-box!important;padding-top:var(--sp-t)!important;height:calc(62px + var(--sp-t))!important;min-height:calc(62px + var(--sp-t))!important;flex-basis:calc(62px + var(--sp-t))!important}
+   centred across the notch zone and started 14px inside it. The inset becomes padding again, so the buttons sit in the 64px below it (64 = the menu2 height, so a phone with no inset is unchanged). */
+html.sp #rbApp.s4h .rb-hd{box-sizing:border-box!important;padding-top:var(--sp-t)!important;height:calc(64px + var(--sp-t))!important;min-height:calc(64px + var(--sp-t))!important;flex-basis:calc(64px + var(--sp-t))!important}
 
 /* 2. Header bars of the full-screen "hubx" screens (creator, result, message): their screen padding is 0, so the bar started at y 0, under the notch. The bar
    takes the inset itself (it is sticky, so it keeps clear of the notch while the page scrolls under it). */
