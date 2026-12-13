@@ -5,7 +5,7 @@
 // runs behind a dead proxy, so the test cannot reach the live project whatever a route does.
 //
 // ASSERTED (generous ceilings, so a slow shared box does not fail it; every ceiling can be moved with an ACC_* variable, see CEIL below):
-//   1 time to first interactive: the loading cover is gone AND a button is on screen and hit-testable. Ceiling ACC_TTI_S (default 75 s). The boot must also end by
+//   1 time to first interactive: the loading cover is gone AND a button is on screen and hit-testable. Ceiling ACC_TTI_S (default 100 s; CI measures about 30 to 36 s). The boot must also end by
 //     itself (the loader's 45 s offline cover, TOPS_BOOT_COVERED, must not be what lifted it).
 //   2 no uncaught page error, no page crash, no console.error (blocked outside hosts are not counted).
 //   3 no failed local request: no response >= 400 and no request that failed for a reason other than a navigation cancelling it.
@@ -16,18 +16,18 @@
 //   6 the session itself: each match starts, reaches its result, the player gets the recap and the way back to the hub, Shop and Locker tabs open.
 // PRINTED ONLY (too machine-dependent to assert): every time (first paint, cover lift, rig ready, hub, first aim, match length, reset load), long tasks, bytes and
 //   requests per phase, GPU geometries and textures, the layout offenders on overlay screens (result, level-up, cards). Lines starting NUM are for trend graphs.
-// Harness limits, stated on purpose: during the session the game's own timers run at 0.2x and the renderer's draw call is a no-op (SwiftShader is a CPU renderer; the same
-// speed-up tests/journey-*.js and tests/_reset-core.js use), so match and first-aim times are a floor, not a phone number, and GPU memory is not exercised.
-// The cold start (up to first interactive and the hub) runs at the real clock with real drawing. The first-run lesson is skipped (save.lessonDone), as in the journey tests.
+// Harness limits, stated on purpose: after the cold start the game's own setTimeout runs at 0.2x (as tests/journey-*.js and tests/_reset-core.js do), so match, first-aim and
+//   result-screen times are a floor, not a phone number. Drawing stays on (SwiftShader, a CPU renderer); ACC_NODRAW=1 makes the draw call a no-op for a faster, GPU-free run.
+// The cold start (up to first interactive and the hub) runs at the real clock. The first-run lesson is skipped (save.lessonDone), as in the journey tests.
 // usage: node tests/acceptance-session.js [dir]
-//   ACC_VIEWS=390x844,360x640   sizes to run          ACC_NORESET=1  turn the fresh start between matches off (worst case for memory: both matches on one page)
-//   ACC_REALTIME=1              no speed-up at all (slow)      ACC_ALLOW=regex  extra local URLs allowed to 404 (prints them)       ACC_STILLS=dir  a still per checkpoint
+//   ACC_VIEWS=390x844,360x640   sizes to run (default 390x844; tests/acceptance-session-360.js runs 360x640: one size per file, so each fits a shard and the two run side by side)          ACC_NORESET=1  turn the fresh start between matches off (worst case for memory: both matches on one page)
+//   ACC_REALTIME=1              no speed-up at all (slow)   ACC_NODRAW=1  no drawing after the cold start      ACC_ALLOW=regex  extra local URLs allowed to 404 (prints them)       ACC_STILLS=dir  a still per checkpoint
 const { chromium, devices } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 const ENVN = (k, d) => (process.env[k] != null && process.env[k] !== '' && !isNaN(+process.env[k])) ? +process.env[k] : d;
-const CEIL = { ttiS: ENVN('ACC_TTI_S', 75), heapGrowMB: ENVN('ACC_HEAP_GROW_MB', 250), heapPeakMB: ENVN('ACC_HEAP_PEAK_MB', 900), nodesGrow: ENVN('ACC_NODES_GROW', 8000), lisGrow: ENVN('ACC_LIS_GROW', 600), totalS: ENVN('ACC_TOTAL_S', 540) };
-const VIEWS = (process.env.ACC_VIEWS || '390x844,360x640').split(',').map(s => s.split('x').map(Number));
-const NORESET = !!process.env.ACC_NORESET, REALTIME = !!process.env.ACC_REALTIME, STILLS = process.env.ACC_STILLS || '';
+const CEIL = { ttiS: ENVN('ACC_TTI_S', 100), heapGrowMB: ENVN('ACC_HEAP_GROW_MB', 100), heapPeakMB: ENVN('ACC_HEAP_PEAK_MB', 300), nodesGrow: ENVN('ACC_NODES_GROW', 5000), lisGrow: ENVN('ACC_LIS_GROW', 500), rssPeakMB: ENVN('ACC_RSS_PEAK_MB', 3500), rssGrowMB: ENVN('ACC_RSS_GROW_MB', 1200), totalS: ENVN('ACC_TOTAL_S', 540) };
+const VIEWS = (process.env.ACC_VIEWS || '390x844').split(',').map(s => s.split('x').map(Number));
+const NORESET = !!process.env.ACC_NORESET, REALTIME = !!process.env.ACC_REALTIME, NODRAW = !!process.env.ACC_NODRAW, STILLS = process.env.ACC_STILLS || '';
 const ALLOW = process.env.ACC_ALLOW ? new RegExp(process.env.ACC_ALLOW) : null;
 if (STILLS) fs.mkdirSync(STILLS, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.css': 'text/css', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -35,7 +35,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
    With the library blocked instead the boot ends on the login screen, which is the offline start, not the first-time start. Nothing here touches supabase.co. */
 const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){var m=window.__SMODE;if(m==='err')return{data:{session:null},error:{message:'boom'}};if(m==='null')return{data:{session:window.__SESS||null}};return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,sv:5,updated_at:'x'}:null}}}}}},upsert:async function(r){window.__PUSHED=(window.__PUSHED||0)+1;window.__PUSHROW=r;return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
 const OUT = []; { const cl = console.log.bind(console); console.log = (...a) => { OUT.push(a.join(' ')); cl(...a); }; }   /* the whole report is also written to result/ for CI (the run step prints it: a passing test shows only its last line otherwise) */
-const flush = () => { try { const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-session.report.txt'), OUT.join('\n') + '\n'); } catch (e) {} };
+const flush = () => { try { const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-' + (process.env.ACC_VIEWS || '390x844').replace(/,/g, '_') + '.report.txt'), OUT.join('\n') + '\n'); } catch (e) {} };
 process.on('SIGTERM', () => { console.log('SIGTERM: the runner stopped the test (its 600 s cap); the progress above is all there is'); flush(); process.exit(143); });
 const T00 = Date.now(); const log = (...a) => console.log(String(Math.round((Date.now() - T00) / 1000)).padStart(4) + 's', ...a);
 const over = () => Date.now() - T00 > CEIL.totalS * 1000;   /* the whole file must end before the runner's 600 s cap: past this every loop gives up and says so */
@@ -45,24 +45,24 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { const k = NET[phase] || (NET[phase] = { n: 0, bytes: 0, miss: 0 }); k.n++; if (e) { k.miss++; r.writeHead(404); r.end(); return; } k.bytes += d.length; r.writeHead(200, { 'content-type': TYPES[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1');
 
 /* ---- in the page, before any of the game's own code: the first-interactive watcher, long tasks, and (after the cold start) the speed-up ---- */
-const INIT = ([realtime, noreset]) => {
+const INIT = ([realtime, noreset, nodraw]) => {
   try { if (!sessionStorage.getItem('__i')) { sessionStorage.setItem('__i', '1'); localStorage.setItem('tops_rebrand', '1'); localStorage.setItem('tops_q20_app', noreset ? 'nowalk,noreset' : 'nowalk'); } } catch (e) {}
   const A = window.__acc = { tti: null, cover: null, rig: null, ctl: '', long: [] };
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) A.long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
   const real = window.setInterval, st0 = window.setTimeout; window.__st0 = st0;
   real(() => { try {
-    const l = document.getElementById('loading'), gone = !l || l.classList.contains('gone') || !l.getClientRects().length; if (gone && A.cover == null) A.cover = performance.now();
-    if (A.rig == null && window.V && V._qa && V._qa.rigReady && V._qa.rigReady()) A.rig = performance.now();
+    const l = document.getElementById('loading'), gone = (l || document.readyState !== 'loading') && (!l || l.classList.contains('gone') || !l.getClientRects().length);   /* before the page has parsed the loader there is no cover to be gone */ if (gone && A.cover == null) A.cover = performance.now();
+    try { if (A.rig == null && typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady()) A.rig = performance.now(); } catch (e) {}   /* V is a top-level const: window.V is undefined */
     { const v = s => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); }, J = window.__jseen = window.__jseen || {};   /* the post-match screens can be up for less than a poll: a 40 ms watcher, as tests/_journey-core.js */
       if (v('#rbApp.rb-resmode') || v('#result:not([hidden])')) J.recap = 1; if (v('#s4Lvl') || v('#lvFirst')) J.level = 1; if (v('.tcpk') || v('.tc-sheet')) J.cards = 1; }
     if (gone && A.tti == null) for (const b of document.querySelectorAll('button:not([disabled]),[role=button]')) {
       const r = b.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-      const cs = getComputedStyle(b); if (cs.visibility === 'hidden' || cs.display === 'none') continue; const e = document.elementFromPoint(x, y);
+      const cs = getComputedStyle(b); if (cs.visibility === 'hidden' || cs.display === 'none') continue; if (!(b.textContent || '').trim() && !b.getAttribute('aria-label')) continue; const e = document.elementFromPoint(x, y);   /* a button with a name: the player can tell what it does */
       if (e && (b === e || b.contains(e))) { A.tti = performance.now(); A.ctl = (b.id ? '#' + b.id : b.className || b.tagName) + ' "' + (b.textContent || '').trim().slice(0, 20) + '"'; break; } } } catch (e) {} }, 40);
   /* the speed-up, switched on by the test (sessionStorage) once the cold start is measured, and again on the page the fresh start loads */
   const fast = () => { try { return !realtime && sessionStorage.getItem('__acc_fast') === '1'; } catch (e) { return false; } };
   window.setTimeout = (f, ms, ...a) => st0(f, fast() ? Math.max(0, (ms || 0) * 0.2) : ms, ...a);
-  const iv = real(() => { try { if (fast() && window.V && V._qa && V._qa.renderer) { V._qa.renderer.render = function () {}; clearInterval(iv); } } catch (e) {} }, 50);
+  const iv = real(() => { try { if (nodraw && fast() && typeof V !== 'undefined' && V._qa && V._qa.renderer) { V._qa.renderer.render = function () {}; clearInterval(iv); } } catch (e) {} }, 50);   /* ACC_NODRAW=1 only (note: tests/journey-*.js and _reset-core.js test window.V, which is undefined, so their no-draw speed-up never ran) */
 };
 
 /* ---- the layout check: the smallphone gate's control rules without the safe-area part (tests/smallphone.js covers insets) ---- */
@@ -84,6 +84,9 @@ const HUBSTATE = () => { const a = document.getElementById('rbApp'), l = documen
   const live = typeof S !== 'undefined' && !!S && !S.done; const o = document.querySelector('#result:not([hidden]),#perk:not([hidden]),#msg:not([hidden]),#lvFirst,#s4Lvl,.tcpk,.tc-sheet,#c3rw:not([hidden]),#rbMenuSheet,#rbApp.rb-resmode');
   return { hub: hubUp && cover && !live && !o, hubUp, cover, live, over: o ? (o.id || String(o.className).slice(0, 24)) : '' }; };
 const NEXT = ['#s4Lvl .lv-go', '#rbRGo', '#rbRKeep', '#lvFirst', '#tcWelLater', '#btnResultNext', '#c3rwGo', '#c3rwKeep', '#btnPerkLater', '#tcPLater', '.tcpk__later', '.tcpk__go', '.tcpk__open', '#msgReplies button', '.tc-sheet [data-close]', '.tc-sheet .tc-x'];
+/* resident memory of the browser (all its processes under this one), MB; Linux only. The JS heap number leaves out ArrayBuffers, decoded images and GPU buffers, this does not */
+const rssMB = () => { try { const kids = {}; for (const d of fs.readdirSync('/proc')) { if (!/^\d+$/.test(d)) continue; try { const st = fs.readFileSync('/proc/' + d + '/stat', 'utf8'); const pp = +st.slice(st.lastIndexOf(')') + 2).split(' ')[1]; (kids[pp] = kids[pp] || []).push(+d); } catch (e) {} }
+  let tot = 0; const walk = pid => { for (const k of kids[pid] || []) { try { tot += +fs.readFileSync('/proc/' + k + '/statm', 'utf8').split(' ')[1] * 4096; } catch (e) {} walk(k); } }; walk(process.pid); return tot ? Math.round(tot / 1048576) : null; } catch (e) { return null; } };
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, r1 = x => Math.round(x * 10) / 10;
 
 async function session(b, W, H) {
@@ -102,7 +105,7 @@ async function session(b, W, H) {
   p.on('response', r => { const u = r.url(); if (local(u) && r.status() >= 400) bad.push(r.status() + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('requestfailed', q => { const u = q.url(); if (!local(u)) return; const e = (q.failure() || {}).errorText || ''; if (/ERR_ABORTED/.test(e)) { ignoredAbort++; return; } rf.push(e + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('crash', () => { crashed = true; }); p.on('load', () => loads++);
-  await p.addInitScript(m => { try { (0, eval)(m); } catch (e) {} }, MOCK); await p.addInitScript(INIT, [REALTIME, NORESET]);
+  await p.addInitScript(m => { try { (0, eval)(m); } catch (e) {} }, MOCK); await p.addInitScript(INIT, [REALTIME, NORESET, NODRAW]);
   const cdp = await ctx.newCDPSession(p);
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); return !!(e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility !== 'hidden'); }, sel).catch(() => false);
   const tap = async sel => { if (!(await vis(sel))) return false; try { await p.locator(sel).first().tap({ timeout: 8000 }); return true; } catch (e) { return false; } };
@@ -116,10 +119,10 @@ async function session(b, W, H) {
   const sample = async tag => {
     try { await sleep(250); await cdp.send('HeapProfiler.collectGarbage'); const hu = await cdp.send('Runtime.getHeapUsage'), dc = await cdp.send('Memory.getDOMCounters');
       const g = await p.evaluate(() => { try { const i = V._qa.renderer.info; return { geo: i.memory.geometries, tex: i.memory.textures }; } catch (e) { return {}; } }).catch(() => ({}));
-      const row = Object.assign({ tag, gen: loads, heapMB: r1(hu.usedSize / 1048576), nodes: dc.nodes, lis: dc.jsEventListeners }, g); R.mem.push(row); log(view, 'mem', JSON.stringify(row));
+      const row = Object.assign({ tag, gen: loads, heapMB: r1(hu.usedSize / 1048576), rssMB: rssMB(), nodes: dc.nodes, lis: dc.jsEventListeners }, g); R.mem.push(row); log(view, 'mem', JSON.stringify(row));
     } catch (e) { R.notes.push('memory sample ' + tag + ' skipped: ' + e.message.split('\n')[0].slice(0, 60)); } };
   const rigDiag = () => p.evaluate(() => { try { return JSON.stringify({ rigReady: V._qa.rigReady(), noGL: !!window.__noGL, rigs: typeof TOPS_RIGS === 'function' ? TOPS_RIGS() : null }).slice(0, 400); } catch (e) { return 'diag failed: ' + e.message; } }).catch(() => '?');
-  const waitReady = (ms = 40000) => p.waitForFunction(() => window.TC_API && window.C3 && window.TOPS_S3 && typeof showHub === 'function' && window.V && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: ms, polling: 250 }).then(() => true, () => false);
+  const waitReady = (ms = 40000) => p.waitForFunction(() => window.TC_API && typeof showHub === 'function' && typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: ms, polling: 250 }).then(() => true, () => false);
 
   /* ===== 1 COLD START: real clock, real drawing, nothing else running ===== */
   phase = view + ':cold'; const t0 = Date.now();
@@ -134,7 +137,7 @@ async function session(b, W, H) {
   if (cold.tti > CEIL.ttiS * 1000) fail(`time to first interactive ${r1(cold.tti / 1000)} s is over the ${CEIL.ttiS} s ceiling`);
   if (cold.covered) fail('the boot did not end by itself: the loader\'s 45 s offline cover lifted it (TOPS_BOOT_COVERED)');
   await p.evaluate(() => { try { sessionStorage.setItem('__acc_fast', '1'); } catch (e) {} });   /* from here the harness speed-up applies (new setTimeout scale, no-op draw) */
-  if (!REALTIME) await p.evaluate(() => { try { if (window.V && V._qa && V._qa.renderer) V._qa.renderer.render = function () {}; } catch (e) {} });
+  if (NODRAW && !REALTIME) await p.evaluate(() => { try { if (typeof V !== 'undefined' && V._qa && V._qa.renderer) V._qa.renderer.render = function () {}; } catch (e) {} });
   await checkpoint('first_screen', false);
 
   /* ===== 2 FIRST-RUN FLOW to the house hub ===== */
@@ -225,10 +228,12 @@ async function session(b, W, H) {
     R.errs = { pageErrors: pe.length, consoleErrors: ce.length, failedLocal: miss.length, requestFailed: rf.length, abortedByNavigation: ignoredAbort, externalBlocked: extN, externalHosts: ext, allowed: [...new Set(bad)].filter(x => !miss.includes(x)) };
     /* memory: judged inside one page lifetime (the fresh start resets the page); the peak over the whole session */
     const gens = {}; R.mem.forEach(m => (gens[m.gen] = gens[m.gen] || []).push(m)); R.growth = [];
-    for (const g of Object.keys(gens)) { const a = gens[g]; if (a.length < 2) continue; const f = a[0], z = a[a.length - 1]; const row = { gen: +g, from: f.tag, to: z.tag, heapMB: r1(z.heapMB - f.heapMB), nodes: z.nodes - f.nodes, lis: z.lis - f.lis, geo: (z.geo != null && f.geo != null) ? z.geo - f.geo : null, tex: (z.tex != null && f.tex != null) ? z.tex - f.tex : null }; R.growth.push(row);
+    for (const g of Object.keys(gens)) { const a = gens[g]; if (a.length < 2) continue; const f = a[0], z = a[a.length - 1]; const row = { gen: +g, from: f.tag, to: z.tag, rssMB: (z.rssMB != null && f.rssMB != null) ? z.rssMB - f.rssMB : null, heapMB: r1(z.heapMB - f.heapMB), nodes: z.nodes - f.nodes, lis: z.lis - f.lis, geo: (z.geo != null && f.geo != null) ? z.geo - f.geo : null, tex: (z.tex != null && f.tex != null) ? z.tex - f.tex : null }; R.growth.push(row);
       if (row.heapMB > CEIL.heapGrowMB) fail(`memory: the JS heap grew ${row.heapMB} MB inside one page (${row.from} to ${row.to}), ceiling ${CEIL.heapGrowMB} MB`);
+      if (row.rssMB != null && row.rssMB > CEIL.rssGrowMB) fail(`memory: the browser's resident memory grew ${row.rssMB} MB inside one page (${row.from} to ${row.to}), ceiling ${CEIL.rssGrowMB} MB`);
       if (row.nodes > CEIL.nodesGrow) fail(`memory: DOM nodes grew by ${row.nodes} inside one page (${row.from} to ${row.to}), ceiling ${CEIL.nodesGrow}`);
       if (row.lis > CEIL.lisGrow) fail(`memory: event listeners grew by ${row.lis} inside one page (${row.from} to ${row.to}), ceiling ${CEIL.lisGrow}`); }
+    R.peakRssMB = Math.max(0, ...R.mem.map(m => m.rssMB || 0)) || null; if (R.peakRssMB > CEIL.rssPeakMB) fail(`memory: the browser's resident memory peaked at ${R.peakRssMB} MB, ceiling ${CEIL.rssPeakMB} MB`);
     R.peakMB = Math.max(0, ...R.mem.map(m => m.heapMB)); if (R.peakMB > CEIL.heapPeakMB) fail(`memory: the JS heap peaked at ${R.peakMB} MB, ceiling ${CEIL.heapPeakMB} MB`);
     R.net = Object.fromEntries(Object.entries(NET).filter(([k]) => k.startsWith(view + ':')).map(([k, v]) => [k.slice(view.length + 1), { req: v.n, MB: r1(v.bytes / 1048576), miss: v.miss }]));
     await ctx.close().catch(() => {}); }
@@ -240,26 +245,26 @@ async function session(b, W, H) {
     try { all.push(await session(b, W, H)); } catch (e) { log('CRASH', `${W}x${H}`, e.message); all.push({ view: `${W}x${H}`, fails: ['harness crash: ' + e.message.split('\n')[0]], mem: [], t: {}, layout: [], net: {}, notes: [] }); } }
   await b.close().catch(() => {}); srv.close();
   /* ---- the report: every number, then the verdict ---- */
-  console.log('\n=== ACCEPTANCE REPORT (ceilings: ' + JSON.stringify(CEIL) + (NORESET ? ', fresh start OFF' : '') + (REALTIME ? ', realtime' : ', timers 0.2x + no draw after the cold start') + ') ===');
+  console.log('\n=== ACCEPTANCE REPORT (ceilings: ' + JSON.stringify(CEIL) + (NORESET ? ', fresh start OFF' : '') + (REALTIME ? ', realtime' : ', timers 0.2x after the cold start') + (NODRAW ? ', no draw' : '') + ') ===');
   for (const R of all) {
     const c = R.cold || {}; const s = x => x == null ? '-' : r1(x / 1000) + 's';
     console.log(`\n[${R.view}] cold: first paint ${s(c.fcp)}, cover lifted ${s(c.cover)}, FIRST INTERACTIVE ${s(c.tti)} (${c.ctl || '-'}), rig ready ${s(c.rig)}, game boot ${s(c.boot)}, DCL ${s(c.dcl)}, load ${s(c.load)}; long tasks before it: ${c.longN || 0} (max ${c.longMax || 0} ms, sum ${c.longSum || 0} ms); first screen ${c.screens || '-'}`);
-    console.log(`[${R.view}] session: hub ${s(R.t.hubMs)} after navigation, first-run flow ${s(R.t.firstRunMs)}, match 1 start ${s(R.t.m1StartMs)} first aim ${s(R.t.m1FirstAimMs)} play ${s(R.t.m1PlayMs)} after ${s(R.t.m1AfterMs)}, fresh start ${s(R.t.reset1Ms)} (page tti ${s(R.t.reset1Tti)}, game ${s(R.t.reset1GameMs)}), match 2 start ${s(R.t.m2StartMs)} first aim ${s(R.t.m2FirstAimMs)} play ${s(R.t.m2PlayMs)} after ${s(R.t.m2AfterMs)}, total ${s(R.t.sessionMs)}`);
-    console.log(`[${R.view}] heap/nodes/listeners/geo/tex after GC (gen = page load number):`); for (const m of R.mem) console.log(`   gen ${m.gen} ${m.tag.padEnd(14)} heap ${String(m.heapMB).padStart(6)} MB  nodes ${String(m.nodes).padStart(6)}  listeners ${String(m.lis).padStart(5)}  geo ${m.geo == null ? '-' : m.geo}  tex ${m.tex == null ? '-' : m.tex}`);
-    for (const g of R.growth || []) console.log(`   growth in page ${g.gen} (${g.from} -> ${g.to}): heap ${g.heapMB >= 0 ? '+' : ''}${g.heapMB} MB, nodes ${g.nodes >= 0 ? '+' : ''}${g.nodes}, listeners ${g.lis >= 0 ? '+' : ''}${g.lis}, geometries ${g.geo}, textures ${g.tex}; peak heap ${R.peakMB} MB`);
+    console.log(`[${R.view}] session: hub ${s(R.t.hubMs)} after navigation, first-run flow ${s(R.t.firstRunMs)}, match 1 start ${s(R.t.m1StartMs)} first aim ${s(R.t.m1FirstAimMs)} play ${s(R.t.m1PlayMs)} after ${s(R.t.m1AfterMs)}, fresh start: the game's own reset ${s(R.t.reset1GameMs)}, new page interactive after ${s(R.t.reset1Tti)}, match 2 start ${s(R.t.m2StartMs)} first aim ${s(R.t.m2FirstAimMs)} play ${s(R.t.m2PlayMs)} after ${s(R.t.m2AfterMs)}, total ${s(R.t.sessionMs)}`);
+    console.log(`[${R.view}] heap/nodes/listeners/geo/tex after GC (gen = page load number):`); for (const m of R.mem) console.log(`   gen ${m.gen} ${m.tag.padEnd(14)} heap ${String(m.heapMB).padStart(6)} MB  rss ${String(m.rssMB == null ? '-' : m.rssMB).padStart(5)} MB  nodes ${String(m.nodes).padStart(6)}  listeners ${String(m.lis).padStart(5)}  geo ${m.geo == null ? '-' : m.geo}  tex ${m.tex == null ? '-' : m.tex}`);
+    for (const g of R.growth || []) console.log(`   growth in page ${g.gen} (${g.from} -> ${g.to}): heap ${g.heapMB >= 0 ? '+' : ''}${g.heapMB} MB, browser rss ${g.rssMB == null ? '-' : (g.rssMB >= 0 ? '+' : '') + g.rssMB} MB, nodes ${g.nodes >= 0 ? '+' : ''}${g.nodes}, listeners ${g.lis >= 0 ? '+' : ''}${g.lis}, geometries ${g.geo}, textures ${g.tex}; peak heap ${R.peakMB} MB, peak browser rss ${R.peakRssMB} MB`);
     console.log(`[${R.view}] network (local server, per phase): ` + Object.entries(R.net || {}).map(([k, v]) => `${k} ${v.req} req ${v.MB} MB${v.miss ? ' MISS ' + v.miss : ''}`).join(' | '));
     if (R.errs) console.log(`[${R.view}] errors: ${JSON.stringify(Object.assign({}, R.errs, { allowed: R.errs.allowed.length ? R.errs.allowed : undefined }))}`);
     for (const l of R.layout || []) console.log(`[${R.view}] layout ${l.name.padEnd(16)} ${l.main ? 'MAIN' : 'info'} ${l.hscroll ? 'SIDEWAYS ' : ''}${l.bad.length ? l.bad.length + ' offender(s)' : 'ok'} (${l.n} controls)${l.bad.length ? ': ' + l.bad.slice(0, 3).join(' | ') : ''}`);
     for (const n of R.notes || []) console.log(`[${R.view}] note: ${n}`);
-    console.log(`NUM ${R.view} tti_ms=${c.tti != null ? Math.round(c.tti) : ''} cover_ms=${c.cover != null ? Math.round(c.cover) : ''} rig_ms=${c.rig != null ? Math.round(c.rig) : ''} hub_ms=${R.t.hubMs || ''} m1_first_aim_ms=${R.t.m1FirstAimMs || ''} reset_ms=${R.t.reset1Ms || ''} peak_heap_mb=${R.peakMB != null ? R.peakMB : ''} ` + (R.growth || []).map(g => `g${g.gen}_heap_mb=${g.heapMB} g${g.gen}_nodes=${g.nodes} g${g.gen}_lis=${g.lis}`).join(' ') + ` long_max_ms=${c.longMax || ''}`);
+    console.log(`NUM ${R.view} tti_ms=${c.tti != null ? Math.round(c.tti) : ''} cover_ms=${c.cover != null ? Math.round(c.cover) : ''} rig_ms=${c.rig != null ? Math.round(c.rig) : ''} hub_ms=${R.t.hubMs || ''} m1_first_aim_ms=${R.t.m1FirstAimMs || ''} reset_game_ms=${R.t.reset1GameMs || ''} reset_page_tti_ms=${R.t.reset1Tti || ''} peak_heap_mb=${R.peakMB != null ? R.peakMB : ''} peak_rss_mb=${R.peakRssMB || ''} ` + (R.growth || []).map(g => `g${g.gen}_heap_mb=${g.heapMB} g${g.gen}_nodes=${g.nodes} g${g.gen}_lis=${g.lis} g${g.gen}_rss_mb=${g.rssMB}`).join(' ') + ` long_max_ms=${c.longMax || ''}`);
   }
   const fails = all.flatMap(R => R.fails.map(f => `[${R.view}] ${f}`));
   flush();
-  try { const out = { when: new Date().toISOString(), ceilings: CEIL, results: all }; const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-session.json'), JSON.stringify(out, null, 1)); } catch (e) {}
-  try { if (process.env.GITHUB_STEP_SUMMARY) { const L = ['### Full-session acceptance (backlog 74/75)', '', '| size | first interactive | hub | first aim m1 | fresh start | peak heap | heap growth | nodes growth | verdict |', '|---|---|---|---|---|---|---|---|---|'];
-    for (const R of all) { const c = R.cold || {}, g = (R.growth || []).slice(-1)[0] || {}, s = x => x == null || x === '' ? '-' : r1(x / 1000) + ' s'; L.push(`| ${R.view} | ${s(c.tti)} | ${s(R.t.hubMs)} | ${s(R.t.m1FirstAimMs)} | ${s(R.t.reset1Ms)} | ${R.peakMB != null ? R.peakMB + ' MB' : '-'} | ${g.heapMB != null ? g.heapMB + ' MB' : '-'} | ${g.nodes != null ? g.nodes : '-'} | ${R.fails.length ? 'FAIL ' + R.fails.length : 'ok'} |`); }
+  try { const out = { when: new Date().toISOString(), ceilings: CEIL, results: all }; const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-' + (process.env.ACC_VIEWS || '390x844').replace(/,/g, '_') + '.json'), JSON.stringify(out, null, 1)); } catch (e) {}
+  try { if (process.env.GITHUB_STEP_SUMMARY) { const L = ['### Full-session acceptance (backlog 74/75)', '', '| size | first interactive | hub | first aim m1 | fresh start page | peak memory | heap growth | nodes growth | verdict |', '|---|---|---|---|---|---|---|---|---|'];
+    for (const R of all) { const c = R.cold || {}, g = (R.growth || []).slice(-1)[0] || {}, s = x => x == null || x === '' ? '-' : r1(x / 1000) + ' s'; L.push(`| ${R.view} | ${s(c.tti)} | ${s(R.t.hubMs)} | ${s(R.t.m1FirstAimMs)} | ${s(R.t.reset1Tti)} | ${R.peakMB != null ? R.peakMB + ' MB heap, ' + (R.peakRssMB || '-') + ' MB rss' : '-'} | ${g.heapMB != null ? g.heapMB + ' MB' : '-'} | ${g.nodes != null ? g.nodes : '-'} | ${R.fails.length ? 'FAIL ' + R.fails.length : 'ok'} |`); }
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, L.join('\n') + '\n\n'); } } catch (e) {}
-  const brief = all.map(R => `${R.view} tti ${R.cold && R.cold.tti != null ? r1(R.cold.tti / 1000) + 's' : '-'} peak ${R.peakMB != null ? Math.round(R.peakMB) : '-'}MB`).join(', ');
+  const brief = all.map(R => `${R.view} tti ${R.cold && R.cold.tti != null ? r1(R.cold.tti / 1000) + 's' : '-'} heap ${R.peakMB != null ? Math.round(R.peakMB) : '-'} rss ${R.peakRssMB || '-'}MB`).join(', ');
   if (fails.length) { console.log('\nACCEPTANCE FAIL:\n- ' + fails.join('\n- ')); console.log(`FAIL acceptance-session ${fails.length} problem(s): ${brief}`); process.exit(1); }
   console.log(`PASS acceptance-session: ${brief}, ${Math.round((Date.now() - T00) / 1000)}s`); process.exit(0);
 })().catch(e => { console.log('ACCEPTANCE CRASH', e && e.message); process.exit(2); });
