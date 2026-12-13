@@ -151,7 +151,7 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
      for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(400);}
      const B={unsent:unsentB,kept:(career().bank|0)===bankB,base:(save.base|0)===base0,behind:stB(),noWrite:putsNow()===pu0};
      save.unsent=false;/* a clean device */
-     let adopted=false;for(let i=0;i<20&&!adopted;i++){await TOPS_S4SAVE.pull();await rwait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
+     /* pull-adopt-r1: an ordinary pull waits while the player is on an away screen (a story card here). The player is at the title or hub when the clean-device case runs, as a returning player is: the card is closed first. */{const m=document.getElementById('msg');if(m&&!m.hidden)m.hidden=true;}let adopted=false;for(let i=0;i<20&&!adopted;i++){await TOPS_S4SAVE.pull();await rwait(400);adopted=(save.base|0)===base0+5&&(career().bank===4242);}/* pull waits for a save in flight and re-queues itself: the newer copy is adopted once that clears */
      /* D (ChatGPT, 6 Dec): after the clean device followed the newer copy, an ordinary purchase must save normally: no behind state, one write, the row holds it */
      let D=null;if(adopted){const pu1=putsNow(),bankD=(career().bank|0)+7;career().bank=bankD;persist();for(let i=0;i<3;i++){await TOPS_S4SAVE.pull();await rwait(300);}try{await TOPS_S4SAVE.pushNow();}catch(e){}await rwait(500);
        D={behind:stB()||null,kept:(career().bank|0)===bankD,pushed:putsNow()>pu1,rowHas:!!(row.data&&row.data.career&&row.data.career.bank===bankD),unsent:!!save.unsent};}

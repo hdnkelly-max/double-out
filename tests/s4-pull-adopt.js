@@ -2,6 +2,7 @@
 //  An ordinary pull() (not the late-read path) used to adopt the cloud career while the player was in the creator (or lesson, shop, skills, lobby, result, perk, a msg) or with edits unsent,
 //  replacing the career (name, look, bank) under the open screen. Now it waits (st.pendConflict) and adopts at the title or the hub. ?pulladopt=0 restores the old behaviour.
 //  Mocks only: every supabase.co request is aborted and Chromium runs with a dead proxy. Never touches the live project.
+// part 1 of 3: an ordinary pull() on every away screen, the creator with edits unsent, a match, the title and the hub (one page).
 // usage: node tests/s4-pull-adopt.js [dir]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '..'));
@@ -36,79 +37,35 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
   const goTitle = p => p.evaluate(() => { try { showScreen(null); } catch (e) {} for (const id of ['msg']) { const m = document.getElementById(id); if (m) m.hidden = true; } showTitle(); });
   const settle = (p, ms) => p.waitForTimeout(ms || 700);
 
-  // 1. ordinary pull() while an away screen is open, nothing unsent: the career in play is not replaced; leaving to the title lets the pull adopt
-  for (const id of ['creator', 'friends', 'shop', 'skills', 'result', 'perk', 'msg']) { const { p, ctx } = await open(''); await seedAndSignIn(p); await serverMoves(p);
-    await p.evaluate(id => { const f = { creator: () => showCreator(true), lesson: () => { const e = document.getElementById('lesson'); if (e) showScreen('lesson'); }, friends: () => showScreen('friends'), shop: () => showScreen('shop'), skills: () => showScreen('skills'), result: () => showScreen('result'), perk: () => showScreen('perk'), msg: () => showMsg({ from: 'Test', lines: ['An away screen'], replies: [['OK', 'ok']] }, () => {}) }; f[id](); }, id);
-    const vis = await p.evaluate(id => { const e = document.getElementById(id); return !!e && !e.hidden; }, id); ok(vis, id + ': the screen is open', vis);
-    await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p); const d = await info(p);
-    ok(d.name === 'Cloudy' && d.bank === 999 && d.base === 5 && d.who === UID, id + ': pull() while open does NOT adopt the cloud copy (career, base unchanged)', d); ok(d.pend === true, id + ': the cloud copy waits (pendConflict)', d);
-    await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, 900); const e = await info(p);
-    ok(e.name === 'Other device' && e.bank === 5000 && e.base === 6 && e.pend === false, id + ': back at the title the waiting copy is adopted', e); await ctx.close(); }
+  // 1-4 on ONE page (one sign-in, the server row moves on one sv at a time). cur = the career name this device holds; each step moves the server to a new name.
+  { const { p, ctx } = await open(''); await seedAndSignIn(p); let cur = 'Cloudy', sv = 5;
+    const next = async () => { sv++; const nm = 'Other ' + sv; await p.evaluate(([n, v]) => { window.__ROWS[window.__UID] = { data: window.__mk(n, 5000 + v, v), sv: v }; }, [nm, sv]); return nm; };
+    const pullIt = async ms => { await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, ms || 700); return info(p); };
+    // 1. ordinary pull() while an away screen is open, nothing unsent: the career in play is not replaced; leaving to the title lets the pull adopt
+    for (const id of ['creator', 'friends', 'shop', 'skills', 'result', 'perk', 'msg']) { await goTitle(p); await p.evaluate(() => { save.unsent = false; clearTimeout(NET.pushT); }); const nm = await next();
+      await p.evaluate(id => { const f = { creator: () => showCreator(true), friends: () => showScreen('friends'), shop: () => showScreen('shop'), skills: () => showScreen('skills'), result: () => showScreen('result'), perk: () => showScreen('perk'), msg: () => showMsg({ from: 'Test', lines: ['An away screen'], replies: [['OK', 'ok']] }, () => {}) }; f[id](); }, id);
+      const vis = await p.evaluate(id => { const e = document.getElementById(id); return !!e && !e.hidden; }, id); ok(vis, id + ': the screen is open', vis);
+      await p.evaluate(() => { save.unsent = false; }); const d = await pullIt();
+      ok(d.name === cur && d.base === sv - 1 && d.who === UID, id + ': pull() while open does NOT adopt the cloud copy (career, base unchanged)', d); ok(d.pend === true, id + ': the cloud copy waits (pendConflict)', d);
+      await goTitle(p); const e = await pullIt(900); ok(e.name === nm && e.base === sv && e.pend === false, id + ': back at the title the waiting copy is adopted', e); cur = nm; }
+    // 2. the creator open with edits UNSENT: the edits are kept (no adoption, no conflict copy taken under the open form) until the title, where the existing conflict rule runs
+    { await goTitle(p); await p.evaluate(() => { save.unsent = false; clearTimeout(NET.pushT); }); const nm = await next(); await p.evaluate(() => { showCreator(true); save.name = 'Edited in creator'; persist(); }); const pre = await info(p); const c0 = pre.conflicts;
+      ok(pre.unsent === true && pre.creator, 'setup: creator open, edit unsent', pre); const d = await pullIt();
+      ok(d.name === 'Edited in creator' && d.unsent === true && d.base === sv - 1 && d.conflicts === c0, 'creator + unsent edit: pull() adopts nothing and stores no conflict copy yet', d);
+      await goTitle(p); const e = await pullIt(1500); ok(e.name === nm && e.conflicts > c0 && e.base === sv, 'at the title: the unsent edit is kept as a conflict copy first, then the cloud copy is adopted (existing rule)', e); cur = nm; }
+    // 3. a match on (existing rule): still blocked, adopted after
+    { await p.evaluate(() => { save.unsent = false; clearTimeout(NET.pushT); }); const nm = await next(); await p.evaluate(() => { window.__S0 = typeof S !== 'undefined' ? S : null; S = { done: false, p: [], opts: {} }; }); const d = await pullIt();
+      ok(d.name === cur && d.base === sv - 1 && d.pend === true, 'match on: pull() does not adopt (unchanged rule)', d); await p.evaluate(() => { S = window.__S0; }); await goTitle(p); const e = await pullIt(900); ok(e.name === nm, 'match over: adopted', e); cur = nm; }
+    // 4. no regression: the title and the hub still adopt on an ordinary pull (the coming-back-to-the-app case)
+    { await p.evaluate(() => { save.unsent = false; clearTimeout(NET.pushT); }); const nm = await next(); const d = await pullIt(900); ok(d.name === nm && d.base === sv && d.title, 'title: ordinary pull adopts a newer cloud copy', d); cur = nm; }
+    await ctx.close(); }
 
-  // 2. the creator open with edits UNSENT: the edits are kept (no adoption, no conflict copy taken under the open form), and survive until the title
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { showCreator(true); save.name = 'Edited in creator'; persist(); }); await serverMoves(p); const pre = await info(p);
-    ok(pre.unsent === true && pre.creator, 'setup: creator open, edit unsent', pre);
-    await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p); const d = await info(p);
-    ok(d.name === 'Edited in creator' && d.unsent === true && d.base === 5 && d.conflicts === 0, 'creator + unsent edit: pull() adopts nothing and stores no conflict copy yet', d);
-    await p.waitForTimeout(16000); const t = await info(p); ok(t.name === 'Edited in creator' && t.creator && t.base === 5, 'the 15 s tick does not adopt under the creator either', t);
-    await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, 900); const e = await info(p);
-    ok(e.name === 'Other device' && e.conflicts >= 1 && e.base === 6, 'at the title: the unsent edit is kept as a conflict copy first, then the cloud copy is adopted (existing rule)', e); await ctx.close(); }
-
-  // 3. a match on (existing rule): still blocked, adopted after
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await serverMoves(p); await p.evaluate(() => { window.__S0 = typeof S !== 'undefined' ? S : null; S = { done: false, p: [], opts: {} }; }); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p); const d = await info(p);
-    ok(d.name === 'Cloudy' && d.base === 5 && d.pend === true, 'match on: pull() does not adopt (unchanged rule)', d); await p.evaluate(() => { S = window.__S0; }); await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, 900); const e = await info(p); ok(e.name === 'Other device', 'match over: adopted', e); await ctx.close(); }
-
-  // 4. no regression: title, and the hub, still adopt on an ordinary pull (the coming-back-to-the-app case)
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await serverMoves(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, 900); const d = await info(p); ok(d.name === 'Other device' && d.base === 6 && d.title, 'title: ordinary pull adopts a newer cloud copy', d); await ctx.close(); }
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { showHub(); }); await serverMoves(p); const pre = await info(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForFunction(() => save.base === 6, null, { timeout: 15000 }).catch(() => {}); const d = await info(p); ok(pre.hub && d.name === 'Other device' && d.base === 6, 'hub: ordinary pull adopts a newer cloud copy (hub is not an away screen)', { pre, d }); await ctx.close(); }
-
-  // 5. the push-stale path (reconcile) is guarded too: the server answers 'stale' to a push while the creator is open
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__other = window.__mk('Other device', 5000, 6); window.__ROWS[window.__UID] = { data: window.__other, sv: 6 }; window.__RPC = (n) => n === 'tops_save4_put' ? { data: { ok: false, err: 'stale', sv: 6, data: window.__other }, error: null } : n === 'tops_s4_conflict_put' ? { data: { ok: true }, error: null } : { data: {}, error: null }; showCreator(true); save.career.bank = 1234; persist(); });
-    await p.evaluate(() => TOPS_S4SAVE.pushNow()); await settle(p, 1200); const d = await info(p);
-    ok(d.name === 'Cloudy' && d.bank === 1234 && d.base === 5 && d.creator, 'push answered stale while the creator is open: reconcile adopts nothing', d); await goTitle(p); await p.waitForTimeout(17000); const e = await info(p);
-    ok(e.name === 'Other device' && e.base === 6 && e.conflicts >= 1, 'then at the title the pending conflict adopts (copy kept first)', e); await ctx.close(); }
-
-  // 6. use cloud copy (the behind way out): refused while an away screen other than its own question is open, runs from its own msg
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await serverMoves(p); await p.evaluate(() => { TOPS_S4SAVE._enterBehind('older', 4); showCreator(true); }); const r = await p.evaluate(() => TOPS_S4SAVE.useCloud()); const d = await info(p);
-    ok(r && r.ok === false && r.why === 'busy' && d.name === 'Cloudy' && d.base === 5, 'useCloud() with the creator open: refused, nothing replaced', { r, d }); await goTitle(p); const r2 = await p.evaluate(() => TOPS_S4SAVE.useCloud()); const e = await info(p);
-    ok(r2 && r2.ok === true && e.name === 'Other device', 'useCloud() at the title still works', { r2, e });
-    // from its own confirm dialog (msg open): allowed
-    await p.evaluate(() => { window.__ROWS[window.__UID] = { data: window.__mk('Third', 7000, 8), sv: 8 }; TOPS_S4SAVE._enterBehind('older', 4); showMsg({ from: 'Jonno', lines: ['confirm'], replies: [['Yes', 'yes']] }, () => {}); }); const r3 = await p.evaluate(() => TOPS_S4SAVE.useCloud()); const f = await info(p);
-    ok(r3 && r3.ok === true && f.name === 'Third', 'useCloud() from its own confirm message is not blocked by that message', { r3, f }); await ctx.close(); }
-
-  // 7. kill switch: ?pulladopt=0 restores the old behaviour (adopts under the creator)
-  { const { p, ctx } = await open('?pulladopt=0'); await seedAndSignIn(p); await p.evaluate(() => showCreator(true)); await serverMoves(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await settle(p, 900); const d = await info(p);
-    ok(d.name === 'Other device' && d.base === 6 && d.creator, '?pulladopt=0: old behaviour (adopts while the creator is open)', d); await ctx.close(); }
-
-  // 8. a second account signs in while the creator is open: the slot is not swapped under the player; it swaps at the title
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; showCreator(true); window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); }); await p.waitForTimeout(2500); const d = await info(p);
-    ok(d.who === UID && d.name === 'Cloudy' && d.creator, 'second account SIGNED_IN with the creator open: slot and career unchanged', d);
-    await goTitle(p); await p.waitForFunction(u => TOPS_LAUNCH.who() === u, UID2, { timeout: 20000 }).catch(() => {}); await settle(p, 900); const e = await info(p);
-    ok(e.who === UID2 && e.name === 'Second acct' && e.aName === 'Cloudy' && e.aBank === 999, 'at the title the second account takes over; the first account career is intact in its slot', e); await ctx.close(); }
-
-  // 9. edge: SIGNED_OUT while a cloud write is outstanding. The late reply lands on a guest slot that has moved on and changes nothing there.
-  { const { p, ctx } = await open(''); await seedAndSignIn(p);
-    await p.evaluate(() => { window.__rel = null; window.__RPC = (n) => n === 'tops_save4_put' ? new Promise(r => { window.__rel = () => r({ data: { ok: true, sv: 6 }, error: null }); }) : { data: { ok: true }, error: null }; save.career.bank = 1500; persist(); TOPS_S4SAVE.pushNow(); });
-    await p.waitForFunction(() => !!window.__rel, null, { timeout: 5000 }).catch(() => {}); const held = await p.evaluate(() => !!window.__rel); ok(held, 'setup: a cloud write is outstanding', held);
-    await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 20000 }).catch(() => {}); await settle(p, 500); const pre = await info(p);
-    ok(pre.who === 'guest' && pre.name === 'Guesty' && pre.aBank === 1500 && pre.aUnsent === true, 'SIGNED_OUT mid-write: guest slot in play, account progress kept in its slot as unsent', pre);
-    await p.evaluate(() => window.__rel()); await settle(p, 800); const d = await info(p);
-    ok(d.who === 'guest' && d.name === 'Guesty' && d.gBank === 111 && d.aBank === 1500 && d.aUnsent === true && d.base !== 6, 'the late ok changes neither the guest career nor the account slot (still unsent, base not moved)', d); await ctx.close(); }
-
-  // 10. edge: rapid sign-out, then in as a DIFFERENT account, then the first again: every career stays in its own slot, no cross-writes
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; window.__SESS = null; window.__cb('SIGNED_OUT', null); });
-    await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 20000 }).catch(() => {}); await p.evaluate(() => { window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); }); await p.waitForTimeout(500);
-    await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForTimeout(300); await p.evaluate(() => { window.__SESS = window.__SESS1; window.__cb('SIGNED_IN', window.__SESS1); }); await p.waitForTimeout(6000); const d = await info(p);
-    ok(d.who === UID && d.name === 'Cloudy' && d.bank === 999 && d.a2Name !== 'Cloudy' && d.gName === 'Guesty' && d.gBank === 111, 'rapid out/in/out/in with two UUIDs: each career in its own slot, final account in play', d); await ctx.close(); }
-
-  // 11. edge: storage failure inside the slot switch while a second account signs in: nothing is swapped, the first career is not lost
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { save.career.bank = 1777; persist(); window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; window.__orig = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'doubleout_s4:' + window.__UID) throw new Error('quota'); return window.__orig.apply(this, arguments); }; window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); });
-    await p.waitForTimeout(3000); const d = await info(p); ok(d.who === UID && d.name === 'Cloudy' && d.bank === 1777, 'storage failure in switchSlot with unsent progress: the switch stops, career in play untouched', d);
-    await p.evaluate(() => { Storage.prototype.setItem = window.__orig; }); await ctx.close(); }
-
-  // 12. static lock-in: every adopt() call site in the save layer is preceded by the shared guard (held), so a new adoption path cannot be added without it
-  { const src = fs.readFileSync(path.join(dir, 'tc/rollover.js'), 'utf8'); const calls = []; const re = /[^.\w]adopt\(/g; let m; while ((m = re.exec(src))) { if (/function\s+$/.test(src.slice(Math.max(0, m.index - 12), m.index + 1))) continue; calls.push(m.index); }
-    const bad = calls.filter(i => !/adoptHeld\(/.test(src.slice(Math.max(0, i - 900), i))); ok(calls.length === 6 && bad.length === 0, 'static: all ' + calls.length + ' adopt() call sites sit behind adoptHeld()', { calls: calls.length, bad: bad.map(i => src.slice(i, i + 60)) }); }
+  // 4b. the hub (its own page: the hub re-renders and persists on a timer): an ordinary pull is not held there (the hub is not an away screen). It adopts, or, when the hub's own persist made the
+  //     save unsent in the meantime, takes the kept-copy conflict route; either way it is not parked in pendConflict. (The kept-copy route can end in stop('keep') on a hub that keeps changing the save
+  //     during the write: that is the same with ?pulladopt=0, so it is not asserted here.)
+  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { showHub(); window.__ROWS[window.__UID] = { data: window.__mk('Other hub', 5006, 6), sv: 6 }; }); const pre = await info(p); const c0 = pre.conflicts;
+    await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForFunction(() => save.base === 6 || TOPS_S4SAVE.state().stopped, null, { timeout: 20000 }).catch(() => {}); const d = await info(p);
+    ok(pre.hub && d.pend === false && (d.name === 'Other hub' || d.conflicts > c0), 'hub: ordinary pull is not held (adopts, or keeps a copy first)', { pre, d }); await ctx.close(); }
 
   await b.close(); srv.close();
   if (fail.length) { console.log('\nFAIL (' + fail.length + ')'); fail.forEach(f => console.log(' - ' + f)); process.exit(1); } console.log('\nALL PASS');
