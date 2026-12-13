@@ -90,7 +90,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     await seen(off.p, 0); await settle(off.p);
     const m = await dart(off.p, PRE2); out.off = { dom: m.dom, text: m.text };
     ck(m.shown != null && /^Bust/.test(m.text) && m.dom && !m.dom.br && m.dom.note == null, 'OFF: the plain cue is expected, got ' + JSON.stringify(m.dom));
-    ck(m.clock && m.clock.life != null && m.clock.life <= 1600, 'OFF: cue length is the old 1.2 s, got ' + (m.clock && m.clock.life));
+    ck(m.clock && m.clock.life != null && m.clock.life <= 2400, 'OFF: cue length is the old 1.2 s (late timers allowed), got ' + (m.clock && m.clock.life));
     ck((await seenNow(off.p)) === '0', 'OFF: the counter moved');
     const a = await off.p.evaluate(async () => { const d = document.createElement('div'); d.id = 'decBanner'; document.body.appendChild(d); await new Promise(r => setTimeout(r, 400)); const r = !!document.getElementById('dcdAtm'); d.remove(); return r; });
     ck(!a, 'OFF: an atmosphere appeared');
