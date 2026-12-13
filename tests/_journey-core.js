@@ -60,9 +60,7 @@ const T00 = Date.now(); const log = (...a) => console.log(Math.round((Date.now()
       if (s.nc) { await tap('#btnNewCareer'); await p.waitForTimeout(800); continue; }
       await p.waitForTimeout(500); }
     log(tag, 'first-run flow', flow.join(' > '), 'creatorSeen=' + creatorSeen);
-    const fdOn = await p.evaluate(() => window.TOPS_FIRSTDART === true).catch(() => false);   /* ?firstdart (default on, 13 Dec): a brand-new player's New career skips the creator (it comes back as a chip after match one); ?firstdart=0 restores it */
-    if (normal && fdOn && creatorSeen) F(tag, 'firstdart is on but a brand-new normal name still got the creator before match one (' + flow.join(' > ') + ')');
-    if (normal && !fdOn && !creatorSeen) F(tag, 'a normal name did not get the character creator in the first-run flow (' + flow.join(' > ') + ')');
+    if (normal && !creatorSeen) F(tag, 'a normal name did not get the character creator in the first-run flow (' + flow.join(' > ') + ')');
     if (!normal && creatorSeen) F(tag, name + ' was asked to customise a character (the creator showed in the first-run flow; ' + flow.join(' > ') + ')');
     if (!hub) { F(tag, 'the first-run flow never reached the main screen: ' + flow.join(' > ')); await ctx.close(); continue; }
     /* 2. the player model for this name, and the polo colour (logged) */
