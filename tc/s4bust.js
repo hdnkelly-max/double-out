@@ -70,7 +70,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
     const dodge = () => { try { if (e.hidden) return; e.style.top = ''; const bc = e.querySelector('.bc'), ts = [...document.querySelectorAll('.ach-t:not(.out), .s4tt:not(.out)')].filter(t => t.isConnected && t.getClientRects().length);
       if (bc && ts.length) { const r = bc.getBoundingClientRect(); let lo = 0; ts.forEach(t => { const k = t.getBoundingClientRect(); if (k.bottom > r.top && k.top < r.bottom && k.right > r.left && k.left < r.right) lo = Math.max(lo, k.bottom + 8 - r.top); });
         if (lo > 0) e.style.top = (parseFloat(getComputedStyle(e).top) + lo) + 'px'; } } catch (x) {} };
-    dodge(); [100, 250, 500, 800].forEach(d => setTimeout(dodge, d));
+    dodge(); [100, 250, 500, 800].concat(ms > 1500 ? [1100, 1500, 1900, 2300] : []).forEach(d => setTimeout(dodge, d));   /* a longer cue (tc/s4bustleg.js coaching) keeps checking for a late toast */
     try { if (dodgeMo) dodgeMo.disconnect(); dodgeMo = new MutationObserver(dodge); dodgeMo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => { if (dodgeMo) { dodgeMo.disconnect(); dodgeMo = null; } }, ms); } catch (x) {}
     tm2 = setTimeout(() => { e.classList.add('bcx'); }, ms - 160);
     tm = setTimeout(() => { lastLife = performance.now() - shownAt; document.body.classList.remove('bustcue-on'); e.hidden = true; e.className = ''; e.innerHTML = ''; }, ms);
