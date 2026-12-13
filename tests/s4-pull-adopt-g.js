@@ -62,16 +62,25 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     const r = await p.evaluate(() => { save.name = 'Typed name'; persist(); const u0 = !!save.unsent; save.career = { tier: 0, wins: 0, losses: 0, darts: 0, pts: 0, bank: 50 }; save.matches = 1; persist(); return { u0, u1: !!save.unsent }; });
     ok(r.u0 === false, 'blank slot: a typed name alone is not marked (documented)', r); ok(r.u1 === true, 'blank slot: once a career exists in the window, edits are marked', r); await ctx.close(); }
 
-  // 3. retry guards after a blocked sign-out (5 s retry re-runs the superseded sign-in)
-  //   a) the account changed before it fired: A's retry never fires for B's session
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await blockedSignOut(p); await goTitle(p); await p.evaluate(() => { window.__READ = null; window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); });
-    await p.waitForFunction(u => TOPS_LAUNCH.who() === u, UID2, { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(9000); const d = await info(p); ok(d.who === UID2 && d.name === 'Second acct', 'account switched before the retry: B stays in play, A\'s retry does not fire', d); await ctx.close(); }
-  //   b) signed out (successfully) after the block: the retry does not sign A back in
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await blockedSignOut(p); await goTitle(p); await p.evaluate(() => { window.__SESS = null; return netSignOut(); }); await p.waitForTimeout(9000); const d = await info(p);
-    ok(d.who === 'guest' && d.name === 'Guesty', 'signed out after the block: the retry does not sign the account back in', d); await ctx.close(); }
-  //   c) no double sign-in: after the block the sign-in is run exactly once more
-  { const { p, ctx } = await open(''); await seedAndSignIn(p); await blockedSignOut(p); await p.evaluate(() => { window.__READ = null; window.__ROWS[window.__UID] = { data: window.__mk('Other device', 5000, 6), sv: 6 }; }); await goTitle(p);
-    await p.waitForFunction(() => TOPS_S4SAVE.state().ready, null, { timeout: 45000 }).catch(() => {}); await p.waitForTimeout(8000); const n = await reads(p); const d = await info(p); ok(d.ready === true && d.who === UID, 'the superseded sign-in completes', d); ok(n === 1, 'and ran exactly once more (one read, no double sign-in)', { n }); await ctx.close(); }
+  // 3. the 5 s retry armed by a blocked sign-out re-runs the superseded sign-in only while it still applies (same account, same generation, still signed in). netSignedIn/netSignOut clear the timer, so
+  //    the callback itself is captured when it is armed and driven directly with the state changed WITHOUT calling those: only the callback's own guards can stop it. A control run proves the callback does fire.
+  const captured = async p => { await p.evaluate(() => { window.__tm = []; window.__cap = true; const o = window.setTimeout; if (!window.__stWrapped) { window.__stWrapped = true; window.setTimeout = function (f, d) { if (window.__cap && d === 5000) { window.__tm.push(f); return o.call(this, () => {}, d); } return o.apply(this, arguments); }; } });
+    await blockedSignOut(p); await p.evaluate(() => { window.__cap = false; }); const n = await p.evaluate(() => window.__tm.length); return n; };
+  const spy = p => p.evaluate(() => { window.__nsi = 0; window.__nsi0 = netSignedIn; netSignedIn = function () { window.__nsi++; return Promise.resolve(); }; });
+  for (const c of ['control', 'account switched', 'signed out', 'generation changed']) { const { p, ctx } = await open(''); await seedAndSignIn(p); const n = await captured(p); ok(n >= 1, c + ': the retry was armed (captured ' + n + ')', { n }); await spy(p);
+    await p.evaluate(c => { if (c === 'account switched') NET.user = { id: window.__UID2 }; else if (c === 'signed out') NET.user = null; else if (c === 'generation changed') TOPS_S4SAVE.invalidate(); window.__tm[window.__tm.length - 1](); }, c); await p.waitForTimeout(300); const nsi = await p.evaluate(() => window.__nsi);
+    if (c === 'control') ok(nsi === 1, 'control: with nothing changed the retry callback runs the sign-in again', { nsi }); else ok(nsi === 0, c + ': the retry callback does nothing (its guard holds)', { nsi }); await ctx.close(); }
+  // 3c. no double sign-in: after the block the sign-in is run exactly once more, and the old callback fired again afterwards adds nothing
+  { const { p, ctx } = await open(''); await seedAndSignIn(p); const n = await captured(p); await p.evaluate(() => { window.__READ = null; window.__ROWS[window.__UID] = { data: window.__mk('Other device', 5000, 6), sv: 6 }; const f = window.__tm[window.__tm.length - 1]; window.__f = f; f(); }); await goTitle(p);
+    await p.waitForFunction(() => TOPS_S4SAVE.state().ready, null, { timeout: 45000 }).catch(() => {}); const n1 = await reads(p); await p.evaluate(() => window.__f()); await p.waitForTimeout(6000); const n2 = await reads(p); const d = await info(p);
+    ok(d.ready === true && d.who === UID && n1 === 1 && n2 === 1, 'the superseded sign-in completes once; the stale callback fired again adds no read', { n, n1, n2, d }); await ctx.close(); }
+
+  // 4. a sign-out with healthy storage and a gap edit: the account slot is written unsent, and the next sign-in keeps the edit (the older cloud copy does not replace it)
+  { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { save.unsent = false; save.base = 5; save.sv = 5; clearTimeout(NET.pushT); });
+    await p.evaluate(() => { window.__pr = netSignOut(); save.career.bank = 4242; persist(); return window.__pr; }); await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 30000 }).catch(() => {});
+    const a = await p.evaluate(u => { try { const x = JSON.parse(localStorage.getItem('doubleout_s4:' + u)); return { bank: x.career.bank, unsent: x.unsent }; } catch (e) { return null; } }, UID); ok(a && a.bank === 4242 && a.unsent === true, 'account slot holds the gap edit as unsent', a);
+    await p.evaluate(() => { window.__READ = null; window.__SESS = window.__SESS1; window.__cb('SIGNED_IN', window.__SESS1); }); await p.waitForFunction(u => TOPS_LAUNCH.who() === u && TOPS_S4SAVE.state().ready, UID, { timeout: 45000 }).catch(() => {}); const d = await info(p);
+    ok(d.who === UID && d.bank === 4242, 'the next sign-in keeps the edit (the cloud copy at the same version does not replace it)', d); await ctx.close(); }
 
   await b.close(); srv.close();
   if (fail.length) { console.log('\nFAIL (' + fail.length + ')'); fail.forEach(f => console.log(' - ' + f)); process.exit(1); } console.log('\nALL PASS');
