@@ -25,8 +25,8 @@
   'use strict';
   const KEY = 'tops_introseen', V = 1;
   const BIG_MAX = 6, STD_MAX = 3, WALK_AUTO = 3, CARD_MS = 1300, TAP_MS = 250, LONG_TAP_MS = 1200, WALK_SKIP_MS = 1000, CAP = 80;
-  const BIG = { promo: 1, champ: 1, final: 1, semi: 1, rival1: 1, newtier: 1, palace: 1, story: 1 };
-  const STICKY = { rival1: 1, newtier: 1, palace: 1, story: 1 };   /* first-time and one-off kinds: never worn down by the counter */
+  const BIG = { promo: 1, champ: 1, final: 1, semi: 1, rival1: 1, newtier: 1, palace: 1, story: 1, unsure: 1, guided: 1 };
+  const STICKY = { rival1: 1, newtier: 1, palace: 1, story: 1, unsure: 1, guided: 1 };   /* first-time and one-off kinds: never worn down by the counter */
   const num = v => { v = +v; return isFinite(v) && v > 0 ? Math.floor(v) : 0; };
 
   /* pure: a seen record from whatever was stored (junk gives an empty record) */
@@ -48,6 +48,8 @@
     if (c.mode !== 'career') return 'friend';
     const level = num(c.level != null ? c.level : c.tier), round = String(c.round || '');
     if (c.intro) return 'story';
+    if (c.unsure) return 'unsure';   /* a lookup failed or the data is malformed: fail to the existing behaviour */
+    if (c.pairs || c.lesson) return 'guided';   /* a rule line the player must read, or a new player still being coached */
     if (level >= 6) return 'palace';
     if (c.boss || c.decider) return 'promo';
     if (c.jump && (round === 'SF' || round === 'F')) return 'champ';
@@ -100,56 +102,77 @@
 
   /* the live context, read from the game's own state before beginMatch builds S (S.s3 is set after it, so the round comes from the circuit) */
   function ctxOf(opts) {
-    const o = opts || {}, x = { mode: o.mode, practice: !!o.practice, money: !!o.money, local: !!o.local, online: !!o.online, drill: !!o.drill, resume: !!o.resume, intro: !!o.intro, tier: o.tier | 0, level: o.tier | 0, decider: !!o.decider, rival: !!o.rival, oppKey: o.oppKey || o.oppName || '', round: '', jump: false, boss: false, meetings: 0 };
-    try { const c = career(); if (c && o.mode === 'career') {
-      const k = c.circuit, lv = k && k.live;
-      if (o.circuit && lv && root.TOPS_CIRCUIT) { const e = TOPS_CIRCUIT.eventOf(lv.id); x.round = (lv.rounds && lv.rounds[lv.round]) || ''; x.jump = !!(e && e.jump); if (e && e.level != null) x.level = e.level | 0; }
+    const o = opts || {}, x = { mode: o.mode, practice: !!o.practice, money: !!o.money, local: !!o.local, online: !!o.online, drill: !!o.drill, resume: !!o.resume, intro: !!o.intro, pairs: !!o.pairs, lesson: false, tier: o.tier | 0, level: o.tier | 0, decider: !!o.decider, rival: !!o.rival, oppKey: o.oppKey || o.oppName || '', round: '', jump: false, boss: false, meetings: 0, unsure: false };
+    if (o.mode !== 'career') return x;
+    try {
+      const c = career(); if (!c || typeof c !== 'object') { x.unsure = true; return x; }
+      try { x.lesson = !save.lessonDone && (save.totThrows | 0) < 30; } catch (e) { x.lesson = true; }
+      const k = c.circuit, lv = k && typeof k === 'object' ? k.live : null;
+      if (o.circuit && !lv) x.unsure = true;   /* a circuit match with no live event: cannot tell the round */
+      if (lv) {
+        const E = root.TOPS_CIRCUIT, e = E && typeof E.eventOf === 'function' ? E.eventOf(lv.id) : null;
+        if (!e || typeof e !== 'object' || !Array.isArray(lv.rounds) || !(lv.round >= 0) || typeof lv.rounds[lv.round] !== 'string') x.unsure = true;
+        else { x.round = lv.rounds[lv.round]; x.jump = !!e.jump; if (e.level != null && isFinite(+e.level)) x.level = e.level | 0; }
+      }
       x.boss = !!(c.run && c.next && c.next.boss && c.next.oppName === o.oppName);
+      if (c.h2h != null && typeof c.h2h !== 'object') x.unsure = true;
       const h = c.h2h && c.h2h[o.oppName]; x.meetings = h ? (num(h.w) + num(h.l)) : 0;
       if (o.rival) x.meetings += num(c.rivalW) + num(c.rivalL);
-    } } catch (e) {}
+    } catch (e) { x.unsure = true; }
     return x;
   }
 
   const fo = typeof fastIntroOK === 'function' ? fastIntroOK : null, bm0 = typeof beginMatch === 'function' ? beginMatch : null;
   if (!fo || !bm0) return;   /* not the game page: nothing to wrap */
+  /* Nothing reads TOPS_FASTINTRO after beginMatch returns (only game4.js line "if(window.TOPS_FASTINTRO&&fastIntroOK(opts))" inside beginMatch, synchronously); the later waits read S.fastIntro. */
   fastIntroOK = function () { if (pending) return true; return fo.apply(this, arguments); };
+
+  /* the card: one pending close per card element; the listeners exist only while a short card is up */
+  let cardEl = null, cardAt = 0, cardTm = 0, armed = false;
+  const closeCard = why => { try { if (root.TOPS_S4INTRO && TOPS_S4INTRO.active()) TOPS_S4INTRO.close(why); } catch (e) {} };
+  const shown = el => { try { if (!el || !el.isConnected) return false; if (el.classList && el.classList.contains('out')) return false; if (typeof root.getComputedStyle === 'function') { const cs = getComputedStyle(el); if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false; } return true; } catch (e) { return false; } };
+  /* a card that hosts something the player must acknowledge is never closed for them */
+  const required = el => { try { return !!(el && (el.hasAttribute && (el.hasAttribute('data-required') || el.hasAttribute('data-ack')) || el.querySelector && el.querySelector('[data-required],[data-ack],.s4-ack,.req'))); } catch (e) { return true; } };
+  const disarm = () => { clearTimeout(cardTm); cardTm = 0; cardEl = null; cardAt = 0; if (armed) { armed = false; try { window.removeEventListener('pointerdown', tap, true); window.removeEventListener('keydown', tap, true); } catch (e) {} } };
+  function tap(ev) {
+    /* returns at once, touching nothing, unless every condition holds; never preventDefault or stopPropagation (the card's own handler already owns the event) */
+    try { const p = cur, el = cardEl; if (!p || p.len !== 'short' || !el || !cardAt || !live(p.S) || !shown(el) || required(el) || !root.TOPS_S4INTRO || !TOPS_S4INTRO.active()) return;
+      if (!ev || (ev.type !== 'pointerdown' && !(ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code)))) return;
+      const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now();
+      if (at - cardAt < TAP_MS) return;
+      disarm(); closeCard('introlen-tap'); } catch (e) {}
+  }
+  function onCard(el) {
+    const p = cur; if (!p || p.len !== 'short' || !live(p.S) || required(el)) return;
+    if (el === cardEl && cardTm) return;   /* a repeat notification for the same card */
+    disarm(); cardEl = el; cardAt = performance.now(); const S0 = p.S;
+    try { window.addEventListener('pointerdown', tap, true); window.addEventListener('keydown', tap, true); armed = true; } catch (e) {}
+    cardTm = setTimeout(() => { try { const ok = cur === p && live(S0) && cardEl === el && el.isConnected && shown(el) && !required(el) && document.getElementById('s4Intro') === el; disarm(); if (ok) { LOG('introlen_auto', { kind: p.kind }); closeCard('introlen'); } } catch (e) {} }, CARD_MS);
+  }
+  /* the player's own walk-on: counted every time; a short match skips it once seen WALK_AUTO times, through its own handler */
+  function onWalk(ov) {
+    const p = cur, s = load(); store(Object.assign(s, { w: Math.min(999, s.w + 1) }));
+    if (!p || !p.walkSkip || !live(p.S)) return; const S0 = p.S;
+    p.walkTm = setTimeout(() => { try { if (cur === p && live(S0) && ov.isConnected && root.document.getElementById('tcWalk') === ov && typeof ov.onclick === 'function') { LOG('introlen_walkskip', { kind: p.kind }); ov.onclick.call(ov, { type: 'click', target: ov, currentTarget: ov, isTrusted: false, preventDefault() {}, stopPropagation() {} }); } } catch (e) {} }, WALK_SKIP_MS);
+  }
+  const clearAll = () => { disarm(); try { if (cur && cur.walkTm) clearTimeout(cur.walkTm); } catch (e) {} };
+
   beginMatch = function (opts) {
+    clearAll(); cur = null;
     let d = null, ctx = null, seen = null;
     try { ctx = ctxOf(opts); seen = load(); d = decide(ctx, seen); if (d.kind) store(Object.assign(bump(seen, d.kind, ctx), { w: seen.w })); } catch (e) { d = null; }
-    cur = null;
     if (!d || !d.len) return bm0.apply(this, arguments);
-    const plan = { S: null, len: d.len, kind: d.kind, walkSkip: walkSkip(seen, d.len, ctx) };
+    const plan = { S: null, len: d.len, kind: d.kind, walkSkip: walkSkip(seen, d.len, ctx), walkTm: 0 };
     LOG('introlen_plan', { kind: d.kind, len: d.len, why: d.why, n: d.count });
     if (d.len === 'long') { const r = bm0.apply(this, arguments); try { plan.S = S; cur = plan; } catch (e) {} return r; }
     const flag = root.TOPS_FASTINTRO; pending = true; root.TOPS_FASTINTRO = true;   /* the same switch FASTINTRO uses, whether or not ?fastintro=0 is set */
     try { return bm0.apply(this, arguments); }
     finally { pending = false; root.TOPS_FASTINTRO = flag; try { plan.S = S; cur = plan; } catch (e) {} }
   };
+  if (typeof showScreen === 'function') { const ss0 = showScreen; showScreen = function (id) { if (id) { try { clearAll(); } catch (e) {} } return ss0.apply(this, arguments); }; }
 
-  /* the S4 intro card: a short match closes it by itself and takes one early tap; a long match is left to tc/s4intro.js */
-  let cardAt = 0, cardTm = 0;
-  const closeCard = why => { try { if (root.TOPS_S4INTRO && TOPS_S4INTRO.active()) TOPS_S4INTRO.close(why); } catch (e) {} };
-  function onCard() {
-    const p = cur; if (!p || p.len !== 'short' || !live(p.S)) return;
-    cardAt = performance.now(); clearTimeout(cardTm); const my = cardAt;
-    cardTm = setTimeout(() => { if (cardAt === my && live(p.S)) { LOG('introlen_auto', { kind: p.kind }); closeCard('introlen'); } }, CARD_MS);
-  }
-  /* the player's own walk-on: counted every time; a short match skips it once seen WALK_AUTO times (the same tap its own "Tap to skip" takes) */
-  function onWalk(ov) {
-    const p = cur, s = load(); store(Object.assign(s, { w: Math.min(999, s.w + 1) }));
-    if (!p || !p.walkSkip || !live(p.S)) return;
-    setTimeout(() => { try { if (ov.isConnected && live(p.S) && typeof ov.onclick === 'function') { LOG('introlen_walkskip', { kind: p.kind }); ov.onclick(); } } catch (e) {} }, WALK_SKIP_MS);
-  }
-  const tap = ev => {
-    try { const p = cur; if (!p || p.len !== 'short' || !cardAt || !live(p.S) || !root.TOPS_S4INTRO || !TOPS_S4INTRO.active()) return;
-      if (ev.type !== 'pointerdown' && !(ev.type === 'keydown' && /^(Space|Enter|Escape)$/.test(ev.code))) return;
-      const at = ev.timeStamp > 0 && ev.timeStamp < performance.now() + 50 ? ev.timeStamp : performance.now();
-      if (at - cardAt >= TAP_MS) { clearTimeout(cardTm); cardAt = 0; closeCard('introlen-tap'); } } catch (e) {}
-  };
   function watch() {
-    try { new MutationObserver(ms => { try { for (const m of ms) for (const n of m.addedNodes) { if (!n) continue; if (n.id === 's4Intro') onCard(); else if (n.id === 'tcWalk') onWalk(n); } } catch (e) {} }).observe(document.body, { childList: true }); } catch (e) {}
-    try { window.addEventListener('pointerdown', tap, true); window.addEventListener('keydown', tap, true); } catch (e) {}
+    try { new MutationObserver(ms => { try { for (const m of ms) for (const n of m.addedNodes) { if (!n) continue; if (n.id === 's4Intro') onCard(n); else if (n.id === 'tcWalk') onWalk(n); } } catch (e) {} }).observe(document.body, { childList: true }); } catch (e) {}
   }
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch, { once: true });
   root.TOPS_INTROLEN = Object.assign({ on: true, seen: load, plan: () => cur && { len: cur.len, kind: cur.kind, walkSkip: cur.walkSkip } }, API);

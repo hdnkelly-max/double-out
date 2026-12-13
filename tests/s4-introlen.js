@@ -1,5 +1,5 @@
 // Match intro length (tc/s4introlen.js, backlog 23), DEFAULT ON, kill switch ?intro23=0.
-// node tests/s4-introlen.js [dir]      Pure node, no browser (about 4 s).
+// node tests/s4-introlen.js [dir]      Pure node, no browser (about 35 s of real timers).
 //  P  rules table: which match kinds get a short or a long intro, for every kind and boundary
 //  C  counter logic: parse junk, bump, caps, "seen N times" turns big and standard intros short, first-time kinds never wear down
 //  K  skippability contract: short = one tap from 0.25 s and closes by itself at 1.3 s; long = the old 1.2 s tap, no auto close
@@ -95,20 +95,21 @@ function page(search, pre) {
   ctx.window = ctx; ctx.location = { search }; ctx.localStorage = store(pre.ls); ctx.sessionStorage = store(pre.ss);
   ctx.document = { body: { _: 1 }, addEventListener() {} };
   ctx.MutationObserver = function (cb) { this.cb = cb; this.observe = () => { w.observers.push(cb); }; };
-  ctx.addEventListener = (t, f, c) => { w.listeners.push([t, f, c]); };
+  ctx.addEventListener = (t, f, c) => { w.listeners.push([t, f, c]); }; ctx.removeEventListener = (t, f) => { const i = w.listeners.findIndex(l => l[0] === t && l[1] === f); if (i >= 0) w.listeners.splice(i, 1); };
   ctx.TOPS_LOG = { log: (e, d) => w.logs.push([e, d]) };
   ctx.TOPS_FASTINTRO = pre.fast === undefined ? false : pre.fast;
-  ctx.save = Object.freeze({ name: 'x', career: Object.freeze({ h2h: {} }) });
+  ctx.save = Object.freeze({ name: 'x', lessonDone: pre.lesson ? false : true, totThrows: pre.lesson ? 0 : 99, career: Object.freeze({ h2h: {} }) });
   ctx.S = Object.freeze({ done: false, p: [] });
   ctx.career = () => pre.career || ctx.save.career;
   ctx.TOPS_S4INTRO = { active: () => !!w.card, close: why => { w.closes.push([why, Date.now()]); w.card = false; } };
   vm.createContext(ctx); w.ctx = ctx;
-  vm.runInContext(`function fastIntroOK(o){ return !!(o && o.first); } function beginMatch(o){ globalThis.__seen = { fast: window.TOPS_FASTINTRO, ok: fastIntroOK(o), o }; return 'bm'; } window.__bm0 = beginMatch; window.__fo0 = fastIntroOK;`, ctx);
+  vm.runInContext(`function fastIntroOK(o){ return !!(o && o.first); } function beginMatch(o){ globalThis.__seen = { fast: window.TOPS_FASTINTRO, ok: fastIntroOK(o), o }; return 'bm'; } function showScreen(id){ return id; } window.__bm0 = beginMatch; window.__fo0 = fastIntroOK;`, ctx);
   vm.runInContext(SRC, ctx, { filename: 'tc/s4introlen.js' });
   w.begin = o => { const r = vm.runInContext('beginMatch', ctx)(o); return { r, seen: ctx.__seen }; };
   w.stored = () => { const j = ctx.localStorage.getItem('tops_introseen'); return j ? JSON.parse(j) : null; };
-  w.mut = id => { const n = { id, isConnected: true }; w.observers.forEach(cb => cb([{ addedNodes: [n] }])); return n; };
+  w.mut = (id, extra) => { const n = Object.assign({ id, isConnected: true, classList: { contains: () => false }, hasAttribute: () => false, querySelector: () => null }, extra); w.els = w.els || {}; w.els[id] = n; ctx.document.getElementById = i => w.els[i] || null; w.observers.forEach(cb => cb([{ addedNodes: [n] }])); return n; };
   w.press = (type, code) => { w.listeners.filter(l => l[0] === type).forEach(l => l[1]({ type, code, timeStamp: ctx.performance.now() })); };
+  w.evt = (type, code) => { const e = { type, code, timeStamp: ctx.performance.now(), defaultPrevented: false, stopped: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; }, stopImmediatePropagation() { this.stopped = true; } }; w.listeners.filter(l => l[0] === type).forEach(l => l[1](e)); return e; };
   return w;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -124,7 +125,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // held per tab: no query, sessionStorage says 0 -> still off; ?intro23=1 turns it back on
   { const w = page('', { ss: { tops_intro23: '0' } }); ck(w.ctx.TOPS_INTROLEN.on === false && w.observers.length === 0, 'F held per tab: stays off without the query'); }
   { const w = page('?intro23=1', { ss: { tops_intro23: '0' } }); ck(w.ctx.TOPS_INTROLEN.on === true && w.ctx.sessionStorage.getItem('tops_intro23') === '1', 'F ?intro23=1 turns it back on'); }
-  { const w = page(''); ck(w.ctx.TOPS_INTROLEN.on === true, 'F default is ON'); ck(w.observers.length === 1 && w.listeners.length === 2, 'W on: one observer, two listeners'); }
+  { const w = page(''); ck(w.ctx.TOPS_INTROLEN.on === true, 'F default is ON'); ck(w.observers.length === 1 && w.listeners.length === 0, 'W on: one observer, no listener until a card is up'); }
   // not the game page: nothing to wrap, no throw
   { const c = { window: null, location: { search: '' }, sessionStorage: { getItem: () => null, setItem() {} }, document: { body: {}, addEventListener() {} }, URLSearchParams }; c.window = c; vm.createContext(c); let ok = true; try { vm.runInContext(SRC, c); } catch (e) { ok = false; } ck(ok, 'W no game functions: loads without throwing'); }
 
@@ -171,9 +172,62 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // W: no storage writes except tops_introseen; save and S frozen (a write would have thrown in strict mode and failed a check above)
   { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; w.mut('s4Intro'); w.mut('tcWalk'); await sleep(1450); ck(w.writes.every(k => k === 'tops_introseen'), 'W writes only tops_introseen: ' + w.writes.join()); }
 
+
+  // ---------- H: hardening (round 2) ----------
+  // H1 listeners: inert during play, only live while a short card is up, never swallow anything, gone after the card closes
+  { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); ck(w.listeners.length === 0, 'H1 play, no card: no listener installed');
+    for (const [t, c] of [['pointerdown'], ['keydown', 'Space'], ['keydown', 'Enter'], ['keydown', 'Escape']]) { const e = w.evt(t, c); ck(!e.defaultPrevented && !e.stopped, `H1 ${t} ${c || ''} in play passes through untouched`); }
+    w.card = true; const card = w.mut('s4Intro'); ck(w.listeners.length === 2, 'H1 card up: the two listeners exist');
+    const fn = w.listeners[0][1]; await sleep(300);
+    { const e = w.evt('keydown', 'KeyA'); ck(!e.defaultPrevented && !e.stopped, 'H1 a stray key on the card is not touched'); }
+    ck(w.closes.length === 0, 'H1 a stray key left the card up');
+    const e = w.evt('keydown', 'Enter'); ck(w.closes.length === 1 && !e.defaultPrevented && !e.stopped, 'H1 Enter closes the card without swallowing the event');
+    ck(w.listeners.length === 0, 'H1 listeners removed once the card is closed');
+    const stale = fn; const e2 = { type: 'pointerdown', timeStamp: w.ctx.performance.now(), defaultPrevented: false, stopped: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; } }; stale(e2); ck(w.closes.length === 1 && !e2.defaultPrevented && !e2.stopped, 'H1 the old handler is inert after the card closed');
+    // card gone from the page (disconnected / hidden): inert
+    const w2 = page(''); w2.begin({ mode: 'friend', tier: 0 }); w2.card = true; const c2 = w2.mut('s4Intro'); await sleep(300); c2.isConnected = false; w2.evt('pointerdown'); ck(w2.closes.length === 0, 'H1 a disconnected card is never closed');
+    const w3 = page(''); w3.begin({ mode: 'friend', tier: 0 }); w3.card = true; const c3 = w3.mut('s4Intro'); await sleep(300); c3.classList.contains = x => x === 'out'; w3.evt('pointerdown'); ck(w3.closes.length === 0, 'H1 a card that is fading out is not closed again');
+    const w4 = page('?intro23=0'); ck(w4.listeners.length === 0, 'H1 flag off: no listener'); }
+  // H2 a card that holds something to acknowledge is never closed; pairs and coached new players are long (card untouched)
+  for (const [name, extra] of [['data-required', { hasAttribute: a => a === 'data-required' }], ['data-ack', { hasAttribute: a => a === 'data-ack' }], ['inner .req', { querySelector: () => ({}) }]]) {
+    const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; w.mut('s4Intro', extra); await sleep(1500); w.evt('pointerdown'); ck(w.closes.length === 0 && w.listeners.length === 0, 'H2 required card (' + name + ') stays open, nothing armed'); }
+  { const w = page(''); w.begin({ mode: 'career', tier: 0, pairs: true, mateName: 'Jonno' }); w.card = true; w.mut('s4Intro'); await sleep(1500); ck(w.closes.length === 0 && w.logs.find(l => l[0] === 'introlen_plan')[1].len === 'long', 'H2 pairs match (rule line) stays long'); }
+  { const w = page('', { lesson: true }); w.begin({ mode: 'career', tier: 0, oppName: 'A' }); ck(w.logs.find(l => l[0] === 'introlen_plan')[1].kind === 'guided', 'H2 a player still being coached gets the full intro'); }
+  // H3 stale timers: quit then new match; double notification; showScreen away
+  { const w = page(''); const o = { mode: 'friend', tier: 0 }; w.begin(o); w.card = true; const c = w.mut('s4Intro'); w.mut('s4Intro'); ck(w.listeners.length === 2, 'H3 a double notification adds no second listener'); await sleep(1500); ck(w.closes.length === 1, 'H3 a double notification closes once, got ' + w.closes.length); }
+  { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; w.mut('s4Intro'); vm.runInContext('S = Object.freeze({done:false,p:[],n:2})', w.ctx); await sleep(1500); ck(w.closes.length === 0, 'H3 quit and a new match: the old card timer does nothing'); }
+  { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; w.mut('s4Intro'); w.begin({ mode: 'career', tier: 3, oppName: 'Z', rival: true }); ck(w.listeners.length === 0, 'H3 beginMatch clears the old card (no listener)'); await sleep(1500); ck(w.closes.length === 0, 'H3 beginMatch clears the old close timer'); }
+  { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; w.mut('s4Intro'); vm.runInContext('showScreen("hub")', w.ctx); await sleep(1500); ck(w.closes.length === 0 && w.listeners.length === 0, 'H3 showScreen away clears the timer and listeners'); vm.runInContext('showScreen(null)', w.ctx); }
+  { const w = page(''); w.begin({ mode: 'friend', tier: 0 }); w.card = true; const c = w.mut('s4Intro'); const c2 = w.mut('s4Intro'); w.els.s4Intro = c2; await sleep(1500); ck(w.closes.length <= 1, 'H3 only one close for one card'); }
+  { const w = page('', { ls: { tops_introseen: JSON.stringify({ w: 9 }) } }); w.begin({ mode: 'friend', tier: 0 }); let n = 0; const ov = w.mut('tcWalk'); ov.onclick = () => { n++; }; vm.runInContext('S = Object.freeze({done:false,p:[],n:2})', w.ctx); await sleep(1250); ck(n === 0, 'H3 walk-on skip timer does nothing after the match changed');
+    const w2 = page('', { ls: { tops_introseen: JSON.stringify({ w: 9 }) } }); w2.begin({ mode: 'friend', tier: 0 }); let n2 = 0; const ov2 = w2.mut('tcWalk'); ov2.onclick = () => { n2++; }; const other = { id: 'tcWalk', isConnected: true, onclick: () => { n2 += 10; } }; w2.els.tcWalk = other; await sleep(1250); ck(n2 === 0, 'H3 walk-on skip does nothing when a different overlay has replaced it');
+    const w3 = page('', { ls: { tops_introseen: JSON.stringify({ w: 9 }) } }); w3.begin({ mode: 'friend', tier: 0 }); let n3 = 0; const ov3 = w3.mut('tcWalk'); ov3.onclick = () => { n3++; }; ov3.isConnected = false; await sleep(1250); ck(n3 === 0, 'H3 walk-on skip does nothing on a disconnected overlay');
+    const w4 = page('', { ls: { tops_introseen: JSON.stringify({ w: 9 }) } }); w4.begin({ mode: 'friend', tier: 0 }); let n4 = 0; w4.mut('tcWalk').onclick = () => { n4++; }; w4.begin({ mode: 'friend', tier: 0 }); await sleep(1250); ck(n4 === 0, 'H3 a new beginMatch clears the walk-on skip timer'); }
+  // H4 walk-on skip calls the handler safely: with an event argument, this = the overlay
+  { const w = page('', { ls: { tops_introseen: JSON.stringify({ w: 9 }) } }); w.begin({ mode: 'friend', tier: 0 }); let got = null; const ov = w.mut('tcWalk'); ov.onclick = function (ev) { got = { t: ev.type, tg: ev.target === ov, same: this === ov }; ev.stopPropagation(); ev.preventDefault(); }; await sleep(1250);
+    ck(got && got.t === 'click' && got.tg && got.same, 'H4 handler that reads its event argument gets a click-like event and this ' + JSON.stringify(got)); }
+  // H5 classification fails to long on any uncertainty; real shapes read right
+  { const C = (career, ev, opts) => { const w = page('', { career }); w.ctx.TOPS_CIRCUIT = ev === undefined ? { eventOf: () => ({ level: 2 }) } : ev; w.ctx.localStorage.setItem('tops_introseen', JSON.stringify({ t: { 2: 1 } })); w.begin(Object.assign({ mode: 'career', tier: 2, circuit: true, oppName: 'Q', oppKey: 'Q' }, opts)); return w.logs.find(l => l[0] === 'introlen_plan')[1]; };
+    const live = (o) => ({ h2h: {}, circuit: { live: Object.assign({ id: 'x', rounds: ['QF', 'SF', 'F'], round: 2 }, o) } });
+    const bads = { 'no career': null, 'career is a string': 'x', 'circuit match, no live event': { h2h: {}, circuit: {} }, 'live without rounds': live({ rounds: undefined }), 'rounds not an array': live({ rounds: 'F' }), 'round index out of range': live({ round: 9 }), 'round index missing': live({ round: undefined }), 'round entry not a string': live({ rounds: [null], round: 0 }), 'circuit is a number': { h2h: {}, circuit: 5 }, 'h2h is a string': Object.assign(live({}), { h2h: 'x' }) };
+    for (const [n, cr] of Object.entries(bads)) { const r = C(cr); ck(r.len === 'long' && r.kind === 'unsure', 'H5 malformed career data (' + n + ') fails long: ' + JSON.stringify(r)); }
+    for (const [n, ev] of [['eventOf returns null', { eventOf: () => null }], ['eventOf throws', { eventOf: () => { throw new Error('x'); } }], ['TOPS_CIRCUIT missing', null], ['eventOf not a function', { eventOf: 1 }]]) { const r = C(live({}), ev); ck(r.len === 'long' && r.kind === 'unsure', 'H5 ' + n + ' fails long: ' + JSON.stringify(r)); }
+    { const w = page('', { career: { get circuit() { throw new Error('boom'); }, h2h: {} } }); w.begin({ mode: 'career', tier: 2, oppName: 'Q', circuit: true }); ck(w.logs.find(l => l[0] === 'introlen_plan')[1].len === 'long', 'H5 a throwing getter fails long'); }
+    // a final stays long even when opts.circuit is missing (the live event decides)
+    { const r = C(live({ rounds: ['F'], round: 0 }), undefined, { circuit: false }); ck(r.kind === 'final' && r.len === 'long', 'H5 live final without opts.circuit still a final: ' + JSON.stringify(r)); }
+    { const r = C(live({ rounds: ['SF', 'F'], round: 0 }), { eventOf: () => ({ level: 2, jump: true }) }); ck(r.kind === 'champ', 'H5 real jump shape'); }
+    // non-career matches never depend on career data
+    { const w = page('', { career: null }); w.begin({ mode: 'friend', tier: 0 }); ck(w.logs.find(l => l[0] === 'introlen_plan')[1].len === 'short', 'H5 a friend match does not need career data'); }
+    // good data still gives a short for a routine match
+    { const r = C(live({ rounds: ['G'], round: 0 })); ck(r.kind === 'league' && r.len === 'short', 'H5 well-formed group match is short: ' + JSON.stringify(r)); } }
+  // H6 TOPS_FASTINTRO is read only inside beginMatch (synchronously)
+  { const g = fs.readFileSync(path.join(dir, 'game4.js'), 'utf8'); const hits = g.split('\n').map((l, i) => [i, l]).filter(([, l]) => /TOPS_FASTINTRO/.test(l)).map(([i, l]) => (/^ ?\/\* FASTINTRO/.test(l) || /^window\.TOPS_FASTINTRO=/.test(l)) ? 'ok' : 'other:' + (i + 1));
+    ck(!hits.some(h => h.startsWith('other')) && hits.length === 2, 'H6 TOPS_FASTINTRO read sites in game4.js: ' + hits.join());
+    ck(!fs.readdirSync(path.join(dir, 'tc')).some(f => f.endsWith('.js') && f !== 's4introlen.js' && /TOPS_FASTINTRO/.test(fs.readFileSync(path.join(dir, 'tc', f), 'utf8'))), 'H6 no tc module reads TOPS_FASTINTRO'); }
+
   // ---------- S: source rules ----------
   ck(!/[\u2014\u2013]/.test(SRC) && !/[\u2014\u2013]/.test(fs.readFileSync(__filename, 'utf8')), 'S no em or en dashes');
-  ck(!/\bsave\s*[.\[]/.test(SRC.replace(/\/\*[\s\S]*?\*\//g, '')) && !/\bpersist\s*\(/.test(SRC) && !/\bS\s*\.\w+\s*=[^=]/.test(SRC.replace(/\/\*[\s\S]*?\*\//g, '')), 'S never touches save, persist() or writes S');
+  ck(!/\bsave\s*\.\w+\s*=[^=]/.test(SRC.replace(/\/\*[\s\S]*?\*\//g, '')) && !/\bpersist\s*\(/.test(SRC) && !/\bS\s*\.\w+\s*=[^=]/.test(SRC.replace(/\/\*[\s\S]*?\*\//g, '')), 'S never touches save, persist() or writes S');
   ck((SRC.match(/localStorage\.setItem\(([^,]+),/g) || []).every(x => /KEY/.test(x)), 'S localStorage is written with the one key only');
   ck(/tops_introseen/.test(SRC), 'S key name present');
   const bj = fs.readFileSync(path.join(dir, 'build.js'), 'utf8').split('\n');
