@@ -1,0 +1,8 @@
+/* Backlog 25 + 26: the debrief lead and the money captions. Only nodes tc/s4debrief.js creates (.s4d-wh, .s4d-why, .s4d-bk), so with the flag off this changes nothing. Tokens only. Text 12px or more. */
+#s4deb .s4d-hero>.s4d-wh{position:relative;margin:54px 0 0;padding:0 22px;font:600 16px/1.3 var(--tk-font-body,Inter,system-ui,sans-serif);color:var(--tk-text,#F1ECE2);text-align:center;overflow-wrap:anywhere}
+#s4deb .s4d-hero>.s4d-wh+svg{margin-top:8px}
+#s4deb .s4d-hero>.s4d-wh+.s4d-in{margin-top:4px;color:var(--tk-sub,#B9B4AA);font-weight:500}
+#s4deb .s4d-pz .s4d-why,#s4deb .s4d-pz .s4d-bk{display:block;font:600 13px/1.25 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+#s4deb .s4d-pz .s4d-why{color:var(--tk-text,#F1ECE2);margin-top:2px}
+#s4deb .s4d-pz .s4d-bk{color:var(--tk-sub,#B9B4AA);margin-top:4px}
+@media (max-height:700px){#s4deb .s4d-hero>.s4d-wh{margin-top:46px;font-size:13px;line-height:1.25}#s4deb .s4d-hero>.s4d-wh+svg{max-height:250px}}
