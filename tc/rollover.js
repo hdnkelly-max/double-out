@@ -239,7 +239,8 @@
   async function keepOnce(snap, reason, serverSv) {
     let server = false; const uid = st.uid, t = Date.now();
     /* pull-adopt r2: a held adoption retries (creator <-> title). The same local state is kept once: an existing copy of it that the server also holds ends the call; a local-only copy of it is not stored again */
-    const dpre = 'tops_s4_conflict:' + uid + ':'; let dup = null; if (PA) { try { const c0 = wsig(snap); dup = lsKeys(dpre).filter(k => { try { return wsig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } }); } catch (e) { dup = null; } if (dup && dup.some(k => k.endsWith(':s'))) { ev('s4_conflict_dup', { server: true }); return true; } }
+    const dpre = 'tops_s4_conflict:' + uid + ':'; let dup = null; if (PA) { try { /* the same state, by the full comparison. Inside a sign-in window (a baseline exists) copies that differ only in the keys the baseline LACKED (sp, career.home, career.next: the game filling them in) are the same state too; a key the baseline had is progress, never a duplicate */
+      const bk = st.sw && st.sw.gen === st.gen ? st.sw.hadNext : null, c0 = sig(snap), w0 = bk ? wsig(snap, bk) : null; dup = lsKeys(dpre).filter(k => { try { const x = JSON.parse(lsGet(k)); return sig(x) === c0 || (bk && wsig(x, bk) === w0); } catch (e) { return false; } }); } catch (e) { dup = null; } if (dup && dup.some(k => k.endsWith(':s'))) { ev('s4_conflict_dup', { server: true }); return true; } }
     if (NET.user && NET.user.id === uid) { try { const { data, error } = await agRead(NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv })); server = !error && !!(data && data.ok); } catch (e) {} }
     const pre = 'tops_s4_conflict:' + uid + ':'; if (!server && dup && dup.length) { ev('s4_conflict_dup', { server: false }); return true; }
     const local = lsSet(pre + t + ':' + (server ? 's' : 'l'), JSON.stringify(snap));

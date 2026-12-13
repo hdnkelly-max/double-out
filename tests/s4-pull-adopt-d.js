@@ -62,7 +62,7 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     const mid = await info(p); ok(mid.hub && mid.unsent === true && mid.bank === 777, 'window edits at the hub (money, equipment, stat points) are marked unsent', mid);
     await p.evaluate(() => window.__relRead({ data: window.__mk('Other device', 5000, 6), sv: 6 })); await p.waitForFunction(() => save.base === 6 || TOPS_S4SAVE.state().stopped, null, { timeout: 40000 }).catch(() => {}); const e = await info(p); const cs = await copies(p);
     ok(cs.some(c => c && c.career && c.career.bank === 777 && c.barrel === 'edited-barrel' && c.attr && c.attr.sc && c.attr.sc.xp === 9), 'a kept copy holds the money, equipment and stat-point edits before any adopt', { n: cs.length, e });
-    ok(e.name === 'Other device' || e.unsent === true, 'then the cloud copy is adopted, or the edits stay in play', e); await ctx.close(); }
+    ok(e.name === 'Other device' && e.base === 6, 'then the cloud copy is adopted (after the copy above was kept)', e); await ctx.close(); }
 
   // 3. held retries die with the account generation: a held second-account sign-in (5 s retry) and a held pull (pendConflict) never act after a sign-out
   { const { p, ctx } = await open(''); await seedAndSignIn(p); await p.evaluate(() => { window.__ROWS[window.__UID2] = { data: window.__mk('Second acct', 222, 3), sv: 3 }; showCreator(true); window.__SESS = window.__SESS2; window.__cb('SIGNED_IN', window.__SESS2); }); await p.waitForTimeout(1500);
