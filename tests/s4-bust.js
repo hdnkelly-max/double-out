@@ -71,7 +71,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   if (process.env.ONLY === 'off') { console.log(JSON.stringify(out)); await b.close(); srv.close(); if (fail.length) { console.log('FAIL\n' + fail.join('\n')); process.exit(1); } console.log('PASS s4-bust OFF ' + VW + 'x' + VH); return; }
 
   // ---- flag ON ----
-  const on = await boot('?s4=1', 'on'); const P = on.p;
+  const on = await boot('?s4=1&bustleg=0', 'on'); const P = on.p;   // the base cue (tc/s4bustleg.js has its own test, tests/s4-bustleg.js)
   ck(await P.evaluate(() => !!window.TOPS_BUST && window.TOPS_BUST.on), 'ON: module not loaded');
   const B = [['below', { score: 32, n: 20, ring: 'T' }, 32, /T20 is more than the 32 left/], ['leaves1', { score: 33, n: 16, ring: 'D' }, 33, /D16 would leave you on 1/], ['nodouble', { score: 20, n: 20, ring: 'S' }, 20, /is not a double/]];
   for (const [k, o, back, re] of B) {
