@@ -39,6 +39,10 @@ async function run(b, W, H, off) {
     return o; }, [TOP, BOT]);
   const cyc = await p.evaluate(async () => { const out = []; for (let i = 0; i < 3; i++) { await __reset(); const s0 = __starts; __down(70 + i); await __w(120); const pulling = !!S.pulling; __up(70 + i); await __w(250); out.push({ started: __starts - s0, pulling }); } return out; });
   // the payoff overlays (backlog 12/13, tc/s4payoff.js): the winning-double stamp and the 180 ribbon must sit inside the safe area, inside the width, and above the pad
+  // the checkout pill (tc/s4checkout.js, #s4ck), when it is drawn in live play, must sit inside the safe area and the width
+  const ck = await p.evaluate(async () => { await __reset(); S.cur = 0; if (!S.aim) S.aim = { x: 0, y: -100 }; await __w(900); const e = document.getElementById('s4ck'); if (!e || !e.classList.contains('ck-on')) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom), e.textContent]; });
+  if (ck) { if (ck[0] < 0 || ck[2] > g.W) fails.push(tag + ': checkout pill is past the side edge ' + ck); if (ck[1] < TOP - 1) fails.push(tag + ': checkout pill is under the notch / Dynamic Island (top ' + ck[1] + ')'); if (ck[3] > g.pad[1]) fails.push(tag + ': checkout pill reaches the pad'); }
+  console.log(tag, 'checkout pill', JSON.stringify(ck));
   // reduced motion: the payoff elements then hold still (no scale-in, a plain fade), so their boxes are final from the first frame and do not depend on runner speed
   await p.emulateMedia({ reducedMotion: 'reduce' });
   const pay = await p.evaluate(async () => { const o = { on: !!(window.TOPS_PAYOFF && TOPS_PAYOFF.on) }; if (!o.on) return o; const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
