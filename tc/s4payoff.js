@@ -27,16 +27,22 @@
 
   function geoTop() { try { const g = TOPS_S4MAX.geo(); return g && g.top ? g.top : 48; } catch (e) { return 48; } }
   function flush() { reserve = false; if (live && live.isConnected) return; live = null; const q = TQ.splice(0); q.forEach(([f, ctx, a], i) => setTimeout(() => { try { f.apply(ctx, a); } catch (e) {} }, 200 + i * 350)); }
-  function kill(d) { try { if (!d) return; clearInterval(d._iv); d.remove(); } catch (e) {} if (live === d) { live = null; flush(); } }
+  /* every way out of a moment hands the held notices back to the game's own toast path (_at) exactly once: flush() empties TQ in one splice, and a moment that is being
+     replaced by the next one keeps them (keep = true) so they wait for that one instead of drawing under it */
+  function kill(d, keep) { try { if (!d) return; clearInterval(d._iv); d.remove(); } catch (e) {} if (live === d) live = null; if (!keep) { clearPunch(); flush(); } }
   function end(d) { if (live === d) { try { d.classList.add('py-out'); } catch (e) {} setTimeout(() => kill(d), 170); } }
-  const stale = d => { try { return !d.isConnected || S !== d._S || !S || S.done || document.hidden || !!(document.getElementById('hudTr') && document.getElementById('hudTr').classList.contains('open')); } catch (e) { return true; } };
+  /* one test for 'this moment's match is no longer the one on screen' (used by the watcher and by every delayed sound) */
+  const gone = snap => { try { return !S || S !== snap || S.done || document.hidden || !!(document.getElementById('hudTr') && document.getElementById('hudTr').classList.contains('open')); } catch (e) { return true; } };
+  const stale = d => !d.isConnected || gone(d._S);
+  let punchId = 0;
+  function clearPunch() { try { punchId++; const sc = document.getElementById('scene'); if (sc) sc.classList.remove('py-punch'); } catch (e) {} }
   function mount(cls, html, ms) {
-    try { if (live) kill(live);
+    try { if (live) kill(live, true);
       const d = document.createElement('div'); d.className = 's4py ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--py-top', geoTop() + 'px'); d.innerHTML = html; d._S = S; document.body.appendChild(d); live = d; liveUntil = performance.now() + ms;
       /* every exit path: the match is quit / over / replaced, the menu opens, the tab hides, or the timer runs out (a watcher, so a throttled timer can't leave it up) */
       d._iv = setInterval(() => { if (stale(d)) kill(d); else if (!window.__pyHold && performance.now() > liveUntil) end(d); }, 120);
-      return d; } catch (e) { return null; } }
-  try { const gone = () => { if (live) kill(live); }; document.addEventListener('visibilitychange', () => { if (document.hidden) gone(); }); addEventListener('pagehide', gone); } catch (e) {}
+      return d; } catch (e) { flush(); return null; } }
+  try { const drop = () => { if (live) kill(live); }; document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); }); addEventListener('pagehide', drop); } catch (e) {}
 
   // audio helpers (the game's own, so mute and the audio context are respected)
   const thud = () => { try { if (typeof thump === 'function') { thump(46, .22, .6); thump(92, .1, .3, .02); } if (typeof noiseBurst === 'function') noiseBurst({ dur: .06, freq: 2600, q: .7, gain: .2 }); } catch (e) {} };
@@ -46,16 +52,16 @@
     const d = mount('py-180', '<i class="py-edge"></i><div class="py-rib"><span class="py-eq"><i></i><i></i><i></i><i></i><i></i></span><b>ONE HUNDRED AND EIGHTY!</b></div>', TAIL);
     if (!d) return;
     // crowd lift: a second swell and a second cheer as the ribbon lands (the first came with the slam)
-    const snap = S; setTimeout(() => { try { if (!S || S !== snap || S.done || document.hidden) return; const lv = (S.tier && S.tier.crowd) || .5; if (typeof sfxSwell === 'function') sfxSwell(lv * .55, 1.7, 760, .8, 0); if (typeof V !== 'undefined' && V.cheer) V.cheer(.7); } catch (e) {} }, 900);
+    const snap = S; setTimeout(() => { try { if (gone(snap)) return; const lv = (S.tier && S.tier.crowd) || .5; if (typeof sfxSwell === 'function') sfxSwell(lv * .55, 1.7, 760, .8, 0); if (typeof V !== 'undefined' && V.cheer) V.cheer(.7); } catch (e) {} }, 900);
     LOGIT('s4_payoff', { k: '180' });
   }
   const dblName = l => { l = String(l || '').toUpperCase(); if (l === 'BULL' || l === '50' || l === 'DBULL') return 'BULLSEYE'; const m = /^D(\d+)$/.exec(l); return m ? 'DOUBLE ' + m[1] : 'DOUBLE'; };
   function pWin(vs0, labels, match) {
     const t = performance.now(); if (t - lastAt < 800) return; lastAt = t;
     const big = !!document.querySelector('.s4max.s4co');   // s4max's own 100+ checkout moment is on screen: punch and thud only, no second banner
-    try { if (!still()) { const sc = document.getElementById('scene'); if (sc) { sc.classList.remove('py-punch'); void sc.offsetWidth; sc.classList.add('py-punch'); sc.addEventListener('animationend', () => sc.classList.remove('py-punch'), { once: true }); setTimeout(() => sc.classList.remove('py-punch'), 400); } } } catch (e) {}
+    try { if (!still()) { const sc = document.getElementById('scene'); if (sc) { const id = ++punchId; sc.classList.remove('py-punch'); void sc.offsetWidth; sc.classList.add('py-punch'); const off = () => { if (id === punchId) sc.classList.remove('py-punch'); }; sc.addEventListener('animationend', off, { once: true }); setTimeout(off, 400); } } } catch (e) {}
     thud();
-    const snapS = S; if (!big) setTimeout(() => { try { if (S !== snapS || document.hidden) return; if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
+    const snapS = S; if (!big) setTimeout(() => { try { if (gone(snapS)) return; if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
     try { if (typeof V !== 'undefined' && V.lookReact) V.lookReact(900); } catch (e) {}
     if (!big) { const l = (labels && labels.length) ? labels[labels.length - 1] : '';
       mount('py-win', `<i class="py-hit"></i><div class="py-dbl"><small>${match ? 'GAME SHOT · THE MATCH' : 'GAME SHOT'}</small><b>${dblName(l)}</b></div>`, STAMP); }
@@ -79,5 +85,5 @@
     return r;
   };
   if (typeof achToast === 'function') { const _at = achToast; window.achToast = achToast = function () { try { if (!window.__pyHold && (reserve || (live && live.isConnected)) && !(live && performance.now() > liveUntil + 400)) { TQ.push([_at, this, arguments]); return; } } catch (e) {} return _at.apply(this, arguments); }; }
-  window.TOPS_PAYOFF = { on: true, isMatch: matchWinNow, p180, win: (vs0, labels, match) => pWin(vs0 | 0, labels, !!match), live: () => !!(live && live.isConnected), TAIL, STAMP };
+  window.TOPS_PAYOFF = { on: true, isMatch: matchWinNow, p180, win: (vs0, labels, match, force) => { if (force) lastAt = 0; pWin(vs0 | 0, labels, !!match); }, live: () => !!(live && live.isConnected), TAIL, STAMP };
 })();

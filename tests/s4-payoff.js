@@ -83,6 +83,29 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     // online / friend winning double: the layer sends nothing of its own (the count equals the ?payoff=0 count: the game's own sends) and changes no turn state
     await clean(p); await p.waitForTimeout(900);
     out.online = await onlineProbe(p); onSent = out.online.syncSent; if (out.online.cur !== out.online.cur0 || out.online.busy !== out.online.busy0) fail.push('online winning double changed something: ' + JSON.stringify(out.online));
+    // r3: every way a moment can end hands its held achievements back exactly once; a killed punch restores the transform; an old punch timer can't cut a newer punch
+    for (const cause of ['hidden', 'menu', 'done']) {
+      await clean(p); await p.waitForTimeout(900);
+      const got = await p.evaluate(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const seen = {}; const ids = new WeakMap(); document.querySelectorAll('.ach-t').forEach(e => e.remove()); try { save.ach = {}; } catch (e) {}
+        const iv = setInterval(() => { document.querySelectorAll('.ach-t').forEach(e => { if (!e.getClientRects().length) return; const k = (e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60); const set = seen[k] = seen[k] || new Set(); set.add(e); }); }, 40);
+        S.cur = 0; achVisit(0, { tot: 180, bust: false, labels: ['T20','T20','T20'] }, 0); const pick = ACH.slice(30, 32); window.__pyNames = pick.map(a => a.n.toUpperCase()); pick.forEach(a => achToast(a, null)); const queued = !pick.some(a => [...document.querySelectorAll('.ach-t')].some(e => (e.textContent || '').toUpperCase().includes(a.n.toUpperCase())));
+        await w(150); const cause = ${JSON.stringify(cause)};
+        if (cause === 'hidden') { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); await w(120); delete document.hidden; }
+        if (cause === 'menu') { document.getElementById('hudTr').classList.add('open'); await w(400); document.getElementById('hudTr').classList.remove('open'); }
+        if (cause === 'done') { S.done = true; await w(400); S.done = false; }
+        const pyGone = !document.querySelector('.s4py'); await w(9000); clearInterval(iv);
+        const counts = {}; Object.keys(seen).forEach(k => { counts[k] = seen[k].size; }); return { queued, pyGone, counts, names: window.__pyNames }; })()`);
+      const keys = Object.keys(got.counts); const find = n => keys.filter(k => k.toUpperCase().includes(n));
+      const need = got.names; need.forEach(n => { const ks = keys.filter(k => k.toUpperCase().includes(n)); const c = ks.reduce((a, k) => a + got.counts[k], 0); if (c !== 1) fail.push('after ' + cause + ': the "' + n + '" achievement showed ' + c + ' times ' + JSON.stringify(got.counts)); });
+      if (!got.queued) fail.push(cause + ': the achievements were not held behind the moment'); if (!got.pyGone) fail.push(cause + ': the moment did not end');
+    }
+    await clean(p); await p.waitForTimeout(900);
+    out.punchKill = await p.evaluate(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const sc = document.getElementById('scene'); S.p[0].legs = 0; S.bestOf = 5; achVisit(0, { tot: 40, bust: false, won: true, labels: ['D20'] }, 40); await w(60); const a = sc.classList.contains('py-punch');
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); await w(30); const o = { a, cls: sc.classList.contains('py-punch'), tf: getComputedStyle(sc).transform }; delete document.hidden; return o; })()`);
+    if (!out.punchKill.a || out.punchKill.cls || out.punchKill.tf !== 'none') fail.push('punch not restored when the moment is killed ' + JSON.stringify(out.punchKill));
+    await clean(p); await p.waitForTimeout(900);
+    out.punch2 = await p.evaluate(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const sc = document.getElementById('scene'); S.p[0].legs = 0; S.bestOf = 5; TOPS_PAYOFF.win(40, ['D20'], false, true); await w(300); TOPS_PAYOFF.win(40, ['D20'], false, true); await w(130); const mid = sc.classList.contains('py-punch'); await w(500); return { mid, end: sc.classList.contains('py-punch') }; })()`);
+    if (!out.punch2.mid || out.punch2.end) fail.push('an old punch timer cut a newer punch, or the punch stuck ' + JSON.stringify(out.punch2));
     // ---- REAL FLOW: a live leg, the winning dart through land()
     onSrc = await p.evaluate(() => String(endLeg)); out.real = await toLeg(p, 'plain'); onEnd = out.real.endAt;
     if (out.real.legsAfter !== out.real.legsBefore + 1) fail.push('real flow: the winning dart did not win the leg ' + JSON.stringify(out.real));
