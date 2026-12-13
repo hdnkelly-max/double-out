@@ -40,7 +40,7 @@ async function capture(b, base, W, H, off) {
   await p.goto('file://' + base + '/index.html?s4=1' + (off ? '&smallphone=0' : '')); await p.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3, null, { timeout: 180000 }); await p.waitForTimeout(1500);
   const has = await p.evaluate(() => document.documentElement.classList.contains('sp')); const snaps = {};
   const clean = () => p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); });
-  const shot = async (n, f, w = 700) => { try { await p.evaluate(f); } catch (e) { snaps[n] = { '(not reached)': String(e.message).slice(0, 60) }; return; } await p.waitForTimeout(w); let a = await p.evaluate(SNAP); for (let i = 0; i < 10; i++) { await p.waitForTimeout(700); const c = await p.evaluate(SNAP); if (JSON.stringify(c) === JSON.stringify(a)) break; a = c; } snaps[n] = a; };   // settled: two snapshots 0.7 s apart agree
+  const shot = async (n, f, w = 700) => { try { await p.evaluate(f); } catch (e) { snaps[n] = { '(not reached)': String(e.message).slice(0, 60) }; return; } await p.waitForTimeout(w); let a = await p.evaluate(SNAP), same = 0; for (let i = 0; i < 24 && same < 2; i++) { await p.waitForTimeout(700); const c = await p.evaluate(SNAP); same = JSON.stringify(c) === JSON.stringify(a) ? same + 1 : 0; a = c; } snaps[n] = a; };   // settled: three snapshots in a row (1.4 s) agree, so a slow box does not catch a screen mid-animation
   const tap = t => `(() => { const b = [...document.querySelectorAll('button')].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight && x.textContent.replace(/\\s+/g, ' ').trim().toLowerCase() === ${JSON.stringify(t)}; }); if (!b) throw new Error('no button ${t}'); b.click(); })()`;
   await shot('creator', () => { $('login').hidden = true; try { showCreator(); } catch (e) { showScreen('creator'); } });
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.totThrows = 5; save.name = 'Hayden'; save.matches = 30; newCareer(); const c = career(); c.tier = 1; c.bank = 640; c.wins = 3; c.losses = 2; c.pts = 2400; c.darts = 150; newSeason(c); save.tcWelSeen = 1; persist(); $('login').hidden = true; });
@@ -48,7 +48,7 @@ async function capture(b, base, W, H, off) {
   for (const t of ['shop', 'locker']) { await shot('hub_' + t, tap(t)); await clean(); }
   await shot('hub_menu_open', () => document.getElementById('rbMenu').click(), 900); await p.evaluate(() => { const m = document.getElementById('rbMenuSheet'); if (m) m.remove(); showHub('play'); }); await p.waitForTimeout(800); await clean();
   await shot('result', () => showScreen('result'));
-  await shot('message', () => { S = null; startRun(); }, 3500);
+  await shot('message', async () => { S = null; startRun(); await new Promise(r => { const t0 = Date.now(), f = () => (document.querySelectorAll('#msgReplies button').length || Date.now() - t0 > 25000) ? r() : setTimeout(f, 200); f(); }); }, 1500);   // the thread types itself out; the screen is taken once the reply buttons (its last element) are there
   await shot('shop_stub', () => showScreen('shop'));
   await ctx.close(); return { snaps, has };
 }
