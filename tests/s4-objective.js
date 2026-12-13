@@ -98,11 +98,11 @@ const clone = o => JSON.parse(JSON.stringify(o));
     await p.evaluate(() => { window.__won = true; });
     await debrief(p, "k.live=null;k.booked=null;k.week=1;k.bank=500;k.level=0;k.res={pub:[60,5]};k.pts={pub:65};k.history=[{week:1,id:'pub_night',n:'x',level:0,fin:'QF',prize:0,pts:30},{week:2,id:'pub_night',n:'x',level:0,fin:'QF',prize:0,pts:35}];persist();"); r = await read(p);
     pass('D', r, /^Club promotion: win the .+$/, { gold: true }); await shot(p, 'D-near-promo-' + w + 'x' + h);
-    await debrief(p, "k.pts={pub:20};k.res={pub:[20]};k.bank=0;persist();"); r = await read(p);
+    await debrief(p, "k.pts={pub:20};k.res={pub:[20]};c.bank=0;k.bank=0;persist();"); r = await read(p);   /* the one real bank is career().bank: the Circuit copy is re-synced from it (tc/s3.js sync), so only c.bank=0 makes the $10 Kauri Cup unaffordable */
     pass('D2', r, /^Club promotion: 55 points to go$/, { gold: true }); if (r.barW !== '27%') f.push(tag + 'D2 bar width ' + r.barW + ' want 27%');
     // G friend / multiplayer / non-circuit matches never get the line, even with an event live in the save
     for (const [nm, fl] of [['friend (no circuit result)', '__noCirc'], ['multiplayer', '__mp']]) { await p.evaluate(fl => { window.__won = true; window[fl] = true; }, fl);
-      await debrief(p, "k.week=1;k.bank=500;k.live=null;k.booked=null;TOPS_CIRCUIT.book(k,'pub_night');persist();"); r = await read(p); if (!r.deb) f.push(tag + 'G setup: debrief did not open'); if (r.line) f.push(tag + 'G ' + nm + ' match got a Circuit line: ' + r.line);
+      await debrief(p, "c.bank=500;k.week=1;k.bank=500;k.live=null;k.booked=null;TOPS_CIRCUIT.book(k,'pub_night');persist();"); r = await read(p); if (!r.deb) f.push(tag + 'G setup: debrief did not open'); if (r.line) f.push(tag + 'G ' + nm + ' match got a Circuit line: ' + r.line);
       await p.evaluate(fl => { window[fl] = false; }, fl); }
     // E no target: Trans-Tasman level, and a quiet-week style state with no ranked event
     await debrief(p, "k.level=4;k.live=null;persist();"); r = await read(p); if (r.line) f.push(tag + 'E Trans-Tasman level should show no line: ' + r.line);
