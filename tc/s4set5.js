@@ -74,7 +74,7 @@
       const tg = p.querySelector('.s4h-tags'); if (tg) tg.insertAdjacentHTML('afterbegin', '<span class="s4h-tag s5gold">Once a year · Brisbane</span>');
       h.insertAdjacentHTML('afterend', '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>'); const wy = p.querySelector('.s4h-why'); if (wy) wy.hidden = true;
       /* its own night: the green-and-gold Brisbane oche (s3/plates/tt_oche) instead of the generic TOPS stage, framed below the banner */
-      const pb = p.querySelector('.s4h-pbg'); if (pb) { pb.style.backgroundImage = 'url(s3/plates/tt_oche.webp)'; pb.classList.add('s5tt'); } });
+      const pb = p.querySelector('.s4h-pbg'); if (pb) { pb.style.backgroundImage = 'url(' + (window.TOPS_MBP || (u => u))('s3/plates/tt_oche.webp') + ')'; pb.classList.add('s5tt'); } });
     const rc = scr.querySelector('.s3-restback'); if (rc && !rc.dataset.s5 && /Q-School is in week (\d+)/.test(rc.textContent) && C) { rc.dataset.s5 = '1';
       const wk = +RegExp.$1, ev = C.eventOf && C.eventOf('qschool'), k = c && c.circuit, now = (k && k.week) || 0, bank = (c && c.bank) || 0;
       const cost = ev ? (ev.entry || 0) + (ev.travel || 0) : 0, togo = Math.max(0, cost - bank), pc = cost ? Math.min(100, bank / cost * 100) : 0, btn = rc.querySelector('button');
