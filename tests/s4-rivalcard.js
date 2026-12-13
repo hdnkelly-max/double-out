@@ -17,7 +17,7 @@ if (!/class="s4rc"/.test(RC.html())) f.push('html with flag on and a rival');
 globalThis.TOPS_S4RIVALG = { off: true }; if (RC.html() !== '' || RC.introFact('Hone Rata') !== null) f.push('module off = nothing');
 globalThis.TOPS_S4RIVALG = { intro: () => { throw new Error('x'); } }; if (RC.html() !== '') f.push('a throwing source must give an empty card');
 // hooks are guarded and the build carries the module
-const hs = fs.readFileSync(path.join(dir, 'tc/s4house.js'), 'utf8'), si = fs.readFileSync(path.join(dir, 'tc/s4intro.js'), 'utf8'), b = fs.readFileSync(path.join(dir, 'build.js'), 'utf8');
+const hs = fs.readFileSync(path.join(dir, 'tc/s4house.js'), 'utf8'), si = fs.readFileSync(path.join(dir, 'tc/s4intro.js'), 'utf8'), b = require('./_page0').collapse(fs.readFileSync(path.join(dir, 'build.js'), 'utf8'));
 if (!/window\.TOPS_RIVALCARD \? TOPS_RIVALCARD\.html\(\) : ''/.test(hs)) f.push('house hook not guarded');
 if (!/window\.TOPS_RIVALCARD && TOPS_RIVALCARD\.introFact/.test(si)) f.push('intro hook not guarded');
 if (!/s4rivalcard\.js/.test(b) || !/\+s4rg\+s4rc\+/.test(b)) f.push('build.js does not inline the card after the rival module');
