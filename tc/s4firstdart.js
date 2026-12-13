@@ -105,7 +105,7 @@
   const introLive = el => { try { return !!(el && el.isConnected && typeof S !== 'undefined' && S && S.fastIntro && !S.done); } catch (e) { return false; } };
   function watchIntro() {
     const arm = (el, n) => { if (!el || el.dataset.fdArmed) return; let fi = false; try { fi = !!(typeof S !== 'undefined' && S && S.fastIntro); } catch (e) {}
-      if (!fi) { if ((n | 0) < 40 && el.isConnected) setTimeout(() => arm(el, (n | 0) + 1), 250); return; }   // the card can be built a beat before the match object says it is match one (a slow box): look again for up to 10 s instead of giving up
+      if (!fi) { if (!n && el.dataset.fdChain) return; el.dataset.fdChain = '1'; if ((n | 0) < 40 && el.isConnected) setTimeout(() => arm(el, (n | 0) + 1), 250); return; }   // one retry chain per card   // the card can be built a beat before the match object says it is match one (a slow box): look again for up to 10 s instead of giving up
       el.dataset.fdArmed = '1';
       const t0 = performance.now(); let tries = 0; const tryClose = () => { try {
         if (!el.isConnected || !window.TOPS_S4INTRO || !TOPS_S4INTRO.active() || ++tries > 100) return;   // already closed (a tap), replaced, the page moved on, or given up
@@ -138,7 +138,7 @@
   if (document.body) watchCut(); else document.addEventListener('DOMContentLoaded', watchCut);
 
   // ---------- 2 the deferred creator: one chip on the hub after match one ----------
-  const CSS = `#fdNudge{position:fixed;right:12px;top:calc(72px + env(safe-area-inset-top,0px));z-index:52;display:flex;visibility:hidden;opacity:0;align-items:stretch;border-radius:999px;background:rgba(18,19,23,.94);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.45);font:700 13px/1 Inter,system-ui,sans-serif;color:#fff}
+  const CSS = `#fdNudge{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:52;display:flex;visibility:hidden;opacity:0;align-items:stretch;border-radius:999px;background:rgba(18,19,23,.94);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.45);font:700 13px/1 Inter,system-ui,sans-serif;color:#fff}
 #fdNudge.on{visibility:visible;opacity:1;animation:fdIn .28s ease-out}
 #fdNudge button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fdNudge .go{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px}
@@ -174,8 +174,10 @@
     if (tr && tr.height > 0 && tr.top - h - 8 >= hb + 4) out.push(Math.round(tr.top - h - 8));
     if (top < Infinity && top > h + 80) out.push(Math.round(top - h - 10));
     return out; }
-  function place() { const c = spots(); for (const y of c) { el.style.top = y + 'px'; if (free()) return true; } if (!c.length) el.style.top = ''; return false; }
-  // it shows only when the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
+  // the first spot with a clear scene underneath wins; if none is clear the chip still shows, under the header (its default place), because the deferred creator
+  // must never be silently lost: it is a small chip the player can dismiss, and it steps aside for the payoff layer and the toast queue (quiet, in tick)
+  function place() { const c = spots(); for (const y of c) { el.style.top = y + 'px'; if (free()) return true; } el.style.top = ''; return true; }
+  // free(): the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
   const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;
     return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
@@ -192,5 +194,25 @@
     } catch (e) {}
   }
   let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
+  // ---------- the first Play tonight tap ----------
+  // The hub re-renders a moment after it appears (a cloud / network event, the shader warm-up), replacing the Play button or shifting it. A new player who
+  // taps Play tonight the moment the hub shows (now quicker, with no creator) can have the tap land where the button was a few ms ago: the click then hits the
+  // scene, nothing happens, and the button sits enabled. CI evidence (360x640, dead network): click target had no [data-hh], the Play button node had been
+  // replaced, enabled, no s4hh_book event, nothing else started. For the first session only (the chip is still due): a click that misses every control but lands
+  // inside where the Play button was within the last 1.5 s is passed to the Play button that is there now. Nothing else is touched.
+  const rectOf = b => { const r = b && b.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+  const inR = (r, x, y) => !!r && x >= r.l - 4 && x <= r.r + 4 && y >= r.t - 4 && y <= r.b + 4;
+  const sameR = (a, b) => !!a && !!b && Math.abs(a.l - b.l) < 3 && Math.abs(a.t - b.t) < 3 && Math.abs(a.r - b.r) < 3 && Math.abs(a.b - b.b) < 3;
+  let hist = [];
+  const goNow = () => document.querySelector('#rbApp .s4hh-go:not([disabled])');
+  const sampleGo = () => { try { if (lsGet(NK) !== '1') return; const r = rectOf(goNow()); if (!r) return; const last = hist[hist.length - 1]; if (!last || !sameR(last.r, r)) hist.push({ r, at: performance.now() }); else last.at = performance.now(); if (hist.length > 5) hist.shift(); } catch (e) {} };
+  setInterval(sampleGo, 100);
+  document.addEventListener('pointerdown', sampleGo, true);
+  document.addEventListener('click', ev => { try {
+    if (lsGet(NK) !== '1' || !ev.target || !ev.target.closest || ev.target.closest('[data-hh], button, a, input, textarea, select, [role=button]')) return;
+    const cur = goNow(), cr = rectOf(cur); if (!cur || inR(cr, ev.clientX, ev.clientY)) return;
+    const now = performance.now(); if (!hist.some(h => now - h.at < 1500 && inR(h.r, ev.clientX, ev.clientY) && !sameR(h.r, cr))) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); LOG('fd_tap_rescue', {}); cur.click();
+  } catch (e) {} }, true);
   window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
