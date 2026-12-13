@@ -115,6 +115,8 @@ jobs:
             printf '%-16s %-8s %4ss  %s\n' "${t%.js}" "$r" "$(( $(date +%s)-s ))" "$last" | tee -a ci.log
           done
           for t in $failed; do echo "::group::$t (last 40 lines)"; tail -40 "out_$t.log"; echo "::endgroup::"; done
+          # a test may leave a full report in result/<name>.report.txt (tests/acceptance-session.js does: its numbers are the point); show it even when the test passed
+          for f in result/*.report.txt; do [ -f "$f" ] && { echo "::group::$f"; cat "$f"; echo "::endgroup::"; }; done
           { echo "### shard ${{ matrix.shard.n }}: $pass/$n passed"; echo '```'; cat ci.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           # the shard's evidence for the status job: every test it ran and whether it passed (ChatGPT P1-1)
           mkdir -p result; awk '{print $1".js "$2}' ci.log > "result/shard-${{ matrix.shard.n }}.txt"

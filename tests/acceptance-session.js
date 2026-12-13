@@ -34,6 +34,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 /* the sign-in library, answered locally and at once with no session (the same mock tests/s4-first30.js uses): the cold start is then the one a new player gets, straight on as a guest.
    With the library blocked instead the boot ends on the login screen, which is the offline start, not the first-time start. Nothing here touches supabase.co. */
 const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){var m=window.__SMODE;if(m==='err')return{data:{session:null},error:{message:'boom'}};if(m==='null')return{data:{session:window.__SESS||null}};return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,sv:5,updated_at:'x'}:null}}}}}},upsert:async function(r){window.__PUSHED=(window.__PUSHED||0)+1;window.__PUSHROW=r;return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
+const OUT = []; { const cl = console.log.bind(console); console.log = (...a) => { OUT.push(a.join(' ')); cl(...a); }; }   /* the whole report is also written to result/ for CI (the run step prints it: a passing test shows only its last line otherwise) */
+const flush = () => { try { const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-session.report.txt'), OUT.join('\n') + '\n'); } catch (e) {} };
+process.on('SIGTERM', () => { console.log('SIGTERM: the runner stopped the test (its 600 s cap); the progress above is all there is'); flush(); process.exit(143); });
 const T00 = Date.now(); const log = (...a) => console.log(String(Math.round((Date.now() - T00) / 1000)).padStart(4) + 's', ...a);
 const over = () => Date.now() - T00 > CEIL.totalS * 1000;   /* the whole file must end before the runner's 600 s cap: past this every loop gives up and says so */
 let phase = 'boot'; const NET = {};   /* local server accounting per phase: requests and bytes */
@@ -92,10 +95,10 @@ async function session(b, W, H) {
     const u = r.request().url(), THREE = path.resolve(__dirname, '..', 'node_modules/three/build/three.min.js');
     if (/cdnjs\.cloudflare\.com.*three/.test(u) && fs.existsSync(THREE)) return r.fulfill({ path: THREE, contentType: 'application/javascript' });
     extN++; const h = (u.match(/^https?:\/\/([^/]+)/) || [0, u.slice(0, 30)])[1]; ext[h] = (ext[h] || 0) + 1; return r.abort(); });
-  const p = await ctx.newPage(); const pe = [], ce = [], bad = [], rf = []; let loads = 0, ignoredAbort = 0, crashed = false;
+  const p = await ctx.newPage(); const pe = [], ce = [], bad = [], rf = []; let loads = 0, ignoredAbort = 0, crashed = false, warnN = 0; const warns = {};
   const local = u => /^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u);
   p.on('pageerror', e => { if (!/setPointerCapture/.test(e.message)) pe.push(e.message.slice(0, 200)); });
-  p.on('console', m => { if (m.type() !== 'error') return; const u = (m.location() || {}).url || '', t = m.text(); if (u && !local(u)) return; if (/Failed to load resource/.test(t)) return; /* a local one is counted below from its response, with the URL */ ce.push(t.slice(0, 200)); });
+  p.on('console', m => { if (m.type() === 'warning' && warnN < 400) { warnN++; const t = m.text().slice(0, 140); warns[t] = (warns[t] || 0) + 1; } if (m.type() !== 'error') return; const u = (m.location() || {}).url || '', t = m.text(); if (u && !local(u)) return; if (/Failed to load resource/.test(t)) return; /* a local one is counted below from its response, with the URL */ ce.push(t.slice(0, 200)); });
   p.on('response', r => { const u = r.url(); if (local(u) && r.status() >= 400) bad.push(r.status() + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('requestfailed', q => { const u = q.url(); if (!local(u)) return; const e = (q.failure() || {}).errorText || ''; if (/ERR_ABORTED/.test(e)) { ignoredAbort++; return; } rf.push(e + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('crash', () => { crashed = true; }); p.on('load', () => loads++);
@@ -115,7 +118,8 @@ async function session(b, W, H) {
       const g = await p.evaluate(() => { try { const i = V._qa.renderer.info; return { geo: i.memory.geometries, tex: i.memory.textures }; } catch (e) { return {}; } }).catch(() => ({}));
       const row = Object.assign({ tag, gen: loads, heapMB: r1(hu.usedSize / 1048576), nodes: dc.nodes, lis: dc.jsEventListeners }, g); R.mem.push(row); log(view, 'mem', JSON.stringify(row));
     } catch (e) { R.notes.push('memory sample ' + tag + ' skipped: ' + e.message.split('\n')[0].slice(0, 60)); } };
-  const waitReady = (ms = 150000) => p.waitForFunction(() => window.TC_API && window.C3 && window.TOPS_S3 && typeof showHub === 'function' && window.V && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: ms, polling: 250 }).then(() => true, () => false);
+  const rigDiag = () => p.evaluate(() => { try { return JSON.stringify({ rigReady: V._qa.rigReady(), noGL: !!window.__noGL, rigs: typeof TOPS_RIGS === 'function' ? TOPS_RIGS() : null }).slice(0, 400); } catch (e) { return 'diag failed: ' + e.message; } }).catch(() => '?');
+  const waitReady = (ms = 40000) => p.waitForFunction(() => window.TC_API && window.C3 && window.TOPS_S3 && typeof showHub === 'function' && window.V && V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: ms, polling: 250 }).then(() => true, () => false);
 
   /* ===== 1 COLD START: real clock, real drawing, nothing else running ===== */
   phase = view + ':cold'; const t0 = Date.now();
@@ -150,7 +154,7 @@ async function session(b, W, H) {
   log(view, 'first-run flow', flow.join(' > ')); R.flow = flow.join(' > ');
   if (!hub) { fail('the first-run flow never reached the house hub: ' + flow.join(' > ') + ' (visible buttons: ' + await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => e.getClientRects().length).slice(0, 10).map(e => (e.id ? '#' + e.id : e.className) + ':' + (e.textContent || '').trim().slice(0, 18)).join(' | ')).catch(() => '?') + ')'); await finish(); return R; }
   note('hubMs', Date.now() - t0); note('firstRunMs', Date.now() - F0);
-  const ready = await waitReady(); if (!ready) fail('the player figure and rig were not ready 150 s after the hub');
+  const ready = await waitReady(); if (!ready) fail('the player figure and rig were not ready 40 s after the hub: ' + await rigDiag());
   await clean(); await tap('#tcWelLater'); await sleep(600); await clean();
   await sample('hub1'); await checkpoint('hub_home', true);
 
@@ -192,7 +196,7 @@ async function session(b, W, H) {
       note(`reset${n}Ms`, Date.now() - R0); note(`reset${n}Tti`, info.tti && Math.round(info.tti)); R.t[`reset${n}GameMs`] = info.ms;
       if (!ok) { fail(`the fresh start after match ${n} never landed on the hub (title=${info.title} login=${info.login})`); return false; }
       if (info.title || info.login) fail(`the fresh start after match ${n} showed ${info.title ? 'the title' : 'login'}`);
-      await waitReady(120000); await clean(); await tap('#tcWelLater'); await sleep(500); await clean(); return true; }
+      if (!(await waitReady(40000))) R.notes.push(`rig not ready 40 s after the fresh start ${n}: ` + await rigDiag()); await clean(); await tap('#tcWelLater'); await sleep(500); await clean(); return true; }
     const hs = await p.evaluate(HUBSTATE).catch(() => ({})); if (!hs.hub) { fail(`after match ${n} the player never got back to the hub (over=${hs.over || '-'} hubUp=${hs.hubUp} cover=${hs.cover} live=${hs.live}; saw ${seen.join(', ') || 'nothing'})`); return false; }
     return true; };
   const tab = async key => {
@@ -217,6 +221,7 @@ async function session(b, W, H) {
     if (crashed) fail('the page crashed'); if (ce.length) fail('console errors (' + ce.length + '): ' + [...new Set(ce)].slice(0, 3).join(' | '));
     const miss = [...new Set(bad)].filter(x => !(ALLOW && ALLOW.test(x)) && !/\/favicon\.ico$/.test(x)); if (miss.length) fail('local requests that failed (' + miss.length + '): ' + miss.slice(0, 6).join(' | '));
     if (rf.length) fail('local requests that errored: ' + [...new Set(rf)].slice(0, 4).join(' | '));
+    { const w = Object.entries(warns).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => v + 'x ' + k); if (w.length) R.notes.push('console warnings (info): ' + w.join(' || ')); }
     R.errs = { pageErrors: pe.length, consoleErrors: ce.length, failedLocal: miss.length, requestFailed: rf.length, abortedByNavigation: ignoredAbort, externalBlocked: extN, externalHosts: ext, allowed: [...new Set(bad)].filter(x => !miss.includes(x)) };
     /* memory: judged inside one page lifetime (the fresh start resets the page); the peak over the whole session */
     const gens = {}; R.mem.forEach(m => (gens[m.gen] = gens[m.gen] || []).push(m)); R.growth = [];
@@ -249,6 +254,7 @@ async function session(b, W, H) {
     console.log(`NUM ${R.view} tti_ms=${c.tti != null ? Math.round(c.tti) : ''} cover_ms=${c.cover != null ? Math.round(c.cover) : ''} rig_ms=${c.rig != null ? Math.round(c.rig) : ''} hub_ms=${R.t.hubMs || ''} m1_first_aim_ms=${R.t.m1FirstAimMs || ''} reset_ms=${R.t.reset1Ms || ''} peak_heap_mb=${R.peakMB != null ? R.peakMB : ''} ` + (R.growth || []).map(g => `g${g.gen}_heap_mb=${g.heapMB} g${g.gen}_nodes=${g.nodes} g${g.gen}_lis=${g.lis}`).join(' ') + ` long_max_ms=${c.longMax || ''}`);
   }
   const fails = all.flatMap(R => R.fails.map(f => `[${R.view}] ${f}`));
+  flush();
   try { const out = { when: new Date().toISOString(), ceilings: CEIL, results: all }; const od = process.env.GITHUB_ACTIONS ? path.resolve('result') : path.resolve(__dirname, 'out'); fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(path.join(od, 'acceptance-session.json'), JSON.stringify(out, null, 1)); } catch (e) {}
   try { if (process.env.GITHUB_STEP_SUMMARY) { const L = ['### Full-session acceptance (backlog 74/75)', '', '| size | first interactive | hub | first aim m1 | fresh start | peak heap | heap growth | nodes growth | verdict |', '|---|---|---|---|---|---|---|---|---|'];
     for (const R of all) { const c = R.cold || {}, g = (R.growth || []).slice(-1)[0] || {}, s = x => x == null || x === '' ? '-' : r1(x / 1000) + ' s'; L.push(`| ${R.view} | ${s(c.tti)} | ${s(R.t.hubMs)} | ${s(R.t.m1FirstAimMs)} | ${s(R.t.reset1Ms)} | ${R.peakMB != null ? R.peakMB + ' MB' : '-'} | ${g.heapMB != null ? g.heapMB + ' MB' : '-'} | ${g.nodes != null ? g.nodes : '-'} | ${R.fails.length ? 'FAIL ' + R.fails.length : 'ok'} |`); }
