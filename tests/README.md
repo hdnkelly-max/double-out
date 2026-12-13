@@ -10,6 +10,7 @@ Run one browser test at a time on a 2-core box; two at once can fail with "did n
 | `regress.js` | Real matches on the real characters (fails if the rig isn't loaded): 3 darts a turn, points match score, legal scores, opponent pose, spare darts, card picks, no page errors. Two matches at once on 4+ cores, one at a time otherwise (`REGRESS_PAR=n` overrides) | `node tests/regress.js 2` (~4.5 min on 2 cores) |
 | `regress_assets.js` | Back-to-back Club and Pub matches at 390 px and desktop: board face and on-screen board have colour, every shirt texture drawn, GPU textures/geometries flat, and a pass with character models failing to load. Runs the standalone build (real rig). Add for rendering or loading changes | `node tests/regress_assets.js` · `TOPS_QA_SABOTAGE=1` blanks canvases to prove it fails |
 | `sim-ai.js` | Opponent averages per tier and setting inside the rule 11 bands, The Run climbs stage to stage, 180 rates. Required for throw, AI or tuning changes | `node tests/sim-ai.js 200` · `--report-only` |
+| `smallphone.js` | Backlog 61/62: every main screen at 360x640 with a worst-case iPhone safe area (47 top, 34 bottom): no sideways page scroll, no control or text under the notch or home indicator, no control cut off. `FLAG=0` loads `?smallphone=0` and fails (proves the test); `VIEWS=360x640,375x667,390x844,430x932` and `STILLS=dir` for the full set | `node tests/smallphone.js` (~5 min) |
 
 ## Bug guards (each failed on the broken version, passes on the fix)
 | Script | Bug | Usage |
