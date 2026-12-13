@@ -1,5 +1,5 @@
 <meta charset="utf-8"><base href="../">
-<script>window.TOPS_BUILD="1797174416531";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797177503502";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -16174,7 +16174,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='6.97';
+window.TOPS_VER='6.98';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -32578,7 +32578,7 @@ window.TOPS_TOWN_SCENE={mount};
   if (TOWN_ON) setInterval(() => { try { townBtn(); } catch (e) {} }, 500);
   window.TOPS_TOWNVIEW = { on: TOWN_ON, open, close, isOpen: () => !!T, handle: () => T };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.78)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
 <style>@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Cinzel';src:url(s3/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 /* S4 match screen (Experience wip/s4/match-screen v2, ChatGPT 9.5): one TV score bug at every level, behind the S4 flag.
@@ -39911,7 +39911,7 @@ html.s4in #intro{display:none!important}
   if (typeof UI.wire === 'function') { const _w = UI.wire; UI.wire = function () { const r = _w.apply(this, arguments); fixName(); return r; }; }
   window.TOPS_S4PHONE = { realName, fixName, phone, sub: k => { if (k) SUB = k; return SUB; } };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
+</script>
 <style>/* S4 Big Stage (Experience, behind ?s4=1): the camera pane cut. It sits exactly on the player pane (--lk-* from the game's layout),
    above the pull pad so a skip tap never reaches it, under the score bug, the header and the walk-on. */
 #bsCut{position:fixed;left:var(--lk-px,0);top:var(--lk-py,50%);width:var(--lk-pw,100vw);height:var(--lk-ph,40vh);z-index:31;overflow:hidden;background:#0a0b0e;
@@ -41915,7 +41915,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
 
   window.TOPS_BIGSTAGE = { COST, REC, scoreAt, replayCut, prebake, cut, close, run, intro, winCut, dispose, load, IMG, tint, CUT, WIN, CROWD, CALLER, introCuts, _compose: compose, _draw: draw };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <script>/* TOPS S4 big-score payoff (Engine, 11 Dec; behind ?bsp=1, S4 only). Spec: doc 156 weakness #1.
    What S4 already has (tc/s4max.js): the 180 moment (gold burst, slam, ring, sparks, boom) and the 100+ checkout slam. What it lacked: anything for the
    100 to 179 visits in between, which got only a bigger number. This adds that ladder: a cool edge flash for 100 to 139 and a red edge flash plus a ring for
@@ -45847,4 +45847,107 @@ body.hubtk #rbApp .s4hh-strip .pr small{line-height:1.2}
     setTimeout(tick, 500); }
   root.TOPS_FB = { watchMe, on: () => ON, ms: () => MS, note, done, failed, late, again, stand, watch, sexOf, DEFAULT_ON };
 })(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<style>/* Backlog 25 + 26: the debrief lead and the money captions. Only nodes tc/s4debrief.js creates (.s4d-wh, .s4d-why, .s4d-bk), so with the flag off this changes nothing. Tokens only. Text 12px or more. */
+#s4deb .s4d-hero>.s4d-wh{position:relative;margin:54px 0 0;padding:0 22px;font:600 16px/1.3 var(--tk-font-body,Inter,system-ui,sans-serif);color:var(--tk-text,#F1ECE2);text-align:center;overflow-wrap:anywhere}
+#s4deb .s4d-hero>.s4d-wh+svg{margin-top:8px}
+#s4deb .s4d-hero>.s4d-wh+.s4d-in{margin-top:4px;color:var(--tk-sub,#B9B4AA);font-weight:500}
+#s4deb .s4d-pz .s4d-why,#s4deb .s4d-pz .s4d-bk{display:block;font:600 13px/1.25 var(--tk-font-label,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+#s4deb .s4d-pz .s4d-why{color:var(--tk-text,#F1ECE2);margin-top:2px}
+#s4deb .s4d-pz .s4d-bk{color:var(--tk-sub,#B9B4AA);margin-top:4px}
+@media (max-height:700px){#s4deb .s4d-hero>.s4d-wh{margin-top:46px;font-size:13px;line-height:1.25}#s4deb .s4d-hero>.s4d-wh+svg{max-height:250px}}
+</style>
+<script>/* S4 DEBRIEF LEADS WITH WHAT HAPPENED + MONEY WITH A PURPOSE (backlog 25 and 26). DEFAULT ON, kill switch ?debrief=0 (remembered for the tab; ?debrief=1 turns it back on).
+   Off = src: this file installs nothing (no observer, no node, no timer).
+   Presentation only. It reads S.p[0], S.p[1], S.earned, S.s3res and career().bank/debt that the game already holds, and writes two small nodes into #s4deb.
+   It never writes save, auth, throw, scoring or any career value.
+   25  One plain sentence under the score: the thing that decided the match (a decider, the averages, the doubles, a 180, a high out). Facts from the match record only.
+       The existing "N of your M darts at DX hit the double" insight stays below it, so the doubles fact is not repeated when that insight shows.
+   26  The big figure now says what it is and where it went: "Prize money, added to your bank" / "Appearance money, added to your bank" / "Prize money, paid when the event ends".
+       One more line says where the money sits now: "Bank now $X" (and "$D debt left" when there is debt). Nothing is shown when there is nothing true to say.
+   Sits beside tc/s4hubsettle.js (night settlement block on the rb result screen) and tc/s4pace.js (net-of-entry line): this file only touches #s4deb, adds no overlay or notice,
+   and puts its bank line behind the prize count-up (s4cash) so the two never overlap. */
+(function (root) {
+  'use strict';
+  const DEFAULT_ON = true;   // <<< the one line a release flips. ?debrief=1 / ?debrief=0 in the page still override it for a test
+  const readFlag = () => { try { const q = new URLSearchParams(root.location.search).get('debrief'); if (q === '1' || q === '0') { try { root.sessionStorage.setItem('tops_debrief', q); } catch (e) {} return q === '1'; }
+    const s = root.sessionStorage && root.sessionStorage.getItem('tops_debrief'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return DEFAULT_ON; };
+  const money = n => '$' + Math.round(Math.abs(+n || 0)).toLocaleString('en-NZ');
+  const avgOf = p => p && p.darts > 0 && isFinite(p.pts) ? Math.round(p.pts / p.darts * 3 * 10) / 10 : null;
+  const nice = n => { n = String(n == null ? '' : n).trim(); return n.length >= 3 && n === n.toUpperCase() && /^[A-Z']+$/.test(n) && /[AEIOUY]/.test(n) ? n.charAt(0) + n.slice(1).toLowerCase() : n; };   /* DAVID to David; MVG, JW and names with spaces stay as they are */
+
+  /* ---------- pure: the lead sentence. o = { won, a, b (legs), name, avgA, avgB, coAtt, coHit, t180, hf, ins (the doubles insight is showing) }. Returns a string or null. ---------- */
+  function lead(o) {
+    if (!o || !isFinite(o.a) || !isFinite(o.b) || o.a === o.b) return null;
+    const n = nice(o.name) || 'your opponent', won = !!o.won, a = o.a | 0, b = o.b | 0;
+    if (won !== (a > b)) return null;   /* the screen's own win flag and the legs disagree: say nothing rather than contradict it */
+    const f1 = x => (Math.round(x * 10) / 10).toFixed(1), hasAvg = o.avgA != null && o.avgB != null && isFinite(o.avgA) && isFinite(o.avgB);
+    const gap = hasAvg ? (won ? o.avgA - o.avgB : o.avgB - o.avgA) : 0, att = o.coAtt | 0, hit = Math.min(o.coHit | 0, att), pct = att ? hit / att : 0;
+    if (won) {
+      if (a - b === 1 && b >= 1) return `You won it in a decider against ${n}.`;
+      if (hasAvg && gap >= 3) return `You out-scored ${n} ${f1(o.avgA)} to ${f1(o.avgB)} on average.`;
+      if (!o.ins && att >= 3 && pct >= .4) return `Your doubles won it: ${hit} from ${att} darts at a double.`;
+      if ((o.t180 | 0) > 0) return o.t180 === 1 ? 'You hit a 180 on the way.' : `You hit ${o.t180} 180s on the way.`;
+      if ((o.hf | 0) >= 100) return `A ${o.hf} finish closed it out.`;
+      return b === 0 ? `You took every leg against ${n}.` : `You beat ${n}.`;
+    }
+    if (b - a === 1 && a >= 1) return `You lost it in a decider against ${n}.`;
+    if (hasAvg && gap >= 3) return `${n} averaged ${f1(o.avgB)} to your ${f1(o.avgA)}.`;
+    if (!o.ins && att >= 4 && pct < .25) return `You hit ${hit} from ${att} darts at a double.`;
+    if (a === 0) return `${n} took every leg.`;
+    if (hasAvg) return `The averages were close: you ${f1(o.avgA)}, ${n} ${f1(o.avgB)}.`;
+    return `${n} took it.`;
+  }
+
+  /* ---------- pure: the money captions. o = { earned, won, circuit (a Circuit match), done (event over), bank, debt } ---------- */
+  function captions(o) {
+    o = o || {}; const earned = Math.round(+o.earned || 0), out = { why: '', bank: '' };
+    /* "Prize money" only where the figure is the prize: a finished Circuit event (S.earned = the event prize). Any other match's figure can include appearance and sponsor pay, so it is "Match earnings". */
+    if (o.circuit && o.done === false && earned <= 0) out.why = 'Prize money, paid when the event ends';
+    else if (earned > 0) out.why = (o.circuit && o.done === true ? 'Prize money' : 'Match earnings') + ', added to your bank';
+    if (o.bank != null && isFinite(o.bank)) out.bank = 'Bank now ' + money(o.bank) + ((+o.debt || 0) > 0 ? ' · ' + money(o.debt) + ' debt left' : '');   /* debt is career().debt read after repayment, so it is what is still owed */
+    return out;
+  }
+
+  const API = { DEFAULT_ON, lead, captions, avgOf, nice, on: () => readFlag() };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  root.TOPS_S4DEBRIEF = API;
+  if (typeof document === 'undefined' || !readFlag()) return;
+
+  /* ---------- browser: paint into #s4deb. Every callback is wrapped: a failure here costs this module's lines, never the debrief or the Next match button.
+     Our nodes go inside #s4deb, and the observer watches only direct children of body for #s4deb being added, so painting can never trigger itself; d.dataset.s4dbf paints a debrief once. ---------- */
+  const gS = () => { try { return typeof S !== 'undefined' ? S : null; } catch (e) { return null; } };   /* the game's globals, read only */
+  const gC = () => { try { return typeof career === 'function' ? career() : null; } catch (e) { return null; } };
+  const live = el => !!(el && el.isConnected);
+  const safe = fn => function () { try { return fn.apply(this, arguments); } catch (e) {} };
+  function paint(d) {
+    if (!live(d) || d.dataset.s4dbf) return; d.dataset.s4dbf = '1';
+    const s = gS(); if (!s || s.practice || !s.p || !s.p[0] || !s.p[1]) return;
+    const p0 = s.p[0], p1 = s.p[1], won = p0.legs > p1.legs, hero = d.querySelector('.s4d-hero');
+    try {
+      if (hero && !hero.querySelector('.s4d-wh')) {
+        const t = lead({ won, a: p0.legs, b: p1.legs, name: p1.disp || p1.name, avgA: avgOf(p0), avgB: avgOf(p1), coAtt: p0.coAtt, coHit: p0.coHit, t180: p0.t180, hf: won ? p0.hf : 0, ins: !!hero.querySelector('.s4d-in') });
+        if (t) { const el = document.createElement('p'); el.className = 's4d-wh'; el.textContent = t; const big = hero.querySelector('.s4d-big'); if (big && big.nextSibling) hero.insertBefore(el, big.nextSibling); else hero.appendChild(el); }
+      }
+    } catch (e) {}
+    const pz = d.querySelector('.s4d-pz'); if (!pz) return;
+    try {
+      const r = s.s3res, circuit = !!(s.s3 && r), cap = captions({ earned: s.earned, won, circuit, done: circuit ? !!r.done : true });
+      if (cap.why && !pz.querySelector('.s4d-why')) { const el = document.createElement('em'); el.className = 's4d-why'; el.textContent = cap.why; const b = pz.querySelector('b'); if (b && b.nextSibling) pz.insertBefore(el, b.nextSibling); else pz.appendChild(el); }
+    } catch (e) {}
+    /* the bank line always shows the game's current bank: read after the count-up, again 1.5 s later and when a retainer is paid; a detached screen is left alone */
+    const bankLine = safe(() => { if (!live(pz)) return; const c2 = gC(); if (!c2 || !isFinite(c2.bank)) return;
+      const txt = captions({ bank: c2.bank, debt: c2.debt }).bank; let el = pz.querySelector('.s4d-bk'); if (!el) { el = document.createElement('em'); el.className = 's4d-bk'; pz.appendChild(el); } if (el.textContent !== txt) el.textContent = txt; });
+    const settle = () => { bankLine(); setTimeout(safe(bankLine), 1500); };
+    const CA = root.TOPS_S4CASH; let act = false; try { act = !!(CA && CA.active && CA.active()); } catch (e) {}
+    if (act) { let done = false; const go = safe(() => { if (done) return; done = true; root.removeEventListener('s4cash:done', go); settle(); }); root.addEventListener('s4cash:done', go); setTimeout(go, 4500); }
+    else settle();
+    const ret = safe(() => { root.removeEventListener('tops-retainer-paid', ret); setTimeout(safe(bankLine), 300); }); root.addEventListener('tops-retainer-paid', ret);
+  }
+  const start = safe(() => {
+    new MutationObserver(safe(ms => { for (const m of ms) m.addedNodes.forEach(safe(n => { if (n.nodeType === 1 && n.id === 's4deb') setTimeout(safe(() => paint(n)), 0); })); })).observe(document.body, { childList: true });
+    const cur = document.getElementById('s4deb'); if (cur) setTimeout(safe(() => paint(cur)), 0);
+  });
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})(typeof window !== 'undefined' ? window : this);
 </script>
