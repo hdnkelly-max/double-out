@@ -40,11 +40,12 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   { const { ctx, p } = await boot('?s4=1');
     await p.evaluate(() => { window.__cel = []; TOPS_S4MAX.onCelebrate = d => __cel.push(d.kind + (d.mine ? ':me' : '')); addEventListener('tops:s4celebrate', e => __cel.push('ev:' + e.detail.kind)); addEventListener('tops:180', e => __cel.push('180ev')); const lr = V.lookReact; V.lookReact = ms => { __cel.push('punch:' + ms); return lr && lr.call(V, ms); }; document.querySelectorAll('.ach-t').forEach(e => e.remove()); });
     // your first ever 180 through the game's own hook
-    out.first = await p.evaluate(() => { achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); const m = document.querySelector('.s4max'); return { el: !!m, big: !!(m && m.classList.contains('mx-big')) }; });
+    out.first = await p.evaluate(() => { window.__s4maxHold = 1;/* r5: hold the moment from the first frame; on a loaded runner its own 2.4 s timer could run out before at() paused it (CI shard 11: g was null) */ achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); const m = document.querySelector('.s4max'); return { el: !!m, big: !!(m && m.classList.contains('mx-big')) }; });
     if (!out.first.el || !out.first.big) fail.push('first 180 did not play the full moment ' + JSON.stringify(out.first));
     out.during = await p.evaluate(() => ({ toasts: document.querySelectorAll('.ach-t').length, hr: [...document.querySelectorAll('.mx-hide')].length }));
     if (out.during.toasts) fail.push('an achievement toast shows during the 180'); if (!out.during.hr) fail.push('HR chip not hidden during the 180');
     let g = out.me = await at(p, 220); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
+    if (!g) throw new Error('180 moment gone before it could be measured (runner too slow even with the hold)');
     if (!g || !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg) || g.bgi !== 'none') fail.push('180 overlay has a painted background ' + JSON.stringify(g && [g.bg, g.bgi]));
     clear('your 180', g, ['nm', 'lab']); if (g.hr == null || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
     if (g.callout !== 'hidden') fail.push('the game\'s 180 callout still shows');
@@ -66,7 +67,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     out.co = await p.evaluate(() => { S.p[0].legs = 0; S.bestOf = 3; achVisit(0, { tot: 121, bust: false, won: true, labels: ['T20', 'T11', 'D14'] }, 121); const m = document.querySelector('.s4max.s4co'); return { el: !!m, txt: m && m.textContent }; });
     if (!out.co.el || !/CHECKOUT\s*121\s*T20\s*T11\s*D14/.test(out.co.txt)) fail.push('checkout ' + JSON.stringify(out.co));
     g = out.coG = await at(p, 900); if (SH) await p.screenshot({ path: SH + '_checkout.png' }); clear('checkout', g, ['nm', 'lab', 'ch']); await rel(p);
-    out.mw = await p.evaluate(() => { S.p[0].legs = 1; S.bestOf = 3; achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
+    out.mw = await p.evaluate(() => { S.p[0].legs = 2; S.bestOf = 3;/* payoff-r1: achVisit runs after the winning leg is counted, so the match-winning leg is legs 2 of 3 */ achVisit(0, { tot: 100, bust: false, won: true, labels: ['T20', 'D20'] }, 100); return !!document.querySelector('.s4co'); });
     if (out.mw) fail.push('a match-winning checkout played over Big Stage');
     // #10 '9-darter on': two 180s from 501 (the second is back-to-back, so its own moment plays first), then the moment, then the pill
     out.nine = await p.evaluate(() => { document.querySelectorAll('.ach-t').forEach(e => e.remove()); const me = S.p[0]; S.start = 501; me.score = 141; me.legDarts = 6; S.ach = S.ach || {}; S.ach.last180 = true; achVisit(0, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 321); return { first: (document.querySelector('.s4max') || {}).className }; });
