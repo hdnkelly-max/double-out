@@ -145,13 +145,23 @@ const quiet = async () => { if (process.env.CI) return; for (let i = 0; i < 30; 
         const mk = (legs, nm) => ({ name: nm, disp: nm, legs, pts: 1500, darts: 90, coAtt: 4, coHit: 2, hf: 60, t180: 0, bestVisit: 100, look: save.look });
         const rnd = async () => { S = { practice: false, won: true, p: [mk(2, 'Hayden'), mk(0, 'Pete')], earned: 0, s3: { id: 'kauri_cup', round: career().circuit.live.rounds[career().circuit.live.round] } }; careerAfterMatch(); await new Promise(r => setTimeout(r, 150)); };
         let n = 0; while (career().circuit.live && n++ < 8) await rnd();
+        career().bank += 13;   /* an unrelated bank movement after the last result call (a shop buy refund, another listener): must land in Other change, never in Sponsor */
         const k = career().circuit, h = k.history[k.history.length - 1]; return { before, bank: career().bank, done: !k.live, prize: h && h.prize, cost: h && h.cost, earned: save.sp && save.sp.c ? save.sp.c.earned : -1, matches: save.sp && save.sp.c ? save.sp.c.m : -1 }; } catch (e) { return { err: String(e && e.stack || e) }; } });
       await showResult(p); m = await block(p); out.D5 = { r, m }; const sp5 = m && m.rows.find(x => x.k === 'sponsor');
       ok(r.done && r.earned > 0 && m && sp5 && sp5.amt === r.earned && m.before === r.before && m.change === r.bank - r.before && m.rows.reduce((s, x) => s + x.amt, 0) === m.change, tag + 'D5 the Sponsor line ' + (sp5 && sp5.amt) + ' must equal the real contract earned ' + r.earned + ' ' + JSON.stringify({ r, m }));
-      ok(m && m.rows.filter(x => x.k === 'other').every(x => x.amt >= 0), tag + 'D5 any Other change is shown by name, never negative here ' + JSON.stringify(m && m.rows)); await shot(p, 'on-result-sponsor-390x844');
+      const ot5 = m && m.rows.find(x => x.k === 'other'); ok(ot5 && ot5.amt === 13, tag + 'D5 the unrelated +13 is Other change, not Sponsor ' + JSON.stringify(m && m.rows)); await shot(p, 'on-result-sponsor-390x844');
       await p.evaluate(() => { save.sp = null; });
       // an event still running (round one won): nothing is settled yet
       await fresh(); await p.waitForTimeout(800); r = await night(p, { id: 'kauri_cup', bank: 500, win: true, rounds: 1 }); await showResult(p); m = await block(p); out.D4 = { r, m }; ok(!r.done && !m, tag + 'D4 a night still running has no money block ' + JSON.stringify({ done: r.done, m: !!m }));
+      // H: stale last-night data. Same event and same week twice in a row, a new career, and an account switch with the previous night still held.
+      await fresh(); await p.waitForTimeout(800); const hA = await night(p, { win: true }); const curA = await p.evaluate(() => { const L = TOPS_HUBSETTLE.current(); return L && { prize: L.prize, bank: L.bank, n: TOPS_HUBSETTLE.raw.n }; });
+      ok(hA.done && curA && curA.bank === hA.bank, tag + 'H night A is read ' + JSON.stringify({ hA, curA }));
+      await p.evaluate(() => { newCareer(); persist(); });   // a new career: same event, same week next, but the old night is held
+      const stale = await p.evaluate(() => ({ cur: TOPS_HUBSETTLE.current(), held: !!TOPS_HUBSETTLE.raw.last })); ok(stale.cur === null, tag + 'H a new career never renders the old night ' + JSON.stringify(stale));
+      const hB = await night(p, { win: false }); const curB = await p.evaluate(() => { const L = TOPS_HUBSETTLE.current(); return L && { prize: L.prize, bank: L.bank }; });
+      ok(hB.done && curB && curB.bank === hB.bank && curB.prize === hB.hist.prize && hB.hist.prize !== hA.hist.prize, tag + 'H night B (same event, same week) shows night B ' + JSON.stringify({ hA: hA.hist, hB: hB.hist, curB }));
+      const sw = await p.evaluate(() => { TOPS_HUBSETTLE.owner = () => 'u:someone-else/career'; const a = TOPS_HUBSETTLE.current(), cleared = TOPS_HUBSETTLE.raw.last === null || a === null; TOPS_HUBSETTLE.owner = undefined; return { a, cleared, after: TOPS_HUBSETTLE.current(), held: !!TOPS_HUBSETTLE.raw.last }; });
+      ok(sw.a === null && sw.after === null && !sw.held, tag + 'H an account switch drops the held night and it does not come back ' + JSON.stringify(sw));
       // F: the prize count-up is interrupted. The count-up never finishes here (s4cash:done is never sent), so only the 4.5 s fallback can release the block.
       const hs = () => p.evaluate(() => { const s = document.querySelector('.hs-set'); return s ? { wait: s.classList.contains('hs-wait'), vis: getComputedStyle(s).visibility } : null; });
       const go = () => p.evaluate(() => { const g = document.getElementById('rbRGo'); if (!g) return null; const r = g.getBoundingClientRect(); return { w: r.width, h: r.height, dis: !!g.disabled }; });

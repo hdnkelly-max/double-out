@@ -58,20 +58,27 @@
   const store = () => (API.localStorage || root.localStorage);
   const ownerNow = () => { try { if (typeof NET !== 'undefined' && NET && NET.user && NET.user.id) return 'u:' + NET.user.id + '/' + slotNow(); } catch (e) {} return 'guest/' + slotNow(); };
   const slotNow = () => { try { return (typeof save !== 'undefined' && save && save.slot) || 'career'; } catch (e) { return 'career'; } };
-  const bkey = (c, lv) => (API.owner ? API.owner() : ownerNow()) + '|' + lv.id + '|' + (c.week | 0);
+  const ownerKey = () => (API.owner ? API.owner() : ownerNow());
+  const bkey = (c, lv) => ownerKey() + '|' + lv.id + '|' + (c.week | 0);
   const rdAll = () => { try { const o = JSON.parse(store().getItem(NIGHT) || 'null'); return o && o.v === 2 && o.b && typeof o.b === 'object' ? o : { v: 2, b: {} }; } catch (e) { return { v: 2, b: {} }; } };
   const wrAll = o => { try { const now = Date.now(); let ks = Object.keys(o.b).filter(k => !(o.b[k] && now - o.b[k].t < MAXAGE)); ks.forEach(k => delete o.b[k]);
       ks = Object.keys(o.b).sort((x, y) => o.b[y].t - o.b[x].t); ks.slice(MAXB).forEach(k => delete o.b[k]); store().setItem(NIGHT, JSON.stringify(o)); } catch (e) {} };
   const bookGet = k => { try { return rdAll().b[k] || null; } catch (e) { return null; } };
   const bookSet = (k, rec) => { try { const o = rdAll(); o.b[k] = Object.assign({ t: Date.now(), bank0: null, sp: 0 }, rec); wrAll(o); } catch (e) {} };
-  const bookAddSp = (k, d) => { try { const o = rdAll(), r = o.b[k]; if (!r) return; r.sp = (r.sp | 0) + (d | 0); wrAll(o); } catch (e) {} };
   const bookDrop = k => { try { const o = rdAll(); if (o.b[k]) { delete o.b[k]; wrAll(o); } } catch (e) {} };
   const nightGet = k => { const r = bookGet(k); return r ? r.sp | 0 : 0; };
 
   /* ---------- raw: the figures only the result call can see (bank and debt before and after it), kept in memory for the screen ---------- */
   const RAW = { last: null, n: 0 };
   const fault = w => { try { if (API._fault) API._fault(w); } catch (e) { throw e; } };   /* test seam: lets a test make the capture step throw */
-  const spSigned = () => { try { return typeof save !== 'undefined' && !!(save && save.sp && save.sp.id); } catch (e) { return false; } };   /* sponsor pay can only exist while a sponsor is signed */
+  /* Sponsor pay is read from the sponsor module's own record (the contract's `earned` total, and its history entry if the contract ended), never from bank movement: a shop buy,
+     another listener or any other cash cannot be mistaken for it. A snapshot is taken at booking, at the result call, and again when the screen is drawn. */
+  const takeSp = () => { try { if (typeof save === 'undefined' || !save || !save.sp || !save.sp.id) return null; const sp = save.sp, c = sp.c;
+      return { sid: sp.id, f: c ? [c.id, c.lv, c.cap, c.boost, c.small ? 1 : 0].join('|') : '', e: c ? c.earned | 0 : 0, h: Array.isArray(sp.hist) ? sp.hist.length : 0 }; } catch (e) { return null; } };
+  const spDelta = (a, b) => { try { if (!b) return 0; if (!a) return Math.max(0, b.e | 0);   /* no sponsor when the night was booked: whatever the new contract has earned since it was signed */
+      if (a.f === b.f) return Math.max(0, (b.e | 0) - (a.e | 0));
+      if (b.h > a.h) { const x = save.sp.hist[a.h]; return x && x.id === a.sid ? Math.max(0, (x.earned | 0) - (a.e | 0)) + (b.h === a.h + 1 ? b.e | 0 : 0) : 0; }   /* the contract ended or was replaced meanwhile: its history entry holds its final total */
+      return 0; } catch (e) { return 0; } };
   /* Both wrappers call the engine function exactly once, outside every try, with the same this and arguments, and return its value untouched; an exception from it
      passes straight through. Everything of ours runs before or after in its own try/catch and can only lose the note. */
   function wrap(E) {
@@ -79,17 +86,17 @@
     E.__hs = true;
     const orig = E.result, ob = typeof E.book === 'function' ? E.book : null;
     const w = function (c, won) {
-      let pre = null; try { fault('capture'); const lv = c && c.live; if (c && lv) { const key = bkey(c, lv), nb = bookGet(key); pre = { key, bank: c.bank | 0, debt: c.debt | 0, recovery: !!lv.recovery, bank0: nb ? nb.bank0 : null, prior: nb ? nb.sp | 0 : 0 }; } } catch (e) { pre = null; }
+      let pre = null; try { fault('capture'); const lv = c && c.live; if (c && lv) { const key = bkey(c, lv), nb = bookGet(key); pre = { key, bank: c.bank | 0, debt: c.debt | 0, recovery: !!lv.recovery, bank0: nb ? nb.bank0 : null, sp0: nb && nb.sp0 ? nb.sp0 : null, sp: takeSp(), owner: ownerKey(), cref: c }; } } catch (e) { pre = null; }
       const r = orig.apply(this, arguments);
       try { fault('after'); if (pre && r) { const h = c.history || [], rec = r.done ? h[h.length - 1] : null;
-          if (r.done && rec) { RAW.n++; RAW.last = { n: RAW.n, key: pre.key, id: rec.id, week: rec.week, bankPre: pre.bank, debtPre: pre.debt, debtPost: c.debt | 0, bankPost: c.bank | 0, recovery: pre.recovery, bank0: pre.bank0, prior: pre.prior, up: !!r.up, grant: r.up ? r.up.grant | 0 : 0, rec: Object.assign({}, rec) }; bookDrop(pre.key); }
-          else if (!r.done) { const post = c.bank | 0, key = pre.key; setTimeout(() => { try { const k = root.career && career(); const d = k && spSigned() ? (k.bank | 0) - post : 0; if (d > 0) bookAddSp(key, d); } catch (e) {} }, 0); } } } catch (e) {}
+          if (r.done && rec) { RAW.n++; RAW.last = { n: RAW.n, key: pre.key, id: rec.id, week: rec.week, bankPre: pre.bank, debtPre: pre.debt, debtPost: c.debt | 0, bankPost: c.bank | 0, recovery: pre.recovery, bank0: pre.bank0, owner: pre.owner, cref: pre.cref, hn: h.length, spAt: pre.sp, prior: spDelta(pre.sp0 || pre.sp, pre.sp), up: !!r.up, grant: r.up ? r.up.grant | 0 : 0, rec: Object.assign({}, rec) }; bookDrop(pre.key); }
+          } } catch (e) {}
       return r; };
     Object.keys(orig).forEach(k => { try { w[k] = orig[k]; } catch (e) {} }); w._hs = 1; E.result = w;
     if (ob) { const wb = function (c, id) {
         let b0 = null; try { fault('book'); b0 = c ? c.bank | 0 : null; } catch (e) { b0 = null; }
         const r = ob.apply(this, arguments);
-        try { if (r && r.ok && b0 != null && c && c.live) bookSet(bkey(c, c.live), { bank0: b0, sp: 0 }); } catch (e) {}
+        try { if (r && r.ok && b0 != null && c && c.live) { bookSet(bkey(c, c.live), { bank0: b0, sp0: takeSp() }); RAW.last = null; } } catch (e) {}
         return r; };
       Object.keys(ob).forEach(k => { try { wb[k] = ob[k]; } catch (e) {} }); wb._hs = 1; E.book = wb; }
     return true; }
@@ -124,12 +131,14 @@
 
   let SHOWN = '', HOLD = null;
   const bankNow = () => { try { return career().bank | 0; } catch (e) { return 0; } };
-  const raw = () => { const R = RAW.last; if (!R) return null; try { const c = career().circuit, h = c && c.history && c.history[c.history.length - 1]; return h && h.id === R.id && h.week === R.week ? R : null; } catch (e) { return null; } };
+  /* the last finished night is only trusted while it is still THE night on screen: same save owner and slot, same circuit object, same history row (id, week, position) */
+  const raw = () => { const R = RAW.last; if (!R) return null; try { const c = career().circuit, h = c && c.history && c.history[c.history.length - 1];
+      if (R.owner !== ownerKey() || R.cref !== c || !h || h.id !== R.id || h.week !== R.week || c.history.length !== R.hn || c.live) { if (R.owner !== ownerKey() || R.cref !== c) RAW.last = null; return null; } return R; } catch (e) { return null; } };
   function currentLedger() {
     const R = raw(); if (!R) return null;
     let s3res = null; try { s3res = typeof S !== 'undefined' && S ? S.s3res : null; } catch (e) {} if (!s3res || !s3res.done) return null;
-    const now = bankNow(), spThis = spSigned() ? Math.max(0, now - R.bankPost) : 0;   /* what moved the bank after the result call and before this screen: the sponsor module's pay for this match */
-    return ledger({ rec: R.rec, bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bank0: R.bank0, grant: R.grant, bankNow: now, sponsor: spThis + 0, sponsorPrior: R.prior, up: R.up });
+    const now = bankNow(), spThis = spDelta(R.spAt, takeSp());   /* this match's sponsor pay, from the sponsor module's own earned total; any other bank movement since the result call stays in Other change */
+    return ledger({ rec: R.rec, bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bank0: R.bank0, grant: R.grant, bankNow: now, sponsor: spThis, sponsorPrior: R.prior, up: R.up });
   }
   function paintResult() {
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.classList.contains('rb-resmode')) return;
@@ -184,7 +193,7 @@
     let q = 0; const go = () => { if (q) return; q = setTimeout(() => { q = 0; try { paintHub(); paintResult(); } catch (e) {} }, 60); };
     new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
   function install(E, force) { ON = force == null ? readFlag() : !!force; if (!ON) return false; return wrap(E); }
-  const API = { DEFAULT_ON, loaded: true, ledger, install, wrap, raw: RAW, nightGet, bookGet, bookSet, bookAddSp, ownerNow, MAXB, MAXAGE, on: () => ON, current: currentLedger };
+  const API = { DEFAULT_ON, loaded: true, ledger, install, wrap, raw: RAW, nightGet, bookGet, bookSet, takeSp, spDelta, ownerNow, MAXB, MAXAGE, on: () => ON, current: currentLedger };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (root.TOPS_HUBSETTLE && root.TOPS_HUBSETTLE.loaded) return;   /* loaded twice (repeated init): the first copy stays in charge */
   if (!readFlag()) { root.TOPS_HUBSETTLE = { on: false }; return; }

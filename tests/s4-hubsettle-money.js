@@ -111,5 +111,23 @@ for (const mode of ['capture', 'after', 'book']) { const { E, H } = fresh(); H.i
   ok(H.raw.last.bank0 === 300, 'guest result uses the guest note, not the account one: ' + H.raw.last.bank0); ok(!H.bookGet(k1) && !!H.bookGet(k2), 'finishing a booking drops only its own note');
   for (let i = 0; i < 20; i++) H.bookSet('guest/career|x' + i + '|' + i, { bank0: i }); const all = JSON.parse(H.localStorage.getItem('tops_hs_night')); ok(Object.keys(all.b).length <= H.MAXB, 'notes are capped at ' + H.MAXB + ': ' + Object.keys(all.b).length);
   const mem = JSON.parse(H.localStorage.getItem('tops_hs_night')); const kk = Object.keys(mem.b)[0]; mem.b[kk].t = Date.now() - H.MAXAGE - 1000; H.localStorage.setItem('tops_hs_night', JSON.stringify(mem)); H.bookSet('guest/career|y|1', { bank0: 1 }); ok(!JSON.parse(H.localStorage.getItem('tops_hs_night')).b[kk], 'an old note is pruned'); }
+
+// ---------- r3: sponsor pay comes from the sponsor module's own record; the booking clears the last night ----------
+{ const { H } = fresh(); const sv = global.save;
+  const mk = (e, f) => ({ id: 'goldenfry', lv: 0, cap: 100, boost: 1, small: false, earned: e, ...(f || {}) });
+  global.save = { sp: { id: 'goldenfry', c: mk(10), hist: [] } }; const a = H.takeSp();
+  global.save.sp.c.earned = 30; const b = H.takeSp(); ok(H.spDelta(a, b) === 20, 'sponsor pay is the contract earned delta: ' + H.spDelta(a, b));
+  ok(H.spDelta(a, a) === 0, 'no pay, no sponsor line (a bank movement alone is never sponsor pay)');
+  global.save.sp.c = mk(0, { cap: 200 }); global.save.sp.hist = [{ id: 'goldenfry', earned: 45 }]; const c2 = H.takeSp(); ok(H.spDelta(a, c2) === 35, 'contract ended meanwhile: the history entry total counts, ' + H.spDelta(a, c2));
+  ok(H.spDelta(null, b) === 30, 'signed after booking: what the new contract has earned'); ok(H.spDelta(a, null) === 0, 'sponsor gone: nothing counted');
+  global.save = { sp: null }; ok(H.takeSp() === null && H.spDelta(null, null) === 0, 'no sponsor: nothing');
+  /* an unrelated bank movement after the result call lands in Other, with the sponsor line unchanged */
+  const base = { rec: { cost: 5, prize: 35, fin: 'W', level: 0 }, bankPre: 55, debtPre: 0, debtPost: 0, bank0: 60, sponsorPrior: 0 };
+  let L = H.ledger(Object.assign({}, base, { bankNow: 90 + 13, sponsor: 0 })); ok(!L.rows.some(r => r.k === 'sponsor') && L.rows.find(r => r.k === 'other').amt === 13, 'a +13 bank movement with no sponsor pay is Other change: ' + JSON.stringify(L.rows));
+  L = H.ledger(Object.assign({}, base, { bankNow: 90 + 20 + 13, sponsor: 20 })); ok(L.rows.find(r => r.k === 'sponsor').amt === 20 && L.rows.find(r => r.k === 'other').amt === 13 && L.sum === L.change, 'sponsor 20 stays 20 and the extra 13 is Other: ' + JSON.stringify(L.rows));
+  global.save = sv; if (sv === undefined) delete global.save; }
+{ const { E, H } = fresh(); H.install(E, true); const c = E.newCareer({ bank: 300 }); c.week = 1; const ev = E.calendar(c).find(x => x.canAfford && !x.invite);
+  E.book(c, ev.id); for (let g = 0; g < 40 && c.live; g++) E.result(c, true); ok(!!H.raw.last, 'a finished night is held');
+  const c2 = E.newCareer({ bank: 300 }); c2.week = 1; E.book(c2, ev.id); ok(H.raw.last === null, 'booking clears the last night, so a same-event same-week night can never show the old one'); }
 console.log('nights', nights, 'debt', withDebt, 'retainer', withRet, 'promotion', withUp, 'recovery', withRec, 'pace', withPace, 'funded', withFunded);
 if (f.length) { console.log('s4-hubsettle-money FAIL\n' + f.join('\n')); process.exit(1); } console.log('s4-hubsettle-money PASS'); process.exit(0);
