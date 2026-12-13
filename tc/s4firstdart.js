@@ -194,21 +194,23 @@
     } catch (e) {}
   }
   let iv = 0; const watch = () => { if (!iv && lsGet(NK) === '1') iv = setInterval(tick, 700); }; watch();   // on load for a returning page (a reset or reload after match one), and from the skip itself
-  // ---------- the hub's late re-render must not land under a finger ----------
-  // Root cause of a lost first Play tonight tap (CI diagnostic, 360x640: the click hit the scene, the Play button node had been replaced, no s4hh_book event):
-  // TOPS_RB.render() rebuilds #rbMain.innerHTML, and tc/s4homeslots.js asks for one more render when the house kit (house_slots.json) or the home's slot
-  // manifest finishes loading, a beat after the hub first shows. Without the creator the player can now be pressing Play tonight right then; the render
-  // swaps the button between touchstart and touchend and the click goes nowhere. tc/s4homeslots.js now calls TOPS_RENDER_LATE (when this module defines it)
-  // in place of TOPS_RB.render() for those two post-load renders; it renders at once when no pointer is down, and otherwise once the pointer has been up for 350 ms.
-  let ptrDown = false, ptrUp = -1e9, lateT = 0;
+  // ---------- the hub's portrait redraws must not land under a finger ----------
+  // Root cause of a lost first Play tonight tap (CI diagnostics, 360x640: the click hit the scene, the Play button node had been replaced, no s4hh_book event;
+  // then every #rbMain rebuild logged with its caller). On a cold hub the avatar-portrait queue (game4.js v3ShotPump, one portrait per 350 ms) fires 'tops-avatars'
+  // after each one, and the game's listener (game4.js: document 'tops-avatars') calls showHub() to redraw: that rebuilds #rbMain.innerHTML, replacing every node,
+  // Play tonight included. Seven rebuilds in the hub's first 3.5 s in CI. A finger that goes down on the old button comes up on a new one and the click goes
+  // nowhere. Stock exposure for any cold player; the creator used to hide it (the hub came seconds after the tap). Fix, in this module only: while a pointer is
+  // down (or for 350 ms after it lifts) a 'tops-avatars' event is held back, and delivered once, as a fresh event, when the pointer is clear (or after 6 s).
+  // The redraw still happens, just not between touchstart and touchend. ?firstdart=0: this module does nothing and the game behaves as before.
+  let ptrDown = false, ptrUp = -1e9, avT = 0;
   const ptrBusy = () => ptrDown || performance.now() - ptrUp < 350;
   document.addEventListener('pointerdown', () => { ptrDown = true; }, true);
   ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { ptrDown = false; ptrUp = performance.now(); }, true));
-  window.TOPS_RENDER_LATE_DIAGOFF = () => {
-    const go = () => { try { TOPS_RB.render(); } catch (e) {} };
-    if (!ptrBusy()) { go(); return; }
-    if (lateT) return;   // one render after the pointer is done, however many loads finish meanwhile
-    let n = 0; lateT = setInterval(() => { if (++n > 60 || !ptrBusy()) { clearInterval(lateT); lateT = 0; ptrDown = false; go(); } }, 100);   // gives up after 6 s (a lost pointerup)
-  };
+  document.addEventListener('tops-avatars', ev => {
+    if (!ptrBusy()) return;
+    ev.stopImmediatePropagation();   // the game's own listener (registered earlier, bubble phase) never sees this one
+    if (avT) return; let n = 0;
+    avT = setInterval(() => { if (++n > 60 || !ptrBusy()) { clearInterval(avT); avT = 0; if (n > 60) ptrDown = false; try { document.dispatchEvent(new Event('tops-avatars')); } catch (e) {} } }, 100);
+  }, true);
   window.TOPS_FIRSTDART_API = Object.freeze({ fresh, nudgeDue: () => lsGet(NK) === '1', _introLive: introLive });
 })();
