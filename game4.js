@@ -3227,7 +3227,7 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
     saver or a slow link; one file at a time; aborted the moment a match starts. Fetch only: nothing is parsed or put on the GPU here.
     Kill switch: ?memprefetch=0 (also turns off the memprefetch frees above). window.__memPrefetchStat() reports what happened. */
  window.TOPS_MEMPF=/[?&]memprefetch=0(&|$)/.test(location.search)?0:1;
- const MPF={done:{},fail:0,abort:0,why:'',tier:-1,busy:false,ac:null,t:0,bytes:0,tb:0};window.__memPrefetchStat=()=>({done:Object.keys(MPF.done),fail:MPF.fail,abort:MPF.abort,why:MPF.why,tier:MPF.tier,bytes:MPF.bytes});
+ const MPF={done:{},fail:0,abort:0,why:'',tier:-1,busy:false,ac:null,t:0,bytes:0,tb:0};window.__memPrefetchStat=()=>({done:Object.keys(MPF.done),fail:MPF.fail,abort:MPF.abort,why:MPF.why,tier:MPF.tier,bytes:MPF.bytes,busy:MPF.busy});
  const mpfFiles=t=>{const A=window.TOPS_ASSETS||'assets/',L=[];if(VENUE_GLB[t])L.push(A+VENUE_GLB[t]);
   if(t===0)['pub_1','pub_2','pub_3','pub_4'].forEach(n=>L.push('assets/venue/'+n+'.webp'));if(t===1)['club_team','club_brew','club_throw','club_raffle'].forEach(n=>L.push('assets/venue/'+n+'.webp'));
   if(t>=2)L.push('assets/crowd.webp');if(t===5)L.push('assets/venue/plate_5.webp');return L;};

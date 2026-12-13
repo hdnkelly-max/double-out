@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const root=path.resolve(__dirname,'..');const MIME={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.glb':'model/gltf-binary','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.css':'text/css'};
 let hits=[],slowMs=0,aborted=0;
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(root,u==='/'?'index.html':u);if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
- hits.push(u);const send=()=>{r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.setHeader('cache-control','max-age=600');fs.createReadStream(f).pipe(r);};
+ hits.push(u);const send=()=>{if(r.destroyed||r.writableEnded)return;r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.setHeader('cache-control','max-age=600');fs.createReadStream(f).pipe(r);};
  q.on('close',()=>{if(!r.writableEnded)aborted++;});if(slowMs&&/(pub2|club2)\.glb$|\/venue\//.test(u))setTimeout(send,slowMs);else send();});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const VENUE=/(pub2|club2)\.glb$|\/venue\/|crowd\.webp$/;
@@ -28,9 +28,13 @@ hits=[];p=await open('?memprefetch=0',warp);await p.waitForTimeout(9000);ok((awa
 // 4. data saver and slow link
 for(const [nm,conn] of [['data saver','{saveData:true,effectiveType:"4g",downlink:10}'],['3g','{saveData:false,effectiveType:"3g",downlink:.7}']]){hits=[];p=await open('',warp+';Object.defineProperty(navigator,"connection",{get:()=>('+conn+')})');await p.waitForTimeout(9000);{const q=await stat(p);ok(q.done.length===0&&q.fail===0,nm+' fetches nothing ('+JSON.stringify(q)+')');}await p.context().close();}
 // 5. live match: nothing; and a download in flight is aborted when a match starts
-hits=[];slowMs=6000;aborted=0;p=await open('',warp);await p.waitForTimeout(2500);const inflight=await p.evaluate(()=>window.__memPrefetchStat().done.length);
-await p.evaluate(()=>{const n=nextOpponent();beginMatch({mode:'career',tier:0,p0:'Hayden',oppKey:n.oppKey,oppName:n.oppName,oppAvg:50,legs:1});});await p.waitForTimeout(2500);st=await stat(p);
-ok(st.abort>=1||aborted>=1,'a match starting mid-download aborts it (abort='+st.abort+', server saw '+aborted+' closed, '+inflight+' done before)');const n3=(await stat(p)).done.length;await p.waitForTimeout(8000);
+hits=[];slowMs=60000;aborted=0;p=await open('',warp);
+/* deterministic: the server holds every venue file open; wait (up to 60 s) until the page itself reports a prefetch in flight, only then start the match */
+let t0=Date.now();while(!(await stat(p)).busy&&Date.now()-t0<60000)await p.waitForTimeout(250);const pre=await stat(p);ok(pre.busy===true,'a prefetch is in flight (held open by the server) before the match starts ('+JSON.stringify(pre)+')');
+await p.evaluate(()=>{const n=nextOpponent();beginMatch({mode:'career',tier:0,p0:'Hayden',oppKey:n.oppKey,oppName:n.oppName,oppAvg:50,legs:1});});
+t0=Date.now();while((await stat(p)).abort<1&&Date.now()-t0<20000)await p.waitForTimeout(250);await p.waitForTimeout(1500);st=await stat(p);
+ok(st.abort>=1&&st.busy===false,'a match starting mid-download aborts it (page abort='+st.abort+', busy='+st.busy+')');ok(aborted>=1,'the server saw the connection close ('+aborted+')');
+const n3=(await stat(p)).done.length;await p.waitForTimeout(8000);
 ok(st.why==='match'||(await stat(p)).why==='match','no prefetch during a match (why='+(await stat(p)).why+')');ok((await stat(p)).done.length===n3,'no new prefetch during the match ('+n3+' -> '+(await stat(p)).done.length+')');slowMs=0;await p.context().close();
 // 6. no navigator.connection (iOS Safari): the >1.5 MB .glb is dropped, small files still come, once per tier per session, bytes logged
 const noconn=warp+';Object.defineProperty(navigator,"connection",{get:()=>undefined});';
