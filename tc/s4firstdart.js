@@ -136,8 +136,10 @@
   // placement: on the stage floor, bottom-right, just above the strip that holds Customise (the hotspots, the lamp and the header are all higher up), so it
   // sits bottom-right, where the stage floor is empty (the player stands bottom-left), and never covers Practice, Phone, Card Room or the player at 360 or 390. No strip found: under the header.
   function place() {
-    const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), r = strip && strip.getBoundingClientRect(), h = el.offsetHeight || 46;
-    el.style.top = r && r.top > h + 80 ? Math.round(r.top - h - 10) + 'px' : ''; }
+    // above the highest control strip along the hub's bottom: the Customise strip, the hub window strip (.hs-prep) and the Play button, whichever the hub has
+    const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), h = el.offsetHeight || 46;
+    let top = Infinity; [strip, document.querySelector('#rbApp .hs-prep'), document.querySelector('#rbApp .s4hh-go')].forEach(n => { const r = n && n.getBoundingClientRect(); if (r && r.height > 0 && r.top < top) top = r.top; });
+    el.style.top = top < Infinity && top > h + 80 ? Math.round(top - h - 10) + 'px' : ''; }
   // it shows only when the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
   const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;

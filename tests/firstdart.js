@@ -123,6 +123,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500);
       c.reload = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(c.reload.nudge === '0' && !c.reload.chip, vp.name + ' C: retired for good after a reload', c.reload);
       // D a player with a career, a played match or a thrown dart keeps the creator (each condition on its own, on a save with the career taken out)
+      await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.save, null, { timeout: 90000 }).catch(() => {});
       c.keep = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), keep = { career: save.career, matches: save.matches, totThrows: save.totThrows, darts: save.darts }, o = {}; o.withCareer = f(); save.career = null; save.matches = 0; save.totThrows = 0; save.darts = 0; o.clean = f();
         save.totThrows = 3; o.thrown = f(); save.totThrows = 0; save.matches = 2; o.played = f(); save.matches = 0; save.darts = 5; o.darts = f(); save.darts = 0; Object.assign(save, keep); return o; });
       ok(c.keep.withCareer === false && c.keep.clean === true && c.keep.thrown === false && c.keep.played === false && c.keep.darts === false, vp.name + ' D: a career, a played match or a thrown dart means the creator stays', c.keep);
