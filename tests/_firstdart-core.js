@@ -34,13 +34,17 @@ module.exports = async PART => {
   const tapSel = async (p, sel) => { const c = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null; if (r.bottom > innerHeight || r.right > innerWidth || r.top < 0 || r.left < 0) return null;
       const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)) ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, sel).catch(() => null); if (!c) return false; await p.touchscreen.tap(c[0], c[1]); return true; };
   // the whole cold path. mode: 'run' counts taps until the dart leaves the hand
+  const dump = p => p.evaluate(() => { const g = o => { try { return o(); } catch (e) { return 'ERR ' + e.message; } }; const b = document.querySelector('.s4hh-go'), W = window.__fd || {};
+    const ev = g(() => { const e = typeof TOPS_LOG.events === 'function' ? TOPS_LOG.events() : TOPS_LOG.events; return (e || []).slice(-40).map(x => x.k || x.n || x.name || JSON.stringify(x).slice(0, 40)); });
+    return { ev, clicks: W.clicks, btn: b ? { dis: b.disabled, same: b === W.btn, txt: b.textContent.trim().slice(0, 30), hh: b.dataset.hh } : null, btn0: W.btn0, s3live: g(() => { const v = TOPS_S3.view(); return v && !!v.live; }), career: g(() => !!career()), carLive: g(() => !!(career().circuit && career().circuit.live)), S: g(() => !!S), msgVis: g(() => !document.getElementById('msg').hidden), hubVis: g(() => !document.getElementById('hub').hidden), rb: g(() => getComputedStyle(document.getElementById('rbApp')).display), toast: g(() => (document.querySelector('#s4Toasts, .s4toast, #toast') || {}).textContent), nextOpp: g(() => !!career().next), t: Math.round(performance.now()) }; }).catch(e => 'dumpfail ' + e.message);
   const run = async (vp, qs) => {
     const { p, ctx } = await open(vp, qs); const r = { taps: [], creatorShown: false, tTitle: 0, tRelease: 0, landed: false }; const T = () => Date.now() - p._t0; let phase = 0, cdp = null;
     while (T() < 120000) {
-      const s = await snap(p); if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
+      const s = await snap(p); if (phase === 2 && !r.d1 && s.hub && T() - r.tPlay > 4000) r.d1 = await dump(p);   // the Play tap did nothing 4 s on: what the page looked like (only when it happens)
+      if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
       if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
       else if (phase === 1 && s.creator) { if (await tapSel(p, '#btnCreate')) r.taps.push("That's me"); }
-      else if (phase === 1 && s.hub) { if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
+      else if (phase === 1 && s.hub) { await p.evaluate(() => { window.__fd = { clicks: [] }; const b = document.querySelector('.s4hh-go'); window.__fd.btn = b; window.__fd.btn0 = b ? { dis: b.disabled, hh: b.dataset.hh } : null; document.addEventListener('click', e => { const t = e.target; window.__fd.clicks.push({ cls: String(t.className).slice(0, 30), hh: t.closest && t.closest('[data-hh]') ? t.closest('[data-hh]').dataset.hh : null, at: Math.round(performance.now()) }); }, true); }).catch(() => {}); if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
       else if (phase === 2 && s.s4i) { r.cardSeen = r.cardSeen || T(); if (/ready/.test(s.s4i) && !/out/.test(s.s4i) && !r.cardTapped && /firstdart=0/.test(qs)) { if (await tapSel(p, '#s4Intro .go')) { r.taps.push('Tap to start'); r.cardTapped = true; } } else if (T() - r.cardSeen > 9000) { r.cardStuck = true; break; } }
       else if (phase === 2 && s.pad && /aim|hold here/i.test(s.pad) && !/ready|keep/i.test(s.pad) && s.busy === false && s.can && !s.intro && !s.s4i && !s.cut) {
         cdp = await ctx.newCDPSession(p); const pc = await p.evaluate(() => { const a = document.getElementById('pullPad').getBoundingClientRect(); return [a.x + a.width / 2, a.y + a.height / 2]; });
@@ -49,13 +53,13 @@ module.exports = async PART => {
         r.landed = await p.waitForFunction(() => (S.throwsMade | 0) > 0 || (S.log || []).length > 0, null, { timeout: 15000 }).then(() => true).catch(() => false); break; }
       await p.waitForTimeout(60);
     }
-    if (!r.landed) r.diag = await snap(p).catch(() => null);   // where the cold path stood when it gave up (a slow box vs a stuck pull)
+    if (!r.landed) { r.diag = await snap(p).catch(() => null); r.d3 = await dump(p); }   // where the cold path stood when it gave up (a slow box vs a stuck pull)
     r.errs = p._pe.slice(0, 3); r.career = await p.evaluate(() => { try { return !!career(); } catch (e) { return null; } }); r.name = await p.evaluate(() => { try { return save.name; } catch (e) { return null; } });
     r.fd = await p.evaluate(() => window.TOPS_FIRSTDART); r.nudge = await p.evaluate(() => localStorage.getItem('tops_fd_nudge')); await ctx.close(); return r;
   };
 
   const ONLY = process.env.ONLY || PART;   // 'ab' = the cold path (A, B); 'c' = the chip and the keep-creator cases (C, D): two test files so each stays well inside CI's time cap
-  if (ONLY !== 'c') for (const vp of VPS) {
+  if (ONLY === 'ab') for (const vp of VPS) {
     // B first (the old path): the kill switch
     const off = out['off_' + vp.name] = await run(vp, '?firstdart=0');
     ok(off.fd === false, vp.name + ' B: ?firstdart=0 turns the flag off', off.fd);
@@ -75,7 +79,7 @@ module.exports = async PART => {
     ok(!on.errs.length, vp.name + ' A: no page errors', on.errs);
     ok(on.nudge === '1', vp.name + ' A: the deferred-creator chip is due after match one', on.nudge);
     const inGame = on.tRelease - on.tTitle; on.inGameS = +(inGame / 1000).toFixed(1); on.openToDartS = +(on.tRelease / 1000).toFixed(1); on.titleTappableS = +(on.tTitle / 1000).toFixed(1); off.openToDartS = +(off.tRelease / 1000).toFixed(1); off.titleTappableS = +(off.tTitle / 1000).toFixed(1); off.inGameS = +((off.tRelease - off.tTitle) / 1000).toFixed(1);
-    ok(inGame <= 20000, vp.name + ' A: title tappable -> dart leaves the hand within 20 s', on.inGameS);
+    if (on.tTitle <= 15000) ok(inGame <= 20000, vp.name + ' A: title tappable -> dart leaves the hand within 20 s', on.inGameS); else ok(inGame <= 45000, vp.name + ' A: slow box (title tappable after 15 s): title tappable -> dart within 45 s', on.inGameS);
     if (on.tTitle <= 15000) ok(on.tRelease <= 30000, vp.name + ' A: page open -> first dart within 30 s', on.openToDartS); else out['skip30_' + vp.name] = 'title tappable at ' + on.titleTappableS + ' s (slow box): 30 s not asserted';
   }
 
