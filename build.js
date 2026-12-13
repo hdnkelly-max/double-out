@@ -155,6 +155,7 @@ const s4bs=fs.existsSync('tc/bigstage.js')?`<style>${fs.readFileSync('tc/bigstag
 const s4bp=fs.existsSync('tc/bigpay.js')?`<script>${fs.readFileSync('tc/bigpay.js','utf8')}</script>\n`:'';
 /* S4 bust cue and missed match dart beat (Engine 11 Dec, backlog 37/38); behind ?bust=1; wraps flash() and land(), so it loads after everything that does */
 const s4bu=fs.existsSync('tc/s4bust.js')?`<script>${fs.readFileSync('tc/s4bust.js','utf8')}</script>\n`:'';
+const s4bl=fs.existsSync('tc/s4bustleg.js')?`<script>${fs.readFileSync('tc/s4bustleg.js','utf8')}</script>\n`:'';   /* bust restore chips + first-bust coaching and the deciding-leg atmosphere (Feel and Juice, backlog 37 + 42): DEFAULT ON, ?bustleg=0 off; presentation only, reads S, called by tc/s4bust.js */
 const s4lv=fs.existsSync('tc/s4lvup.js')?`<style>${fs.readFileSync('tc/s4lvup.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4lvup.js','utf8')}</script>\n`:'';   /* S4 level up (Experience), ?s4=1 only */
 const s4mx=fs.existsSync('tc/s4max.js')?`<style>${fs.readFileSync('tc/s4max.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4max.js','utf8')}</script>\n`:'';   /* S4 the 180 moment (Engine), ?s4=1 only; after tc/core.js (it wraps achVisit too) */
 const s4tt=fs.existsSync('tc/s4toast.js')?`<style>${fs.readFileSync('tc/s4toast.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4toast.js','utf8')}</script>\n`:'';   /* S4 micro toast (Experience), ?s4=1 only; after s4max */
@@ -227,6 +228,7 @@ const page0Mods=[
   s4rn,
   s4dc,
   s4bu,
+  s4bl,
   s4fk,
   s4mst,
   s4h2,

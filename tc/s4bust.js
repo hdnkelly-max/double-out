@@ -37,7 +37,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#bustCue .bc,#bustCue.bcx .bc{animation:none}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const first = n => String(n || '').trim().split(/\s+/)[0] || 'He';
-  let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0;
+  let el = null, tm = 0, tm2 = 0, lastMissTurn = -1, shownAt = 0, curMs = BUST_MS;   /* curMs: how long the cue now up lives (the first busts of a new player run longer, tc/s4bustleg.js) */
   function ensure() {
     if (el) return el;
     const st = document.createElement('style'); st.id = 'bustCueCss'; st.textContent = css; document.head.appendChild(st);
@@ -48,24 +48,24 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   const OTHERS = '#intro.show,.s4max,.s4nine,#s4Toasts>*,#bsCut.on,#banter.show,.tc-sheet,.tc-poster,#s4Moment,.s4mom.show';
   function vis(e) { try { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; } catch (x) { return false; } }
   /* where the cue will sit (same box the game's .mid callout uses): only an overlay that actually reaches this box blocks it */
-  function spot(kind) {
+  function spot(kind, xh) {
     const cs = getComputedStyle(document.documentElement), n = (v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return isFinite(x) ? x : d; };
     const bw = n('--lk-bw', innerWidth), hdr = n('--lk-hdr', 40), bh = n('--lk-bh', innerHeight * .5), w = Math.min(bw * .92, 340), t = hdr + bh * .34 + (kind === 'miss' ? 70 : 0);
-    return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) };
+    return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) + (xh | 0) };
   }
-  function blocked(kind) {
+  function blocked(kind, xh) {
     try {
-      const z = spot(kind);
+      const z = spot(kind, xh);
       const hit = [...document.querySelectorAll(OTHERS)].find(e => { if (!vis(e)) return false; const kids = e.classList && e.classList.contains('s4max') ? [...e.children].filter(c => vis(c) && c.getBoundingClientRect().width < innerWidth * .98) : [e];
         return kids.some(c => { const k = c.getBoundingClientRect(); return k.left < z.r && k.right > z.l && k.top < z.b && k.bottom > z.t; }); });
       if (hit) DBG.push('blocked:' + (hit.id || hit.className)); return !!hit;
     } catch (e) { return false; }
   }
   let dodgeMo = null, lastShow = 0, lastLife = null;   /* the cue's own clock (insertion to its timer firing), so a test or a trace is not at the mercy of a polling loop on a slow runner */
-  function show(kind, html) {
+  function show(kind, html, msOv) {
     const e = ensure(); clearTimeout(tm); clearTimeout(tm2);
     shownAt = performance.now(); lastShow = shownAt; lastLife = null; e.className = kind; e.innerHTML = '<div class="bc">' + html + '</div>'; e.hidden = false; document.body.classList.add('bustcue-on');   /* the first-throws coach sits right under the cue on short phones: it steps aside for 1 s */
-    const ms = kind === 'miss' ? MISS_MS : BUST_MS;
+    const ms = kind === 'miss' ? MISS_MS : (msOv > 0 ? msOv : BUST_MS); curMs = ms;
     /* an achievement or tier toast on screen at the same moment (short phones: the toast reaches the cue's spot): the cue steps down under it, never beneath it. Checked again as the toast can arrive a beat after the cue */
     const dodge = () => { try { if (e.hidden) return; e.style.top = ''; const bc = e.querySelector('.bc'), ts = [...document.querySelectorAll('.ach-t:not(.out), .s4tt:not(.out)')].filter(t => t.isConnected && t.getClientRects().length);
       if (bc && ts.length) { const r = bc.getBoundingClientRect(); let lo = 0; ts.forEach(t => { const k = t.getBoundingClientRect(); if (k.bottom > r.top && k.top < r.bottom && k.right > r.left && k.left < r.right) lo = Math.max(lo, k.bottom + 8 - r.top); });
@@ -89,10 +89,16 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   const plain = () => !(!S || S.bull || S.done || S.online || S.mp || S.practice || S.drill || S.teams || !S.p || S.p.length !== 2);
   function bustCue() {
     if (!plain()) { DBG.push('bust:state'); return false; }
-    const w = why(); if (!w || blocked()) return false;
+    const w = why(); if (!w) return false;
+    const me = S.p[S.cur], mine = !me.ai && !S.mateTurn;
+    /* tc/s4bustleg.js (backlog 37, ?bustleg=0 off): own busts get the dart-by-dart recap and, for a new player's first busts, one line of why the rule exists and a longer hold */
+    let x = null; try { const L = window.TOPS_BUSTLEG; if (mine && L && L.on) x = L.plan({ ns: w.ns, pre: w.pre, back: w.back, visit: S.visit }); } catch (e) { x = null; }
+    if (blocked('bust', x ? x.h : 0)) return false;
     try { const c = document.getElementById('callout'); if (c) c.className = 'callout'; } catch (e) {}   /* the game's own callout must not also show */
-    const me = S.p[S.cur], mine = !me.ai && !S.mateTurn, who = mine ? 'BACK TO' : first(me.disp || me.name) + ' BACK TO';
-    show('bust', `<span class="bi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="bt"><span class="bh">Bust</span><span class="bl">${esc(w.line)}</span><span class="bk">${esc(who)} <b>${w.back}</b></span></span>`);
+    const who = mine ? 'BACK TO' : first(me.disp || me.name) + ' BACK TO';
+    const pill = `<span class="bk">${esc(who)} <b>${w.back}</b></span>`;
+    show('bust', `<span class="bi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="bt"><span class="bh">Bust</span><span class="bl">${esc(w.line)}</span>${x && x.chips ? `<span class="br">${x.chips}<span class="bar">&rarr;</span>${pill}</span>` : pill}${x && x.note ? `<span class="bw">${x.note}</span>` : ''}</span>`, x ? x.ms : 0);
+    try { if (x) window.TOPS_BUSTLEG.commit(x); } catch (e) {}
     pulse(S.cur); return true;
   }
   /* a one-dart finish at the current score: even 2 to 40, or the bull */
@@ -117,7 +123,7 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   }
   /* the cue never outlives its moment: a bust cue stays its full 1.2 s across the next turn start, any other cue is gone at it; a new match, quit or leave, any screen change, and when the page is hidden */
   /* startTurn: on phones quick mode starts the next turn 450 ms after a bust, so a bust cue younger than its full length stays (pointer-events:none, never blocks a throw) */
-  const goneT = f => function () { try { if (!(el && el.className.indexOf('bust') === 0 && performance.now() - shownAt < BUST_MS)) hide(); } catch (e) {} return f.apply(this, arguments); };
+  const goneT = f => function () { try { if (!(el && el.className.indexOf('bust') === 0 && performance.now() - shownAt < curMs)) hide(); } catch (e) {} return f.apply(this, arguments); };
   const gone = f => function () { try { hide(); } catch (e) {} return f.apply(this, arguments); };
   try { if (typeof startTurn === 'function') { startTurn = goneT(startTurn); window.startTurn = startTurn; } } catch (e) {}
   try { if (typeof beginMatch === 'function') { beginMatch = gone(beginMatch); window.beginMatch = beginMatch; } } catch (e) {}

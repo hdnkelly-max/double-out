@@ -1,3 +1,4 @@
+// (rel notes: tc/s4bustleg.js adds chips and a first-bust note to the bust cue by default; this test runs with it on, as shipped.)
 // Release-candidate coexistence (hud, loop, queue, ring, decider, bust all default on): in a real Pub night deciding leg the DECIDING LEG banner, the timing-ring hint
 // and the bust cue never overlap each other, with the banner still up when a bust lands (the worst case) and with a later bust once it has gone.
 // usage: node tests/s4-coexist.js [dir]   (VW=390 VH=844 default, VW=360 VH=640; COEX_SHOTS=dir for pngs)
