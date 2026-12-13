@@ -31,6 +31,9 @@ const NORESET = !!process.env.ACC_NORESET, REALTIME = !!process.env.ACC_REALTIME
 const ALLOW = process.env.ACC_ALLOW ? new RegExp(process.env.ACC_ALLOW) : null;
 if (STILLS) fs.mkdirSync(STILLS, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.css': 'text/css', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+/* the sign-in library, answered locally and at once with no session (the same mock tests/s4-first30.js uses): the cold start is then the one a new player gets, straight on as a guest.
+   With the library blocked instead the boot ends on the login screen, which is the offline start, not the first-time start. Nothing here touches supabase.co. */
+const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:async function(){var m=window.__SMODE;if(m==='err')return{data:{session:null},error:{message:'boom'}};if(m==='null')return{data:{session:window.__SESS||null}};return{data:window.__SESS?{session:window.__SESS}:{}}},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithOAuth:async function(){return{}},signOut:async function(){return{}}},from:function(){return{select:function(){return{eq:function(){return{maybeSingle:async function(){return{data:window.__CLOUD?{data:window.__CLOUD,sv:5,updated_at:'x'}:null}}}}}},upsert:async function(r){window.__PUSHED=(window.__PUSHED||0)+1;window.__PUSHROW=r;return{}}}},rpc:async function(){return{data:{}}},channel:function(){return{on:function(){return this},subscribe:function(){return this}}},removeChannel:function(){}}}};";
 const T00 = Date.now(); const log = (...a) => console.log(String(Math.round((Date.now() - T00) / 1000)).padStart(4) + 's', ...a);
 const over = () => Date.now() - T00 > CEIL.totalS * 1000;   /* the whole file must end before the runner's 600 s cap: past this every loop gives up and says so */
 let phase = 'boot'; const NET = {};   /* local server accounting per phase: requests and bytes */
@@ -96,7 +99,7 @@ async function session(b, W, H) {
   p.on('response', r => { const u = r.url(); if (local(u) && r.status() >= 400) bad.push(r.status() + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('requestfailed', q => { const u = q.url(); if (!local(u)) return; const e = (q.failure() || {}).errorText || ''; if (/ERR_ABORTED/.test(e)) { ignoredAbort++; return; } rf.push(e + ' ' + u.replace(/^https?:\/\/[^/]+/, '').slice(0, 100)); });
   p.on('crash', () => { crashed = true; }); p.on('load', () => loads++);
-  await p.addInitScript(INIT, [REALTIME, NORESET]);
+  await p.addInitScript(m => { try { (0, eval)(m); } catch (e) {} }, MOCK); await p.addInitScript(INIT, [REALTIME, NORESET]);
   const cdp = await ctx.newCDPSession(p);
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); return !!(e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility !== 'hidden'); }, sel).catch(() => false);
   const tap = async sel => { if (!(await vis(sel))) return false; try { await p.locator(sel).first().tap({ timeout: 8000 }); return true; } catch (e) { return false; } };
@@ -132,7 +135,7 @@ async function session(b, W, H) {
 
   /* ===== 2 FIRST-RUN FLOW to the house hub ===== */
   phase = view + ':firstrun'; const F0 = Date.now(); let hub = false; const flow = [];
-  for (let i = 0; i < 400 && !hub && !over() && Date.now() - F0 < 150000; i++) {
+  for (let i = 0; i < 400 && !hub && !over() && Date.now() - F0 < 100000; i++) {
     const s = await p.evaluate(() => { const v = s => { const e = document.querySelector(s); return !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); };
       return { creator: v('#creator:not([hidden])'), hub: v('#rbApp .s4hh-go'), wel: v('#s3WelGo'), nc: v('#btnNewCareer'), cont: v('#btnContinue'), guest: v('#btnGuest'), login: v('#login:not([hidden])'), lesson: v('#lesson:not([hidden])') }; }).catch(() => ({}));
     const k = Object.keys(s).filter(x => s[x]).join('+'); if (flow[flow.length - 1] !== k) { flow.push(k); if (s.creator) await checkpoint('creator', false); if (s.wel) await checkpoint('welcome', false); }
@@ -145,7 +148,7 @@ async function session(b, W, H) {
     if (i > 40 && s.cont) { await tap('#btnContinue'); await sleep(700); continue; }
     await sleep(400); }
   log(view, 'first-run flow', flow.join(' > ')); R.flow = flow.join(' > ');
-  if (!hub) { fail('the first-run flow never reached the house hub: ' + flow.join(' > ')); await finish(); return R; }
+  if (!hub) { fail('the first-run flow never reached the house hub: ' + flow.join(' > ') + ' (visible buttons: ' + await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => e.getClientRects().length).slice(0, 10).map(e => (e.id ? '#' + e.id : e.className) + ':' + (e.textContent || '').trim().slice(0, 18)).join(' | ')).catch(() => '?') + ')'); await finish(); return R; }
   note('hubMs', Date.now() - t0); note('firstRunMs', Date.now() - F0);
   const ready = await waitReady(); if (!ready) fail('the player figure and rig were not ready 150 s after the hub');
   await clean(); await tap('#tcWelLater'); await sleep(600); await clean();
