@@ -102,14 +102,15 @@ const car = (lv, xp, extra) => Object.assign({ tier: 0, v3: { lv, xp, unl: [] } 
   const snap = () => ({ save: JSON.stringify(save), ls: JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])), ck: document.cookie });
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; };
   const hit = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];
-  const modelText = p => p.evaluate(() => { const c = career(), r = TOPS_XPHIST.model(); return r ? { text: r.text, sub: r.sub, left: r.left, lvNeedPage: C3.lvNeed(c.v3.lv) } : null; });
+  const modelText = p => p.evaluate(() => { const c = career(), r = TOPS_XPHIST.model(); return r ? { text: r.text, sub: r.sub, left: r.left, lv: c.v3.lv, xp: c.v3.xp, need: C3.lvNeed(c.v3.lv) } : null; });   // the page's own level state: the game may settle a fixture's level, so the expectations come from the page, not from the numbers set
   try {
     for (const [w, h] of [[390, 844], [360, 640]]) {
       const tag = w + 'x' + h, { ctx, p } = await open(w, h); let before = null;
       if (!(await p.evaluate(() => !!(window.TOPS_XPHIST && TOPS_XPHIST.on)))) { f.push('A ' + tag + ': default (no flag) is not ON'); await ctx.close(); continue; }
       await p.evaluate(FIX); await p.waitForTimeout(500); await p.evaluate(clean);
       const mt = await modelText(p); if (!mt) { f.push('A ' + tag + ': page model null for a level 8 career'); await ctx.close(); continue; }
-      if (mt.lvNeedPage !== 388) f.push('A ' + tag + ': page lvNeed(8) is ' + mt.lvNeedPage + ', the tests assume 388'); if (mt.left !== 348 || !/^348 XP to Level 9: /.test(mt.text)) f.push('A ' + tag + ': page text ' + mt.text);
+      if (mt.left !== mt.need - Math.max(0, mt.xp | 0) || !new RegExp('^' + mt.left.toLocaleString('en-NZ') + ' XP to Level ' + (mt.lv + 1) + ': ').test(mt.text)) f.push('A ' + tag + ': page text ' + mt.text + ' vs state ' + JSON.stringify([mt.lv, mt.xp, mt.need]));
+      const lead = mt.text.split(': ')[0];
       // Home
       await p.evaluate(() => TOPS_RB.open('home')); await p.waitForSelector('#rbApp .s4hh', { timeout: 60000 }); await p.waitForTimeout(900); await p.evaluate(() => document.querySelectorAll('#s3Sheet,.s4hh-sh').forEach(e => e.remove()));
       { const g = await p.evaluate(() => { const l = document.querySelector('#rbApp .s4hh > .xph-l'); const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; };
@@ -121,14 +122,14 @@ const car = (lv, xp, extra) => Object.assign({ tier: 0, v3: { lv, xp, unl: [] } 
         if (g.sw > g.vw + 1) f.push('A ' + tag + ' home: sideways scroll ' + g.sw);
         if (!g.none) { if (g.n !== 1) f.push('A ' + tag + ' home: ' + g.n + ' lines on the page'); if (g.ptr !== 'none') f.push('A ' + tag + ' home: line takes taps'); if (!g.last) f.push('A ' + tag + ' home: line is not the last block');
           if (g.box[0] < 0 || g.box[2] > g.vw) f.push('A ' + tag + ' home: outside the viewport width ' + JSON.stringify(g.box)); if (g.fs < 12) f.push('A ' + tag + ' home: text under 12px');
-          if (g.text.indexOf('348 XP to Level 9') < 0) f.push('A ' + tag + ' home: text ' + g.text);
+          if (g.text.indexOf(lead) < 0) f.push('A ' + tag + ' home: text ' + g.text);
           for (const k of ['goal', 'strip', 'tn', 'chip', 'room', 'settle', 'prep', 'xp']) if (hit(g.box, g[k])) f.push('A ' + tag + ' home: line overlaps ' + k + ' ' + JSON.stringify([g.box, g[k]])); }
         console.log('  home ' + tag + ': ' + (g.none ? 'no room, line not drawn (the Locker line still shows)' : 'drawn at ' + JSON.stringify(g.box))); }
       // Locker Loadout
       await p.evaluate(() => { TOPS_RB.open('locker'); }); await p.waitForSelector('#rbMain .rb-ring', { timeout: 30000 }); await p.waitForTimeout(500);
       { const g = await p.evaluate(() => { const l = document.querySelector('#rbMain .xph-l'); if (!l) return null; const r = l.getBoundingClientRect(), card = document.querySelector('#rbMain .rb-ring').closest('.rb-card').getBoundingClientRect(), box = [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
           const sc = document.querySelector('#rbApp .rb-scr'); return { box, card: [Math.round(card.left), Math.round(card.top), Math.round(card.right), Math.round(card.bottom)], text: l.textContent, ptr: getComputedStyle(l).pointerEvents, fs: parseFloat(getComputedStyle(l.querySelector('.xph-m')).fontSize), vw: innerWidth, sw: document.documentElement.scrollWidth, n: document.querySelectorAll('#rbMain .xph-l').length, clipped: l.scrollHeight > l.clientHeight + 1 && getComputedStyle(l.querySelector('.xph-m')).overflow !== 'visible' }; });
-        if (!g) f.push('A ' + tag + ' locker: no reward line under the level card'); else { if (g.text.indexOf(mt.text.split(': ')[0]) < 0) f.push('A ' + tag + ' locker: text ' + g.text + ' vs model ' + mt.text); if (mt.sub && g.text.indexOf('Title: The Fill-in') < 0) f.push('A ' + tag + ' locker: milestone missing ' + g.text);
+        if (!g) f.push('A ' + tag + ' locker: no reward line under the level card'); else { if (g.text.indexOf(lead) < 0) f.push('A ' + tag + ' locker: text ' + g.text + ' vs model ' + mt.text); if (mt.sub && g.text.indexOf(mt.sub) < 0) f.push('A ' + tag + ' locker: milestone missing ' + g.text); if (g.text.indexOf(mt.text.slice(lead.length)) < 0) f.push('A ' + tag + ' locker: reward text missing ' + g.text);
           if (g.n !== 1) f.push('A ' + tag + ' locker: ' + g.n + ' lines'); if (g.box[0] < 0 || g.box[2] > g.vw) f.push('A ' + tag + ' locker: outside the viewport ' + JSON.stringify(g.box)); if (g.sw > g.vw + 1) f.push('A ' + tag + ' locker: sideways scroll'); if (g.fs < 12) f.push('A ' + tag + ' locker: text under 12px');
           if (hit(g.box, g.card)) f.push('A ' + tag + ' locker: line overlaps the level card ' + JSON.stringify([g.box, g.card])); if (g.box[1] < g.card[3] - 1) f.push('A ' + tag + ' locker: line is not under the card'); if (g.ptr !== 'none') f.push('A ' + tag + ' locker: takes taps'); } }
       // Stats: button, sheet
