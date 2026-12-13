@@ -52,7 +52,17 @@
       return { level: LEVEL[reach][stakes], reach, stakes };
     } catch (e) { return none; }
   }
-  const API = { level, reachOf, stakesOf, LEVEL, BEAT_MS, GUARD_MS, REL_MS };
+  /* call the original first and unchanged (this, arguments, return value, exception all pass through); our hook runs after, only inside try/catch, and cannot stop the original */
+  function wrapAfter(orig, pre, post) {
+    return function () {
+      let p = 0; try { p = pre ? pre() : 0; } catch (e) {}
+      let r, err = null, threw = false;
+      try { r = orig.apply(this, arguments); } catch (e) { threw = true; err = e; }
+      try { post(p, threw); } catch (e) {}
+      if (threw) throw err; return r;
+    };
+  }
+  const API = { wrapAfter, level, reachOf, stakesOf, LEVEL, BEAT_MS, GUARD_MS, REL_MS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   if (typeof window === 'undefined' || !root.document) return;
   if (root.TOPS_PRESSURE) return;
@@ -61,7 +71,7 @@
     const s = sessionStorage.getItem('tops_pressure'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return true; };
   if (!readFlag()) { root.TOPS_PRESSURE = { on: false }; return; }
 
-  const CSS = '#s4pr{position:fixed;inset:0;z-index:30;pointer-events:none;contain:strict;opacity:0;transition:opacity .45s ease-out;background:radial-gradient(ellipse at 50% 42%,rgba(6,8,12,0) 66%,rgba(6,8,12,var(--pa,.2)) 100%)}'
+  const CSS = '#s4pr{position:fixed;inset:0;z-index:30;pointer-events:none;contain:strict;will-change:opacity;opacity:0;transition:opacity .45s ease-out;background:radial-gradient(ellipse at 50% 42%,rgba(6,8,12,0) 66%,rgba(6,8,12,var(--pa,.2)) 100%)}'
     + '#s4pr.pr-on{opacity:1}#s4pr.pr-rel{transition:opacity ' + REL_MS + 'ms ease-in}'
     + '#s4pr.pr-1{--pa:.2}#s4pr.pr-2{--pa:.32}'
     + '#s4pr.pr-3{--pa:.44;background:radial-gradient(ellipse at 50% 42%,rgba(6,8,12,0) 66%,rgba(6,8,12,var(--pa)) 100%),radial-gradient(ellipse at 50% 42%,rgba(255,90,70,0) 70%,rgba(255,90,70,.1) 100%)}'
@@ -70,21 +80,22 @@
     + '@keyframes prBeat3{0%,100%{opacity:.7}12%{opacity:1}26%{opacity:.76}40%{opacity:1}72%{opacity:.7}}'
     + '@media (prefers-reduced-motion:reduce){#s4pr,#s4pr.pr-rel{transition:none}#s4pr.pr-on.pr-2,#s4pr.pr-on.pr-3{animation:none;opacity:.85}}';
 
-  let styled = false, el = null, cur = 0, guardT = 0, beatT = 0;
+  let styled = false, el = null, cur = 0, guardT = 0, beatT = 0, tok = 0;   /* tok: bumped on every turn, match end, screen change and hide; a timer from an older tok does nothing */
   const sNow = () => { try { return typeof S !== 'undefined' ? S : null; } catch (e) { return null; } };
   const css = () => { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'prCss'; st.textContent = CSS; document.head.appendChild(st); };
-  const busyUi = () => { try { return !!document.querySelector('.s4py,.s4max,#decBanner') || document.hidden; } catch (e) { return false; } };
+  const cueUp = () => { const b = document.getElementById('bustCue'); return !!b && !b.hidden && b.getClientRects().length > 0; };
+  const busyUi = () => { try { return !!document.querySelector('.s4py,.s4max,#decBanner') || cueUp() || document.hidden; } catch (e) { return false; } };
   function node() { if (!el) { css(); el = document.createElement('div'); el.id = 's4pr'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); } return el; }
-  function stopChains() { clearTimeout(guardT); clearTimeout(beatT); guardT = 0; beatT = 0; }
-  function sfxOk() { try { return typeof AU !== 'undefined' && !!AU.ctx && AU.on !== false; } catch (e) { return false; } }
+  function stopChains() { tok++; clearTimeout(guardT); clearTimeout(beatT); guardT = 0; beatT = 0; }
+  function sfxOk() { try { return typeof AU !== 'undefined' && !!AU.ctx && !!AU.master && AU.on !== false; } catch (e) { return false; } }
   function lub(lv) { try { if (!sfxOk() || typeof thump !== 'function') return; const g = lv >= 3 ? .2 : .13; thump(56, .12, g, 0); thump(48, .14, g * .7, .17); } catch (e) {} }
   function exhale() { try { if (!sfxOk() || typeof sfxSwell !== 'function') return; const lv = (sNow() && sNow().tier && sNow().tier.crowd) || .5; sfxSwell(lv * .16, .9, 420, .9, .12); } catch (e) {} }
-  function beat() {
-    beatT = 0; if (cur < 2 || busyUi()) { if (cur >= 2) beatT = setTimeout(beat, 400); return; }
-    lub(cur); beatT = setTimeout(beat, BEAT_MS[cur]);
+  function beat(k) {
+    if (k !== tok) return; beatT = 0; if (cur < 2 || busyUi()) { if (cur >= 2) beatT = setTimeout(() => beat(k), 400); return; }
+    lub(cur); beatT = setTimeout(() => beat(k), BEAT_MS[cur]);
   }
-  function guard() {
-    guardT = 0; if (cur < 1) return; sync(false); if (cur >= 1) guardT = setTimeout(guard, GUARD_MS);
+  function guard(k) {
+    if (k !== tok) return; guardT = 0; if (cur < 1) return; sync(false); if (cur >= 1 && k === tok) guardT = setTimeout(() => guard(k), GUARD_MS);
   }
   /* apply the state to the screen. fromLand = a dart just landed (so a drop to 0 is a release) */
   function sync(fromLand, prev) {
@@ -97,16 +108,17 @@
     }
     const e = node(); e.className = 'pr-' + L + (busyUi() ? '' : ' pr-on');
     const was2 = cur; cur = L;
-    if (!guardT) guardT = setTimeout(guard, GUARD_MS);
-    if (L >= 2 && !beatT && was2 < 2) beatT = setTimeout(beat, 500);   /* the first beat half a second in: the turn's own sounds come first */
+    const k = tok;
+    if (!guardT) guardT = setTimeout(() => guard(k), GUARD_MS);
+    if (L >= 2 && !beatT && was2 < 2) beatT = setTimeout(() => beat(k), 500);   /* the first beat half a second in: the turn's own sounds come first */
   }
   function hide() { cur = 0; stopChains(); if (el) el.classList.remove('pr-on'); }
   function install() {
     if (typeof document === 'undefined') return;
-    if (typeof startTurn === 'function') { const _s = startTurn; startTurn = function () { const r = _s.apply(this, arguments); try { sync(false); } catch (e) {} return r; }; }
-    if (typeof land === 'function') { const _l = land; land = function () { const p = cur; const r = _l.apply(this, arguments); try { sync(true, p); } catch (e) {} return r; }; }
-    if (typeof endMatch === 'function') { const _e = endMatch; endMatch = function () { const r = _e.apply(this, arguments); try { hide(); } catch (e) {} return r; }; }
-    if (typeof showScreen === 'function') { const _h = showScreen; showScreen = function () { try { hide(); } catch (e) {} return _h.apply(this, arguments); }; }
+    if (typeof startTurn === 'function') startTurn = wrapAfter(startTurn, null, () => { cur = 0; stopChains(); sync(false); });
+    if (typeof land === 'function') land = wrapAfter(land, () => cur, (p, threw) => { if (!threw) sync(true, p); });
+    if (typeof endMatch === 'function') endMatch = wrapAfter(endMatch, null, hide);
+    if (typeof showScreen === 'function') showScreen = wrapAfter(showScreen, null, hide);
     try { document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else sync(false); }); addEventListener('pagehide', hide); } catch (e) {}
     try { const q = document.getElementById('btnQuit'); if (q) q.addEventListener('click', hide, true); } catch (e) {}
   }
