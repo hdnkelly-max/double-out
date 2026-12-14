@@ -88,7 +88,7 @@ module.exports = async PART => {
   if (ONLY !== 'ab') for (const vp of (doD ? [VPS[0]] : VPS)) {
     const { p, ctx } = await open(vp, ''); const c = out['chip_' + vp.name] = {};
     await p.waitForFunction(() => { const t = document.getElementById('title'), l = document.getElementById('loading'); return t && !t.hidden && l && l.classList.contains('gone'); }, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500);
-    await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 60000 }).catch(() => {});
+    await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.TOPS_S4SAVE && window.NET, null, { timeout: 30000 }).catch(() => {});
     c.coldNew = await p.evaluate(() => window.TOPS_FIRSTDART_API ? TOPS_FIRSTDART_API.fresh() : null); ok(c.coldNew === true, vp.name + ' D: a cold guest counts as new', c.coldNew);
     if (doD && vp.w === 390) { c.cloud = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), o = { guest: f() }; const sv = { user: NET.user, late: NET.pullLate, fail: NET.pullFailed };
         NET.pullLate = 1; o.pullLate = f(); NET.pullLate = sv.late; NET.pullFailed = 1; o.pullFailed = f(); NET.pullFailed = sv.fail;
@@ -170,10 +170,10 @@ module.exports = async PART => {
       c.after = await p.evaluate(() => ({ name: save.name, career: !!career(), hub: !document.getElementById('hub').hidden, chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') }));
       c.model1 = await p.evaluate(() => ({ me: window.TOPS_TRME && TOPS_TRME(), model: save.look && save.look.model || null, vme: save.vlook && save.vlook.me || null })); ok(c.model1.me === c.model0.me && c.model1.model === c.model0.model, vp.name + ' C: renaming through the chip never changes the player model', [c.model0, c.model1]);
       ok(c.after.name === 'Hayden' && c.after.career && c.after.hub && !c.after.chip, vp.name + ' C: Save keeps the career, names the player and returns to the hub', c.after);
-      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(2500);
+      await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.TOPS_BOOTEND, null, { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(2500);
       c.reload = await p.evaluate(() => ({ nudge: localStorage.getItem('tops_fd_nudge'), chip: !!document.getElementById('fdNudge') && document.getElementById('fdNudge').classList.contains('on') })); ok(c.reload.nudge === '0' && !c.reload.chip, vp.name + ' C: retired for good after a reload', c.reload);
       // D a player with a career, a played match or a thrown dart keeps the creator (each condition on its own, on a save with the career taken out)
-      await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.save, null, { timeout: 60000 }).catch(() => {});
+      await p.waitForFunction(() => window.TOPS_FIRSTDART_API && window.save, null, { timeout: 30000 }).catch(() => {});
       c.keep = await p.evaluate(() => { const f = () => TOPS_FIRSTDART_API.fresh(), keep = { career: save.career, matches: save.matches, totThrows: save.totThrows, darts: save.darts }, o = {}; o.withCareer = f(); save.career = null; save.matches = 0; save.totThrows = 0; save.darts = 0; o.clean = f();
         save.totThrows = 3; o.thrown = f(); save.totThrows = 0; save.matches = 2; o.played = f(); save.matches = 0; save.darts = 5; o.darts = f(); save.darts = 0; Object.assign(save, keep); return o; });
       ok(c.keep.withCareer === false && c.keep.clean === true && c.keep.thrown === false && c.keep.played === false && c.keep.darts === false, vp.name + ' D: a career, a played match or a thrown dart means the creator stays', c.keep);

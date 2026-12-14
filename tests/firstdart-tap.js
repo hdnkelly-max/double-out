@@ -22,7 +22,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     await p.route(/supabase\.co|googleapis|gstatic|youtube/, x => x.abort());
     await p.route(/jsdelivr/, x => { if (/supabase/.test(x.request().url())) return x.fulfill({ contentType: 'text/javascript', body: MOCK }); x.abort(); });
     const T0 = Date.now(); await p.goto(base + qs, { timeout: 180000, waitUntil: 'commit' });
-    let phase = 0; while (Date.now() - T0 < 90000) {
+    let phase = 0; while (Date.now() - T0 < 60000) {
       const s = await p.evaluate(() => { const v = e => !!e && !e.hidden && e.getBoundingClientRect().width > 0; const ld = document.getElementById('loading'); return { title: v(document.getElementById('title')) && !!ld && ld.classList.contains('gone'), creator: v(document.getElementById('creator')) }; }).catch(() => ({}));
       if (phase === 0 && s.title) { if (await tap(p, '#btnNewCareer')) phase = 1; }
       else if (phase === 1 && s.creator) await tap(p, '#btnCreate');
@@ -31,7 +31,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
     ok(phase === 2, tag + ': the hub with Play tonight never showed', r);
     if (phase !== 2) { await ctx.close(); return; }
     // the hub's own portrait redraws settle first (they are held and coalesced in ON: 900 ms quiet, 5 s at most), so only the one fired below can happen under the finger
-    await p.waitForFunction(() => { const g = document.querySelector('#rbApp .s4hh-go'); if (!g) return false; const k = JSON.stringify(g.getBoundingClientRect()); const w = window.__fdStab || (window.__fdStab = { k: '', at: performance.now() }); if (w.k !== k) { w.k = k; w.at = performance.now(); } return performance.now() - w.at > 900; }, null, { timeout: 20000, polling: 100 }).catch(() => {});
+    await p.waitForFunction(() => { const g = document.querySelector('#rbApp .s4hh-go'); if (!g) return false; const k = JSON.stringify(g.getBoundingClientRect()); const w = window.__fdStab || (window.__fdStab = { k: '', at: performance.now() }); if (w.k !== k) { w.k = k; w.at = performance.now(); } return performance.now() - w.at > 900; }, null, { timeout: 10000, polling: 100 }).catch(() => {});
     await p.evaluate(() => { const bump = k => { try { localStorage.setItem(k, String((+localStorage.getItem(k) || 0) + 1)); } catch (x) {} };
       document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-hh="book"],[data-hh="play"]')) bump('fdclicks'); }, true);
       document.addEventListener('tops-avatars', () => { bump('fdav'); window.__fdAvAt = performance.now(); });   // a bubble listener on document, like the game's own: sees the event only if it is not held
