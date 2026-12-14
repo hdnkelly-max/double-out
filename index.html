@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.TOPS_BUILD="1797206319997";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
+<script>window.TOPS_BUILD="1797207688739";(function(){try{if(location.protocol==='file:')return;function chk(){try{if(window.TOPS_RESETTING)return;var q=new URLSearchParams(location.search);var base=location.pathname.replace(/[^/]*$/,'');fetch(base+'version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&String(j.build||'');if(!/^\d+$/.test(v)||v===window.TOPS_BUILD||+v<+window.TOPS_BUILD)return;if(document.body&&document.body.classList.contains('lk-match'))return;var k='tops-upd-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');q.set('v',v);location.replace(location.pathname+'?'+q.toString());}).catch(function(){});}catch(e){}}if(document.readyState==='complete')setTimeout(chk,3000);else addEventListener('load',function(){setTimeout(chk,3000);});}catch(e){}})();</script>
 <meta charset="utf-8">
 <title>TOPS</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%230b0e12%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%23e8382c%27 stroke-width=%2711%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2727.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716.5%27 fill=%27none%27 stroke=%27%23d7d2c6%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
@@ -16174,7 +16174,7 @@ addEventListener('pagehide',flush);})();
 </script>
 <script>
 /* ===== v0.51: version tag on the title, menus follow your look ===== */
-window.TOPS_VER='7.08';
+window.TOPS_VER='7.09';
 (function(){
 const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{let el=$('tlVer');if(!el){el=document.createElement('p');el.id='tlVer';el.className='tl-ver';const t=$('title');const n=$('tlAuth');(n&&n.parentNode||t).appendChild(el);}el.textContent='TOPS v'+window.TOPS_VER+' · Season 1'+(window.TOPS_DG_ERR?' · dm: '+window.TOPS_DG_ERR:'');}catch(e){}return r;};
 let lt=null;
@@ -20119,7 +20119,7 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const API = { KINDS, CAP, MATE_PER_HOUR, make, clean, add, read, done, actionable, unread, byKind, view, MATE_PRESETS, matePreset };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_INBOX = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
+</script>
 <script>/* TOPS Home event link data hook (Career, 8 Dec; Producer: "a data hook so the Home event link can read the live event name and state for the 'View Circuit' label").
    READ ONLY and PURE: describe(t) turns the Home's own 'tonight' read (TOPS_S4HOUSE.tonight(), the shape tc/s4house.js builds from the Circuit) into one
    small object Experience can print. It never books, never pays, never writes a save and never changes what the Circuit offers. Nothing here is stored.
@@ -20330,7 +20330,7 @@ window.TOPS_FACEKIT={"v":"s4faces-1","cast":{"Big Mal":{"id":"bigmal","facex":{"
   const API = { FLAG, BUDGET_MS, STEPS, FIRST30, SETUP, PRESETS, DEFAULTS, DOUBLES, NAME_MAX, enabled, cleanName, start, next, view, effective, metrics, remainingMs, restore };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; if (root) root.TOPS_ONBOARD = API;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.54)</script>
 <script>/* TOPS "Keep your career safe" prompt model (Career, 9 Dec; spec: claude/engine/141-save-your-progress-prompt-spec-8dec.md from Engine, Experience draws it).
    PURE: no DOM, no save, no network, no clock. The caller passes in what it knows (finished matches, the screen, whether anything is on top) and keeps the small
    state object this returns wherever the guest save lives (`guestNudge`). Nothing here touches a career, a season, a bank or a sign-in.
@@ -29263,7 +29263,7 @@ html.menu2 #rbApp.s4h .s4h-dcard .rb-sh h3{font-size:20px}
   UI.wire = function () { const r = _wire.apply(this, arguments); try { shell(); } catch (e) { console.warn('s4 hub shell', e); } return r; };
   window.TOPS_S4HUB = { reshapeCircuit, shell, recommend, moneyView, practice, skipTarget, skipButton };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.7)</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.69)</script>
 <style>/* S4 Palace season screen (Experience wip/s4/palace-season), scoped under #rbApp.s4h .s4p; the hub's tokens (--s4*) */
 #rbApp.s4h{--c-pl:#a35cff;--c-wc:#2bb3a3;--c-pt:#8d96a6;--c-eu:#3d8bff;--c-gs:#f2c14e;--c-wo:#e1262d}
 #rbApp.s4h .s4p{display:flex;flex-direction:column;gap:14px;margin-top:4px}
@@ -32938,7 +32938,7 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
   if (typeof bullLand === 'function') { const _bl = bullLand; bullLand = function () { const r = _bl.apply(this, arguments); try { render(); } catch (e) {} return r; }; }
   window.TOPS_S4BUG = { render, active, _html: () => { try { return html(); } catch (e) { return String(e); } } };
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
+</script>
 <style>/* Kauri Arms partner picker (doc 150). Tokens: red primary 56px, ivory secondary, 8px buttons, 10px cards, 16px padding, 1px borders, no glows. */
 #rbApp .s4pk-row,.s4pk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#e9e4d8}
 .s4pk-row b{color:#f1ece2;font-weight:800}.s4pk-row em{font-style:normal;color:#a3a5ab;font-weight:600}
@@ -33050,7 +33050,7 @@ body.s4m.s4m-seen .pa.pt #paLabel,body.s4m.s4m-seen .pa.ptim #paLabel{display:bl
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-s4pick]'); if (b) { ev.preventDefault(); ev.stopPropagation(); open(); } }, true);
   window.TOPS_PICK = { row, open, close };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.77)</script>
 <style>/* S4 creator v2 (doc 152). Tokens: canvas #101114, surface #191a1e, stage #1c1d21, ivory #f1ece2, red #e2232a, 8px buttons, 44px targets, 16px gutters. */
 #creator.s4cr.s4cr2 .s4cr-art{display:none}
 #creator.s4cr.s4cr2 .cx-stage{background:#1c1d21}
@@ -42273,7 +42273,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
     window.flash = wrapped; try { flash = wrapped; } catch (e) {}
   } catch (e) {}
 })();
-</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.92)</script>
+</script>
 <style>/* S4 LEVEL UP v2 (Experience, ?s4=1; Producer 20:12): the whole screen. Rays behind an oversized number, you out front celebrating, big
    reward cards dealt face down (tap to claim), heavy confetti, a milestone that's its own bigger thing. Transforms and opacity only. */
 #s4Lvl{--acc:#e1262d;--acc2:#ff6b70;--ink:#fff;--card:#15171c;--line:rgba(255,255,255,.12);--glow:0;
@@ -42570,7 +42570,7 @@ html.bs-hold #result,html.bs-hold #rbApp.rb-resmode{visibility:hidden!important}
   watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3(), 0), check, M, tiles, teaser };
 })();
-</script>
+</script><script>window.TOPS_LOAD&&TOPS_LOAD.part('parse',0.93)</script>
 <style>/* S4 PRIZE MONEY (Experience, ?s4=1): coins from the prize into the bank chip. Transforms and opacity only. */
 .s4c-layer{position:fixed;inset:0;z-index:2147481700;pointer-events:none;overflow:hidden}
 .s4c-coin{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;will-change:transform,opacity;
@@ -43321,6 +43321,134 @@ body:has(#bsCut.on) #callout,body:has(#bsCut.on) #coCard{display:none!important}
   setInterval(tick, 140);
   window.TOPS_CHECKOUT = { on: true, compute, tick };
 })();
+</script>
+<script>/* TOPS checkout pressure (Feel and Juice, backlog 20). DEFAULT ON, kill switch ?pressure=0 (kept for the tab in sessionStorage; ?pressure=1 turns it back on).
+   Off = src: the module installs nothing (no style, no element, no wrap, no timer) and every other module behaves exactly as before.
+   Presentation only: no scoring, aim, scatter, turn order, AI, timer that touches play, or save is read for writing. It reads S and the game's own route() / oneDart(). Nothing is stored.
+   LEVEL 0..3 (pure, see level()): it needs YOUR turn in a live two-player match (not practice, drills, bull-up, double-in before you are in, a computer turn, a remote seat) and a finish in reach
+   with the darts you have left this visit. reach 1 = a route exists in the darts left, reach 2 = one dart on a double or the bull. stakes 0 = routine leg, 1 = the leg wins the match
+   (match darts), 2 = deciding leg (both sides one leg from the match).
+        stakes:   routine   match darts   deciding
+     reach 1         1           1            2
+     reach 2         1           2            3
+   What the player sees: the screen corners tighten under a dark vignette (the board centre, the pad and the score panel stay clear: the gradient is clear to 66% of the way out).
+     L1 a light, steady tightening. L2 a slow pulse and a quiet low heartbeat (lub-dub every 1.7 s). L3 a faster pulse (1.15 s), a deeper vignette with a faint warm edge, a slightly louder heartbeat.
+     The release: when the level drops to 0 the vignette fades out over 0.6 s, and after a miss that leaves the leg running (level 2 or 3 before the dart) one soft exhale of crowd noise.
+     A win, a bust or a deciding banner brings its own moment: this module hides under .s4py / .s4max / #decBanner and adds no sound of its own to a win.
+   Sound follows the game's own setting (AU.on, AU.ctx); the heartbeat never plays when sound is off. prefers-reduced-motion: no pulse and no fade, a steady vignette.
+   Timers: no setInterval, no animation frame loop. Two chains of setTimeout that each end the moment the level is 0 (or the tab hides); the CSS pulse is a CSS animation. */
+(function (root) {
+  'use strict';
+  const BEAT_MS = [0, 0, 1700, 1150], GUARD_MS = 700, REL_MS = 600;
+  /* LEVEL[reach][stakes]: reach 0 = no finish in reach */
+  const LEVEL = [[0, 0, 0], [1, 1, 2], [1, 2, 3]];
+
+  /* pure: the finish in reach. score, darts left this visit; route(s,d) is the game's (null when none), one(s) = oneDart */
+  function oneDartLocal(s) { return s === 50 || (s >= 2 && s <= 40 && s % 2 === 0); }
+  function reachOf(score, left, route, one) {
+    if (!(score >= 2 && score <= 170) || !(left >= 1)) return 0;
+    if ((one || oneDartLocal)(score)) return 2;
+    try { return route && route(score, left) ? 1 : 0; } catch (e) { return 0; }
+  }
+  /* pure: stakes of the leg being played. 0 routine, 1 this leg wins the match, 2 deciding leg */
+  function stakesOf(s, me) {
+    try {
+      const z = s.s4 && s.s4.sets, need = z ? z.legs : Math.ceil((s.bestOf || 1) / 2), i = s.p.indexOf(me), op = s.p[1 - i];
+      const meWins = (me.legs | 0) === need - 1 && (!z || z.won[i] === z.toWin - 1);
+      if (!meWins) return 0;
+      const opWins = (op.legs | 0) === need - 1 && (!z || z.won[1 - i] === z.toWin - 1);
+      return opWins && (need >= 2 || (z && z.toWin > 1)) ? 2 : 1;
+    } catch (e) { return 0; }
+  }
+  /* pure: match state -> { level 0..3, reach, stakes }. s = the game's S (read only); o = { route, oneDart } for tests */
+  function level(s, o) {
+    const none = { level: 0, reach: 0, stakes: 0 };
+    try {
+      o = o || {};
+      if (!s || s.done || s.practice || s.drill || s.bull || s.mateTurn || !s.p || s.p.length !== 2) return none;
+      const me = s.p[s.cur]; if (!me || me.ai || (s.online && s.cur !== 0)) return none;
+      if (s.din && !me.opened) return none;
+      const left = 4 - (s.dart | 0), vis = Array.isArray(s.visit) ? s.visit : [];
+      if (left < 1 || left > 3 || vis.length >= 3 || (vis.length && vis[vis.length - 1].bust)) return none;
+      const reach = reachOf(me.score, left, o.route || (typeof route === 'function' ? route : null), o.oneDart || (typeof oneDart === 'function' ? (x => !!oneDart(x)) : null));
+      if (!reach) return none;
+      const stakes = stakesOf(s, me);
+      return { level: LEVEL[reach][stakes], reach, stakes };
+    } catch (e) { return none; }
+  }
+  /* call the original first and unchanged (this, arguments, return value, exception all pass through); our hook runs after, only inside try/catch, and cannot stop the original */
+  function wrapAfter(orig, pre, post) {
+    return function () {
+      let p = 0; try { p = pre ? pre() : 0; } catch (e) {}
+      let r, err = null, threw = false;
+      try { r = orig.apply(this, arguments); } catch (e) { threw = true; err = e; }
+      try { post(p, threw); } catch (e) {}
+      if (threw) throw err; return r;
+    };
+  }
+  const API = { wrapAfter, level, reachOf, stakesOf, LEVEL, BEAT_MS, GUARD_MS, REL_MS };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
+  if (typeof window === 'undefined' || !root.document) return;
+  if (root.TOPS_PRESSURE) return;
+
+  const readFlag = () => { try { const q = new URLSearchParams(location.search).get('pressure'); if (q === '1' || q === '0') { try { sessionStorage.setItem('tops_pressure', q); } catch (e) {} return q === '1'; }
+    const s = sessionStorage.getItem('tops_pressure'); if (s === '1' || s === '0') return s === '1'; } catch (e) {} return true; };
+  if (!readFlag()) { root.TOPS_PRESSURE = { on: false }; return; }
+
+  const CSS = '#s4pr{position:fixed;inset:0;z-index:30;pointer-events:none;contain:strict;will-change:opacity;opacity:0;transition:opacity .45s ease-out;background:radial-gradient(ellipse at 50% 42%,rgba(6,8,12,0) 66%,rgba(6,8,12,var(--pa,.2)) 100%)}'
+    + '#s4pr.pr-on{opacity:1}#s4pr.pr-rel{transition:opacity ' + REL_MS + 'ms ease-in}'
+    + '#s4pr.pr-1{--pa:.2}#s4pr.pr-2{--pa:.32}'
+    + '#s4pr.pr-3{--pa:.44;background:radial-gradient(ellipse at 50% 42%,rgba(6,8,12,0) 66%,rgba(6,8,12,var(--pa)) 100%),radial-gradient(ellipse at 50% 42%,rgba(255,90,70,0) 70%,rgba(255,90,70,.1) 100%)}'
+    + '#s4pr.pr-on.pr-2{animation:prBeat2 ' + BEAT_MS[2] + 'ms ease-in-out infinite}#s4pr.pr-on.pr-3{animation:prBeat3 ' + BEAT_MS[3] + 'ms ease-in-out infinite}'
+    + '@keyframes prBeat2{0%,100%{opacity:.78}14%{opacity:1}28%{opacity:.82}42%{opacity:.98}70%{opacity:.78}}'
+    + '@keyframes prBeat3{0%,100%{opacity:.7}12%{opacity:1}26%{opacity:.76}40%{opacity:1}72%{opacity:.7}}'
+    + '@media (prefers-reduced-motion:reduce){#s4pr,#s4pr.pr-rel{transition:none}#s4pr.pr-on.pr-2,#s4pr.pr-on.pr-3{animation:none;opacity:.85}}';
+
+  let styled = false, el = null, cur = 0, guardT = 0, beatT = 0, tok = 0;   /* tok: bumped on every turn, match end, screen change and hide; a timer from an older tok does nothing */
+  const sNow = () => { try { return typeof S !== 'undefined' ? S : null; } catch (e) { return null; } };
+  const css = () => { if (styled) return; styled = true; const st = document.createElement('style'); st.id = 'prCss'; st.textContent = CSS; document.head.appendChild(st); };
+  const cueUp = () => { const b = document.getElementById('bustCue'); return !!b && !b.hidden && b.getClientRects().length > 0; };
+  const busyUi = () => { try { return !!document.querySelector('.s4py,.s4max,#decBanner') || cueUp() || document.hidden; } catch (e) { return false; } };
+  function node() { if (!el) { css(); el = document.createElement('div'); el.id = 's4pr'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); } return el; }
+  function stopChains() { tok++; clearTimeout(guardT); clearTimeout(beatT); guardT = 0; beatT = 0; }
+  function sfxOk() { try { return typeof AU !== 'undefined' && !!AU.ctx && !!AU.master && AU.on !== false; } catch (e) { return false; } }
+  function lub(lv) { try { if (!sfxOk() || typeof thump !== 'function') return; const g = lv >= 3 ? .2 : .13; thump(56, .12, g, 0); thump(48, .14, g * .7, .17); } catch (e) {} }
+  function exhale() { try { if (!sfxOk() || typeof sfxSwell !== 'function') return; const lv = (sNow() && sNow().tier && sNow().tier.crowd) || .5; sfxSwell(lv * .16, .9, 420, .9, .12); } catch (e) {} }
+  function beat(k) {
+    if (k !== tok) return; beatT = 0; if (cur < 2 || busyUi()) { if (cur >= 2) beatT = setTimeout(() => beat(k), 400); return; }
+    lub(cur); beatT = setTimeout(() => beat(k), BEAT_MS[cur]);
+  }
+  function guard(k) {
+    if (k !== tok) return; guardT = 0; if (cur < 1) return; sync(false); if (cur >= 1 && k === tok) guardT = setTimeout(() => guard(k), GUARD_MS);
+  }
+  /* apply the state to the screen. fromLand = a dart just landed (so a drop to 0 is a release) */
+  function sync(fromLand, prev) {
+    const s = sNow(), L = level(s).level, was = prev == null ? cur : prev;
+    if (L === 0) {
+      cur = 0; stopChains();
+      if (el) { if (fromLand && was >= 1) el.classList.add('pr-rel'); el.classList.remove('pr-on'); }
+      if (fromLand && was >= 2) { try { const me = s && s.p && s.p[s.cur]; if (me && me.score > 0 && !s.done) exhale(); } catch (e) {} }
+      return;
+    }
+    const e = node(); e.className = 'pr-' + L + (busyUi() ? '' : ' pr-on');
+    const was2 = cur; cur = L;
+    const k = tok;
+    if (!guardT) guardT = setTimeout(() => guard(k), GUARD_MS);
+    if (L >= 2 && !beatT && was2 < 2) beatT = setTimeout(() => beat(k), 500);   /* the first beat half a second in: the turn's own sounds come first */
+  }
+  function hide() { cur = 0; stopChains(); if (el) el.classList.remove('pr-on'); }
+  function install() {
+    if (typeof document === 'undefined') return;
+    if (typeof startTurn === 'function') startTurn = wrapAfter(startTurn, null, () => { cur = 0; stopChains(); sync(false); });
+    if (typeof land === 'function') land = wrapAfter(land, () => cur, (p, threw) => { if (!threw) sync(true, p); });
+    if (typeof endMatch === 'function') endMatch = wrapAfter(endMatch, null, hide);
+    if (typeof showScreen === 'function') showScreen = wrapAfter(showScreen, null, hide);
+    try { document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else sync(false); }); addEventListener('pagehide', hide); } catch (e) {}
+    try { const q = document.getElementById('btnQuit'); if (q) q.addEventListener('click', hide, true); } catch (e) {}
+  }
+  install();
+  root.TOPS_PRESSURE = { on: true, level: () => level(sNow()), cur: () => cur, el: () => el, sync, hide };
+})(typeof window !== 'undefined' ? window : this);
 </script>
 <script>/* TOPS S4 XP REWARD LINE + PERSONAL BEST HISTORY (Builder, 14 Dec; backlog 30 and 51). ON by default. Kill switch: ?xphist=0 (held in sessionStorage tops_xphist for that tab session
    only, like tc/s4objhub.js and tc/s4payoff.js; never localStorage; ?xphist=1 turns it back on). Flag off: this file draws nothing, adds no CSS, wraps nothing, starts no timer.
