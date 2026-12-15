@@ -188,6 +188,7 @@ const s4af=fs.existsSync('tc/s4audiofix.js')?`<script>${fs.readFileSync('tc/s4au
 const s4ts=fs.existsSync('tc/s4throwsame.js')?`<script>${fs.readFileSync('tc/s4throwsame.js','utf8')}</script>\n`:'';   /* S4 THROWSAME (default on, ?throwsame=0 off): the player's pane figure takes the same poseDarts path as the cast opponents (Kayden); needs s4throwanim */
 const s4tpose=fs.existsSync('tc/s4tripopose.js')?`<script>${fs.readFileSync('tc/s4tripopose.js','utf8')}</script>\n`:'';   /* S4 TRIPOPOSE (default on, ?tripopose=0 off): every Tripo figure takes Hayden's finger curl (as an angle about X, not his absolute quaternion) and the pull lift */
 const s4cc=fs.existsSync('tc/s4charcons.js')?`<script>${fs.readFileSync('tc/s4charcons.js','utf8')}</script>\n`:'';   /* S4 CHARCONS (default on, ?charcons=0 off): per-character shirt colour, hand size, surface roughness and emissive lift for the 28 Tripo models, as data (tc/s4charcons.js) */
+const s4df=fs.existsSync('tc/s4davidfix.js')?`<script>${fs.readFileSync('tc/s4davidfix.js','utf8')}</script>\n`:'';   /* S4 DAVIDFIX (default on, ?davidfix=0 off): David's head scale and head carriage match Hayden's (tc/s4davidfix.js) */
 const s4wf=fs.existsSync('tc/walkfix.js')?`<script>${fs.readFileSync('tc/walkfix.js','utf8')}</script>\n`:'';   /* WALKFIX (default on, ?walkfix=0 off): the walk-on clips retargeted onto the Tripo figure (body twist, dart by the head) */
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
 const s4fb=fs.existsSync('tc/s4fallback.js')?`<script>${fs.readFileSync('tc/s4fallback.js','utf8')}</script>\n`:'';   /* S4 FALLBACK (default on, ?fallback=0 off): a late or failed model file (friends included) is drawn as a same-sex Tripo stand-in; last */
@@ -308,6 +309,7 @@ const page0Mods=[
   s4ts,
   s4tpose,
   s4cc,
+  s4df,
   s4fb,
   s4dbf,
   s4off,
