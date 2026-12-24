@@ -29,8 +29,8 @@ if 'logo' in F: i=Image.open(F['logo']); w=1100; i=i.crop(i.getbbox()); i.resize
 # the loader's first frame: a blur of each picture small enough to live in the page (tc/s4boot.html, between the LQ marks)
 import base64, io, re
 B=ROOT+'/tc/s4boot.html'; h=open(B).read()
-for f,k,w in(('tall','LQT',28),('wide','LQW',56)):
-    p=D+f'palace_{f}.webp'
+for f,k,w in(('palace_tall','LQT',28),('palace_wide','LQW',56),('kauri_tall','LKT',28),('kauri_wide','LKW',56)):
+    p=D+f'{f}.webp'
     if os.path.exists(p):
         i=Image.open(p).convert('RGB'); i=i.filter(ImageFilter.GaussianBlur(i.width/w/1.6)).resize((w,round(i.height*w/i.width)),3); b=io.BytesIO(); i.save(b,'WEBP',quality=45,method=6); h=re.sub(r'/\*'+k+r'\*/.*?/\*'+k+r'E\*/',lambda m:f"/*{k}*/url(data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()})/*{k}E*/",h); print(k,len(b.getvalue()),'bytes')
 open(B,'w').write(h)
