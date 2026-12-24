@@ -35,6 +35,7 @@ class Build:
         b.s = charseg.Seg(key, m, b.col0, lm, meta, S); b.s.Lab0 = b.s.Lab.copy(); b.nrm0 = fillr(b.nrm0, b.s.cov); b.rgh0 = fillr(b.rgh0, b.s.cov) if b.rgh0 is not None else None; b.T = gl.tangents(m['P'], m['N'], m['U'], m['I'])
         P = np.round(m['P'] * 2e5).astype(np.int64); _, b.weld = np.unique(P, axis=0, return_inverse=True); b.weld = b.weld.ravel(); b.nw = b.weld.max() + 1; b.wp = np.zeros((b.nw, 3)); b.wp[b.weld] = m['P']; b.wn = np.zeros((b.nw, 3)); np.add.at(b.wn, b.weld, m['N']); b.wn /= np.linalg.norm(b.wn, axis=1, keepdims=True) + 1e-9
         b.fixnormals()
+        b.aomap = b.ao(); b.underarm()
         b.hairref = None
         if key == 'hayden':     # his approved hair colour is the shipped file's; the older file only lends its finer detail
             g2 = glb.read(geo); j2 = g2[0]; a = charseg.fillr(charseg.lab(rz(np.array(Image.open(io.BytesIO(glb.image(j2, g2[1], j2['textures'][j2['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']))).convert('RGB')))), b.s.cov); q = b.s.Lab; b.hairref = blur(a, 4) + (q - blur(q, 4))
@@ -78,6 +79,12 @@ class Build:
         e = np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); A = sp.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)); A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; x = tgt.copy()
         for _ in range(26): x = np.where(brd[:, None], tgt, (A @ x) * .93)
         return lab + fillr(b.raster(x), b.s.cov)
+    def underarm(b):
+        """the crease between arm and side was never seen by the picture maker: black noise that opens up when the arm lifts. There the hem is a clean ring round the arm: skin past it, shirt before it"""
+        s = b.s; ao = b.aomap; g = s.g; B = b.m['bones']; at = getattr(s, 'armt', None); b.occ = np.zeros((S, S), 'f4'); b.occA = b.occ
+        if at is None: return
+        sm = fillr(blur(fillr(ao, s.cov), 2), s.cov); arm = ss(.47, .53, g[..., 3]) * (at < 5); y, x = s.pos[..., 1], np.abs(s.pos[..., 0]); ay = B['RightArm'][1]; A = ss(.58, .40, sm) * arm; sk = ss(-.012, .012, np.where(at < 5, at, 0)); s.skin = (s.skin + (sk - s.skin) * A).astype('f4'); s.cloth = (s.cloth + (1 - sk - s.cloth) * A).astype('f4')
+        T_ = ss(.50, .34, sm) * (g[..., 0] + g[..., 3] > .6) * (1 - ss(.47, .53, g[..., 3])) * ss(.045, .06, x) * ss(ay - .16, ay - .13, y) * (1 - ss(ay + .0, ay + .02, y)); s.skin = (s.skin * (1 - T_)).astype('f4'); s.cloth = np.maximum(s.cloth, T_).astype('f4'); b.occA = A.astype('f4'); b.occ = np.maximum(A, T_).astype('f4'); b.aomap = ao + (np.maximum(ao, .66) - ao) * b.occ
     def slivers(b, L):
         """UV slivers that lie under another chart took that chart's colour: a triangle corner that now disagrees with the same point's other triangles, where the source agreed, gets their colour"""
         m = b.m; U, I = m['U'], m['I']; n = 0; T = U[I]; pts = np.concatenate([T[:, k] * .8 + T[:, (k + 1) % 3] * .1 + T[:, (k + 2) % 3] * .1 for k in range(3)] + [T.mean(1)]); w = np.concatenate([b.weld[I[:, k]] for k in range(3)] + [b.weld[I[:, 0]]]); chunk = lambda im: np.concatenate([b.sample(im, pts[i:i + 30000]) for i in range(0, len(pts), 30000)]); A, B0 = chunk(L), chunk(b.s.Lab0); o = np.argsort(w, kind='stable'); ws = w[o]; st = np.flatnonzero(np.r_[True, ws[1:] != ws[:-1]]); med = lambda X: np.stack([np.array([np.median(v) for v in np.split(X[o, c], st[1:])]) for c in range(3)], 1); MA, MB = med(A), med(B0); g = np.searchsorted(ws[st], w)
@@ -126,7 +133,7 @@ class Build:
         plo, _ = b.lowfield(L, s.pants, .035); plo = fillr(b.raster(plo[b.weld]), s.cov); pm = np.median(L[s.pants > .8], 0); L[..., 0] += (17 + (plo[..., 0] - pm[0]) * .3 - plo[..., 0]) * s.pants * .85 * (plo[..., 0] < 32)
         b.hgt = np.zeros((S, S), 'f4'); b.nail = np.zeros((S, S), 'f4')
         if key_is_mate(b.key): b.hands(L)
-        ao = b.ao(); b.aomap = ao
+        ao = b.aomap; o = b.occ[..., None]; clean = tl * s.skin[..., None] + T * (1 - s.skin[..., None]); L += (clean - L) * o * .97
         # 4. seams, then crispness
         L = fillr(L, s.cov); L = b.seams(L); L = fillr(L, s.cov); x = L[..., 0]; amt = (.55 if b.lowres else .28); b.edge = ed = ss(.55, .95, blur(s.cov.astype('f4'), 1.2)); L[..., 0] = x + (x - blur(x, 1.6 if b.lowres else 1.1)) * amt * (1 - s.eye) * ed + (x - blur(x, 5)) * .10 * hair * ed
         if b.lowres:     # 1K originals: give back the fine grain the upscale cannot invent (skin mottling, single hairs along the local flow)
@@ -200,11 +207,11 @@ class Build:
             mm = s.poly(P, -max(.6, r * .06), max(.6, r * .07))[q]; bl = np.clip(mm * 1.05, 0, 1) * .9; L[q] = src + (e - src) * bl[:, None]; b.eyeb[q] = np.maximum(b.eyeb[q], np.clip(mm, 0, 1))
     def rough(b, ao):
         s = b.s; p = lambda i, w: np.exp(-(((s.px - s.lm[i][0]) ** 2 + (s.py - s.lm[i][1]) ** 2) / (s.fw * w) ** 2)) * s.vis; tz = np.clip(p(151, .20) + p(9, .12) + p(195, .09) + p(4, .08) + p(205, .06) * .4 + p(425, .06) * .4 + p(199, .09) * .7, 0, 1)
-        r0 = b.rgh0 if b.rgh0 is not None else np.full((S, S), .6, 'f4'); det = np.clip(r0 - blur(r0, 14), -.2, .2); f = s.skin; r = np.full((S, S), .8, 'f4'); H = s.head
+        r0 = b.rgh0 if b.rgh0 is not None else np.full((S, S), .6, 'f4'); det = np.clip(r0 - blur(r0, 14), -.2, .2) * (1 - b.occ); f = s.skin; r = np.full((S, S), .8, 'f4'); H = s.head
         r = r * (1 - f) + (.50 - .08 * tz) * f; r = r * (1 - s.hair) + .45 * s.hair; r = r * (1 - s.cloth) + .86 * s.cloth; r = r * (1 - s.pants) + .84 * s.pants; r = r * (1 - s.shoe) + .58 * s.shoe; r = r * (1 - s.lips) + .43 * s.lips
         r += det * (.40 * f + .45 * s.hair + .35 * s.cloth + .4 * s.shoe); cn = sum(np.exp(-(((s.px - s.lm[i][0]) ** 2 + (s.py - s.lm[i][1]) ** 2) / (s.fw * .045) ** 2) ** 2) for i in (61, 291)) * s.vis; r = r + (np.maximum(r, .6) - r) * np.clip(cn, 0, 1); r = r * (1 - b.nail) + .34 * b.nail; r = r * (1 - b.glossy) + .30 * b.glossy; r = np.clip(r, .3, .97); r = r * (1 - b.eyeb) + .08 * b.eyeb; b.orm = fill(np.stack([ao, r, b.eyeb], -1), s.cov)
     def normal(b):
-        s = b.s; n = b.nrm0.copy(); lx, ly = n[..., 0], n[..., 1]; rng = np.random.default_rng(11); w = lambda q: rng.normal(size=(S, S)).astype('f4')
+        s = b.s; n = b.nrm0.copy(); n[..., :2] *= (1 - b.occ)[..., None]; lx, ly = n[..., 0], n[..., 1]; rng = np.random.default_rng(11); w = lambda q: rng.normal(size=(S, S)).astype('f4')
         soft = b.eyeb[..., None]; 
         def grad(h): return cv2.Sobel(h, cv2.CV_32F, 1, 0) / 8, cv2.Sobel(h, cv2.CV_32F, 0, 1) / 8
         a = blur(w(0), 1.1); pore = -np.clip(a / a.std() - .7, 0, 3); fine = blur(w(0), 2.4); fine = fine / fine.std(); h = pore * .55 + fine * .22; gx, gy = grad(h.astype('f4')); amp = s.skin * (1 - s.lips) * (.55 + .5 * np.clip(b.red, 0, 1)) * (1 - s.eye) * .42
