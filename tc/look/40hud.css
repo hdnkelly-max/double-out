@@ -153,7 +153,7 @@ html.look:not(#_) body.s4m:has(#s4bug .bft.ov) .pa.off.pt #paLabel#paLabel{displ
 html.look:not(#_) body.s4m.lk-match .pa.late #paLabel#paLabel{color:#FF8A84!important}
 html.look:not(#_) body.s4m.lk-match .pa-verdict{display:none!important}   /* the strip says the same word for longer */
 html.look:not(#_) body.s4m.lk-match .pa-ringhint{z-index:3!important;width:100vw!important;background:var(--hu-can)!important;opacity:0!important}
-html.look:not(#_) body.s4m.lk-match.ring-hint:has(.pa.pulling:not(.inwin)) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:has(.pa:is(.pulling,.late,.ptim)) #s4Ft .pk{visibility:hidden!important}   /* one line at a time, and never over the other player's row */
+html.look:not(#_) body.s4m.lk-match.ring-hint:has(.pa.pulling:not(.inwin)) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:has(.pa:is(.pulling,.late,.off)) #s4Ft .pk{display:none!important}   /* one line at a time, and never over the other player's row */
 html.look:not(#_) body.s4m.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1!important}
 html.look #s4Ft .pk .ic,html.look #s4Ft .pk small{display:none!important}
 html.look #s4Ft .pk b{font:600 14px/31px var(--hu-b)!important}
@@ -169,7 +169,8 @@ html.look #s4pr{z-index:27!important}   /* the pressure vignette darkens the pic
 /* what he says between visits: the dock's last line, never over a face. It gives way to a finish and to a hint */
 html.look:not(#_) body.s4m #banter{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:var(--lk-pull,0px)!important;max-width:none!important;height:calc(var(--hu-strip) - 1px);box-sizing:border-box;padding:0 14px!important;align-items:center!important;gap:9px;border-radius:0!important;border:0!important;background:var(--hu-can)!important;font:500 14px/1 var(--hu-b)!important;color:var(--hu-ink)!important;z-index:31}
 html.look:not(#_) body.s4m #banter b{font:400 18px/1 var(--hu-d)!important;letter-spacing:.03em;color:var(--hu-acc)!important;padding-top:2px}
-html.look:not(#_) body.s4m:has(#banter.show) .pa.off.pt #paLabel#paLabel{display:none!important}
+/* on your own throw the pad's honest line ('Getting ready', 'Keep holding') beats a word from the other man; at any other time his word stands */
+html.look:not(#_) body.s4m:has(#banter.show):not(:has(#s4bug .brow.me.on)) .pa.off.pt #paLabel#paLabel{display:none!important}html.look:not(#_) body.s4m:not(.feel-hold):has(.pa.off.pt):has(#s4bug .brow.me.on) #banter{display:none!important}
 html.look:not(#_) body.s4m:has(#s4bug .bft:is(.pr,.hh:not(.op))) #banter{display:none!important}
 html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #banter{left:50%!important;right:auto!important;width:var(--hu-mid)!important;transform:translateX(-50%)!important;height:var(--lk-sb);flex-direction:column;justify-content:center;white-space:normal;text-align:center}
 
@@ -311,8 +312,14 @@ html.look #dcdAtm{background:none!important;box-shadow:inset 0 0 70px rgba(232,1
 html.look:not(#_) .s4nine{right:0;top:auto;bottom:calc(100% - var(--hu-sy));border:0;border-radius:0;padding:7px 10px 7px 16px;background:var(--hu-can);box-shadow:none}html.look:not(#_) .s4nine b{font:400 19px/1 var(--hu-d);letter-spacing:.04em;text-shadow:none;color:var(--hu-gold)}html.look:not(#_) .s4nine span{border-radius:3px;font:400 24px/1 var(--hu-d);padding:4px 9px 1px;background:var(--hu-gold)}
 html.look:not(#_) .s4n9 .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));transform:none;border:0;box-shadow:none;background:var(--hu-can);padding:16px 16px 10px;text-align:left;animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}html.look:not(#_) .s4n9 .mx-nm b{font:400 58px/.95 var(--hu-d);text-shadow:none;-webkit-text-fill-color:var(--hu-gold)}html.look:not(#_) .s4n9 .mx-nm small{font:600 14px/1.2 var(--hu-b);letter-spacing:0;text-indent:0;text-shadow:none;color:var(--hu-ink)}
 /* the routes list, a sheet on the dock */
-html.look:not(#_) body.s4m #routes .rt-bar{display:none!important}
-html.look:not(#_) body.s4m.hud-rt #routes{top:auto!important;left:0!important;right:0!important;bottom:calc(var(--lk-sb,132px) + var(--lk-pull,0px))!important;z-index:35!important}
+html.look:not(#_) body.s4m:not(.hud-rt) #routes .rt-bar{display:none!important}
+html.look:not(#_) body.s4m.hud-rt #routes#routes{position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:calc(var(--lk-sb,132px) + var(--lk-pull,0px))!important;width:auto!important;margin:0;padding:0;border-radius:0;background:var(--hu-can);box-shadow:none;z-index:35!important}
+html.look:not(#_) body.s4m.hud-rt #routes.rail-on .rt-bar{display:flex!important;height:52px!important;min-height:52px}html.look:not(#_) body.s4m.hud-rt #routes .rt-rail{gap:1px;height:52px}
+html.look:not(#_) body.s4m.hud-rt #routes .rt{height:52px!important;min-height:52px;border:0;border-radius:0;background:var(--hu-rai);box-shadow:none;color:var(--hu-ink)}html.look:not(#_) body.s4m.hud-rt #routes .rt.on{background:#2A2E35;box-shadow:inset 0 -3px 0 var(--hu-red);color:var(--hu-ink)}
+html.look:not(#_) body.s4m.hud-rt #routes .rt .rc{font:400 20px/1 var(--hu-d)!important;letter-spacing:.03em;padding:2px 4px 0!important;background:none!important;box-shadow:none!important;color:inherit!important;text-decoration:none!important}html.look:not(#_) body.s4m.hud-rt #routes .rt .rc.d{color:var(--hu-grn)!important}html.look:not(#_) body.s4m.hud-rt #routes .rt .rc+.rc::before{display:none}
+/* a wide screen has the list instead of the row: it stands on the dock, over the strip */
+html.look:not(#_) body.s4m.hud-rt #routes:not(.rail-on) .rt-bar{display:none!important}html.look:not(#_) body.s4m.hud-rt #routes:not(.rail-on) .rt-list{display:flex!important;position:static!important;margin:0;padding:6px 0;border:0;border-radius:0;background:var(--hu-rai)}
+html.look:not(#_) body.s4m.lk-match:not(.lk-phone).hud-rt #routes#routes{left:50%!important;right:auto!important;width:320px!important;transform:translateX(-50%)}
 /* the caller's words over a camera cut */
 html.look:not(#_) #bsCut .vo{left:0;top:0;max-width:100%;border:0;border-radius:0;padding:9px 22px 8px 14px;gap:10px;background:linear-gradient(90deg,rgba(11,12,14,.92) 80%,rgba(11,12,14,0));box-shadow:none}
 html.look:not(#_) #bsCut .vo b{font:400 17px/1.1 var(--hu-d);letter-spacing:.04em;color:var(--hu-acc)}html.look:not(#_) #bsCut .vo span{font:500 15px/1.25 var(--hu-b);color:var(--hu-ink)}
@@ -391,3 +398,7 @@ html.look:not(#_) body.lk-match:not(.s4m) .sb{background:var(--hu-can)!important
 
 /* a tall phone with a notch: the figures stop growing at the width that keeps both faces clear of each other */
 @media (orientation:portrait) and (max-width:799px){html.look:not(#_) #s4Intro .vs:not(.many) .ph .cast,html.look:not(#_) #s4Intro .vs:not(.many) .pl.me .ph .cast{height:min(205%,194vw)}}
+
+/* 'So close' and the visit score share one place: the words go first */
+html.look:not(#_) body.bustcue-on #vscore#vscore{display:none!important}
+@media (max-width:420px){html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.sets .brow:not(.on) .blv{display:none}}

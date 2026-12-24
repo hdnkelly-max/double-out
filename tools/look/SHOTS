@@ -1,2 +1,3 @@
-match 0
-match 6
+# hud: "hud <WxH> <tier>" and "firstmatch <WxH>" (tools/look/hud.js); "test <file>[,file]" runs repo tests on the same page
+test s4-hud.js,s4-padtruth.js,s4-first-throw.js,s4-ring.js,s4-bust.js
+test s4-decider.js,s4-checkout.js,s4-introcard.js,s4-bustleg.js,s4-payoff.js,s4-bug.js,s4-coexist.js
