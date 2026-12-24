@@ -78,7 +78,7 @@
       float fr=1.-step(.036,v.x)*step(v.x,.964)*step(.026,v.y)*step(v.y,.795);c+=fr*(band*.42*(.25+L)+sp*.16*L)*vec3(1.,.84,.52);c+=(1.-fr)*fg*band*.06;}
     gl_FragColor=vec4(c,1.);}`;
   /* no nearness mask with this picture: take the middle as near, so foil stays round the edge */
-  let soft = ''; const SOFT = () => { if (soft) return soft; const c = document.createElement('canvas'); c.width = 60; c.height = 84; const x = c.getContext('2d'), g = x.createRadialGradient(30, 44, 6, 30, 44, 40); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.5, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,.12)'); x.fillStyle = g; x.fillRect(0, 0, 60, 84); return soft = c.toDataURL(); };
+  let soft = ''; const SOFT = () => { if (soft) return soft; const c = document.createElement('canvas'); c.width = 60; c.height = 84; const x = c.getContext('2d'), g = x.createRadialGradient(30, 36, 10, 30, 40, 46); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.55, 'rgba(255,255,255,.72)'); g.addColorStop(1, 'rgba(255,255,255,.20)'); x.fillStyle = g; x.fillRect(0, 0, 60, 84); return soft = c.toDataURL(); };
   const LV = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 }, LIVE = [];
   function live(card, d) {
     const art = card.querySelector('.tc__art'); if (!art || !d.art || card._gl) return null;
