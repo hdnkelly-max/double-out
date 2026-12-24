@@ -14,6 +14,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1200);
     await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 0; persist(); $('login').hidden = true; playNext(); });
     for (let i = 0; i < 120 && !(await p.evaluate(() => typeof S !== 'undefined' && S && !S.done && S.view === 0 && S.cur === 0 && !S.busy)); i++) await p.waitForTimeout(250);
+    await p.evaluate(() => { if (S.bull) { S.bull = null; S.cur = 0; S.busy = false; startTurn(); } });   /* the coach starts with your first visit: at the bull the line says 'Nearest the bull throws first' (24 Dec) */
     await p.waitForTimeout(800); return { p, ctx }; };
   const st = p => p.evaluate(() => { const e = document.getElementById('s4Ft'), pa = document.getElementById('pullArea').getBoundingClientRect(); if (!e) return { el: false, pal: getComputedStyle(document.getElementById('paLabel')).visibility };
     const box = q => { const k = e.querySelector(q); if (!k) return null; const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };

@@ -12,8 +12,8 @@ html.look.hv4{--hu-acc:#4CC98A;--hu-line:linear-gradient(90deg,#12A05C 0 50%,#F2
 html.look.hv5{--hu-acc:#9CCBEA;--hu-line:linear-gradient(90deg,#EAF4FB,#7DB6DE)}
 html.look.hv6{--hu-acc:#E8B84A;--hu-line:var(--hu-foil)}
 
-/* ================= header: laid over the board's dark surround, no bar ================= */
-html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,rgba(8,9,11,.92) 0,rgba(8,9,11,.86) calc(100% - 82px),rgba(8,9,11,.5) calc(100% - 44px),rgba(8,9,11,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 74px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 74px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
+/* ================= header: one slim solid bar; the board starts under it and its numbers are never covered ================= */
+html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,var(--hu-can) calc(100% - 14px),rgba(11,12,14,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 12px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
 html.look:not(#_) body.lk-match #hud .top .wm{display:none!important}
 html.look:not(#_) body.s4m #hud .top .s4m-ev{border:0;padding:0;margin:0;flex:1 1 auto;min-width:0}
 html.look:not(#_) body.s4m #hud .top .s4m-ev b{font:400 20px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-overflow:ellipsis}
@@ -52,7 +52,7 @@ html.look .pa.pt{background:none!important;border:0!important}
 html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:rgba(11,12,14,.996)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
 html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
 html.look #s4bug .hp:not(.many):has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
-html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}
+html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.bull .brow.on .bsc{font-size:46px}html.look #s4bug .hp-c.on{box-shadow:inset 0 3px 0 var(--hu-red);background:var(--hu-rai)}
 html.look:not(#_) #s4bug .hp .brow{position:relative;display:flex;align-items:stretch;height:auto;min-height:0;border:0;background:none;padding-left:max(14px,env(safe-area-inset-left,0px));box-sizing:border-box}
 html.look:not(#_) #s4bug .hp .brow.on{background:linear-gradient(90deg,var(--hu-rai),var(--hu-sur) 70%)}
 html.look:not(#_) #s4bug .hp .bmk{position:absolute;left:0;top:0;bottom:0;width:4px;display:block}
@@ -144,8 +144,8 @@ html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.
 html.look:not(#_) body.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
 /* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
 html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
-html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op))) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
-html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa:is(.pulling,.late,.ptim)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa.off.pt) #s4bug .bft:not(.ov)>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa:is(.pulling,.late,.ptim)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa.off.pt) #s4bug .bft:not(.ov)>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh):not(.bl)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
 html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
 html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
 html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
