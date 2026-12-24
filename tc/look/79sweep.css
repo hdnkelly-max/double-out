@@ -2,7 +2,7 @@
 html.look:not(#_) .lka{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;flex:none;background:50%/100% 100% no-repeat;font-style:normal}
 html.look:not(#_) .lka>b{font:400 24px/1 var(--lk-disp);letter-spacing:-.01em;padding-top:2px;color:#2e2009;text-shadow:0 1px 0 rgba(255,240,200,.55)}html.look:not(#_) .lka>b.l{font-size:19px}
 html.look:not(#_) .lka.silver>b{color:#24272d;text-shadow:0 1px 0 rgba(255,255,255,.6)}html.look:not(#_) .lka.bronze>b{color:#2b1509;text-shadow:0 1px 0 rgba(255,205,170,.5)}html.look:not(#_) .lka.black>b{color:#8b8e95;text-shadow:none}html.look:not(#_) .lka.off{opacity:.7}
-html.look:not(#_) #achToasts{left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));max-width:440px;margin:0 auto}
+html.look:not(#_) #achToasts{left:12px;right:12px;width:auto;transform:none;box-sizing:border-box;top:calc(8px + env(safe-area-inset-top,0px));max-width:440px;margin:0 auto}
 html.look:not(#_) body:has(#rbApp:not([hidden]) #rbTabs) #achToasts{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.look:not(#_) #achToasts .ach-t{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;min-height:0;padding:10px 14px 10px 10px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);box-shadow:var(--lk-sh-2);clip-path:none}html.look:not(#_) #achToasts .ach-t::before,html.look:not(#_) #achToasts .ach-t::after{display:none!important}
 html.look:not(#_) #achToasts .ach-t>i{display:block;width:64px;height:64px;margin:0;border:0;background:none;font-style:normal}
@@ -30,3 +30,9 @@ html.look:not(#_) .tc-sheet.tc-welcome.s4fr-cards .tcpk__later{font:600 15px/1 v
 /* until the struck medals are photographed (s4/look/rest/medal_<metal>.webp) they are turned in CSS: rim, ring, dished face */
 html.look:not(#_) .lka:not([style]){border-radius:50%;background:radial-gradient(circle at 50% 50%,#d3a358 0 54%,#7a5423 55% 58%,#c8964a 59% 84%,#6d4a1e 85% 88%,#e2b869 89% 100%);box-shadow:inset 0 2px 3px rgba(255,240,205,.55),inset 0 -5px 8px rgba(50,25,0,.5),0 3px 6px rgba(0,0,0,.5)}
 html.look:not(#_) .lka.silver:not([style]){background:radial-gradient(circle,#b9bdc4 0 54%,#5d6168 55% 58%,#a4a9b0 59% 84%,#575b62 85% 88%,#d3d6da 89% 100%)}html.look:not(#_) .lka.bronze:not([style]){background:radial-gradient(circle,#a56d45 0 54%,#53301a 55% 58%,#925c38 59% 84%,#4a2a17 85% 88%,#bd845a 89% 100%)}html.look:not(#_) .lka.black:not([style]){background:radial-gradient(circle,#2c2f35 0 54%,#15171b 55% 58%,#25282d 59% 84%,#141619 85% 88%,#3a3e45 89% 100%);box-shadow:none}
+/* 'Cards are here': three card backs in a fan, clear of the words */
+html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan{position:relative;width:280px;height:216px;margin:12px auto 20px}
+html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-peek{display:none}
+html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan>img,html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan::after{content:"";position:absolute;left:50%;top:16px;width:126px;height:180px;margin:0 0 0 -63px;border-radius:9px;object-fit:cover;box-shadow:0 14px 26px rgba(0,0,0,.6);transform-origin:50% 100%;animation:none}
+html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan>img:nth-child(1){z-index:0;transform:translateX(-46px) rotate(-14deg)}html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan>img:nth-child(2){z-index:1;transform:translateX(46px) rotate(14deg)}
+html.look:not(#_) .tc-sheet.tc-welcome .tc-wel-fan::after{z-index:2;background:url(s4/look/props/misc/card_back.webp) 50%/100% 100% no-repeat}
