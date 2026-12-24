@@ -115,7 +115,7 @@ def add_board(location=(0, 0, 0), rotation=(math.pi / 2, 0, 0), scale=1.0, surro
     col = collection or bpy.context.scene.collection; root = bpy.data.objects.new(name, None); col.objects.link(root); root.location = location; root.rotation_euler = rotation; root.scale = (scale,) * 3; mm = .001
     a = np.linspace(0, 2 * np.pi, 180, endpoint=False); V = np.concatenate([[[0, 0, 0]], np.stack([225.4 * np.cos(a), 225.4 * np.sin(a), 0 * a], 1)]); F = [(0, 1 + i, 1 + (i + 1) % 180) for i in range(180)]
     _obj(name + ' face', V * mm, F, face_material(wear, lod), root, col, False, [(v[0] / FACE + .5, v[1] / FACE + .5) for v in V])
-    st = plain('board steel', (.62, .63, .65), .28, 1.0); v, f = steel_mesh(lod); _obj(name + ' steel', v * mm, f, st, root, col)
+    st = plain('board steel', (.82, .83, .84), .36, .85); v, f = steel_mesh(lod); _obj(name + ' steel', v * mm, f, st, root, col)
     v, f = _lathe([(225.4, 0), (226, -1), (226, -37), (0, -37)], 128); _obj(name + ' rim', v * mm, f, plain('board band', (.02, .02, .022), .5, .3), root, col)
     if surround == 'pu':
         pu = plain('surround pu', (.028, .028, .03), .55); v, f = _lathe([(226.6, -37), (226.6, -13), (228.2, -8.6), (232, -7), (262, -6.4), (266, -7.4), (267.5, -9.4), (269, -7.4), (273, -6.2), (330, -6.8), (346, -9.5), (356, -16), (360, -26), (361, -37)], 192); _obj(name + ' surround', v * mm, f, pu, root, col)

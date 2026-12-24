@@ -1,1 +1,3 @@
-# none
+board_bake.py face 2048 128
+board_bake.py tile 1024 256
+board_bake.py sur_pub 1024 384

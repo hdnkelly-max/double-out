@@ -128,11 +128,11 @@ if what == 'face':
     bed(R['bull'], R['obull'], 0, 2 * math.pi, GN, 24, 160, .5); bed(0, R['bull'], 0, 2 * math.pi, RD, 24, 120, .6); bed(R['dOut'], FACE / 2 + 1, 0, 2 * math.pi, BK, 60, 720, .4)
     face = mesh('face', np.concatenate(V), np.concatenate(F), True, np.concatenate(C)); st = steel(False)
     m = M('dye'); co = m.n('TexCoord').outputs['Object']; col = m.n('VertexColor', {'layer_name': 'col'}).outputs[0]
-    # dyed sisal is never flat: bundles about 1.5 mm across take the dye differently, broad 15-40 mm drift, a few undyed straw flecks and dark flecks
-    bund = m.rng(m.noise(62, 2, co, .6), .3, .7, .80, 1.17); fine = m.rng(m.noise(170, 2, co, .7), .28, .72, .82, 1.16); drift = m.rng(m.noise(4.2, 3, co), .3, .7, .90, 1.08)
+    # the fibre ends themselves live in the sisal tile; here only what is wider than a fibre: faint 6 mm bundles (3%), slow drift, very few straw and dark flecks
+    bund = m.rng(m.noise(17, 2, co, .5), .3, .7, .97, 1.03); fine = m.rng(m.noise(230, 1, co, .5), .28, .72, .93, 1.07); drift = m.rng(m.noise(3.4, 2, co), .3, .7, .96, 1.035)
     f = m.mul(m.mul(bund, fine), drift); c2 = m.scale(col, f)
-    fl = m.rng(m.noise(120, 1, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(7, 3, 1)).outputs[0]), .70, .76, 0, .30); c3 = m.mix(fl, c2, (.36, .27, .15, 1))
-    fd = m.rng(m.noise(105, 1, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(1, 9, 4)).outputs[0]), .70, .77, 0, .34); c4 = m.mix(fd, c3, (.035, .025, .018, 1))
+    fl = m.rng(m.noise(120, 1, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(7, 3, 1)).outputs[0]), .80, .84, 0, .16); c3 = m.mix(fl, c2, (.36, .27, .15, 1))
+    fd = m.rng(m.noise(105, 1, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(1, 9, 4)).outputs[0]), .78, .84, 0, .22); c4 = m.mix(fd, c3, (.035, .025, .018, 1))
     warm = m.rng(m.noise(9, 2, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(3, 3, 8)).outputs[0]), .35, .7, 0, .16); c5 = m.mix(warm, c4, m.n('VectorMath', {'operation': 'MULTIPLY'}, i0=c4, i1=(1.06, .93, .72)).outputs[0])
     passes('face', [face], [emit_from(m, c5)], SPP)
     # pinholes: every hole a real board collects, each with a rank. The game shows the holes above its wear line, so one map serves all 7 venues.
@@ -162,9 +162,9 @@ if what == 'tile':
     s = .29; nx = int(TL / s); ny = int(TL / (s * .866)); ny += ny % 2; ix, iy = np.meshgrid(np.arange(nx), np.arange(ny)); P = np.stack([(ix + .5 * (iy % 2)) * TL / nx, iy * TL / ny], -1).reshape(-1, 2) - TL / 2
     P += rng.normal(0, .07, P.shape); P = (P + TL / 2) % TL - TL / 2; n = len(P)
     big, mid, sml = pn(P, 11, 1), pn(P, 34, 2), pn(P, 70, 3)
-    rad = np.clip(rng.normal(.168, .032, n), .09, .26); z = (mid - .5) * .55 + (sml - .5) * .55 + (big - .5) * .3 + rng.normal(0, .085, n)
+    rad = np.clip(rng.normal(.168, .032, n), .09, .26); z = (mid - .5) * .22 + (sml - .5) * .28 + (big - .5) * .1 + rng.normal(0, .10, n)
     tilt = np.stack([pn(P, 40, 5) - .5, pn(P, 40, 6) - .5], 1) * .9 + rng.normal(0, .16, (n, 2))
-    val = .74 + .22 * (sml - .5) + .20 * (mid - .5) + rng.normal(0, .085, n); fleck = rng.random(n); val = np.where(fleck < .035, val * .45, np.where(fleck > .955, val * 1.32, val)); val = np.clip(val, .12, 1)
+    val = .74 + .07 * (sml - .5) + .06 * (mid - .5) + rng.normal(0, .105, n); fleck = rng.random(n); val = np.where(fleck < .035, val * .45, np.where(fleck > .955, val * 1.32, val)); val = np.clip(val, .12, 1)
     wrap = [];
     for dx in (-TL, 0, TL):
         for dy in (-TL, 0, TL): Q = P + [dx, dy]; k = np.all(np.abs(Q) < TL / 2 + 1.0, 1); wrap.append((Q[k], np.where(k)[0]))
@@ -198,17 +198,18 @@ if what.startswith('sur_'):
     if what == 'sur_pub':
         # old timber cabinet back: 95 mm boards, dark stain, worn varnish, dart holes, chalk
         m = M('wood'); co = m.n('TexCoord').outputs['Object']; oi = m.n('ObjectInfo').outputs['Random']
-        st = m.n('Combine' + 'XYZ', None, X=m.mul(m.n('SeparateXYZ', None, Vector=co).outputs[0], 9.), Y=m.mul(m.n('SeparateXYZ', None, Vector=co).outputs[1], .55), Z=m.mul(oi, 40.)).outputs[0]
+        sx = m.n('SeparateXYZ', None, Vector=co); warp = m.mul(m.add(m.noise(.55, 2, m.n('CombineXYZ', None, X=sx.outputs[0], Y=m.mul(sx.outputs[1], .5), Z=m.mul(oi, 9.)).outputs[0]), -.5), .9); st = m.n('Combine' + 'XYZ', None, X=m.mul(m.add(sx.outputs[0], warp), 7.), Y=m.mul(sx.outputs[1], .16), Z=m.mul(oi, 40.)).outputs[0]
         gr = m.noise(3.2, 8, st, .62); pore = m.noise(24, 3, st, .7); wear = m.noise(1.6, 5, co, .6); scr = m.noise(5, 6, m.n('CombineXYZ', None, X=m.mul(m.n('SeparateXYZ', None, Vector=co).outputs[0], 1.), Y=m.mul(m.n('SeparateXYZ', None, Vector=co).outputs[1], 14.), Z=3.).outputs[0], .7)
-        c = m.mix(m.rng(gr, .32, .7, 0, 1), (.030, .013, .006, 1), (.135, .062, .026, 1)); c = m.scale(c, m.rng(oi, 0, 1, .72, 1.25)); c = m.mix(m.rng(pore, .58, .68, 0, .55), c, (.012, .006, .003, 1)); c = m.mix(m.rng(wear, .56, .74, 0, .5), c, (.20, .115, .058, 1)); c = m.mix(m.rng(scr, .70, .74, 0, .35), c, (.28, .19, .11, 1))
+        c = m.mix(m.rng(gr, .32, .7, 0, 1), (.030, .013, .006, 1), (.135, .062, .026, 1)); c = m.scale(c, m.rng(oi, 0, 1, .55, 1.35)); c = m.mix(m.rng(pore, .58, .68, 0, .55), c, (.012, .006, .003, 1)); c = m.mix(m.rng(wear, .56, .74, 0, .5), c, (.20, .115, .058, 1)); c = m.mix(m.rng(scr, .70, .74, 0, .35), c, (.28, .19, .11, 1))
         wood = m.bsdf(c, .46, 0, m.add(m.mul(gr, .5), m.mul(pore, -.5)), .012, .8)
         for k in range(-5, 5):
             x0, x1 = k * 95 + 47.5 + .9, (k + 1) * 95 + 47.5 - .9; b = 1.6; o = mesh(f'p{k}', [[x0, -480, -36], [x0 + b, -480, -29], [x1 - b, -480, -29], [x1, -480, -36], [x0, 480, -36], [x0 + b, 480, -29], [x1 - b, 480, -29], [x1, 480, -36]], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6]], mat=wood)
         mesh('gapb', [[-500, -500, -38], [500, -500, -38], [500, 500, -38], [-500, 500, -38]], [[0, 1, 2, 3]], mat=blk)
-        hole = M('hole').bsdf((.003, .002, .001, 1), 1); V, F, b = [], [], 0
+        hole = M('hole').bsdf((.003, .002, .001, 1), 1); V, F, b, SV, SF = [], [], 0, [], []
         for _ in range(420):
-            a = math.pi / 2 + rng.normal(0, .55 if rng.random() < .7 else 2.2); r = 232 + abs(rng.normal(0, 55)); x, y = r * math.cos(a), r * math.sin(a); s = rng.uniform(.6, 1.15); t = np.arange(8) / 8 * 6.283; V.append(np.stack([x + s * np.cos(t), y + s * 1.2 * np.sin(t), np.full(8, -28.8)], 1)); F.append(np.arange(8)[None] + b); b += 8
-        mesh('holes', np.concatenate(V), np.concatenate(F), mat=hole)
+            a = math.pi / 2 + rng.normal(0, .55 if rng.random() < .7 else 2.2); r = 232 + abs(rng.normal(0, 55)); x, y = r * math.cos(a), r * math.sin(a); s = rng.uniform(.35, 1.1); e = rng.uniform(.8, 1.7); q = rng.normal(0, .5); t = np.arange(8) / 8 * 6.283; V.append(np.stack([x + s * np.cos(t) + q * s * np.sin(t), y + s * e * np.sin(t), np.full(8, -28.8)], 1)); F.append(np.arange(8)[None] + b); b += 8
+            if rng.random() < .4: SV.append(np.stack([x + s * 1.5 * np.cos(t) + .3, y + s * e * 2.1 * np.sin(t) + .5, np.full(8, -28.9)], 1)); SF.append(np.arange(8)[None] + 8 * len(SF))
+        mesh('holes', np.concatenate(V), np.concatenate(F), mat=hole); mesh('splinters', np.concatenate(SV), np.concatenate(SF), mat=M('spl').bsdf((.24, .15, .08, 1), .8))
     else:
         m = M('pu'); co = m.n('TexCoord').outputs['Object']; vor = m.n('TexVoronoi', None, Vector=co, Scale=62.).outputs[0]; n1 = m.noise(140, 3, co); w = m.noise(2.4, 5, co); sc2 = m.noise(17, 5, co, .7)
         c = m.mix(m.rng(w, .5, .72, 0, .5), (.030, .030, .032, 1), (.060, .058, .056, 1)); c = m.mix(m.rng(sc2, .68, .74, 0, .4), c, (.13, .125, .12, 1)); pu = m.bsdf(c, .58, 0, m.add(m.mul(vor, .7), m.mul(n1, .3)), .014, .55)
