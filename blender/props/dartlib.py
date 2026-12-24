@@ -215,14 +215,14 @@ def studio(x, v, u, metal, print_, k=1.0, span=70):
     """watch-campaign set: long gradient softboxes parallel to the dart with black between them, so each is one clean line down the barrel.
     The angle is where the card sits around the axis (0 lens, 90 above). The flights have their own softer lights (light linking), so strips never burn the print."""
     def card(phi, dist, w, p, c, edge=.35, off=0, ln=span, lf=.45): f = math.radians(phi); d = v * math.cos(f) + u * math.sin(f); return softbox(d * dist + x * off, x * off, ln, w, p * k, c, edge=edge, along=x, long_fade=lf)
-    A = [card(68, 32, 21, 4.6, (1, .945, .87), .75, -4),      # key: wide gradient, warm, above the lens
-         card(37, 34, 1.7, 15, (1, .98, .95), .35, -5),        # hot hairline: the watch-advert glint
+    A = [card(68, 32, 21, 6.0, (1, .945, .87), .75, -4),      # key: wide gradient, warm, above the lens
+         card(37, 34, 2.0, 20, (1, .98, .95), .35, -5),        # hot hairline: the watch-advert glint
          card(152, 30, 7, 13, (.62, .78, 1), .45, 4),          # cool rim from behind and above
          card(-130, 30, 9, 6.0, (.72, .84, 1), .5, 2),         # under rim lifts the lower edge off a dark screen
          card(-46, 40, 5, .7, (1, .88, .76), .8, 0)]           # low warm fill
     only(A, metal, 'metal')
     def spot(d, w, h, p, c): d = Vector(d); return softbox(d, x * 5, w, h, p, c, edge=.6)
-    B = [spot((-16, -30, 26), 34, 30, 2.5 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 3.6 * k, (.70, .82, 1)), spot((14, -26, -20), 26, 20, .55 * k, (1, .93, .86))]
+    B = [spot((-16, -30, 26), 34, 30, 6.0 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 26, 20, 1.3 * k, (1, .93, .86))]
     only(B, print_, 'print')
     world((.055, .06, .07), (.010, .010, .012))
 def parts(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]

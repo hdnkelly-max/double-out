@@ -1,0 +1,5 @@
+// Writes the list of rendered props into tc/look/12props.js (between the MANIFEST marks). Run after adding pictures: node tools/look/props-manifest.js
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), D = path.join(__dirname, '../../s4/look/props'), F = path.join(__dirname, '../../tc/look/12props.js');
+const out = {}, h = crypto.createHash('md5');
+if (fs.existsSync(D)) fs.readdirSync(D).sort().forEach(k => { const d = path.join(D, k); if (!fs.statSync(d).isDirectory()) return; out[k] = ' ' + fs.readdirSync(d).filter(f => f.endsWith('.webp')).sort().map(f => { h.update(fs.readFileSync(path.join(d, f))); return f.slice(0, -5); }).join(' ') + ' '; });
+out.v = h.digest('hex').slice(0, 8); const s = fs.readFileSync(F, 'utf8'); fs.writeFileSync(F, s.replace(/\/\*MANIFEST\*\/.*?\/\*END\*\//s, () => '/*MANIFEST*/' + JSON.stringify(out) + '/*END*/')); console.log(Object.entries(out).map(([k, v]) => k + ' ' + (k === 'v' ? v : v.trim().split(' ').length)).join(', '));
