@@ -1,0 +1,14 @@
+console A bad HTTP response code (404) was received when fetching the script.
+404 /s4/look/venues/pub_pane_f.webp?v=1798100974006
+404 /s4/look/venues/pub_oche_f.webp?v=1798100974006
+404 /s4/look/venues/pub_walk_f.webp?v=1798100974006
+404 /s4/look/venues/dpnz.json?v=1798100974006
+404 /s4/look/venues/dpnz_pane.webp?v=1798100974006
+404 /s4/look/venues/dpnz_oche.webp?v=1798100974006
+404 /s4/look/venues/dpnz_walk.webp?v=1798100974006
+404 /s4/look/venues/dpnz_env.webp?v=1798100974006
+404 /s4/look/venues/club_env.webp?v=1798100974006
+404 /s4/look/venues/club_pane_f.webp?v=1798100974006
+404 /s4/look/venues/club_oche_f.webp?v=1798100974006
+404 /s4/look/venues/club_walk_f.webp?v=1798100974006
+LIT {"frames":82,"calls":0,"tris":0,"sh":90,"last":{"calls":21,"tris":66222,"dpr":2,"px":[780,598],"bloom":true,"sh":1024},"err":[],"ven":{"n":3,"own":true,"env":false,"done":true},"tier":1,"room":{"tier":1,"a":0,"b":0,"layers":["pane:abd","oche:abd","walk:abd"]}}

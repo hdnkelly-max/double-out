@@ -1,0 +1,11 @@
+console A bad HTTP response code (404) was received when fetching the script.
+404 /s4/look/venues/pub_pane_f.webp?v=1798100896721
+404 /s4/look/venues/pub_oche_f.webp?v=1798100896721
+404 /s4/look/venues/pub_walk_f.webp?v=1798100896721
+404 /s4/look/venues/dpnz.json?v=1798100896721
+404 /s4/look/venues/dpnz_pane.webp?v=1798100896721
+404 /s4/look/venues/dpnz_oche.webp?v=1798100896721
+404 /s4/look/venues/dpnz_walk.webp?v=1798100896721
+404 /s4/look/venues/dpnz_env.webp?v=1798100896721
+recolour ms 0,1106,272,159,629,382,648,0
+no art: none
