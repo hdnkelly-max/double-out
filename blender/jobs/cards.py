@@ -50,6 +50,6 @@ if __name__ == '__main__':
         done.append((cid, p))
         if not A.get('cast') and W >= 600:
             K.webp(p, os.path.join(OUT, 'cards', cid + '.webp'), 90, 90); K.webp(p.resize((300, 420), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 18, 84)
-q = np.asarray(Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX)); Image.fromarray(np.dstack([np.full_like(q, 255)] * 3 + [q]), 'RGBA').save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=50, method=6, alpha_quality=70)
+            q = np.asarray(Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX)); Image.fromarray(np.dstack([np.full_like(q, 255)] * 3 + [q]), 'RGBA').save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=50, method=6, alpha_quality=70)
         if A.get('sheet', '1') == '1': sheet(done, 'sheet_%s.jpg' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of')), min(W, 300))
     open(os.path.join(OUT, 'errors_%s.txt' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of'))), 'w').write('\n'.join(err)); print('DONE', len(done), 'errors', err, flush=True)
