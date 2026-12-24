@@ -31,13 +31,13 @@ for(const c of [{tier:2,mode:'warm',then:0},{tier:0,mode:'cold'},{tier:1,mode:'c
  await p.evaluate(t=>{V._qa.renderer.render=function(){};save.authSeen=true;save.name='Lee';save.lessonDone=true;$('login').hidden=true;newCareer();career().tier=t;save.walkon='off';save.tcIntro=1;save.tcWelcomed=1;try{persist();}catch(e){}document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());showHub();},c.tier);
  await p.waitForTimeout(c.mode==='warm'?4000:300);
  await p.evaluate(()=>{window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);});
- await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap();
+ await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap({noWaitAfter:true});
  for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__W!==null))break;}
  await p.waitForTimeout(12000);
  if(c.then!=null){/* quit to the hub, the player is now at the Pub, Walk on again: the stadium take must go, only the pub set is held */
   await p.evaluate(t=>{try{S.done=true;}catch(e){}try{V.teardownMatch&&V.teardownMatch();}catch(e){}career().tier=t;showHub();},c.then);await p.waitForTimeout(4000);
   await p.evaluate(()=>{window.__W1=__W;window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);});
-  await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap();for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__W!==null))break;}await p.waitForTimeout(8000);}
+  await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap({noWaitAfter:true});for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__W!==null))break;}await p.waitForTimeout(8000);}
  const r=await p.evaluate(()=>({W:__W,starts:__B.starts.map(e=>({set:e.set,t:Math.round(e.t),dur:Math.round(e.dur),end:e.end==null?null:Math.round(e.end)})),tier:document.body.dataset.tier,bed:window.TOPS_bed?TOPS_bed():null}));
  const W=r.W;const win=r.starts.filter(e=>W!=null&&e.t>=W-500&&e.t<=W+12000);const fails=[];
  win.forEach(e=>{if(e.set!==want)fails.push(e.set+' take at +'+Math.round(e.t-W)+' ms (venue wants '+want+')');});
