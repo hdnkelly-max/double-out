@@ -1,0 +1,14 @@
+exit 1
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#rbGo')
+
+    at /__w/double-out/double-out/tests/walk-music.js:36:27 {
+  name: 'TimeoutError'
+}
+
+Node.js v20.18.0

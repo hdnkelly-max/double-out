@@ -1,0 +1,142 @@
+exit 0
+{
+ "PC": {
+  "parse": [],
+  "songs": {
+   "n": 41,
+   "ids": 41,
+   "bad": []
+  },
+  "step": {
+   "shown": true,
+   "rows": 41,
+   "moods": 8
+  },
+  "kiwi": 4,
+  "pick": {
+   "walkon": "yt",
+   "yt": {
+    "id": "OU4oftCa4hM",
+    "t": 51,
+    "title": "Slice of Heaven",
+    "artist": "Dave Dobbyn with Herbs"
+   },
+   "err": "YouTube didn't load just now. Your pick is saved; try Preview again.",
+   "pressed": "true",
+   "now": "Slice of Heaven",
+   "hold": false
+  },
+  "meta": "yt:OU4oftCa4hM:51:kiwi",
+  "bad": {
+   "err": "Enter a YouTube video link. In YouTube, tap Share, then Copy link.",
+   "id": "OU4oftCa4hM"
+  },
+  "custom": {
+   "id": "dQw4w9WgXcQ",
+   "t": 43,
+   "title": "Your song",
+   "artist": "From YouTube",
+   "custom": true
+  },
+  "house": [
+   "venue",
+   null
+  ],
+  "pe": []
+ },
+ "W": {
+  "t0": {
+   "on": true,
+   "rect": [
+    114,
+    421,
+    360
+   ],
+   "vis": "visible",
+   "walking": true,
+   "scr": 206
+  },
+  "walk": [
+   78,
+   384
+  ],
+  "t1": {
+   "on": true,
+   "mode": "style",
+   "fb": true,
+   "why": null,
+   "ms": 5872,
+   "yt": false,
+   "src": "http://127.0.0.1:44107/s3/music/walkon/sing.mp3",
+   "paused": false,
+   "vol": 0.12,
+   "t": 1.2,
+   "text": "Walk-onQuarter-final v Ngaire PouTOPS walk-on trackTerrace singalongHaydenRSA club night · Tūī Downs RSASkipor tap♪Playing a TOPS trackYour song was unavailable",
+   "ifr": false,
+   "banner": "♪ Terrace singalong"
+  },
+  "bug": {
+   "trim": "L2 on live",
+   "plate": true,
+   "foot": "♪Playing a TOPS trackYour song was unavailable",
+   "skip": "Skipor tap",
+   "hdr": "Quarter-final v Ngaire Pou"
+  },
+  "live": true,
+  "t2": {
+   "on": false,
+   "mode": "style",
+   "fb": true,
+   "why": "pull",
+   "ms": 11451,
+   "yt": false,
+   "src": "http://127.0.0.1:44107/s3/music/walkon/sing.mp3",
+   "paused": true,
+   "vol": 0,
+   "t": 5.5,
+   "el": false,
+   "hold": false
+  },
+  "yt": 1,
+  "pe": []
+ },
+ "H": {
+  "st": {
+   "on": true,
+   "mode": "house",
+   "fb": false,
+   "why": null,
+   "ms": 11000,
+   "yt": false,
+   "src": "http://127.0.0.1:44107/s3/music/club.mp3",
+   "paused": false,
+   "vol": 0.3,
+   "t": 27.7,
+   "text": "Walk-onQuarter-final v Ngaire PouVenue house trackClub nightHaydenRSA club night · Tūī Downs RSASkipor tap♪House trackTūī Downs RSA"
+  },
+  "skipped": true,
+  "skip": {
+   "on": false,
+   "mode": "house",
+   "fb": false,
+   "why": "skip",
+   "ms": 12347,
+   "yt": false,
+   "src": "http://127.0.0.1:44107/s3/music/club.mp3",
+   "paused": false,
+   "vol": 0.18,
+   "t": 28.9
+  },
+  "pe": []
+ },
+ "O": {
+  "st": {
+   "api": false,
+   "step": false,
+   "music": true
+  },
+  "ent": false,
+  "pe": []
+ }
+}
+PASS s4-walkon
