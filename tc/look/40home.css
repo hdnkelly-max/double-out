@@ -4,7 +4,7 @@ html.look:not(#_) #rbApp.lkh.lkh-sc .rb-hd{background:var(--lk-canvas)!important
 html.look:not(#_) #rbApp.lkh .rb-scr{padding:0 0 8px!important;display:flex;flex-direction:column;gap:0}
 html.look:not(#_) #rbApp.lkh .rb-scr>.s4hh{flex:1 0 auto}
 html.look:not(#_) #rbApp.lkh .s4hh.lkc{position:relative;display:flex;flex-direction:column;gap:0;padding:0;min-height:100%;font-family:var(--lk-body);color:var(--lk-text)}
-html.look:not(#_) #rbApp.lkh .lkc-room{order:0;position:relative;flex:1 1 auto;height:auto!important;min-height:max(340px,92vw)!important;margin:0!important;border:0;border-radius:0;overflow:hidden;background:radial-gradient(90% 60% at 50% 38%,#1b2438,#0e131e 70%,#0B0C0E);container-type:normal}
+html.look:not(#_) #rbApp.lkh .lkc-room{order:0!important;position:relative;flex:1 1 auto;height:auto!important;min-height:max(340px,92vw)!important;margin:0!important;border:0;border-radius:0;overflow:hidden;background:radial-gradient(90% 60% at 50% 38%,#1b2438,#0e131e 70%,#0B0C0E);container-type:normal}
 html.look:not(#_) #rbApp.lkh .lkc-room::after{content:"";position:absolute;left:0;right:0;top:auto;bottom:0;height:44px;background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E);pointer-events:none;z-index:6}
 html.look:not(#_) .lkc-box{position:absolute;transform-origin:50% 50%;transition:transform .42s cubic-bezier(.5,0,.2,1)}
 html.look:not(#_) .lkc-base{position:absolute;display:block;max-width:none;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 16%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-composite:intersect}
@@ -25,7 +25,7 @@ html.look:not(#_) .lkc-t{position:absolute;display:block;object-fit:contain;obje
 html.look:not(#_) .lkc-c{position:absolute;display:block;background:center/cover no-repeat;border-radius:1px;box-shadow:0 0 0 .5px rgba(0,0,0,.5)}
 html.look:not(#_) :is(.lkc-m.cold,.lkc-box.dark .lkc-m:not(.lit):not(.sc)) .lkc-own{filter:brightness(.25)}
 /* rooms are the buttons */
-html.look:not(#_) .lkc-hit{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;border-radius:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.look:not(#_) .lkc-hit{min-height:44px;position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;border-radius:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.look:not(#_) .lkc-hit:is(:active,:focus-visible){box-shadow:inset 0 0 0 2px rgba(255,236,204,.85);outline:0}
 /* people */
 html.look:not(#_) .lkc-ppl{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -58,7 +58,7 @@ html.look:not(#_) .lkc-cap{position:absolute;z-index:9;left:16px;right:16px;bott
 html.look:not(#_) .lkc-cap.in{opacity:1;transform:none}
 html.look:not(#_) .lkc-cap small{font:600 14px/1.1 var(--lk-body);color:var(--lk-gold)}html.look:not(#_) .lkc-cap b{font:400 40px/.95 var(--lk-disp)}html.look:not(#_) .lkc-cap span{font:600 15px/1.25 var(--lk-body)}
 /* ---------- the next build: what, what for, how much. Always under the house, never a hunt ---------- */
-html.look:not(#_) #rbApp.lkh .s4hh>.lkc-nx{order:1;position:relative;z-index:7;display:flex;align-items:center;gap:12px;width:auto;min-height:60px;margin:0 16px 8px;padding:4px 0;border:0;background:none;color:var(--lk-text);text-align:left;cursor:pointer}
+html.look:not(#_) #rbApp.lkh .s4hh>.lkc-nx{order:1!important;position:relative;z-index:7;display:flex;align-items:center;gap:12px;width:auto;min-height:60px;margin:0 16px 8px;padding:4px 0;border:0;background:none;color:var(--lk-text);text-align:left;cursor:pointer}
 html.look:not(#_) .lkc-nx .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 html.look:not(#_) .lkc-nx small{font:600 13px/1.15 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) .lkc-nx b{font:400 23px/1 var(--lk-disp);letter-spacing:.015em}html.look:not(#_) .lkc-nx .t span{font:500 14px/1.2 var(--lk-body);color:#d9d7d2}
 html.look:not(#_) .lkc-nx em{flex:none;display:grid;place-items:center;min-width:84px;min-height:46px;padding:0 14px;border-radius:var(--lk-r);background:#F1D9A8;color:#23180a;font:400 23px/1 var(--lk-disp);letter-spacing:.02em;font-style:normal}
@@ -99,7 +99,7 @@ html.look:not(#_) .lkc-in .nx:not(:disabled) em{font:400 22px/1 var(--lk-disp);p
 html.look:not(#_) .lkc-in .nx:disabled{cursor:default}html.look:not(#_) .lkc-in .nx:disabled em{color:var(--lk-muted)}
 html.look:not(#_) .lkc-in .lk-btn{margin:16px 0 0}html.look:not(#_) .lkc-in .lk-btn+.lk-btn{margin-top:8px}html.look:not(#_) .lkc-in .lk-btn+.nx{margin-top:14px}
 /* ---------- tonight ---------- */
-html.look:not(#_) #rbApp.lkh .s4hh>.s4hh-tn{order:2;position:relative;z-index:7;margin:0 16px;padding:14px 16px 8px;border:0;border-radius:14px;background:#15171B;box-shadow:0 1px 0 rgba(255,255,255,.06) inset;overflow:hidden}
+html.look:not(#_) #rbApp.lkh .s4hh>.s4hh-tn{order:2!important;position:relative;z-index:7;margin:0 16px;padding:14px 16px 8px;border:0;border-radius:14px;background:#15171B;box-shadow:0 1px 0 rgba(255,255,255,.06) inset;overflow:hidden}
 html.look:not(#_) #rbApp.lkh .lkh-ven{position:absolute;right:0;top:0;width:66%;height:118px;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.75) 46%,#000 100%),linear-gradient(180deg,#000 30%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.75) 46%,#000 100%),linear-gradient(180deg,#000 30%,transparent 100%);mask-composite:intersect}
 html.look:not(#_) #rbApp.lkh .lkh-ven img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
 html.look:not(#_) #rbApp.lkh .lkh-opp{position:absolute;right:12px;top:8px;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
@@ -119,6 +119,8 @@ html.look:not(#_) #rbApp.lkh :is(.hs-prep .hs-chip,.hs-prep .s4hh-ch,.s4hh-tn>.s
 html.look:not(#_) #rbApp.lkh .hs-prep>*+*:not(.pts){box-shadow:-1px 0 0 var(--lk-line)}
 html.look:not(#_) #rbApp.lkh .hs-prep .hs-chip.pts{flex:1 0 100%;color:var(--lk-green)}html.look:not(#_) #rbApp.lkh .hs-prep .hs-chip.pts b{font:400 20px/1 var(--lk-disp);color:var(--lk-green)}
 html.look:not(#_) #rbApp.lkh .s4hh>*{order:4}
+/* the kit rack lives in the workshop and the shop now, not under the house */
+html.look:not(#_) #rbApp.lkh .s4ld{display:none!important}
 html.look:not(#_) #rbApp.lkh .s4hh>.s4oh{order:3!important;width:auto;min-height:48px;margin:2px 16px 0!important;padding:3px 0;border:0;border-radius:0;background:none;gap:12px}
 html.look:not(#_) #rbApp.lkh .s4oh-t{font:600 14px/1.2 var(--lk-body);letter-spacing:0}html.look:not(#_) #rbApp.lkh .s4oh-b{height:4px;margin-top:7px;background:rgba(255,255,255,.12)}
 html.look:not(#_) #rbApp.lkh .s4oh-cal{flex-direction:row;gap:6px;min-width:0;padding:0 0 0 14px;border-left:1px solid var(--lk-line);min-height:36px;color:#d9d7d2}html.look:not(#_) #rbApp.lkh .s4oh-cal small{font:600 14px/1 var(--lk-body);letter-spacing:0}
