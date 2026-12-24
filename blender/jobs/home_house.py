@@ -38,6 +38,9 @@ def rwall(room, L, st):
     if st == 'pent': M[k].node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .4
     return M[k]
 CUR = ['bar', 1]
+FILLED = BUILD not in ('plates', 'base', 'scaffold')   # shipped plates carry NO cups and NO cards: the game draws the ones you really own into SLOTS
+SLOTS = {}
+def slot(k, x, y, z, h, w=None): SLOTS.setdefault(k, []).append((x, y, z, h, w or h * .62))
 def shell(r, wall, floor, side, edge, lid=None, L=1, wallfn=None):
     """a room you can lift out: back wall in the room's colour, side walls, a floor with a thick front edge, a lid. The front edges are what the street sees: logs and stone, or steel and marble"""
     st = STYLE; x0, x1, z0, z1 = CELL[r]; CUR[:] = [r, L]; box(x0, x1, 0, DP + WTH, z0 - SLAB, z0, edge, .012)
@@ -86,12 +89,15 @@ def trophy(x, y, z, h, m, kind=0):
     if kind == 0: lathe([(0, .09), (.045, .09), (.015, .13), (.014, .18), (.05, .21), (.085, .28), (.095, .38), (.088, .38), (.075, .29), (0, .22)], (x, y, z), m, 32).scale = (s, s, s); [tube([(x + e * .09 * s, y, z + .35 * s), (x + e * .15 * s, y, z + .33 * s), (x + e * .13 * s, y, z + .25 * s), (x + e * .07 * s, y, z + .25 * s)], .008 * s, m) for e in (-1, 1)]
     elif kind == 1: lathe([(0, .09), (.03, .09), (.012, .14), (.012, .24), (0, .24)], (x, y, z), m, 20).scale = (s, s, s); sphere((x, y, z + .30 * s), .065 * s, m, 20)
     else: cyl((x, y + .01, z + .25 * s), (x, y - .01, z + .25 * s), .13 * s, m, 32); cyl((x, y - .010, z + .25 * s), (x, y - .013, z + .25 * s), .10 * s, M['blk'], 32)
-def cards_wall(x0, x1, z0, z1, y, nx, nz, fm, seed=1):
+def cards_wall(x0, x1, z0, z1, y, nx, nz, fm, seed=1, key=None):
     rr = random.Random(seed); cw, ch = (x1 - x0) / nx, (z1 - z0) / nz; pal = ('#7a1f26', '#1f4a66', '#c08a2c', '#24563e', '#4a2f6a', '#b9b2a2', '#a8461f')
-    for i in range(nx):
-        for j in range(nz):
-            cx, cz = x0 + (i + .5) * cw, z0 + (j + .5) * ch; w, h = min(cw * .82, ch * .82 / 1.42), 0; h = w * 1.42; c = rr.choice(pal); im = card_img(rr.randrange(4), c); frame(cx, cz, w, h, y, fm or M['blk'], np_image('cd%d' % rr.randrange(10 ** 7), im)) if fm else None
-            if not fm: q = quad([(-w / 2, 0, h / 2), (w / 2, 0, h / 2), (w / 2, 0, -h / 2), (-w / 2, 0, -h / 2)], K.picture('cp%d' % rr.randrange(10 ** 7), np_image('cp', im), .4)); q.location = (cx, y - .012, cz); q.rotation_euler = (0, rr.uniform(-.12, .12), 0)
+    for j in range(nz - 1, -1, -1):
+        for i in range(nx):
+            cx, cz = x0 + (i + .5) * cw, z0 + (j + .5) * ch; w = min(cw * .84, ch * .86 / 1.42); h = w * 1.42; c = rr.choice(pal); im = np_image('cd%d' % rr.randrange(10 ** 7), card_img(rr.randrange(4), c)) if FILLED else None
+            if key: slot(key, cx, y - .028, cz - h / 2 + (.018 if fm else 0), h - (.036 if fm else 0), w - (.036 if fm else 0))
+            if fm: frame(cx, cz, w, h, y, fm, im, '#1b211e')
+            elif im: q = quad([(-w / 2, 0, h / 2), (w / 2, 0, h / 2), (w / 2, 0, -h / 2), (-w / 2, 0, -h / 2)], K.picture('cp%d' % rr.randrange(10 ** 7), im, .4)); q.location = (cx, y - .012, cz); q.rotation_euler = (0, rr.uniform(-.06, .06), 0)
+            else: sphere((cx, y - .015, cz + h / 2 - .02), .016, M['red'], 10)
 def card_img(k, c):
     from PIL import Image, ImageDraw, ImageFilter
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)); im = Image.new('RGB', (150, 214), (226, 196, 120)); d = ImageDraw.Draw(im); d.rectangle([8, 8, 142, 206], fill=rgb); d.polygon([(8, 150), (142, 60), (142, 206), (8, 206)], fill=tuple(int(q * .6) for q in rgb)); sk = (214, 160, 128); d.ellipse([46, 44, 104, 116], fill=sk); d.pieslice([44, 38, 106, 96], 180, 360, fill=(50, 32, 22)); d.rounded_rectangle([34, 112, 116, 176], 18, fill=(24, 24, 28)); d.rectangle([8, 176, 142, 206], fill=(18, 18, 20)); return np.asarray(im.filter(ImageFilter.GaussianBlur(.6)), np.float32) / 255
@@ -152,7 +158,7 @@ def oche(L):
         table(x0 + .62, 2.05, z0, .8, .5, .60, M['old'], M['oldz']); mug(x0 + .45, 1.95, z0 + .60, '#b9b2a2'); pint(x0 + .75, 1.95, z0 + .60); lathe([(0, 0), (.08, 0), (.105, .19), (.112, .19), (.08, .01), (0, .01)], (x1 - .5, .8, z0), M['steel'], 28); carton(x1 - .55, x1 - .2, 1.7, 2.1, z0, z0 + .28, 'XMAS'); box(x0 + .25, x0 + .55, .5, .8, z0, z0 + .24, M['old'], .004)
     else:
         fr = K.painted('frg', '#2d6b7e' if L == 2 else ('#22382e' if st == 'lodge' else '#17181c'), '#333', 0, .25); bevel(box(x0 + .18, x0 + .66, 1.8, 2.34, z0 + .03, z0 + 1.10, fr, 0), .05, 4); cyl((x0 + .24, 1.78, z0 + .7), (x0 + .24, 1.78, z0 + .95), .01, M['steel'], 10); [bottle(x0 + .30 + k * .1, 2.05, z0 + 1.10, '#3a1f08') for k in range(3)]
-        cards_wall(x0 + .28, x0 + .98, 1.32, 1.92, DP, 3, 2, M['pine'] if L == 2 else M['brass'], 3); frame(x1 - .52, 1.35, .42, .56, DP, M['old'], np_image('scb', text_img((('HOME  AWAY', .8), ('501   501', 1), ('441   381', 1), ('316   284', 1)), 420, 560, (24, 30, 28), (208, 210, 204), .08))); table(x1 - .45, 1.9, z0, .5, .5, .55, M['pine'] if L == 2 else M['dark'], M['blk']); HR.darts_case(x1 - .45, 1.8, z0 + .55)
+        sign(x0 + .66, 1.62, .62, .50, DP, (('KAURI ARMS', .8), ('DARTS NIGHT', 1.1), ('THURSDAYS', .7)), '#e9dcbc', '#8a1a20', '#8a1a20'); frame(x1 - .52, 1.35, .42, .56, DP, M['old'], np_image('scb', text_img((('HOME  AWAY', .8), ('501   501', 1), ('441   381', 1), ('316   284', 1)), 420, 560, (24, 30, 28), (208, 210, 204), .08))); table(x1 - .45, 1.9, z0, .5, .5, .55, M['pine'] if L == 2 else M['dark'], M['blk']); HR.darts_case(x1 - .45, 1.8, z0 + .55)
         if L == 3: [(box(x0 + .30 + k * .34, x0 + .56 + k * .34, .75, 1.0, z0 + .25, z0 + .29, M['red'], .01), box(x0 + .30 + k * .34, x0 + .56 + k * .34, .98, 1.02, z0 + .29, z0 + .60, M['red'], .01), box(x0 + .41 + k * .34, x0 + .45 + k * .34, .85, .9, z0, z0 + .25, M['blkm'], .003)) for k in range(3)]
         if L == 3: sign(x0 + .62, 1.02 + 1.14, .9, .16, DP - .02, (('180',),) and (('ONE HUNDRED AND EIGHTY', 1),), '#0d0d0f', '#ffd9a0', None, 0, 2.2)
     fill(x0, x1, z1, 7 if L < 3 else 12)
@@ -198,20 +204,20 @@ def troph(L):
     x0, x1, z0, z1, cx = shell('trophy', None, {'rough': M['pine'], 'lodge': M['oaky'], 'pent': M['marb']}[st], {'rough': M['oldz'], 'lodge': M['oakz'], 'pent': M['blkm']}[st], {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['marw']}[st], {'rough': M['old'], 'lodge': M['dark'], 'pent': M['white']}[st], L, wf)
     gold, silv, brz = K.metal('gold', '#d9a743', .18, .1), K.metal('silv', '#c9ccd0', .16, .1), K.metal('brz', '#a86a38', .25, .1); ms = (gold, silv, brz)
     if L == 1:
-        box(cx - 1.0, cx + 1.0, DP - .24, DP, z0 + 1.2, z0 + 1.24, M['pine'], .005); [trophy(cx - .5 + k * .5, DP - .12, z0 + 1.24, .30, ms[(k + 1) % 3], k % 3) for k in range(3)]; carton(x0 + .4, x0 + .85, 1.5, 1.95, z0, z0 + .36, 'TROPHIES'); carton(x0 + .5, x0 + .82, 1.55, 1.9, z0 + .36, z0 + .58, 'MORE'); lampy(cx, 1.4, z0 + 1.85, z1, 13); sign(x1 - .75, z0 + 1.6, .6, .3, DP, (('LEAVE', 1), ('ROOM', 1)), '#e9dfc4', '#8a1a20', None, -.05)
+        box(cx - 1.0, cx + 1.0, DP - .24, DP, z0 + 1.2, z0 + 1.24, M['pine'], .005); [(slot('trophy_1', cx + (k - 1) * .5, DP - .12, z0 + 1.24, .40), trophy(cx - .5 + k * .5, DP - .12, z0 + 1.24, .30, ms[(k + 1) % 3], k % 3) if FILLED else None) for k in (1, 0, 2)]; carton(x0 + .4, x0 + .85, 1.5, 1.95, z0, z0 + .36, 'TROPHIES'); carton(x0 + .5, x0 + .82, 1.55, 1.9, z0 + .36, z0 + .58, 'MORE'); lampy(cx, 1.4, z0 + 1.85, z1, 13); sign(x1 - .75, z0 + 1.6, .6, .3, DP, (('LEAVE', 1), ('ROOM', 1)), '#e9dfc4', '#8a1a20', None, -.05)
     else:
         cab = {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['wal']}[st]; cols_ = 3 if L == 3 else 2; seg = (x1 - x0 - .5) / 3
         for c in ((0, 2) if L == 2 else (0, 1, 2)):
             a = x0 + .25 + c * seg + .04; b_ = a + seg - .08; box(a, b_, DP - .30, DP, z0, z0 + .30, cab, .006); box(a, b_, DP - .02, DP, z0 + .3, z0 + 2.05, cab, 0); [box(q, q + .03, DP - .28, DP, z0 + .3, z0 + 2.05, cab, .003) for q in (a, b_ - .03)]; box(a - .02, b_ + .02, DP - .32, DP, z0 + 2.05, z0 + 2.10, cab if L == 2 else M['brass'], .005)
-            for r_ in range(4): z = z0 + .30 + r_ * .44; box(a, b_, DP - .27, DP, z, z + .02, cab, .002); box(a + .04, b_ - .04, DP - .27, DP - .262, z + .425, z + .432, emis('tl', (1, .76, .48), 9), 0); area(((a + b_) / 2, DP - .22, z + .42), ((a + b_) / 2, DP - .1, z), b_ - a - .1, 3.6, W1, .02); [trophy(a + (b_ - a) * (k + .5) / 3, DP - .14, z + .02, R.uniform(.26, .36), R.choice(ms), R.randrange(3)) for k in range(3) if L == 3 or R.random() < .7]
-        px = cx; box(px - .24, px + .24, .78, 1.26, z0, z0 + .55, cab if st != 'pent' else M['marb'], .008); box(px - .26, px + .26, .76, 1.28, z0 + .53, z0 + .56, M['brass'], .003); trophy(px, 1.02, z0 + .56, .62 if L == 3 else .42, gold if L == 3 else silv, 0); spot((px, .3, z1 - .1), (px, 1.05, z0 + .8), 46, (1, .84, .60), 30, .5)
+            for r_ in range(4): z = z0 + .30 + r_ * .44; box(a, b_, DP - .27, DP, z, z + .02, cab, .002); box(a + .04, b_ - .04, DP - .27, DP - .262, z + .425, z + .432, emis('tl', (1, .76, .48), 9), 0); area(((a + b_) / 2, DP - .22, z + .42), ((a + b_) / 2, DP - .1, z), b_ - a - .1, 3.6, W1, .02); [(slot('trophy_%d' % L, a + (b_ - a) * (k + .5) / 3, DP - .14, z + .02, .37), trophy(a + (b_ - a) * (k + .5) / 3, DP - .14, z + .02, R.uniform(.26, .36), R.choice(ms), R.randrange(3)) if FILLED and (L == 3 or R.random() < .7) else None) for k in (1, 0, 2)]
+        px = cx; box(px - .24, px + .24, .78, 1.26, z0, z0 + .55, cab if st != 'pent' else M['marb'], .008); box(px - .26, px + .26, .76, 1.28, z0 + .53, z0 + .56, M['brass'], .003); slot('plinth_%d' % L, px, 1.02, z0 + .56, .62 if L == 3 else .46, .60); (trophy(px, 1.02, z0 + .56, .62 if L == 3 else .42, gold if L == 3 else silv, 0) if FILLED else None); spot((px, .3, z1 - .1), (px, 1.05, z0 + .8), 46, (1, .84, .60), 30, .5)
         if L == 3: rugm('club' if st == 'lodge' else 'silk', cx - .9, cx + .9, .25, 1.7, z0); [cyl((cx + e, .55, z0), (cx + e, .55, z0 + .5), .012, M['brass'], 12) for e in (-.45, .45)]; tube([(cx - .45, .55, z0 + .47), (cx, .55, z0 + .34), (cx + .45, .55, z0 + .47)], .014, M['red'])
     fill(x0, x1, z1, {1: 5, 2: 9, 3: 14}[L])
 def cardr(L):
     st = STYLE; x0, x1, z0, z1, cx = shell('cards', {'rough': M['ply'], 'lodge': M['green'], 'pent': M['white']}[st], {'rough': M['pine'], 'lodge': M['oaky'], 'pent': M['oaky']}[st], {'rough': M['oldz'], 'lodge': M['oakz'], 'pent': M['blkm']}[st], {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['marw']}[st], {'rough': M['old'], 'lodge': M['dark'], 'pent': M['white']}[st], L)
-    if L == 1: ck = K.fabric('cork', '#8a6038', '#a87a4a', 1, 0); box(cx - .75, cx + .75, DP - .02, DP, z0 + .85, z0 + 1.85, ck, .004); cards_wall(cx - .68, cx + .68, z0 + .90, z0 + 1.80, DP - .02, 6, 2, None, 5); table(cx - .3, 1.2, z0, .9, .6, .45, M['pine'], M['pinez']); lampy(cx, 1.3, z0 + 1.85, z1, 12)
+    if L == 1: ck = K.fabric('cork', '#8a6038', '#a87a4a', 1, 0); box(cx - .75, cx + .75, DP - .02, DP, z0 + .85, z0 + 1.85, ck, .004); cards_wall(cx - .68, cx + .68, z0 + .92, z0 + 1.78, DP - .02, 3, 1, None, 5, 'cards_1'); table(cx - .3, 1.2, z0, .9, .6, .45, M['pine'], M['pinez']); lampy(cx, 1.3, z0 + 1.85, z1, 12)
     else:
-        nx, nz = (6, 2) if L == 2 else (10, 4); cards_wall(x0 + .3, x1 - .3, z0 + (.75 if L == 2 else .40), z0 + 1.95, DP, nx, nz, M['brass'] if st == 'pent' or L == 3 else M['oak'], 6); table(cx, 1.15, z0, 1.2, .7, .5, M['green'] if L == 3 else M['oak'], M['dark']); [spot((x0 + .5 + k * .75, .9, z1 - .1), (x0 + .5 + k * .75, DP, z0 + 1.2), 12, (1, .84, .62), 50, .8) for k in range(4)]; lampy(cx, 1.15, z0 + 1.42, z1, 14, W1, K.painted('shg', '#1d5a43', '#222', 0, .2) if st == 'lodge' else M['brass']); rugm('persian' if st == 'lodge' else 'wool', cx - .8, cx + .8, .35, 1.9, z0)
+        nx, nz = (4, 2) if L == 2 else (5, 3); cards_wall(x0 + (.45 if L == 2 else .32), x1 - (.45 if L == 2 else .62), z0 + (.62 if L == 2 else .30), z0 + 2.0, DP, nx, nz, M['brass'] if st == 'pent' or L == 3 else M['oak'], 6, 'cards_%d' % L); table(cx, 1.15, z0, 1.2, .7, .5, M['green'] if L == 3 else M['oak'], M['dark']); [spot((x0 + .5 + k * .75, .9, z1 - .1), (x0 + .5 + k * .75, DP, z0 + 1.2), 12, (1, .84, .62), 50, .8) for k in range(4)]; lampy(cx, 1.15, z0 + 1.42, z1, 14, W1, K.painted('shg', '#1d5a43', '#222', 0, .2) if st == 'lodge' else M['brass']); rugm('persian' if st == 'lodge' else 'wool', cx - .8, cx + .8, .35, 1.9, z0)
         if L == 3: tube([(x1 - .5, 2.0, z0), (x1 - .42, 2.3, z0 + 1.9)], .016, M['brass'], 2); tube([(x1 - .82, 2.0, z0), (x1 - .74, 2.3, z0 + 1.9)], .016, M['brass'], 2); [box(x1 - .8, x1 - .44, 2.0 + k * .047, 2.03 + k * .047, z0 + .25 + k * .28, z0 + .27 + k * .28, M['oak'], .002) for k in range(6)]
     [box(cx - .42 + k * .16, cx - .32 + k * .16, 1.05, 1.19, z0 + (.45 if L == 1 else .5), z0 + (.455 if L == 1 else .505), K.plain('cdt%d' % k, ('#7a1f26', '#1f4a66', '#c08a2c', '#24563e')[k % 4], .3), 0) for k in range(4)]; box(cx + .28, cx + .46, 1.0, 1.25, z0 + (.45 if L == 1 else .5), z0 + (.49 if L == 1 else .54), M['red'], .006)
     for e in (-1, 1): stool(cx + e * (.68 if L == 1 else .85), 1.15, z0 + .012, M['leather'], M['blk'] if L < 3 else M['brass'], .34)
@@ -368,6 +374,7 @@ CAST = dict(oche={2: [('tpete', -2.02, .55, 0, 'pint')], 3: [('tpete', -2.02, .5
 ZF = dict(stage={1: .16, 2: .28, 3: .10})
 SPARE = ['taroha', 'tbigmal', 'tmatt', 'tshazza']
 def crowd(r, L):
+    if not FILLED and r in ('trophy', 'cards'): return
     """the people who belong to a room, lit by it"""
     z0 = CELL[r][2] + (.045 if r == 'yard' else .015)
     for k, (key, x, y, rot, pose) in enumerate(CAST.get(r, {}).get(L, [])):
@@ -440,14 +447,19 @@ def scaffolds():
     for r in ('bar', 'workshop', 'cards', 'trophy', 'lounge'):
         sc = reset(); mats(); scaffold(r); light(sc, False); b = bounds(r); cam(sc, min(WIDTH, 1300), b); finish(sc, SAMP); sc.render.film_transparent = True; pre = os.path.join(OUT, 'shed', r + '_0'); im, q = rgba_webp(shoot(sc, pre + '.exr'), pre + '.webp', 60000); print('scaffold', r, im.size, q, os.path.getsize(pre + '.webp'), flush=True)
 BASE = (-.85, -.22, 1.85, 1.20)
+def rel(r, q):
+    """a slot as a box inside its room's plate: left, top, width, height"""
+    x, y, z, h, w = q; b = bounds(r); a, t = prj((x - w / 2, y, z + h)), prj((x + w / 2, y, z)); return [round((a[0] - b[0]) / (b[2] - b[0]), 4), round((a[1] - b[1]) / (b[3] - b[1]), 4), round((t[0] - a[0]) / (b[2] - b[0]), 4), round((t[1] - a[1]) / (b[3] - b[1]), 4)]
 def base():
     from PIL import Image
     global LV
+    SLOTS.clear(); reset(); mats(); [(troph(l), cardr(l)) for l in (1, 2, 3)]; mids = {}
+    for k, v in SLOTS.items(): r_ = 'cards' if k[0] == 'c' else 'trophy'; v = v if k[0] != 't' else sorted(v, key=lambda q: (-round(q[2], 1), abs(q[0] - .3))); mids[k] = [rel(r_, q) for q in v]
     KV['name'] = '-'; LV = {'oche': 1}; sc = reset(); mats(); ground(); light(sc); cam(sc, min(WIDTH, 900), BASE); finish(sc, max(SAMP, 128)); a = shoot(sc, os.path.join(OUT, 'b.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'base.webp'), 260000); im.resize((1200, round(1200 * im.height / im.width))).save(os.path.join(OUT, 'base_look.jpg'), quality=88); print('base', im.size, q)
     cells = {r: {'f': [prj((x, -1.35 if r == 'stage' else 0, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))], 'b': [prj((x, 1.25 if r == 'stage' else DP, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))]} for r, c in CELL.items()}
     SP = dict(oche=[(-3.12, .55), (-2.55, .30)], bar=[(-.66, .06), (.52, .05), (1.22, .04)], cards=[(-3.05, .30), (-2.62, .25)], trophy=[(.12, .28), (.62, .22)], workshop=[(3.30, .38), (2.95, .30)], stage=[(.95, -.95), (-.95, -.95)], lounge=[(3.35, .36), (2.95, .28)], up=[(1.75, .40), (.95, .35)], yard=[(-2.85, .50), (-2.30, .40)])
     spots = {r: [[*prj((x, y, CELL[r][2] + (.045 if r == 'yard' else .015))), round((prj((x, y, CELL[r][2]))[1] - prj((x, y, CELL[r][2] + 1.50))[1]), 4)] for x, y in L] for r, L in SP.items()}; yb = -1.4 - .1735; plate = [*prj((-.74, yb, -2.63)), *prj((.74, yb, -2.81))]
-    json.dump({'base': BASE, 'cells': cells, 'spots': spots, 'plate': plate, 'boxes': {r: [round(v, 4) for v in bounds(r)] for r in CELL}, 'curve': {'type': 'exp', 'p': .5}}, open(os.path.join(OUT, 'house.json'), 'w'), separators=(',', ':'))
+    json.dump({'base': BASE, 'cells': cells, 'spots': spots, 'slots': mids, 'plate': plate, 'boxes': {r: [round(v, 4) for v in bounds(r)] for r in CELL}, 'curve': {'type': 'exp', 'p': .5}}, open(os.path.join(OUT, 'house.json'), 'w'), separators=(',', ':'))
 def whole(b, w, smp):
     """the finished house in one picture, for the style choice"""
     global LV
