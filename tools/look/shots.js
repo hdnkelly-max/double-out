@@ -32,6 +32,12 @@ const QS = process.env.QS || '';
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
   }
+  if (grp === 'sound') {   /* the mix sliders: menu sheet and match menu */
+    const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.evaluate(() => { try { $('login').hidden = true; } catch (e) {} showHub('play'); }); await p.waitForTimeout(5000); await clear(p); await p.evaluate(() => document.querySelectorAll('.s4hh-sh [data-x]').forEach(e => e.click())); await p.waitForTimeout(600);
+    await p.locator('#rbMenu').tap().catch(e => log.push('rbMenu ' + e.message)); await p.waitForTimeout(900); await shot(p, 'snd_1_menu_sheet');
+    await p.evaluate(() => { const m = document.getElementById('rbMenuSheet'); if (m) m.remove(); const n = nextOpponent(); beginMatch({ mode: 'career', tier: 3, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }); }); await p.waitForTimeout(9000);
+    await p.evaluate(() => { const it = document.getElementById('intro'); if (it && it.classList.contains('show')) it.click(); const b = document.getElementById('btnMenu'); if (b) b.click(); }); await p.waitForTimeout(900); await shot(p, 'snd_2_match_menu');
+  }
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
     await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); const o = { mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }; beginMatch(o); }, tier);

@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // Audio fix (tc/s4audiofix.js) behind ?audiofix=1. State and logic only: no browser, no speakers. The module runs in a node vm against a fake page
 // (AudioContext stub, fake gestures, fake game globals). usage: node tests/s4-audiofix.js [dir]
 const fs = require('fs'), path = require('path'), vm = require('vm');
