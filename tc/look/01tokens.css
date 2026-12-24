@@ -1,0 +1,98 @@
+/* TOPS LOOK · 01 tokens and shared parts (branch look-ui, 24 Dec). docs/look/BRIEF.md is the rule; this file is the rule as code.
+   Use var(--lk-*) and the .lk-* parts below in any look module. Two families: Bebas Neue (display) and Barlow (the rest); the files and the
+   aliases for the seven older family names live in head3.html (#topsFonts).
+
+   PARTS
+     .lk-btn  (primary, red: ONE per screen)   .lk-btn.is-2 (secondary)   .lk-btn.is-q (quiet, text only)   .lk-btn.is-sm
+     .lk-seg > button[aria-selected]            segmented tab (underline, no boxes)
+     .lk-row  > .lk-row-p (picture) .lk-row-t (b + small) .lk-row-e (end)
+     .lk-stat > b + small       .lk-bar > i[style=width]   (.is-gold .is-green)     .lk-chip (.is-red .is-gold .is-green)
+     .lk-h (section heading: h3 + optional button)          .lk-empty > .lk-ic + b + p + .lk-btn
+     .lk-sheet (.lk-sheet-in)   .lk-toast      .lk-ic (a 24 px stroke icon from window.TOPS_ICON(name), 02icons.js) */
+@font-face{font-family:Cinzel;src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+html.look{
+  --lk-canvas:#0B0C0E;--lk-surface:#15171B;--lk-raised:#1D2025;--lk-line:rgba(255,255,255,.08);--lk-line2:rgba(255,255,255,.16);
+  --lk-text:#F4F0E8;--lk-muted:#A6A8AE;--lk-red:#E2232A;--lk-red-d:#B9161D;--lk-gold:#E8B84A;--lk-green:#3FBF7F;--lk-down:#F0787C;
+  --lk-disp:'Bebas Neue','Bebas Swap',sans-serif;--lk-body:Barlow,'Barlow Swap',sans-serif;
+  /* display 64 44 32 24 20 · body 16 14 · label 13 12 */
+  --lk-d1:64px;--lk-d2:44px;--lk-d3:32px;--lk-d4:24px;--lk-d5:20px;--lk-b1:16px;--lk-b2:14px;--lk-l1:13px;--lk-l2:12px;
+  --lk-1:4px;--lk-2:8px;--lk-3:12px;--lk-4:16px;--lk-5:20px;--lk-6:24px;--lk-8:32px;--lk-10:40px;
+  --lk-r:10px;--lk-r-s:6px;--lk-tap:44px;--lk-gut:16px;
+  --lk-sh-1:0 1px 2px rgba(0,0,0,.5);--lk-sh-2:0 12px 32px rgba(0,0,0,.55);
+  --lk-t1:150ms;--lk-t2:220ms;--lk-ease:cubic-bezier(.2,.7,.2,1);
+  /* the older token sets read the same values */
+  --tk-canvas:#0B0C0E;--tk-surface:#15171B;--tk-raised:#1D2025;--tk-divider:rgba(255,255,255,.08);--tk-text:#F4F0E8;--tk-sub:#C9C8C6;--tk-muted:#A6A8AE;--tk-red:#E2232A;--tk-green:#3FBF7F;--tk-gold:#E8B84A;--tk-white:#F4F0E8;--tk-r:10px;
+  --tk-font-display:var(--lk-disp);--tk-font-label:var(--lk-body);--tk-font-body:var(--lk-body);
+  --tp-red:#E2232A;--tp-ivory:#F4F0E8;--tp-canvas:#0B0C0E;--tp-surface:#15171B;--tp-border:rgba(255,255,255,.08);--tp-muted:#A6A8AE;--tp-gold:#E8B84A;--tp-green:#3FBF7F;--tp-font-display:var(--lk-disp);--tp-font-ui:var(--lk-body);--tp-r-btn:10px;
+  --bt-red:#E2232A;--bt-red-d:#B9161D;--bt-gold:#E8B84A;--bt-surf:#15171B;--bt-surf-p:#1D2025;--bt-line:rgba(255,255,255,.16);--bt-card:rgba(255,255,255,.08);--bt-t1:#F4F0E8;--bt-t2:#C9C8C6;--bt-t3:#A6A8AE;
+  --display:var(--lk-disp);--body:var(--lk-body);
+  font-synthesis:none;-webkit-text-size-adjust:100%}
+/* no phone font anywhere: the page, every control, and the few rules that name no family but the system's */
+html.look body{font-family:var(--lk-body)}
+html.look:not(#_) :is(button,input,select,textarea,optgroup,summary){font-family:inherit}
+html.look #rbApp.s4h{--s4bg:var(--lk-canvas);--s4card:var(--lk-surface);--s4card2:var(--lk-raised);--s4line:var(--lk-line);--s4ink:var(--lk-text);--s4mut:var(--lk-muted);--s4dim:#83868d;--s4red:var(--lk-red);--s4red2:var(--lk-red-d);--s4gold:var(--lk-gold);--s4hd:var(--lk-disp);--s4hb:var(--lk-body);--b:var(--lk-body);--d:var(--lk-disp);font-family:var(--lk-body)}
+html.look :focus-visible{outline:2px solid var(--lk-text);outline-offset:2px}
+
+/* :not(#_) lifts every part over rb/rb.css, which resets everything inside #rbApp with an id-weight 'all:revert'. A module that changes a part writes html.look:not(#_) too. */
+/* ---------- icon ---------- */
+html.look:not(#_) .lk-ic{display:inline-block;width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+html.look:not(#_) .lk-ic .f{fill:currentColor;stroke:none}
+/* ---------- buttons ---------- */
+html.look:not(#_) .lk-btn{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:8px 20px;border:0;border-radius:var(--lk-r);background:var(--lk-red);color:#fff;font:400 24px/1 var(--lk-disp);letter-spacing:.03em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;box-shadow:none;transition:background var(--lk-t1),transform var(--lk-t1) var(--lk-ease),opacity var(--lk-t1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.look:not(#_) .lk-btn>small{font:500 13px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;opacity:.92}
+html.look:not(#_) .lk-btn:active{background:var(--lk-red-d);transform:scale(.985)}
+html.look:not(#_) .lk-btn.is-2{background:var(--lk-raised);color:var(--lk-text);min-height:48px;font-size:20px}
+html.look:not(#_) .lk-btn.is-2:active{background:#292d34}
+html.look:not(#_) .lk-btn.is-q{background:none;color:var(--lk-text);min-height:44px;font:600 14px/1 var(--lk-body);letter-spacing:0;text-transform:none;padding:0 8px;width:auto}
+html.look:not(#_) .lk-btn.is-q:active{background:var(--lk-raised)}
+html.look:not(#_) .lk-btn.is-sm{width:auto;min-height:44px;padding:0 16px;font-size:20px}
+html.look:not(#_) .lk-btn:disabled,html.look:not(#_) .lk-btn[aria-disabled="true"]{background:var(--lk-raised);color:var(--lk-muted);cursor:default;transform:none}
+/* ---------- segmented tab: words on a line, a red rule under the live one ---------- */
+html.look:not(#_) .lk-seg{display:flex;gap:24px;align-items:stretch;border-bottom:1px solid var(--lk-line);overflow-x:auto;scrollbar-width:none;margin:0}
+html.look:not(#_) .lk-seg::-webkit-scrollbar{display:none}
+html.look:not(#_) .lk-seg>button{position:relative;flex:none;min-height:44px;padding:2px 0 0;margin:0;border:0;background:none;color:var(--lk-muted);font:400 20px/1 var(--lk-disp);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color var(--lk-t1)}
+html.look:not(#_) .lk-seg>button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--lk-red);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--lk-t2) var(--lk-ease)}
+html.look:not(#_) .lk-seg>button[aria-selected="true"]{color:var(--lk-text)}
+html.look:not(#_) .lk-seg>button[aria-selected="true"]::after{transform:none}
+/* ---------- section heading ---------- */
+html.look:not(#_) .lk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;min-height:28px}
+html.look:not(#_) .lk-h :is(h2,h3){margin:0;font:400 var(--lk-d4)/1 var(--lk-disp);letter-spacing:.02em;text-transform:uppercase;color:var(--lk-text)}
+html.look:not(#_) .lk-h>span,html.look:not(#_) .lk-h>small{font:500 var(--lk-l1)/1.2 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .lk-h>button{min-height:44px;margin:-12px 0;padding:0;border:0;background:none;color:var(--lk-text);font:600 var(--lk-b2)/1 var(--lk-body);cursor:pointer}
+/* ---------- list row: hairlines, not boxes ---------- */
+html.look:not(#_) .lk-list{list-style:none;margin:0;padding:0}
+html.look:not(#_) .lk-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;box-sizing:border-box;margin:0;padding:10px 0;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none;color:var(--lk-text);font:500 var(--lk-b2)/1.3 var(--lk-body);text-align:left}
+html.look:not(#_) .lk-list>.lk-row:first-child,html.look:not(#_) .lk-list>li:first-child>.lk-row{border-top:0}
+html.look:not(#_) button.lk-row{cursor:pointer}html.look:not(#_) button.lk-row:active{background:rgba(255,255,255,.04)}
+html.look:not(#_) .lk-row-p{flex:none;width:48px;height:48px;border-radius:var(--lk-r-s);background:var(--lk-raised) 50%/cover no-repeat;display:grid;place-items:center;overflow:hidden}
+html.look:not(#_) .lk-row-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html.look:not(#_) .lk-row-t>b{font:600 var(--lk-b1)/1.2 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) .lk-row-t>small{font:500 var(--lk-l1)/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .lk-row-e{flex:none;text-align:right;display:flex;align-items:center;gap:8px;color:var(--lk-muted);font:500 var(--lk-l1)/1.2 var(--lk-body)}
+/* ---------- stat ---------- */
+html.look:not(#_) .lk-stat{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.look:not(#_) .lk-stat>b{font:400 var(--lk-d3)/1 var(--lk-disp);letter-spacing:.01em;color:var(--lk-text);font-variant-numeric:tabular-nums}
+html.look:not(#_) .lk-stat>small{font:500 var(--lk-l1)/1.2 var(--lk-body);color:var(--lk-muted)}
+/* ---------- progress ---------- */
+html.look:not(#_) .lk-bar{display:block;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+html.look:not(#_) .lk-bar>i{display:block;height:100%;border-radius:3px;background:var(--lk-text);min-width:0;transition:width 600ms var(--lk-ease)}
+html.look:not(#_) .lk-bar.is-gold>i{background:var(--lk-gold)}html.look:not(#_) .lk-bar.is-green>i{background:var(--lk-green)}
+/* ---------- chip: a small word on a picture ---------- */
+html.look:not(#_) .lk-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:var(--lk-r-s);background:rgba(11,12,14,.72);color:var(--lk-text);font:600 var(--lk-l2)/1 var(--lk-body);letter-spacing:0;text-transform:none;white-space:nowrap}
+html.look:not(#_) .lk-chip .lk-ic{width:14px;height:14px;stroke-width:2}
+html.look:not(#_) .lk-chip.is-red{background:var(--lk-red);color:#fff}html.look:not(#_) .lk-chip.is-gold{background:var(--lk-gold);color:#1a1307}
+html.look:not(#_) .lk-chip.is-green{background:none;color:var(--lk-green);padding:0}
+/* ---------- empty state ---------- */
+html.look:not(#_) .lk-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center}
+html.look:not(#_) .lk-empty>.lk-ic{width:40px;height:40px;stroke-width:1.25;color:var(--lk-muted)}
+html.look:not(#_) .lk-empty>b{font:400 var(--lk-d3)/1 var(--lk-disp);text-transform:uppercase;letter-spacing:.02em}
+html.look:not(#_) .lk-empty>p{margin:0;max-width:32ch;font:500 var(--lk-b2)/1.4 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .lk-empty>.lk-btn{width:auto;min-width:200px;margin-top:8px}
+/* ---------- sheet and toast ---------- */
+html.look:not(#_) .lk-sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,7,.66);animation:lkFade var(--lk-t1) both}
+html.look:not(#_) .lk-sheet-in{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;background:var(--lk-surface);color:var(--lk-text);box-shadow:var(--lk-sh-2);animation:lkUp var(--lk-t2) var(--lk-ease) both}
+@media (min-width:900px){html.look:not(#_) .lk-sheet{align-items:center}html.look:not(#_) .lk-sheet-in{border-radius:16px;padding:24px}}
+html.look:not(#_) .lk-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:96;transform:translateX(-50%);max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:var(--lk-r);background:var(--lk-text);color:#15171B;font:600 var(--lk-b2)/1.3 var(--lk-body);box-shadow:var(--lk-sh-2);animation:lkToast var(--lk-t2) var(--lk-ease) both}
+@keyframes lkFade{from{opacity:0}}@keyframes lkUp{from{transform:translateY(24px);opacity:0}}@keyframes lkToast{from{transform:translate(-50%,12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) :is(.lk-btn,.lk-seg>button,.lk-seg>button::after,.lk-bar>i,.lk-sheet,.lk-sheet-in,.lk-toast){transition:none;animation:none}}

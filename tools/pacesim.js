@@ -59,7 +59,7 @@ function career(p) {
   const lvRec = l => (byLevel[l] = byLevel[l] || []);
   for (let guard = 0; guard < 20000 && c.week < WEEKS; guard++) {
     if (!c.live) {
-      const cal = E.calendar(c); const qs = QS && cal.find(e => e.id === 'qschool' && e.canAfford); let e = qs || cal.find(x => x.canAfford && !x.invite);
+      const cal = E.calendar(c); const qs = cal.find(e => e.id === 'qschool' && e.canAfford && (QS || e.funded));   /* S5: a paid Q-School place is always taken (the screens lead with it) */ let e = qs || (E.recommend ? cal.find(x => x.id === E.recommend(c, cal)) : cal.find(x => x.canAfford && !x.invite));
       if (!e) {
         if (cal.length) { const ro = E.recoveryOffer && E.recoveryOffer(c); if (ro) { const r = E.recoveryEntry(c, ro.id); if (r && r.ok) continue; } const a = E.advance(c); if (a && a.ok) continue; dead = 'broke at ' + NAMES[c.level] + ' w' + c.week; break; }
         const w0 = c.week, r = E.restWeek(c); if (c.week === w0) { if (r && r.ok === false && !/event/.test(r.why || '')) { dead = 'stuck at ' + NAMES[c.level] + ': ' + r.why; break; } c.week++; } continue; }
