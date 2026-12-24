@@ -36,6 +36,8 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
       document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-hh="book"],[data-hh="play"]')) bump('fdclicks'); }, true);
       document.addEventListener('tops-avatars', () => { bump('fdav'); window.__fdAvAt = performance.now(); });   // a bubble listener on document, like the game's own: sees the event only if it is not held
       window.__fdLs = k => +localStorage.getItem(k) || 0; });
+    /* the hub never moves after it is drawn: right after a redraw, before the next frame, the stakes and preparation rows are in and Play is where it will stay (tc/s4hubsettle.js) */
+    if (scen === 'finger' && tag === 'on') r.shift = await p.evaluate(async () => { const y = () => Math.round(document.querySelector('#rbApp .s4hh-go').getBoundingClientRect().top); TOPS_RB.open('home'); await Promise.resolve(); await Promise.resolve(); const a = y(), prep = !!document.querySelector('#rbApp .hs-prep'); await new Promise(z => setTimeout(z, 500)); return { prep, a, b: y() }; });
     const mark = () => p.evaluate(() => { const e = document.querySelector('.s4hh-go'); window.__fdBtn = e; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     const fire = () => p.evaluate(() => { const n0 = __fdLs('fdav'); document.dispatchEvent(new Event('tops-avatars')); return __fdLs('fdav') - n0; });   // how many listeners-calls the same tick saw
     const after = async () => { for (let i = 0; i < 20 && !r.after; i++) { r.after = await p.evaluate(() => ({ clicks: +localStorage.getItem('fdclicks') || 0, av: +localStorage.getItem('fdav') || 0, career: !!(window.career && career()), live: (() => { try { const v = TOPS_S3.view(); return !!(v && v.live); } catch (e) { return null; } })() })).catch(() => null); if (!r.after) await p.waitForTimeout(500); } };   // the page may reload into the match; localStorage keeps the counts
@@ -57,6 +59,7 @@ const MOCK = "window.supabase={createClient:function(){return{auth:{getSession:a
   await one('', 'on', 'finger'); await one('', 'onHold', 'hold'); await one('', 'onCreator', 'creator'); await one('?firstdart=0', 'off', 'finger');
   const on = out.on || {}, off = out.off || {}, hold = out.onHold || {}, cr = out.onCreator || {};
   ok(on.during && on.during.same && on.during.connected && on.during.av === on.av0 && on.heldSameTick === 0, 'ON: a redraw fired while a finger is down is held: the Play button node survives and the listeners have not seen it', [on.during, on.heldSameTick]);
+  ok(on.shift && on.shift.prep && Math.abs(on.shift.a - on.shift.b) <= 1, 'ON: Play does not move after the hub is drawn', on.shift);
   ok(on.after && on.after.av > on.av0, 'ON: the held redraw IS delivered after the finger lifts (within 3 s)', on.after);
   ok(on.after && on.after.clicks === 1 && on.after.live === true, 'ON: Play tonight fires exactly once and the event is booked', on.after);
   ok(hold.heldSameTick === 0 && hold.after && hold.after.clicks === 1 && hold.after.live === true, 'ON: a tap inside the 900 ms coalescing hold still lands on Play, once', [hold.heldSameTick, hold.after]);

@@ -1,0 +1,215 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "A changed sha means the file and its pictures changed. Skeleton, weights, UVs, clips and heights are identical to assets/chars.",
+ "textures": {
+  "color": "sRGB. Shirt colour, trim and a light cavity shade are in the picture; no runtime tint.",
+  "orm": {
+   "R": "ambient occlusion, open 1",
+   "G": "roughness: eyes .08, lips .38, nails .34, T-zone .42, skin .55, hair .62, cloth .86",
+   "B": "eye mask (metalness is always 0)"
+  },
+  "normal": "OpenGL, green up; pores, knit, nails and creases are in it",
+  "mask": {
+   "R": "skin 1, cloth hair eyes 0",
+   "G": "surface curvature / 80 for a figure of height 1 (nose tip about 1, cheek about .1). Multiply by 80 / figure height for 1/m",
+   "B": "thinness exp(-thickness/0.02 height), skin only: ears, nostrils and fingers near 1, the body 0"
+  }
+ },
+ "runtime": {
+  "maps": "window.TOPS_LC.maps[key] = {color, orm, normal, mask} (THREE.Texture, flipY false; sample orm, normal and mask as raw linear values). key = fig.userData.ck",
+  "mask": "also material.emissiveMap of the loaded template with emissive black",
+  "glsl": "vec3 k=texture2D(uMask,vUv).rgb; float skin=k.r, curv=k.g*80./1.78, thin=k.b; vec3 orm=texture2D(uOrm,vUv).rgb; float ao=orm.r, rough=orm.g, eye=orm.b;"
+ },
+ "throw": "window.TOPS_THROW and window.TOPS_LP (tc/look/20charpose.js)",
+ "sizes": {
+  "desktop": {
+   "color": 2048,
+   "normal": 2048,
+   "orm": 1024,
+   "mask": 1024
+  },
+  "mobile": {
+   "color": 1536,
+   "normal": 1024,
+   "orm": 1024,
+   "mask": 512
+  }
+ },
+ "files": {
+  "hayden": {
+   "bytes": 1422056,
+   "sha": "7be4485c7a",
+   "m_bytes": 1008856,
+   "m_sha": "8517645a9a"
+  },
+  "taroha": {
+   "bytes": 1564652,
+   "sha": "4119f52647",
+   "m_bytes": 989680,
+   "m_sha": "01d4708501"
+  },
+  "tbenrobb": {
+   "bytes": 1428296,
+   "sha": "46cc6b3731",
+   "m_bytes": 940012,
+   "m_sha": "c975258b42"
+  },
+  "tbigmal": {
+   "bytes": 1521188,
+   "sha": "129410a90d",
+   "m_bytes": 962688,
+   "m_sha": "7c1c161994"
+  },
+  "tblair": {
+   "bytes": 1384540,
+   "sha": "d05a116b24",
+   "m_bytes": 920060,
+   "m_sha": "106b6ab7d2"
+  },
+  "tcody": {
+   "bytes": 1426912,
+   "sha": "5626e0fc24",
+   "m_bytes": 929064,
+   "m_sha": "92d5c065dd"
+  },
+  "tdave": {
+   "bytes": 1782196,
+   "sha": "8054babd29",
+   "m_bytes": 1183804,
+   "m_sha": "a2a02aeefa"
+  },
+  "tdavid": {
+   "bytes": 1604064,
+   "sha": "25500a5be2",
+   "m_bytes": 1156528,
+   "m_sha": "233e60206e"
+  },
+  "tfallon": {
+   "bytes": 1350072,
+   "sha": "954fc6eec2",
+   "m_bytes": 910012,
+   "m_sha": "3254324d08"
+  },
+  "tgaz": {
+   "bytes": 1664532,
+   "sha": "da4ab6fe84",
+   "m_bytes": 1071144,
+   "m_sha": "c092d39adc"
+  },
+  "tgene": {
+   "bytes": 1316528,
+   "sha": "7953ff0c9a",
+   "m_bytes": 885560,
+   "m_sha": "26efec4349"
+  },
+  "tgraham": {
+   "bytes": 1688596,
+   "sha": "d0170deb16",
+   "m_bytes": 1044584,
+   "m_sha": "dd093d78fe"
+  },
+  "thaupai": {
+   "bytes": 1466208,
+   "sha": "a8711e206e",
+   "m_bytes": 924712,
+   "m_sha": "6a2dde8503"
+  },
+  "thone": {
+   "bytes": 1622272,
+   "sha": "ce6f29a597",
+   "m_bytes": 1021600,
+   "m_sha": "1fa16d6e68"
+  },
+  "tjonny": {
+   "bytes": 1407172,
+   "sha": "8e616f493f",
+   "m_bytes": 927304,
+   "m_sha": "22702a266b"
+  },
+  "tjosh": {
+   "bytes": 1440944,
+   "sha": "5d5e2d7677",
+   "m_bytes": 936616,
+   "m_sha": "0fa1850a58"
+  },
+  "tkane": {
+   "bytes": 1478852,
+   "sha": "e08afd8e32",
+   "m_bytes": 945588,
+   "m_sha": "f30985992f"
+  },
+  "tkayden": {
+   "bytes": 1383416,
+   "sha": "c1d9df4668",
+   "m_bytes": 902492,
+   "m_sha": "266e9d574f"
+  },
+  "tlee": {
+   "bytes": 1277824,
+   "sha": "a340acd653",
+   "m_bytes": 874848,
+   "m_sha": "7dd9a8acb2"
+  },
+  "tmaree": {
+   "bytes": 1319636,
+   "sha": "197d3c7e62",
+   "m_bytes": 864820,
+   "m_sha": "f229e8b821"
+  },
+  "tmatt": {
+   "bytes": 1530676,
+   "sha": "3506517fcf",
+   "m_bytes": 974376,
+   "m_sha": "966bfe6d8e"
+  },
+  "tpete": {
+   "bytes": 1504716,
+   "sha": "ba6d6c381f",
+   "m_bytes": 950592,
+   "m_sha": "45845c536b"
+  },
+  "tpita": {
+   "bytes": 1472300,
+   "sha": "190ba36509",
+   "m_bytes": 921780,
+   "m_sha": "eec19ba369"
+  },
+  "tpriya": {
+   "bytes": 1634252,
+   "sha": "efc0643f04",
+   "m_bytes": 1034384,
+   "m_sha": "a356cb1dfa"
+  },
+  "trangi": {
+   "bytes": 1292744,
+   "sha": "50a44b99f6",
+   "m_bytes": 856672,
+   "m_sha": "36dfffa1bd"
+  },
+  "tscott": {
+   "bytes": 1479104,
+   "sha": "d5e330b6a5",
+   "m_bytes": 951848,
+   "m_sha": "35999a27bc"
+  },
+  "tshazza": {
+   "bytes": 1485576,
+   "sha": "53bd7c5b42",
+   "m_bytes": 976288,
+   "m_sha": "d3e5fe04ae"
+  },
+  "ttama": {
+   "bytes": 1612824,
+   "sha": "ab3ce31b5a",
+   "m_bytes": 1031372,
+   "m_sha": "efbbe4da15"
+  },
+  "ttane": {
+   "bytes": 1558796,
+   "sha": "0fe1a68851",
+   "m_bytes": 980840,
+   "m_sha": "40444bbeb1"
+  }
+ }
+}
