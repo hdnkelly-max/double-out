@@ -1,2 +1,5 @@
-menus
-desktop
+perf static
+perf slow
+perf fast
+perf gpu
+perf soak

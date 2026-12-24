@@ -1,0 +1,5 @@
+{
+ "_note": "Limits for tools/look/perf.js. A number passed = the run fails. Baselines and reasons: docs/look/PERF.md",
+ "static": {}, "slow": {}, "fast": {}, "gpu": {}, "soak": {},
+ "art": { "default": { "kb": 1500, "file": 250, "mp": 3.6 } }
+}
