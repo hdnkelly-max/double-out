@@ -142,7 +142,8 @@ html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.
 html.look:not(#_) body.s4m.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
 /* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
 html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
-html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(.pa:is(.pulling,.late)) #s4bug .bft>*{visibility:hidden}
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op))) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(.pa:is(.pulling,.late)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
 html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
 html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
 html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
