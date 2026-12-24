@@ -171,7 +171,7 @@ def hero_lights(k=1.0):
     area('key',(-1.7,-2.5,2.75),(-.05,0,1.42),66*k,1.1,(1,.94,.86)); area('fill',(1.9,-2.6,.9),(0,0,1.2),13*k,1.6,(.62,.76,1))
     area('floor',(0,-.35,.06),(0,-.1,1.4),3.2*k,1.1,(1,.80,.66)); area('rimL',(-1.55,1.7,2.5),(0,0,1.35),190*k,.55,(.84,.92,1)); area('rimR',(1.5,1.5,2.1),(0,0,1.25),170*k,.55,(1,.28,.12)); area('hair',(.1,1.3,3.1),(0,0,1.7),70*k,.6,(1,.95,.9))
 def hero(n,x=0,y=0,rz=0,kind='aim',darts=True,scale=1.78):
-    root,arm,me=load(n,scale); tune(me); pose(arm,kind)
+    root,arm,me=load(n,scale); tune(me); dress(n,me); pose(arm,kind)
     for s in me.material_slots:
         for nd in s.material.node_tree.nodes:
             if nd.type=='BSDF_PRINCIPLED': nd.inputs['Sheen Weight'].default_value=.12; nd.inputs['Sheen Roughness'].default_value=.4
@@ -206,7 +206,7 @@ if layer in('bg','beama','beamb','phones','depth'):
 elif layer in('hero','rim','group','grim'):
     if layer in('hero','rim'): hero(who); k=1; fr='hero'; nm=f'{layer}_{who}'
     else:
-        for n,x,y,rz,kd in(('tdavid',-.78,.44,.12,'stand'),('tlee',.76,.38,-.14,'hips'),('hayden',-.17,0,.03,'aim'),('tgene',.30,.12,-.05,'show')): hero(n,x,y,rz,kd)
+        for n,x,y,rz,kd in(('tdavid',-.78,.44,.12,'stand'),('tlee',.76,.38,-.14,'hips'),('hayden',-.17,0,.03,'aim'),('tgene',.30,.12,-.05,'stand')): hero(n,x,y,rz,kd)
         k=1.25; fr='four'; nm=layer
     hero_lights(k)
     if layer in('rim','grim'):   # the two stage rims alone: left in red, right in green, packed to grey tiles by title_pack.py

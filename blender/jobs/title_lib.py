@@ -69,6 +69,10 @@ def load(name,scale=1.78):
     arm=[o for o in new if o.type=='ARMATURE'][0]; me=[o for o in new if o.type=='MESH'][0]
     if arm.animation_data: arm.animation_data_clear()
     for pb in arm.pose.bones: pb.rotation_mode='QUATERNION'; pb.rotation_quaternion=(1,0,0,0); pb.location=(0,0,0)
+    import bmesh   # weld the export's split seams (UVs live on the corners) and round the silhouette, as look-cast does: no cracks, no facets
+    b=bmesh.new(); b.from_mesh(me.data); bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-5); b.to_mesh(me.data); b.free()
+    if 'custom_normal' in me.data.attributes: me.data.attributes.remove(me.data.attributes['custom_normal'])
+    me.data.polygons.foreach_set('use_smooth',[True]*len(me.data.polygons)); sd=me.modifiers.new('round','SUBSURF'); sd.levels=0; sd.render_levels=1; sd.show_viewport=False
     root=link(bpy.data.objects.new(name+'_root',None))
     for o in new:
         if o.parent is None: o.parent=root
@@ -88,9 +92,13 @@ def ax(axis,deg): return Quaternion({'x':(1,0,0),'y':(0,1,0),'z':(0,0,1)}[axis],
 GRIP={'Index1':.6,'Index2':.9,'Index3':.35,'Middle1':.55,'Middle2':.85,'Middle3':.4,'Ring1':.9,'Ring2':1.0,'Ring3':.55,'Pinky1':1.0,'Pinky2':1.05,'Pinky3':.6}
 FIST={k+str(i):v for k in('Index','Middle','Ring','Pinky') for i,v in((1,1.35),(2,1.5),(3,1.0))}
 def fingers(arm,side,tab,thumb=(.52,.73,.42)):
-    for k,a in tab.items(): arm.pose.bones[M+side+'Hand'+k].rotation_quaternion=Quaternion((1,0,0),a)
     s=1 if side=='Right' else -1
     for i,a in enumerate(thumb): arm.pose.bones[M+side+'HandThumb'+str(i+1)].rotation_quaternion=Quaternion((0,1,0),s*a)
+    def curl(q):
+        for k,a in tab.items(): arm.pose.bones[M+side+'Hand'+k].rotation_quaternion=Quaternion((1,0,0),q*a)
+        bpy.context.view_layer.update(); return (wpos(arm,side+'HandMiddle4')-wpos(arm,side+'HandThumb3')).length
+    if side=='Left': curl(1 if curl(1)<=curl(-1) else -1)   # fingers close towards the thumb, whichever way this rig turns
+    else: curl(1)
     bpy.context.view_layer.update()
 def wpos(arm,b): return arm.matrix_world@arm.pose.bones[M+b].head
 def tune(me,rough=None,normal=None,spec=None,sss=.06):
@@ -108,6 +116,21 @@ def tune(me,rough=None,normal=None,spec=None,sss=.06):
                 else: mx.inputs[0].default_value=r_.default_value
                 s.material.node_tree.links.new(mx.outputs[0],r_)
                 if spec is not None: n.inputs['Specular IOR Level'].default_value=spec
+SHIRT=dict(tmatt=(.36,.44,.62),taroha=(.28,.52,.52),tgraham=(.62,.30,.34),ttane=(.85,.42,.20),tpriya=(.40,.34,.62))   # the same polo colours the game gives them (CASTG)
+def dress(name,me,top=.66):
+    """the player's own polo colour on the grey cloth: low saturation, below the neck, above the belt"""
+    c=SHIRT.get(name)
+    if not c: return
+    c=[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]; zs=[v.co.z for v in me.data.vertices]; lo,hi=min(zs),max(zs)
+    at=me.data.attributes.new('hz','FLOAT','POINT'); at.data.foreach_set('value',[(z-lo)/(hi-lo) for z in zs])
+    for s in me.material_slots:
+        t=s.material.node_tree; N=t.nodes; L=t.links
+        for b in [n for n in N if n.type=='BSDF_PRINCIPLED']:
+            l=b.inputs['Base Color'].links
+            if not l: continue
+            src=l[0].from_socket; hs=N.new('ShaderNodeSeparateColor'); hs.mode='HSV'; L.new(src,hs.inputs[0]); m=N.new('ShaderNodeMapRange'); m.inputs[1].default_value=.14; m.inputs[2].default_value=.28; m.inputs[3].default_value=1; m.inputs[4].default_value=0; L.new(hs.outputs[1],m.inputs[0])
+            a=N.new('ShaderNodeAttribute'); a.attribute_name='hz'; r=N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='LINEAR'; E=r.color_ramp.elements; E[0].position=.385; E[0].color=(0,0,0,1); E[1].position=.395; E[1].color=(1,1,1,1); e=E.new(top); e.color=(1,1,1,1); e=E.new(top+.02); e.color=(0,0,0,1); L.new(a.outputs['Fac'],r.inputs[0])
+            k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; L.new(m.outputs[0],k.inputs[0]); L.new(r.outputs[0],k.inputs[1]); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; L.new(k.outputs[0],x.inputs[0]); L.new(src,x.inputs[6]); x.inputs[7].default_value=(*c,1); L.new(x.outputs[2],b.inputs['Base Color'])
 def frozen(arm,me,name):
     dg=bpy.context.evaluated_depsgraph_get(); ev=me.evaluated_get(dg); nm=bpy.data.meshes.new_from_object(ev,depsgraph=dg); nm.name=name; nm.transform(me.matrix_world)
     return nm
