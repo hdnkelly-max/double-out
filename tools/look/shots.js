@@ -35,6 +35,13 @@ if (grp === 'test') { const [, f, ...rest] = process.argv[2].split(' '); const r
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
   }
+  /* "firstmatch <WxH>": a new career's own first match, as a new player gets it: the coach lines and the dock */
+  if (grp === 'firstmatch') { const [W, H] = (arg || '390x844').split('x').map(Number), p = await open(W, H, 2, true); if (W === 390) await require(path.join(root, 'tests/_safearea.js')).safeArea(p, { top: 47, bottom: 34 }); await boot(p);
+    await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.totThrows = 0; save.tcWelSeen = 1; persist(); $('login').hidden = true; playNext(); });
+    await p.waitForFunction(() => document.querySelector('#s4Intro.on'), null, { timeout: 90000 }).catch(() => log.push('no intro')); await p.waitForTimeout(5000); await shot(p, `f${W}_1_faceoff`); await p.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))); await p.waitForTimeout(5000); await shot(p, `f${W}_2_bull`);
+    fs.writeFileSync(path.join(out, 'state.txt'), await p.evaluate(() => JSON.stringify({ body: document.body.className, s4: S.s4, p: S.p.map(q => [q.name, q.ai]), practice: S.practice, drill: S.drill, local: S.local, mate: S.mateTurn, money: typeof S_money !== 'undefined' && S_money, html: document.documentElement.className })));
+    for (let i = 0; i < 120; i++) { const st = await p.evaluate(() => { try { if (S.bull) { if (S.cur === 0 && !S.busy && S.bull.me == null) { S.busy = true; land(0, 0); } return 'bull'; } return S.cur === 0 && !S.busy ? 'my' : 'wait'; } catch (e) { return 'err'; } }); if (st === 'my') break; await p.waitForTimeout(400); }
+    await p.waitForTimeout(2500); await shot(p, `f${W}_3_first`); await p.evaluate(() => { S.pulling = true; S.over = false; S.pull = .5; S.pullSrc = 'pad'; S.pullStart = performance.now() + 60000; }); await p.waitForTimeout(500); await shot(p, `f${W}_4_pull`); }
   /* "hud <WxH> <tier>": every state of the match graphics on one screen size, with a real iPhone's insets on the sizes that have them. The states are set by hand
      (score, legs, visit) and drawn by the game's own code; the stamps are the game's own calls. h<W>_t<tier>_<state>.png */
   if (grp === 'hud') {
