@@ -80,9 +80,17 @@ def finish(names, w, q=88, pad=.03, alpha_from=None, square=None):
     bb = [max(0, bb[0] - p), max(0, bb[1] - p), min(W, bb[2] + p), min(H, bb[3] + p)]
     for n, i in zip(names, ims):
         i = i.crop(bb); h = round(i.height * w / i.width); i = i.resize((w, h), Image.LANCZOS)
-        if n.endswith('_gloss'): i = Image.alpha_composite(Image.new('RGBA', i.size, (0, 0, 0, 255)), i).convert('RGB'); i.save(os.path.join(OUT, n + '.webp'), quality=78, method=6)
+        if n.endswith('_gloss'): i = Image.alpha_composite(Image.new('RGBA', i.size, (0, 0, 0, 255)), i).convert('RGB'); i = i.point([max(0, round((v - 16) * 255 / 239)) for v in range(256)] * 3); i.save(os.path.join(OUT, n + '.webp'), quality=78, method=6)
         else: i.save(os.path.join(OUT, n + '.webp'), quality=q, method=6, alpha_quality=90)
         print(n, i.size, os.path.getsize(os.path.join(OUT, n + '.webp')) // 1024, 'KB')
+
+def folds(m):
+    """hanging folds (long soft noise, stretched down the cloth) plus the knit, as one bump stack"""
+    n = m.node_tree; c = n.nodes.new('ShaderNodeTexCoord'); prev = None
+    for sc, st, di, sk in (((5.5, 5.5, 1.15), .75, .045, 1.6), ((15, 15, 4.5), .30, .012, 1.0), ((420, 420, 420), .12, .002, 0)):
+        mp = n.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = sc; mp.inputs['Rotation'].default_value = (0, .16 if sc[0] < 20 else 0, 0); t = n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1; t.inputs['Detail'].default_value = 2; t.inputs['Distortion'].default_value = sk
+        b = n.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = st; b.inputs['Distance'].default_value = di; n.links.new(c.outputs['Object'], mp.inputs[0]); n.links.new(mp.outputs[0], t.inputs['Vector']); n.links.new(t.outputs[0], b.inputs['Height']); prev and n.links.new(prev.outputs[0], b.inputs['Normal']); prev = b
+    n.links.new(prev.outputs[0], P(m).inputs['Normal'])
 
 # ------------------------------------------------------------------ shirt: a real garment, cut flat, sewn and inflated by the cloth solver
 def shirt():
@@ -141,6 +149,7 @@ def shirt():
     c.point_cache.frame_start = 1; c.point_cache.frame_end = 46
     for f in range(1, 47): S.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = m2; body.hide_render = True
+    sm2 = o.modifiers.new('smo', 'SMOOTH'); sm2.factor = .5; sm2.iterations = 5
     ss = o.modifiers.new('sub', 'SUBSURF'); ss.levels = ss.render_levels = 2; so = o.modifiers.new('sol', 'SOLIDIFY'); so.thickness = .006; so.offset = -1; smooth(o, 180)
     # the print, drawn on the pattern: dark yoke and side panels, a fine piping line, sleeve bands, the badge
     N = 2048; px = lambda x, z: ((x + .55) / 1.1 * N, (1 - (z + .42) / 1.1) * N); base = Image.new('RGB', (N, N), (226, 226, 226)); d = ImageDraw.Draw(base); dark = (34, 35, 38); pipe = (250, 250, 250)
@@ -156,7 +165,7 @@ def shirt():
     for zz in (.475, .405): q = px(0, zz); dd.ellipse([q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9], fill=(235, 235, 235))
     bdg.save(TMP + '/badge.png')
     def fab(t, rough=.72): m = mat('fab', (.8, .8, .8), rough, 0, Sheen_Weight=.25, Sheen_Roughness=.5); tex(m, t, uv='pat'); return m
-    front = fab(TMP + '/shirt.png'); back = mat('in', (.07, .07, .08), .9); nbump(front, 420, .12, 2, .002)
+    front = fab(TMP + '/shirt.png'); back = mat('in', (.07, .07, .08), .9); folds(front)
     o.data.materials.clear(); o.data.materials.append(front); o.data.materials.append(back)
     # the collar: a stand and a fall, open at the front
     bmc = bmesh.new(); n = 60; rows = []
@@ -172,10 +181,10 @@ def shirt():
         for i in range(n): bmc.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
     mc = bpy.data.meshes.new('collar'); bmc.to_mesh(mc); col = obj('collar', mc); col.modifiers.new('s', 'SUBSURF').render_levels = 2; t = col.modifiers.new('t', 'SOLIDIFY'); t.thickness = .007; smooth(col, 180)
     cmat = mat('collar', (.016, .016, .019), .75, 0, Sheen_Weight=.2); nbump(cmat, 500, .1, 2, .002); mc.materials.append(cmat)
-    rig(1.0, (1, .97, .93), (.93, .97, 1), .35); cam((-.42, -3.1, .36), (0, 0, .105), 92)
+    area((-2.6, -1.5, 2.2), (0, 0, .1), .9, 235, (1, .97, .93)); area((2.7, 1.4, 1.2), (0, 0, .1), 1.0, 150, (.93, .97, 1)); area((1.8, -3.2, -.2), (0, 0, 0), 2.6, 34); w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.6, .62, .66, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .22; cam((-.42, -3.1, .36), (0, 0, .105), 92)
     render('shirt_base')
     # gloss: the same light on black cloth, plus the badge in its real colours
-    P(front).inputs['Sheen Weight'].default_value = .55
+    P(front).inputs['Sheen Weight'].default_value = .10; P(cmat).inputs['Sheen Weight'].default_value = .06; P(front).inputs['Roughness'].default_value = .55
     for l in list(front.node_tree.links):
         if l.to_socket == P(front).inputs['Base Color']: front.node_tree.links.remove(l)
     tex(front, TMP + '/badge.png', uv='pat'); P(cmat).inputs['Base Color'].default_value = (0, 0, 0, 1); render('shirt_gloss')
