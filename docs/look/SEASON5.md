@@ -82,8 +82,8 @@ About 45 minutes from the first closing step to Hayden's first match.
 | T-30 min | TOPS 0 | Post: "Season 4 closes at <time>. Finish your match, wait for Saved, then close the game fully. If an old tab says it's paused for a fix, that's the new season landing." | Everyone answers |
 | T-10 | TOPS 0 | Block P. Then block E: download the result, keep it off the repo | The export has as many saves as P counted |
 | T0 | TOPS 0 | **WRITE: `sql/s5/A_close_s4.sql`** (first `set tops.commit = '<sha>';`) | It returns without an error |
-| T+2 | TOPS 0 | Block V1 | Every line is as written |
-| T+4 | TOPS 0 | **WRITE: `sql/s5/C_cards_reset.sql`** if Hayden said yes. Then block VC | All zeros in the first column |
+| T+2 | TOPS 0 | Blocks V1 and K | Every line is as written. In K the three numbers match, and match P and the export |
+| T+4 | TOPS 0 | **WRITE: `sql/s5/C_cards_reset.sql`** if Hayden said yes. Then blocks VC and KC | Everything `left_over` is 0. In KC every `live` is 0 |
 | T+6 | Delivery QA | Release the pinned commit | The version shows on a phone. A signed-in phone says it can't load Season 5 yet: right, it isn't open |
 | T+20 | TOPS 0 | **WRITE: block V2** (open Season 5) | Returns ok |
 | T+21 | Hayden | Close the game, open it. The opening shows, David or whoever won is crowned, one tap into the pub. Play a match to the end. Buy something. Close, reopen: all there | Block W: his row, `sv` going up, no `s4_init_fail` |
@@ -102,6 +102,16 @@ About 45 minutes from the first closing step to Hayden's first match.
 | Hayden wants Season 4 back | The undo, below |
 
 The pause waits for any save already running. Phones keep unsent progress and send it when block Z runs.
+
+### How to undo each step
+| Step done | To undo it | What it costs |
+|---|---|---|
+| B | Nothing to do. It added empty tables; Season 4 can't see them | Nothing |
+| A | The undo file, below. Works before the opening too | Nothing: nobody could play since A |
+| C | The same undo file puts every card back. There is no separate undo for C alone | Nothing |
+| The release | Release the tag from "Day before" step 7. If A has run and Season 4 isn't open again, players see "Season 4 is paused" until the undo | Nothing |
+| V2, nobody has played | Block X, then the undo file | Nothing |
+| V2, people have played | Block X, then the undo file | Season 5 careers are set aside, not deleted. Phones that played need the step 4 below |
 
 ### The undo
 For ending Season 5, not for a bug. Tested before and after the opening.
@@ -142,6 +152,29 @@ select count(*) as differs from public.tops_saves_s4_final s full join (select *
 select count(*) as open_triggers from pg_trigger where not tgisinternal and tgrelid in ('public.tops_saves_s4'::regclass, 'public.tops_players_s4'::regclass);   -- 4
 select rank, who, tier, title, titles, worlds, avg, best_leg, matches, t180, hf, trophies from public.tops_history where season = 4 order by rank;   -- what Hayden signed
 select season, count(*) from public.tops_history group by season order by season;                       -- Seasons 1, 2, 3 and 4
+```
+### K: the backup, counted (after A)
+Three numbers per row and they must be the same: the live table, its copy, and the hashes written down for it. Also compare `saves` with the number block P gave and the number in the export file.
+```sql
+select 'saves' as what, (select count(*) from public.tops_saves_s4) as live, (select count(*) from public.tops_saves_s4_final) as copy, (select count(*) from public.tops_archive_meta where season = 4 and kind = 'save') as hashes
+union all select 'leaderboard', (select count(*) from public.tops_players_s4), (select count(*) from public.tops_players_s4_final), (select count(*) from public.tops_archive_meta where season = 4 and kind = 'player');
+select count(*) as careers_not_on_the_wall from public.tops_saves_s4_final s where public.tops_s4_career(s.data) is not null and not exists (select 1 from public.tops_hof_s4 h where h.pid = md5('u:' || s.user_id::text));   -- 0
+```
+### KC: the card backup, counted (after C)
+`copy` is what each player table held; `live` must be 0 in every row. File C compares each copy with its table before it empties it, and stops if one row is missing.
+```sql
+select 'tc_owned', (select count(*) from public.tc_owned_s4_final), (select count(*) from public.tc_owned)
+union all select 'tc_picks', (select count(*) from public.tc_picks_s4_final), (select count(*) from public.tc_picks)
+union all select 'tc_pick_options', (select count(*) from public.tc_pick_options_s4_final), (select count(*) from public.tc_pick_options)
+union all select 'tc_pick_state', (select count(*) from public.tc_pick_state_s4_final), (select count(*) from public.tc_pick_state)
+union all select 'tc_unlocks', (select count(*) from public.tc_unlocks_s4_final), (select count(*) from public.tc_unlocks)
+union all select 'tc_loadouts', (select count(*) from public.tc_loadouts_s4_final), (select count(*) from public.tc_loadouts)
+union all select 'tc_trophies', (select count(*) from public.tc_trophies_s4_final), (select count(*) from public.tc_trophies)
+union all select 'tc_reward_events', (select count(*) from public.tc_reward_events_s4_final), (select count(*) from public.tc_reward_events)
+union all select 'tc_ach_awards', (select count(*) from public.tc_ach_awards_s4_final), (select count(*) from public.tc_ach_awards)
+union all select 'tc_ach_progress', (select count(*) from public.tc_ach_progress_s4_final), (select count(*) from public.tc_ach_progress)
+union all select 'tc_trades', (select count(*) from public.tc_trades_s4_final), (select count(*) from public.tc_trades)
+union all select 'tc_trade_items', (select count(*) from public.tc_trade_items_s4_final), (select count(*) from public.tc_trade_items);
 ```
 ### VC: after C
 ```sql

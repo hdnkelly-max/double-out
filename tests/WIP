@@ -1,2 +1,2 @@
-off s5-wip-trace.js s4-v3-recovery.js s4-v3-recovery.js
-five s4-v3-recovery.js s4-push-nonce.js s4-v2-server-behind.js s4-v3-escape.js s4-v3-lvrew.js s4-v3-reset-storage.js s4-signedout.js
+off s5-switch-off.js s5-launch-sql.js s5-launch-runbook.js s5-launch-rollover.js s5-launch-conflict.js s5-launch-old.js s5-launch-accounts.js s5-launch-guards.js s5-launch-boot.js
+off s5-opening.js s5-launch-flag.js s5-launch-e2e.js s5-launch-rollback.js s5-launch-maint.js s5-launch-pause.js s4-firstopen.js s4-polish.js s4-v2-server-behind.js s3-welcome.js

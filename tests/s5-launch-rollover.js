@@ -101,11 +101,11 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
     ok(!st3.unsent && +r3.sv === st3.base && r3.data.composure === 3 && r3.data.name === 'Hayden K' && r3.data.sv === +r3.sv && !('base' in r3.data), '3 compare-and-set saves: the server has the last state, server sv in the JSON, no base stored', { st3, sv: r3.sv, json: r3.data.sv });
 
     // ---------- 4 another device ahead ----------
-    const od = await otherDevice(U.u1, { composure: 77 }); ok(od.data.ok, '4 (setup) the other device saved', od);
+    await calm(p); const od = await otherDevice(U.u1, { composure: 77 }); ok(od.data.ok, '4 (setup) the other device saved', od);
     await p.evaluate(() => { save.composure = 5; persist(); TOPS_S4SAVE.pushNow(); }); const st4 = await settle(p);
     const cf4 = (await own.query(`select data from public.tops_s5_conflict where user_id = $1`, [U.u1])).rows; const loc4 = await p.evaluate(() => ({ keys: TOPS_S4SAVE.conflicts(), comp: save.composure, base: save.base }));
     ok(cf4.length === 1 && cf4[0].data.composure === 5 && loc4.keys.length === 1 && loc4.comp === 77 && loc4.base === +(await dbRow(U.u1)).sv, '4 stale: this session kept on the server and locally, then the other device\'s save adopted', { cf: cf4.length, loc4 });
-    await otherDevice(U.u1, { composure: 88 });
+    await calm(p); await otherDevice(U.u1, { composure: 88 });
     await p.evaluate(() => { window.TOPS_S4BUSY_TEST = true; save.composure = 6; persist(); TOPS_S4SAVE.pushNow(); }); await p.waitForTimeout(800);
     const mid = await p.evaluate(() => ({ comp: save.composure })); await p.evaluate(() => { save.composure = 7; persist(); window.TOPS_S4BUSY_TEST = null; return TOPS_S4SAVE.pull(); }); await settle(p);
     const cf4b = (await own.query(`select data from public.tops_s5_conflict where user_id = $1 order by id`, [U.u1])).rows; const after4 = await p.evaluate(() => save.composure);
