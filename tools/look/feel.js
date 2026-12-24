@@ -10,7 +10,7 @@ const CLOCK = require('./clock.js');
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1${old ? '&feel=0' : ''}${process.env.QS || ''}`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const DSF = +(process.env.DSF || (scene === 'hit' ? 2 : 1)), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DSF, hasTouch: true, isMobile: true }), p = await ctx.newPage(); p.setDefaultTimeout(120000);
+  const DSF = +(process.env.DSF || (scene === 'hit' || scene === 'faces' || scene === 'cast' ? 2 : 1)), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DSF, hasTouch: true, isMobile: true }), p = await ctx.newPage(); p.setDefaultTimeout(120000);
   p.on('pageerror', e => log.push('pageerror ' + e.message)); p.on('console', m => { if (/rigerr/.test(m.text())) log.push(m.text().slice(0, 400)); });
   await p.addInitScript(CLOCK); await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} navigator.vibrate = x => { (window.__vib = window.__vib || []).push([Math.round(performance.now()), x]); return true; }; });
   await p.route(/jsdelivr|supabase\.co|youtube/, r => r.abort());
@@ -41,6 +41,7 @@ const CLOCK = require('./clock.js');
   const throwAt = async (x, y) => { const D = await pull(); await step(D); await let_go(x, y); };
   const waitFree = async () => { for (let i = 0; i < 400; i++) { if (await p.evaluate(() => S && !S.busy && S.view !== 1 && !S.pulling)) return; await step(33, false); } log.push('never free'); };
   if (scene !== 'start') { await begin(); await ready(); await p.evaluate(() => VC.stop()); await myTurn(); await step(1500, false); await step(17); }
+  if (scene === 'faces' || scene === 'cast') await require('../act/face_game.js')({ p, scene, step, shot, throwAt, pull, let_go, waitFree, log, out });   // look-acting: faces from real match events; each head's closed eye measured
   if (scene === 'throw') { await shot('aim'); const D = await pull(); for (let i = 1; i <= 4; i++) { await step(D / 4); await shot('pull ' + Math.round(D * i / 4)); } await let_go(1, -103); await strip(18, 50, 'rel'); await waitFree(); await throwAt(14, -96); await strip(12, 50, 'rel2 '); }
   if (scene === 'hit') { /* the hit itself, frame by frame, at phone sharpness: a treble, then a single */
     const clip = { x: 0, y: 44, width: 390, height: 360 }; const fr = async (N, lab) => { for (let i = 0; i < N; i++) { const f = `${TAG}_${String(n++).padStart(2, '0')}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 86, clip }); names.push([f, lab + Math.round(i * 16.7)]); await step(16.7); } };
