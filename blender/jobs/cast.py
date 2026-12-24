@@ -47,8 +47,11 @@ EYES = dict(hayden=(378, 452, 588, 452), taroha=(342, 358, 513, 358), tbenrobb=(
             tpete=(382, 358, 585, 357), tpita=(382, 337, 578, 335), tpriya=(382, 360, 577, 359), trangi=(387, 353, 578, 353), tscott=(380, 352, 590, 351), tshazza=(370, 432, 575, 430), ttama=(375, 410, 590, 412), ttane=(372, 388, 582, 388))
 # skin correction: (target sRGB mid tone, how far the chroma moves to it, gain). Only for exports whose skin came out blown or orange; everyone else is left as made
 SKIN = dict(tmatt=((222, 166, 138), .85, .80), taroha=((196, 134, 98), .7, .80), tgraham=((218, 160, 132), .75, .80), tpriya=((198, 140, 106), .7, .84), tdave=((190, 122, 88), .75, 1.12), ttama=((128, 80, 58), .7, 1.10),
-            tgaz=((222, 150, 118), .35, .95), hayden=((214, 160, 132), .35, 1.04), tdavid=((212, 160, 134), .55, 1.04), tgene=((214, 164, 142), .7, 1.05))
+            tgaz=((222, 150, 118), .35, .95), hayden=((214, 160, 132), .35, 1.04), tdavid=((212, 160, 134), .25, 1.10), tgene=((214, 164, 142), .7, 1.05))
 WINPOSE = dict(tdavid='both', tgene='pump', tlee='pump', hayden='pump', tgaz='both', tbigmal='both', tshazza='pump', tmatt='both', taroha='both', tpita='both', tpete='both', tkayden='pump', thone='pump', tfallon='both', tmaree='both', tgraham='pump')
+
+
+HAIR = dict(tdavid=1.7)      # silver hair that the studio light turned dark
 
 
 def lin(c): c = np.asarray(c, float) / 255.; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -251,6 +254,7 @@ def build(nt, img, nimg, key, F):
         rd = M('MULTIPLY', M('MULTIPLY', rd, skin), wh); c = mix(rd, c, mix(1., c, (1.04, .80, .76, 1), 'MULTIPLY'))
     mo = new('TexNoise'); mo.inputs['Scale'].default_value = 46; mo.inputs['Detail'].default_value = 5; mo.inputs['Roughness'].default_value = .62; K.new(rest.outputs['Vector'], mo.inputs['Vector']); mf = ramp(mo.outputs[0], .36, .64)
     c = mix(skin, c, mix(1., c, mix(mf, (1.07, .93, .90, 1), (.95, 1.02, 1.03, 1)), 'MULTIPLY'))
+    if key in HAIR: c = mix(M('MULTIPLY', M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True)), ramp(rz, F.eyez + .01, F.eyez + .03)), c, mix(1., c, (HAIR[key],) * 3 + (1,), 'MULTIPLY'))
     # neutral shirt pass: switched on by the value node 'GREY'
     gv = new('Value'); gv.name = 'GREY'; gv.outputs[0].default_value = 0.
     gcol = (.40, .40, .40, 1)
