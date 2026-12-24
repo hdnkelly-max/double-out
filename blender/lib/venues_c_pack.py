@@ -5,9 +5,10 @@ from venues_c_post import *
 from venues_c_post import _mean
 
 LOOK = dict(
-    palace=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.06, wb=(1, 1, 1)),
-    tt=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.04, wb=(1, 1, 1)),
+    palace=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.05, wb=(.96, 1, 1.07)),
+    tt=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.04, wb=(.97, 1, 1.04)),
     tc=dict(ev=-.6, hz=.002, bk=1., gk=1., bl=.05, refl=.0, sat=1.0, wb=(1, 1, 1), vig=.12))
+SHIP = {(1290, 2294): (976, 1735), (1920, 1080): (1736, 976)}      # at most 1.7 megapixels each, the phone budget
 CAPS = dict(base=420, a=90, b=90, c=60, d=40, f=90)
 
 def find(d, n): g = glob.glob(f'{d}/**/{n}.npz', recursive=True); return os.path.dirname(g[0]) if g else None
@@ -30,6 +31,8 @@ def pack_view(key, view, rd, od, extra=None, tex=None, wg=1.5, flat=None):
     """flat = size cap in KB: one finished picture (card, title, wide). Otherwise the living layers."""
     look = LOOK[key]; name = f'{key}_{view}'; G, m, z = groups(rd, name, look, extra); H, W = z['dep'].shape; J = {}; gain = wg * 2 ** look['ev']
     beauty = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); full = with_walk(beauty, G, m, z, tex, gain, W, H)
+    W, H = SHIP.get((W, H), (W, H)); full = fit(full, W, H); beauty = fit(beauty, W, H)
+    l = full.mean(-1); lo = full[l <= np.percentile(l, 5)].mean(0) * (.7 if key != 'tc' else .5); full = np.maximum(full - lo, 0); beauty = np.maximum(beauty - lo, 0)      # neutral black point: the darkest 5% lands at 6 to 14
     if flat: webp(T_(full), f'{od}/{name}.webp', flat); return {}, T_(full)
     # rest = full: the base picture is the finished one (default runway content included); a and b are what the game may push up or pull down
     webp(T_(full), f'{od}/{name}.webp', CAPS['base'])
@@ -38,7 +41,7 @@ def pack_view(key, view, rd, od, extra=None, tex=None, wg=1.5, flat=None):
     webp(np.repeat(depth(z['dep'], W, H)[..., None], 3, -1), f'{od}/{name}_d.webp', CAPS['d'])
     # proof that the layers add up: base without a and b, plus the shipped a and b, against the shipped base
     rd_ = lambda p: Ti(np.asarray(Image.open(p).convert('RGB'), np.float32) / 255); rest = full - sum(fit(G[g], W, H) for g in 'ab' if g in G); s = rest + sum(fit(rd_(f'{od}/{name}_{g}.webp'), W, H) for g in 'ab' if g in G); e = np.abs(T_(s) - np.asarray(Image.open(f'{od}/{name}.webp').convert('RGB'), np.float32) / 255) * 255; J['sum_error'] = dict(mean=round(float(e.mean()), 2), p99=round(float(np.percentile(e, 99)), 1)); print(name, 'rest + a + b v base, 8-bit levels:', J['sum_error'])
-    if m.get('walk') and view == 'walk': a, u, v, Hm = walk_mask(m, z); webp(T_(fit(full - beauty, W // 2, H // 2)), f'{od}/{name}_c.webp', CAPS['c']); J['walkway'] = walkway(m, W, H, Hm, a, od, name, gain)
+    if m.get('walk') and view == 'walk': a, u, v, Hm = walk_mask(m, z); a = fit(a, W, H); webp(T_(fit(full - beauty, W // 2, H // 2)), f'{od}/{name}_c.webp', CAPS['c']); J['walkway'] = walkway(m, W, H, Hm, a, od, name, gain)
     J['camera'] = cam(m, W, H); return J, T_(full)
 
 def with_walk(x, G, m, z, tex, gain, W, H):
@@ -71,13 +74,13 @@ def white(key, rd, tex=None):
 
 def pack_key(key, rd, od, tex=None):
     os.makedirs(od, exist_ok=True); views = {}; shots = {}
-    for v in ('walk', 'title', 'oche', 'pane'):
-        if find(rd, f'{key}_{v}_base'): views[v], shots[v] = pack_view(key, v, rd, od, PANE.get(key) if v == 'pane' else None, tex)
-    for v, c in (('card', 160), ('wide', 300)):
-        if find(rd, f'{key}_{v}_full'): _, shots[v] = pack_view(key, v, rd, od, None, tex, flat=c)
+    for v in ('walk', 'oche', 'pane'):
+        if find(rd, f'{key}_{v}_base'): views[v], shots[v] = pack_view(key, v, rd, od, PANE.get(key) if v == 'pane' else dict(dark=(.5, .14, .14, .08, .22)) if (key, v) == ('palace', 'walk') else None, tex)
+    for v, c in (('card', 160), ('wide', 300), ('title', 300)):
+        if find(rd, f'{key}_{v}_full') or find(rd, f'{key}_{v}_base'): _, shots[v] = pack_view(key, v, rd, od, None, tex, flat=c)
     if find(rd, f'{key}_heads_f'): heads(key, rd, od)
     mean, e = env(key, rd, od, tex) if find(rd, f'{key}_env_base') else (np.zeros(3), None); F = FIGS[key]
-    J = dict(key=key, season=5, curve=dict(type='exp', p=CURVE), groups=dict(rest='full', a=dict(name='beams' if key != 'tc' else 'lamps', rate=.30), b=dict(name='crowd' if key != 'tc' else 'screens', rate=1.4)),
+    J = dict(venue=key, season=5, curve=dict(type='exp', p=CURVE), groups=dict(rest='full', a=dict(name='beams' if key != 'tc' else 'lamps', rate=.30), b=dict(name='crowd' if key != 'tc' else 'screens', rate=1.4)),
              envGain=1., env=dict(file=f'{key}_env.webp', encoding='curve', mean_linear=[round(float(a), 4) for a in mean]), **{k: dict(dir=[round(float(a), 4) for a in np.array(l['dir']) / np.linalg.norm(l['dir'])], color=list(l['color']), intensity=round(l['intensity'] * 2.7, 2)) for k, l in F.items()},
              shadow=dict(color=[.012, .010, .012] if key != 'tc' else [.05, .07, .09], opacity=.62 if key != 'tc' else .42), exposure=1., key_to_fill=.35, key_kelvin=dict(palace=4500, tt=4500, tc=5600)[key], stand=dict(walk=dict(from_camera_m=2.9 if key != 'tc' else 3.4)), walk_lights=dict(key=dict(dir=[-.6, .42, .68], color=[1, .90, .78], intensity=4.), rim=dict(dir=[.75, .48, -.45], color=[1, .64, .22] if key != 'tc' else [.9, .96, 1], intensity=4.), rim2=dict(dir=[-.75, .48, -.45], color=[1, .64, .22] if key != 'tc' else [.9, .96, 1], intensity=4.)), haze=dict(color=dict(palace=[.050, .034, .030], tt=[.034, .044, .026], tc=[.20, .23, .26])[key], amount=dict(palace=.10, tt=.10, tc=.05)[key]), white=white(key, rd, tex) if find(rd, f'{key}_white_base') else None, camera={v: j['camera'] for v, j in views.items() if 'camera' in j}, walkway={v: j['walkway'] for v, j in views.items() if 'walkway' in j}, sum_error={v: j['sum_error'] for v, j in views.items() if 'sum_error' in j})
     json.dump(J, open(f'{od}/{key}.json', 'w'), indent=1); return shots

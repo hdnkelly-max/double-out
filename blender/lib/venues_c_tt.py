@@ -108,6 +108,7 @@ def backbowl(C):
     b.obj('bowl', mat('conc')); [area('bowll', (x, CY + 2, 10.5), (x * 2.4, CY + 13, 3), c, 900, 5, 2, 'wash') for x, c in ((-5, (.45, 1, .55)), (5, (1, .82, .42)), (0, (1, .95, .85)))]
 
 def build(view, full=True, hero=False):
+    if view == 'heads': return P.heads_only('tasman', .5, ['sombrero', 'afrogreen', 'hard', 'crown'])
     P.HALL[0] = hall; P.tiers = tiers; reset(); hall(); rig(); walkway(); crowdlight(); set_ = P.FULLSET(view)
     stage_round() if set_ else stage(False)
     if set_: portals((-7.,) if view == 'card' else (-7., -18.5))

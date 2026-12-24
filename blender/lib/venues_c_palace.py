@@ -41,10 +41,10 @@ def g_walkway(w=512, h=10240):
     """Default runway content, v=0 at the hall end (image bottom), 1 at the steps. The game swaps this for the player's own."""
     q = w / 256.; y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = np.abs(x / w - .5) * 2; per = 330. * q; ph = ((h - y) + X * 120 * q) % per / per
     bg, ch, ed, words = TH['wk']; bg_, ch_, ed_ = [np.array(a, np.float32) for a in (bg, ch, ed)]; flow = (.55 + .45 * np.sin(2 * math.pi * ph))[..., None]; base = bg_ * (.7 + .9 * flow)
-    a = np.arctan2(np.abs(x - w / 2), ((h - y) % (660 * q)) + 60 * q); ray = np.clip(np.cos(a * 26) * 14 + .5, 0, 1)[..., None]; base = base * (.75 + .60 * ray)          # dartboard wedges fanning toward the stage
+    a = np.arctan2(np.abs(x - w / 2), ((h - y) % (660 * q)) + 60 * q); ray = np.clip(np.cos(a * 26) * 14 + .5, 0, 1); pr = ((h - y) % (660 * q)) / (660 * q); win = np.clip(pr * 5, 0, 1) * np.clip((1 - pr) * 2.2, 0, 1); base = base * (1 + (.6 * ray - .25) * win)[..., None]          # dartboard wedges fanning toward the stage
     chev = np.clip(1 - np.abs(ph - .5) * 7, 0, 1); base += (np.clip(chev * 3, 0, 1) ** 1.2)[..., None] * ch_ * .85; line = np.clip(1.4 - np.abs(ph - .28) * 70, 0, 1) + np.clip(1.4 - np.abs(ph - .72) * 70, 0, 1); base += line[..., None] * ed_ * .55
     edge = np.clip((X - .93) / .02, 0, 1)[..., None]; base = base * (1 - edge) + edge * np.array(ed, np.float32); im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for k in range(8): cy = h - (572 + k * 660) * q; d.rectangle([46 * q, cy - 36 * q, w - 46 * q, cy + 36 * q], fill=tuple(int(a * .5) for a in bg)); ctext(d, (w / 2, cy + 4 * q), words[k % 2], 74 * q, (255, 248, 236), 3 * q, fit=w * .52)
+    for k in range(8): cy = h - (572 + k * 660) * q; d.rectangle([46 * q, cy - 36 * q, w - 46 * q, cy + 36 * q], fill=tuple(int(a * .5) for a in bg)); ctext(d, (w / 2, cy + 4 * q), words[k % 2], 74 * q, (208, 200, 186), 3 * q, fit=w * .46)
     return im
 
 def arch_pts(cx, z0, w, h, n=20):
@@ -309,6 +309,7 @@ FULLSET = lambda v: v in ('walk', 'title', 'wide', 'card', 'heads')
 HALL = [hall]          # other venues swap this
 def crowdlib(full, pal='fans', hats=.3, cos=None): return Crowd(pal, cos=cos, tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3], hats=hats)
 def build(view, full=True, hero=False, pal='fans', hats=.3):
+    if view == 'heads': return heads_only(pal, hats)
     reset(); HALL[0](); rig(); walkway(); crowdlight(); stage(FULLSET(view)); C = crowdlib(full, pal, hats); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True)
     if hero and view in HERO: put_hero(*HERO[view], F=WFIG if view in ('walk', 'title', 'wide') else None)
     return C
@@ -363,7 +364,10 @@ def shot_env(C, full):
 def shot_white(C, full):
     """White polo (albedo .8) at the player's spot under the room and figure lights: the exposure anchor for the runtime figure."""
     shot_pane(C, full); put_hero(*HERO['pane'], white=True)
-def shot_heads(C, full):
-    """Foreground card for the walk: a few raised hands and heads low in the corners, on transparent."""
-    c = shot_walk(C, full); [setattr(o, 'visible_camera', False) for o in bpy.data.objects if o.type in ('MESH', 'CURVE', 'FONT')]; bpy.context.scene.render.film_transparent = True; POST['beams'].clear(); POST['glints'].clear(); POST['glow'].clear()
-    for x, y, z, p, i, yaw in ((-.40, .98, -.78, 'phone', 8, .15), (-.74, 1.5, -.62, 'up', 3, .1), (.42, 1.05, -.80, 'fistup', 5, -.15), (.80, 1.6, -.60, 'pint', 11, -.1)): o = C.put((x, WALKCAM[1] + y, z), math.pi + yaw, p, None, 'near', 1.72, 0, i); o.visible_camera = True
+def heads_only(pal='fans', hats=.3, cos=None):
+    """Foreground card for the walk: a few raised hands and heads low in the corners, on transparent, lit from the stage behind them."""
+    reset(); C = Crowd(pal, poses=('phone', 'up', 'fistup', 'pint'), keys=['tshazza', 'tgaz', 'tjosh', 'trangi'], tris=3200, near=16000, tex=512, hats=.5, cos=cos); crowdlight(); POST['walk'] = None
+    camera(WALKCAM, (0, 5, 2), 57, 1290, 2294, horizon=.455); bpy.context.scene.render.film_transparent = True; POST['beams'].clear(); POST['glints'].clear(); POST['glow'].clear(); y0 = WALKCAM[1]
+    area('stageback', (0, y0 + 9, 5), (0, y0, .8), (1, .80, .62), 900, 9, 2.5); area('front', (0, y0 - 1, 3), (0, y0 + 1.4, .8), (1, .9, .8), 6, 2, 1)
+    for x, y, z, p, i, yaw in ((-.40, .98, -.78, 'phone', 0, .15), (-.74, 1.5, -.62, 'up', 1, .1), (.42, 1.05, -.80, 'fistup', 2, -.15), (.80, 1.6, -.60, 'pint', 3, -.1)): C.put((x, y0 + y, z), math.pi + yaw, p, None, 'near', 1.72, 0, i)
+    print('PEOPLE', C.n, flush=True); return C
