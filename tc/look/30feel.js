@@ -100,10 +100,11 @@
       noiseBurst({ dur: [.12, .12, .22, .3, .5, .4, .5][tr] || .12, freq: 620, q: .6, gain: (.035 + tr * .006) * v, delay: .03 }); }); return r; }; }
 
   /* ---------- 6. the ring you earned ---------- */
-  /* at the release the ring stays on the board at the size it was: the dart lands in it. A perfect one closes on the aim point with a lime pulse */
+  safe(() => { X.cream.set(0xf4f0e8); X.lime.set(0x3fbf7f); X.relMk.children.forEach(m => m.material.color.set(0x3fbf7f)); });   // one off-white, one green (the brief), not lime
+  /* at the release the ring stays on the board at the size it was: the dart lands in it. A perfect one closes on the aim point with a green pulse */
   let ring = null, pend = null;
   function mark(s) { if (RM || !s) return; const g = pend; pend = null; if (!g) return; safe(() => { killRing(); const perf = !!s.perfect, w = X.mm(g.x, g.y), r = Math.max(4, Math.min(70, g.r)), th = clamp(1.1 / r, .02, .12);
-      const m = new T.Mesh(new T.RingGeometry(1 - th, 1, 72), new T.MeshBasicMaterial({ color: perf ? 0xc6f36b : s.over ? 0xe8382c : 0xf4f0e8, transparent: true, opacity: .9, depthTest: false, depthWrite: false })); m.position.set(w.x, w.y, X.BOARD_Z + .0024); m.scale.setScalar(r / 1000); m.renderOrder = 5; m.userData = { t0: now(), r: r / 1000, perf, land: 0 }; X.dartsG.add(m); ring = m; }); }
+      const m = new T.Mesh(new T.RingGeometry(1 - th, 1, 72), new T.MeshBasicMaterial({ color: perf ? 0x3fbf7f : s.over ? 0xe8382c : 0xf4f0e8, transparent: true, opacity: .9, depthTest: false, depthWrite: false })); m.position.set(w.x, w.y, X.BOARD_Z + .0024); m.scale.setScalar(r / 1000); m.renderOrder = 5; m.userData = { t0: now(), r: r / 1000, perf, land: 0 }; X.dartsG.add(m); ring = m; }); }
   function killRing() { if (ring) { X.dartsG.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; } }
   function ringLand(t) { if (ring) ring.userData.land = t; }
   function stepRing(t) { if (!ring) return; const u = ring.userData, k = (t - u.t0); if (u.land) { const j = (t - u.land) / (u.perf ? 320 : 200); if (j >= 1) return killRing(); ring.material.opacity = (u.perf ? .85 : .4) * (1 - j); ring.scale.setScalar(u.r * (u.perf ? 1 + .55 * out3(j) : 1)); return; } if (k > 4000) return killRing();

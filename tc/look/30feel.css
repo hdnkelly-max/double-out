@@ -9,3 +9,7 @@ html.look.bs-hold .c3rw{visibility:hidden!important}
 html.look #rbApp.rb-resmode:not([hidden]){animation:feelFade .28s ease-out both}
 html.look #rbApp.rb-resmode:not([hidden]) #rbMain{animation:feelIn .42s cubic-bezier(.2,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){html.look #rbApp.rb-resmode:not([hidden]),html.look #rbApp.rb-resmode:not([hidden]) #rbMain{animation:none}}
+/* the follow camera is one picture: the line and the shade that mark the two panes go while it plays */
+html.look body.lk-cine.lk-match .hud::before,html.look body.lk-cine.lk-match .hud::after{opacity:0!important}
+/* no glowing words over the bed you just hit (T20, T20 T20 T20, medal pops and their yellow balls): the hit shows on the board and the score goes to the dock */
+html.look #fxLayer .t20,html.look #fxLayer .md,html.look #fxLayer .sp{display:none!important}
