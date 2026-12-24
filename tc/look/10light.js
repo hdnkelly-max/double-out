@@ -112,20 +112,20 @@ void main(){
   /* skin: light wraps past the terminator, most in red; the shadow edge warms the same way */
   float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.10,.06,.045),vec3(.30,.15,.10),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
   float sx=sat((ng+.2)/1.2), sr=mix(.18,.34,cv); kd+=skin*sh*vec3(.07,.012,.0)*smoothstep(0.,sr,sx)*smoothstep(sr*2.,sr,sx);
-  vec3 thr=skin*vec3(1.,.22,.10)*thin*smoothstep(.02,-.4,ng)*(.25+cv);
+  vec3 thr=skin*vec3(1.,.22,.10)*thin*smoothstep(.02,-.4,ng)*smoothstep(.45,.95,cv);   /* ears, nostrils, fingertips: not the cheek */
   vec3 shC=mix(vec3(sh),pow(vec3(sh),vec3(.86,1.,1.05)),skin);
   float fl=sat((dot(N,uFilD)+.4)/1.4), rl=sat(dot(N,uRimD)*.9+.1), edge=pow(1.-max(nv,.12),2.2);
   /* the edge light: only the edge, and on skin mostly the skin's own colour, so blue never turns a brown arm grey */
   vec3 rmT=(uRimC*rl+uRm2C*sat(dot(N,uRm2D)*.9+.1)); rmT=mix(rmT,lum(rmT)*mix(vec3(1.),alb/max(lum(alb),.02),.35),.6*skin)*mix(.05+.95*edge,pow(1.-nv,3.)*1.25,skin);
-  vec3 E=irr(N)*uEnvG*mix(.85,.80,skin);
-  vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.45) + uFilC*fl*aoA + rmT*mix(1.,ao,.5)*.8;
+  vec3 E=irr(N)*uEnvG*mix(.78,.58,skin);
+  vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.25) + uFilC*fl*aoA + rmT*mix(1.,ao,.5)*.8;
   dif*=mix(vec3(1.),mix(vec3(1.05,.99,.94),vec3(1.),sat(kd.g*sh*1.6)),skin);   /* shadow skin keeps its blood: light bounced off skin, not grey */
   vec3 col=alb*dif;
   /* reflections */
   float f0=mix(mix(.026,.036,hair),.034,skin); vec3 Rf=reflect(-V,N); float lod=clamp(1.+rough*7.,0.,7.5);
   vec3 er=envS(Rf,lod)*uEnvG; float fE=f0+(max(1.-rough,f0)-f0)*fr; col+=er*fE*mix(1.,aoA,.8)*mix(.75,1.2,skin);
   col+=uKeyC*PI*.32*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
-  col+=uRimC*PI*.05*ggx(N,V,normalize(uRimD+vec3(0.,0.,.0)),max(rough,.38))*mix(.6,1.,skin);
+  col+=uRimC*PI*.05*(1.-.6*hair)*ggx(N,V,normalize(uRimD+vec3(0.,0.,.0)),max(rough,.38))*mix(.6,1.,skin);
   /* hair: a soft band across the strands */
   vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*1.25+.004)*(pow(sat(1.-th*th),60.)*.55+pow(sat(1.-th*th),10.)*.22)*sat(nl+.35);
   /* cloth: the fibre fuzz that lifts a dark shirt off the background */
@@ -217,7 +217,7 @@ void main(){
   function wb(c, k) { /* key and fill: a camera set about half way to neutral, so lit skin keeps one hue from the pub to the Palace */ const l0 = .2126 * c.x + .7152 * c.y + .0722 * c.z || 1; c.set(Math.pow(c.x, k), Math.pow(c.y, k), Math.pow(c.z, k)); return c.multiplyScalar(l0 / (.2126 * c.x + .7152 * c.y + .0722 * c.z || 1)); }
   let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) { const q = E.uSH.value[i].copy(v.sh[i]), l = .2126 * q.x + .7152 * q.y + .0722 * q.z; q.set(q.x + (l - q.x) * .45, q.y + (l - q.y) * .45, q.z + (l - q.z) * .45); } E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
     const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD ? .38 : d === E.uFilD ? .2 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .40 : d === E.uFilD ? .6 : 1.25)); }; L(E.uKeyD, E.uKeyC, D.key); { const q = E.uKeyD.value; if (q.y < .62) { const m = Math.hypot(q.x, q.z) || 1, k = Math.sqrt(1 - .62 * .62) / m; q.set(q.x * k, .62, q.z * k); } }   /* high enough that the chin always shades the neck */ L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
-    { /* one key, a fill at about a third of it, an edge at about two thirds, whatever the room file says */ const Y = c => .2126 * c.x + .7152 * c.y + .0722 * c.z, k = Y(E.uKeyC.value), cap = (c, m) => { const y = Y(c.value); if (y > m * k) c.value.multiplyScalar(m * k / y); }; cap(E.uFilC, .28); cap(E.uRimC, 1.5); cap(E.uRm2C, .9); }
+    { /* one key, a fill at about a third of it, an edge at about two thirds, whatever the room file says */ const Y = c => .2126 * c.x + .7152 * c.y + .0722 * c.z, k = Y(E.uKeyC.value), cap = (c, m) => { const y = Y(c.value); if (y > m * k) c.value.multiplyScalar(m * k / y); }; cap(E.uFilC, .24); cap(E.uRimC, 1.5); cap(E.uRm2C, .9); }
     E.uExp.value = typeof D.exposure === 'number' && v.own ? 1 : D.exposure || 1;
     if (D.white > .05) { /* the room team's white polo: this shirt under these lights has to land on the same value */ const n = v3(E.uKeyD.value.x * .35, .1, 1).normalize(), S = E.uSH.value, e = Math.max(0, .886227 * S[0].y + 2 * .511664 * (S[1].y * n.y + S[2].y * n.z + S[3].y * n.x)) * E.uEnvG.value / Math.PI * .8, V = .8 * (e + E.uKeyC.value.y * Math.max(0, n.dot(E.uKeyD.value)) + E.uFilC.value.y * .55), w = Math.pow(D.white, 2.2); E.uExp.value = Math.max(.55, Math.min(1.8, w / Math.max(.05, V))); } const hz = Math.max(0, Math.min(.35, D.haze || 0)), m = v.sh[0]; { const h = D.hazeC; h ? E.uHaze.value.set(h[0], h[1], h[2], hz * .22) : E.uHaze.value.set(m.x * .3, m.y * .3, m.z * .3, hz * .35); } RIM0.copy(E.uRimC.value); KEY0.copy(E.uKeyC.value); if (LUTU) LUTU.value = v.lut || (v.lut = lutOf(D.grade)); used = v; }
 
