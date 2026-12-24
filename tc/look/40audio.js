@@ -28,7 +28,7 @@
     { n: 'DPNZ Tour', set: 'hall', bed: ['crowd', [1, 3], -17, 110, 3600], rev: [1.1, .016, 5800, .22, .2, .18], tone: [-62, 260], shots: {} },
     { n: 'Trans-Tasman', set: 'hall', bed: ['crowd', [2, 4], -14, 90, 5200], rev: [1.9, .026, 6000, .24, .26, .22], tone: [-60, 200], shots: {} },
     { n: 'Pro Tour floor', set: 'room', bed: ['crowd', [3, 2], -32, 200, 1100], rev: [1.55, .02, 7600, .26, .22, .3], tone: [-54, 520], shots: { thud: 16 } },
-    { n: 'Great Hall, Alexandra Palace', set: 'great', also: 'hall', bed: ['crowd', [1, 4], -9.5, 70, 7000], far: -13, rev: [3.4, .046, 5600, .22, .26, .24], tone: [-58, 150], shots: { thud: 1 }, chant: 70 }
+    { n: 'Great Hall, Alexandra Palace', set: 'great', also: 'hall', bed: ['crowd', [1, 4], -11, 70, 7000], far: -14.5, rev: [3.4, .046, 5600, .22, .26, .24], tone: [-58, 150], shots: { thud: 1 }, chant: 70 }
   ];
   /* the crowd per room: [sound, dB, delay s]. lo = you scored under 30; ooh = a missed dart at the match; mc = you are introduced */
   const R = [
@@ -38,7 +38,7 @@
     { ton: [['b_clap', -8, .2]], big: [['b_cheer', -7, .12], ['b_clap', -3, .25]], max: [['b_cheer', 0, .35], ['b_clap', 0, .6]], leg: [['b_clap', -3, .2]], out: [['b_cheer', -2, .15]], match: [['b_roar', -5, .2]], bust: [['b_groan', -4, .15]], ooh: [['b_ooh', -1, .05]], mc: [['b_cheer', -4, .25]] },
     { ton: [['b_cheer', -9, .15]], big: [['b_cheer', -1, .1]], max: [['b_roar', -2, .32]], leg: [['b_cheer', -1, .15]], out: [['b_roar', -5, .12]], match: [['b_roar', 1, .15], ['b_cheer', 0, 1.6]], lo: [['b_groan', -10, .2]], bust: [['b_groan', -1, .12]], ooh: [['b_ooh', 1, .05]], mc: [['b_roar', -6, .2]] },
     { big: [['s_clap', -8, .35]], max: [['s_clap', -2, .5]], leg: [['s_clap', -10, .4]], out: [['s_clap', -5, .4]], match: [['s_clapmore', -5, .4]], mc: [] },
-    { ton: [['b_cheer', -5, .12]], big: [['g_cheer', 0, .08], ['b_clap', -2, .3]], max: [['g_roar', 1, .28], ['g_chant', 0, 5.2]], leg: [['g_cheer', -1, .12]], out: [['g_roar', -4, .1]], match: [['g_roar', 2.5, .12], ['g_cheer', 0, 3.0], ['g_chant', 1, 5.6]], lo: [['b_groan', -8, .2]], bust: [['b_groan', 0, .12], ['g_ooh', -6, .08]], ooh: [['g_ooh', 1, .04]], mc: [['g_roar', -3, .2]] }
+    { ton: [['b_cheer', -5, .12]], big: [['g_cheer', 0, .08], ['b_clap', -2, .3]], max: [['g_roar', 0, .28], ['g_chant', 0, 5.2]], leg: [['g_cheer', -1, .12]], out: [['g_roar', -4, .1]], match: [['g_roar', .5, .12], ['g_cheer', 0, 3.0], ['g_chant', 1, 5.6]], lo: [['b_groan', -8, .2]], bust: [['b_groan', 0, .12], ['g_ooh', -6, .08]], ooh: [['g_ooh', 1, .04]], mc: [['g_roar', -3, .2]] }
   ];
   const RANK = { lo: 0, ooh: 1, ton: 1, bust: 2, mc: 2, leg: 3, big: 3, out: 4, max: 5, match: 6 };
   const MOMENT = { ton: 1, ton40: 1, max180: 1, bullfin: 1, leg: 1, match: 1, levelup: 1, trophy: 1, promo: 1, lose: 1, pack: 1, gold: 1, walk: 1, decider: 1, riser: 1 };
@@ -85,7 +85,7 @@
       i = clamp(i | 0, 0, 6); venue = i; const v = VENUES[i], t = c.currentTime;
       if (irFor !== i) { irFor = i; try { conv.buffer = impulse(i); } catch (e) { ST.errors++; } }
       sSfx.gain.setTargetAtTime(v.rev[3], t, .05); sVox.gain.setTargetAtTime(v.rev[4], t, .05); sCrd.gain.setTargetAtTime(v.rev[5], t, .05);
-      backG.gain.setTargetAtTime(v.far != null ? db(v.far + 9.5) : 0, t, .1); bedHp.frequency.value = v.bed[3]; bedLp.frequency.value = v.bed[4]; pa.gain.value = i >= 2 ? 3.5 : 1.5;
+      backG.gain.setTargetAtTime(v.far != null ? db(v.far + 11) : 0, t, .1); bedHp.frequency.value = v.bed[3]; bedLp.frequency.value = v.bed[4]; pa.gain.value = i >= 2 ? 3.5 : 1.5;
       load(v.set); if (v.also) load(v.also); return v;
     }
     function tone(on) {
