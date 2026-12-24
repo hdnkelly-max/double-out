@@ -1,1 +1,6 @@
 sound
+test look-audio
+test walk-amb no-speech-in-match q20-mute
+test walk-music s4-walkon
+test music-venue s4-objhub s4-faces
+test s3-creator
