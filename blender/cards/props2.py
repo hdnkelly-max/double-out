@@ -196,7 +196,7 @@ def pile(W, m, x, y, z, w=.4, d=.3, h=.10, seed=1, rz=0.):
     """clothing dropped on the floor: a crumpled sheet"""
     from mathutils import noise as N
     def f(u, v):
-        a, b = 2 * u - 1, 2 * v - 1; r = math.hypot(a, b) / 1.0; e = max(0, 1 - max(abs(a), abs(b)) ** 4); n = N.fractal(V3((a * 2.1 + seed * 5, b * 2.1, seed)), 1., 2., 5); rd = abs(N.noise(V3((a * 3.2 + seed, b * 3.2, seed * 2.)))); return (a * w / 2 * (1 + .18 * n), b * d / 2 * (1 + .18 * N.noise(V3((a * 3, b * 3, seed * 3.)))), .004 + h * e * (.35 + .8 * n + .9 * rd))
+        a, b = 2 * u - 1, 2 * v - 1; r = math.hypot(a, b) / 1.0; e = max(0, 1 - max(abs(a), abs(b)) ** 4); n = N.noise(V3((a * 1.6 + seed * 5, b * 1.6, seed))); q = N.noise(V3((a * 1.3 + seed, b * 1.3, seed * 2.))) * 2.2; fold = .5 + .5 * math.sin((a * math.cos(seed) + b * math.sin(seed)) * 9 + q * 3.); fold2 = .5 + .5 * math.sin((a * math.sin(seed * 2.) - b * math.cos(seed * 2.)) * 14 + q * 5.); return (a * w / 2 * (1 + .16 * n), b * d / 2 * (1 + .16 * N.noise(V3((a * 2, b * 2, seed * 3.)))), .004 + h * e * max(0, .30 + .55 * n + .36 * fold + .16 * fold2))
     with W.at(x, y, z, rz): W.grid(m, f, 110, 90)
 def hang_sheet(W, m, x0, x1, y, z1, drop, folds=7, depth=.05, seed=1):
     """curtain"""

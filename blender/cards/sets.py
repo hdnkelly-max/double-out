@@ -46,7 +46,7 @@ def cabinet(W, doors=True, hero=False):
         for sx in (-1, 1):
             with W.at(sx * (cw / 2 + .030), -.050, 0, sx * .05): W.box('wd_cab', (.316, .022, ch), (sx * .158, -.008, 0), r=.004, seg=3); W.pic(score('cabscore%d' % sx, [501, 441, 341, 261, 121], [501, 401, 341, 281, 180]), .232, ch - .06, (sx * .158, -.0205, 0))
     with W.at(0, -.012, ch / 2 + .10): pic_lamp(W, .44, 22)
-def backbar(W, y=2.4, x0=-1.7, x1=1.7, z0=.95, rows=4, name=None, st=1.25):
+def backbar(W, y=2.4, x0=-1.7, x1=1.7, z0=.95, rows=4, name=None, st=.72):
     """lit shelves of bottles"""
     if 'backlit' not in MATS:
         m = Mat('backlit'); z = m.xyz(m.pos(), 2); f = m.math('FRACT', m.math('DIVIDE', m.math('SUBTRACT', z, .985), .31)); k = m.rng(m.math('POWER', f, 1.8), 0., 1., .16, 1.6); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.1, 3.), .3, .7, .6, 1.2)); e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = kelvin(2150) + (1,); m._set(e.inputs[1], m.math('MULTIPLY', k, st)); m.surf(e.outputs[0]); MATS['backlit'] = m.m
@@ -127,7 +127,7 @@ def truss(W, a, b, s=.26, m='chrome'):
 def mover(W, p, tgt, col=(1, 1, 1), w=0, st=.35, L=6., r1=.55):
     P_ = V3(p); T = V3(tgt); d = (T - P_).normalized(); W.lathe('blk_paint', [(0, -.16), (.08, -.15), (.10, -.04), (.10, .05), (.085, .06)], p, d.to_track_quat('Z', 'Y').to_euler(), 24); n = 'mv_%s' % ''.join('%02x' % int(v * 255) for v in col); emit(n, col, 20., 40.); NOSHADOW.add(n); W.lathe(n, [(0, .055), (.080, .055)], p, d.to_track_quat('Z', 'Y').to_euler(), 24); beam(W, P_ + d * .08, P_ + d * L, .08, r1, col, st)
     if w: light('SPOT', P_ + d * .1, w, col, .05, tgt, 32, .5)
-def stage(W, sch='red', y=4.2, brd=True, bz=1.95, beams=6, haze=.32, floor=True, x=0., wall=True, bs=1.6, rig_=True, wings=True, pyro=False):
+def stage(W, sch='red', y=4.2, brd=True, bz=1.95, beams=6, haze=.9, floor=True, x=0., wall=True, bs=1.6, rig_=True, wings=True, pyro=False):
     """the oche end of a big stage: LED sunburst round the board, side screens, truss, moving heads; the board is raised and bigger, as a set piece"""
     S_ = SCH[sch]; simple('gloss', '#07070a', .12, coat=.8, bump=.05); cloth('drape_k', '#0a0a0c', None, 500., sheen=.3); metal('chrome', '#d8dadc', .08, '#5a5a5c', .2)
     if floor: W.box('gloss', (16, 12, .1), (0, 0, -.05), r=.002)

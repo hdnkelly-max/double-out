@@ -138,6 +138,9 @@ class Fig:
     def face(F, x, z):
         """front surface y of the head at rest x, z"""
         P = F.head_rest; d = np.hypot(P[:, 0] - x, P[:, 2] - z); q = P[d < .014]; return q[:, 1].min() if len(q) else P[:, 1].min()
+    def crownz(F, y):
+        """top of the head at rest y, on the centre line"""
+        P = F.head_rest; q = P[(np.abs(P[:, 1] - y) < .014) & (np.abs(P[:, 0]) < .03)]; return q[:, 2].max() if len(q) else F.top()
     def tuck(F, z, shrink=.90):
         """pull hair above rest height z inside a hat: everything outside the ring at z comes in"""
         cx, cy, rx, ry = F.ring(z, 0, 88); tz = F.top()
@@ -237,7 +240,7 @@ class Fig:
         rest = n.attr('rest', 'Vector'); sx = n.new('SeparateXYZ'); n.put(sx.inputs[0], rest); X, Y, Z = sx.outputs; wh, ws, wa, wl, whd = (n.attr(a) for a in ('whead', 'wshirt', 'warm', 'wleg', 'whand'))
         warm = n.ramp(n.m('ABSOLUTE', n.m('SUBTRACT', n.m('FRACT', n.m('ADD', hu, .5)), .56)), .085, .05); skin = n.m('MULTIPLY', n.mul(warm, n.ramp(sa, .16, .27)), n.ramp(va, .20, .36), clamp=True); hem = HEM.get(key, .355)
         lum = n.new('RGBToBW'); n.put(lum.inputs[0], col); LL = lum.outputs[0]
-        nskin = n.inv(skin); grey = n.ramp(sa, .34, .22) if key not in SHIRT0 else nskin; body = n.mul(n.ramp(ws, .35, .55), n.ramp(wh, .55, .35), n.m('MAXIMUM', n.ramp(Z, hem - .002, hem + .002), n.mul(n.ramp(Z, hem - .062, hem - .055), n.ramp(n.new('RGBToBW') if False else LL, .045, .075)))); shirt = n.m('MULTIPLY', n.mul(body, grey), nskin, clamp=True)
+        nskin = n.inv(skin); grey = n.ramp(sa, .34, .22) if key not in SHIRT0 else nskin; body = n.mul(n.ramp(n.m('ADD', ws, n.mul(wl, n.ramp(Z, hem - .075, hem - .065))), .35, .55), n.ramp(wh, .55, .35), n.m('MAXIMUM', n.ramp(Z, hem - .002, hem + .002), n.mul(n.ramp(Z, hem - .062, hem - .055), n.ramp(n.new('RGBToBW') if False else LL, .045, .075)))); shirt = n.m('MULTIPLY', n.mul(body, grey), nskin, clamp=True)
         lum = n.new('RGBToBW'); n.put(lum.inputs[0], col); L = lum.outputs[0]; c = col
         sk = o['skin'] or SKIN.get(key)
         if sk:
@@ -358,7 +361,7 @@ def crowd_pose(F, kind, r):
     F.look(j(16), j(6), j(6)); return F
 
 def fold(F):
-    F.arm('L', -.13, -.20, .24, elbow=(1, -.7, .15), fwd=(-1, .1, .05), axis=(0, 1, .1), curl=SOFT); F.arm('R', -.12, -.135, .285, elbow=(1, -.7, .15), fwd=(-1, .05, -.25), axis=(0, 1, .1), curl=SOFT); return F
+    F.arm('L', -.05, -.20, .235, elbow=(1, -.75, .0), fwd=(-1, .25, -.25), axis=(.1, 1, .1), curl=GRIP); F.arm('R', -.07, -.125, .275, elbow=(1, -.75, .0), fwd=(-1, .30, -.45), axis=(.1, 1, .1), curl=SOFT); return F
 Fig.fold = fold
 
 def person(key, x, y, yaw=0, kind='stand', r=None, seat=None, z=0, **k):

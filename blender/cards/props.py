@@ -277,22 +277,22 @@ def shades(W, F, kind='wrap', col='#0c0c0e', up_=0., lens=None):
     ez = F.eyez() + up_; ex = F.eyex(); lens = lens or ('#0b0c10' if kind in ('wrap', 'aviator', 'square') else None); fr = 'gf_' + col[1:]; (metal if kind in ('aviator', 'round') and col != '#0c0c0e' else simple)(fr, col, .2); yy = min(F.face(e, ez + dz) for e in ex for dz in (.012, 0., -.02)) - .006 if not up_ else F.face((ex[0] + ex[1]) / 2, ez) - .008
     if lens: simple('ln_' + lens[1:], lens, .04, coat=1., bump=0., spec=.9)
     else: glass('ln_clear', '#f6faf8', .0, 1.2, smudge=.1)
-    ln = 'ln_' + lens[1:] if lens else 'ln_clear'; cx = (ex[0] + ex[1]) / 2; a, b = dict(wrap=(.045, .026), aviator=(.042, .036), round=(.034, .034), square=(.040, .030), reader=(.036, .024))[kind]; e = dict(wrap=3., aviator=2.4, round=2., square=5., reader=3.)[kind]
-    sq = lambda t, p: math.copysign(abs(math.cos(t)) ** (2 / p), math.cos(t)); sn = lambda t, p: math.copysign(abs(math.sin(t)) ** (2 / p), math.sin(t)); P = F.head_rest; side = np.percentile(np.abs(P[np.abs(P[:, 2] - ez) < .015][:, 0] - cx), 96)
+    ln = 'ln_' + lens[1:] if lens else 'ln_clear'; cx = (ex[0] + ex[1]) / 2; a, b = dict(wrap=(.041, .025), aviator=(.037, .033), round=(.031, .031), square=(.037, .028), reader=(.034, .023))[kind]; a = min(a, abs(ex[1] - ex[0]) * .50); e = dict(wrap=3., aviator=2.4, round=2., square=5., reader=3.)[kind]
+    sq = lambda t, p: math.copysign(abs(math.cos(t)) ** (2 / p), math.cos(t)); sn = lambda t, p: math.copysign(abs(math.sin(t)) ** (2 / p), math.sin(t)); P = F.head_rest; Q = P[(np.abs(P[:, 2] - ez) < .02) & (P[:, 1] < (P[:, 1].min() + P[:, 1].max()) / 2 - .01)]; side = np.percentile(np.abs(Q[:, 0] - cx), 97)
     with W.m4(F.head()):
         for g in (-1, 1):
-            c = cx + g * abs(ex[1] - ex[0]) / 2 * 1.02; wr = .30; q = lambda t, k=1.: (c + a * sq(t, e) * k, yy + wr * (abs(c - cx) + g * a * sq(t, e) * k) ** 2, ez + (b * sn(t, e) - (.010 if kind == 'aviator' and math.cos(t) * g > 0 and math.sin(t) < 0 else 0)) * k); W.tube(fr, [q(t) for t in np.linspace(0, 2 * pi, 41)[:-1]], .0030 if kind != 'round' else .0022, 8, True); W.grid(ln, lambda u, v: (lambda z: (z[0], z[1] - .002 * (1 - v * v), z[2]))(q(2 * pi * u, max(.001, v))), 41, 8, True)
-            t0 = (c + g * a, yy + wr * (abs(c - cx) + a) ** 2, ez + b * .5); W.tube(fr, [t0, (cx + g * (side + .004), yy + .05, ez + b * .5), (cx + g * (side + .005), yy + .13, ez + .006)], .0028, 8)
+            c = cx + g * abs(ex[1] - ex[0]) / 2 * 1.02; wr = .30; q = lambda t, k=1.: (c + a * sq(t, e) * k, yy + wr * (abs(c - cx) + g * a * sq(t, e) * k) ** 2, ez + (b * sn(t, e) - (.010 if kind == 'aviator' and math.cos(t) * g > 0 and math.sin(t) < 0 else 0)) * k); W.tube(fr, [q(t) for t in np.linspace(0, 2 * pi, 41)[:-1]], .0030 if kind != 'round' else .0022, 8, True); W.grid(ln, lambda u, v: (lambda z: (z[0], z[1] - .002 * (1 - v * v), z[2]))(q(2 * pi * u, max(.001, v))), 41, 8, False)
+            t0 = (c + g * a, yy + wr * (abs(c - cx) + a) ** 2, ez + b * .5); W.tube(fr, [t0, (cx + g * max(side + .003, abs(t0[0] - cx) - .004), yy + .055, ez + b * .5), (cx + g * (side + .005), yy + .13, ez + .006)], .0028, 8)
         W.tube(fr, [(cx - (abs(ex[1] - ex[0]) / 2 - a * .92), yy, ez + b * .35), (cx, yy - .003, ez + b * .5), (cx + (abs(ex[1] - ex[0]) / 2 - a * .92), yy, ez + b * .35)], .0026, 8)
 def band(W, F, col='#c01f26', z=None, h=.016, knot=True):
     z = z if z is not None else F.eyez() + .085; cx, cy, rx, ry = F.ring(z, .005, 97); n = 'hb_' + col[1:]; cloth(n, col, None, 600.)
     with W.m4(F.head()): W.grid(n, lambda u, v: (cx + (rx + .003 * math.sin(pi * v)) * math.cos(2 * pi * u), cy + (ry + .003 * math.sin(pi * v)) * math.sin(2 * pi * u), z + (v - .5) * 2 * h), 61, 7)
 def crown(W, F, z=None, m='goldm', s=1.):
-    metal('goldm', '#e2ae48', .13, '#7c5214', .35); simple('ruby', '#a00f1c', .08, coat=1., bump=0.); z = z if z is not None else F.top() - .03; cx, cy, rx, ry = F.ring(min(z, F.top() - .03), .004, 90); rx, ry = rx * s, ry * s
+    metal('goldm', '#e2ae48', .13, '#7c5214', .35); simple('ruby', '#a00f1c', .08, coat=1., bump=0.); z = z if z is not None else F.top() - .055; z = min(z, F.top() - .05); cx, cy, rx, ry = F.ring(z, .006, 97); rx, ry = max(rx, .06), max(ry, .06); rx, ry = rx * s, ry * s
     with W.m4(F.head()):
         with W.at(cx, cy, z):
-            N = 5; hh = lambda u: .030 + .038 * abs(math.cos(pi * N * u)) ** 1.6; W.grid(m, lambda u, v: (rx * (1 + .12 * v) * math.cos(2 * pi * u), ry * (1 + .12 * v) * math.sin(2 * pi * u), hh(u) * v), 121, 8); W.grid(m, lambda u, v: (rx * .985 * (1 + .12 * v) * math.cos(2 * pi * u), ry * .985 * (1 + .12 * v) * math.sin(2 * pi * u), hh(u) * v), 121, 8, True)
-            for k in range(N * 1): a = 2 * pi * k / N; ball(W, m, (rx * 1.12 * math.cos(a), ry * 1.12 * math.sin(a), .072), .0065, 12)
+            N = 5; hh = lambda u: .036 + .046 * abs(math.cos(pi * N * u)) ** 1.6; W.grid(m, lambda u, v: (rx * (1 + .12 * v) * math.cos(2 * pi * u), ry * (1 + .12 * v) * math.sin(2 * pi * u), hh(u) * v), 121, 8); W.grid(m, lambda u, v: (rx * .985 * (1 + .12 * v) * math.cos(2 * pi * u), ry * .985 * (1 + .12 * v) * math.sin(2 * pi * u), hh(u) * v), 121, 8, True)
+            for k in range(N * 1): a = 2 * pi * k / N; ball(W, m, (rx * 1.12 * math.cos(a), ry * 1.12 * math.sin(a), .086), .0075, 12)
             for k in range(10): a = 2 * pi * (k + .5) / 10; ball(W, 'ruby', (rx * 1.02 * math.cos(a), ry * 1.02 * math.sin(a), .013), .006, 12)
             for q in (0, .026): W.tube(m, [(rx * 1.01 * math.cos(a), ry * 1.01 * math.sin(a), q) for a in np.linspace(0, 2 * pi, 61)[:-1]], .0028, 8, True)
 def bow(W, F, col='#0b0b0d', z=.645, s=1., y=None):
