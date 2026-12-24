@@ -1,0 +1,2 @@
+/* TOPS LOOK · 49: the room shot before the match-up poster (tc/core.js hallShot): just the room, no strap, no shade. */
+html.look:not(#_) #tcWalk.hall::before,html.look:not(#_) #tcWalk.hall::after{content:none}
