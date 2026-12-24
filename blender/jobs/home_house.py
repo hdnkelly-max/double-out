@@ -435,9 +435,11 @@ BASE = (-.85, -.22, 1.85, 1.20)
 def base():
     from PIL import Image
     global LV
-    LV = {'oche': 1}; sc = reset(); mats(); ground(); light(sc); cam(sc, WIDTH, BASE); finish(sc, SAMP); a = shoot(sc, os.path.join(OUT, 'b.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'base.webp'), 260000); im.resize((1200, round(1200 * im.height / im.width))).save(os.path.join(OUT, 'base_look.jpg'), quality=88); print('base', im.size, q)
+    KV['name'] = '-'; LV = {'oche': 1}; sc = reset(); mats(); ground(); light(sc); cam(sc, WIDTH, BASE); finish(sc, SAMP); a = shoot(sc, os.path.join(OUT, 'b.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'base.webp'), 260000); im.resize((1200, round(1200 * im.height / im.width))).save(os.path.join(OUT, 'base_look.jpg'), quality=88); print('base', im.size, q)
     cells = {r: {'f': [prj((x, -1.35 if r == 'stage' else 0, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))], 'b': [prj((x, 1.25 if r == 'stage' else DP, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))]} for r, c in CELL.items()}
-    json.dump({'base': BASE, 'cells': cells, 'boxes': {r: [round(v, 4) for v in bounds(r)] for r in CELL}, 'curve': {'type': 'exp', 'p': .5}}, open(os.path.join(OUT, 'house.json'), 'w'), separators=(',', ':'))
+    SP = dict(oche=[(-3.12, .55), (-2.55, .30)], bar=[(-.66, .06), (.52, .05), (1.22, .04)], cards=[(-3.05, .30), (-2.62, .25)], trophy=[(.12, .28), (.62, .22)], workshop=[(3.30, .38), (2.95, .30)], stage=[(.95, -.95), (-.95, -.95)], lounge=[(3.35, .36), (2.95, .28)], up=[(1.75, .40), (.95, .35)], yard=[(-2.85, .50), (-2.30, .40)])
+    spots = {r: [[*prj((x, y, CELL[r][2] + (.045 if r == 'yard' else .015))), round((prj((x, y, CELL[r][2]))[1] - prj((x, y, CELL[r][2] + 1.50))[1]), 4)] for x, y in L] for r, L in SP.items()}; yb = -1.4 - .1735; plate = [*prj((-.74, yb, -2.63)), *prj((.74, yb, -2.81))]
+    json.dump({'base': BASE, 'cells': cells, 'spots': spots, 'plate': plate, 'boxes': {r: [round(v, 4) for v in bounds(r)] for r in CELL}, 'curve': {'type': 'exp', 'p': .5}}, open(os.path.join(OUT, 'house.json'), 'w'), separators=(',', ':'))
 def main():
     if BUILD == 'plates': return modules()
     if BUILD == 'scaffold': return scaffolds()

@@ -96,8 +96,7 @@
   const on = id => FLAG && (id === 'penthouse' || ((id === 'lodge' || id === 'shed') && !!homePack(id)));   /* Lodge and Shed run Customise 2.0 only while one of their packs is equipped (8 Dec); their stock plates stay as they are */
   const file = sid => S[sid] && S[sid].pk ? asset(PK_DIR + (S[sid].f || sid) + '.webp') : asset(DIR + 'items/' + (S[sid] && S[sid].f || sid) + '_penthouse.webp');
   const plateOf = pk => pk && PACKS[pk] ? asset(PK_DIR + PACKS[pk].plate) : asset(DIR + PLATE_FILE);
-  const LKH = () => root.TOPS_LOOK && root.TOPS_LOOKHOME || null;   /* S5 look: the room pictures (stage or pack) come from tc/look/40home.js, and a pack's rug, oche, light, board and frames are in its picture */
-  const plate = prev => LKH() ? LKH().plate(homeNow(), prev) : plateOf(curPack(prev));
+  const plate = prev => plateOf(curPack(prev));
   const has = (id, it) => { const sp = it && MAP[it.id]; return on(id) && !!sp && (id === 'penthouse' ? !S[sp].home : S[sp].home === id); };
   const spriteOf = catId => { const sp = catId && MAP[catId]; if (!sp) return null; const hm = homeNow(); return (S[sp].home ? S[sp].home === hm : hm === 'penthouse') ? sp : null; };   /* a sprite only draws in its own room */
   /* HELD_ART: fan and pendant are sold in Lodge and Shed too (setArt is by id for every home) where nothing draws them yet; the clip rail is too small and dark to read against the stock Penthouse plate at 390 wide. All three draw (equip, try-on, packs) but stay off the shelf until Director places them. */
@@ -112,7 +111,7 @@
       /* a combined item sitting in the OTHER slot that also covers this one is displaced by what is being tried on */
       Object.keys(SLOTS).forEach(o => { if (o !== prev.slot && eq[o] && S[eq[o]].occ.indexOf(prev.slot) >= 0 && prev.id) eq[o] = null; }); }
     /* a pack brings its own rug, oche platform and ceiling fixture (its default light; the plate has none); a try-on of the pack shows all three */
-    const pk = packIn(c, prev), P = pk && (LKH() ? Object.assign({}, PACKS[pk], { wall: [], rug: null, oche: null, light: null }) : PACKS[pk]); let light = null; const ce = eq.ceil && S[eq.ceil] ? eq.ceil : null;   /* the equipped ceiling light replaces a pack's default one; on the stock plate (it has its own rings) a pack's light part is not drawn */
+    const pk = packIn(c, prev), P = pk && PACKS[pk]; let light = null; const ce = eq.ceil && S[eq.ceil] ? eq.ceil : null;   /* the equipped ceiling light replaces a pack's default one; on the stock plate (it has its own rings) a pack's light part is not drawn */
     if (ce && !S[ce].pk) light = P ? (S[ce].kv || ce) : ce; else if (ce && P) light = ce;
     if (P) { if (prev && prev.id === pk) { eq.rug = P.rug; eq.oche = P.oche; } else { if (!eq.rug) eq.rug = P.rug; if (!eq.oche) eq.oche = P.oche; } if (!light || (prev && prev.id === pk)) light = P.light; }   /* a pack with no separate rug or oche equipped brings its own */
     if (eq.rug && S[eq.rug].occ.indexOf('oche') >= 0) eq.oche = null;
@@ -210,7 +209,6 @@
     if (old) { if (n) old.replaceWith(n); else old.remove(); } else if (n) { const pl = st.querySelector('.s4hh-pl'); if (pl) pl.after(n); }
     { const cz = CZ(id); if (cz) cz.redraw(st, prev ? { slot: prev.slot, id: prev.id || null, set: prev.set } : null); }
     try { root.TOPS_SHELFX && root.TOPS_SHELFX.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}
-    try { root.TOPS_LOOK && root.TOPS_LOOKHOME && root.TOPS_LOOKHOME.preview(st, id, prev || null); } catch (e) {}
     try { root.TOPS_CAB && root.TOPS_CAB.redraw(st, id, prev ? { slot: prev.slot, id: prev.id || null } : null); } catch (e) {}   /* the Penthouse cabinet ladder: stage looks, backing panels, open slots */   /* shelf try-on: the capacity made visible (tc/s4shelf.js) */
     return true; }
   /* where to look: the sheet reframes the room on the slot being edited (frameRoom in s4homeslots.js). Fractions of the plate: [y0, y1] and x. */
