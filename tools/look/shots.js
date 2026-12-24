@@ -9,7 +9,7 @@ const QS = process.env.QS || '';
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const open = async (w, h, dsf, mobile) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: mobile, isMobile: mobile }); const p = await ctx.newPage(); p.setDefaultTimeout(60000);
-    p.on('pageerror', e => log.push('pageerror ' + e.message)); p.on('response', r => { if (r.status() === 404) log.push('404 ' + r.url().replace(/^.*?\/\/[^/]+/, '')); });
+    p.on('pageerror', e => log.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::/.test(m.text())) log.push('console ' + m.text().slice(0, 900)); }); p.on('response', r => { if (r.status() === 404) log.push('404 ' + r.url().replace(/^.*?\/\/[^/]+/, '')); });
     await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|supabase\.co|youtube/, r => r.abort()); return p; };
   const boot = async p => { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 240000 }); await p.waitForFunction(() => window.TC_API && window.C3 && window.TOPS_S3 && window.TOPS_RB && typeof newCareer === 'function' && typeof V !== 'undefined', null, { timeout: 240000 }); await p.waitForTimeout(4000); };
@@ -43,11 +43,21 @@ const QS = process.env.QS || '';
     await safe('land', async () => { await p.evaluate(() => { S.cur = 0; S.view = 0; S.busy = true; land(0, 103); }); await p.waitForTimeout(700); await shot(p, `t${tier}_4_dart`); await p.waitForTimeout(3000); });
     // the opponent's visit
     for (let i = 0; i < 40; i++) { const v = await p.evaluate(() => S && S.cur === 1 && S.view === 1); if (v) break; await p.evaluate(() => { try { if (S.cur === 0 && !S.busy) { S.busy = true; land(20, 100); } } catch (e) {} }); await p.waitForTimeout(500); }
-    await p.waitForTimeout(1200); await shot(p, `t${tier}_5_opp_a`); await p.waitForTimeout(1500); await shot(p, `t${tier}_5_opp_b`);
+    await p.waitForTimeout(1200); await shot(p, `t${tier}_5_opp_a`); await p.waitForTimeout(1500); await shot(p, `t${tier}_5_opp_b`); log.push('LIT ' + JSON.stringify(await p.evaluate(() => window.TOPS_LIT && TOPS_LIT.stat())));
     if (grp === 'result') {
       for (let i = 0; i < 900; i++) { const s = await p.evaluate(() => { try { if (!S || S.done) return 'done'; if (S.cur === 0 && !S.busy && S.view !== 1) { S.p[0].score = 40; S.busy = true; land(0, -166); } return 'play'; } catch (e) { return 'err'; } }).catch(() => 'nav'); if (s !== 'play') break; await p.waitForTimeout(120); }
       for (let i = 0; i < 14; i++) { await p.waitForTimeout(1600); await shot(p, `r_${String(i).padStart(2, '0')}`); if (i > 3) await p.evaluate(() => { for (const s of ['#rbRGo', '#lvFirst', '#s4Lvl .lv-go', '#btnResultNext', '#c3rwGo', '#btnPerkLater', '#tcPLater', '.tcpk__later']) { const e = document.querySelector(s); if (e && e.offsetParent && !e.disabled) { e.click(); return; } } }).catch(() => {}); }
     }
   }
+  /* look-light: every figure through the game's own portrait, hero and home renders, and the walk-on; plus what the light module says about itself */
+  if (grp === 'figs') { const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    const ids = (arg || 'hayden,tdavid,tlee,tgene,tmatt,taroha,tpriya,tbigmal,tshazza,tpita,tkane,tama').split(','); await p.evaluate(ids => ids.forEach(i => window.TOPS_LOADCHAR && TOPS_LOADCHAR(i)), ids); await p.waitForTimeout(9000);
+    const r = await p.evaluate(async ids => { const o = {}; for (const id of ids) { window.TOPS_TRMEKEY = id; for (const k of ['p', 'h']) { let u = ''; for (let i = 0; i < 12 && !(u + '').startsWith('data:'); i++) { try { u = k === 'p' ? V.headshot(save.look, save.name, i / 1e7) : V.heroShot(save.look, save.name, i / 1e7, save.flight); } catch (e) { u = 'ERR ' + e.message; } if (!(u + '').startsWith('data:')) await new Promise(r => setTimeout(r, 700)); } o[id + '_' + k] = u; } } window.TOPS_TRMEKEY = null; try { const h = V.homeShot(save.look, save.name, 0, 'relaxed'); o.home = h && h.url; } catch (e) { o.home = 'ERR ' + e.message; } return o; }, ids);
+    for (const k in r) if ((r[k] + '').startsWith('data:')) fs.writeFileSync(path.join(out, 'fig_' + k + (r[k].startsWith('data:image/png') ? '.png' : '.jpg')), Buffer.from(r[k].split(',')[1], 'base64')); else log.push('fig ' + k + ' ' + (r[k] + '').slice(0, 200));
+    log.push('LIT ' + JSON.stringify(await p.evaluate(() => window.TOPS_LIT && TOPS_LIT.stat()))); }
+  if (grp === 'walk') { const tier = +(arg || 6); const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    await p.evaluate(tier => { sessionStorage.removeItem('tcWalkSeen'); $('login').hidden = true; const n = nextOpponent(); beginMatch({ mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }); }, tier);
+    for (const [i, k] of [.12, .3, .46, .6, .88].entries()) { await p.evaluate(k => { window.TC_WALK_FREEZE = k; }, k); await p.waitForTimeout(i ? 1800 : 4500); await shot(p, `w${tier}_${i}`); }
+    log.push('LIT ' + JSON.stringify(await p.evaluate(() => window.TOPS_LIT && TOPS_LIT.stat()))); }
   fs.writeFileSync(path.join(out, `log_${grp}${arg || ''}.txt`), [...new Set(log)].join('\n')); console.log([...new Set(log)].slice(0, 30).join('\n')); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
