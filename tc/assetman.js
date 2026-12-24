@@ -27,6 +27,10 @@
     maxTex() { return { low: 1024, mid: 1536, high: 2048 }[AM.tier()]; }, idle: () => !Q.length && !busy, state: () => ({ queued: Q.length, busy }) };
   document.addEventListener('visibilitychange', pump);
 
+  /* offline start (tools/split/sw.js): once this page has really started, tell the service worker which files it runs on. The old, empty worker ignores it. */
+  window.addEventListener('load', () => setTimeout(() => { try { const c = navigator.serviceWorker; if (!c || !window.TOPS_APP || !window.TC_API || window.TOPS_CFAIL) return; c.ready.then(r => { const w = r.active, L = [...document.querySelectorAll('script[src*="assets/ui/app-"],link[href*="assets/ui/app-"]')].map(e => e.src || e.href); const A = window.TOPS_APP; [A.dg, A.exr].concat(Object.values(A.env || {})).forEach(u => u && L.push(new URL(u, document.baseURI).href));
+    if (w) w.postMessage({ t: 'keep', page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
+
   /* ---- the big data that used to sit inside the page (tools/split/split.js): room lighting (EXR) and dart shapes. In the one-file build it is still inline and this hands it over the same way. ---- */
   const APP = window.TOPS_APP || {}, envs = {}, kinds = t => t <= 1 ? 'pub' : t <= 3 ? 'club' : 'stage';
   const ready = k => { if (envs[k]) return envs[k]; const b64 = window.TOPS_ENV && TOPS_ENV[k]; if (b64) return envs[k] = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer; return null; };

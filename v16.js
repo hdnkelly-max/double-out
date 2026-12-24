@@ -25,8 +25,12 @@ if(window.fetch&&!window.fetch.__rs){const F=window.fetch;window.fetch=function(
   return F.apply(this,arguments).then(r=>{NQ.n--;if(!r.ok)NQ.fail++;return r;},e=>{NQ.n--;NQ.fail++;throw e;});};window.fetch.__rs=1;}
 const off=()=>{try{return !!(window.TOPS_q20has&&TOPS_q20has('noreset'));}catch(e){return false;}};
 const live=()=>typeof S!=='undefined'&&S&&!S.done;
+/* QUIET FRESH START (24 Dec, look-perf; ?quietreset=0 off, remembered): the reload used to cover the hub with a loading screen 2.5 s after the player got back to it, in the middle of
+   whatever he was reading. Every match still starts on a fresh page, but the reload now waits for the next start (ENG-RESET-ALL below), where a loading screen with the next opponent
+   on it belongs anyway. Same saves-first rules, same fallback. */
+const QUIET=(()=>{try{const v=new URLSearchParams(location.search).get('quietreset');if(v==='0'||v==='1')localStorage.setItem('tops_quietreset',v);return localStorage.getItem('tops_quietreset')!=='0';}catch(e){return true;}})();
 let played=false,lastOnline=false,busy=false,watchT=null;
-const RS=window.TOPS_RESET={state:()=>({played,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
+const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy||!!watchT),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
 
 /* ---- after a match: wait for a clear hub, then save and reload ---- */
 /* the watch starts with the match and acts once it's over: the hub is often shown under the result screen at the match's end, and the
@@ -38,7 +42,7 @@ function watch(){if(watchT)clearInterval(watchT);const t0=Date.now();let clearSi
   /* Gene's phone (6 Dec): the hub counted as clear for 2.5 s before a slow result screen had drawn, so the reload came first and the recap, level-up and cards never showed. While the finished match is still the current one (the result Continue hands it on), wait for it: Continue, Quit and every other way out hand it on (S = null), and nothing reloads while a recap is still due. */
   if(typeof S!=='undefined'&&S&&S.done&&!S.online){clearSince=0;return;}
   if(Date.now()-t0>3600000||!played){clearInterval(watchT);watchT=null;return;}
-  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;go('match');}}else clearSince=0;}catch(e){}},300);}
+  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;if(QUIET){try{window.TOPS_LOG&&TOPS_LOG.log('reset_held',{});}catch(e){}}else go('match');}}else clearSince=0;}catch(e){}},300);}
 const hubClear=()=>{try{if(document.visibilityState!=='visible')return false;const rbOn=!!document.getElementById('rbApp')&&!document.getElementById('rbApp').hidden;if(!rbOn&&$('hub').hidden)return false;
   if(document.getElementById('rbMenuSheet'))return false;if(document.querySelector('#result:not([hidden]),#perk:not([hidden]),#msg:not([hidden]),#lvFirst,.tcpk,.tc-sheet,#c3rw:not([hidden]),#rbApp.rb-resmode'))return false;/* the reward card, and the rebrand's Result screen drawn inside #rbApp over it */const hp=document.getElementById('hubPop');if(hp&&!hp.hidden&&hp.getClientRects().length)return false;
   const W=innerWidth,H=innerHeight;return [[W/2,H/2],[W/2,H*.25],[W/2,H*.8]].every(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&(e.closest('#rbApp')||e.closest('#hub')));});}catch(e){return false;}};
