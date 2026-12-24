@@ -1,5 +1,5 @@
 /* TOPS LOOK · 30 collectible cards (branch look-cards). Each card is a miniature in a box with a printed label.
-   Art: blender/cards (216 shots) -> s4/look/cards/<id>.webp (750 x 1050), t/<id>.webp (300 x 420 thumb), d/<id>.webp (alpha = how near: keeps foil off the subject, drives the depth shift).
+   Art: blender/cards -> s4/look/cards/<id>.webp (750 x 1050), t/<id>.webp (300 x 420 thumb), d/<id>.webp (alpha = how near: keeps foil off the subject, drives the depth shift).
    Card numbers, sets, rarities, rewards and what you own all stay in TC_DATA and the save: this file only draws.
    window.TOPS_CARD
      .render(el, id, size, opts)  puts a card in el. size: px or a CSS length (width). opts: { face: 'front' | 'back', live: true | false, owned: n }
@@ -12,9 +12,14 @@
   const D = root.TC_DATA; if (!D) return;
   const BASE = 's4/look/cards/', BY = {}, FILE = { power: 'taylor', nuke: 'littler', green: 'mvg', kev_s4: 'kev' };
   D.CARDS.forEach(c => { BY[c.id] = c; });
-  const HAVE = root.TOPS_LOOKCARDS ? new Set(root.TOPS_LOOKCARDS) : null;   /* build lists what is there; absent = all */
-  const has = id => !!BY[id] && (!HAVE || HAVE.has(id));
-  const url = (id, k) => BASE + (k ? k + '/' : '') + id + '.webp';
+  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card not re-shot yet keeps its old picture inside the new frame, so the binder is one set of cards either way */
+  const F = new Set((root.TOPS_LOOK_FILES || []).filter(f => /^cards\//.test(f))), at = (id, k) => 'cards/' + (k ? k + '/' : '') + id + '.webp';
+  const has = id => !!BY[id] && F.has(at(id, 't'));
+  /* pictures shot with the moulding and the brass plate already in them (epic and legendary finals); the others get a plate drawn over them */
+  const BOXED = new Set('' ? ''.split(' ') : []), boxed = d => BOXED.has(d.id);
+  const ver = f => { const h = (root.TOPS_LV || {})['s4/look/' + f]; return 's4/look/' + f + (h ? '?v=' + h : ''); };
+  /* k: 't' thumb, '' full size (falls back to the thumb until the big one has landed), 'd' nearness mask or null */
+  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
   const RAR = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -32,21 +37,21 @@
 
   function front(d, thumb) {
     const c = d ? d.set : '', id = d && d.id;
-    return `<div class="tc__art">${d && has(id) ? `<img class="tk-img" src="${url(id, thumb ? 't' : '')}" alt="" decoding="async"${thumb ? ' loading="lazy"' : ''}>` : ''}</div><div class="tc__holo"></div><div class="tc__glare"></div><div class="tc__sweep"></div><div class="tk-rim"></div>
+    return `<div class="tc__art">${d && d.art ? `<img class="tk-img" src="${url(id, thumb ? 't' : '')}" alt="" decoding="async"${thumb ? ' loading="lazy"' : ''}>` : ''}</div><div class="tc__holo"></div><div class="tc__glare"></div><div class="tc__sweep"></div><div class="tk-rim"></div>
       <div class="tc__plate"><i class="tk-em">${d ? stamp(c) : ''}</i><div class="tc__name">${d ? esc(d.name) : ''}</div><div class="tc__meta"><span class="tc__set">${d ? setLine(d) : ''}</span><span class="tc__rar">${d ? RAR[d.rarity] : ''}</span></div></div>`;
   }
   const setLine = d => `No. ${String(d.no).padStart(3, '0')}<span class="tc__setname"> · ${esc(d.setName || d.set)}</span>`;
-  const vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)}${has(d.id) ? `;--dm:url(${url(d.id, 'd')})` : ''}`;
+  const mask = d => url(d.id, 'd'), vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
   function make(def, thumb) {
     const c = document.createElement('div'); c.className = 'tc tk'; c.dataset.r = def ? def.rarity : 'common';
     c.innerHTML = `<div class="tc__tag"></div><div class="tc__inner"><div class="tc__face tc__back"></div><div class="tc__face tc__front">${front(null)}</div></div>`;
     if (def) fill(c, def, thumb); hand(c); return c;
   }
   function fill(c, d, thumb) {
-    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); if (has(d.id)) s.setProperty('--dm', `url(${url(d.id, 'd')})`);
-    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.remove(); f.querySelector('.tc__art').style.backgroundImage = `url("${root.TOPS_S3_IMG ? root.TOPS_S3_IMG(d.art) : d.art}")`; }, { once: true });
+    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
+    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = d.art; }, { once: true });
   }
-  const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
+  const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini${boxed(d) ? ' tk-boxed' : ''} ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
 
   /* ---------- the print: one small shader does the depth shift and the finish (matte, spot gloss, silver foil, cracked-ice holo, embossed gold) ---------- */
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
@@ -72,9 +77,11 @@
       c+=bg*pow(.5+.5*sin(dot(v,vec2(4.2,-3.4))-T.x*5.+T.y*3.),4.)*vec3(1.,.70,.28)*(.05+.60*L);
       float fr=1.-step(.036,v.x)*step(v.x,.964)*step(.026,v.y)*step(v.y,.795);c+=fr*(band*.42*(.25+L)+sp*.16*L)*vec3(1.,.84,.52);c+=(1.-fr)*fg*band*.06;}
     gl_FragColor=vec4(c,1.);}`;
+  /* no nearness mask with this picture: take the middle as near, so foil stays round the edge */
+  let soft = ''; const SOFT = () => { if (soft) return soft; const c = document.createElement('canvas'); c.width = 60; c.height = 84; const x = c.getContext('2d'), g = x.createRadialGradient(30, 44, 6, 30, 44, 40); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.5, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,.12)'); x.fillStyle = g; x.fillRect(0, 0, 60, 84); return soft = c.toDataURL(); };
   const LV = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 }, LIVE = [];
   function live(card, d) {
-    const art = card.querySelector('.tc__art'); if (!art || !has(d.id) || card._gl) return null;
+    const art = card.querySelector('.tc__art'); if (!art || !d.art || card._gl) return null;
     const cv = document.createElement('canvas'); cv.className = 'tk-gl'; cv.width = 750; cv.height = 1050; let g; try { g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch (e) {} if (!g) return null;
     while (LIVE.length > 1) LIVE.shift().stop();
     const sh = (ty, s) => { const o = g.createShader(ty); g.shaderSource(o, s); g.compileShader(o); return o; }, P = g.createProgram(); g.attachShader(P, sh(g.VERTEX_SHADER, VS)); g.attachShader(P, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { try { console.warn('card print', g.getProgramInfoLog(P) || g.getShaderInfoLog(g.getAttachedShaders(P)[1])); } catch (e) {} return null; }
@@ -82,7 +89,7 @@
     const U = n => g.getUniformLocation(P, n), uT = U('T'), ut = U('t'); g.uniform1i(U('A'), 0); g.uniform1i(U('M'), 1); g.uniform1f(U('R'), LV[d.rarity] || 0);
     let on = true, raf = 0, n = 0, x = 0, y = 0, tx = 0, ty = 0, held = 0, shown = false, last = 0; const t0 = performance.now(), calm = still();
     const tex = (i, u) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!on) return; g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(q => g.texParameteri(g.TEXTURE_2D, q[0], q[1])); if (++n === 2) raf = requestAnimationFrame(draw); }; im.src = u; };
-    tex(0, url(d.id)); tex(1, url(d.id, 'd'));
+    tex(0, url(d.id)); tex(1, mask(d) || SOFT());
     function draw(now) {
       if (!on) return; if (!card.isConnected && now - t0 > 1500) { h.stop(); return; }
       const s = (now - t0) / 1000; if (!held && !calm) { tx = Math.sin(s * .62) * .42; ty = Math.cos(s * .47) * .34; } x += (tx - x) * .14; y += (ty - y) * .14;

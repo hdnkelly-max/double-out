@@ -59,7 +59,7 @@
     if (vw >= 900) W = Math.min(vw, vh * PW / PH);   /* a desktop shows the whole room */
     const H = W * PH / PW; st.style.width = W.toFixed(1) + 'px'; st.style.height = H.toFixed(1) + 'px'; st.style.margin = `${Math.max(0, (vh - H) / 2).toFixed(1)}px ${Math.max(0, (vw - W) / 2).toFixed(1)}px`;
     const f = C.frames; v.scrollLeft = Math.max(0, ((f[0] + f[2]) / 2) * W - vw / 2); v.scrollTop = Math.max(0, ((f[1] + f[3]) / 2) * H - vh / 2); }
-  const TK = id => root.TOPS_CARD && root.TOPS_CARD.on && root.TOPS_CARD.has(id) ? root.TOPS_CARD : null;   /* the real card, frame and all, on the wall */
+  const TK = id => root.TOPS_CARD && root.TOPS_CARD.on ? root.TOPS_CARD : null;   /* the real card, frame and all, on the wall */
   function html(id, cards) {
     const C = CR[id], CE = CELLS[id] || { box: C.frames, ch: .88 }, G = CR.grid, f = C.frames, hit = (k, b, label, txt) => `<button type="button" class="s4cr-hit" data-cr="${k}" aria-label="${esc(label)}" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2] - b[0])};height:${pc(b[3] - b[1])}">${txt ? `<span>${esc(txt)}</span>` : ''}</button>`;
     const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c${TK(c.id) ? ' has-tk' : ''}" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" ${TK(c.id) ? '>' + TK(c.id).html(c.id) : `style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})">`}</i>` : ''}</span>`; };
