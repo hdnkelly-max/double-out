@@ -321,8 +321,10 @@ void main(){vec2 q=vQ-.5; float r2=dot(q,q); vec2 ca=q*smoothstep(.16,.5,r2)*uPx
   /* ---------- render scale: start sharp, step down when the frames say so (never mid-throw) ---------- */
   const PRS = [2.25, 2.25, 2.25, 1.85, 1.5];   /* rung 1 drops bloom, 2 the shadow size, 3 and 4 the scale */ let pi = 0, pn = 0, slow = 0, pt = 0; const phone = innerWidth <= 700;
   if (phone && !(window.TOPS_q20has && TOPS_q20has('dpr1'))) { R.setPixelRatio(Math.min(PRS[0], devicePixelRatio || 1)); CX.resize(); }
-  function pace() { if (!phone || pi >= PRS.length - 1) return; const n = performance.now(), d = n - pt; pt = n; if (d > 250 || d <= 0) return; pn++; if (d > 21) slow++; if (pn < 150) return; const bad = slow / pn > .4; pn = slow = 0; if (bad && !(navigator.webdriver) && !CX.busy()) rung(pi + 1); }
+  function pace() { if (window.TOPS_QUALITY && !TOPS_QUALITY.off) return;   /* one hand on the wheel: tc/look/03quality.js times the frames and calls rung() */ if (!phone || pi >= PRS.length - 1) return; const n = performance.now(), d = n - pt; pt = n; if (d > 250 || d <= 0) return; pn++; if (d > 21) slow++; if (pn < 150) return; const bad = slow / pn > .4; pn = slow = 0; if (bad && !(navigator.webdriver) && !CX.busy()) rung(pi + 1); }
   function rung(i) { pi = Math.max(0, Math.min(PRS.length - 1, i)); bloomOn = pi < 1; if (rtK) { const n = pi < 2 ? 1024 : 640; if (rtK.width !== n) { rtK.setSize(n, n); rtT.setSize(n / 2, n / 2); lastFig = null; } } const v = Math.min(PRS[pi], devicePixelRatio || 1); if (phone && Math.abs(v - R.getPixelRatio()) > .01) { R.setPixelRatio(v); CX.resize(); } }
+
+  if (window.TOPS_QUALITY && (!TOPS_QUALITY.off || TOPS_QUALITY.level)) TOPS_QUALITY.on(l => rung(l));
 
   /* ---------- portraits, hero, home still: a studio with the same shader; returns a canvas (transparent unless bg) ---------- */
   let studio = null, shRT = null; const SHB = {};
