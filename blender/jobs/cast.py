@@ -95,8 +95,19 @@ def load(key):
     bpy.context.view_layer.update()
     import bmesh
     for o in F.meshes:      # the export splits vertices along UV seams: weld them (UVs live on the corners) so smoothing leaves no pinholes
-        b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5); b.to_mesh(o.data); b.free()
+        b = bmesh.new(); b.from_mesh(o.data); hh = max(o.dimensions); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4 * hh / max(o.matrix_world.to_scale()))
+        co = {}; cracks = 0      # proof: no two open edges may lie on top of each other (that is what a crack is before it opens)
+        for e in b.edges:
+            if e.is_boundary: k = tuple(sorted(tuple(round(x / (2e-4 * hh)) for x in v.co) for v in e.verts)); cracks += k in co; co[k] = 1
+        print('WELD open edges', len(co), 'coincident', cracks, flush=True); F.crack = cracks; b.to_mesh(o.data); b.free()
         if o.data.has_custom_normals: o.data.attributes.remove(o.data.attributes['custom_normal']) if 'custom_normal' in o.data.attributes else None
+        # one level of smoothing on the rest mesh itself, so rest coordinates (shirt lines, names) sit exactly on the smooth surface
+        if not cracks:
+            for m in list(o.modifiers): m.show_viewport = False
+            sd = o.modifiers.new('round', 'SUBSURF'); sd.levels = 1; sd.boundary_smooth = 'PRESERVE_CORNERS'; o.modifiers.move(len(o.modifiers) - 1, 0); dg0 = bpy.context.evaluated_depsgraph_get(); dg0.update()
+            nm_ = bpy.data.meshes.new_from_object(o.evaluated_get(dg0), preserve_all_data_layers=True, depsgraph=dg0); o.modifiers.remove(sd); o.data = nm_
+            for m in o.modifiers: m.show_viewport = True
+    bpy.context.view_layer.update()
     P = [(o.matrix_world @ v.co) for o in F.meshes for v in o.data.vertices]; z0 = min(p.z for p in P); H = max(p.z for p in P) - z0; cx = (min(p.x for p in P) + max(p.x for p in P)) / 2
     F.H = H; F.z0 = z0; F.cx = cx
     F.S = 1.78 / H * (1 + (HGT.get(key, 1.78) / 1.78 - 1) * .5)      # the casting heights, halved: one range on one shelf
@@ -119,7 +130,6 @@ def load(key):
         tq = r[(wa < .25) & (wh < .2) & (r[:, 2] > .50) & (r[:, 2] < .60)]; F.W = float(np.percentile(np.abs(tq[:, 0]), 97)) if len(tq) else .11; F.neck = float((F.arm.matrix_world @ F.B['Neck'].head).z / F.S if 0 else ((F.arm.matrix_world @ F.B['Neck'].head).z - z0) / H)
         for nm, w in (('whead', wh), ('wshirt', ws), ('warm', wa)): a = me.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', w)
         for p in me.polygons: p.use_smooth = True
-        sd = o.modifiers.new('round', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1; sd.show_viewport = False      # rounder silhouettes in the render only
     # eyes: the front plate pixel back to a surface point (rest), kept as polygon + barycentric so it follows the pose
     F.eyes = []; dg = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); dg.update()
     e = EYES.get(key)
@@ -139,9 +149,9 @@ def load(key):
     F.rest_eval = {o.name: [v.co.copy() for v in o.evaluated_get(dg).data.vertices] for o in F.meshes}
     F.headrest = (F.arm.matrix_world @ F.B['Head'].matrix).to_quaternion()
     F.restrot = {n: (F.arm.matrix_world @ F.B[n].matrix).to_quaternion() for n in ('LeftFoot', 'RightFoot')}
-    for s in ('LeftHand', 'RightHand'): F.B[s].scale = (HANDK.get(key, 1),) * 3
+    for s in ('LeftHand', 'RightHand'): F.B[s].scale = (HANDK.get(key, 1) * 1.10,) * 3
     F.B['Head'].scale = (HEADK.get(key, 1),) * 3
-    material(F); return F
+    e = EYES.get(key); F.eyez = .80 - ((e[1] + e[3]) / 2 - 480) / 960 * .42 if e else .82; material(F); return F
 
 
 def material(F):
@@ -190,7 +200,10 @@ def build(nt, img, nimg, key, F):
     if key in HEMC:
         q = HEMC[key]; az = M('ARCTAN2', sx.outputs['X'], M('MULTIPLY', sx.outputs['Y'], -1.)); hz = M('ADD', M('ADD', q[0], M('MULTIPLY', M('COSINE', az), q[1])), M('ADD', M('MULTIPLY', M('SINE', az), q[2]), M('ADD', M('MULTIPLY', M('COSINE', M('MULTIPLY', az, 2.)), q[3]), M('MULTIPLY', M('SINE', M('MULTIPLY', az, 2.)), q[4])))); hem = q[0] + q[1] + q[3]
     else: hz = hem = HEM[key]
-    grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True); above = M('SUBTRACT', rz, hz)
+    grey, above = ramp(sa, .34, .22), M('SUBTRACT', rz, hz)
+    if key in ('tgaz', 'ttama'):      # their shirts came out coloured: torso is anything that is not skin, the sleeve has to be the shirt's own hue so paint never runs down the arm
+        hc, h0, h1 = (.86, .10, .07) if key == 'tgaz' else (.475, .055, .04); own = ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), hc)), h0, h1)
+        grey = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('MAXIMUM', ramp(attr('warm').outputs['Fac'], .55, .45), M('MULTIPLY', ramp(sa, .30, .45), own)))
     body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(above, -.0015, .0015))
     shirt = M('MULTIPLY', M('MULTIPLY', body, grey), M('SUBTRACT', 1., M('MULTIPLY', skin, .999), clamp=True), clamp=True)
     # colour
@@ -200,7 +213,7 @@ def build(nt, img, nimg, key, F):
         rel = M('MULTIPLY', M('POWER', rel, .86), gain); sc = new('VectorMath', operation='SCALE'); sc.inputs[0].default_value = tuple(T); put(sc.inputs['Scale'], rel)
         own = new('VectorMath', operation='SCALE'); K.new(col, own.inputs[0]); own.inputs['Scale'].default_value = gain
         c = mix(M('MULTIPLY', skin, k), c, mix(skin, col, sc.outputs[0])); c = mix(M('MULTIPLY', skin, 1 - k), c, own.outputs[0])
-    X, wa = sx.outputs['X'], attr('warm').outputs['Fac']; uu = M('DIVIDE', M('ABSOLUTE', X), F.W); us = M('DIVIDE', X, F.W); nz = F.neck; e = .0009
+    X, wa = sx.outputs['X'], attr('warm').outputs['Fac']; uu = M('DIVIDE', M('ABSOLUTE', X), F.W); ua = M('DIVIDE', M('ABSOLUTE', M('ARCTAN2', X, M('MULTIPLY', sx.outputs['Y'], -1.))), math.pi / 2); us = M('DIVIDE', X, F.W); nz = F.neck; e = .0009
     zz = lambda f: hem + (nz - hem) * f      # 0 hem .. 1 neck
     band = lambda v, a, b, w=e: M('MULTIPLY', ramp(v, a - w, a + w), ramp(v, b + w, b - w))
     lum2 = new('RGBToBW'); K.new(col, lum2.inputs[0])
@@ -208,7 +221,7 @@ def build(nt, img, nimg, key, F):
         b, s2, t3, pat, name = KIT[key]; C3 = [(*lin([int(h[i:i + 2], 16) for i in (1, 3, 5)]), 1) for h in (b, s2, t3)]
         det = M('MINIMUM', M('MAXIMUM', M('POWER', M('DIVIDE', lum2.outputs[0], .17 if key not in ('tgaz', 'ttama', 'tdave') else .05), .35), .62), 1.25)
         sl = ramp(wa, .48, .52); ns = M('SUBTRACT', 1., sl)
-        if pat == 'sides':   v = M('SUBTRACT', uu, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', rz, zz(.62))), 2.6)); P2 = ramp(v, .70 - .012, .70 + .012); T3 = band(v, .655, .70, .008)
+        if pat == 'sides':   v = M('SUBTRACT', ua, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', rz, zz(.62))), .9)); P2 = M('MAXIMUM', ramp(v, .555, .565), sl); T3 = M('MULTIPLY', band(v, .520, .560, .004), ns)
         elif pat == 'yoke':  v = M('SUBTRACT', rz, M('MULTIPLY', uu, .016)); P2 = M('MAXIMUM', ramp(v, zz(.80) - e, zz(.80) + e), sl); T3 = M('MULTIPLY', band(v, zz(.80) - .0075, zz(.80)), ns)
         elif pat == 'chevron': v = M('SUBTRACT', rz, M('MULTIPLY', uu, .052)); P2 = M('MULTIPLY', band(v, zz(.14), zz(.31)), ns); T3 = M('MULTIPLY', M('ADD', band(v, zz(.10), zz(.13)), band(v, zz(.32), zz(.35))), ns); P2 = M('MAXIMUM', P2, sl)
         elif pat == 'hoops':  P2 = M('MULTIPLY', M('ADD', band(rz, zz(.30), zz(.42)), band(rz, zz(.10), zz(.22))), ns); T3 = M('MULTIPLY', M('ADD', band(rz, zz(.435), zz(.455)), band(rz, zz(.235), zz(.255))), ns); P2 = M('MAXIMUM', P2, sl)
@@ -225,7 +238,9 @@ def build(nt, img, nimg, key, F):
         t = [x ** 2.2 for x in SHIRT[key]]; tn = mix(1., c, (*t, 1), 'MULTIPLY'); c = mix(shirt, c, tn)
     tonal = None
     if key in PLAYERS:   # clean shirt: darker side panels with a fine light pipe, in the light of the shirt itself, so a recolour keeps them
-        v = M('SUBTRACT', uu, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', rz, zz(.62))), 2.6)); sl = ramp(wa, .48, .52); ns = M('SUBTRACT', 1., sl); pn = M('MULTIPLY', ramp(v, .755, .775), ns); pp = M('MULTIPLY', band(v, .735, .757, .006), ns); tonal = M('ADD', M('SUBTRACT', 1., M('MULTIPLY', pn, .42)), M('MULTIPLY', pp, 1.5))
+        v = M('SUBTRACT', ua, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', rz, zz(.62))), .9)); sl = ramp(wa, .48, .52); ns = M('SUBTRACT', 1., sl); pn = M('MULTIPLY', ramp(v, .575, .583), ns); pp = M('MULTIPLY', band(v, .566, .577, .003), ns);
+        im3, ar3 = wordmark('TOPS'); w3 = .36 * F.W; h3 = w3 / ar3; cx3, cz3 = -.50 * F.W, zz(.70); mp3 = new('CombineXYZ'); K.new(M('DIVIDE', M('SUBTRACT', X, cx3 - w3 / 2), w3), mp3.inputs[0]); K.new(M('DIVIDE', M('SUBTRACT', rz, cz3 - h3 / 2), h3), mp3.inputs[1]); t3_ = new('TexImage', image=im3, extension='CLIP', interpolation='Cubic'); K.new(mp3.outputs[0], t3_.inputs[0]); tops = M('MULTIPLY', M('MULTIPLY', t3_.outputs['Alpha'], ramp(sx.outputs['Y'], .0, -.01)), ns)
+        tonal = M('ADD', M('ADD', M('SUBTRACT', 1., M('MULTIPLY', pn, .42)), M('MULTIPLY', pp, 1.3)), M('MULTIPLY', tops, 9. if key in ('hayden', 'tdavid', 'tlee', 'tgene') else 1.6))
         td = new('VectorMath', operation='SCALE'); K.new(c, td.inputs[0]); K.new(tonal, td.inputs['Scale']); c = mix(shirt, c, td.outputs[0])
     # warmth in cheeks, nose and chin: no one has skin of a single colour
     ey = EYES.get(key)
@@ -254,8 +269,9 @@ def build(nt, img, nimg, key, F):
     # surface
     p = new('BsdfPrincipled'); K.new(c, p.inputs['Base Color'])
     hair = M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True), clamp=True)
-    rough = M('ADD', M('MULTIPLY', skin, .46), M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), .74)); rough = M('SUBTRACT', rough, M('MULTIPLY', hair, .22)); rough = M('SUBTRACT', rough, M('MULTIPLY', eyeball, .35), clamp=True)
-    RGH = p.inputs['Roughness']; put(p.inputs['Specular IOR Level'], M('ADD', M('MULTIPLY', skin, .14), .34))
+    beard = M('MULTIPLY', hair, ramp(rz, F.eyez - .012, F.eyez - .03))      # facial hair: softer relief, less gloss
+    rough = M('ADD', M('MULTIPLY', skin, .50), M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), .74)); rough = M('SUBTRACT', rough, M('MULTIPLY', hair, .22)); rough = M('SUBTRACT', rough, M('MULTIPLY', eyeball, .35), clamp=True)
+    RGH = p.inputs['Roughness']; put(p.inputs['Specular IOR Level'], M('SUBTRACT', M('ADD', M('MULTIPLY', skin, .10), .34), M('MULTIPLY', beard, .16)))
     p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
     cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
     put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .07)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
@@ -263,7 +279,7 @@ def build(nt, img, nimg, key, F):
     # relief: the baked normal map, then a pique knit on the shirt and pores on skin
     nrm = None
     if nimg:
-        ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); nm.inputs['Strength'].default_value = 1.15; K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
+        ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); put(nm.inputs['Strength'], M('SUBTRACT', 1.12, M('MULTIPLY', beard, .55))); K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
     def wave(ax, f): s = sx.outputs[ax]; return M('SINE', M('MULTIPLY', s, f))
     knit = M('MULTIPLY', M('ADD', wave('X', 1500.), wave('Y', 1500.)), wave('Z', 1500.)); h1 = M('MULTIPLY', M('MULTIPLY', knit, shirt), .5)
     no = new('TexNoise'); no.inputs['Scale'].default_value = 420; no.inputs['Detail'].default_value = 3; K.new(rest.outputs['Vector'], no.inputs['Vector'])
@@ -496,6 +512,7 @@ def frame(F, kind, zoom=None):
 
 
 def shoot(name, w, h, samples, denoise=True):
+    if A.get('dry'): print('DRY', name, w, h, flush=True); return np.ones((h, w, 4), np.float32)
     sc = bpy.context.scene; sc.render.resolution_x = w; sc.render.resolution_y = h; sc.cycles.samples = samples; sc.cycles.use_denoising = denoise; f = os.path.join(OUT, '_' + name + '.exr'); sc.render.filepath = f; t = time.time(); bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(f); im.colorspace_settings.name = 'Non-Color'; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); a = a.reshape(h, w, 4)[::-1].copy(); print('SHOT', name, w, h, samples, round(time.time() - t), 's', flush=True)
     if A.get('exr') != '1': os.remove(f)
