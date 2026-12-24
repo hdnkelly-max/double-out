@@ -217,7 +217,7 @@ html.look:not(#_) #rbApp{
   .lk-v .cup{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;border:0;padding:0;background:none;color:var(--lk-text);min-width:0}
   .lk-v .cup::before{content:"";position:absolute;left:0;right:0;top:0;bottom:80px;background:radial-gradient(ellipse 60% 70% at 50% 74%,rgba(255,196,120,.24),transparent 72%);opacity:0}
   .lk-v .cup.won::before{opacity:1}.lk-v .cup.cur::before{opacity:.4}
-  .lk-v .cup img{position:relative;width:auto;height:158px;max-width:104%;object-fit:contain;object-position:50% 100%;margin:0 -2% 36px;filter:brightness(.18) saturate(.4) drop-shadow(0 0 .8px rgba(255,232,196,.6))}
+  .lk-v .cup img{position:relative;width:auto;height:158px;max-width:104%;object-fit:contain;object-position:50% 100%;margin:0 -2% 36px;filter:brightness(.27) saturate(.45) drop-shadow(0 0 .8px rgba(255,232,196,.6))}
   .lk-v .cup.won img{filter:drop-shadow(0 7px 5px rgba(0,0,0,.65))}.lk-v .cup.cur img{filter:brightness(.42) saturate(.7) drop-shadow(0 0 .8px rgba(255,232,196,.7))}
   .lk-v .cup b{font:400 18px/1 var(--lk-disp);height:20px;white-space:nowrap}.lk-v .cup small{font:500 13px/1 var(--lk-body);color:var(--lk-muted);height:18px}.lk-v .cup.won small{color:var(--lk-gold)}.lk-v .cup.cur small{color:var(--lk-text)}
   /* ---------- money ---------- */
