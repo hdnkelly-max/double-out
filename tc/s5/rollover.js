@@ -354,6 +354,8 @@
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
         if (v.behind) { if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) rebaseReset(data, gen, 'pull'); else enterBehind(v.kind, v.server, gen, 'pull'); return; }
         if (!(num(data.sv) > num(save.base))) { if (save.unsent && !legacyKeep(uid, data, gen, 'pull')) return; if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }   // [save-v3] the proof (judge) is done: one step, no await between it and the writes reopening
+        if (data.data && ownPn(uid, gen, data.data.pn) && sentSave(uid, gen, data.data, data.sv)) {   // SEASON 5: the newest save on the server is one this phone sent and its reply was lost (bad signal, then the app comes back). Nobody else is ahead: it is the base now, nothing is replaced, and what was done since goes up
+          setConf(data.data, data.sv); save.base = num(data.sv); save.sv = num(data.sv); save.unsent = !same(save, data.data); writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', { at: 'pull' }); if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }
         if (adoptHeld()) { st.pendConflict = true; return; }                               // never during a match or on an away screen (the creator...), clean or not
         if (num(save.base) !== base0) return;                                       // a save landed meanwhile: this read is out of date
         const clean = !save.unsent && sig(save) === was;
@@ -379,7 +381,8 @@
   const ownFirst = row => !!(hasCareer(save) && svOf(save.base) == null && save[F.born] && save[F.born].from === 'offline' && row && svOf(row.sv) === 1 && row.data && row.data[F.born] && row.data[F.born].at === save[F.born].at);
   /* last season's slot on this phone, once per account, after this season's save is safe. Progress it never sent goes to the server's late box (a person decides; nothing
      reads it by itself). Then the spare copies of that slot go (its snapshots, its half-finished match); the slot itself stays, so nothing on the phone is lost. */
-  async function lastSeason(uid, gen) {
+  let lateP = null; const lastSeason = (uid, gen) => lateP || (lateP = lastOnce(uid, gen).finally(() => { lateP = null; }));   // one run at a time
+  async function lastOnce(uid, gen) {
     const k = L.slotOf(uid, N - 1), mark = P + 'late:' + uid; if (lsGet(mark) || lsGet(k) == null) return;
     let d = null; try { d = JSON.parse(lsGet(k)); } catch (e) { return; }
     if (d && d.unsent && hasCareer(d)) { let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_s' + (N - 1) + '_late_put', { p_data: Object.assign({}, d, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { return; }   // not reached: the next open tries again
@@ -462,7 +465,7 @@
       /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
       try { let g = null; try { g = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); } catch (e) {} const gk = P + 'guestnote:' + user.id;
         if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { window.__s4NotePending = 1;   /* one overlay at a time: the 'New look' card (rb/s3.js) waits while this is pending or up, and this waits while that card is up */
-          let tries = 0; const go = () => { if (document.getElementById('s3V3New') && ++tries < 150) return setTimeout(go, 400); lsSet(gk, '1'); window.__s4NotePending = 0; try { showMsg({ from: 'Your guest career is safe', lines: ['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.'], replies: [['Continue', 'ok']] }, () => {}); } catch (e) { say('Your guest career is safe', 'Sign out to return to it.'); } ev('s4_guest_kept_note', {}); }; setTimeout(go, 900); } } catch (e) {}
+          let tries = 0; const go = () => { if (document.getElementById('s3V3New') && ++tries < 150) return setTimeout(go, 400); lsSet(gk, '1'); window.__s4NotePending = 0; try { showMsg({ from: 'Your guest career is safe', lines: ['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.'], replies: [['Continue', 'ok']] }, () => { try { showTitle(); } catch (e) {} });   /* the note is a full screen: Continue has to leave it */ } catch (e) { say('Your guest career is safe', 'Sign out to return to it.'); } ev('s4_guest_kept_note', {}); }; setTimeout(go, 900); } } catch (e) {}
     });
   };
   // signing out: back to the guest slot (the account's career stays in its own)

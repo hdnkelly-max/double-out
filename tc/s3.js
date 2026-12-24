@@ -123,10 +123,10 @@
 
   // ---- Season 1 and 2 history between the mates (view tops_history); null = "no data"
   const HISTORY={async rows(){const rows=await rest('tops_history?select=who,season,tier,title,best_avg,best_leg');const me=(typeof lbName==='function'?lbName():save.name)||'';const by={};
-    rows.forEach(r=>{const p=by[r.who]=by[r.who]||{name:r.who,you:r.who===me};const lv=r.tier==null?null:{level:r.tier,n:r.title||(typeof TIERS!=='undefined'&&TIERS[r.tier]?TIERS[r.tier].n:'Tier '+(r.tier+1))};
+    rows.forEach(r=>{const p=by[r.who]=by[r.who]||Object.assign({name:r.who,you:r.who===me},Object.fromEntries(Array.from({length:S5?SNO-1:2},(_,i)=>['s'+(i+1),null])));const lv=r.tier==null?null:{level:r.tier,n:r.title||(typeof TIERS!=='undefined'&&TIERS[r.tier]?TIERS[r.tier].n:'Tier '+(r.tier+1))};
       p['s'+r.season]={furthest:lv,bestAvg:r.best_avg!=null?+r.best_avg:null,bestLeg:r.best_leg!=null?+r.best_leg:null};});
     const top=(p,k)=>Math.max(-1,...Object.keys(p).filter(x=>/^s\d+$/.test(x)).map(x=>{const v=p[x]&&p[x][k];return v==null?-1:k==='furthest'?v.level:+v;}));/* a player's best over every finished season */
-    if(!S5)return Object.values(by).map(p=>Object.assign({s1:null,s2:null},p)).sort((a,b)=>((b.s2&&b.s2.furthest?b.s2.furthest.level:-1)-(a.s2&&a.s2.furthest?a.s2.furthest.level:-1))||((b.s2&&b.s2.bestAvg||0)-(a.s2&&a.s2.bestAvg||0)));
+    if(!S5)return Object.values(by).sort((a,b)=>((b.s2&&b.s2.furthest?b.s2.furthest.level:-1)-(a.s2&&a.s2.furthest?a.s2.furthest.level:-1))||((b.s2&&b.s2.bestAvg||0)-(a.s2&&a.s2.bestAvg||0)));
     return Object.values(by).filter(p=>p.name).sort((a,b)=>(top(b,'furthest')-top(a,'furthest'))||(top(b,'bestAvg')-top(a,'bestAvg')));}};
 
   // the match result's main button: in Season 3 it carries on the Circuit (next round of this event, or back to the Circuit screen),

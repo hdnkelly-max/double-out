@@ -72,6 +72,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
   if(B&&B.w>0){scEl.style.right=Math.max(14,W-(B.x+B.w)+14)+'px';scEl.style.bottom=Math.max(14,H-(B.y+B.h)+14)+'px';scEl.style.left='auto';scEl.style.top='auto';}
   else{scEl.style.right='16px';scEl.style.bottom='45%';}
   let desk=false;try{desk=!(V.lkPhone&&V.lkPhone());}catch(e){}scEl.className=band+(desk?' desk':'');scEl.innerHTML=`${who?`<small class="vs-who">${String(who).replace(/[<&>"]/g,'')}</small>`:''}<div class="vs-n"><i>${n}</i></div>${sub?`<small class="vs-left">${sub}</small>`:''}`;
+  if(window.TOPS_HUDSTAMP)try{TOPS_HUDSTAMP(scEl,n,band,sub,who);}catch(e){}
   // ChatGPT round 2: keep >=12 px between the finish label and the HR chip on narrow phones (the gap was 8 px at 360):
   // shorten to "120 LEFT · FINISH", and if that still doesn't fit, drop the label (the number stays)
   const sm=sub&&scEl.querySelector('small.vs-left'),hrE=document.getElementById('hr');
