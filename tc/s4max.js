@@ -44,15 +44,15 @@
       const d = document.createElement('div'); d.className = 's4max' + (mine ? '' : ' mx-opp') + (big ? ' mx-big' : ''); d.setAttribute('aria-hidden', 'true');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-ry"></i><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><b>180</b><small>MAXIMUM</small></div>`
         : `<div class="mx-bn"><b>180</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())}</small></div>`;   /* the rival's: a slim banner under the header, nothing over the board's centre, the HR chip or the frame */
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100);
+      place(d, g); const LK = mine && window.TOPS_MO && TOPS_MO.big ? TOPS_MO.big(d, { n: 180, kind: '180', g }) : 0; document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100);
       if (mine) setTimeout(() => beat('180', mine, big, g), big ? 420 : 300);
       // the slam lands ~170 ms in: the boom and the haptic go with it
       setTimeout(() => {
         try { if (typeof thump === 'function') { thump(62, .22, mine ? .5 : .25); thump(96, .12, mine ? .32 : .16, .02); } } catch (e) {}
         try { if (mine && !still() && navigator.vibrate) navigator.vibrate(big ? [40, 60, 40] : 40); } catch (e) {}
-      }, 170);
+      }, LK ? 440 : 170);
       const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } };   /* __s4maxHold: QA freezes it for shots */
-      (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2400);
+      { const e0 = d.querySelector('.mx-nm') || d.querySelector('.mx-bn'); if (e0) e0.addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); } setTimeout(done, LK || 2400);
       try { window.LOG && LOG('s4_max', { mine: !!mine, big: !!big }); } catch (e) {}
     } catch (e) {}
   }
@@ -68,14 +68,14 @@
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
+      place(d, g); const LK = mine && window.TOPS_MO && TOPS_MO.big ? TOPS_MO.big(d, { n: n | 0, kind: n >= 170 ? 'fish' : 'out', tag, labels, g }) : 0; document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
         try { if (mine && !still() && navigator.vibrate) navigator.vibrate(n >= 170 ? [40, 60, 40] : 40); } catch (e) {}
-      }, 170);
+      }, LK ? 440 : 170);
       const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } };
-      (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2600);
+      { const e0 = d.querySelector('.mx-nm') || d.querySelector('.mx-bn'); if (e0) e0.addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); } setTimeout(done, LK || 2600);
       try { window.LOG && LOG('s4_checkout', { mine: !!mine, n }); } catch (e) {}
     } catch (e) {}
   }

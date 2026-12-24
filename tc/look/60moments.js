@@ -28,28 +28,29 @@
   const cupURLs = id => ['s4/look/props/trophies/' + id + '.webp', 's4/home/trophies/tr_ev_' + id + '.webp'];
 
   /* ---------- people ---------- */
-  const meKey = () => { try { return window.TOPS_TRME ? TOPS_TRME() : 'hayden'; } catch (e) { return 'hayden'; } };
-  const oppKey = n => { try { return window.TOPS_CASTPIN ? TOPS_CASTPIN.key(n, meKey()) : null; } catch (e) { return null; } };
-  function castArt(key, kind, who) { try { const C = window.TOPS_CASTART; if (!C || !key) return ''; const f = C.get || C.url || (typeof C === 'function' ? C : null); const r = f ? f.call(C, key, kind, who) : (C[key] && (C[key][kind] || C[key].hero)); return r || ''; } catch (e) { return ''; } }
-  /* pose: 'win' | 'gut' | 'hero'. Returns { url, full } (full = head to feet) or null while the model is still landing */
+  const CA = () => window.TOPS_CASTART || null, sv = () => G.sv() || {};
+  const oppKey = (n, look) => { try { const C = CA(), k = C && C.keyFor ? C.keyFor(n, look || null) : null; return k || (window.TOPS_CASTPIN ? TOPS_CASTPIN.key(n, null) : null); } catch (e) { return null; } };
+  const meKey = () => { try { return window.TOPS_TRME ? TOPS_TRME() : null; } catch (e) { return null; } };
+  const cast = async (key, kind, look) => { const C = CA(); if (!C || !key || !C.has(key, kind)) return null; try { const u = await C.draw(key, kind, look || null); return u ? { url: u, cast: true, full: true } : null; } catch (e) { return null; } };
+  /* pose: 'win' | 'gut' | 'hero'. Returns { url, full, cast } (full = head to feet) or null while the model is still landing */
   async function meShot(pose) {
-    const sv = G.sv(), c = G.c(), v = G.V(), a = await castArt(meKey(), pose === 'win' ? 'win' : 'hero', { me: true, shirt: sv.look && sv.look.shirt }); if (a) return typeof a === 'string' ? { url: a, full: true, cast: true } : Object.assign({ full: true, cast: true }, a);
+    const s = sv(), c = G.c(), v = G.V(), k = meKey(), C = CA(), a = (pose === 'gut' && C && C.has(k, 'gut') && await cast(k, 'gut', s.look)) || await cast(k, pose === 'win' ? 'win' : 'hero', s.look); if (a) return a;
     if (!v) return null; const t = clampT(c && c.tier);
-    try { if (v.homeShot && pose !== 'hero') { const r = v.homeShot(sv.look, sv.name || 'You', t, pose); if (r && r.url) return { url: r.url, full: true, ar: r.w / r.h }; } } catch (e) {}
-    try { const u = v.heroShot && v.heroShot(sv.look, sv.name || 'You', t, sv.flight); if (u) return { url: u, full: false }; } catch (e) {} return null; }
+    try { if (v.homeShot && pose !== 'hero') { const r = v.homeShot(s.look, s.name || 'You', t, pose); if (r && r.url) return { url: r.url, full: true }; } } catch (e) {}
+    try { const u = v.heroShot && v.heroShot(s.look, s.name || 'You', t, s.flight); if (u) return { url: u, full: false }; } catch (e) {} return null; }
   async function oppShot(name, look) {
-    const a = await castArt(oppKey(name), 'hero', { name }) || await castArt(oppKey(name), 'bust', { name }); if (a) return typeof a === 'string' ? { url: a, full: true, cast: true } : Object.assign({ full: true, cast: true }, a);
+    const a = await cast(oppKey(name, look), 'hero', null); if (a) return a;
     const v = G.V(), c = G.c(); try { const u = v && v.heroShot && v.heroShot(look, name, clampT(c && c.tier)); if (u) return { url: u, full: false }; } catch (e) {} return null; }
   /* a model that has not landed yet: ask again when the game says so (tops-avatars) and on a slow clock, for 12 s */
   function figure(box, get) { const img = box.querySelector('img'); let done = false, n = 0; const t0 = Date.now();
-    const go = async () => { if (done || !box.isConnected && n) return; n++; const r = await get(); if (done) return; if (r && r.url) { done = true; off(); img.onload = () => { box.classList.add('on'); box.classList.toggle('full', !!r.full); box.classList.toggle('bust', !r.full); box.classList.toggle('cast', !!r.cast); }; img.src = r.url; box.style.setProperty('--fig', `url("${r.url}")`); if (r.shadow) box.style.setProperty('--shadow', `url("${r.shadow}")`); } else if (Date.now() - t0 > 12000) off(); };
+    const go = async () => { if (done || !box.isConnected && n) return; n++; const r = await get(); if (done) return; if (r && r.url) { done = true; off(); img.onload = () => { box.classList.add('on'); box.classList.toggle('full', !!r.full); box.classList.toggle('bust', !r.full); box.classList.toggle('cast', !!r.cast); }; img.src = r.url; box.style.setProperty('--fig', `url("${r.url}")`); } else if (Date.now() - t0 > 12000) off(); };
     const iv = setInterval(go, 450), off = () => { clearInterval(iv); document.removeEventListener('tops-avatars', go); }; document.addEventListener('tops-avatars', go); go(); }
 
   /* ---------- particles: dust in the beam, confetti at three depths, phone flashes in the crowd ---------- */
   const SPR = {}; const soft = (r, g, b) => { const k = r + ',' + g + ',' + b; if (SPR[k]) return SPR[k]; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), q = x.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, `rgba(${k},1)`); q.addColorStop(.35, `rgba(${k},.42)`); q.addColorStop(1, `rgba(${k},0)`); x.fillStyle = q; x.fillRect(0, 0, 32, 32); return (SPR[k] = c); };
   const COL = { win: [[226, 35, 42], [244, 240, 232], [150, 18, 24], [250, 250, 250]], gold: [[232, 184, 74], [255, 232, 168], [226, 35, 42], [244, 240, 232]] };
   function FX(st) {
-    const mk = c => { const e = document.createElement('canvas'); e.className = 'mo-fx ' + c; e.setAttribute('aria-hidden', 'true'); return e; }, back = mk('bk'), front = mk('ft'); st.insertBefore(back, st.querySelector('.mo-fig')); st.appendChild(front);
+    const mk = c => { const e = document.createElement('canvas'); e.className = 'mo-fx ' + c; e.setAttribute('aria-hidden', 'true'); return e; }, back = mk('bk'), front = mk('ft'); st.insertBefore(back, st.querySelector('.mo-fig,.nb')); st.appendChild(front);
     const gb = back.getContext('2d'), gf = front.getContext('2d'); let W = 0, H = 0, d = 1, raf = 0, last = 0, T = 0; const P = [], M = [], F = [];
     const size = () => { const r = st.getBoundingClientRect(); W = Math.round(r.width) || innerWidth; H = Math.round(r.height) || innerHeight; d = Math.min(1.5, devicePixelRatio || 1); [back, front].forEach(c => { c.width = W * d; c.height = H * d; }); };
     size();
@@ -73,12 +74,15 @@
     const run = () => { if (!raf && !RM()) raf = requestAnimationFrame(step); };
     return { dust, confetti, flashes, size, count: () => P.length }; }
 
+  /* ---------- numbers in milled metal (blender: digits). dg(180) steel, dg(15, 'b') brass; the text stays for a screen reader ---------- */
+  const dg = (n, m) => `<span class="mo-dg d${String(n).length}" data-n="${esc(n)}">${String(n).split('').map(c => /\d/.test(c) ? `<i style="background-image:url(s4/look/moments/dg/${m || 's'}${c}.webp)"></i>` : '').join('')}</span>`;
+
   /* ---------- the stage ---------- */
   const WARM = [[255, 206, 140], [255, 214, 160], [255, 232, 200], [255, 220, 200], [240, 255, 214], [226, 238, 255], [255, 226, 180]];
   // o: { tier, mood: 'win'|'loss'|'gold'|'msg', type: [left, right] | word, get: fn -> figure, cup: event id }
   function stage(host, o) {
     const t = clampT(o.tier), st = document.createElement('div'); st.className = `mo-st m-${o.mood} t${t}`; st.setAttribute('aria-hidden', 'true');
-    const type = Array.isArray(o.type) ? `<div class="mo-type pair${String(o.type[0]).length + String(o.type[1]).length > 2 ? ' wide' : ''}"><b>${esc(o.type[0])}</b><b>${esc(o.type[1])}</b></div>` : o.type ? `<div class="mo-type word l${String(o.type).length}"><b>${esc(o.type)}</b></div>` : '';
+    const type = Array.isArray(o.type) ? `<div class="mo-type pair${String(o.type[0]).length + String(o.type[1]).length > 2 ? ' wide' : ''}">${dg(o.type[0])}${dg(o.type[1])}</div>` : o.type ? `<div class="mo-type num">${dg(o.type, o.mood === 'gold' ? 'b' : 's')}</div>` : '';
     st.innerHTML = `<div class="mo-rm"><i class="r0"></i><i class="ra"></i><i class="rb"></i></div><i class="mo-bm b1"></i><i class="mo-bm b2"></i>${type}<div class="mo-fig"><i class="sh"></i><img alt=""><i class="edge"></i></div>${o.cup ? '<div class="mo-cup"><i class="gl"></i><img alt=""><i class="sw"></i></div>' : ''}<i class="mo-vg"></i>`;
     host.prepend(st); const rm = st.querySelector('.mo-rm');
     first(roomURLs(t)).then(u => { if (!u) return; rm.style.setProperty('--r', `url("${u}")`); rm.classList.add('on'); if (/s4\/look/.test(u)) ['a', 'b'].forEach(k => first([u.replace('.webp', `_${k}.webp`)]).then(x => { if (x) { rm.style.setProperty('--r' + k, `url("${x}")`); rm.classList.add('has-' + k); } })); });
@@ -111,27 +115,41 @@
     const stg = stage(hero, { tier: t, mood: champ ? 'gold' : won ? 'win' : 'loss', type: champ ? null : [n(0), n(1)], get: () => meShot(won ? 'win' : 'gut'), cup: champ ? e.id : '' });
     const rn = s.s3 ? (window.TOPS_S3_ROUND ? TOPS_S3_ROUND(s.s3.round) : s.s3.round) : '';
     const head = champ ? 'Champion' : won ? `Beat ${opp}` : r.done && r.fin === 'F' ? 'Runner-up' : `Lost to ${opp}`;
-    const sub = champ ? `${e.n}<br>Beat ${esc(opp)} ${n(0)}–${n(1)} in the final` : '';
+    const sub = champ ? `${esc(e.n)}<br>Beat ${esc(opp)} ${n(0)}–${n(1)} in the final` : '';
     hero.querySelector('.rbw-lt').insertAdjacentHTML('beforeend', `<h1 class="mo-h${head.length > 18 ? ' long' : head.length > 13 ? ' mid' : ''}">${esc(head)}</h1>${sub ? `<p class="mo-sub">${sub}</p>` : ''}`);
     /* the opponent's average sits under yours: one glance, no second table */
     const a = sc.querySelector('.rbw-tiles .rbw-t'), av = s.p[1] && s.p[1].darts ? (s.p[1].pts / s.p[1].darts * 3).toFixed(1) : ''; if (a && av) a.insertAdjacentHTML('beforeend', `<em class="mo-vs">${esc(opp.split(' ')[0])} ${av}</em>`);
     xpBar(sc); const uc = sc.querySelector('#rbRUnl'), ic = uc && uc.querySelector('.s4rs-ic'); if (ic) { const o = unlockArt(uc); if (o) { ic.insertAdjacentHTML('beforeend', o); uc.classList.add('mo-obj'); } }
-    open(sc, stg, { won, champ, big }); }
+    open(sc, stg, { won, champ, big, tier: t, event: e, player: nm(s.p[0]) || sv().name || 'You', opponent: opp, score: `${n(0)}–${n(1)}`, hero }); }
   function unlockArt(uc) { try { const m = /Level (\d+)/.exec((uc.querySelector('small') || {}).textContent || ''), v = C3.V3(), L = m ? +m[1] : 0, u = (v.unl || []).filter(x => x.lv === L), name = ((uc.querySelector('b') || {}).textContent || '').toLowerCase(); const r = u.find(x => x.k === 'shirt' && name.includes('shirt')) || u.find(x => x.k === 'flight' && name.includes('flight')) || u[0] || C3.rewardAt(L); return art(r); } catch (e) { return ''; } }
   // the XP bar is drawn from the same numbers the cell already shows; a level gained fills to the end, then from nothing
   function xpBar(sc) { try { const rw = sc.querySelector('.rbw-rw'), b = rw && rw.querySelector('.rbw-bar em'), g = rw && rw.querySelector('.rbw-gain'), v = C3.V3(), need = C3.lvNeed(v.lv); if (!rw || !v || sc.querySelector('.mo-xp')) return; const p0 = b ? parseFloat(b.style.width) || 0 : 0, pn = Math.min(100, v.xp / need * 100);
       const el = document.createElement('div'); el.className = 'mo-xp'; el.innerHTML = `<span>Level ${v.lv}</span><i><u style="width:${pn}%"></u><s style="width:${p0}%"></s></i><span>${Math.max(0, Math.round(need - v.xp))} XP to ${v.lv + 1}</span>`; el.style.setProperty('--p0', p0 + '%'); el.style.setProperty('--p1', pn + '%'); rw.after(el); } catch (e) {} }
-  /* the opening: the picture fills the screen for a beat, then the numbers rise. The money, NEW BEST and level chain waits for it by the same switch Big Stage uses (html.bs-hold); a tap, or the clock, lets it go */
+  /* THE LIVING MINIATURE. After a title the camera pulls back and up: the whole room is a handmade set on a walnut base, engraved. TOPS_DIORAMA.reveal (branch look-diorama) does it in 3D;
+     until it is there (or if it fails) the stage itself becomes the set: it shrinks on to the rendered base and the brass plate is engraved with this win. The result screen then keeps it as its picture. */
+  const today = () => { try { return new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  function plate(o) { return `<div class="mo-pl"><img alt="" src="${D}plinth.webp"><div><b>${esc(o.event.n)}</b><small>${esc(o.player)} beat ${esc(o.opponent)} ${esc(o.score)} · ${esc(today())}</small></div></div>`; }
+  function reveal(sc, stg, o, next) {
+    let called = false; const go = () => { if (called) return; called = true; next(); };
+    try { const R = window.TOPS_DIORAMA && TOPS_DIORAMA.reveal; if (R && !RM()) { const p = R({ host: o.hero, tier: o.tier, key: KEYS[o.tier], event: o.event.n, eventId: o.event.id, player: o.player, opponent: o.opponent, score: o.score, date: today(), big: o.big, keep: true }); if (p && p.then) { sc.classList.add('mo-dio3'); p.then(go, () => { sc.classList.remove('mo-dio3'); mini(sc, stg, o); setTimeout(go, 3200); }); setTimeout(go, 14000); return; } } } catch (e) { console.warn('look diorama', e); }
+    mini(sc, stg, o); setTimeout(go, RM() ? 0 : o.big ? 5000 : 3800); }
+  function mini(sc, stg, o) { if (o.hero.querySelector('.mo-pl')) return; o.hero.insertAdjacentHTML('beforeend', plate(o)); requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add('mo-dio'))); try { typeof thump === 'function' && !RM() && setTimeout(() => { thump(52, .3, .35); }, 1000); } catch (e) {} }
+
+  /* the opening: the picture fills the screen for a beat, then the numbers rise. The money, NEW BEST and level chain waits for it by the same switch Big Stage uses (html.bs-hold).
+     A title has two beats (the celebration, the miniature). A tap moves on one beat; every beat also ends by itself. */
   function open(sc, stg, o) {
-    const ms = RM() ? 0 : o.big ? 5200 : o.champ ? 3600 : o.won ? 950 : 0; if (o.won && !RM()) { stg._fx.confetti(o.champ ? 150 : 46, o.champ); if (o.champ) { stg._fx.flashes(o.big ? 150 : 50, .05, .42, o.big ? 3.4 : 2); setTimeout(() => stg.isConnected && stg._fx.confetti(o.big ? 130 : 50, true, { rain: true }), 1100); } cue(stg, o.champ ? 'title' : 'win', o.champ ? 4200 : 1400); }
-    if (!ms || DE.classList.contains('bs-hold')) { sc.classList.add('mo-in'); return; }
-    let done = false; sc.classList.add('mo-open'); DE.classList.add('mo-hold', 'bs-hold'); try { o.champ && typeof sfxCheer === 'function' && G.S() && G.S().tier && sfxCheer(true); } catch (e) {}
-    const end = () => { if (done) return; done = true; clearTimeout(t); clearInterval(iv); document.removeEventListener('pointerdown', tap, true); DE.classList.remove('mo-hold', 'bs-hold'); sc.classList.remove('mo-open'); sc.classList.add('mo-in'); };
-    const tap = ev => { if (ev.target.closest && ev.target.closest('#rbRGo,#rbRKeep')) { end(); return; } end(); }, t = setTimeout(end, ms), iv = setInterval(() => { if (!sc.isConnected || !$id('rbApp').classList.contains('rb-resmode')) end(); }, 120);
-    document.addEventListener('pointerdown', tap, true); }
+    const cer = (() => { try { return performance.now() - TOPS_S4._last.started < 40000; } catch (e) { return false; } })();   /* he has just lifted the cup in the room (tc/s4.js): the poster beat is short */
+    if (o.won && !RM()) { stg._fx.confetti(o.champ ? 150 : 46, o.champ); if (o.champ) { stg._fx.flashes(o.big ? 170 : 60, .05, .42, o.big ? 3.6 : 2.2); setTimeout(() => stg.isConnected && stg._fx.confetti(o.big ? 130 : 60, true, { rain: true }), 1100); } cue(stg, o.champ ? 'title' : 'win', o.champ ? 4200 : 1400); }
+    if (DE.classList.contains('bs-hold') || RM() || !o.won) { if (o.champ) { mini(sc, stg, o); } sc.classList.add('mo-in'); return; }
+    const beats = o.champ ? [n => setTimeout(n, cer ? 1700 : o.big ? 4200 : 3000), n => reveal(sc, stg, o, n)] : [n => setTimeout(n, 950)]; let i = -1, done = false, at = 0;
+    sc.classList.add('mo-open'); DE.classList.add('mo-hold', 'bs-hold'); try { o.champ && typeof sfxCheer === 'function' && G.S() && G.S().tier && sfxCheer(true); } catch (e) {}
+    const end = () => { if (done) return; done = true; clearInterval(iv); document.removeEventListener('pointerdown', tap, true); DE.classList.remove('mo-hold', 'bs-hold'); if (o.champ && !sc.classList.contains('mo-dio3')) mini(sc, stg, o); sc.classList.remove('mo-open'); sc.classList.add('mo-in'); };
+    const next = () => { if (done) return; i++; at = performance.now(); if (i >= beats.length) return end(); const me = i; beats[i](() => { if (i === me) next(); }); };
+    const tap = ev => { if (ev.target.closest && ev.target.closest('#rbRGo,#rbRKeep')) return end(); if (performance.now() - at > 250) next(); };
+    const iv = setInterval(() => { if (!sc.isConnected || !$id('rbApp').classList.contains('rb-resmode')) end(); }, 120); document.addEventListener('pointerdown', tap, true); next(); }
 
   /* ================= 2. LEVEL UP (tc/s4lvup.js builds it and runs its clock; this puts it on the stage) ================= */
-  function level(el, o) { const st = stage(el, { tier: tierNow(), mood: o.mile ? 'gold' : 'win', get: () => meShot('win') }); el.classList.add('mo-lv'); const num = el.querySelector('.lv-num'); if (num) st.insertBefore(num, st.querySelector('.mo-fx.bk'));
+  function level(el, o) { const st = stage(el, { tier: tierNow(), mood: o.mile ? 'gold' : 'win', get: () => meShot('win') }); el.classList.add('mo-lv'); const num = el.querySelector('.lv-num'); if (num) { const w = document.createElement('div'); w.className = 'mo-type num'; st.insertBefore(w, st.querySelector('.mo-fx.bk')); const put = () => { w.innerHTML = dg(num.textContent, o.mile ? 'b' : 's'); }; put(); new MutationObserver(put).observe(num, { childList: true, characterData: true, subtree: true }); }
     const tl = el.querySelector('.lv-tiles'); if (tl) { const n = tl.children.length; tl.classList.add(n > 4 ? 'rail' : 'row'); } el._st = st; }
   function burst(el, mile) { const st = el._st; if (!st || RM()) return; st._fx.confetti(mile ? 130 : 60, mile); if (mile) setTimeout(() => st.isConnected && st._fx.confetti(50, true, { rain: true }), 900); st._fx.flashes(mile ? 40 : 14, .04, .4, 1.4); cue(st, mile ? 'title' : 'win', 2600); }
   /* the old first-ever level-up card (v11.js) showed a second level-up screen on top of this one: one moment per level-up */
@@ -155,10 +173,19 @@
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */
     new MutationObserver(() => { const b = ov.querySelector('.tc.is-hero.is-flipped'); if (!b || b.dataset.moR) return; b.dataset.moR = 1; const r = b.dataset.r; if (RM()) return; if (r === 'legendary') { st._fx.confetti(90, true, { delay: .5 }); st._fx.flashes(90, .04, .5, 2.2); cue(st, 'title', 3600); } else if (r === 'epic' || r === 'rare') { st._fx.flashes(r === 'epic' ? 36 : 12, .04, .5, 1.2); cue(st, 'win', 1600); } }).observe(ov, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
+  /* ================= THE BIG THROWS: your 180, a ton-plus out, the big fish (tc/s4max.js keeps the queue, the sound and the clean-up) =================
+     100 ms freeze · 250 ms push in 4% · 300 ms the number lands, in metal · 900 ms hold, the crowd's phones go off · 300 ms out. 1.85 s. Under the darts, never over them. */
+  function big(d, o) { const k = o.kind; d.classList.add('mo-big', 'k-' + k); d.setAttribute('role', 'presentation');
+    d.innerHTML = `<i class="hush"></i><i class="wash"></i><i class="fl"></i><div class="nb">${dg(o.n)}<i class="run"></i></div>${o.tag ? `<div class="tg"><b>${esc(o.tag)}</b>${(o.labels || []).slice(0, 3).map(l => `<em>${esc(l)}</em>`).join('')}</div>` : ''}`;
+    try { window.dispatchEvent(new CustomEvent('tops:lightcue', { detail: { cue: k === '180' ? 'crowd' : k === 'fish' ? 'fish' : 'out', at: 350, ms: 1200, freeze: 100, push: 250 } })); } catch (e) {}
+    if (!RM()) { const sc = $id('scene'); if (sc && !window.TOPS_FEEL_PUMP) { sc.classList.add('mo-push'); setTimeout(() => sc.classList.remove('mo-push'), 1550); }
+      setTimeout(() => { if (d.isConnected) { const f = FX(d); f.flashes(k === 'out' ? 24 : 70, .06, .46, 1.1); } }, 330); }
+    return 1880; }
+
   /* ================= 5. A MESSAGE (#msg, showMsg) ================= */
   const ORG = /^(DPNZ|PDC|Entry desk|Travel|TOPS|Season|The )/i;
   function message() { const m = $id('msg'); if (!m || m.hidden) return; const from = ($id('msgFrom') || {}).textContent || ''; if (m.dataset.mo === from && m.querySelector('.mo-st')) return; m.dataset.mo = from; m.querySelectorAll('.mo-st').forEach(e => e.remove());
-    let look = null; try { if (typeof RIVAL !== 'undefined' && from === RIVAL.name) look = RIVAL.look; } catch (e) {} if (!look && window.TOPS_CASTPIN && oppKey(from)) look = {};
+    let look = null; const phone = /^(jonno|kev)/i.test(from); try { if (typeof RIVAL !== 'undefined' && from === RIVAL.name) look = RIVAL.look; } catch (e) {} if (!look && !phone && window.TOPS_CASTPIN && TOPS_CASTPIN.key(from, null)) look = {};
     const w = from.split(/\s+/), rival = !!look, name = rival && w.length === 2 ? w : [from];
     const st = stage(m, { tier: tierNow(), mood: 'msg', get: rival ? () => oppShot(from, look) : null }); if (!rival) st.querySelector('.mo-fig').remove(); m.classList.toggle('mo-rival', rival);
     st.insertBefore(Object.assign(document.createElement('div'), { className: 'mo-nm n' + Math.max(...name.map(x => x.length)), innerHTML: name.map(x => `<b>${esc(x)}</b>`).join('') }), st.querySelector('.mo-fx.bk') || st.lastChild); }
@@ -170,5 +197,5 @@
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(kid))).observe(document.body, { childList: true, subtree: true });
   const mw = () => { const m = $id('msg'); if (!m) return setTimeout(mw, 400); const go = () => { try { message(); } catch (e) { console.warn('look message', e); } }; new MutationObserver(go).observe(m, { attributes: true, attributeFilter: ['hidden'] }); const f = $id('msgFrom'); f && new MutationObserver(go).observe(f, { childList: true, characterData: true, subtree: true }); go(); };
   mw();
-  window.TOPS_MO = { art, level, burst, stage, cue, meShot, oppShot, result, promo, pack, message };
+  window.TOPS_MO = { art, level, burst, big, dg, stage, cue, meShot, oppShot, result, promo, pack, message };
 })();
