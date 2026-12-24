@@ -1,7 +1,7 @@
 // node tools/act/bake.js <seq|perf> <fig,foe> <out> [w h] [fps]  -> <out>.json + .bin for draw.py. A bare performance gets a plain full-body shot
 const fs = require('fs'), path = require('path'); const { T, load, ROOT } = require('./fig.js'), { bind, MO } = require('./rig.js');
 const ACT = require('../../tc/look/45act1_stage.js'); global.TOPS_ACT = ACT; ['46act3_props.js', '46act4_seq.js'].forEach(f => { const p = path.join(ROOT, 'tc/look', f); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, 'utf8') + '\n//# sourceURL=' + f); });
-const GLB = process.env.GLB || '/tmp/acting/glb', PL = process.env.PLATES || '/tmp/acting/plates'; const NM = 24, fx = require('path');
+const GLB = process.env.GLB || '/tmp/acting/glb', PL = process.env.PLATES || '/tmp/acting/plates'; const NM = 25, fx = require('path');
 const glbOf = k => fs.existsSync(GLB + '/' + k + '_face.glb') ? GLB + '/' + k + '_face.glb' : GLB + '/' + k + '.glb', FACE = require('../../tc/look/44face.js'); const fig = k => { const F = load(k, glbOf(k)); bind(F); return F; };
 const LIGHT = { key: [[-.584, .481, .654], '#ffd9ae', 3.1], rim: [[.72, .42, -.55], '#9fc0ff', 3.4], fill: [[.6, .1, .8], '#ffe2c4', .55], sky: [.20, .17, .15], floor: [.10, .06, .04] };
 function bake(name, keys, out, W, H, fps, o) {

@@ -13,8 +13,8 @@ def acc(j, b, i, raw=False):
         s = a['sparse']; out = np.array(out, 'f4'); vi = j['bufferViews'][s['indices']['bufferView']]; vv = j['bufferViews'][s['values']['bufferView']]; it = TY[s['indices']['componentType']][0]; ix = np.frombuffer(b, it, s['count'], vi.get('byteOffset', 0) + s['indices'].get('byteOffset', 0)); va = np.frombuffer(b, t, s['count'] * n, vv.get('byteOffset', 0) + s['values'].get('byteOffset', 0)).reshape(-1, n).astype('f4') / (mx if a.get('normalized') else 1); out[ix] = va
     return out
 def tex(im, srgb=False):
-    a = np.asarray(im.convert('RGB')); t = C.texture((a.shape[1], a.shape[0]), 3, a.tobytes()); t.build_mipmaps(); t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 4; return t
-NM = 24
+    a = np.asarray(im.convert('RGBA' if im.mode == 'RGBA' else 'RGB')); t = C.texture((a.shape[1], a.shape[0]), a.shape[2], a.tobytes()); t.build_mipmaps(); t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 4; return t
+NM = 25
 VS = '''#version 330
 in vec3 a;in vec3 n;in vec2 u;in vec4 ji;in vec4 jw;in float vid;uniform mat4 VP;uniform samplerBuffer_;
 '''
@@ -29,7 +29,7 @@ vec3 L(vec3 N,vec3 V,vec3 l,vec3 c,vec3 al,float r,vec3 f0,float wr,float sk){fl
 void main(){if(mouth>.5){vec3 c=vcol*.92;o=vec4(pow(1.-exp(-c*1.15),vec3(.5)),1.);return;}vec3 N=normalize(nn);vec3 al;float r,ao=1.,sk=0.;vec3 V=normalize(E-p);if(flat_.a>.5){al=lin(flat_.rgb);r=fm.y;}else{al=lin(texture(C,uv,-.6).rgb);vec3 m=texture(R,uv).rgb;r=clamp(m.g,.08,1.);ao=m.r;vec3 dp1=dFdx(p),dp2=dFdy(p);vec2 d1=dFdx(uv),d2=dFdy(uv);vec3 p2=cross(dp2,N),p1=cross(N,dp1);vec3 T=p2*d1.x+p1*d2.x,B=p2*d1.y+p1*d2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));vec3 t=texture(Nm,uv).rgb*2.-1.;N=normalize(T*iv*t.x+B*iv*t.y+N*t.z);sk=smoothstep(.72,.5,r);}
  if(flat_.a>.5&&dot(N,V)<0.)N=-N;vec3 f0=mix(vec3(.04),al,fm.x);vec3 q=lp.xyz/lp.w*.5+.5;float sh=0.;for(int i=-2;i<=2;i++)for(int k=-2;k<=2;k++)sh+=texture(S,vec3(q.xy+vec2(i,k)*1.3/1024.,q.z-.0035))/25.;
  vec3 c=L(N,V,K,Kc*sh,al,r,f0,.2*sk,sk)+L(N,V,F,Fc,al,r,f0,.3,0.)+L(N,V,Rm,Rc*(1.+pul),al,max(r,.3),f0,.0,0.);float up=N.y*.5+.5;vec3 hm=mix(Ag,Am,up);c+=hm*al*ao*(1.-fm.x);vec3 rf=reflect(-V,N);float fr=pow(1.-max(dot(N,V),0.),5.);vec3 ev=mix(Ag,Am*1.6+vec3(1.4)*smoothstep(.45,.75,rf.y)*smoothstep(.0,.5,rf.x*sign(rf.x)),rf.y*.5+.5);c+=ev*(f0+fr*.35*(1.-r))*ao*(fm.x>.5?1.6:.7);
- c*=1.05;c=pow(1.-exp(-c*1.15),vec3(.5));c=mix(c,c*c*(3.-2.*c),.18);o=vec4(c,1.);}'''
+ c*=1.05;c=pow(1.-exp(-c*1.15),vec3(.5));c=mix(c,c*c*(3.-2.*c),.18);o=vec4(c,flat_.a>.5?1.:texture(C,uv).a);}'''
 QV = '#version 330\nin vec2 a;out vec2 q;uniform vec4 crop;void main(){q=crop.xy+a*crop.zw;gl_Position=vec4(a,.9999,1);}'
 QF = '#version 330\nin vec2 q;out vec4 o;uniform sampler2D C;uniform float dim,bl,pul;void main(){vec3 c=textureLod(C,vec2(q.x,1.-q.y),bl).rgb;float l=max(c.r,max(c.g,c.b));c+=c*smoothstep(.45,.95,l)*pul;o=vec4(c*dim*(1.+.25*pul),1);}'
 BV = '#version 330\nin vec2 a;out vec2 q;uniform mat4 VP;uniform vec4 b;uniform float y;void main(){q=a;gl_Position=VP*vec4(b.x+a.x*b.z,y,b.y+a.y*b.w,1);}'
@@ -41,7 +41,7 @@ class Fig:
         j, b = rd(path); s.parts = []; tx = {}
         def T(i):
             if i not in tx:
-                t = j['textures'][i]; src = t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); im = j['images'][src]; v = j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); tx[i] = tex(Image.open(io.BytesIO(b[o:o + v['byteLength']])).convert('RGB').resize((1024, 1024), Image.LANCZOS))
+                t = j['textures'][i]; src = t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); im = j['images'][src]; v = j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); q_ = Image.open(io.BytesIO(b[o:o + v['byteLength']])); tx[i] = tex(q_ if q_.mode == 'RGBA' and q_.width < 400 else q_.convert('RGB').resize((1024, 1024), Image.LANCZOS))
             return tx[i]
         for me in j['meshes']:
             for pr in me['primitives']:
@@ -112,7 +112,7 @@ class Shot:
                 (vs if pas == 0 else va).render()
         def com(g):
             setu(g, 'LP', LPt); s.dt.use(4); setu(g, 'S', 4); setu(g, 'E', tuple(E.tolist())); k = L['key']; setu(g, 'K', cd(k[0])); setu(g, 'Kc', tuple((hexl(k[1]) * k[2]).tolist())); k = L['rim']; setu(g, 'Rm', cd(k[0])); setu(g, 'Rc', tuple((hexl(k[1]) * k[2]).tolist())); k = L['fill']; setu(g, 'F', cd(k[0])); setu(g, 'Fc', tuple((hexl(k[1]) * k[2]).tolist())); setu(g, 'Am', tuple(L['sky'])); setu(g, 'Ag', tuple(L['floor'])); setu(g, 'pul', pul)
-        body(0); s.fb.use(); s.fb.viewport = (0, 0, s.W, s.H); s.fb.clear(.05, .05, .055, 1, depth=1)
+        body(0); s.fb.use(); s.fb.viewport = (0, 0, s.W, s.H); s.fb.clear(.05, .05, .055, 1, depth=1); C.enable(moderngl.BLEND); C.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
         pn = h['plates'][int(ex[2])] if h['plates'] else None
         if pn and plate:
             if pn not in _pl: _pl[pn] = tex(Image.open(pn))
@@ -121,7 +121,7 @@ class Shot:
         for f, (J, M, pos) in zip(h['figs'], figs):
             if pos[3] > .5:
                 for (w, d, k) in ((.62, .46, .5), (.34, .24, .55)): s.b['b'].value = (float(pos[0]), float(pos[2]), w, d); s.b['k'].value = k * float(np.clip(1 - pos[1] * 1.6, .2, 1)); s.bv.render(moderngl.TRIANGLE_STRIP)
-        s.fb.depth_mask = True; C.disable(moderngl.BLEND); body(1); C.enable(moderngl.BLEND); s.fb.depth_mask = False; C.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
+        s.fb.depth_mask = True; body(1); C.enable(moderngl.BLEND); s.fb.depth_mask = False; C.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
         for q in s.pr:
             if q[4].get('alpha', 1) < 1: pass
         if any(q[4].get('alpha', 1) < 1 for q in s.pr): C.blend_func = moderngl.CONSTANT_ALPHA if hasattr(moderngl, 'CONSTANT_ALPHA') else moderngl.SRC_ALPHA, moderngl.ONE; body(2); C.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
