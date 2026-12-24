@@ -22,7 +22,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; vl = sc.view_layers[0]
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SPP; sc.cycles.use_denoising = False
 sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.render.resolution_percentage = 100
-sc.view_settings.view_transform = 'Raw' if 'Raw' in [i.identifier for i in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
+VT = sc.view_settings; VT.view_transform = 'Raw'
 sc.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'; sc.cycles.filter_width = 1.2
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
 BG = [n for n in world.node_tree.nodes if n.type == 'BACKGROUND'][0]; BG.inputs[0].default_value = (1, 1, 1, 1); BG.inputs[1].default_value = 1
@@ -88,7 +88,7 @@ def passes(tag, objs, albedo_mats, ao_spp):
     """three clean renders with one geometry: colour (emission), normal (emission), sky occlusion (white diffuse under a white dome)"""
     sc.cycles.samples = 16; sc.cycles.use_adaptive_sampling = False
     for o, m in zip(objs, albedo_mats): o.data.materials.clear(); o.data.materials.append(m)
-    render(f'{OUT}/{tag}_albedo.png')
+    VT.view_transform = 'Standard'; render(f'{OUT}/{tag}_albedo.png'); VT.view_transform = 'Raw'   # colour is stored as sRGB, data as is
     nm = normal_mat()
     for o in objs: o.data.materials.clear(); o.data.materials.append(nm)
     render(f'{OUT}/{tag}_normal.png')
