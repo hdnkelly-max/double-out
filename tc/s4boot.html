@@ -9,6 +9,8 @@
  if(window.TOPS_LAUNCH){if(!window.TOPS_LAUNCH.s4)return;on=true;}else try{var q=new URLSearchParams(location.search).get('s4');if(q==='1'||q==='0'){try{localStorage.setItem('tops_s4',q);}catch(e){}try{sessionStorage.setItem('tops_s4',q);}catch(e){}on=q==='1';}
  else{var l=null;try{l=localStorage.getItem('tops_s4');}catch(e){}if(l!==null)on=l==='1';else try{on=sessionStorage.getItem('tops_s4')==='1';}catch(e){}}}catch(e){}/* Q&D: a saved '0' (the in-game switch) is off; the session copy only stands in when storage holds nothing (blocked storage) */
  if(!on)return;d.classList.add('s4');window.TOPS_S4BOOT=1;
+ /* a phone that has never held a career opens on the Kauri Arms, like the title it leads to (branch look-title); only the picture depends on this */
+ try{var hs=false;for(var i=0;i<localStorage.length;i++)if(/^doubleout/.test(localStorage.key(i)||'')){hs=true;break;}if(!hs)d.classList.add('t-new');}catch(e){}
  /* while a screen is up but not yet in its Season 4 dress, the Season 4 loader stays over it (html.s4-wait); only if a dress never
     arrives (a script error) are the screens shown as they are, 6 s after the page has parsed, so the game is never stuck */
  function undressed(){var l=document.getElementById('login'),w=document.getElementById('s3Wel'),t=document.getElementById('title');
@@ -21,27 +23,31 @@
 /* screens that are still in the old look stay hidden until their Season 4 dress is on (or the safety release); the S4 loader covers the wait */
 html.s4.s4-wait #loading.gone{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 html.s4:not(.s4-undressed-ok) #login:not(.s4r),html.s4:not(.s4-undressed-ok) #s3Wel:not(.s4w),html.s4:not(.s4-undressed-ok) #title:not(.s4r){visibility:hidden!important}
-/* the first-open loader in the Season 4 system: the cream TOPS mark, a SEASON 4 tag, and a TV-bug strip with the real progress.
-   (The between-matches card, #loading.s4ld-on, is set 4's and is left alone.) */
-html.s4 #loading:not(.s4ld-on){background:#0a0b0e!important;justify-content:center!important;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 28px)!important}
-html.s4 #loading:not(.s4ld-on) .ld-bg{background:#0a0b0e url(s3/plates/mb/palace_walk.webp) 50% 38%/cover no-repeat!important;filter:brightness(.42) saturate(.9)!important;opacity:1!important}
-html.s4.mb0 #loading:not(.s4ld-on) .ld-bg{background:#0a0b0e url(s3/plates/palace_walk.webp) 50% 38%/cover no-repeat!important}
-html.s4 #loading:not(.s4ld-on)::before{background:linear-gradient(180deg,rgba(10,11,14,.55) 0%,rgba(10,11,14,.15) 30%,rgba(10,11,14,.55) 62%,#0a0b0e 88%)!important}
+/* the first-open loader (Season 5, branch look-title): the title's own picture, shade, mark and season line in the title's own places, so the loader turns into the title and nothing jumps.
+   The first frame needs no download: a 1 KB blur of the picture and the mark are inline. The real picture comes over it. (The between-matches card, #loading.s4ld-on, is set 4's.) */
+html.s4 #loading:not(.s4ld-on){background:#07080a!important;justify-content:space-between!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(env(safe-area-inset-bottom,0px) + 28px)!important}
+html.s4 #loading:not(.s4ld-on) .ld-bg{background:url(s4/look/title/palace_tall.webp) 50% 0/cover no-repeat,/*LQT*/url(data:image/webp;base64,UklGRnoBAABXRUJQVlA4IG4BAADQCACdASocAD0APt1iq08opaQiKBgMARAbiWQAsR9oixDoBp25USvGT7m2cN9uKvfJLj5jApsIvR3uCQkvcfxM19/h7Ct7g9cFn1soYfwAAP75EWyotxzgkqIfxtIdPy9k6ol2G4D+JxXrJ+yAChuAJW7gPOyP4ZwL9oFxKJyjzzliIcw35Eync0wEk9ycOZkFJ9Y/+HvHT8xrznxGJcwWmYVlIQDOcrtN51m89nvLW1bKbnfmulMSzHdldAchpeTzN//wBCAlbUXdO2FQp3JySWPXxPZFO/AuLzyf7bfw0AX1CyBkcsiUPMmMVqzHfqokA/50F8KzHbTdtqArpdDl7F5CxxVhKuQrh8PLt1bE+jhtjD1rMhR4QVHpZkQBn00/ONpB0sG5djTo4UuigLjQ+bXabvRD4YyGT2EPTSbJ+3gRRvbBvPIgNchKjTXACjdDpXYt78r/yKLyOdME7IpzaPD6vIiDdW0NI7QAAAA=)/*LQTE*/ 50% 0/cover no-repeat,#07080a!important;filter:brightness(calc(.24 + .76*var(--p,0)))!important;opacity:1!important}
+html.s4.t-new #loading:not(.s4ld-on) .ld-bg{background:url(s4/look/title/kauri_tall.webp) 50% 0/cover no-repeat,/*LKT*/url(data:image/webp;base64,UklGRlgBAABXRUJQVlA4IEwBAAAwCQCdASocAD0APt1ipU4opaMiMBQKARAbiUAWI+LQEM/7jwCKWP44ZclLvtOIwcw+QU/kq3WiEed78b6wY7ef9c2VWE0T+TdMdww2Gf6ZVFPAAP7udTFo+g/kU7OAbS0TiD0+JU9mx7q/qduiw7zdFHDf6BE+TCcT37ognP1TU8SwOs5+V3ivyPZExHH67PRVVbv55+fWg17cehP3u0yv/Soe39c1wCgQNuwXw0LJbthBYUgVUrP1dKMhX/nSSJFy6f8wNpZJlXg8gtlDo0X71EOL5J74aUU+kXNaX8sZPLWmcDJHRLagRK8UXQf5pO2j5iizt6YC5bKURFlZebH5Gk1UbQe6YL+Mn08cuNHZslqtPE8k0w5VswriXBje4HInCjsuSahfyGJmsmeNVYvr3JssHYV66yuo1h85K8og7GFd7719Egjbz0gAAA==)/*LKTE*/ 50% 0/cover no-repeat,#07080a!important}
+html.s4 #loading:not(.s4ld-on)::before{background:linear-gradient(180deg,rgba(7,8,10,.62) 0,rgba(7,8,10,.12) 19%,rgba(7,8,10,0) 34%,rgba(7,8,10,0) 52%,rgba(7,8,10,.72) 72%,rgba(7,8,10,.95) 88%,#07080a 100%)!important}
 html.s4 #loading:not(.s4ld-on) .ld-streak{display:none!important}
-html.s4 #loading:not(.s4ld-on) .ld-mid{flex:1;justify-content:center;gap:16px;margin-top:-6vh}
-html.s4 #loading:not(.s4ld-on) .ld-logo,html.s4 #loading:not(.s4ld-on) .ld-tag{display:none!important}
-html.s4 #loading:not(.s4ld-on) .ld-mid::before{content:"";display:block;width:min(64vw,250px);aspect-ratio:1.9;background:url(__S4LOGO__) center/contain no-repeat;filter:drop-shadow(0 10px 28px rgba(0,0,0,.7))}
-html.s4 #loading:not(.s4ld-on) .ld-mid::after{content:"Season 4";font:800 11px/1 Inter,system-ui,-apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:#e1262d;padding:7px 10px 6px;border-radius:5px}
-html.s4 #loading:not(.s4ld-on) .ld-next{border-radius:10px;clip-path:none;border:1px solid rgba(255,255,255,.1);border-left:3px solid #e1262d;background:rgba(20,22,27,.88)}
-html.s4 #loading:not(.s4ld-on) .ld-next small{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#e1262d}
-html.s4 #loading:not(.s4ld-on) .ld-next b{font:400 30px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif;font-style:normal;letter-spacing:.04em}
-html.s4 #loading:not(.s4ld-on) .ld-next span{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#a9acb3}
-/* the strip: a slim score-bug panel, slash tab LOADING, the game's own tip, the real %, the red fill along the bottom edge */
-html.s4 #loading:not(.s4ld-on) .ld-foot{position:relative;max-width:420px;gap:0;background:#16171a;border-radius:10px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05)}
-html.s4 #loading:not(.s4ld-on) .ld-row{align-items:center;height:44px;gap:10px;padding-right:12px}
-html.s4 #loading:not(.s4ld-on) .ld-row::before{content:"Loading";align-self:stretch;display:flex;align-items:center;padding:0 16px 0 12px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#e1262d;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
-html.s4 #loading:not(.s4ld-on) .ld-row small{flex:1;min-width:0;font:600 13px/1.2 Inter,system-ui,sans-serif!important;color:#d8dce0!important;letter-spacing:0!important}
-html.s4 #loading:not(.s4ld-on) .ld-row em{font:400 24px/1 'Bebas Neue','Barlow Condensed','Arial Narrow',sans-serif!important;font-style:normal!important;letter-spacing:.04em;color:#fff}
-html.s4 #loading:not(.s4ld-on) .ld-bar{height:3px;background:rgba(255,255,255,.08);clip-path:none}
-html.s4 #loading:not(.s4ld-on) .ld-bar b{background:#e1262d;box-shadow:none}
+html.s4 #loading:not(.s4ld-on) .ld-mid{flex:none;max-width:none;gap:8px}
+html.s4 #loading:not(.s4ld-on) .ld-logo{display:block!important;width:clamp(150px,44vw,196px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))}
+html.s4 #loading:not(.s4ld-on) .ld-mid::after{content:"Season 5 \2002The Great Hall";order:1;font:600 13px/1 Barlow,sans-serif;color:#F4F0E8;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+html.s4 #loading:not(.s4ld-on) .ld-next{order:2;margin-top:22vh;border:0;clip-path:none;background:none;text-shadow:0 2px 12px #000}
+html.s4 #loading:not(.s4ld-on) .ld-next small{font:600 13px/1 Barlow,sans-serif;letter-spacing:0;text-transform:none;color:#E8B84A}
+html.s4 #loading:not(.s4ld-on) .ld-next b{font:400 44px/1 'Bebas Neue',sans-serif;font-style:normal;letter-spacing:.01em}
+html.s4 #loading:not(.s4ld-on) .ld-next span{font:500 14px/1.3 Barlow,sans-serif;color:#F4F0E8}
+/* progress: what is loading, the real figure, and a steel wire that fills red */
+html.s4 #loading:not(.s4ld-on) .ld-foot{max-width:none;gap:10px;background:none;box-shadow:none;overflow:visible}
+html.s4 #loading:not(.s4ld-on) .ld-row{align-items:baseline;gap:12px}
+html.s4 #loading:not(.s4ld-on) .ld-row small{flex:1;min-width:0;font:500 14px/1.3 Barlow,sans-serif!important;color:#F4F0E8!important;letter-spacing:0!important}
+html.s4 #loading:not(.s4ld-on) .ld-row em{font:400 32px/1 'Bebas Neue',sans-serif!important;font-style:normal!important;letter-spacing:.01em;color:#F4F0E8}
+html.s4 #loading:not(.s4ld-on) .ld-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);clip-path:none}
+html.s4 #loading:not(.s4ld-on) .ld-bar b{background:#E2232A;box-shadow:none}
+@media (min-aspect-ratio:4/5){html.s4 #loading:not(.s4ld-on){align-items:flex-start!important;padding:clamp(20px,9vh,96px) clamp(28px,5vw,88px) clamp(20px,8vh,80px)!important}
+html.s4 #loading:not(.s4ld-on) .ld-bg{background:url(s4/look/title/palace_wide.webp) 100% 0/cover no-repeat,/*LQW*/url(data:image/webp;base64,UklGRroBAABXRUJQVlA4IK4BAADwCgCdASo4ACEAPt1cqU2opSQjLVmbaRAbiWgAwQ9BQ62Myg3nAkS1P2lSDThReCpYFJoJ8dq2VPbXaUHKJxs3kIn6jZ3/BgB+tMmkZwMvuIpAOQaYjgY//lxXY/NtCGAA/vpfBZX0sXubZjboKZ6P4YNf+EtWNMbIabGJMmXgGw1UPa9xVb4zH7EmVw+LOistbU/BqQlzZNo4YCbpAqeWpSKRo+X1iZGH6yWpxSEaztChfw72n4T8hbJUuweB/GjCu5h0729YOz6rLvjvfm1v+xd1mLXS3Q+ySaKOFPBrTR1gFg5i49r28NGfD++6M311Oaa1IE/J0RdoRBRBqDO442C4qav4+MOavhzF5WwVkXzjt0vNxEM+zUH/I76C8PeJFCl4sJh0y/3LbA+g6aUbccNKv9O3zxcypOxePFxYqIuKgDtYVTqnbWz6EYb4KoTClvELGrM8EvSeZ7NVo6OIs76IYmQj4rejeW/m/0zmIOBQYC4qcxb7cxhxQYcBMBuA07YwjEqToTPqhn7JYB3hRt4pl+08AQfcR0nSfTNH/DfEudRudKeFJGFQAAAA)/*LQWE*/ 100% 0/cover no-repeat,#07080a!important}
+html.s4.t-new #loading:not(.s4ld-on) .ld-bg{background:url(s4/look/title/kauri_wide.webp) 100% 0/cover no-repeat,/*LKW*/url(data:image/webp;base64,UklGRm4BAABXRUJQVlA4IGIBAAAQCgCdASo4ACEAPtFYo0yoJaMiMrbeYQAaCUAXNyqIpEOpDkf98xcUAv5GzBBu9A6vqdS/ScadyXlW0Y1uvZ/IK5mJ71U2FqCuwEkLvOft+fMmsyiINCvSAAD++FDTmAME0viF3wJDnsqrGkg0VVkVT5/tNWw2f9d6zq5anXNWu4127CPA7bgggdXObatDUsoDZ+bPcl3Aa4Op2lqsIs3YhFHg0tb7teaH4Yl1j8LvEBN3ziTmgHvc5Iwj58h02wdpFPdzAxUp0JAbjmmlneubP+Izw96fa16+7TimSAM4pGQlvgjky9GKj8CceofV3+S5niPq1FbuesmNu745THBwC8cjxwARpKpPxHCd5xHUFIy+HJwWC4Tuvru7OwqhVuqg4qnDbieUW6K7JUlJ47sCx/3ZQMJ4IbMHzxIzPUs+HZgSBgK8jqUM7LYkalKp0Uoxn7DWsdMBesLfpUMn8LyeAAA=)/*LKWE*/ 100% 0/cover no-repeat,#07080a!important}
+html.s4 #loading:not(.s4ld-on)::before{background:linear-gradient(90deg,rgba(7,8,10,.92) 0,rgba(7,8,10,.74) 24%,rgba(7,8,10,.22) 44%,rgba(7,8,10,0) 56%),linear-gradient(180deg,rgba(7,8,10,.35),rgba(7,8,10,0) 22%,rgba(7,8,10,0) 74%,rgba(7,8,10,.7))!important}
+html.s4 #loading:not(.s4ld-on) .ld-mid{align-items:flex-start;gap:14px;width:auto}html.s4 #loading:not(.s4ld-on) .ld-logo{width:clamp(130px,min(19vw,34vh),290px)}
+html.s4 #loading:not(.s4ld-on) .ld-foot{width:clamp(330px,33vw,460px)}html.s4 #loading:not(.s4ld-on) .ld-next{align-items:flex-start;margin-top:4vh;padding-left:0}}
 </style>

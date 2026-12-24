@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // NO SPEECH IN A MATCH (Producer 1 Dec, Hayden 9:55): in a live match speechSynthesis is never called (speak or cancel); every caller line is mapped to a recording.
 // node tests/no-speech-in-match.js [dir] -> NO-SPEECH PASS / FAIL.
 const {chromium,devices}=require('playwright');(async()=>{const dir=process.argv[2]||require('path').resolve(__dirname,'..');const fails=[],out={};

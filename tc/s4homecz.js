@@ -272,7 +272,7 @@
     let out = `<span class="s4sx-p${art ? ' art' : ''}" style="left:${P(px0)};top:${P(py0)};width:${P(pw)};height:${P(ph)}"></span>`;
     if (art) out += `<img class="s4sx-a" alt="" src="${esc(asset(art.file))}" style="left:${P(art.at[0])};top:${P(art.at[1])};width:${P(art.w)}">`;
     for (let i = 0; i < nx; i++) { const r = Math.floor(i / COLS), c = i % COLS, inRow = Math.min(COLS, nx - r * COLS), x = cx + (c - (inRow - 1) / 2) * pitch, b = base - r * rowH, nw = i >= now, t = ranked[i];
-      out += `<span class="s4sx-s${nw ? ' nw' : ''}" style="left:${P(x - sw / 2)};top:${P(b - sh)};width:${P(sw)};height:${P(sh)}">${t ? `<img alt="" src="${esc(asset('assets/cards/' + t.img + '.webp'))}">` : ''}</span>`; }
+      out += `<span class="s4sx-s${nw ? ' nw' : ''}" style="left:${P(x - sw / 2)};top:${P(b - sh)};width:${P(sw)};height:${P(sh)}">${t ? `<img alt="" src="${esc((window.TOPS_PROPS && TOPS_PROPS.url('trophies', t.img, 't')) || asset('assets/cards/' + t.img + '.webp'))}">` : ''}</span>`; }
     out += `<span class="s4sx-t" style="left:${P(px0)};top:${P(base + .014)}">${nx > now ? `${now} → ${nx} slots` : `${now} slots`}${art ? '' : ' · Look coming'}</span>`;
     return `<span class="s4sx-l" aria-hidden="true" data-cx="${cx.toFixed(4)}">${out}</span>`; }
   function redraw(st, id, prev) { if (!st) return; const old = st.querySelector('.s4sx-l'); let html = ''; try { html = layerFor(id, prev); } catch (e) {}

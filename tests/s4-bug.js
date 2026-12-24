@@ -22,6 +22,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
     await p.evaluate(t => { const c = career(); c.next = null; const n = nextOpponent(); const T = TIERS[t]; beginMatch({ mode: 'career', tier: t, p0: 'Hayden', oppKey: n.oppKey, oppName: t >= 6 ? 'Phil Hona' : t >= 3 ? 'Jonno Bell' : 'Big Mal', oppAvg: T.avg, legs: T.legs, start: 501 }); }, tier);
     const t0 = Date.now(); let st = ''; while (Date.now() - t0 < 90000) { st = await p.evaluate(() => { try { if (S.bull) { if (S.cur === 0 && !S.busy && S.bull.me == null) { S.busy = true; land(gauss() * 20, gauss() * 20); } return 'bull'; } if (S.cur === 0 && !S.busy && !S.bull) return 'my'; return 'wait'; } catch (e) { return 'err'; } }); if (st === 'my') break; await p.waitForTimeout(400); }
     if (st !== 'my') fail.push(`${qs} ${W}: never reached my turn (${st})`);
+    await p.evaluate(() => { document.querySelectorAll('#s4Intro').forEach(e => e.remove()); document.querySelectorAll('.callout.show').forEach(e => e.classList.remove('show')); });   /* the match card waits for a tap on a slow machine */
     await p.waitForTimeout(1200); return { ctx, p, pe };
   };
   // put the match into a state (my throw unless cur given) and redraw through the game's own updateUI/renderRoutes

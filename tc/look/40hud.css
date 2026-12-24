@@ -12,8 +12,8 @@ html.look.hv4{--hu-acc:#4CC98A;--hu-line:linear-gradient(90deg,#12A05C 0 50%,#F2
 html.look.hv5{--hu-acc:#9CCBEA;--hu-line:linear-gradient(90deg,#EAF4FB,#7DB6DE)}
 html.look.hv6{--hu-acc:#E8B84A;--hu-line:var(--hu-foil)}
 
-/* ================= header: laid over the board's dark surround, no bar ================= */
-html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,rgba(8,9,11,.92) 0,rgba(8,9,11,.86) calc(100% - 82px),rgba(8,9,11,.5) calc(100% - 44px),rgba(8,9,11,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 74px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 74px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
+/* ================= header: one slim solid bar; the board starts under it and its numbers are never covered ================= */
+html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,var(--hu-can) calc(100% - 14px),rgba(11,12,14,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 12px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
 html.look:not(#_) body.lk-match #hud .top .wm{display:none!important}
 html.look:not(#_) body.s4m #hud .top .s4m-ev{border:0;padding:0;margin:0;flex:1 1 auto;min-width:0}
 html.look:not(#_) body.s4m #hud .top .s4m-ev b{font:400 20px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-overflow:ellipsis}
@@ -29,6 +29,7 @@ html.look:not(#_) body.lk-match .lk-menu .ghost[aria-pressed]::after{font:600 14
 html.look:not(#_) body.lk-match .lk-menu #btnQuit{color:#FF7A78!important;font-weight:600}
 /* the bed you are on, at the right of the header: big word, small consequence */
 html.look:not(#_) .s4ck{left:auto;right:calc(100vw - var(--lk-bw,100vw) + 54px + var(--hu-ic,0px));top:var(--hu-top,0px)!important;transform:none;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;color:var(--hu-ink);letter-spacing:0;overflow:visible;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+html.look:not(#_) body:has(#tcWalk,#tcWalkOpp,.tc-wk-skip) .s4ck{display:none}
 html.look .s4ck b{font:400 20px/1 var(--hu-d);letter-spacing:.04em}
 html.look .s4ck i{display:none}
 html.look .s4ck small{font:600 13px/1.1 var(--hu-b);color:rgba(244,240,232,.82);text-transform:lowercase}html.look .s4ck small::first-letter{text-transform:uppercase}
@@ -52,7 +53,7 @@ html.look .pa.pt{background:none!important;border:0!important}
 html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:rgba(11,12,14,.996)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
 html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
 html.look #s4bug .hp:not(.many):has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
-html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}
+html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.bull .brow.on .bsc{font-size:46px}html.look #s4bug .hp-c.on{box-shadow:inset 0 3px 0 var(--hu-red);background:var(--hu-rai)}
 html.look:not(#_) #s4bug .hp .brow{position:relative;display:flex;align-items:stretch;height:auto;min-height:0;border:0;background:none;padding-left:max(14px,env(safe-area-inset-left,0px));box-sizing:border-box}
 html.look:not(#_) #s4bug .hp .brow.on{background:linear-gradient(90deg,var(--hu-rai),var(--hu-sur) 70%)}
 html.look:not(#_) #s4bug .hp .bmk{position:absolute;left:0;top:0;bottom:0;width:4px;display:block}
@@ -142,10 +143,12 @@ html.look #s4bug .hp-c u{position:absolute;left:8px;right:8px;bottom:1px;height:
 html.look:not(#_) body.s4m.lk-match .pa{z-index:31!important}
 html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.s4m #s4Ft .pk,html.look:not(#_) body.s4m.lk-match .pa-ringhint{position:fixed!important;left:0!important;right:auto!important;top:auto!important;bottom:var(--lk-pull,0px)!important;transform:none!important;width:max-content!important;max-width:100vw!important;height:calc(var(--hu-strip) - 1px)!important;min-height:0!important;box-sizing:border-box;margin:0;padding:0 40px 0 14px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,var(--hu-can) calc(100% - 34px),rgba(11,12,14,0))!important;box-shadow:none!important;color:var(--hu-ink)!important;font:600 14px/31px var(--hu-b)!important;letter-spacing:0!important;text-align:left!important;text-shadow:none!important;white-space:nowrap!important;text-transform:none!important;opacity:1!important}
 html.look:not(#_) body.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
+/* a strap is up: it says everything; 'Getting ready' under it read as loading */
+html.look:not(#_) body.s4m:is(.bustcue-on,:has(.s4py,.s4co,.s4max,.dcd-ban,#coCard:not([hidden]))) .pa.off.pt #paLabel#paLabel{display:none!important}
 /* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
 html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
-html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op))) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
-html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa:is(.pulling,.late,.ptim)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa.off.pt) #s4bug .bft:not(.ov)>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa:is(.pulling,.late,.ptim)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa.off.pt) #s4bug .bft:not(.ov)>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh):not(.bl)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
 html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
 html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
 html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
@@ -153,7 +156,7 @@ html.look:not(#_) body.s4m:has(#s4bug .bft.ov) .pa.off.pt #paLabel#paLabel{displ
 html.look:not(#_) body.s4m.lk-match .pa.late #paLabel#paLabel{color:#FF8A84!important}
 html.look:not(#_) body.s4m.lk-match .pa-verdict{display:none!important}   /* the strip says the same word for longer */
 html.look:not(#_) body.s4m.lk-match .pa-ringhint{z-index:3!important;width:100vw!important;background:var(--hu-can)!important;opacity:0!important}
-html.look:not(#_) body.s4m.lk-match.ring-hint:has(.pa.pulling:not(.inwin)) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:has(.pa:is(.pulling,.late,.ptim)) #s4Ft .pk{visibility:hidden!important}   /* one line at a time, and never over the other player's row */
+html.look:not(#_) body.s4m.lk-match.ring-hint:has(.pa.pulling:not(.inwin)) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:has(.pa:is(.pulling,.late,.off)) #s4Ft .pk{display:none!important}   /* one line at a time, and never over the other player's row */
 html.look:not(#_) body.s4m.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1!important}
 html.look #s4Ft .pk .ic,html.look #s4Ft .pk small{display:none!important}
 html.look #s4Ft .pk b{font:600 14px/31px var(--hu-b)!important}
@@ -169,7 +172,8 @@ html.look #s4pr{z-index:27!important}   /* the pressure vignette darkens the pic
 /* what he says between visits: the dock's last line, never over a face. It gives way to a finish and to a hint */
 html.look:not(#_) body.s4m #banter{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:var(--lk-pull,0px)!important;max-width:none!important;height:calc(var(--hu-strip) - 1px);box-sizing:border-box;padding:0 14px!important;align-items:center!important;gap:9px;border-radius:0!important;border:0!important;background:var(--hu-can)!important;font:500 14px/1 var(--hu-b)!important;color:var(--hu-ink)!important;z-index:31}
 html.look:not(#_) body.s4m #banter b{font:400 18px/1 var(--hu-d)!important;letter-spacing:.03em;color:var(--hu-acc)!important;padding-top:2px}
-html.look:not(#_) body.s4m:has(#banter.show) .pa.off.pt #paLabel#paLabel{display:none!important}
+/* on your own throw the pad's honest line ('Getting ready', 'Keep holding') beats a word from the other man; at any other time his word stands */
+html.look:not(#_) body.s4m:has(#banter.show):not(:has(#s4bug .brow.me.on)) .pa.off.pt #paLabel#paLabel{display:none!important}html.look:not(#_) body.s4m:not(.feel-hold):has(.pa.off.pt):has(#s4bug .brow.me.on) #banter{display:none!important}
 html.look:not(#_) body.s4m:has(#s4bug .bft:is(.pr,.hh:not(.op))) #banter{display:none!important}
 html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #banter{left:50%!important;right:auto!important;width:var(--hu-mid)!important;transform:translateX(-50%)!important;height:var(--lk-sb);flex-direction:column;justify-content:center;white-space:normal;text-align:center}
 
@@ -236,9 +240,9 @@ html.look .s4max .mx-pf{border-radius:0;left:var(--lk-px)!important;top:var(--lk
 html.look:not(#_) .s4max .m180{top:auto;bottom:calc(100% - var(--hu-sy));left:0;right:auto;width:var(--lk-bw,100vw);height:calc(var(--hu-sy)*.62);transform:none;opacity:1;overflow:visible;animation:m180Life 1.85s linear both}
 @keyframes m180Life{0%,100%{visibility:visible}}
 html.look:not(#_) .s4max .m180::after{display:none}html.look:not(#_) .s4max .m180>b,html.look:not(#_) .s4max .m180>small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html.look .m180 .m-sh{position:absolute;left:0;right:0;bottom:0;top:0;background:radial-gradient(ellipse 74% 64% at 50% 100%,rgba(6,7,9,.94) 0,rgba(6,7,9,.8) 46%,rgba(6,7,9,0) 100%);animation:m180Sh 1.85s linear both}
+html.look .m180 .m-sh{position:absolute;left:0;right:0;bottom:0;top:0;background:radial-gradient(ellipse 74% 64% at 50% 100%,rgba(6,7,9,.84) 0,rgba(6,7,9,.66) 46%,rgba(6,7,9,0) 100%);animation:m180Sh 1.85s linear both}
 @keyframes m180Sh{0%,6%{opacity:0}22%,83%{opacity:1}100%{opacity:0}}
-html.look .m180 .m-ty{position:absolute;left:50%;bottom:-3px;height:clamp(118px,calc(var(--hu-sy)*.41),300px);transform-origin:50% 100%;transform:translateX(-50%);animation:m180Ty 1.85s linear both;filter:drop-shadow(0 7px 9px rgba(0,0,0,.6))}
+html.look .m180 .m-ty{position:absolute;left:50%;bottom:clamp(14px,calc(var(--hu-sy)*.07),44px);height:clamp(112px,calc(var(--hu-sy)*.37),290px);transform-origin:50% 100%;transform:translateX(-50%);animation:m180Ty 1.85s linear both;filter:drop-shadow(0 7px 9px rgba(0,0,0,.6))}
 html.look .m180 .m-ty img{display:block;height:100%;width:auto;max-width:none}html.look .m180 .m-ty img.k{position:absolute;left:0;top:0;opacity:0;mix-blend-mode:screen}html.look .m180 .m-in{height:100%;isolation:isolate;-webkit-mask-size:100% 100%;mask-size:100% 100%}   /* the light passes are plain pictures on black (a tenth of the weight of see-through ones), cut out by the metal's own shape */
 html.look .m180 .m-ty .rim{position:absolute;inset:0;background:var(--hu-acc);-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0;animation:m180Rim 1.85s linear both}
 /* lands at 350: from above and too close, one hard stop, no bounce: it is heavy */
@@ -266,7 +270,7 @@ html.look:not(#_) .s4max .mx-bn{left:0;top:auto;bottom:calc(100% - var(--hu-sy))
 html.look:not(#_) .s4max .mx-bn b{font:400 74px/.9 var(--hu-d);font-style:normal;background:none;-webkit-text-fill-color:#fff;color:#fff}html.look:not(#_) .s4max .mx-bn small{font:400 28px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink)}
 /* the checkout: green line of darts, gold number */
 html.look .s4co .mx-nm::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-100%);animation:huShine .7s .2s ease-out both}@keyframes huShine{to{transform:translateX(100%)}}
-html.look .s4co .mx-fl{background:linear-gradient(0deg,rgba(63,191,127,.45),rgba(63,191,127,0) 60%)}html.look .s4co .mx-pf{box-shadow:inset 0 0 60px rgba(63,191,127,.35)}
+html.look .s4co :is(.mx-fl,.mx-pf){display:none!important}   /* no coloured wash over a face: the strap says it, the room's own lights do the rest */
 html.look:not(#_) .s4co .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));left:0;right:auto;width:var(--lk-bw,100vw);box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:18px;row-gap:9px;align-items:center;text-align:left;padding:12px 16px 6px;transform:none;background:var(--hu-can);animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}
 html.look:not(#_) .s4co .mx-nm b{grid-column:1;grid-row:1/5;font:400 116px/.86 var(--hu-d);letter-spacing:0;padding-top:.07em;background:var(--hu-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;filter:none}
 html.look:not(#_) .s4co .mx-nm .mx-tg{grid-column:2;grid-row:2;margin:0;font:400 30px/.95 var(--hu-d);letter-spacing:.03em;text-indent:0;color:var(--hu-ink);text-shadow:none}
@@ -311,8 +315,14 @@ html.look #dcdAtm{background:none!important;box-shadow:inset 0 0 70px rgba(232,1
 html.look:not(#_) .s4nine{right:0;top:auto;bottom:calc(100% - var(--hu-sy));border:0;border-radius:0;padding:7px 10px 7px 16px;background:var(--hu-can);box-shadow:none}html.look:not(#_) .s4nine b{font:400 19px/1 var(--hu-d);letter-spacing:.04em;text-shadow:none;color:var(--hu-gold)}html.look:not(#_) .s4nine span{border-radius:3px;font:400 24px/1 var(--hu-d);padding:4px 9px 1px;background:var(--hu-gold)}
 html.look:not(#_) .s4n9 .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));transform:none;border:0;box-shadow:none;background:var(--hu-can);padding:16px 16px 10px;text-align:left;animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}html.look:not(#_) .s4n9 .mx-nm b{font:400 58px/.95 var(--hu-d);text-shadow:none;-webkit-text-fill-color:var(--hu-gold)}html.look:not(#_) .s4n9 .mx-nm small{font:600 14px/1.2 var(--hu-b);letter-spacing:0;text-indent:0;text-shadow:none;color:var(--hu-ink)}
 /* the routes list, a sheet on the dock */
-html.look:not(#_) body.s4m #routes .rt-bar{display:none!important}
-html.look:not(#_) body.s4m.hud-rt #routes{top:auto!important;left:0!important;right:0!important;bottom:calc(var(--lk-sb,132px) + var(--lk-pull,0px))!important;z-index:35!important}
+html.look:not(#_) body.s4m:not(.hud-rt) #routes .rt-bar{display:none!important}
+html.look:not(#_) body.s4m.hud-rt #routes#routes{position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:calc(var(--lk-sb,132px) + var(--lk-pull,0px))!important;width:auto!important;margin:0;padding:0;border-radius:0;background:var(--hu-can);box-shadow:none;z-index:35!important}
+html.look:not(#_) body.s4m.hud-rt #routes.rail-on .rt-bar{display:flex!important;height:52px!important;min-height:52px}html.look:not(#_) body.s4m.hud-rt #routes .rt-rail{gap:1px;height:52px}
+html.look:not(#_) body.s4m.hud-rt #routes .rt{height:52px!important;min-height:52px;border:0;border-radius:0;background:var(--hu-rai);box-shadow:none;color:var(--hu-ink)}html.look:not(#_) body.s4m.hud-rt #routes .rt.on{background:#2A2E35;box-shadow:inset 0 -3px 0 var(--hu-red);color:var(--hu-ink)}
+html.look:not(#_) body.s4m.hud-rt #routes .rt .rc{font:400 20px/1 var(--hu-d)!important;letter-spacing:.03em;padding:2px 4px 0!important;background:none!important;box-shadow:none!important;color:inherit!important;text-decoration:none!important}html.look:not(#_) body.s4m.hud-rt #routes .rt .rc.d{color:var(--hu-grn)!important}html.look:not(#_) body.s4m.hud-rt #routes .rt .rc+.rc::before{display:none}
+/* a wide screen has the list instead of the row: it stands on the dock, over the strip */
+html.look:not(#_) body.s4m.hud-rt #routes:not(.rail-on) .rt-bar{display:none!important}html.look:not(#_) body.s4m.hud-rt #routes:not(.rail-on) .rt-list{display:flex!important;position:static!important;margin:0;padding:6px 0;border:0;border-radius:0;background:var(--hu-rai)}
+html.look:not(#_) body.s4m.lk-match:not(.lk-phone).hud-rt #routes#routes{left:50%!important;right:auto!important;width:320px!important;transform:translateX(-50%)}
 /* the caller's words over a camera cut */
 html.look:not(#_) #bsCut .vo{left:0;top:0;max-width:100%;border:0;border-radius:0;padding:9px 22px 8px 14px;gap:10px;background:linear-gradient(90deg,rgba(11,12,14,.92) 80%,rgba(11,12,14,0));box-shadow:none}
 html.look:not(#_) #bsCut .vo b{font:400 17px/1.1 var(--hu-d);letter-spacing:.04em;color:var(--hu-acc)}html.look:not(#_) #bsCut .vo span{font:500 15px/1.25 var(--hu-b);color:var(--hu-ink)}
@@ -391,3 +401,7 @@ html.look:not(#_) body.lk-match:not(.s4m) .sb{background:var(--hu-can)!important
 
 /* a tall phone with a notch: the figures stop growing at the width that keeps both faces clear of each other */
 @media (orientation:portrait) and (max-width:799px){html.look:not(#_) #s4Intro .vs:not(.many) .ph .cast,html.look:not(#_) #s4Intro .vs:not(.many) .pl.me .ph .cast{height:min(205%,194vw)}}
+
+/* 'So close' and the visit score share one place: the words go first */
+html.look:not(#_) body.bustcue-on #vscore#vscore{display:none!important}
+@media (max-width:420px){html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.sets .brow:not(.on) .blv{display:none}}
