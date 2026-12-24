@@ -6,7 +6,7 @@ layer,frame,who,H,S=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys
 CAMZ=1.0; DIST=2.7; CAMX=.36
 # every frame shares one camera position, so layers register: (width, top z, bottom z, centre x) in metres on the hero's plane
 FR={'tall':(1.12,2.24,-.19,.03),'wide':(3.45,2.06,.0,-.80),'hero':(1.20,1.95,-.05,-.06),'four':(2.6,1.98,-.05,.02)}
-def camera(fr,focus=DIST,f=.55):
+def camera(fr,focus=DIST,f=1.05):
     w,t,b,cx=FR[fr]; h=t-b; sc=bpy.context.scene; sc.render.resolution_y=H; sc.render.resolution_x=int(round(H*w/h/2)*2); return cam((CAMX,-DIST,CAMZ),36*DIST/h,(cx-CAMX)/h,((t+b)/2-CAMZ)/h,focus,f)
 sc=reset(S,100,H,transparent=layer in('hero','rim','group','grim')); world((.05,.07,.12),.12)
 def hidden(o): o.visible_camera=False; return o
@@ -39,6 +39,18 @@ def build_set():
     box('walk',(0,(STAGEY-6)/2-.4,.02),(2.04,STAGEY+5.2,.04),led_floor())
     for s in(-1,1):
         box('bar',(s*1.18,8.6,.27),(.07,18.6,.54),blk,bev=.01); box('rail',(s*1.18,8.6,.56),(.08,18.6,.04),steel,bev=.015); box('ledb',(s*1.138,8.6,.50),(.012,18.6,.018),led); box('ledf',(s*1.045,8.6,.045),(.030,18.6,.02),led)
+    rib=bpy.data.materials.new('ribbon'); rib.use_nodes=True; t_=rib.node_tree; t_.nodes.clear(); e_=t_.nodes.new('ShaderNodeEmission'); g_=t_.nodes.new('ShaderNodeNewGeometry'); w_=t_.nodes.new('ShaderNodeTexWave'); w_.bands_direction='Y'; w_.inputs['Scale'].default_value=.16; w_.wave_profile='SAW'; t_.links.new(g_.outputs['Position'],w_.inputs['Vector']); c_=t_.nodes.new('ShaderNodeValToRGB'); c_.color_ramp.elements[0].color=(.10,.001,.002,1); c_.color_ramp.elements[1].color=(.75,.012,.016,1); t_.links.new(w_.outputs[0],c_.inputs[0]); t_.links.new(c_.outputs[0],e_.inputs[0]); e_.inputs[1].default_value=.85; o_=t_.nodes.new('ShaderNodeOutputMaterial'); t_.links.new(e_.outputs[0],o_.inputs[0])
+    cw_=emat('ribt',(1,.93,.80),1.5); bf=bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../fonts/bebas.ttf'))
+    for s in(-1,1):
+        box('rb',(s*1.142,8.6,.28),(.006,18.6,.33),rib)
+        for k in range(9):
+            cu=bpy.data.curves.new('rt','FONT'); cu.body='TOPS' if k%2==0 else 'SEASON 5'; cu.font=bf; cu.size=.30; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.materials.append(cw_); q=link(bpy.data.objects.new('rt',cu)); q.location=(s*1.136,.6+k*2.1,.28); q.rotation_euler=(math.pi/2,0,-s*math.pi/2)
+    sk=[emat('spark',(1,.62,.22),14),emat('spark2',(1,.85,.55),24)]
+    for sx in(-5.2,-3.3,3.3,5.2):
+        for k in range(230):
+            a=random.gauss(0,.16); v=random.uniform(3.2,7.4); tt=random.random()**.8*1.05; x_=sx+math.sin(a)*v*tt; z_=1.3+math.cos(a)*v*tt-4.9*tt*tt*.8
+            if z_<1.25: continue
+            box('sp',(x_,STAGEY+.4+random.uniform(-.2,.2),z_),(.018,.018,.09*random.uniform(.5,1.8)),random.choice(sk),rot=(0,a+.9*tt*(1 if a>0 else -1),0))
     # stage: black deck with a red lit lip, gold fins, a big lit board in the middle, two side screens
     box('deck',(0,STAGEY+5,.6),(20,10,1.2),blk); box('lip',(0,STAGEY-.02,1.16),(20,.05,.07),ledr); box('lip2',(0,STAGEY-.02,.1),(20,.05,.03),ledg)
     for i in range(4): box('step',(0,STAGEY-.35*(i+1)+.2,.6-.12*i-.1),(2.4,.36,1.0-.24*i),blk)
@@ -49,12 +61,12 @@ def build_set():
     box('arch',(0,back-.05,4.6),(3.9,.3,6.6),mat('arch',(.03,.004,.006),.4)); 
     for s in(-1,1): box('al',(s*1.98,back-.25,4.6),(.09,.08,6.7),ledg)
     box('at',(0,back-.25,7.95),(4.05,.08,.09),ledg)
-    bw=mat('bw',(.72,.66,.52),.8); bk=mat('bk',(.012,.012,.012),.8); br=mat('brd',(.55,.012,.016),.7); bg=mat('bgn',(.01,.22,.07),.7); q=lathe('surr',[(.0001,0),(1.5,0),(1.5,.12)],mat('sur',(.02,.02,.022),.5),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.24,3.7)
+    bw=mat('bw',(.72,.66,.52),.8); bk=mat('bk',(.012,.012,.012),.8); br=mat('brd',(.55,.012,.016),.7); bg=mat('bgn',(.01,.22,.07),.7); q=lathe('surr',[(.0001,0),(1.02,0),(1.02,.10)],mat('sur',(.02,.02,.022),.5),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.24,3.7)
     for k in range(20):
         a0=2*math.pi*(k-.5)/20; a1=2*math.pi*(k+.5)/20
-        for r0,r1,m in((.08,.62,bk if k%2==0 else bw),(.62,.68,br if k%2==0 else bg),(.68,1.02,bk if k%2==0 else bw),(1.02,1.08,br if k%2==0 else bg)):
+        for r0,r1,m in((.05,.42,bk if k%2==0 else bw),(.42,.46,br if k%2==0 else bg),(.46,.70,bk if k%2==0 else bw),(.70,.74,br if k%2==0 else bg)):
             v=[(r*math.sin(a0+(a1-a0)*u/3),0,r*math.cos(a0+(a1-a0)*u/3)) for r in(r0,r1) for u in range(4)]; mesh('bs',v,[(u,u+1,u+5,u+4) for u in range(3)],m).location=(0,back-.40,3.7)
-    q=lathe('hal',[(1.62,0),(1.70,0)],emat('hal',(1,.97,.92),7),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.3,3.7)
+    q=lathe('hal',[(1.10,0),(1.15,0)],emat('hal',(1,.95,.86),9),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.3,3.7)
     for s in(-1,1):
         box('scr',(s*7.6,STAGEY+1.5,6.1),(5.2,.2,3.2),emat('scr',(.55,.02,.03),2.2)); box('scr2',(s*7.6,STAGEY+1.38,6.1),(3.4,.02,1.5),emat('scrg',(1,.72,.3),3.2)); box('scf',(s*7.6,STAGEY+1.6,6.1),(5.5,.2,3.5),blk)
     # truss with lamps
@@ -99,7 +111,7 @@ def build_set():
         if (x<0)==A: beam((x,STAGEY+2.6,10.4),(tx*9,4,8),.10,1.3,RD)
 def finish_set():
     lens=emat('lens',(1,.98,.95),26)
-    for x in(-7,-5.4,-3.8,-2.2,2.2,3.8,5.4,7): q=lathe('ln',[(.0001,0),(.17,0)],lens,16); q.location=(x,STAGEY-.7,9.0); q.rotation_euler=(math.pi/2,0,0)
+    for x in(-7,-5.4,-3.8,-2.2,2.2,3.8,5.4,7): q=lathe('ln',[(.0001,0),(.095,0)],lens,16); q.location=(x,STAGEY-.7,9.0); q.rotation_euler=(math.pi/2,0,0)
     haze(17.5,26,9,3.2,(1,.42,.24),.28); haze(12,20,7,2.4,(.9,.55,.5),.10); haze(30,34,24,12,(.25,.36,.7),.16)
     # stage light on everything
     area('back1',(-6,STAGEY-1,8.6),(-3,4,1),800,3,(1,.93,.85),spread=110); area('back2',(6,STAGEY-1,8.6),(3,4,1),800,3,(1,.93,.85),spread=110)
@@ -125,9 +137,9 @@ def crowd():
             for pb in arm.pose.bones: pb.rotation_quaternion=(1,0,0,0); pb.location=(0,0,0)
             bpy.context.view_layer.update(); aim(arm,'RightArm',a); aim(arm,'RightForeArm',b); aim(arm,'LeftArm',c); aim(arm,'LeftForeArm',d); fingers(arm,'Right',FIST); hp=wpos(arm,'RightHandMiddle1' if k<2 else 'LeftHandMiddle1'); fm=frozen(arm,me,f'{n}{k}'); hz=max(v.co.z for v in fm.vertices); hd=wpos(arm,'Head'); M_.append((fm,Vector(hp),Vector((hd.x,hd.y,hz-.12)),k))
         for o in [me,arm]: bpy.data.objects.remove(o)
-    row=0; y=.5
+    row=0; y=.15
     while y<STAGEY-2.5:
-        x=1.5+(row%2)*.28
+        x=1.46+(row%2)*.26
         while x<9.5:
             for s in(-1,1):
                 if y<2.2 and x>5: continue
@@ -136,8 +148,8 @@ def crowd():
                 if pk==0 and random.random()<.22: sign(Vector(o.location)+RZ@Vector((0,-.3*g,1.95*g)))
                 elif random.random()<(.42 if y>5 else .12):
                     p=Vector(o.location)+Matrix.Rotation(r,3,'Z')@(hp*g)+Vector((0,-.06,.09)); q=box('ph',p,(.085,.012,.045) if y<6 else (.075,.012,.05),ph)
-            x+=.58
-        y+=.8; row+=1
+            x+=.54
+        y+=.72; row+=1
 def hero_lights(k=1.0):
     # warm key from high camera left, soft fill low right, two hard rims off the stage: white left, red-gold right
     area('key',(-1.7,-2.5,2.75),(-.05,0,1.42),66*k,1.1,(1,.94,.86)); area('fill',(1.9,-2.6,.9),(0,0,1.2),13*k,1.6,(.62,.76,1))
