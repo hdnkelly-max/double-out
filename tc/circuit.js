@@ -25,6 +25,7 @@
   // The seven levels. avg = the static field average (today's TIERS). legs = best-of. need = threshold to move up.
   // Each event: id, n (name), where, kind ('ko' | 'groupko' | 'league'), size (draw), entry, travel, purse, pts, every (weeks)
   /* S5: turning up on a real tour pays about what it cost you to get there. Before, a first-round exit in Christchurch cost $415 and a player in a bad patch lived on recovery entries */
+  const CLUBPAY = { QF: .05, L16: .024, L32: .012 }, OPENPAY = { G: .024, L16: .042, QF: .062, SF: .085 };
   const SHOWUP = { L64: .008, L32: .016, L16: .024 };
   const LEVELS = [
     { id: 'pub', n: 'Pub', s: 'Thursday nights at the Kauri Arms', avg: 52, legs: 3, need: 75, minEv: 1, /* pace package (Hayden 15:10): 150 -> 75 */
@@ -39,19 +40,19 @@
     { id: 'club', n: 'Club', s: 'RSA club nights, interclub and the association Open', avg: 65, legs: 3, need: 150, minEv: 2,
       up: 'Reach 150 association points (your best 6 nights count) to be named in the rep squad',
       events: [
-        { id: 'club_night', n: 'RSA club night', where: 'Henderson RSA', kind: 'ko', size: 8, entry: 20, travel: 10, purse: 700, pts: 80, every: 1, field: -3 },
-        { id: 'interclub', n: 'Interclub · Auckland association', where: 'Rotating clubs', kind: 'ko', size: 16, entry: 15, travel: 20, purse: 1200, pts: 120, every: 2, field: 0 },
-        { id: 'assoc_open', n: 'Waitākere Open', where: 'Henderson RSA', kind: 'ko', size: 32, entry: 30, travel: 10, purse: 3000, pts: 260, every: 4, jump: true, field: 3 }
+        { id: 'club_night', n: 'RSA club night', where: 'Henderson RSA', kind: 'ko', size: 8, entry: 20, travel: 10, purse: 700, split: CLUBPAY, pts: 80, every: 1, field: -3 },
+        { id: 'interclub', n: 'Interclub · Auckland association', where: 'Rotating clubs', kind: 'ko', size: 16, entry: 15, travel: 20, purse: 1200, split: CLUBPAY, pts: 120, every: 2, field: 0 },
+        { id: 'assoc_open', n: 'Waitākere Open', where: 'Henderson RSA', kind: 'ko', size: 32, entry: 30, travel: 10, purse: 3000, split: CLUBPAY, pts: 260, every: 4, jump: true, field: 3 }
       ] },
     { id: 'opens', n: 'Regional Opens', s: 'NZDC-ranked weekend Opens around the North Island', avg: 75, legs: 5, need: 100, minEv: 2, /* pace package: 260 -> 150; S5: 100, because the Pro Tour is a rung you play now */
       up: 'Reach 100 NZ Opens points (your best 5 Opens count) for a DPNZ Tour place, or win the Auckland Open',
       events: [
-        { id: 'northland', n: 'Northland Open', where: 'Whangārei', kind: 'groupko', size: 32, entry: 30, travel: 90, purse: 2600, pts: 260, every: 3, field: -3, at: 0, one: true },
-        { id: 'waikato', n: 'Waikato Open', where: 'Hamilton', kind: 'groupko', size: 32, entry: 30, travel: 70, purse: 3200, pts: 340, every: 3, field: 0, at: 1, one: true },
-        { id: 'bop', n: 'Bay of Plenty Open', where: 'Tauranga', kind: 'groupko', size: 32, entry: 30, travel: 110, purse: 2600, pts: 260, every: 3, field: -3, at: 2, one: true },
-        { id: 'manawatu', n: 'Manawatū Open', where: 'Palmerston North', kind: 'groupko', size: 32, entry: 40, travel: 180, purse: 4000, pts: 420, every: 3, field: 3, at: 0, one: true },
-        { id: 'hb', n: 'Hawke’s Bay Open', where: 'Napier', kind: 'groupko', size: 32, entry: 30, travel: 160, purse: 3600, pts: 360, every: 3, field: 1, at: 1, one: true },
-        { id: 'akl_open', n: 'Auckland Open', where: 'Auckland', kind: 'groupko', size: 64, entry: 40, travel: 40, purse: 6000, pts: 420, every: 6, jump: true, field: 4, at: 2, one: true }
+        { id: 'northland', n: 'Northland Open', where: 'Whangārei', kind: 'groupko', size: 32, entry: 30, travel: 90, purse: 2600, split: OPENPAY, pts: 260, every: 3, field: -3, at: 0, one: true },
+        { id: 'waikato', n: 'Waikato Open', where: 'Hamilton', kind: 'groupko', size: 32, entry: 30, travel: 70, purse: 3200, split: OPENPAY, pts: 340, every: 3, field: 0, at: 1, one: true },
+        { id: 'bop', n: 'Bay of Plenty Open', where: 'Tauranga', kind: 'groupko', size: 32, entry: 30, travel: 110, purse: 2600, split: OPENPAY, pts: 260, every: 3, field: -3, at: 2, one: true },
+        { id: 'manawatu', n: 'Manawatū Open', where: 'Palmerston North', kind: 'groupko', size: 32, entry: 40, travel: 180, purse: 4000, split: OPENPAY, pts: 420, every: 3, field: 3, at: 0, one: true },
+        { id: 'hb', n: 'Hawke’s Bay Open', where: 'Napier', kind: 'groupko', size: 32, entry: 30, travel: 160, purse: 3600, split: OPENPAY, pts: 360, every: 3, field: 1, at: 1, one: true },
+        { id: 'akl_open', n: 'Auckland Open', where: 'Auckland', kind: 'groupko', size: 64, entry: 40, travel: 40, purse: 6000, split: OPENPAY, pts: 420, every: 6, jump: true, field: 4, at: 2, one: true }
       ] },
     { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. The top 10 on the Order of Merit go to the Trans-Tasman', avg: 85, legs: 5, need: 400, minEv: 2, oom: true,
       up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. One win there is a Tour Card. Or try Q-School once a year',
