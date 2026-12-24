@@ -5,7 +5,9 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const vis = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
   const mark = im => { if (!im || im.dataset.lk) return; im.dataset.lk = '1'; im.removeAttribute('style'); im.onerror = () => { im.onerror = null; im.src = LOGO2; }; im.src = LOGO; };
-  const SEASON = '<b>Season 5</b> The Great Hall';
+  /* the season is the launch's own answer (tc/launch.js), never written here: the wording turns over with the switch */
+  const SN = (() => { try { return (window.TOPS_LAUNCH && +TOPS_LAUNCH.season) || 4; } catch (e) { return 4; } })();
+  const SEASON = `<b>Season ${SN}</b> ${SN >= 5 ? 'The Great Hall' : 'From the Kauri to the Palace'}`;
   const who = () => { try { return (window.TOPS_TRME && TOPS_TRME()) || 'hayden'; } catch (e) { return 'hayden'; } };
   const has = () => { try { return !!career(); } catch (e) { return false; } };
   const shade = (host, z) => { if (!host.querySelector(':scope>.lkt-shade')) { const s = document.createElement('div'); s.className = 'lkt-shade'; host.insertBefore(s, host.firstChild); } };
@@ -14,6 +16,11 @@
     try { const n = career().next; if (n && n.oppName) return 'Next: ' + n.oppName; } catch (e) {} return 'Back to your career'; }
   function whoLine() { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return `${esc(v.level.n)}, week ${v.week}`; } catch (e) {} return ''; }
 
+  /* NOTHING MOVES UNDER A FINGER (25 Dec, firstdart: a tap on New career started The Run). The low block hangs from the bottom of the screen and the three tiles arrive up to 700 ms after the title
+     (v10.js makes them on its own tick), so the red button used to jump up a tile's height and the middle tile, The Run, landed where it had been. Their space is held from the first frame, and the footer keeps one height. */
+  function hold(t, low, foot) { if (!low) return; const mt = $id('mmTiles'); let h = low.querySelector('.lkt-hold');
+    if (mt && low.contains(mt)) { if (h) h.remove(); } else { if (!h) { h = document.createElement('div'); h.className = 'lkt-hold'; h.setAttribute('aria-hidden', 'true'); } if (h.parentNode !== low || h.nextSibling !== foot) low.insertBefore(h, foot); }
+    if (foot) foot.classList.toggle('two', [...foot.querySelectorAll('button')].filter(b => !b.hidden && b.id !== 'btnCalib' && getComputedStyle(b).display !== 'none').length > (innerWidth < 375 ? 3 : 4)); }
   function title() { const t = $id('title'); if (!t || t.hidden || !t.classList.contains('s4r')) return; shade(t); mark(t.querySelector('.hero .wm img'));
     const ws = t.querySelector('.wm-sub'); if (ws && !ws.dataset.lk) { ws.dataset.lk = '1'; ws.className = 'wm-sub lkt-season'; ws.innerHTML = SEASON; }
     const c = has(), nm = (() => { try { return save.name || ''; } catch (e) { return ''; } })(), low = t.querySelector('.s4r-low'), foot = t.querySelector('.s4r-foot'), nb = $id('btnNewCareer'), ct = $id('btnContinue');
@@ -25,6 +32,7 @@
       if (ct && c) { const f = ct.firstChild; if (f && f.nodeType === 3 && f.nodeValue !== 'Continue career') f.nodeValue = 'Continue career'; ct.querySelectorAll('small:not(.s4r-sub)').forEach(x => x.remove()); const sm = ct.querySelector('.s4r-sub'), l = nextLine(); if (sm && sm.textContent !== l) sm.textContent = l; }
       const ns = nb && nb.querySelector('.s4r-sub'); if (ns && !c && ns.textContent !== 'First match tonight at the Kauri Arms') ns.textContent = 'First match tonight at the Kauri Arms';
       [['mmMate', 'Online, 2 to 5'], ['mmRun', 'Three lives'], ['mmThrow', 'Board and drills']].forEach(([id, s]) => { const e = $id(id), sm = e && e.querySelector('small'); if (sm && sm.textContent !== s) sm.textContent = s; }); }
+    hold(t, low, foot);
     TOPS_STAGE.show(t, c ? { scene: 'palace', who: who(), name: nm || 'TOPS' } : { scene: 'kauri', who: null, name: 'TOPS' });
     if (!t.dataset.lkIn) { t.dataset.lkIn = '1'; t.classList.add('lkt-in'); setTimeout(() => t.classList.remove('lkt-in'), 1600); } }
 

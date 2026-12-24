@@ -47,6 +47,11 @@ html.look:not(#_) #title .s4r-tile small{position:relative;z-index:2;min-height:
 html.look:not(#_) #title .s4r-tile :is(.mm-ic,.mm-art,.s4r-fan){display:none!important}
 html.look:not(#_) #title .s4r-tile .mm-live{top:8px!important;right:8px!important;font:600 12px/1 var(--t-b)!important;letter-spacing:0!important;text-transform:none!important;color:var(--t-ink)!important}
 html.look:not(#_) #title .s4r-tile .mm-live i{background:#3FBF7F!important;box-shadow:none!important}
+/* the tiles' place, held until they arrive (61title.js hold) */
+.lkt-hold{flex:none;height:96px}
+html.look:not(#_) #title .s4r-tile:not(#zz),html.look:not(#_) #title #mmTiles{flex:none}
+html.look:not(#_) #title .s4r-foot{box-sizing:border-box!important;flex:none!important;height:78px!important;align-content:flex-start!important;overflow:visible!important}
+html.look:not(#_) #title .s4r-foot.two{height:122px!important}
 /* ---- footer ---- */
 html.look:not(#_) #title .s4r-foot{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:0 20px!important;min-height:44px;margin:-6px 0 0!important;padding:0!important;border:0!important}
 html.look:not(#_) #title .s4r-foot :is(.tl-link,#btnRestoreCareer):not(#zz){order:2!important;flex:none!important;min-height:44px!important;margin:0!important;padding:0 2px!important;border:0!important;background:none!important;font:500 14px/1 var(--t-b)!important;color:var(--t-ink)!important;text-decoration:none!important;letter-spacing:0!important;text-transform:none!important}
@@ -57,7 +62,7 @@ html.look:not(#_) #title #tlAuth::before{display:none!important}
 html.look:not(#_) #title #tlAuth a{min-height:44px;padding:0 0 0 4px!important;border:0!important;background:none!important;font:600 13px/1 var(--t-b)!important;color:var(--t-ink)!important;text-decoration:underline!important;text-underline-offset:3px}
 html.look:not(#_) #title #tlVer{display:none!important}
 @media (max-width:374px){html.look:not(#_) #title .s4r-foot{gap:0 14px!important}html.look:not(#_) #title .s4r-tile b{font-size:19px!important}}
-@media (max-height:700px) and (max-aspect-ratio:4/5){html.look:not(#_) #title .tl .hero .wm img{width:132px!important}html.look:not(#_) #title .s4r-low{gap:9px}.lkt-who b{font-size:38px}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:58px!important;font-size:26px!important}html.look:not(#_) #title .s4r-tile:not(#zz){height:76px!important}html.look:not(#_) #login .s4r-h{font-size:36px!important}html.look:not(#_) #login .lgn-wrap{gap:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}}
+@media (max-height:700px) and (max-aspect-ratio:4/5){html.look:not(#_) #title .tl .hero .wm img{width:132px!important}html.look:not(#_) #title .s4r-low{gap:9px}.lkt-who b{font-size:38px}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:58px!important;font-size:26px!important}html.look:not(#_) #title .s4r-tile:not(#zz),.lkt-hold{height:76px!important}html.look:not(#_) #login .s4r-h{font-size:36px!important}html.look:not(#_) #login .lgn-wrap{gap:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}}
 /* ---- sign-in ---- */
 html.look:not(#_) #login .lgn-wrap{position:absolute!important;inset:auto 16px calc(18px + env(safe-area-inset-bottom,0px)) 16px!important;z-index:3;display:flex!important;flex-direction:column!important;gap:14px!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;transform:none!important}
 html.look:not(#_) #login .lgn-wm{position:fixed!important;left:0!important;right:0!important;top:calc(14px + env(safe-area-inset-top,0px))!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;gap:8px;align-self:auto!important}
@@ -96,7 +101,7 @@ html.look:not(#_) #login .s4p-iab :is(p,ol,button){font-family:var(--t-b)!import
  html.look:not(#_) #title .tl .hero{top:calc(12px + env(safe-area-inset-top,0px))!important;flex-direction:row!important;align-items:center!important}html.look:not(#_) #title .tl .hero .wm img{width:104px!important}
  html.look:not(#_) #title .s4r-low{width:min(48vw,430px)!important;gap:8px;left:calc(20px + env(safe-area-inset-left,0px))!important}.lkt-who b{font-size:34px}
  html.look:not(#_) #title .tl .hero,html.look:not(#_) #login :is(.lgn-wm,.lgn-wrap){left:calc(20px + env(safe-area-inset-left,0px))!important}
- html.look:not(#_) #title .s4r-tile:not(#zz){height:66px!important}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:56px!important}
+ html.look:not(#_) #title .s4r-tile:not(#zz),.lkt-hold{height:66px!important}html.look:not(#_) #title .s4r-foot{height:44px!important}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:56px!important}
  html.look:not(#_) #title #tlAuth{display:none!important}
  html.look:not(#_) #login .lgn-wm img{width:104px!important}html.look:not(#_) #login .lgn-wrap{width:min(48vw,430px)!important;bottom:16px!important;gap:10px!important}html.look:not(#_) #login .s4r-h{font-size:34px!important}html.look:not(#_) #login .lgn-help{display:none!important}
 }
