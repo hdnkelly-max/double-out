@@ -72,7 +72,7 @@
     const f = facts(w), wh = when(w);
     return '<div class="trw-pl"><b>' + esc(title(w)) + '</b>' + (wh ? '<span class="when">' + esc(wh) + '</span>' : '') +
       (f.length ? '<div class="trw-g">' + f.map(x => '<div class="trw-t"><small>' + esc(x.label) + '</small><b>' + esc(x.value) + '</b></div>').join('') + '</div>' : '') +
-      (w.up ? '<p class="trw-n">Awarded for moving up a level.</p>' : !f.length ? '<p class="trw-n">The save did not keep the final for this win.</p>' : !w.opp && !w.score ? '<p class="trw-n">The final opponent and score were not kept for this win.</p>' : '') + '</div>';
+      (w.up ? '<p class="trw-n">Awarded for moving up a level.</p>' : '') + '</div>';
   }
   function sheetHtml(m) {
     const cap = 8;
