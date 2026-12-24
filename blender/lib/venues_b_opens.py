@@ -74,7 +74,7 @@ def build(fig=False, near=2600):
         for a, b in zip(P, P[1:]): seg(a, b, .05, m, z)
     L.obj('lines')
     # side walls with clerestory windows
-    nb = 7; ys = [Y0 + .4 + BAY * i for i in range(nb)]; sky = pic('dusk', dusk(), em=1.5); wf = worn('winframe', (.5, .47, .4), .5, bump=.1, edge=(.2, .12, .07), edgew=.006); gl = mat('pane', **{'Base Color': (.8, .85, .9), 'Roughness': .04, 'Transmission Weight': 1, 'IOR': 1.05})
+    nb = 7; ys = [Y0 + .4 + BAY * i for i in range(nb)]; sky = pic('dusk', dusk(), em=1.25); wf = worn('winframe', (.5, .47, .4), .5, bump=.1, edge=(.2, .12, .07), edgew=.006); gl = mat('pane', **{'Base Color': (.8, .85, .9), 'Roughness': .04, 'Transmission Weight': 1, 'IOR': 1.05})
     for s in (-1, 1):
         w = MB(); x = s * (HW + .1); z0, z1 = 3.0, 4.15; hatch = s > 0
         def wall(ya, yb, za, zb): w.box((x, (ya + yb) / 2, (za + zb) / 2), (.2, yb - ya, zb - za), cream, bev=.004)
@@ -125,7 +125,7 @@ def build(fig=False, near=2600):
         for s in (-1, 1):
             if y > -1 or i % 2 == (s > 0): on = False
             else: on = True
-            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 26, kelvin(3500), .16, 1.4, 'house') if on else None
+            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 44, kelvin(3500), .16, 1.4, 'house') if on else None
     # radiant heaters and wall clutter
     h = MB()
     for s, y in ((-1, -4.4), (1, -1.2), (-1, 2.0)): x = s * (HW - .28); h.box((x, y, 2.72), (.12, 1.3, .16), worn('heater', (.55, .55, .53), .35, .5), rot=(0, s * .6, 0), bev=.01); h.box((x - s * .062, y, 2.685), (.012, 1.2, .07), emit('element', (1, .16, .02), 7), rot=(0, s * .6, 0), bev=.003)
@@ -204,7 +204,12 @@ def build(fig=False, near=2600):
         for a_, b_ in zip(range(6), range(1, 7)):
             p = Vector((sx * (4.7 if (a_ + ph) % 2 else 1.0), ty[a_], EAVE - .14)); q = Vector((sx * (4.7 if (b_ + ph) % 2 else 1.0), ty[b_], EAVE - .14)); n = 13; pts = [p.lerp(q, t / 26) + Vector((0, 0, -.42 * (1 - (t / 13 - 1) ** 2))) for t in range(27)]; fs.tube(pts, .006, cab, 5)
             for t in range(1, 26, 3): c = pts[t]; fs.cyl(c, c + Vector((0, 0, -.05)), .014, cap, 8); fs.lathe([(0, 0), (.013, -.004), (.022, -.03), (.026, -.05), (.02, -.07), (0, -.078)], bulb, 12, Matrix.Translation(c + Vector((0, 0, -.05))))
-            for t in (4, 13, 22): c = pts[t] + Vector((0, 0, -.12)); lg(point(c, 5, kelvin(2500), .12), 'a')
+            for t in (4, 13, 22): c = pts[t] + Vector((0, 0, -.12)); lg(point(c, 7.5, kelvin(2600), .12), 'a')
+    for pts0 in ([(-3.9, 9.45, 3.75), (-1.3, 9.35, 4.75), (1.3, 9.35, 4.75), (3.9, 9.45, 3.75)][2:], [(3.9, 9.45, 3.5), (5.3, 8.3, 3.42), (5.3, 5.2, 3.42), (5.3, 2.2, 3.42)]):   # a second run round the stage corner and along the hatch wall, where the player's camera looks
+        for p, q in zip(map(Vector, pts0), map(Vector, pts0[1:])):
+            n = max(8, int((q - p).length / .13)); pts = [p.lerp(q, t / n) + Vector((0, 0, -.3 * (1 - (2 * t / n - 1) ** 2))) for t in range(n + 1)]; fs.tube(pts, .006, cab, 5)
+            for t in range(1, n, 3): c = pts[t]; fs.cyl(c, c + Vector((0, 0, -.05)), .014, cap, 8); fs.lathe([(0, 0), (.013, -.004), (.022, -.03), (.026, -.05), (.02, -.07), (0, -.078)], bulb, 12, Matrix.Translation(c + Vector((0, 0, -.05))))
+            lg(point(pts[n // 2] + Vector((-.15, -.1, -.15)), 5, kelvin(2500), .12), 'a')
     fs.obj('festoon')
     # jackets on chairs, a cable run under gaffer, crowd light for the big moments
     def jacket(nm, col):
@@ -223,10 +228,10 @@ def build(fig=False, near=2600):
 PC = 18      # pane camera heading, degrees from +x toward the stage
 _d = Vector((math.cos(math.radians(PC)), math.sin(math.radians(PC)), 0)); _P = Vector((BX[1], OCHE - .05, 0)); PZ = math.radians(PC) - math.pi / 2 - .45
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.35, -6.2, 1.25), rot=(math.pi / 2, 0, math.radians(10.5)), lens_v=74, shift=(0, -.05), focus=11, fstop=2.0), kb=420, haze=.014),
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.35, -5.0, 1.25), rot=(math.pi / 2, 0, math.radians(10.5)), lens_v=74, shift=(0, -.05), focus=11, fstop=2.0), kb=420, haze=.014),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-6.45, 6.0, 1.62), rot=(math.pi / 2, 0, math.radians(-90 + 12)), lens_v=74, shift=(0, -.12), focus=3.4, fstop=2.0), kb=420, haze=.014, hide=['wallL']),
     'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.45 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=33, focus=2.45, fstop=1.35), kb=420, clear=True, haze=.014, dark=(.5, .42, .2, .34, .35)),
-    'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=46), kb=160, haze=.012)}
+    'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=44), kb=160, exposure=1.25, haze=.012)}
 ENVROT = math.radians(PC - 90)
-META = dict(exposure=.75, haze_col=(.0015, .0014, .0013), black=.004, sat=1.08)
+META = dict(exposure=.9, haze_col=(.0010, .0011, .0013), black=(.0115, .0025, .0002), gain=(.95, 1, 1.12), sat=1.08)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rate=1.2)), haze=.02)

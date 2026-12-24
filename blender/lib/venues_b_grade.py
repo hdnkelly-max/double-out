@@ -11,7 +11,7 @@ def finish(V, key, shot, L, out, tag, final=False):
     o = {}
     for g in G:
         a = L[g].astype('f') * e; a = grade(a, d, haze=s.get('haze', .012), haze_col=np.array(M['haze_col']) if g == 'rest' else (0, 0, 0), haze_mix=s.get('haze_mix', .5), bloom=s.get('bloom', M.get('bloom', .05)), thr=1.6, vig=s.get('vig', .14), dark=s.get('dark')); o[g] = roll(satur(a, M.get('sat', 1))) * np.array(M.get('gain', (1, 1, 1)), 'f')
-    o['rest'] = np.maximum(o['rest'] - M.get('black', 0), 0); full = sum(o.values()); base = pil(full, .006)
+    o['rest'] = np.maximum(o['rest'] - np.array(M.get('black', 0), 'f'), 0); full = sum(o.values()); base = pil(full, .006)
     if final and 'fig' not in tag and 'white' not in tag: base = base.filter(ImageFilter.UnsharpMask(1.1, 45, 1))
     a = np.asarray(base).astype('f'); print(tag, 'p5', np.percentile(a.reshape(-1, 3), 5, axis=0), 'mean', a.mean().round(1), 'under 25%', (a.mean(2) < 64).mean().round(2), flush=True)
     if not final: base.save(f'{out}/{tag}.jpg', quality=92)
