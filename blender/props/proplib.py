@@ -170,13 +170,14 @@ def fit(obs, fill=(.95, .95), anchor=(.5, .5), scale=1.0):
         x0, y0, x1, y1 = bounds2d(obs); mx, my = (1 - fill[0]) / 2, (1 - fill[1]) / 2
         tx = .5 if anchor[0] == .5 else 0; cx = (x0 + x1) / 2 - .5; cy = (y0 + y1) / 2 - .5 if anchor[1] == .5 else y0 - my
         cam.data.shift_x += cx * W / big; cam.data.shift_y += cy * H / big
-def render(path, kb=60, sharp=.5):
+def render(path, kb=60, sharp=.5, thumb=0):
     sc = bpy.context.scene; f = f'{TMP}/r.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True)
     im = Image.open(f).convert('RGBA'); w, h = sc['fw'], sc['fh']
     if im.size != (w, h):
         a = np.asarray(im).astype(np.float32) / 255; a[..., :3] *= a[..., 3:]; ch = [Image.fromarray(a[..., i]).resize((w, h), Image.LANCZOS) for i in range(4)]; a = np.stack([np.asarray(c) for c in ch], -1); al = np.clip(a[..., 3:], 0, 1); a[..., :3] = np.where(al > .003, a[..., :3] / np.maximum(al, .003), 0); a[..., 3:] = al; im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
     if sharp: r, g, b, a = im.split(); im2 = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(.8, int(sharp * 100), 1)); im = Image.merge('RGBA', (*im2.split(), a))
     save_webp(im, path, kb)
+    if thumb: t = im.copy(); t.thumbnail((thumb, 9999), Image.LANCZOS); save_webp(t, path[:-5] + '_t.webp', thumb / 24)
     if os.environ.get('KEEP'): im.save(path[:-5] + '.png')
 def save_webp(im, path, kb):
     os.makedirs(os.path.dirname(path), exist_ok=True)

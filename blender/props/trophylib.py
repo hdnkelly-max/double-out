@@ -184,4 +184,4 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
     world((.030, .032, .038), (.018, .014, .011))
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure
-    fit(obs, (.94, .965), (.5, 0), scale); render(f'{OUT}/trophies/{name}.webp', 90)
+    fit(obs, (.94, .965), (.5, 0), scale); render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)

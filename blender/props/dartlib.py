@@ -1,11 +1,11 @@
 """Parametric dart: machined barrel (every grip is cut into the mesh), point, stem, printed flights. 1 unit = 1 cm, specs in mm. Axis +X, tip at -X."""
 from proplib import *
 MET = dict(  # name: (linear base, metallic, roughness, coat)
-  tung=((.60, .585, .56), 1, .24, 0), dark=((.20, .20, .205), 1, .30, 0), black=((.030, .031, .035), 1, .30, .55), onyx=((.018, .019, .022), 1, .36, .35), brass=((.80, .53, .18), 1, .24, 0), gold=((1.0, .73, .29), 1, .18, 0),
+  tung=((.60, .585, .56), 1, .24, 0), dark=((.20, .20, .205), 1, .30, 0), black=((.030, .031, .035), 1, .30, .55), onyx=((.018, .019, .022), 1, .36, .35), brass=((.89, .65, .30), 1, .23, 0), gold=((1.0, .73, .29), 1, .18, 0),
   copper=((.83, .42, .24), 1, .24, 0), bronze=((.42, .21, .07), 1, .32, .2), blue=((.030, .13, .50), 1, .24, .5), ice=((.33, .60, .82), 1, .20, .3), slate=((.10, .17, .22), 1, .28, .4), teal=((.02, .30, .32), 1, .24, .5),
   red=((.55, .012, .018), 1, .26, .6), purple=((.17, .035, .38), 1, .25, .5), orange=((.86, .20, .025), 1, .28, .5), cream=((.75, .66, .46), 0, .38, .3), white=((.80, .80, .78), 0, .35, .3), steel=((.68, .69, .70), 1, .16, 0), rough=((.30, .295, .285), 1, .5, 0),
   pblack=((.010, .010, .011), 0, .42, 0), pred=((.52, .010, .016), 0, .35, .3), pyellow=((.85, .62, .015), 0, .4, .2), pgreen=((.02, .42, .09), 0, .4, .2), porange=((.86, .20, .02), 0, .4, .2), pblue=((.02, .12, .55), 0, .4, .2), ppurple=((.20, .04, .45), 0, .4, .2), pwhite=((.8, .8, .78), 0, .4, .1), pteal=((.02, .42, .42), 0, .4, .2), vial=((.45, .80, .05), 0, .08, 1))
-FAT = 1.16      # slightly idealised: a touch thicker, with a shorter point and stem, so the barrel is the hero at tile size
+FAT = 1.0       # real diameters: tungsten slim (6.2 to 7 mm), brass fat
 def M4(n): return MET[n] if isinstance(n, str) else n
 
 DEEP = dict(tung='rough', brass='dbrass', gold='dgold', copper='dcopper', black='dblack', onyx='dblack', orange='dorange', teal='dteal', red='pblack', ice='blue', slate='dblack')
@@ -33,19 +33,22 @@ def cuts(g, X, A, R, L):
         for i in range(N):
             da = np.abs(A - ca[i]); da = np.minimum(da, 1 - da) * 2 * np.pi * R; rr = np.hypot(U - cx[i], da); D = np.maximum(D, np.clip(1 - (rr / (1.1 + .9 * rs.rand())) ** 2, 0, 1))
     D = np.where(inside, D, 0) * sstep(0, .25, U) * sstep(0, .25, hi - X); return D * d, D
-def profile(kind, t, R, L):
+def profile(kind, t, R, L, ns=('cone', 8)):
     X = t * L; r = np.full_like(t, 1.)
     if kind == 'torpedo': r = .84 + .16 * np.exp(-((t - .36) / .34) ** 2) - .05 * t
     elif kind == 'bomb': r = .82 + .18 * np.exp(-((t - .42) / .30) ** 2)
     elif kind == 'front': r = 1.0 - .20 * sstep(.3, 1, t)
     elif kind == 'bulge': r = .86 + .14 * np.exp(-((t - .30) / .22) ** 2) + .03 * np.exp(-((t - .85) / .1) ** 2)
     elif kind == 'hour': r = .9 + .10 * np.abs(2 * t - 1) ** 1.6
-    r = r * R; nose = 5.5 if kind != 'front' else 7.5; e0 = 1.7; k = sstep(-.35, 1, X / nose); k0 = sstep(-.35, 1, 0.); k = (k - k0) / (1 - k0); r = np.where(X < nose, e0 + (r - e0) * np.sqrt(np.clip(k, 0, 1)), r)
-    tail = 3.2; y = np.clip((L - X) / tail, 0, 1); r = np.where(L - X < tail, 2.7 + (r - 2.7) * np.sqrt(1 - (1 - y) ** 2), r); return r
+    # the nose tells one barrel from another: a long machined cone, a stepped cone, a bullet or a rounded shoulder
+    nk, nose = ns; r = r * R; e0 = 1.42; k = np.clip(X / nose, 0, 1)
+    f = {'cone': 1 - (1 - k) ** 1.35, 'long': k ** .92, 'step': np.where(k < .62, k / .62 * .74, np.where(k < .74, .74, .74 + (k - .74) / .26 * .26)), 'bullet': np.sqrt(1 - (1 - k) ** 2), 'round': (1 - (1 - k) ** 2.6)}[nk]
+    r = np.where(X < nose, e0 + (r - e0) * f, r)
+    tail = 3.2; y = np.clip((L - X) / tail, 0, 1); r = np.where(L - X < tail, 2.5 + (r - 2.5) * np.sqrt(1 - (1 - y) ** 2), r); return r
 
 def barrel(sp):
     L, R = sp['L'], sp['D'] / 2 * FAT; nt, na = (620, 220) if PREV else (int(L / .031), 600); t = np.linspace(0, 1, nt); a = np.arange(na) / na; T, A = np.meshgrid(t, a, indexing='ij'); X = T * L
-    r = np.repeat(profile(sp.get('shape', 'straight'), t, R, L)[:, None], na, 1); base = M4(sp['base']); C = np.ones((nt, na, 4)); C[..., :3] = base[0]; Q = np.ones((nt, na, 4)); Q[..., 0], Q[..., 1], Q[..., 2] = base[1], base[2], base[3]
+    r = np.repeat(profile(sp.get('shape', 'straight'), t, R, L, sp.get('nose', ('cone', 8)))[:, None], na, 1); base = M4(sp['base']); C = np.ones((nt, na, 4)); C[..., :3] = base[0]; Q = np.ones((nt, na, 4)); Q[..., 0], Q[..., 1], Q[..., 2] = base[1], base[2], base[3]
     def lay(k, m): m = M4(m); k = k[..., None]; C[..., :3] = C[..., :3] * (1 - k) + np.array(m[0]) * k; Q[..., :3] = Q[..., :3] * (1 - k) + np.array(m[1:4]) * k
     for lo, hi, m in sp.get('reg', []): lay(sstep(lo * L - .05, lo * L + .05, X) * (1 - sstep(hi * L - .05, hi * L + .05, X)), m)
     dep = np.zeros_like(X)
@@ -61,7 +64,7 @@ def barrel(sp):
             pw = int((hi - lo) * L * 40); circ = 2 * np.pi * R; ph = int(circ * 40); im = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(im); s = 10
             while True:
                 b = d.textbbox((0, 0), tx, font=font(f, s))
-                if b[2] - b[0] > pw * .94 or b[3] - b[1] > ph * .19: break
+                if b[2] - b[0] > pw * .94 or b[3] - b[1] > ph * .27: break
                 s += 2
             d.text((pw / 2, ph / 2), tx, font=font(f, s), fill=255, anchor='mm'); I = np.asarray(im.filter(ImageFilter.GaussianBlur(.7))).astype(float) / 255
             u = (X / L - lo) / (hi - lo) * pw; v = ((A + (ang[0] if ang else 0) + .5) % 1.) * ph; ok = (u >= 0) & (u < pw - 1); k = I[np.clip(v, 0, ph - 1).astype(int), np.clip(u, 0, pw - 1).astype(int)] * ok; lay(k, col); dep = np.maximum(dep, k * .03)
@@ -85,11 +88,11 @@ def barrel(sp):
     return out
 
 def point(sp):
-    L = sp['L'] / 20; k = sp.get('pt', {}); ln = k.get('len', 32) * .84 / 10; m = k.get('m', 'steel'); R = .125; prof = [(-L - ln, .004), (-L - ln + .06, .022), (-L - ln + .55, .062), (-L - ln + 1.25, R * .93)]
+    L = sp['L'] / 20; k = sp.get('pt', {}); ln = k.get('len', 32) * .84 / 10; m = k.get('m', 'steel'); R = .115; prof = [(-L - ln, .004), (-L - ln + .06, .022), (-L - ln + .55, .062), (-L - ln + 1.25, R * .93)]
     if k.get('swiss'):
         x = -L - .62
         for i in range(4): prof += [(x, R), (x + .03, R * .82), (x + .07, R * .82), (x + .10, R)]; x += .13
-    prof += [(-L - .06, R), (-L + .05, R)]; b = M4(m); M = mat('point', b[0], b[1], b[2] * .8, aniso=.3); bump(M, (1, .03, .03), 90, .12, .003); return [setm(lathe_x('pt', rounded(prof, .012, 3), 40), M)]
+    prof += [(-L - .06, R), (-L + .05, R)]; b = M4(m); M = mat('point', b[0], b[1], .32, aniso=.3); bump(M, (1, .03, .03), 90, .12, .003); return [setm(lathe_x('pt', rounded(prof, .012, 3), 40), M)]
 
 def stem(sp):
     s = sp['stem']; L = sp['L'] / 20; n = s.get('len', 31) / 10; ty = s.get('ty', 'nylon'); c = hexc(s['c']); x0 = L; x1 = L + n - 1.05; out = []
@@ -174,18 +177,19 @@ def flight_art(f, sh, mirror, turn=False):
     for i, l in enumerate(L): dl.text((cx, cy + (i - (len(L) - 1) / 2) * s * .98), l, font=F, fill=255, anchor='mm')
     if f.get('it', 1): lay = lay.transform(lay.size, Image.AFFINE, (1, .16, -.16 * cy, 0, 1, 0), Image.BICUBIC)
     if turn: lay = lay.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, -1, 2 * cy), Image.BICUBIC)
-    halo = lay.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(1.5)); im = Image.composite(Image.new('RGB', im.size, rgb8(f.get('hc', f['bg']))), im, halo) if f.get('halo', 1) else im
-    if mirror: lay = lay.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, 1, 0)); h2 = halo.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, 1, 0)); im = Image.composite(Image.new('RGB', im.size, rgb8(f.get('hc', f['bg']))), im, h2) if f.get('halo', 1) else im
+    halo = lay.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(1.5)); im = Image.composite(Image.new('RGB', im.size, rgb8(f.get('hc', f['bg']))), im, halo) if f.get('halo', 0) else im
+    if mirror: lay = lay.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, 1, 0)); h2 = halo.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, 1, 0)); im = Image.composite(Image.new('RGB', im.size, rgb8(f.get('hc', f['bg']))), im, h2) if f.get('halo', 0) else im
     im = Image.composite(Image.new('RGB', im.size, tc), im, lay); return im
 LOW = (2, 3)
 def flights(sp, xb):
     f = sp['fl']; sh = f.get('sh', 'std'); ys, xl, xr = outline(sh); nx = 46; s = np.linspace(0, 1, nx); XX = xl[:, None] + (xr - xl)[:, None] * s; YY = np.repeat(ys[:, None], nx, 1); uv = np.stack([XX / 48, YY / 19], -1); out = []; x0 = xb - .98
     ms = []
     for mir, fl_ in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        m = mat('fl%d' % mir, rough=f.get('ro', .42), coat=.10, coatr=.25, spec=.3); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
+        m = mat('fl%d' % mir, rough=f.get('ro', .30), coat=.30, coatr=.12, spec=.45); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
         if f.get('metal'): b.inputs['Metallic'].default_value = f['metal']
-        bump(m, (1, 1, 1), 1.6, .10, .05, 2); t = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .16; im = [n for n in N if n.type == 'TEX_IMAGE'][0]; lk.new(im.outputs[0], t.inputs[0]); o = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; lk.new(b.outputs[0], mx.inputs[1]); lk.new(t.outputs[0], mx.inputs[2]); lk.new(mx.outputs[0], o.inputs[0]); ms.append(m)
-    edge = mat('fle', tuple(min(1, c * 1.1 + .10) for c in hexc(f['bg'])), 0, .4)
+        bump(m, (1, 1, 1), 1.6, .10, .05, 2); t = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .22; im = [n for n in N if n.type == 'TEX_IMAGE'][0]; lk.new(im.outputs[0], t.inputs[0]); o = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; lk.new(b.outputs[0], mx.inputs[1]); lk.new(t.outputs[0], mx.inputs[2]); lk.new(mx.outputs[0], o.inputs[0]); ms.append(m)
+    edge = mat('fle', tuple(min(1, c * 1.1 + .34) for c in hexc(f['bg'])), 0, .4)
+    sx = np.linspace(x0 + .02, x0 + (xr[0] / 10) - .03, 30); sp_ = lathe_x('edge_sp', [(x_, .052 - .018 * i / 29) for i, x_ in enumerate(sx)], 20); setm(sp_, ms[0].copy()); [setattr(n_, 'image', img(Image.new('RGB', (8, 8), rgb8(f['bg'])))) for n_ in sp_.data.materials[0].node_tree.nodes if n_.type == 'TEX_IMAGE']; out.append(sp_)
     for k in range(4):
         a = k * np.pi / 2; u = np.array([0, np.cos(a), np.sin(a)]); n = np.array([0, -np.sin(a), np.cos(a)]); r = .035 + YY / 10; bend = .055 * np.sin(XX / 44 * 2.6 + k) * (YY / 17) ** 2 + .02 * (YY / 17) * math.cos(k * 2.1)
         C = np.stack([x0 + XX / 10, 0 * XX, 0 * XX], -1) + r[..., None] * u + bend[..., None] * n; th = .009
@@ -211,7 +215,7 @@ def frame(alpha, delta, roll):
     if u.z < 0: u = -u
     # local +Z towards the lens at roll 0
     z = v * math.cos(r) + u * math.sin(r); y = z.cross(x); return Matrix((x, y, z)).transposed().to_4x4(), x, v, u
-def studio(x, v, u, metal, print_, k=1.0, span=70):
+def studio(x, v, u, metal, print_, k=1.0, span=70, wings=()):
     """watch-campaign set: long gradient softboxes parallel to the dart with black between them, so each is one clean line down the barrel.
     The angle is where the card sits around the axis (0 lens, 90 above). The flights have their own softer lights (light linking), so strips never burn the print."""
     def card(phi, dist, w, p, c, edge=.35, off=0, ln=span, lf=.45): f = math.radians(phi); d = v * math.cos(f) + u * math.sin(f); return softbox(d * dist + x * off, x * off, ln, w, p * k, c, edge=edge, along=x, long_fade=lf)
@@ -222,8 +226,11 @@ def studio(x, v, u, metal, print_, k=1.0, span=70):
          card(-46, 40, 5, .7, (1, .88, .76), .8, 0)]           # low warm fill
     only(A, metal, 'metal')
     def spot(d, w, h, p, c): d = Vector(d); return softbox(d, x * 5, w, h, p, c, edge=.6)
-    B = [spot((-16, -30, 26), 34, 30, 6.0 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 26, 20, 1.3 * k, (1, .93, .86))]
+    B = [spot((-16, -30, 26), 34, 30, 6.0 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 30, 24, 2.4 * k, (1, .93, .86))]
+    for w in wings:
+        n = Vector(w).normalized(); vw = Vector((0, -1, 0)); n = n if n.dot(vw) > 0 else -n; d = (2 * n.dot(vw) * n - vw).normalized(); c = x * 7 + d * 34; t_ = (x + n.cross(x) * .9).normalized(); B.append(softbox(c, x * 7, 44, 3.4, 8.5 * k, (1, .985, .96), edge=.8, along=t_))
     only(B, print_, 'print')
     world((.055, .06, .07), (.010, .010, .012))
+def wing_dirs(M): return [M.to_3x3() @ Vector((0, 0, 1)), M.to_3x3() @ Vector((0, 1, 0))]
 def parts(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]
 def is_print(o): return o.name.startswith(('wing', 'edge'))
