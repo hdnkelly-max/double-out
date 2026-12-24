@@ -78,15 +78,17 @@ vec3 irr(vec3 n){return max(vec3(0.),uSH[0]*.886227+2.*.511664*(uSH[1]*n.y+uSH[2
 vec3 envS(vec3 d,float lod){vec2 u=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=texture2DLodEXT(uEnv,u,lod).rgb;c=c*c*(c*.3+.7);float l=lum(c);return c*(1.+2.5*l*l);}
 float dep(sampler2D s,vec2 u){vec4 v=texture2D(s,u);return dot(v,vec4(.9961089/16777216.*1.,.9961089/65536.,.9961089/256.,.9961089));}
 float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<24;i++){float f=float(i)+.5,q=sqrt(f/24.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/24.);}
+/* from above: the nearer the thing overhead, the darker; a head half a metre up barely dims the belt */
+float pct(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*q);k+=max(sat(1.-z/.022),sat(z*3.5/.62-.12));}return k/16.;}
 float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float nh=sat(dot(N,H)),nv=sat(dot(N,V))+1e-3,nl=sat(dot(N,L)),a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.;float vis=.5/mix(2.*nl*nv,nl+nv,a);return a2/(PI*d*d)*vis*nl;}
 vec3 perturb(vec3 N,vec2 m){vec3 q0=dFdx(vP),q1=dFdy(vP);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 a=cross(q1,N),b=cross(N,q0);vec3 t=a*s0.x+b*s1.x,bt=a*s0.y+b*s1.y;float dt=max(dot(t,t),dot(bt,bt));float s=dt==0.?0.:inversesqrt(dt);return normalize(t*(m.x*s)+bt*(m.y*s)+N);}
 void main(){
   vec4 tx=texture2D(uMap,vUv); vec3 s=tx.rgb; float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)),ch=(mx-mn)/max(mx,.02);
-  /* what this pixel is: a recoloured shirt carries alpha 250 (castgTint), otherwise by colour; the player's three materials say it outright */
+  /* what this pixel is: a recoloured shirt carries alpha 250 (castgTint), otherwise by colour; the player's own thresholds */
   float dyed=step(tx.a,.992), warm=step(s.b,s.g+.03)*step(s.g,s.r+.01);
   float skin=smoothstep(.20,.34,ch)*warm*smoothstep(.10,.24,mx)*(1.-dyed);
-  if(uKind>.5) skin=uKind<1.5?smoothstep(.12,.26,ch)*warm*smoothstep(.16,.34,mx):0.;
-  float hair=uKind>.5?(uKind<2.5&&uKind>1.5?1.:uKind<1.5?(1.-skin):0.):(1.-skin)*smoothstep(.35,.75,vHd.x)*(1.-dyed), cloth=sat(1.-skin-hair);
+  if(uKind>.5) skin=smoothstep(.12,.26,ch)*warm*smoothstep(.50,.68,mx);   /* the player: pale skin against brown hair, and his three materials do not follow the parts (half the quiff is in the skin one) */
+  float hair=(1.-skin)*smoothstep(.35,.75,vHd.x)*(1.-dyed), cloth=sat(1.-skin-hair);
   vec3 alb=toLin(s)*uCol; float aL=lum(alb);
   vec3 N=normalize(vN); vec3 nm=texture2D(uNrm,vUv).xyz*2.-1.; N=perturb(N,nm.xy*uNS);
   vec3 Ng=normalize(vN),V=normalize(-vP); if(dot(Ng,V)<0.){N=-N;Ng=-Ng;}
@@ -96,41 +98,41 @@ void main(){
   float mot=vn(vB*46.)*.6+vn(vB*140.)*.4, fine=vn(vB*900.);
   alb*=mix(1.,.90+.13*knit*kf+.16*vn(vB*34.),cloth);
   float dk=cloth*(1.-smoothstep(.02,.10,aL)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
-  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5&&uKind<1.5) alb*=1.-.45*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
+  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5) alb*=1.-.45*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
   float rm=uHasRM>.5?texture2D(uRgh,vUv).g:.72;
-  float rough=mix(mix(.86,.56,hair),clamp(mix(.50,rm,uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
+  float rough=mix(mix(.86,.56,hair),clamp(mix(.54,rm,uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
   if(uHasRM>.5) rough=mix(rough,.16,smoothstep(.34,.16,rm)*vHd.x);     /* wet eyes and lips are in the roughness picture */
   float nv=max(dot(N,V),.06), fr=pow(1.-nv,5.);
   /* the figure's own shadow, and the soft occlusion from above */
   float a=ign(gl_FragCoord.xy)*.35, sh=1., ao=1., thin=0.;
-  if(uShOn>.5){ sh=pcf(uShK,vSK.xyz,.0105,.005,a); thin=exp(-max(vSK.z-dep(uShK,vSK.xy),0.)*5./.011); ao=pcf(uShT,vST.xyz,.052,.02,a+1.7); }
-  float cav=vHd.z*(1.-hair*.5), aoA=mix(.30,1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); alb*=mix(1.,mix(.55,1.12,st)*mix(.62,1.05,sat(.55+.6*N.y-cav)),hair*.8);}
+  if(uShOn>.5){ sh=pcf(uShK,vSK.xyz,.0105,.005,a); thin=exp(-max(vSK.z-dep(uShK,vSK.xy),0.)*5./.011); ao=pct(uShT,vST.xyz,.062,a+1.7); }
+  float cav=vHd.z*(1.-hair*.5), aoA=mix(mix(.30,.62,skin),1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); alb*=mix(1.,mix(.86,1.30,st)*mix(.82,1.18,sat(.55+.6*N.y-cav)),hair*.8);}
   vec3 aoC=pow(vec3(aoA),mix(vec3(1.),vec3(.78,1.05,1.14),skin));
   vec3 L=uKeyD; float nl=dot(N,L), ng=dot(Ng,L);
   /* skin: light wraps past the terminator, most in red; the shadow edge warms the same way */
   float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.14,.09,.07),vec3(.34,.17,.12),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
   float sx=sat((ng+.2)/1.2), sr=mix(.18,.34,cv); kd+=skin*sh*vec3(.07,.012,.0)*smoothstep(0.,sr,sx)*smoothstep(sr*2.,sr,sx);
-  vec3 thr=skin*vec3(1.,.22,.10)*thin*sat(.35-ng)*(.25+cv);
+  vec3 thr=skin*vec3(1.,.22,.10)*thin*smoothstep(.02,-.4,ng)*(.25+cv);
   vec3 shC=mix(vec3(sh),pow(vec3(sh),vec3(.86,1.,1.05)),skin);
   float fl=sat((dot(N,uFilD)+.4)/1.4), rl=sat(dot(N,uRimD)*.9+.1), edge=pow(1.-max(nv,.12),2.2);
-  vec3 E=irr(N)*uEnvG;
-  vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.8) + uFilC*fl*aoA + (uRimC*rl+uRm2C*sat(dot(N,uRm2D)*.9+.1))*(.22+.78*edge)*mix(1.,ao,.5)*.8;
-  dif*=mix(vec3(1.),mix(vec3(1.10,.985,.90),vec3(1.),sat(kd.g*sh*1.6)),skin);   /* shadow skin keeps its blood: light bounced off skin, not grey */
+  vec3 E=irr(N)*uEnvG*mix(1.15,2.5,skin);
+  vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.45) + uFilC*fl*aoA + (uRimC*rl+uRm2C*sat(dot(N,uRm2D)*.9+.1))*(.22+.78*edge)*mix(1.,ao,.5)*.8;
+  dif*=mix(vec3(1.),mix(vec3(1.05,.99,.94),vec3(1.),sat(kd.g*sh*1.6)),skin);   /* shadow skin keeps its blood: light bounced off skin, not grey */
   vec3 col=alb*dif;
   /* reflections */
-  float f0=mix(mix(.026,.045,hair),.034,skin); vec3 Rf=reflect(-V,N); float lod=clamp(1.+rough*7.,0.,7.5);
+  float f0=mix(mix(.026,.036,hair),.034,skin); vec3 Rf=reflect(-V,N); float lod=clamp(1.+rough*7.,0.,7.5);
   vec3 er=envS(Rf,lod)*uEnvG; float fE=f0+(max(1.-rough,f0)-f0)*fr; col+=er*fE*mix(1.,aoA,.8)*mix(.75,1.2,skin);
-  col+=uKeyC*PI*.42*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
+  col+=uKeyC*PI*.32*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
   col+=uRimC*PI*.05*ggx(N,V,normalize(uRimD+vec3(0.,0.,.0)),max(rough,.38))*mix(.6,1.,skin);
   /* hair: a soft band across the strands */
-  vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*1.6+.010)*(pow(sat(1.-th*th),70.)*1.1+pow(sat(1.-th*th),12.)*.25)*sat(nl+.35);
+  vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*1.25+.004)*(pow(sat(1.-th*th),60.)*.55+pow(sat(1.-th*th),10.)*.22)*sat(nl+.35);
   /* cloth: the fibre fuzz that lifts a dark shirt off the background */
   col+=cloth*pow(1.-nv,2.6)*(E*(1./PI)*aoA+uKeyC*sat(nl+.3)*shC*.35+uRimC*rl*.4)*mix(alb,vec3(aL*.5+.030),.7)*1.15;
   /* the room's own light bleeding round the outline */
   if(uWrap>.001){vec2 q=(gl_FragCoord.xy-uBgR.xy)/uBgR.zw; vec3 b=texture2DLodEXT(uBg,uBgA.zw+(q-.5)*uBgA.xy,5.).rgb; b=b*b; col+=b*pow(1.-nv,2.5)*uWrap*mix(1.,.6,cloth);}
   /* eyes: the upper lid's shadow on the ball, a wet surface, one crisp soft-box and a faint return from the fill side */
   if(uEyeA.w>0.){vec3 rt=normalize(cross(vec3(0.,1.,0.),uEyeX)); float sd=sign(-L.x); for(int i=0;i<2;i++){vec4 e=i==0?uEyeA:uEyeB; vec3 d=vB-e.xyz; vec2 c=vec2(dot(d,rt),d.y)/e.w; float fz=1.-smoothstep(.8,1.4,abs(dot(d,uEyeX))/e.w*.5), in_=(1.-smoothstep(.85,1.05,length(c*vec2(.55,.95))))*fz*(1.-skin);
-      if(in_>.001){col*=mix(1.,mix(1.05,.42,smoothstep(.05,.95,c.y+.12)),in_); float aa=fwidth(c.x)+.03; vec2 b=abs(c-vec2(-sd*.30,.26))-vec2(.13,.17); float bx=length(max(b,0.))-.06; float hl=(1.-smoothstep(-aa,aa,bx)); vec2 b2=c-vec2(sd*.42,-.36); hl+=.16*(1.-smoothstep(.10,.30,length(b2))); col+=in_*hl*uKeyC*.34*(sh*.5+.5);} } }
+      if(in_>.001){col*=mix(1.,mix(1.05,.42,smoothstep(.05,.95,c.y+.12)),in_); float aa=fwidth(c.x)+.03; vec2 b=abs(c-vec2(-sd*.30,.26))-vec2(.13,.17); float bx=length(max(b,0.))-.06; float hl=(1.-smoothstep(-aa,aa,bx)); vec2 b2=c-vec2(sd*.42,-.36); hl+=.16*(1.-smoothstep(.10,.30,length(b2))); col+=in_*hl*uKeyC*.55*(sh*.5+.5);} } }
   col*=uExp; col=mix(col,uHaze.rgb,uHaze.a);
   /* grade: a touch of contrast about middle grey, then roll the brightest channel into the shoulder and let only the very top bleach */
   col=pow(max(col,vec3(0.))/.18,vec3(1.06))*.18; float pk=max(col.r,max(col.g,col.b)); float kn=mix(.62,.40,skin),tp=mix(1.,.70,skin); if(pk>kn){float d=tp-kn,np=tp-d*d/(pk+d-kn); col*=np/pk; col=mix(col,vec3(np),(1.-1./(.12*(pk-np)+1.))*(1.-skin*.6));}   /* lit skin tops out near 215 sRGB */
@@ -212,7 +214,7 @@ void main(){
   const RIM0 = v3(0, 0, 0); /* a camera half adapts to a warm room: pull a light's colour toward white, keep its brightness */
   function wb(c, k) { /* key and fill: a camera set about half way to neutral, so lit skin keeps one hue from the pub to the Palace */ const l0 = .2126 * c.x + .7152 * c.y + .0722 * c.z || 1; c.set(Math.pow(c.x, k), Math.pow(c.y, k), Math.pow(c.z, k)); return c.multiplyScalar(l0 / (.2126 * c.x + .7152 * c.y + .0722 * c.z || 1)); }
   let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) { const q = E.uSH.value[i].copy(v.sh[i]), l = .2126 * q.x + .7152 * q.y + .0722 * q.z; q.set(q.x + (l - q.x) * .42, q.y + (l - q.y) * .42, q.z + (l - q.z) * .42); } E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
-    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD || d === E.uFilD ? .32 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .60 : d === E.uFilD ? .8 : .85)); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
+    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD || d === E.uFilD ? .32 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .60 : d === E.uFilD ? .8 : 1.25)); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
     E.uExp.value = typeof D.exposure === 'number' && v.own ? 1 : D.exposure || 1;
     if (D.white > .05) { /* the room team's white polo: this shirt under these lights has to land on the same value */ const n = v3(E.uKeyD.value.x * .35, .1, 1).normalize(), S = E.uSH.value, e = Math.max(0, .886227 * S[0].y + 2 * .511664 * (S[1].y * n.y + S[2].y * n.z + S[3].y * n.x)) * E.uEnvG.value / Math.PI * .8, V = .8 * (e + E.uKeyC.value.y * Math.max(0, n.dot(E.uKeyD.value)) + E.uFilC.value.y * .55), w = Math.pow(D.white, 2.2); E.uExp.value = Math.max(.55, Math.min(1.8, w / Math.max(.05, V))); } const hz = Math.max(0, Math.min(.35, D.haze || 0)), m = v.sh[0]; { const h = D.hazeC; h ? E.uHaze.value.set(h[0], h[1], h[2], hz * .6) : E.uHaze.value.set(m.x * .3, m.y * .3, m.z * .3, hz); } RIM0.copy(E.uRimC.value); if (LUTU) LUTU.value = v.lut || (v.lut = lutOf(D.grade)); used = v; }
 
@@ -252,7 +254,7 @@ void main(){vec2 q=vQ-.5,u=uA.zw+q*uA.xy; if(uP.z>.5){vec2 o=uP.xy; float d=text
     fragmentShader: `precision highp float; varying vec4 vK,vT; varying vec2 vF; uniform sampler2D uShK,uShT; uniform vec4 uC,uF1,uF2; float ft(vec4 f){vec2 d=vF-f.xy,x=vec2(sin(f.z),cos(f.z)); vec2 e=vec2(dot(d,vec2(x.y,-x.x))/.075,dot(d,x)/.155); return exp(-dot(e,e)*1.25)*f.w;} float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float dep(sampler2D s,vec2 u){return dot(texture2D(s,u),vec4(.9961089/16777216.,.9961089/65536.,.9961089/256.,.9961089));}
 float occ(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 0.;float k=0.;for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a;k+=step(dep(s,c.xy+vec2(cos(t),sin(t))*q),c.z-.004);}return k/16.;}
-void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.045,a)*.42, t=occ(uShT,vT.xyz,.10,a)*.42, c=max(ft(uF1),ft(uF2))*.78; float f=1.-smoothstep(.35,1.35,length(vF)); gl_FragColor=vec4(uC.rgb,(1.-(1.-k)*(1.-t)*(1.-c))*uC.a*f);}` })); flo.renderOrder = -9e3; flo.frustumCulled = false; flo.visible = false; flo.name = 'lkFloor'; CX.scene.add(flo); CX.keep(flo.geometry); CX.keep(flo.material);
+void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.04,a)*.55, t=occ(uShT,vT.xyz,.11,a)*.5, c=max(ft(uF1),ft(uF2))*.78; float f=1.-smoothstep(.35,1.35,length(vF)); gl_FragColor=vec4(uC.rgb,(1.-(1.-k)*(1.-t)*(1.-c))*uC.a*f);}` })); flo.renderOrder = -9e3; flo.frustumCulled = false; flo.visible = false; flo.name = 'lkFloor'; CX.scene.add(flo); CX.keep(flo.geometry); CX.keep(flo.material);
 
   const _sz = new T.Vector2(), _vp = new T.Vector4();
   function plate(t, asp, hid, zoom, ax, ay, blur, dim) { const im = t.image, pa = im.width / im.height, va = asp / (1 - hid), sx = pa > va ? va / pa : 1, sy = pa > va ? 1 : pa / va, z = 1.05 * zoom, now = RM ? 0 : performance.now() / 1000;

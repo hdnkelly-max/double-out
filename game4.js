@@ -3065,7 +3065,7 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
     const d=cam.far*.9,h=2*d*Math.tan(T.MathUtils.degToRad(cam.fov)/2),w=h*cam.aspect,ph=Math.max(h,w*16/9),pw=ph*9/16;s3Back.matrix.makeScale(pw,ph,1).setPosition(0,0,-d);s3Back.matrixWorld.multiplyMatrices(cam.matrixWorld,s3Back.matrix);};}
   s3Back.visible=true;}
  /* the room hides only once the level's plate is in, so a slow network shows today's room rather than a hole */
- function s3RoomTick(){if(!window.TOPS_S3FLAG||!s3Back)return;const k=S3P[Math.max(0,Math.min(6,s3Tier|0))];const has=!!(S3TEX[k+'_walk']||S3TEX[k+'_oche']||(window.TOPS_LIT&&TOPS_LIT.has(s3Tier)));s3Back.visible=has;venue.visible=!has;if(sideLed)sideLed.visible=!has;}
+ function s3RoomTick(){if(!window.TOPS_S3FLAG||!s3Back)return;const k=S3P[Math.max(0,Math.min(6,s3Tier|0))];const has=!!(S3TEX[k+'_walk']||S3TEX[k+'_oche']||window.TOPS_LIT/* S5 look: never the old 3D room, not even while a picture loads */);s3Back.visible=has;venue.visible=!has;if(sideLed)sideLed.visible=!has;}
  window.TOPS_S3PLATES={tex:S3TEX,tier:()=>s3Tier,back:()=>s3Back};
  // v1.08: the side camera looks toward +x. Dress that side so each venue reads from the profile view.
  let sideLed=null;
