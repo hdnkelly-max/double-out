@@ -365,7 +365,9 @@
   function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; if (HELD && HELD === b) { HELD = null; ev.preventDefault(); return; } HELD = null; const a = b.dataset.hh; LOG('s4hh_' + a, {});
     if (b.classList.contains('s4hh-mk') && !b.dataset.go) { ev.preventDefault(); ev.stopPropagation(); const h = b.closest('.s4hh'); if (h) h.classList.remove('lbl'); b.classList.add('tap'); b.dataset.go = '1';
-      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); setTimeout(() => { b.click(); delete b.dataset.go; }, still ? 0 : 150); return; }
+      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); setTimeout(() => { delete b.dataset.go;
+        /* the home may have been drawn again in these 150 ms (the portrait refresh does it every 2.5 s while figures load): the pressed button is gone then and its click went nowhere. The same spot on the new drawing takes it. */
+        const t = b.isConnected ? b : document.querySelector(`#rbApp:not([hidden]) .s4hh-mk[data-hh="${a}"]`); if (!t || t.disabled) return; t.dataset.go = '1'; t.click(); delete t.dataset.go; }, still ? 0 : 150); return; }
     try {
       if (a === 'book') book(b);
       else if (a === 'play' || a === 'next') { b.disabled = true; setTimeout(() => { try { if (a === 'play') TOPS_S3.play(); else window.playNext(); } catch (e) { b.disabled = false; } }, 0); }
