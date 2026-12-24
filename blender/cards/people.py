@@ -76,6 +76,16 @@ def upscale(img):
     p = p.filter(ImageFilter.UnsharpMask(radius=2.2 if w <= 512 else 1.8, percent=85 if w <= 512 else 60, threshold=1)); b = np.asarray(p).astype(np.float32) / 255.; H, W = b.shape[:2]; o = np.ones((H, W, 4), np.float32); o[:, :, :3] = b
     n = bpy.data.images.new(img.name + '_x2', W, H, alpha=False); n.colorspace_settings.name = 'sRGB'; n.pixels.foreach_set(o.ravel()); n.update(); n.pack(); return n
 
+def heal(o):
+    """the exports have split seams and a few folded triangles; both open up as black cracks once the surface is subdivided. Weld the seams, relax the folds"""
+    import bmesh
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); H = max(v.co.length for v in bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1.2e-4 * H)
+    for _ in range(3):
+        bm.normal_update(); bad = {v for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].normal.dot(e.link_faces[1].normal) < -.15 for v in e.verts}
+        if not bad: break
+        bmesh.ops.smooth_vert(bm, verts=list(bad), factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=6); bm.to_mesh(me); bm.free(); q = me.attributes.get('custom_normal'); q and me.attributes.remove(q); me.update()
+
 class Fig:
     """Fig('tdave', x, y, yaw, shirt='#...', outfit=dict(kind=..., ...), pants=, hair=(tint, amount), eyes='open|closed|wink', main=True)"""
     def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12):
@@ -84,6 +94,7 @@ class Fig:
             if o.name.startswith('Icosphere'): new.remove(o); bpy.data.objects.remove(o)
         F.arm_ = next(o for o in new if o.type == 'ARMATURE'); F.meshes = [o for o in new if o.type == 'MESH']; F.arm_.animation_data_clear()
         for pb in F.arm_.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.matrix_basis = Matrix(); pb.custom_shape = None
+        for o in F.meshes: heal(o)
         F.B = {b.name.split(':')[-1]: b for b in F.arm_.pose.bones}; up()
         R = []
         for o in F.meshes:
