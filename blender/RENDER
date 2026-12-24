@@ -1,1 +1,3 @@
-# none
+diorama.py palace keys .5 48 fig
+diorama.py pub keys .5 48 fig
+diorama.py pub extras 1 64 bench
