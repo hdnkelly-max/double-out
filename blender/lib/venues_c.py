@@ -586,13 +586,8 @@ def render(name, samples=24, clampi=6., grp='full', scale=1., tlimit=0):
     vl = sc.view_layers[0]; vl.use_pass_position = True
     s = sc.render.image_settings; s.media_type = 'MULTI_LAYER_IMAGE'; s.file_format = 'OPEN_EXR_MULTILAYER'; s.color_depth = '32'
     p = os.path.join(TMP, name + '.exr'); sc.render.filepath = p; cam = sc.camera; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); o = cam.matrix_world.translation.copy()
-    # visible glints only (ray cast to each)
-    G = []; inv = cam.matrix_world.inverted()
-    for g in POST['glints']:
-        q = V(g[0]); d = q - o; L = d.length
-        if cam.data.type != 'PANO' and (inv @ q).z > -.1: continue
-        hit = sc.ray_cast(dg, o, d.normalized(), distance=max(.01, L - .06))
-        if not hit[0]: G.append(g)
+    # every light point in front of the lens; the post pass drops the hidden ones by depth (ray casting thousands of them took minutes)
+    inv = cam.matrix_world.inverted(); G = [g for g in POST['glints'] if cam.data.type == 'PANO' or (inv @ V(g[0])).z < -.1]
     t = time.time(); bpy.ops.render.render(write_still=True); print('RENDER', name, sc.render.resolution_x, sc.render.resolution_y, samples, round(time.time() - t), 's', flush=True)
     ch = {}
     for pt in OpenEXR.File(p).parts:
@@ -600,5 +595,5 @@ def render(name, samples=24, clampi=6., grp='full', scale=1., tlimit=0):
     rgb = ch['Combined'][..., :3] if 'Combined' in ch else np.stack([ch['Combined.' + a] for a in 'RGB'], -1)
     pos = np.stack([ch['Position.' + a] for a in 'XYZ'], -1) if 'Position.X' in ch else ch['Position'][..., :3]
     dep = np.linalg.norm(pos - np.array(o), axis=-1); dep[np.abs(pos).sum(-1) == 0] = 300
-    cd = cam.data; meta = dict(name=name, w=sc.render.resolution_x, h=sc.render.resolution_y, cam=[list(r) for r in cam.matrix_world], pano=cd.type == 'PANO', lens=cd.lens, sensor=24., shift=cd.shift_y, fstop=cd.dof.aperture_fstop if cd.dof.use_dof else 0, focus=cd.dof.focus_distance, beams=POST['beams'], glints=G, glow=POST['glow'], floor=POST.get('floor', 0), grp=grp, walk=POST.get('walk'), lights=POST.get('lights'))
+    cd = cam.data; meta = dict(name=name, w=sc.render.resolution_x, h=sc.render.resolution_y, cam=[list(r) for r in cam.matrix_world], pano=cd.type == 'PANO', lens=cd.lens, sensor=24., shift=cd.shift_y, fstop=cd.dof.aperture_fstop if cd.dof.use_dof else 0, focus=cd.dof.focus_distance, beams=POST['beams'], glints=G, glow=POST['glow'], floor=POST.get('floor', 0), grp=grp, allg=1, walk=POST.get('walk'), lights=POST.get('lights'))
     np.savez_compressed(os.path.join(OUT, name + '.npz'), rgb=np.clip(rgb, 0, 6e4).astype(np.float16), a=(ch['Combined'][..., 3] if 'Combined' in ch else ch['Combined.A']).astype(np.float16), dep=np.minimum(dep, 6e4).astype(np.float16), z=pos[..., 2].astype(np.float16)); json.dump(meta, open(os.path.join(OUT, name + '.meta.json'), 'w')); os.remove(p); sc.render.resolution_x, sc.render.resolution_y = fw, fh; return meta

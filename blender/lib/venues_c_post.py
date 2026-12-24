@@ -45,7 +45,8 @@ def disc(r, blades=9, rot=.3):
     n = int(math.ceil(r)) + 2; y, x = np.mgrid[-n:n + 1, -n:n + 1].astype(np.float32); R = np.hypot(x, y); a = np.arctan2(y, x) + rot; k = math.pi / blades; e = r * (math.cos(k) / np.cos((a % (2 * k)) - k) * .35 + .65)
     f = np.clip(e - R + .5, 0, 1); return f * (.78 + .3 * np.clip(R / max(r, 1), 0, 1) ** 4)
 
-def glints(m, W, H, k, g='full'):
+def glints(m, W, H, k, g='full', T=None):
+    far = None if T is None else cv2.dilate(np.nan_to_num(T, nan=300., posinf=300.), np.ones((3, 3), np.uint8))      # nearest opening around the point
     acc = np.zeros((H, W, 3), np.float32); M = np.array(m['cam'], np.float64); inv = np.linalg.inv(M); f = m['lens']
     for e_ in m['glints']:
         P, col, S, r = e_[:4]; S = S * gw(e_, g)
@@ -57,6 +58,10 @@ def glints(m, W, H, k, g='full'):
             if z < .1: continue
             ps = m['sensor'] / H; x = c[0] / z * f / ps + W / 2; y = H / 2 - (c[1] / z * f - m['shift'] * m['sensor']) / ps; px = r / z * f / ps; coc = 0
             if m['fstop']: fm = f / 1000; F = m['focus']; coc = abs(z - F) / z * fm * fm / (m['fstop'] * (F - fm)) * 1000 / ps / 2
+        if far is not None:
+            xi, yi = int(x), int(y)
+            if not (0 <= xi < W and 0 <= yi < H) and (coc < 2 or xi < -coc or yi < -coc or xi > W + coc or yi > H + coc): continue
+            if far[min(max(yi, 0), H - 1), min(max(xi, 0), W - 1)] < dist - .22 - .004 * dist: continue
         R = max(px, coc, .7); e = S * k * (1.0 if coc > 2 else 1.6) * min(1., (px * 3.2 + 4 * H / 1920.) / R) if coc > 2 else S * k * 2.2
         ker = disc(R) if R > 1.6 else np.exp(-(np.hypot(*np.mgrid[-3:4, -3:4]) / max(R, .9)) ** 2); n = ker.shape[0] // 2; xi, yi = int(round(x)), int(round(y))
         x0, x1, y0, y1 = max(0, xi - n), min(W, xi + n + 1), max(0, yi - n), min(H, yi + n + 1)
@@ -99,7 +104,7 @@ def group(dirn, name, g, ev=0., hz=.02, bk=1., gk=1., bl=.10, refl=.8, sat=1., w
     if refl:
         zf = cv2.resize(z['z'], (w, h), interpolation=cv2.INTER_NEAREST); k = (np.abs(zf - m['floor']) < .02).astype(np.float32) * (d[..., 2] < -.001); P = o + d * t[..., None]; r = d * np.array([1, 1, -1], np.float32)
         b = beams(m, P, r, np.full_like(t, 60.), bk, g); fr = .05 + .95 * (1 - np.clip(-d[..., 2], 0, 1)) ** 5; b = cv2.GaussianBlur(b, (0, 0), sigmaX=h / 300, sigmaY=h / 60) * (k * fr)[..., None]; im = im + up(b) * refl
-    im = im + glints(m, W, H, gk, g); im = grade(im * 2 ** ev, sat, wb); im = bloom(im, bl)
+    im = im + glints(m, W, H, gk, g, T if m.get('allg') else None); im = grade(im * 2 ** ev, sat, wb); im = bloom(im, bl)
     y, x = np.mgrid[-1:1:H * 1j, -1:1:W * 1j].astype(np.float32); im = im * (1 - vig * np.clip((x * x + y * y) / 2, 0, 1) ** 1.2)[..., None]
     if dark: y, x = np.mgrid[0:1:H * 1j, 0:1:W * 1j].astype(np.float32); im = im * (1 - dark[4] * np.exp(-(((x - dark[0]) / dark[2]) ** 2 + ((y - dark[1]) / dark[3]) ** 2)))[..., None]
     return im.astype(np.float32), m, z
