@@ -972,7 +972,7 @@
   // play a Mixamo clip on the player figure, retargeting track names to the bones it actually has
   function clipOn(v, me, name, once) {
     try {
-      const r = v.playClip && v.playClip(me, name, { fade: .2, once }); if (!r) return null;
+      const r = v.playClip && v.playClip(me, name, { fade: .2, once }); if (!r) return null; if (r.tm) { WK.act = r; return r; }   // S5 look motion: already solved for this figure
       let hip = null; me.traverse(o => { if (!hip && o.isBone && /Hips$/.test(o.name)) hip = o.name; });
       const want = hip ? hip.slice(0, -4) : '', have = (me.userData.ck || '') + '_';
       const inPlace = name === 'walk';
