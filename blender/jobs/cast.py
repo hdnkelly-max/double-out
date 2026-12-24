@@ -37,7 +37,9 @@ KIT = dict(tshazza=('#c9486f', '#17171b', '#f4f0e8', 'sides', 'RED DRAGON'), tda
            tcody=('#5c6130', '#17181a', '#e7dfb8', 'diag', 'HARROWS'), tkane=('#3b6187', '#eef0f2', '#14264a', 'hoops', 'UNICORN'), trangi=('#8e2c67', '#1a1520', '#f0b8d8', 'split', 'LOOSE SCREW DARTS'),
            tfallon=('#3f77c4', '#f4f0e8', '#12244a', 'sides', 'UNICORN'), tmaree=('#2c6b48', '#f1e6cf', '#c89b3c', 'yoke', 'HOKEY POKEY HOT TUBS'))
 HEROPOSE = dict(tlee='hip', tbigmal='hip', tshazza='hip', tpita='hip', tfallon='hip', tkayden='show', tjonny='show', tcody='show', tdave='show', tblair='hip', tmatt='show', tjosh='show', tgaz='hip', tmaree='hip', tdavid='show')
-HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312, tbigmal=.295)   # lowest height of the shirt (fraction of the figure), default below
+HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312)
+import json
+HEMC = json.load(open(os.path.join(REPO, 'blender/data/cast_hem.json')))   # lowest height of the shirt (fraction of the figure), default below
 # pupils in the front ortho plate (960 px, camera centre .80 H, width .42 H): measured by eye, 24 Dec
 EYES = dict(hayden=(378, 452, 588, 452), taroha=(342, 358, 513, 358), tbenrobb=(382, 405, 580, 403), tbigmal=(378, 352, 592, 350), tblair=(383, 446, 575, 448), tcody=(388, 412, 583, 410), tdave=(378, 412, 580, 412),
             tdavid=(362, 455, 592, 437), tfallon=(385, 368, 577, 367), tgaz=(370, 328, 595, 328), tgene=(375, 435, 580, 428), tgraham=(390, 317, 580, 317), thaupai=(387, 373, 583, 373), thone=(380, 402, 590, 402),
@@ -129,7 +131,7 @@ def load(key):
                 if hit: F.eyes.append((o, fi, loc.copy())); break
     F.badge = []      # left chest badge: top left, top right, bottom left (as seen from the front), followed through the pose like the eyes
     if key in PLAYERS:
-        hem = HEM.get(key, .345); s_ = .44 * F.W; zc = hem + (F.neck - hem) * .70; x0_ = .28 * F.W
+        hem = HEM[key] if key in HEM else HEMC[key][0] + HEMC[key][1] + HEMC[key][3]; s_ = .44 * F.W; zc = hem + (F.neck - hem) * .70; x0_ = .28 * F.W
         for X_, Z_ in ((x0_, zc + s_ / 2), (x0_ + s_, zc + s_ / 2), (x0_, zc - s_ / 2)):
             for o in F.meshes:
                 Mi = o.matrix_world.inverted(); hit, loc, nor, fi = o.ray_cast(Mi @ Vector((cx * F.S + X_ * H * F.S, -5, (z0 + Z_ * H) * F.S)), (Mi.to_3x3() @ Vector((0, 1, 0))).normalized(), depsgraph=dg)
@@ -184,13 +186,12 @@ def build(nt, img, nimg, key, F):
     # masks
     warm = M('MULTIPLY', ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), .56)), .085, .05), 1.)    # hue around .06
     skin = M('MULTIPLY', M('MULTIPLY', warm, ramp(sa, .16, .27)), ramp(va, .20, .36), clamp=True)
-    hem = HEM.get(key, .325); lit = key not in ('hayden', 'tdavid', 'tgene', 'tlee') and key not in ('tgaz', 'ttama', 'tdave')      # grey polo over darker trousers: near the hem the cloth's own brightness says which is which
-    if key in ('tgaz', 'ttama', 'tdave'): hem = dict(tgaz=.352, ttama=.352, tdave=.355)[key]
-    grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True)
-    body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(rz, hem - .002, hem + .002))
-    if lit: body = M('MULTIPLY', body, M('MAXIMUM', ramp(va, .37, .43), ramp(rz, .42, .44)))
-    if key == 'tgaz': body = M('MULTIPLY', body, M('MAXIMUM', ramp(sa, .30, .42), ramp(rz, .42, .44)))
-    if key == 'ttama': body = M('MULTIPLY', body, M('MAXIMUM', ramp(sa, .38, .50), ramp(rz, .42, .44)))
+    # the hem is a measured line round the body (where the cloth meets the trousers, blender/data/cast_hem.json), not a height: bellies push it up in front
+    if key in HEMC:
+        q = HEMC[key]; az = M('ARCTAN2', sx.outputs['X'], M('MULTIPLY', sx.outputs['Y'], -1.)); hz = M('ADD', M('ADD', q[0], M('MULTIPLY', M('COSINE', az), q[1])), M('ADD', M('MULTIPLY', M('SINE', az), q[2]), M('ADD', M('MULTIPLY', M('COSINE', M('MULTIPLY', az, 2.)), q[3]), M('MULTIPLY', M('SINE', M('MULTIPLY', az, 2.)), q[4])))); hem = q[0] + q[1] + q[3]
+    else: hz = hem = HEM[key]
+    grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True); above = M('SUBTRACT', rz, hz)
+    body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(above, -.0015, .0015))
     shirt = M('MULTIPLY', M('MULTIPLY', body, grey), M('SUBTRACT', 1., M('MULTIPLY', skin, .999), clamp=True), clamp=True)
     # colour
     c = col
@@ -233,6 +234,8 @@ def build(nt, img, nimg, key, F):
         for (ax, az, ra, kk) in ((x1 - .12 * d, mz - .52 * d, .46 * d, .8), (x2 + .12 * d, mz - .52 * d, .46 * d, .8), (mx, mz - .52 * d, .24 * d, 1.)):
             dd = M('SQRT', M('ADD', M('POWER', M('SUBTRACT', X, ax), 2.), M('POWER', M('SUBTRACT', rz, az), 2.))); r_ = M('MULTIPLY', ramp(dd, ra, ra * .15), kk); rd = r_ if rd is None else M('MAXIMUM', rd, r_)
         rd = M('MULTIPLY', M('MULTIPLY', rd, skin), wh); c = mix(rd, c, mix(1., c, (1.04, .80, .76, 1), 'MULTIPLY'))
+    mo = new('TexNoise'); mo.inputs['Scale'].default_value = 46; mo.inputs['Detail'].default_value = 5; mo.inputs['Roughness'].default_value = .62; K.new(rest.outputs['Vector'], mo.inputs['Vector']); mf = ramp(mo.outputs[0], .36, .64)
+    c = mix(skin, c, mix(1., c, mix(mf, (1.07, .93, .90, 1), (.95, 1.02, 1.03, 1)), 'MULTIPLY'))
     # neutral shirt pass: switched on by the value node 'GREY'
     gv = new('Value'); gv.name = 'GREY'; gv.outputs[0].default_value = 0.
     gcol = (.40, .40, .40, 1)
@@ -252,7 +255,7 @@ def build(nt, img, nimg, key, F):
     p = new('BsdfPrincipled'); K.new(c, p.inputs['Base Color'])
     hair = M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True), clamp=True)
     rough = M('ADD', M('MULTIPLY', skin, .46), M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), .74)); rough = M('SUBTRACT', rough, M('MULTIPLY', hair, .22)); rough = M('SUBTRACT', rough, M('MULTIPLY', eyeball, .35), clamp=True)
-    put(p.inputs['Roughness'], rough); put(p.inputs['Specular IOR Level'], M('ADD', M('MULTIPLY', skin, .14), .34))
+    RGH = p.inputs['Roughness']; put(p.inputs['Specular IOR Level'], M('ADD', M('MULTIPLY', skin, .14), .34))
     p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
     cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
     put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .07)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
@@ -263,8 +266,10 @@ def build(nt, img, nimg, key, F):
         ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); nm.inputs['Strength'].default_value = 1.15; K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
     def wave(ax, f): s = sx.outputs[ax]; return M('SINE', M('MULTIPLY', s, f))
     knit = M('MULTIPLY', M('ADD', wave('X', 1500.), wave('Y', 1500.)), wave('Z', 1500.)); h1 = M('MULTIPLY', M('MULTIPLY', knit, shirt), .5)
-    no = new('TexNoise'); no.inputs['Scale'].default_value = 420; no.inputs['Detail'].default_value = 3; K.new(rest.outputs['Vector'], no.inputs['Vector']); h2 = M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), skin), 1.1)
-    bp = new('Bump'); bp.inputs['Strength'].default_value = .22; bp.inputs['Distance'].default_value = .0016; put(bp.inputs['Height'], M('ADD', h1, h2))
+    no = new('TexNoise'); no.inputs['Scale'].default_value = 420; no.inputs['Detail'].default_value = 3; K.new(rest.outputs['Vector'], no.inputs['Vector'])
+    vo = new('TexVoronoi'); vo.inputs['Scale'].default_value = 620; K.new(rest.outputs['Vector'], vo.inputs['Vector']); pore = ramp(vo.outputs['Distance'], .34, .06)      # pores: small pits, about 2.5 mm apart on a 1.78 m figure
+    h2 = M('MULTIPLY', M('SUBTRACT', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), 1.8), M('MULTIPLY', pore, .85)), M('MULTIPLY', skin, wh)); rough = M('ADD', rough, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), skin), .30), clamp=True)
+    put(RGH, rough); bp = new('Bump'); bp.inputs['Strength'].default_value = .30; bp.inputs['Distance'].default_value = .0016; put(bp.inputs['Height'], M('ADD', h1, h2))
     if nrm is not None: K.new(nrm, bp.inputs['Normal'])
     K.new(bp.outputs[0], p.inputs['Normal'])
     # catchlight, on the dark of the eye only
@@ -343,7 +348,7 @@ def hand(F, side, d): aim(F, side + 'Hand', side + 'HandMiddle1', d)
 
 
 FIST = dict(Index=(82, 98, 62), Middle=(84, 100, 64), Ring=(86, 100, 64), Pinky=(88, 98, 62))
-SOFT = dict(Index=(20, 30, 18), Middle=(28, 36, 22), Ring=(34, 40, 24), Pinky=(38, 42, 26))
+SOFT = dict(Index=(38, 58, 34), Middle=(48, 64, 38), Ring=(54, 66, 40), Pinky=(58, 66, 42))
 GRIP = dict(Index=(62, 88, 50), Middle=(68, 92, 54), Ring=(72, 94, 56), Pinky=(76, 94, 56))
 
 
@@ -462,7 +467,7 @@ def studio(F):
     area('fill', (.5, -3.4, .7), (0, 0, 1.0), 2.4, 16, (.90, .94, 1.))
     for nm, x, y0, y1 in (('cardR', .95, -1.5, .35),):      # negative fill: a black card just out of frame on the shadow side gives the face its shape
         m = bpy.data.meshes.new(nm); m.from_pydata([(x, y0, .3), (x + .25, y1, .3), (x + .25, y1, 2.6), (x, y0, 2.6)], [], [(0, 1, 2, 3)]); m.materials.append(mat('card', (4, 4, 4), 1.)); c = bpy.data.objects.new(nm, m); sc.collection.objects.link(c); c.visible_camera = False; c.visible_shadow = False
-    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 120, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 100, (.70, .83, 1.), 1.9)
+    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 80, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 62, (.70, .83, 1.), 1.9)
     area('hair', (.2, .9, 3.2), (0, 0, 1.5), .9, 30, (1., .95, .88))
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.lens = 85; cd.sensor_width = 36; F.cam = cam
     fl = bpy.data.meshes.new('floor'); fl.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)]); F.floor = bpy.data.objects.new('floor', fl); sc.collection.objects.link(F.floor)

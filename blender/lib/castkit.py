@@ -6,6 +6,7 @@ import os, re, ast, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); _s = open(os.path.join(R, 'blender/jobs/cast.py')).read()
 KIT = eval(re.search(r'^KIT = (dict\(.*?\)\))$', _s, re.M | re.S).group(1)); HEM = eval(re.search(r'^HEM = (dict\(.*?\))', _s, re.M).group(1))
+import json; HEMC = json.load(open(os.path.join(R, 'blender/data/cast_hem.json')))
 lin = lambda h: np.array([(lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)])
 def ss(v, a, b): t = np.clip((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def band(v, a, b, w=.0009): return ss(v, a - w, a + w) * (1 - ss(v, b - w, b + w))
@@ -16,7 +17,7 @@ def word(text):
     return np.asarray(im).astype(np.float32) / 255
 def kit(key, X, Y, Z, warm, W, neck, detail=1.):
     if key not in KIT: return None
-    b, s2, t3, pat, name = KIT[key]; C = [lin(b), lin(s2), lin(t3)]; hem = HEM.get(key, .325); zz = lambda f: hem + (neck - hem) * f; u = X / W; a = np.abs(u); sl = ss(warm, .48, .52); ns = 1 - sl; e = .0009
+    b, s2, t3, pat, name = KIT[key]; C = [lin(b), lin(s2), lin(t3)]; q = HEMC[key]; hem = q[0] + q[1] + q[3]; zz = lambda f: hem + (neck - hem) * f; u = X / W; a = np.abs(u); sl = ss(warm, .48, .52); ns = 1 - sl; e = .0009
     if pat == 'sides': v = a - np.abs(Z - zz(.62)) * 2.6; P = ss(v, .688, .712); T = band(v, .655, .70, .008)
     elif pat == 'yoke': v = Z - a * .016; P = np.maximum(ss(v, zz(.8) - e, zz(.8) + e), sl); T = band(v, zz(.8) - .0075, zz(.8)) * ns
     elif pat == 'chevron': v = Z - a * .052; P = np.maximum(band(v, zz(.14), zz(.31)) * ns, sl); T = (band(v, zz(.10), zz(.13)) + band(v, zz(.32), zz(.35))) * ns
