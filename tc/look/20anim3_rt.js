@@ -33,7 +33,7 @@
       feet: [mkFoot(), mkFoot()], wp: new F(3), pw: new F(3), wy: 0, moved: 0, still: 9, head: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, on: false, bx: 0, by: 0, bz: 0, ux: 0, uy: 0, uz: 0 }, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, by: 0, br: 0 }, lookT: null, lookW: 1, ly: 0, lp: 0, lyv: 0, lpv: 0, lw: 0, lwv: 0, raw: false, gaze: new F(2), aim: 0, aimT: 0, ph: (ck.charCodeAt(1) * 1.7 + ck.length * 2.3) % 6.28, clk: 0, stamp: -1, baked: null, hold: false, drive: false, S: 1 };
     t.g.iz = t.iz; return t;
   }
-  const mkFoot = () => ({ lock: false, ax: 0, az: 0, ay: 0, step: -1, dur: .24, fx: 0, fz: 0, fa: 0, h: 0, ox: 0, oz: 0, oa: 0, od: 0, lx: 0, lz: 0, la: 0, ly: 0 });
+  const mkFoot = () => ({ lock: false, ax: 0, az: 0, ay: 0, step: -1, dur: .24, fx: 0, fz: 0, fa: 0, h: 0, ox: 0, oz: 0, oa: 0, od: 0, lx: 0, lz: 0, la: 0, hy: 0, hp: 0, oy: 0, op: 0, j: false });
   /* ---------- the join: what the last frame did minus what the new clip does, with its speed, dying away critically damped ---------- */
   const _q = new F(4), _r = new F(4), _nr = { p: new F(6), q: new F(8), s: new F(2) }, _nx = new F(NC), _nc = new F(NC), _nf = new F(NS * 2);
   function compose(t, dt) { const st = t.g.st; M.sample(t.base, t.bt + dt * t.bs, st, false, 0); if (t.over) M.sample(t.over, t.ot + dt * t.os, st, true, t.over.skip); }
@@ -47,7 +47,7 @@
     const g = t.g, st = g.st, h = 1 / 60; t.jw = 5.8 / Math.max(.05, fade); handsAt(t, h); askRec(_nr, g.rec); _nx.set(_nc); handsAt(t, 0);
     for (let i = 0; i < NC; i++) { t.dX[i] = t.X[i] - _nc[i]; const v = (_nx[i] - _nc[i]) / h; t.eX[i] = cl(t.vX[i] - v, -900, 900); } for (let i = 0; i < NS * 2; i++) t.dfg[i] = t.fg[i] - st.fing[i];
     for (let i = 0; i < 2; i++) { const o = i * 3; for (let k = 0; k < 3; k++) { t.d0.p[o + k] = t.pr.p[o + k] - g.rec.b[o + k]; t.d1.p[o + k] = cl(t.vr.p[o + k] - (_nr.p[o + k] - g.rec.b[o + k]) / h, -6, 6); } rot(t.d0.r, o, t.pr.q, i * 4, g.rec.c, i * 4); rot(t.d1.r, o, _nr.q, i * 4, g.rec.c, i * 4); for (let k = 0; k < 3; k++) t.d1.r[o + k] = cl(t.vr.r[o + k] - t.d1.r[o + k] / h, -25, 25); let ds = t.pr.s[i] - g.rec.s0[i]; t.d0.s[i] = ds; t.d1.s[i] = 0; }
-    t.jt = 0;
+    t.jt = 0; t.feet[0].j = t.feet[1].j = true;
   }
   /* ---------- feet: nailed to the floor while planted; a step when the plant has to move ---------- */
   function toLocal(t, f) { const c = Math.cos(t.wy), s = Math.sin(t.wy), x = (f.ax - t.wp[0]) / t.S, z = (f.az - t.wp[2]) / t.S; f.lx = c * x - s * z; f.lz = s * x + c * z; f.la = angd(f.ay - t.wy); }
@@ -56,10 +56,13 @@
   function feet(t, dt) { const g = t.g, st = g.st, loco = t.base.stride > 0 && t.jt > .3;
     for (let i = 0; i < 2; i++) { const f = t.feet[i], S = g.S[i], o = i * FOOT, ft = st.foot, ot = t.feet[1 - i], cx = g.cx + S.m * ft[o] * Math.abs(S.footx), cz = S.az + ft[o + 1] * g.leg, ca = ft[o + 3] * S.m * D, on = st.plant[i] > 0;
       if (t.fresh) { f.lx = cx; f.lz = cz; f.la = ca; f.lock = on; f.step = -1; f.od = 0; toWorld(t, f); continue; }
-      if (f.step >= 0) { f.step += dt; toLocal(t, f); const u = Math.min(1, f.step / f.dur), e = sm(u); f.lx += (cx - f.lx) * e; f.lz += (cz - f.lz) * e; f.la += angd(ca - f.la) * e; ft[o + 2] += Math.sin(Math.PI * u) * f.h; ft[o + 4] += Math.sin(Math.PI * Math.min(1, u * 1.3)) * 16 * (1 - u); if (!on && u > .5) { f.step = -1; f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; f.lock = false; } else if (u >= 1) { f.step = -1; f.lock = on; toWorld(t, f); } }
+      if (f.j) { f.j = false; toLocal(t, f); f.oy = f.hy - ft[o + 2]; f.op = f.hp - ft[o + 4]; f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; const e = Math.sqrt(f.ox * f.ox + f.oz * f.oz); // the clip changed under this foot: down and close enough = it stays; in the air or far = it lands with a short step
+        if (on && (f.hy > .015 || e > .03 || Math.abs(f.oa) > .25)) { f.step = 0; f.dur = .16 + Math.min(.12, e * .4); f.h = f.hy > .03 ? 0 : .07 + Math.min(.14, e * .5); f.lock = false; } else if (on) { f.lock = true; f.step = -1; } else { f.lock = false; f.step = -1; } }
+      if (f.step >= 0) { f.step += dt; toLocal(t, f); const u = Math.min(1, f.step / f.dur), e = sm(u); f.lx += (cx - f.lx) * e; f.lz += (cz - f.lz) * e; f.la += angd(ca - f.la) * e; const ar = Math.sin(Math.PI * u) * f.h, tl = Math.sin(Math.PI * Math.min(1, u * 1.3)) * 16 * (1 - u); if (!on && u > .5) { f.oy += ar; f.op += tl; } else { ft[o + 2] += ar; ft[o + 4] += tl; } if (!on && u > .5) { f.step = -1; f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; f.lock = false; } else if (u >= 1) { f.step = -1; f.lock = on; toWorld(t, f); } }
       else if (on) { if (!f.lock) { f.lock = true; const k = f.od; f.lx = cx + f.ox * k; f.lz = cz + f.oz * k; f.la = ca + f.oa * k; toWorld(t, f); } toLocal(t, f); const ex = f.lx - cx, ez = f.lz - cz, e = Math.sqrt(ex * ex + ez * ez), ea = Math.abs(angd(f.la - ca)) / D;
         if ((loco ? e > .12 : e > .03 || ea > 14) && (ot.step < 0 || ot.step > ot.dur * .7 || e > .3)) { f.step = 0; f.dur = loco ? .14 : .2 + Math.min(.12, e * .3); f.h = .09 + Math.min(.16, e * .5); f.lock = false; if (e > 1.2) { f.lx = cx; f.lz = cz; f.la = ca; f.step = -1; f.lock = true; toWorld(t, f); } } }
       else { if (f.lock) { f.lock = false; toLocal(t, f); f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; } f.od *= Math.exp(-dt * 11); f.lx = cx + f.ox * f.od; f.lz = cz + f.oz * f.od; f.la = ca + f.oa * f.od; toWorld(t, f); }
+      const de = Math.exp(-dt * 15); f.oy *= de; f.op *= de; ft[o + 2] = Math.max(0, ft[o + 2] + f.oy); ft[o + 4] += f.op; f.hy = ft[o + 2]; f.hp = ft[o + 4];
       ft[o] = (f.lx - g.cx) / (S.m * Math.abs(S.footx)); ft[o + 1] = (f.lz - S.az) / g.leg; ft[o + 3] = f.la / D * S.m; }
     t.fresh = false; }
   /* ---------- the bobble: the head is a weight on a soft spring above the neck. 2 to 3 swings, still while aiming ---------- */

@@ -50,7 +50,9 @@
   // arrivals (how a key is reached): undefined = flowing spline, 'x' = flowing but stops dead here, 'l' linear, 'io' stop to stop, 'o' fast then soft, 'i' accelerates into it, 'oo' very fast then soft,
   // 'b' goes past and comes back, 'bb' further past, 'w' anticipates (backs off first), 'e' past and back twice (springy), 'h' holds the last value and steps
   const back = (u, s) => { u -= 1; return 1 + u * u * ((s + 1) * u + s); };
-  const EASE = { l: u => u, io: u => u * u * (3 - 2 * u), o: u => 1 - (1 - u) * (1 - u) * (1 - u), i: u => u * u * u, oo: u => 1 - Math.pow(1 - u, 5), ii: u => u * u, b: u => back(u, 1.4), bb: u => back(u, 2.6), w: u => { const s = 1.5; return u * u * ((s + 1) * u - s); }, e: u => u >= 1 ? 1 : 1 - Math.exp(-6.2 * u) * Math.cos(u * 11.5) * (1 - u * .3), h: u => u >= 1 ? 1 : 0, x: null };
+  // every fast arrival leaves its key from rest and is at speed two or three frames later (look-acting, 24 Dec): starting at full speed was a visible pop on each hit
+  const spr = (a, b) => { const f = u => 1 - Math.exp(-a * u) * (Math.cos(b * u) + a / b * Math.sin(b * u)), r = f(1); return u => u >= 1 ? 1 : f(u) + (1 - r) * u * u; };
+  const EASE = { l: u => u, io: u => u * u * (3 - 2 * u), o: u => 1 - (1 - u) * (1 - u) * (1 - u) * (1 + 3 * u), i: u => u * u * u, oo: u => 1 - Math.pow(1 - u, 5) * (1 + 5 * u), ii: u => u * u, b: spr(6, 8.2), bb: spr(5, 10), w: u => { const s = 1.5; return u * u * ((s + 1) * u - s); }, e: spr(4.2, 13), h: u => u >= 1 ? 1 : 0, x: null };
   const seg = (T, n, t) => { let a = 0, b = n - 1; if (t <= T[0]) return 0; if (t >= T[b]) return Math.max(0, b - 1); while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; } return a; };
   // one scalar track -> {T, V, E, M (tangents)}
   function track(keys, dur, loop, sc) {
@@ -134,7 +136,7 @@
       o.lat = lat; return o; });
     g.arm = g.S[0].arm; g.sh = dist('LeftArm', 'RightArm') / 2; g.shy = (P('LeftArm')[1] + P('RightArm')[1]) / 2; g.shz = (P('LeftArm')[2] + P('RightArm')[2]) / 2; g.shx = (P('LeftArm')[0] + P('RightArm')[0]) / 2;
     const hs = M.headS || 1; g.hc = new F(M.head.c.map(x => x * hs)); g.hr = new F(M.head.r.map(x => x * hs)); g.hmap = new F(M.head.map.map(x => x * hs)); g.face = FP.map(n => new F(M.face[n].map(x => x * hs)));
-    g.tor = M.torso; g.hipP = opt.hipParentQ || new F([0, 0, 0, 1]); g.c = new F(NC); g.st = state(); g.iz = null; g.rec = { p: new F(6), q: new F(8), s: new F(2), b: new F(6), c: new F(8), s0: new F(2) }; return g;
+    g.tor = M.torso; g.hipP = opt.hipParentQ || new F([0, 0, 0, 1]); g.c = new F(NC); g.st = state(); g.iz = null; g.cz = new F([1, 1]); g.rec = { p: new F(6), q: new F(8), s: new F(2), b: new F(6), c: new F(8), s0: new F(2) }; return g;
   }
   const AZ = 24, EL = 9;
   // the head's surface distance from its centre in a direction (measured, hair included)
@@ -223,7 +225,7 @@
     if (tr) { kw(tr, t); const id = _id, w = _w4; id[0] = KW.i0; id[1] = KW.i1; id[2] = KW.i2; id[3] = KW.i3; w[0] = KW.w0; w[1] = KW.w1; w[2] = KW.w2; w[3] = KW.w3; WR[0] = WR[1] = WR[2] = 0; OF[0] = OF[1] = OF[2] = 0; wa = 0; cz = 0; let have = 0; // position in key space, then the hand frame, then the wrist
       const pw = _w5; pw[0] = pw[1] = pw[2] = pw[3] = 0;
       for (let j = 0; j < 4; j++) { if (Math.abs(w[j]) < 1e-9) continue; const k = tr.K[id[j]]; keyPose(g, st, S, i, k, other); for (let q = 0; q < 3; q++) WR[q] += _hp[q] * w[j]; sw += k.sw * w[j]; cz += k.cz * w[j]; tw += k.tw * w[j]; fl += k.fl * w[j]; dv += k.dv * w[j]; pw[k.pt] += w[j]; const ww = cl(w[j], 0, 1); if (!k.auto) { if (!have) { for (let q = 0; q < 4; q++) HQ[q] = _hq[q]; have = ww; } else { have += ww; qnl(HQ, 0, HQ, 0, _hq, 0, ww / have); } } else wa += ww; }
-      cz = cl(cz, 0, 1); wa = have ? cl(wa / (wa + have), 0, 1) : 1; } else { for (let q = 0; q < 3; q++) WR[q] = over[q]; }
+      cz = cl(cz, 0, 1); g.cz[i] = cz; wa = have ? cl(wa / (wa + have), 0, 1) : 1; } else { for (let q = 0; q < 3; q++) WR[q] = over[q]; }
     // collar bone: comes up and round as the hand goes up or across
     qv(SHJ, 0, g.dq, C, SHO(g, S), 0); for (let q = 0; q < 3; q++) SHJ[q] += g.wp[9 + q];
     const up = cl((WR[1] - SHJ[1]) / S.arm, -1, 1.2), sU = (up > -.2 ? (up + .2) * 17 : 0) + c[i ? CI.ru : CI.su], sF = c[i ? CI.rf : CI.sf]; qa(_r, 0, 0, 0, 1, m * sU * D); qa(_t, 0, 0, 1, 0, -m * sF * D); qm(_r, 0, _t, 0, _r, 0); qm(_s, 0, g.dq, C, _r, 0); place(g, S.C); setD(g, S.C, _s, 0); place(g, S.Ar); for (let q = 0; q < 3; q++) SHJ[q] = g.wp[S.Ar * 3 + q];
@@ -236,7 +238,7 @@
       if (it === 3) { const R = g.rec, o = i * 3; for (let q = 0; q < 3; q++) _b[q] = g.wp[S.H * 3 + q] - g.wp[9 + q]; qvi(R.b, o, g.dq, C, _b, 0); qmc(R.c, i * 4, g.dq, C, AQ, 0); R.s0[i] = sw; } // before any join or push: what this clip asks for
       if (it === 3 && g.iz) { const I = g.iz, o = i * 3; _b[0] = I.p[o]; _b[1] = I.p[o + 1]; _b[2] = I.p[o + 2]; qv(_b, 0, g.dq, C, _b, 0); for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] += _b[q]; const an = Math.sqrt(I.r[o] * I.r[o] + I.r[o + 1] * I.r[o + 1] + I.r[o + 2] * I.r[o + 2]); if (an > 1e-5) { _b[0] = I.r[o] / an; _b[1] = I.r[o + 1] / an; _b[2] = I.r[o + 2] / an; qv(_b, 0, g.dq, C, _b, 0); qa(_t, 0, _b[0], _b[1], _b[2], an); qm(AQ, 0, _t, 0, AQ, 0); qn(AQ, 0); } sw += I.s[i]; }
       if (cz > .01) clearHand(g, S, AQ, cz, st, i);
-      let s2 = sw; const pe = _w6; for (let tries = 0; tries < 3; tries++) { for (let q = 0; q < 3; q++) { _b[q] = g.wp[S.H * 3 + q] - SHJ[q]; POL[q] = NAT[q]; } nrm(_b, 0); qa(_t, 0, _b[0], _b[1], _b[2], -m * s2 * D); const dp = dot(POL, 0, _b, 0); for (let q = 0; q < 3; q++) POL[q] -= _b[q] * dp; nrm(POL, 0); qv(POL, 0, _t, 0, POL, 0); for (let q = 0; q < 3; q++) pe[q] = g.wp[S.H * 3 + q]; ik(EL_, SHJ, 0, g.wp, S.H * 3, S.a1, S.a2, POL); if (tries === 2 || cz < .01) break; const pen = clearElbow(g, S, EL_, g.wp, S.H * 3); if (pen < .004) break; s2 += cl(pen * 260, 0, 34) * cz; for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = pe[q]; }
+      let s2 = sw; const pe = _w6; for (let tries = 0; tries < 3; tries++) { for (let q = 0; q < 3; q++) { _b[q] = g.wp[S.H * 3 + q] - SHJ[q]; POL[q] = NAT[q]; } nrm(_b, 0); elbowDir(_b, m, cy); qa(_t, 0, _b[0], _b[1], _b[2], -m * s2 * D); const dp = dot(POL, 0, _b, 0); for (let q = 0; q < 3; q++) POL[q] -= _b[q] * dp; nrm(POL, 0); qv(POL, 0, _t, 0, POL, 0); for (let q = 0; q < 3; q++) pe[q] = g.wp[S.H * 3 + q]; ik(EL_, SHJ, 0, g.wp, S.H * 3, S.a1, S.a2, POL); if (tries === 2 || cz < .01) break; const pen = clearElbow(g, S, EL_, g.wp, S.H * 3); if (pen < .004) break; s2 += cl(pen * 260, 0, 34) * cz; for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = pe[q]; }
       for (let q = 0; q < 3; q++) { DU[q] = EL_[q] - SHJ[q]; DF[q] = g.wp[S.H * 3 + q] - EL_[q]; } nrm(DU, 0); nrm(DF, 0);
       // the arm's own hand frame: straight wrist, thumb side toward the crook of the elbow at tw = 0 (a handshake), + turns the palm down, - turns it up
       crs(_c, 0, DU, 0, DF, 0); const sn = len(_c, 0); _d[0] = -POL[0]; _d[1] = -POL[1]; _d[2] = -POL[2]; const dpf = dot(_d, 0, DF, 0); for (let q = 0; q < 3; q++) _d[q] -= DF[q] * dpf; nrm(_d, 0); // _d = thumb direction
@@ -261,6 +263,10 @@
     { const R = g.rec, o = i * 3; for (let q = 0; q < 3; q++) _b[q] = g.wp[S.H * 3 + q] - g.wp[9 + q]; qvi(R.p, o, g.dq, C, _b, 0); qmc(R.q, i * 4, g.dq, C, AQ, 0); R.s[i] = sw; }
   }
   const _id = new Int32Array(4), _w4 = new F(4), _w5 = new F(4), _w6 = new F(3);
+  /* where the elbow points (look-acting, 24 Dec). A fixed "down and out" direction lines up with an arm that hangs out and back, and the elbow flips there. Instead the elbow of a forward reach is
+     carried round with the arm by the shortest turn: back when the arm hangs, down and back when it goes out, forward and out when it goes up. The one bad spot is behind and above his head */
+  const E0 = new F([0, -.42, .907]), E1 = new F([.52, -.775, -.359]), _ea = new F(3), _eb = new F(3), _eq = new F(4);
+  function elbowDir(d, m, cy) { const s = Math.sin(cy), c = Math.cos(cy); _ea[0] = d[0] * c - d[2] * s; _ea[1] = d[1]; _ea[2] = d[0] * s + d[2] * c; const k = dot(E0, 0, _ea, 0); crs(_eb, 0, E0, 0, _ea, 0); _eq[0] = _eb[0]; _eq[1] = _eb[1]; _eq[2] = _eb[2]; _eq[3] = 1 + k; if (_eq[3] < 1e-4) _eq[3] = 1e-4; qn(_eq, 0); _ea[0] = E1[0] * m; _ea[1] = E1[1]; _ea[2] = E1[2]; qv(_ea, 0, _eq, 0, _ea, 0); POL[0] = _ea[0] * c + _ea[2] * s; POL[1] = _ea[1]; POL[2] = -_ea[0] * s + _ea[2] * c; }
   // move the wrist out of the head and trunk. AQ = hand frame. cz = how strongly (0 = the key means to touch)
   function clearHand(g, S, q, cz, st, i) { const W = g.wp, o = S.H * 3, z = i * NS, v = st.fing, L = S.hlen - S.palm; // wrist, palm, knuckles, the fingers as they are really curled, the thumb
     for (let pass = 0; pass < 2; pass++) for (let j = 0; j < 6; j++) { let x, y = 0, w = 0, rad; if (j < 3) { x = S.palm * (j === 0 ? .1 : j === 1 ? .7 : 1.1); rad = Math.max(S.tb, S.tp * .55) + .01; } else if (j < 5) { const f = j === 3 ? 0 : 6, c1 = v[z + f] * D, c2 = c1 + v[z + f + 1] * D; x = S.palm + L * (.45 * Math.cos(c1) + .5 * Math.cos(c2)); y = L * (.45 * Math.sin(c1) + .5 * Math.sin(c2)); w = j === 3 ? .7 : -.4; rad = .016; } else { x = S.palm * .85; y = S.tp * .5 + S.palm * .35 * Math.sin(cl(v[z + 13], 0, 60) * D); w = 1; rad = .016; }
