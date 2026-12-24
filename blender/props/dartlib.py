@@ -44,7 +44,7 @@ def profile(kind, t, R, L):
     tail = 3.2; y = np.clip((L - X) / tail, 0, 1); r = np.where(L - X < tail, 2.7 + (r - 2.7) * np.sqrt(1 - (1 - y) ** 2), r); return r
 
 def barrel(sp):
-    L, R = sp['L'], sp['D'] / 2 * FAT; nt, na = (620, 200) if PREV else (int(L / .036), 460); t = np.linspace(0, 1, nt); a = np.arange(na) / na; T, A = np.meshgrid(t, a, indexing='ij'); X = T * L
+    L, R = sp['L'], sp['D'] / 2 * FAT; nt, na = (620, 220) if PREV else (int(L / .031), 600); t = np.linspace(0, 1, nt); a = np.arange(na) / na; T, A = np.meshgrid(t, a, indexing='ij'); X = T * L
     r = np.repeat(profile(sp.get('shape', 'straight'), t, R, L)[:, None], na, 1); base = M4(sp['base']); C = np.ones((nt, na, 4)); C[..., :3] = base[0]; Q = np.ones((nt, na, 4)); Q[..., 0], Q[..., 1], Q[..., 2] = base[1], base[2], base[3]
     def lay(k, m): m = M4(m); k = k[..., None]; C[..., :3] = C[..., :3] * (1 - k) + np.array(m[0]) * k; Q[..., :3] = Q[..., :3] * (1 - k) + np.array(m[1:4]) * k
     for lo, hi, m in sp.get('reg', []): lay(sstep(lo * L - .05, lo * L + .05, X) * (1 - sstep(hi * L - .05, hi * L + .05, X)), m)
@@ -52,6 +52,8 @@ def barrel(sp):
     for g in sp['g']:
         d, k = cuts(g, X, A, r, L); dep = np.maximum(dep, d); fill = (g[3] if len(g) > 3 else {}).get('fill', sp.get('fill', DEEP.get(sp['base'])))
         if fill: lay(sstep(.30, .75, k), fill)
+    if sp.get('vial'):
+        lo, hi = sp['vial']; k = sstep(lo * L - .1, lo * L + .1, X) * (1 - sstep(hi * L - .1, hi * L + .1, X)); dep = np.maximum(dep, k * 1.2); lay(k, 'pwhite')
     # narrow turned lines that separate the zones, as on every real barrel
     for x0 in sp.get('lines', []): k = 1 - sstep(.10, .20, np.abs(X - x0 * L)); dep = np.maximum(dep, k * .16); lay(k, sp.get('linec', 'pblack'))
     if sp.get('txt'):
@@ -67,15 +69,19 @@ def barrel(sp):
     # A = 0 faces +Z (roll later), text runs tip to tail and reads the right way round from outside
     P[..., 1] = -r * np.sin(ang) / 10
     ob = grid_mesh('barrel', P, True, attrs={'Col': C, 'Par': Q}); m = mat('barrel', aniso=.45); nt_ = m.node_tree; N = nt_.nodes; b = bs(m)
-    c1 = N.new('ShaderNodeVertexColor'); c1.layer_name = 'Col'; c2 = N.new('ShaderNodeVertexColor'); c2.layer_name = 'Par'; sx = N.new('ShaderNodeSeparateColor'); nt_.links.new(c1.outputs[0], b.inputs['Base Color']); nt_.links.new(c2.outputs[0], sx.inputs[0]); nt_.links.new(sx.outputs[0], b.inputs['Metallic']); nt_.links.new(sx.outputs[1], b.inputs['Roughness']); nt_.links.new(sx.outputs[2], b.inputs['Coat Weight']); b.inputs['Coat Roughness'].default_value = .12
+    c1 = N.new('ShaderNodeVertexColor'); c1.layer_name = 'Col'; c2 = N.new('ShaderNodeVertexColor'); c2.layer_name = 'Par'; sx = N.new('ShaderNodeSeparateColor'); nt_.links.new(c1.outputs[0], b.inputs['Base Color']); nt_.links.new(c2.outputs[0], sx.inputs[0]); nt_.links.new(sx.outputs[0], b.inputs['Metallic']); tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, .05, .05); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 60; nz.inputs['Detail'].default_value = 6; n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 1.6; ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; mr = N.new('ShaderNodeMapRange'); mr.inputs[1].default_value = .7; mr.inputs[2].default_value = 1.3; mr.inputs[3].default_value = -.07; mr.inputs[4].default_value = .09; a2 = N.new('ShaderNodeMath'); a2.operation = 'ADD'; a2.use_clamp = True
+    nt_.links.new(tc.outputs['Object'], mp.inputs[0]); nt_.links.new(mp.outputs[0], nz.inputs['Vector']); nt_.links.new(tc.outputs['Object'], n2.inputs['Vector']); nt_.links.new(nz.outputs[0], ad.inputs[0]); nt_.links.new(n2.outputs[0], ad.inputs[1]); nt_.links.new(ad.outputs[0], mr.inputs[0]); nt_.links.new(sx.outputs[1], a2.inputs[0]); nt_.links.new(mr.outputs[0], a2.inputs[1]); nt_.links.new(a2.outputs[0], b.inputs['Roughness']); nt_.links.new(sx.outputs[2], b.inputs['Coat Weight']); b.inputs['Coat Roughness'].default_value = .12
     tg = N.new('ShaderNodeTangent'); tg.direction_type = 'RADIAL'; tg.axis = 'X'; nt_.links.new(tg.outputs[0], b.inputs['Tangent'])
-    bump(m, (1, .02, .02), 130, .10, .004, 4); bump(m, (1, 1, 1), 55, .05, .003, 5); setm(ob, m); out = [ob]
+    bump(m, (1, .012, .012), 150, .22, .004, 5); bump(m, (1, .03, .03), 38, .12, .004, 3); bump(m, (1, 1, 1), 55, .05, .003, 5); setm(ob, m); out = [ob]
     # end faces
     r1 = r[0].min() / 10; out.append(setm(lathe_x('nose', [(-L / 20 - .0005, .001), (-L / 20 - .0005, r1 + .002)], 48), mat('n', (.35, .34, .33), 1, .35))); r2 = r[-1].min() / 10
     out.append(setm(lathe_x('tail', rounded([(L / 20 - .01, r2 + .003), (L / 20 + .008, r2 - .01), (L / 20 + .008, .12)], .006), 64), mat('tl', base[0], base[1], base[2])))
     if sp.get('vial'):
-        lo, hi = sp['vial']; x0, x1 = lo * L / 10 - L / 20, hi * L / 10 - L / 20; rv = R / 10 * .93
+        lo, hi = sp['vial']; x0, x1 = lo * L / 10 - L / 20, hi * L / 10 - L / 20; rv = R / 10 * .985
         out.append(setm(lathe_x('vial', rounded([(x0, rv * .8), (x0 + .02, rv), (x1 - .02, rv), (x1, rv * .8)], .03), 96), mat('vial', (.50, .86, .06), 0, .05, trans=.75, ior=1.4, coat=1, **{'Emission Color': (.45, .9, .05, 1), 'Emission Strength': .12})))
+        xc = (x0 + x1) / 2
+        for q in (-.13, .13): out.append(setm(lathe_x('hl', [(xc + q - .012, rv * .9), (xc + q - .012, rv * 1.004), (xc + q + .012, rv * 1.004), (xc + q + .012, rv * .9)], 64), mat('hl', (.01, .01, .01), 0, .3)))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1); o = bpy.context.object; o.scale = (.10, .055, .03); o.location = (xc, 0, rv * .985); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); out.append(setm(o, mat('bub', (.92, 1, .7), 0, .05, coat=1)))
     return out
 
 def point(sp):
@@ -176,7 +182,7 @@ def flights(sp, xb):
     f = sp['fl']; sh = f.get('sh', 'std'); ys, xl, xr = outline(sh); nx = 46; s = np.linspace(0, 1, nx); XX = xl[:, None] + (xr - xl)[:, None] * s; YY = np.repeat(ys[:, None], nx, 1); uv = np.stack([XX / 48, YY / 19], -1); out = []; x0 = xb - .98
     ms = []
     for mir, fl_ in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        m = mat('fl%d' % mir, rough=f.get('ro', .36), coat=.22, coatr=.2, spec=.4); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
+        m = mat('fl%d' % mir, rough=f.get('ro', .42), coat=.10, coatr=.25, spec=.3); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
         if f.get('metal'): b.inputs['Metallic'].default_value = f['metal']
         bump(m, (1, 1, 1), 1.6, .10, .05, 2); t = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .16; im = [n for n in N if n.type == 'TEX_IMAGE'][0]; lk.new(im.outputs[0], t.inputs[0]); o = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; lk.new(b.outputs[0], mx.inputs[1]); lk.new(t.outputs[0], mx.inputs[2]); lk.new(mx.outputs[0], o.inputs[0]); ms.append(m)
     edge = mat('fle', tuple(min(1, c * 1.1 + .10) for c in hexc(f['bg'])), 0, .4)
@@ -193,7 +199,7 @@ def flights(sp, xb):
 def dart(sp):
     obs = barrel(sp) + point(sp); s, xb = stem(sp); obs += s + flights(sp, xb); cx = -(-sp['L'] / 20 - sp.get('pt', {}).get('len', 32) / 10 + xb + 3.4) / 2
     e = link(bpy.data.objects.new('dart', None))
-    for o in obs: o.parent = e; o.location.x = cx
+    for o in obs: o.parent = e; o.location.x += cx
     return e, obs
 def copy_dart(obs):
     e = link(bpy.data.objects.new('dart', None)); R = []
@@ -205,12 +211,19 @@ def frame(alpha, delta, roll):
     if u.z < 0: u = -u
     # local +Z towards the lens at roll 0
     z = v * math.cos(r) + u * math.sin(r); y = z.cross(x); return Matrix((x, y, z)).transposed().to_4x4(), x, v, u
-def studio(x, v, u, k=1.0, span=70):
-    """softboxes that run along the dart: each one becomes a clean line down the barrel. The angle is where the card sits around the axis (0 lens, 90 above)."""
-    def card(phi, dist, w, p, c, edge=.35, off=0, ln=span, lf=.45): f = math.radians(phi); d = v * math.cos(f) + u * math.sin(f); softbox(d * dist + x * off, x * off, ln, w, p * k, c, edge=edge, along=x, long_fade=lf)
-    card(66, 32, 20, 5.2, (1, .955, .89), .55, -3)            # key: wide and warm, above the lens
-    card(41, 34, 2.4, 9.0, (1, .98, .95), .5, -4)            # thin hot line inside it
-    card(150, 30, 9, 9.0, (.66, .80, 1), .5, 4)              # cool rim from behind and above
-    card(-128, 30, 11, 4.2, (.80, .88, 1), .6, 2)             # under rim lifts the lower edge off a dark screen
-    card(-42, 40, 7, .75, (1, .9, .8), .7, 0)               # low warm fill
-    world((.055, .06, .07), (.012, .012, .015))
+def studio(x, v, u, metal, print_, k=1.0, span=70):
+    """watch-campaign set: long gradient softboxes parallel to the dart with black between them, so each is one clean line down the barrel.
+    The angle is where the card sits around the axis (0 lens, 90 above). The flights have their own softer lights (light linking), so strips never burn the print."""
+    def card(phi, dist, w, p, c, edge=.35, off=0, ln=span, lf=.45): f = math.radians(phi); d = v * math.cos(f) + u * math.sin(f); return softbox(d * dist + x * off, x * off, ln, w, p * k, c, edge=edge, along=x, long_fade=lf)
+    A = [card(68, 32, 21, 4.6, (1, .945, .87), .75, -4),      # key: wide gradient, warm, above the lens
+         card(37, 34, 1.7, 15, (1, .98, .95), .35, -5),        # hot hairline: the watch-advert glint
+         card(152, 30, 7, 13, (.62, .78, 1), .45, 4),          # cool rim from behind and above
+         card(-130, 30, 9, 6.0, (.72, .84, 1), .5, 2),         # under rim lifts the lower edge off a dark screen
+         card(-46, 40, 5, .7, (1, .88, .76), .8, 0)]           # low warm fill
+    only(A, metal, 'metal')
+    def spot(d, w, h, p, c): d = Vector(d); return softbox(d, x * 5, w, h, p, c, edge=.6)
+    B = [spot((-16, -30, 26), 34, 30, 2.5 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 3.6 * k, (.70, .82, 1)), spot((14, -26, -20), 26, 20, .55 * k, (1, .93, .86))]
+    only(B, print_, 'print')
+    world((.055, .06, .07), (.010, .010, .012))
+def parts(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]
+def is_print(o): return o.name.startswith(('wing', 'edge'))

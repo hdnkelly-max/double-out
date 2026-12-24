@@ -18,7 +18,7 @@ def reset(w, h, spp=256, view='AgX', look='AgX - Medium High Contrast', exposure
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'
     if PREV: k = min(1, 480 / max(w, h)); w, h, spp, ss = int(w * k), int(h * k), 24, 1
-    c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; c.use_denoising = True
+    c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .01; c.use_denoising = True
     try: c.denoiser = 'OPENIMAGEDENOISE'
     except Exception: pass
     c.max_bounces = 12; c.glossy_bounces = 6; c.transmission_bounces = 12; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .4
@@ -141,6 +141,11 @@ def softbox(center, target, w, h, power, color=(1, 1, 1), edge=.25, roll=0, alon
     tr = N.new('ShaderNodeBsdfTransparent'); gm = N.new('ShaderNodeNewGeometry'); mx = N.new('ShaderNodeMixShader'); nt.links.new(gm.outputs['Backfacing'], mx.inputs[0]); nt.links.new(e.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     setm(ob, m); ob.visible_camera = False; ob.visible_shadow = False; return ob
 
+def only(lights, obs, name='grp'):
+    """light linking: these softboxes light only these objects"""
+    c = bpy.data.collections.new(name)
+    for o in obs: c.objects.link(o)
+    for l in lights: l.light_linking.receiver_collection = c
 def camera(loc, look, lens=100, sensor=36, fstop=None, focus=None):
     c = bpy.data.cameras.new('cam'); o = link(bpy.data.objects.new('cam', c)); c.lens = lens; c.sensor_width = sensor; c.clip_start = .1; c.clip_end = 2000
     o.location = loc; d = Vector(look) - Vector(loc); o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.camera = o
@@ -172,9 +177,10 @@ def render(path, kb=60, sharp=.5):
         a = np.asarray(im).astype(np.float32) / 255; a[..., :3] *= a[..., 3:]; ch = [Image.fromarray(a[..., i]).resize((w, h), Image.LANCZOS) for i in range(4)]; a = np.stack([np.asarray(c) for c in ch], -1); al = np.clip(a[..., 3:], 0, 1); a[..., :3] = np.where(al > .003, a[..., :3] / np.maximum(al, .003), 0); a[..., 3:] = al; im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
     if sharp: r, g, b, a = im.split(); im2 = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(.8, int(sharp * 100), 1)); im = Image.merge('RGBA', (*im2.split(), a))
     save_webp(im, path, kb)
+    if os.environ.get('KEEP'): im.save(path[:-5] + '.png')
 def save_webp(im, path, kb):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    for q in (92, 88, 84, 80, 76, 72, 66, 60, 52, 44):
+    for q in (95, 92, 88, 84, 80, 76, 72, 66, 60, 52, 44):
         im.save(path, 'WEBP', quality=q, method=6, alpha_quality=90 if q > 60 else 80)
         if os.path.getsize(path) <= kb * 1024: break
     print('saved', path, im.size, os.path.getsize(path) // 1024, 'KB q', q, flush=True)
