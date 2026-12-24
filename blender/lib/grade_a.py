@@ -1,5 +1,6 @@
 """Light-group EXR data -> plates. python lib/grade_a.py <key> <view> <in dir> <out dir>
-out = film(sum of layers). The base is the full picture at rest; layer a and b are the lamp and window light on their own, so the runtime adds (ka-1)*A and (kb-1)*B in linear light."""
+The base is the full picture at rest, graded with film(). The player only knows the shared curve out = sqrt(1-exp(-x)), so each layer is worked out in that space:
+A = inv(graded full) - inv(graded picture without the lamps). At rest the base shows untouched, and with the lamps off the player lands on the true graded lamps-off picture (groups.rest = "full")."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -19,13 +20,14 @@ def run(key, view, src, dst, over=None):
     p = lambda sfx: os.path.join(dst, '%s_%s%s.webp' % (key, view, sfx)); webp(base, p(''), dict(card=160, fig=300).get(view, 420))
     if view in ('card', 'fig'): return
     hs = (w//2, h//2)
-    for g in 'ab': webp(film(L[g], False), p('_'+g), 90, size=hs)
+    inv = lambda y: -np.log(1-np.clip(y, 0, .9985)**2); enc = lambda x: np.sqrt(1-np.exp(-np.maximum(x, 0))); clean = film(full); Lx = {g: np.maximum(inv(clean)-inv(film(full-L[g])), 0) for g in 'ab'}
+    for g in 'ab': webp(enc(Lx[g]), p('_'+g), 90, size=hs)
     zz = np.where(z > 1e3, z[z < 1e3].max(), z); near = np.percentile(zz, .5); far = np.percentile(zz, 99.5); dd = np.clip((1/zz-1/far)/(1/near-1/far), 0, 1)
     q = Image.fromarray(np.uint8(dd*255)).resize(hs, Image.LANCZOS); from PIL import ImageFilter; q = q.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(4*s+1)); webp(q, p('_d'), 40)
     # proof: rebuild the picture from what ships
-    b = np.asarray(Image.open(p('')).convert('RGB')).astype('f')/255; up = lambda sfx: unfilm(np.asarray(Image.open(p(sfx)).convert('RGB').resize((w, h), Image.BICUBIC)).astype('f')/255, False)
-    off = refilm(np.maximum(unfilm(b)-up('_a'), 0)); true = film(L['rest']+L['b']); df = np.abs(off-true); print('lamps off: mean error %.4f, 99th pct %.4f' % (df.mean(), np.percentile(df, 99)))
-    Image.fromarray(np.uint8(np.clip(np.concatenate([b, off, true, df*4], 1), 0, 1)*255)).resize((w*4//3, h//3)).save(os.path.join(dst, '%s_%s_proof.jpg' % (key, view)), quality=85)
+    b = np.asarray(Image.open(p('')).convert('RGB')).astype('f')/255; up = lambda sfx: inv(np.asarray(Image.open(p(sfx)).convert('RGB').resize((w, h), Image.BICUBIC)).astype('f')/255); row = [b]
+    for g in 'ab': off = enc(inv(b)-up('_'+g)); true = film(full-L[g]); df = np.abs(off-true); row += [off, true]; print('%s off, rebuilt from the shipped files against the real render: mean error %.4f, 99th pct %.4f' % (g, df.mean(), np.percentile(df, 99)))
+    Image.fromarray(np.uint8(np.clip(np.concatenate(row, 1), 0, 1)*255)).resize((w*5//3, h//3)).save(os.path.join(dst, '%s_%s_proof.jpg' % (key, view)), quality=85)
     print('lum: under 25%%: %.2f  p5 %s' % ((base.mean(2) < .25).mean(), np.percentile(base.reshape(-1, 3), 5, axis=0)*255))
 if __name__ == '__main__':
     k, v, a, b = sys.argv[1:5]; run(k, v, a, b, json.loads(sys.argv[5]) if len(sys.argv) > 5 else None)
