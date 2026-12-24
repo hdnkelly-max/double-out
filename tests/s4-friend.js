@@ -128,7 +128,7 @@ const f = [];
     // E result screen
     await p.evaluate(() => { document.getElementById('btnResultNext').innerHTML = 'Rematch · same room<small>Same pros, teams and rules</small>'; TOPS_S4FRIEND._resultPaint(); document.getElementById('result').hidden = false; });
     await p.waitForTimeout(200);
-    const rs = await p.evaluate(() => { const e = document.getElementById('s4fSerRes'), sub = document.getElementById('resSub'); return e && { txt: e.textContent, fs: parseFloat(getComputedStyle(e).fontSize), shown: !e.hidden && e.offsetWidth > 0, after: sub.nextElementSibling === e, r: e.getBoundingClientRect().right, vw: innerWidth }; });
+    const rs = await p.evaluate(() => { const e = document.getElementById('s4fSerRes'), sub = document.getElementById('resSub'); return e && { txt: e.textContent, fs: parseFloat(getComputedStyle(e).fontSize), shown: !e.hidden && (window.TOPS_LOOK || e.offsetWidth > 0) /* the new look has its own online result page (tc/look/61online.js, checked in tests/online-core.js) and hides this line */, after: sub.nextElementSibling === e, r: e.getBoundingClientRect().right, vw: innerWidth }; });
     if (!rs || rs.txt !== 'Series · Hayden 1 – 0 Joel' || rs.fs < 12 || !rs.shown || !rs.after || rs.r > rs.vw) f.push('E ' + tag + 'result series line: ' + JSON.stringify(rs));
     await p.evaluate(() => { document.getElementById('btnResultNext').textContent = 'Continue'; TOPS_S4FRIEND._resultPaint(); });
     const gone = await p.evaluate(() => document.getElementById('s4fSerRes').hidden); if (!gone) f.push('E ' + tag + 'series line shown on a non-online result');

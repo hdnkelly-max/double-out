@@ -6,6 +6,13 @@ LIPS = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
 RBROW = [70,63,105,66,107,55,65,52,53,46]; LBROW = [300,293,334,296,336,285,295,282,283,276]; NOSE = [168,193,245,188,174,217,126,142,97,2,326,371,355,437,399,412,465,417]
 BALD = {'tgaz', 'tgraham', 'tscott'}
 def lab(c): return cv2.cvtColor((np.asarray(c, 'f4') / 255 if c.dtype == np.uint8 else c.astype('f4')), cv2.COLOR_RGB2LAB)
+_near = {}
+def nearest(cov):
+    k = hash(cov[::7, ::7].tobytes()); r = _near.get(k)
+    if r is None:
+        from scipy.ndimage import distance_transform_edt as edt
+        d, ix = edt(~cov, return_indices=True); q = np.flatnonzero((~cov) & (d <= 5)); _near.clear(); r = _near[k] = (q, np.ravel_multi_index((ix[0].ravel()[q], ix[1].ravel()[q]), cov.shape))
+    return r
 def fillr(img, cov):
     """pull-push: colours or masks bled past the chart edges, so no filter ever mixes in the empty background"""
     one = img.ndim == 2; c = (img[..., None] if one else img).astype('f4') * cov[..., None]; w = cov.astype('f4'); lv = [(c, w)]
@@ -13,6 +20,7 @@ def fillr(img, cov):
         c, w = lv[-1]; h = c.shape[0] // 2; C2 = c.reshape(h, 2, h, 2, -1).sum((1, 3)); W2 = w.reshape(h, 2, h, 2).sum((1, 3)); k = np.minimum(W2, 1); lv.append((C2 / np.maximum(W2, 1e-6)[..., None] * k[..., None], k))
     c, w = lv[-1]; cur = c / np.maximum(w, 1e-6)[..., None]
     for c, w in lv[-2::-1]: cur = c + np.repeat(np.repeat(cur, 2, 0), 2, 1) * (1 - w)[..., None]
+    q, src = nearest(cov); f = cur.reshape(-1, cur.shape[-1]).copy(); f[q] = f[src]; cur = f.reshape(cur.shape)      # the first texels past an edge belong to the nearest chart, never to an average of its neighbours
     return cur[..., 0] if one else cur
 def unlab(l): return np.clip(cv2.cvtColor(l.astype('f4'), cv2.COLOR_LAB2RGB), 0, 1)
 class Seg:
