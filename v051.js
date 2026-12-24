@@ -10,4 +10,3 @@ const _sh=showHub;showHub=function(){const r=_sh.apply(this,arguments);try{const
 })();
 </script>
 <style id="v051-css">.tl-ver{margin:8px 0 0;font:600 11px Manrope,sans-serif;letter-spacing:.08em;color:#9AA7A5;opacity:.8}</style>
-window.TOPS_MENU_ART=[0,1,2,3];
