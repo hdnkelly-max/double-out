@@ -13,9 +13,10 @@ def emat(name,col,s):
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*col,1); e.inputs[1].default_value=s; o=t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(e.outputs[0],o.inputs[0]); return m
 def text(s,p,size,m,ext=.012,bev=.003,rot=(math.pi/2,0,0),align='CENTER',font=None):
     c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.align_x=align; c.align_y='CENTER'; c.extrude=ext; c.bevel_depth=bev; c.materials.append(m); c.space_character=1.05
-    if font: c.font=font
+    if font: c.font=bebas()
     o=link(bpy.data.objects.new('t',c)); o.location=p; o.rotation_euler=rot; return o
-BEB=bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../fonts/bebas.ttf'))
+BEB='bebas'   # loaded on first use: reset() clears every font
+def bebas(): return bpy.data.fonts.get('bebas') or bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../fonts/bebas.ttf'))
 def board(p,scale=1,ring=True,face=0):
     """a real board, face to -Y, at p; returns nothing"""
     cream=mat('bcr',(.68,.60,.44),.85); bk=mat('bbk',(.012,.011,.010),.85); rd=mat('brd',(.55,.014,.020),.8); gn=mat('bgn',(.008,.20,.065),.8); X,Y,Z=p
