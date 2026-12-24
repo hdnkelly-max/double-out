@@ -13,7 +13,7 @@
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const img = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => i.naturalWidth > 8 ? ok(i) : no(new Error(src)); i.onerror = () => no(new Error(src)); i.src = ASSET(D + src); });
   const WHO = ['hayden', 'tdavid', 'tlee', 'tgene', 'taroha', 'tmatt', 'tpriya', 'ttane', 'tgraham'];
-  const FIG = ['hayden', 'group'];   /* figures that have been rendered (s4/look/title/hero_<who>.webp); anyone else gets the four mates, never somebody else's face */
+  const FIG = WHO.concat('group');   /* figures that have been rendered (s4/look/title/hero_<who>.webp); anyone else gets the four mates, never somebody else's face */
   let el, bg, fig, cv, gl, P, Q, U = {}, UQ = {}, T = {}, o = null, raf = 0, last = 0, t0 = 0, geo = null, dpr = 1, slow = 0, gen = 0, ready = false, aim = [0, 0], par = [0, 0], lit = 0, dust = null, frames = 0;
 
   const VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
