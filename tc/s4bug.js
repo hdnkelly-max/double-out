@@ -125,6 +125,8 @@
     const rtOn = !!(mine && can && $id('routes') && !$id('routes').hidden && document.querySelector('#routes .rt'));
     if (!rtOn) hudRt = false;
     const more = rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${hudRt}">More routes</button>` : '';
+    /* S5 LOOK: tc/look/40hud.js draws the dock from the same numbers (absent with ?look=0) */
+    if (window.TOPS_LOOK && window.TOPS_HUDVIEW) return { L, nm, need, z, mm: !!mm, body: TOPS_HUDVIEW({ S, me, op, L, nm, z, pair, need, mine, mateT, stake, oneDart, dbl, left, over, last, lr, hr, label, sub, avgOf, sug, alt, s, opened, can, rtOn, hudRt, legNo, purse: money() ? purse() : 0, who, nameOf, first, nm1, mateN, esc }) };
     const ttl = (money() || pair || innerWidth <= 430) ? '' : esc(nm.comp) + ' · ';
     const hdr = `<div class="bg bhdr"><span class="bt"><span class="btx">${ttl}<b>${z ? 'Set ' + (z.setNo || 1) : (pair ? 'Pairs · ' : '') + 'Leg ' + legNo}</b>${mm}</span>${more}</span>${z ? '<span class="bc">SETS</span>' : ''}<span class="bc">LEGS</span><span class="bc l">LEFT</span></div>`;
     return { L, nm, need, z, mm: !!mm, body: `${hdr}${row(0, '')}${row(1, lastPill)}${ft}` };

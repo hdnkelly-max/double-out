@@ -35,6 +35,47 @@ if (grp === 'test') { const [, f, ...rest] = process.argv[2].split(' '); const r
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
   }
+  /* "hud <WxH> <tier>": every state of the match graphics on one screen size, with a real iPhone's insets on the sizes that have them. The states are set by hand
+     (score, legs, visit) and drawn by the game's own code; the stamps are the game's own calls. h<W>_t<tier>_<state>.png */
+  if (grp === 'hud') {
+    const [, sz = '390x844', tr = '0'] = process.argv[2].split(' '), [W, H] = sz.split('x').map(Number), tier = +tr, mob = W < 900, pre = `h${W}_t${tier}_`;
+    const p = await open(W, H, mob ? 2 : 1, mob); const ins = W === 390 ? { top: 47, bottom: 34 } : W === 430 ? { top: 59, bottom: 34 } : W === 844 ? { top: 0, bottom: 21, left: 47, right: 47 } : null;
+    if (ins) await require(path.join(root, 'tests/_safearea.js')).safeArea(p, ins);
+    await boot(p); await seed(p); await p.evaluate(() => { save.totThrows = 500; try { localStorage.setItem('tops_tips', '0'); } catch (e) {} const c = career(); if (c) { c.darts = 300; c.pts = 6120; } persist(); }); await boot(p);
+    await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); beginMatch({ mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 5, start: 501 }); }, tier);
+    await p.waitForFunction(() => document.querySelector('#s4Intro.on'), null, { timeout: 90000 }).catch(() => log.push('no intro')); await p.waitForTimeout(350); await shot(p, pre + '01_faceoff_in'); await p.waitForTimeout(6500); await shot(p, pre + '01_faceoff');
+    await p.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }))); await p.waitForTimeout(900);
+    await p.evaluate(() => { try { $('hudTr').classList.remove('open'); } catch (e) {} }); await shot(p, pre + '02_bull');
+    for (let i = 0; i < 160; i++) { const st = await p.evaluate(() => { try { if (S.bull) { if (S.cur === 0 && !S.busy && S.bull.me == null) { S.busy = true; land(0, 0); } return 'bull'; } return S.cur === 0 && !S.busy ? 'my' : 'wait'; } catch (e) { return 'err'; } }); if (st === 'my') break; await p.waitForTimeout(400); }
+    await p.waitForTimeout(1500);
+    const T = (l) => { const v = l === 'BULL' ? 50 : l === 'MISS' ? 0 : l[0] === 'T' ? 3 * l.slice(1) : l[0] === 'D' ? 2 * l.slice(1) : +l; return { label: l, v }; };
+    const set = o => p.evaluate(o => { const need = Math.ceil(S.bestOf / 2); S.p[0].score = o.a; S.p[1].score = o.b; S.p[0].legs = o.la | 0; S.p[1].legs = o.lb | 0; Object.assign(S.p[0], { darts: 54, pts: 1160, t180: 1 }); Object.assign(S.p[1], { darts: 54, pts: 1098, t180: 0 });
+      S.cur = o.cur | 0; S.view = o.cur | 0; S.mateTurn = false; S.visit = o.v || []; S.dart = 1 + S.visit.length; S.busy = !!o.busy; S.plan = null; S.noPullUntil = 0; S.lastTiming = ''; S.lastRec = o.last ? { who: S.p[o.cur ? 0 : 1].disp || S.p[o.cur ? 0 : 1].name, labels: [], tot: o.last, rem: 0, bust: false, won: false } : null;
+      if (o.aim) setAim(o.aim[0], o.aim[1]); updateUI(); try { renderRoutes(); } catch (e) {} }, o);
+    const hold = o => p.evaluate(o => { window.__huFz && clearInterval(window.__huFz); window.__huFz = 0; if (o) { S.busy = true; } }, o);
+    await set({ a: 361, b: 344, aim: [0, 103], last: 85 }); await p.waitForTimeout(1400); await shot(p, pre + '03_aim');
+    await set({ a: 301, b: 344, v: [T('T20')], aim: [0, 103], last: 85 }); await p.waitForTimeout(500); await shot(p, pre + '04_dart1');
+    await set({ a: 121, b: 170, la: 1, lb: 1, aim: [0, 103], last: 140 }); await p.waitForTimeout(1200); await shot(p, pre + '05_checkout');
+    await set({ a: 40, b: 32, la: 2, lb: 2, v: [T('T20'), T('20')], aim: [0, 0], last: 60 }); await p.evaluate(() => { const t = targetPoint('D20'); setAim(t.x, t.y); }); await p.waitForTimeout(1200); await shot(p, pre + '06_matchdart');
+    await p.evaluate(() => { S.pulling = true; S.over = false; S.pull = .5; S.pullSrc = 'pad'; S.pullStart = performance.now(); }); await p.waitForTimeout(60); await shot(p, pre + '07_pull'); await p.evaluate(() => cancelPull());
+    await p.evaluate(() => { try { localStorage.setItem('tops_tips', '1'); } catch (e) {} TOPS_TIPS.set(1); save.totThrows = 0; }); await set({ a: 501, b: 501, aim: [0, 103] }); await p.waitForTimeout(900); await shot(p, pre + '08_hint_aim'); await p.evaluate(() => localStorage.setItem('tops_ft_aim', '3')); await p.waitForTimeout(700); await shot(p, pre + '08_hint_pull'); await p.evaluate(() => { TOPS_TIPS.set(0); save.totThrows = 500; });
+    /* stamps: ours, then his. busy, so nothing is thrown under them */
+    const stamp = async (n, name, sub, who) => { await p.evaluate(([n, sub, who]) => { S.busy = true; TOPS_scoreNum(n, n >= 100 ? 'gold' : n >= 60 ? 'silver' : 'white', sub, false, who); }, [n, sub || '', who || '']); await p.waitForTimeout(420); await shot(p, pre + name); await p.waitForTimeout(1500); };
+    await set({ a: 456, b: 501, v: [T('20'), T('5'), T('20')], busy: 1, aim: [0, 103] }); await stamp(45, '10_v45'); await set({ a: 416, b: 501, v: [T('T20'), T('5'), T('20')], busy: 1, aim: [0, 103] }); await stamp(85, '10_v85');
+    await set({ a: 161, b: 401, v: [T('T20'), T('20'), T('20')], busy: 1, aim: [0, 103] }); await stamp(100, '11_v100', '161 left · on a finish'); await set({ a: 361, b: 401, v: [T('T20'), T('T20'), T('20')], busy: 1, aim: [0, 103] }); await stamp(140, '12_v140');
+    await set({ a: 321, b: 401, v: [T('T20'), T('T20'), T('T20')], busy: 1, aim: [0, 103] }); await p.evaluate(() => { TOPS_S4MAX.play(true, '', true); TOPS_PAYOFF.p180(); }); await p.waitForTimeout(380); await shot(p, pre + '13_180'); await p.waitForTimeout(1200); await shot(p, pre + '13_180_tail'); await p.waitForTimeout(1800);
+    /* the opponent */
+    await set({ a: 361, b: 40, la: 1, lb: 1, cur: 1, busy: 1, last: 100 }); await p.waitForTimeout(1600); await shot(p, pre + '20_opp_needs'); await set({ a: 361, b: 416, la: 1, lb: 1, cur: 1, busy: 1, last: 100, v: [T('T20'), T('5'), T('20')] }); const on = await p.evaluate(() => S.p[1].disp || S.p[1].name); await stamp(85, '21_opp_85', '', on); await stamp(140, '22_opp_140', '', on);
+    await p.evaluate(() => TOPS_S4MAX.play(false, 'Pita', false)); await p.waitForTimeout(500); await shot(p, pre + '23_opp_180'); await p.waitForTimeout(2200);
+    /* our bust, a leg, a big out, the deciding leg, all through the game's own calls */
+    await safe('bust', async () => { await set({ a: 32, b: 120, la: 1, lb: 1, v: [T('20')], aim: [0, 103] }); await p.evaluate(() => { S.visitStart = 52; S.visit = [{ label: '20', v: 20 }, { label: 'T20', v: 60, bust: true }]; try { localStorage.setItem('tops_bustleg_seen', '1'); } catch (e) {} S.busy = true; flash('Bust', 'red'); }); await p.waitForTimeout(500); await shot(p, pre + '30_bust'); await p.waitForTimeout(2200); });
+    await set({ a: 0, b: 120, la: 2, lb: 1, v: [T('T20'), T('D18')], busy: 1, aim: [0, 103] }); await p.evaluate(() => TOPS_PAYOFF.win(96, ['T20', 'D18'], false, true)); await p.waitForTimeout(450); await shot(p, pre + '31_legwon'); await p.waitForTimeout(1500);
+    await p.evaluate(() => TOPS_S4MAX.checkout(121, true, ['T20', 'T11', 'D14'])); await p.waitForTimeout(700); await shot(p, pre + '32_bigout'); await p.waitForTimeout(2600);
+    await set({ a: 501, b: 501, la: 2, lb: 2, busy: 1, aim: [0, 103] }); await p.evaluate(() => { try { LOOK.bandOff(); } catch (e) {} try { startTurn(); } catch (e) {} }); await p.waitForTimeout(700); await shot(p, pre + '33_decider'); await p.waitForTimeout(2500);
+    await safe('sets', async () => { await p.evaluate(() => { S.s4 = S.s4 || {}; S.s4.sets = { toWin: 3, legs: 3, won: [1, 0], total: [1, 0], prev: [0, 0], setNo: 2, legInSet: 1, starter: 0, log: [] }; }); await set({ a: 241, b: 301, la: 1, lb: 2, aim: [0, 103], last: 60 }); await p.waitForTimeout(600); await shot(p, pre + '34_sets'); });
+    await p.evaluate(() => { const o = document.createElement('div'); o.id = 'tcWalk'; o.dataset.shot = '2'; o.style.cssText = 'position:fixed;inset:0;z-index:58'; o.innerHTML = '<div class="tc-wk-ban"><small>Now walking on</small><b>Hayden</b><em>The Accountant</em><span>♪ Chase the Sun</span></div><div class="tc-wk-skip">Tap to skip</div>'; document.body.appendChild(o); }); await p.waitForTimeout(700); await shot(p, pre + '35_lowerthird');
+  }
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
     await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); const o = { mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }; beginMatch(o); }, tier);
