@@ -6,6 +6,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 
+def join(key, view, src):
+    """bands with overlap -> one frame"""
+    import glob
+    fs = sorted(glob.glob(os.path.join(src, '**', '%s_%s_p*of*.npz' % (key, view)), recursive=True)); D = [np.load(f) for f in fs]; out = {}
+    for k in D[0].files:
+        A = [d[k].astype('f') for d in D]; a = A[0]
+        for b in A[1:]: o = 80; t = np.linspace(0, 1, o)[:, None] if a.ndim == 2 else np.linspace(0, 1, o)[:, None, None]; m = a[-o:]*(1-t)+b[:o]*t if k != 'depth' else b[:o]; a = np.concatenate([a[:-o], m, b[o:]])
+        out[k] = a.astype('float16'); print(k, a.shape)
+    np.savez(os.path.join(src, '%s_%s.npz' % (key, view)), **out)
+
+def fgcard(key, view, a, e, dst):
+    from venues_a import film
+    from PIL import Image
+    al = np.clip(a[..., 3:], 0, 1); rgb = film(a[..., :3]/np.maximum(al, 1e-3)*e*(al > .003)); h, w = al.shape[:2]; im = Image.fromarray(np.uint8(np.concatenate([np.clip(rgb, 0, 1), al], 2)*255+.5), 'RGBA').resize((w//2, h//2), Image.LANCZOS); p = os.path.join(dst, '%s_%s_f.webp' % (key, view)); im.save(p, 'WEBP', quality=86, method=6); print('wrote', p, os.path.getsize(p)//1024, 'KB')
+
 def run(key, view, src, dst, over=None):
     from venues_a import film, unfilm, refilm, lens, webp, blur, GROUPS
     d = np.load(os.path.join(src, '%s_%s.npz' % (key, view))); G = json.load(open(os.path.join(src, '%s_%s.grade.json' % (key, view)))); G.update(over or {}); nm = 'pane' if view == 'fig' else view; os.makedirs(dst, exist_ok=True)
@@ -39,6 +54,7 @@ def pack(key, src, dst):
     J = json.load(open(os.path.join(src, key+'.raw.json'))); n = J.pop('groupNames', dict(a='lamps', b='window and telly')); J['curve'] = dict(type='exp', p=.5)
     J['groups'] = dict(rest='full', a=dict(name=n['a'], idle=.05, rate=.35), b=dict(name=n['b'], idle=.10, rate=1.1)); J.update(json.load(open(os.path.join(src, key+'_white.json')))); J.setdefault('envGain', 1.); json.dump(J, open(os.path.join(dst, key+'.json'), 'w'), indent=1); print(json.dumps(J))
 
-if __name__ == '__main__' and sys.argv[1] == 'pack': pack(*sys.argv[2:5])
+if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5])
+elif __name__ == '__main__' and sys.argv[1] == 'pack': pack(*sys.argv[2:5])
 elif __name__ == '__main__':
     k, v, a, b = sys.argv[1:5]; run(k, v, a, b, json.loads(sys.argv[5]) if len(sys.argv) > 5 else None)

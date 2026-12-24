@@ -257,3 +257,8 @@ def people(view):
         S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('tpita', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
         S('tbigmal', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tmatt', 6.9, -3.12, pi, pose='sit', look=.25)
         if pn: S('taroha', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('ttane', 10.35, 1.05, -.6, look=.2)
+
+def foreground(W, view):
+    """Close to the lens, out of focus. Local frame: x right, y into the room, origin under the camera"""
+    sg = 1 if view == 'walk' else -1; x, y = sg*.52, 1.05
+    W.lathe('wd_table', [(0, .95), (.33, .95), (.345, .962), (.345, .985), (.333, 1.0), (0, 1.0)], (x, y, 0), seg=64, grain=True); coaster(W, x-sg*.10, y-.02, 1.0); pint(W, x-sg*.10, y-.02, 1.002, .55, 'beer_ale'); candle(W, x+sg*.10, y+.09, 1.0); pint(W, x+sg*.04, y-.17, 1.0, .12, 'beer_lager')

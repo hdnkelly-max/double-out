@@ -342,3 +342,6 @@ def people(view):
         S('tblair', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3, arms=elbow); S('tmaree', 7.35, -3.38, pi, pose='sit', seat=.47, height=1.62); S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
         S('tjosh', 10.0, -2.05, .1, pose='sit', seat=.47, look=.2)
         if pn or view == 'card': S('tpete', 11.6, -.9, pi/2+.7, look=.3); S('tgaz', 12.1, -1.5, -.5)
+
+def foreground(W, view):
+    sg = -1 if view == 'walk' else 1; x, y = sg*.62, 1.35; W.st[-1] = W.st[-1] @ Matrix.Translation((0, 0, .16)); trestle(W, x+sg*.35, y, .06); jug(W, x-sg*.22, y+.05, .735, .55); coaster(W, x-sg*.38, y-.16, .735); pint(W, x-sg*.38, y-.16, .737, .5, 'beer_lager'); pint(W, x-sg*.05, y-.20, .737, .3, 'beer_ale')
