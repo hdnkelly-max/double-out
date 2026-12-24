@@ -1,0 +1,16 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "hayden: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [],
+ "msgs": {}
+}

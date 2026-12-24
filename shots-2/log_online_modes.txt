@@ -1,0 +1,39 @@
+  97.6s  == run
+ 102.4s  shot m_01_run_start
+ 102.7s  [":Fresh run",":Today’s daily"]
+ 102.9s  msg Fresh run
+ 106.9s  shot m_02_run_0
+ 107.2s  pick ♥• CommonDeep Breath IAdrenaline fades 1
+ 111.3s  shot m_02_run_1
+ 111.6s  pick ♠Easier routePete the PlumberAverages ab
+ 120.4s  shot m_02_run_2
+ 121.0s  hub Tap to start
+ 126.8s  shot m_02_run_3
+ 127.4s  ["btnMenu:Menu"]
+ 128.1s  {"run":true,"tier":0,"lives":3,"next":{"oppName":"Pete the Plumber","oppAvg":59,"legs":1,"decider":false,"pairs":false,"din":false,"twist":null,"mateName":"Haupai Rua","mateAvg":50,"oppName2":"Shazza","myTeam":"New Zealand","oppTeam":"Australia","oppKey":"Pete the Plumber","oppRaw":54,"_d":2,"draftWin":3},"drafts":1}
+ 128.1s  == run match
+ 136.1s  shot m_03_run_intro
+ 161.0s  shot m_04_run_match
+ 171.4s  ok
+ 176.3s  shot m_05_run_after_0
+ 180.9s  shot m_05_run_after_1
+ 185.5s  shot m_05_run_after_2
+ 190.8s  shot m_05_run_after_3
+ 195.0s  shot m_05_run_after_4
+ 198.1s  shot m_05_run_after_5
+ 201.5s  shot m_05_run_after_6
+ 205.3s  shot m_05_run_after_7
+ 205.3s  == practice
+ 258.3s  shot m_06_practice
+ 259.3s  shot m_07_practice_b
+ 259.3s  [["doubles","Doubles ladder",30,""],["scoring","Scoring 20s",30,""],["rhythm","Release rhythm",30,""],["dbl9","Doubles drill",9,""],["clock","Round the clock",null,"soon"],["builder","Checkout builder",null,"soon"]]
+ 269.7s  shot m_08_drill
+ 354.7s  shot m_09_drill_result
+ 416.6s  shot m_10_free
+  ok    hayden: no page errors
+ 416.6s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","tc srv {message: TypeError: Failed to fetch, details: TypeError: Failed to fetch\n    at https://cdn.jsde…base-js@2.49.1/dist/umd/supabase.min.js:1:107355), hint: , code: }"]
+  ok    no request to any host we do not fake
+ 416.6s  messages {}
+ 416.6s  rest {"/tops_saves_s4":8,"/rpc/tops_s3_mine":1,"/rpc/tops_init4":1,"/tops_log":11,"/rpc/tops_save4_put":11,"/rpc/tc_state":54,"/tops_bestleg_s3":4,"/tops_perf":5,"/tops_players_s4":3}
+
+2/2 ok; faults:

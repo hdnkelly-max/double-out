@@ -1,0 +1,53 @@
+ 122.1s  == three in a room
+ 175.7s  shot c_01_lobby3_h
+ 178.1s  shot c_01_lobby3_l
+ 178.1s  == host leaves the lobby
+  FAULT the room still has a host after the host reloads   [{"none":1,"res":false,"lob":false,"fr":false,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},[["Lee",false],["Gene",false]]]
+ 222.5s  shot c_02_hostless
+ 223.2s  shot c_02_host_back
+ 233.5s  == three way match
+  FAULT hayden is in
+  FAULT lee is in
+  ok    gene is in
+ 339.7s  shot c_03_match3
+  ok    three way start: same board on every phone
+ 342.7s  == a round
+ 360.5s  gene stuck
+ 378.9s  lee stuck
+ 387.3s  shot c_04_round_h
+ 395.1s  shot c_04_round_l
+ 430.2s  hayden ok,ok,ok
+  ok    three way round: same board on every phone
+ 437.4s  == one quits on their turn
+ 484.2s  lee not my go
+ 552.3s  lee ok,ok,ok
+ 644.9s  shot c_05_left
+  ok    the game goes on without him
+  FAULT after someone left: same board on every phone   ["[\"7931b501-2ju2r9\",0,[[\"Gene Walsh\",110,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,4]]]","[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,7]]]"]
+ 648.8s  == finish 3
+ 696.7s  hayden 144 T20,T20,D12 not my go
+ 707.1s  lee 167 T20,T19,BULL no pull {"b":true,"v":1,"br":false}
+  FAULT ends on both
+ 722.7s  shot c_06_result3
+ 729.7s  shot c_06_result3_l
+ 729.7s  null
+ 729.7s  == code nobody hosts
+ 847.7s  shot c_07_join_none_a
+ 852.1s  shot c_08_join_none_b
+ 852.1s  {"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"No game found for QQQQ. Check the code with whoever is hosting."}
+  ok    hayden: no page errors
+ 852.1s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","TOPS sync fixed a desync 1 {t: snap, q: 10, from: g-bghqxo, leg: 0, next: 7931b501-2ju2r9}","TOPS sync fixed a desync 2 {t: snap, q: 19, from: g-bghqxo, leg: 0, next: g-7jtzc4}","TOPS referee corrected this phone 1 {v: 6, players: Array(3), teams: false, start: 170, din: false}"]
+  ok    lee: no page errors
+ 852.1s  lee warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","TOPS referee corrected this phone 1 {v: 0, players: Array(3), teams: false, start: 170, din: false}","TOPS referee corrected this phone 2 {v: 3, players: Array(3), teams: false, start: 170, din: false}","TOPS referee corrected this phone 3 {v: 6, players: Array(3), teams: false, start: 170, din: false}","TOPS referee corrected this phone 4 {v: 6, players: Array(3), teams: false, start: 170, din: false}","TOPS sync fixed a desync 1 {t: snap, q: 21, from: 7931b501-2ju2r9, leg: 0, next: g-bghqxo}","TOPS referee corrected this phone 5 {v: 6, players: Array(3), teams: false, start: 170, din: false}"]
+  ok    gene: no page errors
+ 852.1s  gene warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","TOPS sync fixed a desync 1 {t: snap, q: 10, from: g-bghqxo, leg: 0, next: 7931b501-2ju2r9}","TOPS sync fixed a desync 2 {t: snap, q: 19, from: g-bghqxo, leg: 0, next: g-7jtzc4}"]
+  ok    no request to any host we do not fake
+ 852.1s  messages {"fmt":55,"start":1,"live":1015,"sres":31,"sync":6,"chand":6,"dart":56,"cdone":6,"snap":20,"ach":2}
+ 852.1s  rest {"/tops_saves_s4":6,"/rpc/tops_s3_mine":3,"/rpc/tops_s4_conflict_put":2,"/rpc/tops_init4":3,"/rpc/tc_state":54,"/tops_mp_results":5,"/tops_players_s4":5,"/rpc/tops_save4_put":2,"/tops_log":12,"/rpc/tops_ref_state":341,"/rpc/tops_ref_start":1,"/rpc/tops_ref_dart":7,"/tops_perf":1}
+
+8/13 ok; faults:
+ - the room still has a host after the host reloads  [{"none":1,"res":false,"lob":false,"fr":false,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},[["Lee",false],["Gene",false]]]
+ - hayden is in  ""
+ - lee is in  ""
+ - after someone left: same board on every phone  ["[\"7931b501-2ju2r9\",0,[[\"Gene Walsh\",110,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,4]]]","[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,7]]]"]
+ - ends on both  ""
