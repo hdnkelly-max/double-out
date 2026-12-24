@@ -35,7 +35,7 @@
   const eng = m => ({ music: m.music / .8, crowd: m.crowd, caller: m.caller, sfx: m.sfx });
   { const AN = window.AudioNode && AudioNode.prototype, _c = AN && AN.connect; if (_c) AN.connect = function (d) { if (E && !this.__snd && d && !d.__snd && this.context === E.ctx && (d === AU.master || d === E.ctx.destination)) { ST.rerouted++; return _c.call(this, E.V.leg); } return _c.apply(this, arguments); }; }
   function attach() {
-    if (E || !AU.ctx || !AU.master) return E; E = safe(() => SND._make({ ctx: AU.ctx, master: AU.master, load: u => get(u).then(b => { delete PRE[u]; if (!b) throw new Error('no ' + u); return b; }), voice: vget, log: e => { if (window.TOPS_SNDLOG) TOPS_SNDLOG.push(e); }, on: () => AU.on && !held(), caller: () => AU.caller }), null); if (!E) return null;
+    if (E || !AU.ctx || !AU.master) return E; E = safe(() => SND._make({ ctx: AU.ctx, master: AU.master, load: u => get(u).then(b => { delete PRE[u]; if (!b) throw new Error('no ' + u); return b; }), voice: vget, tell: d => window.dispatchEvent(new CustomEvent('tops:crowd', { detail: d })), log: e => { if (window.TOPS_SNDLOG) TOPS_SNDLOG.push(e); }, on: () => AU.on && !held(), caller: () => AU.caller }), null); if (!E) return null;
     safe(() => AU.crowdGain && AU.crowdGain.disconnect());   /* the old synthetic hum */
     E.setMix(eng(MIX)); E.load('core'); E.setVenue(tier()); safe(() => { const C = window.TopsCards && TopsCards.Sfx; if (C) C.ctx = AU.ctx; }); watch(); if (window.__walkOut) toMusic(window.__walkOut); return E;
   }
@@ -55,8 +55,8 @@
   let t20 = 0, t20s = null;
   function hitSound(x, y, far, h, bo) {
     if (bo) { P('bounce', { far }); P('clatter', { at: .33, far }); return; }
-    const near = wireGap(x, y) < .9; if (!h || h.v === 0) { P('hit_miss', { far }); if (near) P('wire', { far, gain: -6 }); return; }
-    P(h.label === 'BULL' ? 'hit_bull' : h.m === 3 ? 'hit_treble' : h.dbl ? 'hit_double' : 'hit', { far }); if (near) P('wire', { far, gain: -5 });
+    const near = wireGap(x, y) < .9, rm = SND.VENUES[E.venue()].hit, o = { far, semi: rm[0], gain: rm[1], send: rm[2] }; if (!h || h.v === 0) { P('hit_miss', o); if (near) P('wire', { far, gain: -6 }); return; }
+    P(h.label === 'BULL' ? 'hit_bull' : h.m === 3 ? 'hit_treble' : h.dbl ? 'hit_double' : 'hit', o); if (near) P('wire', { far, gain: -5 });
   }
   if (typeof land === 'function') {
     const _l = land; land = function (x, y, far) {
@@ -67,17 +67,17 @@
     };
   }
   function after(s, c) {
-    if (s0() !== s) return; const me = c.me, last = s.visit && s.visit[s.visit.length - 1], bust = !!(last && last.bust), won = me.legs > c.legs, done = c.dart === 3 && !bust && !won, got = c.vs - me.score, o = { mine: c.mine }, g = c.mine ? 0 : -7;
+    if (s0() !== s) return; const me = c.me, last = s.visit && s.visit[s.visit.length - 1], bust = !!(last && last.bust), won = me.legs > c.legs, late = s.cine && window.TOPS_FEEL ? .75 : 0, done = c.dart === 3 && !bust && !won, got = c.vs - me.score, o = { mine: c.mine }, g = c.mine ? 0 : -7;
     if (t20s !== s.visit) { t20s = s.visit; t20 = 0; }
     if (bust) { if (c.mine) sting('bust', { at: .04 }, 1400); React('bust', o); return; }
     if (won) {
       const match = me.legs >= c.need, bull = c.h && c.h.label === 'BULL'; hushLeg(match ? 4200 : 2600);
-      if (match) { if (c.mine) { P('match', { at: .5 }); if (bull) P('bullfin', { gain: -4 }); } else P('lose', { at: 1.5 }); React('match', o); }
+      if (match) { if (c.mine) { P('match', { at: .5 + late * .5 }); if (bull) P('bullfin', { gain: -4 }); } else P('lose', { at: 1.5 }); React('match', o); }
       else { P(bull && c.mine ? 'bullfin' : 'leg', { at: .06, gain: g }); React(c.vs >= 100 ? 'out' : 'leg', o); }
       return;
     }
     if (c.h && c.h.n === 20 && c.h.m === 3 && !c.bo) { t20++; if (t20 < 3) P('perfect', { gain: (t20 === 1 ? -13 : -10) + (c.mine ? 0 : -5), semi: t20 === 1 ? -7 : -3, at: .02 }); }   /* the 180 ladder: each T20 rings a step higher */
-    if (done && got >= 180) { sting('max180', { gain: g }, 3600); React('max', o); }
+    if (done && got >= 180) { sting('max180', { gain: g, at: late }, 3600); React('max', o); }
     else if (done && got >= 140) { sting('ton40', { at: .05, gain: g }, 1700); React('big', o); }
     else if (done && got >= 100) { sting('ton', { at: .05, gain: g }, 1100); React('ton', o); }
     else if (c.chance && !s.done) React('ooh', o);
@@ -85,7 +85,7 @@
   }
   if (typeof release === 'function') { const _r = release; release = function () {
     const s = s0(), was = !!(s && s.pulling); quiet++; let r; try { r = _r.apply(this, arguments); } finally { quiet--; }
-    if (was && s0() === s && !s.pulling) safe(() => { const Fl = window.TOPS_FEEL, rel = Fl && Fl.REL || 150; P('whoosh', { at: Math.max(0, rel - 45) / 1000 }); if (s.cine) { const fly = Fl && Fl.flyMs ? Fl.flyMs(s, 0, true) : 2400; P('riser', { at: Math.max(0, (rel + fly - 1330) / 1000) }); } });
+    if (was && s0() === s && !s.pulling) safe(() => { const Fl = window.TOPS_FEEL, rel = Fl && Fl.REL || 150; P('whoosh', { at: Math.max(0, rel - 45) / 1000 }); if (s.cine) { const fly = Fl ? (Fl.flyMs ? Fl.flyMs(s, 0, true) : 1500) : 2400; P('riser', { at: Math.max(0, (rel + fly - 1330) / 1000) }); } });
     return r; }; }
   if (typeof startPull === 'function') { const _p = startPull; startPull = function () { const s = s0(), was = !!(s && s.pulling); quiet++; let r; try { r = _p.apply(this, arguments); } finally { quiet--; } if (s && s.pulling && !was) P('lock'); return r; }; }
   if (typeof startTurn === 'function') { const _s = startTurn; startTurn = function () { const s = s0(), had = safe(() => s && !s.bull && !s.done && V.stuck && V.stuck.filter(d => d.visible !== false).length, 0); quiet++; let r; try { r = _s.apply(this, arguments); } finally { quiet--; } if (had) P('pull_out', { gain: s && s.cur === 0 ? -5 : 0, far: false, at: .03 }); return r; }; }
@@ -94,9 +94,9 @@
   sfxDartHit = (_h => function (kind, far) { if (muted() && quiet) return; if (E && E.ready('core')) { P(kind === 'miss' ? 'hit_miss' : kind === 'wire' ? 'wire' : 'hit', { far }); return; } return _h.apply(this, arguments); })(sfxDartHit);
   noiseBurst = (_n => function (o) { o = o || {}; if (E) { if (o.freq === 900 && o.q === .4) { P('whoosh', { gain: -7, send: .3 }); return; }   /* the opponent lets go */
       if (muted() || (o.dur === .04 && o.q === .8) || (o.dur === .13 && o.freq === 1500)) return; } return _n.apply(this, arguments); })(noiseBurst);   /* the match-dart hand clap and the flight hiss have proper sounds now */
-  thump = (_t => function (f, d, g, at) { if (E) { if (f === 56 && d === .12) { P('heart', { gain: g >= .2 ? 1 : -4 }); return; } if ((f === 48 && d === .14) || muted()) return; } return _t.apply(this, arguments); })(thump);
+  thump = (_t => function (f, d, g, at) { if (E) { if (f === 48 && d === .34) { P('set'); return; } if (f === 58 && d === .22) { P('set', { gain: 2, semi: -3 }); return; } if (f === 56 && d === .12) { P('heart', { gain: g >= .2 ? 1 : -4 }); return; } if ((f === 48 && d === .14) || muted()) return; } return _t.apply(this, arguments); })(thump);
   sfxSwell = (_w => function (lv, d, f) { if (!E) return _w.apply(this, arguments); if (muted() || (f === 520 && d === 1.3)) return; if (f === 560 && d === 1.5) { sting('decider', {}, 1600); return; } React(f <= 450 ? 'ooh' : 'ton'); })(sfxSwell);
-  sfxCheer = big => React(big ? 'big' : 'ton'); sfxClap = () => React('ton'); sfxGroan = () => React('lo');   /* these three had been switched off: MC intros, promotions and level-ups were silent */
+  let hold = 0; sfxCheer = big => { if (now() > hold) React(big ? 'big' : 'ton'); }; sfxClap = () => React('ton'); sfxGroan = () => React('lo');   /* these three had been switched off: MC intros, promotions and level-ups were silent */
   sfxHeart = () => P('heart', { gain: -1 }); sfxLock = () => {}; sfxLevel = () => { if (!muted()) P('ui_note'); };
   sfxPerfect = n => { const k = [0, 2, 4, 7, 9, 12][Math.max(0, Math.min(5, n | 0))]; if (muted() && n >= 4) return; P('perfect', { semi: k }); safe(() => navigator.vibrate && LOOK.haptics() && navigator.vibrate(12)); };
   safe(() => { if (typeof sfxC === 'function') sfxC = k => P({ thud: 'ui_stamp', coin: 'ui_coin', tick: 'ui_tick', lvl: 'ui_note' }[k] || 'ui_tick'); });
@@ -107,7 +107,7 @@
   if (typeof callVisit === 'function') { const _cv = callVisit; callVisit = function (total, ctx) {
     const s = s0(); if (!E || !s) return _cv.apply(this, arguments); let who = null, need = 1; safe(() => { who = s.p[s.cur]; need = Math.ceil((s.bestOf || 1) / 2); });
     inVisit = true; quiet++; if (total < 20 || ctx) E.duck('leg', -60, 0, E.ctx.currentTime + 1.3, .01, .1); let r; try { r = _cv.apply(this, arguments); } finally { inVisit = false; quiet--; }
-    safe(() => { if (ctx === 'gameshot') { const m = who && who.legs >= need; E.say(m ? 'gsm' : 'gl' + Math.max(1, Math.min(13, legsPlayed())), { delay: m ? .2 : .5 }); } else if (ctx === 'bust') E.say('bust', { delay: .35 }); else if (total === 180) E.say('lee_180', { delay: .95 }); else E.say('s' + total, { delay: total >= 100 ? .32 : .22 }); });
+    safe(() => { if (ctx === 'gameshot') { const m = who && who.legs >= need; E.say(m ? 'gsm' : 'gl' + Math.max(1, Math.min(13, legsPlayed())), { delay: m ? .2 : .5 }); } else if (ctx === 'bust') E.say('bust', { delay: .35 }); else if (total === 180) E.say('lee_180', { delay: s.cine && window.TOPS_FEEL ? 1.35 : .95 }); else E.say('s' + total, { delay: total >= 100 ? .32 : .22 }); });
     return r; }; }
   /* every other spoken line in a match ("you require", "game on") is mapped to a recording by TOPS_lineClip: that is where it is picked up */
   if (window.TOPS_lineClip) { const _lc = TOPS_lineClip; window.TOPS_lineClip = function () { const k = _lc.apply(this, arguments); if (k && E && !inVisit && s0() && !s0().done) safe(() => E.say(k, { delay: k[0] === 'r' ? .3 : .1, wait: k[0] === 'r' ? 2.6 : 1.5 })); return k; }; }
@@ -147,7 +147,7 @@
   function beat() { return safe(() => {
     if (!E || !AU.on) return null; if (OWN && !OWN.dead) return beatOf(OWN.key, OWN.pos(), 'walk');
     if (window.__walkOut && WK) { const k = WK.key === 'club' ? 'club_bass' : WK.key; return beatOf(k, E.ctx.currentTime - WK.t0, 'walk'); }
-    const w = window.TOPS_WALKON_API; if (w) { const st = w.state(); if (st.src && !st.paused && st.vol > .02) return beatOf(keyOf(st.src), elTime(w._el()), 'walk'); if (st.yt) return beatOf(null, (st.ms || 0) / 1000, 'walk'); }
+    const w = window.TOPS_WALKON_API; if (w) { const st = w.state(), en = window.TOPS_ENTRANCE; if (st.src && !st.paused && (st.vol > .02 || (en && en.playing && en.playing()))) return beatOf(keyOf(st.src), elTime(w._el()), 'walk'); if (st.yt) return beatOf(null, (st.ms || 0) / 1000, 'walk'); }
     const m = window.TOPS_MUSIC_API; if (m) { const st = m.state(); if (st.track && !st.paused) return beatOf(st.track, elTime(m._el()), 'menu'); } return null; }, null); }
   /* fn({beat, bar, inBar, bpm, key, late}) as each beat is heard; returns the function that stops it. Runs only while someone listens */
   function onBeat(fn) { subs.add(fn); if (!subT) subT = setInterval(() => { const b = document.hidden ? null : beat(); if (!b || b.beat == null || b.beat < 0) { lastBeat = null; return; } if (lastBeat && lastBeat.k === b.key && b.beat <= lastBeat.b && b.beat > lastBeat.b - 4) return; const first = !lastBeat; lastBeat = { k: b.key, b: b.beat }; if (first && b.phase > .3) return; subs.forEach(f => safe(() => f({ beat: b.beat, bar: b.bar, inBar: b.inBar, bpm: b.bpm, key: b.key, late: b.phase * 60000 / b.bpm }))); }, 20); return () => { subs.delete(fn); if (!subs.size && subT) { clearInterval(subT); subT = 0; lastBeat = null; } }; }
@@ -161,7 +161,7 @@
     stop(ms) { const w = OWN; if (!w) return; w.dead = true; OWN = null; ms = ms == null ? 900 : ms; const g = own && own.__g; if (g && g.gain && E) { const t = E.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, Math.max(.01, ms / 3000)); } setTimeout(() => { if (!OWN) { try { own.pause(); } catch (e) {} window.TOPS_MUSIC_HOLD = false; } }, ms + 60); },
     playing: () => !!OWN, bus: () => E ? E.V.walk : null, tracks: () => Object.keys(BEAT),
     level() { if (!E) return 0; if (!walk._a) { const a = walk._a = E.ctx.createAnalyser(); a.__snd = 1; a.fftSize = 1024; E.V.walk.connect(a); walk._d = new Float32Array(1024); } walk._a.getFloatTimeDomainData(walk._d); let e = 0; for (let i = 0; i < 1024; i++) e += walk._d[i] * walk._d[i]; return Math.min(1, Math.sqrt(e / 1024) * 4); } };
-  Object.assign(SND, { beat, onBeat, walk });
+  Object.assign(SND, { beat, onBeat, walk, crowd: () => E ? E.crowdLevel() : 0 });
 
   /* ---------------- 5. music: two decks, crossfaded, through the mix ---------------- */
   const media = (el, bus) => { if (!E || el.__g) return el.__g; try { const c = E.ctx, n = c.createMediaElementSource(el), g = c.createGain(); n.__snd = g.__snd = 1; let v = el.volume; g.gain.value = v; n.connect(g); g.connect(bus || E.V.music); el.volume = 1; el.__n = n; Object.defineProperty(el, 'volume', { configurable: true, get: () => v, set: x => { v = Math.max(0, Math.min(1, +x || 0)); g.gain.setTargetAtTime(v, c.currentTime, .03); } }); el.__g = g; } catch (e) { ST.errors++; el.__g = false; } return el.__g; };
@@ -189,7 +189,12 @@
     API.state = () => { const d = D[on]; return { track: d.k, vol: +(d.f * .32).toFixed(2), src: d.a.src, paused: d.a.paused, list: list.slice() }; }; API._el = () => D[on].a; SND.musicWait = ms => { wait = now() + ms; };
     if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { wait = now() + 4200; return _em.apply(this, arguments); }; }   /* the menu track waits for the win to finish */
   } else SND.musicWait = () => {};
-  setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => media(TOPS_WALKON_API._el(), E.V.walk)); }, 250);
+  setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => { if (!E.V.song) { const g = E.V.song = E.ctx.createGain(); g.__snd = 1; g.gain.value = .6; g.connect(E.V.walk); } media(TOPS_WALKON_API._el(), E.V.song); }); }, 250);   /* the walk-on songs were mastered 4 dB over the room */
+
+  /* the new walk-on (tc/look/50studio4_walk.js) says what it is doing: a boom and the room on the big step, footsteps on the walkway, the room again when you meet */
+  addEventListener('tops:walk', e => safe(() => { const d = e.detail || {}; if (!E && !attach()) return; if (d.phase === 'start') { const v = d.level | 0; if (v !== E.venue()) E.setVenue(v); E.load('moment'); if (d.who !== 'both') P('walk', { gain: (d.song ? -9 : -2) + (v < 2 ? -5 : 0) }); else React('ton'); hold = now() + 900; }
+    else if (d.phase === 'hit') { E.calm(); React(d.who === 'opp' && E.venue() < 6 ? 'ton' : 'mc', { mine: d.who !== 'opp' }); hold = now() + 1800; } else if (d.phase === 'step') P('step', { gain: d.who === 'opp' ? -3 : 0, pan: (stepN++ % 2 ? .15 : -.15) }); }));
+  let stepN = 0;
 
   /* ---------------- 6. mute, silent switch, interruptions ---------------- */
   if (typeof persistAudio === 'function') { const _p = persistAudio; persistAudio = function () { const r = _p.apply(this, arguments); safe(() => { if (E && !AU.on) { E.stopAll(60); walk.stop(60); } else if (E && !AU.caller) E.quiet(60); }); return r; }; }
@@ -214,7 +219,9 @@
   }
   function went(n) { const c = n.classList; if (n.id === 'rbMenuSheet' || (c && (c.contains('tc-sheet') || c.contains('s4sp-sheet')))) { sheetAt = now(); P('ui_close'); } }
   new MutationObserver(ms => { if (!E) return; for (const m of ms) { m.addedNodes.forEach(n => { if (n.nodeType === 1) safe(() => came(n)); }); m.removedNodes.forEach(n => { if (n.nodeType === 1) safe(() => went(n)); }); } }).observe(document.body, { childList: true });
-  let cer = false; new MutationObserver(() => { const c = document.body.classList.contains('s4-cer'); if (c === cer) return; cer = c; if (!c || !E) return; safe(() => { const v = E.venue(); E.quiet(200); P('trophy', { at: v ? .95 : .1 }); E.calm(); React('match', { at: v ? .1 : .3 }); setTimeout(() => { E.calm(); React('max', { at: 0, gain: -2 }); }, v ? 4200 : 3300); SND.musicWait(0); }); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  /* the look's own champion screen (tc/look/60moments.js): the trophy music when the cup goes up, once per win */
+  let cup = -1e9; new MutationObserver(() => { if (!E || !document.documentElement.classList.contains('mo-hold') || now() - cup < 25000 || !document.querySelector('.mo-champ')) return; cup = now(); E.quiet(200); sting('trophy', { at: .05 }, 4000); E.calm(); React('match', { at: 3 }); SND.musicWait(7500); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  let cer = false; new MutationObserver(() => { const c = document.body.classList.contains('s4-cer'); if (c === cer) return; cer = c; if (!c || !E) return; safe(() => { const v = E.venue(); cup = now(); E.quiet(200); P('trophy', { at: v ? .95 : .1 }); E.calm(); React('match', { at: v ? .1 : .3 }); setTimeout(() => { E.calm(); React('max', { at: 0, gain: -2 }); }, v ? 4200 : 3300); SND.musicWait(0); }); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   /* the card pack's own recordings, on the one context and brought up to level; the rare ones get a layer under them */
   safe(() => { const C = window.TopsCards && TopsCards.Sfx; if (!C) return; const CB = {}; C.init = function (base) { if (base) C.base = base; C.ctx = AU.ctx || C.ctx; C.names.forEach(load1); return Promise.resolve(); };
     const load1 = n => CB[n] || (CB[n] = get(C.base + n + '.mp3').then(b => b && AU.ctx ? AU.ctx.decodeAudioData(b) : null).catch(() => null));

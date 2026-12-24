@@ -1,13 +1,14 @@
-/* sound levels: four rows, same block in the menu sheet and the match menu */
-html.look .snd-mix{display:grid!important;gap:4px;margin:12px 0 4px;font-family:Barlow,sans-serif}
-html.look .snd-mix .snd-r{display:grid!important;grid-template-columns:64px 1fr 30px;align-items:center;gap:12px;min-height:44px;color:#F4F0E8;font-size:15px;font-weight:600}
-html.look .snd-mix output{color:#A6A8AE;font-size:13px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-html.look .snd-mix input{-webkit-appearance:none!important;appearance:none!important;width:100%!important;min-width:0;height:44px!important;margin:0;background:none;cursor:pointer;touch-action:pan-y}
-html.look .snd-mix input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#F4F0E8 var(--v,100%),rgba(255,255,255,.14) var(--v,100%))}
-html.look .snd-mix input::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
-html.look .snd-mix input::-moz-range-progress{height:4px;border-radius:2px;background:#F4F0E8}
-html.look .snd-mix input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#F4F0E8;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-html.look .snd-mix input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F4F0E8;border:0}
-html.look .snd-mix input:focus-visible{outline:2px solid #E8B84A;outline-offset:2px;border-radius:10px}
-html.look #lkMenu .snd-mix{margin:2px 0;padding:0 8px;min-width:220px;gap:0}
-html.look #lkMenu .snd-mix .snd-r{min-height:44px;font-size:14px;grid-template-columns:56px 1fr 26px;gap:8px}
+/* sound levels: four rows on the shared parts, under Sound and Caller in the menu sheet and in the match menu. :not(#_) outranks the older sheets, as 10shell.css does */
+html.look:not(#_) .snd-mix{display:grid;gap:0;margin:0;padding:0;font-family:var(--lk-body,Barlow,sans-serif)}
+html.look:not(#_) .snd-mix .snd-r{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:0;border:0;border-top:1px solid var(--lk-line,rgba(255,255,255,.08));background:none;color:var(--lk-text,#F4F0E8);font:600 15px/1 var(--lk-body,Barlow,sans-serif);letter-spacing:0;text-transform:none}
+html.look:not(#_) .snd-mix .snd-r>span{display:block;text-align:left}
+html.look:not(#_) .snd-mix .snd-r output{display:block;color:var(--lk-muted,#A6A8AE);font:500 14px/1 var(--lk-body,Barlow,sans-serif);text-align:right;font-variant-numeric:tabular-nums}
+html.look:not(#_) .snd-mix input[type=range]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
+html.look:not(#_) .snd-mix input[type=range]::-webkit-slider-runnable-track{-webkit-appearance:none;height:4px;border:0;border-radius:2px;background:linear-gradient(90deg,#F4F0E8 var(--v,100%),#2A2D33 var(--v,100%))}
+html.look:not(#_) .snd-mix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-9px;border:0;border-radius:50%;background:#F4F0E8;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+html.look:not(#_) .snd-mix input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#2A2D33}
+html.look:not(#_) .snd-mix input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#F4F0E8}
+html.look:not(#_) .snd-mix input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#F4F0E8}
+html.look:not(#_) .snd-mix input[type=range]:focus-visible{outline:2px solid var(--lk-gold,#E8B84A);outline-offset:-6px;border-radius:12px}
+html.look:not(#_) #lkMenu .snd-mix{min-width:236px;padding:0 8px}
+html.look:not(#_) #lkMenu .snd-mix .snd-r{grid-template-columns:60px minmax(0,1fr) 28px;gap:10px}

@@ -82,7 +82,7 @@ function world(search, opt = {}) {
   // 6 a broken world never throws out of the module (no AudioContext, no audioSession, no storage)
   { const w = world('?audiofix=1'); delete w.g.navigator.audioSession; w.g.audioInit = () => { throw new Error('boom'); }; w.g.localStorage = { getItem() { throw new Error('x'); } }; let threw = false; try { w.run(); w.tap(); w.g.persistAudio(); } catch (e) { threw = true; } if (threw) f.push('module threw in a broken world'); }
   // 7 built page carries it exactly once, as one inline script, default off
-  { const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'); const n = html.split('TOPS AUDIO FIX (Engine').length - 1; eq(n, 1, 'built page has the module once'); }
+  { const html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8'); const n = html.split('TOPS AUDIO FIX (Engine').length - 1; eq(n, 1, 'built page has the module once'); }
   if (f.length) { console.log('s4-audiofix FAIL\n - ' + f.join('\n - ')); process.exit(1); }
   console.log('s4-audiofix PASS');
 })();

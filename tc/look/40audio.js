@@ -12,6 +12,7 @@
      gain dB | at seconds from now | rate | semi semitones | pan -1..1 | from seconds into the sound | send 0..1 | far true (the other player's end of the room)
    Also: react(kind, {mine, at}) the venue's crowd; say(key) the caller; hush(on); setMix({music,crowd,caller,sfx}); mix().
    Music clock (40audio_wire.js 5a): beat() -> {src:'walk'|'menu', key, bpm, sure, t, beat, phase 0..1, bar, inBar, next ms, hook s} or null; onBeat(fn) -> stop();
+   crowd(): 0..1, how loud the room is right now (for heads, lights, phones); window event 'tops:crowd' {kind, mine, level 0..1, at ms, ms, venue} each time it reacts.
    walk.play(key, {at, gain, fade}), walk.stop(ms), walk.level() 0..1, walk.bus(), walk.tracks(). */
 (function (root) {
   'use strict';
@@ -20,15 +21,16 @@
 
   /* ---------------- the seven rooms ----------------
      bed: which shipped takes, their level (dB on the take), band. rev: seconds, pre-delay, brightness, wet for effects / caller / crowd.
+     hit: what this room does to a dart: [pitch in semitones, dB, extra room send]. A pub board hangs on timber and sounds boxy; from DPNZ up a board microphone feeds the house.
      tone: the room with nobody talking (fan, fridge, air handling): level, low-pass. shots: small life, per minute. set: which reactions sprite. */
   const VENUES = [
-    { n: 'The Kauri Arms', set: 'room', bed: ['pub', [1, 4], -10, 90, 6500], rev: [.42, .006, 5200, .16, .10, .10], tone: [-56, 240], shots: { glass: 7, chair: 2 } },
-    { n: 'RSA', set: 'room', bed: ['pub', [2, 5], -15, 120, 3800], rev: [.62, .009, 5600, .20, .14, .14], tone: [-58, 300], shots: { glass: 2.5, chair: 2 } },
-    { n: 'Regional hall', set: 'hall', bed: ['crowd', [2, 3], -19, 140, 2600], rev: [1.35, .018, 5200, .26, .22, .2], tone: [-58, 420], shots: { chair: 2, thud: 5 } },
-    { n: 'DPNZ Tour', set: 'hall', bed: ['crowd', [1, 3], -17, 110, 3600], rev: [1.1, .016, 5800, .22, .2, .18], tone: [-62, 260], shots: {} },
-    { n: 'Trans-Tasman', set: 'hall', bed: ['crowd', [2, 4], -14, 90, 5200], rev: [1.9, .026, 6000, .24, .26, .22], tone: [-60, 200], shots: {} },
-    { n: 'Pro Tour floor', set: 'room', bed: ['crowd', [3, 2], -32, 200, 1100], rev: [1.55, .02, 7600, .26, .22, .3], tone: [-54, 520], shots: { thud: 16 } },
-    { n: 'Great Hall, Alexandra Palace', set: 'great', also: 'hall', bed: ['crowd', [1, 4], -11, 70, 7000], far: -14.5, rev: [3.4, .046, 5600, .22, .26, .24], tone: [-58, 150], shots: { thud: 1 }, chant: 70 }
+    { n: 'The Kauri Arms', set: 'room', bed: ['pub', [1, 4], -10, 90, 6500], rev: [.42, .006, 5200, .16, .10, .10], hit: [-1.4, 0, 0], tone: [-56, 240], shots: { glass: 7, chair: 2 } },
+    { n: 'RSA', set: 'room', bed: ['pub', [2, 5], -15, 120, 3800], rev: [.62, .009, 5600, .20, .14, .14], hit: [-.7, -1, .05], tone: [-58, 300], shots: { glass: 2.5, chair: 2 } },
+    { n: 'Regional hall', set: 'hall', bed: ['crowd', [2, 3], -19, 140, 2600], rev: [1.35, .018, 5200, .26, .22, .2], hit: [0, 0, .16], tone: [-58, 420], shots: { chair: 2, thud: 5 } },
+    { n: 'DPNZ Tour', set: 'hall', bed: ['crowd', [1, 3], -17, 110, 3600], rev: [1.1, .016, 5800, .22, .2, .18], hit: [.4, 1, .14], tone: [-62, 260], shots: {} },
+    { n: 'Trans-Tasman', set: 'hall', bed: ['crowd', [2, 4], -14, 90, 5200], rev: [1.9, .026, 6000, .24, .26, .22], hit: [.2, 1.5, .24], tone: [-60, 200], shots: {} },
+    { n: 'Pro Tour floor', set: 'room', bed: ['crowd', [3, 2], -32, 200, 1100], rev: [1.55, .02, 7600, .26, .22, .3], hit: [1, 0, .2], tone: [-54, 520], shots: { thud: 16 } },
+    { n: 'Great Hall, Alexandra Palace', set: 'great', also: 'hall', bed: ['crowd', [1, 4], -11, 70, 7000], far: -14.5, rev: [3.4, .046, 5600, .22, .26, .24], hit: [-.3, 2, .3], tone: [-58, 150], shots: { thud: 1 }, chant: 70 }
   ];
   /* the crowd per room: [sound, dB, delay s]. lo = you scored under 30; ooh = a missed dart at the match; mc = you are introduced */
   const R = [
@@ -138,7 +140,7 @@
     function react(kind, o) {
       o = o || {}; const set = R[venue][kind]; if (!set || !set.length) return 0; const t = c.currentTime; if (t - lastR.t < 1.4 && (RANK[kind] || 0) <= (RANK[lastR.k] || 0)) return 0; lastR = { k: kind, t };
       const cut = o.mine === false ? (venue === 6 ? -3 : -6) : 0; if (o.mine === false && kind === 'lo') return 0;
-      set.forEach(([n, g, at]) => play(n, { gain: g + cut + (o.gain || 0), at: at + (o.at || 0), rate: 1 + (Math.random() - .5) * .06 })); if (RANK[kind] >= 3) { boost = kind === 'match' || kind === 'max' ? 2.2 : 1.5; boostT = t + (RANK[kind] >= 5 ? (venue === 6 ? 7.5 : 5) : 2.6); } return set.length;
+      set.forEach(([n, g, at]) => play(n, { gain: g + cut + (o.gain || 0), at: at + (o.at || 0), rate: 1 + (Math.random() - .5) * .06 })); if (RANK[kind] >= 3) { boost = kind === 'match' || kind === 'max' ? 2.2 : 1.5; boostT = t + (RANK[kind] >= 5 ? (venue === 6 ? 7.5 : 5) : 2.6); } if (env.tell) env.tell({ kind, mine: o.mine !== false, level: [.2, .3, .35, .5, .6, .8, 1][RANK[kind] || 0] * ({ 5: .3 }[venue] || 1), ms: RANK[kind] >= 5 ? (venue === 6 ? 7500 : 4500) : 2400, at: (set[0][2] + (o.at || 0)) * 1000, venue }); return set.length;
     }
     let boost = 1, boostT = 0, bedOn = false, bedK = 1, takes = [], bi = 0, next = 0, cur = null, chantT = 0;
     function setTakes(bufs) { takes = bufs; bi = 0; }
@@ -149,6 +151,7 @@
       const sh = v.shots; for (const k in sh) if (Math.random() < sh[k] / 60 * .125) { if (k === 'thud') play('hit', { bus: 'far', gain: -10 - Math.random() * 8, rate: .8 + Math.random() * .4, pan: Math.random() * 1.8 - .9 }); else play(k, { bus: 'crowd', gain: -Math.random() * 6, pan: Math.random() * 1.8 - .9, send: .2, rate: .9 + Math.random() * .25 }); }
       if (v.chant && bedK > .7) { if (!chantT) chantT = t + 20 + Math.random() * 25; else if (t > chantT && t > boostT) { chantT = t + v.chant * (.7 + Math.random() * .8); play('g_chant', { gain: -5 }); } }
     }
+    let an = null, ad = null; function crowdLevel() { if (!an) { an = mine(c.createAnalyser()); an.fftSize = 1024; V.crowd.connect(an); ad = new Float32Array(1024); } an.getFloatTimeDomainData(ad); let e = 0; for (let i = 0; i < 1024; i++) e += ad[i] * ad[i]; return Math.min(1, Math.sqrt(e / 1024) * 5); }
     function bedStop(fade) { const o = cur; cur = null; next = 0; if (!o) return; const t = c.currentTime, k = fade == null ? .3 : fade; try { const p = o.g.gain; if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x = p.value; p.cancelScheduledValues(t); p.setValueAtTime(x, t); } p.linearRampToValueAtTime(0, t + k); o.s.stop(t + k + .05); } catch (e) {} }
 
     /* ---- the caller: one voice, a short queue, the important line wins ---- */
@@ -170,7 +173,7 @@
     function stopAll(ms) { live.slice().forEach(h => kill(h, ms || 80)); quiet(80); bedStop(.2); }
     const volCurve = v => Math.pow(clamp(v, 0, 1), 1.7);
     function setMix(m) { const t = c.currentTime; ['music', 'crowd', 'caller', 'sfx'].forEach(k => { if (m[k] != null) V[k].gain.setTargetAtTime(volCurve(m[k]), t, .03); }); }
-    return { ctx: c, V, out: shp, play, react, say, quiet, duck, load, setVenue, venue: () => venue, tone, setMix, bedTick, bedStop, setTakes, bed: on => { bedOn = !!on; if (!on) { bedStop(.6); chantT = 0; } }, hush: k => { bedK = k; }, stopAll, voiceBuf, setVoice: f => { vload = f; }, stats: ST, ready: s => !!BUF[s], live: () => { reap(); return live.map(h => h.name); }, buses: DK, impulse, line: () => line, calm: () => { lastR = { k: null, t: -9 }; boostT = 0; } };
+    return { ctx: c, V, out: shp, play, react, say, quiet, duck, load, setVenue, venue: () => venue, tone, setMix, bedTick, bedStop, crowdLevel, setTakes, bed: on => { bedOn = !!on; if (!on) { bedStop(.6); chantT = 0; } }, hush: k => { bedK = k; }, stopAll, voiceBuf, setVoice: f => { vload = f; }, stats: ST, ready: s => !!BUF[s], live: () => { reap(); return live.map(h => h.name); }, buses: DK, impulse, line: () => line, calm: () => { lastR = { k: null, t: -9 }; boostT = 0; } };
   }
   const NOP = { _make: make, VENUES, REACT: R, play: () => null, react: () => 0, say: () => null, hush() {}, setMix() {}, mix: () => ({ music: 1, crowd: 1, caller: 1, sfx: 1 }), names: () => Object.keys((root.TOPS_SNDMAP || { s: {} }).s), engine: () => null };
   root.TOPS_SND = NOP;   /* part 2 (40audio_wire.js) connects it to the game */

@@ -142,6 +142,16 @@ UI = {
 }
 
 
+def setdown():
+    """a little wooden set put down on the table: base, then the front edge"""
+    return seq(.34, [(0, np.tanh(1.5 * modes(.2, [168, 331, 540, 905], [.8, 1, .7, .35], [.13, .09, .06, .035])) + bp(np.random.default_rng(31).standard_normal(int(.2 * SR)), 900, 4200) * np.exp(-T(.2) / .003) * .5, 1), (.095, wood(420, .09, .7, 32), .5)])
+
+
+def footstep(s):
+    """a shoe on a hollow stage walkway"""
+    r = np.random.default_rng(480 + s); d = .22; t = T(d); q = r.uniform(.92, 1.08); y = modes(d, [88 * q, 176 * q, 305 * q, 470 * q], [.6, .8, .6, .3], [.13, .1, .07, .04]) + bp(r.standard_normal(len(t)), 1100, 5200) * np.exp(-t / .006) * .6 + bp(r.standard_normal(len(t)), 2500, 7000) * np.exp(-((t - .06) / .018) ** 2) * .1; return fade(np.tanh(y), .0006, .08)
+
+
 def heart():
     t = T(.6); y = np.zeros(len(t))
     for at, f, g in ((0, 58, 1), (.19, 50, .74)):
@@ -463,6 +473,8 @@ add('bounce', 'core', -19, *[lambda s=s: wire(10 + s, True) for s in range(2)])
 add('clatter', 'core', -23, *[lambda s=s: clatter(s) for s in range(2)])
 add('pull_out', 'core', -31, *[lambda s=s: pluck_out(s) for s in range(2)])
 add('perfect', 'core', -21, perfect)
+add('set', 'core', -26, setdown)
+add('step', 'core', -31, *[lambda s=s: footstep(s) for s in range(3)])
 add('lock', 'core', -35, lock)
 add('heart', 'core', -24, heart)
 add('bust', 'core', -20, bustsnd)

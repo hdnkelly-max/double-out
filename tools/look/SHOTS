@@ -1,8 +1,2 @@
 sound
 test look-audio
-test s4-walkon
-test walk-music
-test s3-screens portrait-tripo
-test regress s3-match
-test acceptance-session
-test boot-cap
