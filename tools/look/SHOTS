@@ -1,9 +1,1 @@
-menus
-desktop
-ui 390
-result
-features
-match 0
-match 3
-match 6
-perf static
+test s4-walkon walk-amb walk-music q20-mute
