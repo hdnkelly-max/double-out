@@ -1,6 +1,6 @@
 // Season 5 launch (first written for Season 4): one decision, never a mixed state (tc/launch.js + the game4 launch edit). No database needed.
 // For every row: Season 4 rules ON <=> the Season 4 slot (doubleout_s5:<who>) <=> every S4 module on; or all of them off. Rows:
-//   launch off (today's build): no param -> Season 3 as today; ?s4=1 -> the S4 test flag as today (Season 3 slot); ?s4launch=1 ignored
+//   launch off (a build with LAUNCH_ON false): no param -> Season 3 as today; ?s4=1 -> the S4 test flag as today (Season 3 slot); ?s4launch=1 ignored
 //   production (LAUNCH_ON true): no param -> S4; an old tops_s4='0' -> S4; an old '1' -> S4; ?s4=0 -> the Season 3 archive (S4 off, its own
 //   slot), and the next normal open -> S4 again (never sticky); ?s4launch=0 can't switch a production launch off
 //   staging build: ?s4launch=1 -> S4 (sticks for testers); ?s4launch=0 -> off again
@@ -19,11 +19,12 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const rows = [];
     const row = async (name, page, qs, init, expect) => { const p = await H.open(page, qs, init); const r = await look(p); rows.push([name, r]); expect(r, name); await p.context().close(); return r; };
     // launch off: today's behaviour
-    await row('off, no param', 'normal', '', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3' && !r.s4 && allOff(r.mods) && !r.layer, n + ': Season 3 as today', r));
-    await row('off, ?s4=1', 'normal', '?s4=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3' && r.s4 && !r.layer, n + ': the S4 test flag as today (no launch, no save layer)', r));
-    await row('off, ?s4launch=1 on a production-type build', 'normal', '?s4launch=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3', n + ': ignored outside staging builds', r));
+    await row('off, no param', 'off', '', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3' && !r.s4 && allOff(r.mods) && !r.layer, n + ': Season 3 as today', r));
+    await row('off, ?s4=1', 'off', '?s4=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3' && r.s4 && !r.layer, n + ': the S4 test flag as today (no launch, no save layer)', r));
+    await row('off, ?s4launch=1 on a production-type build', 'off', '?s4launch=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3', n + ': ignored outside staging builds', r));
     // production
     const s4row = (r, n) => ok(r.L && r.L.on && r.L.s4 && !r.L.archive && !r.L.staging && r.L.frozen && /^doubleout_s5:guest$/.test(r.key) && r.s3 && r.s4 && allOn(r.mods) && r.layer, n + ': Season 4, its own slot, every S4 module on', r);
+    await row('the build itself (index.html), no param', 'normal', '', {}, s4row);
     await row('prod, no param', 'prod', '', {}, s4row);
     await row('prod, old tops_s4=0', 'prod', '', { tops_s4: '0' }, s4row);
     await row('prod, old tops_s4=1', 'prod', '', { tops_s4: '1' }, s4row);

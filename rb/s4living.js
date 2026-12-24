@@ -145,7 +145,8 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stack.length && !document.querySelector('.s4l-first')) back(); });
 
   /* ---------- 1 first night back (once per account) ---------- */
-  function firstNight() { const l = L(); if (!l || document.querySelector('.s4l-first')) return; if (window.TOPS_S5OPEN) return;   // the season's opening (tc/look/70season.js) says this and more; this plaque is what ?look=0 shows let f = null; try { f = l.first(); } catch (e) {} if (!f || !f.show) return;
+  function firstNight() { const l = L(); if (!l || document.querySelector('.s4l-first')) return; if (window.TOPS_S5OPEN) return;   /* the season's opening (tc/look/65season.js) says this and more; this plaque is what ?look=0 shows */
+    let f = null; try { f = l.first(); } catch (e) {} if (!f || !f.show) return;
     const s = l.summary(); if (!s) return; const app = $id('rbApp'); if (!app || app.hidden) return;
     const bits = [s.worldsFurthest === 'W' ? 'World Champion' : null, s.titles + ' title' + (s.titles === 1 ? '' : 's'), s.bestLeg ? 'best leg ' + s.bestLeg : null, s.n180 ? s.n180 + ' × 180' : null, s.events ? s.events + ' events' : null].filter(Boolean).join(' · ');
     const nm = s.name || myName(), d = document.createElement('div'); d.className = 's4l-first'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4lFirstH');

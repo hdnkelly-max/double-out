@@ -1,20 +1,8 @@
-s5-launch-sql.js
-s5-launch-old.js
-s5-launch-rollover.js
-s5-launch-accounts.js
-s5-launch-guards.js
-s5-launch-conflict.js
-s5-launch-e2e.js
-s5-launch-pause.js
-s5-launch-rollback.js
-s5-launch-maint.js
-s5-launch-flag.js
-s5-launch-boot.js
-s4-launch-sql.js
-s4-living-screens.js
-s4-v3-recovery.js
-s4-pull-adopt.js
-s5-launch-runbook.js
-s5-opening.js
-s4-set4.js
-s3-v3newlook.js
+mine s5-launch-sql.js s5-launch-build.js s5-launch-runbook.js s4-launch-sql.js s5-launch-accounts.js
+mine s5-launch-guards.js s5-launch-flag.js s5-launch-boot.js s5-launch-landing.js s5-launch-pause.js
+mine s5-opening.js s5-launch-conflict.js s5-launch-e2e.js s5-launch-rollback.js s5-launch-old.js
+mine s4-living-screens.js s3-welcome.js s4-set4.js s4-firstopen.js s4-polish.js s3-v3newlook.js s3-slowrig-hero.js
+mine s3-shelf-data.js s3-trophies.js s3-circuit.js s3-trophies-final.js s4-guest-signout-edges.js s4-signedout.js s4-lvrew-persist.js
+mine s4-guest-carry.js s4-first30.js s4-iab-r9.js s4-authguard2.js s4-push-nonce.js
+mine s4-v2-guards.js s4-v2-server-behind.js s4-v3-escape.js s4-v3-lvrew.js s4-v3-recovery.js s4-v3-reset-storage.js
+base s4-living-screens.js s4-set4.js s4-firstopen.js s4-polish.js s3-shelf-data.js s3-trophies.js s3-circuit.js s3-trophies-final.js s4-guest-carry.js s4-lvrew-persist.js s3-v3newlook.js

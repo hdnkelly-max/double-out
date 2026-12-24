@@ -1,5 +1,5 @@
 // Shared harness for the Season 5 launch page tests (s5-launch-flag, -conflict, -hof, -e2e). Not a test itself (CI skips files starting with _).
-// - pages: the normal build, a STAGING page (the game4 launch edit + ?s4launch), a PRODUCTION page (LAUNCH_ON true, no staging) and the
+// - pages: the normal build (launched), OFF (LAUNCH_ON false), a STAGING page (the game4 launch edit + ?s4launch), a PRODUCTION page (LAUNCH_ON true, no staging) and the
 //   MAINTENANCE page (MAINT on), derived
 //   from index.html next to it so assets resolve, removed on exit
 // - db(): a throwaway database on a LOCAL Postgres (never Supabase) with Seasons 3 and 4 as live, fixtures, Season 5's migrations B, A and C, the switch
@@ -15,17 +15,18 @@ module.exports = async function harness(dir, tag) {
   const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
   const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   if (G.status(html) === 'none') html = G.apply(html);
-  const stg = html.replace('const STAGING = false;', 'const STAGING = true;'), prod = stg.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;');
+  const off = html.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;');   // the game before any launch (index.html itself is launched)
+  const stg = off.replace('const STAGING = false;', 'const STAGING = true;'), prod = stg.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;');
   if (G.status(stg) !== 'applied' || !stg.includes('const STAGING = true;') || !prod.includes('const LAUNCH_ON = true;')) throw new Error('could not make the staging/production pages');
   // the MAINTENANCE build (TOPS_MAINT=1): the edit + MAINT on, never staging
   const maint = prod.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;').replace('const MAINT = false;', 'const MAINT = true;');
   H_MAINT_OK = maint.includes('const MAINT = true;');   // checked by the test that opens it
-  const PAGES = { normal: 'index.html', staging: 'index_s5launch_' + tag + process.pid + '_s.html', prod: 'index_s5launch_' + tag + process.pid + '_p.html', maint: 'index_s5launch_' + tag + process.pid + '_m.html', old: 'index_s5launch_' + tag + process.pid + '_o.html' };
+  const PAGES = { normal: 'index.html', staging: 'index_s5launch_' + tag + process.pid + '_s.html', prod: 'index_s5launch_' + tag + process.pid + '_p.html', maint: 'index_s5launch_' + tag + process.pid + '_m.html', old: 'index_s5launch_' + tag + process.pid + '_o.html', off: 'index_s5launch_' + tag + process.pid + '_f.html' };
   // LAST SEASON'S GAME, as a phone with an old tab still runs it: the same page under Season 4's names (tc/launch.js SEASON_NO = 4)
   const old = prod.replace('const SEASON_NO = 5', 'const SEASON_NO = 4'); if (old === prod) throw new Error('could not make the Season 4 page');
   // the real artifact when given (TOPS_MAINT_ARTIFACT = a TOPS_MAINT=1 build's index.html), else derived the same way
   const maintSrc = process.env.TOPS_MAINT_ARTIFACT ? fs.readFileSync(process.env.TOPS_MAINT_ARTIFACT, 'utf8') : maint; if (process.env.TOPS_MAINT_ARTIFACT) H_MAINT_OK = /const MAINT = true;/.test(maintSrc);
-  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); fs.writeFileSync(path.join(dir, PAGES.old), old); files.push(PAGES.staging, PAGES.prod, PAGES.maint, PAGES.old);
+  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); fs.writeFileSync(path.join(dir, PAGES.old), old); fs.writeFileSync(path.join(dir, PAGES.off), off); files.push(PAGES.staging, PAGES.prod, PAGES.maint, PAGES.old, PAGES.off);
   process.on('exit', () => files.forEach(x => { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }));
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;
