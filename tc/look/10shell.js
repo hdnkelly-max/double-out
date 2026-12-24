@@ -15,5 +15,10 @@
     d.querySelectorAll('[data-s4m]').forEach(r => { const i = r.querySelector('.ic'); if (i) i.innerHTML = IC(MAP[r.dataset.s4m] || 'star'); const c = r.querySelector('.ch'); if (c) c.innerHTML = IC('next'); });
     const mm = d.querySelector('[data-m="title"]'); if (mm) { const i = mm.querySelector('.ic'); if (i) i.innerHTML = IC('home'); const c = mm.querySelector('.ch'); if (c) c.innerHTML = IC('next'); }
     d.querySelectorAll('[data-s4k]').forEach(t => { const s = t.querySelector('svg'); if (s) s.outerHTML = IC(t.dataset.s4k === 'btnTSound' ? 'sound' : 'mic'); });
+    /* the testers' switches are not for players: hidden unless ?dev=1, a local build, or five taps on the player's picture (stays open for that tab) */
+    const dv = d.querySelector('.s4r-dev'); if (dv) { let ok = false; try { ok = /[?&]dev=1/.test(location.search) || /^(localhost|127\.)/.test(location.hostname) && !/[?&]dev=0/.test(location.search) || sessionStorage.getItem('tops_dev') === '1'; } catch (e) {} dv.hidden = !ok; let n = 0; const pic = d.querySelector('.s4r-prof :is(img,.av)'); if (pic && !ok) pic.addEventListener('click', () => { if (++n >= 5) { dv.hidden = false; try { sessionStorage.setItem('tops_dev', '1'); } catch (e) {} } }); }
     const x = d.querySelector('.s4r-x'); if (x) x.innerHTML = IC('close'); }).observe(document.body, { childList: true, subtree: true });
+  /* one trophy wall: the old cabinet sheet and Locker > Trophies showed the same seven cups, so the cabinet opens the shelf */
+  const cab = () => { const A = window.TC_API; if (!A || !A.cabinet || A.cabinet.__lk) return !!(A && A.cabinet); const old = A.cabinet; A.cabinet = function () { const a = document.getElementById('rbApp'); if (a && !a.hidden && !a.classList.contains('rb-resmode') && window.TOPS_LOOK_GO) { TOPS_LOOK_GO('locker', 'troph'); return; } return old.apply(this, arguments); }; A.cabinet.__lk = 1; return true; };
+  if (!cab()) { let k = 0; const iv = setInterval(() => { if (cab() || ++k > 60) clearInterval(iv); }, 500); }
 })();
