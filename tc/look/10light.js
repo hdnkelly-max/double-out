@@ -100,7 +100,7 @@ void main(){
   float mot=vn(vB*46.)*.6+vn(vB*140.)*.4, fine=vn(vB*900.);
   alb*=mix(1.,.90+.13*knit*kf+.16*vn(vB*34.),cloth);
   float dk=cloth*(1.-smoothstep(.02,.10,aL))*(1.-smoothstep(.18,.42,ch)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
-  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93-.34*sat((ch-.44)*2.6)); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5&&uHasM<.5) alb*=1.-.22*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
+  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,(uHasM>.5?.80:.93)-.30*sat((ch-.46)*2.4)); if(uHasM>.5) sk*=vec3(.975,1.03,1.085); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5&&uHasM<.5) alb*=1.-.22*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
   float rm=orm.g;
   float rough=uHasM>.5?clamp(rm+(fine-.5)*.08*skin,.07,.95):mix(mix(.86,.43,hair),clamp(mix(.47,mix(.40,.52,rm),uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
   if(uHasRM>.5&&uHasM<.5) rough=mix(rough,.16,smoothstep(.34,.16,rm)*vHd.x);     /* wet eyes and lips are in the roughness picture */
@@ -139,7 +139,7 @@ void main(){
       if(in_>.001){col*=mix(1.,mix(1.05,.42,smoothstep(.05,.95,c.y+.12)),in_); float aa=fwidth(c.x)+.03; vec2 b=abs(c-vec2(-sd*.30,.26))-vec2(.17,.12); float bx=length(max(b,0.))-.06; float hl=(1.-smoothstep(-aa,aa,bx)); vec2 b2=c-vec2(sd*.42,-.36); hl+=.16*(1.-smoothstep(.10,.30,length(b2))); col+=in_*hl*uKeyC*.55*(sh*.5+.5);} } }
   col*=uExp; col=mix(col,uHaze.rgb,uHaze.a);
   /* grade: a touch of contrast about middle grey, then roll the brightest channel into the shoulder and let only the very top bleach */
-  col=pow(max(col,vec3(0.))/.18,vec3(1.06))*.18; float pk=max(col.r,max(col.g,col.b)); float kn=mix(.62,.50,skin),tp=mix(1.,.74,skin); if(pk>kn){float d=tp-kn,np=tp-d*d/(pk+d-kn); col*=np/pk; col=mix(col,vec3(np),(1.-1./(.12*(pk-np)+1.))*(1.-skin*.6));}   /* lit skin tops out near 215 sRGB */
+  col=pow(max(col,vec3(0.))/.18,vec3(1.06))*.18; float pk=max(col.r,max(col.g,col.b)); float kn=mix(.62,.46,skin),tp=mix(1.,.68,skin); if(pk>kn){float d=tp-kn,np=tp-d*d/(pk+d-kn); col*=np/pk; col=mix(col,vec3(np),(1.-1./(.12*(pk-np)+1.))*(1.-skin*.6));}   /* lit skin tops out near 215 sRGB */
   gl_FragColor=vec4(toS(col)+(ign(gl_FragCoord.xy+17.)-.5)/255.,mix(1.,1.-max(skin,hair),uAl));
 }`;
 
