@@ -1,0 +1,4 @@
+/* cast portraits: the stills are cut out, so a small dark studio backdrop sits behind the face wherever a round or square avatar shows one */
+html.look img[src*="look/cast/"][src*="_face"]{background:radial-gradient(90% 90% at 50% 30%,#2A2E36 0,#15171B 62%,#0B0C0E 100%)}
+html.look .pt[src*="look/cast/"]{object-fit:cover;object-position:50% 20%}
+html.look #s4Intro .ph img[src*="look/cast/"],html.look #loading .s4ld-ring img[src*="look/cast/"]{object-position:50% 20%}
