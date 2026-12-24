@@ -1,3 +1,2 @@
-rest_sets.py scene=bar,wall,mirror,icon,frame_gold,pen,parcel,parcel_open,closed,vs px=420 samples=40
-rest_sets.py scene=pick_taroha,pick_empty,link,mom_kebab,mom_telly px=420 samples=32
-rest_sets.py scene=mom_sugar,mom_fridge,mom_mow,mom_cone px=420 samples=32
+rest_sets.py scene=pick_hayden,mom_kebab,mom_telly,mom_sugar px=420 samples=32
+rest_sets.py scene=mom_fridge,mom_mow,mom_cone,vs,icon,drill_doubles,drill_rhythm,drill_dbl9,frame_silver,frame_bronze px=420 samples=32

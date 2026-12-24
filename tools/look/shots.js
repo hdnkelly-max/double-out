@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 // Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt)
-=======
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6> | cast
->>>>>>> refs/remotes/origin/look-cast-wip
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.resolve(process.argv[3] || 'shots_out'); fs.mkdirSync(out, { recursive: true });
@@ -36,9 +32,7 @@ const QS = process.env.QS || '';
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
   }
-<<<<<<< HEAD
   if (grp === 'rest') await require('./rest.js')({ arg, args: (process.argv[2] || '').split(' ').slice(1), open, boot, shot, safe, log, out, url, root });
-=======
   if (grp === 'cast') { /* the cast art in the browser: recoloured shirts, a sponsor, every opponent's face, and who still falls back to the live render */
     const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.evaluate(() => { try { $('login').hidden = true; } catch (e) {} }); await p.waitForTimeout(3000);
     const sheet = html => p.evaluate(h => { let e = document.getElementById('cSheet'); if (!e) { e = document.createElement('div'); e.id = 'cSheet'; e.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#15171B;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:4px;font:12px Barlow,sans-serif;color:#fff'; document.body.appendChild(e); } e.innerHTML = h; }, html);
@@ -49,7 +43,6 @@ const QS = process.env.QS || '';
     const f = await p.evaluate(() => { const N = Object.keys(TOPS_CASTPIN.PIN), seen = {}; return N.map(n => { const k = TOPS_CASTART.keyFor(n), u = V.portrait(oppLookFor({ oppName: n, oppKey: n }), n, 0, 0); if (seen[k]) return null; seen[k] = 1; return [n, k, u]; }).filter(Boolean); });
     log.push('no art: ' + (f.filter(r => !/look\/cast/.test(r[2])).map(r => r[1]).join(' ') || 'none')); await sheet(f.map(r => `<div style="width:60px;text-align:center"><img src="${r[2]}" class="pt" style="width:60px;height:60px;border-radius:50%;border:0"><br>${r[1].slice(1)}</div>`).join('')); await p.waitForTimeout(1200); await shot(p, 'c_3_faces');
   }
->>>>>>> refs/remotes/origin/look-cast-wip
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
     await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); const o = { mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }; beginMatch(o); }, tier);

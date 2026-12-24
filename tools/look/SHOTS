@@ -1,5 +1,4 @@
 # rest groups
-rest sys
-rest run
-rest deal
-rest wear
+rest new
+rest pop
+rest circ
