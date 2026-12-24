@@ -108,7 +108,7 @@ def rug(kind, x0=-.42, x1=.42, y0=-.72, y1=-2.1, z=.008):
     o = mesh('rug', v, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], m, True, uv); o.data.flip_normals(); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .007; s.offset = -1
     f = K.fabric('fringe', '#c9b991')
     for e, sg in ((y0, 1), (y1, -1)):
-        for k in range(40): x = x0 + (k + .5) / 40 * (x1 - x0); cyl((x, e, z - .002), (x + rr.uniform(-.008, .008), e + sg * .035, .003), .0022, f, 5)
+        for k in range(40): x = x0 + (k + .5) / 40 * (x1 - x0); cyl((x, e, z - .002), (x + rr.uniform(-.008, .008), e + sg * .035, z - .005), .0022, f, 5)
 def oche_line(mat, y=-1.98): box(-.5, .5, y - .012, y + .012, .0, .004, mat, .001)
 def phone_old(x, z, col='#d9cdb0', y=-.2):
     m = K.plain('bake', col, .22, coat=.6); dk = K.plain('dk', '#22201d', .4); s = 1.

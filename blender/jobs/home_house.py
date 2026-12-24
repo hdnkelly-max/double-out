@@ -224,7 +224,7 @@ def lounge(L):
     else:
         n = 2 if L == 2 else 6
         if L == 3:   # the big window over the town
-            wx0, wx1 = x0 + .3, x1 - .3; quad([(wx0, DP - .012, z0 + 1.98), (wx1, DP - .012, z0 + 1.98), (wx1, DP - .012, z0 + .55), (wx0, DP - .012, z0 + .55)], K.picture('lv', CITYIMG[0] if CITYIMG else town_img(), emit=1.6)); [box(wx0 + (wx1 - wx0) * k / 3 - .02, wx0 + (wx1 - wx0) * k / 3 + .02, DP - .05, DP, z0 + .52, z0 + 2.0, M['blkm'] if st == 'pent' else M['dark'], .004) for k in range(4)]; [box(wx0 - .02, wx1 + .02, DP - .05, DP, z, z + .04, M['blkm'] if st == 'pent' else M['dark'], .004) for z in (z0 + .51, z0 + 1.98)]
+            wx0, wx1 = x0 + .3, x1 - .3; quad([(wx0, DP - .012, z0 + 1.98), (wx1, DP - .012, z0 + 1.98), (wx1, DP - .012, z0 + .55), (wx0, DP - .012, z0 + .55)], K.picture('lv', town_img(), emit=1.6)); [box(wx0 + (wx1 - wx0) * k / 3 - .02, wx0 + (wx1 - wx0) * k / 3 + .02, DP - .05, DP, z0 + .52, z0 + 2.0, M['blkm'] if st == 'pent' else M['dark'], .004) for k in range(4)]; [box(wx0 - .02, wx1 + .02, DP - .05, DP, z, z + .04, M['blkm'] if st == 'pent' else M['dark'], .004) for z in (z0 + .51, z0 + 1.98)]
             sign(cx, z0 + .33, 1.7, .22, DP, (('SHANK & SONS   GOLDEN FRY   WINMAU', 1),), '#0d0d0f', '#ffd28a', None, 0, 1.8)
         else: [sign(x0 + .55 + (k % 2) * 1.15, z0 + 1.62 - (k // 2) * .42, .95, .32, DP, ((brands[k][0], 1),), brands[k][1], '#f4efe4') for k in range(4)]
         sofa(cx - .1, 1.62, z0 + .012, M['leather'] if st == 'lodge' else M['cream'], 1.6); table(cx - .1, 1.0, z0, .7, .4, .28, M['dark'] if st == 'lodge' else M['marb'], M['brass'] if st == 'pent' else M['blk']); tumbler(cx - .25, 1.0, z0 + .28); tumbler(cx + .05, .95, z0 + .28); rugm('wool' if st == 'lodge' else 'silk', cx - .95, cx + .75, .5, 1.95, z0); plant(x1 - .35, 1.9, M['blk'], .85, 14, 4)
@@ -233,7 +233,10 @@ def lounge(L):
         if st == 'pent': box(x1, x1 + .55, .0, DP, z0 - SLAB, z0, M['marw'], .012); box(x1, x1 + .56, -.056, -.05, z0 - .04, z0 - .015, emis('edge', (1, .78, .50), 5), 0); [quad(q, K.glass('gc', '#e4eef4', 0)) for q in ([(x1 + .02, .02, z0 + .5), (x1 + .53, .02, z0 + .5), (x1 + .53, .02, z0), (x1 + .02, .02, z0)],)]; rg = random.Random(8); box(x1 + .12, x1 + .46, .35, 2.1, z0, z0 + .22, M['blkm'], .008); [tree(x1 + .29, .55 + k * .45, z0 + .22, rg.uniform(.6, .9), rg) for k in range(4)]
     fill(x0, x1, z1, {1: 5, 2: 11, 3: 14}[L])
 _TOWN = []; CITYIMG = []
+VIEW = {}
 def town_img():
+    """what you see from up there: the Alps from the Lodge, the city from the Penthouse, the town from the shed"""
+    if not _TOWN and STYLE in VIEW: _TOWN.append(lin_image('town', VIEW[STYLE]))
     if not _TOWN:
         h, w = 360, 640; rng = np.random.default_rng(4); a = np.zeros((h, w, 3)); y = np.linspace(0, 1, h)[:, None, None]; a[:] = np.array([.02, .05, .17]) * (1 - y) + np.array([.55, .22, .16]) * y ** 3; hz = int(h * .62); a[hz:] = (.012, .016, .03)
         for _ in range(60): x, bw, bh = int(rng.uniform(0, w)), int(rng.uniform(14, 44)), int(rng.uniform(10, 130) * (1 if rng.random() < .4 else .5)); a[hz - bh:hz + 10, x:x + bw] = (.014, .018, .04); [a.__setitem__((slice(q, q + 2), slice(p, p + 2)), np.array((1, .62, .28)) * rng.uniform(.3, 1.4)) for q in range(hz - bh + 3, hz, 5) for p in range(x + 2, min(w - 3, x + bw - 2), 5) if rng.random() < .3]
@@ -408,15 +411,20 @@ def rgba_webp(L4, path, cap, q=88):
         q -= 4
 def lawn_holdout():
     o = box(-6, 6, -1.40, 6, -.20, .0, M['grass'], 0); o.is_holdout = True; return o
+def views(q):
+    if STYLE == 'lodge': VIEW['lodge'] = HR.vista_lodge(1400, 670, 32 if q else 96)
+    if STYLE == 'pent': VIEW['pent'] = HR.vista_city(1400, 642, 32 if q else 96)
 def modules():
     from PIL import Image
-    meta = {}
+    meta = {}; (views(WIDTH < 900) if WIDTH else None)
     for r in KV['rooms'].split(','):
         for L in [int(x) for x in KV.get('levels', '1,2,3').split(',')]:
+          try:
             sc = reset(); mats(); _TOWN.clear(); K.grp('a'); FN()[r](L); crowd(r, L); mess(r, L); K.grp('r'); light(sc, False); (lawn_holdout() if r == 'stage' else None); b = bounds(r); cam(sc, WIDTH, b); finish(sc, SAMP); sc.cycles.max_bounces = 6; sc.render.film_transparent = True
             if WIDTH == 0: print('built', r, L); continue
-            os.makedirs(os.path.join(OUT, KV.get('as', A_[2])), exist_ok=True); pre = os.path.join(OUT, KV.get('as', A_[2]), '%s_%d' % (r, L)); full = shoot(sc, pre + '.exr'); K.only('r'); sc.render.resolution_percentage = 50; sc.cycles.samples = max(32, SAMP // 3); off = shoot(sc, pre + '.exr'); K.only(None)
-            im, q = rgba_webp(full, pre + '.webp', 95000); _, q2 = rgba_webp(off, pre + '_off.webp', 26000, 80); meta['%s_%d' % (r, L)] = [round(v, 4) for v in b]; bg = Image.new('RGB', im.size, (22, 24, 32)); bg.paste(im, (0, 0), im); bg.save(pre + '_look.jpg', quality=88); print(r, L, im.size, q, q2, os.path.getsize(pre + '.webp'), os.path.getsize(pre + '_off.webp'), flush=True)
+            sd = os.path.join(OUT, A_[2]); os.makedirs(sd, exist_ok=True); os.makedirs(os.path.join(OUT, 'in'), exist_ok=True); pre = os.path.join(sd, '%s_%d' % (r, L)); full = shoot(sc, pre + '.exr'); K.only('r'); sc.render.resolution_percentage = 35; sc.cycles.samples = max(32, SAMP // 2); off = shoot(sc, pre + '.exr'); K.only(None)
+            im, q0 = rgba_webp(full, os.path.join(OUT, 'in', '%s_%s_%d.webp' % (A_[2], r, L)), 180000, 86); k = min(1., 1300 / WIDTH); f2 = np.stack([np.asarray(Image.fromarray(full[..., c]).resize((round(full.shape[1] * k), round(full.shape[0] * k)), Image.LANCZOS)) for c in range(4)], -1); im2, q = rgba_webp(np.maximum(f2, 0), pre + '.webp', 90000); _, q2 = rgba_webp(off, pre + '_off.webp', 24000, 80); bg = Image.new('RGB', im2.size, (22, 24, 32)); bg.paste(im2, (0, 0), im2); bg.save(pre + '_look.jpg', quality=86); print(r, L, im.size, im2.size, q0, q, q2, os.path.getsize(pre + '.webp'), os.path.getsize(pre + '_off.webp'), flush=True)
+          except Exception as e: import traceback; print('FAILED', r, L, e, flush=True); traceback.print_exc()
     json.dump(meta, open(os.path.join(OUT, 'boxes_%s_%s.json' % (A_[2], KV['rooms'].replace(',', '-'))), 'w'))
 def scaffold(r):
     """nothing built here yet, but something stands on top: raw posts, a brace, a tarp, a ladder"""
@@ -430,18 +438,29 @@ def scaffold(r):
 def scaffolds():
     os.makedirs(os.path.join(OUT, 'shed'), exist_ok=True)
     for r in ('bar', 'workshop', 'cards', 'trophy', 'lounge'):
-        sc = reset(); mats(); scaffold(r); light(sc, False); b = bounds(r); cam(sc, WIDTH, b); finish(sc, SAMP); sc.render.film_transparent = True; pre = os.path.join(OUT, 'shed', r + '_0'); im, q = rgba_webp(shoot(sc, pre + '.exr'), pre + '.webp', 60000); print('scaffold', r, im.size, q, os.path.getsize(pre + '.webp'), flush=True)
+        sc = reset(); mats(); scaffold(r); light(sc, False); b = bounds(r); cam(sc, min(WIDTH, 1300), b); finish(sc, SAMP); sc.render.film_transparent = True; pre = os.path.join(OUT, 'shed', r + '_0'); im, q = rgba_webp(shoot(sc, pre + '.exr'), pre + '.webp', 60000); print('scaffold', r, im.size, q, os.path.getsize(pre + '.webp'), flush=True)
 BASE = (-.85, -.22, 1.85, 1.20)
 def base():
     from PIL import Image
     global LV
-    KV['name'] = '-'; LV = {'oche': 1}; sc = reset(); mats(); ground(); light(sc); cam(sc, WIDTH, BASE); finish(sc, SAMP); a = shoot(sc, os.path.join(OUT, 'b.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'base.webp'), 260000); im.resize((1200, round(1200 * im.height / im.width))).save(os.path.join(OUT, 'base_look.jpg'), quality=88); print('base', im.size, q)
+    KV['name'] = '-'; LV = {'oche': 1}; sc = reset(); mats(); ground(); light(sc); cam(sc, min(WIDTH, 900), BASE); finish(sc, max(SAMP, 128)); a = shoot(sc, os.path.join(OUT, 'b.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'base.webp'), 260000); im.resize((1200, round(1200 * im.height / im.width))).save(os.path.join(OUT, 'base_look.jpg'), quality=88); print('base', im.size, q)
     cells = {r: {'f': [prj((x, -1.35 if r == 'stage' else 0, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))], 'b': [prj((x, 1.25 if r == 'stage' else DP, z)) for x, z in ((c[0], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[3] if r != 'yard' else c[2] + 1.6), (c[1], c[2]), (c[0], c[2]))]} for r, c in CELL.items()}
     SP = dict(oche=[(-3.12, .55), (-2.55, .30)], bar=[(-.66, .06), (.52, .05), (1.22, .04)], cards=[(-3.05, .30), (-2.62, .25)], trophy=[(.12, .28), (.62, .22)], workshop=[(3.30, .38), (2.95, .30)], stage=[(.95, -.95), (-.95, -.95)], lounge=[(3.35, .36), (2.95, .28)], up=[(1.75, .40), (.95, .35)], yard=[(-2.85, .50), (-2.30, .40)])
     spots = {r: [[*prj((x, y, CELL[r][2] + (.045 if r == 'yard' else .015))), round((prj((x, y, CELL[r][2]))[1] - prj((x, y, CELL[r][2] + 1.50))[1]), 4)] for x, y in L] for r, L in SP.items()}; yb = -1.4 - .1735; plate = [*prj((-.74, yb, -2.63)), *prj((.74, yb, -2.81))]
     json.dump({'base': BASE, 'cells': cells, 'spots': spots, 'plate': plate, 'boxes': {r: [round(v, 4) for v in bounds(r)] for r in CELL}, 'curve': {'type': 'exp', 'p': .5}}, open(os.path.join(OUT, 'house.json'), 'w'), separators=(',', ':'))
+def whole(b, w, smp):
+    """the finished house in one picture, for the style choice"""
+    global LV
+    from PIL import Image
+    _TOWN.clear(); LV = dict(PRE[b]); KV['name'] = '-'; sc = reset(); mats(); ground()
+    for r in ROOMS: FN()[r](LV[r])
+    [(crowd(r, L), mess(r, L)) for r, L in LV.items()]; light(sc); cam(sc, w); finish(sc, smp); sc.cycles.max_bounces = 6; a = shoot(sc, os.path.join(OUT, 'w.exr'))[..., :3] * EXPO; im, q = save_webp(curve(a), os.path.join(OUT, 'look_' + A_[2] + '.webp'), 80000); print('whole', im.size, q)
 def main():
-    if BUILD == 'plates': return modules()
+    if BUILD == 'plates':
+        modules()
+        for q, f in (('base', lambda: (base(), scaffolds())), ('look', lambda: whole('done', 760, 96))):
+            if KV.get('extra') == q: f()
+        return
     if BUILD == 'scaffold': return scaffolds()
     if BUILD == 'base': return base()
     sc = reset(); mats(); ground()

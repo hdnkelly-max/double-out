@@ -1,6 +1,3 @@
-home_house.py start shed 1200 96
-home_house.py third shed 1200 96
-home_house.py twothirds lodge 1200 96
-home_house.py twothirds penthouse 1200 96
-home_house.py done lodge 1200 96
-home_house.py done penthouse 1200 96
+home_house.py plates shed 2000 64 rooms=oche,bar,cards,trophy,workshop,stage,lounge,up,yard levels=1,2 extra=base
+home_house.py plates lodge 2000 64 rooms=oche,bar,cards,trophy,workshop,stage,lounge,up,yard extra=look
+home_house.py plates penthouse 2000 64 rooms=oche,bar,cards,trophy,workshop,stage,lounge,up,yard extra=look
