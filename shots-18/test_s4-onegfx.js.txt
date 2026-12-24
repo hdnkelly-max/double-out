@@ -1,0 +1,6 @@
+rc 1
+s4-onegfx FAIL
+ - A the 180 moment should play
+ - D the between-legs card should show
+ - C a small checkout keeps the old card (no new moment)
+{"A":{"sawMoment":false,"oldSeen":[],"dbg":["30886 sup on 1 none","35606 - - 0 inline-block","37250 - - 0 inline-block","38761 - - 0 inline-block","40227 - - 0 inline-block","41880 - - 0 inline-block","43457 - - 0 inline-block","44936 - - 0 inline-block","46418 - - 0 inline-block","47867 - - 0 inline-block","49324 - - 0 inline-block","50779 - - 0 inline-block","52232 - - 0 inline-block","53690 - - 0 inline-block"]},"B":{"moment":true,"card":false,"callout":false},"warns":["Failed to load resource: net::ERR_FAILED","hub Error: net load\n    at s.onerror (http://127.0.0.1:37261/index.html?s3=1&s4=1:14529:665)","Failed to load resource: net::ERR_FAILED"],"Bdbg":{"cls":"split feel-phone hubsettle hubtk lk-phone lk-match s4-board tips-off s4-board-full","cur":1,"busy":true,"dart":2,"legs":[1,0],"score":501,"rec":null},"D":{"leg":false,"atCard":{"moment":false,"card":false}},"C":{"card":false}}

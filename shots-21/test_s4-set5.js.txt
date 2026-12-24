@@ -1,0 +1,79 @@
+rc 1
+s4-set5 FAIL
+ - 390 money in play {"money":true,"ev":"$30Money match · back roomThe Kauri Arms · first to 2 legs","bt":"Leg 1$30 to win","tab":"$30 to win"}
+ - 360 money in play {"money":true,"ev":"$30Money matchThe Kauri Arms · first to 2 legs","bt":"Leg 1$30","tab":"$30"}
+{
+ "360": {
+  "offer": {
+   "txt": "✕\nMONEY MATCH · BACK ROOM\n$30\nTO THE WINNER\nHAYDEN\nYou\nVS\nA REGULAR\nAvg about 48–54\nWIN\n+$30\nbank goes to $90\nLOSE\n$0\nno entry fee · bank stays $60\n\nBest of 3 legs. No points, no promotion: just the cash.\n\nPLAY MONEY MATCH\nFree to play · $30 to the winner\nNOT TONIGHT",
+   "match": false
+  },
+  "wideOffer": [],
+  "no": {
+   "sheet": false,
+   "live": false,
+   "money": false,
+   "scr": false
+  },
+  "play": {
+   "money": true,
+   "ev": "$30Money matchThe Kauri Arms · first to 2 legs",
+   "bt": "Leg 1$30",
+   "tab": "$30"
+  },
+  "cmp": {
+   "cmp": true,
+   "rows": 4,
+   "imgs": 2,
+   "buy": "BUY & EQUIP · $45\nLeaves $167 in the bank",
+   "above": true,
+   "buyIn": true
+  },
+  "wideCmp": [],
+  "promo": {
+   "s5": true,
+   "txt": "LEVEL\n2\nOF 7\nPROMOTED\nUP TO\nTHE CLUB.\n\nRSA club nights, interclub and the association Open\n\nPUB\nCLUB\nOPENS\nDPNZ\nTRANS-TAS\nTOUR CARD\nPALACE\nTRAVEL GRANT\n+$60\nin your bank now\nFIELD AVG\n65\nup from 52\nMATCHES\nBEST OF 3\nlegs\n\nReach 150 association points (your best 6 nights count) to be named in the rep squad\n\nSEE WHAT'S ON\nClub · this week\nPROMOTED",
+   "now": "Club",
+   "body": true
+  },
+  "widePromo": [],
+  "promoOk": true,
+  "tt": {
+   "tag": true,
+   "sell": "Reach the semis. Go to the Palace.",
+   "book": true,
+   "art": true
+  },
+  "qs": {
+   "txt": "WEEK 26 · IN 22 WEEKS\nLeicester\nQ-SCHOOL\nONE TOUR CARD.\nTour Card\nsemi-final or better\nYour level\nfield to match\n$3,700\ntrip with travel\nYou have $1,260 in the tour budget\n$2,440 to go\nBACK TO THE DPNZ TOUR\nQ-School place kept · 0 points carry over\nOptional. The DPNZ Tour runs every week while you wait.",
+   "btn": true,
+   "btnIn": true
+  },
+  "wideQs": [],
+  "exh": {
+   "nick": "The Power",
+   "go": true,
+   "no": true,
+   "mini": false,
+   "art": true
+  },
+  "wideExh": [],
+  "exhNo": true
+ },
+ "390": {
+  "offer": {
+   "txt": "✕\nMONEY MATCH · BACK ROOM\n$30\nTO THE WINNER\nHAYDEN\nYou\nVS\nA REGULAR\nAvg about 48–54\nWIN\n+$30\nbank goes to $90\nLOSE\n$0\nno entry fee · bank stays $60\n\nBest of 3 legs. No points, no promotion: just the cash.\n\nPLAY MONEY MATCH\nFree to play · $30 to the winner\nNOT TONIGHT",
+   "match": false
+  },
+  "wideOffer": [],
+  "no": {
+   "sheet": false,
+   "live": false,
+   "money": false,
+   "scr": false
+  },
+  "play": {
+   "money": true,
+   "ev": "$30Money match · back roomThe Kauri Arms · first to 2 legs",
+   "bt": "Leg 1$30 to win",
+   "tab": "$30 to wi

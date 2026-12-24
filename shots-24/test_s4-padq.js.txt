@@ -1,0 +1,2 @@
+rc 0
+PASS s4-padq (Getting ready while busy, early press held 1.5 s then pulls from that start, expiry and early release drop it, AI turn not queued, intro card waits and never swallows a held release, S4 off unchanged)

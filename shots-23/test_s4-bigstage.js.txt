@@ -1,0 +1,267 @@
+rc 1
+s4-bigstage FAIL
+ - L3 walk-on cuts ["MC"] want ["MC","Pro caller"]
+ - L4 walk-on cuts ["MC"] want ["MC","Pro caller"]
+ - L6 walk-on cuts [] want ["MC","MC"]
+ - L6 cut taller than the pane {"py":402,"ph":326}
+ - 390 no cut came up to tap
+ - 360 tap on a cut {"cut":false,"pulling":false,"darts":0,"skip":false}
+{
+ "L0": {
+  "cuts": [
+   "Barman"
+  ],
+  "geo": {
+   "py": 402,
+   "ph": 326,
+   "hs": 318
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": [
+   "Ton-eighty! Get in!|pub",
+   "Bust!|pub"
+  ],
+  "win": {
+   "W": {
+    "t0": 38918.7,
+    "held": 759.8999999999942,
+    "rel": 4348.899999999994,
+    "shown": 4348.899999999994
+   },
+   "cut": [
+    "\"That's the match! Get in, Hayden!\""
+   ],
+   "cutH": 318,
+   "imgs": 0,
+   "el": false,
+   "res": {
+    "hidden": false,
+    "disp": "flex",
+    "op": "1",
+    "vis": "hidden",
+    "rb": "rb-resmode s4rs",
+    "rcls": "screen hubx rx s3-old",
+    "c3": null,
+    "hold": false,
+    "done": true
+   }
+  }
+ },
+ "L1": {
+  "cuts": [
+   "Club ref"
+  ],
+  "geo": {
+   "py": 402,
+   "ph": 326,
+   "hs": 318
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": [
+   "One hundred and eighty.|club",
+   "No score.|club"
+  ],
+  "win": {
+   "W": {
+    "t0": 32610.899999999994,
+    "held": 755.9000000000233,
+    "rel": 4252,
+    "shown": 4252
+   },
+   "cut": [
+    "\"Game shot, and the match, Hayden Kelly.\""
+   ],
+   "cutH": 318,
+   "imgs": 0,
+   "el": false,
+   "res": {
+    "hidden": false,
+    "disp": "flex",
+    "op": "1",
+    "vis": "hidden",
+    "rb": "rb-resmode s4rs",
+    "rcls": "screen hubx rx s3-old",
+    "c3": null,
+    "hold": false,
+    "done": true
+   }
+  }
+ },
+ "L3": {
+  "cuts": [
+   "MC"
+  ],
+  "geo": {
+   "py": 402,
+   "ph": 326,
+   "hs": 318
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": [],
+  "win": {
+   "W": {
+    "t0": 29802,
+    "held": 876.5,
+    "rel": 4295.399999999994,
+    "shown": 4295.399999999994
+   },
+   "cut": [
+    "\"Game shot, and the match! Hayden Kelly!\""
+   ],
+   "cutH": 318,
+   "imgs": 0,
+   "el": false,
+   "res": {
+    "hidden": false,
+    "disp": "flex",
+    "op": "1",
+    "vis": "hidden",
+    "rb": "rb-resmode s4rs",
+    "rcls": "screen hubx rx s3-old",
+    "c3": null,
+    "hold": false,
+    "done": true
+   }
+  }
+ },
+ "L4": {
+  "cuts": [
+   "MC"
+  ],
+  "geo": {
+   "py": 402,
+   "ph": 326,
+   "hs": 318
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": [],
+  "win": {
+   "W": {
+    "t0": 33120.100000000006,
+    "held": 896.5,
+    "rel": 4427.6999999999825,
+    "shown": 4427.6999999999825
+   },
+   "cut": [
+    "\"Game shot, and the match! Hayden Kelly!\""
+   ],
+   "cutH": 318,
+   "imgs": 0,
+   "el": false,
+   "res": {
+    "hidden": false,
+    "disp": "flex",
+    "op": "1",
+    "vis": "hidden",
+    "rb": "rb-resmode s4rs",
+    "rcls": "screen hubx rx s3-old",
+    "c3": null,
+    "hold": false,
+    "done": true
+   }
+  }
+ },
+ "L5": {
+  "cuts": [],
+  "geo": {
+   "py": 402,
+   "ph": 326
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": []
+ },
+ "L6": {
+  "cuts": [],
+  "geo": {
+   "py": 402,
+   "ph": 326
+  },
+  "after": {
+   "cut": false,
+   "imgs": 0,
+   "tint": 0,
+   "busy": false
+  },
+  "say": [],
+  "win": {
+   "W": {
+    "t0": 31078.5,
+    "held": 900.5999999999767,
+    "rel": 4591.799999999988,
+    "shown": 4591.799999999988
+   },
+   "cut": [
+    "\"Game shot, and the match!\""
+   ],
+   "cutH": 326,
+   "imgs": 0,
+   "el": false,
+   "res": {
+    "hidden": false,
+    "disp": "flex",
+    "op": "1",
+    "vis": "hidden",
+    "rb": "rb-resmode s4rs",
+    "rcls": "screen hubx rx s3-old",
+    "c3": null,
+    "hold": false,
+    "done": true
+   }
+  }
+ },
+ "ev31": {
+  "held": true,
+  "cuts": [
+   "\"Game shot, and the match! Josh Roberts!\""
+  ],
+  "me": "Hayden Kelly",
+  "opp": "Josh Roberts"
+ },
+ "ev01": {
+  "held": true,
+  "cuts": [
+   "\"Unlucky, mate. Old had it tonight.\""
+  ],
+  "me": "Hayden Kelly & Tama Ngata",
+  "opp": "Old Trev & Shazza"
+ },
+ "ev60F": {
+  "held": false,
+  "cuts": [],
+  "me": "Hayden Kelly",
+  "opp": "Warren Parry"
+ },
+ "replay": {
+  "mism": [],
+  "n": 1,
+  "shots": [
+   "winner",
+   "replay"
+  ],
+  "lines": [
+   "\"Game shot, and t

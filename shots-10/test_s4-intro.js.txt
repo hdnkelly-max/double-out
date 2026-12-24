@@ -1,0 +1,2 @@
+rc 0
+s4-intro PASS {"up":true,"both":0,"ban":"Hayden","p0":"Hayden","walkSeen":true}

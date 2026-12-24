@@ -1,0 +1,8 @@
+rc 1
+{"on":{"d1":{"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"},"board":{"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"visible"},"d2":{"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"},"pad":{"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"visible"},"gone":{"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"}},"off":{"el":false,"pal":"visible"}}
+FAIL
+dart 1 {"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"}
+a board touch fades the chip only {"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"visible"}
+dart 2 {"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"}
+a pad touch fades the lot {"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"visible"}
+after two darts {"el":true,"cls":"on aim","t":"Drag the board to aimCross on the bed you want · 3 to go","kids":[],"pal":"hidden"}

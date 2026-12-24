@@ -1,0 +1,2 @@
+rc 0
+PASS s4-checkout (bed word, leaves / finishes / bust, hidden when busy or under a payoff or menu, clear of routes, HR chip, camera frame at 390x844 and 360x640, read only, ?checkout=0 off)

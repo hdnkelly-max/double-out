@@ -1,0 +1,11 @@
+rc 1
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+cdpSession.send: Protocol error (Emulation.setSafeAreaInsetsOverride): 'Emulation.setSafeAreaInsetsOverride' wasn't found
+    at /__w/double-out/double-out/tests/iphone-checklist.js:52:55 {
+  name: 'Error'
+}
+
+Node.js v20.18.0

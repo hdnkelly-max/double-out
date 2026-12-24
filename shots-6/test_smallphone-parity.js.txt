@@ -1,0 +1,5 @@
+rc 0
+A static: ok
+B 360x640: 246 boxes over 8 screens, 0 differ (against ?smallphone=0)
+B 430x932: 255 boxes over 8 screens, 0 differ (against ?smallphone=0)
+smallphone-parity PASS
