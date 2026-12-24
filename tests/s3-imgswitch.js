@@ -33,3 +33,4 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   if (r.protoBg.length) fail.push('prototype still wraps ' + r.protoBg.join(','));
   if (pe.length) fail.push('page errors ' + pe.join('; ').slice(0, 200)); await b.close();
   console.log(JSON.stringify(out)); console.log(fail.length ? 's3-imgswitch FAIL: ' + fail.join('; ') : 's3-imgswitch PASS'); process.exit(fail.length ? 1 : 0); })();
+// base run 24 Dec

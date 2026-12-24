@@ -53,3 +53,4 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process
   if (pe.length) fail.push('page errors ' + pe.slice(0, 3).join(' | '));
   await b.close(); srv.close(); console.log(JSON.stringify(out).slice(0, 1500)); console.log(fail.length ? 'FAIL\n- ' + fail.join('\n- ') : 'PASS s4-homecat-page (Engine\'s hub on Career\'s catalogue)'); process.exit(fail.length ? 1 : 0);
 })();
+// base run 24 Dec

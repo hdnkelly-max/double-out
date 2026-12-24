@@ -120,3 +120,4 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   console.log(JSON.stringify(out).slice(0, 3000)); if (pe.length) console.log('page errors (last page): ' + pe.slice(0, 3).join(' | '));
   console.log(bad ? 'FAIL s4-house-gates (' + bad + ' of 9)' : 'PASS s4-house-gates (9 of 9)'); process.exit(bad ? 1 : 0);
 })();
+// base run 24 Dec

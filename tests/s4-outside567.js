@@ -41,3 +41,4 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
   } catch (e) { f.push('threw ' + e.message); }
   clearTimeout(kill); await b.close(); srv.close(); console.log(f.length ? 'FAIL s4-outside567\n - ' + f.join('\n - ') : 'PASS s4-outside567'); process.exit(f.length ? 1 : 0);
 })();
+// base run 24 Dec

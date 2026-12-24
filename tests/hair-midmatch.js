@@ -44,3 +44,4 @@ const root=path.resolve(__dirname,'..');const srv=http.createServer((q,s)=>{cons
  await b.close();srv.close();
  if(f.length){console.log('FAIL\n- '+f.join('\n- '));process.exit(1);}
  console.log('PASS: the hub fetches hair.glb for a Big Mal fixture; hair.glb landing mid-match rebuilds nothing until the hub, which rebuilds once');})();
+// base run 24 Dec
