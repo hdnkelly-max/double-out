@@ -163,14 +163,17 @@
   beginMatch = function (opts) {
     clearAll(); cur = null; borrowed = false;
     let d = null, ctx = null, seen = null;
-    try { ctx = ctxOf(opts); seen = load(); d = decide(ctx, seen); if (d.kind) store(Object.assign(bump(seen, d.kind, ctx), { w: seen.w })); } catch (e) { d = null; }
-    if (!d || !d.len) return bm0.apply(this, arguments);
+    try { ctx = ctxOf(opts); seen = load(); d = decide(ctx, seen); } catch (e) { d = null; }
+    /* counted once the match has really begun: a start the game holds for a fresh page (v16: TOPS_RESET busy, the same call is made again on the new page) is not an intro anyone saw. Counting it
+       made a first rival or a new venue read as 'seen' on the new page, so its long intro was cut short. */
+    const count = () => { try { const R = root.TOPS_RESET; if (R && R.state && R.state().busy) return; if (d && d.kind) { const s = load(); store(Object.assign(bump(s, d.kind, ctx), { w: s.w })); } } catch (e) {} };
+    if (!d || !d.len) { const r = bm0.apply(this, arguments); count(); return r; }
     const plan = { S: null, len: d.len, kind: d.kind, walkSkip: walkSkip(seen, d.len, ctx), walkTm: 0 };
     LOG('introlen_plan', { kind: d.kind, len: d.len, why: d.why, n: d.count });
-    if (d.len === 'long') { const r = bm0.apply(this, arguments); try { plan.S = S; cur = plan; } catch (e) {} return r; }
+    if (d.len === 'long') { const r = bm0.apply(this, arguments); count(); try { plan.S = S; cur = plan; } catch (e) {} return r; }
     const flag = root.TOPS_FASTINTRO; pending = true; root.TOPS_FASTINTRO = true;   /* the same switch FASTINTRO uses, whether or not ?fastintro=0 is set */
     try { return bm0.apply(this, arguments); }
-    finally { pending = false; root.TOPS_FASTINTRO = flag; try { plan.S = S; cur = plan; } catch (e) {} }
+    finally { pending = false; root.TOPS_FASTINTRO = flag; count(); try { plan.S = S; cur = plan; } catch (e) {} }
   };
   if (typeof showScreen === 'function') { const ss0 = showScreen; showScreen = function (id) { if (id) { try { clearAll(); } catch (e) {} } return ss0.apply(this, arguments); }; }
 
