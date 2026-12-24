@@ -52,6 +52,20 @@ def open_shelves(mat, bracket, led=None, dep=.21, th=.028):
         if bracket:
             for x in (CX0 + .12, CX1 - .12): box(x - .012, x + .012, -dep * .85, 0, z - th - .012, z - th, bracket, .002); box(x - .012, x + .012, -.012, 0, z - .2, z - th, bracket, .002); cyl((x, -.012, z - .17), (x, -dep * .7, z - th - .01), .007, bracket, 10)
         if led: shelf_led(z - th, led, dep)
+def dress():
+    bk = [K.fabric('bk%d' % k, c, c, 1, .1) for k, c in enumerate(('#5a2320', '#23404a', '#7a6a45', '#2d3b2a', '#a08a5e'))]; rr = random.Random(ST * 7 + len(HOME))
+    for r, n in enumerate(fill):
+        if not n or n > 3: continue
+        z = SHELF_Z[r]; wi = CX1 - CX0 - .07; half = wi * (.375 if n == 3 else .34)
+        for sd in (-1, 1):
+            x0 = CM + sd * (half + .02); room_ = wi / 2 + .02 - half - .02; kind = (r + (sd > 0) + ST) % 4
+            if room_ < .05: continue
+            if kind == 0:
+                x = x0
+                for k in range(3): w = rr.uniform(.018, .03); hh = rr.uniform(.14, .19); a, b_ = sorted((x, x + sd * w)); box(a, b_, -.15, -.03, z, z + hh, bk[rr.randrange(5)], .003); x += sd * (w + .002)
+            elif kind == 1: bottle(x0 + sd * .045, -.10, z, '#3a1f08' if HOME == 'shed' else '#5a2c08', s=.92)
+            elif kind == 2: lathe([(0, 0), (.036, 0), (.04, .02), (.034, .07), (.02, .085), (.02, .1), (0, .1)], (x0 + sd * .05, -.10, z), K.painted('pot%d' % r, ('#6d7f73', '#8a5a34', '#22242a')[('shed', 'lodge', 'penthouse').index(HOME)], '#40352a', .1, .5), 30)
+            else: lathe([(0, 0), (.042, 0), (.042, .055), (0, .055)], (x0 + sd * .05, -.10, z), K.metal('tinc', '#9a7a3a', .35), 30); lathe([(0, .056), (.043, .056), (.043, .066), (0, .066)], (x0 + sd * .05, -.10, z), K.metal('tinl', '#c9a75a', .3), 30)
 def shelf_led(z, col, dep=.2, p=5.5):
     m = emis('led%.2f' % z, col, 7); box(CX0 + .05, CX1 - .05, -dep + .02, -dep + .03, z - .006, z - .001, m, 0); area((CM, -dep + .03, z - .012), (CM, -.02, z - .34), CX1 - CX0 - .1, p, col, .02)
 def cabinet(mat, back, trim, led, doors=False, crown=False, plinth=None, dep=.24):
@@ -79,9 +93,9 @@ def cabinet(mat, back, trim, led, doors=False, crown=False, plinth=None, dep=.24
         for k in range(n + 1): u = k / n; x = CX0 + .06 + u * (CX1 - CX0 - .12); v += [(x, -dep + .02, zt + .075), (x, -dep + .02, zt + .075 + hh * math.sin(math.pi * u) ** .75)]
         o = mesh('ped', v, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n)], mat); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .04; tube([(CX0 + .06 + (CX1 - CX0 - .12) * k / 10, -dep + .015, zt + .077 + hh * math.sin(math.pi * k / 10) ** .75) for k in range(11)], .006, trim or mat)
 def world_plinth(mat, trim):
-    x, y = px2x(.672, .30), -.30; z = .30; box(x - .13, x + .13, y - .13, y + .13, 0, z, mat, .006); box(x - .137, x + .137, y - .137, y + .137, z - .012, z, trim, .002); box(x - .137, x + .137, y - .137, y + .137, 0, .03, trim, .002); spot((x, y - .5, 2.2), (x, y, z + .1), 26, WARM, 22, .5); p = proj((x, y - .02, z)); return {'x': round(p[0], 4), 'base': round(p[1], 4), 'w': .05, 'h': .125, 'cls': 'world', 'k': 'plinth'}
+    x, y = px2x(.672, .30), -.30; z = .42; box(x - .13, x + .13, y - .13, y + .13, 0, z, mat, .006); box(x - .137, x + .137, y - .137, y + .137, z - .012, z, trim, .002); box(x - .137, x + .137, y - .137, y + .137, 0, .03, trim, .002); spot((x, y - .5, 2.2), (x, y, z + .1), 34, WARM, 20, .5); p = proj((x, y - .02, z)); return {'x': round(p[0], 4), 'base': round(p[1], 4), 'w': .05, 'h': .125, 'cls': 'world', 'k': 'plinth'}
 def rug(kind, x0=-.42, x1=.42, y0=-.72, y1=-2.1, z=.008):
-    m = K.picture('rug', np_image('rug', rug_img(kind)), .95, bump=.35); m.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .4
+    m = K.picture('rug', np_image('rug', rug_img(kind)), .95, bump=.35); m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .15
     n = 24; v = []; uv = []; rr = random.Random(4)
     for j in range(n + 1):
         for i in range(n + 1): u, w = i / n, j / n; v.append((x0 + u * (x1 - x0), y0 + w * (y1 - y0), z + .004 * mnoise.noise((u * 4, w * 6, 1.3)))); uv.append((u, 1 - w))
@@ -172,10 +186,10 @@ def shed():
         for z in (.75, 1.78): box(x - .03, x + .03, YF, 0, z - .025, z + .025, piney, .003)
     for y in (-.55, -1.15, -1.75): box(XL - .03, XL + .02, y - .018, y + .018, .85, 1.72, pinez, .003)
     box(XL - .03, XL + .02, -1.75, -.55, 1.26, 1.29, piney, .003); quad([(XL, -1.75, 1.72), (XL, -.55, 1.72), (XL, -.55, .85), (XL, -1.75, .85)], K.glass('dirty', '#aeb8b6', .25))
-    area((XL - .7, -1.15, 1.75), (1.2, -.4, .75), 1.3, 210 if s < 6 else 120, (.66, .82, 1), 1.0, 90); mesh('sky', [(XL - 1.2, -4, 0), (XL - 1.2, 1, 0), (XL - 1.2, 1, 3), (XL - 1.2, -4, 3)], [(0, 1, 2, 3)], emis('grey', (.50, .60, .70), .8))
+    grp('b'); area((XL - .7, -1.15, 1.75), (1.2, -.4, .75), 1.3, 120, (.52, .74, 1), 1.0, 70); mesh('sky', [(XL - 1.2, -4, 0), (XL - 1.2, 1, 0), (XL - 1.2, 1, 3), (XL - 1.2, -4, 3)], [(0, 1, 2, 3)], emis('grey', (.34, .46, .62), .7)); grp('r')
     # roof: corrugated iron on purlins and pine rafters, one clear sheet that lets the wet grey light in
     XM = .12; clear0, clear1 = (.42, 1.18)
-    iron = K.metal('iron', '#8f9594', .4, .5); cm = K.plain('clear', '#cfe0e6', .35, trans=.4); cm = emis('clearem', (.56, .70, .84), 1.15 if s < 6 else .7)
+    iron = K.metal('iron', '#8f9594', .4, .5); cm = K.plain('clear', '#cfe0e6', .35, trans=.4); grp('b'); cm = emis('clearem', (.36, .52, .74), .85); grp('r')
     for sg, xe in ((-1, XL - .1), (1, XR + .1)):
         n = 74; ys = [YF, -3.6, -2.4, -1.2, .08]
         for a in range(n):
@@ -184,7 +198,7 @@ def shed():
         for k in range(m + 1): y = YF + (.08 - YF) * k / m; d = .010 * math.sin(2 * math.pi * k / 5.2); v += [(XM, y, RIDGE + d), (xe, y, EV + d)]
         clr = [k for k in range(m) if sg > 0 and -1.35 < YF + (.08 - YF) * k / m < -.62]; 
         mesh('roof', v, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(m) if k not in clr], iron, True)
-        if clr: mesh('clr', v, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in clr], cm, True); area((1.35, -1.0, 2.33), (.95, -.55, 0), .62, 105 if s < 6 else 60, (.68, .83, 1), 1.3, 120)
+        if clr: mesh('clr', v, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in clr], cm, True); grp('b'), area((1.35, -1.0, 2.33), (.95, -.75, 0), .62, 58, (.50, .72, 1), 1.3, 95), grp('r')
         for t in (.16, .5, .84): xx = XM + (xe - XM) * t; zz = RIDGE + (EV - RIDGE) * t; box(xx - .035, xx + .035, YF, .02, zz - .075, zz - .015, piney, .004)
         for y in (-.10, -1.42, -2.75):   # rafters
             L = math.hypot(xe - XM, EV - RIDGE); an = math.atan2(EV - RIDGE, xe - XM) if sg > 0 else math.atan2(EV - RIDGE, xe - XM); c = ((xe + XM) / 2, y, (EV + RIDGE) / 2 - .13); o = box(c[0] - L / 2, c[0] + L / 2, y - .025, y + .025, c[2] - .05, c[2] + .05, pine, .004); o.rotation_euler = (0, -an, 0)
@@ -214,7 +228,7 @@ def shed():
         for k in range(3): bottle(fx0 + .10 + k * .075, -.2, fz, '#23480f' if k == 1 else '#3a1f08')
     # the enamel sign over the trophies and the board light
     sg = K.picture('sign', np_image('sign', text_img((('TUI SHED', 2.1), ('DARTS . COLD BEER . NO WHINGING', .62)), 1400, 430, (18, 58, 78), (236, 226, 200), .12, (226, 178, 70), .55 if s < 5 else .12)), .28, coat=.5)
-    o = quad([(-.43, 0, .13), (.43, 0, .13), (.43, 0, -.13), (-.43, 0, -.13)], sg); o.location = (CM, -.03, 1.965); o.rotation_euler = (0, .02 if s < 3 else 0, 0); box(CM - .43, CM + .43, -.028, -.012, 1.836, 2.094, black, .002).rotation_euler = (0, .02 if s < 3 else 0, 0)
+    o = quad([(-.40, 0, .115), (.40, 0, .115), (.40, 0, -.115), (-.40, 0, -.115)], sg); o.location = (CM, -.03, 1.90); o.rotation_euler = (0, .02 if s < 3 else 0, 0); box(CM - .43, CM + .43, -.028, -.012, 1.77, 2.03, black, .002).rotation_euler = (0, .02 if s < 3 else 0, 0)
     # trophies
     if s <= 2 and not PACK: open_shelves(ox if s == 1 else pine, steel, None)
     elif s in (3, 4) and not PACK: open_shelves(pine, black, (1, .66, .34))
@@ -223,14 +237,15 @@ def shed():
     dartboard({1: K.wood('plyr', '#6e4a28', '#98693a', '#b98a54', 'x', .7), 2: K.plain('tyre', '#101010', .8, bump=.5, bscale=30), 3: K.plain('tyre', '#101010', .8, bump=.5, bscale=30), 4: K.plain('tyre', '#101010', .8, bump=.5, bscale=30)}.get(s if not PACK else 5) or K.wood('surr', '#3a1a0d', '#5f2d16', '#8a4a26', 'x', .35, .4), K.metal('brass2', '#b8893c', .25) if s >= 6 else None)
     # lights
     bcol = (1, .66, .34); shade = K.painted('enam', '#24493a', '#1a1a1a', .1, .25) if s >= 3 else None
-    bulb(.16, -.62, 1.80 if s >= 3 else 1.86, 2.55, 30 if s < 3 else 34, bcol, shade); 
-    if s >= 4: bulb(px2x(.62), -.62, 1.80, 2.45, 20, bcol, shade)
-    if s >= 3: spot((.0, -1.5, 2.0), (0, 0, py2z(.30)), 34, (1, .80, .58), 34, .8)
+    grp('a'); bulb(.16, -.62, 1.80 if s >= 3 else 1.86, 2.55, 34, bcol, shade); 
+    if s >= 4: bulb(px2x(.655), -.62, 1.86, 2.45, 20, bcol, shade)
+    if s >= 3: spot((.0, -1.5, 2.0), (0, 0, py2z(.30)), 30, (1, .74, .48), 34, .8)
     if s >= 4 or bach:   # festoon along the wall top
         wm = K.plain('wire', '#111', .6); pts = []; N = 5
-        for k in range(N * 6 + 1): u = k / (N * 6); x = XL + .15 + u * (XR - XL - .3); f = (u * N) % 1; pts.append((x, -.22, 2.0 - .11 * 4 * f * (1 - f) + (.0)))
+        for k in range(N * 6 + 1): u = k / (N * 6); x = XL + .15 + u * (XR - XL - .3); f = (u * N) % 1; pts.append((x, -1.36, 1.98 - .09 * 4 * f * (1 - f)))
         tube(pts, .004, wm, 2)
         for k in range(1, N * 3 * 2, 2): x, y, z = pts[k]; sphere((x, y, z - .035), .021, emis('fb', (1, .58, .22), 15), 14); cyl((x, y, z - .02), (x, y, z), .009, wm, 8); (point((x, y, z - .04), 1.6, (1, .6, .28), .02) if k % 4 == 1 else None)
+    grp('r')
     # odds and ends by stage
     if s == 1 and not PACK:
         bk = K.metal('bucket', '#9aa0a2', .35); lathe([(0, 0), (.085, 0), (.115, .2), (.121, .2), (.121, .208), (.112, .208), (.083, .01), (0, .01)], (px2x(.70, .55), -.55, 0), bk, 40); lathe([(0, .13), (.101, .13)], (px2x(.70, .55), -.55, 0), K.plain('water', '#24343c', .02, spec=1), 32)
@@ -263,37 +278,41 @@ def armchair(x, y, rot, col, s=1.):
     p.location = (x, y, 0); p.rotation_euler = (0, 0, rot); p.scale = (s, s, s)
 
 # ------------------------------------------------------------------ THE LODGE
-def vista_lodge():
-    """Southern Alps at dusk, painted from ridged noise: sky, three ranges with snow and alpenglow, a lake"""
-    w, h = 2000, 900; rng = np.random.default_rng(12); Y = np.linspace(0, 1, h)[:, None]; sky = np.array([.20, .29, .52]) * (1 - Y ** .8)[..., None] + np.array([.98, .62, .44]) * (Y ** .8)[..., None]; im = np.repeat(sky, w, 1); X = np.linspace(0, 1, w)
-    def fbm(x, o0, o1, pw=.5, ridge=True):
-        t = np.zeros_like(x); a = 1
-        for o in range(o0, o1): n = 2 ** o + 2; g = rng.random(n); xi = x * (n - 2); k = xi.astype(int); f = xi - k; f = f * f * (3 - 2 * f); v = g[k] * (1 - f) + g[k + 1] * f; t += a * (1 - np.abs(2 * v - 1) if ridge else v); a *= pw
-        return t
-    cl = np.zeros((h, w))
-    for k in range(6): cy = rng.uniform(.10, .42); cl += np.exp(-((Y - cy - .02 * np.sin(X * 9 + k)[None]) / .018) ** 2) * np.clip(fbm(X, 1, 6, .5, False)[None] - .85, 0, 1)
-    im = im * (1 - .5 * np.clip(cl, 0, 1)[..., None]) + np.array([1., .68, .52]) * .5 * np.clip(cl, 0, 1)[..., None]
-    for (b, amp, base, haze, snow) in ((.60, .34, (.32, .34, .47), .55, .9), (.70, .24, (.20, .22, .32), .28, .62), (.80, .13, (.07, .09, .12), .08, 0)):
-        r = fbm(X, 2, 10, .48); r = (r - r.min()) / (r.max() - r.min()); top = b - amp * r ** 1.25; d = Y - top[None]; mask = np.clip(d * h / 1.5, 0, 1)
-        sl = np.gradient(top) * w; n2 = np.stack([fbm((X * (1.7 + .2 * j) + .07 * j) % 1, 4, 10, .6) for j in range(12)]); ny = np.clip((Y - b + amp) / amp * 11, 0, 10.99); j0 = ny.astype(int)[:, 0]; ff = ny - j0[:, None]; tex = n2[j0] * (1 - ff) + n2[np.minimum(j0 + 1, 11)] * ff; tex = (tex - tex.mean()) / tex.std()
-        lit = np.clip(.5 - .45 * np.tanh(sl[None] * .55) + tex * .20, 0, 1); alt = np.clip(1 - d / (amp * .75), 0, 1); sn = np.clip((alt - (1 - snow) + tex * .12) * 5, 0, 1)
-        rock = np.array(base)[None, None] * (.55 + .7 * lit[..., None]); snowc = np.array([.34, .40, .60]) * (1 - lit[..., None]) + np.array([1.0, .66, .52]) * lit[..., None]; c = rock * (1 - sn[..., None]) + snowc * sn[..., None]; c = c * (1 - haze) + np.array([.72, .52, .52]) * haze; im = im * (1 - mask[..., None]) + c * mask[..., None]
-    lk = Y[:, 0] > .83; im[lk] = np.array([.42, .36, .42]) * .75 + .25 * im[::-1][lk]; im[lk] *= (1 + .08 * rng.normal(0, 1, (lk.sum(), 1, 1)))
-    return np.clip(im, 0, 1).astype(np.float32)
+def vista_lodge(w=1800, h=860, samples=96):
+    """the Southern Alps at last light, a real terrain: ridged heightfield, snow by height and slope, low sun, a lake, beech forest on the near shore. Returns linear light."""
+    sc = reset(); NX, NY, SX_, SY_ = 1000, 620, 60., 40.; big = fbm2(NY, NX, 3, 7, 3, .5); rid = fbm2(NY, NX, 9, 31, 4, .52, True); wx_ = fbm2(NY, NX, 4, 5, 5); rid2 = fbm2(NY, NX, 9, 77, 7, .55, True)
+    N = lambda a: (a - a.min()) / (a.max() - a.min()); big, rid, rid2 = N(big), N(rid), N(rid2); X = np.linspace(-SX_ / 2, SX_ / 2, NX); Y = np.linspace(9, 9 + SY_, NY); yy = (Y - 9) / SY_; env = np.clip((yy - .10) / .30, 0, 1)[:, None]; env = env * env * (3 - 2 * env); val = 1 - .62 * np.exp(-((X - 2.5 - 5 * (yy[:, None] - .3)) / (4.2 + 7 * yy[:, None])) ** 2)
+    Z = env * val * (1.2 + 11.5 * (rid ** 2.1) * (.45 + .8 * big) + 2.2 * rid2 ** 2) - .35 + .5 * env * (N(wx_) - .5)
+    xx, yy2 = np.meshgrid(X, Y); me = bpy.data.meshes.new('ter'); v = np.stack([xx, yy2, Z], -1).reshape(-1, 3).astype(np.float32); idx = np.arange(NX * NY).reshape(NY, NX); f = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
+    me.vertices.add(len(v)); me.vertices.foreach_set('co', v.ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.ravel().astype(np.int32)); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 4, dtype=np.int32)); me.update(); me.validate(); me.shade_smooth(); o = link(bpy.data.objects.new('ter', me))
+    m, nt, b_ = K._mat('ter'); g = nt.nodes.new('ShaderNodeNewGeometry'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], sp.inputs[0]); sn = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Normal'], sn.inputs[0]); nz = K._noise(nt, K._map(nt, (1, 1, 1), False), 2.2, 9, .65)
+    def ma(op, a, b): q = nt.nodes.new('ShaderNodeMath'); q.operation = op; [nt.links.new(x, q.inputs[k]) if hasattr(x, 'is_output') else setattr(q.inputs[k], 'default_value', x) for k, x in enumerate((a, b))]; return q.outputs[0]
+    hs = ma('ADD', ma('MULTIPLY', ma('SUBTRACT', sp.outputs[2], 2.6), .42), ma('MULTIPLY', ma('SUBTRACT', nz, .5), 1.9)); sl = ma('MULTIPLY', ma('SUBTRACT', sn.outputs[2], .60), 3.4); snow = ma('MINIMUM', ma('MAXIMUM', ma('MULTIPLY', hs, 1.), 0.), ma('MAXIMUM', sl, 0.))
+    rock = K._ramp(nt, nz, [(.3, '#2d2a2c'), (.55, '#4c4643'), (.75, '#6a605a')]); low = K._mix(nt, ma('MULTIPLY', sp.outputs[2], .55), '#1c2418', rock); nt.links.new(K._mix(nt, snow, low, '#e9edf4'), b_.inputs['Base Color']); b_.inputs['Roughness'].default_value = .8; K._bump(nt, b_, nz, .5, .10); me.materials.append(m)
+    lake = K.plain('lake', '#0b1118', .05, spec=.6); box(-60, 60, -4, 26, -.02, 0, lake, 0)
+    rr = np.random.default_rng(4); tv, tf = [], []
+    for k in range(2600):
+        x, y = rr.uniform(-16, 16), rr.uniform(4.2, 6.2) + .0; y += .5 * math.sin(x * .9); ht = rr.uniform(.16, .42) * (1 if abs(x - 1.5) > 2.2 else .45); r = ht * .22; n0 = len(tv); tv += [(x + r * math.cos(a), y + r * math.sin(a), -.02) for a in np.linspace(0, 6.283, 6)[:-1]] + [(x, y, ht)]; tf += [(n0 + q, n0 + (q + 1) % 5, n0 + 5) for q in range(5)]
+    mesh('trees', tv, tf, K.plain('tree', '#10180f', .9)); box(-30, 30, 3.2, 6.6, -.05, .03, K.plain('shore', '#1a1a12', .9), 0)
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.2; sun.color = (1, .50, .27); sun.angle = .01; so = link(bpy.data.objects.new('sun', sun)); so.rotation_euler = (math.radians(77), 0, math.radians(-62)); so['grp'] = 'r'
+    world(sc, (.20, .30, .62), .75); wn = sc.world.node_tree; bg = next(q for q in wn.nodes if q.type == 'BACKGROUND'); tc = wn.nodes.new('ShaderNodeTexCoord'); sx = wn.nodes.new('ShaderNodeSeparateXYZ'); wn.links.new(tc.outputs['Generated'], sx.inputs[0]); wn.links.new(K._ramp(wn, sx.outputs[2], [(0, '#ffb48a'), (.10, '#e59a92'), (.24, '#8890be'), (.55, '#2c4687')]), bg.inputs[0])
+    c = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', c)); sc.camera = co; co.location = (0, -2.5, 1.05); co.rotation_euler = (math.radians(96), 0, 0); c.lens = 27; c.clip_end = 300; sc.render.resolution_x = w; sc.render.resolution_y = h; sc.render.resolution_percentage = 100; finish(sc, samples); a = shoot(sc, os.path.join(OUT, 'vista.exr'))[..., :3]
+    z, _ = depth_pass(sc, os.path.join(OUT, 'vz.exr'), 4., 70.); d = 1 / (z * (1 / 4. - 1 / 70.) + 1 / 70.); hz = np.where(d < 60, 1 - np.exp(-np.maximum(d - 9, 0) / 46.), 0)[..., None]; a = a * (1 - hz) + np.array([.55, .40, .44]) * hz * .62
+    Y_ = np.linspace(0, 1, h)[:, None]; cl = np.clip(fbm2(h, w, 7, 9, 3)[:, ::1] - 1.02, 0, 1) * np.clip(1 - np.abs(Y_ - .16) / .24, 0, 1); sky = (d > 60)[..., None]; a = np.where(sky, a + cl[..., None] * np.array([1.0, .46, .30]) * 1.3, a); return disc_blur(a.astype(np.float64), 1.6).astype(np.float32)
 def lodge():
     s = ST if not PACK else 6; rimu, sch, tro = PACK == 'pk_rimu', PACK == 'pk_schist', PACK == 'pk_trophy'
     XL, XR, WT, YF = -2.36, 2.42, 1.92, -4.9
-    tim = ('#3a1c0e', '#6a3419', '#94532b') if not sch else ('#3c342b', '#64584a', '#8a7a66'); wx = K.wood('lx', *tim, 'x', .42, .15, .22, knots=.35); wz = K.wood('lz', *tim, 'z', .44, .12, .22, knots=.35); wy = K.wood('ly', *tim, 'y', .5, .1, .22, knots=.35); dk = K.wood('ldk', '#1c0f08', '#331b0f', '#4d2a18', 'x', .4, .2, .15); dkz = K.wood('ldkz', '#1c0f08', '#331b0f', '#4d2a18', 'z', .4, .2, .15); dky = K.wood('ldky', '#1c0f08', '#331b0f', '#4d2a18', 'y', .4, .2, .15)
+    tim = ('#3b2413', '#6d4727', '#95683c') if not sch else ('#3c342b', '#64584a', '#8a7a66'); wx = K.wood('lx', *tim, 'x', .42, .15, .22, knots=.35); wz = K.wood('lz', *tim, 'z', .44, .12, .22, knots=.35); wy = K.wood('ly', *tim, 'y', .5, .1, .22, knots=.35); dk = K.wood('ldk', '#1b110a', '#33210f', '#4b3219', 'x', .4, .2, .15); dkz = K.wood('ldkz', '#1b110a', '#33210f', '#4b3219', 'z', .4, .2, .15); dky = K.wood('ldky', '#1b110a', '#33210f', '#4b3219', 'y', .4, .2, .15)
     iron = K.metal('irn', '#1d1c1b', .5); brass = K.metal('br', '#a9782f', .3); st = [K.stone('sa'), K.stone('sb', ('#3c3a38', '#5d5a55', '#7f7a70', '#8d7f66')), K.stone('sc', ('#51453a', '#79664e', '#9a8667', '#6a6660')), K.stone('sd', ('#33322f', '#4f4c46', '#6d675c', '#5a5148'))]
     world(bpy.context.scene, (.30, .36, .6), .05)
     # floor: wide boards
-    floorboards(XL, XR, YF, 0, .17, K.wood('lfl', '#2c160b', '#4e2914', '#6e3d20', 'y', .30, .35, .2, knots=.3) if s < 4 else K.wood('lfl', '#2a130a', '#4a2412', '#6b391d', 'y', .20, .6, .16), 1.9)
+    floorboards(XL, XR, YF, 0, .17, K.wood('lfl', '#33200f', '#5c3d22', '#7f5933', 'y', .46, .12, .22, knots=.3) if s < 4 else K.wood('lfl', '#2c1a0d', '#523317', '#744d29', 'y', .30, .35, .18, knots=.2), 1.9)
     # back wall: schist behind the burner and the board, timber to the right
     SX = px2x(.535); schist(XL, SX, 0, WT, 0, st, dep=.06); boards_wall(SX, XR, 0, WT, .14, wz, 0, True, .004, .022); box(SX - .055, SX + .055, -.085, 0, 0, WT, dkz, .008)
     boards_wall(SX + .055, XR, 0, .55, .28, dkz, -.022, True, .006, .016) if s >= 4 else None; (box(SX + .055, XR, -.055, 0, .55, .585, dk, .005) if s >= 4 else None)
     # the great beam and the glazed gable over it: the Alps at dusk
-    box(XL - .1, XR + .1, -.10, .10, WT, WT + .16, dk, .014); VY = 9.; k = (D + VY) / D; vi = K.picture('vista', np_image('vista', vista_lodge()), emit=1.15 if s < 7 else 1.25)
-    vx0, vx1 = -4.6 * k * .62, 4.6 * k * .62; zc = 3.6; quad([(vx0 - .3, VY, zc + 2.85), (vx1 - .3, VY, zc + 2.85), (vx1 - .3, VY, zc - 2.05), (vx0 - .3, VY, zc - 2.05)], vi)
+    box(XL - .1, XR + .1, -.10, .10, WT, WT + .16, dk, .014); VY = 9.; k = (D + VY) / D; vi = K.picture('vista', lin_image('vista', ALPS), emit=1.15)
+    vw = 17.; vh = vw * ALPS.shape[0] / ALPS.shape[1]; zb = 1.55; quad([(-vw / 2 + .2, VY, zb + vh), (vw / 2 + .2, VY, zb + vh), (vw / 2 + .2, VY, zb), (-vw / 2 + .2, VY, zb)], vi)
     RID = 3.62; 
     for x in (-1.72, -.86, 0, .86, 1.72): box(x - .035, x + .035, -.05, .06, WT + .16, RID - abs(x) * .62 + .1, dkz, .006)
     box(XL, XR, -.045, .055, WT + .62, WT + .68, dk, .006); mesh('gl', [(XL, .02, WT), (XR, .02, WT), (XR, .02, 3.8), (XL, .02, 3.8)], [(0, 1, 2, 3)], K.glass('gg', '#eef2f4', .0))
@@ -310,18 +329,18 @@ def lodge():
             boards_wall_side(x, YF, -2.75, 0, 2.5, .2, wy); boards_wall_side(x, -2.75, 0, 0, .28, .2, wy)
             for y in (-.05, -.95, -1.85, -2.75): box(x - .04, x + .05, y - .035, y + .035, .28, 2.4, dkz, .006)
             for z in (.30, 1.25, 2.0): box(x - .035, x + .045, -2.75, 0, z - .025, z + .025, dky, .005)
-            v2 = K.picture('vista2', bpy.data.images['vista'], emit=1.0); mesh('v2', [(XR + 3, -7, -.9), (XR + 3, 4, -.9), (XR + 3, 4, 3.6), (XR + 3, -7, 3.6)], [(3, 2, 1, 0)], v2, uvs=[(1, 0), (.1, 0), (.1, 1), (1, 1)]); area((XR + .5, -1.4, 1.5), (0, -1.6, .2), 2.2, 70, (.62, .66, 1), 1.6, 110)
+            v2 = K.picture('vista2', bpy.data.images['vista'], emit=1.0); mesh('v2', [(XR + 3, -7, -.6), (XR + 3, 5, -.6), (XR + 3, 5, 5.1), (XR + 3, -7, 5.1)], [(3, 2, 1, 0)], v2, uvs=[(1, 0), (.1, 0), (.1, 1), (1, 1)]); area((XR + .5, -1.4, 1.5), (0, -1.6, .2), 2.2, 70, (.62, .66, 1), 1.6, 110)
     # the burner: cast iron on a stone hearth, flue up through the roof
     bx = px2x(.31, .30); by = -.34; hw = .195; schist(bx - .30, bx + .30, 0, .13, -.62, st, (.03, .06), (.08, .2), .03, 9); box(bx - .31, bx + .31, -.65, 0, .13, .165, K.stone('hearth', ('#2b2a29', '#45423e', '#5a5650', '#3a3836'), .55), .008)
     for a in (-hw + .04, hw - .04):
         for b_ in (-.14, .14): cyl((bx + a, by + b_, .165), (bx + a * .9, by + b_ * .9, .29), .017, iron, 12, .022)
     bevel(box(bx - hw, bx + hw, by - .17, by + .17, .28, .76, iron, 0), .016, 3); box(bx - hw - .02, bx + hw + .02, by - .19, by + .19, .755, .785, iron, .008); cyl((bx, by, .78), (bx, by, 3.4), .058, iron, 30); lathe([(.058, 0), (.072, 0), (.072, .03), (.058, .03)], (bx, by, 1.35), iron, 30)
-    fw, fz0, fz1 = .145, .36, .66; f = np.zeros((300, 300, 3), np.float32); Y, X = np.mgrid[0:1:300j, 0:1:300j]; rr = np.random.default_rng(5); fl = np.zeros((300, 300))
+    grp('a'); fw, fz0, fz1 = .145, .36, .66; f = np.zeros((300, 300, 3), np.float32); Y, X = np.mgrid[0:1:300j, 0:1:300j]; rr = np.random.default_rng(5); fl = np.zeros((300, 300))
     for q in range(11): cx = rr.uniform(.12, .88); hh = rr.uniform(.35, .9); wd = rr.uniform(.05, .11); y = 1 - Y; sway = .05 * np.sin(y * 9 + q); fl = np.maximum(fl, np.clip(1 - np.abs(X - cx - sway * y) / (wd * np.clip(1 - y / hh, 0, 1) ** .7 + 1e-3), 0, 1) * (y < hh))
     y = 1 - Y; em = np.clip(1 - y / .16, 0, 1); f[..., 0] = np.clip(fl * 1.25 + em, 0, 1); f[..., 1] = np.clip(fl ** 1.6 * .78 + em * .32, 0, 1); f[..., 2] = np.clip(fl ** 4 * .5, 0, 1); f += np.array([.10, .025, .005]) * np.clip(1.1 - y, 0, 1)[..., None]
     quad([(bx - fw, by - .1735, fz1), (bx + fw, by - .1735, fz1), (bx + fw, by - .1735, fz0), (bx - fw, by - .1735, fz0)], K.picture('fire', np_image('fire', np.clip(f, 0, 1)), emit=7.5))
     for q in ((bx - fw - .02, bx + fw + .02, fz0 - .02, fz0), (bx - fw - .02, bx + fw + .02, fz1, fz1 + .02), (bx - fw - .02, bx - fw, fz0, fz1), (bx + fw, bx + fw + .02, fz0, fz1)): box(q[0], q[1], by - .19, by - .165, q[2], q[3], iron, .004)
-    cyl((bx + fw + .04, by - .20, .47), (bx + fw + .04, by - .20, .56), .007, brass, 12); area((bx, by - .22, .50), (bx + .25, -2.6, .1), .28, 34, (1, .42, .12), .28, 150); point((bx + .1, by - .45, .32), 7, (1, .40, .10), .1)
+    cyl((bx + fw + .04, by - .20, .47), (bx + fw + .04, by - .20, .56), .007, brass, 12); area((bx, by - .24, .50), (bx + .5, -2.6, .55), .30, 15, (1, .40, .11), .30, 170); point((bx + .05, by - .40, .42), 3.2, (1, .38, .09), .10); grp('r')
     # logs
     if s >= 2:
         rr = random.Random(2); end = K.wood('end', '#8a6238', '#b08450', '#cfa66e', 'y', .8, 0, .15); lx = px2x(.215)
@@ -333,17 +352,17 @@ def lodge():
     phone_old(px2x(.43), cz, '#1c1a18', -.16); 
     if s >= 3: lantern(px2x(.495), -.15, cz, iron)
     # trophies
-    lc = (1, .66, .34); rz = K.wood('cab', '#321408', '#562610', '#7d401d', 'z', .3, .4, .1)
+    lc = (1, .66, .34); rz = K.wood('cab', '#2c1609', '#4f2b13', '#744523', 'z', .3, .4, .1)
     if s <= 3 and not PACK: open_shelves(dk if s > 1 else wx, iron, lc if s >= 3 else None, th=.045)
     elif s == 4: cabinet(wz, wz, None, lc)
     else: cabinet(rz, K.wood('cbl', '#1f0f07', '#331a0d', '#4a2815', 'z', .5), brass if s >= 6 else None, lc, doors=s >= 6, crown=s >= 7)
-    fr = frames(dkz if s < 5 else brass, K.fabric('lin', '#3a352c', '#4a4438')); dartboard(K.wood('lsur', '#241008', '#42200f', '#623418', 'x', .35, .4), brass if s >= 5 else None)
+    fr = frames(K.wood('fro', '#6a4a28', '#93703f', '#b8925a', 'z', .4, .2) if s < 5 else brass, K.fabric('lin', '#20302a', '#293b33')); dartboard(K.wood('lsur', '#241008', '#42200f', '#623418', 'x', .35, .4), brass if s >= 5 else None)
     # lights
-    spot((.1, -1.6, 2.35), (0, 0, py2z(.31)), 42, (1, .78, .54), 36, .8); spot((px2x(.61), -1.5, 2.3), (px2x(.613), 0, py2z(.29)), 24, (1, .78, .54), 30, .8)
+    grp('b'); spot((.1, -1.6, 2.35), (0, 0, py2z(.31)), 40, (1, .76, .50), 34, .8); spot((px2x(.61), -1.5, 2.3), (px2x(.613), 0, py2z(.29)), 24, (1, .76, .50), 28, .8)
     if s >= 5: antlers(.30, -1.15, 2.12, 3.4, 1.0 if s < 7 else 1.18)
     else: 
         for x in (-.55, .75): lantern_h(x, -.9, 2.0 if s > 2 else 2.05, 3.2, iron) if s >= 2 or x > 0 else None
-    area((0, -3.2, 2.9), (0, -.8, .4), 2.0, 46 if s > 1 else 34, (1, .74, .50), 1.4)
+    grp('r'); area((-1.2, -3.4, 2.6), (.2, -.6, .5), 1.2, 30, (.62, .72, 1), 1.0); area((0, -2.2, 1.2), (0, -1.2, 3.2), 1.6, 9, (1, .72, .44), 1.2)
     if s >= 2: rug({2: 'wool', 3: 'wool', 4: 'persian', 5: 'persian', 6: 'persian', 7: 'club'}[s] if not PACK else ('club' if rimu else 'wool' if sch else 'persian'))
     if s == 1: oche_line(K.plain('chalk', '#d8d0bd', .9))
     else: box(-.46, .46, -2.17, -2.11, 0, .035, dk if s < 6 else brass, .005)
@@ -372,7 +391,7 @@ def antlers(x, y, z, top, s=1.):
         t = k / 8 * 2 * math.pi + .2; c, d = math.cos(t), math.sin(t); r = .46 * s; q = lambda u, h, w=0: (x + c * r * u - d * w, y + d * r * u + c * w, z + h)
         tube([q(.05, -.02), q(.35, -.11), q(.72, -.09), q(1., .03), q(1.12, .20)], .017, a, taper=[1, 1.1, .95, .7, .25])
         for u, h, ln, w in ((.36, -.10, .15, .05), (.62, -.10, .17, -.05), (.86, -.04, .15, .04)): tube([q(u, h), q(u + .04, h + ln * .6, w * .7), q(u - .01, h + ln, w)], .011, a, taper=[1, .8, .25])
-        if k % 2 == 0: p = q(.80, .02); cyl((p[0], p[1], p[2] - .03), (p[0], p[1], p[2] + .05), .012, K.plain('candle', '#e9dfc6', .5), 14); sphere((p[0], p[1], p[2] + .075), .019, emis('cb', (1, .60, .26), 22), 14, (1, 1, 1.5)); lathe([(.032, .115), (.062, .035)], (p[0], p[1], p[2] + .01), K.plain('shd', '#e8c890', .8, trans=.35), 28); point((p[0], p[1], p[2] + .075), 9, (1, .66, .36), .03)
+        if True: p = q(.80, .02); cyl((p[0], p[1], p[2] - .03), (p[0], p[1], p[2] + .05), .012, K.plain('candle', '#e9dfc6', .5), 14); sphere((p[0], p[1], p[2] + .075), .019, emis('cb', (1, .60, .26), 22), 14, (1, 1, 1.5)); lathe([(.032, .115), (.062, .035)], (p[0], p[1], p[2] + .01), K.plain('shd', '#e8c890', .8, trans=.35), 28); point((p[0], p[1], p[2] + .075), 5.5, (1, .64, .33), .03)
 def plant(x, y, pot, h=.75, n=16, seed=3):
     lathe([(0, 0), (.09, 0), (.115, .22), (.105, .22), (.1, .19), (0, .19)], (x, y, 0), pot, 36); lf = K.plain('leaf', '#1d3a1c', .38, sheen=.2); rr = random.Random(seed)
     for k in range(n):
@@ -381,25 +400,31 @@ def plant(x, y, pot, h=.75, n=16, seed=3):
         mesh('lf', v, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)], lf, True)
 
 # ------------------------------------------------------------------ THE PENTHOUSE
-def vista_city():
-    """Auckland-ish at blue hour: harbour, lit towers, the big needle; soft because the lens throws it out of focus"""
-    w, h = 2400, 1100; rng = np.random.default_rng(21); Y = np.linspace(0, 1, h)[:, None, None]; top, mid, hor = np.array([.035, .075, .20]), np.array([.13, .22, .47]), np.array([.86, .47, .40]); t = np.clip(Y / .72, 0, 1); im = np.repeat(np.where(t < .62, top + (mid - top) * (t / .62), mid + (hor - mid) * ((t - .62) / .38) ** 1.7), w, 1).astype(np.float32); H0 = int(h * .74)
-    def bld(x, bw, bh, base, tone, lit, cw=9, ch=13):
-        y0 = H0 + base - bh; y1 = H0 + base; x0, x1 = max(0, x), min(w, x + bw)
-        if x1 <= x0: return
-        g = np.linspace(1.25, .8, y1 - y0)[:, None, None]; im[y0:y1, x0:x1] = np.array(tone) * g; im[y0:y1, x0:x0 + max(2, bw // 14)] *= 1.5
-        for yy in range(y0 + 8, y1 - 8, ch):
-            run = rng.random() < .16
-            for xx in range(x0 + 5, x1 - 6, cw):
-                if rng.random() < (lit * (2.4 if run else 1)): c = np.array(((1, .80, .50), (1, .90, .72), (.78, .88, 1))[rng.integers(3)]) * rng.uniform(.45, 1.1); im[yy:yy + ch - 6, xx:xx + cw - 4] = np.clip(c, 0, 1)
-    for k in range(120): bld(int(rng.uniform(-60, w)), int(rng.uniform(30, 90)), int(rng.uniform(40, 200)), 0, (.10, .13, .24), .16, 7, 10)
-    for k in range(60): bld(int(rng.uniform(-60, w)), int(rng.uniform(50, 130)), int(rng.uniform(90, 430) * (1 if rng.random() < .5 else .6)), 20, (.06, .08, .15), .26)
-    cx = 1050; 
-    for (a, b_, hw) in ((H0, 330, 13), (330, 300, 46), (300, 268, 36), (268, 180, 8), (180, 70, 4)): im[b_:a, cx - hw:cx + hw] = np.array([.16, .16, .26])
-    im[318:326, cx - 48:cx + 48] = (1, .74, .42); im[296:301, cx - 38:cx + 38] = (.3, .8, 1); im[330:H0:26, cx - 6:cx + 6] = (.55, .5, .8); im[70:78, cx - 4:cx + 4] = (1, .2, .15)
-    for k in range(26): bld(int(rng.uniform(-60, w)), int(rng.uniform(70, 170)), int(rng.uniform(60, 210)), 60, (.035, .045, .085), .30, 11, 15)
-    wy = H0 + 60; ref = im[wy - (h - wy):wy][::-1]; g = np.linspace(.55, .22, h - wy)[:, None, None]; im[wy:] = ref * g + np.array([.02, .03, .07]); im[wy:] *= (1 + .3 * rng.normal(0, .5, (h - wy, 1, 1)))
-    return np.clip(im, 0, 1).astype(np.float32)
+CITY_H = .60       # the horizon row: eye level, we are twenty floors up
+def vista_city(w=2400, h=1100):
+    """Auckland-like at blue hour, in linear light: sky glow, towers with lit floors, the needle, the harbour; opened up by a real lens disc"""
+    rng = np.random.default_rng(23); H0 = int(h * CITY_H); y = np.arange(h) / H0; im = np.zeros((h, w, 3)); L = lambda c: np.array(c, float)
+    for r in range(h): t = min(r / H0, 1); im[r] = L((.010, .028, .115)) * (1 - t) ** 1.1 + L((.050, .115, .36)) * 4 * t * (1 - t) * .55 + L((.95, .36, .20)) * t ** 7 * .55 + L((.16, .13, .26)) * t ** 2.6 * .5
+    cl = np.clip(fbm2(H0, w, 7, 3, 3) - 1.0, 0, 1) * np.linspace(0, 1, H0)[:, None] ** 1.5; im[:H0] += cl[..., None] * L((.55, .20, .20)) * .55
+    im[H0:] = L((.018, .024, .045))
+    def tower(x, bw, top, bot, tone, lit, cw, ch, glow=1., crown=None):
+        x0, x1 = max(0, x), min(w, x + bw); y0, y1 = max(0, H0 - top), min(h, H0 + bot)
+        if x1 - x0 < 6: return
+        g = np.linspace(1.5, .7, y1 - y0)[:, None, None]; im[y0:y1, x0:x1] = L(tone) * g; sd = x0 + max(3, int((x1 - x0) * rng.uniform(.18, .34))); im[y0:y1, x0:sd] = im[y0:y1, x0:sd] * 2.0 + L((.012, .012, .03)); warm = rng.random() < .62
+        for yy in range(y0 + 7, y1 - ch, ch):
+            full = rng.random() < .13; dead = rng.random() < .22; k = 0 if dead else lit * (3.2 if full else 1)
+            for xx in range(x0 + 4, x1 - cw, cw):
+                if rng.random() < k: c = L(((1, .56, .22), (1, .70, .40), (.62, .80, 1))[rng.integers(2) if warm else 1 + rng.integers(2)]) * rng.uniform(.35, 1.5) ** 1.6 * glow; im[yy:yy + max(2, ch - 5), xx:xx + max(2, cw - 3)] = c
+        if crown is not None: im[y0:y0 + 5, x0:x1] = L(crown)
+    for k in range(150): tower(int(rng.uniform(-60, w)), int(rng.uniform(28, 80)), int(rng.uniform(10, 150)), 30, (.012, .017, .042), .15, 7, 9, .55)
+    for k in range(46): tower(int(rng.uniform(-60, w)), int(rng.uniform(60, 130)), int(rng.uniform(150, 390)), 60, (.011, .015, .034), .22, 9, 13, .9)
+    for x, bw, tp in ((250, 120, 470), (520, 100, 560), (700, 150, 430), (930, 110, 500), (1560, 130, 520), (1730, 105, 600), (1930, 160, 455), (2130, 110, 540)): tower(x, bw, tp, 90, (.010, .013, .028), .30, 10, 15, 1.15, ((1.6, .7, .25), (.3, .9, 1.8), (1.4, .2, .15), None)[rng.integers(4)])
+    cx = 1330
+    def bar(a, b_, hw, c): im[max(0, H0 - b_):H0 - a, cx - hw:cx + hw] = L(c)
+    bar(0, 470, 15, (.035, .035, .085)); bar(0, 470, 5, (.16, .12, .34)); bar(452, 506, 46, (.03, .03, .06)); bar(462, 472, 48, (2.2, .95, .35)); bar(486, 496, 42, (.35, 1.1, 2.2)); bar(506, 540, 26, (.05, .05, .10)); bar(540, 625, 8, (.07, .06, .13)); bar(560, 566, 12, (1.6, .4, 1.8)); bar(625, 658, 3, (.09, .08, .14)); bar(652, 659, 5, (4, .4, .25))
+    for k in range(70): tower(int(rng.uniform(-60, w)), int(rng.uniform(80, 190)), int(rng.uniform(-150, 60)), 460, (.008, .011, .022), .26, 11, 15, 1.1)
+    for k in range(900): x, yy = int(rng.uniform(0, w - 4)), int(H0 + 40 + rng.random() ** .7 * (h - H0 - 60)); im[yy:yy + 3, x:x + 3] = L(((1, .5, .18), (1, .75, .45), (1, .16, .08), (.7, .85, 1))[rng.integers(4)]) * rng.uniform(1, 5)
+    return disc_blur(im, 5.5).astype(np.float32)
 def ring_light(x, y, z, r, top, p, brass, tilt=0):
     o = lathe([(r - .014, -.022), (r + .014, -.022), (r + .014, .022), (r - .014, .022), (r - .014, -.022)], (x, y, z), brass, 96); e = lathe([(r - .012, -.0225), (r + .012, -.0225), (r + .012, -.030), (r - .012, -.030), (r - .012, -.0225)], (x, y, z), emis('rl', (1, .78, .52), 11), 96)
     for q in (o, e): q.rotation_euler = (tilt, 0, 0)
@@ -410,7 +435,7 @@ def penthouse():
     XL, XR, WT, CE, YF = -2.6, 2.75, 1.96, 3.05, -4.9; SX0, SX1 = px2x(.333), px2x(.945)
     brass = K.metal('br', '#b58a45', .22); brs = K.metal('brs', '#b58a45', .32); dkm = K.metal('dkm', '#1a1a1c', .35); wal = K.wood('wal', '#22130b', '#3b2314', '#5a3820', 'z', .32, .4, .08, knots=0); walx = K.wood('walx', '#22130b', '#3b2314', '#5a3820', 'x', .32, .4, .08)
     world(bpy.context.scene, (.16, .24, .5), .10)
-    fl = K.marble('mfl', '#26252a', '#4a4650', .10, .7, .010, '#3a3840') if s >= 3 else K.concrete('pfl', '#4d4c4c', '#6f6d6b', .42, .22, .3)
+    fl = K.marble('mfl', '#2b2a2c', '#59544e', .16, .7, .007, '#403d3d') if s >= 3 else K.concrete('pfl', '#4d4c4c', '#6f6d6b', .42, .22, .3)
     if gal: fl = K.marble('mfl', '#c9c4bb', '#8d8274', .12, .7, .010)
     n = 6; ts = .9
     for i in range(-3, 4):
@@ -418,20 +443,22 @@ def penthouse():
     if s >= 6:
         for x in (-.52, .52): box(x - .006, x + .006, -4.4, -.06, -.001, .0015, brass, 0)
     # the glass facade and the city behind it
-    VY = 14.; ci = K.picture('city', np_image('city', vista_city()), emit=1.25 if s >= 1 else 1); quad([(-13.5, VY, 11.2), (10.5, VY, 11.2), (10.5, VY, .2), (-13.5, VY, .2)], ci)
+    VY = 14.; grp('b'); ci = K.picture('city', lin_image('city', CITY), emit=1.7); ph = 13.; zb = H - (1 - CITY_H) * ph; quad([(-15.2, VY, zb + ph), (13.2, VY, zb + ph), (13.2, VY, zb), (-15.2, VY, zb)], ci); grp('r')
     GY = 1.15; mesh('g', [(XL, GY, 0), (XR, GY, 0), (XR, GY, CE), (XL, GY, CE)], [(0, 1, 2, 3)], K.glass('fg', '#dfe8f2', 0))
     for x in (-2.5, -1.62, -.74, .14, 1.02, 1.90, 2.72): box(x - .022, x + .022, GY - .05, GY + .05, 0, CE, dkm, .004)
     box(XL, XR, GY - .05, GY + .05, 0, .07, dkm, .004); box(XL, XR, GY - .04, GY + .04, 2.30, 2.34, dkm, .004)
-    area((0, GY - .05, 1.9), (0, -2, .5), 4.6, 42, (.40, .56, 1), 1.8)
+    grp('b'); area((0, GY - .05, 1.9), (0, -2, .5), 4.6, 46, (.34, .52, 1), 1.8); grp('r')
+    grp('a')
     # ceiling: white plane, a slot of light, downlights
     ce = K.plain('ceil', '#d9d6d0' if not mid_ else '#17181c', .7); box(XL, XR, YF, .30, CE, CE + .05, ce, 0); box(XL, XR, .30, GY + .1, CE - .10, CE + .05, ce, 0)
     if s >= 2: box(XL, XR, .27, .295, CE - .06, CE - .045, emis('cove', (1, .72, .44), 9), 0); area((0, .24, CE - .05), (0, -1.5, CE), 4.8, 16, (1, .74, .48), .05)
     for x in (-1.7, -.85, 0, .85, 1.7):
-        for y in (-.62, -2.0): lathe([(.05, 0), (.04, .0), (.036, .012), (0, .012)], (x, y, CE - .001), emis('dl', (1, .84, .64), 10), 24); (spot((x, y, CE - .02), (x, y + .30, 0), 26 if s > 1 else 15, (1, .82, .62), 62, .7, .03) if y > -1 else spot((x, y, CE - .02), (x, y, 0), 16, (1, .82, .62), 60, .8, .03))
+        for y in (-.62, -2.0): lathe([(.05, 0), (.04, .0), (.036, .012), (0, .012)], (x, y, CE - .001), emis('dl', (1, .84, .64), 10), 24); (spot((x, y, CE - .02), (x, y + .30, 0), 40, (1, .80, .58), 58, .7, .03) if y > -1 else spot((x, y, CE - .02), (x, y, 0), 15, (1, .80, .58), 60, .8, .03))
     for x, sg in ((XL, 1), (XR, -1)): box(x - .03, x + .03, YF, GY, 0, CE, K.plain('sw', '#6e6a66' if not mid_ else '#1b1c22', .6), 0) if sg > 0 else [box(x - .03, x + .03, y, y + .044, 0, CE, dkm, .003) for y in (-2.9, -2.0, -1.1, -.2, .7)]
-    mesh('c2', [(XR + 9, -9, -1), (XR + 9, 9, -1), (XR + 9, 9, 9), (XR + 9, -9, 9)], [(3, 2, 1, 0)], K.picture('city2', bpy.data.images['city'], emit=1.2), uvs=[(1, 0), (0, 0), (0, 1), (1, 1)])
+    mesh('c2', [(XR + 9, -9, -1), (XR + 9, 9, -1), (XR + 9, 9, 9), (XR + 9, -9, 9)], [(3, 2, 1, 0)], (grp('b'), K.picture('city2', bpy.data.images['city'], emit=1.4), grp('r'))[1], uvs=[(1, 0), (0, 0), (0, 1), (1, 1)])
+    grp('r')
     # the monolith: a free-standing slab with the board, the cards and the cabinet
-    slab = {1: K.concrete('plas', '#6c6863', '#8f8a83', .7), 2: K.concrete('plas', '#6c6863', '#8f8a83', .7)}.get(s) or K.marble('slab', '#19171a', '#c6a06a', .13, .9, .016, '#39332f')
+    slab = {1: K.concrete('plas', '#7d7770', '#a19a90', .7), 2: K.concrete('plas', '#7d7770', '#a19a90', .7)}.get(s) or K.marble('slab', '#1d1a1b', '#a88758', .16, .8, .007, '#4a413a')
     if mid_: slab = K.marble('slab', '#0d1424', '#8fa6cf', .1, .9, .014, '#1b2640')
     if gal: slab = K.marble('slab', '#d8d3ca', '#8a7a64', .16, .9, .013, '#c2bbb0')
     if ply_: slab = K.wood('slabw', '#22130b', '#3b2314', '#5a3820', 'z', .34, .35, .08)
@@ -454,10 +481,11 @@ def penthouse():
     fr = frames(brs if s >= 2 else dkm, K.fabric('sil', '#1c1b1d', '#262428')); dartboard(K.plain('sur', '#0d0d0f', .28, coat=.6) if not gal else K.wood('surw', '#22130b', '#3b2314', '#5a3820', 'x', .3, .4), brass if s >= 2 else None)
     if s >= 4: x, z = px2x(BOARD[0]), py2z(BOARD[1]); lathe([(BOARD[2] * W * 1.02, .01), (BOARD[2] * W * 1.035, .01), (BOARD[2] * W * 1.035, .018), (BOARD[2] * W * 1.02, .018)], (x, 0, z), emis('halo', (1, .76, .48), 10), 96, 'y')
     # overhead
-    tp = CE
+    tp = CE; grp('a')
     if s >= 3: ring_light(.35, -.95, 2.42, .40, tp, 22, brass, .10)
     if s >= 5: ring_light(-.28, -1.30, 2.62, .27, tp, 13, brass, -.12)
     if s >= 7: ring_light(1.02, -1.25, 2.70, .22, tp, 9, brass, .14)
+    grp('r')
     if s >= 4 and s < 9: rug({4: 'black', 5: 'black', 6: 'silk', 7: 'silk'}[s] if not PACK else ('blue' if mid_ else 'wool' if gal else 'club'))
     if s < 4: oche_line(K.plain('wl', '#e8e4da', .4) if s < 3 else brass)
     else: box(-.46, .46, -2.17, -2.12, 0, .022, brass, .003)
@@ -472,16 +500,26 @@ def sofa(x, y):
     for q in ((-.75, .75, -.36, .36, .08, .26, .03), (-.75, .75, .20, .38, .24, .62, .06), (-.75, -.60, -.36, .38, .2, .48, .05), (.60, .75, -.36, .38, .2, .48, .05), (-.60, 0, -.36, .22, .26, .38, .045), (0, .60, -.36, .22, .26, .38, .045)): bevel(box(x + q[0], x + q[1], y + q[2], y + q[3], q[4], q[5], f, 0), q[6], 5)
 
 # ------------------------------------------------------------------ go
-if __name__ == '__main__':
-    sc = reset(); camera(sc, WIDTH); fr, pl, o = {'shed': shed, 'lodge': lodge, 'penthouse': penthouse}[HOME](); finish(sc, SAMP, exposure=o['exposure'])
-    nm = f'home_{HOME}_s{ST}' if not PACK else f'home_{PACK}'; sc.render.filepath = os.path.join(OUT, nm + '.png'); bpy.ops.render.render(write_still=True)
+def main():
+    global CITY, ALPS
+    q = WIDTH < 1200; V = 0 if WIDTH == 0 else 1; ALPS = vista_lodge(*( (900, 430, 40) if q else (2000, 960, 128))) if HOME == 'lodge' and V else np.zeros((430, 900, 3), np.float32); CITY = vista_city(*((1200, 550) if q else (2400, 1100))) if HOME == 'penthouse' else None
+    sc = reset(); camera(sc, WIDTH or 400); fr, pl, o = {'shed': shed, 'lodge': lodge, 'penthouse': penthouse}[HOME](); dress(); finish(sc, SAMP)
+    nm = f'home_{HOME}_s{ST}' if not PACK else f'home_{PACK}'; pre = os.path.join(OUT, nm)
+    if WIDTH == 0: print('built', HOME, WHAT, len(bpy.data.objects)); return
+    ex = 2 ** o['exposure']; raw = pre + '.exr'
+    # three renders, one per light group; light adds up in linear, so rest + a + b IS the full room
+    only('r'); L0 = shoot(sc, raw)[..., :3] * ex; sc.render.resolution_percentage = 50 if WIDTH >= 1200 else 100; only('a'); La = shoot(sc, raw)[..., :3] * ex; only('b'); Lb = shoot(sc, raw)[..., :3] * ex; only(None); sc.render.resolution_percentage = 100
     from PIL import Image
-    im = Image.open(sc.render.filepath).convert('RGB'); q = 82
-    while True:
-        im.save(os.path.join(OUT, nm + '.webp'), quality=q, method=6)
-        if os.path.getsize(os.path.join(OUT, nm + '.webp')) <= 198000 or q < 40: break
-        q -= 4
-    os.remove(sc.render.filepath); im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS).save(os.path.join(OUT, nm + '_look.jpg'), quality=86); print(nm, im.size, q, os.path.getsize(os.path.join(OUT, nm + '.webp')))
-    I0, I1 = proj((CX0, -.03, 1.74)), proj((CX1, -.03, .22)); b = BOARD; R2 = AR
-    geo = {'home': HOME, 'stage': WHAT, 'plate': [T, B], 'frames': fr, 'plinth': pl, 'slots': slots(), 'rows': rows(), 'inner': [round(v, 4) for v in (*I0, *I1)], 'board': [round(v, 4) for v in (b[0] - b[2], b[1] - b[2] / R2, b[0] + b[2], b[1] + b[2] / R2)], 'phone': o['phone']}
-    json.dump(geo, open(os.path.join(OUT, nm + '.json'), 'w'), separators=(',', ':'))
+    hh, ww = L0.shape[:2]
+    def up(a): return a if a.shape[:2] == (hh, ww) else np.stack([np.asarray(Image.fromarray(a[..., c]).resize((ww, hh), Image.BICUBIC)) for c in range(3)], -1)
+    # the plate is the FULL room (it must look right with no script at all); a and b let the page take light out or push it (k - 1)
+    sc.cycles.samples = SAMP; full = shoot(sc, raw)[..., :3] * ex; summ = L0 + up(La) + up(Lb); err = np.abs(curve(full) - curve(summ)); print('additivity: mean %.4f  p99 %.4f' % (err.mean(), np.percentile(err, 99)))
+    vf = curve(full); im, q1 = save_webp(vf, pre + '.webp', 290000, 88); hf = lambda a: np.stack([np.asarray(Image.fromarray(a[..., c]).resize((ww // 2, hh // 2), Image.BOX)) for c in range(3)], -1)
+    _, qa = save_webp(curve(hf(up(La))), pre + '_a.webp', 70000, 82); _, qb = save_webp(curve(hf(up(Lb))), pre + '_b.webp', 70000, 82)
+    z, zw = depth_pass(sc, raw); z8 = to8(hf(np.repeat(z[..., None], 3, -1))[..., :1])[..., 0]; Image.fromarray(z8, 'L').save(pre + '_d.webp', quality=60, method=6)
+    im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS).save(pre + '_look.jpg', quality=88)
+    if WHAT in ('4', '7'): Image.fromarray(to8(np.concatenate([curve(hf(L0)), curve(hf(up(La))), curve(hf(up(Lb))), np.repeat(hf(np.repeat(z[..., None], 3, -1))[..., :1], 3, -1)], 1))).resize((1600, round(400 * hh / ww))).save(pre + '_groups.jpg', quality=84)
+    I0, I1 = proj((CX0, -.03, 1.74)), proj((CX1, -.03, .22)); b = BOARD; G_ = {'shed': ({'name': 'bulbs', 'idle': .05, 'rate': .5}, {'name': 'rain light', 'idle': .06, 'rate': .12}), 'lodge': ({'name': 'fire', 'idle': .22, 'rate': 2.4}, {'name': 'lamps', 'idle': .03, 'rate': .3}), 'penthouse': ({'name': 'interior', 'idle': .02, 'rate': .15}, {'name': 'city', 'idle': .05, 'rate': .3})}[HOME]
+    geo = {'home': HOME, 'stage': WHAT, 'plate': [T, B], 'curve': {'type': 'exp', 'p': K.P_}, 'groups': {'rest': 'full', 'a': G_[0], 'b': G_[1]}, 'wall': round(zw, 4), 'frames': fr, 'plinth': pl, 'slots': slots(), 'rows': rows(), 'inner': [round(v, 4) for v in (*I0, *I1)], 'board': [round(v, 4) for v in (b[0] - b[2], b[1] - b[2] / AR, b[0] + b[2], b[1] + b[2] / AR)], 'phone': o['phone']}
+    json.dump(geo, open(pre + '.json', 'w'), separators=(',', ':')); print(nm, im.size, 'q', q1, qa, qb, {k: os.path.getsize(pre + k) for k in ('.webp', '_a.webp', '_b.webp', '_d.webp')}, 'mean', round(float(vf.mean()), 3), 'p99', round(float(np.percentile(vf, 99)), 3))
+if __name__ == '__main__': main()

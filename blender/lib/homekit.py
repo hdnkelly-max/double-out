@@ -33,16 +33,40 @@ def camera(sc, width, t=T, b=B, x0=0., x1=1.):
     c.dof.use_dof = True; c.dof.focus_distance = D - .35; c.dof.aperture_fstop = 5.6
     sc.render.resolution_x = width; sc.render.resolution_y = round(width * AR * (b - t) / (x1 - x0)); sc.render.resolution_percentage = 100
     return o
-def finish(sc, samples, look='AgX - Medium High Contrast', exposure=0.):
-    c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; c.use_denoising = True
-    try: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+def finish(sc, samples):
+    c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .01; c.use_denoising = True
+    try: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
     except Exception as e: print('denoise', e)
-    c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 4; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 6; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .6
-    v = sc.view_settings; v.view_transform = 'AgX'
-    try: v.look = look
-    except Exception as e: print('look', e)
-    v.exposure = exposure; sc.display_settings.display_device = 'sRGB'
-    sc.render.image_settings.file_format = 'PNG'; sc.render.film_transparent = False; sc.render.threads_mode = 'AUTO'
+    c.max_bounces = 10; c.diffuse_bounces = 5; c.glossy_bounces = 5; c.transmission_bounces = 6; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 8; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .5
+    sc.view_settings.view_transform = 'Standard'; f = sc.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '32'; f.exr_codec = 'ZIP'; f.color_mode = 'RGBA'; sc.render.threads_mode = 'AUTO'
+def shoot(sc, path):
+    """render, and hand back the picture as linear light, row 0 at the top"""
+    sc.render.filepath = path; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(path); im.colorspace_settings.name = 'Non-Color'; w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); os.remove(path); return a.reshape(h, w, 4)[::-1].copy()
+P_ = .5
+def curve(x): return np.power(1 - np.exp(-np.maximum(x, 0)), P_)          # the contract's one tone curve
+def uncurve(v): return -np.log(np.maximum(1 - np.power(np.clip(v, 0, .9985), 1 / P_), 1e-6))
+def to8(v, dither=True):
+    n = (np.random.default_rng(1).random(v.shape[:2] + (1,)) - .5) if dither else 0
+    return np.clip(v * 255 + n + .5, 0, 255).astype(np.uint8)
+def save_webp(v, path, cap, q=88):
+    from PIL import Image
+    im = Image.fromarray(to8(v) if v.dtype != np.uint8 else v)
+    while True:
+        im.save(path, quality=q, method=6)
+        if os.path.getsize(path) <= cap or q < 34: return im, q
+        q -= 3
+def depth_pass(sc, path, near=1.15, far=16.):
+    """near white, far black, in disparity; the wall plane's own value goes in the json so the room can pivot on it"""
+    m = bpy.data.materials.new('depth')
+    try: m.use_nodes = True
+    except Exception: pass
+    nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); cd = nt.nodes.new('ShaderNodeCameraData'); nt.links.new(cd.outputs['View Z Depth'], e.inputs[1]); e.inputs[0].default_value = (1, 1, 1, 1); nt.links.new(e.outputs[0], o.inputs[0])
+    vl = sc.view_layers[0]; vl.material_override = m; sc.camera.data.dof.use_dof = False; c = sc.cycles; k = (c.samples, c.use_denoising, c.max_bounces); c.samples = 8; c.use_denoising = False; c.max_bounces = 0
+    hid = [q for q in bpy.data.objects if q.get('see')]; 
+    for q in hid: q.hide_render = True
+    z = shoot(sc, path)[..., 0]; vl.material_override = None; c.samples, c.use_denoising, c.max_bounces = k
+    for q in hid: q.hide_render = False
+    f = lambda zz: (1 / np.clip(zz, near, far) - 1 / far) / (1 / near - 1 / far); z[z <= 0] = far; return f(z), float(f(np.array(D)))
 def world(sc, col, s):
     w = bpy.data.worlds.new('w'); sc.world = w
     try: w.use_nodes = True
@@ -53,17 +77,32 @@ def link(o):
     bpy.context.scene.collection.objects.link(o); return o
 
 # ------------------------------------------------------------------ lights
+G = ['r']                       # the light group new lights and glowing materials join: r (rest), a, b
+def grp(g): G[0] = g
+def only(g):
+    """leave only one group burning (light is additive: rest + a + b = the whole room, in linear light)"""
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': o.hide_render = g is not None and o.get('grp', 'r') != g
+    for m in bpy.data.materials:
+        if m.get('emn') is None: continue
+        n = m.node_tree.nodes[m['emn']]; n.inputs[m['emi']].default_value = m['ems'] if g is None or m.get('grp', 'r') == g else 0
+    w = bpy.context.scene.world
+    if w:
+        bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+        if 's0' not in w: w['s0'] = bg.inputs[1].default_value
+        bg.inputs[1].default_value = w['s0'] if g in (None, 'r') else 0
+def _tag(m, node, sock, s): m['grp'] = G[0]; m['emn'] = node.name; m['emi'] = sock; m['ems'] = s; return m
 def area(loc, to, size, power, col, sy=None, spread=180, vis=False):
     l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE' if sy else 'SQUARE'; l.size = size
     if sy: l.size_y = sy
     l.energy = power; l.color = col; l.spread = math.radians(spread)
-    o = link(bpy.data.objects.new('a', l)); o.location = loc; o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = vis; return o
+    o = link(bpy.data.objects.new('a', l)); o['grp'] = G[0]; o.location = loc; o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = vis; return o
 def spot(loc, to, power, col, ang=45, blend=.6, r=.02):
     l = bpy.data.lights.new('s', 'SPOT'); l.energy = power; l.color = col; l.spot_size = math.radians(ang); l.spot_blend = blend; l.shadow_soft_size = r
-    o = link(bpy.data.objects.new('s', l)); o.location = loc; o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+    o = link(bpy.data.objects.new('s', l)); o['grp'] = G[0]; o.location = loc; o.rotation_euler = (Vector(to) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
 def point(loc, power, col, r=.03):
     l = bpy.data.lights.new('p', 'POINT'); l.energy = power; l.color = col; l.shadow_soft_size = r
-    o = link(bpy.data.objects.new('p', l)); o.location = loc; return o
+    o = link(bpy.data.objects.new('p', l)); o['grp'] = G[0]; o.location = loc; return o
 WARM, AMBER, NEUT, COOL, BLUE = (1, .70, .42), (1, .52, .20), (1, .90, .78), (.70, .84, 1), (.42, .60, 1)
 
 # ------------------------------------------------------------------ materials
@@ -73,6 +112,7 @@ def _mat(name):
     except Exception: pass
     nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); b = nt.nodes.new('ShaderNodeBsdfPrincipled'); nt.links.new(b.outputs[0], o.inputs[0]); return m, nt, b
 def lin(h):
+    if isinstance(h, str) and len(h) == 4: h = '#' + ''.join(c * 2 for c in h[1:])
     if isinstance(h, str): h = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in h)
     return tuple(h)
 def plain(name, col, rough=.5, metal=0, coat=0, sheen=0, trans=0, ior=1.45, emit=0, bump=0, bscale=60, spec=None):
@@ -88,7 +128,7 @@ def emis(name, col, s):
     m = bpy.data.materials.new(name)
     try: m.use_nodes = True
     except Exception: pass
-    nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*lin(col), 1); e.inputs[1].default_value = s; nt.links.new(e.outputs[0], o.inputs[0]); return m
+    nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*lin(col), 1); e.inputs[1].default_value = s; nt.links.new(e.outputs[0], o.inputs[0]); return _tag(m, e, 1, s)
 def _ramp(nt, fac, stops):
     r = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(fac, r.inputs[0]); e = r.color_ramp.elements
     while len(e) < len(stops): e.new(.5)
@@ -155,7 +195,7 @@ def fabric(name, col, col2=None, scale=1., sheen=.6):
 def picture(name, path_or_img, rough=.6, emit=0., bump=0., coat=0., alpha=False, uv='UV'):
     m, nt, b = _mat(name); img = bpy.data.images.load(path_or_img) if isinstance(path_or_img, str) else path_or_img; t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; t.extension = 'EXTEND'
     if emit: 
-        e = nt.nodes.new('ShaderNodeEmission'); nt.links.new(t.outputs[0], e.inputs[0]); e.inputs[1].default_value = emit; o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); nt.links.new(e.outputs[0], o.inputs[0]); return m
+        e = nt.nodes.new('ShaderNodeEmission'); nt.links.new(t.outputs[0], e.inputs[0]); e.inputs[1].default_value = emit; o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); nt.links.new(e.outputs[0], o.inputs[0]); return _tag(m, e, 1, emit)
     nt.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .1
     if alpha: nt.links.new(t.outputs[1], b.inputs['Alpha'])
     if bump: _bump(nt, b, t.outputs[0], bump, .006)
@@ -272,3 +312,17 @@ def text_img(lines, w, h, bg, fg, pad=.1, border=None, wear=.0, seed=1):
         for o in range(4, 8): s = 2 ** o; g = rng.random((s + 1, s * 2 + 1)); yi = np.linspace(0, s - .01, h); xi = np.linspace(0, s * 2 - .01, w); y0 = yi.astype(int); x0 = xi.astype(int); fy = (yi - y0)[:, None]; fx = (xi - x0)[None]; n += (g[y0][:, x0] * (1 - fy) * (1 - fx) + g[y0 + 1][:, x0] * fy * (1 - fx) + g[y0][:, x0 + 1] * (1 - fy) * fx + g[y0 + 1][:, x0 + 1] * fy * fx) / 2 ** (o - 4)
         n = (n - n.min()) / (n.max() - n.min()); e = np.minimum(np.minimum(np.arange(w), np.arange(w)[::-1])[None] / (w * .06), np.minimum(np.arange(h), np.arange(h)[::-1])[:, None] / (h * .1)); m = np.clip((n - .62 - .22 * np.clip(e, 0, 1) + wear * .25) * 14, 0, 1)[..., None]; a = a * (1 - m) + m * np.array([.30, .17, .10])
     return a.astype(np.float32)
+
+def fbm2(h, w, octs, seed, base=4, pers=.5, ridged=False):
+    rng = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); a = 1.
+    for o in range(octs):
+        n = base * 2 ** o; g = rng.random((n + 2, n + 2)).astype(np.float32); y = np.linspace(0, n - .001, h); x = np.linspace(0, n - .001, w); y0, x0 = y.astype(int), x.astype(int); fy, fx = (y - y0)[:, None], (x - x0)[None]; fy, fx = fy ** 3 * (fy * (fy * 6 - 15) + 10), fx ** 3 * (fx * (fx * 6 - 15) + 10)
+        v = g[y0][:, x0] * (1 - fy) * (1 - fx) + g[y0 + 1][:, x0] * fy * (1 - fx) + g[y0][:, x0 + 1] * (1 - fy) * fx + g[y0 + 1][:, x0 + 1] * fy * fx; out += a * ((1 - np.abs(2 * v - 1)) if ridged else v); a *= pers
+    return out
+def disc_blur(im, r):
+    """lens blur in linear light: every bright point opens into a real disc"""
+    h, w, _ = im.shape; Y, X = np.ogrid[:h, :w]; dy = np.minimum(Y, h - Y); dx = np.minimum(X, w - X); d = np.hypot(dy, dx); k = np.clip(r + .5 - d, 0, 1) * (1 + .25 * (d / r) ** 2); k /= k.sum(); K = np.fft.rfft2(k); out = np.empty_like(im)
+    for c in range(3): out[..., c] = np.fft.irfft2(np.fft.rfft2(im[..., c]) * K, (h, w))
+    return np.maximum(out, 0)
+def lin_image(name, arr):
+    h, w = arr.shape[:2]; a = np.ones((h, w, 4), np.float32); a[..., :3] = arr; im = bpy.data.images.new(name, w, h, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'; im.pixels.foreach_set(a[::-1].ravel()); im.update(); im.pack(); return im
