@@ -22,7 +22,7 @@
     T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, get legWin() { return style === 'cine' ? 3200 : 2200; }, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
-  const AI = [['pull', 400], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
+  const AI = [['pull', 480], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
   if (window.TOPS_THROW) AI.forEach(([k, v]) => { TOPS_THROW[k] = v; });               // the figure's own pose reads the same numbers (20charpose)
   /* a visit is held for what it is worth: routine ones go, a big one gets its moment. Any of these ends on a tap. [yours, theirs] */
   const HOLD = g => g >= 180 ? [2350, 1500] : g >= 140 ? [1450, 1250] : g >= 120 ? [1250, 700] : g >= 100 ? [750, 620] : g >= 60 ? [520, 460] : [420, 420];
@@ -64,8 +64,11 @@
   let hints = 0, hintS = null;
   function hint(t) { F.oppHint = t; }
   if (typeof feelPadSet === 'function') { const _ps = feelPadSet; feelPadSet = function (st, label) { if (st === 'opp' && F.oppHint && label === 'Opponent throwing') label = F.oppHint; return _ps.call(this, st, label); }; }
-  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now(); re = null; endAct(); co0 = (s.p[s.cur] && s.p[s.cur].coAtt) || 0;
+  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; ready(s); if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now(); re = null; endAct(); co0 = (s.p[s.cur] && s.p[s.cur].coAtt) || 0;
       const ai = s.view === 1 && !s.online; hint(ai && ++hints <= 3 ? 'Opponent throwing. Tap to speed up' : ''); }); return r; }; }
+
+  /* the opponent is standing at his mark, dart up, on the frame the picture cuts to him: his arm used to be half way up from his belt when the first draw began. No move is played faster, the wait is just not spent on him */
+  function ready(s) { const p = s.p[s.cur], A = window.TOPS_ANIM; if (!A || !A.LIVE || !(p && (p.ai || s.mateTurn))) return; const c = A.clip('throw'); if (!c || !c.mark) return; A.LIVE.forEach(t => { if (t.fig.userData.fpv || !t.thr) return; t.thr.ph = ''; t.thr.at = c.mark.set; t.thr.rel = 0; t.first = true; t.live = false; }); }
 
   /* ---------- 4. the flight ---------- */
   /* speed over the flight as a table, so slow motion can start at real speed, hang near the board and still land on time. k is clock progress 0..1, the result is path progress 0..1 */
