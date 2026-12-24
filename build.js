@@ -7,9 +7,10 @@ if(process.env.TOPS_GAME4_LAUNCH==='1'||process.env.TOPS_MAINT==='1')g4=require(
 const g=g4.replace('ENGINE',()=>eng);
 const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 /* S4 first open (Experience): the flag and the Season 4 loader/hold go in before the loader markup, so the first frame is already Season 4 */
-/* THE SEASON 5 SWITCH. false: today's Season 4 game, with its own launch and save files (tc/launch.js, tc/rollover.js) byte for byte. true: Season 5
-   (tc/s5/launch.js, tc/s5/rollover.js). It is turned on for the launch only, after sql/s5 A has archived Season 4: docs/look/SEASON5.md. TOPS_SEASON5=1 builds it for tests. */
-const SEASON5=false||process.env.TOPS_SEASON5==='1',SEASON_DIR=SEASON5?'tc/s5/':'tc/';
+/* THE SEASON 5 SWITCH is the next line, SEASON5_ON. ON for the release Hayden ordered (25 Dec: the season goes out with the look). ONE-LINE OFF: make it false and release. false: today's Season 4 game, with its own launch and save files (tc/launch.js, tc/rollover.js) byte for byte. true: Season 5
+   (tc/s5/launch.js, tc/s5/rollover.js). A page built ON only plays once sql/s5 has been run in the order of docs/look/SEASON5.md: before that it says it can't load. TOPS_SEASON5=1 or 0 builds either one for tests. */
+const SEASON5_ON=true;
+const SEASON5=process.env.TOPS_SEASON5?process.env.TOPS_SEASON5==='1':SEASON5_ON,SEASON_DIR=SEASON5?'tc/s5/':'tc/';
 const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__SEASON__',SEASON5?'Season 5 \\2002The Great Hall':'Season 4').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every

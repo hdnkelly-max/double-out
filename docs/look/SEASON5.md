@@ -1,11 +1,50 @@
 # Season 5: The Great Hall. Launch runbook
 
-Written 24 Dec 2026 by the season agent. Nothing in here has been run on the live database. TOPS 0 runs it, on Hayden's word.
+Written 24 and 25 Dec 2026 by the season agent. Nothing in here has been run on the live database. TOPS 0 runs it. Hayden, 25 Dec 12:08 NZ, passed on by TOPS 0: "Do the season at the same time", so Season 5 goes out in the same release as the new look. A second review comes before any step marked WRITE.
 
-## THE SWITCH IS OFF
-Season 5 is in the code and does nothing until one line in `build.js` changes: `const SEASON5=false` to `true`. Off, the build carries today's Season 4 launch and save files (`tc/launch.js`, `tc/rollover.js`) byte for byte, and every season word and table is today's. So the new look can go live on Season 4 first, in any number of releases, and nobody's save is touched. On, it carries `tc/s5/launch.js` and `tc/s5/rollover.js`. `tests/s5-launch-build.js` checks both, on every CI run.
+## The order, on one page
+| # | Step | Kind | Stop if |
+|---|---|---|---|
+| 1 | Block P: count and checksum what is there | reads | anything isn't what the block says |
+| 2 | File B: the empty Season 5 tables | adds | an error (then nothing changed) |
+| 3 | Block P again, block S: the final table, for Hayden to sign | reads | a checksum moved with nobody playing, a wrong name or number |
+| 4 | Block E: every raw save, downloaded off the server | reads | it has fewer saves than P |
+| 5 | File A: close Season 4, copy every save and board row, write the final table and trophies to the wall | adds, and closes Season 4 for writing | an error. A compares each copy with its table inside the one transaction and undoes itself if one row differs |
+| 6 | Blocks V1 and K: counts and checksums, checked again from outside | reads | a `differs` isn't 0, or a `verdict` isn't `SAME` |
+| 7 | File C: empty the card tables. **The only step that empties anything, on its own, after every check above** | copies, checks, then empties | an error (then nothing changed) |
+| 8 | Blocks VC and KC | reads | a `live` isn't 0 |
+| 9 | Release the build with the switch on | the site | the version isn't on a phone |
+| 10 | Block V2: open Season 5 | flips the switch | it doesn't answer ok |
 
-**Only Hayden starts the wipe.** The code clears nothing by itself: the server keeps Season 4 open until file A is run by hand, and A copies everything before it closes anything.
+C comes before the release on purpose. A phone that opened the new game first could load its old cards while they were still on the server. Nobody can play between 5 and 10, so nothing is lost by the wait.
+
+## What clears what, and when
+**No save is ever deleted, by the server or by a phone.** Season 5 reads and writes other tables and another slot on the phone, and those start empty. That is the fresh start.
+
+| What | Who | When |
+|---|---|---|
+| Careers, leaderboard, best legs | Nobody clears them. File A closes the Season 4 tables and copies them; the Season 5 tables from file B are empty | From step 10 |
+| Cards, picks, unlocks, trades | The server, file C, after copying them | Step 7 |
+| Mates' head-to-heads | Nobody. File A marks the old results Season 4 and Season 5 counts from 0 | Step 5 |
+| The career on a phone | Each phone, the next time it opens the new game: it uses a new slot, `doubleout_s5`. The old slot stays on the phone, untouched | Its next open |
+| Little notes on a phone (last match, best leg notice, a match half set up) | Each phone, once | Its next open |
+
+| A phone that... | What happens |
+|---|---|
+| has the old game open when Season 4 closes | Its next save is refused. It says "Season 4 is paused for a fix" once and keeps the progress on the phone. It can't change Season 4 or Season 5. Closing the game and opening it again gets the new one |
+| has the old version cached and reopens it | The same, until the new version loads |
+| is offline | It plays on with what it has. When it is back on the old page: as above. When it opens the new game: a fresh career, and the Season 4 progress it never sent goes once to `tops_s4_late` for a person to look at. It is not added to the final table |
+| is a guest (never signed in) | Its career stays on the phone in the old slot. The new game starts a fresh one with the same name and player. If the guest signs in later they are asked which Season 5 career to keep. A guest's Season 4 career was never on the server, so it is not in the backup or on the wall |
+| loses its connection in the middle of the first save | The first save lands once. Its own reply getting lost is recognised, and nothing played since is dropped |
+| is the second phone of one account | One Season 5 save. The other phone picks it up |
+
+## The switch
+One line in `build.js`: `const SEASON5_ON=true;`. It is ON in the release Hayden ordered.
+
+- **One-line off:** make it `false` and release. The build then carries today's Season 4 launch and save files (`tc/launch.js`, `tc/rollover.js`) byte for byte, with the new look.
+- Off before step 5: everybody goes on with Season 4 as if nothing happened (`tests/s5-switch-off.js`).
+- Off after step 5: also run the undo, or the old season stays closed and players see "paused".
+- **Never release a switch-on build before step 5.** Players would see "Can't load your Season 5 save".
 
 ## The short version
 1. Season 4's saves and leaderboard are closed, copied and never deleted. The wall gets Season 4 with its real champion.
@@ -20,7 +59,7 @@ About 45 minutes from the first closing step to Hayden's first match.
 |---|---|
 | `sql/s4` B (new tables), A (close and archive), then the switch `tops_season` | Same shape: `sql/s5` B, A, C, then the same switch with three new states |
 | Season number typed by hand across the code | One number, `SEASON_NO` in `tc/s5/launch.js`. Slot, tables, functions, save stamps and words follow it |
-| `LAUNCH_ON` in `tc/launch.js` | `SEASON5` in `build.js`. Tests: `tests/_season.js` reads the shared tests with this season's names in a Season 5 build, so no test is edited on launch day |
+| `LAUNCH_ON` in `tc/launch.js` | `SEASON5_ON` in `build.js`. Tests: `tests/_season.js` reads the shared tests with this season's names in a Season 5 build, so no test is edited on launch day |
 | No way back once closed | `U_undo_s5.sql` brings Season 4 back exactly, tested |
 | Season 4's best leg table read Season 3's | Reads its own season |
 | Cards carried over | Cards start again (needs Hayden's yes, below) |
@@ -41,6 +80,12 @@ About 45 minutes from the first closing step to Hayden's first match.
 
 **Carried over:** name, player model, look, leaderboard id. **Not carried:** card looks, money, kit, house, sponsors, records.
 
+## Season 4 in the game after the launch
+- **The opening**, once per returning player: the final table with the real champion crowned, titles, average, 180s and best leg for everyone.
+- **Circuit, the wall, Season 4**, for good: the final table with where each player got to, titles, cups, average, 180s and best leg. Tap a player for their seasons. Records (best leg, best average, high finish) are under it.
+- Champion means they won the Worlds. If nobody did, the top of the table is called the Season 4 winner.
+- The names of the cups each player won are in the archive (`tops_hof_s4.trophy_ids`); the game shows how many.
+
 ## The cases that could bite, and what happens
 | Case | What happens | Test |
 |---|---|---|
@@ -48,6 +93,8 @@ About 45 minutes from the first closing step to Hayden's first match.
 | An old tab, or a phone that was offline | Its save is refused, it says so, progress stays on the phone. When that phone opens Season 5, the unsent progress goes once to `tops_s4_late` for a person to look at | s5-launch-old 1 to 3 |
 | An old page sends a Season 4 save to Season 5 | Refused by its stamps, even re-stamped | s5-launch-sql 4 |
 | Two phones open Season 5 at once | One save, both on it | s5-launch-old 4 |
+| Two phones save at the same moment | One wins. The other keeps a copy of its session, on the phone and the server, and carries on from the winner | s5-launch-conflict 1 |
+| The connection drops after a save landed, then the player buys something and comes back | Nothing is lost or doubled, no copy set aside | s5-launch-conflict 2 and 3 |
 | Slow first open, the player starts before the server answers | That career becomes the account's career, even if the reply is lost | s5-launch-old 5 |
 | Signed out | Fresh start, same player. The old career stays on the phone. Signing in later asks which to keep | s5-launch-old 6, s5-launch-guards 10 |
 | Half-finished Season 4 match | Never offered. A match about to start in an old tab is dropped | s5-launch-old 2 and 7 |
@@ -55,24 +102,25 @@ About 45 minutes from the first closing step to Hayden's first match.
 ## Who does what
 | Who | Job |
 |---|---|
-| **Hayden** | Says go. Signs the standings preview. Says yes or no to clearing cards. Plays first |
+| **Hayden** | Said go (25 Dec). Signs the standings preview. Plays first |
 | **TOPS 0** | Posts the window. Runs every SQL file and block marked WRITE, in this order. Calls go or no-go |
 | **Delivery QA** | Builds and releases the pinned commit and the maintenance build. Checks the version on a phone |
 | **Anyone** | May run the pause (block X) when data is at risk |
 
 ## Before the release is pinned
-0. The launch commit is one line on top of the merged head: `const SEASON5=true`. Nothing else goes in with it. It is made only when Hayden says the date.
+0. `build.js` says `const SEASON5_ON=true;` and `node tests/s5-launch-build.js` passes on the exact commit.
 1. Merge order: `look-season` goes in before or after the others, it doesn't matter. After the last merge run every `s5-*` test again on the merged head.
 2. The opening's third card promises a rival, a list and a wrap (branch `look-career`). If any of them doesn't ship, change that line in `tc/look/65season.js`.
 3. No other branch may type a season by hand. Check: `git grep -nE "doubleout_s[45]|tops_(saves|players)_s[45]|born[45]" -- tc rb game4.js` shows only comments, `tc/launch.js`, `tc/rollover.js` and `tc/s5/`.
 4. The opening uses the newest room pictures in the build. When `s4/look/diorama/palace_r000.webp` and on are there (branch `look-diorama`), the hall reveal plays them by itself.
 
-## Day before
+## Before the window
+(The same day is fine. Steps 1 to 4 can run while people play.)
 1. **CI green** on the pinned commit, with every `s5-launch-*` test, `s5-opening`, `s4-launch-sql` and the save tests in the run. ChatGPT review of `sql/s5/` and `tc/s5/rollover.js` (project rule: saves get a second opinion).
 2. **Block P** (read only). Anything unexpected stops here: it means live differs from what the files were tested on.
 3. **WRITE: `sql/s5/B_s5_namespace.sql`.** Adds the empty Season 5 tables. Season 4 plays on. Run block P again: the hashes don't move unless someone played.
 4. **Block S**: the standings as they would be. Send them to Hayden. Wrong name or number: fix the cause before the window, never the archive after it.
-5. **Hayden decides on cards** (file C). Default is clear them: his rule is that nothing carries over.
+5. **Cards** (file C). His word was "clear all saves and results" and his rule is that nothing carries over between seasons, so C is in. If he wants cards kept, leave C, VC and KC out: everything else works without them.
 6. Delivery QA builds the release and `TOPS_MAINT=1 node build.js` (the maintenance build) from the pinned launch commit (switch on). Keep the maintenance build ready to copy to main.
 7. Note the current live tag (24 Dec: `rel-7.10`). That, or the same head with the switch off, is the release to go back to.
 
@@ -82,8 +130,8 @@ About 45 minutes from the first closing step to Hayden's first match.
 | T-30 min | TOPS 0 | Post: "Season 4 closes at <time>. Finish your match, wait for Saved, then close the game fully. If an old tab says it's paused for a fix, that's the new season landing." | Everyone answers |
 | T-10 | TOPS 0 | Block P. Then block E: download the result, keep it off the repo | The export has as many saves as P counted |
 | T0 | TOPS 0 | **WRITE: `sql/s5/A_close_s4.sql`** (first `set tops.commit = '<sha>';`) | It returns without an error |
-| T+2 | TOPS 0 | Blocks V1 and K | Every line is as written. In K the three numbers match, and match P and the export |
-| T+4 | TOPS 0 | **WRITE: `sql/s5/C_cards_reset.sql`** if Hayden said yes. Then blocks VC and KC | Everything `left_over` is 0. In KC every `live` is 0 |
+| T+2 | TOPS 0 | Blocks V1 and K | Every line of V1 is as written. K says `SAME` twice, and its `saves` count and checksum are the ones block P gave at T-10. **Anything else: stop, run the undo, Season 4 goes on** |
+| T+4 | TOPS 0 | **WRITE: `sql/s5/C_cards_reset.sql`**. Then blocks VC and KC | Everything `left_over` is 0. In KC every `live` is 0 |
 | T+6 | Delivery QA | Release the pinned commit | The version shows on a phone. A signed-in phone says it can't load Season 5 yet: right, it isn't open |
 | T+20 | TOPS 0 | **WRITE: block V2** (open Season 5) | Returns ok |
 | T+21 | Hayden | Close the game, open it. The opening shows, David or whoever won is crowned, one tap into the pub. Play a match to the end. Buy something. Close, reopen: all there | Block W: his row, `sv` going up, no `s4_init_fail` |
@@ -109,7 +157,7 @@ The pause waits for any save already running. Phones keep unsent progress and se
 | B | Nothing to do. It added empty tables; Season 4 can't see them | Nothing |
 | A | The undo file, below. Works before the opening too | Nothing: nobody could play since A |
 | C | The same undo file puts every card back. There is no separate undo for C alone | Nothing |
-| The release | Release the tag from "Day before" step 7. If A has run and Season 4 isn't open again, players see "Season 4 is paused" until the undo | Nothing |
+| The release | `SEASON5_ON=false` and release, or release the tag from "Before the window" step 7. After A it needs the undo file too | Nothing |
 | V2, nobody has played | Block X, then the undo file | Nothing |
 | V2, people have played | Block X, then the undo file | Season 5 careers are set aside, not deleted. Phones that played need the step 4 below |
 
@@ -153,17 +201,23 @@ select count(*) as open_triggers from pg_trigger where not tgisinternal and tgre
 select rank, who, tier, title, titles, worlds, avg, best_leg, matches, t180, hf, trophies from public.tops_history where season = 4 order by rank;   -- what Hayden signed
 select season, count(*) from public.tops_history group by season order by season;                       -- Seasons 1, 2, 3 and 4
 ```
-### K: the backup, counted (after A)
-Three numbers per row and they must be the same: the live table, its copy, and the hashes written down for it. Also compare `saves` with the number block P gave and the number in the export file.
+### K: the backup, counted and checksummed (after A)
+One row per table. `verdict` must say `SAME` twice. Anything else: **STOP**. It compares the live table, the copy and the hashes written when it closed, by count and by checksum. `saves` must also be the number block P gave, and `live_checksum` the hash block P gave.
 ```sql
-select 'saves' as what, (select count(*) from public.tops_saves_s4) as live, (select count(*) from public.tops_saves_s4_final) as copy, (select count(*) from public.tops_archive_meta where season = 4 and kind = 'save') as hashes
-union all select 'leaderboard', (select count(*) from public.tops_players_s4), (select count(*) from public.tops_players_s4_final), (select count(*) from public.tops_archive_meta where season = 4 and kind = 'player');
+select what, live, copy, hashes, live_checksum, copy_checksum, bad_hashes, case when live = copy and copy = hashes and live_checksum is not distinct from copy_checksum and bad_hashes = 0 then 'SAME' else 'STOP' end as verdict from (
+  select 'saves' as what, (select count(*) from public.tops_saves_s4) as live, (select count(*) from public.tops_saves_s4_final) as copy, (select count(*) from public.tops_archive_meta where season = 4 and kind = 'save') as hashes,
+    (select md5(string_agg(user_id::text || sv::text || data::text, '|' order by user_id)) from public.tops_saves_s4) as live_checksum, (select md5(string_agg(user_id::text || sv::text || data::text, '|' order by user_id)) from public.tops_saves_s4_final) as copy_checksum,
+    (select count(*) from public.tops_saves_s4_final f left join public.tops_archive_meta m on m.season = 4 and m.kind = 'save' and m.key = f.user_id where m.md5 is distinct from md5(coalesce(f.data::text, '')) or m.sv is distinct from f.sv) as bad_hashes
+  union all
+  select 'leaderboard', (select count(*) from public.tops_players_s4), (select count(*) from public.tops_players_s4_final), (select count(*) from public.tops_archive_meta where season = 4 and kind = 'player'),
+    (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4 t), (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4_final t),
+    (select count(*) from public.tops_players_s4_final f left join public.tops_archive_meta m on m.season = 4 and m.kind = 'player' and m.key = f.id where m.md5 is distinct from md5(row(f.*)::text))) k;
 select count(*) as careers_not_on_the_wall from public.tops_saves_s4_final s where public.tops_s4_career(s.data) is not null and not exists (select 1 from public.tops_hof_s4 h where h.pid = md5('u:' || s.user_id::text));   -- 0
 ```
 ### KC: the card backup, counted (after C)
 `copy` is what each player table held; `live` must be 0 in every row. File C compares each copy with its table before it empties it, and stops if one row is missing.
 ```sql
-select 'tc_owned', (select count(*) from public.tc_owned_s4_final), (select count(*) from public.tc_owned)
+select 'tc_owned' as what, (select count(*) from public.tc_owned_s4_final) as copy, (select count(*) from public.tc_owned) as live
 union all select 'tc_picks', (select count(*) from public.tc_picks_s4_final), (select count(*) from public.tc_picks)
 union all select 'tc_pick_options', (select count(*) from public.tc_pick_options_s4_final), (select count(*) from public.tc_pick_options)
 union all select 'tc_pick_state', (select count(*) from public.tc_pick_state_s4_final), (select count(*) from public.tc_pick_state)
