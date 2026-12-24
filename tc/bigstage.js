@@ -283,6 +283,7 @@
 
   /* ---------- 1 the walk-on: 2 cuts in the camera pane while the walk-on plays, then back to the player ---------- */
   function introCuts(L) {
+    if (window.TOPS_FEEL && NT()) return [];   /* look 30feel: with no crowd or MC to draw (Tripo only) these cuts were 3 s of an empty room over your player, then a black pane */
     const n = me(), o = them(), seed = (Date.now() / 1000 | 0) % 997 + 1, f = fmt();
     if (L === 0) return [{ shot: 'crowd', crowd: 'pub', moment: 'routine', seed, who: 'Barman', line: `Rings the bell. "You're up, ${first(n)}!"`, ms: 3000, sound: 'clap' }];
     if (L === 1) return [{ shot: 'crowd', crowd: 'club', moment: 'routine', seed, who: 'Club ref', line: `"Next on the oche: ${n}."`, ms: 3000, sound: 'clap' }];
@@ -315,6 +316,7 @@
   /* ---------- 2 the match-winning dart: the crowd goes up, the caller's line, then the result ---------- */
   const WIN = { busy: false, until: 0 };
   function winCut(meWon) {
+    if (window.TOPS_FEEL && NT()) return false;   /* same: the follow camera and your player are the win */
     const L = lvl(), c = CROWD[L]; if (!c) return false; if (meWon && isFinal()) return false;   // a final the player wins is Engine's championship ceremony
     const n = me(), o = them(), w = meWon ? n : o, seed = (Date.now() / 1000 | 0) % 997 + 3;
     const who = ROLE[CALLER[L]], line = L === 0 ? (meWon ? `"That's the match! Get in, ${first(n)}!"` : `"Unlucky, mate. ${first(o)} had it tonight."`)

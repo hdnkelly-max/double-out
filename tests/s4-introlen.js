@@ -138,6 +138,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // W: a match that is short only because of this module says so, so 'a new player's first match' (tc/s4firstdart.js) stays that one match
   { const w = page(''), I = () => w.ctx.TOPS_INTROLEN.shortened(); ck(I() === false, 'W no match yet: not shortened'); w.begin({ mode: 'career', practice: true, tier: 0 }); ck(I() === true, 'W a routine short match says it was shortened here');
     w.begin({ mode: 'career', practice: true, tier: 0, first: true }); ck(I() === false, 'W the game\'s own first match is not one this module shortened'); w.begin({ mode: 'career', practice: true, tier: 0 }); w.begin({ mode: 'career', tier: 0, online: true }); ck(I() === false, 'W cleared by the next match, one left alone included'); }
+  // W: a start the game holds for a fresh page is not counted; the same start on the new page is
+  { const mk = busy => { const w = page('', { career: { h2h: {}, rivalW: 0, rivalL: 0 } }); w.ctx.localStorage.setItem('tops_introseen', JSON.stringify({ t: { 2: 1 } })); w.ctx.TOPS_RESET = { state: () => ({ busy }) }; w.begin({ mode: 'career', tier: 2, rival: true, oppName: 'Deano', oppKey: 'Deano' }); return w; };
+    const h = mk(true); ck(!h.stored().o || !h.stored().o.Deano, 'W a held start leaves the counter alone ' + JSON.stringify(h.stored())); const n = mk(false); ck(n.stored().o.Deano === 1 && n.stored().k.rival1 === 1, 'W a real start is counted once ' + JSON.stringify(n.stored())); }
   // W: a long match passes through untouched; the counter moves
   { const w = page('', { career: { h2h: {}, circuit: { live: { id: 'pub_night', rounds: ['QF', 'SF', 'F'], round: 2 } } } }); w.ctx.TOPS_CIRCUIT = { eventOf: () => ({ level: 0, jump: false }) };
     const r = w.begin({ mode: 'career', tier: 0, circuit: true, oppName: 'Gus', oppKey: 'Gus' }); ck(r.seen.fast === false && r.seen.ok === false, 'W final: long, no short start ' + JSON.stringify(r.seen));

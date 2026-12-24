@@ -330,7 +330,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
   const archSum = () => (typeof save !== 'undefined' && save && save[LF.sum]) || null;
   root.TOPS_LIVING = Object.assign({}, API, {
     caption: opp => caption(k0(), opp),
-    log: () => (k0() || {}).mlog || [], rivals: () => (k0() || {}).rivals || null, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
+    log: () => (k0() || {}).mlog || [], rivals: () => { const k = k0() || {}, r = k.rivals || null; try { const g = window.TOPS_S4RIVALG && TOPS_S4RIVALG.get && TOPS_S4RIVALG.get(); if (g && !(r && ['nemesis', 'banker', 'shadow'].some(q => r[q] && r[q].oppId === g.id))) { const o = oppStats(k.mlog || []).by[g.id]; if (o) return Object.assign({ nemesis: null, banker: null, shadow: null }, r || {}, { emerging: rivalRecord(o, 'emerging', k.mlog, { event: g.since.ev, week: g.since.wk }) }); } } catch (e) {} return r; }, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
     seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
     rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },
     // a save carries last season's summary (written by the server from the frozen archive), so these read it instead of the live career, which is this season's

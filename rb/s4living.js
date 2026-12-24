@@ -26,7 +26,7 @@
   // mates (Hall of Fame) never get a generated look: only your own saved look, else the generic silhouette
   function portrait(n, mate) { let u = '', lk = null, me = false; try { me = n === myName() || n === (save && save.name); lk = me ? save.look : mate ? null : (typeof lookFor === 'function' ? lookFor(n) : null); } catch (e) {}
     const ck = n + '|' + (lk ? JSON.stringify(lk).length + ':' + JSON.stringify(lk).slice(0, 200) : ''); if (pcache[ck] != null) return pcache[ck];
-    try { if (lk && window.V && V.portrait) u = V.portrait(lk, n, (career() || {}).tier | 0, 0) || ''; } catch (e) { u = ''; }
+    try { if (lk && typeof V !== 'undefined' && V.portrait) u = V.portrait(lk, n, (career() || {}).tier | 0, 0) || ''; } catch (e) { u = ''; }
     if (u) pcache[ck] = u; return u; }
   const head = (n, cls, mate) => { const u = portrait(n, mate); return u ? `<span class="hd ${cls || ''}" style="background-image:url(${u})"></span>` : `<span class="hd sil ${cls || ''}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7.5"/><path d="M6 38c1.5-8.5 7.4-13 14-13s12.5 4.5 14 13z"/></svg><em>${esc(ini(n))}</em></span>`; };
   const L = () => LIV() && !LIV().off ? LIV() : null;

@@ -13,7 +13,7 @@ let H_MAINT_OK = false;
 module.exports = async function harness(dir, tag) {
   const f = [], allPages = [], ctxs = [], files = [];
   const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
-  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8');
   if (G.status(html) === 'none') html = G.apply(html);
   const off = html.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;');   // the game before any launch (index.html itself is launched)
   const stg = off.replace('const STAGING = false;', 'const STAGING = true;'), prod = stg.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;');
