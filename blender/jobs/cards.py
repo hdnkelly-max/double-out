@@ -1,6 +1,6 @@
 """Every TOPS card, one shoot.
   python jobs/cards.py ids=all|<id,id>|<set id> [shard=i/n] [w=750] [samples=320] [sheet=1] [cast=1]
-Out: $OUT/cards/<id>.webp (750 x 1050, up to 90 KB), $OUT/cards/t/<id>.webp (240 x 336 thumb), $OUT/cards/d/<id>.webp (depth, 150 x 210), $OUT/sheet_<shard>.jpg
+Out: $OUT/cards/<id>.webp (750 x 1050, up to 90 KB), $OUT/cards/t/<id>.webp (300 x 420 thumb), $OUT/cards/d/<id>.webp (nearness in alpha, 150 x 210), $OUT/sheet_<shard>.jpg
 Pictures: blender/cards/shots_*.py (one function per card). Camera grade per card: blender/cards/cards.json."""
 import os, sys, json, time, traceback, glob, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'cards')); os.environ.setdefault('OUT', '/tmp/cards/out'); os.environ.setdefault('SITE', '/tmp/cards/site')
@@ -47,7 +47,7 @@ if __name__ == '__main__':
         except Exception: traceback.print_exc(); err.append(cid + ': ' + traceback.format_exc().strip().split('\n')[-1]); continue
         done.append((cid, p))
         if not A.get('cast') and W >= 600:
-            K.webp(p, os.path.join(OUT, 'cards', cid + '.webp'), 90, 90); K.webp(p.resize((240, 336), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 12, 84)
-            Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX).save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=70, method=6)
+            K.webp(p, os.path.join(OUT, 'cards', cid + '.webp'), 90, 90); K.webp(p.resize((300, 420), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 18, 84)
+q = np.asarray(Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX)); Image.fromarray(np.dstack([np.full_like(q, 255)] * 3 + [q]), 'RGBA').save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=50, method=6, alpha_quality=70)
         if A.get('sheet', '1') == '1': sheet(done, 'sheet_%s.jpg' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of')), min(W, 300))
     open(os.path.join(OUT, 'errors_%s.txt' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of'))), 'w').write('\n'.join(err)); print('DONE', len(done), 'errors', err, flush=True)

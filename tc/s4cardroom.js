@@ -59,9 +59,10 @@
     if (vw >= 900) W = Math.min(vw, vh * PW / PH);   /* a desktop shows the whole room */
     const H = W * PH / PW; st.style.width = W.toFixed(1) + 'px'; st.style.height = H.toFixed(1) + 'px'; st.style.margin = `${Math.max(0, (vh - H) / 2).toFixed(1)}px ${Math.max(0, (vw - W) / 2).toFixed(1)}px`;
     const f = C.frames; v.scrollLeft = Math.max(0, ((f[0] + f[2]) / 2) * W - vw / 2); v.scrollTop = Math.max(0, ((f[1] + f[3]) / 2) * H - vh / 2); }
+  const TK = id => root.TOPS_CARD && root.TOPS_CARD.on && root.TOPS_CARD.has(id) ? root.TOPS_CARD : null;   /* the real card, frame and all, on the wall */
   function html(id, cards) {
     const C = CR[id], CE = CELLS[id] || { box: C.frames, ch: .88 }, G = CR.grid, f = C.frames, hit = (k, b, label, txt) => `<button type="button" class="s4cr-hit" data-cr="${k}" aria-label="${esc(label)}" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2] - b[0])};height:${pc(b[3] - b[1])}">${txt ? `<span>${esc(txt)}</span>` : ''}</button>`;
-    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})"></i>` : ''}</span>`; };
+    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c${TK(c.id) ? ' has-tk' : ''}" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" ${TK(c.id) ? '>' + TK(c.id).html(c.id) : `style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})">`}</i>` : ''}</span>`; };
     const n = G.cols * G.rows;
     return `<div class="s4cr-top"><button type="button" class="s4cr-back" data-cr="back" aria-label="Back to the house"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Back</button>
       <div class="s4cr-ti"><b>Card Room</b><small>${cards.length ? cards.length + ' of your best on the wall' : 'Your wall is empty'}</small></div></div>
@@ -74,7 +75,7 @@
   /* tap a card: it opens big with its name and rarity (read only; nothing is saved) */
   function zoom(d, c) { try { const old = d.querySelector('.s4cr-zm'); if (old) old.remove(); const r = c.dataset.r || 'common', z = document.createElement('div'); z.className = 's4cr-zm'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.dataset.n || 'Card'); z.style.setProperty('--rc', RC[r] || RC.common);
       z.innerHTML = `<div class="cd"></div><b>${esc(c.dataset.n || '')}</b><em>${esc(r)}</em><button type="button" data-z="x">Close</button>`;
-      z.querySelector('.cd').style.backgroundImage = c.style.backgroundImage;
+      const tk = TK(c.dataset.card); if (tk) { const cd = z.querySelector('.cd'); cd.classList.add('has-tk'); tk.render(cd, c.dataset.card, 0, { live: true }); z.querySelector('b').hidden = z.querySelector('em').hidden = true; } else z.querySelector('.cd').style.backgroundImage = c.style.backgroundImage;
       const x = () => { z.classList.remove('in'); setTimeout(() => { try { z.remove(); } catch (e) {} }, 170); try { c.focus({ preventScroll: true }); } catch (e) {} };
       z.addEventListener('click', ev => { ev.stopPropagation(); x(); }); z.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); x(); } }, true);
       d.appendChild(z); requestAnimationFrame(() => z.classList.add('in')); try { z.querySelector('button').focus({ preventScroll: true }); } catch (e) {} } catch (e) {} }
