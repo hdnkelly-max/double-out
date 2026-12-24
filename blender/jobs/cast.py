@@ -37,7 +37,7 @@ KIT = dict(tshazza=('#c9486f', '#17171b', '#f4f0e8', 'sides', 'RED DRAGON'), tda
            tcody=('#5c6130', '#17181a', '#e7dfb8', 'diag', 'HARROWS'), tkane=('#3b6187', '#eef0f2', '#14264a', 'hoops', 'UNICORN'), trangi=('#8e2c67', '#1a1520', '#f0b8d8', 'split', 'LOOSE SCREW DARTS'),
            tfallon=('#3f77c4', '#f4f0e8', '#12244a', 'sides', 'UNICORN'), tmaree=('#2c6b48', '#f1e6cf', '#c89b3c', 'yoke', 'HOKEY POKEY HOT TUBS'))
 HEROPOSE = dict(tlee='hip', tbigmal='hip', tshazza='hip', tpita='hip', tfallon='hip', tkayden='show', tjonny='show', tcody='show', tdave='show', tblair='hip', tmatt='show', tjosh='show', tgaz='hip', tmaree='hip', tdavid='show')
-HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312)   # lowest height of the shirt (fraction of the figure), default below
+HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312, tbigmal=.295)   # lowest height of the shirt (fraction of the figure), default below
 # pupils in the front ortho plate (960 px, camera centre .80 H, width .42 H): measured by eye, 24 Dec
 EYES = dict(hayden=(378, 452, 588, 452), taroha=(342, 358, 513, 358), tbenrobb=(382, 405, 580, 403), tbigmal=(378, 352, 592, 350), tblair=(383, 446, 575, 448), tcody=(388, 412, 583, 410), tdave=(378, 412, 580, 412),
             tdavid=(362, 455, 592, 437), tfallon=(385, 368, 577, 367), tgaz=(370, 328, 595, 328), tgene=(375, 435, 580, 428), tgraham=(390, 317, 580, 317), thaupai=(387, 373, 583, 373), thone=(380, 402, 590, 402),
@@ -184,7 +184,7 @@ def build(nt, img, nimg, key, F):
     # masks
     warm = M('MULTIPLY', ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), .56)), .085, .05), 1.)    # hue around .06
     skin = M('MULTIPLY', M('MULTIPLY', warm, ramp(sa, .16, .27)), ramp(va, .20, .36), clamp=True)
-    hem = HEM.get(key, .325); lit = key not in HEM and key not in ('tgaz', 'ttama', 'tdave')      # grey polo over darker trousers: near the hem the cloth's own brightness says which is which
+    hem = HEM.get(key, .325); lit = key not in ('hayden', 'tdavid', 'tgene', 'tlee') and key not in ('tgaz', 'ttama', 'tdave')      # grey polo over darker trousers: near the hem the cloth's own brightness says which is which
     if key in ('tgaz', 'ttama', 'tdave'): hem = dict(tgaz=.352, ttama=.352, tdave=.355)[key]
     grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True)
     body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(rz, hem - .002, hem + .002))
@@ -211,14 +211,14 @@ def build(nt, img, nimg, key, F):
         elif pat == 'yoke':  v = M('SUBTRACT', rz, M('MULTIPLY', uu, .016)); P2 = M('MAXIMUM', ramp(v, zz(.80) - e, zz(.80) + e), sl); T3 = M('MULTIPLY', band(v, zz(.80) - .0075, zz(.80)), ns)
         elif pat == 'chevron': v = M('SUBTRACT', rz, M('MULTIPLY', uu, .052)); P2 = M('MULTIPLY', band(v, zz(.14), zz(.31)), ns); T3 = M('MULTIPLY', M('ADD', band(v, zz(.10), zz(.13)), band(v, zz(.32), zz(.35))), ns); P2 = M('MAXIMUM', P2, sl)
         elif pat == 'hoops':  P2 = M('MULTIPLY', M('ADD', band(rz, zz(.30), zz(.42)), band(rz, zz(.10), zz(.22))), ns); T3 = M('MULTIPLY', M('ADD', band(rz, zz(.435), zz(.455)), band(rz, zz(.235), zz(.255))), ns); P2 = M('MAXIMUM', P2, sl)
-        elif pat == 'diag':  v = M('ADD', rz, M('MULTIPLY', us, .085)); P2 = ramp(v, zz(.60) + e, zz(.60) - e); T3 = M('ADD', band(v, zz(.62), zz(.65)), band(v, zz(.68), zz(.695)))
+        elif pat == 'diag':  v = M('ADD', rz, M('MULTIPLY', us, .085)); P2 = ramp(v, zz(.86) + e, zz(.86) - e); T3 = M('ADD', band(v, zz(.88), zz(.91)), band(v, zz(.94), zz(.955)))
         else:                P2 = M('MULTIPLY', ramp(X, -e, e), ns); P2 = M('MAXIMUM', P2, M('MULTIPLY', sl, ramp(X, e, -e))); T3 = M('MULTIPLY', band(M('ABSOLUTE', X), -1., .0028), ns)
         k = mix(P2, C3[0], C3[1]); k = mix(T3, k, C3[2])
         # chest name, projected from the front, on whichever of trim / dark / light reads against what is under it
-        im2, ar = wordmark(name); wdt = min(1.30 * F.W, .040 * ar); hgt = wdt / ar; cz = zz(.735 if pat != 'yoke' else .60); cz = zz(.66) if pat == 'chevron' else cz; mp = new('CombineXYZ'); K.new(M('DIVIDE', M('ADD', X, wdt / 2), wdt), mp.inputs[0]); K.new(M('DIVIDE', M('SUBTRACT', rz, cz - hgt / 2), hgt), mp.inputs[1])
+        im2, ar = wordmark(name); wdt = min(1.30 * F.W, (.046 if len(name) < 13 else .078) * ar); hgt = wdt / ar; cz = zz(dict(yoke=.60, chevron=.66, diag=.50).get(pat, .735)); mp = new('CombineXYZ'); K.new(M('DIVIDE', M('ADD', X, wdt / 2), wdt), mp.inputs[0]); K.new(M('DIVIDE', M('SUBTRACT', rz, cz - hgt / 2), hgt), mp.inputs[1])
         ti = new('TexImage', image=im2, extension='CLIP', interpolation='Cubic'); K.new(mp.outputs[0], ti.inputs[0]); front = ramp(sx.outputs['Y'], .0, -.01); la = M('MULTIPLY', M('MULTIPLY', ti.outputs['Alpha'], front), ns)
         rl = lambda q: .2126 * q[0] + .7152 * q[1] + .0722 * q[2]
-        under = C3[0]; ink = max((C3[2], (.86, .83, .77, 1), (.008, .008, .009, 1)), key=lambda q: (max(rl(q), rl(under)) + .05) / (min(rl(q), rl(under)) + .05) * (1.25 if q is C3[2] else 1)); k = mix(la, k, ink)
+        under = dict(diag=C3[1:2], split=C3[:2]).get(pat, C3[:1]); ink = max((C3[2], (.86, .83, .77, 1), (.008, .008, .009, 1)), key=lambda q: min((max(rl(q), rl(z)) + .05) / (min(rl(q), rl(z)) + .05) for z in under) * (1.25 if q is C3[2] else 1)); k = mix(la, k, ink)
         dk = new('VectorMath', operation='SCALE'); K.new(k, dk.inputs[0]); put(dk.inputs['Scale'], det); c = mix(shirt, c, dk.outputs[0])
     elif key in SHIRT:
         t = [x ** 2.2 for x in SHIRT[key]]; tn = mix(1., c, (*t, 1), 'MULTIPLY'); c = mix(shirt, c, tn)
@@ -376,7 +376,7 @@ def pose(F, kind):
         aim(F, 'RightArm', 'RightForeArm', D(-.42 - wide * 3, -.88, .22)); aim(F, 'RightForeArm', 'RightHand', D(.16, .52, .84)); hand(F, 'Right', D(.30, .42, .84)); roll_hand(F, 'Right', D(.22, 1., -.30)); curl(F, 'Right', GRIP); thumb_over(F, 'Right', 1.25)
         aim(F, 'LeftArm', 'LeftForeArm', D(.36 + wide * 3, -.94, -.04)); aim(F, 'LeftForeArm', 'LeftHand', D(.06, -.95, .30)); hand(F, 'Left', D(-.06, -.95, .30)); roll_hand(F, 'Left', D(-.20, .2, 1.), .4); curl(F, 'Left', SOFT)
         if hp == 'hip':      # left fist on the hip
-            aim(F, 'LeftArm', 'LeftForeArm', D(.95, -.92, -.30)); aim(F, 'LeftForeArm', 'LeftHand', D(-.78 + wide * 5, -.62, .42)); hand(F, 'Left', D(-.72, -.45, .50)); roll_hand(F, 'Left', D(-.1, .9, .6), .4); curl(F, 'Left', FIST); thumb_over(F, 'Left')
+            aim(F, 'LeftArm', 'LeftForeArm', D(.95, -.92, -.30)); aim(F, 'LeftForeArm', 'LeftHand', D(-.78 + wide * 7, -.62, .42)); hand(F, 'Left', D(-.60 + wide * 6, -.45, .60)); roll_hand(F, 'Left', D(-.1, .9, .6), .4); curl(F, 'Left', FIST); thumb_over(F, 'Left')
         elif hp == 'show':   # darts held out toward the camera
             aim(F, 'RightArm', 'RightForeArm', D(-.60 - wide * 3, -.75, .40)); aim(F, 'RightForeArm', 'RightHand', D(-.10, .80, .72)); hand(F, 'Right', D(.05, .70, .72)); roll_hand(F, 'Right', D(.45, 1., -.35)); curl(F, 'Right', GRIP); thumb_over(F, 'Right', 1.25)
         turn(F, 'Neck', rz(8)); turn(F, 'Head', rz(8) @ rx(1.5) @ ry(-2)); F.root.rotation_euler = (0, 0, math.radians(-17)); up(); darts(F, 'Right')
