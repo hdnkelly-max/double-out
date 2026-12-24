@@ -673,6 +673,7 @@
   function v3NewLook(n) {
     try {
       if (!window.TOPS_V3FLAG || !window.TOPS_S3FLAG || typeof save === 'undefined' || save.v3NewLook || $id('s3V3New')) return;
+      if (window.TOPS_S5OPEN) return;   /* old news since Season 5: the season's opening (tc/look/65season.js) says it, once. Only the old look (?look=0) still has this card */
       if (window.__s4NotePending) { if ((n || 0) < 40) setTimeout(() => v3NewLook((n || 0) + 1), 400); return; }   /* the guest-kept note goes first: never two overlays at once */
       const c = typeof career === 'function' ? career() : null; if (!c || c.run) return;   // existing Season 3 players; the Run and a fresh account skip it
       /* over the title only: it fades in, so wait for it (every 400 ms, about 5 s) rather than giving up on the first look */

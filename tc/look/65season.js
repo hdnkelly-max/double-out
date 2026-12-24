@@ -4,7 +4,7 @@
           their first dart as fast as before (tc/s4first.js, tc/s4firstdart.js).
    DATA   the standings are the server's (tops_history, season N-1, written once when the season closed; sql/s5/A_close_s4.sql). Nothing is worked out or invented here:
           no answer = the player's own last season from their save; neither = the four pictures and the pub.
-   ART    s4/look/season/<n>.webp when it is in the build, else the room plates; people and light from the moments stage (TOPS_MO) when it is in the build.
+   ART    s4/look/season/<n>.webp when it is in the build, else the newest room plate there is (s4/look/venues, then s3/plates) with the painted cast standing in it.
    It replaces the old season welcome, the 'New look' card and the 'goes on the wall' plaque (rb/s4living.js), which is what ?look=0 still shows.
    TOPS_S5OPEN: { open(force), due(), standings() } */
 (function () {
@@ -14,7 +14,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const LOG = (k, d) => { try { TOPS_LOG.log(k, d || {}); } catch (e) {} }, sum = () => { try { return save[F.sum] || null; } catch (e) { return null; } };
-  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }, MO = () => window.TOPS_MO;
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const LEVEL = ['Pub', 'Club', 'Regional Opens', 'DPNZ', 'Trans-Tasman', 'Pro Tour', 'Palace'], first = n => String(n || '').trim().split(/\s+/)[0] || '';
   // the old season screens this one replaces: seen, so they never open under it
   if (!lsGet('tops_s3_welcome')) lsSet('tops_s3_welcome', '1');
@@ -31,7 +31,7 @@
   function quiet() {
     const ld = $('loading'); if (window.TOPS_RESETTING || !window.TOPS_BOOTEND || DE.classList.contains('s4-wait') || (ld && !ld.classList.contains('gone') && getComputedStyle(ld).display !== 'none')) return false;
     try { if (typeof S !== 'undefined' && S && !S.done) return false; if (NET.user && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active())) return false; } catch (e) {}
-    if (vis('login') || vis('msg') || vis('creator') || vis('friends') || document.querySelector('[aria-modal="true"],.tc-sheet,.tcpk')) return false; return vis('title') || vis('hub') || vis('rbApp'); }
+    if (window.__s4NotePending || vis('login') || vis('msg') || vis('creator') || vis('friends') || document.querySelector('[aria-modal="true"],.tc-sheet,.tcpk')) return false; return vis('title') || vis('hub') || vis('rbApp'); }
 
   /* ---------- the standings ---------- */
   let rows = null, asked = null;
@@ -41,43 +41,55 @@
 
   /* ---------- pictures ---------- */
   const have = new Set(Object.keys(window.TOPS_S3V || {})), files = new Set(window.TOPS_LOOK_FILES || []);
-  const pic = (n, room) => files.has(`season/${n}.webp`) ? `s4/look/season/${n}.webp` : room;
-  const room = t => { const k = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'][t]; for (const u of ['venues/' + k + '_card.webp', 'venues/' + k + '_walk.webp']) if (files.has(u)) return 's4/look/' + u; const p = 's3/plates/' + k + '_walk.webp'; return have.has(p) ? p + '?v=' + window.TOPS_S3V[p] : p; };
-  const me = pose => async () => { if (MO() && MO().meShot) return MO().meShot(pose); try { const u = V.heroShot && V.heroShot(save.look, save.name || 'You', 0, save.flight); return u ? { url: u } : null; } catch (e) { return null; } };
-  const them = r => async () => { if (isMe(r)) return me('win')(); const n = first(r.who), K = { DAVID: 'tdavid', LEE: 'tlee', GENE: 'tgene' }[n.toUpperCase()] || r.face || 'hayden';   // the mates' own models, then the one they picked
-    try { const C = window.TOPS_CASTART; if (C && C.get) { const a = await C.get(K, 'win', { name: r.who }); if (a) return typeof a === 'string' ? { url: a, full: true, cast: true } : Object.assign({ full: true, cast: true }, a); } } catch (e) {}
-    try { const u = V.heroShot && V.heroShot({ s3: { base: 'ray' } }, n, 6); return u ? { url: u } : null; } catch (e) { return null; } };
-  function scene(box, o) {
-    box.innerHTML = ''; if (MO() && MO().stage && !o.plain) { try { const st = MO().stage(box, { tier: o.tier, mood: o.mood || 'msg', get: o.who || null, cup: o.cup || null }); if (!o.who) { const f = st.querySelector('.mo-fig'); if (f) f.remove(); } if (o.party && st._fx && !RM()) { st._fx.confetti(150, true); st._fx.flashes(80, .05, .4, 3); } return; } catch (e) { console.warn('season stage', e); box.innerHTML = ''; } }
-    const r = document.createElement('div'); r.className = 'so-room'; r.style.backgroundImage = `url(${o.img || room(o.tier)})`; box.appendChild(r); if (!o.who) return;
-    const i = document.createElement('img'); i.className = 'so-fig'; i.alt = ''; i.hidden = true; box.appendChild(i); let n = 0; const go = async () => { if (!i.isConnected || i.src) return; const a = await o.who(); if (a && a.url) { i.src = a.url; i.classList.toggle('full', !!a.full); i.hidden = false; } else if (++n < 30) setTimeout(go, 450); }; go(); }
+  const room = (t, kind) => { const k = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'][t]; for (const x of kind ? [kind, 'walk'] : ['walk', 'card']) if (files.has(`venues/${k}_${x}.webp`)) return `s4/look/venues/${k}_${x}.webp`; const p = `s3/plates/${k}_${kind || 'walk'}.webp`; return have.has(p) ? p + '?v=' + window.TOPS_S3V[p] : p; };
+  /* people: the painted cast (TOPS_CASTART, 900 x 1350, head to feet) first, the game's own live figure while that art is not in the build */
+  const C = () => window.TOPS_CASTART, myKey = () => { try { return (window.TOPS_TRME && TOPS_TRME()) || null; } catch (e) { return null; } };
+  const cast = async (k, kind, look) => { try { const c = C(); if (!k || !c || !c.draw || !c.has(k, kind)) return null; const u = await c.draw(k, kind, look || null); return u ? { url: u, full: 1, sh: c.shadow ? c.shadow(k, kind) : '' } : null; } catch (e) { return null; } };
+  const live = (look, n, t, fl) => { try { const u = V.heroShot && V.heroShot(look, n, t, fl); return u ? { url: u } : null; } catch (e) { return null; } };
+  const me = kind => async () => (await cast(myKey(), kind, save.look)) || live(save.look, save.name || 'You', 0, save.flight);
+  const FRIEND = { DAVID: 'tdavid', LEE: 'tlee', GENE: 'tgene' };   // the mates' own models, then the one they picked
+  const them = r => async () => { if (isMe(r)) return me('win')(); const n = first(r.who); return (await cast(FRIEND[n.toUpperCase()] || r.face || 'hayden', 'win')) || live({ s3: { base: 'ray' } }, n, 6); };
+  const rival = async () => (await cast(['tbigmal', 'tdave', 'tmatt'].find(k => k !== myKey()), 'hero')) || live({ s3: { base: 'mal' } }, 'Big Mal', 3);
+  /* one picture: the room to the glass, then the people in it. Each person is shaded by the room they stand in (a tint laid over their own outline), and lit from the side the room is lit from */
+  function person(box, get, cls) {
+    const w = document.createElement('div'); w.className = 'so-p ' + (cls || ''); w.innerHTML = '<i class="sh"></i><img alt=""><i class="lt"></i>'; box.appendChild(w); const im = w.querySelector('img'); let n = 0;
+    const go = async () => { if (!w.isConnected || im.src) return; const a = await get(); if (!w.isConnected || im.src) return;
+      if (a && a.url) { im.onload = () => { w.classList.toggle('full', !!a.full); w.style.setProperty('--f', `url("${a.url}")`); if (a.sh) w.style.setProperty('--s', `url("${new URL(a.sh, document.baseURI).href}")`); w.classList.add('on'); }; im.src = a.url; } else if (++n < 30) setTimeout(go, 450); }; go(); }
+  function scene(box, o) { box.innerHTML = ''; box.dataset.t = o.tier; const r = document.createElement('div'); r.className = 'so-room'; r.style.backgroundImage = `url("${o.img}")`; box.appendChild(r); (o.who || []).forEach(x => person(box, x[0], x[1])); if (o.party) confetti(box); }
+  /* paper falling across the whole width, three depths, for about six seconds. None with reduced motion */
+  function confetti(box) {
+    if (RM()) return; const c = document.createElement('canvas'), g = c.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1), W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight; c.className = 'so-cf'; c.width = W * d; c.height = H * d; box.appendChild(c);
+    const COL = ['#E8B84A', '#F4F0E8', '#E2232A', '#C99A35', '#F4F0E8'], R = Math.random, P = Array.from({ length: Math.round(Math.min(150, W / 3)) }, (_, i) => { const z = .55 + (i % 3) * .3; return { x: (i + R()) / Math.min(150, W / 3) * W, y: -R() * H * 1.15, z, v: (70 + R() * 60) * z, a: R() * 6.28, f: 2 + R() * 4, s: R() * 6.28, w: (4 + R() * 3) * z, h: (7 + R() * 5) * z, c: COL[i % 5] }; });
+    let t0 = 0, last = 0; const step = t => { if (!c.isConnected) return; t0 = t0 || t; const dt = Math.min(.05, (t - (last || t)) / 1000), T = (t - t0) / 1000; last = t; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); let left = 0;
+      for (const p of P) { p.y += p.v * dt; if (p.y > H + 12) { if (T < 4.5) { p.y = -12; } else continue; } left++; const k = Math.cos(T * p.f + p.a), x = p.x + Math.sin(T * 1.3 + p.s) * 16 * p.z; g.save(); g.translate(x, p.y); g.rotate(p.s + T * .8); g.globalAlpha = Math.min(1, .35 + p.z * .6) * Math.max(0, Math.min(1, (H - p.y) / (H * .35))); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h * Math.abs(k) / 2, p.w, Math.max(1, p.h * Math.abs(k))); g.restore(); }
+      if (left) requestAnimationFrame(step); else c.remove(); }; requestAnimationFrame(step); }
 
   /* ---------- the pages ---------- */
   const CARDS = [
     { id: 'hall', tier: 6, k: 'Season ' + N, t: L.name, x: 'The Worlds have moved into the big room at Alexandra Palace. More than five thousand people, and a walkway of light with your name on it.' },
-    { id: 'look', tier: 0, k: 'New look', t: 'Every room, rebuilt', x: 'Seven real rooms from the Kauri Arms to the Palace. New light, new board, new faces, and you standing in all of it.', who: () => me('hero') },
-    { id: 'career', tier: 3, k: 'New career', t: 'Something to play for', x: 'A rival who keeps turning up in your draw. A list worth ticking off. A wrap at the end of every year on tour.' },
-    { id: 'pub', tier: 0, k: 'Clean slate', t: 'Back to the pub', x: `Sixty dollars, a brass set and a Thursday night. Everybody starts again. Seasons 1 to ${PREV} stay on the wall.` }];
+    { id: 'room', tier: 0, k: 'Seven rooms', t: 'Walk into the room', x: 'From the Kauri Arms to the Palace. New light, a new board, new faces, and you standing in all of it.', who: () => [[me('hero'), 'mid']] },
+    { id: 'career', tier: 3, plate: 'oche', k: 'New career', t: 'Something to play for', x: 'A rival who keeps turning up in your draw. A list worth ticking off. A wrap at the end of every year on tour.', who: () => [[rival, 'r'], [me('hero'), 'l']] },
+    { id: 'pub', tier: 0, plate: 'oche', k: 'Clean slate', t: 'Back to the pub', x: `Sixty dollars, a brass set and a Thursday night. Everybody starts again. Seasons 1 to ${PREV} stay on the wall.` }];
   const num = (v, d) => v == null || v === '' ? '–' : d ? (+v).toFixed(d) : String(v);
   function table(rs) { const row = r => `<li class="${isMe(r) ? 'me' : ''}"><i>${r.rank}</i><div><b>${esc(r.who)}</b><small>${esc(LEVEL[r.tier] || '')}${r.titles ? ` · ${r.titles} title${r.titles === 1 ? '' : 's'}` : ''}</small></div><span>${num(r.avg, 1)}</span><span>${num(r.t180)}</span><span>${num(r.best_leg)}</span></li>`;
     return `<ol class="so-tbl"><li class="hd" aria-hidden="true"><i></i><div></div><span>Avg</span><span>180s</span><span>Leg</span></li>${rs.map(row).join('')}</ol>`; }
   function finalPage() {
-    if (rows && rows.length) { const c = rows[0], won = c.worlds_won > 0; return { id: 'final', tier: 6, mood: 'gold', party: true, cup: won ? 'worlds' : null, who: () => them(c), k: `Season ${PREV} · final standings`, t: c.who, gold: won ? (c.worlds_won > 1 ? `World Champion, ${c.worlds_won} times` : 'World Champion') : `Season ${PREV} winner`,
+    if (rows && rows.length) { const c = rows[0], won = c.worlds_won > 0; return { id: 'final', tier: 6, party: true, who: () => [[them(c), 'top']], k: `Season ${PREV} · final standings`, t: c.who, gold: won ? (c.worlds_won > 1 ? `World Champion, ${c.worlds_won} times` : 'World Champion') : `Season ${PREV} winner`,
       x: won ? '' : `Nobody won the Worlds. ${first(c.who)} got the furthest.`, html: table(rows) }; }
-    const s = sum(); if (!s) return null; const lv = LEVEL[s.level | 0]; return { id: 'mine', tier: s.level | 0, who: () => me('hero'), k: `Your Season ${PREV}`, t: s.worldsFurthest === 'W' ? 'World Champion' : lv, gold: '', x: 'It’s on the wall with everybody else’s.',
+    const s = sum(); if (!s) return null; const lv = LEVEL[s.level | 0]; return { id: 'mine', tier: s.level | 0, who: () => [[me('hero'), 'top']], k: `Your Season ${PREV}`, t: s.worldsFurthest === 'W' ? 'World Champion' : lv, gold: '', x: 'It’s on the wall with everybody else’s.',
       html: `<div class="so-facts">${[[s.titles | 0, (s.titles | 0) === 1 ? 'title' : 'titles'], [s.n180 | 0, (s.n180 | 0) === 1 ? '180' : '180s'], [s.bestLeg || '–', 'best leg'], [s.matches || s.events || 0, s.matches ? 'matches' : 'events']].map(f => `<div class="lk-stat"><b>${f[0]}</b><small>${f[1]}</small></div>`).join('')}</div>` }; }
 
   let up = null;
   function open(force) {
-    if (up || (!force && !due())) return false; standings(); const d = up = document.createElement('div'); d.id = 'soOpen'; d.className = 'so'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', L.title);
+    if (up || (!force && !due())) return false; standings(); const d = up = document.createElement('div'); d.id = 'soOpen'; d.className = 'so'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', L.title); d.tabIndex = -1;
     d.innerHTML = '<div class="so-pic" aria-hidden="true"></div><div class="so-sh"></div><div class="so-seg" aria-hidden="true"></div><button type="button" class="so-skip">Skip</button><div class="so-body" aria-live="polite"></div><div class="so-ft"></div>'; document.body.appendChild(d); DE.classList.add('so-on');
     const others = [...document.body.children].filter(e => e !== d && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)); others.forEach(e => { e.inert = true; });
     const q = s => d.querySelector(s); let pages = CARDS.slice(), at = -1, t0 = Date.now(); LOG('s5_open', {});
     const draw = i => { at = i; const p = pages[i], last = p.last; d.dataset.page = p.id; q('.so-seg').innerHTML = pages.concat(last ? [] : [0]).map((_, n) => `<i class="${n < i ? 'done' : n === i ? 'on' : ''}"></i>`).join(''); q('.so-skip').hidden = last;
-      scene(q('.so-pic'), { tier: p.tier, img: pic(i + 1, room(p.tier)), plain: files.has(`season/${i + 1}.webp`) && !last, mood: p.mood, who: p.who ? p.who() : null, cup: p.cup, party: p.party });
+      { const own = !last && files.has(`season/${i + 1}.webp`); scene(q('.so-pic'), { tier: p.tier, img: own ? `s4/look/season/${i + 1}.webp` : room(p.tier, p.plate), who: p.who && !own ? p.who() : null, party: p.party }); }
       q('.so-body').innerHTML = `<div class="so-in"><small class="so-k">${esc(p.k)}</small><h2>${esc(p.t)}</h2>${p.gold ? `<b class="so-gold">${window.TOPS_ICON ? TOPS_ICON('trophy') : ''}${esc(p.gold)}</b>` : ''}${p.x ? `<p>${esc(p.x)}</p>` : ''}${p.html || ''}</div>`; q('.so-body').scrollTop = 0;
       q('.so-ft').innerHTML = last ? `<button type="button" class="lk-btn" data-so="go"><span>Start your Season ${N} career</span><small>The Kauri Arms, Thursday night</small></button><button type="button" class="lk-btn is-q" data-so="look">Change my player first</button>` : '<button type="button" class="lk-btn" data-so="next"><span>Next</span></button>';
-      const b = q('.so-ft .lk-btn'); try { b.focus({ preventScroll: true }); } catch (e) {} };
+      try { d.focus({ preventScroll: true }); } catch (e) {} };
     const toFinal = async () => { if (!rows) { const w = q('[data-so="next"]'); if (w) w.disabled = true; await Promise.race([standings(), new Promise(r => setTimeout(r, 3500))]); if (!up) return; }   // the standings were asked for as the first picture opened
       const p = finalPage() || Object.assign({}, CARDS[3]); p.last = 1; if (p.id === 'pub') { pages[3] = p; return draw(3); } pages = CARDS.concat(p); draw(4); };
     const next = () => { if (at < CARDS.length - 1) draw(at + 1); else toFinal(); };

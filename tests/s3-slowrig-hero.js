@@ -21,7 +21,7 @@ const MIA = { v: 1, base: 'mia', shirt: '#0e7c86', acc: [] };
     await p.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, r => r.fulfill({ path: dir + '/node_modules/three/build/three.min.js', contentType: 'application/javascript' }));
     let release = null; const gate = new Promise(z => { release = z; }); let rigAsked = 0;
     await p.route(/assets\/(m\/)?chars\/leonard\.glb/, async r => { rigAsked++; await gate; try { await r.continue(); } catch (e) {} });
-    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?s3=1&v3=1', { waitUntil: 'domcontentloaded', timeout: 180000 });
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?look=0&s3=1&v3=1', { waitUntil: 'domcontentloaded', timeout: 180000 });
     await p.waitForFunction(() => window.TC_API && window.TOPS_S3UI && window.TOPS_RB && typeof V !== 'undefined' && V.heroShot && V.heroShot.__w, null, { timeout: 180000 });
     const t0 = Date.now();
     await p.evaluate(([look, tag]) => { save.name = 'Hayden'; save.lessonDone = true; save.authSeen = true; newCareer(); save.vlook = Object.assign({ at: Date.now() }, look); save.look = Object.assign({}, save.look || {}, { base: 'mia', shirt: look.shirt });

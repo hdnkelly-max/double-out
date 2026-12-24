@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'); const path = require('path'); const dir = process.argv[2] || path.resolve(__dirname, '..');
 (async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }); const fail = [], out = {};
   const page = async (ctx, v3) => { const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message)); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
-    await p.goto('file://' + dir + '/index.html?s3=1&v3=' + v3, { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_S3 && window.TOPS_S3UI, null, { timeout: 180000 }); await p.waitForTimeout(1500); p.pe = pe; return p; };
+    await p.goto('file://' + dir + '/index.html?look=0&s3=1&v3=' + v3, { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_S3 && window.TOPS_S3UI, null, { timeout: 180000 }); await p.waitForTimeout(1500); p.pe = pe; return p; };
   const title = async p => { await p.evaluate(() => { $('login').hidden = true; save.authSeen = true; persist(); showTitle(); }); await p.waitForTimeout(1600); };
   const card = p => p.evaluate(() => { const d = document.getElementById('s3V3New'); if (!d) return null; const r = d.querySelector('.s3-v3nlbox').getBoundingClientRect(), go = document.getElementById('s3V3NewGo').getBoundingClientRect();
     return { t: d.innerText.replace(/\s+/g, ' ').trim(), img: !!d.querySelector('.s3-v3nlfig img'), fits: r.top >= 0 && r.bottom <= innerHeight + 1 && go.bottom <= innerHeight, wide: document.documentElement.scrollWidth > innerWidth + 1, ink: getComputedStyle(d).color }; });
@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await title(p); await p.waitForTimeout(2000); const off = await card(p); out['off' + w] = off; if (off) fail.push(w + ': card shows with v3 off');
     const lk0 = await p.evaluate(() => ({ shirt: TOPS_RB.myShirt(), fem: TOPS_RB.meFem() })); out['lk0' + w] = lk0;
     // v3 switches on: the same tab reloads with the flag (a fresh tab under file:// doesn't reliably see the last tab's storage in headless Chromium)
-    await p.goto('file://' + dir + '/index.html?s3=1&v3=1', { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_S3 && window.TOPS_S3UI, null, { timeout: 180000 }); await p.waitForTimeout(1500);
+    await p.goto('file://' + dir + '/index.html?look=0&s3=1&v3=1', { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_S3 && window.TOPS_S3UI, null, { timeout: 180000 }); await p.waitForTimeout(1500);
     if (!(await stored())) fail.push(w + ': the save was lost on reload'); await title(p); await p.waitForSelector('#s3V3New', { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(400); const on = await card(p); out['on' + w] = on;
     if (!on || !/^hayden new look, same you we’ve rebuilt every player and opponent from the ground up: new faces, new hair, more personality\. your career, cards and stats haven’t changed\. let’s go tweak my look$/i.test(on.t) || !on.img || !on.fits || on.wide || on.ink !== 'rgb(243, 244, 242)') fail.push(w + ' card ' + JSON.stringify(on));
     const lk1 = await p.evaluate(() => ({ shirt: TOPS_RB.myShirt(), fem: TOPS_RB.meFem() })); out['lk1' + w] = lk1;

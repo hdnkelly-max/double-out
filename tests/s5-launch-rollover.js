@@ -58,6 +58,8 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
   const signIn = (p, uid) => p.evaluate(async uid => { await netSignedIn({ id: uid, user_metadata: { full_name: 'Test' } }); for (let i = 0; i < 40 && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active()); i++) await new Promise(r => setTimeout(r, 100)); return TOPS_S4SAVE.state(); }, uid);
   const dbRow = async uid => (await own.query(`select sv, data from public.tops_saves_s5 where user_id = $1`, [uid])).rows[0];
   const otherDevice = async (uid, change) => { const r = await dbRow(uid); const d = Object.assign({}, r.data, change, { base: +r.sv, owner: uid, pn: 'other-device' }); return asCall(uid, 'rpc', 'tops_save5_put', { p_data: d }); };
+  // a new career fills itself in for a few seconds after the first sign-in (the next opponent, the sponsors, the home): wait until it is still, so the test's own change is the only one
+  const calm = p => p.evaluate(async () => { const sig = () => { const o = JSON.parse(JSON.stringify(save)); ['funnel', 'sv', 'base', 'unsent', 'pn'].forEach(k => delete o[k]); return JSON.stringify(o); }; let was = sig(), still = 0; for (let i = 0; i < 60 && still < 10; i++) { await new Promise(r => setTimeout(r, 250)); const s = TOPS_S4SAVE.state(), n = sig(); if (n === was && !s.inflight && !s.unsent && !s.pendConflict) still++; else { still = 0; was = n; } } return still >= 10; });
   const settle = p => p.evaluate(async () => { for (let i = 0; i < 50; i++) { const s = TOPS_S4SAVE.state(); if (!s.inflight && !s.unsent) break; await new Promise(r => setTimeout(r, 100)); } await new Promise(r => setTimeout(r, 200)); return TOPS_S4SAVE.state(); });
   try {
     await own.query(sqlf('test/00_supabase_scaffold.sql')); await own.query(sqlf('test/01_s3_as_live.sql'));
@@ -146,12 +148,14 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
     const ba = await a.evaluate(() => save.born5.at), bc = await c.evaluate(() => save.born5.at);
     ok(sa.ready && sc.ready && n8 === 1 && ba === bc, '8 two tabs of one account signing in at once: one save, both on it', { n8, ba, bc });
     // two devices, different purchases at once: one wins, the other's session is kept, both end on the server's save
+    ok(await calm(a) && await calm(c), '8 both devices are still before they buy'); await a.evaluate(() => TOPS_S4SAVE.pull()); await c.evaluate(() => TOPS_S4SAVE.pull()); await calm(a); await calm(c);
     const nC0 = +(await own.query(`select count(*) n from public.tops_s5_conflict where user_id = $1`, [U.u4])).rows[0].n;
     await Promise.all([a.evaluate(() => { save.darts = 111; save.owned = (save.owned || []).concat('flightA'); persist(); return TOPS_S4SAVE.pushNow(); }), c.evaluate(() => { save.darts = 222; save.owned = (save.owned || []).concat('flightC'); persist(); return TOPS_S4SAVE.pushNow(); })]);
-    await settle(a); await settle(c); const r8 = await dbRow(U.u4); const kept8 = (await own.query(`select data from public.tops_s5_conflict where user_id = $1 order by id`, [U.u4])).rows.slice(nC0).map(x => x.data.darts);
+    await settle(a); await settle(c); const r8 = await dbRow(U.u4); const copies = (await own.query(`select data, reason from public.tops_s5_conflict where user_id = $1 order by id`, [U.u4])).rows.slice(nC0), why8 = copies.map(x => x.reason), diff8 = copies.length > 1 ? Object.keys(Object.assign({}, copies[0].data, copies[1].data)).filter(k => JSON.stringify(copies[0].data[k]) !== JSON.stringify(copies[1].data[k])) : [], kept8 = copies.map(x => x.data.darts);
     const fa = await a.evaluate(() => save.darts), fc = await c.evaluate(() => save.darts);
-    ok(kept8.length === 1 && [111, 222].includes(kept8[0]) && kept8[0] !== r8.data.darts && fa === r8.data.darts && fc === r8.data.darts, '8 two devices buying at once: one wins, the loser\'s session is kept, both end on the server save', { kept8, server: r8.data.darts, fa, fc });
+    ok(kept8.length === 1 && [111, 222].includes(kept8[0]) && kept8[0] !== r8.data.darts && fa === r8.data.darts && fc === r8.data.darts, '8 two devices buying at once: one wins, the loser\'s session is kept, both end on the server save', { kept8, why8, diff8, server: r8.data.darts, fa, fc });
     // A -> B -> A: A's unsent progress waits in A's slot and goes up on return; B's slot never sees it
+    await calm(c); await a.evaluate(() => TOPS_S4SAVE.pull()); await calm(a);
     await a.evaluate(() => { save.composure = 42; persist(); clearTimeout(NET.pushT); });
     await signIn(a, U.u3); const onB = await a.evaluate(() => ({ comp: save.composure, who: TOPS_LAUNCH.who(), uid: save.cloudUser && save.cloudUser.id }));
     ok(onB.who === U.u3 && onB.uid === U.u3 && onB.comp !== 42, '8 switching to B: B\'s own career, not A\'s progress', onB);
@@ -247,7 +251,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
     let asked = false; for (let i = 0; i < 40 && !asked; i++) { asked = await pr.evaluate(() => [...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent)); if (!asked) await pr.waitForTimeout(250); }
     if (asked) await pr.evaluate(() => [...document.querySelectorAll('button')].find(b => /keep it/i.test(b.textContent) && b.offsetParent).click()); await pick; await settle(pr);
     // an auth change while the guest question is open settles it (no stuck queue)
-    const pg2 = await open('', null, PROD); await pg2.evaluate(() => { localStorage.setItem('tops_s5_who', 'guest'); localStorage.setItem('doubleout_s5:guest', JSON.stringify({ composure: 1, season: 1, name: 'G2', look: {}, matches: 1, schema5: 1, born5: { from: 'local', at: 'y', v: 1 }, career: { circuit: { level: 0, week: 2, bank: 60, history: [] } } })); });
+    const pg2 = await open('', null, PROD); await pg2.evaluate(() => { localStorage.setItem('tops_s5_who', 'guest'); localStorage.setItem('doubleout_s5:guest', JSON.stringify({ composure: 1, season: 1, name: 'G2', look: {}, matches: 1, schema5: 1, born5: { from: 'local', at: 'y', v: 1 }, career: { tier: 0, wins: 0, losses: 0, bank: 60, circuit: { level: 0, week: 2, bank: 60, history: [] } } })); });
     await pg2.reload({ timeout: 180000 }); await pg2.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await pg2.waitForTimeout(600); await fake(pg2);
     const sw = await pg2.evaluate(async ([ua, ub]) => { const pa = netSignedIn({ id: ua, user_metadata: {} }); for (let i = 0; i < 40 && ![...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent); i++) await new Promise(r => setTimeout(r, 250));
       const asked = [...document.querySelectorAll('button')].some(b => /keep it/i.test(b.textContent) && b.offsetParent); const pb = netSignedIn({ id: ub, user_metadata: {} }); await Promise.race([Promise.all([pa, pb]), new Promise(r => setTimeout(r, 15000))]);
@@ -272,7 +276,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
       await q.evaluate(uid => { delete save.v3NewLook; return netSignedIn({ id: uid, user_metadata: {} }); }, U.u5); await settle(q); await q.waitForTimeout(6000);
       await q.evaluate(() => { [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'Continue').forEach(x => x.click()); }); await q.waitForTimeout(4000);
       const k12c = await q.evaluate(() => ({ both: window.__both, seen: window.__seen }));
-      ok(k12c.both === 0 && k12c.seen.note > 0, '12c the guest-kept note and the New look card are never on screen together', k12c);
+      ok(k12c.both === 0 && k12c.seen.note > 0 && k12c.seen.card === 0, '12c the guest-kept note shows; the old New look card is retired for this season and never sits on it', k12c);
       if (q._errs.length) f.push('page errors q: ' + q._errs.slice(0, 2).join(' | ')); q._errsReported = true; await q.context().close(); }
     if (pk._errs.length) f.push('page errors pk: ' + pk._errs.slice(0, 2).join(' | ')); pk._errsReported = true; await pk.context().close();
     }

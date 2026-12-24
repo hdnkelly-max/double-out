@@ -45,10 +45,10 @@ module.exports = async function harness(dir, tag) {
     if (preseason) { await own.query(`insert into public.tops_players_preseason1 (id, token, name, tier, matches, best_avg, best_leg) values (gen_random_uuid(), 't', 'Leemus', 3, 40, 61.2, 21)`);
       await own.query(`insert into public.tops_players_preseason3 (id, token, name, tier, matches, best_avg, best_leg, title) values (gen_random_uuid(), 't', 'Hayden', 6, 210, 88.1, 14, 'World Champion')`); }
     // the road to today: Season 3 closed, Season 4 played (its saves and leaderboard as given), then Season 5's migrations as the runbook runs them
-    await own.query(sqlf('B_s4_namespace.sql')); await own.query(sqlf('A_close_s3.sql')); await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`);
+    await own.query(sqlf('B_s4_namespace.sql')); await own.query(sqlf('A_close_s3.sql')); await own.query(`select public.tops_season_set('S4_ACTIVE', 'test')`);
     await own.query(sqlf('D_players_s4_read_grant.sql')); await own.query(sqlf('E_players_s4_friends_board.sql')); await own.query(sql5('test/01_beside_s4_as_live.sql'));
-    for (const [uid, d] of s4saves) await own.query(`insert into public.tops_saves_s5 (user_id, data, sv) values ($1, $2, $3)`, [uid, d, d.sv || 1]);
-    for (const p of s4players) await own.query(`insert into public.tops_players_s5 (id, token, name, tier, matches, wins, avg, best_avg, best_leg, t180, hf, title, trophies) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+    for (const [uid, d] of s4saves) await own.query(`insert into public.tops_saves_s4 (user_id, data, sv) values ($1, $2, $3)`, [uid, d, d.sv || 1]);
+    for (const p of s4players) await own.query(`insert into public.tops_players_s4 (id, token, name, tier, matches, wins, avg, best_avg, best_leg, t180, hf, title, trophies) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [p.id, p.token, p.name, p.tier, p.matches, p.wins || 0, p.avg || 0, p.best_avg || 0, p.best_leg || null, p.t180 || 0, p.hf || 0, p.title || '', p.trophies == null ? null : p.trophies]);
     if (before) await before(own);
     if (namespace !== false) await own.query(sql5('B_s5_namespace.sql'));
