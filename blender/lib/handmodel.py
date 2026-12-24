@@ -14,7 +14,7 @@ def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 class Hand:
     """chub 0..1 thickens, slim < 0 thins; wid scales the palm's width; wrist = (half thickness, half width) of the forearm end; wx = where the arm axis meets, for a bent rest wrist"""
     def __init__(s, chub=0., wid=1., wrist=(.115, .135), fl=1., arm=(-1, 0, 0)):
-        s.chub, s.wrist, s.arm = chub, wrist, nz(arm); s.fat = 1 + .16 * chub; s.F = []
+        s.chub, s.wrist, s.arm = chub, wrist, nz(arm); s.fat = 1.08 + .16 * chub; s.F = []      # fat: a little chunkier than life, so fingers read at phone size
         for f in FING:
             k = np.array(f['k']) * [1, 1, wid * (1 + .05 * chub)]; a = f['fan'] * D; d0 = np.array([np.cos(a), 0, np.sin(a)]); lat = np.array([-np.sin(a), 0, np.cos(a)]); J, X, Pn = [k], [], []; q = 0      # lat = toward the thumb side
             for i in range(3): q += f['c'][i] * D; d = np.cos(q) * d0 + np.sin(q) * np.array([0, 1, 0]); X.append(d); Pn.append(np.cross(lat, d) * -1); J.append(J[-1] + d * f['l'][i] * fl)
