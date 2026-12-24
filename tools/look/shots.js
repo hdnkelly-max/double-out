@@ -8,6 +8,8 @@ const QS = process.env.QS || '';
 /* "test <file> [args]": run one repo test on the same built page and keep its log with the stills (look branches only get the fast suite in CI, and -wip branches none) */
 if (grp === 'test') { const [, f, ...rest] = process.argv[2].split(' '); const r = require('child_process').spawnSync('node', [path.join(root, 'tests', f), ...(rest.length ? rest : [root])], { encoding: 'utf8', timeout: 25 * 60e3, maxBuffer: 1 << 28, cwd: root }); const t = (r.stdout || '') + (r.stderr || '');
   fs.writeFileSync(path.join(out, `test_${f}.txt`), `rc ${r.status}\n` + t.slice(-60000)); console.log('rc', r.status, t.slice(-3000)); process.exit(0); }
+/* "online <set>": two or more phones on the local fake server (tools/look/online.js) */
+if (grp === 'online') { const L = [], w = console.log; console.log = (...a) => { L.push(a.join(' ')); w(...a); }; require('./online.js')(arg || 'base', out).catch(e => console.log('RIG ' + (e && e.stack))).then(() => { fs.writeFileSync(path.join(out, `log_online_${arg || 'base'}.txt`), L.join('\n')); process.exit(0); }); return; }
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
