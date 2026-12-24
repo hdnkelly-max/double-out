@@ -83,6 +83,17 @@ def upscale(img):
     n = bpy.data.images.new(img.name + '_x2', W, H, alpha=False); n.colorspace_settings.name = 'sRGB'; n.pixels.foreach_set(out.ravel()); n.update(); n.pack(); return n
 
 
+def extras(f):
+    """the rebuilt figures (s4/look/chars) carry their own roughness/eye picture and skin mask; the importer drops the ones no socket uses, so read them from the file"""
+    import json, struct, tempfile
+    d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; J = json.loads(d[20:20 + n]); B = 28 + n; o = {}
+    for i in J.get('images', []):
+        if i.get('name') in ('orm', 'mask') and 'bufferView' in i:
+            v = J['bufferViews'][i['bufferView']]; a = v.get('byteOffset', 0); t = os.path.join(tempfile.mkdtemp(), i['name'] + ('.webp' if 'webp' in i['mimeType'] else '.jpg')); open(t, 'wb').write(d[B + a:B + a + v['byteLength']])
+            im = bpy.data.images.load(t); im.colorspace_settings.name = 'Non-Color'; im.pack(); o[i['name']] = im
+    return o if len(o) == 2 else None
+
+
 def load(key, fresh=True):
     """fresh=False adds the figure to the open scene (sets with several people: import cast; F = cast.load(k, False); cast.pose(F, 'hero'))"""
     if fresh: bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -92,7 +103,7 @@ def load(key, fresh=True):
     for o in list(bpy.data.objects):
         if o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
     F = Fig(); F.key = key; new_ = [o for o in bpy.data.objects if o not in had]; F.arm = [o for o in new_ if o.type == 'ARMATURE'][0]; F.meshes = [o for o in new_ if o.type == 'MESH']
-    F.arm.animation_data_clear()
+    F.arm.animation_data_clear(); F.final = extras(f); print('MODEL', key, 'rebuilt, worn as made' if F.final else 'first export, dressed here', flush=True)
     for pb in F.arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.matrix_basis = Matrix()
     F.B = {b.name.split(':')[-1]: b for b in F.arm.pose.bones}
     bpy.context.view_layer.update()
@@ -169,7 +180,7 @@ def material(F):
             im = src.image; nim = None
             for n in nt.nodes:
                 if n.type == 'NORMAL_MAP' and n.inputs['Color'].links: nim = n.inputs['Color'].links[0].from_node.image
-            if im.name not in cache: cache[im.name] = upscale(im)
+            if im.name not in cache: cache[im.name] = im if F.final else upscale(im)
             build(nt, cache[im.name], nim, key, F); m['cast'] = 1; F.mats.append(m)
 
 
@@ -199,10 +210,13 @@ def build(nt, img, nimg, key, F):
     # masks
     warm = M('MULTIPLY', ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), .56)), .085, .05), 1.)    # hue around .06
     skin = M('MULTIPLY', M('MULTIPLY', warm, ramp(sa, .16, .27)), ramp(va, .20, .36), clamp=True)
-    hem = castshirt.hem(key); shirt = castshirt.mask(nt, col, key, skin)      # one mask for every team: blender/lib/castshirt.py
+    asis = F.final is not None      # the match figure itself: same skin, hair and shirt as on the oche, only the light is the studio's
+    if asis:
+        sm, so = new('SeparateColor'), new('SeparateColor'); K.new(new('TexImage', image=F.final['mask']).outputs[0], sm.inputs[0]); K.new(new('TexImage', image=F.final['orm']).outputs[0], so.inputs[0]); skin = sm.outputs[0]
+    hem = castshirt.hem(key); shirt = castshirt.mask(nt, col, key, skin, 1. if asis else None)      # one mask for every team: blender/lib/castshirt.py
     # colour
     c = col
-    if key in SKIN:   # move the chroma toward the target at the pixel's own brightness, so blown patches and orange film go but wrinkles stay
+    if key in SKIN and not asis:   # move the chroma toward the target at the pixel's own brightness, so blown patches and orange film go but wrinkles stay
         (t, k, gain) = SKIN[key]; T = lin(t); lum = new('RGBToBW'); K.new(col, lum.inputs[0]); Tl = float(T @ np.array([.2126, .7152, .0722])); rel = M('DIVIDE', lum.outputs[0], Tl)
         rel = M('MULTIPLY', M('POWER', rel, .86), gain); sc = new('VectorMath', operation='SCALE'); sc.inputs[0].default_value = tuple(T); put(sc.inputs['Scale'], rel)
         own = new('VectorMath', operation='SCALE'); K.new(col, own.inputs[0]); own.inputs['Scale'].default_value = gain
@@ -211,7 +225,7 @@ def build(nt, img, nimg, key, F):
     zz = lambda f: hem + (nz - hem) * f      # 0 hem .. 1 neck
     band = lambda v, a, b, w=e: M('MULTIPLY', ramp(v, a - w, a + w), ramp(v, b + w, b - w))
     lum2 = new('RGBToBW'); K.new(col, lum2.inputs[0])
-    if key in KIT:      # body colour with the sewn-in shading of the made shirt, a second colour panel, trim lines and the sponsor's name
+    if key in KIT and not asis:      # body colour with the sewn-in shading of the made shirt, a second colour panel, trim lines and the sponsor's name
         b, s2, t3, pat, name = KIT[key]; C3 = [(*lin([int(h[i:i + 2], 16) for i in (1, 3, 5)]), 1) for h in (b, s2, t3)]
         det = M('MINIMUM', M('MAXIMUM', M('POWER', M('DIVIDE', lum2.outputs[0], .17 if key not in ('tgaz', 'ttama', 'tdave') else .05), .35), .62), 1.25)
         sl = ramp(wa, .48, .52); ns = M('SUBTRACT', 1., sl)
@@ -228,24 +242,24 @@ def build(nt, img, nimg, key, F):
         rl = lambda q: .2126 * q[0] + .7152 * q[1] + .0722 * q[2]
         under = dict(diag=C3[1:2], split=C3[:2]).get(pat, C3[:1]); ink = max((C3[2], (.86, .83, .77, 1), (.008, .008, .009, 1)), key=lambda q: min((max(rl(q), rl(z)) + .05) / (min(rl(q), rl(z)) + .05) for z in under) * (1.25 if q is C3[2] else 1)); k = mix(la, k, ink)
         dk = new('VectorMath', operation='SCALE'); K.new(k, dk.inputs[0]); put(dk.inputs['Scale'], det); c = mix(shirt, c, dk.outputs[0])
-    elif key in SHIRT:
+    elif key in SHIRT and not asis:
         t = [x ** 2.2 for x in SHIRT[key]]; tn = mix(1., c, (*t, 1), 'MULTIPLY'); c = mix(shirt, c, tn)
     tonal = None
-    if key in PLAYERS:   # clean shirt: darker side panels with a fine light pipe, in the light of the shirt itself, so a recolour keeps them
+    if key in PLAYERS and not asis:   # clean shirt: darker side panels with a fine light pipe, in the light of the shirt itself, so a recolour keeps them
         v = M('SUBTRACT', ua, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', rz, zz(.62))), .9)); sl = ramp(wa, .48, .52); ns = M('SUBTRACT', 1., sl); pn = M('MULTIPLY', ramp(v, .575, .583), ns); pp = M('MULTIPLY', band(v, .566, .577, .003), ns);
         im3, ar3 = wordmark('TOPS'); w3 = .36 * F.W; h3 = w3 / ar3; cx3, cz3 = -.50 * F.W, zz(.70); mp3 = new('CombineXYZ'); K.new(M('DIVIDE', M('SUBTRACT', X, cx3 - w3 / 2), w3), mp3.inputs[0]); K.new(M('DIVIDE', M('SUBTRACT', rz, cz3 - h3 / 2), h3), mp3.inputs[1]); t3_ = new('TexImage', image=im3, extension='CLIP', interpolation='Cubic'); K.new(mp3.outputs[0], t3_.inputs[0]); tops = M('MULTIPLY', M('MULTIPLY', t3_.outputs['Alpha'], ramp(sx.outputs['Y'], .0, -.01)), ns)
         tonal = M('ADD', M('ADD', M('SUBTRACT', 1., M('MULTIPLY', pn, .42)), M('MULTIPLY', pp, 1.3)), M('MULTIPLY', tops, 9. if key in ('hayden', 'tdavid', 'tlee', 'tgene') else 1.6))
         td = new('VectorMath', operation='SCALE'); K.new(c, td.inputs[0]); K.new(tonal, td.inputs['Scale']); c = mix(shirt, c, td.outputs[0])
     # warmth in cheeks, nose and chin: no one has skin of a single colour
-    ey = EYES.get(key)
+    ey = None if asis else EYES.get(key)
     if ey:
         q = lambda px, py: ((px - 480) / 960 * .42, .80 - (py - 480) / 960 * .42); (x1, z1), (x2, z2) = q(ey[0], ey[1]), q(ey[2], ey[3]); d = x2 - x1; mx, mz = (x1 + x2) / 2, (z1 + z2) / 2; rd = None
         for (ax, az, ra, kk) in ((x1 - .12 * d, mz - .52 * d, .46 * d, .8), (x2 + .12 * d, mz - .52 * d, .46 * d, .8), (mx, mz - .52 * d, .24 * d, 1.)):
             dd = M('SQRT', M('ADD', M('POWER', M('SUBTRACT', X, ax), 2.), M('POWER', M('SUBTRACT', rz, az), 2.))); r_ = M('MULTIPLY', ramp(dd, ra, ra * .15), kk); rd = r_ if rd is None else M('MAXIMUM', rd, r_)
         rd = M('MULTIPLY', M('MULTIPLY', rd, skin), wh); c = mix(rd, c, mix(1., c, (1.04, .80, .76, 1), 'MULTIPLY'))
     mo = new('TexNoise'); mo.inputs['Scale'].default_value = 46; mo.inputs['Detail'].default_value = 5; mo.inputs['Roughness'].default_value = .62; K.new(rest.outputs['Vector'], mo.inputs['Vector']); mf = ramp(mo.outputs[0], .36, .64)
-    c = mix(skin, c, mix(1., c, mix(mf, (1.07, .93, .90, 1), (.95, 1.02, 1.03, 1)), 'MULTIPLY'))
-    if key in HAIR: c = mix(M('MULTIPLY', M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True)), ramp(rz, F.eyez + .01, F.eyez + .03)), c, mix(1., c, (HAIR[key],) * 3 + (1,), 'MULTIPLY'))
+    if not asis: c = mix(skin, c, mix(1., c, mix(mf, (1.07, .93, .90, 1), (.95, 1.02, 1.03, 1)), 'MULTIPLY'))
+    if key in HAIR and not asis: c = mix(M('MULTIPLY', M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True)), ramp(rz, F.eyez + .01, F.eyez + .03)), c, mix(1., c, (HAIR[key],) * 3 + (1,), 'MULTIPLY'))
     # neutral shirt pass: switched on by the value node 'GREY'
     gv = new('Value'); gv.name = 'GREY'; gv.outputs[0].default_value = 0.
     gcol = (.40, .40, .40, 1)
@@ -259,13 +273,14 @@ def build(nt, img, nimg, key, F):
             s = ramp(d.outputs['Value'], rad, rad * soft)
             if nm[0] == 'E': eyem = s if eyem is None else M('MAXIMUM', eyem, s)
             else: em = s if em is None else M('MAXIMUM', em, s)
-    notskin = ramp(sa, .52, .30); eyeball = M('MULTIPLY', eyem, notskin)
-    c = mix(eyeball, c, mix(1., c, (1.18, 1.18, 1.20, 1), 'MULTIPLY'))
+    notskin = ramp(sa, .52, .30); eyeball = so.outputs[2] if asis else M('MULTIPLY', eyem, notskin)
+    if not asis: c = mix(eyeball, c, mix(1., c, (1.18, 1.18, 1.20, 1), 'MULTIPLY'))
     # surface
     p = new('BsdfPrincipled'); K.new(c, p.inputs['Base Color'])
     hair = M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True), clamp=True)
     beard = M('MULTIPLY', hair, ramp(rz, F.eyez - .012, F.eyez - .03))      # facial hair: softer relief, less gloss
     rough = M('ADD', M('MULTIPLY', skin, .50), M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), .74)); rough = M('SUBTRACT', rough, M('MULTIPLY', hair, .22)); rough = M('SUBTRACT', rough, M('MULTIPLY', eyeball, .35), clamp=True)
+    if asis: rough = so.outputs[1]
     RGH = p.inputs['Roughness']; put(p.inputs['Specular IOR Level'], M('SUBTRACT', M('ADD', M('MULTIPLY', skin, .10), .34), M('MULTIPLY', beard, .16)))
     p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
     cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
@@ -274,13 +289,13 @@ def build(nt, img, nimg, key, F):
     # relief: the baked normal map, then a pique knit on the shirt and pores on skin
     nrm = None
     if nimg:
-        ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); put(nm.inputs['Strength'], M('SUBTRACT', 1.12, M('MULTIPLY', beard, .55))); K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
+        ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); put(nm.inputs['Strength'], 1. if asis else M('SUBTRACT', 1.12, M('MULTIPLY', beard, .55))); K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
     def wave(ax, f): s = sx.outputs[ax]; return M('SINE', M('MULTIPLY', s, f))
     knit = M('MULTIPLY', M('ADD', wave('X', 1500.), wave('Y', 1500.)), wave('Z', 1500.)); h1 = M('MULTIPLY', M('MULTIPLY', knit, shirt), .5)
     no = new('TexNoise'); no.inputs['Scale'].default_value = 420; no.inputs['Detail'].default_value = 3; K.new(rest.outputs['Vector'], no.inputs['Vector'])
     vo = new('TexVoronoi'); vo.inputs['Scale'].default_value = 620; K.new(rest.outputs['Vector'], vo.inputs['Vector']); pore = ramp(vo.outputs['Distance'], .34, .06)      # pores: small pits, about 2.5 mm apart on a 1.78 m figure
     h2 = M('MULTIPLY', M('SUBTRACT', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), 1.8), M('MULTIPLY', pore, .85)), M('MULTIPLY', skin, wh)); rough = M('ADD', rough, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), skin), .30), clamp=True)
-    put(RGH, rough); bp = new('Bump'); bp.inputs['Strength'].default_value = .30; bp.inputs['Distance'].default_value = .0016; put(bp.inputs['Height'], M('ADD', h1, h2))
+    put(RGH, so.outputs[1] if asis else rough); bp = new('Bump'); bp.inputs['Strength'].default_value = 0. if asis else .30; bp.inputs['Distance'].default_value = .0016; put(bp.inputs['Height'], M('ADD', h1, h2))
     if nrm is not None: K.new(nrm, bp.inputs['Normal'])
     K.new(bp.outputs[0], p.inputs['Normal'])
     # catchlight, on the dark of the eye only
