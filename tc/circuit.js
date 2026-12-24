@@ -23,6 +23,8 @@
   // ---------------------------------------------------------------------------------------------
   // The seven levels. avg = the static field average (today's TIERS). legs = best-of. need = threshold to move up.
   // Each event: id, n (name), where, kind ('ko' | 'groupko' | 'league'), size (draw), entry, travel, purse, pts, every (weeks)
+  /* S5: turning up on a real tour pays about what it cost you to get there. Before, a first-round exit in Christchurch cost $415 and a player in a bad patch lived on recovery entries */
+  const SHOWUP = { L64: .008, L32: .016, L16: .024 };
   const LEVELS = [
     { id: 'pub', n: 'Pub', s: 'Thursday nights at the Kauri Arms', avg: 52, legs: 3, need: 75, minEv: 1, /* pace package (Hayden 15:10): 150 -> 75 */
       up: 'Reach 75 Kauri points, or win the Kauri Cup',
@@ -53,30 +55,30 @@
     { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. The top 10 on the Order of Merit go to the Trans-Tasman', avg: 85, legs: 5, need: 400, minEv: 2, oom: true,
       up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. A semi-final there takes you to the Palace. Or try Q-School once a year for a Tour Card',
       events: [
-        { id: 'dpnz_wlg', n: 'DPNZ Tour · Wellington', where: 'Wellington', kind: 'ko', size: 32, entry: 60, travel: 380, purse: 16000, pts: 400, every: 3, field: 1, at: 0, one: true },
-        { id: 'dpnz_ham', n: 'DPNZ Tour · Hamilton', where: 'Hamilton', kind: 'ko', size: 32, entry: 60, travel: 150, purse: 12000, pts: 400, every: 3, at: 1, one: true },
-        { id: 'dpnz_akl', n: 'DPNZ Tour · Auckland', where: 'Auckland', kind: 'ko', size: 32, entry: 60, travel: 120, purse: 18000, pts: 400, every: 3, field: 3, at: 2, one: true },
-        { id: 'dpnz_rot', n: 'DPNZ Tour · Rotorua', where: 'Rotorua', kind: 'ko', size: 32, entry: 60, travel: 220, purse: 12000, pts: 400, every: 3, at: 0, one: true, field: -1 },
-        { id: 'dpnz_chc', n: 'DPNZ Tour · Christchurch', where: 'Christchurch', kind: 'ko', size: 32, entry: 60, travel: 420, purse: 14000, pts: 400, every: 3, at: 1, one: true, field: -3 },
-        { id: 'dpnz_dun', n: 'DPNZ Tour · Dunedin', where: 'Dunedin', kind: 'ko', size: 32, entry: 60, travel: 450, purse: 14000, pts: 400, every: 3, at: 2, one: true, field: -4 }
+        { id: 'dpnz_wlg', n: 'DPNZ Tour · Wellington', where: 'Wellington', kind: 'ko', size: 32, entry: 60, travel: 380, purse: 16000, split: SHOWUP, pts: 400, every: 3, field: 1, at: 0, one: true },
+        { id: 'dpnz_ham', n: 'DPNZ Tour · Hamilton', where: 'Hamilton', kind: 'ko', size: 32, entry: 60, travel: 150, purse: 12000, split: SHOWUP, pts: 400, every: 3, at: 1, one: true },
+        { id: 'dpnz_akl', n: 'DPNZ Tour · Auckland', where: 'Auckland', kind: 'ko', size: 32, entry: 60, travel: 120, purse: 18000, split: SHOWUP, pts: 400, every: 3, field: 3, at: 2, one: true },
+        { id: 'dpnz_rot', n: 'DPNZ Tour · Rotorua', where: 'Rotorua', kind: 'ko', size: 32, entry: 60, travel: 220, purse: 12000, split: SHOWUP, pts: 400, every: 3, at: 0, one: true, field: -1 },
+        { id: 'dpnz_chc', n: 'DPNZ Tour · Christchurch', where: 'Christchurch', kind: 'ko', size: 32, entry: 60, travel: 420, purse: 14000, split: SHOWUP, pts: 400, every: 3, at: 1, one: true, field: -3 },
+        { id: 'dpnz_dun', n: 'DPNZ Tour · Dunedin', where: 'Dunedin', kind: 'ko', size: 32, entry: 60, travel: 450, purse: 14000, split: SHOWUP, pts: 400, every: 3, at: 2, one: true, field: -4 }
       ] },
     { id: 'tt', n: 'Trans-Tasman', s: 'One Brisbane weekend: top 8 NZ v top 8 AUS', avg: 88, legs: 7, need: 0, minEv: 1,
       up: 'Win a match in Brisbane for a Tour Card. Win the whole thing and go straight to the Palace. Lose the first one and there is a paid shot at Q-School',
       events: [
-        { id: 'tt_bne', n: 'Trans-Tasman Championship', where: 'Brisbane', kind: 'ko', size: 16, entry: 150, travel: 700, purse: 40000, pts: 0, every: 1, field: -3 }
+        { id: 'tt_bne', n: 'Trans-Tasman Championship', where: 'Brisbane', kind: 'ko', size: 16, entry: 150, travel: 700, purse: 40000, split: { L16: .022 }, pts: 0, every: 1, field: -3 }
       ] },
     { id: 'card', n: 'Tour Card', s: 'The Pro Tour floor, from a cold flat in Wigan: 64 players, 32 boards, no crowd', avg: 95, legs: 7, need: 0, minEv: 3, oom: true,
       up: 'Play three events and win $5,000 on the Pro Tour: that is top 32 money, and the top 32 go to the Palace. Or win one outright',
       events: [
         { id: 'qschool', n: 'Q-School', where: 'Leicester', kind: 'ko', size: 128, entry: 1100, travel: 2600, purse: 0, pts: 0, every: 52, card: true, field: -6, s4at: 26 }, /* S4: mid-year (week 26 of each year), Producer 29 Nov */ /* S4 (c): a Q-School field sits below the Tour Card pros' (first round ~83, final ~95) */ // CAR-CARD: once a year, not once a career (no card + Q-School used was a dead end)
-        { id: 'pc_wigan', n: 'Players Championship · Wigan', where: 'Wigan', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 80000, pts: 0, every: 2, needCard: true, jump: true, field: -4, at: 0, one: true },
-        { id: 'pc_mk', n: 'Players Championship · Milton Keynes', where: 'Milton Keynes', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 80000, pts: 0, every: 2, needCard: true, jump: true, field: -4, at: 1, one: true },
-        { id: 'pc_hild', n: 'Players Championship · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 64, entry: 120, travel: 900, purse: 80000, pts: 0, every: 4, needCard: true, jump: true, field: -5 }
+        { id: 'pc_wigan', n: 'Players Championship · Wigan', where: 'Wigan', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 80000, split: SHOWUP, pts: 0, every: 2, needCard: true, jump: true, field: -4, at: 0, one: true },
+        { id: 'pc_mk', n: 'Players Championship · Milton Keynes', where: 'Milton Keynes', kind: 'ko', size: 64, entry: 120, travel: 450, purse: 80000, split: SHOWUP, pts: 0, every: 2, needCard: true, jump: true, field: -4, at: 1, one: true },
+        { id: 'pc_hild', n: 'Players Championship · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 64, entry: 120, travel: 900, purse: 80000, split: SHOWUP, pts: 0, every: 4, needCard: true, jump: true, field: -5 }
       ] },
-    { id: 'palace', n: 'The Palace', s: 'The World Championship: seven rounds, lose once and it’s over', avg: 101, legs: 9, need: 0, minEv: 1,
+    { id: 'palace', n: 'The Palace', s: 'The World Championship. The seeds come in at the last 32: five matches, lose once and it’s over', avg: 101, legs: 9, need: 0, minEv: 1,
       up: 'Win it and you are World Champion, with a year to defend it. Reach the last 16 and you keep your place. Go out before that and it is back to the Pro Tour floor',
       events: [
-        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 300000, pts: 0, every: 52, format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
+        { id: 'worlds', n: 'World Championship', where: 'The Palace · London', kind: 'ko', size: 128, entry: 0, travel: 3000, purse: 900000, pts: 0, every: 52, field: -5, seeds: ['L32', 'L16'], format: { kind: 'x01', sets: 3, legs: 3 } },   /* S4: first to 3 sets, each first to 3 legs */
         /* S4 (?s4=1), Producer 29 Nov: the Palace is a season of its own and the Worlds is the finale (Q&D pacesim 4.35: a strong player reached the
            Palace ~week 17 and waited ~35 weeks). Week numbers are weeks of the year (the Worlds closes it at 52). Fields fixed by event and round. */
         { id: 'pl_night', n: 'Premier League night', where: 'On tour · UK and Europe', kind: 'ko', size: 8, entry: 0, travel: 400, purse: 60000, split: { QF: .006 }, pts: 0, every: 2, span: [6, 21], field: 1, s4: true, format: { kind: 'x01', legs: 6 } },
@@ -84,12 +86,12 @@
            sets c.pl.top4 for you). Semis and a final, first to 10. Not on the calendar for anyone outside the top four. */
         { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
         { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
-        { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
-        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 4, field: -5, tier: 5, s4: true },
+        { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 8, at: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
+        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 10, at: 4, field: -5, tier: 5, s4: true },
         { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } },
         /* S5: two more nights that fill the gap between the World Cup and the Grand Slam. The Invitational is only for people who have won the Worlds (needChamp) */
         { id: 'matchplay', n: 'World Matchplay', where: 'Winter Gardens · Blackpool', kind: 'ko', size: 32, entry: 0, travel: 900, purse: 180000, pts: 0, every: 52, s4at: 30, field: 0, s4: true, format: { kind: 'x01', legs: 6 } },
-        { id: 'champ_inv', n: 'Champions Invitational', where: 'Circus Tavern · Purfleet', kind: 'ko', size: 8, entry: 0, travel: 0, purse: 250000, pts: 0, every: 52, s4at: 36, field: 4, s4: true, needChamp: true, format: { kind: 'x01', legs: 7 } }
+        { id: 'champ_inv', n: 'Champions Invitational', where: 'Circus Tavern · Purfleet', kind: 'ko', size: 8, entry: 0, travel: 0, purse: 160000, pts: 0, every: 52, s4at: 36, field: 4, s4: true, needChamp: true, format: { kind: 'x01', legs: 7 } }
       ] }
   ];
   // events marked off (S4 Killer / Cricket nights, Hayden 30 Nov) leave every level's list, so no cost, budget, reserve or calendar reads them;
@@ -207,14 +209,18 @@
     const pay = costFor(c, e), funded = fundedTrip(c, e);
     if (c.bank < pay) return { ok: false, why: 'Not enough in the tour budget' };
     c.bank -= pay; c.booked = id; if (funded) c.wfundUsed = c.wfund; if (e.id === 'qschool' && c.qsOffer && pay === 0) { c.qsUsed = (c.qsUsed || 0) + 1; c.qsOffer = false; delete c.qsOpen; } // the package pays this edition's trip once, straight to the travel, never into the bank
-    const rounds = e.kind === 'groupko' ? ['G'].concat(roundsFor(e.size / 2)) : roundsFor(e.size);
+    let rounds = e.kind === 'groupko' ? ['G'].concat(roundsFor(e.size / 2)) : roundsFor(e.size); if (S4 && e.seeds) rounds = rounds.slice(rounds.indexOf(seedRound(c, e)));
     c.live = { id, round: 0, rounds, lost: false, results: [], paid: pay }; if (funded) c.live.funded = 1; if (retOn() && c.ret && c.ret.id) c.live.ret = String(c.ret.id); /* the sponsor you had when you booked is the one that pays */
     return { ok: true, live: c.live };
   }
+  /* S5 THE SEEDS. You get to the Palace as a top-32 player, and the top 32 do not play the first two rounds of the Worlds. Seven coin flips against the best in the world is 1 title in 128 tries: nobody
+     would ever have seen the end of this game. Win anything at the Palace since the last Worlds and you are a top-16 seed: you come in one round later. */
+  const topSeed = c => { const H = c.history || []; for (let i = H.length - 1; i >= 0; i--) { if (H[i].id === 'worlds') return H[i].fin === 'W'; if (H[i].level === 6 && H[i].fin === 'W') return true; } return false; };
+  const seedRound = (c, e) => e && e.seeds ? e.seeds[topSeed(c) ? 1 : 0] : null;
   // the next opponent for the live event: static by level and round
   function nextOpp(c) {
     const lv = c.live; if (!lv) return null; const e = eventOf(lv.id);
-    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round, lv.rounds.length, (e.field || 0) + champField(c, e)), legs: LEVELS[e.level].legs, tier: S4 && e.tier != null ? e.tier : c.level };   // tier: the band and window the match plays at (your level; S4 Pro Tour floor events at the Pro Tour's)
+    return { round: lv.rounds[lv.round], avg: oppAvg(e.level, lv.round + (S4 && e.seeds ? 5 - lv.rounds.length : 0), S4 && e.seeds ? 5 : lv.rounds.length, (e.field || 0) + champField(c, e)), legs: LEVELS[e.level].legs, tier: S4 && e.tier != null ? e.tier : c.level };   // tier: the band and window the match plays at (your level; S4 Pro Tour floor events at the Pro Tour's)
   }
   // report a match result for the live event. A group stage needs 2 wins from 3.
   function result(c, won) {
@@ -456,6 +462,6 @@
     return { ok: true, id: e.id, cost: e.cost, debt: c.debt, live: c.live };
   }
 
-  const API = { RET_WEEK, RET_IDLE_PAYS, RET_NEEDS_WIN, retAmount, setRetCap, setRet, retOn, retainer, FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, playedWindow, recommend, BIGNIGHT, champs, champOf, reigning, champField, CARD_CUT, STAY, GRANT, GRANT_CARD, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
+  const API = { RET_WEEK, RET_IDLE_PAYS, RET_NEEDS_WIN, retAmount, setRetCap, setRet, retOn, retainer, FIN, FIN_NAME, LEVELS, BEST_N, DPNZ_RIVALS, TT_CUT, roundsFor, oppAvg, eventOf, cost, prizeFor, firstExitFloor, FLOOR_EVENTS, FLOOR_BONUS, pointsFor, newCareer, calendar, book, nextOpp, result, finish, dpnzTable, dpnzRank, broke, advance, REST_SCAN, DPNZ_CARRY, DPNZ_CARRY_CAP, DPNZ_ROUTE, DPNZ_ROUTE_EV, FIELD_CEN, FIELD_CEN_S4, setS4, isS4: () => S4, onWeek, playedWindow, recommend, BIGNIGHT, champs, champOf, reigning, champField, CARD_CUT, topSeed, seedRound, STAY, GRANT, GRANT_CARD, cardWon, cardBar, costFor, fundedTrip, edition, nextEventWeek, restNeeded, restPlan, restWeek, recoveryOffer, recoveryEntry, qsNext, skipPlan, skipTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TOPS_CIRCUIT = API;
 })(this);

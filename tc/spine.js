@@ -30,7 +30,7 @@
     { room: 'The first real stage', rules: 'Best of 5. An Order of Merit, eight events, and a table that remembers.', stake: 'Top ten go to Brisbane', win: 'Fly south for a softer draw. Stay in Auckland for the money.' },
     { room: 'Brisbane, one weekend', rules: 'Best of 7. Eight Kiwis, eight Aussies. You only play Australians until the semi-finals.', stake: 'One win is a Tour Card', win: 'Win the lot and go straight to the Palace.' },
     { room: 'Thirty-two boards and no crowd', rules: 'Best of 7. Nobody claps. Prize money is the only ranking.', stake: 'The top 32 go to the Palace', win: 'Win one event and you are in.' },
-    { room: 'Alexandra Palace', rules: 'Sets. Three sets to win, three legs to a set, seven rounds, lose once and it is over.', stake: 'The World Championship', win: 'There is nowhere to go after this. So they come to you.' }];
+    { room: 'Alexandra Palace', rules: 'Sets. Three sets to win, three legs to a set. Seeds come in at the last 32, and one loss ends it.', stake: 'The World Championship', win: 'Win any event here first and you are a top seed: you start in the last 16.' }];
   function road(k) { const E = C(), R = (k.road || []); return E.LEVELS.map((L, i) => { const got = i === 0 ? { wk: 1 } : R.find(x => x.to === i); return Object.assign({ i, id: L.id, n: L.n, state: i === (k.level | 0) ? 'here' : got || i < (k.level | 0) ? 'done' : 'ahead', wk: got ? got.wk : null, why: got && got.why || null }, ROOMS[i]); }); }
 
   /* ---------- what the career opens ----------  how: said on the lock, before you have it */
@@ -165,7 +165,7 @@
     add({ kind: 'numbers', k: 'The numbers', t: `${won} won, ${Math.max(0, played - won)} lost`, rows: [['Titles', tt.length], ['Best leg', s.bl ? s.bl + ' darts' : null], ['Biggest finish', s.hc || null], ['180s', Math.max(s.t180, cc.t180 | 0) || null], ['Best night', s.best ? s.best.ma.toFixed(1) : null], ['Longest run', s.run > 1 ? s.run + ' wins' : null]].filter(r => r[1] != null) });
     add({ kind: 'money', k: 'The money', t: '$' + Math.round(prize).toLocaleString('en-NZ'), x: `$${Math.round(cost).toLocaleString('en-NZ')} of it went on entries, petrol, ferries and flights.` });
     add({ kind: 'cast', k: 'With thanks to', t: plural(beat.length, 'person', 'people') + ' you had to beat', rows: beat.slice(0, 24).map((n, i) => ({ n, r: ROLE[(hash(n) + i) % ROLE.length] })) });
-    if (last) add({ kind: 'final', k: 'Alexandra Palace', t: 'World Champion', x: fl ? `${fl.opp}, in the final, ${(fl.sets || fl.lg).join(' to ')}.` : 'Seven rounds. Nobody left.', opp: fl ? fl.opp : null, n: out.n });
+    if (last) add({ kind: 'final', k: 'Alexandra Palace', t: 'World Champion', x: fl ? `${fl.opp}, in the final, ${(fl.sets || fl.lg).join(' to ')}.` : 'Nobody left.', opp: fl ? fl.opp : null, n: out.n });
     add({ kind: 'next', k: 'What now', t: 'Champion’s Year', x: 'They all lift their game for you now. There is an invitational only champions get asked to, four other majors, and in 52 weeks somebody comes to take this off you.' });
     return out;
   }
