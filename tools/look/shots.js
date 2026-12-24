@@ -43,6 +43,7 @@ if (grp === 'feel') { srv.close(); const w = (process.argv[2] || '').replace(/^f
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
   }
+  if (grp === 'rest') await require('./rest.js')({ arg, args: (process.argv[2] || '').split(' ').slice(1), open, boot, shot, safe, log, out, url, root });
   /* "hud <WxH> <tier>", "firstmatch <WxH>": the match graphics in every state (tools/look/hud.js) */
   /* figthrow (was a second 'cast'): chosen opponents (and the player) driven frame by frame through the throw on a virtual clock, then held: the real game frame, any phase, repeatable. "figthrow <tier> [name,name]" */
   if (grp === 'figthrow') {

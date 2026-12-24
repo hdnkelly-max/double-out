@@ -1,0 +1,21 @@
+/* TOPS LOOK · 76 the changing room */
+html.look:not(#_) .lkw{position:fixed;inset:0;z-index:92;display:flex;flex-direction:column;background:var(--lk-canvas);color:var(--lk-text);font-family:var(--lk-body);animation:lkFade var(--lk-t1) both}
+html.look:not(#_) .lkw .mr{position:relative;flex:0 0 min(58dvh,520px);overflow:hidden;background:#14110e 50% 38%/cover no-repeat}
+html.look:not(#_) .lkw .mr::after{content:"";position:absolute;inset:78% 0 0;z-index:3;background:linear-gradient(180deg,rgba(11,12,14,0),var(--lk-canvas))}
+html.look:not(#_) .lkw .gl{position:absolute;left:50%;top:0;height:100%;aspect-ratio:3/4;transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent 15%,#000 18%,#000 82%,transparent 85%);mask:linear-gradient(90deg,transparent 15%,#000 18%,#000 82%,transparent 85%)}
+html.look:not(#_) .lkw .fig{position:absolute;left:50%;bottom:-54%;height:150%;aspect-ratio:2/3;transform:translateX(-50%) scaleX(-1);filter:brightness(.94) contrast(.97)}
+html.look:not(#_) .lkw .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}html.look:not(#_) .lkw .fig img.on{animation:lkFade var(--lk-t2) both;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+html.look:not(#_) .lkw .x{position:absolute;z-index:5;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--lk-r);background:rgba(11,12,14,.55);color:#fff}
+html.look:not(#_) .lkw .pn{position:relative;z-index:4;flex:1;min-height:0;display:flex;flex-direction:column;margin-top:-18px}
+html.look:not(#_) .lkw .lk-seg{flex:none;padding:0 16px}
+html.look:not(#_) .lkw .bd{flex:1;min-height:0;overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+html.look:not(#_) .lkw section+section{margin-top:18px}html.look:not(#_) .lkw h3{margin:0 0 10px;font:600 14px/1 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .lkw .rl{display:flex;gap:12px;margin:0 -16px;padding:4px 16px;overflow-x:auto;scrollbar-width:none}
+html.look:not(#_) .lkw .rl button{flex:0 0 92px;padding:0;border:0;background:none;color:var(--lk-muted);text-align:left}html.look:not(#_) .lkw .rl i{display:grid;place-items:center;width:92px;height:84px;border-radius:var(--lk-r);background:var(--lk-surface) 50%/86% auto no-repeat;transition:box-shadow var(--lk-t1)}
+html.look:not(#_) .lkw .rl i.no::before{content:"";width:28px;height:2px;border-radius:1px;background:#565a62;transform:rotate(-45deg)}html.look:not(#_) .lkw .rl i.fl svg{width:56px;height:56px;transform:rotate(24deg)}html.look:not(#_) .lkw .rl i.fl path{fill:var(--c)}html.look:not(#_) .lkw .rl i.fl .d{filter:brightness(.62)}
+html.look:not(#_) .lkw .rl b{display:block;margin-top:8px;font:600 14px/1.2 var(--lk-body)}html.look:not(#_) .lkw .rl [aria-pressed="true"]{color:var(--lk-text)}html.look:not(#_) .lkw .rl [aria-pressed="true"] i{box-shadow:inset 0 0 0 2px var(--lk-text);background-color:var(--lk-raised)}
+html.look:not(#_) .lkw .wd{display:flex;flex-direction:column}html.look:not(#_) .lkw .wd button{display:flex;align-items:center;min-height:48px;padding:0;border:0;border-top:1px solid var(--lk-line);background:none;color:var(--lk-muted);text-align:left}html.look:not(#_) .lkw .wd b{font:400 24px/1 var(--lk-disp);letter-spacing:.01em}html.look:not(#_) .lkw .wd [aria-pressed="true"]{color:var(--lk-text)}html.look:not(#_) .lkw .wd [aria-pressed="true"]::after{content:"";margin-left:auto;width:8px;height:14px;border:solid var(--lk-text);border-width:0 2.500px 2.500px 0;transform:rotate(42deg) translate(-3px,-2px)}
+html.look:not(#_) .lkw .none b{font:400 32px/1 var(--lk-disp)}html.look:not(#_) .lkw .lkl-p{margin:18px 0 0;font:500 14px/1.5 var(--lk-body);color:var(--lk-muted)}
+@media (max-height:760px){html.look:not(#_) .lkw .mr{flex-basis:50dvh}}
+@media (min-width:900px){html.look:not(#_) .lkw{flex-direction:row}html.look:not(#_) .lkw .mr{flex:1 1 0}html.look:not(#_) .lkw .pn{flex:0 0 440px;margin:0;padding-top:64px}html.look:not(#_) .lkw .mr::after{display:none}}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) :is(.lkw,.lkw .fig img.on){animation:none}}
