@@ -64,7 +64,7 @@ void main(){
   const FS = `
 precision highp float;
 centroid varying vec2 vUv; centroid varying vec3 vN; varying vec3 vP, vB, vBn; varying vec4 vSK, vST; varying vec3 vHd; varying float vBr;
-uniform sampler2D uMap, uNrm, uRgh, uEnv, uShK, uShT, uBg; uniform vec3 uCol; uniform float uKind, uHasRM, uNS;
+uniform sampler2D uMap, uNrm, uRgh, uEnv, uShK, uShT, uBg, uMask; uniform vec3 uCol; uniform float uKind, uHasRM, uNS, uHasMK;
 uniform vec3 uSH[9]; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uFilD, uFilC, uRm2D, uRm2C; uniform float uEnvG, uExp, uShOn, uWrap, uAl; uniform vec4 uHaze, uBgA, uBgR; uniform vec4 uEyeA, uEyeB; uniform vec3 uEyeX;
 #define PI 3.14159265
 float sat(float x){return clamp(x,0.,1.);} vec3 sat3(vec3 x){return clamp(x,0.,1.);}
@@ -88,6 +88,8 @@ void main(){
   float dyed=step(tx.a,.992), warm=step(s.b,s.g+.03)*step(s.g,s.r+.01);
   float skin=smoothstep(.20,.34,ch)*warm*smoothstep(.10,.24,mx)*(1.-dyed);
   if(uKind>.5) skin=smoothstep(.12,.26,ch)*warm*smoothstep(.50,.68,mx);   /* the player: pale skin against brown hair, and his three materials do not follow the parts (half the quiff is in the skin one) */
+  /* look-chars: a rebuilt figure brings its own skin mask, thinness, shade and finish, so orange and brick shirts are never taken for skin */
+  vec3 mk=uHasMK>.5?texture2D(uMask,vUv).rgb:vec3(0.); if(uHasMK>.5) skin=smoothstep(.25,.70,mk.r);
   skin*=mix(smoothstep(.60,.74,mx),1.,smoothstep(.12,.45,vBr));   /* a burgundy shirt has skin's colours: below the neck only a bright, real skin tone counts */
   float hair=(1.-skin)*smoothstep(.35,.75,vHd.x)*(1.-dyed), cloth=sat(1.-skin-hair);
   vec3 alb=toLin(s)*uCol; float aL=lum(alb);
@@ -103,11 +105,13 @@ void main(){
   float rm=uHasRM>.5?texture2D(uRgh,vUv).g:.72;
   float rough=mix(mix(.86,.43,hair),clamp(mix(.47,mix(.40,.52,rm),uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
   if(uHasRM>.5) rough=mix(rough,.16,smoothstep(.34,.16,rm)*vHd.x);     /* wet eyes and lips are in the roughness picture */
+  if(uHasMK*uHasRM>.5) rough=clamp(rm+(mot-.5)*.08+(fine-.5)*.06*skin,.07,.95);
   float nv=max(dot(N,V),.06), fr=pow(1.-nv,5.);
   /* the figure's own shadow, and the soft occlusion from above */
   float a=ign(gl_FragCoord.xy)*.35, sh=1., ao=1., thin=0.;
   if(uShOn>.5){ sh=pcf(uShK,vSK.xyz,.0105,.005,a); thin=exp(-max(vSK.z-dep(uShK,vSK.xy),0.)*5./.011); ao=pct(uShT,vST.xyz,.062,a+1.7); }
   float cav=vHd.z*(1.-hair*.5), aoA=mix(mix(.22,.34,skin),1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); float hg=lum(alb); alb=mix(alb,max(mix(vec3(hg),alb,1.35),vec3(0.))*mix(.90,1.34,st)*mix(.90,1.22,sat(.55+.6*N.y-cav)),hair*.85);}
+  if(uHasMK>.5){ thin*=smoothstep(.05,.45,mk.b); aoA*=mix(.72,1.,texture2D(uRgh,vUv).r); }
   vec3 aoC=pow(vec3(aoA),mix(vec3(1.),vec3(.78,1.05,1.14),skin));
   vec3 L=uKeyD; float nl=dot(N,L), ng=dot(Ng,L);
   /* skin: light wraps past the terminator, most in red; the shadow edge warms the same way */
@@ -177,8 +181,8 @@ void main(){
       for (let w = 0; w < m; w++) c[w] /= t[w] || 1; const cv = Float32Array.from(c); for (let r = 0; r < 3; r++) { c2.set(cv); t.fill(1); for (let e = 0; e < E.length; e += 2) { const u = E[e], v = E[e + 1]; c2[u] += cv[v]; t[u]++; c2[v] += cv[u]; t[v]++; } for (let w = 0; w < m; w++) cv[w] = c2[w] / t[w]; if (r === 0) c.set(cv); }
       for (let i = 0; i < n; i++) { const w = W[i]; a[i * 3 + 1] = Math.max(0, Math.min(1, Math.abs(cv[w]) / 45)); a[i * 3 + 2] = Math.max(0, Math.min(1, (-c[w] - 14) / 70)); } } catch (e) { err('curv', e); }
     g.setAttribute('aHd', new T.BufferAttribute(a, 3)); g.setAttribute('aBr', new T.BufferAttribute(br || new Float32Array(n).fill(1), 1));   /* bare: 1 where skin may show (head, neck, forearms, hands), 0 under the shirt and trousers */ }
-  function mat(m, o, ck, H) { const k = /^hayden_skin/.test(m.name) ? 1 : /^hayden_hair/.test(m.name) ? 2 : /^hayden_cloth/.test(m.name) ? 3 : 0, rm = RMAPS.get(m.map), E = EYES[ck];
-    const u = Object.assign({}, U, { uMap: { value: m.map }, uNrm: { value: m.normalMap || flatN }, uRgh: { value: rm || mid }, uHasRM: { value: rm ? 1 : 0 }, uCol: { value: v3(m.color.r, m.color.g, m.color.b) }, uKind: { value: k }, uNS: { value: m.normalMap ? 1.1 : 0 }, uBS: { value: 1.78 / H },
+  function mat(m, o, ck, H) { const k = /^hayden_skin/.test(m.name) ? 1 : /^hayden_hair/.test(m.name) ? 2 : /^hayden_cloth/.test(m.name) ? 3 : 0, rm = RMAPS.get(m.map), E = EYES[ck], LC = window.TOPS_LC && TOPS_LC.maps[ck], MK = LC && LC.color === m.map && LC.mask || null;
+    const u = Object.assign({}, U, { uMap: { value: m.map }, uNrm: { value: m.normalMap || flatN }, uRgh: { value: rm || mid }, uHasRM: { value: rm ? 1 : 0 }, uMask: { value: MK || mid }, uHasMK: { value: MK ? 1 : 0 }, uCol: { value: v3(m.color.r, m.color.g, m.color.b) }, uKind: { value: k }, uNS: { value: m.normalMap ? 1.1 : 0 }, uBS: { value: 1.78 / H },
       uEyeA: { value: new T.Vector4(0, 0, 0, 0) }, uEyeB: { value: new T.Vector4(0, 0, 0, 0) }, uEyeX: { value: v3(0, 0, 1) } });
     if (E && k < 2 && Math.abs(H - E.h) < .003) { const q = 1.78 / H; u.uEyeA.value.set(E.a[0] * q, E.a[1] * q, E.a[2] * q, E.r * q); u.uEyeB.value.set(E.b[0] * q, E.b[1] * q, E.b[2] * q, E.r * q); u.uEyeX.value.fromArray(E.x); }
     const s = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u, skinning: true, side: m.side, fog: false, toneMapped: false }); s.name = 'lk ' + (m.name || 'figure'); s.map = m.map; s.color = m.color.clone(); s.userData.lk = 1; return s; }
