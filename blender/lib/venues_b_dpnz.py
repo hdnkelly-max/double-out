@@ -46,14 +46,14 @@ def build(fig=False, near=2600):
     MB().quad([(-17, -18, 0), (17, -18, 0), (17, 17, 0), (-17, 17, 0)], mat('conc', conc)).obj('floor')
     def vinyl(g, p):
         w = g.world(); a = g.noise(w, 1.1, 6, .7); s = g.noise(g.scale(w, (3.2, 1.6, 1)), 2.6, 6, .72, 1.5); sc_ = g.rng(s, .55, .78, 0, 1); foot = g.rng(g.noise(w, 7, 3), .6, .75, 0, 1)
-        return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .35), (.010, .010, .012), (.06, .06, .064)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .15, .30), g.m('ADD', g.m('MULTIPLY', sc_, .16), g.m('MULTIPLY', foot, .06))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
+        return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .2), (.009, .009, .0105), (.03, .03, .033)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .15, .30), g.m('ADD', g.m('MULTIPLY', sc_, .09), g.m('MULTIPLY', foot, .05))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
     vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (3.0, 20, .024), vy, bev=.004); e = emit('edge', RED, 5, 'a')
     for s in (-1, 1): f.box((s * 1.53, -2, .03), (.05, 20, .06), al, bev=.008); f.box((s * 1.498, -2, .034), (.012, 19.9, .022), e, bev=.002)
     gf = worn('gaffer', (.03, .03, .033), .55, bump=.5, bsc=260); wt = worn('wtape', (.6, .6, .58), .6)
     for y in (-9.5, -1.5, 3.0): f.box((0, y, .026), (2.98, .055, .003), gf, bev=.001)
     f.obj('walk')
     # stage: deck, fascia LED ribbon, steps, oche
-    s_ = MB(); s_.box((0, (YS + 14.6) / 2, SH - .04), (SW, 14.6 - YS, .08), vy, bev=.006); s_.box((0, YS + .03, .16), (SW, .04, .3), k); s_.box((0, YS + .05, SH - .02), (SW + .02, .08, .05), al, bev=.012); rb = pic('ribbon', ribbon(), em=2.2, grid=(48, 2), g='b')
+    s_ = MB(); s_.box((0, (YS + 14.6) / 2, SH - .04), (SW, 14.6 - YS, .08), vy, bev=.006); s_.box((0, YS + .03, .16), (SW, .04, .3), k); s_.box((0, YS + .05, SH - .02), (SW + .02, .08, .05), al, bev=.012); rb = pic('ribbon', ribbon(), em=1.3, grid=(48, 2), g='b')
     s_.quad([(-SW / 2, YS - .005, .33), (-1.35, YS - .005, .33), (-1.35, YS - .005, SH - .05), (-SW / 2, YS - .005, SH - .05)], rb, uv=((0, 0), (.42, 0), (.42, 1), (0, 1))); s_.quad([(1.35, YS - .005, .33), (SW / 2, YS - .005, .33), (SW / 2, YS - .005, SH - .05), (1.35, YS - .005, SH - .05)], rb, uv=((.5, 0), (.92, 0), (.92, 1), (.5, 1)))
     nos = emit('nosing', (1, .95, .9), 4, 'a')
     for i in range(4): z = SH - (i + 1) * SH / 5; s_.box((0, YS - .15 - .3 * i, z / 2), (2.6, .3, z), vy, bev=.008); s_.box((0, YS - .305 - .3 * i, z - .018), (2.5, .008, .012), nos, bev=.001)
@@ -68,11 +68,11 @@ def build(fig=False, near=2600):
     for s, seed in ((-1, 5), (1, 6)):
         for q, (x, y, a, w_, h_) in enumerate(((2.35, .1, .10, 1.75, 3.7), (4.25, -.25, .24, 1.75, 3.35))):
             M = TR((s * x, YW + y, H0), -s * a); t.box((0, .06, .1 + h_ / 2), (w_ + .08, .12, h_ + .08), bk, M=M, bev=.012); m_ = dpnz_mark(120) if q == 0 else None
-            t.quad([(-w_ / 2, -.004, .1), (w_ / 2, -.004, .1), (w_ / 2, -.004, .1 + h_), (-w_ / 2, -.004, .1 + h_)], pic(f'led{s}{q}', shards(560, 1120, seed + q * 10, mark=m_), em=2.3, grid=(4, 8), g=g_), M)
+            t.quad([(-w_ / 2, -.004, .1), (w_ / 2, -.004, .1), (w_ / 2, -.004, .1 + h_), (-w_ / 2, -.004, .1 + h_)], pic(f'led{s}{q}', shards(560, 1120, seed + q * 10, mark=m_), em=1.25, grid=(4, 8), g=g_), M)
             t.box((-s * (w_ / 2 + .13), -.02, .1 + h_ / 2), (.05, .05, h_ + .1), emit('blade', RED, 14, 'a'), M=M, bev=.01)
         sc_im = score_png('121' if s < 0 else '301', '501' if s < 0 else '40', 'TIPENE', 'LELEI', True)   # score screens on stands either side of the board
         M = TR((s * 1.58, YW - .75, SH), -s * .5); t.cyl((0, 0, 0), (0, 0, 1.5), .025, st, 10, M=M); t.lathe([(0, 0), (.2, 0), (.2, .02), (.03, .035)], st, 24, M); t.box((0, -.02, 1.62), (.74, .06, .5), k, M=M, bev=.012); t.quad([(-.35, -.052, 1.39), (.35, -.052, 1.39), (.35, -.052, 1.85), (-.35, -.052, 1.85)], pic(f'dsc{s}', sc_im, em=1.8), M)
-    t.box((0, YW + .2, H0 + 4.62), (8.6, .2, 1.02), bk, bev=.015); t.quad([(-4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 5.1), (-4.25, YW + .095, H0 + 5.1)], pic('header', header(), em=2.6, grid=(17, 2), g=g_)); t.obj('set')
+    t.box((0, YW + .2, H0 + 4.62), (8.6, .2, 1.02), bk, bev=.015); t.quad([(-4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 5.1), (-4.25, YW + .095, H0 + 5.1)], pic('header', header(), em=1.5, grid=(17, 2), g=g_)); t.obj('set')
     bo = inst(board_mesh(), (0, YW - .035, bz)); bo.name = 'board'
     # truss: stage goal, front-of-house span, upstage span, legs with bases, chain hoists, cable looms
     tr = MB(); ZT = 6.75; cab = worn('cable', (.012, .012, .013), .5)
@@ -151,7 +151,7 @@ def build(fig=False, near=2600):
                 if rr.random() < .92: person(x, -12.2 - j * .9, .5 + j * .48, PI, .22)
     ph.obj('phones'); sg.obj('signs'); print('people', n)
     # television: camera on a tripod and its operator, a second one by the stage, stage manager's gaffer, cable ramps
-    tc = tv_camera(); op = P[4].bake(C, ('idle', 10), ('talk', 80)); M0 = (1.15, 3.6, .02); inst(tc, M0, (0, 0, PI - .1), 1.06); inst(op, (1.2, 2.9, .02), (0, 0, PI), 1.72); inst(tc, (-5.2, YS + 1.1, SH), (0, 0, PI * .62)); inst(P[7].bake(C, ('idle', 40), ('talk', 120)), (-5.75, YS + .75, SH), (0, 0, PI * .62), 1.7)
+    tc = tv_camera(); op = P[4].bake(C, ('idle', 10), ('talk', 80)); M0 = (2.25, 5.6, 0); inst(tc, M0, (0, 0, PI - .1), 1.06); inst(op, (2.3, 4.95, 0), (0, 0, PI), 1.72); inst(tc, (-5.2, YS + 1.1, SH), (0, 0, PI * .62)); inst(P[7].bake(C, ('idle', 40), ('talk', 120)), (-5.75, YS + .75, SH), (0, 0, PI * .62), 1.7)
     rp = MB(); 
     for i in range(3): rp.box((0, 5.9 + 0 * i, .035), (3.0, .32, .035), worn('ramp', (.02, .02, .021), .7, bump=.5, bsc=60), bev=.012); rp.box((-.9 + i * .9, 5.9, .056), (.5, .1, .012), worn('rampy', (.6, .42, .02), .6), bev=.004)
     for s in (-1, 1): rp.box((s * 5.5, YS + .7, SH + .16), (.7, .42, .3), k, rot=(.5, 0, 0), bev=.03); rp.box((s * 5.5, YS + .49, SH + .19), (.62, .01, .24), worn('grille', (.03, .03, .032), .6, .5, bump=1, bsc=300), rot=(.5, 0, 0), bev=.002); [rp.box((s * 8.3, 6.6, 1.0 + q * 1.0), (.75, .7, .96), k, bev=.03) for q in range(4)]

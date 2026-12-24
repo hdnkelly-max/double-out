@@ -593,5 +593,5 @@ def tidy(cam, P, rad=.85):
         p = o.location.xy; t = max(0, min(1.35, (p - a).dot(b - a) / (b - a).length_squared)); o.hide_render = (p - (a + (b - a) * t)).length < rad
 def roll(px):
     '''very bright colours run toward white like film does, so a warm bulb never clips to yellow'''
-    m = px.max(2, keepdims=True); return px + (m - px) * (m / (m + 5)) * .8
+    m = px.max(2, keepdims=True); return px + (m - px) * (m * m / (m * m + 30)) * .85
 def satur(px, k): l = (px * np.array([.2126, .7152, .0722], np.float32)).sum(2, keepdims=True); return np.maximum(l + (px - l) * k, 0)
