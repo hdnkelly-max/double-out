@@ -557,7 +557,7 @@ class Crowd:
             pose_ = RNG.choices(list(w), list(w.values()))[0]
         me, ph = RNG.choice(L[pose_]) if idx is None else L[pose_][idx % len(L[pose_])]; o = bpy.data.objects.new('p', me); s.coll.objects.link(o); k = scale or RNG.uniform(1.62, 1.86)
         o.matrix_world = Matrix.Translation(V(loc)) @ Matrix.Rotation(face, 4, 'Z') @ Matrix.Scale(k, 4); s.n += 1
-        if ph is not None and torch: glint(o.matrix_world @ ph, (1, .95, .86) if RNG.random() < .6 else (.78, .88, 1), RNG.uniform(.6, 1.5) * torch, .01, 'phone'); glint(o.matrix_world @ (ph + V((.012, .012, -.03))), (.75, .86, 1), RNG.uniform(.25, .5) * torch, .016, 'phone')
+        if ph is not None and torch: glint(o.matrix_world @ (ph + V((0, 0, .06))), (1, .95, .86) if RNG.random() < .6 else (.78, .88, 1), RNG.uniform(.6, 1.5) * torch, .01, 'phone'); glint(o.matrix_world @ (ph + V((.012, .012, -.03))), (.75, .86, 1), RNG.uniform(.25, .5) * torch, .016, 'phone')
         return o
 
 # ---------- camera and render ----------
