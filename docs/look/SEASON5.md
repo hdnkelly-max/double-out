@@ -2,6 +2,11 @@
 
 Written 24 Dec 2026 by the season agent. Nothing in here has been run on the live database. TOPS 0 runs it, on Hayden's word.
 
+## THE SWITCH IS OFF
+Season 5 is in the code and does nothing until one line in `build.js` changes: `const SEASON5=false` to `true`. Off, the build carries today's Season 4 launch and save files (`tc/launch.js`, `tc/rollover.js`) byte for byte, and every season word and table is today's. So the new look can go live on Season 4 first, in any number of releases, and nobody's save is touched. On, it carries `tc/s5/launch.js` and `tc/s5/rollover.js`. `tests/s5-launch-build.js` checks both, on every CI run.
+
+**Only Hayden starts the wipe.** The code clears nothing by itself: the server keeps Season 4 open until file A is run by hand, and A copies everything before it closes anything.
+
 ## The short version
 1. Season 4's saves and leaderboard are closed, copied and never deleted. The wall gets Season 4 with its real champion.
 2. Everyone's first open of the new release is a new career at the Kauri Arms: $60, a brass set, same name, same player.
@@ -14,7 +19,8 @@ About 45 minutes from the first closing step to Hayden's first match.
 | Season 4 (2 Dec) | Season 5 |
 |---|---|
 | `sql/s4` B (new tables), A (close and archive), then the switch `tops_season` | Same shape: `sql/s5` B, A, C, then the same switch with three new states |
-| Season number typed by hand across the code | One number, `SEASON_NO` in `tc/launch.js`. Slot, tables, functions, save stamps and words follow it. Set to 4 it is exactly today's live client (tested) |
+| Season number typed by hand across the code | One number, `SEASON_NO` in `tc/s5/launch.js`. Slot, tables, functions, save stamps and words follow it |
+| `LAUNCH_ON` in `tc/launch.js` | `SEASON5` in `build.js`. Tests: `tests/_season.js` reads the shared tests with this season's names in a Season 5 build, so no test is edited on launch day |
 | No way back once closed | `U_undo_s5.sql` brings Season 4 back exactly, tested |
 | Season 4's best leg table read Season 3's | Reads its own season |
 | Cards carried over | Cards start again (needs Hayden's yes, below) |
@@ -55,19 +61,20 @@ About 45 minutes from the first closing step to Hayden's first match.
 | **Anyone** | May run the pause (block X) when data is at risk |
 
 ## Before the release is pinned
+0. The launch commit is one line on top of the merged head: `const SEASON5=true`. Nothing else goes in with it. It is made only when Hayden says the date.
 1. Merge order: `look-season` goes in before or after the others, it doesn't matter. After the last merge run every `s5-*` test again on the merged head.
 2. The opening's third card promises a rival, a list and a wrap (branch `look-career`). If any of them doesn't ship, change that line in `tc/look/65season.js`.
-3. No other branch may type a season by hand. Check: `git grep -nE "doubleout_s[45]|tops_(saves|players)_s[45]|born[45]" -- tc rb game4.js` shows only comments and `tc/launch.js`.
+3. No other branch may type a season by hand. Check: `git grep -nE "doubleout_s[45]|tops_(saves|players)_s[45]|born[45]" -- tc rb game4.js` shows only comments, `tc/launch.js`, `tc/rollover.js` and `tc/s5/`.
 4. The opening uses the newest room pictures in the build. When `s4/look/diorama/palace_r000.webp` and on are there (branch `look-diorama`), the hall reveal plays them by itself.
 
 ## Day before
-1. **CI green** on the pinned commit, with every `s5-launch-*` test, `s5-opening`, `s4-launch-sql` and the save tests in the run. ChatGPT review of `sql/s5/` and `tc/rollover.js` (project rule: saves get a second opinion).
+1. **CI green** on the pinned commit, with every `s5-launch-*` test, `s5-opening`, `s4-launch-sql` and the save tests in the run. ChatGPT review of `sql/s5/` and `tc/s5/rollover.js` (project rule: saves get a second opinion).
 2. **Block P** (read only). Anything unexpected stops here: it means live differs from what the files were tested on.
 3. **WRITE: `sql/s5/B_s5_namespace.sql`.** Adds the empty Season 5 tables. Season 4 plays on. Run block P again: the hashes don't move unless someone played.
 4. **Block S**: the standings as they would be. Send them to Hayden. Wrong name or number: fix the cause before the window, never the archive after it.
 5. **Hayden decides on cards** (file C). Default is clear them: his rule is that nothing carries over.
-6. Delivery QA builds the release and `TOPS_MAINT=1 node build.js` (the maintenance build) from the pinned commit. Keep the maintenance build ready to copy to main.
-7. Note the current live tag (24 Dec: `rel-7.10`). That is the release to go back to.
+6. Delivery QA builds the release and `TOPS_MAINT=1 node build.js` (the maintenance build) from the pinned launch commit (switch on). Keep the maintenance build ready to copy to main.
+7. Note the current live tag (24 Dec: `rel-7.10`). That, or the same head with the switch off, is the release to go back to.
 
 ## Launch window
 | When | Who | Step | Go on only if |
