@@ -23,9 +23,10 @@
       const w = 2 * Math.PI * 2.7, z = .17; let q = dt; while (q > 1e-6) { const e = Math.min(q, 1 / 240); q -= e; for (let i = 0; i < 2; i++) { h[2 + i] += (-w * w * h[i] - 2 * z * w * h[2 + i]) * e; h[i] += h[2 + i] * e; if (Math.abs(h[i]) > 13) { h[i] = 13 * Math.sign(h[i]); h[2 + i] *= .5; } } }
       X.ext.bp = h[0]; X.ext.br = h[1]; st.goal = X.goal; M.solve(g, st, p, tt, X.ext); if (!X.nk) X.nk = [g.wp[n], g.wp[n + 1], g.wp[n + 2]];
       // the face: one expression at a time (docs/look/ANIM.md), reached in .13 s, a touch before the body lands; extras (tongue, puffed cheeks, eyes) ride on top; blinks by themselves
-      const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; const add = (e, w) => { const a = (e[2] == null ? 1 : e[2]) * w; if (typeof e[1] === 'string') E[e[1]] = (E[e[1]] || 0) + a; else for (const f in e[1]) E[f] = (E[f] || 0) + e[1][f] * a; }; add(L[i], k); if (i && k < 1) add(L[i - 1], 1 - k); }
-      let bl = 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) bl = Math.max(bl, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); } E.blink = bl;
+      const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; const add = (e, w) => { const a = (e[2] == null ? 1 : e[2]) * w; root.TOPS_FACE && root.TOPS_FACE.mix(e[1], a, E); }; add(L[i], k); if (i && k < 1) add(L[i - 1], 1 - k); }
+      let bl = 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) bl = Math.max(bl, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); } if (bl) { E.blinkL = Math.max(E.blinkL || 0, bl); E.blinkR = Math.max(E.blinkR || 0, bl); }
     };
+    X.shapes = () => X.expr;
     X.bump = (pp, r) => { X.hd[2] += pp * 17; X.hd[3] += (r || 0) * 17; };
     // a point of the figure in the stage frame
     X.out = (v, o) => { const a = X.yaw * D, s = Math.sin(a), c = Math.cos(a); o = o || [0, 0, 0]; const x = v[0], z = v[2]; o[0] = X.x + x * c + z * s; o[1] = v[1]; o[2] = X.z - x * s + z * c; return o; };
