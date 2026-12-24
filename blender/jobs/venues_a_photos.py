@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 import venues_a as K
 from venues_a import *
 OUT = os.environ.get('OUT', '/tmp/va/ph'); os.makedirs(OUT, exist_ok=True); want = sys.argv[1:] or ['team', 'scrum', 'fish', 'boat', 'lake', 'bowls', 'parade', 'darts']
-SP = 24
+SP = 64
 def ground(col, y=60, wat=False):
     W = World(3)
     if wat:
@@ -61,7 +61,7 @@ for name in want:
         W.build(); shoot(name, (0, -7.5, 1.7), (0, 0, .9) if name == 'boat' else (0, 60, 9), 27 if name == 'boat' else 34, 560, 400, 'colour' if name == 'boat' else 'sepia', 5.6)
     if name == 'parade':
         W = ground('#55603a'); hills(W, 50, 8, 5, 9, '#39452f'); simple('stone', '#b7b0a2', .8, var=.4); W.box('stone', (3, 3, .3), (0, 0, .15), r=.02); W.box('stone', (2.2, 2.2, .3), (0, 0, .45), r=.02); W.box('stone', (1.3, 1.3, 1.1), (0, 0, 1.1), r=.03)
-        W.grid('stone', lambda u, v: ((.45-.14*u)*[1, 1, -1, -1, 1][int(round(v*4))], (.45-.14*u)*[1, -1, -1, 1, 1][int(round(v*4))], 1.6+3.4*u), 8, 5); W.box('stone', (.9, .16, .16), (0, 0, 5.3)); W.box('stone', (.16, .16, 1.3), (0, 0, 5.5)); simple('wr', '#1f3320', .8); simple('pop', '#a81218', .6)
+        W.grid('stone', lambda u, v: ((.45-.14*u)*[1, 1, -1, -1, 1][int(round(v*4))], (.45-.14*u)*[1, -1, -1, 1, 1][int(round(v*4))], 1.6+3.4*u), 8, 5); W.box('stone', (.72, .72, .12), (0, 0, 5.05), r=.02); W.box('stone', (.5, .5, .3), (0, 0, 5.25), r=.05); simple('wr', '#1f3320', .8); simple('pop', '#a81218', .6)
         for x in (-.5, .1, .65): W.tube('wr', [(x+.2*math.cos(t), -1.35, .62+.2*math.sin(t)) for t in np.linspace(0, 2*pi, 20)[:-1]], .045, 8, True); [W.lathe('pop', [(0, 0), (.035, .004), (0, .01)], (x+.2*math.cos(t), -1.40, .62+.2*math.sin(t)), (pi/2, 0, 0), 10) for t in np.linspace(0, 6.28, 9)[:-1]]
         W.build(); shoot(name, (2.2, -9.5, 1.5), (0, 0, 2.7), 36, 400, 520, 'bw', 8)
     if name == 'darts':

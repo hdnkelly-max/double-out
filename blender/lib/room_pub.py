@@ -2,7 +2,7 @@
 from venues_a import *
 import venues_a as K
 X1, Y0, Y1, ZC = 12.4, -4.4, 3.6, 2.72
-YB = -.5; OCHE = 2.37; BAR0, BAR1, BARY = 1.62, 9.0, 1.75
+PY = math.radians(17); YB = -.5; OCHE = 2.37; BAR0, BAR1, BARY = 1.62, 9.0, 1.75
 TEX = lambda n: os.path.join(HERE, 'tex_a', n)
 
 def art():
@@ -47,8 +47,8 @@ def art():
 
 def mats():
     wood('wd_dado', '#1b110a', '#4a3019', '#80592f', rough=(.2, .42), coat=.5, wear=.55, dirt=.6); wood('wd_bar', '#2d1b0c', '#754b22', '#b58446', rough=(.14, .34), coat=.8, wear=.7, dirt=.35, tone=.2); wood('wd_top', '#33200e', '#86592a', '#c08c4a', rough=(.1, .3), coat=1., wear=.6, dirt=.25, tone=.12); wood('wd_dark', '#130c07', '#372213', '#654526', rough=(.24, .45), coat=.4, wear=.9)
-    wood('wd_beam', '#0f0a07', '#2b1d12', '#503820', rough=(.5, .75), coat=0., wear=.8, dirt=.6, rings=18, raw='#7a5a38'); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5); wood('wd_table', '#26180c', '#664423', '#a1743f', rough=(.14, .38), coat=.7, wear=.9, dirt=.45, tone=.25); wood('wd_ceil', '#8a7c5c', '#b5a479', '#cfc196', rough=(.5, .7), coat=0., wear=.3, dirt=.55, tone=.12)
-    floor('fl_pub', '#1b130c', '#553a22', '#977045', (YB, 1.35), 1.15); paint('wl_green', '#34604a', .42, .25, .5, .8, low=1.0); paint('wl_cream', '#b79f70', .6, .2, .6, .7)
+    wood('wd_beam', '#0f0a07', '#2b1d12', '#503820', rough=(.5, .75), coat=0., wear=.8, dirt=.6, rings=18, raw='#7a5a38'); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5); wood('wd_table', '#26180c', '#664423', '#a1743f', rough=(.14, .38), coat=.7, wear=.9, dirt=.45, tone=.25); wood('wd_ceil', '#5d5440', '#8a7e60', '#a89c78', rough=(.5, .7), coat=0., wear=.3, dirt=.55, tone=.12)
+    floor('fl_pub', '#140d08', '#3d2817', '#6d4c2c', (YB, 1.2), 1.1); paint('wl_green', '#2c5340', .42, .25, .5, .8, low=1.0); paint('wl_cream', '#b79f70', .6, .2, .6, .7)
     metal('brass', '#b8863b', .2); vinyl('vin_ox', '#4a0d0e'); vinyl('vin_green', '#10301f'); simple('blk_paint', '#0d0c0b', .45, bump=.5); simple('void', '#020202', 1., spec=0., bump=0.); metal('chrome', '#d8dadc', .08, '#5a5a5c', .2)
 
 def wall(W, m, L, zt, holes=(), z0=0., th=.12):
@@ -88,16 +88,16 @@ def build(view):
     with W.at(0, Y1, 0): wall(W, 'wl_green', X1, ZC, [win_b])
     with W.at(X1, Y0, 0, pi): wall(W, 'wl_green', X1, ZC, [(X1-4.9, win_s[1], win_s[2], win_s[3]), (X1-8.6, win_s[1], win_s[2], win_s[3])])
     with W.at(0, Y0, 0, pi/2): wall(W, 'wl_green', Y1-Y0, ZC); panel_run(W, 0, Y1-Y0, 0, D, y=-.012); W.box('wd_dado', (Y1-Y0, .03, .07), ((Y1-Y0)/2, -.014, 2.02), r=.01, seg=3); W.box('wd_dado', (Y1-Y0, .05, .02), ((Y1-Y0)/2, -.024, 2.062), r=.006, seg=3)
-    with W.at(X1, Y1, 0, -pi/2): wall(W, 'wl_green', Y1-Y0, ZC, [(Y1+2.9, 1.6, 1.5, 1.1)]); panel_run(W, 0, Y1-Y0, 0, D, y=-.012)
+    with W.at(X1, Y1, 0, -pi/2): wall(W, 'wl_green', Y1-Y0, ZC, [(Y1-.35, 1.62, 1.5, 1.1)]); panel_run(W, 0, Y1-Y0, 0, D, y=-.012)
     with W.at(0, Y1, 0): panel_run(W, 0, 1.9, 0, D, y=-.012); panel_run(W, 9.2, X1, 0, D, y=-.012)
     with W.at(X1, Y0, 0, pi): panel_run(W, 0, X1, 0, D, y=-.012)
     with W.at(win_b[0], Y1, win_b[1]): window(W, win_b[2], win_b[3], 3, 2, 'wd_dado', A['dusk0'])
     for i, x in enumerate((4.9, 8.6)):
         with W.at(x, Y0, win_s[1], pi): window(W, win_s[2], win_s[3], 3, 2, 'wd_dado', A['dusk%d' % (i % 2)])
-    with W.at(X1, -2.9, 1.6, -pi/2): window(W, 1.5, 1.1, 3, 2, 'wd_dado', A['dusk1'])
+    with W.at(X1, .35, 1.62, -pi/2): window(W, 1.5, 1.1, 3, 2, 'wd_dado', A['dusk1'])
     blue = (.30, .52, 1.); light('AREA', (win_b[0], Y1-.05, win_b[1]), 9, blue, .8, (win_b[0], 0, .6), size_y=.9, name='winb', grp='b')
     for x in (4.9, 8.6): light('AREA', (x, Y0+.05, 1.65), 16, blue, 1.4, (x, 0, .3), size_y=1., name='wins', grp='b')
-    light('AREA', (X1-.05, -2.9, 1.6), 22, blue, 1.4, (4, -1.5, .8), size_y=1., name='wine', grp='b')
+    light('AREA', (X1-.05, .35, 1.62), 26, blue, 1.4, (4, -.5, .8), size_y=1., name='wine', grp='b')
     # ---- the board: scuffed cabinet, doors folded back on the wall, brass picture lamp
     simple('cab_in', '#15110e', .7, bump=.6, var=.5); wood('wd_cab', '#28130a', '#6a3a19', '#9c6230', rough=(.22, .5), coat=.4, wear=1.1, dirt=.5)
     with W.at(.012, YB, 1.73, pi/2):
@@ -123,7 +123,7 @@ def build(view):
     with W.at(.012, 0, 0, pi/2): hang('team', .56, .38, 1.72, 1.70, fw=.045); hang('fish', .24, .30, 1.05, 1.62); hang('lake', .30, .21, 2.55, 1.83); hang('scrum', .30, .21, 2.55, 1.46); hang('boat', .30, .22, -2.05, 1.72, tilt=.01); hang('lake', .4, .28, -2.9, 1.7)
     # telly on a bracket: the cricket, the one cold light in the corner
     m = image('telly', A['telly'], 0., 5.5)
-    for tx, ty, rz in ((.36, Y1-.55, pi/3-.1), (X1-.42, 2.7, -pi/4-.2)):
+    for tx, ty, rz in ((.36, Y1-.55, pi/3-.1), (X1-.42, 2.95, -pi/4-.2)):
         with W.at(tx, ty, 2.14, rz, .16, 0, .8): W.box('blk_paint', (.74, .05, .44), (0, .03, 0), r=.008, seg=3); W.pic(m, .70, .395, (0, .003, .006)); W.tube('blk_paint', [(0, .05, 0), (0, .30, .06)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 7, (.55, .85, 1.), .68, W.M @ Vector((0, -2, 0)), size_y=.38, name='tv', grp='b')
     # corner: high round table, stools, pint, fern above
     with W.at(.62, 1.30, 0, .3): W.lathe('wd_table', [(0, 1.0), (.27, 1.0), (.285, 1.01), (.285, 1.026), (.275, 1.036), (0, 1.036)], seg=48, grain=True); W.lathe('blk_paint', [(.21, 0), (.215, .012), (.16, .03), (.04, .05), (.032, .1), (.030, .9), (.05, .97), (.14, 1.0)], seg=40)
@@ -142,7 +142,7 @@ def build(view):
         n = 8; pw = BL/n; W.box('wd_dark', (BL, .03, H-.05), (BL/2, .03, (H-.05)/2), r=.003); W.box('wd_dark', (BL+.03, .06, .15), (BL/2, -.01, .075), r=.01, seg=3); W.box('wd_bar', (BL, .036, .09), (BL/2, 0, H-.09), r=.008, seg=3)
         for i in range(n+1): W.box('wd_bar', (.10, .04, H-.2), (min(max(i*pw, .05), BL-.05), -.002, H/2+.02), r=.008, seg=3)
         for i in range(n):
-            q0, q1 = i*pw+.055, (i+1)*pw-.055; nb = 9; bw = (q1-q0)/nb
+            q0, q1 = i*pw+.055, (i+1)*pw-.055; nb = 6; bw = (q1-q0)/nb
             for j in range(nb): W.box('wd_bar', (bw-.0015, .014, H-.24), (q0+(j+.5)*bw, .014, H/2+.02), r=.004, grain='z')
             W.box('wd_bar', (q1-q0, .02, .016), ((q0+q1)/2, .002, .165), r=.007); W.box('wd_bar', (q1-q0, .02, .016), ((q0+q1)/2, .002, H-.142), r=.007)
         # top: three long planks with a round nose and a brass rail
@@ -169,8 +169,8 @@ def build(view):
     # back bar: base, uprights, shelves, backlit frosted panel
     by = Y1-.30; bx0, bx1 = 1.95, 8.9; nb = 6; bw = (bx1-bx0)/nb
     if 'backlit' not in MATS:
-        m = Mat('backlit'); z = m.xyz(m.pos(), 2); x = m.xyz(m.pos(), 0); f = m.math('FRACT', m.math('DIVIDE', m.math('SUBTRACT', z, .985), .31)); k = m.rng(m.math('POWER', f, 1.8), 0., 1., .16, 1.6); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.1, 3.), .3, .7, .6, 1.2))
-        e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = kelvin(2150)+(1,); m._set(e.inputs[1], m.math('MULTIPLY', k, 1.25)); m.surf(e.outputs[0]); MATS['backlit'] = m.m
+        m = Mat('backlit'); z = m.xyz(m.pos(), 2); x = m.xyz(m.pos(), 0); f = m.math('FRACT', m.math('DIVIDE', m.math('SUBTRACT', z, .985), .31)); k = m.rng(m.math('POWER', f, 2.6), 0., 1., .07, 1.7); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.1, 3.), .3, .7, .6, 1.2))
+        e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1., .47, .13, 1); m._set(e.inputs[1], m.math('MULTIPLY', k, 1.5)); m.surf(e.outputs[0]); MATS['backlit'] = m.m
     W.box('wd_dark', (bx1-bx0+.1, .46, .92), ((bx0+bx1)/2, Y1-.23, .46), r=.01); W.box('wd_bar', (bx1-bx0+.16, .5, .035), ((bx0+bx1)/2, Y1-.25, .938), r=.012, seg=3); W.pic('backlit', bx1-bx0, 1.26, ((bx0+bx1)/2, Y1-.03, 1.60))
     for i in range(nb+1): W.box('wd_bar', (.05, .27, 1.34), (bx0+i*bw, Y1-.145, 1.62), r=.007, seg=3)
     W.box('wd_bar', (bx1-bx0+.2, .33, .12), ((bx0+bx1)/2, Y1-.165, 2.33), r=.012, seg=3); W.box('wd_bar', (bx1-bx0+.3, .38, .035), ((bx0+bx1)/2, Y1-.19, 2.405), r=.014, seg=3)
@@ -200,29 +200,29 @@ def build(view):
         table(W, x, y, a); candle(W, x+.02, y+.03, .75)
         for k in range(3+i % 2): t = a+k*2.1+.4; q = (x+.25*math.cos(t), y+.25*math.sin(t)); coaster(W, q[0], q[1], .75); pint(W, q[0]+W.jit(.006), q[1], .753, r.uniform(.3, .8), r.choice(['beer_ale', 'beer_lager', 'beer_stout']))
         coaster(W, x-.1, y-.08, .752)
-    chairs = [(3.86, -2.36, -pi/2+.1), (5.22, -2.22, pi/2+.12), (4.62, -3.02, pi-.1), (6.15, -2.5, -pi/2-.1), (7.55, -2.38, pi/2), (6.9, -3.18, pi+.15), (8.3, -2.35, -pi/2+.15), (9.7, -2.5, pi/2-.3), (6.95, -1.72, .15)]
+    chairs = [(3.86, -2.36, pi/2+.1), (5.22, -2.22, -pi/2+.1), (4.62, -3.02, pi-.1), (6.15, -2.5, pi/2), (7.55, -2.38, -pi/2), (6.9, -3.18, pi+.1), (8.3, -2.35, pi/2+.25), (9.75, -2.5, -pi/2-.3), (6.98, -1.70, .2)]
     for x, y, a in chairs: pub_chair(W, x, y, a)
     cloth('hivis', '#e2520f', '#b83c08', sc=900., sheen=.2); simple('tape', '#c9ccd0', .3, .6, bump=.2); cloth('denim', '#1c2a42', '#101a2c'); cloth('wool', '#4a4538', '#26241e')
-    drape(W, 'hivis', 5.49, -2.20, .915, .46, .40, .46, pi/2+.12, tape='tape'); drape(W, 'denim', 6.92, -3.45, .915, .46, .34, .5, pi+.15); drape(W, 'wool', 8.05, BARY-.47, .775, .30, .22, .30, .5)
+    drape(W, 'hivis', 8.03, -2.28, .915, .46, .40, .46, pi/2+.25, tape='tape'); drape(W, 'denim', 7.04, -1.43, .915, .46, .34, .5, .2); drape(W, 'wool', 8.05, BARY-.47, .775, .30, .22, .30, .5)
     # stools at the bar
     for x, a in ((2.02, .3), (2.72, 0), (3.62, .5), (4.42, 0), (5.35, .1), (6.0, .4), (7.1, 0), (8.05, .7)): bar_stool(W, x, BARY-.46+W.jit(.05), a)
     # wall bench under the side windows
     for i in range(6): x = 3.3+i*1.06; W.grid('vin_ox', lambda u, v: (x+1.05*(u-.5), Y0+.06+.42*v, .47-.02*abs(2*u-1)**6*1.6-.035*(abs(2*v-1)**6)-.012*math.exp(-((u-.5)**2+(v-.5)**2)*60)), 24, 14); W.grid('vin_ox', lambda u, v: (x+1.05*(u-.5), Y0+.11+.05*(1-abs(2*u-1)**6)-.03*v, .47+.42*v-.02*abs(2*v-1)**8), 24, 14, True)
     W.box('wd_dado', (6.4, .42, .40), (5.95, Y0+.25, .21), r=.01)
     # pool table corner with its own low lamp
-    pool_table(W, 10.75, -1.7, pi/2+.0); enamel('enamel_green', '#0d2b1c')
-    for d in (-.5, .5): pendant(W, 10.75, -1.7+d, ZC-.02, 1.62, 90, .19, haze=hz, drop=.78)
-    for i in range(4): W.tube('wd_cue' , [(X1-.06, .55+i*.09, .5), (X1-.05, .55+i*.09, 1.9)], [.014, .006], 10)
-    W.box('wd_dado', (.05, .5, .06), (X1-.05, .69, 1.5), r=.01); W.box('wd_dado', (.07, .5, .05), (X1-.05, .69, .5), r=.01)
+    pool_table(W, 11.05, -2.75, 0.); enamel('enamel_green', '#0d2b1c')
+    for d in (-.5, .5): pendant(W, 11.05+d, -2.75, ZC-.02, 1.62, 90, .19, haze=hz, drop=.78)
+    for i in range(4): W.tube('wd_cue' , [(X1-.06, 1.75+i*.09, .5), (X1-.05, 1.75+i*.09, 1.9)], [.014, .006], 10)
+    W.box('wd_dado', (.05, .5, .06), (X1-.05, 1.89, 1.5), r=.01); W.box('wd_dado', (.07, .5, .05), (X1-.05, 1.89, .5), r=.01)
     # chalkboards and pictures
     def cb(k, w, h):
         W.pic(image('im_'+k, A[k], .85), w, h, (0, -.012, 0))
         for sx in (-1, 1): W.box('wd_dark', (.035, .024, h+.07), (sx*(w/2+.017), -.012, 0), r=.005, seg=3)
         for sz in (-1, 1): W.box('wd_dark', (w, .024, .035), (0, -.012, sz*(h/2+.017)), r=.005, seg=3)
     with W.at(BAR0+.05, BARY+.03, 1.60, 0, 0, .025): cb('raffle', .39, .52)
-    with W.at(X1-.012, 1.6, 1.62, -pi/2): cb('menu', .95, .76)
+    with W.at(X1-.012, -1.55, 1.62, -pi/2): cb('menu', .95, .76)
     with W.at(0, Y0+.012, 0, pi): hang('team', .52, .36, -3.45, 1.72); hang('boat', .34, .25, -6.75, 1.86); hang('fish', .26, .33, -6.75, 1.42); hang('scrum', .44, .30, -10.2, 1.72); hang('lake', .34, .24, -2.35, 1.72)
-    with W.at(X1-.012, 0, 0, -pi/2): hang('team', .7, .48, .55, 1.66); hang('scrum', .4, .28, 1.45, 1.75)
+    with W.at(X1-.012, 0, 0, -pi/2): hang('team', .7, .48, 2.35, 1.66); hang('scrum', .4, .28, 3.2, 1.75)
     # oche: worn red line
     q = Mat('oche'); n = q.noise(q.pos(), 55., 6., .7); n2 = q.noise(q.scale(q.pos(), (3., 40., 1.)), 1., 5., .7); k = q.rng(q.math('ADD', q.math('MULTIPLY', n, .55), q.math('MULTIPLY', n2, .5)), .42, .50); p = q.pbr(Base_Color=q.mix(n, lin('#c3161c'), lin('#7c0d10')), Roughness=.42, Normal=q.bump(n, .0008, .5)); t = q.t.nodes.new('ShaderNodeBsdfTransparent'); mx = q.t.nodes.new('ShaderNodeMixShader'); q._set(mx.inputs[0], q.math('SUBTRACT', 1., q.math('MULTIPLY', q.math('SUBTRACT', 1., k), 1.))); q.t.links.new(t.outputs[0], mx.inputs[2]); q.t.links.new(p.outputs[0], mx.inputs[1]); q._set(mx.inputs[0], q.math('SUBTRACT', 1., q.rng(q.math('ADD', q.math('MULTIPLY', n, .55), q.math('MULTIPLY', n2, .5)), .40, .47))); q.surf(mx.outputs[0]); MATS['oche'] = q.m
     W._put('oche', [(OCHE, YB-.62, .0022), (OCHE+.05, YB-.62, .0022), (OCHE+.05, YB+.62, .0022), (OCHE, YB+.62, .0022)], [(0, 0, 1)]*4, [[0, 1, 2, 3]])
@@ -232,26 +232,28 @@ def build(view):
     # ---- light for the figure at the oche: warm key high from the bar side, blue rim from the far window side, all soft
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.15, YB+1.25, 2.38)); rimp = Vector((4.1, YB-1.35, 2.25)); rim2 = Vector((3.9, YB+1.3, 2.2)); fillp = Vector((.35, YB-1.3, 1.4))
     if view in ('pane', 'fig', 'env', 'white'):
-        light('AREA', keyp, 34, kelvin(2900), .45, fx, name='key'); light('AREA', rimp, 30, (.42, .62, 1.), .5, fx, name='rim'); light('AREA', rim2, 20, kelvin(2300), .4, fx, name='rim2'); light('AREA', fillp, 3.5, kelvin(3300), 1.2, fx, name='fill')
+        light('AREA', keyp, 30, kelvin(2900), .45, fx, name='key'); light('AREA', rimp, 30, (.42, .62, 1.), .5, fx, name='rim'); light('AREA', rim2, 20, kelvin(2300), .4, fx, name='rim2'); light('AREA', fillp, 3.5, kelvin(3300), 1.2, fx, name='fill')
     light('AREA', (6, -.6, 2.5), 38, kelvin(3300), 5., (6, -.6, 0), size_y=3., name='room', glossy=False, grp='a')   # lamp light bounced off the cream ceiling
-    ps = lambda p: [round(float(v), 3) for v in (lambda d: (-d.y, d.z, -d.x))((p-fx).normalized())]
+    pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
+    ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
+    # light linking: the board and the bottles get their own light without lifting the room
+    link_to(light('AREA', (1.1, YB-.5, 2.35), 26, kelvin(3600), .25, (0, YB, 1.70), name='boardkey', grp='a'), ('sis_', 'bd_', 'dt_', 'fl_r', 'fl_b'), 'lk_board'); link_to(light('AREA', (5.4, 2.35, 2.3), 60, kelvin(3300), 6., (5.4, Y1-.1, 1.5), size_y=.12, name='bottles', grp='rest'), ('bt_', 'lb_', 'cap_', 'sp_'), 'lk_bottles')
     J = dict(envGain=1.15, key=dict(dir=ps(keyp), color='#ffc98a', intensity=2.6), rim=dict(dir=ps(rimp), color='#8fb6ff', intensity=1.9), rim2=dict(dir=ps(rim2), color='#ffab5c', intensity=1.1), fill=dict(dir=ps(fillp), color='#ffdcb4', intensity=.35), shadow=dict(color='#0a0503', opacity=.62), exposure=1.0, haze=dict(color='#3a2614', amount=.10))
-    cams = dict(walk=dict(loc=(11.3, YB+.02, 1.46), look=(0, YB, 0), vfov=50, shift=(0, -.10), focus=7., fstop=2.8, clip=.5),
-        oche=dict(loc=(1.74, YB-5.2, 1.44), look=(1.12, 3.6, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=1.45),
-        pane=dict(loc=(OCHE+.18-3.5, YB, 1.27), look=(6., YB+.75, 0), vfov=20.9, focus=3.5, fstop=2., clip=1.1),
-        card=dict(loc=(9.9, -3.55, 1.5), look=(.6, .7, 0), vfov=40, shift=(0, .02), focus=6., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=(9, YB+1.6, 0)))
+    cams = dict(walk=dict(loc=(10.2, YB-.62, 1.46), look=(0, YB+.62, 0), vfov=52, shift=(0, -.10), focus=6.5, fstop=2.8, clip=.3),
+        oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=1.45),
+        pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
+        card=dict(loc=(10.0, -3.75, 1.62), look=(.6, 1.1, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}
-    return dict(cams=cams, json=J, exposure=1.0, veil=(.010, .0065, .004), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
+    return dict(cams=cams, json=J, exposure=.75, veil=(.007, .0052, .0038), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
 
 def people(view):
     S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q)
-    near = view in ('walk', 'card', 'pane', 'fig', 'env')
-    # drinkers at the bar, backs to the room; the publican faces it
-    S('tgraham', 5.0, 2.75, .25, pose='stand', look=.2)
-    S('trangi', 2.72, BARY-.42, pi-.15, pose='stool', seat=.74, look=-.5, height=1.7)
-    S('tmaree', 4.42, BARY-.40, pi+.25, pose='stool', seat=.74, look=.6, height=1.66)
-    if near:
-        S('tbigmal', 7.1, BARY-.42, pi, pose='stool', seat=.74, look=.4); S('tgaz', 8.05, BARY-.55, pi+.5, pose='stool', seat=.74, look=.5)
-        S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('tpita', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2)
-        S('ttane', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6); S('tmatt', 6.9, -3.1, 0., pose='sit', look=.25)
-        if view in ('pane', 'fig', 'env'): S('taroha', 9.45, -.1, pi/2+.7, height=1.64); S('tbigmal', 9.9, -2.95, .4, height=1.7) if False else None
+    pn = view in ('pane', 'fig', 'env', 'white'); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
+    S('tgraham', 5.05, 2.72, -.25, look=-.3, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))        # the publican, pouring
+    if not pn: S('ttane', 2.72, BARY-.42, pi-.45, pose='stool', seat=.74, look=-.7, arms=elbow)
+    if not pn: S('tmaree', 4.42, BARY-.40, pi+.45, pose='stool', seat=.74, look=.8, height=1.66)
+    if view != 'oche':
+        S('tgaz', 7.05, BARY-.42, pi-.3, pose='stool', seat=.74, look=-.6, arms=elbow); S('trangi', 8.05, BARY-.50, pi+.8, pose='stool', seat=.74, look=.5, height=1.68)
+        S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('tpita', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
+        S('tbigmal', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tmatt', 6.9, -3.12, pi, pose='sit', look=.25)
+        if pn: S('taroha', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('ttane', 10.35, 1.05, -.6, look=.2)

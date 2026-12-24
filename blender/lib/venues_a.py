@@ -88,7 +88,7 @@ def wood(m, dark='#2a1509', mid='#5a3216', light='#8c5a2c', rough=(.22, .5), coa
     d = m.math('SQRT', m.math('ADD', m.math('MULTIPLY', y, y), m.math('MULTIPLY', z, z)))
     ring = m.math('FRACT', m.math('MULTIPLY', d, rings*2)); ring = m.rng(m.math('PINGPONG', ring, .72), 0., .5)
     fib = m.noise(m.scale(P, (5., 420., 420.)), 1., 3., .7); stk = m.noise(m.scale(P, (1.3, 46., 46.)), 1., 5., .62); blot = m.noise(m.scale(P, (2.2, 7., 7.)), 1., 4., .6)
-    f = m.math('ADD', m.math('MULTIPLY', ring, .36), m.math('ADD', m.math('MULTIPLY', stk, .52), m.math('MULTIPLY', blot, .30)))
+    f = m.math('ADD', m.math('MULTIPLY', ring, .17), m.math('ADD', m.math('MULTIPLY', stk, .62), m.math('MULTIPLY', blot, .38)))
     c = m.ramp(f, (.30, lin(dark)), (.56, lin(mid)), (.86, lin(light)))
     c = m.mix(m.rng(fib, .36, .6), m.mix(.55, c, lin(dark)), c)
     v = m.rng(r, 0., 1., 1.-tone, 1.+tone); c = m.mix(1., c, m.comb(v, v, v), 'MULTIPLY')
@@ -108,7 +108,7 @@ def floor(m, dark, mid, light, path=None, gloss=1.):
     n1 = m.noise(m.scale(P, (1.0, 5., 5.)), 1., 3., .5); y = m.math('ADD', m.xyz(P, 1), m.math('MULTIPLY', m.math('SUBTRACT', n1, .5), .09)); z = m.xyz(P, 2)
     d = m.math('SQRT', m.math('ADD', m.math('MULTIPLY', y, y), m.math('MULTIPLY', z, z))); ring = m.rng(m.math('PINGPONG', m.math('FRACT', m.math('MULTIPLY', d, 58.)), .72), 0., .5)
     fib = m.noise(m.scale(P, (6., 380., 380.)), 1., 3., .7); stk = m.noise(m.scale(P, (1.1, 40., 40.)), 1., 5., .62); blot = m.noise(m.scale(P, (1.8, 6., 6.)), 1., 4., .6)
-    f = m.math('ADD', m.math('MULTIPLY', ring, .34), m.math('ADD', m.math('MULTIPLY', stk, .54), m.math('MULTIPLY', blot, .30)))
+    f = m.math('ADD', m.math('MULTIPLY', ring, .15), m.math('ADD', m.math('MULTIPLY', stk, .62), m.math('MULTIPLY', blot, .40)))
     c = m.ramp(f, (.30, lin(dark)), (.56, lin(mid)), (.86, lin(light)))
     c = m.mix(m.rng(fib, .34, .6), m.mix(.6, c, lin(dark)), c); v = m.rng(r, 0., 1., .6, 1.35); c = m.mix(1., c, m.comb(v, v, v), 'MULTIPLY')
     big = m.noise(W, .9, 5., .6); med = m.noise(m.scale(W, (2.6, 9., 9.)), 1., 5., .65)
@@ -116,7 +116,7 @@ def floor(m, dark, mid, light, path=None, gloss=1.):
         dy = m.math('ABSOLUTE', m.math('SUBTRACT', m.xyz(W, 1), path[0])); tr = m.rng(dy, path[1]*.3, path[1]*1.6, 1., 0., True)
     else: tr = .5
     wr = m.rng(m.math('ADD', m.math('MULTIPLY', tr, .34), m.math('ADD', m.math('MULTIPLY', big, .5), m.math('MULTIPLY', med, .46))), .56, .86, 0., 1., True)
-    worn = m.mix(.42, c, m.mix(.5, lin('#8d7355'), lin('#5d4631'))); c = m.mix(m.math('MULTIPLY', wr, .62), c, worn)
+    worn = m.mix(.45, c, lin('#6f5a44')); c = m.mix(m.math('MULTIPLY', wr, .55), c, worn); gm = m.rng(m.noise(W, 2.4, 6., .68), .46, .74); c = m.mix(m.math('MULTIPLY', gm, .55), c, m.mix(.82, c, (.006, .004, .003, 1)))
     sp = m.voro(m.add(W, m.comb(m.math('MULTIPLY', med, .16), m.math('MULTIPLY', big, .2), 0.)), 1.15); spill = m.rng(sp, .16, .3, 1., 0., True); rim = m.math('MULTIPLY', m.rng(sp, .2, .29), m.rng(sp, .29, .33, 1., 0.))
     c = m.mix(m.math('ADD', m.math('MULTIPLY', spill, .22), m.math('MULTIPLY', rim, .3)), c, (.012, .007, .004, 1))
     e = m.attr('edge'); c = m.mix(m.math('MULTIPLY', e, .75), c, (.006, .004, .003, 1))
@@ -217,7 +217,7 @@ def leaf(m, col='#3f6b22', col2='#7d9a3a'):
 def shaft(m, col, st):
     """Lit haze under a lamp: additive, strongest at the lamp and in the middle of the cone (gp.x = 0 top .. 1 bottom)."""
     x = m.xyz(m.gp(), 0); lw = m.t.nodes.new('ShaderNodeLayerWeight'); fac = m.math('POWER', m.math('SUBTRACT', 1., lw.outputs['Facing']), 2.6)
-    k = m.math('MULTIPLY', m.math('POWER', m.math('SUBTRACT', 1., x, clamp=True), 2.2), fac); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.7, 4., .6), .25, .8, .5, 1.2))
+    k = m.math('MULTIPLY', m.math('POWER', m.math('SUBTRACT', 1., x, clamp=True), 1.7), fac); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.7, 4., .6), .25, .8, .5, 1.2))
     lp = m.t.nodes.new('ShaderNodeLightPath'); k = m.math('MULTIPLY', k, lp.outputs['Is Camera Ray'])
     e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = tuple(col[:3])+(1,); m._set(e.inputs[1], m.math('MULTIPLY', k, st)); t = m.t.nodes.new('ShaderNodeBsdfTransparent')
     a = m.t.nodes.new('ShaderNodeAddShader'); m.t.links.new(e.outputs[0], a.inputs[0]); m.t.links.new(t.outputs[0], a.inputs[1]); m.surf(a.outputs[0])
@@ -359,6 +359,25 @@ def light(kind, loc, power, col=(1, 1, 1), size=.1, look=None, spot=None, blend=
 
 # ------------------------------------------------------------------ figures
 CH = {}
+SHIRT = {   # the shipped figures all wear the same grey polo; a room full of them looks like a staff do
+ 'tpita': ('hoop', '#7a1420', '#d8cdb0'), 'tmatt': ('check', '#2c4a78', '#c9c2ae'), 'trangi': ('plain', '#6d2f3a', '#6d2f3a'), 'tmaree': ('plain', '#35606a', '#35606a'), 'tgaz': ('check', '#7c2418', '#1c1a1a'), 'tgraham': ('plain', '#e2dccb', '#e2dccb'), 'ttane': ('hoop', '#14223f', '#b8a14e'),
+ 'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
+ 'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
+def dress(objs, pat, c1, c2):
+    for o in objs:
+        me = o.data; A = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); v = np.empty(len(me.vertices)*3, 'f'); me.vertices.foreach_get('co', v); A.data.foreach_set('vector', v)
+        for i, mm in enumerate(me.materials):
+            mm = mm.copy(); me.materials[i] = mm; m = Mat.__new__(Mat); m.m = mm; m.t = mm.node_tree; b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; sk = b.inputs['Base Color']
+            if not sk.is_linked: continue
+            src = sk.links[0].from_socket; hsv = m.t.nodes.new('ShaderNodeSeparateColor'); hsv.mode = 'HSV'; m.t.links.new(src, hsv.inputs[0]); R = m.attr('rest', 'Vector'); z = m.xyz(R, 2)
+            k = m.math('MULTIPLY', m.rng(hsv.outputs[1], .12, .24, 1., 0., True), m.rng(hsv.outputs[2], .05, .12, 0., 1., True)); k = m.math('MULTIPLY', k, m.math('MULTIPLY', m.rng(z, .355, .365), m.rng(z, .605, .62, 1., 0.)))
+            if pat == 'hoop': col = m.mix(m.rng(m.math('PINGPONG', m.math('MULTIPLY', z, 11.), 1.), .47, .53), lin(c1), lin(c2))
+            elif pat == 'check': st = lambda q: m.rng(m.math('PINGPONG', m.math('MULTIPLY', q, 34.), 1.), .55, .65); col = m.mix(m.math('MULTIPLY', st(z), .5), lin(c1), lin(c2)); col = m.mix(m.math('MULTIPLY', st(m.math('ADD', m.xyz(R, 0), m.xyz(R, 1))), .5), col, lin(c2))
+            else: col = lin(c1)
+            sh = m.math('MULTIPLY', hsv.outputs[2], 3.6); dy = m.mix(1., col, m.comb(sh, sh, sh), 'MULTIPLY'); nd = dy.node; nd.clamp_result = False; m._set(sk, m.mix(k, src, dy))
+def link_to(light_ob, prefixes, name):
+    """light only the named material meshes (light linking)"""
+    c = bpy.data.collections.new(name); [c.objects.link(o) for o in bpy.data.objects if o.name.startswith(tuple('V_'+q for q in prefixes))]; light_ob.light_linking.receiver_collection = c; return light_ob
 def _aim(arm, bone, d):
     pb = arm.pose.bones.get('mixamorig:'+bone)
     if pb is None: return
@@ -369,7 +388,7 @@ def _turn(arm, bone, axis, ang):
     if pb is None: return
     bpy.context.view_layer.update(); W = arm.matrix_world @ pb.matrix; R = Quaternion(axis, ang).to_matrix() @ W.to_3x3(); pb.matrix = arm.matrix_world.inverted() @ (Matrix.Translation(W.translation) @ R.to_4x4()); bpy.context.view_layer.update()
 
-def figure(key, loc, yaw=0., pose='stand', height=1.72, seat=.46, look=0., nod=0., lean=0., hold=None, W=None, arms=None, rough=None):
+def figure(key, loc, yaw=0., pose='stand', height=1.72, seat=.46, look=0., nod=0., lean=0., hold=None, W=None, arms=None, shirt=None):
     """yaw 0 = faces -y (like every prop). Returns (root, armature, hand positions)."""
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ['SITE'], 'assets/chars', key+'.glb')); new = [o for o in bpy.data.objects if o not in old]
     for o in list(new):
@@ -395,10 +414,8 @@ def figure(key, loc, yaw=0., pose='stand', height=1.72, seat=.46, look=0., nod=0
         k = sd[0]; _aim(arm, sd+'Arm', d3(A[k], sg)); _aim(arm, sd+'ForeArm', d3(FA[k], sg)); _aim(arm, sd+'Hand', d3(FA[k], sg))
     if look: _turn(arm, 'Neck', up, look*.4); _turn(arm, 'Head', up, look*.6)
     if nod: _turn(arm, 'Head', l, nod)
-    if rough is not None:
-        for o in new:
-            if o.type == 'MESH':
-                for mm in o.data.materials: pass
+    if shirt is None: shirt = SHIRT.get(key)
+    if shirt: dress([o for o in new if o.type == 'MESH'], *shirt)
     return root, arm, {k: arm.matrix_world @ arm.pose.bones['mixamorig:%sHandMiddle1' % ('Left' if k == 'L' else 'Right')].head for k in 'LR'}
 
 # ------------------------------------------------------------------ props (front faces -y)
@@ -453,7 +470,7 @@ def pendant(W, x, y, ztop, zlamp, power=42, r=.17, shade='enamel_green', k=3250,
     n = 7; W.tube('flex', [(x+W.jit(.002), y, zlamp+r*1.55+(ztop-zlamp-r*1.55)*i/n) for i in range(n+1)], .0035, 6); W.lathe('brass', [(0, 0), (.045, -.0), (.042, -.018), (.012, -.03)][::-1], (x, y, ztop))
     P = W.M @ Vector((x, y, zlamp+r*.30)); light('POINT', P, power, kelvin(k), .028, name='pend', grp='a')
     if haze:
-        shaft('shaft_warm', kelvin(k), .5); R2 = r+drop*.62; V = lambda u, v: ((r*.96+(R2-r)*u)*math.cos(2*pi*v)+x, (r*.96+(R2-r)*u)*math.sin(2*pi*v)+y, zlamp-drop*u); g = [[V(i/11, j/48) for j in range(49)] for i in range(12)]
+        shaft('shaft_warm', kelvin(k), .16); R2 = r+drop*.62; V = lambda u, v: ((r*.96+(R2-r)*u)*math.cos(2*pi*v)+x, (r*.96+(R2-r)*u)*math.sin(2*pi*v)+y, zlamp-drop*u); g = [[V(i/11, j/48) for j in range(49)] for i in range(12)]
         N = []; F = []; pts = []; gp = []
         for i in range(12):
             for j in range(49): pts.append(g[i][j]); N.append((math.cos(2*pi*j/48), math.sin(2*pi*j/48), .6)); gp.append((i/11, 0, 0))

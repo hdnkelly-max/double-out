@@ -3,7 +3,7 @@ from venues_a import *
 import venues_a as K
 from room_pub import wall, TEX
 X1, Y0, Y1, ZC = 14.4, -4.8, 4.2, 2.80
-YB = -.5; OCHE = 2.37; BY = (YB, YB+1.62, YB+3.24)
+PY = math.radians(-12); YB = -.5; OCHE = 2.37; BY = (YB, YB+1.62, YB+3.24)
 FM = lambda n: lambda s: __import__('PIL.ImageFont', fromlist=['x']).truetype(FONT(n), s)
 
 @reg
@@ -320,12 +320,13 @@ def build(view):
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.30, YB-1.15, 2.55)); rimp = Vector((4.0, YB-1.5, 2.2)); rim2 = Vector((3.9, YB+1.25, 2.3)); fillp = Vector((.4, YB+1.4, 1.5))
     if view in ('pane', 'fig', 'env', 'white'):
         light('AREA', keyp, 40, kelvin(4000), .6, fx, name='key'); light('AREA', rimp, 26, (.45, .64, 1.), .5, fx, name='rim'); light('AREA', rim2, 22, kelvin(2900), .4, fx, name='rim2'); light('AREA', fillp, 6, kelvin(3600), 1.2, fx, name='fill')
-    ps = lambda p: [round(float(v), 3) for v in (lambda d: (-d.y, d.z, -d.x))((p-fx).normalized())]
+    pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
+    ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
     J = dict(envGain=1.1, key=dict(dir=ps(keyp), color='#ffe6c8', intensity=2.6, kelvin=4000), rim=dict(dir=ps(rimp), color='#9dbcff', intensity=1.6), rim2=dict(dir=ps(rim2), color='#ffc98e', intensity=1.2), fill=dict(dir=ps(fillp), color='#ffe9d0', intensity=.5), shadow=dict(color='#07060a', opacity=.55), exposure=1.0, haze=dict(color='#2b2a2a', amount=.05))
-    cams = dict(walk=dict(loc=(12.9, YB+.02, 1.46), look=(0, YB, 0), vfov=50, shift=(0, -.08), focus=8., fstop=2.8, clip=.5),
-        oche=dict(loc=(1.78, YB-5.1, 1.46), look=(1.22, 4.2, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=.95),
-        pane=dict(loc=(OCHE+.18-3.5, YB, 1.27), look=(6., YB+.55, 0), vfov=20.9, focus=3.5, fstop=2., clip=1.1),
-        card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=(9, YB+1.1, 0)))
+    cams = dict(walk=dict(loc=(12.2, YB-.55, 1.46), look=(0, YB+.75, 0), vfov=52, shift=(0, -.08), focus=8., fstop=2.8, clip=.5),
+        oche=dict(loc=(2.0, YB-5.1, 1.46), look=(1.08, 4.2, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=.95),
+        pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
+        card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}; J['groupNames'] = dict(a='tubes', b='windows and telly')
     return dict(cams=cams, json=J, exposure=.9, veil=(.006, .006, .0065), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
@@ -336,6 +337,6 @@ def people(view):
     S('leonard', 4.9, 5.35, .1, look=-.2)
     if far:
         S('tdave', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3); S('megan', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62); S('tscott', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47)
-        S('pete', 4.95, -3.38, pi, pose='sit', seat=.47, look=.4) if False else S('pete', 4.95, -3.38, pi+pi, pose='sit', seat=.47, look=.4) if False else S('pete', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tfallon', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tkane', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3); S('lewis', 7.35, -3.38, pi, pose='sit', seat=.47)
+        S('pete', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tfallon', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tkane', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3); S('lewis', 7.35, -3.38, pi, pose='sit', seat=.47)
         S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
         if view in ('pane', 'fig', 'env', 'card'): S('tblair', 10.7, .55, -pi/2+.5, look=.3); S('tjosh', 11.35, .25, pi/2+.4)
