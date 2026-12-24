@@ -33,7 +33,7 @@ const page=async(prof)=>{const ctx=await b.newContext(PROF[prof]);const p=await 
   const iv=setInterval(()=>{try{if(window.V&&V._qa&&V._qa.renderer){V._qa.renderer.render=function(){};clearInterval(iv);}}catch(e){}},50);
   {const iv0=setInterval(()=>{try{if(window.TOPS_RESET_MS!=null&&window.__dig&&!window.__digHub){window.__digHub=__dig();clearInterval(iv0);}}catch(e){}},5);}/* the state on the new page at the hub, before a held start runs */
 const st0=window.setTimeout;window.__st0=st0;window.setTimeout=(f,ms,...a)=>st0(f,Math.max(0,(ms||0)*0.2),...a);
-  try{if(!sessionStorage.getItem('__i')){sessionStorage.setItem('__i','1');localStorage.setItem('tops_rebrand','1');localStorage.setItem('tops_q20_app','nowalk');}}catch(e){}
+  try{if(!sessionStorage.getItem('__i')){sessionStorage.setItem('__i','1');localStorage.setItem('tops_rebrand','1');localStorage.setItem('tops_q20_app','nowalk');localStorage.setItem('tops_quietreset','0');/* 24 Dec: these cases are the hub-side reload; the default now waits for the next start (tests/look-reset.js) */}}catch(e){}
   /* at unload: was a match live, and the state the next page must show */
   addEventListener('beforeunload',()=>{try{const live=typeof S!=='undefined'&&S&&!S.done;sessionStorage.setItem('__snap',JSON.stringify({live,dig:window.__dig?__dig():null}));}catch(e){}});
   window.__dig=()=>{let tc=null;try{tc=JSON.stringify(save.tc||null);}catch(e){}const c=Object.assign({},career()||{});/* next = the next fixture, worked out when the hub asks for it (null right after a match) */delete c.next;return {career:JSON.stringify(c),slot:save.slot||'career',name:save.name,matches:save.matches||0,look:JSON.stringify(save.look||{}),walkon:save.walkon||null,
