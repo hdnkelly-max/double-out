@@ -54,7 +54,8 @@
     return `${pairs ? 'Pairs · ' : ''}${FMT(e)} · ${lg}`; };
   const FMT = (e) => e.kind === 'groupko' ? `group of 4, then ${e.size / 2}-player knockout` : `${e.size} players`;
   // the recommended event: the cheapest you can afford this week, unless a move-up event is affordable and your form beats its field
-  function recommend(c, C, cal) { const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
+  function recommend(c, C, cal) { if (C.recommend) return C.recommend(c, cal);   // S5: one rule for Play, the hub and this screen (tc/circuit.js)
+    const ok = cal.filter(e => e.canAfford && !e.invite); if (!ok.length) return null;
     let form = null; try { const f = window.TOPS_TOWN && TOPS_TOWN.form && TOPS_TOWN.form(); form = f && f.avg; } catch (e) {}
     const jump = ok.find(e => e.jump && form != null && form > PLAYS(C.LEVELS[e.level].avg + (e.field || 0), e.level)); if (jump) return jump.id;
     const big = ok.find(e => e.every >= 52 || e.span); if (big) return big.id;   // a big night (a Premier League night, a major) on this week leads it
@@ -64,8 +65,11 @@
   function reason(c, C, e, rec, cal, form) {
     if (e.card) { const bar = C.cardBar ? C.cardBar() : null; return bar ? `${bar.short.charAt(0).toUpperCase() + bar.short.slice(1)} or better earns your Tour Card.` : 'Semi-final or better earns your Tour Card.'; }   /* Q&D: S4 = the last 16 (Career's cardBar) */
     if (e.id === rec && (e.every >= 52 || e.span)) return e.span ? 'Premier League night: this week’s big night.' : 'This week’s big night. Once a year.';
-    if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level + 1)].n)}.`;
+    if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level === 4 ? 6 : c.level + 1)].n.replace(/^The /, ''))}.`;
     const others = cal.filter(x => x.id !== e.id && !x.invite);
+    { const f = e.field || 0, soft = others.some(x => (x.field || 0) >= f + 3), hard = others.some(x => (x.field || 0) <= f - 3), rich = others.every(x => e.purse > x.purse), seen = (c.history || []).some(h => h.id === e.id), dear = others.some(x => x.cost <= e.cost - 100), W = String(e.where || '').split(' · ').pop();
+      const a = e.invite && e.funded ? 'Your place is paid for.' : soft && dear ? 'A long way to go, and a softer draw when you get there.' : soft ? 'The softer draw this week.' : hard && rich ? 'The big money, and everybody turns up for it.' : hard ? 'The tougher field this week.' : rich && others.length ? 'The bigger purse this week.' : c.level >= 2 && !seen && W ? `You have not played ${W} yet.` : others.length && others.every(x => e.cost <= x.cost) ? 'The cheap one.' : e.id === rec ? 'Your best bet this week.' : '';
+      if (a) return a + (e.id === rec && form == null && !(c.history || []).length ? ' Your first average comes tonight.' : ''); }
     if (e.id === rec) { const cheaper = others.every(x => e.cost <= x.cost), smaller = others.every(x => e.size <= x.size);
       const a = cheaper && smaller && others.length ? 'The cheaper night and a smaller field.' : cheaper && others.length ? 'The cheapest night this week.' : smaller && others.length ? 'The smaller field this week.' : 'Your best bet this week.';
       return a + (form == null ? ' Your first average comes tonight.' : ''); }
@@ -239,7 +243,7 @@
   /* ---------- the shell: top bar and the tab bar at the bottom (after every render: rb.js redraws the tabs each time) ---------- */
   function shell() { const a = $id('rbApp'); if (!a) return; a.classList.add('s4h');
     const c = ST(), C = CI(), sub = $id('s4hSub');
-    if (c && C) { const t = `${SHORT[c.level] === 'Trans-Tas' ? 'Trans-Tasman' : C.LEVELS[c.level].n.split(' ')[0]} · Week ${c.week}`; if (sub) sub.textContent = t; else { const nm = $id('rbName'); if (nm) { const s = document.createElement('small'); s.id = 's4hSub'; s.textContent = t; nm.insertAdjacentElement('afterend', s); } } }
+    if (c && C) { const t = `${['Kauri Arms', 'RSA', 'Opens', 'DPNZ', 'Trans-Tasman', 'Pro Tour', 'Palace'][c.level]} · Week ${c.week}`; if (sub) sub.textContent = t; else { const nm = $id('rbName'); if (nm) { const s = document.createElement('small'); s.id = 's4hSub'; s.textContent = t; nm.insertAdjacentElement('afterend', s); } } }
     const rg = $id('rbRing'); if (rg && !rg.querySelector('.s4h-ring')) { const lv = ((rg.textContent || '').match(/\d+/) || ['1'])[0], bar = rg.querySelector('.rb-lvb i'), p = bar ? Math.max(0, Math.min(100, parseFloat(bar.style.width) || 0)) : 0, C2 = 2 * Math.PI * 17;
       rg.innerHTML = `<span class="s4h-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acc,#fff)" stroke-width="3" stroke-linecap="${p > 0 ? 'round' : 'butt'}"${p > 0 ? '' : ' stroke-opacity="0"'} stroke-dasharray="${(C2 * p / 100).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${lv}</b></span>`; rg.setAttribute('aria-label', 'Level ' + lv + ', ' + Math.round(p) + '% to the next'); }
     const b = $id('rbBank'); if (b && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', '<i aria-hidden="true"></i>');
