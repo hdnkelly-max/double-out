@@ -479,7 +479,10 @@ def spot(loc, tgt, w, col, ang=40, blend=.5, r=.05, name='spot'):
     o = bpy.data.objects.new(name, l); o.location = loc; bpy.context.scene.collection.objects.link(o); aim(o, tgt); return o
 def area(loc, tgt, w, col, sx, sy=None, name='area', cam=False, spread=180):
     l = bpy.data.lights.new(name, 'AREA'); l.energy = w; l.color = col; l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy or sx; l.spread = math.radians(spread)
-    o = bpy.data.objects.new(name, l); o.location = loc; bpy.context.scene.collection.objects.link(o); aim(o, tgt); o.visible_camera = cam; return o
+    o = bpy.data.objects.new(name, l); o.location = loc; bpy.context.scene.collection.objects.link(o); aim(o, tgt); o.visible_camera = cam
+    if not cam:   # never seen by the lens itself (object visibility alone is not enough for lamps in this build)
+        l.use_nodes = True; nt = l.node_tree; e = [n for n in nt.nodes if n.type == 'EMISSION'][0]; lp = nt.nodes.new('ShaderNodeLightPath'); m = nt.nodes.new('ShaderNodeMath'); m.operation = 'SUBTRACT'; m.inputs[0].default_value = 1; nt.links.new(lp.outputs['Is Camera Ray'], m.inputs[1]); nt.links.new(m.outputs[0], e.inputs['Strength'])
+    return o
 def point(loc, w, col, r=.05):
     l = bpy.data.lights.new('pt', 'POINT'); l.energy = w; l.color = col; l.shadow_soft_size = r; o = bpy.data.objects.new('pt', l); o.location = loc; bpy.context.scene.collection.objects.link(o); return o
 
