@@ -1,6 +1,8 @@
 perf static
+perf profile
 perf slow
 perf fast
 perf gpu
+perf soak 10 1
 perf caught
 perf cover
