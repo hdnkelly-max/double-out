@@ -14,10 +14,10 @@ const visit = (E, t, beds) => beds.map((b, i) => [t + i * 2.0, () => { E.play('w
 const SC = {
   bed: v => [v, 10, () => []],
   visit60: v => [v, 11, E => visit(E, 1.5, ['hit_treble', 'hit', 'hit']).concat([[1.5 + 4.53, () => { E.say('s26', { delay: .22 }); E.react('lo'); }]])],
-  one80: v => [v, 13, E => visit(E, 1.5, ['hit_treble', 'hit_treble', 'hit_treble']).concat([[1.5, () => E.play('perfect')], [3.5, () => E.play('perfect', { semi: 2 })], [5.5, () => E.play('perfect', { semi: 4 })], [6.03, () => { E.play('max180'); E.react('max'); E.say('lee_180', { delay: 1.15 }); }]])],
+  one80: v => [v, 13, E => visit(E, 1.5, ['hit_treble', 'hit_treble', 'hit_treble']).concat([[1.5, () => E.play('perfect')], [3.5, () => E.play('perfect', { semi: 2 })], [5.5, () => E.play('perfect', { semi: 4 })], [6.03, () => { E.play('max180'); E.react('max'); E.say('lee_180', { delay: .95 }); }]])],
   ton40: v => [v, 9, E => [[2, () => { E.play('hit_treble'); E.play('ton40', { at: .05 }); E.react('big'); E.say('s140', { delay: .3 }); }]]],
-  matchwin: v => [v, 14, E => [[1, () => E.hush(.28)], [1.2, () => E.play('heart', { gain: 2 })], [2.35, () => E.play('heart', { gain: 2 })], [3.0, () => E.play('whoosh')], [3.53, () => { E.play('hit_double'); E.play('match', { at: .1 }); E.react('match'); E.hush(1); E.say('gsm', { delay: 1.5 }); }]]],
-  legwin: v => [v, 9, E => [[2, () => { E.play('hit_double'); E.play('leg', { at: .08 }); E.react('leg'); E.say('gl1', { delay: .5 }); }]]],
+  matchwin: v => [v, 14, E => [[1, () => E.hush(.28)], [1.2, () => E.play('heart', { gain: 2 })], [2.35, () => E.play('heart', { gain: 2 })], [3.0, () => E.play('whoosh')], [3.53, () => { E.play('hit_double'); E.play('match', { at: .5 }); E.react('match'); E.hush(1); E.say('gsm', { delay: .2 }); }]]],
+  legwin: v => [v, 9, E => [[2, () => { E.play('hit_double'); E.play('leg', { at: .06 }); E.react('leg'); E.say('gl1', { delay: .5 }); }]]],
   bust: v => [v, 7, E => [[2, () => { E.play('hit'); E.play('bust', { at: .05 }); E.react('bust'); E.say('bust', { delay: .35 }); }]]],
   bounce: v => [v, 6, E => [[1, () => E.play('whoosh')], [1.53, () => { E.play('bounce'); E.play('clatter', { at: .33 }); E.react('ooh'); }]]],
   walkon: v => [v, 15, (E, X) => [[.5, () => { E.react('mc'); X.music('s3/music/walkon/arena.mp3', -5, 0); }], [11, () => { X.stop(1.2); E.say('gameon'); }]]],
