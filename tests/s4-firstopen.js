@@ -27,7 +27,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
       if (s.welS4 && s.wel) break; }
     const any = seen.find(s => s.s4 && s.loader); out[v.k] = { frames: seen.length, last: seen[seen.length - 1], loader: any || null };
     if (!any || !any.mark || !/Season [45]/.test(any.tag || '')) fail.push(v.k + ': the loader is not in the Season 4 look ' + JSON.stringify(any));
-    if (!seen.some(s => s.welS4 && s.wel)) fail.push(v.k + ': the Season 4 welcome never showed ' + JSON.stringify(out[v.k].last));
+    /* a brand-new player has had no welcome overlay since 8 Dec (tc/s4first.js: the sign-in and the title already say it; tests/s3-welcome.js holds that): what must show is a dressed sign-in or title */
+    if (!seen.some(s => (s.welS4 && s.wel) || (s.login && s.loginS4) || (s.title && s.titleS4))) fail.push(v.k + ': no dressed screen ever showed ' + JSON.stringify(out[v.k].last));
     await ctx.close(); }
 
   // B: sign-in, welcome seen

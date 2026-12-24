@@ -23,6 +23,7 @@
     if (foot) foot.classList.toggle('two', [...foot.querySelectorAll('button')].filter(b => !b.hidden && b.id !== 'btnCalib' && getComputedStyle(b).display !== 'none').length > (innerWidth < 375 ? 3 : 4)); }
   function title() { const t = $id('title'); if (!t || t.hidden || !t.classList.contains('s4r')) return; shade(t); mark(t.querySelector('.hero .wm img'));
     const ws = t.querySelector('.wm-sub'); if (ws && !ws.dataset.lk) { ws.dataset.lk = '1'; ws.className = 'wm-sub lkt-season'; ws.innerHTML = SEASON; }
+    t.classList.toggle('lkt-new', !has());
     const c = has(), nm = (() => { try { return save.name || ''; } catch (e) { return ''; } })(), low = t.querySelector('.s4r-low'), foot = t.querySelector('.s4r-foot'), nb = $id('btnNewCareer'), ct = $id('btnContinue');
     if (low) { let w = low.querySelector('.lkt-who'); if (!w) { w = document.createElement('div'); w.className = 'lkt-who'; low.prepend(w); } const h = c && nm ? `<b>${esc(nm)}</b><span>${whoLine()}</span>` : ''; if (w._h !== h) { w._h = h; w.innerHTML = h; w.hidden = !h; } if (low.firstChild !== w) low.prepend(w);
       if (nb) { nb.classList.toggle('lkt-quiet', c); const T = c ? 'New career' : 'Start your career'; if (nb.firstChild && nb.firstChild.nodeType === 3) { if (nb.firstChild.nodeValue !== T) nb.firstChild.nodeValue = T; } else nb.prepend(T);

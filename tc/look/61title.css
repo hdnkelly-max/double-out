@@ -14,6 +14,8 @@ html.look:not(#_) #title .tl .hero{position:absolute!important;left:0!important;
 html.look:not(#_) #title .tl .hero .wm img{display:block;width:clamp(150px,44vw,196px)!important;height:auto!important;max-width:none!important;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))!important}
 html.look:not(#_) :is(#title,#login) .lkt-season{display:flex!important;align-items:center;gap:8px;margin:0!important;font:600 13px/1 var(--t-b)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;color:var(--t-ink)!important;text-shadow:0 1px 8px rgba(0,0,0,.9)!important}
 .lkt-season b{color:var(--t-gold);font-weight:600}
+/* outside the Kauri on a phone the pub's own sign hangs right under the mark: the season line steps aside for it */
+@media (max-aspect-ratio:4/5){html.look:not(#_) #title.lkt-new .lkt-season{visibility:hidden}}
 /* ---- icon buttons ---- */
 html.look:not(#_) #title .s4r-top{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none}
 html.look:not(#_) #title .s4r-ib{pointer-events:auto;width:44px;height:44px;border:0;border-radius:50%;background:rgba(7,8,10,.38);color:var(--t-ink);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
