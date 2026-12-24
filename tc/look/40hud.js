@@ -42,30 +42,38 @@
   /* ---------- 2 the dock ---------- */
   let seenDarts = 0, seenKey = '';
   const chips = (r, alt) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${alt ? ' a' : ''}">${esc(x === 'BULL' ? 'Bull' : x)}</b>`).join('');
+  const wob = i => { try { const P = S.pub, d = P && P.p[i]; return d ? { lv: Math.min(8, d.lvl | 0), cards: (P.cards && P.cards.n[S.p[i].key]) | 0 } : null; } catch (e) { return null; } };   // Games night: how wobbly, how many cards
   window.TOPS_HUDVIEW = function (d) {
-    const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur; level(tierNo());
+    const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
+    const sides = S.teams ? [[0, 2], [1, 3]].map(a => a.filter(i => S.p[i])) : S.p.map((_, i) => [i]), many = sides.length > 2, on = sides.findIndex(a => a.includes(act));
     // a dart that landed since the last draw drops into its slot; a redraw of the same visit does not play it again
     const key = act + '|' + (S.turnN | 0), n = S.visit.length; if (key !== seenKey) { seenKey = key; seenDarts = 0; } const fresh = n > seenDarts ? n - 1 : -1; seenDarts = n;
     const slots = `<div class="bsl" aria-label="Darts this visit">${[0, 1, 2].map(k => { const v = S.visit[k]; const nw = k === fresh ? ' nw' : '';
       return v ? `<i class="d${v.bust ? ' bu' : /^T/.test(v.label) ? ' tr' : ''}${nw}">${v.bust ? 'Bust' : esc(v.label === 'BULL' ? 'Bull' : v.label === 'MISS' ? 'Miss' : v.label)}</i>` : `<i class="${!d.over && k === n ? 'nx' : ''}"></i>`; }).join('')}</div>`;
-    const lr = d.lr, stat = i => { if (d.pair) return d.sub(i); const p = S.p[i], a = `Avg <u>${d.avgOf(p, i)}</u>`;
-      const last = act !== i && lr && lr.who === d.nameOf(p) && !lr.won ? ` <em class="blv${lr.bust ? ' bust' : ''}">Last <u>${lr.bust ? 'Bust' : lr.tot}</u></em>` : '';
-      return a + last + (i === 0 && d.hr ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : ''); };
+    const lr = d.lr, label = a => S.teams ? a.map(i => d.nm1(d.nameOf(S.p[i]))).join(' & ') : d.label(a[0]);
+    const stat = a => { const i = a[0], p = S.p[i], live = a.includes(act), av = S.teams && live ? act : i; if (d.pair) return d.sub(i);
+      const last = !live && lr && a.some(k => lr.who === d.nameOf(S.p[k])) && !lr.won ? ` <em class="blv${lr.bust ? ' bust' : ''}">Last <u>${lr.bust ? 'Bust' : lr.tot}</u></em>` : '', w = wob(i);
+      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
+      return `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>${last}${extra}`; };
     const cell = (v, l, c) => `<span class="bn${c || ''}"><small>${l}</small>${v}</span>`;
-    const row = i => { const on = act === i, nm = d.label(i), p = S.p[i];
-      return `<div class="brow${on ? ' on' : ''} ${i ? 'op' : 'me'}"><span class="bmk"></span><div class="bnm"><div class="bnl"><b class="${nm.length > 14 ? 'xl' : nm.length > 9 ? 'lg' : ''}">${esc(nm)}</b><small>${stat(i)}</small></div>${on ? slots : ''}</div>`
+    const row = a => { const i = a[0], live = a.includes(act), nm = label(a), p = S.p[i], up = S.teams && live ? d.nm1(d.nameOf(S.p[act])) : '';
+      return `<div class="brow${live ? ' on' : ''} ${i ? 'op' : 'me'}${p.left ? ' left' : ''}"><span class="bmk"></span><div class="bnm"><div class="bnl"><b class="${nm.length > 14 ? 'xl' : nm.length > 9 ? 'lg' : ''}">${esc(nm)}</b><small>${up ? `<em><u>${esc(up)}</u> to throw</em>` : stat(a)}</small></div>${live ? slots : ''}</div>`
         + (z ? cell(z.won[i] || 0, 'Sets', ' s') : '') + cell(p.legs || 0, 'Legs') + `<span class="bsc">${p.score}</span></div>`; };
+    // three to five players: the thrower's row, then everyone else side by side in throwing order
+    const rest = () => { const from = on < 0 ? 0 : on + 1, a = sides.map((_, k) => sides[(from + k) % sides.length]).filter(q => !q.includes(act)); let nx = on >= 0;
+      return `<div class="hp-rest n${a.length}">${a.map(q => { const i = q[0], p = S.p[i], w = wob(i), next = nx && !p.left; if (next) nx = false;
+        return `<span class="hp-c${i === 0 ? ' me' : ''}${p.left ? ' left' : ''}"><small>${esc(d.first(p))}${next ? ' <em>next</em>' : ''}</small><b>${p.score}</b><i>${p.legs || 0}</i>${w ? `<u style="--w:${w.lv / 8}"></u>` : ''}</span>`; }).join('')}</div>`; };
     const need = z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
-    let strip, cls = '';
-    if (bull) { cls = ' bl'; strip = `<span class="bt"><b>${S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
-    else if (d.mine && d.opened && d.left && d.stake(0) && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${d.stake(0) === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
+    const st = bull ? '' : d.stake(S.cur), F = window.TOPS_FEEL; let strip, cls = '';
+    if (bull) { cls = ' bl'; const mineUp = S.cur === 0; strip = `<span class="bt"><b>${mineUp && S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
+    else if (d.mine && d.opened && d.left && st && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${st === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
     else if (d.sug) { const own = d.mine || d.mateT; cls = ' hh' + (own ? '' : ' op');
-      strip = `<span class="hl bhint${own ? '' : ' op'}"><i class="hk">${own ? 'Out' : `${esc(d.first(d.op))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
+      strip = `<span class="hl bhint${own ? '' : ' op'}"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
         + (d.alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(d.alt.join(' '))}" aria-label="Aim for ${esc(d.alt.join(' '))}"><i class="hk">or</i>${chips(d.alt, 1)}</button>` : '')
         + (d.rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${d.hudRt}" aria-label="More routes">More</button>` : ''); }
     else { const t = [S.p[0].t180 || 0, S.p[1].t180 || 0];
-      strip = `<span class="bt"><b>${need}</b> ${ft}</span>${d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
-    return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}">${row(0)}${row(1)}<div class="bft${cls}">${strip}</div></div>`;
+      strip = `<span class="bt"><b>${need}</b> ${ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
+    return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}${many ? ' many' : ''}">${many ? (bull ? rest() : row(sides[on]) + rest()) : row(sides[0]) + row(sides[1])}<div class="bft${cls}">${strip}</div></div>`;
   };
 
   /* ---------- 3 the split line, and what stands on it ---------- */
@@ -75,13 +83,13 @@
   // v11.js draws the number, picks the band (white 0-59, silver 60-99, gold 100+), times it and clears it; this only sets what is in it
   window.TOPS_HUDSTAMP = function (el, n, band, sub, who) {
     const ton = n >= 100, nm = who ? esc(String(who)) : '';
-    el.className = band + (ton ? ' ton' : '') + (n >= 140 ? ' big' : '') + (who ? ' opp' : '');
+    el.className = band + (ton ? ' ton' : '') + (n >= 140 ? ' v140' : '') + (who ? ' opp' : '');
     el.innerHTML = ton ? `<div class="vs-n"><i>${n}</i></div><div class="vs-w"><b>${say(n)}</b>${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div>`
       : `<div class="vs-w">${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div><div class="vs-n"><i>${n}</i></div>`;
   };
   function furniture() {
     if ($id('huSplit') || !document.body) return;
-    const s = document.createElement('div'); s.id = 'huSplit'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i><b>TOPS</b>'; document.body.appendChild(s);
+    const s = document.createElement('div'); s.id = 'huSplit'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>'; document.body.appendChild(s);
   }
   if (document.body) furniture(); else document.addEventListener('DOMContentLoaded', furniture);
 
@@ -98,16 +106,17 @@
       const cls = n => n.length > 15 ? ' xl' : n.length > 9 ? ' long' : '';
       const fig = (look, nm, me) => { const u = art(look, nm, opts.tier, 'hero'); return u ? `<img class="pt cast" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
       const side = (c, nm, look, a, tag) => `<div class="pl ${c}"><div class="ph">${fig(look, nm, c === 'me')}</div><div class="pt-n"><b class="nm${cls(nm)}">${esc(nm)}</b>${a == null ? '' : `<span class="av"><small>${opts.pairs ? 'Team average' : 'Average'}</small>${a.toFixed(1)}</span>`}</div></div>`;
+      const ps = (() => { try { return S && S.p && S.p.length > 2 ? S.p : null; } catch (e) { return null; } })(), mates = ps ? ps.map((p, i) => side(i % 2 ? 'op' : 'me', i ? (p.disp || p.name || '').split(' ')[0] : o.me, i ? p.look : save.look, null)).join('') : '';
       const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_LOOKVENUE ? window.TOPS_LOOKVENUE(lv, 'walk') : '';
       return `<div class="card fo" role="dialog" aria-label="Match intro"><div class="fo-bg" style="background-image:${nw ? `url(${nw}),` : ''}url(${bg})"></div><div class="fo-sh"></div>
-        <div class="hdr"><span class="t">${esc(o.boss ? 'Mini boss' : o.round || 'Match')}</span><div class="evn${o.ev.length > 20 ? ' long' : ''}">${esc(o.ev)}</div><span class="ev">${esc(o.at)}</span></div>
-        <div class="vs${o.them ? '' : ' solo'}">${side('me', o.me, save.look, o.meAvg)}${o.them ? `<i class="v">V</i>${side('op', o.them, p1 && p1.look, o.themAvg)}` : ''}</div>
+        <div class="hdr">${o.boss || o.round ? `<span class="t">${esc(o.boss ? 'Mini boss' : o.round)}</span>` : ''}<div class="evn${o.ev.length > 20 ? ' long' : ''}">${esc(o.ev)}</div><span class="ev">${esc(o.at)}</span></div>
+        <div class="vs${o.them ? '' : ' solo'}${mates ? ' many' : ''}">${mates || side('me', o.me, save.look, o.meAvg)}${!mates && o.them ? `<i class="v">V</i>${side('op', o.them, p1 && p1.look, o.themAvg)}` : ''}</div>
         <div class="fo-ft"><div class="fo-row"><div class="fm${o.fmt.length > 22 ? ' long' : ''}">${esc(o.fmt)}</div>${st ? `<div class="stk"><small>Winner takes</small><b>${esc(st)}</b></div>` : ''}</div>${o.rule ? `<div class="rule">${esc(o.rule)}</div>` : ''}${o.fact ? `<div class="fact">${esc(o.fact)}</div>` : ''}<div class="go"><span>Tap to start</span></div></div></div>`;
     },
     /* the figures: the cast's own art when it is in, else the game's throwing-pose render (transparent, 480x600), drawn once each in an idle moment after the
        entrance so nothing stutters; the small portrait stands in until then and stays if the render is not ready */
     mount(el, o, p0, p1, opts) {
-      const jobs = [['.pl.me .ph', save.look, o.me], ['.pl.op .ph', p1 && p1.look, o.them]]; let tries = 0;
+      const many = el.querySelector('.vs.many') && S && S.p, jobs = many ? S.p.map((p, i) => [`.pl:nth-child(${i + 1}) .ph`, i ? p.look : save.look, i ? p.name : o.me]) : [['.pl.me .ph', save.look, o.me], ['.pl.op .ph', p1 && p1.look, o.them]]; let tries = 0;
       const step = () => { if (!el.isConnected || el.classList.contains('out')) return; const j = jobs[0]; if (!j) return; const ph = j[2] && el.querySelector(j[0]);
         if (!ph || ph.querySelector('.cast,.cut')) { jobs.shift(); return step(); }
         let u = ''; try { u = art(j[1], j[2], opts.tier, 'hero') || (typeof V !== 'undefined' && V.heroShot ? V.heroShot(j[1], j[2], opts.tier) : ''); } catch (e) {}

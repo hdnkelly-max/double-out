@@ -27,6 +27,8 @@
   const short = p => { const n = nameOf(p); return n.length <= 16 ? n : first(p); };
 
   function active() {
+    /* S5 LOOK: every real match gets the one dock: online (2 to 5 players and teams), pass and play and team nights too (24 Dec, coordinator: "the online mode must use your HUD") */
+    try { if (window.TOPS_LOOK && window.TOPS_HUDVIEW && HUD && S && S.p && S.p.length >= 2 && (S.online || S.local || S.teams || S.p.length > 2)) return !S.practice && !S.drill && !(S.s4 && (S.s4.cr || S.s4.k)) && !document.body.classList.contains('s4-board') && document.body.classList.contains('lk-match'); } catch (e) {}
     try { const pr = HUD && !!(S && S.s4 && S.s4.pair && !S.s4.cr && !S.s4.k);   /* hud=1: a pairs night gets the same bug (the format board is hidden by CSS) */
       return !!(S && S.p && S.p.length === 2 && !S.p[0].ai && S.p[1].ai && !S.practice && !S.online && !S.local && !S.teams && !S.drill && (pr || !S.mateTurn) && !(S.s4 && (S.s4.cr || S.s4.k || (S.s4.pair && !pr))) && (pr || !document.body.classList.contains('s4-board')) && document.body.classList.contains('lk-match')); } catch (e) { return false; }
   }
@@ -44,6 +46,7 @@
     where = where.replace(/\bHenderson RSA\b/g, 'Tūī Downs RSA');
     if (!where || where.toLowerCase() === comp.toLowerCase()) where = 'Match play';
     // Experience set 5: a money match says so (it used to read 'Pub league'): the back room, the purse, no round
+    if (S.online) { comp = 'Online'; where = 'Room ' + ((typeof NET !== 'undefined' && NET.room) || ''); round = ''; } else if (S.local) { comp = 'Pass and play'; if (where === 'Match play') where = 'Pass and play'; }
     if (money()) { comp = 'Money match'; where = 'Money match · back room'; round = ''; }
     return { comp, where, round };
   }
@@ -92,7 +95,7 @@
   function hudHtml() {
     const z = S.s4 && S.s4.sets, pair = S.s4 && S.s4.pair, need = z ? z.legs : Math.ceil(S.bestOf / 2), me = S.p[0], op = S.p[1], cur = S.p[S.cur], L = level(), nm = names();
     if (money() && innerWidth <= 370) nm.where = 'Money match';   /* 360 wide: the strip clipped 'MONEY MATCH · BACK R…'; the venue stays in the line under it */
-    const mine = S.cur === 0 && !S.bull && !S.mateTurn, mateT = !!(pair && S.cur === 0 && S.mateTurn);
+    const mine = (S.cur === 0 || !!(window.TOPS_HUDVIEW && !S.online && !cur.ai)) && !S.bull && !S.mateTurn, mateT = !!(pair && S.cur === 0 && S.mateTurn);   /* pass and play: whoever is up is a person holding this phone */
     const winsSet = i => S.p[i].legs === need - 1, winsMatch = i => winsSet(i) && (!z || z.won[i] === z.toWin - 1), stake = i => winsMatch(i) ? 'match' : z && winsSet(i) ? 'set' : '';
     const last = S.visit[S.visit.length - 1], over = S.visit.length >= 3 || !!(last && last.bust) || cur.score === 0, left = S.bull ? 0 : over ? 0 : 3 - S.visit.length;
     const lr = S.lastRec, lastPill = mine && !pair && lr && lr.who === nameOf(op) && !lr.won ? `<span class="blv${lr.bust ? ' bust' : ''}">LAST <b>${lr.bust ? 'BUST' : lr.tot}</b></span>` : '';
@@ -135,7 +138,7 @@
   let bug = null, ev = null, lastBody = '', lastCls = '', lastEv = '';
   function ensure() {
     if (!bug) { const hud = $id('hud'); if (!hud) return false; bug = document.createElement('div'); bug.id = 's4bug'; bug.setAttribute('aria-live', 'polite'); hud.appendChild(bug);
-      bug.addEventListener('click', e => { const mo = HUD && e.target.closest('[data-s4more]'); if (mo) { e.preventDefault(); e.stopPropagation(); hudRt = !hudRt; try { render(); } catch (x) {} return; } const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && S.cur === 0 && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
+      bug.addEventListener('click', e => { const mo = HUD && e.target.closest('[data-s4more]'); if (mo) { e.preventDefault(); e.stopPropagation(); hudRt = !hudRt; try { render(); } catch (x) {} return; } const al = HUD && e.target.closest('[data-s4alt]'); if (al) { e.preventDefault(); e.stopPropagation(); try { if (S && !S.busy && !S.done && (S.cur === 0 || (!S.online && !S.p[S.cur].ai)) && !S.mateTurn) { S.plan = al.getAttribute('data-s4alt').split(' '); S.planPicked = true; const t = targetPoint(S.plan[0]); setAim(t.x, t.y); renderRoutes(); updateUI(); } } catch (x) {} return; } const b = e.target.closest('[data-s4rt]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { LOOK.routesOpen = !LOOK.routesOpen; renderRoutes(); } catch (x) {} }); }
     if (!ev) { const top = document.querySelector('#hud .top'), tr = $id('hudTr'); if (top) { ev = document.createElement('div'); ev.className = 's4m-ev'; if (tr && tr.parentNode === top) top.insertBefore(ev, tr); else top.appendChild(ev); } }
     return true;
   }
