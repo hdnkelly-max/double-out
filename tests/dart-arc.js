@@ -2,7 +2,7 @@
 // 1. A thrown dart arrives descending (point down, flights up): in the 2.4 s checkout flight the dart is rising early and its
 //    last sampled frame is already nose-down (the old build kept rising to the board, then snapped down when it stuck).
 // 2. Landing: the stuck dart's TIP is on the scored point (D20, T20, D6, bull, 20/1 wire hit, opponent throw) within 0.5 mm,
-//    and its pitch is about -6 degrees (flights up, point down).
+//    and its pitch is about -6 degrees (flights up, point down); -13 with the new look (24 Dec, tc/look/20board.js), where the whole dart shows.
 // 3. The scored bed flashes on landing (a bright additive mesh appears) and is gone within 1.5 s; a miss does not flash.
 // 4. Bad flight inputs (zero duration) do not throw and still stick a dart.
 // 5. No page errors.
@@ -21,7 +21,7 @@ for(let i=0;i<20;i++){await p.evaluate(()=>{try{if(window.TOPS_S4INTRO&&TOPS_S4I
 await p.waitForTimeout(2500);
 const fails=[];
 const cases=[['D20',0,-165,400,0],['T20',-3,-103,400,0],['D6',165,0,400,0],['bull',0,0,400,0],['20/1 wire',9,-120,400,0],['opp D16',-100,130,400,1],['checkout D20',0,-165,2400,0],['miss',0,-195,400,0]];
-const res={};
+const res={};const wantP=await p.evaluate(()=>-(window.TOPS_LOOK?(window.TOPS_DARTP||.227):.105)*180/Math.PI);
 for(const [lab,x,y,dur,who] of cases){
  const r=await p.evaluate(([x,y,dur,who])=>new Promise(res=>{S.boNext=false;S.aiBo=false;const samples=[];let flashSeen=0,done=false;const from=who?V.oppHandWorld():V.handWorld();
   V.fly(from,x,y,who,dur,.05,()=>{done=true;window.__landT=performance.now();const f0=V._qa.darts().beds;window.__pk=V._qa.darts().bedPk;const st=V.stuck[V.stuck.length-1];const dd=st.children[0];dd.updateWorldMatrix(true,false);const q=new THREE.Quaternion();dd.getWorldQuaternion(q);const tip=new THREE.Vector3(0,0,dd.userData.tipZ||-.07).applyMatrix4(dd.matrixWorld);const v=new THREE.Vector3(0,0,-1).applyQuaternion(q);
@@ -31,7 +31,7 @@ for(const [lab,x,y,dur,who] of cases){
  res[lab]=r;
  if(r.err){fails.push(lab+': '+r.err);continue;}
  const ex=Math.hypot(r.tipMm[0]-x,r.tipMm[1]-y);if(!(ex<=.5))fails.push(lab+': tip '+ex.toFixed(2)+' mm from the scored point');
- if(!(r.pitch<-4.5&&r.pitch>-7.5))fails.push(lab+': stuck pitch '+r.pitch.toFixed(1)+' (want about -6)');
+ if(!(r.pitch<wantP+1.5&&r.pitch>wantP-1.5))fails.push(lab+': stuck pitch '+r.pitch.toFixed(1)+' (want about '+wantP.toFixed(1)+')');
  if(lab==='miss'){if(r.flashSoon)fails.push('miss flashed a bed');}else{if(!r.flashSoon)fails.push(lab+': no bed flash on landing');}
  if(!r.flashGone)fails.push(lab+': bed flash still there 1.5 s later');
  // 6. The flash scales with the bed: single .2, treble/double .34, bull .45 (miss: none)
