@@ -40,8 +40,10 @@
     // the merged config for castgTint: base = the CASTG entry (or null). Off, or the reference: the CASTG entry exactly as before.
     cfg(k, base) { const e = entry(k); if (!e) return base || null; const o = Object.assign({}, base || {}); ['shirt', 'lo', 'cap', 'rough', 'skin', 'res', 'lw'].forEach(f => { if (e[f] != null) o[f] = e[f]; }); return o; },
     hand(k) { const e = entry(k); return e ? e.hand : 1; },
+    // the figures with the modelled hand (s4/look/chars, 25 Dec) are sized per body and hold their dart to the millimetre: they carry forearm twist joints, the old files do not. No table scale on them
+    fitted(rootObj, k) { return !!rootObj.getObjectByName(k + '_RightForeArmTwist'); },
     // idempotent: the bone's own scale is remembered once (userData survives clone) and the table scale is always set from it, never multiplied onto the current value
-    hands(rootObj, k) { const hs = this.hand(k); ['LeftHand', 'RightHand'].forEach(n => { const b = rootObj.getObjectByName(k + '_' + n); if (!b) return; if (!b.userData.ccRest) b.userData.ccRest = b.scale.toArray(); const r = b.userData.ccRest; b.scale.set(r[0] * hs, r[1] * hs, r[2] * hs); }); },
+    hands(rootObj, k) { const hs = this.fitted(rootObj, k) ? 1 : this.hand(k); ['LeftHand', 'RightHand'].forEach(n => { const b = rootObj.getObjectByName(k + '_' + n); if (!b) return; if (!b.userData.ccRest) b.userData.ccRest = b.scale.toArray(); const r = b.userData.ccRest; b.scale.set(r[0] * hs, r[1] * hs, r[2] * hs); }); },
     lit(k) { const e = entry(k); return e ? e.lit : 1; },
     keys() { return Object.keys(TBL); }
   };
