@@ -276,6 +276,6 @@ if __name__ == '__main__':
     bad = []
     for i in ids:
         try:
-            f, sc, k = T[i]; reset(700, 900, k.get('spp', 512)); f(); shoot(i, shoot_h.v, sc, k.get('tilt', 7), k.get('k', 1.), dist=k.get('dist', 5.), exposure=k.get('exposure', .1), yaw=k.get('yaw', 0))
+            f, sc, k = T[i]; reset(700, 900, k.get('spp', 384), ss=1.4); f(); shoot(i, shoot_h.v, sc, k.get('tilt', 7), k.get('k', 1.), dist=k.get('dist', 5.), exposure=k.get('exposure', .1), yaw=k.get('yaw', 0))
         except Exception: import traceback; traceback.print_exc(); bad.append(i)
     if bad: print('FAILED', bad); sys.exit(1)

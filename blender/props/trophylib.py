@@ -205,7 +205,7 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
     ld = [o for o in bpy.context.scene.objects if o.name.startswith('lid')]
     if ld: only([softbox((-6 * q, 20 * q, H + 26 * q), (0, 0, H * .86), 40 * q, 7 * q, 7 * k, (1, .97, .92), edge=.6), softbox((16 * q, 8 * q, H + 24 * q), (0, 0, H * .86), 5 * q, 26 * q, 6 * k, (.72, .84, 1), edge=.6)], ld, 'lid')
     if gl: only([softbox((s_ * 24 * q, 5 * q, H * .5), (0, 0, H * .5), 3.4 * q, 34 * q, 26 * k, c_, edge=.4) for s_, c_ in ((-1, (1, .96, .9)), (1, (.74, .86, 1)))], gl, 'edges')
-    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb((-5, 34, 14), 70, 60, .42, (.80, .88, 1), edge=.98)]
+    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb((-5, 34, 14), 70, 60, .10, (.80, .88, 1), edge=.98)]
     world((.030, .032, .038), (.018, .014, .011))
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure

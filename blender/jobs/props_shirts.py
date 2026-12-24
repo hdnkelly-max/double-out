@@ -141,4 +141,4 @@ if __name__ == '__main__':
     if '/' in a: n, m = map(int, a.split('/')); ids = ids[n::m]
     elif a: ids = a.split(',')
     for i in ids:
-        L = lum(S_[i][0]); reset(700, 800, 512, exposure=.95 if L < 45 else .6 if L < 110 else .1 if L > 200 else .35); build(*(('dfb04a',) + S_[i][1:] if i == 'c9a227' else S_[i])); studio(); P = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; camera((-34, -250, -14), (0, 0, -34), 85); fit(P, (.95, .95)); render(f'{OUT}/shirts/{i}.webp', 67)
+        L = lum(S_[i][0]); reset(700, 800, 256, ss=1.4, exposure=.95 if L < 45 else .6 if L < 110 else .1 if L > 200 else .35); build(*(('dfb04a',) + S_[i][1:] if i == 'c9a227' else S_[i])); studio(); P = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; camera((-34, -250, -14), (0, 0, -34), 85); fit(P, (.95, .95)); render(f'{OUT}/shirts/{i}.webp', 67)
