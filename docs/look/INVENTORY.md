@@ -130,7 +130,7 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 |---|---|---|---|
 | Offline, saved on this phone, back online | tc/s4offline #s4off | rest | part: styled, but the notice did not show in its still |
 | Update ready, update pill | v09 #verGate #vgPill | rest | part: seen, fault fixed, fix not in a still |
-| Page opened with no connection | (missing) offline page | rest | part: offline.html is drawn but nothing serves it. look-perf's service worker (tools/split/sw.js) keeps the game itself for no signal; it needs one fallback line, and release.yml has to copy both files |
+| Page opened with no connection | (missing) offline page | rest | part: tools/split/sw.js serves it; shows on the site once release.yml publishes sw.js and offline.html |
 | Save paused, save conflict | tc/rollover | rest | part: wired, no still yet |
 | Broken picture or model (stand-in) | tc/s4fallback | chars | see chars |
 
@@ -147,29 +147,19 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 Found by reading every picture path in the built game with this branch and look-all in it, and by the still audits (`audit_*.txt`). Ordered by how often a player meets it. This list drives the last round.
 **A = seen every session, B = most weeks, C = rarely.** "Ready" says whether a replacement already exists on somebody's branch.
 
-| | Screen where the old picture shows | Old files | Owner | Ready |
-|---|---|---|---|---|
-| A | Match: room behind the player and the walk to the oche | s3/plates/*_oche, *_walk, plates/mb/* | venues, light | yes, look-venues-a/b/c-wip |
-| A | Match: live 3D rivals, sleeves, hands | live GLB models | chars | part. Stills: all 29 are in, 19 of them as 640 px previews |
-| A | Title and sign-in | s3/town/art/title/title_tunnel.webp, img/splash.jpg, img/menu_0 to 3.jpg, assets/rb/t_arena, t_hero | title | yes, look-title-wip |
-| A | Home rooms, inside and outside | s4/home/stages/*, s3/town/art/home/** (about 250 files) | home | part, look-home-wip |
-| A | Circuit header, event cards, ladder strips, promotion, paper photos | s3/assets/rb/venue_t0 to t6.jpg, tn_t*.jpg | ui, career, rest | yes, venue cards from look-venues-*; my screens switch by themselves when `s4/look/venues/<key>_card.webp` lands |
-| A | Level up and result | assets/rb/w_win_t*, result_win, result_loss, w_rw_cash, w_rw_shirt, assets/ui/bg_pub, bg_club, bg_stage | moments | part, look-moments-wip |
-| B | Binder, packs, card viewer: block people, old frames and back | assets/cards/art/* (186), frame_*, back, foil, glitter | cards | part, look-cards-*-wip |
-| B | Big Stage crowd and MC | s3/s4stage/art/crowd_*, mc, walkway_palace, stage_palace | studio, venues | part |
-| B | Shop and Locker room behind the goods | s3/assets/rb/lk_plate, lk_m, lk_f, shirt.jpg | ui | no |
-| A | Title: the three tiles (Play a mate, The Run, Practice) | assets/ui/th_practice.webp, venue_t0, venue_t2 | title | yes, look-title-wip |
-| C | Practice cards on the old hub | assets/ui/ic_star, ic_chalk, ic_trophy, ic_barrel | rest | yes, the new practice page is wired |
-| B | Town map | s3/town/art/town_*.webp, home_props.webp | home | no |
-| C | Online side bets | img/bets/hot, steady, tight.jpg | online | no |
-| C | Online ability cards and quick chat (emoji too) | assets/ui/card_*.webp; TAUNTS and pub cards in game4.js, `Rules`, `Cup night`, `Ant Killer`, `Chat` buttons | online | part |
-| C | Money match and exhibition tiles on the old hub | assets/rb/backroom.jpg, assets/ui/th_backroom, th_local, assets/cards/exh_poster.webp | rest | yes, wired in the new pop-ups |
-| C | Hall of Fame and tiers badges | assets/ui/bd_*.webp, ic_lock | rest | yes, medals drawn in CSS; struck ones to render |
-| C | House moments without a photograph | assets/s4/cheeky/hm_sugar, hm_telly | rest | yes, wired |
-| C | Coach, board and case upgrades | assets/ui/ic_gear_* | props, ui | yes, look-props |
-| C | Cards tile and cabinet tile on the old hub | assets/cards/hub_cabinet.webp | cards | no |
-| C | Creator heads from Season 2 | assets/creator/head_*, full_*, head_v3_* | rest | in no still; only the old Season 3 face picker in rb/s3.js names them. Check that picker is unreachable before deleting |
-| C | Rare 3D crowd card, chalk board noise | assets/crowd.webp, assets/venue/dbr_*, pub_*, club_* | venues | goes with the plates |
+**25 Dec, on look-all d5e99394:** rooms, title and tiles, home, result pages, cards, props and all 29 people are in. What was left is closed by `tc/look/79zold.js`: any menu, sheet or card that still names an old picture gets the new one of the same thing before it is painted.
+
+| Old picture | What shows now |
+|---|---|
+| s3/plates/*_walk, *_oche; assets/rb/venue_t*, tn_t*, w_win_t*, result_win, result_loss; img/v*; assets/ui/bg_*, th_local | the same room from s4/look/venues |
+| assets/ui/th_practice, th_backroom, assets/rb/backroom | the title's tile pictures |
+| img/menu*, splash, title_tunnel, assets/rb/t_arena, t_hero | the title's Kauri Arms or Great Hall |
+| assets/ui/ic_gear_* | s4/look/props/gear |
+| assets/s4/cheeky/hm_* | the six house moments |
+| assets/ui/bd_*, ic_lock | medals, black when locked |
+| assets/cards/exh_poster | the Palace card |
+
+Still old, with no new picture to swap in: online side bets (img/bets/*, owner online), Big Stage crowd cut-outs and MC (s3/s4stage, owner studio), the town map (s3/town/art/town_*, owner home), foil and glitter textures on cards (kept on purpose), the locker back plate (s3/assets/rb/lk_plate, looks right, kept). The Season 3 face picker and its heads (assets/creator/*) can only be reached with `?tripo=0`.
 
 **Delete once `?look=0` is retired (mine, all replaced):** assets/ui/bd_*, ic_star, ic_chalk, ic_trophy, ic_barrel, assets/rb/backroom.jpg, assets/cards/exh_poster.webp, assets/s4/cheeky/*. They stay for now because the off switch still draws them.
 

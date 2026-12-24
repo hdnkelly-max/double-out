@@ -87,6 +87,12 @@
     return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}${many ? ' many' : ''}">${many ? (bull ? rest() : row(sides[on]) + rest()) : row(sides[0]) + row(sides[1])}<div class="bft${cls}">${strip}</div></div>`;
   };
 
+  /* the dock and the words agree on whose throw it is: after the bull the game named the first thrower 1.5 s before its next redraw, so 'YOU THROW FIRST' stood over a red row on the other man.
+     The dock is drawn again before any band is said, and whenever the thrower changes or the bull ends */
+  { const draw = () => { try { if (window.TOPS_S4BUG) TOPS_S4BUG.render(); } catch (e) {} }; let k0 = '';
+    try { if (typeof LOOK !== 'undefined' && LOOK.band) { const _b = LOOK.band; LOOK.band = function () { draw(); return _b.apply(this, arguments); }; } } catch (e) {}
+    setInterval(() => { try { const k = S && !S.done ? (S.bull ? 'b' : 'm') + S.cur : ''; if (k !== k0) { k0 = k; if (k) draw(); } } catch (e) {} }, 100); }
+
   /* ---------- 3 the split line, and what stands on it ---------- */
   const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty'];
@@ -131,6 +137,21 @@
   function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'bust', mine ? look : null, mine); } catch (e) { return null; } }
   // everybody was shot looking to the left of the picture: the left man is turned round so they face each other, unless there is lettering on his chest
   function turns(look, name) { try { const A = window.TOPS_CASTART, k = A.keyFor(name, look), w = A.wear(look, look === save.look); return !!(A.data.keys[k] || '').includes('s') && !(w && (w.logo || w.label)); } catch (e) { return false; } }
+  /* the walk-on effect a player owns (lightning, lasers, smoke, the saltire) plays on the poster as his half comes in: his side only, about a second, behind the figures and
+     in front of the room, so it is never over a face or a name. You first; a mate online after you, his half held back for it. A tap closes the poster and it with it */
+  const FXMS = 1000, FXAT = 160;
+  function owned(el, opts) {
+    const F = window.TC_FX, ps = S && S.p; if (!F || !F.stop || !F.node || !ps || ps.length < 2) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const at = i => { const L = i ? ps[i].look : save.look, k = L && L.cel && L.cel.walkon; return k && F.MAP[k] ? k : null; };
+    const J = ps.map((p, i) => [i, at(i)]).filter(j => j[1]); if (!J.length) return;
+    const card = el.querySelector('.fo'), vs = el.querySelector('.vs'), pl = [...el.querySelectorAll('.pl')], N = ps.length, wait = N === 2 && J.length === 2 ? FXMS - 260 : 0; if (!card || !vs) return;
+    if (wait) el.style.setProperty('--fo-op', wait + 'ms');
+    let c = null, over = false; const home = () => { if (over) return; over = true; window.removeEventListener('s4intro:done', home); F.stop(); if (c) { c.classList.remove('fo-fx', 'low'); c.style.webkitMaskImage = c.style.maskImage = ''; if (c.parentNode !== document.body) document.body.appendChild(c); } };
+    window.addEventListener('s4intro:done', home);   /* the canvas belongs to the match: it goes back before the poster leaves the page */
+    J.forEach(([i, k], n) => setTimeout(() => { if (over || !el.isConnected) return home(); F.stop(); c = F.node(); if (c.parentNode !== card) card.insertBefore(c, vs); c.classList.add('fo-fx'); c.classList.toggle('low', k === 'walk_smoke');
+      const a = i / N * 100, b = (i + 1) / N * 100, m = `linear-gradient(90deg,${i ? `transparent ${a - 6}%,#000 ${a + 6}%` : '#000 0'},${i < N - 1 ? `#000 ${b - 6}%,transparent ${b + 6}%` : '#000 100%'})`; c.style.webkitMaskImage = m; c.style.maskImage = m;
+      F.run(k, ''); const f = pl[i]; if (f) { f.classList.add('fxon'); setTimeout(() => f.classList.remove('fxon'), FXMS); } if (n === J.length - 1) setTimeout(home, FXMS); }, FXAT + n * (N === 2 ? wait : FXMS)));
+  }
   window.TOPS_FACEOFF = {
     html(o, p0, p1, opts, face) {
       const lv = (() => { try { return Math.max(0, Math.min(6, opts.tier != null ? opts.tier | 0 : tierNo())); } catch (e) { return 0; } })(); level(lv); o.look5 = lv;
@@ -148,6 +169,7 @@
     /* the figures: the cast's own art when it is in, else the game's throwing-pose render (transparent, 480x600), drawn once each in an idle moment after the
        entrance so nothing stutters; the small portrait stands in until then and stays if the render is not ready */
     mount(el, o, p0, p1, opts) {
+      try { owned(el, opts); } catch (e) { console.warn('poster effect', e); }
       const many = el.querySelector('.vs.many') && S && S.p, jobs = many ? S.p.map((p, i) => [`.pl:nth-child(${i + 1}) .ph`, i ? p.look : save.look, i ? p.name : o.me]) : [['.pl.me .ph', save.look, o.me], ['.pl.op .ph', p1 && p1.look, o.them]]; let tries = 0;
       const step = () => { if (!el.isConnected || el.classList.contains('out')) return; const j = jobs[0]; if (!j) return; const ph = j[2] && el.querySelector(j[0]);
         if (!ph || ph.querySelector('.cast,.cut')) { jobs.shift(); return step(); }
