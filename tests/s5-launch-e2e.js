@@ -35,7 +35,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // reload: from the server
     await H.reload(p); await H.fake(p); await H.signIn(p, U.u6); await H.settle(p);
     const re = await p.evaluate(() => Object.assign((() => { const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x); const c = career(); return { bank: c.bank, tier: c.home && c.home.tier, hist: c.circuit.history.length, mlog: (c.circuit.mlog || []).length, live: canon(c.circuit.live || null), bets: canon({ b: c.circuit.bets || [], l: c.circuit.betlog || [] }) }; })(), { base: save.base }));
-    ok(JSON.stringify(Object.assign({}, re, { base: undefined })) === JSON.stringify(server) && re.base === row.sv, '6 a reload resumes everything', { re, server });
+    ok(JSON.stringify(Object.assign({}, re, { base: undefined })) === JSON.stringify(server) && re.base === (await H.row(U.u6)).sv, '6 a reload resumes everything', { re, server });
     // a second device adopts the cloud copy
     const p2 = await H.open('prod', ''); await H.fake(p2); await H.signIn(p2, U.u6); await H.settle(p2);
     const d2 = await p2.evaluate(() => Object.assign((() => { const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x); const c = career(); return { bank: c.bank, tier: c.home && c.home.tier, hist: c.circuit.history.length, mlog: (c.circuit.mlog || []).length, live: canon(c.circuit.live || null), bets: canon({ b: c.circuit.bets || [], l: c.circuit.betlog || [] }) }; })(), { key: TOPS_SAVE_NS.key }));

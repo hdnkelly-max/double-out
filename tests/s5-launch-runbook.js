@@ -4,7 +4,7 @@
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
   const H = await require('./_s5launch.js')(dir, 'rbk'); const { ok, U } = H; const MD = fs.readFileSync(path.join(dir, 'docs/look/SEASON5.md'), 'utf8');
-  const block = k => { const m = new RegExp('### ' + k + ':[^\\n]*\\n```sql\\n([\\s\\S]*?)```').exec(MD); if (!m) throw new Error('no block ' + k); return m[1]; };
+  const block = k => { const m = new RegExp('### ' + k + ':(?:(?!\\n###)[\\s\\S])*?\\n```sql\\n([\\s\\S]*?)```').exec(MD); if (!m) throw new Error('no block ' + k); return m[1]; };
   try {
     const sv = (n, name, lvl, t) => ({ sv: n, season: 1, composure: 0, schema4: 1, born4: { from: 'none' }, name, look: {}, career: { wins: 9, losses: 4, circuit: { level: lvl, week: 4, bank: 1, history: [{ id: 'pub_night', fin: 'W' }], titles: t || [] } } });
     const own = await H.db({ s4saves: [[U.u1, sv(12, 'Hayden', 3)], [U.u2, sv(30, 'David', 6, [{ ev: 'worlds', finish: 'W' }])]], launch: false, namespace: false });
