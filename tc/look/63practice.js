@@ -6,7 +6,7 @@
   'use strict';
   if (!window.TOPS_LOOK || typeof DRILLS === 'undefined' || typeof startDrill !== 'function') return;
   const el = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), ic = (n, c) => window.TOPS_ICON ? TOPS_ICON(n, c) : '';
-  const D0 = () => S && S.drill, bed = t => t === 'BULL' ? 'Bull' : t;
+  const ready = D => { if (D && !D._i) { const d = NEW[D.id]; if (d) { D._i = 1; d.init(D); } } return D; }, D0 = () => S && ready(S.drill) /* the game may start a drill a moment after it is asked to: a drill sets itself up the first time anyone looks at it */, bed = t => t === 'BULL' ? 'Bull' : t;
   /* ---------- the new drills ---------- step() runs after a dart is scored; stop(D) ends the drill at this dart */
   const FIN = [32, 40, 50, 61, 74, 81, 96, 110, 121, 170], stop = D => { D.max = D.n; };
   const NEW = {
@@ -30,9 +30,9 @@
   const pips = n => `<span class="pr-pips" role="img" aria-label="${n ? MN[n - 1] + ' mark reached' : 'No mark yet'}">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* ---------- engine joints ---------- */
-  const _sd = startDrill; startDrill = function (id, opt) { hide(); const r = _sd.apply(this, arguments); try { const D = D0(), d = drillDef(id); if (D && d && d.init) { d.init(D); drillBar(); } dockTick(); } catch (e) { console.warn('drill', e); } return r; };
+  const _sd = startDrill; startDrill = function (id, opt) { hide(); const r = _sd.apply(this, arguments); try { const D = D0(), d = drillDef(id); if (D && d && d.init) drillBar(); dockTick(); } catch (e) { console.warn('drill', e); } return r; };
   const _dd = drillDart; drillDart = function (h) { const D = D0(), d = D && drillDef(D.id); if (!d || !d.step || D.n >= D.max) return _dd.apply(this, arguments); const t = drillTarget(), tm = D.timings[D.n]; D.darts.push({ t, l: h.label, v: h.v, n: h.n, m: h.m, x: +arguments[1], y: +arguments[2], tm: tm == null ? 0 : tm }); D.n++; d.step(D, h); if (D.n >= D.max) { S.done = true; const s0 = S; setTimeout(() => { if (S === s0) endDrill(); }, 1500); } dock(); };
-  const _dl = drillLive; drillLive = function (D) { const d = drillDef(D.id); return d && d.live ? d.live(D) : _dl.apply(this, arguments); };
+  const _dl = drillLive; drillLive = function (D) { const d = drillDef(D.id); return d && d.live ? d.live(ready(D)) : _dl.apply(this, arguments); };
   const _dr = drillResult; drillResult = function (D) { const d = drillDef(D.id); if (!d || !d.score) return _dr.apply(this, arguments); const v = d.score(D), r = d.res(D, v); return { score: v, keys: r.keys, obs: r.obs, fmt: d.fmt(v) }; };
   let lastD = null; const _ed = endDrill; endDrill = function () { const D = D0(), was = D && !D.bench && sv(D.id) ? sv(D.id).best : null; lastD = D && !D.bench ? { id: D.id, darts: D.darts.slice(), was, tgt: D.tgt } : null; const r = _ed.apply(this, arguments); return r; };
   const _sh = showHub; showHub = function (tab) { const r = _sh.apply(this, arguments); if (tab === 'practice') { try { room(); } catch (e) { console.warn('practice', e); } } else hide(); return r; };
