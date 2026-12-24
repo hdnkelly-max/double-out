@@ -1,4 +1,4 @@
-# Dartboard bake (look board). usage: python jobs/board_bake.py <face|tile|sur_pub|sur_pu> [size] [samples]
+# Dartboard bake (look board). usage: python jobs/board_bake.py <face|holes|tile|sur_pub|sur_pu> [size] [samples]
 # Every radius, the segment order and the numeral wire shapes are READ from engine.js and tc/look/20board.js, never typed here, so the picture cannot drift from the scoring.
 # Outputs PNG masters in $OUT (tools/look/boardpack.py packs them into s4/look/board/*.webp).
 #   face    ortho, 451 mm square = the board mesh's own UV square: albedo, normal, occlusion (blades and number wire cast it), pinhole order map
@@ -135,19 +135,19 @@ if what == 'face':
     fd = m.rng(m.noise(105, 1, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(1, 9, 4)).outputs[0]), .78, .84, 0, .22); c4 = m.mix(fd, c3, (.035, .025, .018, 1))
     warm = m.rng(m.noise(9, 2, m.n('VectorMath', {'operation': 'ADD'}, i0=co, i1=(3, 3, 8)).outputs[0]), .35, .7, 0, .16); c5 = m.mix(warm, c4, m.n('VectorMath', {'operation': 'MULTIPLY'}, i0=c4, i1=(1.06, .93, .72)).outputs[0])
     passes('face', [face], [emit_from(m, c5)], SPP)
+if what in ('face', 'holes'):   # 'holes' alone is numpy only: no render
     # pinholes: every hole a real board collects, each with a rank. The game shows the holes above its wear line, so one map serves all 7 venues.
-    import numpy as np
     N = SIZE; px = N / FACE; hol = np.zeros((N, N), np.float32); heat = np.zeros((N, N), np.float32)
     yy, xx = np.mgrid[0:N, 0:N]; X = (xx + .5) / px - FACE / 2; Y = FACE / 2 - (yy + .5) / px; rr = np.hypot(X, Y); aa = np.arctan2(Y, X)
     ctr = lambda n: math.radians(90 - ORDER.index(n) * 18)
     def blob(n, r, sa, sr, k):
         d = np.angle(np.exp(1j * (aa - ctr(n)))) * rr; return k * np.exp(-(d / sa) ** 2 - ((rr - r) / sr) ** 2)
     TM, DM = (R['tIn'] + R['tOut']) / 2, (R['dIn'] + R['dOut']) / 2
-    heat = blob(20, TM, 15, 9, 1) + blob(20, TM, 32, 22, .45) + blob(19, TM, 14, 9, .7) + blob(19, TM, 28, 20, .28) + blob(18, TM, 13, 10, .3) + .75 * np.exp(-(rr / 13) ** 2) + blob(20, DM, 14, 8, .32) + blob(16, DM, 13, 7, .32) + blob(8, DM, 12, 7, .2) + blob(17, TM, 12, 9, .22) + blob(5, TM, 18, 14, .2) + blob(1, TM, 18, 14, .2) + .035 * (rr < R['dOut'])
-    P = heat.reshape(-1) / heat.sum(); nh = 5200; pick = rng.choice(N * N, nh, p=P); ph = heat.reshape(-1)[pick]
+    heat = blob(20, TM, 15, 9, 1) + blob(20, TM, 32, 22, .45) + blob(19, TM, 14, 9, .7) + blob(19, TM, 28, 20, .28) + blob(18, TM, 13, 10, .3) + .75 * np.exp(-(rr / 13) ** 2) + blob(20, DM, 14, 8, .32) + blob(16, DM, 13, 7, .32) + blob(8, DM, 12, 7, .2) + blob(17, TM, 12, 9, .22) + blob(5, TM, 18, 14, .2) + blob(1, TM, 18, 14, .2) + .005 * (rr < R['dOut'])
+    P = heat.reshape(-1) / heat.sum(); nh = 2700; pick = rng.choice(N * N, nh, p=P); ph = heat.reshape(-1)[pick]
     rank = np.clip(rng.random(nh) * .8 + .25 * ph / heat.max(), 0, 1)
     for p, q in sorted(zip(pick, rank), key=lambda t: t[1]):
-        y, x = divmod(int(p), N); y += rng.random() - .5; x += rng.random() - .5; rad = rng.uniform(.26, .46) * px; k = int(rad + 3); y0, x0 = max(0, int(y) - k), max(0, int(x) - k); s = np.s_[y0:y0 + 2 * k + 1, x0:x0 + 2 * k + 1]
+        y, x = divmod(int(p), N); y += rng.random() - .5; x += rng.random() - .5; rad = rng.choice([.20, .32, .50], p=[.55, .33, .12]) * rng.uniform(.88, 1.12) * px; k = int(rad + 3); y0, x0 = max(0, int(y) - k), max(0, int(x) - k); s = np.s_[y0:y0 + 2 * k + 1, x0:x0 + 2 * k + 1]
         gy, gx = np.mgrid[s]; a = np.clip(rad + .5 - np.hypot(gy - y, gx - x), 0, 1); hol[s] = np.maximum(hol[s], a * (.36 + .64 * q))
     out = np.where(hol > .30, hol, np.clip(heat / heat.max(), 0, 1) ** .6 * .26)
     from PIL import Image
