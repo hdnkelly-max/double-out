@@ -354,6 +354,8 @@
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
         if (v.behind) { if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) rebaseReset(data, gen, 'pull'); else enterBehind(v.kind, v.server, gen, 'pull'); return; }
         if (!(num(data.sv) > num(save.base))) { if (save.unsent && !legacyKeep(uid, data, gen, 'pull')) return; if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }   // [save-v3] the proof (judge) is done: one step, no await between it and the writes reopening
+        if (data.data && ownPn(uid, gen, data.data.pn) && sentSave(uid, gen, data.data, data.sv)) {   // SEASON 5: the newest save on the server is one this phone sent and its reply was lost (bad signal, then the app comes back). Nobody else is ahead: it is the base now, nothing is replaced, and what was done since goes up
+          setConf(data.data, data.sv); save.base = num(data.sv); save.sv = num(data.sv); save.unsent = !same(save, data.data); writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', { at: 'pull' }); if (st.behind) leaveBehind('recovered'); if (save.unsent) pushLater(); return; }
         if (adoptHeld()) { st.pendConflict = true; return; }                               // never during a match or on an away screen (the creator...), clean or not
         if (num(save.base) !== base0) return;                                       // a save landed meanwhile: this read is out of date
         const clean = !save.unsent && sig(save) === was;

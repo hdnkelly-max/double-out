@@ -10,13 +10,14 @@ const PLAQUE = "save.s4 = {}; persist(); TOPS_RB.open('circuit'); });";
 const RULES = {
   's4-push-nonce.js': [['s3saves:', 's4saves:']],
   's4-living-screens.js': [[PLAQUE, "save.s4 = {}; window.TOPS_S5OPEN = null; save[TOPS_LAUNCH.f.sum] = { name: 'Hayden', level: 2, titles: 1, bestLeg: 12, n180: 5, events: 2, worldsFurthest: null }; persist(); TOPS_RB.open('circuit'); });"], ['Hall of Fame · Season 3/i', 'Hall of Fame · Season 4/i']],
-  's3-welcome.js': [["'?s3=1&authguard=0'", "'?s3=1&authguard=0&look=0'"], ["'?s3=0'", "'?s3=0&look=0'"], ['seasons 1 to 3/i', 'seasons 1 to 4/i'], ['Season [123]', 'Season [1234]']],   // the older welcome: ?look=0 still has it, the Season 5 opening replaces it otherwise (s5-opening.js)
+  's3-welcome.js': [["'?s3=1&authguard=0'", "'?s3=1&authguard=0&look=0'"], ["'?s3=0'", "'?s3=0&look=0'"], ['seasons 1 to 3/i', 'seasons 1 to 4/i'], ['Season [123]', 'Season [1234]'], ['!/season 4/i.test(out.off.t)', '!/season 5/i.test(out.off.t)']],   // the older welcome: ?look=0 still has it, the Season 5 opening replaces it otherwise (s5-opening.js)
   's4-set4.js': [["base + '?s4=1', { timeout: 180000 }); await ready(p);   /* the game's own Season welcome", "base + '?s4=1&look=0', { timeout: 180000 }); await ready(p);   /* the game's own Season welcome"], ["w.k !== 'Season 4'", "w.k !== 'Season 5'"]],
   's4-firstopen.js': [['/Season 4/.test(any.tag', '/Season 5/.test(any.tag'], ["out.B.tag !== 'Season 4'", "out.B.tag !== 'Season 5'"], ['if (s.welS4 && s.wel) break; }', 'if ((s.login && s.loginS4) || (s.title && s.titleS4)) break; }'], ['!seen.some(s => s.welS4 && s.wel)', '!seen.some(s => (s.login && s.loginS4) || (s.title && s.titleS4))']],
   's4-polish.js': [['!/Season 4/.test(out.title.ver', '!/Season 5/.test(out.title.ver']],
   's3-shelf-data.js': [['/tops_bestleg_s3/', '/tops_bestleg_s5/'], ['season 3 record', 'season 5 record']],
   's3-trophies.js': [['/tops_bestleg_s3/', '/tops_bestleg_s5/'], ["RegExp('season 3 record", "RegExp('season 5 record"]],
-  's3-circuit.js': [['/tops_bestleg_s3/', '/tops_bestleg_s5/']], 's3-trophies-final.js': [['/tops_bestleg_s3/', '/tops_bestleg_s5/']],
+  's4-offline.js': [["'tc', 'rollover.js'", "'tc/s5', 'rollover.js'"], ["lsKeys\\('tops_s5_conflict:'", "lsKeys\\(P \\+ 'conflict:'"]],
+  's3-circuit.js': [['season!==3', 'season!==5'], ['/tops_bestleg_s3/', '/tops_bestleg_s5/']], 's3-trophies-final.js': [['/tops_bestleg_s3/', '/tops_bestleg_s5/']],
   's3-v3newlook.js': [['/index.html?s3=1&v3=', '/index.html?look=0&s3=1&v3=']], 's3-slowrig-hero.js': [['/index.html?s3=1&v3=', '/index.html?look=0&s3=1&v3=']] };
 function read(file, src) { const n = path.basename(file); if (SKIP.test(n)) return src; for (const [a, b] of NAMES) src = src.split(a).join(b);
   for (const [a, b] of RULES[n] || []) { if (!src.includes(a)) throw new Error('tests/_season.js: ' + n + ' no longer has: ' + a.slice(0, 90)); src = src.split(a).join(b); } return src; }
