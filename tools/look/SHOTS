@@ -1,2 +1,2 @@
-feel t180,match
-test look-feel.js,dart-arc.js,dart-landing.js,dart-free.js,s4-throwanim.js,s4-lvup.js,cine-still-plays.js
+test look-feel.js,s4-skip.js,s4-decider.js
+test s4-bigstage.js,s4-payoff.js
