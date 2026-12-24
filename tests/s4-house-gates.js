@@ -1,16 +1,18 @@
 // HOUSE HUB RELEASE GATES (Career runs them for Q&D, Producer 17:30). One page, 390x844, ?s4=1 unless a gate says otherwise. Each gate prints
 // its own PASS/FAIL line (G1..G9) with the numbers behind it; the run fails if any gate fails. Hard cap: each gate 90 s.
 //  G1 one tap on PLAY TONIGHT = one charge (the event's entry + travel) and the match starts against the Circuit's opponent for that event
-//  G2 a double tap (PLAY TONIGHT twice 40 ms apart; BUY twice) = no duplicate charge, booking or item
-//  G3 RENOVATE = one charge, one stage; survives a reload and a cloud round trip of the save (the save JSON, as the cloud stores it)
-//  G4 insufficient funds: tonight, an item and the next stage all blocked with a reason; nothing charged; a way to play on is offered
+//  G2 a double tap (PLAY TONIGHT twice 40 ms apart; BUILD twice) = no duplicate charge, booking or room
+//  G3 BUILD A ROOM = one charge, one level; survives a reload and a cloud round trip of the save (the save JSON, as the cloud stores it)
+//  G4 insufficient funds: tonight and the next room both blocked with a reason; nothing charged; a way to play on is offered
 //  G5 rest week: the hub says it's a rest week (not 'can't afford'), and its button moves the week on to the next event without a charge
-//  G6 Palace career: the hub at the Palace: tonight is a Palace event, one tap books it once and plays it; renovate and Customise still work
-//  G7 only real trophies and cards: a new save shows no cup and no card art (only Director's prints); after earning 2 cards and 1 trophy,
-//     exactly those are drawn
+//  G6 Palace career: the hub at the Palace: tonight is a Palace event, one tap books it once and plays it; a dream room can still be built
+//  G7 only real trophies and cards: a new save with the shelf and the card table built shows no cup and no card; after earning 2 cards and 1
+//     trophy, exactly those are drawn
 //  G8 flag off: no house hub, no Season 4 scripts running, the Season 3 home as today
 //  G9 hiding the town removes no progression or finance path: from the hub, a player can reach booking (any event), the Circuit, Money
-//     (bank, tour money), TAB bets, money matches, the shop, the locker, practice, cards, trophies, renovate and the rest week
+//     (bank, tour money), TAB bets, money matches, the shop, the locker, practice, cards, trophies, the next build and the rest week
+//  Season 5: the Home tab is Your Place (tc/look/40home.js, tc/club.js), so G2b, G3, G4, G6, G7 and G9 ask the same questions of its rooms. The old
+//  shed's kit layer and Customise sheet are only drawn with ?look=0
 // usage: node tests/s4-house-gates.js [dir]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -27,7 +29,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => window.TC_API && window.TOPS_RB && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(800); return p; };
   // a fresh career at a level/week/bank, then the Home tab
-  const home = async (p, o) => { await p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); const c = career(), k = c.circuit; Object.assign(k, o.k || {}); c.bank = o.bank; if (o.tier != null) c.home = { tier: o.tier }; save.tcWelSeen = 1; persist(); $('login').hidden = true; showHub(); }, o);
+  const home = async (p, o) => { await p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); const c = career(), k = c.circuit; Object.assign(k, o.k || {}); c.bank = o.bank; if (o.tier != null) c.home = { tier: o.tier }; if (o.played) { k.history = [{ id: 'pub_night', n: 'Kauri Arms league night', level: 0, week: 1, fin: 'QF', prize: 0, pts: 0, cost: 0 }]; k.week = Math.max(2, k.week | 0); } if (o.club) k.club = Object.assign(TOPS_CLUB.pure.fresh(), o.club); save.tcWelSeen = 1; persist(); $('login').hidden = true; showHub(); }, o);
     await p.waitForTimeout(900); await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh'), null, { timeout: 20000 }); await p.waitForTimeout(400); };
   const tn = p => p.evaluate(() => { const g = document.querySelector('#rbApp .s4hh-go'); const t = document.querySelector('#rbApp .s4hh-tn'); return { btn: g ? { a: g.dataset.hh, t: g.innerText.replace(/\s+/g, ' ').trim(), dis: g.disabled } : null, card: t ? t.innerText.replace(/\s+/g, ' ').trim() : null, bank: career().bank }; });
   const matchUp = p => p.waitForFunction(() => typeof S !== 'undefined' && S && S.p && S.p[1], null, { timeout: 40000 }).then(() => true, () => false);
@@ -47,27 +49,25 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     const r = await p.evaluate(() => { const k = career().circuit; return { bank: career().bank, live: k.live && k.live.id, paid: k.live && k.live.paid, hist: k.history.length, books: (window.TOPS_LOG && TOPS_LOG.buf ? TOPS_LOG.buf.filter(x => x.k === 's4hh_play').length : null) }; });
     const cost = await p.evaluate(id => (TOPS_CIRCUIT.eventOf(id) || {}).entry + (TOPS_CIRCUIT.eventOf(id) || {}).travel, r.live); out.G2 = { b0, r, cost };
     gate('G2', r.live && b0 - r.bank === cost, 'Play tonight double tap: one charge, one booking', out.G2); await leave(p);
-    await p.close(); p = await mk('?s4=1'); await home(p, { bank: 500 }); await p.evaluate(() => document.querySelector('.s4hh-strip .rn').click()); await p.waitForTimeout(300);
-    await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); const cz = S.querySelector('[data-tb="cz"]'); if (cz) cz.click(); });   /* a new shack opens on Repairs first */
-    await p.waitForTimeout(300); await p.evaluate(() => { const c = career(); (TOPS_HOME.repairs(c) || []).forEach(j => { if (j.area === 'walls') TOPS_HOME.repair(c, j.id, {}); }); });   /* the walls fixed, so the paint is a plain buy (Fix + buy has its own test: s4-prices-shown) */
-    await p.evaluate(() => { const S = document.querySelector('.s4hs-sh'); S.querySelector('[data-gp="decor"]').click(); const x = S.querySelector('.sl [data-sl="paint"]'); if (x) x.click(); S.querySelector('[data-it="pa_white"]').click(); }); await p.waitForTimeout(200);
-    const bb = await p.evaluate(() => career().bank); await p.evaluate(() => { const bt = document.querySelector('.s4hs-sh [data-buy]'); bt.click(); setTimeout(() => { const b2 = document.querySelector('.s4hs-sh [data-buy]'); if (b2) b2.click(); }, 40); }); await p.waitForTimeout(600);
-    const r2 = await p.evaluate(() => ({ bank: career().bank, owned: career().home.owned.filter(x => x === 'pa_white').length, log: (career().home.log || []).filter(l => l.item === 'pa_white').length })); out.G2b = { bb, r2 };
-    gate('G2', bb - r2.bank === 30 && r2.owned === 1 && r2.log === 1, 'Buy double tap: one charge, one item', out.G2b); })()); } catch (e) { gate('G2', false, 'threw', e.message); }
-  // ---------- G3 renovate ----------
-  try { await cap(90000, (async () => { await home(p, { bank: 2000 }); const v0 = await p.evaluate(() => { const t = (career().home && career().home.tier) || 0, x = TOPS_HOME.HOMES[t + 1]; return { tier: t, bank: career().bank, next: x ? x.price : null }; });
-    await p.evaluate(t => TOPS_S4HOUSE.renovate(t), v0.tier); await p.waitForTimeout(1500); await p.evaluate(t => TOPS_S4HOUSE.renovate(t), v0.tier); await p.waitForTimeout(800);
-    const v1 = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank })); out.G3 = { v0, v1 };
-    gate('G3', v1.tier === v0.tier + 1 && v0.next != null && v0.bank - v1.bank === v0.next, 'one stage, one charge (two calls for the same stage)', out.G3);
-    await p.evaluate(() => persist()); await p.reload(); await p.waitForFunction(() => window.TC_API && window.TOPS_RB, null, { timeout: 240000 }); await p.waitForTimeout(800);
-    const v2 = await p.evaluate(() => ({ tier: career().home.tier, bank: career().bank })); gate('G3', v2.tier === v1.tier && v2.bank === v1.bank, 'a reload keeps the stage and the bank', { v1, v2 });
-    const cloud = await p.evaluate(() => { const j = JSON.parse(JSON.stringify(save)); const k = Object.keys(localStorage).find(x => { try { return JSON.parse(localStorage.getItem(x)).career; } catch (e) { return false; } }); return { k, tier: j.career.home.tier, bank: j.career.bank, eq: JSON.stringify(j.career.home) === JSON.stringify(career().home) }; });
-    gate('G3', cloud.tier === v1.tier && cloud.bank === v1.bank && cloud.eq, 'the save JSON (what the cloud stores) carries the stage and bank', cloud); })()); } catch (e) { gate('G3', false, 'threw', e.message); }
+    await p.close(); p = await mk('?s4=1'); await home(p, { bank: 500, played: 1 });
+    const bb = await p.evaluate(() => ({ bank: career().bank, built: TOPS_CLUB.view().built, next: TOPS_CLUB.view().choices[0] }));
+    await p.evaluate(() => document.querySelector('#rbApp .lkc-nx[data-buy]').click()); await p.waitForSelector('#rbApp .lkc-sh [data-go]', { timeout: 5000 });
+    await p.evaluate(() => { const g = document.querySelector('#rbApp .lkc-sh [data-go]'); g.click(); setTimeout(() => { const h = document.querySelector('#rbApp .lkc-sh [data-go]') || g; h.click(); }, 40); }); await p.waitForTimeout(600);
+    const r2 = await p.evaluate(() => ({ bank: career().bank, built: TOPS_CLUB.view().built, log: career().circuit.club.log.slice() })); out.G2b = { bb, r2 };
+    gate('G2', bb.bank - r2.bank === bb.next.price && r2.built === bb.built + 1 && r2.log.length === 1 && r2.log[0].r === bb.next.room, 'Build double tap: one charge, one room', out.G2b); })()); } catch (e) { gate('G2', false, 'threw', e.message); }
+  // ---------- G3 build a room ----------
+  try { await cap(90000, (async () => { await home(p, { bank: 2000, played: 1 }); const v0 = await p.evaluate(() => { const x = TOPS_CLUB.view().choices[0]; return { room: x.room, level: TOPS_CLUB.own(x.room), bank: career().bank, next: x.price }; });
+    await p.evaluate(r => TOPS_CLUB.buy(r), v0.room); await p.evaluate(() => TOPS_RB.open('home')); await p.waitForTimeout(800); const v1 = await p.evaluate(r => ({ level: TOPS_CLUB.own(r), bank: career().bank, drawn: !!document.querySelector(`#rbApp .lkc-m[data-rm="${r}"][data-lv="1"]`) }), v0.room); out.G3 = { v0, v1 };
+    gate('G3', v1.level === v0.level + 1 && v0.next > 0 && v0.bank - v1.bank === v0.next, 'one level, one charge', out.G3); gate('G3', v1.drawn, 'the room stands in the house', v1);
+    await p.evaluate(() => persist()); await p.reload(); await p.waitForFunction(() => window.TC_API && window.TOPS_RB && window.TOPS_CLUB, null, { timeout: 240000 }); await p.waitForTimeout(800);
+    const v2 = await p.evaluate(r => ({ level: TOPS_CLUB.own(r), bank: career().bank }), v0.room); gate('G3', v2.level === v1.level && v2.bank === v1.bank, 'a reload keeps the room and the bank', { v1, v2 });
+    const cloud = await p.evaluate(r => { const j = JSON.parse(JSON.stringify(save)), q = j.career.circuit; return { level: q.club && q.club.lv[r], bank: j.career.bank, eq: JSON.stringify(q.club) === JSON.stringify(career().circuit.club) }; }, v0.room);
+    gate('G3', cloud.level === v1.level && cloud.bank === v1.bank && cloud.eq, 'the save JSON (what the cloud stores) carries the room and bank', cloud); })()); } catch (e) { gate('G3', false, 'threw', e.message); }
   // ---------- G4 insufficient funds ----------
-  try { await cap(90000, (async () => { await home(p, { bank: 3 }); const t = await tn(p); out.G4 = { t };
+  try { await cap(90000, (async () => { await home(p, { bank: 3, played: 1 }); const t = await tn(p); out.G4 = { t };
     gate('G4', t.btn && t.btn.a !== 'book' && /afford|money match|next/i.test(t.card + ' ' + t.btn.t), 'tonight: no booking; says why and offers a way on', t);
-    const b0 = await p.evaluate(() => career().bank); const rr = await p.evaluate(() => [TOPS_HOME.buyCosmetic(career(), 'pa_white'), (() => { try { return TOPS_HOME.renovate(career(), { tonight: 5 }); } catch (e) { return { ok: false, why: e.message }; } })()]);
-    gate('G4', rr.every(x => !x.ok && x.why) && (await p.evaluate(() => career().bank)) === b0, 'an item and the next stage: refused with a reason, nothing charged', rr);
+    const b0 = await p.evaluate(() => career().bank); const rr = await p.evaluate(() => { const c0 = JSON.stringify(career().circuit.club || null), x = TOPS_CLUB.view().choices[0], o = TOPS_CLUB.buy(x.room); document.querySelector('#rbApp .lkc-nx[data-buy]').click(); const g = document.querySelector('#rbApp .lkc-sh [data-go]'), r = { o, dis: g && g.disabled, says: g && g.textContent, same: JSON.stringify(career().circuit.club || null) === c0 }; const q = document.querySelector('#rbApp .lkc-sh [data-x]'); if (q) q.click(); return r; });
+    gate('G4', !rr.o.ok && rr.o.why && rr.dis && /short/i.test(rr.says) && rr.same && (await p.evaluate(() => career().bank)) === b0, 'the next room: refused with a reason, the button says how much is missing, nothing charged', rr);
     await p.evaluate(() => { const g = document.querySelector('#rbApp .s4hh-go'); if (g) g.click(); }); await p.waitForTimeout(2500); const after = await p.evaluate(() => ({ bank: career().bank, match: typeof S !== 'undefined' && !!(S && S.p), live: !!career().circuit.live, mm: !!document.querySelector('.s3-mm,[data-a="mm"],.rb-sheet') }));
     out.G4.after = after; gate('G4', after.bank >= 0, 'the way on never takes the bank below zero', after); await leave(p); })()); } catch (e) { gate('G4', false, 'threw', e.message); }
   // ---------- G5 rest week ----------
@@ -87,35 +87,35 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     const b0 = await p.evaluate(() => career().bank); await p.evaluate(() => document.querySelector('#rbApp .s4hh-go[data-hh="book"]').click()); const up = await matchUp(p);
     const r = await p.evaluate(() => { const k = career().circuit; const e = k.live && TOPS_CIRCUIT.eventOf(k.live.id); return { live: k.live && k.live.id, lvl: e && e.level, bank: career().bank, cost: e ? TOPS_CIRCUIT.cost(e) : null }; });
     out.G6.r = r; gate('G6', up && r.lvl === 6 && b0 - r.bank === r.cost, 'one tap books a Palace event once and plays it', { up, r, b0 }); await leave(p);
-    await home(p, { bank: 900000, tier: 3, k: { level: 6, week: wk, card: true } }); const v0 = await p.evaluate(() => career().home.tier); await p.evaluate(t => TOPS_S4HOUSE.renovate(t), v0); await p.waitForTimeout(1500);
-    const v1 = await p.evaluate(() => career().home.tier); const by = await p.evaluate(() => TOPS_HOME.buyCosmetic(career(), 'db_fresh'));
-    gate('G6', v1 === v0 + 1 && by.ok, 'renovate and Customise still work at the Palace', { v0, v1, by }); })()); } catch (e) { gate('G6', false, 'threw', e.message); }
+    await home(p, { bank: 900000, tier: 3, k: { level: 6, week: wk, card: true, peak: 6 }, club: { style: 'lodge', lv: { oche: 2, bar: 2 } } }); const v0 = await p.evaluate(() => ({ bar: TOPS_CLUB.own('bar'), bank: career().bank, price: TOPS_CLUB.pure.priceOf('bar', 3) })); const by = await p.evaluate(() => TOPS_CLUB.buy('bar')); await p.evaluate(() => TOPS_RB.open('home')); await p.waitForTimeout(800);
+    const v1 = await p.evaluate(() => ({ bar: TOPS_CLUB.own('bar'), bank: career().bank, src: (document.querySelector('#rbApp .lkc-m[data-rm="bar"] img.on') || {}).src || '' }));
+    gate('G6', by.ok && v1.bar === 3 && v0.bank - v1.bank === v0.price && /lodge\/bar_3\./.test(v1.src), 'a dream room is built once, for its price, in the chosen style', { v0, v1, by }); })()); } catch (e) { gate('G6', false, 'threw', e.message); }
   // ---------- G7 only real trophies and cards ----------
-  try { await cap(90000, (async () => { await p.close(); p = await mk('?s4=1'); await home(p, { bank: 100 });
-    const room = () => p.evaluate(() => { const L = document.querySelector('#rbApp .s4hs-lay') || document; const arts = [...L.querySelectorAll('.s4hs-kart')].map(e => (e.style.backgroundImage.match(/cards\/art\/([\w-]+)\.webp/) || [])[1] || (/prints\//.test(e.style.backgroundImage) ? 'print' : /back\.webp/.test(e.style.backgroundImage) ? 'back' : '?'));
-      const cups = L.querySelectorAll('.s4hs-cup').length, owned = Object.keys(TC_API.st().own || {}).filter(id => TC_API.st().own[id] > 0), troph = (TC_API.st().troph || []).length; return { arts, cups, owned, troph }; });
-    const r0 = await room(); out.G7 = { r0 }; gate('G7', r0.cups === 0 && r0.arts.every(a => a === 'print' || a === 'back'), 'a new save: no cups, no card art (only prints)', r0);
+  try { await cap(90000, (async () => { await p.close(); p = await mk('?s4=1'); await home(p, { bank: 100, club: { lv: { oche: 1, cards: 1, trophy: 1 } } });
+    const room = () => p.evaluate(() => { const L = document.querySelector('#rbApp .lkc-room'); return { rooms: L.querySelectorAll('.lkc-m[data-rm="cards"],.lkc-m[data-rm="trophy"]').length, cards: [...L.querySelectorAll('.lkc-c')].map(e => e.dataset.card), art: [...L.querySelectorAll('.lkc-c')].map(e => (e.style.backgroundImage.match(/cards\/art\/([\w-]+)\.webp/) || [])[1]), cups: [...L.querySelectorAll('.lkc-t')].map(e => e.dataset.t), owned: Object.keys(TC_API.st().own || {}).filter(id => TC_API.st().own[id] > 0), troph: (TC_API.st().troph || []).map(t => t.id) }; });
+    const r0 = await room(); out.G7 = { r0 }; gate('G7', r0.rooms === 2 && !r0.cups.length && r0.cards.length === Math.min(3, r0.owned.length), 'a new save: the shelf and the card table are built, no cup on it and no card that is not owned', r0);
     await p.evaluate(() => { const t = TC_API.st(); const ids = TC_API.D.CARDS.filter(c => !c.s4).slice(0, 2).map(c => c.id); ids.forEach(id => { t.own[id] = 1; }); const T = TC_API.D.TROPHIES[0]; t.troph = (t.troph || []).concat({ id: T.id }); persist(); TOPS_RB.open('home'); }); await p.waitForTimeout(800);
-    const r1 = await room(); out.G7.r1 = r1; const cardsDrawn = r1.arts.filter(a => a !== 'print' && a !== 'back' && a !== '?');
-    gate('G7', cardsDrawn.length === r1.owned.length && cardsDrawn.every(a => r1.owned.includes(a)) && r1.cups === r1.troph && r1.troph === 1, 'after 2 cards and 1 trophy: exactly those drawn', r1); })()); } catch (e) { gate('G7', false, 'threw', e.message); }
+    const r1 = await room(); out.G7.r1 = r1;
+    gate('G7', r1.cards.length === r1.owned.length && r1.cards.every((a, i) => r1.owned.includes(a) && r1.art[i] === a) && r1.cups.length === 1 && r1.troph.length === 1 && r1.cups[0] === r1.troph[0], 'after 2 cards and 1 trophy: exactly those drawn', r1); })()); } catch (e) { gate('G7', false, 'threw', e.message); }
   // ---------- G8 flag off ----------
   try { await cap(120000, (async () => { await p.close(); p = await mk('?s4=0'); await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; newCareer(); career().bank = 200; persist(); $('login').hidden = true; showHub(); }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => ({ flag: !!window.TOPS_S4FLAG, house: !!window.TOPS_S4HOUSE, hslot: !!window.TOPS_HSLOT, homecat: Array.isArray(window.TOPS_HOMECAT), intro: !!window.TOPS_INTRO, s4class: document.documentElement.classList.contains('s4'), hh: !!document.querySelector('.s4hh'), s4cards: (window.TC_DATA && TC_DATA.CARDS || []).filter(c => c.s4).length }));
     out.G8 = r; gate('G8', !r.flag && !r.house && !r.hslot && !r.homecat && !r.intro && !r.s4class && !r.hh && r.s4cards === 0, 'flag off: no Season 4 hub, catalogue, intro numbers, cards or dress', r); gate('G8', !p.pe.length, 'no page errors with the flag off', p.pe.slice(0, 3)); })()); } catch (e) { gate('G8', false, 'threw', e.message); }
   // ---------- G9 hiding the town removes no path ----------
-  try { await cap(120000, (async () => { await p.close(); p = await mk('?s4=1'); await home(p, { bank: 400 });
+  try { await cap(120000, (async () => { await p.close(); p = await mk('?s4=1'); await home(p, { bank: 400, played: 1, club: { lv: { oche: 1 } } });
     const reach = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); const R = {};
       const has = sel => !!document.querySelector(sel); const nav = [...document.querySelectorAll('#rbApp nav button, #rbApp .rb-tabs button, #rbApp [data-tab]')].map(b => (b.dataset.tab || b.innerText || '').trim().toLowerCase());
-      R.nav = nav; R.tonight = has('#rbApp .s4hh-go'); R.markers = [...document.querySelectorAll('#rbApp .s4hh-mk')].map(b => b.dataset.hh); R.renovate = has('.s4hh-strip .rn') || has('[data-hh="renovate"]');
+      R.nav = nav; R.tonight = has('#rbApp .s4hh-go'); R.rooms = [...document.querySelectorAll('#rbApp .lkc-hit')].map(b => b.dataset.room); R.build = has('#rbApp .lkc-nx');
+      const inside = async r => { document.querySelector(`#rbApp .lkc-hit[data-room="${r}"]`).click(); await W(900); const t = [...document.querySelectorAll('#rbApp .lkc-in [data-act]')].map(b => b.textContent); const x = document.querySelector('#rbApp .lkc-in [data-x]'); if (x) x.click(); await W(400); return t; }; R.oche = await inside('oche');
       const go = async t => { try { TOPS_RB.open(t); await W(500); return document.querySelector('#rbApp').innerText.replace(/\s+/g, ' ').slice(0, 2000); } catch (e) { return 'ERR ' + e.message; } };
-      R.phone = await go('circuit'); R.money = await go('money'); R.shop = await go('shop'); R.locker = await go('locker'); await go('home'); return R; });
-    out.G9 = { nav: reach.nav, markers: reach.markers };
-    const need = { 'book any event (the Circuit calendar)': /Book it|Book ·|\$\d+ ·|Entry/i.test(reach.phone), 'Money: the tour budget': /tour budget|tour money|bank/i.test(reach.money), 'TAB bets on the phone': /\bBets?\b|TAB/i.test(reach.phone + ' ' + reach.markers.join(' ')) || (await p.evaluate(() => !!(window.TOPS_TAB && TOPS_TAB.place))),
-      'money matches, the recovery entry and the hardship advance (when broke)': (await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); career().bank = 2; persist(); TOPS_RB.open('circuit'); await W(700); const t = document.querySelector('#rbApp').innerText; career().bank = 400; persist(); TOPS_RB.open('home'); return /money match/i.test(t) && /recovery entry/i.test(t) && /hardship advance/i.test(t); })), 'the shop': reach.shop && !/^ERR/.test(reach.shop) && reach.shop.length > 40, 'the locker': reach.locker && !/^ERR/.test(reach.locker) && reach.locker.length > 40,
-      'practice (dartboard marker)': reach.markers.includes('board'), 'cards (card wall marker)': reach.markers.includes('cards'), 'trophies (shelf marker)': reach.markers.includes('shelf'), 'phone marker': reach.markers.includes('phone'), 'renovate': reach.renovate, 'tonight': reach.tonight };
+      R.phone = await go('circuit'); R.book = document.querySelectorAll('#rbApp [data-s3book]').length; R.money = await go('money'); R.shop = await go('shop'); R.locker = await go('locker'); career().circuit.club.lv = { oche: 1, cards: 1, trophy: 1 }; await go('home'); R.cards = await inside('cards'); R.trophy = await inside('trophy'); return R; });
+    out.G9 = { nav: reach.nav, rooms: reach.rooms, oche: reach.oche, cards: reach.cards, trophy: reach.trophy, locker: reach.locker.slice(0, 300) };
+    const need = { 'book any event (the Circuit calendar)': reach.book > 0, 'Money: the tour budget': /tour budget|tour money|bank/i.test(reach.money), 'TAB bets on the phone': /\bBets?\b|TAB/i.test(reach.phone) || (await p.evaluate(() => !!(window.TOPS_TAB && TOPS_TAB.place))),
+      'money matches, the recovery entry and the hardship advance (when broke)': (await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); career().bank = 2; persist(); TOPS_RB.open('circuit'); await W(700); const has = q => !!document.querySelector('#rbApp [data-s3="' + q + '"]'), ok = has('mm') && has('rec') && has('adv'); career().bank = 400; persist(); TOPS_RB.open('home'); return ok; })), 'the shop': reach.shop && !/^ERR/.test(reach.shop) && reach.shop.length > 40, 'the locker': reach.locker && !/^ERR/.test(reach.locker) && reach.locker.length > 40,
+      'practice (the oche)': reach.oche.some(t => /practi/i.test(t)), 'cards (the card room)': reach.cards.some(t => /binder/i.test(t)), 'cards before the room is built (the locker)': /card/i.test(reach.locker), 'trophies (the trophy hall)': reach.trophy.some(t => /cabinet/i.test(t)), 'trophies before the hall is built (the locker)': /troph|cabinet/i.test(reach.locker), 'the next build': reach.build, 'tonight': reach.tonight };
     const miss = Object.entries(need).filter(([k, v]) => !v).map(([k]) => k); out.G9.miss = miss; gate('G9', !miss.length, 'every progression and finance path is reachable from the hub', { miss, phone: reach.phone.slice(0, 300), money: reach.money.slice(0, 200) }); })()); } catch (e) { gate('G9', false, 'threw', e.message); }
   const pe = p.pe || []; await b.close(); srv.close();
-  const names = { G1: 'one tap = one charge + the right opponent', G2: 'double tap: no duplicate', G3: 'renovate: one charge, one stage, survives reload + cloud save JSON', G4: 'insufficient funds', G5: 'rest week', G6: 'Palace career', G7: 'only real trophies and cards', G8: 'flag off unchanged', G9: 'hiding the town removes no path' };
+  const names = { G1: 'one tap = one charge + the right opponent', G2: 'double tap: no duplicate', G3: 'build a room: one charge, one level, survives reload + cloud save JSON', G4: 'insufficient funds', G5: 'rest week', G6: 'Palace career', G7: 'only real trophies and cards', G8: 'flag off unchanged', G9: 'hiding the town removes no path' };
   let bad = 0; Object.keys(names).forEach(k => { const f = G[k] || []; if (f.length) bad++; console.log((f.length ? 'FAIL ' : 'PASS ') + k + ' ' + names[k] + (f.length ? '\n   - ' + f.join('\n   - ') : '')); });
   console.log(JSON.stringify(out).slice(0, 3000)); if (pe.length) console.log('page errors (last page): ' + pe.slice(0, 3).join(' | '));
   console.log(bad ? 'FAIL s4-house-gates (' + bad + ' of 9)' : 'PASS s4-house-gates (9 of 9)'); process.exit(bad ? 1 : 0);
