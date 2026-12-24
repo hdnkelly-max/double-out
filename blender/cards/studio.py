@@ -8,7 +8,7 @@ OUT = os.environ.get('OUT', '/tmp/cards/out'); AR = 1050 / 750
 CAM = {}
 
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.MATS.clear(); K.MGRP.clear(); P.IMG.clear(); CAM.clear(); CAM.update(ev=0., glow=.12, vig=.30, temp=0., sat=1.0, lift=1., grain=.010, contrast=1.0, dmax=None)
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.MATS.clear(); K.MGRP.clear(); P.IMG.clear(); CAM.clear(); CAM.update(ev=0., glow=.12, vig=.30, temp=0., sat=.94, lift=1., grain=.010, contrast=1.0, dmax=None)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; world((.012, .014, .02), 1.); return s
 def world(col, k=1.): bg = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*col[:3], 1); bg.inputs[1].default_value = k
 def sky(stops, k=1., sun=None, clouds=0., cam=1.):
@@ -33,18 +33,18 @@ def shot(look, size, az=0, el=4, lens=75, f=2., roll=0, focus=None, up=0.):
 def rel(look, az, el, d): a, e = math.radians(az), math.radians(el); return Vector(look) + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * d
 def key(look, az=-42, el=38, d=1.7, p=70, col=(1., .82, .62), size=.7, **k): return light('AREA', rel(look, az, el, d), p, col, size, look, name='key', **k)
 RIGS = dict(   # key colour K, key W, fill W + colour, rims [(az, el, W, colour, size)]
-    pub=dict(k=3500, key=58, fill=(5, (1., .80, .60)), rims=[(142, 28, 60, (.50, .68, 1.), .7), (-150, 40, 40, kelvin(2700), .5)]),
-    pubcool=dict(k=4300, key=60, fill=(6, (.8, .88, 1.)), rims=[(140, 30, 75, (.45, .65, 1.), .7), (-145, 35, 45, kelvin(2600), .5)]),
-    moody=dict(k=3100, key=52, fill=(2, (.7, .8, 1.)), rims=[(138, 30, 85, (.38, .58, 1.), .6), (-140, 36, 30, kelvin(2300), .4)]),
-    red=dict(k=4600, key=62, fill=(5, (1., .75, .7)), rims=[(138, 24, 150, (1., .10, .08), .8), (-140, 34, 90, (.45, .66, 1.), .7)]),
-    stage=dict(k=5200, key=66, fill=(6, (.8, .86, 1.)), rims=[(140, 26, 130, (.36, .55, 1.), .8), (-142, 30, 110, (1., .62, .25), .7)]),
-    gold=dict(k=4300, key=66, fill=(5, (1., .85, .7)), rims=[(140, 28, 140, (1., .60, .20), .8), (-140, 28, 120, (1., .72, .34), .7)]),
-    green=dict(k=4800, key=62, fill=(5, (.8, 1., .85)), rims=[(138, 24, 130, (.10, 1., .28), .8), (-140, 32, 90, (1., .80, .22), .7)]),
-    neon=dict(k=3900, key=40, fill=(5, (.6, .6, 1.)), rims=[(130, 16, 150, (1., .08, .55), .8), (-135, 20, 130, (.05, .75, 1.), .8)]),
+    pub=dict(k=4100, key=74, fill=(12, (1., .84, .68)), rims=[(142, 28, 60, (.50, .68, 1.), .7), (-150, 40, 40, kelvin(2700), .5)]),
+    pubcool=dict(k=4600, key=72, fill=(12, (.8, .88, 1.)), rims=[(140, 30, 75, (.45, .65, 1.), .7), (-145, 35, 45, kelvin(2600), .5)]),
+    moody=dict(k=3700, key=66, fill=(5, (.7, .8, 1.)), rims=[(138, 30, 85, (.38, .58, 1.), .6), (-140, 36, 30, kelvin(2300), .4)]),
+    red=dict(k=4600, key=62, fill=(11, (1., .8, .76)), rims=[(138, 24, 150, (1., .10, .08), .8), (-140, 34, 90, (.45, .66, 1.), .7)]),
+    stage=dict(k=5200, key=66, fill=(12, (.84, .88, 1.)), rims=[(140, 26, 130, (.36, .55, 1.), .8), (-142, 30, 110, (1., .62, .25), .7)]),
+    gold=dict(k=4300, key=66, fill=(11, (1., .88, .76)), rims=[(140, 28, 140, (1., .60, .20), .8), (-140, 28, 120, (1., .72, .34), .7)]),
+    green=dict(k=4800, key=62, fill=(11, (.86, 1., .9)), rims=[(138, 24, 130, (.10, 1., .28), .8), (-140, 32, 90, (1., .80, .22), .7)]),
+    neon=dict(k=4300, key=52, fill=(10, (.66, .66, 1.)), rims=[(130, 16, 150, (1., .08, .55), .8), (-135, 20, 130, (.05, .75, 1.), .8)]),
     hall=dict(k=4600, key=64, fill=(9, (.9, .95, 1.)), rims=[(140, 34, 70, (.75, .86, 1.), .9), (-140, 40, 45, (1., .9, .78), .7)]),
     day=dict(k=5600, key=30, fill=(6, (.75, .86, 1.)), rims=[(140, 30, 60, (1., .88, .70), .9)]),
     sunset=dict(k=4300, key=34, fill=(5, (.62, .70, 1.)), rims=[(136, 14, 150, (1., .48, .18), .7), (-150, 24, 60, (1., .55, .42), .7)]),
-    night=dict(k=3300, key=46, fill=(4, (.5, .62, 1.)), rims=[(138, 26, 90, (.32, .50, 1.), .7), (-140, 26, 40, kelvin(2300), .5)]))
+    night=dict(k=3800, key=58, fill=(9, (.6, .7, 1.)), rims=[(138, 26, 90, (.32, .50, 1.), .7), (-140, 26, 40, kelvin(2300), .5)]))
 def rig(name, look, k=1., az=-42, el=38, key_k=1., rim_k=1., scale=1., flip=False):
     """three to four soft lamps on the subject. scale: distances for bigger or smaller subjects; watts follow"""
     R = RIGS[name]; g = -1 if flip else 1; s2 = scale * scale * k

@@ -1,2 +1,2 @@
-cards.py cast=1 w=300 samples=16 shard=0/2
-cards.py cast=1 w=300 samples=16 shard=1/2
+cards.py ids=regulars w=300 samples=20 tag=reg
+cards.py ids=legends,bs_clayton,bs_aspinall,bs_heta w=300 samples=20 tag=leg
