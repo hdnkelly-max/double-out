@@ -19,29 +19,24 @@ LONGHAIR = {'tdave', 'trangi', 'tfallon', 'tpriya'}
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 fillr = charseg.fillr
-def fill(img, cov, n=24):
-    """bleed colours past the chart edges so mips never pull in the background"""
-    out = img.astype('f4').copy(); m = cov.astype('f4')
-    if out.ndim == 2: out = out[..., None]
-    lv = [(out * m[..., None], m)]
-    while lv[-1][1].shape[0] > 4:
-        c, w = lv[-1]; h = c.shape[0] // 2; C2 = c.reshape(h, 2, h, 2, -1).sum((1, 3)); W2 = w.reshape(h, 2, h, 2).sum((1, 3)); W3 = np.maximum(W2, 1e-6); k = np.minimum(W2, 1); lv.append((C2 / W3[..., None] * k[..., None], k))
-    c, w = lv[-1]; cur = c / np.maximum(w, 1e-6)[..., None]
-    for c, w in lv[-2::-1]: up = np.repeat(np.repeat(cur, 2, 0), 2, 1); cur = c + up * (1 - w)[..., None]
-    return cur[..., 0] if img.ndim == 2 else cur
+def fill(img, cov, n=24): return charseg.fillr(img, cov)
 def tosrgb8(a): return (np.clip(a, 0, 1) * 255 + .5).astype('u1')
 def key_is_mate(k): return k in ('hayden', 'tdavid', 'tlee', 'tgene')
 class Build:
     def __init__(b, geo, texs, key, lm, meta):
         b.key = key; b.cfg = CFG[key]; m = b.m = glb.mesh(geo); t = glb.read(texs); j, bn = t; mt = j['materials'][0]; g = lambda i: np.array(Image.open(io.BytesIO(glb.image(j, bn, j['textures'][i]['source']))).convert('RGB'))
-        rz = lambda a: a if a.shape[0] == S else cv2.resize(a, (S, S), interpolation=cv2.INTER_LANCZOS4); col = g(mt['pbrMetallicRoughness']['baseColorTexture']['index']); b.lowres = col.shape[0] < S; b.col0 = rz(col); b.nrm0 = rz(g(mt['normalTexture']['index'])).astype('f4') / 127.5 - 1
+        def rz(a):
+            if a.shape[0] == S: return a
+            n = a.shape[0]; cv = gl.uvbake(m['U'], m['I'], np.ones((len(m['P']), 1)), n)[1]
+            return np.clip(cv2.resize(charseg.fillr(a.astype('f4'), cv), (S, S), interpolation=cv2.INTER_CUBIC), 0, 255).astype('u1')
+        col = g(mt['pbrMetallicRoughness']['baseColorTexture']['index']); b.lowres = col.shape[0] < S; b.col0 = rz(col); b.nrm0 = rz(g(mt['normalTexture']['index'])).astype('f4') / 127.5 - 1
         r = mt['pbrMetallicRoughness'].get('metallicRoughnessTexture'); b.rgh0 = rz(g(r['index']))[..., 1].astype('f4') / 255 if r else None
         b.s = charseg.Seg(key, m, b.col0, lm, meta, S); b.s.Lab0 = b.s.Lab.copy(); b.nrm0 = fillr(b.nrm0, b.s.cov); b.rgh0 = fillr(b.rgh0, b.s.cov) if b.rgh0 is not None else None; b.T = gl.tangents(m['P'], m['N'], m['U'], m['I'])
         P = np.round(m['P'] * 2e5).astype(np.int64); _, b.weld = np.unique(P, axis=0, return_inverse=True); b.weld = b.weld.ravel(); b.nw = b.weld.max() + 1; b.wp = np.zeros((b.nw, 3)); b.wp[b.weld] = m['P']; b.wn = np.zeros((b.nw, 3)); np.add.at(b.wn, b.weld, m['N']); b.wn /= np.linalg.norm(b.wn, axis=1, keepdims=True) + 1e-9
         b.fixnormals()
         b.hairref = None
         if key == 'hayden':     # his approved hair colour is the shipped file's; the older file only lends its finer detail
-            g2 = glb.read(geo); j2 = g2[0]; a = charseg.lab(rz(np.array(Image.open(io.BytesIO(glb.image(j2, g2[1], j2['textures'][j2['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']))).convert('RGB')))); q = b.s.Lab; b.hairref = blur(a, 4) + (q - blur(q, 4))
+            g2 = glb.read(geo); j2 = g2[0]; a = charseg.fillr(charseg.lab(rz(np.array(Image.open(io.BytesIO(glb.image(j2, g2[1], j2['textures'][j2['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']))).convert('RGB')))), b.s.cov); q = b.s.Lab; b.hairref = blur(a, 4) + (q - blur(q, 4))
         b.fixmask()
     def fixnormals(b):
         """a few folded corners (mouth, collar) carry normals that point into the figure and draw as black specks: those take the surface's own normal"""
@@ -54,7 +49,7 @@ class Build:
         s = b.s; L = s.Lab; y = s.pos[..., 1]; neck = s.m['bones']['Neck'][1]
         d = lambda c: np.sqrt((((L - c) * [.5, 1, 1]) ** 2).sum(-1))
         if b.key in CLEAN:
-            hy, hh = s.hy, s.hh; h = blur(fillr((s.head & (y < hy + .40 * hh) & (s.pos[..., 2] > (.02 if b.key == 'tblair' else -.005)) & (y > neck + .012)).astype('f4'), s.cov), 5) * (1 - s.brow) * (1 - s.lips) * (1 - s.eye); s.skin = np.maximum(s.skin, h * (1 - s.cloth)); s.hair = s.hair * (1 - h)
+            hy, hh = s.hy, s.hh; h = blur(fillr((s.head & (y > -1)).astype('f4'), s.cov), 1) * (1 - ss(hy + .36 * hh, hy + .42 * hh, y)) * ss(-.012, .006, s.pos[..., 2] - (.02 if b.key == 'tblair' else 0)) * ss(neck + .006, neck + .02, y) * (1 - s.brow) * (1 - s.lips) * (1 - s.eye); s.skin = np.maximum(s.skin, h * (1 - s.cloth)); s.hair = s.hair * (1 - h)
         if b.key in LONGHAIR:
             sh = s.m['bones']['RightArm'][1]; ax, z = np.abs(s.pos[..., 0]), s.pos[..., 2]
             where = {'tpriya': (ax < .07) & (z < -.03) & (y > neck - .14), 'tfallon': (ax < .15) & (((z < .0) & (y > neck - .16)) | ((z < -.03) & (y > neck - .27))), 'trangi': ((z < -.02) | (y > sh - .05)) & (ax > .03) & (y > neck - .24) & (s.g[..., 3] < .6), 'tdave': ((z < -.02) | ((ax > .055) & (y > sh - .07))) & (y > neck - .20) & (s.g[..., 3] < .7)}[b.key]
@@ -83,9 +78,9 @@ class Build:
     def slivers(b, L):
         """UV slivers that lie under another chart took that chart's colour: a triangle corner that now disagrees with the same point's other triangles, where the source agreed, gets their colour"""
         m = b.m; U, I = m['U'], m['I']; n = 0; T = U[I]; pts = np.concatenate([T[:, k] * .8 + T[:, (k + 1) % 3] * .1 + T[:, (k + 2) % 3] * .1 for k in range(3)] + [T.mean(1)]); w = np.concatenate([b.weld[I[:, k]] for k in range(3)] + [b.weld[I[:, 0]]]); chunk = lambda im: np.concatenate([b.sample(im, pts[i:i + 30000]) for i in range(0, len(pts), 30000)]); A, B0 = chunk(L), chunk(b.s.Lab0); o = np.argsort(w, kind='stable'); ws = w[o]; st = np.flatnonzero(np.r_[True, ws[1:] != ws[:-1]]); med = lambda X: np.stack([np.array([np.median(v) for v in np.split(X[o, c], st[1:])]) for c in range(3)], 1); MA, MB = med(A), med(B0); g = np.searchsorted(ws[st], w)
-        bad = (np.abs(A[:, 0] - MA[g, 0]) > 8) & (np.abs(B0[:, 0] - MB[g, 0]) < 7)
+        X = m['P'][I]; true = np.concatenate([X[:, k] * .8 + X[:, (k + 1) % 3] * .1 + X[:, (k + 2) % 3] * .1 for k in range(3)] + [X.mean(1)]); got = chunk(fillr(b.s.pos, b.s.cov)); bad = (np.linalg.norm(got - true, axis=1) > .006) & (np.abs(A[:, 0] - MA[g, 0]) > 5)      # another chart owns these texels
         for i in np.flatnonzero(bad):
-            x, y = pts[i] * S; x, y = int(x), int(y); r = 2; L[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1] = MA[g[i]]; n += 1
+            x, y = int(pts[i, 0] * S), int(pts[i, 1] * S); L[max(0, y - 1):y + 2, max(0, x - 1):x + 2] = MA[g[i]]; n += 1
         b.nsliver = n
     def ao(b):
         s = b.s; H = 1024; ys, xs = np.nonzero(s.cov[::2, ::2]); P = s.pos[::2, ::2][ys, xs]; N = s.nor[::2, ::2][ys, xs]; a = np.ones((H, H), 'f4'); a[ys, xs] = _ao(b.m['P'], b.m['I'], P, N); a = fill(a, s.cov[::2, ::2]); return cv2.resize(blur(a.astype('f4'), .8), (S, S), interpolation=cv2.INTER_LINEAR)
@@ -110,7 +105,7 @@ class Build:
         s, c = b.s, b.cfg; L = s.Lab.copy(); y = s.pos[..., 1]; skin, cloth, hair = s.skin, s.cloth, s.hair; rng = np.random.default_rng(7)
         # 1. skin: take the baked light out, one exposure from forehead to fingertip, the person's own tone kept (hue pulled into the human band)
         f = np.median(L[s.faceseed], 0); C0, h0 = np.hypot(f[1], f[2]), np.degrees(np.arctan2(f[2], f[1])); t = c.get('skin') or [f[0], min(C0, 34) * .94 + 0, h0 + (52 - h0) * .45]; tl = np.array([t[0], t[1] * np.cos(np.radians(t[2])), t[1] * np.sin(np.radians(t[2]))]); b.tone = (f, tl)
-        lo, _ = b.lowfield(L, np.where(s.lips > .3, 0, skin), .028); G = np.zeros((b.nw,)); np.maximum.at(G, b.weld, b.m['bones']['Head'][1] - .0 < b.m['P'][:, 1]); isf = b.raster((b.m['P'][:, 1] > b.m['bones']['Neck'][1] + .01).astype(float)); isf = blur(fillr(isf, s.cov), 12)
+        lo, _ = b.lowfield(L, np.where(s.lips > .3, 0, skin), .028); G = np.zeros((b.nw,)); np.maximum.at(G, b.weld, b.m['bones']['Head'][1] - .0 < b.m['P'][:, 1]); nk = b.m['bones']['Neck'][1]; isf = ss(nk - .01, nk + .05, y)      # from height on the body, never blurred in the picture: charts are neighbours there by accident
         lo = fillr(b.raster(lo[b.weld]), s.cov); al = .55 * isf + .86 * (1 - isf); tgtL = tl[0] - 2.5 * (1 - isf); dL = np.clip((tgtL - lo[..., 0]) * al, -10, 30); dab = (tl[1:] - lo[..., 1:]) * (.62 * isf + .85 * (1 - isf))[..., None]
         k = skin * (1 - s.lips * .85); L[..., 0] += dL * k; L[..., 1:] += dab * k[..., None]; st = hair * isf * ss(-1, 1, s.pos[..., 2] / .02) * 0
         # a little life: cheeks, nose tip, ears and knuckles run slightly redder
@@ -129,7 +124,7 @@ class Build:
         b.hgt = np.zeros((S, S), 'f4'); b.nail = np.zeros((S, S), 'f4')
         if key_is_mate(b.key): b.hands(L)
         # 4. seams, then crispness
-        L = fillr(L, s.cov); L = b.seams(L); L = fillr(L, s.cov); x = L[..., 0]; amt = (.55 if b.lowres else .28); b.edge = ed = ss(.60, .97, blur(s.cov.astype('f4'), 3)); L[..., 0] = x + (x - blur(x, 1.6 if b.lowres else 1.1)) * amt * (1 - s.eye) * ed + (x - blur(x, 5)) * .10 * hair * ed
+        L = fillr(L, s.cov); L = b.seams(L); L = fillr(L, s.cov); x = L[..., 0]; amt = (.55 if b.lowres else .28); b.edge = ed = ss(.55, .95, blur(s.cov.astype('f4'), 1.2)); L[..., 0] = x + (x - blur(x, 1.6 if b.lowres else 1.1)) * amt * (1 - s.eye) * ed + (x - blur(x, 5)) * .10 * hair * ed
         if b.lowres:     # 1K originals: give back the fine grain the upscale cannot invent (skin mottling, single hairs along the local flow)
             n = rng.normal(size=(S, S)).astype('f4'); mott = blur(n, 1.0) * 3.4 + blur(n, 3) * 5; L[..., 0] += mott * .55 * skin; L[..., 1] += blur(rng.normal(size=(S, S)).astype('f4'), 4) * 9 * skin; L[..., 0] += b.flow(s.Lab[..., 0], n) * 3.2 * hair * ed
         b.slivers(L)
@@ -147,7 +142,7 @@ class Build:
         """the torn yellow nick beside the mouth corners in the source picture: filled with the stubble round it"""
         s = b.s; w = sum(np.exp(-(((s.px - s.lm[i][0] - o * s.fw * .012) ** 2 + (s.py - s.lm[i][1] - s.fw * .012) ** 2) / (s.fw * .030) ** 2) ** 2) for i, o in ((61, -1), (291, 1))) * s.vis * (1 - np.clip(s.poly(charseg.LIPS, 0, 1), 0, 1)); lo, _ = b.lowfield(L, np.clip(s.vis * (1 - s.lips) * (1 - w), 0, 1), .009, 80); lo = b.raster(lo[b.weld]); L += (lo + (L - lo) * .25 - L) * np.clip(w * 1.2, 0, 1)[..., None]; b.nick = np.clip(w, 0, 1)
     def beard(b, L, how):
-        s = b.s; b.corner(L) if how == 'chin' else None; zone = s.vis * np.exp(-(((s.px - s.lm[152][0]) / (s.fw * .30)) ** 2 + ((s.py - (s.lm[152][1] - s.fw * .06)) / (s.fw * .22)) ** 2) ** 2); zone = zone * (s.py > s.lm[17][1] + 1) ; zone = blur(zone.astype('f4'), 3) * (1 - s.lips)
+        s = b.s; b.corner(L) if how == 'chin' else None; zone = s.vis * np.exp(-(((s.px - s.lm[152][0]) / (s.fw * .30)) ** 2 + ((s.py - (s.lm[152][1] - s.fw * .06)) / (s.fw * .22)) ** 2) ** 2); zone = zone * ss(s.lm[17][1] - 1, s.lm[17][1] + 5, s.py); zone = zone.astype('f4') * (1 - s.lips)
         low = s.head & (s.pos[..., 1] < b.m['bones']['Head'][1] + .32 * s.hh); side = low & (s.hair > .8) & (zone < .15) & (s.pos[..., 2] > -.02); bt = np.median(L[side], 0); lo, _ = b.lowfield(L, np.clip(s.hair + s.skin, 0, 1) * (1 - s.lips), .010, 60); lo = b.raster(lo[b.weld]); b.bt = bt
         if how == 'chin':     # the bleached patch on the chin goes back to his own beard brown, a touch lighter in the middle, single hairs kept
             w = zone * ss(bt[0] + 4, bt[0] + 20, lo[..., 0]) * np.maximum(s.hair, .85); tg = np.array([bt[0] + 7, bt[1], bt[2]]); D = L - lo; N = tg + D * [.85, .4, .4]; L += (N - L) * (w * .92)[..., None]; s.skin *= 1 - w * .6; s.hair = np.maximum(s.hair, w * .6)
@@ -208,9 +203,9 @@ class Build:
         s = b.s; n = b.nrm0.copy(); lx, ly = n[..., 0], n[..., 1]; rng = np.random.default_rng(11); w = lambda q: rng.normal(size=(S, S)).astype('f4')
         soft = b.eyeb[..., None]; 
         def grad(h): return cv2.Sobel(h, cv2.CV_32F, 1, 0) / 8, cv2.Sobel(h, cv2.CV_32F, 0, 1) / 8
-        a = blur(w(0), 1.1); pore = -np.clip(a / a.std() - .7, 0, 3); fine = blur(w(0), 2.4); fine = fine / fine.std(); h = pore * .55 + fine * .22; gx, gy = grad(h.astype('f4')); amp = s.skin * (1 - s.lips) * (.55 + .5 * np.clip(b.red, 0, 1)) * (1 - s.eye) * .42 * b.edge
+        a = blur(w(0), 1.1); pore = -np.clip(a / a.std() - .7, 0, 3); fine = blur(w(0), 2.4); fine = fine / fine.std(); h = pore * .55 + fine * .22; gx, gy = grad(h.astype('f4')); amp = s.skin * (1 - s.lips) * (.55 + .5 * np.clip(b.red, 0, 1)) * (1 - s.eye) * .42
         p = .0052; X, Y, Z = s.pos[..., 0], s.pos[..., 1], s.pos[..., 2]; na = np.abs(s.nor); top = (na[..., 1] > na[..., 0]) & (na[..., 1] > na[..., 2]); u = np.where(top | (na[..., 2] > na[..., 0]), X, Z); Y = np.where(top, Z, Y); row = np.floor(Y / p * 2); wv = np.cos(2 * np.pi * (u / p + .5 * (row % 2))) * np.abs(np.sin(np.pi * Y / p * 2)); wv = fillr(np.where(s.cov, wv, 0).astype('f4'), s.cov); wx, wy = grad(wv); wx, wy = np.clip(wx, -.5, .5), np.clip(wy, -.5, .5); cw = np.clip(s.cloth + s.pants * .4, 0, 1) * .8
-        hx_, hy_ = grad(b.hgt); n[..., 0] = lx * (1 + .1 * s.hair) - np.clip(hx_, -.8, .8) * 1.3 - gx * amp - wx * cw * .36 * b.edge; n[..., 1] = ly * (1 + .1 * s.hair) + np.clip(hy_, -.8, .8) * 1.3 + gy * amp + wy * cw * .36 * b.edge
+        hx_, hy_ = grad(b.hgt); n[..., 0] = lx * (1 + .1 * s.hair) - np.clip(hx_, -.8, .8) * 1.3 - gx * amp - wx * cw * .36; n[..., 1] = ly * (1 + .1 * s.hair) + np.clip(hy_, -.8, .8) * 1.3 + gy * amp + wy * cw * .36
         n[..., :2] *= (1 - .35 * s.lips)[..., None]; n[..., :2] *= 1 - soft; cn = sum(np.exp(-(((s.px - s.lm[i][0]) ** 2 + (s.py - s.lm[i][1]) ** 2) / (s.fw * .045) ** 2) ** 2) for i in (61, 291)) * s.vis; n[..., :2] *= (1 - .92 * np.clip(cn, 0, 1))[..., None]; tilt = np.linalg.norm(n[..., :2], axis=2, keepdims=True); lim = (.95 - .43 * np.clip(s.skin + s.lips, 0, 1))[..., None]; n[..., :2] *= np.minimum(1, lim / np.maximum(tilt, 1e-6)); n[..., 2] = np.sqrt(np.clip(1 - (n[..., :2] ** 2).sum(2), .06, 1)); n /= np.linalg.norm(n, axis=2, keepdims=True); b.nrm = fill(n * .5 + .5, s.cov)
 _c = {}
 def _ao(P, I, Q, N, n=180, res=1024):
