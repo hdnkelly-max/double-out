@@ -74,6 +74,6 @@
     G.to = t => { let u = G.t; if (!G.on) { G.on = 1; run(0, 0); for (let k = 0; k < 12; k++) A.forEach(a => { a.nv = null; }); u = 0; } while (u < t - 1e-6) { const e = Math.min(t - u, 1 / 60); u += e; const keep = G.cues.slice(); run(u, e); if (keep.length) G.cues = keep.concat(G.cues); } return G; };
     G.flush = () => { const c = G.cues; G.cues = []; return c; }; return G;
   }
-  const API = { SEQ, PROPS, Actor, Camera, Stage, seq: (n, s) => { s.name = n; SEQ[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
+  const API = { SEQ, PROPS, Actor, Camera, Stage, seq: (n, s) => { if (SEQ[n]) throw new Error('two sequences called ' + n); s.name = n; SEQ[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
   root.TOPS_ACT = Object.assign(root.TOPS_ACT || {}, API); if (NODE) module.exports = root.TOPS_ACT;
 })(typeof window !== 'undefined' ? window : globalThis);
