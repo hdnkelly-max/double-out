@@ -14,9 +14,7 @@ random.seed(4); np.random.seed(4)
 S = bpy.context.scene
 
 def font(px):
-    from fontTools.ttLib import TTFont
-    t = TMP + '/bebas.ttf'
-    if not os.path.exists(t): f = TTFont(ROOT + '/s3/fonts/bebas-neue-latin-400-normal.woff2'); f.flavor = None; f.save(t)
+    t = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')
     return ImageFont.truetype(t, px)
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -313,7 +311,7 @@ def cash():
     gold = mat('g', (.86, .60, .22), .24, 1); silv = mat('s', (.76, .77, .78), .22, 1)
     def coin(loc, rot, m, r=.13):
         o = lathe('co', [(0, -.012), (r * .98, -.012), (r, -.008), (r, .008), (r * .98, .012), (r * .86, .012), (r * .84, .006), (0, .006)], m, 64); o.location = loc; o.rotation_euler = [math.radians(q) for q in rot]
-        t = bpy.data.curves.new('t', 'FONT'); t.body = '20'; t.size = r * 1.15; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .004; t.font = bpy.data.fonts.load(TMP + '/bebas.ttf'); q = obj('t', t); t.materials.append(m); q.parent = o; q.location = (0, 0, .008)
+        t = bpy.data.curves.new('t', 'FONT'); t.body = '20'; t.size = r * 1.15; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .004; t.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')); q = obj('t', t); t.materials.append(m); q.parent = o; q.location = (0, 0, .008)
     font(10)
     for i in range(5): coin((-.60 + .008 * (i % 2), -.30, -.05 + i * .026), (0, 0, i * 40), gold)
     coin((-.28, -.42, -.05), (0, 0, 20), silv); coin((.52, -.34, .0), (62, 0, 28), gold, .14); coin((.30, -.44, -.05), (0, 0, -14), gold)
