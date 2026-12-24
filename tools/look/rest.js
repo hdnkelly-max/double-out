@@ -53,9 +53,9 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
     await hub(); await step('01_edit', () => ev(() => { TOPS_RB.close(); showCreator(true); }), 9000);
     for (const s of ['darts', 'game', 'walk']) await step('02_' + s, () => click('#cxSteps [data-s="' + s + '"]'), 2500);
     await ev(() => { const b = document.getElementById('btnCreatorBack'); if (b) b.click(); }); await p.waitForTimeout(800); await hub();
-    await step('03_loadout', () => ev(() => { TC_API.loadout(); }), 6000); for (let i = 0; i < 4; i++) { await step('03_slot' + i, () => click('.tc-lrow', i * 2), 1800); await click('.tc-bs-x'); }
-    await step('04_wardrobe', () => ev(() => window.TOPS_WARDROBE ? (TOPS_WARDROBE.open(), true) : false), 7000);
-    for (const k of ['hat', 'glasses', 'logo']) await step('05_' + k, () => click('.lkw [data-wt="' + k + '"]'), 3500);
+    await ev(() => { const t = TC_API.st(), K = Object.keys(TC_API.D.COS); K.forEach((k, i) => { if (/^wear_/.test(k) || i % 3 === 0) t.unl[k] = { at: 1 }; }); });
+    await step('03_mirror', () => ev(() => { TC_API.loadout(); }), 4000); await step('04_dressed', async () => { await click('.lkw [data-id="wear_flatcap"]'); await click('.lkw [data-id="wear_aviators"]'); }, 2500);
+    for (const g of ['darts', 'noise', 'name']) await step('05_' + g, () => click('.lkw [data-g="' + g + '"]'), 900);
   }
   if (part === 'pop') {
     await hub(); await ev(() => { try { TOPS_S4CHEEKY._roll(() => false); } catch (e) {} });
@@ -97,7 +97,7 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
     await clear(); await step('06_new_career', () => ev(() => { TOPS_RB.close(); showTitle(); const b = document.getElementById('btnNewCareer'); b.hidden = false; career().v3 = career().v3 || {}; save.totThrows = 500; b.onclick({}); }), 900); await clear();
     await step('07_restore', () => ev(() => { TOPS_CAREER_BAK.backup('new'); document.getElementById('btnRestoreCareer').onclick(); }), 900); await clear();
     await step('08_name', () => ev(() => { mpNamePrompt(() => {}); }), 900); await clear();
-    await step('09_resume', () => ev(() => { window.__sgOffered = 0; window.TOPS_LIVE_PENDING = { t: Date.now() - 9 * 60000, opts: { mode: 'career', p0: 'Hayden', oppName: 'Cody Harris', fee: 180, purse: 1120, legs: 7 }, S: {} }; sgOffer(); }), 900); await clear();
+    await step('09_resume', () => ev(() => { window.__sgOffered = 0; window.TOPS_LIVE_PENDING = { t: Date.now() - 9 * 60000, opts: { mode: 'career', p0: 'Hayden', oppName: 'Cody Harris', fee: 180, purse: 1120, legs: 7 }, p: [{ score: 141 }, { score: 86 }], S: {} }; sgOffer(); }), 900); await clear();
     await step('10_timing', () => ev(() => { calibOpen(); }), 900); await clear(); await step('11_credits', () => click('#btnCredits').then(() => ev(() => { document.getElementById('credits').hidden = false; })), 600); await ev(() => { document.getElementById('credits').hidden = true; });
     await step('12_no3d', () => ev(() => { document.getElementById('noGL').hidden = false; }), 600); await ev(() => { document.getElementById('noGL').hidden = true; });
     await step('13_loader', () => ev(() => { const l = document.getElementById('loading'); if (!l) return false; l.classList.remove('gone'); l.style.cssText += ';display:flex;opacity:1;visibility:visible'; }), 900); await ev(() => { const l = document.getElementById('loading'); if (l) l.remove(); });
