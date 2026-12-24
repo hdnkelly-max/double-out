@@ -1,0 +1,21 @@
+// pose harness: node h.js <out.json> <spec json>  -> world matrices of every joint and the darts for each frame
+const fs=require('fs'); global.window=global; global.self=global; const THREE=global.THREE=require('./three.js'); global.document={documentElement:{classList:{add(){}}}}; global.performance=global.performance||{now:()=>Date.now()};
+const T=THREE; const W='/home/claude/wt-look-chars/';
+function glb(p){const b=fs.readFileSync(p),n=b.readUInt32LE(12),j=JSON.parse(b.slice(20,20+n)),bin=b.slice(28+n);return{j,bin};}
+const acc=(g,i)=>{const a=g.j.accessors[i],v=g.j.bufferViews[a.bufferView],nc={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[a.type],o=(v.byteOffset||0)+(a.byteOffset||0),st=v.byteStride||nc*4,r=[];for(let k=0;k<a.count;k++)for(let c=0;c<nc;c++)r.push(g.bin.readFloatLE(o+k*st+c*4));return r;};
+const RIG={rest:{},grip:null}; const TRH={tbenrobb:1.8156,thaupai:1.7622,tkayden:1.78,tjonny:1.7444,thone:1.8512,tblair:1.7088,tpita:1.7266,tscott:1.78,trangi:1.6554,tjosh:1.8868,tcody:1.7978,tkane:1.7088,tfallon:1.691,tmaree:1.6376};
+global.location={search:''};global.sessionStorage={getItem(){return null},setItem(){}};
+for(const f of ['s4charcons','s4davidfix','s4tripopose'])(0,eval)(fs.readFileSync(W+'tc/'+f+'.js','utf8'));
+function load(key){const g=glb('/tmp/lc/src/'+key+'.glb'),N=g.j.nodes.map(n=>{const o=new T.Bone();o.name=n.name||'';if(n.matrix){new T.Matrix4().fromArray(n.matrix).decompose(o.position,o.quaternion,o.scale);}else{if(n.translation)o.position.fromArray(n.translation);if(n.rotation)o.quaternion.fromArray(n.rotation);if(n.scale)o.scale.fromArray(n.scale);}return o;});
+  g.j.nodes.forEach((n,i)=>(n.children||[]).forEach(c=>N[i].add(N[c])));const sc=new T.Group();g.j.scenes[0].nodes.forEach(i=>sc.add(N[i]));const joints=g.j.skins[0].joints;joints.forEach(i=>{N[i].name=key+'_'+N[i].name.replace(/^mixamorig\d*:?/,'');N[i].jt=true;});
+  if(key==='hayden'&&!RIG.grip){const G={};g.j.animations.forEach(c=>{const m=/^hayden_grip_(hold|release)$/.exec(c.name);const P={};c.channels.forEach(ch=>{if(ch.target.path!=='rotation')return;const v=acc(g,c.samplers[ch.sampler].output),k=v.length-4;P[g.j.nodes[ch.target.node].name.replace(/^mixamorig\d*:?/,'')]=new T.Quaternion(v[k],v[k+1],v[k+2],v[k+3]);});G[m[1]]=P;});RIG.grip=G;}
+  // height box from the posed mesh is supplied by python (canonical height 1 = raw height)
+  const M=JSON.parse(fs.readFileSync('/tmp/lc/pose/boxes.json'))[key];const k=(TRH[key]||1.78)/(M.y1-M.y0);sc.scale.setScalar(k);sc.position.y=-M.y0*k;TOPS_CC.hands(sc,key);TOPS_DF.head(sc,key);sc.updateMatrixWorld(true);const root=new T.Group();sc.rotation.y=Math.PI;root.add(sc);root.updateMatrixWorld(true);const B={};
+  joints.forEach(i=>{const o=N[i];RIG.rest[o.name]={q:o.getWorldQuaternion(new T.Quaternion()),p:o.getWorldPosition(new T.Vector3()),lq:o.quaternion.clone()};B[o.name.replace(/^[a-z]+_/,'')]=o;});TOPS_DF.rest(RIG.rest,key);
+  const dt=new T.Object3D();root.add(dt);const sp=[0,1].map(()=>{const d=new T.Object3D();d.userData.spare=1;B.LeftHand.add(d);return d;});const hd=M.head;root.userData={B,dt,ck:key,hand:B.RightHand,lpHead:{c:new T.Vector3(...hd.c),r:new T.Vector3(...hd.r),chest:hd.chest}};return{root,joints:joints.map(i=>N[i]),B,sp};}
+module.exports={load,RIG,T};
+if(require.main===module){const spec=JSON.parse(fs.readFileSync(process.argv[3]));load('hayden');window.TOPS_LOOK=true;for(const f of spec.mods)(0,eval)(fs.readFileSync(f,'utf8'));const out=[];const bC=new T.Vector3(0,1.73,.045);
+  for(const s of spec.frames){const F=load(s.key),r=F.root;const opp=s.key!=='hayden';r.position.set(opp?-.06:.1,0,2.45);r.rotation.set(opp?.03:0,opp?1:.8,0);r.updateMatrixWorld(true);TOPS_LP.reset&&TOPS_LP.reset(r);let t=0;global.__now=0;TOPS_LP.clock=()=>global.__now;
+    for(const oa of s.run){global.__now=oa.t;if(oa.phase==='stand'){TOPS_LP.stand(r,{R:RIG.rest});continue;}TOPS_LP.pose(r,oa,bC,{R:RIG.rest,grip:RIG.grip});}
+    r.updateMatrixWorld(true);out.push({key:s.key,label:s.label,J:F.joints.map(o=>o.matrixWorld.toArray()),dt:F.root.userData.dt.visible?F.root.userData.dt.matrixWorld.toArray():null,sp:F.sp.map(o=>o.matrixWorld.toArray()),head:F.B.Head.getWorldPosition(new T.Vector3()).toArray(),hips:F.B.Hips.getWorldPosition(new T.Vector3()).toArray(),info:TOPS_LP.info?TOPS_LP.info(r):null});}
+  fs.writeFileSync(process.argv[2],JSON.stringify(out));}
