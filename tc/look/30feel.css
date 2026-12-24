@@ -24,3 +24,4 @@ html.look body.lk-cine.lk-phone.lk-match{--hu-sy:calc(var(--lk-py) + var(--lk-ph
 html.look body.lk-cine.lk-phone.lk-match .s4max:not(.s4co){--hu-sy:var(--lk-py)}
 /* a winning double is said once: the strap with the bed and the checkout */
 html.look:not(#_) body.lk-match:has(.py-dbl) .mid .callout.show{display:none!important}
+html.look:not(#_) body.lk-match:has(.py-dbl) #lkBand:is(.lk-win,.lk-out){display:none!important}
