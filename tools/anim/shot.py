@@ -13,6 +13,6 @@ if __name__ == '__main__':
             m, d, q = R[k]; ph = [x[0] for x in m['info']]; r = ph.index('throw'); fr = o.get('frames') or [20, r - 26, r - 12, r - 1, r + 3, r + 5, r + 9, r + 22, r + 44, r + 72, r + 88]; rows.append(np.concatenate([v.label(draw(k, m, d, q, i, W, H), f'{k} {ph[i]} {i}') for i in fr], 1))
         Image.fromarray(np.concatenate(rows, 0)).save(out, quality=90)
     else:
-        n = min(R[k][0]['n'] for k in figs); sl = o.get('slow', 1); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W * len(figs)}x{H}', '-r', str(60 // sl), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-        for i in range(n): p.stdin.write(np.concatenate([v.label(draw(k, *R[k], i, W, H), k) for k in figs], 1).tobytes())
+        n = min(R[k][0]['n'] for k in figs); sl = o.get('slow', 1); rng = o.get('range') or [0, n]; p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W * len(figs)}x{H}', '-r', str(60 / sl), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+        for i in range(rng[0], min(n, rng[1])): p.stdin.write(np.concatenate([v.label(draw(k, *R[k], i, W, H), k) for k in figs], 1).tobytes())
         p.stdin.close(); p.wait()
