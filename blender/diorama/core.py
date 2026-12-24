@@ -230,7 +230,7 @@ def studio(S, k=1., lampz=None):
 
 def dart_big(W, sc):
     """steel tip dart lying on its barrel and flight, point to -x"""
-    K.metal('dt_tung', '#8d8b88', .26, '#2b2a29', .35); K.metal('dt_steel', '#c9ccd0', .16, '#444444', .2); K.simple('dt_shaft', '#0e0e10', .3, coat=.6, bump=.05); K.simple('dt_fl', '#d11f28', .32, coat=.5, var=.12, bump=.05); K.simple('dt_flw', '#efeae0', .32, coat=.5, var=.05, bump=.05)
+    K.metal('dt_tung', '#8d8b88', .26, '#2b2a29', .35); K.metal('dt_steel', '#c9ccd0', .16, '#444444', .2); K.simple('dt_shaft', '#0e0e10', .3, coat=.6, bump=.05); K.simple('dt_fl', '#8c0d14', .38, coat=.25, var=.12, bump=.05); K.simple('dt_flw', '#a3121a', .38, coat=.25, var=.05, bump=.05)
     s = sc; W.lathe('dt_steel', [(0, 0), (.0004*s, .002*s), (.00115*s, .012*s), (.00115*s, .032*s)], (0, 0, 0), (0, pi/2, 0), 20)
     pr = [(.0012*s, .031*s), (.0024*s, .034*s), (.0032*s, .040*s)]
     for i in range(16): z = .042+i*.0019; pr += [(.0033*s, z*s), (.0033*s, (z+.0011)*s), (.0028*s, (z+.0013)*s), (.0028*s, (z+.0017)*s)]
