@@ -113,7 +113,7 @@ class Shot:
         pn = h['plates'][int(ex[2])] if h['plates'] else None
         if pn and plate:
             if pn not in _pl: _pl[pn] = tex(Image.open(pn))
-            t = _pl[pn]; t.use(0); pa = t.width / t.height; va = s.W / s.H; z = max(.2, ex[3]); sx = (va / pa if pa > va else 1) / z / 2; sy = (1 if pa > va else pa / va) / z / 2; cx = np.clip(.5 + ex[4], sx, 1 - sx); cy = np.clip(.5 - ex[5], sy, 1 - sy); s.q['crop'].value = (cx, cy, sx, sy); s.q['dim'].value = float(ex[6]); s.q['bl'].value = float(ex[7]); s.q['pul'].value = pul; C.disable(moderngl.DEPTH_TEST); s.qv.render(moderngl.TRIANGLE_STRIP); C.enable(moderngl.DEPTH_TEST)
+            t = _pl[pn]; t.use(0); pa = t.width / t.height; va = s.W / s.H; z = max(1.03, ex[3]); sx = (va / pa if pa > va else 1) / z / 2; sy = (1 if pa > va else pa / va) / z / 2; cx = np.clip(.5 + ex[4], sx, 1 - sx); cy = np.clip(.5 - ex[5], sy, 1 - sy); s.q['crop'].value = (cx, cy, sx, sy); s.q['dim'].value = float(ex[6]); s.q['bl'].value = float(ex[7]); s.q['pul'].value = pul; C.disable(moderngl.DEPTH_TEST); s.qv.render(moderngl.TRIANGLE_STRIP); C.enable(moderngl.DEPTH_TEST)
         C.enable(moderngl.BLEND); s.fb.depth_mask = False; s.b['VP'].write(VP.astype('f4').tobytes()); s.b['y'].value = .004; s.b['c'].value = (.01, .008, .006)
         for f, (J, M, pos) in zip(h['figs'], figs):
             if pos[3] > .5:

@@ -54,7 +54,7 @@
       const ox = -at[0] * hv * asp / 2, oy = -at[1] * hv / 2, lx = fx + Z * ox, lz = fz - X * ox, ly = cy + oy;
       C.look = [lx + hx * .4, ly + hy * .4, lz]; C.pos = [lx + X * Math.cos(el) * d + Z * hx, Math.max(.06, ly + Math.sin(el) * d + hy), lz + Z * Math.cos(el) * d - X * hx]; C.fov = fv / D; C.roll = pr(s.roll, k, 0); C.d = d;
       // the room behind: a fixed picture, so the lens and a little slide stand in for the move; a new shot looks at another part of it
-      const P = C.plate, pl = s.plate || {}; P.v = pl.v || 0; P.z = pr(pl.z, k, 1.12 * Math.pow(lens / 65, .5)) * (1 + (push - 1) * .5); P.x = pr(pl.x, k, [0, .16, -.14, .1, -.18][i % 5]) + (pr(s.az, k, 0) - pr(s.az, 0, 0)) * -.004; P.y = (pl.y || 0) + pr(s.el, k, 0) * .006; P.dim = pr(pl.dim, k, 1); P.bl = pl.bl == null ? 1.2 : pl.bl;
+      const P = C.plate, pl = s.plate || {}; P.v = pl.v || 0; P.z = pr(pl.z, k, 1.12 * Math.pow(lens / 65, .5)) * (1 + (push - 1) * .5); P.z = Math.max(1.06, P.z); P.x = pr(pl.x, k, [0, .16, -.14, .1, -.18][i % 5]) + (pr(s.az, k, 0) - pr(s.az, 0, 0)) * -.004; P.y = (pl.y || 0) + pr(s.el, k, 0) * .006; P.dim = pr(pl.dim, k, 1); P.bl = pl.bl == null ? 1.2 : pl.bl;
     };
     return C;
   }

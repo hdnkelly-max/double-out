@@ -6,9 +6,11 @@ S = []; tmp = os.environ.get('TMPD', '/tmp/acting/o')
 for f in figs:
     p = f'{tmp}/f_{n}_{f}'; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bake.js'), n, f + (',' + foe if foe else ''), p, str(W), str(H), str(fps)], check=True); S.append(draw.Shot(p, W, H, sc))
 w = S[0].W // 2 * 2; h = S[0].H // 2 * 2; os.makedirs(os.path.dirname(out), exist_ok=True)
-p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w * len(S)}x{h}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w * len(S)}x{h}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-movflags', '+faststart', out + '.part.mp4'], stdin=subprocess.PIPE)
 for i in range(S[0].h['n']): p.stdin.write(np.hstack([draw.finish(s.frame(i), i)[:h, :w] for s in S]).tobytes())
-p.stdin.close(); p.wait()
+p.stdin.close()
+if p.wait(): sys.exit('ffmpeg failed')
+os.replace(out + '.part.mp4', out)   # only a finished film ever has the real name
 for f in figs:
     for e in ('.bin', '.json'): os.remove(f'{tmp}/f_{n}_{f}{e}')
 print(out, os.path.getsize(out) // 1024, 'KB')
