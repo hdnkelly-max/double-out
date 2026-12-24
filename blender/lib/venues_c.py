@@ -576,12 +576,12 @@ def pano(loc, cam):
     sc = bpy.context.scene; cd = bpy.data.cameras.new('pano'); o = link(bpy.data.objects.new('pano', cd)); cd.type = 'PANO'; cd.panorama_type = 'EQUIRECTANGULAR'; cd.clip_start = .05; cd.clip_end = 500
     f = cam.matrix_world.to_3x3() @ V((0, 0, -1)); f.z = 0; o.location = loc; o.rotation_euler = f.to_track_quat('-Z', 'Y').to_euler(); sc.camera = o; sc.render.resolution_x = 512; sc.render.resolution_y = 256; bpy.context.view_layer.update(); return o
 
-def render(name, samples=24, clampi=6., grp='full', scale=1.):
+def render(name, samples=24, clampi=6., grp='full', scale=1., tlimit=0):
     """Cycles to EXR, then a compact npz (rgb half, depth) and a meta json for the post pass."""
     import OpenEXR, time
     sc = bpy.context.scene; set_group(grp); fw, fh = sc.render.resolution_x, sc.render.resolution_y; sc.render.resolution_x = round(fw * scale); sc.render.resolution_y = round(fh * scale); name = f'{name}_{grp}'
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .01 if samples > 100 else .05
-    c.time_limit = (4000 if grp in ('base', 'full') else 1100) if samples > 200 else 0; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 12
+    c.time_limit = tlimit; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 12
     c.sample_clamp_indirect = clampi; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = True; sc.render.use_persistent_data = False
     vl = sc.view_layers[0]; vl.use_pass_position = True
     s = sc.render.image_settings; s.media_type = 'MULTI_LAYER_IMAGE'; s.file_format = 'OPEN_EXR_MULTILAYER'; s.color_depth = '32'

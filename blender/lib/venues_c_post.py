@@ -26,8 +26,8 @@ def beams(m, o, d, T, k=1., g='full'):
         if S <= 0: continue
         P = np.array(P, np.float32); a = np.array(a, np.float32); w0 = o - P; b = d @ a; dd = (d * w0).sum(-1); e = w0 @ a if w0.ndim == 1 else (w0 * a).sum(-1); den = np.maximum(1 - b * b, 1e-4)
         t = (b * e - dd) / den; s = np.clip((e - b * dd) / den, 0, L); q = P + s[..., None] * a; t2 = np.maximum(((q - o) * d).sum(-1), 0); h = np.linalg.norm(o + t2[..., None] * d - q, axis=-1); w = r0 + s * tan
-        core = np.exp(-(h / w) ** 2 * 1.6) + .16 * np.exp(-(h / (w * 2.6)) ** 2)
-        occ = np.clip((T - t2) / np.maximum(w, .1) + .5, 0, 1); fade = np.clip(1 - s / L, 0, 1) ** 1.3
+        core = np.exp(-(h / (w * 1.25)) ** 2 * 1.3) * .85 + .20 * np.exp(-(h / (w * 3.2)) ** 2)
+        occ = np.clip((T - t2) / np.maximum(w, .1) + .5, 0, 1); fade = np.clip(1 - s / L, 0, 1) ** 1.8 * (.22 + 1.05 * np.exp(-s / (L * .22)))
         I = S * k * core * occ * fade * (r0 / w) ** .8 / np.maximum(np.sqrt(den), .22) * wisp(q)
         out += I[..., None] * np.array(col, np.float32)
     return out

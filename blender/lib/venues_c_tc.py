@@ -82,11 +82,11 @@ def folk(C, clear=None, seed=11):
             if rng.random() < .75: C.put(at(1.5, -.75), q + math.pi - .9 + rng.uniform(-.2, .2), rng.choice(['fold', 'chest', 'stand']), torch=0)
 
 def build(view, full=True, hero=False):
-    SKIP.clear(); SKIP.update({(-1, OY - 1), (-1, OY - 2)} if view == 'oche' else {(1, 10)} if view in ('pane', 'env', 'white') else ()); reset(); hall(); C = Crowd('pros', poses=('throw', 'point', 'stand', 'fold', 'chest'), tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3]); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True)
+    SKIP.clear(); SKIP.update({(-1, OY - 1), (-1, OY - 2)} if view == 'oche' else ()); reset(); hall(); C = Crowd('pros', poses=('throw', 'point', 'stand', 'fold', 'chest'), tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3]); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True)
     if hero and view in HERO: put_hero(*HERO[view])
     return C
 
-HERO = dict(walk=((0, -20.2, 0), 0, 'stand'), oche=((-2.9, -8.2, .016), 0, 'throw'), pane=((2.55, -1.2, .016), 0, 'throw'))
+HERO = dict(walk=((0, -21.2, 0), 0, 'stand'), oche=((-2.9, -8.2, .016), 0, 'throw'), pane=((.25, -10., 0), -.35, 'throw'))
 OY = 8     # bay used by the oche view
 def shot_walk(C, full):
     POST['floor'] = 0.; folk(C, lambda sx, y: y < -21.5); camera((0, -24.6, 2.15), (0, 5, 2), 52, 1290, 2294, horizon=.40, fstop=5.6, focus=8.)
@@ -96,9 +96,9 @@ def shot_oche(C, full):
     """In the lane of a left-hand bay, looking down the hall: board on the left, oche line across the floor."""
     POST['floor'] = 0.; yb = -30.6 + OY * BAY; folk(C, lambda sx, y: (sx < 0 and abs(y - yb) < .3) or y < yb - .5); cam = V((-WX + 1.06, yb - 3.6, 1.55))
     camera(cam, cam + V((-.30, 4, 0)), 62, 1290, 2294, horizon=.40, fstop=4., focus=3.9)
-PANEP = V((2.55, -1.2, 1.5))
+PANEP = V((.25, -10., 1.5))
 def shot_pane(C, full):
-    POST['floor'] = 0.; folk(C, lambda sx, y: sx > 0 and y > -4.5); camera((4.6, 1.0, 1.42), PANEP, 27, 1290, 1130, horizon=.5, fstop=1.0, focus=3.0)
+    POST['floor'] = 0.; folk(C, lambda sx, y: y < -9.); camera((-.45, -12.45, 1.42), PANEP, 27, 1290, 1130, horizon=.5, fstop=2.0, focus=2.55)
 def shot_env(C, full): shot_pane(C, full); pano(PANEP, bpy.context.scene.camera)
 def shot_white(C, full): shot_pane(C, full); put_hero(*HERO['pane'], white=True)
 P.FIG.update(key=dict(dir=(-.61, .50, .61), color=(.95, .98, 1), intensity=1.), fill=dict(dir=(.55, .10, .83), color=(.92, .96, 1), intensity=.35), rim=dict(dir=(.70, .42, -.58), color=(.90, .96, 1), intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=(.90, .96, 1), intensity=.5))

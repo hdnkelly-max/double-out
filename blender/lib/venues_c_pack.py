@@ -2,6 +2,7 @@
 import sys, os, json, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from venues_c_post import *
+from venues_c_post import _mean
 
 LOOK = dict(
     palace=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.06, wb=(1, 1, 1)),
@@ -20,14 +21,15 @@ def depth(T, W, H):
 def groups(rd, name, look, extra=None):
     """Graded scene-linear groups. a, b, c were rendered at half size."""
     L = dict(look); L.update(extra or {}); out = {}; metas = None
-    for g in ('base', 'a', 'b', 'c'):
+    for g in ('base', 'full', 'a', 'b', 'c'):
         d = find(rd, f'{name}_{g}')
-        if d: out[g], m, z = group(d, name, g, **L); metas = metas or (m, z)
+        if d: out['base' if g == 'full' else g], m, z = group(d, name, g, **L); metas = metas or (m, z)
     return out, metas[0], metas[1]
 
 def pack_view(key, view, rd, od, extra=None, tex=None, wg=1.5, flat=None):
     """flat = size cap in KB: one finished picture (card, title, wide). Otherwise the living layers."""
     look = LOOK[key]; name = f'{key}_{view}'; G, m, z = groups(rd, name, look, extra); H, W = z['dep'].shape; J = {}; gain = wg * 2 ** look['ev']
+    if tex is not None and view in ('oche', 'pane') and 'c' in G: G['base'] = with_walk(G['base'], G, m, z, tex, gain, W, H); G.pop('c'); tex = None
     beauty = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); full = with_walk(beauty, G, m, z, tex, gain, W, H)
     if flat: webp(T_(full), f'{od}/{name}.webp', flat); return {}, T_(full)
     webp(T_(G['base']), f'{od}/{name}.webp', CAPS['base'])
@@ -60,24 +62,24 @@ def cam(m, W, H):
 _F = lambda rim, rim2, key=(1, .86, .70), fill=(1, .90, .80): dict(key=dict(dir=(-.61, .50, .61), color=key, intensity=1.), fill=dict(dir=(.55, .10, .83), color=fill, intensity=.35), rim=dict(dir=(.70, .42, -.58), color=rim, intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=rim2, intensity=.5))
 FIGS = dict(palace=_F((1, .14, .08), (1, .96, .90)), tt=_F((1, .66, .16), (.20, 1, .42)), tc=_F((.90, .96, 1), (.90, .96, 1), (.95, .98, 1), (.92, .96, 1)))
 
-def env(key, rd, od):
+def env(key, rd, od, tex=None):
     """Equirect room light: scene-linear, all groups, no figure lights. Stored with the shared curve; envGain says how much to scale it."""
-    G, m, z = groups(rd, f'{key}_env', dict(LOOK[key], vig=0, bl=.02)); H, W = z['dep'].shape; x = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); webp(T_(x), f'{od}/{key}_env.webp', 40); y = (np.arange(H) + .5) / H * math.pi; w = np.sin(y)[:, None, None]; return (x * w).sum((0, 1)) / (w.sum() * W), T_(x)
+    G, m, z = groups(rd, f'{key}_env', dict(LOOK[key], vig=0, bl=.02)); H, W = z['dep'].shape; x = with_walk(G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G), {k: v for k, v in G.items() if k == 'c'}, m, z, None, 1., W, H); x = x + (G['c'] * _mean(tex) * 1.5 * 2 ** LOOK[key]['ev'] if 'c' in G and tex is not None else 0); webp(T_(x), f'{od}/{key}_env.webp', 40); y = (np.arange(H) + .5) / H * math.pi; w = np.sin(y)[:, None, None]; return (x * w).sum((0, 1)) / (w.sum() * W), T_(x)
 
-def white(key, rd):
-    G, m, z = groups(rd, f'{key}_white', dict(LOOK[key], vig=0)); x = G['base'] + sum(fit(G[g], *z['dep'].shape[::-1]) for g in 'ab' if g in G); d, zz = z['dep'], z['z']; z0 = m['cam'][2][3]; s = (np.abs(d - m['focus']) < .55) & (zz > z0 - .55) & (zz < z0 - .25); return round(float(T_(x)[s].mean()), 4)
+def white(key, rd, tex=None):
+    G, m, z = groups(rd, f'{key}_white', dict(LOOK[key], vig=0)); x = G['base'] + sum(fit(G[g], *z['dep'].shape[::-1]) for g in 'ab' if g in G); x = x + (G['c'] * _mean(tex) * 1.5 * 2 ** LOOK[key]['ev'] if 'c' in G and tex is not None else 0); d, zz = z['dep'], z['z']; z0 = m['cam'][2][3]; s = (np.abs(d - m['focus']) < .55) & (zz > z0 - .55) & (zz < z0 - .25); return round(float(T_(x)[s].mean()), 4)
 
 def pack_key(key, rd, od, tex=None, walk_views=('walk', 'title')):
     os.makedirs(od, exist_ok=True); views = {}; shots = {}
     for v in ('walk', 'title', 'oche', 'pane'):
         if find(rd, f'{key}_{v}_base'): views[v], shots[v] = pack_view(key, v, rd, od, PANE.get(key) if v == 'pane' else None, tex)
     for v, c in (('card', 160), ('wide', 300)):
-        if find(rd, f'{key}_{v}_base'): _, shots[v] = pack_view(key, v, rd, od, None, tex, flat=c)
+        if find(rd, f'{key}_{v}_full'): _, shots[v] = pack_view(key, v, rd, od, None, tex, flat=c)
     if find(rd, f'{key}_heads_f'): heads(key, rd, od)
-    mean, e = env(key, rd, od) if find(rd, f'{key}_env_base') else (np.zeros(3), None); F = FIGS[key]
+    mean, e = env(key, rd, od, tex) if find(rd, f'{key}_env_base') else (np.zeros(3), None); F = FIGS[key]
     J = dict(key=key, season=5, curve=dict(type='exp', p=CURVE), groups=dict(rest='base', a=dict(name='beams' if key != 'tc' else 'board lamps', idle=.08 if key != 'tc' else .02, rate=.30), b=dict(name='crowd phones, LED wall, pyro' if key != 'tc' else 'screens', idle=.10 if key != 'tc' else .02, rate=1.4)),
              envGain=1., env=dict(file=f'{key}_env.webp', encoding='curve', mean_linear=[round(float(a), 4) for a in mean]), **{k: dict(dir=[round(a, 4) for a in np.array(l['dir']) / np.linalg.norm(l['dir'])], color=list(l['color']), intensity=l['intensity']) for k, l in F.items()},
-             shadow=dict(color=[.012, .010, .012] if key != 'tc' else [.05, .07, .09], opacity=.62 if key != 'tc' else .42), exposure=1., haze=dict(color=dict(palace=[.050, .034, .030], tt=[.034, .044, .026], tc=[.20, .23, .26])[key], amount=dict(palace=.10, tt=.10, tc=.05)[key]), white=white(key, rd) if find(rd, f'{key}_white_base') else None, camera={v: j['camera'] for v, j in views.items() if 'camera' in j}, walkway={v: j['walkway'] for v, j in views.items() if 'walkway' in j}, sum_error={v: j['sum_error'] for v, j in views.items() if 'sum_error' in j})
+             shadow=dict(color=[.012, .010, .012] if key != 'tc' else [.05, .07, .09], opacity=.62 if key != 'tc' else .42), exposure=1., haze=dict(color=dict(palace=[.050, .034, .030], tt=[.034, .044, .026], tc=[.20, .23, .26])[key], amount=dict(palace=.10, tt=.10, tc=.05)[key]), white=white(key, rd, tex) if find(rd, f'{key}_white_base') else None, camera={v: j['camera'] for v, j in views.items() if 'camera' in j}, walkway={v: j['walkway'] for v, j in views.items() if 'walkway' in j}, sum_error={v: j['sum_error'] for v, j in views.items() if 'sum_error' in j})
     json.dump(J, open(f'{od}/{key}.json', 'w'), indent=1); return shots
 PANE = dict(palace=dict(gk=2.2, bk=.55, hz=.001, bl=.06, dark=(.5, .42, .26, .34, .30)), tt=dict(gk=2.2, bk=.55, hz=.001, bl=.06, dark=(.5, .42, .26, .34, .30)), tc=dict(dark=(.5, .42, .26, .34, .16)))
 
