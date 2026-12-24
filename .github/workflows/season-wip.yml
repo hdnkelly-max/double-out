@@ -21,4 +21,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           git config --global --add safe.directory '*'; set +e; npm i --no-save three@0.128.0 playwright@1.48.2 pg@8.13.1 terser@5.36.0 >/dev/null; set -- ${{ matrix.t }}; [ "$1" = five ] && export TOPS_SEASON5=1; bash tests/setup.sh >/dev/null; bad=0; export NODE_OPTIONS="--require $PWD/tests/_season.js"
-          shift; for t in "$@"; do s=$SECONDS; timeout 900 node tests/$t "$PWD" > /tmp/o 2>&1; c=$?; echo "@@ $t exit $c $((SECONDS-s))s"; [ $c = 0 ] || { bad=1; tail -c 6000 /tmp/o | sed "s/^/@  /"; }; done; exit $bad
+          shift; for t in "$@"; do s=$SECONDS; timeout 900 node tests/$t "$PWD" > /tmp/o 2>&1; c=$?; echo "@@ $t exit $c $((SECONDS-s))s"; [ $c = 0 ] && tail -1 /tmp/o | cut -c1-160 | sed "s/^/@  /"; [ $c = 0 ] || { bad=1; tail -c 6000 /tmp/o | sed "s/^/@  /"; }; done; exit $bad
