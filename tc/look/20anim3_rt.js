@@ -54,7 +54,7 @@
   function toWorld(t, f) { const c = Math.cos(t.wy), s = Math.sin(t.wy); f.ax = t.wp[0] + (c * f.lx + s * f.lz) * t.S; f.az = t.wp[2] + (-s * f.lx + c * f.lz) * t.S; f.ay = t.wy + f.la; }
   const angd = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
   function feet(t, dt) { const g = t.g, st = g.st, loco = t.base.stride > 0 && t.jt > .3;
-    for (let i = 0; i < 2; i++) { const f = t.feet[i], S = g.S[i], o = i * FOOT, ft = st.foot, ot = t.feet[1 - i], cx = g.cx + S.m * ft[o] * Math.abs(S.footx), cz = S.az + ft[o + 1] * g.leg, ca = ft[o + 3] * S.m * D, on = st.plant[i] > 0;
+    for (let i = 0; i < 2; i++) { const f = t.feet[i], S = g.S[i], o = i * FOOT, ft = st.foot, ot = t.feet[1 - i], cx = g.cx + S.m * (ft[o] * Math.abs(S.footx) + g.heavy), cz = S.az + ft[o + 1] * g.leg, ca = ft[o + 3] * S.m * D, on = st.plant[i] > 0;
       if (t.fresh) { f.lx = cx; f.lz = cz; f.la = ca; f.lock = on; f.step = -1; f.od = 0; toWorld(t, f); continue; }
       if (f.j) { f.j = false; toLocal(t, f); f.oy = f.hy - ft[o + 2]; f.op = f.hp - ft[o + 4]; f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; const e = Math.sqrt(f.ox * f.ox + f.oz * f.oz); // the clip changed under this foot: down and close enough = it stays; in the air or far = it lands with a short step
         if (on && (f.hy > .015 || e > .03 || Math.abs(f.oa) > .25)) { f.step = 0; f.dur = .16 + Math.min(.12, e * .4); f.h = f.hy > .03 ? 0 : .07 + Math.min(.14, e * .5); f.lock = false; } else if (on) { f.lock = true; f.step = -1; } else { f.lock = false; f.step = -1; } }
@@ -63,7 +63,7 @@
         if ((loco ? e > .12 : e > .03 || ea > 14) && (ot.step < 0 || ot.step > ot.dur * .7 || e > .3)) { f.step = 0; f.dur = loco ? .14 : .2 + Math.min(.12, e * .3); f.h = .09 + Math.min(.16, e * .5); f.lock = false; if (e > 1.2) { f.lx = cx; f.lz = cz; f.la = ca; f.step = -1; f.lock = true; toWorld(t, f); } } }
       else { if (f.lock) { f.lock = false; toLocal(t, f); f.ox = f.lx - cx; f.oz = f.lz - cz; f.oa = angd(f.la - ca); f.od = 1; } f.od *= Math.exp(-dt * 11); f.lx = cx + f.ox * f.od; f.lz = cz + f.oz * f.od; f.la = ca + f.oa * f.od; toWorld(t, f); }
       const de = Math.exp(-dt * 15); f.oy *= de; f.op *= de; ft[o + 2] = Math.max(0, ft[o + 2] + f.oy); ft[o + 4] += f.op; f.hy = ft[o + 2]; f.hp = ft[o + 4];
-      ft[o] = (f.lx - g.cx) / (S.m * Math.abs(S.footx)); ft[o + 1] = (f.lz - S.az) / g.leg; ft[o + 3] = f.la / D * S.m; }
+      ft[o] = ((f.lx - g.cx) * S.m - g.heavy) / Math.abs(S.footx); ft[o + 1] = (f.lz - S.az) / g.leg; ft[o + 3] = f.la / D * S.m; }
     t.fresh = false; }
   /* ---------- the bobble: the head is a weight on a soft spring above the neck. 2 to 3 swings, still while aiming ---------- */
   const SPR = root.TOPS_BOBBLE = Object.assign({ hz: 2.25, damp: .17, tilt: 78, nod: 46, max: 11, gain: 1 }, root.TOPS_BOBBLE || {});
