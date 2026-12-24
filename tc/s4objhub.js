@@ -27,7 +27,7 @@
   const snap = () => { try { const c = typeof career === 'function' ? career() : null; if (!c || c.run || !c.circuit) return null; return { circuit: Object.assign({}, c.circuit, { bank: +c.bank || 0 }) }; } catch (e) { return null; } };
   const model = () => { try { const o = O(), s = snap(); return o && s ? { s, goal: o.hub(s) } : null; } catch (e) { return null; } };
 
-  const CSS = '#rbApp .s4oh-d{display:block;margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 13px/1.2 var(--tk-font-body,Barlow,sans-serif);color:var(--tk-muted,#A6A8AE)}#rbApp .s4oc-more3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}#rbApp .s4oc-more3 button{min-height:52px;border:0;border-radius:10px;background:var(--tk-raised,#1D2025);color:var(--tk-text,#F4F0E8);font:600 15px/1.2 var(--tk-font-body,Barlow,sans-serif);cursor:pointer}#rbApp .s4oc-more3 small{display:block;font-weight:500;font-size:12px;color:var(--tk-muted,#A6A8AE)}' +
+  const CSS = '#rbApp .s4oh-d{display:block;margin-top:5px;font:500 13px/1.2 var(--tk-font-body,Barlow,sans-serif);color:var(--tk-muted,#A6A8AE)}#rbApp .s4oc-more3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}#rbApp .s4oc-more3 button{min-height:52px;border:0;border-radius:10px;background:var(--tk-raised,#1D2025);color:var(--tk-text,#F4F0E8);font:600 15px/1.2 var(--tk-font-body,Barlow,sans-serif);cursor:pointer}#rbApp .s4oc-more3 small{display:block;font-weight:500;font-size:12px;color:var(--tk-muted,#A6A8AE)}' +
     '#rbApp .s4oh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:6px 8px 6px 12px;box-sizing:border-box;border-radius:10px;border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#rbApp .s4oh:active{background:var(--tk-raised,#24262B)}#rbApp .s4oh:focus-visible,#rbApp .s4oc button:focus-visible{outline:2px solid var(--tk-text,#F1ECE2);outline-offset:2px}' +
     '#rbApp .s4oh-ic{flex:0 0 22px;width:22px;height:22px;color:var(--tk-text,#F1ECE2)}#rbApp .s4oh.gold .s4oh-ic{color:var(--tk-gold,#F2C14E)}' +
@@ -80,18 +80,21 @@
       '<span class="s4oh-cal"><i>' + IC.cal + '</i><small>Calendar</small></span>';
   }
 
-  let shutAt = 0;
+  let onLine = false;   /* the goal line held the focus when its node was taken away by a redraw */
+  document.addEventListener('focusin', ev => { onLine = !!(ev.target && ev.target.closest && ev.target.closest('#rbApp [data-s4oh]')); }, true);
+  document.addEventListener('pointerdown', () => { onLine = false; }, true);
   function paint() {
     try {
       const h = document.querySelector('#rbApp .s4hh'); if (!h) return;
-      const old = h.querySelector(':scope > .s4oh'); if (old) old.remove();
+      const old = h.querySelector(':scope > .s4oh'), had = !!old && old === document.activeElement; if (old) old.remove();
       const m = model(); if (!m || !m.goal) { h.classList.remove('s4oh-on'); return; }
       if (!document.getElementById('s4oh-css')) { const s = document.createElement('style'); s.id = 's4oh-css'; s.textContent = CSS; document.head.appendChild(s); }
       const b = document.createElement('button'); b.type = 'button'; b.className = 's4oh' + (m.goal.gold ? ' gold' : ''); b.dataset.kind = m.goal.kind; b.setAttribute('data-s4oh', '1');
       b.setAttribute('aria-label', 'Next goal: ' + m.goal.text + '. Open the calendar');
       b.innerHTML = lineHtml(m.goal, m.s.circuit.week);
       h.insertBefore(b, h.firstChild); h.classList.add('s4oh-on');
-      if (Date.now() - shutAt < 3000 && (!document.activeElement || document.activeElement === document.body)) b.focus({ preventScroll: true });   // the hub redrew just after the calendar closed: keep the keyboard on the line
+      /* the hub's portrait redraw replaces every node, the focused line included: a keyboard or screen-reader user keeps their place (only when focus fell to the page, never taken from another control) */
+      if ((had || onLine) && (!document.activeElement || document.activeElement === document.body) && !document.querySelector('#rbApp .s4oc')) b.focus({ preventScroll: true });
     } catch (e) {}
   }
 
@@ -117,7 +120,7 @@
     const prev = from || document.activeElement, d = document.createElement('div'); d.className = 's4oc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4ocH');
     d.innerHTML = sheetHtml(cal);
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
-    const close = () => { shutAt = Date.now(); d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); t && t.focus && t.focus(); } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
+    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); if (t && t.focus) t.focus(); else onLine = true;   /* closed in the middle of a redraw: paint() puts it back */ } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
     d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.s4oc-x,.s4oc-done')) close(); });
     app.appendChild(d); document.addEventListener('keydown', key, true); const x = d.querySelector('.s4oc-x'); if (x) x.focus();
   }
