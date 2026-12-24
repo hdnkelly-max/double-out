@@ -75,7 +75,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const r7 = await H.row(U.u1), c7 = await H.conflicts(U.u1), have7 = x => (r7.data.shopBought || []).includes(x) || c7.some(c => (c.data.shopBought || []).includes(x)) || false;
     const l7 = await A.evaluate(() => ({ b: save.shopBought || [], un: TOPS_S4SAVE.state().unsent, kept: (TOPS_S4SAVE.conflicts() || []).length }));
     ok((r7.data.shopBought || []).filter(x => x === 'rl_one').length === 1 && (have7('rl_two') || l7.b.includes('rl_two')), '7 after a reload nothing is lost: the landed purchase once, the unsent one kept somewhere', { srv: (r7.data.shopBought || []).slice(-3), cf: c7.length - cf7, l7 });
-    ok(!l7.un || l7.b.includes('rl_two'), '7 unsent edits are never cleared by a reload', l7);
+    ok(!l7.un || l7.b.includes('rl_two') || have7('rl_two'), '7 unsent edits are never cleared by a reload: still in play, or kept as a copy', l7);   // un can also be the game's own fill-in after the adoption
 
     // 8: an outside sign-out and back in
     await A.evaluate(() => { window.__drop.tops_save5_put = 1; }); await buy(A, 'so_one', 2); await push(A); await A.waitForTimeout(500); await buy(A, 'so_two', 2);

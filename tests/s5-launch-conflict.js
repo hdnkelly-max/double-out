@@ -17,6 +17,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // set both up with a career, both on the same base
     await A.evaluate(() => { if (!career() || !career().circuit) newCareer(); career().bank = 500; career().circuit.bank = 500; persist(); TOPS_S4SAVE.pushNow(); }); await H.settle(A);
     await B.evaluate(() => TOPS_S4SAVE.pull && TOPS_S4SAVE.pull()); await H.settle(B);
+    ok(await H.level(U.u1, A, B), '1 both devices are still, on the server\'s newest save'); const cfs0 = (await H.conflicts(U.u1)).length;
     const b0 = await B.evaluate(() => ({ bank: career() && career().bank, base: save.base })), r0 = await H.row(U.u1);
     ok(b0.bank === 500 && b0.base === r0.sv, '1 B adopted A\'s career (same base)', { b0, sv: r0.sv });
     // the race: different purchases and matches, pushed at the same moment
@@ -30,7 +31,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const lo = out.loser = await Lz.evaluate(lose => ({ st: TOPS_S4SAVE.state(), bought: save.shopBought || [], base: save.base, conflicts: TOPS_S4SAVE.conflicts(), puts: (window.__calls || []).filter(x => x === 'tops_save5_put').length, msg: (window.__fl || []).includes('Your other device was ahead') }), lose);
     ok(!lo.bought.includes(lose) && lo.base === row.sv && !lo.st.unsent && !lo.st.pendConflict, '1 the losing device adopted the winner', lo);
     ok(lo.conflicts.length >= 1, '1 the losing session is kept on the device', lo.conflicts);
-    const cfAll = await H.conflicts(U.u1);
+    const cfAll = (await H.conflicts(U.u1)).slice(cfs0);
     /* 9 Dec: the loser's own archive-seeded career is also kept (reason 'behind') when it adopts the winner's: that is the never-lose-progress path, not part of this race. The race itself leaves exactly one 'stale' copy, the losing purchase. */
     const cf = cfAll.filter(x => x.reason === 'stale'); ok(cf.length === 1 && (cf[0].data.shopBought || []).includes(lose) && cfAll.every(x => x.reason === 'stale' || x.reason === 'behind'), '1 ...and on the server (tops_s5_conflict)', cfAll.map(x => [x.reason, x.data.shopBought]));
     ok(lo.puts === 1, '1 the stale payload was sent once, never retried', lo.puts);
