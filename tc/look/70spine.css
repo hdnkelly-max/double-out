@@ -22,6 +22,16 @@ html.look .sp-tx.in>*:nth-child(2){animation-delay:.07s}html.look .sp-tx.in>*:nt
 @keyframes spUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 html.look .sp-reel[data-kind="final"] .sp-tx>h2{color:#E8B84A;font-size:clamp(56px,20vw,92px)}
 html.look .sp-go{margin-top:18px}
+/* a landscape picture on a tall phone: hold it to the top half at its own size, fade it into the page */
+html.look .sp-reel .sp-rm{bottom:34%}html.look .sp-reel[data-kind="final"] .sp-rm,html.look .sp-reel[data-kind="next"] .sp-rm{bottom:26%}
+html.look .sp-rm::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E)}
+/* the credits roll over the picture: turn it down */
+html.look .sp-reel[data-kind="cast"] .sp-rm{opacity:.34}
+/* only the older square portrait is there: lose its edges */
+html.look .sp-fig.sq{height:44%;bottom:34%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 98%);mask:radial-gradient(closest-side,#000 62%,transparent 98%);filter:none}
+/* the fan of rays behind a level-up and a promotion is gone: light comes from the room */
+html.look #s4Lvl .lv-rays,html.look #s3Sheet.s4pm .s4pm-crest .rays{display:none!important}
+html.look #s4Lvl .bgv.sp-lvrm{background:#0B0C0E 50% 0/auto 56% no-repeat}
 /* the road, in seven strips */
 html.look .sp-road{margin-top:16px!important;display:grid;gap:3px}
 html.look .sp-road li{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;overflow:hidden;border-radius:4px;animation:spIn .5s cubic-bezier(.2,.7,.2,1) both}
@@ -39,7 +49,7 @@ html.look .sp-roll li{padding:8px 0}html.look .sp-roll b{display:block;font:400 
 /* one card */
 html.look .sp-card .sp-pic{bottom:auto;height:58%}html.look .sp-card .sp-pic::after{background:linear-gradient(180deg,rgba(11,12,14,.3) 0,rgba(11,12,14,0) 30%,rgba(11,12,14,.55) 74%,#0B0C0E 99%)}
 html.look .sp-body{position:relative;z-index:10;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:38vh 20px 12px;overscroll-behavior:contain}
-html.look .sp-card.sp-year .sp-body{display:block;padding-top:33vh}
+html.look .sp-card.sp-year .sp-body{display:block;padding-top:37vh}html.look .sp-card.sp-year .sp-pic{height:46%}
 html.look .sp-ft{position:relative;z-index:11;padding:8px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#0B0C0E}html.look .sp-ft .sp-go{margin:0}
 html.look .sp-facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;margin-top:18px}html.look .sp-facts b{display:block;font:400 30px/1 var(--lk-disp,'Bebas Neue',sans-serif);white-space:nowrap}html.look .sp-facts small{font:500 13px/1.2 var(--lk-body,Barlow,sans-serif);color:#A6A8AE}html.look .sp-facts .gold b{color:#E8B84A}html.look .sp-facts .green b{color:#3FBF7F}
 html.look .sp-cups{display:flex;gap:18px;margin:20px -20px 0!important;padding:0 20px!important;overflow-x:auto;scrollbar-width:none}html.look .sp-cups li{flex:0 0 92px;text-align:center}html.look .sp-cups img{height:86px;max-width:92px;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,.6))}html.look .sp-cups span{display:block;margin-top:6px;font:600 13px/1.2 var(--lk-body,Barlow,sans-serif)}html.look .sp-cups small{display:block;font-weight:400;color:#A6A8AE}

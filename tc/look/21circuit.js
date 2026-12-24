@@ -8,7 +8,7 @@
   /* 'DPNZ Tour · Auckland' = a series and a stop: the stop is the headline */
   /* the night's picture is the walk to the stage, the ladder's is the room: never the same photo twice on one screen */
   const PK = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'];
-  const night = i => { const k = PK[Math.max(0, Math.min(6, i | 0))]; for (const n of ['venues/' + k + '_walk.webp', 'venues/' + k + '_wide.webp']) if (X.ART.has(n)) return X.ART(n); return `s3/plates/${k}_walk.webp`; };
+  const night = i => { const own = X.night && X.night(i); if (own) return own; const k = PK[Math.max(0, Math.min(6, i | 0))]; for (const n of ['venues/' + k + '_walk.webp', 'venues/' + k + '_wide.webp']) if (X.ART.has(n)) return X.ART(n); return `s3/plates/${k}_walk.webp`; };
   const split = n => { const m = /^(.*?) · (.+)$/.exec(n || ''); return m ? [m[2], m[1]] : [n, '']; };
   const fmt = (C, e, L) => (e.kind === 'groupko' ? 'groups, then last ' + e.size / 2 : e.size + ' players') + ', best of ' + L.legs;
 
@@ -16,7 +16,7 @@
     return `<ol class="lk-lad" aria-label="Seven levels. You are on ${esc(C.LEVELS[c.level].n)}">${C.LEVELS.map((x, i) => { const st = i < c.level ? 'done' : i === c.level ? 'now' : 'next', L = x;
       const have = (c.pts && c.pts[L.id]) || 0; let mid = '';
       if (st === 'now') { const nx = C.LEVELS[i + 1]; let pt = ''; if (L.need) pt = `<span class="pt">${have} of ${L.need} points</span>${bar(100 * have / L.need)}`; else if (L.id === 'dpnz') { try { const me = C.dpnzTable(c).findIndex(r => r.you) + 1; if (me) pt = `<span class="pt">#${me} on the Order of Merit</span>`; } catch (e) {} } mid = `<div class="tx"><b class="nm">${esc(L.n)}</b>${pt}</div>`; }
-      return `<li class="${st}" title="${esc(x.n)}"><i style="background-image:url(${venue(i)})"></i>${mid || `<span>${LV[i]}</span>`}${st === 'done' ? IC('check') : ''}</li>`; }).join('')}</ol>`;
+      return `<li class="${st}" title="${esc(x.n)}"><i style="background-image:url(${st === 'now' || !X.slice ? venue(i) : X.slice(i)})"></i>${mid || `<span>${LV[i]}</span>`}${st === 'done' ? IC('check') : ''}</li>`; }).join('')}</ol>`;
   }
   function under(c, C) { const L = C.LEVELS[c.level], nx = C.LEVELS[c.level + 1], best = C.BEST_N && C.BEST_N[L.id];
     const t = L.need ? `${L.need} points ${nx ? 'and you are in the ' + esc(nx.n.replace(/^The /, '')) : 'moves you up'}.${best && best < 50 ? ` Best ${best} count.` : ''}` : esc(String(L.up || L.s || '').split('. ')[0]) + '.';

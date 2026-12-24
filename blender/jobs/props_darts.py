@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from dartlib import *
 from dartspecs import SPECS
 def single(i, sp):
-    reset(900, 500, 512, look='AgX - Medium High Contrast', exposure=.15); e, obs = dart(sp); M, x, v, u = frame(27, sp.get('dl', 42), sp.get('roll', 24)); e.matrix_world = M; P = parts(); studio(x, v, u, [o for o in P if not is_print(o)], [o for o in P if is_print(o)], wings=wing_dirs(M))
+    reset(900, 500, 512, look='AgX - Medium High Contrast', exposure=.15); e, obs = dart(sp); M, x, v, u = frame(25, sp.get('dl', 42), sp.get('roll', 24)); e.matrix_world = M; P = parts(); studio(x, v, u, [o for o in P if not is_print(o)], [o for o in P if is_print(o)], wings=wing_dirs(M))
     camera((0, -27, 0), (0, 0, 0), 90, fstop=11, focus=(x * -2.5)); fit(P, (.96, .95)); render(f'{OUT}/darts/{i}.webp', 67, thumb=400)
 def trio(i, sp):
     reset(1000, 750, 512, look='AgX - Medium High Contrast', exposure=.15); e, obs = dart(sp); piv = -8.6

@@ -2,3 +2,8 @@
 html.look img[src*="look/cast/"][src*="_face"]{background:radial-gradient(90% 90% at 50% 30%,#2A2E36 0,#15171B 62%,#0B0C0E 100%)}
 html.look .pt[src*="look/cast/"]{object-fit:cover;object-position:50% 20%}
 html.look #s4Intro .ph img[src*="look/cast/"],html.look #loading .s4ld-ring img[src*="look/cast/"]{object-position:50% 20%}
+/* the result card and the medium plate: the studio still needs no blur or dimming to sit in the room */
+html.look.s4scene #s4deb .s4d-wf img[data-cast]{filter:none;height:auto}
+html.look.s4scene #s4deb.s4lost .s4d-wf img[data-cast]{filter:saturate(.8) brightness(.86)}
+html.look #s4deb .s4d-fr img[data-cast]{object-position:50% 20%}
+.s4c2-p i img[src*="look/cast/"]{object-position:50% 20%}
