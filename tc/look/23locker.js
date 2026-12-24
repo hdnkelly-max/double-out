@@ -8,7 +8,7 @@
   const SLOT = [['walkon', 'Walk-on', 'play'], ['max', '180 celebration', 'bolt'], ['win', 'Match win', 'star'], ['hat', 'Hat', 'user'], ['title', 'Title', 'medal']];
   const worn = k => { try { const L = save.look || {}; return (L.wear || {})[k] || (L.cel || {})[k] || (L.tkit || {})[k] || (k === 'title' ? L.title : null); } catch (e) { return null; } };
   /* your player: the still of your own model on this site, else the game's render of your look */
-  const meStill = () => { try { const a = window.TOPS_CASTART, u = a && a.me && a.me('hero'); if (u) return u; } catch (e) {} let who = ''; try { who = window.TOPS_TRME ? TOPS_TRME() : ''; } catch (e) {} return who ? `s3/town/art/home/home_char_relaxed_${who}.webp` : ''; };
+  const meStill = () => { try { const a = window.TOPS_CASTART, k = window.TOPS_TRME && TOPS_TRME(), u = a && a.me && (a.me('bust') || a.url(k, 'bust')); if (u) return u; } catch (e) {} let who = ''; try { who = window.TOPS_TRME ? TOPS_TRME() : ''; } catch (e) {} return who ? `s3/town/art/home/home_char_relaxed_${who}.webp` : ''; };
   const room = () => X.ART('venues/locker.webp', X.s3("s3/assets/rb/lk_plate.jpg"));
 
   function loadout(M, api) {
@@ -73,7 +73,7 @@
   window.TOPS_LOOK_VIEWS.locker = (M, api) => `<div class="lk-v lk-locker is-${api.lk}">${tabs(api.lk)}${api.lk === 'stats' ? stats(M) : api.lk === 'cards' ? cards() : api.lk === 'troph' ? trophies(M) : loadout(M, api)}</div>`;
   X.wire.locker = (r, M, api) => {
     r.querySelectorAll('[data-lklook]').forEach(b => b.onclick = () => api.look());
-    const im = r.querySelector('#lkMe'); if (im) { const alt = () => { let n = 0; const go = () => { if (!im.isConnected) return; const u = api.figure(M.c.tier); if (u) { im.onerror = null; im.classList.add('half'); im.src = u; im.hidden = false; } else if (++n < 30) setTimeout(go, 500); }; go(); }, u = meStill(); im.onload = () => { im.classList.toggle('cast', /look\/cast\/|^(data|blob):/.test(im.src) && !im.classList.contains('half')); im.hidden = false; }; if (u) { im.onerror = alt; im.src = u; } else alt(); }
+    const im = r.querySelector('#lkMe'); if (im) { const alt = () => { let n = 0; const go = () => { if (!im.isConnected) return; const u = api.figure(M.c.tier); if (u) { im.onerror = null; im.classList.add('half'); im.src = u; im.hidden = false; } else if (++n < 30) setTimeout(go, 500); }; go(); }, u = meStill(); im.onload = () => { im.classList.toggle('cast', /look\/cast\/|^(data|blob):/.test(im.src) && !im.classList.contains('half')); im.hidden = false; }; if (u) { im.onerror = alt; im.src = u; try { const A = window.TOPS_CASTART; if (A && A.keyFor) A.draw(TOPS_TRME(), 'bust', save.look).then(w => { if (w && w !== u && im.isConnected && !im.classList.contains('half')) im.src = w; }, () => {}); } catch (e) {} } else alt(); }
     const lo = r.querySelector('#rbLoad'); r.querySelectorAll('[data-lkslot]').forEach(b => b.onclick = () => { const k = b.dataset.lkslot; if (lo) lo.click(); let n = 0; const go = () => { const x = document.querySelector(`.tc-load .tc-lrow[data-slot="${k}"]`); if (x) x.click(); else if (++n < 30) setTimeout(go, 50); }; setTimeout(go, 0); });
     r.querySelectorAll('.lk-sets [data-card]').forEach(b => b.onclick = () => { const k = b.dataset.card; try { T().binder(); } catch (e) {} setTimeout(() => { const x = document.querySelector(`.tc-binder .tc-chips [data-s="${k}"]`); if (x) { x.click(); x.scrollIntoView({ inline: 'center', block: 'nearest' }); } }, 60); });
   };
