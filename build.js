@@ -7,7 +7,10 @@ if(process.env.TOPS_GAME4_LAUNCH==='1'||process.env.TOPS_MAINT==='1')g4=require(
 const g=g4.replace('ENGINE',()=>eng);
 const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 /* S4 first open (Experience): the flag and the Season 4 loader/hold go in before the loader markup, so the first frame is already Season 4 */
-const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__SEASON__',((fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'').match(/SEASON_NO = (\d+)/)||[])[1]||'4').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
+/* THE SEASON 5 SWITCH. false: today's Season 4 game, with its own launch and save files (tc/launch.js, tc/rollover.js) byte for byte. true: Season 5
+   (tc/s5/launch.js, tc/s5/rollover.js). It is turned on for the launch only, after sql/s5 A has archived Season 4: docs/look/SEASON5.md. TOPS_SEASON5=1 builds it for tests. */
+const SEASON5=false||process.env.TOPS_SEASON5==='1',SEASON_DIR=SEASON5?'tc/s5/':'tc/';
+const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__SEASON__',SEASON5?'5':'4').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
 // between-match reset. It now reads version.json (a few bytes, written by this build, so it always matches TOPS_BUILD), 3 s after the page
@@ -117,14 +120,14 @@ const s4liv=fs.existsSync('rb/s4living.js')?`<style>${fs.readFileSync('rb/s4livi
 const tn=fs.existsSync('tc/town.js')?(()=>{const t=fs.readFileSync('tc/town.js','utf8'),m='window.TOPS_TOWN_SCENE={mount};\n})();\n',i=t.indexOf(m);if(i<0)throw new Error('build: tc/town.js has no scene end');return when("/[?&]town=1(&|$)/.test(location.search)||(!window.TOPS_LAUNCH&&localStorage.tops_town==='1')",t.slice(0,i+m.length))+`<script>${t.slice(i+m.length)}</script>\n`;})():'';
 /* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
    Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
-let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
+let launchSrc=fs.existsSync(SEASON_DIR+'launch.js')?fs.readFileSync(SEASON_DIR+'launch.js','utf8'):'';
 /* the maintenance and launch builds can't be made without their safety layers (ChatGPT maint r1 P1) */
-if(process.env.TOPS_MAINT==='1'&&(!launchSrc.trim()||!fs.existsSync('tc/rollover.js')||!fs.readFileSync('tc/rollover.js','utf8').trim()))throw new Error('build: the maintenance build needs tc/launch.js and tc/rollover.js');
-if(/const LAUNCH_ON = true;/.test(launchSrc)&&(!fs.existsSync('tc/rollover.js')||!fs.readFileSync('tc/rollover.js','utf8').trim()))throw new Error('build: the launch needs tc/rollover.js');
+if(process.env.TOPS_MAINT==='1'&&(!launchSrc.trim()||!fs.existsSync(SEASON_DIR+'rollover.js')||!fs.readFileSync(SEASON_DIR+'rollover.js','utf8').trim()))throw new Error('build: the maintenance build needs tc/launch.js and tc/rollover.js');
+if(/const LAUNCH_ON = true;/.test(launchSrc)&&(!fs.existsSync(SEASON_DIR+'rollover.js')||!fs.readFileSync(SEASON_DIR+'rollover.js','utf8').trim()))throw new Error('build: the launch needs tc/rollover.js');
 /* fail closed (ChatGPT impl r1 P1-6): tools/launch/game4_launch.js gate() */
 if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1',process.env.TOPS_MAINT==='1');
 const s4lh=launchSrc?`<script>${launchSrc}</script>\n`:'';
-const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
+const s4l=fs.existsSync(SEASON_DIR+'rollover.js')?`<script>${fs.readFileSync(SEASON_DIR+'rollover.js','utf8')}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
 const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
 const s4ev=fs.existsSync('tc/s4events.js')?`<script>${fs.readFileSync('tc/s4events.js','utf8')}</script>\n`:'';

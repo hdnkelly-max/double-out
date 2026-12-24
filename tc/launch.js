@@ -1,11 +1,4 @@
-/* THE SEASON. ONE NUMBER: SEASON_NO below. Season 5 (24 Dec 2026, Hayden: "Package it as season 5, clear all saves and results") is 5. Every season-
-   numbered name in the game (the save slot, the tables, the functions, the stamps in the save, the words on screen) is made from it here, so an
-   older save can't be read as this season's: it lives under another name on the phone and on the server. Next season = 6, plus sql/s6/.
-     TOPS_LAUNCH.season 5 | .name 'The Great Hall' | .title 'Season 5: The Great Hall' | .f the save's stamps | .pre the device-key prefix
-   "Season 4 rules" below (.s4, TOPS_S4FLAG, ?s4=0) means the career RULE SET that Season 4 introduced and Season 5 keeps; it is not the season
-   on the calendar. Runbook: docs/look/SEASON5.md.
-
-   Written for the Season 4 launch (Career, wip/s4/launch-plan.md §3). Runs first, in the page head, before game4.js, and makes ONE frozen decision
+/* SEASON 4 LAUNCH CONFIG (Career, wip/s4/launch-plan.md §3). Runs first, in the page head, before game4.js, and makes ONE frozen decision
    that every part of the game reads: which season you're in, whether Season 4 rules are on, and which save slot (namespace) they use. So
    Season 4 rules always mean the Season 4 save; "S4 rules in the S3 save" can't happen once the launch is on.
 
@@ -22,11 +15,10 @@
      ?s4=0                                     -> the Season 3 archive, read-only: it plays on this device, never saves to the server, and
                                                   its practice goes to its own local slot (the preserved Season 3 local save is never changed)
      (?s4=0 lasts for that page load only; any normal open is Season 4)
-   LOCAL SLOTS ARE PER SEASON AND PER ACCOUNT: doubleout_s5:<user id>, or doubleout_s5:guest signed out. The slot key follows the account in use
+   SEASON 4 LOCAL SLOTS ARE PER ACCOUNT: doubleout_s4:<user id>, or doubleout_s4:guest signed out. The slot key follows the account in use
    (TOPS_LAUNCH.setWho, called by tc/rollover.js when an account signs in), so one account's career is never written into another's. */
 (function () {
   'use strict';
-  const SEASON_NO = 5, SEASON_NAME = 'The Great Hall';
   const LAUNCH_ON = true;   // launch day: true (Q&D, one line)
   const STAGING = false;     // build.js sets true only for TOPS_GAME4_LAUNCH=1 builds
   const MAINT = false;       // build.js sets true only for TOPS_MAINT=1 builds (the maintenance build)
@@ -35,35 +27,20 @@
   if (!on) { window.TOPS_LAUNCH = null; return; }
   let s4 = true;   // ?s4=0 opens the Season 3 archive for THIS page load only (never sticky: no one can get stuck in it)
   try { s4 = !MAINT && new URLSearchParams(location.search).get('s4') !== '0'; } catch (e) { s4 = !MAINT; }
-  const N = SEASON_NO, PRE = 'tops_s' + N + '_', WHOK = PRE + 'who', IDRE = /^[0-9a-f-]{36}$|^guest$/;
-  // whose slot: this season's own mark, else whoever last used last season's game on this phone (so a signed-in player isn't taken for a guest on the first open)
-  let who = 'guest'; try { who = localStorage.getItem(WHOK) || localStorage.getItem('tops_s' + (N - 1) + '_who') || 'guest'; if (!IDRE.test(who)) who = 'guest'; } catch (e) {}
-  const slotOf = (w, n) => 'doubleout_s' + (n || N) + ':' + w;
-  const NS4 = { table: 'tops_saves_s' + N, rpc: 'tops_save' + N + '_put', init: 'tops_init' + N, mine: 'tops_s' + (N - 1) + '_mine', conflict: 'tops_s' + N + '_conflict_put', bak: 'tops_career_bak_s' + N,
-    lb: 'tops_players_s' + N, lbRpc: 'tops_upsert' + N, bestleg: 'tops_bestleg_s' + N, mp: 'tops_mp_results_s' + N, season: N };
-  Object.defineProperty(NS4, 'key', { enumerable: true, get: () => slotOf(who) });
-  // the stamps in the save: a save says which season it was born in, and carries last season's summary
-  const F = Object.freeze({ schema: 'schema' + N, born: 'born' + N, reset: 'reset' + N, sum: 's' + (N - 1) + 'sum' });
+  let who = 'guest'; try { who = localStorage.getItem('tops_s4_who') || 'guest'; } catch (e) {}
+  const NS4 = { table: 'tops_saves_s4', rpc: 'tops_save4_put', bak: 'tops_career_bak_s4', lb: 'tops_players_s4', lbRpc: 'tops_upsert4', season: 4 };
+  Object.defineProperty(NS4, 'key', { enumerable: true, get: () => 'doubleout_s4:' + who });
   // the archive: Season 3's server objects (read-only after migration A), a separate local slot seeded from the Season 3 local save
-  const NS3 = { key: 'tops_s3_archive_play', table: 'tops_saves_s3', rpc: 'tops_save3_put', bak: 'tops_career_bak_s3_archive', lb: 'tops_players_s3', lbRpc: 'tops_upsert3', bestleg: 'tops_bestleg_s3', mp: 'tops_mp_results', season: 3, readOnly: true };
+  const NS3 = { key: 'tops_s3_archive_play', table: 'tops_saves_s3', rpc: 'tops_save3_put', bak: 'tops_career_bak_s3_archive', lb: 'tops_players_s3', lbRpc: 'tops_upsert3', season: 3, readOnly: true };
   if (!s4) { try { if (localStorage.getItem(NS3.key) == null && localStorage.getItem('doubleout_s3') != null) localStorage.setItem(NS3.key, localStorage.getItem('doubleout_s3')); } catch (e) {} }
-  const setWho = id => { if (!s4) return false; const w = id ? String(id) : 'guest'; if (!IDRE.test(w)) return false; who = w; try { localStorage.setItem(WHOK, w); } catch (e) {} return true; };
-  window.TOPS_LAUNCH = Object.freeze({ on: true, staging: STAGING && !LAUNCH_ON && !MAINT, maint: MAINT, season: s4 ? N : 3, now: N, name: SEASON_NAME, title: 'Season ' + N + ': ' + SEASON_NAME, f: F, pre: PRE, slotOf, s4, archive: !s4, ns: Object.freeze(s4 ? NS4 : NS3), who: () => who, setWho });
+  const setWho = id => { if (!s4) return false; const w = id ? String(id) : 'guest'; if (!/^[0-9a-f-]{36}$|^guest$/.test(w)) return false; who = w; try { localStorage.setItem('tops_s4_who', w); } catch (e) {} return true; };
+  window.TOPS_LAUNCH = Object.freeze({ on: true, staging: STAGING && !LAUNCH_ON && !MAINT, maint: MAINT, season: s4 ? 4 : 3, s4, archive: !s4, ns: Object.freeze(s4 ? NS4 : NS3), who: () => who, setWho });
   window.TOPS_S4FLAG = s4;
-  /* a page of an earlier season can be the one that leads here (a tab left open, a match about to start when the release lands). What it left behind belongs to
-     that season: the match hand-over in this tab, and the little notes on this phone (last match, best leg notice, new-card count). They are dropped once per tab and
-     once per phone, before anything reads them. The saves themselves are never touched here. The trophy photos exist only on the phone, so they are put aside, not deleted. */
-  if (s4) {
-    try { const T = 'tops_season_tab'; if (sessionStorage.getItem(T) !== String(N)) { ['tops_reset_go', 'tops_reset', 'tops_s4load', 'tops_s4rv', 'tops_town_back', 'tops_town_betnote'].forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem(T, String(N)); } } catch (e) {}
-    try { const D = PRE + 'dev'; if (localStorage.getItem(D) == null) { const W = 'tops_s4_wall', keep = W + ':s' + (N - 1), w = localStorage.getItem(W); localStorage.setItem(D, new Date().toISOString());
-        Object.keys(localStorage).filter(k => /^tops_(lastdeb|s4p_bestleg|s3_bl|s3_seen|s4hh_cards|s4hh_msg|s4hh_v|s4hs_tab_.*)$/.test(k)).forEach(k => localStorage.removeItem(k));
-        if (w != null) { localStorage.removeItem(W); try { if (localStorage.getItem(keep) == null) localStorage.setItem(keep, w); } catch (e) { localStorage.setItem(W, w); } } } } catch (e) {}
-  }
   // the maintenance notice: always on top in the maintenance build, says what's happening and what's safe; "Check again" reloads (the
   // fixed release replaces this build at the same address)
   if (MAINT) { const show = () => { if (document.getElementById('s4Maint')) return; const d = document.createElement('div'); d.id = 's4Maint'; d.setAttribute('role', 'status');
       d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#14151a;color:#fff;border-bottom:2px solid #e1262d;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;font:600 14px/1.35 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center';
-      d.innerHTML = '<div style="flex:1"><b style="display:block;font-size:15px">Season ' + N + ' is paused for a short fix</b><span style="color:#c9ccd2">Your career is safe. Practise on the Season 3 archive meanwhile: nothing here saves to Season ' + N + '.</span></div><button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font:700 13px Inter,system-ui,sans-serif">Check again</button>';
+      d.innerHTML = '<div style="flex:1"><b style="display:block;font-size:15px">Season 4 is paused for a short fix</b><span style="color:#c9ccd2">Your career is safe. Practise on the Season 3 archive meanwhile: nothing here saves to Season 4.</span></div><button type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font:700 13px Inter,system-ui,sans-serif">Check again</button>';
       d.querySelector('button').onclick = () => { try { location.reload(); } catch (e) {} }; document.body.appendChild(d);
       // it never hides the game for long: after 8 s (or a tap on the text) it folds into a slim strip under the safe area, so the game's
       // own top bar stays usable; tapping the strip opens it again (ChatGPT maint r1 P2)

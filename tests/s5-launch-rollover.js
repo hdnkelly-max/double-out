@@ -28,7 +28,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
 (async () => {
   // the staging page: today's build plus the game4 launch edit and the staging switch (exactly what TOPS_GAME4_LAUNCH=1 builds), written next
   // to index.html so its assets resolve; a build that already has them is used as it is
-  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8');
+  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = require(path.join(dir, 'tools/launch/season5.js')).built(dir, true);
   if (G.status(html) === 'none') html = G.apply(html); html = html.replace('const STAGING = false;', 'const STAGING = true;').replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;'); /* launch is live (LAUNCH_ON true) since 6.2x: the staging page starts with it off so case 0 means what it says; the prod page below switches it back on */
   if (G.status(html) !== 'applied' || !html.includes('const STAGING = true;')) { console.log('FAIL: could not make the staging page'); process.exit(1); }
   const PAGE = 'index_s5launch_test_' + PART + process.pid + '.html'; fs.writeFileSync(path.join(dir, PAGE), html); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PAGE)); } catch (e) {} });
@@ -50,7 +50,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
     await p.exposeFunction('__pg', asCall); await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
     await p.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__lsFail && window.__lsFail.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; });
     await p.addInitScript(l3 => { window.TOPS_TESTING = true; try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s4', '0'); if (l3) ['doubleout_s3', 'doubleout_s4:guest'].forEach(k => { if (!localStorage.getItem(k)) localStorage.setItem(k, l3); }); } catch (e) {} }, l3 || null);
-    await p.goto('file://' + path.join(dir, file || (qs === '' ? 'index.html' : PAGE)) + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); pages.push(ctx); return p; };
+    await p.goto('file://' + path.join(dir, file || (qs === '' ? PROD : PAGE)) + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); pages.push(ctx); return p; };
   // the page's Supabase client -> Postgres as NET.user (failures injectable: window.__fail[name] = n)
   const fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__calls = [];
     const call = async (kind, name, a) => { window.__calls.push(name); if (window.__fail[name] > 0) { window.__fail[name]--; throw new Error('net down'); } if (window.__delay[name]) { const d = window.__delay[name]; window.__delay[name] = 0; await new Promise(r => setTimeout(r, d)); } return window.__pg(NET.user && NET.user.id, kind, name, a); };   // the session's identity when the request goes out, as Supabase does

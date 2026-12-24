@@ -425,7 +425,7 @@
      - nothing live, and only to an event that is really on later this season at your level.
      skipPlan(c, id) = the button's state {ok, to, weeks, why} before the tap; skipTo(c, id) does it. */
   function skipPlan(c, id) {
-    if (!S4) return { ok: false, why: 'Not in this archive' };
+    if (!S4) return { ok: false, why: 'Season 4 only' };
     if (c.live) return { ok: false, why: 'Finish the event you are in first' };
     if ((c.bets || []).length) return { ok: false, why: 'A TAB bet is still open' };   // bets are only on a live event, so this is a backstop
     const e = eventOf(id), L = LEVELS[c.level]; const atL = x => L.events.some(y => y.id === x); if (!e || !atL(id)) return { ok: false, why: 'Not an event at your level' };

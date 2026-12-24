@@ -120,7 +120,7 @@
     let s = await rpc('tc_state');
     if (!s.imported) {
       const loc = t.picks.filter(p => !p.sid && p.chosen == null && p.opts).map(p => ({ reason: p.reason, opts: p.opts, keepAll: !!p.keepAll }));
-      s = await rpc('tc_import', { p: { own: t.own, unl: Object.keys(t.unl), paid: Object.keys(t.paid), picks: loc, since: t.since, season: (window.TOPS_LAUNCH && TOPS_LAUNCH.now) || null } });   // the server takes a collection only from this season's page
+      s = await rpc('tc_import', { p: { own: t.own, unl: Object.keys(t.unl), paid: Object.keys(t.paid), picks: loc, since: t.since, ...(window.TOPS_LAUNCH && TOPS_LAUNCH.season >= 5 ? { season: TOPS_LAUNCH.season } : null) } });   // the server takes a collection only from this season's page
     }
     t.srv = NET.user.id; t.q = t.q || []; keep();
     while (t.q.length) {

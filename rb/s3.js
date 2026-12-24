@@ -18,14 +18,14 @@
   const q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-  const SN = (window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 3, PAST = SN > 2 ? `Seasons 1 to ${SN - 1}`.replace('1 to 2', '1 and 2') : 'Season 1';   /* the season in play and the finished ones, for every word a player reads (tc/launch.js) */
+  const S5 = !!(window.TOPS_LAUNCH && TOPS_LAUNCH.season >= 5), SN = S5 ? TOPS_LAUNCH.season : 3, PAST = S5 ? `Seasons 1 to ${SN - 1}` : 'Seasons 1 & 2';   /* the season in play and the finished ones, for every word a player reads (tc/s5/launch.js). Before Season 5 is switched on: the words and tables of today's game */
   const ON = !!window.TOPS_S3FLAG;   /* the one Season 3 flag (Career, top of game4.js; Overseer 08:08) */
 
   /* ---------- hidden tester switch: 5 taps on the title's version label within 3 s (works with S3 on or off) ---------- */
   (function hidden() {
     let n = 0, t0 = 0;
     document.addEventListener('click', e => {
-      const v = e.target && e.target.closest && e.target.closest('#tlVer'); if (!v || window.TOPS_LAUNCH) return;   /* the season is decided by the launch: this tester switch does nothing now */
+      const v = e.target && e.target.closest && e.target.closest('#tlVer'); if (!v || S5) return;   /* the season is decided by the launch: this tester switch does nothing now */
       const now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;
       if (n < 5) return; n = 0;
       lsSet('tops_s3', ON ? '0' : '1');   /* Career's key: '1' on, '0' the sticky opt-out */
@@ -310,7 +310,7 @@
   function histSheet() {
     const r = (Array.isArray(hiRows) ? hiRows : []).map(hist);
     const row = x => `<li class="${x.you ? 's3-you' : ''}"><span>${esc(x.you ? 'You' : x.name)}</span><span>${x.furthest ? esc(x.furthest.n) : 'No data'}</span><span>${x.bestAvg != null ? (+x.bestAvg).toFixed(1) : '–'}</span><span>${x.bestLeg != null ? x.bestLeg : '–'}</span></li>`;
-    sheet(`<span class="rb-kick">${PAST}</span><span class="rb-t1">The records</span><span class="rb-sub">Every finished season: furthest level, best match average, fewest darts in a won 501 leg.</span>
+    sheet(`<span class="rb-kick">${PAST}</span><span class="rb-t1">The records</span><span class="rb-sub">${S5 ? 'Every finished season' : 'Kept from before the reset'}: furthest level, best match average, fewest darts in a won 501 leg.</span>
       <ol class="s3-tbl s3-h4"><li class="s3-thd"><span>Player</span><span>Furthest</span><span>Avg</span><span>Darts</span></li>${r.map(row).join('')}</ol>`, 'Done');
   }
 
@@ -420,7 +420,7 @@
           <li><b>The Circuit.</b> Book your events, pay your way, climb seven levels to the Palace.</li>
           <li><b>New players and venues.</b> Pick your player, then make them yours.</li>
           <li><b>Best leg.</b> Fewest darts in a leg this season holds the record. Beat it.</li>
-          <li><b>${PAST} are kept.</b> The records board on the Circuit shows who went furthest.</li>
+          <li><b>${PAST.replace('&', 'and')} are kept.</b> The records board on the Circuit shows who went furthest.</li>
         </ul>
         <button type="button" id="s3WelGo">Start your career</button></div>`;
     document.body.appendChild(d);
@@ -656,8 +656,8 @@
     const cabOK = !!(window.TC_API && TC_API.cabinet); if (!rec && !cabOK) return `<div id="s3TrHi"></div>`;
     const one = (s, lab) => s ? `<li><span class="s3-lab">${lab}</span><span>${s.furthest ? esc(s.furthest.n) : '–'}</span><span>${s.bestAvg != null ? (+s.bestAvg).toFixed(1) + ' avg' : '–'}</span><span>${s.bestLeg != null ? s.bestLeg + ' darts' : '–'}</span></li>` : '';
     let nT = 0; try { const t = TC_API.st(); nT = t && Array.isArray(t.troph) ? t.troph.length : 0; } catch (e) {}
-    const cab = cabOK ? `<button type="button" class="s3-trcab" id="rbCab" data-s3cab="1">${CUP(nT ? 'W' : 'F', 's3cupcab')}<span><b>Trophy cabinet</b><small>${nT ? `${nT} troph${nT > 1 ? 'ies' : 'y'} on the shelves` : 'The 3D cabinet'}</small></span><i aria-hidden="true">›</i></button>` : '';
-    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">${PAST} · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${Array.from({ length: SN - 1 }, (_, i) => one(me['s' + (i + 1)], 'Season ' + (i + 1))).join('')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. Every finished season.</span>` : ''}${cab}</div>`;
+    const cab = cabOK ? `<button type="button" class="s3-trcab" id="rbCab" data-s3cab="1">${CUP(nT ? 'W' : 'F', 's3cupcab')}<span><b>Trophy cabinet</b><small>${nT ? `${nT} troph${nT > 1 ? 'ies' : 'y'} on the shelves` : 'The 3D cabinet' + (S5 ? '' : ' from Seasons 1 & 2')}</small></span><i aria-hidden="true">›</i></button>` : '';
+    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">${PAST} · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${Array.from({ length: SN - 1 }, (_, i) => one(me['s' + (i + 1)], 'Season ' + (i + 1))).join('')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. ${S5 ? 'Every finished season' : 'Kept from before the reset'}.</span>` : ''}${cab}</div>`;
   }
   /* the cabinet link is wired here (not only by the shell's render) because the card is redrawn in place when the history arrives */
   function cabWire() { document.querySelectorAll('#rbApp [data-s3cab]').forEach(b => b.onclick = () => { try { TC_API.cabinet(); } catch (e) { console.warn('s3 cabinet', e); } }); }

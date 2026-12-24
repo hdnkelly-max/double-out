@@ -107,7 +107,7 @@
       loadHof().then(reHof, reHof); return `<div class="s4l-wall" aria-busy="true"><h2>HALL OF FAME</h2><p class="s4l-note" role="status">Loading the wall…</p></div>`; }
     if (Date.now() - HOFAT > 120000) loadHof().then(reHof, () => {});
     const sn = f === 'all' ? null : +f.slice(1);
-    const ms = HOF.mates.filter(m => sn == null ? m.seasons.length : m.seasons.some(s => s.s === sn)).sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || FR[a.frame] - FR[b.frame] || b.seasons.length - a.seasons.length);
+    const ms = HOF.mates.filter(m => sn == null ? SN < 5 || m.seasons.length : m.seasons.some(s => s.s === sn)).sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || FR[a.frame] - FR[b.frame] || b.seasons.length - a.seasons.length);
     const seg = Array.from({ length: SN }, (_, i) => 's' + (i + 1)).concat('all').map(x => `<button type="button" aria-pressed="${x === f}" data-s4l="hof" data-a="${x}" data-replace="1">${x === 'all' ? 'All' : x.toUpperCase()}</button>`).join('');
     const recs = HOF.records.filter(r => sn == null || r.season === sn);
     let table = '';
@@ -115,7 +115,7 @@
       if (rows.length) table = `<div class="s4l-box"><div class="s4l-pad s4l-sp"><span class="s4h-k gold">Season ${sn} · final standings</span><span class="s4h-k">${rows.length} played</span></div><div class="s4l-tw"><table class="seas"><thead><tr><th>Player</th><th>Reached</th><th>W–L</th><th>Avg</th><th>Leg</th><th>180s</th><th>High</th></tr></thead><tbody>
         ${rows.sort((a, b) => (a.s.rank || 99) - (b.s.rank || 99) || (b.s.level || 0) - (a.s.level || 0) || (b.s.wins || 0) - (a.s.wins || 0)).map(({ m, s }) => `<tr><td><b>${esc(first(m.name))}</b></td><td>${s.level === 6 ? '<b>Palace</b>' : LVN[s.level] || '–'}</td><td>${s.wins}–${Math.max(0, (s.matches || 0) - s.wins)}</td><td>${f1(s.avg)}</td><td>${s.bestLeg || '–'}</td><td>${s.n180 != null ? s.n180 : '–'}</td><td>${s.hiCheckout || '–'}</td></tr>`).join('')}</tbody></table></div></div>`; }
     return `<div class="s4l-wall"><h2>HALL OF FAME</h2><div class="s4l-seg" role="group" aria-label="Season">${seg}</div>
-      ${ms.length ? `<div class="frames${ms.length <= 2 ? ' two' : ''}">${ms.map(m => { const s = sn == null ? null : m.seasons.find(x => x.s === sn); return `<button type="button" class="fr ${m.frame || 'bronze'}" data-s4l="plaque" data-a="${esc(m.id)}">${m.you ? '<span class="you">YOU</span>' : ''}${head(m.name, '', 1)}<span class="pl"><b>${esc(first(m.name))}</b><small>${esc(plateLine(m, s))}</small></span></button>`; }).join('')}</div>` : `<p class="s4l-note">${sn === SN ? `Season ${sn} is being played now. It goes on the wall when it finishes.` : `Nobody on the wall for Season ${sn} yet.`}</p>`}</div>
+      ${ms.length ? `<div class="frames${ms.length <= 2 ? ' two' : ''}">${ms.map(m => { const s = sn == null ? null : m.seasons.find(x => x.s === sn); return `<button type="button" class="fr ${m.frame || 'bronze'}" data-s4l="plaque" data-a="${esc(m.id)}">${m.you ? '<span class="you">YOU</span>' : ''}${head(m.name, '', 1)}<span class="pl"><b>${esc(first(m.name))}</b><small>${esc(plateLine(m, s))}</small></span></button>`; }).join('')}</div>` : `<p class="s4l-note">${sn === SN && SN > 4 ? `Season ${sn} is being played now. It goes on the wall when it finishes.` : `Nobody on the wall for Season ${sn} yet.`}</p>`}</div>
       ${table}
       ${recs.length ? `<div class="s4l-box">${recs.map(r => `<div class="rec">${head(r.holder, '', 1)}<span><small>${esc(r.label)}</small><b>${esc(first(r.holder))} · Season ${r.season}</b></span><span class="v">${esc(r.value)}</span></div>`).join('')}</div>` : ''}
       <p class="s4l-foot">Bronze for every career. Silver for a record or a Worlds final. Gold for a world champion.</p>`; }
@@ -134,7 +134,7 @@
     const top = KINDS.find(([k]) => R[k]);
     return `<section class="s4l-ent" aria-label="The living circuit">${card}<div class="s4l-rows">
       <button type="button" class="s4l-row" data-s4l="rivals"><span class="ic">⚔</span><span><b>Rivals</b><small>${n ? `${n} made from your results${top ? ' · ' + esc(R[top[0]].oppId) : ''}` : 'Nobody yet. Made from your results'}</small></span><i>›</i></button>
-      <button type="button" class="s4l-row" data-s4l="hof"><span class="ic">★</span><span><b>Hall of Fame</b><small>The mates’ wall, every season</small></span><i>›</i></button></div></section>`; }
+      <button type="button" class="s4l-row" data-s4l="hof"><span class="ic">★</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to ${SN}</small></span><i>›</i></button></div></section>`; }
   const _view = UI.view;
   UI.view = function (tab) { const h = _view.apply(this, arguments); if (tab !== 'circuit') return h;
     try { const c = window.TOPS_S3 && TOPS_S3._circ ? TOPS_S3._circ() : null; if (!c || c.live || !L()) return h; const x = entries(); if (!x) return h;
@@ -152,7 +152,7 @@
     const nm = s.name || myName(), d = document.createElement('div'); d.className = 's4l-first'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4lFirstH');
     d.innerHTML = `<div class="bg"></div><span class="tag4">SEASON ${SN}</span><div class="low"><span class="s4h-k">Welcome back, ${esc(first(nm))}</span><h1 id="s4lFirstH">YOUR SEASON ${LAST}<br><em>GOES ON THE WALL.</em></h1>
       <div class="plaque">${head(nm)}<div><small>Hall of Fame · Season ${LAST}</small><b>${esc(first(nm))} · ${esc(s.levelName || '')}</b><span>${esc(bits)}</span></div></div>
-      <p>Same player. Everyone starts again at the pub.</p><button type="button" class="s4l-go" data-s4lfirst>INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></button></div>`;
+      <p>${SN > 4 ? 'Same player.' : 'Same look, same darts.'} Everyone starts again at the pub.</p><button type="button" class="s4l-go" data-s4lfirst>INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></button></div>`;
     const others = [...app.children].filter(x => x !== d && !x.inert); others.forEach(x => { x.inert = true; }); app.appendChild(d); try { d.querySelector('[data-s4lfirst]').focus({ preventScroll: true }); } catch (e) {}
     d.querySelector('[data-s4lfirst]').addEventListener('click', () => { try { l.markFirst(); } catch (e) {} others.forEach(x => { x.inert = false; }); d.remove(); try { if (window.TOPS_TOWNVIEW && TOPS_TOWNVIEW.open) TOPS_TOWNVIEW.open('first'); } catch (e) {} }); }
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try { const p = document.querySelector('#rbApp .s4l-pane'), sel = document.querySelector('#rbTabs [aria-selected="true"]'), t = sel ? sel.dataset.t : '';

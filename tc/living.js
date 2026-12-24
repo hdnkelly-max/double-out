@@ -338,7 +338,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     first: () => { const a = archSum(); return typeof save !== 'undefined' && save[LF.born] ? { show: !!(a && a.events > 0 && !(save.s4 && save.s4.firstNightSeen)), played: !!(a && a.events > 0) } : firstNight(save); },
     markFirst: () => { markFirstNight(save); try { persist(); } catch (e) {} },
     async hof() { let rows = []; const base = 'tops_history?select=who,season,tier,title,best_leg,matches', s4 = ',titles,worlds,t180,hf,mixed';
-      for (const q of [base + s4 + ',pid,best_avg,wins,avg,trophies,rank,worlds_won', base + s4, base]) { try { rows = await rest(q); break; } catch (e) {} }   // Season 5's columns, then Season 4's, then the first ones: whatever the server has
+      for (const q of [SN > 4 ? base + s4 + ',pid,best_avg,wins,avg,trophies,rank,worlds_won' : '', base + s4, base].filter(Boolean)) { try { rows = await rest(q); break; } catch (e) {} }   // Season 5's columns, then Season 4's, then the first ones: whatever the server has
       // Season 3's leaderboard adds what its archive rows don't carry (W-L, averages); before Season 3 was archived it was the only readable source
       try { const has3 = rows.some(r => r.season === 3); (await rest('tops_players_s3?select=name,tier,title,best_leg,matches,wins,avg,best_avg,t180,hf')).forEach(p => {
         const h = has3 && rows.find(r => r.season === 3 && r.who === p.name); if (h) Object.assign(h, { wins: p.wins, avg: p.avg, best_avg: p.best_avg });

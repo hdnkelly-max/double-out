@@ -1,11 +1,4 @@
-/* THE SEASON'S SAVE LAYER + THE ONCE-ONLY ROLLOVER (written for Season 4: Career, wip/s4/launch-plan.md §3; Season 5's server side is sql/s5/B_s5_namespace.sql).
-   SEASON 5: the same rules under this season's own names. Every key, table, function and stamp comes from tc/launch.js (TOPS_LAUNCH.ns, .f, .pre), so nothing here
-   names a season. In the notes below "Season 4" reads "this season" and s4 / born4 / s3sum read s5 / born5 / s4sum. New in Season 5:
-     A CAREER STARTED BEFORE THE SIGN-IN ANSWERED (slow or no network on the first open, no save on the server yet) becomes the account's career (born 'offline'); it
-       used to be set aside. A career started signed out can be kept by any account that has no save this season yet, not only a brand-new one.
-     LAST SEASON'S UNSENT PROGRESS on this phone (it was offline when the season closed) is sent once to tops_s4_late for a person to look at; it never
-       changes the archive, the standings or this season's save.
-     EARNED LOOKS (card wearables, celebrations, titles) stay with the season that earned them: the player and their look carry over, the rewards don't.
+/* SEASON 4 SAVE LAYER + THE ONCE-ONLY ROLLOVER (Career, wip/s4/launch-plan.md §3; sql/s4/B_s4_namespace.sql is its server side).
    Inert unless tc/launch.js turned the launch on (window.TOPS_LAUNCH). Rules (ChatGPT impl review r1 fixes marked [r1-n]):
    SLOTS [r1-2] Each account's career lives in its own local slot (doubleout_s4:<id>; doubleout_s4:guest signed out): TOPS_SAVE_NS.key
      follows the account in use. Switching account first writes the current career to its own slot (if that fails with unsent progress,
@@ -48,8 +41,7 @@
   if (typeof NET === 'undefined' || typeof persist !== 'function') return;
   const say = (t, s) => { try { flash(t, s || ''); } catch (e) {} };
   // telemetry that never touches the save (the game's trackEv writes into save.funnel and persists, which would count as a career change)
-  const N = L.now, T = L.ns, F = L.f, P = L.pre;   // this season's names (tc/launch.js)
-  const ev = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, Object.assign({ sn: L.season }, d || {})); } catch (e) {} };   // sn: an old tab still logs its own season's events under the same names
+  const ev = (k, d) => { try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log(k, d || {}); } catch (e) {} };
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
@@ -78,7 +70,7 @@
     try { lbPost = async function () {}; } catch (e) {}   // the leaderboard upload (game4.js) has its own route: off too
     // every server call goes through one gate: the season and card writes are refused on the client (the server refuses them anyway);
     // reads, telemetry and friends-mode play pass (ChatGPT maint r1 P1)
-    const BLOCK_RPC = /^(tops_save\d_put|tops_upsert\d|tops_init\d|tops_s\d_conflict_put|tops_s\d_late_put|tc_award|tc_grant|tc_choose|tc_import)$/;
+    const BLOCK_RPC = /^(tops_save3_put|tops_upsert3|tops_save4_put|tops_upsert4|tops_init4|tops_s4_conflict_put|tc_award|tc_grant|tc_choose|tc_import)$/;
     const OK_TABLE = /^(tops_log|tops_perf|tops_darts|tops_mp_results)$/;
     const refused = name => { ev('s4_archive_block', { name }); return Promise.resolve({ data: null, error: { message: 'archive: ' + name + ' is off' } }); };
     const gate = sb => { if (!sb || sb.__archiveGate) return sb; const g = Object.create(sb); g.__archiveGate = true;
@@ -90,12 +82,13 @@
     return;
   }
   // [r1-6] fail closed: Season 4 rules must have a Season 4 slot
-  if (!(window.TOPS_SAVE_NS && TOPS_SAVE_NS === L.ns && TOPS_SAVE_NS.key.startsWith(L.slotOf('', N)))) {
+  if (!(window.TOPS_SAVE_NS && TOPS_SAVE_NS === L.ns && /^doubleout_s4:/.test(TOPS_SAVE_NS.key))) {
     persist = function () {}; cloudPush = function () {};
     window.TOPS_S4SAVE = { active: () => false, state: () => ({ broken: true }) };
-    ev('s4_broken_build', {}); setTimeout(() => say('This version can’t save Season ' + N, 'Please reload to update.'), 1500); return;
+    ev('s4_broken_build', {}); setTimeout(() => say('This version can’t save Season 4', 'Please reload to update.'), 1500); return;
   }
 
+  const S4_ONLY = ['pub_killer', 'pub_cricket', 'pl_night', 'pl_playoffs', 'wc_pairs', 'pt_floor', 'pt_euro', 'grand_slam'];
   const FIN_ORDER = ['G', 'L128', 'L64', 'L32', 'L16', 'QF', 'SF', 'F', 'W'];
   const st = { uid: null, gen: 0, edits: 0, ready: false, inflight: null, again: false, paused: false, stopped: false, pendConflict: false, behind: null, retryT: null, why: null, q: Promise.resolve() };
   const writeLocal = () => lsSet(TOPS_SAVE_NS.key, JSON.stringify(save));
@@ -107,28 +100,28 @@
   // what the player's career is, without the bookkeeping fields (telemetry, versions)
   const canon = v => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   // key order doesn't matter (Postgres jsonb reorders keys), and the bookkeeping fields don't count
-  const sig = o => { try { return canon(Object.assign({}, o, { funnel: 0, sv: 0, base: 0, unsent: 0, authSeen: 0, cloudUser: 0, owner: 0, [F.reset]: 0, pn: 0 })); } catch (e) { return String(Math.random()); } };
+  const sig = o => { try { return canon(Object.assign({}, o, { funnel: 0, sv: 0, base: 0, unsent: 0, authSeen: 0, cloudUser: 0, owner: 0, reset4: 0, pn: 0 })); } catch (e) { return String(Math.random()); } };
 
-  // last season's save -> its summary, the server's rules (sql: tops_s4_summary), for the signed-out case. A Run in progress parks the career in slots.career.
+  // a Season 3 save -> its summary, the server's rules (sql: tops_s3_summary), for the signed-out case
   function localSummary(d) {
-    const c = d && (d.slot === 'run' ? d.slots && d.slots.career && d.slots.career.career : d.career), k = c && c.circuit; if (!k) return null; const hist = Array.isArray(k.history) ? k.history : [], tit = Array.isArray(k.titles) ? k.titles : [];
-    const wf = hist.filter(h => h && h.id === 'worlds').map(h => h.fin).concat(tit.filter(t => t && t.ev === 'worlds').map(t => t.finish)).filter(x => FIN_ORDER.includes(x)).sort((a, b) => FIN_ORDER.indexOf(b) - FIN_ORDER.indexOf(a))[0] || null;
-    const leg = c.best && c.best.leg; return { name: d.name || null, level: k.level | 0, titles: tit.filter(t => t && t.finish === 'W').length,
-      bestLeg: leg > 0 && leg < 99 ? leg | 0 : null, n180: c.t180 | 0, worldsFurthest: wf, events: hist.length, matches: (c.wins | 0) + (c.losses | 0) };
+    const c = d && d.career, k = c && c.circuit; if (!k) return null; const hist = Array.isArray(k.history) ? k.history : [], tit = Array.isArray(k.titles) ? k.titles : [];
+    const wf = hist.filter(h => h && h.id === 'worlds').map(h => h.fin).sort((a, b) => FIN_ORDER.indexOf(b) - FIN_ORDER.indexOf(a))[0] || null;
+    const leg = c.best && c.best.leg; return { name: d.name || null, level: k.level | 0, titles: tit.filter(t => t && t.finish === 'W' && (t.season == null || t.season === 3) && !S4_ONLY.includes(t.ev)).length,
+      bestLeg: leg > 0 && leg < 99 ? leg | 0 : null, n180: c.t180 | 0, worldsFurthest: wf, events: hist.length,
+      mixed: hist.some(h => h && S4_ONLY.includes(h.id)) || tit.some(t => t && S4_ONLY.includes(t.ev)) || !!c.home || !!k.pl || !!d.s4 };
   }
-  // a fresh save: the game's own fresh save + the identity allow-list (name, look without earned card looks, leaderboard id). Device settings (sound, caller)
+  // a fresh Season 4 save: the game's own fresh save + the identity allow-list (name, look, leaderboard id). Device settings (sound, caller)
   // live in their own device keys (doubleout_audio, ...), outside the save, so they carry over untouched.
-  const plainLook = l => { const o = Object.assign({}, l); ['wear', 'cel', 'tkit', 'title'].forEach(k => delete o[k]); return o; };
-  function seedFrom(identity, from, sum) {
+  function seedFrom(identity, from, s3sum) {
     const s = JSON.parse(SAVE_FRESH); s.season = SEASON;
-    if (identity) { if (identity.name) s.name = String(identity.name).slice(0, 40); if (identity.look && typeof identity.look === 'object') s.look = plainLook(identity.look); if (identity.vlook && typeof identity.vlook === 'object') s.vlook = identity.vlook; if (identity.lb && identity.lb.id) s.lb = identity.lb; }   // vlook: which player model they picked
-    s[F.schema] = 1; s[F.born] = { at: new Date().toISOString(), from, v: 1 }; if (sum) s[F.sum] = sum; return s;
+    if (identity) { if (identity.name) s.name = String(identity.name).slice(0, 40); if (identity.look && typeof identity.look === 'object') s.look = identity.look; if (identity.lb && identity.lb.id) s.lb = identity.lb; }
+    s.schema4 = 1; s.born4 = { at: new Date().toISOString(), from, v: 1 }; if (s3sum) s.s3sum = s3sum; return s;
   }
   // a slot with a career in it (whatever its stamps say)
   const hasCareer = d => !!(d && ((d.career && typeof d.career === 'object') || (d.matches | 0) > 0));
   const readSlot = () => { try { const d = JSON.parse(lsGet(TOPS_SAVE_NS.key) || 'null'); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } };
   const blank = () => Object.assign(JSON.parse(SAVE_FRESH), { season: SEASON, authSeen: true });
-  function repair(d) { if (d && !d[F.born] && hasCareer(d)) { d[F.born] = { at: new Date().toISOString(), from: 'repaired', v: 1 }; d[F.schema] = 1; ev('s4_repaired', {}); } return d; }
+  function repair(d) { if (d && !d.born4 && hasCareer(d)) { d.born4 = { at: new Date().toISOString(), from: 'repaired', v: 1 }; d.schema4 = 1; ev('s4_repaired', {}); } return d; }
 
   function adopt(data, sv, why, gen) {
     if (gen != null && gen !== st.gen) throw STALE;
@@ -142,8 +135,8 @@
     return true;
   }
   // ---------- SERVER BEHIND [save-v2, v3] ----------
-  const vsig = o => sig(Object.assign({}, o, { [F.sum]: 0, [F.born]: 0 }));   // the server carries s3sum and born4 itself: they don't tell versions apart
-  const confKey = uid => P + 'conf:' + uid, behindKey = uid => P + 'behind:' + uid, bkPre = uid => P + 'behind_bk:' + uid + ':';
+  const vsig = o => sig(Object.assign({}, o, { s3sum: 0, born4: 0 }));   // the server carries s3sum and born4 itself: they don't tell versions apart
+  const confKey = uid => 'tops_s4_conf:' + uid, behindKey = uid => 'tops_s4_behind:' + uid, bkPre = uid => 'tops_s4_behind_bk:' + uid + ':';
   const KINDS = /^(older|diverged|malformed|unverified|missing)$/;
   const pushLater = () => { const g = st.gen; setTimeout(() => { if (g === st.gen) push(); }, 0); };   // a deferred push belongs to the sign-in that asked for it
   // what the server held at the last version this device confirmed (adopted or pushed): the same sv with other data is a conflict.
@@ -170,7 +163,7 @@
     if (backupBehind(uid, clone(row.data)) !== 'failed') return true;
     enterBehind('unverified', svOf(row.sv), gen, where); return false; }
   const loadBehind = uid => { try { const b = JSON.parse(lsGet(behindKey(uid)) || 'null'); return b && typeof b === 'object' && KINDS.test(b.kind) ? b : null; } catch (e) { return null; } };
-  const resetPending = () => !!save.unsent && save[F.reset] != null && svOf(save[F.reset]) != null && svOf(save[F.reset]) === svOf(save.base);   // the player asked for a new career and it hasn't landed yet (a stamp with nothing unsent has nothing to replace the server's row with)
+  const resetPending = () => !!save.unsent && save.reset4 != null && svOf(save.reset4) != null && svOf(save.reset4) === svOf(save.base);   // the player asked for a new career and it hasn't landed yet (a stamp with nothing unsent has nothing to replace the server's row with)
   // the newest 3 distinct copies. A copy already held (same content, compared, not only the hash) isn't stored again; a hash collision with other
   // content is stored. Room is made BEFORE giving up on a full store. Returns 'dup' | 'stored' | 'failed'
   function backupBehind(uid, snap) {
@@ -235,9 +228,9 @@
     if (gen !== st.gen) throw STALE; const uid = st.uid; if (!uid || !NET.user || NET.user.id !== uid) throw STALE;
     const rsv = svOf(row && row.sv); if (rsv == null) { enterBehind('malformed', null, gen, where); return false; }
     const b2 = row.data ? backupBehind(uid, clone(row.data)) : 'dup';
-    const keep = { base: save.base, sv: save.sv, [F.reset]: save[F.reset], unsent: save.unsent };
+    const keep = { base: save.base, sv: save.sv, reset4: save.reset4, unsent: save.unsent };
     if (b2 === 'failed') { ev('s4_behind_reset_blocked', { where, b2 }); if (!st.behind) enterBehind('unverified', rsv, gen, where); say('Cloud save on hold', 'This phone couldn’t store a backup, so nothing was replaced.'); return false; }
-    save.base = rsv; save.sv = rsv; save[F.reset] = rsv; save.unsent = true;
+    save.base = rsv; save.sv = rsv; save.reset4 = rsv; save.unsent = true;
     if (!writeLocal()) { Object.assign(save, keep); ev('s4_behind_reset_blocked', { where, local: false }); if (!st.behind) enterBehind('unverified', rsv, gen, where); return false; }
     leaveBehind('reset'); ev('s4_behind_reset_rebased', { server: rsv, where, backup: b2 }); pushLater(); return true;
   }
@@ -246,10 +239,10 @@
   async function keepOnce(snap, reason, serverSv) {
     let server = false; const uid = st.uid, t = Date.now();
     /* pull-adopt r2: a held adoption retries (creator <-> title). The same local state is kept once: an existing copy of it that the server also holds ends the call; a local-only copy of it is not stored again */
-    const dpre = P + 'conflict:' + uid + ':'; let dup = null; if (PA) { try { /* the same state, by the full comparison. Inside a sign-in window (a baseline exists) copies that differ only in the keys the baseline LACKED (sp, career.home, career.next: the game filling them in) are the same state too; a key the baseline had is progress, never a duplicate */
+    const dpre = 'tops_s4_conflict:' + uid + ':'; let dup = null; if (PA) { try { /* the same state, by the full comparison. Inside a sign-in window (a baseline exists) copies that differ only in the keys the baseline LACKED (sp, career.home, career.next: the game filling them in) are the same state too; a key the baseline had is progress, never a duplicate */
       const bk = st.sw && st.sw.gen === st.gen && !st.ready ? st.sw.hadNext : null, c0 = sig(snap), w0 = bk ? wsig(snap, bk) : null; dup = lsKeys(dpre).filter(k => { try { const x = JSON.parse(lsGet(k)); return sig(x) === c0 || (bk && wsig(x, bk) === w0); } catch (e) { return false; } }); } catch (e) { dup = null; } if (dup && dup.some(k => k.endsWith(':s'))) { ev('s4_conflict_dup', { server: true }); return true; } }
-    if (NET.user && NET.user.id === uid) { try { const { data, error } = await agRead(NET.sb.rpc(T.conflict, { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv })); server = !error && !!(data && data.ok); } catch (e) {} }
-    const pre = P + 'conflict:' + uid + ':'; if (!server && dup && dup.length) { ev('s4_conflict_dup', { server: false }); return true; }
+    if (NET.user && NET.user.id === uid) { try { const { data, error } = await agRead(NET.sb.rpc('tops_s4_conflict_put', { p_data: Object.assign({}, snap, { owner: uid }), p_reason: reason, p_server_sv: serverSv })); server = !error && !!(data && data.ok); } catch (e) {} }
+    const pre = 'tops_s4_conflict:' + uid + ':'; if (!server && dup && dup.length) { ev('s4_conflict_dup', { server: false }); return true; }
     const local = lsSet(pre + t + ':' + (server ? 's' : 'l'), JSON.stringify(snap));
     // only copies the server also holds are trimmed (the newest 5 kept); a local-only copy is never deleted
     const srv = lsKeys(pre).filter(k => k.endsWith(':s')); srv.slice(0, Math.max(0, srv.length - 5)).forEach(lsDel);
@@ -313,7 +306,7 @@
     st.inflight = (async () => {
       const uid = st.uid, gen = st.gen, mark = st.edits, snap = clone(save); snap.base = num(save.base); snap.owner = uid;   // pn: this push's own mark, kept by the server with the save, so a reply lost after the server took it is recognised later even when the device has changed again
       { const pn = mintPn(uid, gen); if (pn) snap.pn = pn; else delete snap.pn; }   noteSent(uid, gen, snap);   // the server refuses it under any other account
-      let r; try { const { data, error } = await agRead(NET.sb.rpc(T.rpc, { p_data: snap })); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
+      let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: snap })); if (error) throw error; r = data || {}; } catch (e) { return { ok: false, err: 'net' }; }
       if (uid !== st.uid || gen !== st.gen) return { ok: false, err: 'account changed' };   // a reply for an earlier sign-in
       if (st.behind) return { ok: false, err: 'server behind' };   // [save-v3] the state began while this was in flight: its reply changes no base, flag or save
       if (r.err === 'stale' && same(r.data, snap)) r = { ok: true, sv: r.sv, lost: true };   // our own save, its ok lost on the way
@@ -321,8 +314,8 @@
       if (r.err === 'stale' && r.data && ownPn(uid, gen, r.data.pn) && sentSave(uid, gen, r.data, r.sv) && svOf(r.sv) != null && svOf(snap.base) != null && svOf(r.sv) > svOf(snap.base)) {   // our own earlier push is the newest save on the server (its ok was lost) and this device has moved on since: that save is the base now, the newer edits go next
         setConf(r.data, r.sv); save.base = num(r.sv); save.sv = num(r.sv); save.unsent = true; st.again = true; writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', {}); return { ok: true, sv: r.sv, lost: true, ahead: true }; }
       if (r.ok && svOf(r.sv) == null) { ev('s4_save_err', { err: 'bad version' }); return { ok: false, err: 'bad version' }; }   // an ok we can't place: nothing is marked saved
-      if (r.ok) { setConf(snap, r.sv); if (snap[F.reset] != null && save[F.reset] === snap[F.reset]) delete save[F.reset]; else if (save[F.reset] != null && snap[F.reset] == null && save[F.reset] === snap.base) save[F.reset] = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
-        save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season ' + N + ' is back', 'Your progress is saved.'); } return r; }
+      if (r.ok) { setConf(snap, r.sv); if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
+        save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
       if (r.err === 'stale') {
         const rs = svOf(r.sv), b = svOf(snap.base);
         if (rs == null || (b != null && rs <= b)) {   // the server did not move forward of this device: never adopt from it
@@ -332,8 +325,7 @@
           try { enterBehind('unverified', rs, gen, 'push'); } catch (e) { if (e === STALE) return { ok: false, err: 'account changed' }; throw e; }
           return { ok: false, err: 'server behind' }; }
         st.pendConflict = true; reconcile(r.data, r.sv, gen, uid); return r; }   // queued, not awaited: a sign-in or pull waiting on this save can't deadlock it; no saves until it's done
-      if (r.err === 'paused' || r.err === 'not open') { if (!st.paused) { st.paused = true; const kept = writeLocal(); say('Season ' + N + ' is paused for a fix', kept ? 'Your progress is safe on this device.' : 'Keep the app open: this phone couldn’t store your progress.'); ev('s4_paused', { kept }); } return r; }
-      if (r.err === 'season closed') { if (!st.paused) { st.paused = true; writeLocal(); say('Season ' + N + ' has finished', 'Close the game and open it again for the new season.'); ev('s4_closed', {}); } return r; }
+      if (r.err === 'paused' || r.err === 'not open') { if (!st.paused) { st.paused = true; const kept = writeLocal(); say('Season 4 is paused for a fix', kept ? 'Your progress is safe on this device.' : 'Keep the app open: this phone couldn’t store your progress.'); ev('s4_paused', { kept }); } return r; }
       ev('s4_save_err', { err: r.err }); return r;
     })().finally(() => { st.inflight = null; if (st.again && !st.pulling) { st.again = false; push(); } });
     return st.inflight;
@@ -348,7 +340,7 @@
       if (!st.ready || !NET.user || st.stopped) return; if (st.inflight) { setTimeout(pull, 300); return; }
       const uid = st.uid, gen = st.gen, base0 = num(save.base), was = sig(save), wasBehind = !!st.behind; st.pulling = true;
       try {
-        let data; try { const r = await agRead(NET.sb.from(T.table).select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) return; data = r.data; } catch (e) { return; }
+        let data; try { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) return; data = r.data; } catch (e) { return; }
         if (gen !== st.gen || uid !== st.uid || NET.user.id !== uid) return;
         if (!data) { if (svOf(save.base) != null && hasCareer(save)) enterBehind('missing', null, gen, 'pull'); return; }   // [save-v3] a row this device confirmed is gone: could be a restore or a bad read, never recreated from here
         const v = judge(data, uid);   // [save-v2] older, malformed or diverged: kept as is, writes blocked, nothing adopted
@@ -372,24 +364,12 @@
 
   // ---------- the rollover ----------
   function askGuest() {   // a brand-new account and a career started signed out: the player chooses
-    st.asking = true; return new Promise(res => { st.guestRes = v => { st.guestRes = null; setTimeout(() => { st.asking = false; }, 1500); res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before you signed in.', 'Keep that one on your account, or start fresh? It stays on this phone either way.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
-  }
-  const mainCircuit = d => { const c = d && (d.slot === 'run' ? d.slots && d.slots.career && d.slots.career.career : d.career); return c && c.circuit && typeof c.circuit === 'object' ? c.circuit : null; };
-  const strip = o => { ['cloudUser', 'base', 'unsent', 'sv', 'pn', F.sum, F.reset].forEach(k => delete o[k]); return o; };
-  const ownFirst = row => !!(hasCareer(save) && svOf(save.base) == null && save[F.born] && save[F.born].from === 'offline' && row && svOf(row.sv) === 1 && row.data && row.data[F.born] && row.data[F.born].at === save[F.born].at);
-  /* last season's slot on this phone, once per account, after this season's save is safe. Progress it never sent goes to the server's late box (a person decides; nothing
-     reads it by itself). Then the spare copies of that slot go (its snapshots, its half-finished match); the slot itself stays, so nothing on the phone is lost. */
-  async function lastSeason(uid, gen) {
-    const k = L.slotOf(uid, N - 1), mark = P + 'late:' + uid; if (lsGet(mark) || lsGet(k) == null) return;
-    let d = null; try { d = JSON.parse(lsGet(k)); } catch (e) { return; }
-    if (d && d.unsent && hasCareer(d)) { let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_s' + (N - 1) + '_late_put', { p_data: Object.assign({}, d, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { return; }   // not reached: the next open tries again
-      if (gen !== st.gen) return; if (!r.ok && r.err !== 'full') { ev('s4_late_err', { err: r.err }); return; } ev('s4_late', { ok: !!r.ok }); }
-    lsSet(mark, new Date().toISOString()); [':snap1', ':snap2', ':snap3', ':live'].forEach(x => lsDel(k + x));
+    st.asking = true; return new Promise(res => { st.guestRes = v => { st.guestRes = null; setTimeout(() => { st.asking = false; }, 1500); res(v); }; try { showMsg({ from: 'Jonno', lines: ['You started a career on this phone before signing in.', 'Keep that one on your account, or start fresh? The other one stays on this phone.'], replies: [['Keep it', 'keep'], ['Start fresh', 'fresh']] }, a => st.guestRes && st.guestRes(a === 'keep')); } catch (e) { st.guestRes && st.guestRes(false); } });
   }
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
     // 1
-    let row; try { const { data, error } = await agRead(sb.from(T.table).select('data,sv').eq('user_id', uid).maybeSingle()); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
+    let row; try { const { data, error } = await agRead(sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (error) throw error; row = data; } catch (e) { chk(); return { ok: false, why: 'read' }; } chk();
     if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // a late read (guard on) never swaps the save under a match: it asks again in 15 s (pull-adopt: any read, not only a late one, and any away screen)
     if (row) {
       const v = judge(row, uid);   // [save-v2] a server copy older than this device's confirmed save (saved or unsent), malformed, or the same sv with other data
@@ -398,7 +378,6 @@
         if ((v.kind === 'older' || v.kind === 'diverged') && resetPending()) { return rebaseReset(row, gen, 'signin') ? { ok: true, how: 'rebased' } : { ok: true, how: 'behind' }; }
         enterBehind(v.kind, v.server, gen, 'signin'); return { ok: true, how: 'behind' }; }
       // verified (while behind: lineageOk). The state ends in one step below, when nothing is left to wait for [save-v3]
-      if (ownFirst(row)) { save.base = num(row.sv); save.sv = num(row.sv); save.unsent = true; setConf(row.data, row.sv); writeLocal(); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this phone's own first save landed and its reply was lost: carry on from it
       if (save.unsent && num(save.base) === num(row.sv)) { if (!legacyKeep(uid, row, gen, 'signin')) return { ok: true, how: 'behind' }; if (st.behind) leaveBehind('recovered'); st.ready = true; pushLater(); return { ok: true, how: 'resume' }; }   // this device's unsent progress, on top of the server's save
       if (save.unsent || (hasCareer(save) && save.base == null && !same(save, row.data))) {   // progress here the server doesn't have: kept first [r1-1]
         if (!(await keepStable('behind at sign-in', num(row.sv), gen))) return { ok: false, why: 'keep', fatal: true }; }
@@ -407,34 +386,28 @@
     // [save-v3] no row but a career this device confirmed: not recreated (a restore, a deletion or a bad read). Local kept, writes blocked, the player decides.
     if (svOf(save.base) != null && hasCareer(save)) { enterBehind('missing', null, gen, 'signin'); return { ok: true, how: 'behind' }; }
     // 2
-    let mine; try { const { data, error } = await agRead(sb.rpc(T.mine)); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
+    let mine; try { const { data, error } = await agRead(sb.rpc('tops_s3_mine')); if (error) throw error; mine = data || {}; } catch (e) { chk(); return { ok: false, why: 'archive' }; } chk();
     if (mine.status !== 'found' && mine.status !== 'none') return { ok: false, why: 'archive ' + mine.status };
-    // a career this account started here before the server answered, and the server has none: it is the account's career. A copy is kept first, as for any local career.
-    const own = hasCareer(save) && svOf(save.base) == null && !!mainCircuit(save);
     if (save.unsent || hasCareer(save)) { if (!(await keepStable('local only at sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; }   // a local career with no server copy: kept, never lost
     const n0 = hadNext(save), s0 = wsig(save, n0), had0 = hasCareer(save);   // what was kept above; the awaits below (the guest question, the init call) are a gap in which the player can still change things
     // 3
-    const pk = P + 'pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
-    if (own) {   // always from the career as it is now (a seed kept from a failed try would be behind the player)
-      if (!save[F.born] || save[F.born].from !== 'offline') save[F.born] = { at: new Date().toISOString(), from: 'offline', v: 1 }; save[F.schema] = 1; if (!save.lb && mine.identity && mine.identity.lb) save.lb = mine.identity.lb; writeLocal(); seed = strip(clone(save)); }
-    else if (!seed || !seed[F.born]) {
-      let g = null; try { g = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); } catch (e) {}
-      if (hasCareer(g) && await askGuest()) { chk(); st.seededGuest = uid; seed = strip(Object.assign(clone(g), { [F.schema]: 1, [F.born]: { at: new Date().toISOString(), from: 'guest', v: 1 } })); }
-      else { chk(); seed = seedFrom(mine.identity || { name: save.name, look: save.look, vlook: save.vlook }, mine.status === 'found' ? 'archive' : 'none', null); }
+    const pk = 'tops_s4_pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
+    if (!seed || !seed.born4) {
+      let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {}
+      if (mine.status === 'none' && hasCareer(g) && await askGuest()) { chk(); st.seededGuest = uid; seed = Object.assign(clone(g), { schema4: 1, born4: { at: new Date().toISOString(), from: 'guest', v: 1 } }); delete seed.cloudUser; delete seed.base; delete seed.unsent; delete seed.s3sum; }
+      else { chk(); seed = seedFrom(mine.status === 'found' ? mine.identity : { name: save.name, look: save.look }, mine.status === 'found' ? 'archive' : 'none', null); }
       if (!lsSet(pk, JSON.stringify(seed))) return { ok: false, why: 'storage' };
     }
     // 4
     if (NET.user.id !== uid) throw STALE;
-    let r; try { const { data, error } = await agRead(sb.rpc(T.init, { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
+    let r; try { const { data, error } = await agRead(sb.rpc('tops_init4', { p_seed: Object.assign({}, seed, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { chk(); return { ok: false, why: 'init' }; } chk();
     if (!r.ok) { ev('s4_init_fail', { err: r.err, why: r.why }); return { ok: false, why: r.err + (r.why ? ': ' + r.why : '') }; }
     if (svOf(r.sv) == null) return { ok: false, why: 'bad version' };
-    if (own && r.created && r.data && r.data[F.born] && save[F.born] && r.data[F.born].at === save[F.born].at) {   // the career in play is what was just saved, plus anything done since: it stays, and the rest goes up as a normal save
-      save[F.born] = r.data[F.born]; if (r.data[F.sum]) save[F.sum] = r.data[F.sum]; setConf(r.data, r.sv); save.base = num(r.sv); save.sv = num(r.sv); save.unsent = true; writeLocal(); lsDel(pk); ev('s4_init', { from: 'offline', created: true }); st.ready = true; pushLater(); return { ok: true, how: 'created' }; }
     if (PA && (had0 || hasCareer(save)) && wsig(save, n0) !== s0) { if (!(await keepStable('changed during sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; chk(); }   // pull-adopt r4: progress made while the guest question and the init call were out is kept first (keepStable returns only on a stable copy; nothing awaits between it and the adopt below)
     if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
-    adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed[F.born].from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
+    adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed.born4.from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; if ((NET.pullLate || why === 'busy') && why !== 'keep' && why !== 'switch') return;   /* 'busy' (an adoption held for a match or an away screen) never throws the player to the login */   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season ' + N + ' save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if ((NET.pullLate || why === 'busy') && why !== 'keep' && why !== 'switch') return;   /* 'busy' (an adoption held for a match or an away screen) never throws the player to the login */   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season 4 save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -458,9 +431,9 @@
       const wasLate = !!NET.pullLate;   // captured first: agOnline clears it, and the screen guard below needs the late state
       st.ready = true; st.why = null; if (wasLate && typeof agOnline === 'function') { try { agOnline(); } catch (e) {} }   // a late read that this retry finished: clear the offline note now (the guard's own wait exits when a newer sign-in bumps the generation)
       save.cloudUser = { id: user.id, name: (typeof netUserName === 'function' ? netUserName() : null) }; writeLocal();
-      if (!(wasLate && NET.playerOn && NET.playerOn())) showTitle(); notice(); setTimeout(() => { if (gen === st.gen && st.ready) lastSeason(user.id, gen); }, 4000);   // a late read does not move a player who is already in the hub or a match
+      if (!(wasLate && NET.playerOn && NET.playerOn())) showTitle(); notice();   // a late read does not move a player who is already in the hub or a match
       /* fast guest start: a career played as a guest stays in its own slot when the account already has one. The player is told once, so it never looks lost */
-      try { let g = null; try { g = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); } catch (e) {} const gk = P + 'guestnote:' + user.id;
+      try { let g = null; try { g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); } catch (e) {} const gk = 'tops_s4_guestnote:' + user.id;
         if (hasCareer(g) && st.seededGuest !== user.id && !lsGet(gk)) { window.__s4NotePending = 1;   /* one overlay at a time: the 'New look' card (rb/s3.js) waits while this is pending or up, and this waits while that card is up */
           let tries = 0; const go = () => { if (document.getElementById('s3V3New') && ++tries < 150) return setTimeout(go, 400); lsSet(gk, '1'); window.__s4NotePending = 0; try { showMsg({ from: 'Your guest career is safe', lines: ['Your account career is now active.', 'Your guest career is still saved on this device.', 'Sign out to return to it.'], replies: [['Continue', 'ok']] }, () => {}); } catch (e) { say('Your guest career is safe', 'Sign out to return to it.'); } ev('s4_guest_kept_note', {}); }; setTimeout(go, 900); } } catch (e) {}
     });
@@ -486,7 +459,7 @@
     // [save-v3] a new career while the server is behind replaces this one: it is stored first, and if it can't be, nothing happens
     if (was && uid) { if (backupBehind(uid, clone(save)) === 'failed') { say('Cloud save on hold', 'This phone couldn’t store a backup of your career, so it wasn’t replaced. Free some space and try again.'); ev('s4_behind_reset_blocked', { where: 'newCareer' }); return; } }
     const r = _nc.apply(this, arguments);
-    try { save[F.reset] = num(save.base); writeLocal(); } catch (e) {}   // the game's own newCareer stored the save before this stamp existed: store it again, or a reload loses the reset
+    try { save.reset4 = num(save.base); writeLocal(); } catch (e) {}   // the game's own newCareer stored the save before this stamp existed: store it again, or a reload loses the reset
     // while behind the base is NOT rebased from the old read (the server may have moved since): a fresh read decides, the new career waits, writes stay blocked
     if (was && uid === st.uid) setTimeout(() => { try { pull(); } catch (e) {} }, 0);
     return r; }; }
@@ -503,15 +476,15 @@
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await agRead(NET.sb.from(T.table).select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         const snap = clone(save), mark = st.edits, b1 = backupBehind(uid, snap), b2 = row && row.data ? backupBehind(uid, clone(row.data)) : 'dup';
         if (b1 === 'failed' || b2 === 'failed') { ev('s4_keep_local', { ok: false, why: 'backup', b1, b2 }); say('Nothing was replaced', 'This phone couldn’t store a backup first. Free some space and try again.'); return { ok: false, why: 'backup' }; }
         if (!row) { ev('s4_keep_local', { ok: false, why: 'missing' }); say('Cloud save still missing', 'Your career is kept and backed up on this phone. The cloud copy needs a restore.'); return { ok: false, why: 'missing' }; }
         const rsv = svOf(row.sv); if (rsv == null) { ev('s4_keep_local', { ok: false, why: 'bad version' }); say('Nothing was replaced', 'The cloud save reads oddly. Try again later.'); return { ok: false, why: 'bad version' }; }
-        const put = Object.assign({}, snap, { base: rsv, owner: uid }); if (snap[F.reset] != null) put[F.reset] = rsv; else delete put[F.reset];
-        const { data, error } = await agRead(NET.sb.rpc(T.rpc, { p_data: put })); if (error) throw error; chk(); const r = data || {};
+        const put = Object.assign({}, snap, { base: rsv, owner: uid }); if (snap.reset4 != null) put.reset4 = rsv; else delete put.reset4;
+        const { data, error } = await agRead(NET.sb.rpc('tops_save4_put', { p_data: put })); if (error) throw error; chk(); const r = data || {};
         if (r.ok && svOf(r.sv) != null) {
-          setConf(put, r.sv); if (save[F.reset] != null && snap[F.reset] != null) delete save[F.reset];
+          setConf(put, r.sv); if (save.reset4 != null && snap.reset4 != null) delete save.reset4;
           save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now();
           leaveBehind('keep local'); ev('s4_keep_local', { ok: true, sv: num(r.sv) }); say('Career kept', 'This phone’s career is now your cloud save.'); if (save.unsent) pushLater(); return { ok: true, sv: num(r.sv) }; }
         if (r.err === 'stale') { enterBehind('unverified', svOf(r.sv), gen, 'keep'); say('Cloud save changed again', 'Nothing was replaced. Tap again to retry.'); return { ok: false, why: 'stale' }; }
@@ -530,7 +503,7 @@
       const gen = st.gen, uid = uid0, chk = () => { if (gen !== st.gen || uid !== st.uid || !NET.user || NET.user.id !== uid) throw STALE; };
       try {
         if (st.inflight) { try { await st.inflight; } catch (e) {} chk(); }
-        let row; { const r = await agRead(NET.sb.from(T.table).select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
+        let row; { const r = await agRead(NET.sb.from('tops_saves_s4').select('data,sv').eq('user_id', uid).maybeSingle()); if (r.error) throw r.error; row = r.data; } chk();
         if (!row || !row.data || svOf(row.sv) == null) { ev('s4_use_cloud', { ok: false, why: 'no usable row' }); say('Nothing was replaced', 'There is no readable cloud copy to use.'); return { ok: false, why: 'no row' }; }
         const snap = clone(save), c0 = sig(JSON.parse(JSON.stringify(snap))), b1 = backupBehind(uid, snap), b2 = backupBehind(uid, clone(row.data));
         const held = lsKeys(bkPre(uid)).some(k => { try { return sig(JSON.parse(lsGet(k))) === c0; } catch (e) { return false; } });   // read back: a backup that is not in storage is no backup
@@ -543,11 +516,11 @@
   }
 
   // ---------- this device at load: repair a stampless career, start a local one only in an empty slot [r1-4] ----------
-  if (!save[F.born]) {
+  if (!save.born4) {
     if (hasCareer(save)) { repair(save); writeLocal(); }
     else if (L.who() === 'guest') {
-      let d = null; try { d = JSON.parse(lsGet(L.slotOf('guest', N - 1)) || 'null'); } catch (e) {}
-      const s = seedFrom(d ? { name: d.name, look: d.look, vlook: d.vlook, lb: d.lb } : { name: save.name, look: save.look }, 'local', d ? localSummary(d) : null);
+      let d3 = null; try { d3 = JSON.parse(lsGet('doubleout_s3') || 'null'); } catch (e) {}
+      const s = seedFrom(d3 ? { name: d3.name, look: d3.look, lb: d3.lb } : { name: save.name, look: save.look }, 'local', d3 ? localSummary(d3) : null);
       save = Object.assign(s, { authSeen: save.authSeen, cloudUser: null }); writeLocal();
     }
   }
@@ -556,7 +529,7 @@
     /* SIGNED_OUT from the sign-in library (token revoked, refresh failed, another tab): back to the guest slot, the account career first written to its own slot (switchSlot). 'wait' while the player is in a match or another away screen (the caller retries at the title or login); 'failed' shows the storage message and changes nothing. Called by game4.js's SIGNED_OUT listener after invalidate(); ?authguard=0 never calls it. */
     guestSwitch: () => { try { if (L.who() === 'guest') return 'noop'; if (NET.playerOn && NET.playerOn()) return 'wait'; const was = save.unsent; if (hasCareer(save)) save.unsent = true; /* the account career is left in its own slot as unsent: the next sign-in keeps it (resume or back up) and never adopts an older cloud copy over it */ if (!switchSlot('guest')) { save.unsent = was; st.why = 'signout'; showFail('switch'); ev('s4_signedout_switch_blocked', {}); return 'failed'; } st.behind = null; st.uid = null; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); NET.signedOut = 0; notice(); ev('s4_signedout_guest', {}); return 'done'; } catch (e) { return 'failed'; } },
     invalidate: () => { ++st.gen; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
-    pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _lastSeason: () => lastSeason(st.uid, st.gen), _keepOnce: (snap, why, sv) => keepOnce(snap, why, sv), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
-    conflicts: () => lsKeys(P + 'conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
-    guestCareer: () => { try { const g = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
+    pushNow, pull, keepLocal, useCloud, _svOf: svOf, _enterBehind: (kind, server) => enterBehind(kind, server, st.gen, 'test'), notice: () => { notice(); return !!(pill && !pill.hidden); }, _bk: snap => backupBehind(st.uid, snap), _keepOnce: (snap, why, sv) => keepOnce(snap, why, sv), _hash: o => hashOf(sig(o)), _localSummary: localSummary, _same: (x, y) => sig(x) === sig(y),
+    conflicts: () => lsKeys('tops_s4_conflict:' + st.uid + ':'), behindBackups: () => lsKeys(bkPre(st.uid)),
+    guestCareer: () => { try { const g = JSON.parse(lsGet('doubleout_s4:guest') || 'null'); return hasCareer(g) ? g : null; } catch (e) { return null; } } };
 })();
