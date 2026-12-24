@@ -33,7 +33,7 @@ def sheet(done, name, w=300, cols=6):
     im.save(os.path.join(OUT, name), quality=86)
 
 def one(cid, fn, conf):
-    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); P.CARD.update(id=cid, set=SETS.get(cid, '') if not A.get('cast') else 'regulars'); fn(); RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
+    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); P.CARD.update(id=cid, set=SETS.get(cid, '') if not A.get('cast') else 'regulars'); fn(); A.get('box') and RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
 
 if __name__ == '__main__':
     done = []; os.makedirs(os.path.join(OUT, 'cards/t'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/d'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/r'), exist_ok=True); err = []
@@ -50,9 +50,10 @@ if __name__ == '__main__':
         try: p, z = one(cid, fn, conf.get(cid, {}))
         except Exception: traceback.print_exc(); err.append(cid + ': ' + traceback.format_exc().strip().split('\n')[-1]); continue
         done.append((cid, p))
-        if cid.startswith('wear_') and W >= 600: h = p.height; K.webp(p.crop((0, (h - W) // 2, W, (h - W) // 2 + W)).resize((360, 360), Image.LANCZOS), os.path.join(OUT, 'cards/r', cid + '.webp'), 22, 84); continue
+        if cid.startswith('wear_') and W >= 300: h = p.height; K.webp(p.crop((0, (h - W) // 2, W, (h - W) // 2 + W)).resize((min(W, 360),) * 2, Image.LANCZOS), os.path.join(OUT, 'cards/r', cid + '.webp'), 22, 84); continue
         if not A.get('cast') and W >= 600:
             K.webp(p, os.path.join(OUT, 'cards', cid + '.webp'), 90, 90); K.webp(p.resize((300, 420), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 18, 84)
             q = np.asarray(Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX)); Image.fromarray(np.dstack([np.full_like(q, 255)] * 3 + [q]), 'RGBA').save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=50, method=6, alpha_quality=70)
+        elif not A.get('cast') and W >= 300: K.webp(p.resize((300, 420), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 18, 86)
         if A.get('sheet', '1') == '1': sheet(done, 'sheet_%s.jpg' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of')), min(W, 300))
     open(os.path.join(OUT, 'errors_%s.txt' % (A.get('tag') or A.get('shard', 'a').replace('/', 'of'))), 'w').write('\n'.join(err)); print('DONE', len(done), 'errors', err, flush=True)
