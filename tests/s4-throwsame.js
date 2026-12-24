@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // Throwsame (tc/s4throwsame.js), DEFAULT ON, kill switch ?throwsame=0. node tests/s4-throwsame.js [dir]   (VP=390x844 default)
 //  The player's Tripo figure (hayden, tdavid, tlee) in the match pane takes the cast path of poseDarts, the one Kayden Milne (tgaz) runs, instead of the hand-tuned Tripo path + v6.80 overrides.
 //  ON, per model, drawn at set times from the release (TOPS_DEBUGHOOKS TOPS_TA_T): TOPS_TS.same is true for the pane figure and false for the opponent; the dart is in the hand before the release and gone after;
@@ -23,7 +24,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     if (pre) await p.addInitScript(pre);
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube|cdnjs/, r => { if (/supabase\.co/.test(r.request().url())) supa++; r.abort(); });
-    await p.goto(base + qs, { timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 }); await p.waitForTimeout(1200);
+    await p.goto(base + qs + '&look=0', { timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 }); await p.waitForTimeout(1200);
     // the name picks the player's model, and the model file is read at page start: save the name, reload, wait for the file, then start the match
     await p.evaluate(nm => { save.authSeen = true; save.lessonDone = true; save.name = nm; if (window.__vme) save.vlook = { me: window.__vme }; persist(); }, name);
     await p.reload({ timeout: 400000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, { timeout: 400000 });
