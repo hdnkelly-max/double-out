@@ -39,7 +39,7 @@ def measure(key, f, LM, VW):
     for n, ids in dict(mouth=[13, 14], chin=[152], nose=[1], eyeL=[386, 374], eyeR=[159, 145], brow=[9]).items():
         X, Y = x[ids].mean(), y[ids].mean(); q = np.hypot(front[:, 0] - X, front[:, 1] - Y); q = np.argsort(q)[:8]; F[n] = r(np.array([X, Y, np.percentile(front[q, 2], 80)]) - HB)
     if F['eyeL'][0] < F['eyeR'][0]: F['eyeL'], F['eyeR'] = F['eyeR'], F['eyeL']
-    o['face'] = F
+    o['face'] = F; o['hy'] = round(float(B['Hips'][0][1]), 5)
     # torso cross sections: 9 levels from the crotch line to the neck base: front, back, half width about the spine line
     tw = wt('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'LeftShoulder', 'RightShoulder', 'LeftUpLeg', 'RightUpLeg') > .55; y0 = B['LeftUpLeg'][0][1]; y1 = B['Neck'][0][1]; T = []; sx = B['Hips'][0][0]
     for i in range(9):

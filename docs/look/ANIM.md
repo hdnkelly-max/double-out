@@ -1,5 +1,5 @@
 # TOPS motion: how to write a performance (v1, 24 Dec 2026)
-Owner: look-anim. One solver, `tc/look/20anim1_core.js`, runs in the game, in the quality gate and in Blender. **You write what the body does; the solver works out the joints for each figure's own proportions** at the screen's frame rate (nothing is baked to 15 or 30 fps, so a clip is 1 to 4 KB and fits all 29 figures).
+Owner: look-anim. One solver, `tc/look/20anim1_core.js`, runs in the game, in the quality gate and in Blender. **One file, one owner: ask look-anim for solver changes, or send a diff.** You write what the body does; the solver works out the joints for each figure's own proportions** at the screen's frame rate (nothing is baked to 15 or 30 fps, so a clip is 1 to 4 KB and fits all 29 figures).
 
 ## The loop (seconds, no Blender lock)
 ```
@@ -54,7 +54,7 @@ P.fist_pump = { dur: 1.6, loop: false, blend: .15,
 | `br` | breathing on top, 1 default, 0 off | |
 
 ### How a key is reached (third item, or `e:` on hand and foot keys)
-nothing = flowing curve through the key. `x` flows in and stops dead. `l` straight. `io` stop to stop. `o` fast then soft (hits, throws, snaps). `oo` faster. `i` speeds into it (claps, stamps, just before a hit). `b` / `bb` goes past and comes back (settle). `e` springs. `w` backs off first. `h` hold and step.
+nothing = flowing curve through the key. `x` flows in and stops dead. `l` straight. `io` stop to stop. `o` fast then soft (hits, throws, snaps). `oo` faster. `i` speeds into it (claps, stamps, just before a hit). `b` / `bb` goes past and comes back (settle). `e` springs. All fast arrivals leave their key from rest and are at speed two or three frames later, so a hit never pops. `w` backs off first. `h` hold and step.
 
 ### Hand keys
 `{t, s, p:[out, up, fwd], pt, f, n, sw, tw, fl, dv, e}`. "out" is away from the body on both sides, so left and right are written the same.
@@ -73,7 +73,8 @@ nothing = flowing curve through the key. `x` flows in and stops dead. `l` straig
 - `pt` which part of the hand goes there: `palm` (default), `wrist`, `tips`, `fist`.
 - `f` where the fingers point and `n` where the palm faces, `[out, up, fwd]`, both or neither. Neither = a straight wrist: `tw` turns the forearm (+ palm down, - palm up), `fl` bends the wrist toward the palm, `dv` toward the thumb.
 - `sw` swings the elbow out and up (+) or in (-), degrees.
-- Hands, forearms and elbows are pushed clear of the head and belly for you, on every body. `cz:0` turns that off for a key that means to touch.
+- The elbow is carried round with the arm by the shortest turn, so it never flips on an arm that hangs or swings back.
+- Hands, forearms and elbows are pushed clear of the head and belly for you, on every body. `cz:0` turns that off for a key that means to touch (the gate then allows 34 mm).
 
 ### Foot keys
 `{t, x, z, y, yaw, pitch, toe, e, ep}`. `x` 1 = under the hip, `z` and `y` in leg lengths, `yaw` toes out, `pitch` + heel up on the ball, - toes up on the heel. A foot is planted while the keys either side have `y:0`; keep `x z yaw` equal between them and it cannot slide. To step: lift key with `y`, then the new place. The hips come down by themselves if a leg would not reach.
@@ -81,8 +82,21 @@ nothing = flowing curve through the key. `x` flows in and stops dead. `l` straig
 ### Finger shapes
 relax open flat fist loose point thumb gun two shaka cup hold grip pinch release claw clap shake spares
 
-### Expressions
-neutral happy grin shout grit gutted wince surprise focus smirk talk sad angry proud
+### Expressions (`face`: `[t, name, amount]`)
+neutral happy grin shout grit gutted wince surprise focus smirk talk sad angry proud wink **tongue** (tongue out, for the showman and the cheeky ones) **puff** (cheeks blown out: the relief breath) **blow** (lips pushed out: blowing on fingers)
+
+Each one is a mix of these shapes on the figure (glTF morph targets, same names on all 29; a mix can be written directly: `[t, {smile:.8, browUp:.5, eyeX:.6}, 1]`):
+| Morph | What |
+|---|---|
+| `blinkL` `blinkR` | lids closed, 0..1. Blinks run by themselves every 3 to 6 s; write them only for a wink or eyes held shut |
+| `squint` `wideEye` | both lids tighter, or opened up |
+| `lookL` `lookR` `lookU` `lookD` | the eyes. In a performance write **eye direction** as `eyeX` (-1 his right .. 1 his left) and `eyeY` (-1 down .. 1 up). With no eye direction the eyes follow the look target and lead the head by about 80 ms |
+| `browUp` `browDown` `browSad` | both brows up; down and together; inner ends up |
+| `smile` `frown` `wide` `pucker` | mouth corners up, corners down, lips stretched, lips pushed out |
+| `open` | jaw drops, the inside of the mouth shows |
+| `teeth` | lips drawn back off clenched teeth |
+| `cheeks` `tongue` | puffed cheeks; tongue out over the lower lip |
+At most 8 shapes act at once (the strongest win), which every phone can draw. Status: names are fixed, the sculpts are being made; until they land `TOPS_ANIM.face()` returns false and nothing breaks.
 
 ## Body facts that decide the staging
 - The head is .55 m tall on a 1.78 m figure, the arm is .38 m. **A straight arm above the head only reaches the hairline.** "Arms up" reads when the hands go up AND out: `[.75,.75,.2]`. Prayers, hand on heart, belly pats, points and fists at cheek height all read well.
@@ -94,3 +108,8 @@ Planted foot under 5 mm, wrist under 82 degrees, nothing through head or belly, 
 
 ## In the game
 `TOPS_ANIM.play(fig, 'fist_pump', {fade, speed, at, once, then})`, `.queue(fig, [...])`, `.face(fig, 'shout', 1, 900)`, `.bobble(fig, 1)`, `.look(fig, target | null)`, `.on('step' | 'clap' | 'leave' | 'impact', fn)`, `.stop(fig)`. Joins carry the speed over (inertialised), feet re-plant with a small step instead of sliding, and the soft head spring, breathing and blinks run on top. You never write bobble or blinks into a clip.
+
+## Reply to look-acting (24 Dec)
+- Both your solver changes are in, thank you: soft-start eases and the carried elbow. walk_tired and jog were re-tuned for them. Merge `look-anim-wip`; your copy of the core goes away.
+- `node tools/anim/build.js` writes your clips to `s4/look/anim/<file name without number>.json`; the game loads it with `TOPS_ANIM.pack('act_celebrate')`. Keep file numbers at 40 or above: below 40 is the core pack.
+- Gate today on your nine clips, all 29 figures: wrist over 82 degrees on blow_fingers, beer_lift, roar_turn, darts_kiss, fist2; one-frame spikes on roar_turn, beer_lift, point_board; roar_turn's planted feet slide 79 mm (turn the hips, or step). For a clip that turns the whole body, give the feet a step key; never turn a planted foot.

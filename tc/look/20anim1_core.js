@@ -136,7 +136,7 @@
       o.lat = lat; return o; });
     g.arm = g.S[0].arm; g.sh = dist('LeftArm', 'RightArm') / 2; g.shy = (P('LeftArm')[1] + P('RightArm')[1]) / 2; g.shz = (P('LeftArm')[2] + P('RightArm')[2]) / 2; g.shx = (P('LeftArm')[0] + P('RightArm')[0]) / 2;
     const hs = M.headS || 1; g.hc = new F(M.head.c.map(x => x * hs)); g.hr = new F(M.head.r.map(x => x * hs)); g.hmap = new F(M.head.map.map(x => x * hs)); g.face = FP.map(n => new F(M.face[n].map(x => x * hs)));
-    g.tor = M.torso; g.hipP = opt.hipParentQ || new F([0, 0, 0, 1]); g.c = new F(NC); g.st = state(); g.iz = null; g.rec = { p: new F(6), q: new F(8), s: new F(2) }; return g;
+    g.tor = M.torso; g.hipP = opt.hipParentQ || new F([0, 0, 0, 1]); g.c = new F(NC); g.st = state(); g.iz = null; g.cz = new F([1, 1]); g.rec = { p: new F(6), q: new F(8), s: new F(2), b: new F(6), c: new F(8), s0: new F(2) }; return g;
   }
   const AZ = 24, EL = 9;
   // the head's surface distance from its centre in a direction (measured, hair included)
@@ -225,7 +225,7 @@
     if (tr) { kw(tr, t); const id = _id, w = _w4; id[0] = KW.i0; id[1] = KW.i1; id[2] = KW.i2; id[3] = KW.i3; w[0] = KW.w0; w[1] = KW.w1; w[2] = KW.w2; w[3] = KW.w3; WR[0] = WR[1] = WR[2] = 0; OF[0] = OF[1] = OF[2] = 0; wa = 0; cz = 0; let have = 0; // position in key space, then the hand frame, then the wrist
       const pw = _w5; pw[0] = pw[1] = pw[2] = pw[3] = 0;
       for (let j = 0; j < 4; j++) { if (Math.abs(w[j]) < 1e-9) continue; const k = tr.K[id[j]]; keyPose(g, st, S, i, k, other); for (let q = 0; q < 3; q++) WR[q] += _hp[q] * w[j]; sw += k.sw * w[j]; cz += k.cz * w[j]; tw += k.tw * w[j]; fl += k.fl * w[j]; dv += k.dv * w[j]; pw[k.pt] += w[j]; const ww = cl(w[j], 0, 1); if (!k.auto) { if (!have) { for (let q = 0; q < 4; q++) HQ[q] = _hq[q]; have = ww; } else { have += ww; qnl(HQ, 0, HQ, 0, _hq, 0, ww / have); } } else wa += ww; }
-      cz = cl(cz, 0, 1); wa = have ? cl(wa / (wa + have), 0, 1) : 1; } else { for (let q = 0; q < 3; q++) WR[q] = over[q]; }
+      cz = cl(cz, 0, 1); g.cz[i] = cz; wa = have ? cl(wa / (wa + have), 0, 1) : 1; } else { for (let q = 0; q < 3; q++) WR[q] = over[q]; }
     // collar bone: comes up and round as the hand goes up or across
     qv(SHJ, 0, g.dq, C, SHO(g, S), 0); for (let q = 0; q < 3; q++) SHJ[q] += g.wp[9 + q];
     const up = cl((WR[1] - SHJ[1]) / S.arm, -1, 1.2), sU = (up > -.2 ? (up + .2) * 17 : 0) + c[i ? CI.ru : CI.su], sF = c[i ? CI.rf : CI.sf]; qa(_r, 0, 0, 0, 1, m * sU * D); qa(_t, 0, 0, 1, 0, -m * sF * D); qm(_r, 0, _t, 0, _r, 0); qm(_s, 0, g.dq, C, _r, 0); place(g, S.C); setD(g, S.C, _s, 0); place(g, S.Ar); for (let q = 0; q < 3; q++) SHJ[q] = g.wp[S.Ar * 3 + q];
@@ -235,6 +235,7 @@
       // wrist from the hand point (the hand frame may come from the arm itself, hence the passes)
       if (it === 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; if (tr) { if (it === 0 && wa > .5) { OF[0] = OF[1] = OF[2] = 0; for (let q = 0; q < 3; q++) _a[q] = WR[q] - SHJ[q]; nrm(_a, 0); const r = (pts[0] * S.palm * .78 + pts[2] * S.hlen * .96 + pts[3] * S.palm * .95); for (let q = 0; q < 3; q++) OF[q] = _a[q] * r; } else { OF[0] = OF[1] = OF[2] = 0; for (let j = 0; j < 4; j++) if (pts[j]) { ptOff(S, j, AQ, _b); for (let q = 0; q < 3; q++) OF[q] += _b[q] * pts[j]; } } } else OF[0] = OF[1] = OF[2] = 0;
       for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = WR[q] - OF[q];
+      if (it === 3) { const R = g.rec, o = i * 3; for (let q = 0; q < 3; q++) _b[q] = g.wp[S.H * 3 + q] - g.wp[9 + q]; qvi(R.b, o, g.dq, C, _b, 0); qmc(R.c, i * 4, g.dq, C, AQ, 0); R.s0[i] = sw; } // before any join or push: what this clip asks for
       if (it === 3 && g.iz) { const I = g.iz, o = i * 3; _b[0] = I.p[o]; _b[1] = I.p[o + 1]; _b[2] = I.p[o + 2]; qv(_b, 0, g.dq, C, _b, 0); for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] += _b[q]; const an = Math.sqrt(I.r[o] * I.r[o] + I.r[o + 1] * I.r[o + 1] + I.r[o + 2] * I.r[o + 2]); if (an > 1e-5) { _b[0] = I.r[o] / an; _b[1] = I.r[o + 1] / an; _b[2] = I.r[o + 2] / an; qv(_b, 0, g.dq, C, _b, 0); qa(_t, 0, _b[0], _b[1], _b[2], an); qm(AQ, 0, _t, 0, AQ, 0); qn(AQ, 0); } sw += I.s[i]; }
       if (cz > .01) clearHand(g, S, AQ, cz, st, i);
       let s2 = sw; const pe = _w6; for (let tries = 0; tries < 3; tries++) { for (let q = 0; q < 3; q++) { _b[q] = g.wp[S.H * 3 + q] - SHJ[q]; POL[q] = NAT[q]; } nrm(_b, 0); elbowDir(_b, m, cy); qa(_t, 0, _b[0], _b[1], _b[2], -m * s2 * D); const dp = dot(POL, 0, _b, 0); for (let q = 0; q < 3; q++) POL[q] -= _b[q] * dp; nrm(POL, 0); qv(POL, 0, _t, 0, POL, 0); for (let q = 0; q < 3; q++) pe[q] = g.wp[S.H * 3 + q]; ik(EL_, SHJ, 0, g.wp, S.H * 3, S.a1, S.a2, POL); if (tries === 2 || cz < .01) break; const pen = clearElbow(g, S, EL_, g.wp, S.H * 3); if (pen < .004) break; s2 += cl(pen * 260, 0, 34) * cz; for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = pe[q]; }
