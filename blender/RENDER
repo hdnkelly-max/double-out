@@ -1,3 +1,3 @@
 cards.py ids=tour,s4_big_stage,s4_boys_trip w=300 samples=16 tag=d
 cards.py ids=s4_big_night_out,s4_home_sweet_home w=300 samples=16 tag=e
-cards.py ids=s4_tui_downs,s4_after_dark w=300 samples=16 tag=f
+cards.py ids=s4_tui_downs,s4_after_dark,back w=300 samples=16 tag=f back=1
