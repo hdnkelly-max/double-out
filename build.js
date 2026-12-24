@@ -199,6 +199,10 @@ const s4dbf=fs.existsSync('tc/s4debrief.js')?`<style>${fs.readFileSync('tc/s4deb
    neighbour's definition rather than at the end of the definitions. Never put two modules on one line: git merges two branches that add
    different modules cleanly only then. Entries are joined with '' (same as +), so every entry must be a string. tests/build-order.js checks this. */
 const s4smp=fs.existsSync('tc/s4smallphone.css')?`<script>try{if(new URLSearchParams(location.search).get('smallphone')!=='0')document.documentElement.classList.add('sp')}catch(e){document.documentElement.classList.add('sp')}</script>\n<style>${fs.readFileSync('tc/s4smallphone.css','utf8')}</style>\n`:'';   /* SMALLPHONE (backlog 61/62): small-phone layout + iPhone safe-area rules, all gated by html.sp. DEFAULT ON, ?smallphone=0 off. CSS only; last so it wins ties */
+/* S5 LOOK (24 Dec, Hayden: fix the look of everything): tc/look/00flag.js sets window.TOPS_LOOK (default ON, ?look=0 off for that page load), then every tc/look/*.css and tc/look/*.js
+   in name order, last, so they sit on top of everything before them. A look branch adds files here and never edits this list. */
+const lookF=x=>fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>f.endsWith(x)).sort():[];
+const s5look=lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
 const page0Mods=[
   upd,
   head,
@@ -313,7 +317,8 @@ const page0Mods=[
   s4fb,
   s4dbf,
   s4off,
-  s4smp
+  s4smp,
+  s5look
 ];
 const page0=page0Mods.join('');
 // ENG-FLASH real progress (Experience, Overseer 17:58) + Q&D 18:23: every shipped file is parsed top to bottom, so how far the parser has got IS the
