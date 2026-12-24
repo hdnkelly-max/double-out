@@ -1,4 +1,4 @@
-venues_c.py palace walk+oche+pane full 48 0.35 lite
-venues_c.py palace title+wide+card full 48 0.4 lite
-venues_c.py tc walk+oche+pane+card full 48 0.35 lite
-venues_c.py tt walk+oche+card full 48 0.35 lite
+venues_c.py palace walk+title full,c 64 0.4
+venues_c.py palace oche+pane full,c 64 0.4 hero
+venues_c.py tc walk+oche+pane full 64 0.4
+venues_c.py tt walk full,c 64 0.4 lite

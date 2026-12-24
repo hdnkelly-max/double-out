@@ -55,3 +55,41 @@ def walkway(m, W, H, Hm, a, od, name, gain):
 def cam(m, W, H):
     vf = 2 * math.degrees(math.atan(m['sensor'] / 2 / m['lens'])); M = np.array(m['cam']); n, f = .1, 200.; t = n * math.tan(math.radians(vf) / 2); r = t * W / H; P = [[n / r, 0, 0, 0], [0, n / t, 2 * m['shift'], 0], [0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)], [0, 0, -1, 0]]
     return dict(vfov=round(vf, 2), aspect=round(W / H, 4), height=round(float(M[2, 3]), 3), pitch=0, horizon=round(.5 + m['shift'], 4), focus=round(m['focus'], 2), fstop=round(m['fstop'], 2), projection=[[float('%.6g' % c) for c in q] for q in P], note='camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200')
+
+# figure lights, the same numbers the preview figure is lit with (pane-camera space, from the figure to the light)
+FIGS = dict(
+    palace=dict(key=dict(dir=(-.55, .62, .56), color=(1, .94, .86), intensity=3.0), rim=dict(dir=(.72, .42, -.55), color=(1, .30, .16), intensity=2.6), rim2=dict(dir=(-.70, .50, -.51), color=(.86, .92, 1), intensity=1.8), fill=dict(dir=(.5, .05, .86), color=(1, .72, .60), intensity=.5)),
+    tt=dict(key=dict(dir=(-.55, .62, .56), color=(1, .95, .86), intensity=3.0), rim=dict(dir=(.72, .42, -.55), color=(1, .66, .16), intensity=2.6), rim2=dict(dir=(-.70, .50, -.51), color=(.16, 1, .42), intensity=1.6), fill=dict(dir=(.5, .05, .86), color=(1, .86, .58), intensity=.5)),
+    tc=dict(key=dict(dir=(.10, .92, .38), color=(.93, .97, 1), intensity=2.4), rim=dict(dir=(.62, .58, -.53), color=(.90, .96, 1), intensity=1.6), rim2=dict(dir=(-.66, .52, -.54), color=(.90, .96, 1), intensity=1.4), fill=dict(dir=(-.35, .10, .93), color=(.92, .96, 1), intensity=1.1)))
+
+def env(key, rd, od):
+    """Equirect room light: scene-linear, all groups, no figure lights. Stored with the shared curve; envGain says how much to scale it."""
+    G, m, z = groups(rd, f'{key}_env', dict(LOOK[key], vig=0, bl=.02)); H, W = z['dep'].shape; x = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); webp(T_(x), f'{od}/{key}_env.webp', 40); y = (np.arange(H) + .5) / H * math.pi; w = np.sin(y)[:, None, None]; return (x * w).sum((0, 1)) / (w.sum() * W), T_(x)
+
+def white(key, rd):
+    G, m, z = groups(rd, f'{key}_white', dict(LOOK[key], vig=0)); x = G['base'] + sum(fit(G[g], *z['dep'].shape[::-1]) for g in 'ab' if g in G); d, zz = z['dep'], z['z']; z0 = m['cam'][2][3]; s = (np.abs(d - m['focus']) < .55) & (zz > z0 - .55) & (zz < z0 - .25); return round(float(T_(x)[s].mean()), 4)
+
+def pack_key(key, rd, od, tex=None, walk_views=('walk', 'title')):
+    os.makedirs(od, exist_ok=True); views = {}; shots = {}
+    for v in ('walk', 'title', 'oche', 'pane'):
+        if find(rd, f'{key}_{v}_base'): views[v], shots[v] = pack_view(key, v, rd, od, PANE.get(key) if v == 'pane' else None, tex)
+    for v, c in (('card', 160), ('wide', 300)):
+        if find(rd, f'{key}_{v}_base'): _, shots[v] = pack_view(key, v, rd, od, None, tex, flat=c)
+    if find(rd, f'{key}_heads_f'): heads(key, rd, od)
+    mean, e = env(key, rd, od) if find(rd, f'{key}_env_base') else (np.zeros(3), None); F = FIGS[key]
+    J = dict(key=key, season=5, curve=dict(type='exp', p=CURVE), groups=dict(rest='base', a=dict(name='beams' if key != 'tc' else 'board lamps', idle=.08 if key != 'tc' else .02, rate=.30), b=dict(name='crowd phones, LED wall, pyro' if key != 'tc' else 'screens', idle=.10 if key != 'tc' else .02, rate=1.4)),
+             envGain=1., env=dict(file=f'{key}_env.webp', encoding='curve', mean_linear=[round(float(a), 4) for a in mean]), **{k: dict(dir=[round(a, 4) for a in np.array(l['dir']) / np.linalg.norm(l['dir'])], color=list(l['color']), intensity=l['intensity']) for k, l in F.items()},
+             shadow=dict(color=[.012, .010, .012] if key != 'tc' else [.05, .07, .09], opacity=.62 if key != 'tc' else .42), exposure=1., haze=dict(color=dict(palace=[.050, .034, .030], tt=[.034, .044, .026], tc=[.20, .23, .26])[key], amount=dict(palace=.10, tt=.10, tc=.05)[key]), white=white(key, rd) if find(rd, f'{key}_white_base') else None, camera={v: j['camera'] for v, j in views.items() if 'camera' in j}, walkway={v: j['walkway'] for v, j in views.items() if 'walkway' in j}, sum_error={v: j['sum_error'] for v, j in views.items() if 'sum_error' in j})
+    json.dump(J, open(f'{od}/{key}.json', 'w'), indent=1); return shots
+PANE = dict(palace=dict(gk=2.2, bk=.7, hz=.004, bl=.06, dark=(.5, .42, .26, .34, .30)), tt=dict(gk=2.2, bk=.7, hz=.004, bl=.06, dark=(.5, .42, .26, .34, .30)), tc=dict(dark=(.5, .42, .26, .34, .16)))
+
+def heads(key, rd, od):
+    """Foreground card with alpha (straight), blurred like something 40 cm from the lens."""
+    m, z = load(find(rd, f'{key}_heads_f'), f'{key}_heads_f'); H, W = z['dep'].shape; a = z['a'][..., None]; im = np.concatenate([z['rgb'][..., :3] * 2 ** LOOK[key]['ev'], a], -1); im = cv2.GaussianBlur(im, (0, 0), W / 110); al = im[..., 3:]; c = T_(im[..., :3] / np.maximum(al, 1e-3)); v = np.concatenate([c, al], -1); p = Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((W // 2, H // 2), Image.LANCZOS)
+    for q in (80, 60, 40): p.save(f'{od}/{key}_walk_f.webp', quality=q, method=6); 
+    print('heads', os.path.getsize(f'{od}/{key}_walk_f.webp') // 1000, 'KB')
+
+if __name__ == '__main__':
+    k, rd, od = sys.argv[1:4]; tx = f'{od}/{k}_walkway.webp'; S = pack_key(k, rd, od, np.array(Image.open(tx).convert('RGB')) if os.path.exists(tx) else None); pv = sys.argv[4] if len(sys.argv) > 4 else None
+    for v, im in S.items():
+        if pv: os.makedirs(pv, exist_ok=True); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{pv}/{k}_{v}.jpg', quality=92)

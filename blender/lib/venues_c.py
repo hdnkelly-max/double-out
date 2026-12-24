@@ -221,9 +221,9 @@ def glow(p, col, s, grp='base'): POST['glow'].append([list(p), list(col), s, GW[
 def spot(name, p, tgt, col, watts, deg=30, blend=.6, r=.12, grp='base'):
     d = bpy.data.lights.new(name, 'SPOT'); d['g'] = grp; d.energy = watts; d.color = col[:3]; d.spot_size = math.radians(deg); d.spot_blend = blend; d.shadow_soft_size = r
     o = link(bpy.data.objects.new(name, d)); o.location = p; o.rotation_euler = (V(tgt) - V(p)).to_track_quat('-Z', 'Y').to_euler(); return o
-def area(name, p, tgt, col, watts, sx=1., sy=1., grp='base'):
+def area(name, p, tgt, col, watts, sx=1., sy=1., grp='base', gloss=False):
     d = bpy.data.lights.new(name, 'AREA'); d['g'] = grp; d.energy = watts; d.color = col[:3]; d.shape = 'RECTANGLE'; d.size = sx; d.size_y = sy
-    o = link(bpy.data.objects.new(name, d)); o.location = p; o.rotation_euler = (V(tgt) - V(p)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; return o
+    o = link(bpy.data.objects.new(name, d)); o.location = p; o.rotation_euler = (V(tgt) - V(p)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; o.visible_glossy = gloss; return o
 
 def mover(p, tgt, col=(1, 1, 1), s=1., watts=0, ang=1.7, L=40., lens=30., size=1., hang=True, deg=None):
     """Moving-head fixture at p aimed at tgt: base, yoke, head, lens; registers beam and glint."""
@@ -291,7 +291,8 @@ def dartboard(M, surround=.36, ring=None, ringcol=(1, .93, .82), rings=14., scol
 
 # ---------- graphics for screens and boards ----------
 def font(px): return ImageFont.truetype(BEBAS, int(px))
-def ctext(d, xy, t, px, fill, track=0, anchor='mm'):
+def ctext(d, xy, t, px, fill, track=0, anchor='mm', fit=0):
+    if fit: px = min(px, px * fit / (font(px).getlength(t) + track * len(t)))
     f = font(px)
     if not track: d.text(xy, t, font=f, fill=fill, anchor=anchor); return
     w = sum(f.getlength(c) + track for c in t) - track; x = xy[0] - (w / 2 if anchor[0] == 'm' else 0)
@@ -345,7 +346,7 @@ POSES = {
 PAL = {
  'fans': [(.32, .015, .015), (.015, .025, .11), (.50, .48, .44), (.42, .09, .008), (.018, .018, .02), (.42, .25, .02), (.015, .09, .035), (.08, .08, .085), (.03, .09, .20), (.34, .33, .31), (.18, .015, .035), (.02, .02, .024)],
  'tasman': [(.005, .10, .04), (.60, .34, .015), (.015, .015, .018), (.62, .36, .02), (.02, .02, .02), (.005, .12, .05), (.45, .45, .44), (.02, .02, .022), (.008, .08, .035), (.60, .36, .025)],
- 'pros': [(.02, .02, .025), (.03, .05, .2), (.4, .02, .03), (.02, .02, .022), (.1, .1, .11), (.02, .14, .2), (.02, .02, .02), (.25, .25, .26)],
+ 'pros': [(.02, .02, .025), (.02, .04, .22), (.42, .015, .02), (.02, .02, .022), (.55, .56, .57), (.01, .17, .24), (.50, .16, .01), (.02, .02, .02), (.02, .20, .06), (.24, .02, .22), (.55, .40, .03), (.10, .11, .12)],
 }
 SIGNS = ['180', 'TOPS', 'HI MUM', '170', 'OCHE!', 'D16', '9 DARTS', 'LOVE\nDARTS']
 def sign_mat():
@@ -533,7 +534,7 @@ class Crowd:
             pose_ = RNG.choices(list(w), list(w.values()))[0]
         me, ph = RNG.choice(L[pose_]) if idx is None else L[pose_][idx % len(L[pose_])]; o = bpy.data.objects.new('p', me); s.coll.objects.link(o); k = scale or RNG.uniform(1.62, 1.86)
         o.matrix_world = Matrix.Translation(V(loc)) @ Matrix.Rotation(face, 4, 'Z') @ Matrix.Scale(k, 4); s.n += 1
-        if ph is not None and torch: glint(o.matrix_world @ ph, (1, .97, .9) if RNG.random() < .7 else (.8, .9, 1), RNG.uniform(.5, 1.2) * torch, .01, 'phone')
+        if ph is not None and torch: glint(o.matrix_world @ ph, (1, .95, .86) if RNG.random() < .6 else (.78, .88, 1), RNG.uniform(.6, 1.5) * torch, .01, 'phone'); glint(o.matrix_world @ (ph + V((.012, .012, -.03))), (.75, .86, 1), RNG.uniform(.25, .5) * torch, .016, 'phone')
         return o
 
 # ---------- camera and render ----------

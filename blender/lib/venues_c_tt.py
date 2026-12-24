@@ -2,8 +2,8 @@
 import venues_c_palace as P
 from venues_c_palace import *
 grn, gol = (.02, .85, .25), (1, .66, .10)
-P.TH.update(burst=[(0, 96, 44), (2, 28, 14), (214, 140, 8), (1, 18, 9)], ring=(255, 215, 90, 120), acc=(255, 196, 40), title='TRANS-TASMAN CHAMPIONSHIP', sub='AUSTRALIA  V  NEW ZEALAND', wl=('AUS', 'GREEN AND GOLD'), wr=('NZ', 'BLACK AND SILVER'), hd=[(0, 74, 34), (1, 24, 12)],
-            strip=['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'WINMAU', 'AUSTRALIA V NEW ZEALAND'], sbg=(3, 12, 7), shi=(0, 112, 52), bhi=(0, 92, 44), c1=grn, c2=gol, spill=(1, .82, .42), glow1=(.45, 1, .40), glow2=(1, .75, .22), fin=(1, .74, .20), edge=(1, .70, .16), ring_led=(1, .94, .80), pyro=(1, .78, .32),
+P.TH.update(burst=[(0, 112, 46), (1, 28, 12), (226, 140, 4), (1, 18, 8)], ring=(255, 215, 90, 120), acc=(255, 196, 40), title='TRANS-TASMAN CHAMPIONSHIP', sub='AUSTRALIA  V  NEW ZEALAND', wl=('AUS', 'GREEN AND GOLD'), wr=('NZ', 'BLACK AND SILVER'), hd=[(0, 74, 34), (1, 24, 12)],
+            strip=['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'WINMAU', 'AUSTRALIA V NEW ZEALAND'], sbg=(3, 12, 7), shi=(0, 112, 52), bhi=(0, 92, 44), c1=grn, c2=gol, spill=(1, .82, .42), glow1=(.45, 1, .40), glow2=(1, .75, .22), fin=(1, .74, .20), edge=(1, .80, .40), wk=((3, 20, 10), (0, 150, 66), (255, 196, 60), ('TOPS', 'TASMAN')), ring_led=(1, .94, .80), pyro=(1, .78, .32),
             bar=['WINMAU', 'TOPS', 'TARGET', 'SHOT', 'UNICORN', 'TRANS-TASMAN', 'HARROWS', 'TOPS'], relay=('180', 'MAXIMUM'))
 
 def star(d, c, r, n, fill, rot=-math.pi / 2, k=.45): d.polygon([(c[0] + (r if i % 2 == 0 else r * k) * math.cos(rot + math.pi * i / n), c[1] + (r if i % 2 == 0 else r * k) * math.sin(rot + math.pi * i / n)) for i in range(2 * n)], fill=fill)
@@ -24,7 +24,7 @@ def hall():
     for y in range(-84, 26, 9): truss(r, (-36, y, 20), (36, y, 20), 1.3, .055, 1.3)
     for x in range(-32, 33, 16): truss(r, (x, -88, 21.2), (x, 24, 21.2), .9, .05, 1.2)
     r.obj('roofsteel', mat('iron', (.07, .073, .08), .5, .4)); q = MB(); q.quad((-40, 26, 23), (40, 26, 23), (40, -90, 23), (-40, -90, 23)); [q.box((x, -32, 22.7), (.12, 116, .3), .02) for x in np.arange(-38, 39, 1.6)]; q.obj('deck', mat('deck', (.05, .052, .056), .7, 0, .1))
-    m = led('ribbon', bimg('ribbon', g_strip(['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'TARGET', 'AUSTRALIA V NEW ZEALAND', 'SHOT', 'WINMAU'] * 2, 6000, 130, (2, 12, 7), hi=(0, 104, 48))), 2.2); c = MB()
+    m = led('ribbon', bimg('ribbon', g_strip(['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'TARGET', 'AUSTRALIA V NEW ZEALAND', 'SHOT', 'WINMAU'] * 2, 6000, 130, (2, 12, 7), hi=(0, 104, 48))), 3.6); c = MB()
     for sx in (-1, 1): c.box((sx * 23.3, -34, 8.6), (.9, 70, 1.5), .04); panel('ribL', 66, 1.0, m, (sx * 22.8, -34, 8.7), rotz=-sx * math.pi / 2, depth=.06)
     c.box((0, -76.6, 8.6), (47, .9, 1.5), .04); panel('ribE', 44, .95, m, (0, -76.1, 8.7), rotz=math.pi, depth=.06); c.obj('fascia2', conc)
     for x, nz, y in ((-9.5, 0, -20), (9.5, 1, -20), (-9.5, 1, -44), (9.5, 0, -44)):
@@ -55,7 +55,7 @@ def tiers(C):
 
 def arcs():
     """Three concentric LED arches round the stage: the shape people remember this event by."""
-    for k, (r, col, s) in enumerate(((9.6, gol, 7.), (10.5, grn, 5.), (11.4, gol, 3.5))):
+    for k, (r, col, s) in enumerate(((9.6, gol, 11.), (10.5, grn, 8.), (11.4, gol, 5.))):
         b = MB(); f = MB(); n = 60; y = 5.4 + k * .5; c = V((0, y, SZ - .6)); p = lambda a, rr: c + V((rr * math.cos(a), 0, rr * .92 * math.sin(a))); A = np.linspace(0, math.pi, n + 1)
         for a, e in zip(A[:-1], A[1:]): b.tube(p(a, r), p(e, r), .055, 8, cap=False); f.tube(p(a, r) + V((0, .12, 0)), p(e, r) + V((0, .12, 0)), .13, 8, cap=False)
         b.obj('arc', emit('arc%d' % k, col, s, True, 'led')); f.obj('arcf', mat('blackmetal'))

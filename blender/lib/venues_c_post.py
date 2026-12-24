@@ -109,11 +109,15 @@ def walk_mask(m, z):
     ok = (np.abs(z['z'] - m['floor']) < .03) & (u > 0) & (u < 1) & (v > 0) & (v < 1); a = cv2.medianBlur((ok * 255).astype(np.uint8), 3); return cv2.GaussianBlur(a, (0, 0), .7).astype(np.float32) / 255, u, v, Hm
 
 def walk_content(m, z, tex, gain=.55):
-    a, u, v, Hm = walk_mask(m, z); th, tw = tex.shape[:2]; t = Ti(tex.astype(np.float32) / 255 * .985); lv = t; acc = 0
+    H, W = z['dep'].shape; a, u, v, Hm = walk_mask(m, z); th, tw = tex.shape[:2]; t = Ti(tex.astype(np.float32) / 255 * .985); lv = t; acc = 0
     # manual anisotropic mip: average samples along v by the pixel footprint
     dv = np.abs(np.gradient(v, axis=0)); n = 9
     for i in range(n): acc = acc + cv2.remap(lv, (u * tw).astype(np.float32), np.clip((1 - (v + (i / (n - 1) - .5) * dv)) * th, 0, th - 1).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return acc / n * a[..., None] * gain, a, t.mean((0, 1))
+    c = acc / n * a[..., None] * gain
+    if m['fstop']:   # the runway is out of focus where the lens says so
+        fm = m['lens'] / 1000; F = m['focus']; T = np.minimum(z['dep'], 80); q = np.abs(T - F) / np.maximum(T, .1) * fm * fm / (m['fstop'] * (F - fm)) * 1000 / (m['sensor'] / H) / 2 * .55; R = float(q[a > .5].mean()) if (a > .5).any() else 0
+        if R > .8: c = cv2.GaussianBlur(c, (0, 0), R)
+    return c, a, t.mean((0, 1))
 
 def webp(v, path, cap, qmax=94, lossless=False):
     a = np.clip(v, 0, 1) * 255; a = a + np.random.default_rng(1).uniform(-.5, .5, a.shape); p = Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8)); lo, hi, best, bq = 20, qmax, None, 0; os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -124,8 +128,11 @@ def webp(v, path, cap, qmax=94, lossless=False):
     if best is None: b = io.BytesIO(); p.save(b, 'WEBP', quality=15, method=6); best = b.getvalue()
     open(path, 'wb').write(best); print(os.path.basename(path), p.size, len(best) // 1000, 'KB q', bq, flush=True)
 
+def _mean(tex): return Ti(tex.astype(np.float32) / 255 * .985).mean((0, 1))
 def preview(dirn, name, out, size=None, tex=None, wg=.55, **kw):
     """Quick look at a 'full' render with walkway content on top."""
     im, m, z = group(dirn, name, 'full', src=name, **kw)
     if m.get('walk') and tex is not None: c, a, _ = walk_content(m, z, tex, wg); im = im + c * 2 ** kw.get('ev', 0)
+    sp = name.replace('_full', '_c')
+    if m.get('walk') and tex is not None and os.path.exists(os.path.join(dirn, sp + '.npz')): g, _, _ = group(dirn, sp[:-2], 'c', **kw); im = im + cv2.resize(g, (im.shape[1], im.shape[0])) * (1 - a[..., None]) * _mean(tex) * wg
     v = T_(im); v = cv2.resize(v, size, interpolation=cv2.INTER_CUBIC) if size else v; Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).save(out, quality=92); return v
