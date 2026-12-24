@@ -379,7 +379,8 @@
   const ownFirst = row => !!(hasCareer(save) && svOf(save.base) == null && save[F.born] && save[F.born].from === 'offline' && row && svOf(row.sv) === 1 && row.data && row.data[F.born] && row.data[F.born].at === save[F.born].at);
   /* last season's slot on this phone, once per account, after this season's save is safe. Progress it never sent goes to the server's late box (a person decides; nothing
      reads it by itself). Then the spare copies of that slot go (its snapshots, its half-finished match); the slot itself stays, so nothing on the phone is lost. */
-  async function lastSeason(uid, gen) {
+  let lateP = null; const lastSeason = (uid, gen) => lateP || (lateP = lastOnce(uid, gen).finally(() => { lateP = null; }));   // one run at a time
+  async function lastOnce(uid, gen) {
     const k = L.slotOf(uid, N - 1), mark = P + 'late:' + uid; if (lsGet(mark) || lsGet(k) == null) return;
     let d = null; try { d = JSON.parse(lsGet(k)); } catch (e) { return; }
     if (d && d.unsent && hasCareer(d)) { let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_s' + (N - 1) + '_late_put', { p_data: Object.assign({}, d, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { return; }   // not reached: the next open tries again

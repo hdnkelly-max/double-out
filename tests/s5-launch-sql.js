@@ -22,7 +22,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const saves = [
       [U.u1, sv(41, 'Hayden', L(1), 6, [{ id: 'dpnz_akl', fin: 'W' }, { id: 'worlds', fin: 'QF' }], [w('dpnz_akl'), w('akl_open')])],                                  // at the Palace, never won it
       [U.u2, sv(60, 'You', L(2), 6, [{ id: 'worlds', fin: 'F' }, { id: 'worlds', fin: 'W' }], [w('worlds'), w('pl_night'), w('worlds', 'F')])],                          // the champion; the save still says 'You'
-      [U.u3, sv(9, 'Lee', null, 3, [{ id: 'club_night', fin: 'SF' }], [], { best: { leg: 99 }, t180: 0 })],                                                               // no leaderboard row, no best leg
+      [U.u3, sv(9, 'Lee', null, 3, [{ id: 'club_night', fin: 'SF' }], [], { best: { leg: 99, hf: 121 }, t180: 0 })],                                                               // no leaderboard row, no best leg
       [U.u4, Object.assign(sv(5, 'Gene', L(4), 0, [], []), { slot: 'run', career: { run: true, tier: 0 }, slots: { career: { career: { wins: 3, losses: 2, t180: 'x', best: { leg: 21 }, circuit: { level: 1, week: 2, bank: 10, history: [{ id: 'pub_night', fin: 'W' }], titles: [w('pub_night')] } } } } })],   // mid-Run: the career is parked; junk in a field
       [U.u5, { sv: 1, season: 1, composure: 0, schema4: 1, name: 'Never', look: {}, career: null }]];                                                                    // signed in, never played
     const P = (id, name, tier, o) => Object.assign({ id, token: 'tok' + id.slice(-2) + 'xxxxxxxxxxxxxxxx', name, tier, matches: 40, wins: 30, avg: 61.24, best_avg: 88.8, best_leg: 13, t180: 9, hf: 140, title: 'World Championship', trophies: 4 }, o || {});
@@ -58,13 +58,17 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(/nothing to undo/.test(await own.query(`set tops.undo = 'bring back season 4'`).then(() => run('U_undo_s5.sql')) || ''), '6 the undo refuses while Season 4 is open'); await own.query(`reset tops.undo`);
 
     // ---------- 2 A, racing two saves ----------
-    const x = await conn(U.u3), y = await conn(U.u4), m = await conn(); const put = (c, uid, d, base, extra) => c.query(`select public.tops_save4_put($1) r`, [J(Object.assign({}, d, { base, owner: uid }, extra))]).then(r => r.rows[0].r);
+    const x = await conn(U.u3), y = await conn(U.u4), z = await conn(U.u5), k = await conn(), m = await conn(); const put = (c, uid, d, base, extra) => c.query(`select public.tops_save4_put($1) r`, [J(Object.assign({}, d, { base, owner: uid }, extra))]).then(r => r.rows[0].r);
     await x.query('begin'); const xs = await put(x, U.u3, saves[2][1], 9, { extra: 'x-before-cut' });
     const aP = m.query(`set tops.commit = 'test-commit'; ` + H.sql5('A_close_s4.sql')).then(() => null, e => e.message); await W(500);
-    const yP = put(y, U.u4, saves[3][1], 5, { extra: 'y-during-cut' }); await W(400); await x.query('commit'); const aE = await aP, yr = await yP;
-    ok(!aE && xs.ok, '2 A ran after the save already running', { aE, xs }); ok(yr.ok === false && yr.err === 'not open', '2 a save arriving during the cut-off is refused', yr);
+    // y arrives while A still waits for x: Postgres lets a second reader of the season row go ahead of the waiting writer, so y may be taken. Then it must be in the archive. Either is right, taken and lost never is
+    const yP = put(y, U.u4, saves[3][1], 5, { extra: 'y-during-cut' }); await W(400);
+    // z arrives once A holds the season row (A is made to wait at its next step, the table locks): it waits, then meets the closed season
+    await k.query('begin'); await k.query('lock table public.tops_players_s4 in row exclusive mode'); await x.query('commit'); const yr = await yP; await W(700); const zP = put(z, U.u5, saves[4][1], +saves[4][1].sv, { extra: 'z-during-cut' }); await W(500); await k.query('commit'); const aE = await aP, zr = await zP;
+    ok(!aE && xs.ok, '2 A ran after the save already running', { aE, xs }); ok(zr.ok === false && zr.err === 'not open', '2 a save arriving during the cut-off is refused', zr);
     const fin = async uid => (await one(`select data, sv from public.tops_saves_s4_final where user_id = $1`, [uid]));
-    ok((await fin(U.u3)).data.extra === 'x-before-cut' && !(await fin(U.u4)).data.extra && !(await one(`select data from public.tops_saves_s4 where user_id = $1`, [U.u4])).data.extra, '2 running = archived; arriving = changed nothing');
+    const x4 = async uid => [(await fin(uid)).data.extra || null, (await one(`select data from public.tops_saves_s4 where user_id = $1`, [uid])).data.extra || null], ey = yr.ok ? 'y-during-cut' : null; const [xx, xy, xz] = [await x4(U.u3), await x4(U.u4), await x4(U.u5)];
+    ok(xx.every(v => v === 'x-before-cut') && xy.every(v => v === ey) && xz.every(v => v === null), '2 every save the server took is in the archive; a refused one changed nothing', { xx, xy, xz, yr });
     ok((await one(`select state from public.tops_season`)).state === 'S5_MAINTENANCE', '2 the switch');
     const same = await one(`select (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_saves_s4 t) a, (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_saves_s4_final t) b, (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4 t) c, (select md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4_final t) d`);
     ok(same.a === same.b && same.c === same.d, '2 both archives equal the live tables, every column');

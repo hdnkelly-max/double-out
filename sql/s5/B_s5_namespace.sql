@@ -288,6 +288,8 @@ begin
   if st not in ('S5_ACTIVE', 'S5_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
   if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 1500000 then return jsonb_build_object('ok', false, 'err', 'bad save'); end if;
   if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('tops_s4_late:' || uid::text, 0));   -- one at a time per player: two tabs, or a retry after a lost reply, never make two
+  if exists (select 1 from public.tops_s4_late l where l.user_id = uid and l.data = p_data - 'owner') then return jsonb_build_object('ok', true, 'had', true); end if;
   select count(*) into n from public.tops_s4_late l where l.user_id = uid;
   if n >= 5 then return jsonb_build_object('ok', false, 'err', 'full'); end if;   -- one per phone; five phones is plenty
   insert into public.tops_s4_late (user_id, data) values (uid, p_data - 'owner');
