@@ -17,7 +17,7 @@ def sstep(a, b, x): t = np.clip((x - a) / (b - a + 1e-9), 0, 1); return t * t * 
 def reset(w, h, spp=256, view='AgX', look='AgX - Medium High Contrast', exposure=0.0, ss=1.5):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'
-    if PREV: k = min(1, 480 / max(w, h)); w, h, spp, ss = int(w * k), int(h * k), 24, 1
+    if PREV: k = min(1, (640 if os.environ.get('GITHUB_ACTIONS') else 480) / max(w, h)); w, h, spp, ss = int(w * k), int(h * k), 48 if os.environ.get('GITHUB_ACTIONS') else 24, 1
     c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .01; c.use_denoising = True
     try: c.denoiser = 'OPENIMAGEDENOISE'
     except Exception: pass
