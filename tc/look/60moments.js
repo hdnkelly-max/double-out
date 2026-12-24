@@ -29,7 +29,7 @@
   /* a phone-shaped view first. The Palace is the Great Hall from the walkway (venues-c, palace_title), with its light in the picture */
   const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return (t === 6 ? [ver(k + '_title.webp'), ver('s4/look/moments/hall.webp')] : []).concat([ver(k + '_walk.webp'), ver(k + '_card.webp'), ver('s3/img/v' + t + '.jpg')]); };
   const prop = (k, id, z) => { try { return (window.TOPS_PROPS && TOPS_PROPS.url(k, id, z)) || ''; } catch (e) { return ''; } };
-  const cupURLs = id => [prop('trophies', 'ev_' + id), 's4/home/trophies/tr_ev_' + (({ matchplay: 'grand_slam', champ_inv: 'pl_playoffs' })[id] || id) + '.webp'].filter(Boolean);
+  const cupURLs = id => [prop('trophies', 'ev_' + id)].filter(Boolean);
 
   /* ---------- people ---------- */
   const CA = () => window.TOPS_CASTART || null, sv = () => G.sv() || {};
