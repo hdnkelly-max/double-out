@@ -42,11 +42,11 @@
 
   const VS = `
 centroid varying vec2 vUv; centroid varying vec3 vN; varying vec3 vP, vB, vBn; varying vec4 vSK, vST; varying vec3 vHd;
-uniform mat4 uMK, uMT; uniform float uBS; attribute vec3 aHd;
+uniform mat4 uMK, uMT; uniform float uBS; attribute vec3 aHd; attribute float aBr; varying float vBr;
 #include <common>
 #include <skinning_pars_vertex>
 void main(){
-  vUv = uv; vHd = aHd; vB = position*uBS; vBn = normal;
+  vUv = uv; vHd = aHd; vBr = aBr; vB = position*uBS; vBn = normal;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -63,7 +63,7 @@ void main(){
 }`;
   const FS = `
 precision highp float;
-centroid varying vec2 vUv; centroid varying vec3 vN; varying vec3 vP, vB, vBn; varying vec4 vSK, vST; varying vec3 vHd;
+centroid varying vec2 vUv; centroid varying vec3 vN; varying vec3 vP, vB, vBn; varying vec4 vSK, vST; varying vec3 vHd; varying float vBr;
 uniform sampler2D uMap, uNrm, uRgh, uEnv, uShK, uShT, uBg; uniform vec3 uCol; uniform float uKind, uHasRM, uNS;
 uniform vec3 uSH[9]; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uFilD, uFilC, uRm2D, uRm2C; uniform float uEnvG, uExp, uShOn, uWrap, uAl; uniform vec4 uHaze, uBgA, uBgR; uniform vec4 uEyeA, uEyeB; uniform vec3 uEyeX;
 #define PI 3.14159265
@@ -88,6 +88,7 @@ void main(){
   float dyed=step(tx.a,.992), warm=step(s.b,s.g+.03)*step(s.g,s.r+.01);
   float skin=smoothstep(.20,.34,ch)*warm*smoothstep(.10,.24,mx)*(1.-dyed);
   if(uKind>.5) skin=smoothstep(.12,.26,ch)*warm*smoothstep(.50,.68,mx);   /* the player: pale skin against brown hair, and his three materials do not follow the parts (half the quiff is in the skin one) */
+  skin*=mix(smoothstep(.60,.74,mx),1.,smoothstep(.12,.45,vBr));   /* a burgundy shirt has skin's colours: below the neck only a bright, real skin tone counts */
   float hair=(1.-skin)*smoothstep(.35,.75,vHd.x)*(1.-dyed), cloth=sat(1.-skin-hair);
   vec3 alb=toLin(s)*uCol; float aL=lum(alb);
   vec3 N=normalize(vN); vec3 nm=texture2D(uNrm,vUv).xyz*2.-1.; N=perturb(N,nm.xy*uNS);
@@ -97,7 +98,7 @@ void main(){
   vec2 kp=p*vec2(1150.,980.); kp.x+=step(1.,mod(kp.y/3.14159,2.))*1.5708; float knit=sin(kp.x)*sin(kp.y);
   float mot=vn(vB*46.)*.6+vn(vB*140.)*.4, fine=vn(vB*900.);
   alb*=mix(1.,.90+.13*knit*kf+.16*vn(vB*34.),cloth);
-  float dk=cloth*(1.-smoothstep(.02,.10,aL)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
+  float dk=cloth*(1.-smoothstep(.02,.10,aL))*(1.-smoothstep(.18,.42,ch)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
   vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93-.34*sat((ch-.44)*2.6)); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5) alb*=1.-.22*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
   float rm=uHasRM>.5?texture2D(uRgh,vUv).g:.72;
   float rough=mix(mix(.86,.43,hair),clamp(mix(.47,mix(.40,.52,rm),uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
@@ -166,8 +167,8 @@ void main(){
   const RMAPS = window.TOPS_LKRM || new WeakMap(), HDONE = new WeakSet(), BSZ = new WeakMap(), /* iris centres in each model's own bind space, found once from the texture (h = model height: a changed mesh of another height gets none); x = the way the face looks, r = iris radius */
     EYES = {hayden:{h:0.9811,x:[0,0,1],a:[-0.0435,0.7973,0.0953],b:[0.0462,0.7973,0.0954],r:0.0084},taroha:{h:0.9791,x:[0,0,1],a:[-0.0656,0.8356,0.1107],b:[0.0133,0.8356,0.1299],r:0.0084},tbenrobb:{h:1,x:[1,0,0],a:[0.0887,0.8326,0.0452],b:[0.0892,0.8335,-0.0434],r:0.0086},tbigmal:{h:0.998,x:[1,0,0],a:[0.1045,0.8536,0.0497],b:[0.1035,0.8563,-0.0515],r:0.0086},tblair:{h:1,x:[1,0,0],a:[0.0975,0.8163,0.0416],b:[0.0969,0.8163,-0.0443],r:0.0086},tcody:{h:1,x:[1,0,0],a:[0.0898,0.8299,0.0407],b:[0.0921,0.8308,-0.0425],r:0.0086},tdave:{h:0.998,x:[0,0,1],a:[-0.0451,0.8283,0.1082],b:[0.0451,0.8283,0.1083],r:0.0086},tdavid:{h:0.9798,x:[0,0,1],a:[-0.0505,0.7972,0.0974],b:[0.0479,0.8052,0.0981],r:0.0084},tfallon:{h:1,x:[1,0,0],a:[0.0922,0.8498,0.0443],b:[0.0911,0.8507,-0.047],r:0.0086},tgaz:{h:0.998,x:[0,0,1],a:[-0.0524,0.8662,0.1189],b:[0.0551,0.8653,0.1189],r:0.0086},tgene:{h:1,x:[1,0,0],a:[0.0886,0.82,0.0461],b:[0.0898,0.8218,-0.0407],r:0.0086},tgraham:{h:0.9765,x:[0,0,1],a:[-0.038,0.8528,0.088],b:[0.0442,0.8528,0.088],r:0.0084},thaupai:{h:1,x:[1,0,0],a:[0.0972,0.8471,0.0425],b:[0.0966,0.848,-0.0507],r:0.0086},thone:{h:1,x:[1,0,0],a:[0.1014,0.8344,0.0498],b:[0.1017,0.8335,-0.047],r:0.0086},tjonny:{h:1,x:[1,0,0],a:[0.0964,0.8525,0.038],b:[0.096,0.8507,-0.048],r:0.0086},tjosh:{h:1,x:[1,0,0],a:[0.089,0.8408,0.0443],b:[0.0877,0.8417,-0.0452],r:0.0086},tkane:{h:1,x:[1,0,0],a:[0.0964,0.858,0.0362],b:[0.0956,0.8616,-0.0461],r:0.0086},tkayden:{h:1,x:[1,0,0],a:[0.0881,0.838,0.0389],b:[0.0909,0.839,-0.0425],r:0.0086},tlee:{h:0.981,x:[0,0,1],a:[-0.0719,0.7857,0.0941],b:[0.0178,0.7857,0.1197],r:0.0084},tmaree:{h:1,x:[1,0,0],a:[0.0975,0.8534,0.0452],b:[0.0982,0.8552,-0.0443],r:0.0086},tmatt:{h:0.979,x:[0,0,1],a:[-0.0469,0.8107,0.0979],b:[0.0399,0.8107,0.0961],r:0.0084},tpete:{h:0.998,x:[1,0,0],a:[0.0977,0.8527,0.0424],b:[0.0977,0.8527,-0.0424],r:0.0086},tpita:{h:1,x:[1,0,0],a:[0.0979,0.8625,0.048],b:[0.0975,0.8643,-0.048],r:0.0086},tpriya:{h:0.979,x:[0,0,1],a:[-0.0425,0.8346,0.1082],b:[0.0416,0.8355,0.1082],r:0.0084},trangi:{h:1,x:[1,0,0],a:[0.1138,0.8552,0.038],b:[0.1143,0.8561,-0.048],r:0.0086},tscott:{h:1,x:[1,0,0],a:[0.0952,0.857,0.047],b:[0.0955,0.857,-0.048],r:0.0086},tshazza:{h:0.998,x:[0,0,1],a:[-0.0515,0.8211,0.0953],b:[0.047,0.8229,0.0974],r:0.0086},ttama:{h:0.998,x:[0,0,1],a:[-0.0497,0.8292,0.11],b:[0.0479,0.8283,0.1105],r:0.0086},ttane:{h:0.9791,x:[0,0,1],a:[-0.0443,0.8223,0.0992],b:[0.0434,0.8223,0.0989],r:0.0084}};
   /* per vertex, once per geometry: head weight, curvature (0 flat .. 1 a 2 cm bump, for the skin's scatter width) and cavity (creases, nostrils, collar folds). Welded by position so UV seams don't show. */
-  function headAttr(o) { const g = o.geometry; if (HDONE.has(g)) return; HDONE.add(g); const P = g.attributes.position, Nn = g.attributes.normal, n = P.count, a = new Float32Array(n * 3), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bs = o.skeleton && o.skeleton.bones; if (!g.boundingBox) g.computeBoundingBox();
-    if (si && sw && bs) { const H = bs.map(b => /Head/i.test(b.name) ? 1 : 0); for (let i = 0; i < n; i++) a[i * 3] = H[si.getX(i)] * sw.getX(i) + H[si.getY(i)] * sw.getY(i) + H[si.getZ(i)] * sw.getZ(i) + H[si.getW(i)] * sw.getW(i); }
+  function headAttr(o) { let br = null; const g = o.geometry; if (HDONE.has(g)) return; HDONE.add(g); const P = g.attributes.position, Nn = g.attributes.normal, n = P.count, a = new Float32Array(n * 3), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bs = o.skeleton && o.skeleton.bones; if (!g.boundingBox) g.computeBoundingBox();
+    if (si && sw && bs) { const H = bs.map(b => /Head/i.test(b.name) ? 1 : 0), Q = bs.map(b => /Head|Neck|ForeArm|Hand/i.test(b.name) ? 1 : /Arm$/i.test(b.name) ? .55 : 0); br = new Float32Array(n); for (let i = 0; i < n; i++) br[i] = Q[si.getX(i)] * sw.getX(i) + Q[si.getY(i)] * sw.getY(i) + Q[si.getZ(i)] * sw.getZ(i) + Q[si.getW(i)] * sw.getW(i); for (let i = 0; i < n; i++) a[i * 3] = H[si.getX(i)] * sw.getX(i) + H[si.getY(i)] * sw.getY(i) + H[si.getZ(i)] * sw.getZ(i) + H[si.getW(i)] * sw.getW(i); }
     try { const Hh = g.boundingBox.max.y || 1, S = 1.78 / Hh, W = new Int32Array(n), M = new Map(), q = 4e3 / Hh; let m = 0; for (let i = 0; i < n; i++) { const k = (Math.round(P.getX(i) * q) + 8192) * 268435456 + (Math.round(P.getY(i) * q) + 8192) * 16384 + Math.round(P.getZ(i) * q) + 8192; let w = M.get(k); if (w === undefined) M.set(k, w = m++); W[i] = w; }
       const p = new Float32Array(m * 3), nn = new Float32Array(m * 3), c = new Float32Array(m), t = new Float32Array(m), c2 = new Float32Array(m); for (let i = 0; i < n; i++) { const w = W[i] * 3; p[w] = P.getX(i) * S; p[w + 1] = P.getY(i) * S; p[w + 2] = P.getZ(i) * S; nn[w] += Nn.getX(i); nn[w + 1] += Nn.getY(i); nn[w + 2] += Nn.getZ(i); }
       for (let w = 0; w < m; w++) { const l = Math.hypot(nn[w * 3], nn[w * 3 + 1], nn[w * 3 + 2]) || 1; nn[w * 3] /= l; nn[w * 3 + 1] /= l; nn[w * 3 + 2] /= l; }
@@ -175,7 +176,7 @@ void main(){
       for (let e = 0; e < E.length; e += 2) { const u = E[e] * 3, v = E[e + 1] * 3, dx = p[v] - p[u], dy = p[v + 1] - p[u + 1], dz = p[v + 2] - p[u + 2], l2 = dx * dx + dy * dy + dz * dz + 1e-7, k = ((nn[v] - nn[u]) * dx + (nn[v + 1] - nn[u + 1]) * dy + (nn[v + 2] - nn[u + 2]) * dz) / l2; c[E[e]] += k; t[E[e]]++; c[E[e + 1]] += k; t[E[e + 1]]++; }
       for (let w = 0; w < m; w++) c[w] /= t[w] || 1; const cv = Float32Array.from(c); for (let r = 0; r < 3; r++) { c2.set(cv); t.fill(1); for (let e = 0; e < E.length; e += 2) { const u = E[e], v = E[e + 1]; c2[u] += cv[v]; t[u]++; c2[v] += cv[u]; t[v]++; } for (let w = 0; w < m; w++) cv[w] = c2[w] / t[w]; if (r === 0) c.set(cv); }
       for (let i = 0; i < n; i++) { const w = W[i]; a[i * 3 + 1] = Math.max(0, Math.min(1, Math.abs(cv[w]) / 45)); a[i * 3 + 2] = Math.max(0, Math.min(1, (-c[w] - 14) / 70)); } } catch (e) { err('curv', e); }
-    g.setAttribute('aHd', new T.BufferAttribute(a, 3)); }
+    g.setAttribute('aHd', new T.BufferAttribute(a, 3)); g.setAttribute('aBr', new T.BufferAttribute(br || new Float32Array(n).fill(1), 1));   /* bare: 1 where skin may show (head, neck, forearms, hands), 0 under the shirt and trousers */ }
   function mat(m, o, ck, H) { const k = /^hayden_skin/.test(m.name) ? 1 : /^hayden_hair/.test(m.name) ? 2 : /^hayden_cloth/.test(m.name) ? 3 : 0, rm = RMAPS.get(m.map), E = EYES[ck];
     const u = Object.assign({}, U, { uMap: { value: m.map }, uNrm: { value: m.normalMap || flatN }, uRgh: { value: rm || mid }, uHasRM: { value: rm ? 1 : 0 }, uCol: { value: v3(m.color.r, m.color.g, m.color.b) }, uKind: { value: k }, uNS: { value: m.normalMap ? 1.1 : 0 }, uBS: { value: 1.78 / H },
       uEyeA: { value: new T.Vector4(0, 0, 0, 0) }, uEyeB: { value: new T.Vector4(0, 0, 0, 0) }, uEyeX: { value: v3(0, 0, 1) } });
