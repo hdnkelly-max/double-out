@@ -22,7 +22,7 @@
    already happens there), view()/intro()/nameFor() only read. */
 (function (root) {
   'use strict';
-  const VER = 1, HIST_MAX = 6, RETIRE_RUN = 3, APPEAR_PCT = 50;
+  const VER = 1, HIST_MAX = 6, RETIRE_RUN = 3, APPEAR_PCT = 70;   // S5: 50 -> 70, and half the time in the first round he can be in: at 50 % and any round you met him about once in six events
   const H2H = { x01: 1, sets: 1, legs: 1, cricket: 1 };
   const LEVEL_NAME = ['Pub', 'Club', 'Opens', 'DPNZ', 'Trans-Tasman', 'Tour Card', 'Palace'];
   const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -134,7 +134,8 @@
     if (!cand.length) return def;
     const seed = R.id + '|' + ctx.id + '|' + (ctx.week | 0);
     if (hash(seed + '|on') % 100 >= APPEAR_PCT) return def;
-    return cand[hash(seed + '|rd') % cand.length] === (ctx.round | 0) ? R.id : def;
+    const at = hash(seed + '|near') % 100 < 50 ? cand[0] : cand[hash(seed + '|rd') % cand.length];
+    return at === (ctx.round | 0) ? R.id : def;
   }
 
   const API = { VER, normalize, update, view, intro, caption, used, tag, nameFor, qualifies, fromLog, decider, isH2H, APPEAR_PCT, RETIRE_RUN, HIST_MAX };

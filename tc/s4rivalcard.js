@@ -7,7 +7,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function flag() {
     try { if (root.TOPS_RIVALCARD_ON != null) return !!root.TOPS_RIVALCARD_ON; } catch (e) {}
-    try { const q = new URLSearchParams(root.location.search).get('rivalcard'); if (q === '1' || q === '0') root.localStorage.setItem('tops_rivalcard', q); return root.localStorage.getItem('tops_rivalcard') === '1'; } catch (e) { return false; }
+    try { const q = new URLSearchParams(root.location.search).get('rivalcard'); if (q === '1' || q === '0') root.localStorage.setItem('tops_rivalcard', q); return root.localStorage.getItem('tops_rivalcard') !== '0'; } catch (e) { return false; }
   }
   const G = () => { const g = root.TOPS_S4RIVALG; return g && !g.off && typeof g.intro === 'function' ? g : null; };
   const LEAD = { 'you lead': 'You lead', 'he leads': 'He leads', level: 'All square' };

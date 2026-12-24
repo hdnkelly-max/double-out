@@ -87,7 +87,7 @@
     const tag = e.jump ? 'Win it to move up' : e.card ? 'Tour Card on the line' : e.id === A.recId ? 'Recommended' : 'Tonight', tt = isTT(e);
     return `<article class="s4p-hero${tt ? ' s5tt' : ''}" style="${esc(tt ? TT_ART : A.by[e.id] || A.lvArt(e.level) || A.lv)}"><div class="sh"></div>
       <div class="top">${tt ? '<span class="tag s5gold">Once a year · Brisbane</span>' : `<span class="tag">${esc(tag)}</span><span class="at">${esc(e.where || '')}</span>`}</div>
-      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Reach the semis. <span>Go to the Palace.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : (isPairsNight(c, e) ? 'Pairs · ' : '') + fmt + ' · best of ' + L.legs)}</span>${pairsP(c, e)}
+      <h2 class="evn">${esc(e.n)}</h2>${tt ? '<div class="s5sell">Win one match. <span>Get a Tour Card.</span></div>' : ''}<span class="fmt">${esc(e.id === A.recId && A.why ? A.why : (isPairsNight(c, e) ? 'Pairs · ' : '') + fmt + ' · best of ' + L.legs)}</span>${pairsP(c, e)}
       <div class="kv"><div><b>${e.card ? 'Tour Card' : money(win)}</b><small>${e.card ? 'semi-final or better' : 'to the winner'}</small></div>${pts ? `<div><b>${pts}</b><small>points</small></div>` : ''}<div><b>${e.funded && !e.cost ? 'Paid' : money(e.cost)}</b><small>to enter</small></div></div>
       ${e.canAfford ? `<button class="s4p-go" type="button" data-s3book="${esc(e.id)}"><b>Book · ${e.cost ? money(e.cost) : 'Free'}</b><small>Leaves ${money(c.bank - e.cost)} in the tour budget</small></button>`
         : `<button class="s4p-go off" type="button" disabled><b>Need ${money(e.cost)}</b><small>You have ${money(c.bank)}</small></button>`}</article>`;
