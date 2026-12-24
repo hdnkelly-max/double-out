@@ -37,7 +37,7 @@
   function attach() {
     if (E || !AU.ctx || !AU.master) return E; E = safe(() => SND._make({ ctx: AU.ctx, master: AU.master, load: u => get(u).then(b => { delete PRE[u]; if (!b) throw new Error('no ' + u); return b; }), voice: vget, tell: d => window.dispatchEvent(new CustomEvent('tops:crowd', { detail: d })), log: e => { if (window.TOPS_SNDLOG) TOPS_SNDLOG.push(e); }, on: () => AU.on && !held(), caller: () => AU.caller }), null); if (!E) return null;
     safe(() => AU.crowdGain && AU.crowdGain.disconnect());   /* the old synthetic hum */
-    E.setMix(eng(MIX)); E.load('core'); E.setVenue(tier()); safe(() => { const C = window.TopsCards && TopsCards.Sfx; if (C) C.ctx = AU.ctx; }); watch(); if (window.__walkOut) toMusic(window.__walkOut); return E;
+    E.setMix(eng(MIX)); E.load('core'); E.setVenue(tier()); safe(() => { const C = window.TopsCards && TopsCards.Sfx; if (C) { C.ctx = AU.ctx; C.base = 'assets/cards/sfx/'; } });   /* the pack screen only names its folder when it makes its own context */ watch(); if (window.__walkOut) toMusic(window.__walkOut); return E;
   }
   { const _ai = audioInit; audioInit = function () { const r = _ai.apply(this, arguments); safe(attach); return r; }; } attach();
   setTimeout(() => { safe(() => { const f = TOPS_SNDMAP.f.core[0]; if (_fetch && !(E && E.ready('core'))) PRE[f] = PRE[f] || get(f); }); }, 2500);
@@ -189,7 +189,9 @@
     API.state = () => { const d = D[on]; return { track: d.k, vol: +(d.f * .32).toFixed(2), src: d.a.src, paused: d.a.paused, list: list.slice() }; }; API._el = () => D[on].a; SND.musicWait = ms => { wait = now() + ms; };
     if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { wait = now() + 4200; return _em.apply(this, arguments); }; }   /* the menu track waits for the win to finish */
   } else SND.musicWait = () => {};
-  setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => { if (!E.V.song) { const g = E.V.song = E.ctx.createGain(); g.__snd = 1; g.gain.value = .6; g.connect(E.V.walk); } media(TOPS_WALKON_API._el(), E.V.song); }); }, 250);   /* the walk-on songs were mastered 4 dB over the room */
+  let kick = 0; setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => { if (!E.V.song) { const g = E.V.song = E.ctx.createGain(); g.__snd = 1; g.gain.value = .6; g.connect(E.V.walk); } const w = TOPS_WALKON_API, el = w._el(), st = w.state(); media(el, E.V.song);
+    /* a walk-on track that has not started a second after it was asked for is asked again (a slow load on an element that was told not to preload never starts by itself) */
+    if (AU.on && st.on && (st.mode === 'style' || st.mode === 'house') && st.paused) { if (++kick % 5 === 0 && kick < 45) { el.preload = 'auto'; const p = el.play(); if (p && p.catch) p.catch(() => {}); } } else kick = 0; }); }, 250);   /* the walk-on songs were mastered 4 dB over the room */
 
   /* the new walk-on (tc/look/50studio4_walk.js) says what it is doing: a boom and the room on the big step, footsteps on the walkway, the room again when you meet */
   addEventListener('tops:walk', e => safe(() => { const d = e.detail || {}; if (!E && !attach()) return; if (d.phase === 'start') { const v = d.level | 0; if (v !== E.venue()) E.setVenue(v); E.load('moment'); if (d.who !== 'both') P('walk', { gain: (d.song ? -9 : -2) + (v < 2 ? -5 : 0) }); else React('ton'); hold = now() + 900; }
