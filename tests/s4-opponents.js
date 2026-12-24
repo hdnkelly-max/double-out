@@ -13,7 +13,7 @@ global.window = global; global.save = { name: 'Hayden' }; let H2H = {}, CLOCK = 
 eval(grab(/const AINAMES=.*/, g).replace('const AINAMES', 'global.AINAMES')); eval(grab(/const EXTRA_NAMES=.*/, g).replace('const EXTRA_NAMES', 'global.EXTRA_NAMES'));
 eval(grab(/const DPNZ_FIELD=.*/, g).replace('const DPNZ_FIELD', 'global.DPNZ_FIELD')); eval(grab(/window\.TOPS_FIELD=.*/, g));
 const C = require(path.join(dir, 'tc/circuit.js')); window.TOPS_CIRCUIT = C; const CC = () => C;
-const a = s3.indexOf('const oppName=(k)=>'), b = s3.indexOf('// ---- a brand new Season 3 career');
+const a = s3.indexOf('const uniq=a=>'), b = s3.indexOf('// ---- a brand new Season 3 career');
 if (!/OPPFIX/.test(s3)) { console.log('SKIP s4-opponents (this checkout has no OPPFIX in tc/s3.js)'); process.exit(0); }
 if (a < 0 || b < 0) { console.log('FAIL s4-opponents: oppName block not found in tc/s3.js'); process.exit(1); }
 const oppName = new Function('window', 'C', 'save', 'V', s3.slice(a, b) + '; return {oppName, fieldPick};')(global, CC, global.save, undefined);

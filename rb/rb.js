@@ -79,6 +79,11 @@
   /* live bug (05:45): Setup & gear showed an empty old Store (no dart, no list): switching the hub tab alone doesn't draw it. Press the game's own
      hub tab button, which switches and draws (Store → showShop, Player → showPlayer, Practice → renderPractice); Setup & gear lands on the Setup tab */
   function toOld(t) { close(); const b = $id('rbBack'); if (b) b.hidden = false; const k = OLD[t] || 'play'; try { const bt = document.querySelector(`#hubTabs [data-t="${k}"]`); if (bt) bt.click(); else hubTab(k); if (t === 'kit') showShop('setup', true); } catch (e) { console.warn('rb old tab', e); try { hubTab(k); } catch (e2) {} } }
+  const lookApi = { get lk() { return lk; }, get sel() { return sel; }, set sel(v) { sel = v; }, get sub() { return shopSub; }, set sub(v) { shopSub = v; }, get filter() { return shopF; }, set filter(v) { shopF = v; }, get part() { return setOpen; }, set part(v) { setOpen = v; },
+    takeMsg() { const m = shopMsg; shopMsg = ''; return m; }, set msg(v) { shopMsg = v; },
+    dState: b => dState(b), partState: (k, it) => partState(k, it), partWhy: (k, id) => partWhy(k, id), gameSetup: (k, a, b) => gameSetup(k, a, b), gameShop: (id, k) => gameShop(id, k), buyOnce: () => buyOnce(), buyFree: () => buyFree(), copy: (k, it) => lookS(k, it), nextDart: lv => nextDart(lv),
+    shirt: () => myShirt(), figure: t => lkFig(t), measure: (u, f) => lkMeasure(u, f), setupKeys: () => SETUP_KEYS(), gearHidden: () => S4K() ? GEAR_S4_HIDE : [], render: () => render(), look: () => { close(); const b = $id('btnLook'); if (b) b.click(); }, go: (t, l) => { if (S3 && S3.navClear) S3.navClear(); tab = t; if (l) lk = l; render(); const m = document.querySelector('#rbMain .rb-scr'); if (m) m.scrollTop = 0; } };
+  if (window.TOPS_LOOK !== false) window.TOPS_LOOK_GO = (t, l) => lookApi.go(t, l);
   function render(keepSheet) {
     if (!keepSheet) { const ms = $id('rbMenuSheet'); if (ms) ms.remove(); }   /* #39: the game's soft portrait refresh keeps an open ☰ sheet */
     const M = model(); if (!M) { close(); return; }
@@ -87,7 +92,10 @@
     $id('rbTabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('');
     qa('#rbTabs button').forEach(b => b.onclick = () => { const k = b.dataset.t; if (S3 && S3.navClear) S3.navClear(); if (k === 'mate') { try { window.__mateFromHub = 1; close(); const fb = $id('btnFriends'); if (fb) fb.click(); } catch (e) { console.warn('rb mate', e); } return; } if (BUILT[k]) { tab = k; render(); const sc = document.querySelector('#rbMain .rb-scr'); if (sc) sc.scrollTop = 0; } else toOld(k); });
     let html = ''; try { html = S3 && S3.owns(tab) ? S3.view(tab) : tab === 'season' ? season(M) : tab === 'locker' ? locker(M) : tab === 'shop' ? shop(M) : tab === 'practice' ? practice(M) : tonight(M); } catch (e) { console.warn('rb tonight', e); close(); return; }
-    $id('rbMain').innerHTML = `<section class="rb-scr">${html}</section>`; wire(M); if (S3) { try { S3.wire(); } catch (e) { console.warn('s3 wire', e); } }
+    /* LOOK (24 Dec): a tc/look module can draw this tab (window.TOPS_LOOK_VIEWS[tab]). It gets the model, the shell's own reads and presses (lookApi) and the older HTML;
+       '' or a throw = the older screen. The ids and data attributes are the same, so wire() hooks the new markup exactly as it hooked the old. */
+    let lookOn = false; const LV = window.TOPS_LOOK && window.TOPS_LOOK_VIEWS && window.TOPS_LOOK_VIEWS[tab]; if (LV) { try { const h = LV(M, lookApi, html); if (h) { html = h; lookOn = true; } } catch (e) { console.warn('look view ' + tab, e); } }
+    $id('rbMain').innerHTML = `<section class="rb-scr${lookOn ? ' lk-scr' : ''}"${lookOn ? ' data-s4h="1" data-s4c3="1" data-s4t3="1" data-s4g="1"' : ''}>${html}</section>`; wire(M); if (lookOn && window.TOPS_LOOK_WIRE) { try { TOPS_LOOK_WIRE(tab, M, lookApi); } catch (e) { console.warn('look wire', e); } } if (S3) { try { S3.wire(); } catch (e) { console.warn('s3 wire', e); } }
   }
   /* ---------- Tonight (live data) ---------- */
   function tonight(M) {

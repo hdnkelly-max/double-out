@@ -15,15 +15,15 @@
   const kmoney = n => (n = Math.round(+n || 0)) >= 10000 ? '$' + Math.round(n / 1000) + 'k' : n >= 1000 ? '$' + (Math.round(n / 100) / 10).toString().replace(/\.0$/, '') + 'k' : '$' + n;
   const CI = () => window.TOPS_CIRCUIT, ST = () => { try { return window.TOPS_S3 && TOPS_S3._circ ? TOPS_S3._circ() : null; } catch (e) { return null; } };
   const A = 's3/assets/cards/art/';
-  const ART = { pl_night: 'rd_bigscreen', pl_playoffs: 'rd_bigscreen', wc_pairs: 'rd_handshake', pt_floor: 'wigan', pt_euro: 'rd_travel', grand_slam: 'rd_crowd', worlds: 'palace' };
+  const ART = { matchplay: 'rd_crowd', champ_inv: 'palace', pl_night: 'rd_bigscreen', pl_playoffs: 'rd_bigscreen', wc_pairs: 'rd_handshake', pt_floor: 'wigan', pt_euro: 'rd_travel', grand_slam: 'rd_crowd', worlds: 'palace' };
   const art = id => A + (ART[id] || 'palace') + '.webp';
   // one colour and one short name per event family (Experience)
-  const FAM = { pl_night: ['pl', 'Premier League'], pl_playoffs: ['pl', 'Play-offs'], wc_pairs: ['wc', 'World Cup'], pt_floor: ['pt', 'Pro Tour'], pt_euro: ['eu', 'Euro Tour'], grand_slam: ['gs', 'Grand Slam'], worlds: ['wo', 'Worlds'] };
-  const WHY = { pl_night: 'Eight of the best, one night. Play for money and titles.', pl_playoffs: 'The top four. Semis and a final, one night at the O2.',
+  const FAM = { matchplay: ['gs', 'Matchplay'], champ_inv: ['wo', 'Invitational'], pl_night: ['pl', 'Premier League'], pl_playoffs: ['pl', 'Play-offs'], wc_pairs: ['wc', 'World Cup'], pt_floor: ['pt', 'Pro Tour'], pt_euro: ['eu', 'Euro Tour'], grand_slam: ['gs', 'Grand Slam'], worlds: ['wo', 'Worlds'] };
+  const WHY = { matchplay: 'Blackpool in July. Sand in the flights, first to six, no hiding.', champ_inv: 'Eight world champions and a car park. You had to win the Worlds to get asked.', pl_night: 'Eight of the best, one night. Play for money and titles.', pl_playoffs: 'The top four. Semis and a final, one night at the O2.',
     wc_pairs: 'Wear the fern with a mate. Pairs, once a year.', pt_floor: '128 on the floor. Matches and money every fortnight.',
     pt_euro: '48 players in Germany. Bigger purse, same stakes.', grand_slam: 'Groups of four first. Lose one and you’re still alive.' };
-  const BIG = ['pl_night', 'pl_playoffs', 'wc_pairs', 'grand_slam', 'worlds'];
-  const RANK = ['worlds', 'pl_playoffs', 'grand_slam', 'wc_pairs', 'pl_night', 'pt_euro', 'pt_floor'];
+  const BIG = ['pl_night', 'pl_playoffs', 'wc_pairs', 'matchplay', 'champ_inv', 'grand_slam', 'worlds'];
+  const RANK = ['worlds', 'champ_inv', 'pl_playoffs', 'grand_slam', 'matchplay', 'wc_pairs', 'pl_night', 'pt_euro', 'pt_floor'];
   const rank = id => { const i = RANK.indexOf(id); return i < 0 ? 99 : i; };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const SV = (d, f) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${f ? 'currentColor' : 'none'}" stroke="${f ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round">${d}</svg>`;
@@ -82,14 +82,14 @@
       <span class="nm">${esc(nm(e))}<small>${esc(e.where)}</small></span></div>
       <div class="nb"><div class="facts">${facts(e, M.L, c.week + (inW || 0)).map(([i, b, s]) => `<div class="fact">${i}<b>${esc(b)}</b><small>${s}</small></div>`).join('')}</div>
         <div class="win">${ICO.cup}<span><b>Win it:</b> ${isW ? 'World Champion, and Champion’s Year' : 'a title for your shelf'} · <b>${kmoney(win)}</b></span></div>
-        <div class="why${isW ? ' big' : ''}">${isW ? ICO.flag : ICO.star}<span>${isW ? 'Lose it and it’s back to the DPNZ Tour.' : esc(WHY[e.id] || '')}</span></div>
+        <div class="why${isW ? ' big' : ''}">${isW ? ICO.flag : ICO.star}<span>${isW ? 'Last 16 or better keeps your place. Out before that and it’s the Pro Tour floor again.' : esc(WHY[e.id] || '')}</span></div>
         <div class="cost"><span>${e.funded && !cost ? 'Trip' : 'Entry + travel'} <b>${e.funded && !cost ? 'paid' : money(cost)}</b></span><span>Leaves <b>${money(c.bank - cost)}</b></span></div>
         ${act}</div></div>`;
   }
   function yearStrip(c, C, M, sel) {
     const pct = w => ((w - 1) / 52 * 100).toFixed(2), wd = n => (n / 52 * 100).toFixed(2);
     const pl = C.eventOf('pl_night'), plA = pl && pl.span ? pl.span[0] : 0, plB = pl && pl.span ? pl.span[1] : 0;
-    const pins = ['wc_pairs', 'grand_slam', 'worlds'].map(id => { const e = C.eventOf(id); if (!e || (e.s4 && !C.isS4())) return null; const k = M.lane.findIndex(ids => ids.includes(id)); return { id, w: k < 0 ? (id === 'worlds' ? 52 : e.s4at || 52) : k + 1 }; }).filter(Boolean);
+    const pins = ['wc_pairs', 'matchplay', 'grand_slam', 'worlds'].map(id => { const e = C.eventOf(id); if (!e || (e.s4 && !C.isS4())) return null; const k = M.lane.findIndex(ids => ids.includes(id)); return { id, w: k < 0 ? (id === 'worlds' ? 52 : e.s4at || 52) : k + 1 }; }).filter(Boolean);
     const plOn = id => sel && sel.id === id;
     return `<div class="s4p-year" aria-label="The year at a glance. Tap a big night to look at it."><div class="track">
       ${plA ? `<button type="button" class="blk${plB < M.w0 ? ' past' : ''}${plOn('pl_night') ? ' sel' : ''}" style="left:${pct(plA)}%;width:${wd(plB - plA + 1)}%" data-s4pw="pl_night" aria-pressed="false" aria-label="Premier League nights, weeks ${plA} to ${plB}">PL nights</button>` : ''}

@@ -364,10 +364,10 @@
   }
   function promo(c, up) {
     const C = CI(), to = C.LEVELS[up.to], down = up.to < up.from;
-    const g = (c.grants && c.grants[up.to] && !down) ? [0, 60, 450, 900, 850, 0, 3000][up.to] : 0;
+    const g = (c.grants && c.grants[up.to] && !down) ? [0, 60, 450, 900, 850, C.GRANT_CARD || 0, 3000][up.to] : 0, SP = window.TOPS_SPINE, rm = SP && SP.pure.ROOMS[up.to], nu = SP && !down ? SP.unlocks().find(u => u.lvl === up.to) : null, pts = (c.pts && c.pts.dpnz) || 0;
     const html = `<div class="s3-pmart" style="background:url(${lvArt(up.to)}) 50% 40%/cover no-repeat,${GRAD[up.to]}"></div>
       <span class="rb-kick">${up.from >= 5 && down ? 'Back on tour' : down ? 'New season' : 'Promoted'}</span><span class="s3-pmn">${down ? esc(to.n) : 'Up to ' + esc(to.n)}</span>
-      <span class="rb-sub">${up.from >= 5 && down ? `${up.from === 6 ? 'Out of the Worlds' : 'No Tour Card this time'}. A new season starts now with ${(c.pts && c.pts.dpnz) || 0} points carried (40%, up to 300).` : esc(to.s)}</span>${g ? `<span class="s3-grant">Travel grant +${money(g)}</span>` : ''}<span class="rb-sub">${esc(to.up)}</span>`;
+      <span class="rb-sub">${down ? (up.to === 5 ? `You keep your Tour Card. Win ${money(C.CARD_CUT)} on the Pro Tour and you’re back at the Palace.` : `${up.from === 4 ? 'Out in Brisbane' : up.from === 6 ? 'Out of the Worlds' : 'No Tour Card this time'}. A new season starts with ${pts} points carried.${c.qsOffer ? ' Your Q-School place is paid for, and it’s on now.' : ''}`) : esc(rm ? rm.rules : to.s)}</span>${g ? `<span class="s3-grant">Travel grant +${money(g)}</span>` : ''}${nu && nu.lvl ? `<span class="s3-grant s5-open">Opens: ${esc(nu.n)}</span>` : ''}<span class="rb-sub">${esc(to.up)}</span>`;
     sheet(html, 'See what\'s on', () => { seenSet(snap(c)); sub = 'week'; render(); }, 's3-promo');
   }
   // new best leg: Career fires window 'tops:bestleg' {detail:{darts, prev}}; kept on the device so it still shows after the reset reload

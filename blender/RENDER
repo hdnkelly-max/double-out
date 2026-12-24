@@ -1,3 +1,1 @@
-cards.py ids=venues,moments,kit,tnbc w=300 samples=16 tag=a
-cards.py ids=road,doubles,disasters,nineclub,exhibitions,pubrules,kiwi w=300 samples=16 tag=b
-cards.py ids=raffle,deano,nine,db_top,palace,mo w=750 samples=128 tag=full sheet=0
+# none
