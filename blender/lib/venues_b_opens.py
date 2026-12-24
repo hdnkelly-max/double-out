@@ -61,7 +61,7 @@ def flag():
 
 def build(fig=False, near=2600):
     sc = reset(); world((.05, .09, .2), .12); rr = random.Random(11)
-    cream = worn('plaster', (.36, .365, .36), .72, var=.08, sc=.8, bump=.4, bsc=9, stretch=(1, 1, .35)); rimu = tg('dado', (.018, .034, .085), .1, 1, .38, .3, .12); rimux = tg('dadox', (.018, .034, .085), .1, 0, .38, .3, .12); pw = dict(var=.1, sc=2.2, bump=.3, bsc=26, edge=(.16, .085, .04), edgew=.009); beamt = worn('beamt', (.36, .37, .38), .5, **pw); beamy = worn('beamy', (.3, .31, .32), .55, **pw); trim = worn('trimz', (.42, .43, .44), .42, **pw); lining = tg('lining', (.27, .165, .085), .11, 0, .55, .08, .18)
+    cream = worn('plaster', (.25, .256, .258), .72, var=.08, sc=.8, bump=.4, bsc=9, stretch=(1, 1, .35)); rimu = tg('dado', (.018, .034, .085), .1, 1, .38, .3, .12); rimux = tg('dadox', (.018, .034, .085), .1, 0, .38, .3, .12); pw = dict(var=.1, sc=2.2, bump=.3, bsc=26, edge=(.16, .085, .04), edgew=.009); beamt = worn('beamt', (.25, .258, .268), .5, **pw); beamy = worn('beamy', (.2, .207, .215), .55, **pw); trim = worn('trimz', (.42, .43, .44), .42, **pw); lining = tg('lining', (.27, .165, .085), .11, 0, .55, .08, .18)
     # floor and faded court lines
     MB().box((0, (Y0 + YS + .2) / 2, -.12), (2 * HW + .4, YS + .2 - Y0, .24), floor_mat(), bev=.004).obj('floor')
     L = MB(); wl = line_mat('lw', (.5, .5, .47)); bl = line_mat('lb', (.05, .12, .32)); yl = line_mat('ly', (.75, .5, .05)); rl = line_mat('lr', (.5, .05, .04))
@@ -125,7 +125,7 @@ def build(fig=False, near=2600):
         for s in (-1, 1):
             if y > -1 or i % 2 == (s > 0): on = False
             else: on = True
-            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 44, kelvin(4300), .16, 1.4, 'house') if on else None
+            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 28, kelvin(4300), .16, 1.4, 'house') if on else None
     # radiant heaters and wall clutter
     h = MB()
     for s, y in ((-1, -4.4), (1, -1.2), (-1, 2.0)): x = s * (HW - .28); h.box((x, y, 2.72), (.12, 1.3, .16), worn('heater', (.55, .55, .53), .35, .5), rot=(0, s * .6, 0), bev=.01); h.box((x - s * .062, y, 2.685), (.012, 1.2, .07), emit('element', (1, .16, .02), 7), rot=(0, s * .6, 0), bev=.003)
@@ -242,9 +242,9 @@ SHOTS = {
     'walk': dict(size=(1290, 2293), cam=dict(loc=(.9, -6.4, 1.05), rot=(math.pi / 2 + math.radians(4), 0, math.radians(6)), lens_v=58.7, shift=(0, 0), focus=12, fstop=1.6), kb=420, haze=.014),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-6.45, 6.0, 1.62), rot=(math.pi / 2, 0, math.radians(-90 + 12)), lens_v=74, shift=(0, -.12), focus=3.4, fstop=2.0), kb=420, haze=.014, hide=['wallL']),
     'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.9 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=28, focus=2.9, fstop=1.7), kb=420, clear=True, haze=.014, dark=(.5, .42, .2, .34, .35)),
-    'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=44), kb=160, exposure=1.25, haze=.012)}
+    'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=44), kb=160, exposure=1.05, haze=.012)}
 ENVROT = math.radians(PC - 90)
-META = dict(exposure=.9, haze_col=(.0004, .0004, .0005), black=(.005, .0025, .001), gain=(.98, 1, 1.03), sat=1.08)
+META = dict(exposure=.9, haze_col=(.0004, .0004, .0005), black=(.0095, .0070, .0052), gain=(.98, 1, 1.03), sat=1.08)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rate=1.2)), haze=.02, shadow=dict(color=[.03,.018,.01], opacity=.55))
 
 def fg(put):
