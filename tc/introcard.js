@@ -29,6 +29,7 @@
    TOPS_INTRO.now()          the page: the live Circuit match (career().circuit + TOPS_CIRCUIT.nextOpp), or null when there isn't one */
 (function (root) {
   'use strict';
+  const TOPS_C5 = () => { try { return root.TOPS_CIRCUIT.CARD_CUT; } catch (e) { return 0; } };
   const SKIN = ['pub', 'club', 'opens', 'dpnz', 'tasman', 'tour', 'palace'];
   const FIELD = { pub: 7, club: 11, opens: 23, card: 127, palace: 31, tt: 7 };   // the others in your standings (tt: the Australian squad)
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
@@ -68,7 +69,7 @@
     if (ev && ev.id === 'qschool') return { level: lv, skin: SKIN[lv], event: ev.id, you, opp: them };   // Q-School has no standings
     if (id === 'pub' || id === 'club' || id === 'opens' || id === 'card') {
       const pre = { pub: 'League #', club: 'Club No. ', opens: 'NZ Opens #', card: 'Pro Tour #' }[id], t = table(C, k, lv);
-      if (t) { let r = placeOf(t, t.find(x => x.you)); if (id === 'card' && (num((k.oom || {}).card) || 0) >= 30000 && r > 32) r = null;   // the Circuit calls $30k 'top 32': never contradict it
+      if (t) { let r = placeOf(t, t.find(x => x.you)); if (id === 'card' && (num((k.oom || {}).card) || 0) >= (TOPS_C5() || 30000) && r > 32) r = null;   // the Circuit calls $30k 'top 32': never contradict it
         put(you, pre, r); if (oa != null) put(them, pre, placeOf(t, nearest(t, oa))); } }
     else if (id === 'dpnz') { if ((k.dpnzEv || 0) > 0 || num((k.pts || {}).dpnz)) { const t = C.dpnzTable(k), R = C.DPNZ_RIVALS || []; put(you, 'DPNZ #', t.findIndex(r => r.you) + 1);
       if (oa != null && R.length) { const rows = R.map(([n, a]) => ({ n, a })), near = nearest(rows, oa); put(them, 'DPNZ #', near ? t.findIndex(r => r.n === near.n) + 1 : null); } } }

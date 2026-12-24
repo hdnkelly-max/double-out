@@ -7,7 +7,7 @@ W, H, SP = (288, 312, 24) if PREV else (576, 624, 512)
 ORD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = SP; s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.adaptive_threshold = .01; s.render.resolution_x = W; s.render.resolution_y = H; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .1; s.cycles.max_bounces = 10; s.cycles.sample_clamp_indirect = 8
-    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.012, .014, .018, 1); random.seed(4); return s
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.011, .008, .006, 1); random.seed(4); return s
 def mat(n, col=(.5, .5, .5), rough=.4, metal=0, bump=0, scale=60, coat=0, emit=None, es=0, trans=0, ior=1.45, sheen=0, var=0, aniso=0):
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .12; b.inputs['Transmission Weight'].default_value = trans; b.inputs['IOR'].default_value = ior; b.inputs['Sheen Weight'].default_value = sheen; b.inputs['Anisotropic'].default_value = aniso
     if emit: b.inputs['Emission Color'].default_value = (*emit, 1); b.inputs['Emission Strength'].default_value = es
@@ -34,7 +34,7 @@ def cam(loc, aim, lens=70, f=5.6): c = bpy.data.cameras.new('c'); o = bpy.data.o
 WARM, COOL = (1, .74, .48), (.62, .78, 1)
 def bar(): # the bar top: dark varnished timber with a long grain
     m = mat('wood', (.05, .024, .012), .34, coat=.35, bump=.12, scale=8, var=.55); t = m.node_tree; [setattr(n.inputs['Scale'], 'default_value', 5) for n in t.nodes if n.type == 'TEX_NOISE']; mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 7, 1); tc = next(n for n in t.nodes if n.type == 'TEX_COORD'); [t.links.new(mp.outputs[0], n.inputs['Vector']) for n in t.nodes if n.type == 'TEX_NOISE']; t.links.new(tc.outputs['Object'], mp.inputs[0]); o = prim('plane', m, size=40)
-    for i in range(9): e = bpy.data.materials.new('bk'); e.use_nodes = True; nt = e.node_tree; em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*random.choice([(1, .5, .2), (1, .62, .3), (.9, .3, .15), (.5, .7, 1)]), 1); em.inputs[1].default_value = random.uniform(1, 5); nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs[0]); prim('uv_sphere', e, (random.uniform(-7, 7), random.uniform(12, 18), random.uniform(1.5, 8)), sc=(.16,) * 3)
+    for i in range(12): e = bpy.data.materials.new('bk'); e.use_nodes = True; nt = e.node_tree; em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*random.choice([(1, .5, .2), (1, .62, .3), (.9, .3, .15), (.5, .7, 1)]), 1); em.inputs[1].default_value = random.uniform(.5, 2.2); nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs[0]); prim('uv_sphere', e, (random.uniform(-6, 6), random.uniform(13, 20), random.uniform(.6, 5.5)), sc=(random.uniform(.22, .42),) * 3)
 def rig(k=420, rim=260, fill=30): light((-4.2, -2.6, 6), (0, 0, .6), 1.8, k, WARM); light((4.5, 4.6, 3.6), (0, 0, .8), 1.4, rim, COOL); light((3, -6, 2), (0, 0, .6), 4, fill, (1, .9, .8))
 def dart(loc, tip, c=(.62, .02, .03), s=1.0): # lies along its axis; tip = direction the point faces
     st = mat('st', (.62, .63, .66), .22, 1, aniso=.6); tg = mat('tg', (.2, .2, .22), .34, 1); al = mat('al', (.025, .025, .028), .35, .2); fl = mat('fl', c, .38, coat=.5); P = []
@@ -73,15 +73,18 @@ def heart(m, loc=(0, 0, 1.1), s=1.0):
 def pcard(loc, rot, face=None, back=(.36, .012, .02)):
     p = mat('pap', (.84, .8, .72), .5, coat=.15); b = mat('bk', back, .45, coat=.2); w, h = .63, .88; o = prim('cube', p, loc, rot, (w, h, .006), bev=.004, size=2)
     M = o.matrix_world.copy(); q = mesh('b', [(-w * .88, -h * .91, .0075), (w * .88, -h * .91, .0075), (w * .88, h * .91, .0075), (-w * .88, h * .91, .0075)], [(0, 1, 2, 3)], b if not face else mat('f', (.84, .8, .72), .5), smooth=False); bpy.context.view_layer.update(); q.matrix_world = Matrix.Translation(loc) @ __import__('mathutils').Euler(rot).to_matrix().to_4x4()
-    if not face: g = mat('ln', (.8, .74, .62), .5); [setattr(mesh('l', [(-w * .8 + .005 * j, -h * .84, .0085), (-w * .8 + .02 + .005 * j, -h * .84, .0085), (w * .8, h * .84, .0085), (w * .8 - .02, h * .84, .0085)], [(0, 1, 2, 3)], g, smooth=False), 'matrix_world', q.matrix_world) for j in (0,)]
+    if not face:
+        g = mat('ln', (.8, .74, .62), .5)
+        for a, b, c, d in ((-.78, -.78, .78, -.755), (-.78, .755, .78, .78), (-.78, -.78, -.75, .78), (.75, -.78, .78, .78)): mesh('l', [(a * w, c0 * h, .0085) for a, c0 in ()] or [(a * w, b * h, .0085), (c * w, b * h, .0085), (c * w, d * h, .0085), (a * w, d * h, .0085)], [(0, 1, 2, 3)], g, smooth=False).matrix_world = q.matrix_world
+        bpy.ops.mesh.primitive_torus_add(major_radius=.24, minor_radius=.012); t = add(bpy.context.object, g); t.scale = (1, 1, .1); t.matrix_world = q.matrix_world @ Matrix.Translation((0, 0, .0085)) @ Matrix.Diagonal((1, 1, .1, 1))
     return q
 def S_wedge(): k = board(); p = (0, 0, 1.34 * k); blight(p, 230); cam((.5, -5.6, 1.34 * k - .7), p, 70, 4)
-def S_treble(): k = board(); p = stick(k, 1.03, 0); blight(p); cam((1.7, -5.2, p.z + .5), (p.x + .1, -.5, p.z), 78, 5)
-def S_ring(): k = board(); p = stick(k, 1.66, 0, (.02, .1, .32)); blight(p); cam((-1.6, -5, p.z + .4), (p.x, -.5, p.z - .1), 74, 5)
-def S_bull(): k = board(); p = stick(k, 0, 0, (.75, .62, .1), .1, .02); blight(p); cam((1.4, -4.9, .5), (0, -.4, 0), 74, 5)
-def S_three(): k = board(); [stick(k, 1.03, a, c, u, s) for a, c, u, s in ((-.045, (.62, .02, .03), .1, .06), (.03, (.62, .02, .03), .16, -.02), (0, (.62, .02, .03), .05, .02))]; p = (0, 0, 1.03 * k); blight(p); cam((1.6, -5.2, p[2] + .7), (.05, -.5, p[2]), 74, 6)
-def S_one(): bar(); rig(); dart((-1.35, -.4, .1), (-1, -.45, -.02), s=.98); cam((-.4, -6.2, 2.5), (.05, .2, .22), 78, 5)
-def S_dart(): bar(); rig(520, 420); dart((-2.3, -.5, .45), (-1, -.3, -.12), s=1.5); cam((-.7, -4.6, 1.5), (-.55, .1, .78), 85, 5)
+def S_treble(): k = board(); p = stick(k, 1.03, 0); blight(p); cam((2.6, -5.0, p.z + .9), (p.x + .02, -1.15, p.z + .06), 62, 5)
+def S_ring(): k = board(); p = stick(k, 1.66, 0, (.02, .1, .32)); blight(p); cam((-2.6, -5, p.z + .7), (p.x, -1.1, p.z), 62, 5)
+def S_bull(): k = board(); p = stick(k, 0, 0, (.75, .62, .1), .1, .02); blight(p); cam((2.6, -4.8, 1), (0, -1.1, .06), 60, 5)
+def S_three(): k = board(); [stick(k, 1.03, a, c, u, s) for a, c, u, s in ((-.045, (.62, .02, .03), .1, .06), (.03, (.62, .02, .03), .16, -.02), (0, (.62, .02, .03), .05, .02))]; p = (0, 0, 1.03 * k); blight(p); cam((2.5, -5.2, p[2] + 1), (.02, -1.1, p[2] + .05), 62, 6)
+def S_one(): bar(); rig(700, 520); dart((-1.35, -.4, .1), (-1, -.45, -.02), s=.98); cam((-.4, -6.2, 2.5), (.05, .2, .22), 78, 5)
+def S_dart(): bar(); rig(900, 900); light((-1, -4, 2.6), (-.5, 0, .8), .5, 120, (1, .95, .9), 2.5); dart((-2.3, -.5, .45), (-1, -.3, -.12), s=1.5); cam((-.7, -4.6, 1.5), (-.55, .1, .78), 85, 5)
 def S_flame():
     bar(); light((-4, -2, 5), (0, 0, .6), 1.6, 120, WARM); light((4, 4, 3), (0, 0, .8), 1.2, 160, COOL); dart((-1.35, -.4, .1), (-1, -.45, -.02), s=.98); m = mat('hot', (.3, .03, .01), .4, emit=(1, .16, .02), es=16); o = lathe('hp', [(0, 0), (.014, .05), (.0225, .16), (.0245, .6), (0, .61)], m, 24); d = Vector((1, .45, .02)).normalized(); o.matrix_world = Matrix.Translation((-1.35, -.4, .1)) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Scale(.98, 4); light((-1.1, -.5, .6), (-1.1, -.3, 0), .3, 6, (1, .3, .06)); cam((-1.9, -4.8, 1.7), (-.5, 0, .25), 78, 4)
 def S_stack():
@@ -92,7 +95,7 @@ def S_cards(): bar(); rig(); pcard((-.36, .1, .95), (1.36, .1, .22)); pcard((.42
 def S_chalk():
     s = mat('sl', (.022, .026, .025), .8, bump=.25, scale=40, var=.5); o = prim('cube', s, (0, .1, 1.35), (.12, 0, 0), (2.3, .05, 1.7), bev=.02); fr = mat('fr', (.2, .1, .045), .5, bump=.3, scale=10, var=.5); bar(); rig(380, 200)
     for x, z, a, b in ((0, 3.02, 2.44, .14), (-2.38, 1.35, .14, 1.8), (2.38, 1.35, .14, 1.8)): prim('cube', fr, (x, .1 + (z - 1.35) * -.12, z), (.12, 0, 0), (a, .1, b), bev=.02)
-    ch = mat('ch', (.78, .77, .72), .95, bump=.9, scale=120, var=.3); text('170', ch, (0, .02, 1.6), (pi / 2 + .12, 0, .03), 1.5, ext=.0, bev=.004); prim('cylinder', ch, (.7, -.8, .1), (pi / 2, .2, 1.1), radius=.09, depth=.95, bev=.02); prim('cylinder', ch, (-.4, -.95, .1), (pi / 2, .1, 1.9), radius=.09, depth=.42, bev=.02); cam((.5, -7, 2), (0, 0, 1.18), 70, 5.6)
+    ch = mat('ch', (.78, .77, .72), .95, bump=.9, scale=120, var=.3); [text(c, ch, (x, .0, 1.62), (pi / 2 - .12, 0, .03 * k), 1.55, ext=.004, bev=.012) for k, (c, x) in enumerate((('1', -.95), ('7', -.1), ('O', .95)))]; prim('cylinder', ch, (.7, -.8, .1), (pi / 2, .2, 1.1), radius=.09, depth=.95, bev=.02); prim('cylinder', ch, (-.4, -.95, .1), (pi / 2, .1, 1.9), radius=.09, depth=.42, bev=.02); cam((.5, -7, 2), (0, 0, 1.18), 70, 5.6)
 def S_eye(): # specs folded on the bar
     bar(); rig(); fr = mat('fr', (.05, .018, .008), .18, coat=.7, var=.5); gl = mat('gl', (.98, 1, 1), .02, trans=1, ior=1.3)
     for x in (-.72, .72): bpy.ops.mesh.primitive_torus_add(major_radius=.56, minor_radius=.075, major_segments=96, minor_segments=18, location=(x, 0, .62), rotation=(pi / 2 - .1, 0, 0)); add(bpy.context.object, fr); prim('cylinder', gl, (x, 0, .62), (pi / 2 - .1, 0, 0), radius=.55, depth=.03, vertices=96); prim('cube', fr, (x * 1.86, 1.1, .72), (.1, 0, 0), (.035, 1.15, .06), bev=.02)
@@ -106,7 +109,7 @@ def S_wave(): # stopwatch
 def pint(loc=(0, 0, 0)):
     gl = mat('gl', (1, 1, 1), .02, trans=1, ior=1.47); be = mat('be', (.75, .3, .035), .05, trans=.92, ior=1.34); fo = mat('fo', (.86, .78, .62), .85, bump=.5, scale=60); G = [lathe('g', [(0, 0), (.42, 0), (.44, .03), (.46, .3), (.55, 1.3), (.6, 1.5), (.58, 1.95), (.56, 1.95), (.575, 1.5), (.525, 1.3), (.435, .3), (.41, .12), (0, .1)], gl), lathe('e', [(0, .105), (.405, .125), (.43, .3), (.52, 1.3), (.565, 1.5), (.56, 1.66), (0, 1.66)], be), lathe('o', [(0, 1.655), (.555, 1.655), (.55, 1.84), (.5, 1.875), (.2, 1.9), (0, 1.89)], fo)]
     for o in G: o.location = loc
-def S_pulse(): bar(); rig(400, 520); light((0, 3.4, 1.4), (0, 0, 1), 1.6, 180, WARM); pint(); cam((.7, -7, 2.2), (0, 0, .98), 78, 5.6)
+def S_pulse(): bar(); rig(400, 520); L = light((0, 3.4, 1.4), (0, 0, 1), 1.6, 180, WARM); L.visible_transmission = False; L.visible_glossy = False; pint(); cam((.7, -7, 2.2), (0, 0, .98), 78, 5.6)
 def S_rings(): # a candle
     bar(); light((-4, -2.5, 5), (0, 0, .8), 1.8, 90, WARM); light((4, 4, 3), (0, 0, 1), 1.2, 170, COOL); wx = mat('wx', (.82, .7, .5), .5); wx.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .6; wx.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value = (.5, .22, .08); lathe('c', [(0, 0), (.42, 0), (.43, .05), (.42, 1.1), (.38, 1.16), (.33, 1.1), (.1, 1.02), (0, 1.02)], wx); br = mat('br', (.6, .38, .12), .28, 1); lathe('s', [(0, -.001), (.85, 0), (.95, .1), (.9, .12), (.8, .05), (.5, .045), (0, .04)], br); prim('cylinder', mat('wk', (.02, .02, .02), .9), (0, 0, 1.12), radius=.018, depth=.22); fl = mat('fl', (1, .5, .1), .5, emit=(1, .5, .14), es=30); o = lathe('f', [(0, 1.15), (.06, 1.22), (.085, 1.33), (.06, 1.48), (.025, 1.6), (0, 1.68)], fl, 32); light((0, -.1, 1.45), (0, -.1, 0), .16, 14, (1, .55, .2)); light((0, .1, 1.45), (0, .5, 3), .16, 8, (1, .55, .2)); cam((.7, -6.4, 2), (0, 0, .82), 76, 5.6)
 def S_shield():
@@ -124,7 +127,7 @@ def add_t(r, z, m): bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radiu
 def S_heart(): bar(); rig(520, 460); heart(mat('h', (.62, .008, .02), .06, coat=1, trans=.25, ior=1.5)); cam((.7, -6.2, 1.8), (0, 0, 1.08), 76, 5.6)
 def S_heart1(): bar(); light((-3, -2, 5), (0, 0, 1), .8, 260, WARM); light((4, 4, 3), (0, 0, 1), 1, 320, COOL); heart(mat('h', (.09, .09, .1), .3, 1, bump=.25, scale=14), s=1); heart(mat('c', (.6, .01, .02), .2, emit=(1, .05, .04), es=1.2), (0, -.4, 1.12), .34); cam((.7, -6.2, 1.8), (0, 0, 1.08), 76, 5.6)
 def S_needle(): # a drawing pin, point up
-    bar(); rig(460, 420); br = mat('br', (.8, .56, .2), .18, 1); lathe('p', [(0, 0), (.62, .0), (.72, .06), (.66, .16), (.3, .22), (.1, .28), (.06, .5), (.035, 1.5), (0, 1.9)], br); o = prim('cube', mat('t', (.6, .02, .03), .4), (0, 0, -.5), sc=(.01,) * 3); cam((.9, -6, 1.7), (0, 0, .8), 74, 5)
+    bar(); rig(460, 420); br = mat('br', (.8, .56, .2), .18, 1); lathe('p', [(0, 0), (.62, .0), (.72, .06), (.66, .16), (.3, .22), (.1, .28), (.06, .5), (.035, 1.5), (0, 1.9)], br); o = prim('cube', mat('t', (.6, .02, .03), .4), (0, 0, -.5), sc=(.01,) * 3); pp = mat('pp', (.84, .8, .7), .8); [mesh('sl', [(-.62, -.42, 0), (.62, -.42, .03), (.6, .44, .05), (-.6, .42, .02)], [(0, 1, 2, 3)], pp, smooth=False) for _ in range(5)]; [setattr(o, 'location', (random.uniform(-.1, .1), random.uniform(-.08, .08), .42 + i * .07)) or setattr(o, 'rotation_euler', (random.uniform(-.1, .1), random.uniform(-.1, .1), random.uniform(-.5, .5))) for i, o in enumerate([q for q in bpy.data.objects if q.name.startswith('sl')])]; cam((.9, -6, 2.1), (0, 0, .8), 74, 5)
 def S_ice():
     bar(); rig(520, 700); light((0, 3, .7), (0, 0, .6), 2, 260, COOL); m = mat('i', (.93, .98, 1), .05, trans=1, ior=1.31, bump=.25, scale=5)
     for l, r, s in (((-.42, .1, .56), (.05, .02, .35), .56), ((.62, .35, .48), (.02, .1, -.4), .48), ((.18, -.5, .36), (.1, -.05, .9), .36)): o = prim('cube', m, l, r, (s, s, s * .94), bev=.1, size=2); o.modifiers['b'].segments = 6

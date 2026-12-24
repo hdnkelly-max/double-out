@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, decodeURIComp
       if (S.cur === 0 && !S.busy && !S.p[0].ai && S.view !== 1) { S.p[0].score = 40; S.busy = true; land(0, -166); } const it = document.getElementById('intro'); if (it && it.classList.contains('show')) it.click(); return 'play'; } catch (e) { return 'ERR ' + e.message; } }).catch(() => 'nav');
     if (s !== 'play') { out.end = s; break; } await p.waitForTimeout(120); }
   out.won = await p.evaluate(() => !!(S && S.won)).catch(() => null); out.res = await p.evaluate(() => S && S.s3res).catch(() => null);
-  for (let i = 0; i < 60; i++) { if (await p.evaluate(() => !!document.querySelector('#rbApp.rb-resmode')).catch(() => false)) break; await p.waitForTimeout(250); }
+  for (let i = 0; i < 60; i++) { if (await p.evaluate(() => !!((document.querySelector('#rbApp.rb-resmode') || {}).innerText || '').trim()).catch(() => false)) break;   /* the class is set while the win cut still holds the sheet (html.bs-hold hides its text for about a second), so wait for the text */ await p.waitForTimeout(250); }
   out.resScreen = await p.evaluate(() => (document.querySelector('#rbApp.rb-resmode') || {}).innerText || '').catch(() => '');
   out.oldHidden = await p.evaluate(() => { const r = document.getElementById('result'); return !r || r.hidden || getComputedStyle(r).visibility === 'hidden'; }); if (!out.oldHidden) fail.push('old Match result visible under a Circuit match');
   if (!/league night/i.test(out.resScreen) || !/quarter-final/i.test(out.resScreen) || !/won/i.test(out.resScreen) || !/semi-final next/i.test(out.resScreen)) fail.push('result screen does not report the event, the round won and the next round: ' + out.resScreen.slice(0, 200).replace(/\n/g, ' | '));

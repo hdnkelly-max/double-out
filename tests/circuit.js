@@ -13,12 +13,12 @@ t('winning the final pays the winner share and points', () => {
   assert(r.done && r.fin === 'W'); assert.strictEqual(r.prize, C.prizeFor(C.eventOf('pub_night'), 'W')); assert.strictEqual(c.pts.pub, 50); assert.strictEqual(c.week, 2);
 });
 t('losing a round ends the event with that finish', () => { const c = C.newCareer(); C.book(c, 'pub_night'); C.result(c, true); const r = C.result(c, false); assert.strictEqual(r.fin, 'SF'); });
-t('group stage: 2 wins from 3 to go through, 2 losses out', () => {
+t('group stage: all three games are played; 2 wins go through, 1 does not', () => {
   const c = C.newCareer({ level: 2, bank: 1000 }); C.book(c, 'waikato'); C.result(c, false); C.result(c, true); const r = C.result(c, true); assert(r.next && c.live.round === 1);
-  const d = C.newCareer({ level: 2, bank: 1000 }); C.book(d, 'waikato'); C.result(d, false); const r2 = C.result(d, false); assert.strictEqual(r2.fin, 'G');
+  const d = C.newCareer({ level: 2, bank: 1000 }); C.book(d, 'waikato'); C.result(d, false); C.result(d, false); const r2 = C.result(d, true); assert.strictEqual(r2.fin, 'G');
 });
 t('winning the Kauri Cup jumps the threshold', () => {
-  const c = C.newCareer({ bank: 100, week: 4 }); C.book(c, 'kauri_cup'); let r; for (let i = 0; i < 4; i++) r = C.result(c, true); assert.strictEqual(r.up.to, 1); assert.strictEqual(c.level, 1);
+  const c = C.newCareer({ bank: 100, week: 3 }); C.book(c, 'kauri_cup'); let r; for (let i = 0; i < 4; i++) r = C.result(c, true); assert.strictEqual(r.up.to, 1); assert.strictEqual(c.level, 1);
 });
 t('promotion pays the travel grant once', () => { const c = C.newCareer({ level: 1, bank: 30, res: { club: [140] }, pts: { club: 140 }, history: [{ level: 1 }, { level: 1 }] }); C.book(c, 'club_night'); c.bank = 0; C.result(c, true); C.result(c, true); const r = C.result(c, true); assert.strictEqual(r.up.to, 2); assert(c.bank >= 450); });
 t('a new career starts at the Pub with the starter bank and no Legacy (full reset)', () => { const c = C.newCareer(); assert.strictEqual(c.level, 0); assert.strictEqual(c.bank, 60); assert.strictEqual(c.legacy, undefined); assert.strictEqual(C.legacySplit, undefined); });
