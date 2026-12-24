@@ -1,0 +1,18 @@
+hayden visible true fit true in 1958 ms, err none, sets hayden,tpita,tbigmal,tpete
+focus set true 41.5 ms
+shout set true 12.1 ms
+neutral set true 6.3 ms
+focus set true 0.9 ms
+grin set true 10.3 ms
+shout set true 7.9 ms
+wince set true 8.2 ms
+blink set true 10.4 ms
+tpita visible true fit true in 1943 ms, err none, sets hayden,tpita,tbigmal,tpete
+focus set true 53.1 ms
+shout set true 6.5 ms
+neutral set true 0.9 ms
+focus set true 0.5 ms
+grin set true 5.2 ms
+shout set true 1.8 ms
+wince set true 10.0 ms
+blink set true 5.2 ms
