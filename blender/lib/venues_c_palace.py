@@ -1,26 +1,31 @@
 # Alexandra Palace GREAT HALL, World Championship (moved there December 2026): vast vaulted hall, stained rose window and organ wall,
 # party tables, tiers, LED walkway. Stage front edge at y=0, backstage +y, hall runs to -y. Stage top at SZ.
 from venues_c import *
-SZ = 1.4; HW = 20.; WALL = 12.; APEX = 22.; BACK = -78.; END = 17.; WZ = .16; WW = 1.55; WY0 = -2.1; WY1 = -64.
+SZ = 1.4; HW = 20.; WALL = 12.; APEX = 22.; BACK = -78.; END = 17.; WZ = .16; WW = 1.35; WY0 = -2.1; WY1 = -64.
 wht, red, gld = (1, .97, .92), (1, .05, .035), (1, .60, .20)
 
+TH = dict(burst=[(186, 10, 16), (52, 2, 6), (140, 6, 11), (26, 1, 4)], ring=(255, 190, 90, 90), acc=(232, 184, 74), title='WORLD DARTS CHAMPIONSHIP', sub='ALEXANDRA PALACE  LONDON', wl=('PDC', 'WORLD'), wr=('TOPS', 'DARTS'), hd=[(110, 5, 10), (36, 2, 5)],
+          strip=['PDC', 'WORLD DARTS CHAMPIONSHIP', 'TOPS', 'ALEXANDRA PALACE'], sbg=(12, 4, 6), shi=(214, 28, 36), bhi=(140, 12, 17), c1=red, c2=gld, spill=(1, .60, .46), glow1=(1, .34, .22), glow2=(1, .28, .18), fin=(1, .70, .32), edge=(1, .62, .28), ring_led=(1, .93, .82), pyro=(1, .70, .34),
+          bar=['WINMAU', 'PDC', 'TARGET', 'TOPS', 'RED DRAGON', 'WORLD CHAMPIONSHIP', 'UNICORN', 'TOPS'], relay=('180', 'MAXIMUM'))
 def g_burst(w, h, c, dimr=1.35):
-    im = sunburst(w, h, c, [(186, 10, 16), (52, 2, 6), (140, 6, 11), (26, 1, 4)], 20, dimr, soft=.9)
-    return rings(im, c, [h * a for a in (.36, .52, .70)], (255, 190, 90, 90), [3, 2, 2])
+    im = sunburst(w, h, c, TH['burst'], 20, dimr, soft=.9)
+    return rings(im, c, [h * a for a in (.36, .52, .70)], TH['ring'], [3, 2, 2])
 
 def g_centre(w=1550, h=1350, bz=.4):
     c = (w / 2, h * bz); im = g_burst(w, h, c); d = ImageDraw.Draw(im, 'RGBA')
-    d.rectangle([0, h * .80, w, h], fill=(7, 5, 7, 240)); d.rectangle([0, h * .80, w, h * .80 + 6], fill=(232, 184, 74, 255))
-    ctext(d, (w / 2, h * .868), 'WORLD DARTS CHAMPIONSHIP', h * .088, (250, 244, 232), 6); ctext(d, (w / 2, h * .948), 'ALEXANDRA PALACE  LONDON', h * .046, (232, 184, 74), 8); return im
+    d.rectangle([0, h * .80, w, h], fill=(7, 5, 7, 240)); d.rectangle([0, h * .80, w, h * .80 + 6], fill=(*TH['acc'], 255))
+    if w > h: ctext(d, (w / 2, h * .868), TH['title'], h * .088, (250, 244, 232), 6); ctext(d, (w / 2, h * .948), TH['sub'], h * .046, TH['acc'], 8)
+    else: a, b = TH['title'].rsplit(' ', 1); ctext(d, (w / 2, h * .846), a, h * .055, TH['acc'], 7); ctext(d, (w / 2, h * .925), b, h * .098, (250, 244, 232), 7)
+    return im
 
 def g_wing(side, w=1100, h=1000):
     c = (w * (1.25 if side < 0 else -.25), h * .42); im = g_burst(w, h, c); d = ImageDraw.Draw(im, 'RGBA')
     d.polygon([(0, h), (0, h * .72), (w, h * .60), (w, h)] if side < 0 else [(0, h), (0, h * .60), (w, h * .72), (w, h)], fill=(6, 5, 7, 230))
-    ctext(d, (w / 2, h * .33), 'PDC' if side < 0 else 'TOPS', h * (.46 if side < 0 else .40), (252, 247, 238), 10); ctext(d, (w / 2, h * .83), 'WORLD' if side < 0 else 'DARTS', h * .17, (232, 184, 74), 8); return im
+    ctext(d, (w / 2, h * .33), (TH['wl'] if side < 0 else TH['wr'])[0], h * (.46 if side < 0 else .40), (252, 247, 238), 10); ctext(d, (w / 2, h * .83), (TH['wl'] if side < 0 else TH['wr'])[1], h * .17, TH['acc'], 8); return im
 
 def g_header(w=2600, h=330):
-    im = sunburst(w, h, (w / 2, h * 2.6), [(110, 5, 10), (36, 2, 5)], 60, 1.1); d = ImageDraw.Draw(im, 'RGBA'); d.rectangle([0, 0, w, 7], fill=(232, 184, 74, 255)); d.rectangle([0, h - 7, w, h], fill=(232, 184, 74, 255))
-    ctext(d, (w / 2, h * .53), 'WORLD DARTS CHAMPIONSHIP', h * .74, (255, 250, 240), 16); return im
+    im = sunburst(w, h, (w / 2, h * 2.6), TH['hd'], 60, 1.1); d = ImageDraw.Draw(im, 'RGBA'); d.rectangle([0, 0, w, 7], fill=(*TH['acc'], 255)); d.rectangle([0, h - 7, w, h], fill=(*TH['acc'], 255))
+    ctext(d, (w / 2, h * .53), TH['title'], h * .74, (255, 250, 240), 16); return im
 
 def g_strip(txts, w=3000, h=150, bg=(12, 4, 6), fg=(250, 244, 232), hi=(214, 28, 36)):
     im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); n = len(txts); cw = w / n
@@ -84,6 +89,7 @@ def organ(y, x0, pipe, wood, z0, tall, W=2.2):
     p.obj('pipes', pipe); w.obj('case', wood)
 
 def hall():
+    glow((0, END - 3, 12), (1, .58, .28), .8); [glow((x, y, 5), (1, .36, .15), .45) for y in (-10, -26, -42) for x in (-17, 17)]
     brick = mat('stock', (.34, .25, .165), .82, 0, .1, 2.2, bump=.35, bscale=16, colvar=.4); stone = mat('stone', (.42, .37, .30), .7, 0, .12, 3., bump=.2, bscale=26, colvar=.25); iron = mat('iron', (.055, .06, .065), .42, .5)
     L = END - BACK; bays = 15; bw = L / bays; trim = MB(); bars = MB(); gl = MB(); P = MB()
     for sx in (-1, 1):
@@ -130,25 +136,33 @@ def hall():
             spot('vaultup', (sx * (HW - 1.2), y, WALL - .5), (sx * 4, y, APEX), (1, .50, .22), 700, 70, 1.)
 
 def stage(board=True):
-    blk = mat('stagefloor', (.010, .010, .011), .12, 0, .07, 1.6, bump=.012, bscale=9, colvar=.3); bm_ = mat('blackmetal', (.02, .02, .022), .4, .6)
+    blk = mat('stagefloor', (.010, .010, .0105), .13, 0, .035, 5., bump=.006, bscale=14, colvar=.2); bm_ = mat('blackmetal', (.02, .02, .022), .4, .6)
     b = MB(); W = 9.4; D = 8.; b.box((0, D / 2, SZ / 2 - .02), (2 * W, D, SZ - .04), .03); b.obj('stagebox', mat('fascia', (.012, .012, .013), .5)); t = MB(); t.box((0, D / 2, SZ - .02), (2 * W + .06, D + .06, .04), .012); t.obj('stagetop', blk)
-    strip = bimg('strip', g_strip(['PDC', 'WORLD DARTS CHAMPIONSHIP', 'TOPS', 'ALEXANDRA PALACE'], 3000, 330)); tr = MB(); tl = MB(); st = MB(); n = 7
+    strip = bimg('strip', g_strip(TH['strip'], 3000, 330, TH['sbg'], hi=TH['shi'])); tr = MB(); tl = MB(); st = MB(); n = 7
     for sx in (-1, 1): panel('fascialed', W - 1.85, .86, led('fled', strip, 1.4, (12, 1)), (sx * (W + 1.85) / 2, -.12, SZ / 2 + .07), depth=.08); tl.box((sx * (W + 1.85) / 2, -.05, SZ), (W - 1.85, .03, .022), .004)
     for i in range(n): z = SZ * (i + 1) / n; y = -(n - i) * .30; st.box((0, y / 2, z - .03), (3.3, -y, .06), .012); st.box((0, y + .02, z - .11), (3.26, .02, .16), .004); tl.box((0, y - .004, z - .035), (3.2, .012, .02), .003)
     st.obj('steps', blk); tl.obj('stepled', emit('stepled', (1, .78, .48), 8.))
     for sx in (-1, 1): tr.box((sx * 1.7, -1.0, SZ / 2 - .1), (.08, 2.1, SZ + .1), .01)
     tr.obj('stringer', bm_); BY = 5.0; bz = SZ + 1.73; h = 4.7; w = 5.4; cz = SZ + .25 + h / 2
-    panel('centre', w, h, led('centre', bimg('gc', g_centre(bz=1 - (1.73 - .25) / h)), 1.5, (11, 9)), (0, BY, cz), depth=.3)
+    if not board: drapes([(-HW + .3, -9.6, 7.8, 7.2), (9.6, HW - .3, 7.8, 7.2)]); return
+    boardwall(Matrix.Translation((0, BY, SZ)), rings_=12.)
     for sx in (-1, 1): panel('wing', 5.0, 4.55, led('wing%d' % sx, bimg('gw%d' % sx, g_wing(sx)), 1.7, (10, 9)), (sx * 5.55, BY - .8, SZ + .25 + 2.27), rotz=-sx * .30, depth=.25)
     panel('header', 13.2, 1.6, led('header', bimg('gh', g_header()), 2.0, (26, 3)), (0, BY - .5, SZ + 6.05), tilt=.06, depth=.25)
-    c = MB(); q = MB()
-    for x in (-2.95, 2.95): c.box((x, BY - .05, SZ + 2.7), (.16, .2, 5.4), .02); q.box((x, BY - .16, SZ + 2.7), (.03, .02, 5.2), .003)
-    c.obj('goldfin', mat('goldfin', (.85, .58, .22), .24, 1., .06)); q.obj('finled', emit('finled', (1, .70, .32), 8.)); k = MB(); k.lathe([(0, -.05), (.78, -.05), (.80, -.03), (.80, .02)], n=96, M=Matrix.Translation((0, BY - .02, bz)) @ Matrix.Rotation(math.pi / 2, 4, 'X')); k.obj('bdisc', mat('bdisc', (.012, .012, .013), .3, 0, .06, coat=.5))
     if board:
-        dartboard(Matrix.Translation((0, BY - .07, bz)), .34, (.47, .53), rings=12.)
         for sx in (-1, 1): spot('bl', (sx * 1.2, 2.4, SZ + 4.6), (0, BY, bz), (1, .95, .88), 230, 16, .5, .05)
         oy = BY - .11 - 2.37; m = MB(); m.box((0, (oy + BY) / 2 - .1, SZ + .006), (.72, 2.9, .012), .004); m.obj('mat', mat('dartmat', (.02, .02, .022), .7, 0, .08)); l = MB(); l.box((0, oy, SZ + .02), (.76, .045, .04), .006); l.obj('ocheline', mat('ochew', (.85, .84, .8), .45))
     drapes([(-HW + .3, -8.2, 3.5, 6.8), (8.2, HW - .3, 3.5, 6.8), (-8.6, 8.6, 6.9, SZ + 5.6)])
+
+def boardwall(M, w=5.4, h=4.7, rings_=12., gain=1.5):
+    """Set wall with the board at 1.73 m above the stage; M = foot centre of the wall, local -y faces the thrower."""
+    O = set(bpy.data.objects); cz = .25 + h / 2
+    panel('centre', w, h, led('centre', bimg('gc', g_centre(int(1350 * w / h), 1350, bz=1 - (1.73 - .25) / h)), gain, (round(w / .5), 9)), (0, 0, cz), depth=.3); c = MB(); q = MB(); f = MB(); f.box((0, .1, .12), (w + .3, .7, .24), .02); f.obj('plinth', mat('blackmetal', (.02, .02, .022), .4, .6))
+    for sx in (-1, 1): x = sx * (w / 2 + .25); c.box((x, -.05, 2.7), (.16, .2, 5.4), .02); q.box((x, -.16, 2.7), (.03, .02, 5.2), .003)
+    c.obj('goldfin', mat('goldfin', (.85, .58, .22), .24, 1., .06)); q.obj('finled', emit('finled', TH['fin'], 8.))
+    k = MB(); k.lathe([(0, -.05), (.78, -.05), (.80, -.03), (.80, .02)], n=96, M=Matrix.Translation((0, -.02, 1.73)) @ Matrix.Rotation(math.pi / 2, 4, 'X')); k.obj('bdisc', mat('bdisc', (.012, .012, .013), .3, 0, .06, coat=.5))
+    bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in O]
+    for o in new: o.matrix_world = M @ o.matrix_world
+    dartboard(M @ Matrix.Translation((0, -.07, 1.73)), .34, (.47, .53), rings=rings_, ringcol=TH['ring_led'])
 
 def drapes(L):
     dr = MB()
@@ -167,12 +181,12 @@ def rig():
         for x in (-9, -3, 3, 9): ch.tube((x, y, (H2 if y < -5 else TZ) + .2), (x, y, 19), .014, 5)
     ch.obj('chains', mat('chain', (.1, .1, .1), .4, .8)); n = 11
     for i in range(n):
-        x = -9 + 18 * i / (n - 1); u = i - (n - 1) / 2; mover((x, -1.0, TZ - .58), (x * 1.6 + u * .6, -15 - 2.4 * abs(u), 1.2), wht if i % 2 == 0 else red, 1.0, 560, 1.5, 30, 30, 1.2)
-    for i in range(8): x = -8 + 16 * i / 7; mover((x, 6.2, SZ + 5.9), (x * 2.9, -7, 24), wht if i % 3 else gld, .85, 0, 1.2, 30, 30, 1.1, hang=False)
+        x = -9 + 18 * i / (n - 1); u = i - (n - 1) / 2; mover((x, -1.0, TZ - .58), (x * 1.6 + u * .6, -15 - 2.4 * abs(u), 1.2), wht if i % 2 == 0 else TH['c1'], 1.0, 560, 1.5, 30, 30, 1.2)
+    for i in range(8): x = -8 + 16 * i / 7; mover((x, 6.2, SZ + 5.9), (x * 2.9, -7, 24), wht if i % 3 else TH['c2'], .85, 0, 1.2, 30, 30, 1.1, hang=False)
     for j, y in enumerate(ys):
         for i in range(8):
             x = -13 + 26 * i / 7; f = i % 2
-            mover((x, y, H2 - .58), (x * .25 + (1.6 if f else -1.6), 1.2, SZ + 1) if f else (x * 1.02, y + 7, 0), wht if f else (red if (i // 2 + j) % 2 else gld), .62 if f else .60, 130 if f else 520, 1.25, 26 if f else 12.5, 24, 1.05)
+            mover((x, y, H2 - .58), (x * .25 + (1.6 if f else -1.6), 1.2, SZ + 1) if f else (x * 1.02, y + 7, 0), wht if f else (TH['c1'] if (i // 2 + j) % 2 else TH['c2']), .62 if f else .60, 130 if f else 520, 1.25, 26 if f else 12.5, 24, 1.05)
     sp = MB(); gr = MB()
     for sx in (-1, 1):
         for i in range(11): t = -.03 - .042 * i; c = V((sx * 8.5, -1.5 - .007 * i * i, TZ - .8 - .33 * i)); q = Matrix.Rotation(t, 3, 'X'); sp.box(c, (1.05, .55, .31), .02, q); gr.box(c + q @ V((0, -.28, 0)), (.98, .02, .26), .006, q)
@@ -187,30 +201,39 @@ def walkway(barrier=True):
     s = MB(); s.quad((-WW, WY1, WZ), (WW, WY1, WZ), (WW, WY0, WZ), (-WW, WY0, WZ)); s.obj('walkway', m); fr = MB(); l = MB(); L_ = WY0 - WY1; ym = (WY0 + WY1) / 2
     fr.box((0, ym, WZ / 2 - .01), (2 * WW + .16, L_, WZ - .02), .01)
     for sx in (-1, 1): fr.box((sx * (WW + .05), ym, WZ), (.09, L_, .03), .008); l.box((sx * (WW + .105), ym, WZ - .05), (.012, L_, .03), .003)
-    l.obj('walkedge', emit('walkedge', (1, .62, .28), 6.)); bm_ = mat('blackmetal', (.02, .02, .022), .4, .6); x = WW + .42
-    ts = ['WINMAU', 'PDC', 'TARGET', 'TOPS', 'RED DRAGON', 'WORLD CHAMPIONSHIP', 'UNICORN', 'TOPS']; im = bimg('barrier', g_strip(ts, 4096, 230, (12, 11, 13), hi=(140, 12, 17))); m = printed('barrier', im, .32); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = .12; m.node_tree.links.new(m.node_tree.nodes['Image Texture'].outputs[0], b.inputs['Emission Color']); m['g'] = 'base'
+    l.obj('walkedge', emit('walkedge', TH['edge'], 6.)); bm_ = mat('blackmetal', (.02, .02, .022), .4, .6); x = WW + .42
+    im = bimg('barrier', g_strip(TH['bar'], 4096, 230, (12, 11, 13), hi=TH['bhi'])); m = printed('barrier', im, .32); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = .12; m.node_tree.links.new(m.node_tree.nodes['Image Texture'].outputs[0], b.inputs['Emission Color']); m['g'] = 'base'
     LL = 14.; y = WY0 - .3
     while y > WY1 + 4 and barrier:
         for sx in (-1, 1): X = sx * x; q = [(X, y - LL, .1), (X, y, .1), (X, y, .92), (X, y - LL, .92)] if sx < 0 else [(X, y, .1), (X, y - LL, .1), (X, y - LL, .92), (X, y, .92)]; b2 = MB(); b2.quad(*[V(p) for p in q]); b2.obj('bar', m); fr.box((X + sx * .05, y - LL / 2, .52), (.09, LL, .96), .015); fr.box((X + sx * .04, y - LL / 2, 1.02), (.16, LL, .06), .02)
         y -= LL
     fr.obj('walkframe', bm_)
 
+RAKE = .24
 def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=None):
-    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=5, wave=3.2, pint=2.6, phone=1.5, sign=.45, chest=1.2, point=1.6, stand=1.); xs = xs or [3.15 + 2.3 * i for i in range(5)]; col = rng.choice
+    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=5, wave=3.2, pint=2.6, phone=1.5, sign=.45, chest=1.2, point=1.6, stand=1.); xs = xs or [3.35 + 2.3 * i for i in range(5)]; rz = MB()
+    zf = lambda ax: 0. if ax < 2.2 else RAKE * (1 + int((ax - 2.2) / 2.3))
+    for sx in (-1, 1):
+        for i in range(5): z = zf(2.3 + 2.3 * i); rz.box((sx * (3.35 + 2.3 * i), (y0 + y1) / 2, z / 2), (2.29, y0 - y1 + 1, z), .02)
+    rz.obj('risers', mat('blackmetal', (.02, .02, .022), .4, .6))
+    rail = [(sx, y0 - .3 - .52 * i) for sx in (-1, 1) for i in range(int((y0 - y1) / .52))]
+    for sx, yy in rail:
+        if rng.random() < .1 or (clear and clear(sx * 2, yy)): continue
+        d = math.hypot(sx * 2 - cam[0], yy - cam[1]); C.put((sx * (WW + .82 + rng.uniform(0, .1)), yy + rng.uniform(-.1, .1), 0), math.pi - math.atan2(-sx * 2, 3 - yy) + sx * rng.uniform(0, 1.1), None, dict(up=2, wave=4, phone=4, point=2, pint=1, sign=.5), 'near' if d < near_r else 'far')
     for sx in (-1, 1):
         for xi in xs:
             y = y0
             while y > y1:
-                L = 6.4; x = sx * xi; top.box((x, y - L / 2, .77), (.76, L, .045), .012); [leg.box((x, yy, .38), (.5, .05, .74), .01) for yy in (y - .5, y - L / 2, y - L + .5)]
-                for _ in range(26): q = V((x + rng.uniform(-.32, .32), y - rng.uniform(.1, L - .1), .793)); P.lathe([(0, 0), (.031, 0), (.043, .13)], q, 8); F.lathe([(.043, .13), (.04, .15), (0, .152)], q, 8)
+                L = 6.4; x = sx * xi; Z = zf(xi - .5); top.box((x, y - L / 2, Z + .77), (.76, L, .045), .012); [leg.box((x, yy, Z + .38), (.5, .05, .74), .01) for yy in (y - .5, y - L / 2, y - L + .5)]
+                for _ in range(26): q = V((x + rng.uniform(-.32, .32), y - rng.uniform(  .1, L - .1), Z + .793)); P.lathe([(0, 0), (.031, 0), (.043, .13)], q, 8); F.lathe([(.043, .13), (.04, .15), (0, .152)], q, 8)
                 for sd in (-1, 1):
                     yy = y - .3
                     while yy > y - L + .1:
                         px = x + sd * (.60 + rng.uniform(-.04, .08)); py = yy + rng.uniform(-.1, .1); yy -= rng.uniform(.5, .68)
                         if rng.random() < .05 or (clear and clear(px, py)): continue
                         wd = dict(W); d = math.hypot(px - cam[0], py - cam[1]); yaw = math.pi - math.atan2(-px, 3 - py) + rng.gauss(0, .35)
-                        if abs(px) < 3.2: wd['phone'] = 3.5; wd['stand'] = .3; yaw += (1 if sx > 0 else -1) * rng.uniform(0, .7)
-                        C.put((px, py, 0), yaw, None, wd, 'near' if d < near_r else 'far')
+                        if abs(px) < 3.2: wd['phone'] = 3.5; wd['stand'] = .3; yaw += sx * rng.uniform(0, .5)
+                        C.put((px, py, Z), yaw, None, wd, 'near' if d < near_r else 'far')
                 y -= L + 1.1
     top.obj('tables', mat('table', (.03, .028, .028), .3, 0, .12, 5., coat=.3)); leg.obj('tablelegs', mat('blackmetal', (.02, .02, .022), .4, .6)); P.obj('beers', BEER()); F.obj('foams', FOAM())
 
@@ -219,7 +242,7 @@ def tiers(C):
     b = MB(); rng = random.Random(5); W = dict(up=4, wave=3, phone=2.4, stand=2, chest=1, pint=1, sign=.35)
     for sx in (-1, 1):
         for i in range(6):
-            x = sx * (14.4 + i * .85); z = .55 * (i + 1); b.box((x, -31, z / 2), (.86, 54, z), .02); y = -4.4
+            x = sx * (14.4 + i * .85); z = 1.3 + .5 * (i + 1); b.box((x, -31, z / 2), (.86, 54, z), .02); y = -4.4
             while y > -57.5:
                 if (y + 60) % 13 > 1.2: C.put((x, y, z), math.pi - math.atan2(-x, 4 - y) * .9 + rng.gauss(0, .2), None, W)
                 y -= rng.uniform(.54, .74)
@@ -246,20 +269,70 @@ def confetti(n, box, seed=4):
         if k in B: B[k].obj('conf' + k, mat('conf' + k, c, .35, .5 if k == 'g' else 0))
 
 def crowdlight():
-    area('spill', (0, 3.6, SZ + 5.2), (0, -14, 1), (1, .60, .46), 900, 13, 3, 'led'); area('spillw', (0, -1.2, SZ + 7.6), (0, -16, 0), (.86, .91, 1), 620, 16, .6)
+    area('spill', (0, 3.6, SZ + 5.2), (0, -14, 1), TH['spill'], 900, 13, 3, 'led'); area('spillw', (0, -1.2, SZ + 7.6), (0, -16, 0), (1, .97, .93), 620, 16, .6)
     for y in (-14, -28, -42, -56): area('rim', (0, y - 6, 11), (0, y + 8, .8), (.62, .72, 1), 420, 26, .8, 'base')
-    glow((0, 4, SZ + 2.8), (1, .34, .22), 1.5, 'led'); [glow((x, 3.5, SZ + 2.6), (1, .28, .18), .9, 'led') for x in (-5.5, 5.5)]; glow((0, 3.8, SZ + 6), (1, .45, .28), .9, 'led'); glow((0, END - 3, 12), (1, .58, .28), .8)
-    [glow((x, y, 5), (1, .36, .15), .45) for y in (-10, -26, -42) for x in (-17, 17)]
+    glow((0, 4, SZ + 2.8), TH['glow1'], 1.5, 'led'); [glow((x, 3.5, SZ + 2.6), TH['glow2'], .9, 'led') for x in (-5.5, 5.5)]; glow((0, 3.8, SZ + 6), TH['glow1'], .9, 'led')
 
-VIEWS = {}
-def build(view, full=True):
-    reset(); hall(); rig(); walkway(); crowdlight(); stage(); q = 1 if full else 3
-    C = Crowd('fans', tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::q], hats=.2); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True); return C
+def relay():
+    """Delay screens over the crowd, facing the stage, plus the far rose window: what the player sees."""
+    for sx in (-1, 1):
+        im = Image.new('RGB', (900, 520)); im = g_burst(900, 520, (450, 230)); d = ImageDraw.Draw(im); ctext(d, (450, 215), TH['relay'][0], 300, (255, 248, 236)); ctext(d, (450, 430), TH['relay'][1], 92, TH['acc'], 8)
+        panel('relay', 6.2, 3.55, led('relay', bimg('relay', im), 1.6, (12, 7)), (sx * 8.2, -36, 8.2), rotz=math.pi - sx * .16, tilt=.08, depth=.2)
+    glow((8, -35, 8), TH['glow1'], .5, 'led'); glow((-8, -35, 8), TH['glow1'], .5, 'led')
 
-def shot_walk(C, full, cam=(0, -34.5, 1.62), vf=42, hz=.44, size=(1290, 2294), tz=2.6):
-    people(C, cam, 9 if full else 0); tiers(C); pyro((-4.6, -2.6, 2.6, 4.6)); c = camera(cam, (0, 5, tz), vf, *size, horizon=hz, fstop=5.6, focus=9.); return c
-def shot_title(C, full): shot_walk(C, full, (0, -46, 1.05), 46, .60)
+def farend():
+    stone = mat('stone'); rs = MB(); rg = MB(); c = V((0, BACK + .3, 15.5)); r = 4.2; ring_ = lambda cc, rr, th, k=64: [rs.tube(cc + V((rr * math.cos(a), 0, rr * math.sin(a))), cc + V((rr * math.cos(a + 2 * math.pi / k), 0, rr * math.sin(a + 2 * math.pi / k))), th, 8, cap=False) for a in np.linspace(0, 2 * math.pi, k, endpoint=False)]
+    rg._add([c + V((r * math.cos(a), -.14, r * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)], [tuple(range(64))]); ring_(c, r, .26); ring_(c, r * .6, .1); ring_(c, r * .24, .1)
+    for k in range(16): a = 2 * math.pi * k / 16; u = V((math.cos(a), 0, math.sin(a))); rs.tube(c + u * r * .24, c + u * r, .07, 6)
+    rs.obj('rose2', stone); rg.obj('rose2g', stained('rosewin2', 2.4, 2.2)); [spot('endup', (x, BACK + 3, 7), (x, BACK, 16), gld if x else TH['c1'], 700, 60, 1.) for x in (-14, -7, 0, 7, 14)]
+
+FULLSET = lambda v: v in ('walk', 'title', 'wide', 'card', 'heads')
+HALL = [hall]          # other venues swap this
+def crowdlib(full, pal='fans', hats=.3): return Crowd(pal, tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3], hats=hats)
+def build(view, full=True, hero=False, pal='fans', hats=.3):
+    reset(); HALL[0](); rig(); walkway(); crowdlight(); stage(FULLSET(view)); C = crowdlib(full, pal, hats); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True)
+    if hero and view in HERO: put_hero(*HERO[view])
+    return C
+
+def put_hero(loc, yaw, p, h=1.8, lights=True, key='hayden'):
+    """Preview only: a shipped figure standing in the set under the venue's own figure lights."""
+    arm, me = load_char(key, None, 1024, None); pose(arm, p); ms = bake(arm, me); o = link(bpy.data.objects.new('hero', ms)); o.matrix_world = Matrix.Translation(V(loc)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Scale(h, 4)
+    for x in me + [arm]: bpy.data.objects.remove(x)
+    if lights: hero_lights(loc, h)
+    return o
+
+# figure lights in pane-camera space (x right, y up, z to camera), the same numbers go into the json
+FIG = dict(key=dict(dir=(-.55, .62, .56), color=(1, .94, .86), intensity=3.0), rim=dict(dir=(.72, .42, -.55), color=(1, .30, .16), intensity=2.6), rim2=dict(dir=(-.70, .50, -.51), color=(.72, .84, 1), intensity=1.8), fill=dict(dir=(.5, .05, .86), color=(1, .62, .48), intensity=.5))
+def hero_lights(loc, h):
+    R = bpy.context.scene.camera.matrix_world.to_3x3(); f = R @ V((0, 0, 1)); f.z = 0; f.normalize(); r = V((0, 0, 1)).cross(f); head = V(loc) + V((0, 0, h * .8))
+    for k, l in FIG.items(): d = r * l['dir'][0] + V((0, 0, l['dir'][1])) + f * l['dir'][2]; area('fig' + k, head + d.normalized() * 3.2, head, l['color'], l['intensity'] * 42, .7 if k != 'fill' else 2.5, .7 if k != 'fill' else 2.5)
+
+WALKCAM = (0, -34.5, 1.72)
+HERO = dict(walk=((0, -30.3, WZ), 0, 'stand'), title=((0, -41.2, WZ), 0, 'stand'), wide=((0, -35.4, WZ), 0, 'stand'), oche=((-1.35, 3.85, SZ), 0, 'throw'), pane=((0, 2.6, SZ), 0, 'throw'))
+def shot_walk(C, full, cam=WALKCAM, vf=42, hz=.43, size=(1290, 2294)):
+    people(C, cam, 9 if full else 0); tiers(C); pyro((-4.6, -2.6, 2.6, 4.6)); return camera(cam, (0, 5, 2), vf, *size, horizon=hz, fstop=5.6, focus=9.)
+def shot_title(C, full): shot_walk(C, full, (0, -46, 1.15), 46, .60)
 def shot_wide(C, full): shot_walk(C, full, (0, -40, 1.5), 44, .60, (1920, 1080))
 def shot_card(C, full):
-    people(C, (3, -30), 7 if full else 0); tiers(C); pyro((-4.6, -2.6, 2.6, 4.6)); camera((4.2, -27, 4.2), (-.4, 4, 4.6), 34, 1200, 675, fstop=8, focus=24)
-    p = C.put((.2, 2.35, SZ), math.pi, 'throw' if 'throw' in C.lib['far'] else 'point', scale=1.8, torch=0)
+    people(C, (3, -30), 7 if full else 0); tiers(C); pyro((-4.6, -2.6, 2.6, 4.6)); camera((4.2, -27, 4.2), (-.4, 4, 4.6), 34, 1200, 675, fstop=8, focus=24); C.put((.2, 2.35, SZ), math.pi, 'point', scale=1.8, torch=0)
+
+def shot_oche(C, full):
+    """Side-on on the stage: freestanding set wall on the left, oche line, the hall beyond."""
+    if HALL[0] is hall: farend()
+    relay(); people(C, (-1, 6), 11 if full else 0); tiers(C); cam = V((-1.0, 6.9, SZ + 1.52)); bd = V((cam.x + 1.02, cam.y - 3.7, 0)); n = V((-.80, .60, 0)); th = math.atan2(n.x, -n.y); u = V((math.cos(th), math.sin(th), 0)); W = 3.3
+    # local x of the wall runs along u; the board sits off-centre so the wall ends about 1 m beyond it
+    M = Matrix.Translation(V((bd.x, bd.y, SZ)) - n * .11) @ Matrix.Rotation(th, 4, 'Z'); boardwall(M, 2.7, 3.5, 11., 1.25)
+    b0 = V((bd.x, bd.y, SZ)); o0 = b0 + n * 2.02; l = MB(); q = Matrix.Rotation(th, 3, 'Z'); l.box(o0 + V((0, 0, .02)), (.9, .05, .04), .006, q); l.obj('ocheline', mat('ochew', (.85, .84, .8), .45)); m = MB(); m.box(b0 + n * 1.3 + V((0, 0, .005)), (.9, 2.6, .010), .004, q); m.obj('mat', mat('dartmat', (.02, .02, .022), .7, 0, .08))
+    spot('bl', b0 + n * 1.7 + V((.8, .6, 3.4)), b0 + V((0, 0, 1.73)), (1, .95, .88), 240, 18, .5, .05); spot('br', b0 + n * 2.2 + V((-.6, -.8, 3.2)), b0 + V((0, 0, 1.73)), (1, .95, .88), 160, 18, .5, .05); area('pool', o0 + V((0, 0, 4.5)), o0, (1, .93, .84), 60, .5, .5)
+    camera(cam, cam + V((.36, -4, 0)), 62, 1290, 2294, horizon=.40, fstop=4., focus=3.9)
+
+PANEP = V((0, 2.6, SZ + 1.5))
+def shot_pane(C, full, seecam=None):
+    if HALL[0] is hall: farend()
+    relay(); people(C, (0, 2), 10 if full else 0); tiers(C); camera((.95, 5.0, SZ + 1.42), PANEP, 27, 1290, 1130, horizon=.52, fstop=1.0, focus=2.55)
+def shot_env(C, full):
+    shot_pane(C, full); pano(PANEP, bpy.context.scene.camera)
+def shot_heads(C, full):
+    """Foreground card for the walk: a few raised hands and heads low in the corners, on transparent."""
+    c = shot_walk(C, full); [setattr(o, 'visible_camera', False) for o in bpy.data.objects if o.type in ('MESH', 'CURVE', 'FONT')]; bpy.context.scene.render.film_transparent = True; POST['beams'].clear(); POST['glints'].clear(); POST['glow'].clear()
+    for x, y, p, i, yaw in ((-1.05, -32.9, 'up', 3, .1), (-1.42, -32.5, 'phone', 8, -.2), (1.12, -32.8, 'wave', 5, .15), (1.5, -32.4, 'pint', 11, -.1)): o = C.put((x, y, -.35), math.pi + yaw, p, None, 'near', 1.72, 0, i); o.visible_camera = True

@@ -32,8 +32,8 @@ def link(o, coll=None):
 GW = dict(base=(1, 0, 0, 0), beam=(.25, .75, 0, 0), wash=(.4, .6, 0, 0), phone=(.3, 0, .7, 0), led=(.62, 0, .38, 0), pyro=(0, 0, 1, 0), walk=(0, 0, 0, 1))
 GI = dict(base=0, a=1, b=2, c=3)
 def set_group(g):
-    """Scale every light and emissive material to its share of group g ('full' = all of it, walkway included)."""
-    w = lambda k: sum(GW[k]) if g == 'full' else GW[k][GI[g]]
+    """Scale every light and emissive material to its share of group g ('full' = base + a + b)."""
+    w = lambda k: sum(GW[k][:3]) if g == 'full' else GW[k][GI[g]]
     for l in bpy.data.lights:
         if 'e0' not in l: l['e0'] = l.energy
         l.energy = l['e0'] * w(l.get('g', 'base'))
@@ -343,8 +343,8 @@ POSES = {
  'throw': dict(L=[(.3, .1, -1), (.1, -.5, -.6)], R=[(-.25, -.85, .25), (.1, .1, 1)], fist=1, lean=3),
 }
 PAL = {
- 'fans': [(.55, .02, .02), (.02, .04, .22), (.75, .72, .66), (.7, .16, .01), (.02, .02, .025), (.75, .45, .03), (.02, .16, .06), (.12, .12, .13), (.03, .18, .42), (.6, .58, .55), (.35, .02, .06), (.02, .02, .03)],
- 'tasman': [(.0, .16, .06), (.8, .48, .02), (.015, .015, .018), (.8, .5, .03), (.02, .02, .02), (.0, .2, .08), (.7, .7, .68), (.02, .02, .022), (.01, .12, .05), (.85, .55, .04)],
+ 'fans': [(.32, .015, .015), (.015, .025, .11), (.50, .48, .44), (.42, .09, .008), (.018, .018, .02), (.42, .25, .02), (.015, .09, .035), (.08, .08, .085), (.03, .09, .20), (.34, .33, .31), (.18, .015, .035), (.02, .02, .024)],
+ 'tasman': [(.005, .10, .04), (.60, .34, .015), (.015, .015, .018), (.62, .36, .02), (.02, .02, .02), (.005, .12, .05), (.45, .45, .44), (.02, .02, .022), (.008, .08, .035), (.60, .36, .025)],
  'pros': [(.02, .02, .025), (.03, .05, .2), (.4, .02, .03), (.02, .02, .022), (.1, .1, .11), (.02, .14, .2), (.02, .02, .02), (.25, .25, .26)],
 }
 SIGNS = ['180', 'TOPS', 'HI MUM', '170', 'OCHE!', 'D16', '9 DARTS', 'LOVE\nDARTS']
@@ -436,6 +436,42 @@ def hat_parts(c, r):
     e = V(c) + pts[-1][0]; w.lathe([(.001, -.032), (.024, -.022), (.033, 0), (.024, .022), (.001, .032)], e, 12)
     return f, w
 
+def costume(kind, c, r):
+    """Fancy-dress headgear fitted to a head: c = centre of the hat line, r = half width. Returns [(MB, material)]."""
+    c = V(c); A = MB(); B = MB(); T = Matrix.Translation(c)
+    if kind == 'santa': f, w = hat_parts(c, r * .98); return [(f, mat('felt', (.42, .008, .012), .85, bump=.4, bscale=300)), (w, mat('fur', (.70, .68, .64), .95, bump=.8, bscale=200))]
+    if kind == 'sombrero':
+        A.lathe([(r * 2.3, .075), (r * 2.25, .05), (r * 1.7, .0), (r * 1.02, .0), (r * .95, .06), (r * .55, .24), (r * .2, .27), (0, .27)], c, 24); B.lathe([(r * 1.04, .005), (r * 1.02, .05), (r * .97, .055)], c, 24); return [(A, mat('straw', (.50, .33, .12), .8, bump=.5, bscale=220)), (B, mat('band', (.05, .22, .30), .7))]
+    if kind == 'crown':
+        A.lathe([(r * 1.04, .0), (r * 1.08, .01), (r * 1.08, .05), (r * 1.04, .055)], c, 24)
+        for k in range(8): a = k * math.pi / 4; p = c + V((r * 1.06 * math.cos(a), r * 1.06 * math.sin(a), .05)); A.tube(p, p + V((.01 * math.cos(a), .01 * math.sin(a), .085)), .026, 6, .004); B.lathe([(0, -.012), (.013, 0), (0, .012)], p + V((.01 * math.cos(a), .01 * math.sin(a), .095)), 8)
+        return [(A, mat('goldhat', (.80, .52, .16), .3, 1., .1)), (B, mat('ruby', (.45, .01, .03), .15))]
+    if kind == 'cone':
+        A.tube(c, c + V((0, 0, .34)), r * .92, 20, .02); A.box(c, (r * 2.4, r * 2.4, .02), .008); B.tube(c + V((0, 0, .12)), c + V((0, 0, .20)), r * .92 * .66 + .004, 20, r * .92 * .44 + .004); return [(A, mat('conehat', (.75, .13, .01), .5)), (B, mat('conew', (.75, .75, .72), .4))]
+    if kind == 'chef': A.lathe([(r * .98, 0), (r * 1.0, .10), (r * 1.25, .14), (r * 1.38, .20), (r * 1.2, .27), (r * .6, .30), (0, .30)], c, 20); return [(A, mat('linen', (.70, .69, .66), .85, bump=.4, bscale=120))]
+    if kind == 'viking':
+        A.lathe([(r * 1.05, 0), (r * 1.04, .06), (r * .85, .13), (r * .45, .18), (0, .19)], c, 20)
+        for sx in (-1, 1):
+            q = [c + V((sx * (r + d), 0, z)) for d, z in ((-.01, .05), (.07, .07), (.12, .13), (.135, .21))]
+            for (a, b), (r0, r1) in zip(zip(q[:-1], q[1:]), ((.036, .03), (.03, .018), (.018, .004))): B.tube(a, b, r0, 10, r1)
+        return [(A, mat('helm', (.30, .30, .32), .35, 1.)), (B, mat('horn', (.60, .52, .38), .5))]
+    if kind == 'ears':
+        for sx in (-1, 1): p = c + V((sx * r * .5, 0, .06)); A.tube(p, p + V((sx * .02, 0, .13)), .026, 10, .04); A.tube(p + V((sx * .02, 0, .13)), p + V((sx * .04, .01, .25)), .04, 10, .006)
+        A.lathe([(r * 1.0, .03), (r * 1.03, .04), (r * 1.0, .05)], c, 20); return [(A, mat('plushpink', (.62, .22, .30), .95, bump=.6, bscale=180))]
+    if kind == 'tophat': A.lathe([(r * 1.6, .012), (r * 1.58, 0), (r * .98, .0), (r * .95, .06), (r * 1.02, .26), (r * .98, .27), (0, .27)], c, 24); B.lathe([(r * 1.0, .01), (r * 1.0, .055), (r * .97, .06)], c, 24); return [(A, mat('silk', (.012, .012, .014), .35)), (B, mat('hatred', (.45, .01, .015), .5))]
+    if kind in ('afro', 'afro2'):
+        rng = random.Random(3)
+        for _ in range(46): a = rng.uniform(0, 6.28); e = rng.uniform(-.15, 1.4); p = c + V((math.cos(a) * math.cos(e) * r * 1.25, math.sin(a) * math.cos(e) * r * 1.2 + .02, math.sin(e) * r * 1.25 + .0)); q = .055; A.lathe([(0, -q), (q * .7, -q * .7), (q, 0), (q * .7, q * .7), (0, q)], p, 7)
+        return [(A, mat(kind, (.55, .02, .30) if kind == 'afro' else (.02, .16, .55), .95, bump=.9, bscale=90))]
+    if kind == 'party': A.tube(c + V((0, 0, .03)), c + V((.01, 0, .30)), r * .62, 18, .004); B.lathe([(0, -.03), (.03, 0), (0, .03)], c + V((.01, 0, .31)), 8); return [(A, mat('partyhat', (.05, .20, .50), .4)), (B, mat('goldhat', (.80, .52, .16), .3, 1., .1))]
+    if kind == 'hard': A.lathe([(r * 1.35, .01), (r * 1.32, 0), (r * 1.06, .015), (r * 1.0, .09), (r * .7, .165), (0, .19)], c, 22); return [(A, mat('hardhat', (.80, .45, .01), .25, coat=.5))]
+    if kind == 'boardhat':     # a dartboard worn as a halo
+        X = Matrix.Translation(c + V((0, .05, .10))) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+        for b, r0, r1, z in ((A, 0, .30, 0), (B, .13, .16, .004), (B, .24, .27, .004)): b.lathe([(r0, z + .012), (r1, z + .012), (r1, -.01), (r0, -.01)], n=20, M=X)
+        return [(A, mat('bh1', (.03, .03, .03), .7)), (B, mat('bh2', (.45, .02, .03), .7))]
+    return []
+COSTUMES = ['santa', 'santa', 'sombrero', 'crown', 'cone', 'chef', 'viking', 'ears', 'tophat', 'afro', 'afro2', 'party', 'hard', 'boardhat']
+
 def bake(arm, meshes, extra=()):
     """Posed copy as a single mesh; extra = [(MB, material)]."""
     dg = bpy.context.evaluated_depsgraph_get(); bm = bmesh.new(); mats = []
@@ -460,7 +496,7 @@ def bake(arm, meshes, extra=()):
 class Crowd:
     """Library of posed people as shared meshes: lib[lod][pose] = [(mesh, phone_local or None)]."""
     def __init__(s, pal='fans', poses=('up', 'wave', 'pint', 'phone', 'sign', 'chest', 'point', 'stand'), keys=None, tris=3200, hats=.0, tex=512, near=0):
-        s.lib = {}; keys = keys or CROWD; s.coll = bpy.data.collections.new('crowd'); bpy.context.scene.collection.children.link(s.coll); s.n = 0
+        s.lib = {}; keys = keys or CROWD; s.coll = bpy.data.collections.new('crowd'); bpy.context.scene.collection.children.link(s.coll); s.n = 0; s.k = 0
         for lod, t in (('far', tris), ('near', near)):
             if not t: continue
             s.lib[lod] = {p: [] for p in poses}
@@ -484,14 +520,17 @@ class Crowd:
                         for o in me: ev = o.evaluated_get(dg); P += [o.matrix_world @ v.co for v in ev.data.vertices]
                         P = np.array([v[:] for v in P]); hz = P[:, 2]; near_ = (np.abs(P[:, 0] - hd.x) < .16) & (np.abs(P[:, 1] - hd.y) < .16) & (hz > hd.z)
                         Q = P[near_]; zt = Q[:, 2].max(); band = Q[Q[:, 2] > zt - .09]; cx, cy = (band[:, 0].min() + band[:, 0].max()) / 2, (band[:, 1].min() + band[:, 1].max()) / 2; r = max(np.ptp(band[:, 0]), np.ptp(band[:, 1])) / 2
-                        f, w = hat_parts((cx, cy, zt - .07), r * .98); ex += [(f, mat('felt', (.5, .012, .015), .85, bump=.4, bscale=300)), (w, mat('fur', (.82, .8, .76), .95, bump=.8, bscale=200))]
+                        kind = COSTUMES[s.k % len(COSTUMES)]; s.k += 1; ex += costume(kind, (cx, cy, zt - .07), r * .98)
                     s.lib[lod][p].append((bake(arm, me, ex), ph))
                 for o in me: bpy.data.objects.remove(o)
                 bpy.data.objects.remove(arm)
     def put(s, loc, face, pose_=None, w=None, lod='far', scale=None, torch=1., idx=None):
         """face = yaw in radians the person looks along (0 = -y)."""
         L = s.lib.get(lod) or s.lib['far']
-        if pose_ is None: pose_ = RNG.choices(list(w), list(w.values()))[0]
+        if pose_ is None:
+            if 'phone' in w:   # phones come in clusters: about 1 person in 6 overall, in patches
+                q = math.sin(loc[0] * .9 + 2.1 * math.sin(loc[1] * .31)) * math.sin(loc[1] * .47 + 1.3 * math.sin(loc[0] * .4)); w = dict(w); w['phone'] *= 5. if q > .38 else 1.1 if q > .1 else .12
+            pose_ = RNG.choices(list(w), list(w.values()))[0]
         me, ph = RNG.choice(L[pose_]) if idx is None else L[pose_][idx % len(L[pose_])]; o = bpy.data.objects.new('p', me); s.coll.objects.link(o); k = scale or RNG.uniform(1.62, 1.86)
         o.matrix_world = Matrix.Translation(V(loc)) @ Matrix.Rotation(face, 4, 'Z') @ Matrix.Scale(k, 4); s.n += 1
         if ph is not None and torch: glint(o.matrix_world @ ph, (1, .97, .9) if RNG.random() < .7 else (.8, .9, 1), RNG.uniform(.5, 1.2) * torch, .01, 'phone')
@@ -520,7 +559,7 @@ def render(name, samples=24, clampi=6., grp='full', scale=1.):
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .01 if samples > 100 else .05
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 12
     c.sample_clamp_indirect = clampi; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = True; sc.render.use_persistent_data = False
-    vl = sc.view_layers[0]; vl.use_pass_position = True; sc.render.film_transparent = False
+    vl = sc.view_layers[0]; vl.use_pass_position = True
     s = sc.render.image_settings; s.media_type = 'MULTI_LAYER_IMAGE'; s.file_format = 'OPEN_EXR_MULTILAYER'; s.color_depth = '32'
     p = os.path.join(TMP, name + '.exr'); sc.render.filepath = p; cam = sc.camera; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); o = cam.matrix_world.translation.copy()
     # visible glints only (ray cast to each)
