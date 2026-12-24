@@ -7,6 +7,10 @@ if (grp === 'career') { process.argv = [process.argv[0], process.argv[1], arg ||
 const root = path.resolve(__dirname, '../..'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; let f = path.join(root, u); if (!fs.existsSync(f) && fs.existsSync(path.join(root, 's3', u))) f = path.join(root, 's3', u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 const QS = process.env.QS || '';
+/* "feel <scene>[ old]": motion strips on a virtual clock, tools/look/feel.js */
+/* "sim [old]": the player sim (win rate per level, Lee's real darts, the Circuit field) with and without the feel layer */
+if (grp === 'sim') { srv.close(); const o = arg === 'old', r = require('child_process').spawnSync('node', [path.join(root, 'tests/sim-player.js'), '400'], { env: Object.assign({}, process.env, { CI: '', S4: '1', CIRC: '1', JOINT: '1', PROFILES: path.join(root, 'tests/sim-player-qa-row1.json'), QS: o ? '?s3=1&s4=1&feel=0' : '?s3=1&s4=1' }), encoding: 'utf8' }); fs.writeFileSync(path.join(out, 'sim' + (o ? '_old' : '') + '.txt'), r.stdout + r.stderr); process.exit(r.status || 0); }
+if (grp === 'feel') { srv.close(); const r = require('child_process').spawnSync('node', [path.join(__dirname, 'feel.js'), (process.argv[2] || '').replace(/^feel /, ''), out], { stdio: 'inherit' }); process.exit(r.status || 0); }
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1&dev=0${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
