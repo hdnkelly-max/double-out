@@ -67,8 +67,8 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
     await clear(); await step('06_promo', () => ev(() => { const d = document.createElement('div'); d.id = 's3Sheet'; d.className = 's3-sheet s3-promo'; d.setAttribute('role', 'dialog'); d.innerHTML = '<div class="s3-sbox"><span class="rb-kick">Promoted</span><b class="rb-big">DPNZ Tour</b><span class="rb-sub">New Zealand\u2019s best, every week, somewhere cold.</span><span class="s3-grant">Travel grant +$800</span><button class="rb-primary" type="button" id="s3Ok"><b>OK</b></button></div>'; document.getElementById('rbApp').appendChild(d); }), 2500);
     await clear(); await step('07_newlook', () => ev(() => { delete save.v3NewLook; TOPS_RB.close(); showTitle(); }), 6500); await ev(() => { save.v3NewLook = 1; }); await clear();
     await step('08_welcome', async () => { await ev(() => { TOPS_RB.close(); try { localStorage.removeItem('tops_s3_welcome'); } catch (e) {} save.totThrows = 400; persist(); showTitle(); }); }, 5000);
-    await step('09_cards_here', () => ev(() => { document.querySelectorAll('#s3Wel').forEach(e => e.remove()); localStorage.setItem('tops_s3_welcome', '1'); TC_API.st().welPend = { n: 3 }; showHub('play'); }), 4500);
-    await clear(); await step('10_toast', () => ev(() => { TOPS_S4HOUSE.toast('Saved to the cloud'); try { achToast && achToast({ id: 'x', n: 'Ton club', d: 'First visit of 100 or more' }); } catch (e) {} }), 700);
+    await step('09_cards_here', () => ev(() => { document.querySelectorAll('#s3Wel').forEach(e => e.remove()); localStorage.setItem('tops_s3_welcome', '1'); TC_API.st().welPend = { picks: 3 }; showHub('play'); }), 4500);
+    await clear(); await step('10_toast', () => ev(() => { TOPS_S4HOUSE.toast('Saved to the cloud'); try { achToast && achToast({ id: 'x', n: 'Ton club', d: 'First visit of 100 or more', t: 'R' }); } catch (e) {} }), 700);
     await step('11_menu', async () => { await tab('home'); await p.waitForTimeout(500); return click('#rbMenu'); }, 900); await step('12_reset_house', () => click('[data-hreset],#s4hhReset,.s4r-row:last-of-type'), 900);
   }
   if (part === 'deal') {

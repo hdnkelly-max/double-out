@@ -14,8 +14,8 @@ from restkit import box, cyl, lathe, tube, quad, sphere, wood, plain, emis, meta
 from castfig import D, aim, hand, curl, turn, rx, ry, rz, legs, roll_hand, thumb_over, wpos, SOFT, FIST, GRIP
 OUT = os.environ.get('OUT', '/tmp/art/rest/bl'); os.makedirs(OUT, exist_ok=True)
 SPP = int(A.get('samples', 256)); PX = int(A.get('px', 0)); random.seed(7)
-SIZES = dict(pick=(1170, 1560), mirror=(1170, 1560), wall=(1170, 1700), frame=(420, 520), bar=(1170, 1900), pen=(700, 260), parcel=(900, 760), vs=(1170, 1000), mom=(1170, 1060), link=(1200, 630), icon=(1024, 1024), closed=(1170, 1700), drill=(1170, 620))
-CAP = dict(pick=190, mirror=170, wall=170, frame=60, bar=210, pen=24, parcel=90, vs=120, mom=170, link=190, icon=400, closed=120, drill=95)
+SIZES = dict(pick=(1170, 1560), mirror=(1170, 1560), wall=(1170, 1700), frame=(420, 520), medal=(200, 200), bar=(1170, 1900), pen=(700, 260), parcel=(900, 760), vs=(1170, 1000), mom=(1170, 1060), link=(1200, 630), icon=(1024, 1024), closed=(1170, 1700), drill=(1170, 620))
+CAP = dict(pick=190, mirror=170, wall=170, frame=60, medal=20, bar=210, pen=24, parcel=90, vs=120, mom=170, link=190, icon=400, closed=120, drill=95)
 WARM, CREAM, NEUT, COOL = (1, .72, .46), (1, .86, .70), (1, .94, .87), (.62, .78, 1)
 
 # ---------------------------------------------------------------- frame and light
@@ -175,6 +175,14 @@ def frame(kind):
     pl = metal('plate', '#c49a4c', .26, .35); box(-.075, .075, -.030, -.024, -H / 2 + .008, -H / 2 + .040, pl, .003)
     area((-.7, -1.2, 1.1), (0, 0, 0), .5, 16, CREAM); area((.0, -.4, 1.2), (0, 0, 0), .4, 7, WARM); area((.9, -.7, -.2), (0, 0, 0), .4, 4, COOL)
     c = cam((0, -3, 0), (0, 0, 0), 85); c.data.type = 'ORTHO'; c.data.ortho_scale = .47 if True else 1
+
+def medal(kind):
+    """the medal an achievement is struck on: a milled edge, a ring of dots, a dished middle for the icon"""
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.6, .68, .8), .25); m = dict(gold=metal('g', '#d0a04a', .26, .3), silver=metal('s', '#c8ccd2', .24, .25), bronze=metal('b', '#96603a', .34, .3), black=metal('k', '#3c3f46', .34, .3))[kind]
+    lathe([(0, .030), (.60, .030), (.66, .036), (.70, .062), (.74, .072), (.90, .072), (.96, .060), (.985, .030), (.985, -.03), (0, -.03)], (0, 0, 0), m, 120, 'y')
+    for i in range(72): a = 2 * math.pi * i / 72; sphere((.82 * math.cos(a), -.072, .82 * math.sin(a)), .016, m, 10)
+    for i in range(140): a = 2 * math.pi * i / 140; cyl((.985 * math.cos(a), -.028, .985 * math.sin(a)), (.985 * math.cos(a), .03, .985 * math.sin(a)), .010, m, 6)
+    area((-2.6, -3.2, 3.2), (0, 0, 0), 1.4, 260, CREAM); area((.4, -3, 2.6), (0, 0, 0), .6, 40, NEUT); area((2.8, -1.6, -.6), (0, 0, 0), 1.0, 70, COOL); c = cam((0, -8, 0), (0, 0, 0), 85); c.data.type = 'ORTHO'; c.data.ortho_scale = 2.06
 
 # ---------------------------------------------------------------- the bar top, seen from above: the paper, the contract and the cards all lie on it
 def bar():
@@ -392,8 +400,9 @@ for s in A['scene'].split(','):
     if s.startswith('pick_'): pick(s[5:])
     elif s.startswith('frame_'): frame(s[6:])
     elif s.startswith('mom_'): mom(s[4:])
+    elif s.startswith('medal_'): medal(s[6:])
     elif s.startswith('drill_'): drill(s[6:])
     elif s.startswith('parcel'): parcel(s.endswith('open'))
     else: globals()[s]()
-    render(s, clear=s.startswith(('frame', 'pen', 'parcel')))
+    render(s, clear=s.startswith(('frame', 'pen', 'parcel', 'medal')))
 print('REST SETS DONE', flush=True)
