@@ -1,4 +1,4 @@
-// S5 look: the rebuilt figures (s4/look/chars) and the authored throw (tc/look/20charpose.js). usage: node tests/look-chars.js [dir]   (dir = built index.html + assets/ + s4/)
+// S5 look: the rebuilt figures (s4/look/chars) and the authored throw (tc/look/20charpose.js). usage: node tests/look-chars.js [dir] [--files]   (dir = built index.html + assets/ + s4/)
 //  A (files, no browser): every Tripo figure has a desktop and a phone file, within 2.5 / 1.5 MB, with today's skeleton, node transforms, bind matrices, joints, weights, positions, UVs, triangles and clips; four pictures;
 //    manifest.json lists every file with its hash.
 //  B (game): the look files load (no 404, none of today's t*/hayden files), the figure is drawn by TOPS_LP; over a throw stepped at 60 fps the elbow stays still while the hand draws back, speed peaks at the release, the
@@ -19,6 +19,7 @@ for (const k of KEYS) { const old = path.join(dir, 'assets/chars', k + '.glb'); 
       const wa = at(A, q, 'WEIGHTS_0'); for (let v = 0; v < wa.length; v += 4) { const s = wa[v] + wa[v + 1] + wa[v + 2] + wa[v + 3] || 1; for (let z = 0; z < 4; z++) wa[v + z] /= s; } if (diff(wa, at(C, r, 'WEIGHTS_0')) > 5e-5) F(t + ': weights changed'); if (diff(acc(A, q.indices), acc(C, r.indices)) > 0) F(t + ': triangles changed'); });
     const clips = g => JSON.stringify((g.j.animations || []).map(a => [a.name, a.channels.map(c => [c.target, [...acc(g, a.samplers[c.sampler].output)].map(v => +v.toFixed(5))])])); if (clips(A) !== clips(C)) F(t + ': clips changed'); if (C.j.images.length !== 4) F(t + ': ' + C.j.images.length + ' pictures'); } }
 console.log(`files: ${KEYS.length} figures, desktop ${(tot / 1048576).toFixed(1)} MB, phone ${(totM / 1048576).toFixed(1)} MB`);
+if (process.argv.includes('--files')) { console.log(fail.length ? 'look-chars files: FAIL' : 'look-chars files: PASS'); process.exit(fail.length ? 1 : 0); }
 (async () => {
   const { chromium } = require('playwright'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2' }; let reqs = [];
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; if (/chars\/(m\/)?(hayden|t[a-z]+)\.glb$/.test(u)) reqs.push(u); fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(0); await new Promise(r => srv.on('listening', r));
