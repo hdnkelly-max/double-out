@@ -77,7 +77,7 @@
     avg: [[3, 5], [4, 6], [4, 6], [5, 7], [5, 7], [5, 7], [6, 8]] };
   const BIGCO = [50, 60, 80, 100, 100, 120, 120];                          // a 'big checkout' is this or more
   const AVGT = [48, 58, 66, 74, 82, 90, 96];                               // a 'good average' match is this or more
-  const MATCHES = 10, BOOST_MAX = 1.6, SMALL = .6;
+  const MATCHES = 10, BOOST_MAX = 2.2 /* S5: 1.6 from beating targets, the rest from the sponsor lounge (tc/club.js) */, SMALL = .6;
   const clampL = l => Math.max(0, Math.min(6, l | 0));
   const gkey = k => ({ wins: 'w', s180: 's180', co: 'co', avg: 'av' }[k]);
   function targetText(key, goal, lv) {
@@ -97,7 +97,7 @@
   function settle(c, misses, boost) {
     const r = result(c); let m = misses | 0, b = boost || 1;
     if (r === 'miss') { m++; return { r, gift: 0, picks: 0, boost: 1, misses: m, stay: m < 2, small: m >= 2 }; }
-    b = Math.min(BOOST_MAX, b + (r === 'beat' ? .2 : 0));
+    b = Math.min(Math.max(1.6, b), b + (r === 'beat' ? .2 : 0));
     return { r, gift: Math.round(CAP[c.lv] * (r === 'beat' ? .35 : .2) * (c.lean === 'gear' ? 1.5 : 1)), picks: (r === 'beat' ? 2 : 1), boost: b, misses: 0, stay: true, small: false };
   }
   /* ---------- SPONSOR LIFE (Career, Hayden's feature 5): one optional BONUS CLAUSE per new contract, and sponsor gear for your wall ----------
@@ -185,7 +185,8 @@
   function makeOffers(why, small) {
     const c = circ(), sp = state(); if (!c) return false; const lv = lvNow(); let ids = small ? offerIds(Math.max(0, lv - 1), sp.id).slice(0, 1) : offerIds(lv, sp.id);
     if (!ids.length) ids = offerIds(lv, null).slice(0, 2); if (!ids.length) return false;
-    sp.offers = { at: Date.now(), why, lv, list: ids.map(id => ({ id, boost: small ? 1 : Math.max(1, sp.boost || 1), small: !!small })) }; sp.offerMt = sp.mt; keep();
+    let lg = 1; try { const k = root.TOPS_CLUB && TOPS_CLUB.perks(); if (k && !small) { lg = k.sponsor || 1; if (k.offers) { const x = LIST.find(s => s.tier === Math.min(6, lv + 1) && s.id !== sp.id && !ids.includes(s.id)); if (x) ids = ids.concat(x.id); } } } catch (e) {}   // S5: what the lounge is for
+    sp.offers = { at: Date.now(), why, lv, list: ids.map(id => ({ id, boost: small ? 1 : Math.min(BOOST_MAX, Math.max(1, Math.min(1.6, sp.boost || 1)) * lg), small: !!small })) }; sp.offerMt = sp.mt; keep();
     note(small ? 'A smaller sponsor offer is on your phone' : ids.length + ' sponsor offers on your phone'); try { TOPS_RB.render(); } catch (e) {} return true; }
   function endContract() {
     const sp = state(), c = sp.c, s = BY[sp.id]; if (!c || !s) return; const r = settle(c, sp.misses, sp.boost);
