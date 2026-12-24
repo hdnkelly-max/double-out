@@ -448,7 +448,7 @@ def plinth():
     box('t', (3.0, 1.5, .10), (0, 0, .25), wood, .03); box('m', (2.86, 1.40, .40), (0, 0, 0), wood, .02); box('f', (3.0, 1.5, .10), (0, 0, -.24), wood, .035); box('top', (2.8, 1.32, .02), (0, 0, .30), felt, .004)
     box('pf', (1.86, .02, .30), (0, -.706, 0), mat('pe', (1.0, .80, .42), .14, 1), .006); box('pl', (1.82, .02, .265), (0, -.712, 0), br, .004)
     for x in (-.86, .86): o = lathe('sc', [(0, 0), (.022, 0), (.020, .010), (0, .016)], mat('sc', (1.0, .80, .42), .18, 1), 24); o.rotation_euler = (math.radians(90), 0, 0); o.location = (x, -.722, 0)
-    rig(1.15); area((0, -3.4, 2.4), (0, 0, 0), 3, 60); cam((0, -7.5, 1.75), (0, 0, .02), 92, SIZE, round(SIZE * .36)); render('plinth'); finish(['plinth'], min(SIZE, 780), 86, .008)
+    rig(1.15); area((0, -3.4, 2.4), (0, 0, 0), 3, 60); cam((0, -7.5, 1.75), (0, 0, .02), 78, SIZE, round(SIZE * .36)); render("plinth"); finish(['plinth'], min(SIZE, 780), 86, .008)
 
 OBJ = {'digits': digits, 'plinth': plinth, 'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}
 import traceback
