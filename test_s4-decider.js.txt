@@ -1,0 +1,2 @@
+rc 0
+PASS: decider rule (1-1 Bo3, 2-2 Bo5, sets) ; leg 1 plain ; 1-1 rim behind the leg card, banner once at the first turn, no taps, no wait ; ?decider=0 = old
