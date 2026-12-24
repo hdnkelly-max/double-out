@@ -180,6 +180,8 @@ const s4sp=fs.existsSync('tc/s4spons.js')?`<style>${fs.readFileSync('tc/s4spons.
 const headHasLoader=s4boot&&head0.indexOf('<div id="loading"')>0;
 const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id="loading"'):head0;
 const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
+const s5sp=fs.existsSync('tc/spine.js')?`<script>${fs.readFileSync('tc/spine.js','utf8')}</script>\n`:'';   /* SEASON 5 career spine (Career): goal, road, unlocks, the list, champion's year, season wrap, recap. After s4rivalgrow and s4events: it reads what they wrote */
+const s5cb=fs.existsSync('tc/club.js')?`<script>${fs.readFileSync('tc/club.js','utf8')}</script>\n`:'';   /* SEASON 5 Your Place (Career): the clubhouse's rooms, prices, gates, bar, visitors, yard night. Screen: branch look-home */
 const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4rivalcard.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rivalcard.js','utf8')}</script>\n`:'';   /* S4 rival card (Career), flag off */
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
 /* AUDIO FIX (Engine 11 Dec, backlog 73/19/36): first-tap unlock, silent-switch session, mute on every path, bull and winning-double impact; ?audiofix=1 (AUDIOFIX_DEFAULT_ON in the file is the release flip); last, after every wrapper it wraps */
@@ -295,6 +297,8 @@ const page0Mods=[
   s4rv,
   s4rg,
   s4rc,
+  s5sp,
+  s5cb,
   s4mo,
   s4pm,
   s4ck,

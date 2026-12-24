@@ -233,12 +233,12 @@ const FEATS=[
  {id:'f_avg60',n:'Sixty',s:'Average 60+ in a match',c:m=>avg(m)>=60,p:c=>[c.best.avg/60,'best '+c.best.avg.toFixed(1)]},
  {id:'f_dec',n:'Closer',s:'Win a decider',c:(m,c,M)=>M.won&&M.decider,p:c=>[c.best.dec?1:0,c.best.dec?'done':'not yet']},
  {id:'f_white',n:'Whitewash',s:'Win a match without dropping a leg',c:(m,c,M)=>M.won&&M.p[1].legs===0&&!M.practice&&M.bestOf>=3,p:c=>[c.best.white?1:0,c.best.white?'done':'not yet']},
- {id:'f_rival',n:'Shut him up',s:'Beat Deano Marsh',c:(m,c,M)=>M.won&&M.rival,p:c=>[(c.rivalW||0)>0?1:0,(c.rivalW||0)>0?'done':(c.rivalL?'lost '+c.rivalL:'not yet')]},
+ {id:'f_rival',n:'Shut them up',s:'Beat your rival',c:(m,c,M)=>M.won&&(M.rival||M.s5rival),/* S5: Deano only exists in the old Season 2 league, so this and its perk pick could never be earned on the Circuit; it is whoever your own rival is */p:c=>{const r=c.circuit&&c.circuit.rival&&c.circuit.rival.cur;return [(c.rivalW||0)>0?1:0,(c.rivalW||0)>0?'done':r?r.id+', '+r.w+' to '+r.l:'nobody yet'];}},
  {id:'f_streak',n:'On a run',s:'Win five in a row',c:(m,c)=>(c.streak||0)>=5,p:c=>[(c.streak||0)/5,'streak '+(c.streak||0)]},
  {id:'f_leg18',n:'Eighteen',s:'Win a leg in 18 darts or fewer',c:m=>m.bestLeg<=18,p:c=>[c.best.leg<=18?1:0,'best leg '+(c.best.leg<99?c.best.leg+' darts':'–')+' · target 18']},
  {id:'f_tons5',n:'Heavy scoring',s:'Five tons in one match',c:m=>m.tons>=5,p:c=>[c.best.tons/5,'best '+c.best.tons+' in a match']},
  {id:'f_avg80',n:'Eighty',s:'Average 80+ in a match',c:m=>avg(m)>=80,p:c=>[c.best.avg/80,'best '+c.best.avg.toFixed(1)]},
- {id:'f_promo',n:'Moving up',s:'Win promotion from a tier',c:(m,c,M)=>M.after==='promo',p:c=>[c.tier>0?1:0,c.tier>0?'done':'not yet']},
+ {id:'f_promo',n:'Moving up',s:'Win promotion from a tier',c:(m,c,M)=>M.after==='promo'||!!(c.circuit&&c.circuit.level>0),/* S5: the Circuit decides promotion after this check runs, so it never fired */p:c=>[c.tier>0?1:0,c.tier>0?'done':'not yet']},
  {id:'f_2x180',n:'Two maximums',s:'Two 180s in one match',c:m=>m.t180>=2,p:c=>[c.best.t180/2,'best '+c.best.t180+' in a match']},
  {id:'f_leg15',n:'Fifteen',s:'A 15-dart leg or better',c:m=>m.bestLeg<=15,p:c=>[c.best.leg<=15?1:0,'best leg '+(c.best.leg<99?c.best.leg+' darts':'–')+' · target 15']},
  {id:'f_co120',n:'Big finish',s:'Check out 120 or more',c:m=>m.hf>=120,p:c=>[c.best.hf/120,'best finish '+(c.best.hf||'–')]},
@@ -3870,9 +3870,10 @@ const TRAVEL=[0,10,45,170,650,2000,7000];
 // v3 fixture money per tier: [win, loss, entry, stipend per fixture played]
 const FIXPAY=[[18,0,5,0],[55,5,20,5],[180,20,65,20],[600,80,180,100],[1900,250,450,400],[6000,900,1200,1200],[18000,2500,3000,3000]];let S_hard=false;const MM_PAY=[30,100,200,500,1500,3500,7000];const APPEAR=[0,0,0,.03,.03,.03,.03];
 const ATTR_CAP=[6,8,10,14,17,20,20];
-const EXTRA_NAMES=[['Gaz Tapsell','Mere Hohepa','Sione Fifita','Old Trev'],['Pania Walters','Brett Nuku','Carl Maddox','Ngaire Pou'],['Dion Harris','Taine Kerr','Logan Price','Maia Tuhoe','Stu Crawford','Jordan Fale'],['Hone Rata','Blair Simmons','Pita Lelei','Scott Mabey','Rangi Meihana','Josh Teddy','Cody Harwood','Kane Lister'],['Paul Lim','Lucas Cavanagh','Damon Heta','Kyle Anderson','Corey Cadby','Koha Kokiri'],['Ryan Searle','Josh Rock','Ross Smith','Danny Noppert','Jonny Clayton','Martin Schindler','Chris Dobey','Gabriel Clemens'],['Peter Wright','Gary Anderson','Stephen Bunting']];
+const EXTRA_NAMES=[['Gaz Tapsell','Mere Hohepa','Sione Fifita','Old Trev'],['Pania Walters','Brett Nuku','Carl Maddox','Ngaire Pou'],['Dion Harris','Taine Kerr','Logan Price','Maia Tuhoe','Stu Crawford','Jordan Fale'],['Hone Rata','Blair Simmons','Pita Lelei','Scott Mabey','Rangi Meihana','Josh Teddy','Cody Harwood','Kane Lister'],['Damon Heta','Kyle Anderson','Corey Cadby','Koha Kokiri','Gordon Mathers','Tim Pusey','Joe Comito','Brody Klinge','Ben Robb','Haupai Puha'],['Ryan Searle','Josh Rock','Ross Smith','Danny Noppert','Jonny Clayton','Martin Schindler','Chris Dobey','Gabriel Clemens','Andrew Gilding','Ryan Joyce','Cameron Menzies','Daryl Gurney','Krzysztof Ratajski','Luke Woodhouse'],['Peter Wright','Gary Anderson','Stephen Bunting','Michael Smith','Rob Cross','James Wade','Dave Chisnall','Gian van Veen','Dimitri Van den Bergh','Paul Lim']];
 /* FIELD (Hayden 2 Dec: DPNZ had two opponents on repeat; every tier drew from 4 names). The event field for a Circuit level: DPNZ (3) is the real DPNZ ProTour roster (names from the DPNZ Tour results, Sep 2025 to Mar 2026); every other level is its 4 league names plus the extra names. oppName (tc/s3.js) and the group draw (tc/s4groups.js) walk a seeded shuffle of it, so nobody is met twice in one event and the faces differ (V.oppModel). */
 const DPNZ_FIELD=['Ben Robb','Haupai Puha','Jonny Tata','Kayden Milne','Jack Sheppard','Jaymie Hilton-Jones','Mark Cleaver','David Bowers','Mike Day','Frank Bush','Dean Reyland','Max Dallimore','Anthony Benitez','Jordan Bennett-Davies','Nevin Filimoeatu','Clinton Julies','Craig Pullen','Jamie Hamill','Josh Roberts','Sam Nathan','Nick Brown','Daniel Hales','Josh Walters','John Hurring','Darren Dummigan','Brian Corbett','Haunui Hira','Alan Skayman','Stu Irwin','Monte Tuhua'];
+window.TOPS_FIELD_AUS=['Raymond Smith','Simon Whitlock','Damon Heta','Kyle Anderson','Corey Cadby','Gordon Mathers','Tim Pusey','Joe Comito','Brody Klinge'];window.TOPS_FIELD_CHAMPS=['Phil Taylor','Raymond van Barneveld','Gary Anderson','Peter Wright','Gerwyn Price','Michael Smith','Luke Humphries','Rob Cross','Michael van Gerwen','Luke Littler'];/* S5: Brisbane's Australians; the Champions Invitational */
 window.TOPS_FIELD=function(level){const l=Math.max(0,Math.min(AINAMES.length-1,level|0));return l===3?DPNZ_FIELD.slice():[...new Set(AINAMES[l].concat(EXTRA_NAMES[l]||[]))];};
 
 // named regulars keep their own average at a tier: the tier's names (pool + named characters) are ranked by a fixed hash and dealt
@@ -5013,7 +5014,7 @@ const ACH=[
  {id:'downs3',n:'Bottoms Up',d:'Down it three times in one Pub rules match',t:'R',ic:'🍺'},
  {id:'bitch3',n:'Drink Bitch',d:'Throw three 26s in one match',t:'R',ic:'🤬'},
  {id:'king',n:'Last One Standing',d:'Win an online match with 4 or 5 players',t:'R',ic:'👑'},
- {id:'deano',n:'Deano Down',d:'Beat your rival Deano Marsh in career',t:'R',ic:'🥊'},
+ {id:'deano',n:'Shut Them Up',d:'Beat your rival in career',t:'R',ic:'🥊'},
  {id:'palace',n:'Palace Winner',d:'Win a match at the Palace',t:'L',ic:'🏰'},
  {id:'firstmax',n:'One Hundred and Eighty',d:'Throw your first 180',t:'R',ic:'🎉'}];
 const ACH_T={L:'Legendary',E:'Epic',R:'Rare'};

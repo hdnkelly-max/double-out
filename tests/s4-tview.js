@@ -5,15 +5,15 @@ const D0 = new Function('window', fs.readFileSync(path.join(dir, 'tc/data.js'), 
 const O = { circuit: C, troph: TR }, defs = V.defs(O), live = defs.filter(d => !d.dormant), WC = TR[6].id;
 // 1 the list: 29 live events + 7 level titles = 36, 2 dormant, every circuit event once, ids unique and never colliding with a level id
 const evs = []; C.LEVELS.forEach(L => L.events.forEach(e => evs.push(e.id)));
-ok(evs.length === 29 && live.length === 36 && defs.length === 38, 'counts 29 events, 36 live trophies, 38 with dormant', [evs.length, live.length, defs.length]);
-ok(new Set(defs.map(d => d.id)).size === defs.length && new Set(defs.map(d => d.art)).size === defs.length, 'ids and art names unique');
+ok(evs.length === 31 && live.length === 38 && defs.length === 40, 'counts 31 events, 38 live trophies, 40 with dormant', [evs.length, live.length, defs.length]);
+ok(new Set(defs.map(d => d.id)).size === defs.length && new Set(defs.map(d => d.art)).size === defs.length - 2, 'ids unique; art unique but for the two S5 events that borrow a cup');
 ok(evs.every(id => live.filter(d => d.ev === id).length === 1), 'every circuit event has exactly one trophy');
 ok(TR.every(T => defs.filter(d => d.id === T.id).length === 1) && live.filter(d => d.cls === 'level').length === 7, 'the 7 level titles keep their old ids');
 ok(defs.filter(d => d.ev).every(d => d.id === 'ev_' + d.ev), 'event ids use the ev_ prefix (club_night event vs club_night title)');
 // 2 classes (Overseer 5 Dec): worlds world; wc_pairs, grand_slam, tt_bne majors; pt_euro Premier
 const cls = id => defs.find(d => d.ev === id).cls;
 ok(cls('worlds') === 'world' && ['wc_pairs', 'grand_slam', 'tt_bne'].every(i => cls(i) === 'major') && cls('pt_euro') === 'prem', 'class calls', ['worlds', 'wc_pairs', 'grand_slam', 'tt_bne', 'pt_euro'].map(cls));
-ok(live.filter(d => d.cls === 'world').length === 1 && live.filter(d => d.cls === 'major').length === 4 && live.filter(d => d.cls === 'std').length === 3 && live.filter(d => d.cls === 'prem').length === 21, 'class sizes 1 / 4 / 3 / 21 + 7 level', ['world', 'major', 'std', 'prem'].map(c => live.filter(d => d.cls === c).length));
+ok(live.filter(d => d.cls === 'world').length === 1 && live.filter(d => d.cls === 'major').length === 6 && live.filter(d => d.cls === 'std').length === 3 && live.filter(d => d.cls === 'prem').length === 21, 'class sizes 1 / 6 / 3 / 21 + 7 level', ['world', 'major', 'std', 'prem'].map(c => live.filter(d => d.cls === c).length));
 ok(defs.filter(d => d.dormant).map(d => d.ev).sort().join() === 'pub_cricket,pub_killer' && defs.filter(d => d.dormant).every(d => d.cls === 'std'), 'Killer and Cricket are dormant Standard');
 // 3 badges
 ok(V.badge(0) === '' && V.badge(1) === '' && V.badge(2) === 'x2' && V.badge(50) === 'x50' && V.badge(99) === 'x99' && V.badge(140) === 'x99', 'badge: none under 2, x2.., capped x99');
