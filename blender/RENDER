@@ -1,0 +1,2 @@
+cards.py cast=1 w=300 samples=16 shard=0/2
+cards.py cast=1 w=300 samples=16 shard=1/2
