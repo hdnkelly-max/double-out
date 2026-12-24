@@ -10,17 +10,15 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 256 if FINAL else 20; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 6; sc.cycles.caustics_reflective = False
 sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
-font = bpy.data.fonts.load(os.path.join(HERE, '..', 'assets', 'bebas.ttf'))
+font = bpy.data.fonts.load(os.path.join(HERE, 'bebas.ttf'))
 
 def metal():
     m = bpy.data.materials.new('brass'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
     b.inputs['Metallic'].default_value = 1; b.inputs['Base Color'].default_value = (.90, .64, .30, 1); b.inputs['Anisotropic'].default_value = .55
-    co = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (3, 3, 160); L.new(co.outputs['Object'], mp.inputs['Vector'])   # brushed along its width
-    n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 6; n1.inputs['Detail'].default_value = 5; L.new(mp.outputs['Vector'], n1.inputs['Vector'])
-    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 5; n2.inputs['Detail'].default_value = 8; L.new(co.outputs['Object'], n2.inputs['Vector'])   # handling: slightly duller and darker patches
-    rr = N.new('ShaderNodeMapRange'); rr.inputs['From Min'].default_value = .3; rr.inputs['From Max'].default_value = .7; rr.inputs['To Min'].default_value = .2; rr.inputs['To Max'].default_value = .38; L.new(n1.outputs['Fac'], rr.inputs['Value'])
-    ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = .09; L.new(n2.outputs['Fac'], ad.inputs[0]); L.new(rr.outputs['Result'], ad.inputs[2]); sb = N.new('ShaderNodeMath'); sb.operation = 'SUBTRACT'; sb.inputs[1].default_value = .045; L.new(ad.outputs[0], sb.inputs[0]); L.new(sb.outputs[0], b.inputs['Roughness'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .06; bp.inputs['Distance'].default_value = .01; L.new(n1.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal']); return m
+    co = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.9, 150, .9); L.new(co.outputs['Object'], mp.inputs['Vector'])   # a letter's own Y is up the face: long fine strokes along its width, no clouds
+    n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 2; n1.inputs['Detail'].default_value = 3; n1.inputs['Roughness'].default_value = .6; L.new(mp.outputs['Vector'], n1.inputs['Vector'])
+    rr = N.new('ShaderNodeMapRange'); rr.inputs['From Min'].default_value = .3; rr.inputs['From Max'].default_value = .7; rr.inputs['To Min'].default_value = .25; rr.inputs['To Max'].default_value = .34; L.new(n1.outputs['Fac'], rr.inputs['Value']); L.new(rr.outputs['Result'], b.inputs['Roughness'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .035; bp.inputs['Distance'].default_value = .006; L.new(n1.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal']); return m
 M = metal()
 def digit(ch, x):
     c = bpy.data.curves.new('t' + ch, 'FONT'); c.body = ch; c.font = font; c.size = 1.42; c.extrude = .26; c.bevel_depth = .034; c.bevel_resolution = 5 if FINAL else 3; c.align_x = 'CENTER'; c.resolution_u = 24; c.offset = -.018
@@ -44,13 +42,14 @@ def area(n, loc, size, sy, col, power):
     l = bpy.data.lights.new(n, 'AREA'); l.shape = 'RECTANGLE'; l.size = size; l.size_y = sy; l.color = col; l.energy = power; o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector((0, 0, h * .5)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.hide_render = True; return o
 front = area('front', (-1.2, -4.4, 2.6), 2.6, 1.6, (1, .80, .58), 48)
 under = area('under', (0, -2.6, -.4), 4, .5, (1, .55, .3), 14)
+crown = area('crown', (0, -1.0, 4.6), 4.4, .35, (1, .93, .80), 95)   # a lamp bar just in front and above: the top bevels catch it, the faces do not
 strips = [area(f'k{i}', (x, -2.7, 1.1), .32, 3.2, (1, .95, .86) , 70) for i, x in enumerate((-3.1, -1.7, .35, 1.7, 3.1))]
 rim = area('rim', (0, 2.2, 2.6), 5, .8, (1, 1, 1), 260)
 def shot(name, on, world):
     for o in sc.objects:
         if o.type == 'LIGHT': o.hide_render = o not in on
     bg.inputs['Strength'].default_value = world; sc.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
-shot('base', [front, under], .55)
+shot('base', [front, under, crown], .55)
 for i, k in enumerate(strips): shot(f'k{i}', [k], 0)
 shot('rim', [rim], 0)
 # pack: base keeps its alpha; the light passes are plain pictures on black, screened over it and cut by its shape in the page (107 KB for all seven); rim keeps brightness as alpha, the page tints it
