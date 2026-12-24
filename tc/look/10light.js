@@ -79,7 +79,7 @@ vec3 envS(vec3 d,float lod){vec2 u=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d
 float dep(sampler2D s,vec2 u){vec4 v=texture2D(s,u);return dot(v,vec4(.9961089/16777216.*1.,.9961089/65536.,.9961089/256.,.9961089));}
 float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<24;i++){float f=float(i)+.5,q=sqrt(f/24.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/24.);}
 /* from above: the nearer the thing overhead, the darker; a head half a metre up barely dims the belt */
-float pct(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*q);k+=max(sat(1.-z/.022),sat(z*3.5/.62-.12));}return k/16.;}
+float pct(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*q);k+=max(sat(1.-z/.022),sat(z*3.5/1.15-.10));}return k/16.;}
 float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float nh=sat(dot(N,H)),nv=sat(dot(N,V))+1e-3,nl=sat(dot(N,L)),a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.;float vis=.5/mix(2.*nl*nv,nl+nv,a);return a2/(PI*d*d)*vis*nl;}
 vec3 perturb(vec3 N,vec2 m){vec3 q0=dFdx(vP),q1=dFdy(vP);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 a=cross(q1,N),b=cross(N,q0);vec3 t=a*s0.x+b*s1.x,bt=a*s0.y+b*s1.y;float dt=max(dot(t,t),dot(bt,bt));float s=dt==0.?0.:inversesqrt(dt);return normalize(t*(m.x*s)+bt*(m.y*s)+N);}
 void main(){
@@ -98,7 +98,7 @@ void main(){
   float mot=vn(vB*46.)*.6+vn(vB*140.)*.4, fine=vn(vB*900.);
   alb*=mix(1.,.90+.13*knit*kf+.16*vn(vB*34.),cloth);
   float dk=cloth*(1.-smoothstep(.02,.10,aL)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
-  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5) alb*=1.-.45*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
+  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5) alb*=1.-.22*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
   float rm=uHasRM>.5?texture2D(uRgh,vUv).g:.72;
   float rough=mix(mix(.86,.56,hair),clamp(mix(.54,rm,uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
   if(uHasRM>.5) rough=mix(rough,.16,smoothstep(.34,.16,rm)*vHd.x);     /* wet eyes and lips are in the roughness picture */
@@ -106,16 +106,16 @@ void main(){
   /* the figure's own shadow, and the soft occlusion from above */
   float a=ign(gl_FragCoord.xy)*.35, sh=1., ao=1., thin=0.;
   if(uShOn>.5){ sh=pcf(uShK,vSK.xyz,.0105,.005,a); thin=exp(-max(vSK.z-dep(uShK,vSK.xy),0.)*5./.011); ao=pct(uShT,vST.xyz,.062,a+1.7); }
-  float cav=vHd.z*(1.-hair*.5), aoA=mix(mix(.30,.62,skin),1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); alb*=mix(1.,mix(.86,1.30,st)*mix(.82,1.18,sat(.55+.6*N.y-cav)),hair*.8);}
+  float cav=vHd.z*(1.-hair*.5), aoA=mix(mix(.22,.34,skin),1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); float hg=lum(alb); alb=mix(alb,max(mix(vec3(hg),alb,1.35),vec3(0.))*mix(.90,1.34,st)*mix(.90,1.22,sat(.55+.6*N.y-cav)),hair*.85);}
   vec3 aoC=pow(vec3(aoA),mix(vec3(1.),vec3(.78,1.05,1.14),skin));
   vec3 L=uKeyD; float nl=dot(N,L), ng=dot(Ng,L);
   /* skin: light wraps past the terminator, most in red; the shadow edge warms the same way */
-  float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.14,.09,.07),vec3(.34,.17,.12),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
+  float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.10,.06,.045),vec3(.30,.15,.10),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
   float sx=sat((ng+.2)/1.2), sr=mix(.18,.34,cv); kd+=skin*sh*vec3(.07,.012,.0)*smoothstep(0.,sr,sx)*smoothstep(sr*2.,sr,sx);
   vec3 thr=skin*vec3(1.,.22,.10)*thin*smoothstep(.02,-.4,ng)*(.25+cv);
   vec3 shC=mix(vec3(sh),pow(vec3(sh),vec3(.86,1.,1.05)),skin);
   float fl=sat((dot(N,uFilD)+.4)/1.4), rl=sat(dot(N,uRimD)*.9+.1), edge=pow(1.-max(nv,.12),2.2);
-  vec3 E=irr(N)*uEnvG*mix(1.15,2.5,skin);
+  vec3 E=irr(N)*uEnvG*mix(.85,.80,skin);
   vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.45) + uFilC*fl*aoA + (uRimC*rl+uRm2C*sat(dot(N,uRm2D)*.9+.1))*(.22+.78*edge)*mix(1.,ao,.5)*.8;
   dif*=mix(vec3(1.),mix(vec3(1.05,.99,.94),vec3(1.),sat(kd.g*sh*1.6)),skin);   /* shadow skin keeps its blood: light bounced off skin, not grey */
   vec3 col=alb*dif;
@@ -135,7 +135,7 @@ void main(){
       if(in_>.001){col*=mix(1.,mix(1.05,.42,smoothstep(.05,.95,c.y+.12)),in_); float aa=fwidth(c.x)+.03; vec2 b=abs(c-vec2(-sd*.30,.26))-vec2(.13,.17); float bx=length(max(b,0.))-.06; float hl=(1.-smoothstep(-aa,aa,bx)); vec2 b2=c-vec2(sd*.42,-.36); hl+=.16*(1.-smoothstep(.10,.30,length(b2))); col+=in_*hl*uKeyC*.55*(sh*.5+.5);} } }
   col*=uExp; col=mix(col,uHaze.rgb,uHaze.a);
   /* grade: a touch of contrast about middle grey, then roll the brightest channel into the shoulder and let only the very top bleach */
-  col=pow(max(col,vec3(0.))/.18,vec3(1.06))*.18; float pk=max(col.r,max(col.g,col.b)); float kn=mix(.62,.40,skin),tp=mix(1.,.70,skin); if(pk>kn){float d=tp-kn,np=tp-d*d/(pk+d-kn); col*=np/pk; col=mix(col,vec3(np),(1.-1./(.12*(pk-np)+1.))*(1.-skin*.6));}   /* lit skin tops out near 215 sRGB */
+  col=pow(max(col,vec3(0.))/.18,vec3(1.06))*.18; float pk=max(col.r,max(col.g,col.b)); float kn=mix(.62,.50,skin),tp=mix(1.,.74,skin); if(pk>kn){float d=tp-kn,np=tp-d*d/(pk+d-kn); col*=np/pk; col=mix(col,vec3(np),(1.-1./(.12*(pk-np)+1.))*(1.-skin*.6));}   /* lit skin tops out near 215 sRGB */
   gl_FragColor=vec4(toS(col)+(ign(gl_FragCoord.xy+17.)-.5)/255.,mix(1.,1.-max(skin,hair),uAl));
 }`;
 
@@ -213,8 +213,8 @@ void main(){
     const t = new T.DataTexture3D(d, n, n, n); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   const RIM0 = v3(0, 0, 0); /* a camera half adapts to a warm room: pull a light's colour toward white, keep its brightness */
   function wb(c, k) { /* key and fill: a camera set about half way to neutral, so lit skin keeps one hue from the pub to the Palace */ const l0 = .2126 * c.x + .7152 * c.y + .0722 * c.z || 1; c.set(Math.pow(c.x, k), Math.pow(c.y, k), Math.pow(c.z, k)); return c.multiplyScalar(l0 / (.2126 * c.x + .7152 * c.y + .0722 * c.z || 1)); }
-  let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) { const q = E.uSH.value[i].copy(v.sh[i]), l = .2126 * q.x + .7152 * q.y + .0722 * q.z; q.set(q.x + (l - q.x) * .42, q.y + (l - q.y) * .42, q.z + (l - q.z) * .42); } E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
-    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD || d === E.uFilD ? .32 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .60 : d === E.uFilD ? .8 : 1.25)); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
+  let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) { const q = E.uSH.value[i].copy(v.sh[i]), l = .2126 * q.x + .7152 * q.y + .0722 * q.z; q.set(q.x + (l - q.x) * .45, q.y + (l - q.y) * .45, q.z + (l - q.z) * .45); } E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
+    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD || d === E.uFilD ? .38 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .40 : d === E.uFilD ? .6 : 1.25)); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
     E.uExp.value = typeof D.exposure === 'number' && v.own ? 1 : D.exposure || 1;
     if (D.white > .05) { /* the room team's white polo: this shirt under these lights has to land on the same value */ const n = v3(E.uKeyD.value.x * .35, .1, 1).normalize(), S = E.uSH.value, e = Math.max(0, .886227 * S[0].y + 2 * .511664 * (S[1].y * n.y + S[2].y * n.z + S[3].y * n.x)) * E.uEnvG.value / Math.PI * .8, V = .8 * (e + E.uKeyC.value.y * Math.max(0, n.dot(E.uKeyD.value)) + E.uFilC.value.y * .55), w = Math.pow(D.white, 2.2); E.uExp.value = Math.max(.55, Math.min(1.8, w / Math.max(.05, V))); } const hz = Math.max(0, Math.min(.35, D.haze || 0)), m = v.sh[0]; { const h = D.hazeC; h ? E.uHaze.value.set(h[0], h[1], h[2], hz * .6) : E.uHaze.value.set(m.x * .3, m.y * .3, m.z * .3, hz); } RIM0.copy(E.uRimC.value); if (LUTU) LUTU.value = v.lut || (v.lut = lutOf(D.grade)); used = v; }
 
