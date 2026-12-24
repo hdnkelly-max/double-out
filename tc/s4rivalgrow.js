@@ -103,7 +103,7 @@
   // the match intro: "Rival: Hone Rata, 2 to 1" with who leads, and one memory line from your own log
   function intro(k) {
     const R = view(k); if (!R) return null;
-    const memo = R.co ? `Your ${R.co.v} against him still stands.` : R.last ? `${R.last.won ? 'You won' : 'He won'} last time, ${R.last.lg[0]} to ${R.last.lg[1]}.` : '';
+    const memo = R.co ? `Your ${R.co.v} against them still stands.` : R.last ? `${R.last.won ? 'You won' : 'They won'} last time, ${R.last.lg[0]} to ${R.last.lg[1]}.` : '';
     return { id: R.id, line: `Rival: ${R.id}, ${R.w} to ${R.l}`, lead: lead(R), w: R.w, l: R.l, tag: R.tag, level: R.lvl, levelName: R.levelName, up: R.up, memo, run: R.run };
   }
   // text captions for the walk-on strip: third person, from the game. Several per case, none twice in a row (pick() remembers the last in R.cap).

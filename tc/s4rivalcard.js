@@ -10,7 +10,7 @@
     try { const q = new URLSearchParams(root.location.search).get('rivalcard'); if (q === '1' || q === '0') root.localStorage.setItem('tops_rivalcard', q); return root.localStorage.getItem('tops_rivalcard') !== '0'; } catch (e) { return false; }
   }
   const G = () => { const g = root.TOPS_S4RIVALG; return g && !g.off && typeof g.intro === 'function' ? g : null; };
-  const LEAD = { 'you lead': 'You lead', 'he leads': 'He leads', level: 'All square' };
+  const LEAD = { 'you lead': 'You lead', 'he leads': 'They lead', level: 'All square' };
   // iv = TOPS_S4RIVALG.intro() shape; pure, so Node can test it
   function render(iv) {
     if (!iv || !iv.id) return '';
@@ -22,7 +22,7 @@
   function html() { try { if (!hubOn()) return ''; const g = G(); return g ? render(g.intro()) : ''; } catch (e) { return ''; } }
   // the match intro's one key fact when this opponent is the rival
   function introFact(oppName) { try { if (!flag() || !oppName) return null; const g = G(), iv = g && g.intro(); if (!iv || iv.id !== oppName) return null;
-    return `Your rival · ${iv.w} to ${iv.l}${iv.lead === 'you lead' ? ', you lead' : iv.lead === 'he leads' ? ', he leads' : ', all square'}`; } catch (e) { return null; } }
+    return `Your rival · ${iv.w} to ${iv.l}${iv.lead === 'you lead' ? ', you lead' : iv.lead === 'he leads' ? ', they lead' : ', all square'}`; } catch (e) { return null; } }
   const API = { flag, render, html, introFact };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.TOPS_RIVALCARD = API;
