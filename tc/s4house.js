@@ -189,7 +189,8 @@
      Asked at most once per page load; Not yet asks again next visit. Only the player's move (career().home.alt) is saved, exactly as the old chooser did. */
   const MOVE_LV = 2, MOVES = [{ id: 'lodge', line: 'Timber, a stone fire, a real card room and a proper bar' }, { id: 'penthouse', line: 'Marble and gold, a city view and room for the whole trophy cabinet' }];
   let ASKED = false;
-  function moveOffer() { try { const here = nhId(); const MO = window.TOPS_MOVEOFFER; let moKey = null;
+  function moveOffer() { try { const ra = $id('rbApp'); if (window.TOPS_LOOK && ra && (ra.classList.contains('rb-resmode') || typeof S !== 'undefined' && S && !S.done)) return void setTimeout(moveOffer, 1500);   /* the hub builds behind the result: the offer waits until you are home */
+      const here = nhId(); const MO = window.TOPS_MOVEOFFER; let moKey = null;
       if (MO && MO.due) { let sid = null; try { sid = window.TOPS_SPONSORS && TOPS_SPONSORS.state && (TOPS_SPONSORS.state() || {}).id || null; } catch (e) {} const cc = career(), r = MO.due({ here, io: IO, level: (cc.circuit && cc.circuit.level) | 0, sponsorId: sid, sheetOpen: !!document.querySelector('.s4hh-sh'), midMatch: false }); if (!r.offer) return; moKey = r.key; }
       else { if (ASKED || here !== 'shed' || IO !== 'int' || document.querySelector('.s4hh-sh')) return; const c0 = career(), lv0 = (c0.circuit && c0.circuit.level) | 0; if (lv0 < MOVE_LV) return; }
       ASKED = true; let brand = 'A sponsor'; try { const k = window.TOPS_SPONSORS && TOPS_SPONSORS.kit && TOPS_SPONSORS.kit(); if (k && k.brand) brand = k.brand; } catch (e) {}
