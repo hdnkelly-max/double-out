@@ -1,0 +1,13 @@
+/* TOPS ACTING, part 4: the directed moments. Each one is a performance, one to three short shots, props and cues. How to read a shot: tc/look/45act1_stage.js. */
+(function (root) {
+  'use strict';
+  const A = root.TOPS_ACT; if (!A) return; const S = A.seq;
+  S('fist2', { moment: 'leg', perf: 'act_fist2', dur: 2.6, shots: [{ t: 0, az: [16, 10], el: [2, -4], lens: 55, fr: [.18, 1.12], w: .95, push: [1, 1.06] }, { t: 1.06, az: [-20, -14], el: [-8, -10], lens: 50, fr: [.42, 1.08], w: .85, ease: 'o', push: [1, 1.10] }],
+    ev: [{ t: .52, bob: [.4, 0], shake: .25, sfx: 'hit' }, { t: .90, bob: [.6, 0], shake: .5, sfx: 'stamp', pulse: ['b', 1.6, 900] }, { t: 1.10, sfx: 'roar' }] });
+  S('camera_point', { moment: '180', perf: 'act_camera_point', dur: 3.2, shots: [{ t: 0, az: [24, 14], el: 1, lens: 65, fr: [.42, 1.05], w: .7 }, { t: 1.02, az: [-6, -4], el: [-3, -4], lens: [58, 72], fr: [.50, 1.06], w: .78 }], ev: [{ t: 1.02, pulse: ['a', -.3, 900] }, { t: 1.94, bob: [.5, 0], sfx: 'hit', pulse: ['all', 1.6, 1200] }] });
+  S('roar_turn', { moment: 'leg', perf: 'act_roar_turn', dur: 2.8, shots: [{ t: 0, az: [10, 22], el: 1, lens: 50, fr: [.12, 1.12], w: 1.05 }, { t: .62, az: [38, 46], el: [-6, -8], lens: 60, fr: [.40, 1.08], w: 1.0, at: [-.10, 0], ease: 'o', push: [1, 1.08] }], ev: [{ t: .54, bob: [-.4, .5], shake: .35, sfx: 'roar', pulse: ['b', 1.8, 1500] }] });
+  S('hands_head', { moment: 'missed_double', perf: 'act_hands_head', dur: 3.2, shots: [{ t: 0, az: [-14, -8], el: 2, lens: 60, fr: [.40, 1.10], w: .8, push: [1, 1.05] }, { t: 1.30, az: [16, 10], el: [-2, 1], lens: 85, fr: [.56, 1.06], w: .66, push: [1, 1.05] }], ev: [{ t: .52, bob: [-.5, 0], sfx: 'groan', pulse: ['a', -.5, 1400] }] });
+  S('trophy_lift', { moment: 'title', perf: 'act_trophy_lift', dur: 4.4, props: [{ k: 'cup', size: 1.35, tr: [{ t: 0, p: [0, -.86, .98], tilt: 12 }, { t: .9, p: [0, -.80, .98], tilt: 8 }, { t: 1.25, p: [0, -.94, .92], tilt: 0, e: 'io' }, { t: 1.66, p: [0, .94, .66], tilt: 0, e: 'b' }, { t: 2.1, p: [0, .88, .68], tilt: 0 }, { t: 2.8, p: [0, .90, .68], lean: 8, e: 'io' }, { t: 3.5, p: [0, .88, .68], lean: -8, e: 'io' }, { t: 4.4, p: [0, .88, .68], lean: -3 }] }],
+    shots: [{ t: 0, az: [16, 10], el: 5, lens: 70, fr: [.30, 1.03], w: .8 }, { t: 1.12, az: [-16, -10], el: [-14, -17], lens: 42, fr: [.10, 1.34], w: 1.05, ease: 'o' }, { t: 2.9, az: [18, 8], el: [-12, -10], lens: [60, 52], fr: [.44, 1.32], w: .95 }],
+    ev: [{ t: 1.62, bob: [-.6, 0], shake: .5, pulse: ['all', 2, 1400], sfx: 'roar' }, { t: 2.9, pulse: ['b', 1.4, 1200] }] });
+})(typeof window !== 'undefined' ? window : globalThis);

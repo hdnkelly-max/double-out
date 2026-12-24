@@ -90,7 +90,7 @@ class Shot:
         V = tk(16).reshape(4, 4).T; Pm = tk(16).reshape(4, 4).T; ex = tk(8); figs = []; props = []
         for f in h['figs']: figs.append((tk(16 * f['nj']), tk(NM), tk(4)))
         for p in s.pr: props.append((tk(16).reshape(4, 4), tk(1)[0]))
-        ptn = int(tk(1)[0]); pts = tk(7 * h.get('np', 0)); VP = (Pm @ V).T; Vi = np.linalg.inv(V); E = Vi[:3, 3]; R = Vi[:3, :3]; L = h['light']; cd = lambda d: tuple((R @ (np.array(d) / np.linalg.norm(d))).tolist()); shot = int(ex[0]); pul = float(ex[1])
+        ptn = int(tk(1)[0]); pts = tk(7 * h.get('np', 0)); VP = (Pm @ V).T; Vi = np.linalg.inv(V); E = Vi[:3, 3]; R = Vi[:3, :3]; L = h['light']; cd = lambda d: tuple((R @ (np.array(d) / np.linalg.norm(d))).tolist()); shot = int(ex[0]); pul = float(ex[1]) * .38
         # shadow camera on the key, round the first figure
         c = np.array([figs[0][2][0], .95, figs[0][2][2]]) if figs else np.zeros(3); kd = np.array(cd(L['key'][0])); up = np.array([0, 1, 0]); x = np.cross(up, kd); x /= np.linalg.norm(x); y = np.cross(kd, x); lv = np.eye(4); lv[0, :3], lv[1, :3], lv[2, :3] = x, y, kd; lv[:3, 3] = -lv[:3, :3] @ c; ss = 1.25; LP = np.diag([1 / ss, 1 / ss, -1 / 3, 1]) @ lv; LPt = LP.T.astype('f4')
         s.sf.use(); s.sf.viewport = (0, 0, 1024, 1024); s.sf.clear(depth=1); C.enable(moderngl.DEPTH_TEST); C.disable(moderngl.BLEND)

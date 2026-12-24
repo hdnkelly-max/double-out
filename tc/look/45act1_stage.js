@@ -13,7 +13,7 @@
   /* one actor on the stage. act = { g: the figure as the solver knows it, M: TOPS_MOTION } */
   function Actor(M, g, perf, o) {
     o = o || {}; const src = M.LIB[perf]; if (!src) throw new Error('no performance called ' + perf);
-    p = M.compile(perf, o.mir ? M.mirrorSrc(src) : src), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
+    const p = M.compile(perf, o.mir ? M.mirrorSrc(src) : src), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
     const X = { g, p, src, perf, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, t0: o.t0 || 0, hd: new Float64Array(6), nk: null, expr: {}, fx: {}, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, br: 0, by: 0 }, hit: [], u: 0, goal: null, soft: o.soft == null ? 1 : o.soft, look: o.look || null };
     X.step = (t, dt) => {
       const u = t - X.t0, tt = M.sample(p, u, st); X.u = tt; const c = st.c, CI = M.CI, ph = p.loop ? tt / p.dur * 2 * Math.PI : u * 1.55; // life under every hold: breath and a small drift, so nothing ever freezes
