@@ -1,7 +1,7 @@
 # Alexandra Palace GREAT HALL, World Championship (moved there December 2026): vast vaulted hall, stained rose window and organ wall,
 # party tables, tiers, LED walkway. Stage front edge at y=0, backstage +y, hall runs to -y. Stage top at SZ.
 from venues_c import *
-SZ = 1.4; HW = 20.; WALL = 12.; APEX = 22.; BACK = -78.; END = 17.; WZ = .16; WW = 1.2; WY0 = -2.1; WY1 = -64.
+SZ = 1.6; HW = 20.; WALL = 12.; APEX = 22.; BACK = -78.; END = 17.; WZ = .16; WW = 1.2; WY0 = -2.1; WY1 = -64.
 wht, red, gld = (1, .97, .92), (1, .05, .035), (1, .60, .20)
 
 TH = dict(burst=[(214, 8, 14), (58, 1, 4), (166, 5, 9), (24, 1, 3)], ring=(255, 190, 90, 90), acc=(232, 184, 74), title='WORLD DARTS CHAMPIONSHIP', sub='ALEXANDRA PALACE  LONDON', wl=('PDC', 'WORLD'), wr=('TOPS', 'DARTS'), hd=[(110, 5, 10), (36, 2, 5)],
@@ -20,8 +20,8 @@ def g_centre(w=1550, h=1350, bz=.4):
 
 def g_wing(side, w=1100, h=1000):
     c = (w * (1.25 if side < 0 else -.25), h * .42); im = g_burst(w, h, c); d = ImageDraw.Draw(im, 'RGBA')
-    d.polygon([(0, h), (0, h * .72), (w, h * .60), (w, h)] if side < 0 else [(0, h), (0, h * .60), (w, h * .72), (w, h)], fill=(6, 5, 7, 230))
-    ctext(d, (w / 2, h * .33), (TH['wl'] if side < 0 else TH['wr'])[0], h * (.46 if side < 0 else .40), (255, 252, 246), 10); ctext(d, (w / 2, h * .83), (TH['wl'] if side < 0 else TH['wr'])[1], h * .17, TH['acc'], 8, fit=w * .84); return im
+    d.polygon([(0, h * .74), (0, h * .50), (w, h * .46), (w, h * .70)] if side < 0 else [(0, h * .70), (0, h * .46), (w, h * .50), (w, h * .74)], fill=(6, 5, 7, 230))
+    ctext(d, (w / 2, h * .29), (TH['wl'] if side < 0 else TH['wr'])[0], h * (.46 if side < 0 else .40), (255, 252, 246), 10); ctext(d, (w / 2, h * .60), (TH['wl'] if side < 0 else TH['wr'])[1], h * .15, TH['acc'], 8, fit=w * .84); return im
 
 def g_header(w=2600, h=330):
     im = sunburst(w, h, (w / 2, h * 2.6), TH['hd'], 60, 1.1); d = ImageDraw.Draw(im, 'RGBA'); d.rectangle([0, 0, w, 7], fill=(*TH['acc'], 255)); d.rectangle([0, h - 7, w, h], fill=(*TH['acc'], 255))
@@ -149,7 +149,7 @@ def stage(board=True):
     for sx in (-1, 1): panel('wing', 5.0, 4.55, led('wing%d' % sx, bimg('gw%d' % sx, g_wing(sx)), 4.2, (10, 9)), (sx * 5.55, BY - .8, SZ + .25 + 2.27), rotz=-sx * .30, depth=.25)
     panel('header', 13.2, 1.6, led('header', bimg('gh', g_header()), 4.6, (26, 3)), (0, BY - .5, SZ + 6.05), tilt=.06, depth=.25)
     if board:
-        for sx in (-1, 1): spot('bl', (sx * 1.2, 2.4, SZ + 4.6), (0, BY, bz), (1, .95, .88), 1100, 14, .5, .05)
+        for sx in (-1, 1): spot('bl', (sx * 1.2, 2.4, SZ + 4.6), (0, BY, bz), (1, .96, .90), 3200, 12, .5, .05)
         oy = BY - .11 - 2.37; m = MB(); m.box((0, (oy + BY) / 2 - .1, SZ + .006), (.72, 2.9, .012), .004); m.obj('mat', mat('dartmat', (.02, .02, .022), .7, 0, .08)); l = MB(); l.box((0, oy, SZ + .02), (.76, .045, .04), .006); l.obj('ocheline', mat('ochew', (.85, .84, .8), .45))
     drapes([(-HW + .3, -8.2, 3.5, 6.8), (8.2, HW - .3, 3.5, 6.8), (-8.6, 8.6, 6.9, SZ + 5.6)])
 
@@ -204,16 +204,16 @@ def walkway(barrier=True):
     fr.box((0, ym, WZ / 2 - .01), (2 * WW + .16, L_, WZ - .02), .01)
     for sx in (-1, 1): fr.box((sx * (WW + .05), ym, WZ), (.09, L_, .03), .008); l.box((sx * (WW + .105), ym, WZ - .05), (.012, L_, .03), .003)
     l.obj('walkedge', emit('walkedge', TH['edge'], 6.)); bm_ = mat('blackmetal', (.02, .02, .022), .4, .6); x = WW + .24
-    im = bimg('barrier', g_strip(TH['bar'], 4096, 230, (12, 11, 13), hi=TH['bhi'])); m = printed('barrier', im, .34, .25); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = .12; m.node_tree.links.new(m.node_tree.nodes['Image Texture'].outputs[0], b.inputs['Emission Color']); m['g'] = 'base'
+    im = bimg('barrier', g_strip(TH['bar'], 4096, 230, (12, 11, 13), hi=TH['bhi'])); m = printed('barrier', im, .45, .08); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = .12; m.node_tree.links.new(m.node_tree.nodes['Image Texture'].outputs[0], b.inputs['Emission Color']); m['g'] = 'base'
     LL = 14.; y = WY0 - .3
     while y > WY1 + 4 and barrier:
         for sx in (-1, 1): X = sx * x; q = [(X, y - LL, .1), (X, y, .1), (X, y, .78), (X, y - LL, .78)] if sx < 0 else [(X, y, .1), (X, y - LL, .1), (X, y - LL, .78), (X, y, .78)]; b2 = MB(); b2.quad(*[V(p) for p in q]); b2.obj('bar', m); fr.box((X + sx * .05, y - LL / 2, .45), (.09, LL, .82), .015); fr.box((X + sx * .04, y - LL / 2, .88), (.14, LL, .05), .02)
         y -= LL
     fr.obj('walkframe', bm_)
 
-RAKE = .40
+RAKE = .58
 def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=None):
-    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=5, wave=3.2, pint=2.6, phone=1.5, sign=.45, chest=1.2, point=1.6, stand=1.); xs = xs or [2.95 + 2.3 * i for i in range(5)]; rz = MB()
+    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=5, wave=3.2, pint=2.6, phone=3.2, sign=.45, chest=1.2, point=1.6, stand=1.); xs = xs or [2.95 + 2.3 * i for i in range(5)]; rz = MB()
     zf = lambda ax: 0. if ax < 1.9 else RAKE * (int((ax - 1.8) / 2.3) + .5)
     for sx in (-1, 1):
         for i in range(5): z = zf(1.95 + 2.3 * i); rz.box((sx * (2.95 + 2.3 * i), (y0 + y1) / 2, z / 2), (2.29, y0 - y1 + 1, z), .02)
@@ -221,7 +221,7 @@ def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=
     rail = [(sx, y0 - .3 - .52 * i) for sx in (-1, 1) for i in range(int((y0 - y1) / .52))]
     for sx, yy in rail:
         if rng.random() < .1 or (clear and clear(sx * 2, yy)): continue
-        d = math.hypot(sx * 2 - cam[0], yy - cam[1]); C.put((sx * (WW + .56 + rng.uniform(0, .08)), yy + rng.uniform(-.1, .1), 0), math.pi - math.atan2(-sx * 2, 3 - yy) + sx * rng.uniform(0, 1.1), None, dict(up=2, wave=4, phone=4, point=2, pint=1, sign=.5), 'near' if d < near_r else 'far')
+        d = math.hypot(sx * 2 - cam[0], yy - cam[1]); C.put((sx * (WW + .56 + rng.uniform(0, .08)), yy + rng.uniform(-.1, .1), 0), math.pi - math.atan2(-sx * 2, 3 - yy) + sx * rng.uniform(0, 1.1), None, dict(up=2, wave=4, phone=6, point=2, pint=1, sign=.5), 'near' if d < near_r else 'far')
     for sx in (-1, 1):
         for xi in xs:
             y = y0
@@ -234,7 +234,7 @@ def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=
                         px = x + sd * (.60 + rng.uniform(-.04, .08)); py = yy + rng.uniform(-.1, .1); yy -= rng.uniform(.5, .68)
                         if rng.random() < .05 or (clear and clear(px, py)): continue
                         wd = dict(W); d = math.hypot(px - cam[0], py - cam[1]); yaw = math.pi - math.atan2(-px, 3 - py) + rng.gauss(0, .35)
-                        if abs(px) < 3.2: wd['phone'] = 3.5; wd['stand'] = .3; yaw += sx * rng.uniform(0, .5)
+                        if abs(px) < 3.2: wd['phone'] = 5; wd['stand'] = .3; yaw += sx * rng.uniform(0, .5)
                         C.put((px, py, Z), yaw, None, wd, 'near' if d < near_r else 'far')
                 y -= L + 1.1
     top.obj('tables', mat('table', (.03, .028, .028), .3, 0, .12, 5., coat=.3)); leg.obj('tablelegs', mat('blackmetal', (.02, .02, .022), .4, .6)); P.obj('beers', BEER()); F.obj('foams', FOAM())
@@ -272,7 +272,7 @@ def confetti(n, box, seed=4):
 
 def crowdlight():
     area('spill', (0, 3.6, SZ + 5.2), (0, -14, 1), TH['spill'], 1500, 13, 3, 'led'); area('spillw', (0, -1.2, SZ + 7.6), (0, -16, 0), (1, .97, .93), 1500, 16, .6)
-    for y in (-14, -28, -42, -56): area('rim', (0, y - 6, 11), (0, y + 8, .8), (1, .96, .90), 300, 26, .8, 'base'); area('back', (0, y + 7, 10.6), (0, y - 6, 1.2), (1, .95, .88), 950, 26, .7, 'wash')
+    for y in (-14, -28, -42, -56): area('rim', (0, y - 6, 11), (0, y + 8, .8), (1, .96, .90), 300, 26, .8, 'base'); area('back', (0, y + 7, 10.6), (0, y - 6, 1.2), (.93, .96, 1), 1500, 26, .7, 'wash')
     glow((0, 4, SZ + 2.8), TH['glow1'], 1.5, 'led'); [glow((x, 3.5, SZ + 2.6), TH['glow2'], .9, 'led') for x in (-5.5, 5.5)]; glow((0, 3.8, SZ + 6), TH['glow1'], .9, 'led')
 
 def relay():
