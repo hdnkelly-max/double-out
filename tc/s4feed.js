@@ -51,7 +51,7 @@
     const canAfford = e.canAfford != null ? !!e.canAfford : num(c.bank) >= x.cost, play = Math.round(60 * mul), winBonus = Math.round(100 * mul);
     // entry and travel are the gross price; cost (= netCost) is what leaves the tour budget after a funded trip; canAfford is judged on that
     return { entry: e.entry | 0, travel: e.travel | 0, grossCost: (e.entry | 0) + (e.travel | 0), cost: x.cost, netCost: x.cost, funded: !!e.funded, canAfford,
-      winnerPrize: x.prize, winnerPoints: x.pts, xp: { play, winBonus, ifWin: play + winBonus }, ladder, league: null, onTheLine: card ? 'Tour Card' : jump ? 'Move up' : null };
+      winnerPrize: x.prize, winnerPoints: x.pts, xp: { play, winBonus, ifWin: play + winBonus }, ladder, league: null, onTheLine: card || lvl === 4 ? 'Tour Card' : e.id === 'worlds' ? 'World title' : lvl === 6 ? 'Top seed' : jump ? 'Move up' : null };
   }
 
   // the Premier League table position, only on Premier League nights and only when the league exists in the save

@@ -1,4 +1,3 @@
-# rest groups
 rest new
-rest pop
 rest circ
+rest run

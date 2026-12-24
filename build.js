@@ -19,6 +19,8 @@ const exr=fs.readFileSync(NM+'libs/fflate.min.js','utf8')+';\n'+fs.readFileSync(
 const envB64=n=>fs.readFileSync('env/'+n+'.exr.js','utf8').split('base64,')[1].split("'")[0];
 const mo=fs.readFileSync(NM+'libs/meshopt_decoder.js','utf8');
 const envs=`<script>${exr}</script>\n<script>${mo}\n;(function(){const G=THREE.GLTFLoader;if(!G)return;THREE.GLTFLoader=function(m){const l=new G(m);if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;};THREE.GLTFLoader.prototype=G.prototype;})();window.TOPS_ASSETS=(Math.min(screen.width,screen.height)<700)?'assets/m/':'assets/';</script>\n<script>window.TOPS_ENV=${JSON.stringify({pub:envB64('apartment'),club:envB64('lobby'),stage:envB64('hall')})};</script>\n`;
+/* @when (tools/split/split.js): in the split page these modules are fetched, in their place, only when the expression is true: the street, and the bench proof, are hidden behind their flags */
+const when=(expr,code)=>`<script>/*@when ${expr}*/\n${code}</script>\n`;const BENCH="/[?&](bench|scene)=1/.test(location.search)||localStorage.tops_bench==='1'||localStorage.tops_scene==='1'";
 const c3=fs.readFileSync('career3.js','utf8');
 const v3=fs.existsSync('v03.js')?fs.readFileSync('v03.js','utf8'):'';
 const v4=fs.existsSync('v04.js')?fs.readFileSync('v04.js','utf8'):'';
@@ -83,7 +85,7 @@ const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','
 const s4c2=fs.existsSync('tc/s4cr2.js')?`<style>${fs.readFileSync('tc/s4cr2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cr2.js','utf8')}</script>\n`:'';
 const s4pk=fs.existsSync('tc/s4pick.js')?`<style>${fs.readFileSync('tc/s4pick.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4pick.js','utf8')}</script>\n`:'';
 const s4bg0=fs.existsSync('tc/s4bug.js')?`<style>${fs.readFileSync('tc/s4bug.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4bug.js','utf8')}</script>\n`:'';
-const s4lp=fs.existsSync('tc/s4loop.js')?`<style>${fs.existsSync('tc/s4tok.css')?fs.readFileSync('tc/s4tok.css','utf8'):''}${fs.readFileSync('tc/s4loop.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4loop.js','utf8')}</script>\n`:'';
+const s4lp=fs.existsSync('tc/s4loop.js')?`<style>${fs.existsSync('tc/s4tok.css')?fs.readFileSync('tc/s4tok.css','utf8'):''}${fs.readFileSync('tc/s4loop.css','utf8')}</style>\n${when(BENCH,fs.readFileSync('tc/s4loop.js','utf8'))}`:'';
 const s4mom=fs.existsSync('tc/s4mom.js')?`<style>${fs.readFileSync('tc/s4mom.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4mom.js','utf8')}</script>\n`:'';
 const s4fd=fs.existsSync('tc/s4feed.js')?`<script>${fs.readFileSync('tc/s4feed.js','utf8')}</script>\n`:'';
 const s4ui=fs.existsSync('tc/s4ui.js')?`<script>${fs.readFileSync('tc/s4ui.js','utf8')}</script>\n`:'';
@@ -112,7 +114,7 @@ const s4pal=fs.existsSync('rb/s4palace.js')?`<style>${fs.readFileSync('rb/s4pala
 /* S4 living circuit screens (Career; Experience wip/s4/living-circuit): Back Page, Rivals, Hall of Fame, first night back, walk-on v a rival; behind ?s4=1 */
 const s4liv=fs.existsSync('rb/s4living.js')?`<style>${fs.readFileSync('rb/s4living.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4living.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
-const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
+const tn=fs.existsSync('tc/town.js')?(()=>{const t=fs.readFileSync('tc/town.js','utf8'),m='window.TOPS_TOWN_SCENE={mount};\n})();\n',i=t.indexOf(m);if(i<0)throw new Error('build: tc/town.js has no scene end');return when("/[?&]town=1(&|$)/.test(location.search)||(!window.TOPS_LAUNCH&&localStorage.tops_town==='1')",t.slice(0,i+m.length))+`<script>${t.slice(i+m.length)}</script>\n`;})():'';
 /* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
    Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
 let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
@@ -141,6 +143,7 @@ const s4s5=fs.existsSync('tc/s4set5.js')?`<style>${fs.readFileSync('tc/s4set5.cs
 /* S4 polish (Experience builds, exp-s4-polish): punch-list fixes on top of Engine's screens, behind ?s4=1; last of all */
 const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<style>${fs.readFileSync('tc/s4polish.css','utf8')}</style>\n`:'')+`<script>${fs.readFileSync('tc/s4polish.js','utf8').replace('__S4P_DAIRY__',fs.existsSync('tc/polish/v_dairy.jpg')?'data:image/jpeg;base64,'+fs.readFileSync('tc/polish/v_dairy.jpg').toString('base64'):'')}</script>\n`:'';
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
+const s4fdt=fs.existsSync('tc/s4firstdart.js')?`<script>${fs.readFileSync('tc/s4firstdart.js','utf8')}</script>\n`:'';   /* FIRSTDART (default on, ?firstdart=0 off): a new player's New career skips the creator; the creator comes back as a chip after match one */
 const s4kp=fs.existsSync('tc/s4keep.js')?`<style>${fs.readFileSync('tc/s4keep.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4keep.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4out=fs.existsSync('tc/s4outside.js')?`<style>${fs.readFileSync('tc/s4outside.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4outside.js','utf8')}</script>\n`:'';   // Career: the outside view (repairs + picture)
@@ -148,6 +151,7 @@ const s4hs=(fs.existsSync('tc/s4homecz.js')?`<script>${fs.readFileSync('tc/s4hom
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
 const s4in=fs.existsSync('tc/s4intro.js')?`<style>${fs.readFileSync('tc/s4intro.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4intro.js','utf8')}</script>\n`:'';   /* S4 match intro (Experience), ?s4=1 only */
+const s4oi=fs.existsSync('tc/s4oppidentity.js')?`<script>${fs.readFileSync('tc/s4oppidentity.js','utf8')}</script>\n`:'';   /* backlog 22: opponent identity line on the match intro and tonight cards. DEFAULT ON, ?opp22=0 off. Presentation only */
 const s4ph=fs.existsSync('tc/s4phone.js')?`<style>${fs.readFileSync('tc/s4phone.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4phone.js','utf8')}</script>\n`:'';   /* S4 Phone tab (Experience), ?s4=1 only */
 /* S4 Big Stage (Experience builds, exp-s4-bigstage): crowd by level, caller by level, MC, camera cuts at the walk-on and the match-winning dart; behind ?s4=1; after everything that wraps callVisit/introCard */
 const s4bs=fs.existsSync('tc/bigstage.js')?`<style>${fs.readFileSync('tc/bigstage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/bigstage.js','utf8').replace('__BS_ART__',()=>fs.readFileSync('s4/stage/art/crowd_art.json','utf8')).replace('__BS_STAGE__',()=>fs.readFileSync('s4/stage/art/stage_art.json','utf8'))}</script>\n`:'';
@@ -156,6 +160,7 @@ const s4bp=fs.existsSync('tc/bigpay.js')?`<script>${fs.readFileSync('tc/bigpay.j
 /* S4 bust cue and missed match dart beat (Engine 11 Dec, backlog 37/38); behind ?bust=1; wraps flash() and land(), so it loads after everything that does */
 const s4bu=fs.existsSync('tc/s4bust.js')?`<script>${fs.readFileSync('tc/s4bust.js','utf8')}</script>\n`:'';
 const s4bl=fs.existsSync('tc/s4bustleg.js')?`<script>${fs.readFileSync('tc/s4bustleg.js','utf8')}</script>\n`:'';   /* bust restore chips + first-bust coaching and the deciding-leg atmosphere (Feel and Juice, backlog 37 + 42): DEFAULT ON, ?bustleg=0 off; presentation only, reads S, called by tc/s4bust.js */
+const s4il=fs.existsSync('tc/s4introlen.js')?`<script>${fs.readFileSync('tc/s4introlen.js','utf8')}</script>\n`:'';   /* match intro length (Polish, backlog 23): routine matches get the short start and a self-closing card, big ones keep the full walk-on; DEFAULT ON, ?intro23=0 off; wraps beginMatch and fastIntroOK, after tc/s4intro.js */
 const s4lv=fs.existsSync('tc/s4lvup.js')?`<style>${fs.readFileSync('tc/s4lvup.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4lvup.js','utf8')}</script>\n`:'';   /* S4 level up (Experience), ?s4=1 only */
 const s4mx=fs.existsSync('tc/s4max.js')?`<style>${fs.readFileSync('tc/s4max.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4max.js','utf8')}</script>\n`:'';   /* S4 the 180 moment (Engine), ?s4=1 only; after tc/core.js (it wraps achVisit too) */
 const s4tt=fs.existsSync('tc/s4toast.js')?`<style>${fs.readFileSync('tc/s4toast.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4toast.js','utf8')}</script>\n`:'';   /* S4 micro toast (Experience), ?s4=1 only; after s4max */
@@ -169,6 +174,7 @@ const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.cs
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
 const s4rv=fs.existsSync('tc/s4rival.js')?`<style>${fs.readFileSync('tc/s4rival.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rival.js','utf8')}</script>\n`:'';   /* S4 rival beaten (Experience), ?s4=1 only */
 const s4pm=fs.existsSync('tc/s4promo.js')?`<style>${fs.readFileSync('tc/s4promo.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo.js','utf8')}</script>\n`:'';   /* S4 promotion polish (Experience), ?s4=1 only */
+const s4p45=fs.existsSync('tc/s4promo45.js')?`<style>${fs.readFileSync('tc/s4promo45.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo45.js','utf8')}</script>\n`:'';   /* backlog 45: promotion ceremony venue preview + milestone record, DEFAULT ON, ?promo45=0 off for that tab */
 const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
 const s4hw=fs.existsSync('tc/s4housewow.js')?`<style>${fs.readFileSync('tc/s4housewow.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4housewow.js','utf8')}</script>\n`:'';   /* S4 house payoff (Experience), ?s4=1 only */
 const s4hp=fs.existsSync('tc/s4haptic.js')?`<script>${fs.readFileSync('tc/s4haptic.js','utf8')}</script>\n`:'';   /* S4 haptics on iPhone (Experience), ?s4=1 only */
@@ -180,6 +186,8 @@ const s4sp=fs.existsSync('tc/s4spons.js')?`<style>${fs.readFileSync('tc/s4spons.
 const headHasLoader=s4boot&&head0.indexOf('<div id="loading"')>0;
 const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id="loading"'):head0;
 const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
+const s5sp=fs.existsSync('tc/spine.js')?`<script>${fs.readFileSync('tc/spine.js','utf8')}</script>\n`:'';   /* SEASON 5 career spine (Career): goal, road, unlocks, the list, champion's year, season wrap, recap. After s4rivalgrow and s4events: it reads what they wrote */
+const s5cb=fs.existsSync('tc/club.js')?`<script>${fs.readFileSync('tc/club.js','utf8')}</script>\n`:'';   /* SEASON 5 Your Place (Career): the clubhouse's rooms, prices, gates, bar, visitors, yard night. Screen: branch look-home */
 const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4rivalcard.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rivalcard.js','utf8')}</script>\n`:'';   /* S4 rival card (Career), flag off */
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
 /* AUDIO FIX (Engine 11 Dec, backlog 73/19/36): first-tap unlock, silent-switch session, mute on every path, bull and winning-double impact; ?audiofix=1 (AUDIOFIX_DEFAULT_ON in the file is the release flip); last, after every wrapper it wraps */
@@ -193,6 +201,7 @@ const s4wf=fs.existsSync('tc/walkfix.js')?`<script>${fs.readFileSync('tc/walkfix
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
 const s4fb=fs.existsSync('tc/s4fallback.js')?`<script>${fs.readFileSync('tc/s4fallback.js','utf8')}</script>\n`:'';   /* S4 FALLBACK (default on, ?fallback=0 off): a late or failed model file (friends included) is drawn as a same-sex Tripo stand-in; last */
 const s4off=fs.existsSync('tc/s4offline.js')?`<script>${fs.readFileSync('tc/s4offline.js','utf8')}</script>\n`:'';   /* backlog 49: offline and reconnect. DEFAULT ON, ?offline=0 off. Reads the save layer, writes nothing */
+const s4ld=fs.existsSync('tc/s4loadout.js')?`<script>${fs.readFileSync('tc/s4loadout.js','utf8')}</script>\n`:'';   /* backlog 18: loadout station (Kit rack) on the Home hub. DEFAULT ON, ?load18=0 off. Reads the save, writes nothing */
 const s4dbf=fs.existsSync('tc/s4debrief.js')?`<style>${fs.readFileSync('tc/s4debrief.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4debrief.js','utf8')}</script>\n`:'';   /* backlog 25 + 26: debrief leads with what happened, money with a purpose. DEFAULT ON, ?debrief=0 off */
 /* MODULE LIST RULE: one module per line, in load order (order matters: later modules wrap earlier ones). Add a module by inserting ONE line
    (name plus trailing comma) next to the module it loads after, and its `const s4xx=...` definition on its own line above this list, next to a
@@ -206,12 +215,14 @@ const lookF=x=>fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>f.en
 const lookArt=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?lookArt(d+'/'+e.name):[d+'/'+e.name]):[];
 const s5files=`<script>window.TOPS_LOOK_FILES=${JSON.stringify(lookArt('s4/look').filter(f=>/\.(webp|jpe?g|png|svg)$/i.test(f)).map(f=>f.slice(8)).sort())};</script>\n`;
 const s5look=s5files+lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
+const am=fs.existsSync('tc/assetman.js')?`<script>${fs.readFileSync('tc/assetman.js','utf8')}</script>\n`:'';   /* ASSET MANAGER (look-perf): one download queue, the room-light and dart-shape files; before game4, which asks it for them */
 const page0Mods=[
   upd,
   head,
   envs,
   dg,
   body,
+  am,
   s4nt,
   (headHasLoader?'':s4lh),
   g,
@@ -270,6 +281,7 @@ const page0Mods=[
   s4ftp,
   s4s5,
   s4fr,
+  s4fdt,
   s4kp,
   s4sl,
   s4oh,
@@ -278,6 +290,8 @@ const page0Mods=[
   s4p,
   s4fm,
   s4in,
+  s4il,
+  s4oi,
   s4ph,
   s4bs,
   s4bp,
@@ -295,8 +309,11 @@ const page0Mods=[
   s4rv,
   s4rg,
   s4rc,
+  s5sp,
+  s5cb,
   s4mo,
   s4pm,
+  s4p45,
   s4ck,
   s4hw,
   s4hp,
@@ -320,6 +337,7 @@ const page0Mods=[
   s4fb,
   s4dbf,
   s4off,
+  s4ld,
   s4smp,
   s5look
 ];
@@ -340,6 +358,17 @@ const finish=(p0,rig)=>{let p=p0.replace(RIGMARK,()=>rig||'');const L=p.indexOf(
   const ld=out.indexOf('id="loading"');for(const s of ['RIG_URL=','RIG_P','<script src=','fonts.googleapis.com/css2'])if(out.indexOf(s)>=0&&out.indexOf(s)<ld)throw new Error('build: '+s+' before the loader');
   return out;};
 const page=finish(page0,'');
+/* SPLIT (24 Dec, look-perf; tools/split/split.js explains it): the shipped page and the dev index.html are a small shell plus hashed files in assets/ui. double-out.html stays the one-file page.
+   TOPS_SPLIT=0 builds everything as one file, as before 24 Dec. A group starts at the module named here and runs to the next one; keep them few and in page order. */
+const SP=process.env.TOPS_SPLIT==='0'?null:require('./tools/split/split.js');
+const CHUNK=new Map([[head,'lib'],[g,'game'],[c3,'career'],[s3c,'rules'],[tc,'cards'],[rb,'menus'],[v16,'season'],[s4bg,'screens'],[s4fr,'home'],[s4p,'moments'],[s4xh,'extras'],[s5look,'look']]);
+if(SP&&!SP.ready()){const m='build: terser is not installed (npm i): this build is one file';if(process.env.GITHUB_ACTIONS)throw new Error(m);console.warn(m);}
+const splitPage=rigTag=>{if(!SP||!SP.ready())return null;const marked=page0Mods.map(m=>m&&CHUNK.has(m)?`<!--@chunk:${CHUNK.get(m)}-->${m}`:m).join('').replace(RIGMARK,()=>rigTag||'');
+  const r=SP.split(marked,{ver:(v51.match(/TOPS_VER='([^']+)'/)||[])[1],/* release.yml greps the shell for it */css:{look:'look'},swap:artSwap});SP.write(r.files);return r;};
+/* the pictures named in the styles go to their Season 3 copy here, at build time (rb/s3.js does it on the phone for styles inside the page); same rule, read from that file so the two cannot drift */
+const artSwap=css=>{const src=fs.existsSync('rb/s3.js')?fs.readFileSync('rb/s3.js','utf8'):'';const pick=n=>{const m=src.match(new RegExp('\\n  const '+n+' = (.*);?\\n'));if(!m)throw new Error('build: rb/s3.js has no '+n);return m[1].replace(/;(\s*\/\*.*)?$/,'');};
+  const have={};s3man.forEach(k=>{have[k]=1;});const swap=new Function('window','HAVE','encodeURIComponent',`const PH=${pick('PH')};const PEOPLE=${pick('PEOPLE')};const PATH=${pick('PATH')};const s3u=${pick('s3u')};const one=${pick('one')};return ${pick('swap')};`)({TOPS_V3FLAG:true,TOPS_S3V:S3V},have,encodeURIComponent);return swap(css);};
+const devSplit=()=>splitPage('');
 fs.writeFileSync('index.html',page.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','node_modules/three/build/three.min.js'));
 fs.writeFileSync('double-out.html','<meta charset="utf-8">\n'+finish(page0,'<script>window.RIG_B64_URL="remy.b64.txt"</script>'));
 // ENG-RIGCACHE: the player model is its own file, named by its contents (rig/remy-<sha8>.glb), so the browser and Engine's Cache Storage keep it
@@ -350,8 +379,16 @@ const RIGF=`rig/remy-${sha}.glb`;fs.writeFileSync(RIGF,glb);
 /* S3 images (Delivery QA 09:12): a repainted plate keeps its file name, and phones kept the old one (Cache Storage + HTTP cache, both by URL).
    The shipped page carries an 8-char content hash per s3/ file; TOPS_S3IMG asks for <file>?v=<hash>, so new art = a new URL on every phone. */
 const S3V={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d)){const f=d+'/'+n;const st=fs.lstatSync(f);if(st.isSymbolicLink())continue;if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|json|mp3)$/i.test(n))S3V[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s3');
-const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)}</script>\n`;
-const ship=finish(page0,rig);
+/* models live on main (the site), not in src: hashes come from whichever copy is next to this build (tests/setup.sh puts one in assets/, the release job has the site at ../site); none = no list */
+const AV={};{const at=['assets/m/chars','../site/assets/m/chars'].find(d=>fs.existsSync(d));if(at){const base=at.replace(/assets\/m\/chars$/,'');(function walk(d){for(const n of fs.readdirSync(base+d).sort()){const f=d+'/'+n,st=fs.lstatSync(base+f);if(st.isDirectory())walk(f);else if(st.isFile()&&/\.glb$/i.test(n))AV[f]=crypto.createHash('sha256').update(fs.readFileSync(base+f)).digest('hex').slice(0,8);}})('assets');}}
+{(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(st.isFile()&&/\.glb$/i.test(n))AV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4');}
+/* portraits kept on the phone (game4.js PSTORE) are redrawn when any file that draws a figure changes */
+const SHOTSIG=(()=>{const h=crypto.createHash('sha256');['game4.js','tc/s4cast.js','tc/s4faces.js','tc/s4charcons.js','tc/s4davidfix.js','tc/s4fallback.js','tc/s4tripopose.js'].concat(fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>/\.js$/.test(f)&&/PCam|pScene|headshot|TOPS_LKCTX|trLit/.test(fs.readFileSync('tc/look/'+f,'utf8'))).sort().map(f=>'tc/look/'+f):[]).forEach(f=>{if(fs.existsSync(f))h.update(fs.readFileSync(f));});return h.digest('hex').slice(0,8);})();
+/* new art (s4/look): content hashes, so TOPS_AM.art() keeps a picture until it is repainted */
+const LV={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|glb)$/i.test(n))LV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4/look');
+const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)};window.TOPS_AV=${JSON.stringify(AV)};window.TOPS_SHOTSIG="${SHOTSIG}";window.TOPS_LV=${JSON.stringify(LV)}</script>\n`;
+const ship1=finish(page0,rig);const shipS=splitPage(rig),ship=shipS?shipS.html:ship1;
+if(SP&&SP.ready()){const dv=devSplit();fs.writeFileSync('index.html',dv.html);}
 // build guards: no inline model left in the page, the model file it names exists with that size, version.json matches the page
 if(/data:model\/gltf-binary|RIG_P\b/.test(ship))throw new Error('build: the shipped page still inlines the player model');
 const nm=ship.match(/window\.RIG_URL="([^"]+)";window\.RIG_BYTES=(\d+)/);if(!nm||!fs.existsSync(nm[1])||fs.statSync(nm[1]).size!==+nm[2])throw new Error('build: RIG_URL/RIG_BYTES do not match a model file');
