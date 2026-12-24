@@ -5,6 +5,9 @@ const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.res
 const root = path.resolve(__dirname, '../..'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; let f = path.join(root, u); if (!fs.existsSync(f) && fs.existsSync(path.join(root, 's3', u))) f = path.join(root, 's3', u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 const QS = process.env.QS || '';
+/* "test <file> [args]": run one repo test on the same built page and keep its log with the stills (look branches only get the fast suite in CI, and -wip branches none) */
+if (grp === 'test') { const [, f, ...rest] = process.argv[2].split(' '); const r = require('child_process').spawnSync('node', [path.join(root, 'tests', f), ...(rest.length ? rest : [root])], { encoding: 'utf8', timeout: 25 * 60e3, maxBuffer: 1 << 28, cwd: root }); const t = (r.stdout || '') + (r.stderr || '');
+  fs.writeFileSync(path.join(out, `test_${f}.txt`), `rc ${r.status}\n` + t.slice(-60000)); console.log('rc', r.status, t.slice(-3000)); process.exit(0); }
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -1,2 +1,26 @@
-menus
-desktop
+test s3-match.js
+test s4-first-throw.js
+test s4-padtruth.js
+test s4-ring.js
+test smallphone.js
+test smallphone-pad.js
+test smallphone-parity.js
+test s4-hud.js
+test s4-bug.js
+test s4-introcard.js
+test s4-intro.js
+test iphone-checklist.js
+test s4-bust.js
+test s4-bustleg.js
+test s4-decider.js
+test s4-checkout.js
+test s4-payoff.js
+test s4-moments.js
+test s4-onegfx.js
+test s4-coexist.js
+test s4-tips.js
+test s4-set5.js
+test s4-pairs-clarity.js
+test s4-bigstage.js
+test s4-padq.js
+test s4-pressure.js
