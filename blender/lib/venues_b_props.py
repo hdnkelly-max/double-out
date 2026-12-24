@@ -163,17 +163,23 @@ def figcol():
     global _FC
     if _FC is None: _FC = bpy.data.collections.new('figure')
     return _FC
+def hero_mat(g, im):
+    '''satin skin, matt woven cloth with a little sheen: no plastic polo'''
+    c = g.img(im, g.uv())[0]; h = g.n('ShaderNodeSeparateColor', mode='HSV'); g.put(h.inputs[0], c); hu, sa, va = h.outputs[:3]
+    skin = g.m('MULTIPLY', g.m('MULTIPLY', g.m('LESS_THAN', hu, .115), g.m('GREATER_THAN', sa, .22)), g.m('GREATER_THAN', va, .08)); cl = g.m('MULTIPLY', g.n('ShaderNodeAttribute', attribute_name='torso').outputs['Fac'], g.m('SUBTRACT', 1, skin), clamp=True)
+    s_ = g.sep(g.scale(g.obj(), 900)); wv = g.m('MULTIPLY', g.m('SINE', g.m('ADD', s_[0], s_[1])), g.m('SINE', s_[2]))
+    return {'Base Color': c, 'Roughness': g.rng(cl, 0, 1, .47, .92), 'Specular IOR Level': g.rng(cl, 0, 1, .45, .12), 'Sheen Weight': g.m('MULTIPLY', cl, .18), 'Sheen Roughness': .5, 'Subsurface Weight': g.m('MULTIPLY', skin, .08), 'Subsurface Radius': (.02, .008, .005), 'Normal': g.bump(wv, g.m('MULTIPLY', cl, .12), .0006)}
 def hero(C, at, rz, key='hayden', white=False):
-    p = Person(key, faces=0, tex=0); im = p.im
-    p.mat = mat('hero', (lambda g, q: {'Base Color': (.8, .8, .8), 'Roughness': .9}) if white else (lambda g, q: {'Base Color': g.img(im, g.uv())[0], 'Roughness': .5, 'Subsurface Weight': .08, 'Subsurface Radius': (.02, .008, .005)}))
+    p = Person(key, faces=0, tex=0); im = p.im; nz = p.bones['Neck'][0].z; tt = p.me.attributes.new('torso', 'FLOAT', 'POINT'); tt.data.foreach_set('value', np.clip((nz + .02 - p.V[:, 2]) / .03, 0, 1))
+    p.mat = mat('hero', (lambda g, q: {'Base Color': (.8, .8, .8), 'Roughness': .9}) if white else (lambda g, q: hero_mat(g, im)))
     o = inst(p.bake(C, ('idle', 10)), at, (0, 0, rz), 1.74, 'hero'); figcol().objects.link(o); return o
 
-def rig(P0, fwd, key_az, key_col, rim_col, fill_col, E=11.5, bounce=None):
+def rig(P0, fwd, key_az, key_col, rim_col, fill_col, E=11.5, bounce=None, el=30):
     """the player's own light, linked to the figure only. key 1, fill .35, rim .65 (DIRECTION.md). fwd = pane camera heading; az in degrees from straight at the camera, + = frame right"""
     Z = P0 + Vector((0, 0, 1.4)); rt = Vector((fwd.y, -fwd.x, 0)); sg = 1 if key_az > 0 else -1
     def at(n, az, el, d, e, col, sz):
         a, q = math.radians(az), math.radians(el); v = -fwd * math.cos(a) * math.cos(q) + rt * math.sin(a) * math.cos(q) + Vector((0, 0, math.sin(q))); area(Z + v * d, Z, e * E * d * d, col, sz, name=n); bpy.data.objects[n].light_linking.receiver_collection = figcol()
-    at('key', key_az, 30, 2.3, 1, key_col, .75); at('fill', -sg * 40, 4, 2.6, .35, fill_col, 1.6); at('rim', -sg * 140, 32, 2.5, .65, rim_col, .55)
+    at('key', key_az, el, 2.3, 1, key_col, .75); at('fill', -sg * 40, 4, 2.6, .35, fill_col, 1.6); at('rim', -sg * 140, 32, 2.5, .65, rim_col, .55)
     if bounce: at('bounceL', -60, -42, 1.7, .14, bounce, .8); at('bounceR', 60, -42, 1.7, .14, bounce, .8)
 
 def big_dart(L=6.3, name='bigdart'):
