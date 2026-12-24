@@ -1,6 +1,6 @@
-home_house.py start rough 1200 96
-home_house.py third rough 1200 96
+home_house.py start shed 1200 96
+home_house.py third shed 1200 96
 home_house.py twothirds lodge 1200 96
-home_house.py twothirds pent 1200 96
+home_house.py twothirds penthouse 1200 96
 home_house.py done lodge 1200 96
-home_house.py done pent 1200 96
+home_house.py done penthouse 1200 96
