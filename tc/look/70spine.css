@@ -77,3 +77,6 @@ html.look .lk-lad{cursor:pointer}
 @media (prefers-reduced-motion:reduce){html.look .sp *{animation:none!important}html.look .sp-roll{overflow-y:auto}}
 /* The Run (three lives, draft a card, the old Season 2 ladder) leaves the front door in Season 5: one career, one way in. Its code stays for the archive. */
 html.look #btnRun{display:none!important}
+
+/* parcels, offers and invitations wait for the story to finish (70spine.js, gate) */
+html.look.sp-story :is(#s4spParcel,#s4spSheet,.tc-poster){display:none!important}
