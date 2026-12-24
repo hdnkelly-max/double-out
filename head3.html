@@ -79,7 +79,7 @@ if(window.TOPS_MB){try{var pi=new Image();pi.onerror=function(){window.TOPS_MB=f
  the % figure always shows the real progress Engine reported (ChatGPT P2: the creep is only in the bar). */
 (function(){try{var L=document.getElementById('loading'),bar=document.getElementById('ldBar'),pct=document.getElementById('ldPct'),tip=document.getElementById('ldTip');
  var real=0,shown=0,fin=false,t0=Date.now();
- function paint(){if(!L)return;var v=Math.max(0,Math.min(1,shown));bar.style.width=(v*100).toFixed(1)+'%';var n=Math.round(Math.max(0,Math.min(1,fin?1:real))*100);pct.textContent=n+'%';L.setAttribute('aria-valuenow',n);}
+ function paint(){if(!L)return;var v=Math.max(0,Math.min(1,shown));bar.style.width=(v*100).toFixed(1)+'%';L.style.setProperty('--p',v.toFixed(3));/* the set is lit up as the game loads (branch look-title) */var n=Math.round(Math.max(0,Math.min(1,fin?1:real))*100);pct.textContent=n+'%';L.setAttribute('aria-valuenow',n);}
  function tick(){if(!L||L.classList.contains('gone')){clearInterval(iv);return;}if(fin)return;var cap=Math.min(.96,real+.12);if(shown<cap)shown+=Math.max(.002,(cap-shown)*.06);if(shown<real)shown=real;paint();}
  var iv=setInterval(tick,100);
  function next(o){try{if(!o||!o.t)return;document.getElementById('ldNextK').textContent=o.k||'Next up';document.getElementById('ldNextT').textContent=o.t;document.getElementById('ldNextS').textContent=o.s||'';document.getElementById('ldNext').hidden=false;}catch(e){}}

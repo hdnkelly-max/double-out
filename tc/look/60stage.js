@@ -18,7 +18,7 @@
   const VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform sampler2D uB,uF,uH,uR,uN;uniform vec4 uFr,uHf,uV;uniform vec2 uP;uniform vec3 uK;uniform float uT,uL,uS,uHas,uFx,uA;
+uniform sampler2D uB,uF,uH,uR,uN;uniform vec4 uFr,uHf,uV;uniform vec2 uP;uniform vec3 uK,uC;uniform float uW;uniform float uT,uL,uS,uHas,uFx,uA;
 /* the shared tone curve: out = sqrt(1-exp(-x)) (critique/CONTRACT.md); the picture is opened to light, light is added, the curve goes back on */
 vec3 op(vec3 c){c=min(c,vec3(.985));return -log(1.-c*c);}vec3 cl(vec3 x){return sqrt(1.-exp(-max(x,0.)));}
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -31,10 +31,10 @@ void main(){
   float d=uFx>.5?at(uvb(m),vec2(1,1)):.2;vec2 mb=m-uP*(d-.35);vec2 u=clamp(uvb(mb),vec2(.001),vec2(.999));
   vec3 c=op(texture(uB,u).rgb)*uK.z;
   if(uFx>.5){
-    float a=at(uvb(rot(mb,vec2(.55,2.05),.030*sin(uT*.31))),vec2(0)),b=at(uvb(rot(mb,vec2(.55,2.05),.026*sin(uT*.27+2.1))),vec2(1,0)),p=at(u,vec2(0,1));
+    float a=at(uvb(rot(mb,vec2(.55,2.0),uW*.045*sin(uT*.31))),vec2(0)),b=at(uvb(rot(mb,vec2(.55,2.0),uW*.040*sin(uT*.27+2.1))),vec2(1,0)),p=at(u,vec2(0,1));
     a*=a;b*=b;p*=p;float drift=.72+.5*ns(mb*vec2(2.2,1.1)+vec2(uT*.05,-uT*.03));
-    c+=vec3(.80,.90,1.)*(a*uK.x+b*uK.y)*drift*1.5;
-    float tw=.25+1.1*smoothstep(.35,.8,ns(mb*vec2(9.,13.)+vec2(uT*.35,uT*.22)));c+=vec3(.92,.96,1.)*p*tw*2.2*uL;
+    c+=uC*(a*uK.x+b*uK.y)*drift*mix(.55,1.5,uW);
+    float tw=.25+1.1*smoothstep(.35,.8,ns(mb*vec2(9.,13.)+vec2(uT*.35,uT*.22)));c+=mix(vec3(1.,.55,.22),vec3(.92,.96,1.),uW)*p*mix(.25+.35*tw,tw*2.2,uW)*uL;
   }
   /* the LED walkway: where this pixel's ray meets the floor */
   if(mb.y<uS-.02&&uA>0.){float s=uS/(uS-mb.y);vec2 w=vec2(${CAMX}+(mb.x-${CAMX})*s,-${DIST}+${DIST}*s);
@@ -70,7 +70,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
   function setTex(k, unit, src, mip) { if (T[k]) gl.deleteTexture(T[k]); T[k] = tex(unit, src, mip); }
   function glOn() { if (gl) return true; if (window.__noGL || /[?&]stage=0/.test(location.search)) return false;
     try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return false;
-      P = prog(VS, FS, 'p'); Q = prog(VQ, FQ, 's'); for (const k of ['uB', 'uF', 'uH', 'uR', 'uN', 'uFr', 'uHf', 'uV', 'uP', 'uK', 'uT', 'uL', 'uS', 'uHas', 'uFx', 'uA']) U[k] = gl.getUniformLocation(P, k); for (const k of ['uV', 'uP', 'uT', 'uD']) UQ[k] = gl.getUniformLocation(Q, k);
+      P = prog(VS, FS, 'p'); Q = prog(VQ, FQ, 's'); for (const k of ['uB', 'uF', 'uH', 'uR', 'uN', 'uFr', 'uHf', 'uV', 'uP', 'uK', 'uT', 'uL', 'uS', 'uHas', 'uFx', 'uA', 'uC', 'uW']) U[k] = gl.getUniformLocation(P, k); for (const k of ['uV', 'uP', 'uT', 'uD']) UQ[k] = gl.getUniformLocation(Q, k);
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); P.buf = b;
       const n = 84, a = new Float32Array(n * 4); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { a[i * 4] = r() * 6 - 4; a[i * 4 + 1] = i < 22 ? 1 + r() * 1.2 : 2.2 + r() * 5; a[i * 4 + 2] = r() * 3.4; a[i * 4 + 3] = r(); } dust = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dust); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); dust.n = n;
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; T = {}; ready = false; cv.style.opacity = 0; cancelAnimationFrame(raf); raf = 0; });
@@ -108,7 +108,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
     const hit = lit < 1 ? Math.sin(Math.PI * lit) * .9 : 0, ka = (.42 + .34 * Math.sin(t * .47)) * e + hit, kb = (.42 + .34 * Math.sin(t * .39 + 2.4)) * e + hit * .7;
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     [['B', 'uB'], ['F', 'uF'], ['H', 'uH'], ['R', 'uR'], ['N', 'uN']].forEach(([k, u], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.uniform1i(U[u], i); });
-    gl.uniform4f(U.uFr, ...geo.F); gl.uniform4f(U.uHf, ...(o.who ? hf() : [0, 0, 1, 1])); gl.uniform4f(U.uV, ...g); gl.uniform2f(U.uP, par[0], par[1]); gl.uniform3f(U.uK, ka, kb, .55 + .45 * e); gl.uniform1f(U.uT, t); gl.uniform1f(U.uL, e); gl.uniform1f(U.uS, CAMZ); gl.uniform1f(U.uHas, T.has ? 1 : 0); gl.uniform1f(U.uFx, T.fx ? 1 : 0); gl.uniform1f(U.uA, K ? 0 : e * (o.walk == null ? 1 : o.walk));
+    gl.uniform4f(U.uFr, ...geo.F); gl.uniform4f(U.uHf, ...(o.who ? hf() : [0, 0, 1, 1])); gl.uniform4f(U.uV, ...g); gl.uniform2f(U.uP, par[0], par[1]); gl.uniform3f(U.uK, ka, kb, .55 + .45 * e); gl.uniform3f(U.uC, ...(K ? [1, .56, .24] : [.80, .90, 1])); gl.uniform1f(U.uW, K ? 0 : 1); gl.uniform1f(U.uT, t); gl.uniform1f(U.uL, e); gl.uniform1f(U.uS, CAMZ); gl.uniform1f(U.uHas, T.has ? 1 : 0); gl.uniform1f(U.uFx, T.fx ? 1 : 0); gl.uniform1f(U.uA, K ? 0 : e * (o.walk == null ? 1 : o.walk));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, dust); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform4f(UQ.uV, ...g); gl.uniform2f(UQ.uP, par[0], par[1]); gl.uniform1f(UQ.uT, t); gl.uniform1f(UQ.uD, cv.width / geo.W); gl.drawArrays(gl.POINTS, 0, dust.n);
     if (cv.style.opacity !== '1') cv.style.opacity = 1; }

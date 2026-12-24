@@ -1,3 +1,0 @@
-title_logo.py 1400 400; python jobs/title_logo.py 1024 400 icon; python jobs/title_palace.py group tall x 1100 128; python jobs/title_palace.py grim tall x 640 48; python jobs/title_palace.py hero tall hayden 1500 160; python jobs/title_palace.py rim tall hayden 640 48
-title_kauri.py bg tall none 1500 200; python jobs/title_kauri.py beama tall none 800 64; python jobs/title_kauri.py phones tall none 800 32; python jobs/title_kauri.py depth tall none 800 16
-title_palace.py beama tall hayden 900 32; python jobs/title_palace.py beamb tall hayden 900 32; python jobs/title_palace.py phones tall hayden 900 48; python jobs/title_palace.py bg tall hayden 1500 160
