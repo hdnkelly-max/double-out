@@ -96,7 +96,7 @@ def build(fig=False, near=2600):
     # fixed stage light: cool profiles on the board and the oche; pars as blinders on the goal
     pw = par('spar', (.85, .92, 1), 30)
     for x, tx, tz, w, a_ in ((-1.9, 0, bz, 950, 9), (1.9, 0, bz, 950, 9), (-3.2, 0, SH + 1, 800, 20), (3.2, 0, SH + 1, 800, 20)): o = inst(pw, (x, 1.45, 6.95)); tg_ = (tx, YW if a_ < 10 else OCHE, tz); aim(o, tg_); o.scale = (1.4,) * 3; spot((x, 1.6, 6.9), tg_, w, COOL, a_, .5, .06, 'profile')
-    for s in (-1, 1): lg(spot((s * 3.4, YW - 1.2, SH + .15), (s * 3.2, YW + .5, SH + 5), 160, RED, 80, 1, .08, 'uplight'), 'a'); area((s * 5, YW - 3, 5.5), (0, YW, 1.5), 70, COOL, 1.4, name='setfill')
+    for s in (-1, 1): lg(spot((s * 3.4, YW - 1.2, SH + .15), (s * 3.2, YW + .5, SH + 5), 160, RED, 80, 1, .08, 'uplight'), 'a'); area((s * 5, YW - 3, 5.5), (0, YW, 1.5), 70, COOL, 1.4, name='setfill').visible_glossy = False
     # the one thing you remember: a giant dart hung over the walk, a second from hitting the board
     tip, tail = Vector((3.35, 11.5, 6.85)), Vector((-3.35, 10.2, 8.0)); bd = inst(big_dart((tail - tip).length), tip, name='bigdart'); bd.scale = (1.4, 1.4, 1); bd.rotation_euler = (tail - tip).to_track_quat('Z', 'X').to_euler(); wr = MB(); dn = (tail - tip).normalized()
     for q in (1.45, 3.4): c = tip + dn * q; [wr.cyl(c + Vector((0, s * .1, .28)), (c.x, c.y + s * .7, 10.3), .008, st, 5) for s in (-1, 1)]
