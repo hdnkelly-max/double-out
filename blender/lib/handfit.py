@@ -5,6 +5,7 @@ import handmodel as H, handshapes as HS
 from handmodel import nz, ss, FN
 from scipy.spatial import cKDTree
 M178 = 1780.      # millimetres in one figure height
+BIG = 1.15      # hands 15% over natural: a bobblehead's hand must read at phone size. In paint(): knuckles and nails stay, fine lines at half (a toy's hand)
 STRIP = 256; CUT = .44; RD = (.33, .22, .12)      # the cut and two forearm rings, in hand lengths above the wrist
 WOMEN = {'tshazza', 'tblair', 'trangi', 'tfallon', 'tmaree', 'taroha', 'tpriya'}
 def quat(R):
@@ -25,13 +26,13 @@ def fit(geo, key, pics, log=print):
         rad = lambda a, b2: (lambda q: np.percentile(np.linalg.norm((P[q] - E) - np.outer((P[q] - E) @ u, u) - 0, axis=1), 60))(region & (aw > .5) & (t > a) & (t < b2)); r1 = rad(.10, .45); r0 = rad(.80, 1.02); kw = float(np.clip(.60 * r1 / r0, .68, 1.06)); k = 1 + (kw - 1) * ss(.25, .95, t) * np.clip(aw, 0, 1); q = region & (t > .2); X = P[q] - E; al = np.outer(X @ u, u); rv = np.linalg.norm(X - al, axis=1) * k[q]; cap = r1 * np.interp(t[q], [.25, .60, 1.], [1.25, .98, .66]); kk = np.where(rv > cap, (cap + (rv - cap) * .15) / np.maximum(rv, 1e-9), 1) * aw[q] + 1 - aw[q]; P[q] = E + al + (X - al) * (k[q] * kk)[:, None]
         # the hand's own frame
         mid = B[sd + 'HandMiddle1']; f = nz(.55 * nz(mid - Hd) + .45 * u); pk = next(n for n in ('Pinky1', 'Ring1') if sd + 'Hand' + n in B); z = B[sd + 'HandIndex1'] - B[sd + 'Hand' + pk]; z = nz(z - f * (z @ f)); y = np.cross(z, f) * (1 if sd == 'Right' else -1); Fm = np.stack([f, y, z], 1)
-        hp = P[allw[:, hi].sum(1) > .6]; old = np.percentile((m['P'][allw[:, hi].sum(1) > .6] - Hd) @ nz(mid - Hd), 99.5); L = float(np.clip(.45 * old + .063, .108, .124)) * (.95 if key in WOMEN else 1); chub = float(np.clip((r1 - .0265) / .013, -.35, 1)) - (.25 if key in WOMEN else 0)
+        hp = P[allw[:, hi].sum(1) > .6]; old = np.percentile((m['P'][allw[:, hi].sum(1) > .6] - Hd) @ nz(mid - Hd), 99.5); L = float(np.clip(.45 * old + .063, .108, .124)) * (.95 if key in WOMEN else 1) * BIG; chub = float(np.clip((r1 - .0265) / .013, -.35, 1)) - (.25 if key in WOMEN else 0)
         tri = region[I].all(1); tv = BVHTree.FromPolygons([tuple(v) for v in P], [tuple(map(int, f3)) for f3 in I[tri]])
         def section(d, dirs):
             o = Hd - u * d; r = []
             for v in dirs: h = tv.ray_cast(Vector(o), Vector(v), .12); r.append(h[3] if h[0] is not None else np.nan)
             r = np.array(r); r = np.where(np.isnan(r), np.nanmedian(r), r); return r
-        nn = nz(y - u * (y @ u)); bb = nz(z - u * (z @ u)); ry = np.mean(section(.10 * L, [nn, -nn])) / L; rz = np.mean(section(.10 * L, [bb, -bb])) / L; wr = (float(np.clip(ry, .098, .150)), float(np.clip(rz, .118, .180)))
+        nn = nz(y - u * (y @ u)); bb = nz(z - u * (z @ u)); ry = np.mean(section(.10 * L, [nn, -nn])) / L; rz = np.mean(section(.10 * L, [bb, -bb])) / L; wr = (float(np.clip(ry, .098, .165)), float(np.clip(rz, .118, .200)))
         h = H.Hand(chub=chub, wid=1 + .04 * chub, wrist=wr, arm=Fm.T @ -u).build(); S, Th = HS.make(h, 1000. / (L * M178) / 1000.); T[sd] = (h, L)
         toW = lambda p: Hd + (p @ Fm.T) * L; HV = toW(h.V); HN = h.N @ Fm.T; rd = h.rdir @ Fm.T
         # cut
@@ -170,10 +171,10 @@ def details(h, p, n, part):
         line([(.435, -.215), (.415, -.10), (.440, .02), (.500, .090)], .0042, 1.); line([(.395, .175), (.350, .09), (.290, -.02), (.225, -.13)], .0040, .85); line([(.400, .180), (.330, .080), (.215, .035), (.080, .030)], .0044, 1.)
         for x0, g in ((.005, .8), (-.022, .6)): c = bump(P[:, 0] - x0 - .05 * P[:, 2] ** 2, .0036) * pal * g; hg[q] -= .003 * c; dark[q] += .6 * c
         for f in range(4):
-            J = h.F[f]['J'][0]; d = np.linalg.norm((P - J) * [1, .2, 1], axis=1); hg[q] += .0045 * bump(d, .045) * back; red[q] += 1.0 * bump(d, .052) * back; a = np.array([.02, 0, J[2] * .42]); v = J - a; ln = np.linalg.norm(v); v /= ln; t = (P - a) @ v; o = P - a - np.outer(t, v); hg[q] += .0036 * bump(np.hypot(o[:, 0], o[:, 2]), .013) * back * ss(.05, .16, t) * ss(ln - .02, ln - .10, t)
+            J = h.F[f]['J'][0]; d = np.linalg.norm((P - J) * [1, .2, 1], axis=1); hg[q] += .0045 * bump(d, .045) * back; red[q] += 1.0 * bump(d, .052) * back; a = np.array([.02, 0, J[2] * .42]); v = J - a; ln = np.linalg.norm(v); v /= ln; t = (P - a) @ v; o = P - a - np.outer(t, v); hg[q] += .0016 * bump(np.hypot(o[:, 0], o[:, 2]), .013) * back * ss(.05, .16, t) * ss(ln - .02, ln - .10, t)
             c = bump(P[:, 0] - (J[0] + .078), .0038) * pal * bump(P[:, 2] - J[2], .05); hg[q] -= .0040 * c; dark[q] += .9 * c
         for pts in ([(.02, .055), (.14, .035), (.25, .075), (.36, .10)], [(.05, -.06), (.16, -.02), (.26, -.075), (.37, -.10)], [(.16, -.02), (.27, .015), (.38, -.005)]):      # veins, faint
-            pts = np.array(pts, float); from scipy.interpolate import CubicSpline; c = CubicSpline(np.linspace(0, 1, len(pts)), pts)(np.linspace(0, 1, 60)); d, i = cKDTree(c).query(xz); hg[q] += .0016 * bump(d, .008) * back * ss(0, .2, np.minimum(i, 59 - i) / 59)
+            pts = np.array(pts, float); from scipy.interpolate import CubicSpline; c = CubicSpline(np.linspace(0, 1, len(pts)), pts)(np.linspace(0, 1, 60)); d, i = cKDTree(c).query(xz); hg[q] += .0000 * bump(d, .008) * back * ss(0, .2, np.minimum(i, 59 - i) / 59)
     return hg, nail, rim, red, dark
 def paint(r, key, pics, hv):
     """pics: colour, normal, orm, mask (2048 square, 0..1) -> the same 2304 wide with the hands in the strip"""
@@ -185,7 +186,7 @@ def paint(r, key, pics, hv):
         # the person's own skin: forearm as it was, hand in his mean tones
         reg = cov & (np.abs((A[..., :3] - Hd) @ u) < .9 * L) & (np.linalg.norm(A[..., :3] - Hd, axis=2) < 1.3 * L) & (sm['mask'][..., 0] > .5); X = A[reg][:, :3]; Nx = A[reg][:, 3:6]; lab0 = oldlab[reg]; dq = -((X - Hd) @ u) / L; ny = (Nx @ Fm)[:, 1]; low = (dq > .25) & (dq < .8); md = lambda q, d: np.median(lab0[q], 0) if q.sum() > 200 else d; fore = md(low, np.median(lab0, 0)); td = md((dq < -.15) & (ny < -.45), fore); tp = md((dq < -.15) & (ny > .45), fore); td = .55 * fore + .45 * td; dl = float(np.interp(td[0], [35, 50, 65, 78], [13, 10, 4.5, 3])); tp = np.array([td[0] + dl, td[1] + (1.2 if td[0] > 58 else -1.0), td[2] - 1.5]); tones[sd] = [np.round(td, 1).tolist(), np.round(tp, 1).tolist()]
         tr = cKDTree(X); dd, qi = tr.query(Pw, k=6); wq = 1 / (dd + 1e-4); wq /= wq.sum(1, keepdims=True); own = (lab0[qi] * wq[..., None]).sum(1); omk = (sm['mask'][reg][qi] * wq[..., None]).sum(1); oorm = (sm['orm'][reg][qi] * wq[..., None]).sum(1)
-        ht, nail, rim, red, dark = details(h, p, n, part); g = ss(-.30, .02, p[:, 0]) * (part == 5) + (part < 5); pa = ss(-.35, .45, n[:, 1]); 
+        ht, nail, rim, red, dark = details(h, p, n, part); soft = np.where(nail + rim > .05, 1, .5); ht = ht * soft; dark = np.where(dark > 0, dark * .55, dark); g = ss(-.30, .02, p[:, 0]) * (part == 5) + (part < 5); pa = ss(-.35, .45, n[:, 1]); 
         for f in range(4): e = part == f; F = h.F[f]; pa[e] = ss(-.35, .45, n[e] @ F['P'][1])
         e = part == 4; pa[e] = ss(-.2, .5, n[e] @ h.F[4]['P'][1]); hand = td + (tp - td) * (pa * ss(-.05, .10, p[:, 0]))[:, None]; sc = np.clip(td[0] / 65, .6, 1); lowf = np.zeros(len(p))
         for a, b2, c, ph, am in ((21, 13, 17, .3, 1.), (9, 25, 11, 1.7, .8), (33, 8, 29, 4., .6)): lowf += am * np.sin(p[:, 0] * a + ph) * np.sin(p[:, 1] * b2 + 2 * ph) * np.sin(p[:, 2] * c + 3 * ph)
