@@ -128,7 +128,7 @@ def add_board(location=(0, 0, 0), rotation=(math.pi / 2, 0, 0), scale=1.0, surro
             P = [(x, y, zz) for zz in (-44, 24) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]; o = _obj(name + ' frame', np.array(P) * mm, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], wd, root, col, False); bv = o.modifiers.new('b', 'BEVEL'); bv.width = .003; bv.segments = 3
     return root
 
-def add_dart(board, x=0.0, y=103.0, flight=(.7, .02, .03), barrel=(.52, .53, .55), shaft=(.02, .02, .022), pitch=13.0, yaw=0.0, roll=45.0, collection=None):
+def add_dart(board, x=0.0, y=103.0, flight=(.7, .02, .03), barrel=(.52, .53, .55), shaft=(.02, .02, .022), pitch=19.0, yaw=0.0, roll=45.0, collection=None):
     """a real 23 g steel-tip dart stuck in the board at x, y mm from the bull (y up), nose down by pitch degrees"""
     import bpy
     col = collection or bpy.context.scene.collection; root = bpy.data.objects.new('dart', None); col.objects.link(root); root.parent = board; root.location = (x / 1000, y / 1000, -.004); root.rotation_euler = (math.radians(-pitch), math.radians(yaw), 0); mm = .001

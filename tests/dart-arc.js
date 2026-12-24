@@ -2,7 +2,7 @@
 // 1. A thrown dart arrives descending (point down, flights up): in the 2.4 s checkout flight the dart is rising early and its
 //    last sampled frame is already nose-down (the old build kept rising to the board, then snapped down when it stuck).
 // 2. Landing: the stuck dart's TIP is on the scored point (D20, T20, D6, bull, 20/1 wire hit, opponent throw) within 0.5 mm,
-//    and its pitch is about -6 degrees (flights up, point down); -13 with the new look (24 Dec, tc/look/20board.js), where the whole dart shows.
+//    and its pitch is about -6 degrees (flights up, point down); -19 with the new look (24 Dec, tc/look/20board.js), where the whole dart shows.
 // 3. The scored bed flashes on landing (a bright additive mesh appears) and is gone within 1.5 s; a miss does not flash.
 // 4. Bad flight inputs (zero duration) do not throw and still stick a dart.
 // 5. No page errors.
@@ -21,7 +21,7 @@ for(let i=0;i<20;i++){await p.evaluate(()=>{try{if(window.TOPS_S4INTRO&&TOPS_S4I
 await p.waitForTimeout(2500);
 const fails=[];
 const cases=[['D20',0,-165,400,0],['T20',-3,-103,400,0],['D6',165,0,400,0],['bull',0,0,400,0],['20/1 wire',9,-120,400,0],['opp D16',-100,130,400,1],['checkout D20',0,-165,2400,0],['miss',0,-195,400,0]];
-const res={};const wantP=await p.evaluate(()=>-(window.TOPS_LOOK?(window.TOPS_DARTP||.227):.105)*180/Math.PI);
+const res={};const wantP=await p.evaluate(()=>-(window.TOPS_LOOK?(window.TOPS_DARTP||.33):.105)*180/Math.PI);
 for(const [lab,x,y,dur,who] of cases){
  const r=await p.evaluate(([x,y,dur,who])=>new Promise(res=>{S.boNext=false;S.aiBo=false;const samples=[];let flashSeen=0,done=false;const from=who?V.oppHandWorld():V.handWorld();
   V.fly(from,x,y,who,dur,.05,()=>{done=true;window.__landT=performance.now();const f0=V._qa.darts().beds;window.__pk=V._qa.darts().bedPk;const st=V.stuck[V.stuck.length-1];const dd=st.children[0];dd.updateWorldMatrix(true,false);const q=new THREE.Quaternion();dd.getWorldQuaternion(q);const tip=new THREE.Vector3(0,0,dd.userData.tipZ||-.07).applyMatrix4(dd.matrixWorld);const v=new THREE.Vector3(0,0,-1).applyQuaternion(q);

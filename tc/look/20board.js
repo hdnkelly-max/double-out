@@ -21,58 +21,59 @@
 
   /* ---------- venue light and wear. L = lamps [x,y,z mm from the bull, intensity, r,g,b]; amb = room light; ring = LED ring light; wear 0..1 = pinholes and fray; fade = nicotine and sun */
   const TIERS = [
-    { L: [[-420, 560, 480, .98, 1, .74, .46], [900, 300, 1500, .07, 1, .62, .34]], amb: [.115, .085, .062], ring: 0, wear: 1, fade: .42, sat: .86, soft: .17, sur: 'pub', tint: [1, .92, .84], brand: 'KAURI ARMS', maker: 'WINMAU', ink: '#c9a76a', inkA: .5 },
-    { L: [[-440, 600, 560, .96, 1, .83, .62], [900, 300, 1500, .08, 1, .74, .5]], amb: [.15, .125, .10], ring: 0, wear: .66, fade: .22, sat: .93, soft: .2, sur: 'pub', tint: [.86, .84, .84], brand: 'RSA DARTS CLUB', maker: 'WINMAU', ink: '#d9c08a', inkA: .55 },
-    { L: [[-460, 640, 640, .92, 1, .92, .79], [900, 500, 1500, .12, .8, .88, 1]], amb: [.19, .178, .17], ring: 0, wear: .4, fade: .08, sat: 1, soft: .22, sur: 'pu', tint: [1, 1, 1], brand: 'SUPER LEAGUE', maker: 'UNICORN', ink: '#e8e6df', inkA: .8 },
-    { L: [[-480, 620, 620, .82, 1, .95, .87], [560, 560, 900, .20, .66, .78, 1]], amb: [.17, .175, .20], ring: 0, wear: .22, fade: 0, sat: 1.03, soft: .2, sur: 'pu', tint: [1, 1, 1], brand: 'DPNZ PROTOUR', maker: 'WINMAU', marks: ['SHOT', 'HARROWS'], ink: '#f0ede6', inkA: .92, line: '#e2232a' },
-    { L: [[-480, 620, 620, .74, 1, .95, .85], [560, 560, 900, .22, .85, 1, .82]], amb: [.16, .17, .165], ring: .22, wear: .14, fade: 0, sat: 1.05, soft: .19, sur: 'pu', tint: [1, 1, 1], brand: 'TRANS-TASMAN', maker: 'WINMAU', marks: ['RED DRAGON', 'SHOT'], ink: '#f0ede6', inkA: .92, line: '#e8b84a' },
-    { L: [[-440, 640, 680, .62, .97, .98, 1], [480, 640, 760, .26, .94, .97, 1]], amb: [.20, .206, .22], ring: .42, wear: .08, fade: 0, sat: 1.04, soft: .22, sur: 'pu', tint: [1.1, 1.1, 1.15], brand: 'PRO TOUR', maker: 'WINMAU', marks: ['TARGET', 'UNICORN'], ink: '#f4f2ec', inkA: .95, line: '#2c8cff' },
-    { L: [[-460, 600, 600, .66, 1, .94, .84], [520, 560, 760, .24, .76, .87, 1]], amb: [.13, .135, .16], ring: .75, wear: .06, fade: 0, sat: 1.06, soft: .18, sur: 'pu', tint: [.95, .95, 1.05], brand: 'WORLD CHAMPIONSHIP', maker: 'WINMAU', marks: ['WINMAU', 'TARGET'], ink: '#f6f1e4', inkA: .95, line: '#e8b84a' }
+    { L: [[-420, 560, 480, .98, 1, .74, .46], [900, 300, 1500, .07, 1, .62, .34]], amb: [.115, .085, .062], ring: 0, wear: 1, fade: .42, sat: .86, soft: .10, spot: .42, sur: 'pub', tint: [1, .92, .84], brand: 'KAURI ARMS', maker: 'WINMAU', ink: '#c9a76a', inkA: .5 },
+    { L: [[-440, 600, 560, .96, 1, .83, .62], [900, 300, 1500, .08, 1, .74, .5]], amb: [.15, .125, .10], ring: 0, wear: .66, fade: .22, sat: .93, soft: .11, spot: .5, sur: 'pub', tint: [.86, .84, .84], brand: 'RSA DARTS CLUB', maker: 'WINMAU', ink: '#d9c08a', inkA: .55 },
+    { L: [[-460, 640, 640, .92, 1, .92, .79], [900, 500, 1500, .12, .8, .88, 1]], amb: [.19, .178, .17], ring: 0, wear: .4, fade: .08, sat: 1, soft: .12, spot: .6, sur: 'pu', tint: [1, 1, 1], brand: 'SUPER LEAGUE', maker: 'UNICORN', ink: '#e8e6df', inkA: .8 },
+    { L: [[-480, 620, 620, .82, 1, .95, .87], [560, 560, 900, .20, .66, .78, 1]], amb: [.17, .175, .20], ring: 0, wear: .22, fade: 0, sat: 1.03, soft: .10, spot: .5, sur: 'pu', tint: [1, 1, 1], brand: 'DPNZ PROTOUR', maker: 'WINMAU', marks: ['SHOT', 'HARROWS'], ink: '#f0ede6', inkA: .92, line: '#e2232a' },
+    { L: [[-480, 620, 620, .74, 1, .95, .85], [560, 560, 900, .22, .85, 1, .82]], amb: [.16, .17, .165], ring: .22, wear: .14, fade: 0, sat: 1.05, soft: .10, spot: .55, sur: 'pu', tint: [1, 1, 1], brand: 'TRANS-TASMAN', maker: 'WINMAU', marks: ['RED DRAGON', 'SHOT'], ink: '#f0ede6', inkA: .92, line: '#e8b84a' },
+    { L: [[-440, 640, 680, .62, .97, .98, 1], [480, 640, 760, .26, .94, .97, 1]], amb: [.20, .206, .22], ring: .42, wear: .08, fade: 0, sat: 1.04, soft: .12, spot: .72, sur: 'pu', tint: [1.1, 1.1, 1.15], brand: 'PRO TOUR', maker: 'WINMAU', marks: ['TARGET', 'UNICORN'], ink: '#f4f2ec', inkA: .95, line: '#2c8cff' },
+    { L: [[-460, 600, 600, .66, 1, .94, .84], [520, 560, 760, .24, .76, .87, 1]], amb: [.13, .135, .16], ring: .75, wear: .06, fade: 0, sat: 1.06, soft: .09, spot: .6, sur: 'pu', tint: [.95, .95, 1.05], brand: 'WORLD CHAMPIONSHIP', maker: 'WINMAU', marks: ['WINMAU', 'TARGET'], ink: '#f6f1e4', inkA: .95, line: '#e8b84a' }
   ];
   const v3 = a => new T.Vector3(a[0], a[1], a[2]), v4 = () => new T.Vector4();
   const ND = 4, U = { tA: { value: null }, tN: { value: null }, tM: { value: null }, tO: { value: null }, tD: { value: null }, tS: { value: null }, uL: { value: [v4(), v4()] }, uC: { value: [new T.Vector3(), new T.Vector3()] }, uAmb: { value: new T.Vector3() }, uRing: { value: 0 },
     uWear: { value: 0 }, uFade: { value: 0 }, uSat: { value: 1 }, uSoft: { value: .2 }, uTint: { value: new T.Vector3(1, 1, 1) }, uDa: { value: Array.from({ length: ND }, v4) }, uDb: { value: Array.from({ length: ND }, v4) },
-    uR: { value: new T.Vector3(R.bull, R.obull, R.tIn) }, uR2: { value: new T.Vector3(R.tOut, R.dIn, R.dOut) }, uWire: { value: new T.Vector2(NUM.wire.w, NUM.wire.h) }, uLed: { value: new T.Vector2(264, 269) }, uLin: { value: 0 } };
+    uR: { value: new T.Vector3(R.bull, R.obull, R.tIn) }, uR2: { value: new T.Vector3(R.tOut, R.dIn, R.dOut) }, uWire: { value: new T.Vector2(NUM.wire.w, NUM.wire.h) }, uLed: { value: new T.Vector2(264, 269) }, uLin: { value: 0 }, uSpot: { value: .5 } };
   /* shared light: positions in board mm (x right, y up, z out of the face), linear light in, one filmic curve and sRGB out (so the board looks the same whatever the room's exposure is) */
   const LIGHT = `precision highp float;
   uniform vec4 uL[2];uniform vec3 uC[2];uniform vec3 uAmb;uniform float uRing;uniform float uSoft;uniform vec4 uDa[${ND}];uniform vec4 uDb[${ND}];uniform vec3 uR,uR2;uniform vec2 uWire,uLed;
   vec3 lin(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}
   uniform float uLin;/* 1 = hand linear light to a final pass that grades the whole frame (look-light) */vec3 tone(vec3 x){if(uLin>.5)return x;x=mix(x,.62+.38*(1.-exp((.62-x)/.38)),step(vec3(.62),x));x=mix(x,x*x*(3.-2.*x),.16);return mix(1.055*pow(x,vec3(.41667))-.055,x*12.92,step(x,vec3(.0031308)));}
+  uniform float uSpot;float pool(vec2 p){p-=vec2(-34.,72.);return mix(uSpot,1.,exp(-dot(p,p)/27000.));}
   float grit(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   /* LED ring round the board: light from its nearest, side and far arcs; brightest near the rim, so the edge stays cool and even */
   vec3 ringE(vec3 P,vec3 N){float r=length(P.xy);vec2 d=r>1.?P.xy/r:vec2(0.,1.);float s=0.;for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*d*285.;vec3 v=vec3(q,120.)-P;float k=dot(v,v);s+=max(dot(N,v)/sqrt(k)*.7+.3*v.z/sqrt(k),0.)*60000./k;}return uRing*s*.36*vec3(.80,.90,1.);}
   /* a dart's soft shadow: the dart is a line from the tip (on the face) out to the flights; each lamp throws that line across the board, wider and softer the further the metal is from the face */
   float dartSh(vec2 p,vec2 k){float o=1.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5)continue;vec3 a=uDa[i].xyz,b=uDb[i].xyz;vec2 q=a.xy-k*a.z,dq=b.xy-k*b.z;float t=clamp(dot(p-q,dq)/max(dot(dq,dq),1e-3),0.,1.);float d=length(p-q-dq*t),h=a.z+b.z*t;
-    float w=mix(.8,3.2,smoothstep(.2,.27,t));w=mix(w,2.0,smoothstep(.52,.56,t));float f=smoothstep(.74,.82,t)*(1.-smoothstep(.97,1.,t));w+=f*8.;float s=.5+h*uSoft;o*=1.-(.86-.34*f)*min(1.,(w+.4)/(s*.62+.4))*(1.-smoothstep(max(0.,w-s*.5),w+s,d));}return o;}
+    float w=mix(.8,3.2,smoothstep(.2,.27,t));w=mix(w,2.0,smoothstep(.52,.56,t));float f=smoothstep(.74,.82,t)*(1.-smoothstep(.97,1.,t));w+=f*8.;float s=.5+h*uSoft;o*=1.-(.90-.30*f)*exp(-h*.0075)*min(1.,(w+.4)/(s*.62+.4))*(1.-smoothstep(max(0.,w-s*.5),w+s,d));}return o;}
   float dartAO(vec2 p){float o=1.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5||uDa[i].z>3.)continue;float d=length(p-uDa[i].xy);o*=1.-.6*exp(-d*d/14.);}return o;}`;
   /* the blades' own shadow, worked out from the same radii: does the line from this point to the lamp pass under a blade? */
-  const WIRESH = `float st(float a,float b){float t=-a/(b-a+(b>a?1e-4:-1e-4));return t>0.&&t<1.?1.-smoothstep(.25,1.,t):0.;}
-  float wireSh(vec2 p,vec2 k){vec2 q=p+k*uWire.y;float a=length(p),b=length(q);float s=max(max(st(a-uR.x,b-uR.x),st(a-uR.y,b-uR.y)),max(max(st(a-uR.z,b-uR.z),st(a-uR2.x,b-uR2.x)),max(st(a-uR2.y,b-uR2.y),st(a-uR2.z,b-uR2.z))));
-    if(a>uR.y&&a<uR2.z){float D=.314159265,g=(floor(atan(p.x,p.y)/D)+.5)*D;vec2 n=vec2(cos(g),-sin(g));s=max(s,st(dot(p,n),dot(q,n)));}return 1.-.78*s;}`;
+  const WIRESH = `float st(float a,float b){float t=-a/(b-a+(b>a?1e-4:-1e-4));return t>0.&&t<1.?1.-smoothstep(.45,1.,t):0.;}
+  float wireSh(vec2 p,vec2 k){vec2 q=p+k*uWire.y*2.5;float a=length(p),b=length(q);float s=max(max(st(a-uR.x,b-uR.x),st(a-uR.y,b-uR.y)),max(max(st(a-uR.z,b-uR.z),st(a-uR2.x,b-uR2.x)),max(st(a-uR2.y,b-uR2.y),st(a-uR2.z,b-uR2.z))));
+    if(a>uR.y&&a<uR2.z){float D=.314159265,g=(floor(atan(p.x,p.y)/D)+.5)*D;vec2 n=vec2(cos(g),-sin(g));s=max(s,st(dot(p,n),dot(q,n)));}return 1.-.86*s;}`;
   const FACE_V = 'attribute vec2 dv;attribute vec2 rv;varying vec2 vUv,vD,vR;varying vec3 vP;void main(){vUv=uv;vD=dv;vR=rv;vP=position*1000.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const FACE_F = LIGHT + WIRESH + `uniform sampler2D tA,tN,tM,tO,tD;uniform float uWear,uFade,uSat;varying vec2 vUv,vD,vR;varying vec3 vP;
   void main(){vec2 p=vP.xy;vec3 a=lin(texture2D(tA,vUv).rgb),m=vec3(min(texture2D(tO,vUv).r*1.111,1.),0.,texture2D(tM,vUv).r),d=texture2D(tD,vD,-.7).rbg;vec2 n=texture2D(tN,vUv).rg*2.-1.;vec2 t=d.rg*2.-1.;t=vec2(vR.x*t.x+vR.y*t.y,-vR.y*t.x+vR.x*t.y);
     float lum=dot(a,vec3(.3,.6,.1));
     /* fibre: each cut end takes the dye and the light a little differently; on the black it shows as pale tips, never as flat ink */
-    float g=d.b*2.;a*=mix(1.,g,.62);a+=vec3(.030,.026,.021)*smoothstep(1.02,1.5,g)*(1.-smoothstep(.02,.25,lum));
+    float g=d.b*2.;a*=mix(1.,g,.62);a+=vec3(.017,.0148,.012)*smoothstep(1.1,1.6,g)*(1.-smoothstep(.02,.25,lum));a*=mix(.62,1.,smoothstep(.008,.06,lum));
     a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,uSat);
     /* age: tan whites, greyed blacks, then the beds that get hit go pale and furry */
-    float heat=min(m.b*3.9,1.);if(m.b>.29)heat=.7;a=mix(a,a*vec3(.80,.66,.44)+vec3(.012,.009,.006),uFade);float fr=uWear*heat*(.35+.65*smoothstep(.75,1.25,g));a=mix(a,mix(a*1.05,vec3(.33,.25,.155),.55),fr*.62);
-    float h=smoothstep(1.02-uWear*.72,1.10-uWear*.72,m.b);a*=1.-.86*h;
+    float heat=min(m.b*3.9,1.);if(m.b>.29)heat=.7;a=mix(a,a*vec3(.80,.66,.44)+vec3(.012,.009,.006),uFade);float fr=uWear*heat*(.35+.65*smoothstep(.75,1.25,g));a=mix(a,mix(a*1.05,vec3(.33,.25,.155),.6),fr*.82);
+    float h=smoothstep(1.02-uWear*.72,1.10-uWear*.72,m.b);a*=1.-.70*h;
     float ao=m.r*mix(1.,.55+.45*min(g,1.2),.7),dim=0.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5||uDa[i].z>3.)continue;vec2 q=p-uDa[i].xy;float r=length(q);dim=max(dim,1.-smoothstep(.9,1.7,r));t+=q/max(r,.2)*(1.-smoothstep(1.4,3.2,r))*.55;}a*=1.-.8*dim;
     vec3 N=normalize(vec3(n*1.1+t*.85,1.)),V=normalize((cameraPosition-vec3(0.,1.73,.045))*1000.-vP);vec3 E=uAmb*ao*ao*(.75+.25*N.y);float dao=dartAO(p);E*=dao;vec3 sp=vec3(0.);
-    for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);vec2 k=L.xy/L.z;float c=max(dot(N,L)*.82+.18*L.z,0.),s=wireSh(p,k)*dartSh(p,k)*mix(1.,ao,.55);E+=uC[i]*(uL[i].w/d2*c*s);vec3 H=normalize(L+V);sp+=uC[i]*(uL[i].w/d2*s*.028*pow(max(dot(N,H),0.),7.)*(.4+.6*g));}
+    for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);vec2 k=L.xy/L.z;float c=max(dot(N,L)*.86+.14*L.z,0.)*pool(p),s=wireSh(p,k)*dartSh(p,k)*mix(1.,ao,.5);if(length(p)>173.)s*=mix(.22,1.,smoothstep(.45,.85,texture2D(tO,vUv+k*3./451.).r));E+=uC[i]*(uL[i].w/d2*c*s);vec3 H=normalize(L+V);sp+=uC[i]*(uL[i].w/d2*s*pool(p)*.012*pow(max(dot(N,H),0.),9.)*(.2+.8*g));}
     E+=ringE(vP,N)*ao*dao;gl_FragColor=vec4(tone(a*E+sp*(1.-h))+(grit(gl_FragCoord.xy)-.5)*.006,1.);}`;
   /* steel: blades, number wire, hoop. It reflects a dark room, the sisal below it and the lamps above, so the glint slides along the blade as the view moves */
   const STEEL_V = 'varying vec3 vP,vN;void main(){vP=position*1000.;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const STEEL_F = LIGHT + `varying vec3 vP,vN;void main(){vec3 N=normalize(vN),V=normalize((cameraPosition-vec3(0.,1.73,.045))*1000.-vP),Q=reflect(-V,N);float num=step(176.,length(vP.xy));
-    float br=grit(floor(vP.xy*2.5));vec3 c=uAmb*(.42+.75*smoothstep(-.5,.9,Q.y)+.25*Q.z)*1.15;vec2 k0;
-    for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);float s=max(dot(Q,L),0.),e=uL[i].w/d2,sh=mix(.35,1.,dartSh(vP.xy,L.xy/L.z));c+=uC[i]*e*sh*(.20*max(dot(N,L),0.)+.55*pow(s,5.)+1.5*pow(s,34.));}
-    c+=ringE(vP,N)*.55;c*=vec3(.80,.81,.83)*(.88+.24*br);c=mix(c,c*1.12+uAmb*.35,num);gl_FragColor=vec4(tone(c),1.);}`;
+    float br=grit(floor(vP.xy*2.5));vec3 c=uAmb*(.22+.5*smoothstep(-.4,.9,N.y-N.x*.6)+.2*Q.z);vec2 k0;
+    for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);float s=max(dot(Q,L),0.),e=uL[i].w/d2,sh=mix(.35,1.,dartSh(vP.xy,L.xy/L.z));float nl=dot(N,L);c+=uC[i]*e*sh*pool(vP.xy)*(.62*pow(max(nl,0.),2.2)+.5*pow(s,4.)+2.2*pow(s,26.));}
+    c+=ringE(vP,N)*.6*(.4+.6*max(N.y-N.x*.5,0.));c*=vec3(.80,.81,.83)*(.88+.24*br);c=mix(c,c*1.25+uAmb*.4,num);gl_FragColor=vec4(tone(c),1.);}`;
   const SUR_V = 'varying vec2 vUv;varying vec3 vP;uniform float uZ;void main(){vUv=uv;vP=vec3(position.xy*1000.,uZ);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const SUR_F = LIGHT + `uniform sampler2D tS,tD;uniform vec3 uTint;uniform float uCut;varying vec2 vUv;varying vec3 vP;
     void main(){float r=length(vP.xy);if(r>uCut)discard;vec3 a=lin(texture2D(tS,vUv).rgb)*uTint;float g=texture2D(tD,vP.xy/60.).g*2.;a*=mix(1.,g,.22);vec3 E=uAmb*1.5;for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);E+=uC[i]*uL[i].w/d2*(.35+.65*L.z)*dartSh(vP.xy,L.xy/L.z);}
-    /* the board stands 30 mm proud: soft dark just outside its rim */E*=1.-.55*exp(-max(r-225.5,0.)/7.);vec3 c=a*E*2.2;
+    /* the board stands 30 mm proud: soft dark just outside its rim */E*=1.-.55*exp(-max(r-225.5,0.)/7.);vec3 c=a*E*1.35*mix(1.,pool(vP.xy),.5);
     if(uRing>0.&&uCut<400.){float e=smoothstep(uLed.x-1.,uLed.x+.6,r)*(1.-smoothstep(uLed.y-.6,uLed.y+1.,r));float d=max(max(uLed.x-r,r-uLed.y),0.);c+=vec3(.78,.89,1.)*uRing*(e*2.6+.16*exp(-d/9.)+.05*exp(-d/34.));}gl_FragColor=vec4(tone(c)+(grit(gl_FragCoord.xy)-.5)*.006,1.);}`;
   const INK_F = LIGHT + `uniform sampler2D tI,tD;varying vec2 vUv;varying vec3 vP;void main(){vec4 t=texture2D(tI,vUv,-.5);float g=texture2D(tD,vP.xy/70.).g*2.;vec3 E=uAmb;for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);E+=uC[i]*uL[i].w/d2*L.z*dartSh(vP.xy,L.xy/L.z);}E+=ringE(vP,vec3(0.,0.,1.));gl_FragColor=vec4(tone(lin(t.rgb)*E*mix(1.,g,.4)),t.a*smoothstep(.25,.8,g));}`;
   const mat = (v, f, o) => new T.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U), vertexShader: v, fragmentShader: f, toneMapped: false, fog: false }, o || {}));
@@ -117,7 +118,7 @@
   const SURT = {}; let G5 = null, sur = null, ink = null, legacy = window.TOPS_BOARD, wantG = null;
   function surTex(k) { if (SURT[k]) return Promise.resolve(SURT[k]); return load('sur_' + k).then(t => (SURT[k] = t)); }
   function setTier(t) { t = Math.max(0, Math.min(6, t | 0)); S5.tier = t; const D = TIERS[t]; D.L.forEach((l, i) => { const p = new T.Vector3(l[0], l[1], l[2]), q = p.clone().sub(new T.Vector3(0, 95, 0)), d2 = q.lengthSq(); U.uL.value[i].set(l[0], l[1], l[2], l[3] * d2 / (q.z / Math.sqrt(d2))); U.uC.value[i].set(l[4], l[5], l[6]); });
-    U.uAmb.value.copy(v3(D.amb)); U.uRing.value = D.ring; U.uWear.value = D.wear; U.uFade.value = D.fade; U.uSat.value = D.sat; U.uSoft.value = D.soft; U.uTint.value.copy(v3(D.tint)); if (!G5) return; ink.userData.set(D); ink.visible = true;
+    U.uAmb.value.copy(v3(D.amb)); U.uRing.value = D.ring; U.uWear.value = D.wear; U.uFade.value = D.fade; U.uSat.value = D.sat; U.uSoft.value = D.soft; U.uSpot.value = D.spot; U.uTint.value.copy(v3(D.tint)); if (!G5) return; ink.userData.set(D); ink.visible = true;
     surTex(D.sur).then(x => { if (S5.tier !== t) return; U.tS.value = x; sur.material.uniforms.uCut.value = D.sur === 'pub' ? 9999 : 360; sur.visible = true; }).catch(() => { B.surround.visible = true; }); }
   /* where the darts are, once per frame: the last four on or near the face, flying ones included, so the shadow runs in to meet the point */
   const _q = new T.Quaternion(), _v = new T.Vector3(), _w = new T.Vector3(), C0 = B.boardC;
@@ -138,7 +139,7 @@
 
   /* ==================== DARTS ==================== four draws each: point, barrel, shaft, flights. */
   let ENV = null; function env() { if (ENV) return ENV; /* a photographer's light tent: two long strips, a top box and a warm bounce, so tungsten reads as metal in every room */
-    try { const s = new T.Scene(); s.background = new T.Color(0x0b0c0e); const mk = (c, k, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide, toneMapped: false })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }; mk(0xffffff, 7, 5, 1.6, 0, 4, 1.5); mk(0xeaf2ff, 5, .7, 5, -4, .6, 1); mk(0xfff0dc, 4, .6, 5, 4, .4, .5); mk(0xffc890, .8, 6, 2, 0, -4, 1); mk(0x8a8f98, .6, 4, 4, 0, 0, 5);
+    try { const s = new T.Scene(); s.background = new T.Color(0x0b0c0e); const mk = (c, k, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide, toneMapped: false })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }; mk(0xffffff, 8, 4, 1.4, -1, 4, 1.5); mk(0xeaf2ff, 5, .7, 5, -4, .6, 1); mk(0xfff0dc, 3, .5, 5, 4, .4, .5); mk(0xffc890, .7, 6, 2, 0, -4, 1); mk(0x8a8f98, .5, 4, 4, 0, 0, 5); mk(0xf4ead8, .34, 9, 9, 0, 0, -4.4); mk(0xffffff, 9, 1.5, 1.1, -1.9, 2.2, -3); mk(0xdfe9ff, 4, .5, 2.4, 2.5, .3, -3);
       const e0 = B.renderer.toneMappingExposure, pm = new T.PMREMGenerator(B.renderer); ENV = pm.fromScene(s, .03).texture; pm.dispose(); B.renderer.toneMappingExposure = e0; s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); B.KEEP.add(ENV); } catch (e) { ENV = null; } return ENV; }
   const lathe = (pts, seg) => { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(1e-5, p[1]), p[0])), seg); g.rotateX(Math.PI / 2); return g; };/* pts [z, r]; the lathe axis turns onto +z */
   const GC = {}, keepG = (k, f) => GC[k] || (GC[k] = (g => (B.KEEP.add(g), g))(f()));
