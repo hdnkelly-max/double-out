@@ -2,8 +2,8 @@
 html.look:not(#_) .lka{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;flex:none;background:50%/100% 100% no-repeat;font-style:normal}
 html.look:not(#_) .lka>b{font:400 24px/1 var(--lk-disp);letter-spacing:-.01em;padding-top:2px;color:#2e2009;text-shadow:0 1px 0 rgba(255,240,200,.55)}html.look:not(#_) .lka>b.l{font-size:19px}
 html.look:not(#_) .lka.silver>b{color:#24272d;text-shadow:0 1px 0 rgba(255,255,255,.6)}html.look:not(#_) .lka.bronze>b{color:#2b1509;text-shadow:0 1px 0 rgba(255,205,170,.5)}html.look:not(#_) .lka.black>b{color:#8b8e95;text-shadow:none}html.look:not(#_) .lka.off{opacity:.7}
-html.look:not(#_) #achToasts{left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));max-width:440px;margin:0 auto}
-html.look:not(#_) body:has(#rbApp:not([hidden]) #rbTabs) #achToasts{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html.look:not(#_) #achToasts{left:12px;right:12px;width:auto;transform:none;max-width:440px;margin:0 auto}
+html.look:not(#_) body:has(#rbApp:not([hidden]) #rbTabs) #achToasts{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.look:not(#_) #achToasts .ach-t{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;min-height:0;padding:10px 14px 10px 10px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);box-shadow:var(--lk-sh-2);clip-path:none}html.look:not(#_) #achToasts .ach-t::before,html.look:not(#_) #achToasts .ach-t::after{display:none!important}
 html.look:not(#_) #achToasts .ach-t>i{display:block;width:64px;height:64px;margin:0;border:0;background:none;font-style:normal}
 html.look:not(#_) #achToasts .ach-t small{font:500 13px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}html.look:not(#_) #achToasts .ach-t b:not(.lka b){font:400 26px/.95 var(--lk-disp);letter-spacing:.01em;color:var(--lk-text)}html.look:not(#_) #achToasts .ach-t div>span{font:500 14px/1.3 var(--lk-body);color:var(--lk-text)}
@@ -33,3 +33,4 @@ html.look:not(#_) .lka.silver:not([style]){background:radial-gradient(circle,#b9
 /* rules from old stylesheets that still name an old picture */
 html.look:not(#_) #hub.hubx.c3,html.look:not(#_) #hub.hubx.c3[data-venue]{background:var(--lk-canvas)}html.look:not(#_) #rbApp .rbw-rw.rbw-gold{background:var(--lk-raised)}html.look:not(#_) .s4s5#s4mm .bg{background-image:none}
 html.look:not(#_) #title.s4r .s4r-mmThrow{background-image:url(s4/look/title/tile_practice.webp)}html.look:not(#_) #title.s4r .s4r-mmMate{background-image:url(s4/look/title/tile_mate.webp)}
+html.look:not(#_) .tc-wel-peek .tc.tk{--card-w:124px}
