@@ -232,7 +232,7 @@ vec3 re(vec3 x){ x=max(x,vec3(0.)); if(uK.z<.5) return pow(x,vec3(1./2.2)); if(u
   vec3 L=vec3(.0275,.0275,.0314),z=pow(x,vec3(.89673)); return L+(1.-L)*clamp(OUTM*pow(z/(z+.1108),vec3(1.91895)),0.,1.);}
 void main(){vec2 q=vQ-.5,u=uA.zw+q*uA.xy; if(uP.z>.5){vec2 o=uP.xy; float d=texture2D(uDp,u).r; d=mix(d,texture2D(uDp,u+(d-.45)*o).r,.7); u+=(d-.45)*o;}
   vec3 c=texture2D(uT,u,uB).rgb; float tw=0.;
-  if(uK.x!=0.||uK.y!=0.){ vec3 a=un(texture2D(uLa,u,uB).rgb,0.),b=un(texture2D(uLb,u,uB).rgb,0.);
+  if(uK.x!=0.||uK.y!=0.){ vec3 a=max(un(texture2D(uLa,u,uB).rgb,0.)-.0015,0.),b=max(un(texture2D(uLb,u,uB).rgb,0.)-.0015,0.);   /* the floor of a small webp is noise: leave it out of a flash */
     float sw=1.+.18*sin(u.x*7.-uTm*.55)*sin(u.y*3.+uTm*.31); vec2 cu=u*vec2(74.,66.),ce=floor(cu),fu=cu-ce; fu=fu*fu*(3.-2.*fu); tw=.62+.76*mix(mix(tk(ce),tk(ce+vec2(1.,0.)),fu.x),mix(tk(ce+vec2(0.,1.)),tk(ce+1.),fu.x),fu.y);
     c=re(un(c,1.)+a*(uK.x*sw)+b*(uK.y*tw+(tw-1.)*.45*uK.w)); }
   gl_FragColor=vec4(c*uD+(ign(gl_FragCoord.xy)-.5)/255.,1.);}`;
