@@ -119,10 +119,6 @@ def drop(*names, boxes=()):
     for o in list(bpy.data.objects):
         c = o.matrix_world.translation
         if o.name.startswith(tuple(names) or ('~',)) or any(all(b[i] < c[i] < b[i+3] for i in range(3)) for b in boxes): bpy.data.objects.remove(o)
-def tidy(S):
-    """nothing loose outside the model: flakes the saw left, half a coaster on the bench"""
-    a, b = S.p(-S.W/2-.22, -S.D/2-.22, -3), S.p(S.W/2+1.5, S.D/2+1.5, 30); lo = [min(a[i], b[i]) for i in range(3)]; hi = [max(a[i], b[i]) for i in range(3)]; n = sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'); L = {o.name for o in bpy.data.objects if o.type == 'LIGHT'}
-    cut(lo, hi, small=99., body=0., lights=('',)); print('tidy took', n-sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'), 'points', 'lights', len(L), flush=True)
 def wood_raw(): return MATS[K.wood('dio_raw', '#8a5f34', '#c39458', '#e0b981', rough=(.5, .7), coat=0., wear=0., dirt=.1)]
 def hero_light(p, front, key=60, kk=4500, rim=36, rc=(.6, .75, 1.), side=-1):
     """key 45 round and 30 up, rim from behind on the other side; front = heading he faces"""

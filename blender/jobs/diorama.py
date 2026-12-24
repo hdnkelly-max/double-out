@@ -6,7 +6,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 from core import *
 import importlib; from PIL import Image
 key, what = sys.argv[1], sys.argv[2]; sc = float(sys.argv[3]) if len(sys.argv) > 3 else 1.; sm = int(sys.argv[4]) if len(sys.argv) > 4 else 96; fig = 'fig' in sys.argv; OUT = os.environ.get('OUT', '/tmp/dio/out'); os.makedirs(OUT, exist_ok=True)
-Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); tidy(S); SET_ = set(bpy.data.objects); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'SK', 1.), getattr(Q, 'LAMPZ', None)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
+Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); SET_ = set(bpy.data.objects); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'SK', 1.), getattr(Q, 'LAMPZ', None)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
 STUDIO = [o for o in bpy.data.objects if o not in SET_ and o.type == 'MESH']
 setup(sm, thr=.05 if sm < 80 else .02); print('built', round(time.time()-T0), 's', flush=True)
 U = S.U; f = V3(S.fig['pos']); E3 = lambda x: x*x*(3-2*x); mix = lambda a, b, t: a+(b-a)*t; mv = lambda a, b, t: [mix(p, q, t) for p, q in zip(a, b)]
@@ -28,6 +28,9 @@ if what == 'still': C, G = pull(1.); im, L = one(C, G, W0, H0, 'still'); im.save
 elif what == 'keys':
     I = [one(*pull(t), W0, H0, 'key %.2f' % t)[0] for t in (0., .2, .42, .68, 1.)]; o = Image.new('RGB', (W0*5, H0)); [o.paste(i, (W0*n, 0)) for n, i in enumerate(I)]; o.save(f'{OUT}/{key}_keys.jpg', quality=90)
 elif what == 'prev':
+    for a in [a[4:] for a in sys.argv if a.startswith('ray=')]:      # what is at this spot of the finished picture? ray=x,y (0..1 from the top left)
+        x, y = map(float, a.split(',')); C, _ = pull(1.); cam_set(S, cam, C); k = math.tan(math.radians(C['vfov'])/2); M = cam.matrix_world; o = M.translation.copy(); d = (M.to_3x3() @ V3(((2*x-1)*k*W0/H0, (1-2*y)*k, -1))).normalized(); dg = bpy.context.evaluated_depsgraph_get()
+        for _ in range(3): h = bpy.context.scene.ray_cast(dg, o, d); print('ray', a, h[4].name if h[0] else None, [round(v, 2) for v in S.loc(h[1])] if h[0] else '', flush=True); o = h[1]+d*.01
     ts = [float(a[2:]) for a in sys.argv if a.startswith('t=')] or [1., 0., .3, .62]; I = [one(*pull(t), W0, H0, 'key %.2f' % t)[0] for t in ts]; o = Image.new('RGB', (W0*len(ts), H0)); [o.paste(i, (W0*n, 0)) for n, i in enumerate(I)]; o.save(f'{OUT}/{key}_prev.jpg', quality=92)
 elif what.startswith('reveal'):
     _, a, b, n = what.split(':'); a, b, n = int(a), int(b), int(n); J = {}
