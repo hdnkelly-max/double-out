@@ -43,7 +43,7 @@
   /* LED ring round the board: light from its nearest, side and far arcs; brightest near the rim, so the edge stays cool and even */
   vec3 ringE(vec3 P,vec3 N){float r=length(P.xy);vec2 d=r>1.?P.xy/r:vec2(0.,1.);float s=0.;for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*d*285.;vec3 v=vec3(q,120.)-P;float k=dot(v,v);s+=max(dot(N,v)/sqrt(k)*.7+.3*v.z/sqrt(k),0.)*60000./k;}return uRing*s*.36*vec3(.80,.90,1.);}
   /* a dart's soft shadow: the dart is a line from the tip (on the face) out to the flights; each lamp throws that line across the board, wider and softer the further the metal is from the face */
-  float dartSh(vec2 p,vec2 k){float o=1.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5)continue;vec3 a=uDa[i].xyz,b=uDb[i].xyz;vec2 q=a.xy-k*a.z,dq=b.xy-k*b.z;float t=clamp(dot(p-q,dq)/max(dot(dq,dq),1e-3),0.,1.);float d=length(p-q-dq*t),h=a.z+b.z*t;
+  float dartSh(vec2 p,vec2 k){float o=1.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5)break;vec3 a=uDa[i].xyz,b=uDb[i].xyz;vec2 q=a.xy-k*a.z,dq=b.xy-k*b.z;float t=clamp(dot(p-q,dq)/max(dot(dq,dq),1e-3),0.,1.);float d=length(p-q-dq*t),h=a.z+b.z*t;
     float w=mix(.7,2.1,smoothstep(.12,.25,t));w=mix(w,1.5,smoothstep(.52,.56,t));float f=smoothstep(.74,.82,t)*(1.-smoothstep(.97,1.,t));w+=f*4.;float s=.3+h*uSoft;o=min(o,1.-(.84-.4*f)*exp(-h*.0085)*(1.-smoothstep(max(0.,w-s*.5),w+s,d)));}return o;}
   float dartAO(vec2 p){float o=1.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5||uDa[i].z>3.)continue;float d=length(p-uDa[i].xy);o*=1.-.6*exp(-d*d/14.);}return o;}`;
   /* the blades' own shadow, worked out from the same radii: does the line from this point to the lamp pass under a blade? */
