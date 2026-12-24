@@ -44,16 +44,17 @@
   const chips = (r, alt) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${alt ? ' a' : ''}">${esc(x === 'BULL' ? 'Bull' : x)}</b>`).join('');
   const wob = i => { try { const P = S.pub, d = P && P.p[i]; return d ? { lv: Math.min(8, d.lvl | 0), cards: (P.cards && P.cards.n[S.p[i].key]) | 0 } : null; } catch (e) { return null; } };   // Games night: how wobbly, how many cards
   window.TOPS_HUDVIEW = function (d) {
-    const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
+    icons(); const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
     const sides = S.teams ? [[0, 2], [1, 3]].map(a => a.filter(i => S.p[i])) : S.p.map((_, i) => [i]), many = sides.length > 2, on = sides.findIndex(a => a.includes(act));
     // a dart that landed since the last draw drops into its slot; a redraw of the same visit does not play it again
     const key = act + '|' + (S.turnN | 0), n = S.visit.length; if (key !== seenKey) { seenKey = key; seenDarts = 0; } const fresh = n > seenDarts ? n - 1 : -1; seenDarts = n;
+    if (n && S.visit.every(v => v.label === 'T20') && !S.p[act].ai) TOPS_180.warm();
     const slots = `<div class="bsl" aria-label="Darts this visit">${[0, 1, 2].map(k => { const v = S.visit[k]; const nw = k === fresh ? ' nw' : '';
       return v ? `<i class="d${v.bust ? ' bu' : /^T/.test(v.label) ? ' tr' : ''}${nw}">${v.bust ? 'Bust' : esc(v.label === 'BULL' ? 'Bull' : v.label === 'MISS' ? 'Miss' : v.label)}</i>` : `<i class="${!d.over && k === n ? 'nx' : ''}"></i>`; }).join('')}</div>`;
     const lr = d.lr, label = a => S.teams ? a.map(i => d.nm1(d.nameOf(S.p[i]))).join(' & ') : d.label(a[0]);
     const stat = a => { const i = a[0], p = S.p[i], live = a.includes(act), av = S.teams && live ? act : i; if (d.pair) return d.sub(i);
       const last = !live && lr && a.some(k => lr.who === d.nameOf(S.p[k])) && !lr.won ? ` <em class="blv${lr.bust ? ' bust' : ''}">Last <u>${lr.bust ? 'Bust' : lr.tot}</u></em>` : '', w = wob(i);
-      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
+      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr > 100 && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
       return `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>${last}${extra}`; };
     const cell = (v, l, c) => `<span class="bn${c || ''}"><small>${l}</small>${v}</span>`;
     const row = a => { const i = a[0], live = a.includes(act), nm = label(a), p = S.p[i], up = S.teams && live ? d.nm1(d.nameOf(S.p[act])) : '';
@@ -63,16 +64,18 @@
     const rest = () => { const from = on < 0 ? 0 : on + 1, a = sides.map((_, k) => sides[(from + k) % sides.length]).filter(q => !q.includes(act)); let nx = on >= 0;
       return `<div class="hp-rest n${a.length}">${a.map(q => { const i = q[0], p = S.p[i], w = wob(i), next = nx && !p.left; if (next) nx = false;
         return `<span class="hp-c${i === 0 ? ' me' : ''}${p.left ? ' left' : ''}"><small>${esc(d.first(p))}${next ? ' <em>next</em>' : ''}</small><b>${p.score}</b><i>${p.legs || 0}</i>${w ? `<u style="--w:${w.lv / 8}"></u>` : ''}</span>`; }).join('')}</div>`; };
-    const need = z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
+    const last = document.body.classList.contains('dcd-on'), need = last ? 'Deciding leg' : z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
     const st = bull ? '' : d.stake(S.cur), F = window.TOPS_FEEL; let strip, cls = '';
     if (bull) { cls = ' bl'; const mineUp = S.cur === 0; strip = `<span class="bt"><b>${mineUp && S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
     else if (d.mine && d.opened && d.left && st && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${st === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
     else if (d.sug) { const own = d.mine || d.mateT; cls = ' hh' + (own ? '' : ' op');
-      strip = `<span class="hl bhint${own ? '' : ' op'}"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
-        + (d.alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(d.alt.join(' '))}" aria-label="Aim for ${esc(d.alt.join(' '))}"><i class="hk">or</i>${chips(d.alt, 1)}</button>` : '')
+      strip = `<span class="bhint${own ? '' : ' op'}"><span class="hl"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
+        + (d.alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(d.alt.join(' '))}" aria-label="Aim for ${esc(d.alt.join(' '))}"><i class="hk">or</i>${chips(d.alt, 1)}</button>` : '') + '</span>'
         + (d.rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${d.hudRt}" aria-label="More routes">More</button>` : ''); }
+    else if (d.over && act >= 0 && !S.done && S.p[act].score > 0) { cls = ' ov'; const nx = d.pair ? '' : (() => { for (let k = 1; k <= N; k++) { const q = (act + k) % N; if (!S.p[q].left) return q; } return act; })();   // the visit is in: say who is next, not that something is loading
+      strip = `<span class="bt">${nx === '' ? 'Next to throw' : nx === 0 && !S.local ? '<b>You</b> to throw' : `<b>${esc(d.first(S.p[nx]))}</b> to throw`}</span>`; }
     else { const t = [S.p[0].t180 || 0, S.p[1].t180 || 0];
-      strip = `<span class="bt"><b>${need}</b> ${ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
+      strip = `<span class="bt${last ? ' dc' : ''}"><b>${need}</b> ${last ? 'winner takes it' : ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
     return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}${many ? ' many' : ''}">${many ? (bull ? rest() : row(sides[on]) + rest()) : row(sides[0]) + row(sides[1])}<div class="bft${cls}">${strip}</div></div>`;
   };
 
@@ -87,10 +90,27 @@
     el.innerHTML = ton ? `<div class="vs-n"><i>${n}</i></div><div class="vs-w"><b>${say(n)}</b>${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div>`
       : `<div class="vs-w">${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div><div class="vs-n"><i>${n}</i></div>`;
   };
+  /* 180: brass numerals (blender/jobs/hud180.py), stood on the split line, under the three darts. One picture of the metal in the room's dim light and seven of light alone: five from a
+     strip lamp at five places, so a cross-fade walks the shine across the real bevels, and one from behind, tinted here with the level's colour.
+     0 nothing moves · 100 the picture pushes in 4 % (look-feel's own camera does it when that branch is in) · 350 the metal lands · 650 the crowd's lights go and it holds · 1550 out · 1850 gone */
+  const M180 = 's4/look/hud/m180_', a180 = n => { const u = M180 + n + '.webp'; try { const h = (window.TOPS_S3V || {})[u]; return h ? u + '?v=' + h : u; } catch (e) { return u; } };
+  let warm180 = 0;
+  window.TOPS_180 = {
+    warm() { if (warm180) return; warm180 = 1; ['base', 'k0', 'k1', 'k2', 'k3', 'k4', 'rim'].forEach(n => { const i = new Image(); i.decoding = 'async'; i.src = a180(n); }); },
+    html: () => `<i class="m-room"></i><div class="mx-nm m180"><i class="m-sh"></i><div class="m-ty"><div class="m-in" style="-webkit-mask-image:url(${a180('base')});mask-image:url(${a180('base')})"><img src="${a180('base')}" alt="">${[0, 1, 2, 3, 4].map(k => `<img class="k k${k}" src="${a180('k' + k)}" alt="">`).join('')}</div><i class="rim" style="-webkit-mask-image:url(${a180('rim')});mask-image:url(${a180('rim')})"></i></div><b>180</b><small>MAXIMUM</small></div>`,
+    play(d) {
+      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+      setTimeout(() => { if (!d.isConnected) return; try { if (window.TOPS_ROOM) { TOPS_ROOM.pulse('b', 3, 950); TOPS_ROOM.pulse('a', 1.7, 700); } } catch (e) {} }, 640);
+      if (!still && !window.TOPS_FEEL) { const sc = $id('scene'); if (sc) { sc.classList.remove('hu-push'); void sc.offsetWidth; sc.classList.add('hu-push'); setTimeout(() => sc.classList.remove('hu-push'), 1900); } }
+    } };
+  // the pictures are fetched when a visit could still be a 180: from the first treble 20 of a visit, never at the start of a match
   function furniture() {
     if ($id('huSplit') || !document.body) return;
     const s = document.createElement('div'); s.id = 'huSplit'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>'; document.body.appendChild(s);
   }
+  /* chat and rules lose their emoji and words and become two of the look's own icons beside the menu (the words stay for a screen reader) */
+  const IC = { btnChat: ['Quick chat', '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H11l-4.500 4v-4h0a2 2 0 0 1-2-2z"/>'], btnRules: ['Pub rules', '<path d="M6.500 8.500h9V18a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/><path d="M15.500 10.500H17a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2h-1.500M6.500 8.500a2.300 2.300 0 0 1 1-4.300 3.200 3.200 0 0 1 5.800-.200 2.300 2.300 0 0 1 2.200 4.500M9.500 12v4.500M12.500 12v4.500"/>'] };
+  const icons = () => { for (const id in IC) { const b = $id(id); if (b && !b.dataset.hu) { b.dataset.hu = 1; b.setAttribute('aria-label', IC[id][0]); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id][1]}</svg>`; } } };
   if (document.body) furniture(); else document.addEventListener('DOMContentLoaded', furniture);
 
   /* ---------- 4 the face-off ---------- */
@@ -101,11 +121,13 @@
   function stake() { try { const C = window.TOPS_CIRCUIT; if (!C || !S || !S.s3) return ''; const e = C.eventOf(S.s3.id); if (!e) return ''; if (e.card) return 'Tour Card'; const p = C.prizeFor(e, 'W'); return p > 0 ? money(p) : ''; } catch (e) { return ''; } }
   // the cast's studio still (branch look-cast): a URL now, '' while it is being recoloured, null when there is none for this person
   function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'hero', mine ? look : null, mine); } catch (e) { return null; } }
+  // everybody was shot looking to the left of the picture: the left man is turned round so they face each other, unless there is lettering on his chest
+  function turns(look, name) { try { const A = window.TOPS_CASTART, k = A.keyFor(name, look), w = A.wear(look, look === save.look); return !!(A.data.keys[k] || '').includes('s') && !(w && (w.logo || w.label)); } catch (e) { return false; } }
   window.TOPS_FACEOFF = {
     html(o, p0, p1, opts, face) {
       const lv = (() => { try { return Math.max(0, Math.min(6, opts.tier != null ? opts.tier | 0 : tierNo())); } catch (e) { return 0; } })(); level(lv); o.look5 = lv;
       const cls = n => n.length > 15 ? ' xl' : n.length > 9 ? ' long' : '';
-      const fig = (look, nm, me) => { const u = art(look, nm); return u ? `<img class="pt cast" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
+      const fig = (look, nm, me) => { const u = art(look, nm); return u ? `<img class="pt cast${me && turns(look, nm) ? ' flip' : ''}" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
       const side = (c, nm, look, a, tag) => `<div class="pl ${c}"><div class="ph">${fig(look, nm, c === 'me')}</div><div class="pt-n"><b class="nm${cls(nm)}">${esc(nm)}</b>${a == null ? '' : `<span class="av"><small>${opts.pairs ? 'Team average' : 'Average'}</small>${a.toFixed(1)}</span>`}</div></div>`;
       const ps = (() => { try { return S && S.p && S.p.length > 2 ? S.p : null; } catch (e) { return null; } })(), mates = ps ? ps.map((p, i) => side(i % 2 ? 'op' : 'me', i ? (p.disp || p.name || '').split(' ')[0] : o.me, i ? p.look : save.look, null)).join('') : '';
       const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_ART ? TOPS_ART(`venues/${PLATE[lv]}_walk.webp`) : '';   /* the rendered room when it is in the build, else today's plate */
@@ -121,7 +143,7 @@
       const step = () => { if (!el.isConnected || el.classList.contains('out')) return; const j = jobs[0]; if (!j) return; const ph = j[2] && el.querySelector(j[0]);
         if (!ph || ph.querySelector('.cast,.cut')) { jobs.shift(); return step(); }
         let u = null; try { u = art(j[1], j[2]); } catch (e) {} const cast = !!u; if (u === null) try { u = V.heroShot(j[1], j[2], opts.tier); } catch (e) {}
-        if (u) { const im = new Image(); im.alt = ''; im.className = cast ? 'pt cut cast' : 'pt cut'; im.onload = () => { if (!ph.isConnected) return; ph.appendChild(im); requestAnimationFrame(() => ph.classList.add('has-cut')); }; im.src = u; jobs.shift(); tries = 0; setTimeout(step, 60); }
+        if (u) { const im = new Image(); im.alt = ''; im.className = cast ? 'pt cut cast' + (turns(j[1], j[2]) ? ' flip' : '') : 'pt cut'; im.onload = () => { if (!ph.isConnected) return; ph.appendChild(im); requestAnimationFrame(() => ph.classList.add('has-cut')); }; im.src = u; jobs.shift(); tries = 0; setTimeout(step, 60); }
         else if (++tries < 30) setTimeout(step, 300); else { jobs.shift(); tries = 0; setTimeout(step, 60); } };
       setTimeout(step, 720);
     }

@@ -34,9 +34,6 @@ jobs:
           bash tests/setup.sh
           [ -d assets_new ] && cp -r assets_new/. assets/ || true
           node tools/look/shots.js "${{ matrix.group }}" shots_out
-      - if: always()
-        run: |
-          cd shots_out && git init -q -b x && git config user.name look-rig && git config user.email look@local && echo "source ${GITHUB_SHA}" > SOURCE.txt && git add -A && git commit -qm x && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "x:refs/heads/out/${GITHUB_REF_NAME}-${{ strategy.job-index }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ strategy.job-index }}', path: shots_out/, retention-days: 14 }
