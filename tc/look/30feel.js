@@ -18,7 +18,7 @@
     REL: 90,          // press released -> the dart leaves the hand (was 150)
     FLY: 300,         // hand to board (was 380; opponent 340)
     OPPFLY: 290,
-    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, legWin: 1000, legCard: 160, cineHold: 1000, result: 30 },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
+    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, legWin: 1000, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
   const AI = [['pull', 400], ['throw', 120], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
@@ -51,7 +51,7 @@
   let wait = null;
   if (typeof mt === 'function') { const _mt = mt; mt = function (fn, ms) { const id = _mt.apply(this, arguments); if (fn === nextTurn || fn === endLeg) wait = { id, fn, S: cur(), at: now() }; return id; }; }
   function moveOn() { const s = cur(); if (!s || s.done || s.online || s.bull || s.practice && s.drill) return false;
-    if (wait && wait.S === s && s.dart >= 1 && now() - wait.at > 220) { const w = wait; wait = null; clearTimeout(w.id); safe(() => { s.celebrateUntil = 0; LOOK.skip(); }); w.fn === endLeg ? endLeg() : nextTurn(); return true; }
+    if (wait && wait.S === s && s.dart >= 1 && now() - wait.at > 220) { const w = wait; wait = null; clearTimeout(w.id); safe(() => { s.celebrateUntil = 0; LOOK.skip(); }); w.fn === endLeg ? endLeg() : nextTurn(); s.noPullUntil = Math.max(s.noPullUntil || 0, now() + 260); return true; }   // the tap that moved the game on is never also a dart; a finger that stays down starts the pull (the pad's own queue)
     if (s.view === 1 && (s.p[s.cur].ai || s.mateTurn) && hurry === 1) { hurry = 3.2; if (seqLive) seqLive.forEach(q => { q[1] = Math.max(16, q[1] / 3.2); }); if (s.aiT && !s.aiFlying) aiQ(40); hint(''); return true; }
     return false; }
   document.addEventListener('pointerdown', e => { const s = cur(); if (!s || s.done || !document.body.classList.contains('lk-match') || document.querySelector('#s4Intro,#intro.show,#hudTr.open')) return;
@@ -118,12 +118,12 @@
   /* at the release the ring stays on the board at the size it was: the dart lands in it. A perfect one closes on the aim point with a green pulse */
   let ring = null, pend = null;
   function mark(s) { if (RM || !s) return; const g = pend; pend = null; if (!g) return; safe(() => { killRing(); const perf = !!s.perfect, w = X.mm(g.x, g.y), r = Math.max(4, Math.min(70, g.r)), th = clamp(1.1 / r, .02, .12);
-      const m = new T.Mesh(new T.RingGeometry(1 - th, 1, 72), new T.MeshBasicMaterial({ color: perf ? 0x3fbf7f : s.over ? 0xe8382c : 0xf4f0e8, transparent: true, opacity: .9, depthTest: false, depthWrite: false })); m.position.set(w.x, w.y, X.BOARD_Z + .0024); m.scale.setScalar(r / 1000); m.renderOrder = 5; m.userData = { t0: now(), r: r / 1000, perf, land: 0 }; X.dartsG.add(m); ring = m; }); }
+      const m = new T.Mesh(new T.RingGeometry(1 - th, 1, 72), new T.MeshBasicMaterial({ color: perf ? 0x3fbf7f : g.over ? 0xe8382c : 0xf4f0e8, transparent: true, opacity: .9, depthTest: false, depthWrite: false })); m.position.set(w.x, w.y, X.BOARD_Z + .0024); m.scale.setScalar(r / 1000); m.renderOrder = 5; m.userData = { t0: now(), r: r / 1000, perf, land: 0 }; X.dartsG.add(m); ring = m; }); }
   function killRing() { if (ring) { X.dartsG.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; } }
   function ringLand(t) { if (ring) ring.userData.land = t; }
   function stepRing(t) { if (!ring) return; const u = ring.userData, k = (t - u.t0); if (u.land) { const j = (t - u.land) / (u.perf ? 320 : 200); if (j >= 1) return killRing(); ring.material.opacity = (u.perf ? .85 : .4) * (1 - j); ring.scale.setScalar(u.r * (u.perf ? 1 + .55 * out3(j) : 1)); return; } if (k > 4000) return killRing();
     ring.material.opacity = u.perf ? .95 : .9 - .5 * clamp(k / 160, 0, 1); }
-  if (typeof release === 'function') { const _r = release; release = function (ev, src) { safe(() => { const s = cur(); pend = null; if (s && s.pulling && s.lock && !(s.bull && false)) { const r0 = typeof ringR === 'function' && s.lockTp; if (r0) { const rel = pullAt(typeof feelStamp === 'function' ? feelStamp(ev) - (save.inputOffsetMs != null ? save.inputOffsetMs : ((window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 35 : 0)) : now()); pend = { x: s.lock.x, y: s.lock.y, r: ringR(relErrMs(rel) + (s.relAdd || 0) - (s.markerShift || 0), s.lockTp) }; } } }); return _r.apply(this, arguments); }; }
+  if (typeof release === 'function') { const _r = release; release = function (ev, src) { safe(() => { const s = cur(); pend = null; if (s && s.pulling && s.lock && !(s.bull && false)) { const r0 = typeof ringR === 'function' && s.lockTp; if (r0) { const rel = pullAt(typeof feelStamp === 'function' ? feelStamp(ev) - (save.inputOffsetMs != null ? save.inputOffsetMs : ((window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 35 : 0)) : now()); pend = { x: s.lock.x, y: s.lock.y, r: ringR(relErrMs(rel) + (s.relAdd || 0) - (s.markerShift || 0), s.lockTp), over: rel >= 1 }; } } }); return _r.apply(this, arguments); }; }
 
   /* ---------- 7. the darts come out ---------- */
   /* between turns the darts are pulled, one after another, instead of vanishing */
@@ -150,7 +150,7 @@
   { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); return _vf.apply(this, arguments); }; }
   /* what the visit was worth, once the game has scored it */
   if (typeof land === 'function') { const _l = land; land = function (x, y, far) { const s = cur(), me = s && !s.bull ? s.p[s.cur] : null, L0 = me ? me.legs : 0, d0 = s ? s.dart : 0, vs = s ? s.visitStart : 0; const r = _l.apply(this, arguments);
-    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won'); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust'); else if (d0 === 3) { const g = vs - me.score; F.visit(g); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
+    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won'); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust'); else if (d0 === 3) { const g = vs - me.score; F.visit(g); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
 
   /* ---------- 9. aiming ---------- */
   /* tap a bed to aim at it. A drag moves the aim by as much as the finger moves, from where the aim is, so the thumb never has to sit on top of the target. (Before, every move
