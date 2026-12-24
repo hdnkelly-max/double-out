@@ -259,18 +259,27 @@ def build(view):
     return dict(cams=cams, json=J, exposure=.75, veil=(.007, .0052, .0038), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
 
 def people(view):
-    """yaw 0 looks at -y (away from the bar); + turns towards +x"""
-    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q)
+    """yaw 0 looks at -y (away from the bar); + turns towards +x. In the walk picture the lens is at x 9.3 looking to -x."""
+    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q); H = pi/2
     pn = view in ('pane', 'fig', 'env', 'white'); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75))); barL = dict(A=dict(L=(.75, .1, -.45), R=(.25, .55, -.7)), F=dict(L=(.5, .55, .35), R=(-.3, .9, .3))); barR = dict(A=dict(R=(.75, .1, -.45), L=(.25, .55, -.7)), F=dict(R=(.5, .55, .35), L=(-.3, .9, .3)))
+    cheer = dict(A=dict(R=(.35, .45, .55), L=(.3, .3, -.8)), F=dict(R=(.05, .35, .95), L=(-.3, .8, .3))); stand = dict(A=dict(R=(.25, .45, -.75), L=(.28, .1, -.95)), F=dict(R=(-.35, .85, .45), L=(.05, .3, -.9))); w = W2 = World(77); hold = []
+    def cup(f, k='R', m='beer_ale'):      # a glass in the hand
+        p = f[2][k]; pint(W2, p.x, p.y, p.z-.075, .6, m)
     S('taroha', 3.55, 2.70, -.35, height=1.64, look=-.35, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1)))); S('tgraham', 5.75, 2.72, .1, look=-.4, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
-    if not pn:      # two mates turned to each other at the bar, faces to the room; one at the high table watching the board
-        S('tgaz', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=barL); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=dict(F=dict(R=(-.2, .8, .5))))
+    if not pn:
+        # two mates turned to each other at the bar, one at the high table watching the board, two standing behind them
+        cup(S('tgaz', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=dict(A=barL['A'], F=dict(L=(.5, .55, .35), R=(-.35, .55, .75))))); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); cup(S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=elbow), 'R', 'beer_lager')
+        cup(S('tfallon', 1.18, 1.72, -.35, pose='stool', seat=.74, look=.35, height=1.62, arms=elbow), 'R', 'beer_lager')
     if view != 'oche':
         S('tbigmal', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL); S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
-        S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
-        S('tscott', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tcody', 6.9, -3.12, pi, pose='sit', look=.25)
-        if pn: S('tmaree', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('tfallon', 10.35, 1.05, -.6, look=.2, height=1.64)
-    if view == 'walk': S('tkane', 7.95, YB-1.55, -pi/2-.25, look=-.2); S('tjonny', 7.75, YB+.72, -pi/2+.5, look=.3)      # shoulders close to the lens, out of focus
+        S('tshazza', 3.90, -2.36, H+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22, -H+.1, pose='sit', look=.2, arms=elbow)
+        S('tscott', 6.2, -2.5, H, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -H, pose='sit', height=1.6, look=-.2); S('tcody', 6.9, -3.12, pi, pose='sit', look=.25)
+        if pn: S('tmaree', 9.9, .55, H+.9, height=1.64, look=.3); S('tfallon', 10.35, 1.05, -.6, look=.2, height=1.64)
+    if view in ('walk', 'card'):
+        S('tmaree', 4.55, BARY-.42, pi-.5, pose='stool', seat=.74, look=-.5, height=1.66); cup(S('tblair', 5.35, BARY-.75, -.35, look=-.4, arms=stand)); S('thone', 4.62, -3.0, pi, pose='sit', look=-.3, arms=elbow); cup(S('ttama', 2.35, -2.75, .75+H*.2, look=.3, arms=stand), 'R', 'beer_lager'); S('tdave', 1.55, -2.45, H+.5, look=-.2, arms=stand)
+    if view == 'walk':      # the aisle: people turn to look at the player coming in; shoulders close to the lens
+        cup(S('tkane', 6.85, YB-1.02, .25, look=-.35, arms=cheer)); S('tjonny', 6.45, YB+.98, pi-.5, look=.7, arms=dict(A=dict(L=(.5, .7, .3), R=(.5, .7, .2)), F=dict(L=(-.45, .6, .65), R=(-.45, .6, .65)))); S('tkayden', 5.0, YB+1.32, pi-.9, look=.5, arms=cheer); S('tjosh', 5.55, YB-1.35, .35, look=-.3, arms=cheer)
+    W2.build()
 
 def foreground(W, view):
     """Close to the lens, out of focus. Local frame: x right, y into the room, origin under the camera"""

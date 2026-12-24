@@ -122,10 +122,10 @@ def floor(m, dark, mid, light, path=None, gloss=1.):
     e = m.attr('edge'); c = m.mix(m.math('MULTIPLY', e, .75), c, (.006, .004, .003, 1))
     sc = m.rng(m.noise(m.scale(W, (4., 130., 1.)), 1., 3., .6, .8), .66, .72); sc2 = m.rng(m.noise(m.scale(W, (90., 5., 1.)), 1., 3., .6, 1.2), .7, .74); sc = m.math('MAXIMUM', sc, sc2)
     c = m.mix(m.math('MULTIPLY', sc, .28), c, lin('#a78a66'))
-    ro = m.math('ADD', m.rng(med, .3, .7, .20/gloss, .36), m.math('MULTIPLY', wr, .24)); ro = m.math('SUBTRACT', ro, m.math('MULTIPLY', spill, .14)); ro = m.math('ADD', ro, m.math('MULTIPLY', m.math('SUBTRACT', 1., fib), .1), clamp=True)
+    ro = m.math('ADD', m.rng(med, .3, .7, .34/gloss, .52), m.math('MULTIPLY', wr, .20)); ro = m.math('ADD', ro, m.math('MULTIPLY', sc, .15)); ro = m.math('SUBTRACT', ro, m.math('MULTIPLY', spill, .16)); ro = m.math('ADD', ro, m.math('MULTIPLY', m.math('SUBTRACT', 1., fib), .1), clamp=True)
     h = m.math('ADD', m.math('MULTIPLY', fib, .4), m.math('SUBTRACT', m.math('MULTIPLY', stk, .6), m.math('MULTIPLY', sc, .4)))
     nm = m.bump(h, .0010, .6, m.bump(m.noise(W, 2.2, 2., .5), .012, .22))
-    m.pbr(Base_Color=c, Roughness=ro, Normal=nm, Coat_Weight=m.math('MULTIPLY', m.math('SUBTRACT', 1., wr), .3*gloss), Coat_Roughness=.16, Specular_IOR_Level=.45)
+    m.pbr(Base_Color=c, Roughness=ro, Normal=nm, Coat_Weight=m.math('MULTIPLY', m.math('SUBTRACT', 1., wr), .12*gloss), Coat_Roughness=.3, Specular_IOR_Level=.45)
 
 @reg
 def paint(m, col, rough=.45, var=.25, orange=.6, grime=.5, scale=1., low=None, brush=1.):
@@ -363,7 +363,7 @@ CH = {}
 SHIRT = {   # the shipped figures all wear the same grey polo; a room full of them looks like a staff do
  'tpita': ('hoop', '#7a1420', '#d8cdb0'), 'tmatt': ('check', '#2c4a78', '#c9c2ae'), 'trangi': ('plain', '#6d2f3a', '#6d2f3a'), 'tmaree': ('plain', '#35606a', '#35606a'), 'tgaz': ('check', '#7c2418', '#1c1a1a'), 'tgraham': ('plain', '#e2dccb', '#e2dccb'), 'ttane': ('hoop', '#14223f', '#b8a14e'),
  'tbigmal': ('check', '#1f2a24', '#7a1c1c'), 'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
- 'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tpete': ('check', '#3a4a30', '#a8a084'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
+ 'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tpete': ('check', '#3a4a30', '#a8a084'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a'), 'tkayden': ('hoop', '#7a1c22', '#1d2230'), 'thaupai': ('check', '#24506a', '#c8c0a8')}
 SKIN = {'tgaz': .62, 'tmatt': .8, 'hayden': 1.}
 def skin(objs, sat):
     """no wet patches (a low-roughness fleck under the eye reads as a tear in lamp light) and no sunburn"""

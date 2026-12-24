@@ -104,7 +104,7 @@ def art():
 def mats(A):
     simple('shell', '#6d5b45', .8, bump=.6); labels()
     wood('ven', '#3a2413', '#6b4726', '#94683a', rough=(.28, .5), coat=.35, wear=.4, dirt=.35, rings=9., tone=.13, spread=.05); wood('ven_d', '#1a100a', '#3b2616', '#5f4129', rough=(.25, .45), coat=.4, wear=.6, dirt=.4); wood('hon', '#1d0f08', '#45260f', '#6d421e', rough=(.2, .4), coat=.7, wear=.5, tone=.1); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5)
-    carpet('crp', A['carpet']); actile('act'); simple('tbar', '#d6d2c6', .4, bump=.2); paint('wl_cream', '#a79f86', .55, .16, .5, .7, low=.3); paint('wl_blue', '#24364e', .5, .2, .5, .6, low=.3); metal('chrome', '#d8dadc', .12, '#5a5a5c', .35); metal('brass', '#b8863b', .2); metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); metal('alu', '#b4b6b8', .35, '#6a6a6a', .3, brushed=1.)
+    carpet('crp', A['carpet']); actile('act'); simple('tbar', '#d6d2c6', .4, bump=.2); paint('wl_cream', '#c9c0a6', .55, .16, .5, .7, low=.3); paint('wl_blue', '#24364e', .5, .2, .5, .6, low=.3); metal('chrome', '#d8dadc', .12, '#5a5a5c', .35); metal('brass', '#b8863b', .2); metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); metal('alu', '#b4b6b8', .35, '#6a6a6a', .3, brushed=1.)
     vinyl('v_blue', '#1c3350'); vinyl('v_burg', '#4c1420'); simple('lam', '#b9a27c', .28, var=.12, bump=.1, coat=.3); simple('lam_edge', '#1b1512', .4); simple('blk_paint', '#0d0c0b', .45, bump=.5); simple('void', '#020202', 1., spec=0., bump=0.); simple('rubber', '#141414', .8, bump=.6); simple('whitepl', '#d9d7cf', .35, coat=.3, bump=0.); cloth('baize', '#17402c', '#0f2f20'); cloth('baize_d', '#0d2a22', '#081c17'); simple('mount_w', '#e9e6dc', .9); glass('cab_gl', '#f4f8f6', .0, 1.45, smudge=.0)
 
 def stack_chair(W, x, y, rz=0., v='v_blue', fr='chrome'):
@@ -166,7 +166,7 @@ def troffer(W, x, y, on=1., k=4000, w=1.2, h=.6, pw=46):
 
 def gooseneck(W, y, z, power=20):
     """black enamel swan neck over a board, wall mount, local frame of the board wall"""
-    enamel('enamel_blk', '#101214', .2); enamel('shade_white', '#e9e2d2', .3, amt=.2); emit('bulb', kelvin(3100), 14., 40.)
+    metal('enamel_blk', '#b98d42', .22, amt=.5); enamel('shade_white', '#e9e2d2', .3, amt=.2); emit('bulb', kelvin(3100), 14., 40.)
     with W.at(0, 0, z, 0):
         W.lathe('enamel_blk', [(0, 0), (.05, 0), (.05, .012), (.02, .02)], (0, 0, 0), (pi/2, 0, 0), 28); P = [(0, -.01, 0), (0, -.05, .03), (0, -.12, .16), (0, -.25, .24), (0, -.40, .20), (0, -.47, .10)]; q = []; [q.extend([tuple(Vector(P[i]).lerp(Vector(P[i+1]), t)) for t in (0, .5)]) for i in range(5)]; q.append(P[-1]); W.tube('enamel_blk', q, .009, 12)
         with W.at(0, -.49, .02, 0, -.42):
@@ -330,7 +330,7 @@ def build(view):
         with W.at(0, 0, .078*k): stack_chair(W, 12.9+.012*k, 3.2-.0*k, .3, 'v_blue' if k % 3 else 'v_burg')
     cloth('blazer', '#141c33', '#0c1122'); drape(W, 'blazer', 5.02, -2.02, .895, .44, .42, .5, W.jit(.1)); cloth('cardi', '#6a4a3a', '#4a3226'); drape(W, 'cardi', 7.7, 2.62, .895, .42, .38, .46, .1)
     W.build(); people(view)
-    link_to(light('AREA', (X1/2, (Y0+Y1)/2, 1.2), 95, (1., .93, .82), 13., (X1/2, (Y0+Y1)/2, 4.), size_y=8., name='ceilfill', grp='a'), ('act', 'tbar', 'whitepl'), 'lk_ceil')
+    link_to(light('AREA', (X1/2, (Y0+Y1)/2, 1.2), 95, (1., .93, .82), 13., (X1/2, (Y0+Y1)/2, 4.), size_y=8., name='ceilfill', grp='a'), ('act', 'tbar', 'whitepl', 'wl_cream'), 'lk_ceil')
     link_to(light('AREA', (1.2, 1.1, 2.4), 60, kelvin(3800), 3.6, (0, 1.1, 1.7), size_y=.2, name='boardkey', grp='rest'), ('sis_', 'bd_', 'dt_', 'fl_r'), 'lk_board')
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.30, YB-1.15, 2.55)); rimp = Vector((4.0, YB-1.5, 2.2)); rim2 = Vector((3.9, YB+1.25, 2.3)); fillp = Vector((.4, YB+1.4, 1.5))
     if view in ('pane', 'fig', 'env', 'white'):
@@ -347,18 +347,23 @@ def build(view):
     return dict(cams=cams, json=J, exposure=.7, veil=(.0035, .0036, .0042), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
 def people(view):
-    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
-    pn = view in ('pane', 'fig', 'env', 'white')
-    S('tdave', 3.98, 3.50, pi-.35, look=-.5); S('tfallon', 4.66, 3.62, pi+.45, height=1.62, look=.4)
+    """walk picture: the lens is at x 9.6 looking to -x and a little to +y"""
+    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q); H = pi/2; elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
+    stand = dict(A=dict(R=(.25, .45, -.75), L=(.28, .1, -.95)), F=dict(R=(-.35, .85, .45), L=(.05, .3, -.9))); clap = dict(A=dict(L=(.4, .7, -.3), R=(.4, .7, -.3)), F=dict(L=(-.5, .7, .5), R=(-.5, .7, .5))); cheer = dict(A=dict(R=(.35, .45, .55), L=(.3, .3, -.8)), F=dict(R=(.05, .35, .95), L=(-.3, .8, .3)))
+    pn = view in ('pane', 'fig', 'env', 'white'); W2 = World(78)
+    def cup_(f, k='R', m='beer_lager'): p = f[2][k]; pint(W2, p.x, p.y, p.z-.075, .6, m)
+    S('tdave', 3.98, 3.50, pi-.75, look=-.7, arms=elbow); S('tfallon', 4.66, 3.62, pi+.75, height=1.62, look=.6)
     S('tjonny', 4.95, 5.35, .1, look=-.2, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
-    if view == 'walk': S('tgraham', 8.0, YB-1.45, -pi/2-.25, look=-.2); S('tmatt', 7.85, YB+.85, -pi/2+.5, look=.3)
+    if not pn: cup_(S('tpita', 3.05, 2.55, -.55, look=.25, arms=stand)); S('tgaz', 3.72, 2.30, -1.35, look=.3, arms=stand)      # waiting on board three
     if view != 'oche':
-        if not pn: S('tscott', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62)
-        S('tcody', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47, arms=elbow); S('tpita', 7.0, 1.12, pi-.1, pose='sit', seat=.47, look=-.3)
-        if not pn: S('tkane', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tshazza', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3)
+        if not pn: S('tscott', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62); S('tmatt', 5.40, 2.44, 0., pose='sit', seat=.47, look=.35)
+        S('tcody', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47, arms=elbow); S('trangi', 7.0, 1.12, pi-.1, pose='sit', seat=.47, look=-.3, height=1.66)
+        if not pn: S('tkane', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tshazza', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tbigmal', 4.95, -3.40, pi, pose='sit', seat=.47, look=.3); S('ttane', 5.85, -2.06, 0., pose='sit', seat=.47, look=.4, arms=elbow)
         S('tblair', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3, arms=elbow); S('tmaree', 7.35, -3.38, pi, pose='sit', seat=.47, height=1.62); S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
         S('tjosh', 10.0, -2.05, .1, pose='sit', seat=.47, look=.2)
-        if pn or view == 'card': S('tpete', 11.6, -.9, pi/2+.7, look=.3); S('tgaz', 12.1, -1.5, -.5)
+        if pn: S('tpete', 11.6, -.9, H+.7, look=.3); S('tgaz', 12.1, -1.5, -.5)
+    if view == 'walk': S('tgraham', 7.05, YB-1.0, .3, look=-.35, arms=clap); S('tpriya', 6.55, YB+1.02, pi-.55, look=.6, height=1.62, arms=clap); cup_(S('tkayden', 4.35, YB+1.28, pi-.9, look=.5, arms=cheer)); S('tpete', 5.6, YB-1.25, .4, look=-.3, arms=clap)
+    W2.build()
 
 def foreground(W, view):
     sg = -1 if view == 'walk' else 1; x, y = sg*.62, 1.35; W.st[-1] = W.st[-1] @ Matrix.Translation((0, 0, .16)); trestle(W, x+sg*.35, y, .06); jug(W, x-sg*.22, y+.05, .735, .55); coaster(W, x-sg*.38, y-.16, .735); pint(W, x-sg*.38, y-.16, .737, .5, 'beer_lager'); pint(W, x-sg*.05, y-.20, .737, .3, 'beer_ale')

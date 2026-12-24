@@ -7,6 +7,10 @@ import bpy, numpy as np
 import venues_a as K
 from venues_a import *
 
+if '+' in sys.argv[2]:
+    import subprocess
+    for v in sys.argv[2].split('+'): subprocess.run([sys.executable, os.path.abspath(__file__), sys.argv[1], v]+(['1', '256'] if v in ('env', 'white') else sys.argv[3:]), check=True)
+    sys.exit(0)
 key, view = sys.argv[1], sys.argv[2]; fgv = view.endswith('f') and view[:-1] in ('walk', 'oche'); part = tuple(int(q) for q in sys.argv[5].split('/')) if len(sys.argv) > 5 else None; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.; samples = int(sys.argv[4]) if len(sys.argv) > 4 else 256
 OUT = os.environ.get('OUT', '/tmp/va/out'); os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -15,7 +19,7 @@ R = room.build(view[:-1] if fgv else view)          # {cams, json, exposure, haz
 if view == 'fig' or os.environ.get('FIG'):
     f = R['fig']; figure(os.environ.get('WHO', 'hayden'), f['loc'], f['yaw'], 'stand', 1.72, arms=f.get('arms'))
 if view == 'white':     # a white polo's worth of cloth where the player stands: the figure is matched to its brightness
-    simple('white80', '#e7e7e7', .8, var=0., bump=0.); W = World(1); x, y, _ = R['fig']['loc']; W.lathe('white80', [(0, .70), (.12, .70), (.17, .78), (.18, 1.0), (.17, 1.25), (.11, 1.38), (0, 1.41)], (x, y, 0), seg=48); W.build(); scale = .25
+    simple('white80', '#e7e7e7', .8, var=0., bump=0.); W = World(1); x, y, _ = R['fig']['loc']; W.lathe('white80', [(0, .70), (.12, .70), (.17, .78), (.18, 1.0), (.17, 1.25), (.11, 1.38), (0, 1.41)], (x, y, 0), seg=48); W.build(); scale = .25; samples = 128
 nm = 'pane' if view in ('fig', 'white') else view[:-1] if fgv else view
 SZ = dict(walk=(1290, 2293), oche=(1290, 2293), pane=(1290, 1130), card=(1200, 675), env=(1024, 512))[nm]; CAP = dict(walk=420, oche=420, pane=420, card=160, env=40)[nm]
 w, h = int(SZ[0]*scale), int(SZ[1]*scale); c = R['cams'][nm]
@@ -29,7 +33,7 @@ s = bpy.context.scene
 if fgv:         # only the foreground props are seen, but the whole room still lights them
     for o in bpy.data.objects:
         if o.type in ('MESH', 'LIGHT'): o.visible_camera = False
-    W = World(5); C = cam.matrix_world; right, fwd = C.to_3x3() @ Vector((1, 0, 0)), C.to_3x3() @ Vector((0, 0, -1)); W.st[-1] = Matrix.Translation((C.translation.x, C.translation.y, 0)) @ Matrix((right, fwd, (0, 0, 1))).transposed().to_4x4()
+    bpy.context.view_layer.update(); W = World(5); C = cam.matrix_world; right, fwd = C.to_3x3() @ Vector((1, 0, 0)), C.to_3x3() @ Vector((0, 0, -1)); fwd.z = 0; fwd.normalize(); W.st[-1] = Matrix.Translation((C.translation.x, C.translation.y, 0)) @ Matrix((right, fwd, (0, 0, 1))).transposed().to_4x4()
     room.foreground(W, nm); old = set(bpy.data.objects); W.build(); cam.data.dof.aperture_fstop = 1.1; s.render.film_transparent = True; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_mode = 'RGBA'; s.render.filepath = os.path.join(TMP, 'fg.exr'); bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(s.render.filepath); a = np.empty(w*h*4, 'f'); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1]; np.savez_compressed(os.path.join(OUT, '%s_%s.npz' % (key, view)), fg=a.astype('float16')); import grade_a; grade_a.fgcard(key, nm, a, 2.**R['exposure'], OUT); sys.exit(0)
 if part:
