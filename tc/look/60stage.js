@@ -8,11 +8,12 @@
   if (!window.TOPS_LOOK) return;
   const D = 's4/look/title/', DIST = 2.7, CAMZ = 1, CAMX = .36;
   /* frames in metres on the figure's plane: [width, top z, bottom z, centre x] (FR in title_palace.py) */
-  const FR = { tall: [1.12, 2.24, -.19, -.02], wide: [3.45, 2.06, 0, -.80], hero: [1.20, 1.95, -.05, -.06], group: [2.6, 1.98, -.05, .02] };
+  const FR = { tall: [1.12, 2.24, -.19, .03], wide: [3.45, 2.06, 0, -.80], hero: [1.20, 1.95, -.05, -.06], group: [2.6, 1.98, -.05, .02] };
   const ASSET = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const img = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => i.naturalWidth > 8 ? ok(i) : no(new Error(src)); i.onerror = () => no(new Error(src)); i.src = ASSET(D + src); });
   const WHO = ['hayden', 'tdavid', 'tlee', 'tgene', 'taroha', 'tmatt', 'tpriya', 'ttane', 'tgraham'];
+  const FIG = ['hayden', 'group'];   /* figures that have been rendered (s4/look/title/hero_<who>.webp); anyone else gets the four mates, never somebody else's face */
   let el, bg, fig, cv, gl, P, Q, U = {}, UQ = {}, T = {}, o = null, raf = 0, last = 0, t0 = 0, geo = null, dpr = 1, slow = 0, gen = 0, ready = false, aim = [0, 0], par = [0, 0], lit = 0, dust = null, frames = 0;
 
   const VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
@@ -86,7 +87,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
     /* px per metre; hung from the top; on a wide screen the figure keeps to the right-hand 68% */
     const vw = W / s, vh = H / s; let x0 = F[3] - vw / 2; if (f === 'wide') x0 = Math.min(F[3] + w / 2 - vw, Math.max(F[3] - w / 2, -vw * (o && o.at || .70))); const top = F[1]; return { f, F, s, W, H, v: [x0, x0 + vw, top, top - vh] }; }
   const kOf = () => o.k || (o.who === 'group' ? (geo.f === 'tall' ? .47 : .90) : 1);
-  function hf() { const F = FR[o.who === 'group' ? 'group' : 'hero'], k = kOf(); /* a smaller k is the same figure standing further back on the walkway */ const dx = o.who === 'group' ? (geo.f === 'tall' ? -.215 : -.06) : 0, X = x => CAMX + (x - CAMX) * k + dx, Z = z => CAMZ + (z - CAMZ) * k; return [X(F[3] - F[0] / 2), Z(F[1]), F[0] * k, (F[1] - F[2]) * k]; }
+  function hf() { const F = FR[o.who === 'group' ? 'group' : 'hero'], k = kOf(); /* a smaller k is the same figure standing further back on the walkway */ const dx = o.who === 'group' ? (geo.f === 'tall' ? -.165 : -.06) : geo.f === 'tall' ? .06 : 0, X = x => CAMX + (x - CAMX) * k + dx, Z = z => CAMZ + (z - CAMZ) * k; return [X(F[3] - F[0] / 2), Z(F[1]), F[0] * k, (F[1] - F[2]) * k]; }
   function plain() { const g = geo, F = g.F, px = (x, z) => [(x - g.v[0]) * g.s, (g.v[2] - z) * g.s]; let a = px(F[3] - F[0] / 2, F[1]); bg.style.cssText = `left:${a[0].toFixed(1)}px;top:${a[1].toFixed(1)}px;width:${(F[0] * g.s).toFixed(1)}px;height:${((F[1] - F[2]) * g.s).toFixed(1)}px`;
     if (o.who) { const h = hf(); a = px(h[0], h[1]); fig.style.cssText = `left:${a[0].toFixed(1)}px;top:${a[1].toFixed(1)}px;width:${(h[2] * g.s).toFixed(1)}px;height:${(h[3] * g.s).toFixed(1)}px`; } }
   function make() { if (el) return; el = document.createElement('div'); el.className = 'lkt-stage'; el.setAttribute('aria-hidden', 'true'); bg = new Image(); bg.alt = ''; fig = new Image(); fig.alt = ''; fig.className = 'lkt-fig'; cv = document.createElement('canvas'); el.append(bg, fig, cv);
@@ -115,7 +116,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
   function wake() { if (!raf && ready && o && !document.hidden) { last = 0; raf = requestAnimationFrame(draw); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   const same = (a, b) => a && b && ['scene', 'who', 'name', 'k', 'at'].every(k => a[k] === b[k]);
-  window.TOPS_STAGE = { WHO, show(host, opt) { make(); opt = Object.assign({ scene: 'palace', who: null, name: 'TOPS' }, opt); if (opt.who && opt.who !== 'group' && WHO.indexOf(opt.who) < 0) opt.who = 'hayden';
+  window.TOPS_STAGE = { WHO, show(host, opt) { make(); opt = Object.assign({ scene: 'palace', who: null, name: 'TOPS' }, opt); if (opt.who && FIG.indexOf(opt.who) < 0) opt.who = 'group';
       const moved = el.parentNode !== host; if (moved) host.prepend(el); const was = o; o = opt; const g = measure(); if (!g) { o = was && same(was, opt) ? was : opt; setTimeout(() => { if (o === opt && el.parentNode === host) this.show(host, opt); }, 120); return; } const f = geo && geo.f; geo = g; plain();
       if (!same(was, opt) || f !== g.f || !bg.getAttribute('src')) { cv.style.opacity = 0; load(); } else { size(); wake(); } },
     hide() { stop(); if (el) el.remove(); }, free() { stop(); if (gl) { try { gl.getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }, state: () => ({ ready, gl: !!gl, o, f: geo && geo.f, dpr, frames }) };

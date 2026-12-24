@@ -5,7 +5,7 @@ from title_hero import *
 layer,frame,who,H,S=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5]); quick='quick' in sys.argv; random.seed(7)
 CAMZ=1.0; DIST=2.7; CAMX=.36
 # every frame shares one camera position, so layers register: (width, top z, bottom z, centre x) in metres on the hero's plane
-FR={'tall':(1.12,2.24,-.19,-.02),'wide':(3.45,2.06,.0,-.80),'hero':(1.20,1.95,-.05,-.06),'four':(2.6,1.98,-.05,.02)}
+FR={'tall':(1.12,2.24,-.19,.03),'wide':(3.45,2.06,.0,-.80),'hero':(1.20,1.95,-.05,-.06),'four':(2.6,1.98,-.05,.02)}
 def camera(fr,focus=DIST,f=1.05):
     w,t,b,cx=FR[fr]; h=t-b; sc=bpy.context.scene; sc.render.resolution_y=H; sc.render.resolution_x=int(round(H*w/h/2)*2); return cam((CAMX,-DIST,CAMZ),36*DIST/h,(cx-CAMX)/h,((t+b)/2-CAMZ)/h,focus,f)
 sc=reset(S,100,H,transparent=layer in('hero','rim','group','grim')); world((.05,.07,.12),.12)

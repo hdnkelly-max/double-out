@@ -3,7 +3,7 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from title_hero import *
 layer,frame,_,H,S=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5]); random.seed(11)
-CAMZ=1.0; DIST=2.7; CAMX=.36; FR={'tall':(1.12,2.24,-.19,-.02),'wide':(3.45,2.06,.0,-.80)}
+CAMZ=1.0; DIST=2.7; CAMX=.36; FR={'tall':(1.12,2.24,-.19,.03),'wide':(3.45,2.06,.0,-.80)}
 w,t,b,cx=FR[frame]; h=t-b; sc=reset(S,int(round(H*w/h/2)*2),H); world((.03,.05,.12),.35)
 FY=3.3   # the pub's front wall
 def nodes(m): return m.node_tree.nodes,m.node_tree.links,m.node_tree.nodes['Principled BSDF']
